@@ -15,10 +15,10 @@ Diese Datenschutzerklärung informiert dich nach Art. 13 DSGVO darüber, welche 
 
 Verantwortlich für die Datenverarbeitung auf dieser Website ist:
 
-[Vorname Nachname]\
-[Straße Hausnummer]\
-[PLZ Ort]\
-E-Mail: [kontakt@example.org]
+Andreas Bauer\
+Langer Weinberg 6\
+97246 Eibelstadt\
+E-Mail: bauer-andreas@posteo.de
 
 ## Hosting
 
@@ -75,11 +75,11 @@ Soweit wir personenbezogene Daten von dir verarbeiten, hast du nach Art. 15 bis 
 - Datenübertragbarkeit,
 - Widerspruch gegen die Verarbeitung (siehe unten).
 
-Schreib uns dazu eine E-Mail an [kontakt@example.org]. Den Wortlaut der DSGVO findest du bei [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
+Schreib uns dazu eine E-Mail an bauer-andreas@posteo.de. Den Wortlaut der DSGVO findest du bei [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
 
 ### Widerspruchsrecht nach Art. 21 DSGVO
 
-Verarbeiten wir Daten auf Grundlage eines berechtigten Interesses, kannst du der Verarbeitung jederzeit widersprechen, und zwar aus Gründen, die sich aus deiner besonderen Situation ergeben. Eine formlose E-Mail an [kontakt@example.org] genügt.
+Verarbeiten wir Daten auf Grundlage eines berechtigten Interesses, kannst du der Verarbeitung jederzeit widersprechen, und zwar aus Gründen, die sich aus deiner besonderen Situation ergeben. Eine formlose E-Mail an bauer-andreas@posteo.de genügt.
 
 ### Beschwerderecht nach Art. 77 DSGVO
 
