@@ -1,4 +1,4 @@
-> Entwurf, Stand 2026-11-25. Die Rechtsgrundlagen wurden nur über Suchauszüge geprüft. Vor Veröffentlichung Platzhalter ausfüllen und den Text rechtlich prüfen lassen.
+> Entwurf, Stand 2026-11-26. Die Rechtsgrundlagen wurden nur über Suchauszüge geprüft. Vor Veröffentlichung Platzhalter ausfüllen und den Text rechtlich prüfen lassen.
 >
 > Die genannten Vorschriften der DSGVO sind noch nicht am Gesetzestext geprüft. Wo eine Vorschrift oder eine Angabe der Betreiber fehlt, steht ein Platzhalter in eckigen Klammern.
 
@@ -8,7 +8,7 @@ Diese Datenschutzerklärung informiert dich nach Art. 13 DSGVO darüber, welche 
 
 - Diese Website setzt keine Cookies und nutzt kein Tracking und keine Analyse-Dienste.
 - Sie bindet keine Inhalte von fremden Servern ein, auch keine externen Schriften.
-- Die Website läuft auf einem eigenen Server in [Land des Rechenzentrums]. Beim Besuch der Website speichern unsere Server keine Zugriffsprotokolle mit IP-Adressen.
+- Die Website läuft auf einem Server, den wir bei Hostinger gemietet haben, in [Land des Rechenzentrums]. Unser Webserver speichert keine Zugriffsprotokolle mit IP-Adressen. Zum vorgeschalteten Proxy von Hostinger steht Näheres im Abschnitt „Hosting“.
 - Wenn du uns eine E-Mail schreibst, verarbeiten wir deine Angaben, um dir zu antworten.
 
 ## Verantwortlicher
@@ -22,15 +22,19 @@ E-Mail: [kontakt@example.org]
 
 ## Hosting
 
-Diese Website besteht aus statischen Seiten. Sie wird von einem Server ausgeliefert, den wir bei [Name und Sitz des Hosting-Anbieters] gemietet haben. Das Rechenzentrum steht in [Land des Rechenzentrums]. Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung: [ja/nein, nach Abschluss eintragen].
+Diese Website besteht aus statischen Seiten. Sie wird von einem virtuellen Server (VPS) ausgeliefert, den wir bei Hostinger gemietet haben und selbst betreiben. Vertragspartner und Sitz: [Vertragspartner und Sitz laut Hostinger-Rechnung]. Das Rechenzentrum steht in [Land des Rechenzentrums]. Hostinger verarbeitet Daten in unserem Auftrag. Ein Vertrag zur Auftragsverarbeitung besteht: [ja/nein, nach Abschluss eintragen].
+
+Vor unserem Webserver läuft ein Reverse Proxy (Traefik). Er nimmt die Verbindung an, beendet die HTTPS-Verschlüsselung und leitet die Anfrage an den Webserver weiter. Der Proxy gehört zur Server-Vorlage von Hostinger und wird von Hostinger verwaltet, nicht von uns.
 
 ### Welche Daten anfallen
 
-Damit dein Browser eine Seite anzeigen kann, muss unser Server deine IP-Adresse kennen und die Seite an sie zurückschicken. Die IP-Adresse wird dabei nur für die Dauer der Verbindung verarbeitet.
+Damit dein Browser eine Seite anzeigen kann, muss der Server deine IP-Adresse kennen und die Seite an sie zurückschicken. Unser Webserver verarbeitet die IP-Adresse dabei nur für die Dauer der Verbindung. Der Proxy davor verarbeitet sie mindestens ebenso lange.
 
-Beim Besuch der Website schreiben unsere Server keine Zugriffsprotokolle: Weder der Webserver noch der vorgeschaltete Proxy speichern IP-Adressen, aufgerufene Seiten oder Browserangaben. Technische Fehlermeldungen der Server-Software können in Einzelfällen eine IP-Adresse enthalten. Sie werden fortlaufend überschrieben, sobald höchstens 30 MB je Dienst erreicht sind.
+Unser Webserver schreibt keine Zugriffsprotokolle: Er speichert weder IP-Adressen noch aufgerufene Seiten oder Browserangaben. Technische Fehlermeldungen unseres Webservers können in Einzelfällen eine IP-Adresse enthalten. Die Protokolle unseres Webservers umfassen höchstens 30 MB (drei Dateien zu je 10 MB). Ist die Grenze erreicht, wird die jeweils älteste Datei überschrieben.
 
-[Prüfen und eintragen: ob und wie lange der Hosting-Anbieter selbst Verbindungsdaten verarbeitet, etwa zur Abwehr von Angriffen.]
+Ob der Proxy von Hostinger darüber hinaus Zugriffsprotokolle schreibt, legt Hostinger fest. [Prüfen und eintragen: Proxy-Protokoll mit IP-Adresse (ja/nein, Dauer)]
+
+[Prüfen und eintragen: Verbindungsdaten bei Hostinger selbst (Art, Dauer, Zweck)]
 
 ### Zweck und Rechtsgrundlage
 
@@ -38,7 +42,7 @@ Zweck ist, diese Website zuverlässig und sicher auszuliefern. Rechtsgrundlage i
 
 ### Schutz des Servers vor Angriffen
 
-Der Server lässt Wartungszugriffe nur über SSH mit Schlüssel zu. Für Anmeldeversuche über SSH speichert der Server die IP-Adresse, den Zeitpunkt und den verwendeten Benutzernamen. Das Programm fail2ban liest diese Einträge: Wer innerhalb von 10 Minuten fünfmal scheitert, wird für 10 Minuten gesperrt. Die Liste gesperrter Adressen löscht fail2ban nach einem Tag. Die Protokolle zu SSH-Anmeldeversuchen, auch die von fail2ban, werden nach 7 Tagen gelöscht. Besuche der Website betrifft das nicht.
+Der Server lässt Wartungszugriffe aus dem Internet nur über SSH mit Schlüssel zu. Als zweiten Wartungszugang gibt es die Web-Konsole von Hostinger. Sie meldet sich von einer internen Adresse des Hosters am Server an und ist von der Sperre durch fail2ban ausgenommen. Für Anmeldeversuche über SSH speichert der Server die IP-Adresse, den Zeitpunkt und den verwendeten Benutzernamen. Das Programm fail2ban liest diese Einträge: Wer innerhalb von 10 Minuten fünfmal scheitert, wird für 10 Minuten gesperrt. Die Liste gesperrter Adressen löscht fail2ban nach einem Tag. Die Protokolle zu SSH-Anmeldeversuchen, auch die von fail2ban, werden nach 7 Tagen gelöscht. Besuche der Website betrifft das nicht.
 
 Zweck ist die Abwehr von Angriffen auf den Server. Rechtsgrundlage ist ein berechtigtes Interesse nach [Vorschrift nach rechtlicher Prüfung ergänzen].
 
@@ -87,6 +91,6 @@ Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu besc
 
 ## Stand
 
-Stand dieser Datenschutzerklärung: 25. November 2026.
+Stand dieser Datenschutzerklärung: 26. November 2026.
 
-Die Angaben zum Server beruhen auf der Konfiguration in diesem Repository (Webserver und Proxy ohne Zugriffsprotokoll).
+Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf der Konfiguration in diesem Repository. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository.
