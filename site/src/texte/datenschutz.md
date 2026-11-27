@@ -1,4 +1,4 @@
-> Entwurf, Stand 2026-11-26. Die Rechtsgrundlagen wurden nur über Suchauszüge geprüft. Vor Veröffentlichung Platzhalter ausfüllen und den Text rechtlich prüfen lassen.
+> Entwurf, Stand 2026-11-27. Die Rechtsgrundlagen wurden nur über Suchauszüge geprüft. Vor Veröffentlichung Platzhalter ausfüllen und den Text rechtlich prüfen lassen.
 >
 > Die genannten Vorschriften der DSGVO sind noch nicht am Gesetzestext geprüft. Wo eine Vorschrift oder eine Angabe der Betreiber fehlt, steht ein Platzhalter in eckigen Klammern.
 
@@ -8,7 +8,7 @@ Diese Datenschutzerklärung informiert dich nach Art. 13 DSGVO darüber, welche 
 
 - Diese Website setzt keine Cookies und nutzt kein Tracking und keine Analyse-Dienste.
 - Sie bindet keine Inhalte von fremden Servern ein, auch keine externen Schriften.
-- Die Website läuft auf einem Server, den wir bei Hostinger gemietet haben, in [Land des Rechenzentrums]. Unser Webserver speichert keine Zugriffsprotokolle mit IP-Adressen. Zum vorgeschalteten Proxy von Hostinger steht Näheres im Abschnitt „Hosting“.
+- Die Website läuft auf einem Server, den wir bei Hostinger gemietet haben, in Deutschland (Düsseldorf). Unser Webserver speichert keine Zugriffsprotokolle mit IP-Adressen. Zum vorgeschalteten Proxy von Hostinger steht Näheres im Abschnitt „Hosting“.
 - Wenn du uns eine E-Mail schreibst, verarbeiten wir deine Angaben, um dir zu antworten.
 
 ## Verantwortlicher
@@ -22,7 +22,7 @@ E-Mail: [kontakt@example.org]
 
 ## Hosting
 
-Diese Website besteht aus statischen Seiten. Sie wird von einem virtuellen Server (VPS) ausgeliefert, den wir bei Hostinger gemietet haben und selbst betreiben. Vertragspartner und Sitz: [Vertragspartner und Sitz laut Hostinger-Rechnung]. Das Rechenzentrum steht in [Land des Rechenzentrums]. Hostinger verarbeitet Daten in unserem Auftrag. Ein Vertrag zur Auftragsverarbeitung besteht: [ja/nein, nach Abschluss eintragen].
+Diese Website besteht aus statischen Seiten. Sie wird von einem virtuellen Server (VPS) ausgeliefert, den wir bei Hostinger gemietet haben und selbst betreiben. Vertragspartner und Sitz: Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Zypern. Das Rechenzentrum steht in Deutschland (Düsseldorf). Hostinger verarbeitet Daten in unserem Auftrag. Mit Hostinger besteht ein Vertrag zur Auftragsverarbeitung, den Hostinger im Rahmen seiner Nutzungsbedingungen bereitstellt.
 
 Vor unserem Webserver läuft ein Reverse Proxy (Traefik). Er nimmt die Verbindung an, beendet die HTTPS-Verschlüsselung und leitet die Anfrage an den Webserver weiter. Der Proxy gehört zur Server-Vorlage von Hostinger und wird von Hostinger verwaltet, nicht von uns.
 
@@ -91,6 +91,6 @@ Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu besc
 
 ## Stand
 
-Stand dieser Datenschutzerklärung: 26. November 2026.
+Stand dieser Datenschutzerklärung: 27. November 2026.
 
 Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf der Konfiguration in diesem Repository. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository.
