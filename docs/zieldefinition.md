@@ -80,21 +80,45 @@ Legende: ✅ vorhanden · 🟡 teilweise · ❌ fehlt · ⚠️ Widerspruch zu b
 | Rückmeldung und Modellvorschläge per Kontakt                                                               | Kontaktseite mit E-Mail-Adresse, nennt ausdrücklich Produktvorschläge. Kein Formular, keine Analyse-Dienste.                                                                                                                                             | ✅        |
 | Erfolg prüfen mit ausgewählten Lesern                                                                      | Findet außerhalb der Seite statt und braucht kein Tracking.                                                                                                                                                                                              | ✅        |
 
-## Offene Entscheidungen vor der Umsetzung
+## Entscheidungen des Betreibers (29.11.2026)
 
-1. **Zweisprachigkeit:** Aufbau der englischen Fassung (z. B. `/en/`), was übersetzt
-   wird (alles oder zuerst Rechner und Vergleich) und wer die Übersetzung prüft.
-   `README.md`, `site/CLAUDE.md` und Impressum/Datenschutz müssen dann angepasst werden.
-2. **Zielgruppen:** Einsteiger und Hersteller aufnehmen. Bushcraft, Selbstversorger und
-   Survival behalten, zusammenfassen oder streichen.
-3. **Bestehende Rechner:** Lebensdauer und Stabgröße nach Alter behalten, umbauen oder
-   ersetzen.
-4. **Datenmodell für Tests:** neue Messgrößen (Funkenanzahl, Glühdauer, Zünderfolg mit
-   Naturzunder, nutzbare Stablänge, Schnurlänge, Paracord, Griff, Einsatzzwecke,
-   erhältlich, Verbesserungsvorschläge) und wie sie gemessen werden. Die Methodik muss
-   dafür ergänzt werden.
-5. **Einsatzzwecke:** feste Liste der Einsätze, nach denen Rechner 1 und die Rangliste
-   filtern.
-6. **Reihenfolge:** Vorschlag: erst Datenmodell und Methodik, dann Rangliste, dann
-   Rechner 1, dann Rechner 2, Englisch parallel oder danach. Jeder Baustein bekommt
-   vorher eine Spezifikation mit Akzeptanzkriterien.
+1. **Grundsatz:** Die neuen Ziele ergänzen die bestehende Seite. Vorhandene Inhalte,
+   Themen, Zielgruppen und Rechner bleiben erhalten.
+2. **Englisch zuerst**, unter `/en/`. Deutsch bleibt unter `/`. Jede Seite bekommt eine
+   Sprachumschaltung auf ihr Gegenstück. Zum Start wird alles Veröffentlichte übersetzt:
+   Startseite, Vergleichstest mit Rechnern, Testmethodik, Kontakt, die veröffentlichten
+   Artikel sowie Impressum und Datenschutz (als Übersetzung mit dem Hinweis, dass die
+   deutsche Fassung maßgeblich ist). Danach erscheint jeder neue Inhalt in beiden
+   Sprachen. `README.md`, `CLAUDE.md` und `site/CLAUDE.md` werden entsprechend angepasst.
+3. **Prüfung der Übersetzung:** Der Betreiber verlässt sich vorerst auf die Übersetzung
+   durch die Agenten. Deshalb prüft jede Übersetzung ein zweiter Agent, der den Text
+   nicht geschrieben hat, gegen das deutsche Original (Inhalt, Fachbegriffe, keine
+   neuen Aussagen). Fachbegriffe werden in einem Glossar festgelegt.
+4. **Ich-Form:** Alle Seiten und Artikel sprechen in der Ich-Form. Autor ist
+   „Andreas Bauer“ statt „Redaktion“.
+5. **Zielgruppen:** Einsteiger und Hersteller kommen dazu. Outdoor, Bushcraft,
+   Selbstversorger, Survival, Eltern und Kinder sowie Linkshänder bleiben. Rechner und
+   Artikel werden teilweise auf die Zielgruppen zugeschnitten.
+6. **Rechner:** Lebensdauer und Stabgröße nach Alter bleiben. Die Rechner für das
+   Setup, die Verbesserung des eigenen Sets und die Rangliste kommen dazu und werden
+   nach und nach aufgebaut.
+7. **Daten:** Zuerst werden die einfachen Daten der Feuerstahl-Sets eingepflegt. Der
+   Betreiber hat eine Excel-Datei mit Rohdaten; sie wird auf Anfrage zum passenden
+   Zeitpunkt übernommen. Messwerte stammen nur aus dieser Datei oder späteren eigenen
+   Tests des Betreibers.
+
+## Reihenfolge
+
+1. Englische Fassung unter `/en/` mit Sprachumschaltung, Ich-Form und neuen Zielgruppen.
+2. Datenmodell und Testmethodik für die Sets erweitern, Excel-Rohdaten übernehmen.
+3. Rangliste, dann Rechner für das Setup, dann Rechner für die Verbesserung des eigenen
+   Sets, jeweils schrittweise.
+
+Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
+
+## Noch offen
+
+- **Einsatzzwecke:** feste Liste der Einsätze, nach denen Rangliste und Rechner filtern.
+  Klärung vor Schritt 3.
+- **Neue Messgrößen:** welche Spalten die Excel-Datei enthält und wie sie gemessen
+  wurden. Klärung in Schritt 2.
