@@ -57,7 +57,7 @@ const BESCHREIBUNG_MAX = 160;
  */
 export function zielgruppenBeschreibung(zielgruppe: Zielgruppe): string {
   const info = ZIELGRUPPEN[zielgruppe];
-  let beschreibung = `Artikel für ${info.name} zu Feuerstahl, Striker und Verbindung.`;
+  let beschreibung = `Zielgruppe ${info.name}: Artikel zu Feuerstahl, Striker und Verbindung.`;
   for (const satz of info.text.match(/[^.!?]+[.!?]+/gu) ?? []) {
     const kandidat = `${beschreibung} ${satz.trim()}`;
     if ([...kandidat].length > BESCHREIBUNG_MAX) break;
