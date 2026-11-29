@@ -40,8 +40,9 @@ Hostinger-VPS gilt `PROFIL=hostinger`, siehe
    - dasselbe für `meine-domain.de`, falls die Domain ohne `www` weiterleiten soll
 4. **Einen SSH-Schlüssel** auf eurem Rechner (`ssh-keygen -t ed25519`), dessen
    öffentlichen Teil ihr beim Anlegen der Instanz hinterlegt.
-5. **Einen Vertrag zur Auftragsverarbeitung** mit dem Anbieter (im Kundenkonto). Den
-   Anbieter in der Datenschutzerklärung eintragen.
+5. **Einen Vertrag zur Auftragsverarbeitung** mit dem Anbieter. Bei Hostinger stellt
+   Hostinger ihn im Rahmen seiner Nutzungsbedingungen bereit; eine Kopie aufbewahren.
+   Den Anbieter in der Datenschutzerklärung eintragen.
 
 ## Einrichten
 
@@ -286,7 +287,7 @@ veröffentlichten Port `0.0.0.0:32768`).
 
 | Thema     | Hostinger vorher                                                          | Nach dem Skript                                                                                                                       |
 | --------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Anmeldung | nur root (Web-Konsole im hPanel oder SSH), root mit Passwort              | `ADMIN_USER` mit Schlüssel und sudo-Passwort, `deploy` für die CI, root nur noch von der Web-Konsole (`169.254.0.1`) mit Schlüssel      |
+| Anmeldung | nur root (Web-Konsole im hPanel oder SSH), root mit Passwort              | `ADMIN_USER` mit Schlüssel und sudo-Passwort, `deploy` für die CI, root nur noch von der Web-Konsole (`169.254.0.1`) mit Schlüssel (beobachtet), Passwort als Rückfall |
 | SSH       | `PermitRootLogin yes`, `PasswordAuthentication yes`                       | global `PermitRootLogin no`, `PasswordAuthentication no`, `KbdInteractiveAuthentication no`; Ausnahme `Match User root Address 169.254.0.1` |
 | Firewall  | `INPUT` offen (Policy `ACCEPT`, keine Regeln, IPv4 und IPv6), UFW inaktiv | `INPUT` endet mit `REJECT`; davor Loopback, Antworten, ICMP/ICMPv6, DHCP-Client, SSH-Port, 80, 443, Ports von docker-proxy; UFW entfernt |
 | fail2ban  | nicht eingerichtet                                                        | wie bei Oracle, zusätzlich `ignoreip = 127.0.0.1/8 ::1 169.254.0.1`                                                                   |
@@ -681,7 +682,7 @@ Lauscht sshd nicht auf 22, überwacht der Jail die Ports laut `sshd -T`.
 - Ein `netfilter-persistent reload` von Hand würde die Ketten von Docker löschen (siehe
   „Firewall-Regeln ändern“).
 - Die Datenschutzerklärung (`site/src/texte/datenschutz.md`, Abschnitt „Schutz des
-  Servers vor Angriffen“) sagt „Wartungszugriffe nur über SSH mit Schlüssel“ und nennt
+  Servers vor Angriffen“) sagt „aus dem Internet nur über SSH mit Schlüssel“ und nennt
   die Sperre durch fail2ban ohne Ausnahme. Für Hostinger gilt zusätzlich die
   Web-Konsole (root von `169.254.0.1`, Einmalschlüssel, nie gesperrt). Der Text nennt
   das seit 29.11.2026.
@@ -789,13 +790,13 @@ Unterschiede zur eigenen Traefik-Instanz:
   seine Router, auch die Weiterleitung von `www`. `noop@internal` heißt nur, dass die
   Weiterleitung kein Backend fragt.
 - **Container-Logs:** Treiber `local`, höchstens 3 × 10 MB (Datenschutzerklärung:
-  höchstens 30 MB je Dienst).
+  Protokolle des Webservers höchstens 30 MB).
 - **www über HTTP:** `http://www.…` geht in zwei Schritten: erst auf `https://www.…`
   (Entrypoint `web`), dann auf `https://funkenundstahl.de/…`.
 - **Keine `ACME_EMAIL`:** Zertifikate holt der Traefik von Hostinger.
 - **Zugriffsprotokolle:** Ob der Traefik von Hostinger IP-Adressen protokolliert, legt
   Hostinger fest. Seine Konfiguration liegt nicht im Repository (Schritt 2 unten prüft
-  sie, Schritt 3 klärt die Datenschutzerklärung).
+  sie; Stand 29.11.2026 ist dort kein Zugriffsprotokoll eingerichtet, Schritt 3).
 
 **Erster Start nur über die Pipeline (entschieden):** Auf dem Server wird nie von Hand
 deployt, auch nicht beim ersten Start. Ihr bereitet `/opt/website` vor (Dateien, `.env`,
@@ -837,7 +838,7 @@ vor und starten nichts; die Website startet erst mit Schritt 10 über die Pipeli
    sudo docker ps -a --format '{{.Names}} {{.Label "com.docker.compose.project"}}'
    sudo docker inspect <traefik> --format '{{json .Args}}'
    sudo docker inspect <traefik> --format '{{range .Config.Env}}{{println .}}{{end}}' \
-     | grep -E '^TRAEFIK_(ACCESSLOG|ENTRYPOINTS_[A-Z0-9_]+_MIDDLEWARES)'
+     | grep -E '^TRAEFIK_(ACCESSLOG|LOG_LEVEL|CERTIFICATESRESOLVERS_[A-Z0-9_]+_ACME_CASERVER|ENTRYPOINTS_[A-Z0-9_]+_MIDDLEWARES)'
    sudo docker inspect <traefik> --format '{{range .Mounts}}{{println .Source "->" .Destination}}{{end}}'
    sudo docker inspect <traefik> --format '{{json .HostConfig.LogConfig}}'
    sudo docker inspect $(sudo docker ps -q) \
@@ -863,6 +864,14 @@ vor und starten nichts; die Website startet erst mit Schritt 10 über die Pipeli
      `sudo grep -in accesslog <Source>` (`<Source>` ist der Pfad links von `->`; bei
      einem eingebundenen Verzeichnis `sudo grep -rin accesslog <Source>`). Ist ein
      Zugriffsprotokoll aktiv, vor dem Start Schritt 3 klären.
+   - Log-Level und Zertifizierungsstelle: `--log.level` in den Argumenten oder
+     `TRAEFIK_LOG_LEVEL` in der Umgebung, und `--certificatesresolvers.*.acme.caserver`
+     oder `TRAEFIK_CERTIFICATESRESOLVERS_*_ACME_CASERVER`. Beides notieren (auch
+     „nicht gesetzt“); in einer statischen Konfigurationsdatei mit
+     `sudo grep -inE 'level|caserver' <Source>` suchen. Ein ausführlicher Level
+     (z. B. `DEBUG`) erzeugt mehr Protokolleinträge, das gehört in Schritt 3. Zeigt
+     `caserver` nicht auf Let's Encrypt, stimmt der Satz in der Datenschutzerklärung
+     über den Aussteller der Zertifikate nicht mehr.
    - Log-Konfiguration des Traefik-Containers (`.HostConfig.LogConfig`): Treiber und
      Grenzen (`max-size`, `max-file`) notieren. Fehlen Grenzen, wachsen Fehlermeldungen
      von Traefik ohne Obergrenze; das gehört in Schritt 3.
@@ -870,15 +879,17 @@ vor und starten nichts; die Website startet erst mit Schritt 10 über die Pipeli
      `funkenundstahl.de` oder `www.funkenundstahl.de`, auch nicht als Sammelregel
      (`HostRegexp`, `PathPrefix` ohne `Host`) mit eigener `priority`.
 
-3. **Datenschutzerklärung klären** (der Text selbst kommt in einem eigenen Pull Request):
-   - Hostinger als Auftragsverarbeiter: Vertrag zur Auftragsverarbeitung (AVV) im
-     hPanel-Kundenkonto abschließen und Hostinger als Hosting-Anbieter eintragen.
-   - Land des Rechenzentrums: im hPanel beim VPS ablesen und eintragen.
-   - Die Datenschutzerklärung sagt, der vorgeschaltete Proxy speichere keine
-     IP-Adressen, und Fehlermeldungen würden bei höchstens 30 MB je Dienst überschrieben.
-     Hier ist der Proxy der Traefik von Hostinger, dessen Konfiguration nicht im
-     Repository liegt. Die Ergebnisse aus Schritt 2 (Zugriffsprotokoll und
-     Log-Konfiguration des Traefik-Containers) festhalten und den Text danach richten.
+3. **Datenschutzerklärung** (Stand 29.11.2026, steht in `site/src/texte/datenschutz.md`):
+   - Hostinger als Auftragsverarbeiter: Hostinger stellt den Vertrag zur
+     Auftragsverarbeitung im Rahmen seiner Nutzungsbedingungen bereit. Eine Kopie
+     aufbewahren.
+   - Rechenzentrum: Düsseldorf (Angabe des Betreibers, in der Datenschutzerklärung).
+   - Proxy (Traefik von Hostinger, Konfiguration nicht im Repository): Am 29.11.2026
+     war kein Zugriffsprotokoll eingerichtet (weder `--accesslog` in den Argumenten noch
+     `TRAEFIK_ACCESSLOG*` in der Umgebung, keine eingebundene statische Konfiguration).
+     Die Container-Protokolle (Fehlermeldungen) sind auf 3 × 10 MB begrenzt
+     (`json-file`). Die Datenschutzerklärung nennt das mit „Stand 29.11.2026“. Zeigt
+     Schritt 2 später etwas anderes, den Text anpassen.
 
 4. **Verzeichnis anlegen**, auf dem Server:
 

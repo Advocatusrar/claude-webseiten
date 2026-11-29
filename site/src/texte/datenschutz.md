@@ -24,13 +24,15 @@ Vor unserem Webserver läuft ein Reverse Proxy (Traefik). Er nimmt die Verbindun
 
 ### Welche Daten anfallen
 
-Damit dein Browser eine Seite anzeigen kann, muss der Server deine IP-Adresse kennen und die Seite an sie zurückschicken. Unser Webserver verarbeitet die IP-Adresse dabei nur für die Dauer der Verbindung. Der Proxy davor verarbeitet sie mindestens ebenso lange.
+Damit dein Browser eine Seite anzeigen kann, muss der Server deine IP-Adresse kennen und die Seite an sie zurückschicken. Unser Webserver verarbeitet die IP-Adresse dabei nur für die Dauer der Verbindung. Der Proxy davor verarbeitet sie ebenfalls; wie lange seine Protokolle reichen, steht weiter unten.
+
+Du bist nicht verpflichtet, uns Daten bereitzustellen. Ohne deine IP-Adresse kann der Server dir die Seite aber nicht ausliefern.
 
 Unser Webserver schreibt keine Zugriffsprotokolle: Er speichert weder IP-Adressen noch aufgerufene Seiten oder Browserangaben. Technische Fehlermeldungen unseres Webservers können in Einzelfällen eine IP-Adresse enthalten. Die Protokolle unseres Webservers umfassen höchstens 30 MB (drei Dateien zu je 10 MB). Ist die Grenze erreicht, wird die jeweils älteste Datei überschrieben.
 
-Ob der Proxy von Hostinger darüber hinaus Zugriffsprotokolle schreibt, legt Hostinger fest. Stand 29.11.2026: Auf dem Server ist für den Proxy kein Zugriffsprotokoll eingerichtet. Seine Container-Protokolle mit Fehlermeldungen sind auf drei Dateien zu je 10 MB begrenzt. Die Konfiguration verwaltet Hostinger und kann sich ändern.
+Ob der Proxy von Hostinger, anders als unser Webserver, Zugriffsprotokolle schreibt, legt Hostinger fest. Stand 29.11.2026: Auf dem Server ist für den Proxy kein Zugriffsprotokoll eingerichtet. Seine Container-Protokolle mit Fehlermeldungen sind auf drei Dateien zu je 10 MB begrenzt. Wie beim Webserver können Fehlermeldungen in Einzelfällen eine IP-Adresse enthalten. Die Konfiguration verwaltet Hostinger und kann sich ändern.
 
-Verarbeitet Hostinger darüber hinaus selbst Daten, zum Beispiel zum Schutz des eigenen Netzes, gilt dafür die [Datenschutzerklärung von Hostinger](https://www.hostinger.com/legal/privacy-policy).
+Verarbeitet Hostinger über den Proxy hinaus selbst Daten, zum Beispiel zum Schutz des eigenen Netzes, gilt dafür die [Datenschutzerklärung von Hostinger](https://www.hostinger.com/legal/privacy-policy).
 
 ### Zweck und Rechtsgrundlage
 
@@ -53,6 +55,10 @@ Es gibt kein Kontaktformular. Wenn du uns eine E-Mail schreibst, verarbeiten wir
 - Rechtsgrundlage: Art. 6 Abs. 1 Satz 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen)
 - Empfänger: unser E-Mail-Anbieter Posteo e.K., Methfesselstr. 38, 10965 Berlin
 - Speicherdauer: Wir löschen deine E-Mail nach Erledigung der Anfrage, spätestens nach 6 Monaten.
+
+## Datenübermittlung in Drittländer
+
+Wir selbst übermitteln keine Daten in Länder außerhalb der EU. Zu den Unterauftragsverarbeitern von Hostinger siehe die [Datenverarbeitungsvereinbarung](https://www.hostinger.com/legal/dpa) und die [Datenschutzerklärung](https://www.hostinger.com/legal/privacy-policy) von Hostinger.
 
 ## Keine Cookies, kein Tracking, keine externen Einbindungen
 
@@ -89,4 +95,4 @@ Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu besc
 
 Stand dieser Datenschutzerklärung: 29. November 2026.
 
-Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf der Konfiguration in diesem Repository. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository; die Angaben dazu beruhen auf einer Prüfung auf dem Server am 29.11.2026.
+Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf unserer Server-Konfiguration. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository; die Angaben dazu beruhen auf einer Prüfung auf dem Server am 29.11.2026.
