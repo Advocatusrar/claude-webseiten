@@ -2,6 +2,8 @@
 
 Diese Datenschutzerklärung informiert dich nach Art. 13 DSGVO darüber, welche personenbezogenen Daten beim Besuch dieser Website anfallen.
 
+Neben der DSGVO gelten die Datenschutzvorschriften in Deutschland, insbesondere das Bundesdatenschutzgesetz (BDSG).
+
 - Diese Website setzt keine Cookies und nutzt kein Tracking und keine Analyse-Dienste.
 - Sie bindet keine Inhalte von fremden Servern ein, auch keine externen Schriften.
 - Die Website läuft auf einem Server, den wir bei Hostinger gemietet haben, in Deutschland (Düsseldorf). Unser Webserver speichert keine Zugriffsprotokolle mit IP-Adressen. Zum vorgeschalteten Proxy von Hostinger steht Näheres im Abschnitt „Hosting“.
@@ -90,6 +92,10 @@ Verarbeiten wir Daten auf Grundlage eines berechtigten Interesses, kannst du der
 ### Beschwerderecht nach Art. 77 DSGVO
 
 Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu beschweren. Für uns zuständig ist das [Bayerische Landesamt für Datenschutzaufsicht (BayLDA)](https://www.lda.bayern.de/de/kontakt.html), Promenade 18, 91522 Ansbach.
+
+## Änderungen dieser Datenschutzerklärung
+
+Ändern sich die Datenverarbeitungen auf dieser Website, passen wir diese Datenschutzerklärung an. Es gilt die jeweils hier veröffentlichte Fassung.
 
 ## Stand
 
