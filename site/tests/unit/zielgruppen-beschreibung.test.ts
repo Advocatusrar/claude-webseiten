@@ -30,7 +30,61 @@ afterEach(() => {
   Object.assign(ZIELGRUPPEN[ID], ORIGINAL);
 });
 
+/**
+ * Signs of a period that does not end a sentence. zielgruppenBeschreibung treats every period as
+ * a sentence end, so short texts must not contain abbreviations with a period (site/CLAUDE.md).
+ * Each sign is chosen so that an ordinary sentence end does not trigger it:
+ * - a lone lowercase letter before a period ("z. B.", "d. h.", "u. a."): no German sentence ends
+ *   with a single lowercase letter; a capital one ("Typ A.") stays allowed;
+ * - a period followed by a lowercase letter ("bzw. die", "insbes. mit", "seite.de"): no sentence
+ *   starts lowercase;
+ * - common abbreviations, also before a capitalised noun or a number ("bzw. Holz", "ca. 3000"),
+ *   which the first two signs miss. Not in the list: words that can end a sentence ("Max.").
+ */
+const ABKUERZUNG = [
+  /(?<![\p{L}\p{N}])\p{Ll}\./gu,
+  /\.[“”‘’»«"')]*\s*\p{Ll}/gu,
+  /(?<!\p{L})(?:bzw|ca|evtl|ggf|inkl|exkl|usw|etc|vgl|bspw|sog|zzgl|mind|Nr|Dr|Prof|St|Std|Mio|Mrd)\./giu,
+];
+const abkuerzungen = (text: string) => ABKUERZUNG.flatMap((re) => [...text.matchAll(re)].map((m) => m[0]));
+
+describe('short texts of the target groups', () => {
+  it.each(ZIELGRUPPEN_IDS)('%s: no abbreviation with a period', (id) => {
+    expect(abkuerzungen(ZIELGRUPPEN[id].text), ZIELGRUPPEN[id].text).toEqual([]);
+  });
+
+  it.each([
+    'Zunder, z. B. Birkenrinde, brennt gut.',
+    'Das heißt, d. h. du übst zuerst.',
+    'Ein Stab hält ca. 3000 Züge.',
+    'Sammle Holz bzw. Zunder.',
+    'Feuer machen, insbes. mit wenig Gewicht.',
+    'Mehr dazu auf funkenundstahl.de lesen.',
+  ])('the check flags "%s"', (text) => {
+    expect(abkuerzungen(text).length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    'Das tut gut. Es geht weiter.',
+    'Er sagt „Hallo.“ Dann geht er.',
+    '(Das gilt auch nass.) Danach trocknen.',
+    'Was passt? Das hier! Und das auch.',
+    'Es gibt Typ A. Typ B folgt.',
+    'Ein Stab hält 3000 Züge. Das reicht lange.',
+    'Wandern mit Max. Er trägt den Stab.',
+  ])('the check does not flag "%s"', (text) => {
+    expect(abkuerzungen(text)).toEqual([]);
+  });
+});
+
 describe('zielgruppenBeschreibung', () => {
+  it('keeps a closing quotation mark or parenthesis with its sentence', () => {
+    const zitat = 'Er sagt „Hallo.“';
+    expect(mitText(`${zitat} ${satz(PLATZ)}`)).toBe(`${VORSPANN} ${zitat}`);
+    const klammer = '(Das gilt auch nass.)';
+    expect(mitText(`${klammer} ${satz(PLATZ)}`)).toBe(`${VORSPANN} ${klammer}`);
+  });
+
   it('keeps only the whole sentences that fit, in their order', () => {
     const s1 = satz(40, '!');
     const s2 = satz(PLATZ - 41 - 1 - 5, '?'); // leaves 5 code points free
