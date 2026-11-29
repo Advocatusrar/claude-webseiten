@@ -1211,6 +1211,18 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     },
   );
 
+  // curl --fail only rejects 400 and above, so a redirect on /healthz used to count as
+  // healthy (fixed in 2ea7265).
+  it.each(['301', '302', '204'])('/healthz answering HTTP %s is retried and reported as not 200', (code) => {
+    const failed = runCheck({ healthz: [`http ${code}`], root: [`ok ${HSTS}`] });
+    const error = expectFailed(failed);
+    expect(failed.status).toBe(1);
+    expect(error).toContain(HEALTHZ);
+    expect(error).toContain(`HTTP ${code} instead of 200`);
+    expect(failed.stdout).not.toMatch(/curl exit 0\b/);
+    expectPassed(runCheck({ healthz: [`http ${code}`, `http ${code}`, 'ok'], root: [`ok ${HSTS}`] }), 3);
+  });
+
   it('a missing strict-transport-security header is reported as such, never as "curl exit 0"', () => {
     const run = runCheck({ healthz: ['ok'], root: ['ok'] });
     const error = expectFailed(run);
