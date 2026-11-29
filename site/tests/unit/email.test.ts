@@ -62,6 +62,43 @@ describe('Ueberschriften: no mailto links in rendered Markdown', () => {
     expect(html).toContain(`<p><code>${ADRESSE}</code></p>`);
   });
 
+  // Markdown processors write href="…", but raw HTML in a text may quote differently.
+  const SCHREIBWEISEN: [string, (ziel: string) => string][] = [
+    ['single quotes', (ziel) => `<a href='${ziel}'>`],
+    ['no quotes', (ziel) => `<a href=${ziel}>`],
+    ['spaces around =', (ziel) => `<a href = "${ziel}">`],
+    ['">" in a title before href', (ziel) => `<a title="a>b" href="${ziel}">`],
+    ['">" in a title after href', (ziel) => `<a href="${ziel}" title="a>b">`],
+  ];
+
+  it.each(SCHREIBWEISEN)('unwraps a mailto link written with %s', async (_, tag) => {
+    const html = await ueberschriften(`<p>${tag(`mailto:${ADRESSE}`)}${ADRESSE}</a></p>`);
+    expect(html).toContain(`<p>${ADRESSE}</p>`);
+    expect(anker(html)).toEqual([]);
+  });
+
+  it('unwraps a mailto link with an entity-encoded scheme (&#109;ailto:)', async () => {
+    const html = await ueberschriften(`<p><a href="&#109;ailto:${ADRESSE}">${ADRESSE}</a></p>`);
+    expect(html).toContain(`<p>${ADRESSE}</p>`);
+    expect(anker(html)).toEqual([]);
+  });
+
+  it.each(SCHREIBWEISEN)('keeps a web link written with %s', async (_, tag) => {
+    const link = `${tag('https://www.example.org/a/')}Quelle</a>`;
+    const html = await ueberschriften(`<p>${link}</p>`);
+    expect(html).toContain(`<p>${link}</p>`);
+  });
+
+  it('keeps a web link with an entity-encoded scheme or "mailto" only in another attribute', async () => {
+    const links = [
+      '<a href="&#104;ttps://www.example.org/b/">B</a>',
+      '<a title="mailto:x" href="https://www.example.org/c/">C</a>',
+      `<a href="https://www.example.org/d/" title="a>b mailto:${ADRESSE}">D</a>`,
+    ];
+    const html = await ueberschriften(`<p>${links.join(' ')}</p>`);
+    for (const link of links) expect(html, link).toContain(link);
+  });
+
   it('keeps external, internal, anchor and autolinked web links as links, with their attributes', async () => {
     const links = [
       '<a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">EUR-Lex</a>',
