@@ -59,8 +59,8 @@ const jsonLd = [
     ) : (
       <div class="box box-info">
         <p>
-          Für diese Zielgruppe gibt es noch keine Artikel. Wir arbeiten daran. Bis dahin findest du alle bisherigen
-          Artikel im <a href={url(pfade.blog)}>Blog</a>.
+          {info.leer ?? 'Für diese Zielgruppe gibt es noch keine Artikel. Wir arbeiten daran.'} Bis dahin findest du
+          alle bisherigen Artikel im <a href={url(pfade.blog)}>Blog</a>.
         </p>
         <p>
           Du hast eine Frage, die wir beantworten sollten? <a href={url(pfade.kontakt)}>Schreib uns</a>.

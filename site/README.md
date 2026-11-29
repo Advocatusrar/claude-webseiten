@@ -109,6 +109,6 @@ Domain liegt. `robots.txt` und `llms.txt` werden mit dieser Adresse erzeugt.
   Bis zum ersten Produkt meldet jeder Build `[WARN] [glob-loader] No files found
 matching "**/[^_]*.json" in directory "src/content/produkte"`. Diese Warnung ist
   erwartet und verschwindet mit dem ersten Produkt. Keine Scheindatei anlegen.
-- Zielgruppen ohne veröffentlichten Artikel (zurzeit Linkshänder) bekommen
+- Zielgruppen ohne veröffentlichten Artikel (zurzeit Linkshänder und Hersteller) bekommen
   `noindex` und fehlen in Sitemap und `llms.txt`, bis es einen Artikel gibt.
 - Domain: `SITE_URL` ist noch nicht gesetzt, gebaut wird mit `https://www.example.org`.

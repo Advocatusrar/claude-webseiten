@@ -83,15 +83,15 @@ Slug wird Teil der URL: `/blog/<slug>/`, Markdown-Fassung unter `/blog/<slug>.md
 
 Pflichtfelder (Schema: `src/content.config.ts`):
 
-| Feld          | Regel                                                                                                      |
-| ------------- | ---------------------------------------------------------------------------------------------------------- |
-| `title`       | höchstens 70 Zeichen                                                                                       |
-| `description` | 50 bis 160 Zeichen, enthält die Antwort                                                                    |
-| `pubDate`     | Veröffentlichungsdatum, `JJJJ-MM-TT`                                                                       |
-| `stand`       | Datum der letzten Faktenprüfung                                                                            |
-| `themen`      | mindestens eins aus `feuerstahl`, `striker`, `verbindung`, `sicherheit`, `recht`                           |
-| `zielgruppen` | mindestens eine aus `outdoor`, `bushcraft`, `selbstversorger`, `survival`, `eltern-kinder`, `linkshaender` |
-| `quellen`     | mindestens eine, je `titel`, `url`, `abgerufen`                                                            |
+| Feld          | Regel                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | höchstens 70 Zeichen                                                                                                                   |
+| `description` | 50 bis 160 Zeichen, enthält die Antwort                                                                                                |
+| `pubDate`     | Veröffentlichungsdatum, `JJJJ-MM-TT`                                                                                                   |
+| `stand`       | Datum der letzten Faktenprüfung                                                                                                        |
+| `themen`      | mindestens eins aus `feuerstahl`, `striker`, `verbindung`, `sicherheit`, `recht`                                                       |
+| `zielgruppen` | mindestens eine aus `einsteiger`, `outdoor`, `bushcraft`, `selbstversorger`, `survival`, `eltern-kinder`, `linkshaender`, `hersteller` |
+| `quellen`     | mindestens eine, je `titel`, `url`, `abgerufen`                                                                                        |
 
 Optional: `updatedDate`, `autor` (Standard „Redaktion“; ein anderer Name erscheint
 in den strukturierten Daten als Person), `testbasiert` (Standard `false`), `faq`

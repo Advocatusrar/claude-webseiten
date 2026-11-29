@@ -6,7 +6,16 @@ export type Zielgruppe = CollectionEntry<'blog'>['data']['zielgruppen'][number];
 export type Thema = CollectionEntry<'blog'>['data']['themen'][number];
 type Produkt = CollectionEntry<'produkte'>['data'];
 
-export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string }> = {
+// The order of the keys is the display order (home page cards, blog filter, tags on
+// the target group pages). Beginners come first as the widest entry point; manufacturers
+// come last because they are not looking for buying advice and have no article yet.
+// `leer` replaces the first sentence(s) of the generic hint on a target group page
+// without a published article.
+export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?: string }> = {
+  einsteiger: {
+    name: 'Einsteiger',
+    text: 'Dein erster Feuerstahl: was du außer dem Stab brauchst, worauf du beim Kauf achtest und was du zuerst übst.',
+  },
   outdoor: {
     name: 'Outdoor',
     text: 'Wandern, Paddeln, Zelten: Feuer machen unterwegs mit wenig Gewicht.',
@@ -30,6 +39,11 @@ export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string }> = {
   linkshaender: {
     name: 'Linkshänder',
     text: 'Striker und Griffe, die auch in der linken Hand gut funktionieren.',
+  },
+  hersteller: {
+    name: 'Hersteller',
+    text: 'Was sich aus den Tests für die Verbesserung von Produkten ableiten lässt. Testergebnisse gibt es noch nicht, sie folgen.',
+    leer: 'Inhalte für Hersteller folgen mit den ersten Testergebnissen.',
   },
 };
 
