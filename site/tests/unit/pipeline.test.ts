@@ -921,6 +921,7 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     '-m': '--max-time',
     '-o': '--output',
     '-D': '--dump-header',
+    '-w': '--write-out',
   };
 
   interface Plans {
@@ -1081,7 +1082,7 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     expect(names.filter((name) => CURL_TRUST_ENV.includes(name))).toEqual([]);
   });
 
-  it('every curl call uses --fail --silent --show-error and a positive --max-time, never an insecure option', () => {
+  it('every curl call uses --fail --silent --show-error and a positive --max-time, never an insecure option (--write-out only for the status code)', () => {
     const all = [
       runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] }),
       runCheck({ healthz: ['exit 60', 'http 502', 'ok'], root: ['ok', `ok ${HSTS}`] }),
@@ -1093,6 +1094,7 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
       const maxTime = Number(args[args.indexOf('--max-time') + 1]);
       expect(Number.isFinite(maxTime) && maxTime > 0, args.join(' ')).toBe(true);
       expect(args.filter((arg) => /^--(proxy-|doh-)?insecure$|^-[A-Za-z]*k/.test(arg))).toEqual([]);
+      if (args.includes('--write-out')) expect(args[args.indexOf('--write-out') + 1]).toBe('%{http_code}');
     }
   });
 

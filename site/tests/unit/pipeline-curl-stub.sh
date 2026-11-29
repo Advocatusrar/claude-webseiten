@@ -12,8 +12,10 @@
 #     http CODE [NAME=VALUE ...]   HTTP status CODE; with --fail and CODE >= 400: exit 22
 #     exit CODE                    transport error, e.g. 60 (certificate), 28 (timeout)
 #   Headers go to --dump-header like curl writes them: status line, headers, CRLF endings.
-# - Supported: --fail, --silent, --show-error, --max-time N, --output FILE, --dump-header FILE
-#   and the single short forms -f -s -S -m -o -D. Options that switch off or bend TLS
+# - Supported: --fail, --silent, --show-error, --max-time N, --output FILE, --dump-header FILE,
+#   --write-out '%{http_code}' and the single short forms -f -s -S -m -o -D -w. Like curl,
+#   the write-out goes to stdout after the body, also on errors (000 without an HTTP
+#   response, the status with --fail and exit 22). Options that switch off or bend TLS
 #   verification, an environment that swaps the CA store and a curlrc are refused with exit
 #   64, as is anything else, so a changed step cannot pass unnoticed.
 set -u
@@ -36,7 +38,7 @@ for rc in "${HOME:-}/.curlrc" "${XDG_CONFIG_HOME:-${HOME:-}/.config}/.curlrc"; d
   if [[ -e "$rc" ]]; then refuse "a curlrc exists: $rc"; fi
 done
 
-fail=0 silent=0 show_error=0 max_time="" output="" headers="" url=""
+fail=0 silent=0 show_error=0 max_time="" output="" headers="" write_out="" url=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -k | --insecure | --proxy-insecure | --doh-insecure | --cacert | --capath | --proxy-cacert | \
@@ -46,11 +48,15 @@ while [[ $# -gt 0 ]]; do
     -f | --fail) fail=1 ;;
     -s | --silent) silent=1 ;;
     -S | --show-error) show_error=1 ;;
-    -m | --max-time | -o | --output | -D | --dump-header)
+    -m | --max-time | -o | --output | -D | --dump-header | -w | --write-out)
       if [[ $# -lt 2 ]]; then refuse "option $1 without a value"; fi
       case "$1" in
         -m | --max-time) max_time="$2" ;;
         -o | --output) output="$2" ;;
+        -w | --write-out)
+          if [[ "$2" != '%{http_code}' ]]; then refuse "unsupported write-out format $2"; fi
+          write_out="$2"
+          ;;
         *) headers="$2" ;;
       esac
       shift
@@ -83,8 +89,15 @@ if [[ ${#lines[@]} -eq 0 ]]; then refuse "empty plan $plan"; fi
 index=$((count <= ${#lines[@]} ? count - 1 : ${#lines[@]} - 1))
 read -r -a answer <<<"${lines[$index]}"
 
+status=000
+# Writes the --write-out value, if requested, like curl at the end of every transfer.
+write_out() {
+  if [[ -n "$write_out" ]]; then printf '%s' "$status"; fi
+}
+
 error() {
   if [[ $silent -eq 0 || $show_error -eq 1 ]]; then echo "curl: ($1) $2" >&2; fi
+  write_out
   exit "$1"
 }
 
@@ -122,4 +135,5 @@ if [[ -n "$output" ]]; then
 else
   printf '%s' "$body"
 fi
+write_out
 exit 0
