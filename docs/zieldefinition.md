@@ -89,7 +89,9 @@ Legende: ✅ vorhanden · 🟡 teilweise · ❌ fehlt · ⚠️ Widerspruch zu b
    Startseite, Vergleichstest mit Rechnern, Testmethodik, Kontakt, die veröffentlichten
    Artikel sowie Impressum und Datenschutz (als Übersetzung mit dem Hinweis, dass die
    deutsche Fassung maßgeblich ist). Danach erscheint jeder neue Inhalt in beiden
-   Sprachen. `README.md`, `CLAUDE.md` und `site/CLAUDE.md` werden entsprechend angepasst.
+   Sprachen. Auf den englischen Seiten heißt die Website „Sparks & Steel“, auf den
+   deutschen weiter „Funken & Stahl“; die Domain bleibt `funkenundstahl.de`.
+   `README.md`, `CLAUDE.md` und `site/CLAUDE.md` werden entsprechend angepasst.
 3. **Prüfung der Übersetzung:** Der Betreiber verlässt sich vorerst auf die Übersetzung
    durch die Agenten. Deshalb prüft jede Übersetzung ein zweiter Agent, der den Text
    nicht geschrieben hat, gegen das deutsche Original (Inhalt, Fachbegriffe, keine
