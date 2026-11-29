@@ -73,7 +73,7 @@ Browsertests lokal brauchen einmal `npx playwright install chromium`.
 | Browser tests against the image       | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching |
 | Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
 | Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
-| Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung |
+| Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz` und `/`, bis zu etwa 9 Minuten mit Wiederholungen) |
 
 Alle Actions sind auf Commit-Hashes gepinnt. Tags lassen sich verschieben; bei
 `aquasecurity/trivy-action` wurden im März 2026 fast alle Tags auf Schadcode umgebogen
@@ -152,7 +152,17 @@ Pipeline und die Freigabe in GitHub.
 4. Nach der Freigabe ruft die CI `deploy.sh` mit dem Image-Digest auf. `deploy.sh` trägt
    den Digest als `WEBSITE_IMAGE` in die `.env` ein, startet das Image, wartet auf den
    Gesundheitscheck und startet bei einem Fehler automatisch das vorige Image. Danach
-   prüft die CI die Live-Seite.
+   prüft die CI die Live-Seite (Schritt „Check the live site“): `SITE_URL` muss mit
+   `https://` beginnen, sonst bricht der Schritt sofort ab. `/healthz` muss mit einem
+   Erfolgsstatus antworten, `/` genau mit `200` (eine Weiterleitung zählt nicht) und mit dem
+   Header `strict-transport-security`. Die TLS-Prüfung bleibt vollständig eingeschaltet.
+   Traefik holt das Let's Encrypt-Zertifikat erst bei der ersten Anfrage nach dem Start; in
+   dieser Zeit schlägt curl mit Exit-Code 60 fehl. Deshalb wiederholt der Schritt die
+   Prüfung bis zu 18-mal im Abstand von 10 Sekunden (gut 3 Minuten Wartezeit, im
+   schlechtesten Fall, wenn jede Anfrage in ihr 10-Sekunden-Limit läuft, rund 9 Minuten;
+   der Schritt wird nach 12 Minuten abgebrochen). Jeder Fehlversuch steht mit URL und
+   Grund im Log; nach dem letzten schlägt der Job mit einer Fehlermeldung fehl, die die
+   URL und den letzten Fehler nennt.
 5. `PUBLISH_ENABLED` kann danach gelöscht werden; `DEPLOY_ENABLED` schließt das
    Veröffentlichen ein.
 

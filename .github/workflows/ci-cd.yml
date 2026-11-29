@@ -245,48 +245,70 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$DEPLOY_USER@$HOST" "$IMAGE"
       - name: Check the live site
-        # Worst case: 18 attempts x (2 curls x 10 s max-time + 10 s pause), about 9 minutes.
+        # Waiting time between attempts: 17 pauses x 10 s, about 3 minutes. Worst case when
+        # every curl runs into its 10 s limit: 18 x 2 x 10 s + 17 x 10 s = 530 s, about 9 minutes.
         timeout-minutes: 12
         env:
           SITE: ${{ vars.SITE_URL }}
         # Traefik requests the Let's Encrypt certificate on the first request after the
         # container starts, so early attempts can fail TLS verification (curl exit 60).
-        # Retry for about 3 minutes; TLS verification stays fully on.
+        # Retry meanwhile; TLS verification stays fully on. / must answer exactly 200 and
+        # carry the strict-transport-security header, /healthz must answer 2xx.
         run: |
           site="${SITE%/}"
+          case "$site" in
+            https://?*) ;;
+            *)
+              shown=$(printf '%s' "$SITE" | tr -cd '[:print:]' | head -c 100)
+              echo "::error title=SITE_URL is not an https URL::The live check needs the repository variable SITE_URL to start with https:// (got '$shown')."
+              exit 1
+              ;;
+          esac
           attempts=18
           delay=10
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
-          fail_url="" fail_code=0 fail_msg=""
+          fail_url="" fail_attempt="" fail_last="" http_code=""
 
-          # Runs curl for one URL; on failure records URL, exit code and message and returns 1.
+          # Runs curl for one URL (stdout is the --write-out value, if any). On failure it
+          # records URL and reason and returns 1.
           fetch() {
-            local url="$1" code=0
+            local url="$1" code=0 msg
             shift
-            curl --fail --silent --show-error --max-time 10 "$@" "$url" 2>"$tmp/err" || code=$?
+            http_code=$(curl --fail --silent --show-error --max-time 10 "$@" "$url" 2>"$tmp/err") || code=$?
             if [ "$code" -ne 0 ]; then
-              fail_url="$url" fail_code="$code" fail_msg=$(head -n 1 "$tmp/err")
+              msg=$(head -n 1 "$tmp/err" | tr -cd '[:print:]')
+              fail_url="$url" fail_attempt="(curl exit $code) $msg" fail_last="(last curl exit $code): $msg"
               return 1
             fi
           }
 
+          # Records a failure that is not a curl error (curl exited 0).
+          fail_with() {
+            fail_url="$1" fail_attempt="$2" fail_last="(last result: $2)"
+            return 1
+          }
+
           check_site() {
             fetch "$site/healthz" --output "$tmp/health" || return 1
-            fetch "$site/" --output /dev/null --dump-header "$tmp/headers" || return 1
+            fetch "$site/" --output /dev/null --dump-header "$tmp/headers" --write-out '%{http_code}' || return 1
+            if [ "$http_code" != "200" ]; then
+              fail_with "$site/" "HTTP $http_code instead of 200"
+              return 1
+            fi
             if ! grep -qi '^strict-transport-security:' "$tmp/headers"; then
-              fail_url="$site/" fail_code=0 fail_msg="response has no strict-transport-security header"
+              fail_with "$site/" "HTTP 200 but no strict-transport-security header"
               return 1
             fi
           }
 
           for ((i = 1; i <= attempts; i++)); do
             if check_site; then
-              echo "Live site OK on attempt $i/$attempts: $site/healthz returned '$(head -c 200 "$tmp/health")'"
+              echo "Live site OK on attempt $i/$attempts: $site/healthz returned '$(head -c 20 "$tmp/health" | tr -cd '[:print:]')'"
               exit 0
             fi
-            echo "Attempt $i/$attempts failed: $fail_url (curl exit $fail_code) $fail_msg"
+            echo "Attempt $i/$attempts failed: $fail_url $fail_attempt"
             if [ "$i" -lt "$attempts" ]; then sleep "$delay"; fi
           done
-          echo "::error title=Live site check failed::$fail_url did not pass after $attempts attempts (last curl exit $fail_code): $fail_msg"
+          echo "::error title=Live site check failed::$fail_url did not pass after $attempts attempts $fail_last"
           exit 1
