@@ -65,6 +65,13 @@ export function attribut(attrs: string, name: string): string | undefined {
 /** <a ...>text</a>, independent of attribute order and quoting (quoted values may contain ">"). */
 const A_TAG = /<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a\s*>/gi;
 
+/** Replaces every `<a href="mailto:...">` in rendered HTML by its inner HTML (the address stays readable text). */
+export function htmlOhneMailtoLinks(html: string): string {
+  return html.replace(A_TAG, (link: string, attrs: string, text: string) =>
+    /^\s*mailto:/i.test(attribut(attrs, 'href') ?? '') ? text : link,
+  );
+}
+
 /** Replaces links to unpublished articles in rendered HTML with a marked <span>. */
 export function htmlOhneFehlendeArtikel(html: string, seitenUrl: string, veroeffentlicht: Iterable<string>): string {
   const ids = new Set(veroeffentlicht);
