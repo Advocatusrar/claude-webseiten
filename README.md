@@ -5,12 +5,12 @@ Unabhängige deutschsprachige Informationsquelle und Vergleichstest zu Feuerstah
 Schnur), mit zwei Rechnern (Lebensdauer eines Stabs, Stabgröße nach Alter).
 Keine Werbung, keine Affiliate-Links, kein Tracking.
 
-| Ordner     | Inhalt                                                                                  |
-| ---------- | --------------------------------------------------------------------------------------- |
-| `site/`    | Website (Astro, statisch), Tests, Dockerfile – siehe [`site/README.md`](site/README.md) |
-| `deploy/`  | Server: Docker Compose mit Traefik, Deploy- und Einrichtungsskript                      |
-| `docs/`    | [CI/CD](docs/ci-cd.md) und [Server](docs/server.md)                                     |
-| `.github/` | Pipeline `workflows/ci-cd.yml`, Dependabot                                              |
+| Ordner     | Inhalt                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| `site/`    | Website (Astro, statisch), Tests, Dockerfile – siehe [`site/README.md`](site/README.md)       |
+| `deploy/`  | Server: Docker Compose mit Traefik, Deploy- und Einrichtungsskript                            |
+| `docs/`    | [Zieldefinition](docs/zieldefinition.md), [CI/CD](docs/ci-cd.md) und [Server](docs/server.md) |
+| `.github/` | Pipeline `workflows/ci-cd.yml`, Dependabot                                                    |
 
 ```sh
 cd site && npm install && npm run dev   # lokal entwickeln
