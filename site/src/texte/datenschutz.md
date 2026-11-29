@@ -1,4 +1,4 @@
-> Entwurf, Stand 2026-11-27. Die Rechtsgrundlagen wurden nur über Suchauszüge geprüft. Vor Veröffentlichung Platzhalter ausfüllen und den Text rechtlich prüfen lassen.
+> Entwurf, Stand 2026-11-29. Die Rechtsgrundlagen wurden nur über Suchauszüge geprüft. Vor Veröffentlichung Platzhalter ausfüllen und den Text rechtlich prüfen lassen.
 >
 > Die genannten Vorschriften der DSGVO sind noch nicht am Gesetzestext geprüft. Wo eine Vorschrift oder eine Angabe der Betreiber fehlt, steht ein Platzhalter in eckigen Klammern.
 
@@ -32,9 +32,9 @@ Damit dein Browser eine Seite anzeigen kann, muss der Server deine IP-Adresse ke
 
 Unser Webserver schreibt keine Zugriffsprotokolle: Er speichert weder IP-Adressen noch aufgerufene Seiten oder Browserangaben. Technische Fehlermeldungen unseres Webservers können in Einzelfällen eine IP-Adresse enthalten. Die Protokolle unseres Webservers umfassen höchstens 30 MB (drei Dateien zu je 10 MB). Ist die Grenze erreicht, wird die jeweils älteste Datei überschrieben.
 
-Ob der Proxy von Hostinger darüber hinaus Zugriffsprotokolle schreibt, legt Hostinger fest. [Prüfen und eintragen: Proxy-Protokoll mit IP-Adresse (ja/nein, Dauer)]
+Ob der Proxy von Hostinger darüber hinaus Zugriffsprotokolle schreibt, legt Hostinger fest. Stand 29.11.2026: Auf dem Server ist für den Proxy kein Zugriffsprotokoll eingerichtet. Seine Container-Protokolle mit Fehlermeldungen sind auf drei Dateien zu je 10 MB begrenzt. Die Konfiguration verwaltet Hostinger und kann sich ändern.
 
-[Prüfen und eintragen: Verbindungsdaten bei Hostinger selbst (Art, Dauer, Zweck)]
+Verarbeitet Hostinger darüber hinaus selbst Daten, zum Beispiel zum Schutz des eigenen Netzes, gilt dafür die [Datenschutzerklärung von Hostinger](https://www.hostinger.com/legal/privacy-policy).
 
 ### Zweck und Rechtsgrundlage
 
@@ -55,8 +55,8 @@ Die Verbindung zu dieser Website ist per HTTPS verschlüsselt. Die Zertifikate s
 Es gibt kein Kontaktformular. Wenn du uns eine E-Mail schreibst, verarbeiten wir deine E-Mail-Adresse, deinen Namen, falls du ihn angibst, und den Inhalt deiner Nachricht. Wir nutzen diese Daten, um deine Anfrage zu bearbeiten.
 
 - Rechtsgrundlage: [Vorschrift nach rechtlicher Prüfung ergänzen]
-- Empfänger: unser E-Mail-Anbieter [Name und Sitz des E-Mail-Anbieters]
-- Speicherdauer: [Löschfrist für E-Mails festlegen]
+- Empfänger: unser E-Mail-Anbieter Posteo e.K., Methfesselstr. 38, 10965 Berlin
+- Speicherdauer: Wir löschen deine E-Mail nach Erledigung der Anfrage, spätestens nach 6 Monaten.
 
 ## Keine Cookies, kein Tracking, keine externen Einbindungen
 
@@ -87,10 +87,10 @@ Verarbeiten wir Daten auf Grundlage eines berechtigten Interesses, kannst du der
 
 ### Beschwerderecht nach Art. 77 DSGVO
 
-Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu beschweren. Für uns zuständig ist: [zuständige Aufsichtsbehörde].
+Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu beschweren. Für uns zuständig ist das [Bayerische Landesamt für Datenschutzaufsicht (BayLDA)](https://www.lda.bayern.de/de/kontakt.html), Promenade 18, 91522 Ansbach.
 
 ## Stand
 
-Stand dieser Datenschutzerklärung: 27. November 2026.
+Stand dieser Datenschutzerklärung: 29. November 2026.
 
-Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf der Konfiguration in diesem Repository. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository.
+Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf der Konfiguration in diesem Repository. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository; die Angaben dazu beruhen auf einer Prüfung auf dem Server am 29.11.2026.

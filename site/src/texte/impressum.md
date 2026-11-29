@@ -1,7 +1,3 @@
-> Entwurf, Stand 2026-10-22. Die Rechtsgrundlagen wurden nur über Suchauszüge geprüft. Vor Veröffentlichung Platzhalter ausfüllen und den Text rechtlich prüfen lassen.
->
-> Die Angabe „§ 5 DDG“ ist noch nicht am Gesetzestext geprüft.
-
 ## Angaben nach § 5 DDG
 
 Andreas Bauer\
