@@ -37,7 +37,7 @@ services:
     healthcheck:
       start_period: 30s
       start_interval: 2s
-    # Container logs capped at 3 x 10 MB (Datenschutzerklärung: at most 30 MB per service).
+    # Container logs capped at 3 x 10 MB (Datenschutzerklärung: at most 30 MB for the web server logs).
     logging:
       driver: local
       options:

@@ -2252,7 +2252,7 @@ CONF
   F2B_CHANGED=1
 fi
 # Profile hostinger: ignoreip = 127.0.0.1/8 ::1 169.254.0.1. The web console of
-# Hostinger logs in over SSH from 169.254.0.1 with the root password. Five typos within
+# Hostinger logs in over SSH from 169.254.0.1 (observed: with a one-time public key). Five typos within
 # 10 minutes would ban that address, and with it the web console, for 10 minutes, the
 # one way in that does not depend on the SSH key (e.g. after locking yourself out).
 # 169.254.0.0/16 is link-local: packets from 169.254.0.1 can only come from the
