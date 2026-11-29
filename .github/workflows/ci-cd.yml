@@ -245,6 +245,8 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$DEPLOY_USER@$HOST" "$IMAGE"
       - name: Check the live site
+        # Worst case: 18 attempts x (2 curls x 10 s max-time + 10 s pause), about 9 minutes.
+        timeout-minutes: 12
         env:
           SITE: ${{ vars.SITE_URL }}
         # Traefik requests the Let's Encrypt certificate on the first request after the
@@ -255,6 +257,7 @@ jobs:
           attempts=18
           delay=10
           tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
           fail_url="" fail_code=0 fail_msg=""
 
           # Runs curl for one URL; on failure records URL, exit code and message and returns 1.
