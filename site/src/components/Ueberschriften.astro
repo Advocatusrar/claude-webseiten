@@ -8,6 +8,8 @@
 // is shared with the Markdown version. Tables get a named scroll region, a caption
 // (from a paragraph "Tabelle: …" directly before the table), scope="col" on the header
 // cells and data-label on every cell, so they can be stacked on small screens.
+// No clickable e-mail links (operator decision): Markdown turns a plain address into a
+// mailto link on its own, so every mailto link is unwrapped to its text here.
 import { htmlOhneFehlendeArtikel } from '../lib/verweise';
 
 interface Props {
@@ -17,7 +19,8 @@ interface Props {
   artikel?: string[];
 }
 const { ab, artikel } = Astro.props;
-const roh = await Astro.slots.render('default');
+const gerendert = await Astro.slots.render('default');
+const roh = gerendert.replace(/<a\b[^>]*\shref="mailto:[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, '$1');
 const seitenUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const verlinkt = artikel ? htmlOhneFehlendeArtikel(roh, seitenUrl, artikel) : roh;
 

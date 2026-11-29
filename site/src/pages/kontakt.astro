@@ -6,7 +6,8 @@ import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, type Krume } from '../lib/jsonld';
 
 const email = SITE.betreiber.email;
-// No clickable placeholder: the button appears once a real address is set in src/site.ts.
+// The address is plain text on purpose (no mailto link, no button): operator decision to make harvesting harder.
+// While it is still a placeholder, a hint is shown instead; it appears once a real address is set in src/site.ts.
 const emailFehlt = istPlatzhalter(email);
 const krumen: Krume[] = [
   { name: 'Basecamp', pfad: pfade.start },
@@ -37,11 +38,9 @@ const jsonLd = [
       </p>
     ) : (
       <>
-        <p class="lead">Am schnellsten erreichst du uns per E-Mail:</p>
+        <p class="lead">Am schnellsten erreichst du uns per E-Mail. Schreib uns an diese Adresse:</p>
         <p>
-          <a class="knopf" href={`mailto:${email}`}>
-            {email}
-          </a>
+          <strong>{email}</strong>
         </p>
       </>
     )}
