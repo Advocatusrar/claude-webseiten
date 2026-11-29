@@ -247,6 +247,43 @@ jobs:
       - name: Check the live site
         env:
           SITE: ${{ vars.SITE_URL }}
+        # Traefik requests the Let's Encrypt certificate on the first request after the
+        # container starts, so early attempts can fail TLS verification (curl exit 60).
+        # Retry for about 3 minutes; TLS verification stays fully on.
         run: |
-          curl --fail --silent --show-error --max-time 10 "$SITE/healthz"
-          curl --fail --silent --show-error --max-time 10 --output /dev/null "$SITE/"
+          site="${SITE%/}"
+          attempts=18
+          delay=10
+          tmp=$(mktemp -d)
+          fail_url="" fail_code=0 fail_msg=""
+
+          # Runs curl for one URL; on failure records URL, exit code and message and returns 1.
+          fetch() {
+            local url="$1" code=0
+            shift
+            curl --fail --silent --show-error --max-time 10 "$@" "$url" 2>"$tmp/err" || code=$?
+            if [ "$code" -ne 0 ]; then
+              fail_url="$url" fail_code="$code" fail_msg=$(head -n 1 "$tmp/err")
+              return 1
+            fi
+          }
+
+          check_site() {
+            fetch "$site/healthz" --output "$tmp/health" || return 1
+            fetch "$site/" --output /dev/null --dump-header "$tmp/headers" || return 1
+            if ! grep -qi '^strict-transport-security:' "$tmp/headers"; then
+              fail_url="$site/" fail_code=0 fail_msg="response has no strict-transport-security header"
+              return 1
+            fi
+          }
+
+          for ((i = 1; i <= attempts; i++)); do
+            if check_site; then
+              echo "Live site OK on attempt $i/$attempts: $site/healthz returned '$(head -c 200 "$tmp/health")'"
+              exit 0
+            fi
+            echo "Attempt $i/$attempts failed: $fail_url (curl exit $fail_code) $fail_msg"
+            if [ "$i" -lt "$attempts" ]; then sleep "$delay"; fi
+          done
+          echo "::error title=Live site check failed::$fail_url did not pass after $attempts attempts (last curl exit $fail_code): $fail_msg"
+          exit 1
