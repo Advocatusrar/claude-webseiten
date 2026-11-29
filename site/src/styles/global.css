@@ -1132,22 +1132,305 @@ legend {
   pointer-events: none;
 }
 
-/* Small screens: the text fills the width, so the sparks sit directly below the heading, behind the intro
-   text, and stay clear of the buttons. top: auto keeps the graphic where it would be in the flow (right
-   after the heading), so none of its sparks, flying ones included, can cross the heading. */
+/* Small screens: the text fills the width, so the sparks start below the heading, behind the intro text, and
+   fly up and to the right into the white space beside the heading. They must never cross the heading lines, so
+   how far they can go depends on how the heading wraps (checked at the default font size, in 1 px steps from
+   320 to 639 px, with the bounding box of every visible spark against the text lines of the heading):
+     up to 365 px   five lines, a strip on the right beside all of them
+     366 to 391 px  four lines, free space beside "unabhängig" and "erklärt"
+     392 to 499 px  three lines, the last one almost full width: only a thin strip at the right edge is free,
+                    the sparks climb in it as a narrow jet
+     from 500 px    three lines, a strip on the right beside all of them
+   The graphic is a 24rem box at the right edge of the hero. It starts at its static position right after the
+   heading and is pulled up by margin-top (--fb: how far it reaches below the top of the intro text), so the
+   sparks can fly up to the height of the heading. No spark may leave the box: each one has faded out before.
+   The bands below set per width: the start area (--ox, --oy centre, --bx, --by half extent, in graphic units),
+   the fan (--a0 centre angle, --asp spread, in degrees), the longest flight (--dmax), the thickness factor
+   (--sk) and how far the heavy sparks bend (--sg, in relation to the flight).
+   Per spark (f1 to f24): --x and --y place it in the start area (-1 to 1), --n its angle in the fan (-1 to 1),
+   --len its flight in relation to --dmax, --s its thickness. translate, rotate and scale put each streak in
+   place; the keyframes animate the transform property on top of that. */
 @media (max-width: 40rem) {
   .hero-funken {
     left: auto;
     right: 0;
     top: auto;
     bottom: auto;
-    margin-top: calc(-1 * var(--space-5));
-    width: min(75%, 17rem);
-    opacity: 0.75;
+    width: 24rem;
+    margin-top: calc(var(--fb) - 18rem);
+    opacity: 0.95;
+    --fb: 110px;
+    --ox: 304px;
+    --oy: max(164px, calc(270px - 18vw));
+    --bx: 76px;
+    --by: 14px;
+    --a0: 70.6;
+    --asp: 18.4;
+    --dmax: 178px;
+    --sk: 1.1;
+    --sg: 0.1;
   }
 
   .funke-mehr {
     display: none;
+  }
+
+  .hero-funken > g {
+    transform: none;
+  }
+
+  .hero-funken .funke {
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+    translate: calc(var(--ox) + var(--x) * var(--bx)) calc(var(--oy) + var(--y) * var(--by));
+    rotate: calc((var(--a0) + var(--n) * var(--asp)) * -1deg);
+    scale: calc(var(--s) * var(--sk) * 2.6) calc(var(--s) * var(--sk));
+    --d: calc(var(--len) * var(--dmax) / (var(--s) * var(--sk) * 2.6));
+    --sag: calc(var(--d) * var(--sg));
+  }
+
+  .f1 {
+    --x: -0.95;
+    --y: -0.64;
+    --n: 0.5;
+    --len: 0.85;
+    --s: 2.1;
+  }
+
+  .f2 {
+    --x: 0.56;
+    --y: 0.5;
+    --n: -0.27;
+    --len: 0.46;
+    --s: 1.4;
+  }
+
+  .f3 {
+    --x: 0.07;
+    --y: -0.36;
+    --n: 0.97;
+    --len: 0.73;
+    --s: 1.9;
+  }
+
+  .f4 {
+    --x: -0.42;
+    --y: 0.78;
+    --n: 0.2;
+    --len: 0.82;
+    --s: 2.3;
+  }
+
+  .f5 {
+    --x: -0.91;
+    --y: -0.08;
+    --n: -0.56;
+    --len: 0.89;
+    --s: 1.6;
+  }
+
+  .f6 {
+    --x: 0.6;
+    --y: -0.94;
+    --n: 0.68;
+    --len: 0.5;
+    --s: 2.1;
+  }
+
+  .f7 {
+    --x: 0.11;
+    --y: 0.2;
+    --n: -0.09;
+    --len: 0.6;
+    --s: 1.4;
+  }
+
+  .f8 {
+    --x: -0.38;
+    --y: -0.66;
+    --n: -0.85;
+    --len: 0.86;
+    --s: 1.9;
+  }
+
+  .f9 {
+    --x: -0.87;
+    --y: 0.48;
+    --n: 0.38;
+    --len: 0.93;
+    --s: 1.2;
+  }
+
+  .f10 {
+    --x: 0.64;
+    --y: -0.38;
+    --n: -0.38;
+    --len: 0.54;
+    --s: 1.7;
+  }
+
+  .f11 {
+    --x: 0.15;
+    --y: 0.76;
+    --n: 0.86;
+    --len: 0.64;
+    --s: 2.2;
+  }
+
+  .f12 {
+    --x: -0.34;
+    --y: -0.1;
+    --n: 0.09;
+    --len: 0.72;
+    --s: 1.5;
+  }
+
+  .f13 {
+    --x: -0.83;
+    --y: -0.96;
+    --n: -0.67;
+    --len: 0.8;
+    --s: 2;
+  }
+
+  .f14 {
+    --x: 0.68;
+    --y: 0.18;
+    --n: 0.56;
+    --len: 0.57;
+    --s: 1.3;
+  }
+
+  .f15 {
+    --x: 0.19;
+    --y: -0.68;
+    --n: -0.2;
+    --len: 0.68;
+    --s: 1.8;
+  }
+
+  .f16 {
+    --x: -0.3;
+    --y: 0.45;
+    --n: -0.96;
+    --len: 0.76;
+    --s: 2.3;
+  }
+
+  .f17 {
+    --x: -0.79;
+    --y: -0.41;
+    --n: 0.27;
+    --len: 0.84;
+    --s: 1.6;
+  }
+
+  .f18 {
+    --x: 0.72;
+    --y: 0.73;
+    --n: -0.49;
+    --len: 0.43;
+    --s: 2.1;
+  }
+
+  .f19 {
+    --x: 0.23;
+    --y: -0.13;
+    --n: 0.75;
+    --len: 0.71;
+    --s: 1.4;
+  }
+
+  .f20 {
+    --x: -0.26;
+    --y: -0.99;
+    --n: -0.02;
+    --len: 0.8;
+    --s: 1.9;
+  }
+
+  .f21 {
+    --x: -0.76;
+    --y: 0.15;
+    --n: -0.78;
+    --len: 0.88;
+    --s: 2.4;
+  }
+
+  .f22 {
+    --x: 0.75;
+    --y: -0.71;
+    --n: 0.45;
+    --len: 0.47;
+    --s: 1.7;
+  }
+
+  .f23 {
+    --x: 0.26;
+    --y: 0.43;
+    --n: -0.31;
+    --len: 0.58;
+    --s: 2.2;
+  }
+
+  .f24 {
+    --x: -0.23;
+    --y: -0.43;
+    --n: 0.93;
+    --len: 0.67;
+    --s: 1.5;
+  }
+}
+
+@media (max-width: 22.8125rem) {
+  .hero-funken {
+    --fb: 40px;
+    --ox: 337px;
+    --oy: 176px;
+    --bx: calc(80vw - 246px);
+    --a0: 78.8;
+    --asp: 10.2;
+    --dmax: 195px;
+    --sk: 1.1;
+    --sg: 0.15;
+  }
+}
+
+@media (min-width: 22.875rem) and (max-width: 23.6875rem) {
+  .hero-funken {
+    --fb: 100px;
+    --ox: 320px;
+    --oy: 190px;
+    --bx: 36px;
+    --a0: 68;
+    --asp: 15.2;
+    --dmax: 150px;
+    --sk: 1.1;
+    --sg: 0.15;
+  }
+}
+
+@media (min-width: 23.75rem) and (max-width: 26.1875rem) {
+  .hero-funken {
+    --fb: 104px;
+    --ox: 304px;
+    --oy: 197px;
+    --bx: 47px;
+    --a0: 58;
+    --asp: 13;
+    --dmax: 178px;
+    --sk: 1.05;
+    --sg: 0.15;
+  }
+}
+
+@media (min-width: 26.25rem) and (max-width: 28.6875rem) {
+  .hero-funken {
+    --fb: 106px;
+    --oy: 190px;
+    --bx: 58px;
+    --a0: 62;
+    --asp: 17.7;
   }
 }
 
@@ -1182,6 +1465,16 @@ legend {
   line-height: 1.02;
   letter-spacing: -0.035em;
   hyphens: manual;
+}
+
+/* Small screens: keep the heading at four lines, "unabhängig" and "erklärt" on lines of their own, as it breaks
+   up to 391 px. Without this, 392 px and wider fit "unabhängig erklärt" on one line, which leaves no white
+   space beside the heading for the sparks. 8.7em is between the width of the first line ("Feuerstahl,
+   Striker", 8.5em) and the whole last two words (8.8em). */
+@media (max-width: 40rem) {
+  .hero-titel {
+    max-width: 8.7em;
+  }
 }
 
 .hero-akzent {
