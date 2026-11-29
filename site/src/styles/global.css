@@ -1124,8 +1124,22 @@ legend {
   opacity: 0.7;
 }
 
+/* Small screens: the text fills the width, so the sparks move up behind the heading and stay clear of the buttons. */
+@media (max-width: 40rem) {
+  .hero-funken {
+    top: var(--space-5);
+    bottom: auto;
+    width: min(70%, 20rem);
+    opacity: 0.55;
+  }
+}
+
 .funke {
-  fill: var(--spark);
+  fill: url(#funkenschweif);
+}
+
+.schweif {
+  stop-color: var(--spark);
 }
 
 .hero-inhalt {
@@ -1218,126 +1232,167 @@ legend {
     animation: verlauf 24s ease-in-out infinite alternate;
   }
 
-  /* Sparks from a striker at the bottom left: each one has its own end offset, duration and delay,
-     and one of three paths. Only transform and opacity change, and every fade is smooth. */
+  /* Sparks from a striker at the bottom left. Each is a short streak (a tapered path with a fading tail),
+     rotated along its flight direction by the wrapping <g>, so its local x axis is the direction of flight.
+     --d is the flight distance and --sag a sideways bend. Only transform and opacity change; every fade is smooth. */
   .funke {
     transform-box: fill-box;
-    transform-origin: center;
+    transform-origin: 100% 50%;
     animation-timing-function: ease-out;
     animation-iteration-count: infinite;
   }
 
   .f1 {
-    --dx: 200px;
-    --dy: -200px;
+    --d: 283px;
     animation-name: funkenflug;
     animation-duration: 1.9s;
     animation-delay: -0.3s;
   }
   .f2 {
-    --dx: 150px;
-    --dy: -220px;
+    --d: 266px;
+    --sag: 40px;
     animation-name: funkenbogen;
     animation-duration: 1.5s;
     animation-delay: -1s;
   }
   .f3 {
-    --dx: 280px;
-    --dy: -110px;
+    --d: 301px;
+    --sag: 45px;
     animation-name: funkenbogen;
     animation-duration: 2.2s;
     animation-delay: -1.6s;
   }
   .f4 {
-    --dx: 190px;
-    --dy: -180px;
+    --d: 262px;
     animation-name: funkenspritzer;
     animation-duration: 1.7s;
     animation-delay: -0.6s;
   }
   .f5 {
-    --dx: 240px;
-    --dy: -160px;
+    --d: 288px;
     animation-name: funkenflug;
     animation-duration: 1.3s;
     animation-delay: -0.9s;
   }
   .f6 {
-    --dx: 130px;
-    --dy: -230px;
+    --d: 264px;
     animation-name: funkenspritzer;
     animation-duration: 2s;
     animation-delay: -1.3s;
   }
   .f7 {
-    --dx: 220px;
-    --dy: -190px;
+    --d: 291px;
+    --sag: 40px;
     animation-name: funkenbogen;
     animation-duration: 1.8s;
     animation-delay: -0.1s;
   }
   .f8 {
-    --dx: 300px;
-    --dy: -90px;
+    --d: 313px;
+    --sag: 50px;
     animation-name: funkenbogen;
     animation-duration: 2.1s;
     animation-delay: -1.9s;
   }
   .f9 {
-    --dx: 170px;
-    --dy: -210px;
+    --d: 270px;
     animation-name: funkenspritzer;
     animation-duration: 1.4s;
     animation-delay: -0.7s;
   }
   .f10 {
-    --dx: 250px;
-    --dy: -200px;
+    --d: 320px;
     animation-name: funkenflug;
     animation-duration: 1.2s;
     animation-delay: -0.4s;
   }
   .f11 {
-    --dx: 200px;
-    --dy: -150px;
+    --d: 250px;
     animation-name: funkenspritzer;
     animation-duration: 1.9s;
     animation-delay: -1.2s;
   }
   .f12 {
-    --dx: 160px;
-    --dy: -250px;
+    --d: 297px;
+    --sag: 45px;
     animation-name: funkenbogen;
     animation-duration: 1.6s;
     animation-delay: -0.2s;
   }
   .f13 {
-    --dx: 220px;
-    --dy: -170px;
+    --d: 278px;
     animation-name: funkenflug;
     animation-duration: 2.2s;
     animation-delay: -1.1s;
   }
   .f14 {
-    --dx: 140px;
-    --dy: -190px;
+    --d: 236px;
     animation-name: funkenflug;
     animation-duration: 1.5s;
     animation-delay: -0.8s;
   }
   .f15 {
-    --dx: 310px;
-    --dy: -140px;
+    --d: 340px;
     animation-name: funkenspritzer;
     animation-duration: 1.7s;
     animation-delay: -1.5s;
   }
   .f16 {
-    --dx: 180px;
-    --dy: -200px;
+    --d: 269px;
+    --sag: 40px;
     animation-name: funkenbogen;
     animation-duration: 2s;
     animation-delay: -0.5s;
+  }
+  .f17 {
+    --d: 273px;
+    animation-name: funkenspritzer;
+    animation-duration: 1.3s;
+    animation-delay: -1s;
+  }
+  .f18 {
+    --d: 292px;
+    --sag: 35px;
+    animation-name: funkenbogen;
+    animation-duration: 2.1s;
+    animation-delay: -0.3s;
+  }
+  .f19 {
+    --d: 219px;
+    animation-name: funkenflug;
+    animation-duration: 1.2s;
+    animation-delay: -0.6s;
+  }
+  .f20 {
+    --d: 330px;
+    animation-name: funkenflug;
+    animation-duration: 1.8s;
+    animation-delay: -1.4s;
+  }
+  .f21 {
+    --d: 233px;
+    --sag: 40px;
+    animation-name: funkenbogen;
+    animation-duration: 1.6s;
+    animation-delay: -1.8s;
+  }
+  .f22 {
+    --d: 294px;
+    animation-name: funkenspritzer;
+    animation-duration: 2.2s;
+    animation-delay: -0.9s;
+  }
+  .f23 {
+    --d: 242px;
+    animation-name: funkenflug;
+    animation-duration: 1.4s;
+    animation-delay: -1.2s;
+  }
+  .f24 {
+    --d: 259px;
+    animation-name: funkenspritzer;
+    animation-duration: 1.9s;
+    animation-delay: -0.05s;
   }
 
   .startseite .karte {
@@ -1382,12 +1437,12 @@ legend {
   }
 
   100% {
-    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    transform: translate(var(--d), 0) scale(0.4);
     opacity: 0;
   }
 }
 
-/* Rises, then sags a little before it dies: the arc of a heavy spark. */
+/* Bends sideways (downwards for a spark flying up and to the right): the arc of a heavy spark. */
 @keyframes funkenbogen {
   0% {
     transform: translate(0, 0) scale(1);
@@ -1399,12 +1454,12 @@ legend {
   }
 
   55% {
-    transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.85)) scale(0.7);
+    transform: translate(calc(var(--d) * 0.6), calc(var(--sag) * 0.2)) scale(0.75);
     opacity: 0.9;
   }
 
   100% {
-    transform: translate(var(--dx), calc(var(--dy) * 0.55)) scale(0.25);
+    transform: translate(var(--d), var(--sag)) scale(0.35);
     opacity: 0;
   }
 }
@@ -1421,12 +1476,12 @@ legend {
   }
 
   35% {
-    transform: translate(calc(var(--dx) * 0.75), calc(var(--dy) * 0.75)) scale(0.8);
+    transform: translate(calc(var(--d) * 0.75), 0) scale(0.85);
     opacity: 0.95;
   }
 
   100% {
-    transform: translate(var(--dx), var(--dy)) scale(0.2);
+    transform: translate(var(--d), 0) scale(0.3);
     opacity: 0;
   }
 }

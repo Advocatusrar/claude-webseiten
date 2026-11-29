@@ -33,22 +33,84 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
     <section class="hero" aria-labelledby="titel">
       <div class="hero-flaeche" aria-hidden="true">
         <svg class="hero-funken" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
-          <circle class="funke f1" cx="60" cy="250" r="5" />
-          <circle class="funke f2" cx="110" cy="270" r="3.5" />
-          <circle class="funke f3" cx="40" cy="280" r="2.5" />
-          <circle class="funke f4" cx="150" cy="260" r="4" />
-          <circle class="funke f5" cx="90" cy="290" r="2" />
-          <circle class="funke f6" cx="20" cy="260" r="3" />
-          <circle class="funke f7" cx="130" cy="290" r="2.5" />
-          <circle class="funke f8" cx="70" cy="270" r="3" />
-          <circle class="funke f9" cx="30" cy="240" r="4.5" />
-          <circle class="funke f10" cx="100" cy="255" r="2" />
-          <circle class="funke f11" cx="170" cy="285" r="3" />
-          <circle class="funke f12" cx="50" cy="290" r="3.5" />
-          <circle class="funke f13" cx="80" cy="235" r="2.5" />
-          <circle class="funke f14" cx="125" cy="275" r="5" />
-          <circle class="funke f15" cx="15" cy="280" r="2" />
-          <circle class="funke f16" cx="140" cy="240" r="2.5" />
+          <defs>
+            <linearGradient id="funkenschweif" x1="0" y1="0" x2="1" y2="0">
+              <stop class="schweif" offset="0" stop-opacity="0" />
+              <stop class="schweif" offset="1" />
+            </linearGradient>
+          </defs>
+          <g transform="translate(60 250) rotate(-45) scale(1.9)">
+            <path class="funke f1" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(110 270) rotate(-56) scale(1.4)">
+            <path class="funke f2" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(40 280) rotate(-21) scale(1.0)">
+            <path class="funke f3" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(150 260) rotate(-43) scale(1.6)">
+            <path class="funke f4" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(90 290) rotate(-34) scale(0.8)">
+            <path class="funke f5" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(20 260) rotate(-61) scale(1.2)">
+            <path class="funke f6" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(130 290) rotate(-41) scale(1.0)">
+            <path class="funke f7" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(70 270) rotate(-17) scale(1.2)">
+            <path class="funke f8" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(30 240) rotate(-51) scale(1.8)">
+            <path class="funke f9" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(100 255) rotate(-39) scale(0.8)">
+            <path class="funke f10" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(170 285) rotate(-37) scale(1.2)">
+            <path class="funke f11" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(50 290) rotate(-57) scale(1.4)">
+            <path class="funke f12" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(80 235) rotate(-38) scale(1.0)">
+            <path class="funke f13" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(125 275) rotate(-54) scale(2.0)">
+            <path class="funke f14" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(15 280) rotate(-24) scale(0.8)">
+            <path class="funke f15" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(140 240) rotate(-48) scale(1.0)">
+            <path class="funke f16" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(35 265) rotate(-28) scale(1.5)">
+            <path class="funke f17" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(95 280) rotate(-52) scale(0.9)">
+            <path class="funke f18" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(160 270) rotate(-47) scale(1.3)">
+            <path class="funke f19" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(55 295) rotate(-35) scale(1.1)">
+            <path class="funke f20" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(120 245) rotate(-31) scale(1.6)">
+            <path class="funke f21" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(10 250) rotate(-47) scale(1.0)">
+            <path class="funke f22" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(75 260) rotate(-60) scale(0.8)">
+            <path class="funke f23" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
+          <g transform="translate(145 295) rotate(-28) scale(1.4)">
+            <path class="funke f24" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+          </g>
         </svg>
       </div>
       <div class="container hero-inhalt">
