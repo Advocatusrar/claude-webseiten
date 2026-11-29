@@ -1,7 +1,3 @@
-> Entwurf, Stand 2026-11-29. Die Rechtsgrundlagen wurden nur über Suchauszüge geprüft. Vor Veröffentlichung Platzhalter ausfüllen und den Text rechtlich prüfen lassen.
->
-> Die genannten Vorschriften der DSGVO sind noch nicht am Gesetzestext geprüft. Wo eine Vorschrift oder eine Angabe der Betreiber fehlt, steht ein Platzhalter in eckigen Klammern.
-
 ## Kurz gesagt
 
 Diese Datenschutzerklärung informiert dich nach Art. 13 DSGVO darüber, welche personenbezogenen Daten beim Besuch dieser Website anfallen.
@@ -38,13 +34,13 @@ Verarbeitet Hostinger darüber hinaus selbst Daten, zum Beispiel zum Schutz des 
 
 ### Zweck und Rechtsgrundlage
 
-Zweck ist, diese Website zuverlässig und sicher auszuliefern. Rechtsgrundlage ist ein berechtigtes Interesse nach [Vorschrift nach rechtlicher Prüfung ergänzen].
+Zweck ist, diese Website zuverlässig und sicher auszuliefern. Rechtsgrundlage ist Art. 6 Abs. 1 Satz 1 lit. f DSGVO (berechtigtes Interesse am sicheren und zuverlässigen Betrieb der Website).
 
 ### Schutz des Servers vor Angriffen
 
 Der Server lässt Wartungszugriffe aus dem Internet nur über SSH mit Schlüssel zu. Als zweiten Wartungszugang gibt es die Web-Konsole von Hostinger. Sie meldet sich von einer internen Adresse des Hosters am Server an und ist von der Sperre durch fail2ban ausgenommen. Für Anmeldeversuche über SSH speichert der Server die IP-Adresse, den Zeitpunkt und den verwendeten Benutzernamen. Das Programm fail2ban liest diese Einträge: Wer innerhalb von 10 Minuten fünfmal scheitert, wird für 10 Minuten gesperrt. Die Liste gesperrter Adressen löscht fail2ban nach einem Tag. Die Protokolle zu SSH-Anmeldeversuchen, auch die von fail2ban, werden nach 7 Tagen gelöscht. Besuche der Website betrifft das nicht.
 
-Zweck ist die Abwehr von Angriffen auf den Server. Rechtsgrundlage ist ein berechtigtes Interesse nach [Vorschrift nach rechtlicher Prüfung ergänzen].
+Zweck ist die Abwehr von Angriffen auf den Server. Rechtsgrundlage ist Art. 6 Abs. 1 Satz 1 lit. f DSGVO (berechtigtes Interesse an der Abwehr von Angriffen und der Sicherheit des Servers).
 
 ### Verschlüsselung
 
@@ -54,7 +50,7 @@ Die Verbindung zu dieser Website ist per HTTPS verschlüsselt. Die Zertifikate s
 
 Es gibt kein Kontaktformular. Wenn du uns eine E-Mail schreibst, verarbeiten wir deine E-Mail-Adresse, deinen Namen, falls du ihn angibst, und den Inhalt deiner Nachricht. Wir nutzen diese Daten, um deine Anfrage zu bearbeiten.
 
-- Rechtsgrundlage: [Vorschrift nach rechtlicher Prüfung ergänzen]
+- Rechtsgrundlage: Art. 6 Abs. 1 Satz 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen)
 - Empfänger: unser E-Mail-Anbieter Posteo e.K., Methfesselstr. 38, 10965 Berlin
 - Speicherdauer: Wir löschen deine E-Mail nach Erledigung der Anfrage, spätestens nach 6 Monaten.
 

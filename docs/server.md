@@ -286,7 +286,7 @@ veröffentlichten Port `0.0.0.0:32768`).
 
 | Thema     | Hostinger vorher                                                          | Nach dem Skript                                                                                                                       |
 | --------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Anmeldung | nur root (Web-Konsole im hPanel oder SSH), root mit Passwort              | `ADMIN_USER` mit Schlüssel und sudo-Passwort, `deploy` für die CI, root nur noch von der Web-Konsole (`169.254.0.1`) mit Passwort     |
+| Anmeldung | nur root (Web-Konsole im hPanel oder SSH), root mit Passwort              | `ADMIN_USER` mit Schlüssel und sudo-Passwort, `deploy` für die CI, root nur noch von der Web-Konsole (`169.254.0.1`) mit Schlüssel      |
 | SSH       | `PermitRootLogin yes`, `PasswordAuthentication yes`                       | global `PermitRootLogin no`, `PasswordAuthentication no`, `KbdInteractiveAuthentication no`; Ausnahme `Match User root Address 169.254.0.1` |
 | Firewall  | `INPUT` offen (Policy `ACCEPT`, keine Regeln, IPv4 und IPv6), UFW inaktiv | `INPUT` endet mit `REJECT`; davor Loopback, Antworten, ICMP/ICMPv6, DHCP-Client, SSH-Port, 80, 443, Ports von docker-proxy; UFW entfernt |
 | fail2ban  | nicht eingerichtet                                                        | wie bei Oracle, zusätzlich `ignoreip = 127.0.0.1/8 ::1 169.254.0.1`                                                                   |
@@ -339,10 +339,12 @@ allein gibt so noch keine Root-Rechte.
    (das ist genau der Inhalt der Datei in diesem Commit, wie ihn `curl` in Schritt 5
    lädt).
    Die Prüfsumme notieren.
-3. **hPanel absichern:** Zwei-Faktor-Anmeldung für das hPanel einschalten, und das
-   root-Passwort (für die Web-Konsole) im hPanel auf ein langes, nur hier verwendetes
-   Passwort setzen. Das root-Passwort später immer im hPanel ändern, nicht mit `passwd`
-   auf dem Server, damit hPanel und Server übereinstimmen.
+3. **hPanel absichern:** Zwei-Faktor-Anmeldung für das hPanel einschalten. Die
+   Web-Konsole meldet sich von `169.254.0.1` mit einem Einmalschlüssel an, den
+   Hostinger beim Öffnen der Konsole in `/root/.ssh/authorized_keys` einträgt (beobachtet
+   am 27. und 29.11.2026); das root-Passwort ist nur der Rückfall. Falls du es setzt oder
+   änderst: lang und nur hier verwendet, und im hPanel ändern, nicht mit `passwd` auf dem
+   Server, damit hPanel und Server übereinstimmen.
 4. **Web-Konsole öffnen:** im hPanel den VPS wählen und das Browser-Terminal öffnen
    (Login als root). Das Skript in dieser Konsole starten, nicht über SSH von eurem
    Rechner (sonst warnt es). Diese Konsole bleibt offen, bis Schritt 11 geklappt hat.
@@ -380,9 +382,9 @@ allein gibt so noch keine Root-Rechte.
    ```
 
    Spalten: Anzahl, Benutzer, Absenderadresse, Verfahren. Erwartet ist root von
-   `169.254.0.1` mit `password` (Web-Konsole). Jede andere Zeile (root von einer anderen
-   Adresse, etwa mit `publickey`, oder ein anderer Benutzer) ist nach dem Lauf
-   gesperrt. Funktionen im hPanel wie der Docker-Manager könnten sich so anmelden;
+   `169.254.0.1` mit `publickey` (Web-Konsole, Einmalschlüssel; `password` nur als
+   Rückfall). Jede andere Zeile (root von einer anderen Adresse oder ein anderer
+   Benutzer) ist nach dem Lauf gesperrt. Funktionen im hPanel wie der Docker-Manager könnten sich so anmelden;
    vorher klären, wer das ist. Der Testlauf in Schritt 7 meldet dasselbe als Warnung
    (nur Anzahl und Adressen).
 7. **Testlauf** (ändert nichts):
@@ -645,8 +647,8 @@ Dokumentationsadresse (RFC 5737) und steht für jede Adresse aus dem Internet.
 
 **fail2ban** wie bei Oracle, zusätzlich `ignoreip = 127.0.0.1/8 ::1 169.254.0.1` im Jail
 `sshd` (geprüft mit `fail2ban-client -d`, genau diese Liste). Grund: Die Web-Konsole
-meldet sich von `169.254.0.1` mit dem root-Passwort an. Fünf Tippfehler in 10 Minuten
-würden sonst diese Adresse sperren und damit die Web-Konsole, den einzigen Zugang, der
+meldet sich von `169.254.0.1` an (beobachtet am 27. und 29.11.2026: mit `publickey`,
+Einmalschlüssel). Fünf Fehlversuche in 10 Minuten würden sonst diese Adresse sperren und damit die Web-Konsole, den einzigen Zugang, der
 nicht vom SSH-Schlüssel abhängt (etwa nachdem man sich ausgesperrt hat). `169.254.0.0/16`
 ist link-lokal: Pakete mit dieser Absenderadresse kommen nur von Hostingers eigener
 Seite des Netzes, nicht aus dem Internet. Versuche von dort werden weiter protokolliert.
@@ -659,15 +661,14 @@ Lauscht sshd nicht auf 22, überwacht der Jail die Ports laut `sshd -T`.
   `169.254.0.1` in `ignoreip`). Bis das Skript in Schritt 5 seine `jail.local` schreibt,
   und dauerhaft, wenn es vorher abbricht (z. B. in Schritt 4a, weil `ADMIN_USER` kein
   Passwort hat), kann fail2ban die Web-Konsole nach fünf Fehlversuchen für zehn Minuten
-  sperren. Deshalb das root-Passwort beim Login in die Web-Konsole nicht mehrfach falsch
-  eingeben und ein abgebrochenes Skript zügig erneut starten. Entsperren von Hand:
+  sperren. Deshalb ein abgebrochenes Skript zügig erneut starten. Entsperren von Hand:
   `sudo fail2ban-client set sshd unbanip 169.254.0.1`.
 
 - **Die Ausnahme für `169.254.0.1` verlässt sich auf das interne Netz von Hostinger.**
   Wer diese Adresse im Netz des VPS verwenden kann (Hostinger selbst, oder ein Fehler
-  in dessen Netztrennung), darf sich als root mit Passwort anmelden, ohne Sperre durch
-  fail2ban. Deshalb: ein langes, nur hier verwendetes root-Passwort und
-  Zwei-Faktor-Anmeldung für das hPanel, denn wer ins hPanel kommt, kommt über die
+  in dessen Netztrennung), darf sich als root anmelden (Rückfall: Passwort), ohne Sperre durch
+  fail2ban. Deshalb: Zwei-Faktor-Anmeldung für das hPanel und ein langes, nur hier
+  verwendetes root-Passwort, denn wer ins hPanel kommt, kommt über die
   Web-Konsole als root auf den Server. Ändert Hostinger die Adresse der Web-Konsole,
   funktioniert sie nicht mehr; der Zugang über `ADMIN_USER` mit sudo bleibt.
 - Docker-Updates bleiben liegen, bis ihr sie selbst einspielt (siehe „Docker“); dabei
@@ -681,9 +682,9 @@ Lauscht sshd nicht auf 22, überwacht der Jail die Ports laut `sshd -T`.
   „Firewall-Regeln ändern“).
 - Die Datenschutzerklärung (`site/src/texte/datenschutz.md`, Abschnitt „Schutz des
   Servers vor Angriffen“) sagt „Wartungszugriffe nur über SSH mit Schlüssel“ und nennt
-  die Sperre durch fail2ban ohne Ausnahme. Für Hostinger stimmt das nicht mehr (root
-  mit Passwort über die Web-Konsole, `169.254.0.1` nie gesperrt). Text und Angaben zum
-  Hosting-Anbieter vor dem Umzug anpassen, in einem eigenen Pull Request.
+  die Sperre durch fail2ban ohne Ausnahme. Für Hostinger gilt zusätzlich die
+  Web-Konsole (root von `169.254.0.1`, Einmalschlüssel, nie gesperrt). Der Text nennt
+  das seit 29.11.2026.
 
 ## Website einrichten (folgt mit dem Aufbau von Live und Staging)
 
