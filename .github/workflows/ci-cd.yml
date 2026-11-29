@@ -188,7 +188,14 @@ jobs:
           docker tag "$IMAGE_LOCAL" "$repo:latest"
           docker push "$repo:sha-$GITHUB_SHA"
           docker push "$repo:latest"
-          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$repo:sha-$GITHUB_SHA")
+          # The image was loaded from a tar, so RepoDigests can also hold entries without the
+          # registry name (e.g. "website@sha256:..."). Pick the one for the repository just pushed.
+          digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$repo:sha-$GITHUB_SHA" | grep -m1 -F -- "$repo@" || true)
+          # Same shape deploy.sh accepts; fail here so a wrong reference never reaches deploy.
+          if [[ "$digest" != "$repo@"* ]] || [[ ! "$digest" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$ ]]; then
+            echo "::error title=Invalid image reference::Expected $repo@sha256:<64 hex>, got '$digest'."
+            exit 1
+          fi
           echo "image=$digest" >> "$GITHUB_OUTPUT"
 
   deploy:
