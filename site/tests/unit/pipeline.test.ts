@@ -3,7 +3,9 @@
 // and the digest placeholder in deploy/.env.example. The workflow is read as text with the
 // small reader from pipeline-hilfen.ts, and its conditions are evaluated over a matrix of
 // events, refs, actors and repository variables. The push step of the publish job runs in
-// bash with a stubbed docker (pipeline-docker-stub.sh), so nothing reaches a registry.
+// bash with a stubbed docker (pipeline-docker-stub.sh), so nothing reaches a registry; the
+// live-site check of the deploy job runs with a stubbed curl (pipeline-curl-stub.sh) and a
+// fake sleep, so nothing reaches the network.
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -68,6 +70,23 @@ const needs = (name: string): string[] => {
   return list(value, `jobs.${name}.needs`).map((n) => text(n, `jobs.${name}.needs`));
 };
 const jobIf = (name: string): string | undefined => optionalText(job(name).if, `jobs.${name}.if`);
+
+/** Command line GitHub uses for a run step of a job on Linux (docs: Workflow syntax -> shell). */
+function shellOf(jobName: string, step: YamlMap): string[] {
+  const fromDefaults = (owner: YamlMap, where: string): string | undefined => {
+    if (owner.defaults === undefined || owner.defaults === null) return undefined;
+    const run = map(owner.defaults, `${where}.defaults`).run;
+    if (run === undefined || run === null) return undefined;
+    return optionalText(map(run, `${where}.defaults.run`).shell, `${where}.defaults.run.shell`);
+  };
+  const shell =
+    optionalText(step.shell, `jobs.${jobName} step shell`) ??
+    fromDefaults(job(jobName), `jobs.${jobName}`) ??
+    fromDefaults(workflow, 'workflow');
+  if (shell === undefined) return ['bash', '-e'];
+  if (shell === 'bash') return ['bash', '--noprofile', '--norc', '-eo', 'pipefail'];
+  throw new Error(`shell "${shell}" of a step in jobs.${jobName} is not modelled by this test`);
+}
 
 // ---------------------------------------------------------------------------------------
 // Scenarios
@@ -693,23 +712,6 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
     return found[0];
   }
 
-  /** Command line GitHub uses for a run step on Linux (docs: Workflow syntax -> shell). */
-  function shellOf(step: YamlMap): string[] {
-    const fromDefaults = (owner: YamlMap, where: string): string | undefined => {
-      if (owner.defaults === undefined || owner.defaults === null) return undefined;
-      const run = map(owner.defaults, `${where}.defaults`).run;
-      if (run === undefined || run === null) return undefined;
-      return optionalText(map(run, `${where}.defaults.run`).shell, `${where}.defaults.run.shell`);
-    };
-    const shell =
-      optionalText(step.shell, 'push.shell') ??
-      fromDefaults(job('publish'), 'jobs.publish') ??
-      fromDefaults(workflow, 'workflow');
-    if (shell === undefined) return ['bash', '-e'];
-    if (shell === 'bash') return ['bash', '--noprofile', '--norc', '-eo', 'pipefail'];
-    throw new Error(`shell "${shell}" of the push step is not modelled by this test`);
-  }
-
   /** Runs the push step with RepoDigests as given; STUB_FAIL lets one docker subcommand fail. */
   function runPush(digests: string[], options: { repository?: string; fail?: string } = {}): PushRun {
     const step = pushStep();
@@ -744,7 +746,7 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
       for (const name of Object.keys(stepEnv)) {
         if (new RegExp(`\\$\\{?${name}\\b`).test(script)) env[name] = stepEnv[name];
       }
-      const [command, ...flags] = shellOf(step);
+      const [command, ...flags] = shellOf('publish', step);
       const result = spawnSync(command, [...flags, file('step.sh', script)], {
         cwd: dir,
         env,
@@ -895,6 +897,293 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
     expect(pushOfCommit).toBeLessThan(inspect);
     // docker never reports the owner in mixed case; such an entry is not taken either.
     expectRejected(runPush([LOCAL, `ghcr.io/${REPOSITORY}/website@sha256:${A}`], { repository: REPOSITORY }));
+  });
+});
+
+describe('deploy job: the live-site check waits for the certificate and keeps TLS verification on', () => {
+  // Traefik requests the Let's Encrypt certificate on the first request after the deploy, so
+  // the first checks can fail TLS verification (curl exit 60). The step runs in bash with a
+  // stubbed curl (pipeline-curl-stub.sh) and a fake sleep: no network, no real waiting.
+  const SITE = 'https://www.feuerstahl.example';
+  const HEALTHZ = `${SITE}/healthz`;
+  const ROOT_URL = `${SITE}/`;
+  const ATTEMPTS = 18;
+  const HSTS = 'strict-transport-security=max-age=63072000;includeSubDomains';
+  const CURL_STUB = fileURLToPath(new URL('./pipeline-curl-stub.sh', import.meta.url));
+  const SLEEP_STUB = `#!/usr/bin/env bash\n(\n  IFS=$'\\t'\n  printf 'sleep\\t%s\\n' "$*"\n) >>"$STUB_LOG"\n`;
+  const ERROR_LINE = /^::error( [^\n]*)?::.*$/gm;
+  /** Variables that make curl trust other certificates or read a curlrc; the stub refuses them. */
+  const CURL_TRUST_ENV = ['CURL_CA_BUNDLE', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'CURL_HOME'];
+  const LONG: Record<string, string> = {
+    '-f': '--fail',
+    '-s': '--silent',
+    '-S': '--show-error',
+    '-m': '--max-time',
+    '-o': '--output',
+    '-D': '--dump-header',
+  };
+
+  interface Plans {
+    /** Answers for <site>/healthz, one per call; the last one repeats (see the stub). */
+    healthz: string[];
+    /** Answers for <site>/. */
+    root: string[];
+  }
+
+  interface CheckRun {
+    status: number | null;
+    stdout: string;
+    stderr: string;
+    /** curl and sleep calls in order: the command, then its arguments. */
+    calls: string[][];
+  }
+
+  function checkStep(): YamlMap {
+    const found = steps('deploy').filter((s) => {
+      const run = String(s.run ?? '');
+      return /(^|[\s;&|(])curl\s/m.test(run) && run.includes('/healthz');
+    });
+    expect(found).toHaveLength(1);
+    return found[0];
+  }
+
+  const describeRun = (run: CheckRun): string =>
+    `exit ${run.status}\nstdout: ${run.stdout}\nstderr: ${run.stderr}\ncalls:\n${run.calls.map((c) => c.join(' ')).join('\n')}`;
+
+  function runCheck(plans: Plans, siteUrl = SITE): CheckRun {
+    const step = checkStep();
+    const script = text(step.run, 'live check run');
+    // The stubs only catch a bare "curl" and "sleep" from PATH.
+    if (/[/\\](curl|sleep)\b|\bsudo\b|\bwget\b|\/dev\/(tcp|udp)\/|\bcommand\s+-p\b|\benv\s+-i\b/.test(script)) {
+      throw new Error('the live check calls curl or sleep in a way the stubs miss, or opens connections itself');
+    }
+    const dir = mkdtempSync(join(tmpdir(), 'deploy-live-check-'));
+    try {
+      const sub = (name: string): string => {
+        mkdirSync(join(dir, name));
+        return join(dir, name);
+      };
+      const bin = sub('bin');
+      const plansDir = sub('plans');
+      copyFileSync(CURL_STUB, join(bin, 'curl'));
+      chmodSync(join(bin, 'curl'), 0o755);
+      writeFileSync(join(bin, 'sleep'), SLEEP_STUB, { mode: 0o755 });
+      writeFileSync(join(plansDir, 'healthz'), plans.healthz.map((line) => `${line}\n`).join(''));
+      writeFileSync(join(plansDir, 'root'), plans.root.map((line) => `${line}\n`).join(''));
+      const log = join(dir, 'calls');
+      writeFileSync(log, '');
+      writeFileSync(join(dir, 'step.sh'), script);
+      const env: Record<string, string> = {
+        PATH: `${bin}:${process.env.PATH ?? '/usr/bin:/bin'}`,
+        HOME: sub('home'),
+        TMPDIR: sub('tmp'),
+        LANG: 'C.UTF-8',
+        STUB_LOG: log,
+        STUB_PLANS: plansDir,
+      };
+      // Workflow, job and step env (computed lazily): the names the script reads, and the
+      // ones curl reads by itself, so the stub sees a swapped CA store.
+      const stepEnv = stepContext({ ...BASE, siteUrl }, 'deploy', step).env ?? {};
+      for (const name of Object.keys(stepEnv)) {
+        if (new RegExp(`\\$\\{?${name}\\b`).test(script) || CURL_TRUST_ENV.includes(name)) env[name] = stepEnv[name];
+      }
+      const [command, ...flags] = shellOf('deploy', step);
+      const result = spawnSync(command, [...flags, join(dir, 'step.sh')], {
+        cwd: dir,
+        env,
+        encoding: 'utf8',
+        timeout: 20_000,
+      });
+      if (result.error) throw result.error;
+      const calls = readFileSync(log, 'utf8')
+        .split('\n')
+        .filter((line) => line !== '')
+        .map((line) => line.split('\t'));
+      const run = { status: result.status, stdout: result.stdout, stderr: result.stderr, calls };
+      expect(
+        calls.filter((call) => call[0] === 'refused'),
+        describeRun(run),
+      ).toEqual([]);
+      return run;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  const curlArgs = (run: CheckRun): string[][] =>
+    run.calls.filter((call) => call[0] === 'curl').map((call) => call.slice(1).map((arg) => LONG[arg] ?? arg));
+
+  function urlOf(args: string[]): string {
+    const urls = args.filter((arg) => /^[a-z]+:\/\//i.test(arg));
+    expect(urls, args.join(' ')).toHaveLength(1);
+    return urls[0];
+  }
+
+  /** The URLs requested in each attempt; attempts are separated by the calls of sleep. */
+  function attempts(run: CheckRun): string[][] {
+    const rounds: string[][] = [[]];
+    for (const call of run.calls) {
+      if (call[0] === 'sleep') rounds.push([]);
+      else if (call[0] === 'curl') rounds[rounds.length - 1].push(urlOf(call.slice(1)));
+    }
+    return rounds;
+  }
+
+  const sleeps = (run: CheckRun): string[] =>
+    run.calls.filter((call) => call[0] === 'sleep').map((c) => c.slice(1).join(' '));
+  const errors = (run: CheckRun): string[] => run.stdout.match(ERROR_LINE) ?? [];
+
+  function expectPassed(run: CheckRun, rounds: number): void {
+    expect(run.status, describeRun(run)).toBe(0);
+    expect(errors(run), describeRun(run)).toEqual([]);
+    const got = attempts(run);
+    expect(got, describeRun(run)).toHaveLength(rounds);
+    expect([...got[got.length - 1]].sort(), describeRun(run)).toEqual([ROOT_URL, HEALTHZ].sort());
+    expect(sleeps(run), describeRun(run)).toEqual(Array(rounds - 1).fill('10'));
+  }
+
+  /** Failed after all attempts with exactly one ::error:: line, which is returned. */
+  function expectFailed(run: CheckRun): string {
+    expect(run.status, describeRun(run)).not.toBe(0);
+    const got = attempts(run);
+    expect(got, describeRun(run)).toHaveLength(ATTEMPTS);
+    for (const round of got) expect(round.length, describeRun(run)).toBeGreaterThan(0);
+    expect(sleeps(run), describeRun(run)).toEqual(Array(ATTEMPTS - 1).fill('10'));
+    const found = errors(run);
+    expect(found, describeRun(run)).toHaveLength(1);
+    return found[0];
+  }
+
+  it('comes after the SSH deploy step, runs when the deploy succeeded and is not continued on error', () => {
+    const all = steps('deploy');
+    const step = checkStep();
+    const ssh = all.findIndex((s) => /(^|\s)ssh\s/m.test(String(s.run ?? '')));
+    expect(ssh).toBeGreaterThan(0);
+    expect(all.indexOf(step)).toBeGreaterThan(ssh);
+    expect(step.uses).toBeUndefined();
+    expect(step['continue-on-error'] ?? 'false').toBe('false');
+    const ctx = { ...stepContext(BASE, 'deploy', step), status: SUCCEEDED };
+    expect(runs(optionalText(step.if, 'live check if'), ctx)).toBe(true);
+  });
+
+  it('never switches TLS verification off: no such option, CA override or curlrc in the step or its env', () => {
+    const step = checkStep();
+    const code = text(step.run, 'live check run')
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('#'))
+      .join('\n');
+    expect(code).not.toMatch(/--(proxy-|doh-)?insecure\b|--cacert\b|--capath\b|--config\b|curlrc|CURL_HOME/);
+    expect(code).not.toMatch(/CURL_CA_BUNDLE|SSL_CERT_(FILE|DIR)/);
+    expect(code).not.toMatch(/(^|\s)-[A-Za-z]*k[A-Za-z]*(?=\s|$)/m);
+    const names = [workflow.env, job('deploy').env, step.env].flatMap((env) =>
+      env === undefined || env === null ? [] : Object.keys(map(env, 'env')),
+    );
+    expect(names.filter((name) => CURL_TRUST_ENV.includes(name))).toEqual([]);
+  });
+
+  it('every curl call uses --fail --silent --show-error and a positive --max-time, never an insecure option', () => {
+    const all = [
+      runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] }),
+      runCheck({ healthz: ['exit 60', 'http 502', 'ok'], root: ['ok', `ok ${HSTS}`] }),
+      runCheck({ healthz: ['ok'], root: ['exit 60'] }),
+    ].flatMap(curlArgs);
+    expect(all.length).toBeGreaterThan(ATTEMPTS);
+    for (const args of all) {
+      expect(args).toEqual(expect.arrayContaining(['--fail', '--silent', '--show-error', '--max-time']));
+      const maxTime = Number(args[args.indexOf('--max-time') + 1]);
+      expect(Number.isFinite(maxTime) && maxTime > 0, args.join(' ')).toBe(true);
+      expect(args.filter((arg) => /^--(proxy-|doh-)?insecure$|^-[A-Za-z]*k/.test(arg))).toEqual([]);
+    }
+  });
+
+  it('first attempt OK: exit 0 after exactly one request per URL, no waiting', () => {
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] });
+    expectPassed(run, 1);
+    expect(curlArgs(run).map(urlOf).sort()).toEqual([ROOT_URL, HEALTHZ].sort());
+  });
+
+  it('retries after curl exit 60 (certificate not ready) and an HTTP 502 (exit 22), then passes', () => {
+    expectPassed(runCheck({ healthz: ['exit 60', 'exit 60', 'exit 60', 'http 502', 'ok'], root: [`ok ${HSTS}`] }), 5);
+  });
+
+  it('retries when / fails TLS verification after /healthz already worked, then passes', () => {
+    const run = runCheck({ healthz: ['exit 60', 'ok'], root: ['exit 60', 'exit 60', `ok ${HSTS}`] });
+    expect(run.status, describeRun(run)).toBe(0);
+    expect(errors(run)).toEqual([]);
+    expect(attempts(run).length).toBeGreaterThan(2);
+    expect(attempts(run).length).toBeLessThan(ATTEMPTS);
+  });
+
+  it('passes when only the last of 18 attempts succeeds, after 17 waits of 10 s', () => {
+    expectPassed(runCheck({ healthz: [...Array(ATTEMPTS - 1).fill('exit 60'), 'ok'], root: [`ok ${HSTS}`] }), ATTEMPTS);
+  });
+
+  it('always failing: exactly 18 attempts, exit non-zero, one ::error:: with the URL and the last curl exit', () => {
+    const error = expectFailed(
+      runCheck({ healthz: [...Array(ATTEMPTS - 1).fill('exit 60'), 'http 502'], root: ['ok'] }),
+    );
+    expect(error).toContain(HEALTHZ);
+    expect(error).toMatch(/\b22\b/);
+    // curl's own message "curl: (22) ..." alone is not enough: the exit of the earlier
+    // attempts must not be reported as the last one.
+    expect(error).not.toMatch(/\b60\b/);
+  });
+
+  it('the ::error:: reports the last attempt, not an earlier one with another URL and exit', () => {
+    // Attempts 1 to 17: /healthz OK, / times out (28). Attempt 18: /healthz cannot connect (7).
+    const error = expectFailed(runCheck({ healthz: [...Array(ATTEMPTS - 1).fill('ok'), 'exit 7'], root: ['exit 28'] }));
+    expect(error).toContain(HEALTHZ);
+    expect(error).toMatch(/\b7\b/);
+    expect(error).not.toMatch(/\b28\b/);
+  });
+
+  it('only / keeps failing: the ::error:: names / (not /healthz) and its curl exit', () => {
+    const error = expectFailed(runCheck({ healthz: ['ok'], root: ['exit 28'] }));
+    expect(error).toContain(ROOT_URL);
+    expect(error).not.toContain('/healthz');
+    expect(error).toMatch(/\b28\b/);
+  });
+
+  it('/ without strict-transport-security: keeps retrying, then fails with an ::error:: about the header', () => {
+    const run = runCheck({ healthz: ['ok'], root: ['ok'] });
+    const error = expectFailed(run);
+    for (const round of attempts(run)) expect(round).toContain(ROOT_URL);
+    expect(error).toMatch(/strict-transport-security/i);
+    expect(error).toContain(ROOT_URL);
+  });
+
+  it('passes once strict-transport-security appears on /', () => {
+    expectPassed(runCheck({ healthz: ['ok'], root: ['ok', 'ok', `ok ${HSTS}`] }), 3);
+  });
+
+  it.each([
+    ['HTTP/1.1 spelling', 'ok Strict-Transport-Security=max-age=63072000'],
+    ['upper case', 'ok STRICT-TRANSPORT-SECURITY=max-age=63072000'],
+    ['next to other headers', `ok x-frame-options=DENY ${HSTS} content-security-policy=default-src`],
+  ])('accepts the header on / in %s', (_name, answer) => {
+    expectPassed(runCheck({ healthz: ['ok'], root: [answer] }), 1);
+  });
+
+  it.each([
+    [
+      'only inside the value of another header',
+      { healthz: ['ok'], root: ['ok x-note=strict-transport-security:max-age=1'] },
+    ],
+    ['only on /healthz', { healthz: [`ok ${HSTS}`], root: ['ok'] }],
+    ['only on an HTTP 502 error page of /', { healthz: ['ok'], root: [`http 502 ${HSTS}`] }],
+  ])('does not count strict-transport-security %s', (_name, plans) => {
+    expectFailed(runCheck(plans));
+  });
+
+  it('a trailing slash in SITE_URL gives the same URLs, never //healthz', () => {
+    const passed = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] }, `${SITE}/`);
+    expectPassed(passed, 1);
+    expect(curlArgs(passed).map(urlOf).sort()).toEqual([ROOT_URL, HEALTHZ].sort());
+    const failed = runCheck({ healthz: ['exit 60'], root: [`ok ${HSTS}`] }, `${SITE}/`);
+    const error = expectFailed(failed);
+    expect(error).toContain(HEALTHZ);
+    for (const url of curlArgs(failed).map(urlOf)) expect(url.replace(/^https:\/\//, '')).not.toContain('//');
+    expect(failed.stdout).not.toContain('//healthz');
   });
 });
 
