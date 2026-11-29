@@ -8,13 +8,13 @@ type Produkt = CollectionEntry<'produkte'>['data'];
 
 // The order of the keys is the display order (home page cards, blog filter, tags on
 // the target group pages). Beginners come first as the widest entry point; manufacturers
-// come last because they are not looking for buying advice and have no article yet.
+// come last because they are not looking for buying advice.
 // `leer` replaces the first sentence(s) of the generic hint on a target group page
 // without a published article.
 export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?: string }> = {
   einsteiger: {
     name: 'Einsteiger',
-    text: 'Dein erster Feuerstahl: was du außer dem Stab brauchst, worauf du beim Kauf achtest und was du zuerst übst.',
+    text: 'Dein erster Feuerstahl: was du außer dem Stab brauchst und worauf du beim Kauf achtest.',
   },
   outdoor: {
     name: 'Outdoor',
@@ -42,10 +42,29 @@ export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?
   },
   hersteller: {
     name: 'Hersteller',
-    text: 'Was sich aus den Tests für die Verbesserung von Produkten ableiten lässt. Testergebnisse gibt es noch nicht, sie folgen.',
+    text: 'Was sich aus den Tests für die Verbesserung von Produkten ableiten lässt.',
     leer: 'Inhalte für Hersteller folgen mit den ersten Testergebnissen.',
   },
 };
+
+const BESCHREIBUNG_MAX = 160;
+
+/**
+ * Meta description of a target group page: at most 160 characters, ends with a complete sentence.
+ * A lead sentence names the group; the sentences of `info.text` are added whole and in order for
+ * as long as they fit. A sentence that does not fit is left out instead of being cut off, so a
+ * longer text later never produces a description that ends mid-word.
+ */
+export function zielgruppenBeschreibung(zielgruppe: Zielgruppe): string {
+  const info = ZIELGRUPPEN[zielgruppe];
+  let beschreibung = `Artikel für ${info.name} zu Feuerstahl, Striker und Verbindung.`;
+  for (const satz of info.text.match(/[^.!?]+[.!?]+/gu) ?? []) {
+    const kandidat = `${beschreibung} ${satz.trim()}`;
+    if ([...kandidat].length > BESCHREIBUNG_MAX) break;
+    beschreibung = kandidat;
+  }
+  return beschreibung;
+}
 
 export const THEMEN: Record<Thema, { name: string; text: string }> = {
   feuerstahl: {

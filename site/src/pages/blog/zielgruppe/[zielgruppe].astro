@@ -5,7 +5,7 @@ import ArtikelListe from '../../../components/ArtikelListe.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { SITE } from '../../../site';
 import { alleArtikel, fuerZielgruppe } from '../../../lib/blog';
-import { ZIELGRUPPEN, ZIELGRUPPEN_IDS, type Zielgruppe } from '../../../lib/labels';
+import { ZIELGRUPPEN, ZIELGRUPPEN_IDS, zielgruppenBeschreibung, type Zielgruppe } from '../../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../../lib/url';
 import { breadcrumbLd, type Krume } from '../../../lib/jsonld';
 
@@ -26,10 +26,7 @@ const krumen: Krume[] = [
   { name: 'Blog', pfad: pfade.blog },
   { name: info.name, pfad: pfade.zielgruppe(zielgruppe) },
 ];
-const description = `Artikel zu Feuerstahl, Striker und Verbindung für die Zielgruppe ${info.name}. ${info.text}`.slice(
-  0,
-  160,
-);
+const description = zielgruppenBeschreibung(zielgruppe);
 
 const jsonLd = [
   {
