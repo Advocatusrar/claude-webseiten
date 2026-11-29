@@ -4,11 +4,11 @@
 
 ## Angaben nach § 5 DDG
 
-[Vorname Nachname]\
-[Straße Hausnummer]\
-[PLZ Ort]
+Andreas Bauer\
+Langer Weinberg 6\
+97246 Eibelstadt
 
-E-Mail: [kontakt@example.org]
+E-Mail: bauer-andreas@posteo.de
 
 Es gibt bewusst kein Kontaktformular. Wofür du uns schreiben kannst, steht auf der Seite [Kontakt](../kontakt/). Was mit deiner E-Mail passiert, steht in der [Datenschutzerklärung](../datenschutz/).
 

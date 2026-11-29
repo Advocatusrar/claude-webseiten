@@ -7,10 +7,10 @@ export const SITE = {
   claim: 'Feuerstahl und Striker unabhängig erklärt',
   sprache: 'de-DE',
   betreiber: {
-    name: '[Vorname Nachname]',
-    strasse: '[Straße Hausnummer]',
-    ort: '[PLZ Ort]',
-    email: '[kontakt@example.org]',
+    name: 'Andreas Bauer',
+    strasse: 'Langer Weinberg 6',
+    ort: '97246 Eibelstadt',
+    email: 'bauer-andreas@posteo.de',
   },
 } as const;
 
