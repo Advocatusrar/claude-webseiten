@@ -100,6 +100,7 @@ in den strukturierten Daten als Person), `testbasiert` (Standard `false`), `faq`
 
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen.
+Kurztexte der Zielgruppen ohne Abkürzungen mit Punkt (z. B. „z. B.“) schreiben, weil die Meta-Description nur ganze Sätze übernimmt und jeder Punkt als Satzende gilt.
 
 ## Produkt anlegen
 

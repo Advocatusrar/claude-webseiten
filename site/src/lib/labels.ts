@@ -54,11 +54,15 @@ const BESCHREIBUNG_MAX = 160;
  * A lead sentence names the group; the sentences of `info.text` are added whole and in order for
  * as long as they fit. A sentence that does not fit is left out instead of being cut off, so a
  * longer text later never produces a description that ends mid-word.
+ *
+ * Sentences are split at `.`, `!` or `?`, and a directly following closing quotation mark or
+ * parenthesis belongs to its sentence. Abbreviations with a period (e.g. "z. B.", "ca.") are not
+ * handled: every period counts as a sentence end, so short texts must not contain them.
  */
 export function zielgruppenBeschreibung(zielgruppe: Zielgruppe): string {
   const info = ZIELGRUPPEN[zielgruppe];
   let beschreibung = `Zielgruppe ${info.name}: Artikel zu Feuerstahl, Striker und Verbindung.`;
-  for (const satz of info.text.match(/[^.!?]+[.!?]+/gu) ?? []) {
+  for (const satz of info.text.match(/[^.!?]+[.!?]+[“”‘’»«"')]*/gu) ?? []) {
     const kandidat = `${beschreibung} ${satz.trim()}`;
     if ([...kandidat].length > BESCHREIBUNG_MAX) break;
     beschreibung = kandidat;
