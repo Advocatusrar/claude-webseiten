@@ -929,6 +929,8 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     healthz: string[];
     /** Answers for <site>/. */
     root: string[];
+    /** Raw body of a successful /healthz answer instead of "ok". */
+    healthzBody?: string;
   }
 
   interface CheckRun {
@@ -937,6 +939,8 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     stderr: string;
     /** curl and sleep calls in order: the command, then its arguments. */
     calls: string[][];
+    /** Entries the step left in its TMPDIR. */
+    leftovers: string[];
   }
 
   function checkStep(): YamlMap {
@@ -966,18 +970,20 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
       };
       const bin = sub('bin');
       const plansDir = sub('plans');
+      const tmp = sub('tmp');
       copyFileSync(CURL_STUB, join(bin, 'curl'));
       chmodSync(join(bin, 'curl'), 0o755);
       writeFileSync(join(bin, 'sleep'), SLEEP_STUB, { mode: 0o755 });
       writeFileSync(join(plansDir, 'healthz'), plans.healthz.map((line) => `${line}\n`).join(''));
       writeFileSync(join(plansDir, 'root'), plans.root.map((line) => `${line}\n`).join(''));
+      if (plans.healthzBody !== undefined) writeFileSync(join(plansDir, 'healthz.body'), plans.healthzBody);
       const log = join(dir, 'calls');
       writeFileSync(log, '');
       writeFileSync(join(dir, 'step.sh'), script);
       const env: Record<string, string> = {
         PATH: `${bin}:${process.env.PATH ?? '/usr/bin:/bin'}`,
         HOME: sub('home'),
-        TMPDIR: sub('tmp'),
+        TMPDIR: tmp,
         LANG: 'C.UTF-8',
         STUB_LOG: log,
         STUB_PLANS: plansDir,
@@ -1000,7 +1006,8 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
         .split('\n')
         .filter((line) => line !== '')
         .map((line) => line.split('\t'));
-      const run = { status: result.status, stdout: result.stdout, stderr: result.stderr, calls };
+      const leftovers = readdirSync(tmp);
+      const run = { status: result.status, stdout: result.stdout, stderr: result.stderr, calls, leftovers };
       expect(
         calls.filter((call) => call[0] === 'refused'),
         describeRun(run),
@@ -1186,6 +1193,103 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     expect(error).toContain(HEALTHZ);
     for (const url of curlArgs(failed).map(urlOf)) expect(url.replace(/^https:\/\//, '')).not.toContain('//');
     expect(failed.stdout).not.toContain('//healthz');
+  });
+
+  // Review findings, implemented in d96d327: / must answer exactly 200, a missing HSTS
+  // header and a wrong status get their own message, the /healthz body is shown only
+  // sanitized, and SITE_URL must be an https URL before anything is requested.
+
+  it.each(['301', '302', '308', '204'])(
+    '/ answering HTTP %s (even with strict-transport-security) is retried and reported as not 200',
+    (code) => {
+      const failed = runCheck({ healthz: ['ok'], root: [`http ${code} ${HSTS}`] });
+      const error = expectFailed(failed);
+      expect(error).toContain(ROOT_URL);
+      expect(error).toContain(`HTTP ${code} instead of 200`);
+      expect(failed.stdout).not.toMatch(/curl exit 0\b/);
+      expectPassed(runCheck({ healthz: ['ok'], root: [`http ${code} ${HSTS}`, `http ${code}`, `ok ${HSTS}`] }), 3);
+    },
+  );
+
+  it('a missing strict-transport-security header is reported as such, never as "curl exit 0"', () => {
+    const run = runCheck({ healthz: ['ok'], root: ['ok'] });
+    const error = expectFailed(run);
+    expect(error).toContain(ROOT_URL);
+    expect(error).toContain('HTTP 200 but no strict-transport-security header');
+    expect(run.stdout).not.toMatch(/curl exit 0\b/);
+  });
+
+  it.each([
+    ['empty (variable not set)', ''],
+    ['http://', 'http://www.feuerstahl.example'],
+    ['without a scheme', 'www.feuerstahl.example'],
+    ['https:// without a host', 'https://'],
+    ['https:/// without a host', 'https:///'],
+    ['another scheme', 'ftp://www.feuerstahl.example'],
+  ])('SITE_URL %s: fails at once with one ::error::, no curl call, no waiting', (_name, siteUrl) => {
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] }, siteUrl);
+    expect(run.status, describeRun(run)).toBe(1);
+    expect(run.calls, describeRun(run)).toEqual([]);
+    const found = errors(run);
+    expect(found, describeRun(run)).toHaveLength(1);
+    expect(found[0]).toContain('SITE_URL');
+    expect(found[0]).toContain('https://');
+  });
+
+  it('SITE_URL with line breaks, control characters and excess length cannot forge workflow commands', () => {
+    const siteUrl = `http://www.feuerstahl.example\n::warning title=forged::injected\r\u001b[31m\u0007${'z'.repeat(500)}`;
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] }, siteUrl);
+    expect(run.status, describeRun(run)).toBe(1);
+    expect(run.calls).toEqual([]);
+    expect(run.stdout.split('\n').filter((line) => line.startsWith('::'))).toHaveLength(1);
+    expect(errors(run)).toHaveLength(1);
+    expect(run.stdout).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f]/);
+    expect(run.stdout).not.toContain('z'.repeat(101));
+  });
+
+  it('shows a short /healthz body as it is', () => {
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], healthzBody: 'healthy-7' });
+    expectPassed(run, 1);
+    expect(run.stdout).toContain('healthy-7');
+  });
+
+  it('shows at most 20 characters of a long /healthz body', () => {
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], healthzBody: 'x'.repeat(5000) });
+    expectPassed(run, 1);
+    expect(run.stdout).not.toContain('x'.repeat(21));
+  });
+
+  it('strips control characters from the /healthz body, so it cannot forge workflow commands', () => {
+    const body = `ok\r\n::error title=forged::boom\n\u001b[31m\u0000\u0007\u007f::warning::x`;
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], healthzBody: body });
+    expectPassed(run, 1);
+    expect(run.stdout.split('\n').filter((line) => line.startsWith('::'))).toEqual([]);
+    expect(run.stdout).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f]/);
+  });
+
+  it('removes its temporary directory after success and after failure', () => {
+    const passed = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] });
+    expect(passed.status).toBe(0);
+    expect(passed.leftovers).toEqual([]);
+    const failed = runCheck({ healthz: ['ok'], root: ['exit 60'] });
+    expect(failed.status).not.toBe(0);
+    expect(failed.leftovers).toEqual([]);
+  });
+
+  it('timeout-minutes leaves room for all attempts even when every curl call runs into its --max-time', () => {
+    const step = checkStep();
+    // Measured from a run: --max-time of each call of one attempt and the pause between attempts.
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] });
+    const perAttempt = curlArgs(run).reduce((sum, args) => sum + Number(args[args.indexOf('--max-time') + 1]), 0);
+    const pause = Number(sleeps(runCheck({ healthz: ['exit 60', 'ok'], root: [`ok ${HSTS}`] }))[0]);
+    const worstCase = ATTEMPTS * perAttempt + (ATTEMPTS - 1) * pause;
+    expect(worstCase).toBeGreaterThan(0);
+    // Without timeout-minutes GitHub stops a job after 360 minutes.
+    const minutes = (value: YamlValue | undefined): number =>
+      value === undefined || value === null ? 360 : Number(value);
+    for (const limit of [minutes(step['timeout-minutes']), minutes(job('deploy')['timeout-minutes'])]) {
+      expect(limit * 60).toBeGreaterThan(worstCase);
+    }
   });
 });
 

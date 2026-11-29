@@ -12,6 +12,7 @@
 #     http CODE [NAME=VALUE ...]   HTTP status CODE; with --fail and CODE >= 400: exit 22
 #     exit CODE                    transport error, e.g. 60 (certificate), 28 (timeout)
 #   Headers go to --dump-header like curl writes them: status line, headers, CRLF endings.
+#   A file "$STUB_PLANS/<plan>.body" (raw bytes) replaces the default body of a status < 400.
 # - Supported: --fail, --silent, --show-error, --max-time N, --output FILE, --dump-header FILE,
 #   --write-out '%{http_code}' and the single short forms -f -s -S -m -o -D -w. Like curl,
 #   the write-out goes to stdout after the body, also on errors (000 without an HTTP
@@ -78,6 +79,7 @@ elif [[ "$url" =~ ^https?://[^/]+/$ ]]; then
 else
   refuse "unexpected URL $url"
 fi
+body_file="$STUB_PLANS/$plan.body"
 host=${url#*://}
 host=${host%%/*}
 
@@ -129,8 +131,10 @@ fi
 if [[ $fail -eq 1 && $status -ge 400 ]]; then
   error 22 "The requested URL returned error: $status"
 fi
-if [[ $status -ge 400 ]]; then body="error $status"; fi
-if [[ -n "$output" ]]; then
+if [[ $status -ge 400 ]]; then body="error $status" body_file=""; fi
+if [[ -n "$body_file" && -e "$body_file" ]]; then
+  if [[ -n "$output" ]]; then cat "$body_file" >"$output"; else cat "$body_file"; fi
+elif [[ -n "$output" ]]; then
   printf '%s' "$body" >"$output"
 else
   printf '%s' "$body"
