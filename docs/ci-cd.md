@@ -153,8 +153,8 @@ Pipeline und die Freigabe in GitHub.
    den Digest als `WEBSITE_IMAGE` in die `.env` ein, startet das Image, wartet auf den
    Gesundheitscheck und startet bei einem Fehler automatisch das vorige Image. Danach
    prüft die CI die Live-Seite (Schritt „Check the live site“): `SITE_URL` muss mit
-   `https://` beginnen, sonst bricht der Schritt sofort ab. `/healthz` muss mit einem
-   Erfolgsstatus antworten, `/` genau mit `200` (eine Weiterleitung zählt nicht) und mit dem
+   `https://` beginnen, sonst bricht der Schritt sofort ab. `/healthz` und `/` müssen
+   genau mit `200` antworten (eine Weiterleitung zählt nicht), `/` zusätzlich mit dem
    Header `strict-transport-security`. Die TLS-Prüfung bleibt vollständig eingeschaltet.
    Traefik holt das Let's Encrypt-Zertifikat erst bei der ersten Anfrage nach dem Start; in
    dieser Zeit schlägt curl mit Exit-Code 60 fehl. Deshalb wiederholt der Schritt die

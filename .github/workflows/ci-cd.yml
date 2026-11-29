@@ -252,8 +252,9 @@ jobs:
           SITE: ${{ vars.SITE_URL }}
         # Traefik requests the Let's Encrypt certificate on the first request after the
         # container starts, so early attempts can fail TLS verification (curl exit 60).
-        # Retry meanwhile; TLS verification stays fully on. / must answer exactly 200 and
-        # carry the strict-transport-security header, /healthz must answer 2xx.
+        # Retry meanwhile; TLS verification stays fully on. /healthz and / must answer
+        # exactly 200 (a redirect does not count), and / must carry the
+        # strict-transport-security header.
         run: |
           site="${SITE%/}"
           case "$site" in
@@ -290,7 +291,11 @@ jobs:
           }
 
           check_site() {
-            fetch "$site/healthz" --output "$tmp/health" || return 1
+            fetch "$site/healthz" --output "$tmp/health" --write-out '%{http_code}' || return 1
+            if [ "$http_code" != "200" ]; then
+              fail_with "$site/healthz" "HTTP $http_code instead of 200"
+              return 1
+            fi
             fetch "$site/" --output /dev/null --dump-header "$tmp/headers" --write-out '%{http_code}' || return 1
             if [ "$http_code" != "200" ]; then
               fail_with "$site/" "HTTP $http_code instead of 200"
