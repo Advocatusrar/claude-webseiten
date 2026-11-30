@@ -1,0 +1,630 @@
+// The bilingual site (docs/spec-englisch.md, approved 30 November 2026, "Abnahmekriterien"), tested
+// against the delivered site: lang and og:locale, hreflang alternates, language switcher, no German
+// running text and no links to German pages on English pages, "(coming soon)" for pages that are not
+// translated yet, the English legal texts, the site name, the sitemap, dates, no redirect by
+// language and no cookies.
+//
+// Which pages form a pair is read from SEITEN in src/lib/sprache.ts (loaded with Vite, because
+// src/lib/url.ts needs import.meta.env), so a page that gets its English path there is covered by
+// every test here without changing them. The test derives the pairs from the raw table itself
+// (both languages present, a page and not a section with "#") instead of calling seitenpaar(),
+// which is under test (tests/unit/sprache.test.ts). The language of a page follows from its path
+// (spracheAusPfad in hilfen.ts, the rule of the spec).
+import { fileURLToPath } from 'node:url';
+import { expect, type Page } from '@playwright/test';
+import { createViteServer } from 'vitest/node';
+import type * as SpracheModul from '../../src/lib/sprache';
+import { htmlSeiten, pfad, test as crawlTest, type Abruf } from './crawl';
+import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
+import { htmlTextstellen, markdownText } from './ich-form';
+import { DEUTSCHES_DATUM, datumErwartet, deutscheStellen, istNoindex, nichtBritischeDaten, tags } from './sprachen';
+
+type Seiten = (typeof SpracheModul)['SEITEN'];
+type SeitenName = SpracheModul.SeitenName;
+type Paar = Record<Sprache, string>;
+
+const SPRACHEN: Sprache[] = ['de', 'en'];
+const andere = (s: Sprache): Sprache => (s === 'de' ? 'en' : 'de');
+/** <html lang> and og:locale per language (spec item 4). */
+const LANG: Record<Sprache, string> = { de: 'de-DE', en: 'en-GB' };
+const OG_LOCALE: Record<Sprache, string> = { de: 'de_DE', en: 'en_GB' };
+/** Visible labels of the switcher (spec item 3: "DE | EN") and its accessible name in each language. */
+const KURZ: Record<Sprache, string> = { de: 'DE', en: 'EN' };
+const SPRACHWAHL: Record<Sprache, string> = { de: 'Sprache', en: 'Language' };
+/** The note on the English legal texts (spec item 6). */
+const HINWEIS = 'German version is legally binding';
+const COMING_SOON = '(coming soon)';
+
+/** SEITEN from src/lib/sprache.ts, loaded through Vite like the unit tests do. */
+async function seitenLaden(): Promise<Seiten> {
+  const server = await createViteServer({
+    configFile: false,
+    root: fileURLToPath(new URL('../../', import.meta.url)),
+    logLevel: 'silent',
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    return ((await server.ssrLoadModule('/src/lib/sprache.ts')) as typeof SpracheModul).SEITEN;
+  } finally {
+    await server.close();
+  }
+}
+
+const test = crawlTest.extend<object, { seiten: Seiten }>({
+  seiten: [async ({}, use) => use(await seitenLaden()), { scope: 'worker' }],
+});
+
+/** Pages published in both languages: both paths present, a page or file, not a section with "#". */
+function seitenpaare(seiten: Seiten): Paar[] {
+  return Object.values(seiten).flatMap((e) =>
+    e.en !== undefined && !e.de.includes('#') && !e.en.includes('#') ? [{ de: e.de, en: e.en }] : [],
+  );
+}
+
+const paarVon = (paare: Paar[], relativ: string) => paare.find((p) => p.de === relativ || p.en === relativ);
+/** A page (path ends with a slash), not a file such as llms.txt. */
+const istHtmlSeite = (p: string) => p === '' || p.endsWith('/');
+/** Targets that belong to a language: pages and the text files (Markdown versions, llms.txt). */
+const istSprachgebunden = (p: string) => istHtmlSeite(p) || /\.(md|txt)$/.test(p);
+const absolut = (relativ: string, baseURL: string) => new URL(relativ, baseURL.replace(/\/?$/, '/')).href;
+
+/** The pages of the crawl in one language (200 answers; the 404 page is German). */
+function seitenIn(sprache: Sprache, html: Abruf[], baseURL: string): Abruf[] {
+  return html.filter((a) => a.status === 200 && spracheAusPfad(ohneBasisPfad(a.url, baseURL)) === sprache);
+}
+
+/** hreflang alternates of a page as "hreflang path" (path without base), sorted. */
+function alternates(html: string, baseURL: string): string[] {
+  return tags(html, 'link')
+    .filter((l) => (l.rel ?? '').toLowerCase().split(/\s+/).includes('alternate') && 'hreflang' in l)
+    .map((l) => `${l.hreflang} ${ohneBasisPfad(l.href ?? '', baseURL)}`)
+    .sort();
+}
+
+interface LinkInfo {
+  tag: string;
+  lang: string | null;
+  href: string | null;
+  hreflang: string | null;
+  text: string;
+  inSprachwahl: boolean;
+  inHinweis: boolean;
+}
+
+/** Elements of the open page matching `selektor`, with where they stand (switcher, legal note). */
+function elemente(page: Page, selektor: string): Promise<LinkInfo[]> {
+  return page.evaluate(
+    ([sel, wahl, hinweis]) =>
+      [...document.querySelectorAll(sel)].map((e) => ({
+        tag: e.tagName.toLowerCase(),
+        lang: e.getAttribute('lang'),
+        href: e instanceof HTMLAnchorElement || e instanceof HTMLAreaElement ? e.href : null,
+        hreflang: e.getAttribute('hreflang'),
+        text: (e.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        inSprachwahl: e.closest(`header nav[aria-label="${wahl}"]`) !== null,
+        inHinweis: (e.closest('main p, main aside, main div')?.textContent ?? '').includes(hinweis),
+      })),
+    [selektor, SPRACHWAHL.en, HINWEIS] as const,
+  );
+}
+
+test.describe('Sprachen', () => {
+  test('every page has lang and og:locale of its language: en-GB under /en/, de-DE everywhere else', async ({
+    crawl,
+    baseURL,
+  }) => {
+    const anzahl: Record<Sprache, number> = { de: 0, en: 0 };
+    const funde: string[] = [];
+    for (const seite of htmlSeiten(crawl)) {
+      const html = seite.text ?? '';
+      const sprache = spracheAusPfad(ohneBasisPfad(seite.url, baseURL!));
+      anzahl[sprache] += 1;
+      const lang = tags(html, 'html').map((t) => t.lang);
+      if (lang.length !== 1 || lang[0] !== LANG[sprache])
+        funde.push(`${pfad(seite.url)}: <html lang> ${JSON.stringify(lang)} statt ${LANG[sprache]}`);
+      const locale = tags(html, 'meta')
+        .filter((m) => m.property === 'og:locale')
+        .map((m) => m.content);
+      if (locale.length !== 1 || locale[0] !== OG_LOCALE[sprache])
+        funde.push(`${pfad(seite.url)}: og:locale ${JSON.stringify(locale)} statt ${OG_LOCALE[sprache]}`);
+    }
+    expect(anzahl.de, 'deutsche Seiten').toBeGreaterThan(0);
+    expect(anzahl.en, 'englische Seiten').toBeGreaterThan(0);
+    expect(funde).toEqual([]);
+  });
+
+  test('pages with a counterpart name de, en and x-default per hreflang, the targets answer 200 and agree; other pages and noindex pages have none', async ({
+    crawl,
+    baseURL,
+    request,
+    seiten,
+  }) => {
+    const paare = seitenpaare(seiten);
+    const html = htmlSeiten(crawl);
+    const nachPfad = new Map(html.map((a) => [ohneBasisPfad(a.url, baseURL!), a]));
+    const funde: string[] = [];
+
+    // every page pair from SEITEN is delivered in both languages, so the loop below covers it
+    for (const paar of paare)
+      for (const s of SPRACHEN)
+        if (istHtmlSeite(paar[s]) && nachPfad.get(paar[s])?.status !== 200)
+          funde.push(`Seitenpaar ${paar.de} | ${paar.en}: ${paar[s]} nicht ausgeliefert`);
+
+    let mitPaar = 0;
+    let noindex = 0;
+    for (const seite of html) {
+      const text = seite.text ?? '';
+      const relativ = ohneBasisPfad(seite.url, baseURL!);
+      const sprache = spracheAusPfad(relativ);
+      const paar = seite.url === crawl.unbekannt ? undefined : paarVon(paare, relativ);
+      const ohneIndex = istNoindex(text);
+      const eigene = alternates(text, baseURL!);
+      const altLocale = tags(text, 'meta')
+        .filter((m) => m.property === 'og:locale:alternate')
+        .map((m) => m.content);
+      if (ohneIndex) noindex += 1;
+      if (paar) mitPaar += 1;
+      if (!paar || ohneIndex) {
+        if (eigene.length > 0)
+          funde.push(`${pfad(seite.url)}: hreflang ${ohneIndex ? 'auf noindex-Seite' : 'ohne Gegenstück'}: ${eigene}`);
+        if (!paar && altLocale.length > 0) funde.push(`${pfad(seite.url)}: og:locale:alternate ohne Gegenstück`);
+        continue;
+      }
+      // both versions and x-default on the German one, each exactly once
+      const erwartet = [`de ${paar.de}`, `en ${paar.en}`, `x-default ${paar.de}`].sort();
+      if (JSON.stringify(eigene) !== JSON.stringify(erwartet))
+        funde.push(`${pfad(seite.url)}: hreflang ${JSON.stringify(eigene)} statt ${JSON.stringify(erwartet)}`);
+      // absolute addresses on the site's own domain, the own language is the canonical address
+      const canonical = tags(text, 'link').find((l) => l.rel === 'canonical')?.href ?? '';
+      for (const l of tags(text, 'link').filter((l) => 'hreflang' in l)) {
+        if (!/^https?:\/\//.test(l.href ?? '') || new URL(l.href!).origin !== new URL(canonical).origin)
+          funde.push(`${pfad(seite.url)}: hreflang ${l.hreflang} nicht absolut auf der eigenen Domain: ${l.href}`);
+        if (l.hreflang === sprache && l.href !== canonical)
+          funde.push(`${pfad(seite.url)}: hreflang ${sprache} ${l.href} ist nicht die kanonische Adresse ${canonical}`);
+      }
+      if (JSON.stringify(altLocale) !== JSON.stringify([OG_LOCALE[andere(sprache)]]))
+        funde.push(`${pfad(seite.url)}: og:locale:alternate ${JSON.stringify(altLocale)}`);
+      // the targets answer 200 themselves (no redirect), in their language, and name the same versions
+      for (const s of SPRACHEN) {
+        const antwort = await request.get(paar[s], { maxRedirects: 0 });
+        const zielText = await antwort.text();
+        if (antwort.status() !== 200)
+          funde.push(`${pfad(seite.url)}: hreflang-Ziel ${paar[s]} antwortet ${antwort.status()}`);
+        if (tags(zielText, 'html')[0]?.lang !== LANG[s])
+          funde.push(`${pfad(seite.url)}: hreflang-Ziel ${paar[s]} ist nicht ${LANG[s]}`);
+        const gegenseitig = alternates(zielText, baseURL!);
+        if (JSON.stringify(gegenseitig) !== JSON.stringify(eigene))
+          funde.push(`${pfad(seite.url)}: ${paar[s]} nennt andere Fassungen: ${JSON.stringify(gegenseitig)}`);
+      }
+    }
+    expect(funde).toEqual([]);
+    // every page of every pair was looked at, and the noindex rule ran on real pages (target groups
+    // without articles)
+    expect(mitPaar, 'Seiten mit Gegenstück').toBe(2 * paare.filter((p) => istHtmlSeite(p.de)).length);
+    expect(mitPaar, 'Seiten mit Gegenstück').toBeGreaterThan(0);
+    expect(noindex, 'noindex-Seiten').toBeGreaterThan(0);
+  });
+
+  test('the language switcher appears exactly on pages with a counterpart, links both versions and marks the current one, without script', async ({
+    page,
+    crawl,
+    baseURL,
+    seiten,
+  }) => {
+    test.setTimeout(120_000);
+    const paare = seitenpaare(seiten);
+    const anzahl = { mit: 0, ohne: 0 };
+    for (const seite of htmlSeiten(crawl)) {
+      const relativ = ohneBasisPfad(seite.url, baseURL!);
+      const sprache = spracheAusPfad(relativ);
+      const paar = seite.url === crawl.unbekannt ? undefined : paarVon(paare, relativ);
+      await test.step(`${pfad(seite.url)} (${paar ? 'mit' : 'ohne'} Gegenstück)`, async () => {
+        await page.goto(seite.url);
+        const kopf = page.getByRole('banner');
+        const wahl = kopf.getByRole('navigation', { name: SPRACHWAHL[sprache], exact: true });
+        if (!paar) {
+          anzahl.ohne += 1;
+          await expect(wahl).toHaveCount(0);
+          await expect(kopf.locator('a[hreflang]')).toHaveCount(0);
+          // no link in the header leads to the other language
+          const ziele = await kopf.locator('a[href]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+          const fremd = ziele.filter(
+            (z) =>
+              new URL(z).origin === new URL(page.url()).origin &&
+              spracheAusPfad(ohneBasisPfad(z, baseURL!)) !== sprache,
+          );
+          expect(fremd, 'Links im Kopf in die andere Sprache').toEqual([]);
+          return;
+        }
+        anzahl.mit += 1;
+        await expect(wahl).toHaveCount(1);
+        await expect(wahl).toBeVisible();
+        const links = wahl.getByRole('link');
+        await expect(links).toHaveCount(2);
+        for (const [i, s] of SPRACHEN.entries()) {
+          const link = links.nth(i);
+          await expect(link).toBeVisible();
+          expect((await link.innerText()).trim(), 'sichtbare Beschriftung').toMatch(new RegExp(`^${KURZ[s]}(?![A-Z])`));
+          const href = (await link.getAttribute('href')) ?? '';
+          expect(ohneBasisPfad(new URL(href, page.url()).href, baseURL!), `${KURZ[s]}-Link`).toBe(paar[s]);
+          expect(new URL(href, page.url()).hash, `${KURZ[s]}-Link ohne Anker`).toBe('');
+          await expect(link).toHaveAttribute('hreflang', s);
+          if (s === sprache) await expect(link).toHaveAttribute('aria-current', 'page');
+          else await expect(link).not.toHaveAttribute('aria-current');
+        }
+        // plain links: no script inside, no event handler attributes, no javascript: address
+        await expect(wahl.locator('script')).toHaveCount(0);
+        const handler = await wahl
+          .locator('*')
+          .evaluateAll((es) =>
+            es.flatMap((e) => e.getAttributeNames().filter((n) => n.toLowerCase().startsWith('on'))),
+          );
+        expect(handler, 'Event-Handler im Sprachumschalter').toEqual([]);
+      });
+    }
+    expect(anzahl.mit, 'Seiten mit Sprachumschalter').toBeGreaterThan(0);
+    expect(anzahl.ohne, 'Seiten ohne Sprachumschalter').toBeGreaterThan(0);
+  });
+
+  test('the switcher leads to the counterpart and back, also without JavaScript', async ({
+    browser,
+    baseURL,
+    seiten,
+  }) => {
+    const paare = seitenpaare(seiten).filter((p) => istHtmlSeite(p.de));
+    expect(paare.length).toBeGreaterThan(0);
+    const kontext = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    try {
+      const page = await kontext.newPage();
+      for (const paar of paare) {
+        for (const von of SPRACHEN) {
+          const nach = andere(von);
+          await page.goto(paar[von]);
+          const link = page
+            .getByRole('banner')
+            .getByRole('navigation', { name: SPRACHWAHL[von], exact: true })
+            .getByRole('link', { name: new RegExp(`^${KURZ[nach]}(?![A-Z])`) });
+          await expect(link, `/${paar[von]}: ${KURZ[nach]}-Link im Sprachumschalter`).toHaveCount(1);
+          await link.click();
+          await expect(page, `/${paar[von]} → ${KURZ[nach]}`).toHaveURL(absolut(paar[nach], baseURL!));
+          await expect(page.locator('html')).toHaveAttribute('lang', LANG[nach]);
+          await expect(
+            page
+              .getByRole('banner')
+              .getByRole('navigation', { name: SPRACHWAHL[nach], exact: true })
+              .locator('a[aria-current="page"]'),
+          ).toHaveAttribute('hreflang', nach);
+        }
+      }
+    } finally {
+      await kontext.close();
+    }
+  });
+
+  test('no page redirects by browser language, and no page sets cookies or uses browser storage', async ({
+    browser,
+    request,
+    crawl,
+    baseURL,
+  }) => {
+    test.setTimeout(120_000);
+    const seiten = htmlSeiten(crawl).filter((a) => a.status === 200);
+    const acceptLanguage: Record<Sprache, string> = { de: 'de-DE,de;q=0.9', en: 'en-GB,en;q=0.9' };
+    const funde: string[] = [];
+    // the server ignores Accept-Language: every page answers itself, in its own language
+    for (const seite of seiten) {
+      const eigene = spracheAusPfad(ohneBasisPfad(seite.url, baseURL!));
+      for (const s of SPRACHEN) {
+        const antwort = await request.get(seite.url, {
+          headers: { 'Accept-Language': acceptLanguage[s] },
+          maxRedirects: 0,
+        });
+        if (antwort.status() !== 200) funde.push(`${pfad(seite.url)} mit ${s}: Status ${antwort.status()}`);
+        if (antwort.headers()['set-cookie'] !== undefined) funde.push(`${pfad(seite.url)}: Set-Cookie`);
+        if (tags(await antwort.text(), 'html')[0]?.lang !== LANG[eigene])
+          funde.push(`${pfad(seite.url)} mit ${s}: andere Sprache`);
+      }
+    }
+    // a browser in either language stays on the page it asked for and keeps nothing
+    for (const locale of ['en-GB', 'de-DE']) {
+      const kontext = await browser.newContext({ baseURL, locale });
+      try {
+        const page = await kontext.newPage();
+        for (const seite of seiten) {
+          await page.goto(seite.url);
+          if (page.url() !== seite.url)
+            funde.push(`${pfad(seite.url)} im Browser ${locale}: weiter nach ${page.url()}`);
+        }
+        const cookies = await kontext.cookies();
+        if (cookies.length > 0) funde.push(`Browser ${locale}: Cookies ${cookies.map((c) => c.name).join(', ')}`);
+        const speicher = await page.evaluate(() => localStorage.length + sessionStorage.length);
+        if (speicher > 0) funde.push(`Browser ${locale}: ${speicher} Einträge im Browser-Speicher`);
+      } finally {
+        await kontext.close();
+      }
+    }
+    expect(seiten.length).toBeGreaterThan(0);
+    expect(funde).toEqual([]);
+  });
+
+  test('English pages contain no German running text, except names, the address, quotes and the link to the binding German version', async ({
+    page,
+    crawl,
+    baseURL,
+    seiten,
+  }) => {
+    test.setTimeout(120_000);
+    const paare = seitenpaare(seiten);
+    const englisch = seitenIn('en', htmlSeiten(crawl), baseURL!);
+    expect(englisch.length, 'englische Seiten').toBeGreaterThan(0);
+    const funde: string[] = [];
+    for (const seite of englisch) {
+      const deutsch = paarVon(paare, ohneBasisPfad(seite.url, baseURL!))?.de;
+      await page.goto(seite.url);
+      // text marked as German is allowed only for the switcher, the legal note's link and quotes
+      for (const m of await elemente(page, 'body [lang]')) {
+        if (!/^de(?:-|$)/i.test(m.lang ?? '')) continue;
+        const ziel = m.href === null ? undefined : ohneBasisPfad(m.href, baseURL!);
+        const erlaubt =
+          (m.tag === 'a' && m.inSprachwahl && ziel === deutsch) ||
+          (m.tag === 'a' && m.inHinweis && m.hreflang === 'de' && ziel === deutsch) ||
+          m.tag === 'blockquote' ||
+          m.tag === 'q';
+        if (!erlaubt)
+          funde.push(
+            `${pfad(seite.url)}: als Deutsch markiert, aber weder Umschalter noch Rechtshinweis noch Zitat: <${m.tag}> „${m.text}“`,
+          );
+      }
+      // the rest of the page: text, text attributes and JSON-LD, without the elements marked as German
+      const html = await page.evaluate(() => {
+        const kopie = document.documentElement.cloneNode(true) as HTMLElement;
+        for (const e of kopie.querySelectorAll('[lang]'))
+          if (/^de(?:-|$)/i.test(e.getAttribute('lang') ?? '')) e.remove();
+        return kopie.outerHTML;
+      });
+      const stellen = htmlTextstellen(html);
+      // the extraction reaches the text: the header names the site
+      expect(stellen[0].text, `${pfad(seite.url)}: Text ohne Seitenname`).toContain(SEITENNAMEN.en);
+      for (const { wo, text } of stellen)
+        for (const f of deutscheStellen(text)) funde.push(`${pfad(seite.url)} (${wo}): ${f}`);
+    }
+    // English text files (Markdown versions, llms.txt under /en/) as well
+    for (const datei of crawl.abrufe.filter(
+      (a) =>
+        a.status === 200 &&
+        /^text\/(markdown|plain)/.test(a.typ) &&
+        spracheAusPfad(ohneBasisPfad(a.url, baseURL!)) === 'en',
+    ))
+      for (const f of deutscheStellen(markdownText(datei.text ?? ''))) funde.push(`${pfad(datei.url)}: ${f}`);
+    expect(funde).toEqual([]);
+  });
+
+  test('English pages link to German pages only in the language switcher and the note on the binding legal version', async ({
+    page,
+    crawl,
+    baseURL,
+    seiten,
+  }) => {
+    const paare = seitenpaare(seiten);
+    const funde: string[] = [];
+    let erlaubt = 0;
+    for (const seite of seitenIn('en', htmlSeiten(crawl), baseURL!)) {
+      const deutsch = paarVon(paare, ohneBasisPfad(seite.url, baseURL!))?.de;
+      await page.goto(seite.url);
+      const eigeneDomain = new URL(tags(seite.text ?? '', 'link').find((l) => l.rel === 'canonical')?.href ?? seite.url)
+        .origin;
+      for (const l of await elemente(page, 'a[href], area[href]')) {
+        const ziel = new URL(l.href!);
+        if (ziel.origin !== new URL(page.url()).origin && ziel.origin !== eigeneDomain) continue;
+        const relativ = ohneBasisPfad(ziel.href, baseURL!);
+        if (!istSprachgebunden(relativ) || spracheAusPfad(relativ) === 'en') continue;
+        if ((l.inSprachwahl || l.inHinweis) && relativ === deutsch) erlaubt += 1;
+        else funde.push(`${pfad(seite.url)}: Link „${l.text}“ auf die deutsche Seite /${relativ}`);
+      }
+    }
+    // the allowed links were found, so the check sees the links of the page
+    expect(erlaubt, 'Umschalter- und Rechtshinweis-Links').toBeGreaterThan(0);
+    expect(funde).toEqual([]);
+  });
+
+  test('English pages link only to published English pages; links to the others show "(coming soon)" as plain text', async ({
+    page,
+    crawl,
+    baseURL,
+    seiten,
+  }) => {
+    const veroeffentlicht = new Set(
+      Object.values(seiten).flatMap((e) => (e.en === undefined ? [] : [e.en.replace(/#.*$/, '')])),
+    );
+    const funde: string[] = [];
+    let hinweise = 0;
+    for (const seite of seitenIn('en', htmlSeiten(crawl), baseURL!)) {
+      await page.goto(seite.url);
+      for (const l of await elemente(page, 'a[href]')) {
+        const ziel = new URL(l.href!);
+        if (ziel.origin !== new URL(page.url()).origin) continue;
+        const relativ = ohneBasisPfad(ziel.href, baseURL!);
+        if (istSprachgebunden(relativ) && spracheAusPfad(relativ) === 'en' && !veroeffentlicht.has(relativ))
+          funde.push(`${pfad(seite.url)}: Link „${l.text}“ auf die nicht veröffentlichte Seite /${relativ}`);
+      }
+      // every "(coming soon)": plain text after the kept link text, in the innermost element holding it
+      const stellen = await page.evaluate((marke) => {
+        const norm = (e: Element) => (e.textContent ?? '').replace(/\s+/g, ' ');
+        return [...document.body.querySelectorAll('*')]
+          .filter((e) => norm(e).includes(marke) && ![...e.children].some((k) => norm(k).includes(marke)))
+          .map((e) => ({
+            imLink: e.closest('a') !== null,
+            teile: norm(e).split(marke),
+          }));
+      }, COMING_SOON);
+      for (const s of stellen) {
+        hinweise += s.teile.length - 1;
+        if (s.imLink) funde.push(`${pfad(seite.url)}: „${COMING_SOON}“ in einem Link`);
+        if (s.teile.slice(0, -1).some((t) => t.trim() === ''))
+          funde.push(`${pfad(seite.url)}: „${COMING_SOON}“ ohne Text davor: ${JSON.stringify(s.teile)}`);
+      }
+    }
+    // while pages in SEITEN have no English version, the English pages point to some of them
+    if (Object.values(seiten).some((e) => e.en === undefined)) expect(hinweise, `„${COMING_SOON}“`).toBeGreaterThan(0);
+    // German pages use "(Artikel folgt)", never the English note
+    for (const seite of seitenIn('de', htmlSeiten(crawl), baseURL!))
+      if (htmlTextstellen(seite.text ?? '')[0].text.includes(COMING_SOON))
+        funde.push(`${pfad(seite.url)}: „${COMING_SOON}“ auf einer deutschen Seite`);
+    expect(funde).toEqual([]);
+  });
+
+  // Links in the current English texts to pages that are translated (privacy) or not yet (contact,
+  // comparison, calculators). The expectation follows SEITEN: once the target gets its English path
+  // there, the same text must become a link to it. If a text is reworded, adjust its entry here.
+  const VERWEISE: { seite: SeitenName; text: string; ziel: SeitenName }[] = [
+    { seite: 'impressum', text: 'Contact', ziel: 'kontakt' },
+    { seite: 'impressum', text: 'comparison', ziel: 'vergleichstest' },
+    { seite: 'impressum', text: 'privacy policy', ziel: 'datenschutz' },
+    { seite: 'datenschutz', text: 'calculators in the comparison', ziel: 'rechner' },
+    { seite: 'start', text: 'To the calculators', ziel: 'rechner' },
+  ];
+
+  test('links in the English texts become links once the target is published in English, "(coming soon)" before', async ({
+    page,
+    baseURL,
+    seiten,
+  }) => {
+    for (const v of VERWEISE) {
+      await test.step(`${v.seite}: „${v.text}“ → ${v.ziel}`, async () => {
+        const quelle = seiten[v.seite].en;
+        expect(quelle, `englische Fassung von ${v.seite}`).toBeDefined();
+        await page.goto(quelle!);
+        const inhalt = page.getByRole('main');
+        const link = inhalt.getByRole('link', { name: v.text, exact: true });
+        const ziel = seiten[v.ziel].en;
+        if (ziel === undefined) {
+          await expect(link).toHaveCount(0);
+          await expect(inhalt.getByText(`${v.text} ${COMING_SOON}`, { exact: true })).toHaveCount(1);
+        } else {
+          await expect(link.first()).toBeVisible();
+          const u = new URL((await link.first().getAttribute('href')) ?? '', page.url());
+          expect(ohneBasisPfad(u.href, baseURL!) + u.hash).toBe(ziel);
+        }
+      });
+    }
+  });
+
+  test('the English legal texts name the German version as legally binding at the top and link to it', async ({
+    page,
+    baseURL,
+    seiten,
+  }) => {
+    for (const name of ['impressum', 'datenschutz'] as const) {
+      await test.step(name, async () => {
+        const { de, en } = seiten[name];
+        expect(en, `englische Fassung von ${name}`).toBeDefined();
+        await page.goto(en!);
+        const inhalt = page.getByRole('main');
+        const hinweis = inhalt
+          .locator(':is(p, aside, div)', { hasText: HINWEIS })
+          .filter({ has: page.locator('a[href]') })
+          .last();
+        await expect(hinweis).toBeVisible();
+        // above the legal text: before its first section heading
+        expect(
+          await hinweis.evaluate((e) => {
+            const h2 = document.querySelector('main h2');
+            return h2 === null || (e.compareDocumentPosition(h2) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+          }),
+          'Hinweis vor dem ersten Abschnitt',
+        ).toBe(true);
+        const link = hinweis.locator('a[href]');
+        await expect(link).toHaveCount(1);
+        await expect(link).toHaveAttribute('hreflang', 'de');
+        expect(ohneBasisPfad(new URL((await link.getAttribute('href')) ?? '', page.url()).href, baseURL!)).toBe(de);
+        await link.click();
+        await expect(page).toHaveURL(absolut(de, baseURL!));
+        await expect(page.locator('html')).toHaveAttribute('lang', LANG.de);
+        await expect(page.locator('h1')).toHaveCount(1);
+      });
+    }
+  });
+
+  test('English pages are in the sitemap, each with its German original', async ({ crawl, baseURL, seiten }) => {
+    const sitemap = crawl.sitemap.map((p) => ohneBasisPfad(p, baseURL!));
+    const paare = seitenpaare(seiten).filter((p) => istHtmlSeite(p.en));
+    expect(paare.length, 'Seitenpaare').toBeGreaterThan(0);
+    expect(
+      paare.flatMap((p) => [p.de, p.en]).filter((p) => !sitemap.includes(p)),
+      'Seiten mit Gegenstück, die in der Sitemap fehlen',
+    ).toEqual([]);
+    const englisch = sitemap.filter((p) => spracheAusPfad(p) === 'en');
+    expect(englisch.length, 'englische Seiten in der Sitemap').toBeGreaterThan(0);
+    // every English page in the sitemap is a published translation (spec items 8 and 10)
+    expect(
+      englisch.filter((p) => !paarVon(paare, p)),
+      'englische Seiten ohne deutsches Original in SEITEN',
+    ).toEqual([]);
+  });
+
+  test('the English start page title starts with the English site name and has at most 60 characters', async ({
+    page,
+  }) => {
+    await page.goto(STARTSEITEN.en);
+    const titel = (await page.locator('head > title').textContent()) ?? '';
+    expect(titel.startsWith(`${SEITENNAMEN.en} `), titel).toBe(true);
+    expect([...titel].length, titel).toBeLessThanOrEqual(60);
+  });
+
+  test('JSON-LD on both start pages names the site in the language of the page', async ({ page }) => {
+    for (const sprache of SPRACHEN) {
+      await test.step(sprache, async () => {
+        await page.goto(STARTSEITEN[sprache]);
+        const bloecke = await page.locator('script[type="application/ld+json"]').allTextContents();
+        const website = bloecke
+          .map((b) => JSON.parse(b) as Record<string, unknown>)
+          .filter((k) => k['@type'] === 'WebSite');
+        expect(website).toHaveLength(1);
+        expect(website[0].name).toBe(SEITENNAMEN[sprache]);
+        expect((website[0].publisher as Record<string, unknown>)?.name).toBe(SEITENNAMEN[sprache]);
+        expect(website[0].inLanguage).toBe(LANG[sprache]);
+      });
+    }
+  });
+
+  test('English pages never use the German site name', async ({ crawl, baseURL }) => {
+    const englisch = seitenIn('en', htmlSeiten(crawl), baseURL!);
+    expect(englisch.length).toBeGreaterThan(0);
+    const funde = englisch.flatMap((seite) =>
+      htmlTextstellen(seite.text ?? '')
+        .filter(({ text }) => text.includes(SEITENNAMEN.de))
+        .map(({ wo }) => `${pfad(seite.url)} (${wo})`),
+    );
+    expect(funde).toEqual([]);
+  });
+
+  test('dates are written in the language of the page: "30 November 2026" on English pages, "30. November 2026" on German ones', async ({
+    crawl,
+    baseURL,
+  }) => {
+    const funde: string[] = [];
+    let deutsch = 0;
+    for (const seite of htmlSeiten(crawl)) {
+      const html = seite.text ?? '';
+      const sprache = spracheAusPfad(ohneBasisPfad(seite.url, baseURL!));
+      for (const [, attrs, inhalt] of html.matchAll(/<time\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/time\s*>/gi)) {
+        const iso = (tags(`<time${attrs}>`, 'time')[0].datetime ?? '').slice(0, 10);
+        const text = htmlTextstellen(inhalt)[0].text.replace(/\s+/g, ' ').trim();
+        if (sprache === 'de') deutsch += 1;
+        if (text !== datumErwartet(iso, sprache))
+          funde.push(`${pfad(seite.url)}: <time datetime="${iso}">${text}</time> statt ${datumErwartet(iso, sprache)}`);
+      }
+      if (sprache === 'en')
+        for (const { wo, text } of htmlTextstellen(html)) {
+          for (const f of nichtBritischeDaten(text)) funde.push(`${pfad(seite.url)} (${wo}): ${f}`);
+          for (const m of text.matchAll(DEUTSCHES_DATUM))
+            funde.push(`${pfad(seite.url)} (${wo}): deutsches Datum ${m[0]}`);
+        }
+    }
+    // German pages show dates (articles, blog), so the comparison above runs
+    expect(deutsch, 'Datumsangaben auf deutschen Seiten').toBeGreaterThan(0);
+    expect(funde).toEqual([]);
+  });
+});
