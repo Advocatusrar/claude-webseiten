@@ -1079,13 +1079,27 @@ legend {
   }
 }
 
+/* Wide screens (above 40rem): the spark graphic sits at the bottom of the hero, below the text block, in a band that
+   .hero-inhalt reserves under the buttons (--hero-unten, see below). --funken-breite is the width of the graphic (a
+   percentage of the hero, which is as wide as the page). Small screens do not need the band: the sparks fly in a
+   wedge beside the heading (see further down). */
 .hero {
+  --funken-breite: min(50%, 30rem);
+  --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
   position: relative;
   isolation: isolate;
   overflow: clip;
   padding-block: var(--space-7) calc(var(--space-7) + var(--hero-schraege));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-schraege)), 0 100%);
   background: var(--surface);
+}
+
+/* The band under the buttons that holds the sparks on wide screens: the height of the sparks (see .hero-funken) plus
+   the gap of --space-5 above them, less the --space-7 of hero padding that lies under the band anyway. So no spark
+   is beside or behind a line of text, whatever the height of the text above it. It lies in the padding of the text
+   block and not in the padding of the hero, which stays the slant plus --space-7. */
+.hero-inhalt {
+  padding-bottom: var(--hero-unten);
 }
 
 /* The mesh sits behind the text (z-index -1 inside the hero, which is its own stacking context). On wide screens the
@@ -1120,14 +1134,19 @@ legend {
 }
 
 /* The graphic is the first child of the heading, but positioned against the hero (neither the heading nor
-   .hero-inhalt is positioned), behind the text. On small screens it takes part in the text flow instead, see below. */
+   .hero-inhalt is positioned), at the bottom of it. On small screens it takes part in the text flow instead, see below.
+   --reichweite scales how far the sparks fly (the --d and --sag of the keyframes): half of the drawing's height is
+   enough, so they stay in the lower part of the graphic, which is the band .hero-inhalt reserves below the buttons
+   (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall drawing). The upper
+   part of the graphic is empty and may lie over the text. Measured at 641, 1024 and 1280 px. */
 .hero-funken {
   position: absolute;
   z-index: -1;
   /* The spark source (about a fifth into the drawing) sits at the horizontal centre of the hero. */
-  left: calc(50% - 0.2 * min(60%, 44rem));
+  left: calc(50% - 0.2 * var(--funken-breite));
   bottom: var(--hero-schraege);
-  width: min(60%, 44rem);
+  width: var(--funken-breite);
+  --reichweite: 0.5;
   height: auto;
   opacity: 0.7;
   pointer-events: none;
@@ -1154,6 +1173,14 @@ legend {
    units), --s its size. The streaks are stretched 2.6 times along their length, and the animations work in that
    stretched frame: --d and --sag convert the units. Reduced motion: no sparks here, the graphic is hidden. */
 @media (max-width: 40rem) {
+  .hero {
+    --hero-unten: 0px;
+  }
+
+  .hero-funken {
+    --reichweite: 1;
+  }
+
   /* The heading holds the 4.65em tall wedge even when its text is shorter, so the intro never wraps round it.
      It is also the size container for the query on .hero-wortlaut: a heading cannot query itself, and em in the
      query is the em of the heading. (container-type is only set here: size and layout containment would make the
@@ -1817,7 +1844,7 @@ legend {
   }
 
   to {
-    transform: translate(var(--d), 0) scale(0.4);
+    transform: translate(calc(var(--d) * var(--reichweite, 1)), 0) scale(0.4);
   }
 }
 
@@ -1829,7 +1856,7 @@ legend {
   }
 
   to {
-    transform: translate(var(--d), 0) scale(0.3);
+    transform: translate(calc(var(--d) * var(--reichweite, 1)), 0) scale(0.3);
   }
 }
 
@@ -1842,7 +1869,7 @@ legend {
   }
 
   to {
-    transform: translate(0, var(--sag));
+    transform: translate(0, calc(var(--sag) * var(--reichweite, 1)));
   }
 }
 
@@ -1877,6 +1904,7 @@ legend {
 
 @media (forced-colors: active) {
   .hero {
+    --hero-unten: 0px;
     clip-path: none;
   }
 
