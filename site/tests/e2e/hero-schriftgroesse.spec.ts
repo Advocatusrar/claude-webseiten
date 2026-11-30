@@ -1,33 +1,25 @@
-// The start page heading with larger type on narrow screens: no word of the heading is cut off. The heading does not
-// overflow its own box, and every word lies inside the heading, the hero (which clips what sticks out) and the
-// viewport. Two ways to get larger type: the browser setting for the font size (24 px instead of 16 px; this also
-// changes what rem means in media queries) and a root font size of 150 % set on the page.
+// The start page headings with larger type on narrow screens: no word of the heading is cut off, on the German start
+// page (/) and on the English one (/en/). The heading does not overflow its own box, and every word lies inside the
+// heading, the hero (which clips what sticks out) and the viewport. Two ways to get larger type: the browser setting for
+// the font size (24 px instead of 16 px; this also changes what rem means in media queries) and a root font size of
+// 150 % set on the page (see schriftgroesse.ts). 640 px is the upper end of the mobile layout; there the type is large
+// enough to keep the spark wedge beside the heading, so the widest word (German "vergleichen,", English "compare,") has
+// to fit beside it.
 import { expect, test, type Page } from '@playwright/test';
+import { STARTSEITEN } from './hilfen';
+import { VERGROESSERUNGEN } from './schriftgroesse';
 
-const BREITEN = [320, 360, 390];
+const BREITEN = [320, 360, 390, 640];
 
-type Vergroesserung = {
-  name: string;
-  einstellen: (page: Page) => Promise<void>;
-  nachLaden?: (page: Page) => Promise<void>;
-};
-
-const VERGROESSERUNGEN: Vergroesserung[] = [
+/** Both start pages and the wording of their heading. */
+const FASSUNGEN = [
   {
-    name: 'browser font size 24 px',
-    einstellen: async (page) => {
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Page.enable');
-      await cdp.send('Page.setFontSizes', { fontSizes: { standard: 24 } });
-    },
+    name: 'German',
+    pfad: STARTSEITEN.de,
+    lang: /^de(?:-|$)/,
+    ueberschrift: 'Feuerstahl vergleichen, auswählen, verbessern',
   },
-  {
-    name: 'root font size 150 %',
-    einstellen: async () => {},
-    nachLaden: async (page) => {
-      await page.addStyleTag({ content: 'html { font-size: 150% }' });
-    },
-  },
+  { name: 'English', pfad: STARTSEITEN.en, lang: /^en(?:-|$)/, ueberschrift: 'Ferro rods: compare, choose, improve' },
 ];
 
 /** Words of the heading (glyph boxes) that reach outside the heading, the hero or the viewport. */
@@ -68,27 +60,30 @@ function abgeschnitten(page: Page) {
   });
 }
 
-for (const v of VERGROESSERUNGEN) {
-  test.describe(`Start page heading with ${v.name}`, () => {
-    for (const breite of BREITEN) {
-      test(`no word of the heading is cut off at ${breite} px width`, async ({ page }) => {
-        await page.setViewportSize({ width: breite, height: 800 });
-        await v.einstellen(page);
-        await page.goto('');
-        await v.nachLaden?.(page);
-        await page.evaluate(async () => {
-          await document.fonts.ready;
+for (const f of FASSUNGEN) {
+  for (const v of VERGROESSERUNGEN) {
+    test.describe(`${f.name} start page heading with ${v.name}`, () => {
+      for (const breite of BREITEN) {
+        test(`no word of the heading is cut off at ${breite} px width`, async ({ page }) => {
+          await page.setViewportSize({ width: breite, height: 800 });
+          await v.einstellen(page);
+          await page.goto(f.pfad);
+          await v.nachLaden?.(page);
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+          });
+          const lage = await abgeschnitten(page);
+
+          // Control: the page of this language, the type really is larger, and the heading has all its words.
+          expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(f.lang);
+          expect(lage.wurzel, 'root font size').toBe(24);
+          expect(lage.ueberschrift, 'heading font size').toBeGreaterThanOrEqual(2.4 * 24);
+          expect(lage.woerter.join(' '), 'words of the heading').toBe(f.ueberschrift);
+
+          expect.soft(lage.raus, `words outside the heading, the hero or the viewport`).toEqual([]);
+          expect(lage.scrollWidth, 'scrollWidth of the heading').toBeLessThanOrEqual(lage.clientWidth);
         });
-        const lage = await abgeschnitten(page);
-
-        // Control: the type really is larger, and the heading has its words.
-        expect(lage.wurzel, 'root font size').toBe(24);
-        expect(lage.ueberschrift, 'heading font size').toBeGreaterThanOrEqual(2.4 * 24);
-        expect(lage.woerter.length, 'words of the heading').toBeGreaterThan(0);
-
-        expect.soft(lage.raus, `words outside the heading, the hero or the viewport`).toEqual([]);
-        expect(lage.scrollWidth, 'scrollWidth of the heading').toBeLessThanOrEqual(lage.clientWidth);
-      });
-    }
-  });
+      }
+    });
+  }
 }

@@ -1,0 +1,1111 @@
+// The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
+// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph, the intro in one
+// sentence and the two buttons. English (/en/), its translation: "Ferro rods: compare, choose, improve" (only "improve"
+// in the accent), the subheading and the intro, and no buttons as long as none of the pages they lead to is
+// translated. The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.", "Independent. No advertising. With
+// sources.") is gone without a trace, and the heading starts where the hero padding ends. The subheading reads as one:
+// larger or bolder than the intro, far smaller than the heading, in the page font, and with WCAG AA contrast in both
+// colour schemes. Title, meta description and JSON-LD of the start pages stay as they were (the title is a decision of
+// its own), and on the German page so does everything below the hero: its sections, the two cards, the safety note,
+// the target groups and the footer.
+// On small screens the spark wedge beside the heading leaves --wort free for its widest word, German "vergleichen,",
+// English "compare,": each language has its own --wort and its own container query, that holds in every font the
+// heading falls back to, no word is cut off or broken, and the subheading and the intro run across the full width below
+// the wedge. On wide screens the hero is laid out as before, moving and as a still picture.
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
+import { SITE, SITE_EN } from '../../src/site';
+import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
+import { VERGROESSERUNGEN } from './schriftgroesse';
+
+/** One start page and what its hero has to say. */
+type Fassung = {
+  sprache: Sprache;
+  /** Name of the language in the test titles. */
+  name: string;
+  pfad: string;
+  /** The lang of the page, which the per-language rules of the heading depend on. */
+  lang: RegExp;
+  ueberschrift: string;
+  akzent: string;
+  unterzeile: string;
+  fliesstext: string;
+  /** Pieces of the old hero text that are gone. */
+  alt: RegExp[];
+  /** The removed line above the heading. */
+  kicker: RegExp;
+  /** The widest word of the heading, the one --wort of this language is measured for. */
+  breitestesWort: string;
+  /** The children of the hero text block, top to bottom. */
+  kinder: string[];
+  /** Voice of the hero text: no polite or plural address, the operator speaks as I, the reader is addressed. */
+  stimme: { fremd: RegExp; ich: RegExp; leser: RegExp };
+};
+
+const DEUTSCH: Fassung = {
+  sprache: 'de',
+  name: 'German',
+  pfad: STARTSEITEN.de,
+  lang: /^de(?:-|$)/,
+  ueberschrift: 'Feuerstahl vergleichen, auswählen, verbessern',
+  akzent: 'verbessern',
+  unterzeile: 'Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.',
+  fliesstext:
+    'Ich teste Feuerstahl, Striker und ihre Verbindung selbst und trenne Herstellerangaben von eigenen Messwerten.',
+  alt: [/unabhängige,\s*deutschsprachige\s+Informationsquelle/i],
+  kicker: /Unabhängig\.\s*Ohne\s+Werbung\.\s*Mit\s+Quellen\./i,
+  breitestesWort: 'vergleichen,',
+  kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
+  stimme: {
+    fremd: /(?<![\p{L}])(?:Sie|Ihnen|Ihr|Ihre[mnrs]?)(?![\p{L}])/u,
+    ich: /(?<![\p{L}])Ich(?![\p{L}])/u,
+    leser: /(?<![\p{L}])deinem(?![\p{L}])/u,
+  },
+};
+
+const ENGLISCH: Fassung = {
+  sprache: 'en',
+  name: 'English',
+  pfad: STARTSEITEN.en,
+  lang: /^en(?:-|$)/,
+  ueberschrift: 'Ferro rods: compare, choose, improve',
+  akzent: 'improve',
+  unterzeile: 'Head outdoors prepared, with the set that suits your needs.',
+  fliesstext:
+    'I test ferro rods, strikers and the tether between them myself and keep manufacturer specifications separate from my own measurements.',
+  // The old heading ("Ferro rods, strikers and accessories: independently explained") and the old intro.
+  alt: [/independently\s+explained/i, /independent\s+source\s+of\s+information/i, /strikers\s+and\s+accessories/i],
+  kicker: /Independent\.\s*No\s+advertising\.\s*With\s+sources\./i,
+  breitestesWort: 'compare,',
+  kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead'],
+  stimme: {
+    fremd: /(?<![\p{L}])(?:we|us|our|ours|ourselves)(?![\p{L}])/iu,
+    ich: /(?<![\p{L}])I(?![\p{L}])/u,
+    leser: /(?<![\p{L}])(?:you|your)(?![\p{L}])/u,
+  },
+};
+
+const FASSUNGEN = [DEUTSCH, ENGLISCH];
+
+/** Unchanged by this change (decision of the operator): claim, title and description of the German start page. */
+const CLAIM = 'Feuerstahl und Striker unabhängig erklärt';
+const TITEL = `${SEITENNAME} | ${CLAIM}`;
+const BESCHREIBUNG =
+  'Unabhängige Infos und eigener Vergleichstest zu Feuerstahl, Striker und Shockcord. Mit Rechnern zu Lebensdauer und Stabgröße. Ohne Werbung.';
+/** The same for the English start page. */
+const CLAIM_EN = 'Independent ferro rod and striker guide';
+const TITEL_EN = `${SEITENNAME_EN} | ${CLAIM_EN}`;
+const BESCHREIBUNG_EN =
+  'Independent information and my own comparison of ferro rods, strikers and shock cord. With calculators for rod life and rod size. No advertising.';
+
+const MOBIL = [320, 360, 390, 640];
+const DESKTOP = [641, 1024, 1280];
+const ALLE = [...MOBIL, ...DESKTOP];
+/** Fonts the heading falls back to on other systems (see the font list --font in global.css), measured where installed. */
+const SCHRIFTEN = ['DejaVu Sans', 'Liberation Sans', 'Roboto', 'Noto Sans', 'Inter'];
+/** The font --wort is measured for: the widest of those measured (see the comment on --wort in global.css). */
+const MASS_SCHRIFT = 'DejaVu Sans';
+
+const normal = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
+
+async function startseite(page: Page, f: Fassung, breite?: number) {
+  if (breite !== undefined) await page.setViewportSize({ width: breite, height: page.viewportSize()?.height ?? 800 });
+  await page.goto(f.pfad);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  // Control: the page is the one of this language (the rules for its heading depend on lang).
+  expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(f.lang);
+}
+
+/** Waits until a change of style is laid out and painted (the DevTools protocol reports the fonts of the last layout). */
+async function ausgelegt(page: Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    document.body.getBoundingClientRect();
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+  });
+}
+
+/** The fonts the browser really uses for an element and its descendants (Chromium DevTools protocol). */
+async function schriftenVon(page: Page, selektoren: string[]): Promise<Record<string, string[]>> {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+    const ergebnis: Record<string, string[]> = {};
+    for (const selektor of selektoren) {
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: selektor });
+      const namen = new Set<string>();
+      for (const nodeId of nodeIds) {
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+        for (const f of fonts) namen.add(f.familyName);
+      }
+      ergebnis[selektor] = [...namen];
+    }
+    return ergebnis;
+  } finally {
+    await cdp.detach();
+  }
+}
+
+for (const f of FASSUNGEN) {
+  test.describe(`${f.name} start page hero: wording and order`, () => {
+    test('the heading reads exactly the approved wording and is the only h1, labelling the hero', async ({ page }) => {
+      await startseite(page, f);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const h1 = page.locator('section.hero > .hero-inhalt > h1#titel.hero-titel');
+      await expect(h1).toHaveCount(1);
+      expect(normal(await h1.textContent())).toBe(f.ueberschrift);
+      expect(normal(await h1.innerText())).toBe(f.ueberschrift);
+      await expect(h1).toHaveAccessibleName(f.ueberschrift);
+      await expect(page.getByRole('heading', { level: 1, name: f.ueberschrift, exact: true })).toBeVisible();
+      await expect(page.locator('section.hero')).toHaveAttribute('aria-labelledby', 'titel');
+      await expect(page.getByRole('region', { name: f.ueberschrift, exact: true })).toHaveCount(1);
+    });
+
+    for (const schema of ['light', 'dark'] as const) {
+      test(`only the last word "${f.akzent}" is in the accent colour (${schema})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: schema });
+        await startseite(page, f);
+        await expect(page.locator('.hero h1 .hero-akzent')).toHaveCount(1);
+        await expect(page.locator('.hero h1 .hero-akzent')).toHaveText(f.akzent);
+        const woerter = await page.locator('.hero h1').evaluate((h1) => {
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--spark)';
+          document.body.append(probe);
+          const funke = getComputedStyle(probe).color;
+          probe.remove();
+          const liste: { wort: string; farbe: string; akzent: boolean }[] = [];
+          const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+          for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+            const el = knoten.parentElement!;
+            for (const wort of knoten.data.matchAll(/\S+/g)) {
+              liste.push({
+                wort: wort[0],
+                farbe: getComputedStyle(el).color,
+                akzent: el.closest('.hero-akzent') !== null,
+              });
+            }
+          }
+          return { funke, liste, ueberschrift: getComputedStyle(h1).color };
+        });
+        expect(woerter.liste.map((w) => w.wort).join(' ')).toBe(f.ueberschrift);
+        expect(woerter.liste.filter((w) => w.akzent).map((w) => w.wort)).toEqual([f.akzent]);
+        expect(woerter.liste.at(-1)?.akzent, 'the accent is the last word').toBe(true);
+        // The accent word is in --spark, every word before it in the colour of the heading, which is not --spark.
+        expect(woerter.liste.filter((w) => w.farbe === woerter.funke).map((w) => w.wort)).toEqual([f.akzent]);
+        expect(woerter.ueberschrift).not.toBe(woerter.funke);
+        expect(
+          woerter.liste.filter((w) => !w.akzent && w.farbe !== woerter.ueberschrift).map((w) => w.wort),
+          'words before the accent in another colour than the heading',
+        ).toEqual([]);
+      });
+    }
+
+    test('the spark graphic stays decoration inside the heading and adds no text', async ({ page }) => {
+      await startseite(page, f);
+      const grafik = page.locator('.hero h1 > svg.hero-funken');
+      await expect(grafik).toHaveCount(1);
+      await expect(grafik).toHaveAttribute('aria-hidden', 'true');
+      await expect(grafik).toHaveAttribute('focusable', 'false');
+      const inhalt = await grafik.evaluate((svg) => ({
+        text: svg.textContent ?? '',
+        textElemente: [...svg.querySelectorAll('text, tspan, title, desc, foreignObject')].map((e) => e.localName),
+        erstes: svg.parentElement?.firstElementChild === svg,
+      }));
+      expect(inhalt.text.trim(), 'text inside the graphic').toBe('');
+      expect(inhalt.textElemente).toEqual([]);
+      expect(inhalt.erstes, 'the graphic is the first child of the heading').toBe(true);
+      expect(normal(await page.locator('.hero h1 .hero-wortlaut').textContent())).toBe(f.ueberschrift);
+    });
+
+    test(`the hero holds ${f.kinder.length === 4 ? 'the heading, the subheading, the intro and the buttons' : 'the heading, the subheading and the intro'}, in this order and nothing else`, async ({
+      page,
+    }) => {
+      await startseite(page, f);
+      const kinder = await page
+        .locator('.hero > .hero-inhalt')
+        .evaluate((inhalt) =>
+          [...inhalt.children].map((el) => `${el.localName}${[...el.classList].map((c) => `.${c}`).join('')}`),
+        );
+      expect(kinder).toEqual(f.kinder);
+      // Also on the screen, top to bottom, without overlap.
+      const kaesten = await page
+        .locator('.hero > .hero-inhalt > *')
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect()).map((r) => ({ oben: r.top, unten: r.bottom })),
+        );
+      expect(kaesten).toHaveLength(f.kinder.length);
+      for (let i = 1; i < kaesten.length; i++) {
+        expect(kaesten[i].oben, `element ${i + 1} starts below element ${i}`).toBeGreaterThanOrEqual(
+          kaesten[i - 1].unten,
+        );
+      }
+    });
+
+    test('the subheading is a paragraph, not a heading, with exactly the approved wording', async ({ page }) => {
+      await startseite(page, f);
+      const unter = page.locator('.hero h1 + p.hero-unter');
+      await expect(unter).toHaveCount(1);
+      await expect(unter).toBeVisible();
+      expect(normal(await unter.textContent())).toBe(f.unterzeile);
+      expect(await unter.evaluate((p) => [p.getAttribute('role'), p.getAttribute('aria-level')])).toEqual([null, null]);
+      expect(await unter.evaluate((p) => p.querySelector('*')?.localName ?? null), 'no markup inside').toBeNull();
+      // The heading stays the only heading of the hero.
+      await expect(page.locator('section.hero').getByRole('heading')).toHaveCount(1);
+    });
+
+    test('the intro is exactly the one approved sentence, and the old hero text is gone', async ({ page }) => {
+      await startseite(page, f);
+      const lead = page.locator('.hero .hero-unter + p.lead.hero-lead');
+      await expect(lead).toHaveCount(1);
+      expect(normal(await lead.textContent())).toBe(f.fliesstext);
+      const text = await page.locator('body').textContent();
+      for (const alt of f.alt) expect(text).not.toMatch(alt);
+    });
+
+    test('the line above the heading is gone: no element, no text, no style rule', async ({ page, request }) => {
+      await startseite(page, f);
+      await expect(page.locator('.hero-kicker')).toHaveCount(0);
+      expect(await page.locator('html').textContent()).not.toMatch(f.kicker);
+      const html = await (await request.get(f.pfad)).text();
+      expect(html).not.toMatch(f.kicker);
+      expect(html).not.toMatch(/hero-kicker/);
+      // Neither in the CSSOM (all rules, also inside media and container rules) nor in the delivered stylesheets.
+      const css = await page.evaluate(async () => {
+        const selektoren: string[] = [];
+        const gehe = (regeln: CSSRuleList) => {
+          for (const r of regeln) {
+            if (r instanceof CSSStyleRule) selektoren.push(r.selectorText);
+            if ('cssRules' in r) gehe((r as CSSGroupingRule).cssRules);
+          }
+        };
+        const dateien: string[] = [];
+        for (const blatt of document.styleSheets) {
+          gehe(blatt.cssRules);
+          if (blatt.href) dateien.push(await (await fetch(blatt.href)).text());
+        }
+        return { selektoren, dateien };
+      });
+      expect(css.selektoren.length, 'style rules found').toBeGreaterThan(0);
+      expect(css.selektoren.filter((s) => s.includes('hero-kicker'))).toEqual([]);
+      expect(css.dateien.length, 'stylesheets delivered').toBeGreaterThan(0);
+      expect(css.dateien.filter((t) => t.includes('hero-kicker'))).toEqual([]);
+    });
+
+    test('the hero text addresses the reader, speaks as the operator and has no dashes', async ({ page }) => {
+      await startseite(page, f);
+      const text = normal(await page.locator('.hero').innerText());
+      expect(text).not.toMatch(/[–—]/);
+      expect(text).not.toMatch(f.stimme.fremd);
+      expect(text).toMatch(f.stimme.ich);
+      expect(text).toMatch(f.stimme.leser);
+    });
+
+    test('the start page loads nothing from other servers', async ({ page, baseURL }) => {
+      const fremd: string[] = [];
+      const eigen = new URL(baseURL ?? 'http://127.0.0.1/').origin;
+      page.on('request', (r) => {
+        const u = new URL(r.url());
+        if (!['data:', 'blob:'].includes(u.protocol) && u.origin !== eigen) fremd.push(r.url());
+      });
+      await startseite(page, f);
+      await page.waitForLoadState('networkidle');
+      expect(fremd).toEqual([]);
+    });
+  });
+}
+
+test.describe('German start page hero: buttons', () => {
+  test('the two buttons are unchanged', async ({ page }) => {
+    await startseite(page, DEUTSCH);
+    const knoepfe = page.locator('.hero .hero-lead + p.hero-knoepfe > a');
+    await expect(knoepfe).toHaveCount(2);
+    await expect(knoepfe.nth(0)).toHaveText('Zum Vergleichstest');
+    await expect(knoepfe.nth(0)).toHaveAttribute('class', 'knopf');
+    await expect(knoepfe.nth(0)).toHaveAttribute('href', /\/vergleichstest\/$/);
+    await expect(knoepfe.nth(1)).toHaveText('Alle Artikel');
+    await expect(knoepfe.nth(1)).toHaveAttribute('class', 'knopf knopf-zweit');
+    await expect(knoepfe.nth(1)).toHaveAttribute('href', /\/blog\/$/);
+  });
+});
+
+test.describe('English start page hero: buttons', () => {
+  test('there are none, as long as neither page the German buttons lead to is translated', async ({ page }) => {
+    // Control: a translated page links its English version (hreflang), as the German start page does.
+    await startseite(page, DEUTSCH);
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
+    for (const pfad of ['vergleichstest/', 'blog/']) {
+      const antwort = await page.goto(pfad);
+      expect(antwort?.status(), `/${pfad}`).toBe(200);
+      await expect(page.locator('link[rel="alternate"][hreflang="en"]'), `English version of /${pfad}`).toHaveCount(0);
+    }
+    await startseite(page, ENGLISCH);
+    await expect(page.locator('.hero .hero-knoepfe')).toHaveCount(0);
+    await expect(page.locator('.hero a')).toHaveCount(0);
+  });
+});
+
+/** What follows the hero on the German start page (acceptance A5: unchanged by the new hero wording). */
+const UNTER_DEM_HERO = {
+  abschnitte: [
+    'Was dich hier erwartet',
+    'Sicherheit zuerst',
+    'Einstieg nach Zielgruppe',
+    'Themen',
+    'Rechner',
+    'Neueste Artikel',
+  ],
+  karten: [
+    {
+      titel: 'Was du hier findest',
+      punkte: [
+        'Grundlagenartikel mit Quellen und Stand-Datum',
+        'einen Vergleichstest, in dem ich selbst messe',
+        'zwei Rechner: Lebensdauer eines Stabs und Stabgröße nach Alter',
+      ],
+    },
+    {
+      titel: 'Was du hier nicht findest',
+      punkte: [
+        'Werbung, Affiliate-Links oder bezahlte Platzierungen',
+        'Tracker oder Cookies',
+        'erfundene Testergebnisse: Was ich nicht gemessen habe, steht nicht als Messwert da',
+      ],
+    },
+  ],
+  sicherheit:
+    'Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr und halte Wasser zum Löschen bereit. Kinder üben nur mit einem Erwachsenen.',
+  fussnote: 'Keine Werbung. Keine Tracker. Keine Cookies.',
+  fusslinks: ['Impressum', 'Datenschutz', 'llms.txt'],
+};
+
+test.describe('Start page: unchanged around the hero', () => {
+  test('the sections below the hero, their cards, the safety note and the footer are unchanged', async ({ page }) => {
+    await startseite(page, DEUTSCH);
+    const unten = await page.locator('section.hero').evaluate((hero) => {
+      const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      // Every h2 that comes after the hero in document order.
+      const abschnitte = [...document.querySelectorAll('h2')]
+        .filter((h) => hero.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)
+        .map(text);
+      const erwartung = document.getElementById('erwartung')?.closest('section');
+      const karten = [...(erwartung?.querySelectorAll('.karte') ?? [])].map((k) => ({
+        titel: text(k.querySelector('h3')),
+        punkte: [...k.querySelectorAll('li')].map(text),
+      }));
+      const box = document.getElementById('sicherheit-zuerst')?.closest('aside');
+      const zielgruppen = [
+        ...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('h3') ?? []),
+      ].map(text);
+      const fuss = document.querySelector('footer');
+      return {
+        naechstes: hero.nextElementSibling?.querySelector(':scope > section')?.getAttribute('aria-labelledby') ?? null,
+        abschnitte,
+        karten,
+        sicherheit: text(box?.querySelector('p')),
+        zielgruppen,
+        fuss: text(fuss),
+        fusslinks: [...(fuss?.querySelectorAll('a') ?? [])].map(text),
+      };
+    });
+    expect(unten.naechstes, 'the section right after the hero').toBe('erwartung');
+    expect(unten.abschnitte).toEqual(UNTER_DEM_HERO.abschnitte);
+    expect(unten.karten).toEqual(UNTER_DEM_HERO.karten);
+    expect(unten.sicherheit).toBe(UNTER_DEM_HERO.sicherheit);
+    expect(unten.zielgruppen).toEqual(ZIELGRUPPEN_IDS.map((z) => ZIELGRUPPEN[z].name));
+    expect(unten.fuss).toContain(UNTER_DEM_HERO.fussnote);
+    expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO.fusslinks));
+  });
+
+  for (const [f, claim, titel, beschreibung, name] of [
+    [DEUTSCH, CLAIM, TITEL, BESCHREIBUNG, SEITENNAME],
+    [ENGLISCH, CLAIM_EN, TITEL_EN, BESCHREIBUNG_EN, SEITENNAME_EN],
+  ] as const) {
+    test(`claim, title, meta description and JSON-LD of the ${f.name} start page stay as they were`, async ({
+      page,
+    }) => {
+      expect((f.sprache === 'de' ? SITE : SITE_EN).claim).toBe(claim);
+      await startseite(page, f);
+      expect(await page.title()).toBe(titel);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', beschreibung);
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', titel);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', beschreibung);
+      const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+      const seite = ld.find((d) => d['@type'] === 'WebSite');
+      expect(seite?.name).toBe(name);
+      expect(seite?.description).toBe(beschreibung);
+    });
+  }
+});
+
+for (const f of FASSUNGEN) {
+  test.describe(`${f.name} start page hero: spacing above the heading`, () => {
+    for (const breite of ALLE) {
+      test(`the heading starts where the hero padding ends, with room above it, at ${breite} px width`, async ({
+        page,
+      }) => {
+        await startseite(page, f, breite);
+        const lage = await page.locator('.hero').evaluate((hero) => {
+          const h1 = hero.querySelector('h1')!;
+          const s = getComputedStyle(hero);
+          return {
+            abstand: h1.getBoundingClientRect().top - hero.getBoundingClientRect().top,
+            polster: parseFloat(s.paddingTop),
+            rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+          };
+        });
+        // Nothing left over from the removed line (no margin, no empty element) and not glued to the top edge.
+        expect(lage.abstand, `gap above the heading; hero padding ${lage.polster} px`).toBeCloseTo(lage.polster, 0);
+        expect(lage.abstand).toBeGreaterThanOrEqual(2 * lage.rem);
+      });
+    }
+  });
+
+  test.describe(`${f.name} start page hero: the subheading reads as one`, () => {
+    for (const breite of ALLE) {
+      test(`it is larger or bolder than the intro and far smaller than the heading, in the page font, at ${breite} px width`, async ({
+        page,
+      }) => {
+        await startseite(page, f, breite);
+        const m = await page.locator('.hero').evaluate((hero) => {
+          const werte = (sel: string) => {
+            const s = getComputedStyle(hero.querySelector(sel)!);
+            return { groesse: parseFloat(s.fontSize), gewicht: Number(s.fontWeight), familie: s.fontFamily };
+          };
+          return {
+            h1: werte('h1'),
+            unter: werte('.hero-unter'),
+            lead: werte('.hero-lead'),
+            body: getComputedStyle(document.body).fontFamily,
+          };
+        });
+        const lage = JSON.stringify(m);
+        expect(m.unter.groesse > m.lead.groesse || m.unter.gewicht > m.lead.gewicht, `larger or bolder; ${lage}`).toBe(
+          true,
+        );
+        expect(m.unter.groesse, `not smaller than the intro; ${lage}`).toBeGreaterThanOrEqual(m.lead.groesse);
+        expect(m.unter.groesse, `far smaller than the heading (at most 60 %); ${lage}`).toBeLessThanOrEqual(
+          0.6 * m.h1.groesse,
+        );
+        expect(m.unter.familie, 'font list of the page').toBe(m.body);
+        // The font really drawn is the family of the intro (a bold face may carry its style in the family name, such
+        // as "Inter Bold"): no font of its own.
+        const schriften = await schriftenVon(page, ['.hero-unter', '.hero-lead']);
+        expect(schriften['.hero-unter'].length).toBeGreaterThan(0);
+        expect(
+          schriften['.hero-unter'].filter((u) => !schriften['.hero-lead'].some((l) => u.startsWith(l))),
+          `fonts of the subheading not of the family of the intro (${schriften['.hero-lead'].join(', ')})`,
+        ).toEqual([]);
+      });
+    }
+
+    for (const schema of ['light', 'dark'] as const) {
+      test(`its colour is a design token of the page (${schema})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: schema });
+        await startseite(page, f);
+        const farben = await page.locator('.hero-unter').evaluate((p) => {
+          const wurzel = getComputedStyle(document.documentElement);
+          const probe = document.createElement('span');
+          document.body.append(probe);
+          const tokens: Record<string, string> = {};
+          for (const name of Array.from(wurzel)) {
+            if (!name.startsWith('--')) continue;
+            probe.style.color = '';
+            probe.style.color = `var(${name})`;
+            tokens[name] = getComputedStyle(probe).color;
+          }
+          probe.remove();
+          return { farbe: getComputedStyle(p).color, tokens };
+        });
+        const passend = Object.entries(farben.tokens)
+          .filter(([, f]) => f === farben.farbe)
+          .map(([n]) => n);
+        expect(passend, `colour ${farben.farbe}`).not.toEqual([]);
+      });
+    }
+  });
+}
+
+/** Relative luminance (WCAG 2) of an sRGB colour. */
+const luminanz = ([r, g, b]: number[]) => {
+  const k = (c: number) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * k(r) + 0.7152 * k(g) + 0.0722 * k(b);
+};
+const kontrast = (a: number[], b: number[]) => {
+  const [hell, dunkel] = [luminanz(a), luminanz(b)].sort((x, y) => y - x);
+  return (hell + 0.05) / (dunkel + 0.05);
+};
+
+/** Hero text whose contrast is measured: the subheading (required by its acceptance), the intro and the heading. */
+const KONTRAST_TEXTE = [
+  { name: 'subheading', selektor: '.hero-unter' },
+  { name: 'intro', selektor: '.hero-lead' },
+  { name: 'heading', selektor: '.hero-wortlaut' },
+  { name: 'accent', selektor: '.hero-akzent' },
+];
+
+for (const f of FASSUNGEN) {
+  test.describe(`${f.name} start page hero: contrast of the text against the painted background`, () => {
+    for (const schema of ['light', 'dark'] as const) {
+      for (const breite of [320, 640, 1280]) {
+        test(`the subheading, the intro and the heading reach WCAG AA (${schema}, ${breite} px width)`, async ({
+          page,
+        }, info) => {
+          // The background behind the text is the hero surface with the faint mesh, which drifts (24 s, alternating).
+          // It is measured with the text made transparent and the sparks hidden, at the start, the middle and the end
+          // of the drift, under every glyph box; the text colour is the computed one. Large text (24 px, or 18.66 px
+          // and bold) needs 3:1, other text 4.5:1.
+          await page.emulateMedia({ colorScheme: schema, reducedMotion: 'no-preference' });
+          await startseite(page, f, breite);
+          const texte = await page.locator('.hero').evaluate((hero, liste) => {
+            return liste.map(({ name, selektor }) => {
+              const el = hero.querySelector(selektor)!;
+              const s = getComputedStyle(el);
+              const kaesten: [number, number, number, number][] = [];
+              // Only the text nodes that belong to this element itself (the heading without its accent).
+              for (const knoten of el.childNodes) {
+                if (knoten.nodeType !== Node.TEXT_NODE) continue;
+                const t = knoten as Text;
+                for (const wort of t.data.matchAll(/\S+/g)) {
+                  const bereich = document.createRange();
+                  bereich.setStart(t, wort.index);
+                  bereich.setEnd(t, wort.index + wort[0].length);
+                  for (const r of bereich.getClientRects()) {
+                    if (r.width > 0 && r.height > 0) kaesten.push([r.left, r.top, r.right, r.bottom]);
+                  }
+                }
+              }
+              return {
+                name,
+                farbe: s.color,
+                groesse: parseFloat(s.fontSize),
+                gewicht: Number(s.fontWeight),
+                kaesten,
+              };
+            });
+          }, KONTRAST_TEXTE);
+          for (const t of texte) expect(t.kaesten.length, `glyph boxes of the ${t.name}`).toBeGreaterThan(0);
+
+          await page.addStyleTag({
+            content:
+              '.hero-inhalt, .hero-inhalt * { color: transparent !important; text-shadow: none !important; } ' +
+              '.hero-funken { visibility: hidden !important; }',
+          });
+          const hero = (await page.locator('.hero').boundingBox())!;
+          const clip = {
+            x: Math.max(0, Math.floor(hero.x)),
+            y: Math.max(0, Math.floor(hero.y)),
+            width: Math.floor(Math.min(hero.width, breite)),
+            height: Math.floor(Math.min(hero.height, (page.viewportSize()?.height ?? 800) - Math.max(0, hero.y))),
+          };
+          const dekoder = await page.context().newPage();
+          try {
+            for (const anteil of [0, 0.5, 1]) {
+              await page.locator('.hero-flaeche').evaluate((fl, a) => {
+                for (const anim of fl.getAnimations({ subtree: true })) {
+                  anim.pause();
+                  const dauer = Number(anim.effect?.getComputedTiming().duration ?? 0);
+                  anim.currentTime = Math.min(a * dauer, dauer - 1);
+                }
+              }, anteil);
+              const bild = await page.screenshot({ clip });
+              const ergebnis = await dekoder.evaluate(
+                async ([b64, clip, texte]) => {
+                  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+                  const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+                  const leinwand = new OffscreenCanvas(bitmap.width, bitmap.height);
+                  const kontext = leinwand.getContext('2d')!;
+                  kontext.drawImage(bitmap, 0, 0);
+                  const daten = kontext.getImageData(0, 0, bitmap.width, bitmap.height);
+                  const massstab = bitmap.width / clip.width;
+                  return texte.map((t) => {
+                    const pixel: number[][] = [];
+                    for (const [l, o, r, u] of t.kaesten) {
+                      for (let y = Math.ceil((o - clip.y) * massstab); y < Math.floor((u - clip.y) * massstab); y++) {
+                        for (let x = Math.ceil((l - clip.x) * massstab); x < Math.floor((r - clip.x) * massstab); x++) {
+                          if (x < 0 || y < 0 || x >= bitmap.width || y >= bitmap.height) continue;
+                          const i = (y * bitmap.width + x) * 4;
+                          pixel.push([daten.data[i], daten.data[i + 1], daten.data[i + 2]]);
+                        }
+                      }
+                    }
+                    return pixel;
+                  });
+                },
+                [bild.toString('base64'), clip, texte] as const,
+              );
+              for (const [i, t] of texte.entries()) {
+                const rgb = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(t.farbe);
+                expect(rgb, `colour of the ${t.name}: ${t.farbe}`).not.toBeNull();
+                expect(Number(rgb![4] ?? 1), `the ${t.name} is opaque`).toBe(1);
+                const text = [1, 2, 3].map((k) => Number(rgb![k]));
+                const pixel = ergebnis[i];
+                expect(pixel.length, `background pixels of the ${t.name}`).toBeGreaterThan(0);
+                let schlechtester = Infinity;
+                let wo: number[] = [];
+                for (const p of pixel) {
+                  const k = kontrast(text, p);
+                  if (k < schlechtester) [schlechtester, wo] = [k, p];
+                }
+                const gross = t.groesse >= 24 || (t.groesse >= 18.66 && t.gewicht >= 700);
+                const soll = gross ? 3 : 4.5;
+                info.annotations.push({
+                  type: `lowest contrast of the ${t.name}`,
+                  description: `${schlechtester.toFixed(2)}:1 (needs ${soll}:1), ${t.farbe} on rgb(${wo.join(', ')}) at ${anteil} of the drift`,
+                });
+                expect(
+                  schlechtester,
+                  `${t.name} ${t.farbe} on rgb(${wo.join(', ')}) at ${anteil} of the drift, ${t.groesse} px, weight ${t.gewicht}`,
+                ).toBeGreaterThanOrEqual(soll);
+              }
+            }
+          } finally {
+            await dekoder.close();
+          }
+        });
+      }
+    }
+  });
+}
+
+/** Words of the heading as laid out: their glyph boxes, and whether they lie inside the heading, hero and viewport. */
+function woerterDerUeberschrift(page: Page) {
+  return page.locator('.hero h1').evaluate((h1) => {
+    const hero = h1.closest('.hero')!.getBoundingClientRect();
+    const r = h1.getBoundingClientRect();
+    const links = Math.max(r.left, hero.left, 0);
+    const rechts = Math.min(r.right, hero.right, document.documentElement.clientWidth);
+    const woerter: { wort: string; stuecke: number }[] = [];
+    const raus: string[] = [];
+    const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+    for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+      for (const wort of knoten.data.matchAll(/\S+/g)) {
+        const bereich = document.createRange();
+        bereich.setStart(knoten, wort.index);
+        bereich.setEnd(knoten, wort.index + wort[0].length);
+        const kaesten = [...bereich.getClientRects()].filter((k) => k.width > 0);
+        woerter.push({ wort: wort[0], stuecke: kaesten.length });
+        for (const k of kaesten) {
+          // Across: the heading, the hero and the viewport. Up and down only the hero clips (the glyph boxes of a tight
+          // line height reach a little above and below the heading box, which cuts nothing).
+          if (
+            k.left < links - 0.5 ||
+            k.right > rechts + 0.5 ||
+            k.top < hero.top - 0.5 ||
+            k.bottom > hero.bottom + 0.5
+          ) {
+            raus.push(`"${wort[0]}" ${[k.left, k.top, k.right, k.bottom].map((n) => n.toFixed(1)).join(' ')}`);
+          }
+        }
+      }
+    }
+    return {
+      woerter,
+      raus,
+      ueberschrift: [r.left, r.top, r.right, r.bottom].map((n) => n.toFixed(1)).join(' '),
+      scrollWidth: h1.scrollWidth,
+      clientWidth: h1.clientWidth,
+    };
+  });
+}
+
+for (const f of FASSUNGEN) {
+  test.describe(`${f.name} start page heading: no word cut off or broken`, () => {
+    for (const breite of ALLE) {
+      test(`at ${breite} px width every word is whole, on one line, inside the heading, the hero and the viewport`, async ({
+        page,
+      }) => {
+        await startseite(page, f, breite);
+        const lage = await woerterDerUeberschrift(page);
+        expect(lage.woerter.map((w) => w.wort).join(' ')).toBe(f.ueberschrift);
+        expect(lage.raus, `heading ${lage.ueberschrift}`).toEqual([]);
+        expect(
+          lage.woerter.filter((w) => w.stuecke !== 1).map((w) => `${w.wort}: ${w.stuecke} pieces`),
+          'words broken across lines',
+        ).toEqual([]);
+        expect(lage.scrollWidth).toBeLessThanOrEqual(lage.clientWidth);
+      });
+    }
+
+    for (const schrift of ['DejaVu Sans', 'Liberation Sans', 'Inter']) {
+      test(`in ${schrift} forced on the heading every word is whole and inside at mobile widths`, async ({ page }) => {
+        for (const breite of MOBIL) {
+          await test.step(`${breite} px width`, async () => {
+            await startseite(page, f, breite);
+            await page.addStyleTag({ content: `.hero-titel { font-family: '${schrift}' }` });
+            await ausgelegt(page);
+            const benutzt = (await schriftenVon(page, ['.hero h1 .hero-wortlaut']))['.hero h1 .hero-wortlaut'];
+            test.skip(
+              !benutzt.every((s) => s.startsWith(schrift)),
+              `${schrift} is not installed (${benutzt.join(', ')})`,
+            );
+            const lage = await woerterDerUeberschrift(page);
+            expect.soft(lage.woerter.map((w) => w.wort).join(' '), `${breite} px: words`).toBe(f.ueberschrift);
+            expect.soft(lage.raus, `${breite} px, heading ${lage.ueberschrift}`).toEqual([]);
+            expect
+              .soft(
+                lage.woerter.filter((w) => w.stuecke !== 1).map((w) => `${w.wort}: ${w.stuecke} pieces`),
+                `${breite} px: words broken across lines`,
+              )
+              .toEqual([]);
+            expect.soft(lage.scrollWidth, `${breite} px`).toBeLessThanOrEqual(lage.clientWidth);
+          });
+        }
+      });
+    }
+  });
+}
+
+/** The hero part of the source styles, with its comments (the built stylesheet has none). */
+const HERO_QUELLE = (() => {
+  const css = readFileSync(new URL('../../src/styles/global.css', import.meta.url), 'utf8');
+  const marke = '/* ---------- Start page: hero and motion ---------- */';
+  const anfang = css.indexOf(marke);
+  if (anfang < 0) throw new Error('section marker of the hero not found in global.css');
+  const ende = css.indexOf('/* ----------', anfang + marke.length);
+  return css.slice(anfang, ende < 0 ? undefined : ende);
+})();
+
+/**
+ * The widths the comment on --wort names for the widest word of a language, by font ("6.56em in DejaVu Sans Bold,
+ * 5.75em in Inter, ..."): the first mention of the word that is followed by "with the comma".
+ */
+function breitenImKommentar(wort: string): Record<string, number> {
+  const stelle = new RegExp(`"${wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^"]{0,30}?with the comma\\)?:`).exec(
+    HERO_QUELLE,
+  );
+  if (!stelle) return {};
+  const danach = HERO_QUELLE.slice(stelle.index, stelle.index + 300).replace(/\s+/g, ' ');
+  const liste: Record<string, number> = {};
+  for (const m of danach.matchAll(/([\d.]+)em in (DejaVu Sans|Liberation Sans|Roboto|Noto Sans|Inter)\b/g)) {
+    liste[m[2]] ??= Number(m[1]);
+  }
+  return liste;
+}
+
+/**
+ * Every word of the heading, set like the heading in each font (size, weight, letter-spacing of the heading), in em
+ * of the heading, at 360 px width. A font counts only if the browser really draws every probe with it; the font of the
+ * page itself is measured as well.
+ */
+async function wortbreiten(page: Page, f: Fassung) {
+  await startseite(page, f, 360);
+  const kandidaten = [...SCHRIFTEN, null];
+  const woerter = f.ueberschrift.split(' ');
+  await page.locator('.hero h1').evaluate(
+    (h1, [kandidaten, woerter]) => {
+      kandidaten.forEach((schrift, i) => {
+        woerter.forEach((w, j) => {
+          const probe = document.createElement('span');
+          probe.className = 'wortprobe';
+          probe.id = `wortprobe-${i}-${j}`;
+          probe.textContent = w;
+          probe.style.cssText =
+            'position: absolute; left: 0; top: 0; white-space: nowrap; visibility: hidden; text-transform: none;' +
+            (schrift === null ? '' : `font-family: '${schrift}';`);
+          h1.append(probe);
+        });
+      });
+    },
+    [kandidaten, woerter] as const,
+  );
+  const selektoren = kandidaten.flatMap((_, i) => woerter.map((__, j) => `#wortprobe-${i}-${j}`));
+  const breiten = await page.locator('.hero h1').evaluate((h1) => {
+    const em = parseFloat(getComputedStyle(h1).fontSize);
+    const m: Record<string, number> = {};
+    for (const p of h1.querySelectorAll<HTMLElement>('.wortprobe')) m[p.id] = p.getBoundingClientRect().width / em;
+    return m;
+  });
+  const css = await page.locator('.hero h1').evaluate((h1) => {
+    const s = getComputedStyle(h1);
+    return {
+      wort: s.getPropertyValue('--wort').trim(),
+      rand: parseFloat(getComputedStyle(h1.querySelector('.hero-funken')!).shapeMargin) / parseFloat(s.fontSize),
+    };
+  });
+  await ausgelegt(page);
+  const schriften = await schriftenVon(page, selektoren);
+  /** Font -> word -> width in em; the font of the page as "used by the page: <its name>". */
+  const gemessen: Record<string, Record<string, number>> = {};
+  const fehlt: string[] = [];
+  kandidaten.forEach((schrift, i) => {
+    const benutzt = new Set(woerter.flatMap((_, j) => schriften[`#wortprobe-${i}-${j}`]));
+    const name = schrift ?? `used by the page: ${[...benutzt].join(', ')}`;
+    if (benutzt.size !== 1 || (schrift !== null && ![...benutzt][0].startsWith(schrift))) {
+      fehlt.push(`${name} (drawn with ${[...benutzt].join(', ') || 'nothing'})`);
+      return;
+    }
+    gemessen[name] = Object.fromEntries(woerter.map((w, j) => [w, breiten[`wortprobe-${i}-${j}`]]));
+  });
+  const wort = /^([\d.]+)em$/.exec(css.wort);
+  expect(wort, `--wort on the heading: "${css.wort}"`).not.toBeNull();
+  return { wortEm: Number(wort![1]), rand: css.rand, gemessen, fehlt };
+}
+
+for (const f of FASSUNGEN) {
+  test.describe(`${f.name} start page heading on small screens: the wedge leaves room for the widest word`, () => {
+    test('--wort of this language and its own container query agree, and the query switches at --wort', async ({
+      page,
+    }, info) => {
+      await startseite(page, f, 360);
+      const css = await page.locator('.hero h1').evaluate((h1) => {
+        const s = getComputedStyle(h1);
+        const abfragen: { bedingung: string; selektoren: string[] }[] = [];
+        const gehe = (regeln: CSSRuleList) => {
+          for (const r of regeln) {
+            if (r instanceof CSSContainerRule) {
+              const selektoren = [...r.cssRules].map((x) => (x instanceof CSSStyleRule ? x.selectorText : x.cssText));
+              if (selektoren.some((x) => x.includes('hero-wortlaut'))) {
+                abfragen.push({ bedingung: r.conditionText, selektoren });
+              }
+            }
+            if ('cssRules' in r) gehe((r as CSSGroupingRule).cssRules);
+          }
+        };
+        for (const blatt of document.styleSheets) gehe(blatt.cssRules);
+        return { wort: s.getPropertyValue('--wort').trim(), abfragen };
+      });
+      info.annotations.push({ type: 'css', description: JSON.stringify(css) });
+      const wort = /^([\d.]+)em$/.exec(css.wort);
+      expect(wort, `--wort on the heading: "${css.wort}"`).not.toBeNull();
+      const wortEm = Number(wort![1]);
+      // One query per language, each holding only the rule of its language; none for the wording of all languages.
+      expect(
+        css.abfragen.map((a) => a.selektoren),
+        'container queries for the wording',
+      ).toEqual(FASSUNGEN.map((x) => [`:lang(${x.sprache}) .hero-wortlaut`]).sort());
+      const eigene = css.abfragen.filter((a) => a.selektoren[0] === `:lang(${f.sprache}) .hero-wortlaut`);
+      expect(eigene, `container query for ${f.name}`).toHaveLength(1);
+      const abfrage = /^\(width >= ([\d.]+)em\)$/.exec(eigene[0].bedingung);
+      expect(abfrage, `container query "${eigene[0].bedingung}"`).not.toBeNull();
+      expect(Number(abfrage![1]), 'number of the container query').toBe(wortEm);
+
+      // And on this page it is the one that applies: the heading as wide as --wort less or more than a pixel.
+      const umbruch = await page.locator('.hero h1').evaluate((h1) => {
+        const el = h1 as HTMLElement;
+        const probe = document.createElement('span');
+        probe.style.cssText = 'display: block; width: var(--wort); height: 0';
+        h1.append(probe);
+        const wort = probe.getBoundingClientRect().width;
+        probe.remove();
+        const wortlaut = h1.querySelector('.hero-wortlaut')!;
+        const bei = (px: number) => {
+          el.style.maxWidth = 'none';
+          el.style.width = `${px}px`;
+          h1.getBoundingClientRect();
+          const s = getComputedStyle(wortlaut);
+          return `${s.overflowWrap} ${s.hyphens}`;
+        };
+        const ergebnis = { wort, schmaler: bei(wort - 1), breiter: bei(wort + 1) };
+        el.style.removeProperty('width');
+        el.style.removeProperty('max-width');
+        return ergebnis;
+      });
+      expect(umbruch.wort, '--wort in px').toBeGreaterThan(0);
+      expect(umbruch, 'wrapping of the wording around --wort').toEqual({
+        wort: umbruch.wort,
+        schmaler: 'break-word auto',
+        breiter: 'normal manual',
+      });
+    });
+
+    test(`"${f.breitestesWort}" is its widest word and fits beside the wedge in every installed fallback font`, async ({
+      page,
+    }, info) => {
+      const m = await wortbreiten(page, f);
+      info.annotations.push(
+        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
+      );
+      expect(
+        Object.keys(m.gemessen).some((n) => n.startsWith('used by the page')),
+        'the font of the page itself',
+      ).toBe(true);
+      expect(Object.keys(m.gemessen).length, `fonts measured; not installed: ${m.fehlt.join('; ')}`).toBeGreaterThan(1);
+
+      let breitestes = 0;
+      for (const [schrift, w] of Object.entries(m.gemessen)) {
+        const sortiert = Object.entries(w).sort((a, b) => b[1] - a[1]);
+        expect(sortiert[0][0], `widest word in ${schrift}: ${JSON.stringify(w)}`).toBe(f.breitestesWort);
+        breitestes = Math.max(breitestes, sortiert[0][1]);
+      }
+      // Beside the bottom of the wedge the text has --wort minus the shape margin: the widest word fits in every font.
+      expect(
+        m.wortEm - m.rand,
+        `room beside the wedge in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
+      ).toBeGreaterThanOrEqual(breitestes);
+    });
+
+    test(`--wort is measured for "${f.breitestesWort}" in ${MASS_SCHRIFT}, as its comment says, and not left over`, async ({
+      page,
+    }, info) => {
+      const m = await wortbreiten(page, f);
+      const kommentar = breitenImKommentar(f.breitestesWort);
+      info.annotations.push(
+        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+        { type: 'widths in the comment', description: JSON.stringify(kommentar) },
+        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
+      );
+      // The number is measured in the widest of the fonts the comment names; without it, there is nothing to compare.
+      test.skip(!(MASS_SCHRIFT in m.gemessen), `${MASS_SCHRIFT} is not installed (${m.fehlt.join('; ')})`);
+      expect(
+        Object.keys(m.gemessen).length,
+        `fonts measured; not installed: ${m.fehlt.join('; ')}`,
+      ).toBeGreaterThanOrEqual(3);
+      // The comment on --wort names the widths of this word, and they are the ones measured here (the comment gives
+      // two decimals, so they agree to 0.01em).
+      expect(Object.keys(kommentar), `fonts named in the comment on --wort for "${f.breitestesWort}"`).toContain(
+        MASS_SCHRIFT,
+      );
+      for (const [schrift, breite] of Object.entries(kommentar)) {
+        if (!(schrift in m.gemessen)) continue;
+        const gemessen = m.gemessen[schrift][f.breitestesWort];
+        expect
+          .soft(
+            Math.abs(gemessen - breite),
+            `"${f.breitestesWort}" in ${schrift}: ${gemessen.toFixed(3)}em measured, ${breite}em in the comment`,
+          )
+          .toBeLessThanOrEqual(0.01);
+      }
+      // --wort was measured for this word, not left over from another wording: at most 0.4em more than needed.
+      const breite = m.gemessen[MASS_SCHRIFT][f.breitestesWort];
+      expect(
+        m.wortEm - m.rand,
+        `room beside the wedge in em; "${f.breitestesWort}" ${breite.toFixed(3)} em`,
+      ).toBeGreaterThanOrEqual(breite);
+      expect(m.wortEm - m.rand - breite, 'spare room beside the wedge in em').toBeLessThanOrEqual(0.4);
+    });
+
+    for (const breite of MOBIL) {
+      test(`the subheading and the intro run across the full width below the wedge at ${breite} px width`, async ({
+        page,
+      }) => {
+        await startseite(page, f, breite);
+        const lage = await page.locator('.hero-inhalt').evaluate((inhalt) => {
+          const s = getComputedStyle(inhalt);
+          const innen = inhalt.getBoundingClientRect();
+          const links = innen.left + parseFloat(s.paddingLeft);
+          const rechts = innen.right - parseFloat(s.paddingRight);
+          const svg = inhalt.querySelector('h1 .hero-funken')!.getBoundingClientRect();
+          const h1 = inhalt.querySelector('h1')!.getBoundingClientRect();
+          const kasten = (sel: string) => {
+            const r = inhalt.querySelector(sel)!.getBoundingClientRect();
+            return { links: r.left, rechts: r.right, oben: r.top };
+          };
+          return {
+            links,
+            rechts,
+            svg: { unten: svg.bottom, breite: svg.width },
+            h1unten: h1.bottom,
+            unter: kasten('.hero-unter'),
+            lead: kasten('.hero-lead'),
+          };
+        });
+        const text = JSON.stringify(lage);
+        expect(lage.svg.breite, `the wedge is there; ${text}`).toBeGreaterThan(0);
+        expect(lage.h1unten, `the heading holds the wedge; ${text}`).toBeGreaterThanOrEqual(lage.svg.unten - 0.5);
+        for (const [name, k] of [
+          ['subheading', lage.unter],
+          ['intro', lage.lead],
+        ] as const) {
+          expect(k.oben, `${name} starts below the wedge; ${text}`).toBeGreaterThanOrEqual(lage.svg.unten - 0.5);
+          expect(k.links, `${name} starts at the left edge; ${text}`).toBeCloseTo(lage.links, 0);
+          expect(k.rechts, `${name} reaches the right edge; ${text}`).toBeCloseTo(lage.rechts, 0);
+        }
+      });
+    }
+
+    for (const v of VERGROESSERUNGEN) {
+      test(`the subheading and the intro run below the wedge at 640 px width with ${v.name}`, async ({ page }) => {
+        await page.setViewportSize({ width: 640, height: 800 });
+        await v.einstellen(page);
+        await page.goto(f.pfad);
+        await v.nachLaden?.(page);
+        const lage = await page.locator('.hero-inhalt').evaluate((inhalt) => ({
+          svg: inhalt.querySelector('h1 .hero-funken')!.getBoundingClientRect().toJSON() as DOMRect,
+          unter: inhalt.querySelector('.hero-unter')!.getBoundingClientRect().toJSON() as DOMRect,
+          lead: inhalt.querySelector('.hero-lead')!.getBoundingClientRect().toJSON() as DOMRect,
+          rechts: inhalt.getBoundingClientRect().right - parseFloat(getComputedStyle(inhalt).paddingRight),
+          wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        }));
+        const text = JSON.stringify(lage);
+        expect(lage.wurzel, 'root font size').toBe(24);
+        expect(lage.svg.width, `the wedge is there; ${text}`).toBeGreaterThan(0);
+        expect(lage.unter.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
+        expect(lage.lead.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
+        expect(lage.unter.right, text).toBeCloseTo(lage.rechts, 0);
+        expect(lage.lead.right, text).toBeCloseTo(lage.rechts, 0);
+      });
+    }
+  });
+}
+
+/**
+ * Wide screens for the layout check: DESKTOP plus a tablet and both sides of 952 px, where the hero is 56em wide and
+ * the graphic is placed anew (see global.css). Also as a still picture: with reduced motion a hero below 56em moves the
+ * graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must not let the page scroll.
+ */
+const DESKTOP_LAYOUT = [641, 768, 951, 952, 1024, 1280];
+
+for (const f of FASSUNGEN) {
+  test.describe(`${f.name} start page hero on wide screens: layout intact`, () => {
+    for (const [breite, bewegung] of DESKTOP_LAYOUT.flatMap((b) =>
+      (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
+    )) {
+      const name =
+        bewegung === 'no-preference' ? `${breite} px width` : `${breite} px width with prefers-reduced-motion: reduce`;
+      test(`text block and graphic sit as before at ${name}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: bewegung });
+        await startseite(page, f, breite);
+        expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(
+          bewegung === 'reduce',
+        );
+        const lage = await page.locator('.hero').evaluate((hero) => {
+          const h = hero.getBoundingClientRect();
+          const schraege =
+            parseFloat(getComputedStyle(hero).paddingBottom) - parseFloat(getComputedStyle(hero).paddingTop);
+          const svg = hero.querySelector('.hero-funken')!;
+          const sv = getComputedStyle(svg);
+          const inhalt = [...hero.querySelectorAll('.hero-inhalt > *')].map(
+            (el) => el.getBoundingClientRect().toJSON() as DOMRect,
+          );
+          return {
+            hero: h.toJSON() as DOMRect,
+            schraege,
+            grafik: {
+              box: svg.getBoundingClientRect().toJSON() as DOMRect,
+              position: sv.position,
+              z: sv.zIndex,
+              float: sv.float,
+            },
+            inhalt,
+            ueberlauf: document.documentElement.scrollWidth - window.innerWidth,
+          };
+        });
+        const text = JSON.stringify(lage);
+        expect(lage.ueberlauf, 'horizontal scrolling').toBeLessThanOrEqual(0);
+        // The graphic is a picture behind the text, not in the text flow (that is the mobile wedge).
+        expect([lage.grafik.position, lage.grafik.z, lage.grafik.float]).toEqual(['absolute', '-1', 'none']);
+        expect(lage.grafik.box.width, text).toBeGreaterThan(0);
+        // Its bottom sits on the slanted edge of the hero (padding-bottom minus padding-top is the slant).
+        expect(lage.grafik.box.bottom, text).toBeCloseTo(lage.hero.bottom - lage.schraege, 0);
+        // The text block keeps its order and stays inside the hero, above the slant, from the same left edge.
+        expect(lage.inhalt, text).toHaveLength(f.kinder.length);
+        for (const [i, k] of lage.inhalt.entries()) {
+          expect(k.left, `element ${i + 1}; ${text}`).toBeCloseTo(lage.inhalt[0].left, 0);
+          expect(k.right, `element ${i + 1}; ${text}`).toBeLessThanOrEqual(lage.hero.right);
+          expect(k.bottom, `element ${i + 1}; ${text}`).toBeLessThanOrEqual(lage.hero.bottom - lage.schraege);
+          if (i > 0) expect(k.top, `element ${i + 1}; ${text}`).toBeGreaterThanOrEqual(lage.inhalt[i - 1].bottom);
+        }
+        expect(lage.inhalt[0].top, text).toBeGreaterThan(lage.hero.top);
+      });
+    }
+  });
+}

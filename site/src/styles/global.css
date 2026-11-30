@@ -1146,13 +1146,30 @@ legend {
   }
 }
 
+/* Wide screens (above 40rem): the spark graphic sits at the bottom of the hero, and .hero-inhalt keeps room for it
+   under the buttons (--hero-unten). --funken-breite is the width of the graphic (a percentage of the hero, which is as
+   wide as the page). Small screens do not need that room: the sparks fly in a wedge beside the heading (see further
+   down). The rules below the graphic let the sparks rise beside the buttons instead; the room below the buttons alone
+   is left for the still picture of a hero narrower than 37.5em (large type). */
 .hero {
+  --funken-breite: min(50%, 30rem);
+  --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
   position: relative;
   isolation: isolate;
   overflow: clip;
   padding-block: var(--space-7) calc(var(--space-7) + var(--hero-schraege));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-schraege)), 0 100%);
   background: var(--surface);
+  /* The size container for the query below. em in it is the em of the hero, so it follows the type size. */
+  container: hero / inline-size;
+}
+
+/* The room under the buttons that holds the sparks on wide screens: the height of the sparks (see .hero-funken) plus
+   the gap of --space-5 above them, less the --space-7 of hero padding that lies under it anyway. So no spark is
+   beside or behind a line of text, whatever the height of the text above it. It lies in the padding of the text
+   block and not in the padding of the hero, which stays the slant plus --space-7. */
+.hero-inhalt {
+  padding-bottom: var(--hero-unten);
 }
 
 /* The mesh sits behind the text (z-index -1 inside the hero, which is its own stacking context). On wide screens the
@@ -1187,17 +1204,151 @@ legend {
 }
 
 /* The graphic is the first child of the heading, but positioned against the hero (neither the heading nor
-   .hero-inhalt is positioned), behind the text. On small screens it takes part in the text flow instead, see below. */
+   .hero-inhalt is positioned), at the bottom of it. On small screens it takes part in the text flow instead, see below.
+   --reichweite scales how far the sparks fly (the --d and --sag of the keyframes): half of the drawing's height is
+   enough here, so they stay in the lower part of the graphic, which is the room .hero-inhalt reserves below the
+   buttons (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall drawing).
+   The upper part of the graphic is empty and may lie over the text. This is what is left for the still picture of a
+   hero narrower than 37.5em (large type, e.g. a root font size of 150 % at 641 px); otherwise the sparks rise beside
+   the buttons, see below. */
 .hero-funken {
   position: absolute;
   z-index: -1;
   /* The spark source (about a fifth into the drawing) sits at the horizontal centre of the hero. */
-  left: calc(50% - 0.2 * min(60%, 44rem));
+  left: calc(50% - 0.2 * var(--funken-breite));
   bottom: var(--hero-schraege);
-  width: min(60%, 44rem);
+  width: var(--funken-breite);
+  --reichweite: 0.5;
   height: auto;
   opacity: 0.7;
   pointer-events: none;
+}
+
+/* Hero 56em wide or more: the graphic is as wide as it gets (30rem) and its centre lies far enough from the left edge
+   that its left end is clear of the buttons (21.3em from the left edge of the text, see .hero-knoepfe), so the sparks
+   rise beside the buttons and not only below them. They are placed against the lower edge of the buttons:
+   - Still picture (the sparks at their start, as shown with reduced motion): they span 0.183 of the graphic width
+     (from 0.566 to 0.749 of it, from the top of the 0.75 times as tall drawing). Its top is --funken-ueber above the
+     lower edge of the buttons. So a still spark is beside the buttons, but only the right ones can be (the left ones
+     start low).
+   - In flight they rise 0.52 times --reichweite of the graphic width above that. --reichweite is chosen so that this
+     stays clear of the last line of the intro, which ends 105 px (at 16 px type) above the lower edge of the buttons,
+     with a gap of at least 1em.
+   Below 56em the left ones would cross the buttons placed like this, see the next rules. Measured at 960 to 1920 px,
+   and with a browser font size of 24 px at 1920 px. */
+@container hero (width >= 56em) {
+  .hero-inhalt {
+    --funken-ueber: var(--space-3);
+    --hero-unten: max(0px, calc(var(--funken-breite) * 0.183 - var(--funken-ueber) - var(--space-7)));
+  }
+
+  .hero-funken {
+    --reichweite: 0.3;
+  }
+}
+
+/* Hero from 37.5em to below 56em wide (every wide screen with the normal type size, from 641 px; with large type the
+   wider ones): the source stays at the centre of the hero, which lies above the buttons or only just beside them, so
+   the left sparks start below the buttons and have to fly past their right end before they rise above their lower
+   edge. That end is 23rem from the left edge of the text at most (21.6em of the buttons in DejaVu Sans, the widest
+   font measured; 19.1em in Inter, 18.8em in Liberation Sans).
+   - Moving: the graphic is wider (60 % of the hero, at most 30rem), the sparks fly their whole way (--reichweite 1)
+     and the room below the buttons is 0.45 of the graphic width. Then the right sparks rise up to 60 px (at 641 px)
+     to 87 px (from 860 px) above the lower edge of the buttons, beside them, and stay below the last line of the
+     intro, while the left ones pass the end of the buttons below it. f6, the steepest of the left ones, flies 0.7 of
+     its way: in full it would reach the buttons in DejaVu Sans at 641 px.
+   - Still picture (reduced motion): the left sparks would sit under the buttons, so the graphic starts right of them
+     (gutter plus 24rem) where the centre does not, and its top is 12 px above their lower edge, as from 56em on.
+   Nothing reaches higher than the button row, so how far the lines of the intro run does not matter. Measured at 641,
+   700, 768, 860 and 951 px in Inter, DejaVu Sans and Liberation Sans, and with large type at 1024 to 1427 px. */
+@media (width > 40rem) {
+  @container hero (width >= 37.5em) and (width < 56em) {
+    .hero-inhalt,
+    .hero-funken {
+      --funken-breite: min(60%, 30rem);
+    }
+
+    .hero-inhalt {
+      --hero-unten: calc(var(--funken-breite) * 0.45);
+    }
+
+    .hero-funken {
+      --reichweite: 1;
+    }
+
+    .hero-funken .f6 {
+      --reichweite: 0.7;
+    }
+  }
+}
+
+@media (width > 40rem) and (prefers-reduced-motion: reduce) {
+  @container hero (width >= 37.5em) and (width < 56em) {
+    .hero-inhalt {
+      --hero-unten: max(0px, calc(var(--funken-breite) * 0.183 - var(--space-3) - var(--space-7)));
+    }
+
+    .hero-funken {
+      left: max(calc(50% - 0.2 * var(--funken-breite)), calc(var(--gutter) + 24rem));
+    }
+  }
+}
+
+/* Hero narrower than 37.5em on a wide screen (only with large type, e.g. a root font size of 150 % from 641 to
+   956 px), moving sparks: the buttons take up most of the width, so placed as above the left sparks would cross
+   them. As above, the sparks fly their whole way (f6 0.7 of it), but the graphic is placed against the right end
+   of the buttons (gutter plus 23rem at most, see above):
+   - Its left part up to 0.35 of its width lies left of that end. The sparks there rise to 0.51 of the graphic width
+     above its bottom (f6, the steepest); further right they rise to 0.73 of it (f30, at 0.71 of the width).
+   - The lower edge of the buttons is 0.62 of the graphic width above its bottom, at least the --space-7 of hero
+     padding: so the left sparks pass below the buttons and the right ones rise above their lower edge beside them,
+     by 0.11 of the graphic width, less than the height of the buttons.
+   - The graphic is at most as wide as fits between that end and the right edge of the hero (the visible sparks
+     reach to 0.94 of the width, a little room is left), at most 60 % of the hero, and its source stays at the
+     centre where that is further right.
+   The still picture keeps the room below the buttons (see .hero-funken). Measured at 641 to 956 px with a root
+   font size of 150 % in Inter, DejaVu Sans and Liberation Sans. */
+@media (width > 40rem) and (prefers-reduced-motion: no-preference) {
+  @container hero (width < 37.5em) {
+    .hero-inhalt,
+    .hero-funken {
+      --funken-breite: min(60%, calc((100% - var(--gutter) - 23rem) / 0.62));
+    }
+
+    .hero-inhalt {
+      --hero-unten: max(0px, calc(var(--funken-breite) * 0.62 - var(--space-7)));
+    }
+
+    .hero-funken {
+      left: max(calc(50% - 0.2 * var(--funken-breite)), calc(var(--gutter) + 23rem - 0.35 * var(--funken-breite)));
+      --reichweite: 1;
+    }
+
+    .hero-funken .f6 {
+      --reichweite: 0.7;
+    }
+  }
+}
+
+/* Hero without buttons (the English start page, as long as none of the pages its buttons lead to is translated, see
+   src/pages/en/index.astro): every placement above lets the sparks rise beside the buttons, and without them they
+   would fly behind the intro. Such a hero keeps the room below its text of the first rules (.hero, .hero-inhalt,
+   .hero-funken) at every wide width, moving and as a still picture. As soon as the hero has buttons, the rules above
+   apply. Browsers without :has() place it like a hero with buttons. */
+@media (width > 40rem) {
+  .hero-inhalt:not(:has(.hero-knoepfe)) {
+    --funken-breite: min(50%, 30rem);
+    --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
+  }
+
+  .hero-inhalt:not(:has(.hero-knoepfe)) .hero-funken {
+    --funken-breite: min(50%, 30rem);
+    left: calc(50% - 0.2 * var(--funken-breite));
+  }
+
+  .hero-inhalt:not(:has(.hero-knoepfe)) .funke {
+    --reichweite: 0.5;
+  }
 }
 
 /* Small screens (up to 40rem): the sparks fly in a free wedge beside the heading, narrow at the top and wide at
@@ -1209,454 +1360,10 @@ legend {
    that polygon, and each has faded out before it reaches the edge, so no spark can touch a letter. Shape and
    sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
    Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
-   drawing. --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
-   ("unabhängig": 6.34em in DejaVu Sans Bold, the widest of the four fonts measured here: DejaVu Sans, Liberation
-   Sans, Roboto, Inter; others are not verified) plus the shape margin and the slant: the drawing is as wide as the
-   bottom of the wedge can be while this much stays free for the text, at most 6.2em (4.65em tall). On narrower
-   screens it shrinks along with the sparks, and below 320 px it is off, as the sparks would be a few pixels.
-   Where the heading is narrower than --wort there is no wedge (its width is 0), see .hero-wortlaut.
-   Per spark (f1 to f24, rules .b1 to .b24 on its group): --x and --y place its head at the start, --a is the
-   flight angle in degrees above the horizontal, --len the flight and --fall the sideways bend of the heavy ones
-   (all in drawing units), --s its size. The streaks are stretched 2.6 times along their length, and the
-   animations work in that stretched frame: --d and --sag convert the units. Reduced motion: no sparks here, the
-   graphic is hidden. */
-@media (max-width: 40rem) {
-  .tabelle-stapel > table,
-  .tabelle-stapel > table.tabelle-breit {
-    min-width: 0;
-  }
-
-  .tabelle-stapel table,
-  .tabelle-stapel caption,
-  .tabelle-stapel tbody,
-  .tabelle-stapel tr,
-  .tabelle-stapel tbody th,
-  .tabelle-stapel td {
-    display: block;
-  }
-
-  .tabelle-stapel thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .tabelle-stapel caption {
-    padding-inline: var(--space-4);
-  }
-
-  .tabelle-stapel .caption-text {
-    position: static;
-    max-width: none;
-  }
-
-  .tabelle-stapel tbody tr {
-    border-top: 1px solid var(--border);
-    padding-block: var(--space-2);
-  }
-
-  .tabelle-stapel tbody th,
-  .tabelle-stapel td {
-    border-top: 0;
-    padding: var(--space-1) var(--space-4);
-  }
-
-  .tabelle-stapel td[data-label]::before {
-    content: attr(data-label) ': ';
-    font-weight: 600;
-  }
-
-  .tabelle-stapel .zahl {
-    white-space: normal;
-  }
-}
-
-/* Keeps the caption readable while the table scrolls sideways on small screens. */
-.caption-text {
-  position: sticky;
-  left: var(--space-4);
-  display: inline-block;
-  max-width: calc(100vw - 2 * var(--gutter) - 2 * var(--space-4));
-}
-
-.zahl {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-tr.aktiv td,
-tr.aktiv th {
-  background: var(--highlight-bg);
-}
-
-.markierung {
-  display: inline-block;
-  margin-left: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  background: var(--spark);
-  color: var(--bg);
-  font-size: 0.875rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* Status badges for calculator parameters */
-.status {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  border: 1px solid currentColor;
-  white-space: nowrap;
-}
-
-.status-annahme {
-  color: var(--spark);
-}
-
-.status-quelle {
-  color: var(--link);
-}
-
-.status-gemessen {
-  color: var(--forest);
-}
-
-@media (prefers-color-scheme: dark) {
-  .status-gemessen {
-    color: var(--link);
-  }
-}
-
-.klein {
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-/* ---------- Calculators ---------- */
-
-.rechner {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-  margin: var(--space-5) 0 var(--space-6);
-}
-
-.rechner > h3:first-child {
-  margin-top: 0;
-}
-
-.rechner-raster {
-  display: grid;
-  gap: var(--space-5);
-}
-
-@media (min-width: 52rem) {
-  .rechner {
-    padding: var(--space-5) var(--space-6);
-  }
-
-  .rechner-raster {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-
-.regler {
-  margin-bottom: var(--space-4);
-}
-
-.regler label,
-.regler .regler-label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: var(--space-1);
-}
-
-.regler-zeile {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.regler input[type='range'] {
-  flex: 1 1 auto;
-  min-width: 0;
-  accent-color: var(--accent);
-  height: 44px;
-  margin: 0;
-}
-
-.regler input[data-zahl] {
-  width: 5.5rem;
-  flex: none;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  padding: var(--space-1) var(--space-2);
-  min-height: 44px;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
-}
-
-.regler input[data-zahl][aria-invalid='true'] {
-  border-color: var(--spark);
-  box-shadow: inset 0 0 0 1px var(--spark);
-}
-
-.einheit {
-  flex: none;
-  min-width: 2.5em;
-  color: var(--muted);
-}
-
-.regler-bereich {
-  font-size: 0.9rem;
-  color: var(--muted);
-  margin: 0;
-}
-
-/* Explains invalid, limited or rounded input; empty (and without height) otherwise. */
-.regler-hinweis {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--spark);
-  margin: var(--space-1) 0 0;
-}
-
-.regler-hinweis:empty {
-  margin: 0;
-}
-
-fieldset {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
-  margin: 0 0 var(--space-4);
-}
-
-legend {
-  font-weight: 600;
-  padding-inline: var(--space-1);
-}
-
-.optionen {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-}
-
-.optionen label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-}
-
-.optionen input {
-  accent-color: var(--accent);
-  width: 1.1rem;
-  height: 1.1rem;
-}
-
-.ergebnis {
-  display: block;
-  background: var(--bg);
-  border: 2px solid var(--accent);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-}
-
-.ergebnis-satz {
-  margin: 0 0 var(--space-4);
-  font-size: 1.05rem;
-}
-
-.kacheln {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.kachel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-}
-
-.kachel dt {
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.kachel dd {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-
-.details {
-  margin-top: var(--space-4);
-  font-size: 0.95rem;
-}
-
-.details dt {
-  font-weight: 600;
-}
-
-.details dd {
-  margin: 0 0 var(--space-2);
-}
-
-.formel li {
-  margin-bottom: var(--space-1);
-}
-
-/* ---------- Misc ---------- */
-
-.knopf {
-  display: inline-block;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius);
-  background: var(--forest);
-  color: var(--on-forest);
-  font-weight: 600;
-  text-decoration: none;
-  min-height: 44px;
-  line-height: 1.75;
-}
-
-.knopf:hover {
-  color: var(--on-forest);
-  filter: brightness(1.1);
-}
-
-.abschnitt {
-  margin-top: var(--space-7);
-}
-
-.abschnitt > h2:first-child {
-  margin-top: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
-@media print {
-  .site-header nav,
-  .skip-link,
-  .site-footer ul {
-    display: none;
-  }
-
-  body {
-    background: #fff;
-    color: #000;
-  }
-}
-
-/* ---------- Start page: hero and motion ---------- */
-
-/* Display type, a bold spark accent and scroll reveals (Lando Norris) meet a soft
-   gradient, a slanted edge and layered card shadows (Stripe). Pure CSS, no scripts.
-   All motion stays off with prefers-reduced-motion. */
-
-.startseite {
-  --hero-schraege: clamp(2rem, 6vw, 5rem);
-  --schatten: 0 1px 2px rgb(29 38 32 / 0.06), 0 4px 12px rgb(29 38 32 / 0.06);
-  --schatten-hoch: 0 2px 4px rgb(29 38 32 / 0.08), 0 12px 28px rgb(29 38 32 / 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-  .startseite {
-    --schatten: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
-    --schatten-hoch: 0 2px 4px rgb(0 0 0 / 0.5), 0 12px 28px rgb(0 0 0 / 0.45);
-  }
-}
-
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding-block: var(--space-7) calc(var(--space-7) + var(--hero-schraege));
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-schraege)), 0 100%);
-  background: var(--surface);
-}
-
-/* The mesh sits behind the text (z-index -1 inside the hero, which is its own stacking context). On wide screens the
-   sparks do too; on small screens they take part in the text flow of the heading instead, see below. */
-.hero-flaeche {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* Soft mesh of forest, earth and spark. Kept faint so text keeps its contrast. */
-.hero-flaeche::before {
-  content: '';
-  position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(40% 50% at 15% 20%, rgb(43 90 55 / 0.22), transparent 70%),
-    radial-gradient(35% 45% at 85% 25%, rgb(181 66 14 / 0.18), transparent 70%),
-    radial-gradient(45% 50% at 70% 85%, rgb(107 79 49 / 0.18), transparent 70%),
-    radial-gradient(30% 40% at 30% 90%, rgb(199 117 42 / 0.16), transparent 70%);
-}
-
-@media (prefers-color-scheme: dark) {
-  .hero-flaeche::before {
-    background:
-      radial-gradient(40% 50% at 15% 20%, rgb(47 107 64 / 0.4), transparent 70%),
-      radial-gradient(35% 45% at 85% 25%, rgb(255 159 95 / 0.16), transparent 70%),
-      radial-gradient(45% 50% at 70% 85%, rgb(220 192 154 / 0.12), transparent 70%),
-      radial-gradient(30% 40% at 30% 90%, rgb(201 123 51 / 0.18), transparent 70%);
-  }
-}
-
-/* The graphic is the first child of the heading, but positioned against the hero (neither the heading nor
-   .hero-inhalt is positioned), behind the text. On small screens it takes part in the text flow instead, see below. */
-.hero-funken {
-  position: absolute;
-  z-index: -1;
-  /* The spark source (about a fifth into the drawing) sits at the horizontal centre of the hero. */
-  left: calc(50% - 0.2 * min(60%, 44rem));
-  bottom: var(--hero-schraege);
-  width: min(60%, 44rem);
-  height: auto;
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-/* Small screens (up to 40rem): the sparks fly in a free wedge beside the heading, narrow at the top and wide at
-   the bottom like the text block, which gets shorter towards the bottom.
-   The graphic itself cuts out that wedge. It is the first child of the h1 (decoration, aria-hidden, no text, so the
-   heading reads the same for screen readers and search engines), floats to the right and its shape-outside polygon
-   is the wedge. The text breaks along the slanted edge, whatever font it is set in, and a word that does not fit
-   beside the wedge moves down instead of crossing it. The sparks are placed in the same 400 x 300 drawing, inside
-   that polygon, and each has faded out before it reaches the edge, so no spark can touch a letter. Shape and
-   sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
-   Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
-   drawing. --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
-   ("unabhängig": 6.34em in DejaVu Sans Bold, the widest of the four fonts measured here: DejaVu Sans, Liberation
-   Sans, Roboto, Inter; others are not verified) plus the shape margin and the slant: the drawing is as wide as the
+   drawing. --wort (set on .hero-titel, per language) is the width that has to stay free for the widest word of the
+   heading (German "vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.80em in Inter, 5.42em in Liberation Sans, measured
+   with the letter-spacing of the heading; DejaVu Sans is the widest of these, Roboto is not installed on the machine
+   used and was not measured; other fonts are not verified) plus the shape margin and the slant: the drawing is as wide as the
    bottom of the wedge can be while this much stays free for the text, at most 6.2em (4.65em tall). On narrower
    screens it shrinks along with the sparks, and below 320 px it is off, as the sparks would be a few pixels.
    Where the heading is narrower than --wort there is no wedge (its width is 0), see .hero-wortlaut.
@@ -1665,6 +1372,14 @@ legend {
    units), --s its size. The streaks are stretched 2.6 times along their length, and the animations work in that
    stretched frame: --d and --sag convert the units. Reduced motion: no sparks here, the graphic is hidden. */
 @media (max-width: 40rem) {
+  .hero {
+    --hero-unten: 0px;
+  }
+
+  .hero-funken {
+    --reichweite: 1;
+  }
+
   /* The heading holds the 4.65em tall wedge even when its text is shorter, so the intro never wraps round it.
      It is also the size container for the query on .hero-wortlaut: a heading cannot query itself, and em in the
      query is the em of the heading. (container-type is only set here: size and layout containment would make the
@@ -1672,46 +1387,47 @@ legend {
   .hero-titel {
     display: flow-root;
     container-type: inline-size;
-    /* The width that has to stay free for the longest word of the heading ("unabhängig", see above), plus the shape
+    /* The width that has to stay free for the longest word of the heading ("vergleichen,", see above), plus the shape
        margin and the slant. It depends on the wording of the heading, so every language has its own value (and its
        own query on .hero-wortlaut, see there). */
-    --wort: 6.7em;
+    --wort: 6.95em;
   }
 
-  /* The English heading's longest word is "independently": 7.68em in DejaVu Sans Bold (6.75em Inter, 6.32em
-     Liberation Sans, 5.97em Roboto), plus the same 0.36em for the shape margin and the slant as in the German
-     value (6.34em + 0.36em = 6.7em), rounded up. */
+  /* The English heading's widest word is "compare," (with the comma): 4.98em in DejaVu Sans Bold, 4.44em in Inter,
+     4.17em in Liberation Sans, measured like the German word with the letter-spacing of the heading. Plus the same
+     0.36em for the shape margin and the slant as in the German value (6.56em + 0.36em), rounded up. */
   :lang(en) .hero-titel {
-    --wort: 8.1em;
+    --wort: 5.35em;
   }
 
   /* How the wording wraps depends on whether the longest word fits at all:
      - Narrower than --wort (large type on a narrow screen: a browser font size of 24 px, text zoom, below 320 px):
        there is no wedge (its width is 0) and the longest word may not fit on a line at all. overflow-wrap: normal
        would let it stick out of the heading, and .hero (overflow: clip) would cut it off. So such a word is
-       hyphenated (the page is lang="de", and Chromium has German hyphenation patterns), and broken without a hyphen
-       only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
+       hyphenated (the page has its lang, and Chromium has German and English hyphenation patterns), and broken
+       without a hyphen only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
      - At least --wort wide: the wedge is there, and the word fits beside it by construction. A word that still does
        not fit (a wider font than measured) moves below the wedge instead of being broken beside it.
-     The numbers in the queries are --wort: a query cannot read a custom property, so keep both in step. Each
-     wider branch is limited to its language because the number belongs to that wording (6.7em German, 8.1em
-     English). For another language, set --wort for it (see above) and add its own query with the matching number;
-     until then it wraps like the narrow case, which never cuts anything off. Browsers without container queries do
-     the same. Hyphenation needs the right lang on the page (de-DE or en-GB, set by the layout from the path). */
+     The 6.95em in the query is --wort of the German heading, and the 5.35em in the English query that of the English
+     heading: a query cannot read a custom property, so keep each pair in step. Each wider branch is limited to its
+     language because the number belongs to that wording. For another language, set --wort for it (see above) and
+     add its own query with the matching number; until then it wraps like the narrow case, which never cuts anything
+     off. Browsers without container queries do the same. Hyphenation needs the right lang on the page (de-DE or
+     en-GB, set by the layout from the path). */
   .hero-wortlaut {
     overflow-wrap: break-word;
     hyphens: auto;
     hyphenate-limit-chars: 9 4 4;
   }
 
-  @container (width >= 6.7em) {
+  @container (width >= 6.95em) {
     :lang(de) .hero-wortlaut {
       overflow-wrap: normal;
       hyphens: manual;
     }
   }
 
-  @container (width >= 8.1em) {
+  @container (width >= 5.35em) {
     :lang(en) .hero-wortlaut {
       overflow-wrap: normal;
       hyphens: manual;
@@ -1966,23 +1682,8 @@ legend {
   stop-color: var(--spark);
 }
 
-.hero-kicker {
-  margin: 0 0 var(--space-3);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--forest);
-}
-
-@media (prefers-color-scheme: dark) {
-  .hero-kicker {
-    color: var(--accent);
-  }
-}
-
 .hero-titel {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--space-4);
   max-width: 16ch;
   font-size: clamp(2.4rem, 1.2rem + 5.5vw, 5.25rem);
   font-weight: 850;
@@ -1993,6 +1694,16 @@ legend {
 
 .hero-akzent {
   color: var(--spark);
+}
+
+/* Subheading under the heading: a paragraph, not a heading element. Bolder and larger than the intro below it,
+   far smaller than the heading. --text keeps AA contrast over the faint mesh in both colour schemes. */
+.hero-unter {
+  margin: 0 0 var(--space-4);
+  font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
 }
 
 .hero-lead {
@@ -2347,7 +2058,7 @@ legend {
   }
 
   to {
-    transform: translate(var(--d), 0) scale(0.4);
+    transform: translate(calc(var(--d) * var(--reichweite, 1)), 0) scale(0.4);
   }
 }
 
@@ -2359,7 +2070,7 @@ legend {
   }
 
   to {
-    transform: translate(var(--d), 0) scale(0.3);
+    transform: translate(calc(var(--d) * var(--reichweite, 1)), 0) scale(0.3);
   }
 }
 
@@ -2372,7 +2083,7 @@ legend {
   }
 
   to {
-    transform: translate(0, var(--sag));
+    transform: translate(0, calc(var(--sag) * var(--reichweite, 1)));
   }
 }
 
@@ -2406,6 +2117,18 @@ legend {
 }
 
 @media (forced-colors: active) {
+  .hero,
+  .hero-inhalt {
+    --hero-unten: 0px;
+  }
+
+  /* The hero without buttons (English start page) sets its room for the sparks with the same specificity further
+     up; as the sparks are off here, it gets no room either. Own rule, so a browser without :has() still applies the
+     one above. */
+  .hero-inhalt:not(:has(.hero-knoepfe)) {
+    --hero-unten: 0px;
+  }
+
   .hero {
     clip-path: none;
   }
