@@ -11,7 +11,7 @@
 // which is under test (tests/unit/sprache.test.ts). The language of a page follows from its path
 // (spracheAusPfad in hilfen.ts, the rule of the spec).
 import { fileURLToPath } from 'node:url';
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { createViteServer } from 'vitest/node';
 import type * as SpracheModul from '../../src/lib/sprache';
 import { htmlSeiten, pfad, test as crawlTest, type Abruf } from './crawl';
@@ -83,6 +83,50 @@ function alternates(html: string, baseURL: string): string[] {
     .sort();
 }
 
+interface PaarSeite {
+  url: string;
+  status: number;
+  text: string;
+  noindex: boolean;
+}
+
+/**
+ * Both pages of every page pair, fetched directly (key: path without base): a noindex page need not
+ * be linked anywhere, so it may be missing in the crawl.
+ */
+async function paarSeitenLaden(
+  paare: Paar[],
+  request: APIRequestContext,
+  baseURL: string,
+): Promise<Map<string, PaarSeite>> {
+  const karte = new Map<string, PaarSeite>();
+  for (const paar of paare)
+    for (const s of SPRACHEN) {
+      if (!istHtmlSeite(paar[s]) || karte.has(paar[s])) continue;
+      const antwort = await request.get(paar[s], { maxRedirects: 0 });
+      const text = await antwort.text();
+      karte.set(paar[s], { url: absolut(paar[s], baseURL), status: antwort.status(), text, noindex: istNoindex(text) });
+    }
+  return karte;
+}
+
+/**
+ * A pair that hreflang and the switcher link: both pages delivered and neither of them noindex. A page
+ * that is noindex in one language is not named in the other either (site/CLAUDE.md, "Kein Umschalter
+ * und kein hreflang auf noindex-Seiten", since fb249bb): the pair is then unlinked on both sides.
+ */
+const wirksam = (paar: Paar, seiten: Map<string, PaarSeite>) =>
+  SPRACHEN.every((s) => seiten.get(paar[s])?.status === 200 && !seiten.get(paar[s])!.noindex);
+
+/** The HTML pages of the crawl plus the pages of a pair the crawl did not reach. */
+function mitPaarSeiten(html: Abruf[], paarSeiten: Map<string, PaarSeite>, baseURL: string) {
+  const gecrawlt = new Set(html.map((a) => ohneBasisPfad(a.url, baseURL)));
+  return [
+    ...html.map((a) => ({ url: a.url, text: a.text ?? '' })),
+    ...[...paarSeiten].filter(([p]) => !gecrawlt.has(p)).map(([, seite]) => ({ url: seite.url, text: seite.text })),
+  ];
+}
+
 interface LinkInfo {
   tag: string;
   lang: string | null;
@@ -135,27 +179,24 @@ test.describe('Sprachen', () => {
     expect(funde).toEqual([]);
   });
 
-  test('pages with a counterpart name de, en and x-default per hreflang, the targets answer 200 and agree; other pages and noindex pages have none', async ({
+  test('pages with a counterpart name de, en and x-default per hreflang, the targets answer 200 and agree; other pages, noindex pages and their counterparts have none', async ({
     crawl,
     baseURL,
     request,
     seiten,
   }) => {
     const paare = seitenpaare(seiten);
-    const html = htmlSeiten(crawl);
-    const nachPfad = new Map(html.map((a) => [ohneBasisPfad(a.url, baseURL!), a]));
+    const paarSeiten = await paarSeitenLaden(paare, request, baseURL!);
     const funde: string[] = [];
 
-    // every page pair from SEITEN is delivered in both languages, so the loop below covers it
-    for (const paar of paare)
-      for (const s of SPRACHEN)
-        if (istHtmlSeite(paar[s]) && nachPfad.get(paar[s])?.status !== 200)
-          funde.push(`Seitenpaar ${paar.de} | ${paar.en}: ${paar[s]} nicht ausgeliefert`);
+    // every page of every pair from SEITEN is delivered, and the loop below covers it
+    for (const [relativ, seite] of paarSeiten)
+      if (seite.status !== 200) funde.push(`Seitenpaar: /${relativ} antwortet ${seite.status}`);
 
     let mitPaar = 0;
     let noindex = 0;
-    for (const seite of html) {
-      const text = seite.text ?? '';
+    for (const seite of mitPaarSeiten(htmlSeiten(crawl), paarSeiten, baseURL!)) {
+      const text = seite.text;
       const relativ = ohneBasisPfad(seite.url, baseURL!);
       const sprache = spracheAusPfad(relativ);
       const paar = seite.url === crawl.unbekannt ? undefined : paarVon(paare, relativ);
@@ -166,10 +207,10 @@ test.describe('Sprachen', () => {
         .map((m) => m.content);
       if (ohneIndex) noindex += 1;
       if (paar) mitPaar += 1;
-      if (!paar || ohneIndex) {
-        if (eigene.length > 0)
-          funde.push(`${pfad(seite.url)}: hreflang ${ohneIndex ? 'auf noindex-Seite' : 'ohne Gegenstück'}: ${eigene}`);
-        if (!paar && altLocale.length > 0) funde.push(`${pfad(seite.url)}: og:locale:alternate ohne Gegenstück`);
+      if (!paar || !wirksam(paar, paarSeiten)) {
+        const grund = !paar ? 'ohne Gegenstück' : ohneIndex ? 'auf noindex-Seite' : 'zu einem noindex-Gegenstück';
+        if (eigene.length > 0) funde.push(`${pfad(seite.url)}: hreflang ${grund}: ${eigene}`);
+        if (altLocale.length > 0) funde.push(`${pfad(seite.url)}: og:locale:alternate ${grund}`);
         continue;
       }
       // both versions and x-default on the German one, each exactly once
@@ -188,10 +229,9 @@ test.describe('Sprachen', () => {
         funde.push(`${pfad(seite.url)}: og:locale:alternate ${JSON.stringify(altLocale)}`);
       // the targets answer 200 themselves (no redirect), in their language, and name the same versions
       for (const s of SPRACHEN) {
-        const antwort = await request.get(paar[s], { maxRedirects: 0 });
-        const zielText = await antwort.text();
-        if (antwort.status() !== 200)
-          funde.push(`${pfad(seite.url)}: hreflang-Ziel ${paar[s]} antwortet ${antwort.status()}`);
+        const ziel = paarSeiten.get(paar[s])!;
+        const zielText = ziel.text;
+        if (ziel.status !== 200) funde.push(`${pfad(seite.url)}: hreflang-Ziel ${paar[s]} antwortet ${ziel.status}`);
         if (tags(zielText, 'html')[0]?.lang !== LANG[s])
           funde.push(`${pfad(seite.url)}: hreflang-Ziel ${paar[s]} ist nicht ${LANG[s]}`);
         const gegenseitig = alternates(zielText, baseURL!);
@@ -207,20 +247,23 @@ test.describe('Sprachen', () => {
     expect(noindex, 'noindex-Seiten').toBeGreaterThan(0);
   });
 
-  test('the language switcher appears exactly on pages with a counterpart, links both versions and marks the current one, without script', async ({
+  test('the language switcher appears exactly on pages with a counterpart (neither of them noindex), links both versions and marks the current one, without script', async ({
     page,
     crawl,
     baseURL,
+    request,
     seiten,
   }) => {
     test.setTimeout(120_000);
     const paare = seitenpaare(seiten);
+    const paarSeiten = await paarSeitenLaden(paare, request, baseURL!);
     const anzahl = { mit: 0, ohne: 0 };
-    for (const seite of htmlSeiten(crawl)) {
+    for (const seite of mitPaarSeiten(htmlSeiten(crawl), paarSeiten, baseURL!)) {
       const relativ = ohneBasisPfad(seite.url, baseURL!);
       const sprache = spracheAusPfad(relativ);
-      const paar = seite.url === crawl.unbekannt ? undefined : paarVon(paare, relativ);
-      await test.step(`${pfad(seite.url)} (${paar ? 'mit' : 'ohne'} Gegenstück)`, async () => {
+      const gefunden = seite.url === crawl.unbekannt ? undefined : paarVon(paare, relativ);
+      const paar = gefunden && wirksam(gefunden, paarSeiten) ? gefunden : undefined;
+      await test.step(`${pfad(seite.url)} (${paar ? 'mit' : 'ohne'} Umschalter)`, async () => {
         await page.goto(seite.url);
         const kopf = page.getByRole('banner');
         const wahl = kopf.getByRole('navigation', { name: SPRACHWAHL[sprache], exact: true });
@@ -271,9 +314,12 @@ test.describe('Sprachen', () => {
   test('the switcher leads to the counterpart and back, also without JavaScript', async ({
     browser,
     baseURL,
+    request,
     seiten,
   }) => {
-    const paare = seitenpaare(seiten).filter((p) => istHtmlSeite(p.de));
+    const alle = seitenpaare(seiten).filter((p) => istHtmlSeite(p.de));
+    const paarSeiten = await paarSeitenLaden(alle, request, baseURL!);
+    const paare = alle.filter((p) => wirksam(p, paarSeiten));
     expect(paare.length).toBeGreaterThan(0);
     const kontext = await browser.newContext({ baseURL, javaScriptEnabled: false });
     try {
@@ -547,13 +593,23 @@ test.describe('Sprachen', () => {
     }
   });
 
-  test('English pages are in the sitemap, each with its German original', async ({ crawl, baseURL, seiten }) => {
+  test('English pages are in the sitemap, each with its German original; pages of a pair are listed unless noindex', async ({
+    crawl,
+    baseURL,
+    request,
+    seiten,
+  }) => {
     const sitemap = crawl.sitemap.map((p) => ohneBasisPfad(p, baseURL!));
     const paare = seitenpaare(seiten).filter((p) => istHtmlSeite(p.en));
     expect(paare.length, 'Seitenpaare').toBeGreaterThan(0);
+    const paarSeiten = [...(await paarSeitenLaden(paare, request, baseURL!))];
     expect(
-      paare.flatMap((p) => [p.de, p.en]).filter((p) => !sitemap.includes(p)),
-      'Seiten mit Gegenstück, die in der Sitemap fehlen',
+      paarSeiten.filter(([p, seite]) => !seite.noindex && !sitemap.includes(p)).map(([p]) => p),
+      'indexierbare Seiten mit Gegenstück, die in der Sitemap fehlen',
+    ).toEqual([]);
+    expect(
+      paarSeiten.filter(([p, seite]) => seite.noindex && sitemap.includes(p)).map(([p]) => p),
+      'noindex-Seiten in der Sitemap',
     ).toEqual([]);
     const englisch = sitemap.filter((p) => spracheAusPfad(p) === 'en');
     expect(englisch.length, 'englische Seiten in der Sitemap').toBeGreaterThan(0);
