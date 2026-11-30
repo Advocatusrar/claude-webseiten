@@ -1,9 +1,11 @@
 # Spezifikation: Englische Fassung „Sparks & Steel“
 
 Status: freigegeben
-Version: 1.0
+Version: 1.1
 Freigegeben vom Betreiber am 30.11.2026 (britisches Englisch, englische Adressen unter `/en/`).
 Grundlage: `docs/zieldefinition.md`, Entscheidungen 2 und 3.
+Änderung 1.1 vom Betreiber am 30.11.2026 freigegeben: kein Umschalter und kein `hreflang`, wenn eine Seite des Paares
+`noindex` ist (Punkte 3 und 4).
 
 ## Ziel
 
@@ -30,10 +32,11 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
 
 3. **Sprachumschalter:** im Kopf jeder Seite, die ein Gegenstück in der anderen Sprache hat
    (DE | EN), mit Link auf genau dieses Gegenstück. Ohne Gegenstück kein Umschalter auf dieser
-   Seite. Keine automatische Weiterleitung nach Browsersprache, keine Cookies, kein Skript.
+   Seite. Ist eine der beiden Seiten `noindex`, erscheint auf beiden kein Umschalter. Keine automatische Weiterleitung nach Browsersprache, keine Cookies, kein Skript.
 4. **Suchmaschinen:** `<html lang="en-GB">` auf englischen Seiten, `de-DE` auf deutschen.
    Jede Seite mit Gegenstück nennt beide Fassungen per `<link rel="alternate" hreflang>`,
-   dazu `x-default` auf die deutsche Fassung. `og:locale` und `og:locale:alternate` passend.
+   dazu `x-default` auf die deutsche Fassung. Ist eine der beiden Seiten `noindex`, entfallen
+   `hreflang` und `og:locale:alternate` auf beiden. `og:locale` und `og:locale:alternate` passend.
    Englische Seiten stehen in der Sitemap.
 5. **Name:** „Sparks & Steel“ in Titel, Kopf, Fußzeile und strukturierten Daten der englischen
    Seiten. Die Domain bleibt `funkenundstahl.de`.
@@ -56,9 +59,10 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
 ## Abnahmekriterien
 
 - [ ] Jede englische Seite hat `lang="en-GB"`, jede deutsche `lang="de-DE"`.
-- [ ] Jede Seite mit Gegenstück hat `hreflang`-Links auf `de`, `en` und `x-default`, und die
+- [ ] Jede Seite mit Gegenstück (keine der beiden `noindex`) hat `hreflang`-Links auf `de`, `en` und `x-default`, und die
       Ziele antworten mit 200.
-- [ ] Der Sprachumschalter erscheint genau auf Seiten mit Gegenstück und führt auf dieses.
+- [ ] Der Sprachumschalter erscheint genau auf Seiten mit Gegenstück, bei dem keine der beiden Seiten `noindex` ist,
+      und führt auf dieses.
 - [ ] Englische Seiten enthalten keinen deutschen Fließtext, außer Eigennamen, Zitaten und dem
       Link auf die maßgebliche deutsche Rechtsfassung.
 - [ ] Auf englischen Seiten heißt die Website „Sparks & Steel“, auf deutschen „Funken & Stahl“.
