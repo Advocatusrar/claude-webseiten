@@ -1118,8 +1118,8 @@ legend {
   }
 }
 
-/* The graphic is a child of the hero content, right after the heading, but positioned against the hero:
-   .hero-inhalt is deliberately not positioned. */
+/* The graphic is the first child of the heading, but positioned against the hero (neither the heading nor
+   .hero-inhalt is positioned), behind the text. On small screens it takes part in the text flow instead, see below. */
 .hero-funken {
   position: absolute;
   z-index: -1;
@@ -1132,43 +1132,41 @@ legend {
   pointer-events: none;
 }
 
-/* Small screens: the text fills the width, so the sparks start below the heading, behind the intro text, and
-   fly up and to the right into the white space beside the heading. They must never cross the heading lines, so
-   how far they can go depends on how the heading wraps (checked at the default font size, in 1 px steps from
-   320 to 639 px, with the bounding box of every visible spark against the text lines of the heading):
-     up to 365 px   five lines, a strip on the right beside all of them
-     366 to 391 px  four lines, free space beside "unabhängig" and "erklärt"
-     392 to 499 px  three lines, the last one almost full width: only a thin strip at the right edge is free,
-                    the sparks climb in it as a narrow jet
-     from 500 px    three lines, a strip on the right beside all of them
-   The graphic is a 24rem box at the right edge of the hero. It starts at its static position right after the
-   heading and is pulled up by margin-top (--fb: how far it reaches below the top of the intro text), so the
-   sparks can fly up to the height of the heading. No spark may leave the box: each one has faded out before.
-   The bands below set per width: the start area (--ox, --oy centre, --bx, --by half extent, in graphic units),
-   the fan (--a0 centre angle, --asp spread, in degrees), the longest flight (--dmax), the thickness factor
-   (--sk) and how far the heavy sparks bend (--sg, in relation to the flight).
-   Per spark (f1 to f24): --x and --y place it in the start area (-1 to 1), --n its angle in the fan (-1 to 1),
-   --len its flight in relation to --dmax, --s its thickness. translate, rotate and scale put each streak in
-   place; the keyframes animate the transform property on top of that. */
+/* Small screens (up to 40rem): the sparks fly in a free wedge beside the heading, narrow at the top and wide at
+   the bottom like the text block, which gets shorter towards the bottom.
+   The graphic itself cuts out that wedge. It is the first child of the h1 (decoration, aria-hidden, no text, so the
+   heading reads the same for screen readers and search engines), floats to the right and its shape-outside polygon
+   is the wedge. The text breaks along the slanted edge, whatever font it is set in, and a word that does not fit
+   beside the wedge moves down instead of crossing it. The sparks are placed in the same 400 x 300 drawing, inside
+   that polygon, and each has faded out before it reaches the edge, so no spark can touch a letter. Shape and
+   sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
+   Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
+   drawing. --wort is the widest word of the heading ("unabhängig" is 6.34em in DejaVu Sans, the widest of the
+   usual fonts) plus the shape margin and the slant: the drawing is as wide as the bottom of the wedge can be
+   while this much stays free for the text, at most 6.2em (4.65em tall). On narrower screens it shrinks along
+   with the sparks, and below 320 px it is off, as the sparks would be a few pixels.
+   Per spark (f1 to f24): --x and --y place its head at the start, --a is the flight angle in degrees above the
+   horizontal, --len the flight and --fall the sideways bend of the heavy ones (all in drawing units), --s its
+   size. The streaks are stretched 2.6 times along their length, and the animations work in that stretched frame:
+   --d and --sag convert the units. Reduced motion: no sparks here, the graphic is hidden. */
 @media (max-width: 40rem) {
+  /* The heading holds the 4.65em tall wedge even when its text is shorter, so the intro never wraps round it. */
+  .hero-titel {
+    display: flow-root;
+    overflow-wrap: normal;
+  }
+
   .hero-funken {
-    left: auto;
-    right: 0;
-    top: auto;
-    bottom: auto;
-    width: 24rem;
-    margin-top: calc(var(--fb) - 18rem);
+    --k-oben: 370;
+    --k-unten: 264;
+    --wort: 6.7em;
+    position: static;
+    float: right;
+    z-index: auto;
+    width: clamp(0px, calc((100% - var(--wort)) * 400 / (400 - var(--k-unten))), 6.2em);
+    shape-outside: polygon(calc(var(--k-oben) / 4 * 1%) 0, 100% 0, 100% 100%, calc(var(--k-unten) / 4 * 1%) 100%);
+    shape-margin: 0.2em;
     opacity: 0.95;
-    --fb: 110px;
-    --ox: 304px;
-    --oy: max(164px, calc(270px - 18vw));
-    --bx: 76px;
-    --by: 14px;
-    --a0: 70.6;
-    --asp: 18.4;
-    --dmax: 178px;
-    --sk: 1.1;
-    --sg: 0.1;
   }
 
   .funke-mehr {
@@ -1182,255 +1180,219 @@ legend {
   .hero-funken .funke {
     transform-box: fill-box;
     transform-origin: 100% 50%;
-    translate: calc(var(--ox) + var(--x) * var(--bx)) calc(var(--oy) + var(--y) * var(--by));
-    rotate: calc((var(--a0) + var(--n) * var(--asp)) * -1deg);
-    scale: calc(var(--s) * var(--sk) * 2.6) calc(var(--s) * var(--sk));
-    --d: calc(var(--len) * var(--dmax) / (var(--s) * var(--sk) * 2.6));
-    --sag: calc(var(--d) * var(--sg));
+    translate: calc(var(--x) * 1px - 1.7px) calc(var(--y) * 1px);
+    rotate: calc(var(--a) * -1deg);
+    scale: calc(var(--s) * 2.6) var(--s);
+    --d: calc(var(--len) / (var(--s) * 2.6) * 1px);
+    --sag: calc(var(--fall, 0) / var(--s) * 1px);
   }
 
   .f1 {
-    --x: -0.95;
-    --y: -0.64;
-    --n: 0.5;
-    --len: 0.85;
-    --s: 2.1;
-  }
-
-  .f2 {
-    --x: 0.56;
-    --y: 0.5;
-    --n: -0.27;
-    --len: 0.46;
-    --s: 1.4;
-  }
-
-  .f3 {
-    --x: 0.07;
-    --y: -0.36;
-    --n: 0.97;
-    --len: 0.73;
-    --s: 1.9;
-  }
-
-  .f4 {
-    --x: -0.42;
-    --y: 0.78;
-    --n: 0.2;
-    --len: 0.82;
-    --s: 2.3;
-  }
-
-  .f5 {
-    --x: -0.91;
-    --y: -0.08;
-    --n: -0.56;
-    --len: 0.89;
-    --s: 1.6;
-  }
-
-  .f6 {
-    --x: 0.6;
-    --y: -0.94;
-    --n: 0.68;
-    --len: 0.5;
-    --s: 2.1;
-  }
-
-  .f7 {
-    --x: 0.11;
-    --y: 0.2;
-    --n: -0.09;
-    --len: 0.6;
-    --s: 1.4;
-  }
-
-  .f8 {
-    --x: -0.38;
-    --y: -0.66;
-    --n: -0.85;
-    --len: 0.86;
-    --s: 1.9;
-  }
-
-  .f9 {
-    --x: -0.87;
-    --y: 0.48;
-    --n: 0.38;
-    --len: 0.93;
-    --s: 1.2;
-  }
-
-  .f10 {
-    --x: 0.64;
-    --y: -0.38;
-    --n: -0.38;
-    --len: 0.54;
-    --s: 1.7;
-  }
-
-  .f11 {
-    --x: 0.15;
-    --y: 0.76;
-    --n: 0.86;
-    --len: 0.64;
-    --s: 2.2;
-  }
-
-  .f12 {
-    --x: -0.34;
-    --y: -0.1;
-    --n: 0.09;
-    --len: 0.72;
-    --s: 1.5;
-  }
-
-  .f13 {
-    --x: -0.83;
-    --y: -0.96;
-    --n: -0.67;
-    --len: 0.8;
-    --s: 2;
-  }
-
-  .f14 {
-    --x: 0.68;
-    --y: 0.18;
-    --n: 0.56;
-    --len: 0.57;
-    --s: 1.3;
-  }
-
-  .f15 {
-    --x: 0.19;
-    --y: -0.68;
-    --n: -0.2;
-    --len: 0.68;
-    --s: 1.8;
-  }
-
-  .f16 {
-    --x: -0.3;
-    --y: 0.45;
-    --n: -0.96;
-    --len: 0.76;
-    --s: 2.3;
-  }
-
-  .f17 {
-    --x: -0.79;
-    --y: -0.41;
-    --n: 0.27;
-    --len: 0.84;
-    --s: 1.6;
-  }
-
-  .f18 {
-    --x: 0.72;
-    --y: 0.73;
-    --n: -0.49;
-    --len: 0.43;
-    --s: 2.1;
-  }
-
-  .f19 {
-    --x: 0.23;
-    --y: -0.13;
-    --n: 0.75;
-    --len: 0.71;
-    --s: 1.4;
-  }
-
-  .f20 {
-    --x: -0.26;
-    --y: -0.99;
-    --n: -0.02;
-    --len: 0.8;
-    --s: 1.9;
-  }
-
-  .f21 {
-    --x: -0.76;
-    --y: 0.15;
-    --n: -0.78;
-    --len: 0.88;
+    --x: 324;
+    --y: 177;
+    --a: 72;
+    --len: 163;
     --s: 2.4;
   }
 
+  .f2 {
+    --x: 314;
+    --y: 193;
+    --a: 67;
+    --len: 150;
+    --s: 2.24;
+    --fall: 12;
+  }
+
+  .f3 {
+    --x: 330;
+    --y: 199;
+    --a: 71;
+    --len: 157;
+    --s: 2.24;
+    --fall: 13;
+  }
+
+  .f4 {
+    --x: 346;
+    --y: 208;
+    --a: 82;
+    --len: 194;
+    --s: 2.24;
+  }
+
+  .f5 {
+    --x: 361;
+    --y: 195;
+    --a: 81;
+    --len: 160;
+    --s: 1.92;
+  }
+
+  .f6 {
+    --x: 351;
+    --y: 164;
+    --a: 81;
+    --len: 129;
+    --s: 1.92;
+  }
+
+  .f7 {
+    --x: 336;
+    --y: 181;
+    --a: 78;
+    --len: 166;
+    --s: 2.72;
+    --fall: 13;
+  }
+
+  .f8 {
+    --x: 354;
+    --y: 161;
+    --a: 73;
+    --len: 103;
+    --s: 3.04;
+    --fall: 8;
+  }
+
+  .f9 {
+    --x: 318;
+    --y: 198;
+    --a: 70;
+    --len: 194;
+    --s: 2.24;
+  }
+
+  .f10 {
+    --x: 331;
+    --y: 155;
+    --a: 69;
+    --len: 133;
+    --s: 3.68;
+  }
+
+  .f11 {
+    --x: 314;
+    --y: 220;
+    --a: 65;
+    --len: 183;
+    --s: 1.92;
+  }
+
+  .f12 {
+    --x: 344;
+    --y: 145;
+    --a: 73;
+    --len: 138;
+    --s: 2.72;
+    --fall: 11;
+  }
+
+  .f13 {
+    --x: 328;
+    --y: 204;
+    --a: 72;
+    --len: 183;
+    --s: 1.92;
+  }
+
+  .f14 {
+    --x: 346;
+    --y: 163;
+    --a: 71;
+    --len: 131;
+    --s: 3.04;
+  }
+
+  .f15 {
+    --x: 340;
+    --y: 164;
+    --a: 70;
+    --len: 131;
+    --s: 2.24;
+  }
+
+  .f16 {
+    --x: 332;
+    --y: 180;
+    --a: 76;
+    --len: 173;
+    --s: 2.24;
+    --fall: 14;
+  }
+
+  .f17 {
+    --x: 355;
+    --y: 217;
+    --a: 82;
+    --len: 191;
+    --s: 1.92;
+  }
+
+  .f18 {
+    --x: 331;
+    --y: 192;
+    --a: 80;
+    --len: 174;
+    --s: 2.56;
+    --fall: 14;
+  }
+
+  .f19 {
+    --x: 331;
+    --y: 172;
+    --a: 69;
+    --len: 170;
+    --s: 2.24;
+  }
+
+  .f20 {
+    --x: 338;
+    --y: 196;
+    --a: 75;
+    --len: 180;
+    --s: 1.92;
+  }
+
+  .f21 {
+    --x: 347;
+    --y: 159;
+    --a: 77;
+    --len: 143;
+    --s: 2.4;
+    --fall: 11;
+  }
+
   .f22 {
-    --x: 0.75;
-    --y: -0.71;
-    --n: 0.45;
-    --len: 0.47;
-    --s: 1.7;
+    --x: 357;
+    --y: 161;
+    --a: 75;
+    --len: 121;
+    --s: 2.56;
   }
 
   .f23 {
-    --x: 0.26;
-    --y: 0.43;
-    --n: -0.31;
-    --len: 0.58;
-    --s: 2.2;
+    --x: 336;
+    --y: 196;
+    --a: 68;
+    --len: 144;
+    --s: 1.92;
   }
 
   .f24 {
-    --x: -0.23;
-    --y: -0.43;
-    --n: 0.93;
-    --len: 0.67;
-    --s: 1.5;
+    --x: 320;
+    --y: 181;
+    --a: 70;
+    --len: 183;
+    --s: 2.72;
   }
 }
 
-@media (max-width: 22.8125rem) {
+/* No wedge and no sparks below 320 px (there would be a few pixels of them) and with reduced motion on small
+   screens (static streaks would only sit behind the text). On wide screens they stay as a still picture. */
+@media (max-width: 19.9375rem), (max-width: 40rem) and (prefers-reduced-motion: reduce) {
   .hero-funken {
-    --fb: 40px;
-    --ox: 337px;
-    --oy: 176px;
-    --bx: calc(80vw - 246px);
-    --a0: 78.8;
-    --asp: 10.2;
-    --dmax: 195px;
-    --sk: 1.1;
-    --sg: 0.15;
-  }
-}
-
-@media (min-width: 22.875rem) and (max-width: 23.6875rem) {
-  .hero-funken {
-    --fb: 100px;
-    --ox: 320px;
-    --oy: 190px;
-    --bx: 36px;
-    --a0: 68;
-    --asp: 15.2;
-    --dmax: 150px;
-    --sk: 1.1;
-    --sg: 0.15;
-  }
-}
-
-@media (min-width: 23.75rem) and (max-width: 26.1875rem) {
-  .hero-funken {
-    --fb: 104px;
-    --ox: 304px;
-    --oy: 197px;
-    --bx: 47px;
-    --a0: 58;
-    --asp: 13;
-    --dmax: 178px;
-    --sk: 1.05;
-    --sg: 0.15;
-  }
-}
-
-@media (min-width: 26.25rem) and (max-width: 28.6875rem) {
-  .hero-funken {
-    --fb: 106px;
-    --oy: 190px;
-    --bx: 58px;
-    --a0: 62;
-    --asp: 17.7;
+    display: none;
   }
 }
 
@@ -1465,16 +1427,6 @@ legend {
   line-height: 1.02;
   letter-spacing: -0.035em;
   hyphens: manual;
-}
-
-/* Small screens: keep the heading at four lines, "unabhängig" and "erklärt" on lines of their own, as it breaks
-   up to 391 px. Without this, 392 px and wider fit "unabhängig erklärt" on one line, which leaves no white
-   space beside the heading for the sparks. 8.7em is between the width of the first line ("Feuerstahl,
-   Striker", 8.5em) and the whole last two words (8.8em). */
-@media (max-width: 40rem) {
-  .hero-titel {
-    max-width: 8.7em;
-  }
 }
 
 .hero-akzent {
