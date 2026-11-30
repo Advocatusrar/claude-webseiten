@@ -3,11 +3,13 @@
 // the two buttons. The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.") is gone without a trace,
 // and the heading starts where the hero padding ends. The subheading reads as one: larger or bolder than the intro,
 // far smaller than the heading, in the page font, and with WCAG AA contrast in both colour schemes. Title, meta
-// description and JSON-LD of the start page stay as they were (the title is a decision of its own).
+// description and JSON-LD of the start page stay as they were (the title is a decision of its own), and so does
+// everything below the hero: its sections, the two cards, the safety note, the target groups and the footer.
 // On small screens the spark wedge beside the heading leaves --wort free for its widest word, "vergleichen,": that
 // holds in every font the heading falls back to, no word is cut off or broken, and the subheading and the intro run
 // across the full width below the wedge. On wide screens the hero is laid out as before.
 import { expect, test, type Page } from '@playwright/test';
+import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE } from '../../src/site';
 import { SEITENNAME } from './hilfen';
 import { VERGROESSERUNGEN } from './schriftgroesse';
@@ -251,7 +253,78 @@ test.describe('Start page hero: wording and order', () => {
   });
 });
 
+/** What follows the hero on the start page (acceptance A5: unchanged by the new hero wording). */
+const UNTER_DEM_HERO = {
+  abschnitte: [
+    'Was dich hier erwartet',
+    'Sicherheit zuerst',
+    'Einstieg nach Zielgruppe',
+    'Themen',
+    'Rechner',
+    'Neueste Artikel',
+  ],
+  karten: [
+    {
+      titel: 'Was du hier findest',
+      punkte: [
+        'Grundlagenartikel mit Quellen und Stand-Datum',
+        'einen Vergleichstest, in dem ich selbst messe',
+        'zwei Rechner: Lebensdauer eines Stabs und Stabgröße nach Alter',
+      ],
+    },
+    {
+      titel: 'Was du hier nicht findest',
+      punkte: [
+        'Werbung, Affiliate-Links oder bezahlte Platzierungen',
+        'Tracker oder Cookies',
+        'erfundene Testergebnisse: Was ich nicht gemessen habe, steht nicht als Messwert da',
+      ],
+    },
+  ],
+  sicherheit:
+    'Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr und halte Wasser zum Löschen bereit. Kinder üben nur mit einem Erwachsenen.',
+  fussnote: 'Keine Werbung. Keine Tracker. Keine Cookies.',
+  fusslinks: ['Impressum', 'Datenschutz', 'llms.txt'],
+};
+
 test.describe('Start page: unchanged around the hero', () => {
+  test('the sections below the hero, their cards, the safety note and the footer are unchanged', async ({ page }) => {
+    await startseite(page);
+    const unten = await page.locator('section.hero').evaluate((hero) => {
+      const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      // Every h2 that comes after the hero in document order.
+      const abschnitte = [...document.querySelectorAll('h2')]
+        .filter((h) => hero.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)
+        .map(text);
+      const erwartung = document.getElementById('erwartung')?.closest('section');
+      const karten = [...(erwartung?.querySelectorAll('.karte') ?? [])].map((k) => ({
+        titel: text(k.querySelector('h3')),
+        punkte: [...k.querySelectorAll('li')].map(text),
+      }));
+      const box = document.getElementById('sicherheit-zuerst')?.closest('aside');
+      const zielgruppen = [
+        ...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('h3') ?? []),
+      ].map(text);
+      const fuss = document.querySelector('footer');
+      return {
+        naechstes: hero.nextElementSibling?.querySelector(':scope > section')?.getAttribute('aria-labelledby') ?? null,
+        abschnitte,
+        karten,
+        sicherheit: text(box?.querySelector('p')),
+        zielgruppen,
+        fuss: text(fuss),
+        fusslinks: [...(fuss?.querySelectorAll('a') ?? [])].map(text),
+      };
+    });
+    expect(unten.naechstes, 'the section right after the hero').toBe('erwartung');
+    expect(unten.abschnitte).toEqual(UNTER_DEM_HERO.abschnitte);
+    expect(unten.karten).toEqual(UNTER_DEM_HERO.karten);
+    expect(unten.sicherheit).toBe(UNTER_DEM_HERO.sicherheit);
+    expect(unten.zielgruppen).toEqual(ZIELGRUPPEN_IDS.map((z) => ZIELGRUPPEN[z].name));
+    expect(unten.fuss).toContain(UNTER_DEM_HERO.fussnote);
+    expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO.fusslinks));
+  });
+
   test('claim, title, meta description and JSON-LD stay as they were', async ({ page }) => {
     expect(SITE.claim).toBe(CLAIM);
     await startseite(page);
