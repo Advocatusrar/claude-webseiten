@@ -1,15 +1,25 @@
 // Sparks in the start page hero. They are decoration: hidden from assistive technology and never in the way of a
 // click on the hero buttons, and only transform and opacity are animated.
+// The hero holds, top to bottom: the heading, the subheading (.hero-unter), the intro (.hero-lead) and the buttons.
 // Wide screens (above 40rem = 640 px): 36 sparks whose source sits at the horizontal centre of the hero; with
-// prefers-reduced-motion: reduce they are a still picture.
+// prefers-reduced-motion: reduce they are a still picture. Moving or still, no visible spark crosses a text line of the
+// heading, of the subheading or of the intro, or a button, and none is cut off by the edge of the hero; this holds
+// from just above 40rem to 1920 px (both sides of each switch of the spark placement, 37.5em and 56em of hero width),
+// with larger type (moving and still), and with each fallback font forced on all text of the hero. As before,
+// the visible sparks sit beside or behind the text block (some of them at the height of the text, above the bottom of
+// the buttons), not only below it, at every wide width checked, and the flying ones also with larger type. Where no
+// spark is shown (forced colours, small screens), the hero keeps no room for them below the buttons.
 // Mobile widths (320 px up to 40rem): 24 sparks fly up in a slanted free wedge beside the heading, up to the height of
 // its first line (above the middle of it). At no moment of their flight does a visible spark (opacity above 0.05),
-// tail included, cross a text line of the heading (the white space beside short lines is free) or the kicker line
-// above it, none leaves the box of the graphic (no cut edge), and the graphic keeps clear of the hero buttons. This is
-// measured on the heading as it is rendered, whatever font the system provides, and checked once more on the pixels:
-// while the sparks fly, nothing of them is painted on a word of the heading.
+// tail included, cross a text line of the heading (the white space beside short lines is free), the subheading, the
+// intro or the buttons below it (each as a whole box), none leaves the box of the graphic (no cut edge), and the
+// graphic keeps clear of the hero buttons. The same holds with larger type (browser font size 24 px, or a root font
+// size of 150 %). This is measured on the text as it is rendered, whatever font the system provides, again with
+// each fallback font of the heading forced, and checked once more on the pixels: while the sparks fly, nothing of
+// them is painted on a word of the heading, the subheading or the intro, or on a button.
 // No sparks are shown below 320 px, nor on mobile widths with prefers-reduced-motion: reduce.
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { VERGROESSERUNGEN } from './schriftgroesse';
 
 const GRAFIK = '.hero .hero-funken';
 const FUNKEN = `${GRAFIK} .funke`;
@@ -29,27 +39,48 @@ const ANZAHL = [
   { breite: 320, anzahl: 24 },
 ];
 const BREITEN = [360, 639, 641, 1280];
-/** Wide screens: just above 40rem and a common desktop width. */
-const DESKTOP = [641, 1280];
+/** Wide screens: just above 40rem, a tablet and a common desktop width. */
+const DESKTOP = [641, 1024, 1280];
+/**
+ * Wide screens for the flight and pixel checks: also a small tablet, 860 px (where the graphic of a hero below 56em
+ * reaches its largest width, 30rem, and the sparks rise highest beside the buttons), 960 px (where half the hero is
+ * 30rem) and a wide desktop, and both sides of 952 px, where the hero (17 px type) is 56em wide and the placement of
+ * the sparks switches (see global.css).
+ */
+const DESKTOP_FLUG = [641, 768, 860, 951, 952, 960, 1024, 1280, 1920];
 /** Mobile widths (320 px up to 40rem = 640 px): common phones plus the narrowest width and both ends of the range. */
 const MOBIL = [320, 360, 375, 390, 393, 412, 430, 639, 640];
 /** Below 320 px there are no sparks: a small phone width and the last pixel below the boundary. */
 const ZU_SCHMAL = [280, 319];
+/** Mobile widths for larger type and forced fallback fonts: the narrowest, two phones and the upper end. */
+const MOBIL_KURZ = [320, 360, 390, 640];
 
 type Bewegung = 'reduce' | 'no-preference';
 
-/** Opens the start page with the given motion preference and, if given, viewport width (height stays). */
-async function startseite(page: Page, bewegung: Bewegung, breite?: number) {
+/** Larger type, see schriftgroesse.ts. */
+type Groesser = (typeof VERGROESSERUNGEN)[number];
+
+/**
+ * Opens the start page with the given motion preference and, if given, viewport width (height stays), larger type
+ * and a font forced on the heading.
+ */
+async function startseite(page: Page, bewegung: Bewegung, breite?: number, groesser?: Groesser, schrift?: string) {
   if (breite !== undefined) {
     await page.setViewportSize({ width: breite, height: page.viewportSize()?.height ?? 800 });
   }
   await page.emulateMedia({ reducedMotion: bewegung });
+  await groesser?.einstellen(page);
   await page.goto('');
+  await groesser?.nachLaden?.(page);
+  if (schrift !== undefined) await page.addStyleTag({ content: `.hero-titel { font-family: '${schrift}' }` });
   await expect(page.locator(GRAFIK)).toHaveCount(1);
   await expect(page.locator(FUNKEN).first()).toBeAttached();
-  // Web fonts arriving late would reflow the hero between two snapshots.
+  // Web fonts arriving late would reflow the hero between two snapshots. After a forced font, also wait for the
+  // layout to be painted: the DevTools protocol reports the fonts of the last layout.
   await page.evaluate(async () => {
     await document.fonts.ready;
+    document.body.getBoundingClientRect();
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
   });
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(bewegung === 'reduce');
 }
@@ -333,28 +364,52 @@ const SICHTBAR_AB = 0.05;
 /** A box in viewport pixels. */
 type Kasten = { links: number; oben: number; rechts: number; unten: number };
 
-/** One period of every spark, measured against the heading, the kicker and the graphic as they are rendered. */
+/**
+ * Text below the heading that no visible spark may cross. "absatz": the box of the element as a whole (its full width,
+ * not only its text); "zeilen": its text lines (the glyph boxes of its words, joined per line; the white space beside
+ * a short line is free); "element": the box of every matching element. Selectors are matched inside the hero.
+ */
+type Ziel = { name: string; selector: string; art: 'absatz' | 'zeilen' | 'element' };
+
+/** Mobile widths: the graphic sits in the heading, so everything below it is kept clear as a whole box. */
+const ZIELE_MOBIL: Ziel[] = [
+  { name: 'the subheading', selector: '.hero-unter', art: 'absatz' },
+  { name: 'the intro', selector: '.hero-lead', art: 'absatz' },
+  { name: 'the buttons', selector: '.hero-knoepfe', art: 'absatz' },
+];
+
+/** Wide screens: the graphic sits beside and behind the text block, so the text lines and the buttons count. */
+const ZIELE_DESKTOP: Ziel[] = [
+  { name: 'the subheading', selector: '.hero-unter', art: 'zeilen' },
+  { name: 'the intro', selector: '.hero-lead', art: 'zeilen' },
+  { name: 'a button', selector: 'a.knopf', art: 'element' },
+];
+
+/** One period of every spark, measured against the heading, the text below it, the graphic and the hero as rendered. */
 type Flug = {
   /** Text lines of the heading, top to bottom: the glyph boxes (Range.getClientRects) of its words, joined per line. */
   zeilen: Kasten[];
   ueberschrift: Kasten;
-  /** The kicker paragraph above the heading, as a whole (its full width, not only its text). */
-  kicker: Kasten;
+  /** The boxes of every Ziel, by name. */
+  ziele: Record<string, Kasten[]>;
   grafik: Kasten;
+  hero: Kasten;
   /** Rendered sparks and how many of their samples were visible. */
   funken: number;
   sichtbareProben: number;
   /** A visible spark, tail included, overlapping a text line of the heading. */
   kreuzungen: string[];
-  /** A visible spark, tail included, overlapping the kicker. */
-  imKicker: string[];
+  /** A visible spark, tail included, overlapping the text below the heading (see Ziel). */
+  imText: string[];
   /** A visible spark reaching outside the box of the graphic. */
   ausserhalb: string[];
+  /** A visible spark reaching outside the hero, which clips it there. */
+  ausserhalbHero: string[];
   /** The outline mapped with getScreenCTM disagrees with getBoundingClientRect: the measurement is not valid. */
   messfehler: string[];
-  /** Smallest gap between a visible spark and a text line of the heading, and the kicker. */
+  /** Smallest gap between a visible spark and a text line of the heading, and the text below it. */
   abstand: { px: number; wo: string };
-  abstandKicker: { px: number; wo: string };
+  abstandText: { px: number; wo: string };
   /** The visible sample that reaches highest (smallest top edge of the spark). */
   hoechste: { oben: number; wo: string };
 };
@@ -362,49 +417,68 @@ type Flug = {
 /**
  * Pauses the spark animations and steps every spark through one period: progress 0 to 0.999 in SCHRITTE steps
  * (a positive delay counts as part of the period). At each step every visible spark is mapped to the screen as a
- * polygon along its outline, tail included, and compared with the text lines of the heading, the kicker and the
- * graphic box.
+ * polygon along its outline, tail included, and compared with the text lines of the heading, the text below it (the
+ * given Ziele), the graphic box and the hero. Without animations (reduced motion) every step shows the still picture.
  */
-function vermessen(page: Page): Promise<Flug> {
+function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
   return page.locator(GRAFIK).evaluate(
-    (svg, [schritte, sichtbarAb]) => {
+    (svg, [schritte, sichtbarAb, zielListe]) => {
       type K = { links: number; oben: number; rechts: number; unten: number };
       type P = [number, number];
       const kasten = (r: DOMRect): K => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
       const px = (n: number) => n.toFixed(1);
       const zahlen = (k: K) => [k.links, k.oben, k.rechts, k.unten].map(px).join(' ');
 
-      // Text lines of the heading: the glyph boxes of every word (no white space), joined per line.
-      const hero = svg.closest('.hero');
-      const h1 = hero?.querySelector('h1');
-      if (!h1) throw new Error('no h1 in the hero');
-      const kickerEl = hero?.querySelector('.hero-kicker');
-      if (!kickerEl) throw new Error('no kicker in the hero');
-      const woerter: DOMRect[] = [];
-      const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
-      for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
-        for (const wort of knoten.data.matchAll(/\S+/g)) {
-          const bereich = document.createRange();
-          bereich.setStart(knoten, wort.index);
-          bereich.setEnd(knoten, wort.index + wort[0].length);
-          for (const r of bereich.getClientRects()) if (r.width > 0 && r.height > 0) woerter.push(r);
+      /** Text lines of an element: the glyph boxes of every word (no white space), joined per line. */
+      const zeilenVon = (el: Element): K[] => {
+        const woerter: DOMRect[] = [];
+        const gang = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+          for (const wort of knoten.data.matchAll(/\S+/g)) {
+            const bereich = document.createRange();
+            bereich.setStart(knoten, wort.index);
+            bereich.setEnd(knoten, wort.index + wort[0].length);
+            for (const r of bereich.getClientRects()) if (r.width > 0 && r.height > 0) woerter.push(r);
+          }
         }
-      }
-      const zeilen: K[] = [];
-      for (const r of woerter.sort((a, b) => a.top - b.top)) {
-        const zeile = zeilen.find(
-          (z) => Math.min(z.unten, r.bottom) - Math.max(z.oben, r.top) > 0.5 * Math.min(z.unten - z.oben, r.height),
+        const liste: K[] = [];
+        for (const r of woerter.sort((a, b) => a.top - b.top)) {
+          const zeile = liste.find(
+            (z) => Math.min(z.unten, r.bottom) - Math.max(z.oben, r.top) > 0.5 * Math.min(z.unten - z.oben, r.height),
+          );
+          if (!zeile) liste.push(kasten(r));
+          else {
+            zeile.links = Math.min(zeile.links, r.left);
+            zeile.rechts = Math.max(zeile.rechts, r.right);
+            zeile.oben = Math.min(zeile.oben, r.top);
+            zeile.unten = Math.max(zeile.unten, r.bottom);
+          }
+        }
+        return liste;
+      };
+
+      const heroEl = svg.closest('.hero');
+      const h1 = heroEl?.querySelector('h1');
+      if (!heroEl || !h1) throw new Error('no h1 in the hero');
+      const zeilen = zeilenVon(h1);
+      // The text below the heading, as boxes per Ziel; a Ziel without a box would let the check pass on nothing.
+      const zielKaesten: Record<string, K[]> = {};
+      const textKaesten: { name: string; k: K }[] = [];
+      for (const ziel of zielListe) {
+        const elemente = [...heroEl.querySelectorAll(ziel.selector)];
+        const liste =
+          ziel.art === 'zeilen'
+            ? elemente.flatMap(zeilenVon)
+            : elemente.map((el) => kasten(el.getBoundingClientRect()));
+        const sichtbar = liste.filter((k) => k.rechts > k.links && k.unten > k.oben);
+        if (sichtbar.length === 0) throw new Error(`no box for ${ziel.name} (${ziel.selector}) in the hero`);
+        zielKaesten[ziel.name] = sichtbar;
+        sichtbar.forEach((k, i) =>
+          textKaesten.push({ name: sichtbar.length > 1 ? `${ziel.name} ${i + 1}` : ziel.name, k }),
         );
-        if (!zeile) zeilen.push(kasten(r));
-        else {
-          zeile.links = Math.min(zeile.links, r.left);
-          zeile.rechts = Math.max(zeile.rechts, r.right);
-          zeile.oben = Math.min(zeile.oben, r.top);
-          zeile.unten = Math.max(zeile.unten, r.bottom);
-        }
       }
-      const kicker = kasten(kickerEl.getBoundingClientRect());
       const grafik = kasten(svg.getBoundingClientRect());
+      const hero = kasten(heroEl.getBoundingClientRect());
 
       // Plane geometry: polygon against box.
       const ecken = (k: K): P[] => [
@@ -508,16 +582,18 @@ function vermessen(page: Page): Promise<Flug> {
       const flug = {
         zeilen,
         ueberschrift: kasten(h1.getBoundingClientRect()),
-        kicker,
+        ziele: zielKaesten,
         grafik,
+        hero,
         funken: daten.length,
         sichtbareProben: 0,
         kreuzungen: [] as string[],
-        imKicker: [] as string[],
+        imText: [] as string[],
         ausserhalb: [] as string[],
+        ausserhalbHero: [] as string[],
         messfehler: [] as string[],
         abstand: { px: Infinity, wo: '' },
-        abstandKicker: { px: Infinity, wo: '' },
+        abstandText: { px: Infinity, wo: '' },
         hoechste: { oben: Infinity, wo: '' },
       };
       // The first ten findings per list in full, then how many more there were and the most opaque of all.
@@ -540,7 +616,6 @@ function vermessen(page: Page): Promise<Flug> {
             deck *= Number(getComputedStyle(e).opacity);
           }
           if (deck <= sichtbarAb) continue;
-          flug.sichtbareProben++;
           const fortschrittFunke = d.animationen[0]?.effect?.getComputedTiming().progress;
           const wo =
             `${d.name} at ${fortschritt.toFixed(3)} of its period ` +
@@ -558,6 +633,9 @@ function vermessen(page: Page): Promise<Flug> {
             rechts: Math.max(...xs),
             unten: Math.max(...ys),
           };
+          // A spark mapped to (almost) a point is not painted: the graphic has no width (no wedge, large type).
+          if (huelle.rechts - huelle.links < 0.01 && huelle.unten - huelle.oben < 0.01) continue;
+          flug.sichtbareProben++;
 
           // Control of the mapping: the bounding box mapped the same way must give the browser's client rect.
           const bb = d.el.getBBox();
@@ -584,11 +662,12 @@ function vermessen(page: Page): Promise<Flug> {
             if (genau < flug.abstand.px) flug.abstand = { px: genau, wo: `${wo}, line ${i + 1}` };
           }
 
-          const untergrenzeKicker = grob(huelle, kicker);
-          if (untergrenzeKicker === 0 || untergrenzeKicker < flug.abstandKicker.px) {
-            const genau = luecke(punkte, kicker);
-            if (genau === 0) merke(flug.imKicker, `${wo} overlaps the kicker (${zahlen(kicker)})`, deck);
-            if (genau < flug.abstandKicker.px) flug.abstandKicker = { px: genau, wo };
+          for (const { name, k } of textKaesten) {
+            const untergrenze = grob(huelle, k);
+            if (untergrenze > 0 && untergrenze >= flug.abstandText.px) continue;
+            const genau = luecke(punkte, k);
+            if (genau === 0) merke(flug.imText, `${wo} overlaps ${name} (${zahlen(k)})`, deck);
+            if (genau < flug.abstandText.px) flug.abstandText = { px: genau, wo: `${wo}, ${name}` };
           }
 
           const raus = Math.max(
@@ -600,6 +679,15 @@ function vermessen(page: Page): Promise<Flug> {
           if (raus > 0.01)
             merke(flug.ausserhalb, `${wo} reaches ${px(raus)} px out of the graphic (${zahlen(huelle)})`, deck);
 
+          const rausHero = Math.max(
+            hero.links - huelle.links,
+            hero.oben - huelle.oben,
+            huelle.rechts - hero.rechts,
+            huelle.unten - hero.unten,
+          );
+          if (rausHero > 0.01)
+            merke(flug.ausserhalbHero, `${wo} reaches ${px(rausHero)} px out of the hero (${zahlen(huelle)})`, deck);
+
           if (huelle.oben < flug.hoechste.oben) flug.hoechste = { oben: huelle.oben, wo };
         }
       }
@@ -608,7 +696,7 @@ function vermessen(page: Page): Promise<Flug> {
       }
       return flug;
     },
-    [SCHRITTE, SICHTBAR_AB],
+    [SCHRITTE, SICHTBAR_AB, ziele] as const,
   );
 }
 
@@ -628,18 +716,20 @@ async function schriftDerUeberschrift(page: Page): Promise<string> {
   return [...namen].join(', ') || 'unknown';
 }
 
-/** Opens the start page at a mobile width and measures one period of every spark (and the font of the heading). */
-async function mobilerFlug(page: Page, breite: number, info: TestInfo): Promise<Flug & { schrift: string }> {
-  await startseite(page, 'no-preference', breite);
+/**
+ * Measures one period of every spark on the page as it is (see vermessen) and the font of the heading, notes the
+ * closest calls, and makes sure there was something to measure.
+ */
+async function fliegen(page: Page, ziele: Ziel[], info: TestInfo): Promise<Flug & { schrift: string }> {
   const schrift = await schriftDerUeberschrift(page);
-  const flug = await vermessen(page);
+  const flug = await vermessen(page, ziele);
   const ersteZeile = flug.zeilen[0];
   info.annotations.push(
     { type: 'font of the heading', description: schrift },
     { type: 'smallest gap to a heading line', description: `${flug.abstand.px.toFixed(2)} px, ${flug.abstand.wo}` },
     {
-      type: 'smallest gap to the kicker',
-      description: `${flug.abstandKicker.px.toFixed(2)} px, ${flug.abstandKicker.wo}`,
+      type: 'smallest gap to the text below the heading',
+      description: `${flug.abstandText.px.toFixed(2)} px, ${flug.abstandText.wo}`,
     },
     {
       type: 'highest visible spark',
@@ -657,6 +747,12 @@ async function mobilerFlug(page: Page, breite: number, info: TestInfo): Promise<
   return { ...flug, schrift };
 }
 
+/** Opens the start page at a mobile width and measures one period of every spark (and the font of the heading). */
+async function mobilerFlug(page: Page, breite: number, info: TestInfo): Promise<Flug & { schrift: string }> {
+  await startseite(page, 'no-preference', breite);
+  return fliegen(page, ZIELE_MOBIL, info);
+}
+
 test.describe('Hero sparks on mobile widths, every spark stepped through its whole flight', () => {
   for (const breite of MOBIL) {
     test(`no visible spark crosses a text line of the heading at ${breite} px width`, async ({ page }, info) => {
@@ -664,9 +760,11 @@ test.describe('Hero sparks on mobile widths, every spark stepped through its who
       expect(flug.kreuzungen, `font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
     });
 
-    test(`no visible spark crosses the kicker line above the heading at ${breite} px width`, async ({ page }, info) => {
+    test(`no visible spark crosses the subheading, the intro or the buttons at ${breite} px width`, async ({
+      page,
+    }, info) => {
       const flug = await mobilerFlug(page, breite, info);
-      expect(flug.imKicker, `font ${flug.schrift}; kicker ${JSON.stringify(flug.kicker)}`).toEqual([]);
+      expect(flug.imText, `font ${flug.schrift}; text below the heading ${JSON.stringify(flug.ziele)}`).toEqual([]);
     });
 
     test(`no visible spark leaves the graphic box at ${breite} px width`, async ({ page }, info) => {
@@ -689,49 +787,398 @@ test.describe('Hero sparks on mobile widths, every spark stepped through its who
   }
 });
 
+/** The wedge as laid out: the width of the heading, --wort in px and the width of the graphic. */
+function keil(page: Page) {
+  return page.locator('.hero h1').evaluate((h1) => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display: block; width: var(--wort); height: 0';
+    h1.append(probe);
+    const wort = probe.getBoundingClientRect().width;
+    probe.remove();
+    return {
+      ueberschrift: h1.clientWidth,
+      wort,
+      grafik: h1.querySelector('.hero-funken')?.getBoundingClientRect().width ?? -1,
+      wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+    };
+  });
+}
+
+for (const v of VERGROESSERUNGEN) {
+  test.describe(`Hero sparks on mobile widths with ${v.name}`, () => {
+    for (const breite of MOBIL_KURZ) {
+      test(`no visible spark crosses the text or leaves the graphic at ${breite} px width`, async ({ page }, info) => {
+        await startseite(page, 'no-preference', breite, v);
+        const lage = await keil(page);
+        info.annotations.push({ type: 'wedge', description: JSON.stringify(lage) });
+        expect(lage.wurzel, 'root font size').toBe(24);
+        if (lage.ueberschrift <= lage.wort) {
+          // Too narrow for the widest word beside a wedge: no wedge. An SVG of zero width renders nothing (its sparks
+          // still have client rects, unscaled), so the check is on the pixels: hiding the graphic changes none.
+          expect(lage.grafik, 'width of the graphic without a wedge').toBe(0);
+          const clip = await page.locator('.hero h1').boundingBox();
+          expect(clip, 'heading has a box').not.toBeNull();
+          await page
+            .locator('.hero-flaeche')
+            .evaluate((f) => f.getAnimations({ subtree: true }).forEach((a) => a.pause()));
+          const mit = await page.screenshot({ clip: clip! });
+          await page
+            .locator(GRAFIK)
+            .evaluate((svg) => (svg as SVGSVGElement).style.setProperty('visibility', 'hidden'));
+          const ohne = await page.screenshot({ clip: clip! });
+          expect(mit.equals(ohne), 'the heading looks the same with the graphic hidden').toBe(true);
+          return;
+        }
+        expect(lage.grafik, 'width of the graphic with a wedge').toBeGreaterThan(0);
+        const flug = await fliegen(page, ZIELE_MOBIL, info);
+        expect.soft(flug.kreuzungen, `font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+        expect.soft(flug.imText, `font ${flug.schrift}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+        expect(flug.ausserhalb, `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
+      });
+    }
+  });
+}
+
+/**
+ * Fonts the heading falls back to on other systems (the font list of the page is system-ui, then Roboto, Noto Sans,
+ * Helvetica Neue, Arial; on Linux system-ui and sans-serif are often DejaVu Sans, Arial is Liberation Sans) plus Inter
+ * (system-ui on the machine these tests were written on). Each is forced on the heading where it is installed.
+ */
+const RUECKFALL = ['DejaVu Sans', 'Liberation Sans', 'Roboto', 'Noto Sans', 'Inter'];
+
+test.describe('Hero sparks on mobile widths with each fallback font forced on the heading', () => {
+  for (const schrift of RUECKFALL) {
+    test(`in ${schrift} no visible spark crosses the text or leaves the graphic`, async ({ page }, info) => {
+      test.setTimeout(120_000);
+      for (const breite of MOBIL_KURZ) {
+        await test.step(`${breite} px width`, async () => {
+          await startseite(page, 'no-preference', breite, undefined, schrift);
+          const benutzt = await schriftDerUeberschrift(page);
+          test.skip(
+            !benutzt.split(', ').every((f) => f.startsWith(`${schrift} `)),
+            `${schrift} is not installed (${benutzt})`,
+          );
+          const flug = await fliegen(page, ZIELE_MOBIL, info);
+          expect.soft(flug.kreuzungen, `${breite} px; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+          expect.soft(flug.imText, `${breite} px; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+          expect.soft(flug.ausserhalb, `${breite} px; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
+        });
+      }
+    });
+  }
+});
+
+/** The lowest edge of the buttons of the hero (the bottom of the text block), in viewport pixels. */
+const knopfUnten = (flug: Flug) => Math.max(...flug.ziele['a button'].map((k) => k.unten));
+
+// Wide screens: the graphic sits beside and behind the text block (z-index -1, see global.css). Its place follows the
+// bottom of the hero, so a change in the height of the text above moves it against the heading. Moving (every spark
+// stepped through one period) and still (reduced motion), no visible spark may cross the text or be cut off.
+test.describe('Hero sparks on wide screens, every spark stepped through its whole flight', () => {
+  for (const bewegung of ['no-preference', 'reduce'] as const) {
+    for (const breite of DESKTOP_FLUG) {
+      // Acceptance A9: the graphic sits beside or behind the text block as before. On origin/main the visible sparks
+      // reached from below the buttons up to the heading (at 1280 px from 167 to 679 px, buttons ending at 635 px;
+      // at 641 px from 365 to 637 px, buttons ending at 598 px). A spark cloud only below the buttons does not sit
+      // beside or behind the text block. Checked at every wide width of the flight checks, so a range of widths
+      // where the sparks only sit below the buttons shows up as a whole.
+      test(`the visible sparks sit beside or behind the text block, as before, at ${breite} px width (${bewegung})`, async ({
+        page,
+      }, info) => {
+        await startseite(page, bewegung, breite);
+        const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        expect(
+          flug.hoechste.oben,
+          `highest visible spark: ${flug.hoechste.wo}; buttons end at ${knopfUnten(flug).toFixed(1)} px; ` +
+            `heading ${JSON.stringify(flug.ueberschrift)}; graphic ${JSON.stringify(flug.grafik)}`,
+        ).toBeLessThan(knopfUnten(flug));
+      });
+    }
+
+    for (const breite of DESKTOP_FLUG) {
+      test(`no visible spark crosses a text line of the heading at ${breite} px width (${bewegung})`, async ({
+        page,
+      }, info) => {
+        await startseite(page, bewegung, breite);
+        const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        expect(
+          flug.kreuzungen,
+          `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; lines ${JSON.stringify(flug.zeilen)}`,
+        ).toEqual([]);
+      });
+
+      test(`no visible spark crosses a text line of the subheading or the intro, or a button at ${breite} px width (${bewegung})`, async ({
+        page,
+      }, info) => {
+        await startseite(page, bewegung, breite);
+        const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        expect(
+          flug.imText,
+          `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; text below ${JSON.stringify(flug.ziele)}`,
+        ).toEqual([]);
+      });
+
+      test(`no visible spark is cut off by the edge of the hero or of the graphic at ${breite} px width (${bewegung})`, async ({
+        page,
+      }, info) => {
+        await startseite(page, bewegung, breite);
+        const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        expect
+          .soft(flug.ausserhalbHero, `hero ${JSON.stringify(flug.hero)}, graphic ${JSON.stringify(flug.grafik)}`)
+          .toEqual([]);
+        expect(flug.ausserhalb, `graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
+      });
+    }
+  }
+});
+
+/**
+ * Widths at which the hero has its wide-screen layout with larger type. With the browser font size of 24 px, 40rem is
+ * 960 px, so only wider viewports count (961 px is the first); with a root font size of 150 % media queries keep 16 px
+ * per rem. With either, the hero has 25.5 px type. It is 37.5em wide at 956.25 px and 56em wide at 1428 px, where the
+ * placement of the sparks switches (see global.css): both sides of each are checked, and a common laptop width.
+ */
+const DESKTOP_GROSS: Record<string, number[]> = {
+  'browser font size 24 px': [961, 1024, 1280, 1366, 1427, 1428, 1920],
+  'root font size 150 %': [641, 956, 957, 1024, 1280, 1366, 1427, 1428, 1920],
+};
+
+/** Control for larger type on wide screens: the type is larger, and the hero has its wide-screen layout. */
+async function grossUndBreit(page: Page) {
+  const lage = await page.locator(GRAFIK).evaluate((svg) => ({
+    wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+    position: getComputedStyle(svg).position,
+    schmal: matchMedia('(max-width: 40rem)').matches,
+  }));
+  // The graphic is positioned, not a float in the heading.
+  expect(lage, 'larger type and the wide-screen layout').toEqual({ wurzel: 24, position: 'absolute', schmal: false });
+}
+
+for (const v of VERGROESSERUNGEN) {
+  test.describe(`Hero sparks on wide screens with ${v.name}`, () => {
+    // Acceptance A9 with larger type: as before, the flying sparks sit beside or behind the text block, some of them
+    // above the bottom of the buttons. On origin/main they reached 209 to 556 px above it, at every width listed here
+    // (both ways of larger type, measured like below). The still picture is not checked here: on origin/main it ended
+    // 2 px below the buttons at 641 px with a root font size of 150 % and only 4 to 84 px above them elsewhere.
+    for (const breite of DESKTOP_GROSS[v.name]) {
+      test(`the flying sparks sit beside or behind the text block, as before, at ${breite} px width`, async ({
+        page,
+      }, info) => {
+        await startseite(page, 'no-preference', breite, v);
+        await grossUndBreit(page);
+        const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        expect(
+          flug.hoechste.oben,
+          `highest visible spark: ${flug.hoechste.wo}; buttons end at ${knopfUnten(flug).toFixed(1)} px; ` +
+            `heading ${JSON.stringify(flug.ueberschrift)}; graphic ${JSON.stringify(flug.grafik)}`,
+        ).toBeLessThan(knopfUnten(flug));
+      });
+    }
+
+    for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
+      (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
+    )) {
+      test(`no visible spark crosses the text or is cut off at ${breite} px width (${bewegung})`, async ({
+        page,
+      }, info) => {
+        await startseite(page, bewegung, breite, v);
+        await grossUndBreit(page);
+        const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        const text = `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
+        expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+        expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+        expect.soft(flug.ausserhalbHero, text).toEqual([]);
+        expect(flug.ausserhalb, text).toEqual([]);
+      });
+    }
+  });
+}
+
+/** The fonts the browser actually used for every text of the hero: heading, subheading, intro and buttons. */
+async function schriftenDesTexts(page: Page): Promise<string[]> {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+    const namen = new Set<string>();
+    for (const selector of ['.hero h1 .hero-wortlaut', '.hero h1 .hero-akzent', '.hero-unter', '.hero-lead', KNOEPFE]) {
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+      if (nodeIds.length === 0) throw new Error(`nothing matches ${selector}`);
+      for (const nodeId of nodeIds) {
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+        for (const f of fonts) namen.add(`${f.familyName} (${f.postScriptName})`);
+      }
+    }
+    return [...namen];
+  } finally {
+    await cdp.detach();
+  }
+}
+
+/**
+ * Wide screens in other fonts. The sparks fly beside the buttons and below the intro, and how far a line of the intro
+ * or of the heading reaches to the right depends on the font the system draws it with (the page asks for system-ui
+ * first). So each fallback font is forced on all text of the hero at once, the buttons included, on both sides of the
+ * switch of the spark placement, inside the range below it (768 and 860 px, where the sparks rise highest beside the
+ * buttons) and at common desktop widths, moving and still.
+ */
+const DESKTOP_SCHRIFT = [641, 768, 860, 951, 952, 1024, 1280, 1920];
+
+test.describe('Hero sparks on wide screens with each fallback font forced on the hero text', () => {
+  for (const schrift of RUECKFALL) {
+    for (const bewegung of ['no-preference', 'reduce'] as const) {
+      test(`in ${schrift} no visible spark crosses the text or is cut off (${bewegung})`, async ({ page }, info) => {
+        test.setTimeout(180_000);
+        for (const breite of DESKTOP_SCHRIFT) {
+          await test.step(`${breite} px width`, async () => {
+            await startseite(page, bewegung, breite);
+            await page.addStyleTag({
+              content: `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`,
+            });
+            await page.evaluate(async () => {
+              await document.fonts.ready;
+              document.body.getBoundingClientRect();
+              await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+            });
+            const benutzt = await schriftenDesTexts(page);
+            test.skip(
+              !benutzt.every((f) => f.startsWith(`${schrift} `)),
+              `${schrift} is not installed (${benutzt.join(', ')})`,
+            );
+            const flug = await fliegen(page, ZIELE_DESKTOP, info);
+            const text = `${breite} px; graphic ${JSON.stringify(flug.grafik)}`;
+            expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+            expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+            expect.soft(flug.ausserhalbHero, `${text}; hero ${JSON.stringify(flug.hero)}`).toEqual([]);
+            expect.soft(flug.ausserhalb, text).toEqual([]);
+          });
+        }
+      });
+    }
+  }
+});
+
+// Room for the sparks below the buttons only makes sense where sparks are shown. Without them the hero ends below
+// the buttons with its own padding (--space-7 and the slant), no empty band in between.
+test.describe('Hero without sparks keeps no room for them below the buttons', () => {
+  const faelle: { name: string; breite: number; bewegung: Bewegung; farben?: 'active' }[] = [
+    ...MOBIL_KURZ.flatMap((breite) =>
+      (['no-preference', 'reduce'] as const).map((bewegung) => ({
+        name: `${breite} px (${bewegung})`,
+        breite,
+        bewegung,
+      })),
+    ),
+    ...ZU_SCHMAL.map((breite) => ({ name: `${breite} px`, breite, bewegung: 'no-preference' as const })),
+    ...DESKTOP.map((breite) => ({
+      name: `${breite} px with forced colours`,
+      breite,
+      bewegung: 'no-preference' as const,
+      farben: 'active' as const,
+    })),
+    // The still picture of a hero below 56em keeps its own room below the buttons (see global.css).
+    ...[641, 951].map((breite) => ({
+      name: `${breite} px with forced colours (reduce)`,
+      breite,
+      bewegung: 'reduce' as const,
+      farben: 'active' as const,
+    })),
+  ];
+  for (const fall of faelle) {
+    test(`the hero ends with its own padding below the buttons at ${fall.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: fall.breite, height: 800 });
+      await page.emulateMedia({ reducedMotion: fall.bewegung, forcedColors: fall.farben ?? 'none' });
+      await page.goto('');
+      await page.evaluate(() => document.fonts.ready);
+      const lage = await page.locator('.hero').evaluate((hero) => {
+        const svg = hero.querySelector('.hero-funken')!;
+        const s = getComputedStyle(hero);
+        return {
+          farben: matchMedia('(forced-colors: active)').matches,
+          funken: svg.getBoundingClientRect().height > 0 && getComputedStyle(svg).display !== 'none',
+          // On small screens the graphic is in the heading; it only needs room below the buttons on wide screens.
+          schmal: matchMedia('(max-width: 40rem)').matches,
+          knopfUnten: Math.max(...[...hero.querySelectorAll('a.knopf')].map((k) => k.getBoundingClientRect().bottom)),
+          inhaltUnten: hero.querySelector('.hero-inhalt')!.getBoundingClientRect().bottom,
+          heroUnten: hero.getBoundingClientRect().bottom,
+          polsterUnten: parseFloat(s.paddingBottom),
+        };
+      });
+      const text = JSON.stringify(lage);
+      expect(lage.farben, 'forced colours').toBe(fall.farben === 'active');
+      // Control: the case is one without sparks below the buttons.
+      expect(lage.schmal || !lage.funken, `no sparks below the buttons; ${text}`).toBe(true);
+      expect(
+        lage.inhaltUnten - lage.knopfUnten,
+        `room below the buttons in the text block; ${text}`,
+      ).toBeLessThanOrEqual(0.5);
+      expect(lage.heroUnten - lage.knopfUnten, `buttons to the bottom of the hero; ${text}`).toBeCloseTo(
+        lage.polsterUnten,
+        0,
+      );
+    });
+  }
+});
+
 /** Screenshot rounds per width, a little apart, so that the sparks are caught at different points of their flight. */
 const RUNDEN = 5;
 /** A pixel counts as changed when one colour channel differs by more than this (of 255). */
 const PIXEL_TOLERANZ = 16;
 
-test.describe('Hero sparks on mobile widths, as painted while they fly', () => {
-  for (const breite of MOBIL) {
-    test(`no spark is painted on a word of the heading at ${breite} px width`, async ({ page }) => {
+test.describe('Hero sparks as painted while they fly', () => {
+  for (const breite of [...MOBIL, ...DESKTOP_FLUG]) {
+    test(`no spark is painted on a word of the heading, the subheading or the intro, or on a button at ${breite} px width`, async ({
+      page,
+    }) => {
       // Chromium once painted a copy of every animated streak at the origin of the drawing, on top of the heading,
-      // while the geometry of the sparks was right. So this compares pixels: the heading with the sparks flying
-      // against the same heading with the graphic hidden, inside the glyph boxes of its words. The background mesh
-      // is paused for both shots; the sparks keep flying.
+      // while the geometry of the sparks was right. So this compares pixels: the hero text with the sparks flying
+      // against the same text with the graphic hidden, inside the glyph boxes of the words of the heading, the
+      // subheading and the intro, and inside the buttons. The background mesh is paused for both shots; the sparks
+      // keep flying.
       await startseite(page, 'no-preference', breite);
       const lage = await page.locator(GRAFIK).evaluate((svg) => {
         const hero = svg.closest('.hero');
         const h1 = hero?.querySelector('h1');
         if (!hero || !h1) throw new Error('no hero heading');
         for (const a of hero.querySelector('.hero-flaeche')?.getAnimations({ subtree: true }) ?? []) a.pause();
+        const text = [h1, hero.querySelector('.hero-unter'), hero.querySelector('.hero-lead')];
+        const knoepfe = [...hero.querySelectorAll('a.knopf')];
+        if (text.some((el) => !el) || knoepfe.length === 0) throw new Error('hero text incomplete');
         const woerter: [number, number, number, number][] = [];
-        const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
-        for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
-          for (const wort of knoten.data.matchAll(/\S+/g)) {
-            const bereich = document.createRange();
-            bereich.setStart(knoten, wort.index);
-            bereich.setEnd(knoten, wort.index + wort[0].length);
-            for (const r of bereich.getClientRects()) {
-              if (r.width > 0 && r.height > 0) woerter.push([r.left, r.top, r.right, r.bottom]);
+        const anzahl = { text: 0, knoepfe: knoepfe.length };
+        for (const el of text) {
+          const gang = document.createTreeWalker(el!, NodeFilter.SHOW_TEXT);
+          for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+            for (const wort of knoten.data.matchAll(/\S+/g)) {
+              const bereich = document.createRange();
+              bereich.setStart(knoten, wort.index);
+              bereich.setEnd(knoten, wort.index + wort[0].length);
+              for (const r of bereich.getClientRects()) {
+                if (r.width > 0 && r.height > 0) {
+                  woerter.push([r.left, r.top, r.right, r.bottom]);
+                  anzahl.text++;
+                }
+              }
             }
           }
         }
-        const r = h1.getBoundingClientRect();
-        const g = svg.getBoundingClientRect();
-        const links = Math.floor(Math.min(r.left, g.left));
-        const oben = Math.floor(Math.min(r.top, g.top));
-        const clip = {
-          x: links,
-          y: oben,
-          width: Math.ceil(Math.max(r.right, g.right)) - links,
-          height: Math.ceil(Math.max(r.bottom, g.bottom)) - oben,
-        };
-        return { woerter, clip, scrollY: window.scrollY };
+        for (const k of knoepfe) {
+          const r = k.getBoundingClientRect();
+          woerter.push([r.left, r.top, r.right, r.bottom]);
+        }
+        const kaesten = [h1, svg, ...text, ...knoepfe].map((el) => el!.getBoundingClientRect());
+        const links = Math.max(0, Math.floor(Math.min(...kaesten.map((r) => r.left))));
+        const oben = Math.max(0, Math.floor(Math.min(...kaesten.map((r) => r.top))));
+        const rechts = Math.min(window.innerWidth, Math.ceil(Math.max(...kaesten.map((r) => r.right))));
+        const unten = Math.min(window.innerHeight, Math.ceil(Math.max(...kaesten.map((r) => r.bottom))));
+        const clip = { x: links, y: oben, width: rechts - links, height: unten - oben };
+        const ganz = knoepfe.every((k) => k.getBoundingClientRect().bottom <= window.innerHeight);
+        return { woerter, anzahl, clip, ganz, scrollY: window.scrollY };
       });
-      expect(lage.woerter.length, 'words of the heading').toBeGreaterThan(0);
+      expect(lage.anzahl.text, 'words of the hero text').toBeGreaterThan(0);
+      expect(lage.anzahl.knoepfe, 'hero buttons').toBe(2);
+      expect(lage.ganz, 'the hero text fits in the viewport').toBe(true);
       expect(lage.scrollY, 'page is not scrolled').toBe(0);
 
       const dekoder = await page.context().newPage();
@@ -772,7 +1219,7 @@ test.describe('Hero sparks on mobile widths, as painted while they fly', () => {
                   ueberall++;
                   const px = clip.x + (x + 0.5) / massstab;
                   const py = clip.y + (y + 0.5) / massstab;
-                  if (woerter.some(([l, o, r, u]) => px >= l && px <= r && py >= o && py <= u)) {
+                  if (aufWort.length < 50 && woerter.some(([l, o, r, u]) => px >= l && px <= r && py >= o && py <= u)) {
                     aufWort.push(`${px.toFixed(1)},${py.toFixed(1)}`);
                   }
                 }
@@ -781,7 +1228,7 @@ test.describe('Hero sparks on mobile widths, as painted while they fly', () => {
             },
             [mit.toString('base64'), ohne.toString('base64'), lage.clip, lage.woerter, PIXEL_TOLERANZ] as const,
           );
-          expect(vergleich.aufWort, `round ${runde}: changed pixels on words of the heading`).toEqual([]);
+          expect(vergleich.aufWort, `round ${runde}: changed pixels on the hero text or a button`).toEqual([]);
           gemalt += vergleich.ueberall;
           await page.waitForTimeout(137);
         }

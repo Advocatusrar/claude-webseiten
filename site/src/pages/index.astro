@@ -33,7 +33,6 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
     <section class="hero" aria-labelledby="titel">
       <div class="hero-flaeche" aria-hidden="true"></div>
       <div class="container hero-inhalt">
-        <p class="hero-kicker">Unabhängig. Ohne Werbung. Mit Quellen.</p>
         <h1 id="titel" class="hero-titel">
           {/* Decoration, hidden from assistive technology. On small screens it is a float at the start of the heading and its shape
               cuts the free wedge out of the text block (see global.css); it adds no text to the heading. The wording sits in
@@ -155,13 +154,12 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
             </g>
           </svg>
           <span class="hero-wortlaut">
-            Feuerstahl, Striker und Zubehör: <span class="hero-akzent">unabhängig erklärt</span>
+            Feuerstahl vergleichen, auswählen, <span class="hero-akzent">verbessern</span>
           </span>
         </h1>
+        <p class="hero-unter">Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.</p>
         <p class="lead hero-lead">
-          {SITE.name} ist eine unabhängige, deutschsprachige Informationsquelle zu Feuerstahl (Ferrocerium-Stab),
-          Striker (Schaber) und der Verbindung zwischen beiden, etwa Shockcord oder Schnur. Ich teste die Produkte
-          selbst, trenne Herstellerangaben von eigenen Messwerten und belege Fakten mit Quellen und Datum.
+          Ich teste Feuerstahl, Striker und ihre Verbindung selbst und trenne Herstellerangaben von eigenen Messwerten.
         </p>
         <p class="hero-knoepfe">
           <a class="knopf" href={url(pfade.vergleichstest)}>
