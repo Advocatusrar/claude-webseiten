@@ -1145,10 +1145,10 @@ legend {
    usual fonts) plus the shape margin and the slant: the drawing is as wide as the bottom of the wedge can be
    while this much stays free for the text, at most 6.2em (4.65em tall). On narrower screens it shrinks along
    with the sparks, and below 320 px it is off, as the sparks would be a few pixels.
-   Per spark (f1 to f24): --x and --y place its head at the start, --a is the flight angle in degrees above the
-   horizontal, --len the flight and --fall the sideways bend of the heavy ones (all in drawing units), --s its
-   size. The streaks are stretched 2.6 times along their length, and the animations work in that stretched frame:
-   --d and --sag convert the units. Reduced motion: no sparks here, the graphic is hidden. */
+   Per spark (f1 to f24, rules on its group): --x and --y place its head at the start, --a is the flight angle in
+   degrees above the horizontal, --len the flight and --fall the sideways bend of the heavy ones (all in drawing
+   units), --s its size. The streaks are stretched 2.6 times along their length, and the animations work in that
+   stretched frame: --d and --sag convert the units. Reduced motion: no sparks here, the graphic is hidden. */
 @media (max-width: 40rem) {
   /* The heading holds the 4.65em tall wedge even when its text is shorter, so the intro never wraps round it. */
   .hero-titel {
@@ -1173,21 +1173,23 @@ legend {
     display: none;
   }
 
+  /* The group of a spark places it: head at (--x, --y), pointing up at --a degrees, stretched 2.6 times along its
+     length. The streak inside only animates (an animated element with translate, rotate and scale of its own
+     leaves a ghost copy of itself at the origin of the drawing while the animation runs in Chromium). */
   .hero-funken > g {
-    transform: none;
+    transform: translate(calc(var(--x) * 1px - 1.7px), calc(var(--y) * 1px)) rotate(calc(var(--a) * -1deg))
+      scale(calc(var(--s) * 2.6), var(--s));
+    transform-origin: 1.7px 0;
   }
 
   .hero-funken .funke {
     transform-box: fill-box;
     transform-origin: 100% 50%;
-    translate: calc(var(--x) * 1px - 1.7px) calc(var(--y) * 1px);
-    rotate: calc(var(--a) * -1deg);
-    scale: calc(var(--s) * 2.6) var(--s);
     --d: calc(var(--len) / (var(--s) * 2.6) * 1px);
     --sag: calc(var(--fall, 0) / var(--s) * 1px);
   }
 
-  .f1 {
+  g:has(> .f1) {
     --x: 324;
     --y: 177;
     --a: 72;
@@ -1195,7 +1197,7 @@ legend {
     --s: 2.4;
   }
 
-  .f2 {
+  g:has(> .f2) {
     --x: 314;
     --y: 193;
     --a: 67;
@@ -1204,7 +1206,7 @@ legend {
     --fall: 12;
   }
 
-  .f3 {
+  g:has(> .f3) {
     --x: 330;
     --y: 199;
     --a: 71;
@@ -1213,7 +1215,7 @@ legend {
     --fall: 13;
   }
 
-  .f4 {
+  g:has(> .f4) {
     --x: 346;
     --y: 208;
     --a: 82;
@@ -1221,7 +1223,7 @@ legend {
     --s: 2.24;
   }
 
-  .f5 {
+  g:has(> .f5) {
     --x: 361;
     --y: 195;
     --a: 81;
@@ -1229,7 +1231,7 @@ legend {
     --s: 1.92;
   }
 
-  .f6 {
+  g:has(> .f6) {
     --x: 351;
     --y: 164;
     --a: 81;
@@ -1237,7 +1239,7 @@ legend {
     --s: 1.92;
   }
 
-  .f7 {
+  g:has(> .f7) {
     --x: 336;
     --y: 181;
     --a: 78;
@@ -1246,7 +1248,7 @@ legend {
     --fall: 13;
   }
 
-  .f8 {
+  g:has(> .f8) {
     --x: 354;
     --y: 161;
     --a: 73;
@@ -1255,7 +1257,7 @@ legend {
     --fall: 8;
   }
 
-  .f9 {
+  g:has(> .f9) {
     --x: 318;
     --y: 198;
     --a: 70;
@@ -1263,7 +1265,7 @@ legend {
     --s: 2.24;
   }
 
-  .f10 {
+  g:has(> .f10) {
     --x: 331;
     --y: 155;
     --a: 69;
@@ -1271,7 +1273,7 @@ legend {
     --s: 3.68;
   }
 
-  .f11 {
+  g:has(> .f11) {
     --x: 314;
     --y: 220;
     --a: 65;
@@ -1279,7 +1281,7 @@ legend {
     --s: 1.92;
   }
 
-  .f12 {
+  g:has(> .f12) {
     --x: 344;
     --y: 145;
     --a: 73;
@@ -1288,7 +1290,7 @@ legend {
     --fall: 11;
   }
 
-  .f13 {
+  g:has(> .f13) {
     --x: 328;
     --y: 204;
     --a: 72;
@@ -1296,7 +1298,7 @@ legend {
     --s: 1.92;
   }
 
-  .f14 {
+  g:has(> .f14) {
     --x: 346;
     --y: 163;
     --a: 71;
@@ -1304,7 +1306,7 @@ legend {
     --s: 3.04;
   }
 
-  .f15 {
+  g:has(> .f15) {
     --x: 340;
     --y: 164;
     --a: 70;
@@ -1312,7 +1314,7 @@ legend {
     --s: 2.24;
   }
 
-  .f16 {
+  g:has(> .f16) {
     --x: 332;
     --y: 180;
     --a: 76;
@@ -1321,7 +1323,7 @@ legend {
     --fall: 14;
   }
 
-  .f17 {
+  g:has(> .f17) {
     --x: 355;
     --y: 217;
     --a: 82;
@@ -1329,7 +1331,7 @@ legend {
     --s: 1.92;
   }
 
-  .f18 {
+  g:has(> .f18) {
     --x: 331;
     --y: 192;
     --a: 80;
@@ -1338,7 +1340,7 @@ legend {
     --fall: 14;
   }
 
-  .f19 {
+  g:has(> .f19) {
     --x: 331;
     --y: 172;
     --a: 69;
@@ -1346,7 +1348,7 @@ legend {
     --s: 2.24;
   }
 
-  .f20 {
+  g:has(> .f20) {
     --x: 338;
     --y: 196;
     --a: 75;
@@ -1354,7 +1356,7 @@ legend {
     --s: 1.92;
   }
 
-  .f21 {
+  g:has(> .f21) {
     --x: 347;
     --y: 159;
     --a: 77;
@@ -1363,7 +1365,7 @@ legend {
     --fall: 11;
   }
 
-  .f22 {
+  g:has(> .f22) {
     --x: 357;
     --y: 161;
     --a: 75;
@@ -1371,7 +1373,7 @@ legend {
     --s: 2.56;
   }
 
-  .f23 {
+  g:has(> .f23) {
     --x: 336;
     --y: 196;
     --a: 68;
@@ -1379,7 +1381,7 @@ legend {
     --s: 1.92;
   }
 
-  .f24 {
+  g:has(> .f24) {
     --x: 320;
     --y: 181;
     --a: 70;
