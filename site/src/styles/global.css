@@ -1082,8 +1082,8 @@ legend {
 /* Wide screens (above 40rem): the spark graphic sits at the bottom of the hero, and .hero-inhalt keeps room for it
    under the buttons (--hero-unten). --funken-breite is the width of the graphic (a percentage of the hero, which is as
    wide as the page). Small screens do not need that room: the sparks fly in a wedge beside the heading (see further
-   down). From 37.5em of hero width on, the sparks rise beside the buttons instead, see below the graphic; the room
-   below the buttons alone is left for large type on narrower heroes. */
+   down). The rules below the graphic let the sparks rise beside the buttons instead; the room below the buttons alone
+   is left for the still picture of a hero narrower than 37.5em (large type). */
 .hero {
   --funken-breite: min(50%, 30rem);
   --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
@@ -1141,8 +1141,9 @@ legend {
    --reichweite scales how far the sparks fly (the --d and --sag of the keyframes): half of the drawing's height is
    enough here, so they stay in the lower part of the graphic, which is the room .hero-inhalt reserves below the
    buttons (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall drawing).
-   The upper part of the graphic is empty and may lie over the text. This is what is left for a hero narrower than
-   37.5em (large type, e.g. a root font size of 150 % at 641 px); wider heroes rise beside the buttons, see below. */
+   The upper part of the graphic is empty and may lie over the text. This is what is left for the still picture of a
+   hero narrower than 37.5em (large type, e.g. a root font size of 150 % at 641 px); otherwise the sparks rise beside
+   the buttons, see below. */
 .hero-funken {
   position: absolute;
   z-index: -1;
@@ -1222,6 +1223,42 @@ legend {
 
     .hero-funken {
       left: max(calc(50% - 0.2 * var(--funken-breite)), calc(var(--gutter) + 24rem));
+    }
+  }
+}
+
+/* Hero narrower than 37.5em on a wide screen (only with large type, e.g. a root font size of 150 % from 641 to
+   956 px), moving sparks: the buttons take up most of the width, so placed as above the left sparks would cross
+   them. As above, the sparks fly their whole way (f6 0.7 of it), but the graphic is placed against the right end
+   of the buttons (gutter plus 23rem at most, see above):
+   - Its left part up to 0.35 of its width lies left of that end. The sparks there rise to 0.51 of the graphic width
+     above its bottom (f6, the steepest); further right they rise to 0.73 of it (f30, at 0.71 of the width).
+   - The lower edge of the buttons is 0.62 of the graphic width above its bottom, at least the --space-7 of hero
+     padding: so the left sparks pass below the buttons and the right ones rise above their lower edge beside them,
+     by 0.11 of the graphic width, less than the height of the buttons.
+   - The graphic is at most as wide as fits between that end and the right edge of the hero (the visible sparks
+     reach to 0.94 of the width, a little room is left), at most 60 % of the hero, and its source stays at the
+     centre where that is further right.
+   The still picture keeps the room below the buttons (see .hero-funken). Measured at 641 to 956 px with a root
+   font size of 150 % in Inter, DejaVu Sans and Liberation Sans. */
+@media (width > 40rem) and (prefers-reduced-motion: no-preference) {
+  @container hero (width < 37.5em) {
+    .hero-inhalt,
+    .hero-funken {
+      --funken-breite: min(60%, calc((100% - var(--gutter) - 23rem) / 0.62));
+    }
+
+    .hero-inhalt {
+      --hero-unten: max(0px, calc(var(--funken-breite) * 0.62 - var(--space-7)));
+    }
+
+    .hero-funken {
+      left: max(calc(50% - 0.2 * var(--funken-breite)), calc(var(--gutter) + 23rem - 0.35 * var(--funken-breite)));
+      --reichweite: 1;
+    }
+
+    .hero-funken .f6 {
+      --reichweite: 0.7;
     }
   }
 }
