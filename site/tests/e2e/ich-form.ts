@@ -1,6 +1,7 @@
 // First-person rule (decision 4 in docs/zieldefinition.md, "Stil" in site/CLAUDE.md): the whole
 // site speaks as the operator ("ich", "mein", "mir"), never as "wir", "uns", "unser…" or
-// "Redaktion". Patterns and text extraction shared by tests/e2e/ich-form.spec.ts (every delivered
+// "Redaktion"; the English pages never as "we", "us", "our…" or "editorial team"
+// (docs/spec-englisch.md, item 9). Patterns and text extraction shared by tests/e2e/ich-form.spec.ts (every delivered
 // page) and tests/unit/ich-form.test.ts (the patterns with synthetic data). Pure functions only:
 // vitest imports this file, so it must not load Playwright (crawl.ts does).
 
@@ -39,6 +40,34 @@ export function fundstellen(text: string): string[] {
     const von = Math.max(0, m.index - 40);
     return `„${m[0]}“ in „${t.slice(von, m.index + m[0].length + 40).trim()}“`;
   });
+}
+
+/**
+ * The same rule for the English pages (docs/spec-englisch.md, item 9: first person of the operator,
+ * readers addressed as "you"): "we" (also in we're, we've, we'll), "us", "our", "ours", "ourselves"
+ * and "editorial team" (also staff, office, board; with a space or hyphen), each as a whole word in
+ * any case. Words that only contain these letters stay allowed: your, yours, hours, four, user,
+ * focus, status, web, week, editorial, editor.
+ */
+export const NICHT_ICH_FORM_EN = new RegExp(
+  '(?<![\\p{L}\\p{N}])(?:' +
+    ['we', 'us', 'our', 'ours', 'ourselves', 'editorial[\\s-]+(?:team|staff|office|board)s?'].join('|') +
+    ')(?![\\p{L}\\p{N}])',
+  'giu',
+);
+
+/**
+ * Every forbidden word of the English rule in a text, with context. "US" in capitals is the
+ * abbreviation of the United States (US standard, US dollar), not "us", and stays allowed.
+ */
+export function fundstellenEn(text: string): string[] {
+  const t = text.replace(UNSICHTBAR, '').replace(/\s+/g, ' ');
+  return [...t.matchAll(NICHT_ICH_FORM_EN)]
+    .filter((m) => m[0] !== 'US')
+    .map((m) => {
+      const von = Math.max(0, m.index - 40);
+      return `„${m[0]}“ in „${t.slice(von, m.index + m[0].length + 40).trim()}“`;
+    });
 }
 
 const BENANNT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', shy: '\u00ad' };
