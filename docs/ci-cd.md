@@ -107,10 +107,9 @@ einem Merge mit dem Merge-Commit (`curl -fsS <url>/version.txt`).
   gesetzt ist. Mit `CHECK_LIVE=1` (jedes Release-Image) muss sie da sein, sonst bricht der
   Build ab. Ein Release ohne echten Commit geht also nie durch.
 - `version.txt` steht in keiner Sitemap, wird nirgends verlinkt und braucht keine SEO.
-- **Caching:** nginx liefert sie zurzeit mit dem Standardwert
-  `Cache-Control: public, max-age=3600` aus (`site/docker/nginx.conf`). `curl` im
-  `deploy-check` cached nicht; ein Browser oder ein Zwischenspeicher kann bis zu einer
-  Stunde die alte Version zeigen.
+- **Caching:** nginx liefert sie mit `Cache-Control: no-cache` aus (`map $cache_control`
+  in `site/docker/nginx.conf`, wie die Seiten). Browser und Zwischenspeicher müssen also
+  bei jedem Abruf nachfragen und zeigen nach einem Deploy nie eine alte Version.
 
 ## Einmalige Einrichtung in GitHub
 
