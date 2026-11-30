@@ -39,3 +39,35 @@ test('caches fingerprinted assets for a long time and pages not', async ({ reque
   expect(a.headers()['cache-control']).toContain('immutable');
   expect((await request.get('')).headers()['cache-control']).toContain('no-cache');
 });
+
+// The image serves the commit it was built from (docs/ci-cd.md, "Version der ausgelieferten
+// Seite"). Expected commit: E2E_COMMIT, otherwise GITHUB_SHA, which GitHub sets in every job of
+// the run, so the job "Browser tests against the image" sees the github.sha the image got.
+const erwarteterCommit = process.env.E2E_COMMIT || process.env.GITHUB_SHA || '';
+
+test('serves the full commit of the image as /version.txt', async ({ request }) => {
+  const antwort = await request.get('version.txt');
+  expect(antwort.status()).toBe(200);
+  expect(antwort.headers()['content-type']).toMatch(/^text\/plain(;|$)/);
+  const inhalt = await antwort.text();
+  expect(inhalt).toMatch(/^[0-9a-f]{40}\n$/);
+  if (erwarteterCommit !== '') expect(inhalt).toBe(`${erwarteterCommit}\n`);
+});
+
+test('revalidates /version.txt on every request', async ({ request }) => {
+  const antwort = await request.get('version.txt');
+  expect(antwort.status()).toBe(200);
+  expect(antwort.headers()['cache-control']).toBe('no-cache');
+});
+
+test('lists /version.txt in no sitemap', async ({ request }) => {
+  const index = await (await request.get('sitemap-index.xml')).text();
+  const sitemaps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, adresse]) => new URL(adresse).pathname);
+  expect(sitemaps.length).toBeGreaterThan(0);
+  expect(index).not.toContain('version.txt');
+  for (const sitemap of sitemaps) {
+    const antwort = await request.get(sitemap);
+    expect(antwort.status(), sitemap).toBe(200);
+    expect(await antwort.text(), sitemap).not.toContain('version.txt');
+  }
+});

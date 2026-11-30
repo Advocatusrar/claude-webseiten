@@ -15,6 +15,8 @@
 //  (f) drafts (draft: true in src/content/blog) leave no trace: their slug appears in no file in dist
 //  (g) placeholders such as [Vorname Nachname], example.org or mailto:[ are hints; with
 //      CHECK_LIVE=1 (set by the GitHub Action for the deploy from main) they are errors
+//  (h) version.txt, if present, holds exactly the full commit (40 hex digits) and a line
+//      break, equal to GIT_COMMIT if that is set; with CHECK_LIVE=1 it must be present
 // Warnings only (exit code stays 0): skipped heading levels, hints from (b) and (g).
 // Exit code 1 on errors.
 
@@ -490,6 +492,26 @@ for (const datei of alle.filter((f) => /\.(html|md|txt|xml)$/.test(f))) {
   const liste = [...funde].slice(0, 6).join(', ') + (funde.size > 6 ? ', …' : '');
   if (LIVE) melde(datei, `Platzhalter vor dem Livegang ersetzen: ${liste}`);
   else hinweis(datei, `Platzhalter (vor dem Livegang ersetzen, mit CHECK_LIVE=1 ein Fehler): ${liste}`);
+}
+
+// (h) version.txt: written by the Docker build from GIT_COMMIT (the CI passes github.sha),
+//     absent in a local build. If present, exactly the full commit and a line break; with
+//     CHECK_LIVE=1 it must be present, so a release image always names its commit.
+const versionDatei = join(DIST, 'version.txt');
+const commit = process.env.GIT_COMMIT ?? '';
+if (existsSync(versionDatei)) {
+  const inhalt = readFileSync(versionDatei, 'utf8');
+  if (!/^[0-9a-f]{40}\n$/.test(inhalt)) {
+    const gezeigt = JSON.stringify(inhalt.slice(0, 60)) + (inhalt.length > 60 ? ' …' : '');
+    melde(
+      versionDatei,
+      `muss genau den vollen Commit (40 Zeichen 0-9a-f) und einen Zeilenumbruch enthalten, ist ${gezeigt}`,
+    );
+  } else if (commit !== '' && inhalt !== `${commit}\n`) {
+    melde(versionDatei, `enthält ${inhalt.trim()}, GIT_COMMIT ist ${JSON.stringify(commit.slice(0, 60))}`);
+  }
+} else if (LIVE) {
+  melde(versionDatei, 'fehlt (mit CHECK_LIVE=1 Pflicht: Docker-Build mit --build-arg GIT_COMMIT=<voller Commit>)');
 }
 
 // --- output ----------------------------------------------------------------------
