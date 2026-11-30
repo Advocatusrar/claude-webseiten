@@ -1081,8 +1081,8 @@ legend {
 
 /* Wide screens (above 40rem): the spark graphic sits at the bottom of the hero, and .hero-inhalt keeps room for it
    under the buttons (--hero-unten). --funken-breite is the width of the graphic (a percentage of the hero, which is as
-   wide as the page). Small screens do not need that room: the sparks fly in a wedge beside the heading (see further
-   down). The rules below the graphic let the sparks rise beside the buttons instead; the room below the buttons alone
+   wide as the page). Small screens do not need that room: the sparks fly up from the end of the last word of the heading (see
+   further down). The rules below the graphic let the sparks rise beside the buttons instead; the room below the buttons alone
    is left for the still picture of a hero narrower than 37.5em (large type). */
 .hero {
   --funken-breite: min(50%, 30rem);
@@ -1106,7 +1106,7 @@ legend {
 }
 
 /* The mesh sits behind the text (z-index -1 inside the hero, which is its own stacking context). On wide screens the
-   sparks do too; on small screens they take part in the text flow of the heading instead, see below. */
+   sparks do too; on small screens they are an item of a flex row with the last word of the heading instead, see below. */
 .hero-flaeche {
   position: absolute;
   inset: 0;
@@ -1137,7 +1137,7 @@ legend {
 }
 
 /* The graphic is the first child of the heading, but positioned against the hero (neither the heading nor
-   .hero-inhalt is positioned), at the bottom of it. On small screens it takes part in the text flow instead, see below.
+   .hero-inhalt is positioned), at the bottom of it. On small screens it is an item of a flex row beside the last word of the heading instead, see below.
    --reichweite scales how far the sparks fly (the --d and --sag of the keyframes): half of the drawing's height is
    enough here, so they stay in the lower part of the graphic, which is the room .hero-inhalt reserves below the
    buttons (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall drawing).
@@ -1263,26 +1263,39 @@ legend {
   }
 }
 
-/* Small screens (up to 40rem): the sparks fly in a free wedge beside the heading, narrow at the top and wide at
-   the bottom like the text block, which gets shorter towards the bottom.
-   The graphic itself cuts out that wedge. It is the first child of the h1 (decoration, aria-hidden, no text, so the
-   heading reads the same for screen readers and search engines), floats to the right and its shape-outside polygon
-   is the wedge. The text breaks along the slanted edge, whatever font it is set in, and a word that does not fit
-   beside the wedge moves down instead of crossing it. The sparks are placed in the same 400 x 300 drawing, inside
-   that polygon, and each has faded out before it reaches the edge, so no spark can touch a letter. Shape and
-   sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
-   Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
-   drawing. --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
+/* Small screens (up to 40rem): the sparks start right beside the end of the last word of the heading ("verbessern") and
+   fan out to the upper right over the free room beside the heading lines above it.
+   - The wedge is gone as a shape: .hero-titel::before is a plain float on the right that keeps every line of the heading
+     above the last one narrower than --wort (the width the widest word, "vergleichen,", needs), so each of the lines
+     above holds one word. It is as tall as these three lines (3em; the line height of the heading is 1.02).
+   - The last word sits in a flex row (.hero-akzent) of its own, below that float. The graphic is the other item of the
+     row and takes all the width the word leaves (flex: 1 1 0). So its left edge is the end of the word, in any font, and
+     its right edge is the right edge of the heading, with no script. It is as tall as four lines of the heading and
+     reaches up from the row by a negative top margin (so the row stays one line tall), up to the top of the heading.
+   - The graphic is stretched to that box (preserveAspectRatio="none"): its width is what the font leaves (60 to 195 px
+     at 320 to 430 px width in the four fonts measured, see the tests), its height is fixed, so the fan gets wider where
+     there is room. The sparks are placed in the same 400 x 300 drawing as on wide screens, in units of that box:
+     the foot of each streak (its tail end at the start) lies 22 to 115 units from the left edge and 250 to 284 units
+     from the top, the height of the last line, and the streak points up and to the right at 12 to 54 degrees (drawing
+     angle; on the screen the steeper ones are steeper the narrower the room is). Each spark has faded out before it
+     reaches the edge of the drawing, so none is cut off, and none flies higher than the top of the heading.
+   - The text above is kept clear by the geometry, not by a shape. The lines above the last one end a little right of the
+     end of the last word at most (up to 34 px in DejaVu Sans, 0.65em at the most in the fonts measured), and the steeper
+     a spark, the further right its foot lies: the path of every spark has passed 197 units from the left edge by the
+     time it reaches the bottom of the second line (155 units from the top), which is clear of that line even in the
+     narrowest room measured (60 px, DejaVu Sans at 320 px width). The browser tests step every spark through its
+     flight in each installed font to check this; below 320 px and with reduced motion the graphic is off.
+   Shared numbers: --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
    ("vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.75em in Inter, 5.42em in Liberation Sans, measured
    with the letter-spacing of the heading; DejaVu Sans is the widest of these, Roboto is not installed on the machine
-   used and was not measured; other fonts are not verified) plus the shape margin and the slant: the drawing is as wide as the
-   bottom of the wedge can be while this much stays free for the text, at most 6.2em (4.65em tall). On narrower
-   screens it shrinks along with the sparks, and below 320 px it is off, as the sparks would be a few pixels.
-   Where the heading is narrower than --wort there is no wedge (its width is 0), see .hero-wortlaut.
-   Per spark (f1 to f24, rules .b1 to .b24 on its group): --x and --y place its head at the start, --a is the flight angle in
-   degrees above the horizontal, --len the flight and --fall the sideways bend of the heavy ones (all in drawing
-   units), --s its size. The streaks are stretched 2.6 times along their length, and the animations work in that
-   stretched frame: --d and --sag convert the units. Reduced motion: no sparks here, the graphic is hidden. */
+   used and was not measured; other fonts are not verified) plus the float margin and some slack. Where the heading is
+   not wider than --wort there is no room beside the words: the float has no width and the graphic is off, see
+   .hero-wortlaut.
+   Per spark (b1 to b24 on its group): --x and --y place its head at the start, --a is the flight angle in degrees
+   above the horizontal, --len the flight and --fall the sideways bend of the heavy ones (all in drawing units), --s its
+   size, --dauer and --verzug its duration and phase (1.5 times those of the wide screens, so it flies slower). The
+   streaks are stretched 2.6 times along their length, and the animations work in that stretched frame: --d and --sag
+   convert the units. Reduced motion: no sparks here, the graphic is hidden. */
 @media (max-width: 40rem) {
   .hero {
     --hero-unten: 0px;
@@ -1292,33 +1305,41 @@ legend {
     --reichweite: 1;
   }
 
-  /* The heading holds the 4.65em tall wedge even when its text is shorter, so the intro never wraps round it.
-     It is also the size container for the query on .hero-wortlaut: a heading cannot query itself, and em in the
-     query is the em of the heading. (container-type is only set here: size and layout containment would make the
-     heading the containing block of the absolutely positioned graphic on wide screens.) */
+  /* The heading is the size container for the queries on it: a heading cannot query itself, and em in a query is the
+     em of the heading. (container-type is only set here: size and layout containment would make the heading the
+     containing block of the absolutely positioned graphic on wide screens.) */
   .hero-titel {
     display: flow-root;
     container-type: inline-size;
-    /* The width that has to stay free for the longest word of the heading ("vergleichen,", see above), plus the shape
-       margin and the slant. It depends on the wording of the heading: set it again on .hero-titel for another
+    /* The width that has to stay free for the longest word of the heading ("vergleichen,", see above), plus the float
+       margin and some slack. It depends on the wording of the heading: set it again on .hero-titel for another
        language or page, e.g. :lang(en) .hero-titel { --wort: ...em } for an English start page ("independently" is
        about 8.4em in DejaVu Sans Bold, measured for the old wording), and then see .hero-wortlaut. */
     --wort: 6.95em;
   }
 
+  /* The float that keeps the first three lines narrower than --wort. 0.2em of its width is the gap to the text. */
+  .hero-titel::before {
+    content: '';
+    float: right;
+    width: max(0px, calc(100% - var(--wort) + 0.2em));
+    height: 3em;
+  }
+
   /* How the wording wraps depends on whether the longest word fits at all:
      - Narrower than --wort (large type on a narrow screen: a browser font size of 24 px, text zoom, below 320 px):
-       there is no wedge (its width is 0) and the longest word may not fit on a line at all. overflow-wrap: normal
+       there is no float and the longest word may not fit on a line at all. overflow-wrap: normal
        would let it stick out of the heading, and .hero (overflow: clip) would cut it off. So such a word is
        hyphenated (the page is lang="de", and Chromium has German hyphenation patterns), and broken without a hyphen
        only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
-     - At least --wort wide: the wedge is there, and the word fits beside it by construction. A word that still does
-       not fit (a wider font than measured) moves below the wedge instead of being broken beside it.
+     - At least --wort wide: the float is there, and the word fits beside it by construction. A word that still does
+       not fit (a wider font than measured) moves down instead of being broken.
      The 6.95em in the query is --wort: a query cannot read a custom property, so keep both in step. The wider
      branch is limited to :lang(de) because the number belongs to the German wording. For another language, set
      --wort for it (see above) and add its own query with the matching number; until then it wraps like the
      narrow case, which never cuts anything off. Browsers without container queries do the same. */
   .hero-wortlaut {
+    display: block;
     overflow-wrap: break-word;
     hyphens: auto;
     hyphenate-limit-chars: 9 4 4;
@@ -1331,15 +1352,28 @@ legend {
     }
   }
 
+  /* The last word and the graphic share one row (see above). */
+  .hero-akzent {
+    display: flex;
+  }
+
   .hero-funken {
-    --k-oben: 370;
-    --k-unten: 264;
     position: static;
-    float: right;
-    width: clamp(0px, calc((100% - var(--wort)) * 400 / (400 - var(--k-unten))), 6.2em);
-    shape-outside: polygon(calc(var(--k-oben) / 4 * 1%) 0, 100% 0, 100% 100%, calc(var(--k-unten) / 4 * 1%) 100%);
-    shape-margin: 0.2em;
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: flex-end;
+    width: auto;
+    height: calc(4 * 1.02em);
+    margin-top: calc(-3 * 1.02em);
+    z-index: auto;
     opacity: 0.95;
+  }
+
+  /* No room beside the words: no sparks (the graphic would be a few pixels wide). */
+  @container (width <= 6.95em) {
+    .hero-funken {
+      display: none;
+    }
   }
 
   .funke-mehr {
@@ -1360,206 +1394,256 @@ legend {
     transform-origin: 100% 50%;
     --d: calc(var(--len) / (var(--s) * 2.6) * 1px);
     --sag: calc(var(--fall, 0) / var(--s) * 1px);
+    animation-duration: var(--dauer);
+    animation-delay: var(--verzug);
   }
 
   .hero-funken .b1 {
-    --x: 324;
-    --y: 177;
-    --a: 72;
-    --len: 163;
-    --s: 2.4;
+    --x: 164;
+    --y: 193;
+    --a: 49;
+    --len: 214;
+    --s: 2.16;
+    --dauer: 2.85s;
+    --verzug: -0.45s;
   }
 
   .hero-funken .b2 {
-    --x: 314;
-    --y: 193;
-    --a: 67;
-    --len: 150;
-    --s: 2.24;
+    --x: 102;
+    --y: 243;
+    --a: 29;
+    --len: 230;
+    --s: 2.02;
     --fall: 12;
+    --dauer: 2.25s;
+    --verzug: -1.5s;
   }
 
   .hero-funken .b3 {
-    --x: 330;
-    --y: 199;
-    --a: 71;
-    --len: 157;
-    --s: 2.24;
-    --fall: 13;
+    --x: 100;
+    --y: 213;
+    --a: 30;
+    --len: 306;
+    --s: 2.02;
+    --fall: 8;
+    --dauer: 3.3s;
+    --verzug: -2.4s;
   }
 
   .hero-funken .b4 {
-    --x: 346;
-    --y: 208;
-    --a: 82;
-    --len: 194;
-    --s: 2.24;
+    --x: 105;
+    --y: 245;
+    --a: 17;
+    --len: 244;
+    --s: 2.02;
+    --dauer: 2.55s;
+    --verzug: -0.9s;
   }
 
   .hero-funken .b5 {
-    --x: 361;
-    --y: 195;
-    --a: 81;
-    --len: 160;
-    --s: 1.92;
+    --x: 100;
+    --y: 231;
+    --a: 38;
+    --len: 318;
+    --s: 1.73;
+    --dauer: 1.95s;
+    --verzug: -1.35s;
   }
 
   .hero-funken .b6 {
-    --x: 351;
-    --y: 164;
-    --a: 81;
-    --len: 129;
-    --s: 1.92;
+    --x: 104;
+    --y: 230;
+    --a: 20;
+    --len: 246;
+    --s: 1.73;
+    --dauer: 3s;
+    --verzug: -1.95s;
   }
 
   .hero-funken .b7 {
-    --x: 336;
-    --y: 181;
-    --a: 78;
-    --len: 166;
-    --s: 2.72;
+    --x: 116;
+    --y: 214;
+    --a: 27;
+    --len: 280;
+    --s: 2.45;
     --fall: 13;
+    --dauer: 2.7s;
+    --verzug: -0.15s;
   }
 
   .hero-funken .b8 {
-    --x: 354;
-    --y: 161;
-    --a: 73;
-    --len: 103;
-    --s: 3.04;
-    --fall: 8;
+    --x: 123;
+    --y: 219;
+    --a: 33;
+    --len: 250;
+    --s: 2.74;
+    --fall: 9;
+    --dauer: 3.15s;
+    --verzug: -2.85s;
   }
 
   .hero-funken .b9 {
-    --x: 318;
-    --y: 198;
-    --a: 70;
-    --len: 194;
-    --s: 2.24;
+    --x: 119;
+    --y: 241;
+    --a: 22;
+    --len: 206;
+    --s: 2.02;
+    --dauer: 2.1s;
+    --verzug: -1.05s;
   }
 
   .hero-funken .b10 {
-    --x: 331;
-    --y: 155;
-    --a: 69;
-    --len: 133;
-    --s: 3.68;
+    --x: 200;
+    --y: 152;
+    --a: 51;
+    --len: 161;
+    --s: 3.31;
+    --dauer: 1.8s;
+    --verzug: -0.6s;
   }
 
   .hero-funken .b11 {
-    --x: 314;
-    --y: 220;
-    --a: 65;
-    --len: 183;
-    --s: 1.92;
+    --x: 131;
+    --y: 214;
+    --a: 42;
+    --len: 276;
+    --s: 1.73;
+    --dauer: 2.85s;
+    --verzug: -1.8s;
   }
 
   .hero-funken .b12 {
-    --x: 344;
-    --y: 145;
-    --a: 73;
-    --len: 138;
-    --s: 2.72;
+    --x: 149;
+    --y: 192;
+    --a: 38;
+    --len: 222;
+    --s: 2.45;
     --fall: 11;
+    --dauer: 2.4s;
+    --verzug: -0.3s;
   }
 
   .hero-funken .b13 {
-    --x: 328;
-    --y: 204;
-    --a: 72;
-    --len: 183;
-    --s: 1.92;
+    --x: 143;
+    --y: 212;
+    --a: 46;
+    --len: 255;
+    --s: 1.73;
+    --dauer: 3.3s;
+    --verzug: -1.65s;
   }
 
   .hero-funken .b14 {
-    --x: 346;
-    --y: 163;
-    --a: 71;
-    --len: 131;
-    --s: 3.04;
+    --x: 179;
+    --y: 178;
+    --a: 52;
+    --len: 196;
+    --s: 2.74;
+    --dauer: 2.25s;
+    --verzug: -1.2s;
   }
 
   .hero-funken .b15 {
-    --x: 340;
-    --y: 164;
-    --a: 70;
-    --len: 131;
-    --s: 2.24;
+    --x: 121;
+    --y: 231;
+    --a: 18;
+    --len: 205;
+    --s: 2.02;
+    --dauer: 2.55s;
+    --verzug: -2.25s;
   }
 
   .hero-funken .b16 {
-    --x: 332;
-    --y: 180;
-    --a: 76;
-    --len: 173;
-    --s: 2.24;
-    --fall: 14;
+    --x: 110;
+    --y: 229;
+    --a: 36;
+    --len: 250;
+    --s: 2.02;
+    --fall: 9;
+    --dauer: 3s;
+    --verzug: -0.75s;
   }
 
   .hero-funken .b17 {
-    --x: 355;
-    --y: 217;
-    --a: 82;
-    --len: 191;
-    --s: 1.92;
+    --x: 127;
+    --y: 230;
+    --a: 47;
+    --len: 269;
+    --s: 1.73;
+    --dauer: 1.95s;
+    --verzug: -1.5s;
   }
 
   .hero-funken .b18 {
-    --x: 331;
-    --y: 192;
-    --a: 80;
-    --len: 174;
-    --s: 2.56;
-    --fall: 14;
+    --x: 130;
+    --y: 240;
+    --a: 25;
+    --len: 228;
+    --s: 2.3;
+    --fall: 11;
+    --dauer: 3.15s;
+    --verzug: -0.45s;
   }
 
   .hero-funken .b19 {
-    --x: 331;
-    --y: 172;
-    --a: 69;
-    --len: 170;
-    --s: 2.24;
+    --x: 158;
+    --y: 193;
+    --a: 45;
+    --len: 251;
+    --s: 2.02;
+    --dauer: 1.8s;
+    --verzug: -0.9s;
   }
 
   .hero-funken .b20 {
-    --x: 338;
-    --y: 196;
-    --a: 75;
-    --len: 180;
-    --s: 1.92;
+    --x: 97;
+    --y: 258;
+    --a: 13;
+    --len: 228;
+    --s: 1.73;
+    --dauer: 2.7s;
+    --verzug: -2.1s;
   }
 
   .hero-funken .b21 {
-    --x: 347;
-    --y: 159;
-    --a: 77;
-    --len: 143;
-    --s: 2.4;
-    --fall: 11;
+    --x: 117;
+    --y: 224;
+    --a: 32;
+    --len: 231;
+    --s: 2.16;
+    --fall: 9;
+    --dauer: 2.4s;
+    --verzug: -2.7s;
   }
 
   .hero-funken .b22 {
-    --x: 357;
-    --y: 161;
-    --a: 75;
-    --len: 121;
-    --s: 2.56;
+    --x: 130;
+    --y: 228;
+    --a: 15;
+    --len: 201;
+    --s: 2.3;
+    --dauer: 3.3s;
+    --verzug: -1.35s;
   }
 
   .hero-funken .b23 {
-    --x: 336;
-    --y: 196;
-    --a: 68;
-    --len: 144;
-    --s: 1.92;
+    --x: 101;
+    --y: 252;
+    --a: 23;
+    --len: 273;
+    --s: 1.73;
+    --dauer: 2.1s;
+    --verzug: -1.8s;
   }
 
   .hero-funken .b24 {
-    --x: 320;
-    --y: 181;
-    --a: 70;
-    --len: 183;
-    --s: 2.72;
+    --x: 137;
+    --y: 212;
+    --a: 44;
+    --len: 262;
+    --s: 2.45;
+    --dauer: 2.85s;
+    --verzug: -0.08s;
   }
 }
 
@@ -1667,7 +1751,8 @@ legend {
      that the spark has faded out before it reaches the edge of the drawing (viewBox 400x300). That scaling
      is the one of the wide-screen picture: on small screens (max-width: 40rem) the group scales the streak
      differently (2.6 times along its length, see above), so --d and --sag are set again there, from --len,
-     --fall and --s, and the values of .f1 to .f24 below do not apply.
+     --fall and --s, and the values of .f1 to .f24 below do not apply. The durations and delays of .f1 to .f24 are
+     the ones of the wide screens only: on small screens --dauer and --verzug of the spark set them (slower).
      Only transform and opacity change, in separate animations so that each has its own easing: the
      flight is one pull (funkenflug or funkenspritzer), the fade is funkenblende, and a heavy spark adds
      a gravity drop (funkenfall, animation-composite: add) so that its path bends. */
