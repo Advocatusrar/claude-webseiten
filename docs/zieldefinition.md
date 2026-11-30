@@ -22,8 +22,9 @@ umschalten.
 - **Funken** umfasst Feuer, Feuerstahl und Zunder. Der Schwerpunkt der ersten Version
   liegt auf dem Vergleich von Feuerstahl-Sets.
 - **Stahl** behandelt Materialfragen wie die Härte und Kantenbeständigkeit von Strikern
-  und ihr Zusammenspiel mit Ferrocerium. Später kommen Messer als Striker und die
-  Eignung verschiedener Messerstähle für Outdoor-Anwendungen hinzu.
+  und ihr Zusammenspiel mit Ferrocerium. Später kommt ein Messervergleich hinzu: Messer
+  als Striker, schneidfreudige Messer und ihre Klingengeometrie, Messer passend zur
+  Anwendung sowie zähe Messerstähle und ihre Vorteile.
 
 Die Seite richtet sich an Outdoor-Begeisterte, Einsteiger, Linkshänder und Eltern nach
 meinem Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter
@@ -115,6 +116,7 @@ Legende: ✅ vorhanden · 🟡 teilweise · ❌ fehlt · ⚠️ Widerspruch zu b
 2. Datenmodell und Testmethodik für die Sets erweitern, Excel-Rohdaten übernehmen.
 3. Rangliste, dann Rechner für das Setup, dann Rechner für die Verbesserung des eigenen
    Sets, jeweils schrittweise.
+4. Später: Messervergleich, mit eigener Spezifikation.
 
 Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
 
