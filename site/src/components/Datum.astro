@@ -1,14 +1,13 @@
 ---
 // A date as <time>, written in the language of the page ("30. November 2026" or "30 November 2026").
 import { datumIso, datumText } from '../lib/format';
-import { spracheVon } from '../lib/sprache';
-import { ohneBasis } from '../lib/url';
+import { spracheVonUrl } from '../lib/sprache';
 
 interface Props {
   datum: Date | string;
 }
 const { datum } = Astro.props;
-const sprache = spracheVon(ohneBasis(Astro.url.pathname));
+const sprache = spracheVonUrl(Astro.url.pathname);
 ---
 
 <time datetime={datumIso(datum)}>{datumText(datum, sprache)}</time>

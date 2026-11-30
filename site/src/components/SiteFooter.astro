@@ -1,8 +1,8 @@
 ---
 // Site footer in the language of the page. Links only to pages that exist in that language.
-import { seitenPfad, SPRACHEN, spracheVon, type SeitenName } from '../lib/sprache';
+import { seitenPfad, SPRACHEN, spracheVonUrl, type SeitenName } from '../lib/sprache';
 import { UI } from '../lib/ui';
-import { ohneBasis, url } from '../lib/url';
+import { url } from '../lib/url';
 import Datum from './Datum.astro';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 const { stand } = Astro.props;
 const jahr = new Date().getFullYear();
-const sprache = spracheVon(ohneBasis(Astro.url.pathname));
+const sprache = spracheVonUrl(Astro.url.pathname);
 const ui = UI[sprache];
 const namen: SeitenName[] = ['impressum', 'datenschutz', 'llms'];
 const links = namen.flatMap((n) => {

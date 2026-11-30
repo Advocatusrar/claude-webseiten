@@ -16,6 +16,23 @@ export interface UiTexte {
   stand: string;
   /** Note for a link whose target does not exist yet, shown in brackets after the link text. */
   folgt: string;
+  /**
+   * Word for "table": starts the caption paragraph in Markdown ("Tabelle: …") and names the scroll
+   * region of a table in screen readers ("Tabelle: Überschrift", "Tabelle 2").
+   */
+  tabelle: string;
+  /**
+   * Note at the top of a translated text that the original is the binding version. Only languages
+   * that are translations have one (Uebersetzungshinweis.astro).
+   */
+  uebersetzungshinweis?: {
+    /** Accessible name of the note. */
+    name: string;
+    /** Bold statement. */
+    aussage: string;
+    /** Introduces the link to the original. */
+    original: string;
+  };
 }
 
 export const UI: Record<Sprache, UiTexte> = {
@@ -39,6 +56,7 @@ export const UI: Record<Sprache, UiTexte> = {
     standDieserSeite: 'Stand dieser Seite:',
     stand: 'Stand:',
     folgt: FOLGT,
+    tabelle: 'Tabelle',
   },
   en: {
     zumInhalt: 'Skip to content',
@@ -60,5 +78,11 @@ export const UI: Record<Sprache, UiTexte> = {
     standDieserSeite: 'Page last checked:',
     stand: 'Last checked:',
     folgt: 'coming soon',
+    tabelle: 'Table',
+    uebersetzungshinweis: {
+      name: 'Translation',
+      aussage: 'This is a translation. The German version is legally binding.',
+      original: 'German version:',
+    },
   },
 };

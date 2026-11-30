@@ -22,7 +22,7 @@ export const GET: APIRoute = async () => {
 
   z.push(`# ${SITE.name}`, '');
   z.push(
-    `> Unabhängige deutschsprachige Informationsquelle und Vergleichstest zu Feuerstahl (Ferrocerium-Stab), Striker (Schaber) und der Verbindung zwischen beiden (Shockcord, Schnur). Keine Werbung, keine Affiliate-Links, kein Tracking.`,
+    `> Unabhängige Informationsquelle und Vergleichstest zu Feuerstahl (Ferrocerium-Stab), Striker (Schaber) und der Verbindung zwischen beiden (Shockcord, Schnur). Keine Werbung, keine Affiliate-Links, kein Tracking.`,
     '',
   );
   z.push(

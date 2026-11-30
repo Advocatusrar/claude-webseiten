@@ -1,6 +1,9 @@
 ---
 // Note at the top of a translated legal text (docs/spec-englisch.md, item 6): the German version
 // is legally binding, with a link to it. The only link from an English page to a German one.
+// The wording comes from src/lib/ui.ts; German pages have none, so using it there fails the build.
+import { SPRACHEN, spracheVonUrl, STANDARDSPRACHE } from '../lib/sprache';
+import { UI } from '../lib/ui';
 import { url } from '../lib/url';
 
 interface Props {
@@ -10,12 +13,16 @@ interface Props {
   titel: string;
 }
 const { pfad, titel } = Astro.props;
+const hinweis = UI[spracheVonUrl(Astro.url.pathname)].uebersetzungshinweis;
+if (!hinweis) throw new Error(`${Astro.url.pathname}: no translation note defined for this language (src/lib/ui.ts)`);
+const original = SPRACHEN[STANDARDSPRACHE];
 ---
 
-<aside class="box box-hinweis" aria-label="Translation">
+<aside class="box box-hinweis" aria-label={hinweis.name}>
   <p>
-    <strong>This is a translation. The German version is legally binding.</strong> {'German version: '}
-    <a href={url(pfad)} hreflang="de" lang="de-DE">
+    <strong>{hinweis.aussage}</strong>
+    {` ${hinweis.original} `}
+    <a href={url(pfad)} hreflang={original.hreflang} lang={original.code}>
       {titel}
     </a>
   </p>

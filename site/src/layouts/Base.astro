@@ -1,7 +1,12 @@
 ---
 // Base layout. Interface (keep stable): title, description, jsonLd (object or array, optional).
 // Optional: type ('website' | 'article'), stand (Date of the last content check),
-// veroeffentlicht (publication date of an article), noindex.
+// veroeffentlicht (publication date of an article), noindex, gegenstueckNoindex.
+// A page with noindex has no hreflang alternates and no language switcher, and neither has its
+// counterpart: a page that is noindex in one language must not be named as an alternate in the
+// other. The counterpart's page cannot know that, so it passes gegenstueckNoindex (pages of a
+// pair decide it from the same content, e.g. whether a target group has articles in both languages).
+// The pair is then not mutual, but absent on both sides.
 // Extra <head> tags can be passed with slot="head".
 // Language, site name, og:locale and hreflang alternates follow from the path (src/lib/sprache.ts):
 // pages under /en/ are British English, all others German; alternates only for pages with a counterpart.
@@ -17,7 +22,7 @@ import {
   seitenpaar,
   SPRACH_IDS,
   SPRACHEN,
-  spracheVon,
+  spracheVonUrl,
   STANDARDSPRACHE,
 } from '../lib/sprache';
 import { UI } from '../lib/ui';
@@ -30,19 +35,31 @@ interface Props {
   stand?: Date;
   veroeffentlicht?: Date;
   noindex?: boolean;
+  /** True if the counterpart page in the other language is noindex: no hreflang, no switcher. */
+  gegenstueckNoindex?: boolean;
 }
 
-const { title, description, jsonLd, type = 'website', stand, veroeffentlicht, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  jsonLd,
+  type = 'website',
+  stand,
+  veroeffentlicht,
+  noindex = false,
+  gegenstueckNoindex = false,
+} = Astro.props;
 
 const pfad = Astro.url.pathname;
 const relativ = ohneBasis(pfad);
-const sprache = spracheVon(relativ);
+const sprache = spracheVonUrl(pfad);
 const info = SPRACHEN[sprache];
 const istStartseite = relativ === seitenPfad('start', sprache);
 const seitentitel = istStartseite ? title : `${title} | ${info.seite.name}`;
 const canonical = new URL(pfad, Astro.site).href;
-// hreflang alternates: every language version including this one, x-default on the German page.
-const paar = noindex ? undefined : seitenpaar(relativ);
+// hreflang alternates and language switcher: every language version including this one,
+// x-default on the German page. Only if neither page of the pair is noindex.
+const paar = noindex || gegenstueckNoindex ? undefined : seitenpaar(relativ);
 const andere = paar ? gegenstuecke(relativ) : [];
 ---
 
@@ -88,7 +105,7 @@ const andere = paar ? gegenstuecke(relativ) : [];
     <a class="skip-link" href="#inhalt">
       {UI[sprache].zumInhalt}
     </a>
-    <SiteHeader />
+    <SiteHeader paar={paar} />
     <main id="inhalt" tabindex="-1">
       <slot />
     </main>

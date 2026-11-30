@@ -12,6 +12,15 @@ function istDatei(pfad: string): boolean {
 }
 
 /**
+ * Path without leading slashes and, for pages, with a trailing slash; files such as llms.txt and
+ * the empty path (start page) stay as they are. No anchor handling: split it off first.
+ */
+export function pfadNormiert(pfad: string): string {
+  const teil = pfad.replace(/^\/+/, '');
+  return teil === '' || teil.endsWith('/') || istDatei(teil) ? teil : `${teil}/`;
+}
+
+/**
  * Internal path including the base path.
  * url('') -> '/'
  * url('blog') -> '/blog/'
@@ -20,11 +29,9 @@ function istDatei(pfad: string): boolean {
  */
 export function url(pfad = ''): string {
   const ankerPos = pfad.indexOf('#');
-  let teil = ankerPos >= 0 ? pfad.slice(0, ankerPos) : pfad;
+  const teil = ankerPos >= 0 ? pfad.slice(0, ankerPos) : pfad;
   const anker = ankerPos >= 0 ? pfad.slice(ankerPos) : '';
-  teil = teil.replace(/^\/+/, '');
-  if (teil && !teil.endsWith('/') && !istDatei(teil)) teil += '/';
-  return `${BASE}${teil}${anker}`;
+  return `${BASE}${pfadNormiert(teil)}${anker}`;
 }
 
 /** Absolute URL including domain, e.g. for canonical, JSON-LD and llms.txt. */

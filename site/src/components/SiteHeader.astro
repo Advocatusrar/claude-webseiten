@@ -1,18 +1,22 @@
 ---
-// Site header: name, language switcher (only on pages with a counterpart) and main navigation.
-// The navigation lists only pages that exist in the language of the page.
-import { seitenPfad, seitenpaar, SPRACHEN, spracheVon, type SeitenName } from '../lib/sprache';
+// Site header: name, language switcher (only if the layout passes a `paar`, see Base.astro) and
+// main navigation. The navigation lists only pages that exist in the language of the page.
+import { seitenPfad, SPRACHEN, spracheVonUrl, type SeitenName, type Sprache } from '../lib/sprache';
 import { UI } from '../lib/ui';
 import { ohneBasis, url } from '../lib/url';
 import Funke from './Funke.astro';
 import Sprachwahl from './Sprachwahl.astro';
 
+interface Props {
+  /** All language versions of this page for the switcher; none for pages without (indexable) counterpart. */
+  paar?: Record<Sprache, string>;
+}
+const { paar } = Astro.props;
 const aktuell = ohneBasis(Astro.url.pathname);
-const sprache = spracheVon(aktuell);
+const sprache = spracheVonUrl(Astro.url.pathname);
 const ui = UI[sprache];
 const name = SPRACHEN[sprache].seite.name;
 const start = seitenPfad('start', sprache) ?? '';
-const mitSprachwahl = seitenpaar(aktuell) !== undefined;
 
 const namen: SeitenName[] = ['start', 'vergleichstest', 'blog', 'kontakt'];
 const punkte = namen.flatMap((n) => {
@@ -30,13 +34,13 @@ function current(pfad: string): 'page' | 'true' | undefined {
 
 <header class="site-header">
   <div class="container">
-    {mitSprachwahl ? (
+    {paar ? (
       <div class="kopf-marke">
         <a class="site-name" href={url(start)}>
           <Funke />
           <span>{name}</span>
         </a>
-        <Sprachwahl />
+        <Sprachwahl paar={paar} />
       </div>
     ) : (
       <a class="site-name" href={url(start)}>

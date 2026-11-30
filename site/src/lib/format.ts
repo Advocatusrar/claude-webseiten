@@ -1,4 +1,5 @@
 // German formatting for dates and numbers, plus the English date. Used on the server and in client scripts.
+import type { Sprache } from './sprache';
 
 const datumFormat = new Intl.DateTimeFormat('de-DE', {
   day: 'numeric',
@@ -26,7 +27,7 @@ export function datumEnglisch(datum: Date | string): string {
 }
 
 /** Date as text in the language of the page: "22. Oktober 2026" or "22 October 2026". */
-export function datumText(datum: Date | string, sprache: 'de' | 'en'): string {
+export function datumText(datum: Date | string, sprache: Sprache): string {
   return sprache === 'en' ? datumEnglisch(datum) : datumDeutsch(datum);
 }
 

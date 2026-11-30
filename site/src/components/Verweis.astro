@@ -3,16 +3,20 @@
 // not published in this language yet, the link text stays as plain text with "(coming soon)",
 // like links to unwritten articles ("(Artikel folgt)", src/lib/verweise.ts). It becomes a link
 // as soon as the page gets its path in SEITEN.
-import { seitenPfad, spracheVon, type SeitenName } from '../lib/sprache';
+// A `class` (e.g. "knopf" for a button) is kept on the plain text too, so the layout does not jump
+// when the link appears. The text stays a non-interactive <span>, without role and not focusable;
+// "(coming soon)" is part of its visible text. global.css draws a "knopf" without target as a
+// dashed outline, so it does not look like a working button.
+import { seitenPfad, spracheVonUrl, type SeitenName } from '../lib/sprache';
 import { UI } from '../lib/ui';
-import { ohneBasis, url } from '../lib/url';
+import { url } from '../lib/url';
 
 interface Props {
   seite: SeitenName;
   class?: string;
 }
 const { seite, class: klasse } = Astro.props;
-const sprache = spracheVon(ohneBasis(Astro.url.pathname));
+const sprache = spracheVonUrl(Astro.url.pathname);
 const pfad = seitenPfad(seite, sprache);
 ---
 
@@ -21,7 +25,7 @@ const pfad = seitenPfad(seite, sprache);
     <slot />
   </a>
 ) : (
-  <span class="folgt">
+  <span class:list={['folgt', klasse]}>
     <slot /> ({UI[sprache].folgt})
   </span>
 )}

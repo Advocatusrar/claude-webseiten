@@ -57,7 +57,8 @@ Abschnitt „Englische Fassung“.
   nennen trotzdem nur veröffentlichte Artikel.
 - **Tabellen** in Markdown bekommen automatisch einen Scrollbereich, `scope="col"`
   und auf kleinen Bildschirmen eine gestapelte Darstellung. Einen Tabellentitel
-  setzt ein eigener Absatz direkt vor der Tabelle, der mit `Tabelle:` beginnt, z. B.
+  setzt ein eigener Absatz direkt vor der Tabelle, der mit `Tabelle:` beginnt (auf englischen Seiten
+  mit `Table:`), z. B.
   `Tabelle: Stabgrößen im Überblick`. Er wird zur `<caption>`. Ohne ihn heißt der
   Bereich nach der Zwischenüberschrift davor.
 - **Keine externen Ressourcen einbinden**: keine Web-Fonts, keine CDNs, keine
@@ -91,14 +92,31 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   Keine neuen Aussagen. Messwerte, Quellen und Daten bleiben unverändert.
 - **Fachbegriffe nur aus der Begriffsliste.** Fehlt ein Begriff, zuerst dort ergänzen.
 - **Ich-Form des Betreibers, Leser „you“.** Kein „we“.
+- **Typografie:** Anführungszeichen englisch, außen einfach (‘ ’), innen doppelt (“ ”); Apostroph
+  typografisch (’, „Hostinger’s“). Eigennamen bleiben, wie sie geschrieben werden („Let's Encrypt“).
+  Paragrafen und Artikel nach britischem Gebrauch: „Art. 6(1)(f) GDPR“, „Articles 15 to 21 GDPR“.
+  Deutsche Eigennamen (Behörden) bleiben im englischen Text unausgezeichnet: Eigennamen sind von der
+  Sprachauszeichnung ausgenommen (WCAG 3.1.2), und der Test erlaubt `lang="de"` in englischen Seiten
+  nur für Umschalter, Rechtshinweis und Zitate.
 - **Prüfung durch einen zweiten Agenten**, der den Text nicht geschrieben hat: gegen das
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
-- **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht in
-  `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`). Erst mit dem
-  Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie werden auf
-  englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
+- **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht für die
+  benannten Seiten (Start, Vergleichstest, Rechner, Blog-Übersicht, Kontakt, Impressum, Datenschutz,
+  `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
+  Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
+  werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
+  **Nicht abgedeckt:** Artikel und Zielgruppenseiten. Ihre Pfade entstehen aus den Content
+  Collections (ein Artikel pro Slug, eine Zielgruppenseite pro Zielgruppe) und stehen nicht in
+  `SEITEN`; `seitenpaar()` und `fehltInSprache()` kennen sie noch nicht. Sie brauchen in Teilschritt 3
+  einen eigenen Mechanismus, der ihre Paare aus den Collections ableitet (Zuordnung deutscher und
+  englischer Slug, englische Zielgruppen-IDs aus `ZIELGRUPPEN_EN`). Bis dahin gibt es für sie weder
+  Umschalter noch `hreflang`, und Links auf englische Artikel- oder Zielgruppenpfade gelten auf
+  englischen Seiten als „(coming soon)“.
+- **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
+  `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
+  übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
 - **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
   `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
   (`src/lib/labels.ts`). Sprache, Seitenname, `og:locale` und `hreflang` setzt `Base.astro`

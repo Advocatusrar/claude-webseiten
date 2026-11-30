@@ -7,11 +7,11 @@
 // there), and its sitemap option would write alternates for identical paths only. What is left,
 // the language from the path prefix, is one line here.
 import { SITE, SITE_EN } from '../site';
-import { pfade, pfadeEn } from './url';
+import { ohneBasis, pfade, pfadeEn, pfadNormiert } from './url';
 
 export type Sprache = 'de' | 'en';
 
-export const STANDARDSPRACHE: Sprache = 'de';
+export const STANDARDSPRACHE = 'de' satisfies Sprache;
 
 export interface SprachInfo {
   /** Value of <html lang>, e.g. 'de-DE'. */
@@ -53,7 +53,7 @@ export const SPRACHEN: Record<Sprache, SprachInfo> = {
 
 export const SPRACH_IDS = Object.keys(SPRACHEN) as Sprache[];
 
-/** Pages addressed by name in navigation, footer and links. Every page has a German path. */
+/** Pages addressed by name in navigation, footer and links. Every page has a path in the default language. */
 export type SeitenName =
   'start' | 'vergleichstest' | 'rechner' | 'blog' | 'kontakt' | 'impressum' | 'datenschutz' | 'llms';
 
@@ -63,7 +63,9 @@ export type SeitenName =
  * page here makes its switcher, hreflang alternates, navigation entry and every link to it on
  * English pages appear; until then links to it show "(coming soon)" or are left out.
  */
-export const SEITEN: Record<SeitenName, { de: string; en?: string }> = {
+export type SeitenPfade = Record<typeof STANDARDSPRACHE, string> & Partial<Record<Sprache, string>>;
+
+export const SEITEN: Record<SeitenName, SeitenPfade> = {
   start: { de: pfade.start, en: pfadeEn.start },
   vergleichstest: { de: pfade.vergleichstest },
   rechner: { de: pfade.rechner },
@@ -89,11 +91,14 @@ export function spracheVon(pfadOhneBasis: string): Sprache {
   return STANDARDSPRACHE;
 }
 
+/** Language of the page at `pathname` (as Astro.url.pathname, base path still included). */
+export function spracheVonUrl(pathname: string): Sprache {
+  return spracheVon(ohneBasis(pathname));
+}
+
 /** Path without anchor and with a trailing slash for pages (files such as llms.txt stay as they are). */
 function normiert(pfad: string): string {
-  const ohneAnker = pfad.replace(/#.*$/, '').replace(/^\/+/, '');
-  if (ohneAnker === '' || ohneAnker.endsWith('/') || /\.[a-z0-9]+$/i.test(ohneAnker)) return ohneAnker;
-  return `${ohneAnker}/`;
+  return pfadNormiert(pfad.replace(/#.*$/, ''));
 }
 
 /**

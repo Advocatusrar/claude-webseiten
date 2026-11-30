@@ -2,15 +2,15 @@
 // Visible breadcrumb trail. The last entry is the current page (not linked).
 // The matching JSON-LD comes from breadcrumbLd() in src/lib/jsonld.ts.
 import type { Krume } from '../lib/jsonld';
-import { spracheVon } from '../lib/sprache';
+import { spracheVonUrl } from '../lib/sprache';
 import { UI } from '../lib/ui';
-import { ohneBasis, url } from '../lib/url';
+import { url } from '../lib/url';
 
 interface Props {
   krumen: Krume[];
 }
 const { krumen } = Astro.props;
-const ui = UI[spracheVon(ohneBasis(Astro.url.pathname))];
+const ui = UI[spracheVonUrl(Astro.url.pathname)];
 ---
 
 <nav class="krumen" aria-label={ui.brotkrumen}>

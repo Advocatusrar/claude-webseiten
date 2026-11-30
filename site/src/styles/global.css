@@ -347,6 +347,11 @@ hr {
     padding-inline: var(--space-2);
     text-align: center;
   }
+
+  /* An odd count (the single "Basecamp" on English pages) spans the whole row instead of half of it. */
+  .site-nav li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Site name and language switcher side by side (only on pages with a counterpart). */
@@ -385,6 +390,13 @@ hr {
   color: var(--text);
   text-decoration: none;
   box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+/* Forced colours drop box-shadow: the active language gets a border instead, the others stay underlined. */
+@media (forced-colors: active) {
+  .sprachwahl a[aria-current] {
+    border-bottom: 3px solid CanvasText;
+  }
 }
 
 @media (max-width: 30rem) {
@@ -1076,6 +1088,16 @@ legend {
 .knopf:hover {
   color: var(--on-forest);
   filter: brightness(1.1);
+}
+
+/* A button whose target page is not published yet (Verweis.astro): same size, but a dashed outline
+   instead of the fill, muted text and no hover effect, so it does not look like a working button. */
+.knopf.folgt {
+  padding: calc(var(--space-2) - 2px) calc(var(--space-4) - 2px);
+  border: 2px dashed var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .abschnitt {
