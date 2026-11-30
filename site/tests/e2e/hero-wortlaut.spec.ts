@@ -133,19 +133,35 @@ test.describe('Start page hero: wording and order', () => {
   }
 
   test('the spark graphic stays decoration inside the heading and adds no text', async ({ page }) => {
+    // Where in the heading the graphic sits is up to the layout (since 30.11.2026 it follows the last word, so that the
+    // sparks start at its end); what counts is that there is exactly one, that it is hidden from assistive technology,
+    // cannot be focused and adds no text, and that the heading reads and is named exactly as approved.
     await startseite(page);
-    const grafik = page.locator('.hero h1 > svg.hero-funken');
+    await expect(page.locator('svg.hero-funken')).toHaveCount(1);
+    const grafik = page.locator('.hero h1 svg.hero-funken');
     await expect(grafik).toHaveCount(1);
     await expect(grafik).toHaveAttribute('aria-hidden', 'true');
     await expect(grafik).toHaveAttribute('focusable', 'false');
     const inhalt = await grafik.evaluate((svg) => ({
       text: svg.textContent ?? '',
       textElemente: [...svg.querySelectorAll('text, tspan, title, desc, foreignObject')].map((e) => e.localName),
-      erstes: svg.parentElement?.firstElementChild === svg,
+      tabindex: [svg, ...svg.querySelectorAll('*')].filter((e) => e.hasAttribute('tabindex')).map((e) => e.localName),
+      fokussierbar: [...svg.querySelectorAll('a, [href], [contenteditable]')].map((e) => e.localName),
     }));
     expect(inhalt.text.trim(), 'text inside the graphic').toBe('');
     expect(inhalt.textElemente).toEqual([]);
-    expect(inhalt.erstes, 'the graphic is the first child of the heading').toBe(true);
+    expect(inhalt.tabindex, 'elements of the graphic with a tabindex').toEqual([]);
+    expect(inhalt.fokussierbar, 'links or editable elements in the graphic').toEqual([]);
+    // Nothing in the graphic can take the focus from the keyboard either.
+    const fokus = await grafik.evaluate((svg) => {
+      const ziele = [svg, ...svg.querySelectorAll('*')] as (SVGElement & { focus(): void })[];
+      return ziele.filter((el) => (el.focus(), document.activeElement === el)).map((el) => el.localName);
+    });
+    expect(fokus, 'elements of the graphic that take the focus').toEqual([]);
+    const h1 = page.locator('.hero h1');
+    expect(normal(await h1.textContent())).toBe(UEBERSCHRIFT);
+    expect(normal(await h1.innerText())).toBe(UEBERSCHRIFT);
+    await expect(h1).toHaveAccessibleName(UEBERSCHRIFT);
     expect(normal(await page.locator('.hero h1 .hero-wortlaut').textContent())).toBe(UEBERSCHRIFT);
   });
 
@@ -653,13 +669,14 @@ test.describe('Start page heading: no word cut off or broken', () => {
   }
 });
 
-test.describe('Start page heading on small screens: the wedge leaves room for the widest word', () => {
-  test(`--wort and the container query agree and fit "${BREITESTES_WORT}" in every installed fallback font`, async ({
+test.describe('Start page heading on small screens: the float beside the upper lines leaves room for the widest word', () => {
+  test(`--wort and the container query agree, and the room beside the float fits "${BREITESTES_WORT}" in every installed fallback font`, async ({
     page,
   }, info) => {
     await startseite(page, 360);
     const css = await page.locator('.hero h1').evaluate((h1) => {
       const s = getComputedStyle(h1);
+      const em = parseFloat(s.fontSize);
       const abfragen: string[] = [];
       const gehe = (regeln: CSSRuleList) => {
         for (const r of regeln) {
@@ -670,11 +687,20 @@ test.describe('Start page heading on small screens: the wedge leaves room for th
         }
       };
       for (const blatt of document.styleSheets) gehe(blatt.cssRules);
-      const svg = h1.querySelector('.hero-funken')!;
+      // The room the upper lines of the heading really get beside the float, as laid out: a box that starts a block
+      // formatting context next to a float is narrowed to the room beside it (CSS 2.1, 9.5), so a probe of that kind
+      // at the top of the heading is as wide as that room, whatever the float is made of.
+      const probe = document.createElement('span');
+      probe.style.cssText = 'display: flow-root; height: 0; margin: 0; padding: 0; border: 0';
+      h1.prepend(probe);
+      const frei = probe.getBoundingClientRect().width;
+      probe.remove();
+      const innen = h1.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
       return {
         wort: s.getPropertyValue('--wort').trim(),
         abfragen,
-        rand: parseFloat(getComputedStyle(svg).shapeMargin) / parseFloat(s.fontSize),
+        frei: frei / em,
+        innen: innen / em,
       };
     });
     info.annotations.push({ type: 'css', description: JSON.stringify(css) });
@@ -745,13 +771,17 @@ test.describe('Start page heading on small screens: the wedge leaves room for th
       expect(sortiert[0][0], `widest word in ${schrift}: ${JSON.stringify(w)}`).toBe(BREITESTES_WORT);
       breitestes = Math.max(breitestes, sortiert[0][1]);
     }
-    // Beside the bottom of the wedge the text has --wort minus the shape margin: the widest word fits in every font.
+    // Control: at 360 px the float is there, so the upper lines are narrower than the heading.
+    expect(css.frei, `room beside the float in em; heading ${css.innen.toFixed(3)} em wide`).toBeLessThan(
+      css.innen - 0.01,
+    );
+    // Beside the float the upper lines have the room measured above: the widest word fits in every font.
     expect(
-      wortEm - css.rand,
-      `room beside the wedge in em; widest "${BREITESTES_WORT}" ${breitestes.toFixed(3)} em`,
+      css.frei,
+      `room beside the float in em; widest "${BREITESTES_WORT}" ${breitestes.toFixed(3)} em`,
     ).toBeGreaterThanOrEqual(breitestes);
-    // And --wort was measured for this word, not left over: at most 0.4em more than needed.
-    expect(wortEm - css.rand - breitestes, 'spare room beside the wedge in em').toBeLessThanOrEqual(0.4);
+    // And --wort was measured for this word, not left over: at most 0.4em more room than needed.
+    expect(css.frei - breitestes, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
   });
 
   for (const breite of MOBIL) {
