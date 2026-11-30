@@ -31,6 +31,10 @@ Datei: [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml).
   ab, ein unvollständiges Impressum geht nie online. Außerdem muss `SITE_URL` gesetzt
   sein, sonst bricht die Pipeline mit einer klaren Fehlermeldung ab, bevor das Image
   gebaut wird.
+- **Jedes Image nennt seinen Commit.** Die Pipeline gibt `github.sha` als Build-Argument
+  `GIT_COMMIT` ins Image; die Seite liefert ihn unter `/version.txt` aus (Abschnitt
+  „Version der ausgelieferten Seite“). Ein Release-Image ohne gültigen Commit bricht mit
+  `CHECK_LIVE=1` ab.
 - **Kein Start von Hand.** Auch der erste Start auf dem Server läuft über die Pipeline:
   `DEPLOY_ENABLED` und die Freigabe des Environments `production` in GitHub. `deploy.sh`
   prüft den Zustand und rollt bei Fehlern zurück.
@@ -69,7 +73,7 @@ Browsertests lokal brauchen einmal `npx playwright install chromium`.
 | Job                                   | Prüft                                                                                              |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Quality                               | Format, Typen, Unit-Tests, Build, Links/Anker, keine externen Ressourcen, JSON-LD, Entwürfe, HTML |
-| Build Docker image                    | baut das Produktions-Image (nginx) einmal                                                          |
+| Build Docker image                    | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`                       |
 | Browser tests against the image       | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching |
 | Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
 | Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
@@ -80,6 +84,32 @@ Alle Actions sind auf Commit-Hashes gepinnt. Tags lassen sich verschieben; bei
 (CVE-2026-33634). Dependabot ([`.github/dependabot.yml`](../.github/dependabot.yml))
 aktualisiert Hashes, npm-Pakete und Docker-Images wöchentlich per Pull Request, und
 jeder davon läuft durch dieselbe Pipeline.
+
+## Version der ausgelieferten Seite (`/version.txt`)
+
+`/version.txt` enthält den vollen Git-Commit (40 Zeichen, eine Zeile mit Zeilenumbruch),
+aus dem das ausgelieferte Image gebaut wurde. Der Skill `deploy-check` vergleicht ihn nach
+einem Merge mit dem Merge-Commit (`curl -fsS <url>/version.txt`).
+
+- **Woher:** Der Job „Build Docker image“ übergibt `GIT_COMMIT=${{ github.sha }}`
+  (derselbe Wert wie das Label `org.opencontainers.image.revision` und der Tag
+  `sha-<commit>`). Das Dockerfile schreibt ihn nach dem Astro-Build nach
+  `dist/version.txt`. Bei einem Push auf `main` ist das der gepushte Commit; bei einem Pull
+  Request ist es der Test-Merge-Commit, den GitHub für den Pull Request anlegt (solche
+  Images werden nie ausgeliefert).
+- **Lokal** (`npm run build`, `npm run dev`, `docker build` ohne `GIT_COMMIT`) gibt es
+  keine `version.txt`, `/version.txt` antwortet mit 404. Bewusst kein Platzhalter: Eine
+  fehlende Datei ist eindeutig, und kein Platzhalter kann versehentlich wie eine Version
+  aussehen oder ausgeliefert werden. Lokal mit Version bauen:
+  `docker build --build-arg GIT_COMMIT="$(git rev-parse HEAD)" ...`.
+- **Prüfung** (`scripts/check-site.mjs`, Punkt h): Gibt es `version.txt`, muss sie genau
+  40 Zeichen `0-9a-f` und einen Zeilenumbruch enthalten, und zwar `GIT_COMMIT`, wenn das
+  gesetzt ist. Mit `CHECK_LIVE=1` (jedes Release-Image) muss sie da sein, sonst bricht der
+  Build ab. Ein Release ohne echten Commit geht also nie durch.
+- `version.txt` steht in keiner Sitemap, wird nirgends verlinkt und braucht keine SEO.
+- **Caching:** nginx liefert sie mit `Cache-Control: no-cache` aus (`map $cache_control`
+  in `site/docker/nginx.conf`, wie die Seiten). Browser und Zwischenspeicher müssen also
+  bei jedem Abruf nachfragen und zeigen nach einem Deploy nie eine alte Version.
 
 ## Einmalige Einrichtung in GitHub
 
