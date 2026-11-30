@@ -10,6 +10,8 @@
 #   DEPLOY_ENABLED  = "true"  publish and deploy (implies publishing)
 # With either one, the image is a release image: CHECK_LIVE=1 turns placeholders
 # (Impressum, example.org) into build errors, and SITE_URL must be set.
+# Every image gets github.sha as GIT_COMMIT and serves it as /version.txt; with
+# CHECK_LIVE=1 the build fails if it is missing.
 #
 # Actions are pinned to commit SHAs (tags can be moved, see the trivy-action incident of
 # March 2026). Dependabot keeps the SHAs up to date.
@@ -79,6 +81,7 @@ jobs:
           build-args: |
             SITE_URL=${{ env.SITE_URL }}
             CHECK_LIVE=${{ env.RELEASE == 'true' && '1' || '0' }}
+            GIT_COMMIT=${{ github.sha }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
