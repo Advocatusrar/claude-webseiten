@@ -1079,10 +1079,10 @@ legend {
   }
 }
 
-/* Wide screens (above 40rem): the spark graphic sits at the bottom of the hero, below the text block, in a band that
-   .hero-inhalt reserves under the buttons (--hero-unten, see below). --funken-breite is the width of the graphic (a
-   percentage of the hero, which is as wide as the page). Small screens do not need the band: the sparks fly in a
-   wedge beside the heading (see further down). */
+/* Wide screens (above 40rem): the spark graphic sits at the bottom of the hero, and .hero-inhalt keeps room for it
+   under the buttons (--hero-unten). --funken-breite is the width of the graphic (a percentage of the hero, which is as
+   wide as the page). Small screens do not need that room: the sparks fly in a wedge beside the heading (see further
+   down). From 56em of hero width on, the sparks rise beside the buttons instead, see below the graphic. */
 .hero {
   --funken-breite: min(50%, 30rem);
   --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
@@ -1092,11 +1092,13 @@ legend {
   padding-block: var(--space-7) calc(var(--space-7) + var(--hero-schraege));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-schraege)), 0 100%);
   background: var(--surface);
+  /* The size container for the query below. em in it is the em of the hero, so it follows the type size. */
+  container: hero / inline-size;
 }
 
-/* The band under the buttons that holds the sparks on wide screens: the height of the sparks (see .hero-funken) plus
-   the gap of --space-5 above them, less the --space-7 of hero padding that lies under the band anyway. So no spark
-   is beside or behind a line of text, whatever the height of the text above it. It lies in the padding of the text
+/* The room under the buttons that holds the sparks on wide screens: the height of the sparks (see .hero-funken) plus
+   the gap of --space-5 above them, less the --space-7 of hero padding that lies under it anyway. So no spark is
+   beside or behind a line of text, whatever the height of the text above it. It lies in the padding of the text
    block and not in the padding of the hero, which stays the slant plus --space-7. */
 .hero-inhalt {
   padding-bottom: var(--hero-unten);
@@ -1136,9 +1138,9 @@ legend {
 /* The graphic is the first child of the heading, but positioned against the hero (neither the heading nor
    .hero-inhalt is positioned), at the bottom of it. On small screens it takes part in the text flow instead, see below.
    --reichweite scales how far the sparks fly (the --d and --sag of the keyframes): half of the drawing's height is
-   enough, so they stay in the lower part of the graphic, which is the band .hero-inhalt reserves below the buttons
-   (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall drawing). The upper
-   part of the graphic is empty and may lie over the text. Measured at 641, 1024 and 1280 px. */
+   enough here, so they stay in the lower part of the graphic, which is the room .hero-inhalt reserves below the
+   buttons (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall drawing).
+   The upper part of the graphic is empty and may lie over the text. Measured at 641 and 768 px. */
 .hero-funken {
   position: absolute;
   z-index: -1;
@@ -1152,6 +1154,29 @@ legend {
   pointer-events: none;
 }
 
+/* Hero 56em wide or more: the graphic is as wide as it gets (30rem) and its centre lies far enough from the left edge
+   that its left end is clear of the buttons (21.3em from the left edge of the text, see .hero-knoepfe), so the sparks
+   rise beside the buttons and not only below them. They are placed against the lower edge of the buttons:
+   - Still picture (the sparks at their start, as shown with reduced motion): they span 0.183 of the graphic width
+     (from 0.566 to 0.749 of it, from the top of the 0.75 times as tall drawing). Its top is --funken-ueber above the
+     lower edge of the buttons. So a still spark is beside the buttons, but only the right ones can be (the left ones
+     start low).
+   - In flight they rise 0.52 times --reichweite of the graphic width above that. --reichweite is chosen so that this
+     stays clear of the last line of the intro, which ends 105 px (at 16 px type) above the lower edge of the buttons,
+     with a gap of at least 1em.
+   Below 56em (or with large type, which makes the buttons wide) the sparks stay in the room below the buttons: the
+   left ones would cross them. Measured at 960 to 1920 px, and with a browser font size of 24 px at 1920 px. */
+@container hero (width >= 56em) {
+  .hero-inhalt {
+    --funken-ueber: var(--space-3);
+    --hero-unten: max(0px, calc(var(--funken-breite) * 0.183 - var(--funken-ueber) - var(--space-7)));
+  }
+
+  .hero-funken {
+    --reichweite: 0.3;
+  }
+}
+
 /* Small screens (up to 40rem): the sparks fly in a free wedge beside the heading, narrow at the top and wide at
    the bottom like the text block, which gets shorter towards the bottom.
    The graphic itself cuts out that wedge. It is the first child of the h1 (decoration, aria-hidden, no text, so the
@@ -1162,7 +1187,7 @@ legend {
    sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
    Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
    drawing. --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
-   ("vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.80em in Inter, 5.42em in Liberation Sans, measured
+   ("vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.75em in Inter, 5.42em in Liberation Sans, measured
    with the letter-spacing of the heading; DejaVu Sans is the widest of these, Roboto is not installed on the machine
    used and was not measured; other fonts are not verified) plus the shape margin and the slant: the drawing is as wide as the
    bottom of the wedge can be while this much stays free for the text, at most 6.2em (4.65em tall). On narrower
@@ -1903,8 +1928,12 @@ legend {
 }
 
 @media (forced-colors: active) {
-  .hero {
+  .hero,
+  .hero-inhalt {
     --hero-unten: 0px;
+  }
+
+  .hero {
     clip-path: none;
   }
 
