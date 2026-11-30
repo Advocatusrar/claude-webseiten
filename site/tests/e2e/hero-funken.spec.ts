@@ -4,9 +4,11 @@
 // Wide screens (above 40rem = 640 px): 36 sparks whose source sits at the horizontal centre of the hero; with
 // prefers-reduced-motion: reduce they are a still picture. Moving or still, no visible spark crosses a text line of the
 // heading, of the subheading or of the intro, or a button, and none is cut off by the edge of the hero; this holds
-// from just above 40rem to 1920 px and with larger type. As before, the visible sparks sit beside or behind the text
-// block (some of them at the height of the text, above the bottom of the buttons), not only below it. Where no spark
-// is shown (forced colours, small screens), the hero keeps no room for them below the buttons.
+// from just above 40rem to 1920 px (both sides of the switch where the sparks move from below the buttons to beside
+// them), with larger type (moving and still), and with each fallback font forced on all text of the hero. As before,
+// the visible sparks sit beside or behind the text block (some of them at the height of the text, above the bottom of
+// the buttons), not only below it, at every wide width checked. Where no spark is shown (forced colours, small
+// screens), the hero keeps no room for them below the buttons.
 // Mobile widths (320 px up to 40rem): 24 sparks fly up in a slanted free wedge beside the heading, up to the height of
 // its first line (above the middle of it). At no moment of their flight does a visible spark (opacity above 0.05),
 // tail included, cross a text line of the heading (the white space beside short lines is free), the subheading, the
@@ -41,9 +43,10 @@ const BREITEN = [360, 639, 641, 1280];
 const DESKTOP = [641, 1024, 1280];
 /**
  * Wide screens for the flight and pixel checks: also a small tablet, 960 px (where half the hero is 30rem) and a
- * wide desktop.
+ * wide desktop, and both sides of 952 px, where the hero (17 px type) is 56em wide and the placement of the sparks
+ * switches from below the buttons to beside them (see global.css).
  */
-const DESKTOP_FLUG = [641, 768, 960, 1024, 1280, 1920];
+const DESKTOP_FLUG = [641, 768, 951, 952, 960, 1024, 1280, 1920];
 /** Mobile widths (320 px up to 40rem = 640 px): common phones plus the narrowest width and both ends of the range. */
 const MOBIL = [320, 360, 375, 390, 393, 412, 430, 639, 640];
 /** Below 320 px there are no sparks: a small phone width and the last pixel below the boundary. */
@@ -872,10 +875,12 @@ const knopfUnten = (flug: Flug) => Math.max(...flug.ziele['a button'].map((k) =>
 // stepped through one period) and still (reduced motion), no visible spark may cross the text or be cut off.
 test.describe('Hero sparks on wide screens, every spark stepped through its whole flight', () => {
   for (const bewegung of ['no-preference', 'reduce'] as const) {
-    for (const breite of DESKTOP) {
+    for (const breite of DESKTOP_FLUG) {
       // Acceptance A9: the graphic sits beside or behind the text block as before. On origin/main the visible sparks
-      // reached from below the buttons up to the heading (at 1280 px from 167 to 679 px, buttons ending at 635 px).
-      // A spark cloud only below the buttons does not sit beside or behind the text block.
+      // reached from below the buttons up to the heading (at 1280 px from 167 to 679 px, buttons ending at 635 px;
+      // at 641 px from 365 to 637 px, buttons ending at 598 px). A spark cloud only below the buttons does not sit
+      // beside or behind the text block. Checked at every wide width of the flight checks, so a range of widths
+      // where the sparks only sit below the buttons shows up as a whole.
       test(`the visible sparks sit beside or behind the text block, as before, at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
@@ -928,18 +933,24 @@ test.describe('Hero sparks on wide screens, every spark stepped through its whol
 
 /**
  * Widths at which the hero has its wide-screen layout with larger type. With the browser font size of 24 px, 40rem is
- * 960 px, so only wider viewports count; with a root font size of 150 % media queries keep 16 px per rem.
+ * 960 px, so only wider viewports count; with a root font size of 150 % media queries keep 16 px per rem. With either,
+ * the hero has 25.5 px type and is 56em wide at 1428 px, where the sparks switch from below the buttons to beside them:
+ * both sides of it are checked, and a common laptop width below it.
  */
 const DESKTOP_GROSS: Record<string, number[]> = {
-  'browser font size 24 px': [1024, 1280, 1920],
-  'root font size 150 %': [641, 1024, 1280],
+  'browser font size 24 px': [1024, 1280, 1366, 1427, 1428, 1920],
+  'root font size 150 %': [641, 1024, 1280, 1366, 1427, 1428, 1920],
 };
 
 for (const v of VERGROESSERUNGEN) {
   test.describe(`Hero sparks on wide screens with ${v.name}`, () => {
-    for (const breite of DESKTOP_GROSS[v.name]) {
-      test(`no visible spark crosses the text or is cut off at ${breite} px width`, async ({ page }, info) => {
-        await startseite(page, 'no-preference', breite, v);
+    for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
+      (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
+    )) {
+      test(`no visible spark crosses the text or is cut off at ${breite} px width (${bewegung})`, async ({
+        page,
+      }, info) => {
+        await startseite(page, bewegung, breite, v);
         // Control: larger type, and the wide-screen layout (the graphic is positioned, not a float in the heading).
         const lage = await page.locator(GRAFIK).evaluate((svg) => ({
           wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -961,6 +972,70 @@ for (const v of VERGROESSERUNGEN) {
     }
   });
 }
+
+/** The fonts the browser actually used for every text of the hero: heading, subheading, intro and buttons. */
+async function schriftenDesTexts(page: Page): Promise<string[]> {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+    const namen = new Set<string>();
+    for (const selector of ['.hero h1 .hero-wortlaut', '.hero h1 .hero-akzent', '.hero-unter', '.hero-lead', KNOEPFE]) {
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+      if (nodeIds.length === 0) throw new Error(`nothing matches ${selector}`);
+      for (const nodeId of nodeIds) {
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+        for (const f of fonts) namen.add(`${f.familyName} (${f.postScriptName})`);
+      }
+    }
+    return [...namen];
+  } finally {
+    await cdp.detach();
+  }
+}
+
+/**
+ * Wide screens in other fonts. The sparks fly beside the buttons and below the intro, and how far a line of the intro
+ * or of the heading reaches to the right depends on the font the system draws it with (the page asks for system-ui
+ * first). So each fallback font is forced on all text of the hero at once, the buttons included, on both sides of the
+ * switch of the spark placement and at common desktop widths, moving and still.
+ */
+const DESKTOP_SCHRIFT = [641, 951, 952, 1024, 1280, 1920];
+
+test.describe('Hero sparks on wide screens with each fallback font forced on the hero text', () => {
+  for (const schrift of RUECKFALL) {
+    for (const bewegung of ['no-preference', 'reduce'] as const) {
+      test(`in ${schrift} no visible spark crosses the text or is cut off (${bewegung})`, async ({ page }, info) => {
+        test.setTimeout(180_000);
+        for (const breite of DESKTOP_SCHRIFT) {
+          await test.step(`${breite} px width`, async () => {
+            await startseite(page, bewegung, breite);
+            await page.addStyleTag({
+              content: `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`,
+            });
+            await page.evaluate(async () => {
+              await document.fonts.ready;
+              document.body.getBoundingClientRect();
+              await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+            });
+            const benutzt = await schriftenDesTexts(page);
+            test.skip(
+              !benutzt.every((f) => f.startsWith(`${schrift} `)),
+              `${schrift} is not installed (${benutzt.join(', ')})`,
+            );
+            const flug = await fliegen(page, ZIELE_DESKTOP, info);
+            const text = `${breite} px; graphic ${JSON.stringify(flug.grafik)}`;
+            expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+            expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+            expect.soft(flug.ausserhalbHero, `${text}; hero ${JSON.stringify(flug.hero)}`).toEqual([]);
+            expect.soft(flug.ausserhalb, text).toEqual([]);
+          });
+        }
+      });
+    }
+  }
+});
 
 // Room for the sparks below the buttons only makes sense where sparks are shown. Without them the hero ends below
 // the buttons with its own padding (--space-7 and the slant), no empty band in between.
