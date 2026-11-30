@@ -9,8 +9,10 @@
 // the visible sparks sit beside or behind the text block (some of them at the height of the text, above the bottom of
 // the buttons), not only below it, at every wide width checked, and the flying ones also with larger type. Where no
 // spark is shown (forced colours, small screens), the hero keeps no room for them below the buttons.
-// Mobile widths (320 px up to 40rem): 24 sparks fly up in a slanted free wedge beside the heading, up to the height of
-// its first line (above the middle of it). At no moment of their flight does a visible spark (opacity above 0.05),
+// Mobile widths (320 px up to 40rem): 24 sparks start at the end of the last word of the heading ("verbessern") and fan
+// out to the upper right over the free room beside the lines above it, up to the height of its first line (above the
+// middle of it); hero-funken-faecher.spec.ts checks where they start, how wide they fan out and how long they fly.
+// At no moment of their flight does a visible spark (opacity above 0.05),
 // tail included, cross a text line of the heading (the white space beside short lines is free), the subheading, the
 // intro or the buttons below it (each as a whole box), none leaves the box of the graphic (no cut edge), and the
 // graphic keeps clear of the hero buttons. The same holds with larger type (browser font size 24 px, or a root font
@@ -633,7 +635,8 @@ function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
             rechts: Math.max(...xs),
             unten: Math.max(...ys),
           };
-          // A spark mapped to (almost) a point is not painted: the graphic has no width (no wedge, large type).
+          // A spark mapped to (almost) a point is not painted: the graphic has no width (no room beside the words,
+          // large type).
           if (huelle.rechts - huelle.links < 0.01 && huelle.unten - huelle.oben < 0.01) continue;
           flug.sichtbareProben++;
 
@@ -787,8 +790,11 @@ test.describe('Hero sparks on mobile widths, every spark stepped through its who
   }
 });
 
-/** The wedge as laid out: the width of the heading, --wort in px and the width of the graphic. */
-function keil(page: Page) {
+/**
+ * The room for the sparks as laid out: the width of the heading, --wort in px (where the heading is not wider, there
+ * is no room beside the words and no graphic) and the width of the graphic.
+ */
+function raumFuerFunken(page: Page) {
   return page.locator('.hero h1').evaluate((h1) => {
     const probe = document.createElement('span');
     probe.style.cssText = 'display: block; width: var(--wort); height: 0';
@@ -809,13 +815,13 @@ for (const v of VERGROESSERUNGEN) {
     for (const breite of MOBIL_KURZ) {
       test(`no visible spark crosses the text or leaves the graphic at ${breite} px width`, async ({ page }, info) => {
         await startseite(page, 'no-preference', breite, v);
-        const lage = await keil(page);
-        info.annotations.push({ type: 'wedge', description: JSON.stringify(lage) });
+        const lage = await raumFuerFunken(page);
+        info.annotations.push({ type: 'room for the sparks', description: JSON.stringify(lage) });
         expect(lage.wurzel, 'root font size').toBe(24);
         if (lage.ueberschrift <= lage.wort) {
-          // Too narrow for the widest word beside a wedge: no wedge. An SVG of zero width renders nothing (its sparks
-          // still have client rects, unscaled), so the check is on the pixels: hiding the graphic changes none.
-          expect(lage.grafik, 'width of the graphic without a wedge').toBe(0);
+          // No room beside the widest word: no graphic. An SVG that is not rendered or has zero width paints nothing
+          // (its sparks may still have client rects, unscaled), so the check is on the pixels: hiding it changes none.
+          expect(lage.grafik, 'width of the graphic without room beside the words').toBe(0);
           const clip = await page.locator('.hero h1').boundingBox();
           expect(clip, 'heading has a box').not.toBeNull();
           await page
@@ -829,7 +835,7 @@ for (const v of VERGROESSERUNGEN) {
           expect(mit.equals(ohne), 'the heading looks the same with the graphic hidden').toBe(true);
           return;
         }
-        expect(lage.grafik, 'width of the graphic with a wedge').toBeGreaterThan(0);
+        expect(lage.grafik, 'width of the graphic with room beside the words').toBeGreaterThan(0);
         const flug = await fliegen(page, ZIELE_MOBIL, info);
         expect.soft(flug.kreuzungen, `font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
         expect.soft(flug.imText, `font ${flug.schrift}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);

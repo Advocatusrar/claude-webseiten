@@ -5,9 +5,11 @@
 // far smaller than the heading, in the page font, and with WCAG AA contrast in both colour schemes. Title, meta
 // description and JSON-LD of the start page stay as they were (the title is a decision of its own), and so does
 // everything below the hero: its sections, the two cards, the safety note, the target groups and the footer.
-// On small screens the spark wedge beside the heading leaves --wort free for its widest word, "vergleichen,": that
-// holds in every font the heading falls back to, no word is cut off or broken, and the subheading and the intro run
-// across the full width below the wedge. On wide screens the hero is laid out as before, moving and as a still picture.
+// On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks can fan out from
+// the end of the last word into the room beside them; the room left for the text is enough for the widest word,
+// "vergleichen,": that holds in every font the heading falls back to, no word is cut off or broken, and the subheading
+// and the intro run across the full width below the heading and its spark graphic. On wide screens the hero is laid out
+// as before, moving and as a still picture.
 import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE } from '../../src/site';
@@ -785,7 +787,7 @@ test.describe('Start page heading on small screens: the float beside the upper l
   });
 
   for (const breite of MOBIL) {
-    test(`the subheading and the intro run across the full width below the wedge at ${breite} px width`, async ({
+    test(`the subheading and the intro run across the full width below the spark graphic at ${breite} px width`, async ({
       page,
     }) => {
       await startseite(page, breite);
@@ -810,13 +812,13 @@ test.describe('Start page heading on small screens: the float beside the upper l
         };
       });
       const text = JSON.stringify(lage);
-      expect(lage.svg.breite, `the wedge is there; ${text}`).toBeGreaterThan(0);
-      expect(lage.h1unten, `the heading holds the wedge; ${text}`).toBeGreaterThanOrEqual(lage.svg.unten - 0.5);
+      expect(lage.svg.breite, `the spark graphic is there; ${text}`).toBeGreaterThan(0);
+      expect(lage.h1unten, `the heading holds the spark graphic; ${text}`).toBeGreaterThanOrEqual(lage.svg.unten - 0.5);
       for (const [name, k] of [
         ['subheading', lage.unter],
         ['intro', lage.lead],
       ] as const) {
-        expect(k.oben, `${name} starts below the wedge; ${text}`).toBeGreaterThanOrEqual(lage.svg.unten - 0.5);
+        expect(k.oben, `${name} starts below the spark graphic; ${text}`).toBeGreaterThanOrEqual(lage.svg.unten - 0.5);
         expect(k.links, `${name} starts at the left edge; ${text}`).toBeCloseTo(lage.links, 0);
         expect(k.rechts, `${name} reaches the right edge; ${text}`).toBeCloseTo(lage.rechts, 0);
       }
@@ -824,7 +826,9 @@ test.describe('Start page heading on small screens: the float beside the upper l
   }
 
   for (const v of VERGROESSERUNGEN) {
-    test(`the subheading and the intro run below the wedge at 640 px width with ${v.name}`, async ({ page }) => {
+    test(`the subheading and the intro run below the spark graphic at 640 px width with ${v.name}`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 640, height: 800 });
       await v.einstellen(page);
       await page.goto('');
@@ -836,7 +840,7 @@ test.describe('Start page heading on small screens: the float beside the upper l
         rechts: inhalt.getBoundingClientRect().right - parseFloat(getComputedStyle(inhalt).paddingRight),
       }));
       const text = JSON.stringify(lage);
-      expect(lage.svg.width, `the wedge is there; ${text}`).toBeGreaterThan(0);
+      expect(lage.svg.width, `the spark graphic is there; ${text}`).toBeGreaterThan(0);
       expect(lage.unter.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
       expect(lage.lead.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
       expect(lage.unter.right, text).toBeCloseTo(lage.rechts, 0);
@@ -888,7 +892,7 @@ test.describe('Start page hero on wide screens: layout intact', () => {
       });
       const text = JSON.stringify(lage);
       expect(lage.ueberlauf, 'horizontal scrolling').toBeLessThanOrEqual(0);
-      // The graphic is a picture behind the text, not in the text flow (that is the mobile wedge).
+      // The graphic is a picture behind the text, not in the text flow (on small screens it sits beside the last word).
       expect([lage.grafik.position, lage.grafik.z, lage.grafik.float]).toEqual(['absolute', '-1', 'none']);
       expect(lage.grafik.box.width, text).toBeGreaterThan(0);
       // Its bottom sits on the slanted edge of the hero (padding-bottom minus padding-top is the slant).

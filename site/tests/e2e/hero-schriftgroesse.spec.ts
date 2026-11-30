@@ -2,8 +2,8 @@
 // overflow its own box, and every word lies inside the heading, the hero (which clips what sticks out) and the
 // viewport. Two ways to get larger type: the browser setting for the font size (24 px instead of 16 px; this also
 // changes what rem means in media queries) and a root font size of 150 % set on the page (see schriftgroesse.ts).
-// 640 px is the upper end of the mobile layout; there the type is large enough to keep the spark wedge beside the
-// heading, so the widest word ("vergleichen,") has to fit beside it.
+// 640 px is the upper end of the mobile layout; there the heading is wide enough to keep the float beside its upper
+// lines that makes room for the sparks, so the widest word ("vergleichen,") has to fit beside that float.
 import { expect, test, type Page } from '@playwright/test';
 import { VERGROESSERUNGEN } from './schriftgroesse';
 

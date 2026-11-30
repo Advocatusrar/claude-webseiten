@@ -1,6 +1,6 @@
 // Styles of the start page hero (src/styles/global.css), read as source. The line above the heading (.hero-kicker,
-// "Unabhängig. Ohne Werbung. Mit Quellen.") is gone, with its rules. On small screens the spark wedge beside the
-// heading leaves --wort free for the widest word of the heading, now "vergleichen,"; a container query has to repeat
+// "Unabhängig. Ohne Werbung. Mit Quellen.") is gone, with its rules. On small screens the float beside the upper lines
+// of the heading leaves --wort for the widest word of the heading, now "vergleichen,"; a container query has to repeat
 // that number, as a query cannot read a custom property, so both are checked to be in step, and the comments name the
 // current word and number. The subheading (.hero-unter) uses only the design tokens of :root and no font of its own,
 // and the styles load no fonts and nothing from other servers.
