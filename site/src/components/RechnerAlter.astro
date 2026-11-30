@@ -39,15 +39,15 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
   </p>
   {annahmen === 'alle' && (
     <p class="box box-hinweis" role="note">
-      <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit Annahmen der Redaktion (Platzhalter),
-      auch die Hinweise zur Aufsicht. Sie sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und
-      keine Empfehlung. Wir ersetzen sie durch eigene Erfahrungswerte.
+      <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter), auch die
+      Hinweise zur Aufsicht. Sie sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und keine
+      Empfehlung. Ich ersetze sie durch eigene Erfahrungswerte.
     </p>
   )}
   {annahmen === 'einige' && (
     <p class="box box-hinweis" role="note">
-      <strong>Vorläufige Werte:</strong> Einige Altersgruppen beruhen noch auf Annahmen der Redaktion (Platzhalter). Sie
-      sind in der Tabelle unten als „Annahme“ gekennzeichnet und werden durch eigene Erfahrungswerte ersetzt.
+      <strong>Vorläufige Werte:</strong> Einige Altersgruppen beruhen noch auf meinen Annahmen (Platzhalter). Sie sind
+      in der Tabelle unten als „Annahme“ gekennzeichnet und werden durch eigene Erfahrungswerte ersetzt.
     </p>
   )}
 
@@ -113,7 +113,7 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
             Worauf es bei Striker und Griff ankommt, steht im <a href={lhLink.href}>{lhLink.text}</a>.
           </>
         ) : (
-          <>Einen Artikel für Linkshänder haben wir noch nicht veröffentlicht.</>
+          <>Einen Artikel für Linkshänder habe ich noch nicht veröffentlicht.</>
         )}
       </p>
     </div>

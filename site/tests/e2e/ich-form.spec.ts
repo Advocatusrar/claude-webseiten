@@ -1,0 +1,117 @@
+// Operator decision 4 (docs/zieldefinition.md): the whole site speaks in the first person of the
+// operator. No delivered page says "wir", "uns", "unser…" or "Redaktion": not the HTML pages (text,
+// text attributes, JSON-LD), not the Markdown versions of the articles, not llms.txt. Technical
+// attributes stay out of the check, so the anchor #so-testen-wir may remain. The author of every
+// article is the operator: on the page, in the Markdown version and in the JSON-LD as a person with
+// the name from SITE.betreiber.name; the publisher stays the site.
+//
+// Quotes and titles of foreign sources stay unchanged (site/CLAUDE.md) and could legitimately
+// contain these words. On 30 November 2026 no source title and no quote in src/content contains
+// one, so nothing is excluded. If one ever does, exclude exactly that source list entry or quote
+// here, with the reason, not the whole page.
+//
+// Runs against the delivered site (astro preview, in CI the Docker image), because "npm test" runs
+// the unit tests before the build and dist/ may still hold an older build at that point.
+import { expect, type Page } from '@playwright/test';
+import { istPlatzhalter, SITE } from '../../src/site';
+import { SEITENNAME } from './hilfen';
+import { htmlSeiten, pfad, test, type Abruf } from './crawl';
+import { fundstellen, htmlTextstellen, markdownText } from './ich-form';
+
+/** Path of an article page; target group pages are not articles. */
+const ARTIKEL = /\/blog\/(?!zielgruppe\/)[^/]+\/$/;
+const LD = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
+const AUTOR: string = SITE.betreiber.name;
+
+type Knoten = Record<string, unknown>;
+
+/** All objects in a JSON-LD value, also nested ones (publisher, author ...). */
+function knoten(wert: unknown): Knoten[] {
+  if (Array.isArray(wert)) return wert.flatMap(knoten);
+  if (wert === null || typeof wert !== 'object') return [];
+  return [wert as Knoten, ...Object.values(wert).flatMap(knoten)];
+}
+
+const jsonLd = (a: Abruf | undefined): Knoten[] =>
+  [...(a?.text ?? '').matchAll(LD)].flatMap((m) => knoten(JSON.parse(m[1])));
+
+const sichtbar = async (page: Page, selector: string) =>
+  ((await page.locator(selector).textContent()) ?? '').replace(/\s+/g, ' ').trim();
+
+test.describe('Ich-Form', () => {
+  test('the expected author is a real name', () => {
+    expect(AUTOR.trim()).not.toBe('');
+    expect(istPlatzhalter(AUTOR)).toBe(false);
+    expect(fundstellen(AUTOR)).toEqual([]);
+  });
+
+  test('no page, Markdown version or llms.txt says wir, uns, unser… or Redaktion', async ({ crawl }) => {
+    const html = htmlSeiten(crawl);
+    const markdown = crawl.abrufe.filter((a) => a.status === 200 && a.typ.startsWith('text/markdown'));
+    const llms = crawl.abrufe.filter((a) => pfad(a.url).endsWith('/llms.txt'));
+
+    // every page is checked: all sitemap pages, the 404 page, every article's Markdown version, llms.txt
+    const htmlPfade = new Set(html.map((a) => pfad(a.url)));
+    expect(
+      crawl.sitemap.filter((p) => !htmlPfade.has(p)),
+      'Sitemap-Seiten ohne HTML-Antwort',
+    ).toEqual([]);
+    expect(htmlPfade.has(pfad(crawl.unbekannt)), '404-Seite').toBe(true);
+    const mdPfade = new Set(markdown.map((a) => pfad(a.url)));
+    expect(
+      crawl.sitemap
+        .filter((p) => ARTIKEL.test(p))
+        .map((p) => p.replace(/\/$/, '.md'))
+        .filter((p) => !mdPfade.has(p)),
+      'Artikel ohne geprüfte Markdown-Fassung',
+    ).toEqual([]);
+    expect(llms.map((a) => a.status)).toEqual([200]);
+
+    const funde: string[] = [];
+    for (const seite of html) {
+      const stellen = htmlTextstellen(seite.text ?? '');
+      // the extraction reaches the text: the header names the site, decoded once
+      expect(stellen[0].text, `${pfad(seite.url)}: Text ohne Seitenname`).toContain(SEITENNAME);
+      for (const { wo, text } of stellen)
+        for (const f of fundstellen(text)) funde.push(`${pfad(seite.url)} (${wo}): ${f}`);
+    }
+    for (const datei of [...markdown, ...llms]) {
+      const text = markdownText(datei.text ?? '');
+      // the file has text: articles and llms.txt start with a "# " heading
+      expect(text, `${pfad(datei.url)}: keine Überschrift am Anfang`).toMatch(/^# \S/);
+      for (const f of fundstellen(text)) funde.push(`${pfad(datei.url)}: ${f}`);
+    }
+    expect(funde).toEqual([]);
+  });
+
+  test('every article names the operator as author, in the JSON-LD as a person; the site is the publisher', async ({
+    page,
+    crawl,
+  }) => {
+    const artikel = crawl.sitemap.filter((p) => ARTIKEL.test(p));
+    test.skip(artikel.length === 0, 'Noch keine Artikel veröffentlicht: es gibt noch kein Article-JSON-LD zu prüfen.');
+
+    // the site as the start page describes it: WebSite with its publisher
+    const start = jsonLd(crawl.abrufe.find((a) => a.url === crawl.start)).filter((k) => k['@type'] === 'WebSite');
+    expect(start).toHaveLength(1);
+    const website = start[0].publisher as Knoten;
+    expect(website).toEqual(expect.objectContaining({ '@type': 'Organization', name: SEITENNAME, url: start[0].url }));
+
+    for (const p of artikel) {
+      await test.step(p, async () => {
+        const abruf = crawl.abrufe.find((a) => pfad(a.url) === p);
+        const article = jsonLd(abruf).filter((k) => k['@type'] === 'Article');
+        expect(article).toHaveLength(1);
+        expect(article[0].author).toEqual({ '@type': 'Person', name: AUTOR });
+        expect(article[0].publisher).toEqual(website);
+
+        const md = crawl.abrufe.find((a) => pfad(a.url) === p.replace(/\/$/, '.md'));
+        expect(md?.text ?? '').toMatch(new RegExp(`^Autor: ${AUTOR.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} *$`, 'm'));
+
+        await page.goto(p);
+        const meta = await sichtbar(page, 'main article header .meta');
+        expect(meta.match(/(?:^|· )Autor: (.+?)(?= · |$)/)?.[1], meta).toBe(AUTOR);
+      });
+    }
+  });
+});

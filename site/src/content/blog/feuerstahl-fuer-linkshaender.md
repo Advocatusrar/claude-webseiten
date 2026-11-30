@@ -11,7 +11,7 @@ title: "Feuerstahl und Striker für Linkshänder: Was du selbst prüfen kannst"
 description: "Ob Linkshänder einen anderen Feuerstahl oder Striker brauchen, ist bisher nicht belegt. Probier beides in der Hand aus, mit der du ziehst."
 pubDate: 2026-10-22
 stand: 2026-10-22
-autor: "Redaktion"
+autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["linkshaender", "outdoor", "bushcraft"]
 testbasiert: false
@@ -21,37 +21,37 @@ quellen:
     abgerufen: 2099-12-31
 faq:
   - frage: "Brauchen Linkshänder einen besonderen Feuerstahl?"
-    antwort: "Dazu liegt uns bisher keine geprüfte Quelle vor, Stand 22. Oktober 2026. Probier Stab und Striker vor dem Kauf in der Hand aus, mit der du ziehst, und achte besonders auf geformte Griffe."
+    antwort: "Dazu liegt mir bisher keine geprüfte Quelle vor, Stand 22. Oktober 2026. Probier Stab und Striker vor dem Kauf in der Hand aus, mit der du ziehst, und achte besonders auf geformte Griffe."
   - frage: "Ist ein Messerrücken als Striker auch für Linkshänder geeignet?"
-    antwort: "Das ist nicht belegt, und wir haben es noch nicht getestet. Wenn du den Messerrücken nutzt, prüf vor jedem Zug, dass die Schneide von dir und von der Hand mit dem Stab weg zeigt."
+    antwort: "Das ist nicht belegt, und ich habe es noch nicht getestet. Wenn du den Messerrücken nutzt, prüf vor jedem Zug, dass die Schneide von dir und von der Hand mit dem Stab weg zeigt."
   - frage: "Was bedeutet „Noch nicht geprüft“ in der Spalte Linkshänder im Vergleichstest?"
-    antwort: "Dass wir noch nicht selbst geprüft haben, wie das Produkt in der linken Hand funktioniert. Eine Angabe wie „beidhändig“ in der Produktbeschreibung bleibt bis dahin eine ungeprüfte Herstellerangabe."
+    antwort: "Dass ich noch nicht selbst geprüft habe, wie das Produkt in der linken Hand funktioniert. Eine Angabe wie „beidhändig“ in der Produktbeschreibung bleibt bis dahin eine ungeprüfte Herstellerangabe."
   - frage: "Berücksichtigt der Rechner zur Stablänge die Händigkeit?"
-    antwort: "Nein. Die Empfehlung zur Stabgröße unterscheidet nicht nach Händigkeit, und alle Werte im Rechner sind derzeit Annahmen der Redaktion, keine Messungen."
+    antwort: "Nein. Die Empfehlung zur Stabgröße unterscheidet nicht nach Händigkeit, und alle Werte im Rechner sind derzeit meine Annahmen, keine Messungen."
   - frage: "Soll ich mein linkshändiges Kind beim Funkenschlagen an eine bestimmte Hand gewöhnen?"
-    antwort: "Dazu geben wir keine Empfehlung, weil wir noch keine Fachquelle zur Händigkeit bei Kindern ausgewertet haben. Solche Fragen besprichst du am besten mit einer Fachperson."
+    antwort: "Dazu gebe ich keine Empfehlung, weil ich noch keine Fachquelle zur Händigkeit bei Kindern ausgewertet habe. Solche Fragen besprichst du am besten mit einer Fachperson."
 draft: true
 ---
 
 ## Kurz gesagt
 
-- Ob Linkshänder einen anderen Feuerstahl oder einen anderen Striker brauchen, ist bisher nicht belegt. Uns liegt dazu noch keine geprüfte Quelle vor, Stand 22. Oktober 2026.
-- Deshalb empfehlen wir kein Produkt als „linkshändertauglich“. Unser Rat: Probier Stab und Striker vor dem Kauf in der Hand aus, mit der du ziehst.
+- Ob Linkshänder einen anderen Feuerstahl oder einen anderen Striker brauchen, ist bisher nicht belegt. Mir liegt dazu noch keine geprüfte Quelle vor, Stand 22. Oktober 2026.
+- Deshalb empfehle ich kein Produkt als „linkshändertauglich“. Mein Rat: Probier Stab und Striker vor dem Kauf in der Hand aus, mit der du ziehst.
 - Achte vor allem auf Griffe mit Mulden oder Daumenauflage, auf Halterungen, die nur auf einer Seite sitzen, und auf den Messerrücken als Striker.
 - Funken fliegen in Zugrichtung. Zieh vom Körper weg, egal mit welcher Hand. Nutzt du den Messerrücken, prüf vor jedem Zug, wohin die Schneide zeigt.
-- Im [Vergleichstest](../../vergleichstest/) steht bei jedem Produkt „Noch nicht geprüft“, bis wir es selbst in der linken Hand getestet haben.
+- Im [Vergleichstest](../../vergleichstest/) steht bei jedem Produkt „Noch nicht geprüft“, bis es nach meiner Methodik in der linken Hand getestet ist.
 
 ## Brauchen Linkshänder einen anderen Feuerstahl?
 
-Das können wir dir noch nicht belegt beantworten. Unsere Recherche zu diesem Thema ist nicht abgeschlossen. Eine geprüfte Quelle zur Händigkeit bei Feuerstahl und Striker haben wir bisher nicht, und eigene Tests gibt es noch keine.
+Das kann ich dir noch nicht belegt beantworten. Meine Recherche zu diesem Thema ist nicht abgeschlossen. Eine geprüfte Quelle zur Händigkeit bei Feuerstahl und Striker habe ich bisher nicht, und eigene Tests gibt es noch keine.
 
-Naheliegend wäre der Satz: „Stab und Schaber sehen symmetrisch aus, also ist die Hand egal.“ Das klingt plausibel. Belegt ist es nicht. Deshalb schreiben wir es nicht als Tatsache hin, sondern führen es als offene Frage.
+Naheliegend wäre der Satz: „Stab und Schaber sehen symmetrisch aus, also ist die Hand egal.“ Das klingt plausibel. Belegt ist es nicht. Deshalb schreibe ich es nicht als Tatsache hin, sondern führe es als offene Frage.
 
 Für dich heißt das: Verlass dich nicht auf Formulierungen wie „für Links- und Rechtshänder“ in einer Produktbeschreibung. Das ist eine Herstellerangabe. Ob sie für dich stimmt, zeigt erst ein Versuch, und den kannst du im Kleinen selbst machen. Wie, steht weiter unten.
 
 ## Welche Fragen sind noch offen?
 
-Diese Fragen wollen wir mit Quellen und eigenen Tests klären. Bis dahin sind sie unbeantwortet, und wir stellen zu keiner davon eine Vermutung als Ergebnis dar.
+Diese Fragen will ich mit Quellen und eigenen Tests klären. Bis dahin sind sie unbeantwortet, und ich stelle zu keiner davon eine Vermutung als Ergebnis dar.
 
 | Frage | Warum sie für dich zählt | Stand |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Erst ohne Zunder üben, dann mit einer kleinen Menge auf nicht brennbarem Unterg
 
 ## Messerrücken als Striker: Worauf musst du achten?
 
-Ob ein Messerrücken in der linken Hand anders funktioniert als in der rechten, ist nicht belegt. Wir haben es noch nicht getestet.
+Ob ein Messerrücken in der linken Hand anders funktioniert als in der rechten, ist nicht belegt. Ich habe es noch nicht getestet.
 
 Unabhängig davon gilt für jede Hand: Du hältst eine offene Klinge und arbeitest mit Druck. Rutschst du ab, ist die Schneide nicht weit von deiner Hand.
 
@@ -89,7 +89,7 @@ Unabhängig davon gilt für jede Hand: Du hältst eine offene Klinge und arbeite
 - Zieh langsam und kontrolliert, vor allem bei den ersten Versuchen.
 - Bist du unsicher, nimm einen eigenen Striker. Dann musst du nicht gleichzeitig auf eine Klinge achten.
 
-Zu dieser Frage suchen wir eine geprüfte Quelle und wollen eigene Fotos mit gespiegelter Haltung zeigen. Bis dahin verzichten wir auf eine Schritt-für-Schritt-Anleitung für den Messerrücken.
+Zu dieser Frage suche ich eine geprüfte Quelle und will eigene Fotos mit gespiegelter Haltung zeigen. Bis dahin verzichte ich auf eine Schritt-für-Schritt-Anleitung für den Messerrücken.
 
 ## Worauf musst du bei der Sicherheit achten?
 
@@ -104,13 +104,13 @@ Diese Regeln gelten unabhängig davon, welche Hand zieht:
 
 ## Was ist mit linkshändigen Kindern?
 
-Zur Händigkeit bei Kindern haben wir noch keine Fachquelle ausgewertet. Deshalb machen wir hier keine Vorgabe, welche Hand ein Kind beim Funkenschlagen nehmen soll. Wir empfehlen auch nicht, ein linkshändiges Kind an Werkzeug für die rechte Hand zu gewöhnen. Fragen zur Händigkeit deines Kindes besprichst du am besten mit einer Fachperson.
+Zur Händigkeit bei Kindern habe ich noch keine Fachquelle ausgewertet. Deshalb mache ich hier keine Vorgabe, welche Hand ein Kind beim Funkenschlagen nehmen soll. Ich empfehle auch nicht, ein linkshändiges Kind an Werkzeug für die rechte Hand zu gewöhnen. Fragen zur Händigkeit deines Kindes besprichst du am besten mit einer Fachperson.
 
 Für alle Kinder gilt: Funken schlagen sie nur mit einem Erwachsenen direkt daneben. Wie du den Anfang gestaltest, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/).
 
 ## Was sagt der Rechner zu Linkshändern?
 
-Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) fragt die Händigkeit optional ab. Die Empfehlung zur Stabgröße unterscheidet aber nicht nach Händigkeit. Alle Werte im Rechner sind derzeit Annahmen der Redaktion und keine Messungen. Wir ersetzen sie, sobald wir eigene Werte oder belegte Quellen haben.
+Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) fragt die Händigkeit optional ab. Die Empfehlung zur Stabgröße unterscheidet aber nicht nach Händigkeit. Alle Werte im Rechner sind derzeit meine Annahmen und keine Messungen. Ich ersetze sie, sobald ich eigene Werte oder belegte Quellen habe.
 
 ## Checkliste vor dem Kauf
 
@@ -125,9 +125,9 @@ Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) fragt die
 - Wenn du den Messerrücken nutzen willst: Du weißt, wohin die Schneide in deiner Haltung zeigt.
 - Du probierst alles zu Hause draußen aus, bevor du dich unterwegs darauf verlässt.
 
-## Was wir selbst testen
+## Was ich selbst teste
 
-Wir testen Feuerstähle und Striker selbst. Ergebnisse gibt es noch nicht, auch nicht für Linkshänder. Für diese Zielgruppe wollen wir unter anderem diese Punkte prüfen:
+Ich teste Feuerstähle und Striker selbst. Ergebnisse gibt es noch nicht, auch nicht für Linkshänder. Für diese Zielgruppe will ich unter anderem diese Punkte prüfen:
 
 - **Beide Hände:** jedes Produkt mit dem Striker in der linken und in der rechten Hand
 - **Griffe:** ob Mulden, Daumenauflagen und Haken in der linken Hand passen
@@ -135,6 +135,6 @@ Wir testen Feuerstähle und Striker selbst. Ergebnisse gibt es noch nicht, auch 
 - **Halterungen:** ob sich Halterungen an Scheiden und Rucksäcken für die linke Hand anbringen lassen
 - **Handschuhe:** wie sich der Striker mit Handschuhen in der linken Hand bedienen lässt
 
-Die Ergebnisse veröffentlichen wir auf der Seite [Vergleichstest](../../vergleichstest/). Dort steht in der Spalte „Linkshänder“ so lange „Noch nicht geprüft“, bis wir ein Produkt selbst getestet haben. Eine Herstellerangabe zur Beidhändigkeit führen wir als Herstellerangabe, nicht als Ergebnis.
+Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Dort steht in der Spalte „Linkshänder“ so lange „Noch nicht geprüft“, bis ein Produkt nach meiner Methodik getestet ist. Eine Herstellerangabe zur Beidhändigkeit führe ich als Herstellerangabe, nicht als Ergebnis.
 
-Du bist Linkshänder und hast eine Frage, die wir in unseren Tests klären sollen? [Schreib uns](../../kontakt/).
+Du bist Linkshänder und hast eine Frage, die ich in meinen Tests klären soll? [Schreib mir](../../kontakt/).

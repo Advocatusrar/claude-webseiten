@@ -18,7 +18,7 @@ Vor dem Schreiben müssen feststehen:
 - **themen** und **zielgruppen** aus den Werten in `site/src/content.config.ts`.
   Passt kein Wert, nachfragen. Neue Werte nur nach Zustimmung, dann Schema **und**
   `site/src/lib/labels.ts` ergänzen.
-- **Autor**: Standard „Redaktion“, nur auf ausdrücklichen Wunsch ein Name.
+- **Autor**: Standard ist der Betreiber (`SITE.betreiber.name` in `site/src/site.ts`, zurzeit Andreas Bauer), nur auf ausdrücklichen Wunsch ein anderer Name. Nie „Redaktion“, die Website spricht in der Ich-Form des Betreibers.
 
 Fehlt die Leitfrage oder ist die Zielgruppe offen, fragen statt raten.
 

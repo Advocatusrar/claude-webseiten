@@ -8,7 +8,7 @@ title: "Striker kaufen: Worauf du achten solltest"
 description: "Ein guter Striker hat eine scharfe, saubere Kante, liegt auch mit Handschuhen sicher in der Hand und bleibt mit deinem Feuerstahl verbunden."
 pubDate: 2026-10-22
 stand: 2026-10-22
-autor: "Redaktion"
+autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
 testbasiert: false
@@ -22,11 +22,11 @@ faq:
   - frage: "Kann ich statt eines Strikers den Messerrücken nehmen?"
     antwort: "Das hängt vom Messer ab: Manche Messerrücken haben eine scharfe Kante, andere sind abgerundet. Probier es zu Hause aus, bevor du draußen darauf angewiesen bist, und achte darauf, wohin die Schneide zeigt."
   - frage: "Wie lange hält ein Striker?"
-    antwort: "Eine belastbare Zahl dazu haben wir bisher nicht gefunden. Nennt ein Hersteller eine Zahl von Zügen, prüfe, ob sie für den Stab oder für den Striker gilt."
+    antwort: "Eine belastbare Zahl dazu habe ich bisher nicht gefunden. Nennt ein Hersteller eine Zahl von Zügen, prüfe, ob sie für den Stab oder für den Striker gilt."
   - frage: "Brauchen Linkshänder einen besonderen Striker?"
-    antwort: "Dazu haben wir keine belegte Aussage gefunden. Probier den Striker in der Hand aus, mit der du ziehst, und achte bei geformten Griffen darauf, ob sie in dieser Hand passen."
+    antwort: "Dazu habe ich keine belegte Aussage gefunden. Probier den Striker in der Hand aus, mit der du ziehst, und achte bei geformten Griffen darauf, ob sie in dieser Hand passen."
   - frage: "Welcher Striker ist der beste?"
-    antwort: "Das können wir noch nicht sagen, weil es noch keine Ergebnisse aus unseren eigenen Tests gibt. Sobald es welche gibt, stehen sie auf der Seite Vergleichstest."
+    antwort: "Das kann ich noch nicht sagen, weil es noch keine Ergebnisse aus meinen eigenen Tests gibt. Sobald es welche gibt, stehen sie auf der Seite Vergleichstest."
 draft: true
 ---
 
@@ -36,7 +36,7 @@ draft: true
 - Der zweite Punkt ist der Griff. Du ziehst mit Druck, also muss der Striker sicher in der Hand liegen, auch mit Handschuhen und nassen Fingern.
 - Ein kleiner Striker geht schnell verloren. Eine Schnur zum Stab oder eine auffällige Farbe helfen.
 - Ob Linkshänder einen anderen Striker brauchen, ist bisher nicht belegt. Probier ihn in der Hand aus, mit der du ziehst.
-- Wie lange ein Striker hält, dazu haben wir keine belastbare Zahl gefunden. Eigene Tests folgen.
+- Wie lange ein Striker hält, dazu habe ich keine belastbare Zahl gefunden. Eigene Tests folgen.
 
 ## Was ist ein Striker, und was ist er nicht?
 
@@ -60,12 +60,12 @@ Welche Form zu dir passt, hängt davon ab, was du vorhast. Wer jedes Gramm zähl
 
 ## Worauf kommt es beim Striker an?
 
-Die folgende Tabelle fasst die Punkte zusammen, die du vor dem Kauf prüfen kannst. Sie beruht auf der Funktionsweise eines Strikers, nicht auf Messwerten. Eigene Messungen haben wir noch nicht.
+Die folgende Tabelle fasst die Punkte zusammen, die du vor dem Kauf prüfen kannst. Sie beruht auf der Funktionsweise eines Strikers, nicht auf Messwerten. Eigene Messungen habe ich noch nicht.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |
 | Kante | Scharf und sauber, ohne Rundung, Kerben oder Ausbrüche | Die Kante muss Material vom Stab abschaben. Eine stumpfe oder runde Kante gleitet eher darüber. |
-| Material | Was der Hersteller zu Stahl, Härte und Rostschutz angibt | Davon hängt ab, wie die Kante sich im Gebrauch hält. Solche Angaben sind Herstellerangaben und nicht von uns geprüft. |
+| Material | Was der Hersteller zu Stahl, Härte und Rostschutz angibt | Davon hängt ab, wie die Kante sich im Gebrauch hält. Solche Angaben sind Herstellerangaben und nicht von mir geprüft. |
 | Griff | Fester Halt, auch mit Handschuhen und nassen Händen | Du ziehst mit Druck. Rutscht der Striker weg, verlierst du die Kontrolle über Kante und Funken. |
 | Größe | Groß genug, dass deine Finger nicht dicht an der Kante liegen | Je kleiner der Striker, desto näher arbeiten deine Finger an Kante und Stab. |
 | Wiederfinden | Auffällige Farbe oder eine Öse für eine Schnur | Ein kleines Metallteil verschwindet schnell in Laub, Moos oder Schnee. |
@@ -94,11 +94,11 @@ Ein guter Striker funktioniert mit beiden Haltungen. Achte beim Ausprobieren dar
 
 ## Wie lange hält ein Striker?
 
-Eine belastbare Zahl dazu haben wir bisher nicht gefunden. Wenn ein Hersteller eine Zahl von Zügen nennt, lies genau nach, ob sie für den Stab oder für den Striker gilt. Solche Zahlen sind Herstellerangaben, die wir nicht geprüft haben.
+Eine belastbare Zahl dazu habe ich bisher nicht gefunden. Wenn ein Hersteller eine Zahl von Zügen nennt, lies genau nach, ob sie für den Stab oder für den Striker gilt. Solche Zahlen sind Herstellerangaben, die ich nicht geprüft habe.
 
-Merkst du, dass bei gleichem Stab und gleicher Technik weniger Funken kommen, schau dir die Kante an. Ob sich eine Kante nachschärfen lässt und womit, steht im besten Fall in der Anleitung des Herstellers. Eine geprüfte Quelle dazu haben wir noch nicht.
+Merkst du, dass bei gleichem Stab und gleicher Technik weniger Funken kommen, schau dir die Kante an. Ob sich eine Kante nachschärfen lässt und womit, steht im besten Fall in der Anleitung des Herstellers. Eine geprüfte Quelle dazu habe ich noch nicht.
 
-Der [Lebensdauer-Rechner](../../vergleichstest/#rechner) auf der Seite Vergleichstest schätzt, wie lange ein Stab reicht, nicht ein Striker. Seine Werte sind derzeit vorläufige Annahmen der Redaktion und keine Messungen.
+Der [Lebensdauer-Rechner](../../vergleichstest/#rechner) auf der Seite Vergleichstest schätzt, wie lange ein Stab reicht, nicht ein Striker. Seine Werte sind derzeit meine vorläufigen Annahmen und keine Messungen.
 
 ## Worauf musst du bei der Sicherheit achten?
 
@@ -107,11 +107,11 @@ Der [Lebensdauer-Rechner](../../vergleichstest/#rechner) auf der Seite Vergleich
 - Die Kante kann scharf sein. Fahr nicht mit dem Finger darüber, und halte die Finger der Hand, die den Stab hält, aus der Bahn des Strikers.
 - Funken können trockenes Gras, Laub und Papier entzünden. Übe nur dort, wo kein ungewollter Brand entstehen kann, und halte Wasser zum Löschen bereit.
 - Ob du an einem Ort Feuer machen darfst, klärst du vorher. Mehr dazu im Artikel [Feuer machen: Regeln und Sicherheit](../feuer-machen-regeln-sicherheit/).
-- Kinder arbeiten nur mit Aufsicht eines Erwachsenen. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Die Werte im Rechner zur Stablänge nach Alter sind Annahmen der Redaktion. Eine Quelle, die eine Größe nach Alter belegt, haben wir nicht gefunden.
+- Kinder arbeiten nur mit Aufsicht eines Erwachsenen. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Die Werte im Rechner zur Stablänge nach Alter sind meine Annahmen. Eine Quelle, die eine Größe nach Alter belegt, habe ich nicht gefunden.
 
 ## Was ist mit Linkshändern?
 
-Wir haben keine belegte Aussage gefunden, ob ein Striker für Linkshänder anders geformt sein muss. Deshalb geben wir dazu keine Empfehlung, sondern nur einen Rat: Halte den Striker vor dem Kauf, wenn möglich, in der Hand, mit der du ziehst. Hat der Griff Mulden oder eine Daumenauflage, prüfe, ob sie in dieser Hand passen.
+Ich habe keine belegte Aussage gefunden, ob ein Striker für Linkshänder anders geformt sein muss. Deshalb gebe ich dazu keine Empfehlung, sondern nur einen Rat: Halte den Striker vor dem Kauf, wenn möglich, in der Hand, mit der du ziehst. Hat der Griff Mulden oder eine Daumenauflage, prüfe, ob sie in dieser Hand passen.
 
 Mehr zu dieser Frage im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
 
@@ -128,9 +128,9 @@ Mehr zu dieser Frage im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fue
 - Du hast den Striker in der Hand ausprobiert, mit der du ziehst.
 - Du hast Striker und Stab zusammen zu Hause ausprobiert, bevor du dich draußen darauf verlässt.
 
-## Was wir selbst testen
+## Was ich selbst teste
 
-Wir testen Striker und Feuerstähle selbst. Ergebnisse gibt es noch nicht. Deshalb steht in diesem Artikel keine Bewertung einzelner Produkte. In unseren Tests wollen wir unter anderem diese Punkte prüfen:
+Ich teste Striker und Feuerstähle selbst. Ergebnisse gibt es noch nicht. Deshalb steht in diesem Artikel keine Bewertung einzelner Produkte. In meinen Tests will ich unter anderem diese Punkte prüfen:
 
 - **Funken:** wie gut ein Striker am selben Stab Funken erzeugt
 - **Handhabung:** wie sicher er in der Hand liegt
@@ -140,4 +140,4 @@ Wir testen Striker und Feuerstähle selbst. Ergebnisse gibt es noch nicht. Desha
 - **Linkshänder:** ob er in der linken Hand genauso funktioniert
 - **Kinderhände:** ob Größe und Griff für Kinder passen
 
-Die Ergebnisse veröffentlichen wir auf der Seite [Vergleichstest](../../vergleichstest/). Bis dahin ersetzt dieser Artikel keinen Test, sondern hilft dir, beim Kauf die richtigen Fragen zu stellen.
+Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Bis dahin ersetzt dieser Artikel keinen Test, sondern hilft dir, beim Kauf die richtigen Fragen zu stellen.

@@ -158,14 +158,14 @@ describe('Kontakt page', () => {
     expect(main).not.toMatch(MAILTO);
     expect(anker(main).filter((a) => a.includes(ADRESSE))).toEqual([]);
     expect(main).not.toMatch(/<button\b/i);
-    expect(main).not.toContain('Die Adresse tragen wir hier ein');
+    expect(main).not.toContain('Die Adresse trage ich hier ein');
   });
 
   it('shows the hint instead of a placeholder address', async () => {
     const platzhalter = '[E-Mail-Adresse]';
     expect(istPlatzhalter(platzhalter)).toBe(true);
     const main = await kontakt(platzhalter);
-    expect(main).toContain('Die Adresse tragen wir hier ein, bevor die Seite offiziell startet.');
+    expect(main).toContain('Die Adresse trage ich hier ein, bevor die Seite offiziell startet.');
     expect(main).not.toContain(platzhalter);
     expect(main).not.toContain('E-Mail-Adresse');
     expect(main).not.toMatch(MAILTO);
