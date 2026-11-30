@@ -10,7 +10,7 @@ import { Content as Testmethodik } from '../texte/testmethodik.md';
 import { SITE } from '../site';
 import { EIGNUNG, KATEGORIEN } from '../lib/labels';
 import { absoluteUrl, pfade } from '../lib/url';
-import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+import { BETREIBER_PERSON, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { datumIso, zahlFlexibel } from '../lib/format';
 import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
 import rechnerDaten from '../data/rechner.json';
@@ -63,7 +63,7 @@ const produktLd = getestet.map((p) => ({
   category: KATEGORIEN[p.data.kategorie],
   review: {
     '@type': 'Review',
-    author: ORGANISATION,
+    author: BETREIBER_PERSON,
     publisher: ORGANISATION,
     datePublished: datumIso(p.data.eigenerTest!.getestet_am),
     ...(p.data.eigenerTest!.notizen ? { reviewBody: p.data.eigenerTest!.notizen } : {}),
@@ -91,9 +91,9 @@ const jsonLd = [
     <h1>Vergleichstest</h1>
     <div class="prose">
       <p class="lead">
-        Wir testen Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
-        und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was wir
-        selbst gemessen haben.
+        Ich teste Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
+        und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was ich
+        selbst gemessen habe.
       </p>
     </div>
 
@@ -101,13 +101,13 @@ const jsonLd = [
       {getestet.length === 0 ? (
         <p>
           <strong>Die ersten Testergebnisse werden gerade erarbeitet.</strong> Hier steht,{' '}
-          <a href="#so-testen-wir">wie wir testen</a>.
+          <a href="#so-testen-wir">wie ich teste</a>.
         </p>
       ) : (
         <p>
           <strong>Stand der Tests:</strong> {getestet.length} von {produkte.length}{' '}
-          {produkte.length === 1 ? 'Produkt' : 'Produkten'} haben wir selbst getestet. Wie, steht unter{' '}
-          <a href="#so-testen-wir">So testen wir</a>.
+          {produkte.length === 1 ? 'Produkt' : 'Produkten'} habe ich selbst getestet. Wie, steht unter{' '}
+          <a href="#so-testen-wir">So teste ich</a>.
         </p>
       )}
     </aside>
@@ -189,7 +189,7 @@ const jsonLd = [
     </section>
 
     <section class="abschnitt" aria-labelledby="so-testen-wir">
-      <h2 id="so-testen-wir">So testen wir</h2>
+      <h2 id="so-testen-wir">So teste ich</h2>
       <div class="prose">
         <Ueberschriften ab={3}>
           <Testmethodik />

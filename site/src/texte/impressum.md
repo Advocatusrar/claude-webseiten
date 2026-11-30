@@ -6,7 +6,7 @@ Langer Weinberg 6\
 
 E-Mail: bauer-andreas@posteo.de
 
-Es gibt bewusst kein Kontaktformular. Wofür du uns schreiben kannst, steht auf der Seite [Kontakt](../kontakt/). Was mit deiner E-Mail passiert, steht in der [Datenschutzerklärung](../datenschutz/).
+Es gibt bewusst kein Kontaktformular. Wofür du mir schreiben kannst, steht auf der Seite [Kontakt](../kontakt/). Was mit deiner E-Mail passiert, steht in der [Datenschutzerklärung](../datenschutz/).
 
 ## Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
 
@@ -18,4 +18,4 @@ Langer Weinberg 6\
 
 Diese Website enthält keine Werbung und keine Affiliate-Links. Links zu Herstellern, Händlern oder Quellen sind normale Links ohne Provision.
 
-Was wir testen und wie wir bewerten, entscheiden wir selbst. Wie wir testen, steht im [Vergleichstest](../vergleichstest/).
+Was ich teste und wie ich bewerte, entscheide ich selbst. Wie ich teste, steht im [Vergleichstest](../vergleichstest/).

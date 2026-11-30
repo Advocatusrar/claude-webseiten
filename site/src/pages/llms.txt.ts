@@ -26,7 +26,7 @@ export const GET: APIRoute = async () => {
     '',
   );
   z.push(
-    'Die Betreiber testen Produkte selbst. Messwerte und Testergebnisse stammen ausschließlich aus eigenen Tests; Herstellerangaben sind als solche gekennzeichnet. Jeder Artikel nennt seine Quellen mit Abrufdatum und ein Stand-Datum. Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten keine eigenen Testergebnisse. Sprache: Deutsch.',
+    `Ich, ${SITE.betreiber.name}, betreibe die Website und teste Produkte selbst. Messwerte und Testergebnisse stammen ausschließlich aus eigenen Tests; Herstellerangaben sind als solche gekennzeichnet. Jeder Artikel nennt seine Quellen mit Abrufdatum und ein Stand-Datum. Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten keine eigenen Testergebnisse. Sprache: Deutsch.`,
     '',
   );
   // Current state, derived from the data at build time.
@@ -36,12 +36,10 @@ export const GET: APIRoute = async () => {
       : `eigene Testergebnisse zu ${getestet} ${getestet === 1 ? 'Produkt' : 'Produkten'} veröffentlicht`,
   ];
   if (annahmen === 'alle')
-    stand.push(
-      'alle Werte der Rechner sind vorläufige Annahmen der Redaktion, weder gemessen noch durch Quellen belegt',
-    );
+    stand.push('alle Werte der Rechner sind meine vorläufigen Annahmen, weder gemessen noch durch Quellen belegt');
   else if (annahmen === 'einige')
     stand.push(
-      'einige Werte der Rechner sind noch vorläufige Annahmen der Redaktion (auf der Seite als „Annahme“ gekennzeichnet)',
+      'einige Werte der Rechner sind noch meine vorläufigen Annahmen (auf der Seite als „Annahme“ gekennzeichnet)',
     );
   z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
 
@@ -82,7 +80,7 @@ export const GET: APIRoute = async () => {
   z.push('');
 
   z.push('## Optional', '');
-  z.push(`- [Impressum](${absoluteUrl(pfade.impressum)}): Angaben zum Betreiber`);
+  z.push(`- [Impressum](${absoluteUrl(pfade.impressum)}): Angaben zu mir und Kontakt`);
   z.push(`- [Datenschutzerklärung](${absoluteUrl(pfade.datenschutz)}): welche Daten beim Besuch anfallen`);
   z.push(`- [Sitemap](${absoluteUrl('sitemap-index.xml')}): alle Seiten als XML`);
   z.push('');

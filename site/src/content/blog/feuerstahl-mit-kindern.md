@@ -3,43 +3,43 @@ title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
 stand: 2026-10-22
-autor: "Redaktion"
+autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
 testbasiert: false
 quellen:
-  - titel: "Deutsches Rotes Kreuz: Erste Hilfe bei Verbrennungen (Verweis für Leser, Inhalt von der Redaktion noch nicht geprüft)"
+  - titel: "Deutsches Rotes Kreuz: Erste Hilfe bei Verbrennungen (Verweis für Leser, Inhalt von mir noch nicht geprüft)"
     url: "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/verbrennungen/"
     abgerufen: 2026-10-22
 faq:
   - frage: "Gibt es eine gesetzliche Altersgrenze für Feuerstahl?"
-    antwort: "Uns ist keine bekannt, Stand 22. Oktober 2026. Das haben wir nicht abschließend geprüft, daraus folgt also weder eine Freigabe noch ein Verbot."
-  - frage: "Ist die Altersangabe auf der Verpackung eine Empfehlung von euch?"
-    antwort: "Nein. Altersangaben auf Verpackungen sind Herstellerangaben. Wir haben sie noch nicht geprüft und empfehlen kein Produkt für Kinder, bevor wir es selbst getestet haben."
+    antwort: "Mir ist keine bekannt, Stand 22. Oktober 2026. Das habe ich nicht abschließend geprüft, daraus folgt also weder eine Freigabe noch ein Verbot."
+  - frage: "Ist die Altersangabe auf der Verpackung eine Empfehlung von dir?"
+    antwort: "Nein. Altersangaben auf Verpackungen sind Herstellerangaben. Ich habe sie noch nicht geprüft und empfehle kein Produkt für Kinder, bevor ich es selbst getestet habe."
   - frage: "Woher kommen die Werte im Rechner für die Stablänge nach Alter?"
-    antwort: "Es sind Annahmen der Redaktion, also Faustregeln. Normen oder Studien dazu haben wir nicht gefunden. Ob ein Kind Funken schlagen sollte, hängt von der Aufsicht ab, nicht von der Stablänge."
+    antwort: "Es sind meine Annahmen, also Faustregeln. Normen oder Studien dazu habe ich nicht gefunden. Ob ein Kind Funken schlagen sollte, hängt von der Aufsicht ab, nicht von der Stablänge."
   - frage: "Welche Nummer wähle ich bei einer schweren Verbrennung?"
     antwort: "Den Notruf 112. Wie du bis zum Eintreffen der Hilfe handelst, lernst du in einem Erste-Hilfe-Kurs oder liest es vorab bei einer Hilfsorganisation nach."
-  - frage: "Habt ihr Kinder-Feuerstähle schon getestet?"
-    antwort: "Noch nicht. Die Ergebnisse veröffentlichen wir auf der Seite Vergleichstest. Bis dahin sind alle Produktangaben ungeprüfte Herstellerangaben."
+  - frage: "Hast du Kinder-Feuerstähle schon getestet?"
+    antwort: "Noch nicht. Die Ergebnisse veröffentliche ich auf der Seite Vergleichstest. Bis dahin sind alle Produktangaben ungeprüfte Herstellerangaben."
 draft: false
 ---
 
 ## Kurz gesagt
 
 - Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
-- Uns ist keine gesetzliche Altersgrenze für Feuerstahl bekannt (Stand 22. Oktober 2026, nicht abschließend geprüft). Das ist weder eine Freigabe noch ein Verbot. Altersangaben auf Verpackungen sind Herstellerangaben.
+- Mir ist keine gesetzliche Altersgrenze für Feuerstahl bekannt (Stand 22. Oktober 2026, nicht abschließend geprüft). Das ist weder eine Freigabe noch ein Verbot. Altersangaben auf Verpackungen sind Herstellerangaben.
 - Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares wegräumen.
-- Die Stablänge im Rechner ist eine Annahme der Redaktion. Ob dein Kind sicher mit Funken umgeht, hängt von der Aufsicht ab, nicht von der Größe des Stabs.
-- Kinder-Feuerstähle haben wir noch nicht getestet. Bis dahin gilt für jedes Produkt: „Noch nicht getestet, Angaben der Hersteller ungeprüft.“
+- Die Stablänge im Rechner ist meine Annahme. Ob dein Kind sicher mit Funken umgeht, hängt von der Aufsicht ab, nicht von der Größe des Stabs.
+- Kinder-Feuerstähle habe ich noch nicht getestet. Bis dahin gilt für jedes Produkt: „Noch nicht getestet, Angaben der Hersteller ungeprüft.“
 
 ## Ab welchem Alter kann ein Kind einen Feuerstahl benutzen?
 
-Eine feste Altersgrenze können wir dir nicht nennen. Uns ist keine gesetzliche Altersgrenze für Feuerstahl bekannt, Stand 22. Oktober 2026. Das haben wir nicht abschließend geprüft. Lies daraus bitte weder eine Freigabe noch ein Verbot.
+Eine feste Altersgrenze kann ich dir nicht nennen. Mir ist keine gesetzliche Altersgrenze für Feuerstahl bekannt, Stand 22. Oktober 2026. Das habe ich nicht abschließend geprüft. Lies daraus bitte weder eine Freigabe noch ein Verbot.
 
-Offen ist für uns auch, ob ein Feuerstahl, der für Kinder verkauft wird, unter das EU-Spielzeugrecht fällt. Das sollte eine Fachperson klären. Wir behaupten dazu hier nichts.
+Offen ist für mich auch, ob ein Feuerstahl, der für Kinder verkauft wird, unter das EU-Spielzeugrecht fällt. Das sollte eine Fachperson klären. Ich behaupte dazu hier nichts.
 
-Auf manchen Verpackungen steht eine Altersangabe. Das ist eine Einschätzung des Herstellers, keine Prüfung durch uns und keine gesetzliche Grenze. Wir haben solche Angaben noch nicht systematisch verglichen. Wenn wir sie später nennen, dann als Herstellerangabe mit Quelle und Datum.
+Auf manchen Verpackungen steht eine Altersangabe. Das ist eine Einschätzung des Herstellers, keine Prüfung durch mich und keine gesetzliche Grenze. Ich habe solche Angaben noch nicht systematisch verglichen. Wenn ich sie später nenne, dann als Herstellerangabe mit Quelle und Datum.
 
 Hilfreicher als die Zahl auf der Packung sind ein paar Fragen, die nur du für dein Kind beantworten kannst:
 
@@ -55,14 +55,14 @@ Wenn du bei einer dieser Fragen zögerst: Warte noch, oder übe erst die Bewegun
 
 Aufsicht heißt hier: Ein Erwachsener sitzt direkt neben dem Kind, in Griffweite, und schaut zu. Nicht nebenbei kochen, nicht aufs Handy schauen, nicht kurz weggehen.
 
-Diese Regeln schlagen wir als Grundgerüst vor:
+Diese Regeln schlage ich als Grundgerüst vor:
 
 - Du zeigst es zuerst vor und erklärst dabei jeden Handgriff.
 - Es schlägt immer nur ein Kind Funken. Die anderen schauen mit Abstand zu und stehen nie in Zugrichtung.
 - Ihr vereinbart ein Stoppwort. Auf dieses Wort hin legt das Kind Stab und Striker sofort ab.
 - Nach der Übung gibt das Kind den Feuerstahl dir zurück. Du bewahrst ihn wie Streichhölzer und Feuerzeuge außerhalb der Reichweite von Kindern auf.
 
-Wie viel Selbstständigkeit später möglich ist, entscheidest du. Der [Rechner](../../vergleichstest/#rechner) zeigt zu jeder Altersgruppe auch einen Hinweis zur Aufsicht. Auch diese Hinweise sind Annahmen der Redaktion und keine belegten Werte.
+Wie viel Selbstständigkeit später möglich ist, entscheidest du. Der [Rechner](../../vergleichstest/#rechner) zeigt zu jeder Altersgruppe auch einen Hinweis zur Aufsicht. Auch diese Hinweise sind meine Annahmen und keine belegten Werte.
 
 ## Wie bereitest du den Platz vor?
 
@@ -79,7 +79,7 @@ Funken fliegen in Zugrichtung. Sie können trockenes Gras, Laub, Haare oder Klei
 | Zuschauer | Mit deutlichem Abstand und nie in Zugrichtung. | Niemand soll im Funkenflug stehen. |
 | Wetter und Ort | Bei Trockenheit und Wind verzichten. Vorher klären, ob am Ort Feuer erlaubt ist. | Ein Funke kann ein Feuer auslösen, das ihr nicht mehr kontrolliert. |
 
-Feuer im und am Wald ist gesetzlich geregelt. Die Regeln haben wir noch nicht für die einzelnen Bundesländer recherchiert. Frag im Zweifel bei der Gemeinde oder beim zuständigen Forstamt nach. Mehr dazu findest du im Artikel über [Regeln und Sicherheit beim Feuermachen](../feuer-machen-regeln-sicherheit/).
+Feuer im und am Wald ist gesetzlich geregelt. Die Regeln habe ich noch nicht für die einzelnen Bundesländer recherchiert. Frag im Zweifel bei der Gemeinde oder beim zuständigen Forstamt nach. Mehr dazu findest du im Artikel über [Regeln und Sicherheit beim Feuermachen](../feuer-machen-regeln-sicherheit/).
 
 ## Wie lernt ein Kind das Funkenschlagen Schritt für Schritt?
 
@@ -95,16 +95,16 @@ Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für da
 
 ## Welcher Feuerstahl passt zu einer Kinderhand?
 
-Für Griffdicke, Stablänge oder Strikerform bei Kinderhänden haben wir keine Normen oder Studien gefunden. Was wir hier schreiben, sind deshalb Überlegungen der Redaktion, keine belegten Werte.
+Für Griffdicke, Stablänge oder Strikerform bei Kinderhänden habe ich keine Normen oder Studien gefunden. Was ich hier schreibe, sind deshalb meine Überlegungen, keine belegten Werte.
 
-Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) gibt für ein Alter eine Spanne für Länge und Durchmesser aus. Diese Spannen sind Faustregeln der Redaktion und dort als „Annahme“ gekennzeichnet. Wir ersetzen sie, sobald wir eigene Erfahrungswerte haben. Die Spanne sagt nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.
+Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) gibt für ein Alter eine Spanne für Länge und Durchmesser aus. Diese Spannen sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Die Spanne sagt nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |
 | Griff | Das Kind kann ihn fest umschließen. Die Finger bleiben weg von der Strecke, über die der Striker fährt. | Sonst schabt der Striker über die Finger. |
 | Striker | Für den Anfang ein eigener Striker statt eines Messerrückens. | Dann muss das Kind nicht gleichzeitig auf eine Klinge achten. |
 | Verbindung | Eine Schnur zwischen Stab und Striker. | Kleine Teile gehen draußen schnell verloren. |
-| Altersangabe | Als Herstellerangabe lesen, nicht als Freigabe. | Wir haben solche Angaben noch nicht geprüft. |
+| Altersangabe | Als Herstellerangabe lesen, nicht als Freigabe. | Ich habe solche Angaben noch nicht geprüft. |
 | Aussagen wie „kinderfreundlich“ | Als Werbeaussage des Herstellers lesen. | Solange niemand sie geprüft hat, sind es Herstellerangaben. |
 
 Worauf du bei den einzelnen Teilen allgemein achten kannst, steht in diesen Artikeln:
@@ -118,7 +118,7 @@ Worauf du bei den einzelnen Teilen allgemein achten kannst, steht in diesen Arti
 Funken können Haut verbrennen und Kleidung in Brand setzen. Überleg dir deshalb vorher, was du im Notfall tust.
 
 - Bei schweren oder großflächigen Verbrennungen wählst du sofort den Notruf **112**.
-- Wie du eine Verbrennung kühlst und versorgst, liest du vorab bei einer Hilfsorganisation nach, etwa beim [Deutschen Roten Kreuz](https://www.drk.de/hilfe-in-deutschland/erste-hilfe/verbrennungen/). Wir geben hier bewusst keine eigene Anleitung, weil wir die aktuellen Empfehlungen noch nicht selbst geprüft haben.
+- Wie du eine Verbrennung kühlst und versorgst, liest du vorab bei einer Hilfsorganisation nach, etwa beim [Deutschen Roten Kreuz](https://www.drk.de/hilfe-in-deutschland/erste-hilfe/verbrennungen/). Ich gebe hier bewusst keine eigene Anleitung, weil ich die aktuellen Empfehlungen noch nicht selbst geprüft habe.
 - Hilfsorganisationen bieten Erste-Hilfe-Kurse an, auch zu Notfällen bei Kindern. So ein Kurs ist eine gute Vorbereitung, bevor du mit Kindern Feuer machst.
 
 ## Checkliste vor dem ersten Funken
@@ -135,14 +135,14 @@ Funken können Haut verbrennen und Kleidung in Brand setzen. Überleg dir deshal
 - Ein Telefon für den Notruf 112 ist dabei.
 - Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
 
-## Was wir selbst testen
+## Was ich selbst teste
 
-Kinder-Feuerstähle und Sets haben wir noch nicht getestet. Für unsere eigenen Tests haben wir uns unter anderem diese Punkte vorgenommen:
+Kinder-Feuerstähle und Sets habe ich noch nicht getestet. Für meine eigenen Tests habe ich mir unter anderem diese Punkte vorgenommen:
 
 - wie sicher sich Stab und Striker mit kleinen Händen greifen lassen,
 - ob Griff und Striker scharfe Kanten oder Grate haben,
 - wie fest die Verbindung zwischen Stab und Striker hält,
 - ob die Maße zu den Herstellerangaben passen,
-- ob die Annahmen im Rechner zur Stablänge nach Alter zu dem passen, was wir in der Praxis sehen.
+- ob die Annahmen im Rechner zur Stablänge nach Alter zu dem passen, was ich in der Praxis sehe.
 
-Die Ergebnisse veröffentlichen wir auf der Seite [Vergleichstest](../../vergleichstest/). Bis dahin empfehlen wir kein bestimmtes Produkt für Kinder.
+Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Bis dahin empfehle ich kein bestimmtes Produkt für Kinder.

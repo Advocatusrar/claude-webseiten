@@ -6,8 +6,8 @@ Neben der DSGVO gelten die Datenschutzvorschriften in Deutschland, insbesondere 
 
 - Diese Website setzt keine Cookies und nutzt kein Tracking und keine Analyse-Dienste.
 - Sie bindet keine Inhalte von fremden Servern ein, auch keine externen Schriften.
-- Die Website läuft auf einem Server, den wir bei Hostinger gemietet haben, in Deutschland (Düsseldorf). Unser Webserver speichert keine Zugriffsprotokolle mit IP-Adressen. Zum vorgeschalteten Proxy von Hostinger steht Näheres im Abschnitt „Hosting“.
-- Wenn du uns eine E-Mail schreibst, verarbeiten wir deine Angaben, um dir zu antworten.
+- Die Website läuft auf einem Server, den ich bei Hostinger gemietet habe, in Deutschland (Düsseldorf). Mein Webserver speichert keine Zugriffsprotokolle mit IP-Adressen. Zum vorgeschalteten Proxy von Hostinger steht Näheres im Abschnitt „Hosting“.
+- Wenn du mir eine E-Mail schreibst, verarbeite ich deine Angaben, um dir zu antworten.
 
 ## Verantwortlicher
 
@@ -20,19 +20,19 @@ E-Mail: bauer-andreas@posteo.de
 
 ## Hosting
 
-Diese Website besteht aus statischen Seiten. Sie wird von einem virtuellen Server (VPS) ausgeliefert, den wir bei Hostinger gemietet haben und selbst betreiben. Vertragspartner und Sitz: Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Zypern. Das Rechenzentrum steht in Deutschland (Düsseldorf). Hostinger verarbeitet Daten in unserem Auftrag. Mit Hostinger besteht ein Vertrag zur Auftragsverarbeitung, den Hostinger im Rahmen seiner Nutzungsbedingungen bereitstellt.
+Diese Website besteht aus statischen Seiten. Sie wird von einem virtuellen Server (VPS) ausgeliefert, den ich bei Hostinger gemietet habe und selbst betreibe. Vertragspartner und Sitz: Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Zypern. Das Rechenzentrum steht in Deutschland (Düsseldorf). Hostinger verarbeitet Daten in meinem Auftrag. Mit Hostinger besteht ein Vertrag zur Auftragsverarbeitung, den Hostinger im Rahmen seiner Nutzungsbedingungen bereitstellt.
 
-Vor unserem Webserver läuft ein Reverse Proxy (Traefik). Er nimmt die Verbindung an, beendet die HTTPS-Verschlüsselung und leitet die Anfrage an den Webserver weiter. Der Proxy gehört zur Server-Vorlage von Hostinger und wird von Hostinger verwaltet, nicht von uns.
+Vor meinem Webserver läuft ein Reverse Proxy (Traefik). Er nimmt die Verbindung an, beendet die HTTPS-Verschlüsselung und leitet die Anfrage an den Webserver weiter. Der Proxy gehört zur Server-Vorlage von Hostinger und wird von Hostinger verwaltet, nicht von mir.
 
 ### Welche Daten anfallen
 
-Damit dein Browser eine Seite anzeigen kann, muss der Server deine IP-Adresse kennen und die Seite an sie zurückschicken. Unser Webserver verarbeitet die IP-Adresse dabei nur für die Dauer der Verbindung. Der Proxy davor verarbeitet sie ebenfalls; wie lange seine Protokolle reichen, steht weiter unten.
+Damit dein Browser eine Seite anzeigen kann, muss der Server deine IP-Adresse kennen und die Seite an sie zurückschicken. Mein Webserver verarbeitet die IP-Adresse dabei nur für die Dauer der Verbindung. Der Proxy davor verarbeitet sie ebenfalls; wie lange seine Protokolle reichen, steht weiter unten.
 
-Du bist nicht verpflichtet, uns Daten bereitzustellen. Ohne deine IP-Adresse kann der Server dir die Seite aber nicht ausliefern.
+Du bist nicht verpflichtet, mir Daten bereitzustellen. Ohne deine IP-Adresse kann der Server dir die Seite aber nicht ausliefern.
 
-Unser Webserver schreibt keine Zugriffsprotokolle: Er speichert weder IP-Adressen noch aufgerufene Seiten oder Browserangaben. Technische Fehlermeldungen unseres Webservers können in Einzelfällen eine IP-Adresse enthalten. Die Protokolle unseres Webservers umfassen höchstens 30 MB (drei Dateien zu je 10 MB). Ist die Grenze erreicht, wird die jeweils älteste Datei überschrieben.
+Mein Webserver schreibt keine Zugriffsprotokolle: Er speichert weder IP-Adressen noch aufgerufene Seiten oder Browserangaben. Technische Fehlermeldungen meines Webservers können in Einzelfällen eine IP-Adresse enthalten. Die Protokolle meines Webservers umfassen höchstens 30 MB (drei Dateien zu je 10 MB). Ist die Grenze erreicht, wird die jeweils älteste Datei überschrieben.
 
-Ob der Proxy von Hostinger, anders als unser Webserver, Zugriffsprotokolle schreibt, legt Hostinger fest. Stand 29.11.2026: Auf dem Server ist für den Proxy kein Zugriffsprotokoll eingerichtet. Seine Container-Protokolle mit Fehlermeldungen sind auf drei Dateien zu je 10 MB begrenzt. Wie beim Webserver können Fehlermeldungen in Einzelfällen eine IP-Adresse enthalten. Die Konfiguration verwaltet Hostinger und kann sich ändern.
+Ob der Proxy von Hostinger, anders als mein Webserver, Zugriffsprotokolle schreibt, legt Hostinger fest. Stand 29.11.2026: Auf dem Server ist für den Proxy kein Zugriffsprotokoll eingerichtet. Seine Container-Protokolle mit Fehlermeldungen sind auf drei Dateien zu je 10 MB begrenzt. Wie beim Webserver können Fehlermeldungen in Einzelfällen eine IP-Adresse enthalten. Die Konfiguration verwaltet Hostinger und kann sich ändern.
 
 Verarbeitet Hostinger über den Proxy hinaus selbst Daten, zum Beispiel zum Schutz des eigenen Netzes, gilt dafür die [Datenschutzerklärung von Hostinger](https://www.hostinger.com/legal/privacy-policy).
 
@@ -52,15 +52,15 @@ Die Verbindung zu dieser Website ist per HTTPS verschlüsselt. Die Zertifikate s
 
 ## E-Mail-Kontakt
 
-Es gibt kein Kontaktformular. Wenn du uns eine E-Mail schreibst, verarbeiten wir deine E-Mail-Adresse, deinen Namen, falls du ihn angibst, und den Inhalt deiner Nachricht. Wir nutzen diese Daten, um deine Anfrage zu bearbeiten.
+Es gibt kein Kontaktformular. Wenn du mir eine E-Mail schreibst, verarbeite ich deine E-Mail-Adresse, deinen Namen, falls du ihn angibst, und den Inhalt deiner Nachricht. Ich nutze diese Daten, um deine Anfrage zu bearbeiten.
 
 - Rechtsgrundlage: Art. 6 Abs. 1 Satz 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen)
-- Empfänger: unser E-Mail-Anbieter Posteo e.K., Methfesselstr. 38, 10965 Berlin
-- Speicherdauer: Wir löschen deine E-Mail nach Erledigung der Anfrage, spätestens nach 6 Monaten.
+- Empfänger: mein E-Mail-Anbieter Posteo e.K., Methfesselstr. 38, 10965 Berlin
+- Speicherdauer: Ich lösche deine E-Mail nach Erledigung der Anfrage, spätestens nach 6 Monaten.
 
 ## Datenübermittlung in Drittländer
 
-Wir selbst übermitteln keine Daten in Länder außerhalb der EU. Zu den Unterauftragsverarbeitern von Hostinger siehe die [Datenverarbeitungsvereinbarung](https://www.hostinger.com/legal/dpa) und die [Datenschutzerklärung](https://www.hostinger.com/legal/privacy-policy) von Hostinger.
+Ich selbst übermittle keine Daten in Länder außerhalb der EU. Zu den Unterauftragsverarbeitern von Hostinger siehe die [Datenverarbeitungsvereinbarung](https://www.hostinger.com/legal/dpa) und die [Datenschutzerklärung](https://www.hostinger.com/legal/privacy-policy) von Hostinger.
 
 ## Keine Cookies, kein Tracking, keine externen Einbindungen
 
@@ -74,7 +74,7 @@ Artikel verlinken auf Quellen bei anderen Anbietern. Erst wenn du einen solchen 
 
 ## Deine Rechte
 
-Soweit wir personenbezogene Daten von dir verarbeiten, hast du nach Art. 15 bis 21 DSGVO unter den dort genannten Voraussetzungen das Recht auf:
+Soweit ich personenbezogene Daten von dir verarbeite, hast du nach Art. 15 bis 21 DSGVO unter den dort genannten Voraussetzungen das Recht auf:
 
 - Auskunft über deine Daten,
 - Berichtigung unrichtiger Daten,
@@ -83,22 +83,22 @@ Soweit wir personenbezogene Daten von dir verarbeiten, hast du nach Art. 15 bis 
 - Datenübertragbarkeit,
 - Widerspruch gegen die Verarbeitung (siehe unten).
 
-Schreib uns dazu eine E-Mail an bauer-andreas@posteo.de. Den Wortlaut der DSGVO findest du bei [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
+Schreib mir dazu eine E-Mail an bauer-andreas@posteo.de. Den Wortlaut der DSGVO findest du bei [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
 
 ### Widerspruchsrecht nach Art. 21 DSGVO
 
-Verarbeiten wir Daten auf Grundlage eines berechtigten Interesses, kannst du der Verarbeitung jederzeit widersprechen, und zwar aus Gründen, die sich aus deiner besonderen Situation ergeben. Eine formlose E-Mail an bauer-andreas@posteo.de genügt.
+Verarbeite ich Daten auf Grundlage eines berechtigten Interesses, kannst du der Verarbeitung jederzeit widersprechen, und zwar aus Gründen, die sich aus deiner besonderen Situation ergeben. Eine formlose E-Mail an bauer-andreas@posteo.de genügt.
 
 ### Beschwerderecht nach Art. 77 DSGVO
 
-Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu beschweren. Für uns zuständig ist das [Bayerische Landesamt für Datenschutzaufsicht (BayLDA)](https://www.lda.bayern.de/de/kontakt.html), Promenade 18, 91522 Ansbach.
+Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu beschweren. Für mich zuständig ist das [Bayerische Landesamt für Datenschutzaufsicht (BayLDA)](https://www.lda.bayern.de/de/kontakt.html), Promenade 18, 91522 Ansbach.
 
 ## Änderungen dieser Datenschutzerklärung
 
-Ändern sich die Datenverarbeitungen auf dieser Website, passen wir diese Datenschutzerklärung an. Es gilt die jeweils hier veröffentlichte Fassung.
+Ändern sich die Datenverarbeitungen auf dieser Website, passe ich diese Datenschutzerklärung an. Es gilt die jeweils hier veröffentlichte Fassung.
 
 ## Stand
 
 Stand dieser Datenschutzerklärung: 29. November 2026.
 
-Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf unserer Server-Konfiguration. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository; die Angaben dazu beruhen auf einer Prüfung auf dem Server am 29.11.2026.
+Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf meiner Server-Konfiguration. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository; die Angaben dazu beruhen auf einer Prüfung auf dem Server am 29.11.2026.
