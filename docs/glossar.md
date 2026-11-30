@@ -151,7 +151,7 @@ Die Seiten entstehen in Teilschritt 3; Namen, Kurztexte und IDs stehen schon in
 | `einsteiger`      | Einsteiger        | Beginners            | `beginners`            |
 | `outdoor`         | Outdoor           | Outdoor              | `outdoor`              |
 | `bushcraft`       | Bushcraft         | Bushcraft            | `bushcraft`            |
-| `selbstversorger` | Selbstversorger   | Homesteaders         | `homesteaders`         |
+| `selbstversorger` | Selbstversorger   | Smallholders         | `smallholders`         |
 | `survival`        | Survival          | Survival             | `survival`             |
 | `eltern-kinder`   | Eltern und Kinder | Parents and children | `parents-and-children` |
 | `linkshaender`    | Linkshänder       | Left-handers         | `left-handers`         |
@@ -159,20 +159,22 @@ Die Seiten entstehen in Teilschritt 3; Namen, Kurztexte und IDs stehen schon in
 
 ## Recht und Datenschutz
 
-| Deutsch                              | Englisch                                                        |
-| ------------------------------------ | --------------------------------------------------------------- |
-| Angaben nach § 5 DDG                 | Information pursuant to Section 5 DDG                           |
-| Verantwortlich nach § 18 Abs. 2 MStV | Responsible pursuant to Section 18(2) MStV                      |
-| DSGVO                                | GDPR                                                            |
-| Art. 6 Abs. 1 Satz 1 lit. f DSGVO    | Art. 6(1) sentence 1 lit. f GDPR                                |
-| Bundesdatenschutzgesetz (BDSG)       | Federal Data Protection Act (BDSG)                              |
-| Verantwortlicher                     | controller                                                      |
-| Auftragsverarbeitung                 | data processing on my behalf                                    |
-| Vertrag zur Auftragsverarbeitung     | data processing agreement                                       |
-| Unterauftragsverarbeiter             | sub-processor                                                   |
-| berechtigtes Interesse               | legitimate interest                                             |
-| Zugriffsprotokolle                   | access logs                                                     |
-| Aufsichtsbehörde                     | supervisory authority                                           |
-| Widerspruchsrecht, Beschwerderecht   | right to object, right to lodge a complaint                     |
-| Behördennamen (BayLDA)               | englische Umschreibung plus deutscher Eigenname in Klammern     |
-| Hinweis auf maßgebliche Fassung      | „This is a translation. The German version is legally binding.“ |
+| Deutsch                                             | Englisch                                                        |
+| --------------------------------------------------- | --------------------------------------------------------------- |
+| Angaben nach § 5 DDG                                | Information pursuant to Section 5 DDG                           |
+| Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV | Responsible for the content pursuant to Section 18(2) MStV      |
+| DSGVO                                               | GDPR                                                            |
+| Art. 6 Abs. 1 Satz 1 lit. f DSGVO                   | Art. 6(1)(f) GDPR                                               |
+| Art. 15 bis 21 DSGVO                                | Articles 15 to 21 GDPR (einzelner Artikel: Art. 21 GDPR)        |
+| Bundesdatenschutzgesetz (BDSG)                      | Federal Data Protection Act (BDSG)                              |
+| Verantwortlicher                                    | controller                                                      |
+| Auftragsverarbeitung                                | data processing on my behalf                                    |
+| Vertrag zur Auftragsverarbeitung                    | data processing agreement                                       |
+| Unterauftragsverarbeiter                            | sub-processor                                                   |
+| berechtigtes Interesse                              | legitimate interest                                             |
+| Zugriffsprotokolle                                  | access logs                                                     |
+| Aufsichtsbehörde                                    | supervisory authority                                           |
+| Widerspruchsrecht, Beschwerderecht                  | right to object, right to lodge a complaint                     |
+| eine E-Mail schreiben (an den Betreiber)            | send me an email (nicht „write me an email“)                    |
+| Behördennamen (BayLDA)                              | englische Umschreibung plus deutscher Eigenname in Klammern     |
+| Hinweis auf maßgebliche Fassung                     | „This is a translation. The German version is legally binding.“ |

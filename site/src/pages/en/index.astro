@@ -30,7 +30,7 @@ const jsonLd = {
 
 // Hero buttons only for pages that exist in English.
 const knoepfe = [
-  { pfad: seitenPfad('vergleichstest', 'en'), text: 'To the comparison', klasse: 'knopf' },
+  { pfad: seitenPfad('vergleichstest', 'en'), text: 'See the comparison', klasse: 'knopf' },
   { pfad: seitenPfad('blog', 'en'), text: 'All articles', klasse: 'knopf knopf-zweit' },
 ].filter((k): k is { pfad: string; text: string; klasse: string } => k.pfad !== undefined);
 ---
@@ -46,7 +46,7 @@ const knoepfe = [
         </h1>
         <p class="lead hero-lead">
           {SITE_EN.name} is an independent source of information on ferro rods (ferrocerium rods), strikers (scrapers)
-          and the tether between them, such as shock cord or cord. I test the products myself, keep manufacturer
+          and the tether between them, such as shock cord or plain cord. I test the products myself, keep manufacturer
           specifications separate from my own measurements and back up facts with sources and dates.
         </p>
         {knoepfe.length > 0 && (
@@ -68,7 +68,7 @@ const knoepfe = [
           <div class="karte">
             <h3>What you will find here</h3>
             <ul>
-              <li>Background articles with sources and a last-checked date</li>
+              <li>background articles with sources and a last-checked date</li>
               <li>a comparison in which I take the measurements myself</li>
               <li>two calculators: rod life and rod size by age</li>
             </ul>
@@ -90,7 +90,7 @@ const knoepfe = [
         </h2>
         <p>
           Before you strike sparks: check whether fires are allowed at that spot, keep an eye on the current wildfire
-          risk and have water ready to put the fire out. Children only practise with an adult.
+          risk and have water ready to put the fire out. Children should only practise with an adult.
         </p>
       </aside>
 
@@ -127,11 +127,11 @@ const knoepfe = [
         <div class="box box-info">
           <p>
             How long does a ferro rod last if you use it regularly? And which rod length suits which age? You will find
-            both calculators in the comparison, with the formula and all values laid open.
+            both calculators in the comparison, with the formula and all values set out in full.
           </p>
           <p>
             <Verweis seite="rechner" class="knopf">
-              To the calculators
+              See the calculators
             </Verweis>
           </p>
         </div>

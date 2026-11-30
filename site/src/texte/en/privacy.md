@@ -6,8 +6,8 @@ In addition to the GDPR, the data protection rules in Germany apply, in particul
 
 - This website sets no cookies and uses no tracking and no analytics services.
 - It embeds no content from third-party servers, not even external fonts.
-- The website runs on a server that I rent from Hostinger, in Germany (Düsseldorf). My web server stores no access logs with IP addresses. More on Hostinger's upstream proxy is in the section ‘Hosting’.
-- If you write me an email, I process your details in order to reply to you.
+- The website runs on a server that I rent from Hostinger, in Germany (Düsseldorf). My web server stores no access logs with IP addresses. More on Hostinger’s upstream proxy is in the section ‘Hosting’.
+- If you send me an email, I process your details in order to reply to you.
 
 ## Controller
 
@@ -20,9 +20,9 @@ Email: bauer-andreas@posteo.de
 
 ## Hosting
 
-This website consists of static pages. It is served by a virtual private server (VPS) that I rent from Hostinger and run myself. Contracting party and registered office: Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Cyprus. The data centre is in Germany (Düsseldorf). Hostinger processes data on my behalf. A data processing agreement is in place with Hostinger, which Hostinger provides as part of its terms of service.
+This website consists of static pages. It is served by a virtual private server (VPS) that I rent from Hostinger and run myself. Contracting party and registered office: Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Cyprus. The data centre is in Germany (Düsseldorf). Hostinger processes data on my behalf. There is a data processing agreement with Hostinger; Hostinger provides it as part of its terms of service.
 
-In front of my web server runs a reverse proxy (Traefik). It accepts the connection, terminates the HTTPS encryption and forwards the request to the web server. The proxy is part of Hostinger's server template and is managed by Hostinger, not by me.
+A reverse proxy (Traefik) runs in front of my web server. It accepts the connection, terminates the HTTPS encryption and forwards the request to the web server. The proxy is part of Hostinger’s server template and is managed by Hostinger, not by me.
 
 ### What data is processed
 
@@ -32,19 +32,19 @@ You are not obliged to provide me with any data. Without your IP address, howeve
 
 My web server writes no access logs: it stores neither IP addresses nor the pages requested or browser details. Technical error messages from my web server may in individual cases contain an IP address. The logs of my web server amount to at most 30 MB (three files of 10 MB each). Once the limit is reached, the oldest file is overwritten.
 
-Whether Hostinger's proxy, unlike my web server, writes access logs is decided by Hostinger. As of 29 November 2026: no access log is set up for the proxy on the server. Its container logs with error messages are limited to three files of 10 MB each. As with the web server, error messages may in individual cases contain an IP address. The configuration is managed by Hostinger and may change.
+Whether Hostinger’s proxy, unlike my web server, writes access logs is decided by Hostinger. As of 29 November 2026: no access log is set up for the proxy on the server. Its container logs with error messages are limited to three files of 10 MB each. As with the web server, error messages may in individual cases contain an IP address. The configuration is managed by Hostinger and may change.
 
-If Hostinger processes data itself beyond the proxy, for example to protect its own network, [Hostinger's privacy policy](https://www.hostinger.com/legal/privacy-policy) applies to that.
+If Hostinger processes data itself beyond the proxy, for example to protect its own network, [Hostinger’s privacy policy](https://www.hostinger.com/legal/privacy-policy) applies to that.
 
 ### Purpose and legal basis
 
-The purpose is to deliver this website reliably and securely. The legal basis is Art. 6(1) sentence 1 lit. f GDPR (legitimate interest in the secure and reliable operation of the website).
+The purpose is to deliver this website reliably and securely. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in the secure and reliable operation of the website).
 
 ### Protecting the server against attacks
 
-The server only allows maintenance access from the internet via SSH with a key. As a second maintenance access there is Hostinger's web console. It logs in to the server from an internal address of the hosting provider and is exempt from blocking by fail2ban. For login attempts via SSH, the server stores the IP address, the time and the user name used. The program fail2ban reads these entries: anyone who fails five times within 10 minutes is blocked for 10 minutes. fail2ban deletes the list of blocked addresses after one day. The logs of SSH login attempts, including those of fail2ban, are deleted after 7 days. This does not affect visits to the website.
+The server only allows maintenance access from the internet via SSH with a key. Hostinger’s web console provides a second way in for maintenance. It logs in to the server from an internal address of the hosting provider and is exempt from blocking by fail2ban. For login attempts via SSH, the server stores the IP address, the time and the user name used. The program fail2ban reads these entries: anyone who fails five times within 10 minutes is blocked for 10 minutes. fail2ban deletes the list of blocked addresses after one day. The logs of SSH login attempts, including those of fail2ban, are deleted after 7 days. This does not affect visits to the website.
 
-The purpose is to fend off attacks on the server. The legal basis is Art. 6(1) sentence 1 lit. f GDPR (legitimate interest in fending off attacks and in the security of the server).
+The purpose is to fend off attacks on the server. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in fending off attacks and in the security of the server).
 
 ### Encryption
 
@@ -52,15 +52,15 @@ The connection to this website is encrypted via HTTPS. The certificates are issu
 
 ## Contact by email
 
-There is no contact form. If you write me an email, I process your email address, your name if you give it, and the content of your message. I use this data to deal with your enquiry.
+There is no contact form. If you send me an email, I process your email address, your name if you give it, and the content of your message. I use this data to deal with your enquiry.
 
-- Legal basis: Art. 6(1) sentence 1 lit. f GDPR (legitimate interest in answering enquiries)
+- Legal basis: Art. 6(1)(f) GDPR (legitimate interest in answering enquiries)
 - Recipient: my email provider Posteo e.K., Methfesselstr. 38, 10965 Berlin
-- Storage period: I delete your email once your enquiry has been dealt with, at the latest after 6 months.
+- Storage period: I delete your email once your enquiry has been dealt with, after 6 months at the latest.
 
 ## Transfer of data to third countries
 
-I myself transfer no data to countries outside the EU. For Hostinger's sub-processors, see Hostinger's [data processing agreement](https://www.hostinger.com/legal/dpa) and [privacy policy](https://www.hostinger.com/legal/privacy-policy).
+I myself transfer no data to countries outside the EU. For Hostinger’s sub-processors, see Hostinger’s [data processing agreement](https://www.hostinger.com/legal/dpa) and [privacy policy](https://www.hostinger.com/legal/privacy-policy).
 
 ## No cookies, no tracking, no external embeds
 
@@ -74,16 +74,16 @@ Articles link to sources from other providers. Only when you click such a link d
 
 ## Your rights
 
-Insofar as I process personal data about you, under Art. 15 to 21 GDPR and subject to the conditions set out there you have the right to:
+Insofar as I process personal data about you, under Articles 15 to 21 GDPR and subject to the conditions set out there you have the following rights:
 
 - access to your data,
 - rectification of inaccurate data,
 - erasure,
 - restriction of processing,
 - data portability,
-- object to the processing (see below).
+- the right to object to the processing (see below).
 
-To do so, write me an email at bauer-andreas@posteo.de. You can find the text of the GDPR on [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
+To do so, send me an email at bauer-andreas@posteo.de. You can find the text of the GDPR on [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
 
 ### Right to object under Art. 21 GDPR
 
@@ -101,4 +101,4 @@ If the data processing on this website changes, I will update this privacy polic
 
 This privacy policy was last updated on 29 November 2026.
 
-The information on the web server and on securing the server is based on my server configuration. The configuration of Hostinger's proxy is not in the repository; the information on it is based on a check on the server on 29 November 2026.
+The information on the web server and on securing the server is based on my server configuration. The configuration of Hostinger’s proxy is not in the repository; the information on it is based on a check on the server on 29 November 2026.

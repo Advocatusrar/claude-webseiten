@@ -106,7 +106,7 @@ export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text
   outdoor: {
     id: 'outdoor',
     name: 'Outdoor',
-    text: 'Hiking, paddling, camping: lighting a fire on the move with little weight.',
+    text: 'Hiking, paddling, camping: lighting a fire on the move while travelling light.',
   },
   bushcraft: {
     id: 'bushcraft',
@@ -114,19 +114,19 @@ export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text
     text: 'Tinder from nature, practising technique, fire from whatever the woods provide.',
   },
   selbstversorger: {
-    id: 'homesteaders',
-    name: 'Homesteaders',
+    id: 'smallholders',
+    name: 'Smallholders',
     text: 'Gear for home, smallholding and garden that is meant to last.',
   },
   survival: {
     id: 'survival',
     name: 'Survival',
-    text: 'Emergency gear you want to rely on in wet and cold conditions too.',
+    text: 'Emergency gear you want to rely on even when it is wet and cold.',
   },
   'eltern-kinder': {
     id: 'parents-and-children',
     name: 'Parents and children',
-    text: 'The right sizes, clear rules and supervision for the first spark of their own.',
+    text: 'The right sizes, clear rules and supervision when a child strikes their first spark.',
   },
   linkshaender: {
     id: 'left-handers',
@@ -151,7 +151,7 @@ export const THEMEN_EN: Record<Thema, { name: string; text: string }> = {
   },
   striker: {
     name: 'Striker',
-    text: 'The scraper: edge, material, handle and technique when scraping.',
+    text: 'The scraper: edge, material, handle and technique for striking.',
   },
   verbindung: {
     name: 'Tether',
