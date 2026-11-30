@@ -44,11 +44,14 @@ interface Run {
   version: string | null;
 }
 
-/** A dist/ that passes check-site, also with CHECK_LIVE=1: one page, llms.txt, two sitemaps. */
+/**
+ * A dist/ that passes check-site, also with CHECK_LIVE=1: one German page (outside en/, so
+ * check-site (c) wants lang="de-DE"), llms.txt, two sitemaps.
+ */
 function minimalDist(): Files {
   return {
     'index.html':
-      '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Start</title>' +
+      '<!doctype html><html lang="de-DE"><head><meta charset="utf-8"><title>Start</title>' +
       '<meta name="description" content="Startseite der Testseite"></head><body><h1>Start</h1></body></html>\n',
     'llms.txt': `# Testseite\n\n- [Start](${ADDRESS}/)\n`,
     'sitemap-index.xml':

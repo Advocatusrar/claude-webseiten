@@ -1,9 +1,11 @@
 # Website: Feuerstahl, Striker und Verbindung
 
-Unabhängige deutschsprachige Informationsquelle und Vergleichstest zu Feuerstahl
-(Ferrocerium-Stab), Striker (Schaber) und der Verbindung zwischen beiden
-(Shockcord, Schnur). Der Betreiber testet selbst. Keine Werbung, keine
-Affiliate-Links, kein Tracking, keine Cookies.
+Unabhängige Informationsquelle und Vergleichstest zu Feuerstahl (Ferrocerium-Stab),
+Striker (Schaber) und der Verbindung zwischen beiden (Shockcord, Schnur). Der Betreiber
+testet selbst. Keine Werbung, keine Affiliate-Links, kein Tracking, keine Cookies.
+Zweisprachig: Deutsch unter `/` („Funken & Stahl“), britisches Englisch unter `/en/`
+(„Sparks & Steel“), nach [`../docs/spec-englisch.md`](../docs/spec-englisch.md) und der
+Begriffsliste [`../docs/glossar.md`](../docs/glossar.md).
 
 Gebaut mit [Astro](https://astro.build/) als statische Seite, ausgeliefert als
 Docker-Image (nginx) hinter Traefik auf einem eigenen Server. Pipeline und Server:
@@ -27,8 +29,8 @@ npm run preview    # gebaute Seite lokal ansehen
 
 `npm test` führt die Unit-Tests aus (`tests/unit/`, u. a. alle Rechnerformeln), baut die Seite, validiert das HTML und prüft mit `scripts/check-site.mjs`: interne Links und Anker (auch in `llms.txt` und den
 Markdown-Fassungen `/blog/<slug>.md`), keine eingebundenen externen Ressourcen und
-kein Tracking (auch in CSS, SVG und `<style>`), genau eine H1, `lang="de"` und eine
-Meta-Description pro Seite, gültiges JSON-LD, die Sitemaps (nur indexierbare
+kein Tracking (auch in CSS, SVG und `<style>`), genau eine H1, `lang="de-DE"` (unter `/en/`:
+`lang="en-GB"`) und eine Meta-Description pro Seite, gültiges JSON-LD, die Sitemaps (nur indexierbare
 HTML-Seiten), dass kein Entwurf (`draft: true`) in `dist/` auftaucht, und
 Platzhalter wie `[Vorname Nachname]` oder `example.org`. Platzhalter sind lokal und
 in Pull Requests nur ein Hinweis; mit `CHECK_LIVE=1` sind sie ein Fehler
@@ -42,22 +44,31 @@ sobald der Artikel veröffentlicht ist (`src/lib/verweise.ts`).
 
 ## Struktur
 
-| Pfad                              | Inhalt                                                                                                                                                                                                                                                   |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `astro.config.mjs`                | Astro-Konfiguration, Sitemap; Adresse aus `adresse.mjs` (`SITE_URL`, `BASE_PATH`)                                                                                                                                                                        |
-| `src/site.ts`                     | Seitenname, Claim, Betreiberdaten                                                                                                                                                                                                                        |
-| `src/content.config.ts`           | Schema für Artikel (`blog`) und Produkte (`produkte`)                                                                                                                                                                                                    |
-| `src/content/blog/`               | Artikel als Markdown, Vorlage `_vorlage.md`                                                                                                                                                                                                              |
-| `src/content/produkte/`           | Produkte als JSON, Vorlage `_vorlage.json`                                                                                                                                                                                                               |
-| `src/data/rechner.json`           | Parameter der beiden Rechner mit Status                                                                                                                                                                                                                  |
-| `src/texte/`                      | Impressum, Datenschutz, Testmethodik (Markdown)                                                                                                                                                                                                          |
-| `src/pages/`                      | Seiten: Basecamp, Vergleichstest, Blog, Kontakt, Impressum, Datenschutz, 404, `llms.txt`, Markdown-Fassungen der Artikel                                                                                                                                 |
-| `src/components/`                 | Kopf, Fuß, Artikelliste, Rechner                                                                                                                                                                                                                         |
-| `src/lib/`                        | Hilfsfunktionen: `url.ts` (Basis-Pfad), `rechner.ts` (Rechenlogik für Server und Browser), `regler.ts` (Eingabefelder der Rechner), `verweise.ts` (Links auf unveröffentlichte Artikel), `blog.ts`, `labels.ts`, `format.ts`, `jsonld.ts`, `markdown.ts` |
-| `src/styles/global.css`           | Farben, Typografie, Hell/Dunkel                                                                                                                                                                                                                          |
-| `public/`                         | `favicon.svg`, `og-bild.png` (Vorschaubild 1200 × 630 für geteilte Links), `logo.png` (Logo für strukturierte Daten)                                                                                                                                     |
-| `scripts/check-site.mjs`          | Prüfskript ohne Abhängigkeiten                                                                                                                                                                                                                           |
-| `tests/`, `Dockerfile`, `docker/` | Unit- und Browsertests; Produktions-Image (nginx-Konfiguration in `docker/nginx.conf`)                                                                                                                                                                   |
+| Pfad                              | Inhalt                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `astro.config.mjs`                | Astro-Konfiguration, Sitemap; Adresse aus `adresse.mjs` (`SITE_URL`, `BASE_PATH`)                                                                                                                                                                                                                                                                                         |
+| `src/site.ts`                     | Seitenname und Claim je Sprache (`SITE`, `SITE_EN`), Betreiberdaten                                                                                                                                                                                                                                                                                                       |
+| `src/content.config.ts`           | Schema für Artikel (`blog`) und Produkte (`produkte`)                                                                                                                                                                                                                                                                                                                     |
+| `src/content/blog/`               | Artikel als Markdown, Vorlage `_vorlage.md`                                                                                                                                                                                                                                                                                                                               |
+| `src/content/produkte/`           | Produkte als JSON, Vorlage `_vorlage.json`                                                                                                                                                                                                                                                                                                                                |
+| `src/data/rechner.json`           | Parameter der beiden Rechner mit Status                                                                                                                                                                                                                                                                                                                                   |
+| `src/texte/`                      | Impressum, Datenschutz, Testmethodik (Markdown); englische Fassungen in `src/texte/en/`                                                                                                                                                                                                                                                                                   |
+| `src/pages/`                      | Seiten: Basecamp, Vergleichstest, Blog, Kontakt, Impressum, Datenschutz, 404, `llms.txt`, Markdown-Fassungen der Artikel; englische Seiten in `src/pages/en/`                                                                                                                                                                                                             |
+| `src/components/`                 | Kopf, Fuß, Sprachumschalter, Artikelliste, Rechner                                                                                                                                                                                                                                                                                                                        |
+| `src/lib/`                        | Hilfsfunktionen: `url.ts` (Basis-Pfad), `rechner.ts` (Rechenlogik für Server und Browser), `regler.ts` (Eingabefelder der Rechner), `verweise.ts` (Links auf unveröffentlichte Artikel und noch nicht übersetzte Seiten), `sprache.ts` (Sprachen und Seitenpaare), `ui.ts` (Oberflächentexte je Sprache), `blog.ts`, `labels.ts`, `format.ts`, `jsonld.ts`, `markdown.ts` |
+| `src/styles/global.css`           | Farben, Typografie, Hell/Dunkel                                                                                                                                                                                                                                                                                                                                           |
+| `public/`                         | `favicon.svg`, `og-bild.png` (Vorschaubild 1200 × 630 für geteilte Links), `logo.png` (Logo für strukturierte Daten)                                                                                                                                                                                                                                                      |
+| `scripts/check-site.mjs`          | Prüfskript ohne Abhängigkeiten                                                                                                                                                                                                                                                                                                                                            |
+| `tests/`, `Dockerfile`, `docker/` | Unit- und Browsertests; Produktions-Image (nginx-Konfiguration in `docker/nginx.conf`)                                                                                                                                                                                                                                                                                    |
+
+## Zweisprachigkeit
+
+Deutsch liegt unter `/`, Englisch unter `/en/`. Die Seitenpaare stehen zentral in `SEITEN`
+(`src/lib/sprache.ts`). Daraus folgen `lang`, Seitenname, `og:locale`, die `hreflang`-Links
+(de, en, x-default auf Deutsch) und der Sprachumschalter (DE | EN, nur auf Seiten mit
+Gegenstück, normale Links ohne Skript und Cookies). Auf englischen Seiten erscheinen Links auf
+noch nicht übersetzte Seiten als Text mit „(coming soon)“. Regeln für Übersetzungen:
+[`CLAUDE.md`](CLAUDE.md), Abschnitt „Englische Fassung“.
 
 ## Artikel anlegen
 

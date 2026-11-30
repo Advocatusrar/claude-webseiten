@@ -347,6 +347,63 @@ hr {
     padding-inline: var(--space-2);
     text-align: center;
   }
+
+  /* An odd count (the single "Basecamp" on English pages) spans the whole row instead of half of it. */
+  .site-nav li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Site name and language switcher side by side (only on pages with a counterpart). */
+.kopf-marke {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.sprachwahl ul {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sprachwahl li + li {
+  margin-top: 0;
+  border-left: 1px solid var(--border-strong);
+}
+
+.sprachwahl a {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  padding: calc(var(--space-2) - 2px) var(--space-2);
+  line-height: 28px;
+  text-align: center;
+  color: var(--link);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.sprachwahl a[aria-current] {
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+/* Forced colours drop box-shadow: the active language gets a border instead, the others stay underlined. */
+@media (forced-colors: active) {
+  .sprachwahl a[aria-current] {
+    border-bottom: 3px solid CanvasText;
+  }
+}
+
+@media (max-width: 30rem) {
+  .kopf-marke {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 main {
@@ -1033,6 +1090,16 @@ legend {
   filter: brightness(1.1);
 }
 
+/* A button whose target page is not published yet (Verweis.astro): same size, but a dashed outline
+   instead of the fill, muted text and no hover effect, so it does not look like a working button. */
+.knopf.folgt {
+  padding: calc(var(--space-2) - 2px) calc(var(--space-4) - 2px);
+  border: 2px dashed var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 .abschnitt {
   margin-top: var(--space-7);
 }
@@ -1263,6 +1330,27 @@ legend {
   }
 }
 
+/* Hero without buttons (the English start page, as long as none of the pages its buttons lead to is translated, see
+   src/pages/en/index.astro): every placement above lets the sparks rise beside the buttons, and without them they
+   would fly behind the intro. Such a hero keeps the room below its text of the first rules (.hero, .hero-inhalt,
+   .hero-funken) at every wide width, moving and as a still picture. As soon as the hero has buttons, the rules above
+   apply. Browsers without :has() place it like a hero with buttons. */
+@media (width > 40rem) {
+  .hero-inhalt:not(:has(.hero-knoepfe)) {
+    --funken-breite: min(50%, 30rem);
+    --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
+  }
+
+  .hero-inhalt:not(:has(.hero-knoepfe)) .hero-funken {
+    --funken-breite: min(50%, 30rem);
+    left: calc(50% - 0.2 * var(--funken-breite));
+  }
+
+  .hero-inhalt:not(:has(.hero-knoepfe)) .funke {
+    --reichweite: 0.5;
+  }
+}
+
 /* Small screens (up to 40rem): the sparks fly in a free wedge beside the heading, narrow at the top and wide at
    the bottom like the text block, which gets shorter towards the bottom.
    The graphic itself cuts out that wedge. It is the first child of the h1 (decoration, aria-hidden, no text, so the
@@ -1272,8 +1360,8 @@ legend {
    that polygon, and each has faded out before it reaches the edge, so no spark can touch a letter. Shape and
    sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
    Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
-   drawing. --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
-   ("vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.75em in Inter, 5.42em in Liberation Sans, measured
+   drawing. --wort (set on .hero-titel, per language) is the width that has to stay free for the widest word of the
+   heading (German "vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.80em in Inter, 5.42em in Liberation Sans, measured
    with the letter-spacing of the heading; DejaVu Sans is the widest of these, Roboto is not installed on the machine
    used and was not measured; other fonts are not verified) plus the shape margin and the slant: the drawing is as wide as the
    bottom of the wedge can be while this much stays free for the text, at most 6.2em (4.65em tall). On narrower
@@ -1300,24 +1388,32 @@ legend {
     display: flow-root;
     container-type: inline-size;
     /* The width that has to stay free for the longest word of the heading ("vergleichen,", see above), plus the shape
-       margin and the slant. It depends on the wording of the heading: set it again on .hero-titel for another
-       language or page, e.g. :lang(en) .hero-titel { --wort: ...em } for an English start page ("independently" is
-       about 8.4em in DejaVu Sans Bold, measured for the old wording), and then see .hero-wortlaut. */
+       margin and the slant. It depends on the wording of the heading, so every language has its own value (and its
+       own query on .hero-wortlaut, see there). */
     --wort: 6.95em;
+  }
+
+  /* The English heading's widest word is "compare," (with the comma): 4.98em in DejaVu Sans Bold, 4.44em in Inter,
+     4.17em in Liberation Sans, measured like the German word with the letter-spacing of the heading. Plus the same
+     0.36em for the shape margin and the slant as in the German value (6.56em + 0.36em), rounded up. */
+  :lang(en) .hero-titel {
+    --wort: 5.35em;
   }
 
   /* How the wording wraps depends on whether the longest word fits at all:
      - Narrower than --wort (large type on a narrow screen: a browser font size of 24 px, text zoom, below 320 px):
        there is no wedge (its width is 0) and the longest word may not fit on a line at all. overflow-wrap: normal
        would let it stick out of the heading, and .hero (overflow: clip) would cut it off. So such a word is
-       hyphenated (the page is lang="de", and Chromium has German hyphenation patterns), and broken without a hyphen
-       only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
+       hyphenated (the page has its lang, and Chromium has German and English hyphenation patterns), and broken
+       without a hyphen only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
      - At least --wort wide: the wedge is there, and the word fits beside it by construction. A word that still does
        not fit (a wider font than measured) moves below the wedge instead of being broken beside it.
-     The 6.95em in the query is --wort: a query cannot read a custom property, so keep both in step. The wider
-     branch is limited to :lang(de) because the number belongs to the German wording. For another language, set
-     --wort for it (see above) and add its own query with the matching number; until then it wraps like the
-     narrow case, which never cuts anything off. Browsers without container queries do the same. */
+     The 6.95em in the query is --wort of the German heading, and the 5.35em in the English query that of the English
+     heading: a query cannot read a custom property, so keep each pair in step. Each wider branch is limited to its
+     language because the number belongs to that wording. For another language, set --wort for it (see above) and
+     add its own query with the matching number; until then it wraps like the narrow case, which never cuts anything
+     off. Browsers without container queries do the same. Hyphenation needs the right lang on the page (de-DE or
+     en-GB, set by the layout from the path). */
   .hero-wortlaut {
     overflow-wrap: break-word;
     hyphens: auto;
@@ -1326,6 +1422,13 @@ legend {
 
   @container (width >= 6.95em) {
     :lang(de) .hero-wortlaut {
+      overflow-wrap: normal;
+      hyphens: manual;
+    }
+  }
+
+  @container (width >= 5.35em) {
+    :lang(en) .hero-wortlaut {
       overflow-wrap: normal;
       hyphens: manual;
     }
@@ -2016,6 +2119,13 @@ legend {
 @media (forced-colors: active) {
   .hero,
   .hero-inhalt {
+    --hero-unten: 0px;
+  }
+
+  /* The hero without buttons (English start page) sets its room for the sparks with the same specificity further
+     up; as the sparks are off here, it gets no room either. Own rule, so a browser without :has() still applies the
+     one above. */
+  .hero-inhalt:not(:has(.hero-knoepfe)) {
     --hero-unten: 0px;
   }
 

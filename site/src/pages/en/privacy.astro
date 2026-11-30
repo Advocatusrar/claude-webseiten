@@ -1,0 +1,25 @@
+---
+// English privacy policy: translation of src/texte/datenschutz.md; the German version is binding
+// (docs/spec-englisch.md, item 6).
+import Base from '../../layouts/Base.astro';
+import { Content } from '../../texte/en/privacy.md';
+import { SITE_EN } from '../../site';
+import Ueberschriften from '../../components/Ueberschriften.astro';
+import Uebersetzungshinweis from '../../components/Uebersetzungshinweis.astro';
+import { pfade } from '../../lib/url';
+---
+
+<Base
+  title="Privacy policy"
+  description={`Privacy policy of ${SITE_EN.name}: what data is processed when you visit. No trackers, no cookies.`}
+>
+  <div class="container schmal">
+    <h1>Privacy policy</h1>
+    <Uebersetzungshinweis pfad={pfade.datenschutz} titel="Datenschutzerklärung" />
+    <div class="prose">
+      <Ueberschriften ab={2}>
+        <Content />
+      </Ueberschriften>
+    </div>
+  </div>
+</Base>

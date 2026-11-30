@@ -3,7 +3,9 @@
 // text attributes, JSON-LD), not the Markdown versions of the articles, not llms.txt. Technical
 // attributes stay out of the check, so the anchor #so-testen-wir may remain. The author of every
 // article is the operator: on the page, in the Markdown version and in the JSON-LD as a person with
-// the name from SITE.betreiber.name; the publisher stays the site.
+// the name from SITE.betreiber.name; the publisher stays the site. The English pages under /en/
+// follow the same rule in English (docs/spec-englisch.md, item 9): no "we", "us", "our…" or
+// "editorial team" (patterns in ich-form.ts; "US" in capitals, the country, stays allowed).
 //
 // Quotes and titles of foreign sources stay unchanged (site/CLAUDE.md) and could legitimately
 // contain these words. On 30 November 2026 no source title and no quote in src/content contains
@@ -14,9 +16,9 @@
 // the unit tests before the build and dist/ may still hold an older build at that point.
 import { expect, type Page } from '@playwright/test';
 import { istPlatzhalter, SITE } from '../../src/site';
-import { SEITENNAME } from './hilfen';
+import { ohneBasisPfad, SEITENNAME, SEITENNAMEN, spracheAusPfad } from './hilfen';
 import { htmlSeiten, pfad, test, type Abruf } from './crawl';
-import { fundstellen, htmlTextstellen, markdownText } from './ich-form';
+import { fundstellen, fundstellenEn, htmlTextstellen, markdownText } from './ich-form';
 
 /** Path of an article page; target group pages are not articles. */
 const ARTIKEL = /\/blog\/(?!zielgruppe\/)[^/]+\/$/;
@@ -45,7 +47,10 @@ test.describe('Ich-Form', () => {
     expect(fundstellen(AUTOR)).toEqual([]);
   });
 
-  test('no page, Markdown version or llms.txt says wir, uns, unser… or Redaktion', async ({ crawl }) => {
+  test('no page, Markdown version or llms.txt says wir, uns, unser… or Redaktion, no English one we, us, our… or editorial team', async ({
+    crawl,
+    baseURL,
+  }) => {
     const html = htmlSeiten(crawl);
     const markdown = crawl.abrufe.filter((a) => a.status === 200 && a.typ.startsWith('text/markdown'));
     const llms = crawl.abrufe.filter((a) => pfad(a.url).endsWith('/llms.txt'));
@@ -68,18 +73,27 @@ test.describe('Ich-Form', () => {
     expect(llms.map((a) => a.status)).toEqual([200]);
 
     const funde: string[] = [];
+    // English pages and files (under /en/) are checked against the English rule as well (spec item 9)
+    const englisch = (a: Abruf) => spracheAusPfad(ohneBasisPfad(a.url, baseURL!)) === 'en';
+    let englischGeprueft = 0;
     for (const seite of html) {
       const stellen = htmlTextstellen(seite.text ?? '');
-      // the extraction reaches the text: the header names the site, decoded once
-      expect(stellen[0].text, `${pfad(seite.url)}: Text ohne Seitenname`).toContain(SEITENNAME);
-      for (const { wo, text } of stellen)
+      // the extraction reaches the text: the header names the site in the language of the page, decoded once
+      const name = SEITENNAMEN[englisch(seite) ? 'en' : 'de'];
+      expect(stellen[0].text, `${pfad(seite.url)}: Text ohne Seitenname`).toContain(name);
+      if (englisch(seite)) englischGeprueft += 1;
+      for (const { wo, text } of stellen) {
         for (const f of fundstellen(text)) funde.push(`${pfad(seite.url)} (${wo}): ${f}`);
+        if (englisch(seite)) for (const f of fundstellenEn(text)) funde.push(`${pfad(seite.url)} (${wo}): ${f}`);
+      }
     }
+    expect(englischGeprueft, 'englische Seiten geprüft').toBeGreaterThan(0);
     for (const datei of [...markdown, ...llms]) {
       const text = markdownText(datei.text ?? '');
       // the file has text: articles and llms.txt start with a "# " heading
       expect(text, `${pfad(datei.url)}: keine Überschrift am Anfang`).toMatch(/^# \S/);
       for (const f of fundstellen(text)) funde.push(`${pfad(datei.url)}: ${f}`);
+      if (englisch(datei)) for (const f of fundstellenEn(text)) funde.push(`${pfad(datei.url)}: ${f}`);
     }
     expect(funde).toEqual([]);
   });

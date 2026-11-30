@@ -1,0 +1,148 @@
+---
+// English start page (/en/), translation of src/pages/index.astro after docs/glossar.md.
+// Links go only to pages that exist in English (src/lib/sprache.ts). Until a page is translated,
+// the hero buttons to it are left out, and other links to it show "(coming soon)" (Verweis).
+// There are no English articles yet: the article lists show their empty state, as the German
+// page does without articles.
+import Base from '../../layouts/Base.astro';
+import HeroFunken from '../../components/HeroFunken.astro';
+import Verweis from '../../components/Verweis.astro';
+import { SITE_EN } from '../../site';
+import { THEMEN_EN, ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS, type Thema } from '../../lib/labels';
+import { seitenPfad } from '../../lib/sprache';
+import { absoluteUrl, pfadeEn, url } from '../../lib/url';
+import { organisation } from '../../lib/jsonld';
+
+const themen: Thema[] = ['feuerstahl', 'striker', 'verbindung'];
+
+const description =
+  'Independent information and my own comparison of ferro rods, strikers and shock cord. With calculators for rod life and rod size. No advertising.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_EN.name,
+  url: absoluteUrl(pfadeEn.start),
+  inLanguage: SITE_EN.sprache,
+  description,
+  publisher: organisation('en'),
+};
+
+// Hero buttons only for pages that exist in English.
+const knoepfe = [
+  { pfad: seitenPfad('vergleichstest', 'en'), text: 'See the comparison', klasse: 'knopf' },
+  { pfad: seitenPfad('blog', 'en'), text: 'All articles', klasse: 'knopf knopf-zweit' },
+].filter((k): k is { pfad: string; text: string; klasse: string } => k.pfad !== undefined);
+---
+
+<Base title={`${SITE_EN.name} | ${SITE_EN.claim}`} description={description} jsonLd={jsonLd}>
+  <div class="startseite">
+    <section class="hero" aria-labelledby="titel">
+      <div class="hero-flaeche" aria-hidden="true"></div>
+      <div class="container hero-inhalt">
+        <h1 id="titel" class="hero-titel">
+          <HeroFunken />
+          <span class="hero-wortlaut">
+            Ferro rods: compare, choose, <span class="hero-akzent">improve</span>
+          </span>
+        </h1>
+        <p class="hero-unter">Head outdoors prepared, with the set that suits your needs.</p>
+        <p class="lead hero-lead">
+          I test ferro rods, strikers and the tether between them myself and keep manufacturer specifications separate
+          from my own measurements.
+        </p>
+        {knoepfe.length > 0 && (
+          <p class="hero-knoepfe">
+            {knoepfe.map((k) => (
+              <a class={k.klasse} href={url(k.pfad)}>
+                {k.text}
+              </a>
+            ))}
+          </p>
+        )}
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="abschnitt einblenden" aria-labelledby="erwartung">
+        <h2 id="erwartung">What to expect here</h2>
+        <div class="raster">
+          <div class="karte">
+            <h3>What you will find here</h3>
+            <ul>
+              <li>background articles with sources and a last-checked date</li>
+              <li>a comparison in which I take the measurements myself</li>
+              <li>two calculators: rod life and rod size by age</li>
+            </ul>
+          </div>
+          <div class="karte">
+            <h3>What you will not find here</h3>
+            <ul>
+              <li>advertising, affiliate links or paid placements</li>
+              <li>trackers or cookies</li>
+              <li>made-up test results: anything I have not measured is not shown as a measurement</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <aside class="box box-hinweis einblenden" aria-labelledby="sicherheit-zuerst">
+        <h2 id="sicherheit-zuerst" class="box-titel">
+          Safety first
+        </h2>
+        <p>
+          Before you strike sparks: check whether fires are allowed at that spot, keep an eye on the current wildfire
+          risk and have water ready to put the fire out. Children should only practise with an adult.
+        </p>
+      </aside>
+
+      <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
+        <h2 id="zielgruppen">Start by audience</h2>
+        <ul class="raster raster-3">
+          {ZIELGRUPPEN_IDS.map((z) => (
+            <li>
+              <div class="karte">
+                <h3>{ZIELGRUPPEN_EN[z].name}</h3>
+                <p>{ZIELGRUPPEN_EN[z].text}</p>
+                <p class="klein zahl">No articles yet</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="abschnitt einblenden" aria-labelledby="themen">
+        <h2 id="themen">Topics</h2>
+        <div class="raster">
+          {themen.map((t) => (
+            <div class="karte karte-funke thema">
+              <h3>{THEMEN_EN[t].name}</h3>
+              <p>{THEMEN_EN[t].text}</p>
+              <p class="klein">The first articles on this topic will appear soon.</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
+        <h2 id="rechner-hinweis">Calculators</h2>
+        <div class="box box-info">
+          <p>
+            How long does a ferro rod last if you use it regularly? And which rod length suits which age? You will find
+            both calculators in the comparison, with the formula and all values set out in full.
+          </p>
+          <p>
+            <Verweis seite="rechner" class="knopf">
+              See the calculators
+            </Verweis>
+          </p>
+        </div>
+      </section>
+
+      <section class="abschnitt einblenden" aria-labelledby="neueste">
+        <h2 id="neueste">Latest articles</h2>
+        <p>The first articles are in the works. Check back soon.</p>
+      </section>
+    </div>
+  </div>
+</Base>
