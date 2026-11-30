@@ -483,7 +483,7 @@ test.describe('Sprachen', () => {
     { seite: 'impressum', text: 'comparison', ziel: 'vergleichstest' },
     { seite: 'impressum', text: 'privacy policy', ziel: 'datenschutz' },
     { seite: 'datenschutz', text: 'calculators in the comparison', ziel: 'rechner' },
-    { seite: 'start', text: 'To the calculators', ziel: 'rechner' },
+    { seite: 'start', text: 'See the calculators', ziel: 'rechner' },
   ];
 
   test('links in the English texts become links once the target is published in English, "(coming soon)" before', async ({
