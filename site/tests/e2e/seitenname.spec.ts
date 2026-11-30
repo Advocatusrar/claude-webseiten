@@ -1,10 +1,13 @@
 // The site name "Funken & Stahl" is the first name with a special character. Wherever the site
 // renders its name, it must be exactly this name, decoded and escaped exactly once: <title>,
-// header, footer, og:site_name, og:image:alt, JSON-LD (name, publisher, author) and the llms.txt
+// header, footer, og:site_name, og:image:alt, JSON-LD (name, publisher) and the llms.txt
 // heading. That also rules out the working title "Funkenschlag" in these places. Elsewhere
 // "Funkenschlag" stays allowed (a normal noun on this topic, also in compounds and source
 // addresses); only the old domain form funkenschlag.de must appear nowhere.
+// The author in the JSON-LD is never the site: the site speaks in the first person of the operator
+// (decision 4 in docs/zieldefinition.md), so the author is always a person, for articles the operator.
 import { expect, type Page } from '@playwright/test';
+import { SITE } from '../../src/site';
 import { SEITENNAME } from './hilfen';
 import { ADRESSE, htmlSeiten, pfad, test } from './crawl';
 
@@ -102,7 +105,10 @@ test.describe('Seitenname', () => {
     expect(texte(ld).filter((t) => ENTITAET.test(t))).toEqual([]);
   });
 
-  test('JSON-LD on blog articles names the site raw as publisher and editorial author', async ({ page, crawl }) => {
+  test('JSON-LD on blog articles names the site raw as publisher and the operator as author', async ({
+    page,
+    crawl,
+  }) => {
     test.setTimeout(60_000);
     const artikel = crawl.sitemap.filter((p) => /\/blog\/(?!zielgruppe\/)[^/]+\/$/.test(p));
     test.skip(artikel.length === 0, 'Noch keine Artikel veröffentlicht: es gibt noch kein Article-JSON-LD zu prüfen.');
@@ -113,14 +119,13 @@ test.describe('Seitenname', () => {
         const article = knoten(ld).filter((k) => k['@type'] === 'Article');
         expect(article).toHaveLength(1);
         expect((article[0].publisher as Record<string, unknown>)?.name).toBe(SEITENNAME);
-        const autor = article[0].author as Record<string, unknown>;
-        if (autor?.['@type'] === 'Organization') expect(autor.name).toBe(`Redaktion ${SEITENNAME}`);
+        expect(article[0].author).toEqual({ '@type': 'Person', name: SITE.betreiber.name });
         expect(texte(ld).filter((t) => ENTITAET.test(t))).toEqual([]);
       });
     }
   });
 
-  test('JSON-LD on all pages names the site raw as WebSite, publisher and author, without HTML entities', async ({
+  test('JSON-LD on all pages names the site raw as WebSite and publisher, the author is a person, without HTML entities', async ({
     crawl,
   }) => {
     const funde: string[] = [];
@@ -135,13 +140,12 @@ test.describe('Seitenname', () => {
           if (k['@type'] === 'WebSite' && k.name !== SEITENNAME) melde(`WebSite.name ${JSON.stringify(k.name)}`);
           const publisher = k.publisher as Record<string, unknown> | undefined;
           if (publisher && publisher.name !== SEITENNAME) melde(`publisher.name ${JSON.stringify(publisher.name)}`);
-          const autor = k.author as Record<string, unknown> | undefined;
-          // the site as author: the organisation itself (Review) or its editorial team (Article)
-          if (
-            autor?.['@type'] === 'Organization' &&
-            ![SEITENNAME, `Redaktion ${SEITENNAME}`].includes(String(autor.name))
-          )
-            melde(`author.name ${JSON.stringify(autor.name)}`);
+          // the author (Article, Review) is always a person with a name, never the site or an editorial team
+          if ('author' in k) {
+            const autor = k.author as Record<string, unknown> | null;
+            if (autor?.['@type'] !== 'Person' || typeof autor.name !== 'string' || autor.name.trim() === '')
+              melde(`author ${JSON.stringify(autor)}`);
+          }
         }
         for (const t of texte(ld)) if (ENTITAET.test(t)) melde(`HTML-Entität in ${JSON.stringify(t)}`);
       }

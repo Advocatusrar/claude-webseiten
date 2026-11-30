@@ -3,7 +3,8 @@
 import { expect, test } from '@playwright/test';
 import { seitenAusSitemap } from './hilfen';
 
-const REIHENFOLGE = ['Einleitung', 'Stand der Tests', 'Rechner', 'Produkte im Vergleich', 'So testen wir'];
+// "So teste ich": the site speaks in the first person of the operator (decision 4 in docs/zieldefinition.md).
+const REIHENFOLGE = ['Einleitung', 'Stand der Tests', 'Rechner', 'Produkte im Vergleich', 'So teste ich'];
 
 test.describe('Vergleichstest', () => {
   test('shows intro, test status, calculators, products and test method in this order', async ({ page }) => {
