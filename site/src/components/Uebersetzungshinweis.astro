@@ -1,0 +1,22 @@
+---
+// Note at the top of a translated legal text (docs/spec-englisch.md, item 6): the German version
+// is legally binding, with a link to it. The only link from an English page to a German one.
+import { url } from '../lib/url';
+
+interface Props {
+  /** Path of the German original without base, e.g. pfade.impressum. */
+  pfad: string;
+  /** German title of the original, shown as link text in German. */
+  titel: string;
+}
+const { pfad, titel } = Astro.props;
+---
+
+<aside class="box box-hinweis" aria-label="Translation">
+  <p>
+    <strong>This is a translation. The German version is legally binding.</strong> {'German version: '}
+    <a href={url(pfad)} hreflang="de" lang="de-DE">
+      {titel}
+    </a>
+  </p>
+</aside>

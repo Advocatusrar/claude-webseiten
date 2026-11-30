@@ -1,0 +1,25 @@
+---
+// English legal notice: translation of src/texte/impressum.md; the German version is binding
+// (docs/spec-englisch.md, item 6).
+import Base from '../../layouts/Base.astro';
+import { Content } from '../../texte/en/legal-notice.md';
+import { SITE, SITE_EN } from '../../site';
+import Ueberschriften from '../../components/Ueberschriften.astro';
+import Uebersetzungshinweis from '../../components/Uebersetzungshinweis.astro';
+import { pfade } from '../../lib/url';
+---
+
+<Base
+  title="Legal notice"
+  description={`Legal notice of ${SITE_EN.name}: details of the operator ${SITE.betreiber.name} and contact.`}
+>
+  <div class="container schmal">
+    <h1>Legal notice</h1>
+    <Uebersetzungshinweis pfad={pfade.impressum} titel="Impressum" />
+    <div class="prose">
+      <Ueberschriften ab={2}>
+        <Content />
+      </Ueberschriften>
+    </div>
+  </div>
+</Base>
