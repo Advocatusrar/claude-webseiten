@@ -2,12 +2,18 @@
 
 Website zu Feuerstahl, Striker und deren Verbindung (Shockcord): unabhängige
 Informationsquelle und Vergleichstest für Outdoor-Leute, Bushcrafter, Selbstversorger,
-Survival-Interessierte, Eltern, Linkshänder, Einsteiger und Hersteller. Gepflegt mit
-Hilfe von KI-Agenten.
+Survival-Interessierte, Eltern, Linkshänder, Einsteiger und Hersteller. Zweisprachig:
+Deutsch unter `/` („Funken & Stahl“), britisches Englisch unter `/en/` („Sparks & Steel“).
+Gepflegt mit Hilfe von KI-Agenten.
 
 ## Konventionen
 
-- Sprache im Code und in Commit-Messages: Englisch. Diskussion und Website-Inhalte: Deutsch.
+- Sprache im Code und in Commit-Messages: Englisch. Diskussion: Deutsch. Website-Inhalte:
+  Deutsch, dazu die englische Fassung unter `/en/` in britischem Englisch.
+- Englische Seiten sind Übersetzungen der deutschen nach `docs/spec-englisch.md` und der
+  Begriffsliste `docs/glossar.md`. Jede Übersetzung prüft ein zweiter Agent, der sie nicht
+  geschrieben hat, gegen das deutsche Original. Eine englische Seite geht erst online, wenn sie
+  vollständig übersetzt und geprüft ist.
 - Für alles in `site/` gelten die Regeln in `site/CLAUDE.md`, vor allem: Messwerte und
   Testergebnisse kommen nur von Menschen, jede Faktenaussage braucht eine Quelle.
 - Jede Änderung auf einem eigenen Branch und als Pull Request gegen `main`. `main` ist

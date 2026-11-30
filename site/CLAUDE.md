@@ -1,9 +1,11 @@
 # Regeln für Agenten, die die Website pflegen
 
-Diese Regeln gelten für alles in `site/`. Die Website ist eine unabhängige,
-deutschsprachige Informationsquelle und ein Vergleichstest zu Feuerstahl
-(Ferrocerium-Stab), Striker (Schaber) und der Verbindung zwischen beiden
-(Shockcord, Schnur). Keine Werbung, keine Affiliate-Links, kein Tracking.
+Diese Regeln gelten für alles in `site/`. Die Website ist eine unabhängige
+Informationsquelle und ein Vergleichstest zu Feuerstahl (Ferrocerium-Stab), Striker
+(Schaber) und der Verbindung zwischen beiden (Shockcord, Schnur). Keine Werbung, keine
+Affiliate-Links, kein Tracking. Sie ist zweisprachig: Deutsch unter `/` („Funken & Stahl“),
+britisches Englisch unter `/en/` („Sparks & Steel“). Für englische Seiten gilt zusätzlich der
+Abschnitt „Englische Fassung“.
 
 ## Wahrheit vor Vollständigkeit
 
@@ -24,7 +26,7 @@ deutschsprachige Informationsquelle und ein Vergleichstest zu Feuerstahl
 
 ## Stil
 
-- Anrede: **du**.
+- Anrede: **du** (englisch: „you“).
 - Antwort zuerst: Die ersten Sätze beantworten die Frage aus dem Titel. Klare
   Zwischenüberschriften, Fakten in Tabellen, Quellen mit Datum. So können Menschen
   und KI-Systeme die Inhalte gut auslesen.
@@ -79,6 +81,34 @@ deutschsprachige Informationsquelle und ein Vergleichstest zu Feuerstahl
    Image veröffentlicht und deployt. Für jedes Release-Image (Veröffentlichen und Deploy)
    gilt `CHECK_LIVE=1`: Platzhalter wie `[Vorname Nachname]` oder `example.org` sind dann
    Fehler und verhindern die Veröffentlichung.
+
+## Englische Fassung
+
+Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../docs/glossar.md`.
+
+- **Übersetzung, kein eigener Text:** Englische Seiten geben das deutsche Original vollständig
+  und treu wieder, in britischem Englisch („colour“, „metre“), Datum „30 November 2026“.
+  Keine neuen Aussagen. Messwerte, Quellen und Daten bleiben unverändert.
+- **Fachbegriffe nur aus der Begriffsliste.** Fehlt ein Begriff, zuerst dort ergänzen.
+- **Ich-Form des Betreibers, Leser „you“.** Kein „we“.
+- **Prüfung durch einen zweiten Agenten**, der den Text nicht geschrieben hat: gegen das
+  deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
+  Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
+- **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht in
+  `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`). Erst mit dem
+  Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie werden auf
+  englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
+  (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
+- **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
+  `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
+  (`src/lib/labels.ts`). Sprache, Seitenname, `og:locale` und `hreflang` setzt `Base.astro`
+  aus dem Pfad.
+- **Keine Links von englischen auf deutsche Seiten**, außer dem Sprachumschalter und dem
+  Hinweis auf die maßgebliche deutsche Rechtsfassung.
+- Englische Rechtstexte liegen in `src/texte/en/`. Ihre Seiten zeigen oben „This is a
+  translation. The German version is legally binding.“ mit Link auf die deutsche Fassung
+  (`Uebersetzungshinweis.astro`). Ändert sich Impressum oder Datenschutz, wird die englische
+  Fassung im selben Pull Request nachgezogen.
 
 ## Artikel anlegen
 
