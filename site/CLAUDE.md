@@ -7,7 +7,7 @@ deutschsprachige Informationsquelle und ein Vergleichstest zu Feuerstahl
 
 ## Wahrheit vor Vollständigkeit
 
-- **Messwerte und Testergebnisse kommen nur von Menschen.** Die Betreiber testen
+- **Messwerte und Testergebnisse kommen nur von Menschen.** Der Betreiber testet
   selbst. Agenten erfinden niemals Messwerte, Testergebnisse, Erfahrungsberichte,
   Bewertungen oder Zitate. Fehlt ein Wert, bleibt das Feld leer oder steht als
   „Noch nicht getestet“ da.
@@ -28,6 +28,11 @@ deutschsprachige Informationsquelle und ein Vergleichstest zu Feuerstahl
 - Antwort zuerst: Die ersten Sätze beantworten die Frage aus dem Titel. Klare
   Zwischenüberschriften, Fakten in Tabellen, Quellen mit Datum. So können Menschen
   und KI-Systeme die Inhalte gut auslesen.
+- **Die Website spricht in der Ich-Form des Betreibers** (Andreas Bauer): „ich teste“,
+  „meine Messungen“, „schreib mir“. Kein „wir“, „uns“, „unser“ und keine „Redaktion“.
+  Die Leser bleiben beim „du“. Die Ich-Form erfindet nichts: Aussagen wie „ich habe
+  getestet“ oder „in meiner Erfahrung“ nur, wenn der Betreiber sie belegt hat. Fremde
+  Zitate und Titel von Quellen bleiben unverändert.
 - **Keine Gedankenstriche als Stilmittel** (weder – noch —). Lieber zwei Sätze,
   ein Komma oder einen Doppelpunkt. Spannen als „80 bis 100 mm“ schreiben.
 - **Typografische Anführungszeichen**: „so“ und ‚so‘, nicht "so".
@@ -57,7 +62,7 @@ deutschsprachige Informationsquelle und ein Vergleichstest zu Feuerstahl
   Skripte, Stylesheets, Bilder, iframes oder Videos von fremden Servern. Bilder
   liegen im Repository. Externe Links (`<a href>`) zu Quellen sind erlaubt.
 - Keine Tracker, keine Cookies, keine Analyse-Dienste, kein Kontaktformular.
-- Neue Pakete nur nach Rücksprache mit den Betreibern.
+- Neue Pakete nur nach Rücksprache mit dem Betreiber.
 - Rechenlogik der Rechner nur in `src/lib/rechner.ts` ändern (wird von Server und
   Browser gemeinsam genutzt).
 
@@ -93,8 +98,9 @@ Pflichtfelder (Schema: `src/content.config.ts`):
 | `zielgruppen` | mindestens eine aus `einsteiger`, `outdoor`, `bushcraft`, `selbstversorger`, `survival`, `eltern-kinder`, `linkshaender`, `hersteller` |
 | `quellen`     | mindestens eine, je `titel`, `url`, `abgerufen`                                                                                        |
 
-Optional: `updatedDate`, `autor` (Standard „Redaktion“; ein anderer Name erscheint
-in den strukturierten Daten als Person), `testbasiert` (Standard `false`), `faq`
+Optional: `updatedDate`, `autor` (Standard „Andreas Bauer“, kommt aus
+`SITE.betreiber.name` in `src/site.ts`; in den strukturierten Daten steht der Autor
+immer als Person), `testbasiert` (Standard `false`), `faq`
 (Liste aus `frage`/`antwort`), `draft` (`true` = wird nicht veröffentlicht; mit
 `npm run dev` als „Entwurf“ ansehbar).
 
@@ -126,7 +132,7 @@ hat einen `status`:
 | ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `annahme`  | Platzhalter, noch nicht belegt | „Annahme“, plus Hinweis „Vorläufige Werte“ über dem Rechner (sagt „Alle“ oder „Einige“); Ergebnis als „vorläufiger Richtwert“ bzw. „mit den vorläufigen Annahmen“, nie als Empfehlung |
 | `quelle`   | belegter Literaturwert         | „Quelle“ mit Link; `quelle` als URL oder `{ "titel", "url", "abgerufen" }`                                                                                                            |
-| `gemessen` | eigene Messung der Betreiber   | „Eigene Messung“                                                                                                                                                                      |
+| `gemessen` | eigene Messung des Betreibers  | „Eigene Messung“                                                                                                                                                                      |
 
 Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse`
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer
@@ -135,7 +141,7 @@ eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
 ## Werbung und Affiliate-Links
 
 Zurzeit gibt es **keine Werbung und keine Affiliate-Links**. Das ändert sich nur nach
-ausdrücklicher Entscheidung der Betreiber. Dann wird jede Werbung und jeder
+ausdrücklicher Entscheidung des Betreibers. Dann wird jede Werbung und jeder
 Affiliate-Link klar als „Werbung“ / „Anzeige“ gekennzeichnet (§ 6 DDG), und die
 Aussagen „Keine Werbung“ auf der Website (Fußzeile, Basecamp, Vergleichstest,
 Kontakt, llms.txt) werden angepasst. Agenten fügen von sich aus nie Werbung,

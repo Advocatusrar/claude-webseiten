@@ -16,14 +16,9 @@ export const ORGANISATION = {
   logo: absoluteUrl('logo.png'),
 } as const;
 
-/**
- * Author for Article JSON-LD, matching the visible "Autor" line: the default
- * "Redaktion" is the editorial team of the site, any other name is a person.
- */
+/** Author for Article JSON-LD, matching the visible "Autor" line: always a person. */
 export function autorLd(autor: string) {
-  return autor.trim() === 'Redaktion'
-    ? { '@type': 'Organization', name: `Redaktion ${SITE.name}`, url: absoluteUrl('') }
-    : { '@type': 'Person', name: autor.trim() };
+  return { '@type': 'Person', name: autor.trim() };
 }
 
 export interface Krume {

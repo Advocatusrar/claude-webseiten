@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { SITE } from './site';
 
 const themen = z.enum(['feuerstahl', 'striker', 'verbindung', 'sicherheit', 'recht']);
 const zielgruppen = z.enum([
@@ -29,7 +30,7 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     // Date the facts in this article were last checked; shown as "Stand" on the page.
     stand: z.coerce.date(),
-    autor: z.string().default('Redaktion'),
+    autor: z.string().default(SITE.betreiber.name),
     themen: z.array(themen).min(1),
     zielgruppen: z.array(zielgruppen).min(1),
     // true only if the article contains results from our own hands-on tests.

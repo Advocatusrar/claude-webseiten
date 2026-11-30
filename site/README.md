@@ -2,7 +2,7 @@
 
 Unabhängige deutschsprachige Informationsquelle und Vergleichstest zu Feuerstahl
 (Ferrocerium-Stab), Striker (Schaber) und der Verbindung zwischen beiden
-(Shockcord, Schnur). Die Betreiber testen selbst. Keine Werbung, keine
+(Shockcord, Schnur). Der Betreiber testet selbst. Keine Werbung, keine
 Affiliate-Links, kein Tracking, keine Cookies.
 
 Gebaut mit [Astro](https://astro.build/) als statische Seite, ausgeliefert als

@@ -7,7 +7,7 @@ description: "[50 bis 160 Zeichen: Die Antwort in einem Satz, damit Suchmaschine
 pubDate: 2099-12-31
 # updatedDate: 2099-12-31   # nur bei inhaltlicher Überarbeitung nach Veröffentlichung
 stand: 2099-12-31            # Datum, an dem die Fakten zuletzt geprüft wurden. Bei jeder inhaltlichen Änderung anpassen.
-autor: "Redaktion"
+autor: "Andreas Bauer"
 themen: [feuerstahl]         # feuerstahl, striker, verbindung, sicherheit, recht
 zielgruppen: [outdoor]       # einsteiger, outdoor, bushcraft, selbstversorger, survival, eltern-kinder, linkshaender, hersteller
 testbasiert: false           # true NUR, wenn der Artikel Ergebnisse aus eigenen Tests enthält
@@ -27,7 +27,7 @@ Keine Einleitung über das Thema an sich.]
 ## [Erste Zwischenüberschrift als Frage oder klare Aussage]
 
 [Text. Jede Faktenaussage braucht eine Quelle im Frontmatter. Herstellerangaben als solche
-kennzeichnen, z. B. „laut Hersteller“. Anrede: du. Typografische Anführungszeichen „so“.
+kennzeichnen, z. B. „laut Hersteller“. Anrede: du, Schreibweise in der Ich-Form (ich, nicht wir). Typografische Anführungszeichen „so“.
 Keine Gedankenstriche als Stilmittel.]
 
 ## [Fakten in Tabellen]

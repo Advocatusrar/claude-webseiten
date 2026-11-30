@@ -30,9 +30,9 @@ type Id = keyof typeof ZIELGRUPPEN;
 const IDS = Object.keys(ZIELGRUPPEN) as Id[];
 const istId = (z: string): z is Id => Object.hasOwn(ZIELGRUPPEN, z);
 
-/** The generic hint on an empty group page, worded as before the new groups. */
+/** The generic hint on an empty group page, worded as before the new groups, in the first person (decision 4). */
 const ALLGEMEIN =
-  'Für diese Zielgruppe gibt es noch keine Artikel. Wir arbeiten daran. Bis dahin findest du alle bisherigen Artikel im Blog.';
+  'Für diese Zielgruppe gibt es noch keine Artikel. Ich arbeite daran. Bis dahin findest du alle bisherigen Artikel im Blog.';
 const ALLGEMEIN_ANFANG = 'Für diese Zielgruppe gibt es noch keine Artikel.';
 /** Manufacturers: contents follow with the first test results (wording may vary slightly). */
 const HERSTELLER_LEER = /Inhalte\b[^.]*\bfolgen\b[^.]*\bersten Testergebnissen\b/;

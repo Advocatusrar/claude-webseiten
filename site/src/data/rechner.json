@@ -1,6 +1,6 @@
 {
   "_hinweis": "Parameter fuer den Rechner auf der Vergleichstest-Seite. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen. Messwerte nur aus eigenen Tests eintragen.",
-  "stand": "2026-10-22",
+  "stand": "2026-11-30",
   "lebensdauer": {
     "parameter": {
       "dichte_g_cm3": {
@@ -17,7 +17,7 @@
         "wert": 5,
         "status": "annahme",
         "quelle": null,
-        "hinweis": "Platzhalter. Wird durch eigene Messungen ersetzt: Wir wiegen den Stab vor und nach je 100 Zügen auf 0,01 g genau."
+        "hinweis": "Platzhalter. Wird durch eigene Messungen ersetzt: Ich wiege den Stab vor und nach je 100 Zügen auf 0,01 g genau."
       },
       "rest_durchmesser_mm": {
         "label": "Rest-Durchmesser, ab dem der Stab unbrauchbar wird",
@@ -69,7 +69,7 @@
         "durchmesser_mm": { "min": 10, "max": 13 },
         "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
         "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald wir eigene Erfahrungswerte haben."
+        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe."
       },
       {
         "von": 9,
@@ -78,7 +78,7 @@
         "durchmesser_mm": { "min": 10, "max": 13 },
         "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
         "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald wir eigene Erfahrungswerte haben."
+        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe."
       },
       {
         "von": 13,
@@ -87,7 +87,7 @@
         "durchmesser_mm": { "min": 8, "max": 13 },
         "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
         "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald wir eigene Erfahrungswerte haben."
+        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe."
       },
       {
         "von": 16,
@@ -96,7 +96,7 @@
         "durchmesser_mm": { "min": 6, "max": 13 },
         "aufsicht": "Keine.",
         "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald wir eigene Erfahrungswerte haben."
+        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe."
       }
     ]
   }

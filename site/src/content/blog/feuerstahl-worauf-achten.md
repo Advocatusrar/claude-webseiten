@@ -3,7 +3,7 @@ title: "Feuerstahl kaufen: Worauf du achten solltest"
 description: "Entscheidend sind Größe und Härte des Stabs, ein sicherer Griff und ein passender Striker, nicht Anschlagzahlen oder Funkentemperaturen aus der Werbung."
 pubDate: 2026-10-22
 stand: 2026-10-22
-autor: "Redaktion"
+autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
 testbasiert: false
@@ -86,8 +86,8 @@ faq:
     antwort: "Das hängt vom Hersteller ab. Morakniv weist darauf hin, dass die Schutzbeschichtung eines neuen Feuerstarters vor der ersten Nutzung abgeschabt werden muss. Ob das auch für deinen Stab gilt, steht im besten Fall in seiner Anleitung."
   - frage: "Kann ich statt eines Strikers den Messerrücken nehmen?"
     antwort: "Morakniv empfiehlt, mit dem Messerrücken zu schaben und nicht mit der Schneide, weil das die Klinge schont. Ob dein Messerrücken eine dafür geeignete Kante hat, probierst du am besten zu Hause aus."
-  - frage: "Welchen Feuerstahl empfehlt ihr?"
-    antwort: "Noch keinen, weil es noch keine Ergebnisse aus unseren eigenen Tests gibt. Sobald es welche gibt, stehen sie auf der Seite Vergleichstest."
+  - frage: "Welcher Feuerstahl ist empfehlenswert?"
+    antwort: "Noch keinen, weil es noch keine Ergebnisse aus meinen eigenen Tests gibt. Sobald es welche gibt, stehen sie auf der Seite Vergleichstest."
 draft: false
 ---
 
@@ -124,7 +124,7 @@ Beim Magnesium-Feuerstarter schabst du windgeschützt ein kleines Häufchen Spä
 
 ## Worauf solltest du beim Kauf achten?
 
-Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst. Eigene Messwerte haben wir noch nicht.
+Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst. Eigene Messwerte habe ich noch nicht.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst. Eigene Messwerte
 | Verbindung | Schnur oder Öse, die Stab und Striker zusammenhält | Ein kleines Teil geht draußen schnell verloren. |
 | Anschlagzahl | Nicht als Vergleichswert nehmen | Die Zahlen sind kaum vergleichbar, siehe nächster Abschnitt. |
 | Funkentemperatur | Nicht als Kaufkriterium nehmen | Stab, Methode und Messbedingungen der Hersteller sind unbekannt. |
-| Nässe | „Funktioniert auch nass“ als Herstellerangabe lesen | Unabhängige Belege haben wir nicht gefunden. |
+| Nässe | „Funktioniert auch nass“ als Herstellerangabe lesen | Unabhängige Belege habe ich nicht gefunden. |
 
 Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nicht belegt. Mehr dazu im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
 
@@ -156,11 +156,11 @@ Wie weit Herstellerangabe und Praxis auseinanderliegen können, zeigt ein Hobbyt
 
 Für dich heißt das: Vergleiche Größe und, wenn angegeben, Härte. Anschlagzahlen verschiedener Hersteller vergleichst du besser nicht miteinander.
 
-Der [Lebensdauer-Rechner](../../vergleichstest/#rechner) schätzt aus Länge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Seine Parameter sind derzeit vorläufige Annahmen der Redaktion, keine Messwerte.
+Der [Lebensdauer-Rechner](../../vergleichstest/#rechner) schätzt aus Länge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Seine Parameter sind derzeit meine vorläufigen Annahmen, keine Messwerte.
 
 ## Spielt die Rezeptur eine Rolle?
 
-Offengelegte Rezepturen handelsüblicher Stäbe haben wir nicht gefunden. Ein paar Zusammenhänge sind trotzdem beschrieben:
+Offengelegte Rezepturen handelsüblicher Stäbe habe ich nicht gefunden. Ein paar Zusammenhänge sind trotzdem beschrieben:
 
 - Manchen Rezepturen wird Magnesium zugesetzt. Laut einer Fachstudie (ACS Omega 2022) erhöht es die Verbrennungswärme und damit die Funkentemperatur.
 - Laut dem Survival-Autor John D. McCann ergeben weniger Eisen und mehr Magnesium einen weicheren Stab. Solche Stäbe werfen nach seiner Darstellung größere, weiterbrennende Partikel und verschleißen schneller als härtere. Das ist eine Praxisbeschreibung, keine Messung.
@@ -171,11 +171,11 @@ Offengelegte Rezepturen handelsüblicher Stäbe haben wir nicht gefunden. Ein pa
 
 Laut einem Kongress-Abstract der Physiological Society (2019) ist die manuelle Geschicklichkeit bei Hauttemperaturen unter 15 °C stark beeinträchtigt. Gründe sind unter anderem eine geringere Durchblutung von Hand und Fingern, eingeschränkte Gelenkbeweglichkeit, kühlere Muskeln und eine langsamere Nervenleitung.
 
-Unsere Schlussfolgerung daraus, nicht aus der Quelle: Ein griffiger, ausreichend großer Griff hilft. Übe mit kalten Händen und mit Handschuhen, bevor du dich darauf verlässt. Auch die Tester von Outdoor Life fanden einen Stab ohne Griff „a little hard to grip“, also etwas schwer zu greifen.
+Meine Schlussfolgerung daraus, nicht aus der Quelle: Ein griffiger, ausreichend großer Griff hilft. Übe mit kalten Händen und mit Handschuhen, bevor du dich darauf verlässt. Auch die Tester von Outdoor Life fanden einen Stab ohne Griff „a little hard to grip“, also etwas schwer zu greifen.
 
 ### Nässe
 
-Laut Hersteller funktionieren Ferro-Stäbe auch nass. Light My Fire schreibt beim Army 2in1 „waterproof, works when wet and windy“, Morakniv verspricht Feuer „in any kind of weather“. Unabhängige Belege dafür haben wir nicht gefunden.
+Laut Hersteller funktionieren Ferro-Stäbe auch nass. Light My Fire schreibt beim Army 2in1 „waterproof, works when wet and windy“, Morakniv verspricht Feuer „in any kind of weather“. Unabhängige Belege dafür habe ich nicht gefunden.
 
 Der Zunder muss in jedem Fall trocken sein. Das verlangt schon das Survival-Handbuch der US-Army FM 21-76 von 1992, das inzwischen durch neuere Fassungen ersetzt ist.
 
@@ -196,7 +196,7 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 - Funken fliegen in Zugrichtung. Halte dein Gesicht aus der Flugbahn.
 - Funken können trockenes Laub, Gras und Papier entzünden. Übe nur dort, wo kein ungewollter Brand entstehen kann, und halte Wasser zum Löschen bereit.
 - Ob und wo du draußen Feuer machen darfst, klärst du vorher. Mehr dazu im Artikel [Feuer machen: Regeln und Sicherheit](../feuer-machen-regeln-sicherheit/).
-- Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Die Werte im Rechner zur Stablänge nach Alter sind Annahmen der Redaktion und keine Sicherheitsempfehlung.
+- Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Die Werte im Rechner zur Stablänge nach Alter sind meine Annahmen und keine Sicherheitsempfehlung.
 
 ## Checkliste vor dem Kauf
 
@@ -211,9 +211,9 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 - Du hast trockenen Zunder und einen trockenen Platz zum Lagern eingeplant.
 - Du hast Stab und Striker zu Hause ausprobiert, bevor du dich draußen darauf verlässt.
 
-## Was wir selbst testen
+## Was ich selbst teste
 
-Wir testen Feuerstähle selbst. Ergebnisse gibt es noch nicht, deshalb steht in diesem Artikel keine Bewertung einzelner Produkte. In unseren Tests wollen wir unter anderem diese Punkte prüfen:
+Ich teste Feuerstähle selbst. Ergebnisse gibt es noch nicht, deshalb steht in diesem Artikel keine Bewertung einzelner Produkte. In meinen Tests will ich unter anderem diese Punkte prüfen:
 
 - **Maße und Gewicht:** ob sie zu den Herstellerangaben passen
 - **Abtrag:** wie viel Material ein Stab pro Zug verliert, gemessen über den Gewichtsverlust mit einer Feinwaage
@@ -222,4 +222,4 @@ Wir testen Feuerstähle selbst. Ergebnisse gibt es noch nicht, deshalb steht in 
 - **Handhabung und Handschuhe:** wie sicher der Stab in der Hand liegt, auch mit kalten Händen und Handschuhen
 - **Nässe:** wie sich der Stab nach Kontakt mit Wasser verhält
 
-Die Ergebnisse veröffentlichen wir auf der Seite [Vergleichstest](../../vergleichstest/).
+Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/).
