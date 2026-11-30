@@ -1,6 +1,6 @@
 {
   "_hinweis": "Parameter fuer den Rechner auf der Vergleichstest-Seite. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen. Messwerte nur aus eigenen Tests eintragen.",
-  "stand": "2026-10-22",
+  "stand": "2026-11-30",
   "lebensdauer": {
     "parameter": {
       "dichte_g_cm3": {

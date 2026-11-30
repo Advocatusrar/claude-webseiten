@@ -14,13 +14,13 @@ quellen:
 faq:
   - frage: "Gibt es eine gesetzliche Altersgrenze für Feuerstahl?"
     antwort: "Mir ist keine bekannt, Stand 22. Oktober 2026. Das habe ich nicht abschließend geprüft, daraus folgt also weder eine Freigabe noch ein Verbot."
-  - frage: "Ist die Altersangabe auf der Verpackung eine Empfehlung von dir?"
+  - frage: "Ist die Altersangabe auf der Verpackung eine Empfehlung?"
     antwort: "Nein. Altersangaben auf Verpackungen sind Herstellerangaben. Ich habe sie noch nicht geprüft und empfehle kein Produkt für Kinder, bevor ich es selbst getestet habe."
   - frage: "Woher kommen die Werte im Rechner für die Stablänge nach Alter?"
     antwort: "Es sind meine Annahmen, also Faustregeln. Normen oder Studien dazu habe ich nicht gefunden. Ob ein Kind Funken schlagen sollte, hängt von der Aufsicht ab, nicht von der Stablänge."
   - frage: "Welche Nummer wähle ich bei einer schweren Verbrennung?"
     antwort: "Den Notruf 112. Wie du bis zum Eintreffen der Hilfe handelst, lernst du in einem Erste-Hilfe-Kurs oder liest es vorab bei einer Hilfsorganisation nach."
-  - frage: "Hast du Kinder-Feuerstähle schon getestet?"
+  - frage: "Gibt es schon Testergebnisse zu Kinder-Feuerstählen?"
     antwort: "Noch nicht. Die Ergebnisse veröffentliche ich auf der Seite Vergleichstest. Bis dahin sind alle Produktangaben ungeprüfte Herstellerangaben."
 draft: false
 ---

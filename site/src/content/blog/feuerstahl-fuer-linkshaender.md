@@ -39,7 +39,7 @@ draft: true
 - Deshalb empfehle ich kein Produkt als „linkshändertauglich“. Mein Rat: Probier Stab und Striker vor dem Kauf in der Hand aus, mit der du ziehst.
 - Achte vor allem auf Griffe mit Mulden oder Daumenauflage, auf Halterungen, die nur auf einer Seite sitzen, und auf den Messerrücken als Striker.
 - Funken fliegen in Zugrichtung. Zieh vom Körper weg, egal mit welcher Hand. Nutzt du den Messerrücken, prüf vor jedem Zug, wohin die Schneide zeigt.
-- Im [Vergleichstest](../../vergleichstest/) steht bei jedem Produkt „Noch nicht geprüft“, bis ich es selbst in der linken Hand getestet habe.
+- Im [Vergleichstest](../../vergleichstest/) steht bei jedem Produkt „Noch nicht geprüft“, bis es nach meiner Methodik in der linken Hand getestet ist.
 
 ## Brauchen Linkshänder einen anderen Feuerstahl?
 
@@ -135,6 +135,6 @@ Ich teste Feuerstähle und Striker selbst. Ergebnisse gibt es noch nicht, auch n
 - **Halterungen:** ob sich Halterungen an Scheiden und Rucksäcken für die linke Hand anbringen lassen
 - **Handschuhe:** wie sich der Striker mit Handschuhen in der linken Hand bedienen lässt
 
-Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Dort steht in der Spalte „Linkshänder“ so lange „Noch nicht geprüft“, bis ich ein Produkt selbst getestet habe. Eine Herstellerangabe zur Beidhändigkeit führe ich als Herstellerangabe, nicht als Ergebnis.
+Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Dort steht in der Spalte „Linkshänder“ so lange „Noch nicht geprüft“, bis ein Produkt nach meiner Methodik getestet ist. Eine Herstellerangabe zur Beidhändigkeit führe ich als Herstellerangabe, nicht als Ergebnis.
 
 Du bist Linkshänder und hast eine Frage, die ich in meinen Tests klären soll? [Schreib mir](../../kontakt/).

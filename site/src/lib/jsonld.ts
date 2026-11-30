@@ -16,15 +16,6 @@ export const ORGANISATION = {
   logo: absoluteUrl('logo.png'),
 } as const;
 
-/**
- * The operator as a person. The site speaks in the first person of the operator, so he is the
- * author of the articles and of the reviews; the site itself stays the publisher (ORGANISATION).
- */
-export const BETREIBER_PERSON = {
-  '@type': 'Person',
-  name: SITE.betreiber.name,
-} as const;
-
 /** Author for Article JSON-LD, matching the visible "Autor" line: always a person. */
 export function autorLd(autor: string) {
   return { '@type': 'Person', name: autor.trim() };

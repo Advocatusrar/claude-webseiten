@@ -10,7 +10,7 @@ import { Content as Testmethodik } from '../texte/testmethodik.md';
 import { SITE } from '../site';
 import { EIGNUNG, KATEGORIEN } from '../lib/labels';
 import { absoluteUrl, pfade } from '../lib/url';
-import { BETREIBER_PERSON, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+import { autorLd, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { datumIso, zahlFlexibel } from '../lib/format';
 import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
 import rechnerDaten from '../data/rechner.json';
@@ -63,7 +63,7 @@ const produktLd = getestet.map((p) => ({
   category: KATEGORIEN[p.data.kategorie],
   review: {
     '@type': 'Review',
-    author: BETREIBER_PERSON,
+    author: autorLd(p.data.eigenerTest!.tester),
     publisher: ORGANISATION,
     datePublished: datumIso(p.data.eigenerTest!.getestet_am),
     ...(p.data.eigenerTest!.notizen ? { reviewBody: p.data.eigenerTest!.notizen } : {}),
@@ -92,8 +92,8 @@ const jsonLd = [
     <div class="prose">
       <p class="lead">
         Ich teste Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
-        und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was ich
-        selbst gemessen habe.
+        und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was aus
+        meinen eigenen Messungen stammt.
       </p>
     </div>
 

@@ -57,7 +57,7 @@ gemacht hat und was sie aus dem Weiterlesen für sich mitnehmen. Über eine
 Kontaktmöglichkeit können Leser Rückmeldung geben und weitere Modelle für den Vergleich
 vorschlagen.
 
-## Abgleich mit dem Ist-Stand (29.11.2026, Stand `main` b268b46)
+## Abgleich mit dem Ist-Stand (29.11.2026, Stand `main` b268b46, einzelne Zeilen aktualisiert)
 
 Legende: ✅ vorhanden · 🟡 teilweise · ❌ fehlt · ⚠️ Widerspruch zu bestehenden Regeln
 

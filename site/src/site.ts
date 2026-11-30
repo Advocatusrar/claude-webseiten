@@ -1,6 +1,6 @@
-// Central site settings. Values in [eckigen Klammern] are placeholders the operators must fill in.
+// Central site settings. Values in [eckigen Klammern] are placeholders the operator must fill in.
 export const SITE = {
-  // Final name, decided by the operators (domain funkenundstahl.de).
+  // Final name, decided by the operator (domain funkenundstahl.de).
   name: 'Funken & Stahl',
   // Shown in <title> and og:title of the start page; with the name below 60 characters.
   // Only say "getestet" again once products with own test results are published.

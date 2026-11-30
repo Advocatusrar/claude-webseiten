@@ -80,7 +80,7 @@ export const GET: APIRoute = async () => {
   z.push('');
 
   z.push('## Optional', '');
-  z.push(`- [Impressum](${absoluteUrl(pfade.impressum)}): Angaben zu mir und Kontakt`);
+  z.push(`- [Impressum](${absoluteUrl(pfade.impressum)}): Angaben zum Betreiber ${SITE.betreiber.name} und Kontakt`);
   z.push(`- [Datenschutzerklärung](${absoluteUrl(pfade.datenschutz)}): welche Daten beim Besuch anfallen`);
   z.push(`- [Sitemap](${absoluteUrl('sitemap-index.xml')}): alle Seiten als XML`);
   z.push('');

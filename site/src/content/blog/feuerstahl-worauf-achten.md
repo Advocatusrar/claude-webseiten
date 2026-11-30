@@ -86,7 +86,7 @@ faq:
     antwort: "Das hängt vom Hersteller ab. Morakniv weist darauf hin, dass die Schutzbeschichtung eines neuen Feuerstarters vor der ersten Nutzung abgeschabt werden muss. Ob das auch für deinen Stab gilt, steht im besten Fall in seiner Anleitung."
   - frage: "Kann ich statt eines Strikers den Messerrücken nehmen?"
     antwort: "Morakniv empfiehlt, mit dem Messerrücken zu schaben und nicht mit der Schneide, weil das die Klinge schont. Ob dein Messerrücken eine dafür geeignete Kante hat, probierst du am besten zu Hause aus."
-  - frage: "Welchen Feuerstahl empfiehlst du?"
+  - frage: "Welcher Feuerstahl ist empfehlenswert?"
     antwort: "Noch keinen, weil es noch keine Ergebnisse aus meinen eigenen Tests gibt. Sobald es welche gibt, stehen sie auf der Seite Vergleichstest."
 draft: false
 ---

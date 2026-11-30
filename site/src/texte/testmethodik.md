@@ -83,7 +83,7 @@ Der Messwert ersetzt die Annahme für den Abtrag im [Rechner](#rechner): Sobald 
 
 ### Züge bis zur Zündung
 
-Dieser Test zeigt, wie viele Züge ein Stab oder Striker braucht, bis ein festgelegter Zunder brennt. Ein Ferro-Stab erzeugt Funken, keine Flamme. Er braucht deshalb trockenen, feinfaserigen Zunder. Tim MacWelch nennt dafür etwa Flusen aus reiner Baumwollwäsche ([Outdoor Life](https://www.outdoorlife.com/story/survival/mistakes-newbie-fire-builders-make)). Ich nehme ein Produkt aus dem Handel, damit ich und andere den Test mit demselben Material wiederholen können.
+Dieser Test zeigt, wie viele Züge ein Stab oder Striker braucht, bis ein festgelegter Zunder brennt. Ein Ferro-Stab erzeugt Funken, keine Flamme. Er braucht deshalb trockenen, feinfaserigen Zunder. Tim MacWelch nennt dafür etwa Flusen aus reiner Baumwollwäsche ([Outdoor Life](https://www.outdoorlife.com/story/survival/mistakes-newbie-fire-builders-make)). Ich nehme ein Produkt aus dem Handel, damit andere und ich den Test mit demselben Material wiederholen können.
 
 **Festlegungen:**
 

@@ -62,7 +62,7 @@ deutschsprachige Informationsquelle und ein Vergleichstest zu Feuerstahl
   Skripte, Stylesheets, Bilder, iframes oder Videos von fremden Servern. Bilder
   liegen im Repository. Externe Links (`<a href>`) zu Quellen sind erlaubt.
 - Keine Tracker, keine Cookies, keine Analyse-Dienste, kein Kontaktformular.
-- Neue Pakete nur nach Rücksprache mit den Betreibern.
+- Neue Pakete nur nach Rücksprache mit dem Betreiber.
 - Rechenlogik der Rechner nur in `src/lib/rechner.ts` ändern (wird von Server und
   Browser gemeinsam genutzt).
 
@@ -132,7 +132,7 @@ hat einen `status`:
 | ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `annahme`  | Platzhalter, noch nicht belegt | „Annahme“, plus Hinweis „Vorläufige Werte“ über dem Rechner (sagt „Alle“ oder „Einige“); Ergebnis als „vorläufiger Richtwert“ bzw. „mit den vorläufigen Annahmen“, nie als Empfehlung |
 | `quelle`   | belegter Literaturwert         | „Quelle“ mit Link; `quelle` als URL oder `{ "titel", "url", "abgerufen" }`                                                                                                            |
-| `gemessen` | eigene Messung der Betreiber   | „Eigene Messung“                                                                                                                                                                      |
+| `gemessen` | eigene Messung des Betreibers  | „Eigene Messung“                                                                                                                                                                      |
 
 Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse`
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer
@@ -141,7 +141,7 @@ eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
 ## Werbung und Affiliate-Links
 
 Zurzeit gibt es **keine Werbung und keine Affiliate-Links**. Das ändert sich nur nach
-ausdrücklicher Entscheidung der Betreiber. Dann wird jede Werbung und jeder
+ausdrücklicher Entscheidung des Betreibers. Dann wird jede Werbung und jeder
 Affiliate-Link klar als „Werbung“ / „Anzeige“ gekennzeichnet (§ 6 DDG), und die
 Aussagen „Keine Werbung“ auf der Website (Fußzeile, Basecamp, Vergleichstest,
 Kontakt, llms.txt) werden angepasst. Agenten fügen von sich aus nie Werbung,
