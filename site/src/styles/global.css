@@ -1081,15 +1081,19 @@ legend {
 
 .hero {
   position: relative;
+  isolation: isolate;
   overflow: clip;
   padding-block: var(--space-7) calc(var(--space-7) + var(--hero-schraege));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-schraege)), 0 100%);
   background: var(--surface);
 }
 
+/* The mesh sits behind the text (z-index -1 inside the hero, which is its own stacking context). On wide screens the
+   sparks do too; on small screens they take part in the text flow of the heading instead, see below. */
 .hero-flaeche {
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
 }
 
@@ -1115,21 +1119,770 @@ legend {
   }
 }
 
+/* The graphic is the first child of the heading, but positioned against the hero (neither the heading nor
+   .hero-inhalt is positioned), behind the text. On small screens it takes part in the text flow instead, see below. */
 .hero-funken {
   position: absolute;
-  right: 0;
+  z-index: -1;
+  /* The spark source (about a fifth into the drawing) sits at the horizontal centre of the hero. */
+  left: calc(50% - 0.2 * min(60%, 44rem));
   bottom: var(--hero-schraege);
-  width: min(55%, 26rem);
+  width: min(60%, 44rem);
   height: auto;
   opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Small screens (up to 40rem): the sparks fly in a free wedge beside the heading, narrow at the top and wide at
+   the bottom like the text block, which gets shorter towards the bottom.
+   The graphic itself cuts out that wedge. It is the first child of the h1 (decoration, aria-hidden, no text, so the
+   heading reads the same for screen readers and search engines), floats to the right and its shape-outside polygon
+   is the wedge. The text breaks along the slanted edge, whatever font it is set in, and a word that does not fit
+   beside the wedge moves down instead of crossing it. The sparks are placed in the same 400 x 300 drawing, inside
+   that polygon, and each has faded out before it reaches the edge, so no spark can touch a letter. Shape and
+   sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
+   Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
+   drawing. --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
+   ("unabhängig": 6.34em in DejaVu Sans Bold, the widest of the four fonts measured here: DejaVu Sans, Liberation
+   Sans, Roboto, Inter; others are not verified) plus the shape margin and the slant: the drawing is as wide as the
+   bottom of the wedge can be while this much stays free for the text, at most 6.2em (4.65em tall). On narrower
+   screens it shrinks along with the sparks, and below 320 px it is off, as the sparks would be a few pixels.
+   Where the heading is narrower than --wort there is no wedge (its width is 0), see .hero-wortlaut.
+   Per spark (f1 to f24, rules .b1 to .b24 on its group): --x and --y place its head at the start, --a is the
+   flight angle in degrees above the horizontal, --len the flight and --fall the sideways bend of the heavy ones
+   (all in drawing units), --s its size. The streaks are stretched 2.6 times along their length, and the
+   animations work in that stretched frame: --d and --sag convert the units. Reduced motion: no sparks here, the
+   graphic is hidden. */
+@media (max-width: 40rem) {
+  .tabelle-stapel > table,
+  .tabelle-stapel > table.tabelle-breit {
+    min-width: 0;
+  }
+
+  .tabelle-stapel table,
+  .tabelle-stapel caption,
+  .tabelle-stapel tbody,
+  .tabelle-stapel tr,
+  .tabelle-stapel tbody th,
+  .tabelle-stapel td {
+    display: block;
+  }
+
+  .tabelle-stapel thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .tabelle-stapel caption {
+    padding-inline: var(--space-4);
+  }
+
+  .tabelle-stapel .caption-text {
+    position: static;
+    max-width: none;
+  }
+
+  .tabelle-stapel tbody tr {
+    border-top: 1px solid var(--border);
+    padding-block: var(--space-2);
+  }
+
+  .tabelle-stapel tbody th,
+  .tabelle-stapel td {
+    border-top: 0;
+    padding: var(--space-1) var(--space-4);
+  }
+
+  .tabelle-stapel td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-weight: 600;
+  }
+
+  .tabelle-stapel .zahl {
+    white-space: normal;
+  }
+}
+
+/* Keeps the caption readable while the table scrolls sideways on small screens. */
+.caption-text {
+  position: sticky;
+  left: var(--space-4);
+  display: inline-block;
+  max-width: calc(100vw - 2 * var(--gutter) - 2 * var(--space-4));
+}
+
+.zahl {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+tr.aktiv td,
+tr.aktiv th {
+  background: var(--highlight-bg);
+}
+
+.markierung {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--spark);
+  color: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Status badges for calculator parameters */
+.status {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.status-annahme {
+  color: var(--spark);
+}
+
+.status-quelle {
+  color: var(--link);
+}
+
+.status-gemessen {
+  color: var(--forest);
+}
+
+@media (prefers-color-scheme: dark) {
+  .status-gemessen {
+    color: var(--link);
+  }
+}
+
+.klein {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ---------- Calculators ---------- */
+
+.rechner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin: var(--space-5) 0 var(--space-6);
+}
+
+.rechner > h3:first-child {
+  margin-top: 0;
+}
+
+.rechner-raster {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 52rem) {
+  .rechner {
+    padding: var(--space-5) var(--space-6);
+  }
+
+  .rechner-raster {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.regler {
+  margin-bottom: var(--space-4);
+}
+
+.regler label,
+.regler .regler-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.regler-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.regler input[type='range'] {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: var(--accent);
+  height: 44px;
+  margin: 0;
+}
+
+.regler input[data-zahl] {
+  width: 5.5rem;
+  flex: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  padding: var(--space-1) var(--space-2);
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.regler input[data-zahl][aria-invalid='true'] {
+  border-color: var(--spark);
+  box-shadow: inset 0 0 0 1px var(--spark);
+}
+
+.einheit {
+  flex: none;
+  min-width: 2.5em;
+  color: var(--muted);
+}
+
+.regler-bereich {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Explains invalid, limited or rounded input; empty (and without height) otherwise. */
+.regler-hinweis {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--spark);
+  margin: var(--space-1) 0 0;
+}
+
+.regler-hinweis:empty {
+  margin: 0;
+}
+
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+
+legend {
+  font-weight: 600;
+  padding-inline: var(--space-1);
+}
+
+.optionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.optionen label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.optionen input {
+  accent-color: var(--accent);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.ergebnis {
+  display: block;
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+.ergebnis-satz {
+  margin: 0 0 var(--space-4);
+  font-size: 1.05rem;
+}
+
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.kachel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.kachel dt {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.kachel dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.details {
+  margin-top: var(--space-4);
+  font-size: 0.95rem;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0 0 var(--space-2);
+}
+
+.formel li {
+  margin-bottom: var(--space-1);
+}
+
+/* ---------- Misc ---------- */
+
+.knopf {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--forest);
+  color: var(--on-forest);
+  font-weight: 600;
+  text-decoration: none;
+  min-height: 44px;
+  line-height: 1.75;
+}
+
+.knopf:hover {
+  color: var(--on-forest);
+  filter: brightness(1.1);
+}
+
+.abschnitt {
+  margin-top: var(--space-7);
+}
+
+.abschnitt > h2:first-child {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media print {
+  .site-header nav,
+  .skip-link,
+  .site-footer ul {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
+
+/* ---------- Start page: hero and motion ---------- */
+
+/* Display type, a bold spark accent and scroll reveals (Lando Norris) meet a soft
+   gradient, a slanted edge and layered card shadows (Stripe). Pure CSS, no scripts.
+   All motion stays off with prefers-reduced-motion. */
+
+.startseite {
+  --hero-schraege: clamp(2rem, 6vw, 5rem);
+  --schatten: 0 1px 2px rgb(29 38 32 / 0.06), 0 4px 12px rgb(29 38 32 / 0.06);
+  --schatten-hoch: 0 2px 4px rgb(29 38 32 / 0.08), 0 12px 28px rgb(29 38 32 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  .startseite {
+    --schatten: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
+    --schatten-hoch: 0 2px 4px rgb(0 0 0 / 0.5), 0 12px 28px rgb(0 0 0 / 0.45);
+  }
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: var(--space-7) calc(var(--space-7) + var(--hero-schraege));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-schraege)), 0 100%);
+  background: var(--surface);
+}
+
+/* The mesh sits behind the text (z-index -1 inside the hero, which is its own stacking context). On wide screens the
+   sparks do too; on small screens they take part in the text flow of the heading instead, see below. */
+.hero-flaeche {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Soft mesh of forest, earth and spark. Kept faint so text keeps its contrast. */
+.hero-flaeche::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 50% at 15% 20%, rgb(43 90 55 / 0.22), transparent 70%),
+    radial-gradient(35% 45% at 85% 25%, rgb(181 66 14 / 0.18), transparent 70%),
+    radial-gradient(45% 50% at 70% 85%, rgb(107 79 49 / 0.18), transparent 70%),
+    radial-gradient(30% 40% at 30% 90%, rgb(199 117 42 / 0.16), transparent 70%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .hero-flaeche::before {
+    background:
+      radial-gradient(40% 50% at 15% 20%, rgb(47 107 64 / 0.4), transparent 70%),
+      radial-gradient(35% 45% at 85% 25%, rgb(255 159 95 / 0.16), transparent 70%),
+      radial-gradient(45% 50% at 70% 85%, rgb(220 192 154 / 0.12), transparent 70%),
+      radial-gradient(30% 40% at 30% 90%, rgb(201 123 51 / 0.18), transparent 70%);
+  }
+}
+
+/* The graphic is the first child of the heading, but positioned against the hero (neither the heading nor
+   .hero-inhalt is positioned), behind the text. On small screens it takes part in the text flow instead, see below. */
+.hero-funken {
+  position: absolute;
+  z-index: -1;
+  /* The spark source (about a fifth into the drawing) sits at the horizontal centre of the hero. */
+  left: calc(50% - 0.2 * min(60%, 44rem));
+  bottom: var(--hero-schraege);
+  width: min(60%, 44rem);
+  height: auto;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Small screens (up to 40rem): the sparks fly in a free wedge beside the heading, narrow at the top and wide at
+   the bottom like the text block, which gets shorter towards the bottom.
+   The graphic itself cuts out that wedge. It is the first child of the h1 (decoration, aria-hidden, no text, so the
+   heading reads the same for screen readers and search engines), floats to the right and its shape-outside polygon
+   is the wedge. The text breaks along the slanted edge, whatever font it is set in, and a word that does not fit
+   beside the wedge moves down instead of crossing it. The sparks are placed in the same 400 x 300 drawing, inside
+   that polygon, and each has faded out before it reaches the edge, so no spark can touch a letter. Shape and
+   sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
+   Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
+   drawing. --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
+   ("unabhängig": 6.34em in DejaVu Sans Bold, the widest of the four fonts measured here: DejaVu Sans, Liberation
+   Sans, Roboto, Inter; others are not verified) plus the shape margin and the slant: the drawing is as wide as the
+   bottom of the wedge can be while this much stays free for the text, at most 6.2em (4.65em tall). On narrower
+   screens it shrinks along with the sparks, and below 320 px it is off, as the sparks would be a few pixels.
+   Where the heading is narrower than --wort there is no wedge (its width is 0), see .hero-wortlaut.
+   Per spark (f1 to f24, rules .b1 to .b24 on its group): --x and --y place its head at the start, --a is the flight angle in
+   degrees above the horizontal, --len the flight and --fall the sideways bend of the heavy ones (all in drawing
+   units), --s its size. The streaks are stretched 2.6 times along their length, and the animations work in that
+   stretched frame: --d and --sag convert the units. Reduced motion: no sparks here, the graphic is hidden. */
+@media (max-width: 40rem) {
+  /* The heading holds the 4.65em tall wedge even when its text is shorter, so the intro never wraps round it.
+     It is also the size container for the query on .hero-wortlaut: a heading cannot query itself, and em in the
+     query is the em of the heading. (container-type is only set here: size and layout containment would make the
+     heading the containing block of the absolutely positioned graphic on wide screens.) */
+  .hero-titel {
+    display: flow-root;
+    container-type: inline-size;
+    /* The width that has to stay free for the longest word of the heading ("unabhängig", see above), plus the shape
+       margin and the slant. It depends on the wording of the heading: set it again on .hero-titel for another
+       language or page, e.g. :lang(en) .hero-titel { --wort: ...em } for an English start page ("independently" is
+       about 8.4em in DejaVu Sans Bold), and then see .hero-wortlaut. */
+    --wort: 6.7em;
+  }
+
+  /* How the wording wraps depends on whether the longest word fits at all:
+     - Narrower than --wort (large type on a narrow screen: a browser font size of 24 px, text zoom, below 320 px):
+       there is no wedge (its width is 0) and the longest word may not fit on a line at all. overflow-wrap: normal
+       would let it stick out of the heading, and .hero (overflow: clip) would cut it off. So such a word is
+       hyphenated (the page is lang="de", and Chromium has German hyphenation patterns), and broken without a hyphen
+       only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
+     - At least --wort wide: the wedge is there, and the word fits beside it by construction. A word that still does
+       not fit (a wider font than measured) moves below the wedge instead of being broken beside it.
+     The 6.7em in the query is --wort: a query cannot read a custom property, so keep both in step. The wider
+     branch is limited to :lang(de) because the number belongs to the German wording. For another language, set
+     --wort for it (see above) and add its own query with the matching number; until then it wraps like the
+     narrow case, which never cuts anything off. Browsers without container queries do the same. */
+  .hero-wortlaut {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9 4 4;
+  }
+
+  @container (width >= 6.7em) {
+    :lang(de) .hero-wortlaut {
+      overflow-wrap: normal;
+      hyphens: manual;
+    }
+  }
+
+  .hero-funken {
+    --k-oben: 370;
+    --k-unten: 264;
+    position: static;
+    float: right;
+    width: clamp(0px, calc((100% - var(--wort)) * 400 / (400 - var(--k-unten))), 6.2em);
+    shape-outside: polygon(calc(var(--k-oben) / 4 * 1%) 0, 100% 0, 100% 100%, calc(var(--k-unten) / 4 * 1%) 100%);
+    shape-margin: 0.2em;
+    opacity: 0.95;
+  }
+
+  .funke-mehr {
+    display: none;
+  }
+
+  /* The group of a spark places it: head at (--x, --y), pointing up at --a degrees, stretched 2.6 times along its
+     length. The streak inside only animates (an animated element with translate, rotate and scale of its own
+     leaves a ghost copy of itself at the origin of the drawing while the animation runs in Chromium). */
+  .hero-funken > g {
+    transform: translate(calc(var(--x) * 1px - 1.7px), calc(var(--y) * 1px)) rotate(calc(var(--a) * -1deg))
+      scale(calc(var(--s) * 2.6), var(--s));
+    transform-origin: 1.7px 0;
+  }
+
+  .hero-funken .funke {
+    transform-box: fill-box;
+    transform-origin: 100% 50%;
+    --d: calc(var(--len) / (var(--s) * 2.6) * 1px);
+    --sag: calc(var(--fall, 0) / var(--s) * 1px);
+  }
+
+  .hero-funken .b1 {
+    --x: 324;
+    --y: 177;
+    --a: 72;
+    --len: 163;
+    --s: 2.4;
+  }
+
+  .hero-funken .b2 {
+    --x: 314;
+    --y: 193;
+    --a: 67;
+    --len: 150;
+    --s: 2.24;
+    --fall: 12;
+  }
+
+  .hero-funken .b3 {
+    --x: 330;
+    --y: 199;
+    --a: 71;
+    --len: 157;
+    --s: 2.24;
+    --fall: 13;
+  }
+
+  .hero-funken .b4 {
+    --x: 346;
+    --y: 208;
+    --a: 82;
+    --len: 194;
+    --s: 2.24;
+  }
+
+  .hero-funken .b5 {
+    --x: 361;
+    --y: 195;
+    --a: 81;
+    --len: 160;
+    --s: 1.92;
+  }
+
+  .hero-funken .b6 {
+    --x: 351;
+    --y: 164;
+    --a: 81;
+    --len: 129;
+    --s: 1.92;
+  }
+
+  .hero-funken .b7 {
+    --x: 336;
+    --y: 181;
+    --a: 78;
+    --len: 166;
+    --s: 2.72;
+    --fall: 13;
+  }
+
+  .hero-funken .b8 {
+    --x: 354;
+    --y: 161;
+    --a: 73;
+    --len: 103;
+    --s: 3.04;
+    --fall: 8;
+  }
+
+  .hero-funken .b9 {
+    --x: 318;
+    --y: 198;
+    --a: 70;
+    --len: 194;
+    --s: 2.24;
+  }
+
+  .hero-funken .b10 {
+    --x: 331;
+    --y: 155;
+    --a: 69;
+    --len: 133;
+    --s: 3.68;
+  }
+
+  .hero-funken .b11 {
+    --x: 314;
+    --y: 220;
+    --a: 65;
+    --len: 183;
+    --s: 1.92;
+  }
+
+  .hero-funken .b12 {
+    --x: 344;
+    --y: 145;
+    --a: 73;
+    --len: 138;
+    --s: 2.72;
+    --fall: 11;
+  }
+
+  .hero-funken .b13 {
+    --x: 328;
+    --y: 204;
+    --a: 72;
+    --len: 183;
+    --s: 1.92;
+  }
+
+  .hero-funken .b14 {
+    --x: 346;
+    --y: 163;
+    --a: 71;
+    --len: 131;
+    --s: 3.04;
+  }
+
+  .hero-funken .b15 {
+    --x: 340;
+    --y: 164;
+    --a: 70;
+    --len: 131;
+    --s: 2.24;
+  }
+
+  .hero-funken .b16 {
+    --x: 332;
+    --y: 180;
+    --a: 76;
+    --len: 173;
+    --s: 2.24;
+    --fall: 14;
+  }
+
+  .hero-funken .b17 {
+    --x: 355;
+    --y: 217;
+    --a: 82;
+    --len: 191;
+    --s: 1.92;
+  }
+
+  .hero-funken .b18 {
+    --x: 331;
+    --y: 192;
+    --a: 80;
+    --len: 174;
+    --s: 2.56;
+    --fall: 14;
+  }
+
+  .hero-funken .b19 {
+    --x: 331;
+    --y: 172;
+    --a: 69;
+    --len: 170;
+    --s: 2.24;
+  }
+
+  .hero-funken .b20 {
+    --x: 338;
+    --y: 196;
+    --a: 75;
+    --len: 180;
+    --s: 1.92;
+  }
+
+  .hero-funken .b21 {
+    --x: 347;
+    --y: 159;
+    --a: 77;
+    --len: 143;
+    --s: 2.4;
+    --fall: 11;
+  }
+
+  .hero-funken .b22 {
+    --x: 357;
+    --y: 161;
+    --a: 75;
+    --len: 121;
+    --s: 2.56;
+  }
+
+  .hero-funken .b23 {
+    --x: 336;
+    --y: 196;
+    --a: 68;
+    --len: 144;
+    --s: 1.92;
+  }
+
+  .hero-funken .b24 {
+    --x: 320;
+    --y: 181;
+    --a: 70;
+    --len: 183;
+    --s: 2.72;
+  }
+}
+
+/* No wedge and no sparks below 320 px (there would be a few pixels of them) and with reduced motion on small
+   screens (static streaks would only sit behind the text). On wide screens they stay as a still picture. */
+@media (max-width: 19.9375rem), (max-width: 40rem) and (prefers-reduced-motion: reduce) {
+  .hero-funken {
+    display: none;
+  }
 }
 
 .funke {
-  fill: var(--spark);
+  fill: url(#funkenschweif);
 }
 
-.hero-inhalt {
-  position: relative;
+.schweif {
+  stop-color: var(--spark);
 }
 
 .hero-kicker {
@@ -1218,34 +1971,260 @@ legend {
     animation: verlauf 24s ease-in-out infinite alternate;
   }
 
+  /* Sparks flying up and to the right from a striker at the lower left of the drawing. Each is a short
+     streak (a tapered path with a fading tail), rotated along its flight direction by the wrapping <g>,
+     so its local x axis is the direction of flight. The <g> also scales the streak (0.8 to 2.0), and --d
+     (flight distance) and --sag (sideways bend) are measured in that scaled system. Both are chosen so
+     that the spark has faded out before it reaches the edge of the drawing (viewBox 400x300). That scaling
+     is the one of the wide-screen picture: on small screens (max-width: 40rem) the group scales the streak
+     differently (2.6 times along its length, see above), so --d and --sag are set again there, from --len,
+     --fall and --s, and the values of .f1 to .f24 below do not apply.
+     Only transform and opacity change, in separate animations so that each has its own easing: the
+     flight is one pull (funkenflug or funkenspritzer), the fade is funkenblende, and a heavy spark adds
+     a gravity drop (funkenfall, animation-composite: add) so that its path bends. */
   .funke {
     transform-box: fill-box;
-    transform-origin: center;
-    animation: funkenflug 3.2s ease-out infinite;
+    transform-origin: 100% 50%;
+    animation-iteration-count: infinite;
   }
 
+  .f1 {
+    --d: 148px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.9s;
+    animation-delay: -0.3s;
+  }
   .f2 {
-    animation-delay: -0.5s;
-    animation-duration: 2.8s;
+    --d: 190px;
+    --sag: 28.6px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 1.5s;
+    animation-delay: -1s;
   }
   .f3 {
-    animation-delay: -1.1s;
-    animation-duration: 3.6s;
+    --d: 301px;
+    --sag: 45px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 2.2s;
+    animation-delay: -1.6s;
   }
   .f4 {
-    animation-delay: -1.7s;
+    --d: 163px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.7s;
+    animation-delay: -0.6s;
   }
   .f5 {
-    animation-delay: -2.2s;
-    animation-duration: 2.6s;
+    --d: 360px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.3s;
+    animation-delay: -0.9s;
   }
   .f6 {
-    animation-delay: -2.7s;
-    animation-duration: 3.4s;
+    --d: 220px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 2s;
+    animation-delay: -1.3s;
   }
   .f7 {
+    --d: 291px;
+    --sag: 40px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 1.8s;
+    animation-delay: -0.1s;
+  }
+  .f8 {
+    --d: 260px;
+    --sag: 41.7px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 2.1s;
+    animation-delay: -1.9s;
+  }
+  .f9 {
+    --d: 150px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.4s;
+    animation-delay: -0.7s;
+  }
+  .f10 {
+    --d: 400px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.2s;
+    animation-delay: -0.4s;
+  }
+  .f11 {
+    --d: 208px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.9s;
+    animation-delay: -1.2s;
+  }
+  .f12 {
+    --d: 212px;
+    --sag: 32.1px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 1.6s;
+    animation-delay: -0.2s;
+  }
+  .f13 {
+    --d: 278px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 2.2s;
+    animation-delay: -1.1s;
+  }
+  .f14 {
+    --d: 118px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.5s;
+    animation-delay: -0.8s;
+  }
+  .f15 {
+    --d: 425px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.7s;
+    animation-delay: -1.5s;
+  }
+  .f16 {
+    --d: 269px;
+    --sag: 40px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 2s;
+    animation-delay: -0.5s;
+  }
+  .f17 {
+    --d: 182px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.3s;
+    animation-delay: -1s;
+  }
+  .f18 {
+    --d: 324px;
+    --sag: 38.9px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 2.1s;
+    animation-delay: -0.3s;
+  }
+  .f19 {
+    --d: 168px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.2s;
+    animation-delay: -0.6s;
+  }
+  .f20 {
+    --d: 300px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.8s;
+    animation-delay: -1.4s;
+  }
+  .f21 {
+    --d: 145px;
+    --sag: 25px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 1.6s;
+    animation-delay: -1.8s;
+  }
+  .f22 {
+    --d: 294px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 2.2s;
     animation-delay: -0.9s;
-    animation-duration: 3s;
+  }
+  .f23 {
+    --d: 302px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.4s;
+    animation-delay: -1.2s;
+  }
+  .f24 {
+    --d: 185px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.9s;
+    animation-delay: -0.05s;
+  }
+  .f25 {
+    --d: 230px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.6s;
+    animation-delay: -0.7s;
+  }
+  .f26 {
+    --d: 300px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.4s;
+    animation-delay: -1.3s;
+  }
+  .f27 {
+    --d: 168px;
+    --sag: 23.5px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 2s;
+    animation-delay: -0.2s;
+  }
+  .f28 {
+    --d: 336px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.3s;
+    animation-delay: -1.1s;
+  }
+  .f29 {
+    --d: 313px;
+    --sag: 45.5px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 2.2s;
+    animation-delay: -1.7s;
+  }
+  .f30 {
+    --d: 204px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.7s;
+    animation-delay: -0.4s;
+  }
+  .f31 {
+    --d: 110px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.5s;
+    animation-delay: -0.9s;
+  }
+  .f32 {
+    --d: 278px;
+    --sag: 35px;
+    animation-name: funkenfall, funkenflug, funkenblende;
+    animation-composite: replace, add, replace;
+    animation-duration: 1.9s;
+    animation-delay: -1.5s;
+  }
+  .f33 {
+    --d: 364px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.2s;
+    animation-delay: -0.6s;
+  }
+  .f34 {
+    --d: 240px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 2.1s;
+    animation-delay: -1s;
+  }
+  .f35 {
+    --d: 179px;
+    animation-name: funkenflug, funkenblende;
+    animation-duration: 1.8s;
+    animation-delay: -0.3s;
+  }
+  .f36 {
+    --d: 236px;
+    animation-name: funkenspritzer, funkenblende;
+    animation-duration: 1.4s;
+    animation-delay: -1.6s;
   }
 
   .startseite .karte {
@@ -1278,18 +2257,57 @@ legend {
   }
 }
 
+/* Straight flight in one pull: one interval, so the easing covers the whole distance and the spark does not
+   stall half way. Slows down towards the end while it shrinks. */
 @keyframes funkenflug {
-  0% {
+  from {
     transform: translate(0, 0) scale(1);
+    animation-timing-function: ease-out;
+  }
+
+  to {
+    transform: translate(var(--d), 0) scale(0.4);
+  }
+}
+
+/* Fast start, then it slows down hard while it fades: a stronger easing, still one pull. */
+@keyframes funkenspritzer {
+  from {
+    transform: translate(0, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.2, 0.55, 0.45, 1);
+  }
+
+  to {
+    transform: translate(var(--d), 0) scale(0.3);
+  }
+}
+
+/* The gravity drop of a heavy spark, added to the flight (animation-composite: add): it falls slowly at first
+   and faster later while the flight slows down, so the path bends. Sideways in the spark's own frame. */
+@keyframes funkenfall {
+  from {
+    transform: translate(0, 0);
+    animation-timing-function: ease-in;
+  }
+
+  to {
+    transform: translate(0, var(--sag));
+  }
+}
+
+/* Flares up quickly, then fades steadily until the spark is gone. */
+@keyframes funkenblende {
+  0% {
     opacity: 0;
+    animation-timing-function: ease-out;
   }
 
   10% {
     opacity: 1;
+    animation-timing-function: linear;
   }
 
   100% {
-    transform: translate(220px, -230px) scale(0.3);
     opacity: 0;
   }
 }
@@ -1311,7 +2329,8 @@ legend {
     clip-path: none;
   }
 
-  .hero-flaeche {
+  .hero-flaeche,
+  .hero-funken {
     display: none;
   }
 }
