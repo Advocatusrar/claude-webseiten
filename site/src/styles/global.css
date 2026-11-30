@@ -1143,8 +1143,9 @@ legend {
    sparks share the drawing units, and the whole drawing is sized in em of the heading, so it scales with the type.
    Shared numbers: --k-oben and --k-unten are the x of the slanted edge at the top and at the bottom of the
    drawing. --wort (set on .hero-titel) is the width that has to stay free for the widest word of the heading
-   ("unabhängig": 6.34em in DejaVu Sans Bold, the widest of the four fonts measured here: DejaVu Sans, Liberation
-   Sans, Roboto, Inter; others are not verified) plus the shape margin and the slant: the drawing is as wide as the
+   ("vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.80em in Inter, 5.42em in Liberation Sans, measured
+   with the letter-spacing of the heading; DejaVu Sans is the widest of these, Roboto is not installed on the machine
+   used and was not measured; other fonts are not verified) plus the shape margin and the slant: the drawing is as wide as the
    bottom of the wedge can be while this much stays free for the text, at most 6.2em (4.65em tall). On narrower
    screens it shrinks along with the sparks, and below 320 px it is off, as the sparks would be a few pixels.
    Where the heading is narrower than --wort there is no wedge (its width is 0), see .hero-wortlaut.
@@ -1160,11 +1161,11 @@ legend {
   .hero-titel {
     display: flow-root;
     container-type: inline-size;
-    /* The width that has to stay free for the longest word of the heading ("unabhängig", see above), plus the shape
+    /* The width that has to stay free for the longest word of the heading ("vergleichen,", see above), plus the shape
        margin and the slant. It depends on the wording of the heading: set it again on .hero-titel for another
        language or page, e.g. :lang(en) .hero-titel { --wort: ...em } for an English start page ("independently" is
-       about 8.4em in DejaVu Sans Bold), and then see .hero-wortlaut. */
-    --wort: 6.7em;
+       about 8.4em in DejaVu Sans Bold, measured for the old wording), and then see .hero-wortlaut. */
+    --wort: 6.95em;
   }
 
   /* How the wording wraps depends on whether the longest word fits at all:
@@ -1175,7 +1176,7 @@ legend {
        only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
      - At least --wort wide: the wedge is there, and the word fits beside it by construction. A word that still does
        not fit (a wider font than measured) moves below the wedge instead of being broken beside it.
-     The 6.7em in the query is --wort: a query cannot read a custom property, so keep both in step. The wider
+     The 6.95em in the query is --wort: a query cannot read a custom property, so keep both in step. The wider
      branch is limited to :lang(de) because the number belongs to the German wording. For another language, set
      --wort for it (see above) and add its own query with the matching number; until then it wraps like the
      narrow case, which never cuts anything off. Browsers without container queries do the same. */
@@ -1185,7 +1186,7 @@ legend {
     hyphenate-limit-chars: 9 4 4;
   }
 
-  @container (width >= 6.7em) {
+  @container (width >= 6.95em) {
     :lang(de) .hero-wortlaut {
       overflow-wrap: normal;
       hyphens: manual;
@@ -1440,23 +1441,8 @@ legend {
   stop-color: var(--spark);
 }
 
-.hero-kicker {
-  margin: 0 0 var(--space-3);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--forest);
-}
-
-@media (prefers-color-scheme: dark) {
-  .hero-kicker {
-    color: var(--accent);
-  }
-}
-
 .hero-titel {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--space-4);
   max-width: 16ch;
   font-size: clamp(2.4rem, 1.2rem + 5.5vw, 5.25rem);
   font-weight: 850;
@@ -1467,6 +1453,16 @@ legend {
 
 .hero-akzent {
   color: var(--spark);
+}
+
+/* Subheading under the heading: a paragraph, not a heading element. Bolder and larger than the intro below it,
+   far smaller than the heading. --text keeps AA contrast over the faint mesh in both colour schemes. */
+.hero-unter {
+  margin: 0 0 var(--space-4);
+  font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
 }
 
 .hero-lead {
