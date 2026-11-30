@@ -1,0 +1,27 @@
+---
+// Link to a named page (src/lib/sprache.ts) in the language of the current page. If that page is
+// not published in this language yet, the link text stays as plain text with "(coming soon)",
+// like links to unwritten articles ("(Artikel folgt)", src/lib/verweise.ts). It becomes a link
+// as soon as the page gets its path in SEITEN.
+import { seitenPfad, spracheVon, type SeitenName } from '../lib/sprache';
+import { UI } from '../lib/ui';
+import { ohneBasis, url } from '../lib/url';
+
+interface Props {
+  seite: SeitenName;
+  class?: string;
+}
+const { seite, class: klasse } = Astro.props;
+const sprache = spracheVon(ohneBasis(Astro.url.pathname));
+const pfad = seitenPfad(seite, sprache);
+---
+
+{pfad !== undefined ? (
+  <a class={klasse} href={url(pfad)}>
+    <slot />
+  </a>
+) : (
+  <span class="folgt">
+    <slot /> ({UI[sprache].folgt})
+  </span>
+)}

@@ -1,4 +1,4 @@
-// German formatting for dates and numbers. Used on the server and in client scripts.
+// German formatting for dates and numbers, plus the English date. Used on the server and in client scripts.
 
 const datumFormat = new Intl.DateTimeFormat('de-DE', {
   day: 'numeric',
@@ -11,6 +11,23 @@ const datumFormat = new Intl.DateTimeFormat('de-DE', {
 /** "22. Oktober 2026" */
 export function datumDeutsch(datum: Date | string): string {
   return datumFormat.format(typeof datum === 'string' ? new Date(datum) : datum);
+}
+
+const datumFormatEn = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** "22 October 2026" (British English, docs/spec-englisch.md item 1). */
+export function datumEnglisch(datum: Date | string): string {
+  return datumFormatEn.format(typeof datum === 'string' ? new Date(datum) : datum);
+}
+
+/** Date as text in the language of the page: "22. Oktober 2026" or "22 October 2026". */
+export function datumText(datum: Date | string, sprache: 'de' | 'en'): string {
+  return sprache === 'en' ? datumEnglisch(datum) : datumDeutsch(datum);
 }
 
 /** "2026-10-22" for the datetime attribute of <time>. */

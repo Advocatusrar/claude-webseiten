@@ -2,7 +2,8 @@
 // One rule for the HTML page (Ueberschriften.astro) and the Markdown version
 // (markdown.ts): such a link becomes plain text with the note "(Artikel folgt)" and
 // turns into a real link as soon as the article is published.
-import { pfade, url } from './url';
+import { fehltInSprache } from './sprache';
+import { BASE, pfade, url } from './url';
 
 export const FOLGT = 'Artikel folgt';
 
@@ -79,6 +80,39 @@ export function htmlOhneFehlendeArtikel(html: string, seitenUrl: string, veroeff
     const href = attribut(attrs, 'href');
     if (href === undefined || !zeigtAufFehlendenArtikel(href, seitenUrl, ids)) return link;
     return `<span class="folgt">${text} (${FOLGT})</span>`;
+  });
+}
+
+/**
+ * True if `href`, found on the page `seitenUrl`, points into the area of a non-default language
+ * (e.g. /en/contact/) at a page that is not published there yet (src/lib/sprache.ts).
+ */
+export function zeigtAufFehlendeSeite(href: string, seitenUrl: string): boolean {
+  let ziel: URL;
+  try {
+    ziel = new URL(href.trim(), seitenUrl);
+  } catch {
+    return false;
+  }
+  if (ziel.origin !== new URL(seitenUrl).origin) return false;
+  let pfad: string;
+  try {
+    pfad = decodeURIComponent(ziel.pathname);
+  } catch {
+    return false;
+  }
+  return pfad.startsWith(BASE) && fehltInSprache(pfad.slice(BASE.length));
+}
+
+/**
+ * Replaces links to pages that are not translated yet with a marked <span> "text (hinweis)", e.g.
+ * "(coming soon)" on English pages. They become links once the page is in src/lib/sprache.ts.
+ */
+export function htmlOhneFehlendeSeiten(html: string, seitenUrl: string, hinweis: string): string {
+  return html.replace(A_TAG, (link: string, attrs: string, text: string) => {
+    const href = attribut(attrs, 'href');
+    if (href === undefined || !zeigtAufFehlendeSeite(href, seitenUrl)) return link;
+    return `<span class="folgt">${text} (${hinweis})</span>`;
   });
 }
 

@@ -1,0 +1,34 @@
+---
+// Language switcher (DE | EN) for pages with a counterpart (docs/spec-englisch.md, item 3).
+// Plain links to the counterpart page: no script, no cookie, no redirect. The current language
+// links to the page itself and is marked with aria-current. Each link carries the language of its
+// target (hreflang) and is spoken in that language (lang). The visible label (DE) stays part of
+// the accessible name, followed by the language name for screen readers: "DE (Deutsch)".
+import { SPRACH_IDS, SPRACHEN, seitenpaar, spracheVon } from '../lib/sprache';
+import { UI } from '../lib/ui';
+import { ohneBasis, url } from '../lib/url';
+
+const pfad = ohneBasis(Astro.url.pathname);
+const aktuell = spracheVon(pfad);
+const paar = seitenpaar(pfad);
+---
+
+{paar && (
+  <nav class="sprachwahl" aria-label={UI[aktuell].sprachwahl}>
+    <ul>
+      {SPRACH_IDS.map((s) => (
+        <li>
+          <a
+            href={url(paar[s])}
+            hreflang={SPRACHEN[s].hreflang}
+            lang={SPRACHEN[s].code}
+            aria-current={s === aktuell ? 'page' : undefined}
+          >
+            {SPRACHEN[s].kurz}
+            <span class="sr-only">{` (${SPRACHEN[s].name})`}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

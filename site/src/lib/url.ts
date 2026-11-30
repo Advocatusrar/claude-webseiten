@@ -47,6 +47,19 @@ export const pfade = {
   zielgruppe: (z: string) => `blog/zielgruppe/${z}/`,
 } as const;
 
+/**
+ * Paths of the English pages (docs/spec-englisch.md, item 2). Only pages that are translated and
+ * checked are listed here (spec item 10); the rest of the spec table follows in later steps:
+ * comparison: 'en/comparison/', blog: 'en/blog/', article: 'en/blog/<english-slug>/',
+ * target group: 'en/blog/audience/<id-en>/' (ids in docs/glossar.md), contact: 'en/contact/',
+ * llms: 'en/llms.txt'. Which German page belongs to which English one is decided in src/lib/sprache.ts.
+ */
+export const pfadeEn = {
+  start: 'en/',
+  impressum: 'en/legal-notice/',
+  datenschutz: 'en/privacy/',
+} as const;
+
 /** Removes the base path from a pathname so pages can compare their location. */
 export function ohneBasis(pathname: string): string {
   const p = pathname.endsWith('/') ? pathname : `${pathname}/`;

@@ -10,7 +10,12 @@
 // cells and data-label on every cell, so they can be stacked on small screens.
 // No clickable e-mail links (operator decision): Markdown turns a plain address into a
 // mailto link on its own, so every mailto link is unwrapped to its text here.
-import { htmlOhneFehlendeArtikel, htmlOhneMailtoLinks } from '../lib/verweise';
+// On pages of another language than German, links to pages that are not translated yet
+// (e.g. ../contact/ on an English page) become plain text with "(coming soon)" (src/lib/sprache.ts).
+import { spracheVon, STANDARDSPRACHE } from '../lib/sprache';
+import { UI } from '../lib/ui';
+import { ohneBasis } from '../lib/url';
+import { htmlOhneFehlendeArtikel, htmlOhneFehlendeSeiten, htmlOhneMailtoLinks } from '../lib/verweise';
 
 interface Props {
   /** Level the highest heading of the content should get (2 to 6). */
@@ -20,8 +25,10 @@ interface Props {
 }
 const { ab, artikel } = Astro.props;
 const gerendert = await Astro.slots.render('default');
-const roh = htmlOhneMailtoLinks(gerendert);
 const seitenUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const sprache = spracheVon(ohneBasis(Astro.url.pathname));
+const ohneMailto = htmlOhneMailtoLinks(gerendert);
+const roh = sprache === STANDARDSPRACHE ? ohneMailto : htmlOhneFehlendeSeiten(ohneMailto, seitenUrl, UI[sprache].folgt);
 const verlinkt = artikel ? htmlOhneFehlendeArtikel(roh, seitenUrl, artikel) : roh;
 
 const nurText = (html: string) =>
