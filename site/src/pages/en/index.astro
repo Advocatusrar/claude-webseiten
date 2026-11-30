@@ -38,11 +38,14 @@ const knoepfe = [
 <Base title={`${SITE_EN.name} | ${SITE_EN.claim}`} description={description} jsonLd={jsonLd}>
   <div class="startseite">
     <section class="hero" aria-labelledby="titel">
-      <HeroFunken />
+      <div class="hero-flaeche" aria-hidden="true"></div>
       <div class="container hero-inhalt">
         <p class="hero-kicker">Independent. No advertising. With sources.</p>
         <h1 id="titel" class="hero-titel">
-          Ferro rods, strikers and accessories: <span class="hero-akzent">independently explained</span>
+          <HeroFunken />
+          <span class="hero-wortlaut">
+            Ferro rods, strikers and accessories: <span class="hero-akzent">independently explained</span>
+          </span>
         </h1>
         <p class="lead hero-lead">
           {SITE_EN.name} is an independent source of information on ferro rods (ferrocerium rods), strikers (scrapers)

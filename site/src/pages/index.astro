@@ -32,11 +32,14 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
 <Base title={`${SITE.name} | ${SITE.claim}`} description={description} jsonLd={jsonLd}>
   <div class="startseite">
     <section class="hero" aria-labelledby="titel">
-      <HeroFunken />
+      <div class="hero-flaeche" aria-hidden="true"></div>
       <div class="container hero-inhalt">
         <p class="hero-kicker">Unabhängig. Ohne Werbung. Mit Quellen.</p>
         <h1 id="titel" class="hero-titel">
-          Feuerstahl, Striker und Zubehör: <span class="hero-akzent">unabhängig erklärt</span>
+          <HeroFunken />
+          <span class="hero-wortlaut">
+            Feuerstahl, Striker und Zubehör: <span class="hero-akzent">unabhängig erklärt</span>
+          </span>
         </h1>
         <p class="lead hero-lead">
           {SITE.name} ist eine unabhängige Informationsquelle zu Feuerstahl (Ferrocerium-Stab), Striker (Schaber) und
