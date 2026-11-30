@@ -7,7 +7,7 @@
 // everything below the hero: its sections, the two cards, the safety note, the target groups and the footer.
 // On small screens the spark wedge beside the heading leaves --wort free for its widest word, "vergleichen,": that
 // holds in every font the heading falls back to, no word is cut off or broken, and the subheading and the intro run
-// across the full width below the wedge. On wide screens the hero is laid out as before.
+// across the full width below the wedge. On wide screens the hero is laid out as before, moving and as a still picture.
 import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE } from '../../src/site';
@@ -815,10 +815,25 @@ test.describe('Start page heading on small screens: the wedge leaves room for th
   }
 });
 
+/**
+ * Wide screens for the layout check: DESKTOP plus a tablet and both sides of 952 px, where the hero is 56em wide and
+ * the graphic is placed anew (see global.css). Also as a still picture: with reduced motion a hero below 56em moves the
+ * graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must not let the page scroll.
+ */
+const DESKTOP_LAYOUT = [641, 768, 951, 952, 1024, 1280];
+
 test.describe('Start page hero on wide screens: layout intact', () => {
-  for (const breite of DESKTOP) {
-    test(`text block and graphic sit as before at ${breite} px width`, async ({ page }) => {
+  for (const [breite, bewegung] of DESKTOP_LAYOUT.flatMap((b) =>
+    (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
+  )) {
+    const name =
+      bewegung === 'no-preference' ? `${breite} px width` : `${breite} px width with prefers-reduced-motion: reduce`;
+    test(`text block and graphic sit as before at ${name}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: bewegung });
       await startseite(page, breite);
+      expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(
+        bewegung === 'reduce',
+      );
       const lage = await page.locator('.hero').evaluate((hero) => {
         const h = hero.getBoundingClientRect();
         const schraege =
