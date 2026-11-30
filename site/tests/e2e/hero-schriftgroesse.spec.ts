@@ -1,34 +1,13 @@
 // The start page heading with larger type on narrow screens: no word of the heading is cut off. The heading does not
 // overflow its own box, and every word lies inside the heading, the hero (which clips what sticks out) and the
 // viewport. Two ways to get larger type: the browser setting for the font size (24 px instead of 16 px; this also
-// changes what rem means in media queries) and a root font size of 150 % set on the page.
+// changes what rem means in media queries) and a root font size of 150 % set on the page (see schriftgroesse.ts).
+// 640 px is the upper end of the mobile layout; there the type is large enough to keep the spark wedge beside the
+// heading, so the widest word ("vergleichen,") has to fit beside it.
 import { expect, test, type Page } from '@playwright/test';
+import { VERGROESSERUNGEN } from './schriftgroesse';
 
-const BREITEN = [320, 360, 390];
-
-type Vergroesserung = {
-  name: string;
-  einstellen: (page: Page) => Promise<void>;
-  nachLaden?: (page: Page) => Promise<void>;
-};
-
-const VERGROESSERUNGEN: Vergroesserung[] = [
-  {
-    name: 'browser font size 24 px',
-    einstellen: async (page) => {
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Page.enable');
-      await cdp.send('Page.setFontSizes', { fontSizes: { standard: 24 } });
-    },
-  },
-  {
-    name: 'root font size 150 %',
-    einstellen: async () => {},
-    nachLaden: async (page) => {
-      await page.addStyleTag({ content: 'html { font-size: 150% }' });
-    },
-  },
-];
+const BREITEN = [320, 360, 390, 640];
 
 /** Words of the heading (glyph boxes) that reach outside the heading, the hero or the viewport. */
 function abgeschnitten(page: Page) {
