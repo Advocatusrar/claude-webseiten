@@ -1673,10 +1673,16 @@ legend {
     display: flow-root;
     container-type: inline-size;
     /* The width that has to stay free for the longest word of the heading ("unabhängig", see above), plus the shape
-       margin and the slant. It depends on the wording of the heading: set it again on .hero-titel for another
-       language or page, e.g. :lang(en) .hero-titel { --wort: ...em } for an English start page ("independently" is
-       about 8.4em in DejaVu Sans Bold), and then see .hero-wortlaut. */
+       margin and the slant. It depends on the wording of the heading, so every language has its own value (and its
+       own query on .hero-wortlaut, see there). */
     --wort: 6.7em;
+  }
+
+  /* The English heading's longest word is "independently": 7.68em in DejaVu Sans Bold (6.75em Inter, 6.32em
+     Liberation Sans, 5.97em Roboto), plus the same 0.36em for the shape margin and the slant as in the German
+     value (6.34em + 0.36em = 6.7em), rounded up. */
+  :lang(en) .hero-titel {
+    --wort: 8.1em;
   }
 
   /* How the wording wraps depends on whether the longest word fits at all:
@@ -1687,10 +1693,11 @@ legend {
        only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
      - At least --wort wide: the wedge is there, and the word fits beside it by construction. A word that still does
        not fit (a wider font than measured) moves below the wedge instead of being broken beside it.
-     The 6.7em in the query is --wort: a query cannot read a custom property, so keep both in step. The wider
-     branch is limited to :lang(de) because the number belongs to the German wording. For another language, set
-     --wort for it (see above) and add its own query with the matching number; until then it wraps like the
-     narrow case, which never cuts anything off. Browsers without container queries do the same. */
+     The numbers in the queries are --wort: a query cannot read a custom property, so keep both in step. Each
+     wider branch is limited to its language because the number belongs to that wording (6.7em German, 8.1em
+     English). For another language, set --wort for it (see above) and add its own query with the matching number;
+     until then it wraps like the narrow case, which never cuts anything off. Browsers without container queries do
+     the same. Hyphenation needs the right lang on the page (de-DE or en-GB, set by the layout from the path). */
   .hero-wortlaut {
     overflow-wrap: break-word;
     hyphens: auto;
@@ -1699,6 +1706,13 @@ legend {
 
   @container (width >= 6.7em) {
     :lang(de) .hero-wortlaut {
+      overflow-wrap: normal;
+      hyphens: manual;
+    }
+  }
+
+  @container (width >= 8.1em) {
+    :lang(en) .hero-wortlaut {
       overflow-wrap: normal;
       hyphens: manual;
     }
