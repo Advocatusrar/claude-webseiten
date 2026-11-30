@@ -557,6 +557,68 @@ test.describe('Sprachen', () => {
     }
   });
 
+  test('text for a page that is not translated yet cannot be reached by keyboard, and a button stays recognisable as not working', async ({
+    page,
+    crawl,
+    baseURL,
+    seiten,
+  }) => {
+    test.setTimeout(60_000);
+    const funde: string[] = [];
+    for (const seite of seitenIn('en', htmlSeiten(crawl), baseURL!)) {
+      await page.goto(seite.url);
+      // the innermost elements holding "(coming soon)": no link, button or role, not focusable
+      const stellen = await page.evaluate((marke) => {
+        const norm = (e: Element) => (e.textContent ?? '').replace(/\s+/g, ' ');
+        return [...document.body.querySelectorAll('*')]
+          .filter((e) => norm(e).includes(marke) && ![...e.children].some((k) => norm(k).includes(marke)))
+          .map((e) => ({
+            text: norm(e).trim(),
+            fokussierbar: (e as HTMLElement).tabIndex >= 0,
+            interaktiv: e.closest('a[href], button, [role="link"], [role="button"], [onclick]') !== null,
+          }));
+      }, COMING_SOON);
+      for (const s of stellen)
+        if (s.fokussierbar || s.interaktiv) funde.push(`${pfad(seite.url)}: „${s.text}“ ist interaktiv`);
+      // tabbing through the page never lands on such text
+      const anzahl = await page.evaluate(
+        () => document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]').length,
+      );
+      let fokussiert = 0;
+      for (let i = 0; i <= anzahl; i++) {
+        await page.keyboard.press('Tab');
+        const text = await page.evaluate(() =>
+          document.activeElement && document.activeElement !== document.body
+            ? (document.activeElement.textContent ?? '').replace(/\s+/g, ' ').trim()
+            : null,
+        );
+        if (text === null) continue;
+        fokussiert += 1;
+        if (text.includes(COMING_SOON)) funde.push(`${pfad(seite.url)}: Tab erreicht „${text}“`);
+      }
+      expect(fokussiert, `${pfad(seite.url)}: per Tab erreichte Elemente`).toBeGreaterThan(0);
+    }
+    expect(funde).toEqual([]);
+
+    // the calculators button on the English start page (Verweis with class "knopf"): while the
+    // calculators have no English path it keeps the button class but is drawn with a dashed outline,
+    // unlike the working button on the German start page
+    test.skip(seiten.rechner.en !== undefined, 'Die Rechner haben einen englischen Pfad: der Knopf ist ein Link.');
+    const rahmen = (p: Page, text: string) =>
+      p.getByText(text, { exact: true }).evaluate((e) => ({
+        klassen: [...e.classList],
+        rand: getComputedStyle(e).borderTopStyle,
+      }));
+    await page.goto(STARTSEITEN.en);
+    const ohneZiel = await rahmen(page, `See the calculators ${COMING_SOON}`);
+    expect(ohneZiel.klassen).toContain('knopf');
+    expect(ohneZiel.rand).toBe('dashed');
+    await page.goto(STARTSEITEN.de);
+    const mitZiel = await rahmen(page, 'Zu den Rechnern');
+    expect(mitZiel.klassen).toContain('knopf');
+    expect(mitZiel.rand).not.toBe('dashed');
+  });
+
   test('the English legal texts name the German version as legally binding at the top and link to it', async ({
     page,
     baseURL,
