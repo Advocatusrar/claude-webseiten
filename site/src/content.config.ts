@@ -3,7 +3,16 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const themen = z.enum(['feuerstahl', 'striker', 'verbindung', 'sicherheit', 'recht']);
-const zielgruppen = z.enum(['outdoor', 'bushcraft', 'selbstversorger', 'survival', 'eltern-kinder', 'linkshaender']);
+const zielgruppen = z.enum([
+  'einsteiger',
+  'outdoor',
+  'bushcraft',
+  'selbstversorger',
+  'survival',
+  'eltern-kinder',
+  'linkshaender',
+  'hersteller',
+]);
 
 const quelle = z.object({
   titel: z.string(),
