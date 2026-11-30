@@ -9,7 +9,7 @@ pubDate: 2099-12-31
 stand: 2099-12-31            # Datum, an dem die Fakten zuletzt geprüft wurden. Bei jeder inhaltlichen Änderung anpassen.
 autor: "Redaktion"
 themen: [feuerstahl]         # feuerstahl, striker, verbindung, sicherheit, recht
-zielgruppen: [outdoor]       # outdoor, bushcraft, selbstversorger, survival, eltern-kinder, linkshaender
+zielgruppen: [outdoor]       # einsteiger, outdoor, bushcraft, selbstversorger, survival, eltern-kinder, linkshaender, hersteller
 testbasiert: false           # true NUR, wenn der Artikel Ergebnisse aus eigenen Tests enthält
 quellen:
   - titel: "[Titel der Quelle]"

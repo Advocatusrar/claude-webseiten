@@ -10,7 +10,7 @@ pubDate: 2026-10-22
 stand: 2026-10-22
 autor: "Redaktion"
 themen: ["striker"]
-zielgruppen: ["outdoor", "bushcraft", "survival"]
+zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
 testbasiert: false
 quellen:
   - titel: "[Platzhalter: Quelle fehlt, Faktenprüfung ausstehend]"

@@ -5,7 +5,7 @@ pubDate: 2026-10-22
 stand: 2026-10-22
 autor: "Redaktion"
 themen: ["feuerstahl"]
-zielgruppen: ["outdoor", "bushcraft", "selbstversorger", "survival"]
+zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
 testbasiert: false
 quellen:
   - titel: "DWDS: Feuerzeug (Synonymgruppe mit Feuerstahl, Feuerschläger, Schlageisen)"

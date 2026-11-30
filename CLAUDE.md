@@ -2,7 +2,8 @@
 
 Website zu Feuerstahl, Striker und deren Verbindung (Shockcord): unabhängige
 Informationsquelle und Vergleichstest für Outdoor-Leute, Bushcrafter, Selbstversorger,
-Survival-Interessierte, Eltern und Linkshänder. Gepflegt mit Hilfe von KI-Agenten.
+Survival-Interessierte, Eltern, Linkshänder, Einsteiger und Hersteller. Gepflegt mit
+Hilfe von KI-Agenten.
 
 ## Konventionen
 
