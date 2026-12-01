@@ -897,8 +897,11 @@ tr.aktiv th {
   margin-top: 0;
 }
 
+/* minmax(0, 1fr): an auto column would grow to the widest content (the slider row with larger type) and push the
+   calculator past the viewport (WCAG 1.4.10). */
 .rechner-raster {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 
@@ -924,14 +927,24 @@ tr.aktiv th {
   margin-bottom: var(--space-1);
 }
 
+/* Slider, number field and unit in one row. If the row gets too narrow for a usable slider (5rem, so it scales with
+   larger type), number field and unit move together onto a second row instead of overflowing the calculator. */
 .regler-zeile {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.regler-wert {
+  display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-3);
 }
 
 .regler input[type='range'] {
-  flex: 1 1 auto;
+  flex: 1 1 5rem;
   min-width: 0;
   accent-color: var(--accent);
   height: 44px;

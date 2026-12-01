@@ -71,19 +71,21 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
             aria-valuetext={mitEinheit(r.default, r.einheit)}
             aria-describedby="alt-alter-bereich"
           />
-          <input
-            type="text"
-            id="alt-alter-zahl"
-            value={zahlEingabe(r.default)}
-            inputmode="numeric"
-            autocomplete="off"
-            spellcheck="false"
-            data-zahl="alter"
-            aria-labelledby="alt-alter-label alt-alter-einheit"
-            aria-describedby="alt-alter-bereich alt-alter-hinweis"
-          />
-          <span class="einheit" id="alt-alter-einheit">
-            {r.einheit}
+          <span class="regler-wert">
+            <input
+              type="text"
+              id="alt-alter-zahl"
+              value={zahlEingabe(r.default)}
+              inputmode="numeric"
+              autocomplete="off"
+              spellcheck="false"
+              data-zahl="alter"
+              aria-labelledby="alt-alter-label alt-alter-einheit"
+              aria-describedby="alt-alter-bereich alt-alter-hinweis"
+            />
+            <span class="einheit" id="alt-alter-einheit">
+              {r.einheit}
+            </span>
           </span>
         </div>
         <p class="regler-bereich" id="alt-alter-bereich">
