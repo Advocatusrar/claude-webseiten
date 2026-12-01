@@ -98,3 +98,9 @@ Danach Skill `seo-check`, dann übernimmt der Agent `tester`.
 - dass `draft: true` noch gesetzt ist (falls ja) und Messwerte nur von Menschen
   eingetragen werden
 - fehlendes Titelbild (siehe Schritt 4)
+- Hinweis an den Betreiber für nach der Veröffentlichung (optional, beschleunigt die
+  Aufnahme bei Google): in der Search Console „URL prüfen“ mit der Adresse des Artikels,
+  dann „Indexierung beantragen“. Die Sitemap aktualisiert sich von selbst. Nur wenn der
+  Artikel eine neue Sitemap-Art einführt (etwa für Bilder oder Videos), deren Adresse
+  einmalig in der Search Console unter „Sitemaps“ nachtragen (siehe
+  `docs/zieldefinition.md`, „Noch offen“).

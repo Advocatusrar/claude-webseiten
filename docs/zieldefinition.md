@@ -128,3 +128,10 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
   wurden. Klärung in Schritt 2.
 - **Feuerkurs:** Angaben zum Feuerkurs (Name, Ort, Link) werden erst erfragt, wenn es 4
   Rechner und mindestens 5 eigene Blogartikel des Betreibers gibt.
+- **Search Console (eingerichtet am 01.12.2026):** Domain `funkenundstahl.de` per TXT-Eintrag bei Strato
+  bestätigt, Sitemap `https://funkenundstahl.de/sitemap-index.xml` eingereicht. Der TXT-Eintrag bleibt dauerhaft.
+  Neue Seiten kommen bei jedem Build automatisch in die Sitemap, nichts neu einreichen.
+  - **Bei neuer Sitemap-Art** (etwa für Bilder oder Videos): deren Adresse einmalig in der Search Console unter
+    „Sitemaps“ nachtragen. Derzeit nicht geplant.
+  - **Nach jedem neuen Artikel** (optional, beschleunigt die Aufnahme): in der Search Console „URL prüfen“, dann
+    „Indexierung beantragen“.
