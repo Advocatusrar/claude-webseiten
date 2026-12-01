@@ -1,7 +1,7 @@
 // Viewport widths of the browser tests of the start page hero (hero-funken, schriften-funken, hero-wortlaut and
 // hero-schriftgroesse). They live here so that projekt-gleich.spec.ts checks every one of them: the tests that set
 // these widths run in one project only (see projekte.ts).
-import { VERGROESSERUNGEN } from './schriftgroesse';
+import { VERDOPPELUNGEN, VERGROESSERUNGEN } from './schriftgroesse';
 
 /** Visible sparks per viewport width; the boundary is 40rem (640 px), tested on both sides, and 320 px. */
 export const ANZAHL = [
@@ -28,6 +28,8 @@ export const MOBIL = [320, 360, 375, 390, 393, 412, 430, 639, 640];
 export const ZU_SCHMAL = [280, 319];
 /** Mobile widths for larger type and forced fallback fonts: the narrowest, two phones and the upper end. */
 export const MOBIL_KURZ = [320, 360, 390, 640];
+/** The same and a small phone below 320 px, for the heading with larger type (hero-schriftgroesse.spec.ts). */
+export const MOBIL_GROSS = [280, ...MOBIL_KURZ];
 /** The still picture of a hero below 56em keeps its own room below the buttons (see global.css). */
 export const FARBEN_STILL = [641, 951];
 
@@ -76,7 +78,10 @@ export const ALLE_BREITEN = [
   ]),
 ].sort((a, b) => a - b);
 
-/** Every width used with larger type, per way of getting it (see schriftgroesse.ts), sorted. */
+/** Every width used with larger type, per way of getting it (see schriftgroesse.ts, 150 % and 200 %), sorted. */
 export const GROSS_BREITEN: Record<string, number[]> = Object.fromEntries(
-  VERGROESSERUNGEN.map((v) => [v.name, [...new Set([...MOBIL_KURZ, ...DESKTOP_GROSS[v.name]])].sort((a, b) => a - b)]),
+  [...VERGROESSERUNGEN, ...VERDOPPELUNGEN].map((v) => [
+    v.name,
+    [...new Set([...MOBIL_GROSS, ...(DESKTOP_GROSS[v.name] ?? [])])].sort((a, b) => a - b),
+  ]),
 );

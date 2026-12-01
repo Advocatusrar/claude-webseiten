@@ -110,6 +110,28 @@ Legende: ✅ vorhanden · 🟡 teilweise · ❌ fehlt · ⚠️ Widerspruch zu b
    Zeitpunkt übernommen. Messwerte stammen nur aus dieser Datei oder späteren eigenen
    Tests des Betreibers.
 
+## Entscheidung des Betreibers zu KI-Crawlern (01.12.2026)
+
+Fokus auf Besucher. Die Datei `robots.txt` (`site/src/pages/robots.txt.ts`) sperrt die
+Crawler, die Inhalte zum Training von KI-Modellen sammeln: `GPTBot` (OpenAI),
+`ClaudeBot` (Anthropic), `Google-Extended` (Google, Gemini), `Applebot-Extended` (Apple),
+`CCBot` (Common Crawl) und `meta-externalagent` (Meta). Die Tokens sind am 01.12.2026
+in der Dokumentation der Anbieter geprüft.
+
+- **Erlaubt bleiben** Suchmaschinen (Googlebot, Bingbot) und KI-Suchen samt
+  Nutzer-Abrufen (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User,
+  PerplexityBot). Sie fallen unter die allgemeine Gruppe `User-agent: *`. `Google-Extended`
+  und `Applebot-Extended` sind reine Steuer-Tokens und lassen Suche und Indexierung
+  unberührt.
+- **Freiwillig:** `robots.txt` ist eine Bitte, keine technische Sperre. Wer sich nicht
+  daran hält, wird dadurch nicht aufgehalten.
+- **Nur künftiges Sammeln:** Die Sperre betrifft neue Abrufe. Was schon gesammelt wurde,
+  bleibt davon unberührt.
+- **Änderbar:** Die Liste steht als Konstante `AI_TRAINING_CRAWLERS` im Code. Wer die
+  Entscheidung ändert, passt die Liste an und diesen Abschnitt.
+- `llms.txt` und die Datenschutzerklärung sagen nichts zu KI-Crawlern und brauchen
+  deshalb keine Anpassung.
+
 ## Reihenfolge
 
 1. Englische Fassung unter `/en/` mit Sprachumschaltung, Ich-Form und neuen Zielgruppen.

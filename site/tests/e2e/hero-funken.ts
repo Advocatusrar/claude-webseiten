@@ -324,7 +324,8 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
             rechts: Math.max(...xs),
             unten: Math.max(...ys),
           };
-          // A spark mapped to (almost) a point is not painted: the graphic has no width (no wedge, large type).
+          // A spark mapped to (almost) a point is not painted: the graphic has no width (no room beside the words,
+          // large type).
           if (huelle.rechts - huelle.links < 0.01 && huelle.unten - huelle.oben < 0.01) continue;
           flug.sichtbareProben++;
 

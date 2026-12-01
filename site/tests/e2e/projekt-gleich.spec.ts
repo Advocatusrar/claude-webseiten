@@ -10,7 +10,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import { ALLE_BREITEN, DESKTOP, FARBEN_STILL, GROSS_BREITEN } from './hero-breiten';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
-import { VERGROESSERUNGEN, type Vergroesserung } from './schriftgroesse';
+import { VERDOPPELUNGEN, VERGROESSERUNGEN, type Vergroesserung } from './schriftgroesse';
 
 type Bewegung = 'reduce' | 'no-preference';
 
@@ -154,7 +154,7 @@ async function vergleichen(browser: Browser, baseURL: string | undefined, fall: 
         still: fall.bewegung === 'reduce',
         farben: fall.farben === 'active',
         hoehe,
-        wurzel: fall.groesser ? 24 : 16,
+        wurzel: fall.groesser?.wurzel ?? 16,
       });
       seiten.push(page);
     }
@@ -203,7 +203,7 @@ for (const f of FASSUNGEN) {
           await vergleichen(browser, baseURL, { pfad: f.pfad, bewegung, breiten: ALLE_BREITEN }, '.hero');
         });
 
-        for (const v of VERGROESSERUNGEN) {
+        for (const v of [...VERGROESSERUNGEN, ...VERDOPPELUNGEN]) {
           test(`with ${v.name} (${bewegung})`, async ({ browser, baseURL }) => {
             await vergleichen(
               browser,

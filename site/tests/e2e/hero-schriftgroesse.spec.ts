@@ -1,15 +1,21 @@
 // The start page headings with larger type on narrow screens: no word of the heading is cut off, on the German start
 // page (/) and on the English one (/en/). The heading does not overflow its own box, and every word lies inside the
-// heading, the hero (which clips what sticks out) and the viewport. Two ways to get larger type: the browser setting for
-// the font size (24 px instead of 16 px; this also changes what rem means in media queries) and a root font size of
-// 150 % set on the page (see schriftgroesse.ts). 640 px is the upper end of the mobile layout; there the type is large
-// enough to keep the spark wedge beside the heading, so the widest word (German "vergleichen,", English "compare,") has
-// to fit beside it.
+// heading, the hero (which clips what sticks out) and the viewport, across and up and down. Two ways to get larger
+// type: the browser setting for the font size (24 px instead of 16 px; this also changes what rem means in media
+// queries) and a root font size of 150 % set on the page, and both again at twice the normal size (a browser font size
+// of 32 px, as with 200 % text zoom, and a root font size of 200 %; see schriftgroesse.ts). Checked down to 280 px, a
+// small phone below the 320 px from which sparks are shown. 640 px is the upper end of the mobile layout; there the
+// heading is wide enough to keep the float beside its upper lines that makes room for the sparks, so the widest word
+// (German "vergleichen,", English "compare,") has to fit beside that float. A word may be hyphenated where it cannot
+// fit on a line at all; each of its pieces has to lie inside.
 import { expect, test, type Page } from '@playwright/test';
-import { MOBIL_KURZ as BREITEN } from './hero-breiten';
+import { MOBIL_GROSS as BREITEN } from './hero-breiten';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
-import { VERGROESSERUNGEN } from './schriftgroesse';
+import { VERDOPPELUNGEN, VERGROESSERUNGEN } from './schriftgroesse';
+
+/** Larger type: 150 % and twice the normal size, each in both ways. */
+const GROESSER = [...VERGROESSERUNGEN, ...VERDOPPELUNGEN];
 
 /** Both start pages and the wording of their heading. */
 const FASSUNGEN = [
@@ -29,7 +35,7 @@ const FASSUNGEN = [
   },
 ] as const;
 
-/** Words of the heading (glyph boxes) that reach outside the heading, the hero or the viewport. */
+/** Words of the heading (glyph boxes) that reach outside the heading, the hero or the viewport (across), or the hero (up and down). */
 function abgeschnitten(page: Page) {
   return page.locator('.hero h1').evaluate((h1) => {
     const hero = h1.closest('.hero')?.getBoundingClientRect();
@@ -53,6 +59,12 @@ function abgeschnitten(page: Page) {
               `"${wort[0]}" ${k.left.toFixed(1)} to ${k.right.toFixed(1)} px, room ${links.toFixed(1)} to ${rechts.toFixed(1)} px`,
             );
           }
+          // Up and down only the hero clips (glyph boxes of a tight line height reach a little beyond the heading box).
+          if (k.top < hero.top - 0.5 || k.bottom > hero.bottom + 0.5) {
+            raus.push(
+              `"${wort[0]}" ${k.top.toFixed(1)} to ${k.bottom.toFixed(1)} px down, hero ${hero.top.toFixed(1)} to ${hero.bottom.toFixed(1)} px`,
+            );
+          }
         }
       }
     }
@@ -68,7 +80,7 @@ function abgeschnitten(page: Page) {
 }
 
 for (const f of FASSUNGEN) {
-  for (const v of VERGROESSERUNGEN) {
+  for (const v of GROESSER) {
     // These checks set the width and the type size themselves and run in one project (projekte.ts).
     test.describe(`${f.name} start page heading with ${v.name}`, EIN_PROJEKT[f.sprache], () => {
       for (const breite of BREITEN) {
@@ -84,8 +96,8 @@ for (const f of FASSUNGEN) {
 
           // Control: the page of this language, the type really is larger, and the heading has all its words.
           expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(f.lang);
-          expect(lage.wurzel, 'root font size').toBe(24);
-          expect(lage.ueberschrift, 'heading font size').toBeGreaterThanOrEqual(2.4 * 24);
+          expect(lage.wurzel, 'root font size').toBe(v.wurzel);
+          expect(lage.ueberschrift, 'heading font size').toBeGreaterThanOrEqual(2.4 * v.wurzel);
           expect(lage.woerter.join(' '), 'words of the heading').toBe(f.ueberschrift);
 
           expect.soft(lage.raus, `words outside the heading, the hero or the viewport`).toEqual([]);
