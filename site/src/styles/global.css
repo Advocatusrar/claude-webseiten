@@ -1225,8 +1225,10 @@ legend {
 }
 
 /* Hero 56em wide or more: the graphic is as wide as it gets (30rem) and its centre lies far enough from the left edge
-   that its left end is clear of the buttons (21.3em from the left edge of the text, see .hero-knoepfe), so the sparks
-   rise beside the buttons and not only below them. They are placed against the lower edge of the buttons:
+   that its left end lies about at the right end of the buttons and the sparks rise beside the buttons, not only below
+   them (the box of the graphic starts 21.0em from the left edge of the text at 56em, 23.0em at 60em and further right
+   on wider screens, and its left part is empty; the buttons end 20.0 to 23.0em from that edge depending on the font,
+   see .hero-knoepfe). They are placed against the lower edge of the buttons:
    - Still picture (the sparks at their start, as shown with reduced motion): they span 0.183 of the graphic width
      (from 0.566 to 0.749 of it, from the top of the 0.75 times as tall drawing). Its top is --funken-ueber above the
      lower edge of the buttons. So a still spark is beside the buttons, but only the right ones can be (the left ones
@@ -1250,8 +1252,8 @@ legend {
 /* Hero from 37.5em to below 56em wide (every wide screen with the normal type size, from 641 px; with large type the
    wider ones): the source stays at the centre of the hero, which lies above the buttons or only just beside them, so
    the left sparks start below the buttons and have to fly past their right end before they rise above their lower
-   edge. That end is 23rem from the left edge of the text at most (21.6em of the buttons in DejaVu Sans, the widest
-   font measured; 19.1em in Inter, 18.8em in Liberation Sans).
+   edge. That end is 23rem from the left edge of the text at most (the buttons end 23.0em from it in DejaVu Sans,
+   the widest font measured; 20.3em in Inter, 20.0em in Liberation Sans, see .hero-knoepfe).
    - Moving: the graphic is wider (60 % of the hero, at most 30rem), the sparks fly their whole way (--reichweite 1)
      and the room below the buttons is 0.45 of the graphic width. Then the right sparks rise up to 60 px (at 641 px)
      to 87 px (from 860 px) above the lower edge of the buttons, beside them, and stay below the last line of the
@@ -1403,9 +1405,17 @@ legend {
   /* How the wording wraps depends on whether the longest word fits at all:
      - Narrower than --wort (large type on a narrow screen: a browser font size of 24 px, text zoom, below 320 px):
        there is no wedge (its width is 0) and the longest word may not fit on a line at all. overflow-wrap: normal
-       would let it stick out of the heading, and .hero (overflow: clip) would cut it off. So such a word is
-       hyphenated (the page has its lang, and Chromium has German and English hyphenation patterns), and broken
-       without a hyphen only if even a syllable does not fit. hyphenate-limit-chars keeps the shorter words whole.
+       would let it stick out of the heading, and .hero (overflow: clip) would cut it off. So a word that does not
+       fit is hyphenated (the page has its lang, and Chromium has German and English hyphenation patterns), and
+       broken without a hyphen only if even a syllable does not fit. hyphenate-limit-chars: 9 4 4 allows hyphenation
+       only in words of 9 or more characters, with at least 4 before and after the break. With the current wording
+       it protects no word in German: "Feuerstahl", "vergleichen,", "auswählen," and "verbessern" all have 9 or
+       more, so whichever does not fit is hyphenated ("Feuer-stahl", "ver-glei-chen,", "verbes-sern"; measured with
+       a browser font size of 16 px at 240 px width and of 24 px below 320 px). In English every word is shorter
+       than 9 ("Ferro", "rods:", "compare,", "choose,", "improve"), so nothing is ever hyphenated there: a word that
+       does not fit is broken in the middle without a hyphen by overflow-wrap: break-word (measured: only with a
+       browser font size of 24 px, and only below about 300 px width, e.g. "compar|e,"). The limit would protect
+       the shorter words of a changed wording.
      - At least --wort wide: the wedge is there, and the word fits beside it by construction. A word that still does
        not fit (a wider font than measured) moves below the wedge instead of being broken beside it.
      The 6.95em in the query is --wort of the German heading, and the 5.35em in the English query that of the English
@@ -1710,6 +1720,10 @@ legend {
   font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
 }
 
+/* Width of the German buttons ("Zum Vergleichstest", "Alle Artikel", with the gap between them): their right end is
+   22.98em from the left edge of the text in DejaVu Sans (the widest font measured), 20.29em in Inter and 20.00em in
+   Liberation Sans. This is the one source for the button widths quoted in the hero spark comments above; measured in
+   Chromium at 641 to 960 px, the width does not depend on the viewport. The English start page has no buttons yet. */
 .hero-knoepfe {
   display: flex;
   flex-wrap: wrap;
