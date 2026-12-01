@@ -1448,6 +1448,8 @@ legend {
     /* The most lines above the row that the graphic reaches up. */
     --hoch: var(--zeilen);
     anchor-name: --hero-titel;
+    /* Breaks a word that does not fit on a line of its own, see the comment on .hero-wortlaut below. */
+    word-break: break-word;
   }
 
   /* The English heading's widest word is "compare," (with the comma): 4.98em in DejaVu Sans Bold, 4.44em in Inter,
@@ -1481,7 +1483,14 @@ legend {
        browser font size of 24 px, and only below about 300 px width, e.g. "compar|e,"). The limit would protect
        the shorter words of a changed wording.
      - At least --wort wide: the float is there, and the word fits beside it by construction. A word that still does
-       not fit (a wider font than measured) moves down instead of being broken.
+       not fit beside the float (a wider font than measured) moves down instead of being broken. A word that is
+       wider than the whole heading even then is broken without a hyphen: the user sets a letter-spacing of
+       0.12em (WCAG 1.4.12), "vergleichen," is then 323 px wide in a 293 px heading in DejaVu Sans Bold at 320 px,
+       and the container queries cannot see that, as they measure in em of the heading, which the letter-spacing
+       does not change. That is done by word-break: break-word on the heading (the specification treats it like
+       overflow-wrap: anywhere), not by overflow-wrap: break-word: the branch has to keep overflow-wrap: normal. It breaks only
+       a word that does not fit on a line of its own, and never hyphenates, so the layout at normal letter-spacing
+       is unchanged.
      The 6.95em in the query is --wort of the German heading, and the 5.35em in the English query that of the English
      heading: a query cannot read a custom property, so keep each pair in step. Each wider branch is limited to its
      language because the number belongs to that wording. For another language, set --wort for it (see above) and
