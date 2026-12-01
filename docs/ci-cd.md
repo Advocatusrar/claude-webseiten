@@ -8,8 +8,8 @@
 │    Unit-Tests │──►│   Build, Seitenprüfung, HTML │──────► │   (GHCR, sha-<commit>)    │
 │ push          │   │ 2 Docker-Image bauen (1×)    │ Merge  │   mit PUBLISH_ENABLED     │
 │  └ Typen,     │   │ 3 Browsertests gegen Image   │ nur    │   oder DEPLOY_ENABLED     │
-│    npm test   │   │ 4 Sicherheitsscan des Images │ grün   │ 6 Deploy auf den Server   │
-│               │   │                              │        │   nur mit DEPLOY_ENABLED  │
+│    npm test   │   │   (4 Shards, ein Status)     │ grün   │ 6 Deploy auf den Server   │
+│               │   │ 4 Sicherheitsscan des Images │        │   nur mit DEPLOY_ENABLED  │
 │               │   │                              │        │   (Freigabe, Rollback)    │
 │               │   │                              │        │ 7 Live-Prüfung            │
 └───────────────┘   └──────────────────────────────┘        └───────────────────────────┘
@@ -58,7 +58,7 @@ Datei: [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml).
 | `npm run typecheck`       | Typprüfung (`astro check`)                                              |
 | `npm run test:e2e`        | Browsertests mit Barrierefreiheitsprüfung (Playwright + axe)            |
 | `npm run format`          | Code formatieren (Prettier)                                             |
-| `npm run verify`          | alles zusammen, wie die CI                                              |
+| `npm run verify`          | alles zusammen lokal, Browsertests gegen astro preview statt das Image |
 
 Git-Hooks (Lefthook, [`lefthook.yml`](../lefthook.yml)) richten sich bei `npm install`
 selbst ein:
@@ -66,7 +66,19 @@ selbst ein:
 - **pre-commit:** Format der geänderten Dateien, Unit-Tests (wenige Sekunden).
 - **pre-push:** Typprüfung und `npm test`.
 
-Browsertests lokal brauchen einmal `npx playwright install chromium`.
+Browsertests lokal brauchen einmal `npx playwright install chromium`. Lokal laufen nur die
+Specs, die eine Änderung betrifft (`npx playwright test tests/e2e/<datei>.spec.ts` oder
+`--grep`); die ganze Suite (Stand 1. Dezember 2026: 1216 Tests, davon 1040 in
+`hero-funken.spec.ts` und `hero-wortlaut.spec.ts`, gut 85 %; die Zahlen ändern sich mit
+jedem neuen Test) läuft in der CI. Welche Specs Worker und Testagenten wählen, regeln
+`.claude/agents/` und der Skill `orchestrator`.
+
+`server.spec.ts` (Header, Caching, `/version.txt`) prüft nur ein ausgeliefertes Image
+sinnvoll. Bei Änderungen an Docker, nginx, Headern oder Caching läuft es lokal nur gegen
+ein selbst gebautes Image (`docker build --build-arg GIT_COMMIT="$(git rev-parse HEAD)"`,
+dann `E2E_BASE_URL` und `E2E_COMMIT` setzen, Einzelheiten im Abschnitt „Version der
+ausgelieferten Seite“). Ohne Docker lokal läuft `server.spec.ts` nur in der CI, und der
+Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 
 ## Die Jobs
 
@@ -74,10 +86,66 @@ Browsertests lokal brauchen einmal `npx playwright install chromium`.
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Quality                               | Format, Typen, Unit-Tests, Build, Links/Anker, keine externen Ressourcen, JSON-LD, Entwürfe, HTML |
 | Build Docker image                    | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`                       |
-| Browser tests against the image       | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching, `/version.txt` (genau der Commit des Images mit Zeilenumbruch, `text/plain`, `no-cache`, in keiner Sitemap; `server.spec.ts`) |
+| Browser tests against the image, shard 1/4 bis 4/4 | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching, `/version.txt` (genau der Commit des Images mit Zeilenumbruch, `text/plain`, `no-cache`, in keiner Sitemap; `server.spec.ts`). Vier Jobs parallel, jeder startet das Image selbst und fährt ein Viertel der Tests (`--shard`) |
+| Browser tests against the image       | fasst die vier Shards zusammen: grün nur, wenn alle grün sind; läuft immer, auch wenn ein Shard fehlschlägt, abgebrochen oder übersprungen wird, und ist dann rot. Führt die Berichte zu einem HTML-Bericht zusammen (Artefakt `playwright-report`, nur bei Fehlern). Der einzige Status der Browsertests für Ruleset und „Publish image“ |
 | Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
 | Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
 | Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz`, `/` und `/version.txt` mit genau dem deployten Commit, bis zu etwa 12 Minuten mit Wiederholungen) |
+
+### Browsertests in Shards
+
+Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
+`e2e`, `fail-fast: false`). Playwright teilt die Tests bei `fullyParallel: true` nach
+Anzahl, nicht nach Laufzeit: Jeder Shard bekommt gut 300 Tests, die Hero-Tests liegen in
+allen vier. Weil die Tests am Anfang von `hero-funken.spec.ts` länger dauern als die übrigen,
+sind die Shards 1 und 3 (je der vordere Teil eines Projekts) nach einem lokalen Lauf rund
+1,6- bis 1,8-mal so lang wie 2 und 4; der längste Shard bestimmt die Dauer.
+(Alle Zahlen dieses Absatzes: Stand 1. Dezember 2026, gemessen lokal, nicht in der CI. Sie
+ändern sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit
+`npx playwright test --list`.)
+
+Jeder Shard schreibt einen Blob-Bericht
+(`--reporter=list,blob`), der Job „Browser tests against the image“ führt sie mit
+`npx playwright merge-reports` zusammen. Dabei gilt:
+
+- **Neustart eines Shards:** Die Blob-Artefakte heißen `blob-report-1` bis `-4` und werden
+  bei jedem Versuch überschrieben (`overwrite: true`). Scheitert ein Shard vor den Tests
+  (Image, `npm ci`, Playwright-Installation), schreibt Playwright keinen Bericht, und
+  `upload-artifact` würde ohne Datei nichts hochladen: Das Artefakt des früheren Versuchs
+  bliebe liegen und ginge als veralteter Bericht in den Merge. Deshalb legt jeder Shard
+  gleich nach dem Checkout eine Platzhalterdatei in `site/blob-report/` an. Der Blob-Reporter
+  leert das Verzeichnis erst, wenn er am Ende des Laufs den Bericht schreibt (Playwright
+  1.65.1, `BlobReporter.onEnd`); nach einem echten Lauf liegt dort nur der Bericht;
+  `merge-reports` liest nur die `.zip`-Berichte und übergeht den Platzhalter (lokal mit
+  Playwright geprüft).
+- **Kein Bericht da:** Scheitern alle Shards vor den Tests, liegen nur Platzhalter vor, und
+  `merge-reports` bräche mit „No report files found“ ab. Ein Schritt davor prüft, ob
+  `.zip`-Berichte da sind, und überspringt sonst Merge und HTML-Upload mit einer Warnung
+  („No shard reports“). Der Status bleibt rot: Der letzte Schritt prüft
+  `needs.e2e.result` und danach, ob die Prüfung „keine Berichte“ gemeldet hat. Sind alle
+  Shards grün, aber kommt kein Bericht an (etwa weil der Download scheitert), endet der Job
+  rot mit genau einer Fehlermeldung („No shard reports“). Ist ein Shard rot, nennt die eine
+  Fehlermeldung dessen Ergebnis, die fehlenden Berichte bleiben dann bei der Warnung.
+- **Aufbewahrung:** Die Blob-Artefakte bleiben 3 Tage, wie das Image (`website-image`).
+  Wer nach einem Tag nur einen Shard neu startet, braucht die Berichte der anderen drei noch
+  für den Merge. Der HTML-Bericht (`playwright-report`, nur bei Fehlern) bleibt 7 Tage.
+- **Zeitlimits:** Jeder Shard bricht nach 30 Minuten ab, der zusammenfassende Job nach 10.
+  Das sind Sicherungen gegen hängende Browser oder Container, keine gemessenen Werte: Ohne
+  Limit stoppt GitHub einen Job erst nach 360 Minuten, und auf `main` hielte das Veröffentlichen
+  und Deployen auf. Es gibt noch keine gemessene CI-Laufzeit eines Shards; sobald sie vorliegt,
+  das Limit anpassen.
+- **Abgebrochene Läufe:** Bei Pull Requests bricht `cancel-in-progress` den laufenden Lauf ab,
+  sobald ein neuer Commit kommt. Dann erscheint am alten Commit „Browser tests against the
+  image“ rot (abgebrochen), nicht übersprungen. Das ist Absicht: Der Job hat `if: always()`
+  statt `!cancelled()`, damit er auch bei Abbruch läuft und im letzten Schritt rot wird. Ein
+  übersprungener Check zählt im Ruleset als bestanden; mit `!cancelled()` bliebe der Check bei
+  einem Abbruch übersprungen, und ein abgebrochener, nie fertig getesteter Commit sähe grün aus.
+  Der Check am neuen Commit ist der, der zählt.
+
+Die Browser werden nicht zwischengespeichert:
+Playwright rät davon ab, weil das Wiederherstellen etwa so lange dauert wie der Download,
+und die Systempakete (`--with-deps`) müssten ohnehin installiert werden
+([Playwright: Caching browsers](https://playwright.dev/docs/ci#caching-browsers)).
 
 Alle Actions sind auf Commit-Hashes gepinnt. Tags lassen sich verschieben; bei
 `aquasecurity/trivy-action` wurden im März 2026 fast alle Tags auf Schadcode umgebogen
@@ -144,7 +212,9 @@ Settings → Rules → Rulesets → New ruleset → New branch ruleset:
   - `Browser tests against the image`
   - `Security scan of the image`
 
-  (Die Checks erscheinen in der Auswahl, sobald die Pipeline einmal gelaufen ist.)
+  (Die Checks erscheinen in der Auswahl, sobald die Pipeline einmal gelaufen ist.
+  `Browser tests against the image` ist der zusammenfassende Job; die einzelnen Shards
+  `Browser tests against the image, shard 1/4` bis `4/4` nicht eintragen, er deckt sie ab.)
 
 ### 2. Variablen (Settings → Secrets and variables → Actions → Variables)
 

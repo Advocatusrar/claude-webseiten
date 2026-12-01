@@ -2,6 +2,8 @@ dist/
 .astro/
 node_modules/
 playwright-report/
+blob-report/
+all-blob-reports/
 test-results/
 package-lock.json
 # Content is written by people and agents and checked by the content rules, not reformatted.
