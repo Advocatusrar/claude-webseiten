@@ -4,7 +4,7 @@
 // break inside its link without making scrollWidth larger than clientWidth, so the lines of every word are read from
 // the boxes of its characters (Range.getClientRects(), umbruch.ts): a word may only go on in the next line after a
 // visible hyphen, a hyphen in the text or one the browser draws at the break (soft hyphen, hyphens: auto). German pages
-// have four entries, English pages two entries, "Basecamp" and "Contact"; the pages include an entry marked aria-current="page"
+// have four entries, English pages three entries, "Basecamp", "Comparison" and "Contact"; the pages include an entry marked aria-current="page"
 // (filled, with a ring) and one marked aria-current="true" (an article inside the blog). Two ways to get larger type,
 // see schriftgroesse.ts; with the browser setting 30rem is 720 px, so 640 px still gets the narrow layout. At the
 // default font size the navigation looks as before: on narrow screens an even 2 × 2 grid (a lone entry spans the whole
@@ -19,7 +19,7 @@ const BREITEN = [320, 360, 390, 640];
 /** Entries the navigation must have in each language (written out, not read from src/lib/ui.ts). */
 const EINTRAEGE: Record<Sprache, string[]> = {
   de: ['Basecamp', 'Vergleichstest', 'Blog', 'Kontakt'],
-  en: ['Basecamp', 'Contact'],
+  en: ['Basecamp', 'Comparison', 'Contact'],
 };
 
 /** Pages with their language and the entry marked with aria-current (if any). */
@@ -29,6 +29,7 @@ const SEITEN: { pfad: string; sprache: Sprache; aktuell?: { text: string; wert: 
   { pfad: 'blog/feuerstahl-mit-kindern/', sprache: 'de', aktuell: { text: 'Blog', wert: 'true' } },
   { pfad: 'kontakt/', sprache: 'de', aktuell: { text: 'Kontakt', wert: 'page' } },
   { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Basecamp', wert: 'page' } },
+  { pfad: 'en/comparison/', sprache: 'en', aktuell: { text: 'Comparison', wert: 'page' } },
   { pfad: 'en/contact/', sprache: 'en', aktuell: { text: 'Contact', wert: 'page' } },
   { pfad: 'en/privacy/', sprache: 'en' },
 ];
@@ -150,16 +151,17 @@ test.describe('main navigation at the default font size', () => {
       }
     });
 
-    test(`English pages: both entries form an even row at ${breite} px width`, async ({ page }) => {
+    test(`English pages: two entries and a full-width final row at ${breite} px width`, async ({ page }) => {
       await page.setViewportSize({ width: breite, height: 800 });
-      for (const pfad of [STARTSEITEN.en, 'en/contact/']) {
+      for (const pfad of [STARTSEITEN.en, 'en/comparison/', 'en/contact/']) {
         await laden(page, pfad);
         const lage = await vermessen(page);
         expect(lage.wurzel, 'root font size').toBe(16);
-        expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([EINTRAEGE.en]);
+        expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([['Basecamp', 'Comparison'], ['Contact']]);
         const breiten = lage.eintraege.map((e) => e.breite);
         expect(Math.abs(breiten[0] - breiten[1]), `/${pfad}: equal widths`).toBeLessThan(1);
         expect(breiten[0] * 2, `/${pfad}: two entries and the gap`).toBeGreaterThan(lage.listenBreite - 16);
+        expect(breiten[2], `/${pfad}: final entry width`).toBeCloseTo(lage.listenBreite, 0);
       }
     });
   }

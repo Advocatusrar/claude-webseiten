@@ -980,6 +980,35 @@ tr.aktiv th {
   color: var(--muted);
 }
 
+/* English calculator labels can be wider at large text sizes. Keep the input and unit inside the available row. */
+[data-rechner][data-sprache='en'] .regler-wert {
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-rechner][data-sprache='en'] .regler input[data-zahl] {
+  flex: 0 1 5.5rem;
+  min-width: 0;
+}
+
+[data-rechner][data-sprache='en'] .einheit {
+  min-width: 0;
+}
+
+[data-rechner][data-sprache='en'] fieldset {
+  min-inline-size: 0;
+}
+
+[data-rechner][data-sprache='en'] legend {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+[data-rechner][data-sprache='en'] .markierung {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .regler-bereich {
   font-size: 0.9rem;
   color: var(--muted);

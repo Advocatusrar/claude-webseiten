@@ -125,7 +125,7 @@ describe('Verweis: link or "(coming soon)"', () => {
     container.renderToString(Verweis, { request: anfrage(pfad), props, slots: { default: text } });
 
   it('is plain, non-interactive text with "(coming soon)" that keeps its class, while the page is not translated', async () => {
-    expect(SEITEN.rechner.en).toBeUndefined();
+    delete SEITEN.rechner.en;
     const html = (await verweis('en/', { seite: 'rechner', class: 'knopf' })).trim();
     expect(html).toMatch(/^<span\b[^>]*>[^<]*<\/span>$/);
     const [span] = tags(html, 'span');
