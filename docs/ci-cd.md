@@ -58,7 +58,7 @@ Datei: [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml).
 | `npm run typecheck`       | Typprüfung (`astro check`)                                              |
 | `npm run test:e2e`        | Browsertests mit Barrierefreiheitsprüfung (Playwright + axe)            |
 | `npm run format`          | Code formatieren (Prettier)                                             |
-| `npm run verify`          | alles zusammen, wie die CI                                              |
+| `npm run verify`          | alles zusammen lokal, Browsertests gegen astro preview statt das Image |
 
 Git-Hooks (Lefthook, [`lefthook.yml`](../lefthook.yml)) richten sich bei `npm install`
 selbst ein:
@@ -68,8 +68,8 @@ selbst ein:
 
 Browsertests lokal brauchen einmal `npx playwright install chromium`. Lokal laufen nur die
 Specs, die eine Änderung betrifft (`npx playwright test tests/e2e/<datei>.spec.ts` oder
-`--grep`); die ganze Suite (gut 1200 Tests, fast 90 % davon in `hero-funken.spec.ts` und
-`hero-wortlaut.spec.ts`) läuft in der CI. Welche Specs Worker und Testagenten wählen, regeln
+`--grep`); die ganze Suite (1216 Tests, davon 1040 in `hero-funken.spec.ts` und
+`hero-wortlaut.spec.ts`, gut 85 %) läuft in der CI. Welche Specs Worker und Testagenten wählen, regeln
 `.claude/agents/` und der Skill `orchestrator`.
 
 ## Die Jobs
