@@ -51,3 +51,9 @@ Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
 - Keine Secrets in Repo, Logs oder Chat.
 - Vor Änderungen an Server, DNS oder Kosten fragen.
 - Was der Auftraggeber selbst tun muss, als nummerierte Schritte mit genauem Ort.
+- Tests laufen schnell. Lokal nur die betroffenen Browsertests, die ganze Suite läuft in
+  der CI (4 Shards, siehe `docs/ci-cd.md`). Neue Tests messen keine Kombination doppelt
+  (etwa dasselbe in beiden Playwright-Projekten), bündeln Messungen pro Seitenaufruf und
+  warten auf Bedingungen statt auf feste Zeiten. Wer Tests hinzufügt, nennt ihre Laufzeit
+  im Bericht. Steigt die CI-Dauer der Browsertests deutlich (Richtwert: längster Shard über
+  10 Minuten), ist Optimieren Teil der Aufgabe.
