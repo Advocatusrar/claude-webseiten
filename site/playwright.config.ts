@@ -19,7 +19,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: extern ?? `http://127.0.0.1:${PORT}`,
-    trace: 'retain-on-failure',
+    // CI retries once: record the retry instead of tracing every successful test.
+    // Locally there is no retry, so keep the trace of the first failure.
+    trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     launchOptions: { executablePath },
   },
   projects: [

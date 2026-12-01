@@ -103,6 +103,9 @@ Breite selbst setzen und nur Layout messen, laufen nur in einem Projekt (Tags in
 `site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
 `projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben. Mit
 `--project=…` läuft lokal deshalb nur ein Teil der Starttests.
+In der CI zeichnet Playwright nur den ersten Wiederholungsversuch eines fehlgeschlagenen
+Tests als Trace auf. Das spart Arbeit bei erfolgreichen Tests; der ursprüngliche Fehler
+selbst hat dadurch keinen Trace. Lokal bleibt der Trace eines fehlgeschlagenen Tests erhalten.
 (Alle Zahlen dieses Absatzes: Stand 1. Dezember 2026, gemessen lokal, nicht in der CI. Sie
 ändern sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit
 `npx playwright test --list`.)
