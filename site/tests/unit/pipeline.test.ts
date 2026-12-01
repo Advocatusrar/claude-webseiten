@@ -8,6 +8,10 @@
 // fake sleep, so nothing reaches the network. The browser tests in shards (matrix, blob
 // reports, the merged status e2e-result and the required checks in docs/ci-cd.md) are read
 // the same way; the last step of e2e-result runs in bash with nothing but shell builtins.
+// The hardening of the shards (073f6b1: placeholder, report check, retention, time limits)
+// runs the placeholder step and the report check in bash in a temporary workspace, walks
+// e2e-result step by step with GITHUB_ENV, and runs Playwright itself (blob reporter and
+// merge-reports) on a trivial test, without a browser.
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -21,7 +25,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, posix } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
@@ -2059,6 +2063,687 @@ describe('browser tests in shards: e2e-result is the single status', () => {
       expect(runs(optionalText(upload.if, 'html upload if'), ctx(upload))).toBe(result === 'failure');
     },
   );
+});
+
+// ---------------------------------------------------------------------------------------
+// Hardening of the shards (073f6b1). Before anything can fail, every attempt of a shard
+// writes a placeholder into blob-report, so its upload always replaces the artifact of an
+// earlier attempt. e2e-result checks for .zip reports before the merge; without one it warns,
+// appends NO_REPORTS=true to GITHUB_ENV and skips the merge and the HTML upload, and the last
+// step decides the status as before. Retention of the artifacts, time limits of the jobs and
+// docs/ci-cd.md are checked against the workflow.
+
+const BASH_BIN = spawnSync('bash', ['-c', 'command -v bash'], { encoding: 'utf8' }).stdout.trim();
+const WARNING_LINE = /^::warning( [^\n]*)?::.*$/gm;
+const ERROR_LINE = /^::error( [^\n]*)?::.*$/gm;
+const warningsIn = (stdout: string): string[] => stdout.match(WARNING_LINE) ?? [];
+const errorsIn = (stdout: string): string[] => stdout.match(ERROR_LINE) ?? [];
+/** Message of Playwright's merge-reports for a directory without .zip (quoted in docs/ci-cd.md). */
+const NO_REPORT_FILES = 'No report files found';
+/** What an earlier step left in GITHUB_ENV; a step that overwrites the file instead of appending loses it. */
+const EARLIER_ENTRY = 'EARLIER_STEP=kept\n';
+/** An empty zip archive (only the end of central directory record), for the shell check. */
+const FAKE_ZIP = Buffer.from([0x50, 0x4b, 0x05, 0x06, ...Array<number>(18).fill(0)]);
+
+/** The run step of jobs.e2e besides the tests that writes into blob-report. */
+const placeholderStep = (): YamlMap =>
+  only(
+    steps('e2e').filter((s) => s !== testStep() && /\bblob-report\b/.test(String(s.run ?? ''))),
+    'run step besides the tests that writes into blob-report in jobs.e2e',
+  );
+/** The run step of jobs.e2e-result that writes GITHUB_ENV: the check for .zip reports. */
+const reportCheck = (): YamlMap =>
+  only(
+    steps('e2e-result').filter((s) => /\$\{?GITHUB_ENV\b/.test(String(s.run ?? ''))),
+    'run step that writes GITHUB_ENV in jobs.e2e-result',
+  );
+/** Directory the blob upload of jobs.e2e takes, relative to the workspace. */
+const uploadedDir = (): string => text(withOf(blobUpload(), 'blob upload').path, 'blob upload path');
+/** Directory the download of e2e-result puts all blob reports into, relative to the workspace. */
+const downloadDir = (): string => text(withOf(blobDownload(), 'blob download').path, 'blob download path');
+const retentionOf = (step: YamlMap, where: string): string => text(withOf(step, where)['retention-days'], where);
+
+/** Files of an artifact or a directory, by path relative to it. */
+type Files = Record<string, Buffer>;
+
+interface StepRun {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+  /** GITHUB_ENV after the step; before, it held EARLIER_ENTRY. */
+  githubEnv: string;
+}
+
+const describeStepRun = (run: StepRun): string =>
+  `exit ${run.status}\nstdout: ${run.stdout}\nstderr: ${run.stderr}\nGITHUB_ENV: ${JSON.stringify(run.githubEnv)}`;
+
+/**
+ * Runs a run step in bash like GitHub: ${{ }} replaced from ctx, in <workspace>/<working
+ * directory>, with the env names the script reads from ctx.env and GITHUB_ENV pointing to a
+ * file that holds EARLIER_ENTRY. PATH is the one of this process unless given; builtinsOnly
+ * makes it an empty directory.
+ */
+function runStepIn(
+  workspace: string,
+  jobName: string,
+  step: YamlMap,
+  ctx: ExprContext,
+  options: { builtinsOnly?: boolean; path?: string; env?: Record<string, string> } = {},
+): StepRun {
+  const script = interpolate(text(step.run, `jobs.${jobName} run`), ctx);
+  const runner = mkdtempSync(join(tmpdir(), 'runner-'));
+  try {
+    const bin = join(runner, 'bin');
+    mkdirSync(bin);
+    const githubEnv = join(runner, 'github-env');
+    writeFileSync(githubEnv, EARLIER_ENTRY);
+    writeFileSync(join(runner, 'step.sh'), script);
+    const cwd = join(workspace, workingDirectory(jobName, step));
+    mkdirSync(cwd, { recursive: true });
+    const env: Record<string, string> = {
+      PATH: options.builtinsOnly ? bin : (options.path ?? process.env.PATH ?? '/usr/bin:/bin'),
+      HOME: runner,
+      LANG: 'C.UTF-8',
+      GITHUB_ENV: githubEnv,
+      ...options.env,
+    };
+    // Workflow, job and step env (computed lazily), only the names the script reads.
+    const stepEnv = ctx.env ?? {};
+    for (const name of Object.keys(stepEnv)) {
+      if (new RegExp(`\\$\\{?${name}\\b`).test(script)) env[name] = stepEnv[name];
+    }
+    const [command, ...flags] = shellOf(jobName, step);
+    expect(command).toBe('bash');
+    const run = spawnSync(BASH_BIN, [...flags, join(runner, 'step.sh')], {
+      cwd,
+      env,
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    if (run.error) throw run.error;
+    return { status: run.status, stdout: run.stdout, stderr: run.stderr, githubEnv: readFileSync(githubEnv, 'utf8') };
+  } finally {
+    rmSync(runner, { recursive: true, force: true });
+  }
+}
+
+/** Entries a step appended to GITHUB_ENV (NAME=value lines; the heredoc form is not modelled). */
+function appended(run: StepRun): Record<string, string> {
+  expect(run.githubEnv.startsWith(EARLIER_ENTRY), `GITHUB_ENV lost an earlier entry:\n${describeStepRun(run)}`).toBe(
+    true,
+  );
+  const entries: Record<string, string> = {};
+  for (const line of run.githubEnv.slice(EARLIER_ENTRY.length).split('\n')) {
+    if (line === '') continue;
+    const found = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/.exec(line);
+    if (!found) throw new Error(`GITHUB_ENV line is not modelled: ${line}`);
+    entries[found[1]] = found[2];
+  }
+  return entries;
+}
+
+/** Writes files into a directory, creating it and the subdirectories of the files. */
+function writeFiles(dir: string, files: Files): void {
+  mkdirSync(dir, { recursive: true });
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), content);
+  }
+}
+
+/** The files directly in a directory, {} if it does not exist (a subdirectory fails loudly). */
+function filesIn(dir: string): Files {
+  const files: Files = {};
+  if (!existsSync(dir)) return files;
+  for (const name of readdirSync(dir)) files[name] = readFileSync(join(dir, name));
+  return files;
+}
+
+/**
+ * What download-artifact leaves with merge-multiple: true, the files of all artifacts in one
+ * directory. undefined: nothing was downloaded, not even the directory.
+ */
+function download(workspace: string, artifacts: Files[] | undefined): void {
+  if (artifacts === undefined) return;
+  mkdirSync(join(workspace, downloadDir()), { recursive: true });
+  for (const files of artifacts) writeFiles(join(workspace, downloadDir()), files);
+}
+
+/** What the placeholder step of one shard leaves in the uploaded directory of a fresh workspace. */
+function placeholderOf(shard: string): { run: StepRun; files: Files } {
+  const workspace = mkdtempSync(join(tmpdir(), `e2e-shard-${shard}-`));
+  try {
+    const step = placeholderStep();
+    const run = runStepIn(workspace, 'e2e', step, stepContext(BASE, 'e2e', step, { matrix: { shard } }));
+    return { run, files: filesIn(join(workspace, uploadedDir())) };
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+}
+
+/** The artifacts of the shards that failed before their tests: only their placeholders. */
+const placeholdersOf = (list: string[]): Files[] => list.map((shard) => placeholderOf(shard).files);
+/** The artifact of a shard that ran its tests, for the shell check (the merge is not run). */
+const reportOf = (shard: string): Files => ({ [`report-${shard}.zip`]: FAKE_ZIP });
+
+/** Runs the report check of e2e-result on what the download left. */
+function runReportCheck(artifacts: Files[] | undefined, result = 'failure'): StepRun {
+  const workspace = mkdtempSync(join(tmpdir(), 'e2e-result-check-'));
+  try {
+    download(workspace, artifacts);
+    const step = reportCheck();
+    return runStepIn(
+      workspace,
+      'e2e-result',
+      step,
+      stepContext(BASE, 'e2e-result', step, { needs: { e2e: { result } } }),
+    );
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Env of a step of e2e-result after earlier steps wrote GITHUB_ENV, modelled after the
+ * runner: entries from GITHUB_ENV replace workflow and job env for every later step, the env
+ * of the step itself still wins (docs: Variables, the most specific variable is used).
+ */
+function envAfter(step: YamlMap, inputs: JobInputs, fromFile: Record<string, string>): Record<string, string> {
+  const jobEnv = stepContext(BASE, 'e2e-result', undefined, inputs).env ?? {};
+  const layer: Record<string, string> = {};
+  for (const name of Object.keys(jobEnv)) defineLazy(layer, name, () => jobEnv[name]);
+  for (const [name, value] of Object.entries(fromFile)) defineLazy(layer, name, () => value);
+  if (step.env === undefined || step.env === null) return layer;
+  const ctx = { ...jobContext(BASE, SUCCEEDED, inputs), env: layer };
+  const own: Record<string, string> = {};
+  for (const name of Object.keys(layer)) defineLazy(own, name, () => layer[name]);
+  for (const [name, value] of Object.entries(map(step.env, 'step env'))) {
+    defineLazy(own, name, () => interpolate(text(value, `env.${name}`), ctx));
+  }
+  return own;
+}
+
+/** Short name of a step of e2e-result; a step the job run does not model fails loudly. */
+function resultStepName(step: YamlMap): string {
+  if (step === blobDownload()) return 'download';
+  if (step === reportCheck()) return 'check';
+  if (step === mergeStep()) return 'merge';
+  if (step === htmlUpload()) return 'html upload';
+  if (step === finalStep()) return 'final';
+  if (usesAction(step, 'actions/checkout')) return 'checkout';
+  if (usesAction(step, 'actions/setup-node')) return 'setup-node';
+  if (/^npm ci\s*$/.test(String(step.run ?? ''))) return 'npm ci';
+  throw new Error(`step of jobs.e2e-result is not modelled by the job run: ${JSON.stringify(step)}`);
+}
+
+interface ResultJobRun {
+  /** The steps that ran, in order. */
+  ran: string[];
+  /** stdout of the steps that ran in bash (the check and the last step). */
+  stdout: string;
+  final?: StepRun;
+  /** Steps that failed without continue-on-error: the job is red if there is one. */
+  failed: string[];
+}
+
+/**
+ * Walks e2e-result step by step for one result of e2e: if: with the job status so far and the
+ * env after GITHUB_ENV, the check and the last step in bash. download "fails" is a failed
+ * download step, otherwise the artifacts it leaves. The merge is modelled like Playwright's
+ * merge-reports, which needs a .zip at the top of the directory (run for real further below).
+ */
+function runResultJob(result: string, artifacts: Files[] | undefined | 'fails'): ResultJobRun {
+  const workspace = mkdtempSync(join(tmpdir(), 'e2e-result-job-'));
+  try {
+    const inputs = { needs: { e2e: { result } } };
+    const fromFile: Record<string, string> = {};
+    const run: ResultJobRun = { ran: [], stdout: '', failed: [] };
+    for (const step of steps('e2e-result')) {
+      const name = resultStepName(step);
+      const status = run.failed.length === 0 ? SUCCEEDED : FAILED;
+      const ctx: ExprContext = { ...jobContext(BASE, status, inputs), env: envAfter(step, inputs, fromFile) };
+      if (!runs(optionalText(step.if, `e2e-result ${name} if`), ctx)) continue;
+      run.ran.push(name);
+      let ok = true;
+      if (name === 'download') {
+        if (artifacts === 'fails') ok = false;
+        else download(workspace, artifacts);
+      } else if (name === 'check' || name === 'final') {
+        const shell = runStepIn(workspace, 'e2e-result', step, ctx, { builtinsOnly: name === 'final' });
+        run.stdout += shell.stdout;
+        if (name === 'final') run.final = shell;
+        Object.assign(fromFile, appended(shell));
+        ok = shell.status === 0;
+      } else if (name === 'merge') {
+        const dir = join(workspace, workingDirectory('e2e-result', step), mergeDirectory());
+        ok = existsSync(dir) && readdirSync(dir).some((file) => file.endsWith('.zip'));
+      }
+      const continued = optionalText(step['continue-on-error'], `e2e-result ${name} continue-on-error`) ?? 'false';
+      if (!['true', 'false'].includes(continued)) throw new Error(`continue-on-error: ${continued} is not modelled`);
+      if (!ok && continued === 'false') run.failed.push(name);
+    }
+    return run;
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+}
+
+const describeJobRun = (run: ResultJobRun): string =>
+  `ran: ${run.ran.join(', ')}\nfailed: ${run.failed.join(', ')}\nstdout: ${run.stdout}`;
+
+describe('browser tests in shards: every attempt replaces its blob report (073f6b1)', () => {
+  it('the placeholder step comes right after the checkout, before node, the image, npm ci, the Playwright install and the tests', () => {
+    const all = steps('e2e');
+    const at = all.indexOf(placeholderStep());
+    // Before it only the checkout, which creates the working directory site/. Every later
+    // step can fail before the tests.
+    expect(at).toBe(1);
+    expect(usesAction(all[0], 'actions/checkout')).toBe(true);
+    const later = [
+      all.findIndex((s) => usesAction(s, 'actions/setup-node')),
+      all.findIndex((s) => usesAction(s, 'actions/download-artifact')),
+      all.indexOf(startStep()),
+      all.findIndex((s) => /^npm ci\b/.test(String(s.run ?? ''))),
+      all.findIndex((s) => /\bplaywright\s+install\b/.test(String(s.run ?? ''))),
+      all.indexOf(testStep()),
+    ];
+    for (const index of later) expect(index).toBeGreaterThan(at);
+  });
+
+  it('runs in every shard whenever the job runs: a run step without if and without continue-on-error', () => {
+    const step = placeholderStep();
+    expect(step.uses).toBeUndefined();
+    expect(step.if).toBeUndefined();
+    expect(step['continue-on-error']).toBeUndefined();
+  });
+
+  it('writes placeholder-shard-<shard>.txt, no .zip, into exactly the directory the upload of the shard takes', () => {
+    const names: string[] = [];
+    for (const shard of shards()) {
+      const { run, files } = placeholderOf(shard);
+      expect(run.status, describeStepRun(run)).toBe(0);
+      expect(errorsIn(run.stdout)).toEqual([]);
+      expect(Object.keys(files), `shard ${shard}`).toEqual([`placeholder-shard-${shard}.txt`]);
+      names.push(...Object.keys(files));
+    }
+    // The download puts the artifacts of all shards into one directory: no name repeats, and
+    // no placeholder is taken for a report.
+    expect(new Set(names).size).toBe(shards().length);
+    expect(names.filter((name) => name.endsWith('.zip'))).toEqual([]);
+  });
+
+  it.each([
+    ['blob report of each shard', blobUpload],
+    ['HTML report of e2e-result', htmlUpload],
+  ])('the upload of the %s replaces the artifact of an earlier attempt (overwrite: true)', (_name, step) => {
+    expect(withOf(step(), 'upload').overwrite).toBe('true');
+  });
+
+  it('the blob reports are kept 3 days, as long as the image a re-run of a shard needs, the HTML report 7 days', () => {
+    const image = only(
+      steps('image').filter((s) => usesAction(s, 'actions/upload-artifact')),
+      'upload of the image in jobs.image',
+    );
+    expect(withOf(image, 'image upload').name).toBe('website-image');
+    expect(retentionOf(image, 'image upload')).toBe('3');
+    expect(retentionOf(blobUpload(), 'blob upload')).toBe(retentionOf(image, 'image upload'));
+    expect(retentionOf(htmlUpload(), 'html upload')).toBe('7');
+  });
+
+  it('time limits on the jobs: 30 minutes for each shard, 10 for e2e-result', () => {
+    expect(job('e2e')['timeout-minutes']).toBe('30');
+    expect(job('e2e-result')['timeout-minutes']).toBe('10');
+  });
+
+  it('continue-on-error appears exactly once in the workflow: on the download of the blob reports in e2e-result', () => {
+    const found: string[] = [];
+    for (const id of Object.keys(jobs)) {
+      if (job(id)['continue-on-error'] !== undefined) found.push(`jobs.${id}`);
+      if (job(id).steps === undefined) continue;
+      steps(id).forEach((step, i) => {
+        if (step['continue-on-error'] !== undefined) found.push(`jobs.${id}.steps[${i}]`);
+      });
+    }
+    expect(found).toEqual([`jobs.e2e-result.steps[${steps('e2e-result').indexOf(blobDownload())}]`]);
+    expect(blobDownload()['continue-on-error']).toBe('true');
+    // The line scan sees the same: the YAML reader missed none.
+    expect(read('.github/workflows/ci-cd.yml').match(/^\s*(-\s+)?continue-on-error\s*:/gm)).toHaveLength(1);
+  });
+});
+
+describe('browser tests in shards: e2e-result skips the merge without shard reports (073f6b1)', () => {
+  const RAN_TO_THE_CHECK = ['checkout', 'setup-node', 'npm ci', 'download', 'check'];
+
+  it('the check comes after the download and before the merge, runs exactly when the download runs and is not continued on error', () => {
+    const all = steps('e2e-result');
+    const check = all.indexOf(reportCheck());
+    expect(check).toBeGreaterThan(all.indexOf(blobDownload()));
+    expect(check).toBeLessThan(all.indexOf(mergeStep()));
+    expect(reportCheck().uses).toBeUndefined();
+    expect(reportCheck()['continue-on-error']).toBeUndefined();
+    for (const result of RESULTS) {
+      const at = (step: YamlMap): boolean =>
+        runs(optionalText(step.if, 'e2e-result step if'), {
+          ...stepContext(BASE, 'e2e-result', step, { needs: { e2e: { result } } }),
+          status: SUCCEEDED,
+        });
+      expect(at(reportCheck()), result).toBe(at(blobDownload()));
+    }
+  });
+
+  it.each([
+    ['nothing arrived, not even the directory', (): Files[] | undefined => undefined],
+    ['an empty directory', (): Files[] | undefined => []],
+    [
+      'only the placeholders of all shards (each failed before its tests)',
+      (): Files[] | undefined => placeholdersOf(shards()),
+    ],
+  ])(
+    'no .zip report, %s: one ::warning "No shard reports", NO_REPORTS=true appended to GITHUB_ENV, exit 0',
+    (_name, artifacts) => {
+      const run = runReportCheck(artifacts());
+      expect(run.status, describeStepRun(run)).toBe(0);
+      const warnings = warningsIn(run.stdout);
+      expect(warnings, describeStepRun(run)).toHaveLength(1);
+      expect(warnings[0]).toMatch(/^::warning title=No shard reports::\S/);
+      expect(errorsIn(run.stdout)).toEqual([]);
+      expect(appended(run)).toEqual({ NO_REPORTS: 'true' });
+    },
+  );
+
+  it.each([
+    [
+      'the report of shard 1 next to the placeholders of the other shards',
+      (): Files[] => [reportOf('1'), ...placeholdersOf(shards().slice(1))],
+    ],
+    ['the reports of all shards', (): Files[] => shards().map(reportOf)],
+  ])('.zip reports, %s: no warning, nothing appended to GITHUB_ENV, exit 0', (_name, artifacts) => {
+    const run = runReportCheck(artifacts());
+    expect(run.status, describeStepRun(run)).toBe(0);
+    expect(warningsIn(run.stdout), describeStepRun(run)).toEqual([]);
+    expect(errorsIn(run.stdout)).toEqual([]);
+    expect(appended(run)).toEqual({});
+  });
+
+  it.each(RESULTS)(
+    'e2e %s: with NO_REPORTS=true from GITHUB_ENV merge and HTML upload are skipped, without it they run as before, the last step always',
+    (result) => {
+      const inputs = { needs: { e2e: { result } } };
+      const at = (step: YamlMap, fromFile: Record<string, string>): boolean =>
+        runs(optionalText(step.if, 'e2e-result step if'), {
+          ...jobContext(BASE, SUCCEEDED, inputs),
+          env: envAfter(step, inputs, fromFile),
+        });
+      const ran = result === 'success' || result === 'failure';
+      expect(at(mergeStep(), {})).toBe(ran);
+      expect(at(htmlUpload(), {})).toBe(result === 'failure');
+      expect(at(mergeStep(), { NO_REPORTS: 'true' })).toBe(false);
+      expect(at(htmlUpload(), { NO_REPORTS: 'true' })).toBe(false);
+      expect(at(finalStep(), { NO_REPORTS: 'true' })).toBe(true);
+    },
+  );
+
+  it('no step after the check sets NO_REPORTS in its own env, which would hide the value from GITHUB_ENV', () => {
+    const all = steps('e2e-result');
+    const later = all.slice(all.indexOf(reportCheck()) + 1);
+    expect(later.filter((step) => keysOf(step.env, 'step env').includes('NO_REPORTS'))).toEqual([]);
+  });
+
+  it.each([
+    ['every shard failed before its tests (only placeholders)', (): Files[] | 'fails' => placeholdersOf(shards())],
+    ['the download failed', (): Files[] | 'fails' => 'fails'],
+  ])(
+    'job run, e2e failure, %s: merge and upload skipped, one ::warning, the last step exits 1 with exactly one ::error',
+    (_name, artifacts) => {
+      const run = runResultJob('failure', artifacts());
+      expect(run.ran, describeJobRun(run)).toEqual([...RAN_TO_THE_CHECK, 'final']);
+      expect(warningsIn(run.stdout), describeJobRun(run)).toHaveLength(1);
+      expect(run.final?.status, describeJobRun(run)).toBe(1);
+      expect(errorsIn(run.stdout), describeJobRun(run)).toHaveLength(1);
+      expect(errorsIn(run.final?.stdout ?? '')).toHaveLength(1);
+      expect(run.failed).toEqual(['final']);
+    },
+  );
+
+  it('job run, e2e failure, one shard left its report: merge and HTML upload run, no warning, red through the last step', () => {
+    const run = runResultJob('failure', [reportOf('1'), ...placeholdersOf(shards().slice(1))]);
+    expect(run.ran, describeJobRun(run)).toEqual([...RAN_TO_THE_CHECK, 'merge', 'html upload', 'final']);
+    expect(warningsIn(run.stdout)).toEqual([]);
+    expect(run.final?.status).toBe(1);
+    expect(errorsIn(run.stdout)).toHaveLength(1);
+    expect(run.failed).toEqual(['final']);
+  });
+
+  it('job run, every shard passed with its report: merge, no HTML upload, no warning or error, green', () => {
+    const run = runResultJob('success', shards().map(reportOf));
+    expect(run.ran, describeJobRun(run)).toEqual([...RAN_TO_THE_CHECK, 'merge', 'final']);
+    expect(warningsIn(run.stdout)).toEqual([]);
+    expect(errorsIn(run.stdout)).toEqual([]);
+    expect(run.final?.status).toBe(0);
+    expect(run.failed).toEqual([]);
+  });
+
+  it.each(['cancelled', 'skipped'])(
+    'job run, e2e %s: only the last step runs, exit 1 with exactly one ::error',
+    (result) => {
+      const run = runResultJob(result, 'fails');
+      expect(run.ran, describeJobRun(run)).toEqual(['final']);
+      expect(run.final?.status).toBe(1);
+      expect(errorsIn(run.stdout)).toHaveLength(1);
+      expect(warningsIn(run.stdout)).toEqual([]);
+    },
+  );
+
+  it('job run, every shard passed but the download failed: merge and upload are skipped with one ::warning, the last step runs', () => {
+    const run = runResultJob('success', 'fails');
+    expect(run.ran, describeJobRun(run)).toEqual([...RAN_TO_THE_CHECK, 'final']);
+    expect(warningsIn(run.stdout)).toHaveLength(1);
+    expect(run.final).toBeDefined();
+  });
+
+  // KNOWN GAP (tester, 073f6b1): the comment on the download step says that without reports
+  // "the last step still turns the status red", and e2e-result runs the merge on green runs
+  // "so a broken merge shows up before it is needed". With continue-on-error on the download,
+  // a run whose shards all passed but whose reports did not arrive only warns and ends green.
+  // it.fails keeps the suite green until the workflow is changed; then turn it into it(). If
+  // the green status is intended, replace this test by one that says so.
+  it.fails('job run, every shard passed but no report arrived: the job still ends red', () => {
+    const run = runResultJob('success', 'fails');
+    expect(run.failed, describeJobRun(run)).not.toEqual([]);
+  });
+});
+
+describe('browser tests in shards: placeholder, blob reporter and merge-reports with Playwright itself (073f6b1)', () => {
+  // Playwright runs a trivial test without a browser in a temporary workspace: the steps of
+  // the workflow (placeholder, tests, check, merge) run in bash, npx is a stub that starts the
+  // installed Playwright.
+  const MODULES = join(ROOT, 'site', 'node_modules');
+  const CLI = join(MODULES, '@playwright', 'test', 'cli.js');
+  const NPX_STUB = [
+    '#!/bin/sh',
+    '# Stands in for npx: only "npx playwright ..." is modelled, with the installed Playwright.',
+    'if [ "$1" != playwright ]; then echo "npx stub: not modelled: $*" >&2; exit 127; fi',
+    'shift',
+    'exec "$STUB_NODE" "$STUB_PLAYWRIGHT_CLI" "$@"',
+    '',
+  ].join('\n');
+  // package.json as in site/: Playwright puts blob-report and playwright-report next to it.
+  const PACKAGE: Files = { 'package.json': Buffer.from('{ "private": true }\n') };
+  const PROJECT: Files = {
+    ...PACKAGE,
+    'playwright.config.cjs': Buffer.from("module.exports = { testDir: '.', testMatch: /trivial\\.check\\.cjs$/ };\n"),
+    'trivial.check.cjs': Buffer.from("const { test } = require('@playwright/test');\ntest('passes', () => {});\n"),
+  };
+  const LIMIT = 60_000;
+
+  function withPlaywright(workspace: string, jobName: string, step: YamlMap, ctx: ExprContext): StepRun {
+    const tools = mkdtempSync(join(tmpdir(), 'npx-stub-'));
+    try {
+      writeFileSync(join(tools, 'npx'), NPX_STUB, { mode: 0o755 });
+      return runStepIn(workspace, jobName, step, ctx, {
+        path: `${tools}:${process.env.PATH ?? '/usr/bin:/bin'}`,
+        env: { STUB_NODE: process.execPath, STUB_PLAYWRIGHT_CLI: CLI, NODE_PATH: MODULES },
+      });
+    } finally {
+      rmSync(tools, { recursive: true, force: true });
+    }
+  }
+
+  /** Shard 1 with its tests: placeholder step, then the test step; the files its upload takes. */
+  let shardRun: { placeholder: StepRun; tests: StepRun; files: Files } | undefined;
+  function shardWithTests(): { placeholder: StepRun; tests: StepRun; files: Files } {
+    if (shardRun) return shardRun;
+    const shard = shards()[0];
+    const workspace = mkdtempSync(join(tmpdir(), `e2e-shard-${shard}-tests-`));
+    try {
+      writeFiles(join(workspace, workingDirectory('e2e', testStep())), PROJECT);
+      const matrix = { matrix: { shard } };
+      const placeholder = runStepIn(
+        workspace,
+        'e2e',
+        placeholderStep(),
+        stepContext(BASE, 'e2e', placeholderStep(), matrix),
+      );
+      const tests = withPlaywright(workspace, 'e2e', testStep(), stepContext(BASE, 'e2e', testStep(), matrix));
+      shardRun = { placeholder, tests, files: filesIn(join(workspace, uploadedDir())) };
+      return shardRun;
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  }
+
+  /** e2e-result on what the download left: the check, then the merge step (always, to compare). */
+  function checkAndMerge(artifacts: Files[] | undefined): { check: StepRun; merge: StepRun; html: boolean } {
+    const workspace = mkdtempSync(join(tmpdir(), 'e2e-result-merge-'));
+    try {
+      writeFiles(join(workspace, workingDirectory('e2e-result', mergeStep())), PACKAGE);
+      download(workspace, artifacts);
+      const inputs = { needs: { e2e: { result: 'failure' } } };
+      const check = runStepIn(
+        workspace,
+        'e2e-result',
+        reportCheck(),
+        stepContext(BASE, 'e2e-result', reportCheck(), inputs),
+      );
+      const merge = withPlaywright(
+        workspace,
+        'e2e-result',
+        mergeStep(),
+        stepContext(BASE, 'e2e-result', mergeStep(), inputs),
+      );
+      const report = join(workspace, text(withOf(htmlUpload(), 'html upload').path, 'html upload path'), 'index.html');
+      return { check, merge, html: existsSync(report) };
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  }
+
+  it(
+    'a shard that ran its tests uploads only its blob report: the blob reporter replaced the placeholder',
+    () => {
+      const { placeholder, tests, files } = shardWithTests();
+      expect(placeholder.status, describeStepRun(placeholder)).toBe(0);
+      expect(tests.status, describeStepRun(tests)).toBe(0);
+      expect(tests.stdout).toMatch(/\b1 passed\b/);
+      const names = Object.keys(files);
+      expect(names, describeStepRun(tests)).toHaveLength(1);
+      expect(names[0]).toMatch(/\.zip$/);
+    },
+    LIMIT,
+  );
+
+  it(
+    'merge-reports reads that report next to the placeholders of the other shards and writes the HTML report, the check lets it through',
+    () => {
+      const run = checkAndMerge([shardWithTests().files, ...placeholdersOf(shards().slice(1))]);
+      expect(warningsIn(run.check.stdout), describeStepRun(run.check)).toEqual([]);
+      expect(appended(run.check)).toEqual({});
+      expect(run.merge.status, describeStepRun(run.merge)).toBe(0);
+      expect(run.html).toBe(true);
+    },
+    LIMIT,
+  );
+
+  it(
+    'with only placeholders merge-reports stops with "No report files found", so the check has to skip it, and does',
+    () => {
+      const run = checkAndMerge(placeholdersOf(shards()));
+      expect(run.merge.status, describeStepRun(run.merge)).not.toBe(0);
+      expect(`${run.merge.stdout}\n${run.merge.stderr}`).toContain(NO_REPORT_FILES);
+      expect(run.html).toBe(false);
+      expect(appended(run.check)).toEqual({ NO_REPORTS: 'true' });
+    },
+    LIMIT,
+  );
+
+  it.each([
+    ['nothing arrived, not even the directory', (): Files[] | undefined => undefined],
+    ['a .zip only in a subdirectory', (): Files[] | undefined => [{ 'blob-report-1/report-1.zip': FAKE_ZIP }]],
+    ['.zip only inside a file name', (): Files[] | undefined => [{ 'report-1.zip.txt': FAKE_ZIP }]],
+  ])(
+    'the check agrees with merge-reports on what counts as a report: %s is none',
+    (_name, artifacts) => {
+      const run = checkAndMerge(artifacts());
+      expect(run.merge.status, describeStepRun(run.merge)).not.toBe(0);
+      expect(appended(run.check)).toEqual({ NO_REPORTS: 'true' });
+    },
+    LIMIT,
+  );
+});
+
+describe('docs/ci-cd.md on the hardened shards (073f6b1)', () => {
+  const docs = (): string => read('docs/ci-cd.md').replace(/\s+/g, ' ');
+  const DATE =
+    /\bStand \d{1,2}\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) \d{4}\b/;
+
+  it('explains why e2e-result has if: always() and not !cancelled(): a cancelled pull request run shows it red', () => {
+    const condition = jobIf('e2e-result') ?? '';
+    expect(calledFunctions(condition)).toEqual(['always']);
+    const pullRequest = { ...BASE, event: 'pull_request', ref: 'refs/pull/7/merge' };
+    // A new commit cancels the run of a pull request, never a run on main.
+    const cancel = text(map(workflow.concurrency, 'concurrency')['cancel-in-progress'], 'cancel-in-progress');
+    expect(evaluate(cancel, jobContext(pullRequest))).toBe(true);
+    expect(evaluate(cancel, jobContext(BASE))).toBe(false);
+    // Cancelled: always() runs e2e-result (and its last step fails), !cancelled() would skip it.
+    expect(runs(condition, jobContext(pullRequest, CANCELLED))).toBe(true);
+    expect(runs('!cancelled()', jobContext(pullRequest, CANCELLED))).toBe(false);
+    const content = docs();
+    expect(content).toContain('`cancel-in-progress`');
+    expect(content).toContain('`if: always()` statt `!cancelled()`');
+    expect(content).toContain('Ein übersprungener Check zählt im Ruleset als bestanden');
+  });
+
+  it('every figure on the number of tests and the length of the shards carries its date (Stand <day>. <month> <year>)', () => {
+    const paragraphs = read('docs/ci-cd.md')
+      .split(/\n\s*\n/)
+      .map((p) => p.replace(/\s+/g, ' '));
+    const figures = paragraphs.filter((p) => /\b\d+ Tests\b|\b\d+,\d+-mal\b/.test(p));
+    expect(figures.length).toBeGreaterThanOrEqual(2);
+    for (const paragraph of figures) expect(paragraph).toMatch(DATE);
+  });
+
+  it('names the time limits, the retention, the placeholder directory, the artifacts and the warning as the workflow has them', () => {
+    const content = docs();
+    const limit = (name: string): string => text(job(name)['timeout-minutes'], `jobs.${name}.timeout-minutes`);
+    expect(content).toContain(
+      `Jeder Shard bricht nach ${limit('e2e')} Minuten ab, der zusammenfassende Job nach ${limit('e2e-result')}.`,
+    );
+    expect(content).toContain(
+      `Die Blob-Artefakte bleiben ${retentionOf(blobUpload(), 'blob upload')} Tage, wie das Image (\`website-image\`).`,
+    );
+    expect(content).toContain(
+      `Der HTML-Bericht (\`playwright-report\`, nur bei Fehlern) bleibt ${retentionOf(htmlUpload(), 'html upload')} Tage.`,
+    );
+    expect(content).toContain(`Platzhalterdatei in \`${uploadedDir()}/\``);
+    const name = text(withOf(blobUpload(), 'blob upload').name, 'blob upload name');
+    const first = interpolate(name, matrixContext({ shard: shards()[0] }));
+    expect(content).toContain(`\`${first}\` bis \`-${shards()[shards().length - 1]}\``);
+    expect(content).toContain(`„${NO_REPORT_FILES}“`);
+    const warning = warningsIn(runReportCheck(undefined).stdout)[0] ?? '';
+    const title = /^::warning title=([^:,]+)::/.exec(warning)?.[1];
+    expect(title, warning).toBeDefined();
+    expect(content).toContain(`(„${title}“)`);
+  });
 });
 
 describe('publish and deploy wait for the browser tests', () => {
