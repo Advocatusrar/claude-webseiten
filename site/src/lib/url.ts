@@ -58,11 +58,12 @@ export const pfade = {
  * Paths of the English pages (docs/spec-englisch.md, item 2). Only pages that are translated and
  * checked are listed here (spec item 10); the rest of the spec table follows in later steps:
  * comparison: 'en/comparison/', blog: 'en/blog/', article: 'en/blog/<english-slug>/',
- * target group: 'en/blog/audience/<id-en>/' (ids in docs/glossar.md), contact: 'en/contact/',
+ * target group: 'en/blog/audience/<id-en>/' (ids in docs/glossar.md),
  * llms: 'en/llms.txt'. Which German page belongs to which English one is decided in src/lib/sprache.ts.
  */
 export const pfadeEn = {
   start: 'en/',
+  kontakt: 'en/contact/',
   impressum: 'en/legal-notice/',
   datenschutz: 'en/privacy/',
 } as const;

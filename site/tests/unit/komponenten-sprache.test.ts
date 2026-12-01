@@ -74,7 +74,7 @@ describe('Base: hreflang and language switcher', () => {
   });
 
   it('has neither on a page without counterpart', async () => {
-    const html = await seite('kontakt/');
+    const html = await seite('blog/');
     expect(alternates(html)).toEqual([]);
     expect(altLocale(html)).toEqual([]);
     expect(sprachwahl(html)).toEqual([]);
@@ -141,7 +141,7 @@ describe('Verweis: link or "(coming soon)"', () => {
   });
 
   it('is plain text with the class "folgt" only when no class is given', async () => {
-    const [span] = tags(await verweis('en/', { seite: 'kontakt' }, 'Contact'), 'span');
+    const [span] = tags(await verweis('en/', { seite: 'blog' }, 'Blog'), 'span');
     expect(span).toEqual({ class: 'folgt' });
   });
 
