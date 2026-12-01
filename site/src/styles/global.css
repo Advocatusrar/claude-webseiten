@@ -1042,14 +1042,20 @@ legend {
   font-size: 1.05rem;
 }
 
+/* Result tiles: two per row, each starting at (almost) half a row and growing to fill it. A tile never gets narrower
+   than its label's longest word or the room for the longest result (min-width of dd), so with larger type
+   (WCAG 1.4.4) the tiles move onto rows of their own instead of breaking numbers and words mid-way ("6./4/3/0").
+   The room is fixed, not the current value, so the layout does not jump while a slider moves. */
 .kacheln {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin: 0;
 }
 
 .kachel {
+  flex: 1 1 40%;
+  max-width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1064,7 +1070,9 @@ legend {
   color: var(--muted);
 }
 
+/* 5.5ch: the longest result so far, "64.490": five tabular digits of 1ch each plus the narrow separator. */
 .kachel dd {
+  min-width: 5.5ch;
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
