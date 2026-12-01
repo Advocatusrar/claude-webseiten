@@ -1,7 +1,7 @@
 // Styles of the start page hero (src/styles/global.css), read as source. The line above the heading (.hero-kicker,
 // "Unabhängig. Ohne Werbung. Mit Quellen.", in English "Independent. No advertising. With sources.") is gone, with its
-// rules, from both start pages. On small screens the spark wedge beside the heading leaves --wort free for the widest
-// word of the heading, and that word depends on the language: German "vergleichen,", English "compare,". So each
+// rules, from both start pages. On small screens a float beside the upper lines of the heading leaves --wort for the
+// widest word of the heading, and that word depends on the language: German "vergleichen,", English "compare,". So each
 // language has its own --wort and its own container query that repeats the number (a query cannot read a custom
 // property), and each pair is checked to be in step, as are the comments that name the word and the numbers. The
 // subheading (.hero-unter) uses only the design tokens of :root and no font of its own, and the styles load no fonts

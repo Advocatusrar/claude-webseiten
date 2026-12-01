@@ -8,10 +8,12 @@
 // colour schemes. The title of each start page is the site name and the wording of its heading (decision of the
 // operator, 1 Dec 2026); meta description and JSON-LD stay as they were, and on the German page so does everything
 // below the hero: its sections, the two cards, the safety note, the target groups and the footer.
-// On small screens the spark wedge beside the heading leaves --wort free for its widest word, German "vergleichen,",
-// English "compare,": each language has its own --wort and its own container query, that holds in every font the
-// heading falls back to, no word is cut off or broken, and the subheading and the intro run across the full width below
-// the wedge. On wide screens the hero is laid out as before, moving and as a still picture.
+// On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks can fan out from
+// the end of the last word into the room beside them; the room left for the text is enough for the widest word, German
+// "vergleichen,", English "compare,": each language has its own --wort and its own container query, that holds in every
+// font the heading falls back to, no word is cut off or broken, and the subheading and the intro run across the full
+// width below the heading and its spark graphic. On wide screens the hero is laid out as before, moving and as a still
+// picture.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
@@ -211,20 +213,40 @@ for (const f of FASSUNGEN) {
       });
     }
 
-    test('the spark graphic stays decoration inside the heading and adds no text', async ({ page }) => {
+    // Where in the heading the graphic sits is up to the layout. Until 30.11.2026 it was the first child of the heading;
+    // since the approval of that day it follows the last word, so that the sparks start at its end (where they start is
+    // checked in hero-funken-faecher.spec.ts). What counts is that there is exactly one, that it is hidden from
+    // assistive technology, cannot be focused and adds no text, and that the heading reads and is named exactly as
+    // approved.
+    test('the spark graphic is decoration wherever it sits in the heading: no text, no focus, the heading named as approved', async ({
+      page,
+    }) => {
       await startseite(page, f);
-      const grafik = page.locator('.hero h1 > svg.hero-funken');
+      await expect(page.locator('svg.hero-funken')).toHaveCount(1);
+      const grafik = page.locator('.hero h1 svg.hero-funken');
       await expect(grafik).toHaveCount(1);
       await expect(grafik).toHaveAttribute('aria-hidden', 'true');
       await expect(grafik).toHaveAttribute('focusable', 'false');
       const inhalt = await grafik.evaluate((svg) => ({
         text: svg.textContent ?? '',
         textElemente: [...svg.querySelectorAll('text, tspan, title, desc, foreignObject')].map((e) => e.localName),
-        erstes: svg.parentElement?.firstElementChild === svg,
+        tabindex: [svg, ...svg.querySelectorAll('*')].filter((e) => e.hasAttribute('tabindex')).map((e) => e.localName),
+        fokussierbar: [...svg.querySelectorAll('a, [href], [contenteditable]')].map((e) => e.localName),
       }));
       expect(inhalt.text.trim(), 'text inside the graphic').toBe('');
       expect(inhalt.textElemente).toEqual([]);
-      expect(inhalt.erstes, 'the graphic is the first child of the heading').toBe(true);
+      expect(inhalt.tabindex, 'elements of the graphic with a tabindex').toEqual([]);
+      expect(inhalt.fokussierbar, 'links or editable elements in the graphic').toEqual([]);
+      // Nothing in the graphic can take the focus from the keyboard either.
+      const fokus = await grafik.evaluate((svg) => {
+        const ziele = [svg, ...svg.querySelectorAll('*')] as (SVGElement & { focus(): void })[];
+        return ziele.filter((el) => (el.focus(), document.activeElement === el)).map((el) => el.localName);
+      });
+      expect(fokus, 'elements of the graphic that take the focus').toEqual([]);
+      const h1 = page.locator('.hero h1');
+      expect(normal(await h1.textContent())).toBe(f.ueberschrift);
+      expect(normal(await h1.innerText())).toBe(f.ueberschrift);
+      await expect(h1).toHaveAccessibleName(f.ueberschrift);
       expect(normal(await page.locator('.hero h1 .hero-wortlaut').textContent())).toBe(f.ueberschrift);
     });
 
@@ -861,8 +883,28 @@ async function wortbreiten(page: Page, f: Fassung) {
   return { wortEm: Number(wort![1]), rand: css.rand, gemessen, fehlt };
 }
 
+/**
+ * The room the upper lines of the heading really get beside the float, as laid out, in em of the heading, and the inner
+ * width of the heading: a box that starts a block formatting context next to a float is narrowed to the room beside it
+ * (CSS 2.1, 9.5), so a probe of that kind at the top of the heading is as wide as that room, whatever the float is made
+ * of.
+ */
+function raumNebenDemFloat(page: Page) {
+  return page.locator('.hero h1').evaluate((h1) => {
+    const s = getComputedStyle(h1);
+    const em = parseFloat(s.fontSize);
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display: flow-root; height: 0; margin: 0; padding: 0; border: 0';
+    h1.prepend(probe);
+    const frei = probe.getBoundingClientRect().width;
+    probe.remove();
+    const innen = h1.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    return { frei: frei / em, innen: innen / em };
+  });
+}
+
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page heading on small screens: the wedge leaves room for the widest word`, () => {
+  test.describe(`${f.name} start page heading on small screens: the float beside the upper lines leaves room for the widest word`, () => {
     test('--wort of this language and its own container query agree, and the query switches at --wort', async ({
       page,
     }, info) => {
@@ -928,7 +970,7 @@ for (const f of FASSUNGEN) {
       });
     });
 
-    test(`"${f.breitestesWort}" is its widest word and fits beside the wedge in every installed fallback font`, async ({
+    test(`"${f.breitestesWort}" is its widest word and fits beside the float in every installed fallback font`, async ({
       page,
     }, info) => {
       const m = await wortbreiten(page, f);
@@ -948,10 +990,10 @@ for (const f of FASSUNGEN) {
         expect(sortiert[0][0], `widest word in ${schrift}: ${JSON.stringify(w)}`).toBe(f.breitestesWort);
         breitestes = Math.max(breitestes, sortiert[0][1]);
       }
-      // Beside the bottom of the wedge the text has --wort minus the shape margin: the widest word fits in every font.
+      // Beside the float the text has --wort minus the shape margin: the widest word fits in every font.
       expect(
         m.wortEm - m.rand,
-        `room beside the wedge in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
+        `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
       ).toBeGreaterThanOrEqual(breitestes);
     });
 
@@ -990,13 +1032,61 @@ for (const f of FASSUNGEN) {
       const breite = m.gemessen[MASS_SCHRIFT][f.breitestesWort];
       expect(
         m.wortEm - m.rand,
-        `room beside the wedge in em; "${f.breitestesWort}" ${breite.toFixed(3)} em`,
+        `room beside the float in em; "${f.breitestesWort}" ${breite.toFixed(3)} em`,
       ).toBeGreaterThanOrEqual(breite);
-      expect(m.wortEm - m.rand - breite, 'spare room beside the wedge in em').toBeLessThanOrEqual(0.4);
+      expect(m.wortEm - m.rand - breite, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
+    });
+
+    test(`the room the upper lines get beside the float fits "${f.breitestesWort}" in every installed fallback font`, async ({
+      page,
+    }, info) => {
+      const m = await wortbreiten(page, f);
+      const raum = await raumNebenDemFloat(page);
+      info.annotations.push(
+        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+        { type: 'room beside the float in em', description: JSON.stringify(raum) },
+        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
+      );
+      expect(Object.keys(m.gemessen).length, `fonts measured; not installed: ${m.fehlt.join('; ')}`).toBeGreaterThan(1);
+      const breitestes = Math.max(...Object.values(m.gemessen).map((w) => w[f.breitestesWort]));
+      // Control: at 360 px the float is there, so the upper lines are narrower than the heading.
+      expect(raum.frei, `room beside the float in em; heading ${raum.innen.toFixed(3)} em wide`).toBeLessThan(
+        raum.innen - 0.01,
+      );
+      // Beside the float the upper lines have the room measured above: the widest word fits in every font.
+      expect(
+        raum.frei,
+        `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
+      ).toBeGreaterThanOrEqual(breitestes);
+    });
+
+    // Not much more room than needed, so --wort was measured for this word and is not left over from another wording.
+    // "Needed" is the width in the font --wort is measured for (the widest the comment names); without it the widest
+    // installed font is narrower, and the spare room would be the margin for the missing font, not a leftover. So this
+    // is skipped where that font is missing, as is the check of --wort against its comment above; the test before
+    // checks the room against the widest installed font in any case.
+    test(`the room the upper lines get beside the float is not much more than "${f.breitestesWort}" needs in ${MASS_SCHRIFT}`, async ({
+      page,
+    }, info) => {
+      const m = await wortbreiten(page, f);
+      const raum = await raumNebenDemFloat(page);
+      info.annotations.push(
+        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+        { type: 'room beside the float in em', description: JSON.stringify(raum) },
+        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
+      );
+      test.skip(!(MASS_SCHRIFT in m.gemessen), `${MASS_SCHRIFT} is not installed (${m.fehlt.join('; ')})`);
+      const breitestes = Math.max(...Object.values(m.gemessen).map((w) => w[f.breitestesWort]));
+      expect(
+        raum.frei,
+        `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
+      ).toBeGreaterThanOrEqual(breitestes);
+      // At most 0.4em more room than the widest word needs.
+      expect(raum.frei - breitestes, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
     });
 
     for (const breite of MOBIL) {
-      test(`the subheading and the intro run across the full width below the wedge at ${breite} px width`, async ({
+      test(`the subheading and the intro run across the full width below the spark graphic at ${breite} px width`, async ({
         page,
       }) => {
         await startseite(page, f, breite);
@@ -1021,13 +1111,17 @@ for (const f of FASSUNGEN) {
           };
         });
         const text = JSON.stringify(lage);
-        expect(lage.svg.breite, `the wedge is there; ${text}`).toBeGreaterThan(0);
-        expect(lage.h1unten, `the heading holds the wedge; ${text}`).toBeGreaterThanOrEqual(lage.svg.unten - 0.5);
+        expect(lage.svg.breite, `the spark graphic is there; ${text}`).toBeGreaterThan(0);
+        expect(lage.h1unten, `the heading holds the spark graphic; ${text}`).toBeGreaterThanOrEqual(
+          lage.svg.unten - 0.5,
+        );
         for (const [name, k] of [
           ['subheading', lage.unter],
           ['intro', lage.lead],
         ] as const) {
-          expect(k.oben, `${name} starts below the wedge; ${text}`).toBeGreaterThanOrEqual(lage.svg.unten - 0.5);
+          expect(k.oben, `${name} starts below the spark graphic; ${text}`).toBeGreaterThanOrEqual(
+            lage.svg.unten - 0.5,
+          );
           expect(k.links, `${name} starts at the left edge; ${text}`).toBeCloseTo(lage.links, 0);
           expect(k.rechts, `${name} reaches the right edge; ${text}`).toBeCloseTo(lage.rechts, 0);
         }
@@ -1035,7 +1129,9 @@ for (const f of FASSUNGEN) {
     }
 
     for (const v of VERGROESSERUNGEN) {
-      test(`the subheading and the intro run below the wedge at 640 px width with ${v.name}`, async ({ page }) => {
+      test(`the subheading and the intro run below the spark graphic at 640 px width with ${v.name}`, async ({
+        page,
+      }) => {
         await page.setViewportSize({ width: 640, height: 800 });
         await v.einstellen(page);
         await page.goto(f.pfad);
@@ -1049,7 +1145,7 @@ for (const f of FASSUNGEN) {
         }));
         const text = JSON.stringify(lage);
         expect(lage.wurzel, 'root font size').toBe(24);
-        expect(lage.svg.width, `the wedge is there; ${text}`).toBeGreaterThan(0);
+        expect(lage.svg.width, `the spark graphic is there; ${text}`).toBeGreaterThan(0);
         expect(lage.unter.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
         expect(lage.lead.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
         expect(lage.unter.right, text).toBeCloseTo(lage.rechts, 0);
@@ -1103,7 +1199,7 @@ for (const f of FASSUNGEN) {
         });
         const text = JSON.stringify(lage);
         expect(lage.ueberlauf, 'horizontal scrolling').toBeLessThanOrEqual(0);
-        // The graphic is a picture behind the text, not in the text flow (that is the mobile wedge).
+        // The graphic is a picture behind the text, not in the text flow (on small screens it sits beside the last word).
         expect([lage.grafik.position, lage.grafik.z, lage.grafik.float]).toEqual(['absolute', '-1', 'none']);
         expect(lage.grafik.box.width, text).toBeGreaterThan(0);
         // Its bottom sits on the slanted edge of the hero (padding-bottom minus padding-top is the slant).
