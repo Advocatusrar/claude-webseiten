@@ -16,7 +16,9 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE, SITE_EN } from '../../src/site';
+import { DESKTOP, DESKTOP_LAYOUT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
 import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
+import { EIN_PROJEKT } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
 
 /** One start page and what its hero has to say. */
@@ -99,8 +101,6 @@ const TITEL_EN = `${SEITENNAME_EN} | ${CLAIM_EN}`;
 const BESCHREIBUNG_EN =
   'Independent information and my own comparison of ferro rods, strikers and shock cord. With calculators for rod life and rod size. No advertising.';
 
-const MOBIL = [320, 360, 390, 640];
-const DESKTOP = [641, 1024, 1280];
 const ALLE = [...MOBIL, ...DESKTOP];
 /** Fonts the heading falls back to on other systems (see the font list --font in global.css), measured where installed. */
 const SCHRIFTEN = ['DejaVu Sans', 'Liberation Sans', 'Roboto', 'Noto Sans', 'Inter'];
@@ -443,7 +443,9 @@ test.describe('Start page: unchanged around the hero', () => {
 });
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page hero: spacing above the heading`, () => {
+  // These checks set the width themselves and run in one project (projekte.ts).
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page hero: spacing above the heading`, ein, () => {
     for (const breite of ALLE) {
       test(`the heading starts where the hero padding ends, with room above it, at ${breite} px width`, async ({
         page,
@@ -465,7 +467,7 @@ for (const f of FASSUNGEN) {
     }
   });
 
-  test.describe(`${f.name} start page hero: the subheading reads as one`, () => {
+  test.describe(`${f.name} start page hero: the subheading reads as one`, ein, () => {
     for (const breite of ALLE) {
       test(`it is larger or bolder than the intro and far smaller than the heading, in the page font, at ${breite} px width`, async ({
         page,
@@ -502,7 +504,10 @@ for (const f of FASSUNGEN) {
         ).toEqual([]);
       });
     }
+  });
 
+  // At the width of the project: in both.
+  test.describe(`${f.name} start page hero: the subheading reads as one`, () => {
     for (const schema of ['light', 'dark'] as const) {
       test(`its colour is a design token of the page (${schema})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: schema });
@@ -552,9 +557,12 @@ const KONTRAST_TEXTE = [
 ];
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page hero: contrast of the text against the painted background`, () => {
+  // These checks set the width and both colour schemes themselves and run in one project (projekte.ts), in a viewport
+  // as high as the taller one of the two projects (900 px), so the screenshot covers at least what either covered.
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page hero: contrast of the text against the painted background`, ein, () => {
     for (const schema of ['light', 'dark'] as const) {
-      for (const breite of [320, 640, 1280]) {
+      for (const breite of KONTRAST) {
         test(`the subheading, the intro and the heading reach WCAG AA (${schema}, ${breite} px width)`, async ({
           page,
         }, info) => {
@@ -563,6 +571,7 @@ for (const f of FASSUNGEN) {
           // of the drift, under every glyph box; the text colour is the computed one. Large text (24 px, or 18.66 px
           // and bold) needs 3:1, other text 4.5:1.
           await page.emulateMedia({ colorScheme: schema, reducedMotion: 'no-preference' });
+          await page.setViewportSize({ width: breite, height: 900 });
           await startseite(page, f, breite);
           const texte = await page.locator('.hero').evaluate((hero, liste) => {
             return liste.map(({ name, selektor }) => {
@@ -717,7 +726,9 @@ function woerterDerUeberschrift(page: Page) {
 }
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page heading: no word cut off or broken`, () => {
+  // These checks set the width themselves and run in one project (projekte.ts).
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page heading: no word cut off or broken`, ein, () => {
     for (const breite of ALLE) {
       test(`at ${breite} px width every word is whole, on one line, inside the heading, the hero and the viewport`, async ({
         page,
@@ -850,7 +861,9 @@ async function wortbreiten(page: Page, f: Fassung) {
 }
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page heading on small screens: the wedge leaves room for the widest word`, () => {
+  // These checks set the width themselves and run in one project (projekte.ts).
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page heading on small screens: the wedge leaves room for the widest word`, ein, () => {
     test('--wort of this language and its own container query agree, and the query switches at --wort', async ({
       page,
     }, info) => {
@@ -1047,15 +1060,14 @@ for (const f of FASSUNGEN) {
   });
 }
 
-/**
- * Wide screens for the layout check: DESKTOP plus a tablet and both sides of 952 px, where the hero is 56em wide and
- * the graphic is placed anew (see global.css). Also as a still picture: with reduced motion a hero below 56em moves the
- * graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must not let the page scroll.
- */
-const DESKTOP_LAYOUT = [641, 768, 951, 952, 1024, 1280];
+// Wide screens for the layout check: DESKTOP_LAYOUT (hero-breiten.ts), also as a still picture: with reduced motion a
+// hero below 56em moves the graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must
+// not let the page scroll.
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page hero on wide screens: layout intact`, () => {
+  // These checks set the width themselves and run in one project (projekte.ts).
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page hero on wide screens: layout intact`, ein, () => {
     for (const [breite, bewegung] of DESKTOP_LAYOUT.flatMap((b) =>
       (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
     )) {

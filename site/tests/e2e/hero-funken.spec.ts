@@ -23,82 +23,53 @@
 // pixels; on wide screens a hero without buttons keeps the room below its text for the sparks, so moving or still
 // every visible spark stays below the intro and none is cut off, also with larger type and each fallback font; and
 // where no spark is shown, the hero keeps no room for them below the intro.
+// The checks with each fallback font forced are in schriften-funken.spec.ts (the reason is given there), except the
+// German one on mobile widths; the helpers shared with it are in hero-funken.ts. Checks that set the width themselves
+// run in one project only (projekte.ts).
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import {
+  ANZAHL,
+  BREITEN,
+  DESKTOP,
+  DESKTOP_FLUG,
+  DESKTOP_GROSS,
+  FARBEN_STILL,
+  MOBIL,
+  MOBIL_KURZ,
+  ZU_SCHMAL,
+} from './hero-breiten';
+import {
+  breitOhneKnoepfe,
+  englisch,
+  EN,
+  fliegen,
+  FUNKEN,
+  GRAFIK,
+  KNOEPFE,
+  knopfUnten,
+  ohneKnoepfe,
+  RUECKFALL,
+  schriftDerUeberschrift,
+  startseite,
+  ZIELE_DESKTOP,
+  ZIELE_MOBIL,
+  ZIELE_OHNE_KNOEPFE,
+  type Bewegung,
+  type Flug,
+} from './hero-funken';
+import { EIN_PROJEKT } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
-
-const GRAFIK = '.hero .hero-funken';
-const FUNKEN = `${GRAFIK} .funke`;
-const KNOEPFE = '.hero a.knopf';
 
 /** Entries of a keyframe object that are not an animated property. */
 const KEYFRAME_META = ['offset', 'computedOffset', 'easing', 'composite'];
 const ERLAUBT = ['transform', 'opacity'];
 
-/** Visible sparks per viewport width; the boundary is 40rem (640 px), tested on both sides, and 320 px. */
-const ANZAHL = [
-  { breite: 1280, anzahl: 36 },
-  { breite: 641, anzahl: 36 },
-  { breite: 640, anzahl: 24 },
-  { breite: 639, anzahl: 24 },
-  { breite: 360, anzahl: 24 },
-  { breite: 320, anzahl: 24 },
-];
-const BREITEN = [360, 639, 641, 1280];
-/** Wide screens: just above 40rem, a tablet and a common desktop width. */
-const DESKTOP = [641, 1024, 1280];
 /**
- * Wide screens for the flight and pixel checks: also a small tablet, 860 px (where the graphic of a hero below 56em
- * reaches its largest width, 30rem, and the sparks rise highest beside the buttons), 960 px (where half the hero is
- * 30rem) and a wide desktop, and both sides of 952 px, where the hero (17 px type) is 56em wide and the placement of
- * the sparks switches (see global.css).
+ * The project the checks that set the width themselves run in (projekte.ts): those of the German start page in one,
+ * those of the English one in the other. Checks at the width of the project run in both.
  */
-const DESKTOP_FLUG = [641, 768, 860, 951, 952, 960, 1024, 1280, 1920];
-/** Mobile widths (320 px up to 40rem = 640 px): common phones plus the narrowest width and both ends of the range. */
-const MOBIL = [320, 360, 375, 390, 393, 412, 430, 639, 640];
-/** Below 320 px there are no sparks: a small phone width and the last pixel below the boundary. */
-const ZU_SCHMAL = [280, 319];
-/** Mobile widths for larger type and forced fallback fonts: the narrowest, two phones and the upper end. */
-const MOBIL_KURZ = [320, 360, 390, 640];
-
-type Bewegung = 'reduce' | 'no-preference';
-
-/** Larger type, see schriftgroesse.ts. */
-type Groesser = (typeof VERGROESSERUNGEN)[number];
-
-/** Path of the English start page (the German one is ''). */
-const EN = 'en/';
-
-/**
- * Opens the start page with the given motion preference and, if given, viewport width (height stays), larger type
- * and a font forced on the heading. The German one unless another path is given.
- */
-async function startseite(
-  page: Page,
-  bewegung: Bewegung,
-  breite?: number,
-  groesser?: Groesser,
-  schrift?: string,
-  pfad = '',
-) {
-  if (breite !== undefined) {
-    await page.setViewportSize({ width: breite, height: page.viewportSize()?.height ?? 800 });
-  }
-  await page.emulateMedia({ reducedMotion: bewegung });
-  await groesser?.einstellen(page);
-  await page.goto(pfad);
-  await groesser?.nachLaden?.(page);
-  if (schrift !== undefined) await page.addStyleTag({ content: `.hero-titel { font-family: '${schrift}' }` });
-  await expect(page.locator(GRAFIK)).toHaveCount(1);
-  await expect(page.locator(FUNKEN).first()).toBeAttached();
-  // Web fonts arriving late would reflow the hero between two snapshots. After a forced font, also wait for the
-  // layout to be painted: the DevTools protocol reports the fonts of the last layout.
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    document.body.getBoundingClientRect();
-    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
-  });
-  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(bewegung === 'reduce');
-}
+const DE_PROJEKT = EIN_PROJEKT.de;
+const EN_PROJEKT = EIN_PROJEKT.en;
 
 /**
  * Sparks that can be seen: rendered with a box, and neither they nor anything they sit in has opacity 0 or
@@ -150,7 +121,7 @@ function unterschiede(vorher: Bild, nachher: Bild): string[] {
 
 test.describe('Hero sparks with prefers-reduced-motion: reduce', () => {
   for (const breite of DESKTOP) {
-    test(`the sparks do not move at ${breite} px width`, async ({ page }) => {
+    test(`the sparks do not move at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
       await startseite(page, 'reduce', breite);
 
       // No animation or transition on the graphic, anything inside it, or anything that carries it.
@@ -171,7 +142,7 @@ test.describe('Hero sparks with prefers-reduced-motion: reduce', () => {
       expect(unterschiede(vorher, await bild(page))).toEqual([]);
     });
 
-    test(`shows all 36 sparks as a still picture at ${breite} px width`, async ({ page }) => {
+    test(`shows all 36 sparks as a still picture at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
       await startseite(page, 'reduce', breite);
       await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(36);
       expect(await gezeigteFunken(page)).toHaveLength(36);
@@ -179,7 +150,7 @@ test.describe('Hero sparks with prefers-reduced-motion: reduce', () => {
   }
 
   for (const breite of MOBIL) {
-    test(`shows no spark at ${breite} px width`, async ({ page }) => {
+    test(`shows no spark at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
       await startseite(page, 'reduce', breite);
       expect(await gezeigteFunken(page)).toEqual([]);
     });
@@ -244,14 +215,14 @@ test.describe('Hero sparks with prefers-reduced-motion: no-preference', () => {
   });
 
   for (const { breite, anzahl } of ANZAHL) {
-    test(`shows ${anzahl} sparks at ${breite} px width`, async ({ page }) => {
+    test(`shows ${anzahl} sparks at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
       await startseite(page, 'no-preference', breite);
       await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(anzahl);
     });
   }
 
   for (const breite of ZU_SCHMAL) {
-    test(`shows no spark at ${breite} px width`, async ({ page }) => {
+    test(`shows no spark at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
       await startseite(page, 'no-preference', breite);
       expect(await gezeigteFunken(page)).toEqual([]);
     });
@@ -286,7 +257,7 @@ test.describe('Hero spark graphic is decoration only', () => {
   });
 
   for (const breite of BREITEN) {
-    test(`the hero buttons are on top at ${breite} px width`, async ({ page }) => {
+    test(`the hero buttons are on top at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
       await startseite(page, 'no-preference', breite);
       await expect(page.locator(KNOEPFE).first()).toBeVisible();
 
@@ -338,7 +309,7 @@ async function quelleInDerMitte(page: Page) {
   );
 }
 
-test.describe('Hero sparks on wide screens', () => {
+test.describe('Hero sparks on wide screens', DE_PROJEKT, () => {
   for (const breite of DESKTOP) {
     test(`the sparks start around the horizontal centre of the hero at ${breite} px width`, async ({ page }) => {
       await startseite(page, 'no-preference', breite);
@@ -347,7 +318,7 @@ test.describe('Hero sparks on wide screens', () => {
   }
 });
 
-test.describe('Hero sparks on narrow screens', () => {
+test.describe('Hero sparks on narrow screens', DE_PROJEKT, () => {
   for (const breite of MOBIL) {
     test(`the graphic does not overlap the hero buttons at ${breite} px width`, async ({ page }) => {
       await startseite(page, 'no-preference', breite);
@@ -375,433 +346,47 @@ test.describe('Hero sparks on narrow screens', () => {
   }
 });
 
-/** Samples per spark over one period of its animation (progress 0 to 0.999). */
-const SCHRITTE = 1000;
-/** A spark counts as visible above this opacity (its own times that of everything it sits in). */
-const SICHTBAR_AB = 0.05;
-
-/** A box in viewport pixels. */
-type Kasten = { links: number; oben: number; rechts: number; unten: number };
-
-/**
- * Text below the heading that no visible spark may cross. "absatz": the box of the element as a whole (its full width,
- * not only its text); "zeilen": its text lines (the glyph boxes of its words, joined per line; the white space beside
- * a short line is free); "element": the box of every matching element. Selectors are matched inside the hero.
- */
-type Ziel = { name: string; selector: string; art: 'absatz' | 'zeilen' | 'element' };
-
-/** Mobile widths: the graphic sits in the heading, so everything below it is kept clear as a whole box. */
-const ZIELE_MOBIL: Ziel[] = [
-  { name: 'the subheading', selector: '.hero-unter', art: 'absatz' },
-  { name: 'the intro', selector: '.hero-lead', art: 'absatz' },
-  { name: 'the buttons', selector: '.hero-knoepfe', art: 'absatz' },
-];
-
-/** Wide screens: the graphic sits beside and behind the text block, so the text lines and the buttons count. */
-const ZIELE_DESKTOP: Ziel[] = [
-  { name: 'the subheading', selector: '.hero-unter', art: 'zeilen' },
-  { name: 'the intro', selector: '.hero-lead', art: 'zeilen' },
-  { name: 'a button', selector: 'a.knopf', art: 'element' },
-];
-
-/** One period of every spark, measured against the heading, the text below it, the graphic and the hero as rendered. */
-type Flug = {
-  /** Text lines of the heading, top to bottom: the glyph boxes (Range.getClientRects) of its words, joined per line. */
-  zeilen: Kasten[];
-  ueberschrift: Kasten;
-  /** The boxes of every Ziel, by name. */
-  ziele: Record<string, Kasten[]>;
-  grafik: Kasten;
-  hero: Kasten;
-  /** Rendered sparks and how many of their samples were visible. */
-  funken: number;
-  sichtbareProben: number;
-  /** A visible spark, tail included, overlapping a text line of the heading. */
-  kreuzungen: string[];
-  /** A visible spark, tail included, overlapping the text below the heading (see Ziel). */
-  imText: string[];
-  /** A visible spark reaching outside the box of the graphic. */
-  ausserhalb: string[];
-  /** A visible spark reaching outside the hero, which clips it there. */
-  ausserhalbHero: string[];
-  /** The outline mapped with getScreenCTM disagrees with getBoundingClientRect: the measurement is not valid. */
-  messfehler: string[];
-  /** Smallest gap between a visible spark and a text line of the heading, and the text below it. */
-  abstand: { px: number; wo: string };
-  abstandText: { px: number; wo: string };
-  /** The visible sample that reaches highest (smallest top edge of the spark). */
-  hoechste: { oben: number; wo: string };
-};
-
-/**
- * Pauses the spark animations and steps every spark through one period: progress 0 to 0.999 in SCHRITTE steps
- * (a positive delay counts as part of the period). At each step every visible spark is mapped to the screen as a
- * polygon along its outline, tail included, and compared with the text lines of the heading, the text below it (the
- * given Ziele), the graphic box and the hero. Without animations (reduced motion) every step shows the still picture.
- */
-function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
-  return page.locator(GRAFIK).evaluate(
-    (svg, [schritte, sichtbarAb, zielListe]) => {
-      type K = { links: number; oben: number; rechts: number; unten: number };
-      type P = [number, number];
-      const kasten = (r: DOMRect): K => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
-      const px = (n: number) => n.toFixed(1);
-      const zahlen = (k: K) => [k.links, k.oben, k.rechts, k.unten].map(px).join(' ');
-
-      /** Text lines of an element: the glyph boxes of every word (no white space), joined per line. */
-      const zeilenVon = (el: Element): K[] => {
-        const woerter: DOMRect[] = [];
-        const gang = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
-          for (const wort of knoten.data.matchAll(/\S+/g)) {
-            const bereich = document.createRange();
-            bereich.setStart(knoten, wort.index);
-            bereich.setEnd(knoten, wort.index + wort[0].length);
-            for (const r of bereich.getClientRects()) if (r.width > 0 && r.height > 0) woerter.push(r);
-          }
-        }
-        const liste: K[] = [];
-        for (const r of woerter.sort((a, b) => a.top - b.top)) {
-          const zeile = liste.find(
-            (z) => Math.min(z.unten, r.bottom) - Math.max(z.oben, r.top) > 0.5 * Math.min(z.unten - z.oben, r.height),
-          );
-          if (!zeile) liste.push(kasten(r));
-          else {
-            zeile.links = Math.min(zeile.links, r.left);
-            zeile.rechts = Math.max(zeile.rechts, r.right);
-            zeile.oben = Math.min(zeile.oben, r.top);
-            zeile.unten = Math.max(zeile.unten, r.bottom);
-          }
-        }
-        return liste;
-      };
-
-      const heroEl = svg.closest('.hero');
-      const h1 = heroEl?.querySelector('h1');
-      if (!heroEl || !h1) throw new Error('no h1 in the hero');
-      const zeilen = zeilenVon(h1);
-      // The text below the heading, as boxes per Ziel; a Ziel without a box would let the check pass on nothing.
-      const zielKaesten: Record<string, K[]> = {};
-      const textKaesten: { name: string; k: K }[] = [];
-      for (const ziel of zielListe) {
-        const elemente = [...heroEl.querySelectorAll(ziel.selector)];
-        const liste =
-          ziel.art === 'zeilen'
-            ? elemente.flatMap(zeilenVon)
-            : elemente.map((el) => kasten(el.getBoundingClientRect()));
-        const sichtbar = liste.filter((k) => k.rechts > k.links && k.unten > k.oben);
-        if (sichtbar.length === 0) throw new Error(`no box for ${ziel.name} (${ziel.selector}) in the hero`);
-        zielKaesten[ziel.name] = sichtbar;
-        sichtbar.forEach((k, i) =>
-          textKaesten.push({ name: sichtbar.length > 1 ? `${ziel.name} ${i + 1}` : ziel.name, k }),
-        );
-      }
-      const grafik = kasten(svg.getBoundingClientRect());
-      const hero = kasten(heroEl.getBoundingClientRect());
-
-      // Plane geometry: polygon against box.
-      const ecken = (k: K): P[] => [
-        [k.links, k.oben],
-        [k.rechts, k.oben],
-        [k.rechts, k.unten],
-        [k.links, k.unten],
-      ];
-      const drin = ([x, y]: P, k: K) => x >= k.links && x <= k.rechts && y >= k.oben && y <= k.unten;
-      /** Whether the segment touches the box (Liang-Barsky clipping). */
-      const streckeTrifft = ([x0, y0]: P, [x1, y1]: P, k: K) => {
-        let t0 = 0;
-        let t1 = 1;
-        const dx = x1 - x0;
-        const dy = y1 - y0;
-        for (const [p, q] of [
-          [-dx, x0 - k.links],
-          [dx, k.rechts - x0],
-          [-dy, y0 - k.oben],
-          [dy, k.unten - y0],
-        ]) {
-          if (p === 0) {
-            if (q < 0) return false;
-          } else if (p < 0) t0 = Math.max(t0, q / p);
-          else t1 = Math.min(t1, q / p);
-          if (t0 > t1) return false;
-        }
-        return true;
-      };
-      const imVieleck = ([x, y]: P, punkte: P[]) => {
-        let innen = false;
-        for (let i = 0, j = punkte.length - 1; i < punkte.length; j = i++) {
-          const [xi, yi] = punkte[i];
-          const [xj, yj] = punkte[j];
-          if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) innen = !innen;
-        }
-        return innen;
-      };
-      const punktZuKasten = ([x, y]: P, k: K) =>
-        Math.hypot(Math.max(k.links - x, 0, x - k.rechts), Math.max(k.oben - y, 0, y - k.unten));
-      const punktZuStrecke = ([x, y]: P, [x0, y0]: P, [x1, y1]: P) => {
-        const dx = x1 - x0;
-        const dy = y1 - y0;
-        const t = dx || dy ? Math.min(1, Math.max(0, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))) : 0;
-        return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
-      };
-      /** Gap between polygon and box; 0 as soon as they touch or overlap. */
-      const luecke = (punkte: P[], k: K) => {
-        const naechster = (i: number) => punkte[(i + 1) % punkte.length];
-        if (punkte.some((p) => drin(p, k))) return 0;
-        if (punkte.some((p, i) => streckeTrifft(p, naechster(i), k))) return 0;
-        if (ecken(k).some((e) => imVieleck(e, punkte))) return 0;
-        let min = Infinity;
-        for (const [i, p] of punkte.entries()) {
-          min = Math.min(min, punktZuKasten(p, k));
-          for (const e of ecken(k)) min = Math.min(min, punktZuStrecke(e, p, naechster(i)));
-        }
-        return min;
-      };
-      /** Lower bound of the gap between a polygon (given by its hull) and a box. */
-      const grob = (h: K, k: K) =>
-        Math.hypot(
-          Math.max(k.links - h.rechts, 0, h.links - k.rechts),
-          Math.max(k.oben - h.unten, 0, h.oben - k.unten),
-        );
-
-      // Nothing in the graphic may run on its own while the sparks are stepped.
-      for (const a of svg.getAnimations({ subtree: true })) a.pause();
-      for (let e = svg.parentElement; e; e = e.parentElement) for (const a of e.getAnimations()) a.pause();
-
-      // Per rendered spark: its outline in its own coordinates (finely sampled, straight runs reduced to their
-      // ends), its animations (on the spark or a wrapper inside the graphic) and the length of one period.
-      const daten = [...svg.querySelectorAll<SVGGeometryElement>('.funke')]
-        .filter((el) => el.checkVisibility())
-        .map((el) => {
-          const laenge = el.getTotalLength();
-          const roh: P[] = [];
-          for (let i = 0; i < 400; i++) {
-            const q = el.getPointAtLength((laenge * i) / 400);
-            roh.push([q.x, q.y]);
-          }
-          const umriss = roh.filter((p, i) => {
-            const a = roh[(i + roh.length - 1) % roh.length];
-            const b = roh[(i + 1) % roh.length];
-            return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) > 1e-9;
-          });
-          const animationen: Animation[] = [];
-          for (let e: Element | null = el; e && e !== svg; e = e.parentElement) animationen.push(...e.getAnimations());
-          let dauer = 0;
-          let verzug = 0;
-          for (const a of animationen) {
-            dauer = Math.max(dauer, Number(a.effect?.getComputedTiming().duration ?? 0));
-            verzug = Math.max(verzug, a.effect?.getTiming().delay ?? 0);
-          }
-          return { el, name: el.getAttribute('class') ?? '', umriss, animationen, periode: verzug + dauer };
-        });
-      // The opacity of everything around the graphic does not change while the sparks are stepped.
-      let deckRingsum = 1;
-      for (let e = svg.parentElement; e; e = e.parentElement) deckRingsum *= Number(getComputedStyle(e).opacity);
-
-      const flug = {
-        zeilen,
-        ueberschrift: kasten(h1.getBoundingClientRect()),
-        ziele: zielKaesten,
-        grafik,
-        hero,
-        funken: daten.length,
-        sichtbareProben: 0,
-        kreuzungen: [] as string[],
-        imText: [] as string[],
-        ausserhalb: [] as string[],
-        ausserhalbHero: [] as string[],
-        messfehler: [] as string[],
-        abstand: { px: Infinity, wo: '' },
-        abstandText: { px: Infinity, wo: '' },
-        hoechste: { oben: Infinity, wo: '' },
-      };
-      // The first ten findings per list in full, then how many more there were and the most opaque of all.
-      const mehr = new Map<string[], { anzahl: number; deck: number; wo: string }>();
-      const merke = (liste: string[], text: string, deck: number) => {
-        if (liste.length < 10) liste.push(text);
-        const bisher = mehr.get(liste) ?? { anzahl: 0, deck: 0, wo: '' };
-        mehr.set(liste, {
-          anzahl: bisher.anzahl + 1,
-          ...(deck > bisher.deck ? { deck, wo: text } : { deck: bisher.deck, wo: bisher.wo }),
-        });
-      };
-
-      for (let schritt = 0; schritt < schritte; schritt++) {
-        const fortschritt = schritt / schritte;
-        for (const d of daten) for (const a of d.animationen) a.currentTime = fortschritt * d.periode;
-        for (const d of daten) {
-          let deck = deckRingsum;
-          for (let e: Element | null = d.el; e && e !== svg.parentElement; e = e.parentElement) {
-            deck *= Number(getComputedStyle(e).opacity);
-          }
-          if (deck <= sichtbarAb) continue;
-          const fortschrittFunke = d.animationen[0]?.effect?.getComputedTiming().progress;
-          const wo =
-            `${d.name} at ${fortschritt.toFixed(3)} of its period ` +
-            `(animation progress ${fortschrittFunke?.toFixed(3) ?? 'none'}, opacity ${deck.toFixed(3)})`;
-
-          const m = d.el.getScreenCTM();
-          if (!m) throw new Error(`${d.name}: no screen CTM`);
-          const abbilden = ([x, y]: P): P => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
-          const punkte = d.umriss.map(abbilden);
-          const xs = punkte.map((p) => p[0]);
-          const ys = punkte.map((p) => p[1]);
-          const huelle = {
-            links: Math.min(...xs),
-            oben: Math.min(...ys),
-            rechts: Math.max(...xs),
-            unten: Math.max(...ys),
-          };
-          // A spark mapped to (almost) a point is not painted: the graphic has no width (no wedge, large type).
-          if (huelle.rechts - huelle.links < 0.01 && huelle.unten - huelle.oben < 0.01) continue;
-          flug.sichtbareProben++;
-
-          // Control of the mapping: the bounding box mapped the same way must give the browser's client rect.
-          const bb = d.el.getBBox();
-          const bbBild = ecken({ links: bb.x, oben: bb.y, rechts: bb.x + bb.width, unten: bb.y + bb.height }).map(
-            abbilden,
-          );
-          const soll = {
-            links: Math.min(...bbBild.map((p) => p[0])),
-            oben: Math.min(...bbBild.map((p) => p[1])),
-            rechts: Math.max(...bbBild.map((p) => p[0])),
-            unten: Math.max(...bbBild.map((p) => p[1])),
-          };
-          const ist = kasten(d.el.getBoundingClientRect());
-          if ((['links', 'oben', 'rechts', 'unten'] as const).some((s) => Math.abs(soll[s] - ist[s]) > 0.5)) {
-            merke(flug.messfehler, `${wo}: mapped ${zahlen(soll)}, client rect ${zahlen(ist)}`, deck);
-          }
-
-          for (const [i, z] of zeilen.entries()) {
-            // The gap to the hull is a lower bound; the exact gap only matters when that is below the smallest so far.
-            const untergrenze = grob(huelle, z);
-            if (untergrenze > 0 && untergrenze >= flug.abstand.px) continue;
-            const genau = luecke(punkte, z);
-            if (genau === 0) merke(flug.kreuzungen, `${wo} overlaps line ${i + 1} (${zahlen(z)})`, deck);
-            if (genau < flug.abstand.px) flug.abstand = { px: genau, wo: `${wo}, line ${i + 1}` };
-          }
-
-          for (const { name, k } of textKaesten) {
-            const untergrenze = grob(huelle, k);
-            if (untergrenze > 0 && untergrenze >= flug.abstandText.px) continue;
-            const genau = luecke(punkte, k);
-            if (genau === 0) merke(flug.imText, `${wo} overlaps ${name} (${zahlen(k)})`, deck);
-            if (genau < flug.abstandText.px) flug.abstandText = { px: genau, wo: `${wo}, ${name}` };
-          }
-
-          const raus = Math.max(
-            grafik.links - huelle.links,
-            grafik.oben - huelle.oben,
-            huelle.rechts - grafik.rechts,
-            huelle.unten - grafik.unten,
-          );
-          if (raus > 0.01)
-            merke(flug.ausserhalb, `${wo} reaches ${px(raus)} px out of the graphic (${zahlen(huelle)})`, deck);
-
-          const rausHero = Math.max(
-            hero.links - huelle.links,
-            hero.oben - huelle.oben,
-            huelle.rechts - hero.rechts,
-            huelle.unten - hero.unten,
-          );
-          if (rausHero > 0.01)
-            merke(flug.ausserhalbHero, `${wo} reaches ${px(rausHero)} px out of the hero (${zahlen(huelle)})`, deck);
-
-          if (huelle.oben < flug.hoechste.oben) flug.hoechste = { oben: huelle.oben, wo };
-        }
-      }
-      for (const [liste, { anzahl, wo }] of mehr) {
-        if (anzahl > liste.length) liste.push(`... ${anzahl} samples in all, the most opaque: ${wo}`);
-      }
-      return flug;
-    },
-    [SCHRITTE, SICHTBAR_AB, ziele] as const,
-  );
-}
-
-/** The fonts the browser actually used for the heading text (Chromium DevTools protocol). */
-async function schriftDerUeberschrift(page: Page): Promise<string> {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('DOM.enable');
-  await cdp.send('CSS.enable');
-  const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
-  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.hero h1, .hero h1 *' });
-  const namen = new Set<string>();
-  for (const nodeId of nodeIds) {
-    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
-    for (const f of fonts) namen.add(`${f.familyName} (${f.postScriptName})`);
-  }
-  await cdp.detach();
-  return [...namen].join(', ') || 'unknown';
-}
-
-/**
- * Measures one period of every spark on the page as it is (see vermessen) and the font of the heading, notes the
- * closest calls, and makes sure there was something to measure.
- */
-async function fliegen(page: Page, ziele: Ziel[], info: TestInfo): Promise<Flug & { schrift: string }> {
-  const schrift = await schriftDerUeberschrift(page);
-  const flug = await vermessen(page, ziele);
-  const ersteZeile = flug.zeilen[0];
-  info.annotations.push(
-    { type: 'font of the heading', description: schrift },
-    { type: 'smallest gap to a heading line', description: `${flug.abstand.px.toFixed(2)} px, ${flug.abstand.wo}` },
-    {
-      type: 'smallest gap to the text below the heading',
-      description: `${flug.abstandText.px.toFixed(2)} px, ${flug.abstandText.wo}`,
-    },
-    {
-      type: 'highest visible spark',
-      description:
-        `top ${flug.hoechste.oben.toFixed(1)} px, first line ${ersteZeile?.oben.toFixed(1)} to ` +
-        `${ersteZeile?.unten.toFixed(1)} px, ${flug.hoechste.wo}`,
-    },
-  );
-  // Without these the checks below would pass on nothing.
-  const lage = `font ${schrift}; heading ${JSON.stringify(flug.ueberschrift)}; lines ${JSON.stringify(flug.zeilen)}`;
-  expect(flug.messfehler, `screen geometry of the sparks is not reliable; ${lage}`).toEqual([]);
-  expect(flug.zeilen.length, `text lines of the heading; ${lage}`).toBeGreaterThan(0);
-  expect(flug.funken, 'rendered sparks').toBeGreaterThan(0);
-  expect(flug.sichtbareProben, 'visible spark samples').toBeGreaterThan(0);
-  return { ...flug, schrift };
-}
-
 /** Opens the start page at a mobile width and measures one period of every spark (and the font of the heading). */
 async function mobilerFlug(page: Page, breite: number, info: TestInfo): Promise<Flug & { schrift: string }> {
   await startseite(page, 'no-preference', breite);
   return fliegen(page, ZIELE_MOBIL, info);
 }
 
-test.describe('Hero sparks on mobile widths, every spark stepped through its whole flight', () => {
+// One flight per width, measured once, and four checks on it (each its own soft expectation, so every one that fails
+// is reported, with the width in its message).
+test.describe('Hero sparks on mobile widths, every spark stepped through its whole flight', DE_PROJEKT, () => {
   for (const breite of MOBIL) {
-    test(`no visible spark crosses a text line of the heading at ${breite} px width`, async ({ page }, info) => {
-      const flug = await mobilerFlug(page, breite, info);
-      expect(flug.kreuzungen, `font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
-    });
-
-    test(`no visible spark crosses the subheading, the intro or the buttons at ${breite} px width`, async ({
+    test(`no visible spark crosses a text line of the heading, crosses the subheading, the intro or the buttons, or leaves the graphic box, and one rises above the middle of the first heading line, at ${breite} px width`, async ({
       page,
     }, info) => {
       const flug = await mobilerFlug(page, breite, info);
-      expect(flug.imText, `font ${flug.schrift}; text below the heading ${JSON.stringify(flug.ziele)}`).toEqual([]);
-    });
-
-    test(`no visible spark leaves the graphic box at ${breite} px width`, async ({ page }, info) => {
-      const flug = await mobilerFlug(page, breite, info);
-      expect(flug.ausserhalb, `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
-    });
-
-    test(`a visible spark rises above the middle of the first heading line at ${breite} px width`, async ({
-      page,
-    }, info) => {
-      const flug = await mobilerFlug(page, breite, info);
+      expect
+        .soft(
+          flug.kreuzungen,
+          `${breite} px: crosses a text line of the heading; font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`,
+        )
+        .toEqual([]);
+      expect
+        .soft(
+          flug.imText,
+          `${breite} px: crosses the subheading, the intro or the buttons; font ${flug.schrift}; text below the heading ${JSON.stringify(flug.ziele)}`,
+        )
+        .toEqual([]);
+      expect
+        .soft(
+          flug.ausserhalb,
+          `${breite} px: leaves the graphic box; font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`,
+        )
+        .toEqual([]);
       // Up to the height of the heading: the graphic sits inside the heading, so being above its bottom edge says
       // nothing. Some part of a visible spark, at some point of its flight, is higher than the middle of line 1.
       const ersteZeile = flug.zeilen[0];
-      expect(
-        flug.hoechste.oben,
-        `font ${flug.schrift}; highest visible spark: ${flug.hoechste.wo}; first line ${JSON.stringify(ersteZeile)}`,
-      ).toBeLessThan((ersteZeile.oben + ersteZeile.unten) / 2);
+      expect
+        .soft(
+          flug.hoechste.oben,
+          `${breite} px: rises above the middle of the first heading line; font ${flug.schrift}; highest visible spark: ${flug.hoechste.wo}; first line ${JSON.stringify(ersteZeile)}`,
+        )
+        .toBeLessThan((ersteZeile.oben + ersteZeile.unten) / 2);
     });
   }
 });
@@ -835,7 +420,7 @@ function keil(page: Page) {
 }
 
 for (const v of VERGROESSERUNGEN) {
-  test.describe(`Hero sparks on mobile widths with ${v.name}`, () => {
+  test.describe(`Hero sparks on mobile widths with ${v.name}`, DE_PROJEKT, () => {
     for (const breite of MOBIL_KURZ) {
       test(`no visible spark crosses the text or leaves the graphic at ${breite} px width`, async ({ page }, info) => {
         await startseite(page, 'no-preference', breite, v);
@@ -859,14 +444,7 @@ for (const v of VERGROESSERUNGEN) {
   });
 }
 
-/**
- * Fonts the heading falls back to on other systems (the font list of the page is system-ui, then Roboto, Noto Sans,
- * Helvetica Neue, Arial; on Linux system-ui and sans-serif are often DejaVu Sans, Arial is Liberation Sans) plus Inter
- * (system-ui on the machine these tests were written on). Each is forced on the heading where it is installed.
- */
-const RUECKFALL = ['DejaVu Sans', 'Liberation Sans', 'Roboto', 'Noto Sans', 'Inter'];
-
-test.describe('Hero sparks on mobile widths with each fallback font forced on the heading', () => {
+test.describe('Hero sparks on mobile widths with each fallback font forced on the heading', DE_PROJEKT, () => {
   for (const schrift of RUECKFALL) {
     test(`in ${schrift} no visible spark crosses the text or leaves the graphic`, async ({ page }, info) => {
       test.setTimeout(120_000);
@@ -888,80 +466,60 @@ test.describe('Hero sparks on mobile widths with each fallback font forced on th
   }
 });
 
-/** The lowest edge of the buttons of the hero (the bottom of the text block), in viewport pixels. */
-const knopfUnten = (flug: Flug) => Math.max(...flug.ziele['a button'].map((k) => k.unten));
-
 // Wide screens: the graphic sits beside and behind the text block (z-index -1, see global.css). Its place follows the
 // bottom of the hero, so a change in the height of the text above moves it against the heading. Moving (every spark
 // stepped through one period) and still (reduced motion), no visible spark may cross the text or be cut off.
-test.describe('Hero sparks on wide screens, every spark stepped through its whole flight', () => {
+// One flight per width and motion preference, measured once, and every check on it as its own soft expectation.
+test.describe('Hero sparks on wide screens, every spark stepped through its whole flight', DE_PROJEKT, () => {
   for (const bewegung of ['no-preference', 'reduce'] as const) {
     for (const breite of DESKTOP_FLUG) {
-      // Acceptance A9: the graphic sits beside or behind the text block as before. On origin/main the visible sparks
-      // reached from below the buttons up to the heading (at 1280 px from 167 to 679 px, buttons ending at 635 px;
-      // at 641 px from 365 to 637 px, buttons ending at 598 px). A spark cloud only below the buttons does not sit
-      // beside or behind the text block. Checked at every wide width of the flight checks, so a range of widths
-      // where the sparks only sit below the buttons shows up as a whole.
-      test(`the visible sparks sit beside or behind the text block, as before, at ${breite} px width (${bewegung})`, async ({
+      test(`the visible sparks sit beside or behind the text block, as before, cross no text line of the heading, the subheading or the intro, and no button, and none is cut off by the edge of the hero or of the graphic, at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
         await startseite(page, bewegung, breite);
         const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        expect(
-          flug.hoechste.oben,
-          `highest visible spark: ${flug.hoechste.wo}; buttons end at ${knopfUnten(flug).toFixed(1)} px; ` +
-            `heading ${JSON.stringify(flug.ueberschrift)}; graphic ${JSON.stringify(flug.grafik)}`,
-        ).toBeLessThan(knopfUnten(flug));
-      });
-    }
-
-    for (const breite of DESKTOP_FLUG) {
-      test(`no visible spark crosses a text line of the heading at ${breite} px width (${bewegung})`, async ({
-        page,
-      }, info) => {
-        await startseite(page, bewegung, breite);
-        const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        expect(
-          flug.kreuzungen,
-          `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; lines ${JSON.stringify(flug.zeilen)}`,
-        ).toEqual([]);
-      });
-
-      test(`no visible spark crosses a text line of the subheading or the intro, or a button at ${breite} px width (${bewegung})`, async ({
-        page,
-      }, info) => {
-        await startseite(page, bewegung, breite);
-        const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        expect(
-          flug.imText,
-          `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; text below ${JSON.stringify(flug.ziele)}`,
-        ).toEqual([]);
-      });
-
-      test(`no visible spark is cut off by the edge of the hero or of the graphic at ${breite} px width (${bewegung})`, async ({
-        page,
-      }, info) => {
-        await startseite(page, bewegung, breite);
-        const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        const vorsatz = `${breite} px (${bewegung})`;
+        // Acceptance A9: the graphic sits beside or behind the text block as before. On origin/main the visible sparks
+        // reached from below the buttons up to the heading (at 1280 px from 167 to 679 px, buttons ending at 635 px;
+        // at 641 px from 365 to 637 px, buttons ending at 598 px). A spark cloud only below the buttons does not sit
+        // beside or behind the text block. Checked at every wide width of the flight checks, so a range of widths
+        // where the sparks only sit below the buttons shows up as a whole.
         expect
-          .soft(flug.ausserhalbHero, `hero ${JSON.stringify(flug.hero)}, graphic ${JSON.stringify(flug.grafik)}`)
+          .soft(
+            flug.hoechste.oben,
+            `${vorsatz}: sits beside or behind the text block; highest visible spark: ${flug.hoechste.wo}; ` +
+              `buttons end at ${knopfUnten(flug).toFixed(1)} px; ` +
+              `heading ${JSON.stringify(flug.ueberschrift)}; graphic ${JSON.stringify(flug.grafik)}`,
+          )
+          .toBeLessThan(knopfUnten(flug));
+        expect
+          .soft(
+            flug.kreuzungen,
+            `${vorsatz}: crosses a text line of the heading; font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; lines ${JSON.stringify(flug.zeilen)}`,
+          )
           .toEqual([]);
-        expect(flug.ausserhalb, `graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
+        expect
+          .soft(
+            flug.imText,
+            `${vorsatz}: crosses a text line of the subheading or the intro, or a button; font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; text below ${JSON.stringify(flug.ziele)}`,
+          )
+          .toEqual([]);
+        expect
+          .soft(
+            flug.ausserhalbHero,
+            `${vorsatz}: cut off by the edge of the hero; hero ${JSON.stringify(flug.hero)}, graphic ${JSON.stringify(flug.grafik)}`,
+          )
+          .toEqual([]);
+        expect
+          .soft(
+            flug.ausserhalb,
+            `${vorsatz}: cut off by the edge of the graphic; graphic ${JSON.stringify(flug.grafik)}`,
+          )
+          .toEqual([]);
       });
     }
   }
 });
-
-/**
- * Widths at which the hero has its wide-screen layout with larger type. With the browser font size of 24 px, 40rem is
- * 960 px, so only wider viewports count (961 px is the first); with a root font size of 150 % media queries keep 16 px
- * per rem. With either, the hero has 25.5 px type. It is 37.5em wide at 956.25 px and 56em wide at 1428 px, where the
- * placement of the sparks switches (see global.css): both sides of each are checked, and a common laptop width.
- */
-const DESKTOP_GROSS: Record<string, number[]> = {
-  'browser font size 24 px': [961, 1024, 1280, 1366, 1427, 1428, 1920],
-  'root font size 150 %': [641, 956, 957, 1024, 1280, 1366, 1427, 1428, 1920],
-};
 
 /** Control for larger type on wide screens: the type is larger, and the hero has its wide-screen layout. */
 async function grossUndBreit(page: Page) {
@@ -975,36 +533,33 @@ async function grossUndBreit(page: Page) {
 }
 
 for (const v of VERGROESSERUNGEN) {
-  test.describe(`Hero sparks on wide screens with ${v.name}`, () => {
-    // Acceptance A9 with larger type: as before, the flying sparks sit beside or behind the text block, some of them
-    // above the bottom of the buttons. On origin/main they reached 209 to 556 px above it, at every width listed here
-    // (both ways of larger type, measured like below). The still picture is not checked here: on origin/main it ended
-    // 2 px below the buttons at 641 px with a root font size of 150 % and only 4 to 84 px above them elsewhere.
-    for (const breite of DESKTOP_GROSS[v.name]) {
-      test(`the flying sparks sit beside or behind the text block, as before, at ${breite} px width`, async ({
-        page,
-      }, info) => {
-        await startseite(page, 'no-preference', breite, v);
-        await grossUndBreit(page);
-        const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        expect(
-          flug.hoechste.oben,
-          `highest visible spark: ${flug.hoechste.wo}; buttons end at ${knopfUnten(flug).toFixed(1)} px; ` +
-            `heading ${JSON.stringify(flug.ueberschrift)}; graphic ${JSON.stringify(flug.grafik)}`,
-        ).toBeLessThan(knopfUnten(flug));
-      });
-    }
-
+  // One flight per width and motion preference, measured once, and every check on it as its own soft expectation.
+  test.describe(`Hero sparks on wide screens with ${v.name}`, DE_PROJEKT, () => {
     for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
       (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
     )) {
-      test(`no visible spark crosses the text or is cut off at ${breite} px width (${bewegung})`, async ({
+      test(`no visible spark crosses the text or is cut off${bewegung === 'no-preference' ? ', and the flying sparks sit beside or behind the text block, as before,' : ''} at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
         await startseite(page, bewegung, breite, v);
         await grossUndBreit(page);
         const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        const text = `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
+        const text = `${breite} px (${bewegung}); font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
+        // Acceptance A9 with larger type: as before, the flying sparks sit beside or behind the text block, some of
+        // them above the bottom of the buttons. On origin/main they reached 209 to 556 px above it, at every width
+        // listed here (both ways of larger type, measured like below). The still picture is not checked here: on
+        // origin/main it ended 2 px below the buttons at 641 px with a root font size of 150 % and only 4 to 84 px
+        // above them elsewhere.
+        if (bewegung === 'no-preference') {
+          expect
+            .soft(
+              flug.hoechste.oben,
+              `${breite} px: the flying sparks sit beside or behind the text block; highest visible spark: ${flug.hoechste.wo}; ` +
+                `buttons end at ${knopfUnten(flug).toFixed(1)} px; ` +
+                `heading ${JSON.stringify(flug.ueberschrift)}; graphic ${JSON.stringify(flug.grafik)}`,
+            )
+            .toBeLessThan(knopfUnten(flug));
+        }
         expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
         expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
         expect.soft(flug.ausserhalbHero, text).toEqual([]);
@@ -1014,77 +569,9 @@ for (const v of VERGROESSERUNGEN) {
   });
 }
 
-/** Every text of the hero: heading, subheading, intro and buttons. */
-const HERO_TEXTE = ['.hero h1 .hero-wortlaut', '.hero h1 .hero-akzent', '.hero-unter', '.hero-lead', KNOEPFE];
-
-/** The fonts the browser actually used for every text of the hero (by default heading, subheading, intro and buttons). */
-async function schriftenDesTexts(page: Page, selektoren: string[] = HERO_TEXTE): Promise<string[]> {
-  const cdp = await page.context().newCDPSession(page);
-  try {
-    await cdp.send('DOM.enable');
-    await cdp.send('CSS.enable');
-    const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
-    const namen = new Set<string>();
-    for (const selector of selektoren) {
-      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
-      if (nodeIds.length === 0) throw new Error(`nothing matches ${selector}`);
-      for (const nodeId of nodeIds) {
-        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
-        for (const f of fonts) namen.add(`${f.familyName} (${f.postScriptName})`);
-      }
-    }
-    return [...namen];
-  } finally {
-    await cdp.detach();
-  }
-}
-
-/**
- * Wide screens in other fonts. The sparks fly beside the buttons and below the intro, and how far a line of the intro
- * or of the heading reaches to the right depends on the font the system draws it with (the page asks for system-ui
- * first). So each fallback font is forced on all text of the hero at once, the buttons included, on both sides of the
- * switch of the spark placement, inside the range below it (768 and 860 px, where the sparks rise highest beside the
- * buttons) and at common desktop widths, moving and still.
- */
-const DESKTOP_SCHRIFT = [641, 768, 860, 951, 952, 1024, 1280, 1920];
-
-test.describe('Hero sparks on wide screens with each fallback font forced on the hero text', () => {
-  for (const schrift of RUECKFALL) {
-    for (const bewegung of ['no-preference', 'reduce'] as const) {
-      test(`in ${schrift} no visible spark crosses the text or is cut off (${bewegung})`, async ({ page }, info) => {
-        test.setTimeout(180_000);
-        for (const breite of DESKTOP_SCHRIFT) {
-          await test.step(`${breite} px width`, async () => {
-            await startseite(page, bewegung, breite);
-            await page.addStyleTag({
-              content: `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`,
-            });
-            await page.evaluate(async () => {
-              await document.fonts.ready;
-              document.body.getBoundingClientRect();
-              await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
-            });
-            const benutzt = await schriftenDesTexts(page);
-            test.skip(
-              !benutzt.every((f) => f.startsWith(`${schrift} `)),
-              `${schrift} is not installed (${benutzt.join(', ')})`,
-            );
-            const flug = await fliegen(page, ZIELE_DESKTOP, info);
-            const text = `${breite} px; graphic ${JSON.stringify(flug.grafik)}`;
-            expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
-            expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
-            expect.soft(flug.ausserhalbHero, `${text}; hero ${JSON.stringify(flug.hero)}`).toEqual([]);
-            expect.soft(flug.ausserhalb, text).toEqual([]);
-          });
-        }
-      });
-    }
-  }
-});
-
 // Room for the sparks below the buttons only makes sense where sparks are shown. Without them the hero ends below
 // the buttons with its own padding (--space-7 and the slant), no empty band in between.
-test.describe('Hero without sparks keeps no room for them below the buttons', () => {
+test.describe('Hero without sparks keeps no room for them below the buttons', DE_PROJEKT, () => {
   const faelle: { name: string; breite: number; bewegung: Bewegung; farben?: 'active' }[] = [
     ...MOBIL_KURZ.flatMap((breite) =>
       (['no-preference', 'reduce'] as const).map((bewegung) => ({
@@ -1101,7 +588,7 @@ test.describe('Hero without sparks keeps no room for them below the buttons', ()
       farben: 'active' as const,
     })),
     // The still picture of a hero below 56em keeps its own room below the buttons (see global.css).
-    ...[641, 951].map((breite) => ({
+    ...FARBEN_STILL.map((breite) => ({
       name: `${breite} px with forced colours (reduce)`,
       breite,
       bewegung: 'reduce' as const,
@@ -1281,47 +768,7 @@ for (const seite of GEMALT) {
 // below its text for the sparks (global.css, "Hero without buttons"), so no visible spark is beside or behind a line of
 // text: moving or still, all of them stay below the intro.
 
-/** Opens the English start page, as startseite does the German one. */
-function englisch(page: Page, bewegung: Bewegung, breite?: number, groesser?: Groesser, schrift?: string) {
-  return startseite(page, bewegung, breite, groesser, schrift, EN);
-}
-
-/** Control: the page is the English one, and its hero has no buttons, which the checks below are about. */
-async function ohneKnoepfe(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(/^en(?:-|$)/);
-  await expect(page.locator('.hero .hero-knoepfe'), 'buttons in the English hero').toHaveCount(0);
-  await expect(page.locator(KNOEPFE), 'buttons in the English hero').toHaveCount(0);
-}
-
-/** Text below the heading of a hero without buttons, as whole boxes (on wide screens the sparks stay below it). */
-const ZIELE_OHNE_KNOEPFE: Ziel[] = [
-  { name: 'the subheading', selector: '.hero-unter', art: 'absatz' },
-  { name: 'the intro', selector: '.hero-lead', art: 'absatz' },
-];
-
-/** Every text of a hero without buttons. */
-const HERO_TEXTE_OHNE_KNOEPFE = HERO_TEXTE.filter((t) => t !== KNOEPFE);
-
-/** The lowest edge of the text of a hero without buttons: the bottom of the intro, in viewport pixels. */
-const introUnten = (flug: Flug) => Math.max(...flug.ziele['the intro'].map((k) => k.unten));
-
-/** Checks one period of every spark of the English hero on a wide screen: no text crossed, nothing cut off, below the intro. */
-function breitOhneKnoepfe(flug: Flug & { schrift: string }, vorsatz = '') {
-  const text = `${vorsatz}font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
-  expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
-  expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
-  expect.soft(flug.ausserhalbHero, text).toEqual([]);
-  expect.soft(flug.ausserhalb, text).toEqual([]);
-  // Nothing of a visible spark, at no point of its flight, beside or behind a line of text: it stays below the intro.
-  expect
-    .soft(
-      flug.hoechste.oben,
-      `${text}; highest visible spark: ${flug.hoechste.wo}; the intro ends at ${introUnten(flug).toFixed(1)} px`,
-    )
-    .toBeGreaterThanOrEqual(introUnten(flug));
-}
-
-test.describe('English start page: hero sparks as on the German one', () => {
+test.describe('English start page: hero sparks as on the German one', EN_PROJEKT, () => {
   for (const { breite, anzahl } of ANZAHL) {
     test(`shows ${anzahl} sparks at ${breite} px width`, async ({ page }) => {
       await englisch(page, 'no-preference', breite);
@@ -1356,30 +803,34 @@ test.describe('English start page: hero sparks as on the German one', () => {
   }
 });
 
-test.describe('English start page: hero sparks on mobile widths, every spark stepped through its whole flight', () => {
-  for (const breite of MOBIL) {
-    test(`no visible spark crosses the heading, the subheading or the intro, or leaves the graphic, at ${breite} px width`, async ({
-      page,
-    }, info) => {
-      await englisch(page, 'no-preference', breite);
-      await ohneKnoepfe(page);
-      const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
-      const text = `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`;
-      expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
-      expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
-      expect.soft(flug.ausserhalb, text).toEqual([]);
-      // As on the German page, a visible spark rises above the middle of the first line of the heading.
-      const ersteZeile = flug.zeilen[0];
-      expect(
-        flug.hoechste.oben,
-        `${text}; highest visible spark: ${flug.hoechste.wo}; first line ${JSON.stringify(ersteZeile)}`,
-      ).toBeLessThan((ersteZeile.oben + ersteZeile.unten) / 2);
-    });
-  }
-});
+test.describe(
+  'English start page: hero sparks on mobile widths, every spark stepped through its whole flight',
+  EN_PROJEKT,
+  () => {
+    for (const breite of MOBIL) {
+      test(`no visible spark crosses the heading, the subheading or the intro, or leaves the graphic, at ${breite} px width`, async ({
+        page,
+      }, info) => {
+        await englisch(page, 'no-preference', breite);
+        await ohneKnoepfe(page);
+        const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
+        const text = `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`;
+        expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+        expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+        expect.soft(flug.ausserhalb, text).toEqual([]);
+        // As on the German page, a visible spark rises above the middle of the first line of the heading.
+        const ersteZeile = flug.zeilen[0];
+        expect(
+          flug.hoechste.oben,
+          `${text}; highest visible spark: ${flug.hoechste.wo}; first line ${JSON.stringify(ersteZeile)}`,
+        ).toBeLessThan((ersteZeile.oben + ersteZeile.unten) / 2);
+      });
+    }
+  },
+);
 
 for (const v of VERGROESSERUNGEN) {
-  test.describe(`English start page: hero sparks on mobile widths with ${v.name}`, () => {
+  test.describe(`English start page: hero sparks on mobile widths with ${v.name}`, EN_PROJEKT, () => {
     for (const breite of MOBIL_KURZ) {
       test(`no visible spark crosses the text or leaves the graphic at ${breite} px width`, async ({ page }, info) => {
         await englisch(page, 'no-preference', breite, v);
@@ -1412,45 +863,26 @@ for (const v of VERGROESSERUNGEN) {
   });
 }
 
-test.describe('English start page: hero sparks on mobile widths with each fallback font forced on the heading', () => {
-  for (const schrift of RUECKFALL) {
-    test(`in ${schrift} no visible spark crosses the text or leaves the graphic`, async ({ page }, info) => {
-      test.setTimeout(120_000);
-      for (const breite of MOBIL_KURZ) {
-        await test.step(`${breite} px width`, async () => {
-          await englisch(page, 'no-preference', breite, undefined, schrift);
+test.describe(
+  'English start page: hero sparks on wide screens, every spark stepped through its whole flight',
+  EN_PROJEKT,
+  () => {
+    for (const bewegung of ['no-preference', 'reduce'] as const) {
+      for (const breite of DESKTOP_FLUG) {
+        test(`the visible sparks stay below the intro, cross no text and are not cut off at ${breite} px width (${bewegung})`, async ({
+          page,
+        }, info) => {
+          await englisch(page, bewegung, breite);
           await ohneKnoepfe(page);
-          const benutzt = await schriftDerUeberschrift(page);
-          test.skip(
-            !benutzt.split(', ').every((f) => f.startsWith(`${schrift} `)),
-            `${schrift} is not installed (${benutzt})`,
-          );
-          const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
-          expect.soft(flug.kreuzungen, `${breite} px; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
-          expect.soft(flug.imText, `${breite} px; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
-          expect.soft(flug.ausserhalb, `${breite} px; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
+          breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info));
         });
       }
-    });
-  }
-});
-
-test.describe('English start page: hero sparks on wide screens, every spark stepped through its whole flight', () => {
-  for (const bewegung of ['no-preference', 'reduce'] as const) {
-    for (const breite of DESKTOP_FLUG) {
-      test(`the visible sparks stay below the intro, cross no text and are not cut off at ${breite} px width (${bewegung})`, async ({
-        page,
-      }, info) => {
-        await englisch(page, bewegung, breite);
-        await ohneKnoepfe(page);
-        breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info));
-      });
     }
-  }
-});
+  },
+);
 
 for (const v of VERGROESSERUNGEN) {
-  test.describe(`English start page: hero sparks on wide screens with ${v.name}`, () => {
+  test.describe(`English start page: hero sparks on wide screens with ${v.name}`, EN_PROJEKT, () => {
     for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
       (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
     )) {
@@ -1466,41 +898,9 @@ for (const v of VERGROESSERUNGEN) {
   });
 }
 
-test.describe('English start page: hero sparks on wide screens with each fallback font forced on the hero text', () => {
-  for (const schrift of RUECKFALL) {
-    for (const bewegung of ['no-preference', 'reduce'] as const) {
-      test(`in ${schrift} the visible sparks stay below the intro, cross no text and are not cut off (${bewegung})`, async ({
-        page,
-      }, info) => {
-        test.setTimeout(180_000);
-        for (const breite of DESKTOP_SCHRIFT) {
-          await test.step(`${breite} px width`, async () => {
-            await englisch(page, bewegung, breite);
-            await ohneKnoepfe(page);
-            await page.addStyleTag({
-              content: `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`,
-            });
-            await page.evaluate(async () => {
-              await document.fonts.ready;
-              document.body.getBoundingClientRect();
-              await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
-            });
-            const benutzt = await schriftenDesTexts(page, HERO_TEXTE_OHNE_KNOEPFE);
-            test.skip(
-              !benutzt.every((f) => f.startsWith(`${schrift} `)),
-              `${schrift} is not installed (${benutzt.join(', ')})`,
-            );
-            breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info), `${breite} px; `);
-          });
-        }
-      });
-    }
-  }
-});
-
 // As on the German page: where no spark is shown, the hero ends below its text with its own padding (--space-7 and
 // the slant), no empty band where the sparks would be. Without buttons the text ends with the intro.
-test.describe('English start page: hero without sparks keeps no room for them below the intro', () => {
+test.describe('English start page: hero without sparks keeps no room for them below the intro', EN_PROJEKT, () => {
   const faelle: { name: string; breite: number; bewegung: Bewegung; farben?: 'active' }[] = [
     ...MOBIL_KURZ.flatMap((breite) =>
       (['no-preference', 'reduce'] as const).map((bewegung) => ({
@@ -1516,7 +916,7 @@ test.describe('English start page: hero without sparks keeps no room for them be
       bewegung: 'no-preference' as const,
       farben: 'active' as const,
     })),
-    ...[641, 951].map((breite) => ({
+    ...FARBEN_STILL.map((breite) => ({
       name: `${breite} px with forced colours (reduce)`,
       breite,
       bewegung: 'reduce' as const,

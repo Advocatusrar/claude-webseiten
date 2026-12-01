@@ -6,21 +6,28 @@
 // enough to keep the spark wedge beside the heading, so the widest word (German "vergleichen,", English "compare,") has
 // to fit beside it.
 import { expect, test, type Page } from '@playwright/test';
+import { MOBIL_KURZ as BREITEN } from './hero-breiten';
 import { STARTSEITEN } from './hilfen';
+import { EIN_PROJEKT } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
-
-const BREITEN = [320, 360, 390, 640];
 
 /** Both start pages and the wording of their heading. */
 const FASSUNGEN = [
   {
     name: 'German',
+    sprache: 'de',
     pfad: STARTSEITEN.de,
     lang: /^de(?:-|$)/,
     ueberschrift: 'Feuerstahl vergleichen, auswählen, verbessern',
   },
-  { name: 'English', pfad: STARTSEITEN.en, lang: /^en(?:-|$)/, ueberschrift: 'Ferro rods: compare, choose, improve' },
-];
+  {
+    name: 'English',
+    sprache: 'en',
+    pfad: STARTSEITEN.en,
+    lang: /^en(?:-|$)/,
+    ueberschrift: 'Ferro rods: compare, choose, improve',
+  },
+] as const;
 
 /** Words of the heading (glyph boxes) that reach outside the heading, the hero or the viewport. */
 function abgeschnitten(page: Page) {
@@ -62,7 +69,8 @@ function abgeschnitten(page: Page) {
 
 for (const f of FASSUNGEN) {
   for (const v of VERGROESSERUNGEN) {
-    test.describe(`${f.name} start page heading with ${v.name}`, () => {
+    // These checks set the width and the type size themselves and run in one project (projekte.ts).
+    test.describe(`${f.name} start page heading with ${v.name}`, EIN_PROJEKT[f.sprache], () => {
       for (const breite of BREITEN) {
         test(`no word of the heading is cut off at ${breite} px width`, async ({ page }) => {
           await page.setViewportSize({ width: breite, height: 800 });
