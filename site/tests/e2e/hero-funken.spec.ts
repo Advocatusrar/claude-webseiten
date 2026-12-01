@@ -1283,7 +1283,8 @@ for (const seite of GEMALT) {
 
 // ---------- English start page ----------
 // The same hero and the same sparks, so far without buttons (see hero-wortlaut.spec.ts). On mobile widths the sparks
-// fly in the wedge beside the heading, as on the German page. On wide screens a hero without buttons keeps the room
+// start at the end of the last word ("improve") and fan out over the room beside the lines above it, as on the German
+// page. On wide screens a hero without buttons keeps the room
 // below its text for the sparks (global.css, "Hero without buttons"), so no visible spark is beside or behind a line of
 // text: moving or still, all of them stay below the intro.
 
@@ -1393,13 +1394,14 @@ for (const v of VERGROESSERUNGEN) {
         const lage = await raumFuerFunken(page);
         // Below 19.9375rem the graphic is off (no sparks below 320 px at 16 px per rem, see global.css). With a browser
         // font size of 24 px that is up to 478.5 px, so also at 360 and 390 px, where the English heading, whose widest
-        // word is shorter than the German one, would leave room for a wedge.
+        // word is shorter than the German one, would leave room for the sparks beside its words.
         const aus = await page.evaluate(() => matchMedia('(max-width: 19.9375rem)').matches);
-        info.annotations.push({ type: 'wedge', description: JSON.stringify({ ...lage, aus }) });
+        info.annotations.push({ type: 'room for the sparks', description: JSON.stringify({ ...lage, aus }) });
         expect(lage.wurzel, 'root font size').toBe(24);
         if (aus || lage.ueberschrift <= lage.wort) {
-          // No wedge (the widest word would not fit beside it) or no graphic at all: nothing of it is painted.
-          expect(lage.grafik, 'width of the graphic without a wedge').toBe(0);
+          // No room beside the words (the widest word would not fit beside the float) or no graphic at all: nothing of
+          // it is painted.
+          expect(lage.grafik, 'width of the graphic without room beside the words').toBe(0);
           if (aus) {
             expect(await page.locator(GRAFIK).evaluate((svg) => getComputedStyle(svg).display), 'graphic off').toBe(
               'none',
@@ -1408,7 +1410,7 @@ for (const v of VERGROESSERUNGEN) {
           await ueberschriftOhneFunken(page);
           return;
         }
-        expect(lage.grafik, 'width of the graphic with a wedge').toBeGreaterThan(0);
+        expect(lage.grafik, 'width of the graphic with room beside the words').toBeGreaterThan(0);
         const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
         expect.soft(flug.kreuzungen, `font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
         expect.soft(flug.imText, `font ${flug.schrift}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
