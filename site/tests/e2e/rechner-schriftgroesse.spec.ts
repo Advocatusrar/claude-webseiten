@@ -8,8 +8,27 @@
 // input at every number field and the note for left-handers; and with the unit "g/cm³" (the longest unit in the
 // calculator data) on every slider, also on those that have no unit. From 360 px on, the default font size keeps the
 // look from before: slider, number field and unit in one row.
+//
+// The result tiles of the lifetime calculator (dl.kacheln, each div.kachel with label dt and value dd) stay readable:
+// no value and no label is spread over lines inside a word, with or without a hyphen ("6./4/3/0", "Zün/dun/gen"); a
+// break between two words ("über 100") is fine. Nothing of a tile reaches outside its inner edge, no tile outside
+// the list. Reported bug: with larger type at 320 px every tile was about 46 px wide, and since nothing overflowed the
+// checks above did not notice. While a slider moves the tiles do not jump: at the same width and font size they stand
+// in the same rows as loaded, with the longest results and with the shortest ones, whose texts are the longest
+// ("unter 1" weeks, "unter 0,1" years). From 360 px on the default font size keeps the look from before: an even 2 × 2
+// grid.
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import {
+  berechneLebensdauer,
+  lebensdauerAnzeige,
+  lebensdauerParameter,
+  lebensdauerStandard,
+  type LebensdauerEingabe,
+  type RechnerDaten,
+} from '../../src/lib/rechner';
 import { GROSSE_WURZEL, VERGROESSERUNGEN, type Vergroesserung } from './schriftgroesse';
+import { reihen, umbrueche } from './umbruch';
 
 const BREITEN = [320, 360, 390, 640, 1280];
 
@@ -29,23 +48,35 @@ const SCHRIFTEN: (Vergroesserung & { wurzel: number })[] = [
   ...VERGROESSERUNGEN.map((v) => ({ ...v, wurzel: GROSSE_WURZEL })),
 ];
 
+type Tasten = Record<keyof LebensdauerEingabe, 'Home' | 'End'>;
+
 /** Lifetime calculator: the key that moves each slider to the end giving the longest numbers in the result. */
-const LAENGSTE_ERGEBNISSE: Record<string, 'Home' | 'End'> = {
+const LAENGSTE_ERGEBNISSE: Tasten = {
   laenge_mm: 'End',
   durchmesser_mm: 'End',
   zuege_pro_zuendung: 'Home',
   zuendungen_pro_woche: 'Home',
 };
 
+/** The other end of every slider: the shortest results. */
+const KUERZESTE_ERGEBNISSE = Object.fromEntries(
+  Object.entries(LAENGSTE_ERGEBNISSE).map(([name, taste]) => [name, taste === 'End' ? 'Home' : 'End']),
+) as Tasten;
+
 const LANGE_EINHEIT = 'g/cm³';
 
-async function laengsteTexte(page: Page): Promise<void> {
+/** Moves the sliders of the lifetime calculator to their ends by keyboard. */
+async function reglerAnsEnde(page: Page, tasten: Tasten): Promise<void> {
   const lebensdauer = page.locator('[data-rechner="lebensdauer"]');
-  for (const [name, taste] of Object.entries(LAENGSTE_ERGEBNISSE)) {
+  for (const [name, taste] of Object.entries(tasten)) {
     const regler = lebensdauer.locator(`input[type="range"][data-regler="${name}"]`);
     await regler.press(taste);
     await expect(regler, `slider ${name}`).toHaveValue((await regler.getAttribute(taste === 'End' ? 'max' : 'min'))!);
   }
+}
+
+async function laengsteTexte(page: Page): Promise<void> {
+  await reglerAnsEnde(page, LAENGSTE_ERGEBNISSE);
 
   // Ten times the maximum in every number field gives the longest hint ("Außerhalb des Bereichs. Erlaubt sind ...").
   // Typed without focus, so leaving one field does not replace its hint by the shorter one of the corrected value.
@@ -189,6 +220,171 @@ async function laden(page: Page, schrift: Vergroesserung, breite: number): Promi
   });
 }
 
+/** Labels of the result tiles in the order of the page. */
+const BESCHRIFTUNGEN = ['Züge', 'Zündungen', 'Wochen', 'Jahre'];
+
+const DATEN = JSON.parse(readFileSync(new URL('../../src/data/rechner.json', import.meta.url), 'utf8')) as RechnerDaten;
+
+/**
+ * States of the result tiles: as loaded, and every slider at one of its ends. With the current data the longest
+ * results show "64.490" (the longest word a value can have) three times and "über 100", the shortest ones "unter 1"
+ * and "unter 0,1", the longest texts.
+ */
+const KACHEL_ZUSTAENDE: { name: string; tasten?: Tasten }[] = [
+  { name: 'as loaded' },
+  { name: 'with the longest results', tasten: LAENGSTE_ERGEBNISSE },
+  { name: 'with the shortest results', tasten: KUERZESTE_ERGEBNISSE },
+];
+
+/**
+ * Values of the four tiles with every slider at its default or at the end given by tasten. Only a control that the
+ * state is reached and the tiles show it; the formula is checked by the unit tests (tests/unit/rechner.test.ts).
+ */
+function kachelWerte(tasten?: Tasten): string[] {
+  const regler = DATEN.lebensdauer.regler;
+  const e = lebensdauerStandard(DATEN);
+  for (const [name, taste] of Object.entries(tasten ?? {}) as [keyof LebensdauerEingabe, 'Home' | 'End'][]) {
+    e[name] = taste === 'End' ? regler[name].max : regler[name].min;
+  }
+  const p = lebensdauerParameter(DATEN);
+  const { felder } = lebensdauerAnzeige(e, berechneLebensdauer(e, p), p);
+  return [felder.zuege, felder.zuendungen, felder.wochen, felder.jahre];
+}
+
+/**
+ * The result tiles in the given state: the box of the list, every tile with its inner edge (inside border and
+ * padding), the boxes of label and value, and the breaks inside words of labels and values (umbruch.ts).
+ */
+async function kachelnIn(page: Page, zustand: { name: string; tasten?: Tasten }) {
+  if (zustand.tasten) await reglerAnsEnde(page, zustand.tasten);
+  const liste = page.locator('[data-rechner="lebensdauer"] dl.kacheln');
+  await expect(liste.locator('.kachel dd'), `values ${zustand.name}`).toHaveText(kachelWerte(zustand.tasten));
+  const lage = await liste.evaluate((dl) => {
+    const kasten = (el: Element | undefined) => {
+      const k = el?.getBoundingClientRect();
+      return k ? { left: k.left, right: k.right, top: k.top, bottom: k.bottom, width: k.width } : null;
+    };
+    const kacheln = [...dl.children].map((kachel) => {
+      const k = kachel.getBoundingClientRect();
+      const s = getComputedStyle(kachel);
+      const dt = kachel.querySelectorAll('dt');
+      const dd = kachel.querySelectorAll('dd');
+      return {
+        art: `${kachel.tagName.toLowerCase()}.${kachel.className}`,
+        teile: `${dt.length} dt, ${dd.length} dd`,
+        // Soft hyphens are break points, not part of the label.
+        beschriftung: (dt[0]?.textContent ?? '').replace(/\u00ad/g, '').trim(),
+        kasten: kasten(kachel)!,
+        innen: {
+          left: k.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft),
+          right: k.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight),
+          top: k.top + parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop),
+          bottom: k.bottom - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingBottom),
+        },
+        dt: kasten(dt[0]),
+        dd: kasten(dd[0]),
+        schriftDt: dt[0] ? parseFloat(getComputedStyle(dt[0]).fontSize) : NaN,
+        schriftDd: dd[0] ? parseFloat(getComputedStyle(dd[0]).fontSize) : NaN,
+      };
+    });
+    return { wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize), liste: kasten(dl)!, kacheln };
+  });
+  const umbruch = await liste.locator('.kachel').locator('dt, dd').evaluateAll(umbrueche);
+  return { ...lage, umbruch, reihen: reihen(lage.kacheln.map((k) => ({ text: k.beschriftung, oben: k.kasten.top }))) };
+}
+
+type Kante = { left: number; right: number; top: number; bottom: number };
+
+/** How a box reaches outside a frame, or null. */
+function ausserhalb(was: string, k: Kante | null, rahmen: Kante): string | null {
+  if (!k) return `${was}: missing`;
+  const innen = (a: number, b: number) => a >= b - 0.5;
+  if (
+    innen(k.left, rahmen.left) &&
+    innen(rahmen.right, k.right) &&
+    innen(k.top, rahmen.top) &&
+    innen(rahmen.bottom, k.bottom)
+  ) {
+    return null;
+  }
+  const f = (n: number) => n.toFixed(1);
+  return (
+    `${was} ${f(k.left)} to ${f(k.right)} px wide and ${f(k.top)} to ${f(k.bottom)} px high, ` +
+    `room ${f(rahmen.left)} to ${f(rahmen.right)} and ${f(rahmen.top)} to ${f(rahmen.bottom)} px`
+  );
+}
+
+for (const schrift of SCHRIFTEN) {
+  test.describe(`Result tiles of the lifetime calculator with ${schrift.name}`, () => {
+    for (const breite of BREITEN) {
+      test(`no value or label broken inside a word, nothing outside its tile, the same rows for every result at ${breite} px width`, async ({
+        page,
+      }) => {
+        await laden(page, schrift, breite);
+        const reihenJeZustand: Record<string, string[][]> = {};
+        for (const zustand of KACHEL_ZUSTAENDE) {
+          const k = await kachelnIn(page, zustand);
+
+          // Control: the type has the intended size, also in the tiles, and the four tiles are there, each with one
+          // label and one value. Labels may be a bit smaller than the body text, but grow with it.
+          expect(k.wurzel, 'root font size').toBe(schrift.wurzel);
+          expect(k.kacheln.map((x) => x.art)).toEqual(BESCHRIFTUNGEN.map(() => 'div.kachel'));
+          expect(k.kacheln.map((x) => x.teile)).toEqual(BESCHRIFTUNGEN.map(() => '1 dt, 1 dd'));
+          expect(k.kacheln.map((x) => x.beschriftung)).toEqual(BESCHRIFTUNGEN);
+          for (const x of k.kacheln) {
+            expect(x.schriftDd, `font size of the value of "${x.beschriftung}"`).toBeGreaterThanOrEqual(schrift.wurzel);
+            expect(x.schriftDt, `font size of "${x.beschriftung}"`).toBeGreaterThanOrEqual(schrift.wurzel * 0.875);
+          }
+          expect(k.umbruch.length, 'labels and values measured for breaks').toBe(2 * BESCHRIFTUNGEN.length);
+
+          expect
+            .soft(
+              k.umbruch.flatMap((u) =>
+                u.brueche.map(
+                  (b) =>
+                    `"${u.text}": "${b.wort}" broken after "${b.vorn}" ${b.bindestrich ? 'with' : 'without'} a hyphen`,
+                ),
+              ),
+              `values and labels broken inside a word ${zustand.name}`,
+            )
+            .toEqual([]);
+          expect
+            .soft(
+              k.umbruch.flatMap((u) => u.raus.map((r) => `"${u.text}": ${r}`)),
+              `characters outside their label or value ${zustand.name}`,
+            )
+            .toEqual([]);
+          expect
+            .soft(
+              k.kacheln.flatMap((x) =>
+                [
+                  ausserhalb(`label of "${x.beschriftung}"`, x.dt, x.innen),
+                  ausserhalb(`value of "${x.beschriftung}"`, x.dd, x.innen),
+                ].filter((f) => f !== null),
+              ),
+              `label or value outside the inner edge of its tile ${zustand.name}`,
+            )
+            .toEqual([]);
+          expect
+            .soft(
+              k.kacheln.map((x) => ausserhalb(`tile "${x.beschriftung}"`, x.kasten, k.liste)).filter((f) => f !== null),
+              `tiles outside the list ${zustand.name}`,
+            )
+            .toEqual([]);
+          reihenJeZustand[zustand.name] = k.reihen;
+        }
+
+        const [zuerst, ...andere] = KACHEL_ZUSTAENDE.map((z) => z.name);
+        for (const name of andere) {
+          expect
+            .soft(reihenJeZustand[name], `rows of tiles ${name}, compared with ${zuerst}`)
+            .toEqual(reihenJeZustand[zuerst]);
+        }
+      });
+    }
+  });
+}
+
 for (const schrift of SCHRIFTEN) {
   test.describe(`Calculators on the comparison page with ${schrift.name}`, () => {
     for (const zustand of ZUSTAENDE) {
@@ -256,6 +452,30 @@ test.describe('Calculators on the comparison page with the default font size fro
         return fehler;
       });
       expect(nichtInEinerZeile, 'sliders whose number field or unit left the row').toEqual([]);
+    });
+
+    test(`result tiles stay an even 2 × 2 grid at ${breite} px width`, async ({ page }) => {
+      await laden(page, SCHRIFTEN[0], breite);
+      for (const zustand of KACHEL_ZUSTAENDE) {
+        const k = await kachelnIn(page, zustand);
+        expect(k.wurzel, 'root font size').toBe(NORMALE_WURZEL);
+        expect(k.reihen, `rows ${zustand.name}`).toEqual([
+          ['Züge', 'Zündungen'],
+          ['Wochen', 'Jahre'],
+        ]);
+        const breiten = k.kacheln.map((x) => x.kasten.width);
+        expect(
+          Math.max(...breiten) - Math.min(...breiten),
+          `widths ${breiten.join(', ')} px ${zustand.name}`,
+        ).toBeLessThan(1);
+        // Each pair fills the row: the first tile starts at the left edge of the list, the second ends at its right.
+        for (const [links, rechts] of [k.kacheln.slice(0, 2), k.kacheln.slice(2)]) {
+          expect(Math.abs(links.kasten.left - k.liste.left), `left edge of "${links.beschriftung}"`).toBeLessThan(1);
+          expect(Math.abs(rechts.kasten.right - k.liste.right), `right edge of "${rechts.beschriftung}"`).toBeLessThan(
+            1,
+          );
+        }
+      }
     });
   }
 });
