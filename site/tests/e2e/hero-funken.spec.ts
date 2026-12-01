@@ -16,7 +16,8 @@
 // tail included, cross a text line of the heading (the white space beside short lines is free), the subheading, the
 // intro or the buttons below it (each as a whole box), none leaves the box of the graphic (no cut edge), and the
 // graphic keeps clear of the hero buttons. The same holds with larger type (browser font size 24 px, or a root font
-// size of 150 %). This is measured on the text as it is rendered, whatever font the system provides, again with
+// size of 150 %), and at twice the normal size (32 px or 200 %, on both start pages, down to 280 px), where the graphic
+// is either off and paints nothing or its sparks keep clear of the text in the same way. This is measured on the text as it is rendered, whatever font the system provides, again with
 // each fallback font of the heading forced, and checked once more on the pixels: while the sparks fly, nothing of
 // them is painted on a word of the heading, the subheading or the intro, or on a button.
 // No sparks are shown below 320 px, nor on mobile widths with prefers-reduced-motion: reduce.
@@ -26,7 +27,7 @@
 // every visible spark stays below the intro and none is cut off, also with larger type and each fallback font; and
 // where no spark is shown, the hero keeps no room for them below the intro.
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { VERGROESSERUNGEN } from './schriftgroesse';
+import { VERDOPPELUNGEN, VERGROESSERUNGEN } from './schriftgroesse';
 
 const GRAFIK = '.hero .hero-funken';
 const FUNKEN = `${GRAFIK} .funke`;
@@ -1567,3 +1568,49 @@ test.describe('English start page: hero without sparks keeps no room for them be
     });
   }
 });
+
+// ---------- Both start pages: twice the normal type size ----------
+
+/** Both start pages on mobile widths: the prefix of the test titles, the path and the text below the heading. */
+const SEITEN_MOBIL = [
+  { titel: '', pfad: '', ziele: ZIELE_MOBIL },
+  { titel: 'English start page: ', pfad: EN, ziele: ZIELE_OHNE_KNOEPFE },
+];
+
+/**
+ * Twice the normal type size (a browser font size of 32 px or a root font size of 200 %, see schriftgroesse.ts): where
+ * sparks are shown, none crosses the text or leaves the graphic; where they are not (below 19.9375rem, or no room beside
+ * the words), nothing of the graphic is painted. Down to 280 px, below the 320 px from which sparks are shown.
+ */
+for (const seite of SEITEN_MOBIL) {
+  for (const v of VERDOPPELUNGEN) {
+    test.describe(`${seite.titel}Hero sparks on mobile widths with ${v.name}`, () => {
+      for (const breite of [280, ...MOBIL_KURZ]) {
+        test(`no visible spark crosses the text or leaves the graphic at ${breite} px width`, async ({
+          page,
+        }, info) => {
+          await startseite(page, 'no-preference', breite, v, undefined, seite.pfad);
+          const lage = await raumFuerFunken(page);
+          const aus = await page.evaluate(() => matchMedia('(max-width: 19.9375rem)').matches);
+          info.annotations.push({ type: 'room for the sparks', description: JSON.stringify({ ...lage, aus }) });
+          expect(lage.wurzel, 'root font size').toBe(v.wurzel);
+          if (aus || lage.ueberschrift <= lage.wort) {
+            expect(lage.grafik, 'width of the graphic without room beside the words').toBe(0);
+            if (aus) {
+              expect(await page.locator(GRAFIK).evaluate((svg) => getComputedStyle(svg).display), 'graphic off').toBe(
+                'none',
+              );
+            }
+            await ueberschriftOhneFunken(page);
+            return;
+          }
+          expect(lage.grafik, 'width of the graphic with room beside the words').toBeGreaterThan(0);
+          const flug = await fliegen(page, seite.ziele, info);
+          expect.soft(flug.kreuzungen, `font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+          expect.soft(flug.imText, `font ${flug.schrift}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+          expect(flug.ausserhalb, `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
+        });
+      }
+    });
+  }
+}
