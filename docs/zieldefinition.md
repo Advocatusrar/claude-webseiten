@@ -137,7 +137,5 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
     „Indexierung beantragen“.
 - **Arbeitsumgebung der Agenten (zurückgestellt am 01.12.2026):** Erst wieder ansprechen, wenn der Betreiber
   danach fragt oder eine Aufgabe daran scheitert.
-  - Netzwerkfreigabe für `dl-cdn.alpinelinux.org`, damit das Docker-Image in der Umgebung vollständig gebaut
-    werden kann und `server.spec.ts` lokal läuft.
   - Netzwerkfreigabe für `playwright.dev`, damit Aussagen zur Playwright-Doku geprüft werden können.
   - Node 26 in der Umgebung (dort läuft Node 22, das Projekt verlangt 26).
