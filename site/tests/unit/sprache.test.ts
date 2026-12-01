@@ -157,6 +157,7 @@ describe('seitenpaar', () => {
   const start = { de: '', en: 'en/' };
   const impressum = { de: 'impressum/', en: 'en/legal-notice/' };
   const datenschutz = { de: 'datenschutz/', en: 'en/privacy/' };
+  const kontakt = { de: 'kontakt/', en: 'en/contact/' };
 
   it.each([
     ['', start],
@@ -172,6 +173,8 @@ describe('seitenpaar', () => {
     ['en/legal-notice', impressum],
     ['datenschutz/', datenschutz],
     ['en/privacy/#hosting', datenschutz],
+    ['kontakt/', kontakt],
+    ['en/contact/', kontakt],
     ['#inhalt', start],
   ])('%j belongs to %j', (pfad, erwartet) => {
     expect(seitenpaar(pfad)).toEqual(erwartet);
@@ -182,13 +185,11 @@ describe('seitenpaar', () => {
     'vergleichstest/',
     'vergleichstest/#rechner',
     'blog/',
-    'kontakt/',
     'llms.txt',
     // unknown paths, sub-paths and paths that only resemble a page
     'gibt-es-nicht/',
     'impressum/unterseite/',
     'en/legal-notice/x/',
-    'en/contact/',
     'en/comparison/',
     'en/en/',
     'english/',
@@ -220,10 +221,10 @@ describe('gegenstuecke', () => {
     ['impressum/#anker', [{ sprache: 'en', pfad: 'en/legal-notice/' }]],
     ['en/legal-notice/', [{ sprache: 'de', pfad: 'impressum/' }]],
     ['en/privacy', [{ sprache: 'de', pfad: 'datenschutz/' }]],
-    ['kontakt/', []],
+    ['kontakt/', [{ sprache: 'en', pfad: 'en/contact/' }]],
     ['vergleichstest/#rechner', []],
     ['gibt-es-nicht/', []],
-    ['en/contact/', []],
+    ['en/contact/', [{ sprache: 'de', pfad: 'kontakt/' }]],
   ])('of %j is %j', (pfad, erwartet) => {
     expect(gegenstuecke(pfad)).toEqual(erwartet);
   });
@@ -251,14 +252,14 @@ describe('fehltInSprache', () => {
     'en/legal-notice/',
     'en/legal-notice',
     'en/privacy/#hosting',
+    'en/contact/',
+    'en/contact',
+    '/en/contact/',
   ])('%j is not missing', (pfad) => {
     expect(fehltInSprache(pfad)).toBe(false);
   });
 
   it.each([
-    'en/contact/',
-    'en/contact',
-    '/en/contact/',
     'en/comparison/',
     'en/comparison/#calculators',
     'en/blog/',
@@ -318,8 +319,8 @@ describe('future page pairs', () => {
   });
 
   it('are reset after each test', () => {
-    expect(SEITEN.kontakt.en).toBeUndefined();
-    expect(seitenpaar('kontakt/')).toBeUndefined();
+    expect(SEITEN.blog.en).toBeUndefined();
+    expect(seitenpaar('blog/')).toBeUndefined();
   });
 });
 

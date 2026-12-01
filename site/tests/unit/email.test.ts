@@ -171,3 +171,42 @@ describe('Kontakt page', () => {
     expect(main).not.toMatch(MAILTO);
   });
 });
+
+describe('English contact page', () => {
+  afterEach(() => {
+    vi.doUnmock('../../src/site');
+    vi.resetModules();
+  });
+
+  async function contact(email: string): Promise<string> {
+    vi.resetModules();
+    vi.doMock('../../src/site', async (original) => {
+      const echt = await original<typeof import('../../src/site')>();
+      return { ...echt, SITE: { ...echt.SITE, betreiber: { ...echt.SITE.betreiber, email } } };
+    });
+    const { default: Contact } = await import('../../src/pages/en/contact.astro');
+    const container = await AstroContainer.create({ astroConfig: { site: 'https://www.example.org' } });
+    const html = await container.renderToString(Contact, {
+      request: new Request('https://www.example.org/en/contact/'),
+    });
+    return html.match(/<main\b[\s\S]*<\/main>/i)?.[0] ?? '';
+  }
+
+  it('shows the placeholder hint without exposing an address or mailto link', async () => {
+    const main = await contact('[E-Mail-Adresse]');
+    expect(main).toContain('I will add the address here before the site officially launches.');
+    expect(main).not.toContain('[E-Mail-Adresse]');
+    expect(main).not.toMatch(MAILTO);
+    expect(main).toContain('ferro rod, striker or tether');
+    expect(main).toContain('privacy policy');
+  });
+
+  it('shows a real address as plain text, without a mailto link or button', async () => {
+    const main = await contact(ADRESSE);
+    expect(main).toContain(`>${ADRESSE}<`);
+    expect(main).not.toMatch(MAILTO);
+    expect(anker(main).filter((a) => a.includes(ADRESSE))).toEqual([]);
+    expect(main).not.toMatch(/<button\b/i);
+    expect(main).not.toContain('I will add the address here');
+  });
+});

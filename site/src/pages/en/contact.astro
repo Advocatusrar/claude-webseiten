@@ -1,0 +1,68 @@
+---
+// Translation of src/pages/kontakt.astro.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { istPlatzhalter, SITE, SITE_EN } from '../../site';
+import { absoluteUrl, pfadeEn, url } from '../../lib/url';
+import { breadcrumbLd, type Krume } from '../../lib/jsonld';
+
+const email = SITE.betreiber.email;
+const emailFehlt = istPlatzhalter(email);
+const krumen: Krume[] = [
+  { name: 'Basecamp', pfad: pfadeEn.start },
+  { name: 'Contact', pfad: pfadeEn.kontakt },
+];
+const description = `Contact ${SITE_EN.name} by email with corrections, product suggestions for testing and questions. No form, no advertising.`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: 'Contact',
+    url: absoluteUrl(pfadeEn.kontakt),
+    inLanguage: SITE_EN.sprache,
+    description,
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="Contact" description={description} jsonLd={jsonLd}>
+  <div class="container schmal">
+    <Breadcrumbs krumen={krumen} />
+    <h1>Contact</h1>
+    {emailFehlt ? (
+      <p class="lead">
+        The quickest way to reach me is by email. I will add the address here before the site officially launches.
+      </p>
+    ) : (
+      <>
+        <p class="lead">The quickest way to reach me is by email. Write to me at this address:</p>
+        <p>
+          <strong>{email}</strong>
+        </p>
+      </>
+    )}
+
+    <h2>What you can write to me about</h2>
+    <ul>
+      <li>
+        <strong>Corrections:</strong> A fact is wrong, a source is out of date or a link is broken.
+      </li>
+      <li>
+        <strong>Product suggestions:</strong> Which ferro rod, striker or tether should I test?
+      </li>
+      <li>
+        <strong>Questions:</strong> About equipment, technique or safety, including for a future article.
+      </li>
+    </ul>
+
+    <h2>Independent</h2>
+    <p>This site contains no advertising or affiliate links. I decide for myself what to test and how to assess it.</p>
+
+    <h2>Privacy</h2>
+    <p>
+      There is deliberately no contact form. What happens to your email is explained in the{' '}
+      <a href={url(pfadeEn.datenschutz)}>privacy policy</a>.
+    </p>
+  </div>
+</Base>

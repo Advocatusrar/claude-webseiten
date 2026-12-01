@@ -70,7 +70,7 @@ export const SEITEN: Record<SeitenName, SeitenPfade> = {
   vergleichstest: { de: pfade.vergleichstest },
   rechner: { de: pfade.rechner },
   blog: { de: pfade.blog },
-  kontakt: { de: pfade.kontakt },
+  kontakt: { de: pfade.kontakt, en: pfadeEn.kontakt },
   impressum: { de: pfade.impressum, en: pfadeEn.impressum },
   datenschutz: { de: pfade.datenschutz, en: pfadeEn.datenschutz },
   llms: { de: 'llms.txt' },
