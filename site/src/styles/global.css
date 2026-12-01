@@ -1410,7 +1410,7 @@ legend {
        broken without a hyphen only if even a syllable does not fit. hyphenate-limit-chars: 9 4 4 allows hyphenation
        only in words of 9 or more characters, with at least 4 before and after the break. With the current wording
        it protects no word in German: "Feuerstahl", "vergleichen,", "auswählen," and "verbessern" all have 9 or
-       more, so whichever does not fit is hyphenated ("Feuer-stahl", "ver-glei-chen,", "verbes-sern"; measured with
+       more, so whichever does not fit is hyphenated ("Feuer-stahl", "verglei-chen,", "verbes-sern"; measured with
        a browser font size of 16 px at 240 px width and of 24 px below 320 px). In English every word is shorter
        than 9 ("Ferro", "rods:", "compare,", "choose,", "improve"), so nothing is ever hyphenated there: a word that
        does not fit is broken in the middle without a hyphen by overflow-wrap: break-word (measured: only with a

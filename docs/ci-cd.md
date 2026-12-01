@@ -103,6 +103,13 @@ nach dem Deploy selbst (Punkt „Live-Prüfung“ unten).
   fehlende Datei ist eindeutig, und kein Platzhalter kann versehentlich wie eine Version
   aussehen oder ausgeliefert werden. Lokal mit Version bauen:
   `docker build --build-arg GIT_COMMIT="$(git rev-parse HEAD)" ...`.
+  Die beiden `/version.txt`-Tests in `site/tests/e2e/server.spec.ts` werden lokal gegen
+  ein Image ohne `GIT_COMMIT` (404) übersprungen. Das gilt nur, solange weder `CI` noch
+  `GITHUB_SHA` noch `E2E_COMMIT` gesetzt ist; sobald ein erwarteter Commit gesetzt ist,
+  laufen sie streng und schlagen bei 404 fehl. Streng lokal prüfen: Image mit
+  `docker build --build-arg GIT_COMMIT="$(git rev-parse HEAD)" ...` bauen, das Image
+  ausliefern und dann `E2E_BASE_URL=<url> E2E_COMMIT="$(git rev-parse HEAD)"` setzen,
+  bevor `npm run test:e2e` läuft (Logik in `site/tests/e2e/version-txt.ts`).
 - **Prüfung** (`scripts/check-site.mjs`, Punkt h): Gibt es `version.txt`, muss sie genau
   40 Zeichen `0-9a-f` und einen Zeilenumbruch enthalten, und zwar `GIT_COMMIT`, wenn das
   gesetzt ist. Mit `CHECK_LIVE=1` (jedes Release-Image) muss sie da sein, sonst bricht der
