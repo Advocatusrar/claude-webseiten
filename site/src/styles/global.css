@@ -927,8 +927,9 @@ tr.aktiv th {
   margin-bottom: var(--space-1);
 }
 
-/* Slider, number field and unit in one row. If the row gets too narrow for a usable slider (5rem, so it scales with
-   larger type), number field and unit move together onto a second row instead of overflowing the calculator. */
+/* Slider, number field and unit in one row. If the row gets too narrow for a usable slider (5.5rem, two 44 px targets
+   at the default size, and it scales with larger type), number field and unit move together onto a second row
+   instead of overflowing the calculator. */
 .regler-zeile {
   display: flex;
   flex-wrap: wrap;
@@ -944,7 +945,7 @@ tr.aktiv th {
 }
 
 .regler input[type='range'] {
-  flex: 1 1 5rem;
+  flex: 1 1 5.5rem;
   min-width: 0;
   accent-color: var(--accent);
   height: 44px;
