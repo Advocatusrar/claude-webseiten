@@ -2,7 +2,8 @@
 export const SITE = {
   // Final name, decided by the operator (domain funkenundstahl.de).
   name: 'Funken & Stahl',
-  // Shown in <title> and og:title of the start page; with the name below 60 characters.
+  // Shown in <title> and og:title of the start page. Matches the H1; 62 characters with the name,
+  // above the usual 60, accepted by the operator on 1 Dec 2026.
   // Only say "getestet" again once products with own test results are published.
   claim: 'Feuerstahl vergleichen, auswählen, verbessern',
   sprache: 'de-DE',
