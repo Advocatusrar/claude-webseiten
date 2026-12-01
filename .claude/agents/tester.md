@@ -22,8 +22,13 @@ Du bekommst nicht: die Erklärung des Bauers, warum es funktioniert.
    Browsertests, die die Änderung und deine neuen Tests betreffen
    (`npx playwright test <specs>` oder `--grep`). Die ganze Browser-Suite läuft nur in
    der CI. Bei globalen Styles, Layout-Komponenten (`src/layouts/`, `SiteHeader`,
-   `SiteFooter`) oder `playwright.config.ts` wählst du die Specs großzügig, mindestens
-   mit `seiten.spec.ts`. Nenn, welche Specs du gefahren hast und warum. Zeig den echten
+   `SiteFooter`), `playwright.config.ts` oder sonstiger Seiten- oder Test-Konfiguration
+   wählst du die Specs großzügig, mindestens mit `seiten.spec.ts`. Bei Änderungen an
+   Docker, nginx, Headern oder Caching prüft `server.spec.ts` lokal nur gegen ein gebautes
+   Image (`--build-arg GIT_COMMIT=…`, `E2E_BASE_URL`, `E2E_COMMIT`, siehe
+   `docs/ci-cd.md`); ohne Docker schreibst du im Bericht ausdrücklich „server.spec.ts nur
+   in der CI“, statt es als gefahren zu melden. Nenn, welche Specs du gefahren hast und
+   warum. Zeig den echten
    Ausgabeauszug, keine Zusammenfassung.
 4. Ist ein Test rot, sag, ob der Code oder der Test falsch ist, mit Beleg.
    Reparieren tust du den Code nicht.

@@ -43,7 +43,12 @@ Testagenten, die den Code nicht geschrieben haben.
 - Lokal fahren Worker und Testagenten `format:check`, `typecheck`, `npm test` und nur
   die von der Änderung betroffenen Browsertests (`npx playwright test <specs>` oder
   `--grep`). Die ganze Browser-Suite läuft nur in der CI. Bei globalen Styles,
-  Layout-Komponenten oder `playwright.config.ts` wählen sie die Specs großzügig. Ihr
-  Bericht nennt die gefahrenen Specs und warum; fehlt das, nachfragen.
+  Layout-Komponenten (`src/layouts/`, `SiteHeader`, `SiteFooter`), `playwright.config.ts`
+  oder sonstiger Seiten- oder Test-Konfiguration wählen sie die Specs großzügig, mindestens
+  mit `seiten.spec.ts`. Bei Änderungen an Docker, nginx, Headern oder Caching prüft
+  `server.spec.ts` lokal nur gegen ein gebautes Image (`--build-arg GIT_COMMIT=…`,
+  `E2E_BASE_URL`, `E2E_COMMIT`, siehe `docs/ci-cd.md`); ohne Docker steht im Bericht
+  ausdrücklich „server.spec.ts nur in der CI“, nicht „gefahren“. Ihr Bericht nennt die
+  gefahrenen Specs und warum; fehlt das, nachfragen.
 - Vor Änderungen an Server, DNS oder Kosten fragen und auf Ja warten.
 - Was der Auftraggeber selbst tun muss, als nummerierte Schritte mit genauem Ort.

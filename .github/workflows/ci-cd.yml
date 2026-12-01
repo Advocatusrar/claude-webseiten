@@ -104,6 +104,10 @@ jobs:
     name: Browser tests against the image, shard ${{ matrix.shard }}/4
     needs: image
     runs-on: ubuntu-latest
+    # Safety net against a hanging browser or container, not a measured value: without it
+    # GitHub stops a job only after 360 minutes, and on main that blocks publish and deploy.
+    # Adjust it once real run times of a shard are known (docs/ci-cd.md).
+    timeout-minutes: 30
     strategy:
       # Every shard runs to the end, so one run shows all failures.
       fail-fast: false
@@ -115,6 +119,16 @@ jobs:
         working-directory: site
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # If this shard fails before its tests (image, npm ci, Playwright install), the blob
+      # reporter never runs, and without a file the upload below would upload nothing and
+      # leave the artifact of an earlier attempt in place, which the merge would then read as
+      # this attempt's report. With the placeholder every attempt replaces the artifact. The
+      # blob reporter empties blob-report when it starts, so after a real run only the report
+      # is left; merge-reports reads only the .zip files (checked locally with Playwright).
+      - name: Mark this attempt in the blob report directory
+        run: |
+          mkdir -p blob-report
+          echo "Placeholder of shard ${{ matrix.shard }}/4: the tests of this attempt did not write a report." > "blob-report/placeholder-shard-${{ matrix.shard }}.txt"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: site/.nvmrc
@@ -146,8 +160,12 @@ jobs:
         with:
           name: blob-report-${{ matrix.shard }}
           path: site/blob-report
-          retention-days: 1
-          # A re-run of a shard replaces its report from the earlier attempt.
+          # 3 days like the image: a re-run of a single shard some days later still finds
+          # the reports of the other shards. With 1 day, the merge of such a re-run would
+          # miss them.
+          retention-days: 3
+          # A re-run of a shard replaces its report from the earlier attempt (there is
+          # always a file to upload, see the placeholder step above).
           overwrite: true
 
   # Single status of the browser tests: green only if every shard passed. It runs always,
@@ -156,14 +174,20 @@ jobs:
   e2e-result:
     name: Browser tests against the image
     needs: e2e
+    # always(), not !cancelled(): the ruleset counts a skipped check as passed, so this job
+    # must also run (and turn red) when the run is cancelled (docs/ci-cd.md).
     if: always()
     runs-on: ubuntu-latest
+    # Safety net, not a measured value: install, download, merge and upload of small files.
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: site
     env:
       # The shards ran to the end and uploaded their blob reports.
       SHARDS_RAN: ${{ needs.e2e.result == 'success' || needs.e2e.result == 'failure' }}
+      # Set to 'true' by the check step if no shard left a report (GITHUB_ENV overrides this).
+      NO_REPORTS: 'false'
     steps:
       # The merge runs on every completed run, so a broken merge shows up before it is needed.
       - if: env.SHARDS_RAN == 'true'
@@ -176,16 +200,28 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - if: env.SHARDS_RAN == 'true'
         run: npm ci
+      # If every shard failed before its tests there are only placeholders (or, if the
+      # download itself fails, nothing). The check step below then skips the merge, so the
+      # job does not fail early with Playwright's "No report files found"; the last step
+      # still turns the status red.
       - if: env.SHARDS_RAN == 'true'
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: blob-report-*
           path: site/all-blob-reports
           merge-multiple: true
-      - name: Merge the shard reports into one HTML report
+      - name: Check that the shards left reports
         if: env.SHARDS_RAN == 'true'
+        run: |
+          if ! ls all-blob-reports/*.zip > /dev/null 2>&1; then
+            echo "::warning title=No shard reports::No blob report (.zip) was downloaded, so the merge is skipped. The shards failed before their tests ran or the download failed; see the shard jobs and the download step."
+            echo "NO_REPORTS=true" >> "$GITHUB_ENV"
+          fi
+      - name: Merge the shard reports into one HTML report
+        if: env.SHARDS_RAN == 'true' && env.NO_REPORTS != 'true'
         run: npx playwright merge-reports --reporter=html ./all-blob-reports
-      - if: env.SHARDS_RAN == 'true' && needs.e2e.result == 'failure'
+      - if: env.SHARDS_RAN == 'true' && env.NO_REPORTS != 'true' && needs.e2e.result == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
