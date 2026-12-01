@@ -325,7 +325,13 @@ hr {
   }
 }
 
-/* Small screens: the four items as an even 2 × 2 grid instead of a lone item in a second row. */
+/* Small screens: the four items as an even 2 × 2 grid instead of a lone item in a second row. Each item starts at
+   (almost) half a row and grows to fill it, so two share a row and an odd last one (the single "Basecamp" on English
+   pages) spans the whole row. An item never gets narrower than its longest word (the automatic minimum size of a flex
+   item), so with larger type (WCAG 1.4.4) a word that no longer fits into half a row moves the item onto a row of its
+   own instead of being broken mid-word ("Vergleichst/est"). Only a single word wider than the whole row (max-width)
+   is still broken by overflow-wrap rather than clipped (WCAG 1.4.10). No hyphens: auto, because hyphenation points
+   lower the minimum size, and the item would then stay in half a row hyphenated instead of moving to its own row. */
 @media (max-width: 30rem) {
   .site-header .container {
     padding-block: var(--space-2);
@@ -337,20 +343,18 @@ hr {
   }
 
   .site-nav ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-1);
+  }
+
+  .site-nav li {
+    flex: 1 1 40%;
+    max-width: 100%;
   }
 
   .site-nav a {
     display: block;
     padding-inline: var(--space-2);
     text-align: center;
-  }
-
-  /* An odd count (the single "Basecamp" on English pages) spans the whole row instead of half of it. */
-  .site-nav li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
 }
 
