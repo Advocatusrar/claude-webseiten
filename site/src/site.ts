@@ -4,7 +4,7 @@ export const SITE = {
   name: 'Funken & Stahl',
   // Shown in <title> and og:title of the start page; with the name below 60 characters.
   // Only say "getestet" again once products with own test results are published.
-  claim: 'Feuerstahl und Striker unabhängig erklärt',
+  claim: 'Feuerstahl vergleichen, auswählen, verbessern',
   sprache: 'de-DE',
   betreiber: {
     name: 'Andreas Bauer',
@@ -21,7 +21,7 @@ export const SITE = {
 export const SITE_EN = {
   name: 'Sparks & Steel',
   // Shown in <title> and og:title of the English start page; with the name below 60 characters.
-  claim: 'Independent ferro rod and striker guide',
+  claim: 'Ferro rods: compare, choose, improve',
   sprache: 'en-GB',
 } as const;
 
