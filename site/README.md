@@ -22,8 +22,9 @@ cd site
 npm install        # einmalig (in CI: npm ci), richtet auch die Git-Hooks ein
 npm run dev        # Entwicklungsserver, http://localhost:4321/ (zeigt auch Entwürfe)
 npm test           # Unit-Tests, Build, Seitenprüfung, HTML-Validierung
-npm run test:e2e   # Browsertests mit Barrierefreiheitsprüfung (einmalig: npx playwright install chromium)
-npm run verify     # alles wie die CI: Format, Typen, npm test, Browsertests
+npm run test:e2e   # alle Browsertests mit Barrierefreiheitsprüfung (einmalig: npx playwright install chromium)
+npx playwright test tests/e2e/seiten.spec.ts   # nur einzelne Specs, lokal der Normalfall
+npm run verify     # alle Prüfungen lokal, Browsertests gegen astro preview statt gegen das Image
 npm run preview    # gebaute Seite lokal ansehen
 ```
 
@@ -103,6 +104,11 @@ Die Adresse der Seite kommt aus `SITE_URL` (Repository-Variable, im Image als
 Build-Argument) und muss gesetzt sein, sobald eine der beiden Variablen `true` ist.
 `BASE_PATH` braucht es nur, wenn die Seite nicht an der Wurzel der
 Domain liegt. `robots.txt` und `llms.txt` werden mit dieser Adresse erzeugt.
+
+`robots.txt` sperrt die Crawler, die Inhalte zum Training von KI-Modellen sammeln
+(Liste `AI_TRAINING_CRAWLERS` in `src/pages/robots.txt.ts`). Suchmaschinen und KI-Suchen
+bleiben erlaubt. Die Datei ist freiwillig und wirkt nur auf künftiges Sammeln. Begründung
+und Stand: [`../docs/zieldefinition.md`](../docs/zieldefinition.md).
 
 ## Offene Platzhalter
 

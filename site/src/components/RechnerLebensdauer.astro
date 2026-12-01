@@ -73,19 +73,21 @@ const pw = (key: string) => {
               aria-valuetext={mitEinheit(r.default, r.einheit)}
               aria-describedby={`ld-${key}-bereich`}
             />
-            <input
-              type="text"
-              id={`ld-${key}-zahl`}
-              value={zahlEingabe(r.default)}
-              inputmode="decimal"
-              autocomplete="off"
-              spellcheck="false"
-              data-zahl={key}
-              aria-labelledby={r.einheit ? `ld-${key}-label ld-${key}-einheit` : `ld-${key}-label`}
-              aria-describedby={`ld-${key}-bereich ld-${key}-hinweis`}
-            />
-            <span class="einheit" id={`ld-${key}-einheit`}>
-              {r.einheit}
+            <span class="regler-wert">
+              <input
+                type="text"
+                id={`ld-${key}-zahl`}
+                value={zahlEingabe(r.default)}
+                inputmode="decimal"
+                autocomplete="off"
+                spellcheck="false"
+                data-zahl={key}
+                aria-labelledby={r.einheit ? `ld-${key}-label ld-${key}-einheit` : `ld-${key}-label`}
+                aria-describedby={`ld-${key}-bereich ld-${key}-hinweis`}
+              />
+              <span class="einheit" id={`ld-${key}-einheit`}>
+                {r.einheit}
+              </span>
             </span>
           </div>
           <p class="regler-bereich" id={`ld-${key}-bereich`}>

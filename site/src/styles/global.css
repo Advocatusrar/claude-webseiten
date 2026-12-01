@@ -901,8 +901,11 @@ tr.aktiv th {
   margin-top: 0;
 }
 
+/* minmax(0, 1fr): an auto column would grow to the widest content (the slider row with larger type) and push the
+   calculator past the viewport (WCAG 1.4.10). */
 .rechner-raster {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 
@@ -928,14 +931,25 @@ tr.aktiv th {
   margin-bottom: var(--space-1);
 }
 
+/* Slider, number field and unit in one row. If the row gets too narrow for a usable slider (5.5rem, two 44 px targets
+   at the default size, and it scales with larger type), number field and unit move together onto a second row
+   instead of overflowing the calculator. */
 .regler-zeile {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.regler-wert {
+  display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-3);
 }
 
 .regler input[type='range'] {
-  flex: 1 1 auto;
+  flex: 1 1 5.5rem;
   min-width: 0;
   accent-color: var(--accent);
   height: 44px;
@@ -1028,14 +1042,20 @@ legend {
   font-size: 1.05rem;
 }
 
+/* Result tiles: two per row, each starting at (almost) half a row and growing to fill it. A tile never gets narrower
+   than its label's longest word or the room for the longest result (min-width of dd), so with larger type
+   (WCAG 1.4.4) the tiles move onto rows of their own instead of breaking numbers and words mid-way ("6./4/3/0").
+   The room is fixed, not the current value, so the layout does not jump while a slider moves. */
 .kacheln {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin: 0;
 }
 
 .kachel {
+  flex: 1 1 40%;
+  max-width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1050,7 +1070,9 @@ legend {
   color: var(--muted);
 }
 
+/* 5.5ch: the longest result so far, "64.490": five tabular digits of 1ch each plus the narrow separator. */
 .kachel dd {
+  min-width: 5.5ch;
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
