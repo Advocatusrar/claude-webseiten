@@ -104,6 +104,11 @@ Build-Argument) und muss gesetzt sein, sobald eine der beiden Variablen `true` i
 `BASE_PATH` braucht es nur, wenn die Seite nicht an der Wurzel der
 Domain liegt. `robots.txt` und `llms.txt` werden mit dieser Adresse erzeugt.
 
+`robots.txt` sperrt die Crawler, die Inhalte zum Training von KI-Modellen sammeln
+(Liste `AI_TRAINING_CRAWLERS` in `src/pages/robots.txt.ts`). Suchmaschinen und KI-Suchen
+bleiben erlaubt. Die Datei ist freiwillig und wirkt nur auf künftiges Sammeln. Begründung
+und Stand: [`../docs/zieldefinition.md`](../docs/zieldefinition.md).
+
 ## Offene Platzhalter
 
 - `src/site.ts`: Seitenname „Funken & Stahl“ ist festgelegt; Betreiber-Name,
