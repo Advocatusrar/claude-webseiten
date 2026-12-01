@@ -11,7 +11,9 @@
 # With either one, the image is a release image: CHECK_LIVE=1 turns placeholders
 # (Impressum, example.org) into build errors, and SITE_URL must be set.
 # Every image gets github.sha as GIT_COMMIT and serves it as /version.txt; with
-# CHECK_LIVE=1 the build fails if it is missing.
+# CHECK_LIVE=1 the build fails if it is missing. After the deploy the live check requires
+# that /version.txt of the live site is exactly github.sha plus a newline, so a deploy
+# that left the old container running does not pass.
 #
 # Actions are pinned to commit SHAs (tags can be moved, see the trivy-action incident of
 # March 2026). Dependabot keeps the SHAs up to date.
@@ -249,15 +251,17 @@ jobs:
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "$DEPLOY_USER@$HOST" "$IMAGE"
       - name: Check the live site
         # Waiting time between attempts: 17 pauses x 10 s, about 3 minutes. Worst case when
-        # every curl runs into its 10 s limit: 18 x 2 x 10 s + 17 x 10 s = 530 s, about 9 minutes.
-        timeout-minutes: 12
+        # every curl runs into its 10 s limit: 18 x 3 x 10 s + 17 x 10 s = 710 s, about 12 minutes.
+        timeout-minutes: 13
         env:
           SITE: ${{ vars.SITE_URL }}
         # Traefik requests the Let's Encrypt certificate on the first request after the
         # container starts, so early attempts can fail TLS verification (curl exit 60).
-        # Retry meanwhile; TLS verification stays fully on. /healthz and / must answer
-        # exactly 200 (a redirect does not count), and / must carry the
-        # strict-transport-security header.
+        # Retry meanwhile; TLS verification stays fully on. /healthz, / and /version.txt
+        # must answer exactly 200 (a redirect does not count), / must carry the
+        # strict-transport-security header, and /version.txt must be exactly $GITHUB_SHA plus
+        # a newline. Right after the deploy the old container can still answer, so a wrong
+        # commit is retried like a failed connection.
         run: |
           site="${SITE%/}"
           case "$site" in
@@ -272,6 +276,7 @@ jobs:
           delay=10
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
+          printf '%s\n' "$GITHUB_SHA" > "$tmp/expected-version"
           fail_url="" fail_attempt="" fail_last="" http_code=""
 
           # Runs curl for one URL (stdout is the --write-out value, if any). On failure it
@@ -308,11 +313,23 @@ jobs:
               fail_with "$site/" "HTTP 200 but no strict-transport-security header"
               return 1
             fi
+            fetch "$site/version.txt" --output "$tmp/version" --write-out '%{http_code}' || return 1
+            if [ "$http_code" != "200" ]; then
+              fail_with "$site/version.txt" "HTTP $http_code instead of 200"
+              return 1
+            fi
+            if ! cmp -s "$tmp/version" "$tmp/expected-version"; then
+              shown=$(head -c 60 "$tmp/version" | tr -cd '[:print:]')
+              got=$(wc -c < "$tmp/version" | tr -d ' ')
+              want=$(wc -c < "$tmp/expected-version" | tr -d ' ')
+              fail_with "$site/version.txt" "HTTP 200 but the content is not exactly the deployed commit $GITHUB_SHA plus a newline (got $got bytes, expected $want: '$shown')"
+              return 1
+            fi
           }
 
           for ((i = 1; i <= attempts; i++)); do
             if check_site; then
-              echo "Live site OK on attempt $i/$attempts: $site/healthz returned '$(head -c 20 "$tmp/health" | tr -cd '[:print:]')'"
+              echo "Live site OK on attempt $i/$attempts: $site/healthz returned '$(head -c 20 "$tmp/health" | tr -cd '[:print:]')', $site/version.txt is $GITHUB_SHA"
               exit 0
             fi
             echo "Attempt $i/$attempts failed: $fail_url $fail_attempt"

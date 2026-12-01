@@ -5,14 +5,17 @@
 #
 # - Every call is appended to $STUB_LOG: "curl", then the arguments, separated by tabs.
 #   A refused call adds a second line "refused<TAB>reason".
-# - The answers come from two plan files in $STUB_PLANS: "healthz" for <origin>/healthz and
-#   "root" for <origin>/. Line n answers the n-th call of that URL; after the last line the
-#   last line repeats. A line is one of
-#     ok [NAME=VALUE ...]          HTTP 200 with these extra response headers
-#     http CODE [NAME=VALUE ...]   HTTP status CODE; with --fail and CODE >= 400: exit 22
-#     exit CODE                    transport error, e.g. 60 (certificate), 28 (timeout)
+# - The answers come from three plan files in $STUB_PLANS: "healthz" for <origin>/healthz,
+#   "root" for <origin>/ and "version" for <origin>/version.txt. Line n answers the n-th call
+#   of that URL; after the last line the last line repeats. A line is one of
+#     ok [<BODY>] [NAME=VALUE ...]          HTTP 200 with these extra response headers
+#     http CODE [<BODY>] [NAME=VALUE ...]   HTTP status CODE; with --fail and CODE >= 400: exit 22
+#     exit CODE                             transport error, e.g. 60 (certificate), 28 (timeout)
 #   Headers go to --dump-header like curl writes them: status line, headers, CRLF endings.
-#   A file "$STUB_PLANS/<plan>.body" (raw bytes) replaces the default body of a status < 400.
+#   The body of a status < 400 is, in this order: the file "$STUB_PLANS/BODY" named by a
+#   token <BODY> in the line (raw bytes, for one answer), the file "$STUB_PLANS/<plan>.body"
+#   (raw bytes, for every answer of that plan), the default ("ok", a small HTML page, empty
+#   for version). An empty body still creates or truncates the --output file, like curl 8.
 # - Supported: --fail, --silent, --show-error, --max-time N, --output FILE, --dump-header FILE,
 #   --write-out '%{http_code}' and the single short forms -f -s -S -m -o -D -w. Like curl,
 #   the write-out goes to stdout after the body, also on errors (000 without an HTTP
@@ -76,6 +79,8 @@ if [[ "$url" =~ ^https?://[^/]+/healthz$ ]]; then
   plan=healthz body='ok'
 elif [[ "$url" =~ ^https?://[^/]+/$ ]]; then
   plan=root body='<!doctype html><title>Start</title>'
+elif [[ "$url" =~ ^https?://[^/]+/version\.txt$ ]]; then
+  plan=version body=''
 else
   refuse "unexpected URL $url"
 fi
@@ -119,6 +124,15 @@ case "${answer[0]}" in
   http) status=${answer[1]} extra=("${answer[@]:2}") ;;
   *) refuse "unknown plan line: ${lines[$index]}" ;;
 esac
+if [[ ${#extra[@]} -gt 0 && "${extra[0]}" == '<'* ]]; then
+  if [[ ! "${extra[0]}" =~ ^\<([a-z][a-z0-9-]*)\>$ ]]; then refuse "malformed body token ${extra[0]}"; fi
+  body_file="$STUB_PLANS/${BASH_REMATCH[1]}"
+  if [[ ! -e "$body_file" ]]; then refuse "missing body file ${BASH_REMATCH[1]}"; fi
+  extra=("${extra[@]:1}")
+fi
+for header in "${extra[@]}"; do
+  if [[ "$header" != ?*=* ]]; then refuse "malformed header $header in plan line: ${lines[$index]}"; fi
+done
 
 if [[ -n "$headers" ]]; then
   {
