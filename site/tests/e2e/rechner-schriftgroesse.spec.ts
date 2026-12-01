@@ -27,13 +27,10 @@ import {
   type LebensdauerEingabe,
   type RechnerDaten,
 } from '../../src/lib/rechner';
-import { GROSSE_WURZEL, VERGROESSERUNGEN, type Vergroesserung } from './schriftgroesse';
+import { NORMALE_WURZEL, SCHRIFTEN, type Vergroesserung } from './schriftgroesse';
 import { reihen, umbrueche } from './umbruch';
 
 const BREITEN = [320, 360, 390, 640, 1280];
-
-/** Root font size in px without any enlargement. */
-const NORMALE_WURZEL = 16;
 
 /**
  * Smallest usable width of a slider in CSS px: two touch targets of 44 px, the size the site gives its controls (the
@@ -42,11 +39,6 @@ const NORMALE_WURZEL = 16;
  * The thumb does not grow with the font size, so the value is in px, not rem.
  */
 const MIN_SCHIEBER = 2 * 44;
-
-const SCHRIFTEN: (Vergroesserung & { wurzel: number })[] = [
-  { name: 'the default font size', einstellen: async () => {}, wurzel: NORMALE_WURZEL },
-  ...VERGROESSERUNGEN.map((v) => ({ ...v, wurzel: GROSSE_WURZEL })),
-];
 
 type Tasten = Record<keyof LebensdauerEingabe, 'Home' | 'End'>;
 
