@@ -77,6 +77,8 @@ Abschnitt „Englische Fassung“.
    Links und Anker auch in `llms.txt` und den `.md`-Fassungen, externe Ressourcen und
    Tracking, H1, `lang`, Meta-Description, JSON-LD, Sitemaps, dass kein Entwurf in
    `dist/` auftaucht, und Platzhalter). Erst pushen, wenn der Test grün ist.
+   Browsertests lokal nur für die betroffenen Specs (`npx playwright test <specs>`); die
+   ganze Suite läuft in der CI.
 3. **Pull Request** gegen `main` öffnen. Die Pipeline prüft erneut, zusätzlich mit
    Browsertests und Sicherheitsscan (`docs/ci-cd.md`); nach dem Merge wird das getestete
    Image veröffentlicht und deployt. Für jedes Release-Image (Veröffentlichen und Deploy)

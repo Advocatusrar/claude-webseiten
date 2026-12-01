@@ -33,11 +33,17 @@ Testagenten, die den Code nicht geschrieben haben.
 7. **Bei Inhalt:** Skill `seo-check`.
 8. **`reviewer`** liest den fertigen Diff.
 9. **Pull Request** öffnen (Beschreibung: was, warum, Annahmen, offene Punkte,
-   Risiken, Prüfergebnisse), nach dem Merge Skill `deploy-check`, dann Bericht an
-   den Auftraggeber.
+   Risiken, Prüfergebnisse). Vor dem Merge auf die grüne CI warten, auch auf
+   `Browser tests against the image` (die ganze Browser-Suite). Nach dem Merge Skill
+   `deploy-check`, dann Bericht an den Auftraggeber.
 
 ## Regeln
 
 - Jede Rückmeldung mit Beleg: der Befehl und seine echte Ausgabe.
+- Lokal fahren Worker und Testagenten `format:check`, `typecheck`, `npm test` und nur
+  die von der Änderung betroffenen Browsertests (`npx playwright test <specs>` oder
+  `--grep`). Die ganze Browser-Suite läuft nur in der CI. Bei globalen Styles,
+  Layout-Komponenten oder `playwright.config.ts` wählen sie die Specs großzügig. Ihr
+  Bericht nennt die gefahrenen Specs und warum; fehlt das, nachfragen.
 - Vor Änderungen an Server, DNS oder Kosten fragen und auf Ja warten.
 - Was der Auftraggeber selbst tun muss, als nummerierte Schritte mit genauem Ort.

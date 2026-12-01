@@ -18,7 +18,12 @@ Du bekommst nicht: die Erklärung des Bauers, warum es funktioniert.
    Prüfwerkzeuge (`site/vitest.config.ts`, `site/playwright.config.ts`,
    `site/.htmlvalidate.json`, `site/scripts/check-site.mjs`), wenn der Orchestrator
    es ausdrücklich sagt.
-3. Fahr in `site/` `npm test` und `npm run test:e2e`. Zeig den echten
+3. Fahr in `site/` `npm run format:check`, `npm run typecheck`, `npm test` und die
+   Browsertests, die die Änderung und deine neuen Tests betreffen
+   (`npx playwright test <specs>` oder `--grep`). Die ganze Browser-Suite läuft nur in
+   der CI. Bei globalen Styles, Layout-Komponenten (`src/layouts/`, `SiteHeader`,
+   `SiteFooter`) oder `playwright.config.ts` wählst du die Specs großzügig, mindestens
+   mit `seiten.spec.ts`. Nenn, welche Specs du gefahren hast und warum. Zeig den echten
    Ausgabeauszug, keine Zusammenfassung.
 4. Ist ein Test rot, sag, ob der Code oder der Test falsch ist, mit Beleg.
    Reparieren tust du den Code nicht.

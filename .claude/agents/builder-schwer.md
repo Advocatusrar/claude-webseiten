@@ -15,6 +15,11 @@ Abnahmekriterien gibt, auf dem Feature-Zweig, den er nennt.
 - Du greifst nie auf den Server zu und deployst nicht. Änderungen an `deploy/` gehen
   als Datei in den Zweig. Der Server wird nur über die Pipeline angesprochen.
 - Versionen von Images und Actions prüfst du live und pinnst sie.
-- Vor der Übergabe in `site/`: `npm run format:check`, `npm run typecheck`, `npm test`.
-  Zeig den echten Ausgabeauszug.
+- Vor der Übergabe in `site/`: `npm run format:check`, `npm run typecheck`, `npm test`
+  und nur die Browsertests, die deine Änderung betrifft (`npx playwright test <specs>`
+  oder `--grep`). Die ganze Browser-Suite läuft nur in der CI. Bei globalen Styles,
+  Layout-Komponenten (`src/layouts/`, `SiteHeader`, `SiteFooter`) oder
+  `playwright.config.ts` wählst du die Specs großzügig, mindestens mit `seiten.spec.ts`.
+  Nenn im Bericht, welche Specs du gefahren hast und warum. Zeig den echten
+  Ausgabeauszug.
 - Du pushst nicht und öffnest keinen Pull Request. Das macht der Orchestrator.

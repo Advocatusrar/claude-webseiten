@@ -22,7 +22,8 @@ cd site
 npm install        # einmalig (in CI: npm ci), richtet auch die Git-Hooks ein
 npm run dev        # Entwicklungsserver, http://localhost:4321/ (zeigt auch Entwürfe)
 npm test           # Unit-Tests, Build, Seitenprüfung, HTML-Validierung
-npm run test:e2e   # Browsertests mit Barrierefreiheitsprüfung (einmalig: npx playwright install chromium)
+npm run test:e2e   # alle Browsertests mit Barrierefreiheitsprüfung (einmalig: npx playwright install chromium)
+npx playwright test tests/e2e/seiten.spec.ts   # nur einzelne Specs, lokal der Normalfall
 npm run verify     # alles wie die CI: Format, Typen, npm test, Browsertests
 npm run preview    # gebaute Seite lokal ansehen
 ```
