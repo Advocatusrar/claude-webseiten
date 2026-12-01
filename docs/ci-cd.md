@@ -114,14 +114,18 @@ Jeder Shard schreibt einen Blob-Bericht
   `upload-artifact` würde ohne Datei nichts hochladen: Das Artefakt des früheren Versuchs
   bliebe liegen und ginge als veralteter Bericht in den Merge. Deshalb legt jeder Shard
   gleich nach dem Checkout eine Platzhalterdatei in `site/blob-report/` an. Der Blob-Reporter
-  leert das Verzeichnis beim Start, nach einem echten Lauf liegt dort nur der Bericht;
+  leert das Verzeichnis erst, wenn er am Ende des Laufs den Bericht schreibt (Playwright
+  1.65.1, `BlobReporter.onEnd`); nach einem echten Lauf liegt dort nur der Bericht;
   `merge-reports` liest nur die `.zip`-Berichte und übergeht den Platzhalter (lokal mit
   Playwright geprüft).
 - **Kein Bericht da:** Scheitern alle Shards vor den Tests, liegen nur Platzhalter vor, und
   `merge-reports` bräche mit „No report files found“ ab. Ein Schritt davor prüft, ob
   `.zip`-Berichte da sind, und überspringt sonst Merge und HTML-Upload mit einer Warnung
-  („No shard reports“). Der Status bleibt rot, denn der letzte Schritt prüft nur
-  `needs.e2e.result`.
+  („No shard reports“). Der Status bleibt rot: Der letzte Schritt prüft
+  `needs.e2e.result` und danach, ob die Prüfung „keine Berichte“ gemeldet hat. Sind alle
+  Shards grün, aber kommt kein Bericht an (etwa weil der Download scheitert), endet der Job
+  rot mit genau einer Fehlermeldung („No shard reports“). Ist ein Shard rot, nennt die eine
+  Fehlermeldung dessen Ergebnis, die fehlenden Berichte bleiben dann bei der Warnung.
 - **Aufbewahrung:** Die Blob-Artefakte bleiben 3 Tage, wie das Image (`website-image`).
   Wer nach einem Tag nur einen Shard neu startet, braucht die Berichte der anderen drei noch
   für den Merge. Der HTML-Bericht (`playwright-report`, nur bei Fehlern) bleibt 7 Tage.

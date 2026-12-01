@@ -123,8 +123,9 @@ jobs:
       # reporter never runs, and without a file the upload below would upload nothing and
       # leave the artifact of an earlier attempt in place, which the merge would then read as
       # this attempt's report. With the placeholder every attempt replaces the artifact. The
-      # blob reporter empties blob-report when it starts, so after a real run only the report
-      # is left; merge-reports reads only the .zip files (checked locally with Playwright).
+      # blob reporter empties blob-report only when it writes the report at the end of the
+      # run (Playwright 1.65.1, BlobReporter.onEnd), so after a real run only the report is
+      # left; merge-reports reads only the .zip files (checked locally with Playwright).
       - name: Mark this attempt in the blob report directory
         run: |
           mkdir -p blob-report
@@ -203,7 +204,8 @@ jobs:
       # If every shard failed before its tests there are only placeholders (or, if the
       # download itself fails, nothing). The check step below then skips the merge, so the
       # job does not fail early with Playwright's "No report files found"; the last step
-      # still turns the status red.
+      # turns the status red anyway: through the shard result, or, if every shard passed but
+      # no report arrived, through NO_REPORTS.
       - if: env.SHARDS_RAN == 'true'
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -228,6 +230,10 @@ jobs:
           path: site/playwright-report
           retention-days: 7
           overwrite: true
+      # Red if a shard did not pass, and also if every shard passed but no report arrived
+      # (NO_REPORTS from the check step): without reports the merge did not run, so a green
+      # status would hide a broken download. One ::error in either case: with a failed shard
+      # that result is the cause and is named, the missing reports are then only a warning.
       - name: Require every shard to pass
         if: always()
         env:
@@ -235,6 +241,10 @@ jobs:
         run: |
           if [ "$E2E_RESULT" != "success" ]; then
             echo "::error title=Browser tests failed::Not every shard of the browser tests passed (result: $E2E_RESULT)."
+            exit 1
+          fi
+          if [ "$NO_REPORTS" = "true" ]; then
+            echo "::error title=No shard reports::Every shard of the browser tests passed, but no blob report (.zip) arrived, so the merge did not run. Check the download step and the artifacts of the shards (blob-report-1 to blob-report-4)."
             exit 1
           fi
           echo "All shards of the browser tests passed."
