@@ -1,124 +1,129 @@
 ---
 // The flying sparks of the start page hero (styles in global.css, "Start page: hero and motion").
 // Shared by the German and the English start page, so a change to the sparks applies to both.
-// Use it exactly once per page, as the first child of the h1 (the gradient id "funkenschweif" must be unique).
-// Decoration, hidden from assistive technology. On small screens it is a float at the start of the heading and its
-// shape cuts the free wedge out of the text block (see global.css); it adds no text to the heading.
+// Use it exactly once per page, inside the accent word (.hero-akzent) of the heading, after the word itself
+// (the gradient id "funkenschweif" must be unique). On small screens the graphic follows the last word and starts
+// where that word ends, in any font, and reaches up to the top of the heading, however many lines it has; the frame
+// around it (.hero-funken-rahmen) carries that position. On wide screens the frame is transparent (display: contents)
+// and the graphic is positioned against the hero (see global.css).
+// Decoration, hidden from assistive technology; it adds no text to the heading.
 ---
 
-<svg class="hero-funken" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="funkenschweif" x1="0" y1="0" x2="1" y2="0">
-      <stop class="schweif" offset="0" stop-opacity="0" />
-      <stop class="schweif" offset="1" />
-    </linearGradient>
-  </defs>
-  <g class="bahn b1" transform="translate(60 250) rotate(-45) scale(1.9)">
-    <path class="funke f1" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b2" transform="translate(110 270) rotate(-56) scale(1.4)">
-    <path class="funke f2" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b3" transform="translate(40 280) rotate(-21) scale(1.0)">
-    <path class="funke f3" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b4" transform="translate(150 260) rotate(-43) scale(1.6)">
-    <path class="funke f4" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b5" transform="translate(90 290) rotate(-34) scale(0.8)">
-    <path class="funke f5" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b6" transform="translate(20 260) rotate(-61) scale(1.2)">
-    <path class="funke f6" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b7" transform="translate(130 288) rotate(-41) scale(1.0)">
-    <path class="funke f7" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b8" transform="translate(70 270) rotate(-17) scale(1.2)">
-    <path class="funke f8" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b9" transform="translate(30 240) rotate(-51) scale(1.8)">
-    <path class="funke f9" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b10" transform="translate(100 255) rotate(-39) scale(0.8)">
-    <path class="funke f10" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b11" transform="translate(170 285) rotate(-37) scale(1.2)">
-    <path class="funke f11" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b12" transform="translate(50 281) rotate(-57) scale(1.4)">
-    <path class="funke f12" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b13" transform="translate(80 235) rotate(-38) scale(1.0)">
-    <path class="funke f13" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b14" transform="translate(125 275) rotate(-54) scale(2.0)">
-    <path class="funke f14" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b15" transform="translate(15 280) rotate(-24) scale(0.8)">
-    <path class="funke f15" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b16" transform="translate(140 240) rotate(-48) scale(1.0)">
-    <path class="funke f16" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b17" transform="translate(35 265) rotate(-28) scale(1.5)">
-    <path class="funke f17" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b18" transform="translate(95 280) rotate(-52) scale(0.9)">
-    <path class="funke f18" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b19" transform="translate(160 270) rotate(-47) scale(1.3)">
-    <path class="funke f19" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b20" transform="translate(55 289) rotate(-35) scale(1.1)">
-    <path class="funke f20" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b21" transform="translate(120 245) rotate(-31) scale(1.6)">
-    <path class="funke f21" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b22" transform="translate(12 250) rotate(-47) scale(1.0)">
-    <path class="funke f22" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b23" transform="translate(75 260) rotate(-60) scale(0.8)">
-    <path class="funke f23" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b24" transform="translate(145 288) rotate(-28) scale(1.4)">
-    <path class="funke f24" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b25" transform="translate(25 270) rotate(-30) scale(1.3)">
-    <path class="funke funke-mehr f25" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b26" transform="translate(65 245) rotate(-56) scale(0.9)">
-    <path class="funke funke-mehr f26" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b27" transform="translate(105 280) rotate(-46) scale(1.7)">
-    <path class="funke funke-mehr f27" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b28" transform="translate(135 265) rotate(-31) scale(0.8)">
-    <path class="funke funke-mehr f28" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b29" transform="translate(45 255) rotate(-30) scale(1.1)">
-    <path class="funke funke-mehr f29" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b30" transform="translate(115 240) rotate(-54) scale(1.4)">
-    <path class="funke funke-mehr f30" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b31" transform="translate(85 275) rotate(-39) scale(2.0)">
-    <path class="funke funke-mehr f31" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b32" transform="translate(155 255) rotate(-38) scale(1.0)">
-    <path class="funke funke-mehr f32" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b33" transform="translate(12 285) rotate(-38) scale(0.9)">
-    <path class="funke funke-mehr f33" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b34" transform="translate(140 284) rotate(-56) scale(1.2)">
-    <path class="funke funke-mehr f34" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b35" transform="translate(60 230) rotate(-42) scale(1.5)">
-    <path class="funke funke-mehr f35" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-  <g class="bahn b36" transform="translate(100 265) rotate(-23) scale(1.1)">
-    <path class="funke funke-mehr f36" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
-  </g>
-</svg>
+<span class="hero-funken-rahmen">
+  <svg class="hero-funken" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="funkenschweif" x1="0" y1="0" x2="1" y2="0">
+        <stop class="schweif" offset="0" stop-opacity="0" />
+        <stop class="schweif" offset="1" />
+      </linearGradient>
+    </defs>
+    <g class="bahn b1" transform="translate(60 250) rotate(-45) scale(1.9)">
+      <path class="funke f1" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b2" transform="translate(110 270) rotate(-56) scale(1.4)">
+      <path class="funke f2" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b3" transform="translate(40 280) rotate(-21) scale(1.0)">
+      <path class="funke f3" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b4" transform="translate(150 260) rotate(-43) scale(1.6)">
+      <path class="funke f4" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b5" transform="translate(90 290) rotate(-34) scale(0.8)">
+      <path class="funke f5" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b6" transform="translate(20 260) rotate(-61) scale(1.2)">
+      <path class="funke f6" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b7" transform="translate(130 288) rotate(-41) scale(1.0)">
+      <path class="funke f7" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b8" transform="translate(70 270) rotate(-17) scale(1.2)">
+      <path class="funke f8" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b9" transform="translate(30 240) rotate(-51) scale(1.8)">
+      <path class="funke f9" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b10" transform="translate(100 255) rotate(-39) scale(0.8)">
+      <path class="funke f10" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b11" transform="translate(170 285) rotate(-37) scale(1.2)">
+      <path class="funke f11" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b12" transform="translate(50 281) rotate(-57) scale(1.4)">
+      <path class="funke f12" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b13" transform="translate(80 235) rotate(-38) scale(1.0)">
+      <path class="funke f13" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b14" transform="translate(125 275) rotate(-54) scale(2.0)">
+      <path class="funke f14" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b15" transform="translate(15 280) rotate(-24) scale(0.8)">
+      <path class="funke f15" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b16" transform="translate(140 240) rotate(-48) scale(1.0)">
+      <path class="funke f16" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b17" transform="translate(35 265) rotate(-28) scale(1.5)">
+      <path class="funke f17" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b18" transform="translate(95 280) rotate(-52) scale(0.9)">
+      <path class="funke f18" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b19" transform="translate(160 270) rotate(-47) scale(1.3)">
+      <path class="funke f19" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b20" transform="translate(55 289) rotate(-35) scale(1.1)">
+      <path class="funke f20" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b21" transform="translate(120 245) rotate(-31) scale(1.6)">
+      <path class="funke f21" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b22" transform="translate(12 250) rotate(-47) scale(1.0)">
+      <path class="funke f22" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b23" transform="translate(75 260) rotate(-60) scale(0.8)">
+      <path class="funke f23" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b24" transform="translate(145 288) rotate(-28) scale(1.4)">
+      <path class="funke f24" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b25" transform="translate(25 270) rotate(-30) scale(1.3)">
+      <path class="funke funke-mehr f25" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b26" transform="translate(65 245) rotate(-56) scale(0.9)">
+      <path class="funke funke-mehr f26" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b27" transform="translate(105 280) rotate(-46) scale(1.7)">
+      <path class="funke funke-mehr f27" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b28" transform="translate(135 265) rotate(-31) scale(0.8)">
+      <path class="funke funke-mehr f28" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b29" transform="translate(45 255) rotate(-30) scale(1.1)">
+      <path class="funke funke-mehr f29" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b30" transform="translate(115 240) rotate(-54) scale(1.4)">
+      <path class="funke funke-mehr f30" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b31" transform="translate(85 275) rotate(-39) scale(2.0)">
+      <path class="funke funke-mehr f31" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b32" transform="translate(155 255) rotate(-38) scale(1.0)">
+      <path class="funke funke-mehr f32" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b33" transform="translate(12 285) rotate(-38) scale(0.9)">
+      <path class="funke funke-mehr f33" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b34" transform="translate(140 284) rotate(-56) scale(1.2)">
+      <path class="funke funke-mehr f34" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b35" transform="translate(60 230) rotate(-42) scale(1.5)">
+      <path class="funke funke-mehr f35" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+    <g class="bahn b36" transform="translate(100 265) rotate(-23) scale(1.1)">
+      <path class="funke funke-mehr f36" d="M-14 0 L0 -1.7 A1.7 1.7 0 0 1 0 1.7 Z" />
+    </g>
+  </svg>
+</span>

@@ -35,9 +35,12 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
       <div class="hero-flaeche" aria-hidden="true"></div>
       <div class="container hero-inhalt">
         <h1 id="titel" class="hero-titel">
-          <HeroFunken />
           <span class="hero-wortlaut">
-            Feuerstahl vergleichen, auswählen, <span class="hero-akzent">verbessern</span>
+            Feuerstahl vergleichen, auswählen,{' '}
+            <span class="hero-akzent">
+              verbessern
+              <HeroFunken />
+            </span>
           </span>
         </h1>
         <p class="hero-unter">Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.</p>
