@@ -74,7 +74,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Kindereignung, kinderfreundlich  | suitability for children, child-friendly |                                                            |
 | Linkshänder (Eignung)            | left-handed use                          |                                                            |
 | Herstellerangabe                 | manufacturer’s specification             | Im Text „laut Hersteller“: „according to the manufacturer“ |
-| Herstellerangaben (Feld, Spalte) | manufacturer specifications              |                                                            |
+| Herstellerangaben (Feld, Spalte) | manufacturer specifications              | Im Fließtext ist die Mehrzahl ebenfalls erlaubt            |
 | Quelle (Status)                  | Source                                   |                                                            |
 | Annahme (Status)                 | Assumption                               |                                                            |
 | Vorläufige Werte                 | Provisional values                       |                                                            |

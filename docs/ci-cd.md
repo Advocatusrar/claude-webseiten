@@ -74,10 +74,10 @@ Browsertests lokal brauchen einmal `npx playwright install chromium`.
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Quality                               | Format, Typen, Unit-Tests, Build, Links/Anker, keine externen Ressourcen, JSON-LD, Entwürfe, HTML |
 | Build Docker image                    | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`                       |
-| Browser tests against the image       | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching |
+| Browser tests against the image       | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching, `/version.txt` (genau der Commit des Images mit Zeilenumbruch, `text/plain`, `no-cache`, in keiner Sitemap; `server.spec.ts`) |
 | Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
 | Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
-| Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz` und `/`, bis zu etwa 9 Minuten mit Wiederholungen) |
+| Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz`, `/` und `/version.txt` mit genau dem deployten Commit, bis zu etwa 12 Minuten mit Wiederholungen) |
 
 Alle Actions sind auf Commit-Hashes gepinnt. Tags lassen sich verschieben; bei
 `aquasecurity/trivy-action` wurden im März 2026 fast alle Tags auf Schadcode umgebogen
@@ -89,7 +89,8 @@ jeder davon läuft durch dieselbe Pipeline.
 
 `/version.txt` enthält den vollen Git-Commit (40 Zeichen, eine Zeile mit Zeilenumbruch),
 aus dem das ausgelieferte Image gebaut wurde. Der Skill `deploy-check` vergleicht ihn nach
-einem Merge mit dem Merge-Commit (`curl -fsS <url>/version.txt`).
+einem Merge mit dem Merge-Commit (`curl -fsS <url>/version.txt`). Die Pipeline prüft ihn
+nach dem Deploy selbst (Punkt „Live-Prüfung“ unten).
 
 - **Woher:** Der Job „Build Docker image“ übergibt `GIT_COMMIT=${{ github.sha }}`
   (derselbe Wert wie das Label `org.opencontainers.image.revision` und der Tag
@@ -102,10 +103,25 @@ einem Merge mit dem Merge-Commit (`curl -fsS <url>/version.txt`).
   fehlende Datei ist eindeutig, und kein Platzhalter kann versehentlich wie eine Version
   aussehen oder ausgeliefert werden. Lokal mit Version bauen:
   `docker build --build-arg GIT_COMMIT="$(git rev-parse HEAD)" ...`.
+  Die beiden `/version.txt`-Tests in `site/tests/e2e/server.spec.ts` werden lokal gegen
+  ein Image ohne `GIT_COMMIT` (404) übersprungen. Das gilt nur, solange weder `CI` noch
+  `GITHUB_SHA` noch `E2E_COMMIT` gesetzt ist; sobald ein erwarteter Commit gesetzt ist,
+  laufen sie streng und schlagen bei 404 fehl. Streng lokal prüfen: Image mit
+  `docker build --build-arg GIT_COMMIT="$(git rev-parse HEAD)" ...` bauen, das Image
+  ausliefern und dann `E2E_BASE_URL=<url> E2E_COMMIT="$(git rev-parse HEAD)"` setzen,
+  bevor `npm run test:e2e` läuft (Logik in `site/tests/e2e/version-txt.ts`).
 - **Prüfung** (`scripts/check-site.mjs`, Punkt h): Gibt es `version.txt`, muss sie genau
   40 Zeichen `0-9a-f` und einen Zeilenumbruch enthalten, und zwar `GIT_COMMIT`, wenn das
   gesetzt ist. Mit `CHECK_LIVE=1` (jedes Release-Image) muss sie da sein, sonst bricht der
   Build ab. Ein Release ohne echten Commit geht also nie durch.
+- **Live-Prüfung** (Job „Deploy to production“, Schritt „Check the live site“): Nach dem
+  Deploy ruft die Pipeline `<SITE_URL>/version.txt` ab und verlangt genau `github.sha` plus
+  Zeilenumbruch (41 Byte). Ein anderer Inhalt, auch ein fehlender Zeilenumbruch oder
+  `\r\n`, ein anderer Status als 200 oder ein 404 gilt als Fehlversuch. Das gehört zur
+  Wiederholschleife (18 Versuche im Abstand von 10 Sekunden), denn direkt nach dem Deploy
+  kann noch der alte Container antworten. Erst nach dem letzten Fehlversuch schlägt der
+  Job fehl, mit einer Meldung, die `/version.txt`, den Grund und die gelesene und erwartete
+  Länge nennt. So geht ein Deploy, der den alten Stand stehen lässt, nicht als grün durch.
 - `version.txt` steht in keiner Sitemap, wird nirgends verlinkt und braucht keine SEO.
 - **Caching:** nginx liefert sie mit `Cache-Control: no-cache` aus (`map $cache_control`
   in `site/docker/nginx.conf`, wie die Seiten). Browser und Zwischenspeicher müssen also
@@ -183,14 +199,16 @@ Pipeline und die Freigabe in GitHub.
    den Digest als `WEBSITE_IMAGE` in die `.env` ein, startet das Image, wartet auf den
    Gesundheitscheck und startet bei einem Fehler automatisch das vorige Image. Danach
    prüft die CI die Live-Seite (Schritt „Check the live site“): `SITE_URL` muss mit
-   `https://` beginnen, sonst bricht der Schritt sofort ab. `/healthz` und `/` müssen
-   genau mit `200` antworten (eine Weiterleitung zählt nicht), `/` zusätzlich mit dem
-   Header `strict-transport-security`. Die TLS-Prüfung bleibt vollständig eingeschaltet.
+   `https://` beginnen, sonst bricht der Schritt sofort ab. `/healthz`, `/` und
+   `/version.txt` müssen genau mit `200` antworten (eine Weiterleitung zählt nicht), `/`
+   zusätzlich mit dem Header `strict-transport-security`, und `/version.txt` muss genau den
+   Commit dieses Laufs plus Zeilenumbruch enthalten (sonst läuft noch der alte Stand). Die
+   TLS-Prüfung bleibt vollständig eingeschaltet.
    Traefik holt das Let's Encrypt-Zertifikat erst bei der ersten Anfrage nach dem Start; in
    dieser Zeit schlägt curl mit Exit-Code 60 fehl. Deshalb wiederholt der Schritt die
    Prüfung bis zu 18-mal im Abstand von 10 Sekunden (gut 3 Minuten Wartezeit, im
-   schlechtesten Fall, wenn jede Anfrage in ihr 10-Sekunden-Limit läuft, rund 9 Minuten;
-   der Schritt wird nach 12 Minuten abgebrochen). Jeder Fehlversuch steht mit URL und
+   schlechtesten Fall, wenn jede Anfrage in ihr 10-Sekunden-Limit läuft, rund 12 Minuten;
+   der Schritt wird nach 13 Minuten abgebrochen). Jeder Fehlversuch steht mit URL und
    Grund im Log; nach dem letzten schlägt der Job mit einer Fehlermeldung fehl, die die
    URL und den letzten Fehler nennt.
 5. `PUBLISH_ENABLED` kann danach gelöscht werden; `DEPLOY_ENABLED` schließt das
