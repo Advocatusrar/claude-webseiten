@@ -20,6 +20,14 @@ const ENTITAET = /&(?:[a-z][a-z0-9]*|#\d+|#x[0-9a-f]+);/i;
 /** The old domain of the working title, e.g. www.funkenschlag.de or kontakt@funkenschlag.de. */
 const ALTE_DOMAIN = /\bfunkenschlag\.de\b/gi;
 
+/**
+ * At most this many characters in the title of the German start page. The usual limit is 60. The operator decided on
+ * 1 Dec 2026 that the title is the site name and the wording of the H1 ("Funken & Stahl | Feuerstahl vergleichen,
+ * auswählen, verbessern", 62 characters) and accepted 62 for it. The English start page keeps 60 (sprachen.spec.ts,
+ * hero-wortlaut.spec.ts).
+ */
+const TITEL_HOECHSTENS = 62;
+
 const regexText = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** All objects in a JSON-LD value, also nested ones (publisher, author ...). */
@@ -43,11 +51,13 @@ async function jsonLd(page: Page): Promise<unknown[]> {
 }
 
 test.describe('Seitenname', () => {
-  test('the start page title starts with the site name and has at most 60 characters', async ({ page }) => {
+  test(`the start page title starts with the site name and has at most ${TITEL_HOECHSTENS} characters`, async ({
+    page,
+  }) => {
     await page.goto('');
     const titel = (await page.locator('head > title').textContent()) ?? '';
     expect(titel).toMatch(new RegExp(`^${regexText(SEITENNAME)}(?![\\p{L}\\p{N}])`, 'u'));
-    expect([...titel].length, titel).toBeLessThanOrEqual(60);
+    expect([...titel].length, titel).toBeLessThanOrEqual(TITEL_HOECHSTENS);
   });
 
   test('every page shows the name of its language decoded in title, header, footer and meta tags, nothing escaped twice', async ({
