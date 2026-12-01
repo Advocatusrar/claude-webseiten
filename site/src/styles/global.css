@@ -1364,8 +1364,8 @@ legend {
      its own). No shape is involved, the text breaks at the float as at any other box.
    - The last word sits in a flex row of its own (.hero-akzent), below that float. The graphic is the other item of the
      row and takes all the width the word leaves (flex: 1 1 0). So its left edge is the end of the word, in any font,
-     and its right edge is the right edge of the heading, with no script. It is as tall as --zeilen + 1 lines and
-     reaches up from the row by a negative top margin (so the row stays one line tall), up to the top of the heading.
+     and its right edge is the right edge of the heading, with no script. It is as tall as --hoch + 1 lines and
+     reaches up from the row by a negative top margin (so the row stays one line tall), see --hoch below.
      It lies behind the text (z-index -1 in the heading, which is a stacking context here), so that nothing of it can
      ever be painted over a letter.
    - The graphic is stretched to that box (preserveAspectRatio="none"): its width is what the font leaves, its height
@@ -1374,27 +1374,28 @@ legend {
      left edge and 251 to 283 units from the top, in the height of the last line, and the streak points up and to the
      right at 13 to 52 degrees (drawing angle; on the screen the steeper ones are steeper the narrower the room is).
      Each spark has faded out before it reaches the edge of the drawing, so none is cut off, and none flies higher than
-     the top of the heading.
+     the top of the graphic.
    - The text above is kept clear by the geometry. The lines above the last one end a little right of the end of the
-     last word at most, and the steeper a spark, the further right its foot lies: the path of every spark has passed
-     197 units from the left edge by the time it reaches the bottom of the second line (155 units from the top). The
-     browser tests step every spark through its flight in each installed font to check this, on both start pages;
-     below 320 px and with reduced motion the graphic is off.
+     last word at most (German: up to 0.62em, in DejaVu Sans; English: up to 1.3em, in Liberation Sans, where
+     "Ferro rods:" is the first line), and the steeper a spark, the further right its foot lies: the path of every spark
+     has passed 197 units from the left edge by the time it reaches the bottom of the second line (155 units from the
+     top). The browser tests step every spark through its flight in each installed font to check this, on both start
+     pages; below 320 px and with reduced motion the graphic is off.
    - --hoch is how many lines above the row the graphic reaches up: as many as the float covers in German, and one
      line more in English, where the heading has four lines above the last word in DejaVu Sans and the sparks should
      rise above the middle of the first line in every font (in the other fonts the graphic then reaches a line above
      the heading, into the padding of the hero, where nothing is). A heading narrower than 6.3em gets one line only,
      see the query below.
    - --zeilen is the number of lines above the last word that the heading has in every font measured (Inter, DejaVu
-     Sans, Liberation Sans, Roboto), 3 for both languages: German puts each of its three words on a line of its own,
-     English does so with "choose," and "compare," and sets "Ferro rods:" on one line, except in DejaVu Sans, whose
-     "Ferro rods:" is wider than the room (5.85em against 5.15em), so it takes a fourth line there. More lines than
-     --zeilen are harmless: the float is then shorter than the text above the row, and what lies below it is a single
-     word of the heading, which ends left of the graphic. Fewer lines would not be: the float would reach down to the
-     row and push it aside, so --zeilen must never be larger than the number of lines there are. More lines than that
-     cannot come from the wording: no two of its words fit side by side in the room beside the float (shortest pair
-     "Ferro rods:", the only one that can, takes one line, not two), and a word is broken only where the heading is not
-     wider than --wort, where there is no float and no graphic. A font wider than the four measured ones is not covered.
+     Sans, Liberation Sans, Roboto): 3 in both languages. German puts each of its three words on a line of its own.
+     English does so with "compare," and "choose," and sets "Ferro rods:" on one line, except in DejaVu Sans, whose
+     "Ferro rods:" (5.85em) is wider than the room beside the float (5.15em): there "Ferro" and "rods:" take a line
+     each, four lines in all. It is the least number of lines, on purpose. A float shorter than the text above the row
+     is harmless: what lies below it is the one word left over ("choose,"), which ends left of the graphic. A float
+     taller than that text is not: the row would sit beside it and the graphic would shrink to a sliver. More lines
+     than the wording gives cannot happen: no two of its words other than "Ferro rods:" fit side by side in the room
+     beside the float, and a word is only broken where the heading is not wider than --wort, where there is no float
+     and no graphic. A font wider than the four measured ones is not covered.
    Shared numbers: --wort (set on .hero-titel, per language) is the width that has to stay free for the widest word of
    the heading (German "vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.80em in Inter, 5.42em in
    Liberation Sans, 5.14em in Roboto, measured with the letter-spacing of the heading; DejaVu Sans is the widest of
