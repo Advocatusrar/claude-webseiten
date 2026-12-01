@@ -9,10 +9,10 @@
 // (German "vergleichen,", English "compare,") has to fit beside that float. A word may be hyphenated where it cannot
 // fit on a line at all; each of its pieces has to lie inside.
 import { expect, test, type Page } from '@playwright/test';
+import { MOBIL_GROSS as BREITEN } from './hero-breiten';
 import { STARTSEITEN } from './hilfen';
+import { EIN_PROJEKT } from './projekte';
 import { VERDOPPELUNGEN, VERGROESSERUNGEN } from './schriftgroesse';
-
-const BREITEN = [280, 320, 360, 390, 640];
 
 /** Larger type: 150 % and twice the normal size, each in both ways. */
 const GROESSER = [...VERGROESSERUNGEN, ...VERDOPPELUNGEN];
@@ -21,12 +21,19 @@ const GROESSER = [...VERGROESSERUNGEN, ...VERDOPPELUNGEN];
 const FASSUNGEN = [
   {
     name: 'German',
+    sprache: 'de',
     pfad: STARTSEITEN.de,
     lang: /^de(?:-|$)/,
     ueberschrift: 'Feuerstahl vergleichen, auswählen, verbessern',
   },
-  { name: 'English', pfad: STARTSEITEN.en, lang: /^en(?:-|$)/, ueberschrift: 'Ferro rods: compare, choose, improve' },
-];
+  {
+    name: 'English',
+    sprache: 'en',
+    pfad: STARTSEITEN.en,
+    lang: /^en(?:-|$)/,
+    ueberschrift: 'Ferro rods: compare, choose, improve',
+  },
+] as const;
 
 /** Words of the heading (glyph boxes) that reach outside the heading, the hero or the viewport (across), or the hero (up and down). */
 function abgeschnitten(page: Page) {
@@ -74,7 +81,8 @@ function abgeschnitten(page: Page) {
 
 for (const f of FASSUNGEN) {
   for (const v of GROESSER) {
-    test.describe(`${f.name} start page heading with ${v.name}`, () => {
+    // These checks set the width and the type size themselves and run in one project (projekte.ts).
+    test.describe(`${f.name} start page heading with ${v.name}`, EIN_PROJEKT[f.sprache], () => {
       for (const breite of BREITEN) {
         test(`no word of the heading is cut off at ${breite} px width`, async ({ page }) => {
           await page.setViewportSize({ width: breite, height: 800 });

@@ -34,3 +34,7 @@ Du bekommst nicht: die Erklärung des Bauers, warum es funktioniert.
    Reparieren tust du den Code nicht.
 5. Ein Test, der nichts prüft, ist ein Fehler. Mach jeden neuen Test einmal
    absichtlich rot und sieh nach, dass er fällt. Danach wieder zurück.
+6. Neue Tests sind schnell. Kombination, die schon in einem Projekt gemessen
+   wird, misst du nicht doppelt (etwa dasselbe in beiden Playwright-Projekten).
+   Messungen bündelst du pro Seitenaufruf. Du wartest auf Bedingungen, nicht auf feste
+   Zeiten. Im Bericht nennst du die Laufzeit der neuen Tests.

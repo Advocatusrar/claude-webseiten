@@ -1,0 +1,515 @@
+// Shared by the browser tests of the hero sparks (hero-funken.spec.ts and schriften-funken.spec.ts): opening the start
+// pages, the measurement of one whole flight of every spark against the text of the hero, and the fonts actually used.
+import { expect, type Page, type TestInfo } from '@playwright/test';
+import type { VERGROESSERUNGEN } from './schriftgroesse';
+
+export const GRAFIK = '.hero .hero-funken';
+export const FUNKEN = `${GRAFIK} .funke`;
+export const KNOEPFE = '.hero a.knopf';
+
+export type Bewegung = 'reduce' | 'no-preference';
+
+/** Larger type, see schriftgroesse.ts. */
+export type Groesser = (typeof VERGROESSERUNGEN)[number];
+
+/** Path of the English start page (the German one is ''). */
+export const EN = 'en/';
+
+/**
+ * Opens the start page with the given motion preference and, if given, viewport width (height stays), larger type
+ * and a font forced on the heading. The German one unless another path is given.
+ */
+export async function startseite(
+  page: Page,
+  bewegung: Bewegung,
+  breite?: number,
+  groesser?: Groesser,
+  schrift?: string,
+  pfad = '',
+) {
+  if (breite !== undefined) {
+    await page.setViewportSize({ width: breite, height: page.viewportSize()?.height ?? 800 });
+  }
+  await page.emulateMedia({ reducedMotion: bewegung });
+  await groesser?.einstellen(page);
+  await page.goto(pfad);
+  await groesser?.nachLaden?.(page);
+  if (schrift !== undefined) await page.addStyleTag({ content: `.hero-titel { font-family: '${schrift}' }` });
+  await expect(page.locator(GRAFIK)).toHaveCount(1);
+  await expect(page.locator(FUNKEN).first()).toBeAttached();
+  // Web fonts arriving late would reflow the hero between two snapshots. After a forced font, also wait for the
+  // layout to be painted: the DevTools protocol reports the fonts of the last layout.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    document.body.getBoundingClientRect();
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+  });
+  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(bewegung === 'reduce');
+}
+
+/** Samples per spark over one period of its animation (progress 0 to 0.999). */
+export const SCHRITTE = 1000;
+/** A spark counts as visible above this opacity (its own times that of everything it sits in). */
+export const SICHTBAR_AB = 0.05;
+
+/** A box in viewport pixels. */
+export type Kasten = { links: number; oben: number; rechts: number; unten: number };
+
+/**
+ * Text below the heading that no visible spark may cross. "absatz": the box of the element as a whole (its full width,
+ * not only its text); "zeilen": its text lines (the glyph boxes of its words, joined per line; the white space beside
+ * a short line is free); "element": the box of every matching element. Selectors are matched inside the hero.
+ */
+export type Ziel = { name: string; selector: string; art: 'absatz' | 'zeilen' | 'element' };
+
+/** Mobile widths: the graphic sits in the heading, so everything below it is kept clear as a whole box. */
+export const ZIELE_MOBIL: Ziel[] = [
+  { name: 'the subheading', selector: '.hero-unter', art: 'absatz' },
+  { name: 'the intro', selector: '.hero-lead', art: 'absatz' },
+  { name: 'the buttons', selector: '.hero-knoepfe', art: 'absatz' },
+];
+
+/** Wide screens: the graphic sits beside and behind the text block, so the text lines and the buttons count. */
+export const ZIELE_DESKTOP: Ziel[] = [
+  { name: 'the subheading', selector: '.hero-unter', art: 'zeilen' },
+  { name: 'the intro', selector: '.hero-lead', art: 'zeilen' },
+  { name: 'a button', selector: 'a.knopf', art: 'element' },
+];
+
+/** One period of every spark, measured against the heading, the text below it, the graphic and the hero as rendered. */
+export type Flug = {
+  /** Text lines of the heading, top to bottom: the glyph boxes (Range.getClientRects) of its words, joined per line. */
+  zeilen: Kasten[];
+  ueberschrift: Kasten;
+  /** The boxes of every Ziel, by name. */
+  ziele: Record<string, Kasten[]>;
+  grafik: Kasten;
+  hero: Kasten;
+  /** Rendered sparks and how many of their samples were visible. */
+  funken: number;
+  sichtbareProben: number;
+  /** A visible spark, tail included, overlapping a text line of the heading. */
+  kreuzungen: string[];
+  /** A visible spark, tail included, overlapping the text below the heading (see Ziel). */
+  imText: string[];
+  /** A visible spark reaching outside the box of the graphic. */
+  ausserhalb: string[];
+  /** A visible spark reaching outside the hero, which clips it there. */
+  ausserhalbHero: string[];
+  /** The outline mapped with getScreenCTM disagrees with getBoundingClientRect: the measurement is not valid. */
+  messfehler: string[];
+  /** Smallest gap between a visible spark and a text line of the heading, and the text below it. */
+  abstand: { px: number; wo: string };
+  abstandText: { px: number; wo: string };
+  /** The visible sample that reaches highest (smallest top edge of the spark). */
+  hoechste: { oben: number; wo: string };
+};
+
+/**
+ * Pauses the spark animations and steps every spark through one period: progress 0 to 0.999 in SCHRITTE steps
+ * (a positive delay counts as part of the period). At each step every visible spark is mapped to the screen as a
+ * polygon along its outline, tail included, and compared with the text lines of the heading, the text below it (the
+ * given Ziele), the graphic box and the hero. Without animations (reduced motion) every step shows the still picture.
+ */
+export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
+  return page.locator(GRAFIK).evaluate(
+    (svg, [schritte, sichtbarAb, zielListe]) => {
+      type K = { links: number; oben: number; rechts: number; unten: number };
+      type P = [number, number];
+      const kasten = (r: DOMRect): K => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
+      const px = (n: number) => n.toFixed(1);
+      const zahlen = (k: K) => [k.links, k.oben, k.rechts, k.unten].map(px).join(' ');
+
+      /** Text lines of an element: the glyph boxes of every word (no white space), joined per line. */
+      const zeilenVon = (el: Element): K[] => {
+        const woerter: DOMRect[] = [];
+        const gang = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+          for (const wort of knoten.data.matchAll(/\S+/g)) {
+            const bereich = document.createRange();
+            bereich.setStart(knoten, wort.index);
+            bereich.setEnd(knoten, wort.index + wort[0].length);
+            for (const r of bereich.getClientRects()) if (r.width > 0 && r.height > 0) woerter.push(r);
+          }
+        }
+        const liste: K[] = [];
+        for (const r of woerter.sort((a, b) => a.top - b.top)) {
+          const zeile = liste.find(
+            (z) => Math.min(z.unten, r.bottom) - Math.max(z.oben, r.top) > 0.5 * Math.min(z.unten - z.oben, r.height),
+          );
+          if (!zeile) liste.push(kasten(r));
+          else {
+            zeile.links = Math.min(zeile.links, r.left);
+            zeile.rechts = Math.max(zeile.rechts, r.right);
+            zeile.oben = Math.min(zeile.oben, r.top);
+            zeile.unten = Math.max(zeile.unten, r.bottom);
+          }
+        }
+        return liste;
+      };
+
+      const heroEl = svg.closest('.hero');
+      const h1 = heroEl?.querySelector('h1');
+      if (!heroEl || !h1) throw new Error('no h1 in the hero');
+      const zeilen = zeilenVon(h1);
+      // The text below the heading, as boxes per Ziel; a Ziel without a box would let the check pass on nothing.
+      const zielKaesten: Record<string, K[]> = {};
+      const textKaesten: { name: string; k: K }[] = [];
+      for (const ziel of zielListe) {
+        const elemente = [...heroEl.querySelectorAll(ziel.selector)];
+        const liste =
+          ziel.art === 'zeilen'
+            ? elemente.flatMap(zeilenVon)
+            : elemente.map((el) => kasten(el.getBoundingClientRect()));
+        const sichtbar = liste.filter((k) => k.rechts > k.links && k.unten > k.oben);
+        if (sichtbar.length === 0) throw new Error(`no box for ${ziel.name} (${ziel.selector}) in the hero`);
+        zielKaesten[ziel.name] = sichtbar;
+        sichtbar.forEach((k, i) =>
+          textKaesten.push({ name: sichtbar.length > 1 ? `${ziel.name} ${i + 1}` : ziel.name, k }),
+        );
+      }
+      const grafik = kasten(svg.getBoundingClientRect());
+      const hero = kasten(heroEl.getBoundingClientRect());
+
+      // Plane geometry: polygon against box.
+      const ecken = (k: K): P[] => [
+        [k.links, k.oben],
+        [k.rechts, k.oben],
+        [k.rechts, k.unten],
+        [k.links, k.unten],
+      ];
+      const drin = ([x, y]: P, k: K) => x >= k.links && x <= k.rechts && y >= k.oben && y <= k.unten;
+      /** Whether the segment touches the box (Liang-Barsky clipping). */
+      const streckeTrifft = ([x0, y0]: P, [x1, y1]: P, k: K) => {
+        let t0 = 0;
+        let t1 = 1;
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        for (const [p, q] of [
+          [-dx, x0 - k.links],
+          [dx, k.rechts - x0],
+          [-dy, y0 - k.oben],
+          [dy, k.unten - y0],
+        ]) {
+          if (p === 0) {
+            if (q < 0) return false;
+          } else if (p < 0) t0 = Math.max(t0, q / p);
+          else t1 = Math.min(t1, q / p);
+          if (t0 > t1) return false;
+        }
+        return true;
+      };
+      const imVieleck = ([x, y]: P, punkte: P[]) => {
+        let innen = false;
+        for (let i = 0, j = punkte.length - 1; i < punkte.length; j = i++) {
+          const [xi, yi] = punkte[i];
+          const [xj, yj] = punkte[j];
+          if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) innen = !innen;
+        }
+        return innen;
+      };
+      const punktZuKasten = ([x, y]: P, k: K) =>
+        Math.hypot(Math.max(k.links - x, 0, x - k.rechts), Math.max(k.oben - y, 0, y - k.unten));
+      const punktZuStrecke = ([x, y]: P, [x0, y0]: P, [x1, y1]: P) => {
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const t = dx || dy ? Math.min(1, Math.max(0, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))) : 0;
+        return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
+      };
+      /** Gap between polygon and box; 0 as soon as they touch or overlap. */
+      const luecke = (punkte: P[], k: K) => {
+        const naechster = (i: number) => punkte[(i + 1) % punkte.length];
+        if (punkte.some((p) => drin(p, k))) return 0;
+        if (punkte.some((p, i) => streckeTrifft(p, naechster(i), k))) return 0;
+        if (ecken(k).some((e) => imVieleck(e, punkte))) return 0;
+        let min = Infinity;
+        for (const [i, p] of punkte.entries()) {
+          min = Math.min(min, punktZuKasten(p, k));
+          for (const e of ecken(k)) min = Math.min(min, punktZuStrecke(e, p, naechster(i)));
+        }
+        return min;
+      };
+      /** Lower bound of the gap between a polygon (given by its hull) and a box. */
+      const grob = (h: K, k: K) =>
+        Math.hypot(
+          Math.max(k.links - h.rechts, 0, h.links - k.rechts),
+          Math.max(k.oben - h.unten, 0, h.oben - k.unten),
+        );
+
+      // Nothing in the graphic may run on its own while the sparks are stepped.
+      for (const a of svg.getAnimations({ subtree: true })) a.pause();
+      for (let e = svg.parentElement; e; e = e.parentElement) for (const a of e.getAnimations()) a.pause();
+
+      // Per rendered spark: its outline in its own coordinates (finely sampled, straight runs reduced to their
+      // ends), its animations (on the spark or a wrapper inside the graphic) and the length of one period.
+      const daten = [...svg.querySelectorAll<SVGGeometryElement>('.funke')]
+        .filter((el) => el.checkVisibility())
+        .map((el) => {
+          const laenge = el.getTotalLength();
+          const roh: P[] = [];
+          for (let i = 0; i < 400; i++) {
+            const q = el.getPointAtLength((laenge * i) / 400);
+            roh.push([q.x, q.y]);
+          }
+          const umriss = roh.filter((p, i) => {
+            const a = roh[(i + roh.length - 1) % roh.length];
+            const b = roh[(i + 1) % roh.length];
+            return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) > 1e-9;
+          });
+          const animationen: Animation[] = [];
+          for (let e: Element | null = el; e && e !== svg; e = e.parentElement) animationen.push(...e.getAnimations());
+          let dauer = 0;
+          let verzug = 0;
+          for (const a of animationen) {
+            dauer = Math.max(dauer, Number(a.effect?.getComputedTiming().duration ?? 0));
+            verzug = Math.max(verzug, a.effect?.getTiming().delay ?? 0);
+          }
+          return { el, name: el.getAttribute('class') ?? '', umriss, animationen, periode: verzug + dauer };
+        });
+      // The opacity of everything around the graphic does not change while the sparks are stepped.
+      let deckRingsum = 1;
+      for (let e = svg.parentElement; e; e = e.parentElement) deckRingsum *= Number(getComputedStyle(e).opacity);
+
+      const flug = {
+        zeilen,
+        ueberschrift: kasten(h1.getBoundingClientRect()),
+        ziele: zielKaesten,
+        grafik,
+        hero,
+        funken: daten.length,
+        sichtbareProben: 0,
+        kreuzungen: [] as string[],
+        imText: [] as string[],
+        ausserhalb: [] as string[],
+        ausserhalbHero: [] as string[],
+        messfehler: [] as string[],
+        abstand: { px: Infinity, wo: '' },
+        abstandText: { px: Infinity, wo: '' },
+        hoechste: { oben: Infinity, wo: '' },
+      };
+      // The first ten findings per list in full, then how many more there were and the most opaque of all.
+      const mehr = new Map<string[], { anzahl: number; deck: number; wo: string }>();
+      const merke = (liste: string[], text: string, deck: number) => {
+        if (liste.length < 10) liste.push(text);
+        const bisher = mehr.get(liste) ?? { anzahl: 0, deck: 0, wo: '' };
+        mehr.set(liste, {
+          anzahl: bisher.anzahl + 1,
+          ...(deck > bisher.deck ? { deck, wo: text } : { deck: bisher.deck, wo: bisher.wo }),
+        });
+      };
+
+      for (let schritt = 0; schritt < schritte; schritt++) {
+        const fortschritt = schritt / schritte;
+        for (const d of daten) for (const a of d.animationen) a.currentTime = fortschritt * d.periode;
+        for (const d of daten) {
+          let deck = deckRingsum;
+          for (let e: Element | null = d.el; e && e !== svg.parentElement; e = e.parentElement) {
+            deck *= Number(getComputedStyle(e).opacity);
+          }
+          if (deck <= sichtbarAb) continue;
+          const fortschrittFunke = d.animationen[0]?.effect?.getComputedTiming().progress;
+          const wo =
+            `${d.name} at ${fortschritt.toFixed(3)} of its period ` +
+            `(animation progress ${fortschrittFunke?.toFixed(3) ?? 'none'}, opacity ${deck.toFixed(3)})`;
+
+          const m = d.el.getScreenCTM();
+          if (!m) throw new Error(`${d.name}: no screen CTM`);
+          const abbilden = ([x, y]: P): P => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+          const punkte = d.umriss.map(abbilden);
+          const xs = punkte.map((p) => p[0]);
+          const ys = punkte.map((p) => p[1]);
+          const huelle = {
+            links: Math.min(...xs),
+            oben: Math.min(...ys),
+            rechts: Math.max(...xs),
+            unten: Math.max(...ys),
+          };
+          // A spark mapped to (almost) a point is not painted: the graphic has no width (no room beside the words,
+          // large type).
+          if (huelle.rechts - huelle.links < 0.01 && huelle.unten - huelle.oben < 0.01) continue;
+          flug.sichtbareProben++;
+
+          // Control of the mapping: the bounding box mapped the same way must give the browser's client rect.
+          const bb = d.el.getBBox();
+          const bbBild = ecken({ links: bb.x, oben: bb.y, rechts: bb.x + bb.width, unten: bb.y + bb.height }).map(
+            abbilden,
+          );
+          const soll = {
+            links: Math.min(...bbBild.map((p) => p[0])),
+            oben: Math.min(...bbBild.map((p) => p[1])),
+            rechts: Math.max(...bbBild.map((p) => p[0])),
+            unten: Math.max(...bbBild.map((p) => p[1])),
+          };
+          const ist = kasten(d.el.getBoundingClientRect());
+          if ((['links', 'oben', 'rechts', 'unten'] as const).some((s) => Math.abs(soll[s] - ist[s]) > 0.5)) {
+            merke(flug.messfehler, `${wo}: mapped ${zahlen(soll)}, client rect ${zahlen(ist)}`, deck);
+          }
+
+          for (const [i, z] of zeilen.entries()) {
+            // The gap to the hull is a lower bound; the exact gap only matters when that is below the smallest so far.
+            const untergrenze = grob(huelle, z);
+            if (untergrenze > 0 && untergrenze >= flug.abstand.px) continue;
+            const genau = luecke(punkte, z);
+            if (genau === 0) merke(flug.kreuzungen, `${wo} overlaps line ${i + 1} (${zahlen(z)})`, deck);
+            if (genau < flug.abstand.px) flug.abstand = { px: genau, wo: `${wo}, line ${i + 1}` };
+          }
+
+          for (const { name, k } of textKaesten) {
+            const untergrenze = grob(huelle, k);
+            if (untergrenze > 0 && untergrenze >= flug.abstandText.px) continue;
+            const genau = luecke(punkte, k);
+            if (genau === 0) merke(flug.imText, `${wo} overlaps ${name} (${zahlen(k)})`, deck);
+            if (genau < flug.abstandText.px) flug.abstandText = { px: genau, wo: `${wo}, ${name}` };
+          }
+
+          const raus = Math.max(
+            grafik.links - huelle.links,
+            grafik.oben - huelle.oben,
+            huelle.rechts - grafik.rechts,
+            huelle.unten - grafik.unten,
+          );
+          if (raus > 0.01)
+            merke(flug.ausserhalb, `${wo} reaches ${px(raus)} px out of the graphic (${zahlen(huelle)})`, deck);
+
+          const rausHero = Math.max(
+            hero.links - huelle.links,
+            hero.oben - huelle.oben,
+            huelle.rechts - hero.rechts,
+            huelle.unten - hero.unten,
+          );
+          if (rausHero > 0.01)
+            merke(flug.ausserhalbHero, `${wo} reaches ${px(rausHero)} px out of the hero (${zahlen(huelle)})`, deck);
+
+          if (huelle.oben < flug.hoechste.oben) flug.hoechste = { oben: huelle.oben, wo };
+        }
+      }
+      for (const [liste, { anzahl, wo }] of mehr) {
+        if (anzahl > liste.length) liste.push(`... ${anzahl} samples in all, the most opaque: ${wo}`);
+      }
+      return flug;
+    },
+    [SCHRITTE, SICHTBAR_AB, ziele] as const,
+  );
+}
+
+/** The fonts the browser actually used for the heading text (Chromium DevTools protocol). */
+export async function schriftDerUeberschrift(page: Page): Promise<string> {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.hero h1, .hero h1 *' });
+  const namen = new Set<string>();
+  for (const nodeId of nodeIds) {
+    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+    for (const f of fonts) namen.add(`${f.familyName} (${f.postScriptName})`);
+  }
+  await cdp.detach();
+  return [...namen].join(', ') || 'unknown';
+}
+
+/**
+ * Measures one period of every spark on the page as it is (see vermessen) and the font of the heading, notes the
+ * closest calls, and makes sure there was something to measure.
+ */
+export async function fliegen(page: Page, ziele: Ziel[], info: TestInfo): Promise<Flug & { schrift: string }> {
+  const schrift = await schriftDerUeberschrift(page);
+  const flug = await vermessen(page, ziele);
+  const ersteZeile = flug.zeilen[0];
+  info.annotations.push(
+    { type: 'font of the heading', description: schrift },
+    { type: 'smallest gap to a heading line', description: `${flug.abstand.px.toFixed(2)} px, ${flug.abstand.wo}` },
+    {
+      type: 'smallest gap to the text below the heading',
+      description: `${flug.abstandText.px.toFixed(2)} px, ${flug.abstandText.wo}`,
+    },
+    {
+      type: 'highest visible spark',
+      description:
+        `top ${flug.hoechste.oben.toFixed(1)} px, first line ${ersteZeile?.oben.toFixed(1)} to ` +
+        `${ersteZeile?.unten.toFixed(1)} px, ${flug.hoechste.wo}`,
+    },
+  );
+  // Without these the checks below would pass on nothing.
+  const lage = `font ${schrift}; heading ${JSON.stringify(flug.ueberschrift)}; lines ${JSON.stringify(flug.zeilen)}`;
+  expect(flug.messfehler, `screen geometry of the sparks is not reliable; ${lage}`).toEqual([]);
+  expect(flug.zeilen.length, `text lines of the heading; ${lage}`).toBeGreaterThan(0);
+  expect(flug.funken, 'rendered sparks').toBeGreaterThan(0);
+  expect(flug.sichtbareProben, 'visible spark samples').toBeGreaterThan(0);
+  return { ...flug, schrift };
+}
+
+/**
+ * Fonts the heading falls back to on other systems (the font list of the page is system-ui, then Roboto, Noto Sans,
+ * Helvetica Neue, Arial; on Linux system-ui and sans-serif are often DejaVu Sans, Arial is Liberation Sans) plus Inter
+ * (system-ui on the machine these tests were written on). Each is forced on the heading where it is installed.
+ */
+export const RUECKFALL = ['DejaVu Sans', 'Liberation Sans', 'Roboto', 'Noto Sans', 'Inter'];
+
+/** The lowest edge of the buttons of the hero (the bottom of the text block), in viewport pixels. */
+export const knopfUnten = (flug: Flug) => Math.max(...flug.ziele['a button'].map((k) => k.unten));
+
+/** Every text of the hero: heading, subheading, intro and buttons. */
+export const HERO_TEXTE = ['.hero h1 .hero-wortlaut', '.hero h1 .hero-akzent', '.hero-unter', '.hero-lead', KNOEPFE];
+
+/** The fonts the browser actually used for every text of the hero (by default heading, subheading, intro and buttons). */
+export async function schriftenDesTexts(page: Page, selektoren: string[] = HERO_TEXTE): Promise<string[]> {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+    const namen = new Set<string>();
+    for (const selector of selektoren) {
+      const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+      if (nodeIds.length === 0) throw new Error(`nothing matches ${selector}`);
+      for (const nodeId of nodeIds) {
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+        for (const f of fonts) namen.add(`${f.familyName} (${f.postScriptName})`);
+      }
+    }
+    return [...namen];
+  } finally {
+    await cdp.detach();
+  }
+}
+
+/** Opens the English start page, as startseite does the German one. */
+export function englisch(page: Page, bewegung: Bewegung, breite?: number, groesser?: Groesser, schrift?: string) {
+  return startseite(page, bewegung, breite, groesser, schrift, EN);
+}
+
+/** Control: the page is the English one, and its hero has no buttons, which the checks below are about. */
+export async function ohneKnoepfe(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(/^en(?:-|$)/);
+  await expect(page.locator('.hero .hero-knoepfe'), 'buttons in the English hero').toHaveCount(0);
+  await expect(page.locator(KNOEPFE), 'buttons in the English hero').toHaveCount(0);
+}
+
+/** Text below the heading of a hero without buttons, as whole boxes (on wide screens the sparks stay below it). */
+export const ZIELE_OHNE_KNOEPFE: Ziel[] = [
+  { name: 'the subheading', selector: '.hero-unter', art: 'absatz' },
+  { name: 'the intro', selector: '.hero-lead', art: 'absatz' },
+];
+
+/** Every text of a hero without buttons. */
+export const HERO_TEXTE_OHNE_KNOEPFE = HERO_TEXTE.filter((t) => t !== KNOEPFE);
+
+/** The lowest edge of the text of a hero without buttons: the bottom of the intro, in viewport pixels. */
+export const introUnten = (flug: Flug) => Math.max(...flug.ziele['the intro'].map((k) => k.unten));
+
+/** Checks one period of every spark of the English hero on a wide screen: no text crossed, nothing cut off, below the intro. */
+export function breitOhneKnoepfe(flug: Flug & { schrift: string }, vorsatz = '') {
+  const text = `${vorsatz}font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
+  expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+  expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+  expect.soft(flug.ausserhalbHero, text).toEqual([]);
+  expect.soft(flug.ausserhalb, text).toEqual([]);
+  // Nothing of a visible spark, at no point of its flight, beside or behind a line of text: it stays below the intro.
+  expect
+    .soft(
+      flug.hoechste.oben,
+      `${text}; highest visible spark: ${flug.hoechste.wo}; the intro ends at ${introUnten(flug).toFixed(1)} px`,
+    )
+    .toBeGreaterThanOrEqual(introUnten(flug));
+}

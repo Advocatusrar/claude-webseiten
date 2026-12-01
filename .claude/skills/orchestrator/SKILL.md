@@ -50,5 +50,8 @@ Testagenten, die den Code nicht geschrieben haben.
   `E2E_BASE_URL`, `E2E_COMMIT`, siehe `docs/ci-cd.md`); ohne Docker steht im Bericht
   ausdrücklich „server.spec.ts nur in der CI“, nicht „gefahren“. Ihr Bericht nennt die
   gefahrenen Specs und warum; fehlt das, nachfragen.
+- Nach jedem CI-Lauf die Dauer der vier Browser-Shards ansehen. Richtwert: längster Shard
+  über 10 Minuten. Verschlechtert sie sich deutlich, schlägt der Orchestrator eine
+  Optimierung vor, bevor weitere Tests dazukommen.
 - Vor Änderungen an Server, DNS oder Kosten fragen und auf Ja warten.
 - Was der Auftraggeber selbst tun muss, als nummerierte Schritte mit genauem Ort.

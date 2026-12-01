@@ -68,8 +68,7 @@ selbst ein:
 
 Browsertests lokal brauchen einmal `npx playwright install chromium`. Lokal laufen nur die
 Specs, die eine Änderung betrifft (`npx playwright test tests/e2e/<datei>.spec.ts` oder
-`--grep`); die ganze Suite (Stand 1. Dezember 2026: 1216 Tests, davon 1040 in
-`hero-funken.spec.ts` und `hero-wortlaut.spec.ts`, gut 85 %; die Zahlen ändern sich mit
+`--grep`); die ganze Suite (Stand 1. Dezember 2026: 1093 Tests; die Zahl ändert sich mit
 jedem neuen Test) läuft in der CI. Welche Specs Worker und Testagenten wählen, regeln
 `.claude/agents/` und der Skill `orchestrator`.
 
@@ -96,10 +95,14 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 
 Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
 `e2e`, `fail-fast: false`). Playwright teilt die Tests bei `fullyParallel: true` nach
-Anzahl, nicht nach Laufzeit: Jeder Shard bekommt gut 300 Tests, die Hero-Tests liegen in
-allen vier. Weil die Tests am Anfang von `hero-funken.spec.ts` länger dauern als die übrigen,
-sind die Shards 1 und 3 (je der vordere Teil eines Projekts) nach einem lokalen Lauf rund
-1,6- bis 1,8-mal so lang wie 2 und 4; der längste Shard bestimmt die Dauer.
+Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 270 Tests. Damit die Shards trotzdem
+ähnlich lang laufen, stehen die längsten Tests (Ersatzschriften) in
+`schriften-funken.spec.ts`, das nach den vielen kurzen Tests einsortiert wird; nach einem
+lokalen Lauf ist der längste Shard rund 1,1-mal so lang wie der kürzeste. Tests, die die
+Breite selbst setzen und nur Layout messen, laufen nur in einem Projekt (Tags in
+`site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
+`projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben. Mit
+`--project=…` läuft lokal deshalb nur ein Teil der Starttests.
 (Alle Zahlen dieses Absatzes: Stand 1. Dezember 2026, gemessen lokal, nicht in der CI. Sie
 ändern sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit
 `npx playwright test --list`.)

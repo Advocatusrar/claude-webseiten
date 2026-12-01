@@ -18,7 +18,9 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE, SITE_EN } from '../../src/site';
+import { DESKTOP, DESKTOP_LAYOUT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
 import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
+import { EIN_PROJEKT } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
 
 /** One start page and what its hero has to say. */
@@ -101,8 +103,6 @@ const TITEL_EN = `${SEITENNAME_EN} | ${CLAIM_EN}`;
 const BESCHREIBUNG_EN =
   'Independent information and my own comparison of ferro rods, strikers and shock cord. With calculators for rod life and rod size. No advertising.';
 
-const MOBIL = [320, 360, 390, 640];
-const DESKTOP = [641, 1024, 1280];
 const ALLE = [...MOBIL, ...DESKTOP];
 /** Fonts the heading falls back to on other systems (see the font list --font in global.css), measured where installed. */
 const SCHRIFTEN = ['DejaVu Sans', 'Liberation Sans', 'Roboto', 'Noto Sans', 'Inter'];
@@ -465,7 +465,9 @@ test.describe('Start page: unchanged around the hero', () => {
 });
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page hero: spacing above the heading`, () => {
+  // These checks set the width themselves and run in one project (projekte.ts).
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page hero: spacing above the heading`, ein, () => {
     for (const breite of ALLE) {
       test(`the heading starts where the hero padding ends, with room above it, at ${breite} px width`, async ({
         page,
@@ -487,7 +489,7 @@ for (const f of FASSUNGEN) {
     }
   });
 
-  test.describe(`${f.name} start page hero: the subheading reads as one`, () => {
+  test.describe(`${f.name} start page hero: the subheading reads as one`, ein, () => {
     for (const breite of ALLE) {
       test(`it is larger or bolder than the intro and far smaller than the heading, in the page font, at ${breite} px width`, async ({
         page,
@@ -524,7 +526,10 @@ for (const f of FASSUNGEN) {
         ).toEqual([]);
       });
     }
+  });
 
+  // At the width of the project: in both.
+  test.describe(`${f.name} start page hero: the subheading reads as one`, () => {
     for (const schema of ['light', 'dark'] as const) {
       test(`its colour is a design token of the page (${schema})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: schema });
@@ -574,9 +579,12 @@ const KONTRAST_TEXTE = [
 ];
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page hero: contrast of the text against the painted background`, () => {
+  // These checks set the width and both colour schemes themselves and run in one project (projekte.ts), in a viewport
+  // as high as the taller one of the two projects (900 px), so the screenshot covers at least what either covered.
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page hero: contrast of the text against the painted background`, ein, () => {
     for (const schema of ['light', 'dark'] as const) {
-      for (const breite of [320, 640, 1280]) {
+      for (const breite of KONTRAST) {
         test(`the subheading, the intro and the heading reach WCAG AA (${schema}, ${breite} px width)`, async ({
           page,
         }, info) => {
@@ -585,6 +593,7 @@ for (const f of FASSUNGEN) {
           // of the drift, under every glyph box; the text colour is the computed one. Large text (24 px, or 18.66 px
           // and bold) needs 3:1, other text 4.5:1.
           await page.emulateMedia({ colorScheme: schema, reducedMotion: 'no-preference' });
+          await page.setViewportSize({ width: breite, height: 900 });
           await startseite(page, f, breite);
           const texte = await page.locator('.hero').evaluate((hero, liste) => {
             return liste.map(({ name, selektor }) => {
@@ -739,7 +748,9 @@ function woerterDerUeberschrift(page: Page) {
 }
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page heading: no word cut off or broken`, () => {
+  // These checks set the width themselves and run in one project (projekte.ts).
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page heading: no word cut off or broken`, ein, () => {
     for (const breite of ALLE) {
       test(`at ${breite} px width every word is whole, on one line, inside the heading, the hero and the viewport`, async ({
         page,
@@ -892,266 +903,275 @@ function raumNebenDemFloat(page: Page) {
 }
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page heading on small screens: the float beside the upper lines leaves room for the widest word`, () => {
-    test('--wort of this language and its own container query agree, and the query switches at --wort', async ({
-      page,
-    }, info) => {
-      await startseite(page, f, 360);
-      const css = await page.locator('.hero h1').evaluate((h1) => {
-        const s = getComputedStyle(h1);
-        const abfragen: { bedingung: string; selektoren: string[] }[] = [];
-        const gehe = (regeln: CSSRuleList) => {
-          for (const r of regeln) {
-            if (r instanceof CSSContainerRule) {
-              const selektoren = [...r.cssRules].map((x) => (x instanceof CSSStyleRule ? x.selectorText : x.cssText));
-              if (selektoren.some((x) => x.includes('hero-wortlaut'))) {
-                abfragen.push({ bedingung: r.conditionText, selektoren });
-              }
-            }
-            if ('cssRules' in r) gehe((r as CSSGroupingRule).cssRules);
-          }
-        };
-        for (const blatt of document.styleSheets) gehe(blatt.cssRules);
-        return { wort: s.getPropertyValue('--wort').trim(), abfragen };
-      });
-      info.annotations.push({ type: 'css', description: JSON.stringify(css) });
-      const wort = /^([\d.]+)em$/.exec(css.wort);
-      expect(wort, `--wort on the heading: "${css.wort}"`).not.toBeNull();
-      const wortEm = Number(wort![1]);
-      // One query per language, each holding only the rule of its language; none for the wording of all languages.
-      expect(
-        css.abfragen.map((a) => a.selektoren),
-        'container queries for the wording',
-      ).toEqual(FASSUNGEN.map((x) => [`:lang(${x.sprache}) .hero-wortlaut`]).sort());
-      const eigene = css.abfragen.filter((a) => a.selektoren[0] === `:lang(${f.sprache}) .hero-wortlaut`);
-      expect(eigene, `container query for ${f.name}`).toHaveLength(1);
-      const abfrage = /^\(width >= ([\d.]+)em\)$/.exec(eigene[0].bedingung);
-      expect(abfrage, `container query "${eigene[0].bedingung}"`).not.toBeNull();
-      expect(Number(abfrage![1]), 'number of the container query').toBe(wortEm);
-
-      // And on this page it is the one that applies: the heading as wide as --wort less or more than a pixel.
-      const umbruch = await page.locator('.hero h1').evaluate((h1) => {
-        const el = h1 as HTMLElement;
-        const probe = document.createElement('span');
-        probe.style.cssText = 'display: block; width: var(--wort); height: 0';
-        h1.append(probe);
-        const wort = probe.getBoundingClientRect().width;
-        probe.remove();
-        const wortlaut = h1.querySelector('.hero-wortlaut')!;
-        const bei = (px: number) => {
-          el.style.maxWidth = 'none';
-          el.style.width = `${px}px`;
-          h1.getBoundingClientRect();
-          const s = getComputedStyle(wortlaut);
-          return `${s.overflowWrap} ${s.hyphens}`;
-        };
-        const ergebnis = { wort, schmaler: bei(wort - 1), breiter: bei(wort + 1) };
-        el.style.removeProperty('width');
-        el.style.removeProperty('max-width');
-        return ergebnis;
-      });
-      expect(umbruch.wort, '--wort in px').toBeGreaterThan(0);
-      expect(umbruch, 'wrapping of the wording around --wort').toEqual({
-        wort: umbruch.wort,
-        schmaler: 'break-word auto',
-        breiter: 'normal manual',
-      });
-    });
-
-    test(`"${f.breitestesWort}" is its widest word and fits beside the float in every installed fallback font`, async ({
-      page,
-    }, info) => {
-      const m = await wortbreiten(page, f);
-      info.annotations.push(
-        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
-        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
-      );
-      expect(
-        Object.keys(m.gemessen).some((n) => n.startsWith('used by the page')),
-        'the font of the page itself',
-      ).toBe(true);
-      expect(Object.keys(m.gemessen).length, `fonts measured; not installed: ${m.fehlt.join('; ')}`).toBeGreaterThan(1);
-
-      let breitestes = 0;
-      for (const [schrift, w] of Object.entries(m.gemessen)) {
-        const sortiert = Object.entries(w).sort((a, b) => b[1] - a[1]);
-        expect(sortiert[0][0], `widest word in ${schrift}: ${JSON.stringify(w)}`).toBe(f.breitestesWort);
-        breitestes = Math.max(breitestes, sortiert[0][1]);
-      }
-      // Beside the float the text has --wort minus the shape margin: the widest word fits in every font.
-      expect(
-        m.wortEm - m.rand,
-        `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
-      ).toBeGreaterThanOrEqual(breitestes);
-    });
-
-    test(`--wort is measured for "${f.breitestesWort}" in ${MASS_SCHRIFT}, as its comment says, and not left over`, async ({
-      page,
-    }, info) => {
-      const m = await wortbreiten(page, f);
-      const kommentar = breitenImKommentar(f.breitestesWort);
-      info.annotations.push(
-        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
-        { type: 'widths in the comment', description: JSON.stringify(kommentar) },
-        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
-      );
-      // The number is measured in the widest of the fonts the comment names; without it, there is nothing to compare.
-      test.skip(!(MASS_SCHRIFT in m.gemessen), `${MASS_SCHRIFT} is not installed (${m.fehlt.join('; ')})`);
-      expect(
-        Object.keys(m.gemessen).length,
-        `fonts measured; not installed: ${m.fehlt.join('; ')}`,
-      ).toBeGreaterThanOrEqual(3);
-      // The comment on --wort names the widths of this word, and they are the ones measured here (the comment gives
-      // two decimals, so they agree to 0.01em).
-      expect(Object.keys(kommentar), `fonts named in the comment on --wort for "${f.breitestesWort}"`).toContain(
-        MASS_SCHRIFT,
-      );
-      for (const [schrift, breite] of Object.entries(kommentar)) {
-        if (!(schrift in m.gemessen)) continue;
-        const gemessen = m.gemessen[schrift][f.breitestesWort];
-        expect
-          .soft(
-            Math.abs(gemessen - breite),
-            `"${f.breitestesWort}" in ${schrift}: ${gemessen.toFixed(3)}em measured, ${breite}em in the comment`,
-          )
-          .toBeLessThanOrEqual(0.01);
-      }
-      // --wort was measured for this word, not left over from another wording: at most 0.4em more than needed.
-      const breite = m.gemessen[MASS_SCHRIFT][f.breitestesWort];
-      expect(
-        m.wortEm - m.rand,
-        `room beside the float in em; "${f.breitestesWort}" ${breite.toFixed(3)} em`,
-      ).toBeGreaterThanOrEqual(breite);
-      expect(m.wortEm - m.rand - breite, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
-    });
-
-    test(`the room the upper lines get beside the float fits "${f.breitestesWort}" in every installed fallback font`, async ({
-      page,
-    }, info) => {
-      const m = await wortbreiten(page, f);
-      const raum = await raumNebenDemFloat(page);
-      info.annotations.push(
-        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
-        { type: 'room beside the float in em', description: JSON.stringify(raum) },
-        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
-      );
-      expect(Object.keys(m.gemessen).length, `fonts measured; not installed: ${m.fehlt.join('; ')}`).toBeGreaterThan(1);
-      const breitestes = Math.max(...Object.values(m.gemessen).map((w) => w[f.breitestesWort]));
-      // Control: at 360 px the float is there, so the upper lines are narrower than the heading.
-      expect(raum.frei, `room beside the float in em; heading ${raum.innen.toFixed(3)} em wide`).toBeLessThan(
-        raum.innen - 0.01,
-      );
-      // Beside the float the upper lines have the room measured above: the widest word fits in every font.
-      expect(
-        raum.frei,
-        `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
-      ).toBeGreaterThanOrEqual(breitestes);
-    });
-
-    // Not much more room than needed, so --wort was measured for this word and is not left over from another wording.
-    // "Needed" is the width in the font --wort is measured for (the widest the comment names); without it the widest
-    // installed font is narrower, and the spare room would be the margin for the missing font, not a leftover. So this
-    // is skipped where that font is missing, as is the check of --wort against its comment above; the test before
-    // checks the room against the widest installed font in any case.
-    test(`the room the upper lines get beside the float is not much more than "${f.breitestesWort}" needs in ${MASS_SCHRIFT}`, async ({
-      page,
-    }, info) => {
-      const m = await wortbreiten(page, f);
-      const raum = await raumNebenDemFloat(page);
-      info.annotations.push(
-        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
-        { type: 'room beside the float in em', description: JSON.stringify(raum) },
-        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
-      );
-      test.skip(!(MASS_SCHRIFT in m.gemessen), `${MASS_SCHRIFT} is not installed (${m.fehlt.join('; ')})`);
-      const breitestes = Math.max(...Object.values(m.gemessen).map((w) => w[f.breitestesWort]));
-      expect(
-        raum.frei,
-        `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
-      ).toBeGreaterThanOrEqual(breitestes);
-      // At most 0.4em more room than the widest word needs.
-      expect(raum.frei - breitestes, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
-    });
-
-    for (const breite of MOBIL) {
-      test(`the subheading and the intro run across the full width below the spark graphic at ${breite} px width`, async ({
+  // These checks set the width themselves and run in one project (projekte.ts).
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(
+    `${f.name} start page heading on small screens: the float beside the upper lines leaves room for the widest word`,
+    ein,
+    () => {
+      test('--wort of this language and its own container query agree, and the query switches at --wort', async ({
         page,
-      }) => {
-        await startseite(page, f, breite);
-        const lage = await page.locator('.hero-inhalt').evaluate((inhalt) => {
-          const s = getComputedStyle(inhalt);
-          const innen = inhalt.getBoundingClientRect();
-          const links = innen.left + parseFloat(s.paddingLeft);
-          const rechts = innen.right - parseFloat(s.paddingRight);
-          const svg = inhalt.querySelector('h1 .hero-funken')!.getBoundingClientRect();
-          const h1 = inhalt.querySelector('h1')!.getBoundingClientRect();
-          const kasten = (sel: string) => {
-            const r = inhalt.querySelector(sel)!.getBoundingClientRect();
-            return { links: r.left, rechts: r.right, oben: r.top };
+      }, info) => {
+        await startseite(page, f, 360);
+        const css = await page.locator('.hero h1').evaluate((h1) => {
+          const s = getComputedStyle(h1);
+          const abfragen: { bedingung: string; selektoren: string[] }[] = [];
+          const gehe = (regeln: CSSRuleList) => {
+            for (const r of regeln) {
+              if (r instanceof CSSContainerRule) {
+                const selektoren = [...r.cssRules].map((x) => (x instanceof CSSStyleRule ? x.selectorText : x.cssText));
+                if (selektoren.some((x) => x.includes('hero-wortlaut'))) {
+                  abfragen.push({ bedingung: r.conditionText, selektoren });
+                }
+              }
+              if ('cssRules' in r) gehe((r as CSSGroupingRule).cssRules);
+            }
           };
-          return {
-            links,
-            rechts,
-            svg: { unten: svg.bottom, breite: svg.width },
-            h1unten: h1.bottom,
-            unter: kasten('.hero-unter'),
-            lead: kasten('.hero-lead'),
-          };
+          for (const blatt of document.styleSheets) gehe(blatt.cssRules);
+          return { wort: s.getPropertyValue('--wort').trim(), abfragen };
         });
-        const text = JSON.stringify(lage);
-        expect(lage.svg.breite, `the spark graphic is there; ${text}`).toBeGreaterThan(0);
-        expect(lage.h1unten, `the heading holds the spark graphic; ${text}`).toBeGreaterThanOrEqual(
-          lage.svg.unten - 0.5,
+        info.annotations.push({ type: 'css', description: JSON.stringify(css) });
+        const wort = /^([\d.]+)em$/.exec(css.wort);
+        expect(wort, `--wort on the heading: "${css.wort}"`).not.toBeNull();
+        const wortEm = Number(wort![1]);
+        // One query per language, each holding only the rule of its language; none for the wording of all languages.
+        expect(
+          css.abfragen.map((a) => a.selektoren),
+          'container queries for the wording',
+        ).toEqual(FASSUNGEN.map((x) => [`:lang(${x.sprache}) .hero-wortlaut`]).sort());
+        const eigene = css.abfragen.filter((a) => a.selektoren[0] === `:lang(${f.sprache}) .hero-wortlaut`);
+        expect(eigene, `container query for ${f.name}`).toHaveLength(1);
+        const abfrage = /^\(width >= ([\d.]+)em\)$/.exec(eigene[0].bedingung);
+        expect(abfrage, `container query "${eigene[0].bedingung}"`).not.toBeNull();
+        expect(Number(abfrage![1]), 'number of the container query').toBe(wortEm);
+
+        // And on this page it is the one that applies: the heading as wide as --wort less or more than a pixel.
+        const umbruch = await page.locator('.hero h1').evaluate((h1) => {
+          const el = h1 as HTMLElement;
+          const probe = document.createElement('span');
+          probe.style.cssText = 'display: block; width: var(--wort); height: 0';
+          h1.append(probe);
+          const wort = probe.getBoundingClientRect().width;
+          probe.remove();
+          const wortlaut = h1.querySelector('.hero-wortlaut')!;
+          const bei = (px: number) => {
+            el.style.maxWidth = 'none';
+            el.style.width = `${px}px`;
+            h1.getBoundingClientRect();
+            const s = getComputedStyle(wortlaut);
+            return `${s.overflowWrap} ${s.hyphens}`;
+          };
+          const ergebnis = { wort, schmaler: bei(wort - 1), breiter: bei(wort + 1) };
+          el.style.removeProperty('width');
+          el.style.removeProperty('max-width');
+          return ergebnis;
+        });
+        expect(umbruch.wort, '--wort in px').toBeGreaterThan(0);
+        expect(umbruch, 'wrapping of the wording around --wort').toEqual({
+          wort: umbruch.wort,
+          schmaler: 'break-word auto',
+          breiter: 'normal manual',
+        });
+      });
+
+      test(`"${f.breitestesWort}" is its widest word and fits beside the float in every installed fallback font`, async ({
+        page,
+      }, info) => {
+        const m = await wortbreiten(page, f);
+        info.annotations.push(
+          { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+          { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
         );
-        for (const [name, k] of [
-          ['subheading', lage.unter],
-          ['intro', lage.lead],
-        ] as const) {
-          expect(k.oben, `${name} starts below the spark graphic; ${text}`).toBeGreaterThanOrEqual(
+        expect(
+          Object.keys(m.gemessen).some((n) => n.startsWith('used by the page')),
+          'the font of the page itself',
+        ).toBe(true);
+        expect(Object.keys(m.gemessen).length, `fonts measured; not installed: ${m.fehlt.join('; ')}`).toBeGreaterThan(
+          1,
+        );
+
+        let breitestes = 0;
+        for (const [schrift, w] of Object.entries(m.gemessen)) {
+          const sortiert = Object.entries(w).sort((a, b) => b[1] - a[1]);
+          expect(sortiert[0][0], `widest word in ${schrift}: ${JSON.stringify(w)}`).toBe(f.breitestesWort);
+          breitestes = Math.max(breitestes, sortiert[0][1]);
+        }
+        // Beside the float the text has --wort minus the shape margin: the widest word fits in every font.
+        expect(
+          m.wortEm - m.rand,
+          `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
+        ).toBeGreaterThanOrEqual(breitestes);
+      });
+
+      test(`--wort is measured for "${f.breitestesWort}" in ${MASS_SCHRIFT}, as its comment says, and not left over`, async ({
+        page,
+      }, info) => {
+        const m = await wortbreiten(page, f);
+        const kommentar = breitenImKommentar(f.breitestesWort);
+        info.annotations.push(
+          { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+          { type: 'widths in the comment', description: JSON.stringify(kommentar) },
+          { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
+        );
+        // The number is measured in the widest of the fonts the comment names; without it, there is nothing to compare.
+        test.skip(!(MASS_SCHRIFT in m.gemessen), `${MASS_SCHRIFT} is not installed (${m.fehlt.join('; ')})`);
+        expect(
+          Object.keys(m.gemessen).length,
+          `fonts measured; not installed: ${m.fehlt.join('; ')}`,
+        ).toBeGreaterThanOrEqual(3);
+        // The comment on --wort names the widths of this word, and they are the ones measured here (the comment gives
+        // two decimals, so they agree to 0.01em).
+        expect(Object.keys(kommentar), `fonts named in the comment on --wort for "${f.breitestesWort}"`).toContain(
+          MASS_SCHRIFT,
+        );
+        for (const [schrift, breite] of Object.entries(kommentar)) {
+          if (!(schrift in m.gemessen)) continue;
+          const gemessen = m.gemessen[schrift][f.breitestesWort];
+          expect
+            .soft(
+              Math.abs(gemessen - breite),
+              `"${f.breitestesWort}" in ${schrift}: ${gemessen.toFixed(3)}em measured, ${breite}em in the comment`,
+            )
+            .toBeLessThanOrEqual(0.01);
+        }
+        // --wort was measured for this word, not left over from another wording: at most 0.4em more than needed.
+        const breite = m.gemessen[MASS_SCHRIFT][f.breitestesWort];
+        expect(
+          m.wortEm - m.rand,
+          `room beside the float in em; "${f.breitestesWort}" ${breite.toFixed(3)} em`,
+        ).toBeGreaterThanOrEqual(breite);
+        expect(m.wortEm - m.rand - breite, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
+      });
+
+      test(`the room the upper lines get beside the float fits "${f.breitestesWort}" in every installed fallback font`, async ({
+        page,
+      }, info) => {
+        const m = await wortbreiten(page, f);
+        const raum = await raumNebenDemFloat(page);
+        info.annotations.push(
+          { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+          { type: 'room beside the float in em', description: JSON.stringify(raum) },
+          { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
+        );
+        expect(Object.keys(m.gemessen).length, `fonts measured; not installed: ${m.fehlt.join('; ')}`).toBeGreaterThan(
+          1,
+        );
+        const breitestes = Math.max(...Object.values(m.gemessen).map((w) => w[f.breitestesWort]));
+        // Control: at 360 px the float is there, so the upper lines are narrower than the heading.
+        expect(raum.frei, `room beside the float in em; heading ${raum.innen.toFixed(3)} em wide`).toBeLessThan(
+          raum.innen - 0.01,
+        );
+        // Beside the float the upper lines have the room measured above: the widest word fits in every font.
+        expect(
+          raum.frei,
+          `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
+        ).toBeGreaterThanOrEqual(breitestes);
+      });
+
+      // Not much more room than needed, so --wort was measured for this word and is not left over from another wording.
+      // "Needed" is the width in the font --wort is measured for (the widest the comment names); without it the widest
+      // installed font is narrower, and the spare room would be the margin for the missing font, not a leftover. So this
+      // is skipped where that font is missing, as is the check of --wort against its comment above; the test before
+      // checks the room against the widest installed font in any case.
+      test(`the room the upper lines get beside the float is not much more than "${f.breitestesWort}" needs in ${MASS_SCHRIFT}`, async ({
+        page,
+      }, info) => {
+        const m = await wortbreiten(page, f);
+        const raum = await raumNebenDemFloat(page);
+        info.annotations.push(
+          { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+          { type: 'room beside the float in em', description: JSON.stringify(raum) },
+          { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
+        );
+        test.skip(!(MASS_SCHRIFT in m.gemessen), `${MASS_SCHRIFT} is not installed (${m.fehlt.join('; ')})`);
+        const breitestes = Math.max(...Object.values(m.gemessen).map((w) => w[f.breitestesWort]));
+        expect(
+          raum.frei,
+          `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
+        ).toBeGreaterThanOrEqual(breitestes);
+        // At most 0.4em more room than the widest word needs.
+        expect(raum.frei - breitestes, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
+      });
+
+      for (const breite of MOBIL) {
+        test(`the subheading and the intro run across the full width below the spark graphic at ${breite} px width`, async ({
+          page,
+        }) => {
+          await startseite(page, f, breite);
+          const lage = await page.locator('.hero-inhalt').evaluate((inhalt) => {
+            const s = getComputedStyle(inhalt);
+            const innen = inhalt.getBoundingClientRect();
+            const links = innen.left + parseFloat(s.paddingLeft);
+            const rechts = innen.right - parseFloat(s.paddingRight);
+            const svg = inhalt.querySelector('h1 .hero-funken')!.getBoundingClientRect();
+            const h1 = inhalt.querySelector('h1')!.getBoundingClientRect();
+            const kasten = (sel: string) => {
+              const r = inhalt.querySelector(sel)!.getBoundingClientRect();
+              return { links: r.left, rechts: r.right, oben: r.top };
+            };
+            return {
+              links,
+              rechts,
+              svg: { unten: svg.bottom, breite: svg.width },
+              h1unten: h1.bottom,
+              unter: kasten('.hero-unter'),
+              lead: kasten('.hero-lead'),
+            };
+          });
+          const text = JSON.stringify(lage);
+          expect(lage.svg.breite, `the spark graphic is there; ${text}`).toBeGreaterThan(0);
+          expect(lage.h1unten, `the heading holds the spark graphic; ${text}`).toBeGreaterThanOrEqual(
             lage.svg.unten - 0.5,
           );
-          expect(k.links, `${name} starts at the left edge; ${text}`).toBeCloseTo(lage.links, 0);
-          expect(k.rechts, `${name} reaches the right edge; ${text}`).toBeCloseTo(lage.rechts, 0);
-        }
-      });
-    }
+          for (const [name, k] of [
+            ['subheading', lage.unter],
+            ['intro', lage.lead],
+          ] as const) {
+            expect(k.oben, `${name} starts below the spark graphic; ${text}`).toBeGreaterThanOrEqual(
+              lage.svg.unten - 0.5,
+            );
+            expect(k.links, `${name} starts at the left edge; ${text}`).toBeCloseTo(lage.links, 0);
+            expect(k.rechts, `${name} reaches the right edge; ${text}`).toBeCloseTo(lage.rechts, 0);
+          }
+        });
+      }
 
-    for (const v of VERGROESSERUNGEN) {
-      test(`the subheading and the intro run below the spark graphic at 640 px width with ${v.name}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width: 640, height: 800 });
-        await v.einstellen(page);
-        await page.goto(f.pfad);
-        await v.nachLaden?.(page);
-        const lage = await page.locator('.hero-inhalt').evaluate((inhalt) => ({
-          svg: inhalt.querySelector('h1 .hero-funken')!.getBoundingClientRect().toJSON() as DOMRect,
-          unter: inhalt.querySelector('.hero-unter')!.getBoundingClientRect().toJSON() as DOMRect,
-          lead: inhalt.querySelector('.hero-lead')!.getBoundingClientRect().toJSON() as DOMRect,
-          rechts: inhalt.getBoundingClientRect().right - parseFloat(getComputedStyle(inhalt).paddingRight),
-          wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
-        }));
-        const text = JSON.stringify(lage);
-        expect(lage.wurzel, 'root font size').toBe(24);
-        expect(lage.svg.width, `the spark graphic is there; ${text}`).toBeGreaterThan(0);
-        expect(lage.unter.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
-        expect(lage.lead.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
-        expect(lage.unter.right, text).toBeCloseTo(lage.rechts, 0);
-        expect(lage.lead.right, text).toBeCloseTo(lage.rechts, 0);
-      });
-    }
-  });
+      for (const v of VERGROESSERUNGEN) {
+        test(`the subheading and the intro run below the spark graphic at 640 px width with ${v.name}`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width: 640, height: 800 });
+          await v.einstellen(page);
+          await page.goto(f.pfad);
+          await v.nachLaden?.(page);
+          const lage = await page.locator('.hero-inhalt').evaluate((inhalt) => ({
+            svg: inhalt.querySelector('h1 .hero-funken')!.getBoundingClientRect().toJSON() as DOMRect,
+            unter: inhalt.querySelector('.hero-unter')!.getBoundingClientRect().toJSON() as DOMRect,
+            lead: inhalt.querySelector('.hero-lead')!.getBoundingClientRect().toJSON() as DOMRect,
+            rechts: inhalt.getBoundingClientRect().right - parseFloat(getComputedStyle(inhalt).paddingRight),
+            wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+          }));
+          const text = JSON.stringify(lage);
+          expect(lage.wurzel, 'root font size').toBe(24);
+          expect(lage.svg.width, `the spark graphic is there; ${text}`).toBeGreaterThan(0);
+          expect(lage.unter.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
+          expect(lage.lead.top, text).toBeGreaterThanOrEqual(lage.svg.bottom - 0.5);
+          expect(lage.unter.right, text).toBeCloseTo(lage.rechts, 0);
+          expect(lage.lead.right, text).toBeCloseTo(lage.rechts, 0);
+        });
+      }
+    },
+  );
 }
 
-/**
- * Wide screens for the layout check: DESKTOP plus a tablet and both sides of 952 px, where the hero is 56em wide and
- * the graphic is placed anew (see global.css). Also as a still picture: with reduced motion a hero below 56em moves the
- * graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must not let the page scroll.
- */
-const DESKTOP_LAYOUT = [641, 768, 951, 952, 1024, 1280];
+// Wide screens for the layout check: DESKTOP_LAYOUT (hero-breiten.ts), also as a still picture: with reduced motion a
+// hero below 56em moves the graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must
+// not let the page scroll.
 
 for (const f of FASSUNGEN) {
-  test.describe(`${f.name} start page hero on wide screens: layout intact`, () => {
+  // These checks set the width themselves and run in one project (projekte.ts).
+  const ein = EIN_PROJEKT[f.sprache];
+  test.describe(`${f.name} start page hero on wide screens: layout intact`, ein, () => {
     for (const [breite, bewegung] of DESKTOP_LAYOUT.flatMap((b) =>
       (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
     )) {
