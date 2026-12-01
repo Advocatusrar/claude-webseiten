@@ -206,11 +206,15 @@ export interface ExprContext {
   env?: Record<string, string>;
   /** Result of the jobs in needs (or the previous steps), for success(), failure(), cancelled(). */
   status?: { success: boolean; failure: boolean; cancelled: boolean };
+  /** Values of the matrix of one job run (matrix.<key>). Without it, matrix.* is an error. */
+  matrix?: Record<string, string>;
+  /** Results of the jobs in needs (needs.<job>.result). Without it, needs.* is an error. */
+  needs?: Record<string, { result: string }>;
 }
 
 type Node =
   | { kind: 'literal'; value: ExprValue }
-  | { kind: 'ref'; context: string; name: string }
+  | { kind: 'ref'; context: string; name: string; property?: string }
   | { kind: 'not'; arg: Node }
   | { kind: 'binary'; op: '==' | '!=' | '&&' | '||'; left: Node; right: Node }
   | { kind: 'call'; name: string; args: Node[] };
@@ -316,9 +320,13 @@ class ExprParser {
       return { kind: 'call', name: token.value, args };
     }
     const parts = token.value.split('.');
+    // needs.<job>.result has three parts; every other reference is context.property.
+    if (parts.length === 3 && parts[0] === 'needs') {
+      return { kind: 'ref', context: parts[0], name: parts[1], property: parts[2] };
+    }
     if (parts.length !== 2) {
       this.pos--;
-      this.fail('only context.property references are supported, found');
+      this.fail('only context.property and needs.<job>.result references are supported, found');
     }
     return { kind: 'ref', context: parts[0], name: parts[1] };
   }
@@ -389,6 +397,19 @@ function evaluateNode(node: Node, ctx: ExprContext): ExprValue {
         const value = ctx.env[node.name];
         if (value === undefined) throw new Error(`env.${node.name} is not defined`);
         return value;
+      }
+      if (node.context === 'matrix' && ctx.matrix) {
+        const value = ctx.matrix[node.name];
+        if (value === undefined) throw new Error(`matrix.${node.name} is not a key of the matrix`);
+        return value;
+      }
+      if (node.context === 'needs' && ctx.needs) {
+        const need = ctx.needs[node.name];
+        if (need === undefined) throw new Error(`needs.${node.name} is not a job in needs`);
+        if (node.property !== 'result') {
+          throw new Error(`needs.${node.name}.${node.property ?? ''} is not modelled in the test scenarios`);
+        }
+        return need.result;
       }
       throw new Error(`context ${node.context} is not modelled in the test scenarios`);
     }
