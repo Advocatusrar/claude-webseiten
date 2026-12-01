@@ -20,6 +20,9 @@
 // is either off and paints nothing or its sparks keep clear of the text in the same way. This is measured on the text as it is rendered, whatever font the system provides, again with
 // each fallback font of the heading forced, and checked once more on the pixels: while the sparks fly, nothing of
 // them is painted on a word of the heading, the subheading or the intro, or on a button.
+// With wider letters (letter-spacing up to 0.12em, WCAG 1.4.12) a spark may touch a line of the heading (decision of
+// the operator of 1.12.2026, variant A); then no word is cut off, the heading does not overflow, and the graphic stays
+// behind the visible text.
 // No sparks are shown below 320 px, nor on mobile widths with prefers-reduced-motion: reduce.
 // The English start page (/en/) has the same hero and sparks, so far without buttons (none of the pages they lead to is
 // translated). There the same holds on mobile widths, with larger type and with each fallback font, moving and on the
@@ -1569,7 +1572,7 @@ test.describe('English start page: hero without sparks keeps no room for them be
   }
 });
 
-// ---------- Both start pages: twice the normal type size ----------
+// ---------- Both start pages: twice the normal type size, and wider letters ----------
 
 /** Both start pages on mobile widths: the prefix of the test titles, the path and the text below the heading. */
 const SEITEN_MOBIL = [
@@ -1613,4 +1616,192 @@ for (const seite of SEITEN_MOBIL) {
       }
     });
   }
+}
+
+/**
+ * Wider letters, as readers may set them (WCAG 1.4.12, text spacing: letter-spacing up to 0.12em; the heading has
+ * -0.035em of its own). They also stand for a font wider than the ones measured. The room beside the float is made for
+ * the widest word in the fonts measured (--wort in global.css), so with wider letters a word no longer fits beside it and
+ * moves below it, or English "Ferro rods:" takes two lines: the heading wraps otherwise than planned.
+ * Decision of the operator of 1.12.2026 (variant A): then a decorative spark may touch a line of text, as the sparks lie
+ * behind the text and no content is lost. What has to hold: no word of the heading is cut off or reaches out of the
+ * hero or the viewport, the heading does not overflow its box, the graphic lies behind the text, and the text stays
+ * visible. That no spark crosses the text is checked with the letter-spacing of the page, in the tests above.
+ */
+const LAUFWEITEN = [0, 0.05, 0.12];
+
+/** Text lines of the heading as laid out: the top of each (px below the top of the heading) and the words on it. */
+function zeilenDerUeberschrift(page: Page) {
+  return page.locator('.hero h1').evaluate((h1) => {
+    const kopf = h1.getBoundingClientRect().top;
+    const zeilen: { oben: number; woerter: string[] }[] = [];
+    const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+    for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+      for (const wort of knoten.data.matchAll(/\S+/g)) {
+        const bereich = document.createRange();
+        bereich.setStart(knoten, wort.index);
+        bereich.setEnd(knoten, wort.index + wort[0].length);
+        for (const r of bereich.getClientRects()) {
+          if (r.width === 0 || r.height === 0) continue;
+          const zeile = zeilen.find((z) => Math.abs(z.oben - (r.top - kopf)) < 0.5 * r.height);
+          if (zeile) zeile.woerter.push(wort[0]);
+          else zeilen.push({ oben: Math.round(r.top - kopf), woerter: [wort[0]] });
+        }
+      }
+    }
+    return zeilen.sort((a, b) => a.oben - b.oben);
+  });
+}
+
+/**
+ * The heading as laid out against the spark graphic: words cut off (outside the hero or the viewport across, outside the
+ * hero up and down), words not visible by their style, and the points of its words (along the middle of each glyph box)
+ * where the topmost element is not the element of the word. Chromium adds the letter-spacing after the last letter of a
+ * word too, so with wider letters the glyph box and the scroll width of the heading include that empty space: it is
+ * taken off the right edge of each box, and allowed on top of the client width. The graphic takes pointer events for
+ * the hit test, so that it would be found at a point where it lay over the text. Control: the points that lie in the
+ * box of the graphic, and how many of them hit the graphic once it is brought in front of the text for a moment.
+ */
+function textUndGrafik(page: Page) {
+  return page.locator('.hero h1').evaluate((h1) => {
+    const hero = h1.closest('.hero')!.getBoundingClientRect();
+    const links = Math.max(hero.left, 0);
+    const rechts = Math.min(hero.right, document.documentElement.clientWidth);
+    /** Letter-spacing after the last letter (px), where it is positive. */
+    const nachlauf = (e: Element) => Math.max(0, parseFloat(getComputedStyle(e).letterSpacing) || 0);
+    const svg = h1.querySelector<SVGSVGElement>('.hero-funken');
+    if (!svg) throw new Error('no spark graphic in the heading');
+    const g = svg.getBoundingClientRect();
+    const zeigen = document.createElement('style');
+    zeigen.textContent = '.hero .hero-funken, .hero .hero-funken * { pointer-events: auto !important }';
+    document.head.append(zeigen);
+    const inGrafik = (e: Element | null) => !!e && (e === svg || svg.contains(e));
+    const name = (e: Element | null) => (e ? `${e.localName}.${e.getAttribute('class') ?? ''}` : 'nothing');
+    const px = (n: number) => n.toFixed(1);
+    const raus: string[] = [];
+    const unsichtbar: string[] = [];
+    const verdeckt: string[] = [];
+    const punkteInGrafik: { x: number; y: number }[] = [];
+    let punkte = 0;
+    const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+    for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+      const eigen = knoten.parentElement!;
+      if (inGrafik(eigen)) continue;
+      const s = getComputedStyle(eigen);
+      let deck = 1;
+      for (let e: Element | null = eigen; e; e = e.parentElement) deck *= Number(getComputedStyle(e).opacity);
+      const farbe = s.color.match(/[\d.]+/g)?.map(Number) ?? [];
+      const alpha = farbe.length === 4 ? farbe[3] : 1;
+      for (const wort of knoten.data.matchAll(/\S+/g)) {
+        if (s.visibility !== 'visible' || deck < 0.99 || alpha < 0.99) {
+          unsichtbar.push(`"${wort[0]}": visibility ${s.visibility}, opacity ${deck}, colour ${s.color}`);
+        }
+        const bereich = document.createRange();
+        bereich.setStart(knoten, wort.index);
+        bereich.setEnd(knoten, wort.index + wort[0].length);
+        for (const k of bereich.getClientRects()) {
+          if (k.width === 0 || k.height === 0) continue;
+          if (
+            k.left < links - 0.5 ||
+            k.right - nachlauf(eigen) > rechts + 0.5 ||
+            k.top < hero.top - 0.5 ||
+            k.bottom > hero.bottom + 0.5
+          ) {
+            raus.push(`"${wort[0]}" ${[k.left, k.top, k.right, k.bottom].map(px).join(' ')}`);
+          }
+          const y = k.top + k.height / 2;
+          for (let x = k.left + 1; x <= k.right - 1; x += 3) {
+            if (x < 0 || x >= window.innerWidth || y < 0 || y >= window.innerHeight) continue;
+            punkte++;
+            const oben = document.elementFromPoint(x, y);
+            if (oben !== eigen && verdeckt.length < 20) {
+              verdeckt.push(`"${wort[0]}" at ${px(x)}, ${px(y)}: ${name(oben)} on top`);
+            }
+            if (x >= g.left && x <= g.right && y >= g.top && y <= g.bottom) punkteInGrafik.push({ x, y });
+          }
+        }
+      }
+    }
+    // Control: in front of the text, the graphic is what these points hit.
+    const zVorher = svg.style.zIndex;
+    svg.style.zIndex = '1';
+    const vorneGetroffen = punkteInGrafik.filter(({ x, y }) => inGrafik(document.elementFromPoint(x, y))).length;
+    svg.style.zIndex = zVorher;
+    zeigen.remove();
+    return {
+      raus,
+      unsichtbar,
+      verdeckt,
+      punkte,
+      punkteInGrafik: punkteInGrafik.length,
+      vorneGetroffen,
+      grafik: g.width > 0 && g.height > 0 && getComputedStyle(svg).display !== 'none',
+      scrollWidth: h1.scrollWidth,
+      clientWidth: h1.clientWidth,
+      nachlauf: Math.ceil(nachlauf(h1)),
+    };
+  });
+}
+
+for (const seite of SEITEN_MOBIL) {
+  test.describe(`${seite.titel}Hero heading on mobile widths with wider letters (WCAG 1.4.12)`, () => {
+    for (const breite of MOBIL_KURZ) {
+      test(`no word is cut off, the heading does not overflow and the spark graphic stays behind the visible text, however the heading wraps, at ${breite} px width`, async ({
+        page,
+      }, info) => {
+        await startseite(page, 'no-preference', breite, undefined, undefined, seite.pfad);
+        const geplant = await zeilenDerUeberschrift(page);
+        const umbruch = (z: { woerter: string[] }[]) => z.map((x) => x.woerter.join(' ')).join(' / ');
+        // Another wrapping: other words on a line, or the same lines further down (a word moved below the float).
+        const gleich = (z: { oben: number; woerter: string[] }[]) =>
+          umbruch(z) === umbruch(geplant) &&
+          z.length === geplant.length &&
+          z.every((x, i) => Math.abs(x.oben - geplant[i].oben) <= 2);
+        let anders = 0;
+        let mitGrafik = 0;
+        let inGrafik = 0;
+        for (const laufweite of LAUFWEITEN) {
+          await test.step(`letter-spacing ${laufweite}em`, async () => {
+            await startseite(page, 'no-preference', breite, undefined, undefined, seite.pfad);
+            await page.addStyleTag({ content: `.hero-titel { letter-spacing: ${laufweite}em }` });
+            await page.evaluate(async () => {
+              document.body.getBoundingClientRect();
+              await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+            });
+            const zeilen = await zeilenDerUeberschrift(page);
+            if (!gleich(zeilen)) anders++;
+            const lagen = (z: { oben: number; woerter: string[] }[]) =>
+              z.map((x) => `${x.woerter.join(' ')} at ${x.oben} px`).join(' / ');
+            const wie = `${laufweite}em: ${zeilen.length - 1} lines above the last word (${lagen(zeilen)}; planned ${lagen(geplant)})`;
+            const lage = await textUndGrafik(page);
+            info.annotations.push({
+              type: 'wrapping and hit test',
+              description: `${wie}; graphic ${lage.grafik ? 'shown' : 'off'}; ${lage.punkte} points of text, ${lage.punkteInGrafik} in the box of the graphic, ${lage.vorneGetroffen} of them hit it when it is in front`,
+            });
+            expect(lage.punkte, `${wie}: points of text`).toBeGreaterThan(0);
+            expect.soft(lage.raus, `${wie}: words cut off or outside the hero or the viewport`).toEqual([]);
+            expect
+              .soft(
+                lage.scrollWidth,
+                `${wie}: scrollWidth of the heading (letter-spacing after the last letter ${lage.nachlauf} px)`,
+              )
+              .toBeLessThanOrEqual(lage.clientWidth + lage.nachlauf);
+            expect.soft(lage.unsichtbar, `${wie}: words not visible`).toEqual([]);
+            expect.soft(lage.verdeckt, `${wie}: points of a word where something else is on top`).toEqual([]);
+            // Control: where text lies in the box of the graphic, the check would have found the graphic in front.
+            expect(lage.vorneGetroffen, `${wie}: points in the box of the graphic that hit it in front`).toBe(
+              lage.punkteInGrafik,
+            );
+            if (lage.grafik) mitGrafik++;
+            inGrafik += lage.punkteInGrafik;
+          });
+        }
+        // Controls: the wider letters do make the heading wrap otherwise than planned, at least once, and the graphic is
+        // shown with text in its box at least once, so that "behind the text" was checked where it matters.
+        expect(anders, `letter-spacings with another wrapping than "${umbruch(geplant)}"`).toBeGreaterThan(0);
+        expect(mitGrafik, 'letter-spacings with the spark graphic shown').toBeGreaterThan(0);
+        expect(inGrafik, 'points of text in the box of the graphic').toBeGreaterThan(0);
+      });
+    }
+  });
 }
