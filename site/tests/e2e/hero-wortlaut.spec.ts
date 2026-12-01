@@ -207,26 +207,11 @@ for (const f of FASSUNGEN) {
       });
     }
 
-    test('the spark graphic stays decoration inside the heading and adds no text', async ({ page }) => {
-      await startseite(page, f);
-      const grafik = page.locator('.hero h1 > svg.hero-funken');
-      await expect(grafik).toHaveCount(1);
-      await expect(grafik).toHaveAttribute('aria-hidden', 'true');
-      await expect(grafik).toHaveAttribute('focusable', 'false');
-      const inhalt = await grafik.evaluate((svg) => ({
-        text: svg.textContent ?? '',
-        textElemente: [...svg.querySelectorAll('text, tspan, title, desc, foreignObject')].map((e) => e.localName),
-        erstes: svg.parentElement?.firstElementChild === svg,
-      }));
-      expect(inhalt.text.trim(), 'text inside the graphic').toBe('');
-      expect(inhalt.textElemente).toEqual([]);
-      expect(inhalt.erstes, 'the graphic is the first child of the heading').toBe(true);
-      expect(normal(await page.locator('.hero h1 .hero-wortlaut').textContent())).toBe(f.ueberschrift);
-    });
-
-    // Where in the heading the graphic sits is up to the layout (since 30.11.2026 it follows the last word, so that the
-    // sparks start at its end); what counts is that there is exactly one, that it is hidden from assistive technology,
-    // cannot be focused and adds no text, and that the heading reads and is named exactly as approved.
+    // Where in the heading the graphic sits is up to the layout. Until 30.11.2026 it was the first child of the heading;
+    // since the approval of that day it follows the last word, so that the sparks start at its end (where they start is
+    // checked in hero-funken-faecher.spec.ts). What counts is that there is exactly one, that it is hidden from
+    // assistive technology, cannot be focused and adds no text, and that the heading reads and is named exactly as
+    // approved.
     test('the spark graphic is decoration wherever it sits in the heading: no text, no focus, the heading named as approved', async ({
       page,
     }) => {
@@ -886,6 +871,26 @@ async function wortbreiten(page: Page, f: Fassung) {
   return { wortEm: Number(wort![1]), rand: css.rand, gemessen, fehlt };
 }
 
+/**
+ * The room the upper lines of the heading really get beside the float, as laid out, in em of the heading, and the inner
+ * width of the heading: a box that starts a block formatting context next to a float is narrowed to the room beside it
+ * (CSS 2.1, 9.5), so a probe of that kind at the top of the heading is as wide as that room, whatever the float is made
+ * of.
+ */
+function raumNebenDemFloat(page: Page) {
+  return page.locator('.hero h1').evaluate((h1) => {
+    const s = getComputedStyle(h1);
+    const em = parseFloat(s.fontSize);
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display: flow-root; height: 0; margin: 0; padding: 0; border: 0';
+    h1.prepend(probe);
+    const frei = probe.getBoundingClientRect().width;
+    probe.remove();
+    const innen = h1.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    return { frei: frei / em, innen: innen / em };
+  });
+}
+
 for (const f of FASSUNGEN) {
   test.describe(`${f.name} start page heading on small screens: the float beside the upper lines leaves room for the widest word`, () => {
     test('--wort of this language and its own container query agree, and the query switches at --wort', async ({
@@ -1020,31 +1025,18 @@ for (const f of FASSUNGEN) {
       expect(m.wortEm - m.rand - breite, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
     });
 
-    test(`the room the upper lines get beside the float fits "${f.breitestesWort}" in every installed fallback font, and not much more`, async ({
+    test(`the room the upper lines get beside the float fits "${f.breitestesWort}" in every installed fallback font`, async ({
       page,
     }, info) => {
       const m = await wortbreiten(page, f);
-      // The room the upper lines of the heading really get beside the float, as laid out: a box that starts a block
-      // formatting context next to a float is narrowed to the room beside it (CSS 2.1, 9.5), so a probe of that kind
-      // at the top of the heading is as wide as that room, whatever the float is made of.
-      const raum = await page.locator('.hero h1').evaluate((h1) => {
-        const s = getComputedStyle(h1);
-        const em = parseFloat(s.fontSize);
-        const probe = document.createElement('span');
-        probe.style.cssText = 'display: flow-root; height: 0; margin: 0; padding: 0; border: 0';
-        h1.prepend(probe);
-        const frei = probe.getBoundingClientRect().width;
-        probe.remove();
-        const innen = h1.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
-        return { frei: frei / em, innen: innen / em };
-      });
+      const raum = await raumNebenDemFloat(page);
       info.annotations.push(
         { type: 'widths in em', description: JSON.stringify(m.gemessen) },
         { type: 'room beside the float in em', description: JSON.stringify(raum) },
+        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
       );
       expect(Object.keys(m.gemessen).length, `fonts measured; not installed: ${m.fehlt.join('; ')}`).toBeGreaterThan(1);
-      let breitestes = 0;
-      for (const w of Object.values(m.gemessen)) breitestes = Math.max(breitestes, w[f.breitestesWort]);
+      const breitestes = Math.max(...Object.values(m.gemessen).map((w) => w[f.breitestesWort]));
       // Control: at 360 px the float is there, so the upper lines are narrower than the heading.
       expect(raum.frei, `room beside the float in em; heading ${raum.innen.toFixed(3)} em wide`).toBeLessThan(
         raum.innen - 0.01,
@@ -1054,7 +1046,30 @@ for (const f of FASSUNGEN) {
         raum.frei,
         `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
       ).toBeGreaterThanOrEqual(breitestes);
-      // And --wort was measured for this word, not left over: at most 0.4em more room than needed.
+    });
+
+    // Not much more room than needed, so --wort was measured for this word and is not left over from another wording.
+    // "Needed" is the width in the font --wort is measured for (the widest the comment names); without it the widest
+    // installed font is narrower, and the spare room would be the margin for the missing font, not a leftover. So this
+    // is skipped where that font is missing, as is the check of --wort against its comment above; the test before
+    // checks the room against the widest installed font in any case.
+    test(`the room the upper lines get beside the float is not much more than "${f.breitestesWort}" needs in ${MASS_SCHRIFT}`, async ({
+      page,
+    }, info) => {
+      const m = await wortbreiten(page, f);
+      const raum = await raumNebenDemFloat(page);
+      info.annotations.push(
+        { type: 'widths in em', description: JSON.stringify(m.gemessen) },
+        { type: 'room beside the float in em', description: JSON.stringify(raum) },
+        { type: 'fonts not installed', description: m.fehlt.join('; ') || 'none' },
+      );
+      test.skip(!(MASS_SCHRIFT in m.gemessen), `${MASS_SCHRIFT} is not installed (${m.fehlt.join('; ')})`);
+      const breitestes = Math.max(...Object.values(m.gemessen).map((w) => w[f.breitestesWort]));
+      expect(
+        raum.frei,
+        `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
+      ).toBeGreaterThanOrEqual(breitestes);
+      // At most 0.4em more room than the widest word needs.
       expect(raum.frei - breitestes, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
     });
 
