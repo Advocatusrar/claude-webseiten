@@ -1,6 +1,7 @@
 // Only for the production web server (Docker image): status codes, security headers,
 // caching. Skipped against "astro preview", which does not set these headers.
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext, type APIResponse } from '@playwright/test';
+import { erwarteterCommit, inCi, versionTxtSkipGrund } from './version-txt';
 
 test.skip(!process.env.E2E_BASE_URL, 'nur gegen den Webserver im Docker-Image');
 
@@ -43,19 +44,31 @@ test('caches fingerprinted assets for a long time and pages not', async ({ reque
 // The image serves the commit it was built from (docs/ci-cd.md, "Version der ausgelieferten
 // Seite"). Expected commit: E2E_COMMIT, otherwise GITHUB_SHA, which GitHub sets in every job of
 // the run, so the job "Browser tests against the image" sees the github.sha the image got.
-const erwarteterCommit = process.env.E2E_COMMIT || process.env.GITHUB_SHA || '';
+// An image built without --build-arg GIT_COMMIT answers 404, locally the normal case: only
+// then, outside the CI and without an expected commit, the next two tests skip
+// (tests/e2e/version-txt.ts). In the CI they never skip.
+const commit = erwarteterCommit(process.env);
+
+/** GET /version.txt; skips the test only in the case versionTxtSkipGrund() allows. */
+async function versionTxt(request: APIRequestContext): Promise<APIResponse> {
+  const antwort = await request.get('version.txt');
+  const grund = versionTxtSkipGrund(process.env, antwort.status());
+  test.skip(grund !== undefined, grund);
+  return antwort;
+}
 
 test('serves the full commit of the image as /version.txt', async ({ request }) => {
-  const antwort = await request.get('version.txt');
+  if (inCi(process.env)) expect(commit, 'in der CI muss GITHUB_SHA oder E2E_COMMIT gesetzt sein').not.toBe('');
+  const antwort = await versionTxt(request);
   expect(antwort.status()).toBe(200);
   expect(antwort.headers()['content-type']).toMatch(/^text\/plain(;|$)/);
   const inhalt = await antwort.text();
   expect(inhalt).toMatch(/^[0-9a-f]{40}\n$/);
-  if (erwarteterCommit !== '') expect(inhalt).toBe(`${erwarteterCommit}\n`);
+  if (commit !== '') expect(inhalt).toBe(`${commit}\n`);
 });
 
 test('revalidates /version.txt on every request', async ({ request }) => {
-  const antwort = await request.get('version.txt');
+  const antwort = await versionTxt(request);
   expect(antwort.status()).toBe(200);
   expect(antwort.headers()['cache-control']).toBe('no-cache');
 });

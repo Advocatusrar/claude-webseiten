@@ -3,8 +3,10 @@
 // dist/version.txt after the Astro build and runs check-site on it (point h), and nginx serves
 // it with Cache-Control: no-cache. check-site always checks the dist/ next to its own
 // directory, so it runs as a copy in a temporary project (scripts/check-site.mjs, adresse.mjs
-// and a minimal dist/). The RUN step of the Dockerfile runs with sh in such a project, the way
-// docker build runs it in /app.
+// and a minimal dist/). The RUN step of the Dockerfile runs in such a project with "sh -c", the
+// form docker build uses, but with the sh of the test machine (dash on Debian and Ubuntu, other
+// shells elsewhere), not with BusyBox ash of the build image (node:*-alpine). It checks the
+// logic of the command, not ash-specific behaviour.
 import { spawnSync } from 'node:child_process';
 import {
   copyFileSync,
@@ -289,7 +291,10 @@ function buildStage() {
   return { stage, astroBuild, checkSite, gitCommit };
 }
 
-/** Runs the RUN instruction with check-site in the temporary project, as docker build would. */
+/**
+ * Runs the RUN instruction with check-site in the temporary project with "sh -c" like docker
+ * build, but with the sh of the test machine (e.g. dash), not BusyBox ash of the alpine image.
+ */
 function runDockerStep(gitCommit: string, checkLive: string, dist = minimalDist()): Run {
   const { stage, checkSite } = buildStage();
   // ARG GIT_COMMIT= is set (possibly empty) in every RUN after it; CHECK_LIVE comes from ENV.

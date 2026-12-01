@@ -904,9 +904,16 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
   // Traefik requests the Let's Encrypt certificate on the first request after the deploy, so
   // the first checks can fail TLS verification (curl exit 60). The step runs in bash with a
   // stubbed curl (pipeline-curl-stub.sh) and a fake sleep: no network, no real waiting.
+  // Since 6b5ac71 it also requires /version.txt to be exactly GITHUB_SHA plus a newline.
   const SITE = 'https://www.feuerstahl.example';
   const HEALTHZ = `${SITE}/healthz`;
   const ROOT_URL = `${SITE}/`;
+  const VERSION = `${SITE}/version.txt`;
+  /** The URLs of one complete attempt, in the order the step must request them. */
+  const ORDER = [HEALTHZ, ROOT_URL, VERSION];
+  // Synthetic commits: SHA is GITHUB_SHA of the run, OLD the commit of the previous deploy.
+  const SHA = '9d4f6b2a1c3e5f7081928374655647382910abcd';
+  const OLD = '1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d';
   const ATTEMPTS = 18;
   const HSTS = 'strict-transport-security=max-age=63072000;includeSubDomains';
   const CURL_STUB = fileURLToPath(new URL('./pipeline-curl-stub.sh', import.meta.url));
@@ -929,8 +936,16 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     healthz: string[];
     /** Answers for <site>/. */
     root: string[];
+    /** Answers for <site>/version.txt (default: ok, with versionBody). */
+    version?: string[];
     /** Raw body of a successful /healthz answer instead of "ok". */
     healthzBody?: string;
+    /** Raw body of every /version.txt answer below 400 (default: the commit plus a newline). */
+    versionBody?: string;
+    /** Named raw bodies for one answer: "ok <NAME>" in a plan line (see the stub). */
+    bodies?: Record<string, string>;
+    /** GITHUB_SHA the runner sets for the step (default SHA). */
+    sha?: string;
   }
 
   interface CheckRun {
@@ -976,7 +991,13 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
       writeFileSync(join(bin, 'sleep'), SLEEP_STUB, { mode: 0o755 });
       writeFileSync(join(plansDir, 'healthz'), plans.healthz.map((line) => `${line}\n`).join(''));
       writeFileSync(join(plansDir, 'root'), plans.root.map((line) => `${line}\n`).join(''));
+      writeFileSync(join(plansDir, 'version'), (plans.version ?? ['ok']).map((line) => `${line}\n`).join(''));
       if (plans.healthzBody !== undefined) writeFileSync(join(plansDir, 'healthz.body'), plans.healthzBody);
+      writeFileSync(join(plansDir, 'version.body'), plans.versionBody ?? `${plans.sha ?? SHA}\n`);
+      for (const [name, body] of Object.entries(plans.bodies ?? {})) {
+        if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new Error(`body name ${name} could clash with a plan file`);
+        writeFileSync(join(plansDir, name), body);
+      }
       const log = join(dir, 'calls');
       writeFileSync(log, '');
       writeFileSync(join(dir, 'step.sh'), script);
@@ -987,6 +1008,8 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
         LANG: 'C.UTF-8',
         STUB_LOG: log,
         STUB_PLANS: plansDir,
+        // Default variable the runner sets in every step (the commit of the run).
+        GITHUB_SHA: plans.sha ?? SHA,
       };
       // Workflow, job and step env (computed lazily): the names the script reads, and the
       // ones curl reads by itself, so the stub sees a swapped CA store.
@@ -1041,12 +1064,21 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     run.calls.filter((call) => call[0] === 'sleep').map((c) => c.slice(1).join(' '));
   const errors = (run: CheckRun): string[] => run.stdout.match(ERROR_LINE) ?? [];
 
+  /** Every attempt requests a non-empty start of /healthz, /, /version.txt, in this order. */
+  function expectOrder(run: CheckRun): void {
+    for (const round of attempts(run)) {
+      expect(round.length, describeRun(run)).toBeGreaterThan(0);
+      expect(round, describeRun(run)).toEqual(ORDER.slice(0, round.length));
+    }
+  }
+
   function expectPassed(run: CheckRun, rounds: number): void {
     expect(run.status, describeRun(run)).toBe(0);
     expect(errors(run), describeRun(run)).toEqual([]);
     const got = attempts(run);
     expect(got, describeRun(run)).toHaveLength(rounds);
-    expect([...got[got.length - 1]].sort(), describeRun(run)).toEqual([ROOT_URL, HEALTHZ].sort());
+    expect(got[got.length - 1], describeRun(run)).toEqual(ORDER);
+    expectOrder(run);
     expect(sleeps(run), describeRun(run)).toEqual(Array(rounds - 1).fill('10'));
   }
 
@@ -1056,6 +1088,7 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     const got = attempts(run);
     expect(got, describeRun(run)).toHaveLength(ATTEMPTS);
     for (const round of got) expect(round.length, describeRun(run)).toBeGreaterThan(0);
+    expectOrder(run);
     expect(sleeps(run), describeRun(run)).toEqual(Array(ATTEMPTS - 1).fill('10'));
     const found = errors(run);
     expect(found, describeRun(run)).toHaveLength(1);
@@ -1094,8 +1127,16 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
       runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] }),
       runCheck({ healthz: ['exit 60', 'http 502', 'ok'], root: ['ok', `ok ${HSTS}`] }),
       runCheck({ healthz: ['ok'], root: ['exit 60'] }),
+      runCheck({
+        healthz: ['ok'],
+        root: [`ok ${HSTS}`],
+        version: ['http 404', 'http 302', 'ok <old>', 'ok'],
+        bodies: { old: `${OLD}\n` },
+      }),
+      runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], version: ['exit 28'] }),
     ].flatMap(curlArgs);
     expect(all.length).toBeGreaterThan(ATTEMPTS);
+    expect(all.filter((args) => urlOf(args) === VERSION).length).toBeGreaterThan(ATTEMPTS);
     for (const args of all) {
       expect(args).toEqual(expect.arrayContaining(['--fail', '--silent', '--show-error', '--max-time']));
       const maxTime = Number(args[args.indexOf('--max-time') + 1]);
@@ -1105,10 +1146,10 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     }
   });
 
-  it('first attempt OK: exit 0 after exactly one request per URL, no waiting', () => {
+  it('first attempt OK: exit 0 after exactly one request per URL (/healthz, /, /version.txt in this order), no waiting', () => {
     const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] });
     expectPassed(run, 1);
-    expect(curlArgs(run).map(urlOf).sort()).toEqual([ROOT_URL, HEALTHZ].sort());
+    expect(curlArgs(run).map(urlOf)).toEqual(ORDER);
   });
 
   it('retries after curl exit 60 (certificate not ready) and an HTTP 502 (exit 22), then passes', () => {
@@ -1187,12 +1228,16 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
   it('a trailing slash in SITE_URL gives the same URLs, never //healthz', () => {
     const passed = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] }, `${SITE}/`);
     expectPassed(passed, 1);
-    expect(curlArgs(passed).map(urlOf).sort()).toEqual([ROOT_URL, HEALTHZ].sort());
+    expect(curlArgs(passed).map(urlOf)).toEqual(ORDER);
     const failed = runCheck({ healthz: ['exit 60'], root: [`ok ${HSTS}`] }, `${SITE}/`);
     const error = expectFailed(failed);
     expect(error).toContain(HEALTHZ);
     for (const url of curlArgs(failed).map(urlOf)) expect(url.replace(/^https:\/\//, '')).not.toContain('//');
     expect(failed.stdout).not.toContain('//healthz');
+    const wrong = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], versionBody: `${OLD}\n` }, `${SITE}/`);
+    expect(expectFailed(wrong)).toContain(VERSION);
+    for (const url of curlArgs(wrong).map(urlOf)) expect(url.replace(/^https:\/\//, '')).not.toContain('//');
+    expect(wrong.stdout).not.toContain('//version.txt');
   });
 
   // Review findings, implemented in d96d327: / must answer exactly 200, a missing HSTS
@@ -1286,12 +1331,17 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     const failed = runCheck({ healthz: ['ok'], root: ['exit 60'] });
     expect(failed.status).not.toBe(0);
     expect(failed.leftovers).toEqual([]);
+    const wrongVersion = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], versionBody: `${OLD}\n` });
+    expect(wrongVersion.status).not.toBe(0);
+    expect(wrongVersion.leftovers).toEqual([]);
   });
 
   it('timeout-minutes leaves room for all attempts even when every curl call runs into its --max-time', () => {
     const step = checkStep();
     // Measured from a run: --max-time of each call of one attempt and the pause between attempts.
     const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] });
+    // A complete attempt has three calls since /version.txt is checked (6b5ac71).
+    expect(curlArgs(run).map(urlOf)).toEqual(ORDER);
     const perAttempt = curlArgs(run).reduce((sum, args) => sum + Number(args[args.indexOf('--max-time') + 1]), 0);
     const pause = Number(sleeps(runCheck({ healthz: ['exit 60', 'ok'], root: [`ok ${HSTS}`] }))[0]);
     const worstCase = ATTEMPTS * perAttempt + (ATTEMPTS - 1) * pause;
@@ -1302,6 +1352,226 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     for (const limit of [minutes(step['timeout-minutes']), minutes(job('deploy')['timeout-minutes'])]) {
       expect(limit * 60).toBeGreaterThan(worstCase);
     }
+  });
+
+  it('the step timeout is 13 minutes: the worst case of 710 s plus at least one minute for the shell, as documented', () => {
+    const step = checkStep();
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] });
+    const perAttempt = curlArgs(run).reduce((sum, args) => sum + Number(args[args.indexOf('--max-time') + 1]), 0);
+    const pause = Number(sleeps(runCheck({ healthz: ['exit 60', 'ok'], root: [`ok ${HSTS}`] }))[0]);
+    const worstCase = ATTEMPTS * perAttempt + (ATTEMPTS - 1) * pause;
+    // 18 x 3 x 10 s + 17 x 10 s (header comment of the step and docs/ci-cd.md).
+    expect(worstCase).toBe(710);
+    const limit = Number(step['timeout-minutes']);
+    expect(limit).toBe(13);
+    // 12 minutes (720 s) would leave 10 s for bash, mktemp and connection setup beyond --max-time.
+    expect(limit * 60 - worstCase).toBeGreaterThanOrEqual(60);
+    expect(read('docs/ci-cd.md').replace(/\s+/g, ' ')).toContain(`der Schritt wird nach ${limit} Minuten abgebrochen`);
+  });
+
+  // /version.txt must be exactly GITHUB_SHA plus a newline (6b5ac71). Right after the deploy
+  // the old container can still answer, so anything else is a failed attempt and is retried.
+
+  /** The ::error:: line without the URLs and commits, so numbers in it can be matched. */
+  const reasonOf = (error: string): string =>
+    error.replaceAll(VERSION, '<url>').replaceAll(SITE, '<site>').replaceAll(SHA, '<sha>').replaceAll(OLD, '<old>');
+
+  it.each([
+    ['another commit (the old container)', `${OLD}\n`],
+    ['the commit without the newline', SHA],
+    ['the commit with CRLF', `${SHA}\r\n`],
+    ['empty', ''],
+    ['the commit and an empty line', `${SHA}\n\n`],
+    ['the commit in upper case', `${SHA.toUpperCase()}\n`],
+    ['the short commit', `${SHA.slice(0, 7)}\n`],
+    ['the commit after a space', ` ${SHA}\n`],
+    ['the commit after a byte order mark', `\uFEFF${SHA}\n`],
+    ['the commit followed by more text', `${SHA}\nextra\n`],
+    ['the HTML start page (fallback for a missing file)', '<!doctype html><title>Start</title>'],
+  ])(
+    '/version.txt with HTTP 200 and %s: every attempt fails, the ::error:: names /version.txt, the commit and both lengths',
+    (_name, body) => {
+      const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], versionBody: body });
+      const error = expectFailed(run);
+      for (const round of attempts(run)) expect(round, describeRun(run)).toEqual(ORDER);
+      expect(error).toContain(VERSION);
+      // The reason: the content is not the deployed commit, which is named.
+      expect(error).toContain(SHA);
+      expect(error).toMatch(/\bcommit\b/i);
+      const reason = reasonOf(error);
+      expect(reason, error).toMatch(new RegExp(`\\b${Buffer.byteLength(body)}\\b`));
+      expect(reason, error).toMatch(/\b41\b/);
+      expect(reason).not.toMatch(/instead of 200|curl exit/);
+      expect(run.stdout).not.toMatch(/curl exit 0\b/);
+    },
+  );
+
+  it('a wrong commit is shown in the ::error::, so the log tells which version still answers', () => {
+    const error = expectFailed(runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], versionBody: `${OLD}\n` }));
+    expect(error).toContain(OLD);
+  });
+
+  it.each([
+    ['404', '404'],
+    ['502', '502'],
+  ])(
+    '/version.txt answering HTTP %s (curl exit 22) is retried, then the ::error:: names /version.txt, exit 22 and the status',
+    (_name, code) => {
+      const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], version: [`http ${code}`] });
+      const error = expectFailed(run);
+      for (const round of attempts(run)) expect(round, describeRun(run)).toEqual(ORDER);
+      expect(error).toContain(VERSION);
+      expect(error).toMatch(/\b22\b/);
+      expect(error).toContain(code);
+      expectPassed(
+        runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], version: [`http ${code}`, `http ${code}`, 'ok'] }),
+        3,
+      );
+    },
+  );
+
+  it.each(['301', '302', '308', '204'])(
+    '/version.txt answering HTTP %s is retried and reported as not 200, even when the body is the right commit',
+    (code) => {
+      // The default body of every /version.txt answer below 400 is the right commit plus a newline.
+      const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], version: [`http ${code}`] });
+      const error = expectFailed(run);
+      expect(run.status).toBe(1);
+      expect(error).toContain(VERSION);
+      expect(error).toContain(`HTTP ${code} instead of 200`);
+      expect(run.stdout).not.toMatch(/curl exit 0\b/);
+      expectPassed(runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], version: [`http ${code}`, 'ok'] }), 2);
+    },
+  );
+
+  it('/version.txt timing out (curl exit 28) is retried, then the ::error:: names /version.txt and exit 28', () => {
+    const error = expectFailed(runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], version: ['exit 28'] }));
+    expect(error).toContain(VERSION);
+    expect(error).toMatch(/\b28\b/);
+  });
+
+  it('first the old commit, then the deployed one: retried until it appears, then passes', () => {
+    const old = 'ok <old>';
+    const run = runCheck({
+      healthz: ['ok'],
+      root: [`ok ${HSTS}`],
+      version: [old, old, old, 'ok'],
+      bodies: { old: `${OLD}\n` },
+    });
+    expectPassed(run, 4);
+    for (const round of attempts(run)) expect(round, describeRun(run)).toEqual(ORDER);
+    const failedLines = run.stdout.split('\n').filter((line) => /^Attempt \d+\/18 failed/.test(line));
+    expect(failedLines, describeRun(run)).toHaveLength(3);
+    for (const line of failedLines) expect(line).toContain(VERSION);
+  });
+
+  it('passes when the deployed commit appears only on the last of 18 attempts', () => {
+    const run = runCheck({
+      healthz: ['ok'],
+      root: [`ok ${HSTS}`],
+      version: [...Array(ATTEMPTS - 1).fill('ok <old>'), 'ok'],
+      bodies: { old: `${OLD}\n` },
+    });
+    expectPassed(run, ATTEMPTS);
+  });
+
+  it('the ::error:: reports the last attempt: a wrong commit after earlier /version.txt timeouts', () => {
+    const error = expectFailed(
+      runCheck({
+        healthz: ['ok'],
+        root: [`ok ${HSTS}`],
+        version: [...Array(ATTEMPTS - 1).fill('exit 60'), 'ok <old>'],
+        bodies: { old: `${OLD}\n` },
+      }),
+    );
+    expect(error).toContain(VERSION);
+    expect(error).toContain(OLD);
+    expect(error).not.toMatch(/\b60\b|curl exit/);
+  });
+
+  it('the ::error:: reports the last attempt: a connection error on /version.txt after earlier wrong commits', () => {
+    const error = expectFailed(
+      runCheck({
+        healthz: ['ok'],
+        root: [`ok ${HSTS}`],
+        version: [...Array(ATTEMPTS - 1).fill('ok <old>'), 'exit 7'],
+        bodies: { old: `${OLD}\n` },
+      }),
+    );
+    expect(error).toContain(VERSION);
+    expect(error).toMatch(/\b7\b/);
+    expect(error).not.toContain(OLD);
+  });
+
+  it('the ::error:: reports the last attempt: /healthz failing last after earlier wrong commits names /healthz', () => {
+    const error = expectFailed(
+      runCheck({
+        healthz: [...Array(ATTEMPTS - 1).fill('ok'), 'exit 7'],
+        root: [`ok ${HSTS}`],
+        versionBody: `${OLD}\n`,
+      }),
+    );
+    expect(error).toContain(HEALTHZ);
+    expect(error).not.toContain('version.txt');
+    expect(error).not.toContain(OLD);
+  });
+
+  it.each([
+    ['/healthz has no certificate yet (exit 60)', { healthz: ['exit 60'], root: [`ok ${HSTS}`] }],
+    ['/healthz answers HTTP 302', { healthz: ['http 302'], root: [`ok ${HSTS}`] }],
+    ['/ times out (exit 28)', { healthz: ['ok'], root: ['exit 28'] }],
+    ['/ answers HTTP 301', { healthz: ['ok'], root: [`http 301 ${HSTS}`] }],
+    ['/ has no strict-transport-security header', { healthz: ['ok'], root: ['ok'] }],
+  ])('never requests /version.txt in an attempt where %s, and does not report it', (_name, plans) => {
+    const run = runCheck(plans);
+    const error = expectFailed(run);
+    expect(curlArgs(run).map(urlOf)).not.toContain(VERSION);
+    expect(error).not.toContain('version.txt');
+  });
+
+  it('requests /version.txt only in the attempts where /healthz and / passed', () => {
+    const run = runCheck({
+      // Each plan counts the calls of its own URL: / is first called in attempt 2.
+      healthz: ['exit 60', 'ok'],
+      root: [`ok ${HSTS}`, 'ok', `ok ${HSTS}`],
+      version: ['http 404', 'ok'],
+    });
+    expectPassed(run, 4);
+    // Attempt 1: /healthz fails. 2: /version.txt 404. 3: no HSTS on /. 4: everything passes.
+    expect(attempts(run)).toEqual([[HEALTHZ], ORDER, [HEALTHZ, ROOT_URL], ORDER]);
+  });
+
+  it('shows at most 100 characters of a long /version.txt body', () => {
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], versionBody: 'x'.repeat(5000) });
+    const error = expectFailed(run);
+    expect(error).toContain(VERSION);
+    expect(run.stdout).not.toContain('x'.repeat(101));
+  });
+
+  it('strips control characters from the /version.txt body, so it cannot forge workflow commands', () => {
+    const body = `${OLD}\r\n::error title=forged::boom\n\u001b[31m\u0000\u0007\u007f\u0085\u009b::warning::x`;
+    const run = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], versionBody: body });
+    const error = expectFailed(run);
+    expect(error).toContain(VERSION);
+    expect(error).not.toContain('forged');
+    expect(run.stdout.split('\n').filter((line) => line.startsWith('::'))).toEqual([error]);
+    expect(run.stdout).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/);
+  });
+
+  it('compares with GITHUB_SHA of the run: no env of workflow, job or step replaces it, and another commit changes the result', () => {
+    const step = checkStep();
+    const names = [workflow.env, job('deploy').env, step.env].flatMap((env) =>
+      env === undefined || env === null ? [] : Object.keys(map(env, 'env')),
+    );
+    expect(names.filter((name) => name.toUpperCase() === 'GITHUB_SHA')).toEqual([]);
+    const other = 'abcdef0123456789abcdef0123456789abcdef01';
+    const passed = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], sha: other, versionBody: `${other}\n` });
+    expectPassed(passed, 1);
+    expect(passed.stdout).toContain(other);
+    const failed = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`], sha: other, versionBody: `${SHA}\n` });
+    const error = expectFailed(failed);
+    expect(error).toContain(VERSION);
+    expect(error).toContain(other);
   });
 });
 
