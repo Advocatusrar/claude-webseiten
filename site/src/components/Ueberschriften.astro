@@ -6,11 +6,16 @@
 // With `artikel`, links to articles that are not in the list (drafts, not yet written)
 // become plain text marked "(Artikel folgt)"; the rule lives in src/lib/verweise.ts and
 // is shared with the Markdown version. Tables get a named scroll region, a caption
-// (from a paragraph "Tabelle: …" directly before the table), scope="col" on the header
+// (from a paragraph "Tabelle: …" directly before the table; "Table: …" on English pages, the
+// word comes from src/lib/ui.ts), scope="col" on the header
 // cells and data-label on every cell, so they can be stacked on small screens.
 // No clickable e-mail links (operator decision): Markdown turns a plain address into a
 // mailto link on its own, so every mailto link is unwrapped to its text here.
-import { htmlOhneFehlendeArtikel, htmlOhneMailtoLinks } from '../lib/verweise';
+// On pages of another language than German, links to pages that are not translated yet
+// (e.g. ../contact/ on an English page) become plain text with "(coming soon)" (src/lib/sprache.ts).
+import { spracheVonUrl, STANDARDSPRACHE } from '../lib/sprache';
+import { UI } from '../lib/ui';
+import { htmlOhneFehlendeArtikel, htmlOhneFehlendeSeiten, htmlOhneMailtoLinks } from '../lib/verweise';
 
 interface Props {
   /** Level the highest heading of the content should get (2 to 6). */
@@ -20,8 +25,11 @@ interface Props {
 }
 const { ab, artikel } = Astro.props;
 const gerendert = await Astro.slots.render('default');
-const roh = htmlOhneMailtoLinks(gerendert);
 const seitenUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const sprache = spracheVonUrl(Astro.url.pathname);
+const tabelle = UI[sprache].tabelle;
+const ohneMailto = htmlOhneMailtoLinks(gerendert);
+const roh = sprache === STANDARDSPRACHE ? ohneMailto : htmlOhneFehlendeSeiten(ohneMailto, seitenUrl, UI[sprache].folgt);
 const verlinkt = artikel ? htmlOhneFehlendeArtikel(roh, seitenUrl, artikel) : roh;
 
 const nurText = (html: string) =>
@@ -36,8 +44,12 @@ const alsAttribut = (text: string) =>
     .replace(/</g, '&lt;');
 
 let nummer = 0;
+const tabelleMitTitel = new RegExp(
+  String.raw`(?:<p>${tabelle}:\s*((?:(?!<\/p>)[\s\S])*)<\/p>\s*)?<table>([\s\S]*?)<\/table>`,
+  'g',
+);
 const tabellen = verlinkt.replace(
-  /(?:<p>Tabelle:\s*((?:(?!<\/p>)[\s\S])*)<\/p>\s*)?<table>([\s\S]*?)<\/table>/g,
+  tabelleMitTitel,
   (_, titel: string | undefined, inhalt: string, pos: number, ganz: string) => {
     nummer += 1;
     const id = `md-tabelle-${nummer}`;
@@ -70,7 +82,7 @@ const tabellen = verlinkt.replace(
       // Without a caption the region is named after the nearest heading before the table.
       const vorher = [...ganz.slice(0, pos).matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/g)].pop();
       const ueberschrift = vorher ? nurText(vorher[1]) : '';
-      name = `aria-label="${alsAttribut(ueberschrift ? `Tabelle: ${ueberschrift}` : `Tabelle ${nummer}`)}"`;
+      name = `aria-label="${alsAttribut(ueberschrift ? `${tabelle}: ${ueberschrift}` : `${tabelle} ${nummer}`)}"`;
     }
     return `<div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" ${name}><table>${caption}${ergebnis}</table></div>`;
   },

@@ -1,4 +1,5 @@
 import { SITE } from '../site';
+import { SPRACHEN, seitenPfad, type Sprache } from './sprache';
 import { absoluteUrl } from './url';
 
 /** Preview image for link previews and structured data (public/og-bild.png, 1200 × 630). */
@@ -9,12 +10,24 @@ export const VORSCHAUBILD = {
   alt: `Logo von ${SITE.name}: ein Feuerstahl, von dem Funken springen`,
 } as const;
 
-export const ORGANISATION = {
-  '@type': 'Organization',
-  name: SITE.name,
-  url: absoluteUrl(''),
-  logo: absoluteUrl('logo.png'),
-} as const;
+/** Alternative text of the preview image in the language of the page. */
+export function vorschaubildAlt(sprache: Sprache): string {
+  return sprache === 'en'
+    ? `Logo of ${SPRACHEN.en.seite.name}: a ferro rod with sparks flying from it`
+    : VORSCHAUBILD.alt;
+}
+
+/** The site as publisher, under its name in the given language and with that language's start page. */
+export function organisation(sprache: Sprache) {
+  return {
+    '@type': 'Organization',
+    name: SPRACHEN[sprache].seite.name,
+    url: absoluteUrl(seitenPfad('start', sprache) ?? ''),
+    logo: absoluteUrl('logo.png'),
+  } as const;
+}
+
+export const ORGANISATION = organisation('de');
 
 /** Author for Article JSON-LD, matching the visible "Autor" line: always a person. */
 export function autorLd(autor: string) {

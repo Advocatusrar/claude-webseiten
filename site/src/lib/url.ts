@@ -12,6 +12,15 @@ function istDatei(pfad: string): boolean {
 }
 
 /**
+ * Path without leading slashes and, for pages, with a trailing slash; files such as llms.txt and
+ * the empty path (start page) stay as they are. No anchor handling: split it off first.
+ */
+export function pfadNormiert(pfad: string): string {
+  const teil = pfad.replace(/^\/+/, '');
+  return teil === '' || teil.endsWith('/') || istDatei(teil) ? teil : `${teil}/`;
+}
+
+/**
  * Internal path including the base path.
  * url('') -> '/'
  * url('blog') -> '/blog/'
@@ -20,11 +29,9 @@ function istDatei(pfad: string): boolean {
  */
 export function url(pfad = ''): string {
   const ankerPos = pfad.indexOf('#');
-  let teil = ankerPos >= 0 ? pfad.slice(0, ankerPos) : pfad;
+  const teil = ankerPos >= 0 ? pfad.slice(0, ankerPos) : pfad;
   const anker = ankerPos >= 0 ? pfad.slice(ankerPos) : '';
-  teil = teil.replace(/^\/+/, '');
-  if (teil && !teil.endsWith('/') && !istDatei(teil)) teil += '/';
-  return `${BASE}${teil}${anker}`;
+  return `${BASE}${pfadNormiert(teil)}${anker}`;
 }
 
 /** Absolute URL including domain, e.g. for canonical, JSON-LD and llms.txt. */
@@ -45,6 +52,19 @@ export const pfade = {
   /** Folder of the target group pages (not an article). */
   zielgruppen: 'blog/zielgruppe/',
   zielgruppe: (z: string) => `blog/zielgruppe/${z}/`,
+} as const;
+
+/**
+ * Paths of the English pages (docs/spec-englisch.md, item 2). Only pages that are translated and
+ * checked are listed here (spec item 10); the rest of the spec table follows in later steps:
+ * comparison: 'en/comparison/', blog: 'en/blog/', article: 'en/blog/<english-slug>/',
+ * target group: 'en/blog/audience/<id-en>/' (ids in docs/glossar.md), contact: 'en/contact/',
+ * llms: 'en/llms.txt'. Which German page belongs to which English one is decided in src/lib/sprache.ts.
+ */
+export const pfadeEn = {
+  start: 'en/',
+  impressum: 'en/legal-notice/',
+  datenschutz: 'en/privacy/',
 } as const;
 
 /** Removes the base path from a pathname so pages can compare their location. */

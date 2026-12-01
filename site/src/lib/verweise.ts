@@ -2,7 +2,8 @@
 // One rule for the HTML page (Ueberschriften.astro) and the Markdown version
 // (markdown.ts): such a link becomes plain text with the note "(Artikel folgt)" and
 // turns into a real link as soon as the article is published.
-import { pfade, url } from './url';
+import { fehltInSprache } from './sprache';
+import { BASE, pfade, url } from './url';
 
 export const FOLGT = 'Artikel folgt';
 
@@ -10,31 +11,33 @@ const BLOG = url(pfade.blog);
 const ZIELGRUPPEN = url(pfade.zielgruppen);
 
 /**
+ * Decoded path (with base path, without query and anchor) of `href` if it points to the same site
+ * as the page `seitenUrl` (absolute URL); undefined for other sites and unparsable links. Resolving
+ * against the page URL also handles "./../x/", missing trailing slashes and absolute own-site URLs.
+ */
+function eigenerPfad(href: string, seitenUrl: string): string | undefined {
+  try {
+    const ziel = new URL(href.trim(), seitenUrl);
+    if (ziel.origin !== new URL(seitenUrl).origin) return undefined;
+    return decodeURIComponent(ziel.pathname);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * True if `href`, found on the page `seitenUrl` (absolute URL), points to an article
  * page /blog/<id>/ (or its Markdown version /blog/<id>.md) whose id is not in
  * `veroeffentlicht`. Never true for the blog index, the target group pages, other
- * files (images etc.) or other sites. Resolving with the page URL also handles
- * nested ids, "./../x/", missing trailing slashes and absolute own-site URLs.
+ * files (images etc.) or other sites. Nested ids are handled.
  */
 export function zeigtAufFehlendenArtikel(
   href: string,
   seitenUrl: string,
   veroeffentlicht: ReadonlySet<string>,
 ): boolean {
-  let ziel: URL;
-  try {
-    ziel = new URL(href.trim(), seitenUrl);
-  } catch {
-    return false;
-  }
-  if (ziel.origin !== new URL(seitenUrl).origin) return false;
-  let pfad: string;
-  try {
-    pfad = decodeURIComponent(ziel.pathname);
-  } catch {
-    return false;
-  }
-  if (!pfad.startsWith(BLOG) || pfad.startsWith(ZIELGRUPPEN)) return false;
+  const pfad = eigenerPfad(href, seitenUrl);
+  if (pfad === undefined || !pfad.startsWith(BLOG) || pfad.startsWith(ZIELGRUPPEN)) return false;
   let id = pfad.slice(BLOG.length).replace(/\/+$/, '');
   if (id === '') return false;
   if (id.endsWith('.md')) id = id.slice(0, -'.md'.length);
@@ -72,14 +75,35 @@ export function htmlOhneMailtoLinks(html: string): string {
   );
 }
 
+/** Replaces every link whose `href` satisfies `fehlt` with <span class="folgt">text (hinweis)</span>. */
+function htmlMitHinweis(html: string, fehlt: (href: string) => boolean, hinweis: string): string {
+  return html.replace(A_TAG, (link: string, attrs: string, text: string) => {
+    const href = attribut(attrs, 'href');
+    return href !== undefined && fehlt(href) ? `<span class="folgt">${text} (${hinweis})</span>` : link;
+  });
+}
+
 /** Replaces links to unpublished articles in rendered HTML with a marked <span>. */
 export function htmlOhneFehlendeArtikel(html: string, seitenUrl: string, veroeffentlicht: Iterable<string>): string {
   const ids = new Set(veroeffentlicht);
-  return html.replace(A_TAG, (link: string, attrs: string, text: string) => {
-    const href = attribut(attrs, 'href');
-    if (href === undefined || !zeigtAufFehlendenArtikel(href, seitenUrl, ids)) return link;
-    return `<span class="folgt">${text} (${FOLGT})</span>`;
-  });
+  return htmlMitHinweis(html, (href) => zeigtAufFehlendenArtikel(href, seitenUrl, ids), FOLGT);
+}
+
+/**
+ * True if `href`, found on the page `seitenUrl`, points into the area of a non-default language
+ * (e.g. /en/contact/) at a page that is not published there yet (src/lib/sprache.ts).
+ */
+export function zeigtAufFehlendeSeite(href: string, seitenUrl: string): boolean {
+  const pfad = eigenerPfad(href, seitenUrl);
+  return pfad !== undefined && pfad.startsWith(BASE) && fehltInSprache(pfad.slice(BASE.length));
+}
+
+/**
+ * Replaces links to pages that are not translated yet with a marked <span> "text (hinweis)", e.g.
+ * "(coming soon)" on English pages. They become links once the page is in src/lib/sprache.ts.
+ */
+export function htmlOhneFehlendeSeiten(html: string, seitenUrl: string, hinweis: string): string {
+  return htmlMitHinweis(html, (href) => zeigtAufFehlendeSeite(href, seitenUrl), hinweis);
 }
 
 // --- Markdown ------------------------------------------------------------------------

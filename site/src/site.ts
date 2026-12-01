@@ -14,6 +14,17 @@ export const SITE = {
   },
 } as const;
 
+/**
+ * Name, claim and language of the English pages under /en/ (docs/spec-englisch.md, item 5).
+ * The operator and the domain stay the same; everything else about the site comes from SITE.
+ */
+export const SITE_EN = {
+  name: 'Sparks & Steel',
+  // Shown in <title> and og:title of the English start page; with the name below 60 characters.
+  claim: 'Independent ferro rod and striker guide',
+  sprache: 'en-GB',
+} as const;
+
 /** True for a value that is still a placeholder in [eckigen Klammern]. */
 export function istPlatzhalter(wert: string): boolean {
   return /^\s*\[.*\]\s*$/.test(wert);

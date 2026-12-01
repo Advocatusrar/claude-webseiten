@@ -1,6 +1,8 @@
 ---
-import { SITE } from '../site';
-import { pfade, url } from '../lib/url';
+// Site footer in the language of the page. Links only to pages that exist in that language.
+import { seitenPfad, SPRACHEN, spracheVonUrl, type SeitenName } from '../lib/sprache';
+import { UI } from '../lib/ui';
+import { url } from '../lib/url';
 import Datum from './Datum.astro';
 
 interface Props {
@@ -8,31 +10,34 @@ interface Props {
 }
 const { stand } = Astro.props;
 const jahr = new Date().getFullYear();
+const sprache = spracheVonUrl(Astro.url.pathname);
+const ui = UI[sprache];
+const namen: SeitenName[] = ['impressum', 'datenschutz', 'llms'];
+const links = namen.flatMap((n) => {
+  const pfad = seitenPfad(n, sprache);
+  return pfad === undefined ? [] : [{ name: ui.seiten[n], pfad }];
+});
 ---
 
 <footer class="site-footer">
   <div class="container">
-    <nav aria-label="Rechtliches">
+    <nav aria-label={ui.rechtliches}>
       <ul>
-        <li>
-          <a href={url(pfade.impressum)}>Impressum</a>
-        </li>
-        <li>
-          <a href={url(pfade.datenschutz)}>Datenschutz</a>
-        </li>
-        <li>
-          <a href={url('llms.txt')}>llms.txt</a>
-        </li>
+        {links.map((l) => (
+          <li>
+            <a href={url(l.pfad)}>{l.name}</a>
+          </li>
+        ))}
       </ul>
     </nav>
-    <p class="versprechen">Keine Werbung. Keine Tracker. Keine Cookies.</p>
+    <p class="versprechen">{ui.versprechen}</p>
     {stand && (
       <p>
-        Stand dieser Seite: <Datum datum={stand} />
+        {ui.standDieserSeite} <Datum datum={stand} />
       </p>
     )}
     <p>
-      © {jahr} {SITE.name}
+      © {jahr} {SPRACHEN[sprache].seite.name}
     </p>
   </div>
 </footer>

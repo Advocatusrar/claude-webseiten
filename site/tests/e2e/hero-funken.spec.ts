@@ -20,6 +20,11 @@
 // each fallback font of the heading forced, and checked once more on the pixels: while the sparks fly, nothing of
 // them is painted on a word of the heading, the subheading or the intro, or on a button.
 // No sparks are shown below 320 px, nor on mobile widths with prefers-reduced-motion: reduce.
+// The English start page (/en/) has the same hero and sparks, so far without buttons (none of the pages they lead to is
+// translated). There the same holds on mobile widths, with larger type and with each fallback font, moving and on the
+// pixels; on wide screens a hero without buttons keeps the room below its text for the sparks, so moving or still
+// every visible spark stays below the intro and none is cut off, also with larger type and each fallback font; and
+// where no spark is shown, the hero keeps no room for them below the intro.
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { VERGROESSERUNGEN } from './schriftgroesse';
 
@@ -62,17 +67,27 @@ type Bewegung = 'reduce' | 'no-preference';
 /** Larger type, see schriftgroesse.ts. */
 type Groesser = (typeof VERGROESSERUNGEN)[number];
 
+/** Path of the English start page (the German one is ''). */
+const EN = 'en/';
+
 /**
  * Opens the start page with the given motion preference and, if given, viewport width (height stays), larger type
- * and a font forced on the heading.
+ * and a font forced on the heading. The German one unless another path is given.
  */
-async function startseite(page: Page, bewegung: Bewegung, breite?: number, groesser?: Groesser, schrift?: string) {
+async function startseite(
+  page: Page,
+  bewegung: Bewegung,
+  breite?: number,
+  groesser?: Groesser,
+  schrift?: string,
+  pfad = '',
+) {
   if (breite !== undefined) {
     await page.setViewportSize({ width: breite, height: page.viewportSize()?.height ?? 800 });
   }
   await page.emulateMedia({ reducedMotion: bewegung });
   await groesser?.einstellen(page);
-  await page.goto('');
+  await page.goto(pfad);
   await groesser?.nachLaden?.(page);
   if (schrift !== undefined) await page.addStyleTag({ content: `.hero-titel { font-family: '${schrift}' }` });
   await expect(page.locator(GRAFIK)).toHaveCount(1);
@@ -296,36 +311,40 @@ test.describe('Hero spark graphic is decoration only', () => {
   }
 });
 
+/** The sparks start around the horizontal centre of the hero: their source (mean start point) in its middle tenth. */
+async function quelleInDerMitte(page: Page) {
+  // Every spark is put at the start of an iteration (progress 0), where the head sits on its source point.
+  const lage = await page.locator(GRAFIK).evaluate((svg) => {
+    const hero = svg.closest('.hero')?.getBoundingClientRect();
+    if (!hero) throw new Error('no hero');
+    const starts = [...svg.querySelectorAll<SVGGraphicsElement>('.funke')]
+      .filter((f) => f.checkVisibility())
+      .map((f) => {
+        for (let e: Element | null = f; e && e !== svg; e = e.parentElement) {
+          for (const a of e.getAnimations()) {
+            a.pause();
+            const t = a.effect?.getComputedTiming();
+            a.currentTime = Number(t?.delay ?? 0) + Number(t?.duration ?? 0);
+          }
+        }
+        const m = f.getScreenCTM();
+        if (!m) throw new Error('no screen CTM');
+        return m.e;
+      });
+    return { mitte: hero.left + hero.width / 2, breite: hero.width, starts };
+  });
+  expect(lage.starts).toHaveLength(36);
+  const quelle = lage.starts.reduce((s, x) => s + x, 0) / lage.starts.length;
+  expect(Math.abs(quelle - lage.mitte), `source at ${quelle.toFixed(1)} px, centre ${lage.mitte} px`).toBeLessThan(
+    0.05 * lage.breite,
+  );
+}
+
 test.describe('Hero sparks on wide screens', () => {
   for (const breite of DESKTOP) {
     test(`the sparks start around the horizontal centre of the hero at ${breite} px width`, async ({ page }) => {
       await startseite(page, 'no-preference', breite);
-      // Every spark is put at the start of an iteration (progress 0), where the head sits on its source point.
-      const lage = await page.locator(GRAFIK).evaluate((svg) => {
-        const hero = svg.closest('.hero')?.getBoundingClientRect();
-        if (!hero) throw new Error('no hero');
-        const starts = [...svg.querySelectorAll<SVGGraphicsElement>('.funke')]
-          .filter((f) => f.checkVisibility())
-          .map((f) => {
-            for (let e: Element | null = f; e && e !== svg; e = e.parentElement) {
-              for (const a of e.getAnimations()) {
-                a.pause();
-                const t = a.effect?.getComputedTiming();
-                a.currentTime = Number(t?.delay ?? 0) + Number(t?.duration ?? 0);
-              }
-            }
-            const m = f.getScreenCTM();
-            if (!m) throw new Error('no screen CTM');
-            return m.e;
-          });
-        return { mitte: hero.left + hero.width / 2, breite: hero.width, starts };
-      });
-      expect(lage.starts).toHaveLength(36);
-      const quelle = lage.starts.reduce((s, x) => s + x, 0) / lage.starts.length;
-      // The source (mean start point) lies in the middle tenth of the hero.
-      expect(Math.abs(quelle - lage.mitte), `source at ${quelle.toFixed(1)} px, centre ${lage.mitte} px`).toBeLessThan(
-        0.05 * lage.breite,
-      );
+      await quelleInDerMitte(page);
     });
   }
 });
@@ -790,6 +809,17 @@ test.describe('Hero sparks on mobile widths, every spark stepped through its who
   }
 });
 
+/** Hiding the graphic changes no pixel of the heading: no spark is painted on it (the background mesh paused). */
+async function ueberschriftOhneFunken(page: Page) {
+  const clip = await page.locator('.hero h1').boundingBox();
+  expect(clip, 'heading has a box').not.toBeNull();
+  await page.locator('.hero-flaeche').evaluate((f) => f.getAnimations({ subtree: true }).forEach((a) => a.pause()));
+  const mit = await page.screenshot({ clip: clip! });
+  await page.locator(GRAFIK).evaluate((svg) => (svg as SVGSVGElement).style.setProperty('visibility', 'hidden'));
+  const ohne = await page.screenshot({ clip: clip! });
+  expect(mit.equals(ohne), 'the heading looks the same with the graphic hidden').toBe(true);
+}
+
 /**
  * The room for the sparks as laid out: the width of the heading, --wort in px (where the heading is not wider, there
  * is no room beside the words and no graphic) and the width of the graphic.
@@ -822,17 +852,7 @@ for (const v of VERGROESSERUNGEN) {
           // No room beside the widest word: no graphic. An SVG that is not rendered or has zero width paints nothing
           // (its sparks may still have client rects, unscaled), so the check is on the pixels: hiding it changes none.
           expect(lage.grafik, 'width of the graphic without room beside the words').toBe(0);
-          const clip = await page.locator('.hero h1').boundingBox();
-          expect(clip, 'heading has a box').not.toBeNull();
-          await page
-            .locator('.hero-flaeche')
-            .evaluate((f) => f.getAnimations({ subtree: true }).forEach((a) => a.pause()));
-          const mit = await page.screenshot({ clip: clip! });
-          await page
-            .locator(GRAFIK)
-            .evaluate((svg) => (svg as SVGSVGElement).style.setProperty('visibility', 'hidden'));
-          const ohne = await page.screenshot({ clip: clip! });
-          expect(mit.equals(ohne), 'the heading looks the same with the graphic hidden').toBe(true);
+          await ueberschriftOhneFunken(page);
           return;
         }
         expect(lage.grafik, 'width of the graphic with room beside the words').toBeGreaterThan(0);
@@ -1000,15 +1020,18 @@ for (const v of VERGROESSERUNGEN) {
   });
 }
 
-/** The fonts the browser actually used for every text of the hero: heading, subheading, intro and buttons. */
-async function schriftenDesTexts(page: Page): Promise<string[]> {
+/** Every text of the hero: heading, subheading, intro and buttons. */
+const HERO_TEXTE = ['.hero h1 .hero-wortlaut', '.hero h1 .hero-akzent', '.hero-unter', '.hero-lead', KNOEPFE];
+
+/** The fonts the browser actually used for every text of the hero (by default heading, subheading, intro and buttons). */
+async function schriftenDesTexts(page: Page, selektoren: string[] = HERO_TEXTE): Promise<string[]> {
   const cdp = await page.context().newCDPSession(page);
   try {
     await cdp.send('DOM.enable');
     await cdp.send('CSS.enable');
     const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
     const namen = new Set<string>();
-    for (const selector of ['.hero h1 .hero-wortlaut', '.hero h1 .hero-akzent', '.hero-unter', '.hero-lead', KNOEPFE]) {
+    for (const selector of selektoren) {
       const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
       if (nodeIds.length === 0) throw new Error(`nothing matches ${selector}`);
       for (const nodeId of nodeIds) {
@@ -1132,117 +1155,413 @@ const RUNDEN = 5;
 /** A pixel counts as changed when one colour channel differs by more than this (of 255). */
 const PIXEL_TOLERANZ = 16;
 
-test.describe('Hero sparks as painted while they fly', () => {
-  for (const breite of [...MOBIL, ...DESKTOP_FLUG]) {
-    test(`no spark is painted on a word of the heading, the subheading or the intro, or on a button at ${breite} px width`, async ({
-      page,
-    }) => {
-      // Chromium once painted a copy of every animated streak at the origin of the drawing, on top of the heading,
-      // while the geometry of the sparks was right. So this compares pixels: the hero text with the sparks flying
-      // against the same text with the graphic hidden, inside the glyph boxes of the words of the heading, the
-      // subheading and the intro, and inside the buttons. The background mesh is paused for both shots; the sparks
-      // keep flying.
-      await startseite(page, 'no-preference', breite);
-      const lage = await page.locator(GRAFIK).evaluate((svg) => {
-        const hero = svg.closest('.hero');
-        const h1 = hero?.querySelector('h1');
-        if (!hero || !h1) throw new Error('no hero heading');
-        for (const a of hero.querySelector('.hero-flaeche')?.getAnimations({ subtree: true }) ?? []) a.pause();
-        const text = [h1, hero.querySelector('.hero-unter'), hero.querySelector('.hero-lead')];
-        const knoepfe = [...hero.querySelectorAll('a.knopf')];
-        if (text.some((el) => !el) || knoepfe.length === 0) throw new Error('hero text incomplete');
-        const woerter: [number, number, number, number][] = [];
-        const anzahl = { text: 0, knoepfe: knoepfe.length };
-        for (const el of text) {
-          const gang = document.createTreeWalker(el!, NodeFilter.SHOW_TEXT);
-          for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
-            for (const wort of knoten.data.matchAll(/\S+/g)) {
-              const bereich = document.createRange();
-              bereich.setStart(knoten, wort.index);
-              bereich.setEnd(knoten, wort.index + wort[0].length);
-              for (const r of bereich.getClientRects()) {
-                if (r.width > 0 && r.height > 0) {
-                  woerter.push([r.left, r.top, r.right, r.bottom]);
-                  anzahl.text++;
+/** Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero. */
+const GEMALT = [
+  { titel: '', pfad: '', knoepfe: 2 },
+  { titel: 'English start page: ', pfad: EN, knoepfe: 0 },
+];
+
+for (const seite of GEMALT) {
+  test.describe(`${seite.titel}Hero sparks as painted while they fly`, () => {
+    for (const breite of [...MOBIL, ...DESKTOP_FLUG]) {
+      test(`no spark is painted on a word of the heading, the subheading or the intro${seite.knoepfe > 0 ? ', or on a button' : ''} at ${breite} px width`, async ({
+        page,
+      }) => {
+        // Chromium once painted a copy of every animated streak at the origin of the drawing, on top of the heading,
+        // while the geometry of the sparks was right. So this compares pixels: the hero text with the sparks flying
+        // against the same text with the graphic hidden, inside the glyph boxes of the words of the heading, the
+        // subheading and the intro, and inside the buttons. The background mesh is paused for both shots; the sparks
+        // keep flying.
+        await startseite(page, 'no-preference', breite, undefined, undefined, seite.pfad);
+        const lage = await page.locator(GRAFIK).evaluate((svg) => {
+          const hero = svg.closest('.hero');
+          const h1 = hero?.querySelector('h1');
+          if (!hero || !h1) throw new Error('no hero heading');
+          for (const a of hero.querySelector('.hero-flaeche')?.getAnimations({ subtree: true }) ?? []) a.pause();
+          const text = [h1, hero.querySelector('.hero-unter'), hero.querySelector('.hero-lead')];
+          const knoepfe = [...hero.querySelectorAll('a.knopf')];
+          if (text.some((el) => !el)) throw new Error('hero text incomplete');
+          const woerter: [number, number, number, number][] = [];
+          const anzahl = { text: 0, knoepfe: knoepfe.length };
+          for (const el of text) {
+            const gang = document.createTreeWalker(el!, NodeFilter.SHOW_TEXT);
+            for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+              for (const wort of knoten.data.matchAll(/\S+/g)) {
+                const bereich = document.createRange();
+                bereich.setStart(knoten, wort.index);
+                bereich.setEnd(knoten, wort.index + wort[0].length);
+                for (const r of bereich.getClientRects()) {
+                  if (r.width > 0 && r.height > 0) {
+                    woerter.push([r.left, r.top, r.right, r.bottom]);
+                    anzahl.text++;
+                  }
                 }
               }
             }
           }
-        }
-        for (const k of knoepfe) {
-          const r = k.getBoundingClientRect();
-          woerter.push([r.left, r.top, r.right, r.bottom]);
-        }
-        const kaesten = [h1, svg, ...text, ...knoepfe].map((el) => el!.getBoundingClientRect());
-        const links = Math.max(0, Math.floor(Math.min(...kaesten.map((r) => r.left))));
-        const oben = Math.max(0, Math.floor(Math.min(...kaesten.map((r) => r.top))));
-        const rechts = Math.min(window.innerWidth, Math.ceil(Math.max(...kaesten.map((r) => r.right))));
-        const unten = Math.min(window.innerHeight, Math.ceil(Math.max(...kaesten.map((r) => r.bottom))));
-        const clip = { x: links, y: oben, width: rechts - links, height: unten - oben };
-        const ganz = knoepfe.every((k) => k.getBoundingClientRect().bottom <= window.innerHeight);
-        return { woerter, anzahl, clip, ganz, scrollY: window.scrollY };
-      });
-      expect(lage.anzahl.text, 'words of the hero text').toBeGreaterThan(0);
-      expect(lage.anzahl.knoepfe, 'hero buttons').toBe(2);
-      expect(lage.ganz, 'the hero text fits in the viewport').toBe(true);
-      expect(lage.scrollY, 'page is not scrolled').toBe(0);
+          for (const k of knoepfe) {
+            const r = k.getBoundingClientRect();
+            woerter.push([r.left, r.top, r.right, r.bottom]);
+          }
+          const kaesten = [h1, svg, ...text, ...knoepfe].map((el) => el!.getBoundingClientRect());
+          const links = Math.max(0, Math.floor(Math.min(...kaesten.map((r) => r.left))));
+          const oben = Math.max(0, Math.floor(Math.min(...kaesten.map((r) => r.top))));
+          const rechts = Math.min(window.innerWidth, Math.ceil(Math.max(...kaesten.map((r) => r.right))));
+          const unten = Math.min(window.innerHeight, Math.ceil(Math.max(...kaesten.map((r) => r.bottom))));
+          const clip = { x: links, y: oben, width: rechts - links, height: unten - oben };
+          const ganz = [...text, ...knoepfe].every((k) => k!.getBoundingClientRect().bottom <= window.innerHeight);
+          return { woerter, anzahl, clip, ganz, scrollY: window.scrollY };
+        });
+        expect(lage.anzahl.text, 'words of the hero text').toBeGreaterThan(0);
+        expect(lage.anzahl.knoepfe, 'hero buttons').toBe(seite.knoepfe);
+        expect(lage.ganz, 'the hero text fits in the viewport').toBe(true);
+        expect(lage.scrollY, 'page is not scrolled').toBe(0);
 
-      const dekoder = await page.context().newPage();
-      try {
-        let gemalt = 0;
-        for (let runde = 0; runde < RUNDEN; runde++) {
-          const mit = await page.screenshot({ clip: lage.clip });
-          await page
-            .locator(GRAFIK)
-            .evaluate((svg) => (svg as SVGSVGElement).style.setProperty('visibility', 'hidden'));
-          const ohne = await page.screenshot({ clip: lage.clip });
-          await page.locator(GRAFIK).evaluate((svg) => (svg as SVGSVGElement).style.removeProperty('visibility'));
+        const dekoder = await page.context().newPage();
+        try {
+          let gemalt = 0;
+          for (let runde = 0; runde < RUNDEN; runde++) {
+            const mit = await page.screenshot({ clip: lage.clip });
+            await page
+              .locator(GRAFIK)
+              .evaluate((svg) => (svg as SVGSVGElement).style.setProperty('visibility', 'hidden'));
+            const ohne = await page.screenshot({ clip: lage.clip });
+            await page.locator(GRAFIK).evaluate((svg) => (svg as SVGSVGElement).style.removeProperty('visibility'));
 
-          const vergleich = await dekoder.evaluate(
-            async ([a, b, clip, woerter, toleranz]) => {
-              const lesen = async (b64: string) => {
-                const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-                const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-                const leinwand = new OffscreenCanvas(bitmap.width, bitmap.height);
-                const kontext = leinwand.getContext('2d');
-                if (!kontext) throw new Error('no 2d context');
-                kontext.drawImage(bitmap, 0, 0);
-                return kontext.getImageData(0, 0, bitmap.width, bitmap.height);
-              };
-              const [eins, zwei] = [await lesen(a), await lesen(b)];
-              const massstab = eins.width / clip.width;
-              let ueberall = 0;
-              const aufWort: string[] = [];
-              for (let y = 0; y < eins.height; y++) {
-                for (let x = 0; x < eins.width; x++) {
-                  const i = (y * eins.width + x) * 4;
-                  const d = Math.max(
-                    Math.abs(eins.data[i] - zwei.data[i]),
-                    Math.abs(eins.data[i + 1] - zwei.data[i + 1]),
-                    Math.abs(eins.data[i + 2] - zwei.data[i + 2]),
-                  );
-                  if (d <= toleranz) continue;
-                  ueberall++;
-                  const px = clip.x + (x + 0.5) / massstab;
-                  const py = clip.y + (y + 0.5) / massstab;
-                  if (aufWort.length < 50 && woerter.some(([l, o, r, u]) => px >= l && px <= r && py >= o && py <= u)) {
-                    aufWort.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+            const vergleich = await dekoder.evaluate(
+              async ([a, b, clip, woerter, toleranz]) => {
+                const lesen = async (b64: string) => {
+                  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+                  const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+                  const leinwand = new OffscreenCanvas(bitmap.width, bitmap.height);
+                  const kontext = leinwand.getContext('2d');
+                  if (!kontext) throw new Error('no 2d context');
+                  kontext.drawImage(bitmap, 0, 0);
+                  return kontext.getImageData(0, 0, bitmap.width, bitmap.height);
+                };
+                const [eins, zwei] = [await lesen(a), await lesen(b)];
+                const massstab = eins.width / clip.width;
+                let ueberall = 0;
+                const aufWort: string[] = [];
+                for (let y = 0; y < eins.height; y++) {
+                  for (let x = 0; x < eins.width; x++) {
+                    const i = (y * eins.width + x) * 4;
+                    const d = Math.max(
+                      Math.abs(eins.data[i] - zwei.data[i]),
+                      Math.abs(eins.data[i + 1] - zwei.data[i + 1]),
+                      Math.abs(eins.data[i + 2] - zwei.data[i + 2]),
+                    );
+                    if (d <= toleranz) continue;
+                    ueberall++;
+                    const px = clip.x + (x + 0.5) / massstab;
+                    const py = clip.y + (y + 0.5) / massstab;
+                    if (
+                      aufWort.length < 50 &&
+                      woerter.some(([l, o, r, u]) => px >= l && px <= r && py >= o && py <= u)
+                    ) {
+                      aufWort.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+                    }
                   }
                 }
-              }
-              return { ueberall, aufWort };
-            },
-            [mit.toString('base64'), ohne.toString('base64'), lage.clip, lage.woerter, PIXEL_TOLERANZ] as const,
-          );
-          expect(vergleich.aufWort, `round ${runde}: changed pixels on the hero text or a button`).toEqual([]);
-          gemalt += vergleich.ueberall;
-          await page.waitForTimeout(137);
+                return { ueberall, aufWort };
+              },
+              [mit.toString('base64'), ohne.toString('base64'), lage.clip, lage.woerter, PIXEL_TOLERANZ] as const,
+            );
+            expect(vergleich.aufWort, `round ${runde}: changed pixels on the hero text or a button`).toEqual([]);
+            gemalt += vergleich.ueberall;
+            await page.waitForTimeout(137);
+          }
+          // Control: the sparks were painted at all, so hiding the graphic changed something.
+          expect(gemalt, 'pixels painted by the sparks in all rounds').toBeGreaterThan(0);
+        } finally {
+          await dekoder.close();
         }
-        // Control: the sparks were painted at all, so hiding the graphic changed something.
-        expect(gemalt, 'pixels painted by the sparks in all rounds').toBeGreaterThan(0);
-      } finally {
-        await dekoder.close();
+      });
+    }
+  });
+}
+
+// ---------- English start page ----------
+// The same hero and the same sparks, so far without buttons (see hero-wortlaut.spec.ts). On mobile widths the sparks
+// fly in the wedge beside the heading, as on the German page. On wide screens a hero without buttons keeps the room
+// below its text for the sparks (global.css, "Hero without buttons"), so no visible spark is beside or behind a line of
+// text: moving or still, all of them stay below the intro.
+
+/** Opens the English start page, as startseite does the German one. */
+function englisch(page: Page, bewegung: Bewegung, breite?: number, groesser?: Groesser, schrift?: string) {
+  return startseite(page, bewegung, breite, groesser, schrift, EN);
+}
+
+/** Control: the page is the English one, and its hero has no buttons, which the checks below are about. */
+async function ohneKnoepfe(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(/^en(?:-|$)/);
+  await expect(page.locator('.hero .hero-knoepfe'), 'buttons in the English hero').toHaveCount(0);
+  await expect(page.locator(KNOEPFE), 'buttons in the English hero').toHaveCount(0);
+}
+
+/** Text below the heading of a hero without buttons, as whole boxes (on wide screens the sparks stay below it). */
+const ZIELE_OHNE_KNOEPFE: Ziel[] = [
+  { name: 'the subheading', selector: '.hero-unter', art: 'absatz' },
+  { name: 'the intro', selector: '.hero-lead', art: 'absatz' },
+];
+
+/** Every text of a hero without buttons. */
+const HERO_TEXTE_OHNE_KNOEPFE = HERO_TEXTE.filter((t) => t !== KNOEPFE);
+
+/** The lowest edge of the text of a hero without buttons: the bottom of the intro, in viewport pixels. */
+const introUnten = (flug: Flug) => Math.max(...flug.ziele['the intro'].map((k) => k.unten));
+
+/** Checks one period of every spark of the English hero on a wide screen: no text crossed, nothing cut off, below the intro. */
+function breitOhneKnoepfe(flug: Flug & { schrift: string }, vorsatz = '') {
+  const text = `${vorsatz}font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
+  expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+  expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+  expect.soft(flug.ausserhalbHero, text).toEqual([]);
+  expect.soft(flug.ausserhalb, text).toEqual([]);
+  // Nothing of a visible spark, at no point of its flight, beside or behind a line of text: it stays below the intro.
+  expect
+    .soft(
+      flug.hoechste.oben,
+      `${text}; highest visible spark: ${flug.hoechste.wo}; the intro ends at ${introUnten(flug).toFixed(1)} px`,
+    )
+    .toBeGreaterThanOrEqual(introUnten(flug));
+}
+
+test.describe('English start page: hero sparks as on the German one', () => {
+  for (const { breite, anzahl } of ANZAHL) {
+    test(`shows ${anzahl} sparks at ${breite} px width`, async ({ page }) => {
+      await englisch(page, 'no-preference', breite);
+      await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(anzahl);
+    });
+  }
+
+  for (const breite of ZU_SCHMAL) {
+    test(`shows no spark at ${breite} px width`, async ({ page }) => {
+      await englisch(page, 'no-preference', breite);
+      expect(await gezeigteFunken(page)).toEqual([]);
+    });
+  }
+
+  for (const breite of DESKTOP) {
+    test(`shows all 36 sparks as a still picture at ${breite} px width`, async ({ page }) => {
+      await englisch(page, 'reduce', breite);
+      expect(await gezeigteFunken(page)).toHaveLength(36);
+    });
+
+    test(`the sparks start around the horizontal centre of the hero at ${breite} px width`, async ({ page }) => {
+      await englisch(page, 'no-preference', breite);
+      await quelleInDerMitte(page);
+    });
+  }
+
+  for (const breite of MOBIL_KURZ) {
+    test(`shows no spark with prefers-reduced-motion: reduce at ${breite} px width`, async ({ page }) => {
+      await englisch(page, 'reduce', breite);
+      expect(await gezeigteFunken(page)).toEqual([]);
+    });
+  }
+});
+
+test.describe('English start page: hero sparks on mobile widths, every spark stepped through its whole flight', () => {
+  for (const breite of MOBIL) {
+    test(`no visible spark crosses the heading, the subheading or the intro, or leaves the graphic, at ${breite} px width`, async ({
+      page,
+    }, info) => {
+      await englisch(page, 'no-preference', breite);
+      await ohneKnoepfe(page);
+      const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
+      const text = `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`;
+      expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+      expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+      expect.soft(flug.ausserhalb, text).toEqual([]);
+      // As on the German page, a visible spark rises above the middle of the first line of the heading.
+      const ersteZeile = flug.zeilen[0];
+      expect(
+        flug.hoechste.oben,
+        `${text}; highest visible spark: ${flug.hoechste.wo}; first line ${JSON.stringify(ersteZeile)}`,
+      ).toBeLessThan((ersteZeile.oben + ersteZeile.unten) / 2);
+    });
+  }
+});
+
+for (const v of VERGROESSERUNGEN) {
+  test.describe(`English start page: hero sparks on mobile widths with ${v.name}`, () => {
+    for (const breite of MOBIL_KURZ) {
+      test(`no visible spark crosses the text or leaves the graphic at ${breite} px width`, async ({ page }, info) => {
+        await englisch(page, 'no-preference', breite, v);
+        await ohneKnoepfe(page);
+        const lage = await raumFuerFunken(page);
+        // Below 19.9375rem the graphic is off (no sparks below 320 px at 16 px per rem, see global.css). With a browser
+        // font size of 24 px that is up to 478.5 px, so also at 360 and 390 px, where the English heading, whose widest
+        // word is shorter than the German one, would leave room for a wedge.
+        const aus = await page.evaluate(() => matchMedia('(max-width: 19.9375rem)').matches);
+        info.annotations.push({ type: 'wedge', description: JSON.stringify({ ...lage, aus }) });
+        expect(lage.wurzel, 'root font size').toBe(24);
+        if (aus || lage.ueberschrift <= lage.wort) {
+          // No wedge (the widest word would not fit beside it) or no graphic at all: nothing of it is painted.
+          expect(lage.grafik, 'width of the graphic without a wedge').toBe(0);
+          if (aus) {
+            expect(await page.locator(GRAFIK).evaluate((svg) => getComputedStyle(svg).display), 'graphic off').toBe(
+              'none',
+            );
+          }
+          await ueberschriftOhneFunken(page);
+          return;
+        }
+        expect(lage.grafik, 'width of the graphic with a wedge').toBeGreaterThan(0);
+        const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
+        expect.soft(flug.kreuzungen, `font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+        expect.soft(flug.imText, `font ${flug.schrift}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+        expect(flug.ausserhalb, `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
+      });
+    }
+  });
+}
+
+test.describe('English start page: hero sparks on mobile widths with each fallback font forced on the heading', () => {
+  for (const schrift of RUECKFALL) {
+    test(`in ${schrift} no visible spark crosses the text or leaves the graphic`, async ({ page }, info) => {
+      test.setTimeout(120_000);
+      for (const breite of MOBIL_KURZ) {
+        await test.step(`${breite} px width`, async () => {
+          await englisch(page, 'no-preference', breite, undefined, schrift);
+          await ohneKnoepfe(page);
+          const benutzt = await schriftDerUeberschrift(page);
+          test.skip(
+            !benutzt.split(', ').every((f) => f.startsWith(`${schrift} `)),
+            `${schrift} is not installed (${benutzt})`,
+          );
+          const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
+          expect.soft(flug.kreuzungen, `${breite} px; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+          expect.soft(flug.imText, `${breite} px; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+          expect.soft(flug.ausserhalb, `${breite} px; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
+        });
       }
+    });
+  }
+});
+
+test.describe('English start page: hero sparks on wide screens, every spark stepped through its whole flight', () => {
+  for (const bewegung of ['no-preference', 'reduce'] as const) {
+    for (const breite of DESKTOP_FLUG) {
+      test(`the visible sparks stay below the intro, cross no text and are not cut off at ${breite} px width (${bewegung})`, async ({
+        page,
+      }, info) => {
+        await englisch(page, bewegung, breite);
+        await ohneKnoepfe(page);
+        breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info));
+      });
+    }
+  }
+});
+
+for (const v of VERGROESSERUNGEN) {
+  test.describe(`English start page: hero sparks on wide screens with ${v.name}`, () => {
+    for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
+      (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
+    )) {
+      test(`the visible sparks stay below the intro, cross no text and are not cut off at ${breite} px width (${bewegung})`, async ({
+        page,
+      }, info) => {
+        await englisch(page, bewegung, breite, v);
+        await ohneKnoepfe(page);
+        await grossUndBreit(page);
+        breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info));
+      });
+    }
+  });
+}
+
+test.describe('English start page: hero sparks on wide screens with each fallback font forced on the hero text', () => {
+  for (const schrift of RUECKFALL) {
+    for (const bewegung of ['no-preference', 'reduce'] as const) {
+      test(`in ${schrift} the visible sparks stay below the intro, cross no text and are not cut off (${bewegung})`, async ({
+        page,
+      }, info) => {
+        test.setTimeout(180_000);
+        for (const breite of DESKTOP_SCHRIFT) {
+          await test.step(`${breite} px width`, async () => {
+            await englisch(page, bewegung, breite);
+            await ohneKnoepfe(page);
+            await page.addStyleTag({
+              content: `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`,
+            });
+            await page.evaluate(async () => {
+              await document.fonts.ready;
+              document.body.getBoundingClientRect();
+              await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+            });
+            const benutzt = await schriftenDesTexts(page, HERO_TEXTE_OHNE_KNOEPFE);
+            test.skip(
+              !benutzt.every((f) => f.startsWith(`${schrift} `)),
+              `${schrift} is not installed (${benutzt.join(', ')})`,
+            );
+            breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info), `${breite} px; `);
+          });
+        }
+      });
+    }
+  }
+});
+
+// As on the German page: where no spark is shown, the hero ends below its text with its own padding (--space-7 and
+// the slant), no empty band where the sparks would be. Without buttons the text ends with the intro.
+test.describe('English start page: hero without sparks keeps no room for them below the intro', () => {
+  const faelle: { name: string; breite: number; bewegung: Bewegung; farben?: 'active' }[] = [
+    ...MOBIL_KURZ.flatMap((breite) =>
+      (['no-preference', 'reduce'] as const).map((bewegung) => ({
+        name: `${breite} px (${bewegung})`,
+        breite,
+        bewegung,
+      })),
+    ),
+    ...ZU_SCHMAL.map((breite) => ({ name: `${breite} px`, breite, bewegung: 'no-preference' as const })),
+    ...DESKTOP.map((breite) => ({
+      name: `${breite} px with forced colours`,
+      breite,
+      bewegung: 'no-preference' as const,
+      farben: 'active' as const,
+    })),
+    ...[641, 951].map((breite) => ({
+      name: `${breite} px with forced colours (reduce)`,
+      breite,
+      bewegung: 'reduce' as const,
+      farben: 'active' as const,
+    })),
+  ];
+  for (const fall of faelle) {
+    test(`the hero ends with its own padding below the intro at ${fall.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: fall.breite, height: 800 });
+      await page.emulateMedia({ reducedMotion: fall.bewegung, forcedColors: fall.farben ?? 'none' });
+      await page.goto(EN);
+      await page.evaluate(() => document.fonts.ready);
+      await ohneKnoepfe(page);
+      const lage = await page.locator('.hero').evaluate((hero) => {
+        const svg = hero.querySelector('.hero-funken')!;
+        const s = getComputedStyle(hero);
+        return {
+          farben: matchMedia('(forced-colors: active)').matches,
+          funken: svg.getBoundingClientRect().height > 0 && getComputedStyle(svg).display !== 'none',
+          // On small screens the graphic is in the heading; it only needs room below the text on wide screens.
+          schmal: matchMedia('(max-width: 40rem)').matches,
+          introUnten: hero.querySelector('.hero-lead')!.getBoundingClientRect().bottom,
+          // The intro ends the text block here; its own margin as a paragraph is not room for sparks.
+          introRand: parseFloat(getComputedStyle(hero.querySelector('.hero-lead')!).marginBottom),
+          // The room for the sparks lies in the padding of the text block (--hero-unten, see global.css).
+          raum: parseFloat(getComputedStyle(hero.querySelector('.hero-inhalt')!).paddingBottom),
+          heroUnten: hero.getBoundingClientRect().bottom,
+          polsterUnten: parseFloat(s.paddingBottom),
+        };
+      });
+      const text = JSON.stringify(lage);
+      expect(lage.farben, 'forced colours').toBe(fall.farben === 'active');
+      // Control: the case is one without sparks below the text.
+      expect(lage.schmal || !lage.funken, `no sparks below the text; ${text}`).toBe(true);
+      expect(lage.raum, `room below the intro in the text block; ${text}`).toBeLessThanOrEqual(0.5);
+      expect(lage.heroUnten - lage.introUnten, `intro to the bottom of the hero; ${text}`).toBeCloseTo(
+        lage.polsterUnten + lage.introRand,
+        0,
+      );
     });
   }
 });

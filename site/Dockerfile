@@ -1,10 +1,12 @@
 # Production image of the website: build with Node, serve the static files with nginx.
 #
-#   docker build --build-arg SITE_URL=https://www.meine-domain.de -t funkenschlag ./site
+#   docker build --build-arg SITE_URL=https://www.meine-domain.de \
+#     --build-arg GIT_COMMIT="$(git rev-parse HEAD)" -t funkenschlag ./site
 #   docker run --rm -p 8080:8080 funkenschlag
 #
 # CHECK_LIVE=1 (set by the CI for the release image) makes placeholders such as
-# [Vorname Nachname] or example.org a build error, so an incomplete Impressum never ships.
+# [Vorname Nachname] or example.org a build error, so an incomplete Impressum never ships,
+# and requires GIT_COMMIT (the image then serves it as /version.txt).
 
 FROM node:26.13-alpine AS build
 WORKDIR /app
@@ -17,7 +19,14 @@ ARG SITE_URL
 ARG BASE_PATH=/
 ARG CHECK_LIVE=0
 ENV SITE_URL=$SITE_URL BASE_PATH=$BASE_PATH CHECK_LIVE=$CHECK_LIVE
-RUN npx astro build && node scripts/check-site.mjs
+RUN npx astro build
+# Full Git commit of the image (the CI passes github.sha), served as /version.txt. Declared
+# after the build so a new commit does not invalidate the cached build layer. Without it
+# there is no version.txt; check-site rejects a malformed value and, with CHECK_LIVE=1,
+# a missing one, so a release image always names its commit.
+ARG GIT_COMMIT=
+RUN if [ -n "$GIT_COMMIT" ]; then printf '%s\n' "$GIT_COMMIT" > dist/version.txt; fi \
+ && node scripts/check-site.mjs
 
 # Official nginx image: it gets security releases promptly (nginx-unprivileged was not
 # rebuilt for weeks, see #33). Run it like nginx-unprivileged does: as user nginx (101),

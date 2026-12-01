@@ -15,7 +15,7 @@ import {
   lebensdauerStandard,
   type RechnerDaten,
 } from '../../src/lib/rechner';
-import { entitaeten, fundstellen, htmlTextstellen, markdownText } from '../e2e/ich-form';
+import { entitaeten, fundstellen, fundstellenEn, htmlTextstellen, markdownText } from '../e2e/ich-form';
 
 const DATEN = daten as RechnerDaten;
 const woerter = (text: string) => fundstellen(text).map((f) => f.slice(1, f.indexOf('“')));
@@ -82,6 +82,64 @@ describe('pattern for wir, uns, unser… and Redaktion', () => {
     expect(entitaeten('W&#105;r &amp; W&#x69;r|&shy;|&nbsp;|&lt;|&unbekannt;')).toBe(
       'Wir & Wir|\u00ad| |<|&unbekannt;',
     );
+  });
+});
+
+// English pages (docs/spec-englisch.md, item 9): first person of the operator, readers are "you".
+describe('pattern for we, us, our… and editorial team on English pages', () => {
+  const woerterEn = (text: string) => fundstellenEn(text).map((f) => f.slice(1, f.indexOf('“')));
+
+  it.each([
+    'we',
+    'We',
+    'WE',
+    'us',
+    'Us',
+    'our',
+    'Our',
+    'ours',
+    'Ours',
+    'ourselves',
+    'editorial team',
+    'Editorial Team',
+    'editorial-team',
+    'editorial staff',
+    'editorial office',
+  ])('finds "%s" as a word', (wort) => {
+    expect(woerterEn(`Before ${wort} after.`)).toEqual([wort]);
+  });
+
+  it.each([
+    ['with an apostrophe', "We're testing, we\u2019ve tested, we'll see", ['We', 'we', 'we']],
+    ['in quotes and brackets', '‘we’ and (us) and “our”', ['we', 'us', 'our']],
+    ['at the start and end of a sentence', 'Our test. Write to us', ['Our', 'us']],
+    ['behind a soft hyphen or zero-width space', 'o\u00adur and w\u200be', ['our', 'we']],
+    ['across line breaks', 'editorial\nteam', ['editorial team']],
+  ])('finds the words %s', (_, text, erwartet) => {
+    expect(woerterEn(text)).toEqual(erwartet);
+  });
+
+  // false alarms: words that contain the letters, the country and the first person singular
+  it.each([
+    'US',
+    'a US standard and the U.S. market',
+    'your rod, yours, you',
+    'hours, four, tour, pour, flour, Ouse',
+    'user, use, used, focus, status, bus, campus, USB',
+    'web, week, west, went, weather, sweet, owe, wet',
+    'an editorial, the editor, my team',
+    'I test the rods myself. Write to me.',
+    'Sparks & Steel: independent ferro rod and striker guide',
+  ])('leaves "%s" alone', (text) => {
+    expect(fundstellenEn(text)).toEqual([]);
+  });
+
+  it('works on the text of an English HTML page, also in attributes and JSON-LD', () => {
+    const html =
+      '<p>I test.</p><img alt="Our logo" src="/our.png"><a href="https://www.example.org/we/">Link</a>' +
+      '<script type="application/ld+json">{"description":"What we measure"}</script>';
+    const funde = htmlTextstellen(html).flatMap(({ wo, text }) => woerterEn(text).map((w) => `${wo}: ${w}`));
+    expect(funde).toEqual(['JSON-LD: we', 'Attribut alt: Our']);
   });
 });
 

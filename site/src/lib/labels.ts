@@ -93,7 +93,79 @@ export const THEMEN: Record<Thema, { name: string; text: string }> = {
   },
 };
 
+/**
+ * English names and short texts (docs/glossar.md), same keys and order as ZIELGRUPPEN. `id` is the
+ * English URL segment of the target group page, /en/blog/audience/<id>/ (built in a later step).
+ */
+export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text: string; leer?: string }> = {
+  einsteiger: {
+    id: 'beginners',
+    name: 'Beginners',
+    text: 'Your first ferro rod: what you need besides the rod and what to look for when buying one.',
+  },
+  outdoor: {
+    id: 'outdoor',
+    name: 'Outdoor',
+    text: 'Hiking, paddling, camping: lighting a fire on the move while travelling light.',
+  },
+  bushcraft: {
+    id: 'bushcraft',
+    name: 'Bushcraft',
+    text: 'Tinder from nature, practising technique, fire from whatever the woods provide.',
+  },
+  selbstversorger: {
+    id: 'smallholders',
+    name: 'Smallholders',
+    text: 'Gear for home, smallholding and garden that is meant to last.',
+  },
+  survival: {
+    id: 'survival',
+    name: 'Survival',
+    text: 'Emergency gear you want to rely on even when it is wet and cold.',
+  },
+  'eltern-kinder': {
+    id: 'parents-and-children',
+    name: 'Parents and children',
+    text: 'The right sizes, clear rules and supervision when a child strikes their first spark.',
+  },
+  linkshaender: {
+    id: 'left-handers',
+    name: 'Left-handers',
+    text: 'Strikers and handles that also work well in the left hand.',
+  },
+  hersteller: {
+    id: 'manufacturers',
+    name: 'Manufacturers',
+    text: 'What the tests suggest for improving products.',
+    leer: 'Content for manufacturers will follow with the first test results.',
+  },
+};
+
 export const ZIELGRUPPEN_IDS = Object.keys(ZIELGRUPPEN) as Zielgruppe[];
+
+/** English names and short texts of the topics (docs/glossar.md), same keys as THEMEN. */
+export const THEMEN_EN: Record<Thema, { name: string; text: string }> = {
+  feuerstahl: {
+    name: 'Ferro rod',
+    text: 'The ferrocerium rod: sizes, alloys, care and how long it lasts.',
+  },
+  striker: {
+    name: 'Striker',
+    text: 'The scraper: edge, material, handle and technique for striking.',
+  },
+  verbindung: {
+    name: 'Tether',
+    text: 'Shock cord, cord or chain: how rod and striker stay together.',
+  },
+  sicherheit: {
+    name: 'Safety',
+    text: 'Lighting a fire safely, keeping watch over it and putting it out.',
+  },
+  recht: {
+    name: 'Law',
+    text: 'Where fires are allowed and what you need to bear in mind.',
+  },
+};
 
 export const KATEGORIEN: Record<Produkt['kategorie'], string> = {
   feuerstahl: 'Feuerstahl',

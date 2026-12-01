@@ -9,12 +9,15 @@
 //      object, SVG image/use/feImage, the ping attribute, CSS url()/image-set()/@import in
 //      CSS files, <style> and style attributes; HTML and SVG files are checked.
 //      External <a href> is fine. http(s) addresses in .js files are reported as a hint.
-//  (c) every HTML page has exactly one <h1>, lang="de" and exactly one non-empty meta description
+//  (c) every HTML page has exactly one <h1>, lang="de-DE" (pages under en/: lang="en-GB") and exactly
+//      one non-empty meta description
 //  (d) every application/ld+json block is valid JSON
 //  (e) sitemaps: every <loc> exists; page sitemaps only list HTML pages without noindex, no 404
 //  (f) drafts (draft: true in src/content/blog) leave no trace: their slug appears in no file in dist
 //  (g) placeholders such as [Vorname Nachname], example.org or mailto:[ are hints; with
 //      CHECK_LIVE=1 (set by the GitHub Action for the deploy from main) they are errors
+//  (h) version.txt, if present, holds exactly the full commit (40 hex digits) and a line
+//      break, equal to GIT_COMMIT if that is set; with CHECK_LIVE=1 it must be present
 // Warnings only (exit code stays 0): skipped heading levels, hints from (b) and (g).
 // Exit code 1 on errors.
 
@@ -297,8 +300,10 @@ for (const datei of html) {
   // (c) structure
   const h1 = (bereinigen(inhalt).match(/<h1[\s>]/gi) ?? []).length;
   if (h1 !== 1) melde(datei, `${h1} <h1> statt genau einer`);
+  // German pages de-DE, English pages under en/ en-GB (docs/spec-englisch.md, item 4)
+  const sprache = seitenPfad.startsWith(`${BASE}en/`) ? 'en-GB' : 'de-DE';
   const htmlTag = liste.find((t) => t.name === 'html');
-  if (!htmlTag || htmlTag.attrs.lang !== 'de') melde(datei, 'lang="de" fehlt am <html>-Element');
+  if (!htmlTag || htmlTag.attrs.lang !== sprache) melde(datei, `lang="${sprache}" fehlt am <html>-Element`);
   const beschreibungen = liste.filter((t) => t.name === 'meta' && (t.attrs.name ?? '').toLowerCase() === 'description');
   if (beschreibungen.length !== 1) melde(datei, `${beschreibungen.length} meta description statt genau einer`);
   else if (!beschreibungen[0].attrs.content?.trim()) melde(datei, 'meta description ist leer');
@@ -490,6 +495,26 @@ for (const datei of alle.filter((f) => /\.(html|md|txt|xml)$/.test(f))) {
   const liste = [...funde].slice(0, 6).join(', ') + (funde.size > 6 ? ', …' : '');
   if (LIVE) melde(datei, `Platzhalter vor dem Livegang ersetzen: ${liste}`);
   else hinweis(datei, `Platzhalter (vor dem Livegang ersetzen, mit CHECK_LIVE=1 ein Fehler): ${liste}`);
+}
+
+// (h) version.txt: written by the Docker build from GIT_COMMIT (the CI passes github.sha),
+//     absent in a local build. If present, exactly the full commit and a line break; with
+//     CHECK_LIVE=1 it must be present, so a release image always names its commit.
+const versionDatei = join(DIST, 'version.txt');
+const commit = process.env.GIT_COMMIT ?? '';
+if (existsSync(versionDatei)) {
+  const inhalt = readFileSync(versionDatei, 'utf8');
+  if (!/^[0-9a-f]{40}\n$/.test(inhalt)) {
+    const gezeigt = JSON.stringify(inhalt.slice(0, 60)) + (inhalt.length > 60 ? ' …' : '');
+    melde(
+      versionDatei,
+      `muss genau den vollen Commit (40 Zeichen 0-9a-f) und einen Zeilenumbruch enthalten, ist ${gezeigt}`,
+    );
+  } else if (commit !== '' && inhalt !== `${commit}\n`) {
+    melde(versionDatei, `enthält ${inhalt.trim()}, GIT_COMMIT ist ${JSON.stringify(commit.slice(0, 60))}`);
+  }
+} else if (LIVE) {
+  melde(versionDatei, 'fehlt (mit CHECK_LIVE=1 Pflicht: Docker-Build mit --build-arg GIT_COMMIT=<voller Commit>)');
 }
 
 // --- output ----------------------------------------------------------------------

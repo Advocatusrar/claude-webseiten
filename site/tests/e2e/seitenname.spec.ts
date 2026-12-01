@@ -1,14 +1,16 @@
 // The site name "Funken & Stahl" is the first name with a special character. Wherever the site
 // renders its name, it must be exactly this name, decoded and escaped exactly once: <title>,
 // header, footer, og:site_name, og:image:alt, JSON-LD (name, publisher) and the llms.txt
-// heading. That also rules out the working title "Funkenschlag" in these places. Elsewhere
-// "Funkenschlag" stays allowed (a normal noun on this topic, also in compounds and source
-// addresses); only the old domain form funkenschlag.de must appear nowhere.
+// heading. The English pages under /en/ are named "Sparks & Steel" in the same places
+// (docs/spec-englisch.md, item 5); the language of a page follows from its path. That also rules
+// out the working title "Funkenschlag" in these places. Elsewhere "Funkenschlag" stays allowed
+// (a normal noun on this topic, also in compounds and source addresses); only the old domain form
+// funkenschlag.de must appear nowhere.
 // The author in the JSON-LD is never the site: the site speaks in the first person of the operator
 // (decision 4 in docs/zieldefinition.md), so the author is always a person, for articles the operator.
 import { expect, type Page } from '@playwright/test';
 import { SITE } from '../../src/site';
-import { SEITENNAME } from './hilfen';
+import { ohneBasisPfad, SEITENNAME, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
 import { ADRESSE, htmlSeiten, pfad, test } from './crawl';
 
 /** An entity reference that was escaped twice, e.g. "&amp;amp;" or "&amp;#39;". */
@@ -48,9 +50,10 @@ test.describe('Seitenname', () => {
     expect([...titel].length, titel).toBeLessThanOrEqual(60);
   });
 
-  test('every page shows the name decoded in title, header, footer and meta tags, nothing escaped twice', async ({
+  test('every page shows the name of its language decoded in title, header, footer and meta tags, nothing escaped twice', async ({
     page,
     crawl,
+    baseURL,
   }) => {
     test.setTimeout(120_000);
     const seiten = htmlSeiten(crawl);
@@ -64,35 +67,43 @@ test.describe('Seitenname', () => {
     expect(seite404?.status, `404-Seite für ${crawl.unbekannt}`).toBe(404);
     expect(seite404?.typ, `404-Seite für ${crawl.unbekannt}`).toMatch(/^text\/html/);
 
+    const sprachen = new Set<Sprache>();
     for (const seite of seiten) {
-      await test.step(pfad(seite.url), async () => {
+      // German pages "Funken & Stahl", English pages under /en/ "Sparks & Steel" (spec item 5)
+      const relativ = ohneBasisPfad(seite.url, baseURL!);
+      const sprache = spracheAusPfad(relativ);
+      const name = SEITENNAMEN[sprache];
+      sprachen.add(sprache);
+      await test.step(`${pfad(seite.url)} (${sprache})`, async () => {
         const doppelt = [...(seite.text ?? '').matchAll(DOPPELT_ESCAPED)].map((m) => m[0]);
         expect(doppelt, `${seite.url}: doppelt escaped`).toEqual([]);
 
         await page.goto(seite.url);
         const titel = (await page.locator('head > title').textContent()) ?? '';
-        if (seite.url === crawl.start) expect(titel, 'Titel').toMatch(new RegExp(`^${regexText(SEITENNAME)} `));
-        else expect(titel, 'Titel').toMatch(new RegExp(` \\| ${regexText(SEITENNAME)}$`));
+        if (relativ === STARTSEITEN[sprache]) expect(titel, 'Titel').toMatch(new RegExp(`^${regexText(name)} `));
+        else expect(titel, 'Titel').toMatch(new RegExp(` \\| ${regexText(name)}$`));
 
         const kopf = page.getByRole('banner').locator('.site-name');
-        await expect(kopf).toHaveText(SEITENNAME);
-        await expect(page.getByRole('banner').getByRole('link', { name: SEITENNAME, exact: true })).toBeVisible();
+        await expect(kopf).toHaveText(name);
+        await expect(page.getByRole('banner').getByRole('link', { name, exact: true })).toBeVisible();
 
         const copyright = page.getByRole('contentinfo').locator('p', { hasText: '©' });
         await expect(copyright).toHaveCount(1);
         const zeile = ((await copyright.textContent()) ?? '').replace(/\s+/g, ' ').trim();
         expect(zeile).toMatch(/^© \d{4} /);
-        expect(zeile.replace(/^© \d{4} /, '')).toBe(SEITENNAME);
+        expect(zeile.replace(/^© \d{4} /, '')).toBe(name);
 
         const siteName = page.locator('meta[property="og:site_name"]');
         await expect(siteName).toHaveCount(1);
-        await expect(siteName).toHaveAttribute('content', SEITENNAME);
+        await expect(siteName).toHaveAttribute('content', name);
         await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
           'content',
-          new RegExp(`(^|\\s)${regexText(SEITENNAME)}(?![\\p{L}\\p{N}])`, 'u'),
+          new RegExp(`(^|\\s)${regexText(name)}(?![\\p{L}\\p{N}])`, 'u'),
         );
       });
     }
+    // both languages were checked (the English pages are in the sitemap, spec item 4)
+    expect([...sprachen].sort(), 'geprüfte Sprachen').toEqual(['de', 'en']);
   });
 
   test('JSON-LD on the start page names the site raw', async ({ page }) => {
@@ -125,21 +136,24 @@ test.describe('Seitenname', () => {
     }
   });
 
-  test('JSON-LD on all pages names the site raw as WebSite and publisher, the author is a person, without HTML entities', async ({
+  test('JSON-LD on all pages names the site raw as WebSite and publisher in the language of the page, the author is a person, without HTML entities', async ({
     crawl,
+    baseURL,
   }) => {
     const funde: string[] = [];
     let bloecke = 0;
     for (const seite of htmlSeiten(crawl)) {
+      // German pages "Funken & Stahl", English pages under /en/ "Sparks & Steel" (spec item 5)
+      const name = SEITENNAMEN[spracheAusPfad(ohneBasisPfad(seite.url, baseURL!))];
       const ldRe = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
       for (const m of (seite.text ?? '').matchAll(ldRe)) {
         bloecke += 1;
         const ld: unknown = JSON.parse(m[1]);
         const melde = (text: string) => funde.push(`${pfad(seite.url)}: ${text}`);
         for (const k of knoten(ld)) {
-          if (k['@type'] === 'WebSite' && k.name !== SEITENNAME) melde(`WebSite.name ${JSON.stringify(k.name)}`);
+          if (k['@type'] === 'WebSite' && k.name !== name) melde(`WebSite.name ${JSON.stringify(k.name)}`);
           const publisher = k.publisher as Record<string, unknown> | undefined;
-          if (publisher && publisher.name !== SEITENNAME) melde(`publisher.name ${JSON.stringify(publisher.name)}`);
+          if (publisher && publisher.name !== name) melde(`publisher.name ${JSON.stringify(publisher.name)}`);
           // the author (Article, Review) is always a person with a name, never the site or an editorial team
           if ('author' in k) {
             const autor = k.author as Record<string, unknown> | null;
