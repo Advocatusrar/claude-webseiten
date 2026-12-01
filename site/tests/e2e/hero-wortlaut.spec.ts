@@ -5,9 +5,9 @@
 // translated. The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.", "Independent. No advertising. With
 // sources.") is gone without a trace, and the heading starts where the hero padding ends. The subheading reads as one:
 // larger or bolder than the intro, far smaller than the heading, in the page font, and with WCAG AA contrast in both
-// colour schemes. Title, meta description and JSON-LD of the start pages stay as they were (the title is a decision of
-// its own), and on the German page so does everything below the hero: its sections, the two cards, the safety note,
-// the target groups and the footer.
+// colour schemes. The title of each start page is the site name and the wording of its heading (decision of the
+// operator, 1 Dec 2026); meta description and JSON-LD stay as they were, and on the German page so does everything
+// below the hero: its sections, the two cards, the safety note, the target groups and the footer.
 // On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks can fan out from
 // the end of the last word into the room beside them; the room left for the text is enough for the widest word, German
 // "vergleichen,", English "compare,": each language has its own --wort and its own container query, that holds in every
@@ -92,14 +92,20 @@ const ENGLISCH: Fassung = {
 
 const FASSUNGEN = [DEUTSCH, ENGLISCH];
 
-/** Unchanged by this change (decision of the operator): claim, title and description of the German start page. */
-const CLAIM = 'Feuerstahl und Striker unabhängig erklärt';
+/**
+ * Claim and title of the German start page, decided by the operator on 1 Dec 2026: the claim is the wording of the
+ * heading, the title the site name and the claim. That title has 62 characters, above the usual 60, which the operator
+ * accepted. The description is unchanged by that decision.
+ */
+const CLAIM = DEUTSCH.ueberschrift;
 const TITEL = `${SEITENNAME} | ${CLAIM}`;
+const TITEL_HOECHSTENS = 62;
 const BESCHREIBUNG =
   'Unabhängige Infos und eigener Vergleichstest zu Feuerstahl, Striker und Shockcord. Mit Rechnern zu Lebensdauer und Stabgröße. Ohne Werbung.';
-/** The same for the English start page. */
-const CLAIM_EN = 'Independent ferro rod and striker guide';
+/** The same for the English start page, whose title stays within the usual 60 characters. */
+const CLAIM_EN = ENGLISCH.ueberschrift;
 const TITEL_EN = `${SEITENNAME_EN} | ${CLAIM_EN}`;
+const TITEL_HOECHSTENS_EN = 60;
 const BESCHREIBUNG_EN =
   'Independent information and my own comparison of ferro rods, strikers and shock cord. With calculators for rod life and rod size. No advertising.';
 
@@ -443,16 +449,22 @@ test.describe('Start page: unchanged around the hero', () => {
     expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO.fusslinks));
   });
 
-  for (const [f, claim, titel, beschreibung, name] of [
-    [DEUTSCH, CLAIM, TITEL, BESCHREIBUNG, SEITENNAME],
-    [ENGLISCH, CLAIM_EN, TITEL_EN, BESCHREIBUNG_EN, SEITENNAME_EN],
+  for (const [f, claim, titel, hoechstens, beschreibung, name] of [
+    [DEUTSCH, CLAIM, TITEL, TITEL_HOECHSTENS, BESCHREIBUNG, SEITENNAME],
+    [ENGLISCH, CLAIM_EN, TITEL_EN, TITEL_HOECHSTENS_EN, BESCHREIBUNG_EN, SEITENNAME_EN],
   ] as const) {
-    test(`claim, title, meta description and JSON-LD of the ${f.name} start page stay as they were`, async ({
+    test(`claim and title of the ${f.name} start page are the wording of its heading; meta description and JSON-LD stay as they were`, async ({
       page,
     }) => {
-      expect((f.sprache === 'de' ? SITE : SITE_EN).claim).toBe(claim);
+      expect((f.sprache === 'de' ? SITE : SITE_EN).claim, 'claim in site.ts').toBe(claim);
       await startseite(page, f);
-      expect(await page.title()).toBe(titel);
+      // The title is the site name and the heading as rendered on this page.
+      const ueberschrift = normal(await page.locator('h1').innerText());
+      expect(ueberschrift, 'rendered heading').toBe(f.ueberschrift);
+      const seitentitel = await page.title();
+      expect(seitentitel).toBe(`${name} | ${ueberschrift}`);
+      expect(seitentitel).toBe(titel);
+      expect([...seitentitel].length, `characters of the title "${seitentitel}"`).toBeLessThanOrEqual(hoechstens);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', beschreibung);
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', titel);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', beschreibung);

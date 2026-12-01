@@ -115,8 +115,9 @@ und Stand: [`../docs/zieldefinition.md`](../docs/zieldefinition.md).
 - `src/site.ts`: Seitenname „Funken & Stahl“ ist festgelegt; Betreiber-Name,
   Anschrift und E-Mail stehen noch in `[eckigen Klammern]`. Die Kontaktseite zeigt
   den E-Mail-Knopf erst, wenn dort eine echte Adresse steht.
-- Der Claim in `src/site.ts` sagt „unabhängig erklärt“. „getestet“ erst wieder
-  aufnehmen, wenn Produkte mit eigenem Test veröffentlicht sind.
+- Der Claim in `src/site.ts` entspricht der Hauptüberschrift „Feuerstahl vergleichen,
+  auswählen, verbessern“. „getestet“ erst wieder aufnehmen, wenn Produkte mit eigenem
+  Test veröffentlicht sind.
 - `src/texte/impressum.md`, `datenschutz.md`, `testmethodik.md`: Inhalte werden
   separat erstellt; Impressum und Datenschutz müssen vor dem Livegang vollständig
   sein.
