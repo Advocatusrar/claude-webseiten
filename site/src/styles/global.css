@@ -1503,16 +1503,26 @@ legend {
   }
 
   /* No room beside the words (the heading is not wider than --wort of its language): no sparks, as the lines above are
-     not kept narrow then. The numbers are those of --wort, as in the queries on .hero-wortlaut. */
+     not kept narrow then, and the last word is plain text again. A flex item cannot be broken or hyphenated, so a last
+     word wider than a heading with very large type (200 % text zoom) would stick out of it and be cut off. The
+     numbers are those of --wort, as in the queries on .hero-wortlaut. */
   @container (width <= 6.95em) {
     .hero-funken:not(:lang(en)) {
       display: none;
+    }
+
+    .hero-akzent:not(:lang(en)) {
+      display: inline;
     }
   }
 
   @container (width <= 5.35em) {
     .hero-funken:lang(en) {
       display: none;
+    }
+
+    .hero-akzent:lang(en) {
+      display: inline;
     }
   }
 
