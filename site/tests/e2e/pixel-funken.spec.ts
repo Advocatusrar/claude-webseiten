@@ -2,7 +2,7 @@
 // and why they are checked). It compares painted colours, which projekt-gleich.spec.ts sets aside, so it runs in both
 // projects. It has its own file, sorted after nav-schriftgroesse.spec.ts, because of the shards: Playwright splits the browser tests into the four shards of the CI by their number, not their duration, and in
 // the order of the files (docs/ci-cd.md); where these long checks sit decides how long each shard runs. Before moving
-// or renaming tests, estimate the shards again.
+// or renaming tests, estimate the shards again (playwright.config.ts says how).
 import { expect, test } from '@playwright/test';
 import { DESKTOP_FLUG, MOBIL } from './hero-breiten';
 import { EN, GRAFIK, startseite } from './hero-funken';

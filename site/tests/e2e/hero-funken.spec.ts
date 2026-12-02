@@ -29,7 +29,7 @@
 // pixels; on wide screens a hero without buttons keeps the room below its text for the sparks, so moving or still
 // every visible spark stays below the intro and none is cut off, also with larger type and each fallback font; and
 // where no spark is shown, the hero keeps no room for them below the intro.
-// The checks with each fallback font forced are in schriften-funken.spec.ts (the reason is given there), except the
+// The checks with each fallback font forced are in ersatzschriften-funken.spec.ts (the reason is given there), except the
 // German one on mobile widths; those with larger type on wide screens (hero-zoom-de.spec.ts, zoom-funken-en.spec.ts)
 // and the pixel check of the sparks as painted (pixel-funken.spec.ts) have their own files for the same reason. The helpers shared with them are in hero-funken.ts. Checks that
 // set the width themselves run in one project only (projekte.ts).
