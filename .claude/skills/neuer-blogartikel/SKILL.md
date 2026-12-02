@@ -91,6 +91,11 @@ cd site && npm run format:check && npm run typecheck && npm test
 
 Danach Skill `seo-check`, dann übernimmt der Agent `tester`.
 
+Der Pull Request nennt das Ergebnis von `seo-check` und `reviewer`. Links auf
+vorhandene Seiten gehören zur Veröffentlichung des Artikels und kommen nicht
+später. Nur Links auf noch nicht existierende Artikel dürfen später kommen: Bis
+dahin erscheinen sie als Text mit „(Artikel folgt)“ (siehe `site/CLAUDE.md`).
+
 ## 7. Bericht
 
 - Datei und Zweig
