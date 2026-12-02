@@ -1,96 +1,11 @@
-// Start page hero, the longer checks that are not in hero-funken.spec.ts: sparks on wide screens with larger type (both
-// start pages), and the pixel check of the sparks as painted while they fly. They are here, in a file sorted after
-// hero-wortlaut.spec.ts, only so that the browser tests split evenly into the four shards of the CI: Playwright splits
-// by the number of tests, not by their duration, and takes the files in alphabetical order (see docs/ci-cd.md). For the
-// same reason the checks with larger type on wide screens run in desktop-dunkel for both start pages; they set the width
-// and the type size themselves and measure only layout (projekte.ts, guarded by projekt-gleich.spec.ts). The pixel
-// check compares painted colours, which the guard sets aside, so it runs in both projects.
-// What these checks mean, and the helpers they share, are described in hero-funken.spec.ts and hero-funken.ts.
-import { expect, test, type Page } from '@playwright/test';
-import { DESKTOP_FLUG, DESKTOP_GROSS, MOBIL } from './hero-breiten';
-import {
-  breitOhneKnoepfe,
-  englisch,
-  EN,
-  fliegen,
-  GRAFIK,
-  knopfUnten,
-  ohneKnoepfe,
-  startseite,
-  ZIELE_DESKTOP,
-  ZIELE_OHNE_KNOEPFE,
-} from './hero-funken';
-import { NUR_DESKTOP_DUNKEL } from './projekte';
-import { VERGROESSERUNGEN } from './schriftgroesse';
-
-// ---------- Both start pages: wide screens with larger type ----------
-
-/** Control for larger type on wide screens: the type is larger, and the hero has its wide-screen layout. */
-async function grossUndBreit(page: Page) {
-  const lage = await page.locator(GRAFIK).evaluate((svg) => ({
-    wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
-    position: getComputedStyle(svg).position,
-    schmal: matchMedia('(max-width: 40rem)').matches,
-  }));
-  // The graphic is positioned, not a float in the heading.
-  expect(lage, 'larger type and the wide-screen layout').toEqual({ wurzel: 24, position: 'absolute', schmal: false });
-}
-
-for (const v of VERGROESSERUNGEN) {
-  // One flight per width and motion preference, measured once, and every check on it as its own soft expectation.
-  test.describe(`Hero sparks on wide screens with ${v.name}`, { tag: NUR_DESKTOP_DUNKEL }, () => {
-    for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
-      (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
-    )) {
-      test(`no visible spark crosses the text or is cut off${bewegung === 'no-preference' ? ', and the flying sparks sit beside or behind the text block, as before,' : ''} at ${breite} px width (${bewegung})`, async ({
-        page,
-      }, info) => {
-        await startseite(page, bewegung, breite, v);
-        await grossUndBreit(page);
-        const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        const text = `${breite} px (${bewegung}); font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
-        // Acceptance A9 with larger type: as before, the flying sparks sit beside or behind the text block, some of
-        // them above the bottom of the buttons. On origin/main they reached 209 to 556 px above it, at every width
-        // listed here (both ways of larger type, measured like below). The still picture is not checked here: on
-        // origin/main it ended 2 px below the buttons at 641 px with a root font size of 150 % and only 4 to 84 px
-        // above them elsewhere.
-        if (bewegung === 'no-preference') {
-          expect
-            .soft(
-              flug.hoechste.oben,
-              `${breite} px: the flying sparks sit beside or behind the text block; highest visible spark: ${flug.hoechste.wo}; ` +
-                `buttons end at ${knopfUnten(flug).toFixed(1)} px; ` +
-                `heading ${JSON.stringify(flug.ueberschrift)}; graphic ${JSON.stringify(flug.grafik)}`,
-            )
-            .toBeLessThan(knopfUnten(flug));
-        }
-        expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
-        expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
-        expect.soft(flug.ausserhalbHero, text).toEqual([]);
-        expect(flug.ausserhalb, text).toEqual([]);
-      });
-    }
-  });
-}
-
-for (const v of VERGROESSERUNGEN) {
-  test.describe(`English start page: hero sparks on wide screens with ${v.name}`, { tag: NUR_DESKTOP_DUNKEL }, () => {
-    for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
-      (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
-    )) {
-      test(`the visible sparks stay below the intro, cross no text and are not cut off at ${breite} px width (${bewegung})`, async ({
-        page,
-      }, info) => {
-        await englisch(page, bewegung, breite, v);
-        await ohneKnoepfe(page);
-        await grossUndBreit(page);
-        breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info));
-      });
-    }
-  });
-}
-
-// ---------- Both start pages: the sparks as painted ----------
+// Both start pages: the hero sparks as painted while they fly, a pixel check (see hero-funken.spec.ts for the sparks
+// and why they are checked). It compares painted colours, which projekt-gleich.spec.ts sets aside, so it runs in both
+// projects. It has its own file, sorted after nav-schriftgroesse.spec.ts, because of the shards: Playwright splits the browser tests into the four shards of the CI by their number, not their duration, and in
+// the order of the files (docs/ci-cd.md); where these long checks sit decides how long each shard runs. Before moving
+// or renaming tests, estimate the shards again.
+import { expect, test } from '@playwright/test';
+import { DESKTOP_FLUG, MOBIL } from './hero-breiten';
+import { EN, GRAFIK, startseite } from './hero-funken';
 
 /** Screenshot rounds per width, a little apart, so that the sparks are caught at different points of their flight. */
 const RUNDEN = 5;
@@ -100,7 +15,7 @@ const PIXEL_TOLERANZ = 16;
 /** Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero. */
 const GEMALT = [
   { titel: '', pfad: '', knoepfe: 2 },
-  { titel: 'English start page: ', pfad: EN, knoepfe: 0 },
+  { titel: 'English start page: ', pfad: EN, knoepfe: 1 },
 ];
 
 for (const seite of GEMALT) {

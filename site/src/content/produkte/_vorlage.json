@@ -8,6 +8,7 @@
     "durchmesser_mm": 999,
     "gewicht_g": 999,
     "material": "[Material laut Hersteller, z. B. Ferrocerium]",
+    "material_en": "[English translation of the manufacturer’s material]",
     "quelle_url": "https://example.org/datenblatt-ersetzen"
   },
   "preis_eur": {
@@ -32,6 +33,7 @@
       "handschuhe": 1,
       "nass": 1
     },
-    "notizen": "[Beobachtungen aus dem eigenen Test, keine Vermutungen]"
+    "notizen": "[Beobachtungen aus dem eigenen Test, keine Vermutungen]",
+    "notizen_en": "[English translation of the test observations]"
   }
 }

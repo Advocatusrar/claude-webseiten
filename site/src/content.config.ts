@@ -53,6 +53,8 @@ const produkte = defineCollection({
       durchmesser_mm: z.number().positive().optional(),
       gewicht_g: z.number().positive().optional(),
       material: z.string().optional(),
+      // Product material is free text. Its English version is required by the English page when present.
+      material_en: z.string().min(1).optional(),
       quelle_url: z.url().optional(),
     }),
     preis_eur: z.object({ wert: z.number().positive(), stand: z.coerce.date() }).optional(),
@@ -76,6 +78,7 @@ const produkte = defineCollection({
           nass: z.number().int().min(1).max(5).optional(),
         }),
         notizen: z.string().optional(),
+        notizen_en: z.string().min(1).optional(),
       })
       .optional(),
   }),
