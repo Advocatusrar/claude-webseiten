@@ -868,6 +868,15 @@ tr.aktiv th {
   white-space: nowrap;
 }
 
+/* In the stacked tables of small screens the marker may wrap between its words (never inside one) and stays inside its
+   cell: nowrap pushed it out of the cell at 200 % on a 320 px screen. Wide tables keep it on one line and may scroll. */
+@media (max-width: 40rem) {
+  .tabelle-stapel .markierung {
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+
 /* Status badges for calculator parameters */
 .status {
   display: inline-block;
@@ -1008,11 +1017,6 @@ tr.aktiv th {
 }
 
 [data-rechner][data-sprache='en'] legend {
-  overflow-wrap: anywhere;
-}
-
-[data-rechner][data-sprache='en'] .markierung {
-  white-space: normal;
   overflow-wrap: anywhere;
 }
 
