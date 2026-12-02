@@ -1,7 +1,8 @@
-// Reflow of a whole page, for the browser tests for larger type (schriftgroesse-alle-seiten.spec.ts): how far
-// the page scrolls sideways, visible elements and characters outside the viewport, characters cut off by an ancestor
-// that clips its overflow, and the horizontal scroll areas. Breaks inside words are not looked at (umbruch.ts does that
-// for the controls); in running text a long compound may break anywhere.
+// Reflow of a whole page, for the browser tests for larger type (schriftgroesse-alle-seiten.spec.ts and
+// rechner-schriftgroesse.spec.ts): how far the page scrolls sideways, visible elements and characters outside the
+// viewport, characters cut off by an ancestor that clips its overflow, and the horizontal scroll areas; on request also
+// per frame (an element such as a calculator box) what reaches past its inner edge. Breaks inside words are not looked
+// at (umbruch.ts does that for the controls); in running text a long compound may break anywhere.
 //
 // What counts:
 // - Visible: rendered with a box (width and height above 0) and visibility: visible. Opacity does not count, as the
@@ -19,6 +20,12 @@
 // - Characters: one box per character (Range.getClientRects()), white space left out (a space hanging at the end of a
 //   line may stick out without being visible). The boxes of whole lines are measured first, characters only where a
 //   line reaches outside.
+// - Frames (optional, a selector): every element matching it. What is inside has to keep to its inner edge (inside
+//   border and padding), sideways: the whole box of every element with a width and every line of text, whether
+//   visible or clipped by an ancestor (a box that needs more room than its frame gives is a fault even if something
+//   clips it), except what is visually hidden on purpose (as above) and the contents of a horizontal scroll area inside
+//   the frame (the area itself counts). The whole box of the frame itself has to stay inside the viewport. The findings
+//   of the whole page that lie inside a frame and the scroll areas inside it are listed per frame as well.
 
 export type Scrollbereich = {
   /** Tag, id, class and start of the text. */
@@ -27,6 +34,20 @@ export type Scrollbereich = {
   ueberstand: number;
   /** In the tab order (tabIndex 0 or more) and focus() puts the focus on it. */
   fokussierbar: boolean;
+};
+
+export type Rahmenlage = {
+  /** Tag, id, class and start of the text of the frame. */
+  name: string;
+  /** Its data attributes (dataset). */
+  daten: Record<string, string>;
+  /** Boxes and lines of text inside the frame past its inner edge, and the frame itself past the viewport. */
+  ueberRand: string[];
+  /** The findings of ausserhalb and abgeschnitten (below) inside the frame, the frame itself included. */
+  ausserhalb: string[];
+  abgeschnitten: string[];
+  /** The horizontal scroll areas inside the frame, the frame itself included. */
+  scrollbereiche: Scrollbereich[];
 };
 
 export type Seitenlage = {
@@ -46,13 +67,16 @@ export type Seitenlage = {
   abgeschnitten: string[];
   /** Every horizontal scroll area that is rendered. */
   scrollbereiche: Scrollbereich[];
+  /** Every frame (optionen.rahmen) in the order of the page; empty without the option. */
+  rahmen: Rahmenlage[];
 };
 
 /**
  * Measures the page in the browser: pass it to page.evaluate(), so it must not use anything defined outside its own
- * body. The lists name every finding with tag, class and the start of its text and give the edges in px.
+ * body. The lists name every finding with tag, class and the start of its text and give the edges in px. optionen.rahmen
+ * is a selector for the frames.
  */
-export function seitenlage(): Seitenlage {
+export function seitenlage(optionen?: { rahmen?: string }): Seitenlage {
   /** Tolerance for sub-pixel layout, in px. */
   const TOLERANZ = 0.5;
   /** Findings per list; more are counted, not listed. */
@@ -86,15 +110,32 @@ export function seitenlage(): Seitenlage {
 
   const ausserhalb: string[] = [];
   const abgeschnitten: string[] = [];
-  const scrollElemente: Element[] = [];
-  let mehrAusserhalb = 0;
-  let mehrAbgeschnitten = 0;
+  const scrollElemente: { el: Element; nr: number }[] = [];
+  /** Findings past HOECHSTENS, per list. */
+  const mehr = new Map<string[], number>();
   let elemente = 0;
   let texte = 0;
-  const melden = (liste: string[], text: string) => {
+  const eintragen = (liste: string[], text: string) => {
     if (liste.length < HOECHSTENS) liste.push(text);
-    else if (liste === ausserhalb) mehrAusserhalb++;
-    else mehrAbgeschnitten++;
+    else mehr.set(liste, (mehr.get(liste) ?? 0) + 1);
+  };
+  /** A frame: its element, its place in the chain of ancestors and its inner edge. */
+  type Rahmenwerk = { el: Element; tiefe: number; links: number; rechts: number; lage: Rahmenlage };
+  const rahmenwerke: Rahmenwerk[] = [];
+  /** A finding of the whole page, also listed for the frame nr (-1: none). */
+  const melden = (art: 'ausserhalb' | 'abgeschnitten', text: string, nr: number) => {
+    eintragen(art === 'ausserhalb' ? ausserhalb : abgeschnitten, text);
+    if (nr >= 0) eintragen(rahmenwerke[nr].lage[art], text);
+  };
+  /** A box or line inside the frame nr past its inner edge. */
+  const randPruefen = (nr: number, was: () => string, k: Kasten) => {
+    const f = rahmenwerke[nr];
+    if (k.left < f.links - TOLERANZ || k.right > f.rechts + TOLERANZ) {
+      eintragen(
+        f.lage.ueberRand,
+        `${was()} ${px(k.left)} to ${px(k.right)} px, room ${px(f.links)} to ${px(f.rechts)} px`,
+      );
+    }
   };
 
   /** The part of k inside every frame on the axes they clip or scroll, or null if nothing is left. */
@@ -176,7 +217,8 @@ export function seitenlage(): Seitenlage {
     return { left: k.left + links, right: k.left + rechts, top: k.top + oben, bottom: k.top + unten };
   };
 
-  const gang = (el: Element, rahmen: Rahmen[], kette: Glied[], gemeldet: boolean) => {
+  /** nr is the frame el is inside of (-1: none). */
+  const gang = (el: Element, rahmen: Rahmen[], kette: Glied[], gemeldet: boolean, nr: number) => {
     const stil = getComputedStyle(el);
     if (stil.display === 'none') return;
     const tiefe = kette.length;
@@ -200,12 +242,46 @@ export function seitenlage(): Seitenlage {
     if (clip && (clip.right - clip.left <= 0 || clip.bottom - clip.top <= 0)) return;
     const eigene: Rahmen[] = clip ? [{ ...clip, tiefe, was: `clip: ${clipWert}`, x: 'schnitt', y: 'schnitt' }] : [];
     const imScrollbereich = rahmen.some((r) => r.x === 'scroll');
+    /** In a horizontal scroll area inside the frame nr. */
+    const scrollt = (liste: Rahmen[]) =>
+      nr >= 0 && liste.some((r) => r.x === 'scroll' && r.tiefe > rahmenwerke[nr].tiefe);
+
+    // Inside a frame: the whole box, visible or not.
+    if (nr >= 0 && k.width > 0 && !scrollt(rahmen)) randPruefen(nr, () => name(el), k);
+    // A frame: what is inside keeps to its inner edge, and the frame itself to the viewport.
+    if (optionen?.rahmen && el.matches(optionen.rahmen)) {
+      nr = rahmenwerke.length;
+      rahmenwerke.push({
+        el,
+        tiefe,
+        links: k.left + parseFloat(stil.borderLeftWidth) + parseFloat(stil.paddingLeft),
+        rechts: k.right - parseFloat(stil.borderRightWidth) - parseFloat(stil.paddingRight),
+        lage: {
+          name: name(el),
+          daten: { ...(el as HTMLElement).dataset } as Record<string, string>,
+          ueberRand: [],
+          ausserhalb: [],
+          abgeschnitten: [],
+          scrollbereiche: [],
+        },
+      });
+      if (k.left < -TOLERANZ || k.right > vw + TOLERANZ) {
+        eintragen(
+          rahmenwerke[nr].lage.ueberRand,
+          `the frame itself ${px(k.left)} to ${px(k.right)} px, viewport 0 to ${vw} px`,
+        );
+      }
+    }
 
     if (k.width > 0 && k.height > 0 && stil.visibility === 'visible') {
       elemente++;
       const sichtbar = sichtbarerTeil(k, [...rahmen, ...eigene]);
       if (sichtbar && !imScrollbereich && !gemeldet && ausserhalbViewport(sichtbar)) {
-        melden(ausserhalb, `${name(el)} ${px(sichtbar.left)} to ${px(sichtbar.right)} px, viewport 0 to ${vw} px`);
+        melden(
+          'ausserhalb',
+          `${name(el)} ${px(sichtbar.left)} to ${px(sichtbar.right)} px, viewport 0 to ${vw} px`,
+          nr,
+        );
         // Its descendants are outside along with it; the outermost element is the one to name.
         gemeldet = true;
       }
@@ -249,20 +325,24 @@ export function seitenlage(): Seitenlage {
         x: ox,
         y: oy,
       });
-      if (ox === 'scroll' && k.width > 0 && k.height > 0) scrollElemente.push(el);
+      if (ox === 'scroll' && k.width > 0 && k.height > 0) scrollElemente.push({ el, nr });
     }
     const innen = [...rahmen, ...eigene];
     const innenScroll = innen.some((r) => r.x === 'scroll');
 
-    // Text directly in this element.
-    if (stil.visibility === 'visible') {
+    // Text directly in this element: inside a frame visible or not, else only visible text.
+    const sichtbarerText = stil.visibility === 'visible';
+    const textImRahmen = nr >= 0 && !scrollt(innen);
+    if (sichtbarerText || textImRahmen) {
       for (const kind of el.childNodes) {
         if (kind.nodeType !== Node.TEXT_NODE || !kurz(kind.textContent)) continue;
         const knoten = kind as Text;
         const linien = zeilen(knoten);
         if (linien.length === 0) continue;
-        texte++;
         const wo = `text "${kurz(knoten.data)}" in ${marke(el)}`;
+        if (textImRahmen) for (const l of linien) randPruefen(nr, () => wo, l);
+        if (!sichtbarerText) continue;
+        texte++;
         if (!innenScroll && !gemeldet) {
           const raus = (b: Kasten) => {
             const s = sichtbarerTeil(b, innen);
@@ -270,7 +350,7 @@ export function seitenlage(): Seitenlage {
           };
           if (linien.some((l) => raus(l))) {
             const t = treffend(knoten, raus);
-            if (t) melden(ausserhalb, `${wo}: "${t.text}" ${kanten(t.span)}, viewport 0 to ${vw} px`);
+            if (t) melden('ausserhalb', `${wo}: "${t.text}" ${kanten(t.span)}, viewport 0 to ${vw} px`, nr);
           }
         }
         // The innermost frame that cuts something off is named.
@@ -280,8 +360,9 @@ export function seitenlage(): Seitenlage {
           if (!t) continue;
           const besitzer = kette[r.tiefe]?.el ?? el;
           melden(
-            abgeschnitten,
+            'abgeschnitten',
             `${wo}: "${t.text}" ${kanten(t.span)}, cut off by ${marke(besitzer)} (${r.was}) at ${kanten(r)}`,
+            nr,
           );
           break;
         }
@@ -301,16 +382,15 @@ export function seitenlage(): Seitenlage {
       absolut: stil.position !== 'static' || enthaeltFixierte,
       fixiert: enthaeltFixierte,
     };
-    for (const kind of el.children) gang(kind, innen, [...kette, glied], gemeldet);
+    for (const kind of el.children) gang(kind, innen, [...kette, glied], gemeldet, nr);
   };
-  gang(document.body, [], [], false);
+  gang(document.body, [], [], false, -1);
 
-  if (mehrAusserhalb) ausserhalb.push(`... and ${mehrAusserhalb} more`);
-  if (mehrAbgeschnitten) abgeschnitten.push(`... and ${mehrAbgeschnitten} more`);
+  for (const [liste, anzahl] of mehr) liste.push(`... and ${anzahl} more`);
 
   // Keyboard: an area that scrolls must take the focus, so the arrow keys scroll it.
   const vorher = document.activeElement as HTMLElement | null;
-  const scrollbereiche = scrollElemente.map((el) => {
+  const scrollbereiche = scrollElemente.map(({ el, nr }) => {
     const h = el as HTMLElement;
     const ueberstand = el.scrollWidth - el.clientWidth;
     let fokussierbar = false;
@@ -318,7 +398,9 @@ export function seitenlage(): Seitenlage {
       h.focus({ preventScroll: true });
       fokussierbar = document.activeElement === el;
     }
-    return { name: name(el), ueberstand, fokussierbar };
+    const bereich = { name: name(el), ueberstand, fokussierbar };
+    if (nr >= 0) rahmenwerke[nr].lage.scrollbereiche.push(bereich);
+    return bereich;
   });
   if (vorher && vorher !== document.activeElement) vorher.focus({ preventScroll: true });
 
@@ -331,5 +413,6 @@ export function seitenlage(): Seitenlage {
     ausserhalb,
     abgeschnitten,
     scrollbereiche,
+    rahmen: rahmenwerke.map((f) => f.lage),
   };
 }
