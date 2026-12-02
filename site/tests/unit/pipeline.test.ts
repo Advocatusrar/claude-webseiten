@@ -840,14 +840,21 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
     return found[1];
   }
 
-  /** Whether deploy.sh's pattern accepts the value, evaluated by bash like in deploy.sh. */
+  /**
+   * Whether deploy.sh's pattern accepts the value, evaluated by bash like in deploy.sh. Only
+   * exit 0 (match) and 1 (no match) are answers: a timeout (ETIMEDOUT, status null), a signal
+   * or exit 2 (invalid pattern) throws, so it can never pass as "refused".
+   */
   function deployAccepts(value: string): boolean {
     const result = spawnSync('bash', ['-c', '[[ $1 =~ $2 ]]', 'deploy-pattern', value, deployPattern()], {
       encoding: 'utf8',
+      timeout: PUSH_TIMEOUT,
     });
     if (result.error) throw result.error;
     if (result.status !== 0 && result.status !== 1) {
-      throw new Error(`bash cannot evaluate the pattern (exit ${result.status}): ${result.stderr}`);
+      throw new Error(
+        `bash cannot evaluate the pattern (exit ${result.status}, signal ${result.signal}): ${result.stderr}`,
+      );
     }
     return result.status === 0;
   }
@@ -914,16 +921,21 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
     },
   );
 
-  it('the published reference passes the image check of deploy/deploy.sh, the registry-less one does not', () => {
-    const run = runPush([LOCAL, `${GHCR}@sha256:${A}`]);
-    expect(run.status, describeRun(run)).toBe(0);
-    const image = run.output.replace(/^image=/, '').replace(/\n$/, '');
-    expect(image).toBe(`${GHCR}@sha256:${A}`);
-    expect(deployAccepts(image)).toBe(true);
-    // The pattern really is a check: it refuses the value that broke deploy and an empty one.
-    expect(deployAccepts(LOCAL)).toBe(false);
-    expect(deployAccepts('')).toBe(false);
-  });
+  // One push run and three runs of bash for the pattern, each with PUSH_TIMEOUT.
+  it(
+    'the published reference passes the image check of deploy/deploy.sh, the registry-less one does not',
+    () => {
+      const run = runPush([LOCAL, `${GHCR}@sha256:${A}`]);
+      expect(run.status, describeRun(run)).toBe(0);
+      const image = run.output.replace(/^image=/, '').replace(/\n$/, '');
+      expect(image).toBe(`${GHCR}@sha256:${A}`);
+      expect(deployAccepts(image)).toBe(true);
+      // The pattern really is a check: it refuses the value that broke deploy and an empty one.
+      expect(deployAccepts(LOCAL)).toBe(false);
+      expect(deployAccepts('')).toBe(false);
+    },
+    spawnBudget(4, PUSH_TIMEOUT),
+  );
 
   it('lowercases a mixed-case GITHUB_REPOSITORY and inspects the tag it just pushed', () => {
     expect(REPOSITORY).not.toBe(REPOSITORY.toLowerCase());
