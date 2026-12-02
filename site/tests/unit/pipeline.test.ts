@@ -840,14 +840,21 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
     return found[1];
   }
 
-  /** Whether deploy.sh's pattern accepts the value, evaluated by bash like in deploy.sh. */
+  /**
+   * Whether deploy.sh's pattern accepts the value, evaluated by bash like in deploy.sh. Only
+   * exit 0 (match) and 1 (no match) are answers: a timeout (ETIMEDOUT, status null), a signal
+   * or exit 2 (invalid pattern) throws, so it can never pass as "refused".
+   */
   function deployAccepts(value: string): boolean {
     const result = spawnSync('bash', ['-c', '[[ $1 =~ $2 ]]', 'deploy-pattern', value, deployPattern()], {
       encoding: 'utf8',
+      timeout: PUSH_TIMEOUT,
     });
     if (result.error) throw result.error;
     if (result.status !== 0 && result.status !== 1) {
-      throw new Error(`bash cannot evaluate the pattern (exit ${result.status}): ${result.stderr}`);
+      throw new Error(
+        `bash cannot evaluate the pattern (exit ${result.status}, signal ${result.signal}): ${result.stderr}`,
+      );
     }
     return result.status === 0;
   }
@@ -914,16 +921,21 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
     },
   );
 
-  it('the published reference passes the image check of deploy/deploy.sh, the registry-less one does not', () => {
-    const run = runPush([LOCAL, `${GHCR}@sha256:${A}`]);
-    expect(run.status, describeRun(run)).toBe(0);
-    const image = run.output.replace(/^image=/, '').replace(/\n$/, '');
-    expect(image).toBe(`${GHCR}@sha256:${A}`);
-    expect(deployAccepts(image)).toBe(true);
-    // The pattern really is a check: it refuses the value that broke deploy and an empty one.
-    expect(deployAccepts(LOCAL)).toBe(false);
-    expect(deployAccepts('')).toBe(false);
-  });
+  // One push run and three runs of bash for the pattern, each with PUSH_TIMEOUT.
+  it(
+    'the published reference passes the image check of deploy/deploy.sh, the registry-less one does not',
+    () => {
+      const run = runPush([LOCAL, `${GHCR}@sha256:${A}`]);
+      expect(run.status, describeRun(run)).toBe(0);
+      const image = run.output.replace(/^image=/, '').replace(/\n$/, '');
+      expect(image).toBe(`${GHCR}@sha256:${A}`);
+      expect(deployAccepts(image)).toBe(true);
+      // The pattern really is a check: it refuses the value that broke deploy and an empty one.
+      expect(deployAccepts(LOCAL)).toBe(false);
+      expect(deployAccepts('')).toBe(false);
+    },
+    spawnBudget(4, PUSH_TIMEOUT),
+  );
 
   it('lowercases a mixed-case GITHUB_REPOSITORY and inspects the tag it just pushed', () => {
     expect(REPOSITORY).not.toBe(REPOSITORY.toLowerCase());
@@ -997,14 +1009,15 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     sha?: string;
   }
 
+  /** Result of one run; read-only, because runCheck hands the same object to every test of a plan. */
   interface CheckRun {
-    status: number | null;
-    stdout: string;
-    stderr: string;
+    readonly status: number | null;
+    readonly stdout: string;
+    readonly stderr: string;
     /** curl and sleep calls in order: the command, then its arguments. */
-    calls: string[][];
+    readonly calls: readonly (readonly string[])[];
     /** Entries the step left in its TMPDIR. */
-    leftovers: string[];
+    readonly leftovers: readonly string[];
   }
 
   function checkStep(): YamlMap {
@@ -1019,7 +1032,32 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
   const describeRun = (run: CheckRun): string =>
     `exit ${run.status}\nstdout: ${run.stdout}\nstderr: ${run.stderr}\ncalls:\n${run.calls.map((c) => c.join(' ')).join('\n')}`;
 
+  /**
+   * Runs of the step that passed every check in runFreshCheck, by plans and SITE_URL. The step
+   * is a fixed script with stubbed curl and sleep, so the same input gives the same run, and
+   * several tests repeat a run another test already made. A run that throws is not stored: the
+   * next test with that plan runs the step again and fails on its own (refused curl call,
+   * spawnSync timeout), with its own error object, because vitest rewrites expected and actual
+   * of a reported assertion error to strings.
+   */
+  const checkRuns = new Map<string, CheckRun>();
+
   function runCheck(plans: Plans, siteUrl = SITE): CheckRun {
+    // Plans hold only strings, lists and records of strings, so JSON names each input once.
+    const key = JSON.stringify([siteUrl, plans]);
+    const cached = checkRuns.get(key);
+    if (cached) return cached;
+    const run = runFreshCheck(plans, siteUrl);
+    // Frozen, so a test that changes its run fails with a TypeError instead of changing what
+    // later tests read (test modules run in strict mode).
+    for (const call of run.calls) Object.freeze(call);
+    Object.freeze(run.calls);
+    Object.freeze(run.leftovers);
+    checkRuns.set(key, Object.freeze(run));
+    return run;
+  }
+
+  function runFreshCheck(plans: Plans, siteUrl: string): CheckRun {
     const step = checkStep();
     const script = text(step.run, 'live check run');
     // The stubs only catch a bare "curl" and "sleep" from PATH.
@@ -1374,6 +1412,8 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
   });
 
   it('removes its temporary directory after success and after failure', () => {
+    // Runs from the cache are enough here: leftovers is read from the TMPDIR of the real run,
+    // after the step ended and before runCheck removes its own directory.
     const passed = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] });
     expect(passed.status).toBe(0);
     expect(passed.leftovers).toEqual([]);
