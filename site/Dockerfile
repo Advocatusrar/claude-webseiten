@@ -33,7 +33,12 @@ RUN if [ -n "$GIT_COMMIT" ]; then printf '%s\n' "$GIT_COMMIT" > dist/version.txt
 # port 8080 (docker/nginx.conf), pid and temp files in /tmp so the root filesystem can
 # stay read-only. apk upgrade picks up Alpine fixes published after the base image.
 FROM nginx:1.30-alpine-slim
-RUN apk upgrade --no-cache \
+# The CI passes the current UTC date (YYYY-MM-DD). The RUN below uses it, so its cache key
+# changes once a day and the build cache (type=gha) never serves an apk upgrade older than a
+# day. Without it a plain docker build still works; add --no-cache for fresh packages.
+ARG APK_UPGRADE_DATE=
+RUN echo "apk upgrade, date: ${APK_UPGRADE_DATE:-not set}" \
+ && apk upgrade --no-cache \
  && sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
  && sed -i '/^http {/a\    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;' /etc/nginx/nginx.conf
 USER 101

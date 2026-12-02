@@ -91,6 +91,17 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 | Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
 | Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz`, `/` und `/version.txt` mit genau dem deployten Commit, bis zu etwa 12 Minuten mit Wiederholungen) |
 
+### Alpine-Updates trotz Build-Cache
+
+Der Job „Build Docker image“ nutzt den Build-Cache von GitHub (`type=gha`). Ohne Gegenmittel
+käme daraus auch die Schicht `RUN apk upgrade` des nginx-Images, und Alpine-Fixes nach dem
+ersten Build kämen nie ins Image (Lauf #138: Trivy fand OpenSSL-Lücken, obwohl Alpine den Fix
+schon auslieferte). Deshalb gibt der Job das aktuelle Datum (UTC) als Build-Argument
+`APK_UPGRADE_DATE` mit, das der `RUN apk upgrade` verwendet: Diese Schicht wird an jedem Tag
+mit einem Lauf einmal neu gebaut, die teure Build-Stufe (`npm ci`, Astro-Build) bleibt im
+Cache. Ein `docker build` ohne das Argument funktioniert weiter; lokal frische Pakete mit
+`--no-cache`.
+
 ### Browsertests in Shards
 
 Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
