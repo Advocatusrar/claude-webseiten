@@ -1,0 +1,12 @@
+---
+// Visible text link to the RSS feed of the page's language. Goes on the blog overview.
+import { feedPfad, spracheVonUrl } from '../lib/sprache';
+import { UI } from '../lib/ui';
+import { url } from '../lib/url';
+
+const sprache = spracheVonUrl(Astro.url.pathname);
+---
+
+<p class="klein">
+  <a href={url(feedPfad(sprache))}>{UI[sprache].feed.link}</a>
+</p>

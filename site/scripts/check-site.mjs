@@ -414,6 +414,12 @@ const llms = join(DIST, 'llms.txt');
 if (existsSync(llms)) pruefeTextLinks(llms, false);
 else melde(llms, 'llms.txt fehlt');
 for (const datei of markdown) pruefeTextLinks(datei, true);
+// RSS feeds (one per language): their own-site addresses (channel, items, atom:link) must exist.
+// A dist without a feed (e.g. the minimal dist of the Dockerfile test) is not an error here.
+for (const feed of ['rss.xml', 'en/rss.xml']) {
+  const datei = join(DIST, ...feed.split('/'));
+  if (existsSync(datei)) pruefeTextLinks(datei, false);
+}
 
 // (e) sitemaps
 if (sitemaps.length === 0) melde(join(DIST, 'sitemap-index.xml'), 'keine Sitemap gefunden');

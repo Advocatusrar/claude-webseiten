@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Thema, Zielgruppe } from './labels';
+import { STANDARDSPRACHE, type Sprache } from './sprache';
 
 export type Artikel = CollectionEntry<'blog'>;
 
@@ -20,6 +21,15 @@ export async function alleArtikel(): Promise<Artikel[]> {
  */
 export async function artikelSeiten(): Promise<Artikel[]> {
   return import.meta.env.DEV ? neuesteZuerst(await getCollection('blog')) : alleArtikel();
+}
+
+/**
+ * Published articles in one language, newest first. The collection has no language field yet and
+ * all articles are German; English articles (docs/spec-englisch.md, step 3) have no home in the
+ * content yet, so for English the list is empty. Change this when they exist.
+ */
+export async function artikelFuerSprache(sprache: Sprache): Promise<Artikel[]> {
+  return sprache === STANDARDSPRACHE ? alleArtikel() : [];
 }
 
 export function mitThema(artikel: Artikel[], thema: Thema): Artikel[] {

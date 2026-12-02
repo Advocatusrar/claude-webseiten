@@ -134,3 +134,17 @@ export function fehltInSprache(pfadOhneBasis: string): boolean {
   if (sprache === STANDARDSPRACHE) return false;
   return !Object.values(SEITEN).some((s) => s[sprache] !== undefined && normiert(s[sprache]!) === p);
 }
+
+/** Path of the RSS feed of a language (without base): rss.xml, en/rss.xml. */
+export function feedPfad(sprache: Sprache): string {
+  return `${SPRACHEN[sprache].praefix}rss.xml`;
+}
+
+/**
+ * The page a language's feed belongs to: the blog overview. English has none yet (step 3 of
+ * docs/spec-englisch.md), so until its path is entered in SEITEN the start page of the language
+ * stands in; the feed then never links to a page that does not exist.
+ */
+export function feedSeitenPfad(sprache: Sprache): string {
+  return seitenPfad('blog', sprache) ?? seitenPfad('start', sprache) ?? SPRACHEN[sprache].praefix;
+}
