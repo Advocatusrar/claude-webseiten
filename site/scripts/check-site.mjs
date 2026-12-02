@@ -3,7 +3,12 @@
 //  (a) every internal link (href, src, srcset, og:image, og:url) points to an existing file,
 //      honouring the base path, trailingSlash 'always' and anchors (#id must exist on the
 //      target page); the same for the own-site links in llms.txt and in the Markdown
-//      versions (dist/**/*.md, absolute and relative links)
+//      versions (dist/**/*.md, absolute and relative links); in the .md versions also
+//      same-page anchors (](#anchor), [ref]: #anchor, href="#anchor"): each needs a target in
+//      that file, either a heading or an explicit id/name attribute in raw HTML. The .md
+//      files hold no ids, so an anchor is matched the way the HTML page forms heading ids
+//      (github-slugger, which Astro uses): lowercase, punctuation removed, spaces to
+//      hyphens, repeated headings numbered -1, -2 ...
 //  (b) no embedded external resources and no tracking: script, stylesheet, icon, preload,
 //      preconnect, dns-prefetch, prerender, img, iframe, video, audio, source, track, embed,
 //      object, SVG image/use/feImage, the ping attribute, CSS url()/image-set()/@import in
@@ -386,6 +391,45 @@ function ohneCode(text) {
     .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[ \t]*$|(?![\s\S]))/gm, '')
     .replace(/(`+)[^`][\s\S]*?\1/g, '');
 }
+/** Plain text of a Markdown heading line: inline markup removed, as a renderer shows it. */
+function ueberschriftText(roh) {
+  return entities(
+    roh
+      .replace(/\s+#+\s*$/, '')
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]*)\]\[[^\]]*\]/g, '$1')
+      .replace(/<[^>]*>/g, '')
+      .replace(/`([^`]*)`/g, '$1')
+      .replace(/[*_~]{1,3}([^*_~]+)[*_~]{1,3}/g, '$1')
+      .trim(),
+  );
+}
+
+/** All anchor targets in a Markdown text: heading ids (as github-slugger forms them) and raw-HTML id/name attributes. */
+function markdownAnker(text) {
+  const ziele = new Set();
+  const vorkommen = new Map();
+  for (const m of text.matchAll(/^ {0,3}#{1,6}[ \t]+(.*?)\s*$/gm)) {
+    const basis = ueberschriftText(m[1])
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
+      .replace(/ /g, '-');
+    let anker = basis;
+    while (vorkommen.has(anker)) {
+      vorkommen.set(basis, vorkommen.get(basis) + 1);
+      anker = `${basis}-${vorkommen.get(basis)}`;
+    }
+    vorkommen.set(anker, 0);
+    ziele.add(anker);
+  }
+  for (const t of tags(text)) {
+    if (t.attrs.id) ziele.add(t.attrs.id);
+    if (t.name === 'a' && t.attrs.name) ziele.add(t.attrs.name);
+  }
+  return ziele;
+}
+
 function pruefeTextLinks(datei, mitRelativen) {
   const inhalt = readFileSync(datei, 'utf8');
   const text = mitRelativen ? ohneCode(inhalt) : inhalt;
@@ -399,8 +443,22 @@ function pruefeTextLinks(datei, mitRelativen) {
       for (const a of ['href', 'src']) if (t.attrs[a] !== undefined) ziele.add(t.attrs[a]);
     }
   }
+  const anker = mitRelativen ? markdownAnker(text) : new Set();
   for (const roh of ziele) {
     const u = roh.startsWith('<') && roh.endsWith('>') ? roh.slice(1, -1) : roh;
+    if (mitRelativen && u.startsWith('#')) {
+      // same-page anchor: needs a target in this file
+      linkAnzahl += 1;
+      let name = u.slice(1);
+      try {
+        name = decodeURIComponent(name);
+      } catch {
+        melde(datei, `Link "${u}": ungültiger Anker`);
+        continue;
+      }
+      if (!anker.has(name)) melde(datei, `Link "${u}": Anker #${name} fehlt in dieser Markdown-Fassung`);
+      continue;
+    }
     if (u === '' || u.startsWith('#') || /^(mailto|tel|data|javascript|sms):/i.test(u)) continue;
     if (istExtern(u) && !istEigeneSeite(u)) continue;
     if (!istExtern(u) && /^[a-z][a-z0-9+.-]*:/i.test(u)) continue;
