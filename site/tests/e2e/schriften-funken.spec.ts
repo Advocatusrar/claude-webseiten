@@ -7,7 +7,8 @@
 // nav-schriftgroesse.spec.ts, so the long tests of the start page fall into both halves of each project. The German
 // mobile check stays in hero-funken.spec.ts: the German wide checks here take longer than the English ones (the German
 // hero has buttons), and without it the first half of the German project (mobil-hell, projekte.ts) would be shorter
-// than the second. Keep that in mind before renaming or moving tests: a shard that gets much longer than the others
+// than the second. hero-zoom-und-pixel.spec.ts does the same for the checks with larger type on wide screens and the
+// pixel check. Keep that in mind before renaming or moving tests: a shard that gets much longer than the others
 // makes the whole run longer.
 import { expect, test } from '@playwright/test';
 import { DESKTOP_SCHRIFT, MOBIL_KURZ } from './hero-breiten';

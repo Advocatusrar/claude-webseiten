@@ -1,5 +1,5 @@
-// Viewport widths of the browser tests of the start page hero (hero-funken, schriften-funken, hero-wortlaut and
-// hero-schriftgroesse). They live here so that projekt-gleich.spec.ts checks every one of them: the tests that set
+// Viewport widths of the browser tests of the start page hero (hero-funken, hero-funken-faecher, schriften-funken,
+// hero-wortlaut and hero-schriftgroesse). They live here so that projekt-gleich.spec.ts checks every one of them: the tests that set
 // these widths run in one project only (see projekte.ts).
 import { VERDOPPELUNGEN, VERGROESSERUNGEN } from './schriftgroesse';
 
@@ -26,6 +26,10 @@ export const DESKTOP_FLUG = [641, 768, 860, 951, 952, 960, 1024, 1280, 1920];
 export const MOBIL = [320, 360, 375, 390, 393, 412, 430, 639, 640];
 /** Below 320 px there are no sparks: a small phone width and the last pixel below the boundary. */
 export const ZU_SCHMAL = [280, 319];
+/** Common phone widths in portrait for the fan of the sparks (hero-funken-faecher.spec.ts), from the approval. */
+export const FAECHER = [360, 390, 414, 430];
+/** Wide screens for the fan of the sparks: just above 40rem and a common desktop width. */
+export const FAECHER_DESKTOP = [641, 1280];
 /** Mobile widths for larger type and forced fallback fonts: the narrowest, two phones and the upper end. */
 export const MOBIL_KURZ = [320, 360, 390, 640];
 /** The same and a small phone below 320 px, for the heading with larger type (hero-schriftgroesse.spec.ts). */
@@ -69,6 +73,8 @@ export const ALLE_BREITEN = [
     ...DESKTOP,
     ...DESKTOP_FLUG,
     ...MOBIL,
+    ...FAECHER,
+    ...FAECHER_DESKTOP,
     ...ZU_SCHMAL,
     ...MOBIL_KURZ,
     ...FARBEN_STILL,

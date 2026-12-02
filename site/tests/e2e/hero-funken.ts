@@ -1,4 +1,5 @@
-// Shared by the browser tests of the hero sparks (hero-funken.spec.ts and schriften-funken.spec.ts): opening the start
+// Shared by the browser tests of the hero sparks (hero-funken.spec.ts, hero-zoom-und-pixel.spec.ts and
+// schriften-funken.spec.ts): opening the start
 // pages, the measurement of one whole flight of every spark against the text of the hero, and the fonts actually used.
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import type { VERGROESSERUNGEN } from './schriftgroesse';

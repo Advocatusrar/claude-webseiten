@@ -9,8 +9,12 @@
 // Not repeated here, as other specs check it: that no spark crosses the text or leaves the graphic, larger type,
 // reduced motion and widths below 320 px (hero-funken.spec.ts), and that the graphic is decoration
 // (hero-wortlaut.spec.ts).
+// Every check here sets the width itself and measures only layout (boxes, timing, the flight of the sparks), so it runs
+// in one project only, those of each start page in the project of projekte.ts (guarded by projekt-gleich.spec.ts).
 import { expect, test, type Page } from '@playwright/test';
+import { FAECHER, FAECHER_DESKTOP } from './hero-breiten';
 import { STARTSEITEN } from './hilfen';
+import { EIN_PROJEKT } from './projekte';
 
 /**
  * Both start pages: the prefix of the test titles (none for the German one), the path, the lang of the page, the accent
@@ -25,6 +29,7 @@ const SEITEN = [
     lang: /^de(?:-|$)/,
     akzent: 'verbessern',
     zeilenDarueber: [3],
+    projekt: EIN_PROJEKT.de,
   },
   {
     titel: 'English start page: ',
@@ -32,15 +37,16 @@ const SEITEN = [
     lang: /^en(?:-|$)/,
     akzent: 'improve',
     zeilenDarueber: [3, 4],
+    projekt: EIN_PROJEKT.en,
   },
 ];
 type Seite = (typeof SEITEN)[number];
 
 const GRAFIK = '.hero .hero-funken';
-/** Common phone widths in portrait, from the approval. */
-const BREITEN = [360, 390, 414, 430];
+/** Common phone widths in portrait, from the approval (in hero-breiten.ts, so that projekt-gleich.spec.ts checks them). */
+const BREITEN = FAECHER;
 /** Wide screens: just above 40rem and a common desktop width. */
-const DESKTOP = [641, 1280];
+const DESKTOP = FAECHER_DESKTOP;
 /** Sparks shown on phones. */
 const ANZAHL_MOBIL = 24;
 /** A spark counts as visible above this opacity (its own times that of everything it sits in), as in hero-funken. */
@@ -332,42 +338,46 @@ function zeiten(page: Page) {
 }
 
 for (const seite of SEITEN) {
-  test.describe(`${seite.titel}Hero sparks on phones: they start at the end of "${seite.akzent}"`, () => {
-    for (const breite of BREITEN) {
-      test(`every spark starts right of the end of the word, at the height of the last line, at ${breite} px width`, async ({
-        page,
-      }, info) => {
-        const f = await vermessen(page, seite, breite);
-        const lage = `"${seite.akzent}" ${px(f.wort.links)} to ${px(f.wort.rechts)} px across, ${px(f.wort.oben)} to ${px(f.wort.unten)} px down`;
-        info.annotations.push({
-          type: 'starts',
-          description: `${lage}; ${f.funken.map((x) => `${x.name} (${px(x.fuss[0])}, ${px(x.fuss[1])})`).join(' ')}`,
+  test.describe(
+    `${seite.titel}Hero sparks on phones: they start at the end of "${seite.akzent}"`,
+    seite.projekt,
+    () => {
+      for (const breite of BREITEN) {
+        test(`every spark starts right of the end of the word, at the height of the last line, at ${breite} px width`, async ({
+          page,
+        }, info) => {
+          const f = await vermessen(page, seite, breite);
+          const lage = `"${seite.akzent}" ${px(f.wort.links)} to ${px(f.wort.rechts)} px across, ${px(f.wort.oben)} to ${px(f.wort.unten)} px down`;
+          info.annotations.push({
+            type: 'starts',
+            description: `${lage}; ${f.funken.map((x) => `${x.name} (${px(x.fuss[0])}, ${px(x.fuss[1])})`).join(' ')}`,
+          });
+          // Nothing of a spark lies left of the end of the word when it starts, and its tail end lies at the height of
+          // the line of the word.
+          expect(
+            f.funken
+              .filter((x) => x.linksStart < f.wort.rechts - 0.5)
+              .map((x) => `${x.name} from ${px(x.linksStart)} px`),
+            `sparks starting left of the end of the word; ${lage}`,
+          ).toEqual([]);
+          expect(
+            f.funken
+              .filter((x) => x.fuss[1] < f.wort.oben || x.fuss[1] > f.wort.unten)
+              .map((x) => `${x.name} tail end at ${px(x.fuss[1])} px down`),
+            `sparks starting above or below the last line; ${lage}`,
+          ).toEqual([]);
+          // The fan grows out of the end of the word: the nearest start is right at it.
+          const naechste = Math.min(...f.funken.map((x) => x.fuss[0] - f.wort.rechts));
+          expect(
+            naechste / f.em,
+            `nearest start, em right of the end of the word (1em = ${px(f.em)} px)`,
+          ).toBeLessThanOrEqual(QUELLE_HOECHSTENS_EM);
         });
-        // Nothing of a spark lies left of the end of the word when it starts, and its tail end lies at the height of
-        // the line of the word.
-        expect(
-          f.funken
-            .filter((x) => x.linksStart < f.wort.rechts - 0.5)
-            .map((x) => `${x.name} from ${px(x.linksStart)} px`),
-          `sparks starting left of the end of the word; ${lage}`,
-        ).toEqual([]);
-        expect(
-          f.funken
-            .filter((x) => x.fuss[1] < f.wort.oben || x.fuss[1] > f.wort.unten)
-            .map((x) => `${x.name} tail end at ${px(x.fuss[1])} px down`),
-          `sparks starting above or below the last line; ${lage}`,
-        ).toEqual([]);
-        // The fan grows out of the end of the word: the nearest start is right at it.
-        const naechste = Math.min(...f.funken.map((x) => x.fuss[0] - f.wort.rechts));
-        expect(
-          naechste / f.em,
-          `nearest start, em right of the end of the word (1em = ${px(f.em)} px)`,
-        ).toBeLessThanOrEqual(QUELLE_HOECHSTENS_EM);
-      });
-    }
-  });
+      }
+    },
+  );
 
-  test.describe(`${seite.titel}Hero sparks on phones: a wide fan to the upper right`, () => {
+  test.describe(`${seite.titel}Hero sparks on phones: a wide fan to the upper right`, seite.projekt, () => {
     for (const breite of BREITEN) {
       test(`the sparks fly up and to the right and fan out at least ${FAECHER_MINDESTENS} degrees at ${breite} px width`, async ({
         page,
@@ -393,84 +403,92 @@ for (const seite of SEITEN) {
     }
   });
 
-  test.describe(`${seite.titel}Hero sparks on phones: up to the height of the first line of the heading`, () => {
-    for (const breite of BREITEN) {
-      test(`the highest visible spark is within the first line, not above it, at ${breite} px width`, async ({
-        page,
-      }, info) => {
-        const f = await vermessen(page, seite, breite);
-        const erste = f.zeilen[0];
-        const hoechste = f.funken.reduce((a, b) => (b.oben < a.oben ? b : a));
-        const lage = `highest: ${hoechste.name} at ${px(hoechste.oben)} px; first line ${px(erste.oben)} to ${px(erste.unten)} px`;
-        info.annotations.push({ type: 'height', description: lage });
-        // Up to the first line: above its middle (hero-funken.spec.ts checks this at other widths too) ...
-        expect(hoechste.oben, lage).toBeLessThan((erste.oben + erste.unten) / 2);
-        // ... and not beyond it.
-        expect(hoechste.oben, lage).toBeGreaterThanOrEqual(erste.oben - 0.5);
-      });
-    }
-  });
-
-  test.describe(`${seite.titel}Hero sparks on phones: they fly about 1.5 times as long as before`, () => {
-    test('on wide screens every spark keeps its duration and delay', async ({ page }) => {
-      for (const breite of DESKTOP) {
-        await test.step(`${breite} px width`, async () => {
-          await startseite(page, seite, breite);
-          const z = await zeiten(page);
-          expect(Object.keys(z).sort(), `sparks shown at ${breite} px`).toEqual(Object.keys(VORHER).sort());
-          const anders = Object.entries(VORHER).flatMap(([name, v]) =>
-            z[name].dauer.every((d) => d === v.dauer) && z[name].verzug.every((d) => d === v.verzug)
-              ? []
-              : [`${name}: ${z[name].dauer.join('/')} ms, delay ${z[name].verzug.join('/')} ms`],
-          );
-          expect(anders, `${breite} px: changed from origin/main`).toEqual([]);
+  test.describe(
+    `${seite.titel}Hero sparks on phones: up to the height of the first line of the heading`,
+    seite.projekt,
+    () => {
+      for (const breite of BREITEN) {
+        test(`the highest visible spark is within the first line, not above it, at ${breite} px width`, async ({
+          page,
+        }, info) => {
+          const f = await vermessen(page, seite, breite);
+          const erste = f.zeilen[0];
+          const hoechste = f.funken.reduce((a, b) => (b.oben < a.oben ? b : a));
+          const lage = `highest: ${hoechste.name} at ${px(hoechste.oben)} px; first line ${px(erste.oben)} to ${px(erste.unten)} px`;
+          info.annotations.push({ type: 'height', description: lage });
+          // Up to the first line: above its middle (hero-funken.spec.ts checks this at other widths too) ...
+          expect(hoechste.oben, lage).toBeLessThan((erste.oben + erste.unten) / 2);
+          // ... and not beyond it.
+          expect(hoechste.oben, lage).toBeGreaterThanOrEqual(erste.oben - 0.5);
         });
       }
-    });
+    },
+  );
 
-    for (const breite of BREITEN) {
-      test(`every spark flies 1.5 times as long as on wide screens (at most ${DAUER_FAKTOR.hoechstens} times) at ${breite} px width`, async ({
-        page,
-      }, info) => {
-        await startseite(page, seite, DESKTOP[0]);
-        const breit = await zeiten(page);
-        await startseite(page, seite, breite);
-        const schmal = await zeiten(page);
-        expect(Object.keys(schmal), 'sparks shown').toHaveLength(ANZAHL_MOBIL);
-        const vergleich = Object.entries(schmal).map(([name, z]) => {
-          const vorher = breit[name];
-          if (!vorher) return { name, faktor: { min: NaN, max: NaN }, endlos: z.endlos };
-          return {
-            name,
-            // The shortest animation of the spark here against the longest on wide screens, and the other way round.
-            faktor: {
-              min: Math.min(...z.dauer) / Math.max(...vorher.dauer),
-              max: Math.max(...z.dauer) / Math.min(...vorher.dauer),
-            },
-            endlos: z.endlos,
-          };
-        });
-        info.annotations.push({
-          type: 'duration here / on wide screens',
-          description: vergleich.map((v) => `${v.name} ${v.faktor.min.toFixed(3)}`).join(', '),
-        });
-        expect(
-          vergleich.filter((v) => !v.endlos).map((v) => v.name),
-          'sparks that do not keep flying',
-        ).toEqual([]);
-        expect(
-          vergleich
-            .filter((v) => !(v.faktor.min >= DAUER_FAKTOR.mindestens - 1e-9))
-            .map((v) => `${v.name} ${v.faktor.min.toFixed(3)} times`),
-          `sparks flying less than ${DAUER_FAKTOR.mindestens} times as long as on wide screens`,
-        ).toEqual([]);
-        expect(
-          vergleich
-            .filter((v) => !(v.faktor.max <= DAUER_FAKTOR.hoechstens + 1e-9))
-            .map((v) => `${v.name} ${v.faktor.max.toFixed(3)} times`),
-          `sparks flying more than ${DAUER_FAKTOR.hoechstens} times as long as on wide screens`,
-        ).toEqual([]);
+  test.describe(
+    `${seite.titel}Hero sparks on phones: they fly about 1.5 times as long as before`,
+    seite.projekt,
+    () => {
+      test('on wide screens every spark keeps its duration and delay', async ({ page }) => {
+        for (const breite of DESKTOP) {
+          await test.step(`${breite} px width`, async () => {
+            await startseite(page, seite, breite);
+            const z = await zeiten(page);
+            expect(Object.keys(z).sort(), `sparks shown at ${breite} px`).toEqual(Object.keys(VORHER).sort());
+            const anders = Object.entries(VORHER).flatMap(([name, v]) =>
+              z[name].dauer.every((d) => d === v.dauer) && z[name].verzug.every((d) => d === v.verzug)
+                ? []
+                : [`${name}: ${z[name].dauer.join('/')} ms, delay ${z[name].verzug.join('/')} ms`],
+            );
+            expect(anders, `${breite} px: changed from origin/main`).toEqual([]);
+          });
+        }
       });
-    }
-  });
+
+      for (const breite of BREITEN) {
+        test(`every spark flies 1.5 times as long as on wide screens (at most ${DAUER_FAKTOR.hoechstens} times) at ${breite} px width`, async ({
+          page,
+        }, info) => {
+          await startseite(page, seite, DESKTOP[0]);
+          const breit = await zeiten(page);
+          await startseite(page, seite, breite);
+          const schmal = await zeiten(page);
+          expect(Object.keys(schmal), 'sparks shown').toHaveLength(ANZAHL_MOBIL);
+          const vergleich = Object.entries(schmal).map(([name, z]) => {
+            const vorher = breit[name];
+            if (!vorher) return { name, faktor: { min: NaN, max: NaN }, endlos: z.endlos };
+            return {
+              name,
+              // The shortest animation of the spark here against the longest on wide screens, and the other way round.
+              faktor: {
+                min: Math.min(...z.dauer) / Math.max(...vorher.dauer),
+                max: Math.max(...z.dauer) / Math.min(...vorher.dauer),
+              },
+              endlos: z.endlos,
+            };
+          });
+          info.annotations.push({
+            type: 'duration here / on wide screens',
+            description: vergleich.map((v) => `${v.name} ${v.faktor.min.toFixed(3)}`).join(', '),
+          });
+          expect(
+            vergleich.filter((v) => !v.endlos).map((v) => v.name),
+            'sparks that do not keep flying',
+          ).toEqual([]);
+          expect(
+            vergleich
+              .filter((v) => !(v.faktor.min >= DAUER_FAKTOR.mindestens - 1e-9))
+              .map((v) => `${v.name} ${v.faktor.min.toFixed(3)} times`),
+            `sparks flying less than ${DAUER_FAKTOR.mindestens} times as long as on wide screens`,
+          ).toEqual([]);
+          expect(
+            vergleich
+              .filter((v) => !(v.faktor.max <= DAUER_FAKTOR.hoechstens + 1e-9))
+              .map((v) => `${v.name} ${v.faktor.max.toFixed(3)} times`),
+            `sparks flying more than ${DAUER_FAKTOR.hoechstens} times as long as on wide screens`,
+          ).toEqual([]);
+        });
+      }
+    },
+  );
 }

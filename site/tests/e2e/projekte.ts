@@ -12,7 +12,9 @@ export const NUR_DESKTOP_DUNKEL = '@nur-desktop-dunkel';
 
 /**
  * Where such tests of each start page run: those of the German one in mobil-hell, those of the English one in
- * desktop-dunkel, so that each project gets about half of them. As details of test() or test.describe().
+ * desktop-dunkel, so that each project gets about half of them. As details of test() or test.describe(). One exception,
+ * for an even split into the shards of the CI: the checks with larger type on wide screens (hero-zoom-und-pixel.spec.ts)
+ * run in desktop-dunkel for both start pages.
  */
 export const EIN_PROJEKT = {
   de: { tag: NUR_MOBIL_HELL },
