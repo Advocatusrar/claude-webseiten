@@ -89,6 +89,17 @@ Zielgruppen-Seiten, im Basecamp unter seinen Themen, in der Sitemap, in
 2. Name, Hersteller, Kategorie und Herstellerangaben (mit Quelle) eintragen.
 3. Den Block `eigenerTest` erst nach einem eigenen Test ausfüllen, sonst löschen.
 
+Freitext in `herstellerangaben.material` braucht die englische Übersetzung in
+`material_en`; für `eigenerTest.notizen` gilt entsprechend `notizen_en`. Die englische
+Vergleichsseite bricht den Build ab, wenn eine dieser Übersetzungen fehlt. Messwerte,
+Namen und Quellen bleiben in beiden Sprachfassungen identisch.
+
+Die englischen Rechner übersetzen die derzeitigen Freitexte aus `src/data/rechner.json`
+in `src/lib/rechner-en.ts` und den englischen Rechnerkomponenten. Wenn Hinweise oder
+Aufsichtstexte geändert oder Begründungen und Handmaße hinzugefügt werden, müssen die
+englischen Fassungen ebenfalls ergänzt werden. Der Build weist unbekannte Texte zurück,
+damit keine veralteten oder deutschen Hinweise auf der englischen Seite erscheinen.
+
 ## Deploy
 
 Siehe [`../docs/ci-cd.md`](../docs/ci-cd.md). Kurz: Jeder Pull Request durchläuft

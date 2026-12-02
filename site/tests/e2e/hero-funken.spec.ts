@@ -45,7 +45,7 @@ import {
   ZU_SCHMAL,
 } from './hero-breiten';
 import {
-  breitOhneKnoepfe,
+  breitMitKnopf,
   englisch,
   EN,
   fliegen,
@@ -53,13 +53,12 @@ import {
   GRAFIK,
   KNOEPFE,
   knopfUnten,
-  ohneKnoepfe,
+  englischerKnopf,
   RUECKFALL,
   schriftDerUeberschrift,
   startseite,
   ZIELE_DESKTOP,
   ZIELE_MOBIL,
-  ZIELE_OHNE_KNOEPFE,
   type Bewegung,
   type Flug,
 } from './hero-funken';
@@ -648,7 +647,7 @@ const PIXEL_TOLERANZ = 16;
 /** Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero. */
 const GEMALT = [
   { titel: '', pfad: '', knoepfe: 2 },
-  { titel: 'English start page: ', pfad: EN, knoepfe: 0 },
+  { titel: 'English start page: ', pfad: EN, knoepfe: 1 },
 ];
 
 for (const seite of GEMALT) {
@@ -822,8 +821,8 @@ test.describe(
         page,
       }, info) => {
         await englisch(page, 'no-preference', breite);
-        await ohneKnoepfe(page);
-        const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
+        await englischerKnopf(page);
+        const flug = await fliegen(page, ZIELE_MOBIL, info);
         const text = `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`;
         expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
         expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
@@ -844,7 +843,7 @@ for (const v of VERGROESSERUNGEN) {
     for (const breite of MOBIL_KURZ) {
       test(`no visible spark crosses the text or leaves the graphic at ${breite} px width`, async ({ page }, info) => {
         await englisch(page, 'no-preference', breite, v);
-        await ohneKnoepfe(page);
+        await englischerKnopf(page);
         const lage = await raumFuerFunken(page);
         // Below 19.9375rem the graphic is off (no sparks below 320 px at 16 px per rem, see global.css). With a browser
         // font size of 24 px that is up to 478.5 px, so also at 360 and 390 px, where the English heading, whose widest
@@ -865,7 +864,7 @@ for (const v of VERGROESSERUNGEN) {
           return;
         }
         expect(lage.grafik, 'width of the graphic with room beside the words').toBeGreaterThan(0);
-        const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
+        const flug = await fliegen(page, ZIELE_MOBIL, info);
         expect.soft(flug.kreuzungen, `font ${flug.schrift}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
         expect.soft(flug.imText, `font ${flug.schrift}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
         expect(flug.ausserhalb, `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
@@ -880,12 +879,12 @@ test.describe(
   () => {
     for (const bewegung of ['no-preference', 'reduce'] as const) {
       for (const breite of DESKTOP_FLUG) {
-        test(`the visible sparks stay below the intro, cross no text and are not cut off at ${breite} px width (${bewegung})`, async ({
+        test(`no visible spark crosses text or the button or is cut off at ${breite} px width (${bewegung})`, async ({
           page,
         }, info) => {
           await englisch(page, bewegung, breite);
-          await ohneKnoepfe(page);
-          breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info));
+          await englischerKnopf(page);
+          breitMitKnopf(await fliegen(page, ZIELE_DESKTOP, info));
         });
       }
     }
@@ -897,13 +896,13 @@ for (const v of VERGROESSERUNGEN) {
     for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
       (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
     )) {
-      test(`the visible sparks stay below the intro, cross no text and are not cut off at ${breite} px width (${bewegung})`, async ({
+      test(`no visible spark crosses text or the button or is cut off at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
         await englisch(page, bewegung, breite, v);
-        await ohneKnoepfe(page);
+        await englischerKnopf(page);
         await grossUndBreit(page);
-        breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info));
+        breitMitKnopf(await fliegen(page, ZIELE_DESKTOP, info));
       });
     }
   });
@@ -935,12 +934,12 @@ test.describe('English start page: hero without sparks keeps no room for them be
     })),
   ];
   for (const fall of faelle) {
-    test(`the hero ends with its own padding below the intro at ${fall.name}`, async ({ page }) => {
+    test(`the hero ends with its own padding below the button at ${fall.name}`, async ({ page }) => {
       await page.setViewportSize({ width: fall.breite, height: 800 });
       await page.emulateMedia({ reducedMotion: fall.bewegung, forcedColors: fall.farben ?? 'none' });
       await page.goto(EN);
       await page.evaluate(() => document.fonts.ready);
-      await ohneKnoepfe(page);
+      await englischerKnopf(page);
       const lage = await page.locator('.hero').evaluate((hero) => {
         const svg = hero.querySelector('.hero-funken')!;
         const s = getComputedStyle(hero);
@@ -949,9 +948,9 @@ test.describe('English start page: hero without sparks keeps no room for them be
           funken: svg.getBoundingClientRect().height > 0 && getComputedStyle(svg).display !== 'none',
           // On small screens the graphic is in the heading; it only needs room below the text on wide screens.
           schmal: matchMedia('(max-width: 40rem)').matches,
-          introUnten: hero.querySelector('.hero-lead')!.getBoundingClientRect().bottom,
+          introUnten: hero.querySelector('.hero-knoepfe')!.getBoundingClientRect().bottom,
           // The intro ends the text block here; its own margin as a paragraph is not room for sparks.
-          introRand: parseFloat(getComputedStyle(hero.querySelector('.hero-lead')!).marginBottom),
+          introRand: parseFloat(getComputedStyle(hero.querySelector('.hero-knoepfe')!).marginBottom),
           // The room for the sparks lies in the padding of the text block (--hero-unten, see global.css).
           raum: parseFloat(getComputedStyle(hero.querySelector('.hero-inhalt')!).paddingBottom),
           heroUnten: hero.getBoundingClientRect().bottom,
@@ -976,7 +975,7 @@ test.describe('English start page: hero without sparks keeps no room for them be
 /** Both start pages on mobile widths: the prefix of the test titles, the path and the text below the heading. */
 const SEITEN_MOBIL = [
   { titel: '', pfad: '', ziele: ZIELE_MOBIL },
-  { titel: 'English start page: ', pfad: EN, ziele: ZIELE_OHNE_KNOEPFE },
+  { titel: 'English start page: ', pfad: EN, ziele: ZIELE_MOBIL },
 ];
 
 /**

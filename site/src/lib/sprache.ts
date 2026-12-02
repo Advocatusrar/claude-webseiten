@@ -67,8 +67,8 @@ export type SeitenPfade = Record<typeof STANDARDSPRACHE, string> & Partial<Recor
 
 export const SEITEN: Record<SeitenName, SeitenPfade> = {
   start: { de: pfade.start, en: pfadeEn.start },
-  vergleichstest: { de: pfade.vergleichstest },
-  rechner: { de: pfade.rechner },
+  vergleichstest: { de: pfade.vergleichstest, en: pfadeEn.vergleichstest },
+  rechner: { de: pfade.rechner, en: pfadeEn.rechner },
   blog: { de: pfade.blog },
   kontakt: { de: pfade.kontakt, en: pfadeEn.kontakt },
   impressum: { de: pfade.impressum, en: pfadeEn.impressum },
