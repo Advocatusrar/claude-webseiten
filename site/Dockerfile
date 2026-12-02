@@ -34,9 +34,12 @@ RUN if [ -n "$GIT_COMMIT" ]; then printf '%s\n' "$GIT_COMMIT" > dist/version.txt
 # stay read-only. apk upgrade picks up Alpine fixes published after the base image. The CI rebuilds
 # this stage on every build (no-cache-filters: runtime in .github/workflows/ci-cd.yml): a cached
 # layer would keep the packages of the day it was first built, and the security scan fails on
-# fixes Alpine has already shipped.
+# fixes Alpine has already shipped. --ignore nginx keeps the nginx.org package of the base image:
+# Alpine ships its own nginx with the same version number, and an upgrade to it brings Alpine's
+# nginx.conf, which includes conf.d outside http {} (the image then fails with "server_tokens"
+# directive is not allowed here). nginx itself is updated through the base image (Dependabot).
 FROM nginx:1.30-alpine-slim AS runtime
-RUN apk upgrade --no-cache \
+RUN apk upgrade --no-cache --ignore nginx \
  && sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
  && sed -i '/^http {/a\    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;' /etc/nginx/nginx.conf
 USER 101
