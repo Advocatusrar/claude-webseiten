@@ -35,7 +35,7 @@ RUN if [ -n "$GIT_COMMIT" ]; then printf '%s\n' "$GIT_COMMIT" > dist/version.txt
 FROM nginx:1.30-alpine-slim AS runtime
 RUN apk upgrade --no-cache
 COPY --chmod=644 docker/nginx-main.conf /etc/nginx/nginx.conf
-COPY --chmod=644 docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chmod=644 docker/nginx.conf /etc/nginx/site.conf
 USER 101
 RUN nginx -t
 COPY --from=build /app/dist /usr/share/nginx/html
