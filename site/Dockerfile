@@ -33,11 +33,11 @@ RUN if [ -n "$GIT_COMMIT" ]; then printf '%s\n' "$GIT_COMMIT" > dist/version.txt
 # port 8080 (docker/nginx.conf), pid and temp files in /tmp so the root filesystem can
 # stay read-only. apk upgrade picks up Alpine fixes published after the base image.
 FROM nginx:1.30-alpine-slim AS runtime
-RUN apk upgrade --no-cache \
- && sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
- && sed -i '/^http {/a\    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;' /etc/nginx/nginx.conf
+RUN apk upgrade --no-cache
+COPY --chmod=644 docker/nginx-main.conf /etc/nginx/nginx.conf
+COPY --chmod=644 docker/nginx.conf /etc/nginx/conf.d/default.conf
 USER 101
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+RUN nginx -t
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
