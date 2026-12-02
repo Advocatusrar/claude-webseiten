@@ -131,3 +131,9 @@ Dieser Zündstahl/Feuerstab hält länger als ein Feuerzeug, hat deutlich mehr Z
 - Kein Wartungsaufwand. Mit der Zeit bildet sich eine natürliche Schutzschicht.
 
 Ziel der Webseite ist es, dich vom ersten Funken im einfachsten Zunder (dem Stück Watte) bis hin zu länger glühenden Funken in schwerer entzündbarem Zunder zu begleiten, wobei dieser Zunder jedoch deutlich mehr Brenndauer und Feuerkraft hat.
+
+## Wo findest du mehr dazu?
+
+- [Feuerstahl kaufen: Worauf du achten solltest](../feuerstahl-worauf-achten/): Hier steht, worauf du beim Stab achtest, bevor du einen kaufst.
+- [Feuerstahl mit Kindern: Worauf Eltern achten sollten](../feuerstahl-mit-kindern/): Das ist der Artikel zu Aufsicht, Platz und Löschwasser, wenn Kinder Funken schlagen.
+- [Vergleichstest](../../vergleichstest/): Hier veröffentliche ich meine Testergebnisse zu den Produkten.
