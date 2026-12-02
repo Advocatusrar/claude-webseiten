@@ -90,6 +90,7 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 | Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
 | Lighthouse against the image          | Lighthouse CI gegen das Image: Barrierefreiheit, Best Practices und SEO mindestens 0,9 (sonst rot), Performance unter 0,9 nur Warnung; Berichte im Artefakt `lighthouse-report` (Abschnitt „Lighthouse“) |
 | Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
+| Prune old image versions in GHCR      | nur nach „Publish image“ (läuft neben dem Deploy, wartet nicht auf die Freigabe): löscht alte Versionen des Images in GHCR, die neuesten 30 bleiben (Abschnitt „Aufräumen in GHCR“). Bleibt bei jedem Problem grün und meldet eine Warnung |
 | Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz`, `/` und `/version.txt` mit genau dem deployten Commit, bis zu etwa 12 Minuten mit Wiederholungen) |
 
 ### Browsertests in Shards
@@ -406,6 +407,20 @@ Nach dem ersten Veröffentlichen unter Packages → `website` → Package settin
 Repository privat, bleibt das Image privat, und der Server braucht einmal
 `docker login ghcr.io` mit einem Token (Recht `read:packages`).
 
+### 6. Löschrecht für das Aufräumen in GHCR
+
+Der Job „Prune old image versions in GHCR“ löscht mit dem `GITHUB_TOKEN` des Laufs. Das darf
+er nur, wenn das Repository am Paket die Rolle **Admin** hat (Schreiben reicht nicht):
+
+1. GitHub → euer Profil bzw. die Organisation → Packages → `claude-webseiten/website`.
+2. Rechts **Package settings** → Abschnitt **Manage Actions access**.
+3. Beim Repository `claude-webseiten` die Rolle auf **Admin** stellen (Repository ist dort
+   eingetragen, weil das Image das Label `org.opencontainers.image.source` trägt; fehlt der
+   Eintrag, mit **Add Repository** hinzufügen).
+
+Ohne diesen Schritt bricht nichts: Der Job meldet beim Löschen „403“ als Warnung (gelbe
+Anmerkung am Lauf), der Lauf bleibt grün, die alten Versionen bleiben liegen.
+
 ## Rollback
 
 - **Automatisch:** `deploy.sh` startet das vorige Image, wenn das neue nicht gesund wird.
@@ -414,3 +429,78 @@ Repository privat, bleibt das Image privat, und der Server braucht einmal
   nach `main` schicken. Nach dem Merge läuft der normale Ablauf: Prüfungen, Image,
   Veröffentlichen, Deploy mit Freigabe von `production`. Es gibt keinen Rollback von
   Hand auf dem Server.
+
+## Aufräumen in GHCR
+
+Jeder Merge nach `main` mit `PUBLISH_ENABLED` oder `DEPLOY_ENABLED` legt eine neue Version des
+Pakets `ghcr.io/<owner>/<repo>/website` an. Damit der Speicher nicht endlos wächst, löscht der
+Job „Prune old image versions in GHCR“ (`cleanup` in `ci-cd.yml`) nach dem Veröffentlichen
+alles bis auf die neuesten 30 Versionen. Er läuft nur, wenn „Publish image“ lief (also nur auf
+`main`, nie bei Pull Requests oder Dependabot), parallel zum Deploy. Er hat nur
+`packages: write` (kein Checkout, kein Zugriff auf Repository-Inhalt).
+
+**Was nie gelöscht wird:**
+
+- die neuesten 30 Versionen, nach Anlagezeit gezählt (getaggte und ungetaggte zusammen);
+- der Digest, den dieser Lauf veröffentlicht hat (also das Image, das gerade ausgeliefert
+  wird), sowie jede Version mit dem Tag `latest` oder `sha-<Commit dieses Laufs>`. Diese drei
+  Ausnahmen stehen zusätzlich zu den 30, der Gürtel zum Hosenträger: Wird ein unveränderter
+  Digest erneut hochgeladen (etwa „Re-run“ nur von „Publish image“), behält seine Version das
+  alte Anlagedatum und läge sonst außerhalb der neuesten 30.
+
+**Warum 30 reichen (Rollback, `deploy/deploy.sh`):**
+
+- Der automatische Rollback von `deploy.sh` startet das Image, das auf dem Server vorher
+  lief (`ALT`, ein Digest). Es liegt dort schon lokal, weil `docker image prune` erst nach
+  einem erfolgreichen Deploy läuft und nur ungenutzte Images löscht, die älter als 30 Tage
+  sind. Bei einem fehlschlagenden Deploy ist `ALT` also noch da; GHCR wird dafür nicht
+  gebraucht.
+- Der Weg bei einem Fehler ist laut Abschnitt „Rollback“ `git revert` und ein neuer Lauf. Er
+  baut ein neues Image und braucht keine alte Version aus GHCR.
+- Gebraucht wird eine alte Version nur, wenn jemand `deploy.sh` von Hand mit einem älteren
+  Digest aufruft (Kopfkommentar des Skripts) oder ein neuer Server ein Image zieht. Das
+  vorige und die 29 davor liegen bei einer Version je Merge für mindestens die letzten 30
+  Merges in GHCR. Ein Digest, der älter ist, lässt sich über `git revert` des Commits neu
+  bauen.
+- Grenzfall: Werden 30 oder mehr Versionen hintereinander nicht deployt (Freigabe
+  verweigert, Deploy schlägt fehl), läuft auf dem Server weiter das lokale Image, das aus
+  GHCR gelöscht sein kann. Es läuft weiter und bleibt lokal erhalten; nur ein Neu-Pull
+  dieses Digests ginge dann ins Leere.
+
+**Ungetaggte Versionen:** Die Pipeline lädt ein einzelnes Image für eine Plattform ohne
+Attestations hoch (`docker push` aus der geladenen Tar-Datei, kein Index mit untergeordneten
+Manifesten). Eine Version ist dann genau ein Image, und die ältesten Versionen nach
+Alter zu löschen kann kein behaltenes Image beschädigen. Ungetaggte Versionen entstehen
+nur, wenn ein Tag auf einen anderen Digest umzieht (Wiederholung eines Laufs mit neu
+gebautem Image); sie zählen wie alle anderen nach Alter. Das Log nennt ihre Anzahl. Ändert
+sich das (Multi-Arch, Provenance- oder SBOM-Attestations, `provenance: true` im Build),
+besteht ein Image aus einem Index und mehreren ungetaggten Kindern, und ein Schnitt nach
+Alter könnte ein Image zerteilen. Dann muss der Job vorher umgebaut werden (Kinder eines
+behaltenen Index mitbehalten). Nach dem ersten Lauf lohnt ein Blick unter Packages →
+`website` → Versions: Pro Merge sollte genau eine Version dazukommen.
+
+**Warum ein `gh`-Skript und nicht `actions/delete-package-versions`:** Die Action ist die
+naheliegende Wahl, ihr letzter Stand ist aber v5.0.0 (Commit vom Juni 2025, danach keine
+Version mehr) und sie läuft auf Node 20. GitHub hat Node 20 nach eigener Ankündigung im
+September 2026 von den Runnern entfernt; die Action würde nicht mehr starten. Außerdem
+zählt sie nur nach Anlagezeit und kennt weder den gerade veröffentlichten Digest noch Tags
+als Schutz. Das Skript im Job nutzt `gh`, das auf dem Runner vorinstalliert ist, und
+dieselben REST-Endpunkte (`/users/<owner>/packages/container/<name>/versions` bzw.
+`/orgs/…`, Löschen per `DELETE …/versions/<id>`), ohne fremden Code mit Schreibrecht. Gibt
+es später eine gepflegte Action (Node 24), kann man zurückwechseln.
+
+**Sicherungen im Skript:** Es löscht nichts, wenn der Digest des Laufs nicht in der
+Versionsliste steht (falsches Paket, unvollständige Liste; es wartet bis zu 3 Versuche à
+10 Sekunden), wenn der Digest nicht dem Muster `sha256:<64 Hex>` entspricht oder wenn die
+Liste nicht lesbar ist. Es löscht pro Lauf höchstens 100 Versionen, die ältesten zuerst
+(der erste Lauf nach dem Einschalten kann mehrere Läufe brauchen, bis alles aufgeholt ist),
+behandelt „404“ beim Löschen als „schon weg“ und bricht nach drei fehlgeschlagenen Löschungen
+ab (meist fehlt das Recht, Abschnitt 6 der Einrichtung).
+
+**Fehler bleiben sichtbar, aber nicht rot:** Jedes Problem endet als Warnung (gelbe
+Anmerkung am Lauf, „GHCR cleanup …“) und Exit-Code 0. Ein unerwarteter Fehler im Skript
+wird über eine `ERR`-Falle zur selben Warnung (kein `continue-on-error`: Der Pipeline-Test
+erlaubt es nur einmal, beim Download der Blob-Berichte). Jeder `gh`-Aufruf hat ein eigenes
+Zeitlimit (60 Sekunden), und das Skript hört nach 7 Minuten auf, damit nichts in das
+Zeitlimit des Jobs (10 Minuten) läuft, das den Job rot machen würde. Der Job ist von nichts
+abhängig: Deploy und Live-Prüfung laufen unabhängig davon.
