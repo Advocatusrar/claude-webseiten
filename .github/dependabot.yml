@@ -16,6 +16,12 @@ updates:
         versions:
           - '>= 7'
 
+  # Lighthouse CI (@lhci/cli), only installed by the job "Lighthouse against the image".
+  - package-ecosystem: npm
+    directory: /tools/lighthouse
+    schedule:
+      interval: weekly
+
   - package-ecosystem: docker
     directory: /site
     schedule:

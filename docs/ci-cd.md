@@ -10,7 +10,7 @@
 │  └ Typen,     │   │ 3 Browsertests gegen Image   │ nur    │   oder DEPLOY_ENABLED     │
 │    npm test   │   │   (4 Shards, ein Status)     │ grün   │ 6 Deploy auf den Server   │
 │               │   │ 4 Sicherheitsscan des Images │        │   nur mit DEPLOY_ENABLED  │
-│               │   │                              │        │   (Freigabe, Rollback)    │
+│               │   │   und Lighthouse gegen Image │        │   (Freigabe, Rollback)    │
 │               │   │                              │        │ 7 Live-Prüfung            │
 └───────────────┘   └──────────────────────────────┘        └───────────────────────────┘
    Frühwarnung           verbindliche Prüfung                  nur getestetes Image
@@ -88,6 +88,7 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 | Browser tests against the image, shard 1/4 bis 4/4 | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching, `/version.txt` (genau der Commit des Images mit Zeilenumbruch, `text/plain`, `no-cache`, in keiner Sitemap; `server.spec.ts`). Vier Jobs parallel, jeder startet das Image selbst und fährt ein Viertel der Tests (`--shard`) |
 | Browser tests against the image       | fasst die vier Shards zusammen: grün nur, wenn alle grün sind; läuft immer, auch wenn ein Shard fehlschlägt, abgebrochen oder übersprungen wird, und ist dann rot. Führt die Berichte zu einem HTML-Bericht zusammen (Artefakt `playwright-report`, nur bei Fehlern). Der einzige Status der Browsertests für Ruleset und „Publish image“ |
 | Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
+| Lighthouse against the image          | Lighthouse CI gegen das Image: Barrierefreiheit, Best Practices und SEO mindestens 0,9 (sonst rot), Performance unter 0,9 nur Warnung; Berichte im Artefakt `lighthouse-report` (Abschnitt „Lighthouse“) |
 | Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
 | Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz`, `/` und `/version.txt` mit genau dem deployten Commit, bis zu etwa 12 Minuten mit Wiederholungen) |
 
@@ -162,6 +163,60 @@ Alle Actions sind auf Commit-Hashes gepinnt. Tags lassen sich verschieben; bei
 aktualisiert Hashes, npm-Pakete und Docker-Images wöchentlich per Pull Request, und
 jeder davon läuft durch dieselbe Pipeline.
 
+### Lighthouse
+
+Der Job „Lighthouse against the image“ lädt dasselbe Image wie die Browsertests (Artefakt
+`website-image`), startet es auf Port 8080 und prüft es mit Lighthouse CI (`@lhci/cli`
+0.16.1, darin Lighthouse 13.6.0) und dem Google Chrome, das auf dem Runner vorinstalliert
+ist. Er läuft bei jedem Pull Request und auf `main`. „Publish image“ und damit der Deploy
+warten auf ihn: Ein roter Lighthouse-Job verhindert ein Release.
+
+- **Seiten:** `/`, `/vergleichstest/`, `/blog/feuerstahl-worauf-achten/` (ein
+  veröffentlichter deutscher Artikel) und `/en/`, jede dreimal (`numberOfRuns: 3`).
+  Lighthouse misst mit seinen Standardeinstellungen (mobil, simulierte Drosselung).
+  Konfiguration: [`tools/lighthouse/lighthouserc.cjs`](../tools/lighthouse/lighthouserc.cjs).
+- **Schwellen:** Barrierefreiheit (`accessibility`), Best Practices (`best-practices`) und
+  SEO (`seo`) brauchen mindestens 0,9, sonst ist der Job rot. Performance unter 0,9 gibt nur
+  eine Warnung, weil sie von der Last des Runners abhängt. Je Seite zählt nach der
+  Voreinstellung von Lighthouse CI der beste der drei Läufe (`aggregationMethod`
+  `optimistic`).
+- **Bericht:** HTML- und JSON-Bericht jedes Laufs im Artefakt `lighthouse-report`
+  (Actions → Lauf → Artifacts), auch wenn der Job rot ist. Er bleibt 7 Tage. Welche
+  Kategorie unter der Schwelle liegt, steht außerdem im Log des Schritts „Run Lighthouse CI“.
+- **Keine Daten nach außen:** Upload-Ziel ist nur `filesystem`. Kein
+  `temporary-public-storage`, kein LHCI-Server, kein GitHub-Token für Statusmeldungen, und
+  die Fehlerberichte von Lighthouse (Sentry) sind ausgeschaltet.
+- **Werkzeug:** eigene `package.json` und `package-lock.json` in `tools/lighthouse/`, mit
+  exakter Version und nicht in `site/package.json`. Nur dieser Job installiert es, mit
+  `npm ci --ignore-scripts`; kein Paket im Baum hat ein Installationsskript. Dependabot hält
+  die Version aktuell (Eintrag `/tools/lighthouse`).
+- **Chrome:** der Pfad aus `CHROME_BIN` des Runner-Images (`/usr/bin/google-chrome`).
+  Lighthouse CI startet Chrome selbst headless (`--headless=new`), die Sandbox von Chrome
+  bleibt an. `--no-sandbox` braucht es nur in Containern, in denen Chrome als root läuft.
+
+Lokal ausführen (gegen `astro preview` statt das Image):
+
+```sh
+cd site && npm ci --ignore-scripts && npm run build
+npx astro preview --port 4417 --host 127.0.0.1   # läuft im Hintergrund, Ende: npx astro preview stop
+cd ../tools/lighthouse && npm ci --ignore-scripts
+LIGHTHOUSE_BASE_URL=http://127.0.0.1:4417 CHROME_PATH=<Pfad zu Chrome> npx --no -- lhci autorun
+```
+
+Läuft Chrome als root (etwa in einem Container), zusätzlich
+`--collect.settings.chromeFlags="--headless --no-sandbox"` anhängen. Die Berichte landen in
+`tools/lighthouse/reports/` (nicht eingecheckt). `astro preview` liefert ohne nginx aus
+(andere Header, keine Komprimierung), die Werte können also von der CI abweichen.
+Verbindlich ist der Job in der CI.
+
+**Einmal vom Betreiber einzurichten** (geht nur in der GitHub-Oberfläche):
+
+1. Settings → Rules → Rulesets → `main schützen` öffnen, unter **Require status checks to
+   pass** den Check `Lighthouse against the image` hinzufügen und speichern. Der Check
+   erscheint in der Auswahl erst, wenn der Job einmal gelaufen ist (im ersten Pull Request
+   mit diesem Job). Bis dahin blockiert ein roter Lighthouse-Job zwar Veröffentlichen und
+   Deploy, aber nicht den Merge.
+
 ## Version der ausgelieferten Seite (`/version.txt`)
 
 `/version.txt` enthält den vollen Git-Commit (40 Zeichen, eine Zeile mit Zeilenumbruch),
@@ -220,6 +275,7 @@ Settings → Rules → Rulesets → New ruleset → New branch ruleset:
   - `Build Docker image`
   - `Browser tests against the image`
   - `Security scan of the image`
+  - `Lighthouse against the image`
 
   (Die Checks erscheinen in der Auswahl, sobald die Pipeline einmal gelaufen ist.
   `Browser tests against the image` ist der zusammenfassende Job; die einzelnen Shards
