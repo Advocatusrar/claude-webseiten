@@ -16,6 +16,11 @@ export interface UiTexte {
   stand: string;
   /** Note for a link whose target does not exist yet, shown in brackets after the link text. */
   folgt: string;
+  /** RSS feed of the articles: text of the visible link and the description in the feed. */
+  feed: {
+    link: string;
+    beschreibung: string;
+  };
   /**
    * Word for "table": starts the caption paragraph in Markdown ("Tabelle: …") and names the scroll
    * region of a table in screen readers ("Tabelle: Überschrift", "Tabelle 2").
@@ -56,6 +61,11 @@ export const UI: Record<Sprache, UiTexte> = {
     standDieserSeite: 'Stand dieser Seite:',
     stand: 'Stand:',
     folgt: FOLGT,
+    feed: {
+      link: 'RSS-Feed',
+      beschreibung:
+        'Neue Artikel zu Feuerstahl, Striker und Shockcord: Grundlagen, Sicherheit und Tests, jeweils mit Quellen und Stand-Datum.',
+    },
     tabelle: 'Tabelle',
   },
   en: {
@@ -78,6 +88,11 @@ export const UI: Record<Sprache, UiTexte> = {
     standDieserSeite: 'Page last checked:',
     stand: 'Last checked:',
     folgt: 'coming soon',
+    feed: {
+      link: 'RSS feed',
+      beschreibung:
+        'New articles on ferro rods, strikers and shock cord: basics, safety and tests, each with sources and a last-checked date.',
+    },
     tabelle: 'Table',
     uebersetzungshinweis: {
       name: 'Translation',
