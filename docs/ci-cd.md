@@ -68,7 +68,7 @@ selbst ein:
 
 Browsertests lokal brauchen einmal `npx playwright install chromium`. Lokal laufen nur die
 Specs, die eine Änderung betrifft (`npx playwright test tests/e2e/<datei>.spec.ts` oder
-`--grep`); die ganze Suite (Stand 2. Dezember 2026: 1057 Tests; die Zahl ändert sich mit
+`--grep`); die ganze Suite (Stand 2. Dezember 2026: 1080 Tests; die Zahl ändert sich mit
 jedem neuen Test) läuft in der CI. Welche Specs Worker und Testagenten wählen, regeln
 `.claude/agents/` und der Skill `orchestrator`.
 
@@ -95,10 +95,11 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 
 Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
 `e2e`, `fail-fast: false`). Playwright teilt die Tests bei `fullyParallel: true` nach
-Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 264 Tests. Damit die Shards trotzdem
+Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 270 Tests. Damit die Shards trotzdem
 ähnlich lang laufen, stehen die längsten Tests in eigenen Dateien, die nach den vielen kurzen
 Tests einsortiert werden: `schriften-funken.spec.ts` (Ersatzschriften) und
-`hero-zoom-und-pixel.spec.ts` (größere Schrift auf breiten Bildschirmen, Pixelprüfung);
+`hero-zoom-de.spec.ts` und `zoom-funken-en.spec.ts` (größere Schrift auf breiten
+Bildschirmen) sowie `pixel-funken.spec.ts` (Pixelprüfung);
 geschätzt aus den Dauern des letzten CI-Laufs ist der längste Shard rund 1,2-mal so lang wie
 der kürzeste. Tests, die die
 Breite selbst setzen und nur Layout messen, laufen nur in einem Projekt (Tags in
