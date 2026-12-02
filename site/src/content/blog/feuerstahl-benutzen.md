@@ -1,9 +1,5 @@
 ---
-# ENTWURF: Originaltext des Betreibers vom 2026-12-02, inhaltlich unverändert übernommen.
-# draft bleibt true, bis der Betreiber die Prüfvorschläge entschieden hat und unter quellen
-# mindestens eine echte Quelle steht. Der Eintrag unter quellen ist ein Platzhalter wie in
-# _vorlage.md. Offen: Sprunglink zur Checkliste setzen, interne Links, FAQ.
-title: "Feuerstahl richtig benutzen – Grundlagen für Anfänger"
+title: "Feuerstahl richtig benutzen: Grundlagen für Anfänger"
 description: "Was ist wichtiger, der Stab oder der Striker? Der Weg zum ersten Funkenregen und wie deine Handkraft mit der Stablänge zusammenhängt."
 pubDate: 2026-12-02
 stand: 2026-12-02
@@ -12,10 +8,18 @@ themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "eltern-kinder"]
 testbasiert: false
 quellen:
-  - titel: "[Platzhalter: Quelle fehlt, Faktenprüfung ausstehend]"
-    url: "https://example.org/quelle-ersetzen"
-    abgerufen: 2099-12-31
-draft: true
+  - titel: "Morakniv: User Manual and Safety Information (Herstellerangabe)"
+    url: "https://www.morakniv.com/en/pages/manual-safetyinformation"
+    abgerufen: 2026-12-02
+  - titel: "ANT Supplies: Firesteel striker guide (Händlerseite)"
+    url: "https://ant-supplies.uk/guides/firesteel-striker-guide.html"
+    abgerufen: 2026-12-02
+  - titel: "UCO Gear: Ferrocerium Rod Basics (Herstellerblog)"
+    url: "https://blog.ucogear.com/ferrocerium-rods/"
+    abgerufen: 2026-12-02
+  - titel: "Wikipedia (englisch): Ferrocerium"
+    url: "https://en.wikipedia.org/wiki/Ferrocerium"
+    abgerufen: 2026-12-02
 ---
 
 Die meisten haben irgendwo einen Feuerstahl gekauft, den es öfter in Outdoorläden in der Auslage gibt, oder sie werden von der Flut an Amazon-Produkten überwältigt und kaufen sich den günstigsten.
@@ -29,7 +33,7 @@ Jetzt wird eines dieser Modelle zum ersten Mal benutzt. Der erste Strike wird ge
 
 Je schlechter die äußeren Bedingungen sind, desto schneller gibt ein Feuerzeug auf. Grundsätzlich ist ein Backup eine sinnvolle Idee. Der Mischmetallstab aus Ferrocerium ist genau die richtige Alternative zum Feuermachen.
 
-Direkt zur Checkliste für erfolgreiche Zündversuche springen
+[Direkt zur Checkliste für erfolgreiche Zündversuche springen](#kurz-zusammengefasst-die-wichtigsten-grundlagen-für-erfolgreiche-zündversuche)
 
 Hier findest du die ersten Grundlagen, um ein Feuer mit einem Feuerstahl zu machen:
 
@@ -83,6 +87,17 @@ Hierfür sind folgende Punkte hilfreich:
 
 Aus dem ersten Funken kann in Sekunden ein großes Feuer entstehen, wenn die Vorbereitung und die Technik sitzen.
 
+## Worauf musst du bei der Sicherheit achten?
+
+Morakniv nennt in seinen Sicherheitshinweisen für Feuerstarter diese Punkte:
+
+- Richte die Funken nur auf den Zunder, nie auf dich selbst, auf andere Menschen oder auf Dinge, die nicht brennen sollen.
+- Schab mit kontrollierter Kraft, damit du dir Hände und Finger nicht verletzt.
+- Halte Brennbares fern. Funken können es entzünden.
+- Übe an einem sicheren Platz, bevor du dich draußen auf den Feuerstahl verlässt.
+
+Stell außerdem Wasser zum Löschen bereit. Kinder schlagen Funken nur, wenn ein Erwachsener direkt daneben ist.
+
 ## Kurz zusammengefasst: Die wichtigsten Grundlagen für erfolgreiche Zündversuche
 
 Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, dass die Teilnehmer bei meinen Kursen mit Jugendlichen Spaß bei ihren ersten Zündversuchen hatten.
@@ -92,7 +107,8 @@ Grundlagen, damit aus dem Üben erfolgreiche Zündungen resultieren:
 - Am Ferroceriumstab ist das glänzende Metall zu sehen.
 - Die scharfe Kante ist nach unten zum Stab gerichtet.
 - Der Winkel des Strikers ist sehr flach gehalten.
-- Den Striker vom Körper wegbewegen, möglichst weit oben am Stab ansetzen und mit Kraft und Geschwindigkeit von dir wegschieben.
+- Den Striker möglichst weit oben am Stab ansetzen.
+- Den Striker mit Kraft und Geschwindigkeit vom Körper wegschieben.
 - Vor dem Zunder knien, um eine möglichst gute Position zu haben.
 - Wenn zu wenige oder keine Funken kommen, das Ganze noch einmal im Stehen wiederholen, um es mit mehr Bewegungsfreiheit zu testen.
 - Um die erste Flamme zu entzünden, nah genug an den Zunder herangehen, damit der Funke auch ankommt.
