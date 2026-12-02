@@ -3190,6 +3190,33 @@ describe('browser tests in shards: Playwright browser cache (c3aa90b)', () => {
     expect(keyOf('Linux', 'X64', changed)).not.toBe(keyOf('Linux', 'X64', current));
   });
 
+  // Without a version the key would be the same for every Playwright release and restore an
+  // old browser build; the step stops instead (e4ab0b1).
+  it('a lock file without @playwright/test stops the step and writes nothing to GITHUB_OUTPUT', () => {
+    const lock = lockFile();
+    delete lock.packages[PACKAGE];
+    const { run, output } = readVersion(JSON.stringify(lock, null, 2));
+    expect(run.status, describeStepRun(run)).not.toBe(0);
+    expect(output).toBe(EARLIER_OUTPUT);
+  });
+
+  it.each([
+    ['without a version', {}],
+    ['with an empty version', { version: '' }],
+  ])(
+    '@playwright/test %s in the lock file: exit 1, exactly one ::error::, nothing in GITHUB_OUTPUT',
+    (_case, entry) => {
+      const lock = lockFile();
+      lock.packages[PACKAGE] = entry;
+      const { run, output } = readVersion(JSON.stringify(lock, null, 2));
+      expect(run.status, describeStepRun(run)).toBe(1);
+      expect(errorsIn(run.stdout), describeStepRun(run)).toEqual([
+        '::error::Playwright version not found in site/package-lock.json',
+      ]);
+      expect(output).toBe(EARLIER_OUTPUT);
+    },
+  );
+
   it('the version in the key decides the browser build: @playwright/test, playwright and playwright-core agree in the lock file', () => {
     const { packages } = lockFile();
     const version = packages[PACKAGE]?.version;
