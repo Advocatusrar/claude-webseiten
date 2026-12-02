@@ -75,7 +75,11 @@ Abschnitt „Englische Fassung“.
   ausgelieferte Seite enthält nur eigenes JavaScript aus `src/`. Bei jedem neuen oder
   aktualisierten Paket die Lizenzen prüfen, auch die indirekten. Rücksprache, wenn eine Lizenz
   außerhalb dieser Aufzählung dazukommt oder Code eines Pakets in die ausgelieferte Seite
-  gelangt.
+  gelangt. Dasselbe gilt für `tools/lighthouse/` (nur in der CI): Dort bringt `@lhci/cli`
+  indirekt zusätzlich BlueOak-1.0.0, PSF-2.0 (`argparse`), MPL-2.0 (`axe-core`),
+  „MIT OR CC0-1.0“ (`type-fest`), 0BSD und FSL-1.1-Apache-2.0 (`sentry`) mit (Stand
+  2. Dezember 2026). FSL ist keine Open-Source-Lizenz; sie ist hier nur geduldet, weil das
+  Werkzeug nur in der CI läuft und nichts davon ausgeliefert wird.
 - Rechenlogik der Rechner nur in `src/lib/rechner.ts` ändern (wird von Server und
   Browser gemeinsam genutzt).
 

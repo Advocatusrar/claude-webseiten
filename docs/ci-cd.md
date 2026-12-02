@@ -302,11 +302,13 @@ Settings → Rules → Rulesets → New ruleset → New branch ruleset:
   Warum „up to date“ aus ist: An der Seite arbeiten oft mehrere Sessions parallel, und mit
   der Einstellung müsste jeder Pull Request vor dem Merge auf den neuesten `main` gebracht
   werden und die Pipeline noch einmal durchlaufen. Die Lücke fängt die Pipeline auf `main`
-  ab: Sie prüft jeden Merge vollständig, und veröffentlicht und deployt wird nur ein grüner
-  Lauf. Ein Pull Request mit Rückstand kann also gemergt werden, ein Fehler, der erst im
-  Zusammenspiel mit dem neuen `main` entsteht, zeigt sich dann aber erst auf `main` und nicht
-  im Pull Request. Bei Pull Requests, die dieselben Dateien wie frische Merges ändern, vorher
-  `main` hereinholen.
+  ab: Veröffentlicht und deployt wird nur ein Stand von `main`, der vollständig grün geprüft
+  ist. (Bei schnell aufeinanderfolgenden Merges ersetzt ein neuer Lauf einen wartenden; der
+  ausgelassene Stand wird im nächsten Lauf mitgeprüft.) Ein Pull Request mit Rückstand kann
+  also gemergt werden, ein Fehler, der erst im Zusammenspiel mit dem neuen `main` entsteht,
+  zeigt sich dann aber erst auf `main` und nicht im Pull Request. Vorher `main` hereinholen,
+  wenn der Pull Request dieselben Dateien wie frische Merges ändert oder Dateien, die Tests
+  gegeneinander prüfen (Workflow, `docs/ci-cd.md`, `site/tests/unit/`).
 
 ### 2. Variablen (Settings → Secrets and variables → Actions → Variables)
 
