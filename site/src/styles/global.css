@@ -956,11 +956,15 @@ tr.aktiv th {
   gap: var(--space-1) var(--space-3);
 }
 
+/* Number field and unit stay side by side. With very large type (200 % on a 320 px screen) the pair is wider than the
+   row, so the pair is capped at the row and the number field gives way, not the unit. */
 .regler-wert {
   display: flex;
   flex: none;
   align-items: center;
   gap: var(--space-3);
+  max-width: 100%;
+  min-width: 0;
 }
 
 .regler input[type='range'] {
@@ -973,7 +977,8 @@ tr.aktiv th {
 
 .regler input[data-zahl] {
   width: 5.5rem;
-  flex: none;
+  flex: 0 1 5.5rem;
+  min-width: 0;
   font: inherit;
   font-variant-numeric: tabular-nums;
   padding: var(--space-1) var(--space-2);
@@ -995,17 +1000,7 @@ tr.aktiv th {
   color: var(--muted);
 }
 
-/* English calculator labels can be wider at large text sizes. Keep the input and unit inside the available row. */
-[data-rechner][data-sprache='en'] .regler-wert {
-  max-width: 100%;
-  min-width: 0;
-}
-
-[data-rechner][data-sprache='en'] .regler input[data-zahl] {
-  flex: 0 1 5.5rem;
-  min-width: 0;
-}
-
+/* English units can be wider at large text sizes; they take only the room they need. */
 [data-rechner][data-sprache='en'] .einheit {
   min-width: 0;
 }
