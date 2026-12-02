@@ -12,17 +12,16 @@
 import { expect, test } from '@playwright/test';
 import { DESKTOP_SCHRIFT, MOBIL_KURZ } from './hero-breiten';
 import {
-  breitOhneKnoepfe,
+  breitMitKnopf,
   englisch,
   fliegen,
-  HERO_TEXTE_OHNE_KNOEPFE,
-  ohneKnoepfe,
+  englischerKnopf,
   RUECKFALL,
   schriftDerUeberschrift,
   schriftenDesTexts,
   startseite,
   ZIELE_DESKTOP,
-  ZIELE_OHNE_KNOEPFE,
+  ZIELE_MOBIL,
 } from './hero-funken';
 import { EIN_PROJEKT } from './projekte';
 
@@ -76,13 +75,13 @@ test.describe(
         for (const breite of MOBIL_KURZ) {
           await test.step(`${breite} px width`, async () => {
             await englisch(page, 'no-preference', breite, undefined, schrift);
-            await ohneKnoepfe(page);
+            await englischerKnopf(page);
             const benutzt = await schriftDerUeberschrift(page);
             test.skip(
               !benutzt.split(', ').every((f) => f.startsWith(`${schrift} `)),
               `${schrift} is not installed (${benutzt})`,
             );
-            const flug = await fliegen(page, ZIELE_OHNE_KNOEPFE, info);
+            const flug = await fliegen(page, ZIELE_MOBIL, info);
             expect.soft(flug.kreuzungen, `${breite} px; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
             expect.soft(flug.imText, `${breite} px; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
             expect.soft(flug.ausserhalb, `${breite} px; graphic ${JSON.stringify(flug.grafik)}`).toEqual([]);
@@ -99,14 +98,14 @@ test.describe(
   () => {
     for (const schrift of RUECKFALL) {
       for (const bewegung of ['no-preference', 'reduce'] as const) {
-        test(`in ${schrift} the visible sparks stay below the intro, cross no text and are not cut off (${bewegung})`, async ({
+        test(`in ${schrift} no visible spark crosses text or the button or is cut off (${bewegung})`, async ({
           page,
         }, info) => {
           test.setTimeout(180_000);
           for (const breite of DESKTOP_SCHRIFT) {
             await test.step(`${breite} px width`, async () => {
               await englisch(page, bewegung, breite);
-              await ohneKnoepfe(page);
+              await englischerKnopf(page);
               await page.addStyleTag({
                 content: `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`,
               });
@@ -115,12 +114,12 @@ test.describe(
                 document.body.getBoundingClientRect();
                 await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
               });
-              const benutzt = await schriftenDesTexts(page, HERO_TEXTE_OHNE_KNOEPFE);
+              const benutzt = await schriftenDesTexts(page);
               test.skip(
                 !benutzt.every((f) => f.startsWith(`${schrift} `)),
                 `${schrift} is not installed (${benutzt.join(', ')})`,
               );
-              breitOhneKnoepfe(await fliegen(page, ZIELE_OHNE_KNOEPFE, info), `${breite} px; `);
+              breitMitKnopf(await fliegen(page, ZIELE_DESKTOP, info), `${breite} px; `);
             });
           }
         });
