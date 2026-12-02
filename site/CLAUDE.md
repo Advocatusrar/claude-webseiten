@@ -66,6 +66,20 @@ Abschnitt „Englische Fassung“.
   liegen im Repository. Externe Links (`<a href>`) zu Quellen sind erlaubt.
 - Keine Tracker, keine Cookies, keine Analyse-Dienste, kein Kontaktformular.
 - Neue Pakete nur nach Rücksprache mit dem Betreiber.
+- **Lizenzen von Paketen:** Direkte Abhängigkeiten in `package.json`: MIT, ISC, BSD-2-Clause,
+  BSD-3-Clause oder Apache-2.0. Ausnahme: MPL-2.0 für die Test-Werkzeuge `axe-core` und
+  `@axe-core/playwright` (Barrierefreiheitstests). Indirekte Abhängigkeiten der Werkzeuge
+  bringen zusätzlich MPL-2.0 (`lightningcss`), LGPL-3.0-or-later (`sharp`/`libvips`,
+  Bildverarbeitung beim Build), BlueOak-1.0.0, CC0-1.0 und 0BSD mit (Stand 2. Dezember 2026,
+  gezählt aus `package-lock.json`). Sie laufen nur beim Build oder in den Tests; die
+  ausgelieferte Seite enthält nur eigenes JavaScript aus `src/`. Bei jedem neuen oder
+  aktualisierten Paket die Lizenzen prüfen, auch die indirekten. Rücksprache, wenn eine Lizenz
+  außerhalb dieser Aufzählung dazukommt oder Code eines Pakets in die ausgelieferte Seite
+  gelangt. Dasselbe gilt für `tools/lighthouse/` (nur in der CI): Dort bringt `@lhci/cli`
+  indirekt zusätzlich BlueOak-1.0.0, PSF-2.0 (`argparse`), MPL-2.0 (`axe-core`),
+  „MIT OR CC0-1.0“ (`type-fest`), 0BSD und FSL-1.1-Apache-2.0 (`sentry`) mit, Stand
+  vom 2. Dezember 2026. FSL ist keine Open-Source-Lizenz; sie ist hier nur geduldet, weil das
+  Werkzeug nur in der CI läuft und nichts davon ausgeliefert wird.
 - Rechenlogik der Rechner nur in `src/lib/rechner.ts` ändern (wird von Server und
   Browser gemeinsam genutzt).
 
