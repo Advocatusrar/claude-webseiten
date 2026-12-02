@@ -17,6 +17,18 @@
 // in the same rows as loaded, with the longest results and with the shortest ones, whose texts are the longest
 // ("unter 1" weeks, "unter 0,1" years). From 360 px on the default font size keeps the look from before: an even 2 × 2
 // grid.
+//
+// Twice the normal size (WCAG 1.4.4 asks for 200 %): both comparison pages, /vergleichstest/ and /en/comparison/, with
+// both ways to double the type (VERDOPPELUNGEN in schriftgroesse.ts) at 320 and 360 px, with the same checks as above in
+// the same three states plus one more: every number field holding the widest value its slider can take. Reported bug:
+// with a root font size of 200 % or a browser font size of 32 px, number field and unit (span.regler-wert,
+// span.einheit) stuck out of the calculator on /vergleichstest/ at 320 px, and the page scrolled sideways by 20 px.
+// Number field and unit may give way to stay inside the row, but the number field stays usable: its content box (inside
+// border and padding) is at least as wide as the widest value its slider can take (rechner.json, min to max in steps,
+// written as the field writes it), measured in the field's own font. So no value a user can set is cut off. Checked in
+// every state that the data can produce, not with the made-up unit "g/cm³" on every slider. All states of one case on
+// one page load; only in the project mobil-hell (projekte.ts), since the tests set their own viewport and measure
+// layout only.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -26,8 +38,10 @@ import {
   lebensdauerStandard,
   type LebensdauerEingabe,
   type RechnerDaten,
+  type Regler,
 } from '../../src/lib/rechner';
-import { NORMALE_WURZEL, SCHRIFTEN, type Vergroesserung } from './schriftgroesse';
+import { NUR_MOBIL_HELL } from './projekte';
+import { NORMALE_WURZEL, SCHRIFTEN, VERDOPPELUNGEN, type Vergroesserung } from './schriftgroesse';
 import { reihen, umbrueche } from './umbruch';
 
 const BREITEN = [320, 360, 390, 640, 1280];
@@ -57,6 +71,14 @@ const KUERZESTE_ERGEBNISSE = Object.fromEntries(
 
 const LANGE_EINHEIT = 'g/cm³';
 
+/** The two comparison pages, with the texts the states look for. */
+const SEITEN = [
+  { pfad: 'vergleichstest/', sprache: 'de', ausserhalb: 'Außerhalb des Bereichs', links: 'Links' },
+  { pfad: 'en/comparison/', sprache: 'en', ausserhalb: 'Outside the range', links: 'Left' },
+] as const;
+type Seite = (typeof SEITEN)[number];
+const DEUTSCH = SEITEN[0];
+
 /** Moves the sliders of the lifetime calculator to their ends by keyboard. */
 async function reglerAnsEnde(page: Page, tasten: Tasten): Promise<void> {
   const lebensdauer = page.locator('[data-rechner="lebensdauer"]');
@@ -67,7 +89,7 @@ async function reglerAnsEnde(page: Page, tasten: Tasten): Promise<void> {
   }
 }
 
-async function laengsteTexte(page: Page): Promise<void> {
+async function laengsteTexte(page: Page, seite: Seite = DEUTSCH): Promise<void> {
   await reglerAnsEnde(page, LAENGSTE_ERGEBNISSE);
 
   // Ten times the maximum in every number field gives the longest hint ("Außerhalb des Bereichs. Erlaubt sind ...").
@@ -83,10 +105,10 @@ async function laengsteTexte(page: Page): Promise<void> {
   });
   const hinweise = page.locator('[data-rechner] [data-hinweis]');
   await expect(hinweise).toHaveCount(await felder.count());
-  for (const hinweis of await hinweise.all()) await expect(hinweis).toContainText('Außerhalb des Bereichs');
+  for (const hinweis of await hinweise.all()) await expect(hinweis).toContainText(seite.ausserhalb);
 
   const alter = page.locator('[data-rechner="alter"]');
-  await alter.getByRole('radio', { name: 'Links' }).check();
+  await alter.getByRole('radio', { name: seite.links }).check();
   await expect(alter.locator('[data-linkshaender-hinweis]')).toBeVisible();
 }
 
@@ -97,7 +119,9 @@ async function langeEinheit(page: Page): Promise<void> {
   for (const einheit of await einheiten.all()) await expect(einheit).toHaveText(LANGE_EINHEIT);
 }
 
-const ZUSTAENDE: { name: string; herstellen: (page: Page) => Promise<void> }[] = [
+type Zustand = { name: string; herstellen: (page: Page, seite: Seite) => Promise<void> };
+
+const ZUSTAENDE: Zustand[] = [
   { name: 'as loaded', herstellen: async () => {} },
   {
     name: 'with the longest results, hints after invalid input and the note for left-handers',
@@ -202,10 +226,47 @@ function einheitGetrennt(r: { feld: Rechteck | null; einheit: string; einheitZei
   return null;
 }
 
-async function laden(page: Page, schrift: Vergroesserung, breite: number): Promise<void> {
+/**
+ * The checks of the calculators at one moment: the type has the intended size and both calculators with their sliders
+ * and number fields are there (control), then nothing outside the box or the viewport, every slider usable, number
+ * field and unit side by side on one line, and no sideways scrolling of the page. wann names the state in messages.
+ */
+function pruefeRechner(l: Awaited<ReturnType<typeof lage>>, wurzel: number, wann = ''): void {
+  const bei = wann ? ` ${wann}` : '';
+  expect(l.wurzel, `root font size${bei}`).toBe(wurzel);
+  expect(l.feldSchrift, `font size of the number fields${bei}`).toBeGreaterThanOrEqual(wurzel);
+  expect(l.rechner.map((r) => r.name)).toEqual(['lebensdauer', 'alter']);
+  for (const r of l.rechner) {
+    expect(r.regler.length, `sliders in ${r.name}`).toBeGreaterThan(0);
+    for (const g of r.regler) expect(g.feld, `number field of ${g.id}`).not.toBeNull();
+  }
+
+  for (const r of l.rechner) {
+    expect.soft(r.raus, `parts of the ${r.name} calculator outside its box or the viewport${bei}`).toEqual([]);
+  }
+  const regler = l.rechner.flatMap((r) => r.regler);
+  expect
+    .soft(
+      regler.filter((g) => g.schieber.width < MIN_SCHIEBER).map((g) => `${g.id}: ${g.schieber.width} px`),
+      `sliders narrower than ${MIN_SCHIEBER} px${bei}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      regler.flatMap((g) => {
+        const fehler = einheitGetrennt(g);
+        return fehler ? [`${g.id}: ${fehler}`] : [];
+      }),
+      `number field and unit not side by side on one line${bei}`,
+    )
+    .toEqual([]);
+  expect.soft(l.scrollWidth - l.clientWidth, `horizontal overflow of the page in px${bei}`).toBe(0);
+}
+
+async function laden(page: Page, schrift: Vergroesserung, breite: number, seite: Seite = DEUTSCH): Promise<void> {
   await page.setViewportSize({ width: breite, height: 800 });
   await schrift.einstellen(page);
-  await page.goto('vergleichstest/');
+  await page.goto(seite.pfad);
   await schrift.nachLaden?.(page);
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -385,39 +446,8 @@ for (const schrift of SCHRIFTEN) {
           page,
         }) => {
           await laden(page, schrift, breite);
-          await zustand.herstellen(page);
-          const l = await lage(page);
-
-          // Control: the type has the intended size, also in the calculators, and both calculators with their sliders,
-          // number fields and units are there.
-          expect(l.wurzel, 'root font size').toBe(schrift.wurzel);
-          expect(l.feldSchrift, 'font size of the number fields').toBeGreaterThanOrEqual(schrift.wurzel);
-          expect(l.rechner.map((r) => r.name)).toEqual(['lebensdauer', 'alter']);
-          for (const r of l.rechner) {
-            expect(r.regler.length, `sliders in ${r.name}`).toBeGreaterThan(0);
-            for (const g of r.regler) expect(g.feld, `number field of ${g.id}`).not.toBeNull();
-          }
-
-          for (const r of l.rechner) {
-            expect.soft(r.raus, `parts of the ${r.name} calculator outside its box or the viewport`).toEqual([]);
-          }
-          const regler = l.rechner.flatMap((r) => r.regler);
-          expect
-            .soft(
-              regler.filter((g) => g.schieber.width < MIN_SCHIEBER).map((g) => `${g.id}: ${g.schieber.width} px`),
-              `sliders narrower than ${MIN_SCHIEBER} px`,
-            )
-            .toEqual([]);
-          expect
-            .soft(
-              regler.flatMap((g) => {
-                const fehler = einheitGetrennt(g);
-                return fehler ? [`${g.id}: ${fehler}`] : [];
-              }),
-              'number field and unit not side by side on one line',
-            )
-            .toEqual([]);
-          expect(l.scrollWidth - l.clientWidth, 'horizontal overflow of the page in px').toBe(0);
+          await zustand.herstellen(page, DEUTSCH);
+          pruefeRechner(await lage(page), schrift.wurzel);
         });
       }
     }
@@ -471,3 +501,187 @@ test.describe('Calculators on the comparison page with the default font size fro
     });
   }
 });
+
+/** Every value a slider can take: from min in steps up to max. */
+function reglerWerte(r: Regler): number[] {
+  const schritte = Math.floor((r.max - r.min) / r.step + 1e-9);
+  return Array.from({ length: schritte + 1 }, (_, i) => Number((r.min + i * r.step).toFixed(6)));
+}
+
+/** A value as the number field writes it: decimal comma in German, decimal point in English, no thousands separator. */
+function imFeld(wert: number, sprache: Seite['sprache']): string {
+  return sprache === 'de' ? String(wert).replace('.', ',') : String(wert);
+}
+
+/** A number field, named by its calculator and its data-zahl, with the texts of every value its slider can take. */
+type FeldWerte = { rechner: string; name: string; texte: string[] };
+
+function feldWerte(sprache: Seite['sprache']): FeldWerte[] {
+  const je = (rechner: string, regler: Record<string, Regler>) =>
+    Object.entries(regler).map(([name, r]) => ({
+      rechner,
+      name,
+      texte: reglerWerte(r).map((w) => imFeld(w, sprache)),
+    }));
+  return [...je('lebensdauer', DATEN.lebensdauer.regler), ...je('alter', DATEN.stablaenge_nach_alter.regler)];
+}
+
+type FeldPlatz = {
+  rechner: string;
+  name: string;
+  id: string;
+  /** The text in the field now. */
+  wert: string;
+  /** The widest of the texts of its slider and its width in px, in the field's own font. */
+  breitester: string;
+  textbreite: number;
+  /** Width of the field and of its content box (inside border and padding) in px. */
+  breite: number;
+  innen: number;
+  /** How far the text in the field now reaches past what it shows (scrollWidth minus clientWidth); above 0 is cut off. */
+  ueberstand: number;
+};
+
+/**
+ * Room in every number field. The texts are measured in a hidden span with the font properties of the field (with
+ * font-variant, so with its tabular figures), all of them, so the widest is found by width and not by length.
+ */
+function feldPlatz(page: Page, felder: FeldWerte[]): Promise<FeldPlatz[]> {
+  return page.evaluate((felder) => {
+    const SCHRIFT = [
+      'font-family',
+      'font-size',
+      'font-style',
+      'font-weight',
+      'font-stretch',
+      'font-variant',
+      'font-feature-settings',
+      'font-variation-settings',
+      'font-kerning',
+      'letter-spacing',
+    ];
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre';
+    document.body.append(probe);
+    try {
+      return felder.map(({ rechner, name, texte }) => {
+        const feld = document.querySelector<HTMLInputElement>(`[data-rechner="${rechner}"] input[data-zahl="${name}"]`);
+        if (!feld) throw new Error(`no number field ${name} in the ${rechner} calculator`);
+        const s = getComputedStyle(feld);
+        for (const p of SCHRIFT) probe.style.setProperty(p, s.getPropertyValue(p));
+        let breitester = '';
+        let textbreite = 0;
+        for (const text of texte) {
+          probe.textContent = text;
+          const b = probe.getBoundingClientRect().width;
+          if (b > textbreite) [breitester, textbreite] = [text, b];
+        }
+        const px = (p: string) => parseFloat(s.getPropertyValue(p));
+        const breite = feld.getBoundingClientRect().width;
+        const rand = px('border-left-width') + px('border-right-width') + px('padding-left') + px('padding-right');
+        return {
+          rechner,
+          name,
+          id: feld.id,
+          wert: feld.value,
+          breitester,
+          textbreite,
+          breite,
+          innen: breite - rand,
+          ueberstand: feld.scrollWidth - feld.clientWidth,
+        };
+      });
+    } finally {
+      probe.remove();
+    }
+  }, felder);
+}
+
+/**
+ * The smallest usable number field shows every value its slider can take: its content box is at least as wide as the
+ * widest of them in its font (0.5 px for rounding). The field then needs that plus its border and padding.
+ */
+function feldZuSchmal(f: FeldPlatz): string | null {
+  if (f.innen >= f.textbreite - 0.5) return null;
+  const f1 = (n: number) => n.toFixed(1);
+  return (
+    `${f.id}: content box ${f1(f.innen)} px, "${f.breitester}" needs ${f1(f.textbreite)} px, ` +
+    `so the field needs at least ${f1(f.breite - f.innen + f.textbreite)} px and is ${f1(f.breite)} px`
+  );
+}
+
+/** Types into every number field the widest value of its slider and leaves the field, as a user would. */
+async function breitesteWerte(page: Page, platz: FeldPlatz[]): Promise<void> {
+  for (const f of platz) {
+    const rechner = page.locator(`[data-rechner="${f.rechner}"]`);
+    const feld = rechner.locator(`input[data-zahl="${f.name}"]`);
+    await feld.fill(f.breitester);
+    await feld.dispatchEvent('change');
+    // Control: it is a value of the slider (no hint, the slider moved there), written as the field writes it.
+    await expect(rechner.locator(`input[type="range"][data-regler="${f.name}"]`), f.id).toHaveValue(
+      String(Number(f.breitester.replace(',', '.'))),
+    );
+    await expect(rechner.locator(`[data-hinweis="${f.name}"]`), `hint of ${f.id}`).toBeEmpty();
+    await expect(feld).toHaveValue(f.breitester);
+    await feld.blur();
+  }
+}
+
+for (const seite of SEITEN) {
+  for (const schrift of VERDOPPELUNGEN) {
+    test.describe(`Calculators on /${seite.pfad} with ${schrift.name}`, { tag: NUR_MOBIL_HELL }, () => {
+      for (const breite of [320, 360]) {
+        test(`nothing outside the viewport or the calculator box, number field and unit on one line, every value readable at ${breite} px width`, async ({
+          page,
+        }) => {
+          await laden(page, schrift, breite, seite);
+          const felder = feldWerte(seite.sprache);
+          const platz = await feldPlatz(page, felder);
+
+          // Control: every number field and its texts were measured.
+          expect(platz.length, 'number fields').toBe(5);
+          expect(
+            platz.filter((f) => !(f.textbreite > 0)).map((f) => f.id),
+            'fields without a measured text',
+          ).toEqual([]);
+
+          /** Checked per state: room for the widest value, and nothing cut off of the text in the field now. */
+          const zustaende: (Zustand & { feld: 'platz' | 'platz und text' | null })[] = [
+            { ...ZUSTAENDE[0], feld: 'platz und text' },
+            {
+              name: 'with the widest value of its slider in every number field',
+              herstellen: (p) => breitesteWerte(p, platz),
+              feld: 'platz und text',
+            },
+            // The fields hold values outside the range, which need not fit.
+            { ...ZUSTAENDE[1], feld: 'platz' },
+            // A made-up unit: no slider of the data has it, so only the checks that do not depend on the data.
+            { ...ZUSTAENDE[2], feld: null },
+          ];
+          for (const zustand of zustaende) {
+            await test.step(zustand.name, async () => {
+              await zustand.herstellen(page, seite);
+              pruefeRechner(await lage(page), schrift.wurzel, zustand.name);
+              if (!zustand.feld) return;
+              const jetzt = await feldPlatz(page, felder);
+              expect
+                .soft(
+                  jetzt.map(feldZuSchmal).filter((f) => f !== null),
+                  `number fields narrower than the widest value of their slider ${zustand.name}`,
+                )
+                .toEqual([]);
+              if (zustand.feld === 'platz und text') {
+                expect
+                  .soft(
+                    jetzt.filter((f) => f.ueberstand > 0).map((f) => `${f.id}: "${f.wert}" by ${f.ueberstand} px`),
+                    `number fields whose text is cut off ${zustand.name}`,
+                  )
+                  .toEqual([]);
+              }
+            });
+          }
+        });
+      }
+    });
+  }
+}
