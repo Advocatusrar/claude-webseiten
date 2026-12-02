@@ -29,7 +29,7 @@ export function organisation(sprache: Sprache) {
 
 export const ORGANISATION = organisation('de');
 
-/** Author for Article JSON-LD, matching the visible "Autor" line: always a person. */
+/** Author for BlogPosting JSON-LD, matching the visible "Autor" line: always a person. */
 export function autorLd(autor: string) {
   return { '@type': 'Person', name: autor.trim() };
 }

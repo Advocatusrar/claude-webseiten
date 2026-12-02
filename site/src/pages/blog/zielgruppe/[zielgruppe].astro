@@ -37,7 +37,7 @@ const jsonLd = [
     inLanguage: SITE.sprache,
     description,
     hasPart: artikel.map((a) => ({
-      '@type': 'Article',
+      '@type': 'BlogPosting',
       headline: a.data.title,
       url: absoluteUrl(pfade.artikel(a.id)),
     })),
