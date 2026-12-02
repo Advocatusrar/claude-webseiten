@@ -424,11 +424,11 @@ main:focus {
    15 catches every word that broke without a hyphen at 320 px with 150 % type; 12 hyphenated twice as many words at
    the default size, 18 missed words like "Herstellerangaben". Only where the browser knows the minimum word length:
    hyphens: auto alone would hyphenate nearly every word (Safari has no unprefixed hyphenate-limit-chars), so those
-   browsers keep breaking only overlong words via overflow-wrap. Paragraphs and list items only; controls and result
-   tiles keep hyphens: manual, because hyphenation points lower their minimum width. */
+   browsers keep breaking only overlong words via overflow-wrap. Paragraphs and list items only, not inside navigation
+   (breadcrumbs); controls and result tiles keep hyphens: manual, because hyphenation points lower their minimum width. */
 @supports (hyphenate-limit-chars: 15 5 5) {
   main p,
-  main li {
+  main li:not(nav li) {
     hyphens: auto;
     hyphenate-limit-chars: 15 5 5;
   }
