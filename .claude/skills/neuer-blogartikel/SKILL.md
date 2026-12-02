@@ -51,7 +51,7 @@ Frontmatter füllen und die Kommentare der Vorlage entfernen:
 
 | Feld | Prüfen |
 | --- | --- |
-| `title` | Ziel bis etwa 60 Zeichen (Schema erlaubt höchstens 70), beantwortet die Leitfrage |
+| `title` | Es zählt der volle `<title>`: Artikel-Titel plus „ \| Funken & Stahl“ (17 Zeichen), Ziel etwa 60 Zeichen, also Artikel-Titel bis etwa 43 (Schema erlaubt höchstens 70), beantwortet die Leitfrage |
 | `description` | 50 bis 155 Zeichen (Schema: 50 bis 160), enthält die Antwort |
 | `pubDate` | geplantes Veröffentlichungsdatum |
 | `stand` | heute |
