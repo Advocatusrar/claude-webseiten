@@ -96,22 +96,25 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
 `e2e`, `fail-fast: false`). Playwright teilt die Tests bei `fullyParallel: true` nach
 Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 270 Tests. Damit die Shards trotzdem
-ähnlich lang laufen, stehen die längsten Tests in eigenen Dateien, die nach den vielen kurzen
-Tests einsortiert werden: `schriften-funken.spec.ts` (Ersatzschriften) und
-`hero-zoom-de.spec.ts` und `zoom-funken-en.spec.ts` (größere Schrift auf breiten
-Bildschirmen) sowie `pixel-funken.spec.ts` (Pixelprüfung);
-geschätzt aus den Dauern des letzten CI-Laufs ist der längste Shard rund 1,2-mal so lang wie
-der kürzeste. Tests, die die
-Breite selbst setzen und nur Layout messen, laufen nur in einem Projekt (Tags in
-`site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
+ähnlich lang laufen, stehen die längsten Tests in eigenen Dateien. `ersatzschriften-funken.spec.ts`
+(Ersatzschriften) steht vorn, direkt hinter den zwei kurzen `comparison-*`-Dateien.
+`hero-zoom-de.spec.ts` und `zoom-funken-en.spec.ts` (größere Schrift auf breiten Bildschirmen)
+sowie `pixel-funken.spec.ts` (Pixelprüfung) stehen weiter hinter den kurzen Tests. Playwright
+gruppiert vor dem Dateinamen nach Worker-Fixture: Dateien mit eigener Worker-Fixture (`crawl.ts`:
+`email`, `ich-form`, `schriftgroesse-alle-seiten`, `seitenname`; danach `sprachen.spec.ts`)
+kommen in jedem Projekt zuletzt. Anleitung zum Neuschätzen steht als Kommentar in
+`site/playwright.config.ts`. Geschätzt aus lokalen Dauern mit der CI-Aufteilung und dem Mittel
+zweier CI-Läufe vom 2. Dezember 2026 ist der längste Shard rund 1,2-mal so lang wie der kürzeste
+(3,0 bis 3,6 min je Shard); ein einzelner Runner kann bis zu 1,5-mal langsamer sein, das gleicht
+keine Verteilung aus. Tests, die die Breite selbst setzen und nur Layout messen, laufen nur in
+einem Projekt (Tags in `site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
 `projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben. Mit
 `--project=…` läuft lokal deshalb nur ein Teil der Starttests.
 In der CI zeichnet Playwright nur den ersten Wiederholungsversuch eines fehlgeschlagenen
 Tests als Trace auf. Das spart Arbeit bei erfolgreichen Tests; der ursprüngliche Fehler
 selbst hat dadurch keinen Trace. Lokal bleibt der Trace eines fehlgeschlagenen Tests erhalten.
-(Alle Zahlen dieses Absatzes: Stand 2. Dezember 2026, geschätzt, nicht gemessen. Sie
-ändern sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit
-`npx playwright test --list`.)
+(Stand 2. Dezember 2026. Die Testzahlen sind gezählt, die Verteilung ist geschätzt. Sie ändern
+sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit `npx playwright test --list`.)
 
 Jeder Shard schreibt einen Blob-Bericht
 (`--reporter=list,blob`), der Job „Browser tests against the image“ führt sie mit
@@ -139,10 +142,11 @@ Jeder Shard schreibt einen Blob-Bericht
   Wer nach einem Tag nur einen Shard neu startet, braucht die Berichte der anderen drei noch
   für den Merge. Der HTML-Bericht (`playwright-report`, nur bei Fehlern) bleibt 7 Tage.
 - **Zeitlimits:** Jeder Shard bricht nach 30 Minuten ab, der zusammenfassende Job nach 10.
-  Das sind Sicherungen gegen hängende Browser oder Container, keine gemessenen Werte: Ohne
-  Limit stoppt GitHub einen Job erst nach 360 Minuten, und auf `main` hielte das Veröffentlichen
-  und Deployen auf. Es gibt noch keine gemessene CI-Laufzeit eines Shards; sobald sie vorliegt,
-  das Limit anpassen.
+  Das sind Sicherungen gegen hängende Browser oder Container. Gemessen (Stand 2. Dezember 2026)
+  dauert der Testschritt eines Shards 2,3 bis 6,5 min, der ganze Job 3 bis 8,2 min; das Limit hat
+  also reichlich Abstand. Ohne Limit stoppt GitHub einen Job erst nach 360 Minuten, und auf `main`
+  hielte das Veröffentlichen und Deployen auf. Steigt die Laufzeit deutlich, ist das Limit neu
+  festzulegen.
 - **Abgebrochene Läufe:** Bei Pull Requests bricht `cancel-in-progress` den laufenden Lauf ab,
   sobald ein neuer Commit kommt. Dann erscheint am alten Commit „Browser tests against the
   image“ rot (abgebrochen), nicht übersprungen. Das ist Absicht: Der Job hat `if: always()`
