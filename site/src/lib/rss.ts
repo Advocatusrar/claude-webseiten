@@ -24,10 +24,10 @@ export interface RssKanal {
   eintraege: readonly RssEintrag[];
 }
 
-/** Characters that XML 1.0 does not allow at all (control characters except tab, LF and CR). */
-const UNGUELTIG = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g;
+/** Characters outside XML 1.0 Char: C0 controls except tab, LF and CR, lone surrogates, U+FFFE and U+FFFF. */
+const UNGUELTIG = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu;
 
-/** Escapes text for element content and attribute values: & < > " ' (invalid control characters are dropped). */
+/** Escapes text for element content and attribute values: & < > " ' (characters XML 1.0 forbids are dropped). */
 export function xmlEscape(text: string): string {
   return text
     .replace(UNGUELTIG, '')
