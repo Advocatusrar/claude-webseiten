@@ -1,0 +1,176 @@
+// Articles as delivered.
+// (1) Structured data: every article page carries exactly one BlogPosting node (not the more general Article) with
+//     headline, datePublished and dateModified, matching what the page shows: the H1, article:published_time and
+//     article:modified_time, and the last date of the meta line (the "Stand" or, if set, "Aktualisiert"). Author and
+//     publisher of that node are checked in seitenname.spec.ts and ich-form.spec.ts. The blog overview lists the
+//     articles in blogPost and the target group pages in hasPart, both as BlogPosting with the values of the article
+//     page. No page carries an Article node any more.
+// (2) Internal links: every published article links in its text (div.prose) to at least two other pages of the site
+//     that exist (rule of the skill neuer-blogartikel, section 5: "Mindestens zwei interne Links auf verwandte Artikel
+//     oder Seiten"). Counted are distinct target pages; anchors on the article itself, links to articles that do not
+//     exist yet (they appear as text with "(Artikel folgt)"), the "Weiterlesen" box, breadcrumbs and target group tags
+//     do not count.
+// Both read the HTML of the crawl (crawl.ts) and load no page. The HTML is the same in both projects, so they run in
+// one project only.
+import { expect } from '@playwright/test';
+import { htmlSeiten, pfad, test, type Abruf } from './crawl';
+import { NUR_DESKTOP_DUNKEL } from './projekte';
+
+/** Path of an article page; target group pages are not articles. */
+const ARTIKEL = /\/blog\/(?!zielgruppe\/)[^/]+\/$/;
+const ZIELGRUPPE = /\/blog\/zielgruppe\/[^/]+\/$/;
+const UEBERSICHT = /\/blog\/$/;
+const LD = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
+const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+
+type Knoten = Record<string, unknown>;
+
+/** All objects in a JSON-LD value, also nested ones. */
+function knoten(wert: unknown): Knoten[] {
+  if (Array.isArray(wert)) return wert.flatMap(knoten);
+  if (wert === null || typeof wert !== 'object') return [];
+  return [wert as Knoten, ...Object.values(wert).flatMap(knoten)];
+}
+
+const jsonLd = (a: Abruf): Knoten[] => [...(a.text ?? '').matchAll(LD)].flatMap((m) => knoten(JSON.parse(m[1])));
+const hatTyp = (k: Knoten, typ: string) => [k['@type']].flat().includes(typ);
+
+/** Text of an HTML fragment: tags removed, entities decoded once, whitespace collapsed. */
+const text = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** The element <div class="prose"> … </div> of an article page, nested divs included; '' if missing. */
+function prosa(html: string): string {
+  const start = html.search(/<div class="prose">/);
+  if (start < 0) return '';
+  const tags = /<\/?div\b[^>]*>/g;
+  tags.lastIndex = start;
+  let tiefe = 0;
+  for (let m = tags.exec(html); m; m = tags.exec(html)) {
+    tiefe += m[0].startsWith('</') ? -1 : 1;
+    if (tiefe === 0) return html.slice(start, m.index);
+  }
+  return html.slice(start);
+}
+
+test.describe('Articles', { tag: NUR_DESKTOP_DUNKEL }, () => {
+  test('articles are BlogPosting with headline and dates of the page, also in the blog overview and on the target group pages; no Article node', async ({
+    crawl,
+  }) => {
+    const seiten = htmlSeiten(crawl);
+    const artikel = seiten.filter((a) => a.status === 200 && ARTIKEL.test(pfad(a.url)));
+    test.skip(
+      artikel.length === 0,
+      'Noch keine Artikel veröffentlicht: es gibt noch kein BlogPosting-JSON-LD zu prüfen.',
+    );
+
+    // the BlogPosting of each article page, by path
+    const postings = new Map<string, Knoten>();
+    for (const seite of artikel) {
+      const p = pfad(seite.url);
+      const html = seite.text ?? '';
+      const posting = jsonLd(seite).filter((k) => hatTyp(k, 'BlogPosting'));
+      expect(posting, `${p}: BlogPosting-Knoten`).toHaveLength(1);
+      const { headline, datePublished, dateModified, url } = posting[0];
+      const meta = (name: string) =>
+        html.match(new RegExp(`<meta\\b[^>]*property="article:${name}"[^>]*content="([^"]*)"`))?.[1];
+      const zeile = html.match(/<p class="meta">([\s\S]*?)<\/p>/)?.[1] ?? '';
+      const daten = [...zeile.matchAll(/<time\b[^>]*datetime="([^"]+)"/g)].map((m) => m[1]);
+      expect(
+        { headline, datePublished, dateModified, url: typeof url === 'string' ? pfad(url) : url },
+        `${p}: BlogPosting passt zur Seite`,
+      ).toEqual({
+        headline: text(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ''),
+        datePublished: meta('published_time'),
+        dateModified: meta('modified_time'),
+        url: p,
+      });
+      expect(headline, `${p}: headline`).toMatch(/\S/);
+      expect(datePublished, `${p}: datePublished`).toMatch(DATUM);
+      expect(dateModified, `${p}: dateModified`).toMatch(DATUM);
+      expect(daten.at(-1), `${p}: letztes Datum der Meta-Zeile`).toBe(dateModified);
+      expect(dateModified! >= datePublished!, `${p}: dateModified ${dateModified} vor ${datePublished}`).toBe(true);
+      postings.set(p, posting[0]);
+    }
+
+    // the lists: every entry is a BlogPosting with the values of the article page
+    const kurz = (k: Knoten) => ({
+      '@type': k['@type'],
+      headline: k.headline,
+      url: typeof k.url === 'string' ? pfad(k.url) : k.url,
+    });
+    const uebersicht = seiten.filter((a) => UEBERSICHT.test(pfad(a.url)));
+    expect(uebersicht.length, 'Blog-Übersicht').toBeGreaterThan(0);
+    for (const seite of uebersicht) {
+      const p = pfad(seite.url);
+      const blog = jsonLd(seite).filter((k) => 'blogPost' in k);
+      expect(blog, `${p}: Knoten mit blogPost`).toHaveLength(1);
+      const eintraege = blog[0].blogPost as Knoten[];
+      const erwartet = [...postings]
+        .filter(([a]) => a.startsWith(p))
+        .map(([, k]) => ({ ...kurz(k), datePublished: k.datePublished, dateModified: k.dateModified }));
+      expect(
+        eintraege.map((k) => ({ ...kurz(k), datePublished: k.datePublished, dateModified: k.dateModified })),
+        `${p}: blogPost`,
+      ).toEqual(expect.arrayContaining(erwartet));
+      expect(eintraege, `${p}: blogPost`).toHaveLength(erwartet.length);
+    }
+
+    let teile = 0;
+    for (const seite of seiten.filter((a) => a.status === 200 && ZIELGRUPPE.test(pfad(a.url)))) {
+      const p = pfad(seite.url);
+      for (const k of jsonLd(seite).filter((n) => 'hasPart' in n)) {
+        for (const teil of k.hasPart as Knoten[]) {
+          teile += 1;
+          const ziel = postings.get(typeof teil.url === 'string' ? pfad(teil.url) : '');
+          expect(ziel, `${p}: hasPart ${JSON.stringify(teil.url)} ist kein Artikel`).toBeDefined();
+          expect(kurz(teil), `${p}: hasPart`).toEqual(kurz(ziel!));
+        }
+      }
+    }
+    expect(teile, 'hasPart-Einträge auf den Zielgruppenseiten').toBeGreaterThan(0);
+
+    // no page carries the general type Article any more
+    const funde = seiten.flatMap((s) =>
+      jsonLd(s)
+        .filter((k) => hatTyp(k, 'Article'))
+        .map((k) => `${pfad(s.url)}: ${JSON.stringify(k).slice(0, 80)}`),
+    );
+    expect(funde, 'Article-Knoten').toEqual([]);
+  });
+
+  test('every published article links in its text to at least two other existing pages of the site', async ({
+    crawl,
+  }) => {
+    const artikel = htmlSeiten(crawl).filter((a) => a.status === 200 && ARTIKEL.test(pfad(a.url)));
+    test.skip(artikel.length === 0, 'Noch keine Artikel veröffentlicht.');
+    const vorhanden = new Set(crawl.abrufe.filter((a) => a.status === 200).map((a) => pfad(a.url)));
+
+    const zuWenig: string[] = [];
+    for (const seite of artikel) {
+      const p = pfad(seite.url);
+      const html = prosa(seite.text ?? '');
+      expect(html, `${p}: Artikeltext (div.prose)`).toMatch(/<p\b/);
+      // the site address of the absolute links in the page (canonical), mapped like the crawl does
+      const eigene = new URL(seite.text?.match(/<link rel="canonical" href="([^"]+)"/)?.[1] ?? seite.url).origin;
+      const ziele = new Set<string>();
+      for (const [, href] of html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)) {
+        const u = new URL(text(href), seite.url);
+        if (u.origin !== new URL(seite.url).origin && u.origin !== eigene) continue;
+        if (u.pathname === p || !vorhanden.has(u.pathname)) continue;
+        ziele.add(u.pathname);
+      }
+      if (ziele.size < 2) zuWenig.push(`${p}: ${ziele.size} (${[...ziele].join(', ')})`);
+    }
+    expect(zuWenig, 'Artikel mit weniger als zwei internen Links im Text').toEqual([]);
+  });
+});

@@ -103,7 +103,10 @@ test.describe('Ich-Form', () => {
     crawl,
   }) => {
     const artikel = crawl.sitemap.filter((p) => ARTIKEL.test(p));
-    test.skip(artikel.length === 0, 'Noch keine Artikel veröffentlicht: es gibt noch kein Article-JSON-LD zu prüfen.');
+    test.skip(
+      artikel.length === 0,
+      'Noch keine Artikel veröffentlicht: es gibt noch kein BlogPosting-JSON-LD zu prüfen.',
+    );
 
     // the site as the start page describes it: WebSite with its publisher
     const start = jsonLd(crawl.abrufe.find((a) => a.url === crawl.start)).filter((k) => k['@type'] === 'WebSite');
@@ -114,10 +117,10 @@ test.describe('Ich-Form', () => {
     for (const p of artikel) {
       await test.step(p, async () => {
         const abruf = crawl.abrufe.find((a) => pfad(a.url) === p);
-        const article = jsonLd(abruf).filter((k) => k['@type'] === 'Article');
-        expect(article).toHaveLength(1);
-        expect(article[0].author).toEqual({ '@type': 'Person', name: AUTOR });
-        expect(article[0].publisher).toEqual(website);
+        const posting = jsonLd(abruf).filter((k) => k['@type'] === 'BlogPosting');
+        expect(posting).toHaveLength(1);
+        expect(posting[0].author).toEqual({ '@type': 'Person', name: AUTOR });
+        expect(posting[0].publisher).toEqual(website);
 
         const md = crawl.abrufe.find((a) => pfad(a.url) === p.replace(/\/$/, '.md'));
         expect(md?.text ?? '').toMatch(new RegExp(`^Autor: ${AUTOR.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} *$`, 'm'));
