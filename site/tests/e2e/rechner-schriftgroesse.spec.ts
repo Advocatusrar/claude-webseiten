@@ -4,10 +4,15 @@
 // areas only tables (.tabelle-scroll) may scroll sideways, inside the box; what is inside them is left out. One
 // definition of all this for every spec, with clipping ancestors, positioned elements and what is visually hidden on
 // purpose: ueberlauf.ts, the calculator boxes as its frames. In the age table the mark of the current row ("Deine
-// Auswahl", "Your selection") stays inside its cell. Every slider stays usable: it is at least MIN_SCHIEBER wide, and
-// its number field and unit stand side by side on one line (a unit alone on a line of its own is a fault). Checked on
-// /vergleichstest/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in three
-// states: as loaded; with the longest results, a hint after invalid input at every number field (each marked
+// Auswahl", "Your selection") stays inside its cell and is never broken inside a word (a break between its words is
+// fine), a stacked table (small screens) does not scroll sideways, and on a wide screen (1280 px) the mark keeps to one
+// line while the wide table may scroll. Reported bug: at 200 % and 320 px "Deine Auswahl" kept to one line, stuck out
+// of its cell and made the stacked table scroll by 32 px, and on the English page "Your selection" broke over 3 lines
+// at 150 % and over 6 at 200 % on a wide screen. Where the checks here load no page, the mark is checked alone
+// (MARKIERUNG in schriftgroesse.ts, at the end of this file). Every slider stays usable: it is at least MIN_SCHIEBER
+// wide, and its number field and unit stand side by side on one line (a unit alone on a line of its own is a fault).
+// Checked on /vergleichstest/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in
+// three states: as loaded; with the longest results, a hint after invalid input at every number field (each marked
 // aria-invalid) and the note for left-handers; and with the unit "g/cm³" (the longest unit in the calculator data) on
 // every slider, also on those that have no unit. From 360 px on, the default font size keeps the look from before:
 // slider, number field and unit in one row.
@@ -71,7 +76,9 @@ import {
 } from './rechner-zustaende';
 import {
   BREITEN_ALLE_SEITEN,
+  HOEHE,
   laden,
+  MARKIERUNG,
   NORMALE_WURZEL,
   RECHNER,
   SCHRIFTEN,
@@ -92,9 +99,111 @@ const MIN_SCHIEBER = 2 * 44;
 type Rechteck = { left: number; right: number; top: number; bottom: number; width: number };
 
 /**
+ * The mark of the current row of the age table as rendered (a hidden one has no box): its text, its box and that of its
+ * cell, the top edges of the boxes of its text and the number of lines they make, its breaks inside words and its
+ * characters outside its box or the viewport (umbruch.ts), and whether its table is stacked (the cells are blocks, as
+ * on small screens) and how far the table area scrolls sideways. With the root font size and the width of the
+ * viewport, as a control.
+ */
+async function markierungLage(page: Page) {
+  const sichtbar = page.locator('[data-rechner] [data-markierung]:visible');
+  const gemessen = await sichtbar.evaluateAll((alle) => {
+    const rechteck = (k: DOMRect) => ({ left: k.left, right: k.right, top: k.top, bottom: k.bottom, width: k.width });
+    return {
+      wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      viewport: innerWidth,
+      markierungen: alle.map((m) => {
+        const zelle = m.closest('td, th');
+        const tabelle = m.closest('.tabelle-scroll');
+        const bereich = document.createRange();
+        bereich.selectNodeContents(m);
+        return {
+          text: (m.textContent ?? '').trim().replace(/\s+/g, ' '),
+          kasten: rechteck(m.getBoundingClientRect()),
+          zelle: zelle ? rechteck(zelle.getBoundingClientRect()) : null,
+          oben: [...bereich.getClientRects()].filter((k) => k.width > 0).map((k) => k.top),
+          gestapelt: zelle ? getComputedStyle(zelle).display === 'block' : null,
+          tabelleUeberstand: tabelle ? tabelle.scrollWidth - tabelle.clientWidth : null,
+        };
+      }),
+    };
+  });
+  const umbruch = await sichtbar.evaluateAll(umbrueche);
+  return {
+    ...gemessen,
+    markierungen: gemessen.markierungen.map((m, i) => ({
+      ...m,
+      zeilen: reihen(m.oben.map((oben) => ({ text: '', oben }))).length,
+      umbruch: umbruch[i],
+    })),
+  };
+}
+
+/**
+ * The checks of the mark of the current row: there is one, in a table area (control), it lies inside its cell, no word
+ * of it is broken across lines (a break between its words is fine), none of its characters lies outside its box or the
+ * viewport, a stacked table does not scroll sideways (reported with the bug: by 32 px; a wide table may), and with
+ * eineZeile it keeps to one line. wann names the state in messages.
+ */
+function pruefeMarkierung(m: Awaited<ReturnType<typeof markierungLage>>, wann: string, eineZeile: boolean): void {
+  const bei = ` ${wann}`;
+  expect(
+    m.markierungen.map((x) => x.text),
+    `marks of the current row${bei}`,
+  ).toHaveLength(1);
+  for (const x of m.markierungen) {
+    expect(x.oben.length, `boxes of the text of "${x.text}"${bei}`).toBeGreaterThan(0);
+    expect(x.umbruch.text, `mark measured for breaks${bei}`).toBe(x.text);
+    expect(x.tabelleUeberstand, `table area of "${x.text}"${bei}`).not.toBeNull();
+  }
+  expect
+    .soft(
+      m.markierungen
+        .filter((x) => !x.zelle || x.kasten.left < x.zelle.left - 0.5 || x.kasten.right > x.zelle.right + 0.5)
+        .map(
+          (x) =>
+            `"${x.text}" ${x.kasten.left.toFixed(1)} to ${x.kasten.right.toFixed(1)} px, cell ` +
+            (x.zelle ? `${x.zelle.left.toFixed(1)} to ${x.zelle.right.toFixed(1)} px` : 'missing'),
+        ),
+      `mark of the current row outside its cell${bei}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      m.markierungen.flatMap((x) =>
+        x.umbruch.brueche.map(
+          (b) => `"${x.text}": "${b.wort}" broken after "${b.vorn}" ${b.bindestrich ? 'with' : 'without'} a hyphen`,
+        ),
+      ),
+      `mark of the current row broken inside a word${bei}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      m.markierungen.flatMap((x) => x.umbruch.raus.map((r) => `"${x.text}": ${r}`)),
+      `characters of the mark of the current row outside its box or the viewport${bei}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      m.markierungen.filter((x) => x.gestapelt && x.tabelleUeberstand! > 0).map((x) => `by ${x.tabelleUeberstand} px`),
+      `stacked table of the mark of the current row scrolling sideways${bei}`,
+    )
+    .toEqual([]);
+  if (eineZeile) {
+    expect
+      .soft(
+        m.markierungen.filter((x) => x.zeilen !== 1).map((x) => `"${x.text}" on ${x.zeilen} lines`),
+        `mark of the current row not on one line${bei}`,
+      )
+      .toEqual([]);
+  }
+}
+
+/**
  * Position of everything in the calculators, measured in the page: the whole page with the calculator boxes as frames
- * (ueberlauf.ts), and per calculator its sliders with number field and unit, and the mark of the current row of the age
- * table with its cell.
+ * (ueberlauf.ts), per calculator its sliders with number field and unit, and the mark of the current row of the age
+ * table (markierungLage).
  */
 async function lage(page: Page) {
   const seite = await page.evaluate(seitenlage, { rahmen: '[data-rechner]' });
@@ -125,19 +234,10 @@ async function lage(page: Page) {
       return { name: box.dataset.rechner ?? '', regler };
     });
 
-    // Rendered marks: hidden ones have no box.
-    const markierungen = [...document.querySelectorAll('[data-rechner] [data-markierung]')]
-      .filter((m) => m.getBoundingClientRect().width > 0)
-      .map((m) => ({
-        text: kurz(m.textContent),
-        kasten: rechteck(m.getBoundingClientRect()),
-        zelle: m.closest('td, th') ? rechteck(m.closest('td, th')!.getBoundingClientRect()) : null,
-      }));
-
     const feld = document.querySelector('[data-rechner] input[data-zahl]');
-    return { rechner, markierungen, feldSchrift: feld ? parseFloat(getComputedStyle(feld).fontSize) : NaN };
+    return { rechner, feldSchrift: feld ? parseFloat(getComputedStyle(feld).fontSize) : NaN };
   });
-  return { ...teile, seite };
+  return { ...teile, seite, markierung: await markierungLage(page) };
 }
 
 /** Vertical middle of a lies within the height of b. */
@@ -167,16 +267,16 @@ const TABELLE = /^<\w+[^>]* class="(?:[^"]* )?tabelle-scroll(?: [^"]*)?"/;
 /**
  * The checks of the calculators at one moment: the type has the intended size and both calculators with their sliders
  * and number fields are there (control), then nothing past the inner edge of the box or the viewport, nothing cut off,
- * only tables scrolling, the mark of the current row inside its cell, every slider usable, number field and unit side
- * by side on one line, and no sideways scrolling of the page. wann names the state in messages. seitenweit false leaves
- * out the checks schriftgroesse-alle-seiten.spec.ts makes of the same page in the same state (see seitenweitGeprueft);
- * markierung false the check of the mark against its cell.
+ * only tables scrolling, the mark of the current row as pruefeMarkierung checks it, every slider usable, number field
+ * and unit side by side on one line, and no sideways scrolling of the page. wann names the state in messages.
+ * seitenweit false leaves out the checks schriftgroesse-alle-seiten.spec.ts makes of the same page in the same state
+ * (see seitenweitGeprueft); eineZeile asks the mark to keep to one line.
  */
 function pruefeRechner(
   l: Awaited<ReturnType<typeof lage>>,
   wurzel: number,
   wann: string,
-  { seitenweit = true, markierung = true } = {},
+  { seitenweit = true, eineZeile = false } = {},
 ): void {
   const bei = ` ${wann}`;
   expect(l.seite.wurzel, `root font size${bei}`).toBe(wurzel);
@@ -190,10 +290,6 @@ function pruefeRechner(
     expect(r.regler.length, `sliders in ${r.name}`).toBeGreaterThan(0);
     for (const g of r.regler) expect(g.feld, `number field of ${g.id}`).not.toBeNull();
   }
-  expect(
-    l.markierungen.map((m) => m.text),
-    `marks of the current row${bei}`,
-  ).toHaveLength(1);
 
   for (const r of l.seite.rahmen) {
     const wer = `the ${r.daten.rechner} calculator`;
@@ -214,20 +310,7 @@ function pruefeRechner(
       )
       .toEqual([]);
   }
-  if (markierung) {
-    expect
-      .soft(
-        l.markierungen
-          .filter((m) => !m.zelle || m.kasten.left < m.zelle.left - 0.5 || m.kasten.right > m.zelle.right + 0.5)
-          .map(
-            (m) =>
-              `"${m.text}" ${m.kasten.left.toFixed(1)} to ${m.kasten.right.toFixed(1)} px, cell ` +
-              (m.zelle ? `${m.zelle.left.toFixed(1)} to ${m.zelle.right.toFixed(1)} px` : 'missing'),
-          ),
-        `mark of the current row outside its cell${bei}`,
-      )
-      .toEqual([]);
-  }
+  pruefeMarkierung(l.markierung, wann, eineZeile);
   const regler = l.rechner.flatMap((r) => r.regler);
   expect
     .soft(
@@ -440,7 +523,9 @@ for (const schrift of SCHRIFTEN) {
   test.describe(`Calculators on /${DEUTSCH.pfad} with ${schrift.name}`, SCHMAL_GROSS, () => {
     for (const breite of RECHNER.breiten) {
       const standard = schrift.wurzel === NORMALE_WURZEL && breite >= 360;
-      test(`nothing outside the viewport or the calculator box, sliders usable, result tiles readable and steady${standard ? ', the look from before' : ''} at ${breite} px width`, async ({
+      // On a wide screen the mark of the current row keeps to one line.
+      const eineZeile = breite === RECHNER.breit;
+      test(`nothing outside the viewport or the calculator box, sliders usable, result tiles readable and steady${standard ? ', the look from before' : ''}${eineZeile ? ', the mark of the current row on one line' : ''} at ${breite} px width`, async ({
         page,
       }) => {
         await laden(page, schrift, { pfad: DEUTSCH.pfad, breite });
@@ -457,13 +542,14 @@ for (const schrift of SCHRIFTEN) {
           const l = await lage(page);
           pruefeRechner(l, schrift.wurzel, WIE_GELADEN, {
             seitenweit: !seitenweitGeprueft(schrift, breite, WIE_GELADEN),
+            eineZeile,
           });
           if (standard) pruefeEineZeile(l);
           await kacheln(KACHEL_ZUSTAENDE[0]);
         });
         await test.step(LANGE_EINHEIT_UEBERALL, async () => {
           const vorher = await langeEinheit(page);
-          pruefeRechner(await lage(page), schrift.wurzel, LANGE_EINHEIT_UEBERALL);
+          pruefeRechner(await lage(page), schrift.wurzel, LANGE_EINHEIT_UEBERALL, { eineZeile });
           await einheitenZurueck(page, vorher);
         });
         for (const zustand of KACHEL_ZUSTAENDE.slice(1)) {
@@ -471,7 +557,7 @@ for (const schrift of SCHRIFTEN) {
         }
         await test.step(LAENGSTE_TEXTE, async () => {
           await laengsteTexte(page, DEUTSCH);
-          pruefeRechner(await lage(page), schrift.wurzel, LAENGSTE_TEXTE);
+          pruefeRechner(await lage(page), schrift.wurzel, LAENGSTE_TEXTE, { eineZeile });
         });
 
         // While a slider moves the tiles do not jump.
@@ -537,10 +623,7 @@ for (const seite of VERGLEICHSSEITEN) {
           for (const zustand of zustaende) {
             await test.step(zustand.name, async () => {
               await zustand.herstellen();
-              // The mark against its cell only on the English page: on the German one "Deine Auswahl" keeps to one
-              // line (white-space: nowrap) and sticks out of its cell at 320 px, a known fault of the site that is
-              // reported, not tested here.
-              pruefeRechner(await lage(page), schrift.wurzel, zustand.name, { markierung: seite.sprache === 'en' });
+              pruefeRechner(await lage(page), schrift.wurzel, zustand.name);
               if (!zustand.feld) return;
               const jetzt = await feldPlatz(page, felder);
               expect
@@ -571,4 +654,34 @@ for (const seite of VERGLEICHSSEITEN) {
       }
     });
   }
+}
+
+// The mark of the current row alone where the checks above load no page (MARKIERUNG in schriftgroesse.ts): the English
+// comparison page with the default font size and larger type at every width, and both comparison pages at twice the
+// normal size on a wide screen, where it keeps to one line (the wide table may scroll). One page load per case, the
+// viewport resized from width to width. As loaded is enough: the mark is a box of its own (inline-block) whose size
+// depends on its cell and not on the age beside it, so it is the same in every row, and the other states change nothing
+// in the table.
+for (const fall of MARKIERUNG) {
+  const seite = VERGLEICHSSEITEN.find((s) => s.pfad === fall.pfad);
+  if (!seite) throw new Error(`/${fall.pfad}: no comparison page`);
+  const breit = fall.breiten.includes(RECHNER.breit);
+  test.describe(`Mark of the current row on /${fall.pfad} with ${fall.schrift.name}`, SCHMAL_GROSS, () => {
+    test(`inside its cell and no word broken at ${fall.breiten.join(', ')} px width${breit ? `, on one line at ${RECHNER.breit} px` : ''}`, async ({
+      page,
+    }) => {
+      for (const [i, breite] of fall.breiten.entries()) {
+        await test.step(`${breite} px width`, async () => {
+          if (i === 0) await laden(page, fall.schrift, { pfad: fall.pfad, breite });
+          else await page.setViewportSize({ width: breite, height: HOEHE });
+          const m = await markierungLage(page);
+          // Control: the viewport has the width, the type the size of this case, and the mark is the one of the page.
+          expect(m.viewport, 'viewport width').toBe(breite);
+          expect(m.wurzel, 'root font size').toBe(fall.schrift.wurzel);
+          expect(m.markierungen.map((x) => x.text)).toEqual([seite.auswahl]);
+          pruefeMarkierung(m, `at ${breite} px width`, breite === RECHNER.breit);
+        });
+      }
+    });
+  });
 }

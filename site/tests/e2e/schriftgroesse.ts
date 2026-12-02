@@ -129,16 +129,31 @@ export const NAVIGATION = {
 
 /**
  * The calculator checks (rechner-schriftgroesse.spec.ts): the German comparison page with SCHRIFTEN at every width of
- * breiten, and both comparison pages with VERDOPPELUNGEN at every width of doppelt.
+ * breiten, and both comparison pages with VERDOPPELUNGEN at every width of doppelt. On a wide screen (breit) the mark
+ * of the current row in the age table also keeps to one line. The mark alone where those checks load no page:
+ * MARKIERUNG.
  */
 export const RECHNER = {
   seiten: { de: 'vergleichstest/', en: 'en/comparison/' },
   breiten: [320, 360, 390, 640, 1280],
   doppelt: [320, 360],
+  breit: 1280,
 } as const;
 
 /** A page loaded with one type size at some widths by the specs above. */
 export type Messfall = { pfad: string; schrift: Vergroesserung; breiten: number[] };
+
+/**
+ * The checks of the mark of the current row alone (rechner-schriftgroesse.spec.ts), one per page and type size: the
+ * English comparison page with SCHRIFTEN at every width of RECHNER.breiten, and both comparison pages with
+ * VERDOPPELUNGEN on a wide screen (RECHNER.breit).
+ */
+export const MARKIERUNG: Messfall[] = [
+  ...SCHRIFTEN.map((schrift) => ({ pfad: RECHNER.seiten.en, schrift, breiten: [...RECHNER.breiten] })),
+  ...Object.values(RECHNER.seiten).flatMap((pfad) =>
+    VERDOPPELUNGEN.map((schrift) => ({ pfad, schrift, breiten: [RECHNER.breit] })),
+  ),
+];
 
 /**
  * Every page, type size and width the specs above load, one entry per page and type size with all its widths in
@@ -160,5 +175,6 @@ export function messfaelle(alleSeiten: string[]): Messfall[] {
   for (const pfad of [NAVIGATION.breit.de, NAVIGATION.breit.en]) dazu(pfad, SCHRIFTEN[0], [NAVIGATION.breit.breite]);
   for (const s of SCHRIFTEN) dazu(RECHNER.seiten.de, s, RECHNER.breiten);
   for (const pfad of Object.values(RECHNER.seiten)) for (const v of VERDOPPELUNGEN) dazu(pfad, v, RECHNER.doppelt);
+  for (const f of MARKIERUNG) dazu(f.pfad, f.schrift, f.breiten);
   return [...faelle.values()];
 }
