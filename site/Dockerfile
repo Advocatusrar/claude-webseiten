@@ -31,8 +31,11 @@ RUN if [ -n "$GIT_COMMIT" ]; then printf '%s\n' "$GIT_COMMIT" > dist/version.txt
 # Official nginx image: it gets security releases promptly (nginx-unprivileged was not
 # rebuilt for weeks, see #33). Run it like nginx-unprivileged does: as user nginx (101),
 # port 8080 (docker/nginx.conf), pid and temp files in /tmp so the root filesystem can
-# stay read-only. apk upgrade picks up Alpine fixes published after the base image.
-FROM nginx:1.30-alpine-slim
+# stay read-only. apk upgrade picks up Alpine fixes published after the base image. The CI rebuilds
+# this stage on every build (no-cache-filters: runtime in .github/workflows/ci-cd.yml): a cached
+# layer would keep the packages of the day it was first built, and the security scan fails on
+# fixes Alpine has already shipped.
+FROM nginx:1.30-alpine-slim AS runtime
 RUN apk upgrade --no-cache \
  && sed -i -e '/^user /d' -e 's,^pid .*,pid /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
  && sed -i '/^http {/a\    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;' /etc/nginx/nginx.conf
