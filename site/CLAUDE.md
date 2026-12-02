@@ -66,6 +66,16 @@ Abschnitt „Englische Fassung“.
   liegen im Repository. Externe Links (`<a href>`) zu Quellen sind erlaubt.
 - Keine Tracker, keine Cookies, keine Analyse-Dienste, kein Kontaktformular.
 - Neue Pakete nur nach Rücksprache mit dem Betreiber.
+- **Lizenzen von Paketen:** Direkte Abhängigkeiten in `package.json`: MIT, ISC, BSD-2-Clause,
+  BSD-3-Clause oder Apache-2.0. Ausnahme: MPL-2.0 für die Test-Werkzeuge `axe-core` und
+  `@axe-core/playwright` (Barrierefreiheitstests). Indirekte Abhängigkeiten der Werkzeuge
+  bringen zusätzlich MPL-2.0 (`lightningcss`), LGPL-3.0-or-later (`sharp`/`libvips`,
+  Bildverarbeitung beim Build), BlueOak-1.0.0, CC0-1.0 und 0BSD mit (Stand 2. Dezember 2026,
+  gezählt aus `package-lock.json`). Sie laufen nur beim Build oder in den Tests; die
+  ausgelieferte Seite enthält nur eigenes JavaScript aus `src/`. Bei jedem neuen oder
+  aktualisierten Paket die Lizenzen prüfen, auch die indirekten. Rücksprache, wenn eine Lizenz
+  außerhalb dieser Aufzählung dazukommt oder Code eines Pakets in die ausgelieferte Seite
+  gelangt.
 - Rechenlogik der Rechner nur in `src/lib/rechner.ts` ändern (wird von Server und
   Browser gemeinsam genutzt).
 
