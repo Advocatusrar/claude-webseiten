@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ArtikelListe from '../../components/ArtikelListe.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import FeedLink from '../../components/FeedLink.astro';
 import { SITE } from '../../site';
 import { alleArtikel, zuletztGeaendert } from '../../lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../lib/labels';
@@ -47,6 +48,7 @@ const jsonLd = [
       Grundlagen, Sicherheit und Tests rund um Feuerstahl, Striker und Verbindung. Jeder Artikel nennt seine Quellen und
       das Datum, an dem ich die Fakten zuletzt geprüft habe.
     </p>
+    <FeedLink />
     <nav aria-label="Zielgruppen">
       <p class="klein">Nach Zielgruppe filtern:</p>
       <ul class="tags">
