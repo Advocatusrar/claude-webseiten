@@ -1,4 +1,5 @@
-// Shared by the browser tests of the hero sparks (hero-funken.spec.ts and schriften-funken.spec.ts): opening the start
+// Shared by the browser tests of the hero sparks (hero-funken.spec.ts, hero-zoom-de.spec.ts, pixel-funken.spec.ts,
+// schriften-funken.spec.ts and zoom-funken-en.spec.ts): opening the start
 // pages, the measurement of one whole flight of every spark against the text of the hero, and the fonts actually used.
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import type { VERGROESSERUNGEN } from './schriftgroesse';
@@ -479,37 +480,32 @@ export function englisch(page: Page, bewegung: Bewegung, breite?: number, groess
   return startseite(page, bewegung, breite, groesser, schrift, EN);
 }
 
-/** Control: the page is the English one, and its hero has no buttons, which the checks below are about. */
-export async function ohneKnoepfe(page: Page) {
+/** Control: the translated comparison is the only English hero button. */
+export async function englischerKnopf(page: Page) {
   expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(/^en(?:-|$)/);
-  await expect(page.locator('.hero .hero-knoepfe'), 'buttons in the English hero').toHaveCount(0);
-  await expect(page.locator(KNOEPFE), 'buttons in the English hero').toHaveCount(0);
+  await expect(page.locator(KNOEPFE), 'button in the English hero').toHaveCount(1);
+  await expect(page.locator(KNOEPFE)).toHaveText('See the comparison');
 }
 
-/** Text below the heading of a hero without buttons, as whole boxes (on wide screens the sparks stay below it). */
-export const ZIELE_OHNE_KNOEPFE: Ziel[] = [
-  { name: 'the subheading', selector: '.hero-unter', art: 'absatz' },
-  { name: 'the intro', selector: '.hero-lead', art: 'absatz' },
-];
-
-/** Every text of a hero without buttons. */
-export const HERO_TEXTE_OHNE_KNOEPFE = HERO_TEXTE.filter((t) => t !== KNOEPFE);
-
-/** The lowest edge of the text of a hero without buttons: the bottom of the intro, in viewport pixels. */
-export const introUnten = (flug: Flug) => Math.max(...flug.ziele['the intro'].map((k) => k.unten));
-
-/** Checks one period of every spark of the English hero on a wide screen: no text crossed, nothing cut off, below the intro. */
-export function breitOhneKnoepfe(flug: Flug & { schrift: string }, vorsatz = '') {
+/** Wide hero: every spark remains outside text, buttons and the graphic edge. */
+export function breitMitKnopf(flug: Flug & { schrift: string }, vorsatz = '') {
   const text = `${vorsatz}font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
   expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
-  expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
+  expect.soft(flug.imText, `${text}; targets ${JSON.stringify(flug.ziele)}`).toEqual([]);
   expect.soft(flug.ausserhalbHero, text).toEqual([]);
   expect.soft(flug.ausserhalb, text).toEqual([]);
-  // Nothing of a visible spark, at no point of its flight, beside or behind a line of text: it stays below the intro.
   expect
-    .soft(
-      flug.hoechste.oben,
-      `${text}; highest visible spark: ${flug.hoechste.wo}; the intro ends at ${introUnten(flug).toFixed(1)} px`,
-    )
-    .toBeGreaterThanOrEqual(introUnten(flug));
+    .soft(flug.hoechste.oben, `${text}; lowest button edge ${knopfUnten(flug).toFixed(1)} px`)
+    .toBeGreaterThanOrEqual(knopfUnten(flug));
+}
+
+/** Control for larger type on wide screens: the type is larger, and the hero has its wide-screen layout. */
+export async function grossUndBreit(page: Page) {
+  const lage = await page.locator(GRAFIK).evaluate((svg) => ({
+    wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+    position: getComputedStyle(svg).position,
+    schmal: matchMedia('(max-width: 40rem)').matches,
+  }));
+  // The graphic is positioned, not a float in the heading.
+  expect(lage, 'larger type and the wide-screen layout').toEqual({ wurzel: 24, position: 'absolute', schmal: false });
 }

@@ -419,6 +419,21 @@ main:focus {
   outline: none;
 }
 
+/* Running text hyphenates only very long words (15 letters or more, German compounds such as
+   "Datenverarbeitungsvereinbarung"), so on narrow screens with larger type they break with a hyphen instead of without.
+   15 catches every word that broke without a hyphen at 320 px with 150 % type; 12 hyphenated twice as many words at
+   the default size, 18 missed words like "Herstellerangaben". Only where the browser knows the minimum word length:
+   hyphens: auto alone would hyphenate nearly every word (Safari has no unprefixed hyphenate-limit-chars), so those
+   browsers keep breaking only overlong words via overflow-wrap. Paragraphs and list items only, not inside navigation
+   (breadcrumbs); controls and result tiles keep hyphens: manual, because hyphenation points lower their minimum width. */
+@supports (hyphenate-limit-chars: 15 5 5) {
+  main p,
+  main li:not(nav li) {
+    hyphens: auto;
+    hyphenate-limit-chars: 15 5 5;
+  }
+}
+
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
@@ -980,6 +995,35 @@ tr.aktiv th {
   color: var(--muted);
 }
 
+/* English calculator labels can be wider at large text sizes. Keep the input and unit inside the available row. */
+[data-rechner][data-sprache='en'] .regler-wert {
+  max-width: 100%;
+  min-width: 0;
+}
+
+[data-rechner][data-sprache='en'] .regler input[data-zahl] {
+  flex: 0 1 5.5rem;
+  min-width: 0;
+}
+
+[data-rechner][data-sprache='en'] .einheit {
+  min-width: 0;
+}
+
+[data-rechner][data-sprache='en'] fieldset {
+  min-inline-size: 0;
+}
+
+[data-rechner][data-sprache='en'] legend {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+[data-rechner][data-sprache='en'] .markierung {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .regler-bereich {
   font-size: 0.9rem;
   color: var(--muted);
@@ -1372,20 +1416,24 @@ legend {
 /* Hero without buttons (the English start page, as long as none of the pages its buttons lead to is translated, see
    src/pages/en/index.astro): every placement above lets the sparks rise beside the buttons, and without them they
    would fly behind the intro. Such a hero keeps the room below its text of the first rules (.hero, .hero-inhalt,
-   .hero-funken) at every wide width, moving and as a still picture. As soon as the hero has buttons, the rules above
-   apply. Browsers without :has() place it like a hero with buttons. */
+   .hero-funken) at every wide width, moving and as a still picture. The English hero also uses this placement with
+   buttons: its text wraps differently, so the sparks need the room below the button as well. Browsers without :has()
+   place it like a hero with buttons. */
 @media (width > 40rem) {
-  .hero-inhalt:not(:has(.hero-knoepfe)) {
+  .hero-inhalt:not(:has(.hero-knoepfe)),
+  .hero-inhalt:lang(en):has(.hero-knoepfe) {
     --funken-breite: min(50%, 30rem);
     --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
   }
 
-  .hero-inhalt:not(:has(.hero-knoepfe)) .hero-funken {
+  .hero-inhalt:not(:has(.hero-knoepfe)) .hero-funken,
+  .hero-inhalt:lang(en):has(.hero-knoepfe) .hero-funken {
     --funken-breite: min(50%, 30rem);
     left: calc(50% - 0.2 * var(--funken-breite));
   }
 
-  .hero-inhalt:not(:has(.hero-knoepfe)) .funke {
+  .hero-inhalt:not(:has(.hero-knoepfe)) .funke,
+  .hero-inhalt:lang(en):has(.hero-knoepfe) .funke {
     --reichweite: 0.5;
   }
 }
@@ -2363,10 +2411,9 @@ legend {
     --hero-unten: 0px;
   }
 
-  /* The hero without buttons (English start page) sets its room for the sparks with the same specificity further
-     up; as the sparks are off here, it gets no room either. Own rule, so a browser without :has() still applies the
-     one above. */
-  .hero-inhalt:not(:has(.hero-knoepfe)) {
+  /* Match the more specific rules above; with sparks hidden neither layout needs extra room. */
+  .hero-inhalt:not(:has(.hero-knoepfe)),
+  .hero-inhalt:lang(en):has(.hero-knoepfe) {
     --hero-unten: 0px;
   }
 

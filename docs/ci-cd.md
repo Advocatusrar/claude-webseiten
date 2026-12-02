@@ -68,7 +68,7 @@ selbst ein:
 
 Browsertests lokal brauchen einmal `npx playwright install chromium`. Lokal laufen nur die
 Specs, die eine Änderung betrifft (`npx playwright test tests/e2e/<datei>.spec.ts` oder
-`--grep`); die ganze Suite (Stand 1. Dezember 2026: 1093 Tests; die Zahl ändert sich mit
+`--grep`); die ganze Suite (Stand 2. Dezember 2026: 1080 Tests; die Zahl ändert sich mit
 jedem neuen Test) läuft in der CI. Welche Specs Worker und Testagenten wählen, regeln
 `.claude/agents/` und der Skill `orchestrator`.
 
@@ -84,7 +84,7 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 | Job                                   | Prüft                                                                                              |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Quality                               | Format, Typen, Unit-Tests, Build, Links/Anker, keine externen Ressourcen, JSON-LD, Entwürfe, HTML |
-| Build Docker image                    | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`                       |
+| Build Docker image                    | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`. Die Build-Stufe kommt aus dem Cache, die nginx-Stufe (`runtime`) wird immer neu gebaut (`no-cache-filters`), damit `apk upgrade` die aktuellen Alpine-Fixes holt |
 | Browser tests against the image, shard 1/4 bis 4/4 | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching, `/version.txt` (genau der Commit des Images mit Zeilenumbruch, `text/plain`, `no-cache`, in keiner Sitemap; `server.spec.ts`). Vier Jobs parallel, jeder startet das Image selbst und fährt ein Viertel der Tests (`--shard`) |
 | Browser tests against the image       | fasst die vier Shards zusammen: grün nur, wenn alle grün sind; läuft immer, auch wenn ein Shard fehlschlägt, abgebrochen oder übersprungen wird, und ist dann rot. Führt die Berichte zu einem HTML-Bericht zusammen (Artefakt `playwright-report`, nur bei Fehlern). Der einzige Status der Browsertests für Ruleset und „Publish image“ |
 | Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
@@ -97,9 +97,12 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
 `e2e`, `fail-fast: false`). Playwright teilt die Tests bei `fullyParallel: true` nach
 Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 270 Tests. Damit die Shards trotzdem
-ähnlich lang laufen, stehen die längsten Tests (Ersatzschriften) in
-`schriften-funken.spec.ts`, das nach den vielen kurzen Tests einsortiert wird; nach einem
-lokalen Lauf ist der längste Shard rund 1,1-mal so lang wie der kürzeste. Tests, die die
+ähnlich lang laufen, stehen die längsten Tests in eigenen Dateien, die nach den vielen kurzen
+Tests einsortiert werden: `schriften-funken.spec.ts` (Ersatzschriften) und
+`hero-zoom-de.spec.ts` und `zoom-funken-en.spec.ts` (größere Schrift auf breiten
+Bildschirmen) sowie `pixel-funken.spec.ts` (Pixelprüfung);
+geschätzt aus den Dauern des letzten CI-Laufs ist der längste Shard rund 1,2-mal so lang wie
+der kürzeste. Tests, die die
 Breite selbst setzen und nur Layout messen, laufen nur in einem Projekt (Tags in
 `site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
 `projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben. Mit
@@ -107,7 +110,7 @@ Breite selbst setzen und nur Layout messen, laufen nur in einem Projekt (Tags in
 In der CI zeichnet Playwright nur den ersten Wiederholungsversuch eines fehlgeschlagenen
 Tests als Trace auf. Das spart Arbeit bei erfolgreichen Tests; der ursprüngliche Fehler
 selbst hat dadurch keinen Trace. Lokal bleibt der Trace eines fehlgeschlagenen Tests erhalten.
-(Alle Zahlen dieses Absatzes: Stand 1. Dezember 2026, gemessen lokal, nicht in der CI. Sie
+(Alle Zahlen dieses Absatzes: Stand 2. Dezember 2026, geschätzt, nicht gemessen. Sie
 ändern sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit
 `npx playwright test --list`.)
 
