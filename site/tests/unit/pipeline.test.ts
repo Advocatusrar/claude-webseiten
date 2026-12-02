@@ -13,7 +13,8 @@
 // e2e-result step by step with GITHUB_ENV, and runs Playwright itself (blob reporter and
 // merge-reports) on a trivial test, without a browser. The image cache (no-cache-filters of the
 // image build) is checked against the stages of site/Dockerfile, read with the instruction
-// reader from pipeline-hilfen.ts.
+// reader from pipeline-hilfen.ts. The browser cache of the shards (c3aa90b) runs the version
+// step in bash against a copy of the lock file and the install step with a stubbed npx.
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -3051,5 +3052,210 @@ describe('image cache: the shipped stage with apk upgrade is rebuilt on every bu
     for (const filter of noCacheFilters()) {
       expect(rows[0], `docs/ci-cd.md does not name the stage \`${filter}\``).toContain(`\`${filter}\``);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------
+// Browser cache of the shards (c3aa90b): a run step reads the Playwright version from the
+// lock file, actions/cache keys ~/.cache/ms-playwright by runner OS, architecture and that
+// version, and the install step installs only the system packages on a hit. The version step
+// runs in bash against a copy of the lock file, the install step with a stubbed npx.
+
+describe('browser tests in shards: Playwright browser cache (c3aa90b)', () => {
+  const PACKAGE = 'node_modules/@playwright/test';
+  /** What an earlier step left in GITHUB_OUTPUT; a step that overwrites the file loses it. */
+  const EARLIER_OUTPUT = 'earlier=kept\n';
+  const lockFile = (): { packages: Record<string, { version?: string }> } => JSON.parse(read('site/package-lock.json'));
+
+  const versionStep = (): YamlMap =>
+    only(
+      steps('e2e').filter(
+        (s) => /\bpackage-lock\.json\b/.test(String(s.run ?? '')) && /\$\{?GITHUB_OUTPUT\b/.test(String(s.run ?? '')),
+      ),
+      'run step that writes the version from package-lock.json to GITHUB_OUTPUT in jobs.e2e',
+    );
+  const cacheStep = (): YamlMap =>
+    only(
+      steps('e2e').filter((s) => usesAction(s, 'actions/cache')),
+      'actions/cache in jobs.e2e',
+    );
+  const installStep = (): YamlMap =>
+    only(
+      steps('e2e').filter((s) => /\bplaywright\s+install\b/.test(String(s.run ?? ''))),
+      'step with "playwright install" in jobs.e2e',
+    );
+  const idOf = (step: YamlMap, where: string): string => text(step.id, `${where} id`);
+
+  /** Replaces every ${{ }} of a value; only the given expressions are modelled, any other one throws. */
+  function fill(value: string, known: Record<string, string>): string {
+    return value.replace(/\$\{\{([\s\S]*?)\}\}/g, (_, expression: string) => {
+      const name = expression.trim();
+      if (!Object.hasOwn(known, name)) throw new Error(`\${{ ${name} }} is not modelled by this test`);
+      return known[name];
+    });
+  }
+
+  /** The cache key GitHub computes for a runner and the output of the version step. */
+  const keyOf = (os: string, arch: string, version: string): string =>
+    fill(text(withOf(cacheStep(), 'cache').key, 'cache key'), {
+      'runner.os': os,
+      'runner.arch': arch,
+      [`steps.${idOf(versionStep(), 'version step')}.outputs.version`]: version,
+    });
+
+  /** Runs the version step in bash with this lock file in the working directory; GITHUB_OUTPUT afterwards. */
+  function readVersion(lock: string): { run: StepRun; output: string } {
+    const workspace = mkdtempSync(join(tmpdir(), 'lock-'));
+    try {
+      const step = versionStep();
+      const dir = join(workspace, workingDirectory('e2e', step));
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'package-lock.json'), lock);
+      const output = join(workspace, 'github-output');
+      writeFileSync(output, EARLIER_OUTPUT);
+      const run = runStepIn(
+        workspace,
+        'e2e',
+        step,
+        { github: {}, vars: {}, env: {} },
+        { env: { GITHUB_OUTPUT: output } },
+      );
+      return { run, output: readFileSync(output, 'utf8') };
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  }
+
+  /** Runs the install step in bash with CACHE_HIT from the cache output and a stubbed npx; the npx calls. */
+  function install(cacheHit: string, npxExit = 0): { run: StepRun; calls: string[] } {
+    const step = installStep();
+    const raw = text(map(step.env, 'install step env').CACHE_HIT, 'install step env CACHE_HIT');
+    const env = { CACHE_HIT: fill(raw, { [`steps.${idOf(cacheStep(), 'cache step')}.outputs.cache-hit`]: cacheHit }) };
+    const workspace = mkdtempSync(join(tmpdir(), 'install-'));
+    try {
+      const bin = join(workspace, 'bin');
+      mkdirSync(bin);
+      const log = join(workspace, 'npx.log');
+      writeFileSync(join(bin, 'npx'), '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$NPX_LOG"\nexit "$NPX_EXIT"\n');
+      chmodSync(join(bin, 'npx'), 0o755);
+      const run = runStepIn(
+        workspace,
+        'e2e',
+        step,
+        { github: {}, vars: {}, env },
+        { path: bin, env: { NPX_LOG: log, NPX_EXIT: String(npxExit) } },
+      );
+      const calls = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+      return { run, calls };
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  }
+
+  it('order: node and npm ci, then the version, the cache and the install, all before playwright test', () => {
+    const all = steps('e2e');
+    const node = all.findIndex((s) => usesAction(s, 'actions/setup-node'));
+    const npmCi = all.findIndex((s) => /^npm ci\b/.test(String(s.run ?? '')));
+    const version = all.indexOf(versionStep());
+    const cache = all.indexOf(cacheStep());
+    const setup = all.indexOf(installStep());
+    const tests = all.indexOf(testStep());
+    expect(node).toBeGreaterThan(-1);
+    expect(npmCi).toBeGreaterThan(-1);
+    expect(version, 'the version step needs node').toBeGreaterThan(node);
+    expect(cache, 'the cache key needs the version').toBeGreaterThan(version);
+    expect(setup, 'the install needs the cache result').toBeGreaterThan(cache);
+    expect(setup, 'npx playwright needs node_modules from npm ci').toBeGreaterThan(npmCi);
+    expect(tests, 'the tests need the browsers').toBeGreaterThan(setup);
+  });
+
+  it('the version step writes version=<version of @playwright/test in the lock file> to GITHUB_OUTPUT', () => {
+    const lock = lockFile();
+    const version = lock.packages[PACKAGE]?.version ?? '';
+    expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+    const { run, output } = readVersion(read('site/package-lock.json'));
+    expect(run.status, describeStepRun(run)).toBe(0);
+    expect(output).toBe(`${EARLIER_OUTPUT}version=${version}\n`);
+  });
+
+  it('a changed version in the lock file (a Dependabot update) gives that version and a new cache key', () => {
+    const lock = lockFile();
+    const current = lock.packages[PACKAGE]?.version ?? '';
+    const changed = '1.99.3';
+    expect(changed).not.toBe(current);
+    lock.packages[PACKAGE] = { ...lock.packages[PACKAGE], version: changed };
+    const { run, output } = readVersion(JSON.stringify(lock, null, 2));
+    expect(run.status, describeStepRun(run)).toBe(0);
+    expect(output).toBe(`${EARLIER_OUTPUT}version=${changed}\n`);
+    expect(keyOf('Linux', 'X64', changed)).not.toBe(keyOf('Linux', 'X64', current));
+  });
+
+  // Without a version the key would be the same for every Playwright release and restore an
+  // old browser build; the step stops instead (e4ab0b1).
+  it('a lock file without @playwright/test stops the step and writes nothing to GITHUB_OUTPUT', () => {
+    const lock = lockFile();
+    delete lock.packages[PACKAGE];
+    const { run, output } = readVersion(JSON.stringify(lock, null, 2));
+    expect(run.status, describeStepRun(run)).not.toBe(0);
+    expect(output).toBe(EARLIER_OUTPUT);
+  });
+
+  it.each([
+    ['without a version', {}],
+    ['with an empty version', { version: '' }],
+  ])(
+    '@playwright/test %s in the lock file: exit 1, exactly one ::error::, nothing in GITHUB_OUTPUT',
+    (_case, entry) => {
+      const lock = lockFile();
+      lock.packages[PACKAGE] = entry;
+      const { run, output } = readVersion(JSON.stringify(lock, null, 2));
+      expect(run.status, describeStepRun(run)).toBe(1);
+      expect(errorsIn(run.stdout), describeStepRun(run)).toEqual([
+        '::error::Playwright version not found in site/package-lock.json',
+      ]);
+      expect(output).toBe(EARLIER_OUTPUT);
+    },
+  );
+
+  it('the version in the key decides the browser build: @playwright/test, playwright and playwright-core agree in the lock file', () => {
+    const { packages } = lockFile();
+    const version = packages[PACKAGE]?.version;
+    for (const name of ['node_modules/playwright', 'node_modules/playwright-core']) {
+      expect(packages[name]?.version, `${name} in site/package-lock.json`).toBe(version);
+    }
+  });
+
+  it('the key is playwright-<runner OS>-<runner architecture>-<version>, each part changes it', () => {
+    expect(keyOf('Linux', 'X64', '1.65.1')).toBe('playwright-Linux-X64-1.65.1');
+    expect(keyOf('macOS', 'ARM64', '2.0.0')).toBe('playwright-macOS-ARM64-2.0.0');
+    const base = keyOf('Linux', 'X64', '1.65.1');
+    expect(keyOf('Windows', 'X64', '1.65.1')).not.toBe(base);
+    expect(keyOf('Linux', 'ARM64', '1.65.1')).not.toBe(base);
+    expect(keyOf('Linux', 'X64', '1.65.2')).not.toBe(base);
+  });
+
+  it('caches exactly ~/.cache/ms-playwright, where Playwright keeps its browsers, without restore-keys', () => {
+    const options = withOf(cacheStep(), 'cache');
+    expect(options['restore-keys'], 'restore-keys would restore the browsers of an older Playwright').toBeUndefined();
+    expect(Object.keys(options).sort()).toEqual(['key', 'path']);
+    expect(options.path).toBe('~/.cache/ms-playwright');
+    // Playwright's own location for the browsers unless PLAYWRIGHT_BROWSERS_PATH moves them.
+    expect(read('.github/workflows/ci-cd.yml')).not.toMatch(/PLAYWRIGHT_BROWSERS_PATH/);
+  });
+
+  it.each([
+    ['a cache hit', 'playwright install-deps chromium', 'true'],
+    ['a cache miss', 'playwright install --with-deps chromium', 'false'],
+    ['an empty cache output', 'playwright install --with-deps chromium', ''],
+  ])('on %s the install step runs only "npx %s"', (_case, command, cacheHit) => {
+    const { run, calls } = install(cacheHit);
+    expect(run.status, describeStepRun(run)).toBe(0);
+    expect(calls).toEqual([command]);
+  });
+
+  it.each(['true', 'false'])('a failing npx fails the install step (CACHE_HIT=%s)', (cacheHit) => {
+    const { run, calls } = install(cacheHit, 3);
+    expect(calls).toHaveLength(1);
+    expect(run.status, describeStepRun(run)).not.toBe(0);
   });
 });

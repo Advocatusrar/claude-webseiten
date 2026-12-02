@@ -1,4 +1,4 @@
-// Viewport widths of the browser tests of the start page hero (hero-funken, hero-funken-faecher, schriften-funken,
+// Viewport widths of the browser tests of the start page hero (hero-funken, hero-funken-faecher, ersatzschriften-funken,
 // hero-wortlaut and hero-schriftgroesse). They live here so that projekt-gleich.spec.ts checks every one of them: the tests that set
 // these widths run in one project only (see projekte.ts).
 import { VERDOPPELUNGEN, VERGROESSERUNGEN } from './schriftgroesse';

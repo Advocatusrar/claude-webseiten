@@ -13,6 +13,18 @@ const markiert = (tag: string) => new RegExp(`${tag}(?![\\w-])`);
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Shards in the CI (--shard=k/4): Playwright cuts the list of tests into equal counts, not durations. The list runs
+  // project by project (mobil-hell, then desktop-dunkel); within a project the files come in alphabetical order, but
+  // those with a worker fixture of their own (crawl.ts: email, ich-form, schriftgroesse-alle-seiten, seitenname; then
+  // sprachen.spec.ts) come after all the others. So the names of the long spark files decide how long each shard runs.
+  // To check the split: CI=1 E2E_BASE_URL=http://127.0.0.1:8080 npx playwright test --list --shard=k/4 (without
+  // E2E_BASE_URL server.spec.ts is skipped and drops out of the count, and the split differs from the CI).
+  // To estimate the run time: take the logs of the four shard jobs (gh api repos/<owner>/<repo>/actions/jobs/<id>/logs;
+  // the list reporter prints every test with its duration), sum the durations per shard and halve them (2 workers):
+  // that matched the test step of each shard within 6 % (two CI runs, 2 December 2026). The runners differ in speed,
+  // the long hero tests up to 1.9 times between two runs, so average two runs or measure locally with 2 workers against
+  // that same split (set the tests the CI skips, such as fonts it lacks, to 0); then assign the durations to the new
+  // order of the files and sum each block of a quarter of the tests.
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
