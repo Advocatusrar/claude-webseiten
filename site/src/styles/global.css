@@ -325,9 +325,9 @@ hr {
   }
 }
 
-/* Small screens: the four items as an even 2 × 2 grid instead of a lone item in a second row. Each item starts at
-   (almost) half a row and grows to fill it, so two share a row and an odd last one (the single "Basecamp" on English
-   pages) spans the whole row. An item never gets narrower than its longest word (the automatic minimum size of a flex
+/* Small screens: the items as an even grid of two per row instead of a lone item in a second row. Each item starts at
+   (almost) half a row and grows to fill it, so two share a row and an odd last one (if a language has an odd number of
+   items) spans the whole row. An item never gets narrower than its longest word (the automatic minimum size of a flex
    item), so with larger type (WCAG 1.4.4) a word that no longer fits into half a row moves the item onto a row of its
    own instead of being broken mid-word ("Vergleichst/est"). Only a single word wider than the whole row (max-width)
    is still broken by overflow-wrap rather than clipped (WCAG 1.4.10). No hyphens: auto, because hyphenation points
@@ -948,9 +948,10 @@ tr.aktiv th {
   margin-bottom: var(--space-1);
 }
 
-/* Slider, number field and unit in one row. If the row gets too narrow for a usable slider (5.5rem, two 44 px targets
-   at the default size, and it scales with larger type), number field and unit move together onto a second row
-   instead of overflowing the calculator. */
+/* Slider, number field and unit in one row. If the row gets too narrow for a usable slider, number field and unit move
+   together onto a second row instead of overflowing the calculator. The basis of 5.5rem is two 44 px targets at the
+   default size; the thumb itself does not grow with the type, but the basis does, so with larger type the slider moves
+   to its own row a little earlier than strictly needed and stays comfortably wide. */
 .regler-zeile {
   display: flex;
   flex-wrap: wrap;
