@@ -1,18 +1,20 @@
 // Guard for the tests that run in one project only (projekte.ts). The two projects differ only in the colour scheme
 // (light, dark) and the viewport (360 × 800, 1280 × 900); a test that sets the width itself sees the other project
 // only through the colour scheme and the height of the viewport. So this checks, for both start pages at every width,
-// type size and motion preference those tests use (and with forced colours where they use them): the hero laid out
-// light in a viewport 800 px high is the same as dark in one 900 px high. Same boxes, same computed styles (colours
-// set aside: they are what the colour scheme is for), and the same sparks at the same points of their flight. If the
-// colour scheme or the height ever changes the layout, this fails, and the tests in one project would have to run in
-// both again.
+// type size and motion preference those tests use (and with forced colours and with each forced font where they use
+// them): the hero laid out light in a viewport 800 px high is the same as dark in one 900 px high. Same boxes, same
+// computed styles (colours set aside: they are what the colour scheme is for), and the same sparks at the same points
+// of their flight. If the colour scheme or the height ever changes the layout, this fails, and the tests in one project
+// would have to run in both again.
 //
-// The specs for larger type on narrow screens (navigation, calculators, every page; their cases in schriftgroesse.ts)
-// set the height too (HOEHE), so in both projects they see the same viewport and differ only in the colour scheme. For
-// every page, type size and width of theirs, the whole page (body) is compared light and dark at that height, with
-// the motion preference of the projects (none set: no-preference). In the project those specs run in (SCHMAL_GROSS).
+// The specs for larger type on narrow screens (navigation, calculators, stacked tables, every page; their cases in
+// schriftgroesse.ts) set the height too (HOEHE), so in both projects they see the same viewport and differ only in the
+// colour scheme. For every page, type size and width of theirs, the whole page (body) is compared light and dark at
+// that height, with the motion preference of the projects (none set: no-preference). In the project those specs run in
+// (SCHMAL_GROSS).
 import { expect, test, type Browser, type BrowserContext, type ElementHandle, type Page } from '@playwright/test';
-import { ALLE_BREITEN, DESKTOP, FARBEN_STILL, GROSS_BREITEN } from './hero-breiten';
+import { ALLE_BREITEN, DESKTOP, DESKTOP_SCHRIFT, FARBEN_STILL, GROSS_BREITEN, MOBIL_KURZ } from './hero-breiten';
+import { aufHeroText, aufUeberschrift, RUECKFALL, schriftenDesTexts, WORTLAUT_SCHRIFTEN } from './hero-funken';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
 import {
@@ -38,12 +40,13 @@ import {
   SCHRIFTEN,
   seitenschrift,
   STAPEL,
+  TABELLEN,
   VERDOPPELUNGEN,
   VERGROESSERUNGEN,
   type Messfall,
   type Vergroesserung,
 } from './schriftgroesse';
-import { ALLE_SEITEN } from './seitenliste';
+import { ALLE_SEITEN, TABELLEN_SEITEN } from './seitenliste';
 
 type Bewegung = 'reduce' | 'no-preference';
 
@@ -158,6 +161,8 @@ type Fall = {
   hoehe?: number;
   /** Status of the page, 200 unless given. */
   status?: number;
+  /** Run on both sides after loading (and the larger type), before any comparison, such as forcing a font. */
+  nachLaden?: (page: Page) => Promise<unknown>;
   /**
    * States of the page, made one after the other on both sides after the comparison as loaded; in each the elements of
    * zustandWurzel are compared at every width of zustandBreiten (all of breiten unless given). zurueck, if given,
@@ -174,6 +179,8 @@ type Zustand = {
   zurueck?: (page: Page, ergebnis: unknown) => Promise<void>;
   /** The elements compared in this state, if not those of the case (zustandWurzel). */
   wurzel?: string;
+  /** The widths this state is compared at, if not those of the case (zustandBreiten, else breiten). */
+  breiten?: readonly number[];
 };
 
 /**
@@ -200,6 +207,7 @@ async function vergleichen(browser: Browser, baseURL: string | undefined, fall: 
       const antwort = await page.goto(fall.pfad);
       expect(antwort?.status(), `/${fall.pfad}`).toBe(fall.status ?? 200);
       await fall.groesser?.nachLaden?.(page);
+      await fall.nachLaden?.(page);
       await ausgelegt(page);
       // Control: the side is set up as intended.
       expect(
@@ -253,7 +261,7 @@ async function vergleichen(browser: Browser, baseURL: string | undefined, fall: 
       await breitenVergleichen(
         `${zustand.name}, `,
         zustand.wurzel ?? fall.zustandWurzel ?? wurzel,
-        fall.zustandBreiten ?? fall.breiten,
+        zustand.breiten ?? fall.zustandBreiten ?? fall.breiten,
       );
       const zurueck = zustand.zurueck;
       if (zurueck) await Promise.all(seiten.map((page, i) => zurueck(page, ergebnisse[i])));
@@ -267,6 +275,61 @@ const FASSUNGEN = [
   { name: 'German', sprache: 'de', pfad: STARTSEITEN.de },
   { name: 'English', sprache: 'en', pfad: STARTSEITEN.en },
 ] as const;
+
+/** A way the hero tests force a font: where, and the style they add after loading. */
+type Erzwungen = { wo: string; stil: (schrift: string) => string };
+
+const AUF_UEBERSCHRIFT: Erzwungen = { wo: 'on the heading', stil: aufUeberschrift };
+const AUF_HERO_TEXT: Erzwungen = { wo: 'on all text of the hero', stil: aufHeroText };
+
+/**
+ * Every font the hero tests force, with the widths and motion preferences they force it at, the same on both start
+ * pages: on the heading at MOBIL_KURZ, moving (each of RUECKFALL in hero-funken.spec.ts and
+ * ersatzschriften-funken.spec.ts, each of WORTLAUT_SCHRIFTEN in hero-wortlaut.spec.ts, which imports MOBIL_KURZ as
+ * MOBIL; the widths of its words in each font of RUECKFALL, measured there on hidden probes in the heading at 360 px,
+ * depend on nothing but the font and the styles of the heading, compared here at that width), and on all text of the
+ * hero at DESKTOP_SCHRIFT, moving and still (each of RUECKFALL in ersatzschriften-funken.spec.ts).
+ */
+const ERZWUNGENE_SCHRIFTEN = [...new Set([...RUECKFALL, ...WORTLAUT_SCHRIFTEN])].map((schrift) => ({
+  schrift,
+  teile: (bewegung: Bewegung) =>
+    [
+      { art: AUF_UEBERSCHRIFT, breiten: bewegung === 'no-preference' ? MOBIL_KURZ : [] },
+      { art: AUF_HERO_TEXT, breiten: RUECKFALL.includes(schrift) ? DESKTOP_SCHRIFT : [] },
+    ].filter((t) => t.breiten.length > 0),
+}));
+
+/** Forces the font in the way given and waits for the layout. */
+async function erzwingen(page: Page, art: Erzwungen, schrift: string): Promise<void> {
+  await page.addStyleTag({ content: art.stil(schrift) });
+  await ausgelegt(page);
+}
+
+/**
+ * The fonts a hidden probe with all text of the hero is drawn with when set in the font alone (DevTools protocol); the
+ * font is installed if they are all faces of it, such as "DejaVu Sans (DejaVuSans-Bold)". The hero tests skip where
+ * the text they force the font on is drawn in another one. The probe is set with an inline !important style, so no
+ * style of the page reaches it: a style that kept one side from the font would show in the comparison, not hide
+ * behind a skip.
+ */
+async function installiert(page: Page, schrift: string): Promise<{ ja: boolean; namen: string[] }> {
+  await page.evaluate((schrift) => {
+    const probe = document.createElement('span');
+    probe.id = 'schriftprobe';
+    const hero = document.querySelector('.hero-inhalt');
+    if (!hero) throw new Error('no .hero-inhalt on the page');
+    probe.textContent = hero.textContent;
+    probe.style.cssText = 'position: absolute; top: 0; left: 0; visibility: hidden';
+    probe.style.setProperty('font-family', `'${schrift}'`, 'important');
+    document.body.append(probe);
+  }, schrift);
+  try {
+    const namen = await schriftenDesTexts(page, ['#schriftprobe']);
+    return { ja: namen.length > 0 && namen.every((n) => n.startsWith(`${schrift} (`)), namen };
+  } finally {
+    await page.locator('#schriftprobe').evaluate((el) => el.remove());
+  }
+}
 
 // Each start page in the project its own checks run in (projekte.ts); the comparison itself sets both sides.
 for (const f of FASSUNGEN) {
@@ -294,43 +357,79 @@ for (const f of FASSUNGEN) {
           const breiten = [...new Set([...DESKTOP, ...FARBEN_STILL])].sort((a, b) => a - b);
           await vergleichen(browser, baseURL, { pfad: f.pfad, bewegung, breiten, farben: 'active' }, '.hero');
         });
+
+        // Each font where the hero tests force it, in their order: first on the heading, then on all text of the hero
+        // (forcing the same font on the heading again changes nothing). Skipped where the font is not installed, as the
+        // hero tests are (installiert): there both sides draw the font of the page, which the comparisons above cover.
+        for (const { schrift, teile } of ERZWUNGENE_SCHRIFTEN) {
+          const [zuerst, ...danach] = teile(bewegung);
+          if (!zuerst) continue;
+          const wo = [zuerst, ...danach].map((t) => t.art.wo).join(', then ');
+          test(`with ${schrift} forced ${wo} (${bewegung})`, async ({ browser, baseURL }) => {
+            await vergleichen(
+              browser,
+              baseURL,
+              {
+                pfad: f.pfad,
+                bewegung,
+                breiten: [...zuerst.breiten],
+                nachLaden: async (page) => {
+                  const { ja, namen } = await installiert(page, schrift);
+                  test.skip(!ja, `${schrift} is not installed (drawn with ${namen.join(', ') || 'nothing'})`);
+                  await erzwingen(page, zuerst.art, schrift);
+                },
+                zustaende: danach.map((t) => ({
+                  name: `${schrift} ${t.art.wo}`,
+                  herstellen: (page) => erzwingen(page, t.art, schrift),
+                  breiten: t.breiten,
+                })),
+              },
+              '.hero',
+            );
+          });
+        }
       }
     },
   );
 }
 
 /**
- * The states rechner-schriftgroesse.spec.ts checks the calculators in, in its order, and the widths it checks them at:
- * with SCHRIFTEN on the German comparison page the long unit (then the units as they were), the sliders at the ends for
- * the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with VERDOPPELUNGEN on both
- * comparison pages the widest values, the longest texts and the long unit, at RECHNER.doppelt, and before them the page
- * as loaded with BREITE_SCHRIFT as the page font (checked there on page loads of their own), in which the stacked tables
- * (STAPEL) are compared, then the page font as it was. None on other pages and in the checks of the mark alone
- * (MARKIERUNG), which look at the page as loaded only.
+ * The states the specs for larger type check a page in after loading, in their order, and the widths they check them
+ * at. On every page with stacked tables (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded with BREITE_SCHRIFT
+ * as the page font (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL)
+ * are compared at TABELLEN.breiten, then the page font as it was. The states rechner-schriftgroesse.spec.ts checks the
+ * calculators in: with SCHRIFTEN on the German comparison page the long unit (then the units as they were), the sliders
+ * at the ends for the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with
+ * VERDOPPELUNGEN on both comparison pages, after the forced font, the widest values, the longest texts and the long
+ * unit, at RECHNER.doppelt. None on other pages and in the checks of the mark alone (MARKIERUNG), which look at the
+ * page as loaded only.
  */
-function rechnerZustaende(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBreiten'> {
+function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBreiten'> {
   const seite = VERGLEICHSSEITEN.find((s) => s.pfad === fall.pfad);
-  if (!seite) return {};
   if (VERDOPPELUNGEN.includes(fall.schrift)) {
-    return {
-      zustaende: [
-        {
-          name: `the stacked tables with ${BREITE_SCHRIFT} as the page font`,
-          herstellen: (page) => seitenschrift(page, BREITE_SCHRIFT),
-          zurueck: async (_page, stil) => {
-            await (stil as ElementHandle<HTMLStyleElement>).evaluate((el) => el.remove());
-          },
-          wurzel: STAPEL,
+    const zustaende: Zustand[] = [];
+    if (TABELLEN_SEITEN.includes(fall.pfad)) {
+      zustaende.push({
+        name: `the stacked tables with ${BREITE_SCHRIFT} as the page font`,
+        herstellen: (page) => seitenschrift(page, BREITE_SCHRIFT),
+        zurueck: async (_page, stil) => {
+          await (stil as ElementHandle<HTMLStyleElement>).evaluate((el) => el.remove());
         },
+        wurzel: STAPEL,
+        breiten: TABELLEN.breiten,
+      });
+    }
+    if (seite) {
+      zustaende.push(
         {
           name: 'with the widest value of its slider in every number field',
           herstellen: async (page) => breitesteWerte(page, await feldPlatz(page, feldWerte(seite.sprache))),
         },
         { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
         { name: LANGE_EINHEIT_UEBERALL, herstellen: langeEinheit },
-      ],
-      zustandBreiten: RECHNER.doppelt,
-    };
+      );
+    }
+    return zustaende.length > 0 ? { zustaende, zustandBreiten: RECHNER.doppelt } : {};
   }
   if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return {};
   return {
@@ -350,9 +449,12 @@ function rechnerZustaende(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBrei
 
 // The specs for larger type on narrow screens: every page they load, with each type size at all its widths; on the
 // comparison pages also the calculators (both boxes, [data-rechner]) in every state the calculator checks use, at the
-// widths they use it, and the stacked tables with a forced font (rechnerZustaende). Where that font is not installed,
-// both sides fall back to the same font, so the comparison still holds and is not skipped.
-for (const fall of messfaelle(ALLE_SEITEN.map((s) => s.pfad))) {
+// widths they use it, and on every page with stacked tables those tables with a forced font (zustaendeDerSeite). Where
+// that font is not installed, both sides fall back to the same font, so the comparison still holds and is not skipped.
+for (const fall of messfaelle(
+  ALLE_SEITEN.map((s) => s.pfad),
+  TABELLEN_SEITEN,
+)) {
   const seite = ALLE_SEITEN.find((s) => s.pfad === fall.pfad);
   if (!seite) throw new Error(`/${fall.pfad}: a page of the specs for larger type that seitenliste.ts does not list`);
   test.describe(`/${fall.pfad}: the colour scheme changes nothing but colours`, SCHMAL_GROSS, () => {
@@ -370,7 +472,7 @@ for (const fall of messfaelle(ALLE_SEITEN.map((s) => s.pfad))) {
           groesser: fall.schrift,
           hoehe: HOEHE,
           status: seite.status,
-          ...rechnerZustaende(fall),
+          ...zustaendeDerSeite(fall),
           zustandWurzel: '[data-rechner]',
         },
         'body',

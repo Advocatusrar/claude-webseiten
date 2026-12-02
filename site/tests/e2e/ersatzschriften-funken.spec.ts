@@ -14,6 +14,7 @@
 import { expect, test } from '@playwright/test';
 import { DESKTOP_SCHRIFT, MOBIL_KURZ } from './hero-breiten';
 import {
+  aufHeroText,
   breitMitKnopf,
   englisch,
   fliegen,
@@ -39,9 +40,7 @@ test.describe('Hero sparks on wide screens with each fallback font forced on the
         for (const breite of DESKTOP_SCHRIFT) {
           await test.step(`${breite} px width`, async () => {
             await startseite(page, bewegung, breite);
-            await page.addStyleTag({
-              content: `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`,
-            });
+            await page.addStyleTag({ content: aufHeroText(schrift) });
             await page.evaluate(async () => {
               await document.fonts.ready;
               document.body.getBoundingClientRect();
@@ -108,9 +107,7 @@ test.describe(
             await test.step(`${breite} px width`, async () => {
               await englisch(page, bewegung, breite);
               await englischerKnopf(page);
-              await page.addStyleTag({
-                content: `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`,
-              });
+              await page.addStyleTag({ content: aufHeroText(schrift) });
               await page.evaluate(async () => {
                 await document.fonts.ready;
                 document.body.getBoundingClientRect();

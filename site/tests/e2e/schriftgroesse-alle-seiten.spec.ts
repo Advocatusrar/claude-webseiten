@@ -10,7 +10,8 @@
 // One test per page and type size, so the time grows with the number of pages in small steps that the shards of the
 // CI share. The pages come from the source (seitenliste.ts), so new pages and articles are checked without a list to
 // keep; the first test checks against the crawler (crawl.ts: every sitemap page in both languages, every other page
-// the site links to and the 404 page) that they are exactly the pages the site delivers.
+// the site links to and the 404 page) that they are exactly the pages the site delivers. The second does the same for
+// the pages with stacked tables (TABELLEN_SEITEN), which tabellen-schriftgroesse.spec.ts checks at twice the size.
 //
 // Not checked on purpose: breaks in the middle of a word. Long compounds in running text, such as
 // "Datenverarbeitungsvereinbarung", have to break at 320 px with large type, and hyphenation depends on dictionaries the
@@ -23,7 +24,7 @@ import { htmlSeiten, test } from './crawl';
 import { ohneBasisPfad, spracheAusPfad } from './hilfen';
 import { SCHMAL_GROSS } from './projekte';
 import { BREITEN_ALLE_SEITEN, laden, SCHRIFTEN } from './schriftgroesse';
-import { ALLE_SEITEN } from './seitenliste';
+import { ALLE_SEITEN, TABELLEN_SEITEN } from './seitenliste';
 import { seitenlage } from './ueberlauf';
 
 const nachPfad = <T extends { pfad: string }>(a: T, b: T) => (a.pfad < b.pfad ? -1 : a.pfad > b.pfad ? 1 : 0);
@@ -50,6 +51,30 @@ test(
     expect(crawl.sitemap.length, 'sitemap pages').toBeGreaterThan(5);
     expect(pfade.has(ohneBasis(crawl.unbekannt)), '404 page checked').toBe(true);
     expect([...new Set([...pfade].map((p) => spracheAusPfad(p)))].sort(), 'languages checked').toEqual(['de', 'en']);
+  },
+);
+
+/** An element with both classes of a stacked table area (STAPEL in schriftgroesse.ts) in delivered HTML. */
+function hatStapel(html: string): boolean {
+  return [...html.matchAll(/<[a-z][^>]*?\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].some((m) => {
+    const klassen = (m[1] ?? m[2]).split(/\s+/);
+    return klassen.includes('tabelle-scroll') && klassen.includes('tabelle-stapel');
+  });
+}
+
+test(
+  'the pages with stacked tables found in src/ are exactly the HTML pages the site delivers with stacked tables',
+  SCHMAL_GROSS,
+  async ({ crawl, baseURL }) => {
+    const geliefert = htmlSeiten(crawl)
+      .filter((a) => hatStapel(a.text ?? ''))
+      .map((a) => ohneBasisPfad(a.url, baseURL!))
+      .sort();
+    expect([...TABELLEN_SEITEN], 'pages with stacked tables from src/ (seitenliste.ts) and from the crawler').toEqual(
+      geliefert,
+    );
+    // Control: the stacked tables of the calculators are found in the delivered HTML.
+    expect(geliefert, 'pages with stacked tables from the crawler').toContain('vergleichstest/');
   },
 );
 
