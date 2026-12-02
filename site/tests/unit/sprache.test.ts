@@ -158,6 +158,7 @@ describe('seitenpaar', () => {
   const impressum = { de: 'impressum/', en: 'en/legal-notice/' };
   const datenschutz = { de: 'datenschutz/', en: 'en/privacy/' };
   const kontakt = { de: 'kontakt/', en: 'en/contact/' };
+  const vergleich = { de: 'vergleichstest/', en: 'en/comparison/' };
 
   it.each([
     ['', start],
@@ -175,6 +176,10 @@ describe('seitenpaar', () => {
     ['en/privacy/#hosting', datenschutz],
     ['kontakt/', kontakt],
     ['en/contact/', kontakt],
+    ['vergleichstest/', vergleich],
+    ['vergleichstest/#rechner', vergleich],
+    ['en/comparison/', vergleich],
+    ['en/comparison/#calculators', vergleich],
     ['#inhalt', start],
   ])('%j belongs to %j', (pfad, erwartet) => {
     expect(seitenpaar(pfad)).toEqual(erwartet);
@@ -182,15 +187,12 @@ describe('seitenpaar', () => {
 
   it.each([
     // published in German only
-    'vergleichstest/',
-    'vergleichstest/#rechner',
     'blog/',
     'llms.txt',
     // unknown paths, sub-paths and paths that only resemble a page
     'gibt-es-nicht/',
     'impressum/unterseite/',
     'en/legal-notice/x/',
-    'en/comparison/',
     'en/en/',
     'english/',
     'blog/zielgruppe/outdoor/',
@@ -222,7 +224,7 @@ describe('gegenstuecke', () => {
     ['en/legal-notice/', [{ sprache: 'de', pfad: 'impressum/' }]],
     ['en/privacy', [{ sprache: 'de', pfad: 'datenschutz/' }]],
     ['kontakt/', [{ sprache: 'en', pfad: 'en/contact/' }]],
-    ['vergleichstest/#rechner', []],
+    ['vergleichstest/#rechner', [{ sprache: 'en', pfad: 'en/comparison/' }]],
     ['gibt-es-nicht/', []],
     ['en/contact/', [{ sprache: 'de', pfad: 'kontakt/' }]],
   ])('of %j is %j', (pfad, erwartet) => {
@@ -255,13 +257,13 @@ describe('fehltInSprache', () => {
     'en/contact/',
     'en/contact',
     '/en/contact/',
+    'en/comparison/',
+    'en/comparison/#calculators',
   ])('%j is not missing', (pfad) => {
     expect(fehltInSprache(pfad)).toBe(false);
   });
 
   it.each([
-    'en/comparison/',
-    'en/comparison/#calculators',
     'en/blog/',
     'en/blog/audience/beginners/',
     'en/llms.txt',

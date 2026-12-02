@@ -82,7 +82,7 @@ const ENGLISCH: Fassung = {
   alt: [/independently\s+explained/i, /independent\s+source\s+of\s+information/i, /strikers\s+and\s+accessories/i],
   kicker: /Independent\.\s*No\s+advertising\.\s*With\s+sources\./i,
   breitestesWort: 'compare,',
-  kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead'],
+  kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
   stimme: {
     fremd: /(?<![\p{L}])(?:we|us|our|ours|ourselves)(?![\p{L}])/iu,
     ich: /(?<![\p{L}])I(?![\p{L}])/u,
@@ -362,18 +362,14 @@ test.describe('German start page hero: buttons', () => {
 });
 
 test.describe('English start page hero: buttons', () => {
-  test('there are none, as long as neither page the German buttons lead to is translated', async ({ page }) => {
-    // Control: a translated page links its English version (hreflang), as the German start page does.
-    await startseite(page, DEUTSCH);
-    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
-    for (const pfad of ['vergleichstest/', 'blog/']) {
-      const antwort = await page.goto(pfad);
-      expect(antwort?.status(), `/${pfad}`).toBe(200);
-      await expect(page.locator('link[rel="alternate"][hreflang="en"]'), `English version of /${pfad}`).toHaveCount(0);
-    }
+  test('links the translated comparison and omits the untranslated blog', async ({ page }) => {
     await startseite(page, ENGLISCH);
-    await expect(page.locator('.hero .hero-knoepfe')).toHaveCount(0);
-    await expect(page.locator('.hero a')).toHaveCount(0);
+    const buttons = page.locator('.hero .hero-knoepfe > a');
+    await expect(buttons).toHaveCount(1);
+    await expect(buttons.first()).toHaveText('See the comparison');
+    await expect(buttons.first()).toHaveAttribute('href', /\/en\/comparison\/$/);
+    await expect(buttons.first()).toHaveAttribute('class', 'knopf');
+    await expect(page.locator('.hero a[href*="blog"]')).toHaveCount(0);
   });
 });
 

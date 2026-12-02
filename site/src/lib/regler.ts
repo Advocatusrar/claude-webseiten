@@ -17,7 +17,11 @@ export function leseZahl(text: string): number {
  * limited to the allowed range or rounded to the step; the field gets aria-invalid
  * while its text is not used. Returns a getter for the current value of a slider.
  */
-export function verbindeRegler(root: HTMLElement, beiAenderung: () => void): (name: string) => number {
+export function verbindeRegler(
+  root: HTMLElement,
+  beiAenderung: () => void,
+  sprache: 'de' | 'en' = 'de',
+): (name: string) => number {
   const regler = new Map<string, HTMLInputElement>();
 
   root.querySelectorAll<HTMLInputElement>('input[type="range"][data-regler]').forEach((range) => {
@@ -29,8 +33,12 @@ export function verbindeRegler(root: HTMLElement, beiAenderung: () => void): (na
     const min = Number(range.min);
     const max = Number(range.max);
     const step = Number(range.step) || 1;
-    const text = (n: number) => mitEinheit(n, einheit);
-    const bereich = `Erlaubt sind ${text(min)} bis ${text(max)}.`;
+    const text = (n: number) =>
+      sprache === 'en'
+        ? `${new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(n)}${einheit ? ` ${einheit}` : ''}`
+        : mitEinheit(n, einheit);
+    const bereich =
+      sprache === 'en' ? `Allowed range: ${text(min)} to ${text(max)}.` : `Erlaubt sind ${text(min)} bis ${text(max)}.`;
 
     const aktuell = () => Number(range.value);
     const setzeValuetext = () => range.setAttribute('aria-valuetext', text(aktuell()));
@@ -43,7 +51,7 @@ export function verbindeRegler(root: HTMLElement, beiAenderung: () => void): (na
     }
 
     range.addEventListener('input', () => {
-      if (zahlFeld) zahlFeld.value = zahlEingabe(aktuell());
+      if (zahlFeld) zahlFeld.value = sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell());
       melde('', false);
       setzeValuetext();
       beiAenderung();
@@ -55,21 +63,38 @@ export function verbindeRegler(root: HTMLElement, beiAenderung: () => void): (na
     // While typing: use valid values at once (snapped to the step), explain the rest.
     zahlFeld.addEventListener('input', () => {
       if (zahlFeld.value.trim() === '') {
-        melde(`Bitte eine Zahl eingeben. ${bereich}`, true);
+        melde(sprache === 'en' ? `Please enter a number. ${bereich}` : `Bitte eine Zahl eingeben. ${bereich}`, true);
         return;
       }
       const n = leseZahl(zahlFeld.value);
       if (!Number.isFinite(n)) {
-        melde(`Keine gültige Zahl. ${bereich} Gerechnet wird weiter mit ${text(aktuell())}.`, true);
+        melde(
+          sprache === 'en'
+            ? `Invalid number. ${bereich} Calculations continue with ${text(aktuell())}.`
+            : `Keine gültige Zahl. ${bereich} Gerechnet wird weiter mit ${text(aktuell())}.`,
+          true,
+        );
         return;
       }
       if (n < min || n > max) {
-        melde(`Außerhalb des Bereichs. ${bereich} Gerechnet wird weiter mit ${text(aktuell())}.`, true);
+        melde(
+          sprache === 'en'
+            ? `Outside the range. ${bereich} Calculations continue with ${text(aktuell())}.`
+            : `Außerhalb des Bereichs. ${bereich} Gerechnet wird weiter mit ${text(aktuell())}.`,
+          true,
+        );
         return;
       }
       range.value = String(n);
       const gerastet = aktuell();
-      melde(gerastet !== n ? `Gerechnet wird mit ${text(gerastet)} (Schrittweite ${zahlFlexibel(step)}).` : '', false);
+      melde(
+        gerastet !== n
+          ? sprache === 'en'
+            ? `Calculating with ${text(gerastet)} (step ${text(step)}).`
+            : `Gerechnet wird mit ${text(gerastet)} (Schrittweite ${zahlFlexibel(step)}).`
+          : '',
+        false,
+      );
       setzeValuetext();
       beiAenderung();
     });
@@ -79,21 +104,32 @@ export function verbindeRegler(root: HTMLElement, beiAenderung: () => void): (na
       const n = leseZahl(zahlFeld.value);
       let meldung = '';
       if (!Number.isFinite(n)) {
-        meldung = `Keine gültige Zahl, zurückgesetzt auf ${text(aktuell())}.`;
+        meldung =
+          sprache === 'en'
+            ? `Invalid number, reset to ${text(aktuell())}.`
+            : `Keine gültige Zahl, zurückgesetzt auf ${text(aktuell())}.`;
       } else {
         const begrenzt = Math.min(max, Math.max(min, n));
         range.value = String(begrenzt);
-        if (begrenzt !== n) meldung = `Auf ${text(aktuell())} begrenzt. ${bereich}`;
-        else if (aktuell() !== n) meldung = `Auf ${text(aktuell())} gerundet (Schrittweite ${zahlFlexibel(step)}).`;
+        if (begrenzt !== n)
+          meldung =
+            sprache === 'en'
+              ? `Limited to ${text(aktuell())}. ${bereich}`
+              : `Auf ${text(aktuell())} begrenzt. ${bereich}`;
+        else if (aktuell() !== n)
+          meldung =
+            sprache === 'en'
+              ? `Rounded to ${text(aktuell())} (step ${text(step)}).`
+              : `Auf ${text(aktuell())} gerundet (Schrittweite ${zahlFlexibel(step)}).`;
       }
-      zahlFeld.value = zahlEingabe(aktuell());
+      zahlFeld.value = sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell());
       melde(meldung, false);
       setzeValuetext();
       beiAenderung();
     });
 
     // Keep both fields equal if the browser restored form state (back button).
-    zahlFeld.value = zahlEingabe(aktuell());
+    zahlFeld.value = sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell());
   });
 
   return (name: string) => Number(regler.get(name)?.value ?? Number.NaN);
