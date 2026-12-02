@@ -91,6 +91,10 @@ jobs:
           outputs: type=docker,dest=${{ env.IMAGE_TAR }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Always rebuild the nginx stage so its apk upgrade fetches today's Alpine fixes; a cached
+          # layer kept OpenSSL 3.5.9 after Alpine shipped 3.5.10 and turned the security scan red.
+          # The build stage (npm ci, astro build) still comes from the cache.
+          no-cache-filters: runtime
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: website-image
