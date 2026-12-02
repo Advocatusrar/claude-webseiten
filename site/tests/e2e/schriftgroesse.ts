@@ -159,8 +159,7 @@ export const NAVIGATION = {
  * The calculator checks (rechner-schriftgroesse.spec.ts): the German comparison page with SCHRIFTEN at every width of
  * breiten, and both comparison pages with VERDOPPELUNGEN at every width of doppelt. On a wide screen (breit) the mark
  * of the current row in the age table also keeps to one line. The mark alone where those checks load no page:
- * MARKIERUNG. The stacked tables (STAPEL) of both comparison pages with VERDOPPELUNGEN at every width of doppelt also
- * with BREITE_SCHRIFT as the page font, one page load per page and type size.
+ * MARKIERUNG. The stacked tables of every page: TABELLEN.
  */
 export const RECHNER = {
   seiten: { de: 'vergleichstest/', en: 'en/comparison/' },
@@ -168,6 +167,15 @@ export const RECHNER = {
   doppelt: [320, 360],
   breit: 1280,
 } as const;
+
+/**
+ * The checks of the stacked tables (STAPEL) of every page that has some (tabellen-schriftgroesse.spec.ts; the pages
+ * come from seitenliste.ts), with VERDOPPELUNGEN at every width of breiten (those of the calculator checks at twice the
+ * size): with BREITE_SCHRIFT as the page font on every such page, and with the page font on every such page but the
+ * comparison pages (RECHNER.seiten), whose stacked tables the calculator checks check with VERDOPPELUNGEN at these
+ * widths. One page load per page, type size and font.
+ */
+export const TABELLEN = { breiten: RECHNER.doppelt } as const;
 
 /** A page loaded with one type size at some widths by the specs above. */
 export type Messfall = { pfad: string; schrift: Vergroesserung; breiten: number[] };
@@ -186,9 +194,10 @@ export const MARKIERUNG: Messfall[] = [
 
 /**
  * Every page, type size and width the specs above load, one entry per page and type size with all its widths in
- * ascending order. alleSeiten are the pages of the check of every page (seitenliste.ts).
+ * ascending order. alleSeiten are the pages of the check of every page, tabellenSeiten those with stacked tables
+ * (both from seitenliste.ts).
  */
-export function messfaelle(alleSeiten: string[]): Messfall[] {
+export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readonly string[]): Messfall[] {
   const faelle = new Map<string, Messfall>();
   const dazu = (pfad: string, schrift: Vergroesserung, breiten: readonly number[]) => {
     const schluessel = `${pfad} ${schrift.name}`;
@@ -205,5 +214,6 @@ export function messfaelle(alleSeiten: string[]): Messfall[] {
   for (const s of SCHRIFTEN) dazu(RECHNER.seiten.de, s, RECHNER.breiten);
   for (const pfad of Object.values(RECHNER.seiten)) for (const v of VERDOPPELUNGEN) dazu(pfad, v, RECHNER.doppelt);
   for (const f of MARKIERUNG) dazu(f.pfad, f.schrift, f.breiten);
+  for (const pfad of tabellenSeiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, TABELLEN.breiten);
   return [...faelle.values()];
 }

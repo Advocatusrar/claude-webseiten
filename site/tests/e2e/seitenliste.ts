@@ -7,6 +7,14 @@
 // the loading with an error; schriftgroesse-alle-seiten.spec.ts checks against the crawler that the list holds exactly
 // the HTML pages the site delivers, with their status. Nothing is written out, so a new article or page is in the list
 // as soon as it is in src/.
+//
+// The same way, each page is marked if it has stacked tables (tabellen, TABELLEN_SEITEN): its source file, every file
+// it imports from src/ (.astro, .md, .mdx; again for those), and for an article its Markdown file. Stacked tables come
+// from the markup of a page or component (the class tabelle-stapel in a class attribute outside the frontmatter: the
+// calculators, the comparison table) and from Markdown tables, which Ueberschriften.astro turns into stacked ones
+// (site/CLAUDE.md, Technik; its own class attribute stands in its frontmatter and does not count); a table in Markdown
+// is found by its delimiter row ("| --- | --- |"). schriftgroesse-alle-seiten.spec.ts checks against the crawler that
+// these are exactly the pages the site delivers with stacked tables.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +28,8 @@ export type Listenseite = {
   /** Status the server answers with: 404 for the 404 page under an unknown path. */
   status: 200 | 404;
   sprache: Sprache;
+  /** Whether the page has stacked tables (.tabelle-stapel), from its source. */
+  tabellen: boolean;
 };
 
 const SEITEN_ORDNER = new URL('../../src/pages/', import.meta.url);
@@ -34,44 +44,95 @@ function dateien(ordner: URL): string[] {
     .sort();
 }
 
+/** The frontmatter of an .astro, .md or .mdx file (between the fences "---" at its start) and the rest of it. */
+function teile(text: string): { kopf: string | undefined; rumpf: string } {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
+  return m ? { kopf: m[1], rumpf: text.slice(m[0].length) } : { kopf: undefined, rumpf: text };
+}
+
 /**
- * Ids of the published articles, as the content collection gives them (src/content.config.ts: every .md file whose
- * name does not start with "_", the path without extension) and blog/[...slug].astro builds them (draft not true).
+ * Ids of the published articles with their files, as the content collection gives them (src/content.config.ts: every
+ * .md file whose name does not start with "_", the path without extension) and blog/[...slug].astro builds them (draft
+ * not true).
  */
-function artikel(): string[] {
+function artikel(): { id: string; datei: URL }[] {
   return dateien(BLOG_ORDNER)
     .filter((p) => p.endsWith('.md') && !p.split('/').at(-1)!.startsWith('_'))
     .filter((p) => {
-      const kopf = readFileSync(new URL(p, BLOG_ORDNER), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
+      const { kopf } = teile(readFileSync(new URL(p, BLOG_ORDNER), 'utf8'));
       if (kopf === undefined) throw new Error(`src/content/blog/${p}: no frontmatter`);
       return !/^draft:\s*true\b/m.test(kopf);
     })
-    .map((p) => p.replace(/\.md$/, '').toLowerCase());
+    .map((p) => ({ id: p.replace(/\.md$/, '').toLowerCase(), datei: new URL(p, BLOG_ORDNER) }));
 }
 
+/** A page of a dynamic route, with the file its content comes from, if it has one of its own. */
+type Dynamisch = { pfad: string; inhalt?: URL };
+
 /** The pages of each dynamic route. A route not listed here stops the loading. */
-const DYNAMISCH: Record<string, () => string[]> = {
-  'blog/[...slug].astro': () => artikel().map((id) => `blog/${id}/`),
-  'blog/zielgruppe/[zielgruppe].astro': () => ZIELGRUPPEN_IDS.map((z) => `blog/zielgruppe/${z}/`),
+const DYNAMISCH: Record<string, () => Dynamisch[]> = {
+  'blog/[...slug].astro': () => artikel().map(({ id, datei }) => ({ pfad: `blog/${id}/`, inhalt: datei })),
+  'blog/zielgruppe/[zielgruppe].astro': () => ZIELGRUPPEN_IDS.map((z) => ({ pfad: `blog/zielgruppe/${z}/` })),
 };
+
+/** Imports of local files ("./", "../"), whatever is imported from them. */
+const IMPORT = /^\s*import\s+(?:[^'"]*?\s+from\s+)?['"](\.\.?\/[^'"]+)['"]/gm;
+/** Files whose imports are followed and whose content may make stacked tables. */
+const QUELLE = /\.(?:astro|md|mdx)$/;
+/**
+ * A delimiter row of a Markdown table, the line below its header row: cells of hyphens, maybe with colons, and pipes.
+ */
+const TRENNZEILE = /^ {0,3}(?=[^\n]*\|)\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/m;
+/** A fenced code block in Markdown, whose content is no table. */
+const CODEBLOCK = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm;
+/** The class tabelle-stapel in the markup (class="…" or class:list={…}), not in a style sheet or the frontmatter. */
+const STAPEL_KLASSE = /\bclass(?::list)?\s*=\s*(?:"[^"]*|'[^']*|\{[^}]*)(?<![\w-])tabelle-stapel(?![\w-])/;
+
+/** Whether a file of the source makes stacked tables itself (not through the files it imports). */
+function machtTabellen(datei: URL): boolean {
+  const { rumpf } = teile(readFileSync(datei, 'utf8'));
+  if (/\.mdx?$/.test(datei.pathname)) return TRENNZEILE.test(rumpf.replace(CODEBLOCK, ''));
+  return STAPEL_KLASSE.test(rumpf);
+}
+
+const tabellenJeDatei = new Map<string, boolean>();
+
+/** Whether a file of the source or one it imports, directly or not, makes stacked tables. */
+function mitTabellen(datei: URL, unterwegs = new Set<string>()): boolean {
+  const bekannt = tabellenJeDatei.get(datei.href);
+  if (bekannt !== undefined) return bekannt;
+  if (unterwegs.has(datei.href)) return false;
+  unterwegs.add(datei.href);
+  const { kopf, rumpf } = teile(readFileSync(datei, 'utf8'));
+  // Imports stand in the frontmatter of an .astro file and in the text of an .mdx file.
+  const importe = [...`${kopf ?? ''}\n${datei.pathname.endsWith('.mdx') ? rumpf : ''}`.matchAll(IMPORT)]
+    .map((m) => new URL(m[1], datei))
+    .filter((u) => QUELLE.test(u.pathname));
+  const ergebnis = machtTabellen(datei) || importe.some((u) => mitTabellen(u, unterwegs));
+  tabellenJeDatei.set(datei.href, ergebnis);
+  return ergebnis;
+}
 
 /** Files of src/pages that give an HTML page; the others are endpoints (llms.txt.ts, rss.xml.ts, blog/[slug].md.ts). */
 const SEITE = /\.(?:astro|md|mdx|html)$/;
 
 function seitenAusQuelltext(): Listenseite[] {
-  const pfade: { pfad: string; status: 200 | 404 }[] = [];
+  const pfade: { pfad: string; status: 200 | 404; tabellen: boolean }[] = [];
   for (const datei of dateien(SEITEN_ORDNER).filter((p) => SEITE.test(p))) {
+    const tabellen = mitTabellen(new URL(datei, SEITEN_ORDNER));
     if (datei.includes('[')) {
       const route = DYNAMISCH[datei];
       if (!route) {
         throw new Error(`src/pages/${datei}: a route seitenliste.ts does not know; add how its pages come about there`);
       }
-      for (const pfad of route()) pfade.push({ pfad, status: 200 });
+      for (const { pfad, inhalt } of route()) {
+        pfade.push({ pfad, status: 200, tabellen: tabellen || (inhalt !== undefined && mitTabellen(inhalt)) });
+      }
     } else if (datei === '404.astro') {
-      pfade.push({ pfad: UNBEKANNT, status: 404 });
+      pfade.push({ pfad: UNBEKANNT, status: 404, tabellen });
     } else {
       const ohne = datei.replace(SEITE, '').replace(/(?:^|\/)index$/, '');
-      pfade.push({ pfad: ohne ? `${ohne}/` : '', status: 200 });
+      pfade.push({ pfad: ohne ? `${ohne}/` : '', status: 200, tabellen });
     }
   }
   return pfade
@@ -81,3 +142,6 @@ function seitenAusQuelltext(): Listenseite[] {
 
 /** Every HTML page the site delivers, sorted by path. */
 export const ALLE_SEITEN: readonly Listenseite[] = seitenAusQuelltext();
+
+/** Paths of the pages with stacked tables, sorted. */
+export const TABELLEN_SEITEN: readonly string[] = ALLE_SEITEN.filter((s) => s.tabellen).map((s) => s.pfad);

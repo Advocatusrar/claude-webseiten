@@ -36,7 +36,7 @@ export async function startseite(
   await groesser?.einstellen(page);
   await page.goto(pfad);
   await groesser?.nachLaden?.(page);
-  if (schrift !== undefined) await page.addStyleTag({ content: `.hero-titel { font-family: '${schrift}' }` });
+  if (schrift !== undefined) await page.addStyleTag({ content: aufUeberschrift(schrift) });
   await expect(page.locator(GRAFIK)).toHaveCount(1);
   await expect(page.locator(FUNKEN).first()).toBeAttached();
   // Web fonts arriving late would reflow the hero between two snapshots. After a forced font, also wait for the
@@ -447,6 +447,28 @@ export async function fliegen(page: Page, ziele: Ziel[], info: TestInfo): Promis
  * (system-ui on the machine these tests were written on). Each is forced on the heading where it is installed.
  */
 export const RUECKFALL = ['DejaVu Sans', 'Liberation Sans', 'Roboto', 'Noto Sans', 'Inter'];
+
+/**
+ * Fonts hero-wortlaut.spec.ts forces on the heading at mobile widths (MOBIL_KURZ in hero-breiten.ts, imported there as
+ * MOBIL), checking that no word is cut off or broken.
+ */
+export const WORTLAUT_SCHRIFTEN = ['DejaVu Sans', 'Liberation Sans', 'Inter'];
+
+/**
+ * The style that forces a font on the heading of the hero, as the checks on mobile widths do (startseite here,
+ * hero-wortlaut.spec.ts). Shared with projekt-gleich.spec.ts, which compares both projects with the same style.
+ */
+export function aufUeberschrift(schrift: string): string {
+  return `.hero-titel { font-family: '${schrift}' }`;
+}
+
+/**
+ * The style that forces a font on all text of the hero at once, the buttons included, as the checks on wide screens do
+ * (ersatzschriften-funken.spec.ts). Shared with projekt-gleich.spec.ts like aufUeberschrift.
+ */
+export function aufHeroText(schrift: string): string {
+  return `.hero-inhalt, .hero-inhalt * { font-family: '${schrift}' !important }`;
+}
 
 /** The lowest edge of the buttons of the hero (the bottom of the text block), in viewport pixels. */
 export const knopfUnten = (flug: Flug) => Math.max(...flug.ziele['a button'].map((k) => k.unten));

@@ -19,6 +19,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE, SITE_EN } from '../../src/site';
 import { DESKTOP, DESKTOP_LAYOUT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
+import { aufUeberschrift, WORTLAUT_SCHRIFTEN } from './hero-funken';
 import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
@@ -775,12 +776,12 @@ for (const f of FASSUNGEN) {
       });
     }
 
-    for (const schrift of ['DejaVu Sans', 'Liberation Sans', 'Inter']) {
+    for (const schrift of WORTLAUT_SCHRIFTEN) {
       test(`in ${schrift} forced on the heading every word is whole and inside at mobile widths`, async ({ page }) => {
         for (const breite of MOBIL) {
           await test.step(`${breite} px width`, async () => {
             await startseite(page, f, breite);
-            await page.addStyleTag({ content: `.hero-titel { font-family: '${schrift}' }` });
+            await page.addStyleTag({ content: aufUeberschrift(schrift) });
             await ausgelegt(page);
             const benutzt = (await schriftenVon(page, ['.hero h1 .hero-wortlaut']))['.hero h1 .hero-wortlaut'];
             test.skip(

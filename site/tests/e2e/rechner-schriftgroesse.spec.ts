@@ -44,18 +44,19 @@
 // every state that the data can produce, not with the made-up unit "g/cm³" on every slider. All states of one case on
 // one page load.
 //
-// The stacked tables of the comparison pages (every .tabelle-stapel, those of the calculators and those of the text), on
-// every page load above and in every state: where they are stacked, none of them scrolls sideways, no character of a
+// The stacked tables of the comparison pages (every .tabelle-stapel, those of the calculators and those of the text),
+// on every page load above and in every state: where they are stacked, none of them scrolls sideways, no character of a
 // caption lies outside its box or the viewport, and a caption word is broken without a hyphen only where it is wider
 // than a whole line of the caption (overflow-wrap: anywhere in global.css is a last resort), at the default font size
-// not at all. The same at twice the normal size at 320 and 360 px with a wider page font forced (BREITE_SCHRIFT, DejaVu
-// Sans), where the page does not scroll sideways either; skipped where that font is not installed. Reported bug: only in
-// the CI, whose font is wider, the stacked age table on /en/comparison/ scrolled sideways by 25 px at 320 px and 200 %
-// ("(assumptions)" in bold), and with DejaVu Sans forced also the table of the fixed parameters on /vergleichstest/ by
-// 14 px ("Lebensdauer-"); the check of the mark saw only the age table and only in the font of the machine.
+// not at all (pruefeTabellen in tabellen.ts). The same at twice the normal size at 320 and 360 px with a wider page
+// font forced (BREITE_SCHRIFT, DejaVu Sans) is checked for every page with stacked tables in
+// tabellen-schriftgroesse.spec.ts. Reported bug: only in the CI, whose font is wider, the stacked age table on
+// /en/comparison/ scrolled sideways by 25 px at 320 px and 200 % ("(assumptions)" in bold), and with DejaVu Sans forced
+// also the table of the fixed parameters on /vergleichstest/ by 14 px ("Lebensdauer-"); the check of the mark saw only
+// the age table and only in the font of the machine.
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
-// and projekt-gleich.spec.ts checks these pages, widths, type sizes and the forced font for the same layout in both.
+// and projekt-gleich.spec.ts checks these pages, widths and type sizes for the same layout in both.
 import { expect, test, type Page } from '@playwright/test';
 import {
   berechneLebensdauer,
@@ -64,7 +65,6 @@ import {
   lebensdauerStandard,
   type LebensdauerEingabe,
 } from '../../src/lib/rechner';
-import { schriftenDesTexts } from './hero-funken';
 import { SCHMAL_GROSS } from './projekte';
 import {
   breitesteWerte,
@@ -86,7 +86,6 @@ import {
   type Tasten,
 } from './rechner-zustaende';
 import {
-  BREITE_SCHRIFT,
   BREITEN_ALLE_SEITEN,
   HOEHE,
   laden,
@@ -94,13 +93,12 @@ import {
   NORMALE_WURZEL,
   RECHNER,
   SCHRIFTEN,
-  seitenschrift,
-  STAPEL,
   VERDOPPELUNGEN,
   type Vergroesserung,
 } from './schriftgroesse';
+import { pruefeTabellen, tabellenLage } from './tabellen';
 import { seitenlage } from './ueberlauf';
-import { reihen, umbrueche, type Bruch } from './umbruch';
+import { reihen, umbrueche } from './umbruch';
 
 /**
  * Smallest usable width of a slider in CSS px: two touch targets of 44 px, the size the site gives its controls (the
@@ -212,145 +210,6 @@ function pruefeMarkierung(m: Awaited<ReturnType<typeof markierungLage>>, wann: s
       )
       .toEqual([]);
   }
-}
-
-/** The captions of the stacked table areas. */
-const TITEL = `${STAPEL} caption .caption-text`;
-
-/** A hyphen in the text, after which a line may break anyway (hyphen-minus, hyphen). */
-const BINDESTRICH = /[-‐]/;
-
-/**
- * The piece of a word a break falls in: the word cut at its hyphens (a hyphen stays with the piece before it), since
- * after a hyphen a line may break anyway. "Lebensdauer-Rechners," broken after "Lebensdau" gives "Lebensdauer-".
- */
-function stueckAm(b: Bruch): string {
-  let anfang = b.vorn.length;
-  while (anfang > 0 && !BINDESTRICH.test(b.wort[anfang - 1])) anfang--;
-  let ende = b.vorn.length;
-  while (ende < b.wort.length && !BINDESTRICH.test(b.wort[ende])) ende++;
-  return b.wort.slice(anfang, ende + 1);
-}
-
-/**
- * Every stacked table area of the page (STAPEL: those of the calculators and those of the text) as laid out: its name
- * (caption or aria-label), how many body cells it has, whether it is stacked (caption and every body cell are blocks,
- * as on small screens) and how far it scrolls sideways. For the caption of each its text, the room of a line (the
- * content box of the caption: what the caption text gets when nothing makes it narrower), its breaks inside words and
- * its characters outside its box or the viewport (umbruch.ts), and for every break without a hyphen the piece of the
- * word it falls in (stueckAm) with its width on one line in the font of the caption. With the root font size, the width
- * of the viewport, how far the page scrolls sideways and whether the media query of the small screens holds, as a
- * control.
- */
-async function tabellenLage(page: Page) {
-  const gemessen = await page.evaluate((stapel) => {
-    const kurz = (text: string | null | undefined) => (text ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
-    return {
-      wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
-      viewport: innerWidth,
-      seite: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      schmal: matchMedia('(max-width: 40rem)').matches,
-      tabellen: [...document.querySelectorAll<HTMLElement>(stapel)].map((bereich) => {
-        const caption = bereich.querySelector('caption');
-        const zellen = [...bereich.querySelectorAll('tbody th, tbody td')];
-        return {
-          name: kurz(caption?.textContent ?? bereich.getAttribute('aria-label')),
-          zellen: zellen.length,
-          gestapelt:
-            zellen.every((z) => getComputedStyle(z).display === 'block') &&
-            (!caption || getComputedStyle(caption).display === 'block'),
-          ueberstand: bereich.scrollWidth - bereich.clientWidth,
-        };
-      }),
-    };
-  }, STAPEL);
-  const titel = page.locator(TITEL);
-  const umbruch = await titel.evaluateAll(umbrueche);
-  const zeile = await titel.evaluateAll((alle) =>
-    alle.map((el) => {
-      const caption = el.closest('caption')!;
-      const s = getComputedStyle(caption);
-      return caption.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
-    }),
-  );
-  const stuecke = umbruch.flatMap((u, i) =>
-    u.brueche.filter((b) => !b.bindestrich).map((b) => ({ i, wort: b.wort, vorn: b.vorn, stueck: stueckAm(b) })),
-  );
-  // Each piece set on one line in a hidden probe inside its caption text, so it has the font of the caption.
-  const breiten =
-    stuecke.length === 0
-      ? []
-      : await titel.evaluateAll(
-          (alle, liste) =>
-            liste.map(({ i, stueck }) => {
-              const probe = document.createElement('span');
-              probe.textContent = stueck;
-              probe.style.cssText = 'position: absolute; white-space: nowrap; visibility: hidden';
-              alle[i].append(probe);
-              const breite = probe.getBoundingClientRect().width;
-              probe.remove();
-              return breite;
-            }),
-          stuecke,
-        );
-  return {
-    ...gemessen,
-    titel: umbruch.map((u, i) => ({
-      text: u.text,
-      zeile: zeile[i],
-      raus: u.raus,
-      ohneBindestrich: stuecke.flatMap((s, j) => (s.i === i ? [{ ...s, breite: breiten[j] }] : [])),
-    })),
-  };
-}
-
-/**
- * The checks of the stacked table areas at one moment: there are some, each has body cells, and each is stacked exactly
- * when the media query of the small screens holds (control). If they are stacked: none of them scrolls sideways; a
- * caption word is broken without a hyphen only where the piece it falls in is wider than a whole line of the caption
- * (overflow-wrap: anywhere in global.css is a last resort), and at the default font size not at all; no character of a
- * caption lies outside its box or the viewport. wann names the state in messages.
- */
-function pruefeTabellen(t: Awaited<ReturnType<typeof tabellenLage>>, wann: string): void {
-  const bei = ` ${wann}`;
-  expect(t.tabellen.length, `stacked table areas${bei}`).toBeGreaterThan(0);
-  expect(
-    t.tabellen.filter((x) => x.zellen === 0 || x.gestapelt !== t.schmal).map((x) => x.name),
-    `table areas without cells or not ${t.schmal ? 'stacked' : 'side by side'} as the media query says${bei}`,
-  ).toEqual([]);
-  if (!t.schmal) return;
-  expect(t.titel.length, `captions of stacked tables${bei}`).toBeGreaterThan(0);
-  expect
-    .soft(
-      t.tabellen.filter((x) => x.ueberstand > 0).map((x) => `"${x.name}" by ${x.ueberstand} px`),
-      `stacked tables scrolling sideways${bei}`,
-    )
-    .toEqual([]);
-  const f = (n: number) => n.toFixed(1);
-  expect
-    .soft(
-      t.titel.flatMap((c) =>
-        c.ohneBindestrich
-          .filter((b) => b.breite <= c.zeile + 0.5)
-          .map((b) => `"${b.wort}" after "${b.vorn}": "${b.stueck}" is ${f(b.breite)} px, a line ${f(c.zeile)} px`),
-      ),
-      `caption words broken without a hyphen although they fit on a line${bei}`,
-    )
-    .toEqual([]);
-  if (t.wurzel === NORMALE_WURZEL) {
-    expect
-      .soft(
-        t.titel.flatMap((c) => c.ohneBindestrich.map((b) => `"${b.wort}" after "${b.vorn}" in "${c.text}"`)),
-        `caption words broken without a hyphen at the default font size${bei}`,
-      )
-      .toEqual([]);
-  }
-  expect
-    .soft(
-      t.titel.flatMap((c) => c.raus.map((r) => `"${c.text.slice(0, 40)}": ${r}`)),
-      `characters of a caption outside its box or the viewport${bei}`,
-    )
-    .toEqual([]);
 }
 
 /**
@@ -840,81 +699,4 @@ for (const fall of MARKIERUNG) {
       }
     });
   });
-}
-
-/**
- * Texts of the stacked tables in the page font, whose font is checked: captions and body cells with what is inside
- * them, except the number cells (.zahl), which are set in the monospace font (--font-mono in global.css).
- */
-const TABELLENTEXTE = [
-  `${STAPEL} caption, ${STAPEL} caption *`,
-  `${STAPEL} tbody :is(th, td):not(.zahl), ${STAPEL} tbody :is(th, td):not(.zahl) *`,
-];
-
-/**
- * Forces BREITE_SCHRIFT as the page font and returns whether it is installed: a hidden probe set in it alone is drawn
- * with it (the DevTools protocol). If so, every text of TABELLENTEXTE is drawn with it as well; a text in another
- * font means the forcing missed it, which is a fault, not a reason to skip.
- */
-async function breiteSchrift(page: Page): Promise<{ installiert: boolean; probe: string[] }> {
-  await page.evaluate((schrift) => {
-    const probe = document.createElement('span');
-    probe.id = 'schriftprobe';
-    probe.textContent = 'Lebensdauer (assumptions)';
-    probe.style.cssText = `position: absolute; top: 0; left: 0; visibility: hidden; font-family: '${schrift}'`;
-    document.body.append(probe);
-  }, BREITE_SCHRIFT);
-  await seitenschrift(page, BREITE_SCHRIFT);
-  const inSchrift = (namen: string[]) => namen.filter((n) => n.startsWith(`${BREITE_SCHRIFT} (`));
-  const probe = await schriftenDesTexts(page, ['#schriftprobe']);
-  await page.locator('#schriftprobe').evaluate((el) => el.remove());
-  const installiert = probe.length > 0 && inSchrift(probe).length === probe.length;
-  if (installiert) {
-    const tabellen = await schriftenDesTexts(page, TABELLENTEXTE);
-    expect(tabellen.length, 'fonts of the tables').toBeGreaterThan(0);
-    expect(
-      tabellen.filter((n) => !inSchrift([n]).length),
-      `fonts of the tables other than ${BREITE_SCHRIFT} with it forced as the page font`,
-    ).toEqual([]);
-  }
-  return { installiert, probe };
-}
-
-// The stacked tables with a wider page font (BREITE_SCHRIFT in schriftgroesse.ts, the font of the reported bug): on
-// both comparison pages with both ways to twice the normal size at the widths of the checks of twice the size, as
-// pruefeTabellen checks them, and the page does not scroll sideways. The font is forced after loading and checked to
-// be the one drawn (DevTools protocol); where it is not installed the test is skipped, since it would pass in the font
-// of the page. One page load per page and type size, the viewport resized from width to width. With the page font the
-// same tables are checked by the calculator checks above (pruefeRechner).
-for (const seite of VERGLEICHSSEITEN) {
-  for (const schrift of VERDOPPELUNGEN) {
-    test.describe(`Stacked tables on /${seite.pfad} with ${schrift.name} in ${BREITE_SCHRIFT}`, SCHMAL_GROSS, () => {
-      test(`none scrolls sideways and no caption word that fits is broken at ${RECHNER.doppelt.join(', ')} px width`, async ({
-        page,
-      }) => {
-        for (const [i, breite] of RECHNER.doppelt.entries()) {
-          await test.step(`${breite} px width`, async () => {
-            if (i === 0) {
-              await laden(page, schrift, { pfad: seite.pfad, breite });
-              const { installiert, probe } = await breiteSchrift(page);
-              test.skip(
-                !installiert,
-                `${BREITE_SCHRIFT} is not installed: a text set in it is drawn with ${probe.join(', ') || 'nothing'}`,
-              );
-            } else {
-              await page.setViewportSize({ width: breite, height: HOEHE });
-            }
-            const t = await tabellenLage(page);
-            // Control: the viewport has the width and the type the size of this case.
-            expect(t.viewport, 'viewport width').toBe(breite);
-            expect(t.wurzel, 'root font size').toBe(schrift.wurzel);
-            const wann = `at ${breite} px width in ${BREITE_SCHRIFT}`;
-            expect(t.schmal, `media query of the small screens ${wann}`).toBe(true);
-            pruefeTabellen(t, wann);
-            expect.soft(t.seite, `horizontal overflow of the page in px ${wann}`).toBe(0);
-          });
-        }
-      });
-    });
-  }
 }
