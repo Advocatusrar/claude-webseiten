@@ -1,7 +1,8 @@
 // Test helpers for tests/unit/pipeline.test.ts: a small YAML reader for the subset used in
 // .github/workflows/ci-cd.yml and an evaluator for the subset of GitHub Actions expressions
 // used in its conditions. Both fail loudly on anything outside that subset, so a change to
-// the workflow can never be skipped silently; extend the helpers instead.
+// the workflow can never be skipped silently; extend the helpers instead. At the end, the
+// instruction reader for site/Dockerfile (also used by tests/unit/version-txt.test.ts).
 //
 // Expression semantics follow the GitHub documentation (Actions -> Expressions):
 // - strings are compared ignoring case, values of different types are compared as numbers;
@@ -618,4 +619,38 @@ export function guardExitCode(script: string, env: Record<string, string>): numb
   }
   if (code === undefined) throw new Error(`guard body has no exit:\n${script}`);
   return shellList(head[1], env) === 0 ? code : 0;
+}
+
+// ---------------------------------------------------------------------------------------
+// Dockerfile
+
+export interface DockerInstruction {
+  keyword: string;
+  args: string;
+  /** Index of the stage (0 for the first FROM). */
+  stage: number;
+}
+
+/** Instructions of a Dockerfile like docker reads them: continuations joined, comments dropped. */
+export function dockerInstructions(source: string): DockerInstruction[] {
+  const instructions: DockerInstruction[] = [];
+  let stage = -1;
+  let current = '';
+  for (const line of source.split(/\r?\n/)) {
+    if (/^\s*#/.test(line) || (current === '' && line.trim() === '')) continue;
+    if (line.endsWith('\\')) {
+      current += line.slice(0, -1);
+      continue;
+    }
+    current += line;
+    const found = /^\s*([A-Za-z]+)\s+([\s\S]*)$/.exec(current);
+    if (!found) throw new Error(`unexpected Dockerfile instruction: ${current}`);
+    const keyword = found[1].toUpperCase();
+    if (keyword === 'FROM') stage += 1;
+    if (keyword === 'SHELL' || keyword === 'ONBUILD') throw new Error(`${keyword} is not modelled by this test`);
+    instructions.push({ keyword, args: found[2].trim(), stage });
+    current = '';
+  }
+  if (current !== '') throw new Error('Dockerfile ends inside a continuation');
+  return instructions;
 }

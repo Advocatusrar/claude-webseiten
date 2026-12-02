@@ -11,7 +11,9 @@
 // The hardening of the shards (073f6b1: placeholder, report check, retention, time limits)
 // runs the placeholder step and the report check in bash in a temporary workspace, walks
 // e2e-result step by step with GITHUB_ENV, and runs Playwright itself (blob reporter and
-// merge-reports) on a trivial test, without a browser.
+// merge-reports) on a trivial test, without a browser. The image cache (no-cache-filters of the
+// image build) is checked against the stages of site/Dockerfile, read with the instruction
+// reader from pipeline-hilfen.ts.
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -30,11 +32,13 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   calledFunctions,
+  dockerInstructions,
   evaluate,
   guardExitCode,
   interpolate,
   parseYaml,
   runs,
+  type DockerInstruction,
   type ExprContext,
   type YamlValue,
 } from './pipeline-hilfen';
@@ -2905,5 +2909,147 @@ describe('required checks in docs/ci-cd.md', () => {
     const mentioned = [...docs.matchAll(/`(Browser tests against the image, shard [^`]*)`/g)].map((m) => m[1]);
     expect(mentioned.length).toBeGreaterThan(0);
     for (const name of mentioned) expect(checkNames('e2e')).toContain(name);
+  });
+});
+
+// ---------------------------------------------------------------------------------------
+// Image cache. The image job builds with the GitHub Actions cache (cache-from: type=gha). A
+// cached "RUN apk upgrade" layer kept old Alpine packages (OpenSSL) in the image after Alpine
+// had shipped the fix, and the security scan failed. no-cache-filters rebuilds the shipped
+// stage, the one with apk upgrade, on every build; the build stage (npm ci, astro build)
+// still comes from the cache.
+
+interface DockerStage {
+  /** Name after AS, undefined for a stage without a name. */
+  name: string | undefined;
+  /** Arguments of the FROM line. */
+  from: string;
+  instructions: DockerInstruction[];
+}
+
+/** Stages of site/Dockerfile in order. Without target, docker build delivers the last one. */
+function dockerStages(): DockerStage[] {
+  const stages: DockerStage[] = [];
+  for (const instruction of dockerInstructions(read('site/Dockerfile'))) {
+    if (instruction.keyword === 'FROM') {
+      const found = /^(?:--\S+\s+)*\S+(?:\s+AS\s+(\S+))?$/i.exec(instruction.args);
+      if (!found) throw new Error(`site/Dockerfile: "FROM ${instruction.args}" is not FROM [--option] image [AS name]`);
+      stages.push({ name: found[1], from: instruction.args, instructions: [] });
+    } else if (instruction.stage >= 0) {
+      stages[instruction.stage].instructions.push(instruction);
+    }
+  }
+  if (stages.length === 0) throw new Error('site/Dockerfile has no FROM');
+  return stages;
+}
+
+const APK_UPGRADE = /\bapk(?:\s+-{1,2}\S+)*\s+upgrade\b/;
+const BUILD_COMMANDS = /\bnpm\s+ci\b|\bastro\s+build\b/;
+const runsInStage = (stage: DockerStage, command: RegExp): boolean =>
+  stage.instructions.some((i) => i.keyword === 'RUN' && command.test(i.args));
+const stageNames = (stages: DockerStage[]): string[] => stages.flatMap((s) => (s.name === undefined ? [] : [s.name]));
+
+const imageBuild = (): YamlMap =>
+  only(
+    steps('image').filter((s) => usesAction(s, 'docker/build-push-action')),
+    'docker/build-push-action step in jobs.image',
+  );
+
+/** Entries of no-cache-filters as docker/build-push-action reads them (one per line or comma-separated). */
+function noCacheFilters(): string[] {
+  const value = withOf(imageBuild(), 'image build')['no-cache-filters'];
+  if (value === undefined || value === null) {
+    throw new Error(
+      'the docker/build-push-action step of jobs.image has no no-cache-filters: the stage with apk upgrade comes from the cache and can ship outdated Alpine packages',
+    );
+  }
+  return text(value, 'no-cache-filters')
+    .split(/[\n,]/)
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== '');
+}
+
+describe('image cache: the shipped stage with apk upgrade is rebuilt on every build', () => {
+  it('every entry of no-cache-filters is a stage name of site/Dockerfile', () => {
+    const names = stageNames(dockerStages());
+    const filters = noCacheFilters();
+    expect(filters.length, 'no-cache-filters of the image build is empty').toBeGreaterThan(0);
+    for (const filter of filters) {
+      expect(
+        names,
+        `no-cache-filters in .github/workflows/ci-cd.yml names the stage "${filter}", but site/Dockerfile only has the stages ${names.map((n) => `"${n}"`).join(', ')}; rename the stage in both files`,
+      ).toContain(filter);
+    }
+  });
+
+  it('no-cache-filters is exactly the last stage, the image the build delivers', () => {
+    const stages = dockerStages();
+    const last = stages[stages.length - 1];
+    expect(last.name, `the last stage of site/Dockerfile (FROM ${last.from}) needs a name (AS <name>)`).toBeDefined();
+    const target = optionalText(withOf(imageBuild(), 'image build').target, 'image build target');
+    expect(target ?? last.name, 'the image build sets a target other than the last stage').toBe(last.name);
+    expect(noCacheFilters()).toEqual([last.name]);
+  });
+
+  it('the stage in no-cache-filters runs apk upgrade itself', () => {
+    const stages = dockerStages();
+    for (const filter of noCacheFilters()) {
+      const stage = stages.find((s) => s.name === filter);
+      expect(stage, `no stage "${filter}" in site/Dockerfile`).toBeDefined();
+      expect(
+        runsInStage(stage as DockerStage, APK_UPGRADE),
+        `stage "${filter}" of site/Dockerfile has no RUN with apk upgrade`,
+      ).toBe(true);
+    }
+  });
+
+  // A fresh apk upgrade replaced the nginx.org nginx of the base image by Alpine's nginx with
+  // the same version; its nginx.conf includes conf.d outside http {} and the image did not
+  // start (55429cf). apk upgrade --ignore leaves the packages named on the command line alone.
+  it('every apk upgrade of the shipped stage leaves nginx alone (--ignore nginx)', () => {
+    const stages = dockerStages();
+    const last = stages[stages.length - 1];
+    const upgrades = last.instructions
+      .filter((i) => i.keyword === 'RUN')
+      .flatMap((i) => i.args.split(/&&|\|\||;|\|/))
+      .filter((command) => APK_UPGRADE.test(command))
+      .map((command) => command.trim().split(/\s+/));
+    expect(upgrades.length, `the last stage of site/Dockerfile has no apk upgrade`).toBeGreaterThan(0);
+    for (const words of upgrades) {
+      const packages = words.slice(words.indexOf('upgrade') + 1).filter((word) => !word.startsWith('-'));
+      expect(
+        words.includes('--ignore') && packages.includes('nginx'),
+        `"${words.join(' ')}" may replace the nginx.org nginx by Alpine's nginx; add --ignore nginx`,
+      ).toBe(true);
+    }
+  });
+
+  it('the build stage (npm ci, astro build) is not in no-cache-filters and keeps the GitHub Actions cache', () => {
+    const build = dockerStages().filter((s) => runsInStage(s, BUILD_COMMANDS));
+    expect(build.length, 'site/Dockerfile has no stage with RUN npm ci or astro build').toBeGreaterThan(0);
+    const filters = noCacheFilters();
+    for (const stage of build) {
+      expect(filters, `the build stage "${stage.name}" is in no-cache-filters`).not.toContain(stage.name);
+    }
+    const options = withOf(imageBuild(), 'image build');
+    expect(optionalText(options['no-cache'], 'no-cache') ?? 'false', 'no-cache rebuilds every stage').toBe('false');
+    for (const option of ['cache-from', 'cache-to']) {
+      expect(
+        optionalText(options[option], option) ?? '',
+        `the image build has no ${option}: type=gha, so the build stage is not cached`,
+      ).toMatch(/^type=gha(,|$)/m);
+    }
+  });
+
+  it('docs/ci-cd.md names the stage that is rebuilt on every build', () => {
+    const name = text(job('image').name, 'jobs.image.name');
+    const rows = read('docs/ci-cd.md')
+      .split('\n')
+      .filter((line) => line.startsWith('|') && line.split('|')[1].trim() === name);
+    expect(rows, `row "${name}" in the job table of docs/ci-cd.md`).toHaveLength(1);
+    expect(rows[0]).toContain('no-cache-filters');
+    for (const filter of noCacheFilters()) {
+      expect(rows[0], `docs/ci-cd.md does not name the stage \`${filter}\``).toContain(`\`${filter}\``);
+    }
   });
 });
