@@ -22,7 +22,13 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { interpolate, parseYaml, type YamlValue } from './pipeline-hilfen';
+import {
+  dockerInstructions,
+  interpolate,
+  parseYaml,
+  type DockerInstruction as Instruction,
+  type YamlValue,
+} from './pipeline-hilfen';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
@@ -243,36 +249,8 @@ describe('version.txt in no sitemap', () => {
 // ---------------------------------------------------------------------------------------
 // Dockerfile
 
-interface Instruction {
-  keyword: string;
-  args: string;
-  /** Index of the stage (0 for the first FROM). */
-  stage: number;
-}
-
-/** Instructions of site/Dockerfile like docker reads them: continuations joined, comments dropped. */
-function dockerfile(): Instruction[] {
-  const instructions: Instruction[] = [];
-  let stage = -1;
-  let current = '';
-  for (const line of read('site/Dockerfile').split(/\r?\n/)) {
-    if (/^\s*#/.test(line) || (current === '' && line.trim() === '')) continue;
-    if (line.endsWith('\\')) {
-      current += line.slice(0, -1);
-      continue;
-    }
-    current += line;
-    const found = /^\s*([A-Za-z]+)\s+([\s\S]*)$/.exec(current);
-    if (!found) throw new Error(`unexpected Dockerfile instruction: ${current}`);
-    const keyword = found[1].toUpperCase();
-    if (keyword === 'FROM') stage += 1;
-    if (keyword === 'SHELL' || keyword === 'ONBUILD') throw new Error(`${keyword} is not modelled by this test`);
-    instructions.push({ keyword, args: found[2].trim(), stage });
-    current = '';
-  }
-  if (current !== '') throw new Error('Dockerfile ends inside a continuation');
-  return instructions;
-}
+/** Instructions of site/Dockerfile like docker reads them (reader in pipeline-hilfen.ts). */
+const dockerfile = (): Instruction[] => dockerInstructions(read('site/Dockerfile'));
 
 /** The build stage (FROM ... AS build) with the positions this test needs. */
 function buildStage() {

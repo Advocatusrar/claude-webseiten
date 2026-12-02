@@ -1,0 +1,201 @@
+---
+// Translation of the German comparison page. Product measurements remain the same in both languages.
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Datum from '../../components/Datum.astro';
+import RechnerLebensdauer from '../../components/RechnerLebensdauer.astro';
+import RechnerAlter from '../../components/RechnerAlter.astro';
+import Ueberschriften from '../../components/Ueberschriften.astro';
+import { Content as Testmethodik } from '../../texte/en/testmethodik.md';
+import { SITE_EN } from '../../site';
+import { absoluteUrl, pfadeEn } from '../../lib/url';
+import { autorLd, breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
+import { datumIso } from '../../lib/format';
+import { anteilAnnahmen, type RechnerDaten } from '../../lib/rechner';
+import rechnerDaten from '../../data/rechner.json';
+
+type Produkt = CollectionEntry<'produkte'>;
+const produkte = (await getCollection('produkte')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'en-GB'));
+// Free text must be translated before the English product is built; never publish German text here.
+for (const p of produkte) {
+  const h = p.data.herstellerangaben;
+  if (Boolean(h.material?.trim()) !== Boolean(h.material_en?.trim()))
+    throw new Error(`Product ${p.id}: material and material_en must both be present or both absent`);
+  const t = p.data.eigenerTest;
+  if (Boolean(t?.notizen?.trim()) !== Boolean(t?.notizen_en?.trim()))
+    throw new Error(`Product ${p.id}: notizen and notizen_en must both be present or both absent`);
+}
+const getestet = produkte.filter((p) => p.data.eigenerTest);
+const alterAnnahmen = anteilAnnahmen((rechnerDaten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
+const kategorien = { feuerstahl: 'Ferro rod', striker: 'Striker', set: 'Set' } as const;
+const eignung = { ja: 'Yes', nein: 'No', eingeschraenkt: 'Limited', ungeprueft: 'Not checked yet' } as const;
+const nummer = (wert: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(wert);
+const krumen: Krume[] = [
+  { name: 'Basecamp', pfad: pfadeEn.start },
+  { name: 'Comparison', pfad: pfadeEn.vergleichstest },
+];
+const description =
+  'Independent comparison of ferro rods, strikers and tethers, with rod life and size calculators, product details and test method.';
+
+function masse(m: { laenge_mm?: number; durchmesser_mm?: number; gewicht_g?: number }): string[] {
+  const teile: string[] = [];
+  if (m.laenge_mm) teile.push(`Length ${nummer(m.laenge_mm)} mm`);
+  if (m.durchmesser_mm) teile.push(`Diameter ${nummer(m.durchmesser_mm)} mm`);
+  if (m.gewicht_g) teile.push(`Weight ${nummer(m.gewicht_g)} g`);
+  return teile;
+}
+function messwerte(p: Produkt): string[] {
+  const t = p.data.eigenerTest;
+  if (!t) return [];
+  const teile = masse(t.gemessen);
+  if (t.gemessen.abtrag_mg_pro_zug)
+    teile.push(`Material removed ${nummer(t.gemessen.abtrag_mg_pro_zug)} mg per strike`);
+  if (t.gemessen.zuege_bis_zuendung_median)
+    teile.push(`Strikes to ignition (median) ${nummer(t.gemessen.zuege_bis_zuendung_median)}`);
+  const namen: Record<string, string> = {
+    funken: 'Sparks',
+    handhabung: 'Handling',
+    handschuhe: 'With gloves',
+    nass: 'When wet',
+  };
+  for (const [k, v] of Object.entries(t.bewertung))
+    if (typeof v === 'number') teile.push(`${namen[k] ?? k}: ${v} out of 5`);
+  return teile;
+}
+const produktLd = getestet.map((p) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.data.name,
+  brand: { '@type': 'Brand', name: p.data.hersteller },
+  category: kategorien[p.data.kategorie],
+  review: {
+    '@type': 'Review',
+    author: autorLd(p.data.eigenerTest!.tester),
+    publisher: organisation('en'),
+    datePublished: datumIso(p.data.eigenerTest!.getestet_am),
+    ...(p.data.eigenerTest!.notizen_en?.trim() ? { reviewBody: p.data.eigenerTest!.notizen_en } : {}),
+  },
+}));
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Comparison',
+    url: absoluteUrl(pfadeEn.vergleichstest),
+    inLanguage: SITE_EN.sprache,
+    description,
+    publisher: organisation('en'),
+  },
+  breadcrumbLd(krumen),
+  ...produktLd,
+];
+---
+
+<Base title="Ferro rod and striker comparison" description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <h1>Comparison</h1>
+    <div class="prose">
+      <p class="lead">
+        I test ferro rods, strikers and tethers myself and independently. There is no advertising or affiliate linking
+        on this page. Manufacturer specifications and my own measurements are kept separate so you can see which results
+        come from my own measurements.
+      </p>
+    </div>
+    <aside class="box box-hinweis" aria-label="Status of the tests">
+      {getestet.length === 0 ? (
+        <p>
+          <strong>The first test results are being prepared.</strong> Here is <a href="#how-i-test">how I test</a>.
+        </p>
+      ) : (
+        <p>
+          <strong>Test status:</strong> I have tested {getestet.length} of {produkte.length}{' '}
+          {produkte.length === 1 ? 'product' : 'products'} myself. See <a href="#how-i-test">How I test</a> for the
+          method.
+        </p>
+      )}
+    </aside>
+    <section class="abschnitt" id="calculators" aria-labelledby="calculators-title">
+      <h2 id="calculators-title">Calculators</h2>
+      <div class="prose">
+        <p>
+          Two calculators help you choose: the first estimates how long a rod lasts. The second shows{' '}
+          {alterAnnahmen === 'keine' ? 'guide values' : 'provisional guide values'} for rod size by age. The formulae
+          and all values, with their origins, are shown below each calculator.
+        </p>
+      </div>
+      <RechnerLebensdauer sprache="en" />
+      <RechnerAlter sprache="en" />
+    </section>
+    <section class="abschnitt" aria-labelledby="products">
+      <h2 id="products">Products compared</h2>
+      {produkte.length === 0 ? (
+        <p class="box box-info">
+          No products have been recorded yet. The table with manufacturer specifications and my own measurements will
+          appear here with the first tests.
+        </p>
+      ) : (
+        <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="products-caption">
+          <table class="tabelle-breit">
+            <caption id="products-caption">
+              <span class="caption-text">Products: manufacturer specifications and my own measurements</span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Manufacturer</th>
+                <th scope="col">Category</th>
+                <th scope="col">Manufacturer specifications</th>
+                <th scope="col">Left-handed use</th>
+                <th scope="col">Child-friendly</th>
+                <th scope="col">My own measurements</th>
+                <th scope="col">Test date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {produkte.map((p) => {
+                const h = p.data.herstellerangaben;
+                const angaben = [...masse(h), ...(h.material_en?.trim() ? [`Material ${h.material_en}`] : [])];
+                const gemessen = messwerte(p);
+                return (
+                  <tr>
+                    <th scope="row">{p.data.name}</th>
+                    <td data-label="Manufacturer">{p.data.hersteller}</td>
+                    <td data-label="Category">{kategorien[p.data.kategorie]}</td>
+                    <td data-label="Manufacturer specifications">
+                      {angaben.length > 0 ? angaben.join(', ') : 'No information'}{' '}
+                      {h.quelle_url && (
+                        <>
+                          (<a href={h.quelle_url}>Source</a>)
+                        </>
+                      )}
+                      <br />
+                      <span class="klein">according to the manufacturer</span>
+                    </td>
+                    <td data-label="Left-handed use">{eignung[p.data.linkshaender]}</td>
+                    <td data-label="Child-friendly">{eignung[p.data.kinderfreundlich]}</td>
+                    <td data-label="My own measurements">
+                      {gemessen.length > 0 ? gemessen.join(', ') : 'Not tested yet'}
+                    </td>
+                    <td data-label="Test date">
+                      {p.data.eigenerTest ? <Datum datum={p.data.eigenerTest.getestet_am} /> : 'Not tested yet'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+    <section class="abschnitt" aria-labelledby="how-i-test">
+      <h2 id="how-i-test">How I test</h2>
+      <div class="prose">
+        <Ueberschriften ab={3}>
+          <Testmethodik />
+        </Ueberschriften>
+      </div>
+    </section>
+  </div>
+</Base>

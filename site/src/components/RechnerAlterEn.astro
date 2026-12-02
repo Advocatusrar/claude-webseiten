@@ -1,0 +1,240 @@
+---
+import daten from '../data/rechner.json';
+import { anteilAnnahmen, quellenAus, type RechnerDaten } from '../lib/rechner';
+import { datumEnglisch } from '../lib/format';
+import { altersAnzeigeEn, aufsichtEn, spanneTextEn } from '../lib/rechner-en';
+import Datum from './Datum.astro';
+interface Props {
+  artikelVorhanden: boolean;
+}
+const { artikelVorhanden } = Astro.props;
+const d = daten as unknown as RechnerDaten;
+const r = d.stablaenge_nach_alter.regler.alter;
+const gruppen = d.stablaenge_nach_alter.altersgruppen;
+const anzeige = altersAnzeigeEn(r.default, gruppen);
+const annahmen = anteilAnnahmen(gruppen);
+const hint = 'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.';
+const status: Record<string, string> = { annahme: 'Assumption', quelle: 'Source', gemessen: 'My own measurement' };
+for (const g of gruppen) {
+  if ((g.hinweis && g.hinweis !== hint) || g.begruendung || g.handmasse || (g.status && !status[g.status]))
+    throw new Error('Missing English translation for age group details');
+  aufsichtEn(g.aufsicht);
+}
+const groupText = (g: (typeof gruppen)[number]) =>
+  g.bis >= r.max ? `From ${g.von} years` : `${g.von} to ${g.bis} years`;
+---
+
+<section class="rechner" data-rechner="alter" data-sprache="en" aria-labelledby="rechner-alter">
+  <h3 id="rechner-alter">Rod length by age: which size fits?</h3>
+  <p>
+    A ferro rod should fit the hand holding it. For a given age, the calculator shows a range for length and diameter
+    and a note on supervision.
+  </p>
+  {annahmen === 'alle' && (
+    <p class="box box-hinweis" role="note">
+      <strong>Provisional values:</strong> All values in this calculator are currently my assumptions (placeholders),
+      including the supervision notes. They are neither supported by sources nor checked against my own experience and
+      are not recommendations. I will replace them with my own experience.
+    </p>
+  )}
+  {annahmen === 'einige' && (
+    <p class="box box-hinweis" role="note">
+      <strong>Provisional values:</strong> Some age groups still rest on my assumptions (placeholders). They are marked
+      ‘Assumption’ in the table below and will be replaced with my own experience.
+    </p>
+  )}
+  <div class="rechner-raster">
+    <div class="rechner-eingabe">
+      <div class="regler">
+        <label for="alt-alter" id="alt-alter-label">
+          Age
+        </label>
+        <div class="regler-zeile">
+          <input
+            type="range"
+            id="alt-alter"
+            name="alter"
+            min={r.min}
+            max={r.max}
+            step={r.step}
+            value={r.default}
+            data-regler="alter"
+            data-einheit="years"
+            aria-valuetext={`${r.default} years`}
+            aria-describedby="alt-alter-bereich"
+          />
+          <span class="regler-wert">
+            <input
+              type="text"
+              id="alt-alter-zahl"
+              value={String(r.default)}
+              inputmode="numeric"
+              autocomplete="off"
+              spellcheck="false"
+              data-zahl="alter"
+              aria-labelledby="alt-alter-label alt-alter-einheit"
+              aria-describedby="alt-alter-bereich alt-alter-hinweis"
+            />
+            <span class="einheit" id="alt-alter-einheit">
+              years
+            </span>
+          </span>
+        </div>
+        <p class="regler-bereich" id="alt-alter-bereich">
+          {r.min} to {r.max} years, default {r.default}
+        </p>
+        <p class="regler-hinweis" id="alt-alter-hinweis" data-hinweis="alter" aria-live="polite"></p>
+      </div>
+      <fieldset>
+        <legend>Handedness (optional)</legend>
+        <div class="optionen">
+          <label>
+            <input type="radio" name="haendigkeit" value="" checked /> Not specified
+          </label>
+          <label>
+            <input type="radio" name="haendigkeit" value="rechts" /> Right
+          </label>
+          <label>
+            <input type="radio" name="haendigkeit" value="links" /> Left
+          </label>
+        </div>
+      </fieldset>
+      <p class="box box-info" data-linkshaender-hinweis>
+        <strong>For left-handed people:</strong> The rod size guide values do not distinguish between handedness.
+        {artikelVorhanden
+          ? 'The English article for left-handed people is not yet available.'
+          : 'I have not yet published an article for left-handed people.'}
+      </p>
+    </div>
+    <div class="ergebnis">
+      <h4 class="sr-only">Result</h4>
+      <div class="ergebnis-text">
+        <p class="ergebnis-satz" data-feld="satz">
+          {anzeige.satz}
+        </p>
+        <p data-zeile="aufsicht">
+          <strong>
+            <span data-feld="aufsicht-titel">{anzeige.aufsichtTitel}</span>:
+          </strong>{' '}
+          <span data-feld="aufsicht">{anzeige.aufsicht}</span>
+        </p>
+        <p data-zeile="begruendung" hidden>
+          <strong>Reason:</strong> <span data-feld="begruendung"></span>
+        </p>
+        <p data-zeile="handmasse" hidden>
+          <strong>Hand size:</strong> <span data-feld="handmasse"></span>
+        </p>
+        <p data-zeile="status" hidden={!anzeige.status}>
+          <strong>Origin of values:</strong> <span data-feld="status">{anzeige.status}</span>
+        </p>
+      </div>
+      <p class="sr-only" role="status" data-ansage></p>
+      <p class="klein">
+        The ranges are provisional guide values. Ideally, try holding the rod first, together with children when it is
+        for them.
+      </p>
+    </div>
+  </div>
+  <h4>All age groups</h4>
+  <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
+    <table>
+      <caption id="alt-tabelle-caption">
+        <span class="caption-text">
+          {annahmen === 'keine'
+            ? 'Guide values for rod size and supervision by age'
+            : 'Provisional guide values (assumptions) for rod size and supervision by age'}
+          {d.stand && (
+            <>
+              , last checked: <Datum datum={d.stand} />
+            </>
+          )}
+        </span>
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Age</th>
+          <th scope="col">Rod length</th>
+          <th scope="col">Supervision</th>
+          <th scope="col">Diameter</th>
+          <th scope="col">Origin</th>
+        </tr>
+      </thead>
+      <tbody>
+        {gruppen.map((g, i) => (
+          <tr data-gruppe={i} class:list={[{ aktiv: i === anzeige.gruppeIndex }]}>
+            <th scope="row">
+              {groupText(g)}
+              <span class="markierung" data-markierung hidden={i !== anzeige.gruppeIndex}>
+                Your selection
+              </span>
+            </th>
+            <td class="zahl" data-label="Rod length">
+              {spanneTextEn(g.laenge_mm)}
+            </td>
+            <td data-label="Supervision">{aufsichtEn(g.aufsicht)}</td>
+            <td class="zahl" data-label="Diameter">
+              {spanneTextEn(g.durchmesser_mm)}
+            </td>
+            <td data-label="Origin">
+              <span class={`status${g.status ? ` status-${g.status}` : ''}`}>
+                {g.status ? status[g.status] : 'Not specified'}
+              </span>
+              {quellenAus(g.quelle, g.quellen).map((q, index) => (
+                <span class="klein">
+                  {index ? ', ' : ' '}
+                  {q.url ? <a href={q.url}>{q.titel}</a> : q.titel}
+                  {q.abgerufen && (
+                    <>
+                      {' '}
+                      (retrieved on {/^\d{4}-\d{2}-\d{2}/.test(q.abgerufen) ? datumEnglisch(q.abgerufen) : q.abgerufen})
+                    </>
+                  )}
+                </span>
+              ))}
+              {g.hinweis && <p class="klein">Placeholder. I will replace this when I have my own experience.</p>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+<script>
+  import daten from '../data/rechner.json';
+  import { type RechnerDaten } from '../lib/rechner';
+  import { altersAnzeigeEn } from '../lib/rechner-en';
+  import { erstelleAnsage, setzeText, verbindeRegler } from '../lib/regler';
+  const gruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
+  document.querySelectorAll<HTMLElement>('[data-rechner="alter"][data-sprache="en"]').forEach((root) => {
+    const ansage = erstelleAnsage(root);
+    const wert = verbindeRegler(root, () => aktualisieren(true), 'en');
+    const hinweis = root.querySelector<HTMLElement>('[data-linkshaender-hinweis]');
+    root
+      .querySelectorAll<HTMLInputElement>('input[name="haendigkeit"]')
+      .forEach((radio) => radio.addEventListener('change', () => aktualisieren(false)));
+    function zeile(name: string, text: string) {
+      setzeText(root, name, text);
+      const el = root.querySelector<HTMLElement>(`[data-zeile="${name}"]`);
+      if (el) el.hidden = !text;
+    }
+    function aktualisieren(announce: boolean) {
+      const a = altersAnzeigeEn(wert('alter'), gruppen);
+      setzeText(root, 'satz', a.satz);
+      setzeText(root, 'aufsicht-titel', a.aufsichtTitel);
+      zeile('aufsicht', a.aufsicht);
+      zeile('begruendung', a.begruendung);
+      zeile('handmasse', a.handmasse);
+      zeile('status', a.status);
+      root.querySelectorAll<HTMLTableRowElement>('tr[data-gruppe]').forEach((tr) => {
+        const aktiv = Number(tr.dataset.gruppe) === a.gruppeIndex;
+        tr.classList.toggle('aktiv', aktiv);
+        const mark = tr.querySelector<HTMLElement>('[data-markierung]');
+        if (mark) mark.hidden = !aktiv;
+      });
+      if (hinweis)
+        hinweis.hidden = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value !== 'links';
+      if (announce) ansage(`${a.satz} ${a.aufsichtTitel}: ${a.aufsicht}`);
+    }
+    aktualisieren(false);
+  });
+</script>
