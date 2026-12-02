@@ -151,10 +151,24 @@ Jeder Shard schreibt einen Blob-Bericht
   einem Abbruch übersprungen, und ein abgebrochener, nie fertig getesteter Commit sähe grün aus.
   Der Check am neuen Commit ist der, der zählt.
 
-Die Browser werden nicht zwischengespeichert:
-Playwright rät davon ab, weil das Wiederherstellen etwa so lange dauert wie der Download,
-und die Systempakete (`--with-deps`) müssten ohnehin installiert werden
-([Playwright: Caching browsers](https://playwright.dev/docs/ci#caching-browsers)).
+Die Browser-Binaries werden zwischengespeichert (`actions/cache`, Pfad
+`~/.cache/ms-playwright`). Playwright rät davon grundsätzlich ab, weil das Wiederherstellen
+etwa so lange dauert wie der Download und die Systempakete ohnehin installiert werden müssen
+([Playwright: Caching browsers](https://playwright.dev/docs/ci#caching-browsers)). Der Grund
+für die Ausnahme ist ein gemessener Ausreißer: `npx playwright install --with-deps chromium`
+brauchte meist 0,2-0,5 Minuten, in zwei der letzten drei Läufe aber auf einem Shard
+4,5-4,8 Minuten (Lauf 46839084520, Shard 2), und dieser Shard bestimmte dann die Dauer des
+ganzen Jobs. Der Schlüssel besteht aus Runner-System, Architektur und der Playwright-Version
+aus `site/package-lock.json` (`playwright-<OS>-<Architektur>-<Version>`). Bei einem Cache-Treffer
+läuft nur noch `npx playwright install-deps chromium` (Systempakete per apt, die der Cache
+nicht enthält), sonst wie bisher `install --with-deps chromium`. Aktualisiert Dependabot
+Playwright, ändert sich die Version in der Lock-Datei, der Schlüssel ist neu, der erste Lauf
+lädt die neuen Browser und speichert sie, und die alten Browser werden nie wiederhergestellt
+(keine `restore-keys`). Ein Cache, den ein Pull Request speichert, sieht nur dieser Pull
+Request; der Lauf auf `main` (derselbe Job) füllt den Cache, aus dem die übrigen Pull Requests
+lesen. Gespeichert wird nur, wenn der Job grün endet. Ob der Cache den Ausreißer wirklich
+beseitigt, zeigen erst die nächsten Läufe (Schritt „Restore the Playwright browsers“ im
+Log: Treffer oder Fehlschlag); die Wirkung ist noch nicht gemessen.
 
 Alle Actions sind auf Commit-Hashes gepinnt. Tags lassen sich verschieben; bei
 `aquasecurity/trivy-action` wurden im März 2026 fast alle Tags auf Schadcode umgebogen
