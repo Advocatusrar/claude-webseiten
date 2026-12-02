@@ -1,15 +1,16 @@
 // The hero sparks with each fallback font forced (see hero-funken.spec.ts for what is checked and why): on wide screens
 // on all text of the hero, on the German and on the English start page, and on mobile widths on the heading of the
-// English one. These are the longest browser tests (a whole flight of every spark at up to eight widths per test).
-// They have their own file because of the shards in the CI: Playwright cuts the list of tests into shards by count, in
-// the order of the files (within each project), so long tests that all sit at the front of a project make the first
-// shard of it the longest. This file comes after the many short tests of hero-wortlaut.spec.ts and
-// nav-schriftgroesse.spec.ts, so the long tests of the start page fall into both halves of each project. The German
-// mobile check stays in hero-funken.spec.ts: the German wide checks here take longer than the English ones (the German
-// hero has buttons), and without it the first half of the German project (mobil-hell, projekte.ts) would be shorter
-// than the second. hero-zoom-de.spec.ts, pixel-funken.spec.ts and zoom-funken-en.spec.ts do the same for the checks
-// with larger type on wide screens and the pixel check. Keep that in mind before renaming or moving tests: a shard that gets much longer than the others
-// makes the whole run longer.
+// English one. These are the longest browser tests (a whole flight of every spark at up to eight widths per test; in
+// the CI up to 55 s each). The German check on mobile widths is in hero-funken.spec.ts.
+// They have their own file because of the shards in the CI: Playwright cuts the list of tests into shards by count,
+// in the order of the files within each project (details in playwright.config.ts). The name sorts this file right
+// after the few comparison-* tests, at the front of each project: in mobil-hell its tests fall into the first shard,
+// and in desktop-dunkel they are the first tests of the project and close the second shard, which is short without
+// them. Under its former name, schriften-funken.spec.ts, the English checks sat in the last shard next to
+// zoom-funken-en.spec.ts, projekt-gleich.spec.ts and pixel-funken.spec.ts, which made that shard the longest by far
+// (6.5 min against 2.4 to 3.5 min, CI run of 2 December 2026). hero-zoom-de.spec.ts, pixel-funken.spec.ts and
+// zoom-funken-en.spec.ts are placed the same way for the checks with larger type on wide screens and the pixel check.
+// Before renaming or moving tests, estimate the shards again (playwright.config.ts says how).
 import { expect, test } from '@playwright/test';
 import { DESKTOP_SCHRIFT, MOBIL_KURZ } from './hero-breiten';
 import {

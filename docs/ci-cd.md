@@ -97,22 +97,25 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
 `e2e`, `fail-fast: false`). Playwright teilt die Tests bei `fullyParallel: true` nach
 Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 270 Tests. Damit die Shards trotzdem
-ähnlich lang laufen, stehen die längsten Tests in eigenen Dateien, die nach den vielen kurzen
-Tests einsortiert werden: `schriften-funken.spec.ts` (Ersatzschriften) und
-`hero-zoom-de.spec.ts` und `zoom-funken-en.spec.ts` (größere Schrift auf breiten
-Bildschirmen) sowie `pixel-funken.spec.ts` (Pixelprüfung);
-geschätzt aus den Dauern des letzten CI-Laufs ist der längste Shard rund 1,2-mal so lang wie
-der kürzeste. Tests, die die
-Breite selbst setzen und nur Layout messen, laufen nur in einem Projekt (Tags in
-`site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
+ähnlich lang laufen, stehen die längsten Tests in eigenen Dateien. `ersatzschriften-funken.spec.ts`
+(Ersatzschriften) steht vorn, direkt hinter den zwei kurzen `comparison-*`-Dateien.
+`hero-zoom-de.spec.ts` und `zoom-funken-en.spec.ts` (größere Schrift auf breiten Bildschirmen)
+sowie `pixel-funken.spec.ts` (Pixelprüfung) stehen weiter hinter den kurzen Tests. Playwright
+gruppiert vor dem Dateinamen nach Worker-Fixture: Dateien mit eigener Worker-Fixture (`crawl.ts`:
+`email`, `ich-form`, `schriftgroesse-alle-seiten`, `seitenname`; danach `sprachen.spec.ts`)
+kommen in jedem Projekt zuletzt. Anleitung zum Neuschätzen steht als Kommentar in
+`site/playwright.config.ts`. Geschätzt aus lokalen Dauern mit der CI-Aufteilung und dem Mittel
+zweier CI-Läufe vom 2. Dezember 2026 ist der längste Shard rund 1,2-mal so lang wie der kürzeste
+(3,0 bis 3,6 min je Shard); ein einzelner Runner kann bis zu 1,5-mal langsamer sein, das gleicht
+keine Verteilung aus. Tests, die die Breite selbst setzen und nur Layout messen, laufen nur in
+einem Projekt (Tags in `site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
 `projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben. Mit
 `--project=…` läuft lokal deshalb nur ein Teil der Starttests.
 In der CI zeichnet Playwright nur den ersten Wiederholungsversuch eines fehlgeschlagenen
 Tests als Trace auf. Das spart Arbeit bei erfolgreichen Tests; der ursprüngliche Fehler
 selbst hat dadurch keinen Trace. Lokal bleibt der Trace eines fehlgeschlagenen Tests erhalten.
-(Alle Zahlen dieses Absatzes: Stand 2. Dezember 2026, geschätzt, nicht gemessen. Sie
-ändern sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit
-`npx playwright test --list`.)
+(Stand 2. Dezember 2026. Die Testzahlen sind gezählt, die Verteilung ist geschätzt. Sie ändern
+sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit `npx playwright test --list`.)
 
 Jeder Shard schreibt einen Blob-Bericht
 (`--reporter=list,blob`), der Job „Browser tests against the image“ führt sie mit
@@ -140,10 +143,11 @@ Jeder Shard schreibt einen Blob-Bericht
   Wer nach einem Tag nur einen Shard neu startet, braucht die Berichte der anderen drei noch
   für den Merge. Der HTML-Bericht (`playwright-report`, nur bei Fehlern) bleibt 7 Tage.
 - **Zeitlimits:** Jeder Shard bricht nach 30 Minuten ab, der zusammenfassende Job nach 10.
-  Das sind Sicherungen gegen hängende Browser oder Container, keine gemessenen Werte: Ohne
-  Limit stoppt GitHub einen Job erst nach 360 Minuten, und auf `main` hielte das Veröffentlichen
-  und Deployen auf. Es gibt noch keine gemessene CI-Laufzeit eines Shards; sobald sie vorliegt,
-  das Limit anpassen.
+  Das sind Sicherungen gegen hängende Browser oder Container. Gemessen (Stand 2. Dezember 2026)
+  dauert der Testschritt eines Shards 2,3 bis 6,5 min, der ganze Job 3 bis 8,2 min; das Limit hat
+  also reichlich Abstand. Ohne Limit stoppt GitHub einen Job erst nach 360 Minuten, und auf `main`
+  hielte das Veröffentlichen und Deployen auf. Steigt die Laufzeit deutlich, ist das Limit neu
+  festzulegen.
 - **Abgebrochene Läufe:** Bei Pull Requests bricht `cancel-in-progress` den laufenden Lauf ab,
   sobald ein neuer Commit kommt. Dann erscheint am alten Commit „Browser tests against the
   image“ rot (abgebrochen), nicht übersprungen. Das ist Absicht: Der Job hat `if: always()`
@@ -152,10 +156,24 @@ Jeder Shard schreibt einen Blob-Bericht
   einem Abbruch übersprungen, und ein abgebrochener, nie fertig getesteter Commit sähe grün aus.
   Der Check am neuen Commit ist der, der zählt.
 
-Die Browser werden nicht zwischengespeichert:
-Playwright rät davon ab, weil das Wiederherstellen etwa so lange dauert wie der Download,
-und die Systempakete (`--with-deps`) müssten ohnehin installiert werden
-([Playwright: Caching browsers](https://playwright.dev/docs/ci#caching-browsers)).
+Die Browser-Binaries werden zwischengespeichert (`actions/cache`, Pfad
+`~/.cache/ms-playwright`). Playwright rät davon grundsätzlich ab, weil das Wiederherstellen
+etwa so lange dauert wie der Download und die Systempakete ohnehin installiert werden müssen
+([Playwright: Caching browsers](https://playwright.dev/docs/ci#caching-browsers)). Der Grund
+für die Ausnahme ist ein gemessener Ausreißer: `npx playwright install --with-deps chromium`
+brauchte meist 0,2-0,5 Minuten, in zwei der letzten drei Läufe aber auf einem Shard
+4,5-4,8 Minuten (Lauf 46839084520, Shard 2), und dieser Shard bestimmte dann die Dauer des
+ganzen Jobs. Der Schlüssel besteht aus Runner-System, Architektur und der Playwright-Version
+aus `site/package-lock.json` (`playwright-<OS>-<Architektur>-<Version>`). Bei einem Cache-Treffer
+läuft nur noch `npx playwright install-deps chromium` (Systempakete per apt, die der Cache
+nicht enthält), sonst wie bisher `install --with-deps chromium`. Aktualisiert Dependabot
+Playwright, ändert sich die Version in der Lock-Datei, der Schlüssel ist neu, der erste Lauf
+lädt die neuen Browser und speichert sie, und die alten Browser werden nie wiederhergestellt
+(keine `restore-keys`). Ein Cache, den ein Pull Request speichert, sieht nur dieser Pull
+Request; der Lauf auf `main` (derselbe Job) füllt den Cache, aus dem die übrigen Pull Requests
+lesen. Gespeichert wird nur, wenn der Job grün endet. Ob der Cache den Ausreißer wirklich
+beseitigt, zeigen erst die nächsten Läufe (Schritt „Restore the Playwright browsers“ im
+Log: Treffer oder Fehlschlag); die Wirkung ist noch nicht gemessen.
 
 Alle Actions sind auf Commit-Hashes gepinnt. Tags lassen sich verschieben; bei
 `aquasecurity/trivy-action` wurden im März 2026 fast alle Tags auf Schadcode umgebogen

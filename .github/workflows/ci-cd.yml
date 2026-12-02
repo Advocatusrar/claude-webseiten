@@ -108,9 +108,9 @@ jobs:
     name: Browser tests against the image, shard ${{ matrix.shard }}/4
     needs: image
     runs-on: ubuntu-latest
-    # Safety net against a hanging browser or container, not a measured value: without it
-    # GitHub stops a job only after 360 minutes, and on main that blocks publish and deploy.
-    # Adjust it once real run times of a shard are known (docs/ci-cd.md).
+    # Safety net against a hanging browser or container: without it GitHub stops a job only
+    # after 360 minutes, and on main that blocks publish and deploy. Measured shard jobs take
+    # 3 to 8.2 minutes, so 30 minutes leaves plenty of room (docs/ci-cd.md).
     timeout-minutes: 30
     strategy:
       # Every shard runs to the end, so one run shows all failures.
@@ -154,7 +154,43 @@ jobs:
           docker logs website
           exit 1
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Browser cache: a plain download of Chromium usually takes 0.2-0.5 min, but in two of
+      # the last three runs one shard needed 4.5-4.8 min for it (run 46839084520, shard 2).
+      # The key holds the Playwright version from the lock file, so a Dependabot update of
+      # Playwright (new browser build) gets a new key, misses once and installs fresh; there
+      # are no restore-keys, so an old browser build is never restored. A cache saved by a
+      # pull request is only visible to that pull request; the run on main (same job) fills
+      # the cache the other pull requests restore from. The cache is saved only if the job
+      # succeeds.
+      - name: Read the Playwright version from the lock file
+        id: playwright
+        run: |
+          # A separate assignment, so that a failing node call stops the step (bash -e does
+          # not look at the exit code of a command substitution inside echo).
+          version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")
+          if [ -z "$version" ] || [ "$version" = "undefined" ]; then
+            echo "::error::Playwright version not found in site/package-lock.json"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Restore the Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      # The cache holds only the browser files. The system packages (apt) are not part of it
+      # and are installed on every run, as Playwright advises for CI: install-deps alone on a
+      # hit, install --with-deps on a miss. One step with a shell test, not two steps with if:.
+      - name: Install Playwright system packages (and the browsers on a cache miss)
+        env:
+          CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
+        run: |
+          if [ "$CACHE_HIT" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
       # The command line reporters replace the ones in playwright.config.ts: list for the log,
       # blob (one zip per shard in site/blob-report) for the merged report.
       - run: npx playwright test --shard=${{ matrix.shard }}/4 --reporter=list,blob
