@@ -1,6 +1,7 @@
 // Shared by the browser tests of the hero sparks (hero-funken.spec.ts, hero-zoom-de.spec.ts, pixel-funken.spec.ts,
 // ersatzschriften-funken.spec.ts and zoom-funken-en.spec.ts): opening the start
-// pages, the measurement of one whole flight of every spark against the text of the hero, and the fonts actually used.
+// pages, the measurement of one whole flight of every spark against the text of the hero, and the fonts actually used
+// (schriftenDesTexts, also for the stacked tables with a forced font in rechner-schriftgroesse.spec.ts).
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import type { VERGROESSERUNGEN } from './schriftgroesse';
 
@@ -453,7 +454,10 @@ export const knopfUnten = (flug: Flug) => Math.max(...flug.ziele['a button'].map
 /** Every text of the hero: heading, subheading, intro and buttons. */
 export const HERO_TEXTE = ['.hero h1 .hero-wortlaut', '.hero h1 .hero-akzent', '.hero-unter', '.hero-lead', KNOEPFE];
 
-/** The fonts the browser actually used for every text of the hero (by default heading, subheading, intro and buttons). */
+/**
+ * The fonts the browser actually used for the text of every element matching the selectors (Chromium DevTools
+ * protocol), by default every text of the hero: heading, subheading, intro and buttons. Each selector has to match.
+ */
 export async function schriftenDesTexts(page: Page, selektoren: string[] = HERO_TEXTE): Promise<string[]> {
   const cdp = await page.context().newCDPSession(page);
   try {

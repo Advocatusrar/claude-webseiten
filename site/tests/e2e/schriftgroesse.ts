@@ -99,6 +99,34 @@ export async function laden(
   });
 }
 
+/**
+ * A page font wider than the one these tests were written with (Inter): DejaVu Sans, the widest of the fonts the page
+ * falls back to on other systems (RUECKFALL in hero-funken.ts; on Linux system-ui is often DejaVu Sans). Reported bug:
+ * only in the CI, whose font is wider than Inter, the stacked age table on /en/comparison/ scrolled sideways by 25 px at
+ * 320 px with twice the normal size, because the bold word "(assumptions)" of its caption was wider than the room the
+ * padding left; with DejaVu Sans forced the same happened locally, by the same 25 px, and on /vergleichstest/ the table
+ * of the fixed parameters scrolled by 14 px ("Lebensdauer-").
+ */
+export const BREITE_SCHRIFT = 'DejaVu Sans';
+
+/** The stacked table areas of a page (tables marked for small screens, see .tabelle-stapel in global.css). */
+export const STAPEL = '.tabelle-scroll.tabelle-stapel';
+
+/**
+ * Forces a font as the page font (--font in global.css), as a system whose system-ui is that font draws the page, and
+ * waits until the page is laid out and painted with it (the DevTools protocol reports the fonts of the last layout).
+ * Returns the style element; removing it gives the page font back.
+ */
+export async function seitenschrift(page: Page, schrift: string) {
+  const stil = await page.addStyleTag({ content: `:root { --font: '${schrift}' }` });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    document.body.getBoundingClientRect();
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+  });
+  return stil;
+}
+
 /** Widths of the check of every page (schriftgroesse-alle-seiten.spec.ts), each with SCHRIFTEN. */
 export const BREITEN_ALLE_SEITEN = [320, 360];
 
@@ -131,7 +159,8 @@ export const NAVIGATION = {
  * The calculator checks (rechner-schriftgroesse.spec.ts): the German comparison page with SCHRIFTEN at every width of
  * breiten, and both comparison pages with VERDOPPELUNGEN at every width of doppelt. On a wide screen (breit) the mark
  * of the current row in the age table also keeps to one line. The mark alone where those checks load no page:
- * MARKIERUNG.
+ * MARKIERUNG. The stacked tables (STAPEL) of both comparison pages with VERDOPPELUNGEN at every width of doppelt also
+ * with BREITE_SCHRIFT as the page font, one page load per page and type size.
  */
 export const RECHNER = {
   seiten: { de: 'vergleichstest/', en: 'en/comparison/' },
