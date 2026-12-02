@@ -414,11 +414,22 @@ const llms = join(DIST, 'llms.txt');
 if (existsSync(llms)) pruefeTextLinks(llms, false);
 else melde(llms, 'llms.txt fehlt');
 for (const datei of markdown) pruefeTextLinks(datei, true);
-// RSS feeds (one per language): their own-site addresses (channel, items, atom:link) must exist.
-// A dist without a feed (e.g. the minimal dist of the Dockerfile test) is not an error here.
-for (const feed of ['rss.xml', 'en/rss.xml']) {
-  const datei = join(DIST, ...feed.split('/'));
-  if (existsSync(datei)) pruefeTextLinks(datei, false);
+// RSS feeds: the pages announce them with <link rel="alternate" type="application/rss+xml"> in the head
+// (Base.astro, from FEED_SPRACHEN in src/lib/sprache.ts). A feed file in dist that no page announces
+// (e.g. en/rss.xml before the English blog exists) is an error; the announced ones must be in dist
+// (link check (a)) and their own-site addresses must exist. A dist without feeds is fine here.
+const angekuendigt = new Set();
+for (const datei of html) {
+  for (const t of tags(readFileSync(datei, 'utf8'))) {
+    if (t.name !== 'link' || !/\balternate\b/i.test(t.attrs.rel ?? '')) continue;
+    if (!/^application\/rss\+xml$/i.test(t.attrs.type ?? '') || !t.attrs.href) continue;
+    const r = aufloesen(t.attrs.href, urlPfad(datei));
+    if (r.datei) angekuendigt.add(r.datei);
+  }
+}
+for (const datei of alle.filter((f) => basename(f) === 'rss.xml')) {
+  if (angekuendigt.has(datei)) pruefeTextLinks(datei, false);
+  else melde(datei, 'Feed wird von keiner Seite per <link rel="alternate" type="application/rss+xml"> angekündigt');
 }
 
 // (e) sitemaps

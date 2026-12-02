@@ -19,6 +19,7 @@ import { datumIso } from '../lib/format';
 import {
   feedPfad,
   gegenstuecke,
+  hatFeed,
   seitenPfad,
   seitenpaar,
   SPRACH_IDS,
@@ -77,12 +78,14 @@ const andere = paar ? gegenstuecke(relativ) : [];
     <meta name="theme-color" content="#121813" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" type="application/xml" href={url('sitemap-index.xml')} />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${info.seite.name}: ${UI[sprache].seiten.blog}`}
-      href={url(feedPfad(sprache))}
-    />
+    {hatFeed(sprache) && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={`${info.seite.name}: ${UI[sprache].seiten.blog}`}
+        href={url(feedPfad(sprache))}
+      />
+    )}
     {paar &&
       SPRACH_IDS.map((s) => <link rel="alternate" hreflang={SPRACHEN[s].hreflang} href={absoluteUrl(paar[s])} />)}
     {paar && <link rel="alternate" hreflang="x-default" href={absoluteUrl(paar[STANDARDSPRACHE])} />}

@@ -1,27 +1,24 @@
 // Feed of the published articles of one language: collects the data for the pure builder in rss.ts.
-// Used by the endpoints src/pages/rss.xml.ts and src/pages/en/rss.xml.ts.
-import { artikelFuerSprache } from './blog';
+// Used by the endpoint src/pages/rss.xml.ts (German). Which languages have a feed: hatFeed().
+import { alleArtikel } from './blog';
 import { rssFeed } from './rss';
-import { feedPfad, feedSeitenPfad, SPRACHEN, STANDARDSPRACHE, type Sprache } from './sprache';
+import { feedPfad, hatFeed, seitenPfad, SPRACHEN, type Sprache } from './sprache';
 import { UI } from './ui';
 import { absoluteUrl, pfade } from './url';
 
 /** The RSS document for the published articles of `sprache`, newest first. */
 export async function feedFuerSprache(sprache: Sprache): Promise<string> {
+  const blog = seitenPfad('blog', sprache);
+  // Articles and their paths exist for German only (see FEED_SPRACHEN in sprache.ts).
+  if (!hatFeed(sprache) || blog === undefined) throw new Error(`feed: no feed for language "${sprache}"`);
   const info = SPRACHEN[sprache];
-  const artikel = await artikelFuerSprache(sprache);
-  // Article paths exist for German only. English articles get /en/blog/<english-slug>/ (spec item 2)
-  // together with their own mapping; until then fail the build instead of linking German paths.
-  if (sprache !== STANDARDSPRACHE && artikel.length > 0) {
-    throw new Error(`feed: no article path defined for language "${sprache}"`);
-  }
   return rssFeed({
     title: info.seite.name,
-    link: absoluteUrl(feedSeitenPfad(sprache)),
+    link: absoluteUrl(blog),
     description: UI[sprache].feed.beschreibung,
     language: info.code,
     selfLink: absoluteUrl(feedPfad(sprache)),
-    eintraege: artikel.map((a) => ({
+    eintraege: (await alleArtikel()).map((a) => ({
       title: a.data.title,
       link: absoluteUrl(pfade.artikel(a.id)),
       pubDate: a.data.pubDate,
