@@ -419,6 +419,21 @@ main:focus {
   outline: none;
 }
 
+/* Running text hyphenates only very long words (15 letters or more, German compounds such as
+   "Datenverarbeitungsvereinbarung"), so on narrow screens with larger type they break with a hyphen instead of without.
+   15 catches every word that broke without a hyphen at 320 px with 150 % type; 12 hyphenated twice as many words at
+   the default size, 18 missed words like "Herstellerangaben". Only where the browser knows the minimum word length:
+   hyphens: auto alone would hyphenate nearly every word (Safari has no unprefixed hyphenate-limit-chars), so those
+   browsers keep breaking only overlong words via overflow-wrap. Paragraphs and list items only; controls and result
+   tiles keep hyphens: manual, because hyphenation points lower their minimum width. */
+@supports (hyphenate-limit-chars: 15 5 5) {
+  main p,
+  main li {
+    hyphens: auto;
+    hyphenate-limit-chars: 15 5 5;
+  }
+}
+
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
