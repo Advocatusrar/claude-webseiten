@@ -4,10 +4,15 @@
 // areas only tables (.tabelle-scroll) may scroll sideways, inside the box; what is inside them is left out. One
 // definition of all this for every spec, with clipping ancestors, positioned elements and what is visually hidden on
 // purpose: ueberlauf.ts, the calculator boxes as its frames. In the age table the mark of the current row ("Deine
-// Auswahl", "Your selection") stays inside its cell. Every slider stays usable: it is at least MIN_SCHIEBER wide, and
-// its number field and unit stand side by side on one line (a unit alone on a line of its own is a fault). Checked on
-// /vergleichstest/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in three
-// states: as loaded; with the longest results, a hint after invalid input at every number field (each marked
+// Auswahl", "Your selection") stays inside its cell and is never broken inside a word (a break between its words is
+// fine), a stacked table (small screens) does not scroll sideways, and on a wide screen (1280 px) the mark keeps to one
+// line while the wide table may scroll. Reported bug: at 200 % and 320 px "Deine Auswahl" kept to one line, stuck out
+// of its cell and made the stacked table scroll by 32 px, and on the English page "Your selection" broke over 3 lines
+// at 150 % and over 6 at 200 % on a wide screen. Where the checks here load no page, the mark is checked alone
+// (MARKIERUNG in schriftgroesse.ts, at the end of this file). Every slider stays usable: it is at least MIN_SCHIEBER
+// wide, and its number field and unit stand side by side on one line (a unit alone on a line of its own is a fault).
+// Checked on /vergleichstest/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in
+// three states: as loaded; with the longest results, a hint after invalid input at every number field (each marked
 // aria-invalid) and the note for left-handers; and with the unit "g/cm³" (the longest unit in the calculator data) on
 // every slider, also on those that have no unit. From 360 px on, the default font size keeps the look from before:
 // slider, number field and unit in one row.
@@ -39,8 +44,18 @@
 // every state that the data can produce, not with the made-up unit "g/cm³" on every slider. All states of one case on
 // one page load.
 //
+// The stacked tables of the comparison pages (every .tabelle-stapel, those of the calculators and those of the text), on
+// every page load above and in every state: where they are stacked, none of them scrolls sideways, no character of a
+// caption lies outside its box or the viewport, and a caption word is broken without a hyphen only where it is wider
+// than a whole line of the caption (overflow-wrap: anywhere in global.css is a last resort), at the default font size
+// not at all. The same at twice the normal size at 320 and 360 px with a wider page font forced (BREITE_SCHRIFT, DejaVu
+// Sans), where the page does not scroll sideways either; skipped where that font is not installed. Reported bug: only in
+// the CI, whose font is wider, the stacked age table on /en/comparison/ scrolled sideways by 25 px at 320 px and 200 %
+// ("(assumptions)" in bold), and with DejaVu Sans forced also the table of the fixed parameters on /vergleichstest/ by
+// 14 px ("Lebensdauer-"); the check of the mark saw only the age table and only in the font of the machine.
+//
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
-// and projekt-gleich.spec.ts checks these pages, widths and type sizes for the same layout in both.
+// and projekt-gleich.spec.ts checks these pages, widths, type sizes and the forced font for the same layout in both.
 import { expect, test, type Page } from '@playwright/test';
 import {
   berechneLebensdauer,
@@ -49,6 +64,7 @@ import {
   lebensdauerStandard,
   type LebensdauerEingabe,
 } from '../../src/lib/rechner';
+import { schriftenDesTexts } from './hero-funken';
 import { SCHMAL_GROSS } from './projekte';
 import {
   breitesteWerte,
@@ -70,16 +86,21 @@ import {
   type Tasten,
 } from './rechner-zustaende';
 import {
+  BREITE_SCHRIFT,
   BREITEN_ALLE_SEITEN,
+  HOEHE,
   laden,
+  MARKIERUNG,
   NORMALE_WURZEL,
   RECHNER,
   SCHRIFTEN,
+  seitenschrift,
+  STAPEL,
   VERDOPPELUNGEN,
   type Vergroesserung,
 } from './schriftgroesse';
 import { seitenlage } from './ueberlauf';
-import { reihen, umbrueche } from './umbruch';
+import { reihen, umbrueche, type Bruch } from './umbruch';
 
 /**
  * Smallest usable width of a slider in CSS px: two touch targets of 44 px, the size the site gives its controls (the
@@ -92,9 +113,250 @@ const MIN_SCHIEBER = 2 * 44;
 type Rechteck = { left: number; right: number; top: number; bottom: number; width: number };
 
 /**
+ * The mark of the current row of the age table as rendered (a hidden one has no box): its text, its box and that of its
+ * cell, the top edges of the boxes of its text and the number of lines they make, its breaks inside words and its
+ * characters outside its box or the viewport (umbruch.ts), and whether its table is stacked (the cells are blocks, as
+ * on small screens) and how far the table area scrolls sideways. With the root font size and the width of the
+ * viewport, as a control.
+ */
+async function markierungLage(page: Page) {
+  const sichtbar = page.locator('[data-rechner] [data-markierung]:visible');
+  const gemessen = await sichtbar.evaluateAll((alle) => {
+    const rechteck = (k: DOMRect) => ({ left: k.left, right: k.right, top: k.top, bottom: k.bottom, width: k.width });
+    return {
+      wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      viewport: innerWidth,
+      markierungen: alle.map((m) => {
+        const zelle = m.closest('td, th');
+        const tabelle = m.closest('.tabelle-scroll');
+        const bereich = document.createRange();
+        bereich.selectNodeContents(m);
+        return {
+          text: (m.textContent ?? '').trim().replace(/\s+/g, ' '),
+          kasten: rechteck(m.getBoundingClientRect()),
+          zelle: zelle ? rechteck(zelle.getBoundingClientRect()) : null,
+          oben: [...bereich.getClientRects()].filter((k) => k.width > 0).map((k) => k.top),
+          gestapelt: zelle ? getComputedStyle(zelle).display === 'block' : null,
+          tabelleUeberstand: tabelle ? tabelle.scrollWidth - tabelle.clientWidth : null,
+        };
+      }),
+    };
+  });
+  const umbruch = await sichtbar.evaluateAll(umbrueche);
+  return {
+    ...gemessen,
+    markierungen: gemessen.markierungen.map((m, i) => ({
+      ...m,
+      zeilen: reihen(m.oben.map((oben) => ({ text: '', oben }))).length,
+      umbruch: umbruch[i],
+    })),
+  };
+}
+
+/**
+ * The checks of the mark of the current row: there is one, in a table area (control), it lies inside its cell, no word
+ * of it is broken across lines (a break between its words is fine), none of its characters lies outside its box or the
+ * viewport, a stacked table does not scroll sideways (reported with the bug: by 32 px; a wide table may), and with
+ * eineZeile it keeps to one line. wann names the state in messages.
+ */
+function pruefeMarkierung(m: Awaited<ReturnType<typeof markierungLage>>, wann: string, eineZeile: boolean): void {
+  const bei = ` ${wann}`;
+  expect(
+    m.markierungen.map((x) => x.text),
+    `marks of the current row${bei}`,
+  ).toHaveLength(1);
+  for (const x of m.markierungen) {
+    expect(x.oben.length, `boxes of the text of "${x.text}"${bei}`).toBeGreaterThan(0);
+    expect(x.umbruch.text, `mark measured for breaks${bei}`).toBe(x.text);
+    expect(x.tabelleUeberstand, `table area of "${x.text}"${bei}`).not.toBeNull();
+  }
+  expect
+    .soft(
+      m.markierungen
+        .filter((x) => !x.zelle || x.kasten.left < x.zelle.left - 0.5 || x.kasten.right > x.zelle.right + 0.5)
+        .map(
+          (x) =>
+            `"${x.text}" ${x.kasten.left.toFixed(1)} to ${x.kasten.right.toFixed(1)} px, cell ` +
+            (x.zelle ? `${x.zelle.left.toFixed(1)} to ${x.zelle.right.toFixed(1)} px` : 'missing'),
+        ),
+      `mark of the current row outside its cell${bei}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      m.markierungen.flatMap((x) =>
+        x.umbruch.brueche.map(
+          (b) => `"${x.text}": "${b.wort}" broken after "${b.vorn}" ${b.bindestrich ? 'with' : 'without'} a hyphen`,
+        ),
+      ),
+      `mark of the current row broken inside a word${bei}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      m.markierungen.flatMap((x) => x.umbruch.raus.map((r) => `"${x.text}": ${r}`)),
+      `characters of the mark of the current row outside its box or the viewport${bei}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      m.markierungen.filter((x) => x.gestapelt && x.tabelleUeberstand! > 0).map((x) => `by ${x.tabelleUeberstand} px`),
+      `stacked table of the mark of the current row scrolling sideways${bei}`,
+    )
+    .toEqual([]);
+  if (eineZeile) {
+    expect
+      .soft(
+        m.markierungen.filter((x) => x.zeilen !== 1).map((x) => `"${x.text}" on ${x.zeilen} lines`),
+        `mark of the current row not on one line${bei}`,
+      )
+      .toEqual([]);
+  }
+}
+
+/** The captions of the stacked table areas. */
+const TITEL = `${STAPEL} caption .caption-text`;
+
+/** A hyphen in the text, after which a line may break anyway (hyphen-minus, hyphen). */
+const BINDESTRICH = /[-‐]/;
+
+/**
+ * The piece of a word a break falls in: the word cut at its hyphens (a hyphen stays with the piece before it), since
+ * after a hyphen a line may break anyway. "Lebensdauer-Rechners," broken after "Lebensdau" gives "Lebensdauer-".
+ */
+function stueckAm(b: Bruch): string {
+  let anfang = b.vorn.length;
+  while (anfang > 0 && !BINDESTRICH.test(b.wort[anfang - 1])) anfang--;
+  let ende = b.vorn.length;
+  while (ende < b.wort.length && !BINDESTRICH.test(b.wort[ende])) ende++;
+  return b.wort.slice(anfang, ende + 1);
+}
+
+/**
+ * Every stacked table area of the page (STAPEL: those of the calculators and those of the text) as laid out: its name
+ * (caption or aria-label), how many body cells it has, whether it is stacked (caption and every body cell are blocks,
+ * as on small screens) and how far it scrolls sideways. For the caption of each its text, the room of a line (the
+ * content box of the caption: what the caption text gets when nothing makes it narrower), its breaks inside words and
+ * its characters outside its box or the viewport (umbruch.ts), and for every break without a hyphen the piece of the
+ * word it falls in (stueckAm) with its width on one line in the font of the caption. With the root font size, the width
+ * of the viewport, how far the page scrolls sideways and whether the media query of the small screens holds, as a
+ * control.
+ */
+async function tabellenLage(page: Page) {
+  const gemessen = await page.evaluate((stapel) => {
+    const kurz = (text: string | null | undefined) => (text ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    return {
+      wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      viewport: innerWidth,
+      seite: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      schmal: matchMedia('(max-width: 40rem)').matches,
+      tabellen: [...document.querySelectorAll<HTMLElement>(stapel)].map((bereich) => {
+        const caption = bereich.querySelector('caption');
+        const zellen = [...bereich.querySelectorAll('tbody th, tbody td')];
+        return {
+          name: kurz(caption?.textContent ?? bereich.getAttribute('aria-label')),
+          zellen: zellen.length,
+          gestapelt:
+            zellen.every((z) => getComputedStyle(z).display === 'block') &&
+            (!caption || getComputedStyle(caption).display === 'block'),
+          ueberstand: bereich.scrollWidth - bereich.clientWidth,
+        };
+      }),
+    };
+  }, STAPEL);
+  const titel = page.locator(TITEL);
+  const umbruch = await titel.evaluateAll(umbrueche);
+  const zeile = await titel.evaluateAll((alle) =>
+    alle.map((el) => {
+      const caption = el.closest('caption')!;
+      const s = getComputedStyle(caption);
+      return caption.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    }),
+  );
+  const stuecke = umbruch.flatMap((u, i) =>
+    u.brueche.filter((b) => !b.bindestrich).map((b) => ({ i, wort: b.wort, vorn: b.vorn, stueck: stueckAm(b) })),
+  );
+  // Each piece set on one line in a hidden probe inside its caption text, so it has the font of the caption.
+  const breiten =
+    stuecke.length === 0
+      ? []
+      : await titel.evaluateAll(
+          (alle, liste) =>
+            liste.map(({ i, stueck }) => {
+              const probe = document.createElement('span');
+              probe.textContent = stueck;
+              probe.style.cssText = 'position: absolute; white-space: nowrap; visibility: hidden';
+              alle[i].append(probe);
+              const breite = probe.getBoundingClientRect().width;
+              probe.remove();
+              return breite;
+            }),
+          stuecke,
+        );
+  return {
+    ...gemessen,
+    titel: umbruch.map((u, i) => ({
+      text: u.text,
+      zeile: zeile[i],
+      raus: u.raus,
+      ohneBindestrich: stuecke.flatMap((s, j) => (s.i === i ? [{ ...s, breite: breiten[j] }] : [])),
+    })),
+  };
+}
+
+/**
+ * The checks of the stacked table areas at one moment: there are some, each has body cells, and each is stacked exactly
+ * when the media query of the small screens holds (control). If they are stacked: none of them scrolls sideways; a
+ * caption word is broken without a hyphen only where the piece it falls in is wider than a whole line of the caption
+ * (overflow-wrap: anywhere in global.css is a last resort), and at the default font size not at all; no character of a
+ * caption lies outside its box or the viewport. wann names the state in messages.
+ */
+function pruefeTabellen(t: Awaited<ReturnType<typeof tabellenLage>>, wann: string): void {
+  const bei = ` ${wann}`;
+  expect(t.tabellen.length, `stacked table areas${bei}`).toBeGreaterThan(0);
+  expect(
+    t.tabellen.filter((x) => x.zellen === 0 || x.gestapelt !== t.schmal).map((x) => x.name),
+    `table areas without cells or not ${t.schmal ? 'stacked' : 'side by side'} as the media query says${bei}`,
+  ).toEqual([]);
+  if (!t.schmal) return;
+  expect(t.titel.length, `captions of stacked tables${bei}`).toBeGreaterThan(0);
+  expect
+    .soft(
+      t.tabellen.filter((x) => x.ueberstand > 0).map((x) => `"${x.name}" by ${x.ueberstand} px`),
+      `stacked tables scrolling sideways${bei}`,
+    )
+    .toEqual([]);
+  const f = (n: number) => n.toFixed(1);
+  expect
+    .soft(
+      t.titel.flatMap((c) =>
+        c.ohneBindestrich
+          .filter((b) => b.breite <= c.zeile + 0.5)
+          .map((b) => `"${b.wort}" after "${b.vorn}": "${b.stueck}" is ${f(b.breite)} px, a line ${f(c.zeile)} px`),
+      ),
+      `caption words broken without a hyphen although they fit on a line${bei}`,
+    )
+    .toEqual([]);
+  if (t.wurzel === NORMALE_WURZEL) {
+    expect
+      .soft(
+        t.titel.flatMap((c) => c.ohneBindestrich.map((b) => `"${b.wort}" after "${b.vorn}" in "${c.text}"`)),
+        `caption words broken without a hyphen at the default font size${bei}`,
+      )
+      .toEqual([]);
+  }
+  expect
+    .soft(
+      t.titel.flatMap((c) => c.raus.map((r) => `"${c.text.slice(0, 40)}": ${r}`)),
+      `characters of a caption outside its box or the viewport${bei}`,
+    )
+    .toEqual([]);
+}
+
+/**
  * Position of everything in the calculators, measured in the page: the whole page with the calculator boxes as frames
- * (ueberlauf.ts), and per calculator its sliders with number field and unit, and the mark of the current row of the age
- * table with its cell.
+ * (ueberlauf.ts), per calculator its sliders with number field and unit, and the mark of the current row of the age
+ * table (markierungLage); and the stacked tables of the page (tabellenLage).
  */
 async function lage(page: Page) {
   const seite = await page.evaluate(seitenlage, { rahmen: '[data-rechner]' });
@@ -125,19 +387,10 @@ async function lage(page: Page) {
       return { name: box.dataset.rechner ?? '', regler };
     });
 
-    // Rendered marks: hidden ones have no box.
-    const markierungen = [...document.querySelectorAll('[data-rechner] [data-markierung]')]
-      .filter((m) => m.getBoundingClientRect().width > 0)
-      .map((m) => ({
-        text: kurz(m.textContent),
-        kasten: rechteck(m.getBoundingClientRect()),
-        zelle: m.closest('td, th') ? rechteck(m.closest('td, th')!.getBoundingClientRect()) : null,
-      }));
-
     const feld = document.querySelector('[data-rechner] input[data-zahl]');
-    return { rechner, markierungen, feldSchrift: feld ? parseFloat(getComputedStyle(feld).fontSize) : NaN };
+    return { rechner, feldSchrift: feld ? parseFloat(getComputedStyle(feld).fontSize) : NaN };
   });
-  return { ...teile, seite };
+  return { ...teile, seite, markierung: await markierungLage(page), tabellen: await tabellenLage(page) };
 }
 
 /** Vertical middle of a lies within the height of b. */
@@ -167,16 +420,17 @@ const TABELLE = /^<\w+[^>]* class="(?:[^"]* )?tabelle-scroll(?: [^"]*)?"/;
 /**
  * The checks of the calculators at one moment: the type has the intended size and both calculators with their sliders
  * and number fields are there (control), then nothing past the inner edge of the box or the viewport, nothing cut off,
- * only tables scrolling, the mark of the current row inside its cell, every slider usable, number field and unit side
- * by side on one line, and no sideways scrolling of the page. wann names the state in messages. seitenweit false leaves
- * out the checks schriftgroesse-alle-seiten.spec.ts makes of the same page in the same state (see seitenweitGeprueft);
- * markierung false the check of the mark against its cell.
+ * only tables scrolling, the mark of the current row as pruefeMarkierung checks it, the stacked tables of the page as
+ * pruefeTabellen checks them, every slider usable, number field and unit side by side on one line, and no sideways
+ * scrolling of the page. wann names the state in messages.
+ * seitenweit false leaves out the checks schriftgroesse-alle-seiten.spec.ts makes of the same page in the same state
+ * (see seitenweitGeprueft); eineZeile asks the mark to keep to one line.
  */
 function pruefeRechner(
   l: Awaited<ReturnType<typeof lage>>,
   wurzel: number,
   wann: string,
-  { seitenweit = true, markierung = true } = {},
+  { seitenweit = true, eineZeile = false } = {},
 ): void {
   const bei = ` ${wann}`;
   expect(l.seite.wurzel, `root font size${bei}`).toBe(wurzel);
@@ -190,10 +444,6 @@ function pruefeRechner(
     expect(r.regler.length, `sliders in ${r.name}`).toBeGreaterThan(0);
     for (const g of r.regler) expect(g.feld, `number field of ${g.id}`).not.toBeNull();
   }
-  expect(
-    l.markierungen.map((m) => m.text),
-    `marks of the current row${bei}`,
-  ).toHaveLength(1);
 
   for (const r of l.seite.rahmen) {
     const wer = `the ${r.daten.rechner} calculator`;
@@ -214,20 +464,8 @@ function pruefeRechner(
       )
       .toEqual([]);
   }
-  if (markierung) {
-    expect
-      .soft(
-        l.markierungen
-          .filter((m) => !m.zelle || m.kasten.left < m.zelle.left - 0.5 || m.kasten.right > m.zelle.right + 0.5)
-          .map(
-            (m) =>
-              `"${m.text}" ${m.kasten.left.toFixed(1)} to ${m.kasten.right.toFixed(1)} px, cell ` +
-              (m.zelle ? `${m.zelle.left.toFixed(1)} to ${m.zelle.right.toFixed(1)} px` : 'missing'),
-          ),
-        `mark of the current row outside its cell${bei}`,
-      )
-      .toEqual([]);
-  }
+  pruefeMarkierung(l.markierung, wann, eineZeile);
+  pruefeTabellen(l.tabellen, wann);
   const regler = l.rechner.flatMap((r) => r.regler);
   expect
     .soft(
@@ -440,7 +678,9 @@ for (const schrift of SCHRIFTEN) {
   test.describe(`Calculators on /${DEUTSCH.pfad} with ${schrift.name}`, SCHMAL_GROSS, () => {
     for (const breite of RECHNER.breiten) {
       const standard = schrift.wurzel === NORMALE_WURZEL && breite >= 360;
-      test(`nothing outside the viewport or the calculator box, sliders usable, result tiles readable and steady${standard ? ', the look from before' : ''} at ${breite} px width`, async ({
+      // On a wide screen the mark of the current row keeps to one line.
+      const eineZeile = breite === RECHNER.breit;
+      test(`nothing outside the viewport or the calculator box, sliders usable, result tiles readable and steady${standard ? ', the look from before' : ''}${eineZeile ? ', the mark of the current row on one line' : ''} at ${breite} px width`, async ({
         page,
       }) => {
         await laden(page, schrift, { pfad: DEUTSCH.pfad, breite });
@@ -457,13 +697,14 @@ for (const schrift of SCHRIFTEN) {
           const l = await lage(page);
           pruefeRechner(l, schrift.wurzel, WIE_GELADEN, {
             seitenweit: !seitenweitGeprueft(schrift, breite, WIE_GELADEN),
+            eineZeile,
           });
           if (standard) pruefeEineZeile(l);
           await kacheln(KACHEL_ZUSTAENDE[0]);
         });
         await test.step(LANGE_EINHEIT_UEBERALL, async () => {
           const vorher = await langeEinheit(page);
-          pruefeRechner(await lage(page), schrift.wurzel, LANGE_EINHEIT_UEBERALL);
+          pruefeRechner(await lage(page), schrift.wurzel, LANGE_EINHEIT_UEBERALL, { eineZeile });
           await einheitenZurueck(page, vorher);
         });
         for (const zustand of KACHEL_ZUSTAENDE.slice(1)) {
@@ -471,7 +712,7 @@ for (const schrift of SCHRIFTEN) {
         }
         await test.step(LAENGSTE_TEXTE, async () => {
           await laengsteTexte(page, DEUTSCH);
-          pruefeRechner(await lage(page), schrift.wurzel, LAENGSTE_TEXTE);
+          pruefeRechner(await lage(page), schrift.wurzel, LAENGSTE_TEXTE, { eineZeile });
         });
 
         // While a slider moves the tiles do not jump.
@@ -537,10 +778,7 @@ for (const seite of VERGLEICHSSEITEN) {
           for (const zustand of zustaende) {
             await test.step(zustand.name, async () => {
               await zustand.herstellen();
-              // The mark against its cell only on the English page: on the German one "Deine Auswahl" keeps to one
-              // line (white-space: nowrap) and sticks out of its cell at 320 px, a known fault of the site that is
-              // reported, not tested here.
-              pruefeRechner(await lage(page), schrift.wurzel, zustand.name, { markierung: seite.sprache === 'en' });
+              pruefeRechner(await lage(page), schrift.wurzel, zustand.name);
               if (!zustand.feld) return;
               const jetzt = await feldPlatz(page, felder);
               expect
@@ -569,6 +807,114 @@ for (const seite of VERGLEICHSSEITEN) {
           await expect(alter, 'age slider at its end').toHaveAttribute('aria-valuetext', `${hoechstes} ${seite.jahre}`);
         });
       }
+    });
+  }
+}
+
+// The mark of the current row alone where the checks above load no page (MARKIERUNG in schriftgroesse.ts): the English
+// comparison page with the default font size and larger type at every width, and both comparison pages at twice the
+// normal size on a wide screen, where it keeps to one line (the wide table may scroll). One page load per case, the
+// viewport resized from width to width. As loaded is enough: the mark is a box of its own (inline-block) whose size
+// depends on its cell and not on the age beside it, so it is the same in every row, and the other states change nothing
+// in the table. On the same page loads the stacked tables of the page (pruefeTabellen).
+for (const fall of MARKIERUNG) {
+  const seite = VERGLEICHSSEITEN.find((s) => s.pfad === fall.pfad);
+  if (!seite) throw new Error(`/${fall.pfad}: no comparison page`);
+  const breit = fall.breiten.includes(RECHNER.breit);
+  test.describe(`Mark of the current row on /${fall.pfad} with ${fall.schrift.name}`, SCHMAL_GROSS, () => {
+    test(`inside its cell and no word broken at ${fall.breiten.join(', ')} px width${breit ? `, on one line at ${RECHNER.breit} px` : ''}, stacked tables not scrolling`, async ({
+      page,
+    }) => {
+      for (const [i, breite] of fall.breiten.entries()) {
+        await test.step(`${breite} px width`, async () => {
+          if (i === 0) await laden(page, fall.schrift, { pfad: fall.pfad, breite });
+          else await page.setViewportSize({ width: breite, height: HOEHE });
+          const m = await markierungLage(page);
+          // Control: the viewport has the width, the type the size of this case, and the mark is the one of the page.
+          expect(m.viewport, 'viewport width').toBe(breite);
+          expect(m.wurzel, 'root font size').toBe(fall.schrift.wurzel);
+          expect(m.markierungen.map((x) => x.text)).toEqual([seite.auswahl]);
+          pruefeMarkierung(m, `at ${breite} px width`, breite === RECHNER.breit);
+          pruefeTabellen(await tabellenLage(page), `at ${breite} px width`);
+        });
+      }
+    });
+  });
+}
+
+/**
+ * Texts of the stacked tables in the page font, whose font is checked: captions and body cells with what is inside
+ * them, except the number cells (.zahl), which are set in the monospace font (--font-mono in global.css).
+ */
+const TABELLENTEXTE = [
+  `${STAPEL} caption, ${STAPEL} caption *`,
+  `${STAPEL} tbody :is(th, td):not(.zahl), ${STAPEL} tbody :is(th, td):not(.zahl) *`,
+];
+
+/**
+ * Forces BREITE_SCHRIFT as the page font and returns whether it is installed: a hidden probe set in it alone is drawn
+ * with it (the DevTools protocol). If so, every text of TABELLENTEXTE is drawn with it as well; a text in another
+ * font means the forcing missed it, which is a fault, not a reason to skip.
+ */
+async function breiteSchrift(page: Page): Promise<{ installiert: boolean; probe: string[] }> {
+  await page.evaluate((schrift) => {
+    const probe = document.createElement('span');
+    probe.id = 'schriftprobe';
+    probe.textContent = 'Lebensdauer (assumptions)';
+    probe.style.cssText = `position: absolute; top: 0; left: 0; visibility: hidden; font-family: '${schrift}'`;
+    document.body.append(probe);
+  }, BREITE_SCHRIFT);
+  await seitenschrift(page, BREITE_SCHRIFT);
+  const inSchrift = (namen: string[]) => namen.filter((n) => n.startsWith(`${BREITE_SCHRIFT} (`));
+  const probe = await schriftenDesTexts(page, ['#schriftprobe']);
+  await page.locator('#schriftprobe').evaluate((el) => el.remove());
+  const installiert = probe.length > 0 && inSchrift(probe).length === probe.length;
+  if (installiert) {
+    const tabellen = await schriftenDesTexts(page, TABELLENTEXTE);
+    expect(tabellen.length, 'fonts of the tables').toBeGreaterThan(0);
+    expect(
+      tabellen.filter((n) => !inSchrift([n]).length),
+      `fonts of the tables other than ${BREITE_SCHRIFT} with it forced as the page font`,
+    ).toEqual([]);
+  }
+  return { installiert, probe };
+}
+
+// The stacked tables with a wider page font (BREITE_SCHRIFT in schriftgroesse.ts, the font of the reported bug): on
+// both comparison pages with both ways to twice the normal size at the widths of the checks of twice the size, as
+// pruefeTabellen checks them, and the page does not scroll sideways. The font is forced after loading and checked to
+// be the one drawn (DevTools protocol); where it is not installed the test is skipped, since it would pass in the font
+// of the page. One page load per page and type size, the viewport resized from width to width. With the page font the
+// same tables are checked by the calculator checks above (pruefeRechner).
+for (const seite of VERGLEICHSSEITEN) {
+  for (const schrift of VERDOPPELUNGEN) {
+    test.describe(`Stacked tables on /${seite.pfad} with ${schrift.name} in ${BREITE_SCHRIFT}`, SCHMAL_GROSS, () => {
+      test(`none scrolls sideways and no caption word that fits is broken at ${RECHNER.doppelt.join(', ')} px width`, async ({
+        page,
+      }) => {
+        for (const [i, breite] of RECHNER.doppelt.entries()) {
+          await test.step(`${breite} px width`, async () => {
+            if (i === 0) {
+              await laden(page, schrift, { pfad: seite.pfad, breite });
+              const { installiert, probe } = await breiteSchrift(page);
+              test.skip(
+                !installiert,
+                `${BREITE_SCHRIFT} is not installed: a text set in it is drawn with ${probe.join(', ') || 'nothing'}`,
+              );
+            } else {
+              await page.setViewportSize({ width: breite, height: HOEHE });
+            }
+            const t = await tabellenLage(page);
+            // Control: the viewport has the width and the type the size of this case.
+            expect(t.viewport, 'viewport width').toBe(breite);
+            expect(t.wurzel, 'root font size').toBe(schrift.wurzel);
+            const wann = `at ${breite} px width in ${BREITE_SCHRIFT}`;
+            expect(t.schmal, `media query of the small screens ${wann}`).toBe(true);
+            pruefeTabellen(t, wann);
+            expect.soft(t.seite, `horizontal overflow of the page in px ${wann}`).toBe(0);
+          });
+        }
+      });
     });
   }
 }

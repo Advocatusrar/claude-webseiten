@@ -11,7 +11,7 @@
 // set the height too (HOEHE), so in both projects they see the same viewport and differ only in the colour scheme. For
 // every page, type size and width of theirs, the whole page (body) is compared light and dark at that height, with
 // the motion preference of the projects (none set: no-preference). In the project those specs run in (SCHMAL_GROSS).
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type ElementHandle, type Page } from '@playwright/test';
 import { ALLE_BREITEN, DESKTOP, FARBEN_STILL, GROSS_BREITEN } from './hero-breiten';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
@@ -31,9 +31,13 @@ import {
   VERGLEICHSSEITEN,
 } from './rechner-zustaende';
 import {
+  BREITE_SCHRIFT,
   HOEHE,
   messfaelle,
+  RECHNER,
   SCHRIFTEN,
+  seitenschrift,
+  STAPEL,
   VERDOPPELUNGEN,
   VERGROESSERUNGEN,
   type Messfall,
@@ -156,17 +160,20 @@ type Fall = {
   status?: number;
   /**
    * States of the page, made one after the other on both sides after the comparison as loaded; in each the elements of
-   * zustandWurzel are compared at every width. zurueck, if given, undoes the state before the next one, with what
-   * herstellen returned.
+   * zustandWurzel are compared at every width of zustandBreiten (all of breiten unless given). zurueck, if given,
+   * undoes the state before the next one, with what herstellen returned.
    */
   zustaende?: Zustand[];
   zustandWurzel?: string;
+  zustandBreiten?: readonly number[];
 };
 
 type Zustand = {
   name: string;
   herstellen: (page: Page) => Promise<unknown>;
   zurueck?: (page: Page, ergebnis: unknown) => Promise<void>;
+  /** The elements compared in this state, if not those of the case (zustandWurzel). */
+  wurzel?: string;
 };
 
 /**
@@ -213,8 +220,8 @@ async function vergleichen(browser: Browser, baseURL: string | undefined, fall: 
       });
       seiten.push(page);
     }
-    const breitenVergleichen = async (wann: string, wo: string) => {
-      for (const breite of fall.breiten) {
+    const breitenVergleichen = async (wann: string, wo: string, breiten: readonly number[]) => {
+      for (const breite of breiten) {
         await test.step(`${wann}${breite} px width`, async () => {
           // Both sides at once: they are separate pages.
           const messung = await Promise.all(
@@ -239,11 +246,15 @@ async function vergleichen(browser: Browser, baseURL: string | undefined, fall: 
         });
       }
     };
-    await breitenVergleichen('', wurzel);
+    await breitenVergleichen('', wurzel, fall.breiten);
     for (const zustand of fall.zustaende ?? []) {
       // Both sides at once, as above.
       const ergebnisse = await Promise.all(seiten.map((page) => zustand.herstellen(page)));
-      await breitenVergleichen(`${zustand.name}, `, fall.zustandWurzel ?? wurzel);
+      await breitenVergleichen(
+        `${zustand.name}, `,
+        zustand.wurzel ?? fall.zustandWurzel ?? wurzel,
+        fall.zustandBreiten ?? fall.breiten,
+      );
       const zurueck = zustand.zurueck;
       if (zurueck) await Promise.all(seiten.map((page, i) => zurueck(page, ergebnisse[i])));
     }
@@ -289,39 +300,58 @@ for (const f of FASSUNGEN) {
 }
 
 /**
- * The states rechner-schriftgroesse.spec.ts checks the calculators in, in its order: with SCHRIFTEN on the German
- * comparison page the long unit (then the units as they were), the sliders at the ends for the longest and for the
- * shortest results, and the longest texts; with VERDOPPELUNGEN on both comparison pages the widest values, the longest
- * texts and the long unit. None on other pages.
+ * The states rechner-schriftgroesse.spec.ts checks the calculators in, in its order, and the widths it checks them at:
+ * with SCHRIFTEN on the German comparison page the long unit (then the units as they were), the sliders at the ends for
+ * the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with VERDOPPELUNGEN on both
+ * comparison pages the widest values, the longest texts and the long unit, at RECHNER.doppelt, and before them the page
+ * as loaded with BREITE_SCHRIFT as the page font (checked there on page loads of their own), in which the stacked tables
+ * (STAPEL) are compared, then the page font as it was. None on other pages and in the checks of the mark alone
+ * (MARKIERUNG), which look at the page as loaded only.
  */
-function rechnerZustaende(fall: Messfall): Zustand[] {
+function rechnerZustaende(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBreiten'> {
   const seite = VERGLEICHSSEITEN.find((s) => s.pfad === fall.pfad);
-  if (!seite) return [];
+  if (!seite) return {};
   if (VERDOPPELUNGEN.includes(fall.schrift)) {
-    return [
-      {
-        name: 'with the widest value of its slider in every number field',
-        herstellen: async (page) => breitesteWerte(page, await feldPlatz(page, feldWerte(seite.sprache))),
-      },
-      { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
-      { name: LANGE_EINHEIT_UEBERALL, herstellen: langeEinheit },
-    ];
+    return {
+      zustaende: [
+        {
+          name: `the stacked tables with ${BREITE_SCHRIFT} as the page font`,
+          herstellen: (page) => seitenschrift(page, BREITE_SCHRIFT),
+          zurueck: async (_page, stil) => {
+            await (stil as ElementHandle<HTMLStyleElement>).evaluate((el) => el.remove());
+          },
+          wurzel: STAPEL,
+        },
+        {
+          name: 'with the widest value of its slider in every number field',
+          herstellen: async (page) => breitesteWerte(page, await feldPlatz(page, feldWerte(seite.sprache))),
+        },
+        { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
+        { name: LANGE_EINHEIT_UEBERALL, herstellen: langeEinheit },
+      ],
+      zustandBreiten: RECHNER.doppelt,
+    };
   }
-  if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return [];
-  return [
-    {
-      name: LANGE_EINHEIT_UEBERALL,
-      herstellen: langeEinheit,
-      zurueck: (page, vorher) => einheitenZurueck(page, vorher as string[]),
-    },
-    { name: 'with the longest results', herstellen: (page) => reglerAnsEnde(page, LAENGSTE_ERGEBNISSE) },
-    { name: 'with the shortest results', herstellen: (page) => reglerAnsEnde(page, KUERZESTE_ERGEBNISSE) },
-    { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
-  ];
+  if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return {};
+  return {
+    zustaende: [
+      {
+        name: LANGE_EINHEIT_UEBERALL,
+        herstellen: langeEinheit,
+        zurueck: (page, vorher) => einheitenZurueck(page, vorher as string[]),
+      },
+      { name: 'with the longest results', herstellen: (page) => reglerAnsEnde(page, LAENGSTE_ERGEBNISSE) },
+      { name: 'with the shortest results', herstellen: (page) => reglerAnsEnde(page, KUERZESTE_ERGEBNISSE) },
+      { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
+    ],
+    zustandBreiten: RECHNER.breiten,
+  };
 }
 
 // The specs for larger type on narrow screens: every page they load, with each type size at all its widths; on the
-// comparison pages also the calculators (both boxes, [data-rechner]) in every state the calculator checks use.
+// comparison pages also the calculators (both boxes, [data-rechner]) in every state the calculator checks use, at the
+// widths they use it, and the stacked tables with a forced font (rechnerZustaende). Where that font is not installed,
+// both sides fall back to the same font, so the comparison still holds and is not skipped.
 for (const fall of messfaelle(ALLE_SEITEN.map((s) => s.pfad))) {
   const seite = ALLE_SEITEN.find((s) => s.pfad === fall.pfad);
   if (!seite) throw new Error(`/${fall.pfad}: a page of the specs for larger type that seitenliste.ts does not list`);
@@ -340,7 +370,7 @@ for (const fall of messfaelle(ALLE_SEITEN.map((s) => s.pfad))) {
           groesser: fall.schrift,
           hoehe: HOEHE,
           status: seite.status,
-          zustaende: rechnerZustaende(fall),
+          ...rechnerZustaende(fall),
           zustandWurzel: '[data-rechner]',
         },
         'body',

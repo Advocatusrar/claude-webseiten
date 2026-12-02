@@ -808,13 +808,19 @@ thead th {
     white-space: nowrap;
   }
 
+  /* Spacing does not grow with larger type (as in the calculators): at 200 % on a 320 px screen, rem-based padding
+     left too little room for a long caption word and made the stacked table scroll sideways. */
   .tabelle-stapel caption {
-    padding-inline: var(--space-4);
+    padding-inline: min(var(--space-4), 16px);
   }
 
+  /* A caption word wider than the whole row ("(assumptions)" in bold at 200 % on a 320 px screen with a wide font) is
+     broken instead of widening the table. Words that fit are never broken, so captions look the same at the default
+     size. */
   .tabelle-stapel .caption-text {
     position: static;
     max-width: none;
+    overflow-wrap: anywhere;
   }
 
   .tabelle-stapel tbody tr {
@@ -825,7 +831,7 @@ thead th {
   .tabelle-stapel tbody th,
   .tabelle-stapel td {
     border-top: 0;
-    padding: var(--space-1) var(--space-4);
+    padding: min(var(--space-1), 4px) min(var(--space-4), 16px);
   }
 
   .tabelle-stapel td[data-label]::before {
@@ -866,6 +872,16 @@ tr.aktiv th {
   font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* In stacked tables (up to 40rem, which with a large browser font size can be a wide screen too) the marker may wrap
+   between its words, never inside one, and stays inside its cell: nowrap pushed it out of the cell at 200 % on a
+   320 px screen. Tables that are not stacked keep it on one line and may scroll sideways. */
+@media (max-width: 40rem) {
+  .tabelle-stapel .markierung {
+    white-space: normal;
+    max-width: 100%;
+  }
 }
 
 /* Status badges for calculator parameters */
@@ -1009,11 +1025,6 @@ tr.aktiv th {
 }
 
 [data-rechner][data-sprache='en'] legend {
-  overflow-wrap: anywhere;
-}
-
-[data-rechner][data-sprache='en'] .markierung {
-  white-space: normal;
   overflow-wrap: anywhere;
 }
 
