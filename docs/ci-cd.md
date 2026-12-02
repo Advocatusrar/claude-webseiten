@@ -50,15 +50,15 @@ Datei: [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml).
 
 ## Lokal
 
-| Befehl (in `site/`) | Was passiert                                                           |
-| ------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`       | Entwicklungsserver                                                     |
-| `npm run test:unit` | Unit-Tests (Vitest), u. a. alle Rechnerformeln                         |
-| `npm test`          | Unit-Tests, Build, Seitenprüfung (`check-site`), HTML-Validierung      |
-| `npm run typecheck` | Typprüfung (`astro check`)                                             |
-| `npm run test:e2e`  | Browsertests mit Barrierefreiheitsprüfung (Playwright + axe)           |
-| `npm run format`    | Code formatieren (Prettier)                                            |
-| `npm run verify`    | alles zusammen lokal, Browsertests gegen astro preview statt das Image |
+| Befehl (in `site/`)       | Was passiert                                                            |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`             | Entwicklungsserver                                                      |
+| `npm run test:unit`       | Unit-Tests (Vitest), u. a. alle Rechnerformeln                          |
+| `npm test`                | Unit-Tests, Build, Seitenprüfung (`check-site`), HTML-Validierung       |
+| `npm run typecheck`       | Typprüfung (`astro check`)                                              |
+| `npm run test:e2e`        | Browsertests mit Barrierefreiheitsprüfung (Playwright + axe)            |
+| `npm run format`          | Code formatieren (Prettier)                                             |
+| `npm run verify`          | alles zusammen lokal, Browsertests gegen astro preview statt das Image |
 
 Git-Hooks (Lefthook, [`lefthook.yml`](../lefthook.yml)) richten sich bei `npm install`
 selbst ein:
@@ -81,15 +81,15 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 
 ## Die Jobs
 
-| Job                                                | Prüft                                                                                                                                                                                                                                                                                                                                                     |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quality                                            | Format, Typen, Unit-Tests, Build, Links/Anker, keine externen Ressourcen, JSON-LD, Entwürfe, HTML                                                                                                                                                                                                                                                         |
-| Build Docker image                                 | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`. Die Build-Stufe kommt aus dem Cache, die nginx-Stufe (`runtime`) wird immer neu gebaut (`no-cache-filters`), damit `apk upgrade` die aktuellen Alpine-Fixes holt                                                                                                            |
+| Job                                   | Prüft                                                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Quality                               | Format, Typen, Unit-Tests, Build, Links/Anker, keine externen Ressourcen, JSON-LD, Entwürfe, HTML |
+| Build Docker image                    | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`. Die Build-Stufe kommt aus dem Cache, die nginx-Stufe (`runtime`) wird immer neu gebaut (`no-cache-filters`), damit `apk upgrade` die aktuellen Alpine-Fixes holt |
 | Browser tests against the image, shard 1/4 bis 4/4 | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching, `/version.txt` (genau der Commit des Images mit Zeilenumbruch, `text/plain`, `no-cache`, in keiner Sitemap; `server.spec.ts`). Vier Jobs parallel, jeder startet das Image selbst und fährt ein Viertel der Tests (`--shard`) |
-| Browser tests against the image                    | fasst die vier Shards zusammen: grün nur, wenn alle grün sind; läuft immer, auch wenn ein Shard fehlschlägt, abgebrochen oder übersprungen wird, und ist dann rot. Führt die Berichte zu einem HTML-Bericht zusammen (Artefakt `playwright-report`, nur bei Fehlern). Der einzige Status der Browsertests für Ruleset und „Publish image“                 |
-| Security scan of the image                         | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                                                                                                                                                                                                                                                                                 |
-| Publish image                                      | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website`                                                                                                                                                                                                                                                       |
-| Deploy to production                               | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz`, `/` und `/version.txt` mit genau dem deployten Commit, bis zu etwa 12 Minuten mit Wiederholungen)                                                                                                                                   |
+| Browser tests against the image       | fasst die vier Shards zusammen: grün nur, wenn alle grün sind; läuft immer, auch wenn ein Shard fehlschlägt, abgebrochen oder übersprungen wird, und ist dann rot. Führt die Berichte zu einem HTML-Bericht zusammen (Artefakt `playwright-report`, nur bei Fehlern). Der einzige Status der Browsertests für Ruleset und „Publish image“ |
+| Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
+| Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
+| Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz`, `/` und `/version.txt` mit genau dem deployten Commit, bis zu etwa 12 Minuten mit Wiederholungen) |
 
 ### Browsertests in Shards
 
@@ -224,13 +224,13 @@ Settings → Rules → Rulesets → New ruleset → New branch ruleset:
 
 ### 2. Variablen (Settings → Secrets and variables → Actions → Variables)
 
-| Variable          | Beispiel                      | Zweck                                                                                                                                                                                                                                                                                                  |
-| ----------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `SITE_URL`        | `https://www.meine-domain.de` | Adresse für Canonical, Sitemap, JSON-LD: genau `https://` plus `DOMAIN` aus der `.env` des Servers (siehe Abschnitt 3)                                                                                                                                                                                 |
-| `DEPLOY_HOST`     | `203.0.113.10`                | Server                                                                                                                                                                                                                                                                                                 |
-| `DEPLOY_USER`     | `deploy`                      | Benutzer auf dem Server                                                                                                                                                                                                                                                                                |
-| `PUBLISH_ENABLED` | `true`                        | schaltet nur das Veröffentlichen des getesteten Images nach GHCR ein, ohne Deploy (Abschnitt 3)                                                                                                                                                                                                        |
-| `DEPLOY_ENABLED`  | `true`                        | schaltet Veröffentlichen und Deploy ein (setzt `PUBLISH_ENABLED` nicht voraus); **erst setzen, wenn der Server vorbereitet ist** (Oracle: nach dem Aufbau von Live und Staging; Hostinger-VPS: nach den Schritten 1 bis 9 in `server.md`, „Variante Hostinger-VPS“), sonst schlägt der Deploy-Job fehl |
+| Variable         | Beispiel                     | Zweck                                         |
+| ---------------- | ---------------------------- | --------------------------------------------- |
+| `SITE_URL`       | `https://www.meine-domain.de` | Adresse für Canonical, Sitemap, JSON-LD: genau `https://` plus `DOMAIN` aus der `.env` des Servers (siehe Abschnitt 3) |
+| `DEPLOY_HOST`    | `203.0.113.10`               | Server                                        |
+| `DEPLOY_USER`    | `deploy`                     | Benutzer auf dem Server                       |
+| `PUBLISH_ENABLED` | `true`                      | schaltet nur das Veröffentlichen des getesteten Images nach GHCR ein, ohne Deploy (Abschnitt 3) |
+| `DEPLOY_ENABLED` | `true`                       | schaltet Veröffentlichen und Deploy ein (setzt `PUBLISH_ENABLED` nicht voraus); **erst setzen, wenn der Server vorbereitet ist** (Oracle: nach dem Aufbau von Live und Staging; Hostinger-VPS: nach den Schritten 1 bis 9 in `server.md`, „Variante Hostinger-VPS“), sonst schlägt der Deploy-Job fehl |
 
 Das Veröffentlichen läuft nie bei Pull Requests und nie bei Aktionen von Dependabot
 (`github.actor`), nur nach einem Push auf `main` oder einem manuellen Start auf `main`. Weil
@@ -240,14 +240,14 @@ GitHub Ausdrücke ohne Beachtung der Groß- und Kleinschreibung vergleicht (ein 
 auf einen Akteur ungleich `dependabot[bot]`. `SITE_URL` ist Pflicht, sobald
 eine der beiden Variablen `true` ist.
 
-| Ereignis                                | `PUBLISH_ENABLED` | `DEPLOY_ENABLED` | Ergebnis                          |
-| --------------------------------------- | ----------------- | ---------------- | --------------------------------- |
-| Pull Request                            | egal              | egal             | weder Veröffentlichen noch Deploy |
-| Push auf `main` durch `dependabot[bot]` | egal              | egal             | weder Veröffentlichen noch Deploy |
-| Push auf `main`                         | nicht `true`      | nicht `true`     | weder Veröffentlichen noch Deploy |
-| Push auf `main`                         | `true`            | nicht `true`     | nur Veröffentlichen               |
-| Push auf `main`                         | nicht `true`      | `true`           | Veröffentlichen, dann Deploy      |
-| Push auf `main`                         | `true`            | `true`           | Veröffentlichen, dann Deploy      |
+| Ereignis                | `PUBLISH_ENABLED` | `DEPLOY_ENABLED` | Ergebnis                                  |
+| ----------------------- | ----------------- | ---------------- | ----------------------------------------- |
+| Pull Request            | egal              | egal             | weder Veröffentlichen noch Deploy         |
+| Push auf `main` durch `dependabot[bot]` | egal      | egal             | weder Veröffentlichen noch Deploy         |
+| Push auf `main`         | nicht `true`      | nicht `true`     | weder Veröffentlichen noch Deploy         |
+| Push auf `main`         | `true`            | nicht `true`     | nur Veröffentlichen                       |
+| Push auf `main`         | nicht `true`      | `true`           | Veröffentlichen, dann Deploy              |
+| Push auf `main`         | `true`            | `true`           | Veröffentlichen, dann Deploy              |
 
 ### 3. Erster Release: SITE_URL, veröffentlichen prüfen, dann deployen
 
