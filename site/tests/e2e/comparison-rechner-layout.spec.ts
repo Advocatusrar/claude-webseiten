@@ -1,8 +1,9 @@
 // English calculator controls with doubled text at narrow widths, including validation messages.
+// Runs in both projects: it measures layout, and projekt-gleich.spec.ts, which would allow one project (projekte.ts),
+// compares only the start page hero, not the comparison page.
 import { expect, test } from '@playwright/test';
-import { NUR_MOBIL_HELL } from './projekte';
 
-test.describe('English calculators with 200% text', { tag: NUR_MOBIL_HELL }, () => {
+test.describe('English calculators with 200% text', () => {
   for (const width of [320, 360]) {
     test(`controls and selection fit at ${width}px, including invalid input`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
