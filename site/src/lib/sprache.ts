@@ -134,3 +134,23 @@ export function fehltInSprache(pfadOhneBasis: string): boolean {
   if (sprache === STANDARDSPRACHE) return false;
   return !Object.values(SEITEN).some((s) => s[sprache] !== undefined && normiert(s[sprache]!) === p);
 }
+
+/**
+ * Languages that have an RSS feed. The single source for the feed endpoints, the <link
+ * rel="alternate"> in the head (Base.astro) and the visible link (FeedLink.astro). English has
+ * none: it appears only once English articles and the English blog overview exist
+ * (docs/spec-englisch.md, item 10). To start it: add 'en' here, add src/pages/en/rss.xml.ts
+ * (a copy of src/pages/rss.xml.ts with 'en'), add the English blog path to SEITEN, give
+ * feedFuerSprache (src/lib/feed.ts) the English articles and their paths, put <FeedLink /> on
+ * the English blog overview. check-site then finds the feed announced in the page heads.
+ */
+export const FEED_SPRACHEN: readonly Sprache[] = ['de'];
+
+export function hatFeed(sprache: Sprache): boolean {
+  return FEED_SPRACHEN.includes(sprache);
+}
+
+/** Path of the RSS feed of a language (without base): rss.xml, en/rss.xml. */
+export function feedPfad(sprache: Sprache): string {
+  return `${SPRACHEN[sprache].praefix}rss.xml`;
+}
