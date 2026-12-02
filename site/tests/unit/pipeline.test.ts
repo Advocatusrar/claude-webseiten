@@ -100,6 +100,14 @@ function shellOf(jobName: string, step: YamlMap): string[] {
   throw new Error(`shell "${shell}" of a step in jobs.${jobName} is not modelled by this test`);
 }
 
+/**
+ * Test timeout for tests that run steps with spawnSync: the spawnSync timeout of one run times
+ * the most runs one test makes. vitest's default of 5 s is shorter than a single spawnSync
+ * timeout, so under machine load tests failed although every run stayed inside its own limit.
+ * A hanging step still fails, at its spawnSync timeout (ETIMEDOUT).
+ */
+const spawnBudget = (runs: number, timeout: number): number => runs * timeout;
+
 // ---------------------------------------------------------------------------------------
 // Scenarios
 
@@ -715,7 +723,12 @@ describe('image reference on the server', () => {
   });
 });
 
-describe('publish job: the image output is the pushed ghcr.io digest that deploy accepts', () => {
+/** spawnSync timeout of one run of the push step. */
+const PUSH_TIMEOUT = 10_000;
+/** Test timeout: at most two runs of the push step per test. */
+const PUSH_LIMIT = { timeout: spawnBudget(2, PUSH_TIMEOUT) };
+
+describe('publish job: the image output is the pushed ghcr.io digest that deploy accepts', PUSH_LIMIT, () => {
   // Synthetic values. docker load from the tar leaves "website@sha256:..." (the local name
   // website:ci) in RepoDigests next to the entry of the registry (run 46268768638).
   const A = '0123456789abcdef'.repeat(4);
@@ -782,7 +795,7 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
         cwd: dir,
         env,
         encoding: 'utf8',
-        timeout: 10_000,
+        timeout: PUSH_TIMEOUT,
       });
       if (result.error) throw result.error;
       const calls = readFileSync(log, 'utf8')
@@ -931,7 +944,12 @@ describe('publish job: the image output is the pushed ghcr.io digest that deploy
   });
 });
 
-describe('deploy job: the live-site check waits for the certificate and keeps TLS verification on', () => {
+/** spawnSync timeout of one run of the live-site check. */
+const LIVE_CHECK_TIMEOUT = 20_000;
+/** Test timeout: at most five runs of the check per test ("every curl call uses --fail ..."). */
+const CHECK_LIMIT = { timeout: spawnBudget(5, LIVE_CHECK_TIMEOUT) };
+
+describe('deploy job: the live-site check waits for the certificate and keeps TLS verification on', CHECK_LIMIT, () => {
   // Traefik requests the Let's Encrypt certificate on the first request after the deploy, so
   // the first checks can fail TLS verification (curl exit 60). The step runs in bash with a
   // stubbed curl (pipeline-curl-stub.sh) and a fake sleep: no network, no real waiting.
@@ -1053,7 +1071,7 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
         cwd: dir,
         env,
         encoding: 'utf8',
-        timeout: 20_000,
+        timeout: LIVE_CHECK_TIMEOUT,
       });
       if (result.error) throw result.error;
       const calls = readFileSync(log, 'utf8')
@@ -1970,7 +1988,12 @@ describe('browser tests in shards: blob reports', () => {
   });
 });
 
-describe('browser tests in shards: e2e-result is the single status', () => {
+/** spawnSync timeout of one run of the last step of e2e-result. */
+const FINAL_STEP_TIMEOUT = 10_000;
+/** Test timeout: at most one run of the last step per test. */
+const FINAL_LIMIT = { timeout: spawnBudget(1, FINAL_STEP_TIMEOUT) };
+
+describe('browser tests in shards: e2e-result is the single status', FINAL_LIMIT, () => {
   const BASH = spawnSync('bash', ['-c', 'command -v bash'], { encoding: 'utf8' }).stdout.trim();
   const ERROR = /^::error( [^\n]*)?::.*$/gm;
 
@@ -1996,7 +2019,7 @@ describe('browser tests in shards: e2e-result is the single status', () => {
         cwd: dir,
         env,
         encoding: 'utf8',
-        timeout: 10_000,
+        timeout: FINAL_STEP_TIMEOUT,
       });
       if (run.error) throw run.error;
       return { status: run.status, stdout: run.stdout, stderr: run.stderr };
@@ -2080,6 +2103,8 @@ describe('browser tests in shards: e2e-result is the single status', () => {
 // jobs and docs/ci-cd.md are checked against the workflow.
 
 const BASH_BIN = spawnSync('bash', ['-c', 'command -v bash'], { encoding: 'utf8' }).stdout.trim();
+/** spawnSync timeout of one step run by runStepIn. */
+const STEP_TIMEOUT = 60_000;
 const WARNING_LINE = /^::warning( [^\n]*)?::.*$/gm;
 const ERROR_LINE = /^::error( [^\n]*)?::.*$/gm;
 const warningsIn = (stdout: string): string[] => stdout.match(WARNING_LINE) ?? [];
@@ -2164,7 +2189,7 @@ function runStepIn(
       cwd,
       env,
       encoding: 'utf8',
-      timeout: 60_000,
+      timeout: STEP_TIMEOUT,
     });
     if (run.error) throw run.error;
     return { status: run.status, stdout: run.stdout, stderr: run.stderr, githubEnv: readFileSync(githubEnv, 'utf8') };
@@ -2350,7 +2375,10 @@ function runFinalAfter(result: string, fromFile: Record<string, string>): StepRu
   }
 }
 
-describe('browser tests in shards: every attempt replaces its blob report (073f6b1)', () => {
+/** Test timeout: at most four steps per test, the placeholder step of each shard. */
+const PLACEHOLDER_LIMIT = { timeout: spawnBudget(4, STEP_TIMEOUT) };
+
+describe('browser tests in shards: every attempt replaces its blob report (073f6b1)', PLACEHOLDER_LIMIT, () => {
   it('the placeholder step comes right after the checkout, before node, the image, npm ci, the Playwright install and the tests', () => {
     const all = steps('e2e');
     const at = all.indexOf(placeholderStep());
@@ -2430,7 +2458,10 @@ describe('browser tests in shards: every attempt replaces its blob report (073f6
   });
 });
 
-describe('browser tests in shards: e2e-result skips the merge without shard reports (073f6b1)', () => {
+/** Test timeout: at most six steps per test, the placeholders of four shards, the check and the last step. */
+const RESULT_LIMIT = { timeout: spawnBudget(6, STEP_TIMEOUT) };
+
+describe('browser tests in shards: e2e-result skips the merge without shard reports (073f6b1)', RESULT_LIMIT, () => {
   const RAN_TO_THE_CHECK = ['checkout', 'setup-node', 'npm ci', 'download', 'check'];
 
   it('the check comes after the download and before the merge, runs exactly when the download runs and is not continued on error', () => {
@@ -2634,7 +2665,9 @@ describe('browser tests in shards: placeholder, blob reporter and merge-reports 
       ].join('\n'),
     ),
   };
-  const LIMIT = 60_000;
+  // At most seven steps per test: placeholder and tests of shard 1, the placeholders of the
+  // other three shards, then the check and the merge.
+  const LIMIT = spawnBudget(7, STEP_TIMEOUT);
 
   function withPlaywright(workspace: string, jobName: string, step: YamlMap, ctx: ExprContext): StepRun {
     const tools = mkdtempSync(join(tmpdir(), 'npx-stub-'));
@@ -2768,7 +2801,10 @@ describe('browser tests in shards: placeholder, blob reporter and merge-reports 
   );
 });
 
-describe('docs/ci-cd.md on the hardened shards (073f6b1)', () => {
+/** Test timeout: at most one step per test. */
+const ONE_STEP_LIMIT = { timeout: spawnBudget(1, STEP_TIMEOUT) };
+
+describe('docs/ci-cd.md on the hardened shards (073f6b1)', ONE_STEP_LIMIT, () => {
   const docs = (): string => read('docs/ci-cd.md').replace(/\s+/g, ' ');
   const DATE =
     /\bStand \d{1,2}\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) \d{4}\b/;
@@ -3061,7 +3097,7 @@ describe('image cache: the shipped stage with apk upgrade is rebuilt on every bu
 // version, and the install step installs only the system packages on a hit. The version step
 // runs in bash against a copy of the lock file, the install step with a stubbed npx.
 
-describe('browser tests in shards: Playwright browser cache (c3aa90b)', () => {
+describe('browser tests in shards: Playwright browser cache (c3aa90b)', ONE_STEP_LIMIT, () => {
   const PACKAGE = 'node_modules/@playwright/test';
   /** What an earlier step left in GITHUB_OUTPUT; a step that overwrites the file loses it. */
   const EARLIER_OUTPUT = 'earlier=kept\n';
