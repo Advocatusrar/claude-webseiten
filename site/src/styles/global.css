@@ -908,7 +908,9 @@ tr.aktiv th {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--space-4);
+  /* Spacing inside the calculator does not grow with larger type (WCAG 1.4.4 asks for text, not space): at 200 % on a
+     320 px screen, rem-based padding of box, result and tile left too little room for the results. */
+  padding: min(var(--space-4), 16px);
   margin: var(--space-5) 0 var(--space-6);
 }
 
@@ -1005,12 +1007,7 @@ tr.aktiv th {
   min-width: 0;
 }
 
-[data-rechner][data-sprache='en'] fieldset {
-  min-inline-size: 0;
-}
-
 [data-rechner][data-sprache='en'] legend {
-  max-inline-size: 100%;
   overflow-wrap: anywhere;
 }
 
@@ -1037,16 +1034,20 @@ tr.aktiv th {
   margin: 0;
 }
 
+/* min-inline-size: 0 instead of the browser default min-content, so a long legend or option wraps inside the
+   calculator instead of widening the fieldset past it. */
 fieldset {
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
+  padding: min(var(--space-3), 12px) min(var(--space-4), 16px);
   margin: 0 0 var(--space-4);
+  min-inline-size: 0;
 }
 
 legend {
   font-weight: 600;
   padding-inline: var(--space-1);
+  max-inline-size: 100%;
 }
 
 .optionen {
@@ -1060,6 +1061,7 @@ legend {
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
+  max-width: 100%;
 }
 
 .optionen input {
@@ -1073,7 +1075,7 @@ legend {
   background: var(--bg);
   border: 2px solid var(--accent);
   border-radius: var(--radius);
-  padding: var(--space-4);
+  padding: min(var(--space-4), 16px);
 }
 
 .ergebnis-satz {
@@ -1098,7 +1100,7 @@ legend {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--space-3);
+  padding: min(var(--space-3), 12px);
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
