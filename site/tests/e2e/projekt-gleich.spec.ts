@@ -6,11 +6,40 @@
 // set aside: they are what the colour scheme is for), and the same sparks at the same points of their flight. If the
 // colour scheme or the height ever changes the layout, this fails, and the tests in one project would have to run in
 // both again.
+//
+// The specs for larger type on narrow screens (navigation, calculators, every page; their cases in schriftgroesse.ts)
+// set the height too (HOEHE), so in both projects they see the same viewport and differ only in the colour scheme. For
+// every page, type size and width of theirs, the whole page (body) is compared light and dark at that height, with
+// the motion preference of the projects (none set: no-preference). In the project those specs run in (SCHMAL_GROSS).
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { ALLE_BREITEN, DESKTOP, FARBEN_STILL, GROSS_BREITEN } from './hero-breiten';
 import { STARTSEITEN } from './hilfen';
-import { EIN_PROJEKT } from './projekte';
-import { VERDOPPELUNGEN, VERGROESSERUNGEN, type Vergroesserung } from './schriftgroesse';
+import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
+import {
+  breitesteWerte,
+  DEUTSCH,
+  einheitenZurueck,
+  feldPlatz,
+  feldWerte,
+  KUERZESTE_ERGEBNISSE,
+  LAENGSTE_ERGEBNISSE,
+  LAENGSTE_TEXTE,
+  laengsteTexte,
+  langeEinheit,
+  LANGE_EINHEIT_UEBERALL,
+  reglerAnsEnde,
+  VERGLEICHSSEITEN,
+} from './rechner-zustaende';
+import {
+  HOEHE,
+  messfaelle,
+  SCHRIFTEN,
+  VERDOPPELUNGEN,
+  VERGROESSERUNGEN,
+  type Messfall,
+  type Vergroesserung,
+} from './schriftgroesse';
+import { ALLE_SEITEN } from './seitenliste';
 
 type Bewegung = 'reduce' | 'no-preference';
 
@@ -24,8 +53,8 @@ const SEITEN = [
 const ZEITPUNKTE = [0, 0.2, 0.4, 0.6, 0.8];
 
 /**
- * The layout of everything in the given root: per element its box and every computed style with colours replaced by
- * a placeholder, and per element of the spark graphic its box, transform and opacity at each of ZEITPUNKTE (every
+ * The layout of everything in the given roots (every element matching wurzel): per element its box and every computed
+ * style with colours replaced by a placeholder, and per element of the spark graphic its box, transform and opacity at each of ZEITPUNKTE (every
  * animation of the page paused there). Kept in the page (window.__lage); returns its length and a hash.
  */
 function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: string }> {
@@ -36,13 +65,18 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
       document.body.getBoundingClientRect();
       await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
       const FARBE = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?:[^()]|\([^()]*\))*\)|#[\da-f]{3,8}\b/gi;
-      const root = document.querySelector(wurzel);
-      if (!root) throw new Error(`nothing matches ${wurzel}`);
-      const elemente = [root, ...root.querySelectorAll('*')];
+      const wurzeln = [...document.querySelectorAll(wurzel)];
+      if (wurzeln.length === 0) throw new Error(`nothing matches ${wurzel}`);
+      const elemente = wurzeln.flatMap((root) => [root, ...root.querySelectorAll('*')]);
       const namen = elemente.map((el, i) => `${i} ${el.localName}.${el.getAttribute('class') ?? ''}`);
+      // Boxes in the document, not in the viewport: an action such as a key press scrolls its element into view,
+      // smoothly (scroll-behavior), and the browser keeps the focused element in view when the viewport is resized,
+      // so the two sides need not stand at the same scroll position. (At the top of the page, as loaded, the same.) An
+      // element without a box (display: none and the like) has none.
       const kasten = (el: Element) => {
+        if (el.getClientRects().length === 0) return 'no box';
         const r = el.getBoundingClientRect();
-        return [r.left, r.top, r.width, r.height].map((n) => n.toFixed(2)).join(' ');
+        return [r.left + scrollX, r.top + scrollY, r.width, r.height].map((n) => n.toFixed(2)).join(' ');
       };
       const zeilen: string[] = [`viewport ${innerWidth} wide, ${document.documentElement.scrollWidth} scroll width`];
       const animationen = document.getAnimations();
@@ -64,7 +98,9 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
       elemente.forEach((el, i) => {
         zeilen.push(`${namen[i]} box ${kasten(el)}`);
         const s = getComputedStyle(el);
-        for (const p of Array.from(s))
+        // Sorted: Chromium lists the custom properties in an order that changes from page to page, and equal layouts
+        // have to give equal hashes.
+        for (const p of Array.from(s).sort())
           zeilen.push(`${namen[i]} ${p}: ${s.getPropertyValue(p).replace(FARBE, '<colour>')}`);
       });
       const funken = elemente.filter((el) => el.closest('.hero-funken'));
@@ -114,17 +150,36 @@ type Fall = {
   breiten: number[];
   groesser?: Vergroesserung;
   farben?: 'active';
+  /** Height of the viewport on both sides, for tests that set it themselves; else that of each side (SEITEN). */
+  hoehe?: number;
+  /** Status of the page, 200 unless given. */
+  status?: number;
+  /**
+   * States of the page, made one after the other on both sides after the comparison as loaded; in each the elements of
+   * zustandWurzel are compared at every width. zurueck, if given, undoes the state before the next one, with what
+   * herstellen returned.
+   */
+  zustaende?: Zustand[];
+  zustandWurzel?: string;
+};
+
+type Zustand = {
+  name: string;
+  herstellen: (page: Page) => Promise<unknown>;
+  zurueck?: (page: Page, ergebnis: unknown) => Promise<void>;
 };
 
 /**
  * Opens the page once per side of the comparison and compares the layout of the root at every width, the viewport
- * resized in both alike. Reports the first differences per width.
+ * resized in both alike; then the same in every state of the case. Reports the first differences per width.
  */
 async function vergleichen(browser: Browser, baseURL: string | undefined, fall: Fall, wurzel: string) {
   const kontexte: BrowserContext[] = [];
   try {
     const seiten: Page[] = [];
-    for (const { schema, hoehe } of SEITEN) {
+    const hoehen = SEITEN.map((s) => fall.hoehe ?? s.hoehe);
+    for (const [i, { schema }] of SEITEN.entries()) {
+      const hoehe = hoehen[i];
       const kontext = await browser.newContext({
         baseURL,
         viewport: { width: fall.breiten[0], height: hoehe },
@@ -136,7 +191,7 @@ async function vergleichen(browser: Browser, baseURL: string | undefined, fall: 
       const page = await kontext.newPage();
       await fall.groesser?.einstellen(page);
       const antwort = await page.goto(fall.pfad);
-      expect(antwort?.status(), `/${fall.pfad}`).toBe(200);
+      expect(antwort?.status(), `/${fall.pfad}`).toBe(fall.status ?? 200);
       await fall.groesser?.nachLaden?.(page);
       await ausgelegt(page);
       // Control: the side is set up as intended.
@@ -158,29 +213,39 @@ async function vergleichen(browser: Browser, baseURL: string | undefined, fall: 
       });
       seiten.push(page);
     }
-    for (const breite of fall.breiten) {
-      await test.step(`${breite} px width`, async () => {
-        // Both sides at once: they are separate pages.
-        const messung = await Promise.all(
-          seiten.map(async (page, i) => {
-            await page.setViewportSize({ width: breite, height: SEITEN[i].hoehe });
-            return vermessen(page, wurzel);
-          }),
-        );
-        expect(messung[0].laenge, `${breite} px: something measured`).toBeGreaterThan(100);
-        if (messung[0].hash === messung[1].hash) return;
-        const [hell, dunkel] = await Promise.all(seiten.map(gemerkt));
-        const [inHell, inDunkel] = [new Set(hell), new Set(dunkel)];
-        const nurHell = hell.filter((z) => !inDunkel.has(z));
-        const nurDunkel = dunkel.filter((z) => !inHell.has(z));
-        expect
-          .soft(
-            { hell: nurHell.slice(0, 10), dunkel: nurDunkel.slice(0, 10) },
-            `${breite} px width: light at 800 px height and dark at 900 px height differ in ` +
-              `${nurHell.length} of ${hell.length} lines`,
-          )
-          .toEqual({ hell: [], dunkel: [] });
-      });
+    const breitenVergleichen = async (wann: string, wo: string) => {
+      for (const breite of fall.breiten) {
+        await test.step(`${wann}${breite} px width`, async () => {
+          // Both sides at once: they are separate pages.
+          const messung = await Promise.all(
+            seiten.map(async (page, i) => {
+              await page.setViewportSize({ width: breite, height: hoehen[i] });
+              return vermessen(page, wo);
+            }),
+          );
+          expect(messung[0].laenge, `${wann}${breite} px: something measured`).toBeGreaterThan(100);
+          if (messung[0].hash === messung[1].hash) return;
+          const [hell, dunkel] = await Promise.all(seiten.map(gemerkt));
+          const [inHell, inDunkel] = [new Set(hell), new Set(dunkel)];
+          const nurHell = hell.filter((z) => !inDunkel.has(z));
+          const nurDunkel = dunkel.filter((z) => !inHell.has(z));
+          expect
+            .soft(
+              { hell: nurHell.slice(0, 10), dunkel: nurDunkel.slice(0, 10) },
+              `${wann}${breite} px width: light at ${hoehen[0]} px height and dark at ${hoehen[1]} px height ` +
+                `differ in ${nurHell.length} of ${hell.length} lines`,
+            )
+            .toEqual({ hell: [], dunkel: [] });
+        });
+      }
+    };
+    await breitenVergleichen('', wurzel);
+    for (const zustand of fall.zustaende ?? []) {
+      // Both sides at once, as above.
+      const ergebnisse = await Promise.all(seiten.map((page) => zustand.herstellen(page)));
+      await breitenVergleichen(`${zustand.name}, `, fall.zustandWurzel ?? wurzel);
+      const zurueck = zustand.zurueck;
+      if (zurueck) await Promise.all(seiten.map((page, i) => zurueck(page, ergebnisse[i])));
     }
   } finally {
     for (const k of kontexte) await k.close();
@@ -221,4 +286,65 @@ for (const f of FASSUNGEN) {
       }
     },
   );
+}
+
+/**
+ * The states rechner-schriftgroesse.spec.ts checks the calculators in, in its order: with SCHRIFTEN on the German
+ * comparison page the long unit (then the units as they were), the sliders at the ends for the longest and for the
+ * shortest results, and the longest texts; with VERDOPPELUNGEN on both comparison pages the widest values, the longest
+ * texts and the long unit. None on other pages.
+ */
+function rechnerZustaende(fall: Messfall): Zustand[] {
+  const seite = VERGLEICHSSEITEN.find((s) => s.pfad === fall.pfad);
+  if (!seite) return [];
+  if (VERDOPPELUNGEN.includes(fall.schrift)) {
+    return [
+      {
+        name: 'with the widest value of its slider in every number field',
+        herstellen: async (page) => breitesteWerte(page, await feldPlatz(page, feldWerte(seite.sprache))),
+      },
+      { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
+      { name: LANGE_EINHEIT_UEBERALL, herstellen: langeEinheit },
+    ];
+  }
+  if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return [];
+  return [
+    {
+      name: LANGE_EINHEIT_UEBERALL,
+      herstellen: langeEinheit,
+      zurueck: (page, vorher) => einheitenZurueck(page, vorher as string[]),
+    },
+    { name: 'with the longest results', herstellen: (page) => reglerAnsEnde(page, LAENGSTE_ERGEBNISSE) },
+    { name: 'with the shortest results', herstellen: (page) => reglerAnsEnde(page, KUERZESTE_ERGEBNISSE) },
+    { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
+  ];
+}
+
+// The specs for larger type on narrow screens: every page they load, with each type size at all its widths; on the
+// comparison pages also the calculators (both boxes, [data-rechner]) in every state the calculator checks use.
+for (const fall of messfaelle(ALLE_SEITEN.map((s) => s.pfad))) {
+  const seite = ALLE_SEITEN.find((s) => s.pfad === fall.pfad);
+  if (!seite) throw new Error(`/${fall.pfad}: a page of the specs for larger type that seitenliste.ts does not list`);
+  test.describe(`/${fall.pfad}: the colour scheme changes nothing but colours`, SCHMAL_GROSS, () => {
+    test(`with ${fall.schrift.name} at ${fall.breiten.join(', ')} px width, ${HOEHE} px high`, async ({
+      browser,
+      baseURL,
+    }) => {
+      await vergleichen(
+        browser,
+        baseURL,
+        {
+          pfad: fall.pfad,
+          bewegung: 'no-preference',
+          breiten: fall.breiten,
+          groesser: fall.schrift,
+          hoehe: HOEHE,
+          status: seite.status,
+          zustaende: rechnerZustaende(fall),
+          zustandWurzel: '[data-rechner]',
+        },
+        'body',
+      );
+    });
+  });
 }

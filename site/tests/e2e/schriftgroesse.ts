@@ -3,7 +3,13 @@
 // is 960 px) and a root font size of 150 % set on the page (media queries keep 16 px per rem). Both give a root font
 // size of 24 px. And both again at twice the normal size: a browser font size of 32 px (as with 200 % text zoom) and a
 // root font size of 200 %, both a root font size of 32 px. SCHRIFTEN adds the default font size to the first two.
-import type { Page } from '@playwright/test';
+//
+// Also shared by the specs for larger type on narrow screens (navigation, calculators, every page): how they load a
+// page (laden) and which pages, type sizes and widths they load (the lists at the end). Those specs set the viewport
+// themselves and measure layout only, so they run in one project; the lists live here so that projekt-gleich.spec.ts
+// compares both projects for every one of these cases (see projekte.ts).
+import { expect, type Page } from '@playwright/test';
+import { STARTSEITEN, type Sprache } from './hilfen';
 
 export type Vergroesserung = {
   name: string;
@@ -70,3 +76,89 @@ export const VERDOPPELUNGEN: Vergroesserung[] = [
     },
   },
 ];
+
+/** Height of the viewport in the specs for larger type on narrow screens: they set it with the width. */
+export const HOEHE = 800;
+
+/**
+ * Loads a page as the specs for larger type do: the viewport at the width (and HOEHE), the setting before loading,
+ * the page (its status checked, 200 unless given), the setting after loading, and the fonts.
+ */
+export async function laden(
+  page: Page,
+  schrift: Vergroesserung,
+  ort: { pfad: string; breite: number; status?: number },
+): Promise<void> {
+  await page.setViewportSize({ width: ort.breite, height: HOEHE });
+  await schrift.einstellen(page);
+  const antwort = await page.goto(ort.pfad);
+  expect(antwort?.status(), `/${ort.pfad}: status`).toBe(ort.status ?? 200);
+  await schrift.nachLaden?.(page);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+}
+
+/** Widths of the check of every page (schriftgroesse-alle-seiten.spec.ts), each with SCHRIFTEN. */
+export const BREITEN_ALLE_SEITEN = [320, 360];
+
+/**
+ * The navigation checks (nav-schriftgroesse.spec.ts): every page of seiten with VERGROESSERUNGEN at every width of
+ * breiten (with the browser setting 30rem is 720 px, so 640 px still gets the narrow layout); at the default font size
+ * the rows at the widths of raster on the pages of each language, and one row at breit on one page of each language.
+ */
+export const NAVIGATION = {
+  seiten: [
+    { pfad: STARTSEITEN.de, sprache: 'de', aktuell: { text: 'Basecamp', wert: 'page' } },
+    { pfad: 'vergleichstest/', sprache: 'de', aktuell: { text: 'Vergleichstest', wert: 'page' } },
+    { pfad: 'blog/feuerstahl-mit-kindern/', sprache: 'de', aktuell: { text: 'Blog', wert: 'true' } },
+    { pfad: 'kontakt/', sprache: 'de', aktuell: { text: 'Kontakt', wert: 'page' } },
+    { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Basecamp', wert: 'page' } },
+    { pfad: 'en/comparison/', sprache: 'en', aktuell: { text: 'Comparison', wert: 'page' } },
+    { pfad: 'en/contact/', sprache: 'en', aktuell: { text: 'Contact', wert: 'page' } },
+    { pfad: 'en/privacy/', sprache: 'en' },
+  ] as { pfad: string; sprache: Sprache; aktuell?: { text: string; wert: 'page' | 'true' } }[],
+  breiten: [320, 360, 390, 640],
+  raster: {
+    de: [STARTSEITEN.de, 'vergleichstest/'],
+    en: [STARTSEITEN.en, 'en/comparison/', 'en/contact/'],
+    breiten: [320, 360],
+  },
+  breit: { breite: 1280, de: STARTSEITEN.de, en: 'en/contact/' },
+} as const;
+
+/**
+ * The calculator checks (rechner-schriftgroesse.spec.ts): the German comparison page with SCHRIFTEN at every width of
+ * breiten, and both comparison pages with VERDOPPELUNGEN at every width of doppelt.
+ */
+export const RECHNER = {
+  seiten: { de: 'vergleichstest/', en: 'en/comparison/' },
+  breiten: [320, 360, 390, 640, 1280],
+  doppelt: [320, 360],
+} as const;
+
+/** A page loaded with one type size at some widths by the specs above. */
+export type Messfall = { pfad: string; schrift: Vergroesserung; breiten: number[] };
+
+/**
+ * Every page, type size and width the specs above load, one entry per page and type size with all its widths in
+ * ascending order. alleSeiten are the pages of the check of every page (seitenliste.ts).
+ */
+export function messfaelle(alleSeiten: string[]): Messfall[] {
+  const faelle = new Map<string, Messfall>();
+  const dazu = (pfad: string, schrift: Vergroesserung, breiten: readonly number[]) => {
+    const schluessel = `${pfad} ${schrift.name}`;
+    const fall = faelle.get(schluessel) ?? { pfad, schrift, breiten: [] };
+    fall.breiten = [...new Set([...fall.breiten, ...breiten])].sort((a, b) => a - b);
+    faelle.set(schluessel, fall);
+  };
+  for (const pfad of alleSeiten) for (const s of SCHRIFTEN) dazu(pfad, s, BREITEN_ALLE_SEITEN);
+  for (const { pfad } of NAVIGATION.seiten) for (const v of VERGROESSERUNGEN) dazu(pfad, v, NAVIGATION.breiten);
+  for (const pfad of [...NAVIGATION.raster.de, ...NAVIGATION.raster.en]) {
+    dazu(pfad, SCHRIFTEN[0], NAVIGATION.raster.breiten);
+  }
+  for (const pfad of [NAVIGATION.breit.de, NAVIGATION.breit.en]) dazu(pfad, SCHRIFTEN[0], [NAVIGATION.breit.breite]);
+  for (const s of SCHRIFTEN) dazu(RECHNER.seiten.de, s, RECHNER.breiten);
+  for (const pfad of Object.values(RECHNER.seiten)) for (const v of VERDOPPELUNGEN) dazu(pfad, v, RECHNER.doppelt);
+  return [...faelle.values()];
+}
