@@ -868,8 +868,9 @@ tr.aktiv th {
   white-space: nowrap;
 }
 
-/* In the stacked tables of small screens the marker may wrap between its words (never inside one) and stays inside its
-   cell: nowrap pushed it out of the cell at 200 % on a 320 px screen. Wide tables keep it on one line and may scroll. */
+/* In stacked tables (up to 40rem, which with a large browser font size can be a wide screen too) the marker may wrap
+   between its words, never inside one, and stays inside its cell: nowrap pushed it out of the cell at 200 % on a
+   320 px screen. Tables that are not stacked keep it on one line and may scroll sideways. */
 @media (max-width: 40rem) {
   .tabelle-stapel .markierung {
     white-space: normal;
