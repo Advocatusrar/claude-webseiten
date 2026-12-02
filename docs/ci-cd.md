@@ -96,20 +96,20 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 
 Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
 `e2e`, `fail-fast: false`). Playwright teilt die Tests bei `fullyParallel: true` nach
-Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 270 Tests. Damit die Shards trotzdem
+Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 260 Tests. Damit die Shards trotzdem
 ähnlich lang laufen, stehen die längsten Tests in eigenen Dateien. `ersatzschriften-funken.spec.ts`
-(Ersatzschriften) steht vorn, direkt hinter den zwei kurzen `comparison-*`-Dateien.
+(Ersatzschriften) steht vorn, direkt hinter der kurzen `comparison-rechner.spec.ts`.
 `hero-zoom-de.spec.ts` und `zoom-funken-en.spec.ts` (größere Schrift auf breiten Bildschirmen)
 sowie `pixel-funken.spec.ts` (Pixelprüfung) stehen weiter hinter den kurzen Tests. Playwright
 gruppiert vor dem Dateinamen nach Worker-Fixture: Dateien mit eigener Worker-Fixture (`crawl.ts`:
-`email`, `ich-form`, `schriftgroesse-alle-seiten`, `seitenname`; danach `sprachen.spec.ts`)
+`email`, `ich-form`, `rss-feed`, `schriftgroesse-alle-seiten`, `seitenname`; danach `sprachen.spec.ts`)
 kommen in jedem Projekt zuletzt. Anleitung zum Neuschätzen steht als Kommentar in
 `site/playwright.config.ts`. Geschätzt aus lokalen Dauern mit der CI-Aufteilung und dem Mittel
 zweier CI-Läufe vom 2. Dezember 2026 ist der längste Shard rund 1,2-mal so lang wie der kürzeste
 (3,0 bis 3,6 min je Shard); ein einzelner Runner kann bis zu 1,5-mal langsamer sein, das gleicht
 keine Verteilung aus. Tests, die die Breite selbst setzen und nur Layout messen, laufen nur in
 einem Projekt (Tags in `site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
-`projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben. Mit
+`projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben, für die Startseiten und für jede Seite, Breite und Schriftgröße der Schriftgrößen-Specs (`messfaelle()` in `site/tests/e2e/schriftgroesse.ts`). `schriftgroesse-alle-seiten.spec.ts` bekommt seine Seiten beim Laden aus `src/` (`site/tests/e2e/seitenliste.ts`), je Seite und Schriftgröße ein eigener Test, damit sich die Arbeit mit jeder neuen Seite auf die Shards verteilt. Mit
 `--project=…` läuft lokal deshalb nur ein Teil der Starttests.
 In der CI zeichnet Playwright nur den ersten Wiederholungsversuch eines fehlgeschlagenen
 Tests als Trace auf. Das spart Arbeit bei erfolgreichen Tests; der ursprüngliche Fehler

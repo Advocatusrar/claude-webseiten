@@ -2,8 +2,10 @@
 // only in the viewport (mobil-hell 360 × 800, desktop-dunkel 1280 × 900) and the colour scheme (light, dark). A test
 // that sets the width itself and measures only layout (boxes, glyphs, computed styles other than colours, the flight
 // of the sparks) measures exactly the same in both, as long as neither the colour scheme nor the height of the viewport
-// changes the layout. projekt-gleich.spec.ts checks that for every page, width, type size and motion preference such
-// tests use. Those tests carry one of these tags and run only in the project named (grepInvert in playwright.config.ts).
+// changes the layout; a test that sets the height too sees only the colour scheme. projekt-gleich.spec.ts checks that
+// for every page, width, type size and motion preference such tests use (the cases of the specs for larger type on
+// narrow screens are in schriftgroesse.ts). Those tests carry one of these tags and run only in the project named
+// (grepInvert in playwright.config.ts).
 
 /** Runs only in the project mobil-hell. */
 export const NUR_MOBIL_HELL = '@nur-mobil-hell';
@@ -20,3 +22,13 @@ export const EIN_PROJEKT = {
   de: { tag: NUR_MOBIL_HELL },
   en: { tag: NUR_DESKTOP_DUNKEL },
 } as const;
+
+/**
+ * Where the specs for larger type on narrow screens run (nav-schriftgroesse, rechner-schriftgroesse and
+ * schriftgroesse-alle-seiten, the pages of both languages) and their part of projekt-gleich.spec.ts: all in
+ * desktop-dunkel, for an even split into the shards of the CI. The list of mobil-hell starts with the long German hero
+ * tests; with these many light tests in desktop-dunkel the long English hero tests spread over the last two shards
+ * instead of piling up in the fourth, as they did with these tests split by language (estimated with the method in
+ * playwright.config.ts, 2 December 2026: 330 to 410 s of test time per shard, split by language up to about 500 s).
+ */
+export const SCHMAL_GROSS = { tag: NUR_DESKTOP_DUNKEL } as const;

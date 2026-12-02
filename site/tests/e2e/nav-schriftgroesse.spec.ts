@@ -1,20 +1,24 @@
-// The main navigation in the site header with larger type on narrow screens (WCAG 1.4.4 and 1.4.10): no entry is
-// broken in the middle of a word and none is cut off. Reported bug: at 360 px with html { font-size: 150% }
-// "Vergleichstest" showed as "Vergleichst/est" on two lines. Because of body { overflow-wrap: break-word } a word can
-// break inside its link without making scrollWidth larger than clientWidth, so the lines of every word are read from
-// the boxes of its characters (Range.getClientRects(), umbruch.ts): a word may only go on in the next line after a
-// visible hyphen, a hyphen in the text or one the browser draws at the break (soft hyphen, hyphens: auto). German pages
-// have four entries, English pages three entries, "Basecamp", "Comparison" and "Contact"; the pages include an entry marked aria-current="page"
-// (filled, with a ring) and one marked aria-current="true" (an article inside the blog). Two ways to get larger type,
-// see schriftgroesse.ts; with the browser setting 30rem is 720 px, so 640 px still gets the narrow layout. At the
-// default font size the navigation looks as before: on narrow screens an even 2 × 2 grid (a lone entry spans the whole
-// row), on wide screens one row.
+// The main navigation in the site header with larger type on narrow screens (WCAG 1.4.4 and 1.4.10): no word of an
+// entry is split across lines without a visible hyphen, and no entry is cut off. Reported bug: at 360 px with
+// html { font-size: 150% } "Vergleichstest" showed as "Vergleichst/est" on two lines. Because of body { overflow-wrap:
+// break-word } a word can break inside its link without making scrollWidth larger than clientWidth, so the lines of
+// every word are read from the boxes of its characters (Range.getClientRects(), umbruch.ts): a word may only go on in
+// the next line after a visible hyphen, a hyphen in the text or one the browser draws at the break (soft hyphen,
+// hyphens: auto). So a word split after such a hyphen passes; the requirement was that no word is split without one,
+// not that no word is ever split. German pages have four entries, English pages three ("Basecamp", "Comparison" and
+// "Contact"; there is no English blog yet); the pages include an entry marked aria-current="page" (filled, with a
+// ring) and one marked aria-current="true" (an article inside the blog). Two ways to get larger type, see
+// schriftgroesse.ts; pages and widths are in NAVIGATION there. At the default font size the navigation looks as
+// before: on narrow screens two entries of equal width per row that fill the row together with the gap, and an odd
+// last entry (on English pages "Contact") spans the whole row; on wide screens one row.
+//
+// The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
+// and projekt-gleich.spec.ts checks these pages, widths and type sizes for the same layout in both.
 import { expect, test, type Page } from '@playwright/test';
-import { STARTSEITEN, type Sprache } from './hilfen';
-import { GROSSE_WURZEL, VERGROESSERUNGEN } from './schriftgroesse';
+import type { Sprache } from './hilfen';
+import { SCHMAL_GROSS } from './projekte';
+import { GROSSE_WURZEL, laden, NAVIGATION, NORMALE_WURZEL, SCHRIFTEN, VERGROESSERUNGEN } from './schriftgroesse';
 import { reihen, umbrueche } from './umbruch';
-
-const BREITEN = [320, 360, 390, 640];
 
 /** Entries the navigation must have in each language (written out, not read from src/lib/ui.ts). */
 const EINTRAEGE: Record<Sprache, string[]> = {
@@ -22,26 +26,10 @@ const EINTRAEGE: Record<Sprache, string[]> = {
   en: ['Basecamp', 'Comparison', 'Contact'],
 };
 
-/** Pages with their language and the entry marked with aria-current (if any). */
-const SEITEN: { pfad: string; sprache: Sprache; aktuell?: { text: string; wert: 'page' | 'true' } }[] = [
-  { pfad: STARTSEITEN.de, sprache: 'de', aktuell: { text: 'Basecamp', wert: 'page' } },
-  { pfad: 'vergleichstest/', sprache: 'de', aktuell: { text: 'Vergleichstest', wert: 'page' } },
-  { pfad: 'blog/feuerstahl-mit-kindern/', sprache: 'de', aktuell: { text: 'Blog', wert: 'true' } },
-  { pfad: 'kontakt/', sprache: 'de', aktuell: { text: 'Kontakt', wert: 'page' } },
-  { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Basecamp', wert: 'page' } },
-  { pfad: 'en/comparison/', sprache: 'en', aktuell: { text: 'Comparison', wert: 'page' } },
-  { pfad: 'en/contact/', sprache: 'en', aktuell: { text: 'Contact', wert: 'page' } },
-  { pfad: 'en/privacy/', sprache: 'en' },
-];
-
-async function laden(page: Page, pfad: string) {
-  const antwort = await page.goto(pfad);
-  expect(antwort?.status(), `/${pfad}`).toBe(200);
-}
-
 /**
  * Every link of the main navigation: its text, box, scroll and client width, the words broken across lines without a
- * visible hyphen and the characters outside the link or the viewport (umbruch.ts).
+ * visible hyphen and the characters outside the link or the viewport (umbruch.ts); and the width of the list and the
+ * gap between its entries in a row.
  */
 async function vermessen(page: Page) {
   const navigation = page.locator('.site-header .site-nav');
@@ -62,14 +50,14 @@ async function vermessen(page: Page) {
         schrift: parseFloat(stil.fontSize),
       };
     });
-    const liste = nav.querySelector('ul')!.getBoundingClientRect();
     return {
       viewport: document.documentElement.clientWidth,
       wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
       lang: document.documentElement.lang,
       navScrollWidth: nav.scrollWidth,
       navClientWidth: nav.clientWidth,
-      listenBreite: liste.width,
+      listenBreite: nav.querySelector('ul')!.getBoundingClientRect().width,
+      spalte: parseFloat(getComputedStyle(nav.querySelector('ul')!).columnGap),
       eintraege,
     };
   });
@@ -87,18 +75,30 @@ async function vermessen(page: Page) {
   };
 }
 
-for (const s of SEITEN) {
+/**
+ * Each pair of entries fills its row: the two, equally wide within 1 px, and the gap between them make the width of the
+ * list within 1 px.
+ */
+function pruefePaare(lage: Awaited<ReturnType<typeof vermessen>>, paare: number[][], wo: string) {
+  const breiten = lage.eintraege.map((e) => e.breite);
+  for (const [a, b] of paare) {
+    const [x, y] = [lage.eintraege[a].text, lage.eintraege[b].text];
+    expect(Math.abs(breiten[a] - breiten[b]), `${wo}: widths of "${x}" and "${y}"`).toBeLessThan(1);
+    expect(
+      Math.abs(breiten[a] + lage.spalte + breiten[b] - lage.listenBreite),
+      `${wo}: "${x}" ${breiten[a]} px, the gap ${lage.spalte} px and "${y}" ${breiten[b]} px against the list ${lage.listenBreite} px`,
+    ).toBeLessThan(1);
+  }
+}
+
+for (const s of NAVIGATION.seiten) {
   for (const v of VERGROESSERUNGEN) {
-    test.describe(`main navigation on /${s.pfad} with ${v.name}`, () => {
-      for (const breite of BREITEN) {
-        test(`no entry is broken mid-word or cut off at ${breite} px width`, async ({ page }) => {
-          await page.setViewportSize({ width: breite, height: 800 });
-          await v.einstellen(page);
-          await laden(page, s.pfad);
-          await v.nachLaden?.(page);
-          await page.evaluate(async () => {
-            await document.fonts.ready;
-          });
+    test.describe(`main navigation on /${s.pfad} with ${v.name}`, SCHMAL_GROSS, () => {
+      for (const breite of NAVIGATION.breiten) {
+        test(`no word broken across lines without a hyphen, no entry cut off at ${breite} px width`, async ({
+          page,
+        }) => {
+          await laden(page, v, { pfad: s.pfad, breite });
           const lage = await vermessen(page);
           const texte = lage.eintraege.map((e) => e.text);
 
@@ -130,14 +130,15 @@ for (const s of SEITEN) {
   }
 }
 
+const STANDARD = SCHRIFTEN[0];
+
 test.describe('main navigation at the default font size', () => {
-  for (const breite of [320, 360]) {
-    test(`German pages: an even 2 × 2 grid at ${breite} px width`, async ({ page }) => {
-      await page.setViewportSize({ width: breite, height: 800 });
-      for (const pfad of [STARTSEITEN.de, 'vergleichstest/']) {
-        await laden(page, pfad);
+  for (const breite of NAVIGATION.raster.breiten) {
+    test(`German pages: an even 2 × 2 grid at ${breite} px width`, SCHMAL_GROSS, async ({ page }) => {
+      for (const pfad of NAVIGATION.raster.de) {
+        await laden(page, STANDARD, { pfad, breite });
         const lage = await vermessen(page);
-        expect(lage.wurzel, 'root font size').toBe(16);
+        expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
         expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([
           ['Basecamp', 'Vergleichstest'],
           ['Blog', 'Kontakt'],
@@ -146,37 +147,46 @@ test.describe('main navigation at the default font size', () => {
         expect(Math.max(...breiten) - Math.min(...breiten), `/${pfad}: widths ${breiten.join(', ')} px`).toBeLessThan(
           1,
         );
-        // Each pair fills the row: two halves plus the gap make the width of the list.
-        expect(breiten[0] * 2, `/${pfad}: two entries and the gap`).toBeGreaterThan(lage.listenBreite - 16);
+        pruefePaare(
+          lage,
+          [
+            [0, 1],
+            [2, 3],
+          ],
+          `/${pfad}`,
+        );
       }
     });
 
-    test(`English pages: two entries and a full-width final row at ${breite} px width`, async ({ page }) => {
-      await page.setViewportSize({ width: breite, height: 800 });
-      for (const pfad of [STARTSEITEN.en, 'en/comparison/', 'en/contact/']) {
-        await laden(page, pfad);
-        const lage = await vermessen(page);
-        expect(lage.wurzel, 'root font size').toBe(16);
-        expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([['Basecamp', 'Comparison'], ['Contact']]);
-        const breiten = lage.eintraege.map((e) => e.breite);
-        expect(Math.abs(breiten[0] - breiten[1]), `/${pfad}: equal widths`).toBeLessThan(1);
-        expect(breiten[0] * 2, `/${pfad}: two entries and the gap`).toBeGreaterThan(lage.listenBreite - 16);
-        expect(breiten[2], `/${pfad}: final entry width`).toBeCloseTo(lage.listenBreite, 0);
-      }
-    });
+    test(
+      `English pages: two entries and a full-width final row at ${breite} px width`,
+      SCHMAL_GROSS,
+      async ({ page }) => {
+        for (const pfad of NAVIGATION.raster.en) {
+          await laden(page, STANDARD, { pfad, breite });
+          const lage = await vermessen(page);
+          expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
+          // The odd last entry spans the row; the case exists only as long as English has an odd number of entries.
+          expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([['Basecamp', 'Comparison'], ['Contact']]);
+          pruefePaare(lage, [[0, 1]], `/${pfad}`);
+          expect(lage.eintraege[2].breite, `/${pfad}: final entry width`).toBeCloseTo(lage.listenBreite, 0);
+        }
+      },
+    );
   }
 
-  test('English pages: one row at 1280 px width', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await laden(page, 'en/contact/');
-    const lage = await vermessen(page);
-    expect(reihen(lage.eintraege), 'rows').toEqual([EINTRAEGE.en]);
-  });
-
-  test('German pages: one row at 1280 px width', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await laden(page, STARTSEITEN.de);
-    const lage = await vermessen(page);
-    expect(reihen(lage.eintraege), 'rows').toEqual([EINTRAEGE.de]);
-  });
+  for (const sprache of ['de', 'en'] as const) {
+    const pfad = NAVIGATION.breit[sprache];
+    const breite = NAVIGATION.breit.breite;
+    test(
+      `${sprache === 'de' ? 'German' : 'English'} pages: one row at ${breite} px width`,
+      SCHMAL_GROSS,
+      async ({ page }) => {
+        await laden(page, STANDARD, { pfad, breite });
+        const lage = await vermessen(page);
+        expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
+        expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([EINTRAEGE[sprache]]);
+      },
+    );
+  }
 });
