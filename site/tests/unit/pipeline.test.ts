@@ -997,14 +997,15 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
     sha?: string;
   }
 
+  /** Result of one run; read-only, because runCheck hands the same object to every test of a plan. */
   interface CheckRun {
-    status: number | null;
-    stdout: string;
-    stderr: string;
+    readonly status: number | null;
+    readonly stdout: string;
+    readonly stderr: string;
     /** curl and sleep calls in order: the command, then its arguments. */
-    calls: string[][];
+    readonly calls: readonly (readonly string[])[];
     /** Entries the step left in its TMPDIR. */
-    leftovers: string[];
+    readonly leftovers: readonly string[];
   }
 
   function checkStep(): YamlMap {
@@ -1019,7 +1020,32 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
   const describeRun = (run: CheckRun): string =>
     `exit ${run.status}\nstdout: ${run.stdout}\nstderr: ${run.stderr}\ncalls:\n${run.calls.map((c) => c.join(' ')).join('\n')}`;
 
+  /**
+   * Runs of the step that passed every check in runFreshCheck, by plans and SITE_URL. The step
+   * is a fixed script with stubbed curl and sleep, so the same input gives the same run, and
+   * several tests repeat a run another test already made. A run that throws is not stored: the
+   * next test with that plan runs the step again and fails on its own (refused curl call,
+   * spawnSync timeout), with its own error object, because vitest rewrites expected and actual
+   * of a reported assertion error to strings.
+   */
+  const checkRuns = new Map<string, CheckRun>();
+
   function runCheck(plans: Plans, siteUrl = SITE): CheckRun {
+    // Plans hold only strings, lists and records of strings, so JSON names each input once.
+    const key = JSON.stringify([siteUrl, plans]);
+    const cached = checkRuns.get(key);
+    if (cached) return cached;
+    const run = runFreshCheck(plans, siteUrl);
+    // Frozen, so a test that changes its run fails with a TypeError instead of changing what
+    // later tests read (test modules run in strict mode).
+    for (const call of run.calls) Object.freeze(call);
+    Object.freeze(run.calls);
+    Object.freeze(run.leftovers);
+    checkRuns.set(key, Object.freeze(run));
+    return run;
+  }
+
+  function runFreshCheck(plans: Plans, siteUrl: string): CheckRun {
     const step = checkStep();
     const script = text(step.run, 'live check run');
     // The stubs only catch a bare "curl" and "sleep" from PATH.
@@ -1374,6 +1400,8 @@ describe('deploy job: the live-site check waits for the certificate and keeps TL
   });
 
   it('removes its temporary directory after success and after failure', () => {
+    // Runs from the cache are enough here: leftovers is read from the TMPDIR of the real run,
+    // after the step ended and before runCheck removes its own directory.
     const passed = runCheck({ healthz: ['ok'], root: [`ok ${HSTS}`] });
     expect(passed.status).toBe(0);
     expect(passed.leftovers).toEqual([]);
