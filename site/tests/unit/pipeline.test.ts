@@ -13,8 +13,10 @@
 // e2e-result step by step with GITHUB_ENV, and runs Playwright itself (blob reporter and
 // merge-reports) on a trivial test, without a browser. The image cache (no-cache-filters of the
 // image build) is checked against the stages of site/Dockerfile, read with the instruction
-// reader from pipeline-hilfen.ts. The browser cache of the shards (c3aa90b) runs the version
-// step in bash against a copy of the lock file and the install step with a stubbed npx.
+// reader from pipeline-hilfen.ts; the same stages show that the shipped stage runs nginx -t
+// after the last change to its nginx configuration and as the user it runs as. The browser
+// cache of the shards (c3aa90b) runs the version step in bash against a copy of the lock file
+// and the install step with a stubbed npx.
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -3128,6 +3130,149 @@ describe('image cache: the shipped stage with apk upgrade is rebuilt on every bu
     for (const filter of noCacheFilters()) {
       expect(rows[0], `docs/ci-cd.md does not name the stage \`${filter}\``).toContain(`\`${filter}\``);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------
+// nginx -t in the image build. A broken nginx configuration used to show only when the
+// container did not start in the browser tests. RUN nginx -t in the shipped stage fails the
+// image build instead, but only if it checks what runs: the package nginx.conf after the sed
+// patches (pid and temp paths in /tmp) of the RUN with apk upgrade, docker/nginx.conf as
+// conf.d/default.conf, and the user the container runs as (101), who has to be able to open
+// the pid, temp and log paths. nginx -t opens all of them, like a real start.
+
+const SITE_CONF = '/etc/nginx/conf.d/default.conf';
+const IN_ETC_NGINX = /^\/etc\/nginx(?:\/|$)/;
+/** Shell operators that can hide the exit status of nginx -t; a plain && list keeps it. */
+const HIDES_EXIT = /\||;|(?<!&)&(?!&)|\n/;
+/** nginx with nothing but -t, -T and -q: no -c, -g or -p that would check another configuration. */
+const NGINX_FLAGS_ONLY = /^nginx(?:\s+-[tTq]+)+$/;
+const NGINX_TEST_FLAG = /\s-[tTq]*[tT]/;
+
+/** Command of a RUN without its options (--mount, --network, ...); exec form joined with spaces. */
+function runCommand(args: string): string {
+  if (args.startsWith('[')) return (JSON.parse(args) as string[]).join(' ');
+  return args.replace(/^(?:--\S+\s+)*/, '');
+}
+
+/** A RUN that runs nginx -t so that a failed check fails the RUN, and with it the build. */
+function checksNginx(instruction: DockerInstruction): boolean {
+  if (instruction.keyword !== 'RUN') return false;
+  const command = runCommand(instruction.args);
+  if (HIDES_EXIT.test(command)) return false;
+  return command
+    .split('&&')
+    .map((part) => part.trim())
+    .some((part) => NGINX_FLAGS_ONLY.test(part) && NGINX_TEST_FLAG.test(part));
+}
+
+/** Destination of a COPY or ADD: the last word (exec form: the last array entry). */
+function copyDestination(instruction: DockerInstruction): string {
+  const words = instruction.args.startsWith('[')
+    ? (JSON.parse(instruction.args) as string[])
+    : instruction.args.split(/\s+/);
+  return words[words.length - 1];
+}
+
+/** USER in effect for the instruction at index; undefined is the user of the base image (root). */
+function userAt(stage: DockerStage, index: number): string | undefined {
+  return stage.instructions.slice(0, index).findLast((i) => i.keyword === 'USER')?.args;
+}
+
+const shippedStage = (): DockerStage => {
+  const stages = dockerStages();
+  return stages[stages.length - 1];
+};
+const shortly = (i: DockerInstruction): string =>
+  `"${i.keyword} ${i.args.length > 90 ? `${i.args.slice(0, 90)}...` : i.args}"`;
+
+/** Index of the last nginx -t in the shipped stage; fails the test if there is none. */
+function lastCheck(stage: DockerStage): number {
+  const check = stage.instructions.findLastIndex(checksNginx);
+  expect(check, `the shipped stage "${stage.name}" of site/Dockerfile has no RUN nginx -t`).toBeGreaterThanOrEqual(0);
+  return check;
+}
+
+describe('image build: nginx -t checks the configuration the shipped stage runs, as its user', () => {
+  it('the shipped stage runs nginx -t in a RUN that fails when the check fails', () => {
+    const stages = dockerStages();
+    const shipped = stages[stages.length - 1];
+    const elsewhere = stages
+      .slice(0, -1)
+      .filter((s) => s.instructions.some(checksNginx))
+      .map((s) => `"${s.name ?? s.from}"`);
+    const rejected = shipped.instructions.filter(
+      (i) => i.keyword === 'RUN' && /\bnginx\s+-/.test(i.args) && !checksNginx(i),
+    );
+    expect(
+      shipped.instructions.some(checksNginx),
+      [
+        `the shipped stage "${shipped.name}" of site/Dockerfile has no RUN nginx -t, so a broken nginx configuration passes the image build`,
+        ...(elsewhere.length > 0
+          ? [`nginx -t only runs in the stage ${elsewhere.join(', ')}, which does not ship`]
+          : []),
+        ...rejected.map(
+          (i) =>
+            `${shortly(i)} does not count: only nginx with -t, -T or -q in a plain && list fails the build on a broken configuration and checks the one that runs`,
+        ),
+      ].join('; '),
+    ).toBe(true);
+  });
+
+  it(`nginx -t runs after the site configuration is copied to ${SITE_CONF}`, () => {
+    const shipped = shippedStage();
+    const check = lastCheck(shipped);
+    const copies = shipped.instructions
+      .map((i, index) => ({ i, index }))
+      .filter(({ i }) => (i.keyword === 'COPY' || i.keyword === 'ADD') && IN_ETC_NGINX.test(copyDestination(i)));
+    expect(
+      copies.filter(({ i }) => copyDestination(i) === SITE_CONF).map(({ i }) => i.args.split(/\s+/).at(-2)),
+      `the shipped stage does not copy docker/nginx.conf to ${SITE_CONF}`,
+    ).toContain('docker/nginx.conf');
+    for (const { i, index } of copies) {
+      expect(
+        check,
+        `${shortly(i)} comes after the last RUN nginx -t, so the build checks a configuration without it`,
+      ).toBeGreaterThan(index);
+    }
+  });
+
+  it('nginx -t runs after the sed patches of /etc/nginx/nginx.conf and after apk upgrade', () => {
+    const shipped = shippedStage();
+    const check = lastCheck(shipped);
+    const runs = shipped.instructions
+      .map((i, index) => ({ i, index }))
+      .filter(({ i }) => i.keyword === 'RUN' && !checksNginx(i));
+    expect(
+      runs.filter(({ i }) => /\bsed\b/.test(i.args) && i.args.includes('/etc/nginx/nginx.conf')).length,
+      'the shipped stage no longer patches /etc/nginx/nginx.conf with sed (pid and temp paths in /tmp); nginx -t has to run after whatever sets them now',
+    ).toBeGreaterThan(0);
+    expect(
+      runs.filter(({ i }) => APK_UPGRADE.test(i.args)).length,
+      'the shipped stage has no RUN with apk upgrade',
+    ).toBeGreaterThan(0);
+    // Every RUN that touches /etc/nginx or runs apk (which can replace nginx, its modules and
+    // its nginx.conf, see --ignore nginx above) changes what nginx -t has to check.
+    for (const { i, index } of runs.filter(({ i }) => /\/etc\/nginx\b/.test(i.args) || /\bapk\b/.test(i.args))) {
+      expect(
+        check,
+        `${shortly(i)} comes after the last RUN nginx -t, so the build checks nginx before this change`,
+      ).toBeGreaterThan(index);
+    }
+  });
+
+  it('nginx -t runs as user 101, the user the image runs as', () => {
+    const shipped = shippedStage();
+    const check = lastCheck(shipped);
+    const runtimeUser = userAt(shipped, shipped.instructions.length);
+    expect(
+      runtimeUser ?? 'root (no USER)',
+      `the shipped stage runs as ${runtimeUser ?? 'root (no USER)'}, not as nginx (101)`,
+    ).toMatch(/^(?:101|nginx)(?::|$)/);
+    expect(
+      userAt(shipped, check) ?? 'root (no USER before it)',
+      `RUN nginx -t runs as another user than the image (USER ${runtimeUser}), so it does not show whether that user can open the pid, temp and log paths`,
+    ).toBe(runtimeUser);
   });
 });
 
