@@ -1,0 +1,10 @@
+{
+  "name": "lighthouse-ci",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lighthouse CI for the built website, run by the job \"Lighthouse against the image\" in .github/workflows/ci-cd.yml (docs/ci-cd.md).",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@lhci/cli": "0.16.1"
+  }
+}
