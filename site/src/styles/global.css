@@ -290,6 +290,29 @@ hr {
   }
 }
 
+/* Light logo for print only (see Marke.astro): hidden on screen, shown in print instead of the colour-scheme logo. */
+.logo-druck {
+  display: none;
+  flex: none;
+}
+
+.logo-druck,
+.logo-druck img {
+  width: auto;
+  height: 56px;
+}
+
+@media (min-width: 48rem) {
+  .logo-druck,
+  .logo-druck img {
+    height: 72px;
+  }
+}
+
+.logo-druck img {
+  display: block;
+}
+
 .site-logo img {
   display: block;
 }
@@ -1271,6 +1294,14 @@ legend {
 }
 
 @media print {
+  .site-name picture.site-logo {
+    display: none;
+  }
+
+  .site-name .logo-druck {
+    display: block;
+  }
+
   .site-header nav,
   .skip-link,
   .site-footer ul {

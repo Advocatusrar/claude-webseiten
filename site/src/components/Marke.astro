@@ -9,7 +9,12 @@
 //   src/assets/logo.svg         optional: one SVG that switches itself with a media query
 //                               (prefers-color-scheme); if present it replaces both PNG files
 // The browser picks the version from prefers-color-scheme, without JavaScript (the site has no
-// switcher). PNGs are built as AVIF and WebP for 1x, 2x and 3x screens; each version keeps its own
+// switcher). Print always shows the light version (white paper): a second, light-only picture
+// (.logo-druck) is hidden on screen and shown in print instead of the colour-scheme picture. A media
+// query alone is not enough: Chromium keeps the already loaded dark file for the print and fetches the
+// light one too late. The extra download is the light file (1x/2x/3x as the screen needs), only on a dark
+// device; a light device loads the same URL for the screen anyway. About 3 KB AVIF at 1x.
+// PNGs are built as AVIF and WebP for 1x, 2x and 3x screens; each version keeps its own
 // proportions. The height is 56 px, from 48rem 72 px (.site-logo img in global.css); the files are built for
 // the larger size, so a 3x screen still gets a sharp logo.
 import type { ImageMetadata } from 'astro';
@@ -70,32 +75,46 @@ const DUNKEL = '(prefers-color-scheme: dark)';
       decoding="async"
     />
   ) : (
-    <picture class="site-logo">
-      <source
-        media={DUNKEL}
-        type="image/avif"
-        srcset={quellen!.dunkelAvif.srcset}
-        width={quellen!.dunkelAvif.breite}
-        height={HOEHE}
-      />
-      <source
-        media={DUNKEL}
-        type="image/webp"
-        srcset={quellen!.dunkelWebp.srcset}
-        width={quellen!.dunkelWebp.breite}
-        height={HOEHE}
-      />
-      <source type="image/avif" srcset={quellen!.hellAvif.srcset} />
-      <img
-        src={quellen!.hellWebp.src}
-        srcset={quellen!.hellWebp.srcset}
-        alt=""
-        width={quellen!.hellWebp.breite}
-        height={HOEHE}
-        loading="eager"
-        decoding="async"
-      />
-    </picture>
+    <>
+      <picture class="site-logo">
+        <source
+          media={DUNKEL}
+          type="image/avif"
+          srcset={quellen!.dunkelAvif.srcset}
+          width={quellen!.dunkelAvif.breite}
+          height={HOEHE}
+        />
+        <source
+          media={DUNKEL}
+          type="image/webp"
+          srcset={quellen!.dunkelWebp.srcset}
+          width={quellen!.dunkelWebp.breite}
+          height={HOEHE}
+        />
+        <source type="image/avif" srcset={quellen!.hellAvif.srcset} />
+        <img
+          src={quellen!.hellWebp.src}
+          srcset={quellen!.hellWebp.srcset}
+          alt=""
+          width={quellen!.hellWebp.breite}
+          height={HOEHE}
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
+      <picture class="logo-druck">
+        <source type="image/avif" srcset={quellen!.hellAvif.srcset} />
+        <img
+          src={quellen!.hellWebp.src}
+          srcset={quellen!.hellWebp.srcset}
+          alt=""
+          width={quellen!.hellWebp.breite}
+          height={HOEHE}
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
+    </>
   )}
   <span>{name}</span>
 </a>
