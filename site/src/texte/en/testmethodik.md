@@ -63,7 +63,7 @@ The order is the same for every product:
 - **Diameter:** rods only. **Specification:** at three points along the free length (near the handle, in the middle and near the tip), twice at right angles to each other at each point. I report the mean.
 - **Weight:** on a precision scale with 0.01 g resolution, without packaging. For ferro rods and strikers I weigh the part with everything permanently attached; for sets I weigh the complete set. I also record the individual weights of the set’s parts. Before each series of measurements I check the scale with a test weight.
 
-**Specification:** I round lengths and diameters to 0.1 mm. Anything that does not fit in the callipers I measure with a steel ruler and round to whole millimetres.
+**Specification:** I round lengths and diameters to 0.1 mm. Anything that does not fit in the callipers I measure with a folding rule of accuracy class II and round to whole millimetres.
 
 ### Material removed per strike
 

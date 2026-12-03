@@ -58,6 +58,9 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Eigene Messung (Status)          | My own measurement                       |                                                            |
 | Zug                              | strike                                   | Ein Zug des Strikers über den Stab                         |
 | Züge bis zur Zündung             | strikes to ignition                      |                                                            |
+| Messschieber, digitaler          | callipers, digital callipers             |                                                            |
+| Gliedermaßstab                   | folding rule                             | „Genauigkeitsklasse II“: „accuracy class II“               |
+| Feinwaage                        | precision scale                          |                                                            |
 | Zündung                          | ignition                                 |                                                            |
 | Zündtest                         | ignition test                            |                                                            |
 | Abtrag                           | material removed                         | „Abtrag pro Zug“: „material removed per strike“            |
@@ -121,7 +124,9 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Brotkrumen                                   | breadcrumb                               |                                                                          |
 | Zum Inhalt                                   | Skip to content                          |                                                                          |
 | Hauptnavigation                              | Main navigation                          |                                                                          |
-| Rechtliches (Fußzeile)                       | Legal                                    |                                                                          |
+| Weitere Seiten (Fußzeile)                    | More pages                               | Name der Navigation in der Fußzeile                                      |
+| Über mich                                    | About me                                 | `/en/about/`                                                             |
+| Menü (Knopf im Kopf)                         | Menu                                     |                                                                          |
 | Keine Werbung. Keine Tracker. Keine Cookies. | No advertising. No trackers. No cookies. |                                                                          |
 | unabhängig                                   | independent, independently               |                                                                          |
 | Werbung, Affiliate-Links                     | advertising, affiliate links             |                                                                          |

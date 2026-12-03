@@ -25,6 +25,7 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
    | `/blog/`                 | `/en/blog/`                   |
    | `/blog/<slug>/`          | `/en/blog/<englischer-slug>/` |
    | `/blog/zielgruppe/<id>/` | `/en/blog/audience/<id-en>/`  |
+   | `/ueber-mich/`           | `/en/about/`                  |
    | `/kontakt/`              | `/en/contact/`                |
    | `/impressum/`            | `/en/legal-notice/`           |
    | `/datenschutz/`          | `/en/privacy/`                |

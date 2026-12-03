@@ -63,7 +63,7 @@ Die Reihenfolge ist für jedes Produkt gleich:
 - **Durchmesser:** nur bei Stäben. **Festlegung:** an drei Stellen der freien Länge (nahe am Griff, in der Mitte, nahe der Spitze), an jeder Stelle zweimal quer zueinander. Ich gebe den Mittelwert an.
 - **Gewicht:** auf einer Feinwaage mit einer Auflösung von 0,01 g, ohne Verpackung. Bei Feuerstählen und Strikern wiege ich das Teil mit allem, was fest daran hängt, bei Sets das komplette Set. Die Einzelgewichte der Set-Teile notiere ich zusätzlich. Vor jeder Messreihe prüfe ich die Waage mit einem Prüfgewicht.
 
-**Festlegung:** Längen und Durchmesser runde ich auf 0,1 mm. Was nicht in den Messschieber passt, messe ich mit einem Stahllineal und runde auf ganze Millimeter.
+**Festlegung:** Längen und Durchmesser runde ich auf 0,1 mm. Was nicht in den Messschieber passt, messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II und runde auf ganze Millimeter.
 
 ### Abtrag pro Zug
 

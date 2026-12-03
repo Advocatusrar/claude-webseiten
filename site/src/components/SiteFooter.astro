@@ -1,5 +1,6 @@
 ---
-// Site footer in the language of the page. Links only to pages that exist in that language.
+// Site footer in the language of the page. Links only to pages that exist in that language: the calculators and
+// the page about the operator, then the legal pages and llms.txt.
 import { seitenPfad, SPRACHEN, spracheVonUrl, type SeitenName } from '../lib/sprache';
 import { UI } from '../lib/ui';
 import { url } from '../lib/url';
@@ -12,7 +13,7 @@ const { stand } = Astro.props;
 const jahr = new Date().getFullYear();
 const sprache = spracheVonUrl(Astro.url.pathname);
 const ui = UI[sprache];
-const namen: SeitenName[] = ['impressum', 'datenschutz', 'llms'];
+const namen: SeitenName[] = ['rechner', 'ueberMich', 'impressum', 'datenschutz', 'llms'];
 const links = namen.flatMap((n) => {
   const pfad = seitenPfad(n, sprache);
   return pfad === undefined ? [] : [{ name: ui.seiten[n], pfad }];
@@ -21,7 +22,7 @@ const links = namen.flatMap((n) => {
 
 <footer class="site-footer">
   <div class="container">
-    <nav aria-label={ui.rechtliches}>
+    <nav aria-label={ui.fussnavigation}>
       <ul>
         {links.map((l) => (
           <li>
