@@ -754,7 +754,8 @@ a.tag:hover {
   margin-block: var(--space-4);
 }
 
-/* Target group pages: title and lead with a portrait photo beside them on wide screens; on narrow
+/* Target group pages (and the comparison page): title and lead with a portrait photo beside them on wide screens (the
+   photo column is 224 px, not rem, so a large font size does not squeeze the title); on narrow
    screens the photo follows the lead, cut to 4:3 so it does not push the articles far down. */
 .seiten-kopf-bild {
   display: grid;
@@ -775,7 +776,7 @@ a.tag:hover {
 
 @media (min-width: 40rem) {
   .seiten-kopf-bild {
-    grid-template-columns: minmax(0, 1fr) 14rem;
+    grid-template-columns: minmax(0, 1fr) 224px;
     grid-template-rows: auto 1fr;
   }
 
