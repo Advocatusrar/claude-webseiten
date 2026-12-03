@@ -8,9 +8,10 @@
 // (2) Images in the article text (Markdown): lazy, width and height in the proportions of the photo, alt text as in
 //     the Markdown; the Markdown version (/blog/<id>.md) links each to a built file that exists.
 // (3) Site header on every page, German and English: logo and site name as one link to the start page of the
-//     language, named exactly like the site; the logo a <picture> with a source for prefers-color-scheme: dark (with
-//     width and height, the dark version may have other proportions) before any source without media, and an img with
-//     alt="" and width and height.
+//     language, named exactly like the site; the logo a <picture> with an SVG source for prefers-color-scheme: dark
+//     before any source without media (if it sets width and height, both; else those of the img apply, the two SVG
+//     files have the same viewBox, tests/unit/bilddateien.test.ts), and an img of the light SVG with alt="" and width
+//     and height; beside the picture one img.logo-druck of the same light file and size, alt="".
 // (4) Favicons: every page links the same icons, each an existing file of the declared type and size, one of them an
 //     ICO; apple-touch-icon.png is a square PNG of at least 180 px without transparency; favicon.svg is gone.
 // (5) Where the photos are: each photo of the order on its pages (title images of three articles, the fire lay on the
@@ -22,10 +23,14 @@
 // (6) Every image of every page comes from /_astro/ of the own address (the favicons and og-bild.png from public/),
 //     every photo has an alt text (only the logo in the header is decorative), every photo outside the article text is
 //     a <picture> with AVIF and WebP in several widths; every image file the site delivers (all srcset widths, icons,
-//     og:image, JSON-LD, Markdown) is of the format it is sent as and carries no EXIF or XMP (GPS positions).
+//     og:image, JSON-LD, Markdown) is of the format it is sent as and carries no EXIF or XMP (GPS positions); the logo
+//     files are SVG, sent as image/svg+xml, without script, references to other servers or a metadata block.
 // (7) In the browser: header, logo, title image and the photo in the text keep their place and size while the images
 //     load (their files are held back until everything is measured once). The logo is 56 px high, from 48rem (768 px)
 //     72 px, its width in the proportions of the width and height of its version.
+// (8) Print on a dark device: on screen the picture shows the dark SVG and the print logo is hidden but already loaded;
+//     in print (emulated) the picture is hidden and the print logo shows the light SVG at the height of the screen logo.
+//     One page load, in desktop-dunkel only (the light device shows the light file in both cases).
 // (1) to (6) read the HTML of the crawl (crawl.ts) and fetch the image files; they load no page, and the HTML is the
 // same in both projects, so they run in one. (7) runs in both for the article: the colour scheme picks the logo
 // version, the viewport the size of the photos; the English start page adds only the English header and runs in one.
@@ -79,6 +84,9 @@ const FOTO_ORDNER = new URL('../../src/assets/bilder/', import.meta.url);
 /** Size of the preview image of an article. */
 const OG = { breite: 1200, hoehe: 630 };
 const DUNKEL = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/;
+/** Address of an SVG file. */
+const SVG = /\.svg(?:[?#]|$)/i;
+const GANZZAHL = /^[1-9]\d*$/;
 
 // --- article sources ---------------------------------------------------------------------------------------------------
 
@@ -201,9 +209,11 @@ const kandidaten = (srcset = '') =>
 /** Every image address of an img or source tag: src and the srcset candidates. */
 const adressen = (attr: Attribute) => [...(attr.src ? [attr.src] : []), ...kandidaten(attr.srcset).map((k) => k.url)];
 
-/** The HTML without the logo in the site header. */
+/** The HTML without the logo in the site header (the colour-scheme picture and the print logo). */
 const ohneLogo = (html: string) =>
-  html.replace(/<picture\b[^>]*class="[^"]*\bsite-logo\b[^"]*"[\s\S]*?<\/picture>/, '');
+  html
+    .replace(/<picture\b[^>]*class="[^"]*\bsite-logo\b[^"]*"[\s\S]*?<\/picture>/, '')
+    .replace(/<img\b[^>]*class="[^"]*\blogo-druck\b[^"]*"[^>]*>/, '');
 /** The HTML without the site header. */
 const ohneKopf = (html: string) =>
   html.replace(/<header\b[^>]*class="[^"]*\bsite-header\b[^"]*"[\s\S]*?<\/header>/, '');
@@ -443,7 +453,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     }
   });
 
-  test('site header on every page, German and English: logo as picture with a dark source, img alt="" with width and height, link named exactly like the site', async ({
+  test('site header on every page, German and English: logo as picture with a dark SVG source and a light SVG img (alt="", width and height), a light print logo, link named exactly like the site', async ({
     crawl,
     baseURL,
   }) => {
@@ -485,9 +495,16 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       const dunkel = quellen.filter((q) => DUNKEL.test(q.media ?? ''));
       if (dunkel.length === 0) melde('keine Quelle für prefers-color-scheme: dark');
       for (const q of dunkel) {
-        if (kandidaten(q.srcset).length === 0) melde(`dunkle Quelle ohne srcset (${q.type})`);
-        if (!/^[1-9]\d*$/.test(q.width ?? '') || !/^[1-9]\d*$/.test(q.height ?? '')) {
-          melde(`dunkle Quelle ohne width/height (${q.type}: ${q.width}×${q.height})`);
+        const k = kandidaten(q.srcset);
+        if (k.length === 0) melde(`dunkle Quelle ohne srcset (${q.type})`);
+        if (k.some((c) => !SVG.test(c.url))) melde(`dunkle Quelle nicht SVG: ${q.srcset}`);
+        // the dark version has the viewBox of the light one (tests/unit/bilddateien.test.ts), so the width and height
+        // of the img apply to it; a source that sets its own size sets both
+        if (
+          (q.width !== undefined || q.height !== undefined) &&
+          !(GANZZAHL.test(q.width ?? '') && GANZZAHL.test(q.height ?? ''))
+        ) {
+          melde(`dunkle Quelle mit unvollständiger Größe (${q.type}: ${q.width}×${q.height})`);
         }
       }
       if (quellen.some((q) => q.media && !DUNKEL.test(q.media))) melde('Quelle mit anderer media-Bedingung');
@@ -504,8 +521,25 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       const [img] = imgs;
       if (img.alt !== '') melde(`img alt=${JSON.stringify(img.alt ?? null)}`);
       if (!img.src) melde('img ohne src');
-      if (!/^[1-9]\d*$/.test(img.width ?? '') || !/^[1-9]\d*$/.test(img.height ?? '')) {
+      else if (!SVG.test(img.src)) melde(`img nicht SVG: ${img.src}`);
+      if (!GANZZAHL.test(img.width ?? '') || !GANZZAHL.test(img.height ?? '')) {
         melde(`img ohne width/height (${img.width}×${img.height})`);
+      }
+      if (dunkel.some((q) => kandidaten(q.srcset).some((c) => c.url === img.src))) melde('dunkle Quelle = helles img');
+
+      // the print logo: one img.logo-druck in the link, outside the picture, the light file with the same size
+      const druck = tags(link.inhalt, ['img']).filter((t) => /(?:^|\s)logo-druck(?:\s|$)/.test(t.attr.class ?? ''));
+      if (druck.length !== 1) {
+        melde(`${druck.length} img.logo-druck im Link`);
+        continue;
+      }
+      const d = druck[0].attr;
+      if (/logo-druck/.test(bilder[0].inhalt)) melde('img.logo-druck im picture');
+      if (d.alt !== '') melde(`img.logo-druck alt=${JSON.stringify(d.alt ?? null)}`);
+      if (d.src !== img.src) melde(`img.logo-druck src=${d.src}, helles Logo ${img.src}`);
+      if (d.srcset !== undefined) melde(`img.logo-druck mit srcset ${d.srcset}`);
+      if (d.width !== img.width || d.height !== img.height) {
+        melde(`img.logo-druck ${d.width}×${d.height}, helles Logo ${img.width}×${img.height}`);
       }
     }
     expect(seiten.length, 'Seiten').toBeGreaterThan(5);
@@ -722,8 +756,21 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     await Promise.all(
       [...alle].map(async ([url, von]) => {
         const datei = await holen(request, url);
-        const format = bildformat(datei.bytes);
         const name = `${new URL(url).pathname} (von ${von})`;
+        // the logo: SVG, sent as such, a plain drawing (no script, nothing from elsewhere, no metadata block)
+        if (SVG.test(new URL(url).pathname)) {
+          const svg = datei.bytes.toString('utf8');
+          if (datei.status !== 200 || !datei.typ.startsWith('image/svg+xml'))
+            return funde.push(`${name}: ${datei.status} ${datei.typ}, kein SVG`);
+          if (!/^\s*(?:<\?xml[^>]*\?>\s*)?<svg\b/.test(svg)) return funde.push(`${name}: beginnt nicht mit <svg`);
+          formate.add('svg');
+          if (/<script\b|\son[a-z]+\s*=/i.test(svg)) funde.push(`${name}: enthält Skript`);
+          if (/(?:href\s*=\s*["']?|url\(\s*["']?)\s*(?:https?:)?\/\//i.test(svg))
+            funde.push(`${name}: Verweis nach außen`);
+          if (/<metadata\b|x:xmpmeta|rdf:RDF/i.test(svg)) funde.push(`${name}: enthält Metadaten`);
+          return;
+        }
+        const format = bildformat(datei.bytes);
         if (datei.status !== 200 || !format) return funde.push(`${name}: ${datei.status} ${datei.typ}, kein Bild`);
         formate.add(format);
         if (!MIME[format].some((m) => datei.typ.startsWith(m)))
@@ -733,7 +780,9 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       }),
     );
     expect(alle.size, 'Bilddateien').toBeGreaterThan(20);
-    expect([...formate].sort(), 'Formate').toEqual(expect.arrayContaining(['avif', 'ico', 'jpeg', 'png', 'webp']));
+    expect([...formate].sort(), 'Formate').toEqual(
+      expect.arrayContaining(['avif', 'ico', 'jpeg', 'png', 'svg', 'webp']),
+    );
     expect(funde).toEqual([]);
   });
 });
@@ -745,7 +794,7 @@ async function bilderZurueckhalten(page: Page) {
   const gehalten: Route[] = [];
   const urls: string[] = [];
   let frei = false;
-  await page.route(/\/_astro\/[^/?#]+\.(?:avif|webp|jpe?g|png)(?:[?#]|$)/, (route) => {
+  await page.route(/\/_astro\/[^/?#]+\.(?:avif|webp|jpe?g|png|svg)(?:[?#]|$)/, (route) => {
     if (frei) return route.continue();
     urls.push(route.request().url());
     gehalten.push(route);
@@ -764,7 +813,7 @@ interface Lage {
   boxen: Record<string, Box>;
   /** Images of the measurement that are loaded (complete with a natural size). */
   geladen: string[];
-  /** Size the logo has to have: width and height of the source that applies (dark) or of the img. */
+  /** Size the logo has to have: width and height of the source that applies (dark), if it sets them, or of the img. */
   logoSoll: { breite: number; hoehe: number };
   /** Candidates of the logo version that applies, and the file the browser took. */
   logoKandidaten: string[];
@@ -816,7 +865,8 @@ function vermessen(page: Page): Promise<Lage> {
     // the logo version that applies: the first dark source if the colour scheme is dark, else the img
     const quellen = [...(logo?.parentElement?.querySelectorAll('source') ?? [])];
     const dunkel = quellen.filter((q) => q.media && matchMedia(q.media).matches);
-    const soll = dunkel[0] ?? logo;
+    // a source without its own width and height takes those of the img (same viewBox, bilddateien.test.ts)
+    const soll = dunkel[0]?.hasAttribute('width') ? dunkel[0] : logo;
     const absolut = (s: string) => new URL(s, location.href).href;
     const liste = (srcset: string | null) =>
       (srcset ?? '')
@@ -943,5 +993,68 @@ test(
       if (!(m.hoehe > 0) || Math.abs(m.box - soll) > 1) funde.push(`${breite} px: Breite ${m.box} statt ${soll}`);
     }
     expect(funde).toEqual([]);
+  },
+);
+
+test(
+  'logo on a dark device: the dark SVG on screen, the print logo hidden but already loaded; in print the light SVG instead',
+  { tag: NUR_DESKTOP_DUNKEL },
+  async ({ page }) => {
+    await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
+    await page.goto(STARTSEITEN.de);
+    const logos = () =>
+      page.evaluate(() => {
+        const zustand = (img: HTMLImageElement | null) => {
+          if (!img) return undefined;
+          const r = img.getBoundingClientRect();
+          const bild = img.closest('picture') ?? img;
+          return {
+            datei: img.currentSrc,
+            geladen: img.complete && img.naturalWidth > 0,
+            sichtbar: getComputedStyle(bild).display !== 'none' && r.width > 0 && r.height > 0,
+            breite: r.width,
+            hoehe: r.height,
+          };
+        };
+        const absolut = (s: string | null | undefined) => (s ? new URL(s, location.href).href : '');
+        const img = document.querySelector<HTMLImageElement>('.site-name picture.site-logo img');
+        return {
+          bildschirm: zustand(img),
+          druck: zustand(document.querySelector<HTMLImageElement>('.site-name img.logo-druck')),
+          dunkel: absolut(img?.parentElement?.querySelector('source[media]')?.getAttribute('srcset')?.trim()),
+          hell: absolut(img?.getAttribute('src')),
+        };
+      });
+    // both files have arrived before anything is printed (Chromium would fetch the light one too late for the print)
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll<HTMLImageElement>('.site-name img')].every((i) => i.complete && i.naturalWidth > 0),
+    );
+    const bildschirm = await logos();
+    expect(bildschirm.dunkel, 'dunkle Quelle').toMatch(/\.svg$/);
+    expect(bildschirm.hell, 'helles img').toMatch(/\.svg$/);
+    expect(bildschirm.dunkel).not.toBe(bildschirm.hell);
+    expect(bildschirm.bildschirm, 'Bildschirm: Logo im picture').toMatchObject({
+      datei: bildschirm.dunkel,
+      geladen: true,
+      sichtbar: true,
+    });
+    expect(bildschirm.druck, 'Bildschirm: Drucklogo').toMatchObject({
+      datei: bildschirm.hell,
+      geladen: true,
+      sichtbar: false,
+    });
+
+    await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+    await expect.poll(async () => (await logos()).druck?.sichtbar, 'Druck: Drucklogo sichtbar').toBe(true);
+    const druck = await logos();
+    expect(druck.bildschirm?.sichtbar, 'Druck: Logo im picture (dunkel) ausgeblendet').toBe(false);
+    expect(druck.druck, 'Druck: Drucklogo').toMatchObject({ datei: druck.hell, geladen: true });
+    // as high as the screen logo at this width, in the proportions of its width and height
+    const hoehe = logoHoehe(page.viewportSize()!.width);
+    const [b, h] = await page
+      .locator('.site-name img.logo-druck')
+      .evaluate((i) => [Number(i.getAttribute('width')), Number(i.getAttribute('height'))]);
+    expect(Math.abs(druck.druck!.hoehe - hoehe), 'Druck: Höhe').toBeLessThanOrEqual(1);
+    expect(Math.abs(druck.druck!.breite - (hoehe * b) / h), 'Druck: Breite').toBeLessThanOrEqual(1);
   },
 );

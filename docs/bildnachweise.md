@@ -44,12 +44,12 @@ beiden Zuschnitten sicher zu erkennen ist (Feuer, Funken, Rauch, Asche), nicht T
 
 Tabelle: Logo und Grafiken
 
-| Datei                                                 | Motiv                          | Quelle                                     | Einbauort                                                               |
-| ----------------------------------------------------- | ------------------------------ | ------------------------------------------ | ----------------------------------------------------------------------- |
-| `site/src/assets/logo-hell.png` (IMG_1067, 600 × 538) | Logo „F&S“                     | eigener Entwurf des Betreibers             | Seitenkopf aller Seiten (de und en), helles Farbschema                  |
-| `site/src/assets/logo-dunkel.png`                     | Logo „F&S“, dunkle Fassung     | eigener Entwurf des Betreibers             | Seitenkopf im dunklen Farbschema; vorerst eine Kopie der hellen Fassung |
-| `site/public/favicon.ico` (16, 32, 48 px)             | Logo                           | aus IMG_1067 verkleinert                   | Favicon                                                                 |
-| `site/public/icon-192.png` (192 × 192)                | Logo                           | aus IMG_1067 verkleinert                   | Favicon für hochauflösende Bildschirme                                  |
-| `site/public/apple-touch-icon.png` (180 × 180)        | Logo auf hellem Grund          | aus IMG_1067 verkleinert                   | Symbol auf dem Home-Bildschirm (iOS)                                    |
-| `site/public/og-bild.png` (1200 × 630)                | Logo auf Seitenhintergrund     | aus IMG_1067 und der bisherigen Farbleiste | Standard-Vorschaubild (`og:image`) aller Seiten ohne Titelbild          |
-| `site/public/logo.png` (512 × 512)                    | Logo, quadratisch, transparent | aus IMG_1067 verkleinert                   | `logo` der `Organization` in den strukturierten Daten                   |
+| Datei                                          | Motiv                          | Quelle                                            | Einbauort                                                        |
+| ---------------------------------------------- | ------------------------------ | ------------------------------------------------- | ---------------------------------------------------------------- |
+| `site/src/assets/logo-hell.svg`                | Logo „F&S“ (Vektor)            | eigener Entwurf des Betreibers                    | Seitenkopf aller Seiten (de und en), helles Farbschema und Druck |
+| `site/src/assets/logo-dunkel.svg`              | Logo „F&S“, dunkle Fassung     | eigener Entwurf des Betreibers, Farben angepasst  | Seitenkopf im dunklen Farbschema                                 |
+| `site/public/favicon.ico` (16, 32, 48 px)      | Logo                           | aus IMG_1067 verkleinert                          | Favicon                                                          |
+| `site/public/icon-192.png` (192 × 192)         | Logo                           | aus IMG_1067 verkleinert                          | Favicon für hochauflösende Bildschirme                           |
+| `site/public/apple-touch-icon.png` (180 × 180) | Logo auf hellem Grund          | aus IMG_1067 verkleinert                          | Symbol auf dem Home-Bildschirm (iOS)                             |
+| `site/public/og-bild.png` (1200 × 630)         | Logo auf Seitenhintergrund     | aus `logo-hell.svg` und der bisherigen Farbleiste | Standard-Vorschaubild (`og:image`) aller Seiten ohne Titelbild   |
+| `site/public/logo.png` (512 × 512)             | Logo, quadratisch, transparent | aus `logo-hell.svg` gerendert                     | `logo` der `Organization` in den strukturierten Daten            |

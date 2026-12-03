@@ -2,18 +2,19 @@
 // Site name in the header: logo and name as one link to the start page of the language.
 // The logo is decorative (alt=""): the link is named by the site name next to it.
 //
-// Logo files (the operator's own design; exchange them without touching this code):
-//   src/assets/logo-hell.png    for the light colour scheme (header background --surface #fffdf8)
-//   src/assets/logo-dunkel.png  for the dark colour scheme (header background --surface #19211b);
-//                               missing: the light version is used for both
-//   src/assets/logo.svg         optional: one SVG that switches itself with a media query
-//                               (prefers-color-scheme); if present it replaces both PNG files
-// The browser picks the version from prefers-color-scheme, without JavaScript (the site has no
-// switcher). PNGs are built as AVIF and WebP for 1x, 2x and 3x screens; each version keeps its own
-// proportions. The height is 56 px, from 48rem 72 px (.site-logo img in global.css); the files are built for
-// the larger size, so a 3x screen still gets a sharp logo.
+// Logo files (the operator's own design, as vector files; exchange them without touching this code):
+//   src/assets/logo-hell.svg    for the light colour scheme (header background --surface #fffdf8)
+//   src/assets/logo-dunkel.svg  for the dark colour scheme (header background --surface #19211b)
+// Both have the same viewBox (329.524 × 295.657). The browser picks the version from prefers-color-scheme,
+// without JavaScript (the site has no switcher). The height is 56 px, from 48rem 72 px (.site-logo img in
+// global.css); width and height attributes (330 × 296, the proportions of the viewBox) keep the space free.
+// Sources: docs/logo/README.md.
+//
+// Print always shows the light version (white paper): a second, light-only image (.logo-druck) is hidden on
+// screen and shown in print instead of the colour-scheme picture. A media query alone is not enough: Chromium
+// keeps the already loaded dark file for the print and fetches the light one too late. The extra download is
+// the light file, only on a dark device (a light device loads the same URL for the screen anyway).
 import type { ImageMetadata } from 'astro';
-import { getImage } from 'astro:assets';
 
 interface Props {
   href: string;
@@ -21,81 +22,24 @@ interface Props {
 }
 const { href, name } = Astro.props;
 
-const dateien = import.meta.glob<ImageMetadata>('/src/assets/logo{-hell,-dunkel,}.{png,svg}', {
+const dateien = import.meta.glob<ImageMetadata>('/src/assets/logo-{hell,dunkel}.svg', {
   eager: true,
   import: 'default',
 });
-const svg = dateien['/src/assets/logo.svg'];
-const hell = dateien['/src/assets/logo-hell.png'];
-const dunkel = dateien['/src/assets/logo-dunkel.png'] ?? hell;
-if (!svg && !hell) throw new Error('Logo fehlt: src/assets/logo-hell.png (oder src/assets/logo.svg)');
+const hell = dateien['/src/assets/logo-hell.svg'];
+const dunkel = dateien['/src/assets/logo-dunkel.svg'];
+if (!hell || !dunkel) throw new Error('Logo fehlt: src/assets/logo-hell.svg und src/assets/logo-dunkel.svg');
 
-// Largest displayed height in CSS pixels (desktop); width and height attributes carry the proportions, CSS sets the
-// real size per screen width.
-const HOEHE = 72;
-
-/** srcset of one version in one format, for 1x, 2x and 3x, and its size at the largest height. */
-async function fassung(bild: ImageMetadata, format: 'avif' | 'webp') {
-  const breite = Math.round((bild.width / bild.height) * HOEHE);
-  const dichten = [1, 2, 3].filter((d) => breite * d <= bild.width);
-  const dateien = await Promise.all(
-    (dichten.length > 0 ? dichten : [1]).map(async (d) => {
-      const b = await getImage({ src: bild, width: breite * d, format, layout: 'none' });
-      return { src: b.src, d };
-    }),
-  );
-  return { breite, src: dateien[0].src, srcset: dateien.map((f) => `${f.src} ${f.d}x`).join(', ') };
-}
-
-const quellen = svg
-  ? undefined
-  : {
-      dunkelAvif: await fassung(dunkel!, 'avif'),
-      dunkelWebp: await fassung(dunkel!, 'webp'),
-      hellAvif: await fassung(hell!, 'avif'),
-      hellWebp: await fassung(hell!, 'webp'),
-    };
-const DUNKEL = '(prefers-color-scheme: dark)';
+// Integer attributes in the proportions of the viewBox (329.524 × 295.657).
+const BREITE = 330;
+const HOEHE = 296;
 ---
 
 <a class="site-name" href={href}>
-  {svg ? (
-    <img
-      class="site-logo"
-      src={svg.src}
-      alt=""
-      width={Math.round((svg.width / svg.height) * HOEHE)}
-      height={HOEHE}
-      loading="eager"
-      decoding="async"
-    />
-  ) : (
-    <picture class="site-logo">
-      <source
-        media={DUNKEL}
-        type="image/avif"
-        srcset={quellen!.dunkelAvif.srcset}
-        width={quellen!.dunkelAvif.breite}
-        height={HOEHE}
-      />
-      <source
-        media={DUNKEL}
-        type="image/webp"
-        srcset={quellen!.dunkelWebp.srcset}
-        width={quellen!.dunkelWebp.breite}
-        height={HOEHE}
-      />
-      <source type="image/avif" srcset={quellen!.hellAvif.srcset} />
-      <img
-        src={quellen!.hellWebp.src}
-        srcset={quellen!.hellWebp.srcset}
-        alt=""
-        width={quellen!.hellWebp.breite}
-        height={HOEHE}
-        loading="eager"
-        decoding="async"
-      />
-    </picture>
-  )}
+  <picture class="site-logo">
+    <source media="(prefers-color-scheme: dark)" srcset={dunkel.src} />
+    <img src={hell.src} alt="" width={BREITE} height={HOEHE} loading="eager" decoding="async" />
+  </picture>
+  <img class="logo-druck" src={hell.src} alt="" width={BREITE} height={HOEHE} loading="eager" decoding="async" />
   <span>{name}</span>
 </a>
