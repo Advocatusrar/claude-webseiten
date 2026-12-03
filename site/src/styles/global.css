@@ -270,8 +270,9 @@ hr {
   text-decoration: none;
 }
 
-/* Logo before the site name: light and dark version (SVG) from src/components/Marke.astro, 56 px high (72 px from
-   48rem), width from the proportions of the file (width and height attributes keep the space free, no layout shift). */
+/* Logo and site name: light and dark version (SVG) from src/components/Marke.astro, 64 px high next to the name; from
+   48rem 96 px high with the name centred below it. Width from the proportions of the file (width and height
+   attributes keep the space free, no layout shift). */
 .site-logo {
   display: block;
   flex: none;
@@ -280,13 +281,19 @@ hr {
 .site-logo,
 .site-logo img {
   width: auto;
-  height: 56px;
+  height: 64px;
 }
 
 @media (min-width: 48rem) {
+  .site-name {
+    flex-direction: column;
+    gap: var(--space-1);
+    text-align: center;
+  }
+
   .site-logo,
   .site-logo img {
-    height: 72px;
+    height: 96px;
   }
 }
 
@@ -295,12 +302,12 @@ hr {
   display: none;
   flex: none;
   width: auto;
-  height: 56px;
+  height: 64px;
 }
 
 @media (min-width: 48rem) {
   .logo-druck {
-    height: 72px;
+    height: 96px;
   }
 }
 
