@@ -759,6 +759,7 @@ a.tag:hover {
    screens the photo follows the lead, cut to 4:3 so it does not push the articles far down. */
 .seiten-kopf-bild {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0 var(--space-5);
   align-items: start;
 }
