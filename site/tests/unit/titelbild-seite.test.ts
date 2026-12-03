@@ -7,6 +7,8 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { createComponent, render as vorlage } from 'astro/runtime/server/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { VORSCHAUBILD } from '../../src/lib/jsonld';
+import { absoluteUrl } from '../../src/lib/url';
 
 const SITE_URL = 'https://www.example.org';
 
@@ -79,11 +81,12 @@ const artikelKopf = (html: string) => html.match(/<header class="artikel-kopf"[^
 describe('article page with and without a title image', () => {
   it('without a title image: og:image and BlogPosting.image are og-bild.png, no photo on the page', async () => {
     const html = await seite(artikel());
-    expect(meta(html, 'og:image')).toEqual([`${SITE_URL}/og-bild.png`]);
+    const vorschau = absoluteUrl(VORSCHAUBILD.pfad);
+    expect(meta(html, 'og:image')).toEqual([vorschau]);
     expect(meta(html, 'og:image:type')).toEqual(['image/png']);
     expect(meta(html, 'og:image:width')).toEqual(['1200']);
     expect(meta(html, 'og:image:height')).toEqual(['630']);
-    expect(bildAdresse(blogPosting(html).image)).toBe(`${SITE_URL}/og-bild.png`);
+    expect(bildAdresse(blogPosting(html).image)).toBe(vorschau);
     // the only image of the page is the logo in the site header
     const ohneKopf = html.replace(/<header class="site-header"[\s\S]*?<\/header>/, '');
     expect(ohneKopf).not.toMatch(/<(?:img|picture)\b/);
