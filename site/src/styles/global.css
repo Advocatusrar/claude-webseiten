@@ -1265,6 +1265,11 @@ legend {
   text-decoration: none;
   min-height: 44px;
   line-height: 1.75;
+  /* Never wider than its container, and long words break inside it (a system font at large size, see the
+     schriftgroesse specs), so a button cannot push the page or its hero sideways. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .knopf:hover {
