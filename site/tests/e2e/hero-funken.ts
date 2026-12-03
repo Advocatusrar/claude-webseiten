@@ -601,9 +601,50 @@ export function ab64(breite: number, groesser?: Groesser): boolean {
   return breite >= 64 * rem;
 }
 
+/** Sparks below 64rem (the funke-zusatz ones are off there) and from 64rem (global.css, "Wide screens from 64rem"). */
+export const FUNKEN_UNTER64 = 36;
+export const FUNKEN_AB64 = 72;
+/** From 64rem: the deep sparks b57 to b72, which fall to the height of the subheading, ... */
+export const FUNKEN_TIEF = 16;
+/** ... are shown only where the frame of the sparks is at least this wide (em of the heading). */
+export const TIEF_AB_EM = 9.2;
+/** Height of the frame of the sparks from 64rem, in em of the heading. */
+export const RAHMEN_HOEHE_EM = 5.35;
+/** Class of a deep spark (f57 to f72). */
+export const TIEF = /\bf(5[7-9]|6\d|7[0-2])\b/;
+
+/**
+ * Sparks that should be seen (moving: at some moment of the cycle; still: in the picture): 36 below 64rem; from 64rem
+ * 72, less the 16 deep ones where the frame is narrower than 9.2em.
+ */
+export function sollFunken(istAb64: boolean, rahmen: Kasten, em: number) {
+  if (!istAb64) return { anzahl: FUNKEN_UNTER64, tief: 0, grund: 'below 64rem' };
+  const breiteEm = (rahmen.rechts - rahmen.links) / em;
+  const tiefDa = breiteEm >= TIEF_AB_EM;
+  return {
+    anzahl: tiefDa ? FUNKEN_AB64 : FUNKEN_AB64 - FUNKEN_TIEF,
+    tief: tiefDa ? FUNKEN_TIEF : 0,
+    grund: `frame ${breiteEm.toFixed(3)}em wide, deep sparks from ${TIEF_AB_EM}em`,
+  };
+}
+
+/** sollFunken for the page as it is, read from the layout (frame width, font size of the heading). */
+export async function sollFunkenAufSeite(page: Page) {
+  const lage = await page.locator(GRAFIK).evaluate((svg) => {
+    const r = (svg.closest('.hero-funken-rahmen') ?? svg).getBoundingClientRect();
+    return {
+      ab64: matchMedia('(min-width: 64rem)').matches,
+      rahmen: { links: r.left, oben: r.top, rechts: r.right, unten: r.bottom },
+      em: parseFloat(getComputedStyle(svg.closest('.hero')!.querySelector('h1')!).fontSize),
+    };
+  });
+  return sollFunken(lage.ab64, lage.rahmen, lage.em);
+}
+
 /**
  * Wide screens from 64rem: the sparks spray from the end of the first part of the heading (.hero-funken-quelle) and
- * fall in a wide arc to the lower right, behind the text. Moving or still, no visible spark, tail included, leaves its
+ * fall in a wide arc to the lower right, behind the text. All 72 are rendered and, moving or still, seen (sollFunken):
+ * the 16 deep ones only where the frame is at least 9.2em wide; the frame is 5.35em tall. Moving or still, no visible spark, tail included, leaves its
  * frame (.hero-funken-rahmen), crosses a line of the heading below the first, the subheading, the intro or a button,
  * or is cut off by the edge of the hero; the frame starts at the end of the first part, so the first line is touched
  * only there. Moving, every spark first shows up at the end of the first part, ends to the right of and below where
@@ -613,9 +654,13 @@ export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
   const text = `${vorsatz}font ${flug.schrift}; frame ${JSON.stringify(flug.rahmen)}; first part ${JSON.stringify(flug.quelle)}; hero ${JSON.stringify(flug.hero)}`;
   expect(flug.ab64, `${text}: layout from 64rem`).toBe(true);
   expect(flug.quelle, `${text}: first part of the heading (.hero-funken-quelle)`).not.toBeNull();
-  expect(flug.funken, `${text}: rendered sparks`).toBe(36);
+  expect(flug.funken, `${text}: rendered sparks`).toBe(FUNKEN_AB64);
   const q = flug.quelle!;
   const em = flug.em;
+  // The frame is 5.35em tall (em of the heading): it reaches down to the height of the subheading.
+  expect
+    .soft(flug.rahmen.unten - flug.rahmen.oben, `${text}: height of the frame (${RAHMEN_HOEHE_EM}em of ${em} px)`)
+    .toBeCloseTo(RAHMEN_HOEHE_EM * em, 0);
   // The frame starts at the end of the first part (at most half an em before it) and lies beside the heading.
   expect
     .soft(flug.rahmen.links, `${text}: frame starts at the end of the first part`)
@@ -625,7 +670,11 @@ export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
   expect.soft(flug.imText, `${text}; targets ${JSON.stringify(flug.ziele)}`).toEqual([]);
   expect.soft(flug.ausserhalbHero, text).toEqual([]);
   expect.soft(flug.ausserhalbRahmen, text).toEqual([]);
-  expect(flug.koepfe, `${text}: visible sparks`).toHaveLength(36);
+  // Moving and still: all 72 sparks, the 16 deep ones (b57 to b72) only from a frame width of 9.2em.
+  const soll = sollFunken(flug.ab64, flug.rahmen, em);
+  const tiefe = flug.koepfe.filter((k) => TIEF.test(k.name)).length;
+  expect(flug.koepfe, `${text}: visible sparks (${soll.grund})`).toHaveLength(soll.anzahl);
+  expect(tiefe, `${text}: visible deep sparks f57 to f72 (${soll.grund})`).toBe(soll.tief);
   if (flug.still) return;
 
   const punkt = ([x, y]: [number, number]) => `${x.toFixed(1)},${y.toFixed(1)}`;
