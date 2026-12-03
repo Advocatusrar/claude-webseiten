@@ -46,6 +46,7 @@
 // pages with photos included) is checked by seiten.spec.ts in mobil-hell.
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, type APIRequestContext, type Page, type Route } from '@playwright/test';
+import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
 import { bildformat, bildmasse, metadaten, MIME, pngDeckend, svgFunde, type Bildformat } from './bilddateien';
 import { htmlSeiten, pfad, test, type Abruf, type Crawl } from './crawl';
 import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN } from './hilfen';
@@ -114,7 +115,10 @@ function yamlWert(roh: string): string {
   return w.replace(/\s+#.*$/, '');
 }
 
-/** The published articles (no draft: true, no file starting with "_"), with title image and images in the text. */
+/**
+ * The published articles (no file starting with "_", no draft as entwurf.mjs decides it, the one definition the blog
+ * collection, vite-bilder.mjs and check-site follow), with title image and images in the text.
+ */
 function artikelquellen(): Artikelquelle[] {
   return readdirSync(BLOG)
     .filter((n) => n.endsWith('.md') && !n.startsWith('_'))
@@ -122,10 +126,10 @@ function artikelquellen(): Artikelquelle[] {
     .flatMap((name) => {
       const datei = new URL(name, BLOG);
       const text = readFileSync(datei, 'utf8');
+      if (istEntwurf(frontmatterVon(text))) return [];
       const m = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
       if (!m) throw new Error(`${name}: kein Frontmatter`);
       const zeilen = m[1].split(/\r?\n/);
-      if (zeilen.some((z) => /^draft:\s*true\b/.test(z))) return [];
       let titelbild: Artikelquelle['titelbild'];
       const start = zeilen.findIndex((z) => /^titelbild:\s*(?:#.*)?$/.test(z));
       if (start >= 0) {

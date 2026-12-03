@@ -3,10 +3,12 @@
 // there that it did not convert, so the chart or photo of a draft would be public (3 December 2026: striker-kanten.svg
 // and striker-griff.svg of a draft). A reference counts in an img src, only in a srcset, in CSS, in JavaScript and only
 // in the Markdown version; the source copy of a chart counts if one of its size variants (<name>.<hash>_<variant>.svg)
-// is linked, a source copy of the same name with another hash does not. An image that names itself only is not
-// referenced, and images outside dist/_astro (files of public/) are not checked here. check-site always checks the dist/
-// next to its own directory, so it runs as a copy in a temporary project with a minimal synthetic dist/, as in
-// tests/unit/check-site-feed.test.ts. That the real build has no such file is checked by check-site itself in `npm test`.
+// is linked, a source copy of the same name with another hash does not. That exception holds for charts (SVG, also in
+// capitals) only: the source copy of any other format (jpg, jpeg, png, webp, avif, gif) whose page links only its size
+// variants is reported (3 December 2026). An image that names itself only is not referenced, and images outside
+// dist/_astro (files of public/) are not checked here. check-site always checks the dist/ next to its own directory, so
+// it runs as a copy in a temporary project with a minimal synthetic dist/, as in tests/unit/check-site-feed.test.ts.
+// That the real build has no such file is checked by check-site itself in `npm test`.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -71,8 +73,35 @@ const UNVERLINKT: Files = {
   '_astro/GROSS.G1g2G3g4.SVG': svg(),
 };
 
-/** A dist/ that passes check-site: start page, blog overview, one article and its Markdown version, llms.txt, sitemaps. */
-function dist(extra: Files = {}): Files {
+/**
+ * Source copies whose page links only a size variant of them (<name>.<hash>_<variant>.<ext>, as Astro names it; a photo
+ * gets WebP variants). Each lies beside its variant; the variant is linked by the start page.
+ */
+const NUR_VARIANTE: { diagramme: Files; andere: Files } = {
+  /** charts: the variant counts as a reference to the source copy */
+  diagramme: {
+    '_astro/kanten.K1a2N3t4.svg': svg(),
+    '_astro/GRIFF.G5r6I7f8.SVG': svg(),
+  },
+  /** any other format: the variant does not count, each source copy must be reported */
+  andere: {
+    '_astro/foto.F5o6T7o8.jpg': 'jpg',
+    '_astro/foto-zwei.F9o0T1o2.jpeg': 'jpeg',
+    '_astro/FOTO.F3o4T5o6.JPG': 'jpg',
+    '_astro/bild.B5i6L7d8.png': 'png',
+    '_astro/web.W1w2W3w4.webp': 'webp',
+    '_astro/avif.A5v6I7f8.avif': 'avif',
+    '_astro/gif.G9i0F1g2.gif': 'gif',
+  },
+};
+/** A size variant of a source copy: foto.F5o6T7o8.jpg -> foto.F5o6T7o8_V1abcd.webp, a.B1c2.svg -> a.B1c2_V1abcd.svg */
+const variante = (quelle: string) => quelle.replace(/\.jpe?g$/i, '.webp').replace(/(\.[^.]+)$/, '_V1abcd$1');
+
+/**
+ * A dist/ that passes check-site: start page, blog overview, one article and its Markdown version, llms.txt, sitemaps.
+ * `start` adds HTML to the body of the start page.
+ */
+function dist(extra: Files = {}, start = ''): Files {
   return {
     'index.html': page(
       'Start',
@@ -80,7 +109,8 @@ function dist(extra: Files = {}): Files {
         '<a href="/blog/">Blog</a>' +
         '<img src="/_astro/im-src.A1b2C3d4.svg" alt="Eins">' +
         '<img src="/_astro/im-src.A1b2C3d4.svg" srcset="/_astro/im-src.A1b2C3d4.svg 1x, /_astro/nur-srcset.E5f6G7h8.webp 2x" alt="Zwei">' +
-        '<img src="/_astro/diagramm.J9k0L1m2_Z1abcd.svg" alt="Diagramm">',
+        '<img src="/_astro/diagramm.J9k0L1m2_Z1abcd.svg" alt="Diagramm">' +
+        start,
     ),
     'blog/index.html': page('Blog', `<a href="/${ARTICLE}">Testartikel</a>`),
     [`${ARTICLE}index.html`]: page('Testartikel', `<a href="/${MD}">Markdown-Fassung</a>`),
@@ -154,6 +184,22 @@ describe('check-site (i): image files in dist/_astro that nothing references', (
     expect(run.status, describeRun(run)).toBe(1);
     expect(errors(run).sort(), describeRun(run)).toEqual(
       Object.keys(UNVERLINKT)
+        .map((name) => `  ✗ ${name}: ${MELDUNG}`)
+        .sort(),
+    );
+  });
+
+  it('counts a linked size variant as a reference to its source copy for a chart (SVG) only, not for a photo or any other format', () => {
+    const quellen = { ...NUR_VARIANTE.diagramme, ...NUR_VARIANTE.andere };
+    const varianten = Object.fromEntries(Object.entries(quellen).map(([name, inhalt]) => [variante(name), inhalt]));
+    const verlinkt = Object.keys(varianten)
+      .map((name, n) => `<img src="/${name}" alt="Variante ${n + 1}">`)
+      .join('');
+    const run = checkSite(dist({ ...quellen, ...varianten }, verlinkt));
+    expect(run.status, describeRun(run)).toBe(1);
+    // the charts and every variant pass; each other source copy is named once
+    expect(errors(run).sort(), describeRun(run)).toEqual(
+      Object.keys(NUR_VARIANTE.andere)
         .map((name) => `  ✗ ${name}: ${MELDUNG}`)
         .sort(),
     );
