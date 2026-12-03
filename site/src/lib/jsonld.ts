@@ -2,18 +2,21 @@ import { SITE } from '../site';
 import { SPRACHEN, seitenPfad, type Sprache } from './sprache';
 import { absoluteUrl } from './url';
 
-/** Preview image for link previews and structured data (public/og-bild.png, 1200 × 630). */
+/**
+ * Default preview image for link previews and structured data (public/og-bild.png, 1200 × 630):
+ * the logo on the page background. Articles with a title image use that instead (src/lib/bilder.ts).
+ */
 export const VORSCHAUBILD = {
   pfad: 'og-bild.png',
   breite: 1200,
   hoehe: 630,
-  alt: `Logo von ${SITE.name}: ein Feuerstahl, von dem Funken springen`,
+  alt: `Logo von ${SITE.name}: ein grünes F, ein oranges Und-Zeichen und ein graues S aus Metall, um das F fliegen Funken`,
 } as const;
 
 /** Alternative text of the preview image in the language of the page. */
 export function vorschaubildAlt(sprache: Sprache): string {
   return sprache === 'en'
-    ? `Logo of ${SPRACHEN.en.seite.name}: a ferro rod with sparks flying from it`
+    ? `Logo of ${SPRACHEN.en.seite.name}: a green F, an orange ampersand and a grey metal S, with sparks flying around the F`
     : VORSCHAUBILD.alt;
 }
 
@@ -23,6 +26,7 @@ export function organisation(sprache: Sprache) {
     '@type': 'Organization',
     name: SPRACHEN[sprache].seite.name,
     url: absoluteUrl(seitenPfad('start', sprache) ?? ''),
+    // public/logo.png: the logo, square, 512 × 512.
     logo: absoluteUrl('logo.png'),
   } as const;
 }

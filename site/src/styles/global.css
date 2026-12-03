@@ -270,10 +270,21 @@ hr {
   text-decoration: none;
 }
 
-.site-name svg {
-  width: 1.6em;
-  height: 1.6em;
+/* Logo before the site name: light and dark version from src/components/Marke.astro, 40 px high,
+   width from the proportions of the file. */
+.site-logo {
+  display: block;
   flex: none;
+}
+
+.site-logo,
+.site-logo img {
+  width: auto;
+  height: 40px;
+}
+
+.site-logo img {
+  display: block;
 }
 
 .site-nav ul {

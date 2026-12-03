@@ -4,7 +4,7 @@
 import { seitenPfad, SPRACHEN, spracheVonUrl, type SeitenName, type Sprache } from '../lib/sprache';
 import { UI } from '../lib/ui';
 import { ohneBasis, url } from '../lib/url';
-import Funke from './Funke.astro';
+import Marke from './Marke.astro';
 import Sprachwahl from './Sprachwahl.astro';
 
 interface Props {
@@ -36,17 +36,11 @@ function current(pfad: string): 'page' | 'true' | undefined {
   <div class="container">
     {paar ? (
       <div class="kopf-marke">
-        <a class="site-name" href={url(start)}>
-          <Funke />
-          <span>{name}</span>
-        </a>
+        <Marke href={url(start)} name={name} />
         <Sprachwahl paar={paar} />
       </div>
     ) : (
-      <a class="site-name" href={url(start)}>
-        <Funke />
-        <span>{name}</span>
-      </a>
+      <Marke href={url(start)} name={name} />
     )}
     <nav class="site-nav" aria-label={ui.hauptnavigation}>
       <ul>
