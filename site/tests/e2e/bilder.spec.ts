@@ -26,8 +26,9 @@
 //     og:image, JSON-LD, Markdown) is of the format it is sent as and carries no EXIF or XMP (GPS positions); the logo
 //     files are SVG, sent as image/svg+xml, without script, references to other servers or a metadata block.
 // (7) In the browser: header, logo, title image and the photo in the text keep their place and size while the images
-//     load (their files are held back until everything is measured once). The logo is 56 px high, from 48rem (768 px)
-//     72 px, its width in the proportions of the width and height of its version.
+//     load (their files are held back until everything is measured once). The logo is 64 px high with the site name
+//     beside it in the same line; from 48rem (768 px) 96 px with the name below it, centred to the logo; its width in
+//     the proportions of the width and height of its version.
 // (8) Print on a dark device: on screen the picture shows the dark SVG and the print logo is hidden but already loaded;
 //     in print (emulated) the picture is hidden and the print logo shows the light SVG at the height of the screen logo.
 //     One page load, in desktop-dunkel only (the light device shows the light file in both cases).
@@ -893,8 +894,8 @@ function vermessen(page: Page): Promise<Lage> {
   });
 }
 
-/** Height of the logo in the header: 56 px, from 48rem (768 px at the default font size) 72 px. */
-const LOGO = { schmal: 56, breit: 72, grenze: 768 };
+/** Height of the logo in the header: 64 px, from 48rem (768 px at the default font size) 96 px. */
+const LOGO = { schmal: 64, breit: 96, grenze: 768 };
 const logoHoehe = (breite: number) => (breite >= LOGO.grenze ? LOGO.breit : LOGO.schmal);
 
 /** The article for the browser check: the first one with a title image and an image in the text (else with either). */
@@ -971,7 +972,7 @@ test.describe('Logo and photos keep their place while loading', () => {
 });
 
 test(
-  'logo in the header: 56 px high below 48rem, 72 px from 48rem, width in the proportions of width and height',
+  'logo in the header: 64 px high with the name beside it below 48rem, 96 px with the name centred below it from 48rem, width in the proportions of width and height',
   EIN_PROJEKT.de,
   async ({ page }) => {
     await page.setViewportSize({ width: LOGO.grenze - 1, height: 800 });
@@ -984,13 +985,39 @@ test(
       await expect
         .poll(() => page.locator('.site-logo img').evaluate((i) => i.getBoundingClientRect().height), `${breite} px`)
         .toBeCloseTo(hoehe, 0);
-      const m = await page.locator('.site-logo img').evaluate((i) => ({
-        box: i.getBoundingClientRect().width,
-        breite: Number(i.getAttribute('width')),
-        hoehe: Number(i.getAttribute('height')),
-      }));
+      const m = await page.locator('.site-logo img').evaluate((i) => {
+        const r = i.getBoundingClientRect();
+        const n = document.querySelector('.site-name span')?.getBoundingClientRect();
+        return {
+          box: r.width,
+          breite: Number(i.getAttribute('width')),
+          hoehe: Number(i.getAttribute('height')),
+          logo: { links: r.left, rechts: r.right, oben: r.top, unten: r.bottom },
+          name: n ? { links: n.left, rechts: n.right, oben: n.top, unten: n.bottom } : null,
+        };
+      });
       const soll = (hoehe * m.breite) / m.hoehe;
       if (!(m.hoehe > 0) || Math.abs(m.box - soll) > 1) funde.push(`${breite} px: Breite ${m.box} statt ${soll}`);
+      // the site name: from 48rem below the logo and centred to it, below 48rem beside it in the same line
+      const { logo, name } = m;
+      if (!name) {
+        funde.push(`${breite} px: kein Seitenname (.site-name span)`);
+      } else if (breite >= LOGO.grenze) {
+        if (name.oben < logo.unten - 0.5)
+          funde.push(`${breite} px: Name nicht unter dem Logo (Name oben ${name.oben}, Logo unten ${logo.unten})`);
+        const versatz = (name.links + name.rechts) / 2 - (logo.links + logo.rechts) / 2;
+        if (Math.abs(versatz) > 3) funde.push(`${breite} px: Name ${versatz} px neben der Mitte des Logos`);
+      } else {
+        const mitte = (name.oben + name.unten) / 2;
+        if (name.links < logo.rechts - 0.5)
+          funde.push(
+            `${breite} px: Name nicht rechts neben dem Logo (Name links ${name.links}, Logo rechts ${logo.rechts})`,
+          );
+        if (mitte < logo.oben || mitte > logo.unten)
+          funde.push(
+            `${breite} px: Name nicht in der Zeile des Logos (Mitte ${mitte}, Logo ${logo.oben}–${logo.unten})`,
+          );
+      }
     }
     expect(funde).toEqual([]);
   },
