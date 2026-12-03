@@ -608,6 +608,14 @@ export const FUNKEN_AB64 = 72;
 export const FUNKEN_TIEF = 16;
 /** ... are shown only where the frame of the sparks is at least this wide (em of the heading). */
 export const TIEF_AB_EM = 9.2;
+/**
+ * The fan from 64rem: share of the free width the farthest spark reaches, and vertical spread of the ends (em of the
+ * heading). Measured on 5e3871e (DejaVu Sans and Liberation Sans, 1024 to 1920 px, also with larger type): 0.91 to
+ * 0.95 of the free width and 3.5em (56 sparks shown) to 4.2em (72). The limits keep about a tenth of room below that,
+ * so a fan that shrinks markedly (narrower or flatter as a whole) fails.
+ */
+export const FAECHER_WEITE = 0.8;
+export const FAECHER_HOEHE_EM = 3;
 /** Height of the frame of the sparks from 64rem, in em of the heading. */
 export const RAHMEN_HOEHE_EM = 5.35;
 /** Class of a deep spark (f57 to f72). */
@@ -683,17 +691,30 @@ export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
     .filter((k) => Math.abs(k.erster[0] - q.rechts) > 0.3 * em || k.erster[1] < q.oben || k.erster[1] > q.unten)
     .map((k) => `${k.name} first seen at ${punkt(k.erster)}`);
   expect.soft(fernVomStart, `${text}: sparks that do not start at the end of the first part`).toEqual([]);
-  // To the lower right: each ends right of where it started, by at least 40 % of the free width, and below it.
-  const weite = flug.rahmen.rechts - q.rechts;
-  const nichtRechtsUnten = flug.koepfe
-    .filter((k) => k.letzter[0] - k.erster[0] < 0.4 * weite || k.letzter[1] <= k.erster[1])
+  // A flat jet, no rocket (operator's decision on the flatter angles of 5e3871e): no head rises above the top edge of
+  // the first line of the heading, so the climb after the start stays slight; and most sparks end below their start.
+  const ersteZeile = flug.zeilen[0];
+  const zuHoch = flug.koepfe
+    .filter((k) => k.hoechster < ersteZeile.oben)
+    .map((k) => `${k.name} rises to ${k.hoechster.toFixed(1)} (start ${punkt(k.erster)})`);
+  expect.soft(zuHoch, `${text}: sparks rising above the first line (top ${ersteZeile.oben.toFixed(1)} px)`).toEqual([]);
+  const fallen = flug.koepfe.filter((k) => k.letzter[1] > k.erster[1]).length;
+  expect.soft(fallen, `${text}: sparks ending below their start`).toBeGreaterThan(flug.koepfe.length / 2);
+  // To the right: each spark ends right of where it started.
+  const nichtRechts = flug.koepfe
+    .filter((k) => k.letzter[0] <= k.erster[0])
     .map((k) => `${k.name} from ${punkt(k.erster)} to ${punkt(k.letzter)}`);
+  expect.soft(nichtRechts, `${text}: sparks not ending right of their start`).toEqual([]);
+  // A wide fan as a whole: the farthest sparks reach at least FAECHER_WEITE of the free width (right of the first
+  // part to the frame edge), and the ends spread over at least FAECHER_HOEHE_EM vertically.
+  const weite = flug.rahmen.rechts - q.rechts;
+  const weiteste = Math.max(...flug.koepfe.map((k) => k.letzter[0] - k.erster[0]));
   expect
-    .soft(nichtRechtsUnten, `${text}: free width ${weite.toFixed(1)} px; sparks not ending to the lower right`)
-    .toEqual([]);
-  // An arc: most sparks rise at least 0.1em above their start before they fall.
-  const steigen = flug.koepfe.filter((k) => k.hoechster < k.erster[1] - 0.1 * em).length;
-  expect.soft(steigen, `${text}: sparks rising before they fall`).toBeGreaterThanOrEqual(flug.koepfe.length / 2);
+    .soft(weiteste, `${text}: farthest spark ${weiteste.toFixed(1)} px of free width ${weite.toFixed(1)} px`)
+    .toBeGreaterThanOrEqual(FAECHER_WEITE * weite);
+  const enden = flug.koepfe.map((k) => k.letzter[1]);
+  const streuung = (Math.max(...enden) - Math.min(...enden)) / em;
+  expect.soft(streuung, `${text}: vertical spread of the ends in em`).toBeGreaterThanOrEqual(FAECHER_HOEHE_EM);
   // Wide: the farthest end at least 1em right of the widest line of the heading.
   const zeilenRechts = Math.max(...flug.zeilen.map((z) => z.rechts));
   const weitester = Math.max(...flug.koepfe.map((k) => k.letzter[0]));
