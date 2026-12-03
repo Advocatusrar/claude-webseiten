@@ -10,13 +10,13 @@ ausgeliefert, sie sind die Quelle für alles, was die Website zeigt.
 
 ## Was die Website daraus verwendet
 
-| Zweck                             | Datei                                                                 | Herkunft                        |
-| --------------------------------- | --------------------------------------------------------------------- | ------------------------------- |
-| Seitenkopf hell                   | `site/src/assets/logo-hell.png` (600 × 538)                           | Original, verkleinert           |
-| Seitenkopf dunkel                 | `site/src/assets/logo-dunkel.png` (600 × 538)                         | `logo-dunkel.png`, verkleinert  |
-| Favicon                           | `site/public/favicon.ico` (16, 32, 48 px), `site/public/icon-192.png` | das & aus dem Logo, ohne Träger |
-| iOS-Startbildschirm               | `site/public/apple-touch-icon.png` (180 × 180, deckend)               | das & auf Petrol #005751        |
-| Vorschaubild, strukturierte Daten | `site/public/og-bild.png`, `site/public/logo.png`                     | Original                        |
+| Zweck                             | Datei                                                                 | Herkunft                                         |
+| --------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
+| Seitenkopf hell                   | `site/src/assets/logo-hell.png` (600 × 538)                           | Original, verkleinert                            |
+| Seitenkopf dunkel                 | `site/src/assets/logo-dunkel.png` (600 × 538)                         | `logo-dunkel.png`, verkleinert                   |
+| Favicon                           | `site/public/favicon.ico` (16, 32, 48 px), `site/public/icon-192.png` | das F mit Funken aus dem Logo, auf hellem Träger |
+| iOS-Startbildschirm               | `site/public/apple-touch-icon.png` (180 × 180, deckend)               | das F mit Funken auf hellem Träger               |
+| Vorschaubild, strukturierte Daten | `site/public/og-bild.png`, `site/public/logo.png`                     | Original                                         |
 
 Der Seitenkopf schaltet ohne JavaScript über `prefers-color-scheme` zwischen heller und dunkler
 Fassung um (`site/src/components/Marke.astro`).
