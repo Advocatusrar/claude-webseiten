@@ -10,7 +10,8 @@
 //                               (prefers-color-scheme); if present it replaces both PNG files
 // The browser picks the version from prefers-color-scheme, without JavaScript (the site has no
 // switcher). PNGs are built as AVIF and WebP for 1x, 2x and 3x screens; each version keeps its own
-// proportions, the height is 40 px (.site-logo img in global.css).
+// proportions. The height is 56 px, from 48rem 72 px (.site-logo img in global.css); the files are built for
+// the larger size, so a 3x screen still gets a sharp logo.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 
@@ -29,9 +30,11 @@ const hell = dateien['/src/assets/logo-hell.png'];
 const dunkel = dateien['/src/assets/logo-dunkel.png'] ?? hell;
 if (!svg && !hell) throw new Error('Logo fehlt: src/assets/logo-hell.png (oder src/assets/logo.svg)');
 
-const HOEHE = 40;
+// Largest displayed height in CSS pixels (desktop); width and height attributes carry the proportions, CSS sets the
+// real size per screen width.
+const HOEHE = 72;
 
-/** srcset of one version in one format, for 1x, 2x and 3x, and its size at 40 px height. */
+/** srcset of one version in one format, for 1x, 2x and 3x, and its size at the largest height. */
 async function fassung(bild: ImageMetadata, format: 'avif' | 'webp') {
   const breite = Math.round((bild.width / bild.height) * HOEHE);
   const dichten = [1, 2, 3].filter((d) => breite * d <= bild.width);
