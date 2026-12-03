@@ -1667,8 +1667,8 @@ legend {
      the last line of the heading and well above the subheading (4.17 and 4.37em below the top of the first line). It
      reaches to the gutter at the right edge of the hero, at most 12.5em wide: so the arcs take all the free width,
      up to far into the right half of the page, and nothing sticks out (no sideways scrolling). It is a size container,
-     so the sparks know its width (cqw).
-   - The graphic in it is drawn at 1 px per unit (400 by 300 px, the size of its viewBox) and not clipped, so a streak
+     so the sparks know its width (cqw), and it clips them.
+   - The graphic in it is drawn at 1 px per unit (400 by 300 px, the size of its viewBox) and not clipped by itself, so a streak
      keeps its shape at every width. Each spark starts at the top of the last letter of the first part (0.04em left
      of its end, 0.27em below the top of the line) and follows the path of a spark slowed by air: x = bx / 100 * S(t)
      * (the width of the frame less 0.56em), y = (bq * t - bp * S(t)) / 100 em, with S(t) = (1 - e^(-5t)) / (1 -
@@ -1713,6 +1713,11 @@ legend {
       height: 4.45em;
       max-width: 12.5em;
       container-type: size;
+      /* No spark is painted outside the frame (a streak just after the start would reach back over the first part). */
+      overflow: clip;
+      /* Its own layer with fixed bounds: otherwise Chromium puts the text painted after the flying sparks on layers
+         of its own, and the edges of the buttons came out a shade different with the graphic shown or hidden. */
+      will-change: transform;
       pointer-events: none;
     }
 
