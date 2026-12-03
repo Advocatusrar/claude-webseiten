@@ -298,23 +298,48 @@ test.describe('Zielgruppen', () => {
 });
 
 test(
-  'target group page at twice the root size and 640 px: the title in at most three lines, the photo column 224 px beside it',
+  'target group page at twice the root size and 640 px: the photo column 224 px beside the title, the title in no more lines than its words need',
   SCHMAL_GROSS,
   async ({ page }) => {
+    // The photo column is in px so that it does not squeeze the title. How many lines the title takes depends on the
+    // font (in Inter and Liberation Sans three, in DejaVu Sans, the system font of the CI, four, as "Zielgruppe:" is
+    // wider than the title column there and gets hyphenated). So the bound is the lines its words need at the width
+    // of the title column: per word its unbroken width divided by that width, rounded up.
     await laden(page, ZIELGRUPPE_KOPF.schrift, { pfad: ZIELGRUPPE_KOPF.pfad, breite: ZIELGRUPPE_KOPF.breite });
     const m = await page.evaluate(() => {
-      const h1 = document.querySelector('.seiten-kopf-bild h1')!;
-      const bild = document.querySelector('.seiten-kopf-bild .seitenbild')!;
+      const kopf = document.querySelector('.seiten-kopf-bild')!;
+      const h1 = kopf.querySelector('h1')!;
+      const bild = kopf.querySelector('.seitenbild')!;
       const bereich = document.createRange();
       bereich.selectNodeContents(h1);
       const zeilen = new Set([...bereich.getClientRects()].map((r) => Math.round(r.bottom))).size;
       const t = h1.getBoundingClientRect();
       const b = bild.getBoundingClientRect();
-      return { wurzel: getComputedStyle(document.documentElement).fontSize, zeilen, titelRechts: t.right, bild: b };
+      const stil = getComputedStyle(kopf);
+      const innen = kopf.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight);
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position: absolute; white-space: nowrap; hyphens: none; visibility: hidden';
+      h1.append(probe);
+      let noetig = 0;
+      for (const wort of (h1.textContent ?? '').trim().split(/\s+/)) {
+        probe.textContent = wort;
+        noetig += Math.ceil(probe.getBoundingClientRect().width / t.width);
+      }
+      probe.remove();
+      return {
+        wurzel: getComputedStyle(document.documentElement).fontSize,
+        zeilen,
+        noetig,
+        titel: { rechts: t.right, breite: t.width },
+        rest: innen - 224 - parseFloat(stil.columnGap),
+        bild: b,
+      };
     });
     expect(m.wurzel, 'Wurzelschrift').toBe('32px');
-    expect(m.zeilen, 'Zeilen der Überschrift').toBeLessThanOrEqual(3);
     expect(m.bild.width, 'Fotospalte').toBeCloseTo(224, 0);
-    expect(m.bild.left, 'Foto rechts neben der Überschrift').toBeGreaterThanOrEqual(m.titelRechts);
+    expect(m.bild.left, 'Foto rechts neben der Überschrift').toBeGreaterThanOrEqual(m.titel.rechts);
+    expect(m.titel.breite, 'Überschrift bekommt den Rest neben der Fotospalte').toBeCloseTo(m.rest, 0);
+    expect(m.noetig, 'Zeilen, die die Wörter der Überschrift brauchen').toBeLessThanOrEqual(4);
+    expect(m.zeilen, 'Zeilen der Überschrift').toBeLessThanOrEqual(m.noetig);
   },
 );
