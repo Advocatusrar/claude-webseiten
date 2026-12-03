@@ -132,15 +132,18 @@ test.describe('Seitenname', () => {
   }) => {
     test.setTimeout(60_000);
     const artikel = crawl.sitemap.filter((p) => /\/blog\/(?!zielgruppe\/)[^/]+\/$/.test(p));
-    test.skip(artikel.length === 0, 'Noch keine Artikel veröffentlicht: es gibt noch kein Article-JSON-LD zu prüfen.');
+    test.skip(
+      artikel.length === 0,
+      'Noch keine Artikel veröffentlicht: es gibt noch kein BlogPosting-JSON-LD zu prüfen.',
+    );
     for (const p of artikel) {
       await test.step(p, async () => {
         await page.goto(p);
         const ld = await jsonLd(page);
-        const article = knoten(ld).filter((k) => k['@type'] === 'Article');
-        expect(article).toHaveLength(1);
-        expect((article[0].publisher as Record<string, unknown>)?.name).toBe(SEITENNAME);
-        expect(article[0].author).toEqual({ '@type': 'Person', name: SITE.betreiber.name });
+        const posting = knoten(ld).filter((k) => k['@type'] === 'BlogPosting');
+        expect(posting).toHaveLength(1);
+        expect((posting[0].publisher as Record<string, unknown>)?.name).toBe(SEITENNAME);
+        expect(posting[0].author).toEqual({ '@type': 'Person', name: SITE.betreiber.name });
         expect(texte(ld).filter((t) => ENTITAET.test(t))).toEqual([]);
       });
     }
@@ -164,7 +167,7 @@ test.describe('Seitenname', () => {
           if (k['@type'] === 'WebSite' && k.name !== name) melde(`WebSite.name ${JSON.stringify(k.name)}`);
           const publisher = k.publisher as Record<string, unknown> | undefined;
           if (publisher && publisher.name !== name) melde(`publisher.name ${JSON.stringify(publisher.name)}`);
-          // the author (Article, Review) is always a person with a name, never the site or an editorial team
+          // the author (BlogPosting, Review) is always a person with a name, never the site or an editorial team
           if ('author' in k) {
             const autor = k.author as Record<string, unknown> | null;
             if (autor?.['@type'] !== 'Person' || typeof autor.name !== 'string' || autor.name.trim() === '')

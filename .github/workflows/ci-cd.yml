@@ -16,6 +16,9 @@
 # that /version.txt of the live site is exactly github.sha plus a newline, so a deploy
 # that left the old container running does not pass.
 #
+# After publishing, the job "cleanup" deletes old versions of the image in GHCR (the newest 30
+# stay). It never fails the run, a problem shows up as a warning (docs/ci-cd.md).
+#
 # Actions are pinned to commit SHAs (tags can be moved, see the trivy-action incident of
 # March 2026). Dependabot keeps the SHAs up to date.
 name: CI/CD
@@ -424,6 +427,147 @@ jobs:
             exit 1
           fi
           echo "image=$digest" >> "$GITHUB_OUTPUT"
+
+  # Retention for the image in GHCR: keep the newest 30 package versions, delete older ones.
+  # Runs next to deploy (not after it), so it does not wait for the approval of "production".
+  #
+  # Why a gh script and not actions/delete-package-versions: that action (v5.0.0, last commit
+  # June 2025, no later release) still runs on Node 20, which GitHub removed from the runners in
+  # September 2026, so it would not start. gh is preinstalled on the runner and talks to the
+  # same REST endpoints; no third-party code gets packages: write.
+  #
+  # What is never deleted (see docs/ci-cd.md, "Aufräumen in GHCR"): the newest 30 versions
+  # (counted by creation time, tagged and untagged alike), the digest published by this run,
+  # and whatever carries the tags latest or sha-<this commit>. The latter two are only a belt:
+  # a re-push of an unchanged digest keeps its old creation date. A version belongs to one
+  # image only because the push is a single-platform image without attestations; with an
+  # index and child manifests (multi-arch, provenance) an age cut could split one image, and
+  # this job would have to be reworked first.
+  #
+  # A failure never turns the run red and never touches deploy (nothing needs this job): every
+  # problem ends in a warning annotation and exit 0. An ERR trap turns an unexpected error of
+  # the script into the same warning (no continue-on-error: the pipeline test allows it only
+  # once, for the blob download). Every gh call has its own time limit, so a hanging API call
+  # cannot run into the job timeout, which would turn the job red.
+  cleanup:
+    name: Prune old image versions in GHCR
+    needs: publish
+    # Skipped when publish is skipped (pull requests, no PUBLISH_ENABLED/DEPLOY_ENABLED, Dependabot).
+    runs-on: ubuntu-latest
+    # No checkout needed, so no contents permission; packages: write only in this job.
+    permissions:
+      packages: write
+    # Safety net, not a measured value: a few API calls.
+    timeout-minutes: 10
+    steps:
+      - name: Prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.publish.outputs.image }}
+          KEEP: '30'
+          # Upper bound per run, so a bug cannot empty the package in one go. The first run
+          # after switching this on may need a second run to catch up.
+          MAX_DELETE: '100'
+        run: |
+          warn() { echo "::warning title=GHCR cleanup skipped::$1"; }
+          # Any unexpected error (set -e) ends here: warning, exit 0, deploy is not affected.
+          trap 'echo "::warning title=GHCR cleanup broke::The cleanup script failed unexpectedly in line $LINENO. Deploy is not affected; see the log of the step Prune."; exit 0' ERR
+          # One API call must not hang (the job timeout would turn the job red).
+          ghapi() { timeout 60 gh api "$@"; }
+
+          digest="${IMAGE##*@}"
+          if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            warn "No valid image digest from the publish job (got '${IMAGE:0:120}'), nothing was deleted."
+            exit 0
+          fi
+
+          # Package name of ghcr.io/<owner>/<repo>/website is "<repo>/website" (lower case),
+          # the slash must be encoded in the API path.
+          name="${GITHUB_REPOSITORY,,}"
+          name="${name#*/}/website"
+          encoded="${name//\//%2F}"
+
+          # The REST path differs for user and organisation accounts.
+          if ! owner_type=$(ghapi "users/$GITHUB_REPOSITORY_OWNER" --jq .type 2>&1); then
+            warn "Could not read the owner type of $GITHUB_REPOSITORY_OWNER: ${owner_type:0:200}"
+            exit 0
+          fi
+          case "$owner_type" in
+            User) base="users/$GITHUB_REPOSITORY_OWNER" ;;
+            Organization) base="orgs/$GITHUB_REPOSITORY_OWNER" ;;
+            *) warn "Unexpected owner type '${owner_type:0:50}', nothing was deleted."; exit 0 ;;
+          esac
+          versions_path="$base/packages/container/$encoded/versions"
+
+          # The list must contain the digest just published; otherwise the listing is
+          # incomplete or points to another package, and nothing is deleted. A fresh version
+          # can take a moment to show up, so retry a few times.
+          list=""
+          found=false
+          for attempt in 1 2 3; do
+            if ! raw=$(ghapi --paginate "$versions_path?per_page=100" 2>&1); then
+              warn "Listing the versions of $name failed (attempt $attempt/3): ${raw:0:300}. If this is a 403/404, check Package settings -> Manage Actions access (docs/ci-cd.md)."
+              list=""
+            elif ! list=$(printf '%s' "$raw" | jq -s 'add // []' 2>&1); then
+              warn "The version list of $name is not valid JSON: ${list:0:200}"
+              list=""
+            elif jq -e --arg d "$digest" 'any(.[]; .name == $d)' <<< "$list" > /dev/null; then
+              found=true
+              break
+            fi
+            [ "$attempt" -lt 3 ] && sleep 10
+          done
+          if [ "$found" != "true" ]; then
+            warn "The digest just published ($digest) is not in the version list of $name, so nothing was deleted."
+            exit 0
+          fi
+
+          total=$(jq 'length' <<< "$list")
+          untagged=$(jq '[.[] | select((.metadata.container.tags // []) | length == 0)] | length' <<< "$list")
+          echo "$name: $total versions ($untagged untagged), keeping the newest $KEEP, the digest $digest and the tags latest and sha-$GITHUB_SHA."
+
+          # Oldest first: id, digest, creation time, tags.
+          mapfile -t doomed < <(jq -r --argjson keep "$KEEP" --arg digest "$digest" --arg sha "sha-$GITHUB_SHA" '
+            sort_by([.created_at, .id]) | reverse | to_entries
+            | map(select(
+                .key >= $keep
+                and .value.name != $digest
+                and (((.value.metadata.container.tags // []) | index("latest") or index($sha)) | not)
+              ))
+            | map(.value) | reverse | .[]
+            | [.id, .name, .created_at, ((.metadata.container.tags // []) | join(","))] | @tsv' <<< "$list")
+
+          if [ "${#doomed[@]}" -eq 0 ]; then
+            echo "Nothing to delete."
+            exit 0
+          fi
+          if [ "${#doomed[@]}" -gt "$MAX_DELETE" ]; then
+            echo "${#doomed[@]} versions are older than the newest $KEEP, deleting the oldest $MAX_DELETE in this run."
+            doomed=("${doomed[@]:0:MAX_DELETE}")
+          fi
+
+          deleted=0
+          failed=0
+          for row in "${doomed[@]}"; do
+            if [ "$SECONDS" -gt 420 ]; then
+              warn "Stopped after 7 minutes, $deleted versions deleted; the next run continues."
+              break
+            fi
+            IFS=$'\t' read -r id vname created tags <<< "$row"
+            if err=$(ghapi --method DELETE "$versions_path/$id" 2>&1); then
+              deleted=$((deleted + 1))
+              echo "Deleted version $id ($vname, created $created, tags: ${tags:-none})"
+            elif [[ "$err" == *"HTTP 404"* ]]; then
+              echo "Version $id was already gone."
+            else
+              failed=$((failed + 1))
+              echo "::warning title=GHCR cleanup: delete failed::Version $id ($vname) of $name was not deleted: ${err:0:300}. If this is a 403, check Package settings -> Manage Actions access (docs/ci-cd.md)."
+              # Same error for every version (rights): stop after three.
+              [ "$failed" -ge 3 ] && break
+            fi
+          done
+          echo "Deleted $deleted, failed $failed."
+          exit 0
 
   deploy:
     name: Deploy to production

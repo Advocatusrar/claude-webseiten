@@ -88,6 +88,10 @@ faq:
     antwort: "Morakniv empfiehlt, mit dem Messerrücken zu schaben und nicht mit der Schneide, weil das die Klinge schont. Ob dein Messerrücken eine dafür geeignete Kante hat, probierst du am besten zu Hause aus."
   - frage: "Welcher Feuerstahl ist empfehlenswert?"
     antwort: "Noch keinen, weil es noch keine Ergebnisse aus meinen eigenen Tests gibt. Sobald es welche gibt, stehen sie auf der Seite Vergleichstest."
+titelbild:
+  bild: ../../assets/bilder/funkenstreifen.jpg
+  alt: "Leuchtende orange Funkenstreifen ziehen schräg durch die Dunkelheit."
+  quelle: "Pexels, Pexels-Lizenz"
 draft: false
 ---
 

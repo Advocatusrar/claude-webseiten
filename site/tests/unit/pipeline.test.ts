@@ -637,7 +637,7 @@ describe('permissions and order of the jobs', () => {
     expect(publishRuns(BASE, SKIPPED)).toBe(false);
   });
 
-  it('only the publish job may write packages', () => {
+  it('only publish and cleanup may write packages, cleanup with nothing but packages: write', () => {
     const writers: string[] = [];
     for (const name of Object.keys(jobs)) {
       const permissions = job(name).permissions;
@@ -648,7 +648,9 @@ describe('permissions and order of the jobs', () => {
       }
       if (map(permissions, `jobs.${name}.permissions`).packages === 'write') writers.push(name);
     }
-    expect(writers).toEqual(['publish']);
+    expect(writers.sort()).toEqual(['cleanup', 'publish']);
+    // The cleanup job (pipeline-cleanup.test.ts) needs no checkout and no other right.
+    expect(job('cleanup').permissions).toEqual({ packages: 'write' });
   });
 });
 

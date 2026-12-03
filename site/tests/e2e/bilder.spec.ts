@@ -1,0 +1,895 @@
+// Photos and logo as delivered (order of the operator, 3 December 2026: seven photos from Pexels and the operator's
+// logo, docs/bildnachweise.md).
+// (1) Title images: an article with `titelbild` in its front matter shows it in its header, before the text, as
+//     <picture> with an AVIF source and a WebP img in several widths, with width and height in the proportions of the
+//     photo, loaded at once (eager, fetchpriority high), alt text as in the front matter. Its og:image is a JPEG of
+//     exactly 1200 × 630 on the own address (og:image:type image/jpeg), and BlogPosting.image names the same address.
+//     Every other page keeps og-bild.png; on every page the declared type and size of og:image are those of the file.
+// (2) Images in the article text (Markdown): lazy, width and height in the proportions of the photo, alt text as in
+//     the Markdown; the Markdown version (/blog/<id>.md) links each to a built file that exists.
+// (3) Site header on every page, German and English: logo and site name as one link to the start page of the
+//     language, named exactly like the site; the logo a <picture> with a source for prefers-color-scheme: dark (with
+//     width and height, the dark version may have other proportions) before any source without media, and an img with
+//     alt="" and width and height.
+// (4) Favicons: every page links the same icons, each an existing file of the declared type and size, one of them an
+//     ICO; apple-touch-icon.png is a square PNG of at least 180 px without transparency; favicon.svg is gone.
+// (5) Where the photos are: each photo of the order on its pages (title images of three articles, the fire lay in the
+//     text of feuerstahl-benutzen, the campfire on the blog overview, of the target group pages only Bushcraft, Survival
+//     and Selbstversorger), the start pages none (their hero stays as it was). Every photo of src/assets/bilder is shown
+//     somewhere, and the alt texts of the seven photos of the order name no ferro rod or striker: none is in them.
+// (6) Every image of every page comes from /_astro/ of the own address (the favicons and og-bild.png from public/),
+//     every photo has an alt text (only the logo in the header is decorative), every photo outside the article text is
+//     a <picture> with AVIF and WebP in several widths; every image file the site delivers (all srcset widths, icons,
+//     og:image, JSON-LD, Markdown) is of the format it is sent as and carries no EXIF or XMP (GPS positions).
+// (7) In the browser: header, logo, title image and the photo in the text keep their place and size while the images
+//     load (their files are held back until everything is measured once).
+// (1) to (6) read the HTML of the crawl (crawl.ts) and fetch the image files; they load no page, and the HTML is the
+// same in both projects, so they run in one. (7) runs in both for the article: the colour scheme picks the logo
+// version, the viewport the size of the photos; the English start page adds only the English header and runs in one.
+// Images in the article text come from Markdown as a WebP img with srcset, without AVIF (no <picture>); (6) asks for
+// AVIF only outside the text. Nothing depends on what the images show, on file sizes in bytes or on the proportions of the
+// logo, so logo and favicons can be exchanged as files. The horizontal scrolling of every page at 360 px (target group
+// pages with photos included) is checked by seiten.spec.ts in mobil-hell.
+import { readdirSync, readFileSync } from 'node:fs';
+import { expect, type APIRequestContext, type Page, type Route } from '@playwright/test';
+import { bildformat, bildmasse, metadaten, MIME, pngDeckend, type Bildformat } from './bilddateien';
+import { htmlSeiten, pfad, test, type Abruf, type Crawl } from './crawl';
+import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN } from './hilfen';
+import { EIN_PROJEKT, NUR_DESKTOP_DUNKEL } from './projekte';
+
+/** Target group pages that show a photo (order of the operator). */
+const ZIELGRUPPEN_MIT_FOTO = ['bushcraft', 'selbstversorger', 'survival'];
+/**
+ * Where the order puts each photo: page (path without base) -> the photos outside the site header, in the order of the
+ * page, by the name of their source file in src/assets/bilder. Pages not named here may have photos of their own later
+ * (a new article with a title image); the start pages are checked to have none.
+ */
+const VERTEILUNG: Record<string, string[]> = {
+  'blog/': ['lagerfeuer-nacht'],
+  'blog/feuerstahl-benutzen/': ['funken-ueber-glut', 'holz-tipi-rauch'],
+  'blog/feuerstahl-mit-kindern/': ['feuerschale'],
+  'blog/feuerstahl-worauf-achten/': ['funkenstreifen'],
+  'blog/zielgruppe/bushcraft/': ['feuer-vor-tarp'],
+  'blog/zielgruppe/selbstversorger/': ['kaminfeuer'],
+  'blog/zielgruppe/survival/': ['feuer-vor-tarp'],
+};
+/** Name of the source file of a built image: /_astro/funken-ueber-glut.CD8gJDV2_Zht68r.webp -> funken-ueber-glut. */
+const quellname = (adresse: string) => new URL(adresse, 'http://x/').pathname.split('/').at(-1)!.split('.')[0];
+/**
+ * The seven photos of the order (Pexels, docs/bildnachweise.md). None shows a ferro rod or a striker, so their alt
+ * texts must not name one (they describe only what is in the picture).
+ */
+const FOTOS_OHNE_FEUERSTAHL = [
+  'feuer-vor-tarp',
+  'feuerschale',
+  'funken-ueber-glut',
+  'funkenstreifen',
+  'holz-tipi-rauch',
+  'kaminfeuer',
+  'lagerfeuer-nacht',
+];
+/** Words for the tools themselves, in an alt text of a photo that shows none of them. */
+const WERKZEUG = /feuerst(?:ahl|ab|arter)|ferro|zündstab|magnesium|striker|schaber|messerrücken/i;
+const FOTO_ORDNER = new URL('../../src/assets/bilder/', import.meta.url);
+/** Size of the preview image of an article. */
+const OG = { breite: 1200, hoehe: 630 };
+const DUNKEL = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/;
+
+// --- article sources ---------------------------------------------------------------------------------------------------
+
+const BLOG = new URL('../../src/content/blog/', import.meta.url);
+
+interface Artikelquelle {
+  id: string;
+  datei: URL;
+  titelbild?: { bild: string; alt: string };
+  /** Local images in the text: alt text and path as written. */
+  bilder: { alt: string; pfad: string }[];
+}
+
+/** A scalar of YAML as the front matter writes it: "double", 'single' or plain (comment removed). */
+function yamlWert(roh: string): string {
+  const w = roh.trim();
+  if (w.startsWith('"')) return JSON.parse(w.slice(0, w.lastIndexOf('"') + 1)) as string;
+  if (w.startsWith("'")) return w.slice(1, w.lastIndexOf("'")).replace(/''/g, "'");
+  return w.replace(/\s+#.*$/, '');
+}
+
+/** The published articles (no draft: true, no file starting with "_"), with title image and images in the text. */
+function artikelquellen(): Artikelquelle[] {
+  return readdirSync(BLOG)
+    .filter((n) => n.endsWith('.md') && !n.startsWith('_'))
+    .sort()
+    .flatMap((name) => {
+      const datei = new URL(name, BLOG);
+      const text = readFileSync(datei, 'utf8');
+      const m = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
+      if (!m) throw new Error(`${name}: kein Frontmatter`);
+      const zeilen = m[1].split(/\r?\n/);
+      if (zeilen.some((z) => /^draft:\s*true\b/.test(z))) return [];
+      let titelbild: Artikelquelle['titelbild'];
+      const start = zeilen.findIndex((z) => /^titelbild:\s*(?:#.*)?$/.test(z));
+      if (start >= 0) {
+        const werte: Record<string, string> = {};
+        for (const z of zeilen.slice(start + 1)) {
+          const feld = /^\s+([a-z_]+):\s*(.*)$/.exec(z);
+          if (feld) werte[feld[1]] = yamlWert(feld[2]);
+          else if (!/^\s*(?:#.*)?$/.test(z)) break;
+        }
+        titelbild = { bild: werte.bild, alt: werte.alt };
+      }
+      const bilder = [...text.slice(m[0].length).matchAll(/!\[([^\]]*)\]\(\s*<?(\.\.?\/[^)\s>]+)/g)].map((b) => ({
+        alt: b[1],
+        pfad: b[2],
+      }));
+      return [{ id: name.replace(/\.md$/, ''), datei, titelbild, bilder }];
+    });
+}
+
+const ARTIKEL = artikelquellen();
+
+/** Proportions (width / height) of a photo of the repository, by its path relative to the article. */
+function seitenverhaeltnis(a: Artikelquelle, bild: string): number {
+  const [{ breite, hoehe }] = bildmasse(readFileSync(new URL(bild, a.datei)));
+  return breite / hoehe;
+}
+
+// --- HTML ---------------------------------------------------------------------------------------------------------------
+
+const ENTITAETEN: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const dekodiert = (s: string) =>
+  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) =>
+    e[0] === '#'
+      ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)))
+      : (ENTITAETEN[e.toLowerCase()] ?? m),
+  );
+/** Visible text of an HTML fragment: tags removed, entities decoded, white space collapsed. */
+const text = (html: string) =>
+  dekodiert(html.replace(/<[^>]*>/g, ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+
+type Attribute = Record<string, string>;
+
+function attribute(roh: string): Attribute {
+  const a: Attribute = {};
+  for (const m of roh.matchAll(/([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+    a[m[1].toLowerCase()] = dekodiert(m[2] ?? m[3] ?? m[4] ?? '');
+  }
+  return a;
+}
+
+/** Opening tags of the given element names, with their attributes and position. */
+function tags(html: string, namen: string[]): { name: string; attr: Attribute; index: number }[] {
+  const re = new RegExp(`<(${namen.join('|')})\\b((?:"[^"]*"|'[^']*'|[^'">])*)>`, 'gi');
+  return [...html.matchAll(re)].map((m) => ({ name: m[1].toLowerCase(), attr: attribute(m[2]), index: m.index }));
+}
+
+/** Elements of one name whose class attribute matches, with nested elements of the same name; their attributes and content. */
+function elemente(html: string, name: string, klasse?: RegExp): { attr: Attribute; inhalt: string; start: number }[] {
+  const funde: { attr: Attribute; inhalt: string; start: number }[] = [];
+  const re = new RegExp(`<(/?)${name}\\b((?:"[^"]*"|'[^']*'|[^'">])*)>`, 'gi');
+  const offen: { attr: Attribute; ende: number; start: number }[] = [];
+  for (const m of html.matchAll(re)) {
+    if (!m[1]) offen.push({ attr: attribute(m[2]), ende: m.index + m[0].length, start: m.index });
+    else {
+      const o = offen.pop();
+      if (o && (!klasse || klasse.test(o.attr.class ?? ''))) {
+        funde.push({ attr: o.attr, inhalt: html.slice(o.ende, m.index), start: o.start });
+      }
+    }
+  }
+  return funde.sort((a, b) => a.start - b.start);
+}
+
+/** The URLs of a srcset with their descriptors. */
+const kandidaten = (srcset = '') =>
+  srcset
+    .split(',')
+    .map((k) => k.trim())
+    .filter(Boolean)
+    .map((k) => {
+      const [url, beschreibung = ''] = k.split(/\s+/);
+      return { url, beschreibung };
+    });
+
+/** Every image address of an img or source tag: src and the srcset candidates. */
+const adressen = (attr: Attribute) => [...(attr.src ? [attr.src] : []), ...kandidaten(attr.srcset).map((k) => k.url)];
+
+/** The HTML without the logo in the site header. */
+const ohneLogo = (html: string) =>
+  html.replace(/<picture\b[^>]*class="[^"]*\bsite-logo\b[^"]*"[\s\S]*?<\/picture>/, '');
+/** The HTML without the site header. */
+const ohneKopf = (html: string) =>
+  html.replace(/<header\b[^>]*class="[^"]*\bsite-header\b[^"]*"[\s\S]*?<\/header>/, '');
+
+const metaWert = (html: string, eigenschaft: string) =>
+  tags(html, ['meta'])
+    .filter((t) => t.attr.property === eigenschaft)
+    .map((t) => t.attr.content);
+
+const LD = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
+type Knoten = Record<string, unknown>;
+function knoten(wert: unknown): Knoten[] {
+  if (Array.isArray(wert)) return wert.flatMap(knoten);
+  if (wert === null || typeof wert !== 'object') return [];
+  return [wert as Knoten, ...Object.values(wert).flatMap(knoten)];
+}
+const jsonLd = (html: string) => [...html.matchAll(LD)].flatMap((m) => knoten(JSON.parse(m[1])));
+/** URL of an image in JSON-LD: a string or an ImageObject. */
+const ldBild = (wert: unknown) =>
+  typeof wert === 'string' ? wert : ((wert as Knoten | undefined)?.url as string | undefined);
+
+// --- addresses and files ---------------------------------------------------------------------------------------------------
+
+/**
+ * The configured site address (origin), as the sitemap index names it; absolute links to it count as own like those
+ * of the test server (crawl.ts does the same).
+ */
+function siteAdresse(crawl: Crawl): string {
+  const index = crawl.abrufe.find((a) => pfad(a.url).endsWith('/sitemap-index.xml'));
+  const loc = index?.text?.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  if (!loc) throw new Error('sitemap-index.xml ohne <loc>');
+  return new URL(loc).origin;
+}
+
+/** An address found in a file of the site, on the test server; undefined for a foreign address. */
+function eigeneAdresse(adresse: string, von: Abruf, site: string): URL | undefined {
+  const u = new URL(adresse, von.url);
+  if (u.origin === site) return new URL(u.pathname + u.search, von.url);
+  return u.origin === new URL(von.url).origin ? u : undefined;
+}
+
+interface Datei {
+  status: number;
+  typ: string;
+  bytes: Buffer;
+}
+const dateien = new Map<string, Promise<Datei>>();
+/** A file of the test server, fetched once per worker. */
+function holen(request: APIRequestContext, url: string): Promise<Datei> {
+  if (!dateien.has(url)) {
+    dateien.set(
+      url,
+      request
+        .get(url)
+        .then(async (r) => ({ status: r.status(), typ: r.headers()['content-type'] ?? '', bytes: await r.body() })),
+    );
+  }
+  return dateien.get(url)!;
+}
+
+test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
+  test('title images: picture at the top of the article, og:image a 1200 × 630 JPEG, the same in BlogPosting.image', async ({
+    crawl,
+    request,
+    baseURL,
+  }) => {
+    const site = siteAdresse(crawl);
+    const mitBild = ARTIKEL.filter((a) => a.titelbild);
+    expect(mitBild.length, 'Artikel mit Titelbild').toBeGreaterThan(0);
+    const seiten = htmlSeiten(crawl);
+    for (const a of ARTIKEL) {
+      await test.step(a.id, async () => {
+        const seite = seiten.find((s) => ohneBasisPfad(s.url, baseURL!) === `blog/${a.id}/`);
+        expect(seite?.status, `blog/${a.id}/`).toBe(200);
+        const html = seite!.text ?? '';
+        const kopf = elemente(html, 'header', /(?:^|\s)artikel-kopf(?:\s|$)/);
+        expect(kopf, 'header.artikel-kopf').toHaveLength(1);
+        const bilder = elemente(kopf[0].inhalt, 'picture');
+        const [ogBild] = metaWert(html, 'og:image');
+        const posting = jsonLd(html).filter((k) => k['@type'] === 'BlogPosting');
+        expect(posting, 'BlogPosting').toHaveLength(1);
+        expect(ldBild(posting[0].image), 'BlogPosting.image ist die Adresse von og:image').toBe(ogBild);
+
+        if (!a.titelbild) {
+          expect(bilder, 'kein Foto im Artikelkopf').toHaveLength(0);
+          expect(ohneBasisPfad(ogBild, baseURL!), 'og:image').toBe('og-bild.png');
+          expect(metaWert(html, 'og:image:type')).toEqual(['image/png']);
+          return;
+        }
+
+        // the picture: in the article header, before the text
+        expect(bilder, 'Foto im Artikelkopf').toHaveLength(1);
+        expect(kopf[0].start, 'Artikelkopf vor dem Text').toBeLessThan(html.search(/<div class="prose">/));
+        const quellen = tags(bilder[0].inhalt, ['source']);
+        const imgs = tags(bilder[0].inhalt, ['img']);
+        expect(imgs, 'img im picture').toHaveLength(1);
+        const avif = quellen.filter((q) => q.attr.type === 'image/avif');
+        expect(avif, 'AVIF-Quelle').toHaveLength(1);
+        const avifUrls = kandidaten(avif[0].attr.srcset);
+        expect(avifUrls.length, 'AVIF in mehreren Breiten').toBeGreaterThan(1);
+        expect(avifUrls.filter((k) => !/\.avif$/.test(k.url) || !/^\d+w$/.test(k.beschreibung))).toEqual([]);
+        const img = imgs[0].attr;
+        const webp = kandidaten(img.srcset);
+        expect(webp.length, 'WebP in mehreren Breiten').toBeGreaterThan(1);
+        expect([img.src, ...webp.map((k) => k.url)].filter((u) => !/\.webp$/.test(u ?? ''))).toEqual([]);
+        expect(img.alt, 'Alt-Text wie im Frontmatter').toBe(a.titelbild.alt);
+        const quelldatei = a.titelbild.bild
+          .split('/')
+          .at(-1)!
+          .replace(/\.[^.]+$/, '');
+        expect(
+          [img.src, ...webp.map((k) => k.url), ...avifUrls.map((k) => k.url)].filter(
+            (u) => quellname(u) !== quelldatei,
+          ),
+          `Dateien aus ${a.titelbild.bild}`,
+        ).toEqual([]);
+        expect(img.loading).toBe('eager');
+        expect(img.fetchpriority).toBe('high');
+        expect(img.width ?? '', 'width').toMatch(/^[1-9]\d*$/);
+        expect(img.height ?? '', 'height').toMatch(/^[1-9]\d*$/);
+        expect(Number(img.width) / Number(img.height), 'Seitenverhältnis von width/height wie das Foto').toBeCloseTo(
+          seitenverhaeltnis(a, a.titelbild.bild),
+          2,
+        );
+
+        // og:image: a JPEG of exactly 1200 × 630 on the own address
+        expect(metaWert(html, 'og:image'), 'ein og:image').toHaveLength(1);
+        expect(metaWert(html, 'og:image:type')).toEqual(['image/jpeg']);
+        expect(metaWert(html, 'og:image:width')).toEqual([String(OG.breite)]);
+        expect(metaWert(html, 'og:image:height')).toEqual([String(OG.hoehe)]);
+        expect(new URL(ogBild).origin, 'og:image auf der Adresse der Website').toBe(site);
+        const adresse = eigeneAdresse(ogBild, seite!, site)!;
+        expect(ohneBasisPfad(adresse.href, baseURL!)).toMatch(/^_astro\/[^/]+\.jpe?g$/);
+        const datei = await holen(request, adresse.href);
+        expect(datei.status, ogBild).toBe(200);
+        expect(datei.typ, 'Content-Type').toMatch(/^image\/jpeg\b/);
+        expect(bildformat(datei.bytes), 'Format').toBe('jpeg');
+        expect(bildmasse(datei.bytes), 'Größe').toEqual([OG]);
+        if (typeof posting[0].image === 'object') {
+          expect(posting[0].image, 'BlogPosting.image').toMatchObject({ width: OG.breite, height: OG.hoehe });
+        }
+      });
+    }
+  });
+
+  test('og:image of every page: og-bild.png unless the article has a title image; type and size as declared', async ({
+    crawl,
+    request,
+    baseURL,
+  }) => {
+    const site = siteAdresse(crawl);
+    const mitTitelbild = new Set(ARTIKEL.filter((a) => a.titelbild).map((a) => `blog/${a.id}/`));
+    const funde: string[] = [];
+    for (const seite of htmlSeiten(crawl)) {
+      const html = seite.text ?? '';
+      const p = ohneBasisPfad(seite.url, baseURL!);
+      const [ogBild, ...mehr] = metaWert(html, 'og:image');
+      if (!ogBild || mehr.length > 0) {
+        funde.push(`${p}: ${mehr.length + (ogBild ? 1 : 0)} og:image`);
+        continue;
+      }
+      const adresse = eigeneAdresse(ogBild, seite, site);
+      if (!adresse) {
+        funde.push(`${p}: og:image fremd ${ogBild}`);
+        continue;
+      }
+      const ziel = ohneBasisPfad(adresse.href, baseURL!);
+      if (!mitTitelbild.has(p) && ziel !== 'og-bild.png') funde.push(`${p}: og:image ${ziel} statt og-bild.png`);
+      if (mitTitelbild.has(p) && ziel === 'og-bild.png') funde.push(`${p}: og:image og-bild.png trotz Titelbild`);
+      const datei = await holen(request, adresse.href);
+      const format = bildformat(datei.bytes);
+      const [typ] = metaWert(html, 'og:image:type');
+      const masse = format ? bildmasse(datei.bytes) : [];
+      const erklaert = {
+        breite: Number(metaWert(html, 'og:image:width')[0]),
+        hoehe: Number(metaWert(html, 'og:image:height')[0]),
+      };
+      if (datei.status !== 200) funde.push(`${p}: og:image ${ziel} ${datei.status}`);
+      else if (!format || !MIME[format].includes(typ)) funde.push(`${p}: og:image:type ${typ}, Datei ${format}`);
+      else if (masse[0].breite !== erklaert.breite || masse[0].hoehe !== erklaert.hoehe) {
+        funde.push(`${p}: og:image ${JSON.stringify(masse[0])}, angegeben ${JSON.stringify(erklaert)}`);
+      }
+    }
+    expect(funde).toEqual([]);
+  });
+
+  test('images in the article text: lazy, width and height in the proportions of the photo; the Markdown version links to the built file', async ({
+    crawl,
+    request,
+    baseURL,
+  }) => {
+    const site = siteAdresse(crawl);
+    const mitBildern = ARTIKEL.filter((a) => a.bilder.length > 0);
+    expect(mitBildern.length, 'Artikel mit Bild im Text').toBeGreaterThan(0);
+    for (const a of mitBildern) {
+      await test.step(a.id, async () => {
+        const seite = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === `blog/${a.id}/`);
+        const prosa = elemente(seite?.text ?? '', 'div', /^prose$/);
+        expect(prosa, 'div.prose').toHaveLength(1);
+        const imgs = tags(prosa[0].inhalt, ['img']).map((t) => t.attr);
+        expect(
+          imgs.map((i) => i.alt),
+          'Bilder im Text mit dem Alt-Text aus dem Markdown',
+        ).toEqual(a.bilder.map((b) => b.alt));
+        imgs.forEach((img, n) => {
+          expect(img.loading, `${a.bilder[n].pfad}: loading`).toBe('lazy');
+          expect(img.width ?? '', `${a.bilder[n].pfad}: width`).toMatch(/^[1-9]\d*$/);
+          expect(img.height ?? '', `${a.bilder[n].pfad}: height`).toMatch(/^[1-9]\d*$/);
+          expect(Number(img.width) / Number(img.height), `${a.bilder[n].pfad}: Seitenverhältnis`).toBeCloseTo(
+            seitenverhaeltnis(a, a.bilder[n].pfad),
+            2,
+          );
+        });
+
+        // the Markdown version: the same images, each an absolute link to a built image file
+        const md = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === `blog/${a.id}.md`);
+        expect(md?.status, `blog/${a.id}.md`).toBe(200);
+        const links = [...(md!.text ?? '').matchAll(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)/g)].map((m) => ({
+          alt: m[1],
+          url: m[2],
+        }));
+        expect(
+          links.map((l) => l.alt),
+          'Bilder in der Markdown-Fassung',
+        ).toEqual(a.bilder.map((b) => b.alt));
+        for (const { url } of links) {
+          expect(url, 'absolute Adresse').toMatch(/^https?:\/\//);
+          const adresse = eigeneAdresse(url, md!, site);
+          expect(adresse, `${url}: eigene Adresse`).toBeDefined();
+          expect(ohneBasisPfad(adresse!.href, baseURL!), url).toMatch(/^_astro\/[^/]+$/);
+          const datei = await holen(request, adresse!.href);
+          expect(datei.status, url).toBe(200);
+          expect(bildformat(datei.bytes), `${url}: Bilddatei`).toBeDefined();
+        }
+      });
+    }
+  });
+
+  test('site header on every page, German and English: logo as picture with a dark source, img alt="" with width and height, link named exactly like the site', async ({
+    crawl,
+    baseURL,
+  }) => {
+    const site = siteAdresse(crawl);
+    const funde: string[] = [];
+    const sprachen = new Set<string>();
+    const seiten = htmlSeiten(crawl);
+    for (const seite of seiten) {
+      const p = ohneBasisPfad(seite.url, baseURL!);
+      const sprache = spracheAusPfad(p);
+      sprachen.add(sprache);
+      const melde = (s: string) => funde.push(`${p || '/'}: ${s}`);
+      const kopf = elemente(seite.text ?? '', 'header', /(?:^|\s)site-header(?:\s|$)/);
+      if (kopf.length !== 1) {
+        melde(`${kopf.length} header.site-header`);
+        continue;
+      }
+      const links = elemente(kopf[0].inhalt, 'a', /(?:^|\s)site-name(?:\s|$)/);
+      if (links.length !== 1) {
+        melde(`${links.length} a.site-name`);
+        continue;
+      }
+      const [link] = links;
+      const ziel = eigeneAdresse(link.attr.href ?? '', seite, site);
+      if (!ziel || ohneBasisPfad(ziel.href, baseURL!) !== STARTSEITEN[sprache]) melde(`Link auf ${link.attr.href}`);
+      if (text(link.inhalt) !== SEITENNAMEN[sprache]) melde(`Linktext ${JSON.stringify(text(link.inhalt))}`);
+      if (
+        tags(kopf[0].inhalt, ['img', 'picture', 'svg']).length !== tags(link.inhalt, ['img', 'picture', 'svg']).length
+      ) {
+        melde('Bild im Kopf außerhalb des Links');
+      }
+
+      const bilder = elemente(link.inhalt, 'picture');
+      if (bilder.length !== 1) {
+        melde(`${bilder.length} picture im Link`);
+        continue;
+      }
+      const quellen = tags(bilder[0].inhalt, ['source']).map((t) => t.attr);
+      const dunkel = quellen.filter((q) => DUNKEL.test(q.media ?? ''));
+      if (dunkel.length === 0) melde('keine Quelle für prefers-color-scheme: dark');
+      for (const q of dunkel) {
+        if (kandidaten(q.srcset).length === 0) melde(`dunkle Quelle ohne srcset (${q.type})`);
+        if (!/^[1-9]\d*$/.test(q.width ?? '') || !/^[1-9]\d*$/.test(q.height ?? '')) {
+          melde(`dunkle Quelle ohne width/height (${q.type}: ${q.width}×${q.height})`);
+        }
+      }
+      if (quellen.some((q) => q.media && !DUNKEL.test(q.media))) melde('Quelle mit anderer media-Bedingung');
+      // the browser takes the first source that fits: one without media before a dark one would hide the dark version
+      const ersteOhne = quellen.findIndex((q) => !q.media);
+      if (ersteOhne >= 0 && quellen.slice(ersteOhne).some((q) => DUNKEL.test(q.media ?? ''))) {
+        melde('dunkle Quelle hinter einer Quelle ohne media');
+      }
+      const imgs = tags(bilder[0].inhalt, ['img']).map((t) => t.attr);
+      if (imgs.length !== 1) {
+        melde(`${imgs.length} img im picture`);
+        continue;
+      }
+      const [img] = imgs;
+      if (img.alt !== '') melde(`img alt=${JSON.stringify(img.alt ?? null)}`);
+      if (!img.src) melde('img ohne src');
+      if (!/^[1-9]\d*$/.test(img.width ?? '') || !/^[1-9]\d*$/.test(img.height ?? '')) {
+        melde(`img ohne width/height (${img.width}×${img.height})`);
+      }
+    }
+    expect(seiten.length, 'Seiten').toBeGreaterThan(5);
+    expect([...sprachen].sort(), 'geprüfte Sprachen').toEqual(['de', 'en']);
+    expect(funde).toEqual([]);
+  });
+
+  test('favicons: the same icons on every page, existing files of the declared type and size; apple-touch-icon square and opaque; favicon.svg gone', async ({
+    crawl,
+    request,
+  }) => {
+    const site = siteAdresse(crawl);
+    const funde: string[] = [];
+    const muster = new Map<string, string[]>();
+    const verweise = new Map<string, { rel: string; type?: string; sizes?: string; url: string }>();
+    for (const seite of htmlSeiten(crawl)) {
+      const kopf = (seite.text ?? '').split(/<\/head>/i)[0];
+      const icons = tags(kopf, ['link'])
+        .map((t) => t.attr)
+        .filter((a) => /(?:^|\s)(?:icon|apple-touch-icon)(?:\s|$)/i.test(a.rel ?? ''));
+      const p = pfad(seite.url);
+      const rels = icons.map((a) => a.rel.toLowerCase());
+      if (!rels.some((r) => r.split(/\s+/).includes('icon'))) funde.push(`${p}: kein rel=icon`);
+      if (rels.filter((r) => r === 'apple-touch-icon').length !== 1)
+        funde.push(`${p}: nicht genau ein apple-touch-icon`);
+      const liste: string[] = [];
+      for (const a of icons) {
+        const adresse = eigeneAdresse(a.href ?? '', seite, site);
+        if (!adresse) {
+          funde.push(`${p}: Icon fremd oder ohne href: ${a.href}`);
+          continue;
+        }
+        const schluessel = JSON.stringify([a.rel, adresse.pathname, a.type ?? '', a.sizes ?? '']);
+        liste.push(schluessel);
+        verweise.set(schluessel, { rel: a.rel.toLowerCase(), type: a.type, sizes: a.sizes, url: adresse.href });
+      }
+      muster.set(p, liste.sort());
+    }
+    // the same icons on every page
+    const [erste, ...andere] = [...muster.entries()];
+    for (const [p, liste] of andere)
+      if (JSON.stringify(liste) !== JSON.stringify(erste[1])) funde.push(`${p}: andere Icons als ${erste[0]}`);
+
+    const formate: Bildformat[] = [];
+    for (const v of verweise.values()) {
+      const name = `${v.rel} ${new URL(v.url).pathname}`;
+      const datei = await holen(request, v.url);
+      const format = bildformat(datei.bytes);
+      if (datei.status !== 200 || !format) {
+        funde.push(`${name}: ${datei.status} ${datei.typ}, kein Bild`);
+        continue;
+      }
+      formate.push(format);
+      if (!MIME[format].some((m) => datei.typ.startsWith(m)))
+        funde.push(`${name}: als ${datei.typ} ausgeliefert, ist ${format}`);
+      if (v.type && !MIME[format].includes(v.type)) funde.push(`${name}: type ${v.type}, ist ${format}`);
+      const masse = bildmasse(datei.bytes);
+      if (v.sizes && v.sizes !== 'any') {
+        const erklaert = v.sizes.toLowerCase().split(/\s+/).sort();
+        const echt = masse.map((m) => `${m.breite}x${m.hoehe}`).sort();
+        if (JSON.stringify(erklaert) !== JSON.stringify(echt))
+          funde.push(`${name}: sizes ${v.sizes}, Datei ${echt.join(' ')}`);
+      }
+      if (v.rel === 'apple-touch-icon') {
+        const [{ breite, hoehe }] = masse;
+        if (format !== 'png') funde.push(`${name}: ${format} statt PNG`);
+        else if (!pngDeckend(datei.bytes)) funde.push(`${name}: hat durchsichtige Pixel`);
+        if (breite !== hoehe || breite < 180) funde.push(`${name}: ${breite}×${hoehe}, nicht quadratisch ab 180 px`);
+      }
+    }
+    expect(formate, 'ein Icon ist eine ICO-Datei').toContain('ico');
+
+    // favicon.svg is named nowhere in what the site delivers
+    for (const a of crawl.abrufe) if (a.text?.includes('favicon.svg')) funde.push(`${pfad(a.url)}: nennt favicon.svg`);
+    expect(funde).toEqual([]);
+  });
+
+  test('photos where the order puts them: each photo on its pages, of the target groups only Bushcraft, Survival and Selbstversorger, no photo on the start pages', async ({
+    crawl,
+    baseURL,
+  }) => {
+    /** Photos outside the site header of each page, by the name of their source file. */
+    const fotos = new Map<string, string[]>();
+    for (const seite of htmlSeiten(crawl)) {
+      const namen = tags(ohneKopf(seite.text ?? ''), ['img']).map((t) => quellname(t.attr.src ?? ''));
+      fotos.set(ohneBasisPfad(seite.url, baseURL!), namen);
+    }
+    const zielgruppen = [...fotos.keys()].filter((p) => /^blog\/zielgruppe\/[^/]+\/$/.test(p));
+    expect(zielgruppen, 'Zielgruppenseiten mit Foto im Crawl').toEqual(
+      expect.arrayContaining(ZIELGRUPPEN_MIT_FOTO.map((z) => `blog/zielgruppe/${z}/`)),
+    );
+    expect(zielgruppen.filter((p) => fotos.get(p)!.length > 0).sort(), 'Zielgruppenseiten mit Foto').toEqual(
+      ZIELGRUPPEN_MIT_FOTO.map((z) => `blog/zielgruppe/${z}/`),
+    );
+    const verteilung = Object.fromEntries(Object.keys(VERTEILUNG).map((p) => [p, fotos.get(p)]));
+    expect(verteilung, 'Fotos je Seite').toEqual(VERTEILUNG);
+    expect(fotos.get(STARTSEITEN.de), 'Fotos auf der deutschen Startseite').toEqual([]);
+    expect(fotos.get(STARTSEITEN.en), 'Fotos auf der englischen Startseite').toEqual([]);
+  });
+
+  test('every photo of src/assets/bilder is on the site; the alt texts of the seven photos of the order name no ferro rod', async ({
+    crawl,
+  }) => {
+    /** Alt texts by photo (the name of the source file without extension, also the start of the built file names). */
+    const alts = new Map<string, Set<string>>();
+    for (const seite of htmlSeiten(crawl)) {
+      for (const t of tags(ohneLogo(seite.text ?? ''), ['img'])) {
+        const name = quellname(t.attr.src ?? '');
+        alts.set(name, (alts.get(name) ?? new Set()).add(t.attr.alt ?? ''));
+      }
+      // the preview image of an article repeats the alt text of its title image (og-bild.png shows the logo instead)
+      if (metaWert(seite.text ?? '', 'og:image').some((u) => u.includes('/_astro/'))) {
+        for (const alt of metaWert(seite.text ?? '', 'og:image:alt')) {
+          alts.set('og:image:alt', (alts.get('og:image:alt') ?? new Set()).add(alt));
+        }
+      }
+    }
+    const fotos = readdirSync(FOTO_ORDNER)
+      .filter((n) => /\.(?:jpe?g|png|webp|avif)$/i.test(n))
+      .map((n) => n.replace(/\.[^.]+$/, ''))
+      .sort();
+    expect(fotos, 'die sieben Fotos des Auftrags liegen in src/assets/bilder').toEqual(
+      expect.arrayContaining(FOTOS_OHNE_FEUERSTAHL),
+    );
+    expect(
+      fotos.filter((f) => !alts.has(f)),
+      'Fotos, die auf keiner Seite stehen',
+    ).toEqual([]);
+    const werkzeug = [...FOTOS_OHNE_FEUERSTAHL, 'og:image:alt'].flatMap((f) =>
+      [...(alts.get(f) ?? [])].filter((alt) => WERKZEUG.test(alt)).map((alt) => `${f}: ${alt}`),
+    );
+    expect(alts.get('og:image:alt')?.size, 'Vorschaubilder aus Titelbildern').toBeGreaterThan(0);
+    expect(werkzeug, 'Alt-Texte, die ein Werkzeug nennen, das nicht im Bild ist').toEqual([]);
+  });
+
+  test('every image comes from /_astro/ of the own address, every photo has an alt text, outside the text as AVIF and WebP; no image file carries EXIF or XMP', async ({
+    crawl,
+    request,
+    baseURL,
+  }) => {
+    const site = siteAdresse(crawl);
+    const funde: string[] = [];
+    /** Image files to fetch: address on the test server -> where it was found. */
+    const alle = new Map<string, string>();
+    const merke = (url: URL, von: string) => (alle.has(url.href) ? undefined : alle.set(url.href, von));
+    for (const seite of htmlSeiten(crawl)) {
+      const html = seite.text ?? '';
+      const p = ohneBasisPfad(seite.url, baseURL!) || '/';
+      // every img and source of the page, the logo included: own address, under /_astro/
+      for (const t of tags(html, ['img', 'source'])) {
+        for (const a of adressen(t.attr)) {
+          const u = eigeneAdresse(a, seite, site);
+          if (!u) funde.push(`${p}: ${t.name} von fremder Adresse ${a}`);
+          else if (!ohneBasisPfad(u.href, baseURL!).startsWith('_astro/'))
+            funde.push(`${p}: ${t.name} nicht unter /_astro/: ${a}`);
+          else merke(u, p);
+        }
+      }
+      // every photo has an alt text (the logo in the header is decorative)
+      for (const t of tags(ohneLogo(html), ['img'])) {
+        if (!(t.attr.alt ?? '').trim()) funde.push(`${p}: Foto ohne Alt-Text: ${t.attr.src}`);
+      }
+      // photos outside the article text: picture with AVIF and WebP in several widths
+      const ohneText = ohneKopf(html).replace(/<div class="prose">[\s\S]*$/, '');
+      for (const bild of elemente(ohneText, 'picture')) {
+        const avif = tags(bild.inhalt, ['source']).filter((q) => q.attr.type === 'image/avif');
+        const [img] = tags(bild.inhalt, ['img']);
+        const avifBreiten = avif.flatMap((q) => kandidaten(q.attr.srcset)).filter((k) => /\.avif$/.test(k.url));
+        const webpBreiten = kandidaten(img?.attr.srcset).filter((k) => /\.webp$/.test(k.url));
+        if (avifBreiten.length < 2 || webpBreiten.length < 2) {
+          funde.push(`${p}: Foto ${img?.attr.src}: ${avifBreiten.length} AVIF, ${webpBreiten.length} WebP`);
+        }
+      }
+      if (tags(ohneText, ['img']).length !== elemente(ohneText, 'picture').length)
+        funde.push(`${p}: Foto außerhalb von picture`);
+      // preview image, icons and images in JSON-LD
+      for (const a of [
+        ...metaWert(html, 'og:image'),
+        ...tags(html.split(/<\/head>/i)[0], ['link'])
+          .filter((t) => /icon/i.test(t.attr.rel ?? ''))
+          .map((t) => t.attr.href),
+        ...jsonLd(html).flatMap((k) => [ldBild(k.image), ldBild(k.logo)]),
+      ]) {
+        if (!a) continue;
+        const u = eigeneAdresse(a, seite, site);
+        if (!u) funde.push(`${p}: Bild von fremder Adresse ${a}`);
+        else merke(u, p);
+      }
+    }
+    // images in the Markdown versions
+    for (const md of crawl.abrufe.filter((a) => pfad(a.url).endsWith('.md'))) {
+      for (const m of (md.text ?? '').matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g)) {
+        const u = eigeneAdresse(m[1], md, site);
+        if (!u) funde.push(`${pfad(md.url)}: Bild von fremder Adresse ${m[1]}`);
+        else merke(u, pfad(md.url));
+      }
+    }
+
+    // every file: delivered, of the format it is sent as, without EXIF or XMP
+    const formate = new Set<string>();
+    await Promise.all(
+      [...alle].map(async ([url, von]) => {
+        const datei = await holen(request, url);
+        const format = bildformat(datei.bytes);
+        const name = `${new URL(url).pathname} (von ${von})`;
+        if (datei.status !== 200 || !format) return funde.push(`${name}: ${datei.status} ${datei.typ}, kein Bild`);
+        formate.add(format);
+        if (!MIME[format].some((m) => datei.typ.startsWith(m)))
+          funde.push(`${name}: als ${datei.typ} ausgeliefert, ist ${format}`);
+        const meta = metadaten(datei.bytes);
+        if (meta.length > 0) funde.push(`${name}: enthält ${meta.join(', ')}`);
+      }),
+    );
+    expect(alle.size, 'Bilddateien').toBeGreaterThan(20);
+    expect([...formate].sort(), 'Formate').toEqual(expect.arrayContaining(['avif', 'ico', 'jpeg', 'png', 'webp']));
+    expect(funde).toEqual([]);
+  });
+});
+
+// --- (7) in the browser -------------------------------------------------------------------------------------------------
+
+/** Holds back every image file of /_astro/ until released; afterwards they load normally. */
+async function bilderZurueckhalten(page: Page) {
+  const gehalten: Route[] = [];
+  const urls: string[] = [];
+  let frei = false;
+  await page.route(/\/_astro\/[^/?#]+\.(?:avif|webp|jpe?g|png)(?:[?#]|$)/, (route) => {
+    if (frei) return route.continue();
+    urls.push(route.request().url());
+    gehalten.push(route);
+  });
+  return {
+    urls,
+    freigeben: async () => {
+      frei = true;
+      await Promise.all(gehalten.splice(0).map((r) => r.continue()));
+    },
+  };
+}
+
+type Box = { x: number; y: number; breite: number; hoehe: number };
+interface Lage {
+  boxen: Record<string, Box>;
+  /** Images of the measurement that are loaded (complete with a natural size). */
+  geladen: string[];
+  /** Size the logo has to have: width and height of the source that applies (dark) or of the img. */
+  logoSoll: { breite: number; hoehe: number };
+  /** Candidates of the logo version that applies, and the file the browser took. */
+  logoKandidaten: string[];
+  logoDatei: string;
+  /** Natural and shown proportions of the photos, once loaded. */
+  verhaeltnisse: Record<string, { natuerlich: number; gezeigt: number }>;
+}
+
+/** Boxes (in the document, not the viewport) of the header, logo and photos and of what follows them. */
+function vermessen(page: Page): Promise<Lage> {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+    const box = (el: Element): Box => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + scrollX, y: r.top + scrollY, breite: r.width, hoehe: r.height };
+    };
+    const boxen: Record<string, Box> = {};
+    const geladen: string[] = [];
+    const verhaeltnisse: Lage['verhaeltnisse'] = {};
+    const bild = (name: string, img: HTMLImageElement | null, folgend?: Element | null) => {
+      if (!img) return;
+      boxen[name] = box(img);
+      if (folgend) boxen[`${name}, danach`] = box(folgend);
+      if (img.complete && img.naturalWidth > 0) {
+        geladen.push(name);
+        const r = img.getBoundingClientRect();
+        verhaeltnisse[name] = { natuerlich: img.naturalWidth / img.naturalHeight, gezeigt: r.width / r.height };
+      }
+    };
+    for (const [name, sel] of [
+      ['Kopfzeile', '.site-header'],
+      ['Seitenname', '.site-name span'],
+      ['Navigation', '.site-nav'],
+      ['Hauptteil', 'main'],
+    ]) {
+      const el = document.querySelector(sel);
+      if (el) boxen[name] = box(el);
+    }
+    const logo = document.querySelector<HTMLImageElement>('.site-logo img');
+    bild('Logo', logo);
+    const titel = document.querySelector<HTMLImageElement>('img.titelbild');
+    bild('Titelbild', titel, document.querySelector('.prose > *'));
+    document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img, n) => {
+      const block = img.closest('.prose > *');
+      bild(`Bild ${n + 1} im Text`, img, block?.nextElementSibling);
+    });
+
+    // the logo version that applies: the first dark source if the colour scheme is dark, else the img
+    const quellen = [...(logo?.parentElement?.querySelectorAll('source') ?? [])];
+    const dunkel = quellen.filter((q) => q.media && matchMedia(q.media).matches);
+    const soll = dunkel[0] ?? logo;
+    const absolut = (s: string) => new URL(s, location.href).href;
+    const liste = (srcset: string | null) =>
+      (srcset ?? '')
+        .split(',')
+        .map((k) => k.trim().split(/\s+/)[0])
+        .filter(Boolean)
+        .map(absolut);
+    const logoKandidaten =
+      dunkel.length > 0
+        ? dunkel.flatMap((q) => liste(q.getAttribute('srcset')))
+        : [
+            ...quellen.filter((q) => !q.media).flatMap((q) => liste(q.getAttribute('srcset'))),
+            ...liste(logo?.getAttribute('srcset') ?? null),
+            ...(logo?.getAttribute('src') ? [absolut(logo.getAttribute('src')!)] : []),
+          ];
+    return {
+      boxen,
+      geladen,
+      logoSoll: { breite: Number(soll?.getAttribute('width')), hoehe: Number(soll?.getAttribute('height')) },
+      logoKandidaten,
+      logoDatei: logo?.currentSrc ?? '',
+      verhaeltnisse,
+    };
+  });
+}
+
+/** The article for the browser check: the first one with a title image and an image in the text (else with either). */
+const ARTIKEL_IM_BROWSER =
+  ARTIKEL.find((a) => a.titelbild && a.bilder.length > 0) ?? ARTIKEL.find((a) => a.titelbild || a.bilder.length > 0);
+/**
+ * The article runs in both projects (light logo and narrow photos, dark logo and wide photos); the English start page
+ * adds only the English header, the same logo with another name, so it runs in one (EIN_PROJEKT).
+ */
+const IM_BROWSER: { ziel: string; details: { tag?: string } }[] = [
+  ...(ARTIKEL_IM_BROWSER ? [{ ziel: `blog/${ARTIKEL_IM_BROWSER.id}/`, details: {} }] : []),
+  { ziel: STARTSEITEN.en, details: EIN_PROJEKT.en },
+];
+
+test.describe('Logo and photos keep their place while loading', () => {
+  for (const { ziel, details } of IM_BROWSER) {
+    test(`${ziel}: header, logo and photos do not move or resize when the images arrive`, details, async ({ page }) => {
+      const halter = await bilderZurueckhalten(page);
+      await page.goto(ziel, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((l) => l.sheet !== null),
+      );
+      // the images in the text load lazily: bring them near the viewport so they ask for their files (held back too)
+      const imText = page.locator('.prose img');
+      for (let n = 0; n < (await imText.count()); n++) await imText.nth(n).scrollIntoViewIfNeeded();
+      const erwartet = await page.evaluate(
+        () => [...document.querySelectorAll<HTMLImageElement>('.site-logo img, img.titelbild, .prose img')].length,
+      );
+      await expect.poll(() => halter.urls.length, 'zurückgehaltene Bildanfragen').toBeGreaterThanOrEqual(erwartet);
+
+      const vorher = await vermessen(page);
+      expect(vorher.geladen, 'vor der Freigabe ist kein Bild geladen').toEqual([]);
+      expect(Object.keys(vorher.boxen)).toEqual(expect.arrayContaining(['Kopfzeile', 'Seitenname', 'Logo']));
+      if (ziel !== STARTSEITEN.en) expect(Object.keys(vorher.boxen)).toEqual(expect.arrayContaining(['Titelbild']));
+
+      await halter.freigeben();
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll<HTMLImageElement>('.site-logo img, img.titelbild, .prose img')].every(
+          (i) => i.complete && i.naturalWidth > 0,
+        ),
+      );
+      const nachher = await vermessen(page);
+
+      const verschoben = Object.entries(vorher.boxen).flatMap(([name, v]) => {
+        const n = nachher.boxen[name];
+        const abweichung = n
+          ? Math.max(...(['x', 'y', 'breite', 'hoehe'] as const).map((k) => Math.abs(n[k] - v[k])))
+          : Infinity;
+        return abweichung > 1 ? [`${name}: ${JSON.stringify(v)} -> ${JSON.stringify(n)}`] : [];
+      });
+      expect(verschoben, 'beim Laden verschoben oder in der Größe geändert').toEqual([]);
+
+      // the logo has the fixed size of its version, before and after; the browser took a file of that version
+      for (const [wann, lage] of [
+        ['vorher', vorher],
+        ['nachher', nachher],
+      ] as const) {
+        expect(lage.logoSoll.hoehe, 'Logo: height').toBeGreaterThan(0);
+        expect(Math.abs(lage.boxen.Logo.breite - lage.logoSoll.breite), `Logo ${wann}: Breite`).toBeLessThanOrEqual(1);
+        expect(Math.abs(lage.boxen.Logo.hoehe - lage.logoSoll.hoehe), `Logo ${wann}: Höhe`).toBeLessThanOrEqual(1);
+      }
+      expect(nachher.logoKandidaten, 'Logo: Datei der passenden Fassung').toContain(nachher.logoDatei);
+
+      // the photos are shown in their own proportions
+      for (const [name, { natuerlich, gezeigt }] of Object.entries(nachher.verhaeltnisse)) {
+        if (name === 'Logo') continue;
+        expect(Math.abs(gezeigt / natuerlich - 1), `${name}: verzerrt`).toBeLessThan(0.01);
+      }
+    });
+  }
+});

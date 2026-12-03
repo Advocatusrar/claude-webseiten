@@ -1,0 +1,53 @@
+# Bildnachweise
+
+Fotos und Grafiken auf der Website. Auf der Seite selbst steht kein Bildnachweis: Die
+Pexels-Lizenz verlangt keine Namensnennung. Diese Liste hält fest, woher jedes Bild kommt und
+wo es eingebaut ist. Jedes neue Bild kommt hier dazu (Skill `neuer-blogartikel`, Abschnitt
+Titelbild).
+
+Stand: 2. Dezember 2026
+
+## Fotos
+
+Alle Fotos sind vor dem Einbau zugeschnitten, verkleinert und ohne Metadaten (EXIF, IPTC,
+Farbprofil) als JPEG in `site/src/assets/bilder/` abgelegt. Die Website liefert sie als AVIF und
+WebP in mehreren Breiten aus, gebaut mit `astro:assets`.
+
+Tabelle: Fotos auf der Website
+
+| Datei                                         | Motiv                                         | Quelle                | Link                                | Einbauort                                                                                               |
+| --------------------------------------------- | --------------------------------------------- | --------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `bilder/funken-ueber-glut.jpg` (IMG_1066)     | Funkenregen über Glut und Flammen             | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Titelbild Artikel `feuerstahl-benutzen`, dazu dessen Vorschaubild (`og:image`, `BlogPosting.image`)     |
+| `bilder/holz-tipi-rauch.jpg` (IMG_1073)       | Holz-Tipi auf Waldboden mit erstem Rauch      | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Artikel `feuerstahl-benutzen`, im Text am Ende von „Funken kontrolliert platzieren“                     |
+| `bilder/funkenstreifen.jpg` (IMG_1069)        | Funkenstreifen vor dunklem Grund              | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Titelbild Artikel `feuerstahl-worauf-achten`, dazu dessen Vorschaubild                                  |
+| `bilder/feuerschale.jpg` (IMG_1071)           | Feuer in einer Feuerschale                    | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Titelbild Artikel `feuerstahl-mit-kindern`, dazu dessen Vorschaubild                                    |
+| `bilder/lagerfeuer-nacht.jpg` (IMG_1068)      | Lagerfeuer bei Nacht                          | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Blog-Übersicht `/blog/`                                                                                 |
+| `bilder/feuer-vor-tarp.jpg` (IMG_1070)        | Feuer aus Ästen vor einem Tarp                | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Zielgruppenseiten Bushcraft und Survival (`/blog/zielgruppe/bushcraft/`, `/blog/zielgruppe/survival/`)  |
+| `bilder/kaminfeuer.jpg` (IMG_1072)            | Holzscheite im Kamin                          | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Zielgruppenseite Selbstversorger (`/blog/zielgruppe/selbstversorger/`)                                  |
+
+Zuschnitte (Ausschnitt aus dem Original in Pixeln, links/oben/Breite/Höhe, dann Zielgröße):
+
+- `funken-ueber-glut.jpg`: 37/0/2498/1665 aus 2576 × 1665, 3:2, 1600 × 1067
+- `funkenstreifen.jpg`: 0/620/1717/1145 aus 1717 × 2576, 3:2, 1600 × 1067
+- `feuerschale.jpg`: 0/980/1717/1145 aus 1717 × 2576, 3:2, 1600 × 1067
+- `lagerfeuer-nacht.jpg`: 0/380/2576/1288 aus 2576 × 1717, 2:1, 1600 × 800
+- `feuer-vor-tarp.jpg`: 0/230/1449/1811 aus 1449 × 2576, 4:5, 1000 × 1250
+- `kaminfeuer.jpg`: 0/125/1500/1875 aus 1500 × 2000, 4:5, 1000 × 1250
+- `holz-tipi-rauch.jpg`: 0/200/1632/2040 aus 1632 × 2464, 4:5, 1000 × 1250
+
+Auf schmalen Bildschirmen zeigen die Zielgruppenseiten ihr Hochformat-Foto im Format 4:3
+(`object-fit: cover`), beim Tarp-Foto den unteren Teil mit dem Feuer.
+
+## Logo und abgeleitete Grafiken
+
+Tabelle: Logo und Grafiken
+
+| Datei                                                   | Motiv                         | Quelle                                | Einbauort                                                              |
+| ------------------------------------------------------- | ----------------------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| `site/src/assets/logo-hell.png` (IMG_1067, 600 × 538)   | Logo „F&S“                    | eigener Entwurf des Betreibers        | Seitenkopf aller Seiten (de und en), helles Farbschema                 |
+| `site/src/assets/logo-dunkel.png`                       | Logo „F&S“, dunkle Fassung    | eigener Entwurf des Betreibers        | Seitenkopf im dunklen Farbschema; vorerst eine Kopie der hellen Fassung |
+| `site/public/favicon.ico` (16, 32, 48 px)               | Logo                          | aus IMG_1067 verkleinert              | Favicon                                                                |
+| `site/public/icon-192.png` (192 × 192)                  | Logo                          | aus IMG_1067 verkleinert              | Favicon für hochauflösende Bildschirme                                 |
+| `site/public/apple-touch-icon.png` (180 × 180)          | Logo auf hellem Grund         | aus IMG_1067 verkleinert              | Symbol auf dem Home-Bildschirm (iOS)                                   |
+| `site/public/og-bild.png` (1200 × 630)                  | Logo auf Seitenhintergrund    | aus IMG_1067 und der bisherigen Farbleiste | Standard-Vorschaubild (`og:image`) aller Seiten ohne Titelbild     |
+| `site/public/logo.png` (512 × 512)                      | Logo, quadratisch, transparent | aus IMG_1067 verkleinert             | `logo` der `Organization` in den strukturierten Daten                  |

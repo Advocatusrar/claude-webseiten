@@ -23,7 +23,7 @@ das melden.
 | Punkt | Erwartung |
 | --- | --- |
 | URL | Kleinbuchstaben, sprechend, ohne Datum, mit `/` am Ende |
-| `<title>` | eigener Titel, bis etwa 60 Zeichen, keine Dublette |
+| `<title>` | eigener Titel, keine Dublette; es zählt der volle `<title>` im gebauten HTML, also Artikel-Titel plus „ \| Funken & Stahl“ (17 Zeichen): bis etwa 60 Zeichen, der Artikel-Titel allein bis etwa 43 (Schema-Maximum 70 bleibt) |
 | Meta-Description | eigene, bis etwa 155 Zeichen, enthält die Antwort, keine Dublette |
 | Überschriften | genau eine H1, keine Sprünge (H2 nach H1, H3 nach H2) |
 | canonical | `https`, Adresse ohne www |

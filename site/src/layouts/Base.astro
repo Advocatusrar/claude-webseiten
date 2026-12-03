@@ -1,7 +1,9 @@
 ---
 // Base layout. Interface (keep stable): title, description, jsonLd (object or array, optional).
 // Optional: type ('website' | 'article'), stand (Date of the last content check),
-// veroeffentlicht (publication date of an article), noindex, gegenstueckNoindex.
+// veroeffentlicht (publication date of an article), noindex, gegenstueckNoindex,
+// vorschaubild (preview image for og:image, e.g. the title image of an article; default: the
+// site's og-bild.png with the logo).
 // A page with noindex has no hreflang alternates and no language switcher, and neither has its
 // counterpart: a page that is noindex in one language must not be named as an alternate in the
 // other. The counterpart's page cannot know that, so it passes gegenstueckNoindex (pages of a
@@ -10,11 +12,14 @@
 // Extra <head> tags can be passed with slot="head".
 // Language, site name, og:locale and hreflang alternates follow from the path (src/lib/sprache.ts):
 // pages under /en/ are British English, all others German; alternates only for pages with a counterpart.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { absoluteUrl, ohneBasis, url } from '../lib/url';
 import { VORSCHAUBILD, vorschaubildAlt } from '../lib/jsonld';
+import type { Vorschau } from '../lib/bilder';
 import { datumIso } from '../lib/format';
 import {
   feedPfad,
@@ -39,6 +44,8 @@ interface Props {
   noindex?: boolean;
   /** True if the counterpart page in the other language is noindex: no hreflang, no switcher. */
   gegenstueckNoindex?: boolean;
+  /** Preview image of this page (absolute URL); without it the default preview image. */
+  vorschaubild?: Vorschau;
 }
 
 const {
@@ -50,6 +57,7 @@ const {
   veroeffentlicht,
   noindex = false,
   gegenstueckNoindex = false,
+  vorschaubild,
 } = Astro.props;
 
 const pfad = Astro.url.pathname;
@@ -63,6 +71,17 @@ const canonical = new URL(pfad, Astro.site).href;
 // x-default on the German page. Only if neither page of the pair is noindex.
 const paar = noindex || gegenstueckNoindex ? undefined : seitenpaar(relativ);
 const andere = paar ? gegenstuecke(relativ) : [];
+// Favicons in public/ (exchange the files, the tags stay): favicon.ico (16, 32 and 48 px),
+// icon-192.png (192 × 192), apple-touch-icon.png (180 × 180, opaque). An optional icon.svg (e.g. with
+// its own prefers-color-scheme media query) is linked as well as soon as the file exists.
+const faviconSvg = existsSync(join(process.cwd(), 'public', 'icon.svg'));
+const vorschau: Vorschau = vorschaubild ?? {
+  url: absoluteUrl(VORSCHAUBILD.pfad),
+  breite: VORSCHAUBILD.breite,
+  hoehe: VORSCHAUBILD.hoehe,
+  typ: 'image/png',
+  alt: vorschaubildAlt(sprache),
+};
 ---
 
 <!doctype html>
@@ -76,7 +95,10 @@ const andere = paar ? gegenstuecke(relativ) : [];
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121813" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={url('favicon.ico')} sizes="16x16 32x32 48x48" />
+    {faviconSvg && <link rel="icon" href={url('icon.svg')} type="image/svg+xml" />}
+    <link rel="icon" href={url('icon-192.png')} type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <link rel="sitemap" type="application/xml" href={url('sitemap-index.xml')} />
     {hatFeed(sprache) && (
       <link
@@ -98,11 +120,11 @@ const andere = paar ? gegenstuecke(relativ) : [];
       <meta property="og:locale:alternate" content={SPRACHEN[a.sprache].ogLocale} />
     ))}
     <meta property="og:site_name" content={info.seite.name} />
-    <meta property="og:image" content={absoluteUrl(VORSCHAUBILD.pfad)} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content={String(VORSCHAUBILD.breite)} />
-    <meta property="og:image:height" content={String(VORSCHAUBILD.hoehe)} />
-    <meta property="og:image:alt" content={vorschaubildAlt(sprache)} />
+    <meta property="og:image" content={vorschau.url} />
+    <meta property="og:image:type" content={vorschau.typ} />
+    <meta property="og:image:width" content={String(vorschau.breite)} />
+    <meta property="og:image:height" content={String(vorschau.hoehe)} />
+    <meta property="og:image:alt" content={vorschau.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     {veroeffentlicht && type === 'article' && (
       <meta property="article:published_time" content={datumIso(veroeffentlicht)} />

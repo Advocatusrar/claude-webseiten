@@ -18,6 +18,13 @@ quellen:
 faq:
   - frage: "[Eine Frage, die Leser wirklich stellen?]"
     antwort: "[Kurze, direkte Antwort in ein bis drei Sätzen.]"
+# Titelbild (optional): Foto vom Betreiber, 3:2, 1600 × 1067 px, ohne Metadaten, in src/assets/bilder/.
+# Alt-Text beschreibt nur, was zu sehen ist. Eintrag in docs/bildnachweise.md nicht vergessen.
+# titelbild:
+#   bild: ../../assets/bilder/[name].jpg
+#   alt: "[Was auf dem Foto zu sehen ist]"
+#   quelle: "[Quelle und Lizenz, z. B. Pexels, Pexels-Lizenz]"
+#   quelle_url: "[Adresse der Seite des Fotos]"
 draft: true                  # auf false setzen (oder Zeile löschen), wenn der Artikel fertig ist
 ---
 
@@ -37,6 +44,8 @@ Keine Gedankenstriche als Stilmittel.]
 | [Merkmal] | [Wert mit Einheit] | [Kurzname der Quelle] |
 
 ## [Weitere Abschnitte]
+
+[Ein Foto im Text (optional): ![Was auf dem Foto zu sehen ist](../../assets/bilder/[name].jpg)]
 
 [Interne Links relativ setzen, z. B. [Vergleichstest](../../vergleichstest/) oder
 [anderer Artikel](../anderer-artikel/). Die Überschriften im Text beginnen bei ##, die H1 ist der Titel.

@@ -20,6 +20,10 @@ quellen:
   - titel: "Wikipedia (englisch): Ferrocerium"
     url: "https://en.wikipedia.org/wiki/Ferrocerium"
     abgerufen: 2026-12-02
+titelbild:
+  bild: ../../assets/bilder/funken-ueber-glut.jpg
+  alt: "Ein Funkenregen steigt aus glühender Kohle und hellen Flammen in die Dunkelheit auf."
+  quelle: "Pexels, Pexels-Lizenz"
 ---
 
 Die meisten haben irgendwo einen Feuerstahl gekauft, den es öfter in Outdoorläden in der Auslage gibt, oder sie werden von der Flut an Amazon-Produkten überwältigt und kaufen sich den günstigsten.
@@ -87,6 +91,8 @@ Hierfür sind folgende Punkte hilfreich:
 
 Aus dem ersten Funken kann in Sekunden ein großes Feuer entstehen, wenn die Vorbereitung und die Technik sitzen.
 
+![Holzstücke, zu einem Tipi aufgestellt, stehen auf laubbedecktem Waldboden. Innen ist eine kleine Flamme zu sehen, Rauch steigt auf.](../../assets/bilder/holz-tipi-rauch.jpg)
+
 ## Worauf musst du bei der Sicherheit achten?
 
 Morakniv nennt in seinen Sicherheitshinweisen für Feuerstarter diese Punkte:
@@ -131,3 +137,9 @@ Dieser Zündstahl/Feuerstab hält länger als ein Feuerzeug, hat deutlich mehr Z
 - Kein Wartungsaufwand. Mit der Zeit bildet sich eine natürliche Schutzschicht.
 
 Ziel der Webseite ist es, dich vom ersten Funken im einfachsten Zunder (dem Stück Watte) bis hin zu länger glühenden Funken in schwerer entzündbarem Zunder zu begleiten, wobei dieser Zunder jedoch deutlich mehr Brenndauer und Feuerkraft hat.
+
+## Wo findest du mehr dazu?
+
+- [Feuerstahl kaufen: Worauf du achten solltest](../feuerstahl-worauf-achten/): Hier steht, worauf du beim Stab achtest, bevor du einen kaufst.
+- [Feuerstahl mit Kindern: Worauf Eltern achten sollten](../feuerstahl-mit-kindern/): Das ist der Artikel zu Aufsicht, Platz und Löschwasser, wenn Kinder Funken schlagen.
+- [Vergleichstest](../../vergleichstest/): Hier veröffentliche ich meine Testergebnisse zu den Produkten.

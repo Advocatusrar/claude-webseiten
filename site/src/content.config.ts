@@ -37,6 +37,21 @@ const blog = defineCollection({
     testbasiert: z.boolean().default(false),
     quellen: z.array(quelle).min(1),
     faq: z.array(z.object({ frage: z.string(), antwort: z.string() })).default([]),
+    // Title image above the text, also the preview image (og:image) and BlogPosting.image.
+    // `bild` is the path of a photo in src/assets/bilder relative to the article
+    // (../../assets/bilder/x.jpg), landscape 3:2 with at least 1200 px width; src/lib/bilder.ts
+    // turns it into the image (a plain string here, so the schema stays a Zod object).
+    // `alt` describes only what the photo shows (German).
+    // `quelle`/`quelle_url` record where the photo comes from (not shown on the page; the
+    // credits list is docs/bildnachweise.md).
+    titelbild: z
+      .object({
+        bild: z.string().regex(/^\.\.\/\.\.\/assets\/bilder\/[a-z0-9-]+\.(?:jpe?g|png|webp)$/),
+        alt: z.string().trim().min(10).max(250),
+        quelle: z.string().trim().min(1).optional(),
+        quelle_url: z.url().optional(),
+      })
+      .optional(),
     draft: z.boolean().default(false),
   }),
 });

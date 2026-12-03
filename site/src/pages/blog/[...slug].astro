@@ -6,6 +6,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Datum from '../../components/Datum.astro';
 import ZielgruppenTags from '../../components/ZielgruppenTags.astro';
 import Ueberschriften from '../../components/Ueberschriften.astro';
+import Foto from '../../components/Foto.astro';
 import { SITE } from '../../site';
 import {
   alleArtikel,
@@ -19,6 +20,7 @@ import { THEMEN } from '../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, VORSCHAUBILD, type Krume } from '../../lib/jsonld';
 import { datumIso } from '../../lib/format';
+import { artikelVorschau, fotoAusArtikel } from '../../lib/bilder';
 
 // Published articles; in `astro dev` also drafts (see artikelSeiten). Links, related
 // articles and lists only ever use published articles, as in the build.
@@ -50,17 +52,23 @@ const krumen: Krume[] = [
   { name: data.title, pfad: pfade.artikel(eintrag.id) },
 ];
 
+// The title image is also the preview image of the article; without one, the site's default.
+const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), alt: data.titelbild.alt } : undefined;
+const vorschau = titelbild ? await artikelVorschau(titelbild.bild, titelbild.alt, Astro.site) : undefined;
+
 const jsonLd: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'BlogPosting',
     headline: data.title,
     description: data.description,
     datePublished: datumIso(data.pubDate),
     dateModified: datumIso(data.updatedDate ?? data.stand),
     author: autorLd(data.autor),
     publisher: ORGANISATION,
-    image: absoluteUrl(VORSCHAUBILD.pfad),
+    image: vorschau
+      ? { '@type': 'ImageObject', url: vorschau.url, width: vorschau.breite, height: vorschau.hoehe }
+      : absoluteUrl(VORSCHAUBILD.pfad),
     inLanguage: SITE.sprache,
     mainEntityOfPage: seitenUrl,
     url: seitenUrl,
@@ -90,6 +98,7 @@ jsonLd.push(breadcrumbLd(krumen));
   stand={zuletztGeaendert(eintrag)}
   veroeffentlicht={data.pubDate}
   noindex={entwurf}
+  vorschaubild={vorschau}
 >
   {markdown && <link slot="head" rel="alternate" type="text/markdown" href={markdown} title="Markdown-Fassung" />}
   <div class="container schmal">
@@ -117,6 +126,15 @@ jsonLd.push(breadcrumbLd(krumen));
           <p class="kennzeichnung getestet">Mit eigenen Testergebnissen</p>
         ) : (
           <p class="kennzeichnung">Grundlagenartikel, enthält keine eigenen Testergebnisse</p>
+        )}
+        {titelbild && (
+          <Foto
+            bild={titelbild.bild}
+            alt={titelbild.alt}
+            sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
+            oben
+            class="titelbild"
+          />
         )}
       </header>
 
