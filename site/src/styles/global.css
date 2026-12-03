@@ -955,6 +955,11 @@ thead th {
   white-space: nowrap;
 }
 
+/* In narrow cards the count text may wrap; table values keep nowrap. */
+.raster .zahl {
+  white-space: normal;
+}
+
 tr.aktiv td,
 tr.aktiv th {
   background: var(--highlight-bg);
