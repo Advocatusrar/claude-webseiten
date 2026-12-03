@@ -8,7 +8,7 @@
 // German start page, also for the shards.
 import { expect, test } from '@playwright/test';
 import { DESKTOP_GROSS } from './hero-breiten';
-import { fliegen, grossUndBreit, knopfUnten, startseite, ZIELE_DESKTOP } from './hero-funken';
+import { ab64, bogenPruefen, fliegen, grossUndBreit, knopfUnten, startseite, ZIELE_DESKTOP } from './hero-funken';
 import { NUR_DESKTOP_DUNKEL } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
 
@@ -18,12 +18,16 @@ for (const v of VERGROESSERUNGEN) {
     for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
       (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
     )) {
-      test(`no visible spark crosses the text or is cut off${bewegung === 'no-preference' ? ', and the flying sparks sit beside or behind the text block, as before,' : ''} at ${breite} px width (${bewegung})`, async ({
+      const neu = ab64(breite, v);
+      test(`${neu ? `the sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, and ` : ''}no visible spark crosses the text or is cut off${!neu && bewegung === 'no-preference' ? ', and the flying sparks sit beside or behind the text block, as before,' : ''} at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
         await startseite(page, bewegung, breite, v);
         await grossUndBreit(page);
         const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(neu);
+        // From 64rem the sparks spray from the end of the first part of the heading (hero-funken.ts, bogenPruefen).
+        if (neu) return bogenPruefen(flug, `${breite} px (${bewegung}); `);
         const text = `${breite} px (${bewegung}); font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
         // Acceptance A9 with larger type: as before, the flying sparks sit beside or behind the text block, some of
         // them above the bottom of the buttons. On origin/main they reached 209 to 556 px above it, at every width

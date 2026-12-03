@@ -6,7 +6,15 @@ import { seitenAusSitemap } from './hilfen';
 
 test('the sitemap lists the main pages', async ({ request }) => {
   const seiten = await seitenAusSitemap(request);
-  for (const teil of ['/vergleichstest/', '/blog/', '/kontakt/', '/impressum/', '/datenschutz/']) {
+  for (const teil of [
+    '/vergleichstest/',
+    '/blog/',
+    '/ueber-mich/',
+    '/en/about/',
+    '/kontakt/',
+    '/impressum/',
+    '/datenschutz/',
+  ]) {
     expect(
       seiten.some((s) => s.endsWith(teil)),
       teil,

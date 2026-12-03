@@ -1,0 +1,183 @@
+// Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
+// navigation in their order (Basecamp, comparison, calculators, blog, about me, contact; English without blog), which
+// of them is marked current (never the calculators: an anchor on the comparison page, not a page of its own), the menu
+// button for small screens with the navigation it controls, the language switcher behind the navigation, the script in
+// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me.
+// How the menu behaves in the browser is checked in tests/e2e/kopf-menue.spec.ts.
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { beforeAll, describe, expect, it } from 'vitest';
+import Base from '../../src/layouts/Base.astro';
+import { url } from '../../src/lib/url';
+import type { Sprache } from '../../src/lib/sprache';
+import { tags } from '../e2e/sprachen';
+
+const SITE_URL = 'https://www.example.org';
+let container: AstroContainer;
+beforeAll(async () => {
+  container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
+});
+
+const seite = (pfad: string) =>
+  container.renderToString(Base, {
+    request: new Request(new URL(url(pfad), SITE_URL)),
+    props: { title: 'Titel', description: 'Beschreibung' },
+    slots: { default: '<h1>Titel</h1>' },
+  });
+
+/** The entries each navigation must have, written out (not read from src/lib/ui.ts or SEITEN). */
+const NAVIGATION: Record<Sprache, [string, string][]> = {
+  de: [
+    ['Basecamp', ''],
+    ['Vergleichstest', 'vergleichstest/'],
+    ['Rechner', 'vergleichstest/#rechner'],
+    ['Blog', 'blog/'],
+    ['Über mich', 'ueber-mich/'],
+    ['Kontakt', 'kontakt/'],
+  ],
+  en: [
+    ['Basecamp', 'en/'],
+    ['Comparison', 'en/comparison/'],
+    ['Calculators', 'en/comparison/#calculators'],
+    ['About me', 'en/about/'],
+    ['Contact', 'en/contact/'],
+  ],
+};
+
+const FUSS: Record<Sprache, [string, string][]> = {
+  de: [
+    ['Rechner', 'vergleichstest/#rechner'],
+    ['Über mich', 'ueber-mich/'],
+    ['Impressum', 'impressum/'],
+    ['Datenschutz', 'datenschutz/'],
+    ['llms.txt', 'llms.txt'],
+  ],
+  en: [
+    ['Calculators', 'en/comparison/#calculators'],
+    ['About me', 'en/about/'],
+    ['Legal notice', 'en/legal-notice/'],
+    ['Privacy', 'en/privacy/'],
+  ],
+};
+
+const text = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** The part of the page between the opening tag matched by `start` and its closing tag `</name>` (not nested). */
+function teil(html: string, start: RegExp, name: string): string {
+  const m = start.exec(html);
+  expect(m, `${start}`).not.toBeNull();
+  const ende = html.indexOf(`</${name}>`, m!.index);
+  expect(ende, `</${name}>`).toBeGreaterThan(m!.index);
+  return html.slice(m!.index, ende);
+}
+
+/** Links of a part of the page as [text, href, aria-current]. */
+function links(html: string): [string, string, string | undefined][] {
+  return [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inhalt]) => {
+    const [a] = tags(`<a${attrs}>`, 'a');
+    return [text(inhalt), a.href, a['aria-current']];
+  });
+}
+
+const kopf = (html: string) => teil(html, /<header\b/, 'header');
+const navigation = (html: string) => teil(kopf(html), /<nav\b[^>]*\bid="hauptmenue"/, 'nav');
+
+describe('main navigation', () => {
+  it.each([
+    // [path, language, entry marked current, its value]
+    ['', 'de', 'Basecamp', 'page'],
+    ['vergleichstest/', 'de', 'Vergleichstest', 'page'],
+    ['blog/', 'de', 'Blog', 'page'],
+    ['blog/feuerstahl-mit-kindern/', 'de', 'Blog', 'true'],
+    ['ueber-mich/', 'de', 'Über mich', 'page'],
+    ['kontakt/', 'de', 'Kontakt', 'page'],
+    ['impressum/', 'de', undefined, undefined],
+    ['en/', 'en', 'Basecamp', 'page'],
+    ['en/comparison/', 'en', 'Comparison', 'page'],
+    ['en/about/', 'en', 'About me', 'page'],
+    ['en/contact/', 'en', 'Contact', 'page'],
+    ['en/privacy/', 'en', undefined, undefined],
+  ] as const)(
+    'on /%s lists the %s entries in order and marks %j as %j, never the calculators',
+    async (pfad, sprache, aktuell, wert) => {
+      const eintraege = links(navigation(await seite(pfad)));
+      expect(eintraege.map(([t, h]) => [t, h])).toEqual(NAVIGATION[sprache].map(([t, p]) => [t, url(p)]));
+      expect(eintraege.filter(([, , c]) => c !== undefined).map(([t, , c]) => [t, c])).toEqual(
+        aktuell === undefined ? [] : [[aktuell, wert]],
+      );
+    },
+  );
+
+  it('never marks the calculators current, not even on the comparison page they are part of', async () => {
+    for (const [pfad, name] of [
+      ['vergleichstest/', 'Rechner'],
+      ['en/comparison/', 'Calculators'],
+    ] as const) {
+      const rechner = links(navigation(await seite(pfad))).find(([t]) => t === name);
+      expect(rechner, `${pfad}: ${name}`).toBeDefined();
+      expect(rechner![2], `${pfad}: aria-current of ${name}`).toBeUndefined();
+    }
+  });
+});
+
+describe('menu button and language switcher in the header', () => {
+  it.each([
+    ['', 'Menü', 'Hauptnavigation', 'Sprache'],
+    ['en/', 'Menu', 'Main navigation', 'Language'],
+  ])(
+    'on /%s: a button "%s", closed, that controls the navigation "%s"; the switcher "%s" after it',
+    async (pfad, name, nav, wahl) => {
+      const html = kopf(await seite(pfad));
+      const knoepfe = tags(html, 'button');
+      expect(knoepfe).toHaveLength(1);
+      const [knopf] = knoepfe;
+      expect(knopf).toEqual(
+        expect.objectContaining({ type: 'button', 'aria-expanded': 'false', 'aria-controls': 'hauptmenue' }),
+      );
+      expect(text(teil(html, /<button\b/, 'button'))).toBe(name);
+      const navs = tags(html, 'nav');
+      expect(navs.filter((n) => n.id === knopf['aria-controls']).map((n) => n['aria-label'])).toEqual([nav]);
+      // The button stands before the navigation it opens, the switcher after it (at the right end of the row).
+      const knopfStelle = html.indexOf('<button');
+      const navStelle = html.indexOf('id="hauptmenue"');
+      const wahlStelle = html.indexOf(`aria-label="${wahl}"`);
+      expect(knopfStelle).toBeGreaterThan(-1);
+      expect(navStelle).toBeGreaterThan(knopfStelle);
+      expect(wahlStelle).toBeGreaterThan(navStelle);
+    },
+  );
+});
+
+describe('script in <head> that marks the page before it is drawn', () => {
+  it('is the first script of the head, a classic blocking one from the site itself, so it runs before the body', async () => {
+    const html = await seite('');
+    const head = teil(html, /<head\b/, 'head');
+    const skripte = tags(head, 'script');
+    expect(skripte.length).toBeGreaterThan(0);
+    const [erstes] = skripte;
+    // No module, no async, no defer: those would run only after the first frame.
+    expect(Object.keys(erstes).sort()).toEqual(['src']);
+    expect(erstes.src).toMatch(/^\/(?!\/)[^?#]*mit-skript[^/]*\.js$/);
+    // Not inline: the Content-Security-Policy allows scripts from the site itself only.
+    expect(head).toMatch(/<script src="[^"]+"><\/script>/);
+    expect(html.indexOf('<body')).toBeGreaterThan(html.indexOf(erstes.src));
+  });
+});
+
+describe('footer', () => {
+  it.each([
+    ['', 'de', 'Weitere Seiten'],
+    ['en/', 'en', 'More pages'],
+  ] as const)(
+    'on /%s links the calculators and the page about me before the legal pages',
+    async (pfad, sprache, name) => {
+      const html = await seite(pfad);
+      const fuss = teil(html, /<footer\b/, 'footer');
+      expect(tags(fuss, 'nav').map((n) => n['aria-label'])).toEqual([name]);
+      expect(links(fuss)).toEqual(FUSS[sprache].map(([t, p]) => [t, url(p), undefined]));
+    },
+  );
+});

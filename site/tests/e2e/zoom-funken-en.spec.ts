@@ -5,9 +5,9 @@
 // or renaming tests, estimate the shards again (playwright.config.ts says how).
 // They set the width and the type size themselves and measure only layout, so they run in one project
 // (projekte.ts, guarded by projekt-gleich.spec.ts), desktop-dunkel like the other checks of the English start page.
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { DESKTOP_GROSS } from './hero-breiten';
-import { breitMitKnopf, englisch, englischerKnopf, fliegen, grossUndBreit, ZIELE_DESKTOP } from './hero-funken';
+import { ab64, breitMitKnopf, englisch, englischerKnopf, fliegen, grossUndBreit, ZIELE_DESKTOP } from './hero-funken';
 import { NUR_DESKTOP_DUNKEL } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
 
@@ -16,13 +16,15 @@ for (const v of VERGROESSERUNGEN) {
     for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
       (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
     )) {
-      test(`no visible spark crosses text or the button or is cut off at ${breite} px width (${bewegung})`, async ({
+      test(`${ab64(breite, v) ? `the sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, and ` : ''}no visible spark crosses text or the button or is cut off at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
         await englisch(page, bewegung, breite, v);
         await englischerKnopf(page);
         await grossUndBreit(page);
-        breitMitKnopf(await fliegen(page, ZIELE_DESKTOP, info));
+        const flug = await fliegen(page, ZIELE_DESKTOP, info);
+        expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(ab64(breite, v));
+        breitMitKnopf(flug, `${breite} px (${bewegung}); `);
       });
     }
   });

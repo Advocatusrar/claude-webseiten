@@ -44,6 +44,8 @@ type Fassung = {
   breitestesWort: string;
   /** The children of the hero text block, top to bottom. */
   kinder: string[];
+  /** The words of the heading per line from 64rem: one part per line. */
+  teile: string[][];
   /** Voice of the hero text: no polite or plural address, the operator speaks as I, the reader is addressed. */
   stimme: { fremd: RegExp; ich: RegExp; leser: RegExp };
 };
@@ -62,6 +64,7 @@ const DEUTSCH: Fassung = {
   kicker: /Unabhängig\.\s*Ohne\s+Werbung\.\s*Mit\s+Quellen\./i,
   breitestesWort: 'vergleichen,',
   kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
+  teile: [['Feuerstahl'], ['vergleichen,'], ['auswählen,'], ['verbessern']],
   stimme: {
     fremd: /(?<![\p{L}])(?:Sie|Ihnen|Ihr|Ihre[mnrs]?)(?![\p{L}])/u,
     ich: /(?<![\p{L}])Ich(?![\p{L}])/u,
@@ -84,6 +87,7 @@ const ENGLISCH: Fassung = {
   kicker: /Independent\.\s*No\s+advertising\.\s*With\s+sources\./i,
   breitestesWort: 'compare,',
   kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
+  teile: [['Ferro', 'rods:'], ['compare,'], ['choose,'], ['improve']],
   stimme: {
     fremd: /(?<![\p{L}])(?:we|us|our|ours|ourselves)(?![\p{L}])/iu,
     ich: /(?<![\p{L}])I(?![\p{L}])/u,
@@ -1186,7 +1190,11 @@ for (const f of FASSUNGEN) {
     )) {
       const name =
         bewegung === 'no-preference' ? `${breite} px width` : `${breite} px width with prefers-reduced-motion: reduce`;
-      test(`text block and graphic sit as before at ${name}`, async ({ page }) => {
+      // From 64rem (1024 px) the heading stands one part per line and the sparks start at the end of its first part.
+      const ab64 = breite >= 1024;
+      test(`${ab64 ? 'the heading stands one part per line at its usual size, the frame of the sparks starts at the end of the first part above the subheading, and the text block sits as before' : 'text block and graphic sit as before'} at ${name}`, async ({
+        page,
+      }) => {
         await page.emulateMedia({ reducedMotion: bewegung });
         await startseite(page, f, breite);
         expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(
@@ -1201,7 +1209,34 @@ for (const f of FASSUNGEN) {
           const inhalt = [...hero.querySelectorAll('.hero-inhalt > *')].map(
             (el) => el.getBoundingClientRect().toJSON() as DOMRect,
           );
+          // Words of the heading per line (glyph boxes, grouped by their top).
+          const h1 = hero.querySelector('h1')!;
+          const woerter: { wort: string; oben: number }[] = [];
+          const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+          for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+            for (const wort of knoten.data.matchAll(/\S+/g)) {
+              const bereich = document.createRange();
+              bereich.setStart(knoten, wort.index);
+              bereich.setEnd(knoten, wort.index + wort[0].length);
+              const r = bereich.getBoundingClientRect();
+              if (r.width > 0) woerter.push({ wort: wort[0], oben: r.top });
+            }
+          }
+          const zeilen: { oben: number; woerter: string[] }[] = [];
+          for (const w of woerter) {
+            const z = zeilen.find((z) => Math.abs(z.oben - w.oben) < 2);
+            if (z) z.woerter.push(w.wort);
+            else zeilen.push({ oben: w.oben, woerter: [w.wort] });
+          }
+          const rahmen = svg.closest('.hero-funken-rahmen') ?? svg;
           return {
+            ab64: matchMedia('(min-width: 64rem)').matches,
+            viewport: window.innerWidth,
+            schrift: parseFloat(getComputedStyle(h1).fontSize),
+            zeilen: zeilen.sort((a, b) => a.oben - b.oben).map((z) => z.woerter),
+            quelle: (h1.querySelector('.hero-funken-quelle')?.getBoundingClientRect().toJSON() ?? null) as DOMRect,
+            rahmen: rahmen.getBoundingClientRect().toJSON() as DOMRect,
+            rahmenPosition: getComputedStyle(rahmen).position,
             hero: h.toJSON() as DOMRect,
             schraege,
             grafik: {
@@ -1219,8 +1254,29 @@ for (const f of FASSUNGEN) {
         // The graphic is a picture behind the text, not in the text flow (on small screens it sits beside the last word).
         expect([lage.grafik.position, lage.grafik.z, lage.grafik.float]).toEqual(['absolute', '-1', 'none']);
         expect(lage.grafik.box.width, text).toBeGreaterThan(0);
-        // Its bottom sits on the slanted edge of the hero (padding-bottom minus padding-top is the slant).
-        expect(lage.grafik.box.bottom, text).toBeCloseTo(lage.hero.bottom - lage.schraege, 0);
+        expect(lage.ab64, 'layout from 64rem').toBe(ab64);
+        if (ab64) {
+          // One part per line, at the size of the heading as before (clamp(2.4rem, 1.2rem + 5.5vw, 5.25rem)).
+          expect(lage.zeilen, `lines of the heading; ${text}`).toEqual(f.teile);
+          const rem = 16;
+          const soll = Math.min(Math.max(2.4 * rem, 1.2 * rem + 0.055 * lage.viewport), 5.25 * rem);
+          expect(lage.schrift, `font size of the heading; ${text}`).toBeCloseTo(soll, 1);
+          // The frame of the sparks starts at the end of the first part (at most half an em before it) and ends above
+          // the subheading and inside the hero.
+          expect(lage.quelle, 'first part of the heading (.hero-funken-quelle)').not.toBeNull();
+          const r = lage.rahmen;
+          expect(lage.rahmenPosition, 'frame of the sparks').toBe('absolute');
+          expect(r.left, `frame starts at the end of the first part; ${text}`).toBeGreaterThanOrEqual(
+            lage.quelle.right - 0.5 * lage.schrift,
+          );
+          expect(r.left, `frame starts at the end of the first part; ${text}`).toBeLessThanOrEqual(lage.quelle.right);
+          expect(r.bottom, `frame above the subheading; ${text}`).toBeLessThanOrEqual(lage.inhalt[1].top);
+          expect(r.right, `frame inside the hero; ${text}`).toBeLessThanOrEqual(lage.hero.right);
+          expect(r.width, `frame of the sparks; ${text}`).toBeGreaterThan(0);
+        } else {
+          // Its bottom sits on the slanted edge of the hero (padding-bottom minus padding-top is the slant).
+          expect(lage.grafik.box.bottom, text).toBeCloseTo(lage.hero.bottom - lage.schraege, 0);
+        }
         // The text block keeps its order and stays inside the hero, above the slant, from the same left edge.
         expect(lage.inhalt, text).toHaveLength(f.kinder.length);
         for (const [i, k] of lage.inhalt.entries()) {
