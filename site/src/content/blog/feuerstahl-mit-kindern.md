@@ -22,6 +22,10 @@ faq:
     antwort: "Den Notruf 112. Wie du bis zum Eintreffen der Hilfe handelst, lernst du in einem Erste-Hilfe-Kurs oder liest es vorab bei einer Hilfsorganisation nach."
   - frage: "Gibt es schon Testergebnisse zu Kinder-Feuerstählen?"
     antwort: "Noch nicht. Die Ergebnisse veröffentliche ich auf der Seite Vergleichstest. Bis dahin sind alle Produktangaben ungeprüfte Herstellerangaben."
+titelbild:
+  bild: ../../assets/bilder/feuerschale.jpg
+  alt: "In einer Feuerschale brennen Äste und kleine Holzstücke mit hellen Flammen, dahinter steigt Rauch vor dunklem Hintergrund auf."
+  quelle: "Pexels, Pexels-Lizenz"
 draft: false
 ---
 
