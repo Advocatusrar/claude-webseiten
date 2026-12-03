@@ -17,13 +17,23 @@
 // "Datenverarbeitungsvereinbarung", have to break at 320 px with large type, and hyphenation depends on dictionaries the
 // test browser may not have. The controls are checked for that by the targeted specs.
 //
+// Both start pages also at twice the normal size (VERDOPPELUNGEN) at STARTSEITEN_DOPPELT.breiten (320 px), with the
+// same checks. Reported bug: "Noch keine Artikel" in the target group cards did not wrap and the page scrolled sideways.
+//
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks every page at these widths and type sizes for the same layout in both.
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { htmlSeiten, test } from './crawl';
 import { ohneBasisPfad, spracheAusPfad } from './hilfen';
 import { SCHMAL_GROSS } from './projekte';
-import { BREITEN_ALLE_SEITEN, laden, SCHRIFTEN } from './schriftgroesse';
+import {
+  BREITEN_ALLE_SEITEN,
+  laden,
+  SCHRIFTEN,
+  STARTSEITEN_DOPPELT,
+  VERDOPPELUNGEN,
+  type Vergroesserung,
+} from './schriftgroesse';
 import { ALLE_SEITEN, TABELLEN_SEITEN } from './seitenliste';
 import { seitenlage } from './ueberlauf';
 
@@ -78,37 +88,55 @@ test(
   },
 );
 
+/** One page load per width with the checks of every page: no sideways scrolling, nothing outside, nothing cut off. */
+async function pruefen(
+  page: Page,
+  seite: { pfad: string; status: number },
+  schrift: Vergroesserung,
+  breiten: readonly number[],
+) {
+  for (const breite of breiten) {
+    const wo = `/${seite.pfad} at ${breite} px with ${schrift.name}`;
+    await test.step(`${breite} px width`, async () => {
+      await laden(page, schrift, { pfad: seite.pfad, breite, status: seite.status });
+      const l = await page.evaluate(seitenlage, {});
+
+      // Control: the viewport has the width and the type the size of this case, and the walk reached the page.
+      expect(l.viewport, `${wo}: viewport width`).toBe(breite);
+      expect(l.wurzel, `${wo}: root font size`).toBe(schrift.wurzel);
+      expect(l.elemente, `${wo}: visible elements measured`).toBeGreaterThan(20);
+      expect(l.texte, `${wo}: text nodes measured`).toBeGreaterThan(10);
+
+      expect.soft(l.scrollWidth - l.viewport, `${wo}: horizontal overflow of the page in px`).toBe(0);
+      expect.soft(l.ausserhalb, `${wo}: visible elements and characters outside the viewport`).toEqual([]);
+      expect.soft(l.abgeschnitten, `${wo}: text cut off by an ancestor with overflow hidden or clip`).toEqual([]);
+      expect
+        .soft(
+          l.scrollbereiche
+            .filter((s) => s.ueberstand > 0 && !s.fokussierbar)
+            .map((s) => `${s.name}: scrolls ${s.ueberstand} px`),
+          `${wo}: horizontal scroll areas that scroll but take no keyboard focus`,
+        )
+        .toEqual([]);
+    });
+  }
+}
+
 for (const seite of ALLE_SEITEN) {
   test.describe(`/${seite.pfad}`, SCHMAL_GROSS, () => {
     for (const schrift of SCHRIFTEN) {
       test(`with ${schrift.name}: no sideways scrolling, nothing outside the viewport, no text cut off at ${BREITEN_ALLE_SEITEN.join(' and ')} px width`, async ({
         page,
       }) => {
-        for (const breite of BREITEN_ALLE_SEITEN) {
-          const wo = `/${seite.pfad} at ${breite} px with ${schrift.name}`;
-          await test.step(`${breite} px width`, async () => {
-            await laden(page, schrift, { pfad: seite.pfad, breite, status: seite.status });
-            const l = await page.evaluate(seitenlage, {});
-
-            // Control: the viewport has the width and the type the size of this case, and the walk reached the page.
-            expect(l.viewport, `${wo}: viewport width`).toBe(breite);
-            expect(l.wurzel, `${wo}: root font size`).toBe(schrift.wurzel);
-            expect(l.elemente, `${wo}: visible elements measured`).toBeGreaterThan(20);
-            expect(l.texte, `${wo}: text nodes measured`).toBeGreaterThan(10);
-
-            expect.soft(l.scrollWidth - l.viewport, `${wo}: horizontal overflow of the page in px`).toBe(0);
-            expect.soft(l.ausserhalb, `${wo}: visible elements and characters outside the viewport`).toEqual([]);
-            expect.soft(l.abgeschnitten, `${wo}: text cut off by an ancestor with overflow hidden or clip`).toEqual([]);
-            expect
-              .soft(
-                l.scrollbereiche
-                  .filter((s) => s.ueberstand > 0 && !s.fokussierbar)
-                  .map((s) => `${s.name}: scrolls ${s.ueberstand} px`),
-                `${wo}: horizontal scroll areas that scroll but take no keyboard focus`,
-              )
-              .toEqual([]);
-          });
-        }
+        await pruefen(page, seite, schrift, BREITEN_ALLE_SEITEN);
+      });
+    }
+    if (!(STARTSEITEN_DOPPELT.seiten as readonly string[]).includes(seite.pfad)) return;
+    for (const schrift of VERDOPPELUNGEN) {
+      test(`with ${schrift.name}: no sideways scrolling, nothing outside the viewport, no text cut off at ${STARTSEITEN_DOPPELT.breiten.join(' and ')} px width`, async ({
+        page,
+      }) => {
+        await pruefen(page, seite, schrift, STARTSEITEN_DOPPELT.breiten);
       });
     }
   });
