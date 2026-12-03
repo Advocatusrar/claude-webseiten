@@ -1,11 +1,9 @@
 ---
-# ENTWURF: draft bleibt true, bis unter quellen mindestens eine echte, geöffnete Quelle steht.
-# Die Faktenprüfung vom 2026-10-22 konnte keine Quelle öffnen (kein Netzzugang), deshalb
-# ist der Eintrag unter quellen ein Platzhalter wie in _vorlage.md. Vor dem Veröffentlichen:
-# Platzhalter ersetzen, die allgemeinen Aussagen im Text gegen diese Quelle prüfen,
-# stand anpassen und erst dann draft auf false setzen.
-title: "Striker kaufen: Worauf du achten solltest"
-description: "Ein guter Striker hat eine scharfe, saubere Kante, liegt auch mit Handschuhen sicher in der Hand und bleibt mit deinem Feuerstahl verbunden."
+# ENTWURF: draft bleibt true, bis der Betreiber Plausibilität und SEO geprüft hat.
+# Der Wildo-Katalog wurde am 2026-12-03 geöffnet und steht unter quellen. Die Seiten von Sharpal
+# und Forest Fundamentals blockieren automatischen Abruf und sind deshalb noch nicht als Quelle eingetragen.
+title: "Was gibt es beim Striker zu beachten?"
+description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2026-10-22
 stand: 2026-12-03
 autor: "Andreas Bauer"
@@ -13,67 +11,32 @@ themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
 testbasiert: true
 quellen:
-  - titel: "[Platzhalter: Quelle fehlt, Faktenprüfung ausstehend]"
-    url: "https://example.org/quelle-ersetzen"
-    abgerufen: 2099-12-31
+  - titel: "Wildo Catalog 2023, S. 15: Fire-Flash® Pro"
+    url: "https://www.wildo.se/wp-content/uploads/2023/01/Wildo_Catalog_2023.pdf#page=15"
+    abgerufen: 2026-12-03
 faq:
-  - frage: "Was ist ein Striker?"
-    antwort: "Ein Striker ist der Schaber, mit dem du über den Feuerstahl, also den Ferrocerium-Stab, ziehst. Seine Kante schabt feine Teilchen vom Stab ab, die als Funken fliegen."
-  - frage: "Kann ich statt eines Strikers den Messerrücken nehmen?"
-    antwort: "Das hängt vom Messer ab: Manche Messerrücken haben eine scharfe Kante, andere sind abgerundet. Probier es zu Hause aus, bevor du draußen darauf angewiesen bist, und achte darauf, wohin die Schneide zeigt."
-  - frage: "Wie lange hält ein Striker?"
-    antwort: "Eine belastbare Zahl dazu habe ich bisher nicht gefunden. Nennt ein Hersteller eine Zahl von Zügen, prüfe, ob sie für den Stab oder für den Striker gilt."
   - frage: "Brauchen Linkshänder einen besonderen Striker?"
     antwort: "Achte vor allem auf die Kanten. Ein Striker mit zwei oder vier scharfen Kanten lässt sich nach meiner Auswertung mit beiden Händen nutzen, das gilt für sieben von elf Strikern, die ich gemessen habe."
-  - frage: "Welcher Striker ist der beste?"
-    antwort: "Das kann ich noch nicht sagen, weil es noch keine Ergebnisse aus meinen eigenen Tests gibt. Sobald es welche gibt, stehen sie auf der Seite Vergleichstest."
 draft: true
 ---
 
-## Kurz gesagt
+Die Macht des Strikers möge mit dir sein =)
 
-- Ein Striker ist der Schaber, mit dem du über den Feuerstahl ziehst. Entscheidend ist seine Kante: Sie muss scharf und sauber sein, damit sie Material vom Stab abschabt.
-- Der zweite Punkt ist der Griff. Du ziehst mit Druck, also muss der Striker sicher in der Hand liegen, auch mit Handschuhen und nassen Fingern.
-- Ein kleiner Striker geht schnell verloren. Eine Schnur zum Stab oder eine auffällige Farbe helfen.
-- Für Linkshänder lohnt ein Blick auf die Grafik: Ein Striker mit zwei oder vier scharfen Kanten lässt sich nach meiner Auswertung mit beiden Händen nutzen.
-- Wie lange ein Striker hält, dazu habe ich keine belastbare Zahl gefunden. Eigene Tests folgen.
+Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt über 100 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
 
-## Was ist ein Striker, und was ist er nicht?
+Was ist also wichtiger, der Striker oder der Ferrocerium-Stab? Nach meinen Erfahrungen aus den Kursen und meinen Vergleichen verschiedener Feuerstahlsets achte ich zuerst auf den Striker. Mit einem passenden Schaber spielt die Wahl des Mischmetallstabs für die Funkenbildung meist eine geringere Rolle. Beim Sharpal 129N habe ich allerdings gemerkt, dass seine harte Kante nicht mit jedem Stab gleich gut funktioniert.
 
-Auf dieser Website meint „Feuerstahl“ immer den Ferrocerium-Stab. Der Striker ist sein Gegenstück: ein Schaber mit einer harten, scharfen Kante. Ziehst du ihn mit Druck über den Stab, schabt er feine Teilchen ab, die als Funken in Zugrichtung fliegen. Mit diesen Funken entzündest du Zunder.
+## Worauf solltest du bei der Auswahl deines Strikers achten?
 
-Nicht gemeint ist das klassische Feuerschlagen mit Feuerstein und Schlagstahl. Das ist eine andere Technik mit anderem Werkzeug, und um sie geht es in diesem Artikel nicht. Weil beides im Handel manchmal „Feuerstahl“ heißt, lohnt sich ein genauer Blick in die Produktbeschreibung: Ist ein Stab gemeint oder ein Schlagstahl?
+Zuerst schaue ich mir die Schabkante an. Ihr Material muss härter sein als der Mischmetallstab. Die Kante selbst muss scharfkantig sein und lange scharf bleiben. Das kann eine 90°-Kante sein, wie du sie an bestimmten Outdoormessern findest, oder ein ausgeprägter Grat an der Kante eines Metallplättchens. Besteht der Striker aus Stahl, sollte sich dieser härten lassen.
 
-Wie du den passenden Stab findest, steht im Artikel [Feuerstahl kaufen: Worauf du achten solltest](../feuerstahl-worauf-achten/). Hier geht es nur um das Werkzeug, mit dem du über den Stab ziehst.
+Neben der Kante kommt es darauf an, wie gut du den Striker halten kannst. Bei der Auswahl achte ich auf folgende Punkte:
 
-## Welche Arten von Strikern gibt es?
-
-Im Handel begegnen dir vor allem diese Formen:
-
-- **Einzelner Striker:** ein flaches Stück Metall mit einer Arbeitskante, mit oder ohne Loch für eine Schnur.
-- **Striker mit Griff:** Die Kante sitzt in einem Griff, den du mit der ganzen Hand umfassen kannst.
-- **Striker im Set:** Stab und Striker werden zusammen verkauft und sind oft mit einer Schnur verbunden.
-- **Mehrzweckwerkzeug:** Eine Kante an einem Werkzeug, das noch andere Aufgaben hat, ist als Striker gedacht.
-- **Messerrücken:** Manche nutzen den Rücken ihres Messers und verzichten auf einen eigenen Striker.
-
-Welche Form zu dir passt, hängt davon ab, was du vorhast. Wer jedes Gramm zählt, schaut anders auf einen Striker als jemand, der im Winter mit dicken Handschuhen Feuer machen will.
-
-## Worauf kommt es beim Striker an?
-
-Die folgende Tabelle fasst die Punkte zusammen, die du vor dem Kauf prüfen kannst. Sie beruht auf der Funktionsweise eines Strikers, nicht auf Messwerten. Eigene Messungen habe ich noch nicht.
-
-| Eigenschaft | Worauf achten | Warum |
-| --- | --- | --- |
-| Kante | Scharf und sauber, ohne Rundung, Kerben oder Ausbrüche | Die Kante muss Material vom Stab abschaben. Eine stumpfe oder runde Kante gleitet eher darüber. |
-| Material | Was der Hersteller zu Stahl, Härte und Rostschutz angibt | Davon hängt ab, wie die Kante sich im Gebrauch hält. Solche Angaben sind Herstellerangaben und nicht von mir geprüft. |
-| Griff | Fester Halt, auch mit Handschuhen und nassen Händen | Du ziehst mit Druck. Rutscht der Striker weg, verlierst du die Kontrolle über Kante und Funken. |
-| Größe | Groß genug, dass deine Finger nicht dicht an der Kante liegen | Je kleiner der Striker, desto näher arbeiten deine Finger an Kante und Stab. |
-| Wiederfinden | Auffällige Farbe oder eine Öse für eine Schnur | Ein kleines Metallteil verschwindet schnell in Laub, Moos oder Schnee. |
-| Verbindung | Öse oder Bohrung, die zur Schnur deines Stabs passt | So bleiben Striker und Stab zusammen und du suchst nicht nach dem einen Teil, wenn du das andere in der Hand hast. |
-| Händigkeit | In der Hand ausprobieren, mit der du ziehst | Ob Linkshänder eine andere Form brauchen, ist nicht belegt. Geformte Griffe können trotzdem für eine Hand gedacht sein. |
-| Zusatzformen | Haken, Zacken oder Spitzen am Striker | Sie können beim kräftigen Zug in die Hand drücken. Außerdem muss klar sein, welche Kante zum Funken gedacht ist. |
-
-Lies Herstellerangaben immer als das, was sie sind: Aussagen des Herstellers. Wenn dort steht, ein Striker sei besonders langlebig oder funke besonders gut, ist das laut Hersteller so. Ob es stimmt, zeigt erst ein Test.
+- Kantenlänge. Die scharfe Kante ist für mich idealerweise 2 bis 6 cm lang.
+- Anzahl der Kanten. Zwei nutzbare scharfe Kanten finde ich ein sinnvolles Minimum. So können Links- und Rechtshänder den Striker benutzen.
+- Stabilität. Ein dickeres Metallplättchen gibt bei Druck weniger nach.
+- Grifflänge. Mit einem längeren Griff lässt sich leichter ausreichend Kraft aufbringen. Eine kurze Grifffläche erschwert die Handhabung, besonders mit Handschuhen.
+- Lanyard-Loch. Durch das Loch lässt sich der Striker mit einer Schnur am Feuerstahl befestigen.
 
 ## Was zeigen meine Messungen an elf Strikern?
 
@@ -109,75 +72,52 @@ Drei Dinge fallen auf:
 - Viele Kanten heißt nicht lange Kanten. Der Exotac polySTRIKER XL hat vier Kanten mit je 0,8 cm, der Lebe die Wildnis XXL vier mit je 9,0 cm. Ob kurze Kanten leicht zu treffen sind, etwa für Kinder, zeigt erst ein Praxistest.
 - Der nutzbare Griff reicht von 3,0 cm bis 9,0 cm. Alle Griffmaße habe ich mit dem Maßstab gemessen. Bei Modellen ohne Griff habe ich mich an der Grenze der Schmauchspuren auf dem Metall orientiert.
 
+## Was unterscheidet einen guten Striker von einem schlechten?
+
+Ein guter Striker ist für mich vielseitig einsetzbar. Mit seiner harten Kante kann ich Funken erzeugen. Ich möchte damit aber auch die Oberfläche von Birkenrinde aufrauen oder Kienspan-Späne von einem Holzstück abschaben können.
+
+Beim Aufrauen der Birkenrinde zeigt sich der Unterschied besonders deutlich. Dafür brauche ich eine lange, gerade Kante. Viele Striker mit Griff sind länglich und schmal. Steht der Griff seitlich über, komme ich mit der langen Kante schlecht an die Rinde heran. Benutze ich die schmale Kante, konzentriert sich der Druck auf eine kleine Stelle. Das macht den Zunder oft kaputt.
+
+Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine nutzbare Kante, sie wird schnell stumpf, und die Grifffläche ist kurz. Das ist mir bei vielen Multifunktionsstrikern aufgefallen. Es gibt Ausnahmen, aber die meisten haben mich aus diesen Gründen wenig überzeugt.
+
+## Meine drei besten Striker im Vergleich mit einem günstigen Multifunktionsstriker
+
+### Wildo Striker als Allroundtalent
+
+Der Wildo hat zwei lange, scharfe Kanten mit ausreichend Überstand. Damit eignet er sich für Links- und Rechtshänder. Seine Kanten sind weniger hart als die Wolframkarbidkanten des Sharpal. In meinen Vergleichen war der Wildo auch bei sehr weichen Feuerstählen praktisch.
+
+Bei Birkenrinde stört mich der Griff. Er ist breiter als die Schabkanten an den Längsseiten. Dadurch ist es etwas umständlich, die Rinde mit der langen Kante aufzurauen.
+
+### Sharpal 129N als Funkenmonster
+
+Der Sharpal hat etwas kürzere, sehr stabile und scharfe 90°-Kanten aus Wolframkarbid. Die Maßangabe für die Kanten beträgt 2 × 2 cm. Links- und Rechtshänder können den Striker benutzen. Der lange Griff mit Lanyard-Loch ist für mich ein großer Pluspunkt gegenüber den meisten anderen Strikern. Beim Abschaben von Birkenrinde ist der Griff allerdings auch hier im Weg.
+
+Kann die Kante für einen Mischmetallstab zu hart sein? Beim Testen hatte ich bei drei Feuerstählen den Eindruck, dass der Stab für den Sharpal 129N zu weich war. So habe ich es beim Ours Furtif XL, beim Exotac polySTRIKER XL und beim Silent Bushcraft XXXL notiert.
+
+Bei manchen Versuchen mit dem Sharpal löste sich nur ein einzelner länglicher Span, der glühte. Bei welchem Stab das jeweils passiert ist, habe ich in meiner Messreihe nicht festgehalten.
+
+### Forest Fundamentals Striker zum Schaben von Zunder
+
+Der Forest Fundamentals ist deutlich stabiler als die üblichen Multitoolstriker. Er hat zwei längere Kanten, die Links- und Rechtshänder nutzen können.
+
+Zum Schaben von Zunder gefällt er mir besonders gut. Seine lange, gerade Fläche liegt frei. Beim Aufrauen von Birkenrinde kommt mir dadurch kein überstehender Griff in die Quere.
+
+### Der günstige Multifunktionsstriker
+
+Einen Vorteil hat auch der günstige Multifunktionsstriker. Seine lange Kante ohne Griff eignet sich gut zum Aufrauen von Zunder wie Birkenrinde und Kienspan.
+
+Bei der Funkenerzeugung zeigt sich, warum mit so einem Modell wahrscheinlich der eine oder andere Bushcrafter wieder zum Feuerzeug greift. Das Blech ist nach meiner Einschätzung zu weich und lässt sich nicht härten. Die einzige scharfe Kante steht nur wenig über und wird schnell stumpf. Dazu kommen aus meiner Sicht zu viele Auskerbungen und unnötige Zusatzfunktionen.
+
+Für Anfänger finde ich dieses Modell unbrauchbar. Man muss die einzige scharfe Kante in einem flachen Winkel halten, während die kurze Grifffläche wenig Halt bietet. Wenn die Kante dann auch noch stumpf wird, braucht man deutlich mehr Kraft.
+
 ## Passt jeder Striker zu jedem Stab?
 
 Nicht unbedingt. In meiner Messreihe vom 23. November 2026 habe ich den Sharpal 129N, einen Striker mit Kanten aus Wolframkarbid, an zwölf Stäben benutzt und notiert, wie Stab und Striker zusammenpassen. Die Stäbe von Light My Fire Army und Wildo Fire-Flash Pro Large waren hart genug für ihn. Die Stäbe von Ours Furtif XL, Exotac polySTRIKER XL und Silent Bushcraft XXXL waren mir für ihn zu weich: Es gab große Späne, viel Abtrag und wenige Funken. Die Stäbe von Lebe die Wildnis XXL und Newaner XXL waren weich, ließen sich mit ihm aber nutzen.
 
 Das ist meine Einschätzung beim Benutzen, keine Härtemessung mit einem Messgerät, und den Abtrag habe ich nicht gewogen. Für dich heißt das: Kaufst du einen sehr harten Striker einzeln dazu, probier ihn mit deinem Stab aus, bevor du dich draußen darauf verlässt.
 
-## Messerrücken oder eigener Striker?
+## Brauchen Anfänger einen anderen Striker als Geübte?
 
-Mit dem Messerrücken sparst du ein Teil. Ob das funktioniert, hängt vom Messer ab. Manche Messerrücken haben eine scharfe Kante, andere sind abgerundet. Probier es zu Hause aus, bevor du draußen darauf angewiesen bist.
+Anfängern würde ich einen Striker empfehlen, mit dem sie zuverlässig Funken erzeugen können, etwa eines der drei oben vorgestellten Modelle. Dabei achte ich darauf, wie lang die nutzbare Kante ist und wie lange sie scharf bleibt.
 
-Bedenke dabei: Du hältst eine offene Klinge und arbeitest mit Druck. Achte darauf, wohin die Schneide zeigt, und zieh langsam und kontrolliert. Wenn du abrutschst, ist die Schneide nicht weit von deiner Hand.
-
-Ein eigener Striker ist ein Teil mehr, das du tragen und nicht verlieren darfst. Dafür brauchst du kein Messer, um Feuer zu machen. Das ist zum Beispiel praktisch, wenn Kinder den Funken schlagen sollen oder wenn dein Messer gerade für etwas anderes gebraucht wird.
-
-## Wie hältst du den Striker?
-
-Es gibt zwei Haltungen, die du ausprobieren kannst:
-
-1. Du hältst den Stab ruhig und ziehst den Striker über ihn, vom Körper weg.
-2. Du hältst den Striker ruhig über dem Zunder und ziehst den Stab an ihm entlang zurück.
-
-Ein guter Striker funktioniert mit beiden Haltungen. Achte beim Ausprobieren darauf, ob du genug Druck aufbauen kannst, ohne dass der Striker in der Hand kippt.
-
-## Wie lange hält ein Striker?
-
-Eine belastbare Zahl dazu habe ich bisher nicht gefunden. Wenn ein Hersteller eine Zahl von Zügen nennt, lies genau nach, ob sie für den Stab oder für den Striker gilt. Solche Zahlen sind Herstellerangaben, die ich nicht geprüft habe.
-
-Merkst du, dass bei gleichem Stab und gleicher Technik weniger Funken kommen, schau dir die Kante an. Ob sich eine Kante nachschärfen lässt und womit, steht im besten Fall in der Anleitung des Herstellers. Eine geprüfte Quelle dazu habe ich noch nicht.
-
-Der [Lebensdauer-Rechner](../../vergleichstest/#rechner) auf der Seite Vergleichstest schätzt, wie lange ein Stab reicht, nicht ein Striker. Seine Werte sind derzeit meine vorläufigen Annahmen und keine Messungen.
-
-## Worauf musst du bei der Sicherheit achten?
-
-- Funken sind heiß und fliegen in Zugrichtung. Zieh vom Körper weg und nie in Richtung anderer Menschen.
-- Halte dein Gesicht aus der Flugbahn der Funken.
-- Die Kante kann scharf sein. Fahr nicht mit dem Finger darüber, und halte die Finger der Hand, die den Stab hält, aus der Bahn des Strikers.
-- Funken können trockenes Gras, Laub und Papier entzünden. Übe nur dort, wo kein ungewollter Brand entstehen kann, und halte Wasser zum Löschen bereit.
-- Ob du an einem Ort Feuer machen darfst, klärst du vorher. Mehr dazu im Artikel [Feuer machen: Regeln und Sicherheit](../feuer-machen-regeln-sicherheit/).
-- Kinder arbeiten nur mit Aufsicht eines Erwachsenen. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Die Werte im Rechner zur Stablänge nach Alter sind meine Annahmen. Eine Quelle, die eine Größe nach Alter belegt, habe ich nicht gefunden.
-
-## Was ist mit Linkshändern?
-
-Ich habe keine belegte Aussage gefunden, ob ein Striker für Linkshänder anders geformt sein muss. Deshalb gebe ich dazu keine Empfehlung, sondern nur einen Rat: Halte den Striker vor dem Kauf, wenn möglich, in der Hand, mit der du ziehst. Hat der Griff Mulden oder eine Daumenauflage, prüfe, ob sie in dieser Hand passen.
-
-Mehr zu dieser Frage im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
-
-## Checkliste vor dem Kauf
-
-- Die Kante ist scharf und sauber, ohne Rundung, Kerben oder Ausbrüche.
-- Es ist klar erkennbar, welche Kante zum Funken gedacht ist.
-- Der Striker liegt fest in der Hand, auch mit Handschuhen.
-- Deine Finger liegen beim Ziehen nicht dicht an der Kante.
-- Haken, Zacken oder Spitzen drücken beim Zug nicht in die Hand.
-- Es gibt eine Öse oder Bohrung, die zur [Verbindung mit deinem Stab](../verbindung-shockcord-worauf-achten/) passt.
-- Farbe oder Befestigung sorgen dafür, dass du den Striker wiederfindest.
-- Du hast die Herstellerangaben zu Material und Pflege gelesen und weißt, dass sie ungeprüft sind.
-- Du hast den Striker in der Hand ausprobiert, mit der du ziehst.
-- Du hast Striker und Stab zusammen zu Hause ausprobiert, bevor du dich draußen darauf verlässt.
-
-## Was ich selbst teste
-
-Ich teste Striker und Feuerstähle selbst. Ergebnisse gibt es noch nicht. Deshalb steht in diesem Artikel keine Bewertung einzelner Produkte. In meinen Tests will ich unter anderem diese Punkte prüfen:
-
-- **Funken:** wie gut ein Striker am selben Stab Funken erzeugt
-- **Handhabung:** wie sicher er in der Hand liegt
-- **Handschuhe:** wie er sich mit Handschuhen bedienen lässt
-- **Nässe:** wie er sich mit nassen Händen und bei nassem Wetter verhält
-- **Züge bis zur Zündung:** wie viele Züge es braucht, bis der Zunder brennt
-- **Linkshänder:** ob er in der linken Hand genauso funktioniert
-- **Kinderhände:** ob Größe und Griff für Kinder passen
-
-Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Bis dahin ersetzt dieser Artikel keinen Test, sondern hilft dir, beim Kauf die richtigen Fragen zu stellen.
+Mit zunehmender Übung weißt du, wo die scharfe Kante sitzt, wie viel Kraft du brauchst und wann du deine Schabtechnik an den Zunder anpassen musst. Bei der Wahl des Strikers macht es für mich deshalb kaum einen Unterschied, ob jemand gerade anfängt oder schon geübt ist. Für die Handhabung fällt aus meiner Sicht die Länge des Feuerstabes stärker ins Gewicht. Für welchen Anwendungszweck die Stablänge eine Rolle spielt, erläutere ich in diesem Artikel. (Verlinkung)
