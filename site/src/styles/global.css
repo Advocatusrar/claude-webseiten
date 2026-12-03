@@ -251,13 +251,121 @@ hr {
   border-bottom: 1px solid var(--border);
 }
 
-.site-header .container {
-  display: flex;
-  flex-wrap: wrap;
+/* Header (SiteHeader.astro): name, main navigation and language switcher. Below 48rem in a grid: the name at the top
+   left, the switcher at the top right beside it, below them the menu button (at the right end) and the navigation it
+   folds (src/lib/menue.ts). Button and folding need the mark `mit-skript` on <html> (src/lib/mit-skript.js, set in
+   <head> before the page is drawn, so nothing jumps while it loads). Without JavaScript there is no button and the
+   navigation is open. */
+.kopf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'marke sprache'
+    'menue menue';
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-2) var(--space-4);
   padding-block: var(--space-3);
+}
+
+.kopf > .site-name {
+  grid-area: marke;
+  justify-self: start;
+}
+
+.kopf > .sprachwahl {
+  grid-area: sprache;
+}
+
+.kopf-menue {
+  grid-area: menue;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.kopf-menue .site-nav {
+  align-self: stretch;
+}
+
+.menue-knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: calc(var(--space-2) - 2px) var(--space-4) calc(var(--space-2) - 2px) var(--space-3);
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 28px;
+  cursor: pointer;
+}
+
+.menue-knopf:hover {
+  background: var(--surface-alt);
+}
+
+.menue-symbol {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.menue-knopf[aria-expanded='true'] .menue-zu,
+.menue-knopf[aria-expanded='false'] .menue-offen {
+  display: none;
+}
+
+/* Without JavaScript (no mark `mit-skript`) there is no button and the navigation stays open. */
+:root:not(.mit-skript) .menue-knopf {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .mit-skript .menue-knopf[aria-expanded='false'] + .site-nav {
+    display: none;
+  }
+}
+
+/* From 48rem one row: the name, the navigation at the right end and, behind a thin line, the switcher. The navigation
+   takes the room between them (flex-basis 0) and wraps its items there; the row itself only wraps if not even the
+   longest item fits beside the name. No menu button: the navigation is always shown. */
+@media (min-width: 48rem) {
+  .kopf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .kopf > .site-name {
+    margin-right: auto;
+  }
+
+  .kopf-menue {
+    flex: 1 1 0;
+    align-items: stretch;
+  }
+
+  .kopf-menue .site-nav ul {
+    justify-content: flex-end;
+  }
+
+  .menue-knopf {
+    display: none;
+  }
+
+  .kopf > .sprachwahl {
+    flex: none;
+    margin-left: auto;
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--border-strong);
+  }
 }
 
 .site-name {
@@ -372,7 +480,7 @@ hr {
    is still broken by overflow-wrap rather than clipped (WCAG 1.4.10). No hyphens: auto, because hyphenation points
    lower the minimum size, and the item would then stay in half a row hyphenated instead of moving to its own row. */
 @media (max-width: 30rem) {
-  .site-header .container {
+  .kopf {
     padding-block: var(--space-2);
     row-gap: var(--space-1);
   }
@@ -397,14 +505,8 @@ hr {
   }
 }
 
-/* Site name and language switcher side by side (only on pages with a counterpart). */
-.kopf-marke {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-}
-
+/* Language switcher (only on pages with a counterpart), placed by the header grid above. Same type size as the items
+   of the main navigation. */
 .sprachwahl ul {
   display: flex;
   list-style: none;
@@ -426,7 +528,6 @@ hr {
   text-align: center;
   color: var(--link);
   font-weight: 600;
-  font-size: 0.95rem;
 }
 
 .sprachwahl a[aria-current] {
@@ -439,13 +540,6 @@ hr {
 @media (forced-colors: active) {
   .sprachwahl a[aria-current] {
     border-bottom: 3px solid CanvasText;
-  }
-}
-
-@media (max-width: 30rem) {
-  .kopf-marke {
-    width: 100%;
-    justify-content: space-between;
   }
 }
 

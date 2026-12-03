@@ -24,6 +24,14 @@ const config = defineConfig({
     breakpoints: [360, 540, 720, 1080, 1440],
     responsiveStyles: false,
   },
+  // Scripts of components are never inlined into the HTML, however small (the menu button, src/lib/menue.ts): the
+  // Content-Security-Policy allows scripts from the site itself only (script-src 'self', no inline scripts). Every
+  // other asset keeps the default limit (undefined: Vite decides as before).
+  vite: {
+    build: {
+      assetsInlineLimit: (/** @type {string} */ datei) => (datei.endsWith('.js') ? false : undefined),
+    },
+  },
   integrations: [
     sitemap({
       // Only indexable HTML pages: no .md/.txt endpoints, no 404 page, no page with

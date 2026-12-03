@@ -33,6 +33,8 @@ import {
   STANDARDSPRACHE,
 } from '../lib/sprache';
 import { UI } from '../lib/ui';
+// Marks the page as one with scripts before it is drawn (folds the menu on small screens, see the file).
+import mitSkript from '../lib/mit-skript.js?url';
 
 interface Props {
   title: string;
@@ -89,6 +91,7 @@ const vorschau: Vorschau = vorschaubild ?? {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline src={mitSkript}></script>
     <title>{seitentitel}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
