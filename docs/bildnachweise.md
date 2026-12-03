@@ -5,7 +5,7 @@ Pexels-Lizenz verlangt keine Namensnennung. Diese Liste hält fest, woher jedes 
 wo es eingebaut ist. Jedes neue Bild kommt hier dazu (Skill `neuer-blogartikel`, Abschnitt
 Titelbild).
 
-Stand: 2. Dezember 2026
+Stand: 3. Dezember 2026
 
 ## Fotos
 
@@ -44,12 +44,14 @@ beiden Zuschnitten sicher zu erkennen ist (Feuer, Funken, Rauch, Asche), nicht T
 
 Tabelle: Logo und Grafiken
 
-| Datei                                          | Motiv                          | Quelle                                            | Einbauort                                                        |
-| ---------------------------------------------- | ------------------------------ | ------------------------------------------------- | ---------------------------------------------------------------- |
-| `site/src/assets/logo-hell.svg`                | Logo „F&S“ (Vektor)            | eigener Entwurf des Betreibers                    | Seitenkopf aller Seiten (de und en), helles Farbschema und Druck |
-| `site/src/assets/logo-dunkel.svg`              | Logo „F&S“, dunkle Fassung     | eigener Entwurf des Betreibers, Farben angepasst  | Seitenkopf im dunklen Farbschema                                 |
-| `site/public/favicon.ico` (16, 32, 48 px)      | Logo                           | aus IMG_1067 verkleinert                          | Favicon                                                          |
-| `site/public/icon-192.png` (192 × 192)         | Logo                           | aus IMG_1067 verkleinert                          | Favicon für hochauflösende Bildschirme                           |
-| `site/public/apple-touch-icon.png` (180 × 180) | Logo auf hellem Grund          | aus IMG_1067 verkleinert                          | Symbol auf dem Home-Bildschirm (iOS)                             |
-| `site/public/og-bild.png` (1200 × 630)         | Logo auf Seitenhintergrund     | aus `logo-hell.svg` und der bisherigen Farbleiste | Standard-Vorschaubild (`og:image`) aller Seiten ohne Titelbild   |
-| `site/public/logo.png` (512 × 512)             | Logo, quadratisch, transparent | aus `logo-hell.svg` gerendert                     | `logo` der `Organization` in den strukturierten Daten            |
+| Datei                                          | Motiv                                                     | Quelle                                                                                                                                               | Einbauort                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `site/src/assets/logo-hell.svg`                | Logo „F&S“ (Vektor)                                       | eigener Entwurf des Betreibers                                                                                                                       | Seitenkopf aller Seiten (de und en), helles Farbschema und Druck                                   |
+| `site/src/assets/logo-dunkel.svg`              | Logo „F&S“, dunkle Fassung                                | eigener Entwurf des Betreibers, Farben angepasst                                                                                                     | Seitenkopf im dunklen Farbschema                                                                   |
+| `site/public/favicon.ico` (16, 32, 48 px)      | Logo                                                      | aus IMG_1067 verkleinert                                                                                                                             | Favicon                                                                                            |
+| `site/public/icon-192.png` (192 × 192)         | Logo                                                      | aus IMG_1067 verkleinert                                                                                                                             | Favicon für hochauflösende Bildschirme                                                             |
+| `site/public/apple-touch-icon.png` (180 × 180) | Logo auf hellem Grund                                     | aus IMG_1067 verkleinert                                                                                                                             | Symbol auf dem Home-Bildschirm (iOS)                                                               |
+| `site/public/og-bild.png` (1200 × 630)         | Logo auf Seitenhintergrund                                | aus `logo-hell.svg` und der bisherigen Farbleiste                                                                                                    | Standard-Vorschaubild (`og:image`) aller Seiten ohne Titelbild                                     |
+| `site/public/logo.png` (512 × 512)             | Logo, quadratisch, transparent                            | aus `logo-hell.svg` gerendert                                                                                                                        | `logo` der `Organization` in den strukturierten Daten                                              |
+| `site/src/assets/bilder/striker-kanten.svg`    | Balkendiagramm: scharfe Kanten je Striker, Länge je Kante | eigene Grafik, erstellt aus den Messdaten des Betreibers (Notion-Seite „Feuerstahl · Masterdaten: Stäbe, Striker und Schnur“, Datenstand 22.11.2026) | Artikel `striker-worauf-achten` (Entwurf), Abschnitt „Was zeigen meine Messungen an elf Strikern?“ |
+| `site/src/assets/bilder/striker-griff.svg`     | Balkendiagramm: nutzbare Grifflänge je Striker            | eigene Grafik, erstellt aus den Messdaten des Betreibers (Notion-Seite „Feuerstahl · Masterdaten: Stäbe, Striker und Schnur“, Datenstand 22.11.2026) | Artikel `striker-worauf-achten` (Entwurf), Abschnitt „Was zeigen meine Messungen an elf Strikern?“ |

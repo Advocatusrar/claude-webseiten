@@ -75,6 +75,28 @@ Die folgende Tabelle fasst die Punkte zusammen, die du vor dem Kauf prüfen kann
 
 Lies Herstellerangaben immer als das, was sie sind: Aussagen des Herstellers. Wenn dort steht, ein Striker sei besonders langlebig oder funke besonders gut, ist das laut Hersteller so. Ob es stimmt, zeigt erst ein Test.
 
+## Was zeigen meine Messungen an elf Strikern?
+
+![Balkendiagramm: Zahl und Länge der scharfen Kanten an elf Strikern. Sieben haben zwei oder vier Kanten, vier nur eine. Lebe die Wildnis XXL hat vier Kanten mit je 9,0 cm, Exotac polySTRIKER XL vier mit je 0,8 cm. Alle Werte stehen in der Tabelle unter den Grafiken.](../../assets/bilder/striker-kanten.svg)
+
+![Balkendiagramm: nutzbare Grifflänge an elf Strikern, von 3,0 cm beim Light My Fire Army bis 9,0 cm beim Sharpal 129N. Alle Werte stehen in der Tabelle unter den Grafiken.](../../assets/bilder/striker-griff.svg)
+
+Tabelle: Kanten und Griff an elf Strikern, eigene Messungen (Datenstand 22. November 2026)
+
+| Striker | Scharfe Kanten | Länge je Kante | Nutzbarer Griff | Hinweis |
+| --- | --- | --- | --- | --- |
+| Lebe die Wildnis XXL | 4 | je 9,0 cm | 5,5 cm | Ein Teil der Kanten liegt im Griffbereich |
+| Wildo Fire-Flash Pro Large | 2 | je 5,0 cm | 4,5 cm | Separater Griff |
+| Forest Fundamentals Beast 8 Zoll | 2 | 1,6 cm und 3,1 cm | 3,5 cm | Zwei unterschiedlich lange Kanten |
+| Bushmen Hardy XL | 2 | je 2,7 cm | 6,5 cm | |
+| Sharpal 129N | 2 | je 2,0 cm | 9,0 cm | Wolframkarbid |
+| Light My Fire Army | 2 | je 1,5 cm | 3,0 cm | |
+| Exotac polySTRIKER XL | 4 | je 0,8 cm | 5,0 cm | Hartmetall, rastet im Griff ein |
+| Ödland XXL 20 cm | 1 | 4,0 cm | 3,5 cm | |
+| Ember Rock XXL | 1 | 2,5 cm | 3,5 cm | |
+| Newaner XXL | 1 | 2,5 cm | 3,5 cm | Kante kaum spürbar |
+| Outdoor Ninja The Legend XXXL | 1 | 2,2 cm | 3,5 cm | Multitool mit Sägezähnen, nur eine Seite scharf |
+
 ## Messerrücken oder eigener Striker?
 
 Mit dem Messerrücken sparst du ein Teil. Ob das funktioniert, hängt vom Messer ab. Manche Messerrücken haben eine scharfe Kante, andere sind abgerundet. Probier es zu Hause aus, bevor du draußen darauf angewiesen bist.

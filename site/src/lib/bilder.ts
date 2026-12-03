@@ -42,8 +42,11 @@ export async function artikelVorschau(bild: ImageMetadata, alt: string, site: UR
   };
 }
 
-/** All photos in src/assets/bilder, by their path from the project root (/src/assets/bilder/x.jpg). */
-const FOTOS = import.meta.glob<ImageMetadata>('/src/assets/bilder/*.{jpg,jpeg,png,webp}', {
+/**
+ * All photos and charts (SVG) in src/assets/bilder, by their path from the project root
+ * (/src/assets/bilder/x.jpg).
+ */
+const FOTOS = import.meta.glob<ImageMetadata>('/src/assets/bilder/*.{jpg,jpeg,png,webp,svg}', {
   eager: true,
   import: 'default',
 });
@@ -66,7 +69,11 @@ export async function markdownBildAdressen(body: string, site: URL | undefined):
     const pfad = m[2];
     if (adressen[pfad]) continue;
     const bild = fotoAusArtikel(pfad);
-    const gebaut = await getImage({ src: bild, width: Math.min(bild.width, 1080), format: 'webp', layout: 'none' });
+    // a chart (SVG) stays SVG: as WebP it would lose its dark colours and be drawn with other fonts
+    const gebaut =
+      bild.format === 'svg'
+        ? await getImage({ src: bild, format: 'svg', layout: 'none' })
+        : await getImage({ src: bild, width: Math.min(bild.width, 1080), format: 'webp', layout: 'none' });
     adressen[pfad] = new URL(gebaut.src, site ?? 'http://localhost').href;
   }
   return adressen;
