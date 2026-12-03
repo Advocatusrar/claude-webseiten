@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import ArtikelListe from '../../components/ArtikelListe.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import FeedLink from '../../components/FeedLink.astro';
+import Foto from '../../components/Foto.astro';
+import lagerfeuer from '../../assets/bilder/lagerfeuer-nacht.jpg';
 import { SITE } from '../../site';
 import { alleArtikel, zuletztGeaendert } from '../../lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../lib/labels';
@@ -48,6 +50,13 @@ const jsonLd = [
       Grundlagen, Sicherheit und Tests rund um Feuerstahl, Striker und Verbindung. Jeder Artikel nennt seine Quellen und
       das Datum, an dem ich die Fakten zuletzt geprüft habe.
     </p>
+    <Foto
+      bild={lagerfeuer}
+      alt="Ein Lagerfeuer aus Ästen und Holzscheiten brennt nachts mit hohen Flammen, rechts fliegen Funken in die Dunkelheit."
+      sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
+      oben
+      class="seitenbild"
+    />
     <FeedLink />
     <nav aria-label="Zielgruppen">
       <p class="klein">Nach Zielgruppe filtern:</p>
