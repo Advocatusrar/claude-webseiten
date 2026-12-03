@@ -1660,11 +1660,12 @@ legend {
 /* Wide screens from 64rem: the heading stands one part per line ("Feuerstahl / vergleichen, / auswählen, /
    verbessern", "Ferro rods: / compare, / choose, / improve") at its usual size. It is as narrow as its widest part
    (min-content), and the first part (.hero-funken-quelle) does not break. The room right of it belongs to the sparks.
-   In browsers with anchor positioning they spray from the end of the first part and fall in a wide arc to the lower
-   right, behind the text. Below 64rem, and without anchor positioning, the placements above stay as they were.
+   In browsers with anchor positioning 72 sparks spray from the end of the first part in a jet that widens like a fan and
+   falls to the lower right, behind the text. Below 64rem, and without anchor positioning, the placements above stay as they were.
    - The frame of the sparks (.hero-funken-rahmen) is positioned against the hero: its left edge 0.3em (em of the
-     heading) left of the end of the first part, its top 0.55em above that line, 4.45em tall, so it ends 0.3em above
-     the last line of the heading and well above the subheading (4.17 and 4.37em below the top of the first line). It
+     heading) left of the end of the first part, its top 0.55em above that line, 5.35em tall, so it ends 4.8em below
+     the top of that line: at the height of the subheading (4.35 to 4.96em), above the intro (4.97em at the least).
+     Only the deep sparks b57 to b72 go that low, and only right of the subheading text (see below). It
      reaches to the gutter at the right edge of the hero, at most 12.5em wide: so the arcs take all the free width,
      up to far into the right half of the page, and nothing sticks out (no sideways scrolling). It is a size container,
      so the sparks know its width (cqw), and it clips them.
@@ -1675,14 +1676,29 @@ legend {
      e^(-5)) (keyframes funkenbogen). So the arcs follow the free width and the type size, not the screen alone. A
      spark flies to the right and up, slows down and falls more and more steeply, turned along its path (atan2) and
      shrinking.
-   - The numbers are chosen (scripted, from 8,776 of 24,000 candidates) so that every spark, tail included, stays
-     inside the frame and above the second line until it is 1.15em right of the end of the first part (the lines below
-     end 0.82em right of it at most, in Inter), at frame widths from 5.8 to 12.2em and type from 75 to 126 px. Apex
-     and depth of the 36 arcs are spread evenly; most of them reach the right end of the frame.
+   - The numbers are chosen (scripted, from random candidates) so that every spark, tail included, stays inside the
+     frame, above the second line until it is 1.12em right of the end of the first part (the lines below end 0.90em
+     right of it at most, in DejaVu Sans), clear of the left edge of the frame and above the subheading (4.1em), at
+     frame widths from 5.7 to 12.2em and type from 75 to 126 px. The 56 ordinary arcs are spread evenly over the
+     launch angle (from 28 degrees up to 20 degrees down, measured at 9em frame width) and the depth where they end
+     (0.05 to 4.05em below the start): those launched flat cross far into the right half of the frame, also beside
+     the first line, those launched slightly down fall steeply: together they form the fan. The 16 deep arcs (b57 to
+     b72) end 4.2 to 4.7em below the start, right of 7.8em (the text of the subheading ends at 7.6em at most, in any
+     of the fonts and sizes measured), and are shown from a frame width of 9.2em on. Sparks b37 to b72
+     (.funke-zusatz) exist from 64rem only; below it the picture keeps its 36 sparks.
+   - The sparks come in two bursts: the cycle is 8 s (animation-duration), and the sparks of each burst (every second
+     spark by launch angle) start within 0.45 s of each other, the bursts 4 s apart. A flight takes 4 s or 5.3 s (see
+     funkenbogen), the rest of the cycle the spark is invisible: so there is a short pause between the bursts.
    - Reduced motion: the same arcs as a still picture, each spark at a point of its own arc (--zs, --zt, --zd, --zc:
      S(t), t, S'(t) and the size at that point). */
 .hero-funken-quelle {
   anchor-name: --hero-funken-quelle;
+}
+
+/* The 36 sparks added for the wide jet from 64rem (b37 to b72) exist for that layout only: everywhere else the picture
+   is the one of 36 sparks it always was. */
+.hero-funken .funke-zusatz {
+  display: none;
 }
 
 @media (min-width: 64rem) {
@@ -1710,7 +1726,7 @@ legend {
       left: calc(anchor(--hero-funken-quelle right) - 0.3em);
       right: var(--gutter);
       top: calc(anchor(--hero-funken-quelle top) - 0.55em);
-      height: 4.45em;
+      height: 5.35em;
       max-width: 12.5em;
       container-type: size;
       /* No spark is painted outside the frame (a streak just after the start would reach back over the first part). */
@@ -1739,472 +1755,880 @@ legend {
       transform: translate(0.26em, 0.82em);
     }
 
+    .hero-funken .funke-zusatz {
+      display: inline;
+    }
+
+    /* b57 to b72 fall down to the height of the subheading, right of its text (it ends 7.6em right of the first part at
+       most): only where the frame is at least 9.2em wide. */
+    @container (width < 9.2em) {
+      .hero-funken > g:nth-of-type(n + 57) {
+        opacity: 0;
+      }
+    }
+
     .hero-funken .b1 {
-      --bx: 47.4;
-      --bp: 121.5;
-      --bq: 318;
-      --bs: 0.94;
-      --bd: 3.13s;
-      --bv: -3.01s;
-      --zs: 0.9922;
-      --zt: 0.8471;
-      --zd: 0.0729;
-      --zc: 0.534;
+      --bx: 62.9;
+      --bp: 62.9;
+      --bq: 86.6;
+      --bs: 1.21;
+      --bv: -3.51s;
+      --zs: 0.9855;
+      --zt: 0.7709;
+      --zd: 0.1067;
+      --zc: 0.576;
     }
 
     .hero-funken .b2 {
-      --bx: 98.7;
-      --bp: 209.7;
-      --bq: 352.8;
-      --bs: 1.02;
-      --bd: 2.8s;
-      --bv: -0.54s;
-      --zs: 0.9766;
-      --zt: 0.7012;
-      --zd: 0.1511;
-      --zc: 0.614;
+      --bx: 98.3;
+      --bp: 208.3;
+      --bq: 389.4;
+      --bs: 1.26;
+      --bv: -7.58s;
+      --zs: 0.9231;
+      --zt: 0.4974;
+      --zd: 0.4186;
+      --zc: 0.726;
     }
 
     .hero-funken .b3 {
-      --bx: 54.8;
-      --bp: 172.7;
-      --bq: 500.1;
-      --bs: 1.72;
-      --bd: 2.91s;
-      --bv: -2.13s;
-      --zs: 0.1759;
-      --zt: 0.0384;
-      --zd: 4.1545;
-      --zc: 0.979;
+      --bx: 89;
+      --bp: -43.9;
+      --bq: 83.3;
+      --bs: 1.48;
+      --bv: -3.49s;
+      --zs: 0.9758;
+      --zt: 0.6963;
+      --zd: 0.1549;
+      --zc: 0.617;
     }
 
     .hero-funken .b4 {
-      --bx: 55.3;
-      --bp: 166.1;
-      --bq: 469.9;
-      --bs: 1.63;
-      --bd: 2.42s;
-      --bv: -1.08s;
-      --zs: 0.9546;
-      --zt: 0.5918;
-      --zd: 0.2612;
-      --zc: 0.675;
+      --bx: 43.4;
+      --bp: 272.8;
+      --bq: 514.6;
+      --bs: 1.36;
+      --bv: -7.59s;
+      --zs: 0.2786;
+      --zt: 0.0648;
+      --zd: 3.6411;
+      --zc: 0.964;
     }
 
     .hero-funken .b5 {
-      --bx: 51.3;
-      --bp: 138.3;
-      --bq: 353;
-      --bs: 1.06;
-      --bd: 2.29s;
-      --bv: -1.14s;
-      --zs: 0.0653;
-      --zt: 0.0134;
-      --zd: 4.7074;
-      --zc: 0.993;
+      --bx: 68.1;
+      --bp: -8.2;
+      --bq: 257.3;
+      --bs: 1.18;
+      --bv: -7.32s;
+      --zs: 0.6009;
+      --zt: 0.1817;
+      --zd: 2.0296;
+      --zc: 0.9;
     }
 
     .hero-funken .b6 {
-      --bx: 49.2;
-      --bp: 259.5;
-      --bq: 501.8;
-      --bs: 1.64;
-      --bd: 3.14s;
-      --bv: -0.04s;
-      --zs: 0.5076;
-      --zt: 0.1403;
-      --zd: 2.4957;
-      --zc: 0.923;
+      --bx: 46.3;
+      --bp: -72.4;
+      --bq: 160.8;
+      --bs: 1.26;
+      --bv: -3.36s;
+      --zs: 0.9901;
+      --zt: 0.8206;
+      --zd: 0.0832;
+      --zc: 0.549;
     }
 
     .hero-funken .b7 {
-      --bx: 97.9;
-      --bp: 228.1;
-      --bq: 435.3;
-      --bs: 1.7;
-      --bd: 3.17s;
-      --bv: -0.14s;
-      --zs: 0.3971;
-      --zt: 0.1003;
-      --zd: 3.0486;
-      --zc: 0.945;
+      --bx: 78.4;
+      --bp: 202.8;
+      --bq: 350.5;
+      --bs: 1.14;
+      --bv: -7.52s;
+      --zs: 0.1711;
+      --zt: 0.0373;
+      --zd: 4.1782;
+      --zc: 0.98;
     }
 
     .hero-funken .b8 {
-      --bx: 66.2;
-      --bp: 142.4;
-      --bq: 306.2;
-      --bs: 1.43;
-      --bd: 2.77s;
-      --bv: -2.36s;
-      --zs: 0.8508;
-      --zt: 0.3729;
-      --zd: 0.78;
-      --zc: 0.795;
+      --bx: 83.8;
+      --bp: 173.3;
+      --bq: 288.2;
+      --bs: 1.32;
+      --bv: -3.43s;
+      --zs: 0.198;
+      --zt: 0.0438;
+      --zd: 4.0439;
+      --zc: 0.976;
     }
 
     .hero-funken .b9 {
-      --bx: 99.6;
-      --bp: 219.1;
-      --bq: 455.5;
-      --bs: 1.39;
-      --bd: 2.27s;
-      --bv: -0.23s;
-      --zs: 0.9633;
-      --zt: 0.6282;
-      --zd: 0.2176;
-      --zc: 0.654;
+      --bx: 38.5;
+      --bp: 195.2;
+      --bq: 282.7;
+      --bs: 1.42;
+      --bv: -7.61s;
+      --zs: 0.8994;
+      --zt: 0.4477;
+      --zd: 0.5367;
+      --zc: 0.754;
     }
 
     .hero-funken .b10 {
-      --bx: 87;
-      --bp: 182.1;
-      --bq: 367.7;
-      --bs: 1.08;
-      --bd: 2.57s;
-      --bv: -2.47s;
-      --zs: 0.9705;
-      --zt: 0.6647;
-      --zd: 0.1813;
-      --zc: 0.634;
+      --bx: 43.1;
+      --bp: 231.5;
+      --bq: 392.8;
+      --bs: 1.46;
+      --bv: -3.66s;
+      --zs: 0.9794;
+      --zt: 0.7211;
+      --zd: 0.1368;
+      --zc: 0.603;
     }
 
     .hero-funken .b11 {
-      --bx: 80.6;
-      --bp: 212.5;
-      --bq: 555.1;
-      --bs: 1.22;
-      --bd: 2.97s;
-      --bv: -1.02s;
-      --zs: 0.9441;
-      --zt: 0.5553;
-      --zd: 0.3134;
-      --zc: 0.695;
+      --bx: 57.2;
+      --bp: 258.1;
+      --bq: 514.2;
+      --bs: 1.23;
+      --bv: -7.51s;
+      --zs: 0.6277;
+      --zt: 0.1954;
+      --zd: 1.8953;
+      --zc: 0.893;
     }
 
     .hero-funken .b12 {
-      --bx: 98.6;
-      --bp: 236.4;
-      --bq: 480.4;
-      --bs: 1.04;
-      --bd: 2.25s;
-      --bv: -1.71s;
-      --zs: 0.9816;
-      --zt: 0.7376;
-      --zd: 0.1259;
-      --zc: 0.594;
+      --bx: 84.3;
+      --bp: -56.1;
+      --bq: -74.7;
+      --bs: 1.26;
+      --bv: -7.41s;
+      --zs: 0.9717;
+      --zt: 0.6714;
+      --zd: 0.1754;
+      --zc: 0.631;
     }
 
     .hero-funken .b13 {
-      --bx: 55.2;
-      --bp: 150.4;
-      --bq: 415.4;
-      --bs: 1.65;
-      --bd: 2.49s;
-      --bv: -2.05s;
-      --zs: 0.9316;
-      --zt: 0.5188;
-      --zd: 0.3761;
-      --zc: 0.715;
+      --bx: 92.1;
+      --bp: 248.6;
+      --bq: 414;
+      --bs: 0.97;
+      --bv: -3.35s;
+      --zs: 0.4934;
+      --zt: 0.1347;
+      --zd: 2.5668;
+      --zc: 0.926;
     }
 
     .hero-funken .b14 {
-      --bx: 98.4;
-      --bp: 256.8;
-      --bq: 594.3;
-      --bs: 1.34;
-      --bd: 2.57s;
-      --bv: -1.05s;
-      --zs: 0.8394;
-      --zt: 0.3589;
-      --zd: 0.8369;
-      --zc: 0.803;
+      --bx: 93.7;
+      --bp: 46.8;
+      --bq: 51.8;
+      --bs: 1.11;
+      --bv: -3.47s;
+      --zs: 0.9329;
+      --zt: 0.5223;
+      --zd: 0.3696;
+      --zc: 0.713;
     }
 
     .hero-funken .b15 {
-      --bx: 99.7;
-      --bp: 250.4;
-      --bq: 505.4;
+      --bx: 82.6;
+      --bp: 129;
+      --bq: 483.7;
+      --bs: 1.37;
+      --bv: -3.68s;
+      --zs: 0.8852;
+      --zt: 0.4229;
+      --zd: 0.6077;
+      --zc: 0.767;
+    }
+
+    .hero-funken .b16 {
+      --bx: 82.3;
+      --bp: 81.9;
+      --bq: 128;
+      --bs: 1.37;
+      --bv: -3.49s;
+      --zs: 0.5299;
+      --zt: 0.1494;
+      --zd: 2.3847;
+      --zc: 0.918;
+    }
+
+    .hero-funken .b17 {
+      --bx: 75;
+      --bp: -78.4;
+      --bq: 149.7;
+      --bs: 1.1;
+      --bv: -7.31s;
+      --zs: 0.8303;
+      --zt: 0.3483;
+      --zd: 0.8823;
+      --zc: 0.808;
+    }
+
+    .hero-funken .b18 {
+      --bx: 43.6;
+      --bp: -78.5;
+      --bq: -20.6;
+      --bs: 1.28;
+      --bv: -7.52s;
+      --zs: 0.7889;
+      --zt: 0.3061;
+      --zd: 1.0896;
+      --zc: 0.832;
+    }
+
+    .hero-funken .b19 {
+      --bx: 35.1;
+      --bp: -79.6;
+      --bq: -5.9;
+      --bs: 0.98;
+      --bv: -7.63s;
+      --zs: 0.9491;
+      --zt: 0.572;
+      --zd: 0.2883;
+      --zc: 0.685;
+    }
+
+    .hero-funken .b20 {
+      --bx: 97.2;
+      --bp: -4.1;
+      --bq: 340.5;
+      --bs: 1.27;
+      --bv: -3.69s;
+      --zs: 0.7083;
+      --zt: 0.2432;
+      --zd: 1.4925;
+      --zc: 0.866;
+    }
+
+    .hero-funken .b21 {
+      --bx: 46.1;
+      --bp: 242.9;
+      --bq: 581.5;
+      --bs: 1.01;
+      --bv: -3.51s;
+      --zs: 0.4666;
+      --zt: 0.1245;
+      --zd: 2.7011;
+      --zc: 0.932;
+    }
+
+    .hero-funken .b22 {
+      --bx: 47.7;
+      --bp: 274;
+      --bq: 553.9;
+      --bs: 1.26;
+      --bv: -7.32s;
+      --zs: 0.9953;
+      --zt: 0.8951;
+      --zd: 0.0573;
+      --zc: 0.508;
+    }
+
+    .hero-funken .b23 {
+      --bx: 46.1;
+      --bp: 159.1;
+      --bq: 183.9;
+      --bs: 1.35;
+      --bv: -3.49s;
+      --zs: 0.912;
+      --zt: 0.4726;
+      --zd: 0.4739;
+      --zc: 0.74;
+    }
+
+    .hero-funken .b24 {
+      --bx: 50;
+      --bp: 191.5;
+      --bq: 278;
       --bs: 1.44;
-      --bd: 2.63s;
-      --bv: -2.62s;
+      --bv: -3.27s;
+      --zs: 0.1174;
+      --zt: 0.0248;
+      --zd: 4.4468;
+      --zc: 0.986;
+    }
+
+    .hero-funken .b25 {
+      --bx: 97.8;
+      --bp: 33.7;
+      --bq: 150.4;
+      --bs: 1.27;
+      --bv: -7.29s;
+      --zs: 0.8426;
+      --zt: 0.3627;
+      --zd: 0.8211;
+      --zc: 0.801;
+    }
+
+    .hero-funken .b26 {
+      --bx: 47.9;
+      --bp: -78.7;
+      --bq: 230.7;
+      --bs: 1.42;
+      --bv: -3.42s;
+      --zs: 0.3591;
+      --zt: 0.0882;
+      --zd: 3.2382;
+      --zc: 0.951;
+    }
+
+    .hero-funken .b27 {
+      --bx: 54.7;
+      --bp: 213.7;
+      --bq: 327.1;
+      --bs: 1.44;
+      --bv: -7.48s;
+      --zs: 0.4129;
+      --zt: 0.1056;
+      --zd: 2.9696;
+      --zc: 0.942;
+    }
+
+    .hero-funken .b28 {
+      --bx: 65.1;
+      --bp: -77.3;
+      --bq: 223.5;
+      --bs: 1.23;
+      --bv: -3.35s;
+      --zs: 0.9921;
+      --zt: 0.8454;
+      --zd: 0.0735;
+      --zc: 0.535;
+    }
+
+    .hero-funken .b29 {
+      --bx: 97;
+      --bp: -31.9;
+      --bq: 47.5;
+      --bs: 1.47;
+      --bv: -3.51s;
+      --zs: 0.4397;
+      --zt: 0.1148;
+      --zd: 2.8353;
+      --zc: 0.937;
+    }
+
+    .hero-funken .b30 {
+      --bx: 92.7;
+      --bp: 67.6;
+      --bq: 240.5;
+      --bs: 1;
+      --bv: -3.36s;
+      --zs: 0.9938;
+      --zt: 0.8703;
+      --zd: 0.0649;
+      --zc: 0.521;
+    }
+
+    .hero-funken .b31 {
+      --bx: 98.3;
+      --bp: -74.2;
+      --bq: 301.4;
+      --bs: 1.53;
+      --bv: -3.29s;
+      --zs: 0.4667;
+      --zt: 0.1246;
+      --zd: 2.7002;
+      --zc: 0.931;
+    }
+
+    .hero-funken .b32 {
+      --bx: 51.3;
+      --bp: 325.3;
+      --bq: 689.6;
+      --bs: 1.4;
+      --bv: -3.29s;
+      --zs: 0.8963;
+      --zt: 0.4419;
+      --zd: 0.5525;
+      --zc: 0.757;
+    }
+
+    .hero-funken .b33 {
+      --bx: 38;
+      --bp: -79.6;
+      --bq: 40.9;
+      --bs: 1.15;
+      --bv: -3.68s;
+      --zs: 0.5856;
+      --zt: 0.1743;
+      --zd: 2.106;
+      --zc: 0.904;
+    }
+
+    .hero-funken .b34 {
+      --bx: 41.4;
+      --bp: 183.6;
+      --bq: 259;
+      --bs: 1.26;
+      --bv: -3.31s;
+      --zs: 0.7351;
+      --zt: 0.262;
+      --zd: 1.3582;
+      --zc: 0.856;
+    }
+
+    .hero-funken .b35 {
+      --bx: 97.8;
+      --bp: 42.4;
+      --bq: 83.9;
+      --bs: 1.45;
+      --bv: -7.53s;
+      --zs: 0.2227;
+      --zt: 0.05;
+      --zd: 3.9204;
+      --zc: 0.973;
+    }
+
+    .hero-funken .b36 {
+      --bx: 60.6;
+      --bp: -76.7;
+      --bq: 40.2;
+      --bs: 0.96;
+      --bv: -7.61s;
+      --zs: 0.5203;
+      --zt: 0.1455;
+      --zd: 2.4325;
+      --zc: 0.92;
+    }
+
+    .hero-funken .b37 {
+      --bx: 93.2;
+      --bp: 202.1;
+      --bq: 529;
+      --bs: 1.45;
+      --bv: -3.59s;
       --zs: 0.01;
       --zt: 0.002;
       --zd: 4.9839;
       --zc: 0.999;
     }
 
-    .hero-funken .b16 {
-      --bx: 95.6;
-      --bp: 232.6;
-      --bq: 541.7;
-      --bs: 1.14;
-      --bd: 2.47s;
-      --bv: -0.02s;
-      --zs: 0.8985;
-      --zt: 0.4459;
-      --zd: 0.5416;
-      --zc: 0.755;
+    .hero-funken .b38 {
+      --bx: 89.5;
+      --bp: -74.4;
+      --bq: 122.3;
+      --bs: 1.29;
+      --bv: -3.41s;
+      --zs: 0.6814;
+      --zt: 0.2259;
+      --zd: 1.6268;
+      --zc: 0.876;
     }
 
-    .hero-funken .b17 {
-      --bx: 99.9;
-      --bp: 247.9;
-      --bq: 417.7;
-      --bs: 1.14;
-      --bd: 3.22s;
-      --bv: -1.04s;
-      --zs: 0.8768;
-      --zt: 0.4094;
-      --zd: 0.6499;
-      --zc: 0.775;
+    .hero-funken .b39 {
+      --bx: 76.9;
+      --bp: 185.3;
+      --bq: 271.6;
+      --bs: 1.15;
+      --bv: -7.46s;
+      --zs: 0.9826;
+      --zt: 0.746;
+      --zd: 0.1208;
+      --zc: 0.59;
     }
 
-    .hero-funken .b18 {
-      --bx: 99.6;
-      --bp: 222.8;
-      --bq: 426;
-      --bs: 1.71;
-      --bd: 2.27s;
-      --bv: -0.83s;
-      --zs: 0.9165;
-      --zt: 0.4824;
-      --zd: 0.4513;
-      --zc: 0.735;
+    .hero-funken .b40 {
+      --bx: 92.2;
+      --bp: 283.1;
+      --bq: 581.8;
+      --bs: 1.05;
+      --bv: -7.44s;
+      --zs: 0.9879;
+      --zt: 0.7957;
+      --zd: 0.0942;
+      --zc: 0.562;
     }
 
-    .hero-funken .b19 {
-      --bx: 95.9;
-      --bp: 253;
-      --bq: 432.7;
-      --bs: 0.95;
-      --bd: 3.23s;
-      --bv: -1.81s;
-      --zs: 0.7288;
-      --zt: 0.2574;
-      --zd: 1.3898;
-      --zc: 0.858;
+    .hero-funken .b41 {
+      --bx: 85.7;
+      --bp: 134.3;
+      --bq: 383.4;
+      --bs: 0.98;
+      --bv: -7.55s;
+      --zs: 0.762;
+      --zt: 0.2828;
+      --zd: 1.2239;
+      --zc: 0.844;
     }
 
-    .hero-funken .b20 {
+    .hero-funken .b42 {
+      --bx: 97.1;
+      --bp: 198.4;
+      --bq: 485.9;
+      --bs: 1.41;
+      --bv: -7.68s;
+      --zs: 0.386;
+      --zt: 0.0967;
+      --zd: 3.1039;
+      --zc: 0.947;
+    }
+
+    .hero-funken .b43 {
+      --bx: 41.5;
+      --bp: -44.4;
+      --bq: 39.5;
+      --bs: 1.12;
+      --bv: -3.41s;
+      --zs: 0.3143;
+      --zt: 0.0749;
+      --zd: 3.4622;
+      --zc: 0.959;
+    }
+
+    .hero-funken .b44 {
+      --bx: 50.4;
+      --bp: 234.7;
+      --bq: 416.6;
+      --bs: 1.44;
+      --bv: -7.35s;
+      --zs: 0.6546;
+      --zt: 0.2101;
+      --zd: 1.7611;
+      --zc: 0.884;
+    }
+
+    .hero-funken .b45 {
+      --bx: 51.9;
+      --bp: -51.4;
+      --bq: 152.3;
+      --bs: 0.99;
+      --bv: -3.28s;
+      --zs: 0.807;
+      --zt: 0.3234;
+      --zd: 0.9991;
+      --zc: 0.822;
+    }
+
+    .hero-funken .b46 {
+      --bx: 96.5;
+      --bp: 131.2;
+      --bq: 408.3;
+      --bs: 1.49;
+      --bv: -7.62s;
+      --zs: 0.8509;
+      --zt: 0.3731;
+      --zd: 0.7792;
+      --zc: 0.795;
+    }
+
+    .hero-funken .b47 {
+      --bx: 96.4;
+      --bp: -57.2;
+      --bq: 171.1;
+      --bs: 1.26;
+      --bv: -3.48s;
+      --zs: 0.8694;
+      --zt: 0.3984;
+      --zd: 0.6868;
+      --zc: 0.781;
+    }
+
+    .hero-funken .b48 {
       --bx: 69.6;
-      --bp: 182.9;
-      --bq: 443.3;
-      --bs: 1.48;
-      --bd: 3.01s;
-      --bv: -1.04s;
+      --bp: 149;
+      --bq: 184.1;
+      --bs: 1.29;
+      --bv: -3.39s;
       --zs: 0.9967;
       --zt: 0.92;
       --zd: 0.0506;
       --zc: 0.494;
     }
 
-    .hero-funken .b21 {
-      --bx: 96.4;
-      --bp: 233.2;
-      --bq: 388.7;
-      --bs: 0.91;
-      --bd: 3.02s;
-      --bv: -0.93s;
-      --zs: 0.8947;
-      --zt: 0.4391;
-      --zd: 0.5604;
-      --zc: 0.759;
+    .hero-funken .b49 {
+      --bx: 40.2;
+      --bp: -67.2;
+      --bq: 126.8;
+      --bs: 1.09;
+      --bv: -7.55s;
+      --zs: 0.0369;
+      --zt: 0.0075;
+      --zd: 4.8496;
+      --zc: 0.996;
     }
 
-    .hero-funken .b22 {
-      --bx: 99.1;
-      --bp: 193.8;
-      --bq: 358.9;
-      --bs: 1.48;
-      --bd: 2.69s;
-      --bv: -1.65s;
-      --zs: 0.4524;
-      --zt: 0.1193;
-      --zd: 2.7722;
-      --zc: 0.934;
+    .hero-funken .b50 {
+      --bx: 99.4;
+      --bp: 111.7;
+      --bq: 366.5;
+      --bs: 1.18;
+      --bv: -7.32s;
+      --zs: 0.9231;
+      --zt: 0.4976;
+      --zd: 0.4182;
+      --zc: 0.726;
     }
 
-    .hero-funken .b23 {
-      --bx: 67.5;
-      --bp: 153.7;
-      --bq: 342.9;
-      --bs: 1.76;
-      --bd: 2.33s;
-      --bv: -2.19s;
-      --zs: 0.2865;
-      --zt: 0.067;
-      --zd: 3.6016;
-      --zc: 0.963;
-    }
-
-    .hero-funken .b24 {
-      --bx: 97.2;
-      --bp: 257.9;
-      --bq: 551.9;
-      --bs: 1.28;
-      --bd: 2.59s;
-      --bv: -0.02s;
-      --zs: 0.1206;
-      --zt: 0.0255;
-      --zd: 4.431;
-      --zc: 0.986;
-    }
-
-    .hero-funken .b25 {
-      --bx: 70.6;
-      --bp: 166.7;
-      --bq: 387;
+    .hero-funken .b51 {
+      --bx: 48.4;
+      --bp: -74.6;
+      --bq: -43.8;
       --bs: 1.23;
-      --bd: 2.64s;
-      --bv: -1.7s;
-      --zs: 0.9858;
-      --zt: 0.7741;
-      --zd: 0.1049;
-      --zc: 0.574;
+      --bv: -7.53s;
+      --zs: 0.3953;
+      --zt: 0.0997;
+      --zd: 3.0576;
+      --zc: 0.945;
     }
 
-    .hero-funken .b26 {
-      --bx: 82.5;
-      --bp: 169.1;
-      --bq: 331.4;
-      --bs: 1.06;
-      --bd: 3.13s;
-      --bv: -1.58s;
-      --zs: 0.3418;
-      --zt: 0.0829;
-      --zd: 3.3251;
-      --zc: 0.954;
+    .hero-funken .b52 {
+      --bx: 40.8;
+      --bp: 219.7;
+      --bq: 352.1;
+      --bs: 1.33;
+      --bv: -7.39s;
+      --zs: 0.2249;
+      --zt: 0.0506;
+      --zd: 3.9096;
+      --zc: 0.972;
     }
 
-    .hero-funken .b27 {
-      --bx: 86.9;
-      --bp: 206.4;
-      --bq: 478.7;
-      --bs: 1.03;
-      --bd: 2.9s;
-      --bv: -2.32s;
-      --zs: 0.8196;
-      --zt: 0.3365;
-      --zd: 0.936;
-      --zc: 0.815;
+    .hero-funken .b53 {
+      --bx: 44.9;
+      --bp: 296.5;
+      --bq: 612.7;
+      --bs: 1.2;
+      --bv: -3.63s;
+      --zs: 0.9671;
+      --zt: 0.6466;
+      --zd: 0.1986;
+      --zc: 0.644;
     }
 
-    .hero-funken .b28 {
-      --bx: 86.4;
-      --bp: 192;
-      --bq: 424.2;
-      --bs: 1.55;
-      --bd: 2.18s;
-      --bv: -0.9s;
-      --zs: 0.2312;
-      --zt: 0.0522;
-      --zd: 3.878;
-      --zc: 0.971;
+    .hero-funken .b54 {
+      --bx: 74;
+      --bp: 229.9;
+      --bq: 449.1;
+      --bs: 1.3;
+      --bv: -3.54s;
+      --zs: 0.2517;
+      --zt: 0.0575;
+      --zd: 3.7753;
+      --zc: 0.968;
     }
 
-    .hero-funken .b29 {
-      --bx: 99.6;
-      --bp: 237.7;
-      --bq: 536.6;
-      --bs: 1.59;
-      --bd: 2.63s;
-      --bv: -1.34s;
-      --zs: 0.9946;
-      --zt: 0.8835;
-      --zd: 0.0607;
-      --zc: 0.514;
+    .hero-funken .b55 {
+      --bx: 53;
+      --bp: -62.3;
+      --bq: 309.7;
+      --bs: 1.38;
+      --bv: -7.57s;
+      --zs: 0.0637;
+      --zt: 0.0131;
+      --zd: 4.7153;
+      --zc: 0.993;
     }
 
-    .hero-funken .b30 {
-      --bx: 96.7;
-      --bp: 199.4;
-      --bq: 378.8;
-      --bs: 1.67;
-      --bd: 2.83s;
-      --bv: -1.11s;
-      --zs: 0.7841;
-      --zt: 0.3018;
-      --zd: 1.1133;
-      --zc: 0.834;
+    .hero-funken .b56 {
+      --bx: 79.5;
+      --bp: 300.6;
+      --bq: 630.3;
+      --bs: 1.43;
+      --bv: -7.58s;
+      --zs: 0.3323;
+      --zt: 0.0801;
+      --zd: 3.3725;
+      --zc: 0.956;
     }
 
-    .hero-funken .b31 {
-      --bx: 47.2;
-      --bp: 113.9;
-      --bq: 279.3;
-      --bs: 1.49;
-      --bd: 3.1s;
-      --bv: -1.78s;
-      --zs: 0.9893;
-      --zt: 0.8106;
-      --zd: 0.0874;
-      --zc: 0.554;
+    .hero-funken .b57 {
+      --bx: 95.1;
+      --bp: 334.9;
+      --bq: 747.9;
+      --bs: 1.58;
+      --bv: -7.56s;
+      --zs: 0.8692;
+      --zt: 0.398;
+      --zd: 0.6881;
+      --zc: 0.781;
     }
 
-    .hero-funken .b32 {
-      --bx: 99.1;
-      --bp: 230.7;
-      --bq: 502.2;
-      --bs: 1.13;
-      --bd: 3.3s;
-      --bv: -3.03s;
-      --zs: 0.5629;
-      --zt: 0.1638;
-      --zd: 2.2192;
-      --zc: 0.91;
+    .hero-funken .b58 {
+      --bx: 97.5;
+      --bp: 355.5;
+      --bq: 788.3;
+      --bs: 1.1;
+      --bv: -3.3s;
+      --zs: 0.9618;
+      --zt: 0.6217;
+      --zd: 0.2248;
+      --zc: 0.658;
     }
 
-    .hero-funken .b33 {
-      --bx: 99.5;
-      --bp: 219.1;
-      --bq: 368.4;
-      --bs: 1.61;
-      --bd: 2.1s;
-      --bv: -0.19s;
+    .hero-funken .b59 {
+      --bx: 95.9;
+      --bp: 301.6;
+      --bq: 695.4;
+      --bs: 1.77;
+      --bv: -3.37s;
+      --zs: 0.574;
+      --zt: 0.1689;
+      --zd: 2.1639;
+      --zc: 0.907;
+    }
+
+    .hero-funken .b60 {
+      --bx: 99;
+      --bp: 299.7;
+      --bq: 723.6;
+      --bs: 1.27;
+      --bv: -7.67s;
+      --zs: 0.7167;
+      --zt: 0.2489;
+      --zd: 1.4505;
+      --zc: 0.863;
+    }
+
+    .hero-funken .b61 {
+      --bx: 92.8;
+      --bp: 234.7;
+      --bq: 632.8;
+      --bs: 1.11;
+      --bv: -3.36s;
+      --zs: 0.7805;
+      --zt: 0.2986;
+      --zd: 1.1313;
+      --zc: 0.836;
+    }
+
+    .hero-funken .b62 {
+      --bx: 94.9;
+      --bp: 199.8;
+      --bq: 616.4;
+      --bs: 1.71;
+      --bv: -7.43s;
+      --zs: 0.7506;
+      --zt: 0.2737;
+      --zd: 1.281;
+      --zc: 0.849;
+    }
+
+    .hero-funken .b63 {
+      --bx: 96.6;
+      --bp: 179.7;
+      --bq: 591.5;
+      --bs: 1.66;
+      --bv: -3.65s;
+      --zs: 0.5471;
+      --zt: 0.1568;
+      --zd: 2.2982;
+      --zc: 0.914;
+    }
+
+    .hero-funken .b64 {
+      --bx: 99.8;
+      --bp: 189.5;
+      --bq: 605.4;
+      --bs: 1.28;
+      --bv: -7.66s;
+      --zs: 0.1443;
+      --zt: 0.0309;
+      --zd: 4.3125;
+      --zc: 0.983;
+    }
+
+    .hero-funken .b65 {
+      --bx: 91.9;
+      --bp: 116.4;
+      --bq: 521.3;
+      --bs: 1.43;
+      --bv: -7.69s;
       --zs: 0.95;
       --zt: 0.5751;
       --zd: 0.2839;
       --zc: 0.684;
     }
 
-    .hero-funken .b34 {
-      --bx: 94.8;
-      --bp: 227.7;
-      --bq: 549.3;
-      --bs: 1.38;
-      --bd: 2.47s;
-      --bv: -1.36s;
-      --zs: 0.6735;
-      --zt: 0.2211;
-      --zd: 1.6663;
-      --zc: 0.878;
+    .hero-funken .b66 {
+      --bx: 91.5;
+      --bp: 115.5;
+      --bq: 549.7;
+      --bs: 1.27;
+      --bv: -3.29s;
+      --zs: 0.3054;
+      --zt: 0.0723;
+      --zd: 3.5068;
+      --zc: 0.96;
     }
 
-    .hero-funken .b35 {
-      --bx: 71;
-      --bp: 196.4;
-      --bq: 489.6;
-      --bs: 1.04;
-      --bd: 3.01s;
-      --bv: -0.1s;
-      --zs: 0.6182;
-      --zt: 0.1904;
-      --zd: 1.9427;
-      --zc: 0.895;
+    .hero-funken .b67 {
+      --bx: 96.2;
+      --bp: 68.8;
+      --bq: 481.7;
+      --bs: 1.71;
+      --bv: -3.26s;
+      --zs: 0.9415;
+      --zt: 0.5471;
+      --zd: 0.3264;
+      --zc: 0.699;
     }
 
-    .hero-funken .b36 {
-      --bx: 99.6;
-      --bp: 249.8;
-      --bq: 459.6;
-      --bs: 1.76;
-      --bd: 2.31s;
-      --bv: -0.28s;
-      --zs: 0.7821;
-      --zt: 0.3;
-      --zd: 1.1232;
-      --zc: 0.835;
+    .hero-funken .b68 {
+      --bx: 95;
+      --bp: 57.9;
+      --bq: 490.9;
+      --bs: 1.57;
+      --bv: -7.26s;
+      --zs: 0.6783;
+      --zt: 0.224;
+      --zd: 1.6425;
+      --zc: 0.877;
+    }
+
+    .hero-funken .b69 {
+      --bx: 94.3;
+      --bp: -26.7;
+      --bq: 378.4;
+      --bs: 1.55;
+      --bv: -7.47s;
+      --zs: 0.6348;
+      --zt: 0.1991;
+      --zd: 1.8598;
+      --zc: 0.89;
+    }
+
+    .hero-funken .b70 {
+      --bx: 94;
+      --bp: 19.7;
+      --bq: 447.1;
+      --bs: 1.17;
+      --bv: -7.69s;
+      --zs: 0.0906;
+      --zt: 0.0189;
+      --zd: 4.5811;
+      --zc: 0.99;
+    }
+
+    .hero-funken .b71 {
+      --bx: 91.1;
+      --bp: -39.5;
+      --bq: 364.8;
+      --bs: 1.13;
+      --bv: -7.46s;
+      --zs: 0.9559;
+      --zt: 0.5969;
+      --zd: 0.2546;
+      --zc: 0.672;
+    }
+
+    .hero-funken .b72 {
+      --bx: 94.3;
+      --bp: -62;
+      --bq: 363.8;
+      --bs: 0.95;
+      --bv: -3.33s;
+      --zs: 0.8157;
+      --zt: 0.3324;
+      --zd: 0.9553;
+      --zc: 0.817;
     }
   }
 }
@@ -2213,11 +2637,16 @@ legend {
   @supports (top: anchor(--hero-funken-quelle top)) {
     .hero-funken .funke {
       animation-name: funkenbogen, funkenbogenblende;
-      animation-duration: var(--bd);
+      animation-duration: 8s;
       animation-delay: var(--bv);
       animation-timing-function: linear;
       animation-composite: replace;
       animation-iteration-count: infinite;
+    }
+
+    /* Every second spark flies longer (5.3 s instead of 4 s). */
+    .hero-funken > g:nth-of-type(even) .funke {
+      animation-name: funkenbogen-lang, funkenbogenblende-lang;
     }
   }
 }
@@ -3191,7 +3620,9 @@ legend {
 }
 
 /* The arc of the wide screens from 64rem, see above: position and direction of a spark slowed by air, at 13 points in
-   time (linear in between). */
+   time (linear in between). One cycle is 8 s (animation-duration of .funke). The flight takes the first half of it
+   (4 s, funkenbogen) or the first two thirds (5.3 s, funkenbogen-lang), and the spark is invisible and still for the
+   rest: that is the pause between two bursts. The last keyframe holds the end of the flight. */
 @keyframes funkenbogen {
   0% {
     transform: translate(calc(var(--bx) * 0 * var(--ex)), calc((var(--bq) * 0 - var(--bp) * 0) * 0.01em))
@@ -3199,70 +3630,76 @@ legend {
       scale(calc(var(--bs) * 1));
   }
 
-  5% {
+  2.5% {
     transform: translate(calc(var(--bx) * 0.2227 * var(--ex)), calc((var(--bq) * 0.05 - var(--bp) * 0.2227) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 3.9204) * 0.01em), calc(var(--bx) * 3.9204 * var(--ex))))
       scale(calc(var(--bs) * 0.973));
   }
 
-  10% {
+  5% {
     transform: translate(calc(var(--bx) * 0.3961 * var(--ex)), calc((var(--bq) * 0.1 - var(--bp) * 0.3961) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 3.0532) * 0.01em), calc(var(--bx) * 3.0532 * var(--ex))))
       scale(calc(var(--bs) * 0.945));
   }
 
-  15% {
+  7.5% {
     transform: translate(calc(var(--bx) * 0.5312 * var(--ex)), calc((var(--bq) * 0.15 - var(--bp) * 0.5312) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 2.3779) * 0.01em), calc(var(--bx) * 2.3779 * var(--ex))))
       scale(calc(var(--bs) * 0.917));
   }
 
-  20% {
+  10% {
     transform: translate(calc(var(--bx) * 0.6364 * var(--ex)), calc((var(--bq) * 0.2 - var(--bp) * 0.6364) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 1.8519) * 0.01em), calc(var(--bx) * 1.8519 * var(--ex))))
       scale(calc(var(--bs) * 0.89));
   }
 
-  30% {
+  15% {
     transform: translate(calc(var(--bx) * 0.7821 * var(--ex)), calc((var(--bq) * 0.3 - var(--bp) * 0.7821) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 1.1232) * 0.01em), calc(var(--bx) * 1.1232 * var(--ex))))
       scale(calc(var(--bs) * 0.835));
   }
 
-  40% {
+  20% {
     transform: translate(calc(var(--bx) * 0.8705 * var(--ex)), calc((var(--bq) * 0.4 - var(--bp) * 0.8705) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 0.6813) * 0.01em), calc(var(--bx) * 0.6813 * var(--ex))))
       scale(calc(var(--bs) * 0.78));
   }
 
-  50% {
+  25% {
     transform: translate(calc(var(--bx) * 0.9241 * var(--ex)), calc((var(--bq) * 0.5 - var(--bp) * 0.9241) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 0.4132) * 0.01em), calc(var(--bx) * 0.4132 * var(--ex))))
       scale(calc(var(--bs) * 0.725));
   }
 
-  60% {
+  30% {
     transform: translate(calc(var(--bx) * 0.9567 * var(--ex)), calc((var(--bq) * 0.6 - var(--bp) * 0.9567) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 0.2506) * 0.01em), calc(var(--bx) * 0.2506 * var(--ex))))
       scale(calc(var(--bs) * 0.67));
   }
 
-  70% {
+  35% {
     transform: translate(calc(var(--bx) * 0.9764 * var(--ex)), calc((var(--bq) * 0.7 - var(--bp) * 0.9764) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 0.152) * 0.01em), calc(var(--bx) * 0.152 * var(--ex))))
       scale(calc(var(--bs) * 0.615));
   }
 
-  80% {
+  40% {
     transform: translate(calc(var(--bx) * 0.9883 * var(--ex)), calc((var(--bq) * 0.8 - var(--bp) * 0.9883) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 0.0922) * 0.01em), calc(var(--bx) * 0.0922 * var(--ex))))
       scale(calc(var(--bs) * 0.56));
   }
 
-  90% {
+  45% {
     transform: translate(calc(var(--bx) * 0.9956 * var(--ex)), calc((var(--bq) * 0.9 - var(--bp) * 0.9956) * 0.01em))
       rotate(atan2(calc((var(--bq) - var(--bp) * 0.0559) * 0.01em), calc(var(--bx) * 0.0559 * var(--ex))))
       scale(calc(var(--bs) * 0.505));
+  }
+
+  50% {
+    transform: translate(calc(var(--bx) * 1 * var(--ex)), calc((var(--bq) * 1 - var(--bp) * 1) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.0339) * 0.01em), calc(var(--bx) * 0.0339 * var(--ex))))
+      scale(calc(var(--bs) * 0.45));
   }
 
   100% {
@@ -3272,20 +3709,126 @@ legend {
   }
 }
 
-/* Fade of the arc: on at once, full while the spark crosses over the heading, then out while it falls. */
+@keyframes funkenbogen-lang {
+  0% {
+    transform: translate(calc(var(--bx) * 0 * var(--ex)), calc((var(--bq) * 0 - var(--bp) * 0) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 5.0339) * 0.01em), calc(var(--bx) * 5.0339 * var(--ex))))
+      scale(calc(var(--bs) * 1));
+  }
+
+  3.3% {
+    transform: translate(calc(var(--bx) * 0.2227 * var(--ex)), calc((var(--bq) * 0.05 - var(--bp) * 0.2227) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 3.9204) * 0.01em), calc(var(--bx) * 3.9204 * var(--ex))))
+      scale(calc(var(--bs) * 0.973));
+  }
+
+  6.6% {
+    transform: translate(calc(var(--bx) * 0.3961 * var(--ex)), calc((var(--bq) * 0.1 - var(--bp) * 0.3961) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 3.0532) * 0.01em), calc(var(--bx) * 3.0532 * var(--ex))))
+      scale(calc(var(--bs) * 0.945));
+  }
+
+  9.9% {
+    transform: translate(calc(var(--bx) * 0.5312 * var(--ex)), calc((var(--bq) * 0.15 - var(--bp) * 0.5312) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 2.3779) * 0.01em), calc(var(--bx) * 2.3779 * var(--ex))))
+      scale(calc(var(--bs) * 0.917));
+  }
+
+  13.2% {
+    transform: translate(calc(var(--bx) * 0.6364 * var(--ex)), calc((var(--bq) * 0.2 - var(--bp) * 0.6364) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 1.8519) * 0.01em), calc(var(--bx) * 1.8519 * var(--ex))))
+      scale(calc(var(--bs) * 0.89));
+  }
+
+  19.8% {
+    transform: translate(calc(var(--bx) * 0.7821 * var(--ex)), calc((var(--bq) * 0.3 - var(--bp) * 0.7821) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 1.1232) * 0.01em), calc(var(--bx) * 1.1232 * var(--ex))))
+      scale(calc(var(--bs) * 0.835));
+  }
+
+  26.4% {
+    transform: translate(calc(var(--bx) * 0.8705 * var(--ex)), calc((var(--bq) * 0.4 - var(--bp) * 0.8705) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.6813) * 0.01em), calc(var(--bx) * 0.6813 * var(--ex))))
+      scale(calc(var(--bs) * 0.78));
+  }
+
+  33% {
+    transform: translate(calc(var(--bx) * 0.9241 * var(--ex)), calc((var(--bq) * 0.5 - var(--bp) * 0.9241) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.4132) * 0.01em), calc(var(--bx) * 0.4132 * var(--ex))))
+      scale(calc(var(--bs) * 0.725));
+  }
+
+  39.6% {
+    transform: translate(calc(var(--bx) * 0.9567 * var(--ex)), calc((var(--bq) * 0.6 - var(--bp) * 0.9567) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.2506) * 0.01em), calc(var(--bx) * 0.2506 * var(--ex))))
+      scale(calc(var(--bs) * 0.67));
+  }
+
+  46.2% {
+    transform: translate(calc(var(--bx) * 0.9764 * var(--ex)), calc((var(--bq) * 0.7 - var(--bp) * 0.9764) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.152) * 0.01em), calc(var(--bx) * 0.152 * var(--ex))))
+      scale(calc(var(--bs) * 0.615));
+  }
+
+  52.8% {
+    transform: translate(calc(var(--bx) * 0.9883 * var(--ex)), calc((var(--bq) * 0.8 - var(--bp) * 0.9883) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.0922) * 0.01em), calc(var(--bx) * 0.0922 * var(--ex))))
+      scale(calc(var(--bs) * 0.56));
+  }
+
+  59.4% {
+    transform: translate(calc(var(--bx) * 0.9956 * var(--ex)), calc((var(--bq) * 0.9 - var(--bp) * 0.9956) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.0559) * 0.01em), calc(var(--bx) * 0.0559 * var(--ex))))
+      scale(calc(var(--bs) * 0.505));
+  }
+
+  66% {
+    transform: translate(calc(var(--bx) * 1 * var(--ex)), calc((var(--bq) * 1 - var(--bp) * 1) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.0339) * 0.01em), calc(var(--bx) * 0.0339 * var(--ex))))
+      scale(calc(var(--bs) * 0.45));
+  }
+
+  100% {
+    transform: translate(calc(var(--bx) * 1 * var(--ex)), calc((var(--bq) * 1 - var(--bp) * 1) * 0.01em))
+      rotate(atan2(calc((var(--bq) - var(--bp) * 0.0339) * 0.01em), calc(var(--bx) * 0.0339 * var(--ex))))
+      scale(calc(var(--bs) * 0.45));
+  }
+}
+
+/* Fade of the arc: on at once, full for the first part of the flight, then out while the spark falls. */
 @keyframes funkenbogenblende {
   0% {
     opacity: 0;
   }
 
-  5% {
+  2.5% {
     opacity: 1;
   }
 
-  70% {
+  30% {
     opacity: 1;
   }
 
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes funkenbogenblende-lang {
+  0% {
+    opacity: 0;
+  }
+
+  3.3% {
+    opacity: 1;
+  }
+
+  39.6% {
+    opacity: 1;
+  }
+
+  66%,
   100% {
     opacity: 0;
   }
