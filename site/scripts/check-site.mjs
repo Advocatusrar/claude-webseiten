@@ -23,6 +23,11 @@
 //      CHECK_LIVE=1 (set by the GitHub Action for the deploy from main) they are errors
 //  (h) version.txt, if present, holds exactly the full commit (40 hex digits) and a line
 //      break, equal to GIT_COMMIT if that is set; with CHECK_LIVE=1 it must be present
+//  (i) every image file in dist/_astro (svg, jpg, jpeg, png, webp, avif, gif) is referenced by
+//      another delivered file (HTML, Markdown, CSS, JS, XML, txt, webmanifest, SVG; an entry in
+//      a srcset counts; the source copy of a chart counts if one of its size variants is linked).
+//      An image nobody links is a leftover, typically of a draft, and would be public after the
+//      deploy.
 // Warnings only (exit code stays 0): skipped heading levels, hints from (b) and (g).
 // Exit code 1 on errors.
 
@@ -590,6 +595,31 @@ if (existsSync(versionDatei)) {
   }
 } else if (LIVE) {
   melde(versionDatei, 'fehlt (mit CHECK_LIVE=1 Pflicht: Docker-Build mit --build-arg GIT_COMMIT=<voller Commit>)');
+}
+
+// (i) every image in dist/_astro is referenced by a delivered file. Astro copies the source file of
+//     an imported image to dist/_astro; it removes the copy only when it made WebP/AVIF variants of it.
+//     An image that only a draft (or nothing) uses would stay there unlinked and be public.
+//     "Referenced" means the file name (it carries a content hash) appears in another text file in dist.
+//     Exception: the source copy of a chart (SVG) that the page uses only in sizes (x.HASH_VARIANT.svg
+//     in the srcset). Astro keeps that copy next to its variants; it belongs to a published image, so
+//     the variant counts as a reference to it.
+const BILD_ENDUNGEN = /\.(svg|jpe?g|png|webp|avif|gif)$/i;
+const astroBilder = alle.filter((f) => BILD_ENDUNGEN.test(f) && relative(DIST, f).split(sep)[0] === '_astro');
+if (astroBilder.length > 0) {
+  const texte = alle.filter((f) => TEXT_ENDUNGEN.test(f)).map((f) => ({ datei: f, inhalt: readFileSync(f, 'utf8') }));
+  for (const bild of astroBilder) {
+    const name = basename(bild);
+    const varianten = `${name.replace(/\.[^.]+$/, '')}_`;
+    if (!texte.some((t) => t.datei !== bild && (t.inhalt.includes(name) || t.inhalt.includes(varianten)))) {
+      melde(
+        bild,
+        'Bild-Datei, auf die keine ausgelieferte Datei verweist (HTML, Markdown, CSS, JS, XML, txt, webmanifest, SVG). ' +
+          'Vermutlich gehört das Bild nur zu einem Entwurf oder wird nirgends benutzt und wäre nach dem Deploy trotzdem abrufbar. ' +
+          'Bild aus dem Build nehmen (siehe vite-bilder.mjs) oder einbinden.',
+      );
+    }
+  }
 }
 
 // --- output ----------------------------------------------------------------------

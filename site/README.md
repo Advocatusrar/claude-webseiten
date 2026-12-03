@@ -32,8 +32,9 @@ npm run preview    # gebaute Seite lokal ansehen
 Markdown-Fassungen `/blog/<slug>.md`), keine eingebundenen externen Ressourcen und
 kein Tracking (auch in CSS, SVG und `<style>`), genau eine H1, `lang="de-DE"` (unter `/en/`:
 `lang="en-GB"`) und eine Meta-Description pro Seite, gültiges JSON-LD, die Sitemaps (nur indexierbare
-HTML-Seiten), dass kein Entwurf (`draft: true`) in `dist/` auftaucht, und
-Platzhalter wie `[Vorname Nachname]` oder `example.org`. Platzhalter sind lokal und
+HTML-Seiten), dass kein Entwurf (`draft: true`) in `dist/` auftaucht, dass jede Bild-Datei in
+`dist/_astro/` von einer ausgelieferten Datei verlinkt wird (so bleiben Bilder von Entwürfen
+nicht unverlinkt abrufbar), und Platzhalter wie `[Vorname Nachname]` oder `example.org`. Platzhalter sind lokal und
 in Pull Requests nur ein Hinweis; mit `CHECK_LIVE=1` sind sie ein Fehler
 (`CHECK_LIVE=1 npm test`).
 
@@ -48,6 +49,7 @@ sobald der Artikel veröffentlicht ist (`src/lib/verweise.ts`).
 | Pfad                              | Inhalt                                                                                                                                                                                                                                                                                                                                                                    |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `astro.config.mjs`                | Astro-Konfiguration, Sitemap; Adresse aus `adresse.mjs` (`SITE_URL`, `BASE_PATH`)                                                                                                                                                                                                                                                                                         |
+| `vite-bilder.mjs`                 | Vite-Plugin: Bilder, die kein veröffentlichter Artikel nutzt (nur Entwürfe), kommen nicht in den Build                                                                                                                                                                                                                                                                    |
 | `src/site.ts`                     | Seitenname und Claim je Sprache (`SITE`, `SITE_EN`), Betreiberdaten                                                                                                                                                                                                                                                                                                       |
 | `src/content.config.ts`           | Schema für Artikel (`blog`) und Produkte (`produkte`)                                                                                                                                                                                                                                                                                                                     |
 | `src/content/blog/`               | Artikel als Markdown, Vorlage `_vorlage.md`                                                                                                                                                                                                                                                                                                                               |

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { BASE_PATH, SITE_URL } from './adresse.mjs';
+import { nurVeroeffentlichteBilder } from './vite-bilder.mjs';
 
 const DIST = fileURLToPath(new URL('./dist/', import.meta.url));
 
@@ -28,6 +29,8 @@ const config = defineConfig({
   // Content-Security-Policy allows scripts from the site itself only (script-src 'self', no inline scripts). Every
   // other asset keeps the default limit (undefined: Vite decides as before).
   vite: {
+    // Images that only drafts use stay out of dist (vite-bilder.mjs, checked by scripts/check-site.mjs).
+    plugins: [nurVeroeffentlichteBilder()],
     build: {
       assetsInlineLimit: (/** @type {string} */ datei) => (datei.endsWith('.js') ? false : undefined),
     },
