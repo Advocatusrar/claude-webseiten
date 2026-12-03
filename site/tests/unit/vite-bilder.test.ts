@@ -1,13 +1,12 @@
 // Images that only drafts use stay out of the build (vite-bilder.mjs, decision of 3 December 2026): otherwise the source
 // file of a draft chart or photo would be public under /_astro/ although no page links it.
 // - bilderVeroeffentlichterArtikel: the file names of the images in src/assets/bilder that published articles name, in
-//   the front matter (titelbild.bild) and in the text, in every form Markdown and HTML write an image. An article is a
-//   draft exactly when the content collection says so: the front matter is read with Astro's own parser (astro/markdown,
-//   which the glob loader uses) and checked with the draft field of the real schema (src/content.config.ts), and for
-//   every spelling the collection accepts the function must come to the same result (draft: True, a comment behind the
-//   value, Windows line ends, a key of the same name further in, "draft: true" in a comment or in the text). Spellings
-//   the schema refuses (draft: "true") stop the build anyway; the function treats them as drafts. Files the collection
-//   does not load (name starting with _, not .md) count as nothing; an article in a subfolder counts.
+//   the front matter (titelbild.bild) and in the text, in every form Markdown and HTML write an image, without a #anchor
+//   or ?query behind the name. Which article is a draft decides entwurf.mjs exactly as the content collection does
+//   (case by case in tests/unit/entwurf.test.ts); here one folder with an article for every spelling of
+//   tests/unit/entwurf-schreibweisen.ts checks that the function uses that answer: the images of the published ones are
+//   in, those of drafts and of articles the collection refuses are not. Files the collection does not load (name starting
+//   with _, not .md) count as nothing; an article in a subfolder counts.
 // - nurVeroeffentlichteBilder (the plugin): in `astro build` the glob in src/lib/bilder.ts and the articles (Astro imports
 //   the images of every article text, drafts included) get an empty module (a virtual one, no image in it) for an image no
 //   published article names; images of published articles, pages and components that import an image themselves, other
@@ -20,10 +19,9 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { parseFrontmatter } from 'astro/markdown';
 import { afterAll, describe, expect, it } from 'vitest';
-import { collections } from '../../src/content.config';
 import { bilderVeroeffentlichterArtikel, nurVeroeffentlichteBilder } from '../../vite-bilder.mjs';
+import { artikel, SCHREIBWEISEN } from './entwurf-schreibweisen';
 
 const ORDNER: string[] = [];
 afterAll(() => {
@@ -43,49 +41,10 @@ function projekt(artikel: Record<string, string>): string {
   return wurzel;
 }
 
-/** An article as the template writes it: comment lines, the given front matter lines, then the text. */
-function artikel(zeilen: string[], text = '', nl = '\n'): string {
-  return [
-    '---',
-    '# ENTWURF: draft bleibt true, bis unter quellen eine echte Quelle steht.',
-    'title: "Ein Testartikel"',
-    ...zeilen,
-    '---',
-    '',
-    text,
-    '',
-  ].join(nl);
-}
-
 const sortiert = (namen: Set<string>) => [...namen].sort();
 
-/** The draft field of the blog collection, as src/content.config.ts defines it. */
-const schema = collections.blog.schema;
-if (!schema || typeof schema === 'function')
-  throw new Error('The blog schema is no longer a Zod object: adapt this test.');
-const DRAFT_FELD = schema.pick({ draft: true });
-
-/** How the content collection takes an article: draft, published, or refused (the build stops). */
-function sammlung(text: string): 'entwurf' | 'veroeffentlicht' | 'abgelehnt' {
-  let daten: unknown;
-  try {
-    daten = parseFrontmatter(text).frontmatter;
-  } catch {
-    return 'abgelehnt';
-  }
-  const ergebnis = DRAFT_FELD.safeParse(daten);
-  if (!ergebnis.success) return 'abgelehnt';
-  return ergebnis.data.draft ? 'entwurf' : 'veroeffentlicht';
-}
-
-/** How bilderVeroeffentlichterArtikel takes the article: are its images in? */
-function plugin(text: string): 'entwurf' | 'veroeffentlicht' {
-  const namen = bilderVeroeffentlichterArtikel(projekt({ 'artikel.md': text }));
-  return namen.has('bild.svg') ? 'veroeffentlicht' : 'entwurf';
-}
-
 describe('bilderVeroeffentlichterArtikel', () => {
-  it('names the title image and every image of the text of published articles, in every form, also in subfolders', () => {
+  it('names the title image and every image of the text of published articles, in every form, without #anchor or ?query, also in subfolders', () => {
     const wurzel = projekt({
       'titel.md': artikel(['titelbild:', '  bild: ../../assets/bilder/titel.jpg', '  alt: Ein Foto.']),
       'titel-anders.md': artikel([
@@ -105,6 +64,8 @@ describe('bilderVeroeffentlichterArtikel', () => {
           '![Fünf][fuenf]',
           '',
           '[fuenf]: ../../assets/bilder/fuenf.jpg',
+          '',
+          '![Anker](../../assets/bilder/anker.svg#balken) und ![Frage](../../assets/bilder/frage.svg?v=2)',
         ].join('\n'),
       ),
       'reihe/teil-1.md': artikel([], '![Sechs](../../../assets/bilder/sechs.svg)'),
@@ -113,8 +74,10 @@ describe('bilderVeroeffentlichterArtikel', () => {
     });
     expect(sortiert(bilderVeroeffentlichterArtikel(wurzel))).toEqual(
       [
+        'anker.svg',
         'drei.webp',
         'eins.svg',
+        'frage.svg',
         'fuenf.jpg',
         'sechs.svg',
         'sieben.svg',
@@ -151,52 +114,17 @@ describe('bilderVeroeffentlichterArtikel', () => {
     expect(sortiert(bilderVeroeffentlichterArtikel(wurzel))).toEqual([]);
   });
 
-  // [case, front matter lines, how the collection takes the article, line ends]
-  const SCHREIBWEISEN: [string, string[], 'entwurf' | 'veroeffentlicht', string?][] = [
-    ['draft: true', ['draft: true'], 'entwurf'],
-    ['draft: True', ['draft: True'], 'entwurf'],
-    ['draft: TRUE', ['draft: TRUE'], 'entwurf'],
-    ['draft: true with a comment', ['draft: true                  # auf false setzen, wenn fertig'], 'entwurf'],
-    ['draft: true with spaces and a tab', ['draft:\t true  '], 'entwurf'],
-    ['draft: true before other keys', ['draft: true', 'themen: [striker]'], 'entwurf'],
-    ['draft: true, Windows line ends', ['draft: true'], 'entwurf', '\r\n'],
-    ['draft: true with a comment, Windows line ends', ['draft: true # fertig?'], 'entwurf', '\r\n'],
-    ['draft: false', ['draft: false'], 'veroeffentlicht'],
-    ['draft: False', ['draft: False'], 'veroeffentlicht'],
-    ['draft: false, Windows line ends', ['draft: false'], 'veroeffentlicht', '\r\n'],
-    ['no draft line', ['themen: [striker]'], 'veroeffentlicht'],
-    [
-      'a comment that names draft: true',
-      ['# draft: true setzen, falls der Artikel zurückgezogen wird'],
-      'veroeffentlicht',
-    ],
-    [
-      'draft: true further in, under another key',
-      ['titelbild:', '  draft: true', '  alt: Ein Foto.'],
-      'veroeffentlicht',
-    ],
-  ];
-
-  it.each(SCHREIBWEISEN)('%s: the same as the content collection', (_fall, zeilen, erwartet, nl = '\n') => {
-    const text = artikel(zeilen, '![Bild](../../assets/bilder/bild.svg)', nl);
-    expect(sammlung(text), 'content collection').toBe(erwartet);
-    expect(plugin(text), 'bilderVeroeffentlichterArtikel').toBe(erwartet);
+  it('every spelling of draft as the content collection takes it: the images of the published ones only', () => {
+    // one article per spelling of tests/unit/entwurf-schreibweisen.ts, each with an image of its own
+    const wurzel = projekt(
+      Object.fromEntries(SCHREIBWEISEN.map((s) => [`${s.id}.md`, s.text(`![Bild](../../assets/bilder/${s.id}.svg)`)])),
+    );
+    expect(sortiert(bilderVeroeffentlichterArtikel(wurzel))).toEqual(
+      SCHREIBWEISEN.filter((s) => s.sammlung === 'veroeffentlicht')
+        .map((s) => `${s.id}.svg`)
+        .sort(),
+    );
   });
-
-  it('"draft: true" in the text of a published article does not make it a draft', () => {
-    const text = artikel([], 'So sieht es im Kopf aus:\n\ndraft: true\n\n![Bild](../../assets/bilder/bild.svg)');
-    expect(sammlung(text), 'content collection').toBe('veroeffentlicht');
-    expect(plugin(text), 'bilderVeroeffentlichterArtikel').toBe('veroeffentlicht');
-  });
-
-  it.each([["draft: 'true'"], ['draft: "true"'], ['draft: yes']])(
-    '%s: refused by the schema (the build stops), its images stay out',
-    (zeile) => {
-      const text = artikel([zeile], '![Bild](../../assets/bilder/bild.svg)');
-      expect(sammlung(text), 'content collection').toBe('abgelehnt');
-      expect(plugin(text), 'bilderVeroeffentlichterArtikel').toBe('entwurf');
-    },
-  );
 });
 
 describe('nurVeroeffentlichteBilder (Vite plugin)', () => {
