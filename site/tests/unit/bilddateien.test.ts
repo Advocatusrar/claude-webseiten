@@ -5,9 +5,13 @@
 //   in the repository are public, a GPS position in a source file would be public even if the build drops it
 //   (site/CLAUDE.md: photos "ohne Metadaten"). public/apple-touch-icon.png is opaque (iOS fills transparency black).
 // - Every photo in src/assets/bilder is listed in docs/bildnachweise.md, and every photo listed there exists.
-// Nothing here depends on what an image shows or how big its file is, so logo and favicons can be exchanged as files.
+// - The header logo is two SVG files (src/assets/logo-hell.svg, logo-dunkel.svg) and no raster file beside them: not
+//   empty, the same viewBox, no script and no reference to another server (the site loads nothing from elsewhere).
+//   public/og-bild.png is 1200 × 630, public/logo.png 512 × 512 with transparency.
+// Nothing here depends on what an image shows or how big its file is, so logo and favicons can be exchanged as files
+// (as long as their format and pixel size stay).
 // tests/e2e/bilder.spec.ts checks the files the site delivers.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
@@ -323,13 +327,14 @@ function bilddateien(ordner: string): string[] {
 }
 
 const DATEIEN = [...bilddateien('src'), ...bilddateien('public')];
+/** The header logo (Marke.astro): light version (also for print) and dark version. */
+const LOGO_SVG = ['src/assets/logo-hell.svg', 'src/assets/logo-dunkel.svg'];
 
 describe('image files in src/ and public/', () => {
-  it('there are the photos, the logo and the favicons', () => {
+  it('there are the photos, the favicons, the preview image and the logo for structured data; the header logo is SVG only', () => {
     expect(DATEIEN.filter((d) => d.startsWith('src/assets/bilder/')).length).toBeGreaterThan(0);
     expect(DATEIEN).toEqual(
       expect.arrayContaining([
-        'src/assets/logo-hell.png',
         'public/favicon.ico',
         'public/icon-192.png',
         'public/apple-touch-icon.png',
@@ -337,6 +342,19 @@ describe('image files in src/ and public/', () => {
         'public/logo.png',
       ]),
     );
+    // the header logo is the two SVG files (Marke.astro); no raster logo is left beside them in src/assets
+    for (const svg of LOGO_SVG) expect(existsSync(join(SITE, svg)), svg).toBe(true);
+    expect(DATEIEN.filter((d) => /^src\/assets\/logo[^/]*$/.test(d))).toEqual([]);
+  });
+
+  it('public/og-bild.png is a 1200 × 630 PNG, public/logo.png a 512 × 512 PNG with transparency', () => {
+    const og = readFileSync(join(SITE, 'public/og-bild.png'));
+    expect(bildformat(og)).toBe('png');
+    expect(bildmasse(og)).toEqual([{ breite: 1200, hoehe: 630 }]);
+    const logo = readFileSync(join(SITE, 'public/logo.png'));
+    expect(bildformat(logo)).toBe('png');
+    expect(bildmasse(logo)).toEqual([{ breite: 512, hoehe: 512 }]);
+    expect(pngDeckend(logo), 'transparent').toBe(false);
   });
 
   it.each(DATEIEN)('%s: format as its name says, no EXIF or XMP', (datei) => {
@@ -354,6 +372,45 @@ describe('image files in src/ and public/', () => {
     expect(breite).toBe(hoehe);
     expect(breite).toBeGreaterThanOrEqual(180);
     expect(pngDeckend(b)).toBe(true);
+  });
+});
+
+describe('header logo as SVG (src/assets/logo-hell.svg, logo-dunkel.svg)', () => {
+  const svg = (datei: string) => readFileSync(join(SITE, datei), 'utf8');
+  /** The viewBox of the root element, as numbers. */
+  const viewBox = (text: string) =>
+    /<svg\b[^>]*\sviewBox\s*=\s*["']([^"']+)["']/i
+      .exec(text)?.[1]
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+
+  it.each(LOGO_SVG)('%s: an SVG document, not empty, with a viewBox', (datei) => {
+    const text = svg(datei);
+    expect(text.trim().length, 'Inhalt').toBeGreaterThan(100);
+    expect(text, 'Wurzelelement svg').toMatch(/^\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg\b/);
+    expect(text, 'schließt mit </svg>').toMatch(/<\/svg>\s*$/);
+    const box = viewBox(text);
+    expect(box, 'viewBox').toHaveLength(4);
+    expect(box!.every(Number.isFinite), 'viewBox').toBe(true);
+    expect(box![2] > 0 && box![3] > 0, 'viewBox mit Breite und Höhe').toBe(true);
+  });
+
+  it.each(LOGO_SVG)('%s: no script, no event handler, no reference to another server', (datei) => {
+    const text = svg(datei);
+    expect(text, '<script>').not.toMatch(/<script\b/i);
+    expect(text, 'on…-Attribut').not.toMatch(/\son[a-z]+\s*=/i);
+    expect(text, 'javascript:').not.toMatch(/javascript:/i);
+    // href and xlink:href to http(s) or protocol-relative, url() and @import to another server
+    expect(text, 'href nach außen').not.toMatch(/\b(?:xlink:)?href\s*=\s*["']?\s*(?:https?:)?\/\//i);
+    expect(text, 'url() nach außen').not.toMatch(/url\(\s*["']?\s*(?:https?:)?\/\//i);
+    expect(text, '@import').not.toMatch(/@import\b/i);
+  });
+
+  it('the dark version has the viewBox of the light one, and is not a copy of it', () => {
+    const [hell, dunkel] = LOGO_SVG.map(svg);
+    expect(viewBox(dunkel)).toEqual(viewBox(hell));
+    expect(dunkel).not.toBe(hell);
   });
 });
 

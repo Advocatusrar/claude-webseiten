@@ -16,7 +16,7 @@ describe('fotoAusArtikel', () => {
     expect(bild.src).toContain('funken-ueber-glut');
   });
 
-  it.each(['../../assets/bilder/gibt-es-nicht.jpg', '../../assets/logo-hell.png', './funken-ueber-glut.jpg'])(
+  it.each(['../../assets/bilder/gibt-es-nicht.jpg', '../../assets/logo-hell.svg', './funken-ueber-glut.jpg'])(
     'stops with an error naming the path for %s',
     (pfad) => {
       expect(() => fotoAusArtikel(pfad)).toThrow(
