@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIResponse, type Page, type Response } from '@playwright/test';
 import { seitenAusSitemap } from './hilfen';
+import { SCHMAL_GROSS } from './projekte';
+import { laden, ZIELGRUPPE_KOPF } from './schriftgroesse';
 
 /** All target groups with their display names, as ordered (id = last segment of /blog/zielgruppe/<id>/). */
 const ZIELGRUPPEN = {
@@ -294,3 +296,25 @@ test.describe('Zielgruppen', () => {
     }
   });
 });
+
+test(
+  'target group page at twice the root size and 640 px: the title in at most three lines, the photo column 224 px beside it',
+  SCHMAL_GROSS,
+  async ({ page }) => {
+    await laden(page, ZIELGRUPPE_KOPF.schrift, { pfad: ZIELGRUPPE_KOPF.pfad, breite: ZIELGRUPPE_KOPF.breite });
+    const m = await page.evaluate(() => {
+      const h1 = document.querySelector('.seiten-kopf-bild h1')!;
+      const bild = document.querySelector('.seiten-kopf-bild .seitenbild')!;
+      const bereich = document.createRange();
+      bereich.selectNodeContents(h1);
+      const zeilen = new Set([...bereich.getClientRects()].map((r) => Math.round(r.bottom))).size;
+      const t = h1.getBoundingClientRect();
+      const b = bild.getBoundingClientRect();
+      return { wurzel: getComputedStyle(document.documentElement).fontSize, zeilen, titelRechts: t.right, bild: b };
+    });
+    expect(m.wurzel, 'Wurzelschrift').toBe('32px');
+    expect(m.zeilen, 'Zeilen der Überschrift').toBeLessThanOrEqual(3);
+    expect(m.bild.width, 'Fotospalte').toBeCloseTo(224, 0);
+    expect(m.bild.left, 'Foto rechts neben der Überschrift').toBeGreaterThanOrEqual(m.titelRechts);
+  },
+);
