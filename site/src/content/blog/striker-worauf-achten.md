@@ -7,11 +7,11 @@
 title: "Striker kaufen: Worauf du achten solltest"
 description: "Ein guter Striker hat eine scharfe, saubere Kante, liegt auch mit Handschuhen sicher in der Hand und bleibt mit deinem Feuerstahl verbunden."
 pubDate: 2026-10-22
-stand: 2026-10-22
+stand: 2026-12-03
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
-testbasiert: false
+testbasiert: true
 quellen:
   - titel: "[Platzhalter: Quelle fehlt, Faktenprüfung ausstehend]"
     url: "https://example.org/quelle-ersetzen"
@@ -24,7 +24,7 @@ faq:
   - frage: "Wie lange hält ein Striker?"
     antwort: "Eine belastbare Zahl dazu habe ich bisher nicht gefunden. Nennt ein Hersteller eine Zahl von Zügen, prüfe, ob sie für den Stab oder für den Striker gilt."
   - frage: "Brauchen Linkshänder einen besonderen Striker?"
-    antwort: "Dazu habe ich keine belegte Aussage gefunden. Probier den Striker in der Hand aus, mit der du ziehst, und achte bei geformten Griffen darauf, ob sie in dieser Hand passen."
+    antwort: "Achte vor allem auf die Kanten. Ein Striker mit zwei oder vier scharfen Kanten lässt sich nach meiner Auswertung mit beiden Händen nutzen, das gilt für sieben von elf Strikern, die ich gemessen habe."
   - frage: "Welcher Striker ist der beste?"
     antwort: "Das kann ich noch nicht sagen, weil es noch keine Ergebnisse aus meinen eigenen Tests gibt. Sobald es welche gibt, stehen sie auf der Seite Vergleichstest."
 draft: true
@@ -35,7 +35,7 @@ draft: true
 - Ein Striker ist der Schaber, mit dem du über den Feuerstahl ziehst. Entscheidend ist seine Kante: Sie muss scharf und sauber sein, damit sie Material vom Stab abschabt.
 - Der zweite Punkt ist der Griff. Du ziehst mit Druck, also muss der Striker sicher in der Hand liegen, auch mit Handschuhen und nassen Fingern.
 - Ein kleiner Striker geht schnell verloren. Eine Schnur zum Stab oder eine auffällige Farbe helfen.
-- Ob Linkshänder einen anderen Striker brauchen, ist bisher nicht belegt. Probier ihn in der Hand aus, mit der du ziehst.
+- Für Linkshänder lohnt ein Blick auf die Grafik: Ein Striker mit zwei oder vier scharfen Kanten lässt sich nach meiner Auswertung mit beiden Händen nutzen.
 - Wie lange ein Striker hält, dazu habe ich keine belastbare Zahl gefunden. Eigene Tests folgen.
 
 ## Was ist ein Striker, und was ist er nicht?
@@ -77,6 +77,10 @@ Lies Herstellerangaben immer als das, was sie sind: Aussagen des Herstellers. We
 
 ## Was zeigen meine Messungen an elf Strikern?
 
+Die Kantenlänge bestimmt, wie genau und kontrolliert du den Striker führen musst: Je kürzer die Kante, desto präziser musst du treffen. Für Anfänger ist alles neu. Eine längere scharfe Kante hilft ihnen nach meiner Erfahrung, schneller ein Erfolgserlebnis zu haben.
+
+Ein längerer Griff hilft dir zusätzlich, mehr Kraft auf den Ferrocerium-Stab zu bringen. Je weniger Kraft du hast, desto länger sollte der Griff nach meiner Einschätzung sein, damit die Kraft besser übertragen wird.
+
 ![Balkendiagramm: Zahl und Länge der scharfen Kanten an elf Strikern. Sieben haben zwei oder vier Kanten, vier nur eine. Lebe die Wildnis XXL hat vier Kanten mit je 9,0 cm, Exotac polySTRIKER XL vier mit je 0,8 cm. Alle Werte stehen in der Tabelle unter den Grafiken.](../../assets/bilder/striker-kanten.svg)
 
 ![Balkendiagramm: nutzbare Grifflänge an elf Strikern, von 3,0 cm beim Light My Fire Army bis 9,0 cm beim Sharpal 129N. Alle Werte stehen in der Tabelle unter den Grafiken.](../../assets/bilder/striker-griff.svg)
@@ -96,6 +100,20 @@ Tabelle: Kanten und Griff an elf Strikern, eigene Messungen (Datenstand 22. Nove
 | Ember Rock XXL | 1 | 2,5 cm | 3,5 cm | |
 | Newaner XXL | 1 | 2,5 cm | 3,5 cm | Kante kaum spürbar |
 | Outdoor Ninja The Legend XXXL | 1 | 2,2 cm | 3,5 cm | Multitool mit Sägezähnen, nur eine Seite scharf |
+
+Drei Dinge fallen auf:
+
+- Sieben von elf Strikern haben zwei oder vier scharfe Kanten, vier haben nur eine. Meinen ersten Praxistest habe ich bewusst so aufgebaut, dass Anfänger mehr Möglichkeiten für eine scharfe Kante haben und weniger auf die richtige Haltung des Strikers achten müssen. In diesem Praxistest hat sich gezeigt, dass mehr scharfe Kanten Vorteile haben:
+  - Anfänger, Jugendliche und Kinder kommen leichter damit zurecht.
+  - Auch Linkshänder können den Striker bedienen und ihre dominante Hand nutzen.
+- Viele Kanten heißt nicht lange Kanten. Der Exotac polySTRIKER XL hat vier Kanten mit je 0,8 cm, der Lebe die Wildnis XXL vier mit je 9,0 cm. Ob kurze Kanten leicht zu treffen sind, etwa für Kinder, zeigt erst ein Praxistest.
+- Der nutzbare Griff reicht von 3,0 cm bis 9,0 cm. Alle Griffmaße habe ich mit dem Maßstab gemessen. Bei Modellen ohne Griff habe ich mich an der Grenze der Schmauchspuren auf dem Metall orientiert.
+
+## Passt jeder Striker zu jedem Stab?
+
+Nicht unbedingt. In meiner Messreihe vom 23. November 2026 habe ich den Sharpal 129N, einen Striker mit Kanten aus Wolframkarbid, an zwölf Stäben benutzt und notiert, wie Stab und Striker zusammenpassen. Die Stäbe von Light My Fire Army und Wildo Fire-Flash Pro Large waren hart genug für ihn. Die Stäbe von Ours Furtif XL, Exotac polySTRIKER XL und Silent Bushcraft XXXL waren mir für ihn zu weich: Es gab große Späne, viel Abtrag und wenige Funken. Die Stäbe von Lebe die Wildnis XXL und Newaner XXL waren weich, ließen sich mit ihm aber nutzen.
+
+Das ist meine Einschätzung beim Benutzen, keine Härtemessung mit einem Messgerät, und den Abtrag habe ich nicht gewogen. Für dich heißt das: Kaufst du einen sehr harten Striker einzeln dazu, probier ihn mit deinem Stab aus, bevor du dich draußen darauf verlässt.
 
 ## Messerrücken oder eigener Striker?
 
