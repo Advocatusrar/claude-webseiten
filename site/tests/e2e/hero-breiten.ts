@@ -3,9 +3,12 @@
 // these widths run in one project only (see projekte.ts).
 import { VERDOPPELUNGEN, VERGROESSERUNGEN } from './schriftgroesse';
 
-/** Visible sparks per viewport width; the boundary is 40rem (640 px), tested on both sides, and 320 px. */
+/**
+ * Rendered sparks per viewport width; the boundary is 40rem (640 px), tested on both sides, and 320 px. From 64rem
+ * (1024 px) all 72 are rendered (the deep ones b57 to b72 hidden by opacity in a narrow frame, which this count ignores).
+ */
 export const ANZAHL = [
-  { breite: 1280, anzahl: 36 },
+  { breite: 1280, anzahl: 72 },
   { breite: 641, anzahl: 36 },
   { breite: 640, anzahl: 24 },
   { breite: 639, anzahl: 24 },
