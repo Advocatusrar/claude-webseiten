@@ -15,6 +15,9 @@
 // past the right end of the heading; moving or still, no visible spark leaves its frame (.hero-funken-rahmen, which
 // starts at the end of the first part), crosses a line of the heading below the first, the subheading, the intro or a
 // button, or is cut off by the hero, also with larger type and each fallback font (bogenPruefen in hero-funken.ts).
+// From 64rem there are 72 sparks (b37 to b72 only there); the 16 deep ones (b57 to b72), which may fall to the height
+// of the subheading right of its text, are shown only where the frame is at least 9.2em wide (so 56 or 72 are seen,
+// moving or still). They come in two bursts per 8 s cycle and fly 4 s or 5.3 s.
 // Below 64rem everything stays as described above.
 // Mobile widths (320 px up to 40rem): 24 sparks start at the end of the last word of the heading ("verbessern") and fan
 // out to the upper right over the free room beside the lines above it, up to the height of its first line (above the
@@ -45,6 +48,11 @@ import { ANZAHL, BREITEN, DESKTOP, DESKTOP_FLUG, FARBEN_STILL, MOBIL, MOBIL_KURZ
 import {
   ab64,
   bogenPruefen,
+  FUNKEN_AB64,
+  FUNKEN_TIEF,
+  sollFunkenAufSeite,
+  TIEF,
+  TIEF_AB_EM,
   breitMitKnopf,
   englisch,
   EN,
@@ -147,10 +155,12 @@ test.describe('Hero sparks with prefers-reduced-motion: reduce', () => {
       expect(unterschiede(vorher, await bild(page))).toEqual([]);
     });
 
-    test(`shows all 36 sparks as a still picture at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
+    test(`shows all its sparks as a still picture at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
       await startseite(page, 'reduce', breite);
-      await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(36);
-      expect(await gezeigteFunken(page)).toHaveLength(36);
+      // 36 below 64rem; from 64rem all 72 are rendered, of which 56 are shown where the frame is narrower than 9.2em.
+      const soll = await sollFunkenAufSeite(page);
+      await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(ab64(breite) ? FUNKEN_AB64 : 36);
+      expect(await gezeigteFunken(page), soll.grund).toHaveLength(soll.anzahl);
     });
   }
 
@@ -347,7 +357,7 @@ async function quelleAmErstenTeil(page: Page) {
     };
   });
   expect(lage.ab64, 'layout from 64rem').toBe(true);
-  expect(lage.starts).toHaveLength(36);
+  expect(lage.starts).toHaveLength(FUNKEN_AB64);
   const fern = lage.starts
     .filter(
       (p) => Math.abs(p.x - lage.quelle.rechts) > 0.3 * lage.em || p.y < lage.quelle.oben || p.y > lage.quelle.unten,
@@ -370,6 +380,110 @@ test.describe('Hero sparks on wide screens', DE_PROJEKT, () => {
       });
     }
   }
+
+  // From 64rem the 16 deep sparks (b57 to b72) are shown only where the frame is at least 9.2em wide (em of the
+  // heading). In DejaVu Sans that edge lies near 1357 px on the German page: just below it 56 sparks, just above it 72.
+  // The control checks that the two widths really lie on either side, so the count is tested on both.
+  for (const [breite, tief] of [
+    [1340, false],
+    [1380, true],
+  ] as const) {
+    test(`the deep sparks are ${tief ? 'shown' : 'hidden'} with the frame ${tief ? 'at least' : 'below'} 9.2em wide at ${breite} px width`, async ({
+      page,
+    }) => {
+      await startseite(page, 'reduce', breite);
+      const lage = await page.locator(GRAFIK).evaluate((svg) => {
+        const r = svg.closest('.hero-funken-rahmen')!.getBoundingClientRect();
+        const em = parseFloat(getComputedStyle(svg.closest('h1')!).fontSize);
+        return { breiteEm: r.width / em };
+      });
+      expect(lage.breiteEm >= TIEF_AB_EM, `control: frame ${lage.breiteEm.toFixed(3)}em wide`).toBe(tief);
+      const gezeigt = await gezeigteFunken(page);
+      const tiefe = gezeigt.filter((n) => TIEF.test(n));
+      expect(gezeigt, `frame ${lage.breiteEm.toFixed(3)}em`).toHaveLength(
+        tief ? FUNKEN_AB64 : FUNKEN_AB64 - FUNKEN_TIEF,
+      );
+      expect(tiefe, `deep sparks shown`).toHaveLength(tief ? FUNKEN_TIEF : 0);
+    });
+  }
+
+  // Two bursts per cycle of 8 s: every spark runs one 8 s cycle and flies 4 s or 5.3 s of it (its fade animation ends
+  // there), and the launches fall into two groups of at most 0.45 s each, about 4 s apart.
+  test('the sparks fly in two bursts per 8 s cycle, each for 4 s or 5.3 s, at 1280 px width', async ({ page }) => {
+    await startseite(page, 'no-preference', 1280);
+    const zeiten = await page.locator(GRAFIK).evaluate((svg) =>
+      [...svg.querySelectorAll('.funke')]
+        .filter((f) => f.checkVisibility())
+        .map((f) => {
+          const animationen = f.getAnimations().map((a) => {
+            const effekt = a.effect as KeyframeEffect;
+            const t = effekt.getComputedTiming();
+            const bilder = effekt.getKeyframes();
+            // End of the flight: the offset from which the opacity stays 0 (only for an opacity animation).
+            let ende: number | null = null;
+            if (bilder.some((b) => b.opacity !== undefined)) {
+              ende = 1;
+              for (let i = bilder.length - 1; i >= 0 && Number(bilder[i].opacity) === 0; i--) {
+                ende = Number(bilder[i].computedOffset);
+              }
+            }
+            return { dauer: Number(t.duration), verzug: Number(t.delay), ende };
+          });
+          return { name: f.getAttribute('class') ?? '', animationen };
+        }),
+    );
+    expect(zeiten).toHaveLength(FUNKEN_AB64);
+    const fehler: string[] = [];
+    const flug: number[] = [];
+    const start: number[] = [];
+    for (const z of zeiten) {
+      const blende = z.animationen.filter((a) => a.ende !== null);
+      if (z.animationen.length < 2 || blende.length !== 1) {
+        fehler.push(`${z.name}: animations ${JSON.stringify(z.animationen)}`);
+        continue;
+      }
+      for (const a of z.animationen) {
+        if (Math.abs(a.dauer - 8000) > 1) fehler.push(`${z.name}: cycle ${a.dauer} ms`);
+        if (a.verzug !== z.animationen[0].verzug) fehler.push(`${z.name}: animations out of step`);
+      }
+      const ms = blende[0].ende! * blende[0].dauer;
+      flug.push(ms);
+      if (Math.abs(ms - 4000) > 50 && Math.abs(ms - 5300) > 50) fehler.push(`${z.name}: flies ${ms.toFixed(0)} ms`);
+      // The spark launches when its own time is a multiple of the cycle, at the delay modulo 8 s.
+      start.push(((z.animationen[0].verzug % 8000) + 8000) % 8000);
+    }
+    expect(fehler).toEqual([]);
+    const kurz = flug.filter((ms) => ms < 4650).length;
+    expect(kurz, 'sparks flying 4 s').toBeGreaterThanOrEqual(FUNKEN_AB64 / 3);
+    expect(flug.length - kurz, 'sparks flying 5.3 s').toBeGreaterThanOrEqual(FUNKEN_AB64 / 3);
+
+    // Groups of launch times on the circle of the cycle: split wherever two neighbours are more than 1 s apart.
+    const sortiert = [...start].sort((a, b) => a - b);
+    const luecken = sortiert
+      .map((t, i) => ({ i, weite: (sortiert[(i + 1) % sortiert.length] - t + 8000) % 8000 }))
+      .filter((l) => l.weite > 1000);
+    const text = `launches (ms in the cycle) ${sortiert.map((t) => t.toFixed(0)).join(' ')}`;
+    expect(luecken, `two bursts; ${text}`).toHaveLength(2);
+    const schuebe = luecken.map((l, j) => {
+      const von = (l.i + 1) % sortiert.length;
+      const bis = luecken[(j + 1) % 2].i;
+      const glieder =
+        von <= bis ? sortiert.slice(von, bis + 1) : [...sortiert.slice(von), ...sortiert.slice(0, bis + 1)];
+      return {
+        erster: glieder[0],
+        spanne: (glieder[glieder.length - 1] - glieder[0] + 8000) % 8000,
+        n: glieder.length,
+      };
+    });
+    for (const s of schuebe) {
+      expect(s.spanne, `burst from ${s.erster.toFixed(0)} ms within 0.45 s; ${text}`).toBeLessThanOrEqual(455);
+      expect(s.n, `sparks in the burst from ${s.erster.toFixed(0)} ms; ${text}`).toBeGreaterThanOrEqual(
+        FUNKEN_AB64 / 3,
+      );
+    }
+    const abstand = (schuebe[1].erster - schuebe[0].erster + 8000) % 8000;
+    expect(Math.min(abstand, 8000 - abstand), `bursts about 4 s apart; ${text}`).toBeGreaterThanOrEqual(3500);
+  });
 });
 
 test.describe('Hero sparks on narrow screens', DE_PROJEKT, () => {
@@ -674,9 +788,10 @@ test.describe('English start page: hero sparks as on the German one', EN_PROJEKT
   }
 
   for (const breite of DESKTOP) {
-    test(`shows all 36 sparks as a still picture at ${breite} px width`, async ({ page }) => {
+    test(`shows all its sparks as a still picture at ${breite} px width`, async ({ page }) => {
       await englisch(page, 'reduce', breite);
-      expect(await gezeigteFunken(page)).toHaveLength(36);
+      const soll = await sollFunkenAufSeite(page);
+      expect(await gezeigteFunken(page), soll.grund).toHaveLength(soll.anzahl);
     });
 
     if (ab64(breite)) {

@@ -1192,7 +1192,7 @@ for (const f of FASSUNGEN) {
         bewegung === 'no-preference' ? `${breite} px width` : `${breite} px width with prefers-reduced-motion: reduce`;
       // From 64rem (1024 px) the heading stands one part per line and the sparks start at the end of its first part.
       const ab64 = breite >= 1024;
-      test(`${ab64 ? 'the heading stands one part per line at its usual size, the frame of the sparks starts at the end of the first part above the subheading, and the text block sits as before' : 'text block and graphic sit as before'} at ${name}`, async ({
+      test(`${ab64 ? 'the heading stands one part per line at its usual size, the frame of the sparks starts at the end of the first part and reaches the subheading, not the intro, and the text block sits as before' : 'text block and graphic sit as before'} at ${name}`, async ({
         page,
       }) => {
         await page.emulateMedia({ reducedMotion: bewegung });
@@ -1261,8 +1261,8 @@ for (const f of FASSUNGEN) {
           const rem = 16;
           const soll = Math.min(Math.max(2.4 * rem, 1.2 * rem + 0.055 * lage.viewport), 5.25 * rem);
           expect(lage.schrift, `font size of the heading; ${text}`).toBeCloseTo(soll, 1);
-          // The frame of the sparks starts at the end of the first part (at most half an em before it) and ends above
-          // the subheading and inside the hero.
+          // The frame of the sparks starts at the end of the first part (at most half an em before it) and ends inside
+          // the hero.
           expect(lage.quelle, 'first part of the heading (.hero-funken-quelle)').not.toBeNull();
           const r = lage.rahmen;
           expect(lage.rahmenPosition, 'frame of the sparks').toBe('absolute');
@@ -1270,7 +1270,11 @@ for (const f of FASSUNGEN) {
             lage.quelle.right - 0.5 * lage.schrift,
           );
           expect(r.left, `frame starts at the end of the first part; ${text}`).toBeLessThanOrEqual(lage.quelle.right);
-          expect(r.bottom, `frame above the subheading; ${text}`).toBeLessThanOrEqual(lage.inhalt[1].top);
+          // 5.35em tall: it reaches down to the height of the subheading (the deep sparks fall there, right of its
+          // text), and ends above the intro.
+          expect(r.height, `frame 5.35em tall; ${text}`).toBeCloseTo(5.35 * lage.schrift, 0);
+          expect(r.bottom, `frame reaches the subheading; ${text}`).toBeGreaterThan(lage.inhalt[1].top);
+          expect(r.bottom, `frame above the intro; ${text}`).toBeLessThanOrEqual(lage.inhalt[2].top);
           expect(r.right, `frame inside the hero; ${text}`).toBeLessThanOrEqual(lage.hero.right);
           expect(r.width, `frame of the sparks; ${text}`).toBeGreaterThan(0);
         } else {
