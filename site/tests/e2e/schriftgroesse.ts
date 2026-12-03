@@ -204,6 +204,13 @@ export const ZIELGRUPPE_KOPF = {
 } as const;
 
 /**
+ * Both start pages at twice the normal size (schriftgroesse-alle-seiten.spec.ts), with VERDOPPELUNGEN at the narrowest
+ * width. Reported bug: the article count of the target group cards (.raster .zahl, "Noch keine Artikel") kept to one
+ * line at 320 px and 200 %, stuck out of its card, and the page scrolled sideways (scrollWidth 352).
+ */
+export const STARTSEITEN_DOPPELT = { seiten: [STARTSEITEN.de, STARTSEITEN.en], breiten: [320] } as const;
+
+/**
  * Every page, type size and width the specs above load, one entry per page and type size with all its widths in
  * ascending order. alleSeiten are the pages of the check of every page, tabellenSeiten those with stacked tables
  * (both from seitenliste.ts).
@@ -226,6 +233,8 @@ export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readon
   for (const pfad of Object.values(RECHNER.seiten)) for (const v of VERDOPPELUNGEN) dazu(pfad, v, RECHNER.doppelt);
   for (const f of MARKIERUNG) dazu(f.pfad, f.schrift, f.breiten);
   for (const pfad of tabellenSeiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, TABELLEN.breiten);
+  for (const pfad of STARTSEITEN_DOPPELT.seiten)
+    for (const v of VERDOPPELUNGEN) dazu(pfad, v, STARTSEITEN_DOPPELT.breiten);
   dazu(ZIELGRUPPE_KOPF.pfad, ZIELGRUPPE_KOPF.schrift, [ZIELGRUPPE_KOPF.breite]);
   return [...faelle.values()];
 }
