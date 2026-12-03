@@ -91,8 +91,6 @@ Hierfür sind folgende Punkte hilfreich:
 
 Aus dem ersten Funken kann in Sekunden ein großes Feuer entstehen, wenn die Vorbereitung und die Technik sitzen.
 
-![Holzstücke, zu einem Tipi aufgestellt, stehen auf laubbedecktem Waldboden. Innen ist eine kleine Flamme zu sehen, Rauch steigt auf.](../../assets/bilder/holz-tipi-rauch.jpg)
-
 ## Worauf musst du bei der Sicherheit achten?
 
 Morakniv nennt in seinen Sicherheitshinweisen für Feuerstarter diese Punkte:

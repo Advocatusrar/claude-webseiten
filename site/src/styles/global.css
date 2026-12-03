@@ -270,8 +270,8 @@ hr {
   text-decoration: none;
 }
 
-/* Logo before the site name: light and dark version from src/components/Marke.astro, 40 px high,
-   width from the proportions of the file. */
+/* Logo before the site name: light and dark version from src/components/Marke.astro, 56 px high (72 px from
+   48rem), width from the proportions of the file (width and height attributes keep the space free, no layout shift). */
 .site-logo {
   display: block;
   flex: none;
@@ -280,7 +280,14 @@ hr {
 .site-logo,
 .site-logo img {
   width: auto;
-  height: 40px;
+  height: 56px;
+}
+
+@media (min-width: 48rem) {
+  .site-logo,
+  .site-logo img {
+    height: 72px;
+  }
 }
 
 .site-logo img {
@@ -747,10 +754,12 @@ a.tag:hover {
   margin-block: var(--space-4);
 }
 
-/* Target group pages: title and lead with a portrait photo beside them on wide screens; on narrow
+/* Target group pages (and the comparison page): title and lead with a portrait photo beside them on wide screens (the
+   photo column is 224 px, not rem, so a large font size does not squeeze the title); on narrow
    screens the photo follows the lead, cut to 4:3 so it does not push the articles far down. */
 .seiten-kopf-bild {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0 var(--space-5);
   align-items: start;
 }
@@ -768,7 +777,7 @@ a.tag:hover {
 
 @media (min-width: 40rem) {
   .seiten-kopf-bild {
-    grid-template-columns: minmax(0, 1fr) 14rem;
+    grid-template-columns: minmax(0, 1fr) 224px;
     grid-template-rows: auto 1fr;
   }
 

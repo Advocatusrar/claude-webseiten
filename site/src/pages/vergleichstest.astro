@@ -3,6 +3,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Datum from '../components/Datum.astro';
+import Foto from '../components/Foto.astro';
+import holzTipi from '../assets/bilder/holz-tipi-rauch.jpg';
 import RechnerLebensdauer from '../components/RechnerLebensdauer.astro';
 import RechnerAlter from '../components/RechnerAlter.astro';
 import Ueberschriften from '../components/Ueberschriften.astro';
@@ -88,13 +90,22 @@ const jsonLd = [
 <Base title="Vergleichstest Feuerstahl und Striker" description={description} jsonLd={jsonLd}>
   <div class="container">
     <Breadcrumbs krumen={krumen} />
-    <h1>Vergleichstest</h1>
-    <div class="prose">
-      <p class="lead">
-        Ich teste Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
-        und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was aus
-        meinen eigenen Messungen stammt.
-      </p>
+    <div class="seiten-kopf-bild">
+      <h1>Vergleichstest</h1>
+      <div class="prose">
+        <p class="lead">
+          Ich teste Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
+          und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was aus
+          meinen eigenen Messungen stammt.
+        </p>
+      </div>
+      <Foto
+        bild={holzTipi}
+        alt="Holzstücke, zu einem Tipi aufgestellt, stehen auf laubbedecktem Waldboden. Innen ist eine kleine Flamme zu sehen, Rauch steigt auf."
+        sizes="(min-width: 40rem) 224px, calc(100vw - 32px)"
+        breiten={[480, 720, 960]}
+        class="seitenbild bild-unten"
+      />
     </div>
 
     <aside class="box box-hinweis" aria-label="Stand der Tests">

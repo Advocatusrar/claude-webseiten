@@ -11,6 +11,12 @@ import { EN, GRAFIK, startseite } from './hero-funken';
 const RUNDEN = 5;
 /** A pixel counts as changed when one colour channel differs by more than this (of 255). */
 const PIXEL_TOLERANZ = 16;
+/**
+ * Viewport height of the check: the hero text has to fit in the viewport to be compared, which is only a precondition.
+ * In DejaVu Sans (the system font of the CI) the page head takes two rows at 320 and 360 px and the hero text ends
+ * at 805 px; in Inter at 750 px. 1000 px leaves room for the wider fonts; the hero has no height in viewport units.
+ */
+const HOEHE = 1000;
 
 /** Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero. */
 const GEMALT = [
@@ -29,6 +35,7 @@ for (const seite of GEMALT) {
         // against the same text with the graphic hidden, inside the glyph boxes of the words of the heading, the
         // subheading and the intro, and inside the buttons. The background mesh is paused for both shots; the sparks
         // keep flying.
+        await page.setViewportSize({ width: breite, height: HOEHE });
         await startseite(page, 'no-preference', breite, undefined, undefined, seite.pfad);
         const lage = await page.locator(GRAFIK).evaluate((svg) => {
           const hero = svg.closest('.hero');

@@ -193,6 +193,17 @@ export const MARKIERUNG: Messfall[] = [
 ];
 
 /**
+ * The head of a target group page with photo at twice the normal root size and 640 px (zielgruppen.spec.ts): the
+ * longest title (Selbstversorger); with the root font size the media query 40rem still counts 16 px, so the photo
+ * column stands beside the title (with the browser setting 40rem is 1280 px and the photo follows the lead).
+ */
+export const ZIELGRUPPE_KOPF = {
+  pfad: 'blog/zielgruppe/selbstversorger/',
+  schrift: VERDOPPELUNGEN[1],
+  breite: 640,
+} as const;
+
+/**
  * Every page, type size and width the specs above load, one entry per page and type size with all its widths in
  * ascending order. alleSeiten are the pages of the check of every page, tabellenSeiten those with stacked tables
  * (both from seitenliste.ts).
@@ -215,5 +226,6 @@ export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readon
   for (const pfad of Object.values(RECHNER.seiten)) for (const v of VERDOPPELUNGEN) dazu(pfad, v, RECHNER.doppelt);
   for (const f of MARKIERUNG) dazu(f.pfad, f.schrift, f.breiten);
   for (const pfad of tabellenSeiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, TABELLEN.breiten);
+  dazu(ZIELGRUPPE_KOPF.pfad, ZIELGRUPPE_KOPF.schrift, [ZIELGRUPPE_KOPF.breite]);
   return [...faelle.values()];
 }

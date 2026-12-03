@@ -13,16 +13,19 @@
 //     alt="" and width and height.
 // (4) Favicons: every page links the same icons, each an existing file of the declared type and size, one of them an
 //     ICO; apple-touch-icon.png is a square PNG of at least 180 px without transparency; favicon.svg is gone.
-// (5) Where the photos are: each photo of the order on its pages (title images of three articles, the fire lay in the
-//     text of feuerstahl-benutzen, the campfire on the blog overview, of the target group pages only Bushcraft, Survival
-//     and Selbstversorger), the start pages none (their hero stays as it was). Every photo of src/assets/bilder is shown
-//     somewhere, and the alt texts of the seven photos of the order name no ferro rod or striker: none is in them.
+// (5) Where the photos are: each photo of the order on its pages (title images of three articles, the fire lay on the
+//     comparison pages, German and English, the campfire on the blog overview, of the target group pages only
+//     Bushcraft, Survival and Selbstversorger), the start pages none (their hero stays as it was). Every photo of
+//     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
+//     striker: none is in them. The alt texts of the target group photos name neither tarp nor fireplace (Tarp, Kamin):
+//     the narrow 4:3 crop does not show them.
 // (6) Every image of every page comes from /_astro/ of the own address (the favicons and og-bild.png from public/),
 //     every photo has an alt text (only the logo in the header is decorative), every photo outside the article text is
 //     a <picture> with AVIF and WebP in several widths; every image file the site delivers (all srcset widths, icons,
 //     og:image, JSON-LD, Markdown) is of the format it is sent as and carries no EXIF or XMP (GPS positions).
 // (7) In the browser: header, logo, title image and the photo in the text keep their place and size while the images
-//     load (their files are held back until everything is measured once).
+//     load (their files are held back until everything is measured once). The logo is 56 px high, from 48rem (768 px)
+//     72 px, its width in the proportions of the width and height of its version.
 // (1) to (6) read the HTML of the crawl (crawl.ts) and fetch the image files; they load no page, and the HTML is the
 // same in both projects, so they run in one. (7) runs in both for the article: the colour scheme picks the logo
 // version, the viewport the size of the photos; the English start page adds only the English header and runs in one.
@@ -46,12 +49,14 @@ const ZIELGRUPPEN_MIT_FOTO = ['bushcraft', 'selbstversorger', 'survival'];
  */
 const VERTEILUNG: Record<string, string[]> = {
   'blog/': ['lagerfeuer-nacht'],
-  'blog/feuerstahl-benutzen/': ['funken-ueber-glut', 'holz-tipi-rauch'],
+  'blog/feuerstahl-benutzen/': ['funken-ueber-glut'],
   'blog/feuerstahl-mit-kindern/': ['feuerschale'],
   'blog/feuerstahl-worauf-achten/': ['funkenstreifen'],
   'blog/zielgruppe/bushcraft/': ['feuer-vor-tarp'],
   'blog/zielgruppe/selbstversorger/': ['kaminfeuer'],
   'blog/zielgruppe/survival/': ['feuer-vor-tarp'],
+  'vergleichstest/': ['holz-tipi-rauch'],
+  'en/comparison/': ['holz-tipi-rauch'],
 };
 /** Name of the source file of a built image: /_astro/funken-ueber-glut.CD8gJDV2_Zht68r.webp -> funken-ueber-glut. */
 const quellname = (adresse: string) => new URL(adresse, 'http://x/').pathname.split('/').at(-1)!.split('.')[0];
@@ -385,15 +390,16 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(funde).toEqual([]);
   });
 
-  test('images in the article text: lazy, width and height in the proportions of the photo; the Markdown version links to the built file', async ({
+  test('images in the article text: as in the Markdown source (none if it has none), lazy, width and height in the proportions of the photo; the Markdown version links to the built file', async ({
     crawl,
     request,
     baseURL,
   }) => {
     const site = siteAdresse(crawl);
-    const mitBildern = ARTIKEL.filter((a) => a.bilder.length > 0);
-    expect(mitBildern.length, 'Artikel mit Bild im Text').toBeGreaterThan(0);
-    for (const a of mitBildern) {
+    // every article, also those without an image in the text (none in the page, none in the Markdown version): with
+    // no article having one (3 December 2026), the checks of each image wait for the next one
+    expect(ARTIKEL.length, 'Artikel').toBeGreaterThan(0);
+    for (const a of ARTIKEL) {
       await test.step(a.id, async () => {
         const seite = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === `blog/${a.id}/`);
         const prosa = elemente(seite?.text ?? '', 'div', /^prose$/);
@@ -598,6 +604,19 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(verteilung, 'Fotos je Seite').toEqual(VERTEILUNG);
     expect(fotos.get(STARTSEITEN.de), 'Fotos auf der deutschen Startseite').toEqual([]);
     expect(fotos.get(STARTSEITEN.en), 'Fotos auf der englischen Startseite').toEqual([]);
+  });
+
+  test('target group photos: the alt texts name neither tarp nor fireplace, which the narrow crop does not show', async ({
+    crawl,
+    baseURL,
+  }) => {
+    const alts = htmlSeiten(crawl)
+      .filter((seite) => /^blog\/zielgruppe\/[^/]+\/$/.test(ohneBasisPfad(seite.url, baseURL!)))
+      .flatMap((seite) =>
+        tags(ohneKopf(seite.text ?? ''), ['img']).map((t) => `${ohneBasisPfad(seite.url, baseURL!)}: ${t.attr.alt}`),
+      );
+    expect(alts, 'Fotos der Zielgruppenseiten').toHaveLength(ZIELGRUPPEN_MIT_FOTO.length);
+    expect(alts.filter((a) => /tarp|kamin/i.test(a.split(': ').slice(1).join(': ')))).toEqual([]);
   });
 
   test('every photo of src/assets/bilder is on the site; the alt texts of the seven photos of the order name no ferro rod', async ({
@@ -824,6 +843,10 @@ function vermessen(page: Page): Promise<Lage> {
   });
 }
 
+/** Height of the logo in the header: 56 px, from 48rem (768 px at the default font size) 72 px. */
+const LOGO = { schmal: 56, breit: 72, grenze: 768 };
+const logoHoehe = (breite: number) => (breite >= LOGO.grenze ? LOGO.breit : LOGO.schmal);
+
 /** The article for the browser check: the first one with a title image and an image in the text (else with either). */
 const ARTIKEL_IM_BROWSER =
   ARTIKEL.find((a) => a.titelbild && a.bilder.length > 0) ?? ARTIKEL.find((a) => a.titelbild || a.bilder.length > 0);
@@ -874,14 +897,17 @@ test.describe('Logo and photos keep their place while loading', () => {
       });
       expect(verschoben, 'beim Laden verschoben oder in der Größe geändert').toEqual([]);
 
-      // the logo has the fixed size of its version, before and after; the browser took a file of that version
+      // the logo has the fixed height of the screen width and the proportions of its version (width and height),
+      // before and after; the browser took a file of that version
+      const hoehe = logoHoehe(page.viewportSize()!.width);
       for (const [wann, lage] of [
         ['vorher', vorher],
         ['nachher', nachher],
       ] as const) {
         expect(lage.logoSoll.hoehe, 'Logo: height').toBeGreaterThan(0);
-        expect(Math.abs(lage.boxen.Logo.breite - lage.logoSoll.breite), `Logo ${wann}: Breite`).toBeLessThanOrEqual(1);
-        expect(Math.abs(lage.boxen.Logo.hoehe - lage.logoSoll.hoehe), `Logo ${wann}: Höhe`).toBeLessThanOrEqual(1);
+        const breite = (hoehe * lage.logoSoll.breite) / lage.logoSoll.hoehe;
+        expect(Math.abs(lage.boxen.Logo.breite - breite), `Logo ${wann}: Breite`).toBeLessThanOrEqual(1);
+        expect(Math.abs(lage.boxen.Logo.hoehe - hoehe), `Logo ${wann}: Höhe`).toBeLessThanOrEqual(1);
       }
       expect(nachher.logoKandidaten, 'Logo: Datei der passenden Fassung').toContain(nachher.logoDatei);
 
@@ -893,3 +919,29 @@ test.describe('Logo and photos keep their place while loading', () => {
     });
   }
 });
+
+test(
+  'logo in the header: 56 px high below 48rem, 72 px from 48rem, width in the proportions of width and height',
+  EIN_PROJEKT.de,
+  async ({ page }) => {
+    await page.setViewportSize({ width: LOGO.grenze - 1, height: 800 });
+    await page.goto(STARTSEITEN.de);
+    const funde: string[] = [];
+    for (const breite of [LOGO.grenze - 1, LOGO.grenze]) {
+      await page.setViewportSize({ width: breite, height: 800 });
+      const hoehe = logoHoehe(breite);
+      // the header resizes when the media query flips: wait for the height, then compare the width
+      await expect
+        .poll(() => page.locator('.site-logo img').evaluate((i) => i.getBoundingClientRect().height), `${breite} px`)
+        .toBeCloseTo(hoehe, 0);
+      const m = await page.locator('.site-logo img').evaluate((i) => ({
+        box: i.getBoundingClientRect().width,
+        breite: Number(i.getAttribute('width')),
+        hoehe: Number(i.getAttribute('height')),
+      }));
+      const soll = (hoehe * m.breite) / m.hoehe;
+      if (!(m.hoehe > 0) || Math.abs(m.box - soll) > 1) funde.push(`${breite} px: Breite ${m.box} statt ${soll}`);
+    }
+    expect(funde).toEqual([]);
+  },
+);

@@ -12,8 +12,11 @@ test.describe('Vergleichstest', () => {
 
     const bloecke = await page.evaluate(() => {
       const namen: string[] = [];
-      for (let el = document.querySelector('main h1')?.nextElementSibling; el; el = el.nextElementSibling) {
-        if (el.querySelector(':scope > p.lead')) namen.push('Einleitung');
+      // the title, the lead and its photo may stand together in a head block (.seiten-kopf-bild): one block, the intro
+      const h1 = document.querySelector('main h1');
+      const kopf = h1?.parentElement?.matches('.seiten-kopf-bild') ? h1.parentElement : null;
+      for (let el = kopf ?? h1?.nextElementSibling; el; el = el.nextElementSibling) {
+        if (el.querySelector(':scope > p.lead, :scope > .prose > p.lead')) namen.push('Einleitung');
         else if (el.matches('aside')) namen.push(el.getAttribute('aria-label') ?? 'aside');
         else if (el.matches('section')) namen.push(el.querySelector(':scope > h2')?.textContent?.trim() ?? 'section');
         else namen.push(el.tagName.toLowerCase());
