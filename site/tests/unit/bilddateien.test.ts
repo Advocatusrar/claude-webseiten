@@ -1,10 +1,17 @@
 // Image files in the repository and the readers for them (tests/e2e/bilddateien.ts).
 // - The readers, on small synthetic files: format, size, metadata blocks (EXIF, XMP) in PNG, JPEG, WebP, AVIF and ICO,
-//   and whether a PNG is opaque (every filter type of PNG decoded).
+//   and whether a PNG is opaque (every filter type of PNG decoded); SVG: a document by its root element in the SVG
+//   namespace, its size from width/height or the viewBox, XMP, a metadata element and images embedded as data:
+//   addresses, and svgFunde (script, references to other servers or files).
 // - Every image file in src/assets and public/ is of the format its name says and carries no EXIF or XMP: the files
 //   in the repository are public, a GPS position in a source file would be public even if the build drops it
 //   (site/CLAUDE.md: photos "ohne Metadaten"). public/apple-touch-icon.png is opaque (iOS fills transparency black).
-// - Every photo in src/assets/bilder is listed in docs/bildnachweise.md, and every photo listed there exists.
+// - Every SVG file in src/ and public/ (logo, charts in src/assets/bilder) is an SVG document of readable size without
+//   metadata, script or references to other servers or files. The charts are in a draft article (3 December 2026), so
+//   no built page shows them yet: these checks hold for them meanwhile (tests/e2e/bilder.spec.ts takes over the built
+//   files once the article is published; scripts/check-site.mjs looks only for external resources, in dist/).
+// - Every photo in src/assets/bilder is listed in docs/bildnachweise.md, and every photo listed there exists; the same
+//   for the charts, which are listed with their full path (site/src/assets/bilder/x.svg).
 // - The header logo is two SVG files (src/assets/logo-hell.svg, logo-dunkel.svg) and no raster file beside them: not
 //   empty, the same viewBox, no script and no reference to another server (the site loads nothing from elsewhere).
 //   public/og-bild.png is 1200 × 630, public/logo.png 512 × 512 with transparency.
@@ -16,7 +23,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { bildformat, bildmasse, metadaten, pngDeckend, type Bildformat } from '../e2e/bilddateien';
+import { bildformat, bildmasse, metadaten, pngDeckend, svgFunde, type Bildformat } from '../e2e/bilddateien';
 
 const SITE = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -129,6 +136,13 @@ function avif(eintraege: [typ: string, inhalt?: string][], breite = 1600, hoehe 
     box('mdat', [1, 2, 3, 4]),
   );
 }
+
+const utf8 = (text: string) => new TextEncoder().encode(text);
+/** An SVG document: root element in the SVG namespace with the given attributes, and its content. */
+const svgDok = (
+  attribute = 'width="420" height="655" viewBox="0 0 420 655"',
+  inhalt = '<rect width="9" height="9"/>',
+) => `<svg xmlns="http://www.w3.org/2000/svg" ${attribute}>${inhalt}</svg>`;
 
 /** An ICO of the given images (PNG bytes, or a size for a BMP entry). */
 function ico(bilder: (Uint8Array | number)[]) {
@@ -298,8 +312,136 @@ describe('readers for image files (tests/e2e/bilddateien.ts)', () => {
     expect(metadaten(ico([png(rgba(), { extra: [pngChunk('eXIf', EXIF_TIFF)] }), 48]))).toEqual(['EXIF']);
   });
 
-  it('knows no other format: HTML, SVG and text are no image', () => {
-    for (const text of ['<!doctype html><html>', '<svg xmlns="http://www.w3.org/2000/svg"/>', 'GIF89a......']) {
+  it('SVG: a document by its root element in the SVG namespace, also after a byte order mark, an XML declaration, comments and a doctype; complete', () => {
+    for (const text of [
+      svgDok(),
+      `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Diagramm -->\n${svgDok()}\n`,
+      `<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">${svgDok()}<!-- Ende -->`,
+      `\uFEFF${svgDok()}`,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>',
+    ]) {
+      expect(bildformat(utf8(text)), text).toBe('svg');
+    }
+  });
+
+  it('SVG: no SVG document are HTML with an svg in it, an svg without the SVG namespace, one cut off, one with entities, text', () => {
+    for (const text of [
+      `<!doctype html><html><body>${svgDok()}</body></html>`,
+      `Text davor ${svgDok()}`,
+      '<svg width="10" height="10"><rect width="1" height="1"/></svg>',
+      '<svg xmlns="http://www.w3.org/1999/xhtml" width="10" height="10"></svg>',
+      `<SVG xmlns="http://www.w3.org/2000/svg" width="10" height="10"></SVG>`,
+      svgDok().slice(0, -'</svg>'.length),
+      `${svgDok()}<rect/>`,
+      `<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY s "&#60;script&#62;">]>${svgDok()}`,
+      '',
+    ]) {
+      expect(bildformat(utf8(text)), text).toBeUndefined();
+      expect(() => bildmasse(utf8(text)), text).toThrow(/kein bekanntes Bildformat/);
+    }
+  });
+
+  it('SVG: size from width and height (also px and absolute units), else with the proportions of the viewBox', () => {
+    const masse = (attribute: string) => bildmasse(utf8(svgDok(attribute)));
+    expect(masse('width="420" height="655" viewBox="0 0 420 655"')).toEqual([{ breite: 420, hoehe: 655 }]);
+    expect(masse('width="420px" height="580px"')).toEqual([{ breite: 420, hoehe: 580 }]);
+    // width and height count, not a viewBox of other proportions (the browser fits the drawing into the box)
+    expect(masse('width="200" height="100" viewBox="0 0 50 50"')).toEqual([{ breite: 200, hoehe: 100 }]);
+    // absolute units, 1in = 96px
+    expect(masse('width="1in" height="0.5in"')).toEqual([{ breite: 96, hoehe: 48 }]);
+    const [mm] = masse('width="25.4mm" height="2.54cm"');
+    expect(mm.breite).toBeCloseTo(96, 9);
+    expect(mm.hoehe).toBeCloseTo(96, 9);
+    // only a viewBox (like the logo), with commas, or a relative width and height
+    expect(masse('viewBox="0 0 329.524 295.657"')).toEqual([{ breite: 329.524, hoehe: 295.657 }]);
+    expect(masse('viewBox="10,20,300,150"')).toEqual([{ breite: 300, hoehe: 150 }]);
+    expect(masse('width="100%" height="100%" viewBox="0 0 300 150"')).toEqual([{ breite: 300, hoehe: 150 }]);
+    // one of them: the other in the proportions of the viewBox
+    expect(masse('width="600" viewBox="0 0 300 150"')).toEqual([{ breite: 600, hoehe: 300 }]);
+    expect(masse('height="75" viewBox="0 0 300 150"')).toEqual([{ breite: 150, hoehe: 75 }]);
+    // the root element counts, not an svg inside it
+    expect(bildmasse(utf8(svgDok('viewBox="0 0 40 30"', '<svg width="999" height="1"/>')))).toEqual([
+      { breite: 40, hoehe: 30 },
+    ]);
+    for (const attribute of [
+      '',
+      'width="100"',
+      'viewBox="0 0 0 10"',
+      'viewBox="0 0 a b"',
+      'width="0" height="10"',
+      'width="-5" height="10"',
+    ]) {
+      expect(() => masse(attribute), attribute).toThrow(/SVG: keine Größe/);
+    }
+  });
+
+  it('SVG: finds XMP, a metadata element and EXIF or XMP of an image embedded as a data: address; a plain drawing has none', () => {
+    const meta = (inhalt: string) => metadaten(utf8(svgDok(undefined, inhalt)));
+    const dataAdresse = (b: Uint8Array, typ: string) => `data:${typ};base64,${Buffer.from(b).toString('base64')}`;
+    expect(meta('<title>Diagramm</title><rect width="1" height="1"/>')).toEqual([]);
+    expect(meta(`<metadata>${XMP}</metadata>`).sort()).toEqual(['XMP', 'metadata']);
+    expect(meta('<metadata><dc:creator>Jemand</dc:creator></metadata>')).toEqual(['metadata']);
+    expect(meta(XMP)).toEqual(['XMP']);
+    expect(meta(`<image href="${dataAdresse(jpeg(), 'image/jpeg')}" width="1" height="1"/>`)).toEqual([]);
+    expect(meta(`<image href="${dataAdresse(jpeg({ exif: true }), 'image/jpeg')}" width="1" height="1"/>`)).toEqual([
+      'EXIF',
+    ]);
+    const pngMitXmp = png(rgba(), { extra: [pngChunk('iTXt', bytes('XML:com.adobe.xmp\0', [0, 0], '\0\0', XMP))] });
+    expect(meta(`<image href="${dataAdresse(pngMitXmp, 'image/png')}"/>`)).toEqual(['XMP']);
+    // base64 in lines, as editors write it
+    const zeilen = Buffer.from(jpeg({ exif: true }))
+      .toString('base64')
+      .replace(/(.{40})/g, '$1\n');
+    expect(meta(`<image xlink:href="data:image/jpeg;base64,${zeilen}"/>`)).toEqual(['EXIF']);
+  });
+
+  it('SVG: svgFunde names script and references to other servers or files; fragments and data: addresses belong to the drawing', () => {
+    const funde = (inhalt: string) =>
+      svgFunde(svgDok('xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 9 9"', inhalt));
+    expect(
+      funde(
+        '<defs><linearGradient id="g"/><mask id="m"/></defs><rect fill="url(#g)" mask="url( \'#m\' )"/><use href="#g"/>' +
+          '<use xlink:href="#g"/><image href="data:image/png;base64,AAAA"/><a href="#oben"><text>ein Wert, 3,5 cm</text></a>',
+      ),
+    ).toEqual([]);
+    for (const [inhalt, fund] of [
+      ['<script>alert(1)</script>', 'Skript'],
+      ['<script href="a.js"/>', 'Skript'],
+      ['<rect onclick="x()"/>', 'Ereignis-Attribut (on…)'],
+      ['<a href="javascript:alert(1)"><text>x</text></a>', 'javascript:'],
+      ['<style>@import "a.css";</style>', '@import'],
+    ]) {
+      expect(funde(inhalt), inhalt).toContain(fund);
+    }
+    for (const inhalt of [
+      '<image href="https://example.com/a.png"/>',
+      '<image xlink:href="http://example.com/a.png"/>',
+      '<use href="//example.com/s.svg#a"/>',
+      '<a href="https://example.com/"><text>Quelle</text></a>',
+      '<foreignObject><img xmlns="http://www.w3.org/1999/xhtml" src="https://example.com/a.png"/></foreignObject>',
+      '<style>@font-face { font-family: f; src: url(https://example.com/f.woff2) }</style>',
+      `<rect style="fill: url('//example.com/p.svg#m')"/>`,
+    ]) {
+      expect(
+        funde(inhalt).filter((f) => f.startsWith('Verweis nach außen')),
+        inhalt,
+      ).toHaveLength(1);
+    }
+    for (const inhalt of [
+      '<image href="foto.jpg"/>',
+      '<use href="symbole.svg#a"/>',
+      '<feImage href="/_astro/x.png"/>',
+      '<rect fill="url(muster.svg#m)"/>',
+    ]) {
+      expect(
+        funde(inhalt).filter((f) => f.startsWith('lädt eine andere Datei')),
+        inhalt,
+      ).toHaveLength(1);
+    }
+  });
+
+  it('knows no other format: HTML, text and GIF are no image', () => {
+    for (const text of ['<!doctype html><html>', 'Nur Text', 'GIF89a......']) {
       expect(bildformat(bytes(text)), text).toBeUndefined();
       expect(() => metadaten(bytes(text))).toThrow(/kein bekanntes Bildformat/);
     }
@@ -327,6 +469,14 @@ function bilddateien(ordner: string): string[] {
 }
 
 const DATEIEN = [...bilddateien('src'), ...bilddateien('public')];
+/** SVG files below src/ and public/, as paths relative to site/: the header logo and the charts in src/assets/bilder. */
+const SVG_DATEIEN = ['src', 'public']
+  .flatMap((ordner) => readdirSync(join(SITE, ordner), { recursive: true, withFileTypes: true }))
+  .filter((d) => d.isFile() && /\.svg$/i.test(d.name))
+  .map((d) => relative(SITE, join(d.parentPath, d.name)).replace(/\\/g, '/'))
+  .sort();
+/** The charts: SVG files in src/assets/bilder, for images in the article text. */
+const DIAGRAMME = SVG_DATEIEN.filter((d) => d.startsWith('src/assets/bilder/'));
 /** The header logo (Marke.astro): light version (also for print) and dark version. */
 const LOGO_SVG = ['src/assets/logo-hell.svg', 'src/assets/logo-dunkel.svg'];
 
@@ -414,6 +564,24 @@ describe('header logo as SVG (src/assets/logo-hell.svg, logo-dunkel.svg)', () =>
   });
 });
 
+describe('SVG files in src/ and public/ (logo and charts)', () => {
+  it('the header logo is among them, so the list is never empty', () => {
+    expect(SVG_DATEIEN).toEqual(expect.arrayContaining(LOGO_SVG));
+  });
+
+  it.each(SVG_DATEIEN)(
+    '%s: an SVG document of readable size, without metadata, script or references to other servers or files',
+    (datei) => {
+      const b = readFileSync(join(SITE, datei));
+      expect(bildformat(b), 'SVG-Dokument').toBe('svg');
+      const [{ breite, hoehe }] = bildmasse(b);
+      expect(breite > 0 && hoehe > 0, `Größe ${breite} × ${hoehe}`).toBe(true);
+      expect(metadaten(b), 'Metadaten').toEqual([]);
+      expect(svgFunde(b.toString('utf8')), 'Skript oder Verweise').toEqual([]);
+    },
+  );
+});
+
 describe('docs/bildnachweise.md', () => {
   const nachweise = readFileSync(join(SITE, '../docs/bildnachweise.md'), 'utf8');
   /** Photos named in the credits as `bilder/<name>` (the folder site/src/assets/bilder). */
@@ -425,5 +593,12 @@ describe('docs/bildnachweise.md', () => {
   it('lists every photo of src/assets/bilder, and every photo it lists exists', () => {
     expect(genannt.length).toBeGreaterThan(0);
     expect(genannt).toEqual(fotos);
+  });
+
+  it('lists every chart (SVG) of src/assets/bilder with its full path, and every chart it lists exists', () => {
+    const grafiken = [
+      ...new Set([...nachweise.matchAll(/`site\/(src\/assets\/bilder\/[^`]+\.svg)`/g)].map((m) => m[1])),
+    ].sort();
+    expect(grafiken).toEqual(DIAGRAMME);
   });
 });

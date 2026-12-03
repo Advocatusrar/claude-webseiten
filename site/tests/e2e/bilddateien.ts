@@ -3,14 +3,16 @@
 // functions only: vitest imports this file, so it must not load Playwright.
 //
 // Written out here on purpose instead of using a package (none is approved for images in the tests, site/CLAUDE.md; sharp
-// only builds the site): the format by its magic number, the pixel size, metadata blocks that carry EXIF or XMP (where
-// GPS positions, camera and dates live) and whether a PNG is opaque. Nothing here looks at what an image shows, so the
-// logo, favicons and photos can be exchanged as files.
+// only builds the site): the format by its magic number (an SVG by its root element), the pixel size (of an SVG from
+// width and height, else its viewBox), metadata blocks that carry EXIF or XMP (where GPS positions, camera and dates
+// live) and whether a PNG is opaque; for an SVG also what would make it more than a drawing of its own (script, a
+// reference to another server or file, svgFunde). Nothing here looks at what an image shows, so the logo, favicons,
+// photos and charts can be exchanged as files.
 import { inflateSync } from 'node:zlib';
 
-export type Bildformat = 'png' | 'jpeg' | 'webp' | 'avif' | 'ico';
+export type Bildformat = 'png' | 'jpeg' | 'webp' | 'avif' | 'ico' | 'svg';
 
-/** Width and height in pixels. */
+/** Width and height in pixels (of an SVG in CSS pixels, not necessarily whole numbers). */
 export interface Masse {
   breite: number;
   hoehe: number;
@@ -23,6 +25,7 @@ export const MIME: Record<Bildformat, string[]> = {
   webp: ['image/webp'],
   avif: ['image/avif'],
   ico: ['image/x-icon', 'image/vnd.microsoft.icon'],
+  svg: ['image/svg+xml'],
 };
 
 const ascii = (b: Uint8Array, start: number, laenge: number) =>
@@ -33,7 +36,10 @@ const u16le = (b: Uint8Array, i: number) => b[i] | (b[i + 1] << 8);
 const u32le = (b: Uint8Array, i: number) => (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16)) + ((b[i + 3] << 24) >>> 0);
 const u24le = (b: Uint8Array, i: number) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
 
-/** The format by its magic number; undefined for anything else (HTML of an error page, SVG ...). */
+/**
+ * The format by its magic number, an SVG by its root element; undefined for anything else (HTML of an error page, an SVG
+ * without its namespace or cut off, text ...).
+ */
 export function bildformat(b: Uint8Array): Bildformat | undefined {
   if (b.length >= 8 && ascii(b, 1, 3) === 'PNG' && b[0] === 0x89 && u32be(b, 4) === 0x0d0a1a0a) return 'png';
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
@@ -43,7 +49,111 @@ export function bildformat(b: Uint8Array): Bildformat | undefined {
     for (let i = 8; i + 4 <= ende; i += 4) if (i !== 12 && ['avif', 'avis'].includes(ascii(b, i, 4))) return 'avif';
   }
   if (b.length >= 6 && u16le(b, 0) === 0 && u16le(b, 2) === 1 && u16le(b, 4) > 0) return 'ico';
+  if (svgWurzel(b)) return 'svg';
   return undefined;
+}
+
+// --- SVG -------------------------------------------------------------------------------------------------------------
+
+const KOMMENTARE = String.raw`(?:\s*<!--[\s\S]*?-->)*\s*`;
+/**
+ * Start of an SVG document up to its root element (a byte order mark is dropped by TextDecoder): XML declaration, comments
+ * and a doctype svg without an internal subset (no entities that could hide what svgFunde looks for), then <svg ...> or
+ * <svg .../>.
+ */
+const SVG_ANFANG = new RegExp(
+  String.raw`^\s*(?:<\?xml\b[^>]*\?>)?${KOMMENTARE}(?:<!DOCTYPE\s+svg\b[^>[]*>${KOMMENTARE})?<svg\b((?:"[^"]*"|'[^']*'|[^'">])*?)(\/?)>`,
+);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function attributeVon(roh: string): Record<string, string> {
+  const a: Record<string, string> = {};
+  for (const m of roh.matchAll(/([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+    a[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? '';
+  }
+  return a;
+}
+
+/**
+ * The attributes of the root element if the file is an SVG document: root element svg in the SVG namespace (without it a
+ * browser draws nothing), and the document is complete (</svg> at the end, or an empty root <svg/>).
+ */
+function svgWurzel(b: Uint8Array): Record<string, string> | undefined {
+  // an SVG starts with text: a byte order mark, white space or "<"
+  if (b.length === 0 || ![0xef, 0x3c, 0x20, 0x09, 0x0a, 0x0d].includes(b[0])) return undefined;
+  const text = new TextDecoder('utf-8').decode(b);
+  const wurzel = SVG_ANFANG.exec(text);
+  if (!wurzel) return undefined;
+  const attr = attributeVon(wurzel[1]);
+  if (attr.xmlns !== SVG_NS) return undefined;
+  const rest = text.slice(wurzel.index + wurzel[0].length);
+  const ende = wurzel[2] === '/' ? new RegExp(`^${KOMMENTARE}$`) : new RegExp(String.raw`</svg\s*>${KOMMENTARE}$`);
+  return ende.test(rest) ? attr : undefined;
+}
+
+/** CSS pixels per unit of an absolute length (CSS: 1in = 96px). */
+const EINHEIT: Record<string, number> = { '': 1, px: 1, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 4 / 3, pc: 16 };
+
+/** An absolute length of a width or height attribute in CSS pixels; undefined if missing, relative (%, em) or not > 0. */
+function svgLaenge(wert: string | undefined): number | undefined {
+  const m = /^\s*\+?((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(px|in|cm|mm|pt|pc)?\s*$/i.exec(wert ?? '');
+  const n = m ? Number(m[1]) * EINHEIT[(m[2] ?? '').toLowerCase()] : NaN;
+  return n > 0 && Number.isFinite(n) ? n : undefined;
+}
+
+/**
+ * Size of an SVG as a browser takes it for <img>: width and height of the root element; if one is missing (or relative),
+ * it follows from the other and the proportions of the viewBox; without both, the viewBox.
+ */
+function svgMasse(attr: Record<string, string>): Masse {
+  const breite = svgLaenge(attr.width);
+  const hoehe = svgLaenge(attr.height);
+  if (breite && hoehe) return { breite, hoehe };
+  const box = (attr.viewbox ?? '')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  const [vb, vh] = box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0 ? box.slice(2) : [];
+  if (!vb || !vh) throw new Error('SVG: keine Größe (width und height oder viewBox)');
+  if (breite) return { breite, hoehe: (breite * vh) / vb };
+  if (hoehe) return { breite: (hoehe * vb) / vh, hoehe };
+  return { breite: vb, hoehe: vh };
+}
+
+/** An address on another server: http(s), protocol-relative or any other scheme with "//". */
+const FREMD = /^\s*(?:[a-z][a-z0-9+.-]*:)?\/\//i;
+/** An address inside the SVG itself: a fragment (#id) or a data: address. */
+const EIGEN = /^\s*(?:#|data:)/i;
+
+/**
+ * What makes an SVG more than a drawing of its own, one finding each; empty for a plain drawing. Script: a script
+ * element, an event attribute (on…), a javascript: address. A reference to another server: href, xlink:href (any
+ * attribute ending in href) or src to one (also of a link), url() to one, @import. A reference to another file at all:
+ * image, use or feImage with an href, url() to anything but a fragment (#id) or a data: address; shown as <img> an SVG
+ * loads nothing, so that part would be missing, and opened on its own address it would load it. Metadata are
+ * metadaten()'s.
+ */
+export function svgFunde(text: string): string[] {
+  const funde = new Set<string>();
+  if (/<script\b/i.test(text)) funde.add('Skript');
+  if (/\son[a-z]+\s*=/i.test(text)) funde.add('Ereignis-Attribut (on…)');
+  if (/javascript\s*:/i.test(text)) funde.add('javascript:');
+  const wert = (m: RegExpMatchArray, i: number) => (m[i] ?? m[i + 1] ?? m[i + 2] ?? '').trim();
+  for (const m of text.matchAll(/\s([\w:.-]*href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)) {
+    if (FREMD.test(wert(m, 2))) funde.add(`Verweis nach außen: ${m[1]}="${wert(m, 2)}"`);
+  }
+  for (const m of text.matchAll(/<(image|use|feImage)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
+    const href = /\s(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(m[2]);
+    const ziel = href ? wert(href, 1) : '';
+    if (ziel && !EIGEN.test(ziel) && !FREMD.test(ziel)) funde.add(`lädt eine andere Datei: <${m[1]} href="${ziel}">`);
+  }
+  for (const m of text.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi)) {
+    const ziel = wert(m, 1);
+    if (FREMD.test(ziel)) funde.add(`Verweis nach außen: url(${ziel})`);
+    else if (!EIGEN.test(ziel)) funde.add(`lädt eine andere Datei: url(${ziel})`);
+  }
+  if (/@import\b/i.test(text)) funde.add('@import');
+  return [...funde];
 }
 
 // --- PNG -------------------------------------------------------------------------------------------------------------
@@ -240,7 +350,10 @@ function icoBilder(b: Uint8Array): { masse: Masse; daten: Uint8Array }[] {
 
 // --- size and metadata -----------------------------------------------------------------------------------------------
 
-/** Pixel size of the image; an ICO gives one size per image in it (an embedded PNG by its own header). */
+/**
+ * Pixel size of the image; an ICO gives one size per image in it (an embedded PNG by its own header), an SVG the size a
+ * browser gives it (width and height, else from the viewBox, svgMasse).
+ */
 export function bildmasse(b: Uint8Array): Masse[] {
   const format = bildformat(b);
   switch (format) {
@@ -274,6 +387,8 @@ export function bildmasse(b: Uint8Array): Masse[] {
     }
     case 'ico':
       return icoBilder(b).map(({ masse, daten }) => (bildformat(daten) === 'png' ? bildmasse(daten)[0] : masse));
+    case 'svg':
+      return [svgMasse(svgWurzel(b)!)];
     default:
       throw new Error('kein bekanntes Bildformat');
   }
@@ -282,8 +397,10 @@ export function bildmasse(b: Uint8Array): Masse[] {
 /**
  * Metadata blocks in the file that may carry camera data, dates or GPS positions: 'EXIF' (JPEG APP1 "Exif", PNG eXIf or
  * a raw EXIF profile in a text chunk, WebP EXIF, AVIF item Exif) and 'XMP' (JPEG APP1 of Adobe XMP, PNG text chunk
- * XML:com.adobe.xmp or a raw XMP profile as ImageMagick writes it, WebP "XMP ", AVIF mime item application/rdf+xml),
- * each named once. An ICO is read image by image. Colour profiles (ICC) are no metadata in this sense.
+ * XML:com.adobe.xmp or a raw XMP profile as ImageMagick writes it, WebP "XMP ", AVIF mime item application/rdf+xml, SVG
+ * x:xmpmeta or rdf:RDF) and 'metadata' (the SVG element metadata, where editors put author, dates and licence), each
+ * named once. An ICO is read image by image, an SVG together with every image embedded in it as a data: address. Colour
+ * profiles (ICC) are no metadata in this sense.
  */
 export function metadaten(b: Uint8Array): string[] {
   const funde = new Set<string>();
@@ -323,6 +440,17 @@ export function metadaten(b: Uint8Array): string[] {
       for (const { daten } of icoBilder(b))
         if (bildformat(daten) === 'png') for (const f of metadaten(daten)) funde.add(f);
       break;
+    case 'svg': {
+      const text = new TextDecoder('utf-8').decode(b);
+      if (/x:xmpmeta|rdf:RDF/i.test(text)) funde.add('XMP');
+      if (/<(?:svg:)?metadata\b/i.test(text)) funde.add('metadata');
+      // an image embedded as a data: address is read like a file of its own
+      for (const m of text.matchAll(/data:image\/[\w.+-]+;base64,([A-Za-z0-9+/=\s]+)/g)) {
+        const eingebettet = Buffer.from(m[1].replace(/\s+/g, ''), 'base64');
+        if (bildformat(eingebettet)) for (const f of metadaten(eingebettet)) funde.add(f);
+      }
+      break;
+    }
     default:
       throw new Error('kein bekanntes Bildformat');
   }
