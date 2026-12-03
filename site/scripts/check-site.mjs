@@ -618,8 +618,12 @@ if (astroBilder.length > 0) {
   const texte = alle.filter((f) => TEXT_ENDUNGEN.test(f)).map((f) => ({ datei: f, inhalt: readFileSync(f, 'utf8') }));
   for (const bild of astroBilder) {
     const name = basename(bild);
-    const varianten = `${name.replace(/\.[^.]+$/, '')}_`;
-    if (!texte.some((t) => t.datei !== bild && (t.inhalt.includes(name) || t.inhalt.includes(varianten)))) {
+    const varianten = /\.svg$/i.test(name) ? `${name.replace(/\.[^.]+$/, '')}_` : null;
+    if (
+      !texte.some(
+        (t) => t.datei !== bild && (t.inhalt.includes(name) || (varianten !== null && t.inhalt.includes(varianten))),
+      )
+    ) {
       melde(
         bild,
         'Bild-Datei, auf die keine ausgelieferte Datei verweist (HTML, Markdown, CSS, JS, XML, txt, webmanifest, SVG). ' +

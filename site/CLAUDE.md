@@ -67,8 +67,9 @@ Abschnitt „Englische Fassung“.
 - **Fotos** liegen in `src/assets/bilder/` (vorher zugeschnitten, verkleinert, ohne
   Metadaten) und werden über `astro:assets` als AVIF und WebP gebaut (`Foto.astro`). Alt-Text
   beschreibt nur, was zu sehen ist. Jedes Foto steht mit Quelle und Einbauort in
-  `../docs/bildnachweise.md`. Das Logo liegt als `src/assets/logo-hell.svg` und
-  `src/assets/logo-dunkel.svg` vor (`Marke.astro`), Favicons und Vorschaubild in `public/`.
+  `../docs/bildnachweise.md`. Diagramme dürfen dort als SVG liegen, werden als SVG ausgeliefert,
+  haben einen Alt-Text und bekommen im Artikel dieselbe Tabelle als Text. Das Logo liegt als
+  `src/assets/logo-hell.svg` und `src/assets/logo-dunkel.svg` vor (`Marke.astro`), Favicons und Vorschaubild in `public/`.
 - Keine Tracker, keine Cookies, keine Analyse-Dienste, kein Kontaktformular.
 - Neue Pakete nur nach Rücksprache mit dem Betreiber.
 - **Lizenzen von Paketen:** Direkte Abhängigkeiten in `package.json`: MIT, ISC, BSD-2-Clause,
