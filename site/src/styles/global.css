@@ -270,7 +270,7 @@ hr {
   text-decoration: none;
 }
 
-/* Logo before the site name: light and dark version from src/components/Marke.astro, 56 px high (72 px from
+/* Logo before the site name: light and dark version (SVG) from src/components/Marke.astro, 56 px high (72 px from
    48rem), width from the proportions of the file (width and height attributes keep the space free, no layout shift). */
 .site-logo {
   display: block;
@@ -294,23 +294,14 @@ hr {
 .logo-druck {
   display: none;
   flex: none;
-}
-
-.logo-druck,
-.logo-druck img {
   width: auto;
   height: 56px;
 }
 
 @media (min-width: 48rem) {
-  .logo-druck,
-  .logo-druck img {
+  .logo-druck {
     height: 72px;
   }
-}
-
-.logo-druck img {
-  display: block;
 }
 
 .site-logo img {
