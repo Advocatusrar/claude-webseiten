@@ -22,8 +22,8 @@ Tabelle: Fotos auf der Website
 | `bilder/funkenstreifen.jpg` (IMG_1069)        | Funkenstreifen vor dunklem Grund              | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Titelbild Artikel `feuerstahl-worauf-achten`, dazu dessen Vorschaubild                                  |
 | `bilder/feuerschale.jpg` (IMG_1071)           | Feuer in einer Feuerschale                    | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Titelbild Artikel `feuerstahl-mit-kindern`, dazu dessen Vorschaubild                                    |
 | `bilder/lagerfeuer-nacht.jpg` (IMG_1068)      | Lagerfeuer bei Nacht                          | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Blog-Übersicht `/blog/`                                                                                 |
-| `bilder/feuer-vor-tarp.jpg` (IMG_1070)        | Feuer aus Ästen vor einem Tarp                | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Zielgruppenseiten Bushcraft und Survival (`/blog/zielgruppe/bushcraft/`, `/blog/zielgruppe/survival/`)  |
-| `bilder/kaminfeuer.jpg` (IMG_1072)            | Holzscheite im Kamin                          | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Zielgruppenseite Selbstversorger (`/blog/zielgruppe/selbstversorger/`)                                  |
+| `bilder/feuer-vor-tarp.jpg` (IMG_1070)        | Feuer aus Ästen und Holzscheiten auf Waldboden | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Zielgruppenseiten Bushcraft und Survival (`/blog/zielgruppe/bushcraft/`, `/blog/zielgruppe/survival/`)  |
+| `bilder/kaminfeuer.jpg` (IMG_1072)            | Holzscheite brennen auf einem Bett aus Asche  | Pexels, Pexels-Lizenz | offen, vom Betreiber nachzutragen   | Zielgruppenseite Selbstversorger (`/blog/zielgruppe/selbstversorger/`)                                  |
 
 Zuschnitte (Ausschnitt aus dem Original in Pixeln, links/oben/Breite/Höhe, dann Zielgröße):
 
@@ -36,7 +36,9 @@ Zuschnitte (Ausschnitt aus dem Original in Pixeln, links/oben/Breite/Höhe, dann
 - `holz-tipi-rauch.jpg`: 0/200/1632/2040 aus 1632 × 2464, 4:5, 1000 × 1250
 
 Auf schmalen Bildschirmen zeigen die Zielgruppenseiten ihr Hochformat-Foto im Format 4:3
-(`object-fit: cover`), beim Tarp-Foto den unteren Teil mit dem Feuer.
+(`object-fit: cover`), beim Foto mit dem Feuer aus Ästen den unteren Teil. Je nach Zuschnitt sind das
+Tarp im Hintergrund und der Kamin nicht zu sehen. Die Alt-Texte beschreiben deshalb nur, was in
+beiden Zuschnitten sicher zu erkennen ist (Feuer, Funken, Rauch, Asche), nicht Tarp oder Kamin.
 
 ## Logo und abgeleitete Grafiken
 

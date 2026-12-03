@@ -32,10 +32,10 @@ const krumen: Krume[] = [
 const description = zielgruppenBeschreibung(zielgruppe);
 
 // Photos of some target groups (docs/bildnachweise.md), portrait 4:5. On narrow screens they are
-// cut to 4:3; `unten` keeps the lower part, where the fire is.
+// cut to 4:3; `unten` keeps the lower part, where the fire is. The alt texts describe only what is visible in both crops.
 const feuerVorTarpFoto = {
   bild: feuerVorTarp,
-  alt: 'Ein Feuer aus aufgeschichteten Ästen und Holzscheiten auf dem Waldboden, mit Funken und Rauch, dahinter ein dunkles Tarp.',
+  alt: 'Ein Feuer aus aufgeschichteten Ästen und Holzscheiten brennt auf dem Waldboden, Funken und Rauch steigen vor dunklem Hintergrund auf.',
   unten: true,
 };
 const BILDER: Partial<Record<Zielgruppe, { bild: ImageMetadata; alt: string; unten?: boolean }>> = {
@@ -43,7 +43,7 @@ const BILDER: Partial<Record<Zielgruppe, { bild: ImageMetadata; alt: string; unt
   survival: feuerVorTarpFoto,
   selbstversorger: {
     bild: kaminfeuer,
-    alt: 'Holzscheite brennen mit hellen Flammen in einem Kamin, im Vordergrund liegt helle Asche.',
+    alt: 'Holzscheite brennen mit hellen Flammen auf einem Bett aus Asche.',
   },
 };
 const foto = BILDER[zielgruppe];
