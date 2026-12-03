@@ -16,6 +16,7 @@
 // the file names come from its own text, and fotoAusArtikel fails the build for a missing one.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { frontmatterVon, istEntwurf } from './entwurf.mjs';
 
 const LEER = '\0kein-entwurfsbild';
 /**
@@ -28,7 +29,7 @@ const IMPORTEUR = /[\\/](?:src[\\/]lib[\\/]bilder\.ts|src[\\/]content[\\/]blog[\
 /**
  * File names (x.svg) of all images in src/assets/bilder that a published article names, in the
  * frontmatter (titelbild.bild) or in the text. Same rules as the blog collection in
- * src/content.config.ts: files starting with _ are templates, `draft: true` is a draft.
+ * src/content.config.ts: files starting with _ are templates, a draft is what entwurf.mjs says.
  * @param {string} wurzel project root
  * @returns {Set<string>}
  */
@@ -39,9 +40,10 @@ export function bilderVeroeffentlichterArtikel(wurzel) {
   for (const datei of readdirSync(ordner, { recursive: true, encoding: 'utf8' })) {
     if (!datei.endsWith('.md') || /(^|[\\/])_[^\\/]*$/.test(datei)) continue;
     const text = readFileSync(join(ordner, datei), 'utf8');
-    const kopf = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-    if (/^draft:\s*['"]?(true|yes)['"]?\s*(#.*)?$/im.test(kopf)) continue;
-    for (const m of text.matchAll(/assets\/bilder\/([^\s)"'>]+)/g)) namen.add(m[1]);
+    // a draft exactly as the collection decides it (entwurf.mjs), not by a pattern of our own
+    if (istEntwurf(frontmatterVon(text))) continue;
+    // the file name only: a #anchor or ?query behind it is not part of it
+    for (const m of text.matchAll(/assets\/bilder\/([^\s)"'>#?]+)/g)) namen.add(m[1]);
   }
   return namen;
 }

@@ -18,7 +18,8 @@
 //      one non-empty meta description
 //  (d) every application/ld+json block is valid JSON
 //  (e) sitemaps: every <loc> exists; page sitemaps only list HTML pages without noindex, no 404
-//  (f) drafts (draft: true in src/content/blog) leave no trace: their slug appears in no file in dist
+//  (f) drafts (draft: true in src/content/blog, read as the collection reads it, entwurf.mjs) leave no trace: their slug
+//      appears in no file in dist
 //  (g) placeholders such as [Vorname Nachname], example.org or mailto:[ are hints; with
 //      CHECK_LIVE=1 (set by the GitHub Action for the deploy from main) they are errors
 //  (h) version.txt, if present, holds exactly the full commit (40 hex digits) and a line
@@ -533,14 +534,21 @@ for (const datei of html) {
 // (f) drafts must not leak into dist
 const BLOG_QUELLE = join(ROOT, 'src', 'content', 'blog');
 const entwuerfe = [];
-if (existsSync(BLOG_QUELLE)) {
-  for (const datei of dateien(BLOG_QUELLE)) {
-    if (!datei.endsWith('.md') || basename(datei).startsWith('_')) continue;
-    const kopf = readFileSync(datei, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    if (!kopf || !/^draft:\s*['"]?(true|yes)['"]?\s*(#.*)?$/im.test(kopf[1])) continue;
-    const eigenerSlug = kopf[1].match(/^slug:\s*['"]?([^'"\s#]+)/m);
+const artikelDateien = existsSync(BLOG_QUELLE)
+  ? dateien(BLOG_QUELLE).filter((d) => d.endsWith('.md') && !basename(d).startsWith('_'))
+  : [];
+if (artikelDateien.length > 0) {
+  // loaded only when there are articles: the parser comes from astro/markdown, and a dist/ alone
+  // (no src/, no node_modules) can still be checked with this script
+  const { frontmatterVon, istEntwurf } = await import('../entwurf.mjs');
+  for (const datei of artikelDateien) {
+    // a draft exactly as the blog collection decides it (entwurf.mjs, the parser of the glob loader)
+    const frontmatter = frontmatterVon(readFileSync(datei, 'utf8'));
+    if (!istEntwurf(frontmatter)) continue;
+    const eigenerSlug =
+      typeof frontmatter?.slug === 'string' && frontmatter.slug.trim() !== '' ? frontmatter.slug : null;
     const slug = eigenerSlug
-      ? eigenerSlug[1]
+      ? eigenerSlug
       : relative(BLOG_QUELLE, datei).split(sep).join('/').replace(/\.md$/, '').toLowerCase();
     entwuerfe.push({ datei, slug });
   }
