@@ -20,6 +20,10 @@ quellen:
   - titel: "Wikipedia (englisch): Ferrocerium"
     url: "https://en.wikipedia.org/wiki/Ferrocerium"
     abgerufen: 2026-12-02
+titelbild:
+  bild: ../../assets/bilder/funken-ueber-glut.jpg
+  alt: "Ein Funkenregen steigt aus glühender Kohle und hellen Flammen in die Dunkelheit auf."
+  quelle: "Pexels, Pexels-Lizenz"
 ---
 
 Die meisten haben irgendwo einen Feuerstahl gekauft, den es öfter in Outdoorläden in der Auslage gibt, oder sie werden von der Flut an Amazon-Produkten überwältigt und kaufen sich den günstigsten.
@@ -86,6 +90,8 @@ Hierfür sind folgende Punkte hilfreich:
 - Wenn der Stab Kontakt zum Boden hat, sind auch kontrolliertere Funken möglich.
 
 Aus dem ersten Funken kann in Sekunden ein großes Feuer entstehen, wenn die Vorbereitung und die Technik sitzen.
+
+![Holzstücke, zu einem Tipi aufgestellt, stehen auf laubbedecktem Waldboden. Innen ist eine kleine Flamme zu sehen, Rauch steigt auf.](../../assets/bilder/holz-tipi-rauch.jpg)
 
 ## Worauf musst du bei der Sicherheit achten?
 
