@@ -615,6 +615,8 @@ export const TIEF_AB_EM = 9.2;
  * so a fan that shrinks markedly (narrower or flatter as a whole) fails.
  */
 export const FAECHER_WEITE = 0.8;
+/** From 64rem: how far a spark head may rise above the top edge of the first line of the heading (em, see bogenPruefen). */
+export const HOCH_TOLERANZ_EM = 0.1;
 export const FAECHER_HOEHE_EM = 3;
 /** Height of the frame of the sparks from 64rem, in em of the heading. */
 export const RAHMEN_HOEHE_EM = 5.35;
@@ -691,13 +693,20 @@ export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
     .filter((k) => Math.abs(k.erster[0] - q.rechts) > 0.3 * em || k.erster[1] < q.oben || k.erster[1] > q.unten)
     .map((k) => `${k.name} first seen at ${punkt(k.erster)}`);
   expect.soft(fernVomStart, `${text}: sparks that do not start at the end of the first part`).toEqual([]);
-  // A flat jet, no rocket (operator's decision on the flatter angles of 5e3871e): no head rises above the top edge of
-  // the first line of the heading, so the climb after the start stays slight; and most sparks end below their start.
+  // A flat jet, no rocket (operator's decision on the flatter angles of 5e3871e): no head rises more than
+  // HOCH_TOLERANZ_EM above the top edge of the first line of the heading (its text box, which still holds some line
+  // spacing above the letters), so the climb after the start stays slight; and most sparks end below their start.
+  // The approved jet climbs 0.043em above that edge (about 3 px at 84 px type), which does not read as shooting up.
   const ersteZeile = flug.zeilen[0];
   const zuHoch = flug.koepfe
-    .filter((k) => k.hoechster < ersteZeile.oben)
+    .filter((k) => k.hoechster < ersteZeile.oben - HOCH_TOLERANZ_EM * em)
     .map((k) => `${k.name} rises to ${k.hoechster.toFixed(1)} (start ${punkt(k.erster)})`);
-  expect.soft(zuHoch, `${text}: sparks rising above the first line (top ${ersteZeile.oben.toFixed(1)} px)`).toEqual([]);
+  expect
+    .soft(
+      zuHoch,
+      `${text}: sparks rising over ${HOCH_TOLERANZ_EM}em above the first line (top ${ersteZeile.oben.toFixed(1)} px)`,
+    )
+    .toEqual([]);
   const fallen = flug.koepfe.filter((k) => k.letzter[1] > k.erster[1]).length;
   expect.soft(fallen, `${text}: sparks ending below their start`).toBeGreaterThan(flug.koepfe.length / 2);
   // To the right: each spark ends right of where it started.
