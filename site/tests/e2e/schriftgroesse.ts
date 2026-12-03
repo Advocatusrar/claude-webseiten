@@ -140,9 +140,11 @@ export const NAVIGATION = {
     { pfad: STARTSEITEN.de, sprache: 'de', aktuell: { text: 'Basecamp', wert: 'page' } },
     { pfad: 'vergleichstest/', sprache: 'de', aktuell: { text: 'Vergleichstest', wert: 'page' } },
     { pfad: 'blog/feuerstahl-mit-kindern/', sprache: 'de', aktuell: { text: 'Blog', wert: 'true' } },
+    { pfad: 'ueber-mich/', sprache: 'de', aktuell: { text: 'Über mich', wert: 'page' } },
     { pfad: 'kontakt/', sprache: 'de', aktuell: { text: 'Kontakt', wert: 'page' } },
     { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Basecamp', wert: 'page' } },
     { pfad: 'en/comparison/', sprache: 'en', aktuell: { text: 'Comparison', wert: 'page' } },
+    { pfad: 'en/about/', sprache: 'en', aktuell: { text: 'About me', wert: 'page' } },
     { pfad: 'en/contact/', sprache: 'en', aktuell: { text: 'Contact', wert: 'page' } },
     { pfad: 'en/privacy/', sprache: 'en' },
   ] as { pfad: string; sprache: Sprache; aktuell?: { text: string; wert: 'page' | 'true' } }[],
@@ -211,6 +213,19 @@ export const ZIELGRUPPE_KOPF = {
 export const STARTSEITEN_DOPPELT = { seiten: [STARTSEITEN.de, STARTSEITEN.en], breiten: [320] } as const;
 
 /**
+ * The checks of the site header (kopf-menue.spec.ts), at the default font size: the German start page at a narrow width
+ * (schmal), on both sides of 48rem (grenze - 1 and grenze) and on a wide screen, and the German comparison page (its
+ * anchor to the calculators) at the narrow width.
+ */
+export const KOPF = {
+  seite: STARTSEITEN.de,
+  vergleich: 'vergleichstest/',
+  schmal: 360,
+  grenze: 768,
+  breit: [768, 1280],
+} as const;
+
+/**
  * Every page, type size and width the specs above load, one entry per page and type size with all its widths in
  * ascending order. alleSeiten are the pages of the check of every page, tabellenSeiten those with stacked tables
  * (both from seitenliste.ts).
@@ -236,5 +251,7 @@ export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readon
   for (const pfad of STARTSEITEN_DOPPELT.seiten)
     for (const v of VERDOPPELUNGEN) dazu(pfad, v, STARTSEITEN_DOPPELT.breiten);
   dazu(ZIELGRUPPE_KOPF.pfad, ZIELGRUPPE_KOPF.schrift, [ZIELGRUPPE_KOPF.breite]);
+  dazu(KOPF.seite, SCHRIFTEN[0], [KOPF.schmal, KOPF.grenze - 1, ...KOPF.breit]);
+  dazu(KOPF.vergleich, SCHRIFTEN[0], [KOPF.schmal]);
   return [...faelle.values()];
 }

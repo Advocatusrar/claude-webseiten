@@ -123,7 +123,7 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
 - **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht für die
-  benannten Seiten (Start, Vergleichstest, Rechner, Blog-Übersicht, Kontakt, Impressum, Datenschutz,
+  benannten Seiten (Start, Vergleichstest, Rechner, Blog-Übersicht, Über mich, Kontakt, Impressum, Datenschutz,
   `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
   Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“

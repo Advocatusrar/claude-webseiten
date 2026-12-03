@@ -29,6 +29,7 @@ const SPEZ_ADRESSEN: Record<string, string> = {
   '': 'en/',
   'vergleichstest/': 'en/comparison/',
   'blog/': 'en/blog/',
+  'ueber-mich/': 'en/about/',
   'kontakt/': 'en/contact/',
   'impressum/': 'en/legal-notice/',
   'datenschutz/': 'en/privacy/',
@@ -97,6 +98,8 @@ describe('seitenPfad', () => {
     ['impressum', 'de', 'impressum/'],
     ['impressum', 'en', 'en/legal-notice/'],
     ['datenschutz', 'en', 'en/privacy/'],
+    ['ueberMich', 'de', 'ueber-mich/'],
+    ['ueberMich', 'en', 'en/about/'],
     ['rechner', 'de', 'vergleichstest/#rechner'],
     ['llms', 'de', 'llms.txt'],
   ] as const)('%s in %s is %j', (seite, sprache, erwartet) => {
@@ -159,6 +162,7 @@ describe('seitenpaar', () => {
   const datenschutz = { de: 'datenschutz/', en: 'en/privacy/' };
   const kontakt = { de: 'kontakt/', en: 'en/contact/' };
   const vergleich = { de: 'vergleichstest/', en: 'en/comparison/' };
+  const ueberMich = { de: 'ueber-mich/', en: 'en/about/' };
 
   it.each([
     ['', start],
@@ -180,6 +184,8 @@ describe('seitenpaar', () => {
     ['vergleichstest/#rechner', vergleich],
     ['en/comparison/', vergleich],
     ['en/comparison/#calculators', vergleich],
+    ['ueber-mich/', ueberMich],
+    ['en/about/', ueberMich],
     ['#inhalt', start],
   ])('%j belongs to %j', (pfad, erwartet) => {
     expect(seitenpaar(pfad)).toEqual(erwartet);

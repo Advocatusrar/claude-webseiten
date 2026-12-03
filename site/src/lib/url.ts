@@ -45,6 +45,7 @@ export const pfade = {
   rechner: 'vergleichstest/#rechner',
   blog: 'blog/',
   kontakt: 'kontakt/',
+  ueberMich: 'ueber-mich/',
   impressum: 'impressum/',
   datenschutz: 'datenschutz/',
   artikel: (id: string) => `blog/${id}/`,
@@ -66,6 +67,7 @@ export const pfadeEn = {
   vergleichstest: 'en/comparison/',
   rechner: 'en/comparison/#calculators',
   kontakt: 'en/contact/',
+  ueberMich: 'en/about/',
   impressum: 'en/legal-notice/',
   datenschutz: 'en/privacy/',
 } as const;

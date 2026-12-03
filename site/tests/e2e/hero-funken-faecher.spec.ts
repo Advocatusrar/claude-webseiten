@@ -1,7 +1,8 @@
 // Hero sparks on phones in portrait (up to 40rem), as approved by the operator on 30.11.2026, on both start pages: the
 // sparks start at the end of the accent word, the last word and line of the heading (German "verbessern", English
 // "improve"), fan out wide to the upper right up to the height of the first line of the heading, and fly about 1.5 times
-// as long as before. Wide screens (from 641 px) stay as they were.
+// as long as before. Wide screens from 641 px up to 64rem stay as they were; from 64rem the sparks fly arcs of their
+// own from the first part of the heading (hero-funken.spec.ts), with their own durations.
 // Everything here is measured against the text as the browser lays it out, whatever font the system provides: the
 // glyph box of the accent word and the text lines of the heading, never numbers of the drawing. How many lines the
 // heading has above the accent word depends on the font (English "Ferro rods:" takes one line or two), so it is
@@ -13,6 +14,7 @@
 // in one project only, those of each start page in the project of projekte.ts (guarded by projekt-gleich.spec.ts).
 import { expect, test, type Page } from '@playwright/test';
 import { FAECHER, FAECHER_DESKTOP } from './hero-breiten';
+import { ab64 } from './hero-funken';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
 
@@ -429,8 +431,10 @@ for (const seite of SEITEN) {
     `${seite.titel}Hero sparks on phones: they fly about 1.5 times as long as before`,
     seite.projekt,
     () => {
-      test('on wide screens every spark keeps its duration and delay', async ({ page }) => {
-        for (const breite of DESKTOP) {
+      test('on wide screens below 64rem every spark keeps its duration and delay', async ({ page }) => {
+        const unter64 = DESKTOP.filter((b) => !ab64(b));
+        expect(unter64.length, 'wide widths below 64rem').toBeGreaterThan(0);
+        for (const breite of unter64) {
           await test.step(`${breite} px width`, async () => {
             await startseite(page, seite, breite);
             const z = await zeiten(page);

@@ -54,6 +54,9 @@ export const GET: APIRoute = async () => {
     `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und ${annahmen === 'keine' ? 'Richtwerte' : 'vorläufige Richtwerte'} zur Stabgröße nach Alter, mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter derzeit ganz oder teilweise vorläufige Annahmen'}`,
   );
   z.push(`- [Blog](${absoluteUrl(pfade.blog)}): alle Artikel, neueste zuerst`);
+  z.push(
+    `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, was ich selbst teste und womit ich messe`,
+  );
   z.push(`- [Kontakt](${absoluteUrl(pfade.kontakt)}): E-Mail für Fehlerhinweise, Produktvorschläge und Fragen`);
   z.push('');
 

@@ -87,6 +87,24 @@ export type Flug = {
   ziele: Record<string, Kasten[]>;
   grafik: Kasten;
   hero: Kasten;
+  /**
+   * The frame of the sparks (.hero-funken-rahmen). From 64rem the sparks may fly anywhere inside it: the graphic in it
+   * is not clipped and larger than the frame (global.css, "Wide screens from 64rem").
+   */
+  rahmen: Kasten;
+  /** The first part of the heading, where the sparks start from 64rem (.hero-funken-quelle), if the page has one. */
+  quelle: Kasten | null;
+  /** Font size of the heading in px. */
+  em: number;
+  /** The layout from 64rem applies (media query (min-width: 64rem)). */
+  ab64: boolean;
+  /** The page is shown with prefers-reduced-motion: reduce. */
+  still: boolean;
+  /**
+   * Per visible spark the screen position of its head (the origin of the spark's own coordinates): at its first and
+   * its last visible sample, and the highest it reaches (smallest y).
+   */
+  koepfe: { name: string; erster: [number, number]; letzter: [number, number]; hoechster: number }[];
   /** Rendered sparks and how many of their samples were visible. */
   funken: number;
   sichtbareProben: number;
@@ -96,6 +114,10 @@ export type Flug = {
   imText: string[];
   /** A visible spark reaching outside the box of the graphic. */
   ausserhalb: string[];
+  /** A visible spark reaching more than half a pixel outside the frame of the sparks (rahmen), which does not clip. */
+  ausserhalbRahmen: string[];
+  /** A visible spark, tail included, overlapping a text line of the heading below its first line. */
+  kreuzungenUnten: string[];
   /** A visible spark reaching outside the hero, which clips it there. */
   ausserhalbHero: string[];
   /** The outline mapped with getScreenCTM disagrees with getBoundingClientRect: the measurement is not valid. */
@@ -172,6 +194,13 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
       }
       const grafik = kasten(svg.getBoundingClientRect());
       const hero = kasten(heroEl.getBoundingClientRect());
+      const rahmen = kasten((svg.closest('.hero-funken-rahmen') ?? svg).getBoundingClientRect());
+      const quelleEl = h1.querySelector('.hero-funken-quelle');
+      const quelle = quelleEl ? kasten(quelleEl.getBoundingClientRect()) : null;
+      const koepfe = new Map<
+        string,
+        { name: string; erster: P; letzter: P; hoechster: number; von: number; bis: number }
+      >();
 
       // Plane geometry: polygon against box.
       const ecken = (k: K): P[] => [
@@ -278,11 +307,19 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
         ziele: zielKaesten,
         grafik,
         hero,
+        rahmen,
+        quelle,
+        em: parseFloat(getComputedStyle(h1).fontSize),
+        ab64: matchMedia('(min-width: 64rem)').matches,
+        still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        koepfe: [] as { name: string; erster: P; letzter: P; hoechster: number }[],
         funken: daten.length,
         sichtbareProben: 0,
         kreuzungen: [] as string[],
         imText: [] as string[],
         ausserhalb: [] as string[],
+        ausserhalbRahmen: [] as string[],
+        kreuzungenUnten: [] as string[],
         ausserhalbHero: [] as string[],
         messfehler: [] as string[],
         abstand: { px: Infinity, wo: '' },
@@ -330,6 +367,25 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
           // large type).
           if (huelle.rechts - huelle.links < 0.01 && huelle.unten - huelle.oben < 0.01) continue;
           flug.sichtbareProben++;
+          // Ordered by the progress of the spark's own animation (its delay shifts it against the period), or by the
+          // sample where it has none.
+          const kopf = abbilden([0, 0]);
+          const stand = fortschrittFunke ?? fortschritt;
+          const bisher = koepfe.get(d.name);
+          if (!bisher) {
+            koepfe.set(d.name, {
+              name: d.name,
+              erster: kopf,
+              letzter: kopf,
+              hoechster: kopf[1],
+              von: stand,
+              bis: stand,
+            });
+          } else {
+            if (stand < bisher.von) Object.assign(bisher, { erster: kopf, von: stand });
+            if (stand > bisher.bis) Object.assign(bisher, { letzter: kopf, bis: stand });
+            bisher.hoechster = Math.min(bisher.hoechster, kopf[1]);
+          }
 
           // Control of the mapping: the bounding box mapped the same way must give the browser's client rect.
           const bb = d.el.getBBox();
@@ -353,6 +409,7 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
             if (untergrenze > 0 && untergrenze >= flug.abstand.px) continue;
             const genau = luecke(punkte, z);
             if (genau === 0) merke(flug.kreuzungen, `${wo} overlaps line ${i + 1} (${zahlen(z)})`, deck);
+            if (genau === 0 && i > 0) merke(flug.kreuzungenUnten, `${wo} overlaps line ${i + 1} (${zahlen(z)})`, deck);
             if (genau < flug.abstand.px) flug.abstand = { px: genau, wo: `${wo}, line ${i + 1}` };
           }
 
@@ -373,6 +430,21 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
           if (raus > 0.01)
             merke(flug.ausserhalb, `${wo} reaches ${px(raus)} px out of the graphic (${zahlen(huelle)})`, deck);
 
+          const rausRahmen = Math.max(
+            rahmen.links - huelle.links,
+            rahmen.oben - huelle.oben,
+            huelle.rechts - rahmen.rechts,
+            huelle.unten - rahmen.unten,
+          );
+          // The frame does not clip (the graphic in it is larger and overflows): half a pixel beyond its edge is not
+          // visible, so it counts only from there.
+          if (rausRahmen > 0.5)
+            merke(
+              flug.ausserhalbRahmen,
+              `${wo} reaches ${px(rausRahmen)} px out of the frame (${zahlen(huelle)})`,
+              deck,
+            );
+
           const rausHero = Math.max(
             hero.links - huelle.links,
             hero.oben - huelle.oben,
@@ -385,6 +457,12 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
           if (huelle.oben < flug.hoechste.oben) flug.hoechste = { oben: huelle.oben, wo };
         }
       }
+      flug.koepfe = [...koepfe.values()].map(({ name, erster, letzter, hoechster }) => ({
+        name,
+        erster,
+        letzter,
+        hoechster,
+      }));
       for (const [liste, { anzahl, wo }] of mehr) {
         if (anzahl > liste.length) liste.push(`... ${anzahl} samples in all, the most opaque: ${wo}`);
       }
@@ -513,8 +591,74 @@ export async function englischerKnopf(page: Page) {
   await expect(page.locator(KNOEPFE)).toHaveText('See the comparison');
 }
 
-/** Wide hero: every spark remains outside text, buttons and the graphic edge. */
+/**
+ * Whether a viewport of this width has the layout from 64rem (global.css, "Wide screens from 64rem"): 1024 px at the
+ * default size and with a root font size of 150 % (media queries keep 16 px per rem), 1536 px with a browser font size
+ * of 24 px. The tests check it against the page (Flug.ab64), so a boundary that moves shows up.
+ */
+export function ab64(breite: number, groesser?: Groesser): boolean {
+  const rem = groesser?.name.startsWith('browser font size') ? groesser.wurzel : 16;
+  return breite >= 64 * rem;
+}
+
+/**
+ * Wide screens from 64rem: the sparks spray from the end of the first part of the heading (.hero-funken-quelle) and
+ * fall in a wide arc to the lower right, behind the text. Moving or still, no visible spark, tail included, leaves its
+ * frame (.hero-funken-rahmen), crosses a line of the heading below the first, the subheading, the intro or a button,
+ * or is cut off by the edge of the hero; the frame starts at the end of the first part, so the first line is touched
+ * only there. Moving, every spark first shows up at the end of the first part, ends to the right of and below where
+ * it started, most of them rise first (an arc), and the farthest reach well past the right end of the heading.
+ */
+export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
+  const text = `${vorsatz}font ${flug.schrift}; frame ${JSON.stringify(flug.rahmen)}; first part ${JSON.stringify(flug.quelle)}; hero ${JSON.stringify(flug.hero)}`;
+  expect(flug.ab64, `${text}: layout from 64rem`).toBe(true);
+  expect(flug.quelle, `${text}: first part of the heading (.hero-funken-quelle)`).not.toBeNull();
+  expect(flug.funken, `${text}: rendered sparks`).toBe(36);
+  const q = flug.quelle!;
+  const em = flug.em;
+  // The frame starts at the end of the first part (at most half an em before it) and lies beside the heading.
+  expect
+    .soft(flug.rahmen.links, `${text}: frame starts at the end of the first part`)
+    .toBeGreaterThanOrEqual(q.rechts - 0.5 * em);
+  expect.soft(flug.rahmen.links, `${text}: frame starts at the end of the first part`).toBeLessThanOrEqual(q.rechts);
+  expect.soft(flug.kreuzungenUnten, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
+  expect.soft(flug.imText, `${text}; targets ${JSON.stringify(flug.ziele)}`).toEqual([]);
+  expect.soft(flug.ausserhalbHero, text).toEqual([]);
+  expect.soft(flug.ausserhalbRahmen, text).toEqual([]);
+  expect(flug.koepfe, `${text}: visible sparks`).toHaveLength(36);
+  if (flug.still) return;
+
+  const punkt = ([x, y]: [number, number]) => `${x.toFixed(1)},${y.toFixed(1)}`;
+  // Every spark shows up at the end of the first part: within 0.3em of its right end, at the height of its line.
+  const fernVomStart = flug.koepfe
+    .filter((k) => Math.abs(k.erster[0] - q.rechts) > 0.3 * em || k.erster[1] < q.oben || k.erster[1] > q.unten)
+    .map((k) => `${k.name} first seen at ${punkt(k.erster)}`);
+  expect.soft(fernVomStart, `${text}: sparks that do not start at the end of the first part`).toEqual([]);
+  // To the lower right: each ends right of where it started, by at least 40 % of the free width, and below it.
+  const weite = flug.rahmen.rechts - q.rechts;
+  const nichtRechtsUnten = flug.koepfe
+    .filter((k) => k.letzter[0] - k.erster[0] < 0.4 * weite || k.letzter[1] <= k.erster[1])
+    .map((k) => `${k.name} from ${punkt(k.erster)} to ${punkt(k.letzter)}`);
+  expect
+    .soft(nichtRechtsUnten, `${text}: free width ${weite.toFixed(1)} px; sparks not ending to the lower right`)
+    .toEqual([]);
+  // An arc: most sparks rise at least 0.1em above their start before they fall.
+  const steigen = flug.koepfe.filter((k) => k.hoechster < k.erster[1] - 0.1 * em).length;
+  expect.soft(steigen, `${text}: sparks rising before they fall`).toBeGreaterThanOrEqual(flug.koepfe.length / 2);
+  // Wide: the farthest end at least 1em right of the widest line of the heading.
+  const zeilenRechts = Math.max(...flug.zeilen.map((z) => z.rechts));
+  const weitester = Math.max(...flug.koepfe.map((k) => k.letzter[0]));
+  expect
+    .soft(
+      weitester,
+      `${text}: farthest spark ends ${weitester.toFixed(1)} px, heading ends ${zeilenRechts.toFixed(1)} px`,
+    )
+    .toBeGreaterThanOrEqual(zeilenRechts + em);
+}
+
+/** Wide hero: every spark remains outside text, buttons and the graphic edge (from 64rem: bogenPruefen). */
 export function breitMitKnopf(flug: Flug & { schrift: string }, vorsatz = '') {
+  if (flug.ab64) return bogenPruefen(flug, vorsatz);
   const text = `${vorsatz}font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
   expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
   expect.soft(flug.imText, `${text}; targets ${JSON.stringify(flug.ziele)}`).toEqual([]);

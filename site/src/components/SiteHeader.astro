@@ -1,6 +1,12 @@
 ---
-// Site header: name, language switcher (only if the layout passes a `paar`, see Base.astro) and
-// main navigation. The navigation lists only pages that exist in the language of the page.
+// Site header: name, main navigation and language switcher (only if the layout passes a `paar`, see Base.astro).
+// The navigation lists only pages that exist in the language of the page. "Rechner" is an anchor on the comparison
+// page, not a page of its own, so it is never marked as current.
+// Layout (global.css, "Skip link, header, footer"): from 48rem name, navigation and, at the right end behind a thin
+// line, the switcher in one row. Below 48rem the switcher sits at the top right beside the name, and the navigation
+// folds behind a menu button (src/lib/menue.ts). The button and the folding need the mark `mit-skript` on <html>, which
+// src/lib/mit-skript.js sets in <head> before the page is drawn (Base.astro): so the menu is folded from the first frame,
+// and without JavaScript there is no button and the navigation stays open.
 import { seitenPfad, SPRACHEN, spracheVonUrl, type SeitenName, type Sprache } from '../lib/sprache';
 import { UI } from '../lib/ui';
 import { ohneBasis, url } from '../lib/url';
@@ -18,14 +24,16 @@ const ui = UI[sprache];
 const name = SPRACHEN[sprache].seite.name;
 const start = seitenPfad('start', sprache) ?? '';
 
-const namen: SeitenName[] = ['start', 'vergleichstest', 'blog', 'kontakt'];
+const namen: SeitenName[] = ['start', 'vergleichstest', 'rechner', 'blog', 'ueberMich', 'kontakt'];
 const punkte = namen.flatMap((n) => {
   const pfad = seitenPfad(n, sprache);
   return pfad === undefined ? [] : [{ name: ui.seiten[n], pfad }];
 });
 
-// "page" for the exact page, "true" for pages inside a section (e.g. an article in the blog).
+// "page" for the exact page, "true" for pages inside a section (e.g. an article in the blog). An anchor (the
+// calculators on the comparison page) is no page and is never current.
 function current(pfad: string): 'page' | 'true' | undefined {
+  if (pfad.includes('#')) return undefined;
   if (aktuell === pfad) return 'page';
   if (pfad !== start && aktuell.startsWith(pfad)) return 'true';
   return undefined;
@@ -33,25 +41,34 @@ function current(pfad: string): 'page' | 'true' | undefined {
 ---
 
 <header class="site-header">
-  <div class="container">
-    {paar ? (
-      <div class="kopf-marke">
-        <Marke href={url(start)} name={name} />
-        <Sprachwahl paar={paar} />
-      </div>
-    ) : (
-      <Marke href={url(start)} name={name} />
-    )}
-    <nav class="site-nav" aria-label={ui.hauptnavigation}>
-      <ul>
-        {punkte.map((p) => (
-          <li>
-            <a href={url(p.pfad)} aria-current={current(p.pfad)}>
-              {p.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+  <div class="container kopf">
+    <Marke href={url(start)} name={name} />
+    <div class="kopf-menue">
+      <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="hauptmenue">
+        <svg class="menue-symbol" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+          <path class="menue-zu" d="M4 6.5h16M4 12h16M4 17.5h16" />
+          <path class="menue-offen" d="M6 6l12 12M18 6 6 18" />
+        </svg>
+        <span>{ui.menue}</span>
+      </button>
+      <nav id="hauptmenue" class="site-nav" aria-label={ui.hauptnavigation}>
+        <ul>
+          {punkte.map((p) => (
+            <li>
+              <a href={url(p.pfad)} aria-current={current(p.pfad)}>
+                {p.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+    {paar && <Sprachwahl paar={paar} />}
   </div>
 </header>
+
+<script>
+  import { menueVerbinden } from '../lib/menue';
+
+  menueVerbinden(document);
+</script>

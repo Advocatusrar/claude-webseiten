@@ -5,12 +5,14 @@
 // every word are read from the boxes of its characters (Range.getClientRects(), umbruch.ts): a word may only go on in
 // the next line after a visible hyphen, a hyphen in the text or one the browser draws at the break (soft hyphen,
 // hyphens: auto). So a word split after such a hyphen passes; the requirement was that no word is split without one,
-// not that no word is ever split. German pages have four entries, English pages three ("Basecamp", "Comparison" and
-// "Contact"; there is no English blog yet); the pages include an entry marked aria-current="page" (filled, with a
-// ring) and one marked aria-current="true" (an article inside the blog). Two ways to get larger type, see
-// schriftgroesse.ts; pages and widths are in NAVIGATION there. At the default font size the navigation looks as
-// before: on narrow screens two entries of equal width per row that fill the row together with the gap, and an odd
-// last entry (on English pages "Contact") spans the whole row; on wide screens one row.
+// not that no word is ever split. German pages have six entries, English pages five ("Basecamp", "Comparison",
+// "Calculators", "About me" and "Contact"; there is no English blog yet); the pages include an entry marked
+// aria-current="page" (filled, with a ring) and one marked aria-current="true" (an article inside the blog), and the
+// calculators are never marked. Two ways to get larger type, see schriftgroesse.ts; pages and widths are in NAVIGATION
+// there. Below 48rem the navigation is folded behind the menu button (kopf-menue.spec.ts), so it is opened first and
+// measured open. At the default font size: on narrow screens two entries of equal width per row that fill the row
+// together with the gap, and an odd last entry (on English pages "Contact") spans the whole row; on wide screens one
+// row.
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks these pages, widths and type sizes for the same layout in both.
@@ -22,9 +24,22 @@ import { reihen, umbrueche } from './umbruch';
 
 /** Entries the navigation must have in each language (written out, not read from src/lib/ui.ts). */
 const EINTRAEGE: Record<Sprache, string[]> = {
-  de: ['Basecamp', 'Vergleichstest', 'Blog', 'Kontakt'],
-  en: ['Basecamp', 'Comparison', 'Contact'],
+  de: ['Basecamp', 'Vergleichstest', 'Rechner', 'Blog', 'Über mich', 'Kontakt'],
+  en: ['Basecamp', 'Comparison', 'Calculators', 'About me', 'Contact'],
 };
+
+/**
+ * Opens the navigation where it is folded behind the menu button (below 48rem) and waits until it is shown; elsewhere
+ * there is no button, and the navigation is shown as it is.
+ */
+async function aufklappen(page: Page) {
+  const knopf = page.locator('.site-header button.menue-knopf');
+  if (await knopf.isVisible()) {
+    await knopf.click();
+    await expect(knopf).toHaveAttribute('aria-expanded', 'true');
+  }
+  await expect(page.locator('.site-header .site-nav')).toBeVisible();
+}
 
 /**
  * Every link of the main navigation: its text, box, scroll and client width, the words broken across lines without a
@@ -32,6 +47,7 @@ const EINTRAEGE: Record<Sprache, string[]> = {
  * gap between its entries in a row.
  */
 async function vermessen(page: Page) {
+  await aufklappen(page);
   const navigation = page.locator('.site-header .site-nav');
   const lage = await navigation.evaluate((nav) => {
     const eintraege = [...nav.querySelectorAll('a')].map((a) => {
@@ -107,7 +123,7 @@ for (const s of NAVIGATION.seiten) {
           expect(lage.lang, 'lang of the page').toMatch(new RegExp(`^${s.sprache}(?:-|$)`));
           expect(lage.viewport, 'viewport width').toBe(breite);
           expect(lage.wurzel, 'root font size').toBe(GROSSE_WURZEL);
-          expect(texte, 'entries of the navigation').toEqual(expect.arrayContaining(EINTRAEGE[s.sprache]));
+          expect(texte, 'entries of the navigation').toEqual(EINTRAEGE[s.sprache]);
           for (const e of lage.eintraege) {
             expect(e.schrift, `font size of "${e.text}"`).toBeGreaterThanOrEqual(GROSSE_WURZEL);
           }
@@ -134,14 +150,15 @@ const STANDARD = SCHRIFTEN[0];
 
 test.describe('main navigation at the default font size', () => {
   for (const breite of NAVIGATION.raster.breiten) {
-    test(`German pages: an even 2 × 2 grid at ${breite} px width`, SCHMAL_GROSS, async ({ page }) => {
+    test(`German pages: an even grid of three rows of two at ${breite} px width`, SCHMAL_GROSS, async ({ page }) => {
       for (const pfad of NAVIGATION.raster.de) {
         await laden(page, STANDARD, { pfad, breite });
         const lage = await vermessen(page);
         expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
         expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([
           ['Basecamp', 'Vergleichstest'],
-          ['Blog', 'Kontakt'],
+          ['Rechner', 'Blog'],
+          ['Über mich', 'Kontakt'],
         ]);
         const breiten = lage.eintraege.map((e) => e.breite);
         expect(Math.max(...breiten) - Math.min(...breiten), `/${pfad}: widths ${breiten.join(', ')} px`).toBeLessThan(
@@ -152,6 +169,7 @@ test.describe('main navigation at the default font size', () => {
           [
             [0, 1],
             [2, 3],
+            [4, 5],
           ],
           `/${pfad}`,
         );
@@ -159,7 +177,7 @@ test.describe('main navigation at the default font size', () => {
     });
 
     test(
-      `English pages: two entries and a full-width final row at ${breite} px width`,
+      `English pages: two rows of two entries and a full-width final row at ${breite} px width`,
       SCHMAL_GROSS,
       async ({ page }) => {
         for (const pfad of NAVIGATION.raster.en) {
@@ -167,9 +185,20 @@ test.describe('main navigation at the default font size', () => {
           const lage = await vermessen(page);
           expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
           // The odd last entry spans the row; the case exists only as long as English has an odd number of entries.
-          expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([['Basecamp', 'Comparison'], ['Contact']]);
-          pruefePaare(lage, [[0, 1]], `/${pfad}`);
-          expect(lage.eintraege[2].breite, `/${pfad}: final entry width`).toBeCloseTo(lage.listenBreite, 0);
+          expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([
+            ['Basecamp', 'Comparison'],
+            ['Calculators', 'About me'],
+            ['Contact'],
+          ]);
+          pruefePaare(
+            lage,
+            [
+              [0, 1],
+              [2, 3],
+            ],
+            `/${pfad}`,
+          );
+          expect(lage.eintraege[4].breite, `/${pfad}: final entry width`).toBeCloseTo(lage.listenBreite, 0);
         }
       },
     );

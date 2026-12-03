@@ -7,7 +7,10 @@ export interface UiTexte {
   zumInhalt: string;
   hauptnavigation: string;
   sprachwahl: string;
-  rechtliches: string;
+  /** Visible label of the button that opens and closes the main navigation on small screens. */
+  menue: string;
+  /** Accessible name of the navigation in the footer. */
+  fussnavigation: string;
   brotkrumen: string;
   /** Names of the pages in navigation, footer and breadcrumbs. */
   seiten: Record<SeitenName, string>;
@@ -45,13 +48,15 @@ export const UI: Record<Sprache, UiTexte> = {
     zumInhalt: 'Zum Inhalt',
     hauptnavigation: 'Hauptnavigation',
     sprachwahl: 'Sprache',
-    rechtliches: 'Rechtliches',
+    menue: 'Menü',
+    fussnavigation: 'Weitere Seiten',
     brotkrumen: 'Brotkrumen',
     seiten: {
       start: 'Basecamp',
       vergleichstest: 'Vergleichstest',
       rechner: 'Rechner',
       blog: 'Blog',
+      ueberMich: 'Über mich',
       kontakt: 'Kontakt',
       impressum: 'Impressum',
       datenschutz: 'Datenschutz',
@@ -72,13 +77,15 @@ export const UI: Record<Sprache, UiTexte> = {
     zumInhalt: 'Skip to content',
     hauptnavigation: 'Main navigation',
     sprachwahl: 'Language',
-    rechtliches: 'Legal',
+    menue: 'Menu',
+    fussnavigation: 'More pages',
     brotkrumen: 'Breadcrumb',
     seiten: {
       start: 'Basecamp',
       vergleichstest: 'Comparison',
       rechner: 'Calculators',
       blog: 'Blog',
+      ueberMich: 'About me',
       kontakt: 'Contact',
       impressum: 'Legal notice',
       datenschutz: 'Privacy',

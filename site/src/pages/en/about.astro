@@ -1,0 +1,83 @@
+---
+// Translation of src/pages/ueber-mich.astro.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { SITE, SITE_EN } from '../../site';
+import { absoluteUrl, pfadeEn, url } from '../../lib/url';
+import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
+
+const name = SITE.betreiber.name;
+const krumen: Krume[] = [
+  { name: 'Basecamp', pfad: pfadeEn.start },
+  { name: 'About me', pfad: pfadeEn.ueberMich },
+];
+const description = `Who is behind ${SITE_EN.name}: ${name} tests ferro rods, strikers and tethers himself. No advertising, no affiliate links, no tracking.`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About me',
+    url: absoluteUrl(pfadeEn.ueberMich),
+    inLanguage: SITE_EN.sprache,
+    description,
+    mainEntity: { '@type': 'Person', name },
+    publisher: organisation('en'),
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="About me" description={description} jsonLd={jsonLd}>
+  <div class="container schmal">
+    <Breadcrumbs krumen={krumen} />
+    <h1>About me</h1>
+    <p class="lead">
+      I am {name} and I run {SITE_EN.name}. Here you will find independent information and my own comparison of ferro
+      rods, strikers and shock cord.
+    </p>
+
+    <h2>What I test</h2>
+    <p>
+      I test ferro rods, strikers, tethers and sets myself, following a fixed procedure. Until I have tested a product,
+      the comparison says ‘Not tested yet’. How I test is explained there in the section{' '}
+      <a href={url(`${pfadeEn.vergleichstest}#how-i-test`)}>How I test</a>.
+    </p>
+
+    <h2>Manufacturer specifications and my own measurements</h2>
+    <p>
+      I keep manufacturer specifications separate from my own measurements. The ‘My own measurements’ column shows only
+      values from my measurements. Manufacturer specifications are listed separately alongside them, and in the text I
+      label them ‘according to the manufacturer’. Anything I have not measured does not appear as a measurement.
+    </p>
+    <p>I name the tester for every result: ‘{SITE_EN.name}’.</p>
+
+    <h2>What I measure with</h2>
+    <ul>
+      <li>
+        <strong>Diameter and length:</strong> with digital callipers
+      </li>
+      <li>
+        <strong>Longer items</strong> that do not fit in the callipers: with a folding rule of accuracy class II
+      </li>
+      <li>
+        <strong>Weight:</strong> on a precision scale with 0.01 g resolution
+      </li>
+    </ul>
+
+    <h2>Independent</h2>
+    <p>
+      This site contains no advertising and no affiliate links. Links to manufacturers, retailers or sources are
+      ordinary links without commission. I decide for myself what I test and how I rate it. For every tested product I
+      state whether I purchased it or it was provided.
+    </p>
+    <p>There is no tracking: no trackers, no cookies, no analytics services.</p>
+
+    <h2>How to reach me</h2>
+    <p>
+      The quickest way to reach me is by email. The address and what you can write to me about are on the{' '}
+      <a href={url(pfadeEn.kontakt)}>Contact</a> page. My postal address is in the{' '}
+      <a href={url(pfadeEn.impressum)}>legal notice</a>.
+    </p>
+  </div>
+</Base>

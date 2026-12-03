@@ -14,7 +14,9 @@
 import { expect, test } from '@playwright/test';
 import { DESKTOP_SCHRIFT, MOBIL_KURZ } from './hero-breiten';
 import {
+  ab64,
   aufHeroText,
+  bogenPruefen,
   breitMitKnopf,
   englisch,
   fliegen,
@@ -52,6 +54,9 @@ test.describe('Hero sparks on wide screens with each fallback font forced on the
               `${schrift} is not installed (${benutzt.join(', ')})`,
             );
             const flug = await fliegen(page, ZIELE_DESKTOP, info);
+            expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(ab64(breite));
+            // From 64rem the sparks spray from the end of the first part of the heading (hero-funken.ts, bogenPruefen).
+            if (flug.ab64) return bogenPruefen(flug, `${breite} px; `);
             const text = `${breite} px; graphic ${JSON.stringify(flug.grafik)}`;
             expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
             expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
@@ -118,7 +123,9 @@ test.describe(
                 !benutzt.every((f) => f.startsWith(`${schrift} `)),
                 `${schrift} is not installed (${benutzt.join(', ')})`,
               );
-              breitMitKnopf(await fliegen(page, ZIELE_DESKTOP, info), `${breite} px; `);
+              const flug = await fliegen(page, ZIELE_DESKTOP, info);
+              expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(ab64(breite));
+              breitMitKnopf(flug, `${breite} px; `);
             });
           }
         });

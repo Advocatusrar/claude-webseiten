@@ -88,7 +88,8 @@ test.describe('Vergleichstest', () => {
       }
 
       await test.step(pfad, async () => {
-        await links.first().click();
+        // On small screens the entry of the main navigation is folded behind the menu button: the first link shown.
+        await links.filter({ visible: true }).first().click();
         await expect(page).toHaveURL(/\/vergleichstest\/#rechner$/);
         await expect(page.locator(':target')).toHaveId('rechner');
         await expect(page.getByRole('heading', { level: 2, name: 'Rechner', exact: true })).toBeInViewport();

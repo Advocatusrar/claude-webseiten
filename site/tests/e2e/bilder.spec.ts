@@ -481,8 +481,17 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       const ziel = eigeneAdresse(link.attr.href ?? '', seite, site);
       if (!ziel || ohneBasisPfad(ziel.href, baseURL!) !== STARTSEITEN[sprache]) melde(`Link auf ${link.attr.href}`);
       if (text(link.inhalt) !== SEITENNAMEN[sprache]) melde(`Linktext ${JSON.stringify(text(link.inhalt))}`);
+      // The menu button (below 48rem, kopf-menue.spec.ts) carries an icon of its own: an SVG hidden from assistive
+      // technology, no picture of the site. Every other picture in the header is the logo in the link.
+      const menueKnoepfe = elemente(kopf[0].inhalt, 'button', /(?:^|\s)menue-knopf(?:\s|$)/);
+      const imKnopf = menueKnoepfe.flatMap((k) => tags(k.inhalt, ['img', 'picture', 'svg']));
+      for (const t of imKnopf) {
+        if (t.name !== 'svg' || t.attr['aria-hidden'] !== 'true')
+          melde(`Bild im Menü-Knopf, nicht nur Schmuck: ${t.name}`);
+      }
       if (
-        tags(kopf[0].inhalt, ['img', 'picture', 'svg']).length !== tags(link.inhalt, ['img', 'picture', 'svg']).length
+        tags(kopf[0].inhalt, ['img', 'picture', 'svg']).length - imKnopf.length !==
+        tags(link.inhalt, ['img', 'picture', 'svg']).length
       ) {
         melde('Bild im Kopf außerhalb des Links');
       }

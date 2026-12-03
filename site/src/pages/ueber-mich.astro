@@ -1,0 +1,85 @@
+---
+// About the operator. Only statements the site already makes (start page, "So teste ich" on the comparison page,
+// contact, legal notice, footer, src/site.ts) plus the operator's own details on his measuring tools and the tester
+// named in his results. English translation: src/pages/en/about.astro.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../site';
+import { absoluteUrl, pfade, url } from '../lib/url';
+import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+
+const name = SITE.betreiber.name;
+const krumen: Krume[] = [
+  { name: 'Basecamp', pfad: pfade.start },
+  { name: 'Über mich', pfad: pfade.ueberMich },
+];
+const description = `Wer hinter ${SITE.name} steht: ${name} testet Feuerstahl, Striker und Verbindung selbst. Ohne Werbung, ohne Affiliate-Links, ohne Tracking.`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'Über mich',
+    url: absoluteUrl(pfade.ueberMich),
+    inLanguage: SITE.sprache,
+    description,
+    mainEntity: { '@type': 'Person', name },
+    publisher: ORGANISATION,
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="Über mich" description={description} jsonLd={jsonLd}>
+  <div class="container schmal">
+    <Breadcrumbs krumen={krumen} />
+    <h1>Über mich</h1>
+    <p class="lead">
+      Ich bin {name} und betreibe {SITE.name}. Hier findest du unabhängige Infos und einen eigenen Vergleichstest zu
+      Feuerstahl, Striker und Shockcord.
+    </p>
+
+    <h2>Was ich teste</h2>
+    <p>
+      Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst, nach einem festen Protokoll. Solange ich ein Produkt
+      nicht getestet habe, steht im Vergleichstest „Noch nicht getestet“. Wie ich teste, steht dort im Abschnitt{' '}
+      <a href={url(`${pfade.vergleichstest}#so-testen-wir`)}>So teste ich</a>.
+    </p>
+
+    <h2>Herstellerangaben und eigene Messwerte</h2>
+    <p>
+      Ich trenne Herstellerangaben von eigenen Messwerten. In der Spalte „Eigene Messwerte“ stehen nur Werte aus meinen
+      Messungen. Herstellerangaben stehen getrennt daneben, im Text kennzeichne ich sie mit „laut Hersteller“. Was ich
+      nicht gemessen habe, steht nicht als Messwert da.
+    </p>
+    <p>Den Tester nenne ich bei jedem Ergebnis: „{SITE.name}“.</p>
+
+    <h2>Womit ich messe</h2>
+    <ul>
+      <li>
+        <strong>Durchmesser und Länge:</strong> mit einem digitalen Messschieber
+      </li>
+      <li>
+        <strong>Längere Teile,</strong> die nicht in den Messschieber passen: mit einem Gliedermaßstab der
+        Genauigkeitsklasse II
+      </li>
+      <li>
+        <strong>Gewicht:</strong> auf einer Feinwaage mit einer Auflösung von 0,01 g
+      </li>
+    </ul>
+
+    <h2>Unabhängig</h2>
+    <p>
+      Diese Seite enthält keine Werbung und keine Affiliate-Links. Links zu Herstellern, Händlern oder Quellen sind
+      normale Links ohne Provision. Was ich teste und wie ich bewerte, entscheide ich selbst. Bei jedem getesteten
+      Produkt gebe ich an, ob ich es gekauft habe oder ob es gestellt wurde.
+    </p>
+    <p>Es gibt kein Tracking: keine Tracker, keine Cookies, keine Analyse-Dienste.</p>
+
+    <h2>So erreichst du mich</h2>
+    <p>
+      Am schnellsten erreichst du mich per E-Mail. Die Adresse und wofür du mir schreiben kannst, stehen auf der Seite{' '}
+      <a href={url(pfade.kontakt)}>Kontakt</a>. Meine Anschrift steht im <a href={url(pfade.impressum)}>Impressum</a>.
+    </p>
+  </div>
+</Base>
