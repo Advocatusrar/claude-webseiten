@@ -1,5 +1,6 @@
 // Builds the plain Markdown version of an article (for /blog/<id>.md and AI agents).
 import type { Artikel } from './blog';
+import { markdownBilderErsetzen } from './bildtext';
 import { datumDeutsch } from './format';
 import { THEMEN, ZIELGRUPPEN } from './labels';
 import { absoluteUrl, pfade } from './url';
@@ -61,8 +62,10 @@ function ueberschriftenAb2(body: string): string {
 /**
  * @param veroeffentlicht ids of all published articles. Links to other articles
  *   (drafts, not yet written) become plain text, as on the HTML page.
+ * @param bilder absolute addresses of the built images for the local image paths in the body
+ *   (src/lib/bilder.ts, markdownBildAdressen); the source files in src/assets are not served.
  */
-export function artikelAlsMarkdown(a: Artikel, veroeffentlicht: string[]): string {
+export function artikelAlsMarkdown(a: Artikel, veroeffentlicht: string[], bilder: Record<string, string> = {}): string {
   const d = a.data;
   const seitenUrl = absoluteUrl(pfade.artikel(a.id));
   const zeilen: string[] = [];
@@ -80,7 +83,11 @@ export function artikelAlsMarkdown(a: Artikel, veroeffentlicht: string[]): strin
   );
   zeilen.push(`Originalseite: ${seitenUrl}`, '');
   zeilen.push(`> ${d.description}`, '');
-  const text = markdownOhneFehlendeArtikel((a.body ?? '').trim(), seitenUrl, veroeffentlicht);
+  const text = markdownOhneFehlendeArtikel(
+    markdownBilderErsetzen((a.body ?? '').trim(), bilder),
+    seitenUrl,
+    veroeffentlicht,
+  );
   zeilen.push(ueberschriftenAb2(linksAbsolut(text, seitenUrl)), '');
 
   if (d.faq.length > 0) {

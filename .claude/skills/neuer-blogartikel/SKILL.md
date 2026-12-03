@@ -65,8 +65,40 @@ Frontmatter füllen und die Kommentare der Vorlage entfernen:
 Zeichen zählen, nicht schätzen:
 `node -e 'console.log([...process.argv[1]].length)' "<text>"`
 
-**Titelbild:** Das Schema hat noch kein Feld dafür. Bis es eins gibt (AVIF oder
-WebP mit Alt-Text), entfällt das Titelbild. Das im Bericht nennen.
+**Titelbild** (optional, Feld `titelbild`): ein Foto, das der Betreiber geliefert hat
+und dessen Lizenz die Nutzung erlaubt. Agenten suchen oder erzeugen keine Bilder selbst.
+
+1. Foto vorbereiten: auf Querformat 3:2 zuschneiden, 1600 × 1067 px, JPEG (Qualität etwa 82),
+   Metadaten (EXIF, GPS) entfernen. `sharp` liegt in `site/node_modules`, z. B.
+   `sharp(quelle).extract({...}).resize({ width: 1600, height: 1067, fit: 'cover' }).jpeg({ quality: 82, mozjpeg: true })`;
+   ohne `withMetadata()` fallen die Metadaten weg. Mindestens 1200 px breit, sonst bricht der
+   Build ab (Vorschaubild 1200 × 630).
+2. Ablegen in `site/src/assets/bilder/<sprechender-name>.jpg` (Kleinbuchstaben, Bindestriche,
+   keine Umlaute). Nicht in `public/`: Nur Bilder aus `src/assets` werden als AVIF und WebP in
+   passenden Größen gebaut.
+3. Ins Frontmatter:
+
+   ```yaml
+   titelbild:
+     bild: ../../assets/bilder/<name>.jpg
+     alt: "Was auf dem Foto zu sehen ist, in einem oder zwei Sätzen."
+     quelle: "Pexels, Pexels-Lizenz"   # optional, wird nicht angezeigt
+     quelle_url: "https://…"          # optional, Seite des Fotos
+   ```
+
+4. Alt-Text: beschreibt nur, was zu sehen ist (10 bis 250 Zeichen). Nichts behaupten, was
+   nicht im Bild ist, etwa einen Feuerstahl auf einem Foto von einem Lagerfeuer. Keine
+   Bildquelle und kein „Bild von …“ im Alt-Text.
+5. Das Foto in `docs/bildnachweise.md` eintragen (Datei, Motiv, Quelle, Link, Einbauort).
+
+Die Seite zeigt das Titelbild unter dem Artikelkopf (sofort geladen, `fetchpriority="high"`)
+und nutzt es als Vorschaubild (`og:image`, 1200 × 630) und für `BlogPosting.image`. Ohne
+Titelbild nimmt sie das Vorschaubild der Seite mit dem Logo.
+
+Weitere Fotos im Text stehen als Markdown-Bild an der passenden Stelle, mit Pfad relativ zum
+Artikel: `![Alt-Text](../../assets/bilder/<name>.jpg)`. Sie werden höchstens 576 px hoch und
+so breit wie die Textspalte gezeigt und erst beim Scrollen geladen. Auch sie stehen in
+`docs/bildnachweise.md`.
 
 Strukturierte Daten (`BlogPosting`, `BreadcrumbList`, `FAQPage`) erzeugt die Seite
 aus dem Frontmatter selbst.
@@ -102,7 +134,7 @@ dahin erscheinen sie als Text mit „(Artikel folgt)“ (siehe `site/CLAUDE.md`)
 - welche Aussagen offen geblieben sind und warum
 - dass `draft: true` noch gesetzt ist (falls ja) und Messwerte nur von Menschen
   eingetragen werden
-- fehlendes Titelbild (siehe Schritt 4)
+- Titelbild: welches Foto mit welcher Quelle, oder dass keins geliefert wurde (siehe Schritt 4)
 - Hinweis an den Betreiber für nach der Veröffentlichung (optional, beschleunigt die
   Aufnahme bei Google): in der Search Console „URL prüfen“ mit der Adresse des Artikels,
   dann „Indexierung beantragen“. Die Sitemap aktualisiert sich von selbst. Nur wenn der

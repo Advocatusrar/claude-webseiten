@@ -64,6 +64,11 @@ Abschnitt „Englische Fassung“.
 - **Keine externen Ressourcen einbinden**: keine Web-Fonts, keine CDNs, keine
   Skripte, Stylesheets, Bilder, iframes oder Videos von fremden Servern. Bilder
   liegen im Repository. Externe Links (`<a href>`) zu Quellen sind erlaubt.
+- **Fotos** liegen in `src/assets/bilder/` (vorher zugeschnitten, verkleinert, ohne
+  Metadaten) und werden über `astro:assets` als AVIF und WebP gebaut (`Foto.astro`). Alt-Text
+  beschreibt nur, was zu sehen ist. Jedes Foto steht mit Quelle und Einbauort in
+  `../docs/bildnachweise.md`. Das Logo liegt als `src/assets/logo-hell.png` und
+  `src/assets/logo-dunkel.png` vor (`Marke.astro`), Favicons und Vorschaubild in `public/`.
 - Keine Tracker, keine Cookies, keine Analyse-Dienste, kein Kontaktformular.
 - Neue Pakete nur nach Rücksprache mit dem Betreiber.
 - **Lizenzen von Paketen:** Direkte Abhängigkeiten in `package.json`: MIT, ISC, BSD-2-Clause,
@@ -165,8 +170,9 @@ Pflichtfelder (Schema: `src/content.config.ts`):
 Optional: `updatedDate`, `autor` (Standard „Andreas Bauer“, kommt aus
 `SITE.betreiber.name` in `src/site.ts`; in den strukturierten Daten steht der Autor
 immer als Person), `testbasiert` (Standard `false`), `faq`
-(Liste aus `frage`/`antwort`), `draft` (`true` = wird nicht veröffentlicht; mit
-`npm run dev` als „Entwurf“ ansehbar).
+(Liste aus `frage`/`antwort`), `titelbild` (`bild`, `alt`, optional `quelle` und
+`quelle_url`; Foto in `src/assets/bilder/`, Ablauf im Skill `neuer-blogartikel`), `draft`
+(`true` = wird nicht veröffentlicht; mit `npm run dev` als „Entwurf“ ansehbar).
 
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen.

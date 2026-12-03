@@ -13,6 +13,17 @@ const config = defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
   trailingSlash: 'always',
+  // Images (astro:assets, built with sharp). Components pass their own widths and sizes; the
+  // defaults below are for images in Markdown, which get a srcset only with a layout. No
+  // responsive styles: the sizes of images are set in src/styles/global.css.
+  image: {
+    // AVIF effort 2 instead of 4: about half the encoding time on a fresh build (CI, Docker), files
+    // a few per cent larger.
+    service: { entrypoint: 'astro/assets/services/sharp', config: { avif: { effort: 2 } } },
+    layout: 'constrained',
+    breakpoints: [360, 540, 720, 1080, 1440],
+    responsiveStyles: false,
+  },
   integrations: [
     sitemap({
       // Only indexable HTML pages: no .md/.txt endpoints, no 404 page, no page with

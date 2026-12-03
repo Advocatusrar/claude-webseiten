@@ -711,7 +711,64 @@ a.tag:hover {
 }
 
 .prose img {
+  display: block;
+  margin-inline: auto;
   border-radius: var(--radius);
+}
+
+/* Photos at the top of a page (title image of an article, blog overview, target group pages).
+   width and height of the file reserve the space before the image loads; the files are cut to
+   their proportions beforehand (docs/bildnachweise.md), so nothing is cropped here, except the
+   target group photos on narrow screens (below). */
+.titelbild,
+.seitenbild {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+.titelbild {
+  margin-top: var(--space-4);
+}
+
+.seitenbild {
+  margin-block: var(--space-4);
+}
+
+/* Target group pages: title and lead with a portrait photo beside them on wide screens; on narrow
+   screens the photo follows the lead, cut to 4:3 so it does not push the articles far down. */
+.seiten-kopf-bild {
+  display: grid;
+  gap: 0 var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 39.99rem) {
+  .seiten-kopf-bild .seitenbild {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .seiten-kopf-bild .bild-unten {
+    object-position: 50% 75%;
+  }
+}
+
+@media (min-width: 40rem) {
+  .seiten-kopf-bild {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    grid-template-rows: auto 1fr;
+  }
+
+  .seiten-kopf-bild > picture {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .seiten-kopf-bild .seitenbild {
+    margin-top: var(--space-5);
+  }
 }
 
 .folgt {
