@@ -43,4 +43,4 @@ eher pink, das Petrol eher türkis, und der aufgehellte Schatten des & verschmil
 - Der Betreiber liefert die Vektordatei nach. Dann entstehen helle und dunkle Fassung neu, als zwei
   SVG-Dateien. Eine einzelne SVG-Datei, die selbst über eine Media-Query umschaltet, ist nicht
   vorgesehen, weil Safari das in `<img>` nicht verlässlich auswertet.
-- Aus welcher Schrift F, & und S stammen und unter welcher Lizenz, trägt der Betreiber hier nach.
+- Die Buchstaben sind so verändert, dass keine aktuell lizenzierte Schrift wiedererkennbar ist (Angabe des Betreibers, 03.12.2026).
