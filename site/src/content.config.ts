@@ -23,6 +23,10 @@ const quelle = z.object({
   // title in an English article, or the other way round). The article page then marks the title
   // as <cite lang="de"> or <cite lang="en"> (WCAG 3.1.2). Left out: the title is in the page language.
   sprache: z.enum(['de', 'en']).optional(),
+  // The site's own label about the source ("manufacturer page", "mirror copy", "synonym group with …"),
+  // in the language of the page. It stands after the title, in brackets and outside the <cite>, so it is
+  // never marked as the language of the title. The title itself stays as the source gives it.
+  hinweis: z.string().trim().min(1).optional(),
 });
 
 // Fields of an article, shared by the German collection `blog` and the English collection

@@ -20,7 +20,7 @@ import {
 import { THEMEN } from '../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, VORSCHAUBILD, type Krume } from '../../lib/jsonld';
-import { datumIso } from '../../lib/format';
+import { datumIso, quellenHinweis } from '../../lib/format';
 import { UI } from '../../lib/ui';
 import { artikelVorschau, fotoAusArtikel } from '../../lib/bilder';
 
@@ -170,8 +170,11 @@ jsonLd.push(breadcrumbLd(krumen));
         <ol>
           {data.quellen.map((q) => (
             <li>
-              <a href={q.url}>{q.sprache === 'en' ? <cite lang="en">{q.titel}</cite> : q.titel}</a>, abgerufen am{' '}
-              <Datum datum={q.abgerufen} />
+              <a href={q.url}>
+                {q.sprache === 'en' ? <cite lang="en">{q.titel}</cite> : q.titel}
+                {quellenHinweis(q)}
+              </a>
+              , abgerufen am <Datum datum={q.abgerufen} />
             </li>
           ))}
         </ol>

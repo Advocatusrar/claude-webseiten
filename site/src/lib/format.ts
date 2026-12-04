@@ -59,3 +59,11 @@ export function zahlEingabe(wert: number): string {
 export function mitEinheit(wert: number, einheit = ''): string {
   return einheit ? `${zahlFlexibel(wert)} ${einheit}` : zahlFlexibel(wert);
 }
+
+/**
+ * The site's own label about a source (`hinweis`), as it stands after the title of a source in the source
+ * list: " (manufacturer page)", or "" without a label. In the language of the page, never part of the title.
+ */
+export function quellenHinweis(quelle: { hinweis?: string }): string {
+  return quelle.hinweis ? ` (${quelle.hinweis})` : '';
+}

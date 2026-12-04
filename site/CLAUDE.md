@@ -168,11 +168,17 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
 3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`. Unverändert
    bleiben `pubDate` (Veröffentlichungsdatum der englischen Fassung, nicht nach heute), `stand` und
    `updatedDate`, `autor`, `testbasiert`, `themen` und `zielgruppen` (die deutschen IDs; die englischen
-   Namen kommen aus `src/lib/labels.ts`), `quellen` (Titel, URL und Abrufdatum wie im Original) und `titelbild.bild`.
+   Namen kommen aus `src/lib/labels.ts`), `quellen` (URL und Abrufdatum wie im Original) und `titelbild.bild`.
+   **Quellentitel bleiben, wie das Original sie schreibt** (auch ein deutscher Titel wird nicht übersetzt). Die
+   Klammerzusätze der Website an Quellentiteln („(Herstellerseite)“, „(Spiegelkopie)“, „(Synonymgruppe mit …)“) sind
+   keine Titel, sondern eigene Hinweise der Website: Sie werden übersetzt, nach `../docs/glossar.md`
+   („Klammerzusätze an Quellentiteln“). Hat die Quelle `sprache`, kommt der übersetzte Hinweis ohne Klammern in das
+   Feld `hinweis` und `titel` enthält nur den echten Titel. Sonst bleibt der übersetzte Zusatz in Klammern im `titel`.
    Ist der Titel einer Quelle deutsch, bekommt sie das Feld `sprache: de` (Schema: `z.enum(['de', 'en'])`, optional,
    nur setzen, wenn die Sprache des Titels von der des Artikels abweicht). Die Artikelseite setzt den Titel dann als
-   `<cite lang="de">` in der Quellenliste (auf deutschen Seiten entsprechend `sprache: en` als `<cite lang="en">`).
-   Die Markdown-Fassung kennt keine Sprachauszeichnung und zeigt den Titel unverändert.
+   `<cite lang="de">` in der Quellenliste (auf deutschen Seiten entsprechend `sprache: en` als `<cite lang="en">`) und
+   den `hinweis` in der Sprache der Seite in Klammern dahinter, außerhalb von `<cite>`: `<cite lang="de">Titel</cite> (Hinweis)`.
+   Die Markdown-Fassung kennt keine Sprachauszeichnung und zeigt `[Titel (Hinweis)](URL)`.
    Weil die englische Fassung später erscheint als das Datum von `stand` oder `updatedDate`, endet ihre Datumszeile mit
    „Published: …“ (siehe „Datumsanzeige“ unter „Artikel anlegen“).
    Schema: `src/content.config.ts` (Collection `blog-en`: dieselben Felder wie `blog`, dazu `original`).

@@ -9,7 +9,8 @@ zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival
 testbasiert: false
 original: "feuerstahl-worauf-achten"
 quellen:
-  - titel: "DWDS: Feuerzeug (synonym group with Feuerstahl, Feuerschläger, Schlageisen)"
+  - titel: "DWDS: Feuerzeug"
+    hinweis: "synonym group with Feuerstahl, Feuerschläger, Schlageisen"
     url: "https://www.dwds.de/wb/Feuerzeug"
     sprache: de
     abgerufen: 2026-10-22

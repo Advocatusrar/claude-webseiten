@@ -25,7 +25,7 @@ import { artikelpaare } from '../../../lib/artikelpaare';
 import { THEMEN_EN } from '../../../lib/labels';
 import { absoluteUrl, pfadeEn, url } from '../../../lib/url';
 import { autorLd, breadcrumbLd, organisation, VORSCHAUBILD, type Krume } from '../../../lib/jsonld';
-import { datumIso } from '../../../lib/format';
+import { datumIso, quellenHinweis } from '../../../lib/format';
 import { artikelVorschau, fotoAusArtikel } from '../../../lib/bilder';
 import { UI } from '../../../lib/ui';
 
@@ -175,8 +175,11 @@ jsonLd.push(breadcrumbLd(krumen));
         <ol>
           {data.quellen.map((q) => (
             <li>
-              <a href={q.url}>{q.sprache === 'de' ? <cite lang="de">{q.titel}</cite> : q.titel}</a>, {ui.abgerufenAm}{' '}
-              <Datum datum={q.abgerufen} />
+              <a href={q.url}>
+                {q.sprache === 'de' ? <cite lang="de">{q.titel}</cite> : q.titel}
+                {quellenHinweis(q)}
+              </a>
+              , {ui.abgerufenAm} <Datum datum={q.abgerufen} />
             </li>
           ))}
         </ol>

@@ -10,7 +10,8 @@ zielgruppen: ["eltern-kinder", "outdoor"]
 testbasiert: false
 original: "feuerstahl-mit-kindern"
 quellen:
-  - titel: "Deutsches Rotes Kreuz: Erste Hilfe bei Verbrennungen (reference for readers, content not yet checked by me)"
+  - titel: "Deutsches Rotes Kreuz: Erste Hilfe bei Verbrennungen"
+    hinweis: "reference for readers, content not yet checked by me"
     url: "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/verbrennungen/"
     sprache: de
     abgerufen: 2026-10-22

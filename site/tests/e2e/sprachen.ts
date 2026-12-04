@@ -206,15 +206,24 @@ const regexText = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * A Markdown version without the titles of the given sources in its source list, i.e. in the entries
- * "1. [title](url), …" that src/lib/markdown.ts writes, each only with the URL of its source. Markdown has no language
- * markup, so the titles of German sources (field `sprache`) stand there unmarked (docs/spec-englisch.md, change 1.2):
- * exactly these titles are exempt from deutscheStellen, the same words anywhere else in the text are not.
+ * "1. [title](url)" or, with a label, "1. [title (hinweis)](url)" that src/lib/markdown.ts writes, each only with the
+ * URL of its source and, if the source has one, its label. Markdown has no language markup, so the titles of German
+ * sources (field `sprache`) stand there unmarked (docs/spec-englisch.md, change 1.2): exactly these titles are exempt
+ * from deutscheStellen, the same words anywhere else in the text are not, and never the label `hinweis` (it is in the
+ * language of the page and stays checked).
  */
-export function ohneQuellentitel(md: string, quellen: readonly { titel: string; url: string }[]): string {
+export function ohneQuellentitel(
+  md: string,
+  quellen: readonly { titel: string; url: string; hinweis?: string }[],
+): string {
   let text = md;
-  for (const { titel, url } of quellen) {
-    const eintrag = new RegExp(`^([ \\t]{0,3}\\d+\\.[ \\t]+)\\[${regexText(titel)}\\]\\(${regexText(url)}\\)`, 'gm');
-    text = text.replace(eintrag, (_, anfang: string) => `${anfang}[](${url})`);
+  for (const { titel, url, hinweis } of quellen) {
+    const rest = hinweis ? ` (${hinweis})` : '';
+    const eintrag = new RegExp(
+      `^([ \\t]{0,3}\\d+\\.[ \\t]+)\\[${regexText(titel)}${regexText(rest)}\\]\\(${regexText(url)}\\)`,
+      'gm',
+    );
+    text = text.replace(eintrag, (_, anfang: string) => `${anfang}[${rest}](${url})`);
   }
   return text;
 }

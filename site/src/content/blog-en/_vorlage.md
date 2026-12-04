@@ -5,7 +5,9 @@
 # the address /en/blog/<english-slug>/, the Markdown version /en/blog/<english-slug>.md.
 # Required fields: title, description, pubDate, stand, themen, zielgruppen, quellen, original.
 # Everything except `original`, `themen`, `zielgruppen` and the dates is the English translation of the
-# German front matter (docs/glossar.md, docs/spec-englisch.md); sources keep title, URL and date.
+# German front matter (docs/glossar.md, docs/spec-englisch.md); sources keep title, URL and date. A source title stays
+# as the original writes it, also a German one. The site's own label in brackets after a title ("(Herstellerseite)")
+# is translated per docs/glossar.md ("Klammerzusätze an Quellentiteln"); with `sprache` it goes into `hinweis`.
 title: "[Title, at most 70 characters, answers the search question]"
 description: "[50 to 160 characters: the answer in one sentence, as in the German article.]"
 original: "[slug of the German article in src/content/blog, e.g. feuerstahl-mit-kindern; it must be published]"
@@ -20,6 +22,10 @@ quellen:
   - titel: "[Title of the source, unchanged from the original]"
     url: "https://example.org/replace-source"
     abgerufen: 2099-12-31
+    # sprache: de   # only for a German title: the page marks it <cite lang="de">
+    # hinweis: "manufacturer page"
+    #   # only with `sprache`: the site's own label, translated, without brackets. The page shows it in brackets
+    #   # after the title, outside <cite>. Without `sprache`, a label stays in brackets at the end of `titel`.
 faq:
   - frage: "[A question readers really ask?]"
     antwort: "[Short, direct answer in one to three sentences.]"

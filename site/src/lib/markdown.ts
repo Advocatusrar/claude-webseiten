@@ -1,7 +1,7 @@
 // Builds the plain Markdown version of an article (for /blog/<id>.md and AI agents).
 import type { ArtikelAlle } from './blog';
 import { markdownBilderErsetzen } from './bildtext';
-import { datumText } from './format';
+import { datumText, quellenHinweis } from './format';
 import { THEMEN, THEMEN_EN, ZIELGRUPPEN, ZIELGRUPPEN_EN } from './labels';
 import { KEINE_WEITEREN, STANDARDSPRACHE, type Sprache, type WeitereSeiten } from './sprache';
 import { UI } from './ui';
@@ -109,7 +109,7 @@ export function artikelAlsMarkdown(
 
   zeilen.push(`## ${ui.quellen}`, '');
   d.quellen.forEach((q, i) => {
-    zeilen.push(`${i + 1}. [${q.titel}](${q.url}), ${ui.abgerufenAm} ${datum(q.abgerufen)}`);
+    zeilen.push(`${i + 1}. [${q.titel}${quellenHinweis(q)}](${q.url}), ${ui.abgerufenAm} ${datum(q.abgerufen)}`);
   });
   zeilen.push('');
   return zeilen.join('\n');

@@ -104,6 +104,8 @@ export interface Quelle {
   url: string;
   /** Language of the title where it differs from the article's (src/content.config.ts, `sprache`), as written. */
   sprache?: string;
+  /** The site's own label after the title (src/content.config.ts, `hinweis`), in the page language, never exempt. */
+  hinweis?: string;
 }
 
 /** The sources of an article with title and URL, in the order of the front matter. */
@@ -111,9 +113,16 @@ export function quellenVon(a: Pick<Quellartikel, 'daten'>): Quelle[] {
   if (!Array.isArray(a.daten.quellen)) return [];
   return a.daten.quellen.flatMap((q: unknown) => {
     if (q === null || typeof q !== 'object') return [];
-    const { titel, url, sprache } = q as Record<string, unknown>;
+    const { titel, url, sprache, hinweis } = q as Record<string, unknown>;
     if (typeof titel !== 'string' || typeof url !== 'string') return [];
-    return [{ titel, url, ...(sprache === undefined ? {} : { sprache: String(sprache) }) }];
+    return [
+      {
+        titel,
+        url,
+        ...(sprache === undefined ? {} : { sprache: String(sprache) }),
+        ...(typeof hinweis === 'string' ? { hinweis: hinweis.trim() } : {}),
+      },
+    ];
   });
 }
 
