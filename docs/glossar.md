@@ -45,6 +45,33 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Messerstahl                     | knife steel                      |                                                                  |
 | Härte                           | hardness                         |                                                                  |
 | Referenz-Striker, Referenz-Stab | reference striker, reference rod |                                                                  |
+| Mischmetallstab                 | mischmetal rod                   | Nur wo das Original „Mischmetall“ sagt; sonst „ferrocerium rod“ |
+| Handkraft                       | hand strength                    |                                                                  |
+| Stablänge                       | rod length                       | Wie in „rod length by age“                                       |
+| Gesamtlänge                     | overall length                   |                                                                  |
+| schwarze Schicht (auf dem Stab) | black coating                    | Siehe „Beschichtung“: „coating“                                  |
+| Schutzschicht                   | protective layer                 | Natürliche Schicht, die sich mit der Zeit bildet                 |
+
+## Anleitung und Zündung
+
+| Deutsch                         | Englisch                         | Hinweis                                                          |
+| ------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
+| Feuerzeug                       | lighter                          |                                                                  |
+| Feuerstarter                    | fire starter                     | Oberbegriff, etwa in Herstellerhinweisen                         |
+| Zündquelle                      | ignition source                  |                                                                  |
+| Zündversuch                     | ignition attempt                 |                                                                  |
+| Funkenregen                     | shower of sparks                 |                                                                  |
+| Funkenerzeugung                 | producing sparks                 | „Erfolg bei der Funkenerzeugung“: „success in producing sparks“ |
+| Schabtechnik                    | scraping technique               | Siehe „Schaber“: „scraper“                                       |
+| Zundermaterial                  | tinder material                  |                                                                  |
+| Watte                           | cotton wool                      | Britisch, nicht „cotton balls“                                   |
+| Rohrkolben                      | bulrush                          | Britisch; Alternative „reedmace“                                 |
+| Kienspan                        | fatwood                          |                                                                  |
+| ätherische Öle                  | essential oils                   |                                                                  |
+| Brandbeschleuniger              | accelerants                      |                                                                  |
+| Brenndauer                      | burn time                        |                                                                  |
+| Feuerkraft                      | heat                             | Nicht „firepower“                                                |
+| glühende Kohle                  | glowing embers                   | Bildbeschreibung                                                 |
 
 ## Test und Messung
 
@@ -143,6 +170,8 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Nach Zielgruppe filtern                      | Filter by audience                       | Blog-Übersicht                                                           |
 | Weitere Zielgruppen                          | More audiences                           |                                                                          |
 | Alle Artikel im Blog                         | All articles in the blog                 |                                                                          |
+| Händlerseite (Kennzeichnung Quelle)          | retailer page                            | Klammerzusatz an Quellentiteln                                           |
+| Herstellerblog (Kennzeichnung Quelle)        | manufacturer blog                        | Klammerzusatz an Quellentiteln                                           |
 
 ## Themen
 
