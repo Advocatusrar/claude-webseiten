@@ -5,6 +5,7 @@
 //     photo, loaded at once (eager, fetchpriority high), alt text as in the front matter. Its og:image is a JPEG of
 //     exactly 1200 × 630 on the own address (og:image:type image/jpeg), and BlogPosting.image names the same address.
 //     Every other page keeps og-bild.png; on every page the declared type and size of og:image are those of the file.
+//     English articles (src/content/blog-en, /en/blog/<id>/) the same, with the alt text of their own front matter.
 // (2) Images in the article text (Markdown), photos and charts (SVG in src/assets/bilder): lazy, width and height in the
 //     proportions of the source file, alt text as in the Markdown, every file built from that source (a chart stays SVG,
 //     a photo becomes WebP); the Markdown version (/blog/<id>.md) links each to a built file under /_astro/ of the same
@@ -17,8 +18,9 @@
 // (4) Favicons: every page links the same icons, each an existing file of the declared type and size, one of them an
 //     ICO; apple-touch-icon.png is a square PNG of at least 180 px without transparency; favicon.svg is gone.
 // (5) Where the photos are: each photo of the order on its pages (title images of three articles, the fire lay on the
-//     comparison pages, German and English, the campfire on the blog overview, of the target group pages only
-//     Bushcraft, Survival and Selbstversorger), the start pages none (their hero stays as it was). Every photo of
+//     comparison pages, German and English, the campfire on the blog overviews, German and English, of the target group
+//     pages only Bushcraft, Survival and Selbstversorger, in English too once they have an English page), the start
+//     pages none (their hero stays as it was). Every photo of
 //     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
 //     striker: none is in them. The alt texts of the target group photos name neither tarp nor fireplace (Tarp, Kamin):
 //     the narrow 4:3 crop does not show them.
@@ -47,13 +49,20 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, type APIRequestContext, type Page, type Route } from '@playwright/test';
 import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
+import { BLOG_ORDNER, zielgruppenMitEnglischerSeite, zielgruppenPfad } from './artikelquellen';
 import { bildformat, bildmasse, metadaten, MIME, pngDeckend, svgFunde, type Bildformat } from './bilddateien';
 import { htmlSeiten, pfad, test, type Abruf, type Crawl } from './crawl';
-import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN } from './hilfen';
+import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
 import { EIN_PROJEKT, NUR_DESKTOP_DUNKEL } from './projekte';
 
 /** Target group pages that show a photo (order of the operator). */
 const ZIELGRUPPEN_MIT_FOTO = ['bushcraft', 'selbstversorger', 'survival'];
+/** Their English pages, where they exist (a target group has one once a published English article names it). */
+const ZIELGRUPPEN_MIT_FOTO_EN = ZIELGRUPPEN_MIT_FOTO.filter((z) => zielgruppenMitEnglischerSeite().includes(z)).map(
+  (z) => zielgruppenPfad(z, 'en'),
+);
+/** Target group pages of both languages, path without base. */
+const ZIELGRUPPENSEITE = /^(?:blog\/zielgruppe|en\/blog\/audience)\/[^/]+\/$/;
 /**
  * Where the order puts each photo: page (path without base) -> the photos outside the site header, in the order of the
  * page, by the name of their source file in src/assets/bilder. Pages not named here may have photos of their own later
@@ -61,6 +70,7 @@ const ZIELGRUPPEN_MIT_FOTO = ['bushcraft', 'selbstversorger', 'survival'];
  */
 const VERTEILUNG: Record<string, string[]> = {
   'blog/': ['lagerfeuer-nacht'],
+  'en/blog/': ['lagerfeuer-nacht'],
   'blog/feuerstahl-benutzen/': ['funken-ueber-glut'],
   'blog/feuerstahl-mit-kindern/': ['feuerschale'],
   'blog/feuerstahl-worauf-achten/': ['funkenstreifen'],
@@ -97,10 +107,11 @@ const GANZZAHL = /^[1-9]\d*$/;
 
 // --- article sources ---------------------------------------------------------------------------------------------------
 
-const BLOG = new URL('../../src/content/blog/', import.meta.url);
-
 interface Artikelquelle {
   id: string;
+  /** Path without base of its page and of its Markdown version (/blog/<id>/, /en/blog/<id>/). */
+  pfad: string;
+  md: string;
   datei: URL;
   titelbild?: { bild: string; alt: string };
   /** Local images in the text: alt text and path as written. */
@@ -116,10 +127,12 @@ function yamlWert(roh: string): string {
 }
 
 /**
- * The published articles (no file starting with "_", no draft as entwurf.mjs decides it, the one definition the blog
- * collection, vite-bilder.mjs and check-site follow), with title image and images in the text.
+ * The published articles of a language (no file starting with "_", no draft as entwurf.mjs decides it, the one
+ * definition the collections, vite-bilder.mjs and check-site follow), with title image and images in the text.
  */
-function artikelquellen(): Artikelquelle[] {
+function artikelquellen(sprache: Sprache): Artikelquelle[] {
+  const BLOG = BLOG_ORDNER[sprache];
+  const vor = sprache === 'en' ? 'en/blog/' : 'blog/';
   return readdirSync(BLOG)
     .filter((n) => n.endsWith('.md') && !n.startsWith('_'))
     .sort()
@@ -145,11 +158,13 @@ function artikelquellen(): Artikelquelle[] {
         alt: b[1],
         pfad: b[2],
       }));
-      return [{ id: name.replace(/\.md$/, ''), datei, titelbild, bilder }];
+      const id = name.replace(/\.md$/, '');
+      return [{ id, pfad: `${vor}${id}/`, md: `${vor}${id}.md`, datei, titelbild, bilder }];
     });
 }
 
-const ARTIKEL = artikelquellen();
+/** The published articles, German and English. */
+const ARTIKEL = [...artikelquellen('de'), ...artikelquellen('en')];
 
 /**
  * Address of a file built from an image of the article text: a chart (SVG) stays SVG (as WebP it would lose its colours
@@ -301,9 +316,9 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(mitBild.length, 'Artikel mit Titelbild').toBeGreaterThan(0);
     const seiten = htmlSeiten(crawl);
     for (const a of ARTIKEL) {
-      await test.step(a.id, async () => {
-        const seite = seiten.find((s) => ohneBasisPfad(s.url, baseURL!) === `blog/${a.id}/`);
-        expect(seite?.status, `blog/${a.id}/`).toBe(200);
+      await test.step(a.pfad, async () => {
+        const seite = seiten.find((s) => ohneBasisPfad(s.url, baseURL!) === a.pfad);
+        expect(seite?.status, a.pfad).toBe(200);
         const html = seite!.text ?? '';
         const kopf = elemente(html, 'header', /(?:^|\s)artikel-kopf(?:\s|$)/);
         expect(kopf, 'header.artikel-kopf').toHaveLength(1);
@@ -381,7 +396,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     baseURL,
   }) => {
     const site = siteAdresse(crawl);
-    const mitTitelbild = new Set(ARTIKEL.filter((a) => a.titelbild).map((a) => `blog/${a.id}/`));
+    const mitTitelbild = new Set(ARTIKEL.filter((a) => a.titelbild).map((a) => a.pfad));
     const funde: string[] = [];
     for (const seite of htmlSeiten(crawl)) {
       const html = seite.text ?? '';
@@ -428,8 +443,8 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     // of each image wait for the next one
     expect(ARTIKEL.length, 'Artikel').toBeGreaterThan(0);
     for (const a of ARTIKEL) {
-      await test.step(a.id, async () => {
-        const seite = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === `blog/${a.id}/`);
+      await test.step(a.pfad, async () => {
+        const seite = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === a.pfad);
         const prosa = elemente(seite?.text ?? '', 'div', /^prose$/);
         expect(prosa, 'div.prose').toHaveLength(1);
         const imgs = tags(prosa[0].inhalt, ['img']).map((t) => t.attr);
@@ -457,8 +472,8 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         });
 
         // the Markdown version: the same images, each an absolute link to a built image file
-        const md = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === `blog/${a.id}.md`);
-        expect(md?.status, `blog/${a.id}.md`).toBe(200);
+        const md = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === a.md);
+        expect(md?.status, a.md).toBe(200);
         const links = [...(md!.text ?? '').matchAll(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)/g)].map((m) => ({
           alt: m[1],
           url: m[2],
@@ -676,13 +691,10 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       const namen = tags(ohneKopf(seite.text ?? ''), ['img']).map((t) => quellname(t.attr.src ?? ''));
       fotos.set(ohneBasisPfad(seite.url, baseURL!), namen);
     }
-    const zielgruppen = [...fotos.keys()].filter((p) => /^blog\/zielgruppe\/[^/]+\/$/.test(p));
-    expect(zielgruppen, 'Zielgruppenseiten mit Foto im Crawl').toEqual(
-      expect.arrayContaining(ZIELGRUPPEN_MIT_FOTO.map((z) => `blog/zielgruppe/${z}/`)),
-    );
-    expect(zielgruppen.filter((p) => fotos.get(p)!.length > 0).sort(), 'Zielgruppenseiten mit Foto').toEqual(
-      ZIELGRUPPEN_MIT_FOTO.map((z) => `blog/zielgruppe/${z}/`),
-    );
+    const zielgruppen = [...fotos.keys()].filter((p) => ZIELGRUPPENSEITE.test(p));
+    const mitFoto = [...ZIELGRUPPEN_MIT_FOTO.map((z) => `blog/zielgruppe/${z}/`), ...ZIELGRUPPEN_MIT_FOTO_EN].sort();
+    expect(zielgruppen, 'Zielgruppenseiten mit Foto im Crawl').toEqual(expect.arrayContaining(mitFoto));
+    expect(zielgruppen.filter((p) => fotos.get(p)!.length > 0).sort(), 'Zielgruppenseiten mit Foto').toEqual(mitFoto);
     const verteilung = Object.fromEntries(Object.keys(VERTEILUNG).map((p) => [p, fotos.get(p)]));
     expect(verteilung, 'Fotos je Seite').toEqual(VERTEILUNG);
     expect(fotos.get(STARTSEITEN.de), 'Fotos auf der deutschen Startseite').toEqual([]);
@@ -694,12 +706,14 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     baseURL,
   }) => {
     const alts = htmlSeiten(crawl)
-      .filter((seite) => /^blog\/zielgruppe\/[^/]+\/$/.test(ohneBasisPfad(seite.url, baseURL!)))
+      .filter((seite) => ZIELGRUPPENSEITE.test(ohneBasisPfad(seite.url, baseURL!)))
       .flatMap((seite) =>
         tags(ohneKopf(seite.text ?? ''), ['img']).map((t) => `${ohneBasisPfad(seite.url, baseURL!)}: ${t.attr.alt}`),
       );
-    expect(alts, 'Fotos der Zielgruppenseiten').toHaveLength(ZIELGRUPPEN_MIT_FOTO.length);
-    expect(alts.filter((a) => /tarp|kamin/i.test(a.split(': ').slice(1).join(': ')))).toEqual([]);
+    expect(alts, 'Fotos der Zielgruppenseiten').toHaveLength(
+      ZIELGRUPPEN_MIT_FOTO.length + ZIELGRUPPEN_MIT_FOTO_EN.length,
+    );
+    expect(alts.filter((a) => /tarp|kamin|fireplace/i.test(a.split(': ').slice(1).join(': ')))).toEqual([]);
   });
 
   test('every photo of src/assets/bilder is on the site; the alt texts of the seven photos of the order name no ferro rod', async ({
@@ -946,7 +960,7 @@ const ARTIKEL_IM_BROWSER =
  * adds only the English header, the same logo with another name, so it runs in one (EIN_PROJEKT).
  */
 const IM_BROWSER: { ziel: string; details: { tag?: string } }[] = [
-  ...(ARTIKEL_IM_BROWSER ? [{ ziel: `blog/${ARTIKEL_IM_BROWSER.id}/`, details: {} }] : []),
+  ...(ARTIKEL_IM_BROWSER ? [{ ziel: ARTIKEL_IM_BROWSER.pfad, details: {} }] : []),
   { ziel: STARTSEITEN.en, details: EIN_PROJEKT.en },
 ];
 

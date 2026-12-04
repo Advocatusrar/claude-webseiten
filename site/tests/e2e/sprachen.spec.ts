@@ -8,15 +8,22 @@
 // src/lib/url.ts needs import.meta.env), so a page that gets its English path there is covered by
 // every test here without changing them. The test derives the pairs from the raw table itself
 // (both languages present, a page and not a section with "#") instead of calling seitenpaar(),
-// which is under test (tests/unit/sprache.test.ts). The language of a page follows from its path
-// (spracheAusPfad in hilfen.ts, the rule of the spec).
+// which is under test (tests/unit/sprache.test.ts). Articles and target group pages are not in
+// SEITEN: their pairs come from the source files of the content collections (artikelquellen.ts: an
+// English article names its German original, a target group pairs once an English article names it),
+// not from src/lib/artikelpaare.ts, which is under test (tests/unit/artikelpaare.test.ts). So a new
+// English article is covered here as soon as it is published. The language of a page follows from
+// its path (spracheAusPfad in hilfen.ts, the rule of the spec).
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { createViteServer } from 'vitest/node';
 import type * as SpracheModul from '../../src/lib/sprache';
+import { artikelPfad, markdownPfad, paareAusSammlungen, veroeffentlichte } from './artikelquellen';
 import { htmlSeiten, pfad, test as crawlTest, type Abruf } from './crawl';
 import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
 import { htmlTextstellen, markdownText } from './ich-form';
+import { EIN_PROJEKT } from './projekte';
 import { DEUTSCHES_DATUM, datumErwartet, deutscheStellen, istNoindex, nichtBritischeDaten, tags } from './sprachen';
 
 type Seiten = (typeof SpracheModul)['SEITEN'];
@@ -56,11 +63,17 @@ const test = crawlTest.extend<object, { seiten: Seiten }>({
   seiten: [async ({}, use) => use(await seitenLaden()), { scope: 'worker' }],
 });
 
-/** Pages published in both languages: both paths present, a page or file, not a section with "#". */
+/**
+ * Pages published in both languages: the named pages of SEITEN with both paths present, a page or file, not a section
+ * with "#"; and the articles and target group pages of the content collections.
+ */
 function seitenpaare(seiten: Seiten): Paar[] {
-  return Object.values(seiten).flatMap((e) =>
-    e.en !== undefined && !e.de.includes('#') && !e.en.includes('#') ? [{ de: e.de, en: e.en }] : [],
-  );
+  return [
+    ...Object.values(seiten).flatMap((e) =>
+      e.en !== undefined && !e.de.includes('#') && !e.en.includes('#') ? [{ de: e.de, en: e.en }] : [],
+    ),
+    ...paareAusSammlungen(),
+  ];
 }
 
 const paarVon = (paare: Paar[], relativ: string) => paare.find((p) => p.de === relativ || p.en === relativ);
@@ -481,9 +494,12 @@ test.describe('Sprachen', () => {
     baseURL,
     seiten,
   }) => {
-    const veroeffentlicht = new Set(
-      Object.values(seiten).flatMap((e) => (e.en === undefined ? [] : [e.en.replace(/#.*$/, '')])),
-    );
+    // named pages, English articles with their Markdown versions and English target group pages
+    const veroeffentlicht = new Set([
+      ...Object.values(seiten).flatMap((e) => (e.en === undefined ? [] : [e.en.replace(/#.*$/, '')])),
+      ...paareAusSammlungen().map((p) => p.en),
+      ...veroeffentlichte('en').flatMap((a) => markdownPfad(a) ?? []),
+    ]);
     const funde: string[] = [];
     let hinweise = 0;
     for (const seite of seitenIn('en', htmlSeiten(crawl), baseURL!)) {
@@ -520,6 +536,73 @@ test.describe('Sprachen', () => {
         funde.push(`${pfad(seite.url)}: „${COMING_SOON}“ auf einer deutschen Seite`);
     expect(funde).toEqual([]);
   });
+
+  // Links in the text of an English article to other English articles and target group pages, read from its Markdown
+  // source: a link once the target is published in English (artikelquellen.ts), plain text "text (coming soon)" before,
+  // on the page and in the Markdown version. Reads the HTML of the crawl and loads no page, so it runs in one project.
+  test(
+    'links in English articles to English articles and target groups are links once published, "(coming soon)" before, also in the Markdown version',
+    EIN_PROJEKT.en,
+    async ({ crawl, baseURL }) => {
+      const artikel = veroeffentlichte('en');
+      test.skip(artikel.length === 0, 'Noch kein englischer Artikel veröffentlicht.');
+      const vorhanden = new Set(paareAusSammlungen().map((p) => p.en));
+      const ZIEL = /^en\/blog\/(?:audience\/)?[^/]+\/$/;
+      const entitaeten = (t: string) =>
+        t
+          .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
+          .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
+          .replace(/&quot;/g, '"')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&amp;/g, '&');
+      const nurText = (html: string) =>
+        entitaeten(html.replace(/<[^>]*>/g, ''))
+          .replace(/\s+/g, ' ')
+          .trim();
+      const anzahl = { link: 0, folgt: 0 };
+      const funde: string[] = [];
+      for (const a of artikel) {
+        const seitenpfad = artikelPfad(a);
+        const html = crawl.abrufe.find((x) => ohneBasisPfad(x.url, baseURL!) === seitenpfad)?.text ?? '';
+        const prosa = html.slice(html.search(/<div class="prose">/), html.search(/<section class="quellen"/));
+        expect(prosa.length, `/${seitenpfad}: Artikeltext`).toBeGreaterThan(0);
+        const anker = [...prosa.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inhalt]) => ({
+          ziel: ohneBasisPfad(
+            new URL(tags(`<a${attrs}>`, 'a')[0].href ?? '', absolut(seitenpfad, baseURL!)).href,
+            baseURL!,
+          ),
+          text: nurText(inhalt),
+        }));
+        const md = markdownPfad(a);
+        const mdText = md ? (crawl.abrufe.find((x) => ohneBasisPfad(x.url, baseURL!) === md)?.text ?? '') : undefined;
+        const rumpf = readFileSync(a.url, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+        for (const [, text, ziel] of rumpf.matchAll(/(?<!!)\[([^\]]+)\]\(\s*<?(\.\.?\/[^)\s>]*)>?\s*\)/g)) {
+          const relativ = ohneBasisPfad(new URL(ziel, absolut(seitenpfad, baseURL!)).href, baseURL!);
+          if (!ZIEL.test(relativ)) continue;
+          const wo = `/${seitenpfad}: „${text}“ → /${relativ}`;
+          const alsLink = anker.filter((l) => l.text === text);
+          if (vorhanden.has(relativ)) {
+            anzahl.link += 1;
+            if (!alsLink.some((l) => l.ziel === relativ)) funde.push(`${wo}: kein Link auf der Seite`);
+            if (mdText !== undefined && !mdText.includes(`[${text}](`)) funde.push(`${wo}: kein Link in ${md}`);
+          } else {
+            anzahl.folgt += 1;
+            if (alsLink.length > 0) funde.push(`${wo}: Link auf eine nicht veröffentlichte Seite`);
+            if (!nurText(prosa).includes(`${text} ${COMING_SOON}`))
+              funde.push(`${wo}: ohne „${COMING_SOON}“ auf der Seite`);
+            if (mdText !== undefined) {
+              if (!mdText.includes(`${text} ${COMING_SOON}`)) funde.push(`${wo}: ohne „${COMING_SOON}“ in ${md}`);
+              if (mdText.includes(`[${text}](`)) funde.push(`${wo}: Link in ${md}`);
+            }
+          }
+        }
+      }
+      expect(funde).toEqual([]);
+      // the first English article links two English articles that are not translated yet (ce6f1c2)
+      expect(anzahl.link + anzahl.folgt, 'Links auf englische Artikel und Zielgruppen im Quelltext').toBeGreaterThan(0);
+    },
+  );
 
   // Links in the current English texts to pages that are translated (privacy) or not yet (contact,
   // comparison, calculators). The expectation follows SEITEN: once the target gets its English path
@@ -678,7 +761,7 @@ test.describe('Sprachen', () => {
     // every English page in the sitemap is a published translation (spec items 8 and 10)
     expect(
       englisch.filter((p) => !paarVon(paare, p)),
-      'englische Seiten ohne deutsches Original in SEITEN',
+      'englische Seiten ohne deutsches Original (SEITEN, Artikel, Zielgruppen)',
     ).toEqual([]);
   });
 

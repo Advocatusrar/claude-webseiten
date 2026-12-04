@@ -8,14 +8,19 @@
 // Which groups are empty is read from the article sources (src/content/blog), not hard-wired:
 // publishing or withdrawing an article changes which group is empty, not the expected behaviour.
 // The test "the article sources match the sitemap" guards that reading.
+// English (site/CLAUDE.md, "Englische Fassung"): /en/blog/audience/<id-en>/ exists exactly for the groups with at
+// least one published English article (src/content/blog-en, read by artikelquellen.ts), is indexable, in the sitemap,
+// names the group in English and lists exactly its published English articles; for the other groups the address
+// answers 404. Those checks run in one project (EIN_PROJEKT.en).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIResponse, type Page, type Response } from '@playwright/test';
 import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
+import { veroeffentlichte, quellartikel, zielgruppenPfad, zielgruppenVon } from './artikelquellen';
 import { seitenAusSitemap } from './hilfen';
-import { SCHMAL_GROSS } from './projekte';
+import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
 import { laden, ZIELGRUPPE_KOPF } from './schriftgroesse';
 
 /** All target groups with their display names, as ordered (id = last segment of /blog/zielgruppe/<id>/). */
@@ -40,8 +45,22 @@ const ALLGEMEIN_ANFANG = 'Für diese Zielgruppe gibt es noch keine Artikel.';
 /** Manufacturers: contents follow with the first test results (wording may vary slightly). */
 const HERSTELLER_LEER = /Inhalte\b[^.]*\bfolgen\b[^.]*\bersten Testergebnissen\b/;
 
-/** Path of an article page; target group pages are not articles. */
-const ARTIKEL = /\/blog\/(?!zielgruppe\/)([^/]+)\/$/;
+/** English names of the groups (docs/glossar.md), written out. */
+const ZIELGRUPPEN_EN: Record<Id, string> = {
+  einsteiger: 'Beginners',
+  outdoor: 'Outdoor',
+  bushcraft: 'Bushcraft',
+  selbstversorger: 'Smallholders',
+  survival: 'Survival',
+  'eltern-kinder': 'Parents and children',
+  linkshaender: 'Left-handers',
+  hersteller: 'Manufacturers',
+};
+
+/** Path of a German article page; target group pages and English articles are not German articles. */
+const ARTIKEL = /(?<!\/en)\/blog\/(?!zielgruppe\/)([^/]+)\/$/;
+/** Path of an English article page; the target group pages under en/blog/audience/ are not articles. */
+const ARTIKEL_EN = /\/en\/blog\/(?!audience\/)([^/]+)\/$/;
 const ZIELGRUPPE = /\/blog\/zielgruppe\/([^/]+)\/$/;
 const seite = (id: Id) => `blog/zielgruppe/${id}/`;
 
@@ -116,6 +135,8 @@ function artikelQuellen(): Quelle[] {
 }
 
 const QUELLEN = artikelQuellen();
+/** English articles (src/content/blog-en), drafts included. */
+const QUELLEN_EN = quellartikel('en');
 const VEROEFFENTLICHT = QUELLEN.filter((q) => !q.draft);
 const artikelFuer = (id: Id) =>
   VEROEFFENTLICHT.filter((q) => q.zielgruppen.includes(id))
@@ -135,10 +156,19 @@ async function hatNoindex(page: Page, antwort: Response | APIResponse | null): P
   return meta.some((c) => /noindex/i.test(c)) || /noindex/i.test(antwort?.headers()['x-robots-tag'] ?? '');
 }
 
-/** Slugs of the articles linked in the main content, sorted, each once. */
-async function verlinkteArtikel(page: Page): Promise<string[]> {
+/**
+ * Slugs of the articles of `sprache` linked in the main content, sorted, each once; an article of the other language
+ * appears with its language in front ("en/slug", "de/slug"), so it fails any expectation.
+ */
+async function verlinkteArtikel(page: Page, sprache: 'de' | 'en' = 'de'): Promise<string[]> {
   const hrefs = await page.locator('main a[href]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-  const slugs = hrefs.map((h) => new URL(h).pathname.match(ARTIKEL)?.[1]).filter((s): s is string => !!s);
+  const slugs = hrefs.flatMap((h) => {
+    const pfad = new URL(h).pathname;
+    const en = pfad.match(ARTIKEL_EN)?.[1];
+    if (en) return [sprache === 'en' ? en : `en/${en}`];
+    const de = pfad.match(ARTIKEL)?.[1];
+    return de ? [sprache === 'de' ? de : `de/${de}`] : [];
+  });
   return [...new Set(slugs)].sort();
 }
 
@@ -159,6 +189,18 @@ test.describe('Zielgruppen', () => {
     const artikelImSitemap = sitemap.map((p) => p.match(ARTIKEL)?.[1]).filter((s): s is string => !!s);
     expect(artikelImSitemap.sort(), 'veröffentlichte Artikel (Quellen ohne draft: true)').toEqual(
       VEROEFFENTLICHT.map((q) => q.slug).sort(),
+    );
+    // English articles: valid target groups, and the published ones are the English articles in the sitemap
+    for (const q of QUELLEN_EN)
+      expect(
+        zielgruppenVon(q).filter((z) => !istId(z)),
+        `src/content/blog-en/${q.datei}: unbekannte oder fehlende Zielgruppe`,
+      ).toEqual([]);
+    const englischImSitemap = sitemap.map((p) => p.match(ARTIKEL_EN)?.[1]).filter((s): s is string => !!s);
+    expect(englischImSitemap.sort(), 'veröffentlichte englische Artikel').toEqual(
+      QUELLEN_EN.filter((q) => !q.entwurf)
+        .map((q) => q.id)
+        .sort(),
     );
   });
 
@@ -298,6 +340,44 @@ test.describe('Zielgruppen', () => {
         for (const entwurf of entwuerfeFuer(id)) {
           await expect(page.locator('main'), `${id}: Entwurf ${entwurf.datei}`).not.toContainText(entwurf.titel);
         }
+      });
+    }
+  });
+});
+
+test.describe('English target groups', EIN_PROJEKT.en, () => {
+  const englisch = veroeffentlichte('en');
+  const englischFuer = (id: Id) =>
+    englisch
+      .filter((a) => zielgruppenVon(a).includes(id))
+      .map((a) => a.id)
+      .sort();
+
+  test('an English target group page exists exactly for the groups with a published English article: indexable, in the sitemap, the English name in the h1, exactly its English articles; the others answer 404', async ({
+    page,
+    request,
+  }) => {
+    const mit = IDS.filter((id) => englischFuer(id).length > 0);
+    test.skip(mit.length === 0, 'Noch kein englischer Artikel veröffentlicht.');
+    const sitemap = await seitenAusSitemap(request);
+    const inSitemapEn = (id: Id) => sitemap.some((p) => p.endsWith(`/${zielgruppenPfad(id, 'en')}`));
+    for (const id of IDS) {
+      await test.step(id, async () => {
+        const pfad = zielgruppenPfad(id, 'en');
+        if (!mit.includes(id)) {
+          expect((await request.get(pfad, { maxRedirects: 0 })).status(), `/${pfad}`).toBe(404);
+          expect(inSitemapEn(id), `/${pfad} in der Sitemap`).toBe(false);
+          return;
+        }
+        const antwort = await page.goto(pfad);
+        expect(antwort?.status(), pfad).toBe(200);
+        expect(await hatNoindex(page, antwort), `${pfad}: noindex`).toBe(false);
+        expect(inSitemapEn(id), `/${pfad} in der Sitemap`).toBe(true);
+        await expect(page.locator('h1')).toHaveCount(1);
+        await expect(page.locator('h1')).toContainText(ZIELGRUPPEN_EN[id]);
+        expect(await verlinkteArtikel(page, 'en'), `${pfad}: verlinkte Artikel`).toEqual(englischFuer(id));
+        for (const entwurf of QUELLEN_EN.filter((q) => q.entwurf && zielgruppenVon(q).includes(id)))
+          await expect(page.locator('main')).not.toContainText(String(entwurf.daten.title ?? entwurf.id));
       });
     }
   });

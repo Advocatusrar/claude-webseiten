@@ -1,5 +1,5 @@
 // Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
-// navigation in their order (Basecamp, comparison, calculators, blog, about me, contact; English without blog), which
+// navigation in their order (Basecamp, comparison, calculators, blog, about me, contact; in both languages), which
 // of them is marked current (never the calculators: an anchor on the comparison page, not a page of its own), the menu
 // button for small screens with the navigation it controls, the language switcher behind the navigation, the script in
 // <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me.
@@ -38,6 +38,7 @@ const NAVIGATION: Record<Sprache, [string, string][]> = {
     ['Basecamp', 'en/'],
     ['Comparison', 'en/comparison/'],
     ['Calculators', 'en/comparison/#calculators'],
+    ['Blog', 'en/blog/'],
     ['About me', 'en/about/'],
     ['Contact', 'en/contact/'],
   ],
@@ -97,6 +98,9 @@ describe('main navigation', () => {
     ['impressum/', 'de', undefined, undefined],
     ['en/', 'en', 'Basecamp', 'page'],
     ['en/comparison/', 'en', 'Comparison', 'page'],
+    ['en/blog/', 'en', 'Blog', 'page'],
+    ['en/blog/how-to-use-a-ferro-rod/', 'en', 'Blog', 'true'],
+    ['en/blog/audience/beginners/', 'en', 'Blog', 'true'],
     ['en/about/', 'en', 'About me', 'page'],
     ['en/contact/', 'en', 'Contact', 'page'],
     ['en/privacy/', 'en', undefined, undefined],

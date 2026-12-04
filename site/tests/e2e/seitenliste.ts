@@ -3,7 +3,9 @@
 // and with --list it starts no server at all, and the CI tests the image without a dist/ folder; so the list cannot
 // come from the sitemap or the crawler (crawl.ts) and is derived from src/ instead: every page of src/pages, the
 // published articles of src/content/blog for blog/[...slug].astro, the target groups of src/lib/labels.ts for
-// blog/zielgruppe/[zielgruppe].astro, and the 404 page under an unknown path. A route this file does not know stops
+// blog/zielgruppe/[zielgruppe].astro, the published English articles of src/content/blog-en for en/blog/[...slug].astro,
+// the target groups with at least one of them for en/blog/audience/[audience].astro (artikelquellen.ts), and the 404
+// page under an unknown path. A route this file does not know stops
 // the loading with an error; schriftgroesse-alle-seiten.spec.ts checks against the crawler that the list holds exactly
 // the HTML pages the site delivers, with their status. Nothing is written out, so a new article or page is in the list
 // as soon as it is in src/.
@@ -18,8 +20,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
 import { ZIELGRUPPEN_IDS } from '../../src/lib/labels';
+import { artikelPfad, quellartikel, zielgruppenMitEnglischerSeite, zielgruppenPfad } from './artikelquellen';
 import { UNBEKANNT } from './crawl';
 import { spracheAusPfad, type Sprache } from './hilfen';
 
@@ -34,7 +36,6 @@ export type Listenseite = {
 };
 
 const SEITEN_ORDNER = new URL('../../src/pages/', import.meta.url);
-const BLOG_ORDNER = new URL('../../src/content/blog/', import.meta.url);
 
 /** Files below a folder, as paths relative to it with forward slashes, sorted. */
 function dateien(ordner: URL): string[] {
@@ -52,22 +53,19 @@ function teile(text: string): { kopf: string | undefined; rumpf: string } {
 }
 
 /**
- * Ids of the published articles with their files, as the content collection gives them (src/content.config.ts: every
- * .md file whose name does not start with "_", the path without extension) and blog/[...slug].astro builds them (no
- * draft as entwurf.mjs decides it, the one definition the blog collection, vite-bilder.mjs and check-site follow, so
- * "draft": true, draft : true and draft: True are drafts here as well).
+ * The published articles of a language with their files, as the content collection gives them (src/content.config.ts:
+ * every .md file whose name does not start with "_", the path without extension) and blog/[...slug].astro or
+ * en/blog/[...slug].astro build them (no draft as entwurf.mjs decides it, the one definition the collections,
+ * vite-bilder.mjs and check-site follow, so "draft": true, draft : true and draft: True are drafts here as well).
  */
-function artikel(): { id: string; datei: URL }[] {
-  return dateien(BLOG_ORDNER)
-    .filter((p) => p.endsWith('.md') && !p.split('/').at(-1)!.startsWith('_'))
-    .filter((p) => {
-      const frontmatter = frontmatterVon(readFileSync(new URL(p, BLOG_ORDNER), 'utf8'));
-      if (frontmatter !== null && Object.keys(frontmatter).length === 0) {
-        throw new Error(`src/content/blog/${p}: no frontmatter`);
-      }
-      return !istEntwurf(frontmatter);
+function artikel(sprache: Sprache): { pfad: string; datei: URL }[] {
+  return quellartikel(sprache)
+    .filter((a) => {
+      if (a.lesbar && Object.keys(a.daten).length === 0)
+        throw new Error(`src/content/${sprache === 'en' ? 'blog-en' : 'blog'}/${a.datei}: no frontmatter`);
+      return !a.entwurf;
     })
-    .map((p) => ({ id: p.replace(/\.md$/, '').toLowerCase(), datei: new URL(p, BLOG_ORDNER) }));
+    .map((a) => ({ pfad: artikelPfad(a), datei: a.url }));
 }
 
 /** A page of a dynamic route, with the file its content comes from, if it has one of its own. */
@@ -75,8 +73,11 @@ type Dynamisch = { pfad: string; inhalt?: URL };
 
 /** The pages of each dynamic route. A route not listed here stops the loading. */
 const DYNAMISCH: Record<string, () => Dynamisch[]> = {
-  'blog/[...slug].astro': () => artikel().map(({ id, datei }) => ({ pfad: `blog/${id}/`, inhalt: datei })),
+  'blog/[...slug].astro': () => artikel('de').map(({ pfad, datei }) => ({ pfad, inhalt: datei })),
   'blog/zielgruppe/[zielgruppe].astro': () => ZIELGRUPPEN_IDS.map((z) => ({ pfad: `blog/zielgruppe/${z}/` })),
+  'en/blog/[...slug].astro': () => artikel('en').map(({ pfad, datei }) => ({ pfad, inhalt: datei })),
+  'en/blog/audience/[audience].astro': () =>
+    zielgruppenMitEnglischerSeite().map((z) => ({ pfad: zielgruppenPfad(z, 'en') })),
 };
 
 /** Imports of local files ("./", "../"), whatever is imported from them. */

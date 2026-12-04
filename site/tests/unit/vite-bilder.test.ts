@@ -13,6 +13,9 @@
 //   imports of bilder.ts and paths outside src/assets/bilder stay as they are, and so does `astro dev`, where drafts keep
 //   their images for the preview. The import paths are those of a real build (glob: ../assets/bilder/x.svg from
 //   src/lib/bilder.ts; article: ../../assets/bilder/x.svg from src/content/blog/x.md, 3 December 2026).
+// - English articles (src/content/blog-en, 4 December 2026) count the same way: the images of published English
+//   articles stay (also through the glob, when no German article uses them), those of English drafts do not, and an
+//   English draft that imports its own image gets the empty module.
 // That nothing of a draft reaches dist/_astro in the real build is checked by scripts/check-site.mjs (i) in `npm test`
 // (its rules: tests/unit/check-site-bilder.test.ts); that a published article keeps its images, by the build itself
 // (fotoAusArtikel stops it for a missing one) and tests/e2e/bilder.spec.ts.
@@ -28,15 +31,24 @@ afterAll(() => {
   for (const o of ORDNER) rmSync(o, { recursive: true, force: true });
 });
 
-/** A project root with the given files in src/content/blog (path relative to it -> content). */
-function projekt(artikel: Record<string, string>): string {
+/**
+ * A project root with the given files in src/content/blog (path relative to it -> content), and with `englisch` in
+ * src/content/blog-en (that folder only if given).
+ */
+function projekt(artikel: Record<string, string>, englisch?: Record<string, string>): string {
   const wurzel = mkdtempSync(join(tmpdir(), 'vite-bilder-'));
   ORDNER.push(wurzel);
-  const blog = join(wurzel, 'src', 'content', 'blog');
-  mkdirSync(blog, { recursive: true });
-  for (const [name, text] of Object.entries(artikel)) {
-    mkdirSync(dirname(join(blog, name)), { recursive: true });
-    writeFileSync(join(blog, name), text);
+  for (const [ordnername, dateien] of [
+    ['blog', artikel],
+    ['blog-en', englisch],
+  ] as const) {
+    if (dateien === undefined) continue;
+    const ordner = join(wurzel, 'src', 'content', ordnername);
+    mkdirSync(ordner, { recursive: true });
+    for (const [name, text] of Object.entries(dateien)) {
+      mkdirSync(dirname(join(ordner, name)), { recursive: true });
+      writeFileSync(join(ordner, name), text);
+    }
   }
   return wurzel;
 }
@@ -104,6 +116,31 @@ describe('bilderVeroeffentlichterArtikel', () => {
     });
     // an image a draft and a published article both use stays: the published article needs it
     expect(sortiert(bilderVeroeffentlichterArtikel(wurzel))).toEqual(['geteilt.svg']);
+  });
+
+  it('counts English articles (src/content/blog-en) the same way: published ones name their images, drafts and templates do not', () => {
+    const wurzel = projekt(
+      { 'deutsch.md': artikel([], '![De](../../assets/bilder/deutsch.svg)') },
+      {
+        'english.md': artikel(
+          ['original: deutsch', 'titelbild:', '  bild: ../../assets/bilder/english-titel.jpg', '  alt: A photo.'],
+          '![En](../../assets/bilder/english.svg)',
+        ),
+        'english-draft.md': artikel(['original: deutsch', 'draft: true'], '![Draft](../../assets/bilder/en-draft.svg)'),
+        'english-quoted-draft.md': artikel(['"draft": true'], '![Quoted](../../assets/bilder/en-quoted.svg)'),
+        '_vorlage.md': artikel([], '![Template](../../assets/bilder/en-template.svg)'),
+      },
+    );
+    expect(sortiert(bilderVeroeffentlichterArtikel(wurzel))).toEqual(
+      ['deutsch.svg', 'english-titel.jpg', 'english.svg'].sort(),
+    );
+    // a project with English articles only, and one without src/content/blog-en
+    expect(
+      sortiert(bilderVeroeffentlichterArtikel(projekt({}, { 'a.md': artikel([], '![A](../../assets/bilder/a.svg)') }))),
+    ).toEqual(['a.svg']);
+    expect(
+      sortiert(bilderVeroeffentlichterArtikel(projekt({ 'b.md': artikel([], '![B](../../assets/bilder/b.svg)') }))),
+    ).toEqual(['b.svg']);
   });
 
   it('a folder with only drafts and templates names no image', () => {
@@ -199,6 +236,40 @@ describe('nurVeroeffentlichteBilder (Vite plugin)', () => {
       ['../../assets/bilder/diagramm.svg?astroContentImageFlag=', VEROEFFENTLICHT_MD],
     ]) {
       expect(bau.aufloesen(quelle, importer), `${quelle} from ${importer}`).toBeNull();
+    }
+  });
+
+  it('in the build: English articles as German ones, the images of published ones stay, those of drafts get the empty module', async () => {
+    const englisch = projekt(
+      { 'deutsch.md': artikel([], 'Ein Absatz.') },
+      {
+        'english.md': artikel(['original: deutsch'], '![En](../../assets/bilder/english.svg)'),
+        'english-draft.md': artikel(['original: deutsch', 'draft: true'], '![Draft](../../assets/bilder/en-draft.svg)'),
+      },
+    );
+    const bau = eingerichtet(englisch, 'build');
+    const blogEn = (name: string) => join(englisch, 'src', 'content', 'blog-en', name);
+    const bilderTs = join(englisch, 'src', 'lib', 'bilder.ts');
+    // an image only a published English article uses stays, from the glob and from the article
+    for (const [quelle, importer] of [
+      ['../assets/bilder/english.svg', bilderTs],
+      ['../../assets/bilder/english.svg', blogEn('english.md')],
+      ['../../assets/bilder/english.svg?astroContentImageFlag=', blogEn('english.md')],
+    ]) {
+      expect(bau.aufloesen(quelle, importer), `${quelle} from ${importer}`).toBeNull();
+    }
+    // the image of an English draft: from the glob and from the draft itself, an empty module
+    for (const [quelle, importer] of [
+      ['../assets/bilder/en-draft.svg', bilderTs],
+      ['../../assets/bilder/en-draft.svg', blogEn('english-draft.md')],
+      ['../../../assets/bilder/en-draft.svg', blogEn('reihe/teil.md')],
+      ['../../assets/bilder/en-draft.svg', 'C:\\projekt\\site\\src\\content\\blog-en\\english-draft.md'], // Windows
+    ]) {
+      const id = bau.aufloesen(quelle, importer);
+      expect(typeof id === 'string' && id.startsWith('\0'), `${quelle} from ${importer}: ${JSON.stringify(id)}`).toBe(
+        true,
+      );
+      expect(await standardExport(bau.laden(id!)!), `default export for ${quelle}`).toBeFalsy();
     }
   });
 
