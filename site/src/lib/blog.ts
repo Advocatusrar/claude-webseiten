@@ -52,9 +52,20 @@ export function fuerZielgruppe<T extends ArtikelAlle>(artikel: T[], zielgruppe: 
   return artikel.filter((a) => a.data.zielgruppen.includes(zielgruppe));
 }
 
-/** Date shown as "Stand" and used as dateModified. */
+/**
+ * Date of the last change: the later of `updatedDate ?? stand` and `pubDate`. It is used as dateModified, as
+ * article:modified_time and as lastmod in the sitemap, so it is never earlier than datePublished (an English
+ * translation is published later than the check date it takes over from the German original). The page footer
+ * "Page last checked" does not use it: it stays `updatedDate ?? stand`.
+ */
 export function zuletztGeaendert(a: ArtikelAlle): Date {
-  return a.data.updatedDate ?? a.data.stand;
+  const geaendert = a.data.updatedDate ?? a.data.stand;
+  return geaendert.getTime() < a.data.pubDate.getTime() ? a.data.pubDate : geaendert;
+}
+
+/** True if the article was published after its last check or update; its meta line then ends with the publication date. */
+export function spaeterVeroeffentlicht(a: ArtikelAlle): boolean {
+  return a.data.pubDate.getTime() > (a.data.updatedDate ?? a.data.stand).getTime();
 }
 
 /**

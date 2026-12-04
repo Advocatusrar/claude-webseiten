@@ -17,6 +17,7 @@ import {
   artikelSeitenEn,
   hatMarkdownFassung,
   verwandteArtikel,
+  spaeterVeroeffentlicht,
   zuletztGeaendert,
   type ArtikelEn,
 } from '../../../lib/blog';
@@ -70,7 +71,7 @@ const jsonLd: Record<string, unknown>[] = [
     headline: data.title,
     description: data.description,
     datePublished: datumIso(data.pubDate),
-    dateModified: datumIso(data.updatedDate ?? data.stand),
+    dateModified: datumIso(zuletztGeaendert(eintrag)),
     author: autorLd(data.autor),
     publisher: organisation('en'),
     image: vorschau
@@ -102,7 +103,8 @@ jsonLd.push(breadcrumbLd(krumen));
   description={data.description}
   jsonLd={jsonLd}
   type="article"
-  stand={zuletztGeaendert(eintrag)}
+  stand={data.updatedDate ?? data.stand}
+  geaendert={zuletztGeaendert(eintrag)}
   veroeffentlicht={data.pubDate}
   noindex={entwurf}
   vorschaubild={vorschau}
@@ -124,6 +126,12 @@ jsonLd.push(breadcrumbLd(krumen));
             <>
               {' '}
               · {ui.aktualisiert}: <Datum datum={data.updatedDate} />
+            </>
+          )}
+          {spaeterVeroeffentlicht(eintrag) && (
+            <>
+              {' '}
+              · {ui.veroeffentlicht}: <Datum datum={data.pubDate} />
             </>
           )}
         </p>
