@@ -6,12 +6,14 @@
 // the target of a Markdown link such as [Doku](link), and what is no visible text (an attribute, a comment).
 // (j) For every JSON-LD object of @type BlogPosting, nested ones included (the blog list nests its posts in a Blog, a
 // page may use @graph), datePublished and, if present, dateModified must not be later than today in Europe/Berlin. A
-// date equal to today passes, a value that is no date is an error, both with and without CHECK_LIVE. Other types with
-// datePublished (a Review) are not checked, and a BlogPosting without dates (as the target group pages list their
-// articles) passes. CHECK_HEUTE=YYYY-MM-DD overrides today; a malformed value stops check-site with exit 1 before it
-// checks anything. Without CHECK_HEUTE today is the calendar date in Europe/Berlin, not the one in UTC (the CI runs in
-// UTC): those runs fix the clock of the check-site process with a preloaded module and TZ=UTC, just after and just before
-// midnight in Berlin, in winter (UTC+1) and in summer (UTC+2).
+// date equal to today passes, a value that is no date is an error, both with and without CHECK_LIVE. A date in the
+// future gets the advice of its field: for datePublished to set pubDate to the publication date, for dateModified that
+// updatedDate (or stand, if it is missing) must be the date of the revision or of the last fact check, never the
+// publication date. Other types with datePublished (a Review) are not checked, and a BlogPosting without dates (as the
+// target group pages list their articles) passes. CHECK_HEUTE=YYYY-MM-DD overrides today; a malformed value stops
+// check-site with exit 1 before it checks anything. Without CHECK_HEUTE today is the calendar date in Europe/Berlin,
+// not the one in UTC (the CI runs in UTC): those runs fix the clock of the check-site process with a preloaded module
+// and TZ=UTC, just after and just before midnight in Berlin, in winter (UTC+1) and in summer (UTC+2).
 // To stay fast, one dist/ holds all cases of (g) and (j) and is checked twice, without and with CHECK_LIVE=1; CHECK_HEUTE
 // lies in the past, so a check-site that ignored it would let the dates of "tomorrow" pass. check-site always checks the
 // dist/ next to its own directory, so it runs as a copy in a temporary project with a minimal synthetic dist/, as in
@@ -137,6 +139,20 @@ const hints = (run: Run) => run.stderr.split('\n').filter((line) => line.startsW
 const istPlatzhalter = (line: string) => line.includes(': Platzhalter ');
 /** An error of (j) without its advice: "… liegt in der Zukunft (heute …, Europe/Berlin)." */
 const ohneRat = (line: string) => line.replace(/(\(heute [^)]*\)\.) .*$/, '$1');
+/**
+ * The advice after an error of (j) on a date in the future, one per field: the publication date belongs only in pubDate;
+ * the date of a change is that of the revision or of the last fact check, never the publication date.
+ */
+const RAT = {
+  datePublished: 'Setze pubDate auf das Veröffentlichungsdatum (Entwürfe behalten 2099-12-31 nur mit draft: true).',
+  dateModified:
+    'updatedDate (oder, falls es fehlt, stand) muss das Datum der Überarbeitung oder der letzten Faktenprüfung sein, ' +
+    'kein Datum in der Zukunft.',
+};
+/** The field of an error of (j) on a date in the future, or undefined for any other line. */
+const zukunftsfeld = (line: string) =>
+  / BlogPosting: (datePublished|dateModified) \S+ liegt in der Zukunft /.exec(line)?.[1] as
+    keyof typeof RAT | undefined;
 
 // --- (g) link placeholders -------------------------------------------------------------------------------------------
 
@@ -343,6 +359,32 @@ describe('check-site (g) link placeholders and (j) publication dates in the futu
           .sort(),
         describeRun(run),
       ).toEqual(ZUKUNFT_FEHLER);
+    }
+  });
+
+  it('(j) gives each field its own advice: pubDate for datePublished, updatedDate or stand for dateModified, never the publication date', () => {
+    // the errors on future dates of ZUKUNFT_FEHLER, each with the advice for its field
+    const erwartet = ZUKUNFT_FEHLER.flatMap((line) => {
+      const feld = zukunftsfeld(line);
+      return feld === undefined ? [] : [`${line} ${RAT[feld]}`];
+    }).sort();
+    expect(erwartet.map(zukunftsfeld).sort(), 'ZUKUNFT_FEHLER holds both fields').toEqual([
+      'dateModified',
+      'dateModified',
+      'datePublished',
+      'datePublished',
+      'datePublished',
+    ]);
+    for (const run of [lokal, live]) {
+      const zeilen = errors(run).filter((line) => zukunftsfeld(line) !== undefined);
+      expect(zeilen.sort(), describeRun(run)).toEqual(erwartet);
+      // whatever the wording: the advice on a change never sends the author to the publication date or to pubDate
+      for (const line of zeilen.filter((l) => zukunftsfeld(l) === 'dateModified')) {
+        const rat = line.slice(ohneRat(line).length);
+        expect(rat, line).toMatch(/\bupdatedDate\b/);
+        expect(rat, line).toMatch(/\bstand\b/);
+        expect(rat, line).not.toMatch(/Veröffentlichungsdatum|\bpubDate\b/);
+      }
     }
   });
 
