@@ -16,7 +16,7 @@ The controller responsible for data processing on this website is:
 Andreas Bauer\
 Langer Weinberg 6\
 97246 Eibelstadt\
-Email: bauer-andreas@posteo.de
+Email: funkenundstahl@posteo.de
 
 ## Hosting
 
@@ -83,11 +83,11 @@ Insofar as I process personal data about you, under Articles 15 to 21 GDPR and s
 - data portability,
 - the right to object to the processing (see below).
 
-To do so, send me an email at bauer-andreas@posteo.de. You can find the text of the GDPR on [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
+To do so, send me an email at funkenundstahl@posteo.de. You can find the text of the GDPR on [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
 
 ### Right to object under Art. 21 GDPR
 
-If I process data on the basis of a legitimate interest, you can object to the processing at any time on grounds relating to your particular situation. An informal email to bauer-andreas@posteo.de is sufficient.
+If I process data on the basis of a legitimate interest, you can object to the processing at any time on grounds relating to your particular situation. An informal email to funkenundstahl@posteo.de is sufficient.
 
 ### Right to lodge a complaint under Art. 77 GDPR
 

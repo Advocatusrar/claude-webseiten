@@ -11,7 +11,7 @@ export const SITE = {
     name: 'Andreas Bauer',
     strasse: 'Langer Weinberg 6',
     ort: '97246 Eibelstadt',
-    email: 'bauer-andreas@posteo.de',
+    email: 'funkenundstahl@posteo.de',
   },
 } as const;
 
