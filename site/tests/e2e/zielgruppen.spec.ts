@@ -10,8 +10,9 @@
 // The test "the article sources match the sitemap" guards that reading.
 // English (site/CLAUDE.md, "Englische Fassung"): /en/blog/audience/<id-en>/ exists exactly for the groups with at
 // least one published English article (src/content/blog-en, read by artikelquellen.ts), is indexable, in the sitemap,
-// names the group in English and lists exactly its published English articles; for the other groups the address
-// answers 404. Those checks run in one project (EIN_PROJEKT.en).
+// names the group in English (title in sentence case with the name lowercased, h1 and breadcrumb capitalised) and lists
+// exactly its published English articles; for the other groups the address answers 404. Those checks run in one
+// project (EIN_PROJEKT.en).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -373,8 +374,18 @@ test.describe('English target groups', EIN_PROJEKT.en, () => {
         expect(antwort?.status(), pfad).toBe(200);
         expect(await hatNoindex(page, antwort), `${pfad}: noindex`).toBe(false);
         expect(inSitemapEn(id), `/${pfad} in der Sitemap`).toBe(true);
+        // Title in British sentence case, the group name lowercased; h1 and breadcrumb keep the capitalised name
+        // (toContainText and toHaveText compare case-sensitively).
+        const name = ZIELGRUPPEN_EN[id];
+        await expect(page, `${pfad}: title`).toHaveTitle(
+          `Ferro rods and strikers for ${name.toLowerCase()} | Sparks & Steel`,
+        );
         await expect(page.locator('h1')).toHaveCount(1);
-        await expect(page.locator('h1')).toContainText(ZIELGRUPPEN_EN[id]);
+        await expect(page.locator('h1'), `${pfad}: h1`).toContainText(name);
+        await expect(
+          page.getByRole('navigation', { name: 'Breadcrumb', exact: true }).locator('li[aria-current="page"]'),
+          `${pfad}: breadcrumb`,
+        ).toHaveText(name);
         expect(await verlinkteArtikel(page, 'en'), `${pfad}: verlinkte Artikel`).toEqual(englischFuer(id));
         for (const entwurf of QUELLEN_EN.filter((q) => q.entwurf && zielgruppenVon(q).includes(id)))
           await expect(page.locator('main')).not.toContainText(String(entwurf.daten.title ?? entwurf.id));
