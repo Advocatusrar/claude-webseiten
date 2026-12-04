@@ -17,29 +17,40 @@ quellen:
   - titel: "Spektrum.de, Lexikon der Geographie: Feuerstein"
     url: "https://www.spektrum.de/lexikon/geographie/feuerstein/2459"
     abgerufen: 2026-10-22
-  - titel: "Treibacher Industrie AG: Original auermetall flints (Herstellerseite)"
+  - titel: "Treibacher Industrie AG: Original auermetall flints"
+    hinweis: "Herstellerseite"
     url: "https://treibacher.com/en/products/original-auermetall-flints/"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "US-Patent 4,089,706: Method of producing flint"
     url: "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4089706"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "Royal Society of Chemistry, Periodic Table: Cerium"
     url: "https://periodic-table.rsc.org/element/58/cerium"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "US-Patent 10,557,696: Self-glowing materials and tracer ammunition"
     url: "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10557696"
+    sprache: en
     abgerufen: 2026-10-22
-  - titel: "Human Kinetics: How to start a fire using flint and steel (Auszug aus Randy Gerke: Outdoor Survival Guide)"
+  - titel: "Human Kinetics: How to start a fire using flint and steel"
+    hinweis: "Auszug aus Randy Gerke: Outdoor Survival Guide"
     url: "https://canada.humankinetics.com/blogs/excerpt/how-to-start-a-fire-using-flint-and-steel"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "GearJunkie: Tutorial: Magnesium Fire-Starter"
     url: "https://gearjunkie.com/camping/magnesium-ferrocerium-fire-starter"
+    sprache: en
     abgerufen: 2026-10-22
-  - titel: "Memmel et al.: Customizing the Appearance of Sparks with Binary Metal Alloys, ACS Omega 2022 (frei zugänglich als PMC9386707)"
+  - titel: "Memmel et al.: Customizing the Appearance of Sparks with Binary Metal Alloys, ACS Omega 2022"
+    hinweis: "frei zugänglich als PMC9386707"
     url: "https://pubs.acs.org/doi/10.1021/acsomega.2c03081"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "Gun Digest, John D. McCann: Demystified: Ferrocerium and Mischmetal Fire Starter Rods"
     url: "https://gundigest.com/more/how-to/demystified-ferrocerium-mischmetal-fire-starter-rods"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "Light My Fire: Swedish FireSteel 2.0, Produktblatt der älteren Website (Herstellerangabe)"
     url: "http://salestool.lightmyfire.com/products/products/swedish-firesteel-20.aspx"
@@ -53,26 +64,37 @@ quellen:
   - titel: "Morakniv: Fire starter (Herstellerangabe)"
     url: "https://morakniv.se/en/product/fire-starter/"
     abgerufen: 2026-10-22
-  - titel: "Morakniv: User Manual and Safety Information (Herstellerangabe)"
+  - titel: "Morakniv: User Manual and Safety Information"
+    hinweis: "Herstellerangabe"
     url: "https://www.morakniv.com/en/pages/manual-safetyinformation"
+    sprache: en
     abgerufen: 2026-10-22
-  - titel: "Trueprepper: Best Ferro Rods (Hobbytest, kein Labor; Seite mit Affiliate-Links)"
+  - titel: "Trueprepper: Best Ferro Rods"
+    hinweis: "Hobbytest, kein Labor; Seite mit Affiliate-Links"
     url: "https://trueprepper.com/best-ferro-rod/"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "US-Patent 8,186,995 B2: Survival tool fire starter with mischmetal flint rod"
     url: "https://patents.google.com/patent/US8186995B2/en"
+    sprache: en
     abgerufen: 2026-10-22
-  - titel: "The Physiological Society: Physiology of Aerobic and Dexterity Performance in the Cold (Kongress-Abstract, 2019)"
+  - titel: "The Physiological Society: Physiology of Aerobic and Dexterity Performance in the Cold"
+    hinweis: "Kongress-Abstract, 2019"
     url: "https://www.physoc.org/abstracts/physiology-of-aerobic-and-dexterity-performance-in-the-cold/"
+    sprache: en
     abgerufen: 2026-10-22
-  - titel: "Outdoor Life: Best Ferro Rods (Bestenliste mit Affiliate-Links)"
+  - titel: "Outdoor Life: Best Ferro Rods"
+    hinweis: "Bestenliste mit Affiliate-Links"
     url: "https://www.outdoorlife.com/gear/best-ferro-rods/"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "Outdoor Life, Tim MacWelch: 10 New Bushcraft Skills You Should Master this Winter"
     url: "https://www.outdoorlife.com/story/survival/new-bushcraft-skills-you-should-master-this-winter/"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "Outdoor Life, Tim MacWelch: Mistakes Newbie Fire Builders Make"
     url: "https://www.outdoorlife.com/story/survival/mistakes-newbie-fire-builders-make"
+    sprache: en
     abgerufen: 2026-10-22
   - titel: "US Army FM 21-76 Survival Manual (1992, inzwischen ersetzt), Kap. 7 Firecraft (Spiegelkopie)"
     url: "https://landsurvival.com/07.htm"
