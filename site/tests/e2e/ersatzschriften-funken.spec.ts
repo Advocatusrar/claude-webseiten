@@ -20,7 +20,7 @@ import {
   breitMitKnopf,
   englisch,
   fliegen,
-  englischerKnopf,
+  englischeKnoepfe,
   RUECKFALL,
   schriftDerUeberschrift,
   schriftenDesTexts,
@@ -81,7 +81,7 @@ test.describe(
         for (const breite of MOBIL_KURZ) {
           await test.step(`${breite} px width`, async () => {
             await englisch(page, 'no-preference', breite, undefined, schrift);
-            await englischerKnopf(page);
+            await englischeKnoepfe(page);
             const benutzt = await schriftDerUeberschrift(page);
             test.skip(
               !benutzt.split(', ').every((f) => f.startsWith(`${schrift} `)),
@@ -104,14 +104,14 @@ test.describe(
   () => {
     for (const schrift of RUECKFALL) {
       for (const bewegung of ['no-preference', 'reduce'] as const) {
-        test(`in ${schrift} no visible spark crosses text or the button or is cut off (${bewegung})`, async ({
+        test(`in ${schrift} no visible spark crosses text or a button or is cut off (${bewegung})`, async ({
           page,
         }, info) => {
           test.setTimeout(180_000);
           for (const breite of DESKTOP_SCHRIFT) {
             await test.step(`${breite} px width`, async () => {
               await englisch(page, bewegung, breite);
-              await englischerKnopf(page);
+              await englischeKnoepfe(page);
               await page.addStyleTag({ content: aufHeroText(schrift) });
               await page.evaluate(async () => {
                 await document.fonts.ready;

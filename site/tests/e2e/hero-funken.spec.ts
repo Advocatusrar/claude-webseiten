@@ -34,11 +34,12 @@
 // the operator of 1.12.2026, variant A); then no word is cut off, the heading does not overflow, and the graphic stays
 // behind the visible text.
 // No sparks are shown below 320 px, nor on mobile widths with prefers-reduced-motion: reduce.
-// The English start page (/en/) has the same hero and sparks, so far without buttons (none of the pages they lead to is
-// translated). There the same holds on mobile widths, with larger type and with each fallback font, moving and on the
-// pixels; on wide screens a hero without buttons keeps the room below its text for the sparks, so moving or still
-// every visible spark stays below the intro and none is cut off, also with larger type and each fallback font; and
-// where no spark is shown, the hero keeps no room for them below the intro.
+// The English start page (/en/) has the same hero and sparks, with a button for each target of the German buttons that
+// exists in English (SEITEN in src/lib/sprache.ts, see hero-knoepfe.ts; englischeKnoepfe in hero-funken.ts checks
+// them). There the same holds on mobile widths, with larger type and with each fallback font, moving and on the
+// pixels; on wide screens the English hero keeps the room below its text for the sparks (global.css), so moving or
+// still no visible spark crosses its text or a button and none is cut off, also with larger type and each fallback
+// font; and where no spark is shown, the hero keeps no room for them below its buttons.
 // The checks with each fallback font forced are in ersatzschriften-funken.spec.ts (the reason is given there), except the
 // German one on mobile widths; those with larger type on wide screens (hero-zoom-de.spec.ts, zoom-funken-en.spec.ts)
 // and the pixel check of the sparks as painted (pixel-funken.spec.ts) have their own files for the same reason. The helpers shared with them are in hero-funken.ts. Checks that
@@ -61,7 +62,7 @@ import {
   GRAFIK,
   KNOEPFE,
   knopfUnten,
-  englischerKnopf,
+  englischeKnoepfe,
   RUECKFALL,
   schriftDerUeberschrift,
   startseite,
@@ -766,11 +767,11 @@ test.describe('Hero without sparks keeps no room for them below the buttons', DE
 });
 
 // ---------- English start page ----------
-// The same hero and the same sparks, so far without buttons (see hero-wortlaut.spec.ts). On mobile widths the sparks
-// start at the end of the last word ("improve") and fan out over the room beside the lines above it, as on the German
-// page. On wide screens a hero without buttons keeps the room
-// below its text for the sparks (global.css, "Hero without buttons"), so no visible spark is beside or behind a line of
-// text: moving or still, all of them stay below the intro.
+// The same hero and the same sparks, with the buttons whose targets exist in English (hero-knoepfe.ts, see
+// hero-wortlaut.spec.ts). On mobile widths the sparks start at the end of the last word ("improve") and fan out over
+// the room beside the lines above it, as on the German page. On wide screens the English hero keeps the room below its
+// text for the sparks (global.css, "Hero without buttons", which the English hero with buttons shares), so no visible
+// spark crosses a line of text or a button.
 
 test.describe('English start page: hero sparks as on the German one', EN_PROJEKT, () => {
   for (const { breite, anzahl } of ANZAHL) {
@@ -824,7 +825,7 @@ test.describe(
         page,
       }, info) => {
         await englisch(page, 'no-preference', breite);
-        await englischerKnopf(page);
+        await englischeKnoepfe(page);
         const flug = await fliegen(page, ZIELE_MOBIL, info);
         const text = `font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}`;
         expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
@@ -846,7 +847,7 @@ for (const v of VERGROESSERUNGEN) {
     for (const breite of MOBIL_KURZ) {
       test(`no visible spark crosses the text or leaves the graphic at ${breite} px width`, async ({ page }, info) => {
         await englisch(page, 'no-preference', breite, v);
-        await englischerKnopf(page);
+        await englischeKnoepfe(page);
         const lage = await raumFuerFunken(page);
         // Below 19.9375rem the graphic is off (no sparks below 320 px at 16 px per rem, see global.css). With a browser
         // font size of 24 px that is up to 478.5 px, so also at 360 and 390 px, where the English heading, whose widest
@@ -882,11 +883,11 @@ test.describe(
   () => {
     for (const bewegung of ['no-preference', 'reduce'] as const) {
       for (const breite of DESKTOP_FLUG) {
-        test(`${ab64(breite) ? `the sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, and ` : ''}no visible spark crosses text or the button or is cut off at ${breite} px width (${bewegung})`, async ({
+        test(`${ab64(breite) ? `the sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, and ` : ''}no visible spark crosses text or a button or is cut off at ${breite} px width (${bewegung})`, async ({
           page,
         }, info) => {
           await englisch(page, bewegung, breite);
-          await englischerKnopf(page);
+          await englischeKnoepfe(page);
           const flug = await fliegen(page, ZIELE_DESKTOP, info);
           expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(ab64(breite));
           breitMitKnopf(flug, `${breite} px (${bewegung}); `);
@@ -897,7 +898,7 @@ test.describe(
 );
 
 // As on the German page: where no spark is shown, the hero ends below its text with its own padding (--space-7 and
-// the slant), no empty band where the sparks would be. Without buttons the text ends with the intro.
+// the slant), no empty band where the sparks would be. The text ends with the paragraph of the buttons.
 test.describe('English start page: hero without sparks keeps no room for them below the intro', EN_PROJEKT, () => {
   const faelle: { name: string; breite: number; bewegung: Bewegung; farben?: 'active' }[] = [
     ...MOBIL_KURZ.flatMap((breite) =>
@@ -922,12 +923,12 @@ test.describe('English start page: hero without sparks keeps no room for them be
     })),
   ];
   for (const fall of faelle) {
-    test(`the hero ends with its own padding below the button at ${fall.name}`, async ({ page }) => {
+    test(`the hero ends with its own padding below the buttons at ${fall.name}`, async ({ page }) => {
       await page.setViewportSize({ width: fall.breite, height: 800 });
       await page.emulateMedia({ reducedMotion: fall.bewegung, forcedColors: fall.farben ?? 'none' });
       await page.goto(EN);
       await page.evaluate(() => document.fonts.ready);
-      await englischerKnopf(page);
+      await englischeKnoepfe(page);
       const lage = await page.locator('.hero').evaluate((hero) => {
         const svg = hero.querySelector('.hero-funken')!;
         const s = getComputedStyle(hero);
@@ -936,9 +937,13 @@ test.describe('English start page: hero without sparks keeps no room for them be
           funken: svg.getBoundingClientRect().height > 0 && getComputedStyle(svg).display !== 'none',
           // On small screens the graphic is in the heading; it only needs room below the text on wide screens.
           schmal: matchMedia('(max-width: 40rem)').matches,
-          introUnten: hero.querySelector('.hero-knoepfe')!.getBoundingClientRect().bottom,
-          // The intro ends the text block here; its own margin as a paragraph is not room for sparks.
-          introRand: parseFloat(getComputedStyle(hero.querySelector('.hero-knoepfe')!).marginBottom),
+          // The paragraph of the buttons ends the text block (the intro, if no target of them exists in English); its
+          // own margin as a paragraph is not room for sparks.
+          textUnten: (hero.querySelector('.hero-knoepfe') ?? hero.querySelector('.hero-lead'))!.getBoundingClientRect()
+            .bottom,
+          textRand: parseFloat(
+            getComputedStyle((hero.querySelector('.hero-knoepfe') ?? hero.querySelector('.hero-lead'))!).marginBottom,
+          ),
           // The room for the sparks lies in the padding of the text block (--hero-unten, see global.css).
           raum: parseFloat(getComputedStyle(hero.querySelector('.hero-inhalt')!).paddingBottom),
           heroUnten: hero.getBoundingClientRect().bottom,
@@ -950,8 +955,8 @@ test.describe('English start page: hero without sparks keeps no room for them be
       // Control: the case is one without sparks below the text.
       expect(lage.schmal || !lage.funken, `no sparks below the text; ${text}`).toBe(true);
       expect(lage.raum, `room below the intro in the text block; ${text}`).toBeLessThanOrEqual(0.5);
-      expect(lage.heroUnten - lage.introUnten, `intro to the bottom of the hero; ${text}`).toBeCloseTo(
-        lage.polsterUnten + lage.introRand,
+      expect(lage.heroUnten - lage.textUnten, `end of the text to the bottom of the hero; ${text}`).toBeCloseTo(
+        lage.polsterUnten + lage.textRand,
         0,
       );
     });

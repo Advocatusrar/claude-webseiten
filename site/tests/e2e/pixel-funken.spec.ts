@@ -9,6 +9,7 @@
 import { expect, test } from '@playwright/test';
 import { DESKTOP_FLUG, MOBIL } from './hero-breiten';
 import { EN, GRAFIK, startseite } from './hero-funken';
+import { heroKnoepfe } from './hero-knoepfe';
 
 /** Screenshot rounds per width, a little apart, so that the sparks are caught at different points of their flight. */
 const RUNDEN = 5;
@@ -21,16 +22,20 @@ const PIXEL_TOLERANZ = 16;
  */
 const HOEHE = 1000;
 
-/** Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero. */
+/**
+ * Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero: two on
+ * the German one; on the English one a button for each of their targets that exists in English (SEITEN,
+ * hero-knoepfe.ts).
+ */
 const GEMALT = [
-  { titel: '', pfad: '', knoepfe: 2 },
-  { titel: 'English start page: ', pfad: EN, knoepfe: 1 },
+  { titel: '', pfad: '', knoepfe: async () => 2 },
+  { titel: 'English start page: ', pfad: EN, knoepfe: async () => (await heroKnoepfe('en')).da.length },
 ];
 
 for (const seite of GEMALT) {
   test.describe(`${seite.titel}Hero sparks as painted while they fly`, () => {
     for (const breite of [...MOBIL, ...DESKTOP_FLUG]) {
-      test(`no spark is painted on a word of the heading, the subheading or the intro${seite.knoepfe > 0 ? ', or on a button' : ''} at ${breite} px width`, async ({
+      test(`no spark is painted on a word of the heading, the subheading or the intro, or on a button at ${breite} px width`, async ({
         page,
       }) => {
         // Chromium once painted a copy of every animated streak at the origin of the drawing, on top of the heading,
@@ -87,7 +92,7 @@ for (const seite of GEMALT) {
           return { woerter, anzahl, clip, ganz, scrollY: window.scrollY };
         });
         expect(lage.anzahl.text, 'words of the hero text').toBeGreaterThan(0);
-        expect(lage.anzahl.knoepfe, 'hero buttons').toBe(seite.knoepfe);
+        expect(lage.anzahl.knoepfe, 'hero buttons').toBe(await seite.knoepfe());
         expect(lage.ganz, 'the hero text fits in the viewport').toBe(true);
         expect(lage.scrollY, 'page is not scrolled').toBe(0);
 

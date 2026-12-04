@@ -3,6 +3,7 @@
 // pages, the measurement of one whole flight of every spark against the text of the hero, and the fonts actually used
 // (schriftenDesTexts, also for the stacked tables with a forced font in rechner-schriftgroesse.spec.ts).
 import { expect, type Page, type TestInfo } from '@playwright/test';
+import { heroKnoepfe } from './hero-knoepfe';
 import type { VERGROESSERUNGEN } from './schriftgroesse';
 
 export const GRAFIK = '.hero .hero-funken';
@@ -584,11 +585,27 @@ export function englisch(page: Page, bewegung: Bewegung, breite?: number, groess
   return startseite(page, bewegung, breite, groesser, schrift, EN);
 }
 
-/** Control: the translated comparison is the only English hero button. */
-export async function englischerKnopf(page: Page) {
+/**
+ * Control: the English hero shows a button for each target of the German hero buttons that exists in English (SEITEN,
+ * see hero-knoepfe.ts), in their order, each with its text, its class and the English path of its target, and no other
+ * button. So the spark checks measure the hero with the buttons the page is meant to have.
+ */
+export async function englischeKnoepfe(page: Page) {
   expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(/^en(?:-|$)/);
-  await expect(page.locator(KNOEPFE), 'button in the English hero').toHaveCount(1);
-  await expect(page.locator(KNOEPFE)).toHaveText('See the comparison');
+  const start = page.url();
+  expect(start.endsWith(EN), `address of the English start page: ${start}`).toBe(true);
+  const basis = start.slice(0, -EN.length);
+  const { da } = await heroKnoepfe('en');
+  const knoepfe = await page.locator(KNOEPFE).evaluateAll((alle) =>
+    alle.map((a) => ({
+      text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      klasse: a.getAttribute('class'),
+      ziel: (a as HTMLAnchorElement).href,
+    })),
+  );
+  expect(knoepfe, 'buttons in the English hero').toEqual(
+    da.map((k) => ({ text: k.text, klasse: k.klasse, ziel: new URL(k.pfad, basis).href })),
+  );
 }
 
 /**
