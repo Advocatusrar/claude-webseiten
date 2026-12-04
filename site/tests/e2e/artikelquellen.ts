@@ -104,7 +104,10 @@ export interface Quelle {
   url: string;
   /** Language of the title where it differs from the article's (src/content.config.ts, `sprache`), as written. */
   sprache?: string;
-  /** The site's own label after the title (src/content.config.ts, `hinweis`), in the page language, never exempt. */
+  /**
+   * The site's own label after the title (src/content.config.ts, `hinweis`), trimmed, in the page language. Not exempt
+   * as a title is; only the German headwords it quotes for a source with sprache: de (HINWEIS_AUSNAHMEN, sprachen.ts).
+   */
   hinweis?: string;
 }
 

@@ -1,7 +1,8 @@
 // The bilingual site (docs/spec-englisch.md, approved 30 November 2026, "Abnahmekriterien"), tested
 // against the delivered site: lang and og:locale, hreflang alternates, language switcher, no German
 // running text (except, since change 1.2 of 4 December 2026, the titles of sources with `sprache: de` in the
-// source list of an English article, read from its file) and no links to German pages on English pages,
+// source list of an English article, read from its file, and the German headwords their labels quote,
+// HINWEIS_AUSNAHMEN in sprachen.ts) and no links to German pages on English pages,
 // "(coming soon)" for pages that are not translated yet, the English legal texts, the site name, the
 // sitemap, dates, no redirect by language and no cookies.
 //
@@ -36,6 +37,7 @@ import {
   DEUTSCHES_DATUM,
   datumErwartet,
   deutscheStellen,
+  hinweisGeprueft,
   istNoindex,
   nichtBritischeDaten,
   ohneQuellentitel,
@@ -428,7 +430,7 @@ test.describe('Sprachen', () => {
     expect(funde).toEqual([]);
   });
 
-  test('English pages contain no German running text, except names, the address, quotes, the titles of German sources in the source list and the link to the binding German version', async ({
+  test('English pages contain no German running text, except names, the address, quotes, the titles of German sources in the source list with the headwords their labels quote, and the link to the binding German version', async ({
     page,
     crawl,
     baseURL,
@@ -480,13 +482,26 @@ test.describe('Sprachen', () => {
           funde.push(
             `${pfad(seite.url)}: Titel der deutschen Quelle nicht als <cite lang="de"> markiert: „${q.titel}“`,
           );
-      // the rest of the page: text, text attributes and JSON-LD, without the elements marked as German
-      const html = await page.evaluate(() => {
+      // the label after the title of a source with sprache: de, as the check reads it (hinweisGeprueft: without the
+      // German headwords it quotes, HINWEIS_AUSNAHMEN), to replace the label in the link of that source's entry only
+      const hinweise = quellen.flatMap((q) =>
+        q.hinweis === undefined
+          ? []
+          : [{ url: q.url, hinweis: norm(`(${q.hinweis})`), geprueft: `(${hinweisGeprueft(q)})` }],
+      );
+      // the rest of the page: text, text attributes and JSON-LD, without the elements marked as German; in the source
+      // list a link whose remaining text is exactly the label of its source gets the label as the check reads it
+      const html = await page.evaluate((hinweise) => {
         const kopie = document.documentElement.cloneNode(true) as HTMLElement;
         for (const e of kopie.querySelectorAll('[lang]'))
           if (/^de(?:-|$)/i.test(e.getAttribute('lang') ?? '')) e.remove();
+        for (const a of kopie.querySelectorAll('main article section.quellen > ol > li > a')) {
+          const rest = (a.textContent ?? '').replace(/\s+/g, ' ').trim();
+          const h = hinweise.find((x) => x.url === a.getAttribute('href') && x.hinweis === rest);
+          if (h) a.textContent = h.geprueft;
+        }
         return kopie.outerHTML;
-      });
+      }, hinweise);
       const stellen = htmlTextstellen(html);
       // the extraction reaches the text: the header names the site
       expect(stellen[0].text, `${pfad(seite.url)}: Text ohne Seitenname`).toContain(SEITENNAMEN.en);
@@ -495,7 +510,7 @@ test.describe('Sprachen', () => {
     }
     // English text files (Markdown versions, llms.txt under /en/) as well; Markdown has no language markup, so in the
     // Markdown version of an English article exactly the titles of its sources with sprache: de stay unchecked, in the
-    // entries of the source list
+    // entries of the source list, and the German headwords their labels quote (ohneQuellentitel, hinweisGeprueft)
     for (const datei of crawl.abrufe.filter(
       (a) =>
         a.status === 200 &&

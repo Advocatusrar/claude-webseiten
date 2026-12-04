@@ -6,10 +6,15 @@
 //   title in the language of the page and a title without `sprache` stay unmarked; the retrieval date stays outside;
 //   nothing else on the page is marked as the other language;
 // - the Markdown version has no language markup: the title stands there unchanged, as a plain link;
-// - the helpers the browser test uses to allow exactly these titles (quellenInSprache in tests/e2e/artikelquellen.ts,
-//   ohneQuellentitel in tests/e2e/sprachen.ts).
+// - the site's own label about a source (field `hinweis`, 4 December 2026): optional, trimmed, never empty; the article
+//   page writes it after the title in brackets, inside the link but outside <cite> (`<cite lang>titel</cite> (hinweis)`,
+//   or `titel (hinweis)` without `sprache`), the Markdown version as `[titel (hinweis)](url)`;
+// - the helpers the browser test uses to allow exactly these titles (quellenInSprache and quellenVon in
+//   tests/e2e/artikelquellen.ts, ohneQuellentitel in tests/e2e/sprachen.ts): the label stays checked, except the German
+//   headwords it quotes for a source with sprache: de (HINWEIS_AUSNAHMEN, hinweisGeprueft).
 // Pages rendered with synthetic articles through the Astro container (astro:content mocked, as in
-// titelbild-seite.test.ts); the delivered pages and Markdown versions: tests/e2e/sprachen.spec.ts.
+// titelbild-seite.test.ts), once per language with every kind of source; the delivered pages and Markdown versions:
+// tests/e2e/sprachen.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { createComponent, render as vorlage } from 'astro/runtime/server/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -18,20 +23,58 @@ import type { Artikel, ArtikelEn } from '../../src/lib/blog';
 import { artikelAlsMarkdown } from '../../src/lib/markdown';
 import { quellenInSprache, quellenVon } from '../e2e/artikelquellen';
 import { entitaeten, markdownText } from '../e2e/ich-form';
-import { datumErwartet, deutscheStellen, ohneQuellentitel } from '../e2e/sprachen';
+import { datumErwartet, deutscheStellen, HINWEIS_AUSNAHMEN, hinweisGeprueft, ohneQuellentitel } from '../e2e/sprachen';
 
 const SITE_URL = 'https://www.example.org';
 const ABGERUFEN = '2026-10-22';
 
+interface Quelle {
+  titel: string;
+  url: string;
+  sprache?: string;
+  hinweis?: string;
+}
+
 /** One source of each kind: German title, English title, and one without `sprache` (with characters to escape). */
-const DEUTSCH = { titel: 'Duden: Feuerstein', url: 'https://www.duden.de/rechtschreibung/Feuerstein', sprache: 'de' };
-const ENGLISCH = {
+const DEUTSCH: Quelle = {
+  titel: 'Duden: Feuerstein',
+  url: 'https://www.duden.de/rechtschreibung/Feuerstein',
+  sprache: 'de',
+};
+const ENGLISCH: Quelle = {
   titel: 'Royal Society of Chemistry, Periodic Table: Cerium',
   url: 'https://periodic-table.rsc.org/element/58/cerium',
   sprache: 'en',
 };
-const OHNE = { titel: 'Smith & Sons: “Rods” <tested>', url: 'https://www.example.org/quelle/?a=1&b=2' };
-const QUELLEN = [DEUTSCH, ENGLISCH, OHNE].map((q) => ({ ...q, abgerufen: new Date(`${ABGERUFEN}T00:00:00Z`) }));
+const OHNE: Quelle = { titel: 'Smith & Sons: “Rods” <tested>', url: 'https://www.example.org/quelle/?a=1&b=2' };
+/** The same three kinds with the site's own label (`hinweis`); the last one with characters to escape in the label. */
+const DEUTSCH_HINWEIS: Quelle = {
+  titel: 'DWDS: Feuerzeug',
+  hinweis: 'synonym group with Feuerstahl, Feuerschläger, Schlageisen',
+  url: 'https://www.dwds.de/wb/Feuerzeug',
+  sprache: 'de',
+};
+const ENGLISCH_HINWEIS: Quelle = {
+  titel: 'Morakniv: User Manual and Safety Information',
+  hinweis: 'Herstellerangabe',
+  url: 'https://www.morakniv.com/en/pages/manual-safetyinformation',
+  sprache: 'en',
+};
+const OHNE_HINWEIS: Quelle = {
+  titel: 'Light My Fire: Swedish FireSteel 2.0',
+  hinweis: 'Seite <alt> & “gespiegelt”',
+  url: 'https://www.example.org/lmf/?x=1&y=2',
+};
+const QUELLEN = [DEUTSCH, ENGLISCH, OHNE, DEUTSCH_HINWEIS, ENGLISCH_HINWEIS, OHNE_HINWEIS].map((q) => ({
+  ...q,
+  abgerufen: new Date(`${ABGERUFEN}T00:00:00Z`),
+}));
+
+/**
+ * The label as it follows the title in the source list and in the Markdown version: " (hinweis)", or nothing. Written
+ * out here instead of using quellenHinweis from src/lib/format.ts, which is under test.
+ */
+const zusatz = (q: Quelle) => (q.hinweis === undefined ? '' : ` (${q.hinweis})`);
 
 /** The article text: one paragraph, as render(eintrag) gives it. */
 const Inhalt = createComponent(() => vorlage`<p>Ein Absatz.</p>`);
@@ -120,9 +163,41 @@ function quellenliste(html: string): Eintrag[] {
 const sprachAuszeichnungen = (html: string) =>
   [...html.matchAll(/<([a-z][a-z0-9-]*)\b[^>]*\slang="([^"]*)"/g)].map(([, tag, lang]) => `${tag} ${lang}`);
 
-const CITE = /^<cite lang="([^"]*)">([^<]*)<\/cite>$/;
+/** The HTML inside the link of an entry with a marked title: the <cite lang> with the title, then plain text only. */
+const CITE = /^<cite lang="([^"]*)">([^<]*)<\/cite>([^<]*)$/;
 
-describe('schema: sprache of a source', () => {
+/**
+ * The source list of an article page in `sprache`, rendered once with QUELLEN: in the link of each entry the title of a
+ * source in the other language is <cite lang> and holds only the title; its label follows outside <cite>, in brackets
+ * after a space. A title in the language of the page or without `sprache` has no <cite> and no lang, the link text is
+ * "titel (hinweis)" or the title alone. The retrieval date follows the link.
+ */
+function quellenlistePruefen(html: string, sprache: 'de' | 'en'): void {
+  const eintraege = quellenliste(html);
+  expect(eintraege.map((e) => e.href)).toEqual(QUELLEN.map((q) => q.url));
+  let markiert = 0;
+  for (const [i, q] of QUELLEN.entries()) {
+    const { link } = eintraege[i];
+    if (q.sprache !== undefined && q.sprache !== sprache) {
+      const [, lang, titel, rest] = link.match(CITE) ?? [];
+      expect(lang, link).toBe(q.sprache);
+      expect(entitaeten(titel ?? ''), link).toBe(q.titel);
+      expect(entitaeten(rest ?? '').replace(/\s+/g, ' '), link).toBe(zusatz(q));
+      markiert += 1;
+    } else {
+      expect(link, q.titel).not.toMatch(/<cite\b|\slang=/);
+      expect(text(link), link).toBe(`${q.titel}${zusatz(q)}`);
+    }
+  }
+  // two marked titles per page, one with a label and one without
+  expect(markiert).toBe(2);
+  // the retrieval date follows the link, outside the markup, with a space before the date
+  const abgerufen = sprache === 'en' ? 'retrieved on' : 'abgerufen am';
+  const datum = datumErwartet(ABGERUFEN, sprache);
+  expect(eintraege.map((e) => e.text)).toEqual(QUELLEN.map((q) => `${q.titel}${zusatz(q)}, ${abgerufen} ${datum}`));
+}
+
+describe('schema: sprache and hinweis of a source', () => {
   const ARTIKEL = {
     title: 'Titel',
     description: 'Eine Beschreibung mit genug Zeichen, damit das Schema sie annimmt, ganz sicher.',
@@ -171,51 +246,56 @@ describe('schema: sprache of a source', () => {
         ).toEqual(['quellen.0.sprache']);
       }
   });
+
+  it('hinweis: optional text, trimmed, with or without sprache, in both collections; empty, blank or no text is refused', () => {
+    for (const name of ['blog', 'blog-en'] as const) {
+      const ohne = pruefen(name, {});
+      expect(ohne.success, `${name}: ohne`).toBe(true);
+      expect(ohne.data?.quellen[0], `${name}: ohne`).not.toHaveProperty('hinweis');
+      for (const [hinweis, erwartet] of [
+        ['manufacturer page', 'manufacturer page'],
+        ['  Herstellerseite \n', 'Herstellerseite'],
+        [
+          '\tsynonym group with Feuerstahl, Feuerschläger, Schlageisen ',
+          'synonym group with Feuerstahl, Feuerschläger, Schlageisen',
+        ],
+      ])
+        for (const sprache of ['de', 'en', undefined]) {
+          const ergebnis = pruefen(name, { hinweis, ...(sprache === undefined ? {} : { sprache }) });
+          expect(ergebnis.success, `${name}: ${JSON.stringify(hinweis)} ${sprache}`).toBe(true);
+          expect(ergebnis.data?.quellen[0].hinweis, `${name}: ${JSON.stringify(hinweis)}`).toBe(erwartet);
+          // the title is not touched by the label
+          expect(ergebnis.data?.quellen[0].titel).toBe('Quelle');
+        }
+      for (const hinweis of ['', ' ', ' \t\n ', ' ', null, 42, ['manufacturer page']]) {
+        const ergebnis = pruefen(name, { hinweis, sprache: 'de' });
+        expect(ergebnis.success, `${name}: ${JSON.stringify(hinweis)}`).toBe(false);
+        expect(
+          ergebnis.error?.issues.map((i) => i.path.join('.')),
+          `${name}: ${JSON.stringify(hinweis)}`,
+        ).toEqual(['quellen.0.hinweis']);
+      }
+    }
+  });
 });
 
-describe('article page: titles of sources in the other language', () => {
-  it('English page: the title of a source with sprache: de is <cite lang="de"> inside its link, the others stay plain', async () => {
+describe('article page: titles of sources in the other language, labels outside the title', () => {
+  it('English page: the title of a source with sprache: de is <cite lang="de"> inside its link, its label follows outside, the others stay plain', async () => {
     const html = await seite('en');
-    const eintraege = quellenliste(html);
-    expect(eintraege.map((e) => e.href)).toEqual(QUELLEN.map((q) => q.url));
-    // German title: marked, exactly the title inside the link
-    const [, lang, titel] = eintraege[0].link.match(CITE) ?? [];
-    expect(lang, eintraege[0].link).toBe('de');
-    expect(entitaeten(titel)).toBe(DEUTSCH.titel);
-    // English title (sprache: en on an English page) and title without sprache: no markup, the title is the link text
-    for (const [i, q] of [ENGLISCH, OHNE].entries()) {
-      expect(eintraege[i + 1].link, q.titel).not.toMatch(/<cite\b|\slang=/);
-      expect(text(eintraege[i + 1].link)).toBe(q.titel);
-    }
-    // the retrieval date follows the link, outside the markup, with a space before the date
-    const datum = datumErwartet(ABGERUFEN, 'en');
-    expect(eintraege.map((e) => e.text)).toEqual(QUELLEN.map((q) => `${q.titel}, retrieved on ${datum}`));
-    // nothing else on the page is marked as another language (no pair here, so no switcher)
-    expect(sprachAuszeichnungen(html)).toEqual(['html en-GB', 'cite de']);
+    quellenlistePruefen(html, 'en');
+    // nothing else on the page is marked as another language (no pair here, so no switcher), the label neither
+    expect(sprachAuszeichnungen(html)).toEqual(['html en-GB', 'cite de', 'cite de']);
   });
 
-  it('German page: the title of a source with sprache: en is <cite lang="en"> inside its link, the others stay plain', async () => {
+  it('German page: the title of a source with sprache: en is <cite lang="en"> inside its link, its label follows outside, the others stay plain', async () => {
     const html = await seite('de');
-    const eintraege = quellenliste(html);
-    expect(eintraege.map((e) => e.href)).toEqual(QUELLEN.map((q) => q.url));
-    const [, lang, titel] = eintraege[1].link.match(CITE) ?? [];
-    expect(lang, eintraege[1].link).toBe('en');
-    expect(entitaeten(titel)).toBe(ENGLISCH.titel);
-    for (const [i, q] of [
-      [0, DEUTSCH],
-      [2, OHNE],
-    ] as const) {
-      expect(eintraege[i].link, q.titel).not.toMatch(/<cite\b|\slang=/);
-      expect(text(eintraege[i].link)).toBe(q.titel);
-    }
-    const datum = datumErwartet(ABGERUFEN, 'de');
-    expect(eintraege.map((e) => e.text)).toEqual(QUELLEN.map((q) => `${q.titel}, abgerufen am ${datum}`));
-    expect(sprachAuszeichnungen(html)).toEqual(['html de-DE', 'cite en']);
+    quellenlistePruefen(html, 'de');
+    expect(sprachAuszeichnungen(html)).toEqual(['html de-DE', 'cite en', 'cite en']);
   });
 });
 
-describe('Markdown version: titles unchanged, without markup', () => {
-  it('lists every source as a plain link with its title as written, in English and in German', () => {
+describe('Markdown version: titles unchanged, without markup, labels in brackets after the title', () => {
+  it('lists every source as a plain link [titel (hinweis)](url) or [titel](url), in English and in German', () => {
     for (const [sprache, collection, abgerufen] of [
       ['en', 'blog-en', 'retrieved on'],
       ['de', 'blog', 'abgerufen am'],
@@ -227,7 +307,7 @@ describe('Markdown version: titles unchanged, without markup', () => {
       expect(
         liste.split('\n').filter((z) => /^\d+\. /.test(z)),
         sprache,
-      ).toEqual(QUELLEN.map((q, i) => `${i + 1}. [${q.titel}](${q.url}), ${abgerufen} ${datum}`));
+      ).toEqual(QUELLEN.map((q, i) => `${i + 1}. [${q.titel}${zusatz(q)}](${q.url}), ${abgerufen} ${datum}`));
       expect(md, sprache).not.toMatch(/<cite\b|\slang=|\{[^}]*lang/);
     }
   });
@@ -290,5 +370,125 @@ describe('helpers of the browser test', () => {
     const duden = md('DudenXFeuerstein', 'https://www.dudenXde/');
     expect(ohneQuellentitel(duden, [{ titel: 'Duden.Feuerstein', url: 'https://www.duden.de/' }])).toBe(duden);
     expect(ohneQuellentitel(vorher, [])).toBe(vorher);
+  });
+});
+
+describe('helpers of the browser test: the label hinweis', () => {
+  const datei = (quellen: unknown) => ({ daten: { quellen } });
+  /** The findings of deutscheStellen as "kind word" (Wort Feuerstahl, Zeichen ä), without their context. */
+  const treffer = (t: string) => deutscheStellen(t).map((f) => /^(\S+) „([^“]*)“/.exec(f)?.slice(1, 3).join(' '));
+  /** A Markdown version with `fliesstext` as its text and one entry per link in its source list. */
+  const mdMit = (fliesstext: string, links: string[]) =>
+    [
+      '# Buying a ferro rod',
+      '',
+      fliesstext,
+      '',
+      '## Sources',
+      '',
+      ...links.map((l, i) => `${i + 1}. ${l}, retrieved on 22 October 2026`),
+      '',
+    ].join('\n');
+  const eintrag = (q: Quelle, hinweis = q.hinweis) =>
+    `[${q.titel}${hinweis === undefined ? '' : ` (${hinweis})`}](${q.url})`;
+  const liste = (md: string) => markdownText(md.split('## Sources')[1]);
+
+  const DRK: Quelle = {
+    titel: 'Deutsches Rotes Kreuz: Erste Hilfe bei Verbrennungen',
+    hinweis: 'reference for readers, content not yet checked by me',
+    url: 'https://www.drk.de/hilfe-in-deutschland/erste-hilfe/verbrennungen/',
+    sprache: 'de',
+  };
+  const DEUTSCHER_HINWEIS = 'Verweis für Leser, Inhalt von mir noch nicht geprüft';
+
+  it('quellenVon: reads the label, trimmed, keeps it next to sprache, and leaves it out when missing or no text', () => {
+    const quellen = [
+      { titel: 'A', url: 'https://a.example/', sprache: 'de', hinweis: '  synonym group with Feuerstahl \n' },
+      { titel: 'B', url: 'https://b.example/', hinweis: 'Herstellerseite' },
+      { titel: 'C', url: 'https://c.example/', sprache: 'en' },
+      { titel: 'D', url: 'https://d.example/', hinweis: 42 },
+      { url: 'https://ohne-titel.example/', hinweis: 'manufacturer page' },
+    ];
+    expect(quellenVon(datei(quellen))).toStrictEqual([
+      { titel: 'A', url: 'https://a.example/', sprache: 'de', hinweis: 'synonym group with Feuerstahl' },
+      { titel: 'B', url: 'https://b.example/', hinweis: 'Herstellerseite' },
+      { titel: 'C', url: 'https://c.example/', sprache: 'en' },
+      { titel: 'D', url: 'https://d.example/' },
+    ]);
+    expect(quellenInSprache(datei(quellen), 'de')).toStrictEqual([
+      { titel: 'A', url: 'https://a.example/', sprache: 'de', hinweis: 'synonym group with Feuerstahl' },
+    ]);
+  });
+
+  it('ohneQuellentitel with a label: removes only the title, the label stays in its brackets and stays checked; another label is untouched', () => {
+    // an English label: the German title goes, nothing German is left in the entry
+    const vorher = mdMit('Some text.', [eintrag(DRK)]);
+    const nachher = ohneQuellentitel(vorher, [DRK]);
+    expect(nachher).toBe(vorher.replace(eintrag(DRK), `[ (${DRK.hinweis})](${DRK.url})`));
+    expect(treffer(liste(vorher))).toEqual(['Wort bei']);
+    expect(treffer(liste(nachher))).toEqual([]);
+    // a German label is no title: it stays, and every German word and character in it is still found
+    const deutsch = { ...DRK, hinweis: DEUTSCHER_HINWEIS };
+    const mitDeutsch = mdMit('Some text.', [eintrag(deutsch)]);
+    const ohneTitel = ohneQuellentitel(mitDeutsch, [deutsch]);
+    expect(ohneTitel).toBe(mitDeutsch.replace(eintrag(deutsch), `[ (${DEUTSCHER_HINWEIS})](${DRK.url})`));
+    expect(treffer(liste(ohneTitel))).toEqual(treffer(DEUTSCHER_HINWEIS));
+    expect(treffer(DEUTSCHER_HINWEIS)).toEqual(['Wort Inhalt', 'Wort noch', 'Wort nicht', 'Zeichen ü', 'Zeichen ü']);
+    // an entry with another label or without the label of its source is untouched, as is an entry with a label for a
+    // source that has none
+    for (const link of [eintrag(DRK, 'mirror copy'), eintrag(DRK, `${DRK.hinweis}.`), `[${DRK.titel}](${DRK.url})`]) {
+      const md = mdMit('Some text.', [link]);
+      expect(ohneQuellentitel(md, [DRK]), link).toBe(md);
+    }
+    const ohneHinweis = { ...DRK, hinweis: undefined };
+    expect(ohneQuellentitel(vorher, [ohneHinweis])).toBe(vorher);
+    // the label is read literally, as the title: "." is no pattern
+    const punkt = mdMit('Some text.', [eintrag(DRK, 'referenceXfor readers')]);
+    expect(ohneQuellentitel(punkt, [{ ...DRK, hinweis: 'reference.for readers' }])).toBe(punkt);
+  });
+
+  it('HINWEIS_AUSNAHMEN: exactly the three German headwords of the DWDS label, each with its reason', () => {
+    expect(HINWEIS_AUSNAHMEN.map((a) => a.text)).toEqual(['Feuerstahl', 'Feuerschläger', 'Schlageisen']);
+    for (const a of HINWEIS_AUSNAHMEN) expect(a.grund.trim(), a.text).not.toBe('');
+    // they are no exception anywhere else on a page
+    expect(treffer('Feuerstahl, Feuerschläger, Schlageisen')).toEqual(['Wort Feuerstahl', 'Zeichen ä']);
+  });
+
+  it('hinweisGeprueft: without the quoted headwords only for a source with sprache: de, other labels unchanged', () => {
+    expect(treffer(DEUTSCH_HINWEIS.hinweis!)).toEqual(['Wort Feuerstahl', 'Zeichen ä']);
+    const geprueft = hinweisGeprueft(DEUTSCH_HINWEIS);
+    expect(geprueft).toMatch(/^synonym group with\b/);
+    expect(treffer(geprueft!)).toEqual([]);
+    for (const sprache of ['en', undefined, 'DE'])
+      expect(hinweisGeprueft({ ...DEUTSCH_HINWEIS, sprache }), String(sprache)).toBe(DEUTSCH_HINWEIS.hinweis);
+    expect(hinweisGeprueft({ sprache: 'de' })).toBeUndefined();
+    expect(hinweisGeprueft({ sprache: 'de', hinweis: DEUTSCHER_HINWEIS })).toBe(DEUTSCHER_HINWEIS);
+  });
+
+  it('ohneQuellentitel: the headwords a label quotes are exempt in the entry of a source with sprache: de only, and only they', () => {
+    const fliesstext = `The DWDS groups Feuerstahl, Feuerschläger and Schlageisen (${DEUTSCH_HINWEIS.hinweis}).`;
+    const vorher = mdMit(fliesstext, [eintrag(DEUTSCH_HINWEIS)]);
+    const nachher = ohneQuellentitel(vorher, [DEUTSCH_HINWEIS]);
+    // in the entry of the source list: no finding left
+    expect(treffer(liste(nachher))).toEqual([]);
+    // in the running text the same words, even the same label, are still found
+    expect(nachher.split('## Sources')[0]).toBe(vorher.split('## Sources')[0]);
+    expect(treffer(markdownText(fliesstext))).toEqual(['Wort Feuerstahl', 'Wort Feuerstahl', 'Zeichen ä', 'Zeichen ä']);
+    // the same label of a source without sprache: de stays checked, the title goes all the same
+    for (const sprache of ['en', undefined]) {
+      const q = { ...DEUTSCH_HINWEIS, sprache };
+      expect(treffer(liste(ohneQuellentitel(vorher, [q]))), String(sprache)).toEqual(['Wort Feuerstahl', 'Zeichen ä']);
+    }
+    // any other German in such a label stays checked: other words, and the headwords inside a longer word
+    for (const [hinweis, erwartet] of [
+      ['Synonymgruppe mit Feuerstahl, Feuerschläger, Schlageisen', ['Wort mit']],
+      ['synonym group with Feuerstahl und Zunder', ['Wort und', 'Wort Zunder']],
+      ['synonym group with Feuerschlägerin, Feuerstahl-Funken', ['Wort Funken', 'Zeichen ä']],
+      ['synonym group with Feuerstähle', ['Zeichen ä']],
+    ] as const) {
+      const q = { ...DEUTSCH_HINWEIS, hinweis };
+      const md = mdMit('Some text.', [eintrag(q)]);
+      expect(treffer(liste(ohneQuellentitel(md, [q]))), hinweis).toEqual(erwartet);
+    }
   });
 });

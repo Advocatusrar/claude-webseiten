@@ -167,7 +167,8 @@ export const NICHT_BRITISCHES_DATUM = new RegExp(
  * exceptions here: they are marked lang="de-DE" and handled as elements by the browser test, as are
  * German quotes marked lang="de" (blockquote, q) and the titles of German sources in the source list
  * of an English article (<cite lang="de">, field `sprache`, change 1.2 of the spec; in the Markdown
- * version unmarked, see ohneQuellentitel). Anything else needs a new entry with its reason.
+ * version unmarked, see ohneQuellentitel). German headwords that the label of such a source quotes are
+ * exempt only there (HINWEIS_AUSNAHMEN). Anything else needs a new entry with its reason.
  */
 export const AUSNAHMEN: readonly { text: string; grund: string }[] = [
   { text: SITE.betreiber.name, grund: 'Name des Betreibers (Anschrift)' },
@@ -205,25 +206,65 @@ export function deutscheStellen(text: string, ausnahmen: readonly string[] = AUS
 const regexText = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
+ * German words that may stand on an English page in one place only: in the label (`hinweis`) of a source with a German
+ * title (`sprache: de`), in the entry of that source in the source list of the article page or of its Markdown version.
+ * They are the German headwords such a label quotes from its source: the label of "DWDS: Feuerzeug" in
+ * buying-a-ferro-rod is "synonym group with Feuerstahl, Feuerschläger, Schlageisen", and docs/glossar.md
+ * ("Synonymgruppe mit") keeps the headwords German. Each is exempt only as a whole word; the rest of the label is in the
+ * language of the page and stays checked, as does every other label, the label of a source without `sprache: de`, and
+ * the same word anywhere else. Anything else needs a new entry with its reason.
+ */
+export const HINWEIS_AUSNAHMEN: readonly { text: string; grund: string }[] = [
+  {
+    text: 'Feuerstahl',
+    grund: 'deutsches Stichwort, aus der Quelle (DWDS: Feuerzeug) zitiert; die Begriffsliste lässt es deutsch',
+  },
+  {
+    text: 'Feuerschläger',
+    grund: 'deutsches Stichwort, aus der Quelle (DWDS: Feuerzeug) zitiert; die Begriffsliste lässt es deutsch',
+  },
+  {
+    text: 'Schlageisen',
+    grund: 'deutsches Stichwort, aus der Quelle (DWDS: Feuerzeug) zitiert; die Begriffsliste lässt es deutsch',
+  },
+];
+
+/**
+ * The label (`hinweis`) of a source as the check reads it: for a source with `sprache: de` without the quoted German
+ * headwords of HINWEIS_AUSNAHMEN (whole words only), for any other source unchanged; undefined without a label. Only for
+ * the label in the entry of the source in the source list (ohneQuellentitel, tests/e2e/sprachen.spec.ts).
+ */
+export function hinweisGeprueft(quelle: { sprache?: string; hinweis?: string }): string | undefined {
+  const { sprache, hinweis } = quelle;
+  if (hinweis === undefined || sprache !== 'de') return hinweis;
+  return HINWEIS_AUSNAHMEN.reduce(
+    (t, { text }) => t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${regexText(text)}(?![\\p{L}\\p{N}])`, 'gu'), ' '),
+    hinweis,
+  );
+}
+
+/**
  * A Markdown version without the titles of the given sources in its source list, i.e. in the entries
  * "1. [title](url)" or, with a label, "1. [title (hinweis)](url)" that src/lib/markdown.ts writes, each only with the
  * URL of its source and, if the source has one, its label. Markdown has no language markup, so the titles of German
  * sources (field `sprache`) stand there unmarked (docs/spec-englisch.md, change 1.2): exactly these titles are exempt
- * from deutscheStellen, the same words anywhere else in the text are not, and never the label `hinweis` (it is in the
- * language of the page and stays checked).
+ * from deutscheStellen, the same words anywhere else in the text are not. The label `hinweis` is in the language of the
+ * page and stays checked, except the German headwords it quotes when the source has `sprache: de` (hinweisGeprueft).
  */
 export function ohneQuellentitel(
   md: string,
-  quellen: readonly { titel: string; url: string; hinweis?: string }[],
+  quellen: readonly { titel: string; url: string; sprache?: string; hinweis?: string }[],
 ): string {
   let text = md;
-  for (const { titel, url, hinweis } of quellen) {
+  for (const quelle of quellen) {
+    const { titel, url, hinweis } = quelle;
     const rest = hinweis ? ` (${hinweis})` : '';
+    const geprueft = hinweis ? ` (${hinweisGeprueft(quelle)})` : '';
     const eintrag = new RegExp(
       `^([ \\t]{0,3}\\d+\\.[ \\t]+)\\[${regexText(titel)}${regexText(rest)}\\]\\(${regexText(url)}\\)`,
       'gm',
     );
-    text = text.replace(eintrag, (_, anfang: string) => `${anfang}[${rest}](${url})`);
+    text = text.replace(eintrag, (_, anfang: string) => `${anfang}[${geprueft}](${url})`);
   }
   return text;
 }
