@@ -19,6 +19,10 @@ const quelle = z.object({
   titel: z.string(),
   url: z.url(),
   abgerufen: z.coerce.date(),
+  // Language of the source's title, only where it differs from the language of the article (a German
+  // title in an English article, or the other way round). The article page then marks the title
+  // as <cite lang="de"> or <cite lang="en"> (WCAG 3.1.2). Left out: the title is in the page language.
+  sprache: z.enum(['de', 'en']).optional(),
 });
 
 // Fields of an article, shared by the German collection `blog` and the English collection

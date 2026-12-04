@@ -1,7 +1,7 @@
 ---
 title: "Using a ferro rod properly: beginner basics"
 description: "Which matters more, the rod or the striker? The way to your first shower of sparks and how your hand strength relates to rod length."
-pubDate: 2026-12-02
+pubDate: 2026-12-04
 stand: 2026-12-02
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]

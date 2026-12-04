@@ -119,7 +119,7 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   Paragrafen und Artikel nach britischem Gebrauch: „Art. 6(1)(f) GDPR“, „Articles 15 to 21 GDPR“.
   Deutsche Eigennamen (Behörden) bleiben im englischen Text unausgezeichnet: Eigennamen sind von der
   Sprachauszeichnung ausgenommen (WCAG 3.1.2), und der Test erlaubt `lang="de"` in englischen Seiten
-  nur für Umschalter, Rechtshinweis und Zitate.
+  nur für Umschalter, Rechtshinweis, Zitate und Titel deutscher Quellen in der Quellenliste (Feld `sprache`).
 - **Prüfung durch einen zweiten Agenten**, der den Text nicht geschrieben hat: gegen das
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
@@ -169,6 +169,10 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
    bleiben `pubDate` (Veröffentlichungsdatum der englischen Fassung, nicht nach heute), `stand` und
    `updatedDate`, `autor`, `testbasiert`, `themen` und `zielgruppen` (die deutschen IDs; die englischen
    Namen kommen aus `src/lib/labels.ts`), `quellen` (Titel, URL und Abrufdatum wie im Original) und `titelbild.bild`.
+   Ist der Titel einer Quelle deutsch, bekommt sie das Feld `sprache: de` (Schema: `z.enum(['de', 'en'])`, optional,
+   nur setzen, wenn die Sprache des Titels von der des Artikels abweicht). Die Artikelseite setzt den Titel dann als
+   `<cite lang="de">` in der Quellenliste (auf deutschen Seiten entsprechend `sprache: en` als `<cite lang="en">`).
+   Die Markdown-Fassung kennt keine Sprachauszeichnung und zeigt den Titel unverändert.
    Schema: `src/content.config.ts` (Collection `blog-en`: dieselben Felder wie `blog`, dazu `original`).
 4. Text übersetzen: Tabellentitel mit `Table:`, interne Links relativ auf **englische** Seiten
    (`../../comparison/`, `../anderer-englischer-slug/`), nie auf deutsche. Ein Link auf einen englischen Artikel,

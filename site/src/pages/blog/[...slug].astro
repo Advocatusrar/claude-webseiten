@@ -161,7 +161,8 @@ jsonLd.push(breadcrumbLd(krumen));
         <ol>
           {data.quellen.map((q) => (
             <li>
-              <a href={q.url}>{q.titel}</a>, abgerufen am <Datum datum={q.abgerufen} />
+              <a href={q.url}>{q.sprache === 'en' ? <cite lang="en">{q.titel}</cite> : q.titel}</a>, abgerufen am{' '}
+              <Datum datum={q.abgerufen} />
             </li>
           ))}
         </ol>

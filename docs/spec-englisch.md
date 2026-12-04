@@ -1,11 +1,13 @@
 # Spezifikation: Englische Fassung „Sparks & Steel“
 
 Status: freigegeben
-Version: 1.1
+Version: 1.2
 Freigegeben vom Betreiber am 30.11.2026 (britisches Englisch, englische Adressen unter `/en/`).
 Grundlage: `docs/zieldefinition.md`, Entscheidungen 2 und 3.
 Änderung 1.1 vom Betreiber am 30.11.2026 freigegeben: kein Umschalter und kein `hreflang`, wenn eine Seite des Paares
 `noindex` ist (Punkte 3 und 4).
+Änderung 1.2, vom Betreiber am 4.12.2026 freigegeben: Titel deutscher Quellen in der Quellenliste (Feld `sprache`)
+sind auf englischen Seiten als `lang="de"` ausgezeichnet und gelten nicht als deutscher Fließtext.
 
 ## Ziel
 
@@ -64,8 +66,8 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
       Ziele antworten mit 200.
 - [ ] Der Sprachumschalter erscheint genau auf Seiten mit Gegenstück, bei dem keine der beiden Seiten `noindex` ist,
       und führt auf dieses.
-- [ ] Englische Seiten enthalten keinen deutschen Fließtext, außer Eigennamen, Zitaten und dem
-      Link auf die maßgebliche deutsche Rechtsfassung.
+- [ ] Englische Seiten enthalten keinen deutschen Fließtext, außer Eigennamen, Zitaten, Titeln deutscher Quellen in der
+      Quellenliste (Feld `sprache`, als `<cite lang="de">` ausgezeichnet) und dem Link auf die maßgebliche deutsche Rechtsfassung.
 - [ ] Auf englischen Seiten heißt die Website „Sparks & Steel“, auf deutschen „Funken & Stahl“.
 - [ ] Englische Seiten stehen in der Sitemap, alle internen Links funktionieren.
 - [ ] Die englischen Rechtstexte nennen die deutsche Fassung als maßgeblich und verlinken sie.
