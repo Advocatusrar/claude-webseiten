@@ -2,8 +2,11 @@
 // page shows one card per group under "Einstieg nach Zielgruppe", beginners first and
 // manufacturers last. A group page without published articles stays reachable, but is noindex
 // and missing from the sitemap and llms.txt; for manufacturers it says that contents follow with
-// the first test results, other empty groups keep the generic hint. A group with published
-// articles is indexable, in the sitemap and lists exactly its published articles, no drafts.
+// the first test results. A group with published articles is indexable, in the sitemap and lists
+// exactly its published articles, no drafts.
+// The generic hint of the other empty groups is checked together with noindex on pages rendered from synthetic articles
+// (tests/unit/zielgruppen-leer.test.ts), whatever the real articles are: since the striker article was published
+// (1fbdf1f) no group but Hersteller is empty, so a browser test of it here would never run.
 //
 // Which groups are empty is read from the article sources (src/content/blog), not hard-wired:
 // publishing or withdrawing an article changes which group is empty, not the expected behaviour.
@@ -39,9 +42,7 @@ type Id = keyof typeof ZIELGRUPPEN;
 const IDS = Object.keys(ZIELGRUPPEN) as Id[];
 const istId = (z: string): z is Id => Object.hasOwn(ZIELGRUPPEN, z);
 
-/** The generic hint on an empty group page, worded as before the new groups, in the first person (decision 4). */
-const ALLGEMEIN =
-  'Für diese Zielgruppe gibt es noch keine Artikel. Ich arbeite daran. Bis dahin findest du alle bisherigen Artikel im Blog.';
+/** Start of the generic hint on an empty group page (tests/unit/zielgruppen-leer.test.ts checks it in full). */
 const ALLGEMEIN_ANFANG = 'Für diese Zielgruppe gibt es noch keine Artikel.';
 /** Manufacturers: contents follow with the first test results (wording may vary slightly). */
 const HERSTELLER_LEER = /Inhalte\b[^.]*\bfolgen\b[^.]*\bersten Testergebnissen\b/;
@@ -295,6 +296,8 @@ test.describe('Zielgruppen', () => {
   });
 
   test('the empty Hersteller page says that contents follow with the first test results', async ({ page }) => {
+    // Once Hersteller has a published article, tests/unit/zielgruppen-leer.test.ts still checks the text with synthetic
+    // articles.
     test.skip(
       !LEER.includes('hersteller'),
       'Hersteller hat veröffentlichte Artikel: der Hinweis für leere Seiten entfällt.',
@@ -303,19 +306,6 @@ test.describe('Zielgruppen', () => {
     const inhalt = page.locator('main');
     await expect(inhalt).toContainText(HERSTELLER_LEER);
     await expect(inhalt).not.toContainText(ALLGEMEIN_ANFANG);
-  });
-
-  test('other target groups without published articles keep the generic hint', async ({ page }) => {
-    const andere = LEER.filter((id) => id !== 'hersteller');
-    test.skip(andere.length === 0, 'Außer Hersteller hat jede Zielgruppe veröffentlichte Artikel.');
-    for (const id of andere) {
-      await test.step(id, async () => {
-        await page.goto(seite(id));
-        const inhalt = page.locator('main');
-        await expect(inhalt, id).toContainText(ALLGEMEIN);
-        await expect(inhalt, id).not.toContainText(HERSTELLER_LEER);
-      });
-    }
   });
 
   test('a target group with published articles is indexable, in the sitemap and lists exactly its articles', async ({
