@@ -165,10 +165,10 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
    (Kleinbuchstaben, Bindestriche, keine Umlaute). Der Slug wird Teil der URL: `/en/blog/<englischer-slug>/`,
    Markdown-Fassung `/en/blog/<englischer-slug>.md`. Er muss nicht dem deutschen Slug entsprechen.
 2. `original:` auf den Slug des deutschen Artikels setzen (Dateiname in `src/content/blog/` ohne `.md`).
-3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`. Unverändert
-   bleiben `pubDate` (Veröffentlichungsdatum der englischen Fassung, nicht nach heute), `stand` und
-   `updatedDate`, `autor`, `testbasiert`, `themen` und `zielgruppen` (die deutschen IDs; die englischen
-   Namen kommen aus `src/lib/labels.ts`), `quellen` (URL und Abrufdatum wie im Original) und `titelbild.bild`.
+3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`. `pubDate` ist das
+   Veröffentlichungsdatum der englischen Fassung (nicht das des Originals, nicht nach heute). Unverändert
+   bleiben `stand` und `updatedDate` (aus dem Original), `autor`, `testbasiert`, `themen` und `zielgruppen`
+   (die deutschen IDs; die englischen Namen kommen aus `src/lib/labels.ts`), `quellen` (URL und Abrufdatum wie im Original) und `titelbild.bild`.
    **Quellentitel bleiben, wie das Original sie schreibt** (auch ein deutscher Titel wird nicht übersetzt). Die
    Klammerzusätze der Website an Quellentiteln („(Herstellerseite)“, „(Spiegelkopie)“, „(Synonymgruppe mit …)“) sind
    keine Titel, sondern eigene Hinweise der Website: Sie werden übersetzt, nach `../docs/glossar.md`
@@ -179,8 +179,9 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
    `<cite lang="de">` in der Quellenliste (auf deutschen Seiten entsprechend `sprache: en` als `<cite lang="en">`) und
    den `hinweis` in der Sprache der Seite in Klammern dahinter, außerhalb von `<cite>`: `<cite lang="de">Titel</cite> (Hinweis)`.
    Die Markdown-Fassung kennt keine Sprachauszeichnung und zeigt `[Titel (Hinweis)](URL)`.
-   Weil die englische Fassung später erscheint als das Datum von `stand` oder `updatedDate`, endet ihre Datumszeile mit
-   „Published: …“ (siehe „Datumsanzeige“ unter „Artikel anlegen“).
+   Weil die englische Fassung meist später erscheint als das Datum von `stand` oder `updatedDate`, endet ihre
+   Datumszeile in der Regel mit „Published: …“, nämlich genau dann, wenn `pubDate` nach `updatedDate ?? stand` liegt
+   (siehe „Datumsanzeige“ unter „Artikel anlegen“).
    Schema: `src/content.config.ts` (Collection `blog-en`: dieselben Felder wie `blog`, dazu `original`).
 4. Text übersetzen: Tabellentitel mit `Table:`, interne Links relativ auf **englische** Seiten
    (`../../comparison/`, `../anderer-englischer-slug/`), nie auf deutsche. Ein Link auf einen englischen Artikel,

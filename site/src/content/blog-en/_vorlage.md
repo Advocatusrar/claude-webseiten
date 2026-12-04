@@ -12,7 +12,7 @@ title: "[Title, at most 70 characters, answers the search question]"
 description: "[50 to 160 characters: the answer in one sentence, as in the German article.]"
 original: "[slug of the German article in src/content/blog, e.g. feuerstahl-mit-kindern; it must be published]"
 pubDate: 2099-12-31          # publication date of the English version; a draft keeps 2099-12-31
-# updatedDate: 2099-12-31    # only for a substantive revision after publication
+# updatedDate: 2099-12-31    # as in the German original (only if it has one)
 stand: 2099-12-31            # as in the German original (date the facts were last checked)
 autor: "Andreas Bauer"
 themen: [feuerstahl]         # the German ids, as in the original (English names come from src/lib/labels.ts)

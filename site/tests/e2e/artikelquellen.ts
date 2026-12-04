@@ -163,7 +163,7 @@ export function paareAusSammlungen(
 ): Paar[] {
   const vergeben = new Map<string, string>();
   const artikel = en.map((e) => {
-    const original = typeof e.daten.original === 'string' ? e.daten.original : '';
+    const original = typeof e.daten.original === 'string' ? e.daten.original.trim() : '';
     if (!de.some((d) => d.id === original))
       throw new Error(`src/content/blog-en/${e.datei}: original "${original}" is no published German article`);
     if (vergeben.has(original))

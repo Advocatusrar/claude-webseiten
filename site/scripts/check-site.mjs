@@ -371,7 +371,7 @@ for (const datei of html) {
         const rat =
           feld === 'datePublished'
             ? 'Setze pubDate auf das Veröffentlichungsdatum (Entwürfe behalten 2099-12-31 nur mit draft: true).'
-            : 'updatedDate (oder, falls es fehlt, stand) muss das Datum der Überarbeitung oder der letzten Faktenprüfung sein, kein Datum in der Zukunft.';
+            : 'dateModified ist das spätere Datum aus updatedDate (oder, falls es fehlt, stand) und pubDate: updatedDate oder stand muss das Datum der Überarbeitung oder der letzten Faktenprüfung sein, pubDate das Veröffentlichungsdatum, keines davon darf in der Zukunft liegen.';
         if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
           melde(datei, `BlogPosting: ${feld} ist kein Datum (${JSON.stringify(beitrag[feld])})`);
         } else if (datum > HEUTE) {

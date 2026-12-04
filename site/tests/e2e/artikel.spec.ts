@@ -1,7 +1,8 @@
 // Articles as delivered.
 // (1) Structured data: every article page carries exactly one BlogPosting node (not the more general Article) with
 //     headline, datePublished and dateModified, matching what the page shows: the H1, article:published_time and
-//     article:modified_time, and the last date of the meta line (the "Stand" or, if set, "Aktualisiert"). Author and
+//     article:modified_time, and the last date of the meta line (the "Stand", the "Aktualisiert" if set, or, if pubDate
+//     is later than both, the "Veröffentlicht"/"Published", as in an English translation). Author and
 //     publisher of that node are checked in seitenname.spec.ts and ich-form.spec.ts. The blog overview lists the
 //     articles in blogPost and the target group pages in hasPart, both as BlogPosting with the values of the article
 //     page. No page carries an Article node any more. English articles, the English blog overview and the English
