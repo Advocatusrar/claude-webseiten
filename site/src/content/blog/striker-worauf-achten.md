@@ -1,6 +1,4 @@
 ---
-# ENTWURF: draft bleibt true, bis der Betreiber Plausibilität und SEO geprüft hat.
-# pubDate bleibt 2099-12-31 bis zur Veröffentlichung; die Seitenprüfung lehnt ein Datum in der Zukunft ab.
 # Der Wildo-Katalog wurde am 2026-12-03 geöffnet und steht unter quellen. Die Herstellerseite von Sharpal
 # hat der Betreiber am 2026-12-04 geliefert, sie steht ebenfalls unter quellen. Forest Fundamentals ist
 # weiterhin keine Quelle.
@@ -11,7 +9,7 @@
 # TEXT VOM BETREIBER (freigegeben am 2026-12-03): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
-pubDate: 2099-12-31
+pubDate: 2026-12-04
 stand: 2026-12-04
 autor: "Andreas Bauer"
 themen: ["striker"]
@@ -29,7 +27,6 @@ quellen:
 faq:
   - frage: "Brauchen Linkshänder einen besonderen Striker?"
     antwort: "Achte vor allem auf die Kanten. Ein Striker mit zwei oder vier scharfen Kanten lässt sich nach meiner Auswertung mit beiden Händen nutzen, das gilt für sieben von elf Strikern, die ich gemessen habe."
-draft: true
 ---
 
 Die Macht des Strikers möge mit dir sein =)
@@ -38,7 +35,7 @@ Kurz gesagt: Achte beim Striker zuerst auf die Kante. Sie muss härter sein als 
 
 Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt über 100 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
 
-Was ist also wichtiger, der Striker oder der [Ferrocerium-Stab](../feuerstahl-worauf-achten/)? Nach meinen Erfahrungen aus den Kursen und meinen Vergleichen verschiedener Feuerstahlsets achte ich zuerst auf den Striker. Mit einem passenden Schaber spielt die Wahl des Mischmetallstabs für die Funkenbildung meist eine geringere Rolle. Beim Sharpal 129N habe ich allerdings gemerkt, dass seine harte Kante nicht mit jedem Stab gleich gut funktioniert.
+Was ist also wichtiger, der Striker oder der [Ferrocerium-Stab](../feuerstahl-worauf-achten/)? Nach meinen Erfahrungen aus den Kursen und [meinen Vergleichen](../../vergleichstest/) verschiedener Feuerstahlsets achte ich zuerst auf den Striker. Mit einem passenden Schaber spielt die Wahl des Mischmetallstabs für die Funkenbildung meist eine geringere Rolle. Beim Sharpal 129N habe ich allerdings gemerkt, dass seine harte Kante nicht mit jedem Stab gleich gut funktioniert.
 
 ## Worauf solltest du bei der Auswahl deines Strikers achten?
 
@@ -132,6 +129,6 @@ Das ist meine Einschätzung beim Benutzen, keine Härtemessung mit einem Messger
 
 ## Brauchen Anfänger einen anderen Striker als Geübte?
 
-Anfängern würde ich einen Striker empfehlen, mit dem sie zuverlässig Funken erzeugen können, etwa eines der drei oben vorgestellten Modelle. Dabei achte ich darauf, wie lang die nutzbare Kante ist und wie lange sie scharf bleibt.
+[Anfängern](../feuerstahl-benutzen/) würde ich einen Striker empfehlen, mit dem sie zuverlässig Funken erzeugen können, etwa eines der drei oben vorgestellten Modelle. Dabei achte ich darauf, wie lang die nutzbare Kante ist und wie lange sie scharf bleibt.
 
 Mit zunehmender Übung weißt du, wo die scharfe Kante sitzt, wie viel Kraft du brauchst und wann du deine Schabtechnik an den Zunder anpassen musst. Bei der Wahl des Strikers macht es für mich deshalb kaum einen Unterschied, ob jemand gerade anfängt oder schon geübt ist. Für die Funken zählt vor allem der Striker, für die Handhabung fällt aus meiner Sicht die Länge des Feuerstabes stärker ins Gewicht. Für welchen Anwendungszweck die Stablänge eine Rolle spielt, erläutere ich in [diesem Artikel](../feuerstahl-stablaenge/).
