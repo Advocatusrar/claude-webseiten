@@ -162,7 +162,7 @@ Pflichtfelder (Schema: `src/content.config.ts`):
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`       | höchstens 70 Zeichen                                                                                                                   |
 | `description` | 50 bis 160 Zeichen, enthält die Antwort                                                                                                |
-| `pubDate`     | Veröffentlichungsdatum, `JJJJ-MM-TT`                                                                                                   |
+| `pubDate`     | Veröffentlichungsdatum, `JJJJ-MM-TT`; Entwurf: `2099-12-31` bis zur Veröffentlichung, ein Datum in der Zukunft lehnt der Build ab      |
 | `stand`       | Datum der letzten Faktenprüfung                                                                                                        |
 | `themen`      | mindestens eins aus `feuerstahl`, `striker`, `verbindung`, `sicherheit`, `recht`                                                       |
 | `zielgruppen` | mindestens eine aus `einsteiger`, `outdoor`, `bushcraft`, `selbstversorger`, `survival`, `eltern-kinder`, `linkshaender`, `hersteller` |

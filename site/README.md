@@ -34,7 +34,11 @@ kein Tracking (auch in CSS, SVG und `<style>`), genau eine H1, `lang="de-DE"` (u
 `lang="en-GB"`) und eine Meta-Description pro Seite, gültiges JSON-LD, die Sitemaps (nur indexierbare
 HTML-Seiten), dass kein Entwurf (`draft: true`) in `dist/` auftaucht, dass jede Bild-Datei in
 `dist/_astro/` von einer ausgelieferten Datei verlinkt wird (so bleiben Bilder von Entwürfen
-nicht unverlinkt abrufbar), und Platzhalter wie `[Vorname Nachname]` oder `example.org`. Platzhalter sind lokal und
+nicht unverlinkt abrufbar), Platzhalter wie `[Vorname Nachname]`, `example.org` oder einen redaktionellen Linkplatzhalter in runden Klammern
+(`(Verlinkung)`, `(Link)`, `(Link folgt)`, `(Link einfügen)`, `(Verweis)`; die sichtbaren Marker „(Artikel folgt)“ und
+„(coming soon)“ sind erlaubt) und, dass kein Artikel ein Veröffentlichungsdatum in der Zukunft hat (`datePublished`
+und `dateModified` im JSON-LD, Stichtag ist heute in `Europe/Berlin`, überschreibbar mit `CHECK_HEUTE=JJJJ-MM-TT`;
+immer ein Fehler). Platzhalter sind lokal und
 in Pull Requests nur ein Hinweis; mit `CHECK_LIVE=1` sind sie ein Fehler
 (`CHECK_LIVE=1 npm test`).
 
