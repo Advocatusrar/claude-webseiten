@@ -211,6 +211,11 @@ Pflichtfelder (Schema: `src/content.config.ts`):
 | `zielgruppen` | mindestens eine aus `einsteiger`, `outdoor`, `bushcraft`, `selbstversorger`, `survival`, `eltern-kinder`, `linkshaender`, `hersteller` |
 | `quellen`     | mindestens eine, je `titel`, `url`, `abgerufen`                                                                                        |
 
+Optional in `quellen`: `sprache: en`, wenn der echte Quellentitel englisch ist; die Seite setzt den Titel dann als
+`<cite lang="en">`. `hinweis` enthält den eigenen Hinweis der Website zur Quelle (z. B. „Herstellerseite“), ohne
+Klammern. Die Seite zeigt ihn in Klammern hinter dem Titel, außerhalb von `<cite>`. `titel` enthält nur den echten
+Titel. Details und Beispiel unter „Englischen Artikel anlegen“, Schritt 3.
+
 Optional: `updatedDate`, `autor` (Standard „Andreas Bauer“, kommt aus
 `SITE.betreiber.name` in `src/site.ts`; in den strukturierten Daten steht der Autor
 immer als Person), `testbasiert` (Standard `false`), `faq`

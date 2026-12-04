@@ -15,6 +15,8 @@ quellen:
   - titel: "[Titel der Quelle]"
     url: "https://example.org/quelle-ersetzen"
     abgerufen: 2099-12-31
+    # sprache: en   # nur, wenn der echte Quellentitel englisch ist: die Seite markiert ihn <cite lang="en">
+    # hinweis: "Herstellerseite"   # nur mit eigenem Hinweis der Website, ohne Klammern; erscheint in Klammern nach dem Titel
 faq:
   - frage: "[Eine Frage, die Leser wirklich stellen?]"
     antwort: "[Kurze, direkte Antwort in ein bis drei Sätzen.]"
