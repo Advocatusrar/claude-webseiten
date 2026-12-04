@@ -18,6 +18,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
 import { ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { UNBEKANNT } from './crawl';
 import { spracheAusPfad, type Sprache } from './hilfen';
@@ -52,16 +53,19 @@ function teile(text: string): { kopf: string | undefined; rumpf: string } {
 
 /**
  * Ids of the published articles with their files, as the content collection gives them (src/content.config.ts: every
- * .md file whose name does not start with "_", the path without extension) and blog/[...slug].astro builds them (draft
- * not true).
+ * .md file whose name does not start with "_", the path without extension) and blog/[...slug].astro builds them (no
+ * draft as entwurf.mjs decides it, the one definition the blog collection, vite-bilder.mjs and check-site follow, so
+ * "draft": true, draft : true and draft: True are drafts here as well).
  */
 function artikel(): { id: string; datei: URL }[] {
   return dateien(BLOG_ORDNER)
     .filter((p) => p.endsWith('.md') && !p.split('/').at(-1)!.startsWith('_'))
     .filter((p) => {
-      const { kopf } = teile(readFileSync(new URL(p, BLOG_ORDNER), 'utf8'));
-      if (kopf === undefined) throw new Error(`src/content/blog/${p}: no frontmatter`);
-      return !/^draft:\s*true\b/m.test(kopf);
+      const frontmatter = frontmatterVon(readFileSync(new URL(p, BLOG_ORDNER), 'utf8'));
+      if (frontmatter !== null && Object.keys(frontmatter).length === 0) {
+        throw new Error(`src/content/blog/${p}: no frontmatter`);
+      }
+      return !istEntwurf(frontmatter);
     })
     .map((p) => ({ id: p.replace(/\.md$/, '').toLowerCase(), datei: new URL(p, BLOG_ORDNER) }));
 }

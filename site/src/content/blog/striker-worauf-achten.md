@@ -1,10 +1,11 @@
 ---
 # ENTWURF: draft bleibt true, bis der Betreiber Plausibilität und SEO geprüft hat.
+# pubDate bleibt 2099-12-31 bis zur Veröffentlichung; die Seitenprüfung lehnt ein Datum in der Zukunft ab.
 # Der Wildo-Katalog wurde am 2026-12-03 geöffnet und steht unter quellen. Die Seiten von Sharpal
 # und Forest Fundamentals blockieren automatischen Abruf und sind deshalb noch nicht als Quelle eingetragen.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
-pubDate: 2026-10-22
+pubDate: 2099-12-31
 stand: 2026-12-03
 autor: "Andreas Bauer"
 themen: ["striker"]

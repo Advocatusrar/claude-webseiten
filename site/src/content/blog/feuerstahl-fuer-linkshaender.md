@@ -9,7 +9,7 @@
 # Artikel. Solange er Entwurf ist, führt dieser Link ins Leere.
 title: "Feuerstahl und Striker für Linkshänder: Was du selbst prüfen kannst"
 description: "Ob Linkshänder einen anderen Feuerstahl oder Striker brauchen, ist bisher nicht belegt. Probier beides in der Hand aus, mit der du ziehst."
-pubDate: 2026-10-22
+pubDate: 2099-12-31
 stand: 2026-10-22
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]

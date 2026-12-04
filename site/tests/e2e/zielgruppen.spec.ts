@@ -13,6 +13,7 @@ import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIResponse, type Page, type Response } from '@playwright/test';
+import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
 import { seitenAusSitemap } from './hilfen';
 import { SCHMAL_GROSS } from './projekte';
 import { laden, ZIELGRUPPE_KOPF } from './schriftgroesse';
@@ -92,18 +93,23 @@ function wert(zeilen: string[], schluessel: string): string | undefined {
   return z === undefined ? undefined : ohneAnfuehrung(ohneKommentar(z.slice(schluessel.length + 1)));
 }
 
-/** Articles as the content collection sees them: files not starting with "_", id from slug or path. */
+/**
+ * Articles as the content collection sees them: files not starting with "_", id from slug or path, a draft as entwurf.mjs
+ * decides it (the one definition the blog collection, vite-bilder.mjs and check-site follow, so "draft": true,
+ * draft : true and draft: True are drafts here as well).
+ */
 function artikelQuellen(): Quelle[] {
   return dateien(BLOG)
     .filter((d) => d.endsWith('.md') && !basename(d).startsWith('_'))
     .map((datei) => {
-      const kopf = readFileSync(datei, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+      const text = readFileSync(datei, 'utf8');
+      const kopf = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
       const zeilen = kopf.split(/\r?\n/);
       return {
         datei: relative(BLOG, datei),
         slug: wert(zeilen, 'slug') || relative(BLOG, datei).split(sep).join('/').replace(/\.md$/, '').toLowerCase(),
         titel: wert(zeilen, 'title') ?? '',
-        draft: /^true$/i.test(wert(zeilen, 'draft') ?? ''),
+        draft: istEntwurf(frontmatterVon(text)),
         zielgruppen: liste(zeilen, 'zielgruppen'),
       };
     });

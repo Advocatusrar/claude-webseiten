@@ -96,7 +96,7 @@ Abschnitt „Englische Fassung“.
    das automatisch, dazu die Typprüfung) (baut die Seite und prüft
    Links und Anker auch in `llms.txt` und den `.md`-Fassungen, externe Ressourcen und
    Tracking, H1, `lang`, Meta-Description, JSON-LD, Sitemaps, dass kein Entwurf in
-   `dist/` auftaucht, und Platzhalter). Erst pushen, wenn der Test grün ist.
+   `dist/` auftaucht, kein Veröffentlichungsdatum in der Zukunft, und Platzhalter). Erst pushen, wenn der Test grün ist.
    Browsertests lokal nur für die betroffenen Specs (`npx playwright test <specs>`); die
    ganze Suite läuft in der CI.
 3. **Pull Request** gegen `main` öffnen. Die Pipeline prüft erneut, zusätzlich mit
@@ -162,7 +162,7 @@ Pflichtfelder (Schema: `src/content.config.ts`):
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`       | höchstens 70 Zeichen                                                                                                                   |
 | `description` | 50 bis 160 Zeichen, enthält die Antwort                                                                                                |
-| `pubDate`     | Veröffentlichungsdatum, `JJJJ-MM-TT`                                                                                                   |
+| `pubDate`     | Veröffentlichungsdatum, `JJJJ-MM-TT`; Entwurf: `2099-12-31`; ein Datum nach heute (Europe/Berlin) lehnt `check-site` ab (`npm test`)   |
 | `stand`       | Datum der letzten Faktenprüfung                                                                                                        |
 | `themen`      | mindestens eins aus `feuerstahl`, `striker`, `verbindung`, `sicherheit`, `recht`                                                       |
 | `zielgruppen` | mindestens eine aus `einsteiger`, `outdoor`, `bushcraft`, `selbstversorger`, `survival`, `eltern-kinder`, `linkshaender`, `hersteller` |

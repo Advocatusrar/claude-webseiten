@@ -16,6 +16,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
 import { htmlSeiten, pfad, test } from './crawl';
 import { ohneBasisPfad, SEITENNAME, spracheAusPfad } from './hilfen';
 import {
@@ -48,6 +49,10 @@ interface ArtikelQuelle {
   description: string;
   /** "2026-10-22" */
   pubDate: string;
+  /**
+   * A draft as entwurf.mjs decides it, the one definition the blog collection, vite-bilder.mjs and check-site follow (so
+   * "draft": true, draft : true and draft: True are drafts here as well).
+   */
   draft: boolean;
 }
 
@@ -74,7 +79,8 @@ function artikelQuellen(): ArtikelQuelle[] {
   return dateien(BLOG_QUELLE)
     .filter((d) => d.endsWith('.md') && !basename(d).startsWith('_'))
     .map((datei) => {
-      const kopf = readFileSync(datei, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      const text = readFileSync(datei, 'utf8');
+      const kopf = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
       if (!kopf) throw new Error(`${datei}: kein Frontmatter`);
       const felder = new Map<string, string>();
       let letzter = '';
@@ -83,21 +89,19 @@ function artikelQuellen(): ArtikelQuelle[] {
         if (m) {
           letzter = m[1];
           felder.set(m[1], m[2]);
-        } else if (/^\s+\S/.test(zeile) && ['title', 'description', 'pubDate', 'draft', 'slug'].includes(letzter))
+        } else if (/^\s+\S/.test(zeile) && ['title', 'description', 'pubDate', 'slug'].includes(letzter))
           throw new Error(`${datei}: ${letzter} über mehrere Zeilen wird hier nicht gelesen`);
       }
       const wert = (k: string) => (felder.has(k) ? yamlWert(felder.get(k)!, `${datei} ${k}`) : undefined);
       const pubDate = wert('pubDate') ?? '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(pubDate)) throw new Error(`${datei}: pubDate ${pubDate} ist kein Datum`);
-      const draft = wert('draft') ?? 'false';
-      if (!/^(true|false)$/.test(draft)) throw new Error(`${datei}: draft ${draft}`);
       return {
         datei,
         slug: wert('slug') ?? relative(BLOG_QUELLE, datei).split(sep).join('/').replace(/\.md$/, '').toLowerCase(),
         title: wert('title') ?? '',
         description: wert('description') ?? '',
         pubDate,
-        draft: draft === 'true',
+        draft: istEntwurf(frontmatterVon(text)),
       };
     });
 }

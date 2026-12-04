@@ -20,8 +20,11 @@
 //  (e) sitemaps: every <loc> exists; page sitemaps only list HTML pages without noindex, no 404
 //  (f) drafts (draft: true in src/content/blog, read as the collection reads it, entwurf.mjs) leave no trace: their slug
 //      appears in no file in dist
-//  (g) placeholders such as [Vorname Nachname], example.org or mailto:[ are hints; with
-//      CHECK_LIVE=1 (set by the GitHub Action for the deploy from main) they are errors
+//  (g) placeholders such as [Vorname Nachname], example.org, mailto:[ or an editorial link
+//      placeholder in round brackets ((Verlinkung), (Link), (Link folgt), (Link einfügen),
+//      (Verweis), case-insensitive; not the rendered markers (Artikel folgt) and (coming soon))
+//      are hints; with CHECK_LIVE=1 (set by the GitHub Action for the deploy from main) they
+//      are errors
 //  (h) version.txt, if present, holds exactly the full commit (40 hex digits) and a line
 //      break, equal to GIT_COMMIT if that is set; with CHECK_LIVE=1 it must be present
 //  (i) every image file in dist/_astro (svg, jpg, jpeg, png, webp, avif, gif) is referenced by
@@ -29,6 +32,11 @@
 //      a srcset counts; the source copy of a chart counts if one of its size variants is linked).
 //      An image nobody links is a leftover, typically of a draft, and would be public after the
 //      deploy.
+//  (j) no publication date in the future: in every JSON-LD object of @type BlogPosting (also nested,
+//      e.g. in the blog list) datePublished and, if present, dateModified must not be later than
+//      today. Today is the calendar date in Europe/Berlin (the CI runs in UTC, the operator publishes
+//      in German time); CHECK_HEUTE=YYYY-MM-DD overrides it for tests. Always an error, drafts keep
+//      the placeholder 2099-12-31 and never reach dist/.
 // Warnings only (exit code stays 0): skipped heading levels, hints from (b) and (g).
 // Exit code 1 on errors.
 
@@ -46,6 +54,23 @@ let BASE = process.env.CHECK_BASE ?? BASE_PATH;
 BASE = `/${BASE.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
 const ORIGIN = new URL(SITE).origin;
 const LIVE = process.env.CHECK_LIVE === '1';
+
+// (j) today as calendar date in Europe/Berlin, overridable with CHECK_HEUTE=YYYY-MM-DD
+const HEUTE =
+  process.env.CHECK_HEUTE ?? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+if (!/^\d{4}-\d{2}-\d{2}$/.test(HEUTE)) {
+  console.error(`CHECK_HEUTE muss JJJJ-MM-TT sein, ist ${JSON.stringify(HEUTE)}.`);
+  process.exit(1);
+}
+
+/** All objects in a parsed JSON-LD value whose @type is (or includes) BlogPosting, nested ones included. */
+function blogPostings(wert) {
+  if (Array.isArray(wert)) return wert.flatMap(blogPostings);
+  if (wert === null || typeof wert !== 'object') return [];
+  const typ = wert['@type'];
+  const eigene = typ === 'BlogPosting' || (Array.isArray(typ) && typ.includes('BlogPosting')) ? [wert] : [];
+  return [...eigene, ...Object.values(wert).flatMap(blogPostings)];
+}
 
 if (!existsSync(DIST)) {
   console.error(`dist/ fehlt (${DIST}). Erst "npm run build" ausführen.`);
@@ -331,10 +356,28 @@ for (const datei of html) {
   const ldRe = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
   let ld;
   while ((ld = ldRe.exec(inhalt))) {
+    let daten;
     try {
-      JSON.parse(ld[1]);
+      daten = JSON.parse(ld[1]);
     } catch (e) {
       melde(datei, `ungültiges JSON-LD: ${e.message}`);
+      continue;
+    }
+    // (j) no publication date in the future
+    for (const beitrag of blogPostings(daten)) {
+      for (const feld of ['datePublished', 'dateModified']) {
+        if (beitrag[feld] === undefined) continue;
+        const datum = typeof beitrag[feld] === 'string' ? beitrag[feld].slice(0, 10) : '';
+        const rat =
+          feld === 'datePublished'
+            ? 'Setze pubDate auf das Veröffentlichungsdatum (Entwürfe behalten 2099-12-31 nur mit draft: true).'
+            : 'updatedDate (oder, falls es fehlt, stand) muss das Datum der Überarbeitung oder der letzten Faktenprüfung sein, kein Datum in der Zukunft.';
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
+          melde(datei, `BlogPosting: ${feld} ist kein Datum (${JSON.stringify(beitrag[feld])})`);
+        } else if (datum > HEUTE) {
+          melde(datei, `BlogPosting: ${feld} ${datum} liegt in der Zukunft (heute ${HEUTE}, Europe/Berlin). ` + rat);
+        }
+      }
     }
   }
 
@@ -573,6 +616,9 @@ const PLATZHALTER = [
   { re: /\[(?=[^\]\n]*\p{L})[^\[\]\n]{2,80}\](?![(\[:])/gu, nurText: true },
   { re: /[\w.+-]*@?\bexample\.(?:org|com|net)\b/gi },
   { re: /mailto:(?:\[|%5B)[^"'\s>]*/gi },
+  // editorial link placeholder in round brackets, not the Markdown link target "](link)" and not the
+  // rendered markers "(Artikel folgt)" and "(coming soon)"
+  { re: /(?<!\])\((?:verlinkung|link(?: folgt| einfügen)?|verweis)\)/giu, nurText: true },
 ];
 for (const datei of alle.filter((f) => /\.(html|md|txt|xml)$/.test(f))) {
   const roh = readFileSync(datei, 'utf8');
