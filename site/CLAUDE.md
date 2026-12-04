@@ -23,6 +23,13 @@ Abschnitt „Englische Fassung“.
   Fakten zuletzt geprüft wurden). Bei Überarbeitung nach Veröffentlichung zusätzlich
   `updatedDate` setzen. Reine Tippfehler-Korrekturen ändern `stand` nicht.
 - `testbasiert: true` nur, wenn der Artikel Ergebnisse aus eigenen Tests enthält.
+- **Texte vom Betreiber.** Ein Kommentar `# TEXT VOM BETREIBER (freigegeben am JJJJ-MM-TT)`
+  im Frontmatter kennzeichnet einen Artikel, dessen Text vom Betreiber stammt. Erfahrungsaussagen
+  in der Ich-Form (Kurse, praktische Tests, Beobachtungen) gelten dort als vom Betreiber belegt:
+  Agenten verlangen dafür keinen Beleg und melden sie nicht als unbelegt. Fakten Dritter
+  (Herstellerangaben, Studien, Gesetze) brauchen weiterhin eine Quelle. Agenten schreiben
+  selbst nie Erfahrungsaussagen in der Ich-Form. Ich-Aussagen ohne diesen Kommentar bleiben
+  prüfpflichtig. Nur ein Agent mit ausdrücklicher Freigabe des Betreibers setzt die Markierung.
 
 ## Stil
 
