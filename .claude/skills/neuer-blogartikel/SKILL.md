@@ -53,14 +53,14 @@ Frontmatter füllen und die Kommentare der Vorlage entfernen:
 | --- | --- |
 | `title` | Es zählt der volle `<title>`: Artikel-Titel plus „ \| Funken & Stahl“ (17 Zeichen), Ziel etwa 60 Zeichen, also Artikel-Titel bis etwa 43 (Schema erlaubt höchstens 70), beantwortet die Leitfrage |
 | `description` | 50 bis 155 Zeichen (Schema: 50 bis 160), enthält die Antwort |
-| `pubDate` | geplantes Veröffentlichungsdatum |
+| `pubDate` | im Entwurf `2099-12-31`, bei der Veröffentlichung das echte Veröffentlichungsdatum (ein Datum in der Zukunft lehnt die Seitenprüfung ab) |
 | `stand` | heute |
 | `updatedDate` | nur bei Überarbeitung nach Veröffentlichung („aktualisiert am“) |
 | `autor` | aus Schritt 1 |
 | `testbasiert` | `false`, außer der Artikel enthält Ergebnisse eigener Tests |
 | `quellen` | alle Quellen aus Schritt 3, keine `example.org` |
 | `faq` | echte Leserfragen, Antworten in ein bis drei Sätzen |
-| `draft` | `true` lassen, bis der Auftraggeber freigibt |
+| `draft` | `true` lassen, bis der Auftraggeber freigibt. Beim Umstellen auf `draft: false` zugleich `pubDate` auf das Veröffentlichungsdatum und `stand` auf das Datum der letzten Faktenprüfung setzen |
 
 Zeichen zählen, nicht schätzen:
 `node -e 'console.log([...process.argv[1]].length)' "<text>"`
