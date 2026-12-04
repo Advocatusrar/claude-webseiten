@@ -57,19 +57,27 @@ export const pfade = {
 
 /**
  * Paths of the English pages (docs/spec-englisch.md, item 2). Only pages that are translated and
- * checked are listed here (spec item 10); the rest of the spec table follows in later steps:
- * blog: 'en/blog/', article: 'en/blog/<english-slug>/',
- * target group: 'en/blog/audience/<id-en>/' (ids in docs/glossar.md),
- * llms: 'en/llms.txt'. Which German page belongs to which English one is decided in src/lib/sprache.ts.
+ * checked are listed here (spec item 10); `llms` ('en/llms.txt') follows in a later step.
+ * blog: 'en/blog/', article: 'en/blog/<english-slug>/' (own content collection blog-en),
+ * target group: 'en/blog/audience/<id-en>/' (ids in docs/glossar.md, ZIELGRUPPEN_EN in labels.ts).
+ * Which German page belongs to which English one is decided in src/lib/sprache.ts (named pages) and
+ * src/lib/artikelpaare.ts (articles and target groups, derived from the collections).
  */
 export const pfadeEn = {
   start: 'en/',
   vergleichstest: 'en/comparison/',
   rechner: 'en/comparison/#calculators',
+  blog: 'en/blog/',
   kontakt: 'en/contact/',
   ueberMich: 'en/about/',
   impressum: 'en/legal-notice/',
   datenschutz: 'en/privacy/',
+  artikel: (id: string) => `en/blog/${id}/`,
+  artikelMarkdown: (id: string) => `en/blog/${id}.md`,
+  /** Folder of the target group pages (not an article). */
+  zielgruppen: 'en/blog/audience/',
+  /** Page of a target group by its English id (ZIELGRUPPEN_EN[...].id), e.g. 'beginners'. */
+  zielgruppe: (idEn: string) => `en/blog/audience/${idEn}/`,
 } as const;
 
 /** Removes the base path from a pathname so pages can compare their location. */

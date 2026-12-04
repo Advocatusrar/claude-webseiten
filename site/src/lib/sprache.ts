@@ -69,13 +69,27 @@ export const SEITEN: Record<SeitenName, SeitenPfade> = {
   start: { de: pfade.start, en: pfadeEn.start },
   vergleichstest: { de: pfade.vergleichstest, en: pfadeEn.vergleichstest },
   rechner: { de: pfade.rechner, en: pfadeEn.rechner },
-  blog: { de: pfade.blog },
+  blog: { de: pfade.blog, en: pfadeEn.blog },
   ueberMich: { de: pfade.ueberMich, en: pfadeEn.ueberMich },
   kontakt: { de: pfade.kontakt, en: pfadeEn.kontakt },
   impressum: { de: pfade.impressum, en: pfadeEn.impressum },
   datenschutz: { de: pfade.datenschutz, en: pfadeEn.datenschutz },
   llms: { de: 'llms.txt' },
 };
+
+/**
+ * Page pairs that are not named in SEITEN because they come from the content collections: an
+ * article and its English translation, a target group page and its English page. One entry per
+ * pair, path per language without base. src/lib/artikelpaare.ts derives them from the collections
+ * (the English article names its German original, the target groups from ZIELGRUPPEN_EN); the
+ * pure functions below take them as an argument, so unit tests can use synthetic data.
+ */
+export interface WeitereSeiten {
+  paare: readonly Record<Sprache, string>[];
+}
+
+/** No further pairs: only the named pages of SEITEN. */
+export const KEINE_WEITEREN: WeitereSeiten = { paare: [] };
 
 /** Path of a page in a language, or undefined if the page does not exist in it (yet). */
 export function seitenPfad(seite: SeitenName, sprache: Sprache): string | undefined {
@@ -103,12 +117,17 @@ function normiert(pfad: string): string {
 }
 
 /**
- * All language versions of the page at `pfadOhneBasis`, if it exists in more than one language.
+ * All language versions of the page at `pfadOhneBasis`, if it exists in more than one language: a
+ * named page of SEITEN or a pair of `weitere` (articles, target groups).
  * Pages with an anchor in the table (rechner) are no pages of their own and never match.
  */
-export function seitenpaar(pfadOhneBasis: string): Record<Sprache, string> | undefined {
+export function seitenpaar(
+  pfadOhneBasis: string,
+  weitere: WeitereSeiten = KEINE_WEITEREN,
+): Record<Sprache, string> | undefined {
   const p = normiert(pfadOhneBasis);
-  for (const pfadeJeSprache of Object.values(SEITEN)) {
+  const kandidaten = [...Object.values(SEITEN), ...weitere.paare];
+  for (const pfadeJeSprache of kandidaten) {
     const werte = SPRACH_IDS.map((s) => pfadeJeSprache[s]);
     if (werte.some((w) => w === undefined || w.includes('#'))) continue;
     if (werte.includes(p)) return pfadeJeSprache as Record<Sprache, string>;
@@ -117,8 +136,11 @@ export function seitenpaar(pfadOhneBasis: string): Record<Sprache, string> | und
 }
 
 /** The counterpart of a page in the other language(s), or an empty list without counterpart. */
-export function gegenstuecke(pfadOhneBasis: string): { sprache: Sprache; pfad: string }[] {
-  const paar = seitenpaar(pfadOhneBasis);
+export function gegenstuecke(
+  pfadOhneBasis: string,
+  weitere: WeitereSeiten = KEINE_WEITEREN,
+): { sprache: Sprache; pfad: string }[] {
+  const paar = seitenpaar(pfadOhneBasis, weitere);
   if (!paar) return [];
   const eigene = spracheVon(pfadOhneBasis);
   return SPRACH_IDS.filter((s) => s !== eigene).map((s) => ({ sprache: s, pfad: paar[s] }));
@@ -127,25 +149,27 @@ export function gegenstuecke(pfadOhneBasis: string): { sprache: Sprache; pfad: s
 /**
  * True if `pfadOhneBasis` lies in the area of a non-default language (e.g. en/...) but is no
  * published page or file there. Used to turn links to pages that are not translated yet into
- * text with "(coming soon)". Paths of the default language are never reported here.
+ * text with "(coming soon)". Paths of the default language are never reported here. The Markdown
+ * version of an article (en/blog/<slug>.md) exists exactly when its page does.
  */
-export function fehltInSprache(pfadOhneBasis: string): boolean {
+export function fehltInSprache(pfadOhneBasis: string, weitere: WeitereSeiten = KEINE_WEITEREN): boolean {
   const p = normiert(pfadOhneBasis);
   const sprache = spracheVon(p);
   if (sprache === STANDARDSPRACHE) return false;
-  return !Object.values(SEITEN).some((s) => s[sprache] !== undefined && normiert(s[sprache]!) === p);
+  const seite = p.endsWith('.md') ? `${p.slice(0, -'.md'.length)}/` : p;
+  const vorhanden = (pfad: string | undefined) => pfad !== undefined && normiert(pfad) === seite;
+  return !(
+    Object.values(SEITEN).some((s) => vorhanden(s[sprache])) || weitere.paare.some((s) => vorhanden(s[sprache]))
+  );
 }
 
 /**
- * Languages that have an RSS feed. The single source for the feed endpoints, the <link
- * rel="alternate"> in the head (Base.astro) and the visible link (FeedLink.astro). English has
- * none: it appears only once English articles and the English blog overview exist
- * (docs/spec-englisch.md, item 10). To start it: add 'en' here, add src/pages/en/rss.xml.ts
- * (a copy of src/pages/rss.xml.ts with 'en'), add the English blog path to SEITEN, give
- * feedFuerSprache (src/lib/feed.ts) the English articles and their paths, put <FeedLink /> on
- * the English blog overview. check-site then finds the feed announced in the page heads.
+ * Languages that have an RSS feed, each with its own feed of the articles in that language. The
+ * single source for the feed endpoints (src/pages/rss.xml.ts, src/pages/en/rss.xml.ts), the <link
+ * rel="alternate"> in the head (Base.astro) and the visible link (FeedLink.astro). check-site
+ * finds the feed announced in the page heads.
  */
-export const FEED_SPRACHEN: readonly Sprache[] = ['de'];
+export const FEED_SPRACHEN: readonly Sprache[] = ['de', 'en'];
 
 export function hatFeed(sprache: Sprache): boolean {
   return FEED_SPRACHEN.includes(sprache);

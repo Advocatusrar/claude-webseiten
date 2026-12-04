@@ -129,13 +129,19 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
-  **Nicht abgedeckt:** Artikel und Zielgruppenseiten. Ihre Pfade entstehen aus den Content
-  Collections (ein Artikel pro Slug, eine Zielgruppenseite pro Zielgruppe) und stehen nicht in
-  `SEITEN`; `seitenpaar()` und `fehltInSprache()` kennen sie noch nicht. Sie brauchen in Teilschritt 3
-  einen eigenen Mechanismus, der ihre Paare aus den Collections ableitet (Zuordnung deutscher und
-  englischer Slug, englische Zielgruppen-IDs aus `ZIELGRUPPEN_EN`). Bis dahin gibt es für sie weder
-  Umschalter noch `hreflang`, und Links auf englische Artikel- oder Zielgruppenpfade gelten auf
-  englischen Seiten als „(coming soon)“.
+  **Artikel und Zielgruppenseiten** stehen nicht in `SEITEN`, ihre Paare leitet `src/lib/artikelpaare.ts`
+  aus den Content Collections ab (`weitereSeiten()`): ein englischer Artikel (Collection `blog-en`) nennt
+  im Feld `original` den Slug seines deutschen Artikels, daraus entsteht das Paar
+  `/blog/<slug>/` ↔ `/en/blog/<englischer-slug>/`. Die englische Zielgruppenseite
+  `/en/blog/audience/<id-en>/` (ID aus `ZIELGRUPPEN_EN`) gibt es für jede Zielgruppe mit mindestens einem
+  veröffentlichten englischen Artikel und gehört zur deutschen Zielgruppenseite. `Base.astro` und
+  `Ueberschriften.astro` reichen diese Paare an `seitenpaar()`, `gegenstuecke()` und `fehltInSprache()`
+  weiter (Parameter `weitere`). Ein deutscher Artikel ohne englischen Gegenpart hat keinen Umschalter und
+  keinen `hreflang`; ein Link auf einen englischen Artikel, den es noch nicht gibt, erscheint als „(coming soon)“.
+  Ein veröffentlichter englischer Artikel, dessen `original` fehlt oder ein Entwurf ist, oder zwei englische
+  Artikel für dasselbe Original brechen den Build ab. Die englische Blog-Übersicht `/en/blog/` ist `noindex`,
+  solange es keinen englischen Artikel gibt (dann trägt auch die deutsche Übersicht keinen Umschalter);
+  sie hat wie die deutsche einen RSS-Feed (`/en/rss.xml`, `FEED_SPRACHEN`).
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
@@ -149,6 +155,30 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   translation. The German version is legally binding.“ mit Link auf die deutsche Fassung
   (`Uebersetzungshinweis.astro`). Ändert sich Impressum oder Datenschutz, wird die englische
   Fassung im selben Pull Request nachgezogen.
+
+## Englischen Artikel anlegen
+
+Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `false`), und erst, wenn die
+Übersetzung vollständig und von einem zweiten Agenten geprüft ist (siehe „Englische Fassung“).
+
+1. Vorlage `src/content/blog-en/_vorlage.md` kopieren nach `src/content/blog-en/<englischer-slug>.md`
+   (Kleinbuchstaben, Bindestriche, keine Umlaute). Der Slug wird Teil der URL: `/en/blog/<englischer-slug>/`,
+   Markdown-Fassung `/en/blog/<englischer-slug>.md`. Er muss nicht dem deutschen Slug entsprechen.
+2. `original:` auf den Slug des deutschen Artikels setzen (Dateiname in `src/content/blog/` ohne `.md`).
+3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`. Unverändert
+   bleiben `pubDate` (Veröffentlichungsdatum der englischen Fassung, nicht nach heute), `stand` und
+   `updatedDate`, `autor`, `testbasiert`, `themen` und `zielgruppen` (die deutschen IDs; die englischen
+   Namen kommen aus `src/lib/labels.ts`), `quellen` (Titel, URL und Abrufdatum wie im Original) und `titelbild.bild`.
+   Schema: `src/content.config.ts` (Collection `blog-en`: dieselben Felder wie `blog`, dazu `original`).
+4. Text übersetzen: Tabellentitel mit `Table:`, interne Links relativ auf **englische** Seiten
+   (`../../comparison/`, `../anderer-englischer-slug/`), nie auf deutsche. Ein Link auf einen englischen Artikel,
+   den es noch nicht gibt, erscheint als „(coming soon)“ und wird zum Link, sobald der Artikel veröffentlicht ist.
+5. `draft: true` lassen, bis die Prüfung durch den zweiten Agenten durch ist; dann `draft` entfernen oder auf
+   `false` setzen. Ein englischer Entwurf hinterlässt wie ein deutscher keine Spur in `dist/` (`check-site` (f),
+   `vite-bilder.mjs`) und ist nur mit `npm run dev` ansehbar.
+6. `npm test` (und die Browsertests der Seitenpaare). Mit dem veröffentlichten Artikel entstehen die englische
+   Artikelseite samt Markdown-Fassung, Umschalter und `hreflang` auf beiden Seiten, der Eintrag im englischen
+   RSS-Feed, in der Sitemap und die Seiten der Zielgruppen des Artikels unter `/en/blog/audience/`.
 
 ## Artikel anlegen
 
@@ -176,7 +206,8 @@ immer als Person), `testbasiert` (Standard `false`), `faq`
 (`true` = wird nicht veröffentlicht; mit `npm run dev` als „Entwurf“ ansehbar).
 
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
-`src/lib/labels.ts` einen Anzeigenamen eintragen.
+`src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei
+Zielgruppen mit englischer ID für die Adresse).
 Kurztexte der Zielgruppen ohne Abkürzungen mit Punkt (z. B. „z. B.“) schreiben, weil die Meta-Description nur ganze Sätze übernimmt und jeder Punkt als Satzende gilt.
 
 ## Produkt anlegen

@@ -1,29 +1,36 @@
 ---
-import type { Artikel } from '../lib/blog';
-import { pfade, url } from '../lib/url';
+// List of articles (title, description, "Stand", tags) in the language of the page; the articles
+// are those of that language (German: collection blog, English: blog-en), the links go to their pages.
+import type { ArtikelAlle } from '../lib/blog';
+import { spracheVonUrl } from '../lib/sprache';
+import { UI } from '../lib/ui';
+import { pfade, pfadeEn, url } from '../lib/url';
 import Datum from './Datum.astro';
 import ZielgruppenTags from './ZielgruppenTags.astro';
 
 interface Props {
-  artikel: Artikel[];
+  artikel: ArtikelAlle[];
   /** Heading level of the article titles, depends on where the list sits. */
   ebene?: 2 | 3;
   tags?: boolean;
 }
 const { artikel, ebene = 2, tags = true } = Astro.props;
 const Ueberschrift = ebene === 2 ? 'h2' : 'h3';
+const sprache = spracheVonUrl(Astro.url.pathname);
+const ui = UI[sprache].artikel;
+const pfad = sprache === 'en' ? pfadeEn.artikel : pfade.artikel;
 ---
 
 <ul class="artikel-liste">
   {artikel.map((a) => (
     <li>
       <Ueberschrift>
-        <a href={url(pfade.artikel(a.id))}>{a.data.title}</a>
+        <a href={url(pfad(a.id))}>{a.data.title}</a>
       </Ueberschrift>
       <p>{a.data.description}</p>
       <p class="meta">
-        Stand: <Datum datum={a.data.stand} />
-        {a.data.testbasiert && <span> · Mit eigenen Testergebnissen</span>}
+        {ui.stand}: <Datum datum={a.data.stand} />
+        {a.data.testbasiert && <span> · {ui.mitTests}</span>}
       </p>
       {tags && <ZielgruppenTags zielgruppen={a.data.zielgruppen} />}
     </li>

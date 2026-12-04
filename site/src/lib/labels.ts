@@ -59,9 +59,12 @@ const BESCHREIBUNG_MAX = 160;
  * parenthesis belongs to its sentence. Abbreviations with a period (e.g. "z. B.", "ca.") are not
  * handled: every period counts as a sentence end, so short texts must not contain them.
  */
-export function zielgruppenBeschreibung(zielgruppe: Zielgruppe): string {
-  const info = ZIELGRUPPEN[zielgruppe];
-  let beschreibung = `Zielgruppe ${info.name}: Artikel zu Feuerstahl, Striker und Verbindung.`;
+export function zielgruppenBeschreibung(zielgruppe: Zielgruppe, sprache: 'de' | 'en' = 'de'): string {
+  const info = sprache === 'en' ? ZIELGRUPPEN_EN[zielgruppe] : ZIELGRUPPEN[zielgruppe];
+  let beschreibung =
+    sprache === 'en'
+      ? `Audience ${info.name}: articles on ferro rods, strikers and tethers.`
+      : `Zielgruppe ${info.name}: Artikel zu Feuerstahl, Striker und Verbindung.`;
   for (const satz of info.text.match(/[^.!?]+[.!?]+[“”‘’»«"')]*/gu) ?? []) {
     const kandidat = `${beschreibung} ${satz.trim()}`;
     if ([...kandidat].length > BESCHREIBUNG_MAX) break;
@@ -95,7 +98,7 @@ export const THEMEN: Record<Thema, { name: string; text: string }> = {
 
 /**
  * English names and short texts (docs/glossar.md), same keys and order as ZIELGRUPPEN. `id` is the
- * English URL segment of the target group page, /en/blog/audience/<id>/ (built in a later step).
+ * English URL segment of the target group page, /en/blog/audience/<id>/ (src/pages/en/blog/audience).
  */
 export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text: string; leer?: string }> = {
   einsteiger: {
@@ -142,6 +145,11 @@ export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text
 };
 
 export const ZIELGRUPPEN_IDS = Object.keys(ZIELGRUPPEN) as Zielgruppe[];
+
+/** The (German) target group id for an English URL segment of /en/blog/audience/<id>/, if there is one. */
+export function zielgruppeVonEnId(idEn: string): Zielgruppe | undefined {
+  return ZIELGRUPPEN_IDS.find((z) => ZIELGRUPPEN_EN[z].id === idEn);
+}
 
 /** English names and short texts of the topics (docs/glossar.md), same keys as THEMEN. */
 export const THEMEN_EN: Record<Thema, { name: string; text: string }> = {

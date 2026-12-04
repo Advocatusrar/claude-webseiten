@@ -6,13 +6,15 @@ import FeedLink from '../../components/FeedLink.astro';
 import Foto from '../../components/Foto.astro';
 import lagerfeuer from '../../assets/bilder/lagerfeuer-nacht.jpg';
 import { SITE } from '../../site';
-import { alleArtikel, zuletztGeaendert } from '../../lib/blog';
+import { alleArtikel, alleArtikelEn, zuletztGeaendert } from '../../lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../../lib/jsonld';
 import { datumIso } from '../../lib/format';
 
 const artikel = await alleArtikel();
+// The English blog overview is noindex while there is no English article; then there is no pair (switcher, hreflang).
+const enLeer = (await alleArtikelEn()).length === 0;
 const krumen: Krume[] = [
   { name: 'Basecamp', pfad: pfade.start },
   { name: 'Blog', pfad: pfade.blog },
@@ -42,7 +44,12 @@ const jsonLd = [
 ];
 ---
 
-<Base title="Blog: Feuerstahl, Striker und Zubehör" description={description} jsonLd={jsonLd}>
+<Base
+  title="Blog: Feuerstahl, Striker und Zubehör"
+  description={description}
+  jsonLd={jsonLd}
+  gegenstueckNoindex={enLeer}
+>
   <div class="container schmal">
     <Breadcrumbs krumen={krumen} />
     <h1>Blog</h1>

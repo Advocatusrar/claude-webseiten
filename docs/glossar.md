@@ -106,7 +106,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Basecamp (Startseite)                        | Basecamp                                 | Eigenname, bleibt                                                        |
 | Blog                                         | Blog                                     |                                                                          |
 | Artikel                                      | article                                  |                                                                          |
-| Grundlagenartikel                            | background article                       |                                                                          |
+| Grundlagenartikel                            | background article                       | Satz: „Background article, contains no test results of my own“           |
 | Mit eigenen Testergebnissen                  | With my own test results                 |                                                                          |
 | Kontakt                                      | Contact                                  | `/en/contact/`                                                           |
 | Impressum                                    | Legal notice                             | `/en/legal-notice/`                                                      |
@@ -134,6 +134,15 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Waldbrandgefahr                              | wildfire risk                            |                                                                          |
 | Aufsicht                                     | supervision                              |                                                                          |
 | Feuerkurs                                    | fire-lighting course                     |                                                                          |
+| Häufige Fragen (FAQ im Artikel)              | Frequently asked questions               |                                                                          |
+| Quellen (Abschnitt im Artikel)               | Sources                                  |                                                                          |
+| Weiterlesen                                  | Further reading                          |                                                                          |
+| Art (Markdown-Kopf)                          | Type                                     |                                                                          |
+| Originalseite (Markdown-Kopf)                | Web page                                 | Adresse der HTML-Seite des Artikels                                      |
+| Titelbild                                    | title image                              |                                                                          |
+| Nach Zielgruppe filtern                      | Filter by audience                       | Blog-Übersicht                                                           |
+| Weitere Zielgruppen                          | More audiences                           |                                                                          |
+| Alle Artikel im Blog                         | All articles in the blog                 |                                                                          |
 
 ## Themen
 
@@ -148,8 +157,8 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 ## Zielgruppen und ihre englischen Adressen
 
 Die englischen IDs bilden die Adressen `/en/blog/audience/<id-en>/` (Spezifikation, Festlegung 2).
-Die Seiten entstehen in Teilschritt 3; Namen, Kurztexte und IDs stehen schon in
-`ZIELGRUPPEN_EN` in `site/src/lib/labels.ts`.
+Eine Seite entsteht für jede Zielgruppe mit mindestens einem veröffentlichten englischen Artikel;
+Namen, Kurztexte und IDs stehen in `ZIELGRUPPEN_EN` in `site/src/lib/labels.ts`.
 
 | ID deutsch        | Deutsch           | Englisch             | ID englisch            |
 | ----------------- | ----------------- | -------------------- | ---------------------- |

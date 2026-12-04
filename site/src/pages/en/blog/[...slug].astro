@@ -1,0 +1,199 @@
+---
+// English article page, translation of src/pages/blog/[...slug].astro. The articles are the collection
+// blog-en (src/content/blog-en); each names its German original. Switcher and hreflang come from
+// Base.astro via the pair derived in src/lib/artikelpaare.ts. Links in the text go only to English
+// pages: an English article or page that does not exist yet shows "(coming soon)" (Ueberschriften.astro).
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Datum from '../../../components/Datum.astro';
+import ZielgruppenTags from '../../../components/ZielgruppenTags.astro';
+import Ueberschriften from '../../../components/Ueberschriften.astro';
+import Foto from '../../../components/Foto.astro';
+import { SITE_EN } from '../../../site';
+import {
+  alleArtikelEn,
+  artikelSeitenEn,
+  hatMarkdownFassung,
+  verwandteArtikel,
+  zuletztGeaendert,
+  type ArtikelEn,
+} from '../../../lib/blog';
+import { artikelpaare } from '../../../lib/artikelpaare';
+import { THEMEN_EN } from '../../../lib/labels';
+import { absoluteUrl, pfadeEn, url } from '../../../lib/url';
+import { autorLd, breadcrumbLd, organisation, VORSCHAUBILD, type Krume } from '../../../lib/jsonld';
+import { datumIso } from '../../../lib/format';
+import { artikelVorschau, fotoAusArtikel } from '../../../lib/bilder';
+import { UI } from '../../../lib/ui';
+
+// Published articles; in `astro dev` also drafts (see artikelSeitenEn). Related articles and lists only
+// ever use published articles, as in the build. artikelpaare() stops the build if the original of an
+// English article is not a published German article.
+export const getStaticPaths = (async () => {
+  await artikelpaare();
+  const artikel = await alleArtikelEn();
+  return (await artikelSeitenEn()).map((eintrag) => ({
+    params: { slug: eintrag.id },
+    props: { eintrag, verwandte: verwandteArtikel(eintrag, artikel) },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  eintrag: ArtikelEn;
+  verwandte: ArtikelEn[];
+}
+
+const { eintrag, verwandte } = Astro.props;
+const { data } = eintrag;
+const { Content } = await render(eintrag);
+const ui = UI.en.artikel;
+
+const seitenUrl = absoluteUrl(pfadeEn.artikel(eintrag.id));
+const entwurf = data.draft;
+const markdown = hatMarkdownFassung(eintrag) && !entwurf ? url(pfadeEn.artikelMarkdown(eintrag.id)) : null;
+const krumen: Krume[] = [
+  { name: UI.en.seiten.start, pfad: pfadeEn.start },
+  { name: UI.en.seiten.blog, pfad: pfadeEn.blog },
+  { name: data.title, pfad: pfadeEn.artikel(eintrag.id) },
+];
+
+// The title image is also the preview image of the article; without one, the site's default.
+const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), alt: data.titelbild.alt } : undefined;
+const vorschau = titelbild ? await artikelVorschau(titelbild.bild, titelbild.alt, Astro.site, 'en') : undefined;
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: data.title,
+    description: data.description,
+    datePublished: datumIso(data.pubDate),
+    dateModified: datumIso(data.updatedDate ?? data.stand),
+    author: autorLd(data.autor),
+    publisher: organisation('en'),
+    image: vorschau
+      ? { '@type': 'ImageObject', url: vorschau.url, width: vorschau.breite, height: vorschau.hoehe }
+      : absoluteUrl(VORSCHAUBILD.pfad),
+    inLanguage: SITE_EN.sprache,
+    mainEntityOfPage: seitenUrl,
+    url: seitenUrl,
+    keywords: data.themen.map((t) => THEMEN_EN[t]?.name ?? t).join(', '),
+    citation: data.quellen.map((q) => q.url),
+  },
+];
+if (data.faq.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: data.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.frage,
+      acceptedAnswer: { '@type': 'Answer', text: f.antwort },
+    })),
+  });
+}
+jsonLd.push(breadcrumbLd(krumen));
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  jsonLd={jsonLd}
+  type="article"
+  stand={zuletztGeaendert(eintrag)}
+  veroeffentlicht={data.pubDate}
+  noindex={entwurf}
+  vorschaubild={vorschau}
+>
+  {markdown && <link slot="head" rel="alternate" type="text/markdown" href={markdown} title={ui.markdownFassung} />}
+  <div class="container schmal">
+    {entwurf && (
+      <p class="box box-hinweis entwurf" role="note">
+        <strong>{ui.entwurf.wort}</strong> {ui.entwurf.text} <code>draft: true</code>.
+      </p>
+    )}
+    <Breadcrumbs krumen={krumen} />
+    <article>
+      <header class="artikel-kopf">
+        <h1>{data.title}</h1>
+        <p class="meta">
+          {ui.stand}: <Datum datum={data.stand} /> · {ui.autor}: {data.autor}
+          {data.updatedDate && (
+            <>
+              {' '}
+              · {ui.aktualisiert}: <Datum datum={data.updatedDate} />
+            </>
+          )}
+        </p>
+        <ZielgruppenTags zielgruppen={data.zielgruppen} />
+        {data.testbasiert ? (
+          <p class="kennzeichnung getestet">{ui.mitTests}</p>
+        ) : (
+          <p class="kennzeichnung">{ui.grundlagen}</p>
+        )}
+        {titelbild && (
+          <Foto
+            bild={titelbild.bild}
+            alt={titelbild.alt}
+            sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
+            oben
+            class="titelbild"
+          />
+        )}
+      </header>
+
+      <div class="prose">
+        <Ueberschriften ab={2}>
+          <Content />
+        </Ueberschriften>
+      </div>
+
+      {data.faq.length > 0 && (
+        <section class="faq" aria-labelledby="artikel-faq">
+          <h2 id="artikel-faq">{ui.faq}</h2>
+          {data.faq.map((f) => (
+            <div>
+              <h3>{f.frage}</h3>
+              <p>{f.antwort}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section class="quellen" aria-labelledby="artikel-quellen">
+        <h2 id="artikel-quellen">{ui.quellen}</h2>
+        <ol>
+          {data.quellen.map((q) => (
+            <li>
+              <a href={q.url}>{q.titel}</a>, {ui.abgerufenAm} <Datum datum={q.abgerufen} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {markdown && (
+        <p class="klein">
+          {ui.markdownHinweis.vor} <a href={markdown}>{ui.markdownHinweis.link}</a>
+          {ui.markdownHinweis.nach}
+        </p>
+      )}
+    </article>
+
+    {verwandte.length > 0 && (
+      <aside aria-labelledby="artikel-weiterlesen">
+        <h2 id="artikel-weiterlesen">{ui.weiterlesen}</h2>
+        <ul>
+          {verwandte.map((a) => (
+            <li>
+              <a href={url(pfadeEn.artikel(a.id))}>{a.data.title}</a>
+              <br />
+              <span class="klein">{a.data.description}</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+</Base>

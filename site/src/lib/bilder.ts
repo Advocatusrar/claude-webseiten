@@ -2,7 +2,8 @@
 // link previews and JSON-LD, images in Markdown and the Markdown version of an article.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
-import { SITE } from '../site';
+import { SITE, SITE_EN } from '../site';
+import type { Sprache } from './sprache';
 import { MARKDOWN_BILD } from './bildtext';
 
 /** Preview image of a page for og:image and JSON-LD (absolute URL). */
@@ -19,10 +20,15 @@ const OG = { breite: 1200, hoehe: 630 } as const;
 
 /**
  * Preview image of an article from its title image: 1200 × 630 JPEG (link previews do not all
- * show AVIF or WebP), cut from the middle. The alt text names the site, like the default
- * preview image does.
+ * show AVIF or WebP), cut from the middle. The alt text names the site (in the language of the
+ * article), like the default preview image does.
  */
-export async function artikelVorschau(bild: ImageMetadata, alt: string, site: URL | undefined): Promise<Vorschau> {
+export async function artikelVorschau(
+  bild: ImageMetadata,
+  alt: string,
+  site: URL | undefined,
+  sprache: Sprache = 'de',
+): Promise<Vorschau> {
   if (bild.width < OG.breite) throw new Error(`Titelbild ${bild.src}: mindestens ${OG.breite} px breit nötig`);
   const bildDaten = await getImage({
     src: bild,
@@ -38,7 +44,7 @@ export async function artikelVorschau(bild: ImageMetadata, alt: string, site: UR
     breite: OG.breite,
     hoehe: OG.hoehe,
     typ: 'image/jpeg',
-    alt: `Titelbild bei ${SITE.name}: ${alt}`,
+    alt: sprache === 'en' ? `Title image at ${SITE_EN.name}: ${alt}` : `Titelbild bei ${SITE.name}: ${alt}`,
   };
 }
 

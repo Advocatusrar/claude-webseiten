@@ -1,0 +1,92 @@
+---
+// English blog overview, translation of src/pages/blog/index.astro. The page exists once the English
+// blog is published (SEITEN); while there is no English article it is noindex, like an empty
+// target group page, and the German blog overview then names no English counterpart.
+import Base from '../../../layouts/Base.astro';
+import ArtikelListe from '../../../components/ArtikelListe.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import FeedLink from '../../../components/FeedLink.astro';
+import Foto from '../../../components/Foto.astro';
+import lagerfeuer from '../../../assets/bilder/lagerfeuer-nacht.jpg';
+import { SITE_EN } from '../../../site';
+import { alleArtikelEn, fuerZielgruppe, zuletztGeaendert } from '../../../lib/blog';
+import { ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS } from '../../../lib/labels';
+import { absoluteUrl, pfadeEn, url } from '../../../lib/url';
+import { breadcrumbLd, organisation, type Krume } from '../../../lib/jsonld';
+import { datumIso } from '../../../lib/format';
+import { UI } from '../../../lib/ui';
+
+const artikel = await alleArtikelEn();
+// Only audiences with an English article have an English page.
+const gruppen = ZIELGRUPPEN_IDS.filter((z) => fuerZielgruppe(artikel, z).length > 0);
+const krumen: Krume[] = [
+  { name: UI.en.seiten.start, pfad: pfadeEn.start },
+  { name: UI.en.seiten.blog, pfad: pfadeEn.blog },
+];
+const description =
+  'All articles on ferro rods, strikers and tethers: basics, safety and tests, each with sources and a last-checked date.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: `The ${SITE_EN.name} blog`,
+    url: absoluteUrl(pfadeEn.blog),
+    inLanguage: SITE_EN.sprache,
+    description,
+    publisher: organisation('en'),
+    blogPost: artikel.map((a) => ({
+      '@type': 'BlogPosting',
+      headline: a.data.title,
+      description: a.data.description,
+      url: absoluteUrl(pfadeEn.artikel(a.id)),
+      datePublished: datumIso(a.data.pubDate),
+      dateModified: datumIso(zuletztGeaendert(a)),
+    })),
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base
+  title="Blog: ferro rods, strikers and accessories"
+  description={description}
+  jsonLd={jsonLd}
+  noindex={artikel.length === 0}
+>
+  <div class="container schmal">
+    <Breadcrumbs krumen={krumen} />
+    <h1>Blog</h1>
+    <p class="lead">
+      Basics, safety and tests on ferro rods, strikers and tethers. Every article lists its sources and the date I last
+      checked the facts.
+    </p>
+    <Foto
+      bild={lagerfeuer}
+      alt="A campfire made of branches and logs burns at night with tall flames, with sparks flying into the dark on the right."
+      sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
+      oben
+      class="seitenbild"
+    />
+    <FeedLink />
+    {gruppen.length > 0 && (
+      <nav aria-label={UI.en.artikel.zielgruppen}>
+        <p class="klein">Filter by audience:</p>
+        <ul class="tags">
+          {gruppen.map((z) => (
+            <li>
+              <a class="tag" href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id))}>
+                {ZIELGRUPPEN_EN[z].name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    {artikel.length > 0 ? (
+      <ArtikelListe artikel={artikel} ebene={2} />
+    ) : (
+      <p>The first articles are in the works. Check back soon.</p>
+    )}
+  </div>
+</Base>
