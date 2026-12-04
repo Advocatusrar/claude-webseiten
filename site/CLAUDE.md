@@ -173,6 +173,8 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
    nur setzen, wenn die Sprache des Titels von der des Artikels abweicht). Die Artikelseite setzt den Titel dann als
    `<cite lang="de">` in der Quellenliste (auf deutschen Seiten entsprechend `sprache: en` als `<cite lang="en">`).
    Die Markdown-Fassung kennt keine Sprachauszeichnung und zeigt den Titel unverändert.
+   Weil die englische Fassung später erscheint als das Datum von `stand` oder `updatedDate`, endet ihre Datumszeile mit
+   „Published: …“ (siehe „Datumsanzeige“ unter „Artikel anlegen“).
    Schema: `src/content.config.ts` (Collection `blog-en`: dieselben Felder wie `blog`, dazu `original`).
 4. Text übersetzen: Tabellentitel mit `Table:`, interne Links relativ auf **englische** Seiten
    (`../../comparison/`, `../anderer-englischer-slug/`), nie auf deutsche. Ein Link auf einen englischen Artikel,
@@ -208,6 +210,13 @@ immer als Person), `testbasiert` (Standard `false`), `faq`
 (Liste aus `frage`/`antwort`), `titelbild` (`bild`, `alt`, optional `quelle` und
 `quelle_url`; Foto in `src/assets/bilder/`, Ablauf im Skill `neuer-blogartikel`), `draft`
 (`true` = wird nicht veröffentlicht; mit `npm run dev` als „Entwurf“ ansehbar).
+
+**Datumsanzeige:** `dateModified` im JSON-LD, `article:modified_time` und `lastmod` in der Sitemap sind das spätere
+Datum aus `updatedDate ?? stand` und `pubDate` (`zuletztGeaendert()` in `src/lib/blog.ts`), nie früher als
+`datePublished`. Die Fußzeile „Stand dieser Seite“ / „Page last checked“ bleibt bei `updatedDate ?? stand`, sie
+bedeutet „geprüft“, nicht „veröffentlicht“. Die Datumszeile unter der Überschrift zeigt „Stand“, „Autor“, falls
+vorhanden „Aktualisiert“ und, nur wenn `pubDate` nach `updatedDate ?? stand` liegt (zum Beispiel bei einer
+Übersetzung), zuletzt „Veröffentlicht“ („Published“). Das letzte `<time>` der Zeile ist dann `dateModified`.
 
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei
