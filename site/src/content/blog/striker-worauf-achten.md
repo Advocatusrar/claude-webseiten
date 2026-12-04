@@ -55,7 +55,7 @@ Die Kantenlänge bestimmt, wie genau und kontrolliert du den Striker führen mus
 
 Ein längerer Griff hilft dir zusätzlich, mehr Kraft auf den Ferrocerium-Stab zu bringen. Je weniger Kraft du hast, desto länger sollte der Griff nach meiner Einschätzung sein, damit die Kraft besser übertragen wird.
 
-![Balkendiagramm: Zahl und Länge der scharfen Kanten an elf Strikern. Sieben haben zwei oder vier Kanten, vier nur eine. Lebe die Wildnis XXL hat vier Kanten mit je 9,0 cm, Exotac polySTRIKER XL vier mit je 0,8 cm. Alle Werte stehen in der Tabelle unter den Grafiken.](../../assets/bilder/striker-kanten.svg)
+![Balkendiagramm: Zahl und Länge der scharfen Kanten an elf Strikern. Sieben haben zwei oder vier Kanten, vier nur eine. Lebe die Wildnis XXL hat vier Kanten mit je 9,0 cm, Exotac polySTRIKER XL vier mit je 0,8 cm. Alle Werte stehen in der Tabelle unter dem Diagramm.](../../assets/bilder/striker-kanten.svg)
 
 Tabelle: Kanten und Griff an elf Strikern, eigene Messungen (Datenstand 22. November 2026)
 
@@ -81,7 +81,7 @@ Drei Dinge fallen auf:
 - Viele Kanten heißt nicht lange Kanten. Der Exotac polySTRIKER XL hat vier Kanten mit je 0,8 cm, der Lebe die Wildnis XXL vier mit je 9,0 cm. Ob kurze Kanten leicht zu treffen sind, etwa für Kinder, zeigt erst ein Praxistest.
 - Der nutzbare Griff reicht von 3,0 cm bis 9,0 cm. Alle Griffmaße habe ich mit dem Maßstab gemessen. Zusätzlich habe ich den Feuerstab in meine Hand gelegt, um die Griffverlängerung zu messen. Sie wird im Artikel über die [Verbindung aus Paracord oder Schnur](../verbindung-shockcord-worauf-achten/) wichtig. Bei Modellen ohne Griff habe ich mich an der Grenze der Schmauchspuren auf dem Metall orientiert.
 
-![Balkendiagramm: nutzbare Grifflänge an elf Strikern, von 3,0 cm beim Light My Fire Army bis 9,0 cm beim Sharpal 129N. Alle Werte stehen in der Tabelle unter den Grafiken.](../../assets/bilder/striker-griff.svg)
+![Balkendiagramm: nutzbare Grifflänge an elf Strikern, von 3,0 cm beim Light My Fire Army bis 9,0 cm beim Sharpal 129N. Alle Werte stehen in der Tabelle weiter oben.](../../assets/bilder/striker-griff.svg)
 
 ## Was unterscheidet einen guten Striker von einem schlechten?
 
