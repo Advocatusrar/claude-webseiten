@@ -3,7 +3,8 @@
 // - Base.astro: hreflang alternates, og:locale:alternate and language switcher only for a page pair
 //   where neither page is noindex (noindex, gegenstueckNoindex); pairs are the named pages of SEITEN and the
 //   articles and target groups of the content collections (src/lib/artikelpaare.ts), read here from the files
-//   (tests/e2e/artikelquellen.ts), so a German article without English version has neither;
+//   (tests/e2e/artikelquellen.ts), so a German article without English version has neither (checked with a synthetic
+//   published German article added to the collection: since 1fdd7b5 every published German article is translated);
 // - Ueberschriften.astro: table captions and table region names in the language of the page
 //   ("Table: …" on English pages, "Tabelle: …" on German ones);
 // - Verweis.astro: a link once the target is published in the language of the page, otherwise
@@ -17,12 +18,16 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import Base from '../../src/layouts/Base.astro';
 import Ueberschriften from '../../src/components/Ueberschriften.astro';
 import Verweis from '../../src/components/Verweis.astro';
-import type { Artikel, ArtikelEn } from '../../src/lib/blog';
+import { collections } from '../../src/content.config';
+import { alleArtikel, type Artikel, type ArtikelEn } from '../../src/lib/blog';
 import { SEITEN } from '../../src/lib/sprache';
 import { absoluteUrl, url } from '../../src/lib/url';
 import { paareAusSammlungen, veroeffentlichte } from '../e2e/artikelquellen';
 import { htmlTextstellen } from '../e2e/ich-form';
 import { deutscheStellen, tags } from '../e2e/sprachen';
+
+/** Synthetic entries a test adds to the collections, after those of the source files; emptied after each test. */
+const zusaetzlich = vi.hoisted(() => ({ blog: [] as unknown[], 'blog-en': [] as unknown[] }));
 
 vi.mock('astro:content', async (original) => {
   const echt = await original<typeof import('astro:content')>();
@@ -30,10 +35,38 @@ vi.mock('astro:content', async (original) => {
     ...echt,
     getCollection: async (name: string, filter?: (eintrag: Artikel | ArtikelEn) => unknown) =>
       name === 'blog' || name === 'blog-en'
-        ? (await import('./sammlungen')).getCollectionAusDateien(name, filter)
+        ? [
+            ...(await (await import('./sammlungen')).getCollectionAusDateien(name, filter)),
+            ...(zusaetzlich[name] as (Artikel | ArtikelEn)[]).filter((e) => !filter || filter(e)),
+          ]
         : echt.getCollection(name as never, filter as never),
   };
 });
+
+afterEach(() => {
+  zusaetzlich.blog.length = 0;
+  zusaetzlich['blog-en'].length = 0;
+});
+
+/** A published German article (through the schema of the collection, as getCollection gives it) that no English article names. */
+function deutscherArtikel(id: string): Artikel {
+  const schema = collections.blog.schema as unknown as { parse: (wert: unknown) => unknown };
+  return {
+    id,
+    collection: 'blog',
+    body: 'Ein Absatz.',
+    filePath: `src/content/blog/${id}.md`,
+    data: schema.parse({
+      title: 'Nur auf Deutsch',
+      description: 'Ein veröffentlichter deutscher Artikel ohne englische Fassung, lang genug für das Schema.',
+      pubDate: '2026-11-30',
+      stand: '2026-11-30',
+      themen: ['feuerstahl'],
+      zielgruppen: ['outdoor'],
+      quellen: [{ titel: 'Quelle', url: 'https://www.example.org/quelle/', abgerufen: '2026-11-30' }],
+    }),
+  } as unknown as Artikel;
+}
 
 const SITE_URL = 'https://www.example.org';
 let container: AstroContainer;
@@ -115,11 +148,18 @@ describe('Base: hreflang and language switcher', () => {
   });
 
   it('has neither on a page without counterpart: a German article without English version, an unknown path', async () => {
+    // Since 1fdd7b5 every published German article of the source files has an English version, so the case gets its
+    // own article in the collection; German articles of the source files without English version are checked as well.
+    zusaetzlich.blog.push(deutscherArtikel('nur-auf-deutsch'));
+    // the pages see it as a published German article (without it, the path would only be an unknown one)
+    expect((await alleArtikel()).map((a) => a.id)).toContain('nur-auf-deutsch');
     const uebersetzt = new Set(paareAusSammlungen().map((p) => p.de));
-    const ohne = veroeffentlichte('de')
-      .map((a) => `blog/${a.id}/`)
-      .filter((p) => !uebersetzt.has(p));
-    expect(ohne.length, 'German articles without English version').toBeGreaterThan(0);
+    const ohne = [
+      ...veroeffentlichte('de')
+        .map((a) => `blog/${a.id}/`)
+        .filter((p) => !uebersetzt.has(p)),
+      'blog/nur-auf-deutsch/',
+    ];
     for (const pfad of [...ohne, 'gibt-es-nicht/', 'en/gibt-es-nicht/']) {
       const html = await seite(pfad);
       expect(alternates(html), pfad).toEqual([]);

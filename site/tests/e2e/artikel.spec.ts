@@ -6,6 +6,9 @@
 //     articles in blogPost and the target group pages in hasPart, both as BlogPosting with the values of the article
 //     page. No page carries an Article node any more. English articles, the English blog overview and the English
 //     target group pages (/en/blog/audience/<id>/) follow the same rules, each list with the articles of its language.
+//     The sitemap gives every article page its dateModified as lastmod (article:modified_time of the page, the later of
+//     updatedDate ?? stand and pubDate, zuletztGeaendert in src/lib/blog.ts) and no other page a lastmod. Which dates
+//     the meta line, the footer and dateModified take from the front matter: tests/unit/artikel-datum.test.ts.
 // (2) Internal links: every published article links in its text (div.prose) to at least two other pages of the site
 //     that exist (rule of the skill neuer-blogartikel, section 5: "Mindestens zwei interne Links auf verwandte Artikel
 //     oder Seiten"). Counted are distinct target pages; anchors on the article itself, links to articles that do not
@@ -160,6 +163,45 @@ test.describe('Articles', { tag: NUR_DESKTOP_DUNKEL }, () => {
         .map((k) => `${pfad(s.url)}: ${JSON.stringify(k).slice(0, 80)}`),
     );
     expect(funde, 'Article-Knoten').toEqual([]);
+  });
+
+  test('the sitemap gives each article page its dateModified as lastmod, and no other page a lastmod', async ({
+    crawl,
+  }) => {
+    const artikel = htmlSeiten(crawl).filter((a) => a.status === 200 && ARTIKEL.test(pfad(a.url)));
+    test.skip(artikel.length === 0, 'Noch keine Artikel veröffentlicht.');
+    // the page sitemaps (not the index) as the crawl fetched them: path of each <loc> with its <lastmod>, if any
+    const eintraege = new Map<string, string | undefined>();
+    for (const karte of crawl.abrufe.filter((a) => /<urlset\b/.test(a.text ?? '')))
+      for (const [, url] of (karte.text ?? '').matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+        const loc = url.match(/<loc>([^<]+)<\/loc>/)?.[1];
+        expect(loc, `${pfad(karte.url)}: <url> ohne <loc>`).toBeDefined();
+        eintraege.set(pfad(loc!), url.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]);
+      }
+    expect(eintraege.size, 'Einträge der Sitemaps').toBeGreaterThan(0);
+
+    const funde: string[] = [];
+    for (const seite of artikel) {
+      const p = pfad(seite.url);
+      const html = seite.text ?? '';
+      // article:modified_time, which the test above finds equal to dateModified and to the last date of the meta line
+      const geaendert = html.match(/<meta\b[^>]*property="article:modified_time"[^>]*content="([^"]*)"/)?.[1];
+      expect(geaendert, `${p}: article:modified_time`).toBeDefined();
+      expect(eintraege.has(p), `${p}: in der Sitemap`).toBe(true);
+      const lastmod = eintraege.get(p);
+      // a day (2026-12-04) or a moment of that day in UTC (2026-12-04T00:00:00.000Z, as @astrojs/sitemap writes it)
+      if (
+        lastmod === undefined ||
+        !/^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z)?$/.test(lastmod) ||
+        lastmod.slice(0, 10) !== geaendert
+      )
+        funde.push(`${p}: lastmod ${lastmod} statt ${geaendert}`);
+    }
+    const artikelPfade = new Set(artikel.map((a) => pfad(a.url)));
+    for (const [p, lastmod] of eintraege)
+      if (!artikelPfade.has(p) && lastmod !== undefined)
+        funde.push(`${p}: lastmod ${lastmod} auf einer Seite ohne Artikel`);
+    expect(funde).toEqual([]);
   });
 
   test('every published article links in its text to at least two other existing pages of the site', async ({
