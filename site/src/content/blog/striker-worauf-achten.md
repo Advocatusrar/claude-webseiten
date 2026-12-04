@@ -1,11 +1,13 @@
 ---
 # ENTWURF: draft bleibt true, bis der Betreiber Plausibilität und SEO geprüft hat.
 # pubDate bleibt 2099-12-31 bis zur Veröffentlichung; die Seitenprüfung lehnt ein Datum in der Zukunft ab.
-# Der Wildo-Katalog wurde am 2026-12-03 geöffnet und steht unter quellen. Die Seiten von Sharpal
-# und Forest Fundamentals blockieren automatischen Abruf und sind deshalb noch nicht als Quelle eingetragen.
+# Der Wildo-Katalog wurde am 2026-12-03 geöffnet und steht unter quellen. Die Herstellerseite von Sharpal
+# hat der Betreiber am 2026-12-04 geliefert, sie steht ebenfalls unter quellen. Forest Fundamentals ist
+# weiterhin keine Quelle.
 # Der Platzhalter „(Verlinkung)“ am Ende ist aufgelöst: Die Links auf feuerstahl-stablaenge und
 # verbindung-shockcord-worauf-achten erscheinen als „(Artikel folgt)“, bis diese Artikel veröffentlicht sind.
-# Das Material der Kanten (Wolframkarbid, Hartmetall) ist eine Herstellerangabe und braucht noch eine Quelle.
+# Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
+# Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2099-12-31
@@ -18,6 +20,11 @@ quellen:
   - titel: "Wildo Catalog 2023, S. 15: Fire-Flash® Pro"
     url: "https://www.wildo.se/wp-content/uploads/2023/01/Wildo_Catalog_2023.pdf#page=15"
     abgerufen: 2026-12-03
+  - titel: "Sharpal 129N METALKUTTER Multipurpose Sharpening Tool"
+    hinweis: "Herstellerseite, Specifications: Abrasives: Tungsten Carbide, Ceramic"
+    url: "https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool"
+    sprache: en
+    abgerufen: 2026-12-04
 faq:
   - frage: "Brauchen Linkshänder einen besonderen Striker?"
     antwort: "Achte vor allem auf die Kanten. Ein Striker mit zwei oder vier scharfen Kanten lässt sich nach meiner Auswertung mit beiden Händen nutzen, das gilt für sieben von elf Strikern, die ich gemessen habe."
@@ -25,6 +32,8 @@ draft: true
 ---
 
 Die Macht des Strikers möge mit dir sein =)
+
+Kurz gesagt: Achte beim Striker zuerst auf die Kante. Sie muss härter sein als der Stab, scharf und idealerweise 2 bis 6 cm lang. Mindestens zwei Kanten sollten es sein, damit Links- und Rechtshänder ihn nutzen können. Dazu kommen ein langer Griff und ein Lanyard-Loch.
 
 Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt über 100 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
 
@@ -88,7 +97,7 @@ Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine 
 
 ### Wildo Striker als Allroundtalent
 
-Der Wildo hat zwei lange, scharfe Kanten mit ausreichend Überstand. Damit eignet er sich für Links- und Rechtshänder. Seine Kanten sind weniger hart als die Wolframkarbidkanten des Sharpal. In meinen Vergleichen war der Wildo auch bei sehr weichen Feuerstählen praktisch.
+Der Wildo hat zwei lange, scharfe Kanten mit ausreichend Überstand. Damit eignet er sich für Links- und Rechtshänder. Seine Kanten sind weniger hart als die des Sharpal, die laut Hersteller aus Wolframkarbid sind. In meinen Vergleichen war der Wildo auch bei sehr weichen Feuerstählen praktisch.
 
 Bei Birkenrinde stört mich der Griff. Er ist breiter als die Schabkanten an den Längsseiten. Dadurch ist es etwas umständlich, die Rinde mit der langen Kante aufzurauen.
 
