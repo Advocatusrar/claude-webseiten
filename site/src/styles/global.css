@@ -974,6 +974,18 @@ thead th {
   min-width: 52rem;
 }
 
+/* Article tables with four or more columns do not fit the text column (70ch) when the page font has narrow letters
+   (Segoe UI, Arial, Calibri: ch is smaller there, the cells' padding and the one-line headings are not), so they
+   scrolled sideways on the desktop. On wide screens such a table may use more width than the text column, centred on
+   it: up to 56rem, but never closer than 2rem to either edge of the window (2rem leave room for a scroll bar). Where
+   the text column is already that wide, or on small screens, nothing changes: the frame is as wide as the column and
+   scrolls (or stacks, up to 40rem) as before. A table that is still too wide at 56rem scrolls inside the frame. */
+article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
+  --tabelle-breite: max(100%, min(56rem, 100vw - 4rem));
+  width: var(--tabelle-breite);
+  margin-inline: calc((100% - var(--tabelle-breite)) / 2);
+}
+
 /* Small screens: tables marked .tabelle-stapel show one block per row; every cell
    carries its column name in data-label, so no column is hidden off-screen. */
 @media (max-width: 40rem) {
