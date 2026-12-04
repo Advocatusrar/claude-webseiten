@@ -81,6 +81,12 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Flusen (aus Baumwollwäsche)      | lint                             |                                                                                                                         |
 | Samenwolle                       | seed fluff                       |                                                                                                                         |
 | Seidenpflanze                    | milkweed                         |                                                                                                                         |
+| Kinder-Feuerstahl                | children’s ferro rod             | Plural „children’s ferro rods“                                                                                          |
+| Griffdicke                       | handle thickness                 | Siehe „Griff“: „handle“                                                                                                 |
+| Strikerform                      | striker shape                    |                                                                                                                         |
+| Grat (an Griff oder Striker)     | burr                             | „scharfe Kanten oder Grate“: „sharp edges or burrs“                                                                     |
+| Glut                             | embers                           | „glühende Kohle“ (Bildbeschreibung) bleibt „glowing embers“                                                             |
+| Feuerschale                      | fire bowl                        | Bildbeschreibung                                                                                                        |
 
 ## Anleitung und Zündung
 
@@ -109,49 +115,59 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Verbrennungswärme                           | heat of combustion                                  |                                                                 |
 | Nässe (Eigenschaft, Überschrift)            | wet conditions                                      | „bei Nässe“ bleibt „when wet“                                   |
 | Fingerfertigkeit, manuelle Geschicklichkeit | dexterity, manual dexterity                         |                                                                 |
+| Funkenflug                                  | path of the sparks                                  | „im Funkenflug stehen“: „stand in the path of the sparks“       |
+| nicht brennbare Unterlage                   | non-flammable base                                  | „nicht brennbarer Untergrund“: „non-flammable ground“           |
+| Löschmittel                                 | extinguishing materials                             | Tabellenzeile; im Fließtext konkret „water or sand“             |
+| Löschwasser                                 | water for putting out fires                         |                                                                 |
+| Griffweite (in Griffweite)                  | within arm’s reach                                  |                                                                 |
 
 ## Test und Messung
 
-| Deutsch                          | Englisch                                 | Hinweis                                                    |
-| -------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
-| Vergleichstest                   | comparison                               | Seite `/en/comparison/`, Navigation „Comparison“           |
-| Testmethodik                     | test method                              | Abschnitt „So teste ich“: „How I test“                     |
-| Protokoll                        | test record                              |                                                            |
-| Messwert                         | measurement                              | „eigene Messwerte“: „my own measurements“                  |
-| Testergebnis                     | test result                              |                                                            |
-| Eigene Messung (Status)          | My own measurement                       |                                                            |
-| Zug                              | strike                                   | Ein Zug des Strikers über den Stab                         |
-| Züge bis zur Zündung             | strikes to ignition                      |                                                            |
-| Messschieber, digitaler          | callipers, digital callipers             |                                                            |
-| Gliedermaßstab                   | folding rule                             | „Genauigkeitsklasse II“: „accuracy class II“               |
-| Feinwaage                        | precision scale                          |                                                            |
-| Zündung                          | ignition                                 |                                                            |
-| Zündtest                         | ignition test                            |                                                            |
-| Abtrag                           | material removed                         | „Abtrag pro Zug“: „material removed per strike“            |
-| Freie Länge, nutzbare Länge      | free length, usable length               |                                                            |
-| Lebensdauer                      | service life                             | Beim Stab auch „rod life“                                  |
-| Nässetest, bei Nässe             | wet test, when wet                       |                                                            |
-| Handhabung                       | handling                                 |                                                            |
-| Glühdauer                        | glow time                                |                                                            |
-| Bewertung (Stufe 1 bis 5)        | rating (level 1 to 5)                    |                                                            |
-| Lieferzustand                    | as delivered                             |                                                            |
-| Noch nicht getestet              | Not tested yet                           |                                                            |
-| Noch nicht geprüft               | Not checked yet                          | Eignung Linkshänder, Kinder                                |
-| Ja, Nein, Eingeschränkt          | Yes, No, Limited                         |                                                            |
-| Kindereignung, kinderfreundlich  | suitability for children, child-friendly |                                                            |
-| Linkshänder (Eignung)            | left-handed use                          |                                                            |
-| Herstellerangabe                 | manufacturer’s specification             | Im Text „laut Hersteller“: „according to the manufacturer“ |
-| Herstellerangaben (Feld, Spalte) | manufacturer specifications              | Im Fließtext ist die Mehrzahl ebenfalls erlaubt            |
-| Quelle (Status)                  | Source                                   |                                                            |
-| Annahme (Status)                 | Assumption                               |                                                            |
-| Vorläufige Werte                 | Provisional values                       |                                                            |
-| vorläufiger Richtwert            | provisional guide value                  | Nie „recommendation“                                       |
-| Begründung                       | Reasoning                                |                                                            |
-| abgerufen am                     | retrieved on                             | Quellenangaben                                             |
-| Kaufkriterium                    | buying criterion                         |                                                            |
-| Werbewerte (der Hersteller)      | advertising values                       |                                                            |
-| Hobbytest                        | hobby test                               | Auch als Kennzeichnung einer Quelle                        |
-| Lebensdauer-Rechner              | rod life calculator                      | Siehe „Lebensdauer eines Stabs“                            |
+| Deutsch                           | Englisch                                 | Hinweis                                                    |
+| --------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| Vergleichstest                    | comparison                               | Seite `/en/comparison/`, Navigation „Comparison“           |
+| Testmethodik                      | test method                              | Abschnitt „So teste ich“: „How I test“                     |
+| Protokoll                         | test record                              |                                                            |
+| Messwert                          | measurement                              | „eigene Messwerte“: „my own measurements“                  |
+| Testergebnis                      | test result                              |                                                            |
+| Eigene Messung (Status)           | My own measurement                       |                                                            |
+| Zug                               | strike                                   | Ein Zug des Strikers über den Stab                         |
+| Züge bis zur Zündung              | strikes to ignition                      |                                                            |
+| Messschieber, digitaler           | callipers, digital callipers             |                                                            |
+| Gliedermaßstab                    | folding rule                             | „Genauigkeitsklasse II“: „accuracy class II“               |
+| Feinwaage                         | precision scale                          |                                                            |
+| Zündung                           | ignition                                 |                                                            |
+| Zündtest                          | ignition test                            |                                                            |
+| Abtrag                            | material removed                         | „Abtrag pro Zug“: „material removed per strike“            |
+| Freie Länge, nutzbare Länge       | free length, usable length               |                                                            |
+| Lebensdauer                       | service life                             | Beim Stab auch „rod life“                                  |
+| Nässetest, bei Nässe              | wet test, when wet                       |                                                            |
+| Handhabung                        | handling                                 |                                                            |
+| Glühdauer                         | glow time                                |                                                            |
+| Bewertung (Stufe 1 bis 5)         | rating (level 1 to 5)                    |                                                            |
+| Lieferzustand                     | as delivered                             |                                                            |
+| Noch nicht getestet               | Not tested yet                           |                                                            |
+| Noch nicht geprüft                | Not checked yet                          | Eignung Linkshänder, Kinder                                |
+| Ja, Nein, Eingeschränkt           | Yes, No, Limited                         |                                                            |
+| Kindereignung, kinderfreundlich   | suitability for children, child-friendly |                                                            |
+| Linkshänder (Eignung)             | left-handed use                          |                                                            |
+| Herstellerangabe                  | manufacturer’s specification             | Im Text „laut Hersteller“: „according to the manufacturer“ |
+| Herstellerangaben (Feld, Spalte)  | manufacturer specifications              | Im Fließtext ist die Mehrzahl ebenfalls erlaubt            |
+| Quelle (Status)                   | Source                                   |                                                            |
+| Annahme (Status)                  | Assumption                               |                                                            |
+| Vorläufige Werte                  | Provisional values                       |                                                            |
+| vorläufiger Richtwert             | provisional guide value                  | Nie „recommendation“                                       |
+| Begründung                        | Reasoning                                |                                                            |
+| abgerufen am                      | retrieved on                             | Quellenangaben                                             |
+| Kaufkriterium                     | buying criterion                         |                                                            |
+| Werbewerte (der Hersteller)       | advertising values                       |                                                            |
+| Hobbytest                         | hobby test                               | Auch als Kennzeichnung einer Quelle                        |
+| Lebensdauer-Rechner               | rod life calculator                      | Siehe „Lebensdauer eines Stabs“                            |
+| Altersangabe (auf der Verpackung) | age label                                | Herstellerangabe, nicht „age recommendation“               |
+| Faustregel                        | rule of thumb                            | Plural „rules of thumb“                                    |
+| Erfahrungswerte (eigene)          | values from my own experience            |                                                            |
+| belegte Werte                     | values backed by evidence                | „keine belegten Werte“: „not values backed by evidence“    |
+| Werbeaussage (des Herstellers)    | advertising claim                        | Neben „Werbewerte“: „advertising values“                   |
 
 ## Rechner
 
@@ -169,63 +185,79 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 
 ## Seiten, Kennzeichnungen und Oberfläche
 
-| Deutsch                                      | Englisch                                 | Hinweis                                                                    |
-| -------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------- |
-| Basecamp (Startseite)                        | Basecamp                                 | Eigenname, bleibt                                                          |
-| Blog                                         | Blog                                     |                                                                            |
-| Artikel                                      | article                                  |                                                                            |
-| Grundlagenartikel                            | background article                       | Satz: „Background article, contains no test results of my own“             |
-| Mit eigenen Testergebnissen                  | With my own test results                 |                                                                            |
-| Kontakt                                      | Contact                                  | `/en/contact/`                                                             |
-| Impressum                                    | Legal notice                             | `/en/legal-notice/`                                                        |
-| Datenschutz, Datenschutzerklärung            | Privacy, privacy policy                  | `/en/privacy/`                                                             |
-| Thema, Themen                                | topic, topics                            |                                                                            |
-| Zielgruppe                                   | audience                                 | `/en/blog/audience/<id>/`                                                  |
-| Stand (Seite, Artikel)                       | last checked                             | „Stand: …“: „Last checked: …“; „Stand dieser Seite“: „Page last checked“   |
-| Stand (Rechtstext)                           | last updated                             |                                                                            |
-| Aktualisiert                                 | Updated                                  |                                                                            |
-| Veröffentlicht                               | Published                                |                                                                            |
-| Autor                                        | Author                                   |                                                                            |
-| Entwurf                                      | draft                                    |                                                                            |
-| (Artikel folgt)                              | (coming soon)                            | Auch für Seiten, die es auf Englisch noch nicht gibt                       |
-| Markdown-Fassung                             | Markdown version                         |                                                                            |
-| Brotkrumen                                   | breadcrumb                               |                                                                            |
-| Zum Inhalt                                   | Skip to content                          |                                                                            |
-| Hauptnavigation                              | Main navigation                          |                                                                            |
-| Weitere Seiten (Fußzeile)                    | More pages                               | Name der Navigation in der Fußzeile                                        |
-| Über mich                                    | About me                                 | `/en/about/`                                                               |
-| Menü (Knopf im Kopf)                         | Menu                                     |                                                                            |
-| Keine Werbung. Keine Tracker. Keine Cookies. | No advertising. No trackers. No cookies. |                                                                            |
-| unabhängig                                   | independent, independently               |                                                                            |
-| Werbung, Affiliate-Links                     | advertising, affiliate links             |                                                                            |
-| Sicherheit zuerst                            | Safety first                             |                                                                            |
-| Waldbrandgefahr                              | wildfire risk                            |                                                                            |
-| Aufsicht                                     | supervision                              |                                                                            |
-| Feuerkurs                                    | fire-lighting course                     |                                                                            |
-| Häufige Fragen (FAQ im Artikel)              | Frequently asked questions               |                                                                            |
-| Quellen (Abschnitt im Artikel)               | Sources                                  |                                                                            |
-| Weiterlesen                                  | Further reading                          |                                                                            |
-| Art (Markdown-Kopf)                          | Type                                     |                                                                            |
-| Originalseite (Markdown-Kopf)                | Web page                                 | Adresse der HTML-Seite des Artikels                                        |
-| Titelbild                                    | title image                              |                                                                            |
-| Nach Zielgruppe filtern                      | Filter by audience                       | Blog-Übersicht                                                             |
-| Weitere Zielgruppen                          | More audiences                           |                                                                            |
-| Alle Artikel im Blog                         | All articles in the blog                 |                                                                            |
-| Händlerseite (Kennzeichnung Quelle)          | retailer page                            | Klammerzusatz an Quellentiteln                                             |
-| Herstellerblog (Kennzeichnung Quelle)        | manufacturer blog                        | Klammerzusatz an Quellentiteln                                             |
-| Herstellerseite (Kennzeichnung Quelle)       | manufacturer page                        | Klammerzusatz an Quellentiteln                                             |
-| Produktblatt                                 | product sheet                            | „Produktblatt der älteren Website“: „product sheet from the older website“ |
-| Hobbytest, kein Labor                        | hobby test, not a laboratory             | Klammerzusatz an Quellentiteln                                             |
-| Kongress-Abstract                            | conference abstract                      | Klammerzusatz an Quellentiteln                                             |
-| Bestenliste                                  | best-of list                             | „Bestenliste mit Affiliate-Links“: „best-of list with affiliate links“     |
-| Seite mit Affiliate-Links                    | page with affiliate links                |                                                                            |
-| Spiegelkopie                                 | mirror copy                              | Klammerzusatz an Quellentiteln                                             |
-| Auszug aus                                   | excerpt from                             | Klammerzusatz an Quellentiteln                                             |
-| inzwischen ersetzt                           | since superseded                         | Etwa bei ersetzten Handbüchern                                             |
-| frei zugänglich als                          | freely available as                      | Klammerzusatz an Quellentiteln                                             |
-| Synonymgruppe mit                            | synonym group with                       | Die deutschen Stichwörter bleiben                                          |
-| US-Patent                                    | US Patent                                | In Quellentiteln                                                           |
-| Kap. (Kapitel)                               | Ch.                                      | In Quellentiteln                                                           |
+| Deutsch                                              | Englisch                                             | Hinweis                                                                                |
+| ---------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Basecamp (Startseite)                                | Basecamp                                             | Eigenname, bleibt                                                                      |
+| Blog                                                 | Blog                                                 |                                                                                        |
+| Artikel                                              | article                                              |                                                                                        |
+| Grundlagenartikel                                    | background article                                   | Satz: „Background article, contains no test results of my own“                         |
+| Mit eigenen Testergebnissen                          | With my own test results                             |                                                                                        |
+| Kontakt                                              | Contact                                              | `/en/contact/`                                                                         |
+| Impressum                                            | Legal notice                                         | `/en/legal-notice/`                                                                    |
+| Datenschutz, Datenschutzerklärung                    | Privacy, privacy policy                              | `/en/privacy/`                                                                         |
+| Thema, Themen                                        | topic, topics                                        |                                                                                        |
+| Zielgruppe                                           | audience                                             | `/en/blog/audience/<id>/`                                                              |
+| Stand (Seite, Artikel)                               | last checked                                         | „Stand: …“: „Last checked: …“; „Stand dieser Seite“: „Page last checked“               |
+| Stand (Rechtstext)                                   | last updated                                         |                                                                                        |
+| Aktualisiert                                         | Updated                                              |                                                                                        |
+| Veröffentlicht                                       | Published                                            |                                                                                        |
+| Autor                                                | Author                                               |                                                                                        |
+| Entwurf                                              | draft                                                |                                                                                        |
+| (Artikel folgt)                                      | (coming soon)                                        | Auch für Seiten, die es auf Englisch noch nicht gibt                                   |
+| Markdown-Fassung                                     | Markdown version                                     |                                                                                        |
+| Brotkrumen                                           | breadcrumb                                           |                                                                                        |
+| Zum Inhalt                                           | Skip to content                                      |                                                                                        |
+| Hauptnavigation                                      | Main navigation                                      |                                                                                        |
+| Weitere Seiten (Fußzeile)                            | More pages                                           | Name der Navigation in der Fußzeile                                                    |
+| Über mich                                            | About me                                             | `/en/about/`                                                                           |
+| Menü (Knopf im Kopf)                                 | Menu                                                 |                                                                                        |
+| Keine Werbung. Keine Tracker. Keine Cookies.         | No advertising. No trackers. No cookies.             |                                                                                        |
+| unabhängig                                           | independent, independently                           |                                                                                        |
+| Werbung, Affiliate-Links                             | advertising, affiliate links                         |                                                                                        |
+| Sicherheit zuerst                                    | Safety first                                         |                                                                                        |
+| Waldbrandgefahr                                      | wildfire risk                                        |                                                                                        |
+| Aufsicht                                             | supervision                                          |                                                                                        |
+| Feuerkurs                                            | fire-lighting course                                 |                                                                                        |
+| Häufige Fragen (FAQ im Artikel)                      | Frequently asked questions                           |                                                                                        |
+| Quellen (Abschnitt im Artikel)                       | Sources                                              |                                                                                        |
+| Weiterlesen                                          | Further reading                                      |                                                                                        |
+| Art (Markdown-Kopf)                                  | Type                                                 |                                                                                        |
+| Originalseite (Markdown-Kopf)                        | Web page                                             | Adresse der HTML-Seite des Artikels                                                    |
+| Titelbild                                            | title image                                          |                                                                                        |
+| Nach Zielgruppe filtern                              | Filter by audience                                   | Blog-Übersicht                                                                         |
+| Weitere Zielgruppen                                  | More audiences                                       |                                                                                        |
+| Alle Artikel im Blog                                 | All articles in the blog                             |                                                                                        |
+| Händlerseite (Kennzeichnung Quelle)                  | retailer page                                        | Klammerzusatz an Quellentiteln                                                         |
+| Herstellerblog (Kennzeichnung Quelle)                | manufacturer blog                                    | Klammerzusatz an Quellentiteln                                                         |
+| Herstellerseite (Kennzeichnung Quelle)               | manufacturer page                                    | Klammerzusatz an Quellentiteln                                                         |
+| Produktblatt                                         | product sheet                                        | „Produktblatt der älteren Website“: „product sheet from the older website“             |
+| Hobbytest, kein Labor                                | hobby test, not a laboratory                         | Klammerzusatz an Quellentiteln                                                         |
+| Kongress-Abstract                                    | conference abstract                                  | Klammerzusatz an Quellentiteln                                                         |
+| Bestenliste                                          | best-of list                                         | „Bestenliste mit Affiliate-Links“: „best-of list with affiliate links“                 |
+| Seite mit Affiliate-Links                            | page with affiliate links                            |                                                                                        |
+| Spiegelkopie                                         | mirror copy                                          | Klammerzusatz an Quellentiteln                                                         |
+| Auszug aus                                           | excerpt from                                         | Klammerzusatz an Quellentiteln                                                         |
+| inzwischen ersetzt                                   | since superseded                                     | Etwa bei ersetzten Handbüchern                                                         |
+| frei zugänglich als                                  | freely available as                                  | Klammerzusatz an Quellentiteln                                                         |
+| Synonymgruppe mit                                    | synonym group with                                   | Die deutschen Stichwörter bleiben                                                      |
+| US-Patent                                            | US Patent                                            | In Quellentiteln                                                                       |
+| Kap. (Kapitel)                                       | Ch.                                                  | In Quellentiteln                                                                       |
+| Altersgrenze (gesetzliche)                           | age limit, legal age limit                           |                                                                                        |
+| Freigabe (Gegenteil von Verbot)                      | approval                                             | „weder eine Freigabe noch ein Verbot“: „neither an approval nor a ban“                 |
+| EU-Spielzeugrecht                                    | EU toy law                                           |                                                                                        |
+| Fachperson                                           | expert                                               |                                                                                        |
+| Stoppwort                                            | stop word                                            | Das Wort selbst: „Stopp“ als ‘Stop’                                                    |
+| Schutzbrille                                         | safety glasses                                       |                                                                                        |
+| Kordel (an Kleidung)                                 | drawstring                                           | Nicht „cord“: das ist die Schnur zwischen Stab und Striker                             |
+| Zuschauer                                            | onlookers                                            |                                                                                        |
+| Gemeinde                                             | local council                                        |                                                                                        |
+| zuständiges Forstamt                                 | relevant forestry office                             |                                                                                        |
+| Bundesländer                                         | German federal states                                |                                                                                        |
+| Notruf, Notruf 112                                   | emergency number, emergency number 112               |                                                                                        |
+| Verbrennung (Verletzung)                             | burn                                                 |                                                                                        |
+| Erste-Hilfe-Kurs                                     | first aid course                                     | „in einem Erste-Hilfe-Kurs lernen“: „learn on a first aid course“                      |
+| Hilfsorganisation                                    | first aid organisation                               | „bei einer Hilfsorganisation nachlesen“: „read up on it from a first aid organisation“ |
+| Verweis für Leser, Inhalt von mir noch nicht geprüft | reference for readers, content not yet checked by me | Klammerzusatz an Quellentiteln                                                         |
 
 ## Themen
 
