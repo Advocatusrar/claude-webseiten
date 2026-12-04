@@ -1,0 +1,127 @@
+---
+// English target group page (/en/blog/audience/<id-en>/), translation of
+// src/pages/blog/zielgruppe/[zielgruppe].astro. It exists only for audiences with at least one
+// published English article, so it is never empty and always indexable; its German counterpart can be
+// empty (noindex), then the pair is dropped on both sides (gegenstueckNoindex).
+import type { GetStaticPaths, ImageMetadata } from 'astro';
+import Base from '../../../../layouts/Base.astro';
+import ArtikelListe from '../../../../components/ArtikelListe.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import Foto from '../../../../components/Foto.astro';
+import feuerVorTarp from '../../../../assets/bilder/feuer-vor-tarp.jpg';
+import kaminfeuer from '../../../../assets/bilder/kaminfeuer.jpg';
+import { SITE_EN } from '../../../../site';
+import { alleArtikel, alleArtikelEn, fuerZielgruppe } from '../../../../lib/blog';
+import {
+  ZIELGRUPPEN_EN,
+  ZIELGRUPPEN_IDS,
+  zielgruppenBeschreibung,
+  zielgruppeVonEnId,
+  type Zielgruppe,
+} from '../../../../lib/labels';
+import { absoluteUrl, pfadeEn, url } from '../../../../lib/url';
+import { breadcrumbLd, type Krume } from '../../../../lib/jsonld';
+import { UI } from '../../../../lib/ui';
+
+// One page per target group with an English article; the parameter is the English id.
+export const getStaticPaths = (async () => {
+  const artikel = await alleArtikelEn();
+  return ZIELGRUPPEN_IDS.filter((z) => fuerZielgruppe(artikel, z).length > 0).map((z) => ({
+    params: { audience: ZIELGRUPPEN_EN[z].id },
+  }));
+}) satisfies GetStaticPaths;
+
+const zielgruppe = zielgruppeVonEnId(Astro.params.audience as string) as Zielgruppe;
+const info = ZIELGRUPPEN_EN[zielgruppe];
+const alle = await alleArtikelEn();
+const artikel = fuerZielgruppe(alle, zielgruppe);
+const weitere = ZIELGRUPPEN_IDS.filter((z) => z !== zielgruppe && fuerZielgruppe(alle, z).length > 0);
+// The German page of this target group is noindex while it has no German article.
+const deLeer = fuerZielgruppe(await alleArtikel(), zielgruppe).length === 0;
+
+const krumen: Krume[] = [
+  { name: UI.en.seiten.start, pfad: pfadeEn.start },
+  { name: UI.en.seiten.blog, pfad: pfadeEn.blog },
+  { name: info.name, pfad: pfadeEn.zielgruppe(info.id) },
+];
+const description = zielgruppenBeschreibung(zielgruppe, 'en');
+
+// Photos of some target groups (docs/bildnachweise.md), portrait 4:5. On narrow screens they are
+// cut to 4:3; `unten` keeps the lower part, where the fire is. The alt texts describe only what is visible in both crops.
+const feuerVorTarpFoto = {
+  bild: feuerVorTarp,
+  alt: 'A fire of stacked branches and logs burns on the forest floor, with sparks and smoke rising against a dark background.',
+  unten: true,
+};
+const BILDER: Partial<Record<Zielgruppe, { bild: ImageMetadata; alt: string; unten?: boolean }>> = {
+  bushcraft: feuerVorTarpFoto,
+  survival: feuerVorTarpFoto,
+  selbstversorger: {
+    bild: kaminfeuer,
+    alt: 'Logs burn with bright flames on a bed of ash.',
+  },
+};
+const foto = BILDER[zielgruppe];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `Articles for ${info.name}`,
+    url: absoluteUrl(pfadeEn.zielgruppe(info.id)),
+    inLanguage: SITE_EN.sprache,
+    description,
+    hasPart: artikel.map((a) => ({
+      '@type': 'BlogPosting',
+      headline: a.data.title,
+      url: absoluteUrl(pfadeEn.artikel(a.id)),
+    })),
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base
+  title={`Ferro rods and strikers for ${info.name.toLowerCase()}`}
+  description={description}
+  jsonLd={jsonLd}
+  gegenstueckNoindex={deLeer}
+>
+  <div class="container schmal">
+    <Breadcrumbs krumen={krumen} />
+    {foto ? (
+      <div class="seiten-kopf-bild">
+        <h1>Audience: {info.name}</h1>
+        <p class="lead">{info.text}</p>
+        <Foto
+          bild={foto.bild}
+          alt={foto.alt}
+          sizes="(min-width: 40rem) 224px, calc(100vw - 32px)"
+          breiten={[480, 720, 960]}
+          oben
+          class={foto.unten ? 'seitenbild bild-unten' : 'seitenbild'}
+        />
+      </div>
+    ) : (
+      <>
+        <h1>Audience: {info.name}</h1>
+        <p class="lead">{info.text}</p>
+      </>
+    )}
+    <ArtikelListe artikel={artikel} ebene={2} />
+    {weitere.length > 0 && (
+      <>
+        <h2>More audiences</h2>
+        <ul class="tags">
+          {weitere.map((z) => (
+            <li>
+              <a class="tag" href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id))}>
+                {ZIELGRUPPEN_EN[z].name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</Base>

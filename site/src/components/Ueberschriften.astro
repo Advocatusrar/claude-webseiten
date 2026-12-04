@@ -12,11 +12,13 @@
 // No clickable e-mail links (operator decision): Markdown turns a plain address into a
 // mailto link on its own, so every mailto link is unwrapped to its text here.
 // On pages of another language than German, links to pages that are not translated yet
-// (e.g. ../contact/ on an English page) become plain text with "(coming soon)" (src/lib/sprache.ts).
+// (e.g. ../contact/ on an English page, or an English article that does not exist) become plain text with
+// "(coming soon)" (src/lib/sprache.ts; articles and target groups from src/lib/artikelpaare.ts).
 // Images get width, height and `sizes` of their shown size (src/lib/bildtext.ts).
 import { markdownBildGroessen } from '../lib/bildtext';
 import { spracheVonUrl, STANDARDSPRACHE } from '../lib/sprache';
 import { UI } from '../lib/ui';
+import { weitereSeiten } from '../lib/artikelpaare';
 import { htmlOhneFehlendeArtikel, htmlOhneFehlendeSeiten, htmlOhneMailtoLinks } from '../lib/verweise';
 
 interface Props {
@@ -31,7 +33,10 @@ const seitenUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const sprache = spracheVonUrl(Astro.url.pathname);
 const tabelle = UI[sprache].tabelle;
 const ohneMailto = htmlOhneMailtoLinks(gerendert);
-const roh = sprache === STANDARDSPRACHE ? ohneMailto : htmlOhneFehlendeSeiten(ohneMailto, seitenUrl, UI[sprache].folgt);
+const roh =
+  sprache === STANDARDSPRACHE
+    ? ohneMailto
+    : htmlOhneFehlendeSeiten(ohneMailto, seitenUrl, UI[sprache].folgt, await weitereSeiten());
 const verlinkt = artikel ? htmlOhneFehlendeArtikel(roh, seitenUrl, artikel) : roh;
 
 const nurText = (html: string) =>

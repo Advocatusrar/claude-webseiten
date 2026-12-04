@@ -126,12 +126,13 @@ test.describe('Seitenname', () => {
     expect(texte(ld).filter((t) => ENTITAET.test(t))).toEqual([]);
   });
 
-  test('JSON-LD on blog articles names the site raw as publisher and the operator as author', async ({
+  test('JSON-LD on blog articles names the site of their language raw as publisher and the operator as author', async ({
     page,
     crawl,
+    baseURL,
   }) => {
     test.setTimeout(60_000);
-    const artikel = crawl.sitemap.filter((p) => /\/blog\/(?!zielgruppe\/)[^/]+\/$/.test(p));
+    const artikel = crawl.sitemap.filter((p) => /\/blog\/(?!zielgruppe\/|audience\/)[^/]+\/$/.test(p));
     test.skip(
       artikel.length === 0,
       'Noch keine Artikel veröffentlicht: es gibt noch kein BlogPosting-JSON-LD zu prüfen.',
@@ -142,7 +143,10 @@ test.describe('Seitenname', () => {
         const ld = await jsonLd(page);
         const posting = knoten(ld).filter((k) => k['@type'] === 'BlogPosting');
         expect(posting).toHaveLength(1);
-        expect((posting[0].publisher as Record<string, unknown>)?.name).toBe(SEITENNAME);
+        // German articles "Funken & Stahl", English ones "Sparks & Steel" (spec item 5)
+        const sprache = spracheAusPfad(ohneBasisPfad(p, baseURL!));
+        expect((posting[0].publisher as Record<string, unknown>)?.name).toBe(SEITENNAMEN[sprache]);
+        expect(posting[0].inLanguage).toBe(sprache === 'en' ? 'en-GB' : 'de-DE');
         expect(posting[0].author).toEqual({ '@type': 'Person', name: SITE.betreiber.name });
         expect(texte(ld).filter((t) => ENTITAET.test(t))).toEqual([]);
       });

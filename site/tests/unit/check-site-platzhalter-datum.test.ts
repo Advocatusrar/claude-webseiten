@@ -8,8 +8,9 @@
 // page may use @graph), datePublished and, if present, dateModified must not be later than today in Europe/Berlin. A
 // date equal to today passes, a value that is no date is an error, both with and without CHECK_LIVE. A date in the
 // future gets the advice of its field: for datePublished to set pubDate to the publication date, for dateModified that
-// updatedDate (or stand, if it is missing) must be the date of the revision or of the last fact check, never the
-// publication date. Other types with datePublished (a Review) are not checked, and a BlogPosting without dates (as the
+// it is the later of updatedDate (or stand, if it is missing) and pubDate, so it names all three: updatedDate or stand
+// as the date of the revision or of the last fact check, pubDate as the publication date, none of them in the future
+// (site/CLAUDE.md, "Datumsanzeige"). Other types with datePublished (a Review) are not checked, and a BlogPosting without dates (as the
 // target group pages list their articles) passes. CHECK_HEUTE=YYYY-MM-DD overrides today; a malformed value stops
 // check-site with exit 1 before it checks anything. Without CHECK_HEUTE today is the calendar date in Europe/Berlin,
 // not the one in UTC (the CI runs in UTC): those runs fix the clock of the check-site process with a preloaded module
@@ -141,13 +142,15 @@ const istPlatzhalter = (line: string) => line.includes(': Platzhalter ');
 const ohneRat = (line: string) => line.replace(/(\(heute [^)]*\)\.) .*$/, '$1');
 /**
  * The advice after an error of (j) on a date in the future, one per field: the publication date belongs only in pubDate;
- * the date of a change is that of the revision or of the last fact check, never the publication date.
+ * dateModified is the later of updatedDate (or stand) and pubDate (zuletztGeaendert() in src/lib/blog.ts), so its
+ * advice names all three sources of the date and what each of them must hold.
  */
 const RAT = {
   datePublished: 'Setze pubDate auf das Veröffentlichungsdatum (Entwürfe behalten 2099-12-31 nur mit draft: true).',
   dateModified:
-    'updatedDate (oder, falls es fehlt, stand) muss das Datum der Überarbeitung oder der letzten Faktenprüfung sein, ' +
-    'kein Datum in der Zukunft.',
+    'dateModified ist das spätere Datum aus updatedDate (oder, falls es fehlt, stand) und pubDate: ' +
+    'updatedDate oder stand muss das Datum der Überarbeitung oder der letzten Faktenprüfung sein, ' +
+    'pubDate das Veröffentlichungsdatum, keines davon darf in der Zukunft liegen.',
 };
 /** The field of an error of (j) on a date in the future, or undefined for any other line. */
 const zukunftsfeld = (line: string) =>
@@ -362,7 +365,7 @@ describe('check-site (g) link placeholders and (j) publication dates in the futu
     }
   });
 
-  it('(j) gives each field its own advice: pubDate for datePublished, updatedDate or stand for dateModified, never the publication date', () => {
+  it('(j) gives each field its own advice: pubDate for datePublished; for dateModified updatedDate, stand and pubDate, of which it is the later date', () => {
     // the errors on future dates of ZUKUNFT_FEHLER, each with the advice for its field
     const erwartet = ZUKUNFT_FEHLER.flatMap((line) => {
       const feld = zukunftsfeld(line);
@@ -378,12 +381,13 @@ describe('check-site (g) link placeholders and (j) publication dates in the futu
     for (const run of [lokal, live]) {
       const zeilen = errors(run).filter((line) => zukunftsfeld(line) !== undefined);
       expect(zeilen.sort(), describeRun(run)).toEqual(erwartet);
-      // whatever the wording: the advice on a change never sends the author to the publication date or to pubDate
+      // whatever the wording: the advice on a change names every field dateModified comes from, pubDate included,
+      // because a pubDate in the future makes dateModified a future date as well
       for (const line of zeilen.filter((l) => zukunftsfeld(l) === 'dateModified')) {
         const rat = line.slice(ohneRat(line).length);
         expect(rat, line).toMatch(/\bupdatedDate\b/);
         expect(rat, line).toMatch(/\bstand\b/);
-        expect(rat, line).not.toMatch(/Veröffentlichungsdatum|\bpubDate\b/);
+        expect(rat, line).toMatch(/\bpubDate\b/);
       }
     }
   });

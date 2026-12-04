@@ -2,7 +2,8 @@
 title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
-stand: 2026-10-22
+stand: 2026-12-04
+updatedDate: 2026-12-04
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -111,11 +112,9 @@ Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) gibt für
 | Altersangabe | Als Herstellerangabe lesen, nicht als Freigabe. | Ich habe solche Angaben noch nicht geprüft. |
 | Aussagen wie „kinderfreundlich“ | Als Werbeaussage des Herstellers lesen. | Solange niemand sie geprüft hat, sind es Herstellerangaben. |
 
-Worauf du bei den einzelnen Teilen allgemein achten kannst, steht in diesen Artikeln:
+Worauf du bei den einzelnen Teilen allgemein achten kannst, steht in diesem Artikel:
 
 - [Feuerstahl: worauf du achten solltest](../feuerstahl-worauf-achten/)
-- [Striker: worauf du achten solltest](../striker-worauf-achten/)
-- [Verbindung und Shockcord: worauf du achten solltest](../verbindung-shockcord-worauf-achten/)
 
 ## Was tust du, wenn sich dein Kind verbrennt?
 

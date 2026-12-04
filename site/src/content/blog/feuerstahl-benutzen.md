@@ -8,14 +8,20 @@ themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "eltern-kinder"]
 testbasiert: false
 quellen:
-  - titel: "Morakniv: User Manual and Safety Information (Herstellerangabe)"
+  - titel: "Morakniv: User Manual and Safety Information"
+    hinweis: "Herstellerangabe"
     url: "https://www.morakniv.com/en/pages/manual-safetyinformation"
+    sprache: en
     abgerufen: 2026-12-02
-  - titel: "ANT Supplies: Firesteel striker guide (Händlerseite)"
+  - titel: "ANT Supplies: Firesteel striker guide"
+    hinweis: "Händlerseite"
     url: "https://ant-supplies.uk/guides/firesteel-striker-guide.html"
+    sprache: en
     abgerufen: 2026-12-02
-  - titel: "UCO Gear: Ferrocerium Rod Basics (Herstellerblog)"
+  - titel: "UCO Gear: Ferrocerium Rod Basics"
+    hinweis: "Herstellerblog"
     url: "https://blog.ucogear.com/ferrocerium-rods/"
+    sprache: en
     abgerufen: 2026-12-02
   - titel: "Wikipedia (englisch): Ferrocerium"
     url: "https://en.wikipedia.org/wiki/Ferrocerium"

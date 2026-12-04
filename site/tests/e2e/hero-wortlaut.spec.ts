@@ -1,13 +1,14 @@
 // The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
 // vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph, the intro in one
 // sentence and the two buttons. English (/en/), its translation: "Ferro rods: compare, choose, improve" (only "improve"
-// in the accent), the subheading and the intro, and no buttons as long as none of the pages they lead to is
-// translated. The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.", "Independent. No advertising. With
-// sources.") is gone without a trace, and the heading starts where the hero padding ends. The subheading reads as one:
-// larger or bolder than the intro, far smaller than the heading, in the page font, and with WCAG AA contrast in both
-// colour schemes. The title of each start page is the site name and the wording of its heading (decision of the
-// operator, 1 Dec 2026); meta description and JSON-LD stay as they were, and on the German page so does everything
-// below the hero: its sections, the two cards, the safety note, the target groups and the footer.
+// in the accent), the subheading and the intro, and the buttons of the German hero whose pages are translated
+// (SEITEN, hero-knoepfe.ts). The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.", "Independent. No
+// advertising. With sources.") is gone without a trace, and the heading starts where the hero padding ends. The
+// subheading reads as one: larger or bolder than the intro, far smaller than the heading, in the page font, and with
+// WCAG AA contrast in both colour schemes. The title of each start page is the site name and the wording of its
+// heading (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay as they were, and on the German
+// page so does everything below the hero: its sections, the two cards, the safety note, the target groups and the
+// footer.
 // On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks can fan out from
 // the end of the last word into the room beside them; the room left for the text is enough for the widest word, German
 // "vergleichen,", English "compare,": each language has its own --wort and its own container query, that holds in every
@@ -20,6 +21,7 @@ import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE, SITE_EN } from '../../src/site';
 import { DESKTOP, DESKTOP_LAYOUT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
 import { aufUeberschrift, WORTLAUT_SCHRIFTEN } from './hero-funken';
+import { heroKnoepfe } from './hero-knoepfe';
 import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
@@ -366,15 +368,30 @@ test.describe('German start page hero: buttons', () => {
   });
 });
 
+// The English hero has the buttons of the German one whose targets exist in English, in their order, and leaves out
+// the others (src/pages/en/index.astro). Which targets exist in English is read from SEITEN (hero-knoepfe.ts), so the
+// expectation follows when a target gets its English path: with the comparison and the blog translated, both buttons.
 test.describe('English start page hero: buttons', () => {
-  test('links the translated comparison and omits the untranslated blog', async ({ page }) => {
+  test('has a button for each target of the German buttons that exists in English, in their order, and none for the others', async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    const { da, fehlen } = await heroKnoepfe('en');
+    const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
     await startseite(page, ENGLISCH);
     const buttons = page.locator('.hero .hero-knoepfe > a');
-    await expect(buttons).toHaveCount(1);
-    await expect(buttons.first()).toHaveText('See the comparison');
-    await expect(buttons.first()).toHaveAttribute('href', /\/en\/comparison\/$/);
-    await expect(buttons.first()).toHaveAttribute('class', 'knopf');
-    await expect(page.locator('.hero a[href*="blog"]')).toHaveCount(0);
+    await expect(buttons, 'texts of the buttons in order').toHaveText(da.map((k) => k.text));
+    for (const [i, k] of da.entries()) {
+      await expect(buttons.nth(i), `${k.seite}: class`).toHaveAttribute('class', k.klasse);
+      await expect(buttons.nth(i), `${k.seite}: link`).toHaveAttribute('href', `${basis}${k.pfad}`);
+      expect((await request.get(`${basis}${k.pfad}`)).status(), `${k.seite}: ${basis}${k.pfad} answers`).toBe(200);
+    }
+    // Targets without an English page: no button with their text and no link to their German page in the hero.
+    for (const k of fehlen) {
+      await expect(page.locator('.hero a').filter({ hasText: k.text }), `${k.seite}: button`).toHaveCount(0);
+      await expect(page.locator(`.hero a[href="${basis}${k.pfad}"]`), `${k.seite}: link`).toHaveCount(0);
+    }
   });
 });
 

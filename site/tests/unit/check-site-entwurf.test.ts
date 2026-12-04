@@ -1,5 +1,6 @@
 // check-site (f): a draft leaves no trace in dist, and what a draft is decides entwurf.mjs exactly as the blog collection
-// (3 December 2026). One run with an article in src/content/blog for every spelling of tests/unit/entwurf-schreibweisen.ts
+// (3 December 2026). The same for English articles in src/content/blog-en (collection blog-en, 4 December 2026): their
+// drafts are reported by their slug with their file, also when src/content/blog holds none. One run with an article in src/content/blog for every spelling of tests/unit/entwurf-schreibweisen.ts
 // (case by case against the collection: tests/unit/entwurf.test.ts) and a page that names all their slugs: check-site
 // reports exactly the drafts and the articles the collection refuses (the safe side), each by its slug, a slug from the
 // front matter (slug:) instead of the file name, and never a published article or a template (_name.md).
@@ -54,10 +55,11 @@ function dist(woerter: string[]): Files {
 }
 
 /**
- * check-site in a temporary project with the given dist/ and articles in src/content/blog; with `mitEntwurf`, entwurf.mjs
- * beside it and node_modules of the site (for astro/markdown), as in the site. Removed afterwards.
+ * check-site in a temporary project with the given dist/, articles in src/content/blog and English articles in
+ * src/content/blog-en (folder only created if `englisch` is given); with `mitEntwurf`, entwurf.mjs beside it and
+ * node_modules of the site (for astro/markdown), as in the site. Removed afterwards.
  */
-function checkSite(files: Files, artikelDateien: Files, mitEntwurf: boolean): Run {
+function checkSite(files: Files, artikelDateien: Files, mitEntwurf: boolean, englisch: Files = {}): Run {
   const dir = mkdtempSync(join(tmpdir(), 'check-site-entwurf-'));
   try {
     mkdirSync(join(dir, 'scripts'));
@@ -70,6 +72,7 @@ function checkSite(files: Files, artikelDateien: Files, mitEntwurf: boolean): Ru
     const alle: Files = {
       ...Object.fromEntries(Object.entries(files).map(([n, c]) => [join('dist', n), c])),
       ...Object.fromEntries(Object.entries(artikelDateien).map(([n, c]) => [join('src/content/blog', n), c])),
+      ...Object.fromEntries(Object.entries(englisch).map(([n, c]) => [join('src/content/blog-en', n), c])),
     };
     for (const [name, content] of Object.entries(alle)) {
       const file = join(dir, name);
@@ -97,8 +100,8 @@ function checkSite(files: Files, artikelDateien: Files, mitEntwurf: boolean): Ru
 const describeRun = (run: Run): string => `exit ${run.status}\nstdout: ${run.stdout}\nstderr: ${run.stderr}`;
 const errors = (run: Run) => run.stderr.split('\n').filter((line) => line.includes('✗'));
 /** The error of (f) for a draft named on the start page. */
-const gemeldet = (slug: string, datei: string) =>
-  `  ✗ index.html: Entwurf "${slug}" (src/content/blog/${datei}, draft: true) wird erwähnt oder verlinkt`;
+const gemeldet = (slug: string, datei: string, ordner = 'src/content/blog') =>
+  `  ✗ index.html: Entwurf "${slug}" (${ordner}/${datei}, draft: true) wird erwähnt oder verlinkt`;
 
 describe('check-site (f): drafts as the blog collection decides them', () => {
   it('reports exactly the drafts and the refused articles named in dist, by their slug; never a published article or a template', () => {
@@ -131,6 +134,67 @@ describe('check-site (f): drafts as the blog collection decides them', () => {
     );
     expect(run.status, describeRun(run)).toBe(0);
     expect(run.stdout, describeRun(run)).toContain('Keine Fehler gefunden');
+    expect(errors(run), describeRun(run)).toEqual([]);
+  });
+});
+
+describe('check-site (f): English drafts (src/content/blog-en)', () => {
+  it('reports the English drafts named in dist by their slug and file, never a published English article or a template', () => {
+    const englisch: Files = {
+      'english-draft.md': artikel(['original: "veroeffentlicht"', 'draft: true'], 'A paragraph.'),
+      'english-draft-quoted.md': artikel(['"draft": true'], 'A paragraph.'),
+      'own-slug.md': artikel(['slug: english-own-slug', 'draft: true'], 'A paragraph.'),
+      'published-english.md': artikel(['original: "veroeffentlicht"', 'draft: false'], 'A paragraph.'),
+      'reihe/part-one.md': artikel(['draft: true'], 'A paragraph.'),
+      '_vorlage.md': artikel(['draft: true'], 'A paragraph.'),
+    };
+    const run = checkSite(
+      dist([
+        'english-draft',
+        'english-draft-quoted',
+        'english-own-slug',
+        'own-slug',
+        'published-english',
+        'reihe/part-one',
+        '_vorlage',
+        'veroeffentlicht',
+        'deutscher-entwurf',
+      ]),
+      {
+        'veroeffentlicht.md': artikel([], 'Ein Absatz.'),
+        'deutscher-entwurf.md': artikel(['draft: true'], 'Ein Absatz.'),
+      },
+      true,
+      englisch,
+    );
+    expect(run.status, describeRun(run)).toBe(1);
+    expect(errors(run).sort(), describeRun(run)).toEqual(
+      [
+        gemeldet('english-draft', 'english-draft.md', 'src/content/blog-en'),
+        gemeldet('english-draft-quoted', 'english-draft-quoted.md', 'src/content/blog-en'),
+        gemeldet('english-own-slug', 'own-slug.md', 'src/content/blog-en'),
+        gemeldet('reihe/part-one', 'reihe/part-one.md', 'src/content/blog-en'),
+        gemeldet('deutscher-entwurf', 'deutscher-entwurf.md'),
+      ].sort(),
+    );
+  });
+
+  it('checks the English drafts also when src/content/blog holds no article', () => {
+    const run = checkSite(dist(['english-draft']), {}, true, {
+      'english-draft.md': artikel(['draft: true'], 'A paragraph.'),
+    });
+    expect(run.status, describeRun(run)).toBe(1);
+    expect(errors(run), describeRun(run)).toEqual([
+      gemeldet('english-draft', 'english-draft.md', 'src/content/blog-en'),
+    ]);
+  });
+
+  it('passes when no English draft is named in dist', () => {
+    const run = checkSite(dist(['published-english']), {}, true, {
+      'published-english.md': artikel([], 'A paragraph.'),
+      'english-draft.md': artikel(['draft: true'], 'A paragraph.'),
+    });
+    expect(run.status, describeRun(run)).toBe(0);
     expect(errors(run), describeRun(run)).toEqual([]);
   });
 });

@@ -1,17 +1,29 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Sprache } from './sprache';
 import type { Thema, Zielgruppe } from './labels';
 
+/** A German article (collection `blog`). */
 export type Artikel = CollectionEntry<'blog'>;
+/** An English article (collection `blog-en`): the same fields plus `original`, the slug of the German article. */
+export type ArtikelEn = CollectionEntry<'blog-en'>;
+/** An article of either language: the helpers below work on both. */
+export type ArtikelAlle = Artikel | ArtikelEn;
 
-function neuesteZuerst(artikel: Artikel[]): Artikel[] {
+function neuesteZuerst<T extends ArtikelAlle>(artikel: T[], sprache: Sprache = 'de'): T[] {
+  const ort = sprache === 'en' ? 'en-GB' : 'de';
   return artikel.sort(
-    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.data.title.localeCompare(b.data.title, 'de'),
+    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.data.title.localeCompare(b.data.title, ort),
   );
 }
 
 /** All published articles (no drafts), newest first. Used for lists, llms.txt, sitemap and .md. */
 export async function alleArtikel(): Promise<Artikel[]> {
   return neuesteZuerst(await getCollection('blog', ({ data }) => !data.draft));
+}
+
+/** All published English articles (no drafts), newest first. */
+export async function alleArtikelEn(): Promise<ArtikelEn[]> {
+  return neuesteZuerst(await getCollection('blog-en', ({ data }) => !data.draft), 'en');
 }
 
 /**
@@ -22,17 +34,38 @@ export async function artikelSeiten(): Promise<Artikel[]> {
   return import.meta.env.DEV ? neuesteZuerst(await getCollection('blog')) : alleArtikel();
 }
 
-export function mitThema(artikel: Artikel[], thema: Thema): Artikel[] {
+/** Same for English articles: drafts only in `astro dev`. */
+export async function artikelSeitenEn(): Promise<ArtikelEn[]> {
+  return import.meta.env.DEV ? neuesteZuerst(await getCollection('blog-en'), 'en') : alleArtikelEn();
+}
+
+/** The articles of one language: German or English. */
+export async function artikelDerSprache(sprache: Sprache): Promise<ArtikelAlle[]> {
+  return sprache === 'en' ? alleArtikelEn() : alleArtikel();
+}
+
+export function mitThema<T extends ArtikelAlle>(artikel: T[], thema: Thema): T[] {
   return artikel.filter((a) => a.data.themen.includes(thema));
 }
 
-export function fuerZielgruppe(artikel: Artikel[], zielgruppe: Zielgruppe): Artikel[] {
+export function fuerZielgruppe<T extends ArtikelAlle>(artikel: T[], zielgruppe: Zielgruppe): T[] {
   return artikel.filter((a) => a.data.zielgruppen.includes(zielgruppe));
 }
 
-/** Date shown as "Stand" and used as dateModified. */
-export function zuletztGeaendert(a: Artikel): Date {
-  return a.data.updatedDate ?? a.data.stand;
+/**
+ * Date of the last change: the later of `updatedDate ?? stand` and `pubDate`. It is used as dateModified, as
+ * article:modified_time and as lastmod in the sitemap, so it is never earlier than datePublished (an English
+ * translation is published later than the check date it takes over from the German original). The page footer
+ * "Page last checked" does not use it: it stays `updatedDate ?? stand`.
+ */
+export function zuletztGeaendert(a: ArtikelAlle): Date {
+  const geaendert = a.data.updatedDate ?? a.data.stand;
+  return geaendert.getTime() < a.data.pubDate.getTime() ? a.data.pubDate : geaendert;
+}
+
+/** True if the article was published after its last check or update; its meta line then ends with the publication date. */
+export function spaeterVeroeffentlicht(a: ArtikelAlle): boolean {
+  return a.data.pubDate.getTime() > (a.data.updatedDate ?? a.data.stand).getTime();
 }
 
 /**
@@ -40,8 +73,8 @@ export function zuletztGeaendert(a: Artikel): Date {
  * shared topics, then shared target groups, then newest first. If fewer than 2
  * share a topic, the list is filled up to 2 with articles for the same target groups.
  */
-export function verwandteArtikel(aktuell: Artikel, alle: Artikel[], anzahl = 3, mindestens = 2): Artikel[] {
-  const gemeinsam = <T>(a: readonly T[], b: readonly T[]) => a.filter((x) => b.includes(x)).length;
+export function verwandteArtikel<T extends ArtikelAlle>(aktuell: T, alle: T[], anzahl = 3, mindestens = 2): T[] {
+  const gemeinsam = <U>(a: readonly U[], b: readonly U[]) => a.filter((x) => b.includes(x)).length;
   const bewertet = alle
     .filter((a) => a.id !== aktuell.id)
     .map((a) => ({
@@ -59,7 +92,7 @@ export function verwandteArtikel(aktuell: Artikel, alle: Artikel[], anzahl = 3, 
   return [...gleichesThema, ...auffuellen].map((x) => x.a);
 }
 
-/** Articles with a single-segment id get a Markdown version under /blog/<id>.md. */
-export function hatMarkdownFassung(a: Artikel): boolean {
+/** Articles with a single-segment id get a Markdown version under /blog/<id>.md (/en/blog/<id>.md). */
+export function hatMarkdownFassung(a: ArtikelAlle): boolean {
   return !a.id.includes('/');
 }

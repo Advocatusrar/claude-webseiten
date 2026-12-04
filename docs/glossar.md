@@ -15,75 +15,159 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
   Stilmittel, wie im Deutschen.
 - Ich-Form des Betreibers („I test“, „my measurements“, „write to me“), Leser „you“. Kein „we“.
 - Seitenname: „Sparks & Steel“. Die Domain bleibt `funkenundstahl.de`.
+- Tausendertrennzeichen: wie im Original. Fünfstellige und längere Zahlen mit Komma („12,000“, „15,000“),
+  vierstellige Zahlen ohne Komma („3000“, „7000“, „2980 °C“).
 
 ## Produkt und Material
 
-| Deutsch                         | Englisch                         | Hinweis                                                          |
-| ------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
-| Feuerstahl                      | ferro rod                        | Plural „ferro rods“. Nicht „fire steel“, nicht „flint“.          |
-| Ferrocerium-Stab                | ferrocerium rod                  | Erklärende Langform, wie im Deutschen in Klammern                |
-| Stab (kurz für Feuerstahl)      | rod                              |                                                                  |
-| Striker                         | striker                          |                                                                  |
-| Schaber                         | scraper                          | Erklärende Form von „Striker“                                    |
-| Verbindung (Stab und Striker)   | tether                           | Oberbegriff für Schnur, Shockcord oder Kette; nicht „connection“ |
-| Shockcord                       | shock cord                       | Zwei Wörter                                                      |
-| Schnur                          | cord                             |                                                                  |
-| Kette                           | chain                            |                                                                  |
-| Paracord                        | paracord                         |                                                                  |
-| Set (Stab, Striker, Verbindung) | set                              | „Feuerstahl-Set“: „ferro rod set“                                |
-| Zubehör                         | accessories                      |                                                                  |
-| Griff                           | handle                           |                                                                  |
-| Kante                           | edge                             |                                                                  |
-| Mischung (des Stabs)            | alloy                            |                                                                  |
-| Beschichtung                    | coating                          |                                                                  |
-| Zunder                          | tinder                           |                                                                  |
-| Standardzunder                  | standard tinder                  |                                                                  |
-| Naturzunder                     | natural tinder                   |                                                                  |
-| Birkenrinde                     | birch bark                       |                                                                  |
-| Funke, Funken                   | spark, sparks                    |                                                                  |
-| Funken schlagen                 | strike sparks                    |                                                                  |
-| Messerstahl                     | knife steel                      |                                                                  |
-| Härte                           | hardness                         |                                                                  |
-| Referenz-Striker, Referenz-Stab | reference striker, reference rod |                                                                  |
+| Deutsch                          | Englisch                         | Hinweis                                                                                                                 |
+| -------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Feuerstahl                       | ferro rod                        | Plural „ferro rods“. Nicht „fire steel“, nicht „flint“.                                                                 |
+| Ferrocerium-Stab                 | ferrocerium rod                  | Erklärende Langform, wie im Deutschen in Klammern                                                                       |
+| Stab (kurz für Feuerstahl)       | rod                              |                                                                                                                         |
+| Striker                          | striker                          |                                                                                                                         |
+| Schaber                          | scraper                          | Erklärende Form von „Striker“                                                                                           |
+| Verbindung (Stab und Striker)    | tether                           | Oberbegriff für Schnur, Shockcord oder Kette; nicht „connection“                                                        |
+| Shockcord                        | shock cord                       | Zwei Wörter                                                                                                             |
+| Schnur                           | cord                             |                                                                                                                         |
+| Kette                            | chain                            |                                                                                                                         |
+| Paracord                         | paracord                         |                                                                                                                         |
+| Set (Stab, Striker, Verbindung)  | set                              | „Feuerstahl-Set“: „ferro rod set“                                                                                       |
+| Zubehör                          | accessories                      |                                                                                                                         |
+| Griff                            | handle                           |                                                                                                                         |
+| Kante                            | edge                             |                                                                                                                         |
+| Mischung (des Stabs)             | alloy                            |                                                                                                                         |
+| Beschichtung                     | coating                          |                                                                                                                         |
+| Zunder                           | tinder                           |                                                                                                                         |
+| Standardzunder                   | standard tinder                  |                                                                                                                         |
+| Naturzunder                      | natural tinder                   |                                                                                                                         |
+| Birkenrinde                      | birch bark                       |                                                                                                                         |
+| Funke, Funken                    | spark, sparks                    |                                                                                                                         |
+| Funken schlagen                  | strike sparks                    |                                                                                                                         |
+| Messerstahl                      | knife steel                      |                                                                                                                         |
+| Härte                            | hardness                         |                                                                                                                         |
+| Referenz-Striker, Referenz-Stab  | reference striker, reference rod |                                                                                                                         |
+| Mischmetallstab                  | mischmetal rod                   | Nur wo das Original „Mischmetall“ sagt; sonst „ferrocerium rod“                                                         |
+| Handkraft                        | hand strength                    |                                                                                                                         |
+| Stablänge                        | rod length                       | Wie in „rod length by age“                                                                                              |
+| Gesamtlänge                      | overall length                   |                                                                                                                         |
+| schwarze Schicht (auf dem Stab)  | black coating                    | Siehe „Beschichtung“: „coating“                                                                                         |
+| Schutzschicht                    | protective layer                 | Natürliche Schicht, die sich mit der Zeit bildet                                                                        |
+| Feuerstahl (als Wort besprochen) | fire steel                       | Nur, wo der Text über das Wort selbst spricht, etwa „the word for ‘fire steel’“. Nie als Produktname: dafür „ferro rod“ |
+| Ferro-Stab                       | ferro rod                        | Wie „Feuerstahl“                                                                                                        |
+| Feuerstein (Gestein)             | flint                            | Natürliches Kieselgestein. Der deutsche Doppelsinn (auch Zündstein) als „the same German word“ umschreiben              |
+| Feuerstein und Stahl             | flint and steel                  | Technik des Feuerschlagens                                                                                              |
+| Zündstein, Feuerzeug-Zündstein   | lighter flint                    |                                                                                                                         |
+| Schlagfeuerzeug                  | strike-a-light                   |                                                                                                                         |
+| Feuerschläger, Schlagstahl       | striking steel                   | Nicht „striker“: das ist der Schaber für den Ferro-Stab                                                                 |
+| Magnesium-Feuerstarter           | magnesium fire starter           |                                                                                                                         |
+| Magnesiumblock                   | magnesium block                  |                                                                                                                         |
+| Magnesiumspäne                   | magnesium shavings               |                                                                                                                         |
+| Zunderleinen                     | char cloth                       |                                                                                                                         |
+| Brennmaterial                    | fuel                             |                                                                                                                         |
+| Rezeptur (eines Stabs)           | formulation                      | „Mischung“ bleibt „alloy“                                                                                               |
+| Seltenerdmetalle                 | rare earth metals                |                                                                                                                         |
+| Mischmetall                      | mischmetal                       | Siehe „Mischmetallstab“                                                                                                 |
+| Cer                              | cerium                           |                                                                                                                         |
+| Cer-Eisen-Legierung              | cerium-iron alloy                |                                                                                                                         |
+| pyrophore Legierung              | pyrophoric alloy                 |                                                                                                                         |
+| Kieselgestein                    | siliceous rock                   |                                                                                                                         |
+| Siliciumdioxid                   | silicon dioxide                  |                                                                                                                         |
+| Zündstäbe (in Patenten)          | ignition rods                    |                                                                                                                         |
+| Öse                              | eyelet                           |                                                                                                                         |
+| Messerrücken                     | back of the knife                |                                                                                                                         |
+| Schneide                         | cutting edge                     |                                                                                                                         |
+| Schutzbeschichtung               | protective coating               | Siehe „Beschichtung“                                                                                                    |
+| Flusen (aus Baumwollwäsche)      | lint                             |                                                                                                                         |
+| Samenwolle                       | seed fluff                       |                                                                                                                         |
+| Seidenpflanze                    | milkweed                         |                                                                                                                         |
+| Kinder-Feuerstahl                | children’s ferro rod             | Plural „children’s ferro rods“                                                                                          |
+| Griffdicke                       | handle thickness                 | Siehe „Griff“: „handle“                                                                                                 |
+| Strikerform                      | striker shape                    |                                                                                                                         |
+| Grat (an Griff oder Striker)     | burr                             | „scharfe Kanten oder Grate“: „sharp edges or burrs“                                                                     |
+| Glut                             | embers                           | „glühende Kohle“ (Bildbeschreibung) bleibt „glowing embers“                                                             |
+| Feuerschale                      | fire bowl                        | Bildbeschreibung                                                                                                        |
+
+## Anleitung und Zündung
+
+| Deutsch                                     | Englisch                                            | Hinweis                                                         |
+| ------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| Feuerzeug                                   | lighter                                             |                                                                 |
+| Feuerstarter                                | fire starter                                        | Oberbegriff, etwa in Herstellerhinweisen                        |
+| Zündquelle                                  | ignition source                                     |                                                                 |
+| Zündversuch                                 | ignition attempt                                    |                                                                 |
+| Funkenregen                                 | shower of sparks                                    |                                                                 |
+| Funkenerzeugung                             | producing sparks                                    | „Erfolg bei der Funkenerzeugung“: „success in producing sparks“ |
+| Schabtechnik                                | scraping technique                                  | Siehe „Schaber“: „scraper“                                      |
+| Zundermaterial                              | tinder material                                     |                                                                 |
+| Watte                                       | cotton wool                                         | Britisch, nicht „cotton balls“                                  |
+| Rohrkolben                                  | bulrush                                             | Britisch; Alternative „reedmace“                                |
+| Kienspan                                    | fatwood                                             |                                                                 |
+| ätherische Öle                              | essential oils                                      |                                                                 |
+| Brandbeschleuniger                          | accelerants                                         |                                                                 |
+| Brenndauer                                  | burn time                                           |                                                                 |
+| Feuerkraft                                  | heat                                                | Nicht „firepower“                                               |
+| glühende Kohle                              | glowing embers                                      | Bildbeschreibung                                                |
+| Anschlag                                    | strike                                              | Wie „Zug“: ein Zug über den Stab, kein gelungenes Feuer         |
+| Anschlagzahl, Anschläge laut Hersteller     | strike count, strikes according to the manufacturer |                                                                 |
+| Zugrichtung                                 | direction of the strike                             |                                                                 |
+| Funkentemperatur                            | spark temperature                                   |                                                                 |
+| Verbrennungswärme                           | heat of combustion                                  |                                                                 |
+| Nässe (Eigenschaft, Überschrift)            | wet conditions                                      | „bei Nässe“ bleibt „when wet“                                   |
+| Fingerfertigkeit, manuelle Geschicklichkeit | dexterity, manual dexterity                         |                                                                 |
+| Funkenflug                                  | path of the sparks                                  | „im Funkenflug stehen“: „stand in the path of the sparks“       |
+| nicht brennbare Unterlage                   | non-flammable base                                  | „nicht brennbarer Untergrund“: „non-flammable ground“           |
+| Löschmittel                                 | extinguishing materials                             | Tabellenzeile; im Fließtext konkret „water or sand“             |
+| Löschwasser                                 | water for putting out fires                         |                                                                 |
+| Griffweite (in Griffweite)                  | within arm’s reach                                  |                                                                 |
 
 ## Test und Messung
 
-| Deutsch                          | Englisch                                 | Hinweis                                                    |
-| -------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
-| Vergleichstest                   | comparison                               | Seite `/en/comparison/`, Navigation „Comparison“           |
-| Testmethodik                     | test method                              | Abschnitt „So teste ich“: „How I test“                     |
-| Protokoll                        | test record                              |                                                            |
-| Messwert                         | measurement                              | „eigene Messwerte“: „my own measurements“                  |
-| Testergebnis                     | test result                              |                                                            |
-| Eigene Messung (Status)          | My own measurement                       |                                                            |
-| Zug                              | strike                                   | Ein Zug des Strikers über den Stab                         |
-| Züge bis zur Zündung             | strikes to ignition                      |                                                            |
-| Messschieber, digitaler          | callipers, digital callipers             |                                                            |
-| Gliedermaßstab                   | folding rule                             | „Genauigkeitsklasse II“: „accuracy class II“               |
-| Feinwaage                        | precision scale                          |                                                            |
-| Zündung                          | ignition                                 |                                                            |
-| Zündtest                         | ignition test                            |                                                            |
-| Abtrag                           | material removed                         | „Abtrag pro Zug“: „material removed per strike“            |
-| Freie Länge, nutzbare Länge      | free length, usable length               |                                                            |
-| Lebensdauer                      | service life                             | Beim Stab auch „rod life“                                  |
-| Nässetest, bei Nässe             | wet test, when wet                       |                                                            |
-| Handhabung                       | handling                                 |                                                            |
-| Glühdauer                        | glow time                                |                                                            |
-| Bewertung (Stufe 1 bis 5)        | rating (level 1 to 5)                    |                                                            |
-| Lieferzustand                    | as delivered                             |                                                            |
-| Noch nicht getestet              | Not tested yet                           |                                                            |
-| Noch nicht geprüft               | Not checked yet                          | Eignung Linkshänder, Kinder                                |
-| Ja, Nein, Eingeschränkt          | Yes, No, Limited                         |                                                            |
-| Kindereignung, kinderfreundlich  | suitability for children, child-friendly |                                                            |
-| Linkshänder (Eignung)            | left-handed use                          |                                                            |
-| Herstellerangabe                 | manufacturer’s specification             | Im Text „laut Hersteller“: „according to the manufacturer“ |
-| Herstellerangaben (Feld, Spalte) | manufacturer specifications              | Im Fließtext ist die Mehrzahl ebenfalls erlaubt            |
-| Quelle (Status)                  | Source                                   |                                                            |
-| Annahme (Status)                 | Assumption                               |                                                            |
-| Vorläufige Werte                 | Provisional values                       |                                                            |
-| vorläufiger Richtwert            | provisional guide value                  | Nie „recommendation“                                       |
-| Begründung                       | Reasoning                                |                                                            |
-| abgerufen am                     | retrieved on                             | Quellenangaben                                             |
+| Deutsch                           | Englisch                                 | Hinweis                                                    |
+| --------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| Vergleichstest                    | comparison                               | Seite `/en/comparison/`, Navigation „Comparison“           |
+| Testmethodik                      | test method                              | Abschnitt „So teste ich“: „How I test“                     |
+| Protokoll                         | test record                              |                                                            |
+| Messwert                          | measurement                              | „eigene Messwerte“: „my own measurements“                  |
+| Testergebnis                      | test result                              |                                                            |
+| Eigene Messung (Status)           | My own measurement                       |                                                            |
+| Zug                               | strike                                   | Ein Zug des Strikers über den Stab                         |
+| Züge bis zur Zündung              | strikes to ignition                      |                                                            |
+| Messschieber, digitaler           | callipers, digital callipers             |                                                            |
+| Gliedermaßstab                    | folding rule                             | „Genauigkeitsklasse II“: „accuracy class II“               |
+| Feinwaage                         | precision scale                          |                                                            |
+| Zündung                           | ignition                                 |                                                            |
+| Zündtest                          | ignition test                            |                                                            |
+| Abtrag                            | material removed                         | „Abtrag pro Zug“: „material removed per strike“            |
+| Freie Länge, nutzbare Länge       | free length, usable length               |                                                            |
+| Lebensdauer                       | service life                             | Beim Stab auch „rod life“                                  |
+| Nässetest, bei Nässe              | wet test, when wet                       |                                                            |
+| Handhabung                        | handling                                 |                                                            |
+| Glühdauer                         | glow time                                |                                                            |
+| Bewertung (Stufe 1 bis 5)         | rating (level 1 to 5)                    |                                                            |
+| Lieferzustand                     | as delivered                             |                                                            |
+| Noch nicht getestet               | Not tested yet                           |                                                            |
+| Noch nicht geprüft                | Not checked yet                          | Eignung Linkshänder, Kinder                                |
+| Ja, Nein, Eingeschränkt           | Yes, No, Limited                         |                                                            |
+| Kindereignung, kinderfreundlich   | suitability for children, child-friendly |                                                            |
+| Linkshänder (Eignung)             | left-handed use                          |                                                            |
+| Herstellerangabe                  | manufacturer’s specification             | Im Text „laut Hersteller“: „according to the manufacturer“ |
+| Herstellerangaben (Feld, Spalte)  | manufacturer specifications              | Im Fließtext ist die Mehrzahl ebenfalls erlaubt            |
+| Quelle (Status)                   | Source                                   |                                                            |
+| Annahme (Status)                  | Assumption                               |                                                            |
+| Vorläufige Werte                  | Provisional values                       |                                                            |
+| vorläufiger Richtwert             | provisional guide value                  | Nie „recommendation“                                       |
+| Begründung                        | Reasoning                                |                                                            |
+| abgerufen am                      | retrieved on                             | Quellenangaben                                             |
+| Kaufkriterium                     | buying criterion                         |                                                            |
+| Werbewerte (der Hersteller)       | advertising values                       |                                                            |
+| Hobbytest                         | hobby test                               | Auch als Kennzeichnung einer Quelle                        |
+| Lebensdauer-Rechner               | rod life calculator                      | Siehe „Lebensdauer eines Stabs“                            |
+| Altersangabe (auf der Verpackung) | age label                                | Herstellerangabe, nicht „age recommendation“               |
+| Faustregel                        | rule of thumb                            | Plural „rules of thumb“                                    |
+| Erfahrungswerte (eigene)          | values from my own experience            |                                                            |
+| belegte Werte                     | values backed by evidence                | „keine belegten Werte“: „not values backed by evidence“    |
+| Werbeaussage (des Herstellers)    | advertising claim                        | Neben „Werbewerte“: „advertising values“                   |
 
 ## Rechner
 
@@ -101,39 +185,79 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 
 ## Seiten, Kennzeichnungen und Oberfläche
 
-| Deutsch                                      | Englisch                                 | Hinweis                                                                  |
-| -------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------ |
-| Basecamp (Startseite)                        | Basecamp                                 | Eigenname, bleibt                                                        |
-| Blog                                         | Blog                                     |                                                                          |
-| Artikel                                      | article                                  |                                                                          |
-| Grundlagenartikel                            | background article                       |                                                                          |
-| Mit eigenen Testergebnissen                  | With my own test results                 |                                                                          |
-| Kontakt                                      | Contact                                  | `/en/contact/`                                                           |
-| Impressum                                    | Legal notice                             | `/en/legal-notice/`                                                      |
-| Datenschutz, Datenschutzerklärung            | Privacy, privacy policy                  | `/en/privacy/`                                                           |
-| Thema, Themen                                | topic, topics                            |                                                                          |
-| Zielgruppe                                   | audience                                 | `/en/blog/audience/<id>/`                                                |
-| Stand (Seite, Artikel)                       | last checked                             | „Stand: …“: „Last checked: …“; „Stand dieser Seite“: „Page last checked“ |
-| Stand (Rechtstext)                           | last updated                             |                                                                          |
-| Aktualisiert                                 | Updated                                  |                                                                          |
-| Veröffentlicht                               | Published                                |                                                                          |
-| Autor                                        | Author                                   |                                                                          |
-| Entwurf                                      | draft                                    |                                                                          |
-| (Artikel folgt)                              | (coming soon)                            | Auch für Seiten, die es auf Englisch noch nicht gibt                     |
-| Markdown-Fassung                             | Markdown version                         |                                                                          |
-| Brotkrumen                                   | breadcrumb                               |                                                                          |
-| Zum Inhalt                                   | Skip to content                          |                                                                          |
-| Hauptnavigation                              | Main navigation                          |                                                                          |
-| Weitere Seiten (Fußzeile)                    | More pages                               | Name der Navigation in der Fußzeile                                      |
-| Über mich                                    | About me                                 | `/en/about/`                                                             |
-| Menü (Knopf im Kopf)                         | Menu                                     |                                                                          |
-| Keine Werbung. Keine Tracker. Keine Cookies. | No advertising. No trackers. No cookies. |                                                                          |
-| unabhängig                                   | independent, independently               |                                                                          |
-| Werbung, Affiliate-Links                     | advertising, affiliate links             |                                                                          |
-| Sicherheit zuerst                            | Safety first                             |                                                                          |
-| Waldbrandgefahr                              | wildfire risk                            |                                                                          |
-| Aufsicht                                     | supervision                              |                                                                          |
-| Feuerkurs                                    | fire-lighting course                     |                                                                          |
+| Deutsch                                              | Englisch                                             | Hinweis                                                                                |
+| ---------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Basecamp (Startseite)                                | Basecamp                                             | Eigenname, bleibt                                                                      |
+| Blog                                                 | Blog                                                 |                                                                                        |
+| Artikel                                              | article                                              |                                                                                        |
+| Grundlagenartikel                                    | background article                                   | Satz: „Background article, contains no test results of my own“                         |
+| Mit eigenen Testergebnissen                          | With my own test results                             |                                                                                        |
+| Kontakt                                              | Contact                                              | `/en/contact/`                                                                         |
+| Impressum                                            | Legal notice                                         | `/en/legal-notice/`                                                                    |
+| Datenschutz, Datenschutzerklärung                    | Privacy, privacy policy                              | `/en/privacy/`                                                                         |
+| Thema, Themen                                        | topic, topics                                        |                                                                                        |
+| Zielgruppe                                           | audience                                             | `/en/blog/audience/<id>/`                                                              |
+| Stand (Seite, Artikel)                               | last checked                                         | „Stand: …“: „Last checked: …“; „Stand dieser Seite“: „Page last checked“               |
+| Stand (Rechtstext)                                   | last updated                                         |                                                                                        |
+| Aktualisiert                                         | Updated                                              |                                                                                        |
+| Veröffentlicht                                       | Published                                            |                                                                                        |
+| Autor                                                | Author                                               |                                                                                        |
+| Entwurf                                              | draft                                                |                                                                                        |
+| (Artikel folgt)                                      | (coming soon)                                        | Auch für Seiten, die es auf Englisch noch nicht gibt                                   |
+| Markdown-Fassung                                     | Markdown version                                     |                                                                                        |
+| Brotkrumen                                           | breadcrumb                                           |                                                                                        |
+| Zum Inhalt                                           | Skip to content                                      |                                                                                        |
+| Hauptnavigation                                      | Main navigation                                      |                                                                                        |
+| Weitere Seiten (Fußzeile)                            | More pages                                           | Name der Navigation in der Fußzeile                                                    |
+| Über mich                                            | About me                                             | `/en/about/`                                                                           |
+| Menü (Knopf im Kopf)                                 | Menu                                                 |                                                                                        |
+| Keine Werbung. Keine Tracker. Keine Cookies.         | No advertising. No trackers. No cookies.             |                                                                                        |
+| unabhängig                                           | independent, independently                           |                                                                                        |
+| Werbung, Affiliate-Links                             | advertising, affiliate links                         |                                                                                        |
+| Sicherheit zuerst                                    | Safety first                                         |                                                                                        |
+| Waldbrandgefahr                                      | wildfire risk                                        |                                                                                        |
+| Aufsicht                                             | supervision                                          |                                                                                        |
+| Feuerkurs                                            | fire-lighting course                                 |                                                                                        |
+| Häufige Fragen (FAQ im Artikel)                      | Frequently asked questions                           |                                                                                        |
+| Quellen (Abschnitt im Artikel)                       | Sources                                              |                                                                                        |
+| Weiterlesen                                          | Further reading                                      |                                                                                        |
+| Art (Markdown-Kopf)                                  | Type                                                 |                                                                                        |
+| Originalseite (Markdown-Kopf)                        | Web page                                             | Adresse der HTML-Seite des Artikels                                                    |
+| Titelbild                                            | title image                                          |                                                                                        |
+| Nach Zielgruppe filtern                              | Filter by audience                                   | Blog-Übersicht                                                                         |
+| Weitere Zielgruppen                                  | More audiences                                       |                                                                                        |
+| Alle Artikel im Blog                                 | All articles in the blog                             |                                                                                        |
+| Händlerseite (Kennzeichnung Quelle)                  | retailer page                                        | Klammerzusatz an Quellentiteln                                                         |
+| Herstellerblog (Kennzeichnung Quelle)                | manufacturer blog                                    | Klammerzusatz an Quellentiteln                                                         |
+| Herstellerseite (Kennzeichnung Quelle)               | manufacturer page                                    | Klammerzusatz an Quellentiteln                                                         |
+| Produktblatt                                         | product sheet                                        | „Produktblatt der älteren Website“: „product sheet from the older website“             |
+| Hobbytest, kein Labor                                | hobby test, not a laboratory                         | Klammerzusatz an Quellentiteln                                                         |
+| Kongress-Abstract                                    | conference abstract                                  | Klammerzusatz an Quellentiteln                                                         |
+| Bestenliste                                          | best-of list                                         | „Bestenliste mit Affiliate-Links“: „best-of list with affiliate links“                 |
+| Seite mit Affiliate-Links                            | page with affiliate links                            |                                                                                        |
+| Spiegelkopie                                         | mirror copy                                          | Klammerzusatz an Quellentiteln                                                         |
+| Auszug aus                                           | excerpt from                                         | Klammerzusatz an Quellentiteln                                                         |
+| inzwischen ersetzt                                   | since superseded                                     | Etwa bei ersetzten Handbüchern                                                         |
+| frei zugänglich als                                  | freely available as                                  | Klammerzusatz an Quellentiteln                                                         |
+| Synonymgruppe mit                                    | synonym group with                                   | Die deutschen Stichwörter bleiben                                                      |
+| US-Patent                                            | US Patent                                            | In Quellentiteln                                                                       |
+| Kap. (Kapitel)                                       | Ch.                                                  | In Quellentiteln                                                                       |
+| Altersgrenze (gesetzliche)                           | age limit, legal age limit                           |                                                                                        |
+| Freigabe (Gegenteil von Verbot)                      | approval                                             | „weder eine Freigabe noch ein Verbot“: „neither an approval nor a ban“                 |
+| EU-Spielzeugrecht                                    | EU toy law                                           |                                                                                        |
+| Fachperson                                           | expert                                               |                                                                                        |
+| Stoppwort                                            | stop word                                            | Das Wort selbst: „Stopp“ als ‘Stop’                                                    |
+| Schutzbrille                                         | safety glasses                                       |                                                                                        |
+| Kordel (an Kleidung)                                 | drawstring                                           | Nicht „cord“: das ist die Schnur zwischen Stab und Striker                             |
+| Zuschauer                                            | onlookers                                            |                                                                                        |
+| Gemeinde                                             | local council                                        |                                                                                        |
+| zuständiges Forstamt                                 | relevant forestry office                             |                                                                                        |
+| Bundesländer                                         | German federal states                                |                                                                                        |
+| Notruf, Notruf 112                                   | emergency number, emergency number 112               |                                                                                        |
+| Verbrennung (Verletzung)                             | burn                                                 |                                                                                        |
+| Erste-Hilfe-Kurs                                     | first aid course                                     | „in einem Erste-Hilfe-Kurs lernen“: „learn on a first aid course“                      |
+| Hilfsorganisation                                    | first aid organisation                               | „bei einer Hilfsorganisation nachlesen“: „read up on it from a first aid organisation“ |
+| Verweis für Leser, Inhalt von mir noch nicht geprüft | reference for readers, content not yet checked by me | Klammerzusatz an Quellentiteln                                                         |
 
 ## Themen
 
@@ -148,8 +272,8 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 ## Zielgruppen und ihre englischen Adressen
 
 Die englischen IDs bilden die Adressen `/en/blog/audience/<id-en>/` (Spezifikation, Festlegung 2).
-Die Seiten entstehen in Teilschritt 3; Namen, Kurztexte und IDs stehen schon in
-`ZIELGRUPPEN_EN` in `site/src/lib/labels.ts`.
+Eine Seite entsteht für jede Zielgruppe mit mindestens einem veröffentlichten englischen Artikel;
+Namen, Kurztexte und IDs stehen in `ZIELGRUPPEN_EN` in `site/src/lib/labels.ts`.
 
 | ID deutsch        | Deutsch           | Englisch             | ID englisch            |
 | ----------------- | ----------------- | -------------------- | ---------------------- |

@@ -2,7 +2,7 @@
 // One rule for the HTML page (Ueberschriften.astro) and the Markdown version
 // (markdown.ts): such a link becomes plain text with the note "(Artikel folgt)" and
 // turns into a real link as soon as the article is published.
-import { fehltInSprache } from './sprache';
+import { fehltInSprache, KEINE_WEITEREN, type WeitereSeiten } from './sprache';
 import { BASE, pfade, url } from './url';
 
 export const FOLGT = 'Artikel folgt';
@@ -91,19 +91,31 @@ export function htmlOhneFehlendeArtikel(html: string, seitenUrl: string, veroeff
 
 /**
  * True if `href`, found on the page `seitenUrl`, points into the area of a non-default language
- * (e.g. /en/contact/) at a page that is not published there yet (src/lib/sprache.ts).
+ * (e.g. /en/contact/) at a page that is not published there yet (src/lib/sprache.ts). `weitere`
+ * are the article and target group pairs from the collections (src/lib/artikelpaare.ts): without
+ * them every article path of a non-default language counts as missing.
  */
-export function zeigtAufFehlendeSeite(href: string, seitenUrl: string): boolean {
+export function zeigtAufFehlendeSeite(
+  href: string,
+  seitenUrl: string,
+  weitere: WeitereSeiten = KEINE_WEITEREN,
+): boolean {
   const pfad = eigenerPfad(href, seitenUrl);
-  return pfad !== undefined && pfad.startsWith(BASE) && fehltInSprache(pfad.slice(BASE.length));
+  return pfad !== undefined && pfad.startsWith(BASE) && fehltInSprache(pfad.slice(BASE.length), weitere);
 }
 
 /**
  * Replaces links to pages that are not translated yet with a marked <span> "text (hinweis)", e.g.
- * "(coming soon)" on English pages. They become links once the page is in src/lib/sprache.ts.
+ * "(coming soon)" on English pages. They become links once the page is in src/lib/sprache.ts (named
+ * pages) or exists as an English article or target group page (`weitere`).
  */
-export function htmlOhneFehlendeSeiten(html: string, seitenUrl: string, hinweis: string): string {
-  return htmlMitHinweis(html, (href) => zeigtAufFehlendeSeite(href, seitenUrl), hinweis);
+export function htmlOhneFehlendeSeiten(
+  html: string,
+  seitenUrl: string,
+  hinweis: string,
+  weitere: WeitereSeiten = KEINE_WEITEREN,
+): string {
+  return htmlMitHinweis(html, (href) => zeigtAufFehlendeSeite(href, seitenUrl, weitere), hinweis);
 }
 
 // --- Markdown ------------------------------------------------------------------------
@@ -153,30 +165,52 @@ const ohneKlammern = (ziel: string) => (ziel.startsWith('<') && ziel.endsWith('>
 const marke = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
 /**
- * Turns Markdown links to unpublished articles into plain text with "(Artikel folgt)":
- * inline links, reference links with their definitions, and raw HTML <a> tags.
+ * Turns Markdown links whose target `fehlt` into plain text "text (hinweis)": inline links,
+ * reference links with their definitions, and raw HTML <a> tags. Code stays untouched.
  */
-export function markdownOhneFehlendeArtikel(md: string, seitenUrl: string, veroeffentlicht: Iterable<string>): string {
-  const ids = new Set(veroeffentlicht);
-  const fehlt = (ziel: string) => zeigtAufFehlendenArtikel(ohneKlammern(ziel), seitenUrl, ids);
+function markdownMitHinweis(md: string, fehlt: (href: string) => boolean, hinweis: string): string {
+  const ziel = (z: string) => fehlt(ohneKlammern(z));
   return ausserhalbVonCode(md, (text) => {
     const entfernt = new Set<string>();
-    let ergebnis = text.replace(REFERENZ, (zeile: string, name: string, ziel: string) => {
-      if (!fehlt(ziel)) return zeile;
+    let ergebnis = text.replace(REFERENZ, (zeile: string, name: string, z: string) => {
+      if (!ziel(z)) return zeile;
       entfernt.add(marke(name));
       return '';
     });
-    ergebnis = ergebnis.replace(INLINE_LINK, (link: string, linkText: string, ziel: string) =>
-      fehlt(ziel) ? `${linkText} (${FOLGT})` : link,
+    ergebnis = ergebnis.replace(INLINE_LINK, (link: string, linkText: string, z: string) =>
+      ziel(z) ? `${linkText} (${hinweis})` : link,
     );
     if (entfernt.size > 0) {
       // [text][name], [name][] and [name]
       ergebnis = ergebnis.replace(
         new RegExp(String.raw`(?<!!)\[(${TEXT})\](?:\[([^\]]*)\])?(?![(:\[])`, 'g'),
         (link: string, linkText: string, name: string | undefined) =>
-          entfernt.has(marke(name ? name : linkText)) ? `${linkText} (${FOLGT})` : link,
+          entfernt.has(marke(name ? name : linkText)) ? `${linkText} (${hinweis})` : link,
       );
     }
-    return htmlOhneFehlendeArtikel(ergebnis, seitenUrl, ids);
+    return htmlMitHinweis(ergebnis, fehlt, hinweis);
   });
+}
+
+/**
+ * Turns Markdown links to unpublished articles into plain text with "(Artikel folgt)":
+ * inline links, reference links with their definitions, and raw HTML <a> tags.
+ */
+export function markdownOhneFehlendeArtikel(md: string, seitenUrl: string, veroeffentlicht: Iterable<string>): string {
+  const ids = new Set(veroeffentlicht);
+  return markdownMitHinweis(md, (href) => zeigtAufFehlendenArtikel(href, seitenUrl, ids), FOLGT);
+}
+
+/**
+ * The same for the Markdown version of a page of another language than German: links to pages that
+ * are not published in that language yet (an English article that does not exist, a page that is
+ * not translated) become plain text "text (hinweis)", as on the HTML page (htmlOhneFehlendeSeiten).
+ */
+export function markdownOhneFehlendeSeiten(
+  md: string,
+  seitenUrl: string,
+  hinweis: string,
+  weitere: WeitereSeiten = KEINE_WEITEREN,
+): string {
+  return markdownMitHinweis(md, (href) => zeigtAufFehlendeSeite(href, seitenUrl, weitere), hinweis);
 }

@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   fehltInSprache,
   gegenstuecke,
+  KEINE_WEITEREN,
   SEITEN,
   seitenPfad,
   seitenpaar,
@@ -15,6 +16,7 @@ import {
   spracheVon,
   STANDARDSPRACHE,
   type SeitenName,
+  type WeitereSeiten,
 } from '../../src/lib/sprache';
 import { BASE, ohneBasis, url } from '../../src/lib/url';
 import { UI } from '../../src/lib/ui';
@@ -163,6 +165,7 @@ describe('seitenpaar', () => {
   const kontakt = { de: 'kontakt/', en: 'en/contact/' };
   const vergleich = { de: 'vergleichstest/', en: 'en/comparison/' };
   const ueberMich = { de: 'ueber-mich/', en: 'en/about/' };
+  const blog = { de: 'blog/', en: 'en/blog/' };
 
   it.each([
     ['', start],
@@ -187,14 +190,21 @@ describe('seitenpaar', () => {
     ['ueber-mich/', ueberMich],
     ['en/about/', ueberMich],
     ['#inhalt', start],
+    // the blog overview is published in English (with its English articles, src/content/blog-en)
+    ['blog/', blog],
+    ['en/blog/', blog],
+    ['/en/blog', blog],
   ])('%j belongs to %j', (pfad, erwartet) => {
     expect(seitenpaar(pfad)).toEqual(erwartet);
   });
 
   it.each([
     // published in German only
-    'blog/',
     'llms.txt',
+    // articles and target groups are no named pages: without `weitere` they never pair
+    'blog/feuerstahl-benutzen/',
+    'en/blog/how-to-use-a-ferro-rod/',
+    'en/blog/audience/beginners/',
     // unknown paths, sub-paths and paths that only resemble a page
     'gibt-es-nicht/',
     'impressum/unterseite/',
@@ -265,13 +275,17 @@ describe('fehltInSprache', () => {
     '/en/contact/',
     'en/comparison/',
     'en/comparison/#calculators',
+    'en/blog/',
+    'en/blog',
   ])('%j is not missing', (pfad) => {
     expect(fehltInSprache(pfad)).toBe(false);
   });
 
   it.each([
-    'en/blog/',
+    // articles and target groups exist in English only through `weitere` (src/lib/artikelpaare.ts)
     'en/blog/audience/beginners/',
+    'en/blog/how-to-use-a-ferro-rod/',
+    'en/blog/how-to-use-a-ferro-rod.md',
     'en/llms.txt',
     'en/gibt-es-nicht/',
     'en/legal-notice/x/',
@@ -327,8 +341,86 @@ describe('future page pairs', () => {
   });
 
   it('are reset after each test', () => {
-    expect(SEITEN.blog.en).toBeUndefined();
-    expect(seitenpaar('blog/')).toBeUndefined();
+    expect(SEITEN.llms.en).toBeUndefined();
+    expect(seitenpaar('llms.txt')).toBeUndefined();
+  });
+});
+
+// Articles and target group pages are not in SEITEN: src/lib/artikelpaare.ts derives their pairs from the content
+// collections and passes them as `weitere` (Base.astro, Ueberschriften.astro, markdown.ts). Synthetic pairs here; the
+// pairs of the real collections are checked in tests/unit/artikelpaare.test.ts.
+describe('further page pairs (weitere)', () => {
+  const artikel = { de: 'blog/deutscher-artikel/', en: 'en/blog/english-article/' };
+  const zielgruppe = { de: 'blog/zielgruppe/einsteiger/', en: 'en/blog/audience/beginners/' };
+  const weitere: WeitereSeiten = { paare: [artikel, zielgruppe] };
+
+  it('default to none', () => {
+    expect(KEINE_WEITEREN.paare).toEqual([]);
+    expect(seitenpaar(artikel.de)).toBeUndefined();
+    expect(gegenstuecke(artikel.en)).toEqual([]);
+    expect(fehltInSprache(artikel.en)).toBe(true);
+  });
+
+  it.each([
+    ['blog/deutscher-artikel/', artikel],
+    ['blog/deutscher-artikel', artikel],
+    ['/blog/deutscher-artikel/#abschnitt', artikel],
+    ['en/blog/english-article/', artikel],
+    ['/en/blog/english-article', artikel],
+    ['blog/zielgruppe/einsteiger/', zielgruppe],
+    ['en/blog/audience/beginners/', zielgruppe],
+    // the named pages of SEITEN still pair as before
+    ['impressum/', { de: 'impressum/', en: 'en/legal-notice/' }],
+    ['blog/', { de: 'blog/', en: 'en/blog/' }],
+  ])('%j belongs to %j', (pfad, erwartet) => {
+    expect(seitenpaar(pfad, weitere)).toEqual(erwartet);
+  });
+
+  it.each([
+    // a German article without English version, an English slug that is no article, paths that only resemble one
+    'blog/anderer-artikel/',
+    'en/blog/deutscher-artikel/',
+    'blog/english-article/',
+    'en/blog/english-article/teil/',
+    'en/en/blog/english-article/',
+    'blog/zielgruppe/outdoor/',
+    'en/blog/audience/einsteiger/',
+    'blog/deutscher-artikel.md',
+  ])('%j has no counterpart', (pfad) => {
+    expect(seitenpaar(pfad, weitere)).toBeUndefined();
+    expect(gegenstuecke(pfad, weitere)).toEqual([]);
+  });
+
+  it('name exactly the other language as counterpart', () => {
+    expect(gegenstuecke(artikel.de, weitere)).toEqual([{ sprache: 'en', pfad: artikel.en }]);
+    expect(gegenstuecke(artikel.en, weitere)).toEqual([{ sprache: 'de', pfad: artikel.de }]);
+    expect(gegenstuecke(zielgruppe.en, weitere)).toEqual([{ sprache: 'de', pfad: zielgruppe.de }]);
+  });
+
+  it.each([
+    'en/blog/english-article/',
+    'en/blog/english-article',
+    'en/blog/english-article/#faq',
+    // the Markdown version of an English article exists exactly when its page does
+    'en/blog/english-article.md',
+    'en/blog/audience/beginners/',
+  ])('%j is not missing in English', (pfad) => {
+    expect(fehltInSprache(pfad, weitere)).toBe(false);
+  });
+
+  it.each([
+    'en/blog/not-translated-yet/',
+    'en/blog/not-translated-yet.md',
+    'en/blog/audience/outdoor/',
+    'en/blog/english-article/teil/',
+    'en/blog/english-article.txt',
+  ])('%j is missing in English', (pfad) => {
+    expect(fehltInSprache(pfad, weitere)).toBe(true);
+  });
+
+  it('never report a German path as missing', () => {
+    for (const p of ['blog/deutscher-artikel/', 'blog/anderer-artikel/', 'blog/anderer-artikel.md'])
+      expect(fehltInSprache(p, weitere), p).toBe(false);
   });
 });
 

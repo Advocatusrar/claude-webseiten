@@ -5,14 +5,15 @@
 // every word are read from the boxes of its characters (Range.getClientRects(), umbruch.ts): a word may only go on in
 // the next line after a visible hyphen, a hyphen in the text or one the browser draws at the break (soft hyphen,
 // hyphens: auto). So a word split after such a hyphen passes; the requirement was that no word is split without one,
-// not that no word is ever split. German pages have six entries, English pages five ("Basecamp", "Comparison",
-// "Calculators", "About me" and "Contact"; there is no English blog yet); the pages include an entry marked
-// aria-current="page" (filled, with a ring) and one marked aria-current="true" (an article inside the blog), and the
-// calculators are never marked. Two ways to get larger type, see schriftgroesse.ts; pages and widths are in NAVIGATION
-// there. Below 48rem the navigation is folded behind the menu button (kopf-menue.spec.ts), so it is opened first and
-// measured open. At the default font size: on narrow screens two entries of equal width per row that fill the row
-// together with the gap, and an odd last entry (on English pages "Contact") spans the whole row; on wide screens one
-// row.
+// not that no word is ever split. A page lists the entries of the header whose page exists in its language (SEITEN in
+// src/lib/sprache.ts, read in seitentabelle.ts, as SiteHeader.astro does): German pages all six, English pages those
+// translated (with the English blog also six: "Basecamp", "Comparison", "Calculators", "Blog", "About me", "Contact");
+// the pages include an entry marked aria-current="page" (filled, with a ring) and one marked aria-current="true" (an
+// article inside the blog), and the calculators are never marked. Two ways to get larger type, see schriftgroesse.ts;
+// pages and widths are in NAVIGATION there. Below 48rem the navigation is folded behind the menu button
+// (kopf-menue.spec.ts), so it is opened first and measured open. At the default font size: on narrow screens two
+// entries of equal width per row that fill the row together with the gap, and an odd last entry, if a language has an
+// odd number of entries, spans the whole row (global.css, "Small screens"); on wide screens one row.
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks these pages, widths and type sizes for the same layout in both.
@@ -20,13 +21,32 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Sprache } from './hilfen';
 import { SCHMAL_GROSS } from './projekte';
 import { GROSSE_WURZEL, laden, NAVIGATION, NORMALE_WURZEL, SCHRIFTEN, VERGROESSERUNGEN } from './schriftgroesse';
+import { seitenTabelle, type SeitenName } from './seitentabelle';
 import { reihen, umbrueche } from './umbruch';
 
-/** Entries the navigation must have in each language (written out, not read from src/lib/ui.ts). */
-const EINTRAEGE: Record<Sprache, string[]> = {
-  de: ['Basecamp', 'Vergleichstest', 'Rechner', 'Blog', 'Über mich', 'Kontakt'],
-  en: ['Basecamp', 'Comparison', 'Calculators', 'About me', 'Contact'],
-};
+/**
+ * The entries of the navigation in the order of the header (SiteHeader.astro), each with the page it leads to and its
+ * name in each language (written out, not read from src/lib/ui.ts).
+ */
+const NAV: readonly { seite: SeitenName; text: Record<Sprache, string> }[] = [
+  { seite: 'start', text: { de: 'Basecamp', en: 'Basecamp' } },
+  { seite: 'vergleichstest', text: { de: 'Vergleichstest', en: 'Comparison' } },
+  { seite: 'rechner', text: { de: 'Rechner', en: 'Calculators' } },
+  { seite: 'blog', text: { de: 'Blog', en: 'Blog' } },
+  { seite: 'ueberMich', text: { de: 'Über mich', en: 'About me' } },
+  { seite: 'kontakt', text: { de: 'Kontakt', en: 'Contact' } },
+];
+
+/** Entries the navigation must have in a language: those whose page exists in it (SEITEN), in the order of NAV. */
+async function eintraege(sprache: Sprache): Promise<string[]> {
+  const tabelle = await seitenTabelle();
+  return NAV.filter((e) => tabelle[e.seite][sprache] !== undefined).map((e) => e.text[sprache]);
+}
+
+/** The rows of the grid on narrow screens: two entries per row, an odd last entry in a row of its own. */
+function rasterReihen(texte: string[]): string[][] {
+  return Array.from({ length: Math.ceil(texte.length / 2) }, (_, i) => texte.slice(2 * i, 2 * i + 2));
+}
 
 /**
  * Opens the navigation where it is folded behind the menu button (below 48rem) and waits until it is shown; elsewhere
@@ -123,7 +143,7 @@ for (const s of NAVIGATION.seiten) {
           expect(lage.lang, 'lang of the page').toMatch(new RegExp(`^${s.sprache}(?:-|$)`));
           expect(lage.viewport, 'viewport width').toBe(breite);
           expect(lage.wurzel, 'root font size').toBe(GROSSE_WURZEL);
-          expect(texte, 'entries of the navigation').toEqual(EINTRAEGE[s.sprache]);
+          expect(texte, 'entries of the navigation').toEqual(await eintraege(s.sprache));
           for (const e of lage.eintraege) {
             expect(e.schrift, `font size of "${e.text}"`).toBeGreaterThanOrEqual(GROSSE_WURZEL);
           }
@@ -177,28 +197,23 @@ test.describe('main navigation at the default font size', () => {
     });
 
     test(
-      `English pages: two rows of two entries and a full-width final row at ${breite} px width`,
+      `English pages: two entries per row that fill it, and an odd last entry across the whole row, at ${breite} px width`,
       SCHMAL_GROSS,
       async ({ page }) => {
+        // As many rows as the translated entries need (eintraege): with six, three rows of two as on German pages; the
+        // full-width final row exists only while English has an odd number of entries.
+        const soll = rasterReihen(await eintraege('en'));
+        const paare = soll.flatMap((reihe, i) => (reihe.length === 2 ? [[2 * i, 2 * i + 1]] : []));
+        const ungerade = soll.at(-1)?.length === 1;
         for (const pfad of NAVIGATION.raster.en) {
           await laden(page, STANDARD, { pfad, breite });
           const lage = await vermessen(page);
           expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
-          // The odd last entry spans the row; the case exists only as long as English has an odd number of entries.
-          expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([
-            ['Basecamp', 'Comparison'],
-            ['Calculators', 'About me'],
-            ['Contact'],
-          ]);
-          pruefePaare(
-            lage,
-            [
-              [0, 1],
-              [2, 3],
-            ],
-            `/${pfad}`,
-          );
-          expect(lage.eintraege[4].breite, `/${pfad}: final entry width`).toBeCloseTo(lage.listenBreite, 0);
+          expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual(soll);
+          pruefePaare(lage, paare, `/${pfad}`);
+          if (ungerade) {
+            expect(lage.eintraege.at(-1)!.breite, `/${pfad}: final entry width`).toBeCloseTo(lage.listenBreite, 0);
+          }
         }
       },
     );
@@ -214,7 +229,7 @@ test.describe('main navigation at the default font size', () => {
         await laden(page, STANDARD, { pfad, breite });
         const lage = await vermessen(page);
         expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
-        expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([EINTRAEGE[sprache]]);
+        expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([await eintraege(sprache)]);
       },
     );
   }

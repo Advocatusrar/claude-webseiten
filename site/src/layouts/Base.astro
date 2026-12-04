@@ -1,23 +1,27 @@
 ---
 // Base layout. Interface (keep stable): title, description, jsonLd (object or array, optional).
-// Optional: type ('website' | 'article'), stand (Date of the last content check),
+// Optional: type ('website' | 'article'), stand (Date of the last content check, shown in the footer),
+// geaendert (Date of the last change, article:modified_time; defaults to stand),
 // veroeffentlicht (publication date of an article), noindex, gegenstueckNoindex,
 // vorschaubild (preview image for og:image, e.g. the title image of an article; default: the
 // site's og-bild.png with the logo).
 // A page with noindex has no hreflang alternates and no language switcher, and neither has its
 // counterpart: a page that is noindex in one language must not be named as an alternate in the
 // other. The counterpart's page cannot know that, so it passes gegenstueckNoindex (pages of a
-// pair decide it from the same content, e.g. whether a target group has articles in both languages).
+// pair decide it from the same content, e.g. whether a target group has articles in both languages, or whether
+// there is any English article for the German blog overview).
 // The pair is then not mutual, but absent on both sides.
 // Extra <head> tags can be passed with slot="head".
 // Language, site name, og:locale and hreflang alternates follow from the path (src/lib/sprache.ts):
-// pages under /en/ are British English, all others German; alternates only for pages with a counterpart.
+// pages under /en/ are British English, all others German; alternates only for pages with a counterpart (named pages in
+// SEITEN, articles and target groups from the collections: src/lib/artikelpaare.ts).
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { absoluteUrl, ohneBasis, url } from '../lib/url';
+import { weitereSeiten } from '../lib/artikelpaare';
 import { VORSCHAUBILD, vorschaubildAlt } from '../lib/jsonld';
 import type { Vorschau } from '../lib/bilder';
 import { datumIso } from '../lib/format';
@@ -42,6 +46,7 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   type?: 'website' | 'article';
   stand?: Date;
+  geaendert?: Date;
   veroeffentlicht?: Date;
   noindex?: boolean;
   /** True if the counterpart page in the other language is noindex: no hreflang, no switcher. */
@@ -56,6 +61,7 @@ const {
   jsonLd,
   type = 'website',
   stand,
+  geaendert = stand,
   veroeffentlicht,
   noindex = false,
   gegenstueckNoindex = false,
@@ -71,8 +77,10 @@ const seitentitel = istStartseite ? title : `${title} | ${info.seite.name}`;
 const canonical = new URL(pfad, Astro.site).href;
 // hreflang alternates and language switcher: every language version including this one,
 // x-default on the German page. Only if neither page of the pair is noindex.
-const paar = noindex || gegenstueckNoindex ? undefined : seitenpaar(relativ);
-const andere = paar ? gegenstuecke(relativ) : [];
+// Besides the named pages (SEITEN), articles and target groups have pairs derived from the content collections.
+const weitere = await weitereSeiten();
+const paar = noindex || gegenstueckNoindex ? undefined : seitenpaar(relativ, weitere);
+const andere = paar ? gegenstuecke(relativ, weitere) : [];
 // Favicons in public/ (exchange the files, the tags stay): favicon.ico (16, 32 and 48 px),
 // icon-192.png (192 × 192), apple-touch-icon.png (180 × 180, opaque). An optional icon.svg (e.g. with
 // its own prefers-color-scheme media query) is linked as well as soon as the file exists.
@@ -132,7 +140,7 @@ const vorschau: Vorschau = vorschaubild ?? {
     {veroeffentlicht && type === 'article' && (
       <meta property="article:published_time" content={datumIso(veroeffentlicht)} />
     )}
-    {stand && type === 'article' && <meta property="article:modified_time" content={datumIso(stand)} />}
+    {geaendert && type === 'article' && <meta property="article:modified_time" content={datumIso(geaendert)} />}
     <slot name="head" />
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>

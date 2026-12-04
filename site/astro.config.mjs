@@ -43,8 +43,8 @@ const config = defineConfig({
         !/\.(md|txt)$/.test(page) &&
         !/\/404\/?$/.test(page) &&
         !/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(gebauteSeite(page)),
-      // lastmod for articles: the date of the last content check (updatedDate ?? stand),
-      // taken from article:modified_time of the page. Other pages get no lastmod.
+      // lastmod for articles: the date of the last change (the later of updatedDate ?? stand and pubDate,
+      // zuletztGeaendert in src/lib/blog.ts), taken from article:modified_time of the page. Other pages get no lastmod.
       serialize: (eintrag) => {
         /** @type {RegExpMatchArray | null} */
         const m = gebauteSeite(eintrag.url).match(/<meta\s+property="article:modified_time"\s+content="([^"]+)"/i);

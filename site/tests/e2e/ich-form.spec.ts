@@ -3,7 +3,8 @@
 // text attributes, JSON-LD), not the Markdown versions of the articles, not llms.txt. Technical
 // attributes stay out of the check, so the anchor #so-testen-wir may remain. The author of every
 // article is the operator: on the page, in the Markdown version and in the JSON-LD as a person with
-// the name from SITE.betreiber.name; the publisher stays the site. The English pages under /en/
+// the name from SITE.betreiber.name; the publisher stays the site, in the language of the article
+// ("Sparks & Steel" for English articles, as the English start page names it). The English pages under /en/
 // follow the same rule in English (docs/spec-englisch.md, item 9): no "we", "us", "our…" or
 // "editorial team" (patterns in ich-form.ts; "US" in capitals, the country, stays allowed).
 //
@@ -16,14 +17,17 @@
 // the unit tests before the build and dist/ may still hold an older build at that point.
 import { expect, type Page } from '@playwright/test';
 import { istPlatzhalter, SITE } from '../../src/site';
-import { ohneBasisPfad, SEITENNAME, SEITENNAMEN, spracheAusPfad } from './hilfen';
+import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
 import { htmlSeiten, pfad, test, type Abruf } from './crawl';
 import { fundstellen, fundstellenEn, htmlTextstellen, markdownText } from './ich-form';
+import { veroeffentlichte } from './artikelquellen';
 
 /** Path of an article page; target group pages are not articles. */
 const ARTIKEL = /\/blog\/(?!zielgruppe\/)[^/]+\/$/;
 const LD = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
 const AUTOR: string = SITE.betreiber.name;
+/** The label of the author in the meta line of the page and in the Markdown version, per language. */
+const AUTOR_LABEL: Record<Sprache, string> = { de: 'Autor', en: 'Author' };
 
 type Knoten = Record<string, unknown>;
 
@@ -98,9 +102,10 @@ test.describe('Ich-Form', () => {
     expect(funde).toEqual([]);
   });
 
-  test('every article names the operator as author, in the JSON-LD as a person; the site is the publisher', async ({
+  test('every article names the operator as author, in the JSON-LD as a person; the site of its language is the publisher', async ({
     page,
     crawl,
+    baseURL,
   }) => {
     const artikel = crawl.sitemap.filter((p) => ARTIKEL.test(p));
     test.skip(
@@ -108,27 +113,41 @@ test.describe('Ich-Form', () => {
       'Noch keine Artikel veröffentlicht: es gibt noch kein BlogPosting-JSON-LD zu prüfen.',
     );
 
-    // the site as the start page describes it: WebSite with its publisher
-    const start = jsonLd(crawl.abrufe.find((a) => a.url === crawl.start)).filter((k) => k['@type'] === 'WebSite');
-    expect(start).toHaveLength(1);
-    const website = start[0].publisher as Knoten;
-    expect(website).toEqual(expect.objectContaining({ '@type': 'Organization', name: SEITENNAME, url: start[0].url }));
+    // the site as the start page of each language describes it: WebSite with its publisher
+    const website = {} as Record<Sprache, Knoten>;
+    for (const sprache of ['de', 'en'] as const) {
+      const abruf = crawl.abrufe.find((a) => ohneBasisPfad(a.url, baseURL!) === STARTSEITEN[sprache]);
+      const start = jsonLd(abruf).filter((k) => k['@type'] === 'WebSite');
+      expect(start, sprache).toHaveLength(1);
+      website[sprache] = start[0].publisher as Knoten;
+      expect(website[sprache], sprache).toEqual(
+        expect.objectContaining({ '@type': 'Organization', name: SEITENNAMEN[sprache], url: start[0].url }),
+      );
+    }
 
     for (const p of artikel) {
       await test.step(p, async () => {
+        const sprache = spracheAusPfad(ohneBasisPfad(p, baseURL!));
+        const label = AUTOR_LABEL[sprache];
         const abruf = crawl.abrufe.find((a) => pfad(a.url) === p);
         const posting = jsonLd(abruf).filter((k) => k['@type'] === 'BlogPosting');
         expect(posting).toHaveLength(1);
         expect(posting[0].author).toEqual({ '@type': 'Person', name: AUTOR });
-        expect(posting[0].publisher).toEqual(website);
+        expect(posting[0].publisher).toEqual(website[sprache]);
 
         const md = crawl.abrufe.find((a) => pfad(a.url) === p.replace(/\/$/, '.md'));
-        expect(md?.text ?? '').toMatch(new RegExp(`^Autor: ${AUTOR.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} *$`, 'm'));
+        expect(md?.text ?? '').toMatch(
+          new RegExp(`^${label}: ${AUTOR.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} *$`, 'm'),
+        );
 
         await page.goto(p);
         const meta = await sichtbar(page, 'main article header .meta');
-        expect(meta.match(/(?:^|· )Autor: (.+?)(?= · |$)/)?.[1], meta).toBe(AUTOR);
+        expect(meta.match(new RegExp(`(?:^|· )${label}: (.+?)(?= · |$)`))?.[1], meta).toBe(AUTOR);
       });
     }
+    expect(
+      artikel.filter((p) => spracheAusPfad(ohneBasisPfad(p, baseURL!)) === 'en').length,
+      'englische Artikel geprüft',
+    ).toBe(veroeffentlichte('en').length);
   });
 });

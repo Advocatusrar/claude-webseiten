@@ -24,6 +24,32 @@ export interface UiTexte {
     link: string;
     beschreibung: string;
   };
+  /** Texts of articles: the page, the list entries and the Markdown version (src/lib/markdown.ts). */
+  artikel: {
+    /** Labels of the meta line and the Markdown header, without colon. */
+    stand: string;
+    aktualisiert: string;
+    veroeffentlicht: string;
+    autor: string;
+    themen: string;
+    zielgruppen: string;
+    art: string;
+    originalseite: string;
+    /** Kind of the article: with own test results, or a background article without. */
+    mitTests: string;
+    grundlagen: string;
+    faq: string;
+    quellen: string;
+    /** Between the title of a source and its date: "…, retrieved on 22 October 2026". */
+    abgerufenAm: string;
+    weiterlesen: string;
+    /** Title of the <link rel="alternate"> to the Markdown version. */
+    markdownFassung: string;
+    /** "This article is also available as a [link], for example for AI assistants." */
+    markdownHinweis: { vor: string; link: string; nach: string };
+    /** Note on a draft page (only in `astro dev`): bold word, then the explanation. */
+    entwurf: { wort: string; text: string };
+  };
   /**
    * Word for "table": starts the caption paragraph in Markdown ("Tabelle: …") and names the scroll
    * region of a table in screen readers ("Tabelle: Überschrift", "Tabelle 2").
@@ -72,6 +98,32 @@ export const UI: Record<Sprache, UiTexte> = {
         'Neue Artikel zu Feuerstahl, Striker und Shockcord: Grundlagen, Sicherheit und Tests, jeweils mit Quellen und Stand-Datum.',
     },
     tabelle: 'Tabelle',
+    artikel: {
+      stand: 'Stand',
+      aktualisiert: 'Aktualisiert',
+      veroeffentlicht: 'Veröffentlicht',
+      autor: 'Autor',
+      themen: 'Themen',
+      zielgruppen: 'Zielgruppen',
+      art: 'Art',
+      originalseite: 'Originalseite',
+      mitTests: 'Mit eigenen Testergebnissen',
+      grundlagen: 'Grundlagenartikel, enthält keine eigenen Testergebnisse',
+      faq: 'Häufige Fragen',
+      quellen: 'Quellen',
+      abgerufenAm: 'abgerufen am',
+      weiterlesen: 'Weiterlesen',
+      markdownFassung: 'Markdown-Fassung',
+      markdownHinweis: {
+        vor: 'Diesen Artikel gibt es auch als',
+        link: 'Markdown-Fassung',
+        nach: ', zum Beispiel für KI-Assistenten.',
+      },
+      entwurf: {
+        wort: 'Entwurf:',
+        text: 'Diese Seite gibt es nur auf dem Entwicklungsserver. Sie wird nicht veröffentlicht, solange im Frontmatter',
+      },
+    },
   },
   en: {
     zumInhalt: 'Skip to content',
@@ -101,6 +153,32 @@ export const UI: Record<Sprache, UiTexte> = {
         'New articles on ferro rods, strikers and shock cord: basics, safety and tests, each with sources and a last-checked date.',
     },
     tabelle: 'Table',
+    artikel: {
+      stand: 'Last checked',
+      aktualisiert: 'Updated',
+      veroeffentlicht: 'Published',
+      autor: 'Author',
+      themen: 'Topics',
+      zielgruppen: 'Audiences',
+      art: 'Type',
+      originalseite: 'Web page',
+      mitTests: 'With my own test results',
+      grundlagen: 'Background article, contains no test results of my own',
+      faq: 'Frequently asked questions',
+      quellen: 'Sources',
+      abgerufenAm: 'retrieved on',
+      weiterlesen: 'Further reading',
+      markdownFassung: 'Markdown version',
+      markdownHinweis: {
+        vor: 'This article is also available as a',
+        link: 'Markdown version',
+        nach: ', for example for AI assistants.',
+      },
+      entwurf: {
+        wort: 'Draft:',
+        text: 'This page exists only on the development server. It is not published as long as the front matter says',
+      },
+    },
     uebersetzungshinweis: {
       name: 'Translation',
       aussage: 'This is a translation. The German version is legally binding.',

@@ -1,10 +1,12 @@
 // Builds the plain Markdown version of an article (for /blog/<id>.md and AI agents).
-import type { Artikel } from './blog';
+import type { ArtikelAlle } from './blog';
 import { markdownBilderErsetzen } from './bildtext';
-import { datumDeutsch } from './format';
-import { THEMEN, ZIELGRUPPEN } from './labels';
-import { absoluteUrl, pfade } from './url';
-import { ausserhalbVonCode, markdownOhneFehlendeArtikel } from './verweise';
+import { datumText, quellenHinweis } from './format';
+import { THEMEN, THEMEN_EN, ZIELGRUPPEN, ZIELGRUPPEN_EN } from './labels';
+import { KEINE_WEITEREN, STANDARDSPRACHE, type Sprache, type WeitereSeiten } from './sprache';
+import { UI } from './ui';
+import { absoluteUrl, pfade, pfadeEn } from './url';
+import { ausserhalbVonCode, markdownOhneFehlendeArtikel, markdownOhneFehlendeSeiten } from './verweise';
 
 /**
  * Relative links in an article are written for the HTML page /blog/<id>/.
@@ -64,40 +66,50 @@ function ueberschriftenAb2(body: string): string {
  *   (drafts, not yet written) become plain text, as on the HTML page.
  * @param bilder absolute addresses of the built images for the local image paths in the body
  *   (src/lib/bilder.ts, markdownBildAdressen); the source files in src/assets are not served.
+ * @param sprache language of the article. English articles (`blog-en`) are written out in English
+ *   (labels from src/lib/ui.ts, dates "22 October 2026"); there, links to pages that do not exist
+ *   in English yet (including English articles that are not published) become "text (coming soon)",
+ *   judged against `weitere` (src/lib/artikelpaare.ts) instead of `veroeffentlicht`.
  */
-export function artikelAlsMarkdown(a: Artikel, veroeffentlicht: string[], bilder: Record<string, string> = {}): string {
+export function artikelAlsMarkdown(
+  a: ArtikelAlle,
+  veroeffentlicht: string[],
+  bilder: Record<string, string> = {},
+  sprache: Sprache = STANDARDSPRACHE,
+  weitere: WeitereSeiten = KEINE_WEITEREN,
+): string {
   const d = a.data;
-  const seitenUrl = absoluteUrl(pfade.artikel(a.id));
+  const ui = UI[sprache].artikel;
+  const en = sprache === 'en';
+  const themen = en ? THEMEN_EN : THEMEN;
+  const zielgruppen = en ? ZIELGRUPPEN_EN : ZIELGRUPPEN;
+  const datum = (wert: Date) => datumText(wert, sprache);
+  const seitenUrl = absoluteUrl(en ? pfadeEn.artikel(a.id) : pfade.artikel(a.id));
   const zeilen: string[] = [];
   zeilen.push(`# ${d.title}`, '');
-  zeilen.push(`Stand: ${datumDeutsch(d.stand)}  `);
-  if (d.updatedDate) zeilen.push(`Aktualisiert: ${datumDeutsch(d.updatedDate)}  `);
-  zeilen.push(`Veröffentlicht: ${datumDeutsch(d.pubDate)}  `);
-  zeilen.push(`Autor: ${d.autor}  `);
-  zeilen.push(`Themen: ${d.themen.map((t) => THEMEN[t]?.name ?? t).join(', ')}  `);
-  zeilen.push(`Zielgruppen: ${d.zielgruppen.map((z) => ZIELGRUPPEN[z]?.name ?? z).join(', ')}  `);
-  zeilen.push(
-    d.testbasiert
-      ? 'Art: Mit eigenen Testergebnissen  '
-      : 'Art: Grundlagenartikel, enthält keine eigenen Testergebnisse  ',
-  );
-  zeilen.push(`Originalseite: ${seitenUrl}`, '');
+  zeilen.push(`${ui.stand}: ${datum(d.stand)}  `);
+  if (d.updatedDate) zeilen.push(`${ui.aktualisiert}: ${datum(d.updatedDate)}  `);
+  zeilen.push(`${ui.veroeffentlicht}: ${datum(d.pubDate)}  `);
+  zeilen.push(`${ui.autor}: ${d.autor}  `);
+  zeilen.push(`${ui.themen}: ${d.themen.map((t) => themen[t]?.name ?? t).join(', ')}  `);
+  zeilen.push(`${ui.zielgruppen}: ${d.zielgruppen.map((z) => zielgruppen[z]?.name ?? z).join(', ')}  `);
+  zeilen.push(`${ui.art}: ${d.testbasiert ? ui.mitTests : ui.grundlagen}  `);
+  zeilen.push(`${ui.originalseite}: ${seitenUrl}`, '');
   zeilen.push(`> ${d.description}`, '');
-  const text = markdownOhneFehlendeArtikel(
-    markdownBilderErsetzen((a.body ?? '').trim(), bilder),
-    seitenUrl,
-    veroeffentlicht,
-  );
+  const rohtext = markdownBilderErsetzen((a.body ?? '').trim(), bilder);
+  const text = en
+    ? markdownOhneFehlendeSeiten(rohtext, seitenUrl, UI[sprache].folgt, weitere)
+    : markdownOhneFehlendeArtikel(rohtext, seitenUrl, veroeffentlicht);
   zeilen.push(ueberschriftenAb2(linksAbsolut(text, seitenUrl)), '');
 
   if (d.faq.length > 0) {
-    zeilen.push('## Häufige Fragen', '');
+    zeilen.push(`## ${ui.faq}`, '');
     for (const f of d.faq) zeilen.push(`### ${f.frage}`, '', f.antwort, '');
   }
 
-  zeilen.push('## Quellen', '');
+  zeilen.push(`## ${ui.quellen}`, '');
   d.quellen.forEach((q, i) => {
-    zeilen.push(`${i + 1}. [${q.titel}](${q.url}), abgerufen am ${datumDeutsch(q.abgerufen)}`);
+    zeilen.push(`${i + 1}. [${q.titel}${quellenHinweis(q)}](${q.url}), ${ui.abgerufenAm} ${datum(q.abgerufen)}`);
   });
   zeilen.push('');
   return zeilen.join('\n');

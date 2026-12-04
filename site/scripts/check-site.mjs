@@ -18,8 +18,8 @@
 //      one non-empty meta description
 //  (d) every application/ld+json block is valid JSON
 //  (e) sitemaps: every <loc> exists; page sitemaps only list HTML pages without noindex, no 404
-//  (f) drafts (draft: true in src/content/blog, read as the collection reads it, entwurf.mjs) leave no trace: their slug
-//      appears in no file in dist
+//  (f) drafts (draft: true in src/content/blog and src/content/blog-en, read as the collection reads it, entwurf.mjs)
+//      leave no trace: their slug appears in no file in dist
 //  (g) placeholders such as [Vorname Nachname], example.org, mailto:[ or an editorial link
 //      placeholder in round brackets ((Verlinkung), (Link), (Link folgt), (Link einfügen),
 //      (Verweis), case-insensitive; not the rendered markers (Artikel folgt) and (coming soon))
@@ -371,7 +371,7 @@ for (const datei of html) {
         const rat =
           feld === 'datePublished'
             ? 'Setze pubDate auf das Veröffentlichungsdatum (Entwürfe behalten 2099-12-31 nur mit draft: true).'
-            : 'updatedDate (oder, falls es fehlt, stand) muss das Datum der Überarbeitung oder der letzten Faktenprüfung sein, kein Datum in der Zukunft.';
+            : 'dateModified ist das spätere Datum aus updatedDate (oder, falls es fehlt, stand) und pubDate: updatedDate oder stand muss das Datum der Überarbeitung oder der letzten Faktenprüfung sein, pubDate das Veröffentlichungsdatum, keines davon darf in der Zukunft liegen.';
         if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) {
           melde(datei, `BlogPosting: ${feld} ist kein Datum (${JSON.stringify(beitrag[feld])})`);
         } else if (datum > HEUTE) {
@@ -574,17 +574,21 @@ for (const datei of html) {
   }
 }
 
-// (f) drafts must not leak into dist
-const BLOG_QUELLE = join(ROOT, 'src', 'content', 'blog');
+// (f) drafts must not leak into dist: German (src/content/blog) and English (src/content/blog-en) articles
+const BLOG_QUELLEN = [join(ROOT, 'src', 'content', 'blog'), join(ROOT, 'src', 'content', 'blog-en')];
 const entwuerfe = [];
-const artikelDateien = existsSync(BLOG_QUELLE)
-  ? dateien(BLOG_QUELLE).filter((d) => d.endsWith('.md') && !basename(d).startsWith('_'))
-  : [];
+const artikelDateien = BLOG_QUELLEN.flatMap((ordner) =>
+  existsSync(ordner)
+    ? dateien(ordner)
+        .filter((d) => d.endsWith('.md') && !basename(d).startsWith('_'))
+        .map((datei) => ({ datei, ordner }))
+    : [],
+);
 if (artikelDateien.length > 0) {
   // loaded only when there are articles: the parser comes from astro/markdown, and a dist/ alone
   // (no src/, no node_modules) can still be checked with this script
   const { frontmatterVon, istEntwurf } = await import('../entwurf.mjs');
-  for (const datei of artikelDateien) {
+  for (const { datei, ordner } of artikelDateien) {
     // a draft exactly as the blog collection decides it (entwurf.mjs, the parser of the glob loader)
     const frontmatter = frontmatterVon(readFileSync(datei, 'utf8'));
     if (!istEntwurf(frontmatter)) continue;
@@ -592,7 +596,7 @@ if (artikelDateien.length > 0) {
       typeof frontmatter?.slug === 'string' && frontmatter.slug.trim() !== '' ? frontmatter.slug : null;
     const slug = eigenerSlug
       ? eigenerSlug
-      : relative(BLOG_QUELLE, datei).split(sep).join('/').replace(/\.md$/, '').toLowerCase();
+      : relative(ordner, datei).split(sep).join('/').replace(/\.md$/, '').toLowerCase();
     entwuerfe.push({ datei, slug });
   }
 }

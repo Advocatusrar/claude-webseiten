@@ -13,13 +13,15 @@ import {
   artikelSeiten,
   hatMarkdownFassung,
   verwandteArtikel,
+  spaeterVeroeffentlicht,
   zuletztGeaendert,
   type Artikel,
 } from '../../lib/blog';
 import { THEMEN } from '../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, VORSCHAUBILD, type Krume } from '../../lib/jsonld';
-import { datumIso } from '../../lib/format';
+import { datumIso, quellenHinweis } from '../../lib/format';
+import { UI } from '../../lib/ui';
 import { artikelVorschau, fotoAusArtikel } from '../../lib/bilder';
 
 // Published articles; in `astro dev` also drafts (see artikelSeiten). Links, related
@@ -63,7 +65,7 @@ const jsonLd: Record<string, unknown>[] = [
     headline: data.title,
     description: data.description,
     datePublished: datumIso(data.pubDate),
-    dateModified: datumIso(data.updatedDate ?? data.stand),
+    dateModified: datumIso(zuletztGeaendert(eintrag)),
     author: autorLd(data.autor),
     publisher: ORGANISATION,
     image: vorschau
@@ -95,7 +97,8 @@ jsonLd.push(breadcrumbLd(krumen));
   description={data.description}
   jsonLd={jsonLd}
   type="article"
-  stand={zuletztGeaendert(eintrag)}
+  stand={data.updatedDate ?? data.stand}
+  geaendert={zuletztGeaendert(eintrag)}
   veroeffentlicht={data.pubDate}
   noindex={entwurf}
   vorschaubild={vorschau}
@@ -118,6 +121,12 @@ jsonLd.push(breadcrumbLd(krumen));
             <>
               {' '}
               · Aktualisiert: <Datum datum={data.updatedDate} />
+            </>
+          )}
+          {spaeterVeroeffentlicht(eintrag) && (
+            <>
+              {' '}
+              · {UI.de.artikel.veroeffentlicht}: <Datum datum={data.pubDate} />
             </>
           )}
         </p>
@@ -161,7 +170,11 @@ jsonLd.push(breadcrumbLd(krumen));
         <ol>
           {data.quellen.map((q) => (
             <li>
-              <a href={q.url}>{q.titel}</a>, abgerufen am <Datum datum={q.abgerufen} />
+              <a href={q.url}>
+                {q.sprache === 'en' ? <cite lang="en">{q.titel}</cite> : q.titel}
+                {quellenHinweis(q)}
+              </a>
+              , abgerufen am <Datum datum={q.abgerufen} />
             </li>
           ))}
         </ol>
