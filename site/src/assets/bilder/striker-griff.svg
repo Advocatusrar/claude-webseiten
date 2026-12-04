@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="580" viewBox="0 0 420 580" role="img">
+  <title>Nutzbare Grifflänge je Striker</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; fill: #1d2620; }
+    .flaeche { fill: #fffdf8; stroke: #d3ccbc; }
+    .titel { font-size: 20px; font-weight: 700; }
+    .unter, .wert { font-size: 14px; }
+    .name { font-size: 15px; font-weight: 700; }
+    .achse { stroke: #7f7866; stroke-width: 1; }
+    .f1 { fill: #2b5a37; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ebe8de; }
+      .flaeche { fill: #19211b; stroke: #364238; }
+      .achse { stroke: #84927f; }
+      .f1 { fill: #7fc48f; }
+    }
+  </style>
+  <rect class="flaeche" x="0.5" y="0.5" width="419" height="579" rx="9.5"/>
+  <text class="titel" x="16" y="30">Nutzbare Grifflänge je Striker</text>
+  <text class="unter" x="16" y="52"><tspan x="16" dy="0">in cm, gemessen an meiner Hand vom Daumen</tspan><tspan x="16" dy="18">bis zur Handmitte. Datenstand 22.11.2026</tspan></text>
+  <text class="name" x="16" y="105">Sharpal 129N</text>
+  <rect class="f1" x="16" y="112" width="300.6" height="12" rx="1"/>
+  <text class="wert" x="322.6" y="123">9,0 cm</text>
+  <text class="name" x="16" y="149">Bushmen Hardy XL</text>
+  <rect class="f1" x="16" y="156" width="217.1" height="12" rx="1"/>
+  <text class="wert" x="239.1" y="167">6,5 cm</text>
+  <text class="name" x="16" y="193">Lebe die Wildnis XXL</text>
+  <rect class="f1" x="16" y="200" width="183.7" height="12" rx="1"/>
+  <text class="wert" x="205.7" y="211">5,5 cm</text>
+  <text class="name" x="16" y="237">Exotac polySTRIKER XL</text>
+  <rect class="f1" x="16" y="244" width="167" height="12" rx="1"/>
+  <text class="wert" x="189" y="255">5,0 cm</text>
+  <text class="name" x="16" y="281">Wildo Fire-Flash Pro Large</text>
+  <rect class="f1" x="16" y="288" width="150.3" height="12" rx="1"/>
+  <text class="wert" x="172.3" y="299">4,5 cm</text>
+  <text class="name" x="16" y="325">Outdoor Ninja The Legend XXXL</text>
+  <rect class="f1" x="16" y="332" width="116.9" height="12" rx="1"/>
+  <text class="wert" x="138.9" y="343">3,5 cm</text>
+  <text class="name" x="16" y="369">Forest Fundamentals Beast 8 Zoll</text>
+  <rect class="f1" x="16" y="376" width="116.9" height="12" rx="1"/>
+  <text class="wert" x="138.9" y="387">3,5 cm</text>
+  <text class="name" x="16" y="413">Ödland XXL 20 cm</text>
+  <rect class="f1" x="16" y="420" width="116.9" height="12" rx="1"/>
+  <text class="wert" x="138.9" y="431">3,5 cm</text>
+  <text class="name" x="16" y="457">Ember Rock XXL</text>
+  <rect class="f1" x="16" y="464" width="116.9" height="12" rx="1"/>
+  <text class="wert" x="138.9" y="475">3,5 cm</text>
+  <text class="name" x="16" y="501">Newaner XXL</text>
+  <rect class="f1" x="16" y="508" width="116.9" height="12" rx="1"/>
+  <text class="wert" x="138.9" y="519">3,5 cm</text>
+  <text class="name" x="16" y="545">Light My Fire Army</text>
+  <rect class="f1" x="16" y="552" width="100.2" height="12" rx="1"/>
+  <text class="wert" x="122.2" y="563">3,0 cm</text>
+  <line class="achse" x1="16" y1="88" x2="16" y2="572"/>
+</svg>

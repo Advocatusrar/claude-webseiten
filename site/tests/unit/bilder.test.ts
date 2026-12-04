@@ -2,11 +2,29 @@
 // src/assets/bilder or stops the build with a clear error; a title image needs at least 1200 px width for its
 // 1200 × 630 preview image; the images of the article text get the addresses of built files for the Markdown version
 // (/blog/<id>.md), each path once, absolute on the site address, and an image outside src/assets/bilder stops the build
-// instead of shipping a dead link. tests/e2e/bilder.spec.ts checks the built pages and files.
+// instead of shipping a dead link. Charts (SVG in src/assets/bilder) are found like photos, with the size of their file,
+// and stay SVG in the Markdown version while a photo becomes WebP. The charts are in a draft article (3 December 2026),
+// so no built page has one yet: this checks them meanwhile. tests/e2e/bilder.spec.ts checks the built pages and files.
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { artikelVorschau, fotoAusArtikel, markdownBildAdressen } from '../../src/lib/bilder';
+import { bildmasse } from '../e2e/bilddateien';
 
 const SITE_URL = new URL('https://www.example.org/');
+const BLOG = new URL('../../src/content/blog/', import.meta.url);
+/** The charts (SVG) in src/assets/bilder, by their path relative to an article. */
+const DIAGRAMME = readdirSync(new URL('../../assets/bilder/', BLOG))
+  .filter((n) => /\.svg$/i.test(n))
+  .sort()
+  .map((n) => `../../assets/bilder/${n}`);
+/**
+ * Format of a built image address: the parameter f of the image endpoint (the tests run like astro dev) or the extension
+ * of the file (build).
+ */
+const ausgabeformat = (adresse: string) => {
+  const u = new URL(adresse);
+  return u.searchParams.get('f') ?? u.pathname.split('.').at(-1);
+};
 
 describe('fotoAusArtikel', () => {
   it('finds a photo of src/assets/bilder by its path relative to the article', () => {
@@ -16,14 +34,16 @@ describe('fotoAusArtikel', () => {
     expect(bild.src).toContain('funken-ueber-glut');
   });
 
-  it.each(['../../assets/bilder/gibt-es-nicht.jpg', '../../assets/logo-hell.svg', './funken-ueber-glut.jpg'])(
-    'stops with an error naming the path for %s',
-    (pfad) => {
-      expect(() => fotoAusArtikel(pfad)).toThrow(
-        new RegExp(`nicht gefunden: ${pfad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
-      );
-    },
-  );
+  it.each([
+    '../../assets/bilder/gibt-es-nicht.jpg',
+    '../../assets/bilder/gibt-es-nicht.svg',
+    '../../assets/logo-hell.svg',
+    './funken-ueber-glut.jpg',
+  ])('stops with an error naming the path for %s', (pfad) => {
+    expect(() => fotoAusArtikel(pfad)).toThrow(
+      new RegExp(`nicht gefunden: ${pfad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+    );
+  });
 });
 
 describe('artikelVorschau', () => {
@@ -84,4 +104,34 @@ describe('markdownBildAdressen', () => {
       await expect(markdownBildAdressen(`![Bild](${pfad})`, SITE_URL)).rejects.toThrow(/nicht gefunden/);
     },
   );
+});
+
+describe('charts (SVG) in src/assets/bilder', () => {
+  it('there is one (the charts of striker-worauf-achten): the tests below need it; if the last chart goes, they go too', () => {
+    expect(DIAGRAMME.length).toBeGreaterThan(0);
+  });
+
+  it.each(DIAGRAMME)('fotoAusArtikel finds %s as SVG with the width and height of the file', (pfad) => {
+    const bild = fotoAusArtikel(pfad);
+    expect(bild.format).toBe('svg');
+    const [{ breite, hoehe }] = bildmasse(readFileSync(new URL(pfad, BLOG)));
+    expect([bild.width, bild.height]).toEqual([Math.round(breite), Math.round(hoehe)]);
+  });
+
+  it('markdownBildAdressen: a chart stays SVG, a photo beside it becomes WebP, each from its own file', async () => {
+    const foto = '../../assets/bilder/funken-ueber-glut.jpg';
+    const body = [...DIAGRAMME.map((pfad, n) => `![Diagramm ${n + 1}](${pfad})`), `![Foto](${foto})`].join('\n\n');
+    const adressen = await markdownBildAdressen(body, SITE_URL);
+    expect(Object.keys(adressen).sort()).toEqual([...DIAGRAMME, foto].sort());
+    for (const [pfad, adresse] of Object.entries(adressen)) {
+      expect(adresse.startsWith(SITE_URL.href), `${pfad}: ${adresse}`).toBe(true);
+      expect(adresse, pfad).toContain(
+        pfad
+          .split('/')
+          .at(-1)!
+          .replace(/\.[^.]+$/, ''),
+      );
+      expect(ausgabeformat(adresse), `${pfad}: ${adresse}`).toBe(pfad.endsWith('.svg') ? 'svg' : 'webp');
+    }
+  });
 });

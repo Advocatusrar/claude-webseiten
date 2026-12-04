@@ -5,8 +5,10 @@
 //     photo, loaded at once (eager, fetchpriority high), alt text as in the front matter. Its og:image is a JPEG of
 //     exactly 1200 × 630 on the own address (og:image:type image/jpeg), and BlogPosting.image names the same address.
 //     Every other page keeps og-bild.png; on every page the declared type and size of og:image are those of the file.
-// (2) Images in the article text (Markdown): lazy, width and height in the proportions of the photo, alt text as in
-//     the Markdown; the Markdown version (/blog/<id>.md) links each to a built file that exists.
+// (2) Images in the article text (Markdown), photos and charts (SVG in src/assets/bilder): lazy, width and height in the
+//     proportions of the source file, alt text as in the Markdown, every file built from that source (a chart stays SVG,
+//     a photo becomes WebP); the Markdown version (/blog/<id>.md) links each to a built file under /_astro/ of the same
+//     kind (SVG for a chart, WebP for a photo).
 // (3) Site header on every page, German and English: logo and site name as one link to the start page of the
 //     language, named exactly like the site; the logo a <picture> with an SVG source for prefers-color-scheme: dark
 //     before any source without media (if it sets width and height, both; else those of the img apply, the two SVG
@@ -23,8 +25,9 @@
 // (6) Every image of every page comes from /_astro/ of the own address (the favicons and og-bild.png from public/),
 //     every photo has an alt text (only the logo in the header is decorative), every photo outside the article text is
 //     a <picture> with AVIF and WebP in several widths; every image file the site delivers (all srcset widths, icons,
-//     og:image, JSON-LD, Markdown) is of the format it is sent as and carries no EXIF or XMP (GPS positions); the logo
-//     files are SVG, sent as image/svg+xml, without script, references to other servers or a metadata block.
+//     og:image, JSON-LD, Markdown) is of the format it is sent as and carries no EXIF or XMP (GPS positions); logo and
+//     charts are SVG documents (bilddateien.ts), sent as image/svg+xml, without script, references to other servers or
+//     files (svgFunde) or a metadata block. og:image and the favicons are never SVG.
 // (7) In the browser: header, logo, title image and the photo in the text keep their place and size while the images
 //     load (their files are held back until everything is measured once). The logo is 64 px high with the site name
 //     beside it in the same line; from 48rem (768 px) 96 px with the name below it, centred to the logo; its width in
@@ -35,13 +38,16 @@
 // (1) to (6) read the HTML of the crawl (crawl.ts) and fetch the image files; they load no page, and the HTML is the
 // same in both projects, so they run in one. (7) runs in both for the article: the colour scheme picks the logo
 // version, the viewport the size of the photos; the English start page adds only the English header and runs in one.
-// Images in the article text come from Markdown as a WebP img with srcset, without AVIF (no <picture>); (6) asks for
-// AVIF only outside the text. Nothing depends on what the images show, on file sizes in bytes or on the proportions of the
-// logo, so logo and favicons can be exchanged as files. The horizontal scrolling of every page at 360 px (target group
+// Images in the article text come from Markdown as an img with srcset, WebP for a photo and SVG for a chart, without AVIF
+// (no <picture>); (6) asks for AVIF only outside the text. The checks of (2) for each image, and of (6) for the files
+// of a chart, wait for a published article with such an image: a draft is not built (tests/unit/bilder.test.ts and
+// tests/unit/bilddateien.test.ts check the charts in src/assets/bilder meanwhile). Nothing depends on what the images
+// show, on file sizes in bytes or on the proportions of the logo, so logo and favicons can be exchanged as files. The horizontal scrolling of every page at 360 px (target group
 // pages with photos included) is checked by seiten.spec.ts in mobil-hell.
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, type APIRequestContext, type Page, type Route } from '@playwright/test';
-import { bildformat, bildmasse, metadaten, MIME, pngDeckend, type Bildformat } from './bilddateien';
+import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
+import { bildformat, bildmasse, metadaten, MIME, pngDeckend, svgFunde, type Bildformat } from './bilddateien';
 import { htmlSeiten, pfad, test, type Abruf, type Crawl } from './crawl';
 import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT, NUR_DESKTOP_DUNKEL } from './projekte';
@@ -109,7 +115,10 @@ function yamlWert(roh: string): string {
   return w.replace(/\s+#.*$/, '');
 }
 
-/** The published articles (no draft: true, no file starting with "_"), with title image and images in the text. */
+/**
+ * The published articles (no file starting with "_", no draft as entwurf.mjs decides it, the one definition the blog
+ * collection, vite-bilder.mjs and check-site follow), with title image and images in the text.
+ */
 function artikelquellen(): Artikelquelle[] {
   return readdirSync(BLOG)
     .filter((n) => n.endsWith('.md') && !n.startsWith('_'))
@@ -117,10 +126,10 @@ function artikelquellen(): Artikelquelle[] {
     .flatMap((name) => {
       const datei = new URL(name, BLOG);
       const text = readFileSync(datei, 'utf8');
+      if (istEntwurf(frontmatterVon(text))) return [];
       const m = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
       if (!m) throw new Error(`${name}: kein Frontmatter`);
       const zeilen = m[1].split(/\r?\n/);
-      if (zeilen.some((z) => /^draft:\s*true\b/.test(z))) return [];
       let titelbild: Artikelquelle['titelbild'];
       const start = zeilen.findIndex((z) => /^titelbild:\s*(?:#.*)?$/.test(z));
       if (start >= 0) {
@@ -142,7 +151,13 @@ function artikelquellen(): Artikelquelle[] {
 
 const ARTIKEL = artikelquellen();
 
-/** Proportions (width / height) of a photo of the repository, by its path relative to the article. */
+/**
+ * Address of a file built from an image of the article text: a chart (SVG) stays SVG (as WebP it would lose its colours
+ * for the dark scheme and its fonts), a photo becomes WebP.
+ */
+const gebautWie = (quelle: string) => (SVG.test(quelle) ? /\.svg(?:[?#]|$)/i : /\.webp(?:[?#]|$)/i);
+
+/** Proportions (width / height) of a photo or chart (SVG) of the repository, by its path relative to the article. */
 function seitenverhaeltnis(a: Artikelquelle, bild: string): number {
   const [{ breite, hoehe }] = bildmasse(readFileSync(new URL(bild, a.datei)));
   return breite / hoehe;
@@ -393,6 +408,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         hoehe: Number(metaWert(html, 'og:image:height')[0]),
       };
       if (datei.status !== 200) funde.push(`${p}: og:image ${ziel} ${datei.status}`);
+      else if (format === 'svg') funde.push(`${p}: og:image ${ziel} ist SVG, das zeigen Linkvorschauen nicht`);
       else if (!format || !MIME[format].includes(typ)) funde.push(`${p}: og:image:type ${typ}, Datei ${format}`);
       else if (masse[0].breite !== erklaert.breite || masse[0].hoehe !== erklaert.hoehe) {
         funde.push(`${p}: og:image ${JSON.stringify(masse[0])}, angegeben ${JSON.stringify(erklaert)}`);
@@ -401,14 +417,15 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(funde).toEqual([]);
   });
 
-  test('images in the article text: as in the Markdown source (none if it has none), lazy, width and height in the proportions of the photo; the Markdown version links to the built file', async ({
+  test('images in the article text: as in the Markdown source (none if it has none), lazy, width and height in the proportions of the photo or chart, a chart stays SVG and a photo becomes WebP; the Markdown version links to a built file of the same kind', async ({
     crawl,
     request,
     baseURL,
   }) => {
     const site = siteAdresse(crawl);
     // every article, also those without an image in the text (none in the page, none in the Markdown version): with
-    // no article having one (3 December 2026), the checks of each image wait for the next one
+    // no published article having one (3 December 2026; the charts of striker-worauf-achten are in a draft), the checks
+    // of each image wait for the next one
     expect(ARTIKEL.length, 'Artikel').toBeGreaterThan(0);
     for (const a of ARTIKEL) {
       await test.step(a.id, async () => {
@@ -421,13 +438,22 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
           'Bilder im Text mit dem Alt-Text aus dem Markdown',
         ).toEqual(a.bilder.map((b) => b.alt));
         imgs.forEach((img, n) => {
-          expect(img.loading, `${a.bilder[n].pfad}: loading`).toBe('lazy');
-          expect(img.width ?? '', `${a.bilder[n].pfad}: width`).toMatch(/^[1-9]\d*$/);
-          expect(img.height ?? '', `${a.bilder[n].pfad}: height`).toMatch(/^[1-9]\d*$/);
-          expect(Number(img.width) / Number(img.height), `${a.bilder[n].pfad}: Seitenverhältnis`).toBeCloseTo(
-            seitenverhaeltnis(a, a.bilder[n].pfad),
+          const { pfad: quelle } = a.bilder[n];
+          expect(img.loading, `${quelle}: loading`).toBe('lazy');
+          expect(img.width ?? '', `${quelle}: width`).toMatch(/^[1-9]\d*$/);
+          expect(img.height ?? '', `${quelle}: height`).toMatch(/^[1-9]\d*$/);
+          expect(Number(img.width) / Number(img.height), `${quelle}: Seitenverhältnis`).toBeCloseTo(
+            seitenverhaeltnis(a, quelle),
             2,
           );
+          // every file of the img (src and srcset) built from this source, as SVG for a chart, as WebP for a photo
+          // (where they come from and what the files hold: (6))
+          const dateien = adressen(img);
+          expect(dateien.length, `${quelle}: src`).toBeGreaterThan(0);
+          expect(
+            dateien.filter((u) => quellname(u) !== quellname(quelle) || !gebautWie(quelle).test(u)),
+            `${quelle}: Dateien im Text`,
+          ).toEqual([]);
         });
 
         // the Markdown version: the same images, each an absolute link to a built image file
@@ -441,14 +467,23 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
           links.map((l) => l.alt),
           'Bilder in der Markdown-Fassung',
         ).toEqual(a.bilder.map((b) => b.alt));
-        for (const { url } of links) {
+        for (const [n, { url }] of links.entries()) {
+          const { pfad: quelle } = a.bilder[n];
           expect(url, 'absolute Adresse').toMatch(/^https?:\/\//);
           const adresse = eigeneAdresse(url, md!, site);
           expect(adresse, `${url}: eigene Adresse`).toBeDefined();
           expect(ohneBasisPfad(adresse!.href, baseURL!), url).toMatch(/^_astro\/[^/]+$/);
+          expect(quellname(url), `${url}: gebaut aus ${quelle}`).toBe(quellname(quelle));
+          expect(url, `${url}: Endung zu ${quelle}`).toMatch(gebautWie(quelle));
           const datei = await holen(request, adresse!.href);
           expect(datei.status, url).toBe(200);
-          expect(bildformat(datei.bytes), `${url}: Bilddatei`).toBeDefined();
+          // the file itself: an SVG stays an SVG document, a photo is a WebP, each sent as what it is
+          const format = bildformat(datei.bytes);
+          expect(format, `${url}: Bilddatei aus ${quelle}`).toBe(SVG.test(quelle) ? 'svg' : 'webp');
+          expect(
+            MIME[format!].some((m) => datei.typ.startsWith(m)),
+            `${url}: Content-Type ${datei.typ}`,
+          ).toBe(true);
         }
       });
     }
@@ -600,6 +635,10 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       const format = bildformat(datei.bytes);
       if (datei.status !== 200 || !format) {
         funde.push(`${name}: ${datei.status} ${datei.typ}, kein Bild`);
+        continue;
+      }
+      if (format === 'svg') {
+        funde.push(`${name}: SVG, als Icon nicht vorgesehen (favicon.svg ist entfernt)`);
         continue;
       }
       formate.push(format);
@@ -761,30 +800,22 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       }
     }
 
-    // every file: delivered, of the format it is sent as, without EXIF or XMP
+    // every file: delivered, of the format it is sent as, without EXIF or XMP; an SVG (logo, charts) is an SVG document
+    // under a name ending in .svg, a drawing of its own (no script, nothing from another server or file) without a
+    // metadata block
     const formate = new Set<string>();
     await Promise.all(
       [...alle].map(async ([url, von]) => {
         const datei = await holen(request, url);
         const name = `${new URL(url).pathname} (von ${von})`;
-        // the logo: SVG, sent as such, a plain drawing (no script, nothing from elsewhere, no metadata block)
-        if (SVG.test(new URL(url).pathname)) {
-          const svg = datei.bytes.toString('utf8');
-          if (datei.status !== 200 || !datei.typ.startsWith('image/svg+xml'))
-            return funde.push(`${name}: ${datei.status} ${datei.typ}, kein SVG`);
-          if (!/^\s*(?:<\?xml[^>]*\?>\s*)?<svg\b/.test(svg)) return funde.push(`${name}: beginnt nicht mit <svg`);
-          formate.add('svg');
-          if (/<script\b|\son[a-z]+\s*=/i.test(svg)) funde.push(`${name}: enthält Skript`);
-          if (/(?:href\s*=\s*["']?|url\(\s*["']?)\s*(?:https?:)?\/\//i.test(svg))
-            funde.push(`${name}: Verweis nach außen`);
-          if (/<metadata\b|x:xmpmeta|rdf:RDF/i.test(svg)) funde.push(`${name}: enthält Metadaten`);
-          return;
-        }
         const format = bildformat(datei.bytes);
         if (datei.status !== 200 || !format) return funde.push(`${name}: ${datei.status} ${datei.typ}, kein Bild`);
         formate.add(format);
+        if (SVG.test(new URL(url).pathname) !== (format === 'svg'))
+          funde.push(`${name}: Endung passt nicht zu ${format}`);
         if (!MIME[format].some((m) => datei.typ.startsWith(m)))
           funde.push(`${name}: als ${datei.typ} ausgeliefert, ist ${format}`);
+        if (format === 'svg') for (const f of svgFunde(datei.bytes.toString('utf8'))) funde.push(`${name}: ${f}`);
         const meta = metadaten(datei.bytes);
         if (meta.length > 0) funde.push(`${name}: enthält ${meta.join(', ')}`);
       }),

@@ -18,11 +18,17 @@
 //      one non-empty meta description
 //  (d) every application/ld+json block is valid JSON
 //  (e) sitemaps: every <loc> exists; page sitemaps only list HTML pages without noindex, no 404
-//  (f) drafts (draft: true in src/content/blog) leave no trace: their slug appears in no file in dist
+//  (f) drafts (draft: true in src/content/blog, read as the collection reads it, entwurf.mjs) leave no trace: their slug
+//      appears in no file in dist
 //  (g) placeholders such as [Vorname Nachname], example.org or mailto:[ are hints; with
 //      CHECK_LIVE=1 (set by the GitHub Action for the deploy from main) they are errors
 //  (h) version.txt, if present, holds exactly the full commit (40 hex digits) and a line
 //      break, equal to GIT_COMMIT if that is set; with CHECK_LIVE=1 it must be present
+//  (i) every image file in dist/_astro (svg, jpg, jpeg, png, webp, avif, gif) is referenced by
+//      another delivered file (HTML, Markdown, CSS, JS, XML, txt, webmanifest, SVG; an entry in
+//      a srcset counts; the source copy of a chart counts if one of its size variants is linked).
+//      An image nobody links is a leftover, typically of a draft, and would be public after the
+//      deploy.
 // Warnings only (exit code stays 0): skipped heading levels, hints from (b) and (g).
 // Exit code 1 on errors.
 
@@ -528,14 +534,21 @@ for (const datei of html) {
 // (f) drafts must not leak into dist
 const BLOG_QUELLE = join(ROOT, 'src', 'content', 'blog');
 const entwuerfe = [];
-if (existsSync(BLOG_QUELLE)) {
-  for (const datei of dateien(BLOG_QUELLE)) {
-    if (!datei.endsWith('.md') || basename(datei).startsWith('_')) continue;
-    const kopf = readFileSync(datei, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    if (!kopf || !/^draft:\s*['"]?(true|yes)['"]?\s*(#.*)?$/im.test(kopf[1])) continue;
-    const eigenerSlug = kopf[1].match(/^slug:\s*['"]?([^'"\s#]+)/m);
+const artikelDateien = existsSync(BLOG_QUELLE)
+  ? dateien(BLOG_QUELLE).filter((d) => d.endsWith('.md') && !basename(d).startsWith('_'))
+  : [];
+if (artikelDateien.length > 0) {
+  // loaded only when there are articles: the parser comes from astro/markdown, and a dist/ alone
+  // (no src/, no node_modules) can still be checked with this script
+  const { frontmatterVon, istEntwurf } = await import('../entwurf.mjs');
+  for (const datei of artikelDateien) {
+    // a draft exactly as the blog collection decides it (entwurf.mjs, the parser of the glob loader)
+    const frontmatter = frontmatterVon(readFileSync(datei, 'utf8'));
+    if (!istEntwurf(frontmatter)) continue;
+    const eigenerSlug =
+      typeof frontmatter?.slug === 'string' && frontmatter.slug.trim() !== '' ? frontmatter.slug : null;
     const slug = eigenerSlug
-      ? eigenerSlug[1]
+      ? eigenerSlug
       : relative(BLOG_QUELLE, datei).split(sep).join('/').replace(/\.md$/, '').toLowerCase();
     entwuerfe.push({ datei, slug });
   }
@@ -590,6 +603,35 @@ if (existsSync(versionDatei)) {
   }
 } else if (LIVE) {
   melde(versionDatei, 'fehlt (mit CHECK_LIVE=1 Pflicht: Docker-Build mit --build-arg GIT_COMMIT=<voller Commit>)');
+}
+
+// (i) every image in dist/_astro is referenced by a delivered file. Astro copies the source file of
+//     an imported image to dist/_astro; it removes the copy only when it made WebP/AVIF variants of it.
+//     An image that only a draft (or nothing) uses would stay there unlinked and be public.
+//     "Referenced" means the file name (it carries a content hash) appears in another text file in dist.
+//     Exception: the source copy of a chart (SVG) that the page uses only in sizes (x.HASH_VARIANT.svg
+//     in the srcset). Astro keeps that copy next to its variants; it belongs to a published image, so
+//     the variant counts as a reference to it.
+const BILD_ENDUNGEN = /\.(svg|jpe?g|png|webp|avif|gif)$/i;
+const astroBilder = alle.filter((f) => BILD_ENDUNGEN.test(f) && relative(DIST, f).split(sep)[0] === '_astro');
+if (astroBilder.length > 0) {
+  const texte = alle.filter((f) => TEXT_ENDUNGEN.test(f)).map((f) => ({ datei: f, inhalt: readFileSync(f, 'utf8') }));
+  for (const bild of astroBilder) {
+    const name = basename(bild);
+    const varianten = /\.svg$/i.test(name) ? `${name.replace(/\.[^.]+$/, '')}_` : null;
+    if (
+      !texte.some(
+        (t) => t.datei !== bild && (t.inhalt.includes(name) || (varianten !== null && t.inhalt.includes(varianten))),
+      )
+    ) {
+      melde(
+        bild,
+        'Bild-Datei, auf die keine ausgelieferte Datei verweist (HTML, Markdown, CSS, JS, XML, txt, webmanifest, SVG). ' +
+          'Vermutlich gehört das Bild nur zu einem Entwurf oder wird nirgends benutzt und wäre nach dem Deploy trotzdem abrufbar. ' +
+          'Bild aus dem Build nehmen (siehe vite-bilder.mjs) oder einbinden.',
+      );
+    }
+  }
 }
 
 // --- output ----------------------------------------------------------------------
