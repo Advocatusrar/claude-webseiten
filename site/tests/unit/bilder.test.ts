@@ -3,8 +3,9 @@
 // 1200 × 630 preview image; the images of the article text get the addresses of built files for the Markdown version
 // (/blog/<id>.md), each path once, absolute on the site address, and an image outside src/assets/bilder stops the build
 // instead of shipping a dead link. Charts (SVG in src/assets/bilder) are found like photos, with the size of their file,
-// and stay SVG in the Markdown version while a photo becomes WebP. The charts are in a draft article (3 December 2026),
-// so no built page has one yet: this checks them meanwhile. tests/e2e/bilder.spec.ts checks the built pages and files.
+// and stay SVG in the Markdown version while a photo becomes WebP. This checks every chart, also one that is not yet in
+// a published article (since 4 December 2026 the charts of striker-worauf-achten are published).
+// tests/e2e/bilder.spec.ts checks the built pages and files.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { artikelVorschau, fotoAusArtikel, markdownBildAdressen } from '../../src/lib/bilder';

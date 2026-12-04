@@ -42,8 +42,9 @@
 // version, the viewport the size of the photos; the English start page adds only the English header and runs in one.
 // Images in the article text come from Markdown as an img with srcset, WebP for a photo and SVG for a chart, without AVIF
 // (no <picture>); (6) asks for AVIF only outside the text. The checks of (2) for each image, and of (6) for the files
-// of a chart, wait for a published article with such an image: a draft is not built (tests/unit/bilder.test.ts and
-// tests/unit/bilddateien.test.ts check the charts in src/assets/bilder meanwhile). Nothing depends on what the images
+// of a chart, run on the published articles with such an image (since 4 December 2026 the two charts of
+// striker-worauf-achten); a draft is not built (tests/unit/bilder.test.ts and tests/unit/bilddateien.test.ts check
+// every chart in src/assets/bilder, also one not yet in a published article). Nothing depends on what the images
 // show, on file sizes in bytes or on the proportions of the logo, so logo and favicons can be exchanged as files. The horizontal scrolling of every page at 360 px (target group
 // pages with photos included) is checked by seiten.spec.ts in mobil-hell.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -438,9 +439,9 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     baseURL,
   }) => {
     const site = siteAdresse(crawl);
-    // every article, also those without an image in the text (none in the page, none in the Markdown version): with
-    // no published article having one (3 December 2026; the charts of striker-worauf-achten are in a draft), the checks
-    // of each image wait for the next one
+    // every article, also those without an image in the text (none in the page, none in the Markdown version); since
+    // 4 December 2026 the published striker-worauf-achten has two charts (SVG) in its text, which get the checks of
+    // each image, the other articles have none
     expect(ARTIKEL.length, 'Artikel').toBeGreaterThan(0);
     for (const a of ARTIKEL) {
       await test.step(a.pfad, async () => {

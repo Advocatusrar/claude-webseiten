@@ -7,9 +7,9 @@
 //   in the repository are public, a GPS position in a source file would be public even if the build drops it
 //   (site/CLAUDE.md: photos "ohne Metadaten"). public/apple-touch-icon.png is opaque (iOS fills transparency black).
 // - Every SVG file in src/ and public/ (logo, charts in src/assets/bilder) is an SVG document of readable size without
-//   metadata, script or references to other servers or files. The charts are in a draft article (3 December 2026), so
-//   no built page shows them yet: these checks hold for them meanwhile (tests/e2e/bilder.spec.ts takes over the built
-//   files once the article is published; scripts/check-site.mjs looks only for external resources, in dist/).
+//   metadata, script or references to other servers or files. This holds for every chart, also one not yet in a
+//   published article (tests/e2e/bilder.spec.ts checks the built files of the published ones, since 4 December 2026 the
+//   charts of striker-worauf-achten; scripts/check-site.mjs looks only for external resources, in dist/).
 // - Every photo in src/assets/bilder is listed in docs/bildnachweise.md, and every photo listed there exists; the same
 //   for the charts, which are listed with their full path (site/src/assets/bilder/x.svg).
 // - The header logo is two SVG files (src/assets/logo-hell.svg, logo-dunkel.svg) and no raster file beside them: not
