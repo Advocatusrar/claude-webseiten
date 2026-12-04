@@ -6,9 +6,15 @@ Survival-Interessierte, Eltern, Linkshänder, Einsteiger und Hersteller. Zweispr
 Deutsch unter `/` („Funken & Stahl“), britisches Englisch unter `/en/` („Sparks & Steel“).
 Gepflegt mit Hilfe von KI-Agenten.
 
+## Sprache gegenüber dem Auftraggeber
+
+Antworten an den Auftraggeber immer auf Deutsch, auch nach einer Kontext-Zusammenfassung und
+bei Systemmeldungen, GitHub-Benachrichtigungen oder Agentenberichten auf Englisch. Code,
+Commit-Messages und PR-Beschreibungen bleiben Englisch.
+
 ## Konventionen
 
-- Sprache im Code und in Commit-Messages: Englisch. Diskussion: Deutsch. Website-Inhalte:
+- Sprache im Code und in Commit-Messages: Englisch. Diskussion: Deutsch (siehe oben). Website-Inhalte:
   Deutsch, dazu die englische Fassung unter `/en/` in britischem Englisch.
 - Englische Seiten sind Übersetzungen der deutschen nach `docs/spec-englisch.md` und der
   Begriffsliste `docs/glossar.md`. Jede Übersetzung prüft ein zweiter Agent, der sie nicht
