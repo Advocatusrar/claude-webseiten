@@ -1,8 +1,9 @@
 // The bilingual site (docs/spec-englisch.md, approved 30 November 2026, "Abnahmekriterien"), tested
 // against the delivered site: lang and og:locale, hreflang alternates, language switcher, no German
-// running text and no links to German pages on English pages, "(coming soon)" for pages that are not
-// translated yet, the English legal texts, the site name, the sitemap, dates, no redirect by
-// language and no cookies.
+// running text (except, since change 1.2 of 4 December 2026, the titles of sources with `sprache: de` in the
+// source list of an English article, read from its file) and no links to German pages on English pages,
+// "(coming soon)" for pages that are not translated yet, the English legal texts, the site name, the
+// sitemap, dates, no redirect by language and no cookies.
 //
 // Which pages form a pair is read from SEITEN in src/lib/sprache.ts (loaded with Vite, because
 // src/lib/url.ts needs import.meta.env), so a page that gets its English path there is covered by
@@ -19,12 +20,27 @@ import { fileURLToPath } from 'node:url';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { createViteServer } from 'vitest/node';
 import type * as SpracheModul from '../../src/lib/sprache';
-import { artikelPfad, markdownPfad, paareAusSammlungen, veroeffentlichte } from './artikelquellen';
+import {
+  artikelPfad,
+  markdownPfad,
+  paareAusSammlungen,
+  quellenInSprache,
+  veroeffentlichte,
+  type Quelle,
+} from './artikelquellen';
 import { htmlSeiten, pfad, test as crawlTest, type Abruf } from './crawl';
 import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
 import { htmlTextstellen, markdownText } from './ich-form';
 import { EIN_PROJEKT } from './projekte';
-import { DEUTSCHES_DATUM, datumErwartet, deutscheStellen, istNoindex, nichtBritischeDaten, tags } from './sprachen';
+import {
+  DEUTSCHES_DATUM,
+  datumErwartet,
+  deutscheStellen,
+  istNoindex,
+  nichtBritischeDaten,
+  ohneQuellentitel,
+  tags,
+} from './sprachen';
 
 type Seiten = (typeof SpracheModul)['SEITEN'];
 type SeitenName = SpracheModul.SeitenName;
@@ -148,9 +164,11 @@ interface LinkInfo {
   text: string;
   inSprachwahl: boolean;
   inHinweis: boolean;
+  /** For an element inside the link of an entry of the article's source list: the href of that link, as written. */
+  quellenLink: string | null;
 }
 
-/** Elements of the open page matching `selektor`, with where they stand (switcher, legal note). */
+/** Elements of the open page matching `selektor`, with where they stand (switcher, legal note, source list). */
 function elemente(page: Page, selektor: string): Promise<LinkInfo[]> {
   return page.evaluate(
     ([sel, wahl, hinweis]) =>
@@ -162,6 +180,8 @@ function elemente(page: Page, selektor: string): Promise<LinkInfo[]> {
         text: (e.textContent ?? '').replace(/\s+/g, ' ').trim(),
         inSprachwahl: e.closest(`header nav[aria-label="${wahl}"]`) !== null,
         inHinweis: (e.closest('main p, main aside, main div')?.textContent ?? '').includes(hinweis),
+        quellenLink:
+          e.parentElement?.closest('main article section.quellen > ol > li > a')?.getAttribute('href') ?? null,
       })),
     [selektor, SPRACHWAHL.en, HINWEIS] as const,
   );
@@ -408,7 +428,7 @@ test.describe('Sprachen', () => {
     expect(funde).toEqual([]);
   });
 
-  test('English pages contain no German running text, except names, the address, quotes and the link to the binding German version', async ({
+  test('English pages contain no German running text, except names, the address, quotes, the titles of German sources in the source list and the link to the binding German version', async ({
     page,
     crawl,
     baseURL,
@@ -418,24 +438,48 @@ test.describe('Sprachen', () => {
     const paare = seitenpaare(seiten);
     const englisch = seitenIn('en', htmlSeiten(crawl), baseURL!);
     expect(englisch.length, 'englische Seiten').toBeGreaterThan(0);
+    // the sources with a German title (sprache: de) of each published English article, from its file, by the paths of
+    // its page and its Markdown version (spec change 1.2)
+    const deutscheQuellen = new Map<string, Quelle[]>();
+    for (const a of veroeffentlichte('en')) {
+      const quellen = quellenInSprache(a, 'de');
+      deutscheQuellen.set(artikelPfad(a), quellen);
+      const md = markdownPfad(a);
+      if (md !== undefined) deutscheQuellen.set(md, quellen);
+    }
+    const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
     const funde: string[] = [];
     for (const seite of englisch) {
-      const deutsch = paarVon(paare, ohneBasisPfad(seite.url, baseURL!))?.de;
+      const relativ = ohneBasisPfad(seite.url, baseURL!);
+      const deutsch = paarVon(paare, relativ)?.de;
+      const quellen = deutscheQuellen.get(relativ) ?? [];
+      const markiert = new Set<Quelle>();
       await page.goto(seite.url);
-      // text marked as German is allowed only for the switcher, the legal note's link and quotes
+      // text marked as German is allowed only for the switcher, the legal note's link, quotes, and on an English article
+      // page for the title of a source with sprache: de, as <cite> in the link of its entry in the source list
       for (const m of await elemente(page, 'body [lang]')) {
         if (!/^de(?:-|$)/i.test(m.lang ?? '')) continue;
         const ziel = m.href === null ? undefined : ohneBasisPfad(m.href, baseURL!);
+        const quelle =
+          m.tag === 'cite' ? quellen.find((q) => q.url === m.quellenLink && norm(q.titel) === m.text) : undefined;
+        if (quelle) markiert.add(quelle);
         const erlaubt =
           (m.tag === 'a' && m.inSprachwahl && ziel === deutsch) ||
           (m.tag === 'a' && m.inHinweis && m.hreflang === 'de' && ziel === deutsch) ||
           m.tag === 'blockquote' ||
-          m.tag === 'q';
+          m.tag === 'q' ||
+          quelle !== undefined;
         if (!erlaubt)
           funde.push(
-            `${pfad(seite.url)}: als Deutsch markiert, aber weder Umschalter noch Rechtshinweis noch Zitat: <${m.tag}> „${m.text}“`,
+            `${pfad(seite.url)}: als Deutsch markiert, aber weder Umschalter noch Rechtshinweis noch Zitat noch Titel einer deutschen Quelle (sprache: de) in der Quellenliste: <${m.tag}> „${m.text}“`,
           );
       }
+      // and every such title is marked: a short one ("Duden: Feuerstein") has no word the check below would notice
+      for (const q of quellen)
+        if (!markiert.has(q))
+          funde.push(
+            `${pfad(seite.url)}: Titel der deutschen Quelle nicht als <cite lang="de"> markiert: „${q.titel}“`,
+          );
       // the rest of the page: text, text attributes and JSON-LD, without the elements marked as German
       const html = await page.evaluate(() => {
         const kopie = document.documentElement.cloneNode(true) as HTMLElement;
@@ -449,14 +493,19 @@ test.describe('Sprachen', () => {
       for (const { wo, text } of stellen)
         for (const f of deutscheStellen(text)) funde.push(`${pfad(seite.url)} (${wo}): ${f}`);
     }
-    // English text files (Markdown versions, llms.txt under /en/) as well
+    // English text files (Markdown versions, llms.txt under /en/) as well; Markdown has no language markup, so in the
+    // Markdown version of an English article exactly the titles of its sources with sprache: de stay unchecked, in the
+    // entries of the source list
     for (const datei of crawl.abrufe.filter(
       (a) =>
         a.status === 200 &&
         /^text\/(markdown|plain)/.test(a.typ) &&
         spracheAusPfad(ohneBasisPfad(a.url, baseURL!)) === 'en',
-    ))
-      for (const f of deutscheStellen(markdownText(datei.text ?? ''))) funde.push(`${pfad(datei.url)}: ${f}`);
+    )) {
+      const quellen = deutscheQuellen.get(ohneBasisPfad(datei.url, baseURL!)) ?? [];
+      for (const f of deutscheStellen(markdownText(ohneQuellentitel(datei.text ?? '', quellen))))
+        funde.push(`${pfad(datei.url)}: ${f}`);
+    }
     expect(funde).toEqual([]);
   });
 

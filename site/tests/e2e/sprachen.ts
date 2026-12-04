@@ -153,8 +153,9 @@ export const NICHT_BRITISCHES_DATUM = new RegExp(
 );
 
 /**
- * German text that may stand on English pages (docs/spec-englisch.md, criterion "keinen deutschen
- * Fließtext, außer Eigennamen, Zitaten und dem Link auf die maßgebliche deutsche Rechtsfassung"):
+ * German text that may stand on English pages (docs/spec-englisch.md 1.2, criterion "keinen deutschen
+ * Fließtext, außer Eigennamen, Zitaten, Titeln deutscher Quellen in der Quellenliste … und dem Link auf
+ * die maßgebliche deutsche Rechtsfassung"):
  *
  * - the operator's name and postal address (legal notice, privacy policy): an address is given as it
  *   is written, it is not translated;
@@ -164,7 +165,9 @@ export const NICHT_BRITISCHES_DATUM = new RegExp(
  *
  * The link to the German legal version and the German entry of the language switcher are no
  * exceptions here: they are marked lang="de-DE" and handled as elements by the browser test, as are
- * German quotes marked lang="de" (blockquote, q). Anything else needs a new entry with its reason.
+ * German quotes marked lang="de" (blockquote, q) and the titles of German sources in the source list
+ * of an English article (<cite lang="de">, field `sprache`, change 1.2 of the spec; in the Markdown
+ * version unmarked, see ohneQuellentitel). Anything else needs a new entry with its reason.
  */
 export const AUSNAHMEN: readonly { text: string; grund: string }[] = [
   { text: SITE.betreiber.name, grund: 'Name des Betreibers (Anschrift)' },
@@ -197,6 +200,23 @@ export function deutscheStellen(text: string, ausnahmen: readonly string[] = AUS
     ...[...t.matchAll(DEUTSCHES_WORT)].map((m) => mitKontext(t, m, 'Wort')),
     ...[...t.matchAll(DEUTSCHES_ZEICHEN)].map((m) => mitKontext(t, m, 'Zeichen')),
   ];
+}
+
+const regexText = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * A Markdown version without the titles of the given sources in its source list, i.e. in the entries
+ * "1. [title](url), …" that src/lib/markdown.ts writes, each only with the URL of its source. Markdown has no language
+ * markup, so the titles of German sources (field `sprache`) stand there unmarked (docs/spec-englisch.md, change 1.2):
+ * exactly these titles are exempt from deutscheStellen, the same words anywhere else in the text are not.
+ */
+export function ohneQuellentitel(md: string, quellen: readonly { titel: string; url: string }[]): string {
+  let text = md;
+  for (const { titel, url } of quellen) {
+    const eintrag = new RegExp(`^([ \\t]{0,3}\\d+\\.[ \\t]+)\\[${regexText(titel)}\\]\\(${regexText(url)}\\)`, 'gm');
+    text = text.replace(eintrag, (_, anfang: string) => `${anfang}[](${url})`);
+  }
+  return text;
 }
 
 /** Dates that are not in the British form "30 November 2026". */

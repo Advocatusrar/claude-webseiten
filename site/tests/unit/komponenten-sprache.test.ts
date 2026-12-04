@@ -8,17 +8,32 @@
 //   ("Table: …" on English pages, "Tabelle: …" on German ones);
 // - Verweis.astro: a link once the target is published in the language of the page, otherwise
 //   plain, non-interactive text with "(coming soon)" that keeps its class.
+// The articles of the collections come from their source files (sammlungen.ts, astro:content mocked below), not from
+// Astro's data store, which vitest reads from .astro/data-store.json: missing on a fresh checkout, as old as the last
+// `astro dev` in a working copy.
 // The delivered pages are checked in tests/e2e/sprachen.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import Base from '../../src/layouts/Base.astro';
 import Ueberschriften from '../../src/components/Ueberschriften.astro';
 import Verweis from '../../src/components/Verweis.astro';
+import type { Artikel, ArtikelEn } from '../../src/lib/blog';
 import { SEITEN } from '../../src/lib/sprache';
 import { absoluteUrl, url } from '../../src/lib/url';
 import { paareAusSammlungen, veroeffentlichte } from '../e2e/artikelquellen';
 import { htmlTextstellen } from '../e2e/ich-form';
 import { deutscheStellen, tags } from '../e2e/sprachen';
+
+vi.mock('astro:content', async (original) => {
+  const echt = await original<typeof import('astro:content')>();
+  return {
+    ...echt,
+    getCollection: async (name: string, filter?: (eintrag: Artikel | ArtikelEn) => unknown) =>
+      name === 'blog' || name === 'blog-en'
+        ? (await import('./sammlungen')).getCollectionAusDateien(name, filter)
+        : echt.getCollection(name as never, filter as never),
+  };
+});
 
 const SITE_URL = 'https://www.example.org';
 let container: AstroContainer;

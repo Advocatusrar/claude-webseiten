@@ -11,7 +11,8 @@
 // - a published English article names the slug of its published German original in `original`; the pair is
 //   blog/<original>/ <-> en/blog/<id>/;
 // - a target group has an English page for every target group with at least one published English article; the pair is
-//   blog/zielgruppe/<id>/ <-> en/blog/audience/<english id>/ (English ids from docs/glossar.md, written out below).
+//   blog/zielgruppe/<id>/ <-> en/blog/audience/<english id>/ (English ids from docs/glossar.md, written out below);
+// - a source (`quellen`) whose title is not in the language of the article names that language in `sprache`.
 // Pure functions only: vitest may import this file as well.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -96,6 +97,32 @@ export const veroeffentlichte = (sprache: Sprache, ordner?: URL) =>
 /** The target groups (German ids) of an article. */
 export const zielgruppenVon = (a: Quellartikel): string[] =>
   Array.isArray(a.daten.zielgruppen) ? a.daten.zielgruppen.map(String) : [];
+
+/** A source of an article as its front matter gives it (`quellen`). */
+export interface Quelle {
+  titel: string;
+  url: string;
+  /** Language of the title where it differs from the article's (src/content.config.ts, `sprache`), as written. */
+  sprache?: string;
+}
+
+/** The sources of an article with title and URL, in the order of the front matter. */
+export function quellenVon(a: Pick<Quellartikel, 'daten'>): Quelle[] {
+  if (!Array.isArray(a.daten.quellen)) return [];
+  return a.daten.quellen.flatMap((q: unknown) => {
+    if (q === null || typeof q !== 'object') return [];
+    const { titel, url, sprache } = q as Record<string, unknown>;
+    if (typeof titel !== 'string' || typeof url !== 'string') return [];
+    return [{ titel, url, ...(sprache === undefined ? {} : { sprache: String(sprache) }) }];
+  });
+}
+
+/**
+ * The sources of an article whose title is in `sprache` according to the front matter (field `sprache`): on an English
+ * article page the titles marked lang="de" (docs/spec-englisch.md, change 1.2).
+ */
+export const quellenInSprache = (a: Pick<Quellartikel, 'daten'>, sprache: Sprache): Quelle[] =>
+  quellenVon(a).filter((q) => q.sprache === sprache);
 
 /** Path without base of an article page. */
 export const artikelPfad = (a: Pick<Quellartikel, 'id' | 'sprache'>) =>

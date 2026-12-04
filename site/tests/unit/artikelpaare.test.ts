@@ -10,15 +10,16 @@
 //   English blog overview is noindex while there is no published English article, and the German one then names no
 //   counterpart (Base.astro, gegenstueckNoindex).
 // Pure functions with synthetic articles; the collections through a mocked astro:content (as in titelbild-seite.test.ts);
-// and the real collections against the pairs read from the files by tests/e2e/artikelquellen.ts. That an English draft
-// leaves no trace in the built dist/ and its images stay out of the build: check-site-entwurf.test.ts and
-// vite-bilder.test.ts.
+// and the real collections (from the source files, sammlungen.ts) against the pairs read from the files by
+// tests/e2e/artikelquellen.ts. That an English draft leaves no trace in the built dist/ and its images stay out of the
+// build: check-site-entwurf.test.ts and vite-bilder.test.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { artikelpaare, artikelPaareAus, weitereSeiten, weitereSeitenAus } from '../../src/lib/artikelpaare';
+import { artikelPaareAus, weitereSeitenAus } from '../../src/lib/artikelpaare';
 import type { Artikel, ArtikelEn } from '../../src/lib/blog';
 import { paareAusSammlungen } from '../e2e/artikelquellen';
 import { tags } from '../e2e/sprachen';
+import { sammlungAusDateien } from './sammlungen';
 
 const SITE_URL = 'https://www.example.org';
 
@@ -121,13 +122,19 @@ describe('weitereSeitenAus', () => {
 });
 
 describe('the pairs of the real collections', () => {
+  // the articles of the source files through the schema (sammlungen.ts), not Astro's data store: vitest reads that from
+  // .astro/data-store.json, which a fresh checkout lacks and a working copy may have from an older `astro dev`
   it('are the pairs the source files give (tests/e2e/artikelquellen.ts), articles and target groups', async () => {
     const nachDe = (p: { de: string }, q: { de: string }) => p.de.localeCompare(q.de);
     const erwartet = paareAusSammlungen().sort(nachDe);
     expect(erwartet.length).toBeGreaterThan(0);
-    expect([...(await weitereSeiten()).paare].sort(nachDe)).toEqual(erwartet);
+    const { paare } = await mitSammlungen({
+      blog: sammlungAusDateien('blog'),
+      'blog-en': sammlungAusDateien('blog-en'),
+    });
+    expect([...(await paare.weitereSeiten()).paare].sort(nachDe)).toEqual(erwartet);
     expect(
-      (await artikelpaare()).map((p) => ({ de: `blog/${p.de.id}/`, en: `en/blog/${p.en.id}/` })).sort(nachDe),
+      (await paare.artikelpaare()).map((p) => ({ de: `blog/${p.de.id}/`, en: `en/blog/${p.en.id}/` })).sort(nachDe),
     ).toEqual(erwartet.filter((p) => !p.en.startsWith('en/blog/audience/')));
   });
 });
