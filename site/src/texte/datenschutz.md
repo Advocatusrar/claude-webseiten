@@ -16,7 +16,7 @@ Verantwortlich für die Datenverarbeitung auf dieser Website ist:
 Andreas Bauer\
 Langer Weinberg 6\
 97246 Eibelstadt\
-E-Mail: bauer-andreas@posteo.de
+E-Mail: funkenundstahl@posteo.de
 
 ## Hosting
 
@@ -83,11 +83,11 @@ Soweit ich personenbezogene Daten von dir verarbeite, hast du nach Art. 15 bis 2
 - Datenübertragbarkeit,
 - Widerspruch gegen die Verarbeitung (siehe unten).
 
-Schreib mir dazu eine E-Mail an bauer-andreas@posteo.de. Den Wortlaut der DSGVO findest du bei [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
+Schreib mir dazu eine E-Mail an funkenundstahl@posteo.de. Den Wortlaut der DSGVO findest du bei [EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
 
 ### Widerspruchsrecht nach Art. 21 DSGVO
 
-Verarbeite ich Daten auf Grundlage eines berechtigten Interesses, kannst du der Verarbeitung jederzeit widersprechen, und zwar aus Gründen, die sich aus deiner besonderen Situation ergeben. Eine formlose E-Mail an bauer-andreas@posteo.de genügt.
+Verarbeite ich Daten auf Grundlage eines berechtigten Interesses, kannst du der Verarbeitung jederzeit widersprechen, und zwar aus Gründen, die sich aus deiner besonderen Situation ergeben. Eine formlose E-Mail an funkenundstahl@posteo.de genügt.
 
 ### Beschwerderecht nach Art. 77 DSGVO
 
