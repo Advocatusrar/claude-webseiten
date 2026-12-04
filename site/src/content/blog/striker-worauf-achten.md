@@ -21,7 +21,7 @@ quellen:
     url: "https://www.wildo.se/wp-content/uploads/2023/01/Wildo_Catalog_2023.pdf#page=15"
     abgerufen: 2026-12-03
   - titel: "Sharpal 129N METALKUTTER Multipurpose Sharpening Tool"
-    hinweis: "Herstellerseite, Specifications: Abrasives: Tungsten Carbide, Ceramic"
+    hinweis: "Herstellerseite, nennt als Schleifmittel Wolframkarbid und Keramik"
     url: "https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool"
     sprache: en
     abgerufen: 2026-12-04
