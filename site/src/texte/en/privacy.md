@@ -99,6 +99,6 @@ If the data processing on this website changes, I will update this privacy polic
 
 ## Last updated
 
-This privacy policy was last updated on 29 November 2026.
+This privacy policy was last updated on 4 December 2026.
 
 The information on the web server and on securing the server is based on my server configuration. The configuration of Hostinger’s proxy is not in the repository; the information on it is based on a check on the server on 29 November 2026.

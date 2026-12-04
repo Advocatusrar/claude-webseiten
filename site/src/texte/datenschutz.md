@@ -99,6 +99,6 @@ Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu besc
 
 ## Stand
 
-Stand dieser Datenschutzerklärung: 29. November 2026.
+Stand dieser Datenschutzerklärung: 4. Dezember 2026.
 
 Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf meiner Server-Konfiguration. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository; die Angaben dazu beruhen auf einer Prüfung auf dem Server am 29.11.2026.
