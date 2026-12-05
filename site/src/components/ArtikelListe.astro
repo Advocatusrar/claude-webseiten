@@ -3,6 +3,7 @@
 // are those of that language (German: collection blog, English: blog-en), the links go to their pages.
 import type { ArtikelAlle } from '../lib/blog';
 import { spracheVonUrl } from '../lib/sprache';
+import { artikelart as art } from '../lib/artikelart';
 import { UI } from '../lib/ui';
 import { pfade, pfadeEn, url } from '../lib/url';
 import Datum from './Datum.astro';
@@ -30,7 +31,8 @@ const pfad = sprache === 'en' ? pfadeEn.artikel : pfade.artikel;
       <p>{a.data.description}</p>
       <p class="meta">
         {ui.stand}: <Datum datum={a.data.stand} />
-        {a.data.testbasiert && <span> · {ui.mitTests}</span>}
+        {art(a.data) === 'tests' && <span> · {ui.mitTests}</span>}
+        {art(a.data) === 'messungen' && <span> · {ui.mitMessungen}</span>}
       </p>
       {tags && <ZielgruppenTags zielgruppen={a.data.zielgruppen} />}
     </li>
