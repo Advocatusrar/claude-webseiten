@@ -249,6 +249,8 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Stoppwort                                            | stop word                                            | Das Wort selbst: „Stopp“ als ‘Stop’                                                    |
 | Schutzbrille                                         | safety glasses                                       |                                                                                        |
 | Kordel (an Kleidung)                                 | drawstring                                           | Nicht „cord“: das ist die Schnur zwischen Stab und Striker                             |
+| Strangulationsgefahr                                 | risk of strangulation                                |                                                                                        |
+| Beutel                                               | pouch                                                |                                                                                        |
 | Zuschauer                                            | onlookers                                            |                                                                                        |
 | Gemeinde                                             | local council                                        |                                                                                        |
 | zuständiges Forstamt                                 | relevant forestry office                             |                                                                                        |
