@@ -5,6 +5,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Datum from '../components/Datum.astro';
 import Foto from '../components/Foto.astro';
 import holzTipi from '../assets/bilder/holz-tipi-rauch.jpg';
+import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
 import RechnerLebensdauer from '../components/RechnerLebensdauer.astro';
 import RechnerAlter from '../components/RechnerAlter.astro';
 import Ueberschriften from '../components/Ueberschriften.astro';
@@ -138,6 +139,13 @@ const jsonLd = [
 
     <section class="abschnitt" aria-labelledby="produkte">
       <h2 id="produkte">Produkte im Vergleich</h2>
+      <Foto
+        bild={modelleUebersicht}
+        alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
+        sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
+        breiten={[480, 800, 1200, 1600, 2000]}
+        class="seitenbild"
+      />
       {produkte.length === 0 ? (
         <p class="box box-info">
           Noch keine Produkte erfasst. Die Tabelle mit Herstellerangaben und eigenen Messwerten erscheint hier mit den
