@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 
 ## Schreibweise
 

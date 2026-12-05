@@ -10,6 +10,7 @@ import RechnerAlter from '../components/RechnerAlter.astro';
 import Ueberschriften from '../components/Ueberschriften.astro';
 import { Content as Testmethodik } from '../texte/testmethodik.md';
 import { SITE } from '../site';
+import { UI } from '../lib/ui';
 import { EIGNUNG, KATEGORIEN } from '../lib/labels';
 import { alleArtikel } from '../lib/blog';
 import { absoluteUrl, pfade, url } from '../lib/url';
@@ -109,7 +110,7 @@ const jsonLd = [
               „<a href={url(pfade.artikel(strikerArtikel.id))}>{strikerArtikel.data.title}</a>“
             </>
           ) : (
-            'über Striker'
+            <span class="folgt">über Striker ({UI.de.folgt})</span>
           )}
           . Zündtests folgen.
         </p>
