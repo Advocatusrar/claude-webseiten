@@ -105,7 +105,7 @@ const ABSCHNITT_DES_FOTOS: { seite: string; foto: string; abschnitt: string; ueb
 const FOTO_MIT_UNTERSCHRIFT = {
   seite: 'blog/striker-worauf-achten/',
   foto: 'striker-favoriten',
-  unterschrift: 'Meine drei Favoriten unter den Strikern',
+  unterschrift: 'Drei meiner Striker: Wildo, Sharpal 129N und der Tungsten Striker von The Bear Essentials',
 };
 /** Name of the source file of a built image: /_astro/funken-ueber-glut.CD8gJDV2_Zht68r.webp -> funken-ueber-glut. */
 const quellname = (adresse: string) => new URL(adresse, 'http://x/').pathname.split('/').at(-1)!.split('.')[0];
