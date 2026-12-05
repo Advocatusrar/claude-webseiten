@@ -7,6 +7,7 @@ import {
   altersAnzeige,
   altersgruppeText,
   anteilAnnahmen,
+  aufsichtAnnahmeKlausel,
   beschreibeWert,
   spanneText,
   type RechnerDaten,
@@ -26,6 +27,7 @@ const r = d.stablaenge_nach_alter.regler.alter;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
 const anzeige = altersAnzeige(r.default, gruppen);
 const annahmen = anteilAnnahmen(gruppen);
+const aufsichtKlausel = aufsichtAnnahmeKlausel(gruppen);
 const mitBegruendung = gruppen.some((g) => beschreibeWert(g.begruendung) !== '');
 const mitHandmassen = gruppen.some((g) => beschreibeWert(g.handmasse) !== '');
 
@@ -47,9 +49,9 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
     </p>
     {annahmen === 'alle' && (
       <p class="box box-hinweis" role="note">
-        <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter), auch
-        die Hinweise zur Aufsicht. Sie sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und
-        keine Empfehlung. Ich ersetze sie durch eigene Erfahrungswerte.
+        <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter)
+        {aufsichtKlausel}. Sie sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und keine
+        Empfehlung. Ich ersetze sie durch eigene Erfahrungswerte.
       </p>
     )}
     {annahmen === 'einige' && (

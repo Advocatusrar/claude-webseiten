@@ -95,6 +95,32 @@ export function anteilAnnahmen(eintraege: { status?: Status | null }[]): 'alle' 
   return anzahl === eintraege.length ? 'alle' : 'einige';
 }
 
+/**
+ * Age range (lowest `von`, highest `bis`) of the groups whose supervision text is still an
+ * assumption, i.e. `status: 'annahme'` without `aufsicht_status: 'verweis'`. `null` if there is none.
+ */
+export function aufsichtAnnahmeBereich(gruppen: Altersgruppe[]): { von: number; bis: number } | null {
+  const betroffen = gruppen.filter((g) => istAnnahme(g) && g.aufsicht_status !== 'verweis');
+  if (betroffen.length === 0) return null;
+  return { von: Math.min(...betroffen.map((g) => g.von)), bis: Math.max(...betroffen.map((g) => g.bis)) };
+}
+
+/**
+ * Clause for the "Vorläufige Werte" box (all groups are assumptions): which supervision notes
+ * are assumptions too. Without a `verweis` group it is the plain `, auch die Hinweise zur Aufsicht`;
+ * otherwise it names the age range of the groups whose supervision is an assumption
+ * (`bis 15 Jahre`, or `von 9 bis 12 Jahre` if that range does not start at the youngest group),
+ * and is empty if there is none.
+ */
+export function aufsichtAnnahmeKlausel(gruppen: Altersgruppe[]): string {
+  const basis = ', auch die Hinweise zur Aufsicht';
+  if (!gruppen.some((g) => g.aufsicht_status === 'verweis')) return basis;
+  const bereich = aufsichtAnnahmeBereich(gruppen);
+  if (!bereich) return '';
+  const juengste = Math.min(...gruppen.map((g) => g.von));
+  return `${basis} ${bereich.von === juengste ? `bis ${bereich.bis}` : `von ${bereich.von} bis ${bereich.bis}`} Jahre`;
+}
+
 export interface QuelleAnzeige {
   titel: string;
   url?: string;
