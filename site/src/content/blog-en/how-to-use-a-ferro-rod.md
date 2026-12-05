@@ -2,7 +2,8 @@
 title: "Using a ferro rod properly: beginner basics"
 description: "Which matters more, the rod or the striker? The way to your first shower of sparks and how your hand strength relates to rod length."
 pubDate: 2026-12-04
-stand: 2026-12-02
+stand: 2026-12-05
+updatedDate: 2026-12-05
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "eltern-kinder"]
@@ -49,7 +50,7 @@ The following points have emerged from my measurements so far and from using var
 - There are harder and softer mischmetal rods.
 - The mischmetal rods have a black coating. You first have to remove it with the striker. Many product descriptions say so too.
 - The usable rod length is decisive. Since most ferrocerium rods are made without a separate handle, part of the overall length is already lost as a handle.
-- The less hand strength you have, the longer the ferro rod should be. This is especially important for children aged between 5 and 8.
+- The less hand strength you have, the longer the ferro rod should be. This applies to children too; what parents should look out for is in the article [Ferro rods with children: what parents should look out for](../ferro-rods-with-children/).
 - For beginners and children, the longer the rod, the easier it is. There are further detailed tests and descriptions on this in other articles.
 - Most ferro rods come with a striker. Success in producing sparks depends largely on it.
 
