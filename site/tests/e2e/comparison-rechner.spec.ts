@@ -1,9 +1,13 @@
 // English calculators share the numerical model with German and remain usable without JavaScript. The age tables of
-// both languages never say "Keine" / "None" for supervision and name the article for parents from 16 on.
+// both languages never say "Keine" / "None" for supervision and name the article for parents from 16 on. The label of
+// the supervision line and the announcement follow the group of the age in src/data/rechner.json.
 import { expect, test, type Locator } from '@playwright/test';
-import { AB_ALTER_ELTERNARTIKEL, ALTERSGRUPPEN, elternartikelName, KEINE_AUFSICHT } from './aufsicht';
+import { AB_ALTER_ELTERNARTIKEL, ALLE_ALTER, ALTERSGRUPPEN, elternartikelName, KEINE_AUFSICHT } from './aufsicht';
 import type { Sprache } from './hilfen';
 import { NUR_MOBIL_HELL } from './projekte';
+
+/** A text as a regular expression that matches it literally. */
+const woertlich = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Header of the supervision column of the table "Alle Altersgruppen" ("All age groups"), as data-label of its cells. */
 const AUFSICHT_SPALTE: Record<Sprache, string> = { de: 'Aufsicht', en: 'Supervision' };
@@ -55,25 +59,34 @@ test.describe('English comparison calculators', { tag: NUR_MOBIL_HELL }, () => {
   });
 
   test('keyboard input updates the age result, supervision and accessible status', async ({ page }) => {
+    const [juengstes, hoechstes] = [ALLE_ALTER[0], ALLE_ALTER.at(-1)!];
+    // What the oldest age shows follows its group: an assumption keeps "(unverified assumption)" in the sentence, and
+    // in the label unless the note is a pointer (aufsicht_status "verweis").
+    const gruppe = ALTERSGRUPPEN.find((g) => hoechstes >= g.von && hoechstes <= g.bis)!;
+    const annahme = gruppe.status === 'annahme';
+    const titel =
+      annahme && gruppe.aufsicht_status !== 'verweis' ? 'Supervision (unverified assumption)' : 'Supervision';
+    const satz = annahme
+      ? `Provisional guide value for ${hoechstes} years (unverified assumption)`
+      : `Guide value for ${hoechstes} years`;
     await page.goto('en/comparison/');
     const age = page.locator('[data-rechner="alter"]');
     const slider = age.locator('#alt-alter');
     await expect(slider).toHaveAccessibleName('Age');
     await slider.focus();
     await page.keyboard.press('Home');
-    await expect(slider).toHaveAttribute('aria-valuetext', '5 years');
+    await expect(slider).toHaveAttribute('aria-valuetext', `${juengstes} years`);
     await expect(age.locator('[data-feld="satz"]')).toContainText('Provisional guide value');
     await expect(age.locator('[data-feld="aufsicht"]')).toContainText('adult');
     await page.keyboard.press('End');
-    await expect(slider).toHaveAttribute('aria-valuetext', '80 years');
+    await expect(slider).toHaveAttribute('aria-valuetext', `${hoechstes} years`);
     await expect(age.locator('tr.aktiv')).toHaveCount(1);
     await expect(age.locator('[data-feld="aufsicht"]')).toContainText(elternartikelName('en'));
     await expect(age.locator('[data-feld="aufsicht"]')).not.toHaveText(KEINE_AUFSICHT);
-    // From 16 on the note is a pointer: the label loses "(unverified assumption)", the sentence keeps it (the script
-    // updates both, the announcement repeats them).
-    await expect(age.locator('[data-feld="aufsicht-titel"]')).toHaveText('Supervision');
+    // The script updates the label, the announcement repeats sentence and label.
+    await expect(age.locator('[data-feld="aufsicht-titel"]')).toHaveText(titel);
     await expect(age.locator('[data-ansage]')).toHaveText(
-      /^Provisional guide value for 80 years \(unverified assumption\): .* Supervision: \S/,
+      new RegExp(`^${woertlich(satz)}: .* ${woertlich(titel)}: \\S`),
     );
   });
 
