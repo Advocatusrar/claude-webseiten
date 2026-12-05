@@ -44,7 +44,7 @@ const artikelFelder = {
   // true only if the article contains results from our own hands-on tests (ignition tests). The page
   // then says "Mit eigenen Testergebnissen" / "With my own test results".
   testbasiert: z.boolean().default(false),
-  // true only if the article contains the operator's own measurements (dimensions, weights, edges) but no
+  // true only if the article contains the operator's own measurements (dimensions, weights, edges and observations in use) but no
   // ignition tests. The page then says "Mit eigenen Messungen" / "With my own measurements", never "test
   // results". If `testbasiert` is true as well, the test label wins (src/lib/artikelart.ts).
   messungen: z.boolean().default(false),

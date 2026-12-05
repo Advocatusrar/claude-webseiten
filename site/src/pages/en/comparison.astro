@@ -113,7 +113,11 @@ const jsonLd = [
         <p>
           My measurements of eleven strikers are in the article{' '}
           {strikerArtikel ? (
-            <a href={url(pfadeEn.artikel(strikerArtikel.id))}>{strikerArtikel.data.title}</a>
+            <>
+              {'‘'}
+              <a href={url(pfadeEn.artikel(strikerArtikel.id))}>{strikerArtikel.data.title}</a>
+              {'’'}
+            </>
           ) : (
             <span class="folgt">on strikers ({UI.en.folgt})</span>
           )}

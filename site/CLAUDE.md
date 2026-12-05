@@ -23,8 +23,8 @@ Abschnitt „Englische Fassung“.
   Fakten zuletzt geprüft wurden). Bei Überarbeitung nach Veröffentlichung zusätzlich
   `updatedDate` setzen. Reine Tippfehler-Korrekturen ändern `stand` nicht.
 - `testbasiert: true` nur, wenn der Artikel Ergebnisse aus eigenen Tests (Zündtests) enthält. Enthält er nur
-  eigene Messungen (Maße, Gewichte, Kanten), aber keine Zündtests, steht `messungen: true` (Kennzeichnung „Mit
-  eigenen Messungen“ / „With my own measurements“). Beide Felder stehen im Frontmatter, `testbasiert` hat Vorrang
+  eigene Messungen (Maße, Gewichte, Kanten und Beobachtungen beim Benutzen), aber keine Zündtests, steht `messungen: true` (Kennzeichnung „Mit
+  eigenen Messungen“ / „With my own measurements“). Beide Felder sind optional (Standard `false`). Hat ein Artikel beide, hat `testbasiert` Vorrang
   (`src/lib/artikelart.ts`). „Testergebnisse“ kennzeichnet nie Inhalt ohne Zündtests.
 - **Texte vom Betreiber.** Ein Kommentar `# TEXT VOM BETREIBER (freigegeben am JJJJ-MM-TT)`
   im Frontmatter kennzeichnet einen Artikel, dessen Text vom Betreiber stammt. Erfahrungsaussagen
