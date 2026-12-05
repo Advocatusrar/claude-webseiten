@@ -74,7 +74,7 @@ export function aufsichtEn(value: string | undefined): string {
     value ===
     'Bei Minderjährigen entscheiden die Eltern über die Aufsicht, mehr dazu im Artikel „Feuerstahl mit Kindern“.'
   )
-    return 'For minors, the parents decide about supervision. More in the article “Ferro rods with children”.';
+    return 'For minors, their parents decide on supervision. More on this in the article ‘Ferro rods with children’.';
   throw new Error('Missing English translation for supervision text');
 }
 
