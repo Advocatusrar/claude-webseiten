@@ -70,7 +70,11 @@ export function aufsichtEn(value: string | undefined): string {
   if (!value) return 'not specified';
   if (value === 'Nur mit einem Erwachsenen, der direkt daneben sitzt.')
     return 'Only with an adult sitting directly beside them.';
-  if (value === 'Keine.') return 'None.';
+  if (
+    value ===
+    'Bei Minderjährigen entscheiden die Eltern über die Aufsicht, mehr dazu im Artikel „Feuerstahl mit Kindern“.'
+  )
+    return 'For minors, the parents decide about supervision. More in the article “Ferro rods with children”.';
   throw new Error('Missing English translation for supervision text');
 }
 
