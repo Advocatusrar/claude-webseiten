@@ -105,7 +105,8 @@ export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
     laenge,
     durchmesser,
     aufsicht: aufsichtEn(group.aufsicht),
-    aufsichtTitel: annahme ? 'Supervision (unverified assumption)' : 'Supervision',
+    aufsichtTitel:
+      annahme && group.aufsicht_status !== 'verweis' ? 'Supervision (unverified assumption)' : 'Supervision',
     begruendung: '',
     handmasse: '',
     status: group.status ? (status[group.status] ?? group.status) : 'Not specified',

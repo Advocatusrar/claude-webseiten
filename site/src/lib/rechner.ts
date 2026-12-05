@@ -41,6 +41,11 @@ export interface Altersgruppe {
   laenge_mm: Spanne;
   durchmesser_mm: Spanne;
   aufsicht?: string;
+  /**
+   * `'verweis'`: the supervision text is a pointer (not an assumption), so its label drops
+   * "(ungeprüfte Annahme)" even if the group's `status` is `annahme`. Rod values keep their status.
+   */
+  aufsicht_status?: 'verweis';
   status?: Status;
   hinweis?: string | null;
   begruendung?: string | null;
@@ -406,7 +411,7 @@ export interface AltersAnzeige {
   laenge: string;
   durchmesser: string;
   aufsicht: string;
-  /** Label for the supervision line, marks it as an unchecked assumption. */
+  /** Label for the supervision line, marks it as an unchecked assumption unless `aufsicht_status` is `verweis`. */
   aufsichtTitel: string;
   begruendung: string;
   handmasse: string;
@@ -443,7 +448,7 @@ export function altersAnzeige(alter: number, gruppen: Altersgruppe[]): AltersAnz
     laenge,
     durchmesser,
     aufsicht: gruppe.aufsicht ?? 'keine Angabe',
-    aufsichtTitel: annahme ? 'Aufsicht (ungeprüfte Annahme)' : 'Aufsicht',
+    aufsichtTitel: annahme && gruppe.aufsicht_status !== 'verweis' ? 'Aufsicht (ungeprüfte Annahme)' : 'Aufsicht',
     begruendung: beschreibeWert(gruppe.begruendung),
     handmasse: beschreibeWert(gruppe.handmasse),
     status: statusText(gruppe.status),

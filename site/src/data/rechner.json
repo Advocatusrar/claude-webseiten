@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Parameter fuer den Rechner auf der Vergleichstest-Seite. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen. Messwerte nur aus eigenen Tests eintragen.",
+  "_hinweis": "Parameter fuer den Rechner auf der Vergleichstest-Seite. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen. Messwerte nur aus eigenen Tests eintragen. Optional je Altersgruppe: aufsicht_status = 'verweis' (der Aufsichtstext ist ein Verweis, keine Annahme; die Beschriftung lautet dann nur 'Aufsicht', die Werte behalten ihren status).",
   "stand": "2026-12-05",
   "lebensdauer": {
     "parameter": {
@@ -95,6 +95,7 @@
         "laenge_mm": { "min": 75, "max": 150 },
         "durchmesser_mm": { "min": 6, "max": 13 },
         "aufsicht": "Bei Minderjährigen entscheiden die Eltern über die Aufsicht, mehr dazu im Artikel „Feuerstahl mit Kindern“.",
+        "aufsicht_status": "verweis",
         "status": "annahme",
         "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe."
       }
