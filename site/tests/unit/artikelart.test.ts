@@ -11,10 +11,15 @@
 //   measurements;
 // - the label on the article page, in the article list and in the Markdown version, German and English, for each kind
 //   (synthetic articles, so every kind is checked whatever the real articles are);
-// - the comparison pages: the German one links the striker article, the English one never links a German page (the
-//   English translation once it is published, otherwise "coming soon"); both name the eleven strikers and that the
-//   ignition tests follow;
-// - llms.txt: no test results published, and the articles with measurements but no ignition tests.
+// - the comparison pages: the German one links the striker article with its title in „…“, otherwise "(Artikel
+//   folgt)"; the English one never links a German page (the English translation once it is published, its title in
+//   ‘…’, otherwise "(coming soon)"); both name the eleven strikers and that the ignition tests follow;
+// - llms.txt: explains the background label (neither measurements nor test results of my own) and the label of
+//   measurements (no ignition tests); its state line agrees with the real data: no test results while no product has a
+//   test of its own, and then no published article carries the test label; the published German articles with
+//   measurements counted, with no ignition tests, and listed. Conditional on the data, so a product with a test of its
+//   own or an article with measurements more or less does not break it, a contradiction between label and llms.txt
+//   does.
 // Key facts only, not the wording of the sentences. The built site, all of these side by side:
 // tests/e2e/artikelart.spec.ts.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -76,9 +81,16 @@ function produkteAusDateien(): { id: string; data: Record<string, unknown> }[] {
 const SITE_URL = 'https://www.example.org';
 const STRIKER = 'striker-worauf-achten';
 
+/** The word the German background label begins with, as llms.txt quotes it. */
+const GRUNDLAGEN = 'Grundlagenartikel';
+
 /** The labels decided for this step (and the background label, by its first words only). */
 const LABEL = {
-  de: { tests: 'Mit eigenen Testergebnissen', messungen: 'Mit eigenen Messungen', grundlagen: /^Grundlagenartikel\b/ },
+  de: {
+    tests: 'Mit eigenen Testergebnissen',
+    messungen: 'Mit eigenen Messungen',
+    grundlagen: new RegExp(`^${GRUNDLAGEN}\\b`),
+  },
   en: { tests: 'With my own test results', messungen: 'With my own measurements', grundlagen: /^Background article\b/ },
 } as const;
 
@@ -266,7 +278,14 @@ describe('the comparison pages', () => {
         anker.map((a) => a.href),
         fall,
       ).toEqual(links);
-      if (links.length) expect(text(absaetze[0].match(/<a\b[\s\S]*?<\/a>/)![0]), fall).toBe(striker.data.title);
+      if (links.length) {
+        expect(text(absaetze[0].match(/<a\b[\s\S]*?<\/a>/)![0]), fall).toBe(striker.data.title);
+        expect(satz, `${fall}: the title in German quotation marks`).toContain(`„${striker.data.title}“`);
+      }
+      // without a link the article is announced as following, as everywhere on the German pages
+      const folgt = elemente(absaetze[0], 'span', 'folgt').map(text);
+      expect(folgt, fall).toHaveLength(links.length ? 0 : 1);
+      if (!links.length) expect(folgt[0], fall).toMatch(/\(Artikel folgt\)$/);
     }
   });
 
@@ -293,8 +312,11 @@ describe('the comparison pages', () => {
         fall,
       ).toEqual(links);
       // without a link the article is announced as coming soon, as everywhere on the English pages
-      expect(elemente(absaetze[0], 'span', 'folgt'), fall).toHaveLength(links.length ? 0 : 1);
-      if (links.length) expect(satz, fall).toContain(uebersetzung.data.title);
+      const folgt = elemente(absaetze[0], 'span', 'folgt').map(text);
+      expect(folgt, fall).toHaveLength(links.length ? 0 : 1);
+      if (!links.length) expect(folgt[0], fall).toMatch(/\(coming soon\)$/);
+      if (links.length)
+        expect(satz, `${fall}: the title in British quotation marks`).toContain(`‘${uebersetzung.data.title}’`);
     }
   });
 });
@@ -312,15 +334,54 @@ describe('llms.txt', () => {
     }
   }
 
-  it('says no test results are published and that an article contains my measurements but no ignition tests', async () => {
+  it('explains the labels: a background article has neither measurements nor test results of my own, one with measurements no ignition tests', async () => {
+    // the sentences outside the state line (which names the label of measurements too, while such articles exist)
+    const saetze = (await llms()).zeilen
+      .filter((z) => !z.startsWith('Stand '))
+      .flatMap((z) => z.split(/(?<=[.!?])\s+/));
+    const ueber = (label: string) => saetze.filter((s) => s.includes(`„${label}“`));
+    const grundlagen = ueber(GRUNDLAGEN);
+    expect(grundlagen.length, `a sentence explains „${GRUNDLAGEN}“`).toBeGreaterThan(0);
+    for (const s of grundlagen) {
+      expect(s).toMatch(/\b(weder|keine)\b/);
+      expect(s).toMatch(/Messungen/);
+      expect(s).toMatch(/Testergebnisse/);
+    }
+    const messungen = ueber(LABEL.de.messungen);
+    expect(messungen.length, `a sentence explains „${LABEL.de.messungen}“`).toBeGreaterThan(0);
+    for (const s of messungen) expect(s).toMatch(/keine Zündtests/);
+  });
+
+  it('the state line agrees with the products and the labels of the real articles, and the articles with measurements are listed', async () => {
     const { zeilen, stand: s } = await llms();
-    expect(s).toMatch(/keine eigenen Testergebnisse/);
-    expect(s).toMatch(/Messungen/);
-    expect(s).toMatch(/keine Zündtests/);
-    // the label is explained where the other labels are
-    expect(zeilen.filter((z) => z.includes(`„${LABEL.de.messungen}“`) && /Zündtest/.test(z)).length).toBeGreaterThan(0);
-    // and the article with the measurements is listed
-    expect(zeilen.some((z) => z.includes(`/blog/${STRIKER}/`))).toBe(true);
+    const getestet = produkteAusDateien().filter((p) => p.data.eigenerTest).length;
+    const mitTestlabel = [...veroeffentlicht('blog'), ...veroeffentlicht('blog-en')].filter(
+      (a) => artikelart(a.data) === 'tests',
+    );
+    const mitMessungen = veroeffentlicht('blog').filter((a) => artikelart(a.data) === 'messungen');
+
+    if (getestet === 0) expect(s).toMatch(/keine eigenen Testergebnisse/);
+    else {
+      expect(s).not.toMatch(/keine eigenen Testergebnisse/);
+      expect(s).toMatch(new RegExp(`eigene Testergebnisse zu ${getestet} Produkt`));
+    }
+    // the contradiction: llms.txt says there are none, an article carries the test label
+    if (/keine eigenen Testergebnisse/.test(s))
+      expect(
+        mitTestlabel.map((a) => a.filePath),
+        'llms.txt says no test results are published',
+      ).toEqual([]);
+
+    if (mitMessungen.length === 0) expect(s, 'no article with measurements').not.toMatch(/Messungen|Zündtest/);
+    else {
+      const anzahl = mitMessungen.length === 1 ? 'ein' : String(mitMessungen.length);
+      expect(s).toMatch(new RegExp(`\\b${anzahl} Artikel\\b[^;]*Messungen[^;]*keine Zündtests`));
+    }
+    for (const a of mitMessungen)
+      expect(
+        zeilen.some((z) => z.includes(`/blog/${a.id}/`)),
+        a.filePath,
+      ).toBe(true);
   });
 
   it('counts the published German articles with measurements and says nothing of them without one', async () => {
