@@ -44,6 +44,8 @@ export interface Altersgruppe {
   /**
    * `'verweis'`: the supervision text is a pointer (not an assumption), so its label drops
    * "(ungeprüfte Annahme)" even if the group's `status` is `annahme`. Rod values keep their status.
+   * Such groups may only sit at the edge of the age scale (youngest and/or oldest), never in the
+   * middle: the "Vorläufige Werte" box then names only the age span of the remaining supervision notes.
    */
   aufsicht_status?: 'verweis';
   status?: Status;
@@ -98,19 +100,27 @@ export function anteilAnnahmen(eintraege: { status?: Status | null }[]): 'alle' 
 /**
  * Age range (lowest `von`, highest `bis`) of the groups whose supervision text is still an
  * assumption, i.e. `status: 'annahme'` without `aufsicht_status: 'verweis'`. `null` if there is none.
+ * The range must be contiguous: `verweis` groups may only sit at the youngest or oldest end of the
+ * age scale, so none of them may overlap the range (otherwise an error is thrown).
  */
 export function aufsichtAnnahmeBereich(gruppen: Altersgruppe[]): { von: number; bis: number } | null {
   const betroffen = gruppen.filter((g) => istAnnahme(g) && g.aufsicht_status !== 'verweis');
   if (betroffen.length === 0) return null;
-  return { von: Math.min(...betroffen.map((g) => g.von)), bis: Math.max(...betroffen.map((g) => g.bis)) };
+  const von = Math.min(...betroffen.map((g) => g.von));
+  const bis = Math.max(...betroffen.map((g) => g.bis));
+  if (gruppen.some((g) => g.aufsicht_status === 'verweis' && g.von <= bis && g.bis >= von)) {
+    throw new Error('aufsicht_status "verweis" inside the range of assumed supervision notes');
+  }
+  return { von, bis };
 }
 
 /**
  * Clause for the "Vorläufige Werte" box (all groups are assumptions): which supervision notes
  * are assumptions too. Without a `verweis` group it is the plain `, auch die Hinweise zur Aufsicht`;
- * otherwise it names the age range of the groups whose supervision is an assumption
- * (`bis 15 Jahre`, or `von 9 bis 12 Jahre` if that range does not start at the youngest group),
- * and is empty if there is none.
+ * otherwise the box names only the age span of the remaining supervision notes
+ * (`, auch die Hinweise zur Aufsicht für die Altersgruppen bis 15 Jahre`, or `… von 9 bis 12 Jahren`
+ * if that span does not start at the youngest group), and the clause is empty if there is none.
+ * `verweis` groups may only sit at the edge of the age scale, not in the middle.
  */
 export function aufsichtAnnahmeKlausel(gruppen: Altersgruppe[]): string {
   const basis = ', auch die Hinweise zur Aufsicht';
@@ -118,7 +128,8 @@ export function aufsichtAnnahmeKlausel(gruppen: Altersgruppe[]): string {
   const bereich = aufsichtAnnahmeBereich(gruppen);
   if (!bereich) return '';
   const juengste = Math.min(...gruppen.map((g) => g.von));
-  return `${basis} ${bereich.von === juengste ? `bis ${bereich.bis}` : `von ${bereich.von} bis ${bereich.bis}`} Jahre`;
+  const alter = bereich.von === juengste ? `bis ${bereich.bis} Jahre` : `von ${bereich.von} bis ${bereich.bis} Jahren`;
+  return `${basis} für die Altersgruppen ${alter}`;
 }
 
 export interface QuelleAnzeige {

@@ -123,5 +123,5 @@ export function supervisionAssumptionClause(groups: Altersgruppe[]): string {
   const range = aufsichtAnnahmeBereich(groups);
   if (!range) return '';
   const youngest = Math.min(...groups.map((g) => g.von));
-  return `${base} ${range.von === youngest ? `up to age ${range.bis}` : `from age ${range.von} to ${range.bis}`}`;
+  return `${base} for ages ${range.von === youngest ? `up to ${range.bis}` : `${range.von} to ${range.bis}`}`;
 }

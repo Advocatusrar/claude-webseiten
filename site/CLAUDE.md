@@ -277,6 +277,13 @@ Richtwert), heißt die Zeile nur „Aufsicht“ („Supervision“) statt „Auf
 auch wenn die Gruppe `status: "annahme"` hat. Stablänge und Durchmesser behalten ihren Status,
 Badge und vorläufigen Satz. Ohne das Feld gilt: Annahme-Gruppe, Annahme-Beschriftung.
 
+`verweis`-Gruppen dürfen nur am Rand der Altersskala stehen (jüngste und/oder älteste Gruppe),
+nie in der Mitte: Der Bereich der übrigen Aufsichtshinweise muss zusammenhängen, sonst bricht der
+Build mit einem Fehler ab. Der Kasten „Vorläufige Werte“ nennt dann nur die Altersspanne der
+übrigen Aufsichtshinweise („für die Altersgruppen bis 15 Jahre“ bzw. „von 9 bis 12 Jahren“;
+englisch „for ages up to 15“ bzw. „9 to 12“) und lässt die Klausel ganz weg, wenn alle Gruppen
+`verweis` sind.
+
 ## Werbung und Affiliate-Links
 
 Zurzeit gibt es **keine Werbung und keine Affiliate-Links**. Das ändert sich nur nach

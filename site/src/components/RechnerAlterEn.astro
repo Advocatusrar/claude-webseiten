@@ -34,8 +34,8 @@ const groupText = (g: (typeof gruppen)[number]) =>
   {annahmen === 'alle' && (
     <p class="box box-hinweis" role="note">
       <strong>Provisional values:</strong> All values in this calculator are currently my assumptions (placeholders)
-      {supervisionClause}. They are neither supported by sources nor checked against my own experience and are not
-      recommendations. I will replace them with my own experience.
+      <span data-klausel="aufsicht">{supervisionClause}</span>. They are neither supported by sources nor checked
+      against my own experience and are not recommendations. I will replace them with my own experience.
     </p>
   )}
   {annahmen === 'einige' && (

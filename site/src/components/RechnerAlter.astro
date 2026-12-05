@@ -50,8 +50,8 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
     {annahmen === 'alle' && (
       <p class="box box-hinweis" role="note">
         <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter)
-        {aufsichtKlausel}. Sie sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und keine
-        Empfehlung. Ich ersetze sie durch eigene Erfahrungswerte.
+        <span data-klausel="aufsicht">{aufsichtKlausel}</span>. Sie sind weder durch Quellen belegt noch durch eigene
+        Erfahrungswerte geprüft und keine Empfehlung. Ich ersetze sie durch eigene Erfahrungswerte.
       </p>
     )}
     {annahmen === 'einige' && (

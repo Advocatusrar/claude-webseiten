@@ -1,9 +1,11 @@
 // The box "Vorläufige Werte" / "Provisional values" of the age calculator (RechnerAlter.astro, RechnerAlterEn.astro),
 // shown while every age group is an assumption. It says which supervision notes are assumptions as well: all of them
-// if no group's note is a pointer (`aufsicht_status: "verweis"`, src/data/rechner.json), else the age range of the
-// others ("bis 15 Jahre" / "up to age 15", "von 9 bis 12 Jahre" / "from age 9 to 12" if it does not start at the
-// youngest group), and none if every note is a pointer. The clause functions are checked with fixed groups; the
-// rendered calculator of both languages with the data file, against the ages whose note is no pointer.
+// if no group's note is a pointer (`aufsicht_status: "verweis"`, src/data/rechner.json), else the age span of the
+// others ("für die Altersgruppen bis 15 Jahre" / "for ages up to 15", "… von 9 bis 12 Jahren" / "… 9 to 12" if it does
+// not start at the youngest group), and none if every note is a pointer. "verweis" groups may only sit at the edges of
+// the age scale: one inside the span of the others is an error. The clause functions are checked with fixed groups;
+// the rendered calculator of both languages with the data file, through the clause element [data-klausel="aufsicht"],
+// against the ages whose note is no pointer.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import RechnerAlter from '../../src/components/RechnerAlter.astro';
@@ -55,23 +57,27 @@ describe('clause on the supervision notes in the box "Vorläufige Werte", fixed 
 
   it('with "verweis" on the oldest groups names the ages up to the oldest group without it', () => {
     expect(klauseln(vier(3))).toEqual({
-      de: ', auch die Hinweise zur Aufsicht bis 15 Jahre',
-      en: ', including the supervision notes up to age 15',
+      de: ', auch die Hinweise zur Aufsicht für die Altersgruppen bis 15 Jahre',
+      en: ', including the supervision notes for ages up to 15',
     });
     expect(klauseln(vier(2, 3))).toEqual({
-      de: ', auch die Hinweise zur Aufsicht bis 12 Jahre',
-      en: ', including the supervision notes up to age 12',
+      de: ', auch die Hinweise zur Aufsicht für die Altersgruppen bis 12 Jahre',
+      en: ', including the supervision notes for ages up to 12',
     });
   });
 
-  it('names the range from its first age if it does not start at the youngest group', () => {
+  it('names the span from its first age if it does not start at the youngest group', () => {
     expect(klauseln(vier(0))).toEqual({
-      de: ', auch die Hinweise zur Aufsicht von 9 bis 80 Jahre',
-      en: ', including the supervision notes from age 9 to 80',
+      de: ', auch die Hinweise zur Aufsicht für die Altersgruppen von 9 bis 80 Jahren',
+      en: ', including the supervision notes for ages 9 to 80',
+    });
+    expect(klauseln(vier(0, 1))).toEqual({
+      de: ', auch die Hinweise zur Aufsicht für die Altersgruppen von 13 bis 80 Jahren',
+      en: ', including the supervision notes for ages 13 to 80',
     });
     expect(klauseln(vier(0, 3))).toEqual({
-      de: ', auch die Hinweise zur Aufsicht von 9 bis 15 Jahre',
-      en: ', including the supervision notes from age 9 to 15',
+      de: ', auch die Hinweise zur Aufsicht für die Altersgruppen von 9 bis 15 Jahren',
+      en: ', including the supervision notes for ages 9 to 15',
     });
   });
 
@@ -86,30 +92,49 @@ describe('clause on the supervision notes in the box "Vorläufige Werte", fixed 
     expect(aufsichtAnnahmeBereich(vier())).toEqual({ von: 5, bis: 80 });
     expect(aufsichtAnnahmeBereich(vier(0, 1, 2, 3))).toBeNull();
   });
+
+  it('throws if a "verweis" group lies inside the span of the others (allowed only at the edges)', () => {
+    // [1]: between the assumptions 5 to 8 and 13 to 80; [0, 2]: the youngest is allowed, 13 to 15 lies inside 9 to 80.
+    for (const verweise of [[1], [2], [1, 2], [0, 2], [1, 3]]) {
+      for (const [reihenfolge, gruppen] of [
+        ['in order', vier(...verweise)],
+        ['reversed', vier(...verweise).toReversed()],
+      ] as const) {
+        const fall = `verweis at ${verweise.join(' and ')}, ${reihenfolge}`;
+        expect(() => aufsichtAnnahmeBereich(gruppen), `${fall}: range`).toThrow(/verweis/);
+        expect(() => KLAUSEL.de(gruppen), `${fall}: German clause`).toThrow(/verweis/);
+        expect(() => KLAUSEL.en(gruppen), `${fall}: English clause`).toThrow(/verweis/);
+      }
+    }
+  });
 });
 
-/** The parts of the box around the clause, and the clause with the range it names (`bis` alone: from the youngest). */
-const BOX = {
-  de: {
-    anfang: 'Vorläufige Werte: Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter)',
-    ende: '. Sie sind weder durch Quellen belegt',
-    klausel: /^, auch die Hinweise zur Aufsicht(?: (?:bis (?<bis>\d+)|von (?<von>\d+) bis (?<bis2>\d+)) Jahre)?$/,
-  },
-  en: {
-    anfang: 'Provisional values: All values in this calculator are currently my assumptions (placeholders)',
-    ende: '. They are neither supported by sources',
-    klausel: /^, including the supervision notes(?: (?:up to age (?<bis>\d+)|from age (?<von>\d+) to (?<bis2>\d+)))?$/,
-  },
+/** The clause in each language, with the span it names (`bis` alone: from the youngest group). */
+const MUSTER = {
+  de: /^, auch die Hinweise zur Aufsicht(?: für die Altersgruppen (?:bis (?<bis>\d+) Jahre|von (?<von>\d+) bis (?<bis2>\d+) Jahren))?$/,
+  en: /^, including the supervision notes(?: for ages (?:up to (?<bis>\d+)|(?<von>\d+) to (?<bis2>\d+)))?$/,
 } as const;
 
-/** Text of the note boxes (role="note") of the rendered calculator, tags removed and white space collapsed. */
-const hinweisboxen = (html: string) =>
-  [...html.matchAll(/<p\b[^>]*\brole="note"[^>]*>([\s\S]*?)<\/p>/g)].map((m) =>
-    m[1]
+const ENTITAETEN: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+
+/**
+ * The clause elements [data-klausel="aufsicht"] of the rendered calculator: their text (white space collapsed, not
+ * trimmed), whether they sit in a note box (role="note") and whether white space precedes them.
+ */
+function klauselElemente(html: string) {
+  const boxen = [...html.matchAll(/<p\b[^>]*\brole="note"[^>]*>[\s\S]*?<\/p>/g)].map((m) => [
+    m.index,
+    m.index + m[0].length,
+  ]);
+  return [...html.matchAll(/<span\b[^>]*\bdata-klausel="aufsicht"[^>]*>([\s\S]*?)<\/span>/g)].map((m) => ({
+    text: m[1]
       .replace(/<[^>]*>/g, '')
-      .replace(/\s+/g, ' ')
-      .trim(),
-  );
+      .replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => ENTITAETEN[e])
+      .replace(/\s+/g, ' '),
+    inBox: boxen.some(([anfang, ende]) => m.index > anfang && m.index < ende),
+    leerzeichenDavor: /\s$/.test(html.slice(0, m.index)),
+  }));
+}
 
 const gruppeFuer = (alter: number) => ALTERSGRUPPEN.find((g) => alter >= g.von && alter <= g.bis);
 
@@ -140,15 +165,15 @@ describe('box "Vorläufige Werte" of the rendered age calculator, data of src/da
     const alleAnnahmen = ALTERSGRUPPEN.every((g) => g.status === 'annahme');
     const ohneVerweis = MIT_GRUPPE.filter((alter) => gruppeFuer(alter)!.aufsicht_status !== 'verweis');
     for (const sprache of ['de', 'en'] as const) {
-      const { anfang, ende, klausel: muster } = BOX[sprache];
-      const box = hinweisboxen(html[sprache]).filter((t) => t.startsWith(anfang));
-      // The box is shown only while every group is an assumption (anteilAnnahmen "alle").
-      expect(box, `${sprache}: box`).toHaveLength(alleAnnahmen ? 1 : 0);
+      const elemente = klauselElemente(html[sprache]);
+      // The box with the clause is shown only while every group is an assumption (anteilAnnahmen "alle").
+      expect(elemente, `${sprache}: clause elements`).toHaveLength(alleAnnahmen ? 1 : 0);
       if (!alleAnnahmen) continue;
-      const rest = box[0].slice(anfang.length);
-      expect(rest, `${sprache}: text after the clause`).toContain(ende);
-      const klausel = rest.slice(0, rest.indexOf(ende));
-      expect(genannteAlter(klausel, muster), `${sprache}: "${klausel}"`).toEqual(ohneVerweis);
+      const [{ text, inBox, leerzeichenDavor }] = elemente;
+      expect(inBox, `${sprache}: clause inside the note box`).toBe(true);
+      // The clause starts with a comma (or is empty): white space before it would show as "(Platzhalter) , auch …".
+      expect(leerzeichenDavor, `${sprache}: white space before the clause`).toBe(false);
+      expect(genannteAlter(text, MUSTER[sprache]), `${sprache}: "${text}"`).toEqual(ohneVerweis);
     }
   });
 });

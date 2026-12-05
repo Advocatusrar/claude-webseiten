@@ -2,11 +2,11 @@
 // article for parents. Structure only, not the wording (tests/e2e/aufsicht.ts). Its label follows the group of each age
 // in src/data/rechner.json: "Aufsicht (ungeprüfte Annahme)" / "Supervision (unverified assumption)" for a group that is
 // an assumption, plain "Aufsicht" / "Supervision" if its note is a pointer (`aufsicht_status: "verweis"`), while the rod
-// values keep the group's status (badge, provisional sentence). The data file uses only the fields of the interface
-// Altersgruppe (src/lib/rechner.ts, read with the TypeScript parser), and "verweis" only for a note naming an article.
-import { readFileSync } from 'node:fs';
-import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+// values keep the group's status (badge, provisional sentence; "Ohne Angabe" / "Not specified" without status).
+// The interface Altersgruppe (src/lib/rechner.ts) is loose on purpose, so the data file may add any field; but a
+// field named like a supervision field must be exactly "aufsicht" or "aufsicht_status", the latter with a value the
+// interface declares, and "verweis" only for a note naming an article.
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { altersAnzeige, type Altersgruppe, type Status } from '../../src/lib/rechner';
 import { altersAnzeigeEn, aufsichtEn } from '../../src/lib/rechner-en';
 import { veroeffentlichte } from '../e2e/artikelquellen';
@@ -25,11 +25,14 @@ const TITEL = {
   en: { schlicht: 'Supervision', annahme: 'Supervision (unverified assumption)' },
 } as const;
 
-/** The badge of a group's status in each language. */
+/** The badge of a group's status in each language; the key '' is a group without status. */
 const BADGE: Record<'de' | 'en', Record<string, string>> = {
-  de: { annahme: 'Annahme', quelle: 'Quelle', gemessen: 'Eigene Messung' },
-  en: { annahme: 'Assumption', quelle: 'Source', gemessen: 'My own measurement' },
+  de: { annahme: 'Annahme', quelle: 'Quelle', gemessen: 'Eigene Messung', '': 'Ohne Angabe' },
+  en: { annahme: 'Assumption', quelle: 'Source', gemessen: 'My own measurement', '': 'Not specified' },
 };
+
+/** The badge expected for a status (none, null or empty: "Ohne Angabe" / "Not specified"). */
+const badge = (sprache: 'de' | 'en', status: Status | null | undefined) => BADGE[sprache][status ?? ''];
 
 /** The result of the age calculator in each language, as the server render, the script and the announcement use it. */
 const ANZEIGE = { de: altersAnzeige, en: altersAnzeigeEn } as const;
@@ -48,24 +51,11 @@ const BASIS: Altersgruppe = {
 /** The group of an age in the data file, found here rather than by the code under test. */
 const gruppeFuer = (alter: number) => ALTERSGRUPPEN.find((g) => alter >= g.von && alter <= g.bis);
 
-/** The fields and the values of `aufsicht_status` that the interface Altersgruppe in src/lib/rechner.ts declares. */
-function altersgruppeSchnittstelle(): { felder: string[]; aufsichtStatus: string[] } {
-  const quelle = readFileSync(new URL('../../src/lib/rechner.ts', import.meta.url), 'utf8');
-  const datei = ts.createSourceFile('rechner.ts', quelle, ts.ScriptTarget.Latest);
-  const schnittstelle = datei.statements.find(
-    (s): s is ts.InterfaceDeclaration => ts.isInterfaceDeclaration(s) && s.name.text === 'Altersgruppe',
-  );
-  if (!schnittstelle) throw new Error('src/lib/rechner.ts: no interface Altersgruppe');
-  const felder = schnittstelle.members.filter(ts.isPropertySignature);
-  const status = felder.find((f) => f.name.getText(datei) === 'aufsicht_status')?.type;
-  const typen = status && ts.isUnionTypeNode(status) ? status.types : status ? [status] : [];
-  return {
-    felder: felder.map((f) => f.name.getText(datei)),
-    aufsichtStatus: typen.flatMap((t) =>
-      ts.isLiteralTypeNode(t) && ts.isStringLiteral(t.literal) ? [t.literal.text] : [],
-    ),
-  };
-}
+/** The supervision fields of an age group; any other field named like them would be ignored by the code. */
+const AUFSICHT_FELDER = ['aufsicht', 'aufsicht_status'];
+
+/** The values of `aufsicht_status` that the interface Altersgruppe declares (the typecheck keeps the list complete). */
+const AUFSICHT_STATUS = ['verweis'] as const satisfies readonly NonNullable<Altersgruppe['aufsicht_status']>[];
 
 describe('supervision note of the age calculator', () => {
   it('never says "Keine" or "None", neither in a row of the table nor for an age on the slider', () => {
@@ -109,7 +99,7 @@ describe('supervision note of the age calculator', () => {
       expect(en.aufsichtTitel, `${alter} years`).toBe(TITEL.en[art]);
       // The rod values follow the status alone (badge, provisional sentence), whatever aufsicht_status says.
       expect([de.annahme, en.annahme], `${alter}: assumption`).toEqual([annahme, annahme]);
-      expect([de.status, en.status], `${alter}: badge`).toEqual([BADGE.de[g!.status!], BADGE.en[g!.status!]]);
+      expect([de.status, en.status], `${alter}: badge`).toEqual([badge('de', g!.status), badge('en', g!.status)]);
       expect(de.satz, `${alter} Jahre`).toMatch(
         annahme ? /^Vorläufiger Richtwert für .* \(Annahme, nicht belegt\):/ : /^Richtwert für [^(]*:/,
       );
@@ -120,12 +110,13 @@ describe('supervision note of the age calculator', () => {
   });
 
   it('aufsicht_status "verweis" drops the assumption suffix from the label and changes nothing else', () => {
-    // The fixed group BASIS, with and without the field, under each status (independent of the data file).
-    for (const status of ['annahme', 'quelle', 'gemessen'] satisfies Status[]) {
+    // The fixed group BASIS, with and without the field, under each status and without one (not the data file).
+    for (const status of ['annahme', 'quelle', 'gemessen', undefined] satisfies (Status | undefined)[]) {
       for (const sprache of ['de', 'en'] as const) {
         const fall = `${sprache}, status ${status}`;
         const ohne = ANZEIGE[sprache](BASIS.von, [{ ...BASIS, status }]);
         const mit = ANZEIGE[sprache](BASIS.von, [{ ...BASIS, status, aufsicht_status: 'verweis' }]);
+        expect(ohne.status, `${fall}: badge`).toBe(badge(sprache, status));
         expect(ohne.aufsichtTitel, `${fall}, without`).toBe(
           TITEL[sprache][status === 'annahme' ? 'annahme' : 'schlicht'],
         );
@@ -137,21 +128,19 @@ describe('supervision note of the age calculator', () => {
 });
 
 describe('age groups of src/data/rechner.json', () => {
-  const schnittstelle = altersgruppeSchnittstelle();
-
-  it('use only the fields of the interface Altersgruppe (a misspelt "aufsichtstatus" would be ignored)', () => {
-    expect(schnittstelle.felder).toContain('aufsicht_status');
+  it('name supervision fields only "aufsicht" or "aufsicht_status" (the code ignores "aufsichtstatus")', () => {
     for (const [i, g] of ALTERSGRUPPEN.entries()) {
-      const fremd = Object.keys(g).filter((feld) => !schnittstelle.felder.includes(feld));
-      expect(fremd, `group ${i} (${g.von} to ${g.bis}): fields not in the interface`).toEqual([]);
+      const falsch = Object.keys(g).filter((feld) => /^aufsicht/i.test(feld) && !AUFSICHT_FELDER.includes(feld));
+      expect(falsch, `group ${i} (${g.von} to ${g.bis}): misspelt supervision fields`).toEqual([]);
     }
   });
 
   it('give aufsicht_status only a value the interface declares', () => {
-    expect(schnittstelle.aufsichtStatus.length, 'declared values').toBeGreaterThan(0);
+    // Fails the typecheck if the interface declares a value that AUFSICHT_STATUS lacks.
+    expectTypeOf<Exclude<NonNullable<Altersgruppe['aufsicht_status']>, (typeof AUFSICHT_STATUS)[number]>>().toBeNever();
     for (const [i, g] of ALTERSGRUPPEN.entries()) {
       if (!('aufsicht_status' in g)) continue;
-      expect(schnittstelle.aufsichtStatus, `group ${i} (${g.von} to ${g.bis})`).toContain(g.aufsicht_status);
+      expect(AUFSICHT_STATUS, `group ${i} (${g.von} to ${g.bis})`).toContain(g.aufsicht_status);
     }
   });
 
