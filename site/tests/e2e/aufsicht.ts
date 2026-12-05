@@ -3,7 +3,7 @@
 // supervision is needed ("Keine." / "None." until 5 December 2026); from 16 on the note names the article for parents
 // (minors: their parents decide). The tests check that structure, not the wording, which the operator may still change:
 // the article is named by its title up to the colon, read from its front matter, whatever quotation marks surround it.
-// Pure functions only: vitest imports this file as well.
+// No browser APIs: vitest imports this file as well. It reads src/data/rechner.json once at import.
 import { readFileSync } from 'node:fs';
 import type { Altersgruppe, RechnerDaten } from '../../src/lib/rechner';
 import { quellartikel, type Quellartikel } from './artikelquellen';
@@ -34,7 +34,11 @@ const ELTERNARTIKEL = 'feuerstahl-mit-kindern';
 
 /** The article for parents in a language (the English one translates the German one), drafts included. */
 export const elternartikel = (sprache: Sprache): Quellartikel | undefined =>
-  quellartikel(sprache).find((a) => (sprache === 'de' ? a.id === ELTERNARTIKEL : a.daten.original === ELTERNARTIKEL));
+  quellartikel(sprache).find((a) =>
+    sprache === 'de'
+      ? a.id === ELTERNARTIKEL
+      : typeof a.daten.original === 'string' && a.daten.original.trim() === ELTERNARTIKEL,
+  );
 
 /** The name under which the note cites an article: its title up to the colon ("Feuerstahl mit Kindern"). */
 export const artikelName = (a: Quellartikel): string => String(a.daten.title).split(':')[0].trim();

@@ -9,8 +9,9 @@ import { NUR_MOBIL_HELL } from './projekte';
 const AUFSICHT_SPALTE: Record<Sprache, string> = { de: 'Aufsicht', en: 'Supervision' };
 
 /**
- * No row of the age table says "Keine" / "None"; every row reaching age 16 names the article for parents. The table is
- * rendered on the server and no script changes its cells, so the texts are read once after the rows are there.
+ * Every row of the age table has a supervision note and none says "Keine" / "None"; every row reaching age 16 names the
+ * article for parents. The table is rendered on the server and no script changes its cells, so the texts are read once
+ * after the rows are there.
  */
 async function pruefeAufsichtTabelle(rechner: Locator, sprache: Sprache) {
   const zellen = rechner.locator(`tbody td[data-label="${AUFSICHT_SPALTE[sprache]}"]`);
@@ -18,6 +19,7 @@ async function pruefeAufsichtTabelle(rechner: Locator, sprache: Sprache) {
   const texte = await zellen.allTextContents();
   for (const [i, g] of ALTERSGRUPPEN.entries()) {
     const zeile = `${sprache}, ${g.von} to ${g.bis}`;
+    expect(texte[i].trim(), `${zeile}: empty`).not.toBe('');
     expect(texte[i], zeile).not.toMatch(KEINE_AUFSICHT);
     if (g.bis >= AB_ALTER_ELTERNARTIKEL) expect(texte[i], zeile).toContain(elternartikelName(sprache));
   }
@@ -67,7 +69,12 @@ test.describe('English comparison calculators', { tag: NUR_MOBIL_HELL }, () => {
     await expect(age.locator('tr.aktiv')).toHaveCount(1);
     await expect(age.locator('[data-feld="aufsicht"]')).toContainText(elternartikelName('en'));
     await expect(age.locator('[data-feld="aufsicht"]')).not.toHaveText(KEINE_AUFSICHT);
-    await expect(age.locator('[data-ansage]')).toContainText('80 years');
+    // From 16 on the note is a pointer: the label loses "(unverified assumption)", the sentence keeps it (the script
+    // updates both, the announcement repeats them).
+    await expect(age.locator('[data-feld="aufsicht-titel"]')).toHaveText('Supervision');
+    await expect(age.locator('[data-ansage]')).toHaveText(
+      /^Provisional guide value for 80 years \(unverified assumption\): .* Supervision: \S/,
+    );
   });
 
   test.describe('without JavaScript', () => {
