@@ -1,9 +1,30 @@
-// English calculators share the numerical model with German and remain usable without JavaScript.
-import { expect, test } from '@playwright/test';
+// English calculators share the numerical model with German and remain usable without JavaScript. The age tables of
+// both languages never say "Keine" / "None" for supervision and name the article for parents from 16 on.
+import { expect, test, type Locator } from '@playwright/test';
+import { AB_ALTER_ELTERNARTIKEL, ALTERSGRUPPEN, elternartikelName, KEINE_AUFSICHT } from './aufsicht';
+import type { Sprache } from './hilfen';
 import { NUR_MOBIL_HELL } from './projekte';
 
+/** Header of the supervision column of the table "Alle Altersgruppen" ("All age groups"), as data-label of its cells. */
+const AUFSICHT_SPALTE: Record<Sprache, string> = { de: 'Aufsicht', en: 'Supervision' };
+
+/**
+ * No row of the age table says "Keine" / "None"; every row reaching age 16 names the article for parents. The table is
+ * rendered on the server and no script changes its cells, so the texts are read once after the rows are there.
+ */
+async function pruefeAufsichtTabelle(rechner: Locator, sprache: Sprache) {
+  const zellen = rechner.locator(`tbody td[data-label="${AUFSICHT_SPALTE[sprache]}"]`);
+  await expect(zellen).toHaveCount(ALTERSGRUPPEN.length);
+  const texte = await zellen.allTextContents();
+  for (const [i, g] of ALTERSGRUPPEN.entries()) {
+    const zeile = `${sprache}, ${g.von} to ${g.bis}`;
+    expect(texte[i], zeile).not.toMatch(KEINE_AUFSICHT);
+    if (g.bis >= AB_ALTER_ELTERNARTIKEL) expect(texte[i], zeile).toContain(elternartikelName(sprache));
+  }
+}
+
 test.describe('English comparison calculators', { tag: NUR_MOBIL_HELL }, () => {
-  test('matches German numerical results for the same input and explains invalid input', async ({ browser }) => {
+  test('matches German numerical results and supervision notes and explains invalid input', async ({ browser }) => {
     const context = await browser.newContext();
     const de = await context.newPage();
     const en = await context.newPage();
@@ -26,6 +47,8 @@ test.describe('English comparison calculators', { tag: NUR_MOBIL_HELL }, () => {
     await expect(e.locator('#ld-durchmesser_mm-zahl')).toHaveAttribute('aria-invalid', 'true');
     await expect(e.locator('[data-hinweis="durchmesser_mm"]')).toContainText('Outside the range');
     await expect(e).not.toContainText(/NaN|undefined|Infinity/);
+    await pruefeAufsichtTabelle(de.locator('[data-rechner="alter"]'), 'de');
+    await pruefeAufsichtTabelle(en.locator('[data-rechner="alter"]'), 'en');
     await context.close();
   });
 
@@ -42,7 +65,8 @@ test.describe('English comparison calculators', { tag: NUR_MOBIL_HELL }, () => {
     await page.keyboard.press('End');
     await expect(slider).toHaveAttribute('aria-valuetext', '80 years');
     await expect(age.locator('tr.aktiv')).toHaveCount(1);
-    await expect(age.locator('[data-feld="aufsicht"]')).toHaveText('None.');
+    await expect(age.locator('[data-feld="aufsicht"]')).toContainText(elternartikelName('en'));
+    await expect(age.locator('[data-feld="aufsicht"]')).not.toHaveText(KEINE_AUFSICHT);
     await expect(age.locator('[data-ansage]')).toContainText('80 years');
   });
 
