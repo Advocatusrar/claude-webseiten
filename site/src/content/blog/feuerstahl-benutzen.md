@@ -55,7 +55,7 @@ Folgende Punkte haben sich bei meinen bisherigen Messungen und bei der Benutzung
 - Es gibt härtere und weichere Mischmetallstäbe.
 - Auf den Mischmetallstäben ist eine schwarze Schicht. Diese muss mit dem Striker erst entfernt werden. Dies lässt sich auch vielen Produktbeschreibungen entnehmen.
 - Die nutzbare Stablänge ist entscheidend. Da die meisten Ferroceriumstäbe ohne extra Griff produziert werden, geht schon ein Teil der Gesamtlänge als Griff verloren.
-- Je geringer die Handkraft, desto länger sollte der Feuerstahl sein. Das gilt auch für Kinder; was Eltern dabei beachten sollten, steht im Artikel [Feuerstahl mit Kindern: Worauf Eltern achten sollten](../feuerstahl-mit-kindern/).
+- Je geringer die Handkraft, desto länger sollte der Feuerstahl sein. Was Eltern bei Kindern beachten sollten, steht im Artikel [Feuerstahl mit Kindern: Worauf Eltern achten sollten](../feuerstahl-mit-kindern/).
 - Für Anfänger und Kinder ist es umso leichter, je länger der Feuerstab ist. Dazu gibt es noch weitere ausführliche Tests und Beschreibungen in weiteren Artikeln.
 - Zu den meisten Feuerstählen gibt es einen Striker. Von diesem hängt der Erfolg bei der Funkenerzeugung maßgeblich ab.
 
