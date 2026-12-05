@@ -11,7 +11,8 @@ import Ueberschriften from '../components/Ueberschriften.astro';
 import { Content as Testmethodik } from '../texte/testmethodik.md';
 import { SITE } from '../site';
 import { EIGNUNG, KATEGORIEN } from '../lib/labels';
-import { absoluteUrl, pfade } from '../lib/url';
+import { alleArtikel } from '../lib/blog';
+import { absoluteUrl, pfade, url } from '../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { datumIso, zahlFlexibel } from '../lib/format';
 import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
@@ -21,6 +22,9 @@ type Produkt = CollectionEntry<'produkte'>;
 
 const produkte = (await getCollection('produkte')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'de'));
 const getestet = produkte.filter((p) => p.data.eigenerTest);
+// The measurements of eleven strikers are in this article (table "Kanten und Griff an elf Strikern"); the link
+// exists only while the article is published.
+const strikerArtikel = (await alleArtikel()).find((a) => a.id === 'striker-worauf-achten');
 const alterAnnahmen = anteilAnnahmen((rechnerDaten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
 
 const krumen: Krume[] = [
@@ -97,6 +101,17 @@ const jsonLd = [
           Ich teste Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
           und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was aus
           meinen eigenen Messungen stammt.
+        </p>
+        <p>
+          Meine Messungen an elf Strikern stehen im Artikel{' '}
+          {strikerArtikel ? (
+            <>
+              „<a href={url(pfade.artikel(strikerArtikel.id))}>{strikerArtikel.data.title}</a>“
+            </>
+          ) : (
+            'über Striker'
+          )}
+          . Zündtests folgen.
         </p>
       </div>
       <Foto

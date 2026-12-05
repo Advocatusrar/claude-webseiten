@@ -41,8 +41,13 @@ const artikelFelder = {
   autor: z.string().default(SITE.betreiber.name),
   themen: z.array(themen).min(1),
   zielgruppen: z.array(zielgruppen).min(1),
-  // true only if the article contains results from our own hands-on tests.
+  // true only if the article contains results from our own hands-on tests (ignition tests). The page
+  // then says "Mit eigenen Testergebnissen" / "With my own test results".
   testbasiert: z.boolean().default(false),
+  // true only if the article contains the operator's own measurements (dimensions, weights, edges) but no
+  // ignition tests. The page then says "Mit eigenen Messungen" / "With my own measurements", never "test
+  // results". If `testbasiert` is true as well, the test label wins (src/lib/artikelart.ts).
+  messungen: z.boolean().default(false),
   quellen: z.array(quelle).min(1),
   faq: z.array(z.object({ frage: z.string(), antwort: z.string() })).default([]),
   // Title image above the text, also the preview image (og:image) and BlogPosting.image.

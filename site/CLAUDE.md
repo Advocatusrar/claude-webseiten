@@ -22,7 +22,10 @@ Abschnitt „Englische Fassung“.
 - **`stand` bei jeder inhaltlichen Änderung aktualisieren** (Datum, an dem die
   Fakten zuletzt geprüft wurden). Bei Überarbeitung nach Veröffentlichung zusätzlich
   `updatedDate` setzen. Reine Tippfehler-Korrekturen ändern `stand` nicht.
-- `testbasiert: true` nur, wenn der Artikel Ergebnisse aus eigenen Tests enthält.
+- `testbasiert: true` nur, wenn der Artikel Ergebnisse aus eigenen Tests (Zündtests) enthält. Enthält er nur
+  eigene Messungen (Maße, Gewichte, Kanten), aber keine Zündtests, steht `messungen: true` (Kennzeichnung „Mit
+  eigenen Messungen“ / „With my own measurements“). Beide Felder stehen im Frontmatter, `testbasiert` hat Vorrang
+  (`src/lib/artikelart.ts`). „Testergebnisse“ kennzeichnet nie Inhalt ohne Zündtests.
 - **Texte vom Betreiber.** Ein Kommentar `# TEXT VOM BETREIBER (freigegeben am JJJJ-MM-TT)`
   im Frontmatter kennzeichnet einen Artikel, dessen Text vom Betreiber stammt. Erfahrungsaussagen
   in der Ich-Form (Kurse, praktische Tests, Beobachtungen) gelten dort als vom Betreiber belegt:
@@ -174,7 +177,7 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
 2. `original:` auf den Slug des deutschen Artikels setzen (Dateiname in `src/content/blog/` ohne `.md`).
 3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`. `pubDate` ist das
    Veröffentlichungsdatum der englischen Fassung (nicht das des Originals, nicht nach heute). Unverändert
-   bleiben `stand` und `updatedDate` (aus dem Original), `autor`, `testbasiert`, `themen` und `zielgruppen`
+   bleiben `stand` und `updatedDate` (aus dem Original), `autor`, `testbasiert`, `messungen`, `themen` und `zielgruppen`
    (die deutschen IDs; die englischen Namen kommen aus `src/lib/labels.ts`), `quellen` (URL und Abrufdatum wie im Original) und `titelbild.bild`.
    **Quellentitel bleiben, wie das Original sie schreibt** (auch ein deutscher Titel wird nicht übersetzt). Die
    Klammerzusätze der Website an Quellentiteln („(Herstellerseite)“, „(Spiegelkopie)“, „(Synonymgruppe mit …)“) sind
@@ -225,7 +228,7 @@ Titel. Details und Beispiel unter „Englischen Artikel anlegen“, Schritt 3.
 
 Optional: `updatedDate`, `autor` (Standard „Andreas Bauer“, kommt aus
 `SITE.betreiber.name` in `src/site.ts`; in den strukturierten Daten steht der Autor
-immer als Person), `testbasiert` (Standard `false`), `faq`
+immer als Person), `testbasiert` und `messungen` (Standard je `false`), `faq`
 (Liste aus `frage`/`antwort`), `titelbild` (`bild`, `alt`, optional `quelle` und
 `quelle_url`; Foto in `src/assets/bilder/`, Ablauf im Skill `neuer-blogartikel`), `draft`
 (`true` = wird nicht veröffentlicht; mit `npm run dev` als „Entwurf“ ansehbar).
