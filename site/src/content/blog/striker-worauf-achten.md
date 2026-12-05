@@ -38,7 +38,7 @@ Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wicht
 Was ist also wichtiger, der Striker oder der [Ferrocerium-Stab](../feuerstahl-worauf-achten/)? Nach meinen Erfahrungen aus den Kursen und [meinen Vergleichen](../../vergleichstest/) verschiedener Feuerstahlsets achte ich zuerst auf den Striker. Mit einem passenden Schaber spielt die Wahl des Mischmetallstabs für die Funkenbildung meist eine geringere Rolle. Beim Sharpal 129N habe ich allerdings gemerkt, dass seine harte Kante nicht mit jedem Stab gleich gut funktioniert.
 
 ![Drei Striker liegen auf einer Baumscheibe. Oben liegt einer mit schwarzem Griff und der Aufschrift „The Bear Essentials“, darunter einer mit grauem Griff und der Aufschrift „wildo“. Unten liegt einer mit schwarzem Griff, daneben eine orangefarbene Kappe.](../../assets/bilder/striker-favoriten.jpg)
-*Meine drei Favoriten unter den Strikern*
+*Drei meiner Striker: Wildo, Sharpal 129N und der Tungsten Striker von The Bear Essentials*
 
 ## Worauf solltest du bei der Auswahl deines Strikers achten?
 
