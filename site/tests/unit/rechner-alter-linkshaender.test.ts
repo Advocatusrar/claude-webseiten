@@ -1,16 +1,21 @@
-// The note for left-handed people in the English age calculator (RechnerAlter.astro with sprache="en", text in
-// RechnerAlterEn.astro), since 219533e. RechnerAlter picks the German article for left-handers (the newest published
-// one with the topic striker, otherwise the newest) and the English calculator says, after "For left-handed people: The
-// rod size guide values do not distinguish between handedness.":
+// The note for left-handed people in the age calculator (RechnerAlter.astro; with sprache="en", text in
+// RechnerAlterEn.astro), English since 219533e. RechnerAlter picks the German article for left-handers (the newest
+// published one with the topic striker, otherwise the newest) and the English calculator says, after "For left-handed
+// people: The rod size guide values do not distinguish between handedness.":
 // - with a published English counterpart of that article (src/lib/artikelpaare.ts): "What matters for the striker and
 //   the handle is covered in the article ‘<English title>’.", the title a link to the English article page;
 // - without one (no translation, or a draft): "The English article for left-handed people is not yet available.";
 // - without a published German article for left-handers: "I have not yet published an article for left-handed people."
-// In no case does the note link a German page. The real articles come from their source files (sammlungen.ts; vitest
-// cannot read Astro's data store, see there), the three cases from synthetic collections, so each is checked whatever
-// the real articles are. Pairs are read from the files (tests/e2e/artikelquellen.ts), not from artikelpaare.ts, which
-// is under test here as well. The note's visibility (shown only for "Left") is checked in the browser
-// (tests/e2e/rechner-zustaende.ts).
+// In no case does the English note link a German page. The German calculator says, after "Für Linkshänder: Die
+// Richtwerte zur Stabgröße unterscheiden nicht nach Händigkeit.", either "Worauf es bei Striker und Griff ankommt,
+// steht im Artikel „<title>“." with the title a link, or "Einen Artikel für Linkshänder habe ich noch nicht
+// veröffentlicht."
+// Each note is compared whole, so the single space between its two sentences is checked as well (Astro drops the white
+// space between a sentence at the end of a line and a following {...} expression unless the component writes {' '}).
+// The real articles come from their source files (sammlungen.ts; vitest cannot read Astro's data store, see there), the
+// three cases from synthetic collections, so each is checked whatever the real articles are. Pairs are read from the
+// files (tests/e2e/artikelquellen.ts), not from artikelpaare.ts, which is under test here as well. The note's
+// visibility (shown only for "Left") is checked in the browser (tests/e2e/rechner-zustaende.ts).
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import RechnerAlter from '../../src/components/RechnerAlter.astro';
@@ -73,11 +78,17 @@ function eintrag<S extends 'blog' | 'blog-en'>(
   } as unknown as S extends 'blog' ? Artikel : ArtikelEn;
 }
 
-/** The first sentence of the note, the same in every case, and the second one of each case. */
-const ANFANG = 'For left-handed people: The rod size guide values do not distinguish between handedness.';
+/** The whole note: its first sentence, the same in every case, a single space, the second sentence of the case. */
+const HINWEIS = {
+  de: (satz: string) => `Für Linkshänder: Die Richtwerte zur Stabgröße unterscheiden nicht nach Händigkeit. ${satz}`,
+  en: (satz: string) =>
+    `For left-handed people: The rod size guide values do not distinguish between handedness. ${satz}`,
+};
 const MIT_LINK = (titel: string) => `What matters for the striker and the handle is covered in the article ‘${titel}’.`;
 const NICHT_UEBERSETZT = 'The English article for left-handed people is not yet available.';
 const KEIN_ARTIKEL = 'I have not yet published an article for left-handed people.';
+const MIT_LINK_DE = (titel: string) => `Worauf es bei Striker und Griff ankommt, steht im Artikel „${titel}“.`;
+const KEIN_ARTIKEL_DE = 'Einen Artikel für Linkshänder habe ich noch nicht veröffentlicht.';
 
 /** The text of an HTML fragment: tags removed, character references decoded, white space collapsed. */
 const text = (fragment: string) =>
@@ -98,11 +109,8 @@ async function rendern(sprache: 'de' | 'en') {
   const html = await container.renderToString(RechnerAlter, { props: { sprache } });
   const hinweise = [...html.matchAll(/<p\b[^>]*\bdata-linkshaender-hinweis\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
   expect(hinweise, `${sprache}: one note for left-handed people`).toHaveLength(1);
-  const hinweis = text(hinweise[0]);
-  if (sprache === 'en') expect(hinweis.startsWith(ANFANG), hinweis).toBe(true);
   return {
-    /** The note after its first sentence (in English), white space at the start removed. */
-    hinweis: sprache === 'en' ? hinweis.slice(ANFANG.length).trim() : hinweis,
+    hinweis: text(hinweise[0]),
     links: tags(hinweise[0], 'a').map((a) => a.href),
     intern: tags(html, 'a')
       .map((a) => a.href)
@@ -152,7 +160,7 @@ const STRIKER_EN = uebersetzung(STRIKER_DE, 'strikers-for-left-handers', 'Strike
 const NEUER_EN = uebersetzung(NEUER_DE, 'ferro-rods-for-left-handers', 'Ferro rods for left-handed people');
 const ANDERER_EN = uebersetzung(ANDERER_DE, 'ferro-rods-outdoors', 'Ferro rods outdoors');
 
-describe('note for left-handed people in the English age calculator', () => {
+describe('note for left-handed people in the age calculator', () => {
   it('real articles: links the English counterpart of the article the German calculator links', async () => {
     const de = await rendern('de');
     expect(de.links, 'German calculator: one link to a German article').toHaveLength(1);
@@ -163,17 +171,19 @@ describe('note for left-handed people in the English age calculator', () => {
     expect(typeof titel, `title of ${paar!.en}`).toBe('string');
     const en = await englisch();
     expect(en.links).toEqual([url(paar!.en)]);
-    expect(en.hinweis).toBe(MIT_LINK(titel as string));
+    expect(en.hinweis).toBe(HINWEIS.en(MIT_LINK(titel as string)));
   });
 
   it('with an English counterpart: links it, for the article the German calculator links (topic striker first)', async () => {
     // the newest German article for left-handers has no striker topic; English ids and titles differ from the German ones
     sammlung.blog = [NEUER_DE, STRIKER_DE, ANDERER_DE];
     sammlung['blog-en'] = [ANDERER_EN, NEUER_EN, STRIKER_EN];
-    expect((await rendern('de')).links).toEqual([url('blog/striker-fuer-linke/')]);
+    const de = await rendern('de');
+    expect(de.links).toEqual([url('blog/striker-fuer-linke/')]);
+    expect(de.hinweis).toBe(HINWEIS.de(MIT_LINK_DE('Striker für Linkshänder')));
     const en = await englisch();
     expect(en.links).toEqual([url('en/blog/strikers-for-left-handers/')]);
-    expect(en.hinweis).toBe(MIT_LINK('Strikers & handles for left-handed people'));
+    expect(en.hinweis).toBe(HINWEIS.en(MIT_LINK('Strikers & handles for left-handed people')));
   });
 
   it('without an English counterpart (none, a draft, or only translations of other articles): "not yet available", no link', async () => {
@@ -189,15 +199,18 @@ describe('note for left-handed people in the English age calculator', () => {
       sammlung['blog-en'] = en;
       const ergebnis = await englisch();
       expect(ergebnis.links, fall).toEqual([]);
-      expect(ergebnis.hinweis, fall).toBe(NICHT_UEBERSETZT);
+      expect(ergebnis.hinweis, fall).toBe(HINWEIS.en(NICHT_UEBERSETZT));
     }
   });
 
   it('without a published German article for left-handed people (a draft only): "not yet published", no link', async () => {
     sammlung.blog = [{ ...STRIKER_DE, data: { ...STRIKER_DE.data, draft: true } }, ANDERER_DE];
     sammlung['blog-en'] = [ANDERER_EN];
+    const de = await rendern('de');
+    expect(de.links).toEqual([]);
+    expect(de.hinweis).toBe(HINWEIS.de(KEIN_ARTIKEL_DE));
     const en = await englisch();
     expect(en.links).toEqual([]);
-    expect(en.hinweis).toBe(KEIN_ARTIKEL);
+    expect(en.hinweis).toBe(HINWEIS.en(KEIN_ARTIKEL));
   });
 });
