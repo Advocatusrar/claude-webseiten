@@ -32,15 +32,15 @@ const groupText = (g: (typeof gruppen)[number]) =>
   </p>
   {annahmen === 'alle' && (
     <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong> All values in this calculator are currently my assumptions (placeholders),
-      including the supervision notes. They are neither supported by sources nor checked against my own experience and
-      are not recommendations. I will replace them with my own experience.
+      <strong>Provisional values:</strong> All values in this calculator are currently my assumptions (placeholders).
+      They are neither backed by sources nor checked against values from my own experience, and they are not a
+      recommendation. I will replace them with values from my own experience.
     </p>
   )}
   {annahmen === 'einige' && (
     <p class="box box-hinweis" role="note">
       <strong>Provisional values:</strong> Some age groups still rest on my assumptions (placeholders). They are marked
-      ‘Assumption’ in the table below and will be replaced with my own experience.
+      ‘Assumption’ in the table below and will be replaced with values from my own experience.
     </p>
   )}
   <div class="rechner-raster">
@@ -140,9 +140,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
     <table>
       <caption id="alt-tabelle-caption">
         <span class="caption-text">
-          {annahmen === 'keine'
-            ? 'Guide values for rod size and supervision by age'
-            : 'Provisional guide values (assumptions) for rod size and supervision by age'}
+          {annahmen === 'keine' ? 'Guide values for rod size and supervision by age' : 'New guide values for rod sizes'}
           {d.stand && (
             <>
               , last checked: <Datum datum={d.stand} />

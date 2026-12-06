@@ -275,6 +275,11 @@ Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer
 eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
 
+Optional je Altersgruppe: `aufsicht_status: "verweis"`. Ist der Aufsichtstext ein Verweis (kein
+Richtwert), heißt die Zeile nur „Aufsicht“ („Supervision“) statt „Aufsicht (ungeprüfte Annahme)“,
+auch wenn die Gruppe `status: "annahme"` hat. Stablänge und Durchmesser behalten ihren Status,
+Badge und vorläufigen Satz. Ohne das Feld gilt: Annahme-Gruppe, Annahme-Beschriftung.
+
 ## Werbung und Affiliate-Links
 
 Zurzeit gibt es **keine Werbung und keine Affiliate-Links**. Das ändert sich nur nach

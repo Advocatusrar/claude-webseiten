@@ -47,9 +47,9 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
     </p>
     {annahmen === 'alle' && (
       <p class="box box-hinweis" role="note">
-        <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter), auch
-        die Hinweise zur Aufsicht. Sie sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und
-        keine Empfehlung. Ich ersetze sie durch eigene Erfahrungswerte.
+        <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter). Sie
+        sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und keine Empfehlung. Ich ersetze sie
+        durch eigene Erfahrungswerte.
       </p>
     )}
     {annahmen === 'einige' && (
@@ -163,9 +163,7 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
       <table class:list={[{ 'tabelle-breit': mitBegruendung || mitHandmassen }]}>
         <caption id="alt-tabelle-caption">
           <span class="caption-text">
-            {annahmen === 'keine'
-              ? 'Richtwerte zu Stabgröße und Aufsicht nach Alter'
-              : 'Vorläufige Richtwerte (Annahmen) zu Stabgröße und Aufsicht nach Alter'}
+            {annahmen === 'keine' ? 'Richtwerte zu Stabgröße und Aufsicht nach Alter' : 'Neue Richtwerte zu Stabgrößen'}
             {d.stand && (
               <>
                 , Stand: <Datum datum={d.stand} />

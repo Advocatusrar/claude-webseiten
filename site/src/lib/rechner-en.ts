@@ -70,7 +70,11 @@ export function aufsichtEn(value: string | undefined): string {
   if (!value) return 'not specified';
   if (value === 'Nur mit einem Erwachsenen, der direkt daneben sitzt.')
     return 'Only with an adult sitting directly beside them.';
-  if (value === 'Keine.') return 'None.';
+  if (
+    value ===
+    'Bei Minderjährigen entscheiden die Eltern über die Aufsicht, mehr dazu im Artikel „Feuerstahl mit Kindern“.'
+  )
+    return 'For minors, their parents decide on supervision. More on this in the article ‘Ferro rods with children’.';
   throw new Error('Missing English translation for supervision text');
 }
 
@@ -101,7 +105,8 @@ export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
     laenge,
     durchmesser,
     aufsicht: aufsichtEn(group.aufsicht),
-    aufsichtTitel: annahme ? 'Supervision (unverified assumption)' : 'Supervision',
+    aufsichtTitel:
+      annahme && group.aufsicht_status !== 'verweis' ? 'Supervision (unverified assumption)' : 'Supervision',
     begruendung: '',
     handmasse: '',
     status: group.status ? (status[group.status] ?? group.status) : 'Not specified',
