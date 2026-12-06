@@ -1,6 +1,6 @@
 ## Was ich teste
 
-Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst, nach dem Protokoll in diesem Abschnitt. Solange ich ein Produkt nicht getestet habe, steht in der Tabelle „Noch nicht getestet“.
+Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst, nach dem Protokoll auf dieser Seite. Solange ich ein Produkt nicht getestet habe, steht in der Produkttabelle im [Vergleichstest](../vergleichstest/) „Noch nicht getestet“.
 
 - **Feuerstahl:** der Stab mit Griff. Ich messe Maße, Gewicht und Abtrag und mache die Zündtests mit meinem Referenz-Striker.
 - **Striker:** Ich messe Maße und Gewicht und mache die Zündtests an meinem Referenz-Stab. Der Abtrag am Referenz-Stab zeigt, wie viel Material ein Striker abschabt.
@@ -26,7 +26,7 @@ Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referen
 | Kindereignung | Griffdicke, Kanten und Grate, Arbeitsweg | Ja, Eingeschränkt, Nein |
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
 
-In der Spalte „Eigene Messwerte“ stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
+In der Spalte „Eigene Messwerte“ der Produkttabelle stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
 
 ## Bedingungen und Ablauf
 
@@ -113,7 +113,7 @@ Vier Eigenschaften bewerte ich mit ganzen Stufen von 1 bis 5. Die 5 ist die best
 
 ## Eignung für Linkshänder
 
-Für Linkshänder gibt es kein eigenes Messfeld. Das Ergebnis steht in der Spalte „Linkshänder“ als „Ja“, „Eingeschränkt“ oder „Nein“, die Begründung halte ich im Protokoll fest.
+Für Linkshänder gibt es kein eigenes Messfeld. Das Ergebnis steht in der Spalte „Linkshänder“ der Produkttabelle als „Ja“, „Eingeschränkt“ oder „Nein“, die Begründung halte ich im Protokoll fest.
 
 **Festlegung:** fünf trockene Zünddurchgänge mit vertauschten Händen, also mit dem Striker in der Hand, die sonst den Stab hält. Wenn möglich, testet eine linkshändige Person. Ich prüfe:
 
@@ -130,7 +130,7 @@ Bewertung:
 
 ## Eignung für Kinder
 
-Die Spalte „Kinderfreundlich“ fülle ich nach diesen Kriterien. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
+Die Spalte „Kinderfreundlich“ der Produkttabelle fülle ich nach diesen Kriterien. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
 
 - **Griffdicke:** mit dem Messschieber dort, wo die Hand greift, an Stab und Striker. Der Wert in Millimetern steht im Protokoll.
 - **Kanten und Grate:** Sichtprüfung und Abtasten mit der Fingerkuppe, an Griff, Ösen, Clips und am Striker abseits der Arbeitskante.

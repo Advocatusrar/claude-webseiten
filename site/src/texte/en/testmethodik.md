@@ -1,6 +1,6 @@
 ## What I test
 
-I test ferro rods, strikers, tethers and sets myself, following the procedure in this section. Until I have tested a product, the table says ‘Not tested yet’.
+I test ferro rods, strikers, tethers and sets myself, following the procedure on this page. Until I have tested a product, the product table in the [comparison](../comparison/) says ‘Not tested yet’.
 
 - **Ferro rod:** the rod with its handle. I measure its dimensions, weight and material removed, and carry out the ignition tests with my reference striker.
 - **Striker:** I measure its dimensions and weight and carry out the ignition tests on my reference rod. The material removed from the reference rod shows how much material a striker scrapes off.
@@ -26,7 +26,7 @@ To make results comparable, I use the same reference striker for all rods and th
 | Suitability for children | Handle thickness, edges and burrs, striking path | Yes, Limited, No |
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 
-Only values from these measurements appear in the ‘My own measurements’ column. Manufacturer specifications are listed separately alongside them.
+Only values from these measurements appear in the ‘My own measurements’ column of the product table. Manufacturer specifications are listed separately alongside them.
 
 ## Conditions and procedure
 
@@ -113,7 +113,7 @@ I rate four properties using whole-number levels from 1 to 5. Level 5 is the bes
 
 ## Suitability for left-handed use
 
-There is no separate measurement field for left-handed use. The result appears in the ‘Left-handed use’ column as ‘Yes’, ‘Limited’ or ‘No’; I record the reasoning in the test record.
+There is no separate measurement field for left-handed use. The result appears in the ‘Left-handed use’ column of the product table as ‘Yes’, ‘Limited’ or ‘No’; I record the reasoning in the test record.
 
 **Specification:** five dry ignition rounds with hands swapped, with the striker in the hand that normally holds the rod. Where possible, a left-handed person tests it. I check:
 
@@ -130,7 +130,7 @@ Rating:
 
 ## Suitability for children
 
-I fill in the ‘Child-friendly’ column using these criteria. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
+I fill in the ‘Child-friendly’ column of the product table using these criteria. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
 
 - **Handle thickness:** measured with callipers where the hand grips the rod and striker. The value in millimetres is in the test record.
 - **Edges and burrs:** visual inspection and feeling with a fingertip, on handles, eyelets, clips and the striker away from its working edge.
