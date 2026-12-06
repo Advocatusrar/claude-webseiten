@@ -5,7 +5,7 @@ Pexels-Lizenz verlangt keine Namensnennung. Diese Liste hält fest, woher jedes 
 wo es eingebaut ist. Jedes neue Bild kommt hier dazu (Skill `neuer-blogartikel`, Abschnitt
 Titelbild).
 
-Stand: 5. Dezember 2026
+Stand: 6. Dezember 2026
 
 ## Fotos
 
@@ -25,7 +25,7 @@ Tabelle: Fotos auf der Website
 | `bilder/feuer-vor-tarp.jpg` (IMG_1070)    | Feuer aus Ästen und Holzscheiten auf Waldboden                                                                    | Pexels, Pexels-Lizenz; Einzellinks liegen nicht vor | Zielgruppenseiten Bushcraft und Survival (`/blog/zielgruppe/bushcraft/`, `/blog/zielgruppe/survival/`)                                                                                                                       |
 | `bilder/kaminfeuer.jpg` (IMG_1072)        | Holzscheite brennen auf einem Bett aus Asche                                                                      | Pexels, Pexels-Lizenz; Einzellinks liegen nicht vor | Zielgruppenseite Selbstversorger (`/blog/zielgruppe/selbstversorger/`)                                                                                                                                                       |
 | `bilder/modelle-uebersicht.jpg`           | Gut zwanzig Feuerstähle und Striker nebeneinander auf einem verwitterten Holzbrett, darunter Brennholz und Laub   | eigenes Foto, Andreas Bauer, Dezember 2026          | Startseite (`/`, Abschnitt „Was dich hier erwartet“) und `/en/` („What to expect here“); Seite Vergleichstest (`/vergleichstest/`) und `/en/comparison/`, oben im Abschnitt „Produkte im Vergleich“ („Products compared“)    |
-| `bilder/striker-favoriten.jpg`            | Drei Striker auf einer Baumscheibe (The Bear Essentials, wildo, schwarzer Griff mit orangefarbener Kappe daneben) | eigenes Foto, Andreas Bauer, Dezember 2026          | Artikel `striker-worauf-achten`, nach der Einleitung, mit der Bildunterschrift „Drei meiner Striker: Wildo, Sharpal 129N und der Tungsten Striker von The Bear Essentials“                                                       |
+| `bilder/striker-favoriten.jpg`            | Drei Striker auf einer Baumscheibe (The Bear Essentials, wildo, schwarzer Griff mit orangefarbener Kappe daneben) | eigenes Foto, Andreas Bauer, Dezember 2026          | Artikel `striker-worauf-achten`, nach der Einleitung, mit der Bildunterschrift „Drei meiner Striker: Wildo, Sharpal 129N und der Tungsten Striker von The Bear Essentials“; englische Fassung im Artikel `buying-a-striker` (Bildunterschrift „Three of my strikers: Wildo, Sharpal 129N and the Tungsten Striker from The Bear Essentials“)                                                       |
 
 Zuschnitte (Ausschnitt aus dem Original in Pixeln, links/oben/Breite/Höhe, dann Zielgröße):
 
@@ -59,3 +59,5 @@ Tabelle: Logo und Grafiken
 | `site/public/logo.png` (512 × 512)             | Logo, quadratisch, transparent                            | aus `logo-hell.svg` gerendert                                                                                                                        | `logo` der `Organization` in den strukturierten Daten                                               |
 | `site/src/assets/bilder/striker-kanten.svg`    | Balkendiagramm: scharfe Kanten je Striker, Länge je Kante | eigene Grafik, erstellt aus den Messdaten des Betreibers (Notion-Seite „Feuerstahl · Masterdaten: Stäbe, Striker und Schnur“, Datenstand 22.11.2026) | Artikel `striker-worauf-achten`, Abschnitt „Was zeigen meine Messungen an elf Strikern?“            |
 | `site/src/assets/bilder/striker-griff.svg`     | Balkendiagramm: nutzbare Grifflänge je Striker            | eigene Grafik, erstellt aus den Messdaten des Betreibers (Notion-Seite „Feuerstahl · Masterdaten: Stäbe, Striker und Schnur“, Datenstand 22.11.2026) | Artikel `striker-worauf-achten`, über „Was unterscheidet einen guten Striker von einem schlechten?“ |
+| `site/src/assets/bilder/striker-kanten-en.svg` | Balkendiagramm: scharfe Kanten je Striker, Länge je Kante (englische Beschriftung)| wie `striker-kanten.svg`, englisch beschriftet (Dezimalpunkt, Datenstand 22.11.2026); Werte unverändert                                              | Artikel `buying-a-striker` (englische Fassung von `striker-worauf-achten`), Abschnitt „What do my measurements of eleven strikers show?“|
+| `site/src/assets/bilder/striker-griff-en.svg`  | Balkendiagramm: nutzbare Grifflänge je Striker (englische Beschriftung)| wie `striker-griff.svg`, englisch beschriftet (Dezimalpunkt, Datenstand 22.11.2026); Werte unverändert                                               | Artikel `buying-a-striker`, nach den drei Auffälligkeiten unter der Tabelle                         |

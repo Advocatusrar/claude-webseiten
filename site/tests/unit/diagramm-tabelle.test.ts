@@ -4,15 +4,28 @@
 // the bars of the chart; if none does, the nearest table is checked, so the failure says what differs; an article
 // without any table fails. Each bar of a chart is a <text class="name"> with the <text class="wert"> after it; the
 // chart names exactly the rows of the table (first column), and one column of the table holds the label of every bar,
-// written the same way („je 9,0 cm“ in the table is „9,0 cm“ in the chart, whose subtitle says „je Kante“). So a value
-// or the order of two values in a label („1,6 cm und 3,1 cm“ for the Forest Fundamentals Beast, 3 December 2026) cannot
-// differ from the table. Drafts are included: their charts must match before they are published. Only the source files
-// are read; nothing depends on the bars' lengths or on the values themselves. The choice of the table is checked with
-// synthetic articles too, so a chart without its table fails whatever the real articles hold.
-import { readdirSync, readFileSync } from 'node:fs';
+// written the same way („je 9,0 cm“ in the table is „9,0 cm“ in the chart, whose subtitle says „je Kante“; in an
+// English article „9.0 cm each“ is „9.0 cm“). So a value or the order of two values in a label („1,6 cm und 3,1 cm“ for
+// the Forest Fundamentals Beast, 3 December 2026) cannot differ from the table. German (src/content/blog) and English
+// articles (src/content/blog-en, since buying-a-striker, 6 December 2026). Drafts are included: their charts must match
+// before they are published. Only the source files are read; nothing depends on the bars' lengths or on the values
+// themselves. The choice of the table is checked with synthetic articles too, so a chart without its table fails
+// whatever the real articles hold.
+//
+// The charts of a published English article are those of its German original, in the same order, with only their words
+// translated (docs/spec-englisch.md, item 8: "Messwerte, Quellen und Daten bleiben unverändert"): the same markup apart
+// from the words (bars, their lengths and places, colours, size), the same product names, and in every other text the
+// same numbers (zahlen.ts: „9,0 cm“ is „9.0 cm“, „22.11.2026“ is „22 November 2026“), with no German left in the words
+// of the English chart (deutscheStellen, nichtBritischeDaten of tests/e2e/sprachen.ts; the product names are compared
+// with the German chart instead). The values of the English table follow from its chart (above); its other cells and
+// its text: uebersetzung.test.ts.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { quellartikel, veroeffentlichte } from '../e2e/artikelquellen';
+import type { Sprache } from '../e2e/hilfen';
+import { deutscheStellen, nichtBritischeDaten } from '../e2e/sprachen';
+import { zahlen } from './zahlen';
 
-const BLOG = new URL('../../src/content/blog/', import.meta.url);
 const BILDER = new URL('../../src/assets/bilder/', import.meta.url);
 
 /** A chart of src/assets/bilder in Markdown: the file name in group 1. */
@@ -101,11 +114,14 @@ function diagramme(text: string, lesen: (datei: string) => string) {
   );
 }
 
-/** A table cell written as the chart writes its label: without a leading „je “. */
-const wieImDiagramm = (zelle: string) => zelle.replace(/^je\s+/, '');
+/** „je“ before a German value, „each“ after an English one: the chart says it once, in its subtitle. */
+const JE: Record<Sprache, RegExp> = { de: /^je\s+/, en: /\s+each$/ };
 
-/** The checks of one chart against its table; throws on the first that fails. */
-function pruefen(svg: string, tabelle: Tabelle | undefined) {
+/** A table cell written as the chart writes its label: without the „je“ or „each“ of its language. */
+const wieImDiagramm = (zelle: string, sprache: Sprache) => zelle.replace(JE[sprache], '');
+
+/** The checks of one chart against its table in an article of the language; throws on the first that fails. */
+function pruefen(svg: string, tabelle: Tabelle | undefined, sprache: Sprache = 'de') {
   expect(tabelle, 'Tabelle im selben Artikel, vor oder nach dem Diagramm').toBeDefined();
   const { kopf, zeilen } = tabelle!;
   const bars = balken(svg);
@@ -120,36 +136,45 @@ function pruefen(svg: string, tabelle: Tabelle | undefined) {
   const abweichungen = kopf.slice(1).map((spalte, s) => ({
     spalte,
     liste: bars
-      .filter((b) => wieImDiagramm(zeileVon.get(b.name)![s + 1] ?? '') !== b.werte[0])
+      .filter((b) => wieImDiagramm(zeileVon.get(b.name)![s + 1] ?? '', sprache) !== b.werte[0])
       .map((b) => `${b.name}: Diagramm „${b.werte[0]}“, Tabelle „${zeileVon.get(b.name)![s + 1]}“`),
   }));
   const naechste = abweichungen.reduce((a, b) => (b.liste.length < a.liste.length ? b : a));
   expect(naechste.liste, `Beschriftungen gegen die Spalte „${naechste.spalte}“`).toEqual([]);
 }
 
-/** Every chart of src/assets/bilder in an article, with its table. */
-const FAELLE = readdirSync(BLOG)
-  .filter((n) => n.endsWith('.md') && !n.startsWith('_'))
-  .sort()
-  .flatMap((artikel) =>
-    diagramme(readFileSync(new URL(artikel, BLOG), 'utf8'), (datei) =>
-      readFileSync(new URL(datei, BILDER), 'utf8'),
-    ).map((d) => ({ ...d, fall: `${artikel}: ${d.datei}` })),
-  );
+/** The SVG of a chart in src/assets/bilder by its file name. */
+const svgLesen = (datei: string) => readFileSync(new URL(datei, BILDER), 'utf8');
+
+/** Folder of the articles of a language, for the names of the cases. */
+const ORDNER: Record<Sprache, string> = { de: 'blog', en: 'blog-en' };
+
+/** Every chart of src/assets/bilder in an article of either language, drafts included, with its table. */
+const FAELLE = (['de', 'en'] as const).flatMap((sprache) =>
+  quellartikel(sprache).flatMap((a) =>
+    diagramme(readFileSync(a.url, 'utf8'), svgLesen).map((d) => ({
+      ...d,
+      sprache,
+      fall: `${ORDNER[sprache]}/${a.datei}: ${d.datei}`,
+    })),
+  ),
+);
 
 describe('charts in articles: every bar label as in the table of the chart in the same article', () => {
-  it('finds the charts of the articles (the striker article has two, 3 December 2026)', () => {
+  it('finds the charts of the articles (the striker article has two, 3 December 2026, its English version two, 6 December 2026)', () => {
     // guards the search above: without a chart in any article, the cases below would be none
     expect(FAELLE.map((f) => f.fall)).toEqual(
       expect.arrayContaining([
-        'striker-worauf-achten.md: striker-kanten.svg',
-        'striker-worauf-achten.md: striker-griff.svg',
+        'blog/striker-worauf-achten.md: striker-kanten.svg',
+        'blog/striker-worauf-achten.md: striker-griff.svg',
+        'blog-en/buying-a-striker.md: striker-kanten-en.svg',
+        'blog-en/buying-a-striker.md: striker-griff-en.svg',
       ]),
     );
   });
 
   // one test per chart, named in full (it.each would cut the name at 40 characters)
-  for (const { fall, svg, tabelle } of FAELLE) it(fall, () => pruefen(svg, tabelle));
+  for (const { fall, svg, tabelle, sprache } of FAELLE) it(fall, () => pruefen(svg, tabelle, sprache));
 });
 
 describe('the table of a chart, in synthetic articles', () => {
@@ -196,5 +221,144 @@ describe('the table of a chart, in synthetic articles', () => {
     expect(artikel(ABWEICHEND, BILD, EIGENE)).not.toThrow();
     expect(artikel(EIGENE, BILD, ['Text.', 'Text.'], ABWEICHEND)).not.toThrow();
     expect(artikel(EIGENE, ['Text.', 'Text.'], BILD, ABWEICHEND)).toThrow(/Beschriftungen gegen die Spalte „Länge“/);
+  });
+});
+
+describe('the table of a chart in an English article, in synthetic articles', () => {
+  const SVG_EN =
+    '<svg><text class="name">Alpha</text><text class="wert">1.0 cm</text>' +
+    '<text class="name">Beta</text><text class="wert">2.0 cm</text></svg>';
+  const BILD = '![Bar chart](../../assets/bilder/probe-en.svg)';
+  const tabelle = (zeilen: string[]) => ['', '| Name | Edges | Length |', '| --- | --- | --- |', ...zeilen, ''];
+  /** The check of the one chart of an article in the language, with the table after the chart. */
+  const pruefung = (zeilen: string[], sprache: Sprache) => {
+    const liste = diagramme(['Text.', BILD, ...tabelle(zeilen), 'Text.'].join('\n'), () => SVG_EN);
+    return () => pruefen(liste[0].svg, liste[0].tabelle, sprache);
+  };
+
+  it('reads „1.0 cm each“ in an English table as the label „1.0 cm“', () => {
+    expect(pruefung(['| Alpha | 4 | 1.0 cm each |', '| Beta | 2 | 2.0 cm |'], 'en')).not.toThrow();
+  });
+
+  it('takes „each“ only in English and only after the value, „je“ only in German', () => {
+    const SPALTE = /Beschriftungen gegen die Spalte „Length“/;
+    expect(pruefung(['| Alpha | 4 | 1.0 cm each |', '| Beta | 2 | 2.0 cm |'], 'de')).toThrow(SPALTE);
+    expect(pruefung(['| Alpha | 4 | je 1.0 cm |', '| Beta | 2 | 2.0 cm |'], 'en')).toThrow(SPALTE);
+    expect(pruefung(['| Alpha | 4 | each 1.0 cm |', '| Beta | 2 | 2.0 cm |'], 'en')).toThrow(SPALTE);
+    expect(pruefung(['| Alpha | 4 | 1.0 cm each |', '| Beta | 2 | 2.5 cm |'], 'en')).toThrow(SPALTE);
+  });
+});
+
+/** Markup of a chart without its words: comments removed, every text, title and desc emptied (its attributes stay). */
+const ohneWorte = (svg: string) =>
+  svg
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(text|title|desc)\b([^>]*)>[\s\S]*?<\/\1\s*>/g, '<$1$2/>')
+    .replace(/>\s+</g, '><')
+    .trim();
+
+/** The words of a chart in their order: title, desc and every text element, by the class of the text element. */
+const worte = (svg: string) =>
+  [...svg.matchAll(/<(text|title|desc)\b([^>]*)>([\s\S]*?)<\/\1\s*>/g)].map(([, element, attribute, inhalt]) => ({
+    klasse: element === 'text' ? (/\bclass="([^"]*)"/.exec(attribute)?.[1] ?? '') : element,
+    text: sichtbar(inhalt),
+  }));
+
+/**
+ * What differs between an English chart and the chart of its German original, empty if the English one is the German
+ * chart with only its words translated: the same markup apart from the words, the same product names (text.name), the
+ * same numbers in every other text, and no German in those (deutscheStellen, nichtBritischeDaten).
+ */
+function uebersetzungsFehler(en: string, de: string): string[] {
+  const fehler: string[] = [];
+  if (ohneWorte(en) !== ohneWorte(de)) fehler.push('Markup ohne Worte (Balken, Längen, Lagen, Farben) weicht ab');
+  const [we, wd] = [worte(en), worte(de)];
+  if (we.length !== wd.length || we.some((w, i) => w.klasse !== wd[i].klasse))
+    return [
+      ...fehler,
+      `Textelemente: ${JSON.stringify(we.map((w) => w.klasse))} gegen ${JSON.stringify(wd.map((w) => w.klasse))}`,
+    ];
+  we.forEach((w, i) => {
+    const d = wd[i];
+    const wo = `${w.klasse} ${i + 1}`;
+    if (w.klasse.split(/\s+/).includes('name')) {
+      if (w.text !== d.text) fehler.push(`${wo}: Name „${w.text}“ statt „${d.text}“`);
+      return;
+    }
+    const [ze, zd] = [zahlen(w.text, 'en'), zahlen(d.text, 'de')];
+    if (JSON.stringify(ze) !== JSON.stringify(zd))
+      fehler.push(`${wo}: Zahlen ${JSON.stringify(ze)} in „${w.text}“ statt ${JSON.stringify(zd)} aus „${d.text}“`);
+    for (const f of [...deutscheStellen(w.text), ...nichtBritischeDaten(w.text)]) fehler.push(`${wo}: ${f}`);
+  });
+  return fehler;
+}
+
+/** The charts of every published English article with those of its German original, paired in their order. */
+const PAARE = veroeffentlichte('en').flatMap((e) => {
+  const original = quellartikel('de').find((d) => d.id === String(e.daten.original).trim());
+  const liste = (url: URL) => diagramme(readFileSync(url, 'utf8'), svgLesen);
+  const [en, de] = [liste(e.url), original ? liste(original.url) : []];
+  return [{ artikel: `blog-en/${e.datei}`, original: original && `blog/${original.datei}`, en, de }];
+});
+
+describe('the charts of an English article: those of its German original, only their words translated', () => {
+  it('finds the published English articles with charts (buying-a-striker has two, 6 December 2026)', () => {
+    expect(PAARE.filter((p) => p.en.length > 0).map((p) => p.artikel)).toContain('blog-en/buying-a-striker.md');
+  });
+
+  for (const { artikel, original, en, de } of PAARE)
+    it(`${artikel}: as many charts as ${original ?? 'its original'}, each its translation`, () => {
+      expect(original, `${artikel}: German original`).toBeDefined();
+      expect(
+        en.map((d) => d.datei),
+        `charts of ${artikel} and of ${original}: ${de.map((d) => d.datei).join(', ')}`,
+      ).toHaveLength(de.length);
+      for (const [i, d] of en.entries())
+        expect(uebersetzungsFehler(d.svg, de[i].svg), `${d.datei} gegen ${de[i].datei}`).toEqual([]);
+    });
+});
+
+describe('an English chart against its German one, synthetic', () => {
+  const DE =
+    '<svg viewBox="0 0 100 50"><title>Kanten je Striker</title>' +
+    '<text class="unter" x="1" y="2"><tspan>Länge je Kante in cm.</tspan><tspan>Datenstand 22.11.2026</tspan></text>' +
+    '<text class="gruppe" x="1" y="5">4 Kanten</text>' +
+    '<text class="name" x="1" y="10">Ödland XXL 20 cm</text><rect x="1" y="12" width="40" height="5"/>' +
+    '<text class="wert" x="45" y="16">1,6 cm und 3,1 cm</text></svg>';
+  const EN =
+    '<svg viewBox="0 0 100 50"><title>Edges per striker</title>' +
+    '<text class="unter" x="1" y="2"><tspan>Length of each edge in cm.</tspan><tspan>Data as of 22 November 2026</tspan></text>' +
+    '<text class="gruppe" x="1" y="5">4 edges</text>' +
+    '<text class="name" x="1" y="10">Ödland XXL 20 cm</text><rect x="1" y="12" width="40" height="5"/>' +
+    '<text class="wert" x="45" y="16">1.6 cm and 3.1 cm</text></svg>';
+
+  it('passes the translation, also with its subtitle in other lines', () => {
+    expect(uebersetzungsFehler(EN, DE)).toEqual([]);
+    expect(uebersetzungsFehler(EN.replace('</tspan><tspan>', ' '), DE)).toEqual([]);
+  });
+
+  it.each([
+    ['a changed bar', EN.replace('width="40"', 'width="41"'), /Markup ohne Worte/],
+    ['a bar moved', EN.replace('x="45"', 'x="46"'), /Markup ohne Worte/],
+    ['a changed value', EN.replace('3.1 cm', '3.2 cm'), /wert 5: Zahlen/],
+    ['two values swapped', EN.replace('1.6 cm and 3.1 cm', '3.1 cm and 1.6 cm'), /wert 5: Zahlen/],
+    ['a decimal comma left', EN.replace('1.6 cm', '1,6 cm'), /wert 5: Zahlen/],
+    ['German left in a label', EN.replace(' and ', ' und '), /wert 5: Wort „und“/],
+    [
+      'an untranslated subtitle',
+      EN.replace('Length of each edge in cm.', 'Länge je Kante in cm.'),
+      /unter 2: Zeichen „ä“/,
+    ],
+    ['another date', EN.replace('22 November', '23 November'), /unter 2: Zahlen/],
+    ['an American date', EN.replace('22 November 2026', 'November 22, 2026'), /unter 2: Datum/],
+    ['a changed count', EN.replace('4 edges', '2 edges'), /gruppe 3: Zahlen/],
+    ['a translated product name', EN.replace('Ödland XXL 20 cm', 'Wasteland XXL 20 cm'), /name 4: Name/],
+    [
+      'a text element left out',
+      EN.replace('<text class="gruppe" x="1" y="5">4 edges</text>', ''),
+      /Textelemente|Markup/,
+    ],
+  ])('fails for %s', (_, en, fehler) => {
+    expect(uebersetzungsFehler(en, DE).join('\n')).toMatch(fehler);
   });
 });

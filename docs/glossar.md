@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 06.12.2026.
 
 ## Schreibweise
 
@@ -35,6 +35,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 | Set (Stab, Striker, Verbindung)  | set                              | „Feuerstahl-Set“: „ferro rod set“                                                                                       |
 | Zubehör                          | accessories                      |                                                                                                                         |
 | Griff                            | handle                           |                                                                                                                         |
+| Grifffläche                      | gripping surface                 |                                                                                                                         |
 | Kante                            | edge                             |                                                                                                                         |
 | Mischung (des Stabs)             | alloy                            |                                                                                                                         |
 | Beschichtung                     | coating                          |                                                                                                                         |
@@ -87,6 +88,15 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 | Grat (an Griff oder Striker)     | burr                             | „scharfe Kanten oder Grate“: „sharp edges or burrs“                                                                     |
 | Glut                             | embers                           | „glühende Kohle“ (Bildbeschreibung) bleibt „glowing embers“                                                             |
 | Feuerschale                      | fire bowl                        | Bildbeschreibung                                                                                                        |
+| Lanyard-Loch                     | lanyard hole                     |                                                                                                                         |
+| Schabkante                       | scraping edge                    |                                                                                                                         |
+| Hartmetall                       | cemented carbide                 | Nicht „hard metal“                                                                                                      |
+| Wolframkarbid                    | tungsten carbide                 |                                                                                                                         |
+| Metallplättchen                  | small metal plate                | Blech (dünn, weich): „sheet metal“                                                                                      |
+| Multifunktions-Striker           | multifunction striker            | Mit Zusatzfunktionen; „Multitool“ bleibt „multitool“                                                                    |
+| Überstand (der Kante)            | projection                       | „steht über“: „protrudes“, „projects“                                                                                   |
+| Baumscheibe                      | log slice                        | Bildbeschreibung                                                                                                        |
+| Auskerbung                       | notch                            |                                                                                                                         |
 
 ## Anleitung und Zündung
 
@@ -120,6 +130,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 | Löschmittel                                 | extinguishing materials                             | Tabellenzeile; im Fließtext konkret „water or sand“             |
 | Löschwasser                                 | water for putting out fires                         |                                                                 |
 | Griffweite (in Griffweite)                  | within arm’s reach                                  |                                                                 |
+| aufrauen (Birkenrinde, Zunder)              | roughen                                             |                                                                 |
 
 ## Test und Messung
 
@@ -168,6 +179,12 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 | Erfahrungswerte (eigene)          | values from my own experience            |                                                            |
 | belegte Werte                     | values backed by evidence                | „keine belegten Werte“: „not values backed by evidence“    |
 | Werbeaussage (des Herstellers)    | advertising claim                        | Neben „Werbewerte“: „advertising values“                   |
+| Schmauchspuren (auf dem Metall)   | soot marks                               |                                                            |
+| Maßstab (Messen)                  | ruler                                    | Nicht „folding rule“: das ist der Gliedermaßstab           |
+| Datenstand                        | data as of                               | „Datenstand 22. November 2026“: „data as of 22 November 2026“|
+| Praxistest                        | practical test                           | Eigener Test beim Benutzen, kein Zündtest                  |
+| Messreihe                         | series of measurements                   |                                                            |
+| Griffverlängerung                 | handle extension                         |                                                            |
 
 ## Rechner
 
@@ -249,6 +266,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 | Synonymgruppe mit                                    | synonym group with                                   | Die deutschen Stichwörter bleiben                                                      |
 | US-Patent                                            | US Patent                                            | In Quellentiteln                                                                       |
 | Kap. (Kapitel)                                       | Ch.                                                  | In Quellentiteln                                                                       |
+| S. (Seite)                                           | p.                                                   | In Quellentiteln: „Wildo Catalog 2023, S. 15“: „Wildo Catalog 2023, p. 15“             |
 | Altersgrenze (gesetzliche)                           | age limit, legal age limit                           |                                                                                        |
 | Freigabe (Gegenteil von Verbot)                      | approval                                             | „weder eine Freigabe noch ein Verbot“: „neither an approval nor a ban“                 |
 | EU-Spielzeugrecht                                    | EU toy law                                           |                                                                                        |

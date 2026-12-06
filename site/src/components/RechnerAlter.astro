@@ -13,7 +13,8 @@ import {
 } from '../lib/rechner';
 import { mitEinheit, zahlEingabe, zahlFlexibel } from '../lib/format';
 import { alleArtikel, fuerZielgruppe } from '../lib/blog';
-import { pfade, url } from '../lib/url';
+import { artikelpaare } from '../lib/artikelpaare';
+import { pfade, pfadeEn, url } from '../lib/url';
 import StatusMarke from './StatusMarke.astro';
 import Datum from './Datum.astro';
 
@@ -34,10 +35,13 @@ const mitHandmassen = gruppen.some((g) => beschreibeWert(g.handmasse) !== '');
 const linkshaender = fuerZielgruppe(await alleArtikel(), 'linkshaender');
 const lhArtikel = linkshaender.find((a) => a.data.themen.includes('striker')) ?? linkshaender[0];
 const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Artikel „${lhArtikel.data.title}“` } : null;
+// English counterpart of that article, if it is published (src/lib/artikelpaare.ts).
+const lhPaar = lhArtikel && sprache === 'en' ? (await artikelpaare()).find((p) => p.de.id === lhArtikel.id) : undefined;
+const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.en.data.title } : null;
 ---
 
 {sprache === 'en' ? (
-  <En artikelVorhanden={!!lhLink} />
+  <En artikelVorhanden={!!lhLink} artikelEn={lhEn} />
 ) : (
   <section class="rechner" data-rechner="alter" aria-labelledby="rechner-alter">
     <h2 id="rechner-alter">Stablänge nach Alter: Welche Größe passt?</h2>
@@ -117,7 +121,7 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
           </div>
         </fieldset>
         <p class="box box-info" data-linkshaender-hinweis>
-          <strong>Für Linkshänder:</strong> Die Richtwerte zur Stabgröße unterscheiden nicht nach Händigkeit.
+          <strong>Für Linkshänder:</strong> Die Richtwerte zur Stabgröße unterscheiden nicht nach Händigkeit.{' '}
           {lhLink ? (
             <>
               Worauf es bei Striker und Griff ankommt, steht im <a href={lhLink.href}>{lhLink.text}</a>.

@@ -15,7 +15,7 @@ import {
   lebensdauerStandard,
   type RechnerDaten,
 } from '../../src/lib/rechner';
-import { entitaeten, fundstellen, fundstellenEn, htmlTextstellen, markdownText } from '../e2e/ich-form';
+import { entitaeten, fundstellen, fundstellenEn, htmlTextstellen, markdownText, NAMEN_EN } from '../e2e/ich-form';
 
 const DATEN = daten as RechnerDaten;
 const woerter = (text: string) => fundstellen(text).map((f) => f.slice(1, f.indexOf('“')));
@@ -132,6 +132,27 @@ describe('pattern for we, us, our… and editorial team on English pages', () =>
     'Sparks & Steel: independent ferro rod and striker guide',
   ])('leaves "%s" alone', (text) => {
     expect(fundstellenEn(text)).toEqual([]);
+  });
+
+  // product names that contain one of the words (NAMEN_EN, since 6 December 2026: the rod "Ours Furtif XL")
+  it('leaves exactly the product names of NAMEN_EN alone, each with a reason, and nothing around them', () => {
+    expect(NAMEN_EN.map((n) => n.text)).toEqual(['Ours Furtif XL']);
+    for (const n of NAMEN_EN) {
+      expect(n.grund.trim(), n.text).not.toBe('');
+      expect(fundstellenEn(`I noted it for the ${n.text}, the Exotac polySTRIKER XL.`), n.text).toEqual([]);
+    }
+    expect(fundstellenEn('The rods from Ours\nFurtif XL, Exotac')).toEqual([]);
+    expect(woerterEn('We tested the Ours Furtif XL with us.')).toEqual(['We', 'us']);
+  });
+
+  it.each([
+    ['alone', 'This rod is ours.', ['ours']],
+    ['before another name', 'Ours Furtif L and Ours Furtif', ['Ours', 'Ours']],
+    ['in another spelling', 'ours furtif XL, OURS FURTIF XL', ['ours', 'OURS']],
+    ['inside a longer word', 'Ours Furtif XLR', ['Ours']],
+    ['before the name', 'Ours: Ours Furtif XL', ['Ours']],
+  ])('still finds "Ours" %s', (_, text, erwartet) => {
+    expect(woerterEn(text)).toEqual(erwartet);
   });
 
   it('works on the text of an English HTML page, also in attributes and JSON-LD', () => {
