@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import RechnerLebensdauer from '../components/RechnerLebensdauer.astro';
+import RechnerAlter from '../components/RechnerAlter.astro';
+import { SITE } from '../site';
+import { absoluteUrl, pfade } from '../lib/url';
+import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+
+// The calculators are a page of their own in the main navigation, so the trail is Basecamp > Rechner.
+const krumen: Krume[] = [
+  { name: 'Basecamp', pfad: pfade.start },
+  { name: 'Rechner', pfad: pfade.rechner },
+];
+const description =
+  'Zwei Rechner zum Feuerstahl: Wie lange hält ein Stab, und welche Größe passt zu welchem Alter? Formeln und alle Werte stehen offen, mit Herkunft.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Rechner',
+    url: absoluteUrl(pfade.rechner),
+    inLanguage: SITE.sprache,
+    description,
+    publisher: ORGANISATION,
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="Rechner: Lebensdauer und Stabgröße" description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <h1>Rechner</h1>
+    <div class="prose">
+      <p class="lead">
+        Zwei Rechner zum Feuerstahl: Wie lange hält ein Stab, und welche Größe passt zu welchem Alter? Formeln und alle
+        Werte lassen sich unter jedem Rechner aufklappen, jeweils mit ihrer Herkunft.
+      </p>
+    </div>
+    <RechnerLebensdauer />
+    <RechnerAlter />
+  </div>
+</Base>

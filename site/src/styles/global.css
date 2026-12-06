@@ -1149,7 +1149,7 @@ tr.aktiv th {
   margin: var(--space-5) 0 var(--space-6);
 }
 
-.rechner > h3:first-child {
+.rechner > h2:first-child {
   margin-top: 0;
 }
 
@@ -1367,6 +1367,64 @@ legend {
 
 .formel li {
   margin-bottom: var(--space-1);
+}
+
+/* Collapsible block (details/summary, closed at the start): formulas and parameters of a calculator. The summary is
+   the button, at least 44 px high; its arrow is drawn with borders (no icon file, no script). The content keeps the
+   page's own table scroll region and stacking. */
+.aufklapp {
+  margin: var(--space-4) 0 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.aufklapp > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) min(var(--space-4), 16px);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  /* A long word of the title (type at 200 % on a 320 px screen) breaks inside the line instead of widening the page. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.aufklapp > summary::-webkit-details-marker {
+  display: none;
+}
+
+.aufklapp > summary::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.aufklapp[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.aufklapp[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.aufklapp-inhalt {
+  padding: var(--space-3) min(var(--space-4), 16px) min(var(--space-4), 16px);
+}
+
+.aufklapp-inhalt > :first-child {
+  margin-top: 0;
+}
+
+.aufklapp-inhalt > :last-child {
+  margin-bottom: 0;
 }
 
 /* ---------- Misc ---------- */

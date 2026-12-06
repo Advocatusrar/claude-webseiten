@@ -7,8 +7,6 @@ import Datum from '../../components/Datum.astro';
 import Foto from '../../components/Foto.astro';
 import holzTipi from '../../assets/bilder/holz-tipi-rauch.jpg';
 import modelleUebersicht from '../../assets/bilder/modelle-uebersicht.jpg';
-import RechnerLebensdauer from '../../components/RechnerLebensdauer.astro';
-import RechnerAlter from '../../components/RechnerAlter.astro';
 import Ueberschriften from '../../components/Ueberschriften.astro';
 import { compiledContent } from '../../texte/en/testmethodik.md';
 import { SITE_EN } from '../../site';
@@ -38,7 +36,7 @@ const krumen: Krume[] = [
   { name: 'Comparison', pfad: pfadeEn.vergleichstest },
 ];
 const description =
-  'Independent comparison of ferro rods, strikers and tethers, with rod life and size calculators, product details and test method.';
+  'Independent comparison of ferro rods, strikers and tethers: product table, the test method in brief and links to the calculators.';
 
 function masse(m: { laenge_mm?: number; durchmesser_mm?: number; gewicht_g?: number }): string[] {
   const teile: string[] = [];
@@ -129,10 +127,11 @@ const jsonLd = [
     <section class="abschnitt" id="calculators" aria-labelledby="calculators-title">
       <h2 id="calculators-title">Calculators</h2>
       <div class="prose">
-        <p>The formulae and all values, with their origins, are shown below each calculator.</p>
+        <p>
+          Two calculators estimate how long a rod lasts and which rod size suits which age:{' '}
+          <a href={url(pfadeEn.rechner)}>To the calculators</a>.
+        </p>
       </div>
-      <RechnerLebensdauer sprache="en" />
-      <RechnerAlter sprache="en" />
     </section>
     <section class="abschnitt" aria-labelledby="products">
       <h2 id="products">Products compared</h2>

@@ -59,7 +59,7 @@ for (const key of Object.keys(regler))
 ---
 
 <section class="rechner" data-rechner="lebensdauer" data-sprache="en" aria-labelledby="rechner-lebensdauer">
-  <h3 id="rechner-lebensdauer">Rod life: how long does a ferro rod last?</h3>
+  <h2 id="rechner-lebensdauer">Rod life: how long does a ferro rod last?</h2>
   <p>
     The calculator estimates roughly how many strikes, ignitions and weeks a rod lasts from its length and diameter. Set
     how you use the rod.
@@ -124,7 +124,7 @@ for (const key of Object.keys(regler))
       ))}
     </div>
     <div class="ergebnis">
-      <h4 class="sr-only">Result</h4>
+      <h3 class="sr-only">Result</h3>
       <p class="ergebnis-satz" data-feld="satz">
         {anzeige.satz}
       </p>
@@ -170,69 +170,78 @@ for (const key of Object.keys(regler))
       </noscript>
     </div>
   </div>
-  <h4>How the calculator works</h4>
-  <ol class="formel">
-    <li>Usable length in mm = rod length minus length inside the handle ({pw('griff_laenge_mm')}).</li>
-    <li>
-      Usable volume in mm³ = π ÷ 4 × (diameter² minus remaining diameter²) × usable length, all dimensions in mm.
-      Remaining diameter: {pw('rest_durchmesser_mm')}. Converted to cm³: mm³ ÷ 1,000.
-    </li>
-    <li>Mass in g = volume in cm³ × density ({pw('dichte_g_cm3')}).</li>
-    <li>Strikes = mass in mg (g × 1,000) ÷ material removed per strike ({pw('abtrag_mg_pro_zug')}).</li>
-    <li>Ignitions = strikes ÷ strikes per ignition.</li>
-    <li>Weeks = ignitions ÷ ignitions per week. Years = weeks ÷ 52.18.</li>
-  </ol>
-  <p class="klein">Values are rounded only at the end.</p>
-  <h4>Parameters</h4>
-  <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="ld-parameter-caption">
-    <table>
-      <caption id="ld-parameter-caption">
-        <span class="caption-text">
-          Fixed parameters of the rod life calculator
-          {d.stand && (
-            <>
-              , last checked: <Datum datum={d.stand} />
-            </>
-          )}
-        </span>
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Parameter</th>
-          <th scope="col">Value</th>
-          <th scope="col">Origin</th>
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(parameter).map(([key, x]) => (
-          <tr data-parameter={key}>
-            <th scope="row">{labels[key]}</th>
-            <td class="zahl" data-label="Value">
-              {pw(key)}
-            </td>
-            <td data-label="Origin">
-              <span class={`status${x.status ? ` status-${x.status}` : ''}`}>
-                {x.status ? status[x.status] : 'Not specified'}
-              </span>
-              {quellenAus(x.quelle, x.quellen).map((q, i) => (
-                <span class="klein">
-                  {i ? ', ' : ' '}
-                  {q.url ? <a href={q.url}>{q.titel}</a> : q.titel}
-                  {q.abgerufen && (
-                    <>
-                      {' '}
-                      (retrieved on {/^\d{4}-\d{2}-\d{2}/.test(q.abgerufen) ? datumEnglisch(q.abgerufen) : q.abgerufen})
-                    </>
-                  )}
-                </span>
-              ))}
-              {x.hinweis && <p class="klein">{hints[key]}</p>}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+  <details class="aufklapp">
+    <summary>How the calculator works</summary>
+    <div class="aufklapp-inhalt">
+      <ol class="formel">
+        <li>Usable length in mm = rod length minus length inside the handle ({pw('griff_laenge_mm')}).</li>
+        <li>
+          Usable volume in mm³ = π ÷ 4 × (diameter² minus remaining diameter²) × usable length, all dimensions in mm.
+          Remaining diameter: {pw('rest_durchmesser_mm')}. Converted to cm³: mm³ ÷ 1,000.
+        </li>
+        <li>Mass in g = volume in cm³ × density ({pw('dichte_g_cm3')}).</li>
+        <li>Strikes = mass in mg (g × 1,000) ÷ material removed per strike ({pw('abtrag_mg_pro_zug')}).</li>
+        <li>Ignitions = strikes ÷ strikes per ignition.</li>
+        <li>Weeks = ignitions ÷ ignitions per week. Years = weeks ÷ 52.18.</li>
+      </ol>
+      <p class="klein">Values are rounded only at the end.</p>
+    </div>
+  </details>
+  <details class="aufklapp">
+    <summary>Parameters</summary>
+    <div class="aufklapp-inhalt">
+      <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="ld-parameter-caption">
+        <table>
+          <caption id="ld-parameter-caption">
+            <span class="caption-text">
+              Fixed parameters of the rod life calculator
+              {d.stand && (
+                <>
+                  , last checked: <Datum datum={d.stand} />
+                </>
+              )}
+            </span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Parameter</th>
+              <th scope="col">Value</th>
+              <th scope="col">Origin</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(parameter).map(([key, x]) => (
+              <tr data-parameter={key}>
+                <th scope="row">{labels[key]}</th>
+                <td class="zahl" data-label="Value">
+                  {pw(key)}
+                </td>
+                <td data-label="Origin">
+                  <span class={`status${x.status ? ` status-${x.status}` : ''}`}>
+                    {x.status ? status[x.status] : 'Not specified'}
+                  </span>
+                  {quellenAus(x.quelle, x.quellen).map((q, i) => (
+                    <span class="klein">
+                      {i ? ', ' : ' '}
+                      {q.url ? <a href={q.url}>{q.titel}</a> : q.titel}
+                      {q.abgerufen && (
+                        <>
+                          {' '}
+                          (retrieved on{' '}
+                          {/^\d{4}-\d{2}-\d{2}/.test(q.abgerufen) ? datumEnglisch(q.abgerufen) : q.abgerufen})
+                        </>
+                      )}
+                    </span>
+                  ))}
+                  {x.hinweis && <p class="klein">{hints[key]}</p>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
 </section>
 <script>
   import daten from '../data/rechner.json';

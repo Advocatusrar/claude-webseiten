@@ -68,7 +68,7 @@ Diese Website setzt keine Cookies und nutzt auch keinen anderen Speicher in dein
 
 Schriften, Skripte, Stylesheets und Bilder kommen ausschließlich von dieser Website. Es werden keine Inhalte von fremden Servern nachgeladen: keine externen Schriften, keine Videos, keine Karten und keine Social-Media-Knöpfe.
 
-Die [Rechner im Vergleichstest](../vergleichstest/#rechner) rechnen direkt in deinem Browser. Deine Eingaben werden weder übertragen noch gespeichert.
+Die [Rechner](../rechner/) rechnen direkt in deinem Browser. Deine Eingaben werden weder übertragen noch gespeichert.
 
 Artikel verlinken auf Quellen bei anderen Anbietern. Erst wenn du einen solchen Link anklickst, ruft dein Browser die fremde Seite auf. Dort gilt deren Datenschutzerklärung.
 

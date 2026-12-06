@@ -42,7 +42,7 @@ const pw = (key: string) => {
   <En />
 ) : (
   <section class="rechner" data-rechner="lebensdauer" aria-labelledby="rechner-lebensdauer">
-    <h3 id="rechner-lebensdauer">Lebensdauer: Wie lange hält ein Feuerstahl?</h3>
+    <h2 id="rechner-lebensdauer">Lebensdauer: Wie lange hält ein Feuerstahl?</h2>
     <p>
       Der Rechner schätzt aus Länge und Durchmesser eines Stabs, wie viele Züge, Zündungen und Wochen er ungefähr hält.
       Stell ein, wie du den Stab nutzt.
@@ -108,7 +108,7 @@ const pw = (key: string) => {
       </div>
 
       <div class="ergebnis">
-        <h4 class="sr-only">Ergebnis</h4>
+        <h3 class="sr-only">Ergebnis</h3>
         <p class="ergebnis-satz" data-feld="satz">
           {anzeige.satz}
         </p>
@@ -156,54 +156,62 @@ const pw = (key: string) => {
       </div>
     </div>
 
-    <h4>So rechnet der Rechner</h4>
-    <ol class="formel">
-      <li>Nutzbare Länge in mm = Stablänge minus Länge im Griff ({pw('griff_laenge_mm')}).</li>
-      <li>
-        {`Nutzbares Volumen in mm³ = π ÷ 4 × (Durchmesser² minus Rest-Durchmesser²) × nutzbare Länge, alle Maße in mm. Rest-Durchmesser: ${pw('rest_durchmesser_mm')}. Umgerechnet in cm³: mm³ ÷ 1.000.`}
-      </li>
-      <li>Masse in g = Volumen in cm³ × Dichte ({pw('dichte_g_cm3')}).</li>
-      <li>Züge = Masse in mg (g × 1.000) ÷ Abtrag pro Zug ({pw('abtrag_mg_pro_zug')}).</li>
-      <li>Zündungen = Züge ÷ Züge pro Zündung.</li>
-      <li>Wochen = Zündungen ÷ Zündungen pro Woche. Jahre = Wochen ÷ {zahl(WOCHEN_PRO_JAHR, 2)}.</li>
-    </ol>
-    <p class="klein">Gerundet wird erst am Ende.</p>
+    <details class="aufklapp">
+      <summary>So rechnet der Rechner</summary>
+      <div class="aufklapp-inhalt">
+        <ol class="formel">
+          <li>Nutzbare Länge in mm = Stablänge minus Länge im Griff ({pw('griff_laenge_mm')}).</li>
+          <li>
+            {`Nutzbares Volumen in mm³ = π ÷ 4 × (Durchmesser² minus Rest-Durchmesser²) × nutzbare Länge, alle Maße in mm. Rest-Durchmesser: ${pw('rest_durchmesser_mm')}. Umgerechnet in cm³: mm³ ÷ 1.000.`}
+          </li>
+          <li>Masse in g = Volumen in cm³ × Dichte ({pw('dichte_g_cm3')}).</li>
+          <li>Züge = Masse in mg (g × 1.000) ÷ Abtrag pro Zug ({pw('abtrag_mg_pro_zug')}).</li>
+          <li>Zündungen = Züge ÷ Züge pro Zündung.</li>
+          <li>Wochen = Zündungen ÷ Zündungen pro Woche. Jahre = Wochen ÷ {zahl(WOCHEN_PRO_JAHR, 2)}.</li>
+        </ol>
+        <p class="klein">Gerundet wird erst am Ende.</p>
+      </div>
+    </details>
 
-    <h4>Parameter</h4>
-    <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="ld-parameter-caption">
-      <table>
-        <caption id="ld-parameter-caption">
-          <span class="caption-text">
-            Feste Parameter des Lebensdauer-Rechners
-            {d.stand && (
-              <>
-                , Stand: <Datum datum={d.stand} />
-              </>
-            )}
-          </span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Parameter</th>
-            <th scope="col">Wert</th>
-            <th scope="col">Herkunft</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(parameter).map(([key, x]) => (
-            <tr data-parameter={key}>
-              <th scope="row">{x.label}</th>
-              <td class="zahl" data-label="Wert">
-                {pw(key)}
-              </td>
-              <td data-label="Herkunft">
-                <StatusMarke eintrag={x} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <details class="aufklapp">
+      <summary>Parameter</summary>
+      <div class="aufklapp-inhalt">
+        <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="ld-parameter-caption">
+          <table>
+            <caption id="ld-parameter-caption">
+              <span class="caption-text">
+                Feste Parameter des Lebensdauer-Rechners
+                {d.stand && (
+                  <>
+                    , Stand: <Datum datum={d.stand} />
+                  </>
+                )}
+              </span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Parameter</th>
+                <th scope="col">Wert</th>
+                <th scope="col">Herkunft</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(parameter).map(([key, x]) => (
+                <tr data-parameter={key}>
+                  <th scope="row">{x.label}</th>
+                  <td class="zahl" data-label="Wert">
+                    {pw(key)}
+                  </td>
+                  <td data-label="Herkunft">
+                    <StatusMarke eintrag={x} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
   </section>
 )}
 

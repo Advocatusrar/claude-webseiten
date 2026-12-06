@@ -6,8 +6,6 @@ import Datum from '../components/Datum.astro';
 import Foto from '../components/Foto.astro';
 import holzTipi from '../assets/bilder/holz-tipi-rauch.jpg';
 import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
-import RechnerLebensdauer from '../components/RechnerLebensdauer.astro';
-import RechnerAlter from '../components/RechnerAlter.astro';
 import Ueberschriften from '../components/Ueberschriften.astro';
 import { compiledContent } from '../texte/testmethodik.md';
 import { SITE } from '../site';
@@ -28,7 +26,7 @@ const krumen: Krume[] = [
   { name: 'Vergleichstest', pfad: pfade.vergleichstest },
 ];
 const description =
-  'Unabhängiger Vergleichstest von Feuerstahl, Striker und Verbindung: Rechner für Lebensdauer und Stabgröße, Produkttabelle und Testmethode.';
+  'Unabhängiger Vergleichstest von Feuerstahl, Striker und Verbindung: Produkttabelle, Testmethode in Kürze und Links zu den Rechnern.';
 
 function masse(m: { laenge_mm?: number; durchmesser_mm?: number; gewicht_g?: number }): string[] {
   const teile: string[] = [];
@@ -125,10 +123,11 @@ const jsonLd = [
     <section class="abschnitt" id="rechner" aria-labelledby="rechner-titel">
       <h2 id="rechner-titel">Rechner</h2>
       <div class="prose">
-        <p>Formeln und alle Werte stehen offen unter den Rechnern, jeweils mit ihrer Herkunft.</p>
+        <p>
+          Zwei Rechner schätzen, wie lange ein Stab hält und welche Stabgröße zu welchem Alter passt:{' '}
+          <a href={url(pfade.rechner)}>Zu den Rechnern</a>.
+        </p>
       </div>
-      <RechnerLebensdauer />
-      <RechnerAlter />
     </section>
 
     <section class="abschnitt" aria-labelledby="produkte">

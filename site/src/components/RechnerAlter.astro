@@ -40,7 +40,7 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
   <En artikelVorhanden={!!lhLink} />
 ) : (
   <section class="rechner" data-rechner="alter" aria-labelledby="rechner-alter">
-    <h3 id="rechner-alter">Stablänge nach Alter: Welche Größe passt?</h3>
+    <h2 id="rechner-alter">Stablänge nach Alter: Welche Größe passt?</h2>
     <p>
       Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter eine Spanne für Länge und
       Durchmesser und einen Hinweis zur Aufsicht.
@@ -129,7 +129,7 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
       </div>
 
       <div class="ergebnis">
-        <h4 class="sr-only">Ergebnis</h4>
+        <h3 class="sr-only">Ergebnis</h3>
         <div class="ergebnis-text">
           <p class="ergebnis-satz" data-feld="satz">
             {anzeige.satz}
@@ -158,59 +158,65 @@ const lhLink = lhArtikel ? { href: url(pfade.artikel(lhArtikel.id)), text: `Arti
       </div>
     </div>
 
-    <h4>Alle Altersgruppen</h4>
-    <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
-      <table class:list={[{ 'tabelle-breit': mitBegruendung || mitHandmassen }]}>
-        <caption id="alt-tabelle-caption">
-          <span class="caption-text">
-            {annahmen === 'keine' ? 'Richtwerte zu Stabgröße und Aufsicht nach Alter' : 'Neue Richtwerte zu Stabgrößen'}
-            {d.stand && (
-              <>
-                , Stand: <Datum datum={d.stand} />
-              </>
-            )}
-          </span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Alter</th>
-            <th scope="col">Stablänge</th>
-            <th scope="col">Aufsicht</th>
-            <th scope="col">Durchmesser</th>
-            {mitBegruendung && <th scope="col">Begründung</th>}
-            {mitHandmassen && <th scope="col">Handmaße</th>}
-            <th scope="col">Herkunft</th>
-          </tr>
-        </thead>
-        <tbody>
-          {gruppen.map((g, i) => {
-            const aktiv = i === anzeige.gruppeIndex;
-            return (
-              <tr data-gruppe={i} class:list={[{ aktiv }]}>
-                <th scope="row">
-                  {altersgruppeText(g, r.max)}
-                  <span class="markierung" data-markierung hidden={!aktiv}>
-                    Deine Auswahl
-                  </span>
-                </th>
-                <td class="zahl" data-label="Stablänge">
-                  {spanneText(g.laenge_mm)}
-                </td>
-                <td data-label="Aufsicht">{g.aufsicht ?? 'keine Angabe'}</td>
-                <td class="zahl" data-label="Durchmesser">
-                  {spanneText(g.durchmesser_mm)}
-                </td>
-                {mitBegruendung && <td data-label="Begründung">{beschreibeWert(g.begruendung)}</td>}
-                {mitHandmassen && <td data-label="Handmaße">{beschreibeWert(g.handmasse)}</td>}
-                <td data-label="Herkunft">
-                  <StatusMarke eintrag={{ ...g, begruendung: null }} />
-                </td>
+    <details class="aufklapp">
+      <summary>Alle Altersgruppen</summary>
+      <div class="aufklapp-inhalt">
+        <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
+          <table class:list={[{ 'tabelle-breit': mitBegruendung || mitHandmassen }]}>
+            <caption id="alt-tabelle-caption">
+              <span class="caption-text">
+                {annahmen === 'keine'
+                  ? 'Richtwerte zu Stabgröße und Aufsicht nach Alter'
+                  : 'Neue Richtwerte zu Stabgrößen'}
+                {d.stand && (
+                  <>
+                    , Stand: <Datum datum={d.stand} />
+                  </>
+                )}
+              </span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Alter</th>
+                <th scope="col">Stablänge</th>
+                <th scope="col">Aufsicht</th>
+                <th scope="col">Durchmesser</th>
+                {mitBegruendung && <th scope="col">Begründung</th>}
+                {mitHandmassen && <th scope="col">Handmaße</th>}
+                <th scope="col">Herkunft</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+            </thead>
+            <tbody>
+              {gruppen.map((g, i) => {
+                const aktiv = i === anzeige.gruppeIndex;
+                return (
+                  <tr data-gruppe={i} class:list={[{ aktiv }]}>
+                    <th scope="row">
+                      {altersgruppeText(g, r.max)}
+                      <span class="markierung" data-markierung hidden={!aktiv}>
+                        Deine Auswahl
+                      </span>
+                    </th>
+                    <td class="zahl" data-label="Stablänge">
+                      {spanneText(g.laenge_mm)}
+                    </td>
+                    <td data-label="Aufsicht">{g.aufsicht ?? 'keine Angabe'}</td>
+                    <td class="zahl" data-label="Durchmesser">
+                      {spanneText(g.durchmesser_mm)}
+                    </td>
+                    {mitBegruendung && <td data-label="Begründung">{beschreibeWert(g.begruendung)}</td>}
+                    {mitHandmassen && <td data-label="Handmaße">{beschreibeWert(g.handmasse)}</td>}
+                    <td data-label="Herkunft">
+                      <StatusMarke eintrag={{ ...g, begruendung: null }} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
   </section>
 )}
 
