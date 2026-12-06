@@ -3,6 +3,14 @@
 //   one item of its checklist that the set is never carried or worn around the neck: the item has the word neck as a
 //   whole word (Hals; not Halstuch or necklace) and a negation (nie, nicht, …; never, not, …);
 // - its checklist ("Checkliste …"/"Checklist …") is the first ## section after "Kurz gesagt"/"In short";
+// - one item of that checklist names the emergency number 112 (as a whole number, not 1120);
+// - it has its own ## section on burns or emergencies (a heading with a word for burn, emergency or first aid:
+//   verbrennt, Verbrennung, Notfall, Erste Hilfe; burnt, burns, emergency, first aid) that names 112 and links to an
+//   external first aid source (an inline link or autolink to http(s)) that is listed in the article's `quellen`; which
+//   organisation (today the DRK) is not fixed;
+// - it keeps the questions about whether the child is ready: a ## section with a bullet list of at least three items
+//   that are questions (end with "?");
+// - it keeps the learning steps: a ## section with a numbered list of at least three items;
 // - no published article (blog, blog-en) states an age group as a rule ("zwischen 5 und 8 Jahren", "ab 8 Jahren",
 //   "aged between 5 and 8", "5 to 8 years", "8+"): supervision decides, not age. Checked are the body and the front
 //   matter fields shown on the page (title, description, FAQ, alt text of the title image); source titles are
@@ -87,6 +95,31 @@ const WARNUNG = {
 const warntVorHals = (sprache: Sprache, text: string) =>
   WARNUNG[sprache].hals.test(text) && WARNUNG[sprache].verneinung.test(text);
 
+/** The emergency number as a whole number: "Notruf 112", "**112**"; not "1120", "0112" or "1.112". */
+const NOTRUF = /(?<![\p{L}\d]|\d[.,])112(?![\p{L}\d]|[.,]\d)/u;
+
+/** Words in the heading of the emergency section, never the whole heading. */
+const NOTFALL: Record<Sprache, RegExp> = {
+  de: new RegExp(`${W}(?:verbr[ae]nn\\p{L}*|Brandwunde\\p{L}*|Notf[äa]ll\\p{L}*|Erste[-\\s]+Hilfe)`, 'iu'),
+  en: new RegExp(`${W}(?:burn(?:s|t|ed|ing)?|emergenc(?:y|ies)|first[-\\s]+aid)${E}`, 'iu'),
+};
+
+/** The external URLs a text links to: inline links "[text](https://…)" and autolinks "<https://…>". */
+const externeLinks = (text: string) =>
+  [...text.matchAll(/\]\(\s*<?(https?:\/\/[^\s>)]+)|<(https?:\/\/[^\s>]+)>/g)].map((t) => (t[1] ?? t[2])!);
+
+/** The list items of a section, each only up to its first blank line (no paragraph after the list). */
+const punkteKurz = (text: string) => punkte(text).map((p) => p.split(/\n[ \t]*\n/)[0]!.trim());
+
+/** Bullet items that are questions: "- Hört dein Kind sofort auf, wenn du „Stopp“ sagst?" */
+const fragen = (text: string) => punkteKurz(text).filter((p) => /^[-*+][ \t]/.test(p) && /\?[“”"’'»«)]*$/.test(p));
+
+/** Items of a numbered list: "1. **Zuschauen.** …", "2) …". */
+const schritte = (text: string) => punkteKurz(text).filter((p) => /^\d+[.)][ \t]/.test(p));
+
+/** At least this many questions and steps (today 5 each), so that one left-over item does not count as the list. */
+const MINDESTENS = 3;
+
 describe.each(['de', 'en'] as const)('parents’ article (%s)', (sprache) => {
   const namen = ELTERNARTIKEL[sprache];
   const artikel = WARNUNG[sprache].artikel();
@@ -112,6 +145,103 @@ describe.each(['de', 'en'] as const)('parents’ article (%s)', (sprache) => {
       items.filter((t) => warntVorHals(sprache, t)),
       `checklist items:\n${items.join('\n')}`,
     ).not.toHaveLength(0);
+  });
+
+  it('names the emergency number 112 in one checklist item', () => {
+    const listen = abschnitte(body).filter((a) => beginntMit(a.titel, namen.checkliste));
+    expect(listen, `## headings: ${titel.join(' | ')}`).toHaveLength(1);
+    const items = punkteKurz(listen[0]!.text);
+    expect(items.length).toBeGreaterThan(0);
+    expect(
+      items.filter((t) => NOTRUF.test(t)),
+      `checklist items:\n${items.join('\n')}`,
+    ).not.toHaveLength(0);
+  });
+
+  it('has a section on burns or emergencies that names 112 and links to a first aid source from `quellen`', () => {
+    const notfall = abschnitte(body).filter((a) => NOTFALL[sprache].test(a.titel));
+    expect(notfall, `no ## heading on burns or emergencies: ${titel.join(' | ')}`).not.toHaveLength(0);
+    const mit112 = notfall.filter((a) => NOTRUF.test(a.text));
+    expect(mit112, `no 112 in: ${notfall.map((a) => a.titel).join(' | ')}`).not.toHaveLength(0);
+    const quellen = new Set((artikel?.data.quellen ?? []).map((q) => q.url));
+    const links = mit112.flatMap((a) => externeLinks(a.text));
+    expect(links, `no external link in: ${mit112.map((a) => a.titel).join(' | ')}`).not.toHaveLength(0);
+    expect(
+      links.filter((url) => quellen.has(url)),
+      `links ${links.join(', ')}; quellen ${[...quellen].join(', ')}`,
+    ).not.toHaveLength(0);
+  });
+
+  it(`has a section with at least ${MINDESTENS} questions on whether the child is ready (bullet items ending in ?)`, () => {
+    const anzahl = abschnitte(body).map((a) => fragen(a.text).length);
+    expect(
+      Math.max(0, ...anzahl),
+      `questions per ## section: ${titel.map((t, i) => `${t}: ${anzahl[i]}`).join(' | ')}`,
+    ).toBeGreaterThanOrEqual(MINDESTENS);
+  });
+
+  it(`has a section with the learning steps as a numbered list of at least ${MINDESTENS} items`, () => {
+    const anzahl = abschnitte(body).map((a) => schritte(a.text).length);
+    expect(
+      Math.max(0, ...anzahl),
+      `numbered items per ## section: ${titel.map((t, i) => `${t}: ${anzahl[i]}`).join(' | ')}`,
+    ).toBeGreaterThanOrEqual(MINDESTENS);
+  });
+});
+
+describe('features of the safety sections', () => {
+  it.each([
+    ['Ein Telefon für den Notruf 112 ist dabei.', true],
+    ['wählst du sofort den Notruf **112**.', true],
+    ['A phone for the emergency number 112 is at hand.', true],
+    ['Notruf: 112', true],
+    ['Die Nummer 1120 gibt es nicht.', false],
+    ['Vorwahl 0112', false],
+    ['Es kostet 1.112 Euro.', false],
+    ['Der Stab wiegt 112g.', false],
+    ['Ein Telefon ist dabei.', false],
+  ] as const)('„%s“ names 112: %s', (text, erwartet) => {
+    expect(NOTRUF.test(text)).toBe(erwartet);
+  });
+
+  it.each([
+    ['de', 'Was tust du, wenn sich dein Kind verbrennt?', true],
+    ['de', 'Wenn sich dein Kind verbrannt hat', true],
+    ['de', 'Erste Hilfe bei Verbrennungen', true],
+    ['de', 'Im Notfall', true],
+    ['de', 'Checkliste vor dem ersten Funken', false],
+    ['de', 'Brennbares wegräumen', false],
+    ['de', 'Was ich selbst teste', false],
+    ['en', 'What do you do if your child gets burnt?', true],
+    ['en', 'Burns and first aid', true],
+    ['en', 'In an emergency', true],
+    ['en', 'Checklist before the first spark', false],
+    ['en', 'Sunburnt hands', false],
+    ['en', 'Choosing a burner', false],
+  ] as const)('%s: heading „%s“ is about burns or emergencies: %s', (sprache, text, erwartet) => {
+    expect(NOTFALL[sprache].test(text)).toBe(erwartet);
+  });
+
+  it('finds external links, not internal ones', () => {
+    expect(externeLinks('etwa beim [Deutschen Roten Kreuz](https://www.drk.de/a/b/). Ich …')).toEqual([
+      'https://www.drk.de/a/b/',
+    ]);
+    expect(externeLinks('[DRK](<https://www.drk.de/a/> "Titel") und <http://example.org/x>')).toEqual([
+      'https://www.drk.de/a/',
+      'http://example.org/x',
+    ]);
+    expect(externeLinks('[Vergleichstest](../../vergleichstest/) und [Artikel](../anderer-artikel/)')).toEqual([]);
+    expect(externeLinks('Deutsches Rotes Kreuz, drk.de')).toEqual([]);
+    // an address as code is no link
+    expect(externeLinks('Die Adresse `https://www.drk.de/` steht im Impressum.')).toEqual([]);
+  });
+
+  it('counts questions only in bullet items and steps only in numbered items', () => {
+    const text =
+      'Fragen:\n\n- Hört dein Kind auf „Stopp“?\n- Kann es ruhig sitzen?\n- Das ist keine Frage.\n\n' +
+      'Wenn du zögerst: Warte noch?\n\n1. **Zuschauen.** Du zeigst es.\n2) Üben?\n- Kein Schritt.\n';
+    expect(fragen(text)).toEqual(['- Hört dein Kind auf „Stopp“?', '- Kann es ruhig sitzen?']);
+    expect(schritte(text)).toEqual(['1. **Zuschauen.** Du zeigst es.', '2) Üben?']);
   });
 });
 
