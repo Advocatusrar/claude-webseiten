@@ -850,6 +850,15 @@ a.tag:hover {
   border-radius: var(--radius);
 }
 
+/* Caption of a photo in an article: an emphasised line right after the image in the same paragraph. */
+.prose img + em {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: 0.95rem;
+  text-align: center;
+  color: var(--muted);
+}
+
 /* Photos at the top of a page (title image of an article, blog overview, target group pages).
    width and height of the file reserve the space before the image loads; the files are cut to
    their proportions beforehand (docs/bildnachweise.md), so nothing is cropped here, except the

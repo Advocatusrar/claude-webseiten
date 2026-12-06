@@ -2,8 +2,8 @@
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-04
-updatedDate: 2026-12-04
+stand: 2026-12-05
+updatedDate: 2026-12-05
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -39,6 +39,21 @@ titelbild:
 - Before the first spark: tie hair back, protect the eyes, have water or sand ready, clear away anything flammable.
 - The rod length in the calculator is my assumption. Whether your child handles sparks safely depends on supervision, not on the size of the rod.
 - I have not tested children’s ferro rods yet. Until then, this applies to every product: ‘Not tested yet, manufacturer specifications unchecked.’
+
+## Checklist before the first spark
+
+- An adult sits right beside the child and is not distracted.
+- A stop word has been agreed.
+- Long hair is tied back, scarves and drawstrings have been taken off.
+- The safety glasses are on.
+- Carry the fire-starter set of rod and striker in a trouser pocket or a pouch, never around the neck.
+- The ground is clear of dry grass and leaves.
+- Water or sand is within arm’s reach.
+- The direction of the strike points away from the body and from other people.
+- Onlookers stand at a distance and not in the direction of the strike.
+- It is not dry and not windy, and fires are allowed at the location.
+- A phone for the emergency number 112 is at hand.
+- After practice, everything has been put out, and the ferro rod is back out of children’s reach.
 
 ## From what age can a child use a ferro rod?
 
@@ -125,20 +140,6 @@ Sparks can burn skin and set clothing on fire. So think beforehand about what yo
 - For severe or extensive burns, call the emergency number **112** immediately.
 - How to cool and treat a burn is something to read up on beforehand from a first aid organisation, such as the [German Red Cross (Deutsches Rotes Kreuz)](https://www.drk.de/hilfe-in-deutschland/erste-hilfe/verbrennungen/). I deliberately give no instructions of my own here, because I have not yet checked the current recommendations myself.
 - First aid organisations offer courses, including on emergencies involving children. Such a course is good preparation before you light fires with children.
-
-## Checklist before the first spark
-
-- An adult sits right beside the child and is not distracted.
-- The stop word has been agreed.
-- Long hair is tied back, scarves and drawstrings have been taken off.
-- The safety glasses are on.
-- The ground is clear of dry grass and leaves.
-- Water or sand is within arm’s reach.
-- The direction of the strike points away from the body and from other people.
-- Onlookers stand at a distance and not in the direction of the strike.
-- It is not dry and not windy, and fires are allowed at the location.
-- A phone for the emergency number 112 is at hand.
-- After practice, everything has been put out, and the ferro rod is back out of children’s reach.
 
 ## What I test myself
 

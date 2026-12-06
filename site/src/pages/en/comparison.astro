@@ -6,6 +6,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Datum from '../../components/Datum.astro';
 import Foto from '../../components/Foto.astro';
 import holzTipi from '../../assets/bilder/holz-tipi-rauch.jpg';
+import modelleUebersicht from '../../assets/bilder/modelle-uebersicht.jpg';
 import RechnerLebensdauer from '../../components/RechnerLebensdauer.astro';
 import RechnerAlter from '../../components/RechnerAlter.astro';
 import Ueberschriften from '../../components/Ueberschriften.astro';
@@ -141,6 +142,13 @@ const jsonLd = [
     </section>
     <section class="abschnitt" aria-labelledby="products">
       <h2 id="products">Products compared</h2>
+      <Foto
+        bild={modelleUebersicht}
+        alt="More than twenty ferro rods and strikers lie side by side on a weathered wooden board, with firewood and leaves beneath it."
+        sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
+        breiten={[480, 800, 1200, 1600, 2000]}
+        class="seitenbild"
+      />
       {produkte.length === 0 ? (
         <p class="box box-info">
           No products have been recorded yet. The table with manufacturer specifications and my own measurements will

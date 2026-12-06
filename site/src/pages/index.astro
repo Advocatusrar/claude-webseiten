@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import ArtikelListe from '../components/ArtikelListe.astro';
 import HeroFunken from '../components/HeroFunken.astro';
+import Foto from '../components/Foto.astro';
+import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
 import { SITE } from '../site';
 import { alleArtikel, fuerZielgruppe, mitThema } from '../lib/blog';
 import { THEMEN, ZIELGRUPPEN, ZIELGRUPPEN_IDS, type Thema } from '../lib/labels';
@@ -79,6 +81,13 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
             </ul>
           </div>
         </div>
+        <Foto
+          bild={modelleUebersicht}
+          alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
+          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
+          breiten={[480, 800, 1200, 1600, 2000]}
+          class="seitenbild"
+        />
       </section>
 
       <aside class="box box-hinweis einblenden" aria-labelledby="sicherheit-zuerst">
