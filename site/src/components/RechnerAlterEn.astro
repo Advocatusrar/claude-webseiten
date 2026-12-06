@@ -6,8 +6,9 @@ import { altersAnzeigeEn, aufsichtEn, spanneTextEn } from '../lib/rechner-en';
 import Datum from './Datum.astro';
 interface Props {
   artikelVorhanden: boolean;
+  artikelEn?: { href: string; title: string } | null;
 }
-const { artikelVorhanden } = Astro.props;
+const { artikelVorhanden, artikelEn } = Astro.props;
 const d = daten as unknown as RechnerDaten;
 const r = d.stablaenge_nach_alter.regler.alter;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
@@ -100,10 +101,17 @@ const groupText = (g: (typeof gruppen)[number]) =>
         </div>
       </fieldset>
       <p class="box box-info" data-linkshaender-hinweis>
-        <strong>For left-handed people:</strong> The rod size guide values do not distinguish between handedness.
-        {artikelVorhanden
-          ? 'The English article for left-handed people is not yet available.'
-          : 'I have not yet published an article for left-handed people.'}
+        <strong>For left-handed people:</strong> The rod size guide values do not distinguish between handedness.{' '}
+        {artikelEn ? (
+          <>
+            What matters for the striker and the handle is covered in the article{' '}
+            <a href={artikelEn.href}>‘{artikelEn.title}’</a>.
+          </>
+        ) : artikelVorhanden ? (
+          'The English article for left-handed people is not yet available.'
+        ) : (
+          'I have not yet published an article for left-handed people.'
+        )}
       </p>
     </div>
     <div class="ergebnis">
