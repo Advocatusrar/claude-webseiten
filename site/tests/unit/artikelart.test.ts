@@ -7,19 +7,17 @@
 // - the real articles (source files through the schema, sammlungen.ts): while no product has a test of its own
 //   (eigenerTest), llms.txt says no test results are published, so no published article may carry the test label; an
 //   English article carries the fields of its original (site/CLAUDE.md, "Englischen Artikel anlegen"); the striker
-//   article, where the comparison pages put the measurements of eleven strikers, is published with a label of its own
-//   measurements;
+//   article, with my measurements of eleven strikers, is published with a label of its own measurements;
 // - the label on the article page, in the article list and in the Markdown version, German and English, for each kind
 //   (synthetic articles, so every kind is checked whatever the real articles are);
-// - the comparison pages: the German one links the striker article with its title in „…“, otherwise "(Artikel
-//   folgt)"; the English one never links a German page (the English translation once it is published, its title in
-//   ‘…’, otherwise "(coming soon)"); both name the eleven strikers and that the ignition tests follow;
 // - llms.txt: explains the background label (neither measurements nor test results of my own) and the label of
-//   measurements (no ignition tests); its state line agrees with the real data: no test results while no product has a
-//   test of its own, and then no published article carries the test label; the published German articles with
-//   measurements counted, with no ignition tests, and listed. Conditional on the data, so a product with a test of its
-//   own or an article with measurements more or less does not break it, a contradiction between label and llms.txt
-//   does.
+//   measurements (my measurements, not called test results); its state line agrees with the data: no test results
+//   while no product has a test of its own, and then no published article carries the test label; with a tested
+//   product it never says there are none; the published German articles with measurements counted (drafts and English
+//   translations not), never called test results, and listed; no word of measurements without such an article. The
+//   real data conditional, so a product with a test of its own or an article with measurements more or less does not
+//   break it, a contradiction between label and llms.txt does; synthetic data for the branches the real data do not
+//   reach.
 // Key facts only, not the wording of the sentences. The built site, all of these side by side:
 // tests/e2e/artikelart.spec.ts.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -34,11 +32,8 @@ import { artikelAlsMarkdown } from '../../src/lib/markdown';
 import { url } from '../../src/lib/url';
 import ArtikelseiteDe from '../../src/pages/blog/[...slug].astro';
 import ArtikelseiteEn from '../../src/pages/en/blog/[...slug].astro';
-import VergleichEn from '../../src/pages/en/comparison.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
-import VergleichDe from '../../src/pages/vergleichstest.astro';
 import { entitaeten } from '../e2e/ich-form';
-import { tags } from '../e2e/sprachen';
 import { sammlungAusDateien } from './sammlungen';
 
 type Name = 'blog' | 'blog-en';
@@ -164,12 +159,6 @@ const elemente = (html: string, name: string, klasse: string) =>
     .filter(([, attribute]) => (/\bclass="([^"]*)"/.exec(attribute)?.[1] ?? '').split(/\s+/).includes(klasse))
     .map(([, , inhalt]) => inhalt);
 
-/** The paragraphs of a page whose text matches every pattern. */
-const absaetzeMit = (html: string, ...muster: RegExp[]) =>
-  [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)]
-    .map(([, inhalt]) => inhalt)
-    .filter((p) => muster.every((m) => m.test(text(p))));
-
 describe('artikelart()', () => {
   it.each(FAELLE)('$fall gives $art', ({ felder, art }) => {
     expect(artikelart(felder)).toBe(art);
@@ -215,7 +204,7 @@ describe('the real articles', () => {
     expect(abweichend).toEqual([]);
   });
 
-  it('the striker article, where the comparison pages put the measurements of eleven strikers, is published with a label of its own measurements', () => {
+  it('the striker article, with my measurements of eleven strikers, is published with a label of its own measurements', () => {
     const striker = veroeffentlicht('blog').find((a) => a.id === STRIKER);
     expect(striker, `${STRIKER} published`).toBeDefined();
     expect(artikelart(striker!.data)).not.toBe('grundlagen');
@@ -254,73 +243,6 @@ describe.each(['de', 'en'] as const)('the label in %s', (sprache) => {
   });
 });
 
-describe('the comparison pages', () => {
-  const ohneStriker = () => ({
-    blog: sammlungAusDateien('blog').filter((a) => a.id !== STRIKER),
-    'blog-en': sammlungAusDateien('blog-en').filter((a) => a.data.original !== STRIKER),
-  });
-
-  it('German: names the measurements of eleven strikers, links the striker article while it is published, ignition tests follow', async () => {
-    const striker = veroeffentlicht('blog').find((a) => a.id === STRIKER)!;
-    for (const [fall, ersetzt, links] of [
-      ['published', {}, [url(`blog/${STRIKER}/`)]],
-      ['not published', ohneStriker(), []],
-    ] as const) {
-      const absaetze = absaetzeMit(await rendern(VergleichDe, 'vergleichstest/', {}, ersetzt), /\belf\b/, /Striker/);
-      expect(absaetze, fall).toHaveLength(1);
-      const satz = text(absaetze[0]);
-      expect(satz, fall).toMatch(/Messungen/);
-      expect(satz, fall).toMatch(/Zündtest/);
-      expect(satz, `${fall}: measurements are no test results`).not.toMatch(/Testergebnis/);
-      expect(satz, `${fall}: no space before a punctuation mark`).not.toMatch(/\s[.,;:]/);
-      const anker = tags(absaetze[0], 'a');
-      expect(
-        anker.map((a) => a.href),
-        fall,
-      ).toEqual(links);
-      if (links.length) {
-        expect(text(absaetze[0].match(/<a\b[\s\S]*?<\/a>/)![0]), fall).toBe(striker.data.title);
-        expect(satz, `${fall}: the title in German quotation marks`).toContain(`„${striker.data.title}“`);
-      }
-      // without a link the article is announced as following, as everywhere on the German pages
-      const folgt = elemente(absaetze[0], 'span', 'folgt').map(text);
-      expect(folgt, fall).toHaveLength(links.length ? 0 : 1);
-      if (!links.length) expect(folgt[0], fall).toMatch(/\(Artikel folgt\)$/);
-    }
-  });
-
-  it('English: names the measurements of eleven strikers, links no German page, the translation once it is published', async () => {
-    const draft = eintrag('blog-en', 'striker-entwurf', { original: STRIKER, draft: true });
-    const uebersetzung = eintrag('blog-en', 'what-to-look-for-in-a-striker', { original: STRIKER });
-    const { blog, 'blog-en': en } = ohneStriker();
-    const echt = { blog: sammlungAusDateien('blog') };
-    for (const [fall, ersetzt, links] of [
-      ['no translation (a draft)', { ...echt, 'blog-en': [...en, draft] }, []],
-      ['published translation', { ...echt, 'blog-en': [...en, uebersetzung] }, [url(`en/blog/${uebersetzung.id}/`)]],
-      ['the German article not published', { blog, 'blog-en': en }, []],
-    ] as const) {
-      const html = await rendern(VergleichEn, 'en/comparison/', {}, ersetzt);
-      const absaetze = absaetzeMit(html, /\beleven\b/, /striker/i);
-      expect(absaetze, fall).toHaveLength(1);
-      const satz = text(absaetze[0]);
-      expect(satz, fall).toMatch(/measurements/);
-      expect(satz, fall).toMatch(/ignition test/i);
-      expect(satz, `${fall}: measurements are no test results`).not.toMatch(/test result/i);
-      expect(satz, `${fall}: no space before a punctuation mark`).not.toMatch(/\s[.,;:]/);
-      expect(
-        tags(absaetze[0], 'a').map((a) => a.href),
-        fall,
-      ).toEqual(links);
-      // without a link the article is announced as coming soon, as everywhere on the English pages
-      const folgt = elemente(absaetze[0], 'span', 'folgt').map(text);
-      expect(folgt, fall).toHaveLength(links.length ? 0 : 1);
-      if (!links.length) expect(folgt[0], fall).toMatch(/\(coming soon\)$/);
-      if (links.length)
-        expect(satz, `${fall}: the title in British quotation marks`).toContain(`‘${uebersetzung.data.title}’`);
-    }
-  });
-});
-
 describe('llms.txt', () => {
   async function llms(ersetzt: Partial<Record<string, readonly unknown[]>> = {}) {
     stand.ersetzt = ersetzt;
@@ -334,7 +256,14 @@ describe('llms.txt', () => {
     }
   }
 
-  it('explains the labels: a background article has neither measurements nor test results of my own, one with measurements no ignition tests', async () => {
+  /** Whether a piece of text claims test results: "Testergebnisse" not after keine, weder, noch, ohne or nicht. */
+  const bejahtTestergebnisse = (teil: string) =>
+    /Testergebnis/.test(teil.replace(/\b(?:kein\w*|weder|noch|ohne|nicht)\b[^,;.]*?Testergebniss?\w*/g, ''));
+
+  /** The clauses of the state line that speak of measurements. */
+  const messklauseln = (s: string) => s.split(';').filter((k) => /Messungen/.test(k));
+
+  it('explains the labels: a background article has neither measurements nor test results of my own, one with measurements my measurements, not test results', async () => {
     // the sentences outside the state line (which names the label of measurements too, while such articles exist)
     const saetze = (await llms()).zeilen
       .filter((z) => !z.startsWith('Stand '))
@@ -349,7 +278,11 @@ describe('llms.txt', () => {
     }
     const messungen = ueber(LABEL.de.messungen);
     expect(messungen.length, `a sentence explains „${LABEL.de.messungen}“`).toBeGreaterThan(0);
-    for (const s of messungen) expect(s).toMatch(/keine Zündtests/);
+    for (const s of messungen) {
+      // the label names measurements itself: the sentence says so outside it
+      expect(s.replaceAll(`„${LABEL.de.messungen}“`, ''), s).toMatch(/Messungen/);
+      expect(bejahtTestergebnisse(s), `${s}: measurements are no test results`).toBe(false);
+    }
   });
 
   it('the state line agrees with the products and the labels of the real articles, and the articles with measurements are listed', async () => {
@@ -372,10 +305,12 @@ describe('llms.txt', () => {
         'llms.txt says no test results are published',
       ).toEqual([]);
 
-    if (mitMessungen.length === 0) expect(s, 'no article with measurements').not.toMatch(/Messungen|Zündtest/);
+    if (mitMessungen.length === 0) expect(s, 'no article with measurements').not.toMatch(/Messungen/);
     else {
       const anzahl = mitMessungen.length === 1 ? 'ein' : String(mitMessungen.length);
-      expect(s).toMatch(new RegExp(`\\b${anzahl} Artikel\\b[^;]*Messungen[^;]*keine Zündtests`));
+      expect(s).toMatch(new RegExp(`\\b${anzahl} Artikel\\b[^;]*Messungen`));
+      for (const k of messklauseln(s))
+        expect(bejahtTestergebnisse(k), `${k}: measurements are no test results`).toBe(false);
     }
     for (const a of mitMessungen)
       expect(
@@ -384,7 +319,7 @@ describe('llms.txt', () => {
       ).toBe(true);
   });
 
-  it('counts the published German articles with measurements and says nothing of them without one', async () => {
+  it('counts the published German articles with measurements, not drafts or translations, and says nothing of them without one', async () => {
     const zwei = await llms({
       blog: [
         eintrag('blog', 'messungen-eins', { messungen: true }),
@@ -392,14 +327,36 @@ describe('llms.txt', () => {
         eintrag('blog', 'messungen-entwurf', { messungen: true, draft: true }),
         eintrag('blog', 'grundlagen'),
       ],
-      'blog-en': [],
+      'blog-en': [eintrag('blog-en', 'measurements-one', { original: 'messungen-eins', messungen: true })],
       produkte: [],
     });
     expect(zwei.stand).toMatch(/keine eigenen Testergebnisse/);
-    expect(zwei.stand).toMatch(/\b2 Artikel\b[^;]*Messungen[^;]*Zündtests/);
+    expect(zwei.stand).toMatch(/\b2 Artikel\b[^;]*Messungen/);
+    for (const k of messklauseln(zwei.stand)) expect(bejahtTestergebnisse(k), k).toBe(false);
+
+    const einer = await llms({
+      blog: [eintrag('blog', 'messungen-eins', { messungen: true }), eintrag('blog', 'grundlagen')],
+      'blog-en': [],
+      produkte: [],
+    });
+    expect(einer.stand).toMatch(/\bein Artikel\b[^;]*Messungen/);
 
     const keiner = await llms({ blog: [eintrag('blog', 'grundlagen')], 'blog-en': [], produkte: [] });
     expect(keiner.stand).toMatch(/keine eigenen Testergebnisse/);
-    expect(keiner.stand).not.toMatch(/Messungen|Zündtest/);
+    expect(keiner.stand).not.toMatch(/Messungen/);
+  });
+
+  it('with a product tested by me it never says no test results are published', async () => {
+    const produkt = (id: string, eigenerTest?: Record<string, unknown>) => ({
+      id,
+      data: { name: id, ...(eigenerTest ? { eigenerTest } : {}) },
+    });
+    const { stand: s } = await llms({
+      blog: [eintrag('blog', 'grundlagen')],
+      'blog-en': [],
+      produkte: [produkt('getestet', { getestet_am: new Date('2026-12-01') }), produkt('ungetestet')],
+    });
+    expect(s).not.toMatch(/keine eigenen Testergebnisse/);
+    expect(s).toMatch(/\beigene Testergebnisse zu 1 Produkt\b/);
   });
 });

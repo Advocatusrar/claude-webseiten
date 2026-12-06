@@ -29,7 +29,7 @@ export const GET: APIRoute = async () => {
     '',
   );
   z.push(
-    `Ich, ${SITE.betreiber.name}, betreibe die Website und teste Produkte selbst. Messwerte und Testergebnisse stammen ausschließlich aus eigenen Messungen und Tests; Herstellerangaben sind als solche gekennzeichnet. Jeder Artikel nennt seine Quellen mit Abrufdatum und ein Stand-Datum. Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten weder eigene Messungen noch eigene Testergebnisse. Artikel mit der Kennzeichnung „${UI.de.artikel.mitMessungen}“ enthalten meine Messungen, aber keine Zündtests. Sprache: Deutsch.`,
+    `Ich, ${SITE.betreiber.name}, betreibe die Website und teste Produkte selbst. Messwerte und Testergebnisse stammen ausschließlich aus eigenen Messungen und Tests; Herstellerangaben sind als solche gekennzeichnet. Jeder Artikel nennt seine Quellen mit Abrufdatum und ein Stand-Datum. Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten weder eigene Messungen noch eigene Testergebnisse. Artikel mit der Kennzeichnung „${UI.de.artikel.mitMessungen}“ enthalten meine Messungen. Sprache: Deutsch.`,
     '',
   );
   // Current state, derived from the data at build time.
@@ -38,16 +38,10 @@ export const GET: APIRoute = async () => {
       ? 'noch keine eigenen Testergebnisse veröffentlicht'
       : `eigene Testergebnisse zu ${getestet} ${getestet === 1 ? 'Produkt' : 'Produkten'} veröffentlicht`,
   ];
-  // Measurements are not test results: say so while articles with measurements exist but no ignition tests.
+  // Measurements are not test results: name them separately while articles with measurements exist.
   if (messungen > 0)
     stand.push(
-      `${messungen === 1 ? 'ein Artikel enthält' : `${messungen} Artikel enthalten`} meine Messungen („${UI.de.artikel.mitMessungen}“), aber keine Zündtests`,
-    );
-  if (annahmen === 'alle')
-    stand.push('alle Werte der Rechner sind meine vorläufigen Annahmen, weder gemessen noch durch Quellen belegt');
-  else if (annahmen === 'einige')
-    stand.push(
-      'einige Werte der Rechner sind noch meine vorläufigen Annahmen (auf der Seite als „Annahme“ gekennzeichnet)',
+      `${messungen === 1 ? 'ein Artikel enthält' : `${messungen} Artikel enthalten`} meine Messungen („${UI.de.artikel.mitMessungen}“)`,
     );
   z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
 

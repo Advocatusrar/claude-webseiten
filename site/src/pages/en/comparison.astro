@@ -11,9 +11,7 @@ import RechnerAlter from '../../components/RechnerAlter.astro';
 import Ueberschriften from '../../components/Ueberschriften.astro';
 import { Content as Testmethodik } from '../../texte/en/testmethodik.md';
 import { SITE_EN } from '../../site';
-import { alleArtikelEn } from '../../lib/blog';
-import { UI } from '../../lib/ui';
-import { absoluteUrl, pfadeEn, url } from '../../lib/url';
+import { absoluteUrl, pfadeEn } from '../../lib/url';
 import { autorLd, breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 import { datumIso } from '../../lib/format';
 import { anteilAnnahmen, type RechnerDaten } from '../../lib/rechner';
@@ -31,9 +29,6 @@ for (const p of produkte) {
     throw new Error(`Product ${p.id}: notizen and notizen_en must both be present or both absent`);
 }
 const getestet = produkte.filter((p) => p.data.eigenerTest);
-// English counterpart of the striker article with the measurements of eleven strikers. Until it is published
-// the text stays plain, with "(coming soon)", and never links to the German article.
-const strikerArtikel = (await alleArtikelEn()).find((a) => a.data.original === 'striker-worauf-achten');
 const alterAnnahmen = anteilAnnahmen((rechnerDaten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
 const kategorien = { feuerstahl: 'Ferro rod', striker: 'Striker', set: 'Set' } as const;
 const eignung = { ja: 'Yes', nein: 'No', eingeschraenkt: 'Limited', ungeprueft: 'Not checked yet' } as const;
@@ -109,19 +104,6 @@ const jsonLd = [
           I test ferro rods, strikers and tethers myself and independently. There is no advertising or affiliate linking
           on this page. Manufacturer specifications and my own measurements are kept separate so you can see which
           results come from my own measurements.
-        </p>
-        <p>
-          My measurements of eleven strikers are in the article{' '}
-          {strikerArtikel ? (
-            <>
-              {'‘'}
-              <a href={url(pfadeEn.artikel(strikerArtikel.id))}>{strikerArtikel.data.title}</a>
-              {'’'}
-            </>
-          ) : (
-            <span class="folgt">on strikers ({UI.en.folgt})</span>
-          )}
-          . Ignition tests will follow.
         </p>
       </div>
       <Foto
