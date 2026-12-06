@@ -48,7 +48,7 @@ titelbild:
 - The ground is clear of dry grass and leaves.
 - Water or sand is within arm’s reach.
 - The direction of the strike points away from the body and from other people.
-- Onlookers stand at a distance and not in the direction of the strike.
+- Only one child strikes sparks at a time; onlookers stand at a distance and not in the direction of the strike.
 - It is not dry and not windy, and fires are allowed at the location.
 - A phone for the emergency number 112 is at hand.
 - After practice, everything has been put out, and the ferro rod is back out of children’s reach.
@@ -81,6 +81,8 @@ I suggest these rules as a basic framework:
 How much independence is possible later is your decision.
 
 ## How do you prepare the spot?
+
+What needs to be ready before the first spark is listed in the checklist above.
 
 Sparks fly in the direction of the strike. They can ignite dry grass, leaves, hair or clothing.
 

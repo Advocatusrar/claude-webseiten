@@ -46,7 +46,7 @@ draft: false
 - Der Untergrund ist frei von trockenem Gras und Laub.
 - Wasser oder Sand steht in Griffweite.
 - Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.
-- Zuschauer stehen mit Abstand und nicht in Zugrichtung.
+- Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Zugrichtung.
 - Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.
 - Ein Telefon für den Notruf 112 ist dabei.
 - Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
@@ -79,6 +79,8 @@ Diese Regeln schlage ich als Grundgerüst vor:
 Wie viel Selbstständigkeit später möglich ist, entscheidest du.
 
 ## Wie bereitest du den Platz vor?
+
+Was vor dem ersten Funken bereitliegen muss, steht in der Checkliste oben.
 
 Funken fliegen in Zugrichtung. Sie können trockenes Gras, Laub, Haare oder Kleidung entzünden.
 
