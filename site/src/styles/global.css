@@ -1393,6 +1393,14 @@ legend {
   hyphens: auto;
 }
 
+/* The heading inside the summary (so heading navigation reaches it) looks like the plain summary text. */
+.aufklapp-titel {
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  min-width: 0;
+}
+
 .aufklapp > summary::-webkit-details-marker {
   display: none;
 }

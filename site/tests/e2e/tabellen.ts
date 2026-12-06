@@ -117,7 +117,7 @@ export async function tabellenLage(page: Page) {
 /**
  * The checks of the stacked table areas at one moment: there are some, each has body cells, and each is stacked exactly
  * when the media query of the small screens holds (control). If they are stacked: every caption is measured, and with
- * mitTitel (the comparison pages, whose calculator tables have one) there is at least one (control); none of them
+ * mitTitel (the calculators pages, whose calculator tables have one) there is at least one (control); none of them
  * scrolls sideways; a caption word is broken without a hyphen only where the piece it falls in is wider than a whole
  * line of the caption (overflow-wrap: anywhere in global.css is a last resort), and at the default font size not at
  * all; no character of a caption lies outside its box or the viewport. wann names the state in messages. A table from
