@@ -177,7 +177,7 @@ How far apart a manufacturer’s specification and practice can be is shown by a
 
 For you, this means: compare size and, if stated, hardness. You are better off not comparing strike counts from different manufacturers with each other.
 
-The [rod life calculator](../../comparison/#calculators) estimates from length and diameter how long a rod will last with your use. Its parameters are currently my provisional assumptions, not measurements.
+The [rod life calculator](../../calculators/#rechner-lebensdauer) estimates from length and diameter how long a rod will last with your use. Its parameters are currently my provisional assumptions, not measurements.
 
 ## Does the formulation matter?
 

@@ -59,7 +59,7 @@ The order is the same for every product:
 
 ## Dimensions and weight
 
-- **Length:** measured with callipers as the overall length as delivered. For rods I also measure the free length from handle to tip. This corresponds to what the [calculator](../comparison/#calculators) calls ‘usable length’.
+- **Length:** measured with callipers as the overall length as delivered. For rods I also measure the free length from handle to tip. This corresponds to what the [calculator](../calculators/#rechner-lebensdauer) calls ‘usable length’.
 - **Diameter:** rods only. **Specification:** at three points along the free length (near the handle, in the middle and near the tip), twice at right angles to each other at each point. I report the mean.
 - **Weight:** on a precision scale with 0.01 g resolution, without packaging. For ferro rods and strikers I weigh the part with everything permanently attached; for sets I weigh the complete set. I also record the individual weights of the set’s parts. Before each series of measurements I check the scale with a test weight.
 
@@ -79,7 +79,7 @@ The material removed shows how much material a rod loses in one strike. This can
 
 Material removed per strike is the total weight loss in milligrams divided by the total number of strikes. The values for the individual blocks are in the test record, showing their variation. The value applies to my technique and the stated striker.
 
-The measurement replaces the assumption for material removed in the [calculator](../comparison/#calculators): once I have measured several rods, I will enter it there as ‘My own measurement’. I will explain there how I derive one value from several rods. Material removed from the reference rod by strikers does not enter the calculator.
+The measurement replaces the assumption for material removed in the [calculator](../calculators/#rechner-lebensdauer): once I have measured several rods, I will enter it there as ‘My own measurement’. I will explain there how I derive one value from several rods. Material removed from the reference rod by strikers does not enter the calculator.
 
 ## Strikes to ignition
 
@@ -137,7 +137,7 @@ I fill in the ‘Child-friendly’ column of the product table using these crite
 - **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the movement be made away from the body?
 - **Tether:** Does it hold the rod and striker together so that neither part is lost?
 
-Children only take part with their parents’ consent and only with an adult directly beside them. I also check whether the assumptions in the [calculator](../comparison/#calculators) for rod length by age fit what I observe.
+Children only take part with their parents’ consent and only with an adult directly beside them. I also check whether the assumptions in the [calculator](../calculators/#rechner-alter) for rod length by age fit what I observe.
 
 Rating:
 

@@ -195,7 +195,7 @@ Wie weit Herstellerangabe und Praxis auseinanderliegen können, zeigt ein Hobbyt
 
 Für dich heißt das: Vergleiche Größe und, wenn angegeben, Härte. Anschlagzahlen verschiedener Hersteller vergleichst du besser nicht miteinander.
 
-Der [Lebensdauer-Rechner](../../vergleichstest/#rechner) schätzt aus Länge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Seine Parameter sind derzeit meine vorläufigen Annahmen, keine Messwerte.
+Der [Lebensdauer-Rechner](../../rechner/#rechner-lebensdauer) schätzt aus Länge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Seine Parameter sind derzeit meine vorläufigen Annahmen, keine Messwerte.
 
 ## Spielt die Rezeptur eine Rolle?
 

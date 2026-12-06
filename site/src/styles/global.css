@@ -1149,7 +1149,7 @@ tr.aktiv th {
   margin: var(--space-5) 0 var(--space-6);
 }
 
-.rechner > h3:first-child {
+.rechner > h2:first-child {
   margin-top: 0;
 }
 
@@ -1367,6 +1367,85 @@ legend {
 
 .formel li {
   margin-bottom: var(--space-1);
+}
+
+/* Collapsible block (details/summary, closed at the start): formulas and parameters of a calculator. The summary is
+   the button, at least 44 px high; its arrow is drawn with borders (no icon file, no script). The content keeps the
+   page's own table scroll region and stacking. */
+.aufklapp {
+  margin: var(--space-4) 0 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.aufklapp > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) min(var(--space-4), 16px);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  /* A long word of the title (type at 200 % on a 320 px screen) breaks inside the line instead of widening the page. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* The heading inside the summary (so heading navigation reaches it) looks like the plain summary text. */
+.aufklapp-titel {
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  min-width: 0;
+}
+
+.aufklapp > summary::-webkit-details-marker {
+  display: none;
+}
+
+.aufklapp > summary::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.aufklapp[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.aufklapp[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.aufklapp-inhalt {
+  padding: var(--space-3) min(var(--space-4), 16px) min(var(--space-4), 16px);
+}
+
+/* A stacked table (up to 40rem) in a collapsible block uses the block's whole width: it bleeds over the side padding and
+   drops its own side border, so the block's border is the table's edge (the text of its cells then lines up with the
+   block's other text). Otherwise, at 200 % on a 320 px screen with a wide font, the 1 px border and 2 x 16 px padding of
+   the block plus the frame of the table left a long status label 18 px too little room and the table scrolled sideways. */
+@media (max-width: 40rem) {
+  .aufklapp-inhalt > .tabelle-stapel {
+    width: auto;
+    margin-inline: calc(-1 * min(var(--space-4), 16px));
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
+.aufklapp-inhalt > :first-child {
+  margin-top: 0;
+}
+
+.aufklapp-inhalt > :last-child {
+  margin-bottom: 0;
 }
 
 /* ---------- Misc ---------- */

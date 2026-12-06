@@ -158,13 +158,13 @@ export const NAVIGATION = {
 } as const;
 
 /**
- * The calculator checks (rechner-schriftgroesse.spec.ts): the German comparison page with SCHRIFTEN at every width of
- * breiten, and both comparison pages with VERDOPPELUNGEN at every width of doppelt. On a wide screen (breit) the mark
+ * The calculator checks (rechner-schriftgroesse.spec.ts): the German calculators page with SCHRIFTEN at every width of
+ * breiten, and both calculators pages with VERDOPPELUNGEN at every width of doppelt. On a wide screen (breit) the mark
  * of the current row in the age table also keeps to one line. The mark alone where those checks load no page:
  * MARKIERUNG. The stacked tables of every page: TABELLEN.
  */
 export const RECHNER = {
-  seiten: { de: 'vergleichstest/', en: 'en/comparison/' },
+  seiten: { de: 'rechner/', en: 'en/calculators/' },
   breiten: [320, 360, 390, 640, 1280],
   doppelt: [320, 360],
   breit: 1280,
@@ -174,7 +174,7 @@ export const RECHNER = {
  * The checks of the stacked tables (STAPEL) of every page that has some (tabellen-schriftgroesse.spec.ts; the pages
  * come from seitenliste.ts), with VERDOPPELUNGEN at every width of breiten (those of the calculator checks at twice the
  * size): with BREITE_SCHRIFT as the page font on every such page, and with the page font on every such page but the
- * comparison pages (RECHNER.seiten), whose stacked tables the calculator checks check with VERDOPPELUNGEN at these
+ * calculators pages (RECHNER.seiten), whose stacked tables the calculator checks check with VERDOPPELUNGEN at these
  * widths. One page load per page, type size and font.
  */
 export const TABELLEN = { breiten: RECHNER.doppelt } as const;
@@ -184,7 +184,7 @@ export type Messfall = { pfad: string; schrift: Vergroesserung; breiten: number[
 
 /**
  * The checks of the mark of the current row alone (rechner-schriftgroesse.spec.ts), one per page and type size: the
- * English comparison page with SCHRIFTEN at every width of RECHNER.breiten, and both comparison pages with
+ * English calculators page with SCHRIFTEN at every width of RECHNER.breiten, and both calculators pages with
  * VERDOPPELUNGEN on a wide screen (RECHNER.breit).
  */
 export const MARKIERUNG: Messfall[] = [
@@ -214,8 +214,8 @@ export const STARTSEITEN_DOPPELT = { seiten: [STARTSEITEN.de, STARTSEITEN.en], b
 
 /**
  * The checks of the site header (kopf-menue.spec.ts), at the default font size: the German start page at a narrow width
- * (schmal), on both sides of 48rem (grenze - 1 and grenze) and on a wide screen, and the German comparison page (its
- * anchor to the calculators) at the narrow width.
+ * (schmal), on both sides of 48rem (grenze - 1 and grenze) and on a wide screen, and the German comparison page (from
+ * where the menu leads to the calculators page) at the narrow width.
  */
 export const KOPF = {
   seite: STARTSEITEN.de,

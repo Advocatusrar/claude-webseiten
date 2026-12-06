@@ -1,4 +1,4 @@
-// The calculators on the comparison pages with larger type on narrow screens (WCAG 1.4.4 and 1.4.10). The page does
+// The calculators on the calculators pages with larger type on narrow screens (WCAG 1.4.4 and 1.4.10). The page does
 // not scroll sideways, and no part of a calculator (element box or line of text) reaches outside the viewport or the
 // inner edge (padding) of its box, nothing in it is cut off by an ancestor that clips its overflow, and of its scroll
 // areas only tables (.tabelle-scroll) may scroll sideways, inside the box; what is inside them is left out. One
@@ -11,8 +11,10 @@
 // at 150 % and over 6 at 200 % on a wide screen. Where the checks here load no page, the mark is checked alone
 // (MARKIERUNG in schriftgroesse.ts, at the end of this file). Every slider stays usable: it is at least MIN_SCHIEBER
 // wide, and its number field and unit stand side by side on one line (a unit alone on a line of its own is a fault).
-// Checked on /vergleichstest/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in
-// three states: as loaded; with the longest results, a hint after invalid input at every number field (each marked
+// Checked on /rechner/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in three
+// states: as loaded with the collapsible blocks open (formula, parameters and the age table are closed as delivered;
+// opened at once after loading, allesAufklappen in tabellen.ts, and kept open in every later state, so what is inside
+// them is checked too); with the longest results, a hint after invalid input at every number field (each marked
 // aria-invalid) and the note for left-handers; and with the unit "g/cm³" (the longest unit in the calculator data) on
 // every slider, also on those that have no unit. From 360 px on, the default font size keeps the look from before:
 // slider, number field and unit in one row.
@@ -29,31 +31,32 @@
 // All of this for one type size and width on one page load, the states one after the other: as loaded (calculators,
 // rows, tiles), the long unit (then the units as they were), the tiles with the longest and with the shortest results,
 // and last the longest texts. Every state is the same as on a page of its own: each slider is moved to its end by
-// keyboard, whatever its value was before. The page-wide checks of the state as loaded at the widths and type sizes
-// of schriftgroesse-alle-seiten.spec.ts (sideways scrolling, outside the viewport, cut off) are left to that spec,
-// which checks the same with the same function (ueberlauf.ts); the checks against the inner edge of the boxes stay.
+// keyboard, whatever its value was before. schriftgroesse-alle-seiten.spec.ts checks the page as delivered, with the
+// blocks closed, with the same function (ueberlauf.ts); here they are open, so the page-wide checks are made in every
+// state.
 //
-// Twice the normal size (WCAG 1.4.4 asks for 200 %): both comparison pages, /vergleichstest/ and /en/comparison/, with
+// Twice the normal size (WCAG 1.4.4 asks for 200 %): both calculators pages, /rechner/ and /en/calculators/, with
 // both ways to double the type (VERDOPPELUNGEN in schriftgroesse.ts) at 320 and 360 px, with the same checks as above in
 // the same three states plus one more: every number field holding the widest value its slider can take. Reported bug:
 // with a root font size of 200 % or a browser font size of 32 px, number field and unit (span.regler-wert,
-// span.einheit) stuck out of the calculator on /vergleichstest/ at 320 px, and the page scrolled sideways by 20 px.
+// span.einheit) stuck out of the calculator on /vergleichstest/ (where the calculators stood until 6 December 2026) at
+// 320 px, and the page scrolled sideways by 20 px.
 // Number field and unit may give way to stay inside the row, but the number field stays usable: its content box (inside
 // border and padding) is at least as wide as the widest value its slider can take (rechner.json, min to max in steps,
 // written as the field writes it), measured in the field's own font. So no value a user can set is cut off. Checked in
 // every state that the data can produce, not with the made-up unit "g/cm³" on every slider. All states of one case on
 // one page load.
 //
-// The stacked tables of the comparison pages (every .tabelle-stapel, those of the calculators and those of the text),
-// on every page load above and in every state: where they are stacked, none of them scrolls sideways, no character of a
-// caption lies outside its box or the viewport, and a caption word is broken without a hyphen only where it is wider
-// than a whole line of the caption (overflow-wrap: anywhere in global.css is a last resort), at the default font size
-// not at all (pruefeTabellen in tabellen.ts). The same at twice the normal size at 320 and 360 px with a wider page
+// The stacked tables of the calculators pages (every .tabelle-stapel), on every page load above and in every state:
+// where they are stacked, none of them scrolls sideways, no character of a caption lies outside its box or the
+// viewport, and a caption word is broken without a hyphen only where it is wider than a whole line of the caption
+// (overflow-wrap: anywhere in global.css is a last resort), at the default font size not at all (pruefeTabellen in
+// tabellen.ts). The same at twice the normal size at 320 and 360 px with a wider page
 // font forced (BREITE_SCHRIFT, DejaVu Sans) is checked for every page with stacked tables in
 // tabellen-schriftgroesse.spec.ts. Reported bug: only in the CI, whose font is wider, the stacked age table on
 // /en/comparison/ scrolled sideways by 25 px at 320 px and 200 % ("(assumptions)" in bold), and with DejaVu Sans forced
-// also the table of the fixed parameters on /vergleichstest/ by 14 px ("Lebensdauer-"); the check of the mark saw only
-// the age table and only in the font of the machine.
+// also the table of the fixed parameters on /vergleichstest/ by 14 px ("Lebensdauer-"), where the calculators stood
+// then; the check of the mark saw only the age table and only in the font of the machine.
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks these pages, widths and type sizes for the same layout in both.
@@ -80,13 +83,12 @@ import {
   langeEinheit,
   LANGE_EINHEIT_UEBERALL,
   reglerAnsEnde,
-  VERGLEICHSSEITEN,
+  RECHNERSEITEN,
   WIE_GELADEN,
   type FeldPlatz,
   type Tasten,
 } from './rechner-zustaende';
 import {
-  BREITEN_ALLE_SEITEN,
   HOEHE,
   laden,
   MARKIERUNG,
@@ -96,7 +98,7 @@ import {
   VERDOPPELUNGEN,
   type Vergroesserung,
 } from './schriftgroesse';
-import { pruefeTabellen, tabellenLage } from './tabellen';
+import { allesAufklappen, pruefeTabellen, tabellenLage } from './tabellen';
 import { seitenlage } from './ueberlauf';
 import { reihen, umbrueche } from './umbruch';
 
@@ -281,15 +283,13 @@ const TABELLE = /^<\w+[^>]* class="(?:[^"]* )?tabelle-scroll(?: [^"]*)?"/;
  * and number fields are there (control), then nothing past the inner edge of the box or the viewport, nothing cut off,
  * only tables scrolling, the mark of the current row as pruefeMarkierung checks it, the stacked tables of the page as
  * pruefeTabellen checks them, every slider usable, number field and unit side by side on one line, and no sideways
- * scrolling of the page. wann names the state in messages.
- * seitenweit false leaves out the checks schriftgroesse-alle-seiten.spec.ts makes of the same page in the same state
- * (see seitenweitGeprueft); eineZeile asks the mark to keep to one line.
+ * scrolling of the page. wann names the state in messages; eineZeile asks the mark to keep to one line.
  */
 function pruefeRechner(
   l: Awaited<ReturnType<typeof lage>>,
   wurzel: number,
   wann: string,
-  { seitenweit = true, eineZeile = false } = {},
+  { eineZeile = false } = {},
 ): void {
   const bei = ` ${wann}`;
   expect(l.seite.wurzel, `root font size${bei}`).toBe(wurzel);
@@ -313,7 +313,6 @@ function pruefeRechner(
         `scroll areas in ${wer} that scroll sideways and are no table${bei}`,
       )
       .toEqual([]);
-    if (!seitenweit) continue;
     expect.soft(r.ausserhalb, `visible parts of ${wer} outside the viewport${bei}`).toEqual([]);
     expect.soft(r.abgeschnitten, `text in ${wer} cut off by an ancestor${bei}`).toEqual([]);
     expect
@@ -341,18 +340,7 @@ function pruefeRechner(
       `number field and unit not side by side on one line${bei}`,
     )
     .toEqual([]);
-  if (seitenweit) {
-    expect.soft(l.seite.scrollWidth - l.seite.viewport, `horizontal overflow of the page in px${bei}`).toBe(0);
-  }
-}
-
-/**
- * schriftgroesse-alle-seiten.spec.ts checks every page as loaded at its widths with SCHRIFTEN: no sideways scrolling,
- * nothing visible outside the viewport, no text cut off, every scroll area that scrolls in the tab order. With the
- * same function (ueberlauf.ts) and without leaving anything out, so here those checks are left out in that state.
- */
-function seitenweitGeprueft(schrift: Vergroesserung, breite: number, zustand: string): boolean {
-  return zustand === WIE_GELADEN && SCHRIFTEN.includes(schrift) && BREITEN_ALLE_SEITEN.includes(breite);
+  expect.soft(l.seite.scrollWidth - l.seite.viewport, `horizontal overflow of the page in px${bei}`).toBe(0);
 }
 
 /** Labels of the result tiles in the order of the page. */
@@ -543,6 +531,7 @@ for (const schrift of SCHRIFTEN) {
         page,
       }) => {
         await laden(page, schrift, { pfad: DEUTSCH.pfad, breite });
+        await allesAufklappen(page);
         const reihenJeZustand: Record<string, string[][]> = {};
         /** The result tiles in one state of KACHEL_ZUSTAENDE. */
         const kacheln = async (zustand: (typeof KACHEL_ZUSTAENDE)[number]) => {
@@ -554,10 +543,7 @@ for (const schrift of SCHRIFTEN) {
 
         await test.step(WIE_GELADEN, async () => {
           const l = await lage(page);
-          pruefeRechner(l, schrift.wurzel, WIE_GELADEN, {
-            seitenweit: !seitenweitGeprueft(schrift, breite, WIE_GELADEN),
-            eineZeile,
-          });
+          pruefeRechner(l, schrift.wurzel, WIE_GELADEN, { eineZeile });
           if (standard) pruefeEineZeile(l);
           await kacheln(KACHEL_ZUSTAENDE[0]);
         });
@@ -599,7 +585,7 @@ function feldZuSchmal(f: FeldPlatz): string | null {
   );
 }
 
-for (const seite of VERGLEICHSSEITEN) {
+for (const seite of RECHNERSEITEN) {
   for (const schrift of VERDOPPELUNGEN) {
     test.describe(`Calculators on /${seite.pfad} with ${schrift.name}`, SCHMAL_GROSS, () => {
       for (const breite of RECHNER.doppelt) {
@@ -607,6 +593,7 @@ for (const seite of VERGLEICHSSEITEN) {
           page,
         }) => {
           await laden(page, schrift, { pfad: seite.pfad, breite });
+          await allesAufklappen(page);
           const felder = feldWerte(seite.sprache);
           const platz = await feldPlatz(page, felder);
 
@@ -671,14 +658,14 @@ for (const seite of VERGLEICHSSEITEN) {
 }
 
 // The mark of the current row alone where the checks above load no page (MARKIERUNG in schriftgroesse.ts): the English
-// comparison page with the default font size and larger type at every width, and both comparison pages at twice the
+// calculators page with the default font size and larger type at every width, and both calculators pages at twice the
 // normal size on a wide screen, where it keeps to one line (the wide table may scroll). One page load per case, the
-// viewport resized from width to width. As loaded is enough: the mark is a box of its own (inline-block) whose size
+// viewport resized from width to width, the collapsible blocks opened after loading. As loaded is enough: the mark is a box of its own (inline-block) whose size
 // depends on its cell and not on the age beside it, so it is the same in every row, and the other states change nothing
 // in the table. On the same page loads the stacked tables of the page (pruefeTabellen).
 for (const fall of MARKIERUNG) {
-  const seite = VERGLEICHSSEITEN.find((s) => s.pfad === fall.pfad);
-  if (!seite) throw new Error(`/${fall.pfad}: no comparison page`);
+  const seite = RECHNERSEITEN.find((s) => s.pfad === fall.pfad);
+  if (!seite) throw new Error(`/${fall.pfad}: no calculators page`);
   const breit = fall.breiten.includes(RECHNER.breit);
   test.describe(`Mark of the current row on /${fall.pfad} with ${fall.schrift.name}`, SCHMAL_GROSS, () => {
     test(`inside its cell and no word broken at ${fall.breiten.join(', ')} px width${breit ? `, on one line at ${RECHNER.breit} px` : ''}, stacked tables not scrolling`, async ({
@@ -686,8 +673,12 @@ for (const fall of MARKIERUNG) {
     }) => {
       for (const [i, breite] of fall.breiten.entries()) {
         await test.step(`${breite} px width`, async () => {
-          if (i === 0) await laden(page, fall.schrift, { pfad: fall.pfad, breite });
-          else await page.setViewportSize({ width: breite, height: HOEHE });
+          if (i === 0) {
+            await laden(page, fall.schrift, { pfad: fall.pfad, breite });
+            await allesAufklappen(page);
+          } else {
+            await page.setViewportSize({ width: breite, height: HOEHE });
+          }
           const m = await markierungLage(page);
           // Control: the viewport has the width, the type the size of this case, and the mark is the one of the page.
           expect(m.viewport, 'viewport width').toBe(breite);

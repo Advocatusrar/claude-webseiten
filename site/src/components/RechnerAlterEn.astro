@@ -25,7 +25,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
 ---
 
 <section class="rechner" data-rechner="alter" data-sprache="en" aria-labelledby="rechner-alter">
-  <h3 id="rechner-alter">Rod length by age: which size fits?</h3>
+  <h2 id="rechner-alter">Rod length by age: which size fits?</h2>
   <p>
     A ferro rod should fit the hand holding it. For a given age, the calculator shows a range for length and diameter
     and a note on supervision.
@@ -107,7 +107,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
       </p>
     </div>
     <div class="ergebnis">
-      <h4 class="sr-only">Result</h4>
+      <h3 class="sr-only">Result</h3>
       <div class="ergebnis-text">
         <p class="ergebnis-satz" data-feld="satz">
           {anzeige.satz}
@@ -135,67 +135,76 @@ const groupText = (g: (typeof gruppen)[number]) =>
       </p>
     </div>
   </div>
-  <h4>All age groups</h4>
-  <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
-    <table>
-      <caption id="alt-tabelle-caption">
-        <span class="caption-text">
-          {annahmen === 'keine' ? 'Guide values for rod size and supervision by age' : 'New guide values for rod sizes'}
-          {d.stand && (
-            <>
-              , last checked: <Datum datum={d.stand} />
-            </>
-          )}
-        </span>
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Age</th>
-          <th scope="col">Rod length</th>
-          <th scope="col">Supervision</th>
-          <th scope="col">Diameter</th>
-          <th scope="col">Origin</th>
-        </tr>
-      </thead>
-      <tbody>
-        {gruppen.map((g, i) => (
-          <tr data-gruppe={i} class:list={[{ aktiv: i === anzeige.gruppeIndex }]}>
-            <th scope="row">
-              {groupText(g)}
-              <span class="markierung" data-markierung hidden={i !== anzeige.gruppeIndex}>
-                Your selection
-              </span>
-            </th>
-            <td class="zahl" data-label="Rod length">
-              {spanneTextEn(g.laenge_mm)}
-            </td>
-            <td data-label="Supervision">{aufsichtEn(g.aufsicht)}</td>
-            <td class="zahl" data-label="Diameter">
-              {spanneTextEn(g.durchmesser_mm)}
-            </td>
-            <td data-label="Origin">
-              <span class={`status${g.status ? ` status-${g.status}` : ''}`}>
-                {g.status ? status[g.status] : 'Not specified'}
-              </span>
-              {quellenAus(g.quelle, g.quellen).map((q, index) => (
-                <span class="klein">
-                  {index ? ', ' : ' '}
-                  {q.url ? <a href={q.url}>{q.titel}</a> : q.titel}
-                  {q.abgerufen && (
-                    <>
-                      {' '}
-                      (retrieved on {/^\d{4}-\d{2}-\d{2}/.test(q.abgerufen) ? datumEnglisch(q.abgerufen) : q.abgerufen})
-                    </>
-                  )}
-                </span>
-              ))}
-              {g.hinweis && <p class="klein">Placeholder. I will replace this when I have my own experience.</p>}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
+  <details class="aufklapp">
+    <summary>
+      <h3 class="aufklapp-titel">All age groups</h3>
+    </summary>
+    <div class="aufklapp-inhalt">
+      <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
+        <table>
+          <caption id="alt-tabelle-caption">
+            <span class="caption-text">
+              {annahmen === 'keine'
+                ? 'Guide values for rod size and supervision by age'
+                : 'New guide values for rod sizes'}
+              {d.stand && (
+                <>
+                  , last checked: <Datum datum={d.stand} />
+                </>
+              )}
+            </span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Age</th>
+              <th scope="col">Rod length</th>
+              <th scope="col">Supervision</th>
+              <th scope="col">Diameter</th>
+              <th scope="col">Origin</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gruppen.map((g, i) => (
+              <tr data-gruppe={i} class:list={[{ aktiv: i === anzeige.gruppeIndex }]}>
+                <th scope="row">
+                  {groupText(g)}
+                  <span class="markierung" data-markierung hidden={i !== anzeige.gruppeIndex}>
+                    Your selection
+                  </span>
+                </th>
+                <td class="zahl" data-label="Rod length">
+                  {spanneTextEn(g.laenge_mm)}
+                </td>
+                <td data-label="Supervision">{aufsichtEn(g.aufsicht)}</td>
+                <td class="zahl" data-label="Diameter">
+                  {spanneTextEn(g.durchmesser_mm)}
+                </td>
+                <td data-label="Origin">
+                  <span class={`status${g.status ? ` status-${g.status}` : ''}`}>
+                    {g.status ? status[g.status] : 'Not specified'}
+                  </span>
+                  {quellenAus(g.quelle, g.quellen).map((q, index) => (
+                    <span class="klein">
+                      {index ? ', ' : ' '}
+                      {q.url ? <a href={q.url}>{q.titel}</a> : q.titel}
+                      {q.abgerufen && (
+                        <>
+                          {' '}
+                          (retrieved on{' '}
+                          {/^\d{4}-\d{2}-\d{2}/.test(q.abgerufen) ? datumEnglisch(q.abgerufen) : q.abgerufen})
+                        </>
+                      )}
+                    </span>
+                  ))}
+                  {g.hinweis && <p class="klein">Placeholder. I will replace this when I have my own experience.</p>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
 </section>
 <script>
   import daten from '../data/rechner.json';

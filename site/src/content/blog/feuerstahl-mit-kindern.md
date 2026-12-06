@@ -102,7 +102,7 @@ Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für da
 
 Für Griffdicke, Stablänge oder Strikerform bei Kinderhänden habe ich keine Normen oder Studien gefunden. Was ich hier schreibe, sind deshalb meine Überlegungen, keine belegten Werte.
 
-Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) gibt für ein Alter eine Spanne für Länge und Durchmesser aus. Diese Spannen sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Die Spanne sagt nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.
+Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) gibt für ein Alter eine Spanne für Länge und Durchmesser aus. Diese Spannen sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Die Spanne sagt nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |

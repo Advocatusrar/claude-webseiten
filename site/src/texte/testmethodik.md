@@ -59,7 +59,7 @@ Die Reihenfolge ist für jedes Produkt gleich:
 
 ## Maße und Gewicht
 
-- **Länge:** mit dem Messschieber, als Gesamtlänge im Lieferzustand. Bei Stäben messe ich zusätzlich die freie Länge vom Griff bis zur Spitze. Sie entspricht dem, was der [Rechner](../vergleichstest/#rechner) „nutzbare Länge“ nennt.
+- **Länge:** mit dem Messschieber, als Gesamtlänge im Lieferzustand. Bei Stäben messe ich zusätzlich die freie Länge vom Griff bis zur Spitze. Sie entspricht dem, was der [Rechner](../rechner/#rechner-lebensdauer) „nutzbare Länge“ nennt.
 - **Durchmesser:** nur bei Stäben. **Festlegung:** an drei Stellen der freien Länge (nahe am Griff, in der Mitte, nahe der Spitze), an jeder Stelle zweimal quer zueinander. Ich gebe den Mittelwert an.
 - **Gewicht:** auf einer Feinwaage mit einer Auflösung von 0,01 g, ohne Verpackung. Bei Feuerstählen und Strikern wiege ich das Teil mit allem, was fest daran hängt, bei Sets das komplette Set. Die Einzelgewichte der Set-Teile notiere ich zusätzlich. Vor jeder Messreihe prüfe ich die Waage mit einem Prüfgewicht.
 
@@ -79,7 +79,7 @@ Der Abtrag zeigt, wie viel Material ein Stab bei einem Zug verliert. Daraus läs
 
 Der Abtrag pro Zug ist der gesamte Gewichtsverlust in Milligramm, geteilt durch die Zahl aller Züge. Die Werte der einzelnen Blöcke stehen im Protokoll, so sieht man die Streuung. Der Wert gilt für meine Technik und den genannten Striker.
 
-Der Messwert ersetzt die Annahme für den Abtrag im [Rechner](../vergleichstest/#rechner): Sobald ich mehrere Stäbe gemessen habe, trage ich ihn dort als „Eigene Messung“ ein. Wie ich dabei aus mehreren Stäben einen Wert bilde, schreibe ich dann dazu. Der Abtrag von Strikern am Referenz-Stab fließt nicht in den Rechner ein.
+Der Messwert ersetzt die Annahme für den Abtrag im [Rechner](../rechner/#rechner-lebensdauer): Sobald ich mehrere Stäbe gemessen habe, trage ich ihn dort als „Eigene Messung“ ein. Wie ich dabei aus mehreren Stäben einen Wert bilde, schreibe ich dann dazu. Der Abtrag von Strikern am Referenz-Stab fließt nicht in den Rechner ein.
 
 ## Züge bis zur Zündung
 
@@ -137,7 +137,7 @@ Die Spalte „Kinderfreundlich“ der Produkttabelle fülle ich nach diesen Krit
 - **Arbeitsweg:** Wie lang ist die Strecke, über die der Striker fährt, und wie nah kommen die Finger der haltenden Hand daran? Lässt sich die Bewegung vom Körper weg ausführen?
 - **Verbindung:** Hält sie Stab und Striker zusammen, sodass kein Teil verloren geht?
 
-Kinder probieren nur mit, wenn ihre Eltern einverstanden sind, und nur mit einem Erwachsenen direkt daneben. Dabei prüfe ich auch, ob die Annahmen im [Rechner](../vergleichstest/#rechner) zur Stablänge nach Alter zu dem passen, was ich sehe.
+Kinder probieren nur mit, wenn ihre Eltern einverstanden sind, und nur mit einem Erwachsenen direkt daneben. Dabei prüfe ich auch, ob die Annahmen im [Rechner](../rechner/#rechner-alter) zur Stablänge nach Alter zu dem passen, was ich sehe.
 
 Bewertung:
 
