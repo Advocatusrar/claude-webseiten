@@ -46,7 +46,7 @@ titelbild:
 - A stop word has been agreed.
 - Long hair is tied back, scarves and drawstrings have been taken off.
 - The safety glasses are on.
-- Carry the fire-starter set of rod and striker in a pocket or a pouch, never around the neck.
+- Carry the fire-starter set of rod and striker in a trouser pocket or a pouch, never around the neck.
 - The ground is clear of dry grass and leaves.
 - Water or sand is within arm’s reach.
 - The direction of the strike points away from the body and from other people.
