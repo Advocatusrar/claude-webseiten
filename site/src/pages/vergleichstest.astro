@@ -9,20 +9,19 @@ import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
 import RechnerLebensdauer from '../components/RechnerLebensdauer.astro';
 import RechnerAlter from '../components/RechnerAlter.astro';
 import Ueberschriften from '../components/Ueberschriften.astro';
-import { Content as Testmethodik } from '../texte/testmethodik.md';
+import { compiledContent } from '../texte/testmethodik.md';
 import { SITE } from '../site';
 import { EIGNUNG, KATEGORIEN } from '../lib/labels';
-import { absoluteUrl, pfade } from '../lib/url';
+import { absoluteUrl, pfade, url } from '../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { datumIso, zahlFlexibel } from '../lib/format';
-import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
-import rechnerDaten from '../data/rechner.json';
+import { tabelleNachUeberschrift } from '../lib/methode';
 
 type Produkt = CollectionEntry<'produkte'>;
 
 const produkte = (await getCollection('produkte')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'de'));
 const getestet = produkte.filter((p) => p.data.eigenerTest);
-const alterAnnahmen = anteilAnnahmen((rechnerDaten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
+const messgroessen = tabelleNachUeberschrift(await compiledContent(), 'Messgrößen auf einen Blick');
 
 const krumen: Krume[] = [
   { name: 'Basecamp', pfad: pfade.start },
@@ -96,8 +95,7 @@ const jsonLd = [
       <div class="prose">
         <p class="lead">
           Ich teste Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
-          und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was aus
-          meinen eigenen Messungen stammt.
+          und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt.
         </p>
       </div>
       <Foto
@@ -127,11 +125,7 @@ const jsonLd = [
     <section class="abschnitt" id="rechner" aria-labelledby="rechner-titel">
       <h2 id="rechner-titel">Rechner</h2>
       <div class="prose">
-        <p>
-          Zwei Rechner helfen bei der Auswahl: Der erste schätzt, wie lange ein Stab hält. Der zweite zeigt
-          {alterAnnahmen === 'keine' ? ' Richtwerte' : ' vorläufige Richtwerte'} zur Stabgröße nach Alter. Formeln und
-          alle Werte stehen offen unter den Rechnern, jeweils mit ihrer Herkunft.
-        </p>
+        <p>Formeln und alle Werte stehen offen unter den Rechnern, jeweils mit ihrer Herkunft.</p>
       </div>
       <RechnerLebensdauer />
       <RechnerAlter />
@@ -210,9 +204,32 @@ const jsonLd = [
     <section class="abschnitt" aria-labelledby="so-testen-wir">
       <h2 id="so-testen-wir">So teste ich</h2>
       <div class="prose">
+        <p>Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst.</p>
+        <ul>
+          <li>
+            <strong>Feuerstahl:</strong> Ich messe Maße, Gewicht und Abtrag und mache die Zündtests mit meinem
+            Referenz-Striker.
+          </li>
+          <li>
+            <strong>Striker:</strong> Ich messe Maße und Gewicht und mache die Zündtests an meinem Referenz-Stab.
+          </li>
+          <li>
+            <strong>Verbindung:</strong> Schnur, Shockcord oder Kette zwischen Stab und Striker.
+          </li>
+          <li>
+            <strong>Set:</strong> Stab, Striker und Verbindung wie geliefert.
+          </li>
+        </ul>
+        <p>
+          Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referenz-Striker und für alle Striker
+          denselben Referenz-Stab.
+        </p>
         <Ueberschriften ab={3}>
-          <Testmethodik />
+          <Fragment set:html={`<p>Tabelle: Messgrößen auf einen Blick</p>${messgroessen}`} />
         </Ueberschriften>
+        <p>
+          <a href={url(pfade.testmethode)}>Die ganze Testmethode</a>
+        </p>
       </div>
     </section>
   </div>

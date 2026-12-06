@@ -1,6 +1,6 @@
-### What I test
+## What I test
 
-I test ferro rods, strikers, tethers and sets myself, following the procedure in this section. Until I have tested a product, the table says ‘Not tested yet’.
+I test ferro rods, strikers, tethers and sets myself, following the procedure on this page. Until I have tested a product, the product table in the [comparison](../comparison/) says ‘Not tested yet’.
 
 - **Ferro rod:** the rod with its handle. I measure its dimensions, weight and material removed, and carry out the ignition tests with my reference striker.
 - **Striker:** I measure its dimensions and weight and carry out the ignition tests on my reference rod. The material removed from the reference rod shows how much material a striker scrapes off.
@@ -9,7 +9,7 @@ I test ferro rods, strikers, tethers and sets myself, following the procedure in
 
 To make results comparable, I use the same reference striker for all rods and the same reference rod for all strikers. I name the manufacturer and model of both in the results. The reference rod wears down, so I measure its diameter again before every striker test.
 
-### Measurements at a glance
+## Measurements at a glance
 
 | Measurement | Method | Unit or scale |
 | --- | --- | --- |
@@ -26,9 +26,9 @@ To make results comparable, I use the same reference striker for all rods and th
 | Suitability for children | Handle thickness, edges and burrs, striking path | Yes, Limited, No |
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 
-Only values from these measurements appear in the ‘My own measurements’ column. Manufacturer specifications are listed separately alongside them.
+Only values from these measurements appear in the ‘My own measurements’ column of the product table. Manufacturer specifications are listed separately alongside them.
 
-### Conditions and procedure
+## Conditions and procedure
 
 I complete a test record for every test. Its header contains:
 
@@ -57,15 +57,15 @@ The order is the same for every product:
 7. Wet ignition test
 8. Check suitability for children and the tether
 
-### Dimensions and weight
+## Dimensions and weight
 
-- **Length:** measured with callipers as the overall length as delivered. For rods I also measure the free length from handle to tip. This corresponds to what the [calculator](#calculators) calls ‘usable length’.
+- **Length:** measured with callipers as the overall length as delivered. For rods I also measure the free length from handle to tip. This corresponds to what the [calculator](../comparison/#calculators) calls ‘usable length’.
 - **Diameter:** rods only. **Specification:** at three points along the free length (near the handle, in the middle and near the tip), twice at right angles to each other at each point. I report the mean.
 - **Weight:** on a precision scale with 0.01 g resolution, without packaging. For ferro rods and strikers I weigh the part with everything permanently attached; for sets I weigh the complete set. I also record the individual weights of the set’s parts. Before each series of measurements I check the scale with a test weight.
 
 **Specification:** I round lengths and diameters to 0.1 mm. Anything that does not fit in the callipers I measure with a folding rule of accuracy class II and round to whole millimetres.
 
-### Material removed per strike
+## Material removed per strike
 
 The material removed shows how much material a rod loses in one strike. This can be used to estimate how long it will last. I do not use manufacturer specifications for the number of strikes because they are difficult to compare without knowing how they were counted ([Trueprepper](https://trueprepper.com/best-ferro-rod/)). According to survival author John D. McCann, softer rods wear down faster than harder ones ([Gun Digest](https://gundigest.com/more/how-to/demystified-ferrocerium-mischmetal-fire-starter-rods)). This is an account of practical experience, not a measurement. It is nevertheless a reason to measure each rod individually.
 
@@ -79,9 +79,9 @@ The material removed shows how much material a rod loses in one strike. This can
 
 Material removed per strike is the total weight loss in milligrams divided by the total number of strikes. The values for the individual blocks are in the test record, showing their variation. The value applies to my technique and the stated striker.
 
-The measurement replaces the assumption for material removed in the [calculator](#calculators): once I have measured several rods, I will enter it there as ‘My own measurement’. I will explain there how I derive one value from several rods. Material removed from the reference rod by strikers does not enter the calculator.
+The measurement replaces the assumption for material removed in the [calculator](../comparison/#calculators): once I have measured several rods, I will enter it there as ‘My own measurement’. I will explain there how I derive one value from several rods. Material removed from the reference rod by strikers does not enter the calculator.
 
-### Strikes to ignition
+## Strikes to ignition
 
 This test shows how many strikes a rod or striker needs until a specified tinder burns. A ferro rod produces sparks, not a flame. It therefore needs dry, fine-fibred tinder. Tim MacWelch suggests, for example, lint from pure cotton laundry ([Outdoor Life](https://www.outdoorlife.com/story/survival/mistakes-newbie-fire-builders-make)). I use a commercially available product so that others and I can repeat the test with the same material.
 
@@ -95,7 +95,7 @@ This test shows how many strikes a rod or striker needs until a specified tinder
 
 I publish the median, the middle of the five values when ordered by size. ‘No ignition’ counts as the worst value. If the median itself is ‘no ignition’, I enter no number and state the result explicitly. All five individual values are in the test record.
 
-### Ratings from 1 to 5
+## Ratings from 1 to 5
 
 I rate four properties using whole-number levels from 1 to 5. Level 5 is the best. The tester assigns the level immediately after the rounds and gives a one-sentence reason in the test record. If a product falls between two levels, I assign the lower one.
 
@@ -111,9 +111,9 @@ I rate four properties using whole-number levels from 1 to 5. Level 5 is the bes
 | 2 | Few, short sparks, many strikes have no effect | Slips or presses uncomfortably, fingers easily enter the striking path | At least one step can only be done without gloves | Does not ignite in every round |
 | 1 | Hardly any or no sparks | Not safe to use | Cannot be used with gloves | No ignition in most rounds |
 
-### Suitability for left-handed use
+## Suitability for left-handed use
 
-There is no separate measurement field for left-handed use. The result appears in the ‘Left-handed use’ column as ‘Yes’, ‘Limited’ or ‘No’; I record the reasoning in the test record.
+There is no separate measurement field for left-handed use. The result appears in the ‘Left-handed use’ column of the product table as ‘Yes’, ‘Limited’ or ‘No’; I record the reasoning in the test record.
 
 **Specification:** five dry ignition rounds with hands swapped, with the striker in the hand that normally holds the rod. Where possible, a left-handed person tests it. I check:
 
@@ -128,16 +128,16 @@ Rating:
 - **Limited:** usable, but a part is visibly shaped for one hand or the result is noticeably worse.
 - **No:** not safe to use with hands swapped.
 
-### Suitability for children
+## Suitability for children
 
-I fill in the ‘Child-friendly’ column using these criteria. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
+I fill in the ‘Child-friendly’ column of the product table using these criteria. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
 
 - **Handle thickness:** measured with callipers where the hand grips the rod and striker. The value in millimetres is in the test record.
 - **Edges and burrs:** visual inspection and feeling with a fingertip, on handles, eyelets, clips and the striker away from its working edge.
 - **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the movement be made away from the body?
 - **Tether:** Does it hold the rod and striker together so that neither part is lost?
 
-Children only take part with their parents’ consent and only with an adult directly beside them. I also check whether the assumptions in the [calculator](#calculators) for rod length by age fit what I observe.
+Children only take part with their parents’ consent and only with an adult directly beside them. I also check whether the assumptions in the [calculator](../comparison/#calculators) for rod length by age fit what I observe.
 
 Rating:
 
@@ -145,7 +145,7 @@ Rating:
 - **Limited:** usable, but one point needs special attention, such as a thick handle or little space between fingers and striking path.
 - **No:** sharp edges or burrs, or fingers easily enter the striking path.
 
-### Tether durability
+## Tether durability
 
 There is no separate measurement field for the tether. I record the results as a note.
 
@@ -156,7 +156,7 @@ There is no separate measurement field for the tether. I record the results as a
 
 If I continue using a product after the test, I add later changes to the tether with the date.
 
-### Repetitions and outliers
+## Repetitions and outliers
 
 - Every ignition test consists of five rounds. I report the median because a single extreme value has little influence on it.
 - A round is invalid only if there is an external disturbance, such as a gust blowing away the tinder or tinder falling off the surface. I repeat that round. The invalid round stays in the test record with the reason.
@@ -164,7 +164,7 @@ If I continue using a product after the test, I add later changes to the tether 
 - If one block in the material removed test is markedly out of line, I first check the scale and procedure, then measure an additional block. The unusual block remains in the calculation.
 - If I change the procedure, I record the change with the date. I do not compare results from different versions without a note.
 
-### Independence: origin of test products
+## Independence: origin of test products
 
 For every tested product I state where it came from:
 
@@ -173,7 +173,7 @@ For every tested product I state where it came from:
 
 Provided samples go through the same procedure as purchased products. I list manufacturer specifications separately from my own measurements and label them ‘according to the manufacturer’.
 
-### Safety during testing
+## Safety during testing
 
 - I strike sparks only outdoors, on a non-combustible surface and away from dry grass, leaves and wood. I make fire only where it is permitted and not when wildfire risk is elevated.
 - Tinder and sparks land on a fireproof surface, such as a stone slab or sheet of metal.
@@ -183,7 +183,7 @@ Provided samples go through the same procedure as purchased products. I list man
 - After every round I completely extinguish the tinder and dispose of the remains only once they are cold.
 - Children take part only with an adult directly beside them.
 
-### Limits of the method
+## Limits of the method
 
 - I measure by hand. I do not measure pressure or speed of a strike. Measurements made by the same person with the same reference parts are best suited for comparison. I name the tester for every result.
 - If I test only one specimen of a product, the result does not show how much specimens of the same model differ. I state the number of specimens tested.

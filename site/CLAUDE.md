@@ -134,7 +134,7 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
 - **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht für die
-  benannten Seiten (Start, Vergleichstest, Rechner, Blog-Übersicht, Über mich, Kontakt, Impressum, Datenschutz,
+  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Blog-Übersicht, Über mich, Kontakt, Impressum, Datenschutz,
   `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
   Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
@@ -155,6 +155,7 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
+- **Testmethode auf zwei Seiten:** Die ausführliche Testmethode steht auf `/testmethode/` (Quelle `src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`). Die Vergleichsseite übernimmt daraus nur die Tabelle unter der Überschrift „Messgrößen auf einen Blick“ bzw. „Measurements at a glance“ über `tabelleNachUeberschrift()` in `src/lib/methode.ts`. Diese Überschrift bleibt deshalb unverändert; wird sie umbenannt, bricht der Build ab, dann auch die Überschrift im Aufruf in `vergleichstest.astro` bzw. `en/comparison.astro` anpassen.
 - **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
   `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
   (`src/lib/labels.ts`). Sprache, Seitenname, `og:locale` und `hreflang` setzt `Base.astro`

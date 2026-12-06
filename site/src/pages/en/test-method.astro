@@ -1,0 +1,47 @@
+---
+// Translation of src/pages/testmethode.astro. The text itself is src/texte/en/testmethodik.md.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Ueberschriften from '../../components/Ueberschriften.astro';
+import { Content as Testmethodik } from '../../texte/en/testmethodik.md';
+import { SITE_EN } from '../../site';
+import { absoluteUrl, pfadeEn } from '../../lib/url';
+import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
+
+const krumen: Krume[] = [
+  { name: 'Basecamp', pfad: pfadeEn.start },
+  { name: 'Comparison', pfad: pfadeEn.vergleichstest },
+  { name: 'How I test', pfad: pfadeEn.testmethode },
+];
+const description =
+  'How I test ferro rods, strikers and tethers: measurements, conditions, ignition tests, rating levels and the limits of the method.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'How I test',
+    url: absoluteUrl(pfadeEn.testmethode),
+    inLanguage: SITE_EN.sprache,
+    description,
+    publisher: organisation('en'),
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="How I test ferro rods and strikers" description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <h1>How I test</h1>
+    <div class="prose">
+      <p class="lead">
+        Here I explain how I test ferro rods, strikers and tethers, so that you can understand my results and check them
+        with your own measurements.
+      </p>
+      <Ueberschriften ab={2}>
+        <Testmethodik />
+      </Ueberschriften>
+    </div>
+  </div>
+</Base>

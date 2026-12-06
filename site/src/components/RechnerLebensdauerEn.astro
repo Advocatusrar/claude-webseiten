@@ -182,12 +182,7 @@ for (const key of Object.keys(regler))
     <li>Ignitions = strikes ÷ strikes per ignition.</li>
     <li>Weeks = ignitions ÷ ignitions per week. Years = weeks ÷ 52.18.</li>
   </ol>
-  <p class="klein">
-    Values are rounded only at the end: strikes, ignitions and weeks to whole numbers, and to tens from 1,000. Years
-    below 10 to one decimal place, above that to whole years; from 100 the display says ‘over 100’. Less than half a
-    week is shown as ‘under 1’ week, less than 0.05 years as ‘under 0.1’ years. If the usable length is zero or the
-    diameter is not greater than the remaining diameter, the result is 0.
-  </p>
+  <p class="klein">Values are rounded only at the end.</p>
   <h4>Parameters</h4>
   <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="ld-parameter-caption">
     <table>
@@ -232,39 +227,6 @@ for (const key of Object.keys(regler))
                 </span>
               ))}
               {x.hinweis && <p class="klein">{hints[key]}</p>}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-  <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="ld-regler-caption">
-    <table>
-      <caption id="ld-regler-caption">
-        <span class="caption-text">Adjustable values</span>
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Value</th>
-          <th scope="col">Default</th>
-          <th scope="col">Range</th>
-          <th scope="col">Step</th>
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(regler).map(([key, r]) => (
-          <tr data-regler-zeile={key}>
-            <th scope="row">{labels[key]}</th>
-            <td class="zahl" data-label="Default">
-              {fmt(r.default)}
-              {r.einheit ? ` ${r.einheit}` : ''}
-            </td>
-            <td class="zahl" data-label="Range">
-              {fmt(r.min)} to {fmt(r.max)}
-              {r.einheit ? ` ${r.einheit}` : ''}
-            </td>
-            <td class="zahl" data-label="Step">
-              {fmt(r.step)}
             </td>
           </tr>
         ))}

@@ -167,12 +167,7 @@ const pw = (key: string) => {
       <li>Zündungen = Züge ÷ Züge pro Zündung.</li>
       <li>Wochen = Zündungen ÷ Zündungen pro Woche. Jahre = Wochen ÷ {zahl(WOCHEN_PRO_JAHR, 2)}.</li>
     </ol>
-    <p class="klein">
-      Gerundet wird erst am Ende: Züge, Zündungen und Wochen auf ganze Zahlen, ab 1.000 auf Zehner. Jahre unter 10 auf
-      eine Nachkommastelle, darüber auf ganze Jahre, ab 100 steht „über 100“. Weniger als eine halbe Woche erscheint als
-      „unter 1“ Woche, weniger als 0,05 Jahre als „unter 0,1“ Jahre. Ist die nutzbare Länge null oder der Durchmesser
-      nicht größer als der Rest-Durchmesser, ist das Ergebnis 0.
-    </p>
+    <p class="klein">Gerundet wird erst am Ende.</p>
 
     <h4>Parameter</h4>
     <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="ld-parameter-caption">
@@ -203,40 +198,6 @@ const pw = (key: string) => {
               </td>
               <td data-label="Herkunft">
                 <StatusMarke eintrag={x} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="ld-regler-caption">
-      <table>
-        <caption id="ld-regler-caption">
-          <span class="caption-text">Einstellbare Werte</span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Wert</th>
-            <th scope="col">Standard</th>
-            <th scope="col">Bereich</th>
-            <th scope="col">Schrittweite</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(regler).map(([key, r]) => (
-            <tr data-regler-zeile={key}>
-              <th scope="row">{r.label}</th>
-              <td class="zahl" data-label="Standard">
-                {zahlFlexibel(r.default)}
-                {r.einheit ? ` ${r.einheit}` : ''}
-              </td>
-              <td class="zahl" data-label="Bereich">
-                {zahlFlexibel(r.min)} bis {zahlFlexibel(r.max)}
-                {r.einheit ? ` ${r.einheit}` : ''}
-              </td>
-              <td class="zahl" data-label="Schrittweite">
-                {zahlFlexibel(r.step)}
               </td>
             </tr>
           ))}

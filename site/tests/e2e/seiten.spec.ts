@@ -10,6 +10,8 @@ test('the sitemap lists the main pages', async ({ request }) => {
   const seiten = await seitenAusSitemap(request);
   for (const teil of [
     '/vergleichstest/',
+    '/testmethode/',
+    '/en/test-method/',
     '/blog/',
     '/ueber-mich/',
     '/en/about/',

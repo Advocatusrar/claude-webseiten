@@ -42,6 +42,7 @@ export function absoluteUrl(pfad = '', site: string | URL | undefined = import.m
 export const pfade = {
   start: '',
   vergleichstest: 'vergleichstest/',
+  testmethode: 'testmethode/',
   rechner: 'vergleichstest/#rechner',
   blog: 'blog/',
   kontakt: 'kontakt/',
@@ -66,6 +67,7 @@ export const pfade = {
 export const pfadeEn = {
   start: 'en/',
   vergleichstest: 'en/comparison/',
+  testmethode: 'en/test-method/',
   rechner: 'en/comparison/#calculators',
   blog: 'en/blog/',
   kontakt: 'en/contact/',

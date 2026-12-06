@@ -55,7 +55,16 @@ export const SPRACH_IDS = Object.keys(SPRACHEN) as Sprache[];
 
 /** Pages addressed by name in navigation, footer and links. Every page has a path in the default language. */
 export type SeitenName =
-  'start' | 'vergleichstest' | 'rechner' | 'blog' | 'ueberMich' | 'kontakt' | 'impressum' | 'datenschutz' | 'llms';
+  | 'start'
+  | 'vergleichstest'
+  | 'testmethode'
+  | 'rechner'
+  | 'blog'
+  | 'ueberMich'
+  | 'kontakt'
+  | 'impressum'
+  | 'datenschutz'
+  | 'llms';
 
 /**
  * The central table of page pairs: path of each page per language (without base). A page has a
@@ -68,6 +77,7 @@ export type SeitenPfade = Record<typeof STANDARDSPRACHE, string> & Partial<Recor
 export const SEITEN: Record<SeitenName, SeitenPfade> = {
   start: { de: pfade.start, en: pfadeEn.start },
   vergleichstest: { de: pfade.vergleichstest, en: pfadeEn.vergleichstest },
+  testmethode: { de: pfade.testmethode, en: pfadeEn.testmethode },
   rechner: { de: pfade.rechner, en: pfadeEn.rechner },
   blog: { de: pfade.blog, en: pfadeEn.blog },
   ueberMich: { de: pfade.ueberMich, en: pfadeEn.ueberMich },
