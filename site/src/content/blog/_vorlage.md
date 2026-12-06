@@ -10,7 +10,8 @@ stand: 2099-12-31            # Datum, an dem die Fakten zuletzt geprüft wurden.
 autor: "Andreas Bauer"
 themen: [feuerstahl]         # feuerstahl, striker, verbindung, sicherheit, recht
 zielgruppen: [outdoor]       # einsteiger, outdoor, bushcraft, selbstversorger, survival, eltern-kinder, linkshaender, hersteller
-testbasiert: false           # true NUR, wenn der Artikel Ergebnisse aus eigenen Tests enthält
+testbasiert: false           # true NUR, wenn der Artikel Ergebnisse aus eigenen Tests (Zündtests) enthält
+messungen: false             # true NUR, wenn der Artikel eigene Messungen, aber keine Zündtests enthält
 quellen:
   - titel: "[Titel der Quelle]"
     url: "https://example.org/quelle-ersetzen"

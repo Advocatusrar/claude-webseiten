@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 
 ## Schreibweise
 
@@ -191,7 +191,8 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Blog                                                 | Blog                                                 |                                                                                        |
 | Artikel                                              | article                                              |                                                                                        |
 | Grundlagenartikel                                    | background article                                   | Satz: „Background article, contains no test results of my own“                         |
-| Mit eigenen Testergebnissen                          | With my own test results                             |                                                                                        |
+| Mit eigenen Testergebnissen                          | With my own test results                             | Nur für Artikel mit Zündtests (`testbasiert`)                                          |
+| Mit eigenen Messungen                                | With my own measurements                             | Artikel mit eigenen Messungen, aber ohne Zündtests (`messungen`)                       |
 | Kontakt                                              | Contact                                              | `/en/contact/`                                                                         |
 | Impressum                                            | Legal notice                                         | `/en/legal-notice/`                                                                    |
 | Datenschutz, Datenschutzerklärung                    | Privacy, privacy policy                              | `/en/privacy/`                                                                         |
