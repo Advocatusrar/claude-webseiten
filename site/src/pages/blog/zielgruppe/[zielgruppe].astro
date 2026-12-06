@@ -7,7 +7,7 @@ import Foto from '../../../components/Foto.astro';
 import feuerVorTarp from '../../../assets/bilder/feuer-vor-tarp.jpg';
 import kaminfeuer from '../../../assets/bilder/kaminfeuer.jpg';
 import { SITE } from '../../../site';
-import { alleArtikel, fuerZielgruppe } from '../../../lib/blog';
+import { alleArtikel, zielgruppenArtikel } from '../../../lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS, zielgruppenBeschreibung, type Zielgruppe } from '../../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../../lib/url';
 import { breadcrumbLd, type Krume } from '../../../lib/jsonld';
@@ -18,7 +18,7 @@ export const getStaticPaths = (() =>
 
 const zielgruppe = Astro.params.zielgruppe as Zielgruppe;
 const info = ZIELGRUPPEN[zielgruppe];
-const artikel = fuerZielgruppe(await alleArtikel(), zielgruppe);
+const artikel = zielgruppenArtikel(await alleArtikel(), zielgruppe);
 // A page without articles stays reachable for visitors, but is not offered to search
 // engines: noindex here, which also keeps it out of the sitemap (astro.config.mjs)
 // and out of llms.txt.

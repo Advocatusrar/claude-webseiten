@@ -125,6 +125,19 @@ draft: false
 - Der Stab allein macht kein Feuer. Du brauchst einen Striker oder eine andere harte, scharfe Kante und trockenen Zunder.
 - Funkentemperaturen um 3000 °C sind Werbewerte der Hersteller und kein gutes Kaufkriterium.
 
+## Checkliste vor dem Kauf
+
+- Die Beschreibung sagt klar, dass es ein Ferrocerium-Stab ist und kein Magnesiumblock oder Schlagstahl.
+- Länge und Durchmesser sind angegeben, und du weißt, wie viel Material du tragen willst.
+- Du hast nach Angaben zur Härte gesucht und liest sie als Herstellerangabe.
+- Der Griff liegt fest in der Hand, auch mit Handschuhen.
+- Ein Striker mit scharfer, sauberer Kante ist dabei, oder du hast einen passenden.
+- Stab und Striker lassen sich mit einer Schnur verbinden.
+- Du weißt, ob der Stab vor der ersten Nutzung vorbereitet werden muss.
+- Anschlagzahlen und Funkentemperaturen liest du als Herstellerangaben, nicht als geprüfte Messwerte.
+- Du hast trockenen Zunder und einen trockenen Platz zum Lagern eingeplant.
+- Du hast Stab und Striker zu Hause ausprobiert, bevor du dich draußen darauf verlässt.
+
 ## Was ist mit „Feuerstahl“ gemeint?
 
 Im Handel steht „Feuerstahl“ heute meist für einen Ferrocerium-Stab. Traditionell bezeichnet das Wort aber das Stahlstück des Schlagfeuerzeugs, also den Feuerschläger, den man gegen einen Stein schlägt. Der Begriff ist doppeldeutig. Das gilt auch für „Feuerstein“: Der Duden meint damit sowohl das Gestein (Flint) als auch den Zündstein aus einer Cer-Eisen-Legierung im Feuerzeug.
@@ -223,19 +236,6 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 - Funken können trockenes Laub, Gras und Papier entzünden. Übe nur dort, wo kein ungewollter Brand entstehen kann, und halte Wasser zum Löschen bereit.
 - Ob und wo du draußen Feuer machen darfst, klärst du vorher. Mehr dazu im Artikel [Feuer machen: Regeln und Sicherheit](../feuer-machen-regeln-sicherheit/).
 - Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Die Werte im Rechner zur Stablänge nach Alter sind meine Annahmen und keine Sicherheitsempfehlung.
-
-## Checkliste vor dem Kauf
-
-- Die Beschreibung sagt klar, dass es ein Ferrocerium-Stab ist und kein Magnesiumblock oder Schlagstahl.
-- Länge und Durchmesser sind angegeben, und du weißt, wie viel Material du tragen willst.
-- Du hast nach Angaben zur Härte gesucht und liest sie als Herstellerangabe.
-- Der Griff liegt fest in der Hand, auch mit Handschuhen.
-- Ein Striker mit scharfer, sauberer Kante ist dabei, oder du hast einen passenden.
-- Stab und Striker lassen sich mit einer Schnur verbinden.
-- Du weißt, ob der Stab vor der ersten Nutzung vorbereitet werden muss.
-- Anschlagzahlen und Funkentemperaturen liest du als Herstellerangaben, nicht als geprüfte Messwerte.
-- Du hast trockenen Zunder und einen trockenen Platz zum Lagern eingeplant.
-- Du hast Stab und Striker zu Hause ausprobiert, bevor du dich draußen darauf verlässt.
 
 ## Was ich selbst teste
 

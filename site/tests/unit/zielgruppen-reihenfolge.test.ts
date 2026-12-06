@@ -1,0 +1,402 @@
+// Order of the articles on a target group page (zielgruppenArtikel in src/lib/blog.ts, `zuerst` in ZIELGRUPPEN of
+// src/lib/labels.ts, 6 December 2026): the pages list the articles of their group newest first, but the German
+// article named by `zuerst` stands first (on the English page its translation, found by `original`, not by its own
+// slug). All other articles keep their order. A `zuerst` article outside the group, a draft or a slug without article
+// changes nothing and breaks nothing; `zuerst` of one group never moves an article on another group's page. The blog
+// overview, the home page ("Neueste Artikel") and the RSS feeds stay newest first.
+// Checked here:
+// - zielgruppenArtikel with synthetic articles and a synthetic `zuerst` (set per test, the real values restored after
+//   each test), so every case is checked whatever the real configuration is;
+// - the real articles (source files through the schema, sammlungen.ts) and the real ZIELGRUPPEN: every `zuerst` names a
+//   German article of its group (a typo would silently change nothing); the beginners page has one, published in both
+//   languages (the goal of this step: „Feuerstahl richtig benutzen“ first on Einsteiger and Beginners); every German
+//   and English target group page lists its articles (article list and hasPart of the JSON-LD) in the order derived
+//   from labels.ts: the `zuerst` article first, the others newest first;
+// - the pages rendered with synthetic collections, so the zuerst article is never the newest: the target group pages of
+//   both languages, a `zuerst` that is a draft or missing, and the blog overview, home page and RSS feeds unchanged.
+// The browser tests in tests/e2e/zielgruppen.spec.ts compare the linked articles as a sorted set (no order).
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { collections } from '../../src/content.config';
+import { feedFuerSprache } from '../../src/lib/feed';
+import {
+  alleArtikel,
+  alleArtikelEn,
+  fuerZielgruppe,
+  zielgruppenArtikel,
+  type ArtikelAlle,
+  type Artikel,
+  type ArtikelEn,
+} from '../../src/lib/blog';
+import { ZIELGRUPPEN, ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS, type Zielgruppe } from '../../src/lib/labels';
+import { absoluteUrl, pfade, pfadeEn, url } from '../../src/lib/url';
+import BlogDe from '../../src/pages/blog/index.astro';
+import ZielgruppeDe from '../../src/pages/blog/zielgruppe/[zielgruppe].astro';
+import BlogEn from '../../src/pages/en/blog/index.astro';
+import ZielgruppeEn from '../../src/pages/en/blog/audience/[audience].astro';
+import StartEn from '../../src/pages/en/index.astro';
+import StartDe from '../../src/pages/index.astro';
+import { rssLesen } from '../e2e/rss-feed';
+import { tags } from '../e2e/sprachen';
+import { sammlungAusDateien } from './sammlungen';
+
+type Sprache = 'de' | 'en';
+type Name = 'blog' | 'blog-en';
+
+/**
+ * What getCollection gives for the articles: the source files (sammlungen.ts), or a synthetic collection a test sets in
+ * `ersetzt` (reset after each test).
+ */
+const stand = vi.hoisted(() => ({ ersetzt: {} as Partial<Record<'blog' | 'blog-en', readonly unknown[]>> }));
+
+vi.mock('astro:content', async (original) => {
+  const echt = await original<typeof import('astro:content')>();
+  const { sammlungAusDateien: ausDateien } = await import('./sammlungen');
+  // read once, on the first call (the schema in src/content.config.ts imports this module)
+  const dateien: Partial<Record<'blog' | 'blog-en', readonly unknown[]>> = {};
+  return {
+    ...echt,
+    getCollection: async (name: string, filter?: (eintrag: unknown) => unknown) =>
+      name === 'blog' || name === 'blog-en'
+        ? (stand.ersetzt[name] ?? (dateien[name] ??= ausDateien(name))).filter((e) => !filter || filter(e))
+        : echt.getCollection(name as never, filter as never),
+  };
+});
+
+// --- configuration ---------------------------------------------------------------------------------------------------
+
+/** The real `zuerst` of every group, restored after each test. */
+const ZUERST_ECHT = Object.fromEntries(ZIELGRUPPEN_IDS.map((z) => [z, ZIELGRUPPEN[z].zuerst])) as Record<
+  Zielgruppe,
+  string | undefined
+>;
+
+function zuerstSetzen(z: Zielgruppe, slug: string | undefined) {
+  if (slug === undefined) delete ZIELGRUPPEN[z].zuerst;
+  else ZIELGRUPPEN[z].zuerst = slug;
+}
+
+/** Only the given groups have a `zuerst` (synthetic configuration, independent of the real one). */
+function konfiguration(werte: Partial<Record<Zielgruppe, string>>) {
+  for (const z of ZIELGRUPPEN_IDS) zuerstSetzen(z, werte[z]);
+}
+
+afterEach(() => {
+  for (const z of ZIELGRUPPEN_IDS) zuerstSetzen(z, ZUERST_ECHT[z]);
+  stand.ersetzt = {};
+});
+
+// --- synthetic articles ----------------------------------------------------------------------------------------------
+
+/** An entry as getCollection gives it: the data through the schema of the collection. */
+function eintrag<S extends Name>(
+  name: S,
+  id: string,
+  daten: { pubDate: string; zielgruppen: Zielgruppe[]; title?: string; draft?: boolean; original?: string },
+): S extends 'blog' ? Artikel : ArtikelEn {
+  const schema = collections[name].schema as unknown as { parse: (wert: unknown) => unknown };
+  return {
+    id,
+    collection: name,
+    body: 'Ein Absatz.',
+    filePath: `src/content/${name}/${id}.md`,
+    data: schema.parse({
+      title: `Synthetischer Artikel ${id}`,
+      description: 'Ein synthetischer Artikel für den Test der Reihenfolge auf den Zielgruppenseiten, lang genug.',
+      stand: '2026-11-01',
+      themen: ['feuerstahl'],
+      quellen: [{ titel: 'Quelle', url: 'https://www.example.org/quelle/', abgerufen: '2026-11-01' }],
+      ...daten,
+    }),
+  } as unknown as S extends 'blog' ? Artikel : ArtikelEn;
+}
+
+const ids = (artikel: readonly ArtikelAlle[]) => artikel.map((a) => a.id);
+
+// --- zielgruppenArtikel ----------------------------------------------------------------------------------------------
+
+describe('zielgruppenArtikel (synthetic articles and configuration)', () => {
+  // newest first, as alleArtikel gives them; d is for beginners only, b and e for outdoor only
+  const DE = [
+    eintrag('blog', 'a', { pubDate: '2026-11-30', zielgruppen: ['outdoor', 'einsteiger'] }),
+    eintrag('blog', 'b', { pubDate: '2026-11-20', zielgruppen: ['outdoor'] }),
+    eintrag('blog', 'c', { pubDate: '2026-11-10', zielgruppen: ['outdoor', 'einsteiger'] }),
+    eintrag('blog', 'd', { pubDate: '2026-11-05', zielgruppen: ['einsteiger'] }),
+    eintrag('blog', 'e', { pubDate: '2026-11-01', zielgruppen: ['outdoor'] }),
+  ];
+  const nach = (reihenfolge: string[]) => reihenfolge.map((id) => DE.find((a) => a.id === id)!);
+
+  it('without zuerst: the articles of the group in the order given, as fuerZielgruppe gives them', () => {
+    konfiguration({});
+    for (const z of ZIELGRUPPEN_IDS) expect(ids(zielgruppenArtikel(DE, z)), z).toEqual(ids(fuerZielgruppe(DE, z)));
+    expect(ids(zielgruppenArtikel(DE, 'outdoor'))).toEqual(['a', 'b', 'c', 'e']);
+    // it does not sort by itself: any order given stays
+    expect(ids(zielgruppenArtikel(nach(['e', 'c', 'a', 'd', 'b']), 'outdoor'))).toEqual(['e', 'c', 'a', 'b']);
+  });
+
+  it.each([
+    ['in the middle', 'c', ['c', 'a', 'b', 'e']],
+    ['last', 'e', ['e', 'a', 'b', 'c']],
+    ['already first', 'a', ['a', 'b', 'c', 'e']],
+  ])('the zuerst article %s goes first, the others keep their order', (_, zuerst, erwartet) => {
+    konfiguration({ outdoor: zuerst });
+    expect(ids(zielgruppenArtikel(DE, 'outdoor'))).toEqual(erwartet);
+  });
+
+  it('the others keep the order given, not a date order of their own', () => {
+    konfiguration({ outdoor: 'c' });
+    expect(ids(zielgruppenArtikel(nach(['e', 'b', 'c', 'a']), 'outdoor'))).toEqual(['c', 'e', 'b', 'a']);
+  });
+
+  it('a zuerst article outside the group is not added', () => {
+    konfiguration({ outdoor: 'd' });
+    expect(ids(zielgruppenArtikel(DE, 'outdoor'))).toEqual(['a', 'b', 'c', 'e']);
+  });
+
+  it.each([
+    ['a draft (not among the published articles)', 'entwurf'],
+    ['a slug without article (typo)', 'gibt-es-nicht'],
+  ])('a zuerst slug that is %s changes nothing and does not throw', (_, slug) => {
+    konfiguration({ outdoor: slug, einsteiger: slug });
+    expect(ids(zielgruppenArtikel(DE, 'outdoor'))).toEqual(['a', 'b', 'c', 'e']);
+    expect(ids(zielgruppenArtikel(DE, 'einsteiger'))).toEqual(['a', 'c', 'd']);
+    expect(zielgruppenArtikel([], 'outdoor')).toEqual([]);
+  });
+
+  it('zuerst of one group does not move the article on the page of another group', () => {
+    konfiguration({ einsteiger: 'c' });
+    expect(ids(zielgruppenArtikel(DE, 'einsteiger'))).toEqual(['c', 'a', 'd']);
+    expect(ids(zielgruppenArtikel(DE, 'outdoor'))).toEqual(['a', 'b', 'c', 'e']);
+  });
+
+  it('English: the translation of the zuerst article (original) goes first, not an article whose own slug matches', () => {
+    // "c" is the slug of an English article that translates b, "en-c" translates c
+    const EN = [
+      eintrag('blog-en', 'en-a', { pubDate: '2026-12-04', zielgruppen: ['outdoor'], original: 'a' }),
+      eintrag('blog-en', 'c', { pubDate: '2026-12-03', zielgruppen: ['outdoor'], original: 'b' }),
+      eintrag('blog-en', 'en-c', { pubDate: '2026-12-02', zielgruppen: ['outdoor'], original: 'c' }),
+      eintrag('blog-en', 'en-e', { pubDate: '2026-12-01', zielgruppen: ['outdoor'], original: 'e' }),
+    ];
+    konfiguration({ outdoor: 'c' });
+    expect(ids(zielgruppenArtikel(EN, 'outdoor'))).toEqual(['en-c', 'en-a', 'c', 'en-e']);
+    // an English slug is no German slug: it moves nothing
+    konfiguration({ outdoor: 'en-e' });
+    expect(ids(zielgruppenArtikel(EN, 'outdoor'))).toEqual(['en-a', 'c', 'en-c', 'en-e']);
+  });
+
+  it('returns a new list of the same entries, each once, and leaves the list given as it was', () => {
+    konfiguration({ outdoor: 'e' });
+    const eingabe = [...DE];
+    const ergebnis = zielgruppenArtikel(eingabe, 'outdoor');
+    expect(ids(eingabe)).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(ergebnis).not.toBe(eingabe);
+    expect(ergebnis[0]).toBe(DE[4]);
+    expect(ergebnis, 'jeder Eintrag einmal').toHaveLength(new Set(ergebnis).size);
+    expect(new Set(ergebnis)).toEqual(new Set(fuerZielgruppe(DE, 'outdoor')));
+  });
+});
+
+// --- rendering helpers -----------------------------------------------------------------------------------------------
+
+const SITE_URL = 'https://www.example.org';
+let container: AstroContainer;
+beforeAll(async () => {
+  container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
+});
+
+type Komponente = Parameters<AstroContainer['renderToString']>[0];
+
+async function rendern(komponente: unknown, pfad: string, params?: Record<string, string>) {
+  return container.renderToString(komponente as Komponente, {
+    params,
+    request: new Request(new URL(url(pfad), SITE_URL)),
+  });
+}
+
+/** The hrefs of the titles in the first article list (<ul class="artikel-liste">) after `ab`, in order. */
+function listenLinks(html: string, ab = ''): string[] {
+  const von = html.indexOf(ab);
+  expect(von, `„${ab}“ im HTML`).toBeGreaterThanOrEqual(0);
+  const start = html.slice(von).search(/<ul\b[^>]*\bclass="artikel-liste\b/);
+  if (start < 0) return [];
+  // the list ends at its own </ul>: the target group tags of each article are nested lists
+  const rest = html.slice(von + start);
+  let tiefe = 0;
+  let ende = rest.length;
+  for (const m of rest.matchAll(/<(\/?)ul\b[^>]*>/g)) {
+    tiefe += m[1] ? -1 : 1;
+    if (tiefe === 0) {
+      ende = m.index + m[0].length;
+      break;
+    }
+  }
+  return [...rest.slice(0, ende).matchAll(/<h[23]\b[^>]*>\s*(<a\b[^>]*>)/g)].map((m) => tags(m[1], 'a')[0].href);
+}
+
+/** The urls in `feld` (hasPart, blogPost) of the JSON-LD nodes of a page, in order. */
+function ldUrls(html: string, feld: 'hasPart' | 'blogPost'): string[] {
+  const knoten = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(
+    (m) => [JSON.parse(m[1]) as Record<string, unknown> | Record<string, unknown>[]].flat(),
+  );
+  const mit = knoten.filter((k) => feld in k);
+  expect(mit, `JSON-LD-Knoten mit ${feld}`).toHaveLength(1);
+  return (mit[0][feld] as { url: string }[]).map((t) => t.url);
+}
+
+const seitenPfad = (sprache: Sprache, z: Zielgruppe) =>
+  sprache === 'en' ? pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id) : pfade.zielgruppe(z);
+const artikelPfad = (sprache: Sprache, id: string) => (sprache === 'en' ? pfadeEn : pfade).artikel(id);
+
+/** The target group page of `z` in `sprache`: the article links of its list and the urls in hasPart, in order. */
+async function zielgruppenSeite(sprache: Sprache, z: Zielgruppe) {
+  const html =
+    sprache === 'en'
+      ? await rendern(ZielgruppeEn, seitenPfad('en', z), { audience: ZIELGRUPPEN_EN[z].id })
+      : await rendern(ZielgruppeDe, seitenPfad('de', z), { zielgruppe: z });
+  return { liste: listenLinks(html, '<main'), hasPart: ldUrls(html, 'hasPart') };
+}
+
+/** What the page must show for these ids: the list links and the hasPart urls. */
+const erwartetFuer = (sprache: Sprache, reihenfolge: readonly string[]) => ({
+  liste: reihenfolge.map((id) => url(artikelPfad(sprache, id))),
+  hasPart: reihenfolge.map((id) => absoluteUrl(artikelPfad(sprache, id))),
+});
+
+/** The German slug an article stands for: its own id, or for an English article its original. */
+const deutscherSlug = (a: ArtikelAlle) => ('original' in a.data ? a.data.original : a.id);
+
+// --- real articles ---------------------------------------------------------------------------------------------------
+
+describe('target group pages with the real articles and the real ZIELGRUPPEN', () => {
+  const QUELLEN_DE = sammlungAusDateien('blog');
+  const VEROEFFENTLICHT_DE = QUELLEN_DE.filter((a) => !a.data.draft);
+  const VEROEFFENTLICHT_EN = sammlungAusDateien('blog-en').filter((a) => !a.data.draft);
+  /** Groups with an English page: at least one published English article. */
+  const MIT_ENGLISCH = ZIELGRUPPEN_IDS.filter((z) => VEROEFFENTLICHT_EN.some((a) => a.data.zielgruppen.includes(z)));
+
+  it('every zuerst names a German article of the sources (drafts included) that belongs to its group', () => {
+    for (const z of ZIELGRUPPEN_IDS) {
+      const zuerst = ZIELGRUPPEN[z].zuerst;
+      if (zuerst === undefined) continue;
+      const artikel = QUELLEN_DE.find((a) => a.id === zuerst);
+      expect(artikel, `${z}: zuerst „${zuerst}“ ist kein Artikel in src/content/blog`).toBeDefined();
+      expect(artikel!.data.zielgruppen, `${z}: zuerst „${zuerst}“ gehört nicht zur Zielgruppe`).toContain(z);
+    }
+  });
+
+  it('the beginners page has a zuerst article, published in German and translated into English for beginners', () => {
+    const zuerst = ZIELGRUPPEN.einsteiger.zuerst;
+    expect(zuerst, 'ZIELGRUPPEN.einsteiger.zuerst').toBeTruthy();
+    expect(
+      VEROEFFENTLICHT_DE.filter((a) => a.id === zuerst && a.data.zielgruppen.includes('einsteiger')),
+      `veröffentlichter deutscher Artikel „${zuerst}“ für Einsteiger`,
+    ).toHaveLength(1);
+    expect(
+      VEROEFFENTLICHT_EN.filter((a) => a.data.original === zuerst && a.data.zielgruppen.includes('einsteiger')),
+      `veröffentlichte englische Übersetzung von „${zuerst}“ für Einsteiger`,
+    ).toHaveLength(1);
+  });
+
+  it.each([...ZIELGRUPPEN_IDS.map((z) => ['de', z] as const), ...MIT_ENGLISCH.map((z) => ['en', z] as const)])(
+    '%s %s: the zuerst article (if any) first, the others newest first (article list and hasPart)',
+    async (sprache, z) => {
+      const alle: ArtikelAlle[] = sprache === 'en' ? await alleArtikelEn() : await alleArtikel();
+      const gruppe = alle.filter((a) => a.data.zielgruppen.includes(z));
+      const zuerst = ZIELGRUPPEN[z].zuerst;
+      const vorn = gruppe.filter((a) => zuerst !== undefined && deutscherSlug(a) === zuerst);
+      const rest = gruppe.filter((a) => !vorn.includes(a));
+      // the others newest first: no later article behind an earlier one
+      for (let i = 1; i < rest.length; i++)
+        expect(rest[i].data.pubDate.getTime(), `${rest[i].id} nach ${rest[i - 1].id}`).toBeLessThanOrEqual(
+          rest[i - 1].data.pubDate.getTime(),
+        );
+      if (z === 'einsteiger') expect(vorn, 'der zuerst-Artikel ist auf der Einsteiger-Seite').toHaveLength(1);
+
+      expect(await zielgruppenSeite(sprache, z)).toEqual(erwartetFuer(sprache, ids([...vorn, ...rest])));
+    },
+  );
+});
+
+// --- synthetic collections: the pages --------------------------------------------------------------------------------
+
+describe('pages with synthetic collections (the zuerst article is never the newest)', () => {
+  // German neu > mitte > alt by date, all for beginners and outdoor, and a draft; English the same, translations each
+  const SAMMLUNGEN = {
+    blog: [
+      eintrag('blog', 'neu', { pubDate: '2026-11-30', zielgruppen: ['einsteiger', 'outdoor'] }),
+      eintrag('blog', 'mitte', { pubDate: '2026-11-20', zielgruppen: ['einsteiger', 'outdoor'] }),
+      eintrag('blog', 'alt', { pubDate: '2026-11-10', zielgruppen: ['einsteiger', 'outdoor'] }),
+      eintrag('blog', 'entwurf', { pubDate: '2099-12-31', zielgruppen: ['einsteiger', 'outdoor'], draft: true }),
+    ],
+    'blog-en': [
+      eintrag('blog-en', 'newest', { pubDate: '2026-12-03', zielgruppen: ['einsteiger', 'outdoor'], original: 'neu' }),
+      eintrag('blog-en', 'middle', {
+        pubDate: '2026-12-02',
+        zielgruppen: ['einsteiger', 'outdoor'],
+        original: 'mitte',
+      }),
+      eintrag('blog-en', 'old', { pubDate: '2026-12-01', zielgruppen: ['einsteiger', 'outdoor'], original: 'alt' }),
+      eintrag('blog-en', 'draft', {
+        pubDate: '2099-12-31',
+        zielgruppen: ['einsteiger', 'outdoor'],
+        original: 'entwurf',
+        draft: true,
+      }),
+    ],
+  };
+  const NEUESTE_ZUERST: Record<Sprache, string[]> = { de: ['neu', 'mitte', 'alt'], en: ['newest', 'middle', 'old'] };
+
+  /** Synthetic collections, `zuerst` only for beginners. */
+  function aufbauen(zuerst: string) {
+    stand.ersetzt = SAMMLUNGEN;
+    konfiguration({ einsteiger: zuerst });
+  }
+
+  it.each([
+    ['de', 'einsteiger', ['mitte', 'neu', 'alt']],
+    ['en', 'einsteiger', ['middle', 'newest', 'old']],
+    ['de', 'outdoor', NEUESTE_ZUERST.de],
+    ['en', 'outdoor', NEUESTE_ZUERST.en],
+  ] as const)(
+    '%s %s with zuerst „mitte“ for beginners: list and hasPart in the order %j',
+    async (sprache, z, reihenfolge) => {
+      aufbauen('mitte');
+      expect(await zielgruppenSeite(sprache, z)).toEqual(erwartetFuer(sprache, reihenfolge));
+    },
+  );
+
+  it.each([
+    ['a draft', 'entwurf'],
+    ['a slug without article', 'gibt-es-nicht'],
+  ])('zuerst naming %s: both beginners pages render newest first, without the draft', async (_, slug) => {
+    aufbauen(slug);
+    for (const sprache of ['de', 'en'] as const)
+      expect(await zielgruppenSeite(sprache, 'einsteiger'), sprache).toEqual(
+        erwartetFuer(sprache, NEUESTE_ZUERST[sprache]),
+      );
+  });
+
+  it('the blog overview, the latest articles on the home page and the RSS feed stay newest first, in both languages', async () => {
+    aufbauen('mitte');
+    const funde: Record<string, string[]> = {};
+    const erwartet: Record<string, string[]> = {};
+    for (const sprache of ['de', 'en'] as const) {
+      const artikel = NEUESTE_ZUERST[sprache];
+      const blog = await rendern(sprache === 'en' ? BlogEn : BlogDe, sprache === 'en' ? pfadeEn.blog : pfade.blog);
+      funde[`${sprache} Blog`] = listenLinks(blog, '<main');
+      funde[`${sprache} Blog blogPost`] = ldUrls(blog, 'blogPost');
+      const start = await rendern(sprache === 'en' ? StartEn : StartDe, sprache === 'en' ? pfadeEn.start : pfade.start);
+      funde[`${sprache} Startseite`] = listenLinks(start, 'aria-labelledby="neueste"');
+      funde[`${sprache} RSS`] = rssLesen(await feedFuerSprache(sprache)).eintraege.map((e) => e.link);
+
+      const { liste, hasPart } = erwartetFuer(sprache, artikel);
+      Object.assign(erwartet, {
+        [`${sprache} Blog`]: liste,
+        [`${sprache} Blog blogPost`]: hasPart,
+        [`${sprache} Startseite`]: liste,
+        [`${sprache} RSS`]: hasPart,
+      });
+    }
+    expect(funde).toEqual(erwartet);
+  });
+});
