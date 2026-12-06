@@ -790,7 +790,8 @@ a.tag:hover {
   border: 1px solid var(--info-border);
 }
 
-.kennzeichnung.getestet {
+.kennzeichnung.getestet,
+.kennzeichnung.messungen {
   background: var(--note-bg);
   border-color: var(--note-border);
 }

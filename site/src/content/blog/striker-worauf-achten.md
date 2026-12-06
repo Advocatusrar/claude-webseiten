@@ -14,7 +14,8 @@ stand: 2026-12-04
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
-testbasiert: true
+testbasiert: false
+messungen: true
 quellen:
   - titel: "Wildo Catalog 2023, S. 15: Fire-Flash® Pro"
     url: "https://www.wildo.se/wp-content/uploads/2023/01/Wildo_Catalog_2023.pdf#page=15"

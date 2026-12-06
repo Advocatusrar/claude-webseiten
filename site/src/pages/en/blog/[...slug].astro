@@ -27,6 +27,7 @@ import { absoluteUrl, pfadeEn, url } from '../../../lib/url';
 import { autorLd, breadcrumbLd, organisation, VORSCHAUBILD, type Krume } from '../../../lib/jsonld';
 import { datumIso, quellenHinweis } from '../../../lib/format';
 import { artikelVorschau, fotoAusArtikel } from '../../../lib/bilder';
+import { artikelart } from '../../../lib/artikelart';
 import { UI } from '../../../lib/ui';
 
 // Published articles; in `astro dev` also drafts (see artikelSeitenEn). Related articles and lists only
@@ -136,8 +137,10 @@ jsonLd.push(breadcrumbLd(krumen));
           )}
         </p>
         <ZielgruppenTags zielgruppen={data.zielgruppen} />
-        {data.testbasiert ? (
+        {artikelart(data) === 'tests' ? (
           <p class="kennzeichnung getestet">{ui.mitTests}</p>
+        ) : artikelart(data) === 'messungen' ? (
+          <p class="kennzeichnung messungen">{ui.mitMessungen}</p>
         ) : (
           <p class="kennzeichnung">{ui.grundlagen}</p>
         )}

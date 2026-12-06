@@ -21,6 +21,7 @@ import { THEMEN } from '../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, VORSCHAUBILD, type Krume } from '../../lib/jsonld';
 import { datumIso, quellenHinweis } from '../../lib/format';
+import { artikelart } from '../../lib/artikelart';
 import { UI } from '../../lib/ui';
 import { artikelVorschau, fotoAusArtikel } from '../../lib/bilder';
 
@@ -131,10 +132,12 @@ jsonLd.push(breadcrumbLd(krumen));
           )}
         </p>
         <ZielgruppenTags zielgruppen={data.zielgruppen} />
-        {data.testbasiert ? (
-          <p class="kennzeichnung getestet">Mit eigenen Testergebnissen</p>
+        {artikelart(data) === 'tests' ? (
+          <p class="kennzeichnung getestet">{UI.de.artikel.mitTests}</p>
+        ) : artikelart(data) === 'messungen' ? (
+          <p class="kennzeichnung messungen">{UI.de.artikel.mitMessungen}</p>
         ) : (
-          <p class="kennzeichnung">Grundlagenartikel, enthält keine eigenen Testergebnisse</p>
+          <p class="kennzeichnung">{UI.de.artikel.grundlagen}</p>
         )}
         {titelbild && (
           <Foto
