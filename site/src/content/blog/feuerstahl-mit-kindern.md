@@ -44,7 +44,7 @@ draft: false
 - Ein Stoppwort ist vereinbart.
 - Lange Haare sind zusammengebunden, Schals und Kordeln sind abgelegt.
 - Die Schutzbrille sitzt.
-- Das Set hängt niemandem um den Hals, weder Stab noch Striker noch Schnur (Strangulationsgefahr).
+- Das Feuerstarter-Set aus Stab und Striker in die Hosentasche oder einen Beutel transportieren, nie um den Hals.
 - Der Untergrund ist frei von trockenem Gras und Laub.
 - Wasser oder Sand steht in Griffweite.
 - Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.
@@ -123,11 +123,9 @@ Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) gibt für
 | --- | --- | --- |
 | Griff | Das Kind kann ihn fest umschließen. Die Finger bleiben weg von der Strecke, über die der Striker fährt. | Sonst schabt der Striker über die Finger. |
 | Striker | Für den Anfang ein eigener Striker statt eines Messerrückens. | Dann muss das Kind nicht gleichzeitig auf eine Klinge achten. |
-| Verbindung | Eine Schnur zwischen Stab und Striker, die aber nie um den Hals hängt. | Kleine Teile gehen draußen schnell verloren. Eine Schnur um den Hals kann hängen bleiben und sich zuziehen (Strangulationsgefahr). |
+| Verbindung | Eine Schnur zwischen Stab und Striker. | Kleine Teile gehen draußen schnell verloren. |
 | Altersangabe | Als Herstellerangabe lesen, nicht als Freigabe. | Ich habe solche Angaben noch nicht geprüft. |
 | Aussagen wie „kinderfreundlich“ | Als Werbeaussage des Herstellers lesen. | Solange niemand sie geprüft hat, sind es Herstellerangaben. |
-
-Häng das Set nie um den Hals, weder dir noch deinem Kind, auch nicht auf dem Weg zum Platz. Verfängt sich die Schnur irgendwo, kann sie sich zuziehen: Es besteht Strangulationsgefahr. Steck Stab und Striker stattdessen in die Hosentasche oder einen Beutel.
 
 Worauf du bei den einzelnen Teilen allgemein achten kannst, steht in diesem Artikel:
 

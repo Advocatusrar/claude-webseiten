@@ -46,7 +46,7 @@ titelbild:
 - A stop word has been agreed.
 - Long hair is tied back, scarves and drawstrings have been taken off.
 - The safety glasses are on.
-- Neither the rod nor the striker nor the cord hangs around anyone’s neck (risk of strangulation).
+- Carry the fire-starter set of rod and striker in a pocket or a pouch, never around the neck.
 - The ground is clear of dry grass and leaves.
 - Water or sand is within arm’s reach.
 - The direction of the strike points away from the body and from other people.
@@ -125,11 +125,9 @@ The [calculator for rod length by age](../../comparison/#calculators) gives a ra
 | --- | --- | --- |
 | Handle | The child can grip it firmly. The fingers stay away from the section the striker runs along. | Otherwise the striker scrapes over the fingers. |
 | Striker | To begin with, a separate striker instead of the back of the knife. | Then the child does not have to watch out for a blade at the same time. |
-| Tether | A cord between rod and striker, but never hung around the neck. | Small parts are quickly lost outdoors. A cord around the neck can catch on something and tighten (risk of strangulation). |
+| Tether | A cord between rod and striker. | Small parts are quickly lost outdoors. |
 | Age label | Read it as a manufacturer’s specification, not as an approval. | I have not checked such labels yet. |
 | Claims such as ‘child-friendly’ | Read them as the manufacturer’s advertising claims. | As long as nobody has checked them, they are manufacturer specifications. |
-
-Never hang the set around your own neck or your child’s, not even on the way to the spot. If the cord catches on something, it can tighten: there is a risk of strangulation. Put the rod and striker in a pocket or a pouch instead.
 
 What you can generally look for in the individual parts is in this article:
 

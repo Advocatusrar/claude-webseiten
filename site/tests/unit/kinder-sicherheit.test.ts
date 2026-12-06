@@ -1,8 +1,7 @@
 // Safety rules for children in the articles, checked on the Markdown sources (sammlungen.ts), no build, no browser:
-// - the parents' article (blog/feuerstahl-mit-kindern, and the English article that names it as `original`) warns
-//   never to wear the set of rod, striker and cord around the neck (risk of strangulation): in one item of the
-//   checklist and in the table row Verbindung/Tether, each with the word neck (Hals; not Halstuch or necklace),
-//   strangulation and a negation;
+// - the parents' article (blog/feuerstahl-mit-kindern, and the English article that names it as `original`) says in
+//   one item of its checklist that the set is never carried or worn around the neck: the item has the word neck as a
+//   whole word (Hals; not Halstuch or necklace) and a negation (nie, nicht, …; never, not, …);
 // - its checklist ("Checkliste …"/"Checklist …") is the first ## section after "Kurz gesagt"/"In short";
 // - no published article (blog, blog-en) states an age group as a rule ("zwischen 5 und 8 Jahren", "ab 8 Jahren",
 //   "aged between 5 and 8", "5 to 8 years", "8+"): supervision decides, not age. Checked are the body and the front
@@ -22,11 +21,11 @@ import { describe, expect, it } from 'vitest';
 import type { Artikel, ArtikelEn } from '../../src/lib/blog';
 import { sammlungAusDateien } from './sammlungen';
 
-/** What the tests rely on in the parents' article: its German slug, two ## headings and a table row label. */
+/** What the tests rely on in the parents' article: its German slug and two ## headings. */
 const ELTERNARTIKEL = {
   original: 'feuerstahl-mit-kindern',
-  de: { kurz: 'Kurz gesagt', checkliste: 'Checkliste', zeile: 'Verbindung' },
-  en: { kurz: 'In short', checkliste: 'Checklist', zeile: 'Tether' },
+  de: { kurz: 'Kurz gesagt', checkliste: 'Checkliste' },
+  en: { kurz: 'In short', checkliste: 'Checklist' },
 } as const;
 
 type Sprache = 'de' | 'en';
@@ -71,32 +70,28 @@ const punkte = (text: string) =>
     .map((s) => s.trim())
     .filter((s) => /^(?:[-*+]|\d+[.)])[ \t]/.test(s));
 
-/** Table rows whose first cell is exactly `zelle`. */
-const tabellenzeilen = (body: string, zelle: string) =>
-  body.split('\n').filter((z) => z.trim().startsWith('|') && z.trim().slice(1).split('|')[0]!.trim() === zelle);
-
 const WARNUNG = {
   de: {
     artikel: () => DE.find((a) => a.id === ELTERNARTIKEL.original),
     hals: new RegExp(`${W}Hals(?:es)?${E}`, 'u'),
-    strangulation: /Strangul/iu,
     verneinung: new RegExp(`${W}(?:nie|niemals|niemand|niemandem|nicht|kein\\p{L}*|weder)${E}`, 'iu'),
   },
   en: {
     artikel: () => EN.find((a) => a.data.original === ELTERNARTIKEL.original),
     hals: new RegExp(`${W}necks?${E}`, 'iu'),
-    strangulation: /strangul/iu,
     verneinung: new RegExp(`${W}(?:never|not|no|neither|nor|nobody|no one)${E}|n[’']t${E}`, 'iu'),
   },
 } as const;
 
+/** True if `text` names the neck as a whole word and has a negation ("nie um den Hals", "never around the neck"). */
+const warntVorHals = (sprache: Sprache, text: string) =>
+  WARNUNG[sprache].hals.test(text) && WARNUNG[sprache].verneinung.test(text);
+
 describe.each(['de', 'en'] as const)('parents’ article (%s)', (sprache) => {
   const namen = ELTERNARTIKEL[sprache];
-  const w = WARNUNG[sprache];
-  const artikel = w.artikel();
+  const artikel = WARNUNG[sprache].artikel();
   const body = artikel?.body ?? '';
   const titel = abschnitte(body).map((a) => a.titel);
-  const warnt = (text: string) => w.hals.test(text) && w.strangulation.test(text) && w.verneinung.test(text);
 
   it('exists', () => {
     expect(artikel, `no ${sprache} article for ${ELTERNARTIKEL.original}`).toBeDefined();
@@ -108,33 +103,32 @@ describe.each(['de', 'en'] as const)('parents’ article (%s)', (sprache) => {
     expect(beginntMit(titel[kurz + 1] ?? '', namen.checkliste), `## headings: ${titel.join(' | ')}`).toBe(true);
   });
 
-  it('warns in one checklist item never to wear the set around the neck (strangulation)', () => {
+  it('says in one checklist item never to carry the set around the neck (neck and a negation)', () => {
     const listen = abschnitte(body).filter((a) => beginntMit(a.titel, namen.checkliste));
     expect(listen, `## headings: ${titel.join(' | ')}`).toHaveLength(1);
     const items = punkte(listen[0]!.text);
     expect(items.length).toBeGreaterThan(0);
-    expect(items.filter(warnt), `checklist items:\n${items.join('\n')}`).not.toHaveLength(0);
-  });
-
-  it(`warns in the table row ${namen.zeile}: neck, strangulation and a negation`, () => {
-    const zeilen = tabellenzeilen(body, namen.zeile);
-    expect(zeilen).toHaveLength(1);
-    expect(zeilen[0]).toMatch(w.hals);
-    expect(zeilen[0]).toMatch(w.strangulation);
-    expect(zeilen[0]).toMatch(w.verneinung);
+    expect(
+      items.filter((t) => warntVorHals(sprache, t)),
+      `checklist items:\n${items.join('\n')}`,
+    ).not.toHaveLength(0);
   });
 });
 
 describe('words for the neck', () => {
   it.each([
-    ['de', 'Eine Schnur, die nie um den Hals hängt (Strangulationsgefahr).', true],
-    ['de', 'Kein Halstuch tragen (Strangulationsgefahr).', false],
-    ['de', 'Nie an die Halskette hängen (Strangulationsgefahr).', false],
-    ['en', 'A cord, but never around the neck (risk of strangulation).', true],
-    ['en', 'Never hang it on a necklace (risk of strangulation).', false],
+    ['de', 'Stab und Striker in die Hosentasche, nie um den Hals.', true],
+    ['de', 'Das Set hängt niemandem um den Hals.', true],
+    ['de', 'Das Set nicht um den Hals hängen.', true],
+    ['de', 'Das Set um den Hals tragen.', false],
+    ['de', 'Kein Halstuch tragen.', false],
+    ['de', 'Nie an die Halskette hängen.', false],
+    ['en', 'Rod and striker in a pocket, never around the neck.', true],
+    ['en', 'Do not hang the set around your neck.', true],
+    ['en', 'Wear the set around the neck.', false],
+    ['en', 'Never hang it on a necklace.', false],
   ] as const)('%s: „%s“ is a neck warning: %s', (sprache, text, erwartet) => {
-    const w = WARNUNG[sprache];
-    expect(w.hals.test(text) && w.strangulation.test(text) && w.verneinung.test(text)).toBe(erwartet);
+    expect(warntVorHals(sprache, text)).toBe(erwartet);
   });
 });
 
