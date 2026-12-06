@@ -1,0 +1,445 @@
+// Safety rules for children in the articles, checked on the Markdown sources (sammlungen.ts), no build, no browser:
+// - the parents' article (blog/feuerstahl-mit-kindern, and the English article that names it as `original`) says in
+//   one item of its checklist that the set is never carried or worn around the neck: the item has the word neck as a
+//   whole word (Hals; not Halstuch or necklace) and a negation (nie, nicht, …; never, not, …);
+// - its checklist ("Checkliste …"/"Checklist …") is the first ## section after "Kurz gesagt"/"In short";
+// - no published article (blog, blog-en) states an age group as a rule ("zwischen 5 und 8 Jahren", "ab 8 Jahren",
+//   "aged between 5 and 8", "5 to 8 years", "8+"): supervision decides, not age. Checked are the body and the front
+//   matter fields shown on the page (title, description, FAQ, alt text of the title image); source titles are
+//   citations. German articles with German patterns, English ones with English patterns.
+// Not a rule but a report is an age in a sentence (or line) that says where it comes from: the manufacturer, the
+// packaging, a law or regulation ("laut", "Herstellerangabe", "gesetzlich", "according to", "legal"), or the operator's
+// own child ("meine Tochter", "my son"). The parents' article announces manufacturer ages "als Herstellerangabe mit
+// Quelle und Datum"; such a sentence passes, the next sentence without a source does not.
+// Patterns that also fit a duration or someone's experience ("hält 2 bis 3 Jahre", "20-jährige Erfahrung") count only
+// in a block (paragraph, list, table, front matter field) that speaks of children or age; the words for that are
+// language-specific and whole words ("Kind", not "kindling"; "parent", not "parentheses").
+// The wording of the sentences is the operator's, so the tests look for words, never for whole sentences. The age
+// patterns are checked with synthetic sentences first, among them the two that stood in feuerstahl-benutzen.md and
+// how-to-use-a-ferro-rod.md before.
+import { describe, expect, it } from 'vitest';
+import type { Artikel, ArtikelEn } from '../../src/lib/blog';
+import { sammlungAusDateien } from './sammlungen';
+
+/** What the tests rely on in the parents' article: its German slug and two ## headings. */
+const ELTERNARTIKEL = {
+  original: 'feuerstahl-mit-kindern',
+  de: { kurz: 'Kurz gesagt', checkliste: 'Checkliste' },
+  en: { kurz: 'In short', checkliste: 'Checklist' },
+} as const;
+
+type Sprache = 'de' | 'en';
+type Eintrag = Artikel | ArtikelEn;
+
+const DE = sammlungAusDateien('blog');
+const EN = sammlungAusDateien('blog-en');
+const VEROEFFENTLICHT: Eintrag[] = [...DE, ...EN].filter((a) => !a.data.draft);
+const spracheVon = (a: Eintrag): Sprache => (a.collection === 'blog-en' ? 'en' : 'de');
+
+const W = '(?<![\\p{L}\\d])';
+const E = '(?![\\p{L}\\d])';
+
+// ---------------------------------------------------------------------------------------------------------------
+// Parents' article
+
+interface Abschnitt {
+  titel: string;
+  text: string;
+}
+
+/** The ## sections of a Markdown body in order (### stays inside its section). */
+function abschnitte(body: string): Abschnitt[] {
+  return body
+    .split(/^##[ \t]+/m)
+    .slice(1)
+    .map((teil) => {
+      const ende = teil.indexOf('\n');
+      const zeile = ende < 0 ? teil : teil.slice(0, ende);
+      return { titel: zeile.replace(/[ \t]+#*[ \t]*$/, '').trim(), text: ende < 0 ? '' : teil.slice(ende + 1) };
+    });
+}
+
+/** True if `titel` starts with the word(s) `name` ("Checkliste vor …", not "Checklisten"). */
+const beginntMit = (titel: string, name: string) =>
+  titel.startsWith(name) && !/^[\p{L}\d]/u.test(titel.slice(name.length));
+
+/** The list items of a section, each with its continuation lines. */
+const punkte = (text: string) =>
+  text
+    .split(/\n(?=[ \t]*(?:[-*+]|\d+[.)])[ \t])/)
+    .map((s) => s.trim())
+    .filter((s) => /^(?:[-*+]|\d+[.)])[ \t]/.test(s));
+
+const WARNUNG = {
+  de: {
+    artikel: () => DE.find((a) => a.id === ELTERNARTIKEL.original),
+    hals: new RegExp(`${W}Hals(?:es)?${E}`, 'u'),
+    verneinung: new RegExp(`${W}(?:nie|niemals|niemand|niemandem|nicht|kein\\p{L}*|weder)${E}`, 'iu'),
+  },
+  en: {
+    artikel: () => EN.find((a) => a.data.original === ELTERNARTIKEL.original),
+    hals: new RegExp(`${W}necks?${E}`, 'iu'),
+    verneinung: new RegExp(`${W}(?:never|not|no|neither|nor|nobody|no one)${E}|n[’']t${E}`, 'iu'),
+  },
+} as const;
+
+/** True if `text` names the neck as a whole word and has a negation ("nie um den Hals", "never around the neck"). */
+const warntVorHals = (sprache: Sprache, text: string) =>
+  WARNUNG[sprache].hals.test(text) && WARNUNG[sprache].verneinung.test(text);
+
+describe.each(['de', 'en'] as const)('parents’ article (%s)', (sprache) => {
+  const namen = ELTERNARTIKEL[sprache];
+  const artikel = WARNUNG[sprache].artikel();
+  const body = artikel?.body ?? '';
+  const titel = abschnitte(body).map((a) => a.titel);
+
+  it('exists', () => {
+    expect(artikel, `no ${sprache} article for ${ELTERNARTIKEL.original}`).toBeDefined();
+  });
+
+  it(`has the section „${namen.checkliste} …“ right after „${namen.kurz}“`, () => {
+    const kurz = titel.findIndex((t) => beginntMit(t, namen.kurz));
+    expect(kurz, `## headings: ${titel.join(' | ')}`).toBeGreaterThanOrEqual(0);
+    expect(beginntMit(titel[kurz + 1] ?? '', namen.checkliste), `## headings: ${titel.join(' | ')}`).toBe(true);
+  });
+
+  it('says in one checklist item never to carry the set around the neck (neck and a negation)', () => {
+    const listen = abschnitte(body).filter((a) => beginntMit(a.titel, namen.checkliste));
+    expect(listen, `## headings: ${titel.join(' | ')}`).toHaveLength(1);
+    const items = punkte(listen[0]!.text);
+    expect(items.length).toBeGreaterThan(0);
+    expect(
+      items.filter((t) => warntVorHals(sprache, t)),
+      `checklist items:\n${items.join('\n')}`,
+    ).not.toHaveLength(0);
+  });
+});
+
+describe('words for the neck', () => {
+  it.each([
+    ['de', 'Stab und Striker in die Hosentasche, nie um den Hals.', true],
+    ['de', 'Das Set hängt niemandem um den Hals.', true],
+    ['de', 'Das Set nicht um den Hals hängen.', true],
+    ['de', 'Das Set um den Hals tragen.', false],
+    ['de', 'Kein Halstuch tragen.', false],
+    ['de', 'Nie an die Halskette hängen.', false],
+    ['en', 'Rod and striker in a pocket, never around the neck.', true],
+    ['en', 'Do not hang the set around your neck.', true],
+    ['en', 'Wear the set around the neck.', false],
+    ['en', 'Never hang it on a necklace.', false],
+  ] as const)('%s: „%s“ is a neck warning: %s', (sprache, text, erwartet) => {
+    expect(warntVorHals(sprache, text)).toBe(erwartet);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Age groups as a rule
+
+const STRICH = '[-‐‑‒–—]';
+// Ages that matter for children; "ein"/"one" left out, they are too common outside ages ("children of one family").
+const ZAHLWORT_DE = [
+  'zwei',
+  'drei',
+  'vier',
+  'fünf',
+  'sechs',
+  'sieben',
+  'acht',
+  'neun',
+  'zehn',
+  'elf',
+  'zwölf',
+  'dreizehn',
+  'vierzehn',
+  'fünfzehn',
+  'sechzehn',
+  'siebzehn',
+  'achtzehn',
+] as const;
+const ZAHLWORT_EN = [
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+] as const;
+/** One or two digits or a whole number word ("ten", not "tend"; "Achtjährige" too); a year ("2026") is no age. */
+const ZAHL_DE = `${W}(?:\\d{1,2}(?!\\d)|(?:${ZAHLWORT_DE.join('|')})(?=jährig|[^\\p{L}\\d]|$))`;
+const ZAHL_EN = `${W}(?:\\d{1,2}(?!\\d)|(?:${ZAHLWORT_EN.join('|')})${E})`;
+/** German number words capitalised, for the noun "Achtjährige". */
+const ZAHLWORT_DE_GROSS = ZAHLWORT_DE.map((w) => w[0]!.toUpperCase() + w.slice(1)).join('|');
+/** Not followed by a unit or a group of people: "Kinder bis 10 cm", "child between two adults". */
+const KEINE_EINHEIT =
+  '(?!\\s*(?:[.,]\\d+\\s*)?(?:cm|mm|m|meter\\p{L}*|metre\\p{L}*|g|kg|gramm|grams?|€|euro|%|°|grad|uhr|min\\p{L}*|' +
+  'sek\\p{L}*|sec\\p{L}*|stunden?|hours?|personen|people|leute|erwachsene\\p{L}*|adults?|zuschauer\\p{L}*|' +
+  'onlookers?|familien|families)(?![\\p{L}]))';
+
+interface Muster {
+  name: string;
+  re: RegExp;
+  /** Counts only in a block that speaks of children or age (`kontext` of the language). */
+  kontext: boolean;
+}
+
+const muster = (name: string, quelle: string, kontext = false, flags = 'giu'): Muster => ({
+  name,
+  re: new RegExp(quelle, flags),
+  kontext,
+});
+
+interface Regeln {
+  muster: Muster[];
+  /** Words that make a block speak of children or age. */
+  kontext: RegExp;
+  /** Words that make a sentence report an age from a source instead of stating a rule. */
+  zuschreibung: RegExp;
+}
+
+const Z = ZAHL_DE;
+const N = ZAHL_EN;
+
+const REGELN: Record<Sprache, Regeln> = {
+  de: {
+    muster: [
+      muster('ab … Jahren', `${W}ab\\s+(?:dem\\s+|einem\\s+Alter\\s+von\\s+)?${Z}\\.?\\s*(?:Lebens)?(?:jahr|J\\.)`),
+      muster('ab …+', `${W}ab\\s+${Z}\\s*\\+`),
+      muster('im Alter von …', `${W}im\\s+Alter\\s+(?:von|zwischen|ab|bis|unter|über)\\s+${Z}`),
+      muster('Altersgruppe …', `${W}Alters(?:gruppe|stufe|klasse|spanne)n?\\s+(?:von\\s+)?${Z}`),
+      muster(
+        'Kinder ab/unter/über/zwischen …',
+        `${W}Kind(?:er|ern)?\\s+(?:(?:ab|unter|über|bis)\\s+${Z}|(?:zwischen|von)\\s+${Z}\\s*(?:und|bis|${STRICH})\\s*${Z})${KEINE_EINHEIT}`,
+      ),
+      muster('… Lebensjahr', `${Z}\\.?\\s*Lebensjahr`),
+      // the noun names people of that age ("5- bis 8-Jährige", "Achtjährige"); the adjective ("20-jährige
+      // Erfahrung") counts only in a block about children (below)
+      muster('…-Jährige', `${W}(?:\\d{1,2}\\s*${STRICH}\\s*J|(?:${ZAHLWORT_DE_GROSS})j)ährige[nr]?${E}`, false, 'gu'),
+      muster('Grundschulalter …', `(?:Grundschul|Vorschul|Kindergarten|Schul|Jugend|Teenager)alter(?!nativ)`),
+      muster('zwischen … und … Jahren', `${W}zwischen\\s+${Z}\\s+und\\s+${Z}\\s+(?:Lebens)?jahr`, true),
+      muster(
+        '… bis … Jahre',
+        `${Z}\\s*${STRICH}?\\s*(?:bis|${STRICH})\\s*${Z}\\s*${STRICH}?\\s*(?:(?:Lebens)?jahr|jährig)`,
+        true,
+      ),
+      muster('unter/bis … Jahren', `${W}(?:unter|bis)\\s+${Z}\\s+(?:Lebens)?jahr`, true),
+      muster('…-jährig', `${Z}\\s*${STRICH}?\\s*jährig`, true),
+      muster('… Jahre alt', `${Z}\\s+Jahre\\s+alt`, true),
+      muster('mit … Jahren', `${W}mit\\s+${Z}\\s+Jahren`, true),
+      muster('älter/jünger als …', `${W}(?:älter|jünger)\\s+als\\s+${Z}`, true),
+      muster('…+', `${Z}\\s*\\+(?![\\d+])`, true),
+    ],
+    // nouns are capitalised: "Kind", "Kinderhand", "Schulkinder", "Altersangabe"; not "Alternative"
+    kontext: new RegExp(
+      `${W}(?:Kind(?:es|er|ern)?${E}|Kinder\\p{Ll}+|\\p{Lu}\\p{Ll}+kind(?:es|er|ern)?${E}|kind(?:gerecht|lich)\\p{Ll}*|` +
+        `Alter(?:s\\p{Ll}*)?${E}|Eltern\\p{Ll}*|Schüler\\p{Ll}*|Grundschul\\p{Ll}*|Kita${E}|Jugendlich\\p{Ll}*)`,
+      'u',
+    ),
+    zuschreibung: new RegExp(
+      `${W}(?:Hersteller\\p{L}*|laut|\\p{L}*gesetz\\p{L}*|\\p{L}*verordnung\\p{L}*|Verpackung\\p{L}*|` +
+        `mein(?:e|em|en|er)?\\s+(?:Tochter|Töchter|Sohn|Söhne|Kind|Kinder|Kindern|Neffe\\p{L}*|Nichte\\p{L}*|Enkel\\p{L}*))${E}`,
+      'iu',
+    ),
+  },
+  en: {
+    muster: [
+      muster('aged …', `${W}aged\\s+(?:between\\s+|from\\s+|under\\s+|over\\s+|up\\s+to\\s+)?${N}`),
+      muster('age(s) …', `${W}ages?\\s+(?:of\\s+|from\\s+|between\\s+|group\\s+|range\\s+|bracket\\s+)?${N}`),
+      muster('… years of age', `${N}\\s*${STRICH}?\\s*years?\\s+of\\s+age${E}`),
+      muster('…-year-olds', `${N}\\s*${STRICH}?\\s*years?\\s*${STRICH}?\\s*olds${E}`),
+      muster('school age …', `${W}(?:primary[-\\s]school|preschool|nursery|school)[-\\s]age${E}`),
+      muster(
+        'children under/between …',
+        `${W}(?:child|children|kids?)\\s+(?:(?:under|over|aged|up\\s+to)\\s+${N}|(?:between|from|of)\\s+${N}\\s*(?:and|to|${STRICH})\\s*${N})${KEINE_EINHEIT}`,
+      ),
+      muster('between … and … years', `${W}between\\s+${N}\\s+and\\s+${N}\\s+years?${E}`, true),
+      muster('… to … years', `${N}\\s*(?:to|${STRICH})\\s*${N}\\s*${STRICH}?\\s*years?${E}`, true),
+      muster('under … years', `${W}(?:under|up\\s+to)\\s+${N}\\s+years?${E}`, true),
+      muster('from … years', `${W}from\\s+${N}\\s+years?${E}`, true),
+      muster('… years and over', `${N}\\s+years?\\s+(?:and|or)\\s+(?:over|up|older|above)${E}`, true),
+      muster('… years old', `${N}\\s*${STRICH}?\\s*years?\\s*${STRICH}?\\s*olds?${E}`, true),
+      muster('older/younger than …', `${W}(?:older|younger)\\s+than\\s+${N}`, true),
+      muster('…+', `${N}\\s*\\+(?![\\d+])`, true),
+    ],
+    // whole words: not "kind", "kindling" or "parentheses"
+    kontext: new RegExp(
+      `${W}(?:child(?:ren|hood)?|kids?|ages?|aged|parents?|parenting|pupils?|schools?|teens?|teenagers?|toddlers?)${E}`,
+      'iu',
+    ),
+    zuschreibung: new RegExp(
+      `${W}(?:manufacturer\\p{L}*|according\\s+to|laws?|legal\\p{L}*|regulations?|statutory|packaging|` +
+        `my\\s+(?:daughters?|sons?|child|children|kids?|nephews?|nieces?|grand\\p{L}+))${E}`,
+      'iu',
+    ),
+  },
+};
+
+/** Ends of sentences: a sentence mark before a space and a capital, a quote or a bracket, or a line break. */
+const SATZENDE = /[.!?…](?=\s+[\p{Lu}„“"‘‚'(\[])|\n/gu;
+
+/** The sentence (or line) of a block around a match from `start` to `ende`. */
+function satzUm(block: string, start: number, ende: number): string {
+  let anfang = 0;
+  for (const g of block.matchAll(SATZENDE)) {
+    const nach = g.index + g[0].length;
+    if (nach <= start) anfang = nach;
+    else if (g.index >= ende) return block.slice(anfang, nach);
+  }
+  return block.slice(anfang);
+}
+
+/** Age groups stated as a rule in a text: "<pattern>: „<match>“", block by block (blank lines). */
+function altersangaben(text: string, sprache: Sprache): string[] {
+  const regeln = REGELN[sprache];
+  return text.split(/\n[ \t]*\n/).flatMap((block) => {
+    const mitKontext = regeln.kontext.test(block);
+    return regeln.muster
+      .filter((m) => !m.kontext || mitKontext)
+      .flatMap((m) =>
+        [...block.matchAll(m.re)]
+          .filter((t) => !regeln.zuschreibung.test(satzUm(block, t.index, t.index + t[0].length)))
+          .map((t) => `${m.name}: „${t[0]}“`),
+      );
+  });
+}
+
+/** What the page shows of an article: title, description, FAQ, alt text of the title image (one block each), body. */
+const sichtbarerText = (a: Eintrag) =>
+  [
+    a.data.title,
+    a.data.description,
+    a.data.faq.map((f) => `${f.frage}\n${f.antwort}`).join('\n'),
+    a.data.titelbild?.alt ?? '',
+    a.body ?? '',
+  ].join('\n\n');
+
+describe('patterns for an age group as a rule', () => {
+  it.each([
+    // the sentence that stood in feuerstahl-benutzen.md before
+    'Je geringer die Handkraft, desto länger sollte der Feuerstahl sein. Dies ist bei Kindern im Alter zwischen 5 und 8 Jahren besonders wichtig.',
+    'Funkenschlagen ist ab 8 Jahren möglich.',
+    'Ab acht Jahren geht das.',
+    'Erst ab dem 6. Lebensjahr.',
+    'Ab einem Alter von 7 Jahren.',
+    'Geeignet für Kinder von 5 bis 8 Jahren.',
+    'Für Kinder 5–8 Jahre.',
+    'Für 5- bis 8-Jährige reicht ein kurzer Stab.',
+    'Kinder zwischen fünf und acht Jahren brauchen Hilfe.',
+    'Kinder unter 6 sollten zuschauen.',
+    'Kinder über 8 Jahre schaffen das allein.',
+    'Achtjährige Kinder schaffen das.',
+    'Ein 8 Jahre altes Kind schafft das.',
+    'Mit 8 Jahren kann ein Kind das.',
+    'Kinder, die älter als 8 Jahre sind.',
+    'Im Grundschulalter geht das.',
+    'Kinder bis 10 Jahre brauchen einen längeren Stab.',
+    'Die Altersgruppe 5–8 kommt damit klar.',
+    'Geeignet ab 8+.',
+    'Für Kinder 8+.',
+    // a source in one sentence does not cover the next
+    'Laut Hersteller ab 8 Jahren. Ich empfehle es Kindern ab 6 Jahren.',
+  ])('de: finds the age group in „%s“', (satz) => {
+    expect(altersangaben(satz, 'de')).not.toEqual([]);
+  });
+
+  it.each([
+    // the sentence that stood in how-to-use-a-ferro-rod.md before
+    'The less hand strength you have, the longer the ferro rod should be. This is especially important for children aged between 5 and 8.',
+    'Suitable from the age of 8.',
+    'Suitable from 8 years of age.',
+    'Children can start from 8 years.',
+    'For ages 5 to 8.',
+    'Age 8 and up.',
+    'Children 8 years and over can try.',
+    'Children between 5 and 8 years need a longer rod.',
+    'For children, 5–8 years is the right time.',
+    'Children under 6 should watch.',
+    'Most 8-year-olds manage it.',
+    'Kids up to 10 years need help.',
+    'Children from 6 to 10 can try it.',
+    'Children older than 8 can try.',
+    'Fine for school-age children.',
+    'For ages ten and up.',
+    'For children 8+.',
+    'The manufacturer says 8 and over. I recommend it for children from 6 years.',
+  ])('en: finds the age group in „%s“', (satz) => {
+    expect(altersangaben(satz, 'en')).not.toEqual([]);
+  });
+
+  it.each([
+    'Mir ist keine gesetzliche Altersgrenze für Feuerstahl bekannt, Stand 22. Oktober 2026.',
+    'Der Rechner zur Stablänge nach Alter zeigt zu jeder Altersgruppe einen Hinweis zur Aufsicht.',
+    'Ein Telefon für den Notruf 112 ist dabei.',
+    'Ein Stab hält 2 bis 3 Jahre.',
+    'Ich mache seit über 20 Jahren Feuer und habe eine 20-jährige Erfahrung.',
+    'Für Kinder ist ein Stab mit 10 bis 12 cm Länge leichter.',
+    'Das Kind sitzt zwischen zwei Erwachsenen.',
+    'Kinder bis 10 cm Abstand halten lassen.',
+    'Der Feuerstahl ist eine gute Alternative, auch nach 5 bis 8 Jahren noch.',
+    // an age with its source is a report, not a rule
+    'Laut Hersteller ist der Stab für Kinder ab 8 Jahren geeignet.',
+    'Auf der Verpackung steht ab 8+ (Herstellerangabe, Stand 1. Dezember 2026).',
+    'Die Abgabe ist gesetzlich erst ab 18 Jahren erlaubt.',
+    'Laut Jugendschutzgesetz ist die Abgabe erst ab 18 Jahren erlaubt.',
+    'Meine Tochter hat im Alter von 8 Jahren ihren ersten Funken geschlagen.',
+  ])('de: finds nothing in „%s“', (satz) => {
+    expect(altersangaben(satz, 'de')).toEqual([]);
+  });
+
+  it.each([
+    'There is no legal age limit for ferro rods, as of 22 October 2026.',
+    'The age label is a manufacturer’s specification.',
+    'A rod lasts 2 to 3 years.',
+    'A 10 to 12 cm rod is easier for children.',
+    'The child sits between two adults.',
+    'Children from two families watched.',
+    'Their ages tend to differ.',
+    // "kind", "kindling", "alter" and "parentheses" do not speak of children or age
+    'Use dry kindling: a rod lasts 2 to 3 years.',
+    'That kind of rod lasts 2 to 3 years.',
+    'Alter the angle, and the rod lasts 2 to 3 years.',
+    'The values in parentheses: a rod lasts 2 to 3 years.',
+    // an age with its source is a report, not a rule
+    'According to the manufacturer, it is suitable for children aged 8 and over.',
+    'The law allows sales only from 18 years of age.',
+    'The packaging says 8+ for children (manufacturer’s specification).',
+    'My daughter struck her first spark aged 8.',
+  ])('en: finds nothing in „%s“', (satz) => {
+    expect(altersangaben(satz, 'en')).toEqual([]);
+  });
+
+  it('counts a duration only in a block about children or age', () => {
+    expect(altersangaben('Ein Stab hält 2 bis 3 Jahre.\n\nKinder brauchen Aufsicht.', 'de')).toEqual([]);
+    expect(altersangaben('Ein Stab hält 2 bis 3 Jahre, Kinder brauchen Aufsicht.', 'de')).not.toEqual([]);
+    expect(altersangaben('A rod lasts 2 to 3 years.\n\nChildren need supervision.', 'en')).toEqual([]);
+    expect(altersangaben('A rod lasts 2 to 3 years, children need supervision.', 'en')).not.toEqual([]);
+  });
+});
+
+describe('no published article states an age group as a rule', () => {
+  it('reads the published articles of both collections, the changed ones among them', () => {
+    const ids = VEROEFFENTLICHT.map((a) => `${a.collection}/${a.id}`);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'blog/feuerstahl-benutzen',
+        'blog/feuerstahl-mit-kindern',
+        'blog-en/how-to-use-a-ferro-rod',
+        'blog-en/ferro-rods-with-children',
+      ]),
+    );
+  });
+
+  it.each(VEROEFFENTLICHT.map((a) => [`${a.collection}/${a.id}`, a] as const))('%s', (_, artikel) => {
+    expect(altersangaben(sichtbarerText(artikel), spracheVon(artikel))).toEqual([]);
+  });
+});

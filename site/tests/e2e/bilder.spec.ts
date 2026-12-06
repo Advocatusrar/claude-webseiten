@@ -19,8 +19,13 @@
 //     ICO; apple-touch-icon.png is a square PNG of at least 180 px without transparency; favicon.svg is gone.
 // (5) Where the photos are: each photo of the order on its pages (title images of three articles, the fire lay on the
 //     comparison pages, German and English, the campfire on the blog overviews, German and English, of the target group
-//     pages only Bushcraft, Survival and Selbstversorger, in English too once they have an English page), the start
-//     pages none (their hero stays as it was). Every photo of
+//     pages only Bushcraft, Survival and Selbstversorger, in English too once they have an English page). The operator's
+//     own photos (5 December 2026): modelle-uebersicht on both start pages, as the only photo, in the section "Was dich
+//     hier erwartet" / "What to expect here" (the hero stays as it was), and on both comparison pages at the top of
+//     "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German striker article, in the text before
+//     its first H2, with a caption as an em right after the img in the same paragraph. On a start page the photo loads
+//     lazily when it is below the first screen (in the browser, (7) and the logo test, one page load each); the caption
+//     is visible on every page (seiten.spec.ts, every .prose img + em). Every photo of
 //     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
 //     striker: none is in them. The alt texts of the target group photos name neither tarp nor fireplace (Tarp, Kamin):
 //     the narrow 4:3 crop does not show them.
@@ -70,16 +75,37 @@ const ZIELGRUPPENSEITE = /^(?:blog\/zielgruppe|en\/blog\/audience)\/[^/]+\/$/;
  * (a new article with a title image); the start pages are checked to have none.
  */
 const VERTEILUNG: Record<string, string[]> = {
+  [STARTSEITEN.de]: ['modelle-uebersicht'],
+  [STARTSEITEN.en]: ['modelle-uebersicht'],
   'blog/': ['lagerfeuer-nacht'],
   'en/blog/': ['lagerfeuer-nacht'],
   'blog/feuerstahl-benutzen/': ['funken-ueber-glut'],
   'blog/feuerstahl-mit-kindern/': ['feuerschale'],
   'blog/feuerstahl-worauf-achten/': ['funkenstreifen'],
+  'blog/striker-worauf-achten/': ['striker-favoriten'],
   'blog/zielgruppe/bushcraft/': ['feuer-vor-tarp'],
   'blog/zielgruppe/selbstversorger/': ['kaminfeuer'],
   'blog/zielgruppe/survival/': ['feuer-vor-tarp'],
-  'vergleichstest/': ['holz-tipi-rauch'],
-  'en/comparison/': ['holz-tipi-rauch'],
+  'vergleichstest/': ['holz-tipi-rauch', 'modelle-uebersicht'],
+  'en/comparison/': ['holz-tipi-rauch', 'modelle-uebersicht'],
+};
+/** The section of a page that holds the photo (aria-labelledby of the section; its h2 text). */
+const ABSCHNITT_DES_FOTOS: { seite: string; foto: string; abschnitt: string; ueberschrift: string }[] = [
+  { seite: STARTSEITEN.de, foto: 'modelle-uebersicht', abschnitt: 'erwartung', ueberschrift: 'Was dich hier erwartet' },
+  { seite: STARTSEITEN.en, foto: 'modelle-uebersicht', abschnitt: 'erwartung', ueberschrift: 'What to expect here' },
+  {
+    seite: 'vergleichstest/',
+    foto: 'modelle-uebersicht',
+    abschnitt: 'produkte',
+    ueberschrift: 'Produkte im Vergleich',
+  },
+  { seite: 'en/comparison/', foto: 'modelle-uebersicht', abschnitt: 'products', ueberschrift: 'Products compared' },
+];
+/** The photo with a caption in an article (page, photo, caption text). */
+const FOTO_MIT_UNTERSCHRIFT = {
+  seite: 'blog/striker-worauf-achten/',
+  foto: 'striker-favoriten',
+  unterschrift: 'Drei meiner Striker: Wildo, Sharpal 129N und der Tungsten Striker von The Bear Essentials',
 };
 /** Name of the source file of a built image: /_astro/funken-ueber-glut.CD8gJDV2_Zht68r.webp -> funken-ueber-glut. */
 const quellname = (adresse: string) => new URL(adresse, 'http://x/').pathname.split('/').at(-1)!.split('.')[0];
@@ -682,15 +708,19 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(funde).toEqual([]);
   });
 
-  test('photos where the order puts them: each photo on its pages, of the target groups only Bushcraft, Survival and Selbstversorger, no photo on the start pages', async ({
+  test('photos where the order puts them: each photo on its pages, of the target groups only Bushcraft, Survival and Selbstversorger, on the start pages only the model overview in its section, the favourite strikers with a caption before the first H2', async ({
     crawl,
     baseURL,
   }) => {
-    /** Photos outside the site header of each page, by the name of their source file. */
+    /** Photos (charts in SVG left out, (2) checks them) outside the site header of each page, by source file. */
     const fotos = new Map<string, string[]>();
+    const html = new Map<string, string>();
     for (const seite of htmlSeiten(crawl)) {
-      const namen = tags(ohneKopf(seite.text ?? ''), ['img']).map((t) => quellname(t.attr.src ?? ''));
+      const namen = tags(ohneKopf(seite.text ?? ''), ['img'])
+        .filter((t) => !SVG.test(t.attr.src ?? ''))
+        .map((t) => quellname(t.attr.src ?? ''));
       fotos.set(ohneBasisPfad(seite.url, baseURL!), namen);
+      html.set(ohneBasisPfad(seite.url, baseURL!), seite.text ?? '');
     }
     const zielgruppen = [...fotos.keys()].filter((p) => ZIELGRUPPENSEITE.test(p));
     const mitFoto = [...ZIELGRUPPEN_MIT_FOTO.map((z) => `blog/zielgruppe/${z}/`), ...ZIELGRUPPEN_MIT_FOTO_EN].sort();
@@ -698,8 +728,44 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(zielgruppen.filter((p) => fotos.get(p)!.length > 0).sort(), 'Zielgruppenseiten mit Foto').toEqual(mitFoto);
     const verteilung = Object.fromEntries(Object.keys(VERTEILUNG).map((p) => [p, fotos.get(p)]));
     expect(verteilung, 'Fotos je Seite').toEqual(VERTEILUNG);
-    expect(fotos.get(STARTSEITEN.de), 'Fotos auf der deutschen Startseite').toEqual([]);
-    expect(fotos.get(STARTSEITEN.en), 'Fotos auf der englischen Startseite').toEqual([]);
+    expect(fotos.get(STARTSEITEN.de), 'Fotos auf der deutschen Startseite').toEqual(['modelle-uebersicht']);
+    expect(fotos.get(STARTSEITEN.en), 'Fotos auf der englischen Startseite').toEqual(['modelle-uebersicht']);
+
+    // the section that holds the photo: its heading, and the photo a picture with AVIF and WebP and an alt text
+    for (const { seite, foto, abschnitt, ueberschrift } of ABSCHNITT_DES_FOTOS) {
+      const teil = elemente(html.get(seite) ?? '', 'section').filter((s) => s.attr['aria-labelledby'] === abschnitt);
+      expect(teil, `${seite || '/'}: section ${abschnitt}`).toHaveLength(1);
+      expect(text(elemente(teil[0].inhalt, 'h2')[0]?.inhalt ?? ''), `${seite || '/'}: Überschrift`).toBe(ueberschrift);
+      const bilder = elemente(teil[0].inhalt, 'picture').filter((b) =>
+        tags(b.inhalt, ['img']).some((t) => quellname(t.attr.src ?? '') === foto),
+      );
+      expect(bilder, `${seite || '/'}: ${foto} als picture in ${abschnitt}`).toHaveLength(1);
+      const [img] = tags(bilder[0].inhalt, ['img']);
+      const avif = tags(bilder[0].inhalt, ['source'])
+        .filter((q) => q.attr.type === 'image/avif')
+        .flatMap((q) => kandidaten(q.attr.srcset))
+        .filter((k) => /\.avif$/.test(k.url));
+      const webp = kandidaten(img.attr.srcset).filter((k) => /\.webp$/.test(k.url));
+      expect(
+        { alt: (img.attr.alt ?? '').trim().length > 0, avif: avif.length >= 2, webp: webp.length >= 2 },
+        `${seite || '/'}: ${foto}`,
+      ).toEqual({ alt: true, avif: true, webp: true });
+    }
+
+    // the photo in the article text: before the first H2, the caption an em right after the img in the same paragraph
+    const { seite, foto, unterschrift } = FOTO_MIT_UNTERSCHRIFT;
+    const prosa = elemente(html.get(seite) ?? '', 'div', /^prose$/)[0]?.inhalt ?? '';
+    const absatz = elemente(prosa, 'p').filter((p) =>
+      tags(p.inhalt, ['img']).some((t) => quellname(t.attr.src ?? '') === foto),
+    );
+    expect(absatz, `${seite}: Absatz mit ${foto}`).toHaveLength(1);
+    const ersteH2 = prosa.search(/<h2\b/i);
+    expect(ersteH2, `${seite}: H2 im Text`).toBeGreaterThan(0);
+    expect(absatz[0].start, `${seite}: ${foto} vor der ersten H2`).toBeLessThan(ersteH2);
+    expect(
+      absatz[0].inhalt.replace(/^\s*<img\b(?:"[^"]*"|'[^']*'|[^'">])*>\s*/i, '').trim(),
+      `${seite}: Bildunterschrift direkt nach dem Bild`,
+    ).toBe(`<em>${unterschrift}</em>`);
   });
 
   test('target group photos: the alt texts name neither tarp nor fireplace, which the narrow crop does not show', async ({
@@ -949,6 +1015,19 @@ function vermessen(page: Page): Promise<Lage> {
   });
 }
 
+/** The photo of a start page: loading="lazy" when it is below the first screen (as loaded, not scrolled). */
+async function startfotoLaedtSpaet(page: Page) {
+  const foto = page.locator('main picture img[src*="/modelle-uebersicht."]');
+  await expect(foto, 'Foto der Startseite').toHaveCount(1);
+  const m = await foto.evaluate((img) => ({
+    oben: img.getBoundingClientRect().top + scrollY,
+    schirm: innerHeight,
+    loading: img.getAttribute('loading'),
+  }));
+  if (m.oben >= m.schirm)
+    expect(m.loading, `Foto der Startseite unter dem ersten Bildschirm (${m.oben} px)`).toBe('lazy');
+}
+
 /** Height of the logo in the header: 64 px, from 48rem (768 px at the default font size) 96 px. */
 const LOGO = { schmal: 64, breit: 96, grenze: 768 };
 const logoHoehe = (breite: number) => (breite >= LOGO.grenze ? LOGO.breit : LOGO.schmal);
@@ -970,6 +1049,7 @@ test.describe('Logo and photos keep their place while loading', () => {
     test(`${ziel}: header, logo and photos do not move or resize when the images arrive`, details, async ({ page }) => {
       const halter = await bilderZurueckhalten(page);
       await page.goto(ziel, { waitUntil: 'domcontentloaded' });
+      if (ziel === STARTSEITEN.en) await startfotoLaedtSpaet(page);
       await page.waitForFunction(() =>
         [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((l) => l.sheet !== null),
       );
@@ -1032,6 +1112,7 @@ test(
   async ({ page }) => {
     await page.setViewportSize({ width: LOGO.grenze - 1, height: 800 });
     await page.goto(STARTSEITEN.de);
+    await startfotoLaedtSpaet(page);
     const funde: string[] = [];
     for (const breite of [LOGO.grenze - 1, LOGO.grenze]) {
       await page.setViewportSize({ width: breite, height: 800 });
