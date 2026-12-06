@@ -129,7 +129,7 @@ function normiert(pfad: string): string {
 /**
  * All language versions of the page at `pfadOhneBasis`, if it exists in more than one language: a
  * named page of SEITEN or a pair of `weitere` (articles, target groups).
- * Pages with an anchor in the table (rechner) are no pages of their own and never match.
+ * Entries with an anchor in the table are no pages of their own and never match.
  */
 export function seitenpaar(
   pfadOhneBasis: string,

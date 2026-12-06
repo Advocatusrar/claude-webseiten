@@ -676,7 +676,7 @@ test.describe('Sprachen', () => {
     { seite: 'impressum', text: 'Contact', ziel: 'kontakt' },
     { seite: 'impressum', text: 'How I test', ziel: 'testmethode' },
     { seite: 'impressum', text: 'privacy policy', ziel: 'datenschutz' },
-    { seite: 'datenschutz', text: 'calculators in the comparison', ziel: 'rechner' },
+    { seite: 'datenschutz', text: 'calculators', ziel: 'rechner' },
     { seite: 'start', text: 'See the calculators', ziel: 'rechner' },
   ];
 

@@ -24,7 +24,7 @@ export function pfadNormiert(pfad: string): string {
  * Internal path including the base path.
  * url('') -> '/'
  * url('blog') -> '/blog/'
- * url('vergleichstest/#rechner') -> '/vergleichstest/#rechner'
+ * url('rechner/#rechner-alter') -> '/rechner/#rechner-alter'
  * url('blog/artikel.md') -> '/blog/artikel.md'
  */
 export function url(pfad = ''): string {
@@ -43,7 +43,7 @@ export const pfade = {
   start: '',
   vergleichstest: 'vergleichstest/',
   testmethode: 'testmethode/',
-  rechner: 'vergleichstest/#rechner',
+  rechner: 'rechner/',
   blog: 'blog/',
   kontakt: 'kontakt/',
   ueberMich: 'ueber-mich/',
@@ -68,7 +68,7 @@ export const pfadeEn = {
   start: 'en/',
   vergleichstest: 'en/comparison/',
   testmethode: 'en/test-method/',
-  rechner: 'en/comparison/#calculators',
+  rechner: 'en/calculators/',
   blog: 'en/blog/',
   kontakt: 'en/contact/',
   ueberMich: 'en/about/',

@@ -9,7 +9,7 @@
 // src/lib/sprache.ts, read in seitentabelle.ts, as SiteHeader.astro does): German pages all six, English pages those
 // translated (with the English blog also six: "Basecamp", "Comparison", "Calculators", "Blog", "About me", "Contact");
 // the pages include an entry marked aria-current="page" (filled, with a ring) and one marked aria-current="true" (an
-// article inside the blog), and the calculators are never marked. Two ways to get larger type, see schriftgroesse.ts;
+// article inside the blog). Two ways to get larger type, see schriftgroesse.ts;
 // pages and widths are in NAVIGATION there. Below 48rem the navigation is folded behind the menu button
 // (kopf-menue.spec.ts), so it is opened first and measured open. At the default font size: on narrow screens two
 // entries of equal width per row that fill the row together with the gap, and an odd last entry, if a language has an

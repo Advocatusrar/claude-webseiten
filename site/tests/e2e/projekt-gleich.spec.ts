@@ -29,8 +29,9 @@ import {
   laengsteTexte,
   langeEinheit,
   LANGE_EINHEIT_UEBERALL,
+  RECHNERSEITEN,
   reglerAnsEnde,
-  VERGLEICHSSEITEN,
+  WIE_GELADEN,
 } from './rechner-zustaende';
 import {
   BREITE_SCHRIFT,
@@ -47,6 +48,7 @@ import {
   type Vergroesserung,
 } from './schriftgroesse';
 import { ALLE_SEITEN, TABELLEN_SEITEN } from './seitenliste';
+import { allesAufklappen } from './tabellen';
 
 type Bewegung = 'reduce' | 'no-preference';
 
@@ -395,23 +397,30 @@ for (const f of FASSUNGEN) {
 
 /**
  * The states the specs for larger type check a page in after loading, in their order, and the widths they check them
- * at. On every page with stacked tables (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded with BREITE_SCHRIFT
- * as the page font (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL)
- * are compared at TABELLEN.breiten, then the page font as it was. The states rechner-schriftgroesse.spec.ts checks the
- * calculators in: with SCHRIFTEN on the German comparison page the long unit (then the units as they were), the sliders
- * at the ends for the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with
- * VERDOPPELUNGEN on both comparison pages, after the forced font, the widest values, the longest texts and the long
- * unit, at RECHNER.doppelt. None on other pages and in the checks of the mark alone (MARKIERUNG), which look at the
- * page as loaded only.
+ * at. Both specs open the collapsible blocks (details, closed as delivered: formula, parameters and the age table of
+ * the calculators) right after loading and keep them open (allesAufklappen in tabellen.ts); on the calculators pages
+ * that is a state of its own (WIE_GELADEN), compared in the calculators. On every page with stacked tables
+ * (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded, its blocks open, with BREITE_SCHRIFT as the page font
+ * (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL) are compared at
+ * TABELLEN.breiten, then the page font as it was. The states rechner-schriftgroesse.spec.ts checks the calculators in:
+ * with SCHRIFTEN on the German calculators page the long unit (then the units as they were), the sliders at the ends
+ * for the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with VERDOPPELUNGEN on both
+ * calculators pages, after the forced font, the widest values, the longest texts and the long unit, at
+ * RECHNER.doppelt. None on other pages; in the checks of the mark alone (MARKIERUNG) only the blocks opened.
  */
 function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBreiten'> {
-  const seite = VERGLEICHSSEITEN.find((s) => s.pfad === fall.pfad);
+  const seite = RECHNERSEITEN.find((s) => s.pfad === fall.pfad);
+  // At every width of the case: the checks of the mark alone (MARKIERUNG) look at it on a wide screen as well.
+  const aufgeklappt: Zustand = { name: WIE_GELADEN, herstellen: allesAufklappen, breiten: fall.breiten };
   if (VERDOPPELUNGEN.includes(fall.schrift)) {
-    const zustaende: Zustand[] = [];
+    const zustaende: Zustand[] = seite ? [aufgeklappt] : [];
     if (TABELLEN_SEITEN.includes(fall.pfad)) {
       zustaende.push({
         name: `the stacked tables with ${BREITE_SCHRIFT} as the page font`,
-        herstellen: (page) => seitenschrift(page, BREITE_SCHRIFT),
+        herstellen: async (page) => {
+          await allesAufklappen(page);
+          return seitenschrift(page, BREITE_SCHRIFT);
+        },
         zurueck: async (_page, stil) => {
           await (stil as ElementHandle<HTMLStyleElement>).evaluate((el) => el.remove());
         },
@@ -431,9 +440,11 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
     }
     return zustaende.length > 0 ? { zustaende, zustandBreiten: RECHNER.doppelt } : {};
   }
-  if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return {};
+  if (!seite) return {};
+  if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return { zustaende: [aufgeklappt] };
   return {
     zustaende: [
+      aufgeklappt,
       {
         name: LANGE_EINHEIT_UEBERALL,
         herstellen: langeEinheit,
@@ -448,7 +459,7 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
 }
 
 // The specs for larger type on narrow screens: every page they load, with each type size at all its widths; on the
-// comparison pages also the calculators (both boxes, [data-rechner]) in every state the calculator checks use, at the
+// calculators pages also the calculators (both boxes, [data-rechner]) in every state the calculator checks use, at the
 // widths they use it, and on every page with stacked tables those tables with a forced font (zustaendeDerSeite). Where
 // that font is not installed, both sides fall back to the same font, so the comparison still holds and is not skipped.
 for (const fall of messfaelle(

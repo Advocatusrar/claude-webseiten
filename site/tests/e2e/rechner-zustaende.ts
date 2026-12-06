@@ -1,7 +1,7 @@
-// The states of the calculators on the comparison pages that the browser tests for larger type check
-// (rechner-schriftgroesse.spec.ts) and in which projekt-gleich.spec.ts compares both projects: the sliders at their
-// ends, the longest texts, a long unit on every slider and the widest value in every number field. Here so that both
-// produce them the same way.
+// The states of the calculators on the calculators pages that the browser tests for larger type check
+// (rechner-schriftgroesse.spec.ts) and in which projekt-gleich.spec.ts compares both projects: the collapsible blocks
+// open (allesAufklappen in tabellen.ts), the sliders at their ends, the longest texts, a long unit on every slider and
+// the widest value in every number field. Here so that both produce them the same way.
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import type { LebensdauerEingabe, RechnerDaten, Regler } from '../../src/lib/rechner';
@@ -25,10 +25,10 @@ export const KUERZESTE_ERGEBNISSE = Object.fromEntries(
 export const LANGE_EINHEIT = 'g/cm³';
 
 /**
- * The two comparison pages, with the texts the states look for: the hint after invalid input, the option for
+ * The two calculators pages, with the texts the states look for: the hint after invalid input, the option for
  * left-handers, the name of its group, the mark of the current row of the age table and the unit of the age.
  */
-export const VERGLEICHSSEITEN = [
+export const RECHNERSEITEN = [
   {
     pfad: RECHNER.seiten.de,
     sprache: 'de',
@@ -48,8 +48,8 @@ export const VERGLEICHSSEITEN = [
     jahre: 'years',
   },
 ] as const;
-export type Seite = (typeof VERGLEICHSSEITEN)[number];
-export const DEUTSCH = VERGLEICHSSEITEN[0];
+export type Seite = (typeof RECHNERSEITEN)[number];
+export const DEUTSCH = RECHNERSEITEN[0];
 
 /** Moves the sliders of the lifetime calculator to their ends by keyboard. */
 export async function reglerAnsEnde(page: Page, tasten: Tasten): Promise<void> {
@@ -110,8 +110,11 @@ export async function einheitenZurueck(page: Page, vorher: string[]): Promise<vo
   expect(await einheiten.evaluateAll((alle) => alle.map((e) => e.innerHTML)), 'units as loaded').toEqual(vorher);
 }
 
-/** Names of the states of the calculators, for steps and messages. */
-export const WIE_GELADEN = 'as loaded';
+/**
+ * Names of the states of the calculators, for steps and messages. The first is the page as loaded with its collapsible
+ * blocks opened (allesAufklappen in tabellen.ts), which hold the stacked tables; every later state keeps them open.
+ */
+export const WIE_GELADEN = 'as loaded, with every collapsible block open';
 export const LAENGSTE_TEXTE = 'with the longest results, hints after invalid input and the note for left-handers';
 export const LANGE_EINHEIT_UEBERALL = `with the unit "${LANGE_EINHEIT}" on every slider`;
 

@@ -104,7 +104,7 @@ If your child is left-handed, let them arrange their hands in whatever way feels
 
 I have not found any standards or studies on handle thickness, rod length or striker shape for children’s hands. What I write here is therefore my own reasoning, not values backed by evidence.
 
-The [calculator for rod length by age](../../comparison/#calculators) gives a range for length and diameter for a given age. These ranges are my rules of thumb and are marked ‘Assumption’ there. I will replace them as soon as I have values from my own experience. The range says nothing about whether a child should already be striking sparks. That is decided by supervision.
+The [calculator for rod length by age](../../calculators/#rechner-alter) gives a range for length and diameter for a given age. These ranges are my rules of thumb and are marked ‘Assumption’ there. I will replace them as soon as I have values from my own experience. The range says nothing about whether a child should already be striking sparks. That is decided by supervision.
 
 | Feature | What to look for | Why |
 | --- | --- | --- |
