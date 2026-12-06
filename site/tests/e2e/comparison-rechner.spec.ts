@@ -1,4 +1,5 @@
-// English calculators share the numerical model with German and remain usable without JavaScript. The age tables of
+// The English calculators (/en/calculators/) share the numerical model with the German ones (/rechner/) and remain
+// usable without JavaScript. The age tables of
 // both languages never say "Keine" / "None" for supervision and name the article for parents from 16 on. The label of
 // the supervision line and the announcement follow the group of the age in src/data/rechner.json.
 import { expect, test, type Locator } from '@playwright/test';
@@ -29,13 +30,13 @@ async function pruefeAufsichtTabelle(rechner: Locator, sprache: Sprache) {
   }
 }
 
-test.describe('English comparison calculators', { tag: NUR_MOBIL_HELL }, () => {
+test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
   test('matches German numerical results and supervision notes and explains invalid input', async ({ browser }) => {
     const context = await browser.newContext();
     const de = await context.newPage();
     const en = await context.newPage();
-    await de.goto('vergleichstest/');
-    await en.goto('en/comparison/');
+    await de.goto('rechner/');
+    await en.goto('en/calculators/');
     const d = de.locator('[data-rechner="lebensdauer"]');
     const e = en.locator('[data-rechner="lebensdauer"]');
     await expect(e.getByRole('heading', { name: 'Rod life: how long does a ferro rod last?' })).toBeVisible();
@@ -69,7 +70,7 @@ test.describe('English comparison calculators', { tag: NUR_MOBIL_HELL }, () => {
     const satz = annahme
       ? `Provisional guide value for ${hoechstes} years (unverified assumption)`
       : `Guide value for ${hoechstes} years`;
-    await page.goto('en/comparison/');
+    await page.goto('en/calculators/');
     const age = page.locator('[data-rechner="alter"]');
     const slider = age.locator('#alt-alter');
     await expect(slider).toHaveAccessibleName('Age');
@@ -93,7 +94,7 @@ test.describe('English comparison calculators', { tag: NUR_MOBIL_HELL }, () => {
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
     test('renders both default results, assumptions and age table', async ({ page }) => {
-      await page.goto('en/comparison/');
+      await page.goto('en/calculators/');
       const life = page.locator('[data-rechner="lebensdauer"]');
       const age = page.locator('[data-rechner="alter"]');
       await expect(life.locator('[data-feld="zuege"]')).toHaveText(/\d/);

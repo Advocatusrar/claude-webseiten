@@ -12,6 +12,8 @@ test('the sitemap lists the main pages', async ({ request }) => {
     '/vergleichstest/',
     '/testmethode/',
     '/en/test-method/',
+    '/rechner/',
+    '/en/calculators/',
     '/blog/',
     '/ueber-mich/',
     '/en/about/',

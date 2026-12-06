@@ -1,9 +1,10 @@
-// The calculators react to the sliders, work by keyboard and show a result without JavaScript.
+// The calculators on their page (/rechner/) react to the sliders, work by keyboard and show a result without
+// JavaScript. The English page: comparison-rechner.spec.ts; the page itself: rechner-seite.spec.ts.
 import { expect, test } from '@playwright/test';
 
 test.describe('Lebensdauer-Rechner', () => {
   test('updates the result when a slider moves', async ({ page }) => {
-    await page.goto('vergleichstest/');
+    await page.goto('rechner/');
     const rechner = page.locator('[data-rechner="lebensdauer"]');
     const zuege = rechner.locator('[data-feld="zuege"]');
     const vorher = await zuege.textContent();
@@ -17,7 +18,7 @@ test.describe('Lebensdauer-Rechner', () => {
   });
 
   test('accepts a decimal comma and explains invalid input', async ({ page }) => {
-    await page.goto('vergleichstest/');
+    await page.goto('rechner/');
     const rechner = page.locator('[data-rechner="lebensdauer"]');
     const feld = rechner.locator('#ld-durchmesser_mm-zahl');
 
@@ -33,7 +34,7 @@ test.describe('Lebensdauer-Rechner', () => {
 
 test.describe('Altersrechner', () => {
   test('marks the matching row and keeps assumptions visible', async ({ page }) => {
-    await page.goto('vergleichstest/');
+    await page.goto('rechner/');
     const rechner = page.locator('[data-rechner="alter"]');
     await rechner.locator('#alt-alter').focus();
     await page.keyboard.press('End');
@@ -46,7 +47,7 @@ test.describe('ohne JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('shows the default results and the age table', async ({ page }) => {
-    await page.goto('vergleichstest/');
+    await page.goto('rechner/');
     await expect(page.locator('[data-rechner="lebensdauer"] [data-feld="zuege"]')).toHaveText(/\d/);
     await expect(page.locator('[data-rechner="alter"] table tbody tr')).not.toHaveCount(0);
   });

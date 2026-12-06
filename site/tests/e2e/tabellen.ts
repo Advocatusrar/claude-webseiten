@@ -4,11 +4,24 @@
 // (tabellen-schriftgroesse.spec.ts). Where they are stacked, none of them scrolls sideways, no character of a caption
 // lies outside its box or the viewport, and a caption word is broken without a hyphen only where it is wider than a
 // whole line of the caption (overflow-wrap: anywhere in global.css is a last resort), at the default font size not at
-// all. And forcing a wider page font (BREITE_SCHRIFT) on them, checked to be the font drawn.
+// all. And forcing a wider page font (BREITE_SCHRIFT) on them, checked to be the font drawn. Tables in a collapsible
+// block (details, closed as delivered: those of the calculators) are laid out only once it is open (allesAufklappen).
 import { expect, type Page } from '@playwright/test';
 import { schriftenDesTexts } from './hero-funken';
 import { BREITE_SCHRIFT, NORMALE_WURZEL, seitenschrift, STAPEL } from './schriftgroesse';
 import { umbrueche, type Bruch } from './umbruch';
+
+/**
+ * Opens every closed collapsible block of the page (details; on the calculators pages formula, parameters and the age
+ * table, closed as delivered) as a click on its summary would, so that what is inside is laid out and can be measured.
+ * On a page without such blocks nothing changes.
+ */
+export async function allesAufklappen(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (const d of document.querySelectorAll<HTMLDetailsElement>('details:not([open])')) d.open = true;
+  });
+  await expect(page.locator('details:not([open])'), 'closed collapsible blocks').toHaveCount(0);
+}
 
 /** The captions of the stacked table areas. */
 const TITEL = `${STAPEL} caption .caption-text`;

@@ -83,8 +83,9 @@ test(
     expect([...TABELLEN_SEITEN], 'pages with stacked tables from src/ (seitenliste.ts) and from the crawler').toEqual(
       geliefert,
     );
-    // Control: the stacked tables of the calculators are found in the delivered HTML.
-    expect(geliefert, 'pages with stacked tables from the crawler').toContain('vergleichstest/');
+    // Control: the stacked tables of the calculators (in their closed collapsible blocks) are found in the delivered
+    // HTML.
+    expect(geliefert, 'pages with stacked tables from the crawler').toContain('rechner/');
   },
 );
 

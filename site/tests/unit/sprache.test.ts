@@ -31,6 +31,7 @@ const SPEZ_ADRESSEN: Record<string, string> = {
   '': 'en/',
   'vergleichstest/': 'en/comparison/',
   'testmethode/': 'en/test-method/',
+  'rechner/': 'en/calculators/',
   'blog/': 'en/blog/',
   'ueber-mich/': 'en/about/',
   'kontakt/': 'en/contact/',
@@ -69,7 +70,7 @@ describe('SEITEN, the table of page pairs', () => {
       if (en === undefined) continue;
       const [dePfad, deAnker] = de.split('#');
       expect(SPEZ_ADRESSEN[dePfad], `${n}: ${de} steht nicht in der Adresstabelle`).toBeDefined();
-      // a section (rechner: vergleichstest/#rechner) lies on the English page of its German page
+      // a section (an entry with "#", none at the moment) lies on the English page of its German page
       if (deAnker === undefined) expect(en, n).toBe(SPEZ_ADRESSEN[dePfad]);
       else expect(en, n).toMatch(new RegExp(`^${SPEZ_ADRESSEN[dePfad].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}#.+`));
     }
@@ -103,7 +104,8 @@ describe('seitenPfad', () => {
     ['datenschutz', 'en', 'en/privacy/'],
     ['ueberMich', 'de', 'ueber-mich/'],
     ['ueberMich', 'en', 'en/about/'],
-    ['rechner', 'de', 'vergleichstest/#rechner'],
+    ['rechner', 'de', 'rechner/'],
+    ['rechner', 'en', 'en/calculators/'],
     ['testmethode', 'de', 'testmethode/'],
     ['testmethode', 'en', 'en/test-method/'],
     ['llms', 'de', 'llms.txt'],
@@ -169,6 +171,7 @@ describe('seitenpaar', () => {
   const vergleich = { de: 'vergleichstest/', en: 'en/comparison/' };
   const ueberMich = { de: 'ueber-mich/', en: 'en/about/' };
   const blog = { de: 'blog/', en: 'en/blog/' };
+  const rechner = { de: 'rechner/', en: 'en/calculators/' };
 
   it.each([
     ['', start],
@@ -187,9 +190,15 @@ describe('seitenpaar', () => {
     ['kontakt/', kontakt],
     ['en/contact/', kontakt],
     ['vergleichstest/', vergleich],
+    // the short section of the old anchor belongs to the comparison page, not to the calculators page
     ['vergleichstest/#rechner', vergleich],
     ['en/comparison/', vergleich],
     ['en/comparison/#calculators', vergleich],
+    ['rechner/', rechner],
+    ['rechner/#rechner-alter', rechner],
+    ['/rechner', rechner],
+    ['en/calculators/', rechner],
+    ['en/calculators/#rechner-lebensdauer', rechner],
     ['ueber-mich/', ueberMich],
     ['en/about/', ueberMich],
     ['#inhalt', start],
@@ -244,6 +253,8 @@ describe('gegenstuecke', () => {
     ['en/privacy', [{ sprache: 'de', pfad: 'datenschutz/' }]],
     ['kontakt/', [{ sprache: 'en', pfad: 'en/contact/' }]],
     ['vergleichstest/#rechner', [{ sprache: 'en', pfad: 'en/comparison/' }]],
+    ['rechner/#rechner-alter', [{ sprache: 'en', pfad: 'en/calculators/' }]],
+    ['en/calculators/', [{ sprache: 'de', pfad: 'rechner/' }]],
     ['gibt-es-nicht/', []],
     ['en/contact/', [{ sprache: 'de', pfad: 'kontakt/' }]],
   ])('of %j is %j', (pfad, erwartet) => {
@@ -278,6 +289,8 @@ describe('fehltInSprache', () => {
     '/en/contact/',
     'en/comparison/',
     'en/comparison/#calculators',
+    'en/calculators/',
+    'en/calculators/#rechner-alter',
     'en/blog/',
     'en/blog',
   ])('%j is not missing', (pfad) => {
@@ -293,6 +306,8 @@ describe('fehltInSprache', () => {
     'en/gibt-es-nicht/',
     'en/legal-notice/x/',
     'en/impressum/',
+    // the German address of the calculators under en/ is no page
+    'en/rechner/',
   ])('%j is missing in English', (pfad) => {
     expect(fehltInSprache(pfad)).toBe(true);
   });
@@ -317,7 +332,7 @@ describe('future page pairs', () => {
 
   function allesUebersetzt() {
     SEITEN.vergleichstest.en = 'en/comparison/';
-    SEITEN.rechner.en = 'en/comparison/#calculators';
+    SEITEN.rechner.en = 'en/calculators/';
     SEITEN.blog.en = 'en/blog/';
     SEITEN.kontakt.en = 'en/contact/';
     SEITEN.llms.en = 'en/llms.txt';
@@ -330,12 +345,14 @@ describe('future page pairs', () => {
     expect(gegenstuecke('en/blog/')).toEqual([{ sprache: 'de', pfad: 'blog/' }]);
     expect(seitenpaar('en/llms.txt')).toEqual({ de: 'llms.txt', en: 'en/llms.txt' });
     expect(fehltInSprache('en/contact/')).toBe(false);
-    expect(fehltInSprache('en/comparison/#calculators')).toBe(false);
+    expect(fehltInSprache('en/calculators/#rechner-alter')).toBe(false);
     expect(fehltInSprache('en/blog/audience/beginners/')).toBe(true);
   });
 
-  it('of a section (rechner) never stand for the page itself: the comparison page pairs with its page', () => {
+  it('of a section (an entry with "#", as the calculators were until 6 December 2026) never stand for the page itself: the comparison page pairs with its page', () => {
     allesUebersetzt();
+    SEITEN.rechner = { de: 'vergleichstest/#rechner', en: 'en/comparison/#calculators' };
+    expect(fehltInSprache('en/comparison/#calculators')).toBe(false);
     const vergleich = { de: 'vergleichstest/', en: 'en/comparison/' };
     expect(seitenpaar('vergleichstest/')).toEqual(vergleich);
     expect(seitenpaar('en/comparison/')).toEqual(vergleich);

@@ -1,7 +1,6 @@
 // Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
 // navigation in their order (Basecamp, comparison, calculators, blog, about me, contact; in both languages), which
-// of them is marked current (never the calculators: an anchor on the comparison page, not a page of its own), the menu
-// button for small screens with the navigation it controls, the language switcher behind the navigation, the script in
+// of them is marked current (the calculators on their own page, /rechner/ and /en/calculators/), the menu button for small screens with the navigation it controls, the language switcher behind the navigation, the script in
 // <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me.
 // How the menu behaves in the browser is checked in tests/e2e/kopf-menue.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -29,7 +28,7 @@ const NAVIGATION: Record<Sprache, [string, string][]> = {
   de: [
     ['Basecamp', ''],
     ['Vergleichstest', 'vergleichstest/'],
-    ['Rechner', 'vergleichstest/#rechner'],
+    ['Rechner', 'rechner/'],
     ['Blog', 'blog/'],
     ['Über mich', 'ueber-mich/'],
     ['Kontakt', 'kontakt/'],
@@ -37,7 +36,7 @@ const NAVIGATION: Record<Sprache, [string, string][]> = {
   en: [
     ['Basecamp', 'en/'],
     ['Comparison', 'en/comparison/'],
-    ['Calculators', 'en/comparison/#calculators'],
+    ['Calculators', 'en/calculators/'],
     ['Blog', 'en/blog/'],
     ['About me', 'en/about/'],
     ['Contact', 'en/contact/'],
@@ -46,14 +45,14 @@ const NAVIGATION: Record<Sprache, [string, string][]> = {
 
 const FUSS: Record<Sprache, [string, string][]> = {
   de: [
-    ['Rechner', 'vergleichstest/#rechner'],
+    ['Rechner', 'rechner/'],
     ['Über mich', 'ueber-mich/'],
     ['Impressum', 'impressum/'],
     ['Datenschutz', 'datenschutz/'],
     ['llms.txt', 'llms.txt'],
   ],
   en: [
-    ['Calculators', 'en/comparison/#calculators'],
+    ['Calculators', 'en/calculators/'],
     ['About me', 'en/about/'],
     ['Legal notice', 'en/legal-notice/'],
     ['Privacy', 'en/privacy/'],
@@ -91,6 +90,7 @@ describe('main navigation', () => {
     // [path, language, entry marked current, its value]
     ['', 'de', 'Basecamp', 'page'],
     ['vergleichstest/', 'de', 'Vergleichstest', 'page'],
+    ['rechner/', 'de', 'Rechner', 'page'],
     ['blog/', 'de', 'Blog', 'page'],
     ['blog/feuerstahl-mit-kindern/', 'de', 'Blog', 'true'],
     ['ueber-mich/', 'de', 'Über mich', 'page'],
@@ -98,6 +98,7 @@ describe('main navigation', () => {
     ['impressum/', 'de', undefined, undefined],
     ['en/', 'en', 'Basecamp', 'page'],
     ['en/comparison/', 'en', 'Comparison', 'page'],
+    ['en/calculators/', 'en', 'Calculators', 'page'],
     ['en/blog/', 'en', 'Blog', 'page'],
     ['en/blog/how-to-use-a-ferro-rod/', 'en', 'Blog', 'true'],
     ['en/blog/audience/beginners/', 'en', 'Blog', 'true'],
@@ -105,7 +106,7 @@ describe('main navigation', () => {
     ['en/contact/', 'en', 'Contact', 'page'],
     ['en/privacy/', 'en', undefined, undefined],
   ] as const)(
-    'on /%s lists the %s entries in order and marks %j as %j, never the calculators',
+    'on /%s lists the %s entries in order and marks %j as %j, and no other entry',
     async (pfad, sprache, aktuell, wert) => {
       const eintraege = links(navigation(await seite(pfad)));
       expect(eintraege.map(([t, h]) => [t, h])).toEqual(NAVIGATION[sprache].map(([t, p]) => [t, url(p)]));
@@ -114,17 +115,6 @@ describe('main navigation', () => {
       );
     },
   );
-
-  it('never marks the calculators current, not even on the comparison page they are part of', async () => {
-    for (const [pfad, name] of [
-      ['vergleichstest/', 'Rechner'],
-      ['en/comparison/', 'Calculators'],
-    ] as const) {
-      const rechner = links(navigation(await seite(pfad))).find(([t]) => t === name);
-      expect(rechner, `${pfad}: ${name}`).toBeDefined();
-      expect(rechner![2], `${pfad}: aria-current of ${name}`).toBeUndefined();
-    }
-  });
 });
 
 describe('menu button and language switcher in the header', () => {
