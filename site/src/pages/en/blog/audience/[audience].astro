@@ -11,7 +11,7 @@ import Foto from '../../../../components/Foto.astro';
 import feuerVorTarp from '../../../../assets/bilder/feuer-vor-tarp.jpg';
 import kaminfeuer from '../../../../assets/bilder/kaminfeuer.jpg';
 import { SITE_EN } from '../../../../site';
-import { alleArtikel, alleArtikelEn, fuerZielgruppe } from '../../../../lib/blog';
+import { alleArtikel, alleArtikelEn, fuerZielgruppe, zielgruppenArtikel } from '../../../../lib/blog';
 import {
   ZIELGRUPPEN_EN,
   ZIELGRUPPEN_IDS,
@@ -34,7 +34,7 @@ export const getStaticPaths = (async () => {
 const zielgruppe = zielgruppeVonEnId(Astro.params.audience as string) as Zielgruppe;
 const info = ZIELGRUPPEN_EN[zielgruppe];
 const alle = await alleArtikelEn();
-const artikel = fuerZielgruppe(alle, zielgruppe);
+const artikel = zielgruppenArtikel(alle, zielgruppe);
 const weitere = ZIELGRUPPEN_IDS.filter((z) => z !== zielgruppe && fuerZielgruppe(alle, z).length > 0);
 // The German page of this target group is noindex while it has no German article.
 const deLeer = fuerZielgruppe(await alleArtikel(), zielgruppe).length === 0;

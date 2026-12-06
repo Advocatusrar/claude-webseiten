@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Sprache } from './sprache';
-import type { Thema, Zielgruppe } from './labels';
+import { ZIELGRUPPEN, type Thema, type Zielgruppe } from './labels';
 
 /** A German article (collection `blog`). */
 export type Artikel = CollectionEntry<'blog'>;
@@ -50,6 +50,20 @@ export function mitThema<T extends ArtikelAlle>(artikel: T[], thema: Thema): T[]
 
 export function fuerZielgruppe<T extends ArtikelAlle>(artikel: T[], zielgruppe: Zielgruppe): T[] {
   return artikel.filter((a) => a.data.zielgruppen.includes(zielgruppe));
+}
+
+/**
+ * The articles of a target group page: those of `fuerZielgruppe` in the given order, but the article named
+ * by `zuerst` in ZIELGRUPPEN (labels.ts) first, if it is in the list. An English article counts as that
+ * article if it translates it (`original`). All others keep their order. It is only for the target group
+ * pages; counts and other lists use `fuerZielgruppe`.
+ */
+export function zielgruppenArtikel<T extends ArtikelAlle>(artikel: T[], zielgruppe: Zielgruppe): T[] {
+  const liste = fuerZielgruppe(artikel, zielgruppe);
+  const zuerst = ZIELGRUPPEN[zielgruppe].zuerst;
+  if (!zuerst) return liste;
+  const istZuerst = (a: ArtikelAlle) => ('original' in a.data ? a.data.original : a.id) === zuerst;
+  return [...liste.filter(istZuerst), ...liste.filter((a) => !istZuerst(a))];
 }
 
 /**
