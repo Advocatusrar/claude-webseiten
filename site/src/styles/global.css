@@ -1419,6 +1419,19 @@ legend {
   padding: var(--space-3) min(var(--space-4), 16px) min(var(--space-4), 16px);
 }
 
+/* A stacked table (up to 40rem) in a collapsible block uses the block's whole width: it bleeds over the side padding and
+   drops its own side border, so the block's border is the table's edge (the text of its cells then lines up with the
+   block's other text). Otherwise, at 200 % on a 320 px screen with a wide font, the 1 px border and 2 x 16 px padding of
+   the block plus the frame of the table left a long status label 18 px too little room and the table scrolled sideways. */
+@media (max-width: 40rem) {
+  .aufklapp-inhalt > .tabelle-stapel {
+    width: auto;
+    margin-inline: calc(-1 * min(var(--space-4), 16px));
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
 .aufklapp-inhalt > :first-child {
   margin-top: 0;
 }

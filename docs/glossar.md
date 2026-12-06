@@ -184,6 +184,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 | Ergebnis                                      | result                                      |
 | Rechner (Seite)                               | calculators (page `/en/calculators/`)       |
 | „So rechnet der Rechner“                      | „How the calculator works“                  |
+| „Zu den Rechnern“                             | „See the calculators“                       |
 | Formel                                        | formula (plural „formulae“)                 |
 | Parameter                                     | parameters                                  |
 | „Alle Altersgruppen“                          | „All age groups“                            |
