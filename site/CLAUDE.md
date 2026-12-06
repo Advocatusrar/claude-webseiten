@@ -244,6 +244,11 @@ vorhanden „Aktualisiert“ und, nur wenn `pubDate` nach `updatedDate ?? stand`
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei
 Zielgruppen mit englischer ID für die Adresse).
+Die Zielgruppenseiten sortieren nach Datum (neueste zuerst). Soll ein Artikel auf der Seite einer Zielgruppe
+vorn stehen, trägt `ZIELGRUPPEN` in `src/lib/labels.ts` sein deutsches Slug als `zuerst` (heute: Einsteiger →
+`feuerstahl-benutzen`); die englische Seite zeigt dann die Übersetzung mit diesem `original` zuerst. Alle anderen
+Artikel behalten ihre Reihenfolge, Blogübersicht, Startseite und RSS bleiben unberührt (`zielgruppenArtikel()` in
+`src/lib/blog.ts`).
 Kurztexte der Zielgruppen ohne Abkürzungen mit Punkt (z. B. „z. B.“) schreiben, weil die Meta-Description nur ganze Sätze übernimmt und jeder Punkt als Satzende gilt.
 
 ## Produkt anlegen
