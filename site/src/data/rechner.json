@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Parameter fuer den Rechner auf der Vergleichstest-Seite. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen. Messwerte nur aus eigenen Tests eintragen. Optional je Altersgruppe: aufsicht_status = 'verweis' (der Aufsichtstext ist ein Verweis, keine Annahme; die Beschriftung lautet dann nur 'Aufsicht', die Werte behalten ihren status). verweis-Gruppen duerfen nur am Rand der Altersskala stehen, nicht in der Mitte; der Kasten 'Vorlaeufige Werte' nennt dann nur die Altersspanne der uebrigen Aufsichtshinweise.",
+  "_hinweis": "Parameter fuer den Rechner auf der Vergleichstest-Seite. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen. Messwerte nur aus eigenen Tests eintragen. Optional je Altersgruppe: aufsicht_status = 'verweis' (der Aufsichtstext ist ein Verweis, keine Annahme; die Beschriftung lautet dann nur 'Aufsicht', die Werte behalten ihren status).",
   "stand": "2026-12-05",
   "lebensdauer": {
     "parameter": {

@@ -2,7 +2,7 @@
 import daten from '../data/rechner.json';
 import { anteilAnnahmen, quellenAus, type RechnerDaten } from '../lib/rechner';
 import { datumEnglisch } from '../lib/format';
-import { altersAnzeigeEn, aufsichtEn, spanneTextEn, supervisionAssumptionClause } from '../lib/rechner-en';
+import { altersAnzeigeEn, aufsichtEn, spanneTextEn } from '../lib/rechner-en';
 import Datum from './Datum.astro';
 interface Props {
   artikelVorhanden: boolean;
@@ -13,7 +13,6 @@ const r = d.stablaenge_nach_alter.regler.alter;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
 const anzeige = altersAnzeigeEn(r.default, gruppen);
 const annahmen = anteilAnnahmen(gruppen);
-const supervisionClause = supervisionAssumptionClause(gruppen);
 const hint = 'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.';
 const status: Record<string, string> = { annahme: 'Assumption', quelle: 'Source', gemessen: 'My own measurement' };
 for (const g of gruppen) {
@@ -33,9 +32,9 @@ const groupText = (g: (typeof gruppen)[number]) =>
   </p>
   {annahmen === 'alle' && (
     <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong> All values in this calculator are currently my assumptions (placeholders)
-      <span data-klausel="aufsicht">{supervisionClause}</span>. They are neither supported by sources nor checked
-      against my own experience and are not recommendations. I will replace them with my own experience.
+      <strong>Provisional values:</strong> All values in this calculator are currently my assumptions (placeholders).
+      They are neither supported by sources nor checked against my own experience and are not recommendations. I will
+      replace them with my own experience.
     </p>
   )}
   {annahmen === 'einige' && (
@@ -141,9 +140,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
     <table>
       <caption id="alt-tabelle-caption">
         <span class="caption-text">
-          {annahmen === 'keine'
-            ? 'Guide values for rod size and supervision by age'
-            : 'Provisional guide values (assumptions) for rod size and supervision by age'}
+          {annahmen === 'keine' ? 'Guide values for rod size and supervision by age' : 'New guide values for rod sizes'}
           {d.stand && (
             <>
               , last checked: <Datum datum={d.stand} />

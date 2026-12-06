@@ -1,5 +1,4 @@
 // English presentation of the shared calculator results. The calculations stay in rechner.ts.
-import { aufsichtAnnahmeBereich } from './rechner';
 import type { Altersgruppe, LebensdauerEingabe, LebensdauerErgebnis, LebensdauerParameter } from './rechner';
 
 const number = (value: number, digits = 0) =>
@@ -114,14 +113,4 @@ export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
     annahme,
     gruppeIndex: index,
   };
-}
-
-/** English clause for the "Provisional values" box, counterpart of `aufsichtAnnahmeKlausel` in rechner.ts. */
-export function supervisionAssumptionClause(groups: Altersgruppe[]): string {
-  const base = ', including the supervision notes';
-  if (!groups.some((g) => g.aufsicht_status === 'verweis')) return base;
-  const range = aufsichtAnnahmeBereich(groups);
-  if (!range) return '';
-  const youngest = Math.min(...groups.map((g) => g.von));
-  return `${base} for ages ${range.von === youngest ? `up to ${range.bis}` : `${range.von} to ${range.bis}`}`;
 }

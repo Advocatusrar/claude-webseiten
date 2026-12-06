@@ -97,41 +97,6 @@ export function anteilAnnahmen(eintraege: { status?: Status | null }[]): 'alle' 
   return anzahl === eintraege.length ? 'alle' : 'einige';
 }
 
-/**
- * Age range (lowest `von`, highest `bis`) of the groups whose supervision text is still an
- * assumption, i.e. `status: 'annahme'` without `aufsicht_status: 'verweis'`. `null` if there is none.
- * The range must be contiguous: `verweis` groups may only sit at the youngest or oldest end of the
- * age scale, so none of them may overlap the range (otherwise an error is thrown).
- */
-export function aufsichtAnnahmeBereich(gruppen: Altersgruppe[]): { von: number; bis: number } | null {
-  const betroffen = gruppen.filter((g) => istAnnahme(g) && g.aufsicht_status !== 'verweis');
-  if (betroffen.length === 0) return null;
-  const von = Math.min(...betroffen.map((g) => g.von));
-  const bis = Math.max(...betroffen.map((g) => g.bis));
-  if (gruppen.some((g) => g.aufsicht_status === 'verweis' && g.von <= bis && g.bis >= von)) {
-    throw new Error('aufsicht_status "verweis" inside the range of assumed supervision notes');
-  }
-  return { von, bis };
-}
-
-/**
- * Clause for the "Vorläufige Werte" box (all groups are assumptions): which supervision notes
- * are assumptions too. Without a `verweis` group it is the plain `, auch die Hinweise zur Aufsicht`;
- * otherwise the box names only the age span of the remaining supervision notes
- * (`, auch die Hinweise zur Aufsicht für die Altersgruppen bis 15 Jahre`, or `… von 9 bis 12 Jahren`
- * if that span does not start at the youngest group), and the clause is empty if there is none.
- * `verweis` groups may only sit at the edge of the age scale, not in the middle.
- */
-export function aufsichtAnnahmeKlausel(gruppen: Altersgruppe[]): string {
-  const basis = ', auch die Hinweise zur Aufsicht';
-  if (!gruppen.some((g) => g.aufsicht_status === 'verweis')) return basis;
-  const bereich = aufsichtAnnahmeBereich(gruppen);
-  if (!bereich) return '';
-  const juengste = Math.min(...gruppen.map((g) => g.von));
-  const alter = bereich.von === juengste ? `bis ${bereich.bis} Jahre` : `von ${bereich.von} bis ${bereich.bis} Jahren`;
-  return `${basis} für die Altersgruppen ${alter}`;
-}
-
 export interface QuelleAnzeige {
   titel: string;
   url?: string;
