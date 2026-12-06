@@ -1,13 +1,15 @@
 # Spezifikation: Englische Fassung „Sparks & Steel“
 
 Status: freigegeben
-Version: 1.2
+Version: 1.3
 Freigegeben vom Betreiber am 30.11.2026 (britisches Englisch, englische Adressen unter `/en/`).
 Grundlage: `docs/zieldefinition.md`, Entscheidungen 2 und 3.
 Änderung 1.1 vom Betreiber am 30.11.2026 freigegeben: kein Umschalter und kein `hreflang`, wenn eine Seite des Paares
 `noindex` ist (Punkte 3 und 4).
 Änderung 1.2, vom Betreiber am 4.12.2026 freigegeben: Titel deutscher Quellen in der Quellenliste (Feld `sprache`)
 sind auf englischen Seiten als `lang="de"` ausgezeichnet und gelten nicht als deutscher Fließtext.
+Änderung 1.3 (neue Seite „So teste ich“ mit der vollständigen Testmethode, `/testmethode/` und `/en/test-method/`): im Pull
+Request vom Betreiber freizugeben.
 
 ## Ziel
 
@@ -24,6 +26,7 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
    | ------------------------ | ----------------------------- |
    | `/`                      | `/en/`                        |
    | `/vergleichstest/`       | `/en/comparison/`             |
+   | `/testmethode/`          | `/en/test-method/`            |
    | `/blog/`                 | `/en/blog/`                   |
    | `/blog/<slug>/`          | `/en/blog/<englischer-slug>/` |
    | `/blog/zielgruppe/<id>/` | `/en/blog/audience/<id-en>/`  |

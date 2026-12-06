@@ -126,7 +126,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 05.12.2026.
 | Deutsch                           | Englisch                                 | Hinweis                                                    |
 | --------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
 | Vergleichstest                    | comparison                               | Seite `/en/comparison/`, Navigation „Comparison“           |
-| Testmethodik                      | test method                              | Abschnitt „So teste ich“: „How I test“                     |
+| Testmethodik                      | test method                              | Seite „So teste ich“: „How I test“                         |
 | Protokoll                         | test record                              |                                                            |
 | Messwert                          | measurement                              | „eigene Messwerte“: „my own measurements“                  |
 | Testergebnis                      | test result                              |                                                            |

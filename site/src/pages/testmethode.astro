@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Ueberschriften from '../components/Ueberschriften.astro';
+import { Content as Testmethodik } from '../texte/testmethodik.md';
+import { SITE } from '../site';
+import { absoluteUrl, pfade } from '../lib/url';
+import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+
+const krumen: Krume[] = [
+  { name: 'Basecamp', pfad: pfade.start },
+  { name: 'Vergleichstest', pfad: pfade.vergleichstest },
+  { name: 'So teste ich', pfad: pfade.testmethode },
+];
+const description =
+  'So teste ich Feuerstähle, Striker und Verbindungen: Messgrößen, Bedingungen, Zündtests, Bewertungsstufen und die Grenzen des Verfahrens.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'So teste ich',
+    url: absoluteUrl(pfade.testmethode),
+    inLanguage: SITE.sprache,
+    description,
+    publisher: ORGANISATION,
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="So teste ich Feuerstahl und Striker" description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <h1>So teste ich</h1>
+    <div class="prose">
+      <p class="lead">
+        Hier steht, wie ich Feuerstähle, Striker und Verbindungen teste, damit du meine Ergebnisse nachvollziehen und
+        nachmessen kannst.
+      </p>
+      <Ueberschriften ab={2}>
+        <Testmethodik />
+      </Ueberschriften>
+    </div>
+  </div>
+</Base>

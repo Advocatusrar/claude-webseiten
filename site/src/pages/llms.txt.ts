@@ -49,8 +49,11 @@ export const GET: APIRoute = async () => {
   z.push(`- [Basecamp](${absoluteUrl(pfade.start)}): Startseite mit Einstiegen nach Zielgruppe und Themen`);
   z.push(
     produkte.length === 0
-      ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Testmethode und Stand der Tests; noch keine Produkte erfasst`
-      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Testmethode, Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests`,
+      ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode und Stand der Tests; noch keine Produkte erfasst`
+      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode, Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests`,
+  );
+  z.push(
+    `- [So teste ich](${absoluteUrl(pfade.testmethode)}): die ganze Testmethode mit Messgrößen, Bedingungen, Ablauf, Bewertungsstufen und Grenzen des Verfahrens`,
   );
   z.push(
     `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und ${annahmen === 'keine' ? 'Richtwerte' : 'vorläufige Richtwerte'} zur Stabgröße nach Alter, mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter derzeit ganz oder teilweise vorläufige Annahmen'}`,

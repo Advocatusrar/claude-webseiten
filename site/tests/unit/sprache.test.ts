@@ -30,6 +30,7 @@ import { AUSNAHMEN, datumErwartet, deutscheStellen, nichtBritischeDaten, tags } 
 const SPEZ_ADRESSEN: Record<string, string> = {
   '': 'en/',
   'vergleichstest/': 'en/comparison/',
+  'testmethode/': 'en/test-method/',
   'blog/': 'en/blog/',
   'ueber-mich/': 'en/about/',
   'kontakt/': 'en/contact/',
@@ -103,6 +104,8 @@ describe('seitenPfad', () => {
     ['ueberMich', 'de', 'ueber-mich/'],
     ['ueberMich', 'en', 'en/about/'],
     ['rechner', 'de', 'vergleichstest/#rechner'],
+    ['testmethode', 'de', 'testmethode/'],
+    ['testmethode', 'en', 'en/test-method/'],
     ['llms', 'de', 'llms.txt'],
   ] as const)('%s in %s is %j', (seite, sprache, erwartet) => {
     expect(seitenPfad(seite, sprache)).toBe(erwartet);

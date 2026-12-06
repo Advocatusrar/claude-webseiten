@@ -84,6 +84,7 @@ export const UI: Record<Sprache, UiTexte> = {
     seiten: {
       start: 'Basecamp',
       vergleichstest: 'Vergleichstest',
+      testmethode: 'So teste ich',
       rechner: 'Rechner',
       blog: 'Blog',
       ueberMich: 'Über mich',
@@ -140,6 +141,7 @@ export const UI: Record<Sprache, UiTexte> = {
     seiten: {
       start: 'Basecamp',
       vergleichstest: 'Comparison',
+      testmethode: 'How I test',
       rechner: 'Calculators',
       blog: 'Blog',
       ueberMich: 'About me',
