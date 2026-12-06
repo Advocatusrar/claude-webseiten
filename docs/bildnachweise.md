@@ -5,7 +5,7 @@ Pexels-Lizenz verlangt keine Namensnennung. Diese Liste hält fest, woher jedes 
 wo es eingebaut ist. Jedes neue Bild kommt hier dazu (Skill `neuer-blogartikel`, Abschnitt
 Titelbild).
 
-Stand: 5. Dezember 2026
+Stand: 6. Dezember 2026
 
 ## Fotos
 
