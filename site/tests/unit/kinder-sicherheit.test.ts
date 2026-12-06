@@ -27,6 +27,7 @@
 // how-to-use-a-ferro-rod.md before.
 import { describe, expect, it } from 'vitest';
 import type { Artikel, ArtikelEn } from '../../src/lib/blog';
+import { abschnitte, punkte } from './abschnitte';
 import { sammlungAusDateien } from './sammlungen';
 
 /** What the tests rely on in the parents' article: its German slug and two ## headings. */
@@ -50,33 +51,9 @@ const E = '(?![\\p{L}\\d])';
 // ---------------------------------------------------------------------------------------------------------------
 // Parents' article
 
-interface Abschnitt {
-  titel: string;
-  text: string;
-}
-
-/** The ## sections of a Markdown body in order (### stays inside its section). */
-function abschnitte(body: string): Abschnitt[] {
-  return body
-    .split(/^##[ \t]+/m)
-    .slice(1)
-    .map((teil) => {
-      const ende = teil.indexOf('\n');
-      const zeile = ende < 0 ? teil : teil.slice(0, ende);
-      return { titel: zeile.replace(/[ \t]+#*[ \t]*$/, '').trim(), text: ende < 0 ? '' : teil.slice(ende + 1) };
-    });
-}
-
 /** True if `titel` starts with the word(s) `name` ("Checkliste vor …", not "Checklisten"). */
 const beginntMit = (titel: string, name: string) =>
   titel.startsWith(name) && !/^[\p{L}\d]/u.test(titel.slice(name.length));
-
-/** The list items of a section, each with its continuation lines. */
-const punkte = (text: string) =>
-  text
-    .split(/\n(?=[ \t]*(?:[-*+]|\d+[.)])[ \t])/)
-    .map((s) => s.trim())
-    .filter((s) => /^(?:[-*+]|\d+[.)])[ \t]/.test(s));
 
 const WARNUNG = {
   de: {
