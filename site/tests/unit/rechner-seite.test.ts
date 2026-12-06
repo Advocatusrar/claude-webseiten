@@ -7,11 +7,12 @@
 //   both languages (texts link to them), and the headings below the only H1 without a skipped level.
 // - "So rechnet der Rechner", "Parameter" and "Alle Altersgruppen" (English "How the calculator works", "Parameters",
 //   "All age groups") are collapsible blocks (details class="aufklapp"), closed as delivered (no open attribute), each
-//   with its summary first: the formula, the table of the fixed parameters and the age table with one row per age group.
-//   No formula and no table stands outside them. That they open by click and keyboard without JavaScript is checked in
-//   tests/e2e/rechner-seite.spec.ts.
+//   with its summary first, whose text is an H3 (class aufklapp-titel) and nothing else: the formula, the table of the
+//   fixed parameters and the age table with one row per age group. No formula and no table stands outside them. That
+//   they open by click and keyboard without JavaScript is checked in tests/e2e/rechner-seite.spec.ts.
 // - The comparison page keeps the section #rechner / #calculators with its H2 as a short pointer with a link to the new
-//   page, and has no calculator any more.
+//   page, and the old anchors rechner-lebensdauer and rechner-alter as one empty span each at its start, before the
+//   H2; it has no calculator any more.
 // - The 404 page lists the calculators page; llms.txt names it and no longer the anchor on the comparison page.
 // The addresses are those of docs/spec-englisch.md, item 2, written out. The delivered pages (layout, axe, sitemap,
 // hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
@@ -253,13 +254,27 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     const inhalt = main(await rendern(fall.seite, pfad));
     const bloecke = elemente(inhalt, 'details');
     expect(
-      bloecke.map((b) => ({
-        klasse: b.attribute.class,
-        offen: 'open' in b.attribute,
-        // The summary is the first child, so it is the button that opens the block.
-        zusammenfassung: /^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/.exec(b.inhalt)?.[1],
+      bloecke.map((b) => {
+        // The summary is the first child, so it is the button that opens the block. Its text is an H3 inside it (below
+        // the H2 of the calculator), so that heading navigation reaches the block, and the summary holds nothing else.
+        const zusammenfassung = /^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/.exec(b.inhalt)?.[1];
+        return {
+          klasse: b.attribute.class,
+          offen: 'open' in b.attribute,
+          zusammenfassung: text(zusammenfassung ?? ''),
+          ueberschriften: ueberschriften(zusammenfassung ?? ''),
+          titelKlasse: tags(zusammenfassung ?? '', 'h3').map((h) => h.class),
+        };
+      }),
+    ).toEqual(
+      fall.aufklapp.map((t) => ({
+        klasse: 'aufklapp',
+        offen: false,
+        zusammenfassung: t,
+        ueberschriften: [{ ebene: 3, text: t }],
+        titelKlasse: ['aufklapp-titel'],
       })),
-    ).toEqual(fall.aufklapp.map((t) => ({ klasse: 'aufklapp', offen: false, zusammenfassung: t })));
+    );
 
     const [formel, parameter, alter] = bloecke.map((b) => b.inhalt);
     // The formula: an ordered list of its steps.
@@ -293,7 +308,7 @@ describe.each(SPRACHEN)('comparison page (%s)', (sprache) => {
   const fall = FALL[sprache];
   const { pfad, anker } = fall.vergleich;
 
-  it(`keeps the section of the old anchor with its H2 as a short pointer to the calculators page and has no calculator any more`, async () => {
+  it(`keeps the section of the old anchor with its H2 as a short pointer to the calculators page, the old anchors of the calculators as empty spans at its start, and has no calculator any more`, async () => {
     const html = await rendern(fall.vergleich.seite, pfad);
     const inhalt = main(html);
     expect(inhalt.match(new RegExp(`\\sid="${anker}"`, 'g')), `id="${anker}"`).toHaveLength(1);
@@ -303,14 +318,22 @@ describe.each(SPRACHEN)('comparison page (%s)', (sprache) => {
     expect(h2).toEqual([{ ebene: 2, text: fall.vergleich.titel, id: kopf['aria-labelledby'] }]);
     expect(links(abschnitt, pfad)).toEqual([absoluteUrl(fall.pfad)]);
 
-    // No calculator: no box, no slider or number field, no collapsible block, no heading or anchor of a calculator.
+    // The old anchors of the calculators stay, once each on the page: an empty span each at the start of this section,
+    // before its H2, so that bookmarks land at the pointer (that they do in the browser: vergleichstest.spec.ts).
+    for (const r of fall.rechner) {
+      expect(inhalt.match(new RegExp(`\\sid="${r.id}"`, 'g')), `id="${r.id}"`).toHaveLength(1);
+    }
+    const anfang = abschnitt.slice(0, abschnitt.search(/<h2\b/));
+    expect(elemente(anfang, 'span').map((s) => ({ ...s.attribute, inhalt: s.inhalt }))).toEqual(
+      fall.rechner.map((r) => ({ id: r.id, inhalt: '' })),
+    );
+    expect(text(anfang), 'text before the H2').toBe('');
+
+    // No calculator: no box, no slider or number field, no collapsible block, no heading of a calculator.
     expect(tags(inhalt, 'section').filter((s) => s['data-rechner'] !== undefined)).toEqual([]);
     expect(tags(inhalt, 'input')).toEqual([]);
     expect(tags(inhalt, 'details')).toEqual([]);
-    for (const r of fall.rechner) {
-      expect(inhalt, r.id).not.toContain(`id="${r.id}"`);
-      expect(text(inhalt), r.titel).not.toContain(r.titel);
-    }
+    for (const r of fall.rechner) expect(text(inhalt), r.titel).not.toContain(r.titel);
     for (const t of fall.aufklapp) expect(text(inhalt), t).not.toContain(t);
   });
 });

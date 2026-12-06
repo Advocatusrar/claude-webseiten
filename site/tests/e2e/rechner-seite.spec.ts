@@ -5,11 +5,11 @@
 // - With every block open, axe finds no WCAG 2.1 A/AA violation (seiten.spec.ts checks the page as loaded, the blocks
 //   closed). In both projects: the contrast of what the blocks show depends on the colour scheme.
 // - Every page links the calculators in its own language and directly: /rechner/ or /en/calculators/, with the anchor
-//   of a calculator (#rechner-lebensdauer, #rechner-alter) or without; no link goes to the old anchor on the comparison
-//   page (#rechner, #calculators), none turns into "(Artikel folgt)". The test method links both calculators, the
-//   privacy policy, the start page and the 404 page link the page, articles link the calculator they speak of, and a
-//   link from an article lands on its calculator. That every anchor exists on its page is checked by check-site
-//   (npm test).
+//   of a calculator (#rechner-lebensdauer, #rechner-alter) or without; no link goes to an old anchor on the comparison
+//   page (#rechner, #calculators, and those of the calculators, which stay there as empty spans so that check-site lets
+//   such links pass), none turns into "(Artikel folgt)". The test method links both calculators, the privacy policy,
+//   the start page and the 404 page link the page, articles link the calculator they speak of, and a link from an
+//   article lands on its calculator. That every anchor exists on its page is checked by check-site (npm test).
 // The markup of the page (title, description, breadcrumbs, hreflang, headings, the blocks closed as delivered) is
 // checked in tests/unit/rechner-seite.test.ts, the calculators themselves in rechner.spec.ts and
 // comparison-rechner.spec.ts, the old anchor on the comparison page in vergleichstest.spec.ts. Blocks and links are the
@@ -26,8 +26,14 @@ import { allesAufklappen } from './tabellen';
 const SEITE: Record<Sprache, string> = { de: 'rechner/', en: 'en/calculators/' };
 /** The anchors of the calculators, the same in both languages. */
 const ANKER = ['#rechner-lebensdauer', '#rechner-alter'];
-/** The anchor of the section on the comparison page, where the calculators stood until 6 December 2026. */
-const ALTER_ANKER: Record<Sprache, string> = { de: 'vergleichstest/#rechner', en: 'en/comparison/#calculators' };
+/**
+ * The old anchors on the comparison pages, where the calculators stood until 6 December 2026: that of the section and
+ * those of the calculators, which stay there as empty spans for bookmarks (vergleichstest.spec.ts).
+ */
+const ALTE_ANKER = [
+  ...['#rechner', ...ANKER].map((a) => `vergleichstest/${a}`),
+  ...['#calculators', ...ANKER].map((a) => `en/comparison/${a}`),
+];
 
 test.describe('calculators page without JavaScript', { tag: NUR_MOBIL_HELL }, () => {
   test.use({ javaScriptEnabled: false });
@@ -123,8 +129,7 @@ test(
         if (a.href === undefined || a.href.startsWith('#') || a.hreflang !== undefined) continue;
         const u = new URL(a.href, new URL(pfad, baseURL!.replace(/\/?$/, '/')));
         const ziel = ohneBasisPfad(u.href, baseURL!);
-        if (Object.values(ALTER_ANKER).includes(ziel + u.hash))
-          funde.push(`/${pfad}: link to the old anchor ${a.href}`);
+        if (ALTE_ANKER.includes(ziel + u.hash)) funde.push(`/${pfad}: link to the old anchor ${a.href}`);
         if (!Object.values(SEITE).includes(ziel)) continue;
         if (ziel !== SEITE[sprache]) funde.push(`/${pfad}: link to the calculators of the other language ${a.href}`);
         if (u.hash && !ANKER.includes(u.hash)) funde.push(`/${pfad}: link to an anchor of no calculator ${a.href}`);
