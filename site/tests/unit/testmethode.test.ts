@@ -312,7 +312,9 @@ describe.each(SPRACHEN)('comparison page, section on the test method (%s)', (spr
     expect(imAbschnitt).toHaveLength(1);
     expect(zeilen(imAbschnitt[0])).toEqual(soll);
     expect(text(teil(imAbschnitt[0], /<caption\b[^>]*>/, 'caption'))).toBe(fall.tabelle);
-    expect(html.split(fall.tabelle).length - 1, `„${fall.tabelle}“ on the page`).toBe(1);
+    // The title once in the section, as the caption (no heading of the same name above it). Elsewhere on the page it
+    // may be mentioned, e.g. in a link text or the description.
+    expect(text(abschnitt(html)).split(fall.tabelle).length - 1, `„${fall.tabelle}“ in the section`).toBe(1);
   });
 
   it('shows none of the other headings and no paragraph or list item of the method', async () => {

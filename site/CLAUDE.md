@@ -155,6 +155,7 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
+- **Testmethode auf zwei Seiten:** Die ausführliche Testmethode steht auf `/testmethode/` (Quelle `src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`). Die Vergleichsseite übernimmt daraus nur die Tabelle unter der Überschrift „Messgrößen auf einen Blick“ bzw. „Measurements at a glance“ über `tabelleNachUeberschrift()` in `src/lib/methode.ts`. Diese Überschrift bleibt deshalb unverändert; wird sie umbenannt, bricht der Build ab, dann auch die Überschrift im Aufruf in `vergleichstest.astro` bzw. `en/comparison.astro` anpassen.
 - **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
   `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
   (`src/lib/labels.ts`). Sprache, Seitenname, `og:locale` und `hreflang` setzt `Base.astro`
