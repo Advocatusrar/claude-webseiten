@@ -668,12 +668,13 @@ test.describe('Sprachen', () => {
     },
   );
 
-  // Links in the current English texts to pages that are translated (privacy) or not yet (contact,
-  // comparison, calculators). The expectation follows SEITEN: once the target gets its English path
-  // there, the same text must become a link to it. If a text is reworded, adjust its entry here.
+  // Links in the current English texts to other named pages (contact, test method, privacy,
+  // calculators). The expectation follows SEITEN: once the target has its English path there, the
+  // text must be a link to it, before that it shows "(coming soon)". If a text is reworded, adjust
+  // its entry here.
   const VERWEISE: { seite: SeitenName; text: string; ziel: SeitenName }[] = [
     { seite: 'impressum', text: 'Contact', ziel: 'kontakt' },
-    { seite: 'impressum', text: 'comparison', ziel: 'vergleichstest' },
+    { seite: 'impressum', text: 'How I test', ziel: 'testmethode' },
     { seite: 'impressum', text: 'privacy policy', ziel: 'datenschutz' },
     { seite: 'datenschutz', text: 'calculators in the comparison', ziel: 'rechner' },
     { seite: 'start', text: 'See the calculators', ziel: 'rechner' },
