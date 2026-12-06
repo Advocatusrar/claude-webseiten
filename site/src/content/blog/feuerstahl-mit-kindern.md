@@ -2,8 +2,8 @@
 title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
-stand: 2026-12-04
-updatedDate: 2026-12-04
+stand: 2026-12-05
+updatedDate: 2026-12-05
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -37,6 +37,21 @@ draft: false
 - Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares wegräumen.
 - Die Stablänge im Rechner ist meine Annahme. Ob dein Kind sicher mit Funken umgeht, hängt von der Aufsicht ab, nicht von der Größe des Stabs.
 - Kinder-Feuerstähle habe ich noch nicht getestet. Bis dahin gilt für jedes Produkt: „Noch nicht getestet, Angaben der Hersteller ungeprüft.“
+
+## Checkliste vor dem ersten Funken
+
+- Ein Erwachsener sitzt direkt daneben und ist nicht abgelenkt.
+- Ein Stoppwort ist vereinbart.
+- Lange Haare sind zusammengebunden, Schals und Kordeln sind abgelegt.
+- Die Schutzbrille sitzt.
+- Das Feuerstarter-Set aus Stab und Striker in die Hosentasche oder einen Beutel transportieren, nie um den Hals.
+- Der Untergrund ist frei von trockenem Gras und Laub.
+- Wasser oder Sand steht in Griffweite.
+- Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.
+- Zuschauer stehen mit Abstand und nicht in Zugrichtung.
+- Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.
+- Ein Telefon für den Notruf 112 ist dabei.
+- Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
 
 ## Ab welchem Alter kann ein Kind einen Feuerstahl benutzen?
 
@@ -123,20 +138,6 @@ Funken können Haut verbrennen und Kleidung in Brand setzen. Überleg dir deshal
 - Bei schweren oder großflächigen Verbrennungen wählst du sofort den Notruf **112**.
 - Wie du eine Verbrennung kühlst und versorgst, liest du vorab bei einer Hilfsorganisation nach, etwa beim [Deutschen Roten Kreuz](https://www.drk.de/hilfe-in-deutschland/erste-hilfe/verbrennungen/). Ich gebe hier bewusst keine eigene Anleitung, weil ich die aktuellen Empfehlungen noch nicht selbst geprüft habe.
 - Hilfsorganisationen bieten Erste-Hilfe-Kurse an, auch zu Notfällen bei Kindern. So ein Kurs ist eine gute Vorbereitung, bevor du mit Kindern Feuer machst.
-
-## Checkliste vor dem ersten Funken
-
-- Ein Erwachsener sitzt direkt daneben und ist nicht abgelenkt.
-- Das Stoppwort ist vereinbart.
-- Lange Haare sind zusammengebunden, Schals und Kordeln sind abgelegt.
-- Die Schutzbrille sitzt.
-- Der Untergrund ist frei von trockenem Gras und Laub.
-- Wasser oder Sand steht in Griffweite.
-- Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.
-- Zuschauer stehen mit Abstand und nicht in Zugrichtung.
-- Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.
-- Ein Telefon für den Notruf 112 ist dabei.
-- Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
 
 ## Was ich selbst teste
 
