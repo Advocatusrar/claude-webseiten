@@ -8,8 +8,8 @@ Grundlage: `docs/zieldefinition.md`, Entscheidungen 2 und 3.
 `noindex` ist (Punkte 3 und 4).
 Änderung 1.2, vom Betreiber am 4.12.2026 freigegeben: Titel deutscher Quellen in der Quellenliste (Feld `sprache`)
 sind auf englischen Seiten als `lang="de"` ausgezeichnet und gelten nicht als deutscher Fließtext.
-Änderung 1.3 (neue Seite „So teste ich“ mit der vollständigen Testmethode, `/testmethode/` und `/en/test-method/`): im Pull
-Request vom Betreiber freizugeben.
+Änderung 1.3, vom Betreiber am 6.12.2026 freigegeben: neue Seite „So teste ich“ mit der vollständigen Testmethode,
+`/testmethode/` und `/en/test-method/`.
 
 ## Ziel
 
