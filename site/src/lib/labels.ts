@@ -11,10 +11,14 @@ type Produkt = CollectionEntry<'produkte'>['data'];
 // come last because they are not looking for buying advice.
 // `leer` replaces the first sentence(s) of the generic hint on a target group page
 // without a published article.
-export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?: string }> = {
+// `zuerst` is the slug of the German article that stands first on the page of the target group
+// (the English page shows its translation, found via `original`); the other articles keep
+// their order (newest first). Without `zuerst` the page is sorted by date only (zielgruppenArtikel in blog.ts).
+export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?: string; zuerst?: string }> = {
   einsteiger: {
     name: 'Einsteiger',
     text: 'Dein erster Feuerstahl: was du außer dem Stab brauchst und worauf du beim Kauf achtest.',
+    zuerst: 'feuerstahl-benutzen',
   },
   outdoor: {
     name: 'Outdoor',

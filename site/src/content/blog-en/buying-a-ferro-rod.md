@@ -107,6 +107,19 @@ titelbild:
 - The rod alone does not make a fire. You need a striker or another hard, sharp edge and dry tinder.
 - Spark temperatures of around 3000 °C are manufacturers’ advertising values and not a good buying criterion.
 
+## Checklist before buying
+
+- The description clearly says that it is a ferrocerium rod and not a magnesium block or striking steel.
+- Length and diameter are stated, and you know how much material you want to carry.
+- You have looked for information on hardness and read it as a manufacturer’s specification.
+- The handle sits firmly in your hand, even with gloves.
+- A striker with a sharp, clean edge is included, or you have a suitable one.
+- Rod and striker can be connected with a cord.
+- You know whether the rod needs to be prepared before first use.
+- You read strike counts and spark temperatures as manufacturer specifications, not as verified measurements.
+- You have planned for dry tinder and a dry place for storage.
+- You have tried out the rod and striker at home before you rely on them outdoors.
+
 ## What is meant by ‘fire steel’?
 
 In German shops, the word for ‘fire steel’ today mostly stands for a ferrocerium rod. Traditionally, however, it refers to the piece of steel in a strike-a-light, that is the striking steel that you strike against a stone. The term is ambiguous. The same applies to the German word for flint: Duden uses it for both the rock (flint) and the lighter flint made of a cerium-iron alloy in a lighter.
@@ -205,19 +218,6 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 - Sparks can ignite dry leaves, grass and paper. Only practise where no unintended fire can start, and have water ready to put it out.
 - Find out beforehand whether and where you are allowed to light a fire outdoors. There is more on this in the article [Lighting a fire: rules and safety](../lighting-a-fire-rules-and-safety/).
 - Children strike sparks only with an adult right beside them. How to approach this is in the article [Ferro rods with children](../ferro-rods-with-children/). The values in the calculator for rod length by age are my assumptions and not a safety recommendation.
-
-## Checklist before buying
-
-- The description clearly says that it is a ferrocerium rod and not a magnesium block or striking steel.
-- Length and diameter are stated, and you know how much material you want to carry.
-- You have looked for information on hardness and read it as a manufacturer’s specification.
-- The handle sits firmly in your hand, even with gloves.
-- A striker with a sharp, clean edge is included, or you have a suitable one.
-- Rod and striker can be connected with a cord.
-- You know whether the rod needs to be prepared before first use.
-- You read strike counts and spark temperatures as manufacturer specifications, not as verified measurements.
-- You have planned for dry tinder and a dry place for storage.
-- You have tried out the rod and striker at home before you rely on them outdoors.
 
 ## What I test myself
 
