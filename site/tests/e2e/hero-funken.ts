@@ -1,7 +1,10 @@
 // Shared by the browser tests of the hero sparks (hero-funken.spec.ts, hero-zoom-de.spec.ts, pixel-funken.spec.ts,
-// ersatzschriften-funken.spec.ts and zoom-funken-en.spec.ts): opening the start
-// pages, the measurement of one whole flight of every spark against the text of the hero, and the fonts actually used
-// (schriftenDesTexts, also for the stacked tables with a forced font in rechner-schriftgroesse.spec.ts).
+// ersatzschriften-funken.spec.ts, zoom-funken-en.spec.ts, hero-klein-de.spec.ts and hero-ohne-anker.spec.ts) and by
+// projekt-gleich.spec.ts, which compares both projects in the states those tests use: opening the start pages, the
+// measurement of one whole flight of every spark against the text of the hero, the layout without anchor positioning
+// (ohneAnker), and the fonts actually used (schriftenDesTexts, also for the stacked tables with a forced font in
+// rechner-schriftgroesse.spec.ts, through tabellen.ts, and in tabellen-breite.spec.ts). hero-funken-faecher.spec.ts
+// and hero-wortlaut.spec.ts take the boundary of 48rem and the forced fonts from here.
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import { heroKnoepfe } from './hero-knoepfe';
 import type { VERGROESSERUNGEN } from './schriftgroesse';
@@ -142,9 +145,10 @@ export type Flug = {
  * Pauses the spark animations and steps every spark through one period: progress 0 to 0.999 in SCHRITTE steps
  * (a positive delay counts as part of the period). At each step every visible spark is mapped to the screen as a
  * polygon along its outline, tail included, and compared with the text lines of the heading, the text below it (the
- * given Ziele), the graphic box and the hero. Without animations (reduced motion) every step shows the still picture.
+ * given Ziele), the graphic box and the hero. Without animations (reduced motion) every step shows the still picture,
+ * so a caller that has made sure the graphic has none may pass 1 step (hero-ohne-anker.spec.ts).
  */
-export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
+export function vermessen(page: Page, ziele: Ziel[], schritte = SCHRITTE): Promise<Flug> {
   return page.locator(GRAFIK).evaluate(
     (svg, [schritte, sichtbarAb, zielListe, ab48Abfrage]) => {
       type K = { links: number; oben: number; rechts: number; unten: number };
@@ -477,7 +481,7 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
       }
       return flug;
     },
-    [SCHRITTE, SICHTBAR_AB, ziele, AB48] as const,
+    [schritte, SICHTBAR_AB, ziele, AB48] as const,
   );
 }
 
@@ -499,11 +503,16 @@ export async function schriftDerUeberschrift(page: Page): Promise<string> {
 
 /**
  * Measures one period of every spark on the page as it is (see vermessen) and the font of the heading, notes the
- * closest calls, and makes sure there was something to measure.
+ * closest calls, and makes sure there was something to measure. Steps as vermessen.
  */
-export async function fliegen(page: Page, ziele: Ziel[], info: TestInfo): Promise<Flug & { schrift: string }> {
+export async function fliegen(
+  page: Page,
+  ziele: Ziel[],
+  info: TestInfo,
+  schritte = SCHRITTE,
+): Promise<Flug & { schrift: string }> {
   const schrift = await schriftDerUeberschrift(page);
-  const flug = await vermessen(page, ziele);
+  const flug = await vermessen(page, ziele, schritte);
   const ersteZeile = flug.zeilen[0];
   info.annotations.push(
     { type: 'font of the heading', description: schrift },
@@ -636,8 +645,14 @@ export const TIEF_AB_EM = 9.2;
 /**
  * The fan from 48rem: share of the free width the farthest spark reaches, and vertical spread of the ends (em of the
  * heading). Measured on 5e3871e, when that layout started at 64rem (DejaVu Sans and Liberation Sans, 1024 to 1920 px,
- * also with larger type): 0.91 to 0.95 of the free width and 3.5em (56 sparks shown) to 4.2em (72). The limits keep
- * about a tenth of room below that, so a fan that shrinks markedly (narrower or flatter as a whole) fails.
+ * also with larger type): 0.91 to 0.95 of the free width and 3.5em (56 sparks shown) to 4.2em (72). Measured again on
+ * 55d7bb7 from 48rem on, where the frame is narrowest: from 768 to 1023 px in Inter, DejaVu Sans and Liberation Sans on
+ * both start pages, with a browser font size of 12, 14 and 15 px at 48rem (576 to 800 px), with a root font size of
+ * 150 % at 768 px (frame 5.73em, the narrowest) and 24 px at 1152 px: 56 sparks shown, 0.910 to 0.924 of the free
+ * width and 3.51em; 72 at 1280 and 1920 px: 0.947 to 0.953 and 4.18em. The limits lie 12 % below the smallest share
+ * (0.8 against 0.910) and 15 % below the smallest spread (3em against 3.51em), so a fan that shrinks markedly (narrower
+ * or flatter as a whole) fails. The spread does not depend on the width (the drops are in em of the heading), the share
+ * hardly.
  */
 export const FAECHER_WEITE = 0.8;
 /** From 48rem: how far a spark head may rise above the top edge of the first line of the heading (em, see bogenPruefen). */
@@ -782,4 +797,143 @@ export async function grossUndBreit(page: Page) {
   }));
   // The graphic is positioned, not a float in the heading.
   expect(lage, 'larger type and the wide-screen layout').toEqual({ wurzel: 24, position: 'absolute', schmal: false });
+}
+
+/**
+ * Browsers without CSS anchor positioning: Chrome and Edge before 125, Firefox before 147, Safari before 26, Samsung
+ * Internet before 27 (caniuse, css-anchor-positioning, retrieved 7 December 2026). The one place the tests name them.
+ */
+export const OHNE_ANKER_BROWSER =
+  'Chrome and Edge before 125, Firefox before 147, Safari before 26, Samsung Internet before 27';
+
+/** What ohneAnkerpositionierung deleted from the style sheets and what it could not lay out as there. */
+export type OhneAnkerErgebnis = {
+  /** Conditions of the @supports blocks deleted, white space normalised ("(top: anchor(--a top))"). */
+  bedingungen: string[];
+  /** Declarations deleted outside them, as "selector { property: value }". */
+  deklarationen: string[];
+  /** At-rules deleted (@position-try). */
+  regeln: string[];
+  /**
+   * What deleting cannot turn into the layout of such a browser: an @supports block that asks for anchor positioning
+   * with "not" or "or" (such a browser may apply it), a custom property and a style attribute that use it (there the
+   * property would be invalid when used, not left out).
+   */
+  unklar: string[];
+};
+
+/**
+ * Lays the page out as a browser without CSS anchor positioning would (OHNE_ANKER_BROWSER), and waits for the layout.
+ * Chromium has it, and no switch turns it off (--disable-blink-features=CSSAnchorPositioning changed nothing in
+ * Chromium 158), so this edits the style sheets of the page (CSSOM), at any depth, as such a browser reads them:
+ * - an @supports block whose condition asks for anchor positioning (anchor(), anchor-size(), anchor-center,
+ *   anchor-name, anchor-scope, position-anchor, position-area, inset-area, position-try, position-visibility) is
+ *   false there and is deleted, unless the condition has "not" or "or" (then it is left and reported as unklar);
+ * - a declaration of one of those properties, or with one of those functions or anchor-center in its value, is
+ *   unknown or invalid there and is deleted (the cascade then falls back as there);
+ * - an @position-try rule is unknown there and is deleted.
+ * So from 48rem the hero keeps the placements below 48rem (global.css, "Wide screens from 48rem").
+ */
+export async function ohneAnkerpositionierung(page: Page): Promise<OhneAnkerErgebnis> {
+  return page.evaluate(async () => {
+    const merkmal =
+      /\banchor(?:-size)?\(|\b(?:anchor-(?:center|name|scope)|position-(?:anchor|area|try|visibility)|inset-area)\b/;
+    const eigenschaft =
+      /^(?:anchor-name|anchor-scope|position-anchor|position-area|inset-area|position-try(?:-[a-z]+)?|position-visibility)$/;
+    const wert = /\banchor(?:-size)?\(|\banchor-center\b/;
+    const ergebnis = {
+      bedingungen: [] as string[],
+      deklarationen: [] as string[],
+      regeln: [] as string[],
+      unklar: [] as string[],
+    };
+    const deklarationen = (stil: CSSStyleDeclaration, wo: string) => {
+      for (const name of Array.from(stil)) {
+        const inhalt = stil.getPropertyValue(name).trim();
+        if (name.startsWith('--')) {
+          if (merkmal.test(inhalt)) ergebnis.unklar.push(`${wo} { ${name}: ${inhalt} }`);
+        } else if (eigenschaft.test(name) || wert.test(inhalt)) {
+          ergebnis.deklarationen.push(`${wo} { ${name}: ${inhalt} }`);
+          stil.removeProperty(name);
+        }
+      }
+    };
+    const durchgehen = (regeln: CSSRuleList, halter: CSSStyleSheet | CSSGroupingRule) => {
+      for (let i = regeln.length - 1; i >= 0; i--) {
+        const regel = regeln[i];
+        if (regel instanceof CSSSupportsRule && merkmal.test(regel.conditionText)) {
+          const bedingung = regel.conditionText
+            .replace(/\s+/g, ' ')
+            .replace(/\s*:\s*/g, ': ')
+            .trim();
+          if (/\b(?:not|or)\b/.test(bedingung)) {
+            ergebnis.unklar.push(`@supports ${bedingung}`);
+          } else {
+            ergebnis.bedingungen.push(bedingung);
+            halter.deleteRule(i);
+            continue;
+          }
+        }
+        if (regel.cssText.startsWith('@position-try')) {
+          ergebnis.regeln.push(regel.cssText.slice(0, 200));
+          halter.deleteRule(i);
+          continue;
+        }
+        // A style rule is a grouping rule too (nesting): its own declarations, then its nested rules.
+        if (regel instanceof CSSStyleRule) deklarationen(regel.style, regel.selectorText);
+        if (regel instanceof CSSKeyframesRule) {
+          for (const bild of regel.cssRules) {
+            if (bild instanceof CSSKeyframeRule) deklarationen(bild.style, `@keyframes ${regel.name} ${bild.keyText}`);
+          }
+        }
+        if (regel instanceof CSSGroupingRule) durchgehen(regel.cssRules, regel);
+      }
+    };
+    // A sheet from another origin would throw here instead of being left out unseen (the site loads none).
+    for (const blatt of document.styleSheets) durchgehen(blatt.cssRules, blatt);
+    for (const el of document.querySelectorAll('[style]')) {
+      const stil = el.getAttribute('style') ?? '';
+      if (merkmal.test(stil)) ergebnis.unklar.push(`<${el.tagName.toLowerCase()} style="${stil}">`);
+    }
+    await document.fonts.ready;
+    document.body.getBoundingClientRect();
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+    return ergebnis;
+  });
+}
+
+/**
+ * What ohneAnkerpositionierung has to delete from the start pages (global.css), sorted: the four blocks of the jet
+ * from 48rem ("Wide screens from 48rem": the jet, its motion, its still picture, the buttons side by side) and the
+ * block of the graphic on small screens; outside them only the anchor names, which place nothing. A block more or
+ * less, or anchor positioning used anywhere else, shows up here first.
+ */
+export const OHNE_ANKER_ENTFERNT: Omit<OhneAnkerErgebnis, 'unklar'> = {
+  bedingungen: [
+    '(height: anchor-size(--hero-titel height))',
+    '(top: anchor(--hero-funken-quelle top))',
+    '(top: anchor(--hero-funken-quelle top))',
+    '(top: anchor(--hero-funken-quelle top))',
+    '(top: anchor(--hero-funken-quelle top))',
+  ],
+  deklarationen: [
+    '.hero-funken-quelle { anchor-name: --hero-funken-quelle }',
+    '.hero-funken-rahmen { anchor-name: --hero-rahmen }',
+    '.hero-titel { anchor-name: --hero-titel }',
+  ],
+  regeln: [],
+};
+
+/**
+ * ohneAnkerpositionierung on the loaded page, checked: nothing it cannot lay out as there, and it deleted exactly
+ * OHNE_ANKER_ENTFERNT. For hero-ohne-anker.spec.ts and projekt-gleich.spec.ts, which compares both projects in that
+ * state.
+ */
+export async function ohneAnker(page: Page): Promise<void> {
+  const { unklar, ...entfernt } = await ohneAnkerpositionierung(page);
+  expect(unklar, 'anchor positioning that deleting cannot lay out as without it').toEqual([]);
+  const sortiert = Object.fromEntries(Object.entries(entfernt).map(([k, liste]) => [k, [...liste].sort()]));
+  expect(sortiert, 'deleted from the style sheets as a browser without anchor positioning skips it').toEqual(
+    OHNE_ANKER_ENTFERNT,
+  );
 }

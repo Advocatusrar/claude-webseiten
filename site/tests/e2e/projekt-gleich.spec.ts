@@ -1,8 +1,8 @@
 // Guard for the tests that run in one project only (projekte.ts). The two projects differ only in the colour scheme
 // (light, dark) and the viewport (360 × 800, 1280 × 900); a test that sets the width itself sees the other project
 // only through the colour scheme and the height of the viewport. So this checks, for both start pages at every width,
-// type size and motion preference those tests use (and with forced colours and with each forced font where they use
-// them): the hero laid out light in a viewport 800 px high is the same as dark in one 900 px high. Same boxes, same
+// type size and motion preference those tests use (and with forced colours, with each forced font and without anchor
+// positioning where they use them): the hero laid out light in a viewport 800 px high is the same as dark in one 900 px high. Same boxes, same
 // computed styles (colours set aside: they are what the colour scheme is for), and the same sparks at the same points
 // of their flight. If the colour scheme or the height ever changes the layout, this fails, and the tests in one project
 // would have to run in both again.
@@ -21,8 +21,16 @@ import {
   GROSS_BREITEN,
   KLEIN_BREITEN,
   MOBIL_KURZ,
+  ohneAnkerBreiten,
 } from './hero-breiten';
-import { aufHeroText, aufUeberschrift, RUECKFALL, schriftenDesTexts, WORTLAUT_SCHRIFTEN } from './hero-funken';
+import {
+  aufHeroText,
+  aufUeberschrift,
+  ohneAnker,
+  RUECKFALL,
+  schriftenDesTexts,
+  WORTLAUT_SCHRIFTEN,
+} from './hero-funken';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
 import {
@@ -384,8 +392,23 @@ for (const f of FASSUNGEN) {
     EIN_PROJEKT[f.sprache],
     () => {
       for (const bewegung of ['no-preference', 'reduce'] as const) {
+        // Then laid out without anchor positioning (ohneAnker, checked as there), at the widths hero-ohne-anker.spec.ts
+        // checks it at (OHNE_ANKER). Both load the page with the motion preference and then edit its style sheets;
+        // the edits do not depend on the width, so making them here at the last width of ALLE_BREITEN and resizing
+        // gives the same page as making them at each width.
         test(`at every width of the hero tests (${bewegung})`, async ({ browser, baseURL }) => {
-          await vergleichen(browser, baseURL, { pfad: f.pfad, bewegung, breiten: ALLE_BREITEN }, '.hero');
+          const breiten = ohneAnkerBreiten(f.sprache, bewegung);
+          await vergleichen(
+            browser,
+            baseURL,
+            {
+              pfad: f.pfad,
+              bewegung,
+              breiten: ALLE_BREITEN,
+              zustaende: breiten.length ? [{ name: 'without anchor positioning', herstellen: ohneAnker, breiten }] : [],
+            },
+            '.hero',
+          );
         });
 
         for (const v of [...VERGROESSERUNGEN, ...VERDOPPELUNGEN]) {

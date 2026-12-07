@@ -1646,8 +1646,9 @@ legend {
    placement is not used at all: the jet of "Wide screens from 48rem" below takes over at a viewport of 48rem, and the
    hero is narrower than 56em there at every type size. It is left for browsers without anchor positioning. Measured
    when it was written: at 960 to 1920 px, and with a browser font size of 24 px at 1920 px; with the buttons one below
-   the other at 952 to 1023 px and with a browser font size of 24 px at 1428 px. The browser tests of today do not
-   cover all of these widths. */
+   the other at 952 to 1023 px and with a browser font size of 24 px at 1428 px. Today hero-ohne-anker.spec.ts checks
+   it with what those browsers skip deleted from the page, at the default type size, at the widths and motion
+   preferences of OHNE_ANKER in site/tests/e2e/hero-breiten.ts (both sides of 56em among them). */
 @container hero (width >= 56em) {
   .hero-inhalt {
     --funken-ueber: var(--space-3);

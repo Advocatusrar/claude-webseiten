@@ -1,6 +1,7 @@
 // Viewport widths of the browser tests of the start page hero (hero-funken, hero-funken-faecher, ersatzschriften-funken,
-// hero-wortlaut, hero-schriftgroesse and hero-klein-de). They live here so that projekt-gleich.spec.ts checks every one of them: the tests that set
+// hero-wortlaut, hero-schriftgroesse, hero-klein-de and hero-ohne-anker). They live here so that projekt-gleich.spec.ts checks every one of them: the tests that set
 // these widths run in one project only (see projekte.ts).
+import type { Bewegung } from './hero-funken';
 import type { Sprache } from './hilfen';
 import { VERDOPPELUNGEN, VERGROESSERUNGEN } from './schriftgroesse';
 
@@ -28,7 +29,8 @@ export const DESKTOP = [641, 1024, 1280];
  * below the other to side by side (767 px is the widest the old placement gets, 768 px has the narrowest frame of the
  * jet at the default type size), and 860, 960, 1024, 1280 and 1920 px across the jet. 951 and 952 px, the two sides of
  * the hero being 56em wide (17 px type), are gone: with anchor positioning the jet takes over at 48rem, and the
- * placement that switches there is left only for browsers without it (global.css), which these tests do not run in.
+ * placement that switches there is left only for browsers without it (global.css), which these tests do not run in
+ * (hero-ohne-anker.spec.ts lays the page out as there, at OHNE_ANKER).
  */
 export const DESKTOP_FLUG = [641, 767, 768, 860, 960, 1024, 1280, 1920];
 /** Mobile widths (320 px up to 40rem = 640 px): common phones plus the narrowest width and both ends of the range. */
@@ -94,6 +96,39 @@ export const DESKTOP_SCHRIFT = [641, 767, 768, 860, 1024, 1280, 1920];
 export const DESKTOP_LAYOUT = [641, 767, 768, 1024, 1280];
 /** Widths of the contrast check of hero-wortlaut.spec.ts: the narrowest, the top of the mobile layout and a desktop. */
 export const KONTRAST = [320, 640, 1280];
+
+/**
+ * Widths of the checks without anchor positioning (hero-ohne-anker.spec.ts), per start page, each with the motion
+ * preferences measured there (one page load each, as in projekt-gleich.spec.ts) and the side of the hero being 56em
+ * wide it lies on (ab56em; the test checks it on the page). Without anchor positioning the hero keeps the placements
+ * below 48rem at every wide width (global.css). German: 768 px, where the jet would take over (the narrowest case: its
+ * text wraps most); 951 and 952 px, the two sides of the hero being 56em wide (17 px type), where the placement of
+ * "Hero 56em wide or more", which only these browsers use, takes over, moving and still (both switch there); and
+ * 1920 px. English: its own placement (room below its text, global.css) at every wide width; 768 px and 952 px, where
+ * the English rules have to win over those of a hero 56em wide, moving and still. On 55d7bb7 the narrowest gaps found,
+ * from 768 to 1920 px in Inter, DejaVu Sans and Liberation Sans and with larger type up to 1920 px: 58.1 px from a spark
+ * to the text below the heading (German, DejaVu Sans, 952 px, still), 94.9 px on the English page (root font size
+ * 150 %, 768 px). projekt-gleich.spec.ts compares both projects at these widths in that state (ohneAnkerBreiten);
+ * ALLE_BREITEN, the widths it compares as loaded, does not take them in from here (768 and 1920 px are in it through
+ * DESKTOP_FLUG, 951 and 952 px are not).
+ */
+export const OHNE_ANKER: Record<Sprache, { breite: number; bewegungen: Bewegung[]; ab56em: boolean }[]> = {
+  de: [
+    { breite: 768, bewegungen: ['no-preference'], ab56em: false },
+    { breite: 951, bewegungen: ['no-preference', 'reduce'], ab56em: false },
+    { breite: 952, bewegungen: ['no-preference', 'reduce'], ab56em: true },
+    { breite: 1920, bewegungen: ['no-preference'], ab56em: true },
+  ],
+  en: [
+    { breite: 768, bewegungen: ['no-preference'], ab56em: false },
+    { breite: 952, bewegungen: ['no-preference', 'reduce'], ab56em: true },
+  ],
+};
+
+/** The widths of OHNE_ANKER on a start page with a motion preference. */
+export function ohneAnkerBreiten(sprache: Sprache, bewegung: Bewegung): number[] {
+  return OHNE_ANKER[sprache].filter((f) => f.bewegungen.includes(bewegung)).map((f) => f.breite);
+}
 
 /** Every width above at the default type size, sorted. */
 export const ALLE_BREITEN = [
