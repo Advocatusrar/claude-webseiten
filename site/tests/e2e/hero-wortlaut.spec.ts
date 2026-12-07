@@ -1,26 +1,31 @@
 // The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
 // vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph, the intro in one
-// sentence and the two buttons. English (/en/), its translation: "Ferro rods: compare, choose, improve" (only "improve"
-// in the accent), the subheading and the intro, and the buttons of the German hero whose pages are translated
-// (SEITEN, hero-knoepfe.ts). The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.", "Independent. No
-// advertising. With sources.") is gone without a trace, and the heading starts where the hero padding ends. The
-// subheading reads as one: larger or bolder than the intro, far smaller than the heading, in the page font, and with
-// WCAG AA contrast in both colour schemes. The title of each start page is the site name and the wording of its
-// heading (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay as they were, and on the German
-// page so does everything below the hero: its sections, the two cards, the safety note, the target groups and the
-// footer.
-// On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks can fan out from
-// the end of the last word into the room beside them; the room left for the text is enough for the widest word, German
-// "vergleichen,", English "compare,": each language has its own --wort and its own container query, that holds in every
-// font the heading falls back to, no word is cut off or broken, and the subheading and the intro run across the full
-// width below the heading and its spark graphic. On wide screens the hero is laid out as before, moving and as a still
-// picture.
+// sentence and the two buttons, "Feuerstahl richtig benutzen" to the how-to article and "Den passenden Striker finden"
+// to the striker buying guide. English (/en/), its translation: "Ferro rods: compare, choose, improve" (only "improve"
+// in the accent), the subheading and the intro, and the buttons of the German hero whose articles have a published
+// English translation, leading to that translation (hero-knoepfe.ts). The line above the heading ("Unabhängig. Ohne
+// Werbung. Mit Quellen.", "Independent. No advertising. With sources.") is gone without a trace, and the heading
+// starts where the hero padding ends. The subheading reads as one: larger or bolder than the intro, far smaller than
+// the heading, in the page font, and with WCAG AA contrast in both colour schemes. The title of each start page is the
+// site name and the wording of its heading (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay
+// as they were. Below the hero both start pages have their sections in this order: the safety note first, then what to
+// expect, topics, calculators, latest articles and the target groups; on the German page the two cards, the safety
+// note, the target groups and the footer say what they say.
+// The heading has four lines at every width, one part per line ("Feuerstahl / vergleichen, / auswählen, / verbessern",
+// "Ferro rods: / compare, / choose, / improve"), in the page font and in each installed fallback font, with no word cut
+// off or broken. On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks
+// can fan out from the end of the last word into the room beside them; the room left for the text is enough for the
+// widest part, German "vergleichen,", English "Ferro rods:" (which must not break): each language has its own --wort
+// and its own container query, that holds in every font the heading falls back to, and the subheading and the intro
+// run across the full width below the heading and its spark graphic. On wide screens below 48rem the hero is laid out
+// as before, moving and as a still picture; from 48rem the frame of the sparks starts at the end of the first part.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE, SITE_EN } from '../../src/site';
-import { DESKTOP, DESKTOP_LAYOUT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
-import { aufUeberschrift, WORTLAUT_SCHRIFTEN } from './hero-funken';
+import { DESKTOP, DESKTOP_LAYOUT, DESKTOP_SCHRIFT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
+import { AB48, ab48, aufHeroText, aufUeberschrift, WORTLAUT_SCHRIFTEN } from './hero-funken';
+import { artikelPfad, veroeffentlichte } from './artikelquellen';
 import { heroKnoepfe } from './hero-knoepfe';
 import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
@@ -42,11 +47,14 @@ type Fassung = {
   alt: RegExp[];
   /** The removed line above the heading. */
   kicker: RegExp;
-  /** The widest word of the heading, the one --wort of this language is measured for. */
+  /**
+   * The widest part of the heading that must not break (a word, or English "Ferro rods:"), the one --wort of this
+   * language is measured for.
+   */
   breitestesWort: string;
   /** The children of the hero text block, top to bottom. */
   kinder: string[];
-  /** The words of the heading per line from 64rem: one part per line. */
+  /** The words of the heading per line, at every width: one part per line. */
   teile: string[][];
   /** Voice of the hero text: no polite or plural address, the operator speaks as I, the reader is addressed. */
   stimme: { fremd: RegExp; ich: RegExp; leser: RegExp };
@@ -87,7 +95,7 @@ const ENGLISCH: Fassung = {
   // The old heading ("Ferro rods, strikers and accessories: independently explained") and the old intro.
   alt: [/independently\s+explained/i, /independent\s+source\s+of\s+information/i, /strikers\s+and\s+accessories/i],
   kicker: /Independent\.\s*No\s+advertising\.\s*With\s+sources\./i,
-  breitestesWort: 'compare,',
+  breitestesWort: 'Ferro rods:',
   kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
   teile: [['Ferro', 'rods:'], ['compare,'], ['choose,'], ['improve']],
   stimme: {
@@ -123,6 +131,19 @@ const SCHRIFTEN = ['DejaVu Sans', 'Liberation Sans', 'Roboto', 'Noto Sans', 'Int
 const MASS_SCHRIFT = 'DejaVu Sans';
 
 const normal = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
+
+/** The text of a piece of HTML: tags dropped, the entities Astro writes in text decoded, white space joined. */
+const textAusHtml = (html: string | undefined) =>
+  normal(
+    (html ?? '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+      .replace(/&#x([\da-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)))
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&'),
+  );
 
 async function startseite(page: Page, f: Fassung, breite?: number) {
   if (breite !== undefined) await page.setViewportSize({ width: breite, height: page.viewportSize()?.height ?? 800 });
@@ -354,118 +375,187 @@ for (const f of FASSUNGEN) {
   });
 }
 
-test.describe('German start page hero: buttons', () => {
-  test('the two buttons are unchanged', async ({ page }) => {
-    await startseite(page, DEUTSCH);
-    const knoepfe = page.locator('.hero .hero-lead + p.hero-knoepfe > a');
-    await expect(knoepfe).toHaveCount(2);
-    await expect(knoepfe.nth(0)).toHaveText('Zum Vergleichstest');
-    await expect(knoepfe.nth(0)).toHaveAttribute('class', 'knopf');
-    await expect(knoepfe.nth(0)).toHaveAttribute('href', /\/vergleichstest\/$/);
-    await expect(knoepfe.nth(1)).toHaveText('Alle Artikel');
-    await expect(knoepfe.nth(1)).toHaveAttribute('class', 'knopf knopf-zweit');
-    await expect(knoepfe.nth(1)).toHaveAttribute('href', /\/blog\/$/);
+// Both heroes: the buttons of hero-knoepfe.ts, in their order, with their text, class and target, and nothing else in
+// the paragraph of the buttons. German: both, to the German articles. English: one for each article with a published
+// English translation, to that translation, and none for the others (no button with their text and no link to their
+// German article in the hero). Which articles are translated is read from the source files, so the expectation follows
+// when a translation is published or withdrawn; tests/unit/startseite-knoepfe.test.ts covers the cases the real
+// articles do not show. Each target answers with its page, and its heading is the title of that article.
+for (const f of FASSUNGEN) {
+  // The buttons do not depend on the viewport or the colour scheme: each page in one project (projekte.ts).
+  test.describe(`${f.name} start page hero: buttons`, EIN_PROJEKT[f.sprache], () => {
+    test(
+      f.sprache === 'de'
+        ? 'two buttons, to "Feuerstahl richtig benutzen" and to the striker buying guide, in this order'
+        : 'a button for each German button article with a published translation, in their order, to that translation, and none for the others',
+      async ({ page, request, baseURL }) => {
+        // For German every target is a published German article, or heroKnoepfe throws.
+        const { da, fehlen } = heroKnoepfe(f.sprache);
+        const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
+        await startseite(page, f);
+        const buttons = page.locator('.hero .hero-lead + p.hero-knoepfe > *');
+        await expect(buttons, 'texts of the buttons in order').toHaveText(da.map((k) => k.text));
+        for (const [i, k] of da.entries()) {
+          await expect(buttons.nth(i), `${k.artikel}: element`).toHaveJSProperty('localName', 'a');
+          await expect(buttons.nth(i), `${k.artikel}: class`).toHaveAttribute('class', k.klasse);
+          await expect(buttons.nth(i), `${k.artikel}: link`).toHaveAttribute('href', `${basis}${k.pfad}`);
+          const ziel = await request.get(`${basis}${k.pfad}`);
+          expect(ziel.status(), `${k.artikel}: ${basis}${k.pfad} answers`).toBe(200);
+          // The page of that article in this language: its lang, and its heading is the title of the article whose page
+          // that path is (front matter of the source file).
+          const html = await ziel.text();
+          const artikel = veroeffentlichte(f.sprache).find((a) => artikelPfad(a) === k.pfad);
+          expect(artikel, `${k.artikel}: published article of ${k.pfad}`).toBeDefined();
+          expect(/<html[^>]*\blang="([^"]+)"/.exec(html)?.[1], `${k.artikel}: lang of the target`).toMatch(f.lang);
+          expect(textAusHtml(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1]), `${k.artikel}: h1 of the target`).toBe(
+            artikel!.daten.title,
+          );
+        }
+        // Targets without a page in this language: no button with their text and no link to their German page in the hero.
+        for (const k of fehlen) {
+          await expect(page.locator('.hero a').filter({ hasText: k.text }), `${k.artikel}: button`).toHaveCount(0);
+          await expect(page.locator(`.hero a[href="${basis}${k.pfad}"]`), `${k.artikel}: link`).toHaveCount(0);
+        }
+      },
+    );
   });
-});
+}
 
-// The English hero has the buttons of the German one whose targets exist in English, in their order, and leaves out
-// the others (src/pages/en/index.astro). Which targets exist in English is read from SEITEN (hero-knoepfe.ts), so the
-// expectation follows when a target gets its English path: with the comparison and the blog translated, both buttons.
-test.describe('English start page hero: buttons', () => {
-  test('has a button for each target of the German buttons that exists in English, in their order, and none for the others', async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    const { da, fehlen } = await heroKnoepfe('en');
-    const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
-    await startseite(page, ENGLISCH);
-    const buttons = page.locator('.hero .hero-knoepfe > a');
-    await expect(buttons, 'texts of the buttons in order').toHaveText(da.map((k) => k.text));
-    for (const [i, k] of da.entries()) {
-      await expect(buttons.nth(i), `${k.seite}: class`).toHaveAttribute('class', k.klasse);
-      await expect(buttons.nth(i), `${k.seite}: link`).toHaveAttribute('href', `${basis}${k.pfad}`);
-      expect((await request.get(`${basis}${k.pfad}`)).status(), `${k.seite}: ${basis}${k.pfad} answers`).toBe(200);
-    }
-    // Targets without an English page: no button with their text and no link to their German page in the hero.
-    for (const k of fehlen) {
-      await expect(page.locator('.hero a').filter({ hasText: k.text }), `${k.seite}: button`).toHaveCount(0);
-      await expect(page.locator(`.hero a[href="${basis}${k.pfad}"]`), `${k.seite}: link`).toHaveCount(0);
-    }
-  });
-});
+/**
+ * What follows the hero, in this order on both start pages: the safety note first, then topics, calculators, latest
+ * articles and the target groups last (the section "Was dich hier erwartet" / "What to expect here" with its two cards
+ * is gone, operator's decision of 7 December 2026). Per language the element (aside or section) and its heading, in the
+ * order of the children of the container right after the hero, and the calculators section as it was (its text and its
+ * button).
+ */
+const UNTER_DEM_HERO: Record<
+  Sprache,
+  { abschnitte: [string, string][]; rechner: { text: string; knopf: string; ziel: string } }
+> = {
+  de: {
+    abschnitte: [
+      ['aside#sicherheit-zuerst', 'Sicherheit zuerst'],
+      ['section#themen', 'Themen'],
+      ['section#rechner-hinweis', 'Rechner'],
+      ['section#neueste', 'Neueste Artikel'],
+      ['section#zielgruppen', 'Einstieg nach Zielgruppe'],
+    ],
+    rechner: {
+      text: 'Wie lange hält ein Feuerstahl, wenn du ihn regelmäßig nutzt? Und welche Stablänge passt zu welchem Alter?',
+      knopf: 'Zu den Rechnern',
+      ziel: 'rechner/',
+    },
+  },
+  en: {
+    abschnitte: [
+      ['aside#sicherheit-zuerst', 'Safety first'],
+      ['section#themen', 'Topics'],
+      ['section#rechner-hinweis', 'Calculators'],
+      ['section#neueste', 'Latest articles'],
+      ['section#zielgruppen', 'Start by audience'],
+    ],
+    rechner: {
+      text: 'How long does a ferro rod last if you use it regularly? And which rod length suits which age?',
+      knopf: 'See the calculators',
+      ziel: 'en/calculators/',
+    },
+  },
+};
 
-/** What follows the hero on the German start page (acceptance A5: unchanged by the new hero wording). */
-const UNTER_DEM_HERO = {
-  abschnitte: [
-    'Was dich hier erwartet',
-    'Sicherheit zuerst',
-    'Einstieg nach Zielgruppe',
-    'Themen',
-    'Rechner',
-    'Neueste Artikel',
-  ],
-  karten: [
-    {
-      titel: 'Was du hier findest',
-      punkte: [
-        'Grundlagenartikel mit Quellen und Stand-Datum',
-        'einen Vergleichstest, in dem ich selbst messe',
-        'zwei Rechner: Lebensdauer eines Stabs und Stabgröße nach Alter',
-      ],
-    },
-    {
-      titel: 'Was du hier nicht findest',
-      punkte: [
-        'Werbung, Affiliate-Links oder bezahlte Platzierungen',
-        'Tracker oder Cookies',
-        'erfundene Testergebnisse: Was ich nicht gemessen habe, steht nicht als Messwert da',
-      ],
-    },
-  ],
+/**
+ * The topics section of each start page: its heading, the grid of the topic cards, and right below it, with no heading
+ * in between, the overview photo (modelle-uebersicht), the only thing after the cards.
+ */
+const THEMEN_ABSCHNITT = {
+  kinder: ['h2', 'div.raster', 'picture'],
+  foto: 'modelle-uebersicht',
+};
+
+/** What the German start page also says below the hero: the safety note and the footer. */
+const UNTER_DEM_HERO_DE = {
   sicherheit:
     'Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr und halte Wasser zum Löschen bereit. Kinder üben nur mit einem Erwachsenen.',
   fussnote: 'Keine Werbung. Keine Tracker. Keine Cookies.',
   fusslinks: ['Impressum', 'Datenschutz', 'llms.txt'],
 };
 
-test.describe('Start page: unchanged around the hero', () => {
-  test('the sections below the hero, their cards, the safety note and the footer are unchanged', async ({ page }) => {
-    await startseite(page, DEUTSCH);
-    const unten = await page.locator('section.hero').evaluate((hero) => {
-      const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-      // Every h2 that comes after the hero in document order.
-      const abschnitte = [...document.querySelectorAll('h2')]
+/**
+ * The page below the hero as rendered: its sections in order, the calculators, the topics section with the photo, the
+ * safety note, the footer.
+ */
+function unterDemHero(page: Page) {
+  return page.locator('section.hero').evaluate((hero) => {
+    const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const kinder = [...(hero.nextElementSibling?.children ?? [])];
+    const rechner = document.getElementById('rechner-hinweis')?.closest('section');
+    const box = document.getElementById('sicherheit-zuerst')?.closest('aside');
+    const themen = document.getElementById('themen')?.closest('section');
+    const raster = themen?.querySelector(':scope > .raster');
+    const bild = themen?.querySelector(':scope > picture img');
+    const fuss = document.querySelector('footer');
+    return {
+      // Every child of the container right after the hero: element, the id of its heading, and that heading.
+      abschnitte: kinder.map((el) => [
+        `${el.localName}#${el.getAttribute('aria-labelledby') ?? ''}`,
+        text(el.querySelector(':scope > h2')),
+      ]),
+      // Every h2 after the hero in document order: none outside those children.
+      h2: [...document.querySelectorAll('main h2')]
         .filter((h) => hero.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)
-        .map(text);
-      const erwartung = document.getElementById('erwartung')?.closest('section');
-      const karten = [...(erwartung?.querySelectorAll('.karte') ?? [])].map((k) => ({
-        titel: text(k.querySelector('h3')),
-        punkte: [...k.querySelectorAll('li')].map(text),
-      }));
-      const box = document.getElementById('sicherheit-zuerst')?.closest('aside');
-      const zielgruppen = [
-        ...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('h3') ?? []),
-      ].map(text);
-      const fuss = document.querySelector('footer');
-      return {
-        naechstes: hero.nextElementSibling?.querySelector(':scope > section')?.getAttribute('aria-labelledby') ?? null,
-        abschnitte,
-        karten,
-        sicherheit: text(box?.querySelector('p')),
-        zielgruppen,
-        fuss: text(fuss),
-        fusslinks: [...(fuss?.querySelectorAll('a') ?? [])].map(text),
-      };
-    });
-    expect(unten.naechstes, 'the section right after the hero').toBe('erwartung');
-    expect(unten.abschnitte).toEqual(UNTER_DEM_HERO.abschnitte);
-    expect(unten.karten).toEqual(UNTER_DEM_HERO.karten);
-    expect(unten.sicherheit).toBe(UNTER_DEM_HERO.sicherheit);
-    expect(unten.zielgruppen).toEqual(ZIELGRUPPEN_IDS.map((z) => ZIELGRUPPEN[z].name));
-    expect(unten.fuss).toContain(UNTER_DEM_HERO.fussnote);
-    expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO.fusslinks));
+        .map(text),
+      rechner: {
+        text: text(rechner?.querySelector('.box p')),
+        knopf: text(rechner?.querySelector('a.knopf')),
+        ziel: rechner?.querySelector('a.knopf')?.getAttribute('href') ?? null,
+      },
+      // The children of the topics section (element and classes), the file of the photo, the gap from the bottom of the
+      // cards to the top of the photo (px; laid out from its width and height, whether loaded or not), and the cards.
+      themen: {
+        kinder: [...(themen?.children ?? [])].map((el) => [el.localName, ...el.classList].join('.')),
+        foto: bild?.getAttribute('src')?.split('/').at(-1)?.split('.')[0] ?? null,
+        luecke: raster && bild ? bild.getBoundingClientRect().top - raster.getBoundingClientRect().bottom : Number.NaN,
+        karten: raster?.querySelectorAll(':scope > .karte').length ?? 0,
+        em: parseFloat(getComputedStyle(themen ?? document.body).fontSize),
+      },
+      sicherheit: text(box?.querySelector('p')),
+      zielgruppen: [...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('h3') ?? [])].map(
+        text,
+      ),
+      fuss: text(fuss),
+      fusslinks: [...(fuss?.querySelectorAll('a') ?? [])].map(text),
+    };
   });
+}
+
+test.describe('Start page: around the hero', () => {
+  // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
+  for (const f of FASSUNGEN) {
+    test(
+      `${f.name}: below the hero the safety note comes first, then the topics with the overview photo right below their cards, the target groups last, and the calculators section is as it was`,
+      EIN_PROJEKT[f.sprache],
+      async ({ page, baseURL }) => {
+        await startseite(page, f);
+        const unten = await unterDemHero(page);
+        const soll = UNTER_DEM_HERO[f.sprache];
+        expect(unten.abschnitte, 'children of the container after the hero, in order').toEqual(soll.abschnitte);
+        expect(unten.h2, 'every h2 after the hero').toEqual(soll.abschnitte.map(([, h]) => h));
+        const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
+        expect(unten.rechner).toEqual({ ...soll.rechner, ziel: `${basis}${soll.rechner.ziel}` });
+        // The topics: heading, cards, then the photo right below them (below the bottom of the cards, at most 3em
+        // further down), nothing else; the cards are those of the three topics.
+        const { kinder, foto, luecke, karten, em } = unten.themen;
+        expect({ kinder, foto, karten }, 'the topics section').toEqual({ ...THEMEN_ABSCHNITT, karten: 3 });
+        expect(luecke, `gap from the cards to the photo (px, em ${em} px)`).toBeGreaterThanOrEqual(0);
+        expect(luecke, `gap from the cards to the photo (px, em ${em} px)`).toBeLessThanOrEqual(3 * em);
+        if (f.sprache === 'de') {
+          expect(unten.sicherheit).toBe(UNTER_DEM_HERO_DE.sicherheit);
+          expect(unten.zielgruppen).toEqual(ZIELGRUPPEN_IDS.map((z) => ZIELGRUPPEN[z].name));
+          expect(unten.fuss).toContain(UNTER_DEM_HERO_DE.fussnote);
+          expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO_DE.fusslinks));
+        }
+      },
+    );
+  }
 
   for (const [f, claim, titel, hoechstens, beschreibung, name] of [
     [DEUTSCH, CLAIM, TITEL, TITEL_HOECHSTENS, BESCHREIBUNG, SEITENNAME],
@@ -736,7 +826,10 @@ for (const f of FASSUNGEN) {
   });
 }
 
-/** Words of the heading as laid out: their glyph boxes, and whether they lie inside the heading, hero and viewport. */
+/**
+ * Words of the heading as laid out: their glyph boxes, whether they lie inside the heading, hero and viewport, and the
+ * words per text line (grouped by the vertical overlap of their glyph boxes, top to bottom).
+ */
 function woerterDerUeberschrift(page: Page) {
   return page.locator('.hero h1').evaluate((h1) => {
     const hero = h1.closest('.hero')!.getBoundingClientRect();
@@ -745,6 +838,7 @@ function woerterDerUeberschrift(page: Page) {
     const rechts = Math.min(r.right, hero.right, document.documentElement.clientWidth);
     const woerter: { wort: string; stuecke: number }[] = [];
     const raus: string[] = [];
+    const zeilen: { oben: number; unten: number; woerter: string[] }[] = [];
     const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
     for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
       for (const wort of knoten.data.matchAll(/\S+/g)) {
@@ -754,6 +848,11 @@ function woerterDerUeberschrift(page: Page) {
         const kaesten = [...bereich.getClientRects()].filter((k) => k.width > 0);
         woerter.push({ wort: wort[0], stuecke: kaesten.length });
         for (const k of kaesten) {
+          const zeile = zeilen.find(
+            (z) => Math.min(z.unten, k.bottom) - Math.max(z.oben, k.top) > 0.5 * Math.min(z.unten - z.oben, k.height),
+          );
+          if (zeile) zeile.woerter.push(wort[0]);
+          else zeilen.push({ oben: k.top, unten: k.bottom, woerter: [wort[0]] });
           // Across: the heading, the hero and the viewport. Up and down only the hero clips (the glyph boxes of a tight
           // line height reach a little above and below the heading box, which cuts nothing).
           if (
@@ -770,6 +869,7 @@ function woerterDerUeberschrift(page: Page) {
     return {
       woerter,
       raus,
+      zeilen: zeilen.sort((a, b) => a.oben - b.oben).map((z) => z.woerter),
       ueberschrift: [r.left, r.top, r.right, r.bottom].map((n) => n.toFixed(1)).join(' '),
       scrollWidth: h1.scrollWidth,
       clientWidth: h1.clientWidth,
@@ -782,12 +882,13 @@ for (const f of FASSUNGEN) {
   const ein = EIN_PROJEKT[f.sprache];
   test.describe(`${f.name} start page heading: no word cut off or broken`, ein, () => {
     for (const breite of ALLE) {
-      test(`at ${breite} px width every word is whole, on one line, inside the heading, the hero and the viewport`, async ({
+      test(`at ${breite} px width every word is whole, on one line, inside the heading, the hero and the viewport, and the heading has one part per line`, async ({
         page,
       }) => {
         await startseite(page, f, breite);
         const lage = await woerterDerUeberschrift(page);
         expect(lage.woerter.map((w) => w.wort).join(' ')).toBe(f.ueberschrift);
+        expect(lage.zeilen, 'lines of the heading').toEqual(f.teile);
         expect(lage.raus, `heading ${lage.ueberschrift}`).toEqual([]);
         expect(
           lage.woerter.filter((w) => w.stuecke !== 1).map((w) => `${w.wort}: ${w.stuecke} pieces`),
@@ -797,12 +898,21 @@ for (const f of FASSUNGEN) {
       });
     }
 
+    // Each font forced as the tests of the sparks force it (projekt-gleich.spec.ts compares both projects for these
+    // cases): on the heading at the mobile widths, on all text of the hero at the wide ones. The heading keeps one part
+    // per line in every one, English "Ferro rods:" on one line, also both sides of 48rem.
     for (const schrift of WORTLAUT_SCHRIFTEN) {
-      test(`in ${schrift} forced on the heading every word is whole and inside at mobile widths`, async ({ page }) => {
-        for (const breite of MOBIL) {
+      test(`in ${schrift} forced every word is whole and inside at mobile widths, and the heading has one part per line at every width`, async ({
+        page,
+      }) => {
+        const faelle = [
+          ...MOBIL.map((breite) => ({ breite, stil: aufUeberschrift(schrift) })),
+          ...DESKTOP_SCHRIFT.map((breite) => ({ breite, stil: aufHeroText(schrift) })),
+        ];
+        for (const { breite, stil } of faelle) {
           await test.step(`${breite} px width`, async () => {
             await startseite(page, f, breite);
-            await page.addStyleTag({ content: aufUeberschrift(schrift) });
+            await page.addStyleTag({ content: stil });
             await ausgelegt(page);
             const benutzt = (await schriftenVon(page, ['.hero h1 .hero-wortlaut']))['.hero h1 .hero-wortlaut'];
             test.skip(
@@ -811,6 +921,7 @@ for (const f of FASSUNGEN) {
             );
             const lage = await woerterDerUeberschrift(page);
             expect.soft(lage.woerter.map((w) => w.wort).join(' '), `${breite} px: words`).toBe(f.ueberschrift);
+            expect.soft(lage.zeilen, `${breite} px: lines of the heading`).toEqual(f.teile);
             expect.soft(lage.raus, `${breite} px, heading ${lage.ueberschrift}`).toEqual([]);
             expect
               .soft(
@@ -837,13 +948,14 @@ const HERO_QUELLE = (() => {
 })();
 
 /**
- * The widths the comment on --wort names for the widest word of a language, by font ("6.56em in DejaVu Sans Bold,
- * 5.75em in Inter, ..."): the first mention of the word that is followed by "with the comma".
+ * The widths the comment on --wort names for the widest part of a language, by font ("6.56em in DejaVu Sans Bold,
+ * 5.80em in Inter, ..."): the first mention of the part that is followed by "with the comma" (German "vergleichen,")
+ * or by "which has to stay on one line" (English "Ferro rods:"), and a colon.
  */
 function breitenImKommentar(wort: string): Record<string, number> {
-  const stelle = new RegExp(`"${wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^"]{0,30}?with the comma\\)?:`).exec(
-    HERO_QUELLE,
-  );
+  const stelle = new RegExp(
+    `"${wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^"]{0,30}?(?:with the comma\\)?|which has to stay on one line):`,
+  ).exec(HERO_QUELLE);
   if (!stelle) return {};
   const danach = HERO_QUELLE.slice(stelle.index, stelle.index + 300).replace(/\s+/g, ' ');
   const liste: Record<string, number> = {};
@@ -854,14 +966,17 @@ function breitenImKommentar(wort: string): Record<string, number> {
 }
 
 /**
- * Every word of the heading, set like the heading in each font (size, weight, letter-spacing of the heading), in em
- * of the heading, at 360 px width. A font counts only if the browser really draws every probe with it; the font of the
- * page itself is measured as well.
+ * Every part of the heading (a word, or English "Ferro rods:", which must not break: the lines of f.teile), set like
+ * the heading in each font (size, weight, letter-spacing of the heading) on one line, in em of the heading, at 360 px
+ * width. A font counts only if the browser really draws every probe with it; the font of the page itself is measured
+ * as well.
  */
 async function wortbreiten(page: Page, f: Fassung) {
   await startseite(page, f, 360);
   const kandidaten = [...SCHRIFTEN, null];
-  const woerter = f.ueberschrift.split(' ');
+  const woerter = f.teile.map((t) => t.join(' '));
+  // Control: the parts are the whole heading.
+  expect(woerter.join(' '), 'parts of the heading').toBe(f.ueberschrift);
   await page.locator('.hero h1').evaluate(
     (h1, [kandidaten, woerter]) => {
       kandidaten.forEach((schrift, i) => {
@@ -1004,7 +1119,7 @@ for (const f of FASSUNGEN) {
         });
       });
 
-      test(`"${f.breitestesWort}" is its widest word and fits beside the float in every installed fallback font`, async ({
+      test(`"${f.breitestesWort}" is its widest part and fits beside the float in every installed fallback font`, async ({
         page,
       }, info) => {
         const m = await wortbreiten(page, f);
@@ -1023,10 +1138,10 @@ for (const f of FASSUNGEN) {
         let breitestes = 0;
         for (const [schrift, w] of Object.entries(m.gemessen)) {
           const sortiert = Object.entries(w).sort((a, b) => b[1] - a[1]);
-          expect(sortiert[0][0], `widest word in ${schrift}: ${JSON.stringify(w)}`).toBe(f.breitestesWort);
+          expect(sortiert[0][0], `widest part in ${schrift}: ${JSON.stringify(w)}`).toBe(f.breitestesWort);
           breitestes = Math.max(breitestes, sortiert[0][1]);
         }
-        // Beside the float the text has --wort minus the shape margin: the widest word fits in every font.
+        // Beside the float the text has --wort minus the shape margin: the widest part fits in every font.
         expect(
           m.wortEm - m.rand,
           `room beside the float in em; widest "${f.breitestesWort}" ${breitestes.toFixed(3)} em`,
@@ -1064,13 +1179,17 @@ for (const f of FASSUNGEN) {
             )
             .toBeLessThanOrEqual(0.01);
         }
-        // --wort was measured for this word, not left over from another wording: at most 0.4em more than needed.
+        // --wort was measured for this part, not left over from another wording: at most 0.41em more than needed. The
+        // comment on --wort adds 0.36em (float margin and slack) to the width in DejaVu Sans and rounds up to the next
+        // 0.05em, so up to 0.41em: German 6.56em + 0.36em = 6.92em to 6.95em (0.39em more), English 5.85em + 0.36em =
+        // 6.21em to 6.25em (0.40em more; measured 5.849em, so 0.401em). A --wort left over from the other language or
+        // the former English wording ("compare,", 5.35em) is far outside either bound.
         const breite = m.gemessen[MASS_SCHRIFT][f.breitestesWort];
         expect(
           m.wortEm - m.rand,
           `room beside the float in em; "${f.breitestesWort}" ${breite.toFixed(3)} em`,
         ).toBeGreaterThanOrEqual(breite);
-        expect(m.wortEm - m.rand - breite, 'spare room beside the float in em').toBeLessThanOrEqual(0.4);
+        expect(m.wortEm - m.rand - breite, 'spare room beside the float in em').toBeLessThanOrEqual(0.41);
       });
 
       test(`the room the upper lines get beside the float fits "${f.breitestesWort}" in every installed fallback font`, async ({
@@ -1207,9 +1326,10 @@ for (const f of FASSUNGEN) {
     )) {
       const name =
         bewegung === 'no-preference' ? `${breite} px width` : `${breite} px width with prefers-reduced-motion: reduce`;
-      // From 64rem (1024 px) the heading stands one part per line and the sparks start at the end of its first part.
-      const ab64 = breite >= 1024;
-      test(`${ab64 ? 'the heading stands one part per line at its usual size, the frame of the sparks starts at the end of the first part and reaches the subheading, not the intro, and the text block sits as before' : 'text block and graphic sit as before'} at ${name}`, async ({
+      // From 48rem (768 px) the sparks start at the end of the first part of the heading; the heading stands one part
+      // per line at every width.
+      const neu = ab48(breite);
+      test(`the heading stands one part per line, ${neu ? 'at its usual size, the frame of the sparks starts at the end of the first part and reaches the subheading, not the intro, and the text block sits as before' : 'text block and graphic sit as before'} at ${name}`, async ({
         page,
       }) => {
         await page.emulateMedia({ reducedMotion: bewegung });
@@ -1217,7 +1337,7 @@ for (const f of FASSUNGEN) {
         expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(
           bewegung === 'reduce',
         );
-        const lage = await page.locator('.hero').evaluate((hero) => {
+        const lage = await page.locator('.hero').evaluate((hero, ab48Abfrage) => {
           const h = hero.getBoundingClientRect();
           const schraege =
             parseFloat(getComputedStyle(hero).paddingBottom) - parseFloat(getComputedStyle(hero).paddingTop);
@@ -1247,7 +1367,7 @@ for (const f of FASSUNGEN) {
           }
           const rahmen = svg.closest('.hero-funken-rahmen') ?? svg;
           return {
-            ab64: matchMedia('(min-width: 64rem)').matches,
+            ab48: matchMedia(ab48Abfrage).matches,
             viewport: window.innerWidth,
             schrift: parseFloat(getComputedStyle(h1).fontSize),
             zeilen: zeilen.sort((a, b) => a.oben - b.oben).map((z) => z.woerter),
@@ -1265,16 +1385,17 @@ for (const f of FASSUNGEN) {
             inhalt,
             ueberlauf: document.documentElement.scrollWidth - window.innerWidth,
           };
-        });
+        }, AB48);
         const text = JSON.stringify(lage);
         expect(lage.ueberlauf, 'horizontal scrolling').toBeLessThanOrEqual(0);
         // The graphic is a picture behind the text, not in the text flow (on small screens it sits beside the last word).
         expect([lage.grafik.position, lage.grafik.z, lage.grafik.float]).toEqual(['absolute', '-1', 'none']);
         expect(lage.grafik.box.width, text).toBeGreaterThan(0);
-        expect(lage.ab64, 'layout from 64rem').toBe(ab64);
-        if (ab64) {
-          // One part per line, at the size of the heading as before (clamp(2.4rem, 1.2rem + 5.5vw, 5.25rem)).
-          expect(lage.zeilen, `lines of the heading; ${text}`).toEqual(f.teile);
+        expect(lage.ab48, 'layout from 48rem').toBe(neu);
+        // One part per line at every width.
+        expect(lage.zeilen, `lines of the heading; ${text}`).toEqual(f.teile);
+        if (neu) {
+          // At the size of the heading as before (clamp(2.4rem, 1.2rem + 5.5vw, 5.25rem)).
           const rem = 16;
           const soll = Math.min(Math.max(2.4 * rem, 1.2 * rem + 0.055 * lage.viewport), 5.25 * rem);
           expect(lage.schrift, `font size of the heading; ${text}`).toBeCloseTo(soll, 1);

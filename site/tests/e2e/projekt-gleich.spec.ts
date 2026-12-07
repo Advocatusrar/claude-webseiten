@@ -13,7 +13,15 @@
 // that height, with the motion preference of the projects (none set: no-preference). In the project those specs run in
 // (SCHMAL_GROSS).
 import { expect, test, type Browser, type BrowserContext, type ElementHandle, type Page } from '@playwright/test';
-import { ALLE_BREITEN, DESKTOP, DESKTOP_SCHRIFT, FARBEN_STILL, GROSS_BREITEN, MOBIL_KURZ } from './hero-breiten';
+import {
+  ALLE_BREITEN,
+  DESKTOP,
+  DESKTOP_SCHRIFT,
+  FARBEN_STILL,
+  GROSS_BREITEN,
+  KLEIN_BREITEN,
+  MOBIL_KURZ,
+} from './hero-breiten';
 import { aufHeroText, aufUeberschrift, RUECKFALL, schriftenDesTexts, WORTLAUT_SCHRIFTEN } from './hero-funken';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
@@ -44,6 +52,7 @@ import {
   TABELLEN,
   VERDOPPELUNGEN,
   VERGROESSERUNGEN,
+  VERKLEINERUNGEN,
   type Messfall,
   type Vergroesserung,
 } from './schriftgroesse';
@@ -76,6 +85,30 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
       const FARBE = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?:[^()]|\([^()]*\))*\)|#[\da-f]{3,8}\b/gi;
       const wurzeln = [...document.querySelectorAll(wurzel)];
       if (wurzeln.length === 0) throw new Error(`nothing matches ${wurzel}`);
+      // Every image that can move or resize what is compared (inside it or before it in the document) loaded with the
+      // source chosen for this viewport, lazy ones too (made eager). A lazy image near the distance from which Chromium
+      // loads it (which depends on the connection it estimates) was loaded on one side and not on the other under load:
+      // the photo of /en/ at 320 px, 2094 px down, is 0.19 px taller once loaded (the proportions of its file, not quite
+      // those of its width and height), and the page heights were 0.21 px apart. Waited for by the load (or error) of each
+      // image that is not complete, until none is left.
+      const bilder = () =>
+        [...document.images].filter((img) =>
+          wurzeln.some((w) => w.contains(img) || img.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING),
+        );
+      for (const img of bilder()) img.loading = 'eager';
+      for (let offen = bilder().filter((img) => !img.complete); offen.length > 0;) {
+        await Promise.all(
+          offen.map(
+            (img) =>
+              new Promise((fertig) => {
+                img.addEventListener('load', fertig, { once: true });
+                img.addEventListener('error', fertig, { once: true });
+              }),
+          ),
+        );
+        await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+        offen = bilder().filter((img) => !img.complete);
+      }
       const elemente = wurzeln.flatMap((root) => [root, ...root.querySelectorAll('*')]);
       const namen = elemente.map((el, i) => `${i} ${el.localName}.${el.getAttribute('class') ?? ''}`);
       // Boxes in the document, not in the viewport: an action such as a key press scrolls its element into view,
@@ -312,10 +345,12 @@ async function erzwingen(page: Page, art: Erzwungen, schrift: string): Promise<v
  * font is installed if they are all faces of it, such as "DejaVu Sans (DejaVuSans-Bold)". The hero tests skip where
  * the text they force the font on is drawn in another one. The probe is set with an inline !important style, so no
  * style of the page reaches it: a style that kept one side from the font would show in the comparison, not hide
- * behind a skip.
+ * behind a skip. The fonts are read once the probe is laid out and painted: read right after it was added, the first
+ * probe of a font in a page reported no font at all, so the font counted as not installed (DejaVu Sans with a browser
+ * font size of 14 and 15 px at 672 and 720 px, every time; with 12 px at 576 px not).
  */
 async function installiert(page: Page, schrift: string): Promise<{ ja: boolean; namen: string[] }> {
-  await page.evaluate((schrift) => {
+  await page.evaluate(async (schrift) => {
     const probe = document.createElement('span');
     probe.id = 'schriftprobe';
     const hero = document.querySelector('.hero-inhalt');
@@ -324,6 +359,9 @@ async function installiert(page: Page, schrift: string): Promise<{ ja: boolean; 
     probe.style.cssText = 'position: absolute; top: 0; left: 0; visibility: hidden';
     probe.style.setProperty('font-family', `'${schrift}'`, 'important');
     document.body.append(probe);
+    await document.fonts.ready;
+    document.body.getBoundingClientRect();
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
   }, schrift);
   try {
     const namen = await schriftenDesTexts(page, ['#schriftprobe']);
@@ -353,6 +391,31 @@ for (const f of FASSUNGEN) {
               '.hero',
             );
           });
+        }
+
+        // Smaller type on wide screens, with the widest fallback font forced on all text of the hero, where
+        // hero-klein-de.spec.ts checks it (KLEIN_BREITEN: both start pages, moving). Not skipped where the font is not
+        // installed: that spec still compares the sparks there, in the font both sides fall back to.
+        if (bewegung === 'no-preference') {
+          for (const v of VERKLEINERUNGEN.filter((v) => KLEIN_BREITEN[f.sprache][v.name])) {
+            test(`with ${v.name} and ${BREITE_SCHRIFT} forced ${AUF_HERO_TEXT.wo} (${bewegung})`, async ({
+              browser,
+              baseURL,
+            }) => {
+              await vergleichen(
+                browser,
+                baseURL,
+                {
+                  pfad: f.pfad,
+                  bewegung,
+                  breiten: KLEIN_BREITEN[f.sprache][v.name],
+                  groesser: v,
+                  nachLaden: (page) => erzwingen(page, AUF_HERO_TEXT, BREITE_SCHRIFT),
+                },
+                '.hero',
+              );
+            });
+          }
         }
 
         test(`with forced colours (${bewegung})`, async ({ browser, baseURL }) => {

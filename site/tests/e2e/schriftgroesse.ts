@@ -21,19 +21,28 @@ export type Vergroesserung = {
   nachLaden?: (page: Page) => Promise<void>;
 };
 
+/**
+ * The browser setting for the font size (DevTools protocol), set before the page is loaded: the root font size, and
+ * what rem means in media queries. Named "browser font size <px> px" and the addition, if any; ab48 in hero-funken.ts
+ * reads the name.
+ */
+export function browserSchrift(wurzel: number, zusatz = ''): Vergroesserung {
+  return {
+    name: `browser font size ${wurzel} px${zusatz}`,
+    wurzel,
+    einstellen: async (page) => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Page.enable');
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: wurzel } });
+    },
+  };
+}
+
 /** Root font size in px with either of the two. */
 export const GROSSE_WURZEL = 24;
 
 export const VERGROESSERUNGEN: Vergroesserung[] = [
-  {
-    name: 'browser font size 24 px',
-    wurzel: GROSSE_WURZEL,
-    einstellen: async (page) => {
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Page.enable');
-      await cdp.send('Page.setFontSizes', { fontSizes: { standard: GROSSE_WURZEL } });
-    },
-  },
+  browserSchrift(GROSSE_WURZEL),
   {
     name: 'root font size 150 %',
     wurzel: GROSSE_WURZEL,
@@ -58,15 +67,7 @@ export const DOPPELTE_WURZEL = 32;
 
 /** The same two ways at twice the normal size. */
 export const VERDOPPELUNGEN: Vergroesserung[] = [
-  {
-    name: 'browser font size 32 px (200 % text zoom)',
-    wurzel: DOPPELTE_WURZEL,
-    einstellen: async (page) => {
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Page.enable');
-      await cdp.send('Page.setFontSizes', { fontSizes: { standard: DOPPELTE_WURZEL } });
-    },
-  },
+  browserSchrift(DOPPELTE_WURZEL, ' (200 % text zoom)'),
   {
     name: 'root font size 200 %',
     wurzel: DOPPELTE_WURZEL,
@@ -76,6 +77,13 @@ export const VERDOPPELUNGEN: Vergroesserung[] = [
     },
   },
 ];
+
+/**
+ * Smaller type: a browser font size below the default (12, 14 and 15 px). It changes what rem means in media queries
+ * too, so 48rem is 576, 672 and 720 px, and the heading of the start page is smaller there than anywhere from 48rem at
+ * the default size (hero-klein-de.spec.ts).
+ */
+export const VERKLEINERUNGEN: Vergroesserung[] = [12, 14, 15].map((wurzel) => browserSchrift(wurzel));
 
 /** Height of the viewport in the specs for larger type on narrow screens: they set it with the width. */
 export const HOEHE = 800;

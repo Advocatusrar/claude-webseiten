@@ -13,6 +13,10 @@ import { ORGANISATION } from '../lib/jsonld';
 const artikel = await alleArtikel();
 const sicherheit = artikel.find((a) => a.id === 'feuer-machen-regeln-sicherheit');
 const neueste = artikel.slice(0, 5);
+// The hero buttons lead to these two articles by their slug. If one is missing or a draft, the link
+// has no target and the site check after the build (scripts/check-site.mjs, internal links) fails.
+// No lookup here, so the page also renders with other article collections (unit tests).
+const HERO_ARTIKEL = { benutzen: 'feuerstahl-benutzen', strikerWahl: 'striker-worauf-achten' } as const;
 const themen: Thema[] = ['feuerstahl', 'striker', 'verbindung'];
 
 const description =
@@ -50,46 +54,17 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
           Ich teste Feuerstahl, Striker und ihre Verbindung selbst und trenne Herstellerangaben von eigenen Messwerten.
         </p>
         <p class="hero-knoepfe">
-          <a class="knopf" href={url(pfade.vergleichstest)}>
-            Zum Vergleichstest
+          <a class="knopf" href={url(pfade.artikel(HERO_ARTIKEL.benutzen))}>
+            Feuerstahl richtig benutzen
           </a>
-          <a class="knopf knopf-zweit" href={url(pfade.blog)}>
-            Alle Artikel
+          <a class="knopf knopf-zweit" href={url(pfade.artikel(HERO_ARTIKEL.strikerWahl))}>
+            Den passenden Striker finden
           </a>
         </p>
       </div>
     </section>
 
     <div class="container">
-      <section class="abschnitt einblenden" aria-labelledby="erwartung">
-        <h2 id="erwartung">Was dich hier erwartet</h2>
-        <div class="raster">
-          <div class="karte">
-            <h3>Was du hier findest</h3>
-            <ul>
-              <li>Grundlagenartikel mit Quellen und Stand-Datum</li>
-              <li>einen Vergleichstest, in dem ich selbst messe</li>
-              <li>zwei Rechner: Lebensdauer eines Stabs und Stabgröße nach Alter</li>
-            </ul>
-          </div>
-          <div class="karte">
-            <h3>Was du hier nicht findest</h3>
-            <ul>
-              <li>Werbung, Affiliate-Links oder bezahlte Platzierungen</li>
-              <li>Tracker oder Cookies</li>
-              <li>erfundene Testergebnisse: Was ich nicht gemessen habe, steht nicht als Messwert da</li>
-            </ul>
-          </div>
-        </div>
-        <Foto
-          bild={modelleUebersicht}
-          alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
-          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
-          breiten={[480, 800, 1200, 1600, 2000]}
-          class="seitenbild"
-        />
-      </section>
-
       <aside class="box box-hinweis einblenden" aria-labelledby="sicherheit-zuerst">
         <h2 id="sicherheit-zuerst" class="box-titel">
           Sicherheit zuerst
@@ -104,25 +79,6 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
           </p>
         )}
       </aside>
-
-      <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
-        <h2 id="zielgruppen">Einstieg nach Zielgruppe</h2>
-        <ul class="raster raster-3">
-          {ZIELGRUPPEN_IDS.map((z) => (
-            <li>
-              <div class="karte">
-                <h3>
-                  <a class="karte-link" href={url(pfade.zielgruppe(z))}>
-                    {ZIELGRUPPEN[z].name}
-                  </a>
-                </h3>
-                <p>{ZIELGRUPPEN[z].text}</p>
-                <p class="klein zahl">{anzahlText(fuerZielgruppe(artikel, z).length)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section class="abschnitt einblenden" aria-labelledby="themen">
         <h2 id="themen">Themen</h2>
@@ -148,6 +104,13 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
             );
           })}
         </div>
+        <Foto
+          bild={modelleUebersicht}
+          alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
+          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
+          breiten={[480, 800, 1200, 1600, 2000]}
+          class="seitenbild"
+        />
       </section>
 
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
@@ -176,6 +139,25 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
         ) : (
           <p>Die ersten Artikel sind in Arbeit. Schau bald wieder vorbei.</p>
         )}
+      </section>
+
+      <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
+        <h2 id="zielgruppen">Einstieg nach Zielgruppe</h2>
+        <ul class="raster raster-3">
+          {ZIELGRUPPEN_IDS.map((z) => (
+            <li>
+              <div class="karte">
+                <h3>
+                  <a class="karte-link" href={url(pfade.zielgruppe(z))}>
+                    {ZIELGRUPPEN[z].name}
+                  </a>
+                </h3>
+                <p>{ZIELGRUPPEN[z].text}</p>
+                <p class="klein zahl">{anzahlText(fuerZielgruppe(artikel, z).length)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   </div>

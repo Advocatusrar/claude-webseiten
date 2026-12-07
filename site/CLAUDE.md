@@ -292,6 +292,6 @@ Badge und vorläufigen Satz. Ohne das Feld gilt: Annahme-Gruppe, Annahme-Beschri
 Zurzeit gibt es **keine Werbung und keine Affiliate-Links**. Das ändert sich nur nach
 ausdrücklicher Entscheidung des Betreibers. Dann wird jede Werbung und jeder
 Affiliate-Link klar als „Werbung“ / „Anzeige“ gekennzeichnet (§ 6 DDG), und die
-Aussagen „Keine Werbung“ auf der Website (Fußzeile, Basecamp, Vergleichstest,
-Kontakt, llms.txt) werden angepasst. Agenten fügen von sich aus nie Werbung,
-Affiliate-Links oder Sponsoring-Hinweise ein.
+Aussagen „Keine Werbung“ auf der Website (Fußzeile, Meta-Beschreibung der Startseite
+DE/EN, Vergleichstest, Kontakt, llms.txt) werden angepasst. Agenten fügen von sich aus
+nie Werbung, Affiliate-Links oder Sponsoring-Hinweise ein.
