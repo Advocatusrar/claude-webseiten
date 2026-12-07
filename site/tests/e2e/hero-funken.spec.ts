@@ -1,24 +1,25 @@
 // Sparks in the start page hero. They are decoration: hidden from assistive technology and never in the way of a
 // click on the hero buttons, and only transform and opacity are animated.
 // The hero holds, top to bottom: the heading, the subheading (.hero-unter), the intro (.hero-lead) and the buttons.
-// Wide screens (above 40rem = 640 px): 36 sparks whose source sits at the horizontal centre of the hero; with
-// prefers-reduced-motion: reduce they are a still picture. Moving or still, no visible spark crosses a text line of the
-// heading, of the subheading or of the intro, or a button, and none is cut off by the edge of the hero; this holds
-// from just above 40rem to 1920 px (both sides of each switch of the spark placement, 37.5em and 56em of hero width),
-// with larger type (moving and still), and with each fallback font forced on all text of the hero. As before,
+// Wide screens (above 40rem = 640 px) below 48rem (768 px): 36 sparks whose source sits at the horizontal centre of the
+// hero, the buttons one below the other; with prefers-reduced-motion: reduce they are a still picture. Moving or still,
+// no visible spark crosses a text line of the heading, of the subheading or of the intro, or a button, and none is cut
+// off by the edge of the hero; this holds from just above 40rem to just below 48rem (767 px), with larger type (moving
+// and still), and with each fallback font forced on all text of the hero. As before,
 // the visible sparks sit beside or behind the text block (some of them at the height of the text, above the bottom of
 // the buttons), not only below it, at every wide width checked, and the flying ones also with larger type. Where no
 // spark is shown (forced colours, small screens), the hero keeps no room for them below the buttons.
-// From 64rem (global.css, "Wide screens from 64rem") the heading stands one part per line and the sparks start at
+// From 48rem (global.css, "Wide screens from 48rem", up to 1920 px checked) the heading stands one part per line, the
+// buttons stand side by side, and the sparks start at
 // the end of its first part (.hero-funken-quelle, "Feuerstahl", "Ferro rods:") instead: moving, every spark shows up
 // there, rises, and falls in a wide arc to the lower right, ending right of and below its start and the farthest well
 // past the right end of the heading; moving or still, no visible spark leaves its frame (.hero-funken-rahmen, which
 // starts at the end of the first part), crosses a line of the heading below the first, the subheading, the intro or a
 // button, or is cut off by the hero, also with larger type and each fallback font (bogenPruefen in hero-funken.ts).
-// From 64rem there are 72 sparks (b37 to b72 only there); the 16 deep ones (b57 to b72), which may fall to the height
+// From 48rem there are 72 sparks (b37 to b72 only there); the 16 deep ones (b57 to b72), which may fall to the height
 // of the subheading right of its text, are shown only where the frame is at least 9.2em wide (so 56 or 72 are seen,
 // moving or still). They come in two bursts per 8 s cycle and fly 4 s or 5.3 s.
-// Below 64rem everything stays as described above.
+// Below 48rem everything stays as described above.
 // Mobile widths (320 px up to 40rem): 24 sparks start at the end of the last word of the heading ("verbessern") and fan
 // out to the upper right over the free room beside the lines above it, up to the height of its first line (above the
 // middle of it); hero-funken-faecher.spec.ts checks where they start, how wide they fan out and how long they fly.
@@ -34,9 +35,8 @@
 // the operator of 1.12.2026, variant A); then no word is cut off, the heading does not overflow, and the graphic stays
 // behind the visible text.
 // No sparks are shown below 320 px, nor on mobile widths with prefers-reduced-motion: reduce.
-// The English start page (/en/) has the same hero and sparks, with a button for each target of the German buttons that
-// exists in English (SEITEN in src/lib/sprache.ts, see hero-knoepfe.ts; englischeKnoepfe in hero-funken.ts checks
-// them). There the same holds on mobile widths, with larger type and with each fallback font, moving and on the
+// The English start page (/en/) has the same hero and sparks, with a button for each German article of the hero buttons
+// that has a published English translation (see hero-knoepfe.ts; englischeKnoepfe in hero-funken.ts checks them). There the same holds on mobile widths, with larger type and with each fallback font, moving and on the
 // pixels; on wide screens the English hero keeps the room below its text for the sparks (global.css), so moving or
 // still no visible spark crosses its text or a button and none is cut off, also with larger type and each fallback
 // font; and where no spark is shown, the hero keeps no room for them below its buttons.
@@ -47,9 +47,10 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { ANZAHL, BREITEN, DESKTOP, DESKTOP_FLUG, FARBEN_STILL, MOBIL, MOBIL_KURZ, ZU_SCHMAL } from './hero-breiten';
 import {
-  ab64,
+  AB48,
+  ab48,
   bogenPruefen,
-  FUNKEN_AB64,
+  FUNKEN_AB48,
   FUNKEN_TIEF,
   sollFunkenAufSeite,
   TIEF,
@@ -158,9 +159,9 @@ test.describe('Hero sparks with prefers-reduced-motion: reduce', () => {
 
     test(`shows all its sparks as a still picture at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
       await startseite(page, 'reduce', breite);
-      // 36 below 64rem; from 64rem all 72 are rendered, of which 56 are shown where the frame is narrower than 9.2em.
+      // 36 below 48rem; from 48rem all 72 are rendered, of which 56 are shown where the frame is narrower than 9.2em.
       const soll = await sollFunkenAufSeite(page);
-      await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(ab64(breite) ? FUNKEN_AB64 : 36);
+      await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(ab48(breite) ? FUNKEN_AB48 : 36);
       expect(await gezeigteFunken(page), soll.grund).toHaveLength(soll.anzahl);
     });
   }
@@ -326,11 +327,11 @@ async function quelleInDerMitte(page: Page) {
 }
 
 /**
- * From 64rem the sparks start at the end of the first part of the heading (.hero-funken-quelle): at the start of an
+ * From 48rem the sparks start at the end of the first part of the heading (.hero-funken-quelle): at the start of an
  * iteration every head sits within 0.3em (of the heading) of its right end, at the height of its line.
  */
 async function quelleAmErstenTeil(page: Page) {
-  const lage = await page.locator(GRAFIK).evaluate((svg) => {
+  const lage = await page.locator(GRAFIK).evaluate((svg, ab48Abfrage) => {
     const h1 = svg.closest('h1');
     const quelle = h1?.querySelector('.hero-funken-quelle')?.getBoundingClientRect();
     if (!h1 || !quelle) throw new Error('no first part (.hero-funken-quelle) in the heading');
@@ -351,14 +352,14 @@ async function quelleAmErstenTeil(page: Page) {
         return { name: f.getAttribute('class') ?? '', x: m.e, y: m.f };
       });
     return {
-      ab64: matchMedia('(min-width: 64rem)').matches,
+      ab48: matchMedia(ab48Abfrage).matches,
       em: parseFloat(getComputedStyle(h1).fontSize),
       quelle: { links: quelle.left, oben: quelle.top, rechts: quelle.right, unten: quelle.bottom },
       starts,
     };
-  });
-  expect(lage.ab64, 'layout from 64rem').toBe(true);
-  expect(lage.starts).toHaveLength(FUNKEN_AB64);
+  }, AB48);
+  expect(lage.ab48, 'layout from 48rem').toBe(true);
+  expect(lage.starts).toHaveLength(FUNKEN_AB48);
   const fern = lage.starts
     .filter(
       (p) => Math.abs(p.x - lage.quelle.rechts) > 0.3 * lage.em || p.y < lage.quelle.oben || p.y > lage.quelle.unten,
@@ -369,7 +370,7 @@ async function quelleAmErstenTeil(page: Page) {
 
 test.describe('Hero sparks on wide screens', DE_PROJEKT, () => {
   for (const breite of DESKTOP) {
-    if (ab64(breite)) {
+    if (ab48(breite)) {
       test(`the sparks start at the end of the first part of the heading at ${breite} px width`, async ({ page }) => {
         await startseite(page, 'no-preference', breite);
         await quelleAmErstenTeil(page);
@@ -382,7 +383,7 @@ test.describe('Hero sparks on wide screens', DE_PROJEKT, () => {
     }
   }
 
-  // From 64rem the 16 deep sparks (b57 to b72) are shown only where the frame is at least 9.2em wide (em of the
+  // From 48rem the 16 deep sparks (b57 to b72) are shown only where the frame is at least 9.2em wide (em of the
   // heading). In DejaVu Sans that edge lies near 1357 px on the German page: just below it 56 sparks, just above it 72.
   // The control checks that the two widths really lie on either side, so the count is tested on both.
   for (const [breite, tief] of [
@@ -402,7 +403,7 @@ test.describe('Hero sparks on wide screens', DE_PROJEKT, () => {
       const gezeigt = await gezeigteFunken(page);
       const tiefe = gezeigt.filter((n) => TIEF.test(n));
       expect(gezeigt, `frame ${lage.breiteEm.toFixed(3)}em`).toHaveLength(
-        tief ? FUNKEN_AB64 : FUNKEN_AB64 - FUNKEN_TIEF,
+        tief ? FUNKEN_AB48 : FUNKEN_AB48 - FUNKEN_TIEF,
       );
       expect(tiefe, `deep sparks shown`).toHaveLength(tief ? FUNKEN_TIEF : 0);
     });
@@ -433,7 +434,7 @@ test.describe('Hero sparks on wide screens', DE_PROJEKT, () => {
           return { name: f.getAttribute('class') ?? '', animationen };
         }),
     );
-    expect(zeiten).toHaveLength(FUNKEN_AB64);
+    expect(zeiten).toHaveLength(FUNKEN_AB48);
     const fehler: string[] = [];
     const flug: number[] = [];
     const start: number[] = [];
@@ -455,8 +456,8 @@ test.describe('Hero sparks on wide screens', DE_PROJEKT, () => {
     }
     expect(fehler).toEqual([]);
     const kurz = flug.filter((ms) => ms < 4650).length;
-    expect(kurz, 'sparks flying 4 s').toBeGreaterThanOrEqual(FUNKEN_AB64 / 3);
-    expect(flug.length - kurz, 'sparks flying 5.3 s').toBeGreaterThanOrEqual(FUNKEN_AB64 / 3);
+    expect(kurz, 'sparks flying 4 s').toBeGreaterThanOrEqual(FUNKEN_AB48 / 3);
+    expect(flug.length - kurz, 'sparks flying 5.3 s').toBeGreaterThanOrEqual(FUNKEN_AB48 / 3);
 
     // Groups of launch times on the circle of the cycle: split wherever two neighbours are more than 1 s apart.
     const sortiert = [...start].sort((a, b) => a - b);
@@ -479,7 +480,7 @@ test.describe('Hero sparks on wide screens', DE_PROJEKT, () => {
     for (const s of schuebe) {
       expect(s.spanne, `burst from ${s.erster.toFixed(0)} ms within 0.45 s; ${text}`).toBeLessThanOrEqual(455);
       expect(s.n, `sparks in the burst from ${s.erster.toFixed(0)} ms; ${text}`).toBeGreaterThanOrEqual(
-        FUNKEN_AB64 / 3,
+        FUNKEN_AB48 / 3,
       );
     }
     const abstand = (schuebe[1].erster - schuebe[0].erster + 8000) % 8000;
@@ -644,23 +645,23 @@ test.describe('Hero sparks on mobile widths with each fallback font forced on th
 // One flight per width and motion preference, measured once, and every check on it as its own soft expectation.
 test.describe('Hero sparks on wide screens, every spark stepped through its whole flight', DE_PROJEKT, () => {
   for (const bewegung of ['no-preference', 'reduce'] as const) {
-    for (const breite of DESKTOP_FLUG.filter((b) => ab64(b))) {
+    for (const breite of DESKTOP_FLUG.filter((b) => ab48(b))) {
       test(`the visible sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, cross no line of the heading below the first, the subheading, the intro or a button, and none is cut off, at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
         await startseite(page, bewegung, breite);
         const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(true);
+        expect(flug.ab48, `${breite} px: layout from 48rem`).toBe(true);
         bogenPruefen(flug, `${breite} px (${bewegung}); `);
       });
     }
-    for (const breite of DESKTOP_FLUG.filter((b) => !ab64(b))) {
+    for (const breite of DESKTOP_FLUG.filter((b) => !ab48(b))) {
       test(`the visible sparks sit beside or behind the text block, as before, cross no text line of the heading, the subheading or the intro, and no button, and none is cut off by the edge of the hero or of the graphic, at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
         await startseite(page, bewegung, breite);
         const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        expect(flug.ab64, `${breite} px: below 64rem`).toBe(false);
+        expect(flug.ab48, `${breite} px: below 48rem`).toBe(false);
         const vorsatz = `${breite} px (${bewegung})`;
         // Acceptance A9: the graphic sits beside or behind the text block as before. On origin/main the visible sparks
         // reached from below the buttons up to the heading (at 1280 px from 167 to 679 px, buttons ending at 635 px;
@@ -795,7 +796,7 @@ test.describe('English start page: hero sparks as on the German one', EN_PROJEKT
       expect(await gezeigteFunken(page), soll.grund).toHaveLength(soll.anzahl);
     });
 
-    if (ab64(breite)) {
+    if (ab48(breite)) {
       test(`the sparks start at the end of the first part of the heading at ${breite} px width`, async ({ page }) => {
         await englisch(page, 'no-preference', breite);
         await quelleAmErstenTeil(page);
@@ -883,13 +884,13 @@ test.describe(
   () => {
     for (const bewegung of ['no-preference', 'reduce'] as const) {
       for (const breite of DESKTOP_FLUG) {
-        test(`${ab64(breite) ? `the sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, and ` : ''}no visible spark crosses text or a button or is cut off at ${breite} px width (${bewegung})`, async ({
+        test(`${ab48(breite) ? `the sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, and ` : ''}no visible spark crosses text or a button or is cut off at ${breite} px width (${bewegung})`, async ({
           page,
         }, info) => {
           await englisch(page, bewegung, breite);
           await englischeKnoepfe(page);
           const flug = await fliegen(page, ZIELE_DESKTOP, info);
-          expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(ab64(breite));
+          expect(flug.ab48, `${breite} px: layout from 48rem`).toBe(ab48(breite));
           breitMitKnopf(flug, `${breite} px (${bewegung}); `);
         });
       }

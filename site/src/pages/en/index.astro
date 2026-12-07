@@ -1,7 +1,7 @@
 ---
 // English start page (/en/), translation of src/pages/index.astro after docs/glossar.md.
 // Links go only to pages that exist in English (src/lib/sprache.ts). Until a page is translated,
-// the hero buttons to it are left out, and other links to it show "(coming soon)" (Verweis).
+// the hero button to it is left out, and other links to it show "(coming soon)" (Verweis).
 // The article lists use the published English articles (collection blog-en); without any, they show
 // their empty state, as the German page does without articles.
 import Base from '../../layouts/Base.astro';
@@ -14,13 +14,14 @@ import { SITE_EN } from '../../site';
 import { alleArtikelEn, fuerZielgruppe, mitThema } from '../../lib/blog';
 import { artikelpaare } from '../../lib/artikelpaare';
 import { THEMEN_EN, ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS, type Thema } from '../../lib/labels';
-import { seitenPfad } from '../../lib/sprache';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { organisation } from '../../lib/jsonld';
 
 const artikel = await alleArtikelEn();
+const paare = await artikelpaare();
+const englisch = (originalId: string) => paare.find((p) => p.de.id === originalId)?.en;
 // The safety article is the English translation of the German one the German start page shows.
-const sicherheit = (await artikelpaare()).find((p) => p.de.id === 'feuer-machen-regeln-sicherheit')?.en;
+const sicherheit = englisch('feuer-machen-regeln-sicherheit');
 const neueste = artikel.slice(0, 5);
 const themen: Thema[] = ['feuerstahl', 'striker', 'verbindung'];
 const anzahlText = (n: number) => (n === 0 ? 'No articles yet' : n === 1 ? '1 article' : `${n} articles`);
@@ -38,11 +39,16 @@ const jsonLd = {
   publisher: organisation('en'),
 };
 
-// Hero buttons only for pages that exist in English.
+// Hero buttons lead to the English translations of two German articles. A button whose article has
+// no published translation is left out (as the buttons to untranslated pages were before), so no
+// German page is linked; the browser tests check the buttons against the published translations.
+// The first button shown is always the primary one, the second the secondary one, whichever of them remain.
 const knoepfe = [
-  { pfad: seitenPfad('vergleichstest', 'en'), text: 'See the comparison', klasse: 'knopf' },
-  { pfad: seitenPfad('blog', 'en'), text: 'All articles', klasse: 'knopf knopf-zweit' },
-].filter((k): k is { pfad: string; text: string; klasse: string } => k.pfad !== undefined);
+  { en: englisch('feuerstahl-benutzen'), text: 'Using a ferro rod properly' },
+  { en: englisch('striker-worauf-achten'), text: 'Find the right striker' },
+]
+  .flatMap(({ en, text }) => (en ? [{ id: en.id, text }] : []))
+  .map((k, i) => ({ ...k, klasse: i === 0 ? 'knopf' : 'knopf knopf-zweit' }));
 ---
 
 <Base title={`${SITE_EN.name} | ${SITE_EN.claim}`} description={description} jsonLd={jsonLd}>
@@ -67,7 +73,7 @@ const knoepfe = [
         {knoepfe.length > 0 && (
           <p class="hero-knoepfe">
             {knoepfe.map((k) => (
-              <a class={k.klasse} href={url(k.pfad)}>
+              <a class={k.klasse} href={url(pfadeEn.artikel(k.id))}>
                 {k.text}
               </a>
             ))}
@@ -77,35 +83,6 @@ const knoepfe = [
     </section>
 
     <div class="container">
-      <section class="abschnitt einblenden" aria-labelledby="erwartung">
-        <h2 id="erwartung">What to expect here</h2>
-        <div class="raster">
-          <div class="karte">
-            <h3>What you will find here</h3>
-            <ul>
-              <li>background articles with sources and a last-checked date</li>
-              <li>a comparison in which I take the measurements myself</li>
-              <li>two calculators: rod life and rod size by age</li>
-            </ul>
-          </div>
-          <div class="karte">
-            <h3>What you will not find here</h3>
-            <ul>
-              <li>advertising, affiliate links or paid placements</li>
-              <li>trackers or cookies</li>
-              <li>made-up test results: anything I have not measured is not shown as a measurement</li>
-            </ul>
-          </div>
-        </div>
-        <Foto
-          bild={modelleUebersicht}
-          alt="More than twenty ferro rods and strikers lie side by side on a weathered wooden board, with firewood and leaves beneath it."
-          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
-          breiten={[480, 800, 1200, 1600, 2000]}
-          class="seitenbild"
-        />
-      </section>
-
       <aside class="box box-hinweis einblenden" aria-labelledby="sicherheit-zuerst">
         <h2 id="sicherheit-zuerst" class="box-titel">
           Safety first
@@ -120,29 +97,6 @@ const knoepfe = [
           </p>
         )}
       </aside>
-
-      <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
-        <h2 id="zielgruppen">Start by audience</h2>
-        <ul class="raster raster-3">
-          {ZIELGRUPPEN_IDS.map((z) => (
-            <li>
-              <div class="karte">
-                <h3>
-                  {fuerZielgruppe(artikel, z).length > 0 ? (
-                    <a class="karte-link" href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id))}>
-                      {ZIELGRUPPEN_EN[z].name}
-                    </a>
-                  ) : (
-                    ZIELGRUPPEN_EN[z].name
-                  )}
-                </h3>
-                <p>{ZIELGRUPPEN_EN[z].text}</p>
-                <p class="klein zahl">{anzahlText(fuerZielgruppe(artikel, z).length)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section class="abschnitt einblenden" aria-labelledby="themen">
         <h2 id="themen">Topics</h2>
@@ -168,6 +122,13 @@ const knoepfe = [
             );
           })}
         </div>
+        <Foto
+          bild={modelleUebersicht}
+          alt="More than twenty ferro rods and strikers lie side by side on a weathered wooden board, with firewood and leaves beneath it."
+          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
+          breiten={[480, 800, 1200, 1600, 2000]}
+          class="seitenbild"
+        />
       </section>
 
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
@@ -194,6 +155,29 @@ const knoepfe = [
         ) : (
           <p>The first articles are in the works. Check back soon.</p>
         )}
+      </section>
+
+      <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
+        <h2 id="zielgruppen">Start by audience</h2>
+        <ul class="raster raster-3">
+          {ZIELGRUPPEN_IDS.map((z) => (
+            <li>
+              <div class="karte">
+                <h3>
+                  {fuerZielgruppe(artikel, z).length > 0 ? (
+                    <a class="karte-link" href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id))}>
+                      {ZIELGRUPPEN_EN[z].name}
+                    </a>
+                  ) : (
+                    ZIELGRUPPEN_EN[z].name
+                  )}
+                </h3>
+                <p>{ZIELGRUPPEN_EN[z].text}</p>
+                <p class="klein zahl">{anzahlText(fuerZielgruppe(artikel, z).length)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   </div>

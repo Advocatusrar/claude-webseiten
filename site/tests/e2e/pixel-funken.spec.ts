@@ -3,12 +3,12 @@
 // projects. It has its own file, sorted after nav-schriftgroesse.spec.ts, because of the shards: Playwright splits the browser tests into the four shards of the CI by their number, not their duration, and in
 // the order of the files (docs/ci-cd.md); where these long checks sit decides how long each shard runs. Before moving
 // or renaming tests, estimate the shards again (playwright.config.ts says how).
-// From 64rem the sparks start at the end of the first part of the heading, behind it, where their frame begins
+// From 48rem the sparks start at the end of the first part of the heading, behind it, where their frame begins
 // (hero-funken.spec.ts): on the words of that part only what lies left of the frame is checked; every other word and
-// the buttons are checked whole, as below 64rem.
+// the buttons are checked whole, as below 48rem.
 import { expect, test } from '@playwright/test';
 import { DESKTOP_FLUG, MOBIL } from './hero-breiten';
-import { EN, GRAFIK, startseite } from './hero-funken';
+import { AB48, EN, GRAFIK, startseite } from './hero-funken';
 import { heroKnoepfe } from './hero-knoepfe';
 
 /** Screenshot rounds per width, a little apart, so that the sparks are caught at different points of their flight. */
@@ -24,12 +24,12 @@ const HOEHE = 1000;
 
 /**
  * Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero: two on
- * the German one; on the English one a button for each of their targets that exists in English (SEITEN,
- * hero-knoepfe.ts).
+ * the German one; on the English one a button for each of their articles that has a published English translation
+ * (hero-knoepfe.ts).
  */
 const GEMALT = [
-  { titel: '', pfad: '', knoepfe: async () => 2 },
-  { titel: 'English start page: ', pfad: EN, knoepfe: async () => (await heroKnoepfe('en')).da.length },
+  { titel: '', pfad: '', knoepfe: () => 2 },
+  { titel: 'English start page: ', pfad: EN, knoepfe: () => heroKnoepfe('en').da.length },
 ];
 
 for (const seite of GEMALT) {
@@ -45,7 +45,7 @@ for (const seite of GEMALT) {
         // keep flying.
         await page.setViewportSize({ width: breite, height: HOEHE });
         await startseite(page, 'no-preference', breite, undefined, undefined, seite.pfad);
-        const lage = await page.locator(GRAFIK).evaluate((svg) => {
+        const lage = await page.locator(GRAFIK).evaluate((svg, ab48Abfrage) => {
           const hero = svg.closest('.hero');
           const h1 = hero?.querySelector('h1');
           if (!hero || !h1) throw new Error('no hero heading');
@@ -55,11 +55,11 @@ for (const seite of GEMALT) {
           if (text.some((el) => !el)) throw new Error('hero text incomplete');
           const woerter: [number, number, number, number][] = [];
           const anzahl = { text: 0, knoepfe: knoepfe.length };
-          // From 64rem the sparks start at the end of the first part of the heading, behind it, and their frame
+          // From 48rem the sparks start at the end of the first part of the heading, behind it, and their frame
           // begins there (global.css): on that part only what lies left of the frame has to stay free.
-          const ab64 = matchMedia('(min-width: 64rem)').matches;
+          const ab48 = matchMedia(ab48Abfrage).matches;
           const rahmen = svg.closest('.hero-funken-rahmen')?.getBoundingClientRect();
-          if (ab64 && !rahmen) throw new Error('no frame of the sparks');
+          if (ab48 && !rahmen) throw new Error('no frame of the sparks');
           for (const el of text) {
             const gang = document.createTreeWalker(el!, NodeFilter.SHOW_TEXT);
             for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
@@ -67,7 +67,7 @@ for (const seite of GEMALT) {
                 const bereich = document.createRange();
                 bereich.setStart(knoten, wort.index);
                 bereich.setEnd(knoten, wort.index + wort[0].length);
-                const ersterTeil = ab64 && knoten.parentElement?.closest('.hero-funken-quelle') !== null;
+                const ersterTeil = ab48 && knoten.parentElement?.closest('.hero-funken-quelle') !== null;
                 for (const r of bereich.getClientRects()) {
                   if (r.width > 0 && r.height > 0) {
                     woerter.push([r.left, r.top, ersterTeil ? Math.min(r.right, rahmen!.left) : r.right, r.bottom]);
@@ -82,7 +82,7 @@ for (const seite of GEMALT) {
             woerter.push([r.left, r.top, r.right, r.bottom]);
           }
           const kaesten = [h1, svg, ...text, ...knoepfe].map((el) => el!.getBoundingClientRect());
-          if (ab64) kaesten.push(rahmen!);
+          if (ab48) kaesten.push(rahmen!);
           const links = Math.max(0, Math.floor(Math.min(...kaesten.map((r) => r.left))));
           const oben = Math.max(0, Math.floor(Math.min(...kaesten.map((r) => r.top))));
           const rechts = Math.min(window.innerWidth, Math.ceil(Math.max(...kaesten.map((r) => r.right))));
@@ -90,9 +90,9 @@ for (const seite of GEMALT) {
           const clip = { x: links, y: oben, width: rechts - links, height: unten - oben };
           const ganz = [...text, ...knoepfe].every((k) => k!.getBoundingClientRect().bottom <= window.innerHeight);
           return { woerter, anzahl, clip, ganz, scrollY: window.scrollY };
-        });
+        }, AB48);
         expect(lage.anzahl.text, 'words of the hero text').toBeGreaterThan(0);
-        expect(lage.anzahl.knoepfe, 'hero buttons').toBe(await seite.knoepfe());
+        expect(lage.anzahl.knoepfe, 'hero buttons').toBe(seite.knoepfe());
         expect(lage.ganz, 'the hero text fits in the viewport').toBe(true);
         expect(lage.scrollY, 'page is not scrolled').toBe(0);
 

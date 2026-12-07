@@ -10,6 +10,14 @@ export const GRAFIK = '.hero .hero-funken';
 export const FUNKEN = `${GRAFIK} .funke`;
 export const KNOEPFE = '.hero a.knopf';
 
+/**
+ * The media query of the wide layout of the start page heroes (global.css, "Wide screens from 48rem"): from there the
+ * heading stands one part per line, the sparks spray from the end of its first part and the buttons stand side by
+ * side. Below it, the sparks keep the placements of 641 px up and the buttons stand one below the other. The one place
+ * the tests name it; pass it into page.evaluate.
+ */
+export const AB48 = '(min-width: 48rem)';
+
 export type Bewegung = 'reduce' | 'no-preference';
 
 /** Larger type, see schriftgroesse.ts. */
@@ -89,16 +97,16 @@ export type Flug = {
   grafik: Kasten;
   hero: Kasten;
   /**
-   * The frame of the sparks (.hero-funken-rahmen). From 64rem the sparks may fly anywhere inside it: the graphic in it
-   * is not clipped and larger than the frame (global.css, "Wide screens from 64rem").
+   * The frame of the sparks (.hero-funken-rahmen). From 48rem the sparks may fly anywhere inside it: the graphic in it
+   * is not clipped and larger than the frame (global.css, "Wide screens from 48rem").
    */
   rahmen: Kasten;
-  /** The first part of the heading, where the sparks start from 64rem (.hero-funken-quelle), if the page has one. */
+  /** The first part of the heading, where the sparks start from 48rem (.hero-funken-quelle), if the page has one. */
   quelle: Kasten | null;
   /** Font size of the heading in px. */
   em: number;
-  /** The layout from 64rem applies (media query (min-width: 64rem)). */
-  ab64: boolean;
+  /** The layout from 48rem applies (media query AB48). */
+  ab48: boolean;
   /** The page is shown with prefers-reduced-motion: reduce. */
   still: boolean;
   /**
@@ -138,7 +146,7 @@ export type Flug = {
  */
 export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
   return page.locator(GRAFIK).evaluate(
-    (svg, [schritte, sichtbarAb, zielListe]) => {
+    (svg, [schritte, sichtbarAb, zielListe, ab48Abfrage]) => {
       type K = { links: number; oben: number; rechts: number; unten: number };
       type P = [number, number];
       const kasten = (r: DOMRect): K => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
@@ -311,7 +319,7 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
         rahmen,
         quelle,
         em: parseFloat(getComputedStyle(h1).fontSize),
-        ab64: matchMedia('(min-width: 64rem)').matches,
+        ab48: matchMedia(ab48Abfrage).matches,
         still: matchMedia('(prefers-reduced-motion: reduce)').matches,
         koepfe: [] as { name: string; erster: P; letzter: P; hoechster: number }[],
         funken: daten.length,
@@ -469,7 +477,7 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
       }
       return flug;
     },
-    [SCHRITTE, SICHTBAR_AB, ziele] as const,
+    [SCHRITTE, SICHTBAR_AB, ziele, AB48] as const,
   );
 }
 
@@ -586,16 +594,16 @@ export function englisch(page: Page, bewegung: Bewegung, breite?: number, groess
 }
 
 /**
- * Control: the English hero shows a button for each target of the German hero buttons that exists in English (SEITEN,
- * see hero-knoepfe.ts), in their order, each with its text, its class and the English path of its target, and no other
- * button. So the spark checks measure the hero with the buttons the page is meant to have.
+ * Control: the English hero shows a button for each German article of the hero buttons that has a published English
+ * translation (see hero-knoepfe.ts), in their order, each with its text, its class and the path of the translation,
+ * and no other button. So the spark checks measure the hero with the buttons the page is meant to have.
  */
 export async function englischeKnoepfe(page: Page) {
   expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(/^en(?:-|$)/);
   const start = page.url();
   expect(start.endsWith(EN), `address of the English start page: ${start}`).toBe(true);
   const basis = start.slice(0, -EN.length);
-  const { da } = await heroKnoepfe('en');
+  const { da } = heroKnoepfe('en');
   const knoepfe = await page.locator(KNOEPFE).evaluateAll((alle) =>
     alle.map((a) => ({
       text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(),
@@ -609,47 +617,47 @@ export async function englischeKnoepfe(page: Page) {
 }
 
 /**
- * Whether a viewport of this width has the layout from 64rem (global.css, "Wide screens from 64rem"): 1024 px at the
- * default size and with a root font size of 150 % (media queries keep 16 px per rem), 1536 px with a browser font size
- * of 24 px. The tests check it against the page (Flug.ab64), so a boundary that moves shows up.
+ * Whether a viewport of this width has the layout from 48rem (global.css, "Wide screens from 48rem", AB48): 768 px at
+ * the default size and with a root font size of 150 % (media queries keep 16 px per rem), 1152 px with a browser font
+ * size of 24 px. The tests check it against the page (Flug.ab48), so a boundary that moves shows up.
  */
-export function ab64(breite: number, groesser?: Groesser): boolean {
+export function ab48(breite: number, groesser?: Groesser): boolean {
   const rem = groesser?.name.startsWith('browser font size') ? groesser.wurzel : 16;
-  return breite >= 64 * rem;
+  return breite >= 48 * rem;
 }
 
-/** Sparks below 64rem (the funke-zusatz ones are off there) and from 64rem (global.css, "Wide screens from 64rem"). */
-export const FUNKEN_UNTER64 = 36;
-export const FUNKEN_AB64 = 72;
-/** From 64rem: the deep sparks b57 to b72, which fall to the height of the subheading, ... */
+/** Sparks below 48rem (the funke-zusatz ones are off there) and from 48rem (global.css, "Wide screens from 48rem"). */
+export const FUNKEN_UNTER48 = 36;
+export const FUNKEN_AB48 = 72;
+/** From 48rem: the deep sparks b57 to b72, which fall to the height of the subheading, ... */
 export const FUNKEN_TIEF = 16;
 /** ... are shown only where the frame of the sparks is at least this wide (em of the heading). */
 export const TIEF_AB_EM = 9.2;
 /**
- * The fan from 64rem: share of the free width the farthest spark reaches, and vertical spread of the ends (em of the
- * heading). Measured on 5e3871e (DejaVu Sans and Liberation Sans, 1024 to 1920 px, also with larger type): 0.91 to
- * 0.95 of the free width and 3.5em (56 sparks shown) to 4.2em (72). The limits keep about a tenth of room below that,
- * so a fan that shrinks markedly (narrower or flatter as a whole) fails.
+ * The fan from 48rem: share of the free width the farthest spark reaches, and vertical spread of the ends (em of the
+ * heading). Measured on 5e3871e, when that layout started at 64rem (DejaVu Sans and Liberation Sans, 1024 to 1920 px,
+ * also with larger type): 0.91 to 0.95 of the free width and 3.5em (56 sparks shown) to 4.2em (72). The limits keep
+ * about a tenth of room below that, so a fan that shrinks markedly (narrower or flatter as a whole) fails.
  */
 export const FAECHER_WEITE = 0.8;
-/** From 64rem: how far a spark head may rise above the top edge of the first line of the heading (em, see bogenPruefen). */
+/** From 48rem: how far a spark head may rise above the top edge of the first line of the heading (em, see bogenPruefen). */
 export const HOCH_TOLERANZ_EM = 0.1;
 export const FAECHER_HOEHE_EM = 3;
-/** Height of the frame of the sparks from 64rem, in em of the heading. */
+/** Height of the frame of the sparks from 48rem, in em of the heading. */
 export const RAHMEN_HOEHE_EM = 5.35;
 /** Class of a deep spark (f57 to f72). */
 export const TIEF = /\bf(5[7-9]|6\d|7[0-2])\b/;
 
 /**
- * Sparks that should be seen (moving: at some moment of the cycle; still: in the picture): 36 below 64rem; from 64rem
+ * Sparks that should be seen (moving: at some moment of the cycle; still: in the picture): 36 below 48rem; from 48rem
  * 72, less the 16 deep ones where the frame is narrower than 9.2em.
  */
-export function sollFunken(istAb64: boolean, rahmen: Kasten, em: number) {
-  if (!istAb64) return { anzahl: FUNKEN_UNTER64, tief: 0, grund: 'below 64rem' };
+export function sollFunken(istAb48: boolean, rahmen: Kasten, em: number) {
+  if (!istAb48) return { anzahl: FUNKEN_UNTER48, tief: 0, grund: 'below 48rem' };
   const breiteEm = (rahmen.rechts - rahmen.links) / em;
   const tiefDa = breiteEm >= TIEF_AB_EM;
   return {
-    anzahl: tiefDa ? FUNKEN_AB64 : FUNKEN_AB64 - FUNKEN_TIEF,
+    anzahl: tiefDa ? FUNKEN_AB48 : FUNKEN_AB48 - FUNKEN_TIEF,
     tief: tiefDa ? FUNKEN_TIEF : 0,
     grund: `frame ${breiteEm.toFixed(3)}em wide, deep sparks from ${TIEF_AB_EM}em`,
   };
@@ -657,19 +665,19 @@ export function sollFunken(istAb64: boolean, rahmen: Kasten, em: number) {
 
 /** sollFunken for the page as it is, read from the layout (frame width, font size of the heading). */
 export async function sollFunkenAufSeite(page: Page) {
-  const lage = await page.locator(GRAFIK).evaluate((svg) => {
+  const lage = await page.locator(GRAFIK).evaluate((svg, ab48Abfrage) => {
     const r = (svg.closest('.hero-funken-rahmen') ?? svg).getBoundingClientRect();
     return {
-      ab64: matchMedia('(min-width: 64rem)').matches,
+      ab48: matchMedia(ab48Abfrage).matches,
       rahmen: { links: r.left, oben: r.top, rechts: r.right, unten: r.bottom },
       em: parseFloat(getComputedStyle(svg.closest('.hero')!.querySelector('h1')!).fontSize),
     };
-  });
-  return sollFunken(lage.ab64, lage.rahmen, lage.em);
+  }, AB48);
+  return sollFunken(lage.ab48, lage.rahmen, lage.em);
 }
 
 /**
- * Wide screens from 64rem: the sparks spray from the end of the first part of the heading (.hero-funken-quelle) and
+ * Wide screens from 48rem: the sparks spray from the end of the first part of the heading (.hero-funken-quelle) and
  * fall in a wide arc to the lower right, behind the text. All 72 are rendered and, moving or still, seen (sollFunken):
  * the 16 deep ones only where the frame is at least 9.2em wide; the frame is 5.35em tall. Moving or still, no visible spark, tail included, leaves its
  * frame (.hero-funken-rahmen), crosses a line of the heading below the first, the subheading, the intro or a button,
@@ -679,9 +687,9 @@ export async function sollFunkenAufSeite(page: Page) {
  */
 export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
   const text = `${vorsatz}font ${flug.schrift}; frame ${JSON.stringify(flug.rahmen)}; first part ${JSON.stringify(flug.quelle)}; hero ${JSON.stringify(flug.hero)}`;
-  expect(flug.ab64, `${text}: layout from 64rem`).toBe(true);
+  expect(flug.ab48, `${text}: layout from 48rem`).toBe(true);
   expect(flug.quelle, `${text}: first part of the heading (.hero-funken-quelle)`).not.toBeNull();
-  expect(flug.funken, `${text}: rendered sparks`).toBe(FUNKEN_AB64);
+  expect(flug.funken, `${text}: rendered sparks`).toBe(FUNKEN_AB48);
   const q = flug.quelle!;
   const em = flug.em;
   // The frame is 5.35em tall (em of the heading): it reaches down to the height of the subheading.
@@ -698,7 +706,7 @@ export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
   expect.soft(flug.ausserhalbHero, text).toEqual([]);
   expect.soft(flug.ausserhalbRahmen, text).toEqual([]);
   // Moving and still: all 72 sparks, the 16 deep ones (b57 to b72) only from a frame width of 9.2em.
-  const soll = sollFunken(flug.ab64, flug.rahmen, em);
+  const soll = sollFunken(flug.ab48, flug.rahmen, em);
   const tiefe = flug.koepfe.filter((k) => TIEF.test(k.name)).length;
   expect(flug.koepfe, `${text}: visible sparks (${soll.grund})`).toHaveLength(soll.anzahl);
   expect(tiefe, `${text}: visible deep sparks f57 to f72 (${soll.grund})`).toBe(soll.tief);
@@ -752,9 +760,9 @@ export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
     .toBeGreaterThanOrEqual(zeilenRechts + em);
 }
 
-/** Wide hero: every spark remains outside text, buttons and the graphic edge (from 64rem: bogenPruefen). */
+/** Wide hero: every spark remains outside text, buttons and the graphic edge (from 48rem: bogenPruefen). */
 export function breitMitKnopf(flug: Flug & { schrift: string }, vorsatz = '') {
-  if (flug.ab64) return bogenPruefen(flug, vorsatz);
+  if (flug.ab48) return bogenPruefen(flug, vorsatz);
   const text = `${vorsatz}font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
   expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
   expect.soft(flug.imText, `${text}; targets ${JSON.stringify(flug.ziele)}`).toEqual([]);

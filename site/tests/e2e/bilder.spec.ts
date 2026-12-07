@@ -20,11 +20,13 @@
 // (5) Where the photos are: each photo of the order on its pages (title images of three articles, the fire lay on the
 //     comparison pages, German and English, the campfire on the blog overviews, German and English, of the target group
 //     pages only Bushcraft, Survival and Selbstversorger, in English too once they have an English page). The operator's
-//     own photos (5 December 2026): modelle-uebersicht on both start pages, as the only photo, in the section "Was dich
-//     hier erwartet" / "What to expect here" (the hero stays as it was), and on both comparison pages at the top of
-//     "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German striker article, in the text before
-//     its first H2, with a caption as an em right after the img in the same paragraph. On a start page the photo loads
-//     lazily when it is below the first screen (in the browser, (7) and the logo test, one page load each); the caption
+//     own photos (5 December 2026): modelle-uebersicht on both start pages, as the only photo, in the section "Themen" /
+//     "Topics" below its cards (since 7 December 2026, when the section "Was dich hier erwartet" / "What to expect here"
+//     was removed; hero-wortlaut.spec.ts checks that it follows the cards directly; the hero stays as it was), and on
+//     both comparison pages at the top of "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German
+//     striker article, in the text before its first H2, with a caption as an em right after the img in the same
+//     paragraph. On a start page the photo loads lazily when it is below the first screen (in the browser, (7) and the
+//     logo test, one page load each); the caption
 //     is visible on every page (seiten.spec.ts, every .prose img + em). Every photo of
 //     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
 //     striker: none is in them. The alt texts of the target group photos name neither tarp nor fireplace (Tarp, Kamin):
@@ -91,8 +93,8 @@ const VERTEILUNG: Record<string, string[]> = {
 };
 /** The section of a page that holds the photo (aria-labelledby of the section; its h2 text). */
 const ABSCHNITT_DES_FOTOS: { seite: string; foto: string; abschnitt: string; ueberschrift: string }[] = [
-  { seite: STARTSEITEN.de, foto: 'modelle-uebersicht', abschnitt: 'erwartung', ueberschrift: 'Was dich hier erwartet' },
-  { seite: STARTSEITEN.en, foto: 'modelle-uebersicht', abschnitt: 'erwartung', ueberschrift: 'What to expect here' },
+  { seite: STARTSEITEN.de, foto: 'modelle-uebersicht', abschnitt: 'themen', ueberschrift: 'Themen' },
+  { seite: STARTSEITEN.en, foto: 'modelle-uebersicht', abschnitt: 'themen', ueberschrift: 'Topics' },
   {
     seite: 'vergleichstest/',
     foto: 'modelle-uebersicht',

@@ -6,7 +6,7 @@
 // of 32 px, as with 200 % text zoom, and a root font size of 200 %; see schriftgroesse.ts). Checked down to 280 px, a
 // small phone below the 320 px from which sparks are shown. 640 px is the upper end of the mobile layout; there the
 // heading is wide enough to keep the float beside its upper lines that makes room for the sparks, so the widest word
-// (German "vergleichen,", English "compare,") has to fit beside that float. A word may be hyphenated where it cannot
+// (German "vergleichen,"; English "Ferro rods:", which stays on one line) has to fit beside that float. A word may be hyphenated where it cannot
 // fit on a line at all; each of its pieces has to lie inside.
 import { expect, test, type Page } from '@playwright/test';
 import { MOBIL_GROSS as BREITEN } from './hero-breiten';

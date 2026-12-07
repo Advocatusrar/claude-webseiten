@@ -1626,19 +1626,23 @@ legend {
 }
 
 /* Hero 56em wide or more: the graphic is as wide as it gets (30rem) and its centre lies far enough from the left edge
-   that its left end lies about at the right end of the buttons and the sparks rise beside the buttons, not only below
+   that its left end lies right of the right end of the buttons and the sparks rise beside the buttons, not only below
    them (the box of the graphic starts 21.0em from the left edge of the text at 56em, 23.0em at 60em and further right
-   on wider screens, and its left part is empty; the buttons end 20.0 to 23.0em from that edge depending on the font,
-   see .hero-knoepfe). They are placed against the lower edge of the buttons:
+   on wider screens, and its left part is empty; the buttons, one below the other here, end 14.5 to 18.6em from that
+   edge depending on the font, see .hero-knoepfe). They are placed against the lower edge of the buttons:
    - Still picture (the sparks at their start, as shown with reduced motion): they span 0.183 of the graphic width
      (from 0.566 to 0.749 of it, from the top of the 0.75 times as tall drawing). Its top is --funken-ueber above the
      lower edge of the buttons. So a still spark is beside the buttons, but only the right ones can be (the left ones
      start low).
    - In flight they rise 0.52 times --reichweite of the graphic width above that. --reichweite is chosen so that this
-     stays clear of the last line of the intro, which ends 105 px (at 16 px type) above the lower edge of the buttons,
-     with a gap of at least 1em.
-   Below 56em the left ones would cross the buttons placed like this, see the next rules. Measured at 960 to 1920 px,
-   and with a browser font size of 24 px at 1920 px. */
+     stays clear of the last line of the intro, which ends 132 px (at 17 px type) above the lower edge of the buttons
+     one below the other (74 px side by side), with a gap of at least 1em.
+   Below 56em the left ones would cross the buttons placed like this, see the next rules. With anchor positioning this
+   placement is not used at all: the jet of "Wide screens from 48rem" below takes over at a viewport of 48rem, and the
+   hero is narrower than 56em there at every type size. It is left for browsers without anchor positioning. Measured
+   when it was written: at 960 to 1920 px, and with a browser font size of 24 px at 1920 px; with the buttons one below
+   the other at 952 to 1023 px and with a browser font size of 24 px at 1428 px. The browser tests of today do not
+   cover all of these widths. */
 @container hero (width >= 56em) {
   .hero-inhalt {
     --funken-ueber: var(--space-3);
@@ -1653,8 +1657,8 @@ legend {
 /* Hero from 37.5em to below 56em wide (every wide screen with the normal type size, from 641 px; with large type the
    wider ones): the source stays at the centre of the hero, which lies above the buttons or only just beside them, so
    the left sparks start below the buttons and have to fly past their right end before they rise above their lower
-   edge. That end is 23rem from the left edge of the text at most (the buttons end 23.0em from it in DejaVu Sans,
-   the widest font measured; 20.3em in Inter, 20.0em in Liberation Sans, see .hero-knoepfe).
+   edge. That end is 23rem from the left edge of the text at most (the buttons, one below the other here, end 18.6em
+   from it in DejaVu Sans, the widest font measured; 16.2em in Inter, 16.0em in Liberation Sans, see .hero-knoepfe).
    - Moving: the graphic is wider (60 % of the hero, at most 30rem), the sparks fly their whole way (--reichweite 1)
      and the room below the buttons is 0.45 of the graphic width. Then the right sparks rise up to 60 px (at 641 px)
      to 87 px (from 860 px) above the lower edge of the buttons, beside them, and stay below the last line of the
@@ -1663,7 +1667,9 @@ legend {
    - Still picture (reduced motion): the left sparks would sit under the buttons, so the graphic starts right of them
      (gutter plus 24rem) where the centre does not, and its top is 12 px above their lower edge, as from 56em on.
    Nothing reaches higher than the button row, so how far the lines of the intro run does not matter. Measured at 641,
-   700, 768, 860 and 951 px in Inter, DejaVu Sans and Liberation Sans, and with large type at 1024 to 1427 px. */
+   700, 768, 860 and 951 px in Inter, DejaVu Sans and Liberation Sans, and with large type at 1024 to 1427 px. With
+   anchor positioning it applies below a viewport of 48rem only (641 to 767 px at the normal type size, 961 to 1151 px
+   with a browser font size of 24 px), see "Wide screens from 48rem". */
 @media (width > 40rem) {
   @container hero (width >= 37.5em) and (width < 56em) {
     .hero-inhalt,
@@ -1710,7 +1716,8 @@ legend {
      reach to 0.94 of the width, a little room is left), at most 60 % of the hero, and its source stays at the
      centre where that is further right.
    The still picture keeps the room below the buttons (see .hero-funken). Measured at 641 to 956 px with a root
-   font size of 150 % in Inter, DejaVu Sans and Liberation Sans. */
+   font size of 150 % in Inter, DejaVu Sans and Liberation Sans. With anchor positioning it applies below a viewport
+   of 48rem only (641 to 767 px with a root font size of 150 %). */
 @media (width > 40rem) and (prefers-reduced-motion: no-preference) {
   @container hero (width < 37.5em) {
     .hero-inhalt,
@@ -1758,13 +1765,22 @@ legend {
   }
 }
 
-/* Wide screens from 64rem: the heading stands one part per line ("Feuerstahl / vergleichen, / auswählen, /
+/* Wide screens from 48rem: the heading stands one part per line ("Feuerstahl / vergleichen, / auswählen, /
    verbessern", "Ferro rods: / compare, / choose, / improve") at its usual size. It is as narrow as its widest part
    (min-content), and the first part (.hero-funken-quelle) does not break. The room right of it belongs to the sparks.
    In browsers with anchor positioning 72 sparks spray from the end of the first part in a jet that widens like a fan and
-   falls to the lower right, behind the text. Below 64rem, and without anchor positioning, the placements above stay as they were.
+   falls to the lower right, behind the text. Below 48rem, and without anchor positioning, the placements above stay as they were.
+   The jet starts at 48rem (768 px at the normal type size): checked with the browser tests from 730 px on, in Inter,
+   DejaVu Sans and Liberation Sans, moving and still, on both start pages, and with larger type, and with a browser font
+   size of 12, 14 and 15 px from 48rem there (576, 672 and 720 px; hero-klein-de.spec.ts). The limit is 48rem and not
+   lower because, when it was chosen, at 720 px and below at the normal type size a spark crossed the second line in DejaVu
+   Sans (and the tails reached up to 1.8 px out of the frame); 48rem keeps a margin to that. The tails are made up for
+   now (--vorlauf, see .hero-titel below, which acts wherever the heading is below 66.2 px: with a browser font size
+   below 16 px, and at 16 px from 768 to about 855 px, by 1.2 px at most); nothing was measured again for the crossing of
+   the second line below 48rem.
    - The frame of the sparks (.hero-funken-rahmen) is positioned against the hero: its left edge 0.3em (em of the
-     heading) left of the end of the first part, its top 0.55em above that line, 5.35em tall, so it ends 4.8em below
+     heading, and --vorlauf more with a heading below 66 px) left of the end of the first part, its top 0.55em above
+     that line, 5.35em tall, so it ends 4.8em below
      the top of that line: at the height of the subheading (4.35 to 4.96em), above the intro (4.97em at the least).
      Only the deep sparks b57 to b72 go that low, and only right of the subheading text (see below). It
      reaches to the gutter at the right edge of the hero, at most 12.5em wide: so the arcs take all the free width,
@@ -1780,13 +1796,14 @@ legend {
    - The numbers are chosen (scripted, from random candidates) so that every spark, tail included, stays inside the
      frame, above the second line until it is 1.12em right of the end of the first part (the lines below end 0.90em
      right of it at most, in DejaVu Sans), clear of the left edge of the frame and above the subheading (4.1em), at
-     frame widths from 5.7 to 12.2em and type from 75 to 126 px. The 56 ordinary arcs are spread evenly over the
+     frame widths from 5.7 to 12.2em and type from 75 to 126 px (the browser tests also hold the sparks down to a heading
+     of 46 px, with --vorlauf, see below). The 56 ordinary arcs are spread evenly over the
      launch angle (from 12 degrees up to 17 degrees down, measured at 9em frame width) and the depth where they end
      (0.3 to 4.05em below the start, most of them deep): those launched flat cross far into the right half of the frame, also beside
      the first line, those launched slightly down fall steeply: together they form the fan. The 16 deep arcs (b57 to
      b72) end 4.2 to 4.7em below the start, right of 7.8em (the text of the subheading ends at 7.6em at most, in any
      of the fonts and sizes measured), and are shown from a frame width of 9.2em on. Sparks b37 to b72
-     (.funke-zusatz) exist from 64rem only; below it the picture keeps its 36 sparks.
+     (.funke-zusatz) exist from 48rem only; below it the picture keeps its 36 sparks.
    - The sparks come in two bursts: the cycle is 8 s (animation-duration), and the sparks of each burst (every second
      spark by launch angle) start within 0.45 s of each other, the bursts 4 s apart. A flight takes 4 s or 5.3 s (see
      funkenbogen), the rest of the cycle the spark is invisible: so there is a short pause between the bursts.
@@ -1796,13 +1813,21 @@ legend {
   anchor-name: --hero-funken-quelle;
 }
 
-/* The 36 sparks added for the wide jet from 64rem (b37 to b72) exist for that layout only: everywhere else the picture
+/* The 36 sparks added for the wide jet from 48rem (b37 to b72) exist for that layout only: everywhere else the picture
    is the one of 36 sparks it always was. */
 .hero-funken .funke-zusatz {
   display: none;
 }
 
-@media (min-width: 64rem) {
+/* The heading stands one part per line on every wide screen, not only from 48rem ("Feuerstahl / vergleichen, /
+   auswählen, / verbessern", "Ferro rods: / compare, / choose, / improve"): its first part (.hero-funken-quelle) does
+   not break, and the heading is as narrow as its widest part (min-content). So no two parts fit on one line, in any
+   font: each pair is far wider than the widest part alone (the narrowest pair, "choose, improve", is 7.42em in
+   Liberation Sans and 8.76em in DejaVu Sans, against 4.95em and 5.85em for "Ferro rods:"). The text stays one heading
+   with ordinary spaces, so screen readers and search engines get it unchanged. Small screens get the same four lines
+   from the float that keeps the lines above the last word narrow (see "Small screens" below); min-content would undo
+   that float there. */
+@media (width > 40rem) {
   .hero-titel {
     width: min-content;
   }
@@ -1810,10 +1835,23 @@ legend {
   .hero-funken-quelle {
     white-space: nowrap;
   }
+}
 
+@media (min-width: 48rem) {
   @supports (top: anchor(--hero-funken-quelle top)) {
     .hero-titel {
       padding-top: 0.45em;
+      /* The tails of the sparks just after the start reach back from the start by up to 16.8 px (measured in DejaVu Sans
+         with a heading of 46 px, a browser font size of 12 px at 576 px width; less with a larger heading, 15.9 px at
+         57 px), and the browser tests allow 0.5 px beyond the frame. Without --vorlauf, with the graphic as wide as it
+         is drawn (max-width: none, below), they stick out 4.6 px (German) to 4.7 px (English) at 46 px, 16.7 px less the
+         0.26em = 12.0 px of the start, and 1.2 px at 57 px (there are 3.4 px at 46 px with the graphic still squeezed to the
+         frame, before max-width: none). The start lies 0.26em into the frame, which is fewer
+         pixels than 17.2 px, a margin to that, with a heading below 66.2 px: --vorlauf is the difference and moves the
+         frame and the start into it that much further left, so the sparks stay where they are (the graphic is as wide as
+         it is drawn, see max-width below). It is 0 from a heading of 66.2 px on; from 768 px at the default type size
+         (heading 61.4 px) it is at most 1.2 px, and only the frame, which clips and is not seen, is that much wider. */
+      --vorlauf: max(0px, calc(17.2px - 0.26em));
     }
 
     .hero .hero-inhalt {
@@ -1824,7 +1862,7 @@ legend {
       display: block;
       position: absolute;
       z-index: -1;
-      left: calc(anchor(--hero-funken-quelle right) - 0.3em);
+      left: calc(anchor(--hero-funken-quelle right) - 0.3em - var(--vorlauf));
       right: var(--gutter);
       top: calc(anchor(--hero-funken-quelle top) - 0.55em);
       height: 5.35em;
@@ -1844,16 +1882,21 @@ legend {
       top: 0;
       bottom: auto;
       width: 400px;
+      /* Not the 100% of the base rule for svg: with a browser font size below 16 px the frame is narrower than 400 px, and
+         the graphic would be squeezed to its width (preserveAspectRatio="none"), so the sparks would not follow their
+         paths. The frame clips what lies beyond it, so nothing widens the page. */
+      max-width: none;
       height: 300px;
       aspect-ratio: auto;
       overflow: visible;
       opacity: 0.8;
-      /* Width of the way to the right: the frame less the start (0.26em into it) and 0.3em kept free at its end. */
-      --ex: calc((100cqw - 0.56em) / 100);
+      /* Width of the way to the right: the frame less the start (0.26em and --vorlauf into it) and 0.3em kept free at
+         its end. */
+      --ex: calc((100cqw - 0.56em - var(--vorlauf)) / 100);
     }
 
     .hero-funken > g {
-      transform: translate(0.26em, 0.82em);
+      transform: translate(calc(0.26em + var(--vorlauf)), 0.82em);
     }
 
     .hero-funken .funke-zusatz {
@@ -2734,7 +2777,7 @@ legend {
   }
 }
 
-@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
   @supports (top: anchor(--hero-funken-quelle top)) {
     .hero-funken .funke {
       animation-name: funkenbogen, funkenbogenblende;
@@ -2752,7 +2795,7 @@ legend {
   }
 }
 
-@media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
+@media (min-width: 48rem) and (prefers-reduced-motion: reduce) {
   @supports (top: anchor(--hero-funken-quelle top)) {
     .hero-funken .funke {
       transform: translate(
@@ -2789,28 +2832,26 @@ legend {
      Each spark has faded out before it reaches the edge of the drawing, so none is cut off, and none flies higher than
      the top of the graphic.
    - The text above is kept clear by the geometry. The lines above the last one end a little right of the end of the
-     last word at most (German: up to 0.62em, in DejaVu Sans; English: up to 1.3em, in Liberation Sans, where
+     last word at most (German: up to 0.62em, in DejaVu Sans; English: up to 1.48em, in DejaVu Sans, where
      "Ferro rods:" is the first line), and the steeper a spark, the further right its foot lies: the path of every spark
      has passed 197 units from the left edge by the time it reaches the bottom of the second line (155 units from the
      top). The browser tests step every spark through its flight in each installed font to check this, on both start
      pages; below 320 px and with reduced motion the graphic is off.
-   - --hoch is the most lines above the row that the graphic reaches up: as many as the float covers in German, and
-     one line more in English, where the heading has four lines above the last word in DejaVu Sans. It is a limit,
+   - --hoch is the most lines above the row that the graphic reaches up: as many as the float covers. It is a limit,
      not the height: where the heading is shorter (three lines above the last word), the graphic ends at its top. A
      heading that wraps otherwise than planned (wider letters, text zoom) has more lines, and the graphic keeps this
      limit then, so the sparks do not spread over more lines than they were drawn for. A heading narrower than 6.3em
      gets a graphic that reaches up one line only (two lines tall), see the query below.
    - --zeilen is the number of lines above the last word that the heading has in every font measured (Inter, DejaVu
      Sans, Liberation Sans, Roboto): 3 in both languages. German puts each of its three words on a line of its own.
-     English does so with "compare," and "choose," and sets "Ferro rods:" on one line, except in DejaVu Sans, whose
-     "Ferro rods:" (5.85em) is wider than the room beside the float (5.15em): there "Ferro" and "rods:" take a line
-     each, four lines in all. It is the least number of lines, on purpose. A float shorter than the text above the row
+     English does so with "compare," and "choose," and sets "Ferro rods:" on one line: the room beside the float
+     (--wort less 0.2em) is made for it. It is the least number of lines, on purpose. A float shorter than the text above the row
      is harmless: what lies below it is the one word left over ("choose,"), which ends left of the graphic. A float
      taller than that text is not: the row would sit beside it and the graphic would shrink to a sliver. More lines
      than the wording gives cannot happen: no two of its words other than "Ferro rods:" fit side by side in the room
      beside the float, and a word is only broken where the heading is not wider than --wort, where there is no float
      and no graphic. A font wider than the four measured ones is not covered.
-   Shared numbers: --wort (set on .hero-titel, per language) is the width that has to stay free for the widest word of
+   Shared numbers: --wort (set on .hero-titel, per language) is the width that has to stay free for the widest part of
    the heading (German "vergleichen,", with the comma: 6.56em in DejaVu Sans Bold, 5.80em in Inter, 5.42em in
    Liberation Sans, 5.14em in Roboto, measured with the letter-spacing of the heading; DejaVu Sans is the widest of
    these, other fonts are not verified) plus the float margin and some slack. Where the heading is not wider than
@@ -2849,12 +2890,13 @@ legend {
     word-break: break-word;
   }
 
-  /* The English heading's widest word is "compare," (with the comma): 4.98em in DejaVu Sans Bold, 4.44em in Inter,
-     4.17em in Liberation Sans, 3.94em in Roboto, measured like the German word with the letter-spacing of the heading.
-     Plus the same 0.36em for the float margin and some slack as in the German value (6.56em + 0.36em), rounded up. */
+  /* The English heading's widest part is "Ferro rods:", which has to stay on one line: 5.85em in DejaVu Sans Bold,
+     5.00em in Inter, 4.95em in Liberation Sans, measured like the German word with the letter-spacing of the heading.
+     Plus the same 0.36em for the float margin and some slack as in the German value (6.56em + 0.36em), rounded up.
+     No two of its other words fit side by side in that room: the narrowest pair, "choose, improve", is 7.42em in
+     Liberation Sans. */
   :lang(en) .hero-titel {
-    --wort: 5.35em;
-    --hoch: 4;
+    --wort: 6.25em;
   }
 
   /* The float that keeps the first --zeilen lines narrower than --wort. 0.2em of its width is the gap to the text. */
@@ -2888,7 +2930,7 @@ legend {
        overflow-wrap: anywhere), not by overflow-wrap: break-word: the branch has to keep overflow-wrap: normal. It breaks only
        a word that does not fit on a line of its own, and never hyphenates, so the layout at normal letter-spacing
        is unchanged.
-     The 6.95em in the query is --wort of the German heading, and the 5.35em in the English query that of the English
+     The 6.95em in the query is --wort of the German heading, and the 6.25em in the English query that of the English
      heading: a query cannot read a custom property, so keep each pair in step. Each wider branch is limited to its
      language because the number belongs to that wording. For another language, set --wort for it (see above) and
      add its own query with the matching number; until then it wraps like the narrow case, which never cuts anything
@@ -2915,7 +2957,7 @@ legend {
     clear: right;
   }
 
-  @container (width >= 5.35em) {
+  @container (width >= 6.25em) {
     :lang(en) .hero-wortlaut {
       overflow-wrap: normal;
       hyphens: manual;
@@ -2981,7 +3023,7 @@ legend {
     }
   }
 
-  @container (width <= 5.35em) {
+  @container (width <= 6.25em) {
     .hero-funken:lang(en),
     .hero-funken-rahmen:lang(en) {
       display: none;
@@ -2992,11 +3034,12 @@ legend {
     }
   }
 
-  /* A heading narrower than 6.3em (large type on a narrow screen; English only in effect, German hides the graphic
-     below 6.95em): the graphic is then only a little wider than the word, and the sparks, which are pressed into
-     that width, would cross the lines above that end further right than the word does ("compare," in DejaVu Sans,
-     "Ferro rods:" in the other fonts). So it reaches up one line only, past the line just above the last word, which
-     ends left of it. From 6.3em on the full height clears every line in the four fonts measured (the highest
+  /* A heading narrower than 6.3em (large type on a narrow screen; English only in effect, from 6.25em on, German hides
+     the graphic below 6.95em): the graphic is then only a little wider than the word, and the sparks, which are pressed into
+     that width, would cross the lines above that end further right than the word does (the English heading has four lines,
+     "Ferro rods: / compare, / choose, / improve", and "Ferro rods:" is its widest part). So it reaches up one line
+     only, past the line just above the last word ("choose,"), which ends left of it. From 6.3em on the full height
+     clears every line in the four fonts measured (the highest
      width that crossed was 6.04em, in DejaVu Sans). */
   @container (width < 6.3em) {
     .hero-funken {
@@ -3321,15 +3364,37 @@ legend {
   font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
 }
 
-/* Width of the German buttons ("Zum Vergleichstest", "Alle Artikel", with the gap between them): their right end is
-   22.98em from the left edge of the text in DejaVu Sans (the widest font measured), 20.29em in Inter and 20.00em in
-   Liberation Sans. This is the one source for the button widths quoted in the hero spark comments above; measured in
-   Chromium at 641 to 960 px, the width does not depend on the viewport. The English start page has no buttons yet. */
+/* The buttons stand one below the other, and side by side only where the sparks spray from the heading (wide screens
+   from 48rem with anchor positioning, see "Wide screens from 48rem" above): there no spark comes near them. Everywhere
+   else the sparks are placed against the right end of the buttons (see .hero-funken above), and side by side the
+   German buttons ("Feuerstahl richtig benutzen", "Den passenden Striker finden", with the gap between them) would end
+   36.86em from the left edge of the text in DejaVu Sans, 32.05em in Inter, 31.64em in Liberation Sans and 28.87em in
+   Roboto and Noto Sans, far into the sparks. One below the other their right end (that of the wider, the second) is
+   18.63em from that edge in DejaVu Sans (the widest font measured), 16.20em in Inter, 16.00em in Liberation Sans and
+   14.51em in Roboto and Noto Sans. The English buttons ("Using a ferro rod properly", the wider, and "Find the right
+   striker"; a button is left out only while the translation of its article is unpublished, and the one left is the
+   first) end 16.59em from it in DejaVu Sans, 14.30em in Inter, 14.22em in Liberation Sans and 13.16em in Roboto and Noto
+   Sans, so the German buttons are the widest in every font and set the limits above (with the former English text "How
+   to use a ferro rod properly" the English ones were: 19.70em, 16.90em, 16.77em and 15.44em, wider than the German
+   ones). em is that of the buttons and of the hero
+   (the body type, 17 px at the normal size). This is the one source for the button widths quoted in the hero spark
+   comments above; measured in Chromium at 641 to 1023 px, the width does not depend on the viewport. From 48rem the
+   buttons side by side end 36.86em from that edge at most (DejaVu Sans), far below the frame of the sparks. */
 .hero-knoepfe {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-3);
   margin: var(--space-5) 0 0;
+}
+
+@media (min-width: 48rem) {
+  @supports (top: anchor(--hero-funken-quelle top)) {
+    .hero-knoepfe {
+      flex-flow: row wrap;
+      align-items: normal;
+    }
+  }
 }
 
 .knopf-zweit {
@@ -3342,11 +3407,6 @@ legend {
   color: var(--text);
   background: var(--surface-alt);
   filter: none;
-}
-
-/* The hero overlaps the page background; pull the first section up a little. */
-.startseite .abschnitt:first-child {
-  margin-top: var(--space-5);
 }
 
 .startseite .karte {
@@ -3720,7 +3780,7 @@ legend {
   }
 }
 
-/* The arc of the wide screens from 64rem, see above: position and direction of a spark slowed by air, at 13 points in
+/* The arc of the wide screens from 48rem, see above: position and direction of a spark slowed by air, at 13 points in
    time (linear in between). One cycle is 8 s (animation-duration of .funke). The flight takes the first half of it
    (4 s, funkenbogen) or the first two thirds (5.3 s, funkenbogen-lang), and the spark is invisible and still for the
    rest: that is the pause between two bursts. The last keyframe holds the end of the flight. */
