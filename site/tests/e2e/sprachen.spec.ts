@@ -28,6 +28,7 @@ import {
   paareAusSammlungen,
   quellenInSprache,
   veroeffentlichte,
+  type Quellartikel,
   type Quelle,
 } from './artikelquellen';
 import { htmlSeiten, pfad, test as crawlTest, type Abruf } from './crawl';
@@ -101,6 +102,31 @@ const istHtmlSeite = (p: string) => p === '' || p.endsWith('/');
 /** Targets that belong to a language: pages and the text files (Markdown versions, llms.txt). */
 const istSprachgebunden = (p: string) => istHtmlSeite(p) || /\.(md|txt)$/.test(p);
 const absolut = (relativ: string, baseURL: string) => new URL(relativ, baseURL.replace(/\/?$/, '/')).href;
+
+/** Article and target group pages under en/blog/: the targets of the links between English articles. */
+const ENGLISCHE_BLOGSEITE = /^en\/blog\/(?:audience\/)?[^/]+\/$/;
+
+/**
+ * The links in the text of an English article to English articles and target group pages, read from its Markdown
+ * source (relative links, as the articles write them): link text and target, path without base.
+ */
+function blogVerweise(a: Quellartikel, baseURL: string): { text: string; ziel: string }[] {
+  const seitenpfad = artikelPfad(a);
+  const rumpf = readFileSync(a.url, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  return [...rumpf.matchAll(/(?<!!)\[([^\]]+)\]\(\s*<?(\.\.?\/[^)\s>]*)>?\s*\)/g)]
+    .map(([, text, ziel]) => ({ text, ziel: ohneBasisPfad(new URL(ziel, absolut(seitenpfad, baseURL)).href, baseURL) }))
+    .filter((v) => ENGLISCHE_BLOGSEITE.test(v.ziel));
+}
+
+/**
+ * True while a published English article links to an English article or target group page that is not published:
+ * then its page shows "text (coming soon)". The source of every "(coming soon)" on the delivered site since 9bcc147,
+ * when the last named page an English text links to (the calculators) got its English path.
+ */
+function folgtInEnglischenArtikeln(baseURL: string): boolean {
+  const vorhanden = new Set(paareAusSammlungen().map((p) => p.en));
+  return veroeffentlichte('en').some((a) => blogVerweise(a, baseURL).some((v) => !vorhanden.has(v.ziel)));
+}
 
 /** The pages of the crawl in one language (200 answers; the 404 page is German). */
 function seitenIn(sprache: Sprache, html: Abruf[], baseURL: string): Abruf[] {
@@ -593,8 +619,10 @@ test.describe('Sprachen', () => {
           funde.push(`${pfad(seite.url)}: „${COMING_SOON}“ ohne Text davor: ${JSON.stringify(s.teile)}`);
       }
     }
-    // while pages in SEITEN have no English version, the English pages point to some of them
-    if (Object.values(seiten).some((e) => e.en === undefined)) expect(hinweise, `„${COMING_SOON}“`).toBeGreaterThan(0);
+    // the check above sees the notes: while an English article links to an English page that is not published, its
+    // page shows one (read from the sources, not from SEITEN: llms.txt has no English version, but no English text
+    // links to it)
+    if (folgtInEnglischenArtikeln(baseURL!)) expect(hinweise, `„${COMING_SOON}“`).toBeGreaterThan(0);
     // German pages use "(Artikel folgt)", never the English note
     for (const seite of seitenIn('de', htmlSeiten(crawl), baseURL!))
       if (htmlTextstellen(seite.text ?? '')[0].text.includes(COMING_SOON))
@@ -612,7 +640,6 @@ test.describe('Sprachen', () => {
       const artikel = veroeffentlichte('en');
       test.skip(artikel.length === 0, 'Noch kein englischer Artikel veröffentlicht.');
       const vorhanden = new Set(paareAusSammlungen().map((p) => p.en));
-      const ZIEL = /^en\/blog\/(?:audience\/)?[^/]+\/$/;
       const entitaeten = (t: string) =>
         t
           .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
@@ -641,10 +668,7 @@ test.describe('Sprachen', () => {
         }));
         const md = markdownPfad(a);
         const mdText = md ? (crawl.abrufe.find((x) => ohneBasisPfad(x.url, baseURL!) === md)?.text ?? '') : undefined;
-        const rumpf = readFileSync(a.url, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-        for (const [, text, ziel] of rumpf.matchAll(/(?<!!)\[([^\]]+)\]\(\s*<?(\.\.?\/[^)\s>]*)>?\s*\)/g)) {
-          const relativ = ohneBasisPfad(new URL(ziel, absolut(seitenpfad, baseURL!)).href, baseURL!);
-          if (!ZIEL.test(relativ)) continue;
+        for (const { text, ziel: relativ } of blogVerweise(a, baseURL!)) {
           const wo = `/${seitenpfad}: „${text}“ → /${relativ}`;
           const alsLink = anker.filter((l) => l.text === text);
           if (vorhanden.has(relativ)) {
@@ -672,7 +696,11 @@ test.describe('Sprachen', () => {
   // Links in the current English texts to other named pages (contact, test method, privacy,
   // calculators). The expectation follows SEITEN: once the target has its English path there, the
   // text must be a link to it, before that it shows "(coming soon)". If a text is reworded, adjust
-  // its entry here.
+  // its entry here. Since 9bcc147 every target below has its English path, so the "(coming soon)"
+  // branch has no case on the delivered site; it applies again to an entry for a page that is not
+  // translated yet. That form of Verweis is checked with a synthetic untranslated target in
+  // tests/unit/komponenten-sprache.test.ts ("Verweis: link or (coming soon)"), its button style
+  // below, and every "(coming soon)" on the delivered pages by the tests above and below.
   const VERWEISE: { seite: SeitenName; text: string; ziel: SeitenName }[] = [
     { seite: 'impressum', text: 'Contact', ziel: 'kontakt' },
     { seite: 'impressum', text: 'How I test', ziel: 'testmethode' },
@@ -706,14 +734,10 @@ test.describe('Sprachen', () => {
     }
   });
 
-  test('text for a page that is not translated yet cannot be reached by keyboard, and a button stays recognisable as not working', async ({
-    page,
-    crawl,
-    baseURL,
-    seiten,
-  }) => {
+  test('text for a page that is not translated yet cannot be reached by keyboard', async ({ page, crawl, baseURL }) => {
     test.setTimeout(60_000);
     const funde: string[] = [];
+    let hinweise = 0;
     for (const seite of seitenIn('en', htmlSeiten(crawl), baseURL!)) {
       await page.goto(seite.url);
       // the innermost elements holding "(coming soon)": no link, button or role, not focusable
@@ -727,6 +751,7 @@ test.describe('Sprachen', () => {
             interaktiv: e.closest('a[href], button, [role="link"], [role="button"], [onclick]') !== null,
           }));
       }, COMING_SOON);
+      hinweise += stellen.length;
       for (const s of stellen)
         if (s.fokussierbar || s.interaktiv) funde.push(`${pfad(seite.url)}: „${s.text}“ ist interaktiv`);
       // tabbing through the page never lands on such text
@@ -747,26 +772,59 @@ test.describe('Sprachen', () => {
       }
       expect(fokussiert, `${pfad(seite.url)}: per Tab erreichte Elemente`).toBeGreaterThan(0);
     }
+    // the check above sees the notes (as in the test of plain text above)
+    if (folgtInEnglischenArtikeln(baseURL!)) expect(hinweise, `„${COMING_SOON}“`).toBeGreaterThan(0);
     expect(funde).toEqual([]);
-
-    // the calculators button on the English start page (Verweis with class "knopf"): while the
-    // calculators have no English path it keeps the button class but is drawn with a dashed outline,
-    // unlike the working button on the German start page
-    test.skip(seiten.rechner.en !== undefined, 'Die Rechner haben einen englischen Pfad: der Knopf ist ein Link.');
-    const rahmen = (p: Page, text: string) =>
-      p.getByText(text, { exact: true }).evaluate((e) => ({
-        klassen: [...e.classList],
-        rand: getComputedStyle(e).borderTopStyle,
-      }));
-    await page.goto(STARTSEITEN.en);
-    const ohneZiel = await rahmen(page, `See the calculators ${COMING_SOON}`);
-    expect(ohneZiel.klassen).toContain('knopf');
-    expect(ohneZiel.rand).toBe('dashed');
-    await page.goto(STARTSEITEN.de);
-    const mitZiel = await rahmen(page, 'Zu den Rechnern');
-    expect(mitZiel.klassen).toContain('knopf');
-    expect(mitZiel.rand).not.toBe('dashed');
   });
+
+  // A button (Verweis with class "knopf") whose target has no English path is <span class="folgt knopf"> "text (coming
+  // soon)", no link (tests/unit/komponenten-sprache.test.ts, with a synthetic untranslated target); global.css draws it
+  // with a dashed outline, no fill and no hover effect. Since 9bcc147 the target of every button on the English pages
+  // has its English path, so that form is put next to the working calculators button of the English start page and
+  // measured with the styles of the page; while the calculators have no English path the button on the page is that
+  // form, and a working one is put next to it. The checks are relative (transparent or not, colour under the mouse
+  // equals colour without), so they hold in both colour schemes and one project is enough.
+  test(
+    'a button for a page that is not translated yet has a dashed outline, no fill and no hover effect, unlike a working one',
+    EIN_PROJEKT.en,
+    async ({ page }) => {
+      await page.goto(STARTSEITEN.en);
+      const knopf = page.getByRole('main').locator('.knopf', { hasText: 'See the calculators' });
+      await expect(knopf).toHaveCount(1);
+      const [mitZiel, ohneZiel] = await knopf.evaluate((echt, marke) => {
+        const text = (echt.textContent ?? '').replace(/\s+/g, ' ').replace(marke, '').trim();
+        const neu = (tag: string, klassen: string, inhalt: string) =>
+          Object.assign(document.createElement(tag), { className: klassen, textContent: inhalt });
+        const mit = echt.matches('a[href]') ? echt : Object.assign(neu('a', 'knopf', text), { href: '#' });
+        const ohne = mit === echt ? neu('span', 'folgt knopf', `${text} ${marke}`) : echt;
+        echt.after(mit === echt ? ohne : mit);
+        mit.dataset.knopf = 'mit';
+        ohne.dataset.knopf = 'ohne';
+        return [mit, ohne].map((e) => ({
+          rand: getComputedStyle(e).borderTopStyle,
+          fuellung: getComputedStyle(e).backgroundColor,
+          farbe: getComputedStyle(e).color,
+        }));
+      }, COMING_SOON);
+      const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+      expect(ohneZiel, 'Knopf ohne Ziel').toMatchObject({ rand: 'dashed', fuellung: TRANSPARENT });
+      expect(mitZiel.rand, 'Rand des Knopfs mit Ziel').not.toBe('dashed');
+      expect(mitZiel.fuellung, 'Füllung des Knopfs mit Ziel').not.toBe(TRANSPARENT);
+      // with the mouse on it: the working button brightens (.knopf:hover), so the hover takes effect; the one without
+      // target stays as it is
+      const unterMaus = async (wer: 'mit' | 'ohne') => {
+        const e = page.locator(`[data-knopf="${wer}"]`);
+        await e.hover();
+        await expect.poll(() => e.evaluate((x) => x.matches(':hover')), `Maus auf dem Knopf ${wer} Ziel`).toBe(true);
+        return e.evaluate((x) => ({ filter: getComputedStyle(x).filter, farbe: getComputedStyle(x).color }));
+      };
+      expect((await unterMaus('mit')).filter, 'Knopf mit Ziel unter der Maus').toBe('brightness(1.1)');
+      expect(await unterMaus('ohne'), 'Knopf ohne Ziel unter der Maus').toEqual({
+        filter: 'none',
+        farbe: ohneZiel.farbe,
+      });
+    },
+  );
 
   test('the English legal texts name the German version as legally binding at the top and link to it', async ({
     page,

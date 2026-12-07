@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 06.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 07.12.2026.
 
 ## Schreibweise
 
@@ -312,6 +312,24 @@ Namen, Kurztexte und IDs stehen in `ZIELGRUPPEN_EN` in `site/src/lib/labels.ts`.
 | `eltern-kinder`   | Eltern und Kinder | Parents and children | `parents-and-children` |
 | `linkshaender`    | Linkshänder       | Left-handers         | `left-handers`         |
 | `hersteller`      | Hersteller        | Manufacturers        | `manufacturers`        |
+
+## Artikel und ihre englischen Adressen
+
+Die englischen Slugs bilden die Adressen `/en/blog/<slug-en>/` (Spezifikation, Festlegung 2). Für veröffentlichte
+Artikel gilt der Dateiname in `site/src/content/blog-en/`, das deutsche Original nennt dort `original`. Geplante Slugs
+stehen schon als Link in englischen Artikeln und erscheinen dort als „(coming soon)“, bis die englische Fassung
+veröffentlicht ist; die Übersetzung bekommt genau diesen Slug.
+
+| Slug deutsch                         | Slug englisch                      | Hinweis                                                                                                                    |
+| ------------------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `feuerstahl-benutzen`                | `how-to-use-a-ferro-rod`           | veröffentlicht                                                                                                             |
+| `feuerstahl-mit-kindern`             | `ferro-rods-with-children`         | veröffentlicht                                                                                                             |
+| `feuerstahl-worauf-achten`           | `buying-a-ferro-rod`               | veröffentlicht                                                                                                             |
+| `striker-worauf-achten`              | `buying-a-striker`                 | veröffentlicht                                                                                                             |
+| `feuerstahl-fuer-linkshaender`       | `ferro-rods-for-left-handers`      | geplant (deutsches Original ist Entwurf); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`, `ferro-rods-with-children` |
+| `feuerstahl-stablaenge`              | `ferro-rod-length`                 | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-striker`                                            |
+| `verbindung-shockcord-worauf-achten` | `buying-a-tether`                  | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`                      |
+| `feuer-machen-regeln-sicherheit`     | `lighting-a-fire-rules-and-safety` | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `ferro-rods-with-children`              |
 
 ## Recht und Datenschutz
 
