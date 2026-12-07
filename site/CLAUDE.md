@@ -175,7 +175,8 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
 
 1. Vorlage `src/content/blog-en/_vorlage.md` kopieren nach `src/content/blog-en/<englischer-slug>.md`
    (Kleinbuchstaben, Bindestriche, keine Umlaute). Der Slug wird Teil der URL: `/en/blog/<englischer-slug>/`,
-   Markdown-Fassung `/en/blog/<englischer-slug>.md`. Er muss nicht dem deutschen Slug entsprechen.
+   Markdown-Fassung `/en/blog/<englischer-slug>.md`. Er muss nicht dem deutschen Slug entsprechen; steht für den
+   Artikel aber schon ein Slug in `docs/glossar.md` („Artikel und ihre englischen Adressen“), genau den nehmen, weil bestehende Links schon dorthin zeigen.
 2. `original:` auf den Slug des deutschen Artikels setzen (Dateiname in `src/content/blog/` ohne `.md`).
 3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`. `pubDate` ist das
    Veröffentlichungsdatum der englischen Fassung (nicht das des Originals, nicht nach heute). Unverändert

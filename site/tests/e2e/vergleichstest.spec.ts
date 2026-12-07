@@ -105,15 +105,18 @@ test.describe('Vergleichstest', () => {
     },
   );
 
-  test('the meta description names product table, test method and calculators and has at most 155 characters', async ({
-    page,
-  }) => {
-    await page.goto('vergleichstest/');
-    const beschreibung = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+  // The head only, no layout: one project is enough.
+  test(
+    'the meta description names product table, test method and calculators and has at most 155 characters',
+    { tag: NUR_MOBIL_HELL },
+    async ({ page }) => {
+      await page.goto('vergleichstest/');
+      const beschreibung = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
 
-    expect([...beschreibung].length).toBeGreaterThan(0);
-    expect([...beschreibung].length).toBeLessThanOrEqual(155);
-    for (const wort of ['Produkttabelle', 'Testmethode', 'Rechner']) expect(beschreibung, wort).toContain(wort);
-    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', beschreibung);
-  });
+      expect([...beschreibung].length).toBeGreaterThan(0);
+      expect([...beschreibung].length).toBeLessThanOrEqual(155);
+      for (const wort of ['Produkttabelle', 'Testmethode', 'Rechner']) expect(beschreibung, wort).toContain(wort);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', beschreibung);
+    },
+  );
 });
