@@ -90,7 +90,13 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
       // loads it (which depends on the connection it estimates) was loaded on one side and not on the other under load:
       // the photo of /en/ at 320 px, 2094 px down, is 0.19 px taller once loaded (the proportions of its file, not quite
       // those of its width and height), and the page heights were 0.21 px apart. Waited for by the load (or error) of each
-      // image that is not complete, until none is left.
+      // image that is not complete, until none is left. The same after a wider viewport: Chromium picks a larger source
+      // from srcset and shows the smaller one until it has loaded, and the files differ in proportion by rounding. On
+      // /vergleichstest/ from 390 to 640 px (browser font size 24 px) the photo of the products is 260.92 px high with the
+      // 480w file and 260.67 px with the 800w one, and the page heights were 0.25 px apart; in the CI the same on /, /en/
+      // and an article at 640 and 767 px (0.25 to 0.5 px). Chromium picks the larger source by the first frame after the
+      // resize (30 of 30 times with a delayed network), so this comes after the two frames above: checked before them,
+      // such an image is still complete.
       const bilder = () =>
         [...document.images].filter((img) =>
           wurzeln.some((w) => w.contains(img) || img.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING),
