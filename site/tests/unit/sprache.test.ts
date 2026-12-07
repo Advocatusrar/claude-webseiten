@@ -505,7 +505,7 @@ describe('check for German text on English pages', () => {
     'Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Cyprus',
     'Posteo e.K., Methfesselstr. 38, 10965 Berlin',
     'Sparks & Steel | Independent ferro rod and striker guide',
-    'Basecamp, Blog, Outdoor, Bushcraft, Survival, Striker',
+    'Home, Blog, Outdoor, Bushcraft, Survival, Striker',
   ])('leaves %j alone', (text) => {
     expect(deutscheStellen(text)).toEqual([]);
   });

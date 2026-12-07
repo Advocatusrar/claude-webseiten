@@ -82,7 +82,7 @@ export const UI: Record<Sprache, UiTexte> = {
     fussnavigation: 'Weitere Seiten',
     brotkrumen: 'Brotkrumen',
     seiten: {
-      start: 'Basecamp',
+      start: 'Start',
       vergleichstest: 'Vergleichstest',
       testmethode: 'So teste ich',
       rechner: 'Rechner',
@@ -139,7 +139,7 @@ export const UI: Record<Sprache, UiTexte> = {
     fussnavigation: 'More pages',
     brotkrumen: 'Breadcrumb',
     seiten: {
-      start: 'Basecamp',
+      start: 'Home',
       vergleichstest: 'Comparison',
       testmethode: 'How I test',
       rechner: 'Calculators',

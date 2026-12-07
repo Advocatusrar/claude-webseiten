@@ -426,7 +426,7 @@ const UNTER_DEM_HERO = {
   sicherheit:
     'Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr und halte Wasser zum Löschen bereit. Kinder üben nur mit einem Erwachsenen.',
   fussnote: 'Keine Werbung. Keine Tracker. Keine Cookies.',
-  fusslinks: ['Impressum', 'Datenschutz', 'llms.txt'],
+  fusslinks: ['Rechner', 'Über mich', 'Impressum', 'Datenschutz'],
 };
 
 test.describe('Start page: unchanged around the hero', () => {

@@ -46,7 +46,7 @@ export const GET: APIRoute = async () => {
   z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
 
   z.push('## Seiten', '');
-  z.push(`- [Basecamp](${absoluteUrl(pfade.start)}): Startseite mit Einstiegen nach Zielgruppe und Themen`);
+  z.push(`- [Start](${absoluteUrl(pfade.start)}): Startseite mit Einstiegen nach Zielgruppe und Themen`);
   z.push(
     produkte.length === 0
       ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode und Stand der Tests; noch keine Produkte erfasst`

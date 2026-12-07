@@ -210,7 +210,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 06.12.2026.
 
 | Deutsch                                              | Englisch                                             | Hinweis                                                                                |
 | ---------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Basecamp (Startseite)                                | Basecamp                                             | Eigenname, bleibt                                                                      |
+| Start (Startseite)                                   | Home                                                 | Menüpunkt und Brotkrumen; vorher „Basecamp“ (umbenannt am 2026-12-07)                  |
 | Blog                                                 | Blog                                                 |                                                                                        |
 | Artikel                                              | article                                              |                                                                                        |
 | Grundlagenartikel                                    | background article                                   | Satz: „Background article, contains no test results of my own“                         |

@@ -137,12 +137,12 @@ export const BREITEN_ALLE_SEITEN = [320, 360];
  */
 export const NAVIGATION = {
   seiten: [
-    { pfad: STARTSEITEN.de, sprache: 'de', aktuell: { text: 'Basecamp', wert: 'page' } },
+    { pfad: STARTSEITEN.de, sprache: 'de', aktuell: { text: 'Start', wert: 'page' } },
     { pfad: 'vergleichstest/', sprache: 'de', aktuell: { text: 'Vergleichstest', wert: 'page' } },
     { pfad: 'blog/feuerstahl-mit-kindern/', sprache: 'de', aktuell: { text: 'Blog', wert: 'true' } },
     { pfad: 'ueber-mich/', sprache: 'de', aktuell: { text: 'Über mich', wert: 'page' } },
     { pfad: 'kontakt/', sprache: 'de', aktuell: { text: 'Kontakt', wert: 'page' } },
-    { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Basecamp', wert: 'page' } },
+    { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Home', wert: 'page' } },
     { pfad: 'en/comparison/', sprache: 'en', aktuell: { text: 'Comparison', wert: 'page' } },
     { pfad: 'en/about/', sprache: 'en', aktuell: { text: 'About me', wert: 'page' } },
     { pfad: 'en/contact/', sprache: 'en', aktuell: { text: 'Contact', wert: 'page' } },

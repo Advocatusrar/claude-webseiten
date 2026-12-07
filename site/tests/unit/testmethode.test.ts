@@ -3,7 +3,7 @@
 // - /testmethode/ and /en/test-method/ show the whole of src/texte/testmethodik.md and src/texte/en/testmethodik.md:
 //   every heading of the Markdown as an H2 in the same order, the full running text, every link of it still a link
 //   (on the English page links to pages not translated yet would turn into "(coming soon)"); one H1, a title and a
-//   description of their own, breadcrumbs Basecamp › comparison › test method with the matching BreadcrumbList, a
+//   description of their own, breadcrumbs Start / Home › comparison › test method with the matching BreadcrumbList, a
 //   WebPage in JSON-LD, canonical, hreflang de, en and x-default and the language switcher.
 // - The comparison page keeps the section #so-testen-wir / #how-i-test as a summary: the table "Messgrößen auf einen
 //   Blick" / "Measurements at a glance" exactly once, with the rows of the Markdown table (taken from the Markdown, not
@@ -75,7 +75,7 @@ const FALL: Record<
     markdown: methodeDe,
     tabelle: 'Messgrößen auf einen Blick',
     krumen: [
-      ['Basecamp', ''],
+      ['Start', ''],
       ['Vergleichstest', 'vergleichstest/'],
       ['So teste ich', 'testmethode/'],
     ],
@@ -89,7 +89,7 @@ const FALL: Record<
     markdown: methodeEn,
     tabelle: 'Measurements at a glance',
     krumen: [
-      ['Basecamp', 'en/'],
+      ['Home', 'en/'],
       ['Comparison', 'en/comparison/'],
       ['How I test', 'en/test-method/'],
     ],

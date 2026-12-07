@@ -139,6 +139,9 @@ in der Dokumentation der Anbieter geprüft.
 3. Rangliste, dann Rechner für das Setup, dann Rechner für die Verbesserung des eigenen
    Sets, jeweils schrittweise.
 4. Später: Messervergleich, mit eigener Spezifikation.
+   **Messer wird ein großes Thema im Bereich Stahl (Angabe des Betreibers,
+   07.12.2026).** Mit dem Messervergleich dann Themen-Schema, Startseite,
+   „Über mich“ und `llms.txt` um den Umfang ergänzen.
 
 Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
 
