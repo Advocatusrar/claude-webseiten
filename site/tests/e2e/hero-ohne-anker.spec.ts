@@ -25,7 +25,6 @@ import {
   GRAFIK,
   knopfUnten,
   ohneAnker,
-  SCHRITTE,
   startseite,
   ZIELE_DESKTOP,
 } from './hero-funken';
@@ -72,7 +71,7 @@ for (const sprache of ['de', 'en'] as const) {
             }, AB48);
             // Control: a viewport where browsers with anchor positioning show the jet, laid out without it, on the
             // side of 56em given in OHNE_ANKER (the hero width in em, and the rule that applies, by its --reichweite).
-            // Still, nothing in the graphic moves, so one step measures the whole still picture.
+            // Still, nothing in the graphic runs (vermessen in hero-funken.ts measures the still picture in one step).
             const reichweite = ab56em ? REICHWEITE.ab56em : REICHWEITE.unter56em;
             expect(lage, `${vorsatz}: layout without anchor positioning, hero ${lage.heroEm}em wide`).toEqual({
               ab48: true,
@@ -88,7 +87,7 @@ for (const sprache of ['de', 'en'] as const) {
             });
             if (bewegung === 'no-preference') expect(lage.animationen, `${vorsatz}: animations`).toBeGreaterThan(0);
 
-            const flug = await fliegen(page, ZIELE_DESKTOP, info, bewegung === 'reduce' ? 1 : SCHRITTE);
+            const flug = await fliegen(page, ZIELE_DESKTOP, info);
             const text = `${vorsatz}; font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
             expect.soft(flug.funken, `${text}: rendered sparks`).toBe(FUNKEN_UNTER48);
             expect.soft(flug.koepfe, `${text}: visible sparks`).toHaveLength(FUNKEN_UNTER48);

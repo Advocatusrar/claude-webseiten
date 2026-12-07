@@ -1,7 +1,10 @@
 // The hero sparks with each fallback font forced (see hero-funken.spec.ts for what is checked and why): on wide screens
 // on all text of the hero, on the German and on the English start page, and on mobile widths on the heading of the
-// English one. These are the longest browser tests (a whole flight of every spark at up to eight widths per test; in
-// the CI up to 55 s each). The German check on mobile widths is in hero-funken.spec.ts.
+// English one. These are the longest browser tests (a whole flight of every spark at up to seven widths per test).
+// Measured locally on 7 December 2026 with 2 workers: 33 to 36 s each moving, 3 to 4 s still (the still picture is
+// measured in one step, see vermessen in hero-funken.ts); estimated for the CI from the runs of that day (47791510845,
+// 47791711336) scaled by those measurements: about 47 s moving, up to about 64 s on a slow runner, 5 to 6 s still.
+// The German check on mobile widths is in hero-funken.spec.ts.
 // They have their own file because of the shards in the CI: Playwright cuts the list of tests into shards by count,
 // in the order of the files within each project (details in playwright.config.ts). The name sorts this file right
 // after the few comparison-* tests, at the front of each project: in mobil-hell its tests fall into the first shard,

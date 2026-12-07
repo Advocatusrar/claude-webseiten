@@ -21,10 +21,14 @@ export default defineConfig({
   // E2E_BASE_URL server.spec.ts is skipped and drops out of the count, and the split differs from the CI).
   // To estimate the run time: take the logs of the four shard jobs (gh api repos/<owner>/<repo>/actions/jobs/<id>/logs;
   // the list reporter prints every test with its duration), sum the durations per shard and halve them (2 workers):
-  // that matched the test step of each shard within 6 % (two CI runs, 2 December 2026). The runners differ in speed,
-  // the long hero tests up to 1.9 times between two runs, so average two runs or measure locally with 2 workers against
-  // that same split (set the tests the CI skips, such as fonts it lacks, to 0); then assign the durations to the new
-  // order of the files and sum each block of a quarter of the tests.
+  // that matched the test step of each shard within 6 % (two CI runs, 2 December 2026; on 7 December 2026 within 3 %
+  // for the three long shards and 8 % for the short second one, runs 47791510845 and 47791711336). The runners
+  // differ in speed, the long hero tests up to 1.9 times between two runs (the first shard 1.3 times on 7 December
+  // 2026), so average two runs or measure locally with 2 workers against that same split (set the tests the CI skips,
+  // such as fonts it lacks, to 0); then assign the durations to the new order of the files and sum each block of a
+  // quarter of the tests. Estimated on 7 December 2026, after the spark measurement got faster (vermessen in
+  // tests/e2e/hero-funken.ts), from those two runs scaled by local measurements before and after: the longest shard
+  // (the first) about 4.9 min on a normal runner and 6.4 min on a slow one, the others 1.9 to 4.7 min.
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
