@@ -1482,6 +1482,11 @@ legend {
   font-weight: 500;
 }
 
+.knopf.folgt:hover {
+  filter: none;
+  color: var(--muted);
+}
+
 .abschnitt {
   margin-top: var(--space-7);
 }
