@@ -61,7 +61,10 @@ export async function startseite(
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(bewegung === 'reduce');
 }
 
-/** Samples per spark over one period of its animation (progress 0 to 0.999). */
+/**
+ * Samples per spark over one period of its animation (progress 0 to 0.999) while the sparks move. A still picture is
+ * measured once (vermessen).
+ */
 export const SCHRITTE = 1000;
 /** A spark counts as visible above this opacity (its own times that of everything it sits in). */
 export const SICHTBAR_AB = 0.05;
@@ -145,12 +148,13 @@ export type Flug = {
  * Pauses the spark animations and steps every spark through one period: progress 0 to 0.999 in SCHRITTE steps
  * (a positive delay counts as part of the period). At each step every visible spark is mapped to the screen as a
  * polygon along its outline, tail included, and compared with the text lines of the heading, the text below it (the
- * given Ziele), the graphic box and the hero. Without animations (reduced motion) every step shows the still picture,
- * so a caller that has made sure the graphic has none may pass 1 step (hero-ohne-anker.spec.ts).
+ * given Ziele), the graphic box and the hero. Still (prefers-reduced-motion: reduce) nothing may animate the graphic
+ * (no animation in it or on what carries it, no SMIL animation element in it), or this fails: the steps only set the
+ * time of its animations, so without any every step shows the same still picture, and one step measures it whole.
  */
-export function vermessen(page: Page, ziele: Ziel[], schritte = SCHRITTE): Promise<Flug> {
+export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
   return page.locator(GRAFIK).evaluate(
-    (svg, [schritte, sichtbarAb, zielListe, ab48Abfrage]) => {
+    (svg, [alleSchritte, sichtbarAb, zielListe, ab48Abfrage]) => {
       type K = { links: number; oben: number; rechts: number; unten: number };
       type P = [number, number];
       const kasten = (r: DOMRect): K => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
@@ -280,26 +284,77 @@ export function vermessen(page: Page, ziele: Ziel[], schritte = SCHRITTE): Promi
           Math.max(k.oben - h.unten, 0, h.oben - k.unten),
         );
 
+      // Still, nothing may move the graphic: no animation in it or on anything that carries it (the ones paused
+      // below), and no SMIL animation element in it (the steps would not set those). A still picture that moves fails
+      // here instead of being measured at one moment. Without them every step would show the same picture, so one
+      // step measures it whole.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) {
+        const beschreiben = (a: Animation) => {
+          const ziel = (a.effect as KeyframeEffect | null)?.target;
+          const name = a instanceof CSSAnimation ? a.animationName : a.constructor.name;
+          return `${name} on ${ziel?.localName}.${ziel?.getAttribute('class') ?? ''}`;
+        };
+        const traeger: Animation[] = [];
+        for (let e = svg.parentElement; e; e = e.parentElement) traeger.push(...e.getAnimations());
+        const smil = new Set(['animate', 'animateMotion', 'animateTransform', 'set']);
+        const laufend = [
+          ...svg.getAnimations({ subtree: true }).map((a) => `${beschreiben(a)} in the graphic`),
+          ...traeger.map((a) => `${beschreiben(a)} around the graphic`),
+          ...[...svg.querySelectorAll('*')]
+            .filter((el) => smil.has(el.localName))
+            .map((el) => `SMIL <${el.localName}> in ${el.parentElement?.getAttribute('class') ?? 'the graphic'}`),
+        ];
+        if (laufend.length > 0) {
+          throw new Error(
+            `still picture (prefers-reduced-motion: reduce), yet ${laufend.length} animations: ` +
+              `${laufend.slice(0, 5).join(', ')}${laufend.length > 5 ? ', ...' : ''}`,
+          );
+        }
+      }
+      const schritte = still ? 1 : alleSchritte;
+
       // Nothing in the graphic may run on its own while the sparks are stepped.
       for (const a of svg.getAnimations({ subtree: true })) a.pause();
       for (let e = svg.parentElement; e; e = e.parentElement) for (const a of e.getAnimations()) a.pause();
 
-      // Per rendered spark: its outline in its own coordinates (finely sampled, straight runs reduced to their
-      // ends), its animations (on the spark or a wrapper inside the graphic) and the length of one period.
+      // The outline of a spark in its own coordinates (finely sampled, straight runs reduced to their ends). It
+      // depends only on its geometry: its tag, its attributes other than class, and the geometry properties CSS can
+      // set. The sparks share one path, so it is sampled once per geometry (getPointAtLength took about 2 s per call
+      // of vermessen when sampled per spark). A length in percent stays unresolved in the key ("10%"); that is enough,
+      // since all sparks lie in the one viewport of this SVG, which every percentage refers to.
+      const umrisse = new Map<string, P[]>();
+      const geometrie = ['d', 'x', 'y', 'width', 'height', 'r', 'rx', 'ry', 'cx', 'cy'];
+      const umrissVon = (el: SVGGeometryElement): P[] => {
+        const stil = getComputedStyle(el);
+        const schluessel = JSON.stringify([
+          el.localName,
+          [...el.attributes].filter((a) => a.name !== 'class').map((a) => [a.name, a.value]),
+          geometrie.map((p) => stil.getPropertyValue(p)),
+        ]);
+        const bekannt = umrisse.get(schluessel);
+        if (bekannt) return bekannt;
+        const laenge = el.getTotalLength();
+        const roh: P[] = [];
+        for (let i = 0; i < 400; i++) {
+          const q = el.getPointAtLength((laenge * i) / 400);
+          roh.push([q.x, q.y]);
+        }
+        const umriss = roh.filter((p, i) => {
+          const a = roh[(i + roh.length - 1) % roh.length];
+          const b = roh[(i + 1) % roh.length];
+          return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) > 1e-9;
+        });
+        umrisse.set(schluessel, umriss);
+        return umriss;
+      };
+
+      // Per rendered spark: its outline, its animations (on the spark or a wrapper inside the graphic) and the length
+      // of one period.
       const daten = [...svg.querySelectorAll<SVGGeometryElement>('.funke')]
         .filter((el) => el.checkVisibility())
         .map((el) => {
-          const laenge = el.getTotalLength();
-          const roh: P[] = [];
-          for (let i = 0; i < 400; i++) {
-            const q = el.getPointAtLength((laenge * i) / 400);
-            roh.push([q.x, q.y]);
-          }
-          const umriss = roh.filter((p, i) => {
-            const a = roh[(i + roh.length - 1) % roh.length];
-            const b = roh[(i + 1) % roh.length];
-            return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) > 1e-9;
-          });
+          const umriss = umrissVon(el);
           const animationen: Animation[] = [];
           for (let e: Element | null = el; e && e !== svg; e = e.parentElement) animationen.push(...e.getAnimations());
           let dauer = 0;
@@ -324,7 +379,7 @@ export function vermessen(page: Page, ziele: Ziel[], schritte = SCHRITTE): Promi
         quelle,
         em: parseFloat(getComputedStyle(h1).fontSize),
         ab48: matchMedia(ab48Abfrage).matches,
-        still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        still,
         koepfe: [] as { name: string; erster: P; letzter: P; hoechster: number }[],
         funken: daten.length,
         sichtbareProben: 0,
@@ -366,7 +421,9 @@ export function vermessen(page: Page, ziele: Ziel[], schritte = SCHRITTE): Promi
 
           const m = d.el.getScreenCTM();
           if (!m) throw new Error(`${d.name}: no screen CTM`);
-          const abbilden = ([x, y]: P): P => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+          // The entries read once per spark and step, not per point (each read of a DOMMatrix entry calls the browser).
+          const [ma, mb, mc, md, me, mf] = [m.a, m.b, m.c, m.d, m.e, m.f];
+          const abbilden = ([x, y]: P): P => [ma * x + mc * y + me, mb * x + md * y + mf];
           const punkte = d.umriss.map(abbilden);
           const xs = punkte.map((p) => p[0]);
           const ys = punkte.map((p) => p[1]);
@@ -481,7 +538,7 @@ export function vermessen(page: Page, ziele: Ziel[], schritte = SCHRITTE): Promi
       }
       return flug;
     },
-    [schritte, SICHTBAR_AB, ziele, AB48] as const,
+    [SCHRITTE, SICHTBAR_AB, ziele, AB48] as const,
   );
 }
 
@@ -503,16 +560,12 @@ export async function schriftDerUeberschrift(page: Page): Promise<string> {
 
 /**
  * Measures one period of every spark on the page as it is (see vermessen) and the font of the heading, notes the
- * closest calls, and makes sure there was something to measure. Steps as vermessen.
+ * closest calls, and makes sure there was something to measure. Steps as vermessen: SCHRITTE while the sparks move,
+ * one step for the still picture, which must have no animation.
  */
-export async function fliegen(
-  page: Page,
-  ziele: Ziel[],
-  info: TestInfo,
-  schritte = SCHRITTE,
-): Promise<Flug & { schrift: string }> {
+export async function fliegen(page: Page, ziele: Ziel[], info: TestInfo): Promise<Flug & { schrift: string }> {
   const schrift = await schriftDerUeberschrift(page);
-  const flug = await vermessen(page, ziele, schritte);
+  const flug = await vermessen(page, ziele);
   const ersteZeile = flug.zeilen[0];
   info.annotations.push(
     { type: 'font of the heading', description: schrift },
