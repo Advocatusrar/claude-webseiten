@@ -7,7 +7,7 @@
 // hyphens: auto). So a word split after such a hyphen passes; the requirement was that no word is split without one,
 // not that no word is ever split. A page lists the entries of the header whose page exists in its language (SEITEN in
 // src/lib/sprache.ts, read in seitentabelle.ts, as SiteHeader.astro does): German pages all six, English pages those
-// translated (with the English blog also six: "Basecamp", "Comparison", "Calculators", "Blog", "About me", "Contact");
+// translated (with the English blog also six: "Home", "Comparison", "Calculators", "Blog", "About me", "Contact");
 // the pages include an entry marked aria-current="page" (filled, with a ring) and one marked aria-current="true" (an
 // article inside the blog). Two ways to get larger type, see schriftgroesse.ts;
 // pages and widths are in NAVIGATION there. Below 48rem the navigation is folded behind the menu button
@@ -29,7 +29,7 @@ import { reihen, umbrueche } from './umbruch';
  * name in each language (written out, not read from src/lib/ui.ts).
  */
 const NAV: readonly { seite: SeitenName; text: Record<Sprache, string> }[] = [
-  { seite: 'start', text: { de: 'Basecamp', en: 'Basecamp' } },
+  { seite: 'start', text: { de: 'Start', en: 'Home' } },
   { seite: 'vergleichstest', text: { de: 'Vergleichstest', en: 'Comparison' } },
   { seite: 'rechner', text: { de: 'Rechner', en: 'Calculators' } },
   { seite: 'blog', text: { de: 'Blog', en: 'Blog' } },
@@ -176,7 +176,7 @@ test.describe('main navigation at the default font size', () => {
         const lage = await vermessen(page);
         expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
         expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([
-          ['Basecamp', 'Vergleichstest'],
+          ['Start', 'Vergleichstest'],
           ['Rechner', 'Blog'],
           ['Über mich', 'Kontakt'],
         ]);

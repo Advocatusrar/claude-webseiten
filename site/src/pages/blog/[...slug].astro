@@ -50,7 +50,7 @@ const seitenUrl = absoluteUrl(pfade.artikel(eintrag.id));
 const entwurf = data.draft;
 const markdown = hatMarkdownFassung(eintrag) && !entwurf ? url(pfade.artikelMarkdown(eintrag.id)) : null;
 const krumen: Krume[] = [
-  { name: 'Basecamp', pfad: pfade.start },
+  { name: 'Start', pfad: pfade.start },
   { name: 'Blog', pfad: pfade.blog },
   { name: data.title, pfad: pfade.artikel(eintrag.id) },
 ];

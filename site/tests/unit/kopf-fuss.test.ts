@@ -1,7 +1,8 @@
 // Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
-// navigation in their order (Basecamp, comparison, calculators, blog, about me, contact; in both languages), which
+// navigation in their order (Start / Home, comparison, calculators, blog, about me, contact), which
 // of them is marked current (the calculators on their own page, /rechner/ and /en/calculators/), the menu button for small screens with the navigation it controls, the language switcher behind the navigation, the script in
-// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me.
+// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me
+// before the legal pages, and no link to llms.txt (removed 7 December 2026).
 // How the menu behaves in the browser is checked in tests/e2e/kopf-menue.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -26,7 +27,7 @@ const seite = (pfad: string) =>
 /** The entries each navigation must have, written out (not read from src/lib/ui.ts or SEITEN). */
 const NAVIGATION: Record<Sprache, [string, string][]> = {
   de: [
-    ['Basecamp', ''],
+    ['Start', ''],
     ['Vergleichstest', 'vergleichstest/'],
     ['Rechner', 'rechner/'],
     ['Blog', 'blog/'],
@@ -34,7 +35,7 @@ const NAVIGATION: Record<Sprache, [string, string][]> = {
     ['Kontakt', 'kontakt/'],
   ],
   en: [
-    ['Basecamp', 'en/'],
+    ['Home', 'en/'],
     ['Comparison', 'en/comparison/'],
     ['Calculators', 'en/calculators/'],
     ['Blog', 'en/blog/'],
@@ -49,7 +50,6 @@ const FUSS: Record<Sprache, [string, string][]> = {
     ['Über mich', 'ueber-mich/'],
     ['Impressum', 'impressum/'],
     ['Datenschutz', 'datenschutz/'],
-    ['llms.txt', 'llms.txt'],
   ],
   en: [
     ['Calculators', 'en/calculators/'],
@@ -88,7 +88,7 @@ const navigation = (html: string) => teil(kopf(html), /<nav\b[^>]*\bid="hauptmen
 describe('main navigation', () => {
   it.each([
     // [path, language, entry marked current, its value]
-    ['', 'de', 'Basecamp', 'page'],
+    ['', 'de', 'Start', 'page'],
     ['vergleichstest/', 'de', 'Vergleichstest', 'page'],
     ['rechner/', 'de', 'Rechner', 'page'],
     ['blog/', 'de', 'Blog', 'page'],
@@ -96,7 +96,7 @@ describe('main navigation', () => {
     ['ueber-mich/', 'de', 'Über mich', 'page'],
     ['kontakt/', 'de', 'Kontakt', 'page'],
     ['impressum/', 'de', undefined, undefined],
-    ['en/', 'en', 'Basecamp', 'page'],
+    ['en/', 'en', 'Home', 'page'],
     ['en/comparison/', 'en', 'Comparison', 'page'],
     ['en/calculators/', 'en', 'Calculators', 'page'],
     ['en/blog/', 'en', 'Blog', 'page'],
@@ -166,12 +166,15 @@ describe('footer', () => {
     ['', 'de', 'Weitere Seiten'],
     ['en/', 'en', 'More pages'],
   ] as const)(
-    'on /%s links the calculators and the page about me before the legal pages',
+    'on /%s links the calculators and the page about me before the legal pages, and not llms.txt',
     async (pfad, sprache, name) => {
       const html = await seite(pfad);
       const fuss = teil(html, /<footer\b/, 'footer');
       expect(tags(fuss, 'nav').map((n) => n['aria-label'])).toEqual([name]);
       expect(links(fuss)).toEqual(FUSS[sprache].map(([t, p]) => [t, url(p), undefined]));
+      // llms.txt is linked from no part of the footer, neither as link target nor as text
+      expect(tags(fuss, 'a').filter((a) => /llms/i.test(a.href ?? ''))).toEqual([]);
+      expect(fuss).not.toMatch(/llms/i);
     },
   );
 });

@@ -4,7 +4,8 @@
 // source list of an English article, read from its file, and the German headwords their labels quote,
 // HINWEIS_AUSNAHMEN in sprachen.ts) and no links to German pages on English pages,
 // "(coming soon)" for pages that are not translated yet, the English legal texts, the site name, the
-// sitemap, dates, no redirect by language and no cookies.
+// sitemap, dates, the start page at the root of every breadcrumb trail under the name of its menu entry
+// ("Start", "Home"; "Basecamp" until 7 December 2026), no redirect by language and no cookies.
 //
 // Which pages form a pair is read from SEITEN in src/lib/sprache.ts (loaded with Vite, because
 // src/lib/url.ts needs import.meta.env), so a page that gets its English path there is covered by
@@ -32,7 +33,7 @@ import {
 import { htmlSeiten, pfad, test as crawlTest, type Abruf } from './crawl';
 import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
 import { htmlTextstellen, markdownText } from './ich-form';
-import { EIN_PROJEKT } from './projekte';
+import { EIN_PROJEKT, NUR_MOBIL_HELL } from './projekte';
 import {
   DEUTSCHES_DATUM,
   datumErwartet,
@@ -865,6 +866,79 @@ test.describe('Sprachen', () => {
     );
     expect(funde).toEqual([]);
   });
+
+  // HTML only, no layout: one project is enough.
+  test(
+    'every breadcrumb trail starts at the start page of its language under the name of its menu entry (Start, Home), the same in the BreadcrumbList',
+    { tag: NUR_MOBIL_HELL },
+    async ({ crawl, baseURL }) => {
+      /** Name of the start page in menu and breadcrumbs, written out (not read from src/lib/ui.ts). */
+      const START: Record<Sprache, string> = { de: 'Start', en: 'Home' };
+      /** Pages that must have a trail, written out, so that the test cannot pass on no page at all. */
+      const MIT_KRUMEN = [
+        'vergleichstest/',
+        'testmethode/',
+        'rechner/',
+        'blog/',
+        'ueber-mich/',
+        'kontakt/',
+        'en/comparison/',
+        'en/test-method/',
+        'en/calculators/',
+        'en/about/',
+        'en/contact/',
+      ];
+      const textVon = (html: string) => htmlTextstellen(html)[0].text.replace(/\s+/g, ' ').trim();
+      /** Links of a piece of HTML as [text, path without base]. */
+      const linksIn = (html: string) =>
+        [...html.matchAll(/<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a\s*>/gi)].map(([, attrs, inhalt]) => [
+          textVon(inhalt),
+          ohneBasisPfad(tags(`<a${attrs}>`, 'a')[0].href ?? '', baseURL!),
+        ]);
+      const funde: string[] = [];
+      const mitKrumen: string[] = [];
+      for (const seite of htmlSeiten(crawl).filter((a) => a.status === 200)) {
+        const html = seite.text ?? '';
+        const relativ = ohneBasisPfad(seite.url, baseURL!);
+        const sprache = spracheAusPfad(relativ);
+        const start = STARTSEITEN[sprache];
+        const sichtbar = /<nav\b[^>]*\bclass="[^"]*\bkrumen\b[^"]*"[^>]*>([\s\S]*?)<\/nav\s*>/i.exec(html)?.[1];
+        const listen = [...html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script\s*>/gi)]
+          .flatMap(([, json]) => [JSON.parse(json) as Record<string, unknown>].flat())
+          .filter((x) => x['@type'] === 'BreadcrumbList');
+        if (sichtbar === undefined && listen.length === 0) continue;
+        mitKrumen.push(relativ);
+        const ist = (was: string, wert: unknown, soll: unknown) => {
+          if (JSON.stringify(wert) !== JSON.stringify(soll))
+            funde.push(`/${relativ} ${was}: ${JSON.stringify(wert)} statt ${JSON.stringify(soll)}`);
+        };
+        const krumen = [...(sichtbar ?? '').matchAll(/<li\b[^>]*>([\s\S]*?)<\/li\s*>/gi)].map(([, inhalt]) => inhalt);
+        ist('visible trail and BreadcrumbList', [sichtbar !== undefined, listen.length], [true, 1]);
+        ist('first entry of the visible trail', krumen.length > 0 ? linksIn(krumen[0]) : [], [[START[sprache], start]]);
+        const hauptmenue = /<nav\b[^>]*\bid="hauptmenue"[^>]*>([\s\S]*?)<\/nav\s*>/i.exec(html)?.[1] ?? '';
+        ist(
+          'menu entry of the start page',
+          linksIn(hauptmenue).filter(([, ziel]) => ziel === start),
+          [[START[sprache], start]],
+        );
+        const eintraege = ((listen[0]?.itemListElement ?? []) as Record<string, unknown>[]).map((e) => ({
+          position: e.position,
+          name: e.name,
+          ziel: ohneBasisPfad(String(e.item), baseURL!),
+        }));
+        ist('first entry of the BreadcrumbList', eintraege.slice(0, 1), [
+          { position: 1, name: START[sprache], ziel: start },
+        ]);
+        ist(
+          'names visible and in the BreadcrumbList',
+          krumen.map(textVon),
+          eintraege.map((e) => e.name),
+        );
+      }
+      expect(mitKrumen, 'pages with a breadcrumb trail').toEqual(expect.arrayContaining(MIT_KRUMEN));
+      expect(funde).toEqual([]);
+    },
+  );
 
   test('dates are written in the language of the page: "30 November 2026" on English pages, "30. November 2026" on German ones', async ({
     crawl,

@@ -20,7 +20,7 @@ const NAV = '.site-header nav#hauptmenue';
 const WAHL = '.site-header nav.sprachwahl';
 
 /** Entries of the German navigation, written out (not read from src/lib/ui.ts). */
-const EINTRAEGE = ['Basecamp', 'Vergleichstest', 'Rechner', 'Blog', 'Über mich', 'Kontakt'];
+const EINTRAEGE = ['Start', 'Vergleichstest', 'Rechner', 'Blog', 'Über mich', 'Kontakt'];
 
 /** Header boxes and states, measured in one go. */
 function kopfLage(page: Page) {
@@ -240,7 +240,7 @@ test.describe('site header from 48rem', { tag: NUR_MOBIL_HELL }, () => {
         expect(l.navSichtbar, `navigation shown; ${text}`).toBe(true);
         expect(l.eintraege.map((e) => e.text)).toEqual(EINTRAEGE);
         // On the start page only its own entry is current.
-        expect(l.eintraege.filter((e) => e.aktuell !== null).map((e) => e.text)).toEqual(['Basecamp']);
+        expect(l.eintraege.filter((e) => e.aktuell !== null).map((e) => e.text)).toEqual(['Start']);
         // Switcher at the right end, right of every entry, behind a visible vertical line.
         expect(l.wahl!.rechts, `switcher at the right edge; ${text}`).toBeCloseTo(l.innen.rechts, 0);
         const navRechts = Math.max(...l.eintraege.map((e) => e.rechts));
@@ -264,12 +264,26 @@ test.describe('site header from 48rem', { tag: NUR_MOBIL_HELL }, () => {
   });
 });
 
-test('llms.txt links the page about me', { tag: NUR_MOBIL_HELL }, async ({ request, baseURL }) => {
-  const antwort = await request.get('llms.txt');
-  expect(antwort.status()).toBe(200);
-  const text = await antwort.text();
-  const ziel = new URL('ueber-mich/', baseURL!.replace(/\/?$/, '/')).pathname;
-  const zeile = text.split('\n').find((z) => /^- \[Über mich\]\(/.test(z));
-  expect(zeile, 'entry "Über mich"').toBeDefined();
-  expect(new URL(/\]\(([^)]+)\)/.exec(zeile!)![1]).pathname).toBe(ziel);
-});
+test(
+  'llms.txt links the start page as "Start", as the menu names it, and the page about me',
+  { tag: NUR_MOBIL_HELL },
+  async ({ request, baseURL }) => {
+    const antwort = await request.get('llms.txt');
+    expect(antwort.status()).toBe(200);
+    const text = await antwort.text();
+    const basis = baseURL!.replace(/\/?$/, '/');
+    const zeilen = text.split('\n');
+    for (const [name, pfad] of [
+      [EINTRAEGE[0], ''],
+      ['Über mich', 'ueber-mich/'],
+    ]) {
+      const treffer = zeilen.filter((z) => z.startsWith(`- [${name}](`));
+      expect(treffer, `entry "${name}"`).toHaveLength(1);
+      expect(new URL(/\]\(([^)]+)\)/.exec(treffer[0])![1]).pathname, `target of "${name}"`).toBe(
+        new URL(pfad, basis).pathname,
+      );
+    }
+    // the old name of the menu entry is no link text any more (the word itself may appear in an article description)
+    expect(text).not.toContain('[Basecamp]');
+  },
+);

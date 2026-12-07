@@ -1,7 +1,7 @@
 // The calculators on a page of their own, /rechner/ and /en/calculators/ (docs/spec-englisch.md, change 1.4), rendered
 // with the Astro container in German and English.
 // - The page: one H1, a title and a description of its own (not those of the comparison page), canonical, breadcrumbs
-//   Basecamp › Rechner / Calculators with the matching BreadcrumbList, a WebPage in JSON-LD, hreflang de, en and
+//   Start › Rechner / Home › Calculators with the matching BreadcrumbList, a WebPage in JSON-LD, hreflang de, en and
 //   x-default and the language switcher. Which entry of the main navigation is current is checked in kopf-fuss.test.ts.
 // - Both calculators, each a section labelled by its H2 with the id rechner-lebensdauer or rechner-alter, the same in
 //   both languages (texts link to them), and the headings below the only H1 without a skipped level.
@@ -66,7 +66,7 @@ const FALL: Record<
     pfad: 'rechner/',
     vergleich: { seite: Vergleichstest, pfad: 'vergleichstest/', anker: 'rechner', titel: 'Rechner' },
     krumen: [
-      ['Basecamp', ''],
+      ['Start', ''],
       ['Rechner', 'rechner/'],
     ],
     lang: 'de-DE',
@@ -81,7 +81,7 @@ const FALL: Record<
     pfad: 'en/calculators/',
     vergleich: { seite: Comparison, pfad: 'en/comparison/', anker: 'calculators', titel: 'Calculators' },
     krumen: [
-      ['Basecamp', 'en/'],
+      ['Home', 'en/'],
       ['Calculators', 'en/calculators/'],
     ],
     lang: 'en-GB',
