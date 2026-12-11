@@ -1,5 +1,5 @@
 // The operator's own measurements of rods, strikers and sets (block `messungen` of the collection `produkte`,
-// docs/spec-daten.md) as the rows of the three tables of the comparison page, in German and English. Measurements of
+// docs/spec-daten.md) as the rows of the table of the comparison page (one row per set, its rod and striker under "Alle Maße"), in German and English. Measurements of
 // dimensions are no test results: a product with only `messungen` has no `eigenerTest` and is not counted as tested.
 import type { CollectionEntry } from 'astro:content';
 import { zahlSprache } from './format';
@@ -28,7 +28,7 @@ export interface Messdaten {
 
 /**
  * The products of the general product table of the comparison pages: those with a test of their own and those without
- * measurements. Products with only `messungen` are in the three measurement tables instead. One filter for the
+ * measurements. Products with only `messungen` are in the measurement table instead. One filter for the
  * comparison pages and for every page that points to that table, so that they cannot drift apart.
  */
 export function produkttabelle(produkte: readonly Produkt[]): Produkt[] {
@@ -45,7 +45,7 @@ export function kinderEignungGemessenerInTabelle(produkte: readonly Produkt[]): 
 }
 
 /**
- * The rows of the three tables, sorted by name. Throws, so that the build stops, if a set names a rod or striker that
+ * The rods, strikers and sets (the rows of the measurement table are the sets), each sorted by name. Throws, so that the build stops, if a set names a rod or striker that
  * does not exist or is of another kind, or (English) if a note has no translation or the other way round.
  */
 export function messdaten(produkte: readonly Produkt[], sprache: Sprache): Messdaten {

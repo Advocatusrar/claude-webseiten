@@ -27,7 +27,7 @@ To make results comparable, I use the same reference striker for all rods and th
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 | Dimensions without ignition tests (rods, strikers, sets) | Lengths with a folding rule of accuracy class II, diameters with digital callipers, some diameters and the hole diameters measured from a photo | cm, mm |
 
-Only values from these measurements appear in the ‘My own measurements’ column and in the dimension tables. Manufacturer specifications are listed separately alongside them.
+Only values from these measurements appear in the ‘My own measurements’ column and in the dimension table. Manufacturer specifications are listed separately alongside them.
 
 ## Conditions and procedure
 
@@ -86,7 +86,7 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 - **Free cord length:** the cord less the paracord extensions at the striker and the rod. It is calculated.
 - **Buffer:** shows whether the free cord length reaches the tip of the rod on paper. From the free cord length I subtract the overall length of the rod and the extension at the rod. A negative value means it does not reach.
 - **Minimum cord length:** the minimum length the cord must have, on paper. It follows from both extensions and the overall length of the rod, with the extension at the rod counted twice.
-- **Calculated:** a value that I work out from measured values instead of measuring it myself. Buffer and minimum cord length are calculated and have not yet been checked in practice. The tables say so.
+- **Calculated:** a value that I work out from measured values instead of measuring it myself. Buffer and minimum cord length are calculated and have not yet been checked in practice. The table says so.
 
 ## Material removed per strike
 

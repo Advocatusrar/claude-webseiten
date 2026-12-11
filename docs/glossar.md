@@ -216,7 +216,7 @@ Stab, Striker und Schnur.
 | Durchmesser aus einem Foto vermessen | diameter measured from a photo | Sonst „eigene Messung“: „my own measurement“ |
 | Volumen | volume | Berechnet aus Durchmesser und Länge; Einheit cm³. Wird nicht angezeigt: Basis uneinheitlich, nicht vergleichbar |
 | Anteil nutzbar | usable share | Nutzbare Stablänge geteilt durch Gesamtlänge, in ganzen Prozent; berechnet. Spaltenkopf „Anteil nutzbar (%)“: „Usable share (%)“ |
-| Balken (Anteil nutzbar) | bar | Dekorative Darstellung in der Tabelle der Stäbe; „Gesamtlänge auf gemeinsamer Skala“: „overall length on a common scale“ |
+| Balken (Anteil nutzbar) | bar | Dekorative Darstellung in der Tabelle, in der Spalte „Nutzbare Stablänge“ (je Set); „Gesamtlänge auf gemeinsamer Skala“: „overall length on a common scale“ |
 | Schnur (im Set, einfache Strecke)                     | cord (single length)                    | Einfache Strecke der Schnur zwischen Striker und Stab. Die Schlaufe läuft doppelt                                                            |
 | Schnur ab Werk, Originalschnur                        | original cord                           | „ab Werk“ im Namen eines Sets: „as delivered“                                                                                                |
 | optimiert (Set mit verlängerter Schnur)               | optimised                               | Britisch mit „s“                                                                                                                             |
@@ -311,6 +311,8 @@ Stab, Striker und Schnur.
 | Selbst gemessen (Nachweisleiste der Startseite)      | Measured by me                                       | Überschrift der Zahlenleiste; „Datenstand“ steht dort als „Data as of“                 |
 | Stäbe, Striker, Sets (Zahlen der Nachweisleiste)     | Rods, Strikers, Sets                                 | Gezählt werden Produkte mit eigenen Messungen (`messungen`), keine getesteten          |
 | Maße (eigene Messungen ohne Zündtest)                | dimensions                                           | Wie auf `/en/comparison/` („my own dimensions“)                                        |
+| Alle Maße (aufklappbar je Set) | All measurements | Zusammenfassung des `<details>` unter jeder Zeile der Satztabelle; unsichtbar angehängt: „zu <Set>“: „for <set>“. Die Blöcke darin heißen „Stab“, „Striker“, „Schnur“: „Rod“, „Striker“, „Cord“ |
+| Stab gesamt, Nutzbare Stablänge, Durchmesser Stab, Nutzbarer Griff Striker (Spaltenköpfe der Satztabelle) | Overall rod length, Usable rod length, Rod diameter, Striker usable handle | Die vier Maße der Satztabelle neben der freien Schnurlänge |
 | Alle Messwerte im Vergleichstest                     | All measurements in the comparison                   | Link der Nachweisleiste                                                                |
 | So messe ich                                         | How I measure                                        | Zweiter Link der Nachweisleiste, führt zu „So teste ich“ („How I test“)                |
 | Und die gemessenen Sets?                             | And the measured sets?                               | Abschnitt auf „Nach dem Feuerkurs“                                                     |

@@ -1,8 +1,13 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
 Status: freigegeben
-Version: 1.0
+Version: 1.1
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
+Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
+eine kompakte Satztabelle mit 13 Zeilen. Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
+Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile klappt „Alle Maße“
+auf (`<details>`, ohne Skript) mit den drei Blöcken Stab, Striker und Schnur; kein bisher angezeigter Wert fällt weg. Ein Stab oder
+Striker ohne Set bricht den Build ab, weil seine Werte sonst nirgends stünden.
 
 ## Ziel
 
@@ -27,7 +32,7 @@ Personenangaben.
    (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Schnurlänge, Puffer und Mindestschnur.
 4. **Berechnete Werte** sind in der Tabelle und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
    Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
-   erscheinen unter den Tabellen.
+   erscheinen einmal unter der Tabelle.
 5. **Puffer und Mindestschnur** werden angezeigt, mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
 6. **Testmethodik** im Vergleichstest um Messmittel und die Definitionen der Maße ergänzt (siehe unten).
 
@@ -77,7 +82,7 @@ Betreibers.
   zusammen mit dem Wildo-Striker. Ein Test steht nicht dahinter. Das Skript trägt den Satz in `NOTIZEN` ein
   (englisch: „I use the rod with the Wildo striker.“).
 - **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
-  Tabelle beim Set.
+  Tabelle beim Set (im Block „Schnur“ unter „Alle Maße“).
 - **Tester:** „Funken & Stahl“.
 - **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben;
   bei Ödland, Ember Rock, Newaner und Silent Bushcraft aus einem Foto vermessen (kein eigenes Datum). Lochdurchmesser
@@ -122,10 +127,10 @@ Betreibers.
 
 ## Abnahmekriterien
 
-- [ ] Alle 12 Stäbe, 11 Striker und 13 Sets erscheinen im Vergleichstest, deutsch und englisch, mit den Werten aus
-      der Datei; Zahlen stimmen mit der Datei überein (Test gegen eine Prüfliste).
+- [ ] Alle 13 Sets erscheinen im Vergleichstest in einer Tabelle, deutsch und englisch, und alle 12 Stäbe und 11 Striker mit
+      allen Werten unter „Alle Maße“ ihres Sets, mit den Werten aus der Datei; Zahlen stimmen mit der Datei überein (Test gegen eine Prüfliste).
 - [ ] Berechnete Werte (Griffstrecke, Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
-      in den Tabellen („berechnet“ im Spaltenkopf) und im Schema (Feldname und Kommentar in
+      in der Tabelle („berechnet“ im Spaltenkopf und bei den Werten unter „Alle Maße“) und im Schema (Feldname und Kommentar in
       `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
       Mindestschnur zusätzlich als „nicht in der Praxis geprüft“.
 - [ ] Kein Wert erscheint, der nicht in der Datei steht oder daraus berechnet ist (nur die Spalten mit „berechnet“); leere Felder bleiben leer; keine Händler- oder
@@ -138,5 +143,5 @@ Betreibers.
 - [ ] Testmethodik nennt Messmittel und die Definitionen von nutzbarer Länge, Griff, Schnur, freier Länge, Puffer und
       Mindestschnur; sie beschreibt Pullback noch nicht.
 - [ ] Englische Fassung von einem zweiten Agenten gegen die deutsche geprüft.
-- [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Tabellen mit Kopfzeilen, auf dem
-      Handy lesbar).
+- [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Tabelle mit Kopfzeilen, auf dem
+      Handy lesbar, „Alle Maße“ je Zeile mit Tastatur und Screenreader bedienbar).

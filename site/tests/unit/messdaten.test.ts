@@ -1,6 +1,6 @@
 // The operator's own measurements of dimensions (docs/spec-daten.md, version 1.0): 12 rods, 11 strikers and 13 sets in
-// src/content/produkte (block `messungen`, not `eigenerTest`), shown in three tables on /vergleichstest/ and
-// /en/comparison/.
+// src/content/produkte (block `messungen`, not `eigenerTest`), shown in one table of the 13 sets on /vergleichstest/ and
+// /en/comparison/, the values of each set's rod, striker and cord under "Alle Maße" / "All measurements".
 //
 // - The product files: they pass the schema of src/content.config.ts, there are 12, 11 and 13 of them, none has
 //   `eigenerTest`; no key that looks like personal data, no retailer value; no spreadsheet is tracked in the repository;
@@ -12,16 +12,17 @@
 //   note needs its translation and the other way round. The number helpers: decimal comma or point, real minus sign,
 //   ranges "6 bis 7" / "6 to 7", "keine Angabe" / "no data" for an empty value, zero is a value. anteilNutzbar(): the
 //   usable share of a rod (usable rod length / overall length) in whole percent, an exact half up.
-// - Both comparison pages, rendered from the real product files (Astro container): the three tables with 12, 11 and 13
-//   rows, caption, scope on every header cell, a focusable scroll region named by its caption, a data-label on every
-//   cell (the stacked layout of small screens shows it); the calculated columns marked "berechnet" / "calculated"
-//   (buffer and minimum cord also "nicht in der Praxis geprüft" / "not yet checked in practice"), no other column; a
+// - Both comparison pages, rendered from the real product files (Astro container): the table with 13 rows (one per
+//   set, each followed by a details row "Alle Maße" with the blocks rod, striker and cord that show all 12 rods and 11
+//   strikers), caption, scope on every header cell, a focusable scroll region named by its caption, a data-label on
+//   every cell (the stacked layout of small screens shows it); the calculated columns and values marked "berechnet" /
+//   "calculated" (buffer and minimum cord also "nicht in der Praxis geprüft" / "not yet checked in practice"), no other; a
 //   fixed checklist of values from the spec and the product files, edge cases included (negative values with U+2212,
 //   the range of the Newaner, the Silent Bushcraft set without cord and the rod without hole, zero); the usable share of
-//   every rod with a decorative bar (aria-hidden) whose widths follow one scale, the longest rod filling it, and none
+//   every set's rod with a decorative bar (aria-hidden) whose widths follow one scale, the longest rod filling it, and none
 //   for a rod without both lengths; no volume anywhere on the pages (operator's decision of 11 December 2026: its basis
-//   is mixed, it stays in the product files only); the boxes inside the sections of the tables are no landmarks of
-//   their own (div, not aside); the sentences on the dates of the data under the tables, with changed data too (one rod,
+//   is mixed, it stays in the product files only); the boxes inside the section of the table are no landmarks of
+//   their own (div, not aside); the sentences on the dates of the data under the table, with changed data too (one rod,
 //   a missing date, nothing to say); the status box says these are measurements, not tests; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
 //   no schema.org Product or Review for them, also beside a product with a test of its own; no internal provenance and
 //   no retailer value on the pages or in llms.txt; one manufacturer value only, the material of the Sharpal 129N edges,
@@ -417,19 +418,16 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
   },
 };
 
-/** Per language: page, path, ids of the tables (h3 and caption), headings, status box and the words it must avoid. */
+/** Per language: page, path, id of the table (h3 and caption), heading, status box and the words it must avoid. */
 const FALL = {
   de: {
     seite: Vergleichstest,
     pfad: 'vergleichstest/',
-    tabellen: { staebe: 'staebe', striker: 'striker', sets: 'sets' },
-    ueberschriften: { staebe: 'Stäbe (12)', striker: 'Striker (11)', sets: 'Sets (13)' },
+    tabelle: 'sets',
+    ueberschrift: 'Sets (13)',
     // The caption is the name of the table, without the prefix "Tabelle:" of the Markdown convention.
-    captions: {
-      staebe: 'Maße der Stäbe',
-      striker: 'Maße der Striker',
-      sets: 'Schnur und Maße der Sets',
-    },
+    caption: 'Maße der Sets mit Stab, Striker und Schnur',
+    alleMasse: 'Alle Maße',
     hinweisPuffer: 'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
     produkteH2: 'Produkte im Vergleich',
     box: 'Stand der Tests',
@@ -449,13 +447,10 @@ const FALL = {
   en: {
     seite: Comparison,
     pfad: 'en/comparison/',
-    tabellen: { staebe: 'rods', striker: 'strikers', sets: 'sets' },
-    ueberschriften: { staebe: 'Rods (12)', striker: 'Strikers (11)', sets: 'Sets (13)' },
-    captions: {
-      staebe: 'Dimensions of the rods',
-      striker: 'Dimensions of the strikers',
-      sets: 'Cord and dimensions of the sets',
-    },
+    tabelle: 'sets',
+    ueberschrift: 'Sets (13)',
+    caption: 'Dimensions of the sets with rod, striker and cord',
+    alleMasse: 'All measurements',
     hinweisPuffer: 'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
     produkteH2: 'Products compared',
     box: 'Status of the tests',
@@ -474,6 +469,69 @@ const FALL = {
   },
 } as const;
 const SPRACHEN: Sprache[] = ['de', 'en'];
+
+/** The columns of the main table (headings with the mark of a calculated value, data-labels of the cells), per language. */
+const HAUPT = {
+  de: {
+    kopf: [
+      'Set',
+      'Stab gesamt (cm)',
+      'Nutzbare Stablänge (cm) Anteil nutzbar (%), berechnet',
+      'Durchmesser Stab (mm)',
+      'Nutzbarer Griff Striker (cm)',
+      'Freie Schnurlänge (cm) berechnet',
+    ],
+    labels: [
+      'Stab gesamt (cm)',
+      'Nutzbare Stablänge (cm), Anteil nutzbar (%), berechnet',
+      'Durchmesser Stab (mm)',
+      'Nutzbarer Griff Striker (cm)',
+      'Freie Schnurlänge (cm), berechnet',
+    ],
+  },
+  en: {
+    kopf: [
+      'Set',
+      'Overall rod length (cm)',
+      'Usable rod length (cm) Usable share (%), calculated',
+      'Rod diameter (mm)',
+      'Striker usable handle (cm)',
+      'Free cord length (cm) calculated',
+    ],
+    labels: [
+      'Overall rod length (cm)',
+      'Usable rod length (cm), Usable share (%), calculated',
+      'Rod diameter (mm)',
+      'Striker usable handle (cm)',
+      'Free cord length (cm), calculated',
+    ],
+  },
+} as const;
+/** Titles of the blocks under "Alle Maße". */
+const BLOCKTITEL = {
+  de: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur' },
+  en: { stab: 'Rod', striker: 'Striker', schnur: 'Cord' },
+} as const;
+/** The label of a line of a block: the heading of the column, with the mark of a calculated value. */
+const zeilenLabel = (s: Spalte, sprache: Sprache) => (s.mark ? `${s[sprache]} ${s.mark[sprache]}` : s[sprache]);
+/** Which rod and which striker a set has, and the names of all three in the language, from the product files. */
+const SETS = Object.fromEntries(
+  IDS.sets.map((id) => {
+    const datei = roh(`${id}.json`);
+    const name = (x: Record<string, unknown>) => ({ de: String(x.name), en: String(x.name_en ?? x.name) });
+    const ref = (feld: string) => (datei.messungen as Record<string, string>)[feld];
+    return [
+      id,
+      {
+        stab: ref('stab'),
+        striker: ref('striker'),
+        name: name(datei),
+        stabName: name(roh(`${ref('stab')}.json`)),
+        strikerName: name(roh(`${ref('striker')}.json`)),
+      },
+    ];
+  }),
+);
 
 /**
  * Internal provenance of the file (program, photo and file names, the internal references the import drops) and the
@@ -547,7 +605,7 @@ const zeilen = (html: string) =>
     })),
   }));
 
-/** One of the three tables: its region (the scroll frame), caption, header row and body rows. */
+/** The table with the id of its caption: its region (the scroll frame), caption, header row and body rows. */
 function tabelle(html: string, id: string) {
   const region = element(html, new RegExp(`<div\\b[^>]*aria-labelledby="${id}-caption"[^>]*>`));
   const tab = element(region, /<table\b[^>]*>/);
@@ -559,6 +617,45 @@ function tabelle(html: string, id: string) {
     kopf: zeilen(element(tab, /<thead\b[^>]*>/))[0].zellen,
     rumpf: zeilen(element(tab, /<tbody\b[^>]*>/)),
   };
+}
+
+/** One line of a block under "Alle Maße": the label (with the mark of a calculated value) and the value. */
+type Reihe = { label: string; text: string; html: string };
+/** A block under "Alle Maße": the group (attributes), its title and its lines. */
+type Block = { attr: Record<string, string>; titelId: string; titel: string; reihen: Reihe[] };
+/** The three blocks (rod, striker, cord) of a details row. */
+function bloecke(html: string): Block[] {
+  const start = /<div\b[^>]*class="mess-block"[^>]*>/g;
+  return [...html.matchAll(start)].map((m) => {
+    const block = element(html.slice(m.index), /<div\b[^>]*class="mess-block"[^>]*>/);
+    const titel = element(block, /<p\b[^>]*class="mess-titel"[^>]*>/);
+    return {
+      attr: attribute(block),
+      titelId: attribute(titel).id,
+      titel: text(titel),
+      reihen: [...block.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g)].map(([, dt, dd]) => ({
+        label: text(dt),
+        text: text(dd),
+        html: dd.trim(),
+      })),
+    };
+  });
+}
+
+/**
+ * The table of the sets: per set the row (set name as row header, five cells) and the details row under it ("Alle Maße"
+ * with its summary and its three blocks). Rows come in pairs; the check of that is part of the first test.
+ */
+function satzzeilen(html: string) {
+  const tab = tabelle(html, 'sets');
+  const paare: { zeile: (typeof tab.rumpf)[number]; details: (typeof tab.rumpf)[number]; bloecke: Block[] }[] = [];
+  for (let i = 0; i + 1 < tab.rumpf.length; i += 2)
+    paare.push({
+      zeile: tab.rumpf[i],
+      details: tab.rumpf[i + 1],
+      bloecke: bloecke(tab.rumpf[i + 1].zellen[0]?.html ?? ''),
+    });
+  return { ...tab, paare };
 }
 
 function jsonLd(html: string): Record<string, unknown>[] {
@@ -582,11 +679,11 @@ beforeAll(async () => {
 const rendern = (sprache: Sprache) =>
   container.renderToString(FALL[sprache].seite, { request: new Request(new URL(url(FALL[sprache].pfad), ORIGIN)) });
 
-/** The part with the three tables (Messdaten.astro). */
+/** The part with the table of the measurements (Messdaten.astro). */
 const messteil = (html: string) => element(html, /<div\b[^>]*class="messdaten"[^>]*>/);
 
-/** Column of the usable share in the table of rods. */
-const ANTEIL = SPALTEN.staebe.findIndex((s) => s.key === 'anteil');
+/** Column of the usable length with its share (and bar) in the table of the sets. */
+const ANTEIL = 2;
 /** Overall and usable rod length of each rod, from the product files. */
 const STABLAENGEN = Object.fromEntries(
   IDS.staebe.map((id) => {
@@ -837,7 +934,7 @@ describe('schema of the measurements', () => {
 });
 
 describe('messdaten() and its number helpers', () => {
-  it('gives the rows of the three tables, a set with its rod and striker', () => {
+  it('gives the rods, strikers and sets, a set with its rod and striker', () => {
     const { staebe, striker, sets } = messdaten(eintraege(GUELTIG), 'de');
     expect(staebe.map((z) => z.id)).toEqual(['syn-stab']);
     expect(striker.map((z) => z.id)).toEqual(['syn-striker']);
@@ -942,59 +1039,137 @@ describe('messdaten() and its number helpers', () => {
 describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) => {
   const fall = FALL[sprache];
 
-  it('has three tables with 12, 11 and 13 rows, caption, scope, a focusable region and a label on every cell', async () => {
+  it('has one table with 13 rows, caption, scope, a focusable region and a label on every cell, each row with its details row', async () => {
     const html = await rendern(sprache);
     const teil = messteil(html);
     const h = [...teil.matchAll(/<h3\b([^>]*)>([\s\S]*?)<\/h3>/g)].map(([, a, t]) => [
       attribute(`<h3${a}>`).id,
       text(t),
     ]);
-    expect(h).toEqual(TABELLEN.map((t) => [fall.tabellen[t], fall.ueberschriften[t]]));
-    // The three H3 stand in the section of the products (H2), before the next H2.
+    expect(h).toEqual([[fall.tabelle, fall.ueberschrift]]);
+    // The H3 stands in the section of the products (H2), before the next H2.
     const ueberschriften = [...html.matchAll(/<h([23])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => `${m[1]} ${text(m[2])}`);
     const i = ueberschriften.indexOf(`2 ${fall.produkteH2}`);
     expect(i, ueberschriften.join(' | ')).toBeGreaterThanOrEqual(0);
-    expect(ueberschriften.slice(i + 1, i + 4)).toEqual(TABELLEN.map((t) => `3 ${fall.ueberschriften[t]}`));
+    expect(ueberschriften[i + 1]).toBe(`3 ${fall.ueberschrift}`);
+    // No other table of the measurements: no table of rods or strikers any more.
+    expect([...teil.matchAll(/<table\b/g)]).toHaveLength(1);
 
-    for (const t of TABELLEN) {
-      const id = fall.tabellen[t];
-      const tab = tabelle(teil, id);
-      expect(tab.regionAttr, `${t}: scroll region`).toMatchObject({
-        class: 'tabelle-scroll tabelle-stapel',
-        tabindex: '0',
-        role: 'region',
-        'aria-labelledby': `${id}-caption`,
-      });
-      expect(tab.caption.attr.id, `${t}: caption id`).toBe(`${id}-caption`);
-      expect(tab.caption.text, `${t}: caption`).toBe(fall.captions[t]);
+    const tab = satzzeilen(teil);
+    expect(tab.regionAttr, 'scroll region').toMatchObject({
+      class: 'tabelle-scroll tabelle-stapel',
+      tabindex: '0',
+      role: 'region',
+      'aria-labelledby': `${fall.tabelle}-caption`,
+    });
+    expect(tab.caption.attr.id, 'caption id').toBe(`${fall.tabelle}-caption`);
+    expect(tab.caption.text, 'caption').toBe(fall.caption);
+    expect(
+      tab.kopf.map((z) => [z.tag, z.attr.scope]),
+      'header cells',
+    ).toEqual(HAUPT[sprache].kopf.map(() => ['th', 'col']));
+    // 13 set rows, each followed by one details row.
+    expect(tab.rumpf).toHaveLength(2 * IDS.sets.length);
+    expect(tab.paare.map((x) => x.zeile.attr.id)).toEqual(
+      [...IDS.sets].sort((a, b) =>
+        SETS[a].name[sprache].localeCompare(SETS[b].name[sprache], sprache === 'en' ? 'en-GB' : 'de'),
+      ),
+    );
+    for (const { zeile, details, bloecke: bl } of tab.paare) {
+      const id = zeile.attr.id;
+      expect(zeile.zellen.length, `${id}: cells`).toBe(HAUPT[sprache].kopf.length);
+      expect([zeile.zellen[0].tag, zeile.zellen[0].attr.scope], `${id}: row header`).toEqual(['th', 'row']);
+      // On small screens the header row is hidden and each cell shows its data-label (global.css, .tabelle-stapel).
       expect(
-        tab.kopf.map((z) => [z.tag, z.attr.scope]),
-        `${t}: header cells`,
-      ).toEqual(SPALTEN[t].map(() => ['th', 'col']));
+        zeile.zellen.slice(1).map((z) => [z.tag, z.attr['data-label']]),
+        `${id}: data-label`,
+      ).toEqual(HAUPT[sprache].labels.map((l) => ['td', l]));
+      // The details row: one cell across the table with a closed details element, native (no script).
+      expect(details.attr.class, `${id}: details row`).toBe('mess-details-zeile');
       expect(
-        tab.rumpf.map((r) => r.attr.id),
-        `${t}: rows`,
-      ).toHaveLength(IDS[t].length);
-      expect([...tab.rumpf.map((r) => r.attr.id)].sort(), `${t}: rows`).toEqual([...IDS[t]]);
-      for (const r of tab.rumpf) {
-        expect(r.zellen.length, `${r.attr.id}: cells`).toBe(SPALTEN[t].length);
-        expect([r.zellen[0].tag, r.zellen[0].attr.scope], `${r.attr.id}: row header`).toEqual(['th', 'row']);
-        // On small screens the header row is hidden and each cell shows its data-label (global.css, .tabelle-stapel).
-        expect(
-          r.zellen.slice(1).map((z) => [z.tag, z.attr['data-label']]),
-          `${r.attr.id}: data-label`,
-        ).toEqual(SPALTEN[t].slice(1).map((s) => ['td', s.mark ? `${s[sprache]}, ${s.mark[sprache]}` : s[sprache]]));
+        details.zellen.map((z) => [z.tag, z.attr.colspan]),
+        `${id}: details cell`,
+      ).toEqual([['td', String(HAUPT[sprache].kopf.length)]]);
+      const aufklapp = details.zellen[0].html;
+      expect(tags(aufklapp, 'details'), `${id}: details element`).toEqual([{ class: 'mess-aufklapp' }]);
+      expect(aufklapp, `${id}: closed`).not.toMatch(/<details\b[^>]*\bopen\b/);
+      const summary = element(aufklapp, /<summary\b[^>]*>/);
+      // The summary says "Alle Maße" and, for screen readers, for which set (there are 13 of them).
+      expect(text(summary), `${id}: summary`).toBe(
+        `${fall.alleMasse} ${sprache === 'de' ? 'zu' : 'for'} ${SETS[id].name[sprache]}`,
+      );
+      expect(text(summary.replace(/<span class="sr-only">[\s\S]*?<\/span>/, '')), `${id}: visible text`).toBe(
+        fall.alleMasse,
+      );
+      expect(aufklapp.match(/<script\b/), `${id}: script`).toBeNull();
+      // Three groups named by their titles: rod and striker with their names, then the cord.
+      expect(
+        bl.map((b) => b.titel),
+        `${id}: block titles`,
+      ).toEqual([
+        `${BLOCKTITEL[sprache].stab}: ${SETS[id].stabName[sprache]}`,
+        `${BLOCKTITEL[sprache].striker}: ${SETS[id].strikerName[sprache]}`,
+        BLOCKTITEL[sprache].schnur,
+      ]);
+      for (const [k, b] of bl.entries()) {
+        const art = (['stab', 'striker', 'schnur'] as const)[k];
+        expect(b.attr, `${id}: ${art} group`).toEqual({
+          class: 'mess-block',
+          role: 'group',
+          'aria-labelledby': `${id}-${art}`,
+        });
+        expect(b.titelId, `${id}: ${art} title id`).toBe(`${id}-${art}`);
       }
+      // Every line of the three blocks is one of the columns of the old tables, in their order.
+      const soll = [
+        SPALTEN.staebe.slice(1),
+        SPALTEN.striker.slice(1),
+        SPALTEN.sets.filter((s) => !['name', 'stab', 'striker'].includes(s.key)),
+      ];
+      expect(
+        bl.map((b) => b.reihen.map((r) => r.label)),
+        `${id}: lines`,
+      ).toEqual(soll.map((spalten) => spalten.map((s) => zeilenLabel(s, sprache))));
     }
+    // The rods and strikers of all sets: all 12 rods and all 11 strikers are on the page, under a set.
+    const namen = (art: 'stab' | 'striker') =>
+      new Set(tab.paare.map((x) => x.bloecke[art === 'stab' ? 0 : 1].titel.replace(/^[^:]*: /, '')));
+    expect(namen('stab'), 'rods').toEqual(
+      new Set(
+        IDS.staebe.map((id) =>
+          String(roh(`${id}.json`)[sprache === 'en' ? 'name_en' : 'name'] ?? roh(`${id}.json`).name),
+        ),
+      ),
+    );
+    expect(namen('striker'), 'strikers').toEqual(
+      new Set(
+        IDS.striker.map((id) =>
+          String(roh(`${id}.json`)[sprache === 'en' ? 'name_en' : 'name'] ?? roh(`${id}.json`).name),
+        ),
+      ),
+    );
   });
 
-  it('marks exactly the calculated columns, buffer and minimum cord as not checked in practice', async () => {
+  it('marks exactly the calculated columns and values, buffer and minimum cord as not checked in practice', async () => {
     const teil = messteil(await rendern(sprache));
-    for (const t of TABELLEN) {
-      const kopf = tabelle(teil, fall.tabellen[t]).kopf.map((z) => z.text);
-      expect(kopf, t).toEqual(SPALTEN[t].map((s) => (s.mark ? `${s[sprache]} ${s.mark[sprache]}` : s[sprache])));
-    }
-    // The seven calculated values of the spec, two of them not checked in practice.
+    const tab = satzzeilen(teil);
+    expect(
+      tab.kopf.map((z) => z.text),
+      'columns',
+    ).toEqual([...HAUPT[sprache].kopf]);
+    // In the main table only the usable length (share) and the free cord length are calculated.
+    expect(
+      tab.paare[0].zeile.zellen.filter((z) => z.attr['data-label']?.includes(B[sprache])).length,
+      'cells marked as calculated',
+    ).toBe(2);
+    // The lines of the blocks: the seven calculated values of the spec, two of them not checked in practice.
+    const reihen = tab.paare[0].bloecke.flatMap((b) => b.reihen.map((r) => r.label));
+    const soll = [
+      ...SPALTEN.staebe.slice(1),
+      ...SPALTEN.striker.slice(1),
+      ...SPALTEN.sets.filter((s) => !['name', 'stab', 'striker'].includes(s.key)),
+    ].map((s) => zeilenLabel(s, sprache));
+    expect(reihen).toEqual(soll);
     const markiert = TABELLEN.flatMap((t) => SPALTEN[t].filter((s) => s.mark).map((s) => [s.key, s.mark === BU]));
     expect(markiert).toEqual([
       ['anteil', false],
@@ -1009,53 +1184,103 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
 
   it('shows the values of the checklist, numbers with the decimal separator of the language and a real minus sign', async () => {
     const teil = messteil(await rendern(sprache));
+    const tab = satzzeilen(teil);
+    const satz = (id: string) => tab.paare.find((x) => x.zeile.attr.id === id)!;
+    /** The text of each line of a block by the key of its column in the checklist. */
+    const werte = (b: Block, t: Tabelle) =>
+      Object.fromEntries(
+        SPALTEN[t]
+          .filter((s) => !(t === 'sets' ? ['name', 'stab', 'striker'] : ['name']).includes(s.key))
+          .map((s, i) => [s.key, b.reihen[i].text]),
+      );
     for (const t of TABELLEN) {
-      const tab = tabelle(teil, fall.tabellen[t]);
-      for (const [id, werte] of Object.entries(PRUEFLISTE[t])) {
-        const zeile = tab.rumpf.find((r) => r.attr.id === id);
-        expect(zeile, `${t}: row ${id}`).toBeDefined();
-        const ist = Object.fromEntries(SPALTEN[t].map((s, i) => [s.key, zeile!.zellen[i].text]));
-        const soll = Object.fromEntries(Object.entries(werte).map(([k, v]) => [k, v[sprache]]));
-        expect(ist, `${t}: ${id}`).toMatchObject(soll);
+      for (const [id, soll] of Object.entries(PRUEFLISTE[t])) {
+        const sollwerte = Object.fromEntries(Object.entries(soll).map(([k, v]) => [k, v[sprache]]));
+        if (t === 'sets') {
+          const z = satz(id);
+          const cord = werte(z.bloecke[2], 'sets');
+          const ist = {
+            name: z.zeile.zellen[0].text,
+            stab: z.bloecke[0].titel.replace(/^[^:]*: /, ''),
+            striker: z.bloecke[1].titel.replace(/^[^:]*: /, ''),
+            ...cord,
+          };
+          expect(ist, `${t}: ${id}`).toMatchObject(sollwerte);
+        } else {
+          // A rod or a striker: in the block of every set that has it (a rod of two sets shows the same twice).
+          const art = t === 'staebe' ? 'stab' : 'striker';
+          const saetze = IDS.sets.filter((sid) => SETS[sid][art] === id);
+          expect(saetze.length, `${t}: sets with ${id}`).toBeGreaterThan(0);
+          for (const sid of saetze) {
+            const b = satz(sid).bloecke[t === 'staebe' ? 0 : 1];
+            const ist = { name: b.titel.replace(/^[^:]*: /, ''), ...werte(b, t) };
+            expect(ist, `${t}: ${id} in ${sid}`).toMatchObject(sollwerte);
+          }
+        }
       }
-      // Every number cell of the table: decimal comma (German) or point (English), U+2212 for a minus, or the text
-      // for an empty value; no hyphen-minus anywhere in the body.
-      const zahlen = tab.rumpf.flatMap((r) => r.zellen.filter((z) => /\bzahl\b/.test(z.attr.class ?? '')));
-      expect(zahlen.length, `${t}: number cells`).toBeGreaterThan(IDS[t].length * 4);
-      expect(
-        zahlen.map((z) => z.text).filter((w) => !fall.zahl.test(w)),
-        `${t}: number cells not in the format of the language`,
-      ).toEqual([]);
-      expect(
-        tab.rumpf.flatMap((r) => r.zellen.map((z) => z.text)).filter((w) => /(?:^|\s)-\d/.test(w)),
-        `${t}: hyphen-minus before a number`,
-      ).toEqual([]);
-      // Dates in a note as on the rest of the page ("22. November 2026", "22 November 2026"), not "22.11.2026".
-      expect(
-        tab.rumpf.flatMap((r) => r.zellen.map((z) => z.text)).filter((w) => /\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(w)),
-        `${t}: numeric date`,
-      ).toEqual([]);
     }
+    // The main table: the rod values, the striker's handle and the free cord, as in the blocks (spot checks).
+    const haupt = (id: string) => satz(id).zeile.zellen.map((z) => z.text);
+    expect(haupt('set-light-my-fire-army')).toEqual(
+      ['Light My Fire Army', '9,5', '5,6 59 %', '9,29', '3', '−2,5'].map((w) =>
+        sprache === 'en' ? w.replace(/(\d),(\d)/g, '$1.$2') : w,
+      ),
+    );
+    // A set without a cord shows the note of the cord measurement where the free cord length would stand.
+    expect(haupt('set-silent-bushcraft-xxxl-sharpal-129n')[5]).toBe(sprache === 'de' ? 'keine Schnur' : 'no cord');
+    // Every number cell of the table and every value of the blocks: decimal comma (German) or point (English), U+2212
+    // for a minus, or the text for an empty value; no hyphen-minus anywhere.
+    const zahlen = tab.paare.flatMap((x) => x.zeile.zellen.filter((z) => /\bzahl\b/.test(z.attr.class ?? '')));
+    expect(zahlen.length, 'number cells').toBe(5 * IDS.sets.length);
+    const einfach = zahlen
+      .filter((z) => z.attr['data-label'] !== HAUPT[sprache].labels[1])
+      .map((z) => z.text)
+      .filter((w) => !fall.zahl.test(w) && w !== (sprache === 'de' ? 'keine Schnur' : 'no cord'));
+    expect(einfach, 'number cells not in the format of the language').toEqual([]);
+    const zahlenwerte = tab.paare.flatMap((x) =>
+      x.bloecke.flatMap((b) =>
+        b.reihen
+          .filter((r) => !/hinweis|note|bauart|design|herkunft|origin|messung|measurement/i.test(r.label))
+          .map((r) => r.text),
+      ),
+    );
+    expect(
+      zahlenwerte.filter((w) => !fall.zahl.test(w)),
+      'values of the blocks not in the format of the language',
+    ).toEqual([]);
+    const alle = tab.paare.flatMap((x) => [
+      ...x.zeile.zellen.map((z) => z.text),
+      ...x.bloecke.flatMap((b) => b.reihen.map((r) => r.text)),
+    ]);
+    expect(
+      alle.filter((w) => /(?:^|\s)-\d/.test(w)),
+      'hyphen-minus before a number',
+    ).toEqual([]);
+    // Dates in a note as on the rest of the page ("22. November 2026", "22 November 2026"), not "22.11.2026".
+    expect(
+      alle.filter((w) => /\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(w)),
+      'numeric date',
+    ).toEqual([]);
   });
 
-  it('links each set to the rows of its rod and its striker, and names the dates of the data', async () => {
+  it('gives each set its rod, striker and cord with their names, and names the dates of the data', async () => {
     const teil = messteil(await rendern(sprache));
-    const staebe = tabelle(teil, fall.tabellen.staebe).rumpf.map((r) => r.attr.id);
-    const striker = tabelle(teil, fall.tabellen.striker).rumpf.map((r) => r.attr.id);
-    for (const r of tabelle(teil, fall.tabellen.sets).rumpf) {
-      const [stab, strk] = [r.zellen[1], r.zellen[2]].map((z) => tags(z.html, 'a').map((a) => a.href));
-      expect(stab, `${r.attr.id}: rod`).toHaveLength(1);
-      expect(staebe, `${r.attr.id}: rod`).toContain(stab[0].replace(/^#/, ''));
-      expect(strk, `${r.attr.id}: striker`).toHaveLength(1);
-      expect(striker, `${r.attr.id}: striker`).toContain(strk[0].replace(/^#/, ''));
+    const tab = satzzeilen(teil);
+    // The old links from the sets to the rows of the rods and strikers are gone with those rows: nothing links inside the table but the manufacturer source.
+    const links = tags(tab.rumpf.map((r) => r.zellen.map((z) => z.html).join(' ')).join(' '), 'a').map((a) => a.href);
+    expect(links).toEqual([SHARPAL_QUELLE]);
+    for (const { zeile, bloecke: bl } of tab.paare) {
+      const id = zeile.attr.id;
+      expect(bl[0].titel, `${id}: rod`).toBe(`${BLOCKTITEL[sprache].stab}: ${SETS[id].stabName[sprache]}`);
+      expect(bl[1].titel, `${id}: striker`).toBe(`${BLOCKTITEL[sprache].striker}: ${SETS[id].strikerName[sprache]}`);
     }
     const klein = [...teil.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
     expect(klein).toEqual([...fall.datenstand]);
   });
 
-  it('shows the usable share of every rod with a decorative bar on one scale: the longest rod fills it', async () => {
+  it("shows the usable share of every set's rod with a decorative bar on one scale: the longest rod fills it", async () => {
     const teil = messteil(await rendern(sprache));
-    const tab = tabelle(teil, fall.tabellen.staebe);
+    const tab = satzzeilen(teil);
     // Control: the checklist has the share of every rod; the longest rod is the Silent Bushcraft XXXL.
     expect(
       Object.entries(PRUEFLISTE.staebe)
@@ -1066,51 +1291,54 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const laengster = Math.max(...Object.values(STABLAENGEN).map((l) => l.gesamt));
     expect(laengster).toBe(23.3);
     const voll: string[] = [];
-    for (const r of tab.rumpf) {
-      const zelle = r.zellen[ANTEIL];
-      const { gesamt, nutzbar } = STABLAENGEN[r.attr.id];
+    for (const { zeile } of tab.paare) {
+      const sid = zeile.attr.id;
+      const zelle = zeile.zellen[ANTEIL];
+      const { gesamt, nutzbar } = STABLAENGEN[SETS[sid].stab];
       const { svg, rects } = balken(zelle);
-      expect(svg, `${r.attr.id}: one bar`).toHaveLength(1);
+      expect(svg, `${sid}: one bar`).toHaveLength(1);
       // Decorative: hidden from assistive technology, not focusable, no role, no text of its own; the number is the text.
-      expect(svg[0], `${r.attr.id}: bar`).toMatchObject({
+      expect(svg[0], `${sid}: bar`).toMatchObject({
         class: 'balken',
         'aria-hidden': 'true',
         focusable: 'false',
         viewbox: '0 0 100 8',
         preserveaspectratio: 'none',
       });
-      expect(svg[0].role, `${r.attr.id}: role`).toBeUndefined();
-      expect(zelle.html, `${r.attr.id}: text in the bar`).not.toMatch(/<(?:title|desc|text|foreignObject)\b/i);
-      expect(zelle.text, `${r.attr.id}: share`).toMatch(/^\d+$/);
+      expect(svg[0].role, `${sid}: role`).toBeUndefined();
+      expect(zelle.html, `${sid}: text in the bar`).not.toMatch(/<(?:title|desc|text|foreignObject)\b/i);
+      // The cell: the usable length, then the share in whole percent next to its bar.
+      const prozent = /(\d+) %/.exec(zelle.html.replace(/<[^>]*>/g, ' '));
+      expect(prozent, `${sid}: share`).not.toBeNull();
+      expect(zelle.text, `${sid}: share`).toMatch(/^\S+ \d+ %$/);
       expect(
         rects.map((x) => [x.class, x.x, x.y, x.height]),
-        `${r.attr.id}: overall length, then the usable part on top`,
+        `${sid}: overall length, then the usable part on top`,
       ).toEqual([
         ['balken-gesamt', '0', '0', '8'],
         ['balken-nutzbar', '0', '0', '8'],
       ]);
       const [breiteGesamt, breiteNutzbar] = rects.map((x) => Number(x.width));
-      expect(breiteGesamt, `${r.attr.id}: overall length on the common scale`).toBeCloseTo(
-        (100 * gesamt) / laengster,
-        6,
-      );
-      expect(breiteNutzbar, `${r.attr.id}: usable part on the common scale`).toBeCloseTo(
-        (100 * nutzbar) / laengster,
-        6,
-      );
+      expect(breiteGesamt, `${sid}: overall length on the common scale`).toBeCloseTo((100 * gesamt) / laengster, 6);
+      expect(breiteNutzbar, `${sid}: usable part on the common scale`).toBeCloseTo((100 * nutzbar) / laengster, 6);
       // The filled part of the bar shows the number of the cell.
-      expect(Math.round((100 * breiteNutzbar) / breiteGesamt), `${r.attr.id}: bar and number`).toBe(Number(zelle.text));
-      if (breiteGesamt === 100) voll.push(r.attr.id);
+      expect(Math.round((100 * breiteNutzbar) / breiteGesamt), `${sid}: bar and number`).toBe(Number(prozent![1]));
+      if (breiteGesamt === 100) voll.push(sid);
     }
-    expect(voll, 'rods filling the bar').toEqual(['stab-silent-bushcraft-xxxl']);
-    // No bar outside the column of the share.
-    for (const t of TABELLEN)
-      expect(
-        tabelle(teil, fall.tabellen[t]).rumpf.flatMap((r) =>
-          r.zellen.filter((z, i) => !(t === 'staebe' && i === ANTEIL) && /<svg\b/.test(z.html)).map(() => r.attr.id),
-        ),
-        `${t}: bars in other columns`,
-      ).toEqual([]);
+    expect(voll, 'sets with the rod filling the bar').toEqual(['set-silent-bushcraft-xxxl-sharpal-129n']);
+    // Every rod of the checklist has its share (from the file) in the line of the block, too.
+    expect(tab.paare.length, 'one bar per set').toBe(IDS.sets.length);
+    // No bar outside the column of the share: none in the other cells, none in the blocks.
+    expect(
+      tab.paare.flatMap((x) =>
+        x.zeile.zellen.filter((z, i) => i !== ANTEIL && /<svg\b/.test(z.html)).map(() => x.zeile.attr.id),
+      ),
+      'bars in other columns',
+    ).toEqual([]);
+    expect(
+      tab.paare.filter((x) => /<svg\b/.test(x.details.zellen[0].html)).map((x) => x.zeile.attr.id),
+      'bars in the blocks',
+    ).toEqual([]);
   });
 
   it('a rod without usable or overall length: no share and no bar; the scale follows the longest rod', async () => {
@@ -1120,18 +1348,27 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     delete m('stab-exotac-polystriker-xl').gesamtlaenge_cm;
     m('stab-ours-furtif-xl').gesamtlaenge_cm = 46.6; // twice the Silent Bushcraft XXXL: now the longest
     stand.produkte = produkte;
-    const tab = tabelle(messteil(await rendern(sprache)), fall.tabellen.staebe);
-    const zelle = (id: string) => tab.rumpf.find((r) => r.attr.id === id)!.zellen[ANTEIL];
-    for (const id of ['stab-wildo-fire-flash-pro-large', 'stab-exotac-polystriker-xl']) {
-      expect(zelle(id).text, `${id}: share`).toBe(LEER[sprache]);
-      expect(balken(zelle(id)).svg, `${id}: bar`).toEqual([]);
+    const tab = satzzeilen(messteil(await rendern(sprache)));
+    const zelle = (sid: string) => tab.paare.find((x) => x.zeile.attr.id === sid)!.zeile.zellen[ANTEIL];
+    const anteil = (sid: string) =>
+      tab.paare
+        .find((x) => x.zeile.attr.id === sid)!
+        .bloecke[0].reihen.find((r) => r.label.startsWith(SPALTEN.staebe[4][sprache]))!;
+    for (const [sid, nutzbar] of [
+      ['set-wildo-fire-flash-pro-large', LEER[sprache]],
+      ['set-exotac-polystriker-xl', '5'],
+    ] as const) {
+      // No share and no bar: the cell only has the usable length (or its empty text), the block says no data.
+      expect(zelle(sid).text, `${sid}: cell`).toBe(nutzbar);
+      expect(balken(zelle(sid)).svg, `${sid}: bar`).toEqual([]);
+      expect(anteil(sid).text, `${sid}: share in the block`).toBe(LEER[sprache]);
     }
-    const breiten = (id: string) => balken(zelle(id)).rects.map((x) => Number(x.width));
-    expect(zelle('stab-ours-furtif-xl').text).toBe('15');
-    expect(breiten('stab-ours-furtif-xl')[0]).toBe(100);
-    expect(breiten('stab-ours-furtif-xl')[1]).toBeCloseTo((100 * 7) / 46.6, 6);
-    expect(breiten('stab-silent-bushcraft-xxxl')[0]).toBeCloseTo(50, 6);
-    expect(breiten('stab-silent-bushcraft-xxxl')[1]).toBeCloseTo((100 * 11.7) / 46.6, 6);
+    const breiten = (sid: string) => balken(zelle(sid)).rects.map((x) => Number(x.width));
+    expect(zelle('set-ours-furtif-xl-wildo-striker').text).toBe('7 15 %');
+    expect(breiten('set-ours-furtif-xl-wildo-striker')[0]).toBe(100);
+    expect(breiten('set-ours-furtif-xl-wildo-striker')[1]).toBeCloseTo((100 * 7) / 46.6, 6);
+    expect(breiten('set-silent-bushcraft-xxxl-sharpal-129n')[0]).toBeCloseTo(50, 6);
+    expect(breiten('set-silent-bushcraft-xxxl-sharpal-129n')[1]).toBeCloseTo((100 * 11.7) / 46.6, 6);
   });
 
   it('shows no volume: no column, label, date or definition; the usable share is defined instead', async () => {
@@ -1155,7 +1392,8 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const html = await rendern(sprache);
     // Every section of the page (the labelled ones are regions): no aside or complementary role inside.
     const starts = [...html.matchAll(/<section\b[^>]*>/g)];
-    expect(starts.length, 'sections (control)').toBeGreaterThanOrEqual(5);
+    // (4 since the three sections of the old tables became one.)
+    expect(starts.length, 'sections (control)').toBeGreaterThanOrEqual(4);
     for (const m of starts) {
       const abschnitt = element(html.slice(m.index), /<section\b[^>]*>/);
       expect(abschnitt.match(/<aside\b|role="complementary"/), `${m[0]}: landmark inside`).toBeNull();
@@ -1164,7 +1402,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const asides = tags(html, 'aside');
     expect(asides.map((a) => a['aria-label'])).toEqual([fall.box]);
     // The hint box in the section of the sets: a div without label or role, with its sentence.
-    const sets = element(html, new RegExp(`<section\\b[^>]*aria-labelledby="${fall.tabellen.sets}"[^>]*>`));
+    const sets = element(html, new RegExp(`<section\\b[^>]*aria-labelledby="${fall.tabelle}"[^>]*>`));
     const box = element(sets, /<div\b[^>]*class="box box-hinweis"[^>]*>/);
     expect(attribute(box)).toEqual({ class: 'box box-hinweis' });
     expect(text(box)).toContain(fall.hinweisPuffer);
@@ -1217,26 +1455,27 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
   it('shows the material of the Sharpal edges as manufacturer data with its source; no material for the Exotac; no reference striker', async () => {
     const html = await rendern(sprache);
     const teil = messteil(html);
-    const striker = tabelle(teil, fall.tabellen.striker);
-    const hinweis = SPALTEN.striker.findIndex((s) => s.key === 'hinweis');
-    const zeile = (id: string) => striker.rumpf.find((r) => r.attr.id === id)!;
-    // The note cell of the Sharpal: the operator's note, then the manufacturer sentence with its one link.
-    const sharpal = zeile('striker-sharpal-129n').zellen[hinweis];
-    expect(sharpal.html.trim()).toBe(SHARPAL_HINWEIS[sprache]);
+    const tab = satzzeilen(teil);
+    const satz = (id: string) => tab.paare.find((x) => x.zeile.attr.id === id)!;
+    // The note line of the striker block of the Sharpal's set: the operator's note, then the manufacturer sentence with its one link.
+    const sharpal = satz('set-silent-bushcraft-xxxl-sharpal-129n').bloecke[1].reihen.at(-1)!;
+    expect(sharpal.label).toBe(SPALTEN.striker.at(-1)![sprache]);
+    expect(sharpal.html).toBe(SHARPAL_HINWEIS[sprache]);
     expect(tags(sharpal.html, 'a').map((a) => a.href)).toEqual([SHARPAL_QUELLE]);
     // The source is the one of the product file.
     expect((roh('striker-sharpal-129n.json').herstellerangaben as Record<string, string>).quelle_url).toBe(
       SHARPAL_QUELLE,
     );
-    // No material in any Exotac row, nor anywhere else in the tables but the Sharpal sentence.
-    for (const [t, id] of [
-      ['staebe', 'stab-exotac-polystriker-xl'],
-      ['striker', 'striker-exotac-polystriker-xl'],
-      ['sets', 'set-exotac-polystriker-xl'],
-    ] as const) {
-      const r = tabelle(teil, fall.tabellen[t]).rumpf.find((x) => x.attr.id === id)!;
-      expect(r.zellen.map((z) => z.text).join(' | '), id).not.toMatch(/Material|Hartmetall|carbide|Karbid/i);
-    }
+    // No material in the row and the blocks of the Exotac set (its rod, striker and cord), nor anywhere else in the
+    // table but the Sharpal sentence.
+    const exotac = satz('set-exotac-polystriker-xl');
+    expect(
+      [
+        ...exotac.zeile.zellen.map((z) => z.text),
+        ...exotac.bloecke.flatMap((b) => [b.titel, ...b.reihen.map((r) => r.text)]),
+      ].join(' | '),
+      'set-exotac-polystriker-xl',
+    ).not.toMatch(/Material|Hartmetall|carbide|Karbid/i);
     expect(text(teil.replace(HERSTELLER_SATZ[sprache], ' ')).match(MATERIAL), 'material in the tables').toBeNull();
     expect(text(html).match(/Hartmetall|cemented carbide/i), 'page').toBeNull();
     // The Sharpal is only a stand-in striker for the Silent Bushcraft, not the reference striker of the test method.
@@ -1269,7 +1508,9 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(knoten.filter((k) => k['@type'] === 'Product').map((k) => k.name)).toEqual(['Synthetisch getestet']);
     expect(knoten.filter((k) => k['@type'] === 'Review')).toHaveLength(1);
     const teil = messteil(html);
-    expect(TABELLEN.map((t) => tabelle(teil, fall.tabellen[t]).rumpf.length)).toEqual([12, 11, 13]);
+    const tab = satzzeilen(teil);
+    const verschieden = (k: 0 | 1) => new Set(tab.paare.map((x) => x.bloecke[k].titel)).size;
+    expect([verschieden(0), verschieden(1), tab.paare.length]).toEqual([12, 11, 13]);
     expect(text(teil).match(fall.getestet), 'tables of the measurements').toBeNull();
     // The general table lists the tested product only, not the products with measurements alone.
     const allgemein = element(
@@ -1286,11 +1527,13 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
 });
 
 describe('llms.txt with the measurements', () => {
-  it('names the tables with 12 rods, 11 strikers and 13 sets as measurements, without provenance or retailer value', async () => {
+  it('names the table with 12 rods, 11 strikers and 13 sets as measurements, without provenance or retailer value', async () => {
     const inhalt = await (await llmsTxt({} as Parameters<typeof llmsTxt>[0])).text();
     const zeile = inhalt.split('\n').find((z) => z.includes(absoluteUrl('vergleichstest/')));
     expect(zeile).toBeDefined();
-    expect(zeile).toContain('Tabellen mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets');
+    expect(zeile).toContain(
+      'Tabelle mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, je Set aufklappbar',
+    );
     expect(zeile).toContain('Zündtests noch nicht veröffentlicht');
     expect(zeile).toContain('Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft');
     expect(zeile).not.toMatch(/getestet|Testergebnis/);
@@ -1298,7 +1541,7 @@ describe('llms.txt with the measurements', () => {
   });
 });
 
-describe('sentences on the dates of the data under the tables, with changed data', () => {
+describe('sentences on the dates of the data under the table, with changed data', () => {
   type Messungen = Record<string, unknown> & { stand: Record<string, unknown> };
   /** The measurements of one product, or of every product of a category, to change them. */
   const von = (liste: Produkt[], id: string) => liste.find((x) => x.id === id)!.data.messungen as Messungen;
@@ -1409,18 +1652,12 @@ describe('sentences on the dates of the data under the tables, with changed data
       const liste = produkteAusDateien();
       szenario.aendern(liste);
       const html = await container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
-      // The sentences of each section, as written (no tags inside, entities decoded): no " ." or ";." left over.
-      const ist = Object.fromEntries(
-        TABELLEN.map((t) => {
-          const abschnitt = element(
-            html,
-            new RegExp(`<section\\b[^>]*aria-labelledby="${FALL[sprache].tabellen[t]}"[^>]*>`),
-          );
-          return [t, [...abschnitt.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => entitaeten(m[1]))];
-        }),
-      );
-      expect(ist).toEqual(szenario[sprache]);
-      for (const satz of Object.values(ist).flat())
+      // The sentences under the table, as written (no tags inside, entities decoded): no " ." or ";." left over. They
+      // come in the order rods, strikers, cord; one that has nothing to say stays out.
+      const abschnitt = element(html, new RegExp(`<section\\b[^>]*aria-labelledby="${FALL[sprache].tabelle}"[^>]*>`));
+      const ist = [...abschnitt.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => entitaeten(m[1]));
+      expect(ist).toEqual(TABELLEN.flatMap((t) => szenario[sprache][t]));
+      for (const satz of ist)
         expect(satz, 'left over punctuation or space').not.toMatch(/\s[.;,]|[;,:]\s*\.|\.\.|\s{2}|^\s|\s$|<|>/);
     });
   });
@@ -1433,7 +1670,7 @@ describe('test method texts', () => {
   });
 });
 
-describe('a manufacturer material in the tables needs its English text and its source', () => {
+describe('a manufacturer material in the table needs its English text and its source', () => {
   /** The products with the manufacturer data of one product changed. */
   const mitAngaben = (id: string, angaben: Record<string, string>) => {
     const liste = produkteAusDateien();
@@ -1468,10 +1705,9 @@ describe('a manufacturer material in the tables needs its English text and its s
       quelle_url: quelle,
     });
     const html = await komponente(liste, 'de');
-    const zeile = tabelle(html, FALL.de.tabellen.striker).rumpf.find(
-      (r) => r.attr.id === 'striker-exotac-polystriker-xl',
-    )!;
-    expect(zeile.zellen.at(-1)!.html.trim()).toBe(
+    // The note line of the striker block of the Exotac set.
+    const satz = satzzeilen(html).paare.find((x) => x.zeile.attr.id === 'set-exotac-polystriker-xl')!;
+    expect(satz.bloecke[1].reihen.at(-1)!.html).toBe(
       `Rastet im Griff ein. Kanten laut Hersteller aus Hartmetall (<a href="${quelle}">Quelle</a>).`,
     );
   });

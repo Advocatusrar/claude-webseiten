@@ -27,7 +27,7 @@ Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referen
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
 | Maße ohne Zündtest (Stäbe, Striker, Sets) | Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber, einige Durchmesser und die Lochdurchmesser aus einem Foto vermessen | cm, mm |
 
-In der Spalte „Eigene Messwerte“ und in den Maßtabellen stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
+In der Spalte „Eigene Messwerte“ und in der Maßtabelle stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
 
 ## Bedingungen und Ablauf
 
@@ -86,7 +86,7 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 - **Freie Schnurlänge:** die Schnur abzüglich der Paracordverlängerungen an Striker und Stab. Sie ist berechnet.
 - **Puffer:** zeigt, ob die freie Schnurlänge rechnerisch bis zur Stabspitze reicht. Ich ziehe von der freien Schnurlänge die Gesamtlänge des Stabs und die Verlängerung am Stab ab. Ein negativer Wert heißt: Sie reicht nicht.
 - **Mindestschnur:** die Länge, die die Schnur rechnerisch mindestens haben muss. Sie ergibt sich aus beiden Verlängerungen und der Gesamtlänge des Stabs, wobei die Verlängerung am Stab doppelt zählt.
-- **Berechnet:** Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen. Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Das steht in den Tabellen dabei.
+- **Berechnet:** Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen. Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Das steht in der Tabelle dabei.
 
 ## Abtrag pro Zug
 

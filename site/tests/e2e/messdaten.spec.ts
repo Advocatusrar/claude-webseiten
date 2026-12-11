@@ -9,11 +9,11 @@
 //   src/content/produkte, none on 11 December 2026) may have one. Runs against the delivered site (astro preview, in
 //   the CI the Docker image), because "npm test" runs the unit tests before the build. One project: what the server
 //   delivers does not depend on viewport or colour scheme.
-// - On a small screen (mobil-hell, 360 px, default font size) the three tables of each comparison page are stacked:
-//   header row hidden, every body cell a block that shows its column name in front of the value (data-label, through
-//   ::before in global.css), so the mark "berechnet" / "calculated" of a calculated column stays visible without the
-//   header row; no table scrolls sideways. The decorative bar of the usable share (only in the table of rods, one per
-//   rod) is drawn: visible, inside its cell, the overall length of the longest rod across the whole bar, the usable part
+// - On a small screen (mobil-hell, 360 px, default font size) the table of the sets of each comparison page is stacked:
+//   header row hidden, every body cell of a set row a block that shows its column name in front of the value (data-label,
+//   through ::before in global.css), so the mark "berechnet" / "calculated" of a calculated column stays visible without
+//   the header row; no table scrolls sideways. The row under each set holds the details element "Alle Maße", a cell
+//   without a column name. The decorative bar of the usable share (one per set, for its rod) is drawn: visible, inside its cell, the overall length of the longest rod across the whole bar, the usable part
 //   in another colour on top and never longer than the overall length; its widths on the scale are checked from the
 //   source in the unit test. At twice the size (tabellen-schriftgroesse.spec.ts), page overflow and
 //   focusable scroll areas at 320 and 360 px (schriftgroesse-alle-seiten.spec.ts) and axe (seiten.spec.ts) these
@@ -92,13 +92,13 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
   });
 });
 
-/** The comparison pages with the ids of their three tables and the mark of a calculated column. */
+/** The comparison pages with the id of their table of the sets and the mark of a calculated column. */
 const SEITEN = [
-  { pfad: 'vergleichstest/', tabellen: ['staebe', 'striker', 'sets'], berechnet: 'berechnet' },
-  { pfad: 'en/comparison/', tabellen: ['rods', 'strikers', 'sets'], berechnet: 'calculated' },
+  { pfad: 'vergleichstest/', tabellen: ['sets'], berechnet: 'berechnet' },
+  { pfad: 'en/comparison/', tabellen: ['sets'], berechnet: 'calculated' },
 ];
 
-test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_HELL }, () => {
+test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HELL }, () => {
   for (const seite of SEITEN) {
     test(`/${seite.pfad}: stacked, every cell with its column name, the calculated ones marked, none scrolling sideways, the bars drawn`, async ({
       page,
@@ -113,7 +113,8 @@ test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_H
             if (!bereich) return { id, gefunden: false };
             const kopf = bereich.querySelector('thead')!.getBoundingClientRect();
             const zellen = [...bereich.querySelectorAll<HTMLElement>('tbody th, tbody td')];
-            const tds = [...bereich.querySelectorAll<HTMLElement>('tbody td')];
+            // The cells of the set rows (rows with an id); the details rows have one cell without a column name.
+            const tds = [...bereich.querySelectorAll<HTMLElement>('tbody tr[id] td')];
             // The bars of the usable share: box of the svg, of its two rects and of its cell; the fills.
             const balken = [...bereich.querySelectorAll<SVGSVGElement>('tbody svg')].map((svg) => {
               const b = svg.getBoundingClientRect();
@@ -136,7 +137,7 @@ test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_H
               balken,
               id,
               gefunden: true,
-              zeilen: bereich.querySelectorAll('tbody tr').length,
+              zeilen: bereich.querySelectorAll('tbody tr[id]').length,
               kopfVersteckt: kopf.width <= 1 && kopf.height <= 1,
               nichtGestapelt: zellen.filter((z) => getComputedStyle(z).display !== 'block').length,
               // The label shown in front of the value: the content of ::before, with the data-label it should show.
@@ -152,7 +153,7 @@ test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_H
 
       expect(t.schmal, 'media query of the small screens (control)').toBe(true);
       expect(t.tabellen.map((x) => [x.id, x.gefunden, 'zeilen' in x ? x.zeilen : 0])).toEqual(
-        seite.tabellen.map((id, i) => [id, true, [12, 11, 13][i]]),
+        seite.tabellen.map((id) => [id, true, 13]),
       );
       for (const x of t.tabellen) {
         if (!('vorsaetze' in x) || !x.vorsaetze) continue;
@@ -167,11 +168,10 @@ test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_H
         expect(berechnet.length, `${x.id}: cells marked ${seite.berechnet}`).toBeGreaterThan(0);
       }
 
-      // The bars: only in the table of rods, one per rod.
-      const [staebe, ...andere] = t.tabellen;
-      for (const x of andere) expect('balken' in x ? x.balken : [], `${x.id}: bars`).toEqual([]);
-      const balken = 'balken' in staebe ? staebe.balken! : [];
-      expect(balken.length, 'bars in the table of rods').toBe(12);
+      // The bars: one per set (for its rod); the two Bushmen sets share a rod.
+      const [saetze] = t.tabellen;
+      const balken = 'balken' in saetze ? saetze.balken! : [];
+      expect(balken.length, 'bars in the table of sets').toBe(13);
       expect(
         balken.filter((b) => b.klasse !== 'balken' || !b.sichtbar || !b.inZelle || !b.linksBuendig),
         'bars not shown, not in their cell or not starting at its left',
@@ -180,7 +180,7 @@ test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_H
         balken.filter((b) => b.nutzbar > b.gesamt + 0.5 || b.gesamt > b.breite + 0.5),
         'usable part longer than the rod, or the rod longer than the bar',
       ).toEqual([]);
-      const laengster = balken.find((b) => b.zeile === 'stab-silent-bushcraft-xxxl')!;
+      const laengster = balken.find((b) => b.zeile === 'set-silent-bushcraft-xxxl-sharpal-129n')!;
       expect(laengster.gesamt, 'the longest rod across the whole bar').toBeCloseTo(laengster.breite, 0);
       expect(
         balken.filter(

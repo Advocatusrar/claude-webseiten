@@ -21,7 +21,7 @@ type Produkt = CollectionEntry<'produkte'>;
 
 const produkte = (await getCollection('produkte')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'de'));
 const getestet = produkte.filter((p) => p.data.eigenerTest);
-// Own measurements of dimensions (no ignition tests) have their own three tables; the general table below lists the
+// Own measurements of dimensions (no ignition tests) have their own table (one row per set, with its rod and striker); the general table below lists the
 // products with a test of their own and those without measurements.
 const { staebe, striker, sets } = messdaten(produkte, 'de');
 const gemessen = staebe.length + striker.length + sets.length;
