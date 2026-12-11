@@ -19,6 +19,11 @@
 // adds the strikers Sharpal 129N and Exotac polySTRIKER XL and the set Silent Bushcraft XXXL + Sharpal 129N with the
 // notes of the file: the material of the Sharpal goes to `herstellerangaben` with its source, the Exotac's "Hartmetall"
 // (no source) is dropped, and "Referenz-Striker" becomes "Ersatz-Striker" (operator's decisions of 11 December 2026).
+// A third valid workbook adds the rods Ours Furtif XL and Wildo Fire-Flash Pro Large, the Wildo striker and the two
+// sets with them: the Ours Furtif set, whose note in the file says that its striker extension is an assumption
+// ("Annahme für die Striker-Verlängerung"), gets `striker_verlaengerung_annahme: true` (the page marks its free cord
+// length); the Wildo set, whose note says something else, and the Ember Rock set without a note get no such key. The
+// same workbook without the note of the Ours Furtif set: no key either.
 //
 // The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the valid workbooks, one
 // refusal and the empty cell are real .xlsx files and the script runs as the operator runs it (python3 -I
@@ -39,7 +44,7 @@ const SKRIPT = fileURLToPath(new URL('../../../tools/messdaten-import.py', impor
 /** Whether python3 has openpyxl: then real workbooks for the cases in ALS_XLSX, otherwise the stand-in for all. */
 const ECHT = spawnSync('python3', ['-I', '-c', 'import openpyxl']).status === 0;
 /** Cases read from real .xlsx files where python3 has openpyxl: the valid workbooks, a refusal, an empty cell. */
-const ALS_XLSX = new Set(['gueltig', 'zwei', 'harmlos', 'p0', 'z0']);
+const ALS_XLSX = new Set(['gueltig', 'zwei', 'annahme', 'harmlos', 'p0', 'z0']);
 const alsXlsx = (name: string) => ECHT && ALS_XLSX.has(name);
 
 /** Writes each workbook (JSON: sheet name -> rows) as .xlsx: arguments are pairs of JSON file and .xlsx file. */
@@ -654,6 +659,89 @@ for (const [blatt, spalte] of HARMLOS) {
   HARMLOS_MAPPE[blatt][1].push(42);
 }
 
+/**
+ * The valid workbook with the rods Ours Furtif XL and Wildo Fire-Flash Pro Large, the Wildo striker and their two sets
+ * (the values of the committed files): the note of the Ours Furtif set says that its striker extension is an
+ * assumption, the note of the Wildo set does not.
+ */
+const ANNAHME: Mappe = structuredClone(GUELTIG);
+const ANNAHME_HINWEIS =
+  'Schnur laut Notiz in einem extra Test definiert. Striker laut Rangliste der Wildo (Annahme für die Striker-Verlängerung).';
+ANNAHME['Stäbe'].push(
+  [
+    'Ours Furtif XL',
+    'separater Griff',
+    12,
+    7,
+    5,
+    4.5,
+    4.5,
+    9.5,
+    9.5,
+    0,
+    9.82,
+    5.71,
+    5.3,
+    'Datenbasis, Beobachtungen',
+    'eigene Messung',
+    'Loch am Originalstriker 6,01 mm. Im Test läuft der Stab mit dem Wildo-Striker.',
+  ],
+  [
+    'Wildo Fire-Flash Pro Large',
+    'separater Griff',
+    11,
+    6.2,
+    4.8,
+    6.5,
+    6.5,
+    11.3,
+    11.3,
+    0,
+    9.25,
+    3.08,
+    4.17,
+    'Datenbasis, Beobachtungen',
+    'eigene Messung',
+    'Händler nennt 8,6 mm Durchmesser.',
+  ],
+);
+ANNAHME.Striker.push([
+  'Wildo Fire-Flash Pro Large',
+  4.5,
+  5.5,
+  10,
+  2,
+  5,
+  2.74,
+  'Separater Griff. Auch am Ours Furtif XL verwendet.',
+]);
+ANNAHME['Übersicht'].push(
+  ['Ours Furtif XL + Wildo-Striker', 46, 5.5, 4.5, 36, 12, 19.5, 26.5, 'extra Test', ANNAHME_HINWEIS],
+  [
+    'Wildo Fire-Flash Pro Large',
+    22,
+    5.5,
+    6.5,
+    10,
+    11,
+    -7.5,
+    29.5,
+    'nachgemessen',
+    'Schnur am 22.11.2026 nachgemessen (vorher 45 cm mit Fragezeichen).',
+  ],
+);
+/** The same workbook without the note of the Ours Furtif set. */
+const ANNAHME_OHNE_HINWEIS: Mappe = structuredClone(ANNAHME);
+ANNAHME_OHNE_HINWEIS['Übersicht'].find((z) => z[0] === 'Ours Furtif XL + Wildo-Striker')![9] = null;
+/** The files the script writes for ANNAHME besides those of the valid workbook: the committed ones. */
+const DATEIEN_ANNAHME = [
+  'set-ours-furtif-xl-wildo-striker.json',
+  'set-wildo-fire-flash-pro-large.json',
+  'stab-ours-furtif-xl.json',
+  'stab-wildo-fire-flash-pro-large.json',
+  'striker-wildo-fire-flash-pro-large.json',
+];
+
 type Lauf = { status: number | null; stdout: string; stderr: string; dateien: string[]; aus: string };
 
 /** Runs python3 with the arguments; resolves with exit status and output. */
@@ -678,6 +766,8 @@ beforeAll(async () => {
     ['gueltig', GUELTIG],
     ['zwei', ZWEI_STAEBE],
     ['harmlos', HARMLOS_MAPPE],
+    ['annahme', ANNAHME],
+    ['annahmeOhne', ANNAHME_OHNE_HINWEIS],
     ...PERSONEN.map((p, i): [string, Mappe] => [`p${i}`, p.mappe]),
     ...ZELLEN.map((z, i): [string, Mappe] => [`z${i}`, z.mappe]),
   ];
@@ -780,6 +870,38 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
       expect(notizen, datei).not.toMatch(/Hartmetall|carbide|Karbid|Wolfram|tungsten/i);
       expect(notizen, datei).not.toMatch(/Referenz-?Striker|reference striker/i);
     }
+  });
+
+  it('marks the free cord length of a set whose note says the striker extension is an assumption, and only that one', () => {
+    const lauf = laeufe.get('annahme')!;
+    const committed = Object.fromEntries(
+      DATEIEN_ANNAHME.map((datei) => [datei, JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8'))]),
+    );
+    // The whole files: those of the valid workbook and, for the new products, the committed ones.
+    wieErwartet(lauf, { ...ERWARTET, ...committed }, '3 rods, 2 strikers, 3 sets');
+    const messungen = (datei: string) => JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8')).messungen;
+    expect(messungen('set-ours-furtif-xl-wildo-striker.json').striker_verlaengerung_annahme).toBe(true);
+    // Control: the committed file has it, and its note still says so.
+    expect(committed['set-ours-furtif-xl-wildo-striker.json'].messungen.striker_verlaengerung_annahme).toBe(true);
+    expect(committed['set-ours-furtif-xl-wildo-striker.json'].messungen.notiz).toContain(
+      'die Striker-Verlängerung ist eine Annahme',
+    );
+    // A set with another note and one without a note: no key at all (not false, not null).
+    for (const datei of ['set-wildo-fire-flash-pro-large.json', 'set-ember-rock-xxl.json'])
+      expect(Object.keys(messungen(datei)), datei).not.toContain('striker_verlaengerung_annahme');
+    // The rods and strikers never get it.
+    for (const datei of lauf.dateien.filter((d) => !d.startsWith('set-')))
+      expect(Object.keys(messungen(datei)), datei).not.toContain('striker_verlaengerung_annahme');
+  });
+
+  it('does not mark the free cord length of that set when its note is gone', () => {
+    const lauf = laeufe.get('annahmeOhne')!;
+    expect(lauf.status, lauf.stderr).toBe(0);
+    const set = JSON.parse(readFileSync(join(lauf.aus, 'set-ours-furtif-xl-wildo-striker.json'), 'utf8')).messungen;
+    expect(Object.keys(set)).not.toContain('striker_verlaengerung_annahme');
+    // Control: the rest of the set is as before, its note gone.
+    expect(set.freie_laenge_cm).toBe(36);
+    expect(Object.keys(set)).not.toContain('notiz');
   });
 
   it(`imports a workbook with the columns ${HARMLOS.map(([, spalte]) => `"${spalte}"`).join(', ')} like the valid one`, () => {

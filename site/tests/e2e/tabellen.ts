@@ -180,10 +180,11 @@ const CAPTIONTEXTE = `${STAPEL} caption, ${STAPEL} caption *`;
 
 /**
  * Forces BREITE_SCHRIFT as the page font and returns whether it is installed: a hidden probe set in it alone is drawn
- * with it (the DevTools protocol). If so, every text of the body cells and captions (ZELLENTEXTE, CAPTIONTEXTE) is
- * drawn with it as well; a text in another font means the forcing missed it, which is a fault, not a reason to skip.
+ * with it (the DevTools protocol). If so, every text of the body cells and captions (ZELLENTEXTE, CAPTIONTEXTE), or
+ * of the selectors of texte where given (a check of a few texts, faster than all of the tables), is drawn with it as
+ * well; a text in another font means the forcing missed it, which is a fault, not a reason to skip.
  */
-export async function breiteSchrift(page: Page): Promise<{ installiert: boolean; probe: string[] }> {
+export async function breiteSchrift(page: Page, texte?: string[]): Promise<{ installiert: boolean; probe: string[] }> {
   await page.evaluate((schrift) => {
     const probe = document.createElement('span');
     probe.id = 'schriftprobe';
@@ -197,8 +198,8 @@ export async function breiteSchrift(page: Page): Promise<{ installiert: boolean;
   await page.locator('#schriftprobe').evaluate((el) => el.remove());
   const installiert = probe.length > 0 && inSchrift(probe).length === probe.length;
   if (installiert) {
-    const mitCaption = (await page.locator(CAPTIONTEXTE).count()) > 0;
-    const tabellen = await schriftenDesTexts(page, mitCaption ? [CAPTIONTEXTE, ZELLENTEXTE] : [ZELLENTEXTE]);
+    const mitCaption = texte === undefined && (await page.locator(CAPTIONTEXTE).count()) > 0;
+    const tabellen = await schriftenDesTexts(page, texte ?? (mitCaption ? [CAPTIONTEXTE, ZELLENTEXTE] : [ZELLENTEXTE]));
     expect(tabellen.length, 'fonts of the tables').toBeGreaterThan(0);
     expect(
       tabellen.filter((n) => !inSchrift([n]).length),

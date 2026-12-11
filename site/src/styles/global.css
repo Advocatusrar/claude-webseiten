@@ -991,9 +991,10 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   white-space: nowrap;
 }
 
-/* Decorative bar of the usable share in the table of rods: overall length of the rod on a scale common to all rods (the
-   outlined bar), its usable part on top (the filled accent bar). The numbers stand in the cells; the bar is aria-hidden. Colours of
-   the theme: the accent fill against the outlined bar and the outline against the table both have enough contrast. */
+/* Decorative bar of the usable share in the table of sets: overall length of the rod on a scale common to all rods
+   (the outlined bar), its usable part on top (the filled accent bar). The numbers stand in the cells; the bar is
+   aria-hidden. Colours of the theme: the accent fill against the outlined bar and the outline against the table both
+   have enough contrast. */
 .balken {
   display: inline-block;
   vertical-align: middle;
@@ -1012,6 +1013,213 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
 .balken-nutzbar {
   fill: var(--accent);
+}
+
+/* Table of the measurements on the comparison page (Messdaten.astro): one row per set, the numbers right-aligned, the
+   headings may wrap (six columns, not the one-line headings of the wide tables). Under each row a second row holds a
+   details element "Alle Maße" with the rod, striker and cord values of the set. Stacked on small screens like the other
+   tables, the details row then belongs to the block of the set above it. The numbers here are set in the text font:
+   the monospace of .zahl (the site's style for numbers, e.g. on the start page) clashes with the proportional text of
+   the details. */
+.tabelle-mess thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.tabelle-mess .zahl {
+  font-family: var(--font);
+  font-size: inherit;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tabelle-mess thead .klein {
+  font-weight: 400;
+}
+
+/* The share of the usable rod length under its number: the figure, then the bar (overall length on the common scale). */
+.mess-anteil {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-2);
+  font-size: 0.875rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mess-anteil .balken {
+  margin-left: 0;
+}
+
+.mess-prozent {
+  order: -1;
+}
+
+.tabelle-mess tr.mess-details-zeile > td {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* The summary "Alle Maße" and "Begriffe erklärt" are the .aufklapp summaries (arrow, size of the target) without the
+   frame: the details sit in a table cell and under the table. */
+.messdaten .mess-aufklapp > summary {
+  gap: var(--space-2);
+  padding: 0;
+}
+
+/* Between about 41 and 46 rem the table is wider than its frame and scrolls sideways (not stacked yet): the summary of
+   a set then stays at the left edge of the visible part, as do the blocks below it. */
+.mess-details-zeile .mess-aufklapp > summary {
+  position: sticky;
+  left: var(--space-4);
+  width: fit-content;
+}
+
+/* The explanation of the terms under the table: a details element of the same look, closed at the start. */
+.mess-begriffe {
+  margin: var(--space-4) 0;
+}
+
+/* Three blocks side by side where there is room; on a narrow screen one under the other. On a table that scrolls
+   sideways the blocks stay within the window (sticky left, as the caption of a scrolling table). */
+.mess-bloecke {
+  position: sticky;
+  left: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4) var(--space-5);
+  max-width: calc(100vw - 2 * var(--gutter) - 2 * var(--space-4));
+  padding-bottom: var(--space-3);
+}
+
+.mess-block {
+  min-width: 0;
+}
+
+.mess-titel {
+  margin: 0 0 var(--space-1);
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* The heading "Begriffe erklärt" inside the summary (in .prose, whose heading margins would otherwise apply). */
+.messdaten .mess-begriffe .aufklapp-titel {
+  margin: 0;
+  font: inherit;
+}
+
+/* The mark under a value that rests on a photo or an assumption: its own line under the number, right-aligned, so the
+   numbers of the column stay in line. In the stacked view it follows the value. */
+/* A mark never breaks inside itself: when it does not fit behind the value it moves to the next line as a whole. */
+.mess-marke {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mess-block dl {
+  margin: 0;
+}
+
+/* One row per value with one continuous line above it: the label to the left, the value to the right. */
+.mess-reihe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-4);
+  padding-block: var(--space-1);
+  border-top: 1px solid var(--border);
+}
+
+.mess-reihe dt,
+.mess-reihe dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mess-reihe dt {
+  color: var(--muted);
+}
+
+.mess-reihe dt .klein {
+  font-size: 0.8em;
+}
+
+.mess-reihe dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A longer text (note) takes the whole width of the block, its label above it. */
+.mess-reihe.mess-text {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mess-reihe.mess-text dd {
+  text-align: left;
+}
+
+@media (max-width: 40rem) {
+  .tabelle-stapel tbody tr.mess-details-zeile {
+    border-top: 0;
+    padding-block: 0;
+  }
+
+  .tabelle-mess .zahl {
+    text-align: left;
+  }
+
+  /* The stacked view of a set row: the short name in a quiet colour, then the value in bold with its unit behind it. */
+  .tabelle-mess td.zahl {
+    font-weight: 600;
+  }
+
+  .tabelle-mess td.zahl::before {
+    font-weight: 400;
+    color: var(--muted);
+    font-family: var(--font);
+  }
+
+  .tabelle-mess [data-einheit]::after {
+    content: ' ' attr(data-einheit);
+    font-weight: 400;
+  }
+
+  /* Behind the value, separated by the space of the text, so that a mark that moves to the next line starts at the
+     left edge of the cell, like the label before the value. */
+  .mess-marke {
+    display: inline-block;
+  }
+
+  /* The value and, behind it, the figure and bar of the share stay on one line while there is room (the cell itself
+     stays a block, as in every stacked table); the two move to the next line together. */
+  .mess-anteil {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    justify-content: flex-start;
+    margin-left: 0.4em;
+    font-weight: 400;
+  }
+
+  .tabelle-scroll.tabelle-stapel > table.tabelle-mess {
+    min-width: 0;
+  }
+
+  .mess-details-zeile .mess-aufklapp > summary,
+  .mess-bloecke {
+    position: static;
+    max-width: none;
+  }
+
+  .mess-details-zeile .mess-aufklapp > summary {
+    width: auto;
+  }
 }
 
 tr.aktiv td,
@@ -1317,7 +1525,8 @@ legend {
   background: var(--bg);
 }
 
-.aufklapp > summary {
+.aufklapp > summary,
+.mess-aufklapp > summary {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -1339,11 +1548,13 @@ legend {
   min-width: 0;
 }
 
-.aufklapp > summary::-webkit-details-marker {
+.aufklapp > summary::-webkit-details-marker,
+.mess-aufklapp > summary::-webkit-details-marker {
   display: none;
 }
 
-.aufklapp > summary::before {
+.aufklapp > summary::before,
+.mess-aufklapp > summary::before {
   content: '';
   flex: none;
   width: 0.5rem;
@@ -1353,7 +1564,8 @@ legend {
   transform: rotate(-45deg);
 }
 
-.aufklapp[open] > summary::before {
+.aufklapp[open] > summary::before,
+.mess-aufklapp[open] > summary::before {
   transform: rotate(45deg);
 }
 
@@ -3365,6 +3577,11 @@ legend {
   color: var(--text);
   background: var(--surface-alt);
   filter: none;
+}
+
+/* The jump link under the lead of the comparison page (to the table of the measured sets): the secondary button. */
+.kopf-sprung {
+  margin: var(--space-3) 0 0;
 }
 
 /* Proof strip right below the hero: counts and date of the own measurements (src/lib/messdaten.ts, nachweis()).

@@ -13,6 +13,7 @@
     "schnur_cm": 46,
     "schnurmessung": "extra-test",
     "freie_laenge_cm": 36,
+    "striker_verlaengerung_annahme": true,
     "puffer_cm": 19.5,
     "mindestschnur_cm": 26.5,
     "notiz": "Schnur in einem extra Test definiert. Der Striker ist der Wildo-Striker; die Striker-Verlängerung ist eine Annahme.",

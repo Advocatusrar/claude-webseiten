@@ -1,11 +1,16 @@
 ---
-// The three tables of my own measurements on the comparison page (docs/spec-daten.md): rods, strikers and sets, in
-// German or English. Measurements of dimensions only: no ignition tests, no ratings. Every calculated column says so
-// in its heading. The provenance of the file (program and photo names) is never shown: a diameter says "measured from
-// a photo" or "my own measurement".
+// The table of my own measurements on the comparison page (docs/spec-daten.md): one row per set with the main values
+// of its rod, striker and cord, and under "Alle Maße" / "All dimensions" every value of the rod, the striker and the
+// cord of that set. Every rod and every striker with measurements belongs to at least one set (a set may share its rod
+// with another one), so no rod or striker table is needed; a rod or striker without a set stops the build. German or
+// English. Measurements of dimensions only: no ignition tests, no ratings. Every calculated value says so, and so do
+// the two values that rest on something else: a diameter measured from a photo ("aus Foto") and a free cord length
+// that rests on an assumed striker extension ("Annahme", from the data of the set). The provenance of the file
+// (program and photo names) is never shown.
 import type { CollectionEntry } from 'astro:content';
 import { datumText } from '../lib/format';
 import { anteilNutzbar, bereich, datenstaende, messdaten, zahlOder } from '../lib/messdaten';
+import type { Messungen } from '../lib/messdaten';
 import type { Sprache } from '../lib/sprache';
 import { pfade, pfadeEn, url } from '../lib/url';
 
@@ -17,14 +22,37 @@ const { produkte, sprache } = Astro.props;
 const de = sprache === 'de';
 const { staebe, striker, sets } = messdaten(produkte, sprache);
 
+// Every rod and striker with measurements has to be in a set, otherwise its values would not be on the page at all.
+const imSet = new Set(sets.flatMap((s) => [s.stab.id, s.striker.id]));
+for (const z of [...staebe, ...striker])
+  if (!imSet.has(z.id)) throw new Error(`Product ${z.id}: rod or striker with measurements that is in no set`);
+
+// A rod or striker that was a row of its own in the former tables keeps its row id as an empty anchor on one set, so
+// that old links and bookmarks still land on the table; a product shared by several sets has its id only once, on the
+// set it belongs to by origin. Rule (from the data, no names): among the sets that use the product, first the set whose
+// id is the product id with "stab-" / "striker-" replaced by "set-" (a rod or striker that is the set's own, such as
+// "striker-wildo-fire-flash-pro-large" and "set-wildo-fire-flash-pro-large"), then the first set whose rod and striker
+// carry the same name (both "…-bushmen-hardy-xl": the original pair, not a rod or striker lent to another set), and
+// last the first set in the order of the table.
+const heimat = (art: 'stab' | 'striker', produktId: string) => {
+  const rest = (id: string) => id.replace(/^(?:stab|striker)-/, '');
+  const nutzen = sets.filter((s) => s[art].id === produktId);
+  return (
+    nutzen.find((s) => s.id === `set-${rest(produktId)}`) ??
+    nutzen.find((s) => rest(s.stab.id) === rest(s.striker.id)) ??
+    nutzen[0]
+  )?.id;
+};
+const ersterStab = new Map(sets.map((s) => [s.stab.id, heimat('stab', s.stab.id)]));
+const ersterStriker = new Map(sets.map((s) => [s.striker.id, heimat('striker', s.striker.id)]));
+
 const T = de
   ? {
       leer: 'keine Angabe',
-      keinHinweis: 'kein Hinweis',
       berechnet: 'berechnet',
       berechnetUngeprueft: 'berechnet, nicht in der Praxis geprüft',
       einleitung:
-        'Die Tabellen zeigen meine eigenen Messungen: Maße, Griffe und Schnurlängen von Stäben, Strikern und Sets. Zündtests habe ich dazu noch nicht veröffentlicht, deshalb gibt es hier keine Bewertung. Spalten mit „berechnet“ im Kopf sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
+        'Die Tabelle zeigt meine eigenen Messungen: Maße, Griffe und Schnurlängen von Stäben, Strikern und Sets. Jedes Set steht in einer Zeile. Unter „Alle Maße“ stehen alle Werte seines Stabs, seines Strikers und seiner Schnur. Zündtests habe ich dazu noch nicht veröffentlicht, deshalb gibt es hier keine Bewertung. Spalten und Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
       messmittel: 'Womit ich messe und wie ich die Maße festlege, steht in der',
       messmittelLink: 'Testmethode',
       bauart: {
@@ -34,74 +62,81 @@ const T = de
         buchenholzgriff: 'Buchenholzgriff',
       },
       herkunft: { foto: 'aus einem Foto vermessen', 'eigene-messung': 'eigene Messung' },
+      // Marks in the cells of the table: the value rests on a photo or on an assumption.
+      foto: 'aus Foto',
+      annahme: 'Annahme',
       schnurmessung: {
         'ohne-vermerk': 'ohne Vermerk',
         nachgemessen: 'nachgemessen',
         'extra-test': 'extra Test',
         'keine-schnur': 'keine Schnur',
       },
+      id: 'sets',
+      // The ids of the three tables this one replaced (links and bookmarks since the page had them).
+      alteIds: ['staebe', 'striker'],
+      titel: 'Sets',
+      caption: 'Maße der Sets mit Stab, Striker und Schnur',
+      alleMasse: 'Alle Maße',
+      alleMasseZu: 'zu',
+      block: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur' },
+      // The short names the stacked view of small screens shows in front of the value; the unit follows the value
+      // there.
+      kurz: {
+        gesamt: 'Stab gesamt',
+        nutzbar: 'Nutzbar (Anteil berechnet)',
+        durchmesser: 'Durchmesser Stab',
+        griff: 'Griff Striker',
+        frei: 'Freie Schnur (berechnet)',
+      },
+      kopf: {
+        name: 'Set',
+        gesamt: 'Stab gesamt (cm)',
+        nutzbar: 'Nutzbare Stablänge (cm)',
+        durchmesser: 'Durchmesser Stab (mm)',
+        griff: 'Nutzbarer Griff Striker (cm)',
+        frei: 'Freie Schnurlänge (cm)',
+      },
       stab: {
-        id: 'staebe',
-        titel: 'Stäbe',
-        caption: 'Maße der Stäbe',
-        spalten: {
-          name: 'Stab',
-          bauart: 'Bauart',
-          gesamt: 'Gesamtlänge (cm)',
-          stablaenge: 'Nutzbare Stablänge (cm)',
-          grifflaenge: 'Nutzbare Grifflänge (cm)',
-          paracord: 'Paracordverlängerung (cm)',
-          griffstrecke: 'Griffstrecke (cm)',
-          rest: 'Rundungsrest (cm)',
-          durchmesser: 'Durchmesser (mm)',
-          herkunft: 'Herkunft Durchmesser',
-          loch: 'Loch am Stab (mm)',
-          anteil: 'Anteil nutzbar (%)',
-          hinweis: 'Hinweis',
-        },
+        bauart: 'Bauart',
+        gesamt: 'Gesamtlänge (cm)',
+        stablaenge: 'Nutzbare Stablänge (cm)',
+        grifflaenge: 'Nutzbare Grifflänge (cm)',
+        paracord: 'Paracordverlängerung (cm)',
+        griffstrecke: 'Griffstrecke (cm)',
+        rest: 'Rundungsrest (cm)',
+        durchmesser: 'Durchmesser (mm)',
+        herkunft: 'Herkunft Durchmesser',
+        loch: 'Loch am Stab (mm)',
+        anteil: 'Anteil nutzbar (%)',
+        hinweis: 'Hinweis',
       },
-      striker: {
-        id: 'striker',
-        titel: 'Striker',
-        caption: 'Maße der Striker',
-        spalten: {
-          name: 'Striker',
-          griff: 'Nutzbarer Griff (cm)',
-          paracord: 'Paracordverlängerung (cm)',
-          gesamt: 'Griff gesamt (cm)',
-          kanten: 'Scharfe Kanten (Anzahl)',
-          kantenlaenge: 'Kantenlänge (cm)',
-          loch: 'Loch am Striker (mm)',
-          hinweis: 'Hinweis',
-        },
+      strikerSp: {
+        griff: 'Nutzbarer Griff (cm)',
+        paracord: 'Paracordverlängerung (cm)',
+        gesamt: 'Griff gesamt (cm)',
+        kanten: 'Scharfe Kanten (Anzahl)',
+        kantenlaenge: 'Kantenlänge (cm)',
+        loch: 'Loch am Striker (mm)',
+        hinweis: 'Hinweis',
       },
-      set: {
-        id: 'sets',
-        titel: 'Sets',
-        caption: 'Schnur und Maße der Sets',
-        spalten: {
-          name: 'Set',
-          stab: 'Stab',
-          striker: 'Striker',
-          schnur: 'Schnur (cm)',
-          verlStriker: 'Striker-Verlängerung (cm)',
-          verlStab: 'Stab-Verlängerung (cm)',
-          frei: 'Freie Schnurlänge (cm)',
-          gesamt: 'Stab gesamt (cm)',
-          puffer: 'Puffer (cm)',
-          mindest: 'Mindestschnur (cm)',
-          messung: 'Schnurmessung',
-          hinweis: 'Hinweis',
-        },
+      schnur: {
+        schnur: 'Schnur (cm)',
+        verlStriker: 'Striker-Verlängerung (cm)',
+        verlStab: 'Stab-Verlängerung (cm)',
+        frei: 'Freie Schnurlänge (cm)',
+        gesamt: 'Stab gesamt (cm)',
+        puffer: 'Puffer (cm)',
+        mindest: 'Mindestschnur (cm)',
+        messung: 'Schnurmessung',
+        hinweis: 'Hinweis',
       },
     }
   : {
       leer: 'no data',
-      keinHinweis: 'none',
       berechnet: 'calculated',
       berechnetUngeprueft: 'calculated, not yet checked in practice',
       einleitung:
-        'The tables show my own measurements: dimensions, handles and cord lengths of rods, strikers and sets. I have not yet published any ignition tests for them, so there are no ratings here. Columns marked ‘calculated’ in the heading are worked out from my measurements, not measured myself.',
+        'The table shows my own measurements: dimensions, handles and cord lengths of rods, strikers and sets. Each set has one row. Under ‘All dimensions’ you find every value of its rod, its striker and its cord. I have not yet published any ignition tests for them, so there are no ratings here. Columns and values marked ‘calculated’ are worked out from my measurements, not measured myself.',
       messmittel: 'What I measure with and how I define the dimensions is explained in the',
       messmittelLink: 'test method',
       bauart: {
@@ -111,73 +146,78 @@ const T = de
         buchenholzgriff: 'beechwood handle',
       },
       herkunft: { foto: 'measured from a photo', 'eigene-messung': 'my own measurement' },
+      foto: 'from photo',
+      annahme: 'assumption',
       schnurmessung: {
         'ohne-vermerk': 'no note',
         nachgemessen: 'remeasured',
         'extra-test': 'separate trial',
         'keine-schnur': 'no cord',
       },
+      id: 'sets',
+      alteIds: ['rods', 'strikers'],
+      titel: 'Sets',
+      caption: 'Dimensions of the sets with rod, striker and cord',
+      alleMasse: 'All dimensions',
+      alleMasseZu: 'for',
+      block: { stab: 'Rod', striker: 'Striker', schnur: 'Cord' },
+      kurz: {
+        gesamt: 'Overall rod length',
+        nutzbar: 'Usable (share calculated)',
+        durchmesser: 'Rod diameter',
+        griff: 'Striker handle',
+        frei: 'Free cord (calculated)',
+      },
+      kopf: {
+        name: 'Set',
+        gesamt: 'Overall rod length (cm)',
+        nutzbar: 'Usable rod length (cm)',
+        durchmesser: 'Rod diameter (mm)',
+        griff: 'Striker usable handle (cm)',
+        frei: 'Free cord length (cm)',
+      },
       stab: {
-        id: 'rods',
-        titel: 'Rods',
-        caption: 'Dimensions of the rods',
-        spalten: {
-          name: 'Rod',
-          bauart: 'Design',
-          gesamt: 'Overall length (cm)',
-          stablaenge: 'Usable rod length (cm)',
-          grifflaenge: 'Usable handle length (cm)',
-          paracord: 'Paracord extension (cm)',
-          griffstrecke: 'Handle length with extension (cm)',
-          rest: 'Rounding difference (cm)',
-          durchmesser: 'Diameter (mm)',
-          herkunft: 'Origin of diameter',
-          loch: 'Hole in the rod (mm)',
-          anteil: 'Usable share (%)',
-          hinweis: 'Note',
-        },
+        bauart: 'Design',
+        gesamt: 'Overall length (cm)',
+        stablaenge: 'Usable rod length (cm)',
+        grifflaenge: 'Usable handle length (cm)',
+        paracord: 'Paracord extension (cm)',
+        griffstrecke: 'Handle length with extension (cm)',
+        rest: 'Rounding difference (cm)',
+        durchmesser: 'Diameter (mm)',
+        herkunft: 'Origin of diameter',
+        loch: 'Hole in the rod (mm)',
+        anteil: 'Usable share (%)',
+        hinweis: 'Note',
       },
-      striker: {
-        id: 'strikers',
-        titel: 'Strikers',
-        caption: 'Dimensions of the strikers',
-        spalten: {
-          name: 'Striker',
-          griff: 'Usable handle (cm)',
-          paracord: 'Paracord extension (cm)',
-          gesamt: 'Total handle length (cm)',
-          kanten: 'Sharp edges (number)',
-          kantenlaenge: 'Edge length (cm)',
-          loch: 'Hole in the striker (mm)',
-          hinweis: 'Note',
-        },
+      strikerSp: {
+        griff: 'Usable handle (cm)',
+        paracord: 'Paracord extension (cm)',
+        gesamt: 'Total handle length (cm)',
+        kanten: 'Sharp edges (number)',
+        kantenlaenge: 'Edge length (cm)',
+        loch: 'Hole in the striker (mm)',
+        hinweis: 'Note',
       },
-      set: {
-        id: 'sets',
-        titel: 'Sets',
-        caption: 'Cord and dimensions of the sets',
-        spalten: {
-          name: 'Set',
-          stab: 'Rod',
-          striker: 'Striker',
-          schnur: 'Cord (cm)',
-          verlStriker: 'Striker extension (cm)',
-          verlStab: 'Rod extension (cm)',
-          frei: 'Free cord length (cm)',
-          gesamt: 'Overall rod length (cm)',
-          puffer: 'Buffer (cm)',
-          mindest: 'Minimum cord length (cm)',
-          messung: 'Cord measurement',
-          hinweis: 'Note',
-        },
+      schnur: {
+        schnur: 'Cord (cm)',
+        verlStriker: 'Striker extension (cm)',
+        verlStab: 'Rod extension (cm)',
+        frei: 'Free cord length (cm)',
+        gesamt: 'Overall rod length (cm)',
+        puffer: 'Buffer (cm)',
+        mindest: 'Minimum cord length (cm)',
+        messung: 'Cord measurement',
+        hinweis: 'Note',
       },
     };
 
 const n = (wert: number | undefined) => zahlOder(wert, sprache, T.leer);
 const spanne = (von: number | undefined, bis: number | undefined) => bereich(von, bis, sprache, T.leer);
-const notiz = (m: { notiz?: string; notiz_en?: string }) => (de ? m.notiz : m.notiz_en) ?? T.keinHinweis;
+/** My note on a product in the language of the page; undefined if there is none (no line is shown then). */
+const notiz = (m: { notiz?: string; notiz_en?: string }) => (de ? m.notiz : m.notiz_en) || undefined;
 // Manufacturer data of a striker (material of the edges), shown apart from the own measurements and always with its
-// source. It is a sentence of its own in the note cell.
+// source. It is a sentence of its own in the note line of the block "Striker".
 const kantenHersteller = (id: string) => {
   const h = produkte.find((p) => p.id === id)?.data.herstellerangaben;
   const material = de ? h?.material : h?.material_en;
@@ -198,26 +238,23 @@ const laengsterStab = Math.max(...staebe.map((z) => z.m.gesamtlaenge_cm ?? 0));
 const strikerGriffe = tage(datenstaende(striker, 'griffe'));
 const strikerKanten = tage(datenstaende(striker, 'kanten'));
 const setSchnur = tage(datenstaende(sets, 'griffe'));
-// Hole diameters: all measured from a photo, or only some.
-const loecher = (zeilen: { m: { loch_mm?: number; loch_herkunft?: string } }[]) => {
-  const mit = zeilen.filter((z) => z.m.loch_mm !== undefined);
-  const foto = mit.filter((z) => z.m.loch_herkunft === 'foto');
-  return foto.length === 0 ? 'keine' : foto.length === mit.length ? 'alle' : 'einige';
-};
-const loch = { stab: loecher(staebe), striker: loecher(striker) };
+// Hole diameters of rods and strikers together (one sentence for both): all measured from a photo, or only some.
+const lochZeilen = [...staebe, ...striker].filter((z) => z.m.loch_mm !== undefined);
+const lochFoto = lochZeilen.filter((z) => z.m.loch_herkunft === 'foto').length;
+const loch = lochFoto === 0 ? 'keine' : lochFoto === lochZeilen.length ? 'alle' : 'einige';
 
-// The sentences under the tables. A clause without a date stays out (no "Kanten ."), a table without any clause has no
-// sentence, and the counts say "1 Stab" / "1 rod".
+// The sentences under the table, each starting with the group it is about. A clause without a date stays out (no
+// "Kanten ."), a group without any clause has no sentence, and the counts say "1 Stab" / "1 rod".
 const stand = (kopf: string, klauseln: [string, string][]) => {
   const mit = klauseln.filter(([, daten]) => daten !== '');
   return mit.length === 0 ? '' : `${kopf} ${mit.map(([name, daten]) => `${name} ${daten}`).join('; ')}.`;
 };
-const lochSatz = (art: 'alle' | 'einige' | 'keine') =>
-  art === 'alle'
+const lochSatz =
+  loch === 'alle'
     ? de
       ? 'Die Lochdurchmesser habe ich aus einem Foto vermessen.'
       : 'I measured the hole diameters from a photo.'
-    : art === 'einige'
+    : loch === 'einige'
       ? de
         ? 'Einige Lochdurchmesser habe ich aus einem Foto vermessen.'
         : 'I measured some hole diameters from a photo.'
@@ -238,45 +275,94 @@ const durchmesserSatz = (() => {
 const satz = (...teile: string[]) => teile.filter((t) => t !== '').join(' ');
 const standStab = de
   ? satz(
-      stand('Datenstand:', [
+      stand('Datenstand Stäbe:', [
         ['Längen, Griffe und Paracordverlängerungen', stabLaengen],
         ['Durchmesser', stabDurchmesser],
       ]),
       durchmesserSatz,
-      lochSatz(loch.stab as 'alle' | 'einige' | 'keine'),
     )
   : satz(
-      stand('Data as of:', [
+      stand('Rod data as of:', [
         ['lengths, handles and paracord extensions', stabLaengen],
         ['diameters', stabDurchmesser],
       ]),
       durchmesserSatz,
-      lochSatz(loch.stab as 'alle' | 'einige' | 'keine'),
     );
 const standStriker = de
-  ? satz(
-      stand('Datenstand:', [
-        ['Griffe und Paracordverlängerungen', strikerGriffe],
-        ['Kanten', strikerKanten],
-      ]),
-      lochSatz(loch.striker as 'alle' | 'einige' | 'keine'),
-    )
-  : satz(
-      stand('Data as of:', [
-        ['handles and paracord extensions', strikerGriffe],
-        ['edges', strikerKanten],
-      ]),
-      lochSatz(loch.striker as 'alle' | 'einige' | 'keine'),
-    );
+  ? stand('Datenstand Striker:', [
+      ['Griffe und Paracordverlängerungen', strikerGriffe],
+      ['Kanten', strikerKanten],
+    ])
+  : stand('Striker data as of:', [
+      ['handles and paracord extensions', strikerGriffe],
+      ['edges', strikerKanten],
+    ]);
 const standSet = setSchnur === '' ? '' : de ? `Datenstand Schnur: ${setSchnur}.` : `Cord data as of: ${setSchnur}.`;
 
 const testmethode = url(de ? pfade.testmethode : pfadeEn.testmethode);
-const sp = T.stab.spalten;
-const ss = T.striker.spalten;
-const st = T.set.spalten;
+const sp = T.stab;
+const ss = T.strikerSp;
+const sc = T.schnur;
+const kopf = T.kopf;
+
+/** The cord cell of the table: the free cord length, or the note of a set without a cord. */
+const freieSchnur = (m: Messungen) =>
+  m.freie_laenge_cm === undefined && m.schnurmessung === 'keine-schnur'
+    ? T.schnurmessung['keine-schnur']
+    : n(m.freie_laenge_cm);
+
+/**
+ * One line of a block under "Alle Maße": label, the mark of a calculated value, the value; `kanten` is the
+ * manufacturer sentence.
+ */
+interface Reihe {
+  label: string;
+  mark?: string;
+  wert: string;
+  text?: boolean;
+  kanten?: { material: string; quelle: string };
+}
+const stabReihen = (m: Messungen): Reihe[] => [
+  { label: sp.bauart, wert: m.bauart ? T.bauart[m.bauart] : T.leer },
+  { label: sp.gesamt, wert: n(m.gesamtlaenge_cm) },
+  { label: sp.stablaenge, wert: n(m.nutzbare_stablaenge_cm) },
+  { label: sp.anteil, mark: T.berechnet, wert: n(anteilNutzbar(m)) },
+  { label: sp.grifflaenge, wert: n(m.nutzbare_grifflaenge_cm) },
+  { label: sp.paracord, wert: spanne(m.paracord_min_cm, m.paracord_max_cm) },
+  { label: sp.griffstrecke, mark: T.berechnet, wert: spanne(m.griffstrecke_min_cm, m.griffstrecke_max_cm) },
+  { label: sp.rest, mark: T.berechnet, wert: n(m.rundungsrest_cm) },
+  { label: sp.durchmesser, wert: n(m.durchmesser_mm) },
+  { label: sp.herkunft, wert: m.durchmesser_herkunft ? T.herkunft[m.durchmesser_herkunft] : T.leer },
+  { label: sp.loch, wert: n(m.loch_mm) },
+  ...(notiz(m) ? [{ label: sp.hinweis, wert: notiz(m)!, text: true }] : []),
+];
+const strikerReihen = (id: string, m: Messungen): Reihe[] => {
+  const kanten = kantenHersteller(id);
+  return [
+    { label: ss.griff, wert: n(m.nutzbarer_griff_cm) },
+    { label: ss.paracord, wert: n(m.paracord_cm) },
+    { label: ss.gesamt, mark: T.berechnet, wert: n(m.griff_gesamt_cm) },
+    { label: ss.kanten, wert: n(m.scharfe_kanten) },
+    { label: ss.kantenlaenge, wert: n(m.kantenlaenge_cm) },
+    { label: ss.loch, wert: n(m.loch_mm) },
+    // With a manufacturer sentence the line has that sentence after my own note (if any).
+    ...(notiz(m) || kanten ? [{ label: ss.hinweis, wert: notiz(m) ?? '', text: true, kanten }] : []),
+  ];
+};
+const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] => [
+  { label: sc.schnur, wert: n(m.schnur_cm) },
+  { label: sc.verlStriker, wert: n(strk.paracord_cm) },
+  { label: sc.verlStab, wert: n(stab.paracord_max_cm) },
+  { label: sc.frei, mark: T.berechnet, wert: n(m.freie_laenge_cm) },
+  { label: sc.gesamt, wert: n(stab.gesamtlaenge_cm) },
+  { label: sc.puffer, mark: T.berechnetUngeprueft, wert: n(m.puffer_cm) },
+  { label: sc.mindest, mark: T.berechnetUngeprueft, wert: n(m.mindestschnur_cm) },
+  { label: sc.messung, wert: m.schnurmessung ? T.schnurmessung[m.schnurmessung] : T.leer },
+  ...(notiz(m) ? [{ label: sc.hinweis, wert: notiz(m)!, text: true }] : []),
+];
 ---
 
-{staebe.length + striker.length + sets.length > 0 && (
+{sets.length > 0 && (
   <div class="messdaten">
     <div class="prose">
       <p>{T.einleitung}</p>
@@ -285,272 +371,198 @@ const st = T.set.spalten;
       </p>
     </div>
 
-    <section class="messgruppe" aria-labelledby={T.stab.id}>
-      <h3 id={T.stab.id}>
-        {T.stab.titel} ({staebe.length})
+    <section class="messgruppe" aria-labelledby={T.id}>
+      {T.alteIds.map((alt) => (
+        <>
+          <span id={alt} />
+          <span id={`${alt}-caption`} />
+        </>
+      ))}
+      <h3 id={T.id}>
+        {T.titel} ({sets.length})
       </h3>
-      <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby={`${T.stab.id}-caption`}>
-        <table class="tabelle-breit">
-          <caption id={`${T.stab.id}-caption`}>
-            <span class="caption-text">{T.stab.caption}</span>
+      <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby={`${T.id}-caption`}>
+        <table class="tabelle-mess">
+          <caption id={`${T.id}-caption`}>
+            <span class="caption-text">{T.caption}</span>
           </caption>
           <thead>
             <tr>
-              <th scope="col">{sp.name}</th>
-              <th scope="col">{sp.bauart}</th>
-              <th scope="col">{sp.gesamt}</th>
-              <th scope="col">{sp.stablaenge}</th>
-              <th scope="col">
-                {sp.anteil}
+              <th scope="col">{kopf.name}</th>
+              <th scope="col" class="zahl">
+                {kopf.gesamt}
+              </th>
+              <th scope="col" class="zahl">
+                {kopf.nutzbar}
+                <br />
+                <span class="klein">
+                  {sp.anteil}, {T.berechnet}
+                </span>
+              </th>
+              <th scope="col" class="zahl">
+                {kopf.durchmesser}
+              </th>
+              <th scope="col" class="zahl">
+                {kopf.griff}
+              </th>
+              <th scope="col" class="zahl">
+                {kopf.frei}
                 <br />
                 <span class="klein">{T.berechnet}</span>
               </th>
-              <th scope="col">{sp.grifflaenge}</th>
-              <th scope="col">{sp.paracord}</th>
-              <th scope="col">
-                {sp.griffstrecke}
-                <br />
-                <span class="klein">{T.berechnet}</span>
-              </th>
-              <th scope="col">
-                {sp.rest}
-                <br />
-                <span class="klein">{T.berechnet}</span>
-              </th>
-              <th scope="col">{sp.durchmesser}</th>
-              <th scope="col">{sp.herkunft}</th>
-              <th scope="col">{sp.loch}</th>
-              <th scope="col">{sp.hinweis}</th>
             </tr>
           </thead>
           <tbody>
-            {staebe.map(({ id, name, m }) => (
-              <tr id={id}>
-                <th scope="row">{name}</th>
-                <td data-label={sp.bauart}>{m.bauart ? T.bauart[m.bauart] : T.leer}</td>
-                <td class="zahl" data-label={sp.gesamt}>
-                  {n(m.gesamtlaenge_cm)}
-                </td>
-                <td class="zahl" data-label={sp.stablaenge}>
-                  {n(m.nutzbare_stablaenge_cm)}
-                </td>
-                <td class="zahl" data-label={`${sp.anteil}, ${T.berechnet}`}>
-                  {n(anteilNutzbar(m))}
-                  {anteilNutzbar(m) !== undefined && (
-                    <svg
-                      class="balken"
-                      viewBox="0 0 100 8"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                      focusable="false"
+            {sets.map(({ id, name, m, stab, striker: strk }) => {
+              const anteil = anteilNutzbar(stab.m);
+              return (
+                <>
+                  <tr id={id}>
+                    <th scope="row" id={`${id}-name`}>
+                      {ersterStab.get(stab.id) === id && <span id={stab.id} />}
+                      {ersterStriker.get(strk.id) === id && <span id={strk.id} />}
+                      {name}
+                    </th>
+                    <td
+                      class="zahl"
+                      data-label={T.kurz.gesamt}
+                      data-einheit={stab.m.gesamtlaenge_cm === undefined ? undefined : 'cm'}
                     >
-                      <rect
-                        class="balken-gesamt"
-                        x="0"
-                        y="0"
-                        width={(100 * m.gesamtlaenge_cm!) / laengsterStab}
-                        height="8"
-                      />
-                      <rect
-                        class="balken-nutzbar"
-                        x="0"
-                        y="0"
-                        width={(100 * m.nutzbare_stablaenge_cm!) / laengsterStab}
-                        height="8"
-                      />
-                    </svg>
-                  )}
-                </td>
-                <td class="zahl" data-label={sp.grifflaenge}>
-                  {n(m.nutzbare_grifflaenge_cm)}
-                </td>
-                <td class="zahl" data-label={sp.paracord}>
-                  {spanne(m.paracord_min_cm, m.paracord_max_cm)}
-                </td>
-                <td class="zahl" data-label={`${sp.griffstrecke}, ${T.berechnet}`}>
-                  {spanne(m.griffstrecke_min_cm, m.griffstrecke_max_cm)}
-                </td>
-                <td class="zahl" data-label={`${sp.rest}, ${T.berechnet}`}>
-                  {n(m.rundungsrest_cm)}
-                </td>
-                <td class="zahl" data-label={sp.durchmesser}>
-                  {n(m.durchmesser_mm)}
-                </td>
-                <td data-label={sp.herkunft}>{m.durchmesser_herkunft ? T.herkunft[m.durchmesser_herkunft] : T.leer}</td>
-                <td class="zahl" data-label={sp.loch}>
-                  {n(m.loch_mm)}
-                </td>
-                <td data-label={sp.hinweis}>{notiz(m)}</td>
-              </tr>
-            ))}
+                      {n(stab.m.gesamtlaenge_cm)}
+                    </td>
+                    <td class="zahl mess-zelle" data-label={T.kurz.nutzbar}>
+                      <span
+                        class="mess-wert"
+                        data-einheit={stab.m.nutzbare_stablaenge_cm === undefined ? undefined : 'cm'}
+                      >
+                        {n(stab.m.nutzbare_stablaenge_cm)}
+                      </span>
+                      {anteil !== undefined && (
+                        <span class="mess-anteil">
+                          <svg
+                            class="balken"
+                            viewBox="0 0 100 8"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <rect
+                              class="balken-gesamt"
+                              x="0"
+                              y="0"
+                              width={(100 * stab.m.gesamtlaenge_cm!) / laengsterStab}
+                              height="8"
+                            />
+                            <rect
+                              class="balken-nutzbar"
+                              x="0"
+                              y="0"
+                              width={(100 * stab.m.nutzbare_stablaenge_cm!) / laengsterStab}
+                              height="8"
+                            />
+                          </svg>
+                          <span class="mess-prozent">{`${anteil} %`}</span>
+                        </span>
+                      )}
+                    </td>
+                    <td class="zahl mess-zelle" data-label={T.kurz.durchmesser}>
+                      <span class="mess-wert" data-einheit={stab.m.durchmesser_mm === undefined ? undefined : 'mm'}>
+                        {n(stab.m.durchmesser_mm)}
+                      </span>
+                      {stab.m.durchmesser_mm !== undefined && stab.m.durchmesser_herkunft === 'foto' && (
+                        <>
+                          {' '}
+                          <span class="klein mess-marke">{T.foto}</span>
+                        </>
+                      )}
+                    </td>
+                    <td
+                      class="zahl"
+                      data-label={T.kurz.griff}
+                      data-einheit={strk.m.nutzbarer_griff_cm === undefined ? undefined : 'cm'}
+                    >
+                      {n(strk.m.nutzbarer_griff_cm)}
+                    </td>
+                    <td class="zahl mess-zelle" data-label={T.kurz.frei}>
+                      <span class="mess-wert" data-einheit={m.freie_laenge_cm === undefined ? undefined : 'cm'}>
+                        {freieSchnur(m)}
+                      </span>
+                      {m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme && (
+                        <>
+                          {' '}
+                          <span class="klein mess-marke">{T.annahme}</span>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                  <tr class="mess-details-zeile">
+                    <td colspan="6" headers={`${id}-name`}>
+                      <details class="mess-aufklapp">
+                        <summary>
+                          {T.alleMasse}
+                          <span class="sr-only">
+                            {' '}
+                            {T.alleMasseZu} {name}
+                          </span>
+                        </summary>
+                        <div class="mess-bloecke">
+                          {[
+                            { art: 'stab', name: stab.name, reihen: stabReihen(stab.m) },
+                            { art: 'striker', name: strk.name, reihen: strikerReihen(strk.id, strk.m) },
+                            { art: 'schnur', name: '', reihen: schnurReihen(m, stab.m, strk.m) },
+                          ].map((block) => (
+                            <div class="mess-block" role="group" aria-labelledby={`${id}-${block.art}`}>
+                              <h4 class="mess-titel" id={`${id}-${block.art}`}>
+                                {T.block[block.art as 'stab' | 'striker' | 'schnur']}
+                                {block.name && <>: {block.name}</>}
+                              </h4>
+                              <dl>
+                                {block.reihen.map((r) => (
+                                  <div class={r.text ? 'mess-reihe mess-text' : 'mess-reihe'}>
+                                    <dt>
+                                      {r.label}
+                                      {r.mark && (
+                                        <>
+                                          {' '}
+                                          <span class="klein">{r.mark}</span>
+                                        </>
+                                      )}
+                                    </dt>
+                                    <dd>
+                                      {r.kanten ? (
+                                        <>
+                                          {r.wert && <>{r.wert} </>}
+                                          {de ? (
+                                            <>
+                                              Kanten laut Hersteller aus {r.kanten.material} (
+                                              <a href={r.kanten.quelle}>Quelle</a>).
+                                            </>
+                                          ) : (
+                                            <>
+                                              Edges made of {r.kanten.material} according to the manufacturer (
+                                              <a href={r.kanten.quelle}>source</a>).
+                                            </>
+                                          )}
+                                        </>
+                                      ) : (
+                                        r.wert
+                                      )}
+                                    </dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    </td>
+                  </tr>
+                </>
+              );
+            })}
           </tbody>
         </table>
       </div>
-      <div class="prose">
-        {de ? (
-          <ul>
-            <li>
-              <strong>Nutzbare Stablänge:</strong> der Abschnitt des Stabs, der zum Schaben frei ist.
-            </li>
-            <li>
-              <strong>Nutzbare Grifflänge:</strong> gemessen ab Daumen bis zur Handmitte, also der Abschnitt, der als
-              Griff nutzbar ist.
-            </li>
-            <li>
-              <strong>Paracordverlängerung:</strong> von der Mitte des Lochs am gehaltenen Griff bis zum Austritt der
-              Schnur am Kleinfinger-Ende der Hand. Steht ein Bereich da, ist er mit „bis“ angegeben.
-            </li>
-            <li>
-              <strong>Griffstrecke (berechnet):</strong> nutzbare Grifflänge plus Paracordverlängerung am Stab. Ich habe
-              sie nicht separat gemessen.
-            </li>
-            <li>
-              <strong>Rundungsrest (berechnet):</strong> Gesamtlänge minus nutzbare Stablänge minus nutzbare Grifflänge.
-              So bleiben Abweichungen sichtbar.
-            </li>
-            <li>
-              <strong>Anteil nutzbar (berechnet):</strong> nutzbare Stablänge geteilt durch Gesamtlänge, auf ganze
-              Prozent gerundet. Der Balken zeigt die Gesamtlänge jedes Stabs auf einer gemeinsamen Skala, der farbig
-              gefüllte Teil ist die nutzbare Stablänge.
-            </li>
-          </ul>
-        ) : (
-          <ul>
-            <li>
-              <strong>Usable rod length:</strong> the section of the rod that is free for scraping.
-            </li>
-            <li>
-              <strong>Usable handle length:</strong> measured from the thumb to the middle of the hand, that is, the
-              section that can be used as a handle.
-            </li>
-            <li>
-              <strong>Paracord extension:</strong> from the middle of the hole at the held handle to where the cord
-              leaves at the little-finger end of the hand. Where a range is shown, it is given with ‘to’.
-            </li>
-            <li>
-              <strong>Handle length with extension (calculated):</strong> usable handle length plus the paracord
-              extension at the rod. I did not measure it separately.
-            </li>
-            <li>
-              <strong>Rounding difference (calculated):</strong> overall length minus usable rod length minus usable
-              handle length. This keeps deviations visible.
-            </li>
-            <li>
-              <strong>Usable share (calculated):</strong> usable rod length divided by overall length, rounded to whole
-              percent. The bar shows the overall length of each rod on one common scale; the coloured part is the usable
-              rod length.
-            </li>
-          </ul>
-        )}
-        {standStab && <p class="klein">{standStab}</p>}
-      </div>
-    </section>
-
-    <section class="messgruppe" aria-labelledby={T.striker.id}>
-      <h3 id={T.striker.id}>
-        {T.striker.titel} ({striker.length})
-      </h3>
-      <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby={`${T.striker.id}-caption`}>
-        <table class="tabelle-breit">
-          <caption id={`${T.striker.id}-caption`}>
-            <span class="caption-text">{T.striker.caption}</span>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{ss.name}</th>
-              <th scope="col">{ss.griff}</th>
-              <th scope="col">{ss.paracord}</th>
-              <th scope="col">
-                {ss.gesamt}
-                <br />
-                <span class="klein">{T.berechnet}</span>
-              </th>
-              <th scope="col">{ss.kanten}</th>
-              <th scope="col">{ss.kantenlaenge}</th>
-              <th scope="col">{ss.loch}</th>
-              <th scope="col">{ss.hinweis}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {striker.map(({ id, name, m }) => (
-              <tr id={id}>
-                <th scope="row">{name}</th>
-                <td class="zahl" data-label={ss.griff}>
-                  {n(m.nutzbarer_griff_cm)}
-                </td>
-                <td class="zahl" data-label={ss.paracord}>
-                  {n(m.paracord_cm)}
-                </td>
-                <td class="zahl" data-label={`${ss.gesamt}, ${T.berechnet}`}>
-                  {n(m.griff_gesamt_cm)}
-                </td>
-                <td class="zahl" data-label={ss.kanten}>
-                  {n(m.scharfe_kanten)}
-                </td>
-                <td class="zahl" data-label={ss.kantenlaenge}>
-                  {n(m.kantenlaenge_cm)}
-                </td>
-                <td class="zahl" data-label={ss.loch}>
-                  {n(m.loch_mm)}
-                </td>
-                <td data-label={ss.hinweis}>
-                  {(() => {
-                    const kanten = kantenHersteller(id);
-                    return kanten ? (
-                      <>
-                        {(de ? m.notiz : m.notiz_en) && <>{notiz(m)} </>}
-                        {de ? (
-                          <>
-                            Kanten laut Hersteller aus {kanten.material} (<a href={kanten.quelle}>Quelle</a>).
-                          </>
-                        ) : (
-                          <>
-                            Edges made of {kanten.material} according to the manufacturer (
-                            <a href={kanten.quelle}>source</a>).
-                          </>
-                        )}
-                      </>
-                    ) : (
-                      notiz(m)
-                    );
-                  })()}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div class="prose">
-        {de ? (
-          <ul>
-            <li>
-              <strong>Paracordverlängerung:</strong> Stück Paracord, das am Striker als Griffverlängerung in der Hand
-              liegt.
-            </li>
-            <li>
-              <strong>Griff gesamt (berechnet):</strong> nutzbarer Griff plus Paracordverlängerung am Striker.
-            </li>
-          </ul>
-        ) : (
-          <ul>
-            <li>
-              <strong>Paracord extension:</strong> the piece of paracord at the striker that lies in the hand as a
-              handle extension.
-            </li>
-            <li>
-              <strong>Total handle length (calculated):</strong> usable handle plus the paracord extension at the
-              striker.
-            </li>
-          </ul>
-        )}
-        {standStriker && <p class="klein">{standStriker}</p>}
-      </div>
-    </section>
-
-    <section class="messgruppe" aria-labelledby={T.set.id}>
-      <h3 id={T.set.id}>
-        {T.set.titel} ({sets.length})
-      </h3>
       <div class="box box-hinweis">
         {de ? (
           <p>
@@ -567,153 +579,148 @@ const st = T.set.spalten;
           </p>
         )}
       </div>
-      <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby={`${T.set.id}-caption`}>
-        <table class="tabelle-breit">
-          <caption id={`${T.set.id}-caption`}>
-            <span class="caption-text">{T.set.caption}</span>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{st.name}</th>
-              <th scope="col">{st.stab}</th>
-              <th scope="col">{st.striker}</th>
-              <th scope="col">{st.schnur}</th>
-              <th scope="col">{st.verlStriker}</th>
-              <th scope="col">{st.verlStab}</th>
-              <th scope="col">
-                {st.frei}
-                <br />
-                <span class="klein">{T.berechnet}</span>
-              </th>
-              <th scope="col">{st.gesamt}</th>
-              <th scope="col">
-                {st.puffer}
-                <br />
-                <span class="klein">{T.berechnetUngeprueft}</span>
-              </th>
-              <th scope="col">
-                {st.mindest}
-                <br />
-                <span class="klein">{T.berechnetUngeprueft}</span>
-              </th>
-              <th scope="col">{st.messung}</th>
-              <th scope="col">{st.hinweis}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sets.map(({ id, name, m, stab, striker: strk }) => (
-              <tr id={id}>
-                <th scope="row">{name}</th>
-                <td data-label={st.stab}>
-                  <a href={`#${stab.id}`}>{stab.name}</a>
-                </td>
-                <td data-label={st.striker}>
-                  <a href={`#${strk.id}`}>{strk.name}</a>
-                </td>
-                <td class="zahl" data-label={st.schnur}>
-                  {n(m.schnur_cm)}
-                </td>
-                <td class="zahl" data-label={st.verlStriker}>
-                  {n(strk.m.paracord_cm)}
-                </td>
-                <td class="zahl" data-label={st.verlStab}>
-                  {n(stab.m.paracord_max_cm)}
-                </td>
-                <td class="zahl" data-label={`${st.frei}, ${T.berechnet}`}>
-                  {n(m.freie_laenge_cm)}
-                </td>
-                <td class="zahl" data-label={st.gesamt}>
-                  {n(stab.m.gesamtlaenge_cm)}
-                </td>
-                <td class="zahl" data-label={`${st.puffer}, ${T.berechnetUngeprueft}`}>
-                  {n(m.puffer_cm)}
-                </td>
-                <td class="zahl" data-label={`${st.mindest}, ${T.berechnetUngeprueft}`}>
-                  {n(m.mindestschnur_cm)}
-                </td>
-                <td data-label={st.messung}>{m.schnurmessung ? T.schnurmessung[m.schnurmessung] : T.leer}</td>
-                <td data-label={st.hinweis}>{notiz(m)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
       <div class="prose">
-        {de ? (
-          <ul>
-            <li>
-              <strong>Schnur:</strong> einfache Strecke der Schnur zwischen Striker und Stab. Die Schlaufe läuft
-              doppelt.
-            </li>
-            <li>
-              <strong>Striker-Verlängerung:</strong> die Paracordverlängerung am Striker aus der Tabelle der Striker.
-            </li>
-            <li>
-              <strong>Stab-Verlängerung:</strong> die Paracordverlängerung am Stab aus der Tabelle der Stäbe, bei einem
-              Bereich der Maximalwert.
-            </li>
-            <li>
-              <strong>Freie Schnurlänge (berechnet):</strong> Schnur minus Striker-Verlängerung minus Stab-Verlängerung.
-            </li>
-            <li>
-              <strong>Stab gesamt:</strong> gemessene Gesamtlänge des Stabs einschließlich Griff, aus der Tabelle der
-              Stäbe.
-            </li>
-            <li>
-              <strong>Puffer (berechnet, nicht in der Praxis geprüft):</strong> freie Schnurlänge minus Stab gesamt
-              minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze. Negativ
-              heißt: Die freie Schnur reicht rechnerisch nicht bis zur Spitze. Die seitliche Lage der Strikerhand ist
-              nicht berücksichtigt.
-            </li>
-            <li>
-              <strong>Mindestschnur (berechnet, nicht in der Praxis geprüft):</strong> Striker-Verlängerung plus zweimal
-              Stab-Verlängerung plus Stab gesamt. So lang muss die Schnur (einfach) rechnerisch mindestens sein. Die
-              Stab-Verlängerung zählt doppelt: Sie liegt in der Hand, und die Schnur tritt erst am Kleinfinger-Ende aus.
-              Der Puffer ist Schnur minus Mindestschnur.
-            </li>
-            <li>
-              <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge: ohne Vermerk, nachgemessen, extra Test oder keine
-              Schnur.
-            </li>
-          </ul>
-        ) : (
-          <ul>
-            <li>
-              <strong>Cord:</strong> single length of the cord between the striker and the rod. The loop runs double.
-            </li>
-            <li>
-              <strong>Striker extension:</strong> the paracord extension at the striker, from the table of strikers.
-            </li>
-            <li>
-              <strong>Rod extension:</strong> the paracord extension at the rod, from the table of rods; for a range,
-              the maximum.
-            </li>
-            <li>
-              <strong>Free cord length (calculated):</strong> cord minus striker extension minus rod extension.
-            </li>
-            <li>
-              <strong>Overall rod length:</strong> measured overall length of the rod including the handle, from the
-              table of rods.
-            </li>
-            <li>
-              <strong>Buffer (calculated, not yet checked in practice):</strong> free cord length minus overall rod
-              length minus rod extension, that is, minus the distance from where the cord leaves at the hand to the tip
-              of the rod. Negative means that the free cord does not reach the tip on paper. The sideways position of
-              the striker hand is not taken into account.
-            </li>
-            <li>
-              <strong>Minimum cord length (calculated, not yet checked in practice):</strong> striker extension plus
-              twice the rod extension plus overall rod length. This is the minimum length the cord (single length) must
-              have, on paper. The rod extension counts twice: it lies in the hand, and the cord only leaves at the
-              little-finger end. The buffer is the cord minus the minimum cord length.
-            </li>
-            <li>
-              <strong>Cord measurement:</strong> note on the cord length: no note, remeasured, separate trial or no
-              cord.
-            </li>
-          </ul>
-        )}
+        <details class="mess-aufklapp mess-begriffe">
+          <summary>
+            <h4 class="aufklapp-titel">{de ? 'Begriffe erklärt' : 'Terms explained'}</h4>
+          </summary>
+          {de ? (
+            <ul>
+              <li>
+                <strong>Nutzbare Stablänge:</strong> der Abschnitt des Stabs, der zum Schaben frei ist.
+              </li>
+              <li>
+                <strong>Nutzbare Grifflänge:</strong> gemessen ab Daumen bis zur Handmitte, also der Abschnitt, der als
+                Griff nutzbar ist.
+              </li>
+              <li>
+                <strong>Paracordverlängerung:</strong> von der Mitte des Lochs am gehaltenen Griff bis zum Austritt der
+                Schnur am Kleinfinger-Ende der Hand. Steht ein Bereich da, ist er mit „bis“ angegeben. Am Striker ist es
+                das Stück Paracord, das als Griffverlängerung in der Hand liegt.
+              </li>
+              <li>
+                <strong>Griffstrecke (berechnet):</strong> nutzbare Grifflänge plus Paracordverlängerung am Stab. Ich
+                habe sie nicht separat gemessen.
+              </li>
+              <li>
+                <strong>Rundungsrest (berechnet):</strong> Gesamtlänge minus nutzbare Stablänge minus nutzbare
+                Grifflänge. So bleiben Abweichungen sichtbar.
+              </li>
+              <li>
+                <strong>Anteil nutzbar (berechnet):</strong> nutzbare Stablänge geteilt durch Gesamtlänge, auf ganze
+                Prozent gerundet. Der Balken zeigt die Gesamtlänge jedes Stabs auf einer gemeinsamen Skala, der farbig
+                gefüllte Teil ist die nutzbare Stablänge.
+              </li>
+              <li>
+                <strong>Griff gesamt (berechnet):</strong> nutzbarer Griff plus Paracordverlängerung am Striker.
+              </li>
+              <li>
+                <strong>Schnur:</strong> einfache Strecke der Schnur zwischen Striker und Stab. Die Schlaufe läuft
+                doppelt.
+              </li>
+              <li>
+                <strong>Striker-Verlängerung:</strong> die Paracordverlängerung am Striker aus dem Block „Striker“.
+              </li>
+              <li>
+                <strong>Stab-Verlängerung:</strong> die Paracordverlängerung am Stab aus dem Block „Stab“, bei einem
+                Bereich der Maximalwert.
+              </li>
+              <li>
+                <strong>Freie Schnurlänge (berechnet):</strong> Schnur minus Striker-Verlängerung minus
+                Stab-Verlängerung.
+              </li>
+              <li>
+                <strong>Stab gesamt:</strong> gemessene Gesamtlänge des Stabs einschließlich Griff, aus dem Block
+                „Stab“.
+              </li>
+              <li>
+                <strong>Puffer (berechnet, nicht in der Praxis geprüft):</strong> freie Schnurlänge minus Stab gesamt
+                minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze.
+                Negativ heißt: Die freie Schnur reicht rechnerisch nicht bis zur Spitze. Die seitliche Lage der
+                Strikerhand ist nicht berücksichtigt.
+              </li>
+              <li>
+                <strong>Mindestschnur (berechnet, nicht in der Praxis geprüft):</strong> Striker-Verlängerung plus
+                zweimal Stab-Verlängerung plus Stab gesamt. So lang muss die Schnur (einfach) rechnerisch mindestens
+                sein. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand, und die Schnur tritt erst am
+                Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.
+              </li>
+              <li>
+                <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge: ohne Vermerk, nachgemessen, extra Test oder
+                keine Schnur.
+              </li>
+            </ul>
+          ) : (
+            <ul>
+              <li>
+                <strong>Usable rod length:</strong> the section of the rod that is free for scraping.
+              </li>
+              <li>
+                <strong>Usable handle length:</strong> measured from the thumb to the middle of the hand, that is, the
+                section that can be used as a handle.
+              </li>
+              <li>
+                <strong>Paracord extension:</strong> from the middle of the hole at the held handle to where the cord
+                leaves at the little-finger end of the hand. Where a range is shown, it is given with ‘to’. At the
+                striker it is the piece of paracord that lies in the hand as a handle extension.
+              </li>
+              <li>
+                <strong>Handle length with extension (calculated):</strong> usable handle length plus the paracord
+                extension at the rod. I did not measure it separately.
+              </li>
+              <li>
+                <strong>Rounding difference (calculated):</strong> overall length minus usable rod length minus usable
+                handle length. This keeps deviations visible.
+              </li>
+              <li>
+                <strong>Usable share (calculated):</strong> usable rod length divided by overall length, rounded to
+                whole percent. The bar shows the overall length of each rod on one common scale; the coloured part is
+                the usable rod length.
+              </li>
+              <li>
+                <strong>Total handle length (calculated):</strong> usable handle plus the paracord extension at the
+                striker.
+              </li>
+              <li>
+                <strong>Cord:</strong> single length of the cord between the striker and the rod. The loop runs double.
+              </li>
+              <li>
+                <strong>Striker extension:</strong> the paracord extension at the striker, from the ‘Striker’ block.
+              </li>
+              <li>
+                <strong>Rod extension:</strong> the paracord extension at the rod, from the ‘Rod’ block; for a range,
+                the maximum.
+              </li>
+              <li>
+                <strong>Free cord length (calculated):</strong> cord minus striker extension minus rod extension.
+              </li>
+              <li>
+                <strong>Overall rod length:</strong> measured overall length of the rod including the handle, from the
+                ‘Rod’ block.
+              </li>
+              <li>
+                <strong>Buffer (calculated, not yet checked in practice):</strong> free cord length minus overall rod
+                length minus rod extension, that is, minus the distance from where the cord leaves at the hand to the
+                tip of the rod. Negative means that the free cord does not reach the tip on paper. The sideways position
+                of the striker hand is not taken into account.
+              </li>
+              <li>
+                <strong>Minimum cord length (calculated, not yet checked in practice):</strong> striker extension plus
+                twice the rod extension plus overall rod length. This is the minimum length the cord (single length)
+                must have, on paper. The rod extension counts twice: it lies in the hand, and the cord only leaves at
+                the little-finger end. The buffer is the cord minus the minimum cord length.
+              </li>
+              <li>
+                <strong>Cord measurement:</strong> note on the cord length: no note, remeasured, separate trial or no
+                cord.
+              </li>
+            </ul>
+          )}
+        </details>
+        {standStab && <p class="klein">{standStab}</p>}
+        {standStriker && <p class="klein">{standStriker}</p>}
         {standSet && <p class="klein">{standSet}</p>}
+        {lochSatz && <p class="klein">{lochSatz}</p>}
       </div>
     </section>
   </div>
