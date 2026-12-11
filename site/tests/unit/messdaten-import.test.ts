@@ -1,0 +1,356 @@
+// The import script tools/messdaten-import.py (docs/spec-daten.md, "Import"): it reads the operator's Excel file and
+// writes one JSON file per product, and it stops, writing nothing, when the file has a sheet "Personen" or a column with
+// Alter, Handkraft, Handbreite or Person ("Keine Personendaten im Repo"). Checked with small synthetic workbooks built
+// here: one valid workbook (a rod, a striker and their set, the values of the Ember Rock XXL with floating point
+// leftovers) as the control, and the same workbook with a sheet or a column of personal data added. A column added
+// after the expected ones matters most: the script compares only the expected columns and would ignore the rest.
+//
+// The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the workbooks are real .xlsx
+// files and the script runs as the operator runs it (python3 -I tools/messdaten-import.py <xlsx> --out <dir>). Where it
+// has not (such as the CI, which sets up Node only), a stand-in for openpyxl.load_workbook reads the same workbooks from
+// JSON, and the script runs unchanged through runpy with that stand-in: the checks under test are the script's own, not
+// openpyxl's. The title of the describe block says which way ran. All runs start together and take about as long as one.
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { collections } from '../../src/content.config';
+
+const SKRIPT = fileURLToPath(new URL('../../../tools/messdaten-import.py', import.meta.url));
+/** Whether python3 has openpyxl: then real workbooks, otherwise the stand-in. */
+const ECHT = spawnSync('python3', ['-I', '-c', 'import openpyxl']).status === 0;
+
+/** Writes each workbook (JSON: sheet name -> rows) as .xlsx: arguments are pairs of JSON file and .xlsx file. */
+const ERZEUGER = `
+import json, sys, openpyxl
+for quelle, ziel in zip(sys.argv[1::2], sys.argv[2::2]):
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    with open(quelle, encoding="utf-8") as f:
+        for name, zeilen in json.load(f).items():
+            ws = wb.create_sheet(name)
+            for zeile in zeilen:
+                ws.append(zeile)
+    wb.save(ziel)
+`;
+
+/**
+ * Runs the script (first argument) with the remaining arguments, openpyxl replaced by a stand-in whose load_workbook
+ * reads the workbook from JSON: sheet names in order, cells of a row as values, rows padded to the width of the sheet
+ * (as openpyxl gives ws[1] and iter_rows(min_row, max_col, values_only)).
+ */
+const ERSATZ = `
+import json, runpy, sys, types
+
+class Zelle:
+    def __init__(self, wert):
+        self.value = wert
+
+class Blatt:
+    def __init__(self, titel, zeilen):
+        self.title = titel
+        self.zeilen = zeilen
+        self.breite = max((len(z) for z in zeilen), default=0)
+
+    def aufgefuellt(self, zeile, breite):
+        return (list(zeile) + [None] * breite)[:breite]
+
+    def __getitem__(self, nr):
+        zeile = self.zeilen[nr - 1] if nr <= len(self.zeilen) else []
+        return tuple(Zelle(w) for w in self.aufgefuellt(zeile, self.breite))
+
+    def iter_rows(self, min_row=1, max_col=None, values_only=False):
+        breite = max_col or self.breite
+        for zeile in self.zeilen[min_row - 1:]:
+            werte = self.aufgefuellt(zeile, breite)
+            yield tuple(werte) if values_only else tuple(Zelle(w) for w in werte)
+
+class Mappe:
+    def __init__(self, blaetter):
+        self.worksheets = [Blatt(titel, zeilen) for titel, zeilen in blaetter.items()]
+        self.sheetnames = [b.title for b in self.worksheets]
+
+    def __getitem__(self, name):
+        for b in self.worksheets:
+            if b.title == name:
+                return b
+        raise KeyError(name)
+
+def load_workbook(pfad, **_):
+    with open(pfad, encoding="utf-8") as f:
+        return Mappe(json.load(f))
+
+sys.modules["openpyxl"] = types.SimpleNamespace(load_workbook=load_workbook)
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+`;
+
+type Zeile = (string | number | null)[];
+type Mappe = Record<string, Zeile[]>;
+
+/** The valid workbook: the sheets and columns the script expects, one rod, one striker and their set. */
+const GUELTIG: Mappe = {
+  Übersicht: [
+    [
+      'Set',
+      'Schnur (cm)',
+      'Striker-Verl. (cm)',
+      'Stab-Verl. (cm)',
+      'Freie Länge (cm)',
+      'Stab gesamt (cm)',
+      'Puffer (cm)',
+      'Mindestschnur (cm)',
+      'Schnurmessung',
+      'Hinweis',
+    ],
+    ['Ember Rock XXL', 26, 7, 5, 14, 15.3, -6.3, 32.3, 'ohne Vermerk', null],
+  ],
+  Striker: [
+    [
+      'Striker',
+      'Nutzbarer Griff (cm)',
+      'Paracordverl. (cm)',
+      'Griff gesamt (cm)',
+      'Scharfe Kanten',
+      'Kantenlänge (cm)',
+      'Loch am Striker (mm)',
+      'Hinweis',
+    ],
+    // Floating point leftovers as a formula in the file gives them: 10.500000000000002 rounded to 10.5 (cm to 0.1),
+    // 6.739999999 to 6.74 (mm to 0.01).
+    ['Ember Rock XXL', 3.5, 7, 10.500000000000002, 1, 2.5, 6.739999999, null],
+  ],
+  Stäbe: [
+    [
+      'Stab',
+      'Bauart',
+      'Gesamtlänge (cm)',
+      'Nutzbare Stablänge (cm)',
+      'Nutzbare Grifflänge (cm)',
+      'Paracordverl. min (cm)',
+      'Paracordverl. max (cm)',
+      'Griffstrecke min (cm)',
+      'Griffstrecke max (cm)',
+      'Rundungsrest (cm)',
+      'Durchmesser (mm)',
+      'Loch am Stab (mm)',
+      'Volumen (cm³)',
+      'Quelle Längen',
+      'Quelle Durchmesser',
+      'Hinweis',
+    ],
+    [
+      'Ember Rock XXL',
+      'blanker Stab',
+      15.3,
+      8.9,
+      6.4,
+      5,
+      5,
+      11.4,
+      11.4,
+      // A floating point leftover of the rounding remainder (a formula 15.3 - 8.9 - 6.4 computed in another order):
+      // rounded to 0 (cm to 0.1).
+      1.7763568394002505e-15,
+      12.79,
+      3.94,
+      // Volume rounded to 0.01.
+      19.6612,
+      'Foto IMG_0824',
+      'eigene Messung, Foto IMG_0824',
+      'Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.',
+    ],
+  ],
+  Legende: [
+    ['Begriff', 'Bedeutung'],
+    [
+      'Datenstand',
+      'Längen 21.11.2026, Durchmesser 10.11.2026, Volumen 13.11.2026, Griffe 22.11.2026, Kanten 29.09.2026, Lochdurchmesser: Foto',
+    ],
+  ],
+};
+
+/** What the script writes for the valid workbook (the values of src/content/produkte/*-ember-rock-xxl.json). */
+const ERWARTET = {
+  'set-ember-rock-xxl.json': {
+    name: 'Ember Rock XXL',
+    kategorie: 'set',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22' },
+      stab: 'stab-ember-rock-xxl',
+      striker: 'striker-ember-rock-xxl',
+      schnur_cm: 26,
+      schnurmessung: 'ohne-vermerk',
+      freie_laenge_cm: 14,
+      puffer_cm: -6.3,
+      mindestschnur_cm: 32.3,
+    },
+  },
+  'stab-ember-rock-xxl.json': {
+    name: 'Ember Rock XXL',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { laengen: '2026-11-21' },
+      bauart: 'blanker-stab',
+      gesamtlaenge_cm: 15.3,
+      nutzbare_stablaenge_cm: 8.9,
+      nutzbare_grifflaenge_cm: 6.4,
+      paracord_min_cm: 5,
+      paracord_max_cm: 5,
+      griffstrecke_min_cm: 11.4,
+      griffstrecke_max_cm: 11.4,
+      rundungsrest_cm: 0,
+      durchmesser_mm: 12.79,
+      durchmesser_herkunft: 'foto',
+      loch_mm: 3.94,
+      loch_herkunft: 'foto',
+      volumen_cm3: 19.66,
+      notiz: 'Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.',
+      notiz_en: 'Volume calculated from the measured overall length and the measured diameter.',
+      herkunft_intern: {
+        laengen: 'Foto IMG_0824',
+        durchmesser: 'eigene Messung, Foto IMG_0824',
+        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+      },
+    },
+  },
+  'striker-ember-rock-xxl.json': {
+    name: 'Ember Rock XXL',
+    kategorie: 'striker',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22', kanten: '2026-09-29' },
+      nutzbarer_griff_cm: 3.5,
+      paracord_cm: 7,
+      griff_gesamt_cm: 10.5,
+      scharfe_kanten: 1,
+      kantenlaenge_cm: 2.5,
+      loch_mm: 6.74,
+      loch_herkunft: 'foto',
+    },
+  },
+};
+
+const mitBlatt = (name: string): Mappe => ({
+  ...structuredClone(GUELTIG),
+  [name]: [
+    ['Nr', 'Wert'],
+    [1, 'x'],
+  ],
+});
+/** The valid workbook with one more column after the expected ones in a sheet, with a value in the data row. */
+function mitSpalte(blatt: string, spalte: string): Mappe {
+  const neu = structuredClone(GUELTIG);
+  neu[blatt][0].push(spalte);
+  if (neu[blatt][1]) neu[blatt][1].push(42);
+  return neu;
+}
+
+/** Workbooks with personal data and the start of the script's message for each. */
+const PERSONEN: { fall: string; mappe: Mappe; meldung: string }[] = [
+  { fall: 'a sheet "Personen"', mappe: mitBlatt('Personen'), meldung: 'sheet "Personen": personal data' },
+  {
+    fall: 'a column "Handkraft (kg)" in "Striker"',
+    mappe: mitSpalte('Striker', 'Handkraft (kg)'),
+    meldung: 'sheet "Striker", column "Handkraft (kg)": personal data',
+  },
+  {
+    fall: 'a column "Alter" in "Stäbe"',
+    mappe: mitSpalte('Stäbe', 'Alter'),
+    meldung: 'sheet "Stäbe", column "Alter": personal data',
+  },
+  {
+    fall: 'a column "Handbreite (cm)" in "Übersicht"',
+    mappe: mitSpalte('Übersicht', 'Handbreite (cm)'),
+    meldung: 'sheet "Übersicht", column "Handbreite (cm)": personal data',
+  },
+  {
+    fall: 'a column "Person" in "Legende"',
+    mappe: mitSpalte('Legende', 'Person'),
+    meldung: 'sheet "Legende", column "Person": personal data',
+  },
+];
+
+type Lauf = { status: number | null; stdout: string; stderr: string; dateien: string[]; aus: string };
+
+/** Runs python3 with the arguments; resolves with exit status and output. */
+function python(args: string[]): Promise<Omit<Lauf, 'dateien' | 'aus'>> {
+  return new Promise((fertig, fehler) => {
+    const kind = spawn('python3', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    kind.stdout.on('data', (d) => (stdout += d));
+    kind.stderr.on('data', (d) => (stderr += d));
+    kind.on('error', fehler);
+    kind.on('close', (status) => fertig({ status, stdout, stderr }));
+  });
+}
+
+let ordner: string;
+const laeufe = new Map<string, Lauf>();
+
+beforeAll(async () => {
+  ordner = mkdtempSync(join(tmpdir(), 'messdaten-import-'));
+  const faelle: [string, Mappe][] = [
+    ['gueltig', GUELTIG],
+    ...PERSONEN.map((p, i): [string, Mappe] => [`p${i}`, p.mappe]),
+  ];
+  for (const [name, mappe] of faelle) writeFileSync(join(ordner, `${name}.json`), JSON.stringify(mappe));
+  if (ECHT) {
+    const erzeugt = await python([
+      '-I',
+      '-c',
+      ERZEUGER,
+      ...faelle.flatMap(([name]) => [join(ordner, `${name}.json`), join(ordner, `${name}.xlsx`)]),
+    ]);
+    expect(erzeugt.status, erzeugt.stderr).toBe(0);
+  }
+  await Promise.all(
+    faelle.map(async ([name]) => {
+      const aus = join(ordner, `aus-${name}`);
+      mkdirSync(aus);
+      const lauf = await python(
+        ECHT
+          ? ['-I', SKRIPT, join(ordner, `${name}.xlsx`), '--out', aus]
+          : ['-I', '-c', ERSATZ, SKRIPT, join(ordner, `${name}.json`), '--out', aus],
+      );
+      laeufe.set(name, { ...lauf, aus, dateien: readdirSync(aus).sort() });
+    }),
+  );
+}, 30_000);
+
+afterAll(() => {
+  if (ordner) rmSync(ordner, { recursive: true, force: true });
+});
+
+describe(`tools/messdaten-import.py (${ECHT ? 'real .xlsx files read with openpyxl' : 'openpyxl replaced by a stand-in'})`, () => {
+  it('imports the valid workbook: one file per product, floating point leftovers rounded, accepted by the schema', () => {
+    const lauf = laeufe.get('gueltig')!;
+    expect(lauf.status, lauf.stderr).toBe(0);
+    expect(lauf.stdout).toContain('1 rods, 1 strikers, 1 sets');
+    expect(lauf.dateien).toEqual(Object.keys(ERWARTET));
+    const schema = collections.produkte.schema as unknown as { safeParse: (x: unknown) => { success: boolean } };
+    for (const datei of lauf.dateien) {
+      const inhalt = JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
+      expect(inhalt, datei).toEqual(ERWARTET[datei as keyof typeof ERWARTET]);
+      expect(schema.safeParse(inhalt).success, `${datei}: schema`).toBe(true);
+    }
+  });
+
+  it.each(PERSONEN.map((p, i) => ({ ...p, name: `p${i}` })))(
+    'refuses a workbook with $fall and writes nothing',
+    ({ name, meldung }) => {
+      const lauf = laeufe.get(name)!;
+      expect(lauf.status, lauf.stdout).not.toBe(0);
+      expect(lauf.stderr).toContain(`Import stopped: ${meldung} is not imported`);
+      expect(lauf.dateien, 'files written').toEqual([]);
+    },
+  );
+});
