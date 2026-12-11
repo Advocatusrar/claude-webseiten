@@ -11,9 +11,11 @@
 //   recommending is a negation, and no product of the collection is named;
 // - two sentences follow the data: the one on the calculator says the ranges are assumptions for all, some or none of
 //   the age groups as src/data/rechner.json marks them (and as the note of the calculator says), and the one on the
-//   sets switches to the column "Kinderfreundlich" / "Child-friendly" of the product table once a measured product has
-//   a value there other than "ungeprueft" (the product table of the comparison then shows it); a product without
-//   measurements changes nothing;
+//   sets switches to the column "Kinderfreundlich" / "Child-friendly" of the product table once a product in that
+//   table that has measurements (a measured product with a test of its own) has a value there other than "ungeprueft"
+//   (the product table of the comparison then shows it); a product with measurements only (not in that table), one
+//   without measurements and one with a test of its own but without measurements change nothing (src/lib/messdaten.ts,
+//   kinderEignungGemessenerInTabelle(), tested in produkttabelle.test.ts);
 // - no fallback text of the checklist ("Die vollständige Checkliste …", "folgt", "The full checklist …"), in no state
 //   of the articles, and no placeholder comment of the operator's text in the delivered HTML;
 // - nothing about the course (its content, ages): "Kurs" / "course" only in the trail, the H1 and the neutral first
@@ -520,23 +522,80 @@ describe.each(SPRACHEN)('%s: sentences computed from the data', (sprache) => {
     expect(inhalt).not.toContain(soll.spalte);
   });
 
-  it('sets, a product without measurements suitable for children: changes nothing (the sentence is on the measured sets)', async () => {
-    const ohneMessung = {
-      id: 'synthetisch-hersteller',
+  /** The rows of the product table of the comparison (the table with the column on children): name and that value. */
+  async function produkttabelle(): Promise<[string, string][]> {
+    const v = VERGLEICH[sprache];
+    const vergleich = await rendern(v.komponente, v.pfad);
+    return [...vergleich.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)]
+      .map(([, z]) => z)
+      .filter((z) => z.includes(`data-label="${v.spalte}"`))
+      .map((z) => [
+        text(/<th\b[^>]*scope="row"[^>]*>([\s\S]*?)<\/th>/.exec(z)?.[1]),
+        text(new RegExp(`<td\\b[^>]*data-label="${v.spalte}"[^>]*>([\\s\\S]*?)</td>`).exec(z)?.[1]),
+      ]);
+  }
+  const TEST = {
+    getestet_am: new Date('2026-12-01T00:00:00Z'),
+    tester: 'Test Person',
+    gemessen: { laenge_mm: 100 },
+    bewertung: { funken: 4 },
+  };
+  const synthetisch = (name: string, eigenerTest?: unknown) =>
+    ({
+      id: 'synthetisch',
       collection: 'produkte',
       data: {
-        name: 'Synthetisch nur Hersteller',
+        name,
         kategorie: 'set',
         herstellerangaben: {},
         linkshaender: 'ungeprueft',
         kinderfreundlich: 'ja',
+        ...(eigenerTest ? { eigenerTest } : {}),
       },
-    } as unknown as Produkt;
-    stand.produkte = [...produkteAusDateien(), ohneMessung];
-    const inhalt = text(hauptteil(await seite(sprache)));
-    expect(inhalt).toContain(`${soll.ungeprueft} ${soll.bisDahin}`);
-    expect(inhalt).not.toContain(soll.spalte);
-  });
+    }) as unknown as Produkt;
+
+  // Only a product in the product table (a test of its own, or no measurements) that has measurements switches the
+  // sentence on the measured sets. Each case says what the product table of the comparison shows for the product.
+  it.each([
+    {
+      fall: 'with measurements only (no test of its own, so not in the product table)',
+      name: 'Light My Fire Army',
+      produkte: () => {
+        const liste = produkteAusDateien();
+        const p = liste.find((x) => x.id === 'set-light-my-fire-army');
+        expect(p?.data.messungen, 'measured').toBeDefined();
+        expect(p?.data.eigenerTest, 'no test of its own').toBeUndefined();
+        Object.assign(p!.data, { kinderfreundlich: 'ja' });
+        return liste;
+      },
+      inTabelle: false,
+    },
+    {
+      fall: 'without measurements (in the product table)',
+      name: 'Synthetisch nur Hersteller',
+      produkte: () => [...produkteAusDateien(), synthetisch('Synthetisch nur Hersteller')],
+      inTabelle: true,
+    },
+    {
+      fall: 'with a test of its own but without measurements (in the product table)',
+      name: 'Synthetisch getestet ohne Messungen',
+      produkte: () => [...produkteAusDateien(), synthetisch('Synthetisch getestet ohne Messungen', TEST)],
+      inTabelle: true,
+    },
+  ])(
+    'sets, a product $fall suitable for children: changes nothing, the suitability of the measured sets stays unchecked',
+    async ({ name, produkte, inTabelle }) => {
+      stand.produkte = produkte();
+      const inhalt = text(hauptteil(await seite(sprache)));
+      expect(inhalt).toContain(`${soll.ungeprueft} ${soll.bisDahin}`);
+      expect(inhalt).not.toContain(soll.spalte);
+      const zeilen = await produkttabelle();
+      expect(
+        zeilen.filter(([n]) => n === name),
+        `${name} in the product table of the comparison`,
+      ).toEqual(inTabelle ? [[name, EIGNUNG[sprache].ja]] : []);
+    },
+  );
 
   it.each(['ja', 'nein'])(
     'sets, a measured and tested product with "%s": the sentence points to the column, and the product table of the comparison shows that value for it',
