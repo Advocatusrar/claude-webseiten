@@ -63,4 +63,49 @@ Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
   warten auf Bedingungen statt auf feste Zeiten. Wer Tests hinzufügt, nennt ihre Laufzeit
   im Bericht. Steigt die CI-Dauer der Browsertests deutlich (Richtwert: längster Shard über
   10 Minuten), ist Optimieren Teil der Aufgabe.
-- Wer etwas ausprobiert oder umbaut, hält es kompakt und achtet auf Optik: keine doppelten Listen oder Erklärungen, Details zum Aufklappen statt langer Tabellen, nur so viel Text wie nötig. Vor dem Pull Request prüft er auf Screenshots vom Handy (hell) und vom Desktop (dunkel), ob es aufgeräumt und stimmig aussieht, und nennt im Bericht die Seitenhöhe auf dem Handy vorher und nachher. Wird eine Seite deutlich länger, braucht das eine Begründung.
+- Für sichtbare Änderungen gilt der Abschnitt „Übersichtlichkeit bei sichtbaren Änderungen“.
+
+## Übersichtlichkeit bei sichtbaren Änderungen
+
+Ziel: Leser finden auf dem Handy ohne langes Scrollen, worum es geht und was sie als Nächstes tun.
+
+Gilt für Änderungen an Layout, Struktur oder Textumfang einer Ansicht. Gilt nicht für reine
+Wortkorrekturen.
+
+### Gestaltung
+
+- Hauptaussage und nächster Bedienschritt liegen im ersten Handy-Bildschirm, also ohne Scrollen
+  sichtbar bei 390 × 844 Pixeln direkt nach dem Laden.
+- Hat eine Seite keinen Bedienschritt, gilt das nur für die Hauptaussage.
+- Streiche überflüssige Wiederholungen.
+- Nutze aufklappbare Bereiche für ergänzende Details.
+- Wichtige Hinweise und Werte, die Leser direkt vergleichen sollen, bleiben sichtbar und werden
+  nicht eingeklappt.
+
+### Sichtprüfung vor dem Pull Request
+
+- Prüfe die geänderte Ansicht anhand von Screenshots: auf dem Handy im hellen Modus und auf dem
+  Desktop im dunklen Modus.
+- Achte auf Lesbarkeit, Abstände und abgeschnittene Inhalte.
+- Bei Änderungen an einem gemeinsamen Layout genügt eine repräsentative Seite je betroffenem
+  Seitentyp.
+- Zeige die Screenshots dem Auftraggeber im Chat und nenne im Pull Request, welche Ansichten
+  geprüft und übergeben wurden.
+- Kannst du keine Screenshots erstellen, schreibe im Pull Request „Ansicht nicht geprüft“ und
+  nenne den Grund. Gib die Prüfung nicht als erfolgt aus.
+
+### Angaben im Pull Request
+
+- Auffindbarkeit: Nenne je geprüfter Seite, was du als Hauptaussage und als nächsten
+  Bedienschritt gewertet hast und ob beides im ersten Handy-Bildschirm liegt, ja oder nein. Bei
+  nein begründe kurz, warum es nicht anders geht.
+- Seitenhöhe: Nenne die mobile Seitenhöhe vor und nach der Änderung in Pixeln.
+- Miss beide Werte bei 390 × 844 Pixeln, in derselben Sprache und im Zustand direkt nach dem
+  Laden, ohne Bereiche auf- oder zuzuklappen.
+- Miss den Vorher-Wert auf dem Basis-Branch. Nur wenn das nicht möglich ist, kennzeichne ihn als
+  fehlend und nenne den Grund.
+- Bei Änderungen an einem gemeinsamen Layout genügt eine Messung je betroffenem Seitentyp.
+- Bei neuen Seiten genügt der aktuelle Wert.
+- Wächst die Seite um mindestens 844 Pixel, begründe kurz, was die zusätzliche Länge den Lesern
+  bringt.
+- Nenne Inhalte, die durch die Änderung neu eingeklappt wurden.
