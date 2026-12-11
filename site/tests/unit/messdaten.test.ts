@@ -1729,3 +1729,504 @@ describe('a manufacturer material in the table needs its English text and its so
     );
   });
 });
+
+// --- Every value in its place, rods and strikers without a set, units, terms -----------------------------------------
+//
+// - Every value of every rod, striker and set reaches the page, in exactly the right place: the row of each set (its
+//   rod's overall and usable length with the share, the rod's diameter, the striker's usable handle, the free cord or
+//   "keine Schnur" / "no cord") and the three blocks under "Alle Maße" (rod, striker, cord), each block line by line as
+//   a whole. The expected texts come from the product files alone, with number format, share, ranges and the words of
+//   the glossary worked out here, not with the helpers of the page; a rod shared by two sets (Bushmen Hardy XL) shows
+//   the same block in both. A field of `messungen` that neither the row nor the blocks show (and that is not one of
+//   those left out on purpose) fails, so a new field of the import cannot get lost. With changed data too: empty values
+//   ("keine Angabe" without a unit, no share and no bar), a striker whose note line is the manufacturer sentence alone,
+//   a rod without a note (no line).
+// - The unit of the stacked view (data-einheit, shown by ::after in global.css only on small screens) sits on every
+//   value that is a number and on nothing else: not on an empty value or "keine Schnur", not on the cell of the usable
+//   length (it would follow the share), never in the text of a cell or in a short column name. In the browser:
+//   tests/e2e/messdaten.spec.ts.
+// - A rod or striker with measurements that is in no set stops the build, in both languages: an extra rod, an extra
+//   striker, the rod and striker of a removed set. Not so a rod without measurements, or a set removed whose rod and
+//   striker are still in another set (control).
+// - "Begriffe erklärt" / "Terms explained": closed as delivered, below the table and the hint box, with every term of
+//   the three old tables (the paracord extension of rod and striker in one) and one term for every calculated value,
+//   with its mark. The hint box and the sentences on the dates stand outside every collapsible block.
+// - No "kein Hinweis" / "none" anywhere on the pages, and no empty value line.
+
+/** The words of the page for the keys of the files (docs/glossar.md), per language; not taken from the component. */
+const WOERTER: Record<
+  Sprache,
+  {
+    bauart: Record<string, string>;
+    herkunft: Record<string, string>;
+    schnurmessung: Record<string, string>;
+    bis: string;
+    material: (stoff: string) => string;
+  }
+> = {
+  de: {
+    bauart: {
+      'separater-griff': 'separater Griff',
+      'ganzer-metallstab': 'ganzer Metallstab',
+      'blanker-stab': 'blanker Stab',
+      buchenholzgriff: 'Buchenholzgriff',
+    },
+    herkunft: { foto: 'aus einem Foto vermessen', 'eigene-messung': 'eigene Messung' },
+    schnurmessung: {
+      'ohne-vermerk': 'ohne Vermerk',
+      nachgemessen: 'nachgemessen',
+      'extra-test': 'extra Test',
+      'keine-schnur': 'keine Schnur',
+    },
+    bis: 'bis',
+    material: (stoff) => `Kanten laut Hersteller aus ${stoff} (Quelle).`,
+  },
+  en: {
+    bauart: {
+      'separater-griff': 'separate handle',
+      'ganzer-metallstab': 'all-metal rod',
+      'blanker-stab': 'bare rod',
+      buchenholzgriff: 'beechwood handle',
+    },
+    herkunft: { foto: 'measured from a photo', 'eigene-messung': 'my own measurement' },
+    schnurmessung: {
+      'ohne-vermerk': 'no note',
+      nachgemessen: 'remeasured',
+      'extra-test': 'separate trial',
+      'keine-schnur': 'no cord',
+    },
+    bis: 'to',
+    material: (stoff) => `Edges made of ${stoff} according to the manufacturer (source).`,
+  },
+};
+
+/** The fields of `messungen` the row of a set and its blocks show, per category of the product. */
+const GEZEIGT: Record<string, string[]> = {
+  feuerstahl: [
+    'bauart',
+    'gesamtlaenge_cm',
+    'nutzbare_stablaenge_cm',
+    'nutzbare_grifflaenge_cm',
+    'paracord_min_cm',
+    'paracord_max_cm',
+    'griffstrecke_min_cm',
+    'griffstrecke_max_cm',
+    'rundungsrest_cm',
+    'durchmesser_mm',
+    'durchmesser_herkunft',
+    'loch_mm',
+    'notiz',
+    'notiz_en',
+  ],
+  striker: [
+    'nutzbarer_griff_cm',
+    'paracord_cm',
+    'griff_gesamt_cm',
+    'scharfe_kanten',
+    'kantenlaenge_cm',
+    'loch_mm',
+    'notiz',
+    'notiz_en',
+  ],
+  set: [
+    'stab',
+    'striker',
+    'schnur_cm',
+    'schnurmessung',
+    'freie_laenge_cm',
+    'puffer_cm',
+    'mindestschnur_cm',
+    'notiz',
+    'notiz_en',
+  ],
+};
+/** Left out of the row and the blocks on purpose: shown in the sentences under the table, or never (spec). */
+const NICHT_IN_BLOECKEN = ['tester', 'stand', 'loch_herkunft', 'volumen_cm3', 'herkunft_intern'];
+
+/** A number as the page writes it, worked out without the helpers of the page: decimal comma or point, U+2212. */
+function zahlSoll(wert: unknown, sprache: Sprache): string {
+  if (wert === undefined) return LEER[sprache];
+  const roh = String(wert);
+  // Control: String() gives the format of the page only for these numbers (no exponent, no grouping, two decimals).
+  expect(roh, 'a number of the files').toMatch(/^-?\d{1,3}(?:\.\d{1,2})?$/);
+  return roh.replace(/^-/, '−').replace('.', sprache === 'de' ? ',' : '.');
+}
+/** A range "6 bis 7" / "6 to 7", or the one value when both ends are equal or only one is given. */
+const spanneSoll = (von: unknown, bis: unknown, sprache: Sprache) =>
+  von === undefined || bis === undefined || von === bis
+    ? zahlSoll(von ?? bis, sprache)
+    : `${zahlSoll(von, sprache)} ${WOERTER[sprache].bis} ${zahlSoll(bis, sprache)}`;
+/** The usable share in whole percent, an exact half up, in whole numbers (the files have at most two decimals). */
+function anteilSoll(nutzbar: unknown, gesamt: unknown): number | undefined {
+  if (typeof nutzbar !== 'number' || typeof gesamt !== 'number' || gesamt <= 0 || nutzbar > gesamt) return undefined;
+  const [n, g] = [Math.round(nutzbar * 100), Math.round(gesamt * 100)];
+  return Math.floor((200 * n + g) / (2 * g));
+}
+/** Text of inline HTML as it reads: tags removed without a space, entities decoded, white space collapsed. */
+const rein = (html: string) =>
+  entitaeten(html.replace(/<[^>]*>/g, ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+
+type Werte = Record<string, unknown>;
+/** The id of a reference of a set (a string in the file, { id } through the schema). */
+const kennung = (ref: unknown) => (typeof ref === 'string' ? ref : (ref as { id: string }).id);
+
+/**
+ * What the row of a set and its three blocks must show, from the data of the products alone: the texts of the row, the
+ * units of its value cells (on the cell; for the usable length on its number), the blocks with title and lines
+ * (label, text), the links in the blocks.
+ */
+function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
+  const produkt = (id: string) => produkte.find((x) => x.id === id)!;
+  const set = produkt(sid);
+  const m = set.data.messungen as Werte;
+  const stab = produkt(kennung(m.stab));
+  const strk = produkt(kennung(m.striker));
+  const s = stab.data.messungen as Werte;
+  const k = strk.data.messungen as Werte;
+  const w = WOERTER[sprache];
+  const name = (p: Produkt) => (sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name);
+  const z = (wert: unknown) => zahlSoll(wert, sprache);
+  const wort = (liste: Record<string, string>, wert: unknown) =>
+    wert === undefined ? LEER[sprache] : liste[wert as string];
+  const L = (t: Tabelle, key: string) =>
+    zeilenLabel(
+      SPALTEN[t].find((x) => x.key === key)!,
+      sprache,
+    );
+  const notiz = (x: Werte) => (sprache === 'de' ? x.notiz : x.notiz_en) as string | undefined;
+  /** The note line: only with a text. */
+  const hinweis = (t: Tabelle, ...teile: (string | undefined)[]) => {
+    const satz = teile.filter(Boolean).join(' ');
+    return satz ? [[L(t, 'hinweis'), satz]] : [];
+  };
+  const h = strk.data.herstellerangaben as Record<string, string | undefined>;
+  const material = h.material ? w.material((sprache === 'de' ? h.material : h.material_en)!) : undefined;
+  const anteil = anteilSoll(s.nutzbare_stablaenge_cm, s.gesamtlaenge_cm);
+  const einheit = (wert: unknown, e: 'cm' | 'mm') => (wert === undefined ? null : e);
+  return {
+    zeile: [
+      name(set),
+      z(s.gesamtlaenge_cm),
+      anteil === undefined ? z(s.nutzbare_stablaenge_cm) : `${z(s.nutzbare_stablaenge_cm)} ${anteil} %`,
+      z(s.durchmesser_mm),
+      z(k.nutzbarer_griff_cm),
+      m.freie_laenge_cm === undefined && m.schnurmessung === 'keine-schnur'
+        ? w.schnurmessung['keine-schnur']
+        : z(m.freie_laenge_cm),
+    ],
+    einheiten: {
+      zellen: [
+        einheit(s.gesamtlaenge_cm, 'cm'),
+        null,
+        einheit(s.durchmesser_mm, 'mm'),
+        einheit(k.nutzbarer_griff_cm, 'cm'),
+        einheit(m.freie_laenge_cm, 'cm'),
+      ],
+      nutzbar: einheit(s.nutzbare_stablaenge_cm, 'cm'),
+      anzahl: [
+        s.gesamtlaenge_cm,
+        s.nutzbare_stablaenge_cm,
+        s.durchmesser_mm,
+        k.nutzbarer_griff_cm,
+        m.freie_laenge_cm,
+      ].filter((x) => x !== undefined).length,
+    },
+    bloecke: [
+      {
+        titel: `${BLOCKTITEL[sprache].stab}: ${name(stab)}`,
+        zeilen: [
+          [L('staebe', 'bauart'), wort(w.bauart, s.bauart)],
+          [L('staebe', 'gesamt'), z(s.gesamtlaenge_cm)],
+          [L('staebe', 'stablaenge'), z(s.nutzbare_stablaenge_cm)],
+          [L('staebe', 'anteil'), z(anteil)],
+          [L('staebe', 'grifflaenge'), z(s.nutzbare_grifflaenge_cm)],
+          [L('staebe', 'paracord'), spanneSoll(s.paracord_min_cm, s.paracord_max_cm, sprache)],
+          [L('staebe', 'griffstrecke'), spanneSoll(s.griffstrecke_min_cm, s.griffstrecke_max_cm, sprache)],
+          [L('staebe', 'rest'), z(s.rundungsrest_cm)],
+          [L('staebe', 'durchmesser'), z(s.durchmesser_mm)],
+          [L('staebe', 'herkunft'), wort(w.herkunft, s.durchmesser_herkunft)],
+          [L('staebe', 'loch'), z(s.loch_mm)],
+          ...hinweis('staebe', notiz(s)),
+        ],
+      },
+      {
+        titel: `${BLOCKTITEL[sprache].striker}: ${name(strk)}`,
+        zeilen: [
+          [L('striker', 'griff'), z(k.nutzbarer_griff_cm)],
+          [L('striker', 'paracord'), z(k.paracord_cm)],
+          [L('striker', 'gesamt'), z(k.griff_gesamt_cm)],
+          [L('striker', 'kanten'), z(k.scharfe_kanten)],
+          [L('striker', 'kantenlaenge'), z(k.kantenlaenge_cm)],
+          [L('striker', 'loch'), z(k.loch_mm)],
+          ...hinweis('striker', notiz(k), material),
+        ],
+      },
+      {
+        titel: BLOCKTITEL[sprache].schnur,
+        zeilen: [
+          [L('sets', 'schnur'), z(m.schnur_cm)],
+          [L('sets', 'verlStriker'), z(k.paracord_cm)],
+          // The rod extension of a range is its maximum ("Begriffe erklärt").
+          [L('sets', 'verlStab'), z(s.paracord_max_cm)],
+          [L('sets', 'frei'), z(m.freie_laenge_cm)],
+          [L('sets', 'gesamt'), z(s.gesamtlaenge_cm)],
+          [L('sets', 'puffer'), z(m.puffer_cm)],
+          [L('sets', 'mindest'), z(m.mindestschnur_cm)],
+          [L('sets', 'messung'), wort(w.schnurmessung, m.schnurmessung)],
+          ...hinweis('sets', notiz(m)),
+        ],
+      },
+    ],
+    links: material ? [h.quelle_url] : [],
+  };
+}
+
+/** The same as the page shows it, for one row and its details row (satzzeilen). */
+function istSatz(paar: ReturnType<typeof satzzeilen>['paare'][number]) {
+  const werte = paar.zeile.zellen.slice(1);
+  const nutzbar = tags(werte[1]?.html ?? '', 'span').find((x) => x.class === 'mess-wert');
+  const zeileHtml = paar.zeile.zellen.map((z) => `<${z.tag} ${Object.keys(z.attr).join(' ')}>${z.html}`).join('');
+  return {
+    zeile: paar.zeile.zellen.map((z) => z.text),
+    einheiten: {
+      zellen: werte.map((z) => z.attr['data-einheit'] ?? null),
+      nutzbar: nutzbar?.['data-einheit'] ?? null,
+      anzahl: [...zeileHtml.matchAll(/data-einheit\b/g)].length,
+    },
+    bloecke: paar.bloecke.map((b) => ({ titel: b.titel, zeilen: b.reihen.map((r) => [r.label, rein(r.html)]) })),
+    links: tags(paar.details.zellen[0]?.html ?? '', 'a').map((a) => a.href),
+  };
+}
+
+describe.each(SPRACHEN)('every value of every rod, striker and set in its place (%s)', (sprache) => {
+  it('shows every value in the row of its set and in the right block of "Alle Maße", for every set that has the product', async () => {
+    const produkte = produkteAusDateien();
+    // Every field of the files is shown by the row or the blocks, or left out on purpose.
+    for (const p of produkte.filter((x) => x.data.messungen)) {
+      const felder = Object.keys(roh(`${p.id}.json`).messungen as object);
+      expect(
+        felder.filter((f) => !GEZEIGT[p.data.kategorie].includes(f) && !NICHT_IN_BLOECKEN.includes(f)),
+        `${p.id}: fields neither shown nor left out on purpose`,
+      ).toEqual([]);
+    }
+    const tab = satzzeilen(messteil(await rendern(sprache)));
+    expect(tab.paare.map((x) => x.zeile.attr.id).sort(), 'sets').toEqual([...IDS.sets]);
+    for (const paar of tab.paare) {
+      const sid = paar.zeile.attr.id;
+      expect(istSatz(paar), sid).toEqual(sollSatz(produkte, sid, sprache));
+    }
+    // Every rod and striker is the block of at least one set (the sets of the files name them all).
+    const genannt = (feld: 'stab' | 'striker') => new Set(IDS.sets.map((sid) => SETS[sid][feld]));
+    expect([...genannt('stab')].sort(), 'rods in a set').toEqual([...IDS.staebe]);
+    expect([...genannt('striker')].sort(), 'strikers in a set').toEqual([...IDS.striker]);
+    // The two Bushmen sets share rod and striker: the same blocks in both, the cord their own.
+    const [abWerk, optimiert] = ['set-bushmen-hardy-xl-ab-werk', 'set-bushmen-hardy-xl-optimiert'].map(
+      (sid) => istSatz(tab.paare.find((x) => x.zeile.attr.id === sid)!).bloecke,
+    );
+    expect([SETS['set-bushmen-hardy-xl-ab-werk'].stab, SETS['set-bushmen-hardy-xl-optimiert'].stab]).toEqual([
+      'stab-bushmen-hardy-xl',
+      'stab-bushmen-hardy-xl',
+    ]);
+    expect(optimiert[0], 'the rod of both Bushmen sets').toEqual(abWerk[0]);
+    expect(optimiert[1], 'the striker of both Bushmen sets').toEqual(abWerk[1]);
+    expect(optimiert[2], 'the cord of each Bushmen set (control)').not.toEqual(abWerk[2]);
+    // No unit in a short column name of the stacked view: the unit follows the value there.
+    expect(
+      tab.paare
+        .flatMap((x) => x.zeile.zellen.map((z) => z.attr['data-label'] ?? ''))
+        .filter((l) => /\((?:cm|mm)\)/.test(l)),
+    ).toEqual([]);
+  });
+
+  it('with changed data: empty values without unit, share or bar; the manufacturer sentence alone as a note; no line without a note', async () => {
+    const produkte = produkteAusDateien();
+    const m = (id: string) => produkte.find((x) => x.id === id)!.data.messungen as Werte;
+    for (const f of ['gesamtlaenge_cm', 'durchmesser_mm', 'durchmesser_herkunft'])
+      delete m('stab-light-my-fire-army')[f];
+    delete m('stab-exotac-polystriker-xl').bauart;
+    delete m('striker-newaner-xxl').nutzbarer_griff_cm;
+    delete m('set-newaner-xxl').freie_laenge_cm;
+    for (const id of ['striker-sharpal-129n', 'stab-oedland-xxl-20-cm']) {
+      delete m(id).notiz;
+      delete m(id).notiz_en;
+    }
+    stand.produkte = produkte;
+    const tab = satzzeilen(messteil(await rendern(sprache)));
+    for (const paar of tab.paare) {
+      const sid = paar.zeile.attr.id;
+      expect(istSatz(paar), sid).toEqual(sollSatz(produkte, sid, sprache));
+    }
+    // Controls: the changes reached the page.
+    const zeile = (sid: string) => tab.paare.find((x) => x.zeile.attr.id === sid)!;
+    expect(
+      zeile('set-light-my-fire-army')
+        .zeile.zellen.map((z) => z.text)
+        .slice(1, 4),
+    ).toEqual([LEER[sprache], sprache === 'de' ? '5,6' : '5.6', LEER[sprache]]);
+    expect(balken(zeile('set-light-my-fire-army').zeile.zellen[ANTEIL]).svg, 'bar without overall length').toEqual([]);
+    expect(
+      zeile('set-newaner-xxl')
+        .zeile.zellen.slice(4)
+        .map((z) => [z.text, z.attr['data-einheit']]),
+    ).toEqual([
+      [LEER[sprache], undefined],
+      [LEER[sprache], undefined],
+    ]);
+    expect(rein(zeile('set-silent-bushcraft-xxxl-sharpal-129n').bloecke[1].reihen.at(-1)!.html)).toBe(
+      WOERTER[sprache].material(sprache === 'de' ? 'Wolframkarbid' : 'tungsten carbide'),
+    );
+  });
+});
+
+describe('a rod or striker with measurements that is in no set', () => {
+  /** A copy of a product under another id (with its measurements, so in no set). */
+  const kopie = (liste: Produkt[], id: string, neu: string) =>
+    ({ ...structuredClone(liste.find((x) => x.id === id)!), id: neu }) as Produkt;
+  const FAELLE: [string, (liste: Produkt[]) => Produkt[], RegExp][] = [
+    ['an extra rod', (l) => [...l, kopie(l, 'stab-light-my-fire-army', 'stab-ohne-set')], /Product stab-ohne-set: /],
+    [
+      'an extra striker',
+      (l) => [...l, kopie(l, 'striker-light-my-fire-army', 'striker-ohne-set')],
+      /Product striker-ohne-set: /,
+    ],
+    [
+      'the rod and striker of a removed set',
+      (l) => l.filter((x) => x.id !== 'set-newaner-xxl'),
+      /Product (?:stab-newaner-xxl-ohne-holzgriff|striker-newaner-xxl): /,
+    ],
+  ];
+  const komponente = (liste: Produkt[], sprache: Sprache) =>
+    container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
+
+  describe.each(SPRACHEN)('%s', (sprache) => {
+    it.each(FAELLE)('stops the build: %s', async (_fall, aendern, produkt) => {
+      const liste = aendern(produkteAusDateien());
+      const meldung = new RegExp(`${produkt.source}rod or striker with measurements that is in no set`);
+      await expect(komponente(liste, sprache), 'component').rejects.toThrow(meldung);
+      stand.produkte = liste;
+      await expect(rendern(sprache), 'page').rejects.toThrow(meldung);
+    });
+
+    it('does not stop for a rod without measurements, or for a removed set whose rod and striker are in another set (control)', async () => {
+      const ohne = kopie(produkteAusDateien(), 'stab-light-my-fire-army', 'stab-ohne-messungen');
+      delete (ohne.data as { messungen?: unknown }).messungen;
+      stand.produkte = [...produkteAusDateien().filter((x) => x.id !== 'set-bushmen-hardy-xl-optimiert'), ohne];
+      const tab = satzzeilen(messteil(await rendern(sprache)));
+      expect(tab.paare.map((x) => x.zeile.attr.id)).not.toContain('set-bushmen-hardy-xl-optimiert');
+      expect(tab.paare).toHaveLength(IDS.sets.length - 1);
+    });
+  });
+});
+
+/** The terms of "Begriffe erklärt": those of the three old tables, the paracord extension of rod and striker in one. */
+const BEGRIFFE = {
+  de: [
+    'Nutzbare Stablänge',
+    'Nutzbare Grifflänge',
+    'Paracordverlängerung',
+    'Griffstrecke (berechnet)',
+    'Rundungsrest (berechnet)',
+    'Anteil nutzbar (berechnet)',
+    'Griff gesamt (berechnet)',
+    'Schnur',
+    'Striker-Verlängerung',
+    'Stab-Verlängerung',
+    'Freie Schnurlänge (berechnet)',
+    'Stab gesamt',
+    'Puffer (berechnet, nicht in der Praxis geprüft)',
+    'Mindestschnur (berechnet, nicht in der Praxis geprüft)',
+    'Schnurmessung',
+  ],
+  en: [
+    'Usable rod length',
+    'Usable handle length',
+    'Paracord extension',
+    'Handle length with extension (calculated)',
+    'Rounding difference (calculated)',
+    'Usable share (calculated)',
+    'Total handle length (calculated)',
+    'Cord',
+    'Striker extension',
+    'Rod extension',
+    'Free cord length (calculated)',
+    'Overall rod length',
+    'Buffer (calculated, not yet checked in practice)',
+    'Minimum cord length (calculated, not yet checked in practice)',
+    'Cord measurement',
+  ],
+} as const;
+
+describe.each(SPRACHEN)('terms, hint box and notes of the table (%s)', (sprache) => {
+  const fall = FALL[sprache];
+
+  it('explains every term in "Begriffe erklärt", closed as delivered, below the table and the hint box; box and dates outside every collapsible block', async () => {
+    const teil = messteil(await rendern(sprache));
+    const begriffe = element(teil, /<details\b[^>]*\bmess-begriffe\b[^>]*>/);
+    // Closed: no open attribute, nothing but the class.
+    expect(attribute(begriffe)).toEqual({ class: 'mess-aufklapp mess-begriffe' });
+    expect(text(element(begriffe, /<summary\b[^>]*>/))).toBe(sprache === 'de' ? 'Begriffe erklärt' : 'Terms explained');
+    const eintraege = [...begriffe.matchAll(/<li\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>([\s\S]*?)<\/li>/g)].map(
+      ([, kopf, rest]) => ({ begriff: text(kopf).replace(/:$/, ''), erklaerung: text(rest) }),
+    );
+    expect(
+      eintraege.map((e) => e.begriff),
+      'terms',
+    ).toEqual([...BEGRIFFE[sprache]]);
+    expect([...begriffe.matchAll(/<li\b/g)], 'list items').toHaveLength(BEGRIFFE[sprache].length);
+    expect(
+      eintraege.filter((e) => e.erklaerung.split(' ').length < 5).map((e) => e.begriff),
+      'terms without an explanation',
+    ).toEqual([]);
+    // Every calculated value of the row and the blocks has its term, with the same mark.
+    const berechnet = TABELLEN.flatMap((t) => SPALTEN[t].filter((s) => s.mark)).map(
+      (s) => `${s[sprache].replace(/ \((?:cm|mm|%)\)$/, '')} (${s.mark![sprache]})`,
+    );
+    expect(berechnet).toHaveLength(7);
+    expect(berechnet.filter((b) => !eintraege.some((e) => e.begriff === b))).toEqual([]);
+    // The paracord extension of the striker kept its explanation in the one term for both.
+    expect(eintraege.find((e) => e.begriff === BEGRIFFE[sprache][2])!.erklaerung).toMatch(
+      sprache === 'de' ? /Am Striker ist es das Stück Paracord/ : /At the striker it is the piece of paracord/,
+    );
+    // Order: table, hint box, terms, dates. Box and dates are outside every collapsible block (shown as delivered).
+    const stelle = (muster: RegExp) => teil.search(muster);
+    const reihenfolge = [/<\/table>/, /class="box box-hinweis"/, /\bmess-begriffe\b/, /<p class="klein">/].map(stelle);
+    expect(reihenfolge.every((i) => i > 0)).toBe(true);
+    expect(
+      [...reihenfolge].sort((a, b) => a - b),
+      'order of table, box, terms, dates',
+    ).toEqual(reihenfolge);
+    expect([...teil.matchAll(/<details\b/g)], 'collapsible blocks').toHaveLength(IDS.sets.length + 1);
+    const ausserhalb = text(teil.replace(/<details\b[\s\S]*?<\/details>/g, ' '));
+    expect(ausserhalb).toContain(fall.hinweisPuffer);
+    for (const satz of fall.datenstand) expect(ausserhalb).toContain(satz);
+  });
+
+  it('writes no "kein Hinweis" or "none" anywhere and no empty line in the blocks', async () => {
+    const html = await rendern(sprache);
+    const seite = text(html.replace(/<script\b[\s\S]*?<\/script>/g, ' '));
+    expect(seite.match(/\bkein(?:e|en)? Hinweis\b/i), 'kein Hinweis').toBeNull();
+    expect(seite.match(/\bnone\b/i), 'none').toBeNull();
+    const tab = satzzeilen(messteil(html));
+    // Control: there are blocks with a note line and blocks without one.
+    const hinweise = tab.paare.flatMap((x) =>
+      x.bloecke.map((b) => b.reihen.some((r) => r.label === SPALTEN.sets.at(-1)![sprache])),
+    );
+    expect(new Set(hinweise)).toEqual(new Set([true, false]));
+    expect(
+      tab.paare.flatMap((x) =>
+        x.bloecke.flatMap((b) =>
+          b.reihen.filter((r) => !rein(r.html) || !r.label).map((r) => `${x.zeile.attr.id}: ${r.label}`),
+        ),
+      ),
+      'empty lines',
+    ).toEqual([]);
+    // Every term of a block has its value: as many dt as dd.
+    for (const x of tab.paare) {
+      const html = x.details.zellen[0].html;
+      expect([...html.matchAll(/<dt\b/g)].length, x.zeile.attr.id).toBe([...html.matchAll(/<dd\b/g)].length);
+      expect([...html.matchAll(/<dt\b/g)].length, x.zeile.attr.id).toBe(x.bloecke.flatMap((b) => b.reihen).length);
+    }
+  });
+});

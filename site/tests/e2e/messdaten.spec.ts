@@ -15,12 +15,21 @@
 //   the header row; no table scrolls sideways. The row under each set holds the details element "Alle Maße", a cell
 //   without a column name. The decorative bar of the usable share (one per set, for its rod) is drawn: visible, inside its cell, the overall length of the longest rod across the whole bar, the usable part
 //   in another colour on top and never longer than the overall length; its widths on the scale are checked from the
-//   source in the unit test. At twice the size (tabellen-schriftgroesse.spec.ts), page overflow and
-//   focusable scroll areas at 320 and 360 px (schriftgroesse-alle-seiten.spec.ts) and axe (seiten.spec.ts) these
-//   tables are checked with all others. One page load per page, everything measured in one call.
+//   source in the unit test. The unit of the stacked view (data-einheit, ::after in global.css) follows every value
+//   that is a number, once, and nothing else (not "keine Schnur", not the share), and no cell text has one; a screen
+//   reader gets short name, value, unit, then the share (accessibility tree, generated content included). The share is
+//   its figure, then the bar, on one line in one inline-flex box, behind or below the value. Every "Alle Maße" is
+//   closed as delivered, nothing of its blocks shown; Enter on the first summary opens it alone and shows its three
+//   blocks, named by their titles; "Begriffe erklärt" is closed too, the space key shows all its terms. Then the same
+//   page widened to 1280 px (the table of wide screens; measured here, not again in desktop-dunkel): no unit after any
+//   value, each column head with its unit once, the share still figure then bar. At twice the size with every block
+//   open (tabellen-schriftgroesse.spec.ts, also: nothing in an open "Alle Maße" past its edge or cut off), page
+//   overflow and focusable scroll areas at 320 and 360 px (schriftgroesse-alle-seiten.spec.ts) and axe
+//   (seiten.spec.ts) these tables are checked with all others. One page load per page; the keyboard, not a click,
+//   opens the blocks (a click waits for the smooth scroll of the page).
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { htmlSeiten, pfad, test } from './crawl';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 
@@ -92,15 +101,92 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
   });
 });
 
-/** The comparison pages with the id of their table of the sets and the mark of a calculated column. */
+/**
+ * The comparison pages with the id of their table of the sets and the mark of a calculated column; the name of the
+ * summary "Alle Maße" of the first set (screen reader text included) and of its three blocks.
+ */
 const SEITEN = [
-  { pfad: 'vergleichstest/', tabellen: ['sets'], berechnet: 'berechnet' },
-  { pfad: 'en/comparison/', tabellen: ['sets'], berechnet: 'calculated' },
+  {
+    pfad: 'vergleichstest/',
+    tabellen: ['sets'],
+    berechnet: 'berechnet',
+    alleMasse: 'Alle Maße zu Bushmen Hardy XL, ab Werk',
+    bloecke: ['Stab: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Schnur'],
+  },
+  {
+    pfad: 'en/comparison/',
+    tabellen: ['sets'],
+    berechnet: 'calculated',
+    alleMasse: 'All measurements for Bushmen Hardy XL, as delivered',
+    bloecke: ['Rod: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Cord'],
+  },
 ];
+
+/** The unit of each value cell of a set row, in the order of the columns (for the usable length on its number). */
+const EINHEITEN = ['cm', 'cm', 'mm', 'cm', 'cm'];
+/** A value of the table that is a number, in either language, with the real minus sign. */
+const ZAHL = /^\u2212?\d+(?:[.,]\d+)?$/;
+/** How many terms "Begriffe erklärt" explains (which ones: tests/unit/messdaten.test.ts). */
+const BEGRIFFE = 15;
+
+/**
+ * The value cells of the set rows as laid out: short column name, value (for the usable length its number, without the
+ * share), text of the cell, unit attribute, the generated content after the value, after the cell and after the share,
+ * the share with the display of its box, and the boxes of value, share and bar. Runs in the page.
+ */
+function zellenLage() {
+  const kasten = (el: Element | null) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { links: r.left, rechts: r.right, oben: r.top, unten: r.bottom };
+  };
+  const nach = (el: Element | null) => (el ? getComputedStyle(el, '::after').content : null);
+  return [...document.querySelectorAll<HTMLTableRowElement>('table.tabelle-mess tbody tr[id]')].map((tr) => ({
+    id: tr.id,
+    zellen: [...tr.querySelectorAll<HTMLElement>(':scope > td')].map((td) => {
+      const zahl = td.querySelector<HTMLElement>('.mess-wert');
+      const prozent = td.querySelector<HTMLElement>('.mess-prozent');
+      return {
+        label: td.dataset.label ?? '',
+        wert: ((zahl ?? td).textContent ?? '').trim(),
+        text: td.textContent ?? '',
+        einheit: (zahl ?? td).dataset.einheit ?? null,
+        nachWert: nach(zahl ?? td),
+        nachZelle: nach(td),
+        nachProzent: nach(prozent),
+        prozent: prozent ? (prozent.textContent ?? '').trim() : null,
+        anzeige: prozent ? getComputedStyle(prozent.parentElement!).display : null,
+        kaesten: { wert: kasten(zahl), prozent: kasten(prozent), balken: kasten(td.querySelector('svg')) },
+      };
+    }),
+  }));
+}
+type Kasten = { links: number; rechts: number; oben: number; unten: number };
+/** a on the same line as b (the boxes overlap vertically). */
+const gleicheZeile = (a: Kasten, b: Kasten) => Math.min(a.unten, b.unten) - Math.max(a.oben, b.oben) > 0;
+/** a comes before b as read: on the same line to its left, or on a line above it. */
+const davor = (a: Kasten, b: Kasten) => (gleicheZeile(a, b) && a.rechts <= b.links + 0.5) || a.unten <= b.oben + 0.5;
+
+/**
+ * The accessible names of the value cells of every set row, as a screen reader gets them (the generated content of
+ * ::before and ::after included), from the accessibility tree; the details rows have no named cell.
+ */
+async function zellenNamen(page: Page): Promise<string[][]> {
+  const baum = await page.locator('table.tabelle-mess tbody').ariaSnapshot();
+  const zeilen: string[][] = [];
+  for (const z of baum.split('\n')) {
+    const m = /^\s*- '?(rowheader|cell) "(.*)"'?:?$/.exec(z);
+    if (!m) continue;
+    if (m[1] === 'rowheader') zeilen.push([]);
+    // White space as one space: the name of "60 %" has a space where the text has a no-break space.
+    else zeilen.at(-1)!.push(m[2].replace(/''/g, "'").replace(/\s+/g, ' '));
+  }
+  return zeilen;
+}
 
 test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HELL }, () => {
   for (const seite of SEITEN) {
-    test(`/${seite.pfad}: stacked, every cell with its column name, the calculated ones marked, none scrolling sideways, the bars drawn`, async ({
+    test(`/${seite.pfad}: stacked, every cell with its column name, the calculated ones marked, none scrolling sideways, the bars drawn; units only there, the share before its bar, every block closed until opened`, async ({
       page,
     }) => {
       const antwort = await page.goto(seite.pfad);
@@ -190,6 +276,136 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
             /none|rgba\(0, 0, 0, 0\)/.test(b.fuellungen[1]),
         ),
         'usable part without its own colour',
+      ).toEqual([]);
+
+      // The unit of the stacked view: after every value that is a number, once, from the stylesheet (data-einheit);
+      // not after an empty value or "keine Schnur", not after the share, never in the text of a cell. What a screen
+      // reader gets for a cell: short name, value, unit, then the share.
+      const schmal = await page.evaluate(zellenLage);
+      const schmalNamen = await zellenNamen(page);
+      expect(
+        schmalNamen.map((n) => n.length),
+        'named value cells per set row',
+      ).toEqual(schmal.map(() => 5));
+      expect(
+        schmal.flatMap((z) => z.zellen.filter((x) => !ZAHL.test(x.wert))).length,
+        'values that are no number (control: "keine Schnur")',
+      ).toBeGreaterThan(0);
+      const einheit = (wert: string, j: number) => (ZAHL.test(wert) ? EINHEITEN[j] : null);
+      const nachher = (e: string | null) => (e ? JSON.stringify(` ${e}`) : 'none');
+      expect(
+        schmal.flatMap((z, i) =>
+          z.zellen.map((x, j) => ({
+            zelle: `${z.id} ${j + 1}`,
+            einheit: x.einheit,
+            nachWert: x.nachWert,
+            nachZelle: x.nachZelle,
+            nachProzent: x.nachProzent,
+            imText: /\b(?:cm|mm)\b/.test(x.text),
+            name: schmalNamen[i][j],
+          })),
+        ),
+        'units in the stacked view',
+      ).toEqual(
+        schmal.flatMap((z) =>
+          z.zellen.map((x, j) => ({
+            zelle: `${z.id} ${j + 1}`,
+            einheit: einheit(x.wert, j),
+            nachWert: nachher(einheit(x.wert, j)),
+            nachZelle: x.prozent === null ? nachher(einheit(x.wert, j)) : 'none',
+            nachProzent: x.prozent === null ? null : 'none',
+            imText: false,
+            name: [`${x.label}:`, x.wert, einheit(x.wert, j), x.prozent].filter(Boolean).join(' ').replace(/\s+/g, ' '),
+          })),
+        ),
+      );
+      // The share: its figure, then the bar, on one line in one inline-flex box, behind the value or below it.
+      const anteile = schmal.flatMap((z) =>
+        z.zellen.filter((x) => x.prozent !== null).map((x) => ({ id: z.id, ...x })),
+      );
+      expect(anteile.length, 'cells with a share').toBe(13);
+      expect(
+        anteile
+          .filter(({ anzeige, kaesten: { wert, prozent, balken } }) => {
+            const [w, p, b] = [wert!, prozent!, balken!];
+            return anzeige !== 'inline-flex' || !gleicheZeile(p, b) || p.rechts > b.links + 0.5 || !davor(w, p);
+          })
+          .map((x) => `${x.id}: ${JSON.stringify(x.kaesten)} ${x.anzeige}`),
+        'share not "value, figure, bar" in the stacked view',
+      ).toEqual([]);
+
+      // "Alle Maße": closed as delivered, nothing of the blocks shown. Enter on the first summary opens it (keyboard):
+      // its three blocks, named by their titles, with their values; the other sets stay closed.
+      const aufklapp = page.locator('table.tabelle-mess details.mess-aufklapp');
+      await expect(aufklapp).toHaveCount(13);
+      const offen = () => aufklapp.evaluateAll((alle) => alle.map((d) => (d as HTMLDetailsElement).open));
+      expect(await offen(), 'open as delivered').toEqual(Array(13).fill(false));
+      expect(
+        await page.locator('.mess-bloecke').evaluateAll((alle) => alle.filter((b) => b.checkVisibility()).length),
+        'blocks shown while closed',
+      ).toBe(0);
+      const erstes = aufklapp.first();
+      await expect(erstes.locator('summary')).toHaveAccessibleName(seite.alleMasse);
+      await erstes.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      await expect(erstes).toHaveJSProperty('open', true);
+      const gruppen = erstes.locator('.mess-bloecke').getByRole('group');
+      await expect(gruppen).toHaveCount(3);
+      for (const [i, name] of seite.bloecke.entries()) {
+        await expect(gruppen.nth(i)).toHaveAccessibleName(name);
+        await expect(gruppen.nth(i).locator('dd').first()).toBeVisible();
+      }
+      expect(await offen(), 'open after Enter on the first summary').toEqual([true, ...Array(12).fill(false)]);
+      // "Begriffe erklärt": closed as delivered; the space key on its summary shows every term (no click: the page
+      // scrolls smoothly to a target, and the click would wait for that).
+      const begriffe = page.locator('details.mess-begriffe');
+      await expect(begriffe).toHaveJSProperty('open', false);
+      await expect(begriffe.locator('li').first()).toBeHidden();
+      await begriffe.locator('summary').focus();
+      await page.keyboard.press('Space');
+      await expect(begriffe).toHaveJSProperty('open', true);
+      expect(
+        await begriffe.locator('li').evaluateAll((alle) => alle.filter((l) => l.checkVisibility()).length),
+        'terms shown',
+      ).toBe(BEGRIFFE);
+
+      // The table of wide screens, the same page with the viewport widened: no unit after a value (the column heads
+      // carry it, once each), the share still figure then bar, behind or below the value.
+      await page.setViewportSize({ width: 1280, height: 900 });
+      expect(await page.evaluate(() => matchMedia('(max-width: 40rem)').matches), 'media query (control)').toBe(false);
+      const breit = await page.evaluate(zellenLage);
+      const breitNamen = await zellenNamen(page);
+      expect(
+        breit.flatMap((z, i) =>
+          z.zellen.map((x, j) => ({
+            zelle: `${z.id} ${j + 1}`,
+            nach: [x.nachWert, x.nachZelle, x.nachProzent ?? 'none'],
+            name: breitNamen[i][j],
+          })),
+        ),
+        'units in the table of wide screens',
+      ).toEqual(
+        breit.flatMap((z) =>
+          z.zellen.map((x, j) => ({
+            zelle: `${z.id} ${j + 1}`,
+            nach: ['none', 'none', 'none'],
+            name: [x.wert, x.prozent].filter(Boolean).join(' ').replace(/\s+/g, ' '),
+          })),
+        ),
+      );
+      const koepfe = (await page.locator('table.tabelle-mess thead').ariaSnapshot())
+        .split('\n')
+        .flatMap((z) => /columnheader "(.*)"/.exec(z)?.[1] ?? []);
+      expect(
+        koepfe.map((k) => k.match(/\((?:cm|mm)\)/g) ?? []),
+        'units in the column heads',
+      ).toEqual([[], ...EINHEITEN.map((e) => [`(${e})`])]);
+      expect(
+        breit
+          .flatMap((z) => z.zellen.filter((x) => x.prozent !== null).map((x) => ({ id: z.id, ...x.kaesten })))
+          .filter(({ wert, prozent, balken }) => !davor(prozent!, balken!) || !davor(wert!, prozent!))
+          .map((x) => `${x.id}: ${JSON.stringify(x)}`),
+        'share not "value, figure, bar" in the table of wide screens',
       ).toEqual([]);
     });
   }

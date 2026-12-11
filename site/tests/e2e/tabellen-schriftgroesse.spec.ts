@@ -7,13 +7,17 @@
 // word is broken without a hyphen only where it is wider than a whole line of the caption (pruefeTabellen in
 // tabellen.ts). A table in a collapsible block (the parameters and the age table of the calculators, closed as
 // delivered) is laid out only once the block is open, so every block is opened after loading (allesAufklappen in
-// tabellen.ts). With the page font on every such page except the calculators pages, whose stacked tables the calculator
-// checks (rechner-schriftgroesse.spec.ts) check in the same way at these widths and type sizes, in every state; and on
-// every such page with a wider page font forced (BREITE_SCHRIFT, DejaVu Sans), checked to be the font drawn and skipped
-// where it is not installed, since the test would then pass in the font of the page. Reported bug: only in the CI,
-// whose font is wider, the stacked age table on /en/comparison/ scrolled sideways by 25 px at 320 px and 200 %
-// ("(assumptions)" in bold), and with DejaVu Sans forced also the table of the fixed parameters on /vergleichstest/ by
-// 14 px ("Lebensdauer-"), where the calculators stood then. The checks of that fix saw only the comparison pages.
+// tabellen.ts). A collapsible block inside a stacked table ("Alle Maße" under each set of the measurement table on the
+// comparison pages), open, keeps every box and line of text in it to its edge, nothing in it is cut off by a box that
+// hides its overflow, and it stays in the viewport (frames of seitenlage in ueberlauf.ts): sideways scrolling alone
+// would not show text cut off. With the page font on every such page except the calculators pages, whose stacked tables
+// the calculator checks (rechner-schriftgroesse.spec.ts) check in the same way at these widths and type sizes, in every
+// state; and on every such page with a wider page font forced (BREITE_SCHRIFT, DejaVu Sans), checked to be the font
+// drawn and skipped where it is not installed, since the test would then pass in the font of the page. Reported bug:
+// only in the CI, whose font is wider, the stacked age table on /en/comparison/ scrolled sideways by 25 px at 320 px
+// and 200 % ("(assumptions)" in bold), and with DejaVu Sans forced also the table of the fixed parameters on
+// /vergleichstest/ by 14 px ("Lebensdauer-"), where the calculators stood then. The checks of that fix saw only the
+// comparison pages.
 //
 // The pages come from the source (TABELLEN_SEITEN in seitenliste.ts), so a new article with a table is checked without
 // a list to keep, and schriftgroesse-alle-seiten.spec.ts checks against the crawler that they are exactly the pages the
@@ -25,9 +29,19 @@
 // and projekt-gleich.spec.ts checks these pages, widths, type sizes and the forced font for the same layout in both.
 import { expect, test, type Page } from '@playwright/test';
 import { SCHMAL_GROSS } from './projekte';
-import { BREITE_SCHRIFT, HOEHE, laden, RECHNER, TABELLEN, VERDOPPELUNGEN, type Vergroesserung } from './schriftgroesse';
+import {
+  BREITE_SCHRIFT,
+  HOEHE,
+  laden,
+  RECHNER,
+  STAPEL,
+  TABELLEN,
+  VERDOPPELUNGEN,
+  type Vergroesserung,
+} from './schriftgroesse';
 import { TABELLEN_SEITEN } from './seitenliste';
 import { allesAufklappen, breiteSchrift, pruefeTabellen, tabellenLage } from './tabellen';
+import { seitenlage } from './ueberlauf';
 
 /**
  * The pages the calculator checks load with VERDOPPELUNGEN at the widths of TABELLEN, checking their stacked tables.
@@ -64,6 +78,22 @@ async function jeBreite(
       expect(t.schmal, `media query of the small screens ${wann}`).toBe(true);
       pruefeTabellen(t, wann, { mitTitel: RECHNER_SEITEN.includes(pfad) });
       expect.soft(t.seite, `horizontal overflow of the page in px ${wann}`).toBe(0);
+      // An open collapsible block inside a stacked table ("Alle Maße" under each set of the measurement table on the
+      // comparison pages): every box and line of text in it keeps to its edge, nothing in it is cut off, and the block
+      // stays in the viewport (frames in ueberlauf.ts). The checks above see sideways scrolling only, not text cut off
+      // by a box that hides its overflow.
+      const imStapel = `${STAPEL} details[open]`;
+      const offen = await page.locator(imStapel).count();
+      if (offen > 0) {
+        const l = await page.evaluate(seitenlage, { rahmen: imStapel });
+        expect(l.rahmen.length, `open blocks in stacked tables measured ${wann}`).toBe(offen);
+        expect
+          .soft(
+            l.rahmen.flatMap((r) => [...r.ueberRand, ...r.abgeschnitten].map((f) => `${r.name}: ${f}`)),
+            `open blocks in stacked tables with something past their edge or cut off ${wann}`,
+          )
+          .toEqual([]);
+      }
     });
   }
 }
