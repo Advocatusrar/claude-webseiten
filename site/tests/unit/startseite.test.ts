@@ -1,0 +1,602 @@
+// The start pages after the redesign of 11 December 2026 (src/pages/index.astro, src/pages/en/index.astro), rendered in
+// the Astro container with the real collections (source files, sammlungen.ts and produktquellen.ts) and with changed or
+// synthetic ones:
+// - nachweis() (src/lib/messdaten.ts): the products with own measurements (block `messungen`) per kind and the newest
+//   date of their data (`messungen.stand`, every kind of date, every category); undefined without measured products.
+//   A product with only manufacturer data or only a test of its own (`eigenerTest`) is not counted.
+// - The proof strip below the hero: heading, the three numbers (12 rods, 11 strikers, 13 sets with the real files), the
+//   newest date (22 November 2026), the link to the comparison; the numbers and the date follow changed data; without a
+//   date there is no date sentence, without measured products no strip. It never says "getestet", "Testergebnis",
+//   "tested" or "test result": these are measurements of dimensions, not tests.
+// - One article list instead of three (the topic cards with their lists are gone): the newest four published articles,
+//   newest first, each with the names of its topics in its date line (new prop `themen` of ArtikelListe, written out
+//   here, not read from src/lib/labels.ts), and no target group tags inside the list. Elsewhere ArtikelListe names no
+//   topics unless asked to.
+// - One row of target group chips: German, a link to each target group page; English, a link to the English page of
+//   each group that has a published English article, plain text "(no articles yet)" for the others (no link, never to
+//   the German page). No other links to target group pages in the main content.
+// The order of the parts below the hero, the photo right after the safety note and the hero buttons are checked in the
+// browser (tests/e2e/hero-wortlaut.spec.ts) and in tests/unit/startseite-knoepfe.test.ts; the German chips in the
+// browser also in tests/e2e/zielgruppen.spec.ts.
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import ArtikelListe from '../../src/components/ArtikelListe.astro';
+import { collections } from '../../src/content.config';
+import type { Artikel, ArtikelEn } from '../../src/lib/blog';
+import { nachweis } from '../../src/lib/messdaten';
+import { url } from '../../src/lib/url';
+import StartEn from '../../src/pages/en/index.astro';
+import StartDe from '../../src/pages/index.astro';
+import { artikelPfad, veroeffentlichte, zielgruppenMitEnglischerSeite } from '../e2e/artikelquellen';
+import { entitaeten } from '../e2e/ich-form';
+import { tags } from '../e2e/sprachen';
+import { produkteAusDateien, type Produkt } from './produktquellen';
+import { sammlungAusDateien } from './sammlungen';
+
+type Sprache = 'de' | 'en';
+type Name = 'blog' | 'blog-en';
+const SPRACHEN: Sprache[] = ['de', 'en'];
+
+/**
+ * What getCollection gives: the articles from their source files and the products from theirs, or what a test sets in
+ * `ersetzt` and `produkte` (reset after each test).
+ */
+const stand = vi.hoisted(() => ({
+  ersetzt: {} as Partial<Record<'blog' | 'blog-en', readonly unknown[]>>,
+  produkte: undefined as readonly unknown[] | undefined,
+}));
+
+vi.mock('astro:content', async (original) => {
+  const echt = await original<typeof import('astro:content')>();
+  const { sammlungAusDateien: ausDateien } = await import('./sammlungen');
+  const dateien: Partial<Record<'blog' | 'blog-en', readonly unknown[]>> = {};
+  return {
+    ...echt,
+    getCollection: async (name: string, filter?: (eintrag: unknown) => unknown) => {
+      const eintraege: readonly unknown[] =
+        name === 'blog' || name === 'blog-en'
+          ? (stand.ersetzt[name] ?? (dateien[name] ??= ausDateien(name)))
+          : name === 'produkte'
+            ? (stand.produkte ?? produkteAusDateien())
+            : [];
+      return eintraege.filter((e) => !filter || filter(e));
+    },
+  };
+});
+
+afterEach(() => {
+  stand.ersetzt = {};
+  stand.produkte = undefined;
+});
+
+const SITE_URL = 'https://www.example.org';
+let container: AstroContainer;
+beforeAll(async () => {
+  container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
+});
+
+type Komponente = Parameters<AstroContainer['renderToString']>[0];
+const START_PFAD: Record<Sprache, string> = { de: '', en: 'en/' };
+
+/** A start page rendered with the collections of the test. */
+function startseite(sprache: Sprache): Promise<string> {
+  return container.renderToString((sprache === 'en' ? StartEn : StartDe) as Komponente, {
+    request: new Request(new URL(url(START_PFAD[sprache]), SITE_URL)),
+  });
+}
+
+// --- HTML helpers ----------------------------------------------------------------------------------------------------
+
+/** Text of a piece of HTML: no tags, entities decoded, white space collapsed. */
+const text = (html: string | undefined) =>
+  entitaeten((html ?? '').replace(/<[^>]*>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,:;])/g, '$1')
+    .trim();
+
+/** The element that starts with the first match of `start` (an opening tag of `name`), up to its own closing tag. */
+function element(html: string, start: RegExp, name: string): string | undefined {
+  const m = start.exec(html);
+  if (!m) return undefined;
+  const re = new RegExp(`<(/?)${name}\\b[^>]*>`, 'gi');
+  re.lastIndex = m.index;
+  let tiefe = 0;
+  for (let t = re.exec(html); t; t = re.exec(html)) {
+    tiefe += t[1] ? -1 : 1;
+    if (tiefe === 0) return html.slice(m.index, t.index + t[0].length);
+  }
+  return undefined;
+}
+
+/** All elements of a name whose opening tag matches `start` (not nested in each other). */
+function elemente(html: string, start: RegExp, name: string): string[] {
+  const funde: string[] = [];
+  let rest = html;
+  for (;;) {
+    const teil = element(rest, start, name);
+    if (teil === undefined) return funde;
+    funde.push(teil);
+    rest = rest.slice(rest.indexOf(teil) + teil.length);
+  }
+}
+
+/** Links of a piece of HTML: href and text. */
+const links = (html: string) =>
+  [...html.matchAll(/<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inhalt]) => ({
+    href: tags(`<a${attrs}>`, 'a')[0].href,
+    text: text(inhalt),
+  }));
+
+const hauptteil = (html: string) => {
+  const main = element(html, /<main\b[^>]*>/, 'main');
+  expect(main, '<main>').toBeDefined();
+  return main!;
+};
+
+// --- nachweis() ------------------------------------------------------------------------------------------------------
+
+type Messungen = Record<string, unknown> & { stand: Record<string, Date> };
+/** The measurements of a product of the list, to change them. */
+const messungenVon = (liste: Produkt[], id: string) => {
+  const p = liste.find((x) => x.id === id);
+  expect(p, id).toBeDefined();
+  return p!.data.messungen as unknown as Messungen;
+};
+/** Takes the measurements away from products of the list (by category or by id). */
+function ohneMessungen(liste: Produkt[], wer: (p: Produkt) => boolean) {
+  for (const p of liste.filter(wer)) delete (p.data as { messungen?: unknown }).messungen;
+}
+const tag = (d: Date | undefined) => d?.toISOString().slice(0, 10);
+
+/** A product with manufacturer data only, and one with a test of its own but no measurements. */
+const NUR_HERSTELLER = {
+  id: 'synthetisch-hersteller',
+  collection: 'produkte',
+  data: {
+    name: 'Synthetisch nur Hersteller',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    linkshaender: 'ungeprueft',
+    kinderfreundlich: 'ungeprueft',
+  },
+} as unknown as Produkt;
+const NUR_TEST = {
+  id: 'synthetisch-getestet',
+  collection: 'produkte',
+  data: {
+    name: 'Synthetisch getestet',
+    kategorie: 'striker',
+    herstellerangaben: {},
+    linkshaender: 'ungeprueft',
+    kinderfreundlich: 'ungeprueft',
+    eigenerTest: {
+      getestet_am: new Date('2026-12-09T00:00:00Z'),
+      tester: 'Test Person',
+      gemessen: { laenge_mm: 100 },
+      bewertung: { funken: 4 },
+    },
+  },
+} as unknown as Produkt;
+
+describe('nachweis(): products with own measurements per kind and the newest date of their data', () => {
+  it('the real product files: 12 rods, 11 strikers, 13 sets, newest date 22 November 2026', () => {
+    const n = nachweis(produkteAusDateien());
+    expect({ ...n, stand: tag(n?.stand) }).toEqual({ staebe: 12, striker: 11, sets: 13, stand: '2026-11-22' });
+  });
+
+  it('no product, or none with measurements (manufacturer data only, a test of its own only): undefined', () => {
+    expect(nachweis([])).toBeUndefined();
+    expect(nachweis([NUR_HERSTELLER, NUR_TEST])).toBeUndefined();
+    const ohne = produkteAusDateien();
+    ohneMessungen(ohne, () => true);
+    expect(nachweis(ohne)).toBeUndefined();
+  });
+
+  it('a product with manufacturer data only or a test of its own only is not counted, and its test date is no date of the data', () => {
+    const n = nachweis([...produkteAusDateien(), NUR_HERSTELLER, NUR_TEST]);
+    expect({ ...n, stand: tag(n?.stand) }).toEqual({ staebe: 12, striker: 11, sets: 13, stand: '2026-11-22' });
+  });
+
+  it('counts each kind on its own: without the sets, then without strikers and sets', () => {
+    const liste = produkteAusDateien();
+    ohneMessungen(liste, (p) => p.data.kategorie === 'set');
+    expect(nachweis(liste)).toMatchObject({ staebe: 12, striker: 11, sets: 0 });
+    ohneMessungen(liste, (p) => p.data.kategorie === 'striker');
+    const n = nachweis(liste);
+    // the rods alone: their newest date is that of the lengths
+    expect({ ...n, stand: tag(n?.stand) }).toEqual({ staebe: 12, striker: 0, sets: 0, stand: '2026-11-21' });
+  });
+
+  // One date newer than all others, in each kind of date and on each category that has it.
+  it.each([
+    ['lengths of a rod', 'stab-ember-rock-xxl', 'laengen'],
+    ['diameter of a rod', 'stab-bushmen-hardy-xl', 'durchmesser'],
+    ['handles of a striker', 'striker-newaner-xxl', 'griffe'],
+    ['edges of a striker', 'striker-sharpal-129n', 'kanten'],
+    ['cord of a set', 'set-light-my-fire-army', 'griffe'],
+  ])('the newest date counts wherever it stands: %s', (_, id, art) => {
+    const liste = produkteAusDateien();
+    messungenVon(liste, id).stand[art] = new Date('2026-12-07');
+    expect(tag(nachweis(liste)?.stand)).toBe('2026-12-07');
+  });
+
+  it('the newest, not the first or last date: an older date added changes nothing', () => {
+    const liste = produkteAusDateien();
+    messungenVon(liste, 'striker-sharpal-129n').stand.kanten = new Date('2026-01-05');
+    expect(tag(nachweis(liste)?.stand)).toBe('2026-11-22');
+  });
+
+  it('no date at all: the counts and no date', () => {
+    const liste = produkteAusDateien();
+    for (const p of liste) (p.data.messungen as unknown as Messungen).stand = {};
+    expect(nachweis(liste)).toEqual({ staebe: 12, striker: 11, sets: 13, stand: undefined });
+  });
+});
+
+// --- the proof strip -------------------------------------------------------------------------------------------------
+
+/** The proof strip as written out for the real product files (not read from the page or the labels). */
+const STREIFEN: Record<
+  Sprache,
+  {
+    titel: string;
+    zahlen: [string, string][];
+    datum: string;
+    datumssatz: string;
+    ohneDatum: string;
+    link: { href: string; text: string };
+    verboten: RegExp;
+  }
+> = {
+  de: {
+    titel: 'Selbst gemessen',
+    zahlen: [
+      ['Stäbe', '12'],
+      ['Striker', '11'],
+      ['Sets', '13'],
+    ],
+    datum: '22. November 2026',
+    datumssatz: 'Datenstand',
+    ohneDatum: 'Maße von Stäben, Strikern und Sets',
+    link: { href: url('vergleichstest/'), text: 'Alle Messwerte im Vergleichstest' },
+    verboten: /getestet|testergebnis/i,
+  },
+  en: {
+    titel: 'Measured by me',
+    zahlen: [
+      ['Rods', '12'],
+      ['Strikers', '11'],
+      ['Sets', '13'],
+    ],
+    datum: '22 November 2026',
+    datumssatz: 'Data as of',
+    ohneDatum: 'Dimensions of rods, strikers and sets',
+    link: { href: url('en/comparison/'), text: 'All measurements in the comparison' },
+    verboten: /\btested\b|\btest results?\b/i,
+  },
+};
+
+/** The proof strips of a page (section.nachweis) and what the first one says. */
+function streifen(html: string) {
+  const alle = elemente(html, /<section\b[^>]*\bclass="nachweis"[^>]*>/, 'section');
+  const teil = alle[0] ?? '';
+  const [kopf] = tags(teil, 'section');
+  const h2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/.exec(teil);
+  return {
+    anzahl: alle.length,
+    beschriftet:
+      kopf?.['aria-labelledby'] !== undefined && kopf['aria-labelledby'] === tags(h2?.[0] ?? '', 'h2')[0]?.id,
+    titel: text(h2?.[2]),
+    zahlen: [...teil.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g)].map(([, dt, dd]) => [
+      text(dt),
+      text(dd),
+    ]),
+    absatz: text(element(teil, /<p\b[^>]*\bclass="nachweis-text"[^>]*>/, 'p')),
+    zeiten: tags(teil, 'time').map((t) => t.datetime),
+    links: links(teil),
+    text: text(teil),
+  };
+}
+
+describe('proof strip below the hero', () => {
+  describe.each(SPRACHEN)('%s', (sprache) => {
+    const soll = STREIFEN[sprache];
+
+    it('with the real product files: heading, 12 rods, 11 strikers, 13 sets, the newest date and the link to the comparison', async () => {
+      const s = streifen(await startseite(sprache));
+      expect(s.anzahl, 'one proof strip').toBe(1);
+      expect(s.beschriftet, 'section named by its heading').toBe(true);
+      expect(s.titel).toBe(soll.titel);
+      expect(s.zahlen).toEqual(soll.zahlen);
+      expect(s.zeiten).toEqual(['2026-11-22']);
+      expect(s.absatz.startsWith(`${soll.datumssatz} ${soll.datum}. ${soll.ohneDatum}`), s.absatz).toBe(true);
+      expect(s.links).toEqual([soll.link]);
+      expect(s.text).not.toMatch(soll.verboten);
+    });
+
+    it('the numbers and the date follow the product collection: one set fewer, a newer date of the striker edges', async () => {
+      const liste = produkteAusDateien();
+      ohneMessungen(liste, (p) => p.id === 'set-newaner-xxl');
+      messungenVon(liste, 'striker-sharpal-129n').stand.kanten = new Date('2026-12-03');
+      stand.produkte = liste;
+      const s = streifen(await startseite(sprache));
+      expect(s.zahlen).toEqual([soll.zahlen[0], soll.zahlen[1], [soll.zahlen[2][0], '12']]);
+      expect(s.zeiten).toEqual(['2026-12-03']);
+      expect(s.absatz).toContain(sprache === 'de' ? '3. Dezember 2026' : '3 December 2026');
+    });
+
+    it('without any date: no date sentence, the note starts the paragraph', async () => {
+      const liste = produkteAusDateien();
+      for (const p of liste) (p.data.messungen as unknown as Messungen).stand = {};
+      stand.produkte = liste;
+      const s = streifen(await startseite(sprache));
+      expect(s.zahlen).toEqual(soll.zahlen);
+      expect(s.zeiten).toEqual([]);
+      expect(s.absatz).not.toContain(soll.datumssatz);
+      expect(s.absatz.startsWith(soll.ohneDatum), s.absatz).toBe(true);
+      expect(s.links).toEqual([soll.link]);
+    });
+
+    it.each([
+      ['no product at all', () => []],
+      ['only products without measurements', () => [NUR_HERSTELLER, NUR_TEST]],
+    ])('%s: no proof strip, the rest of the page is there', async (_, produkte) => {
+      stand.produkte = produkte();
+      const html = await startseite(sprache);
+      expect(streifen(html).anzahl).toBe(0);
+      expect(html).not.toContain('nachweis-titel');
+      expect(html).toMatch(/<aside\b[^>]*aria-labelledby="sicherheit-zuerst"/);
+      expect(html).toMatch(/<section\b[^>]*aria-labelledby="neueste"/);
+    });
+  });
+});
+
+// --- the newest articles ---------------------------------------------------------------------------------------------
+
+/** Names of the topics as the date line has to show them, written out. */
+const THEMEN_NAMEN: Record<Sprache, Record<string, string>> = {
+  de: {
+    feuerstahl: 'Feuerstahl',
+    striker: 'Striker',
+    verbindung: 'Verbindung',
+    sicherheit: 'Sicherheit',
+    recht: 'Recht',
+  },
+  en: { feuerstahl: 'Ferro rod', striker: 'Striker', verbindung: 'Tether', sicherheit: 'Safety', recht: 'Law' },
+};
+const THEMEN_WORT: Record<Sprache, string> = { de: 'Themen', en: 'Topics' };
+
+/** An entry as getCollection gives it: the data through the schema of the collection. */
+function eintrag<S extends Name>(
+  name: S,
+  id: string,
+  daten: { pubDate: string; themen?: string[]; zielgruppen?: string[]; draft?: boolean; original?: string },
+): S extends 'blog' ? Artikel : ArtikelEn {
+  const schema = collections[name].schema as unknown as { parse: (wert: unknown) => unknown };
+  return {
+    id,
+    collection: name,
+    body: 'Ein Absatz.',
+    filePath: `src/content/${name}/${id}.md`,
+    data: schema.parse({
+      title: `Synthetischer Artikel ${id}`,
+      description: 'Ein synthetischer Artikel für den Test der Startseite, lang genug für das Schema der Sammlung.',
+      stand: '2026-11-01',
+      themen: ['feuerstahl'],
+      zielgruppen: ['einsteiger'],
+      quellen: [{ titel: 'Quelle', url: 'https://www.example.org/quelle/', abgerufen: '2026-11-01' }],
+      ...daten,
+    }),
+  } as unknown as S extends 'blog' ? Artikel : ArtikelEn;
+}
+
+/** The article lists of a page and, for the first one, each item: link, text of its date line. */
+function artikellisten(html: string) {
+  const listen = elemente(html, /<ul\b[^>]*\bclass="artikel-liste"[^>]*>/, 'ul');
+  const eintraege = elemente(listen[0] ?? '', /<li\b[^>]*>/, 'li').map((li) => ({
+    href: links(/<h3\b[^>]*>([\s\S]*?)<\/h3>/.exec(li)?.[1] ?? '')[0]?.href,
+    meta: text(element(li, /<p\b[^>]*\bclass="meta"[^>]*>/, 'p')),
+    verschachtelt: /<ul\b/.test(li),
+  }));
+  return { anzahl: listen.length, eintraege };
+}
+
+/** The date line ends with the topics: " · Themen: A, B" ("Topics" in English). */
+const themenZeile = (sprache: Sprache, themen: readonly string[]) =>
+  `· ${THEMEN_WORT[sprache]}: ${themen.map((t) => THEMEN_NAMEN[sprache][t]).join(', ')}`;
+
+describe('one list of the newest articles, with the topics of each article', () => {
+  it.each(SPRACHEN)(
+    '%s, real articles: the one article list of the page holds the published articles, each with its topics, no target group tags',
+    async (sprache) => {
+      const html = await startseite(sprache);
+      const { anzahl, eintraege } = artikellisten(html);
+      expect(anzahl, 'article lists on the page').toBe(1);
+      const neueste = element(html, /<section\b[^>]*aria-labelledby="neueste"[^>]*>/, 'section') ?? '';
+      expect(artikellisten(neueste).anzahl, 'the list stands in "Neueste Artikel" / "Latest articles"').toBe(1);
+      // at most four, newest first (pubDate, then title, as src/lib/blog.ts sorts; the real articles share some dates)
+      const zeit = (wert: unknown) => (wert instanceof Date ? wert : new Date(String(wert))).getTime();
+      const quellen = veroeffentlichte(sprache)
+        .sort(
+          (a, b) =>
+            zeit(b.daten.pubDate) - zeit(a.daten.pubDate) ||
+            String(a.daten.title).localeCompare(String(b.daten.title), sprache === 'en' ? 'en-GB' : 'de'),
+        )
+        .slice(0, 4);
+      expect(quellen.length, 'published articles').toBeGreaterThan(0);
+      expect(eintraege.map((e) => e.href)).toEqual(quellen.map((a) => url(artikelPfad(a))));
+      for (const e of eintraege) {
+        const a = quellen.find((q) => url(artikelPfad(q)) === e.href)!;
+        expect(e.meta.endsWith(themenZeile(sprache, a.daten.themen as string[])), `${e.href}: ${e.meta}`).toBe(true);
+        expect(e.verschachtelt, `${e.href}: no tags inside the item`).toBe(false);
+      }
+    },
+  );
+
+  it('German, synthetic: the four newest published articles, newest first, each with all its topics in their order', async () => {
+    stand.ersetzt = {
+      blog: [
+        eintrag('blog', 'f', { pubDate: '2026-11-01', themen: ['feuerstahl'] }),
+        eintrag('blog', 'a', { pubDate: '2026-12-01', themen: ['verbindung'] }),
+        eintrag('blog', 'c', { pubDate: '2026-12-05', themen: ['striker'], draft: true }),
+        eintrag('blog', 'e', { pubDate: '2026-11-10', themen: ['sicherheit'] }),
+        eintrag('blog', 'b', { pubDate: '2026-11-28', themen: ['recht', 'sicherheit'] }),
+        eintrag('blog', 'd', { pubDate: '2026-11-20', themen: ['striker', 'feuerstahl'] }),
+      ],
+      'blog-en': [],
+    };
+    const { anzahl, eintraege } = artikellisten(await startseite('de'));
+    expect(anzahl).toBe(1);
+    expect(eintraege.map((e) => [e.href, e.meta])).toEqual([
+      [url('blog/a/'), 'Stand: 1. November 2026 · Themen: Verbindung'],
+      [url('blog/b/'), 'Stand: 1. November 2026 · Themen: Recht, Sicherheit'],
+      [url('blog/d/'), 'Stand: 1. November 2026 · Themen: Striker, Feuerstahl'],
+      [url('blog/e/'), 'Stand: 1. November 2026 · Themen: Sicherheit'],
+    ]);
+  });
+
+  it('English, synthetic: the English articles with the English names of their topics', async () => {
+    stand.ersetzt = {
+      blog: [eintrag('blog', 'eins', { pubDate: '2026-11-01' }), eintrag('blog', 'zwei', { pubDate: '2026-11-02' })],
+      'blog-en': [
+        eintrag('blog-en', 'one', { pubDate: '2026-12-01', themen: ['verbindung', 'recht'], original: 'eins' }),
+        eintrag('blog-en', 'two', {
+          pubDate: '2026-12-02',
+          themen: ['sicherheit', 'striker', 'feuerstahl'],
+          original: 'zwei',
+        }),
+      ],
+    };
+    const { anzahl, eintraege } = artikellisten(await startseite('en'));
+    expect(anzahl).toBe(1);
+    expect(eintraege.map((e) => [e.href, e.meta])).toEqual([
+      [url('en/blog/two/'), 'Last checked: 1 November 2026 · Topics: Safety, Striker, Ferro rod'],
+      [url('en/blog/one/'), 'Last checked: 1 November 2026 · Topics: Tether, Law'],
+    ]);
+  });
+
+  it.each(SPRACHEN)(
+    '%s: elsewhere ArtikelListe names no topics unless asked to (default of the prop)',
+    async (sprache) => {
+      const artikel = sammlungAusDateien(sprache === 'en' ? 'blog-en' : 'blog').filter((a) => !a.data.draft);
+      const rendern = (props: Record<string, unknown>) =>
+        container.renderToString(ArtikelListe as Komponente, {
+          props: { artikel, ...props },
+          request: new Request(new URL(url(sprache === 'en' ? 'en/blog/' : 'blog/'), SITE_URL)),
+        });
+      expect(text(await rendern({}))).not.toContain(`${THEMEN_WORT[sprache]}:`);
+      expect(text(await rendern({ themen: true }))).toContain(`${THEMEN_WORT[sprache]}:`);
+    },
+  );
+});
+
+// --- the target group chips ------------------------------------------------------------------------------------------
+
+/** The target groups in the order of the chips: German id and name, English id and name, written out. */
+const GRUPPEN: [string, string, string, string][] = [
+  ['einsteiger', 'Einsteiger', 'beginners', 'Beginners'],
+  ['outdoor', 'Outdoor', 'outdoor', 'Outdoor'],
+  ['bushcraft', 'Bushcraft', 'bushcraft', 'Bushcraft'],
+  ['selbstversorger', 'Selbstversorger', 'smallholders', 'Smallholders'],
+  ['survival', 'Survival', 'survival', 'Survival'],
+  ['eltern-kinder', 'Eltern und Kinder', 'parents-and-children', 'Parents and children'],
+  ['linkshaender', 'Linkshänder', 'left-handers', 'Left-handers'],
+  ['hersteller', 'Hersteller', 'manufacturers', 'Manufacturers'],
+];
+const ZIELGRUPPENSEITE = /\/(?:blog\/zielgruppe|en\/blog\/audience)\/[^/]+\/$/;
+
+type Chip = { element: string; klasse: string | undefined; href?: string; text: string };
+
+/** The chip rows of a page (ul.tags-start) and the chips of the first one. */
+function chips(html: string): { reihen: number; chips: Chip[] } {
+  const reihen = elemente(html, /<ul\b[^>]*\bclass="[^"]*\btags-start\b[^"]*"[^>]*>/, 'ul');
+  const liste = elemente(reihen[0] ?? '', /<li\b[^>]*>/, 'li').map((li): Chip => {
+    const innen = li.replace(/^<li\b[^>]*>|<\/li>$/g, '').trim();
+    const m = /^<(a|span)\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*)<\/\1>$/.exec(innen);
+    if (!m) return { element: innen, klasse: undefined, text: text(innen) };
+    const attr = tags(`<${m[1]}${m[2]}>`, m[1])[0];
+    return { element: m[1], klasse: attr.class, ...(attr.href !== undefined && { href: attr.href }), text: text(m[3]) };
+  });
+  return { reihen: reihen.length, chips: liste };
+}
+
+const alsLink = (pfad: string, name: string): Chip => ({ element: 'a', klasse: 'tag', href: url(pfad), text: name });
+const alsText = (name: string): Chip => ({
+  element: 'span',
+  klasse: 'tag tag-leer',
+  text: `${name} (no articles yet)`,
+});
+
+/** The links to target group pages in the main content, outside the chips. */
+function andereZielgruppenLinks(html: string): string[] {
+  const main = hauptteil(html);
+  const reihe = element(main, /<ul\b[^>]*\bclass="[^"]*\btags-start\b[^"]*"[^>]*>/, 'ul') ?? '';
+  return links(main.replace(reihe, ''))
+    .map((l) => l.href ?? '')
+    .filter((h) => ZIELGRUPPENSEITE.test(h));
+}
+
+describe('one row of target group chips', () => {
+  it('German: a link to each target group page, in the order of the groups, and no other link to one', async () => {
+    const html = await startseite('de');
+    const { reihen, chips: liste } = chips(html);
+    expect(reihen, 'rows of chips').toBe(1);
+    expect(liste).toEqual(GRUPPEN.map(([id, name]) => alsLink(`blog/zielgruppe/${id}/`, name)));
+    expect(andereZielgruppenLinks(html)).toEqual([]);
+  });
+
+  it('English, real articles: a link to the English page of each group with a published English article, plain text for the others', async () => {
+    const mitSeite = zielgruppenMitEnglischerSeite();
+    // the real articles show both kinds (Manufacturers has no English article)
+    expect(mitSeite.length, 'groups with an English page').toBeGreaterThan(0);
+    expect(mitSeite.length, 'groups with an English page').toBeLessThan(GRUPPEN.length);
+    const html = await startseite('en');
+    const { reihen, chips: liste } = chips(html);
+    expect(reihen, 'rows of chips').toBe(1);
+    expect(liste).toEqual(
+      GRUPPEN.map(([id, , idEn, name]) =>
+        mitSeite.includes(id) ? alsLink(`en/blog/audience/${idEn}/`, name) : alsText(name),
+      ),
+    );
+    expect(andereZielgruppenLinks(html)).toEqual([]);
+  });
+
+  it('English, synthetic: only the groups of published English articles are links, a draft makes none, never a German page', async () => {
+    stand.ersetzt = {
+      blog: [
+        eintrag('blog', 'eins', { pubDate: '2026-11-01', zielgruppen: ['eltern-kinder', 'outdoor'] }),
+        eintrag('blog', 'zwei', { pubDate: '2026-11-02', zielgruppen: ['hersteller'] }),
+      ],
+      'blog-en': [
+        eintrag('blog-en', 'one', {
+          pubDate: '2026-12-01',
+          zielgruppen: ['eltern-kinder', 'outdoor'],
+          original: 'eins',
+        }),
+        eintrag('blog-en', 'two', {
+          pubDate: '2026-12-02',
+          zielgruppen: ['hersteller'],
+          original: 'zwei',
+          draft: true,
+        }),
+      ],
+    };
+    const html = await startseite('en');
+    expect(chips(html).chips).toEqual(
+      GRUPPEN.map(([id, , idEn, name]) =>
+        ['eltern-kinder', 'outdoor'].includes(id) ? alsLink(`en/blog/audience/${idEn}/`, name) : alsText(name),
+      ),
+    );
+    expect(links(hauptteil(html)).filter((l) => /\/blog\/zielgruppe\//.test(l.href ?? ''))).toEqual([]);
+  });
+
+  it('English without any English article: every chip plain text, the article list in its empty state', async () => {
+    stand.ersetzt = { blog: [eintrag('blog', 'eins', { pubDate: '2026-11-01' })], 'blog-en': [] };
+    const html = await startseite('en');
+    expect(chips(html).chips).toEqual(GRUPPEN.map(([, , , name]) => alsText(name)));
+    expect(artikellisten(html).anzahl).toBe(0);
+    expect(text(element(html, /<section\b[^>]*aria-labelledby="neueste"[^>]*>/, 'section'))).toBe(
+      'Latest articles The first articles are in the works. Check back soon.',
+    );
+  });
+});

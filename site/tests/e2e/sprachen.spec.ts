@@ -939,11 +939,13 @@ test.describe('Sprachen', () => {
         'rechner/',
         'blog/',
         'ueber-mich/',
+        'nach-dem-feuerkurs/',
         'kontakt/',
         'en/comparison/',
         'en/test-method/',
         'en/calculators/',
         'en/about/',
+        'en/after-the-fire-lighting-course/',
         'en/contact/',
       ];
       const textVon = (html: string) => htmlTextstellen(html)[0].text.replace(/\s+/g, ' ').trim();
