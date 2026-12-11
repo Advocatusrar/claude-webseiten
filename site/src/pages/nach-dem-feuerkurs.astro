@@ -16,7 +16,7 @@ import { SITE } from '../site';
 import { getCollection } from 'astro:content';
 import daten from '../data/rechner.json';
 import { alleArtikel } from '../lib/blog';
-import { kinderEignungInTabelle } from '../lib/messdaten';
+import { kinderEignungGemessenerInTabelle } from '../lib/messdaten';
 import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
 import { ZIELGRUPPEN } from '../lib/labels';
 import { absoluteUrl, pfade, url } from '../lib/url';
@@ -25,9 +25,9 @@ import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 const kinderArtikel = (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
 // Whether the age groups of the calculator are assumptions (status annahme), all of them or some.
 const annahmen = anteilAnnahmen((daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
-// Whether the product table of the comparison shows a value for the suitability for children (the table lists the
-// products with a test of their own and those without measurements, see produkttabelle()); until then it is unchecked.
-const kinderUngeprueft = !kinderEignungInTabelle(await getCollection('produkte'));
+// Whether the product table of the comparison shows a value for the suitability for children of a measured product
+// (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
+const kinderUngeprueft = !kinderEignungGemessenerInTabelle(await getCollection('produkte'));
 
 // The sentences that depend on that data. Built here, so that the spaces between them are certain.
 const rechnerSatz = [

@@ -35,9 +35,13 @@ export function produkttabelle(produkte: readonly Produkt[]): Produkt[] {
   return produkte.filter((p) => p.data.eigenerTest || !p.data.messungen);
 }
 
-/** Whether the column "Kinderfreundlich" of that product table shows a value other than "ungeprueft" for a product. */
-export function kinderEignungInTabelle(produkte: readonly Produkt[]): boolean {
-  return produkttabelle(produkte).some((p) => p.data.kinderfreundlich !== 'ungeprueft');
+/**
+ * Whether the column "Kinderfreundlich" of that product table shows a value other than "ungeprueft" for a measured
+ * set, rod or striker: a product that is in the table (own test) and has `messungen`. The pages that speak about "the
+ * measured sets" switch on this; a product without measurements does not change what they say.
+ */
+export function kinderEignungGemessenerInTabelle(produkte: readonly Produkt[]): boolean {
+  return produkttabelle(produkte).some((p) => p.data.messungen && p.data.kinderfreundlich !== 'ungeprueft');
 }
 
 /**
