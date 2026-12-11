@@ -1,0 +1,32 @@
+{
+  "name": "Lebe die Wildnis XXL",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21",
+      "durchmesser": "2026-11-10",
+      "volumen": "2026-11-13"
+    },
+    "bauart": "ganzer-metallstab",
+    "gesamtlaenge_cm": 12.7,
+    "nutzbare_stablaenge_cm": 7.5,
+    "nutzbare_grifflaenge_cm": 5.2,
+    "paracord_min_cm": 6,
+    "paracord_max_cm": 6,
+    "griffstrecke_min_cm": 11.2,
+    "griffstrecke_max_cm": 11.2,
+    "rundungsrest_cm": 0,
+    "durchmesser_mm": 12.77,
+    "durchmesser_herkunft": "eigene-messung",
+    "loch_mm": 3.24,
+    "loch_herkunft": "foto",
+    "volumen_cm3": 16.27,
+    "herkunft_intern": {
+      "laengen": "Datenbasis, Beobachtungen",
+      "durchmesser": "eigene Messung",
+      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+    }
+  }
+}

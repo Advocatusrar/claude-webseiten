@@ -1,0 +1,17 @@
+{
+  "name": "Silent Bushcraft XXXL + Sharpal 129N",
+  "kategorie": "set",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22"
+    },
+    "stab": "stab-silent-bushcraft-xxxl",
+    "striker": "striker-sharpal-129n",
+    "schnurmessung": "keine-schnur",
+    "mindestschnur_cm": 25.3,
+    "notiz": "Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Referenz-Striker.",
+    "notiz_en": "No hole for paracord, so no tether. The Sharpal 129N is the reference striker."
+  }
+}

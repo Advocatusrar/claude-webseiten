@@ -1,0 +1,21 @@
+{
+  "name": "Bushmen Hardy XL, ab Werk",
+  "name_en": "Bushmen Hardy XL, as delivered",
+  "kategorie": "set",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22"
+    },
+    "stab": "stab-bushmen-hardy-xl",
+    "striker": "striker-bushmen-hardy-xl",
+    "schnur_cm": 19,
+    "schnurmessung": "ohne-vermerk",
+    "freie_laenge_cm": 7.5,
+    "puffer_cm": -9,
+    "mindestschnur_cm": 28,
+    "notiz": "Originalschnur.",
+    "notiz_en": "Original cord."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Ember Rock XXL",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21"
+    },
+    "bauart": "blanker-stab",
+    "gesamtlaenge_cm": 15.3,
+    "nutzbare_stablaenge_cm": 8.9,
+    "nutzbare_grifflaenge_cm": 6.4,
+    "paracord_min_cm": 5,
+    "paracord_max_cm": 5,
+    "griffstrecke_min_cm": 11.4,
+    "griffstrecke_max_cm": 11.4,
+    "rundungsrest_cm": 0,
+    "durchmesser_mm": 12.79,
+    "durchmesser_herkunft": "foto",
+    "loch_mm": 3.94,
+    "loch_herkunft": "foto",
+    "volumen_cm3": 19.66,
+    "notiz": "Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.",
+    "notiz_en": "Volume calculated from the measured overall length and the measured diameter.",
+    "herkunft_intern": {
+      "laengen": "Foto IMG_0824",
+      "durchmesser": "eigene Messung, Foto IMG_0824",
+      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+    }
+  }
+}

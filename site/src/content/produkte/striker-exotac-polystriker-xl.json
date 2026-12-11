@@ -1,0 +1,21 @@
+{
+  "name": "Exotac polySTRIKER XL",
+  "kategorie": "striker",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22",
+      "kanten": "2026-09-29"
+    },
+    "nutzbarer_griff_cm": 5,
+    "paracord_cm": 5.5,
+    "griff_gesamt_cm": 10.5,
+    "scharfe_kanten": 4,
+    "kantenlaenge_cm": 0.8,
+    "loch_mm": 7.3,
+    "loch_herkunft": "foto",
+    "notiz": "Hartmetall, rastet im Griff ein.",
+    "notiz_en": "Cemented carbide, clicks into the handle."
+  }
+}

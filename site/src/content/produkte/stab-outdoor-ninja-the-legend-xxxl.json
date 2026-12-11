@@ -1,0 +1,32 @@
+{
+  "name": "Outdoor Ninja The Legend XXXL",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21",
+      "durchmesser": "2026-11-10",
+      "volumen": "2026-11-13"
+    },
+    "bauart": "separater-griff",
+    "gesamtlaenge_cm": 19,
+    "nutzbare_stablaenge_cm": 10,
+    "nutzbare_grifflaenge_cm": 9,
+    "paracord_min_cm": 2.5,
+    "paracord_max_cm": 2.5,
+    "griffstrecke_min_cm": 11.5,
+    "griffstrecke_max_cm": 11.5,
+    "rundungsrest_cm": 0,
+    "durchmesser_mm": 18.84,
+    "durchmesser_herkunft": "eigene-messung",
+    "loch_mm": 5.45,
+    "loch_herkunft": "foto",
+    "volumen_cm3": 27.88,
+    "herkunft_intern": {
+      "laengen": "Datenbasis, Beobachtungen",
+      "durchmesser": "eigene Messung",
+      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+    }
+  }
+}

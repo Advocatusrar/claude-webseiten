@@ -1,0 +1,20 @@
+{
+  "name": "Wildo Fire-Flash Pro Large",
+  "kategorie": "set",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22"
+    },
+    "stab": "stab-wildo-fire-flash-pro-large",
+    "striker": "striker-wildo-fire-flash-pro-large",
+    "schnur_cm": 22,
+    "schnurmessung": "nachgemessen",
+    "freie_laenge_cm": 10,
+    "puffer_cm": -7.5,
+    "mindestschnur_cm": 29.5,
+    "notiz": "Schnur am 22.11.2026 nachgemessen (vorher 45 cm mit Fragezeichen).",
+    "notiz_en": "Cord remeasured on 22 November 2026 (previously 45 cm, marked with a question mark)."
+  }
+}

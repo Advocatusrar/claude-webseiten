@@ -1,0 +1,32 @@
+{
+  "name": "Light My Fire Army",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21",
+      "durchmesser": "2026-11-10",
+      "volumen": "2026-11-13"
+    },
+    "bauart": "separater-griff",
+    "gesamtlaenge_cm": 9.5,
+    "nutzbare_stablaenge_cm": 5.6,
+    "nutzbare_grifflaenge_cm": 3.9,
+    "paracord_min_cm": 7,
+    "paracord_max_cm": 7,
+    "griffstrecke_min_cm": 10.9,
+    "griffstrecke_max_cm": 10.9,
+    "rundungsrest_cm": 0,
+    "durchmesser_mm": 9.29,
+    "durchmesser_herkunft": "eigene-messung",
+    "loch_mm": 4.38,
+    "loch_herkunft": "foto",
+    "volumen_cm3": 3.8,
+    "herkunft_intern": {
+      "laengen": "Datenbasis, Beobachtungen",
+      "durchmesser": "eigene Messung",
+      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+    }
+  }
+}

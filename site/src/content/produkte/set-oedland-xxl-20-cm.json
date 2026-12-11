@@ -1,0 +1,18 @@
+{
+  "name": "Ödland XXL 20 cm",
+  "kategorie": "set",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22"
+    },
+    "stab": "stab-oedland-xxl-20-cm",
+    "striker": "striker-oedland-xxl-20-cm",
+    "schnur_cm": 32.5,
+    "schnurmessung": "ohne-vermerk",
+    "freie_laenge_cm": 22.5,
+    "puffer_cm": -0.8,
+    "mindestschnur_cm": 33.3
+  }
+}

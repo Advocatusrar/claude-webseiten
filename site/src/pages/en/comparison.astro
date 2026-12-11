@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Datum from '../../components/Datum.astro';
 import Foto from '../../components/Foto.astro';
+import Messdaten from '../../components/Messdaten.astro';
 import holzTipi from '../../assets/bilder/holz-tipi-rauch.jpg';
 import modelleUebersicht from '../../assets/bilder/modelle-uebersicht.jpg';
 import Ueberschriften from '../../components/Ueberschriften.astro';
@@ -14,6 +15,7 @@ import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { autorLd, breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 import { datumIso } from '../../lib/format';
 import { tabelleNachUeberschrift } from '../../lib/methode';
+import { messdaten } from '../../lib/messdaten';
 
 type Produkt = CollectionEntry<'produkte'>;
 const produkte = (await getCollection('produkte')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'en-GB'));
@@ -27,6 +29,11 @@ for (const p of produkte) {
     throw new Error(`Product ${p.id}: notizen and notizen_en must both be present or both absent`);
 }
 const getestet = produkte.filter((p) => p.data.eigenerTest);
+// Own measurements of dimensions (no ignition tests) have their own three tables; the general table below lists the
+// products with a test of their own and those without measurements. messdaten() also checks the notes' translations.
+const { staebe, striker, sets } = messdaten(produkte, 'en');
+const gemessen = staebe.length + striker.length + sets.length;
+const allgemein = produkte.filter((p) => p.data.eigenerTest || !p.data.messungen);
 const messgroessen = tabelleNachUeberschrift(await compiledContent(), 'Measurements at a glance');
 const kategorien = { feuerstahl: 'Ferro rod', striker: 'Striker', set: 'Set' } as const;
 const eignung = { ja: 'Yes', nein: 'No', eingeschraenkt: 'Limited', ungeprueft: 'Not checked yet' } as const;
@@ -36,7 +43,9 @@ const krumen: Krume[] = [
   { name: 'Comparison', pfad: pfadeEn.vergleichstest },
 ];
 const description =
-  'Independent comparison of ferro rods, strikers and tethers: product table, the test method in brief and links to the calculators.';
+  gemessen > 0
+    ? `My own dimensions of ${staebe.length} rods, ${striker.length} strikers and ${sets.length} sets in the product table, plus the test method in brief and the calculators.`
+    : 'Independent comparison of ferro rods, strikers and tethers: product table, the test method in brief and links to the calculators.';
 
 function masse(m: { laenge_mm?: number; durchmesser_mm?: number; gewicht_g?: number }): string[] {
   const teile: string[] = [];
@@ -67,7 +76,7 @@ const produktLd = getestet.map((p) => ({
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: p.data.name,
-  brand: { '@type': 'Brand', name: p.data.hersteller },
+  ...(p.data.hersteller ? { brand: { '@type': 'Brand', name: p.data.hersteller } } : {}),
   category: kategorien[p.data.kategorie],
   review: {
     '@type': 'Review',
@@ -113,14 +122,23 @@ const jsonLd = [
     </div>
     <aside class="box box-hinweis" aria-label="Status of the tests">
       {getestet.length === 0 ? (
-        <p>
-          <strong>The first test results are being prepared.</strong> Here is <a href="#how-i-test">how I test</a>.
-        </p>
+        gemessen > 0 ? (
+          <p>
+            <strong>Test status:</strong> So far I have measured dimensions, for {staebe.length} rods, {striker.length}{' '}
+            strikers and {sets.length} sets. These are my own measurements of dimensions. I have not yet published any
+            ignition tests. See <a href="#how-i-test">How I test</a> for how I measure and test.
+          </p>
+        ) : (
+          <p>
+            <strong>The first test results are being prepared.</strong> Here is <a href="#how-i-test">how I test</a>.
+          </p>
+        )
       ) : (
         <p>
           <strong>Test status:</strong> I have tested {getestet.length} of {produkte.length}{' '}
-          {produkte.length === 1 ? 'product' : 'products'} myself. See <a href="#how-i-test">How I test</a> for the
-          method.
+          {produkte.length === 1 ? 'product' : 'products'} myself.
+          {gemessen > 0 && ' For others I have only measured dimensions, without ignition tests.'} See{' '}
+          <a href="#how-i-test">How I test</a> for the method.
         </p>
       )}
     </aside>
@@ -144,12 +162,14 @@ const jsonLd = [
         breiten={[480, 800, 1200, 1600, 2000]}
         class="seitenbild"
       />
-      {produkte.length === 0 ? (
+      {produkte.length === 0 && (
         <p class="box box-info">
           No products have been recorded yet. The table with manufacturer specifications and my own measurements will
           appear here with the first tests.
         </p>
-      ) : (
+      )}
+      <Messdaten produkte={produkte} sprache="en" />
+      {allgemein.length > 0 && (
         <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="products-caption">
           <table class="tabelle-breit">
             <caption id="products-caption">
@@ -168,14 +188,14 @@ const jsonLd = [
               </tr>
             </thead>
             <tbody>
-              {produkte.map((p) => {
+              {allgemein.map((p) => {
                 const h = p.data.herstellerangaben;
                 const angaben = [...masse(h), ...(h.material_en?.trim() ? [`Material ${h.material_en}`] : [])];
-                const gemessen = messwerte(p);
+                const werte = messwerte(p);
                 return (
                   <tr>
                     <th scope="row">{p.data.name}</th>
-                    <td data-label="Manufacturer">{p.data.hersteller}</td>
+                    <td data-label="Manufacturer">{p.data.hersteller ?? 'No information'}</td>
                     <td data-label="Category">{kategorien[p.data.kategorie]}</td>
                     <td data-label="Manufacturer specifications">
                       {angaben.length > 0 ? angaben.join(', ') : 'No information'}{' '}
@@ -189,9 +209,7 @@ const jsonLd = [
                     </td>
                     <td data-label="Left-handed use">{eignung[p.data.linkshaender]}</td>
                     <td data-label="Child-friendly">{eignung[p.data.kinderfreundlich]}</td>
-                    <td data-label="My own measurements">
-                      {gemessen.length > 0 ? gemessen.join(', ') : 'Not tested yet'}
-                    </td>
+                    <td data-label="My own measurements">{werte.length > 0 ? werte.join(', ') : 'Not tested yet'}</td>
                     <td data-label="Test date">
                       {p.data.eigenerTest ? <Datum datum={p.data.eigenerTest.getestet_am} /> : 'Not tested yet'}
                     </td>

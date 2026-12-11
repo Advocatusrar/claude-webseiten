@@ -1,0 +1,32 @@
+{
+  "name": "Wildo Fire-Flash Pro Large",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21",
+      "durchmesser": "2026-11-10",
+      "volumen": "2026-11-13"
+    },
+    "bauart": "separater-griff",
+    "gesamtlaenge_cm": 11,
+    "nutzbare_stablaenge_cm": 6.2,
+    "nutzbare_grifflaenge_cm": 4.8,
+    "paracord_min_cm": 6.5,
+    "paracord_max_cm": 6.5,
+    "griffstrecke_min_cm": 11.3,
+    "griffstrecke_max_cm": 11.3,
+    "rundungsrest_cm": 0,
+    "durchmesser_mm": 9.25,
+    "durchmesser_herkunft": "eigene-messung",
+    "loch_mm": 3.08,
+    "loch_herkunft": "foto",
+    "volumen_cm3": 4.17,
+    "herkunft_intern": {
+      "laengen": "Datenbasis, Beobachtungen",
+      "durchmesser": "eigene Messung",
+      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+    }
+  }
+}

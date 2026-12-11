@@ -1,0 +1,29 @@
+{
+  "name": "Silent Bushcraft XXXL",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21"
+    },
+    "bauart": "buchenholzgriff",
+    "gesamtlaenge_cm": 23.3,
+    "nutzbare_stablaenge_cm": 11.7,
+    "nutzbare_grifflaenge_cm": 11.5,
+    "paracord_min_cm": 0,
+    "paracord_max_cm": 0,
+    "griffstrecke_min_cm": 11.5,
+    "griffstrecke_max_cm": 11.5,
+    "rundungsrest_cm": 0.1,
+    "durchmesser_mm": 12.9,
+    "durchmesser_herkunft": "foto",
+    "volumen_cm3": 15.29,
+    "notiz": "Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.",
+    "notiz_en": "No cord hole. Rounding remainder 0.1 cm. Volume calculated from the usable rod length and the measured diameter.",
+    "herkunft_intern": {
+      "laengen": "Foto IMG_0824",
+      "durchmesser": "eigene Messung, Foto IMG_0824"
+    }
+  }
+}

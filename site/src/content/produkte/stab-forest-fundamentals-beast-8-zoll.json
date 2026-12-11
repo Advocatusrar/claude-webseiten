@@ -1,0 +1,32 @@
+{
+  "name": "Forest Fundamentals Beast 8 Zoll",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21",
+      "durchmesser": "2026-11-10",
+      "volumen": "2026-11-13"
+    },
+    "bauart": "ganzer-metallstab",
+    "gesamtlaenge_cm": 20.3,
+    "nutzbare_stablaenge_cm": 11.7,
+    "nutzbare_grifflaenge_cm": 8.6,
+    "paracord_min_cm": 2,
+    "paracord_max_cm": 2,
+    "griffstrecke_min_cm": 10.6,
+    "griffstrecke_max_cm": 10.6,
+    "rundungsrest_cm": 0,
+    "durchmesser_mm": 12.7,
+    "durchmesser_herkunft": "eigene-messung",
+    "loch_mm": 4.27,
+    "loch_herkunft": "foto",
+    "volumen_cm3": 25.72,
+    "herkunft_intern": {
+      "laengen": "Datenbasis, Beobachtungen",
+      "durchmesser": "eigene Messung",
+      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+    }
+  }
+}

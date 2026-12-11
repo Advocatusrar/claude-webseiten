@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 07.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 11.12.2026.
 
 ## Schreibweise
 
@@ -185,6 +185,51 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 07.12.2026.
 | Praxistest                        | practical test                           | Eigener Test beim Benutzen, kein Zündtest                  |
 | Messreihe                         | series of measurements                   |                                                            |
 | Griffverlängerung                 | handle extension                         |                                                            |
+
+## Messdaten: Maße, Schnur und berechnete Werte
+
+Begriffe der eigenen Messdaten im Vergleichstest (`docs/spec-daten.md`). „Stab“ steht kurz für den Feuerstahl, „Set“ für
+Stab, Striker und Schnur.
+
+| Deutsch                                               | Englisch                                | Hinweis                                                                                                                                      |
+| ----------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bauart (des Stabs)                                    | design                                  | Spaltenkopf; Werte siehe die vier Zeilen darunter                                                                                            |
+| separater Griff                                       | separate handle                         | Bauart                                                                                                                                       |
+| ganzer Metallstab                                     | whole metal rod                         | Bauart                                                                                                                                       |
+| blanker Stab                                          | bare rod                                | Bauart                                                                                                                                       |
+| Buchenholzgriff                                       | beechwood handle                        | Bauart                                                                                                                                       |
+| nutzbare Stablänge                                    | usable rod length                       | Abschnitt des Stabs, der zum Schaben frei ist. Nicht „free length“: so heißt die freie Länge der Schnur im Set                               |
+| nutzbare Grifflänge (Stab)                            | usable handle length                    | Gemessen ab Daumen bis zur Handmitte: der Abschnitt, der als Griff nutzbar ist                                                               |
+| nutzbarer Griff (Striker)                             | usable handle                           | Spaltenkopf bei Strikern                                                                                                                     |
+| Paracordverlängerung                                  | paracord extension                      | Stück Paracord, das als Griffverlängerung in der Hand liegt                                                                                  |
+| Paracordverlängerung am Stab, Stab-Verlängerung       | rod extension                           | Von der Mitte des Lochs am gehaltenen Griff bis zum Austritt der Schnur am Kleinfinger-Ende der Hand. Bei einem Bereich: Minimum und Maximum |
+| Paracordverlängerung am Striker, Striker-Verlängerung | striker extension                       | Siehe „Griffverlängerung“: „handle extension“ ist der Oberbegriff, hier „striker extension“                                                  |
+| Griff gesamt (Striker)                                | total handle length                     | Nutzbarer Griff plus Paracordverlängerung am Striker; berechnet                                                                              |
+| Griffstrecke                                          | handle span                             | Nutzbare Grifflänge plus Paracordverlängerung am Stab; berechnet                                                                             |
+| Rundungsrest                                          | rounding remainder                      | Gesamtlänge minus nutzbare Stablänge minus nutzbare Grifflänge; berechnet. Abweichungen bleiben sichtbar                                     |
+| Lochdurchmesser                                       | hole diameter                           |                                                                                                                                              |
+| Loch am Stab, Loch am Striker                         | hole in the rod, hole in the striker    | Spaltenköpfe mit „(mm)“: „Hole in the rod (mm)“                                                                                              |
+| Schnurloch                                            | cord hole                               | „Kein Schnurloch“: „no cord hole“                                                                                                            |
+| Kantenlänge                                           | edge length                             |                                                                                                                                              |
+| scharfe Kanten (Anzahl)                               | sharp edges                             | Spaltenkopf bei Strikern, mit der Anzahl als Wert                                                                                            |
+| Durchmesser aus einem Foto vermessen                  | diameter measured from a photo          | Herkunft eines Maßes. Sonst „eigene Messung“: „my own measurement“                                                                           |
+| Volumen                                               | volume                                  | Berechnet aus Durchmesser und Länge; Einheit cm³                                                                                             |
+| Schnur (im Set, einfache Strecke)                     | cord (single length)                    | Einfache Strecke der Schnur zwischen Striker und Stab. Die Schlaufe läuft doppelt                                                            |
+| Schnur ab Werk, Originalschnur                        | original cord                           | „ab Werk“ im Namen eines Sets: „as delivered“                                                                                                |
+| optimiert (Set mit verlängerter Schnur)               | optimised                               | Britisch mit „s“                                                                                                                             |
+| freie Länge (der Schnur, im Set)                      | free cord length                        | Schnur minus Striker-Verlängerung minus Stab-Verlängerung; berechnet. Nicht „free length“ des Stabs (siehe „Freie Länge, nutzbare Länge“)    |
+| Puffer                                                | buffer                                  | Freie Länge minus Stab gesamt minus Stab-Verlängerung; berechnet. Negativ: Die Schnur reicht rechnerisch nicht bis zur Stabspitze            |
+| Mindestschnur                                         | minimum cord length                     | Striker-Verlängerung plus zweimal Stab-Verlängerung plus Stab gesamt; berechnet. Der Puffer ist Schnur minus Mindestschnur                   |
+| Stab gesamt                                           | overall rod length                      | Gemessene Gesamtlänge des Stabs einschließlich Griff (siehe „Gesamtlänge“: „overall length“)                                                 |
+| Schnurmessung                                         | cord measurement                        | Vermerk zur Schnurlänge. Die vier Werte stehen in den Zeilen darunter                                                                        |
+| ohne Vermerk                                          | no note                                 | Schnurmessung                                                                                                                                |
+| nachgemessen                                          | remeasured                              | Schnurmessung                                                                                                                                |
+| extra Test                                            | extra test                              | Schnurmessung                                                                                                                                |
+| keine Schnur                                          | no cord                                 | Schnurmessung                                                                                                                                |
+| berechnet                                             | calculated                              | Rechenwert aus gemessenen Werten, nicht selbst gemessen. Spaltenköpfe: „(berechnet)“ und „(calculated)“                                      |
+| berechnet, nicht gemessen                             | calculated, not measured                |                                                                                                                                              |
+| berechnet, nicht in der Praxis geprüft                | calculated, not yet checked in practice | Für Puffer und Mindestschnur                                                                                                                 |
+| Annahme (bei einem Wert)                              | assumption                              | Im Satz („ist eine Annahme“: „is an assumption“); als Status siehe „Annahme (Status)“                                                        |
 
 ## Rechner
 

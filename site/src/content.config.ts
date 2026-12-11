@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { SITE } from './site';
@@ -88,47 +88,171 @@ const blogEn = defineCollection({
   }),
 });
 
-// Products for the comparison. Measurement fields come ONLY from our own tests.
+// Cm values of the operator's measurements (one decimal), as a number that may be zero but never negative.
+const cm = z.number().nonnegative();
+
+// The operator's own measurements of dimensions (docs/spec-daten.md): no ignition tests. They stand in their own block,
+// NOT in `eigenerTest`: that block means own tests with ignition attempts, and the comparison page counts a product
+// with it as "tested". Fields marked "calculated" are computed from measured values, not measured themselves (the
+// page marks them as such). Every field is optional: what is empty in the source stays absent. Which fields belong to
+// which category is checked in the refinement of the collection below.
+const messungen = z
+  .object({
+    // Who measured ("Funken & Stahl", docs/spec-daten.md).
+    tester: z.string().trim().min(1),
+    // Date of the data per group of values (the page shows them under the tables).
+    stand: z
+      .object({
+        laengen: z.coerce.date().optional(), // rods: lengths, handles and paracord extensions
+        durchmesser: z.coerce.date().optional(), // rods: diameter measured with callipers
+        volumen: z.coerce.date().optional(), // rods: volume
+        griffe: z.coerce.date().optional(), // strikers: handles and paracord extensions; sets: cord
+        kanten: z.coerce.date().optional(), // strikers: edges
+      })
+      .default({}),
+    // Rods (kategorie feuerstahl)
+    bauart: z.enum(['separater-griff', 'ganzer-metallstab', 'blanker-stab', 'buchenholzgriff']).optional(),
+    gesamtlaenge_cm: cm.optional(),
+    nutzbare_stablaenge_cm: cm.optional(),
+    nutzbare_grifflaenge_cm: cm.optional(),
+    paracord_min_cm: cm.optional(),
+    paracord_max_cm: cm.optional(),
+    griffstrecke_min_cm: cm.optional(), // calculated
+    griffstrecke_max_cm: cm.optional(), // calculated
+    rundungsrest_cm: z.number().optional(), // calculated
+    durchmesser_mm: z.number().positive().optional(),
+    // 'foto': measured from a photo. 'eigene-messung': measured by the operator, with callipers.
+    durchmesser_herkunft: z.enum(['eigene-messung', 'foto']).optional(),
+    volumen_cm3: z.number().positive().optional(), // calculated
+    // Rods and strikers: diameter of the hole for the cord. 'foto': measured from a photo.
+    loch_mm: z.number().positive().optional(),
+    loch_herkunft: z.enum(['eigene-messung', 'foto']).optional(),
+    // Strikers (kategorie striker)
+    nutzbarer_griff_cm: cm.optional(),
+    paracord_cm: cm.optional(),
+    griff_gesamt_cm: cm.optional(), // calculated
+    scharfe_kanten: z.number().int().nonnegative().optional(),
+    kantenlaenge_cm: cm.optional(),
+    // Sets (kategorie set): rod and striker are references; an unknown id stops the build.
+    stab: reference('produkte').optional(),
+    striker: reference('produkte').optional(),
+    schnur_cm: cm.optional(), // single length of the cord between striker and rod
+    schnurmessung: z.enum(['ohne-vermerk', 'nachgemessen', 'extra-test', 'keine-schnur']).optional(),
+    freie_laenge_cm: z.number().optional(), // calculated
+    puffer_cm: z.number().optional(), // calculated, not checked in practice
+    mindestschnur_cm: cm.optional(), // calculated, not checked in practice
+    // Note of the operator (German) and its English translation: both or neither (the English page checks it).
+    notiz: z.string().trim().min(1).optional(),
+    notiz_en: z.string().trim().min(1).optional(),
+    // Where the values come from in the source (for traceability only: it is never shown on the page, which says
+    // only "measured from a photo" or "my own measurement").
+    herkunft_intern: z.record(z.string(), z.string()).optional(),
+  })
+  .strict();
+
+const FELDER_STAB = [
+  'bauart',
+  'gesamtlaenge_cm',
+  'nutzbare_stablaenge_cm',
+  'nutzbare_grifflaenge_cm',
+  'paracord_min_cm',
+  'paracord_max_cm',
+  'griffstrecke_min_cm',
+  'griffstrecke_max_cm',
+  'rundungsrest_cm',
+  'durchmesser_mm',
+  'durchmesser_herkunft',
+  'volumen_cm3',
+] as const;
+const FELDER_STRIKER = [
+  'nutzbarer_griff_cm',
+  'paracord_cm',
+  'griff_gesamt_cm',
+  'scharfe_kanten',
+  'kantenlaenge_cm',
+] as const;
+const FELDER_SET = [
+  'stab',
+  'striker',
+  'schnur_cm',
+  'schnurmessung',
+  'freie_laenge_cm',
+  'puffer_cm',
+  'mindestschnur_cm',
+] as const;
+
+// Products for the comparison. Manufacturer specifications need a source; values of our own tests (`eigenerTest`)
+// come ONLY from the operator's tests with ignition attempts; measurements of dimensions without ignition tests
+// stand in `messungen`.
 const produkte = defineCollection({
   loader: glob({ pattern: '**/[^_]*.json', base: './src/content/produkte' }),
-  schema: z.object({
-    name: z.string(),
-    hersteller: z.string(),
-    kategorie: z.enum(['feuerstahl', 'striker', 'set']),
-    herstellerangaben: z.object({
-      laenge_mm: z.number().positive().optional(),
-      durchmesser_mm: z.number().positive().optional(),
-      gewicht_g: z.number().positive().optional(),
-      material: z.string().optional(),
-      // Product material is free text. Its English version is required by the English page when present.
-      material_en: z.string().min(1).optional(),
-      quelle_url: z.url().optional(),
-    }),
-    preis_eur: z.object({ wert: z.number().positive(), stand: z.coerce.date() }).optional(),
-    linkshaender: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
-    kinderfreundlich: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
-    eigenerTest: z
-      .object({
-        getestet_am: z.coerce.date(),
-        tester: z.string(),
-        gemessen: z.object({
+  schema: z
+    .object({
+      name: z.string(),
+      // English name, only where the name contains German words (e.g. "ab Werk"); proper names stay as they are.
+      name_en: z.string().trim().min(1).optional(),
+      // Optional: the name stays as the source gives it, brand and model are not split.
+      hersteller: z.string().optional(),
+      kategorie: z.enum(['feuerstahl', 'striker', 'set']),
+      herstellerangaben: z
+        .object({
           laenge_mm: z.number().positive().optional(),
           durchmesser_mm: z.number().positive().optional(),
           gewicht_g: z.number().positive().optional(),
-          abtrag_mg_pro_zug: z.number().positive().optional(),
-          zuege_bis_zuendung_median: z.number().positive().optional(),
-        }),
-        bewertung: z.object({
-          funken: z.number().int().min(1).max(5).optional(),
-          handhabung: z.number().int().min(1).max(5).optional(),
-          handschuhe: z.number().int().min(1).max(5).optional(),
-          nass: z.number().int().min(1).max(5).optional(),
-        }),
-        notizen: z.string().optional(),
-        notizen_en: z.string().min(1).optional(),
-      })
-      .optional(),
-  }),
+          material: z.string().optional(),
+          // Product material is free text. Its English version is required by the English page when present.
+          material_en: z.string().min(1).optional(),
+          quelle_url: z.url().optional(),
+        })
+        .default({}),
+      preis_eur: z.object({ wert: z.number().positive(), stand: z.coerce.date() }).optional(),
+      linkshaender: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
+      kinderfreundlich: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
+      // Own measurements of dimensions (no ignition tests), see above.
+      messungen: messungen.optional(),
+      eigenerTest: z
+        .object({
+          getestet_am: z.coerce.date(),
+          tester: z.string(),
+          gemessen: z.object({
+            laenge_mm: z.number().positive().optional(),
+            durchmesser_mm: z.number().positive().optional(),
+            gewicht_g: z.number().positive().optional(),
+            abtrag_mg_pro_zug: z.number().positive().optional(),
+            zuege_bis_zuendung_median: z.number().positive().optional(),
+          }),
+          bewertung: z.object({
+            funken: z.number().int().min(1).max(5).optional(),
+            handhabung: z.number().int().min(1).max(5).optional(),
+            handschuhe: z.number().int().min(1).max(5).optional(),
+            nass: z.number().int().min(1).max(5).optional(),
+          }),
+          notizen: z.string().optional(),
+          notizen_en: z.string().min(1).optional(),
+        })
+        .optional(),
+    })
+    .superRefine((p, ctx) => {
+      const m = p.messungen;
+      if (!m) return;
+      // Each category has its own fields: a field of another category is a mistake in the data.
+      const erlaubt: Record<typeof p.kategorie, readonly string[]> = {
+        feuerstahl: [...FELDER_STAB, 'loch_mm', 'loch_herkunft'],
+        striker: [...FELDER_STRIKER, 'loch_mm', 'loch_herkunft'],
+        set: FELDER_SET,
+      };
+      const gemeinsam = ['tester', 'stand', 'notiz', 'notiz_en', 'herkunft_intern'];
+      for (const [feld, wert] of Object.entries(m)) {
+        if (wert === undefined || gemeinsam.includes(feld) || erlaubt[p.kategorie].includes(feld)) continue;
+        ctx.addIssue({
+          code: 'custom',
+          path: ['messungen', feld],
+          message: `"${feld}" does not belong to "${p.kategorie}"`,
+        });
+      }
+      if (p.kategorie === 'set' && (!m.stab || !m.striker))
+        ctx.addIssue({ code: 'custom', path: ['messungen'], message: 'a set needs "stab" and "striker"' });
+    }),
 });
 
 export const collections = { blog, 'blog-en': blogEn, produkte };

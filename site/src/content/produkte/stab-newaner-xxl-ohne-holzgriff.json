@@ -1,0 +1,33 @@
+{
+  "name": "Newaner XXL (ohne Holzgriff)",
+  "name_en": "Newaner XXL (without wooden handle)",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21"
+    },
+    "bauart": "blanker-stab",
+    "gesamtlaenge_cm": 12.7,
+    "nutzbare_stablaenge_cm": 7.7,
+    "nutzbare_grifflaenge_cm": 5,
+    "paracord_min_cm": 6,
+    "paracord_max_cm": 7,
+    "griffstrecke_min_cm": 11,
+    "griffstrecke_max_cm": 12,
+    "rundungsrest_cm": 0,
+    "durchmesser_mm": 12.53,
+    "durchmesser_herkunft": "foto",
+    "loch_mm": 3.84,
+    "loch_herkunft": "foto",
+    "volumen_cm3": 15.66,
+    "notiz": "Paracordverlängerung als Bereich 6 bis 7 cm. Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.",
+    "notiz_en": "Paracord extension as a range of 6 to 7 cm. Volume calculated from the measured overall length and the measured diameter.",
+    "herkunft_intern": {
+      "laengen": "Foto IMG_0824",
+      "durchmesser": "eigene Messung, Foto IMG_0824",
+      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+    }
+  }
+}
