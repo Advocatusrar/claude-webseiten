@@ -8,7 +8,7 @@
 # [Vorname Nachname] or example.org a build error, so an incomplete Impressum never ships,
 # and requires GIT_COMMIT (the image then serves it as /version.txt).
 
-FROM node:26.13-alpine AS build
+FROM node:26.14-alpine AS build
 WORKDIR /app
 # No Git hooks inside the image.
 ENV LEFTHOOK=0
