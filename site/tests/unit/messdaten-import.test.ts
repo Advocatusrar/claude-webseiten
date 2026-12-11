@@ -15,7 +15,10 @@
 // sheet "Legende", adds the rods Ödland XXL 20 cm and Silent Bushcraft XXXL, whose notes in the file end with a sentence
 // on the volume basis (the note keeps the rest, the sentence goes to herkunft_intern: the volume is not shown, its basis
 // is mixed; the photo named as the source of their lengths stays internal with the operator's confirmation that the
-// lengths were measured), and the rod Bushmen Hardy XL, measured with callipers, whose dates carry no volume.
+// lengths were measured), and the rod Bushmen Hardy XL, measured with callipers, whose dates carry no volume. It also
+// adds the strikers Sharpal 129N and Exotac polySTRIKER XL and the set Silent Bushcraft XXXL + Sharpal 129N with the
+// notes of the file: the material of the Sharpal goes to `herstellerangaben` with its source, the Exotac's "Hartmetall"
+// (no source) is dropped, and "Referenz-Striker" becomes "Ersatz-Striker" (operator's decisions of 11 December 2026).
 //
 // The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the valid workbooks, one
 // refusal and the empty cell are real .xlsx files and the script runs as the operator runs it (python3 -I
@@ -290,6 +293,31 @@ function mitZelle(blatt: string, spalte: string, wert: string | number | null): 
  * sentence on the volume basis and one rod whose diameter is measured with callipers.
  */
 const ZWEI_STAEBE: Mappe = structuredClone(GUELTIG);
+ZWEI_STAEBE.Striker.push(
+  [
+    'Sharpal 129N',
+    9,
+    2,
+    11,
+    2,
+    2,
+    4.84,
+    'Referenz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Wolframkarbid, sehr stabile und harte Kanten.',
+  ],
+  ['Exotac polySTRIKER XL', 5, 5.5, 10.5, 4, 0.8, 7.3, 'Hartmetall, rastet im Griff ein.'],
+);
+ZWEI_STAEBE['Übersicht'].push([
+  'Silent Bushcraft XXXL + Sharpal 129N',
+  null,
+  2,
+  0,
+  null,
+  23.3,
+  null,
+  25.3,
+  'keine Schnur',
+  'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Referenz-Striker.',
+]);
 ZWEI_STAEBE.Legende[1][1] =
   'Längen 21.11.2026, Durchmesser 10.11.2026, Griffe 22.11.2026, Kanten 29.09.2026, Lochdurchmesser: Foto';
 ZWEI_STAEBE['Stäbe'].push(
@@ -350,6 +378,63 @@ ZWEI_STAEBE['Stäbe'].push(
 );
 /** What the script writes for the three rods (the values of src/content/produkte/stab-bushmen-…, stab-oedland-… and stab-silent-…). */
 const ERWARTET_ZWEI = {
+  'striker-sharpal-129n.json': {
+    name: 'Sharpal 129N',
+    kategorie: 'striker',
+    // The material of the note, as manufacturer data with its source.
+    herstellerangaben: {
+      material: 'Wolframkarbid',
+      material_en: 'tungsten carbide',
+      quelle_url: 'https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool',
+    },
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22', kanten: '2026-09-29' },
+      nutzbarer_griff_cm: 9,
+      paracord_cm: 2,
+      griff_gesamt_cm: 11,
+      scharfe_kanten: 2,
+      kantenlaenge_cm: 2,
+      loch_mm: 4.84,
+      loch_herkunft: 'foto',
+      notiz: 'Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten.',
+      notiz_en:
+        'Stand-in striker for the Silent Bushcraft XXXL, which comes without a striker. Very stable and hard edges.',
+    },
+  },
+  'striker-exotac-polystriker-xl.json': {
+    name: 'Exotac polySTRIKER XL',
+    kategorie: 'striker',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22', kanten: '2026-09-29' },
+      nutzbarer_griff_cm: 5,
+      paracord_cm: 5.5,
+      griff_gesamt_cm: 10.5,
+      scharfe_kanten: 4,
+      kantenlaenge_cm: 0.8,
+      loch_mm: 7.3,
+      loch_herkunft: 'foto',
+      notiz: 'Rastet im Griff ein.',
+      notiz_en: 'Clicks into the handle.',
+    },
+  },
+  'set-silent-bushcraft-xxxl-sharpal-129n.json': {
+    name: 'Silent Bushcraft XXXL + Sharpal 129N',
+    kategorie: 'set',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22' },
+      stab: 'stab-silent-bushcraft-xxxl',
+      striker: 'striker-sharpal-129n',
+      schnurmessung: 'keine-schnur',
+      mindestschnur_cm: 25.3,
+      notiz: 'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Ersatz-Striker.',
+      notiz_en: 'No hole for paracord, so no tether. The Sharpal 129N is the stand-in striker.',
+    },
+  },
   'stab-bushmen-hardy-xl.json': {
     name: 'Bushmen Hardy XL',
     kategorie: 'feuerstahl',
@@ -656,7 +741,7 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
 
   it('runs without the date of the volume in the "Legende" and writes no such date', () => {
     const lauf = laeufe.get('zwei')!;
-    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '4 rods, 1 strikers, 1 sets');
+    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '4 rods, 3 strikers, 2 sets');
     // Control: the workbook names no volume date; the rod measured with callipers has the date of its diameter.
     expect(ZWEI_STAEBE.Legende[1][1]).not.toMatch(/Volumen|13\.11\.2026/);
     const bushmen = JSON.parse(readFileSync(join(lauf.aus, 'stab-bushmen-hardy-xl.json'), 'utf8')).messungen;
@@ -665,7 +750,7 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
 
   it('keeps a note without its sentence on the volume basis, which goes to herkunft_intern with the length source', () => {
     const lauf = laeufe.get('zwei')!;
-    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '4 rods, 1 strikers, 1 sets');
+    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '4 rods, 3 strikers, 2 sets');
     // Spelled out beside the whole files: no note keeps a word of the volume, the basis of each stays internal.
     for (const datei of [
       'stab-oedland-xxl-20-cm.json',
@@ -676,6 +761,24 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
       expect([m.notiz ?? '', m.notiz_en ?? ''].join(' '), `${datei}: note`).not.toMatch(/Volum|cm³/i);
       expect(m.herkunft_intern.volumen, `${datei}: volume basis`).toMatch(/^Volumen aus /);
       expect(m.herkunft_intern.laengen, `${datei}: length source`).toContain('vom Betreiber am 11.12.2026 bestätigt');
+    }
+  });
+
+  it('moves the material of the Sharpal to its manufacturer data with the source, drops the Exotac material, calls the Sharpal a stand-in striker', () => {
+    const lauf = laeufe.get('zwei')!;
+    expect(lauf.status, lauf.stderr).toBe(0);
+    const lies = (datei: string) => JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
+    const sharpal = lies('striker-sharpal-129n.json');
+    expect(sharpal.herstellerangaben).toEqual(ERWARTET_ZWEI['striker-sharpal-129n.json'].herstellerangaben);
+    const exotac = lies('striker-exotac-polystriker-xl.json');
+    expect(exotac.herstellerangaben).toEqual({});
+    // Only the Sharpal gets manufacturer data; no note keeps a material or the reference striker.
+    for (const datei of lauf.dateien) {
+      const p = lies(datei);
+      if (datei !== 'striker-sharpal-129n.json') expect(p.herstellerangaben, datei).toEqual({});
+      const notizen = `${p.messungen.notiz ?? ''} ${p.messungen.notiz_en ?? ''}`;
+      expect(notizen, datei).not.toMatch(/Hartmetall|carbide|Karbid|Wolfram|tungsten/i);
+      expect(notizen, datei).not.toMatch(/Referenz-?Striker|reference striker/i);
     }
   });
 

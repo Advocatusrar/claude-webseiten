@@ -24,7 +24,9 @@
 //   their own (div, not aside); the sentences on the dates of the data under the tables, with changed data too (one rod,
 //   a missing date, nothing to say); the status box says these are measurements, not tests; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
 //   no schema.org Product or Review for them, also beside a product with a test of its own; no internal provenance and
-//   no retailer value on the pages or in llms.txt.
+//   no retailer value on the pages or in llms.txt; one manufacturer value only, the material of the Sharpal 129N edges,
+//   as a sentence of its own with a link to its source in the note of its row (a material without English text or
+//   without source stops the build), no material for the Exotac, no "Referenz-Striker" / "reference striker".
 //
 // The checklist is written from docs/spec-daten.md and the product files as committed on 11 December 2026; a new import
 // with other values has to update it. The delivered site (all pages, Markdown versions, llms.txt) and the stacked
@@ -300,7 +302,8 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       kanten: p('4'),
       kantenlaenge: p('0,8', '0.8'),
       loch: p('7,3', '7.3'),
-      hinweis: p('Hartmetall, rastet im Griff ein.', 'Cemented carbide, clicks into the handle.'),
+      // "Hartmetall" was a manufacturer value without a source: gone (operator's decision of 11 December 2026).
+      hinweis: p('Rastet im Griff ein.', 'Clicks into the handle.'),
     },
     'striker-sharpal-129n': {
       name: p('Sharpal 129N'),
@@ -369,8 +372,8 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       mindest: p('25,3', '25.3'),
       messung: p('keine Schnur', 'no cord'),
       hinweis: p(
-        'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Referenz-Striker.',
-        'No hole for paracord, so no tether. The Sharpal 129N is the reference striker.',
+        'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Ersatz-Striker.',
+        'No hole for paracord, so no tether. The Sharpal 129N is the stand-in striker.',
       ),
     },
     'set-ours-furtif-xl-wildo-striker': {
@@ -489,6 +492,21 @@ const INTERN = [
   /handschriftlich|handwritten/i,
 ];
 const HAENDLER = [/8[,.]6\s*mm/, /Händler nennt/, /\bretailer (?:states|gives|names|says)/i];
+
+/** The source of the one manufacturer value on the pages: the material of the Sharpal 129N edges. */
+const SHARPAL_QUELLE = 'https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool';
+/** The note cell of the Sharpal 129N, as delivered: the operator's note, then the manufacturer sentence with its link. */
+const SHARPAL_HINWEIS = {
+  de: `Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten. Kanten laut Hersteller aus Wolframkarbid (<a href="${SHARPAL_QUELLE}">Quelle</a>).`,
+  en: `Stand-in striker for the Silent Bushcraft XXXL, which comes without a striker. Very stable and hard edges. Edges made of tungsten carbide according to the manufacturer (<a href="${SHARPAL_QUELLE}">source</a>).`,
+};
+/** The manufacturer sentence alone: the only place where the tables may say "Hersteller" / "manufacturer". */
+const HERSTELLER_SATZ = {
+  de: `Kanten laut Hersteller aus Wolframkarbid (<a href="${SHARPAL_QUELLE}">Quelle</a>).`,
+  en: `Edges made of tungsten carbide according to the manufacturer (<a href="${SHARPAL_QUELLE}">source</a>).`,
+};
+/** Materials that stood in notes of the file without a source (Exotac "Hartmetall") or moved to the manufacturer data. */
+const MATERIAL = /Hartmetall|carbide|Karbid|Wolfram|tungsten/i;
 
 // --- Reading HTML ----------------------------------------------------------------------------------------------------
 
@@ -706,6 +724,33 @@ describe('product files with measurements', () => {
     const dateien = git.stdout.split('\0').filter(Boolean);
     expect(dateien.length, 'tracked files').toBeGreaterThan(100);
     expect(dateien.filter((d) => /\.(?:xlsx|xlsm|xls|ods)$/i.test(d) || /Feuerstahl_Messungen/i.test(d))).toEqual([]);
+  });
+
+  it('hold one manufacturer value: the material of the Sharpal 129N with its English text and source; none for the Exotac', () => {
+    expect(roh('striker-sharpal-129n.json').herstellerangaben).toEqual({
+      material: 'Wolframkarbid',
+      material_en: 'tungsten carbide',
+      quelle_url: SHARPAL_QUELLE,
+    });
+    expect(new URL(SHARPAL_QUELLE)).toMatchObject({ protocol: 'https:', hostname: 'sharpal.com' });
+    // Every other product with measurements: no manufacturer data at all.
+    const mitAngaben = DATEIEN.filter((d) => roh(d).messungen)
+      .filter((d) => Object.keys(roh(d).herstellerangaben as object).length > 0)
+      .sort();
+    expect(mitAngaben).toEqual(['striker-sharpal-129n.json']);
+    // The Exotac files say nothing of a material, not even in a note.
+    for (const d of [
+      'stab-exotac-polystriker-xl.json',
+      'striker-exotac-polystriker-xl.json',
+      'set-exotac-polystriker-xl.json',
+    ])
+      expect(readFileSync(new URL(d, PRODUKTE_ORDNER), 'utf8'), d).not.toMatch(MATERIAL);
+    // No note of a product with measurements names a material or the reference striker.
+    for (const d of DATEIEN.filter((x) => roh(x).messungen)) {
+      const m = roh(d).messungen as Record<string, string>;
+      expect(`${m.notiz ?? ''} ${m.notiz_en ?? ''}`, d).not.toMatch(MATERIAL);
+      expect(`${m.notiz ?? ''} ${m.notiz_en ?? ''}`, d).not.toMatch(/Referenz-?Striker|reference striker/i);
+    }
   });
 
   it('carry no date of the volume, and the schema keeps none: the volume is not shown, its date not used', () => {
@@ -1159,7 +1204,44 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     for (const muster of [...INTERN, ...HAENDLER]) expect(html, `${muster}`).not.toMatch(muster);
     // The operator's first name stood in a note of the file ("Von Andreas verlängerte Schnur"); the page says "mir".
     expect(text(messteil(html))).not.toMatch(/Andreas/);
-    expect(text(messteil(html)).match(/Händler|retailer|Hersteller|manufacturer/i), 'retailer or maker').toBeNull();
+    // One manufacturer value is allowed: the sentence on the Sharpal edges with its link, exactly once. Nothing else
+    // in the tables names a retailer or a maker.
+    const teil = messteil(html);
+    expect(teil.split(HERSTELLER_SATZ[sprache]).length - 1, 'the manufacturer sentence').toBe(1);
+    expect(
+      text(teil.replace(HERSTELLER_SATZ[sprache], ' ')).match(/Händler|retailer|Hersteller|manufacturer/i),
+      'retailer or maker besides it',
+    ).toBeNull();
+  });
+
+  it('shows the material of the Sharpal edges as manufacturer data with its source; no material for the Exotac; no reference striker', async () => {
+    const html = await rendern(sprache);
+    const teil = messteil(html);
+    const striker = tabelle(teil, fall.tabellen.striker);
+    const hinweis = SPALTEN.striker.findIndex((s) => s.key === 'hinweis');
+    const zeile = (id: string) => striker.rumpf.find((r) => r.attr.id === id)!;
+    // The note cell of the Sharpal: the operator's note, then the manufacturer sentence with its one link.
+    const sharpal = zeile('striker-sharpal-129n').zellen[hinweis];
+    expect(sharpal.html.trim()).toBe(SHARPAL_HINWEIS[sprache]);
+    expect(tags(sharpal.html, 'a').map((a) => a.href)).toEqual([SHARPAL_QUELLE]);
+    // The source is the one of the product file.
+    expect((roh('striker-sharpal-129n.json').herstellerangaben as Record<string, string>).quelle_url).toBe(
+      SHARPAL_QUELLE,
+    );
+    // No material in any Exotac row, nor anywhere else in the tables but the Sharpal sentence.
+    for (const [t, id] of [
+      ['staebe', 'stab-exotac-polystriker-xl'],
+      ['striker', 'striker-exotac-polystriker-xl'],
+      ['sets', 'set-exotac-polystriker-xl'],
+    ] as const) {
+      const r = tabelle(teil, fall.tabellen[t]).rumpf.find((x) => x.attr.id === id)!;
+      expect(r.zellen.map((z) => z.text).join(' | '), id).not.toMatch(/Material|Hartmetall|carbide|Karbid/i);
+    }
+    expect(text(teil.replace(HERSTELLER_SATZ[sprache], ' ')).match(MATERIAL), 'material in the tables').toBeNull();
+    expect(text(html).match(/Hartmetall|cemented carbide/i), 'page').toBeNull();
+    // The Sharpal is only a stand-in striker for the Silent Bushcraft, not the reference striker of the test method.
+    expect(text(teil).match(/Referenz-?Striker|reference striker/i), 'reference striker in the tables').toBeNull();
+    expect(text(teil)).toContain(sprache === 'de' ? 'Ersatz-Striker' : 'stand-in striker');
   });
 
   it('beside a product with a test of its own: Product only for that one, the measurements stay measurements', async () => {
@@ -1348,5 +1430,49 @@ describe('test method texts', () => {
   it('name no handwritten list either', () => {
     for (const datei of ['../../src/texte/testmethodik.md', '../../src/texte/en/testmethodik.md'])
       expect(readFileSync(new URL(datei, import.meta.url), 'utf8'), datei).not.toMatch(/handschriftlich|handwritten/i);
+  });
+});
+
+describe('a manufacturer material in the tables needs its English text and its source', () => {
+  /** The products with the manufacturer data of one product changed. */
+  const mitAngaben = (id: string, angaben: Record<string, string>) => {
+    const liste = produkteAusDateien();
+    (liste.find((x) => x.id === id)!.data as { herstellerangaben: object }).herstellerangaben = angaben;
+    return liste;
+  };
+  const komponente = (liste: Produkt[], sprache: Sprache) =>
+    container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
+
+  it('stops the English page and table without the English text', async () => {
+    const liste = mitAngaben('striker-sharpal-129n', { material: 'Wolframkarbid', quelle_url: SHARPAL_QUELLE });
+    await expect(komponente(liste, 'en')).rejects.toThrow(
+      /striker-sharpal-129n: manufacturer material needs its English text and a source/,
+    );
+    stand.produkte = liste;
+    await expect(rendern('en')).rejects.toThrow(/striker-sharpal-129n: material and material_en must both be present/);
+  });
+
+  it('stops both tables without a source', async () => {
+    const liste = mitAngaben('striker-sharpal-129n', { material: 'Wolframkarbid', material_en: 'tungsten carbide' });
+    for (const sprache of SPRACHEN)
+      await expect(komponente(liste, sprache), sprache).rejects.toThrow(
+        /striker-sharpal-129n: manufacturer material needs its English text and a source/,
+      );
+  });
+
+  it('shows a material with both texts and source as the manufacturer sentence with its link (control)', async () => {
+    const quelle = 'https://example.org/exotac';
+    const liste = mitAngaben('striker-exotac-polystriker-xl', {
+      material: 'Hartmetall',
+      material_en: 'cemented carbide',
+      quelle_url: quelle,
+    });
+    const html = await komponente(liste, 'de');
+    const zeile = tabelle(html, FALL.de.tabellen.striker).rumpf.find(
+      (r) => r.attr.id === 'striker-exotac-polystriker-xl',
+    )!;
+    expect(zeile.zellen.at(-1)!.html.trim()).toBe(
+      `Rastet im Griff ein. Kanten laut Hersteller aus Hartmetall (<a href="${quelle}">Quelle</a>).`,
+    );
   });
 });
