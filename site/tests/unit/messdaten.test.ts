@@ -2277,8 +2277,13 @@ describe.each(SPRACHEN)('terms, hint box and notes of the table (%s)', (sprache)
 //   accessible names): tests/e2e/messdaten.spec.ts.
 // - Old anchors: every id of the comparison pages on main at c1b0ad1 (the last build with the tables of rods, strikers
 //   and sets) is on the page exactly once, and no id is there twice. The ids of the two tables that are gone are empty
-//   spans in the section of the table, before its heading; each rod and striker id an empty span in the row header of
-//   a set that has that rod or striker. The ids of the captions of those two tables are missing (finding, it.fails).
+//   spans in the section of the table, before its heading, and so are the ids of their captions; each rod and striker
+//   id an empty span in the row header of one set that has that rod or striker, its own set (Messdaten.astro, heimat):
+//   first the set whose id is the product id with "set-" instead of "stab-" / "striker-", then the first set in the
+//   order of the table whose rod and striker have the same name, else the first set in the order of the table. Pinned
+//   for every rod and striker of the real data (the Wildo striker on the Wildo set, not on the Ours Furtif set before
+//   it; the Bushmen rod on "ab Werk"; the Sharpal on the Silent Bushcraft set) and with added sets that tell the three
+//   steps apart, the order of the table (by name) apart from the order of the ids.
 // - headers: the details cell of each set names the row header of its own set row, an existing th of the table.
 // - Headings: one h1, then no level skipped; in the part of the table the h3 of the table, the three block titles of
 //   every set and "Begriffe erklärt" as h4, the latter in the summary of its details element.
@@ -2428,7 +2433,8 @@ describe.each(SPRACHEN)('marks "aus Foto" and "Annahme" in the rows of the sets 
 /**
  * The ids of the comparison pages on main at c1b0ad1 (its build of 11 December 2026), the last with the tables of rods,
  * strikers and sets: page, sections, the three tables and the rows of 12 rods, 11 strikers and 13 sets (the ids of
- * IDS, the same then). Links and bookmarks may point at any of them. Without the ids of the two captions (below).
+ * IDS, the same then). Links and bookmarks may point at any of them. The ids of the two captions of the tables that are
+ * gone: ALTE_CAPTIONS.
  */
 const ALTE_IDS: Record<Sprache, string[]> = {
   de: [
@@ -2475,6 +2481,41 @@ const ALTE_CAPTIONS: Record<Sprache, string[]> = {
   de: ['staebe-caption', 'striker-caption'],
   en: ['rods-caption', 'strikers-caption'],
 };
+/**
+ * The set whose row header carries the old row id of each rod and striker of the real data: its own set. The Bushmen
+ * rod and striker are in two sets (both the original pair): "ab Werk", first in the table; the Wildo striker is in the
+ * Wildo set and the Ours Furtif set (first in the table): the Wildo set, whose id matches.
+ */
+const HEIMAT: Record<string, string> = {
+  'stab-bushmen-hardy-xl': 'set-bushmen-hardy-xl-ab-werk',
+  'stab-ember-rock-xxl': 'set-ember-rock-xxl',
+  'stab-exotac-polystriker-xl': 'set-exotac-polystriker-xl',
+  'stab-forest-fundamentals-beast-8-zoll': 'set-forest-fundamentals-beast-8-zoll',
+  'stab-lebe-die-wildnis-xxl': 'set-lebe-die-wildnis-xxl',
+  'stab-light-my-fire-army': 'set-light-my-fire-army',
+  'stab-newaner-xxl-ohne-holzgriff': 'set-newaner-xxl',
+  'stab-oedland-xxl-20-cm': 'set-oedland-xxl-20-cm',
+  'stab-ours-furtif-xl': 'set-ours-furtif-xl-wildo-striker',
+  'stab-outdoor-ninja-the-legend-xxxl': 'set-outdoor-ninja-the-legend-xxxl',
+  'stab-silent-bushcraft-xxxl': 'set-silent-bushcraft-xxxl-sharpal-129n',
+  'stab-wildo-fire-flash-pro-large': 'set-wildo-fire-flash-pro-large',
+  'striker-bushmen-hardy-xl': 'set-bushmen-hardy-xl-ab-werk',
+  'striker-ember-rock-xxl': 'set-ember-rock-xxl',
+  'striker-exotac-polystriker-xl': 'set-exotac-polystriker-xl',
+  'striker-forest-fundamentals-beast-8-zoll': 'set-forest-fundamentals-beast-8-zoll',
+  'striker-lebe-die-wildnis-xxl': 'set-lebe-die-wildnis-xxl',
+  'striker-light-my-fire-army': 'set-light-my-fire-army',
+  'striker-newaner-xxl': 'set-newaner-xxl',
+  'striker-oedland-xxl-20-cm': 'set-oedland-xxl-20-cm',
+  'striker-outdoor-ninja-the-legend-xxxl': 'set-outdoor-ninja-the-legend-xxxl',
+  'striker-sharpal-129n': 'set-silent-bushcraft-xxxl-sharpal-129n',
+  'striker-wildo-fire-flash-pro-large': 'set-wildo-fire-flash-pro-large',
+};
+/** The set rows whose row header carries the empty anchor with an id. */
+const ankerIn = (html: string, id: string) =>
+  satzzeilen(html)
+    .paare.filter((x) => x.zeile.zellen[0].tag === 'th' && x.zeile.zellen[0].html.includes(`<span id="${id}"></span>`))
+    .map((x) => x.zeile.attr.id);
 /** Every id of a page in order, scripts left out. */
 const alleIds = (html: string) =>
   [...html.replace(/<script\b[\s\S]*?<\/script>/g, '').matchAll(/<[a-z][a-z0-9-]*\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)]
@@ -2522,12 +2563,30 @@ describe.each(SPRACHEN)('old anchors, headers and headings of the comparison pag
       }
   });
 
-  // Finding of 11 December 2026: the captions of the tables of rods and strikers had ids on main at c1b0ad1, which the
-  // page no longer has (2ab691a). An expected failure until they are back or it is decided that they need not be: then
-  // turn it into it() or remove it.
-  it.fails('KNOWN GAP: keeps the ids of the captions of the old tables of rods and strikers', async () => {
-    const ids = alleIds(await rendern(sprache));
-    expect(ALTE_CAPTIONS[sprache].filter((id) => ids.filter((x) => x === id).length !== 1)).toEqual([]);
+  it('keeps the ids of the captions of the old tables of rods and strikers once, as empty spans before the table heading', async () => {
+    const html = await rendern(sprache);
+    const ids = alleIds(html);
+    expect(
+      ALTE_CAPTIONS[sprache].map((id) => [id, ids.filter((x) => x === id).length]),
+      'caption ids and how often',
+    ).toEqual(ALTE_CAPTIONS[sprache].map((id) => [id, 1]));
+    const abschnitt = element(messteil(html), /<section\b[^>]*aria-labelledby="sets"[^>]*>/);
+    for (const id of ALTE_CAPTIONS[sprache]) {
+      const stelle = abschnitt.indexOf(`<span id="${id}"></span>`);
+      expect(stelle, `${id}: empty span in the section of the table`).toBeGreaterThan(-1);
+      expect(stelle, `${id}: before the heading`).toBeLessThan(abschnitt.indexOf('<h3 id="sets">'));
+    }
+  });
+
+  it('puts the old row id of every rod and striker on its own set: Wildo striker on the Wildo set, Bushmen rod on "ab Werk", Sharpal on Silent Bushcraft', async () => {
+    const teil = messteil(await rendern(sprache));
+    expect(Object.keys(HEIMAT).sort(), 'every rod and striker (control)').toEqual([...IDS.staebe, ...IDS.striker]);
+    expect(Object.fromEntries(Object.keys(HEIMAT).map((id) => [id, ankerIn(teil, id).join(' ')]))).toEqual(HEIMAT);
+    // Control: the Ours Furtif set (with the Wildo striker) comes before the Wildo set, "ab Werk" before "optimiert".
+    const reihe = satzzeilen(teil).paare.map((x) => x.zeile.attr.id);
+    const vor = (a: string, b: string) => reihe.indexOf(a) < reihe.indexOf(b);
+    expect(vor('set-ours-furtif-xl-wildo-striker', 'set-wildo-fire-flash-pro-large'), 'Ours Furtif first').toBe(true);
+    expect(vor('set-bushmen-hardy-xl-ab-werk', 'set-bushmen-hardy-xl-optimiert'), '"ab Werk" first').toBe(true);
   });
 
   it('names in the headers of each details cell the row header of its own set, an existing th of the table', async () => {
@@ -2587,6 +2646,78 @@ describe.each(SPRACHEN)('old anchors, headers and headings of the comparison pag
     const summary = element(element(teil, /<details\b[^>]*\bmess-begriffe\b[^>]*>/), /<summary\b[^>]*>/);
     expect(summary).toBe(`<summary><h4 class="aufklapp-titel">${begriffe}</h4></summary>`);
     expect(teil, 'a block title as a paragraph').not.toMatch(/<p\b[^>]*mess-titel/);
+  });
+});
+
+describe.each(SPRACHEN)('the old row id of a rod or striker of several sets, with added sets (%s)', (sprache) => {
+  /** An added set with its id, name, rod and striker (the measurements of the synthetic set). */
+  const zusatz = (id: string, name: string, stab: string, striker: string): [string, unknown] => [
+    id,
+    { ...mit(SET, { stab, striker }), name },
+  ];
+  const FAELLE: { fall: string; sets: [string, unknown][]; soll: Record<string, string> }[] = [
+    {
+      fall: 'the set whose id matches before an original pair first in the table',
+      // "AAA Wildo-Paar" is first in the table and has the Wildo rod and striker, a pair by name.
+      sets: [
+        zusatz(
+          'set-aaa-wildo-paar',
+          'AAA Wildo-Paar',
+          'stab-wildo-fire-flash-pro-large',
+          'striker-wildo-fire-flash-pro-large',
+        ),
+      ],
+      soll: {
+        'stab-wildo-fire-flash-pro-large': 'set-wildo-fire-flash-pro-large',
+        'striker-wildo-fire-flash-pro-large': 'set-wildo-fire-flash-pro-large',
+      },
+    },
+    {
+      fall: 'the first original pair before the first set in the table',
+      // "AAA Leihgabe" is first in the table and borrows the Bushmen rod; its striker is the Light My Fire one.
+      sets: [zusatz('set-aaa-leihgabe', 'AAA Leihgabe', 'stab-bushmen-hardy-xl', 'striker-light-my-fire-army')],
+      soll: {
+        'stab-bushmen-hardy-xl': 'set-bushmen-hardy-xl-ab-werk',
+        'striker-light-my-fire-army': 'set-light-my-fire-army',
+      },
+    },
+    {
+      fall: 'neither: the first set in the order of the table (by name), not of the ids',
+      // Newaner rod and Sharpal striker: no set id matches, no set has them as a pair. The added set is first in the
+      // table by its name and last by its id.
+      sets: [zusatz('set-zzz-fremd', 'AAA Fremd', 'stab-newaner-xxl-ohne-holzgriff', 'striker-sharpal-129n')],
+      soll: {
+        'stab-newaner-xxl-ohne-holzgriff': 'set-zzz-fremd',
+        'striker-sharpal-129n': 'set-zzz-fremd',
+      },
+    },
+    {
+      fall: 'neither, the added set last in the table and first by its id',
+      sets: [zusatz('set-aaa-fremd', 'ZZZ Fremd', 'stab-newaner-xxl-ohne-holzgriff', 'striker-sharpal-129n')],
+      soll: {
+        'stab-newaner-xxl-ohne-holzgriff': 'set-newaner-xxl',
+        'striker-sharpal-129n': 'set-silent-bushcraft-xxxl-sharpal-129n',
+      },
+    },
+  ];
+
+  it.each(FAELLE)('$fall', async ({ sets, soll }) => {
+    const liste = [...produkteAusDateien(), ...eintraege(sets)];
+    const html = await container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
+    expect(Object.fromEntries(Object.keys(soll).map((id) => [id, ankerIn(html, id).join(' ')]))).toEqual(soll);
+    // Every other rod and striker where it was, every id once.
+    const sonst = Object.keys(HEIMAT).filter((id) => !(id in soll));
+    expect(Object.fromEntries(sonst.map((id) => [id, ankerIn(html, id).join(' ')]))).toEqual(
+      Object.fromEntries(sonst.map((id) => [id, HEIMAT[id]])),
+    );
+    const ids = alleIds(html);
+    expect([...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))], 'ids twice').toEqual([]);
+    // Control: the added set is in the table, where its name puts it.
+    const reihe = satzzeilen(html).paare.map((x) => x.zeile.attr.id);
+    const [id, eintrag] = sets[0];
+    expect(reihe.indexOf(id), 'place of the added set').toBe(
+      (eintrag as { name: string }).name.startsWith('AAA') ? 0 : reihe.length - 1,
+    );
   });
 });
 
