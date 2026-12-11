@@ -27,14 +27,24 @@ const imSet = new Set(sets.flatMap((s) => [s.stab.id, s.striker.id]));
 for (const z of [...staebe, ...striker])
   if (!imSet.has(z.id)) throw new Error(`Product ${z.id}: rod or striker with measurements that is in no set`);
 
-// The first set that uses a rod or a striker carries its old row id (empty anchor), so that links to the rows of the
-// former tables of rods and strikers still land on the table; a rod shared by two sets has its id only once.
-const ersterStab = new Map<string, string>();
-const ersterStriker = new Map<string, string>();
-for (const s of sets) {
-  if (!ersterStab.has(s.stab.id)) ersterStab.set(s.stab.id, s.id);
-  if (!ersterStriker.has(s.striker.id)) ersterStriker.set(s.striker.id, s.id);
-}
+// A rod or striker that was a row of its own in the former tables keeps its row id as an empty anchor on one set, so
+// that old links and bookmarks still land on the table; a product shared by several sets has its id only once, on the
+// set it belongs to by origin. Rule (from the data, no names): among the sets that use the product, first the set whose
+// id is the product id with "stab-" / "striker-" replaced by "set-" (a rod or striker that is the set's own, such as
+// "striker-wildo-fire-flash-pro-large" and "set-wildo-fire-flash-pro-large"), then the first set whose rod and striker
+// carry the same name (both "…-bushmen-hardy-xl": the original pair, not a rod or striker lent to another set), and
+// last the first set in the order of the table.
+const heimat = (art: 'stab' | 'striker', produktId: string) => {
+  const rest = (id: string) => id.replace(/^(?:stab|striker)-/, '');
+  const nutzen = sets.filter((s) => s[art].id === produktId);
+  return (
+    nutzen.find((s) => s.id === `set-${rest(produktId)}`) ??
+    nutzen.find((s) => rest(s.stab.id) === rest(s.striker.id)) ??
+    nutzen[0]
+  )?.id;
+};
+const ersterStab = new Map(sets.map((s) => [s.stab.id, heimat('stab', s.stab.id)]));
+const ersterStriker = new Map(sets.map((s) => [s.striker.id, heimat('striker', s.striker.id)]));
 
 const T = de
   ? {
@@ -363,7 +373,10 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
 
     <section class="messgruppe" aria-labelledby={T.id}>
       {T.alteIds.map((alt) => (
-        <span id={alt} />
+        <>
+          <span id={alt} />
+          <span id={`${alt}-caption`} />
+        </>
       ))}
       <h3 id={T.id}>
         {T.titel} ({sets.length})
