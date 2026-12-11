@@ -1,0 +1,31 @@
+{
+  "name": "Exotac polySTRIKER XL",
+  "kategorie": "feuerstahl",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "laengen": "2026-11-21",
+      "durchmesser": "2026-11-10"
+    },
+    "bauart": "separater-griff",
+    "gesamtlaenge_cm": 13.5,
+    "nutzbare_stablaenge_cm": 5,
+    "nutzbare_grifflaenge_cm": 8.5,
+    "paracord_min_cm": 3,
+    "paracord_max_cm": 3,
+    "griffstrecke_min_cm": 11.5,
+    "griffstrecke_max_cm": 11.5,
+    "rundungsrest_cm": 0,
+    "durchmesser_mm": 7.97,
+    "durchmesser_herkunft": "eigene-messung",
+    "loch_mm": 7.3,
+    "loch_herkunft": "foto",
+    "volumen_cm3": 2.49,
+    "herkunft_intern": {
+      "laengen": "Datenbasis, Beobachtungen",
+      "durchmesser": "eigene Messung",
+      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+    }
+  }
+}

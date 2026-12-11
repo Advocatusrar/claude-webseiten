@@ -47,10 +47,16 @@ export const GET: APIRoute = async () => {
 
   z.push('## Seiten', '');
   z.push(`- [Start](${absoluteUrl(pfade.start)}): Startseite mit Einstiegen nach Zielgruppe und Themen`);
+  const gemessen = produkte.filter((p) => p.data.messungen);
+  const anzahl = (kategorie: string) => gemessen.filter((p) => p.data.kategorie === kategorie).length;
   z.push(
     produkte.length === 0
       ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode und Stand der Tests; noch keine Produkte erfasst`
-      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode, Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests`,
+      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode, Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests${
+          gemessen.length > 0
+            ? `; Tabellen mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets (Zündtests noch nicht veröffentlicht; Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
+            : ''
+        }`,
   );
   z.push(
     `- [So teste ich](${absoluteUrl(pfade.testmethode)}): die ganze Testmethode mit Messgrößen, Bedingungen, Ablauf, Bewertungsstufen und Grenzen des Verfahrens`,

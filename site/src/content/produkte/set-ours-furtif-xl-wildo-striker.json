@@ -1,0 +1,21 @@
+{
+  "name": "Ours Furtif XL + Wildo-Striker",
+  "name_en": "Ours Furtif XL + Wildo striker",
+  "kategorie": "set",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22"
+    },
+    "stab": "stab-ours-furtif-xl",
+    "striker": "striker-wildo-fire-flash-pro-large",
+    "schnur_cm": 46,
+    "schnurmessung": "extra-test",
+    "freie_laenge_cm": 36,
+    "puffer_cm": 19.5,
+    "mindestschnur_cm": 26.5,
+    "notiz": "Schnur in einem extra Test definiert. Der Striker ist der Wildo-Striker; die Striker-Verlängerung ist eine Annahme.",
+    "notiz_en": "Cord length determined in a separate trial. The striker is the Wildo striker; the striker extension is an assumption."
+  }
+}

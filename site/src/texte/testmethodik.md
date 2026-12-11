@@ -1,6 +1,6 @@
 ## Was ich teste
 
-Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst, nach dem Protokoll auf dieser Seite. Solange ich ein Produkt nicht getestet habe, steht in der Produkttabelle im [Vergleichstest](../vergleichstest/) „Noch nicht getestet“.
+Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst, nach dem Protokoll auf dieser Seite. Solange ich ein Produkt nicht getestet habe, zeigt der [Vergleichstest](../vergleichstest/) höchstens meine Maße dazu oder „Noch nicht getestet“.
 
 - **Feuerstahl:** der Stab mit Griff. Ich messe Maße, Gewicht und Abtrag und mache die Zündtests mit meinem Referenz-Striker.
 - **Striker:** Ich messe Maße und Gewicht und mache die Zündtests an meinem Referenz-Stab. Der Abtrag am Referenz-Stab zeigt, wie viel Material ein Striker abschabt.
@@ -25,8 +25,9 @@ Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referen
 | Linkshänder | fünf Zünddurchgänge mit vertauschten Händen, Prüfung der Griffformen | Ja, Eingeschränkt, Nein |
 | Kindereignung | Griffdicke, Kanten und Grate, Arbeitsweg | Ja, Eingeschränkt, Nein |
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
+| Maße ohne Zündtest (Stäbe, Striker, Sets) | Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber, einige Durchmesser und die Lochdurchmesser aus einem Foto vermessen | cm, mm |
 
-In der Spalte „Eigene Messwerte“ der Produkttabelle stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
+In der Spalte „Eigene Messwerte“ und in den Maßtabellen stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
 
 ## Bedingungen und Ablauf
 
@@ -64,6 +65,28 @@ Die Reihenfolge ist für jedes Produkt gleich:
 - **Gewicht:** auf einer Feinwaage mit einer Auflösung von 0,01 g, ohne Verpackung. Bei Feuerstählen und Strikern wiege ich das Teil mit allem, was fest daran hängt, bei Sets das komplette Set. Die Einzelgewichte der Set-Teile notiere ich zusätzlich. Vor jeder Messreihe prüfe ich die Waage mit einem Prüfgewicht.
 
 **Festlegung:** Längen und Durchmesser runde ich auf 0,1 mm. Was nicht in den Messschieber passt, messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II und runde auf ganze Millimeter.
+
+## Messungen ohne Zündtest
+
+Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) sind eigene Messungen ohne Zündtest. Es sind keine Testergebnisse: Zündtests zu diesen Produkten habe ich noch nicht veröffentlicht. Für diese Maße gelten die Messmittel und Begriffe hier. Das Protokoll in den übrigen Abschnitten gilt für die Tests.
+
+**Messmittel:**
+
+- Längen messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II.
+- Durchmesser messe ich mit einem digitalen Messschieber.
+- Einige Durchmesser und die Lochdurchmesser habe ich aus einem Foto vermessen. Der Vergleichstest sagt das bei jedem Durchmesser.
+- Zu Toleranzen mache ich keine Angabe, weil ich dafür keine Quelle habe.
+
+**Begriffe:**
+
+- **Nutzbare Länge:** Beim Stab zählt der Teil, der beim Schaben frei liegt (nutzbare Stablänge). Den Teil für die Hand messe ich vom Daumen bis zur Handmitte (nutzbare Grifflänge). Beim Striker heißt das Stück, das die Hand fasst, nutzbarer Griff.
+- **Paracordverlängerung:** Paracord, das als Verlängerung des Griffs in der Hand liegt. Am Stab messe ich von der Lochmitte am gehaltenen Griff bis zu der Stelle, an der die Schnur am Kleinfinger-Ende der Hand austritt. Gibt es einen Spielraum, schreibe ich Minimum und Maximum.
+- **Anteil nutzbar:** wie viel Prozent der Gesamtlänge eines Stabs ich zum Schaben nutzen kann. Der Wert ist berechnet und auf ganze Prozent gerundet.
+- **Schnur:** die einfache Strecke zwischen Striker und Stab, ohne die Schlaufe doppelt zu zählen.
+- **Freie Schnurlänge:** die Schnur abzüglich der Paracordverlängerungen an Striker und Stab. Sie ist berechnet.
+- **Puffer:** zeigt, ob die freie Schnurlänge rechnerisch bis zur Stabspitze reicht. Ich ziehe von der freien Schnurlänge die Gesamtlänge des Stabs und die Verlängerung am Stab ab. Ein negativer Wert heißt: Sie reicht nicht.
+- **Mindestschnur:** die Länge, die die Schnur rechnerisch mindestens haben muss. Sie ergibt sich aus beiden Verlängerungen und der Gesamtlänge des Stabs, wobei die Verlängerung am Stab doppelt zählt.
+- **Berechnet:** Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen. Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Das steht in den Tabellen dabei.
 
 ## Abtrag pro Zug
 

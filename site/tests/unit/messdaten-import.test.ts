@@ -1,0 +1,810 @@
+// The import script tools/messdaten-import.py (docs/spec-daten.md, "Import"): it reads the operator's Excel file and
+// writes one JSON file per product, and it stops, writing nothing, when a sheet or a column is named for personal data
+// ("Keine Personendaten im Repo"): the stems "person", "handkraft" and "handbreite" anywhere in the name, compounds
+// included ("Personendaten", "Handkraft_kg"), the word "Alter" ("Alter_Jahre"), a word starting with "Alters"
+// ("Altersgruppe"), the compounds that mean an age ("Lebensalter", "Kinderalter") and the English words "Age" and "Name".
+// Names that only contain "alter" or "name" inside another word ("Alternativ", "Schalter", "Gestalter", "Markenname")
+// pass. It stops as well, with a message "Import stopped: ..." that names row and column and without a traceback, on a
+// cell it cannot use: an empty length the arithmetic needs, text in a number cell, a number of edges that is not whole;
+// and when the sheet "Legende" no longer names a date it uses. The date of the volume it does not use. Checked with
+// small synthetic workbooks built here: one valid workbook (a rod, a striker and their set, the values of the Ember Rock
+// XXL with floating point leftovers) as the control, the same workbook with a sheet or a column of personal data added,
+// and the same workbook with a harmless column added, which must import exactly like the control. A column added after
+// the expected ones matters most: the script compares only the expected columns and would ignore the rest. The expected
+// files are the committed ones in src/content/produkte. A second valid workbook, without the date of the volume in the
+// sheet "Legende", adds the rods Ödland XXL 20 cm and Silent Bushcraft XXXL, whose notes in the file end with a sentence
+// on the volume basis (the note keeps the rest, the sentence goes to herkunft_intern: the volume is not shown, its basis
+// is mixed; the photo named as the source of their lengths stays internal with the operator's confirmation that the
+// lengths were measured), and the rod Bushmen Hardy XL, measured with callipers, whose dates carry no volume. It also
+// adds the strikers Sharpal 129N and Exotac polySTRIKER XL and the set Silent Bushcraft XXXL + Sharpal 129N with the
+// notes of the file: the material of the Sharpal goes to `herstellerangaben` with its source, the Exotac's "Hartmetall"
+// (no source) is dropped, and "Referenz-Striker" becomes "Ersatz-Striker" (operator's decisions of 11 December 2026).
+//
+// The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the valid workbooks, one
+// refusal and the empty cell are real .xlsx files and the script runs as the operator runs it (python3 -I
+// tools/messdaten-import.py <xlsx> --out <dir>). Everything else, and everything where python3 has no openpyxl (such as
+// the CI, which sets up Node only), goes through a stand-in for openpyxl.load_workbook that reads the same workbooks
+// from JSON, and the script runs unchanged through runpy with that stand-in: the checks under test are the script's own,
+// not openpyxl's, and openpyxl costs about a third of a second of CPU per run. The title of the describe block says
+// which way ran. All runs start together.
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { collections } from '../../src/content.config';
+
+const SKRIPT = fileURLToPath(new URL('../../../tools/messdaten-import.py', import.meta.url));
+/** Whether python3 has openpyxl: then real workbooks for the cases in ALS_XLSX, otherwise the stand-in for all. */
+const ECHT = spawnSync('python3', ['-I', '-c', 'import openpyxl']).status === 0;
+/** Cases read from real .xlsx files where python3 has openpyxl: the valid workbooks, a refusal, an empty cell. */
+const ALS_XLSX = new Set(['gueltig', 'zwei', 'harmlos', 'p0', 'z0']);
+const alsXlsx = (name: string) => ECHT && ALS_XLSX.has(name);
+
+/** Writes each workbook (JSON: sheet name -> rows) as .xlsx: arguments are pairs of JSON file and .xlsx file. */
+const ERZEUGER = `
+import json, sys, openpyxl
+for quelle, ziel in zip(sys.argv[1::2], sys.argv[2::2]):
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    with open(quelle, encoding="utf-8") as f:
+        for name, zeilen in json.load(f).items():
+            ws = wb.create_sheet(name)
+            for zeile in zeilen:
+                ws.append(zeile)
+    wb.save(ziel)
+`;
+
+/**
+ * Runs the script (first argument) with the remaining arguments, openpyxl replaced by a stand-in whose load_workbook
+ * reads the workbook from JSON: sheet names in order, cells of a row as values, rows padded to the width of the sheet
+ * (as openpyxl gives ws[1] and iter_rows(min_row, max_col, values_only)).
+ */
+const ERSATZ = `
+import json, runpy, sys, types
+
+class Zelle:
+    def __init__(self, wert):
+        self.value = wert
+
+class Blatt:
+    def __init__(self, titel, zeilen):
+        self.title = titel
+        self.zeilen = zeilen
+        self.breite = max((len(z) for z in zeilen), default=0)
+
+    def aufgefuellt(self, zeile, breite):
+        return (list(zeile) + [None] * breite)[:breite]
+
+    def __getitem__(self, nr):
+        zeile = self.zeilen[nr - 1] if nr <= len(self.zeilen) else []
+        return tuple(Zelle(w) for w in self.aufgefuellt(zeile, self.breite))
+
+    def iter_rows(self, min_row=1, max_col=None, values_only=False):
+        breite = max_col or self.breite
+        for zeile in self.zeilen[min_row - 1:]:
+            werte = self.aufgefuellt(zeile, breite)
+            yield tuple(werte) if values_only else tuple(Zelle(w) for w in werte)
+
+class Mappe:
+    def __init__(self, blaetter):
+        self.worksheets = [Blatt(titel, zeilen) for titel, zeilen in blaetter.items()]
+        self.sheetnames = [b.title for b in self.worksheets]
+
+    def __getitem__(self, name):
+        for b in self.worksheets:
+            if b.title == name:
+                return b
+        raise KeyError(name)
+
+def load_workbook(pfad, **_):
+    with open(pfad, encoding="utf-8") as f:
+        return Mappe(json.load(f))
+
+sys.modules["openpyxl"] = types.SimpleNamespace(load_workbook=load_workbook)
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+`;
+
+type Zeile = (string | number | null)[];
+type Mappe = Record<string, Zeile[]>;
+
+/** The valid workbook: the sheets and columns the script expects, one rod, one striker and their set. */
+const GUELTIG: Mappe = {
+  Übersicht: [
+    [
+      'Set',
+      'Schnur (cm)',
+      'Striker-Verl. (cm)',
+      'Stab-Verl. (cm)',
+      'Freie Länge (cm)',
+      'Stab gesamt (cm)',
+      'Puffer (cm)',
+      'Mindestschnur (cm)',
+      'Schnurmessung',
+      'Hinweis',
+    ],
+    ['Ember Rock XXL', 26, 7, 5, 14, 15.3, -6.3, 32.3, 'ohne Vermerk', null],
+  ],
+  Striker: [
+    [
+      'Striker',
+      'Nutzbarer Griff (cm)',
+      'Paracordverl. (cm)',
+      'Griff gesamt (cm)',
+      'Scharfe Kanten',
+      'Kantenlänge (cm)',
+      'Loch am Striker (mm)',
+      'Hinweis',
+    ],
+    // Floating point leftovers as a formula in the file gives them: 10.500000000000002 rounded to 10.5 (cm to 0.1),
+    // 6.739999999 to 6.74 (mm to 0.01).
+    ['Ember Rock XXL', 3.5, 7, 10.500000000000002, 1, 2.5, 6.739999999, null],
+  ],
+  Stäbe: [
+    [
+      'Stab',
+      'Bauart',
+      'Gesamtlänge (cm)',
+      'Nutzbare Stablänge (cm)',
+      'Nutzbare Grifflänge (cm)',
+      'Paracordverl. min (cm)',
+      'Paracordverl. max (cm)',
+      'Griffstrecke min (cm)',
+      'Griffstrecke max (cm)',
+      'Rundungsrest (cm)',
+      'Durchmesser (mm)',
+      'Loch am Stab (mm)',
+      'Volumen (cm³)',
+      'Quelle Längen',
+      'Quelle Durchmesser',
+      'Hinweis',
+    ],
+    [
+      'Ember Rock XXL',
+      'blanker Stab',
+      15.3,
+      8.9,
+      6.4,
+      5,
+      5,
+      11.4,
+      11.4,
+      // A floating point leftover of the rounding remainder (a formula 15.3 - 8.9 - 6.4 computed in another order):
+      // rounded to 0 (cm to 0.1).
+      1.7763568394002505e-15,
+      12.79,
+      3.94,
+      // Volume rounded to 0.01.
+      19.6612,
+      'Foto IMG_0824',
+      'eigene Messung, Foto IMG_0824',
+      'Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.',
+    ],
+  ],
+  Legende: [
+    ['Begriff', 'Bedeutung'],
+    [
+      'Datenstand',
+      'Längen 21.11.2026, Durchmesser 10.11.2026, Volumen 13.11.2026, Griffe 22.11.2026, Kanten 29.09.2026, Lochdurchmesser: Foto',
+    ],
+  ],
+};
+
+const V_GESAMT = 'Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.';
+const V_NUTZBAR = 'Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.';
+/** Added to a photo named as the source of the lengths (operator's confirmation of 11 December 2026). */
+const BESTAETIGT =
+  '(Spalte Quelle Längen; vom Betreiber am 11.12.2026 bestätigt: Längen wie bei den anderen Stäben gemessen, nicht aus dem Foto)';
+
+/** What the script writes for the valid workbook (the values of src/content/produkte/*-ember-rock-xxl.json). */
+const ERWARTET = {
+  'set-ember-rock-xxl.json': {
+    name: 'Ember Rock XXL',
+    kategorie: 'set',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22' },
+      stab: 'stab-ember-rock-xxl',
+      striker: 'striker-ember-rock-xxl',
+      schnur_cm: 26,
+      schnurmessung: 'ohne-vermerk',
+      freie_laenge_cm: 14,
+      puffer_cm: -6.3,
+      mindestschnur_cm: 32.3,
+    },
+  },
+  'stab-ember-rock-xxl.json': {
+    name: 'Ember Rock XXL',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { laengen: '2026-11-21' },
+      bauart: 'blanker-stab',
+      gesamtlaenge_cm: 15.3,
+      nutzbare_stablaenge_cm: 8.9,
+      nutzbare_grifflaenge_cm: 6.4,
+      paracord_min_cm: 5,
+      paracord_max_cm: 5,
+      griffstrecke_min_cm: 11.4,
+      griffstrecke_max_cm: 11.4,
+      rundungsrest_cm: 0,
+      durchmesser_mm: 12.79,
+      durchmesser_herkunft: 'foto',
+      loch_mm: 3.94,
+      loch_herkunft: 'foto',
+      volumen_cm3: 19.66,
+      // Its note in the file was only the sentence on the volume basis: no note left.
+      herkunft_intern: {
+        laengen: `Foto IMG_0824 ${BESTAETIGT}`,
+        volumen: V_GESAMT,
+        durchmesser: 'eigene Messung, Foto IMG_0824',
+        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+      },
+    },
+  },
+  'striker-ember-rock-xxl.json': {
+    name: 'Ember Rock XXL',
+    kategorie: 'striker',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22', kanten: '2026-09-29' },
+      nutzbarer_griff_cm: 3.5,
+      paracord_cm: 7,
+      griff_gesamt_cm: 10.5,
+      scharfe_kanten: 1,
+      kantenlaenge_cm: 2.5,
+      loch_mm: 6.74,
+      loch_herkunft: 'foto',
+    },
+  },
+};
+
+const mitBlatt = (name: string): Mappe => ({
+  ...structuredClone(GUELTIG),
+  [name]: [
+    ['Nr', 'Wert'],
+    [1, 'x'],
+  ],
+});
+/** The valid workbook with one more column after the expected ones in a sheet, with a value in the data row. */
+function mitSpalte(blatt: string, spalte: string): Mappe {
+  const neu = structuredClone(GUELTIG);
+  neu[blatt][0].push(spalte);
+  if (neu[blatt][1]) neu[blatt][1].push(42);
+  return neu;
+}
+
+/** The valid workbook with the value of one cell of the data row changed (the column by its header). */
+function mitZelle(blatt: string, spalte: string, wert: string | number | null): Mappe {
+  const neu = structuredClone(GUELTIG);
+  const i = neu[blatt][0].indexOf(spalte);
+  if (i < 0) throw new Error(`no column "${spalte}" in "${blatt}"`);
+  neu[blatt][1][i] = wert;
+  return neu;
+}
+
+/**
+ * The valid workbook without the date of the volume in the sheet "Legende", with two more rods whose notes end with a
+ * sentence on the volume basis and one rod whose diameter is measured with callipers.
+ */
+const ZWEI_STAEBE: Mappe = structuredClone(GUELTIG);
+ZWEI_STAEBE.Striker.push(
+  [
+    'Sharpal 129N',
+    9,
+    2,
+    11,
+    2,
+    2,
+    4.84,
+    'Referenz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Wolframkarbid, sehr stabile und harte Kanten.',
+  ],
+  ['Exotac polySTRIKER XL', 5, 5.5, 10.5, 4, 0.8, 7.3, 'Hartmetall, rastet im Griff ein.'],
+);
+ZWEI_STAEBE['Übersicht'].push([
+  'Silent Bushcraft XXXL + Sharpal 129N',
+  null,
+  2,
+  0,
+  null,
+  23.3,
+  null,
+  25.3,
+  'keine Schnur',
+  'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Referenz-Striker.',
+]);
+ZWEI_STAEBE.Legende[1][1] =
+  'Längen 21.11.2026, Durchmesser 10.11.2026, Griffe 22.11.2026, Kanten 29.09.2026, Lochdurchmesser: Foto';
+ZWEI_STAEBE['Stäbe'].push(
+  [
+    'Bushmen Hardy XL',
+    'ganzer Metallstab',
+    10,
+    6,
+    4,
+    6.5,
+    6.5,
+    10.5,
+    10.5,
+    0,
+    9.92,
+    4.37,
+    7.73,
+    'Datenbasis, Beobachtungen',
+    'eigene Messung',
+    null,
+  ],
+  [
+    'Ödland XXL 20 cm',
+    'blanker Stab',
+    20.3,
+    11,
+    9,
+    3,
+    3,
+    12,
+    12,
+    0.3,
+    12.71,
+    4.07,
+    25.76,
+    'Foto IMG_0824',
+    'eigene Messung, Foto IMG_0824',
+    `Rundungsrest 0,3 cm. ${V_GESAMT}`,
+  ],
+  [
+    'Silent Bushcraft XXXL',
+    'Buchenholzgriff',
+    23.3,
+    11.7,
+    11.5,
+    0,
+    0,
+    11.5,
+    11.5,
+    0.1,
+    12.9,
+    null,
+    15.29,
+    'Foto IMG_0824',
+    'eigene Messung, Foto IMG_0824',
+    `Kein Schnurloch. Rundungsrest 0,1 cm. ${V_NUTZBAR}`,
+  ],
+);
+/** What the script writes for the three rods (the values of src/content/produkte/stab-bushmen-…, stab-oedland-… and stab-silent-…). */
+const ERWARTET_ZWEI = {
+  'striker-sharpal-129n.json': {
+    name: 'Sharpal 129N',
+    kategorie: 'striker',
+    // The material of the note, as manufacturer data with its source.
+    herstellerangaben: {
+      material: 'Wolframkarbid',
+      material_en: 'tungsten carbide',
+      quelle_url: 'https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool',
+    },
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22', kanten: '2026-09-29' },
+      nutzbarer_griff_cm: 9,
+      paracord_cm: 2,
+      griff_gesamt_cm: 11,
+      scharfe_kanten: 2,
+      kantenlaenge_cm: 2,
+      loch_mm: 4.84,
+      loch_herkunft: 'foto',
+      notiz: 'Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten.',
+      notiz_en:
+        'Stand-in striker for the Silent Bushcraft XXXL, which comes without a striker. Very stable and hard edges.',
+    },
+  },
+  'striker-exotac-polystriker-xl.json': {
+    name: 'Exotac polySTRIKER XL',
+    kategorie: 'striker',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22', kanten: '2026-09-29' },
+      nutzbarer_griff_cm: 5,
+      paracord_cm: 5.5,
+      griff_gesamt_cm: 10.5,
+      scharfe_kanten: 4,
+      kantenlaenge_cm: 0.8,
+      loch_mm: 7.3,
+      loch_herkunft: 'foto',
+      notiz: 'Rastet im Griff ein.',
+      notiz_en: 'Clicks into the handle.',
+    },
+  },
+  'set-silent-bushcraft-xxxl-sharpal-129n.json': {
+    name: 'Silent Bushcraft XXXL + Sharpal 129N',
+    kategorie: 'set',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { griffe: '2026-11-22' },
+      stab: 'stab-silent-bushcraft-xxxl',
+      striker: 'striker-sharpal-129n',
+      schnurmessung: 'keine-schnur',
+      mindestschnur_cm: 25.3,
+      notiz: 'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Ersatz-Striker.',
+      notiz_en: 'No hole for paracord, so no tether. The Sharpal 129N is the stand-in striker.',
+    },
+  },
+  'stab-bushmen-hardy-xl.json': {
+    name: 'Bushmen Hardy XL',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      // Lengths and diameter with their dates; no date of the volume.
+      stand: { laengen: '2026-11-21', durchmesser: '2026-11-10' },
+      bauart: 'ganzer-metallstab',
+      gesamtlaenge_cm: 10,
+      nutzbare_stablaenge_cm: 6,
+      nutzbare_grifflaenge_cm: 4,
+      paracord_min_cm: 6.5,
+      paracord_max_cm: 6.5,
+      griffstrecke_min_cm: 10.5,
+      griffstrecke_max_cm: 10.5,
+      rundungsrest_cm: 0,
+      durchmesser_mm: 9.92,
+      durchmesser_herkunft: 'eigene-messung',
+      loch_mm: 4.37,
+      loch_herkunft: 'foto',
+      volumen_cm3: 7.73,
+      herkunft_intern: {
+        laengen: 'Datenbasis, Beobachtungen',
+        durchmesser: 'eigene Messung',
+        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+      },
+    },
+  },
+  'stab-oedland-xxl-20-cm.json': {
+    name: 'Ödland XXL 20 cm',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { laengen: '2026-11-21' },
+      bauart: 'blanker-stab',
+      gesamtlaenge_cm: 20.3,
+      nutzbare_stablaenge_cm: 11,
+      nutzbare_grifflaenge_cm: 9,
+      paracord_min_cm: 3,
+      paracord_max_cm: 3,
+      griffstrecke_min_cm: 12,
+      griffstrecke_max_cm: 12,
+      rundungsrest_cm: 0.3,
+      durchmesser_mm: 12.71,
+      durchmesser_herkunft: 'foto',
+      loch_mm: 4.07,
+      loch_herkunft: 'foto',
+      volumen_cm3: 25.76,
+      notiz: 'Rundungsrest 0,3 cm.',
+      notiz_en: 'Rounding difference 0.3 cm.',
+      herkunft_intern: {
+        laengen: `Foto IMG_0824 ${BESTAETIGT}`,
+        volumen: V_GESAMT,
+        durchmesser: 'eigene Messung, Foto IMG_0824',
+        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+      },
+    },
+  },
+  'stab-silent-bushcraft-xxxl.json': {
+    name: 'Silent Bushcraft XXXL',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { laengen: '2026-11-21' },
+      bauart: 'buchenholzgriff',
+      gesamtlaenge_cm: 23.3,
+      nutzbare_stablaenge_cm: 11.7,
+      nutzbare_grifflaenge_cm: 11.5,
+      paracord_min_cm: 0,
+      paracord_max_cm: 0,
+      griffstrecke_min_cm: 11.5,
+      griffstrecke_max_cm: 11.5,
+      rundungsrest_cm: 0.1,
+      durchmesser_mm: 12.9,
+      durchmesser_herkunft: 'foto',
+      volumen_cm3: 15.29,
+      notiz: 'Kein Schnurloch. Rundungsrest 0,1 cm.',
+      notiz_en: 'No cord hole. Rounding difference 0.1 cm.',
+      herkunft_intern: {
+        laengen: `Foto IMG_0824 ${BESTAETIGT}`,
+        volumen: V_NUTZBAR,
+        durchmesser: 'eigene Messung, Foto IMG_0824',
+      },
+    },
+  },
+};
+
+/** Workbooks with personal data and the start of the script's message for each. */
+const PERSONEN: { fall: string; mappe: Mappe; meldung: string }[] = [
+  { fall: 'a sheet "Personen"', mappe: mitBlatt('Personen'), meldung: 'sheet "Personen": personal data' },
+  {
+    fall: 'a column "Handkraft (kg)" in "Striker"',
+    mappe: mitSpalte('Striker', 'Handkraft (kg)'),
+    meldung: 'sheet "Striker", column "Handkraft (kg)": personal data',
+  },
+  {
+    fall: 'a column "Alter" in "Stäbe"',
+    mappe: mitSpalte('Stäbe', 'Alter'),
+    meldung: 'sheet "Stäbe", column "Alter": personal data',
+  },
+  {
+    fall: 'a column "Handbreite (cm)" in "Übersicht"',
+    mappe: mitSpalte('Übersicht', 'Handbreite (cm)'),
+    meldung: 'sheet "Übersicht", column "Handbreite (cm)": personal data',
+  },
+  {
+    fall: 'a column "Person" in "Legende"',
+    mappe: mitSpalte('Legende', 'Person'),
+    meldung: 'sheet "Legende", column "Person": personal data',
+  },
+  {
+    fall: 'a sheet "Personendaten" (compound)',
+    mappe: mitBlatt('Personendaten'),
+    meldung: 'sheet "Personendaten": personal data',
+  },
+  {
+    fall: 'a column "Handkraft_kg" in "Striker" (compound)',
+    mappe: mitSpalte('Striker', 'Handkraft_kg'),
+    meldung: 'sheet "Striker", column "Handkraft_kg": personal data',
+  },
+  {
+    fall: 'a column "Altersgruppe" in "Stäbe" (word starting with "Alters")',
+    mappe: mitSpalte('Stäbe', 'Altersgruppe'),
+    meldung: 'sheet "Stäbe", column "Altersgruppe": personal data',
+  },
+  {
+    fall: 'a column "Alter_Jahre" in "Übersicht" (the word "Alter")',
+    mappe: mitSpalte('Übersicht', 'Alter_Jahre'),
+    meldung: 'sheet "Übersicht", column "Alter_Jahre": personal data',
+  },
+  {
+    fall: 'a column "Lebensalter" in "Übersicht" (a compound that means an age)',
+    mappe: mitSpalte('Übersicht', 'Lebensalter'),
+    meldung: 'sheet "Übersicht", column "Lebensalter": personal data',
+  },
+  {
+    fall: 'a column "Kinderalter" in "Striker" (a compound that means an age)',
+    mappe: mitSpalte('Striker', 'Kinderalter'),
+    meldung: 'sheet "Striker", column "Kinderalter": personal data',
+  },
+  {
+    fall: 'a column "Age" in "Stäbe" (English)',
+    mappe: mitSpalte('Stäbe', 'Age'),
+    meldung: 'sheet "Stäbe", column "Age": personal data',
+  },
+  {
+    fall: 'a column "Name" in "Legende" (English, the name of a person)',
+    mappe: mitSpalte('Legende', 'Name'),
+    meldung: 'sheet "Legende", column "Name": personal data',
+  },
+];
+
+/** Workbooks with a cell the script cannot use, and the message that must name row and column. */
+const ZELLEN: { fall: string; mappe: Mappe; meldung: string }[] = [
+  {
+    fall: 'an empty overall length of a rod',
+    mappe: mitZelle('Stäbe', 'Gesamtlänge (cm)', null),
+    meldung: 'rod "Ember Rock XXL", column "Gesamtlänge (cm)": the cell is empty, but a value is needed',
+  },
+  {
+    fall: 'an empty rod extension of a set',
+    mappe: mitZelle('Übersicht', 'Stab-Verl. (cm)', null),
+    meldung: 'set "Ember Rock XXL", column "Stab-Verl. (cm)": the cell is empty, but a value is needed',
+  },
+  {
+    fall: 'text in a length cell (decimal comma typed as text)',
+    mappe: mitZelle('Striker', 'Nutzbarer Griff (cm)', '3,5'),
+    meldung: `striker "Ember Rock XXL", column "Nutzbarer Griff (cm)": not a number: '3,5'`,
+  },
+  {
+    fall: 'text in an optional number cell',
+    mappe: mitZelle('Stäbe', 'Durchmesser (mm)', 'ca. 12'),
+    meldung: `rod "Ember Rock XXL", column "Durchmesser (mm)": not a number: 'ca. 12'`,
+  },
+  {
+    fall: 'half a sharp edge',
+    mappe: mitZelle('Striker', 'Scharfe Kanten', 1.5),
+    meldung: 'striker "Ember Rock XXL", column "Scharfe Kanten": not a whole number: 1.5',
+  },
+  {
+    fall: 'the number of edges as text',
+    mappe: mitZelle('Striker', 'Scharfe Kanten', 'zwei'),
+    meldung: `striker "Ember Rock XXL", column "Scharfe Kanten": not a whole number: 'zwei'`,
+  },
+  {
+    fall: 'a "Legende" without the date of the lengths',
+    mappe: {
+      ...structuredClone(GUELTIG),
+      Legende: [
+        ['Begriff', 'Bedeutung'],
+        [
+          'Datenstand',
+          'Durchmesser 10.11.2026, Volumen 13.11.2026, Griffe 22.11.2026, Kanten 29.09.2026, Lochdurchmesser: Foto',
+        ],
+      ],
+    },
+    meldung: 'sheet "Legende", "Datenstand": the date 21.11.2026 (laengen) is not named any more',
+  },
+];
+
+/**
+ * Harmless extra columns whose names contain "alter" or "name" inside another word, one in each sheet of one workbook:
+ * imported like the control (a refusal names the column).
+ */
+const HARMLOS: [string, string][] = [
+  ['Stäbe', 'Alternativ'],
+  ['Striker', 'Schalter'],
+  ['Übersicht', 'Gestalter'],
+  ['Legende', 'Markenname'],
+];
+const HARMLOS_MAPPE: Mappe = structuredClone(GUELTIG);
+for (const [blatt, spalte] of HARMLOS) {
+  HARMLOS_MAPPE[blatt][0].push(spalte);
+  HARMLOS_MAPPE[blatt][1].push(42);
+}
+
+type Lauf = { status: number | null; stdout: string; stderr: string; dateien: string[]; aus: string };
+
+/** Runs python3 with the arguments; resolves with exit status and output. */
+function python(args: string[]): Promise<Omit<Lauf, 'dateien' | 'aus'>> {
+  return new Promise((fertig, fehler) => {
+    const kind = spawn('python3', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    kind.stdout.on('data', (d) => (stdout += d));
+    kind.stderr.on('data', (d) => (stderr += d));
+    kind.on('error', fehler);
+    kind.on('close', (status) => fertig({ status, stdout, stderr }));
+  });
+}
+
+let ordner: string;
+const laeufe = new Map<string, Lauf>();
+
+beforeAll(async () => {
+  ordner = mkdtempSync(join(tmpdir(), 'messdaten-import-'));
+  const faelle: [string, Mappe][] = [
+    ['gueltig', GUELTIG],
+    ['zwei', ZWEI_STAEBE],
+    ['harmlos', HARMLOS_MAPPE],
+    ...PERSONEN.map((p, i): [string, Mappe] => [`p${i}`, p.mappe]),
+    ...ZELLEN.map((z, i): [string, Mappe] => [`z${i}`, z.mappe]),
+  ];
+  for (const [name, mappe] of faelle) writeFileSync(join(ordner, `${name}.json`), JSON.stringify(mappe));
+  if (ECHT) {
+    const erzeugt = await python([
+      '-I',
+      '-c',
+      ERZEUGER,
+      ...faelle
+        .filter(([name]) => alsXlsx(name))
+        .flatMap(([name]) => [join(ordner, `${name}.json`), join(ordner, `${name}.xlsx`)]),
+    ]);
+    expect(erzeugt.status, erzeugt.stderr).toBe(0);
+  }
+  await Promise.all(
+    faelle.map(async ([name]) => {
+      const aus = join(ordner, `aus-${name}`);
+      mkdirSync(aus);
+      const lauf = await python(
+        alsXlsx(name)
+          ? ['-I', SKRIPT, join(ordner, `${name}.xlsx`), '--out', aus]
+          : ['-I', '-c', ERSATZ, SKRIPT, join(ordner, `${name}.json`), '--out', aus],
+      );
+      laeufe.set(name, { ...lauf, aus, dateien: readdirSync(aus).sort() });
+    }),
+  );
+}, 30_000);
+
+afterAll(() => {
+  if (ordner) rmSync(ordner, { recursive: true, force: true });
+});
+
+const PRODUKTE = new URL('../../src/content/produkte/', import.meta.url);
+
+/**
+ * Checks a run that must have imported a valid workbook: exit 0, the counts, exactly the expected files, accepted by the
+ * schema.
+ */
+function wieErwartet(lauf: Lauf, erwartet: Record<string, unknown> = ERWARTET, anzahl = '1 rods, 1 strikers, 1 sets') {
+  expect(lauf.status, lauf.stderr).toBe(0);
+  expect(lauf.stdout).toContain(anzahl);
+  expect(lauf.dateien).toEqual(Object.keys(erwartet).sort());
+  const schema = collections.produkte.schema as unknown as { safeParse: (x: unknown) => { success: boolean } };
+  for (const datei of lauf.dateien) {
+    const inhalt = JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
+    expect(inhalt, datei).toEqual(erwartet[datei]);
+    expect(schema.safeParse(inhalt).success, `${datei}: schema`).toBe(true);
+  }
+}
+
+describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpyxl for ${[...ALS_XLSX].join(', ')}, the rest through a stand-in` : 'openpyxl replaced by a stand-in'})`, () => {
+  it('imports the valid workbook: one file per product, floating point leftovers rounded, accepted by the schema', () => {
+    wieErwartet(laeufe.get('gueltig')!);
+  });
+
+  it('expects what src/content/produkte holds: the committed files are the output of the script', () => {
+    for (const [datei, inhalt] of Object.entries({ ...ERWARTET, ...ERWARTET_ZWEI }))
+      expect(JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8')), datei).toEqual(inhalt);
+  });
+
+  it('runs without the date of the volume in the "Legende" and writes no such date', () => {
+    const lauf = laeufe.get('zwei')!;
+    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '4 rods, 3 strikers, 2 sets');
+    // Control: the workbook names no volume date; the rod measured with callipers has the date of its diameter.
+    expect(ZWEI_STAEBE.Legende[1][1]).not.toMatch(/Volumen|13\.11\.2026/);
+    const bushmen = JSON.parse(readFileSync(join(lauf.aus, 'stab-bushmen-hardy-xl.json'), 'utf8')).messungen;
+    expect(bushmen.stand).toEqual({ laengen: '2026-11-21', durchmesser: '2026-11-10' });
+  });
+
+  it('keeps a note without its sentence on the volume basis, which goes to herkunft_intern with the length source', () => {
+    const lauf = laeufe.get('zwei')!;
+    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '4 rods, 3 strikers, 2 sets');
+    // Spelled out beside the whole files: no note keeps a word of the volume, the basis of each stays internal.
+    for (const datei of [
+      'stab-oedland-xxl-20-cm.json',
+      'stab-silent-bushcraft-xxxl.json',
+      'stab-ember-rock-xxl.json',
+    ]) {
+      const m = JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8')).messungen;
+      expect([m.notiz ?? '', m.notiz_en ?? ''].join(' '), `${datei}: note`).not.toMatch(/Volum|cm³/i);
+      expect(m.herkunft_intern.volumen, `${datei}: volume basis`).toMatch(/^Volumen aus /);
+      expect(m.herkunft_intern.laengen, `${datei}: length source`).toContain('vom Betreiber am 11.12.2026 bestätigt');
+    }
+  });
+
+  it('moves the material of the Sharpal to its manufacturer data with the source, drops the Exotac material, calls the Sharpal a stand-in striker', () => {
+    const lauf = laeufe.get('zwei')!;
+    expect(lauf.status, lauf.stderr).toBe(0);
+    const lies = (datei: string) => JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
+    const sharpal = lies('striker-sharpal-129n.json');
+    expect(sharpal.herstellerangaben).toEqual(ERWARTET_ZWEI['striker-sharpal-129n.json'].herstellerangaben);
+    const exotac = lies('striker-exotac-polystriker-xl.json');
+    expect(exotac.herstellerangaben).toEqual({});
+    // Only the Sharpal gets manufacturer data; no note keeps a material or the reference striker.
+    for (const datei of lauf.dateien) {
+      const p = lies(datei);
+      if (datei !== 'striker-sharpal-129n.json') expect(p.herstellerangaben, datei).toEqual({});
+      const notizen = `${p.messungen.notiz ?? ''} ${p.messungen.notiz_en ?? ''}`;
+      expect(notizen, datei).not.toMatch(/Hartmetall|carbide|Karbid|Wolfram|tungsten/i);
+      expect(notizen, datei).not.toMatch(/Referenz-?Striker|reference striker/i);
+    }
+  });
+
+  it(`imports a workbook with the columns ${HARMLOS.map(([, spalte]) => `"${spalte}"`).join(', ')} like the valid one`, () => {
+    // The extra columns are not imported: the files are those of the valid workbook.
+    wieErwartet(laeufe.get('harmlos')!);
+  });
+
+  it.each(PERSONEN.map((p, i) => ({ ...p, name: `p${i}` })))(
+    'refuses a workbook with $fall and writes nothing',
+    ({ name, meldung }) => {
+      const lauf = laeufe.get(name)!;
+      expect(lauf.status, lauf.stdout).not.toBe(0);
+      expect(lauf.stderr).toContain(`Import stopped: ${meldung} is not imported`);
+      expect(lauf.stderr).not.toMatch(/Traceback/);
+      expect(lauf.dateien, 'files written').toEqual([]);
+    },
+  );
+
+  it.each(ZELLEN.map((z, i) => ({ ...z, name: `z${i}` })))(
+    'stops on $fall with a clear message, without a traceback, and writes nothing',
+    ({ name, meldung }) => {
+      const lauf = laeufe.get(name)!;
+      expect(lauf.status, lauf.stdout).toBe(1);
+      expect(lauf.stderr.trim()).toBe(`Import stopped: ${meldung}`);
+      expect(lauf.dateien, 'files written').toEqual([]);
+    },
+  );
+});

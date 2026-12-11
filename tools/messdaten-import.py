@@ -1,0 +1,596 @@
+#!/usr/bin/env python3
+"""Import the operator's measurements (Excel) into the product files of the site.
+
+Spec: docs/spec-daten.md (step 2). Run once per new version of the Excel file the operator delivers:
+
+    python3 -I tools/messdaten-import.py <path to the .xlsx> [--out site/src/content/produkte] [--dry-run]
+
+Needs openpyxl (pip install openpyxl). Reads the sheets "Übersicht" (13 sets), "Striker" (11 strikers),
+"Stäbe" (12 rods) and "Legende" and writes one JSON file per product into site/src/content/produkte/:
+
+    stab-<name>.json      category "feuerstahl" (a rod)
+    striker-<name>.json   category "striker"
+    set-<name>.json       category "set" (references the rod and the striker by file name)
+
+The JSON files are the source afterwards. The Excel file is read only and never copied into the repository.
+Running the script again overwrites the files of the same names.
+
+What it does:
+- Refuses to run if the name of a sheet or the header of a column contains the stems "person", "handkraft" or
+  "handbreite" (so "Personen", "Personendaten", "Handkraft_kg" too), the word "Alter" or a word starting with
+  "Alters" ("Altersgruppe"), the compounds "Lebensalter", "Kindesalter", "Kinderalter", "Jugendalter" and
+  "Erwachsenenalter" (they are age and nothing else), the English headers "Age" and "Name" (whole word, "Name" of a person), but not "Alternativ" or
+  "Schalter": no personal data is imported (spec: no personal data in the repository).
+- Checks every header against the expected columns, so a changed file stops the import instead of shifting values.
+- Rounds floating point leftovers: cm to 0.1, mm to 0.01, volume to 0.01. The volume is kept in the data but not shown
+  on the site (mixed basis, see docs/spec-daten.md); the sentence of the note on its basis goes to `herkunft_intern`.
+- Leaves out every field that is empty in the file (no cord, no hole). A value of 0 is a value and stays.
+- Checks the file's own arithmetic (handle span, rounding remainder, total handle, free length, buffer, minimum
+  cord) and that every set fits its rod and striker, and stops on a difference.
+- Takes the notes from the "Hinweis" columns. Each note must be listed in NOTIZEN (German text as it goes into the
+  data, English translation); an unknown note stops the import so that nobody publishes an untranslated or unchecked
+  text. Retailer values and internal references are not carried over (see NOTIZEN); manufacturer data the operator
+  approved with a source is written to `herstellerangaben` (HERSTELLERANGABEN).
+- Keeps the internal provenance of the file (program names, photo names) in `herkunft_intern` for traceability. The
+  site never shows it.
+
+Tester and the dates of the data come from the sheet "Legende" ("Datenstand"); the script checks that the dates it
+uses are named there (the date of the volume is not used, the volume is not shown).
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+try:
+    import openpyxl
+except ImportError:  # pragma: no cover
+    sys.exit(
+        "openpyxl is missing. `python3 -I` ignores the user site-packages (pip install --user): install it system-wide "
+        "or run the script with the interpreter that has openpyxl (for example the one of a virtual environment)."
+    )
+
+TESTER = "Funken & Stahl"
+
+# Dates of the data per group, from the sheet "Legende" ("Datenstand"), as shown in the file (dd.mm.yyyy) and as ISO.
+DATEN = {
+    "laengen": ("21.11.2026", "2026-11-21"),  # rods: lengths, handles, paracord extensions
+    "durchmesser": ("10.11.2026", "2026-11-10"),  # rods: diameters of eight rods
+    # The volume has a date in the file as well, but it is not shown and the script does not need it: if it disappears
+    # from the sheet "Legende", the import goes on.
+    "griffe": ("22.11.2026", "2026-11-22"),  # strikers: handles; sets: cord
+    "kanten": ("29.09.2026", "2026-09-29"),  # strikers: edges
+}
+
+SPALTEN = {
+    "Übersicht": [
+        "Set", "Schnur (cm)", "Striker-Verl. (cm)", "Stab-Verl. (cm)", "Freie Länge (cm)", "Stab gesamt (cm)",
+        "Puffer (cm)", "Mindestschnur (cm)", "Schnurmessung", "Hinweis",
+    ],
+    "Striker": [
+        "Striker", "Nutzbarer Griff (cm)", "Paracordverl. (cm)", "Griff gesamt (cm)", "Scharfe Kanten",
+        "Kantenlänge (cm)", "Loch am Striker (mm)", "Hinweis",
+    ],
+    "Stäbe": [
+        "Stab", "Bauart", "Gesamtlänge (cm)", "Nutzbare Stablänge (cm)", "Nutzbare Grifflänge (cm)",
+        "Paracordverl. min (cm)", "Paracordverl. max (cm)", "Griffstrecke min (cm)", "Griffstrecke max (cm)",
+        "Rundungsrest (cm)", "Durchmesser (mm)", "Loch am Stab (mm)", "Volumen (cm³)", "Quelle Längen",
+        "Quelle Durchmesser", "Hinweis",
+    ],
+}
+
+BAUART = {
+    "separater Griff": "separater-griff",
+    "ganzer Metallstab": "ganzer-metallstab",
+    "blanker Stab": "blanker-stab",
+    "Buchenholzgriff": "buchenholzgriff",
+}
+SCHNURMESSUNG = {
+    "ohne Vermerk": "ohne-vermerk",
+    "nachgemessen": "nachgemessen",
+    "extra Test": "extra-test",
+    "keine Schnur": "keine-schnur",
+}
+
+# Which rod and which striker a set uses, where the set name is not just the name of both. Everything else: the set
+# has the name of a rod and a striker that are both in the file.
+SET_ZUORDNUNG = {
+    "Newaner XXL": ("Newaner XXL (ohne Holzgriff)", "Newaner XXL"),
+    "Ours Furtif XL + Wildo-Striker": ("Ours Furtif XL", "Wildo Fire-Flash Pro Large"),
+    "Bushmen Hardy XL, ab Werk": ("Bushmen Hardy XL", "Bushmen Hardy XL"),
+    "Bushmen Hardy XL, optimiert": ("Bushmen Hardy XL", "Bushmen Hardy XL"),
+    "Silent Bushcraft XXXL + Sharpal 129N": ("Silent Bushcraft XXXL", "Sharpal 129N"),
+}
+
+# English names, only for names that contain German words of the file's own (docs/glossar.md). Product names as the
+# products are sold stay as they are, also "Ödland XXL 20 cm", "Lebe die Wildnis XXL" and "Beast 8 Zoll" (as in the
+# articles of the site).
+NAMEN_EN = {
+    ("feuerstahl", "Newaner XXL (ohne Holzgriff)"): "Newaner XXL (without wooden handle)",
+    ("set", "Ours Furtif XL + Wildo-Striker"): "Ours Furtif XL + Wildo striker",
+    ("set", "Bushmen Hardy XL, ab Werk"): "Bushmen Hardy XL, as delivered",
+    ("set", "Bushmen Hardy XL, optimiert"): "Bushmen Hardy XL, optimised",
+}
+
+# Notes of the "Hinweis" columns: (category, name, note in the file) -> (German text for the data, English text).
+# German text None: the note is dropped. The file's notes are the operator's words; changed only where a rule of the
+# site requires it: the first person ("Andreas" -> "mir"), no retailer value without a source, no internal reference
+# ("laut Notiz", "laut Rangliste"), and what the operator approved himself: on 11 December 2026 he approved the wording
+# "Ich nutze den Stab mit dem Wildo-Striker." for the Ours Furtif XL rod (instead of "Im Test läuft der Stab mit dem
+# Wildo-Striker."), because he uses that rod together with the Wildo striker; no test is behind it.
+D = "Datenbasis, Beobachtungen"
+V = "Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet."
+NOTIZEN = {
+    ("feuerstahl", "Ödland XXL 20 cm", f"Rundungsrest 0,3 cm. {V}"): (
+        "Rundungsrest 0,3 cm.",
+        "Rounding difference 0.3 cm.",
+    ),
+    # Retailer value without a source URL: dropped (operator's decision of 11 December 2026).
+    ("feuerstahl", "Wildo Fire-Flash Pro Large", "Händler nennt 8,6 mm Durchmesser."): (None, None),
+    ("feuerstahl", "Ember Rock XXL", V): (None, None),
+    ("feuerstahl", "Newaner XXL (ohne Holzgriff)", f"Paracordverlängerung als Bereich 6 bis 7 cm. {V}"): (
+        "Paracordverlängerung als Bereich 6 bis 7 cm.",
+        "Paracord extension as a range of 6 to 7 cm.",
+    ),
+    (
+        "feuerstahl",
+        "Ours Furtif XL",
+        "Loch am Originalstriker 6,01 mm. Im Test läuft der Stab mit dem Wildo-Striker.",
+    ): (
+        "Loch am Originalstriker 6,01 mm. Ich nutze den Stab mit dem Wildo-Striker.",
+        "Hole in the original striker 6.01 mm. I use the rod with the Wildo striker.",
+    ),
+    (
+        "feuerstahl",
+        "Silent Bushcraft XXXL",
+        "Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.",
+    ): (
+        "Kein Schnurloch. Rundungsrest 0,1 cm.",
+        "No cord hole. Rounding difference 0.1 cm.",
+    ),
+    ("striker", "Outdoor Ninja The Legend XXXL", "Nur eine Seite scharf."): (
+        "Nur eine Seite scharf.",
+        "Only one side is sharp.",
+    ),
+    ("striker", "Forest Fundamentals Beast 8 Zoll", "Zweite Kante 3,1 cm lang."): (
+        "Zweite Kante 3,1 cm lang.",
+        "Second edge 3.1 cm long.",
+    ),
+    ("striker", "Wildo Fire-Flash Pro Large", "Separater Griff. Auch am Ours Furtif XL verwendet."): (
+        "Separater Griff. Auch am Ours Furtif XL verwendet.",
+        "Separate handle. Also used with the Ours Furtif XL.",
+    ),
+    # The material "Hartmetall" is manufacturer data without a reachable source: dropped (operator's decision of 11
+    # December 2026); "rastet im Griff ein" is the operator's own observation.
+    ("striker", "Exotac polySTRIKER XL", "Hartmetall, rastet im Griff ein."): (
+        "Rastet im Griff ein.",
+        "Clicks into the handle.",
+    ),
+    ("striker", "Newaner XXL", "Kante kaum spürbar."): ("Kante kaum spürbar.", "Edge barely noticeable."),
+    ("striker", "Lebe die Wildnis XXL", "Ein Teil der Kanten liegt im Griffbereich."): (
+        "Ein Teil der Kanten liegt im Griffbereich.",
+        "Some of the edges lie within the handle area.",
+    ),
+    # "Wolframkarbid" is manufacturer data: it moves to `herstellerangaben` (HERSTELLERANGABEN below). The Sharpal is
+    # only a stand-in striker, not the reference striker of the test method (operator's decision of 11 December 2026).
+    (
+        "striker",
+        "Sharpal 129N",
+        "Referenz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. "
+        "Wolframkarbid, sehr stabile und harte Kanten.",
+    ): (
+        "Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten.",
+        "Stand-in striker for the Silent Bushcraft XXXL, which comes without a striker. Very stable and hard edges.",
+    ),
+    (
+        "set",
+        "Wildo Fire-Flash Pro Large",
+        "Schnur am 22.11.2026 nachgemessen (vorher 45 cm mit Fragezeichen).",
+    ): (
+        "Schnur am 22. November 2026 nachgemessen (vorher 45 cm mit Fragezeichen).",
+        "Cord remeasured on 22 November 2026 (previously 45 cm, marked with a question mark).",
+    ),
+    (
+        "set",
+        "Newaner XXL",
+        "Stab-Verlängerung 6 bis 7 cm, gerechnet mit 7. Mit 6 cm wäre die freie Länge 8,0 cm.",
+    ): (
+        "Stab-Verlängerung 6 bis 7 cm, gerechnet mit 7. Mit 6 cm wäre die freie Schnurlänge 8,0 cm.",
+        "Rod extension 6 to 7 cm, calculated with 7. With 6 cm the free cord length would be 8.0 cm.",
+    ),
+    (
+        "set",
+        "Light My Fire Army",
+        "Schnur am 22.11.2026 nachgemessen (vorher 11 cm mit Fragezeichen).",
+    ): (
+        "Schnur am 22. November 2026 nachgemessen (vorher 11 cm mit Fragezeichen).",
+        "Cord remeasured on 22 November 2026 (previously 11 cm, marked with a question mark).",
+    ),
+    (
+        "set",
+        "Ours Furtif XL + Wildo-Striker",
+        "Schnur laut Notiz in einem extra Test definiert. "
+        "Striker laut Rangliste der Wildo (Annahme für die Striker-Verlängerung).",
+    ): (
+        "Schnur in einem extra Test definiert. Der Striker ist der Wildo-Striker; "
+        "die Striker-Verlängerung ist eine Annahme.",
+        "Cord length determined in a separate trial. The striker is the Wildo striker; the striker extension is an assumption.",
+    ),
+    ("set", "Bushmen Hardy XL, ab Werk", "Originalschnur."): ("Originalschnur.", "Original cord."),
+    ("set", "Bushmen Hardy XL, optimiert", "Von Andreas verlängerte Schnur."): (
+        "Von mir verlängerte Schnur.",
+        "Cord extended by me.",
+    ),
+    (
+        "set",
+        "Silent Bushcraft XXXL + Sharpal 129N",
+        "Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Referenz-Striker.",
+    ): (
+        "Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Ersatz-Striker.",
+        "No hole for paracord, so no tether. The Sharpal 129N is the stand-in striker.",
+    ),
+}
+
+# Manufacturer data that is not in the file but was moved out of a note: (category, name) -> `herstellerangaben` of the
+# product (always with the source). The page shows it as manufacturer data with a link to the source, never mixed with
+# the own measurements. For a striker, `material` is the material of its edges.
+HERSTELLERANGABEN = {
+    ("striker", "Sharpal 129N"): {
+        "material": "Wolframkarbid",
+        "material_en": "tungsten carbide",
+        "quelle_url": "https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool",
+    },
+}
+
+# Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the
+# name, so compounds are refused too ("Personendaten", "Person_1", "Handkraft_kg"). "Alter" counts as a word of its own
+# ("Alter", "Alter_Jahre") or as the start of a word ("Altersgruppe"), but not inside another word ("Alternativ",
+# "Schalter"): a letter before it or, after "alter", any letter other than "s" lets the name pass. Compounds that end
+# in "alter" are refused only where they mean an age and nothing else (a fixed list: "Lebensalter", "Kinderalter"),
+# so "Schalter" and "Gestalter" pass. English: the whole words "Age" and "Name" ("Name" is the name of a person; the
+# product columns are called "Stab", "Striker", "Set").
+PERSONEN = re.compile(
+    r"person|handkraft|handbreite"
+    r"|(?<![a-zäöüß])alter(?![a-zäöüß])|(?<![a-zäöüß])alters"
+    r"|(?<![a-zäöüß])(?:lebens|kindes|kinder|jugend|erwachsenen)alter(?![a-zäöüß])"
+    r"|(?<![a-zäöüß])(?:age|name)(?![a-zäöüß])",
+    re.IGNORECASE,
+)
+
+UMLAUTE = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "Ä": "ae", "Ö": "oe", "Ü": "ue"})
+
+
+class Fehler(Exception):
+    pass
+
+
+def slug(text: str) -> str:
+    text = text.translate(UMLAUTE).lower()
+    return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+
+
+def zahl(wert, stellen):
+    """Rounds a floating point leftover; a whole number stays an int. None stays None."""
+    if wert is None:
+        return None
+    if isinstance(wert, bool) or not isinstance(wert, (int, float)):
+        raise Fehler(f"not a number: {wert!r}")
+    r = round(float(wert), stellen)
+    return int(r) if r == int(r) else r
+
+
+def feld(z, spalte, ort, runden, pflicht=False):
+    """A number cell of a row. `pflicht`: the value is needed (arithmetic, display); an empty cell stops the import
+    with a message that names the row and the column. A text in a number cell stops it as well."""
+    try:
+        wert = zahl(z[spalte], runden)
+    except Fehler as e:
+        raise Fehler(f'{ort}, column "{spalte}": {e}') from None
+    if wert is None and pflicht:
+        raise Fehler(f'{ort}, column "{spalte}": the cell is empty, but a value is needed')
+    return wert
+
+
+def name_von(z, spalte, blatt):
+    name = text(z[spalte])
+    if name is None:
+        raise Fehler(f'sheet "{blatt}": a row without a name in column "{spalte}"')
+    return name
+
+
+def text(wert):
+    if wert is None:
+        return None
+    t = str(wert).strip()
+    return t or None
+
+
+def fast_gleich(a, b, ort):
+    """The file's own arithmetic: equal up to rounding to 0.1."""
+    if a is None or b is None or abs(a - b) > 0.051:
+        raise Fehler(f"{ort}: {a} and {b} differ")
+
+
+def lesen(pfad: Path):
+    try:
+        wb = openpyxl.load_workbook(pfad, data_only=True, read_only=False)
+    except Exception as e:  # a missing file, a file that is no .xlsx, a damaged file
+        raise Fehler(f"cannot read {pfad.name}: {type(e).__name__}: {e}") from None
+    for blatt in wb.sheetnames:
+        if PERSONEN.search(blatt):
+            raise Fehler(f'sheet "{blatt}": personal data is not imported (sheet "Personen" or similar)')
+    for erwartet in (*SPALTEN, "Legende"):
+        if erwartet not in wb.sheetnames:
+            raise Fehler(f'sheet "{erwartet}" is missing')
+    for blatt in wb.worksheets:
+        for zelle in blatt[1]:
+            if zelle.value is not None and PERSONEN.search(str(zelle.value)):
+                raise Fehler(f'sheet "{blatt.title}", column "{zelle.value}": personal data is not imported')
+    daten = {}
+    for blatt, spalten in SPALTEN.items():
+        ws = wb[blatt]
+        kopf = [text(c.value) for c in ws[1]][: len(spalten)]
+        if kopf != spalten:
+            raise Fehler(f'sheet "{blatt}": columns changed\n  expected {spalten}\n  found    {kopf}')
+        zeilen = []
+        for reihe in ws.iter_rows(min_row=2, max_col=len(spalten), values_only=True):
+            if all(v is None for v in reihe):
+                continue
+            zeilen.append(dict(zip(spalten, reihe)))
+        daten[blatt] = zeilen
+    legende = {text(a): text(b) for a, b in wb["Legende"].iter_rows(min_row=2, max_col=2, values_only=True)}
+    return daten, legende
+
+
+def legende_pruefen(legende):
+    stand = legende.get("Datenstand") or ""
+    for schluessel, (de, _iso) in DATEN.items():
+        if de not in stand:
+            raise Fehler(f'sheet "Legende", "Datenstand": the date {de} ({schluessel}) is not named any more')
+    if "Lochdurchmesser: Foto" not in stand:
+        raise Fehler('sheet "Legende", "Datenstand": hole diameters are no longer named as measured from a photo')
+
+
+def notiz(kategorie, name, quelle):
+    original = text(quelle)
+    if original is None:
+        return None, None
+    try:
+        return NOTIZEN[(kategorie, name, original)]
+    except KeyError:
+        raise Fehler(f'{kategorie} "{name}": unknown note "{original}": add it (with its English translation) to NOTIZEN')
+
+
+def ohne_leere(d):
+    return {k: v for k, v in d.items() if v is not None}
+
+
+def produkt(kategorie, name, messungen):
+    p = {"name": name}
+    en = NAMEN_EN.get((kategorie, name))
+    if en:
+        p["name_en"] = en
+    p["kategorie"] = kategorie
+    p["herstellerangaben"] = dict(HERSTELLERANGABEN.get((kategorie, name), {}))
+    p["messungen"] = ohne_leere(messungen)
+    return p
+
+
+def staebe(zeilen):
+    ergebnis = {}
+    for z in zeilen:
+        name = name_von(z, "Stab", "Stäbe")
+        ort = f'rod "{name}"'
+        if name in ergebnis:
+            raise Fehler(f'rod "{name}" twice')
+        bauart = BAUART.get(text(z["Bauart"]))
+        if bauart is None:
+            raise Fehler(f'rod "{name}": unknown design "{z["Bauart"]}"')
+        quelle_durchmesser = text(z["Quelle Durchmesser"]) or ""
+        foto = "Foto" in quelle_durchmesser
+        def f_cm(spalte):
+            return feld(z, spalte, ort, 1, pflicht=True)
+
+        gesamt, stablaenge, grifflaenge = f_cm("Gesamtlänge (cm)"), f_cm("Nutzbare Stablänge (cm)"), f_cm("Nutzbare Grifflänge (cm)")
+        pmin, pmax = f_cm("Paracordverl. min (cm)"), f_cm("Paracordverl. max (cm)")
+        gmin, gmax = f_cm("Griffstrecke min (cm)"), f_cm("Griffstrecke max (cm)")
+        rest = f_cm("Rundungsrest (cm)")
+        fast_gleich(gmin, grifflaenge + pmin, f"rod {name}: handle span min")
+        fast_gleich(gmax, grifflaenge + pmax, f"rod {name}: handle span max")
+        fast_gleich(rest, gesamt - stablaenge - grifflaenge, f"rod {name}: rounding remainder")
+        loch = feld(z, "Loch am Stab (mm)", ort, 2)
+        de, en = notiz("feuerstahl", name, z["Hinweis"])
+        quelle_laengen = text(z["Quelle Längen"])
+        if quelle_laengen and "Foto" in quelle_laengen:
+            # The file names a photo as the source of the lengths of four rods. The operator confirmed on 11 December 2026
+            # that these lengths were measured like the others (the site says "eigene Messung").
+            quelle_laengen += " (Spalte Quelle Längen; vom Betreiber am 11.12.2026 bestätigt: Längen wie bei den anderen Stäben gemessen, nicht aus dem Foto)"
+        # The volume basis of the file is mixed (overall length for some rods, usable length for others) and the volume is
+        # not shown on the site: the sentence of the note stays here.
+        volumen_basis = next(
+            (t for t in re.split(r"(?<=\.)\s+", text(z["Hinweis"]) or "") if t.startswith("Volumen aus")), None
+        )
+        herkunft = ohne_leere(
+            {
+                "laengen": quelle_laengen,
+                "volumen": volumen_basis,
+                "durchmesser": quelle_durchmesser or None,
+                "loch": "Foto IMG_0824 (Legende, Datenstand)" if loch is not None else None,
+            }
+        )
+        m = {
+            "tester": TESTER,
+            "stand": ohne_leere(
+                {
+                    "laengen": DATEN["laengen"][1],
+                    "durchmesser": None if foto else DATEN["durchmesser"][1],
+                }
+            ),
+            "bauart": bauart,
+            "gesamtlaenge_cm": gesamt,
+            "nutzbare_stablaenge_cm": stablaenge,
+            "nutzbare_grifflaenge_cm": grifflaenge,
+            "paracord_min_cm": pmin,
+            "paracord_max_cm": pmax,
+            "griffstrecke_min_cm": gmin,
+            "griffstrecke_max_cm": gmax,
+            "rundungsrest_cm": rest,
+            "durchmesser_mm": feld(z, "Durchmesser (mm)", ort, 2),
+            "durchmesser_herkunft": ("foto" if foto else "eigene-messung")
+            if z["Durchmesser (mm)"] is not None
+            else None,
+            "loch_mm": loch,
+            "loch_herkunft": "foto" if loch is not None else None,
+            "volumen_cm3": feld(z, "Volumen (cm³)", ort, 2),
+            "notiz": de,
+            "notiz_en": en,
+            "herkunft_intern": herkunft,
+        }
+        ergebnis[name] = m
+    return ergebnis
+
+
+def striker(zeilen):
+    ergebnis = {}
+    for z in zeilen:
+        name = name_von(z, "Striker", "Striker")
+        ort = f'striker "{name}"'
+        if name in ergebnis:
+            raise Fehler(f'striker "{name}" twice')
+        griff = feld(z, "Nutzbarer Griff (cm)", ort, 1, pflicht=True)
+        para = feld(z, "Paracordverl. (cm)", ort, 1, pflicht=True)
+        gesamt = feld(z, "Griff gesamt (cm)", ort, 1, pflicht=True)
+        fast_gleich(gesamt, griff + para, f"striker {name}: total handle")
+        kanten = z["Scharfe Kanten"]
+        if kanten is not None and (
+            isinstance(kanten, bool) or not isinstance(kanten, (int, float)) or not float(kanten).is_integer()
+        ):
+            raise Fehler(f'{ort}, column "Scharfe Kanten": not a whole number: {kanten!r}')
+        loch = feld(z, "Loch am Striker (mm)", ort, 2)
+        de, en = notiz("striker", name, z["Hinweis"])
+        ergebnis[name] = {
+            "tester": TESTER,
+            "stand": {"griffe": DATEN["griffe"][1], "kanten": DATEN["kanten"][1]},
+            "nutzbarer_griff_cm": griff,
+            "paracord_cm": para,
+            "griff_gesamt_cm": gesamt,
+            "scharfe_kanten": None if kanten is None else int(kanten),
+            "kantenlaenge_cm": feld(z, "Kantenlänge (cm)", ort, 1),
+            "loch_mm": loch,
+            "loch_herkunft": "foto" if loch is not None else None,
+            "notiz": de,
+            "notiz_en": en,
+        }
+    return ergebnis
+
+
+def sets(zeilen, stab_daten, striker_daten):
+    ergebnis = {}
+    for z in zeilen:
+        name = name_von(z, "Set", "Übersicht")
+        ort = f'set "{name}"'
+        if name in ergebnis:
+            raise Fehler(f'set "{name}" twice')
+        stab_name, striker_name = SET_ZUORDNUNG.get(name, (name, name))
+        if stab_name not in stab_daten or striker_name not in striker_daten:
+            raise Fehler(f'set "{name}": rod "{stab_name}" or striker "{striker_name}" is not in the file')
+        stab, strk = stab_daten[stab_name], striker_daten[striker_name]
+        schnur = feld(z, "Schnur (cm)", ort, 1)
+        verl_striker = feld(z, "Striker-Verl. (cm)", ort, 1, pflicht=True)
+        verl_stab = feld(z, "Stab-Verl. (cm)", ort, 1, pflicht=True)
+        stab_gesamt = feld(z, "Stab gesamt (cm)", ort, 1, pflicht=True)
+        mindest = feld(z, "Mindestschnur (cm)", ort, 1, pflicht=True)
+        frei, puffer = feld(z, "Freie Länge (cm)", ort, 1), feld(z, "Puffer (cm)", ort, 1)
+        # The set repeats values of its rod and striker: they must agree.
+        fast_gleich(verl_striker, strk["paracord_cm"], f"set {name}: striker extension")
+        fast_gleich(verl_stab, stab["paracord_max_cm"], f"set {name}: rod extension (maximum)")
+        fast_gleich(stab_gesamt, stab["gesamtlaenge_cm"], f"set {name}: overall rod length")
+        fast_gleich(mindest, verl_striker + 2 * verl_stab + stab_gesamt, f"set {name}: minimum cord")
+        if schnur is None:
+            if frei is not None or puffer is not None:
+                raise Fehler(f'set "{name}": free length or buffer without a cord')
+        else:
+            if frei is None or puffer is None:
+                raise Fehler(f'{ort}: a cord without free length or buffer')
+            fast_gleich(frei, schnur - verl_striker - verl_stab, f"set {name}: free cord length")
+            fast_gleich(puffer, frei - stab_gesamt - verl_stab, f"set {name}: buffer")
+        messung = text(z["Schnurmessung"])
+        if messung not in SCHNURMESSUNG:
+            raise Fehler(f'set "{name}": unknown cord measurement "{messung}"')
+        de, en = notiz("set", name, z["Hinweis"])
+        ergebnis[name] = {
+            "rod": stab_name,
+            "striker": striker_name,
+            "m": {
+                "tester": TESTER,
+                "stand": {"griffe": DATEN["griffe"][1]},
+                "stab": f"stab-{slug(stab_name)}",
+                "striker": f"striker-{slug(striker_name)}",
+                "schnur_cm": schnur,
+                "schnurmessung": SCHNURMESSUNG[messung],
+                "freie_laenge_cm": frei,
+                "puffer_cm": puffer,
+                "mindestschnur_cm": mindest,
+                "notiz": de,
+                "notiz_en": en,
+            },
+        }
+    return ergebnis
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("xlsx", type=Path, help="the operator's Excel file (read only, never copied)")
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "site/src/content/produkte")
+    ap.add_argument("--dry-run", action="store_true", help="check and report, write nothing")
+    args = ap.parse_args()
+
+    try:
+        daten, legende = lesen(args.xlsx)
+        legende_pruefen(legende)
+        stab_daten = staebe(daten["Stäbe"])
+        striker_daten = striker(daten["Striker"])
+        set_daten = sets(daten["Übersicht"], stab_daten, striker_daten)
+    except Fehler as e:
+        sys.exit(f"Import stopped: {e}")
+    except (TypeError, ValueError, KeyError, AttributeError) as e:  # a cell of a kind this script does not expect
+        sys.exit(f"Import stopped: unexpected content in the file ({type(e).__name__}: {e})")
+
+    dateien = {}
+    for name, m in stab_daten.items():
+        dateien[f"stab-{slug(name)}.json"] = produkt("feuerstahl", name, m)
+    for name, m in striker_daten.items():
+        dateien[f"striker-{slug(name)}.json"] = produkt("striker", name, m)
+    for name, s in set_daten.items():
+        dateien[f"set-{slug(name)}.json"] = produkt("set", name, s["m"])
+    if len(dateien) != len(stab_daten) + len(striker_daten) + len(set_daten):
+        sys.exit("Import stopped: two products would get the same file name")
+    # A reference must name a file this import writes.
+    for datei, p in dateien.items():
+        for ref in ("stab", "striker"):
+            ziel = p["messungen"].get(ref)
+            if ziel is not None and f"{ziel}.json" not in dateien:
+                sys.exit(f"Import stopped: {datei}: {ref} {ziel} is not written")
+
+    print(f"{len(stab_daten)} rods, {len(striker_daten)} strikers, {len(set_daten)} sets")
+    if args.dry_run:
+        print("dry run: nothing written")
+        return
+    args.out.mkdir(parents=True, exist_ok=True)
+    for datei, p in dateien.items():
+        (args.out / datei).write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"written to {args.out}")
+    alt = sorted(
+        f.name
+        for muster in ("stab-*.json", "striker-*.json", "set-*.json")
+        for f in args.out.glob(muster)
+        if f.name not in dateien
+    )
+    if alt:
+        print("Not in the file any more (not deleted): " + ", ".join(alt))
+
+
+if __name__ == "__main__":
+    main()

@@ -1071,6 +1071,29 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   white-space: nowrap;
 }
 
+/* Decorative bar of the usable share in the table of rods: overall length of the rod on a scale common to all rods (the
+   outlined bar), its usable part on top (the filled accent bar). The numbers stand in the cells; the bar is aria-hidden. Colours of
+   the theme: the accent fill against the outlined bar and the outline against the table both have enough contrast. */
+.balken {
+  display: inline-block;
+  vertical-align: middle;
+  width: 6rem;
+  height: 0.5rem;
+  margin-left: var(--space-2);
+  overflow: visible;
+}
+
+.balken-gesamt {
+  fill: var(--border);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.balken-nutzbar {
+  fill: var(--accent);
+}
+
 /* In narrow cards the count text may wrap; table values keep nowrap. */
 .raster .zahl {
   white-space: normal;

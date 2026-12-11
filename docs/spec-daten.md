@@ -1,76 +1,142 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
-Version 0.1, Entwurf vom 02.12.2026. Gilt erst nach Freigabe durch den Betreiber.
+Status: freigegeben
+Version: 1.0
+Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
 
 ## Ziel
 
-Die eigenen Messungen des Betreibers aus der Excel-Datei
-`Feuerstahl_Messungen_ohne_Personen.xlsx` (bereinigt, ohne das Blatt „Personen“) kommen ins
-Datenmodell der Website und erscheinen im Vergleichstest, deutsch und englisch. Die Rohdatei
-mit Personenangaben kommt nie ins Repo.
+Die eigenen Messungen des Betreibers aus seiner Excel-Datei zu Schnur-, Griff- und Stabmaßen (ohne
+Personenangaben, ohne Blatt „Personen“) kommen ins
+Datenmodell der Website und erscheinen im Vergleichstest, deutsch und englisch. Die Excel-Datei kommt nie ins
+Repo. Die Rohdatei mit Personenangaben ebenso wenig.
 
 ## Umfang dieses Schritts
 
-1. **Stäbe** (12, Blatt „Stäbe“): Bauart, Gesamtlänge, nutzbare Länge, Grifflänge,
-   Paracordverlängerung (Wert oder Bereich bis), Durchmesser, Lochdurchmesser.
-2. **Striker** (12, Blatt „Striker“): nutzbarer Griff, Paracordverlängerung, Anzahl scharfer
-   Kanten, Kantenlänge (eine oder zwei), Lochdurchmesser.
-3. **Sets** (13, Blatt „Schnur“): welcher Stab, welcher Striker, Schnurlänge (einfache
-   Länge), Herkunft der Schnur („ab Werk“ oder „selbst gewählt“).
-4. **Pullback** (Blatt „Pullback 2026-11-23“, 31 Kombinationen aus Stab und Striker, je
-   5 Züge): gespeichert alle 5 Werte, angezeigt der Median, dazu Datum der Messung.
-5. **Volumen** des Stabs, berechnet aus Durchmesser und Länge (π · r² · L), als
-   „berechnet“ gekennzeichnet; welche Länge je Stab zählt, übernimmt die Spalte
-   „Länge für Volumen“ aus der Datei.
-6. **Testmethodik** im Vergleichstest um Messmittel und Pullback ergänzt (siehe unten).
+Blätter der Datei: „Übersicht“, „Striker“, „Stäbe“ und „Legende“. Es gibt kein Blatt zu Pullback und kein Blatt mit
+Personenangaben.
 
-## Nicht in diesem Schritt (offen beim Betreiber)
+1. **Stäbe** (12, Blatt „Stäbe“): Bauart, Gesamtlänge, nutzbare Stablänge, nutzbare Grifflänge,
+   Paracordverlängerung (Wert oder Bereich von bis), Durchmesser, Lochdurchmesser („Loch am Stab“), dazu berechnet
+   Griffstrecke (min und max) und Rundungsrest. Die Seite rechnet außerdem „Anteil nutzbar (%)“ (nutzbare Stablänge
+   geteilt durch Gesamtlänge, ganze Prozent) und zeigt dazu einen dekorativen Balken (Gesamtlänge auf einer
+   gemeinsamen Skala, der nutzbare Teil hervorgehoben). Der Anteil wird beim Bauen berechnet und nicht gespeichert.
+2. **Striker** (11, Blatt „Striker“): nutzbarer Griff, Paracordverlängerung, Anzahl scharfer Kanten, Kantenlänge,
+   Lochdurchmesser („Loch am Striker“), dazu berechnet Griff gesamt.
+3. **Sets** (13, Blatt „Übersicht“): welcher Stab, welcher Striker, Schnurlänge (einfache Strecke), Schnurmessung
+   (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Schnurlänge, Puffer und Mindestschnur.
+4. **Berechnete Werte** sind in der Tabelle und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
+   Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
+   erscheinen unter den Tabellen.
+5. **Puffer und Mindestschnur** werden angezeigt, mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
+6. **Testmethodik** im Vergleichstest um Messmittel und die Definitionen der Maße ergänzt (siehe unten).
 
-- **Zündversuche und Bewertungen:** Bedeutung von „Züge“ (100 = abgebrochen?), „Zunder“,
-  „Hilfe“, Bewertungsskala und „Kordel frei“ ist offen. Die Daten werden erst übernommen,
-  wenn das geklärt ist. Damit auch die getrennte Auswertung für Linkshänder und Kinder (Blatt
-  „Gruppen“).
-- **Puffer und freie Länge:** Bedeutung der Formeln im Blatt „Puffer“ ist offen; nicht
-  angezeigt.
-- **Herstellerangaben und Preise:** nicht Teil der Excel-Datei; Felder bleiben leer, bis sie
-  mit Quelle ergänzt werden.
+## Nicht in diesem Schritt
+
+- **Pullback:** Die Datei enthält keine Pullback-Messungen. Das Thema kommt später, sobald der Betreiber die Daten
+  nachliefert. Bis dahin steht Pullback weder in den Daten noch auf der Seite noch in der Testmethodik.
+- **Zündversuche und Bewertungen:** Sie sind nicht in der Datei (Blatt „Legende“, „Nicht enthalten“). Bedeutung von
+  „Züge“, „Zunder“, „Hilfe“, Bewertungsskala und „Kordel frei“ ist offen. Damit auch die getrennte Auswertung für
+  Linkshänder und Kinder.
+- **Herstellerangaben und Preise:** nicht Teil der Datei; Felder bleiben leer, bis sie mit Quelle ergänzt werden.
+  Auch Angaben von Händlern oder Herstellern, die in einer Notiz der Datei stehen, kommen nicht auf die Seite
+  (entfernt: „Händler nennt 8,6 mm Durchmesser“ beim Wildo Fire-Flash Pro Large, weil ohne Quelle).
+  Entscheidung des Betreibers am 11.12.2026: Materialangaben sind Herstellerangaben. Beim Exotac polySTRIKER XL ist
+  „Hartmetall“ entfernt, weil keine Herstellerquelle erreichbar ist; „rastet im Griff ein“ bleibt als eigene
+  Beobachtung. Beim Sharpal 129N steht das Kantenmaterial „Wolframkarbid“ (englisch „tungsten carbide“) unter
+  `herstellerangaben` (`material`, `material_en`) mit `quelle_url`
+  (https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool, dieselbe Quelle wie im Artikel
+  „Striker: Worauf achten“). Die Seite zeigt es in der Zeile des Strikers als eigenen Satz „Kanten laut Hersteller aus
+  Wolframkarbid (Quelle)“ mit Link, nie vermischt mit den eigenen Messungen; die eigene Beobachtung „sehr stabile und
+  harte Kanten“ bleibt in der Notiz.
+- **Sharpal 129N und Silent Bushcraft XXXL:** Der Sharpal ist nur ein Ersatz-Striker für den Silent Bushcraft XXXL,
+  der ohne Striker kommt, nicht der Referenz-Striker der Testmethode (Entscheidung des Betreibers am 11.12.2026). Die
+  Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar).
 - **Rangliste und Rechner** zu Einsatzzwecken: Schritt 3.
 
 ## Begriffe und Messmethode
 
-- **Pullback:** Der Striker bleibt mit der Hand an einer Stelle, der Stab wird zurückgezogen.
-  Gemessen ist die Strecke in cm, bis die Bewegung von selbst stoppt. Sie hängt vom
-  Verhältnis zwischen der Weichheit des Stabs und der Härte der Strikerkante ab, und von der
-  Länge des Stabs. Gemessen ohne Schnur, damit die Bewegung frei ist. (Wortlaut nach Angabe
-  des Betreibers; Formulierung auf der Seite vom Betreiber freizugeben.)
-- **Messmittel:** Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit
-  digitalem Messschieber. Keine Angabe zu Toleranzen ohne Quelle.
+Die Begriffe stehen im Blatt „Legende“ der Datei und in `docs/glossar.md`. Auf der Seite stehen sie in der Ich-Form des
+Betreibers.
+
+- **Messmittel:** Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber. Einige
+  Durchmesser und alle Lochdurchmesser sind aus einem Foto vermessen. Keine Angabe zu Toleranzen ohne Quelle.
+- **Berechnet:** Rechenwert aus gemessenen Werten, nicht selbst gemessen. Berechnet sind Griffstrecke,
+  Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur.
+- **Volumen:** Die Datei hat ein berechnetes Volumen je Stab. Seine Grundlage ist uneinheitlich: bei sechs Stäben die
+  Gesamtlänge, bei sechs die nutzbare Stablänge. Die Werte sind nicht vergleichbar. Entscheidung des Betreibers am
+  11.12.2026: Das Volumen steht weiter in den JSON-Dateien (`volumen_cm3`), wird aber nicht angezeigt, weder als Spalte noch
+  im Datenstand. Ein Kommentar am Feld im Schema sagt das auch.
+- **Längen:** Auch die Längen von Ödland, Ember Rock, Newaner und Silent Bushcraft sind wie bei den anderen Stäben
+  gemessen (Bestätigung des Betreibers am 11.12.2026), obwohl die Datei bei ihnen ein Foto als Quelle nennt. Die Seite
+  nennt für Längen nie ein Foto.
+- **Puffer und Mindestschnur:** berechnet, nicht in der Praxis geprüft. Ein negativer Puffer heißt: Die freie Schnur
+  reicht rechnerisch nicht bis zur Stabspitze. Die seitliche Lage der Strikerhand ist dabei nicht berücksichtigt.
+- **Hinweis zum Ours Furtif XL (Stab):** Der Betreiber hat am 11.12.2026 den Wortlaut „Ich nutze den Stab mit dem
+  Wildo-Striker.“ ausdrücklich freigegeben (statt „Im Test läuft der Stab mit dem Wildo-Striker.“): Er nutzt diesen Stab
+  zusammen mit dem Wildo-Striker. Ein Test steht nicht dahinter. Das Skript trägt den Satz in `NOTIZEN` ein
+  (englisch: „I use the rod with the Wildo striker.“).
+- **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
+  Tabelle beim Set.
 - **Tester:** „Funken & Stahl“.
+- **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben;
+  bei Ödland, Ember Rock, Newaner und Silent Bushcraft aus einem Foto vermessen (kein eigenes Datum). Lochdurchmesser
+  aus einem Foto. Schnur und Strikergriffe
+  22.11.2026. Strikerkanten 29.09.2026.
+- **Herkunft auf der Seite:** Ein Durchmesser aus dem Foto steht als „aus einem Foto vermessen“, alle anderen Maße
+  als „eigene Messung“. Interne Herkunftsangaben der Datei (Programme, Fotonamen, Dateinamen) stehen nur in den
+  JSON-Dateien zur Nachvollziehbarkeit und erscheinen nie auf der Seite.
 
 ## Datenmodell
 
-- Erweiterung von `site/src/content.config.ts` (Sammlung `produkte`): je Kategorie
-  (`feuerstahl`, `striker`, `set`) eigene optionale Messfelder im Block `eigenerTest.gemessen`;
-  Sets verweisen auf Stab und Striker per Kennung.
-- Pullback als eigene Sammlung oder Datei je Kombination (Stab, Striker, Datum, 5 Werte).
-- Ein Skript übernimmt die Daten aus der bereinigten Excel-Datei einmalig in JSON-Dateien;
-  die JSON-Dateien sind danach die Quelle. Das Skript prüft, dass kein Blatt „Personen“ und
-  keine Spalte mit Alter, Handkraft, Handbreite oder Datum zu Personen übernommen wird.
-- Englische Feldbezeichnungen nach `docs/glossar.md`; neue Begriffe (Pullback, nutzbare
-  Länge, Grifflänge, Lochdurchmesser, Kantenlänge, Schnur ab Werk) vorher ins Glossar,
-  Freigabe durch den Betreiber.
+- Sammlung `produkte` in `site/src/content.config.ts`: Die Messungen ohne Zündversuch stehen in einem eigenen
+  optionalen Block `messungen`, **nicht** in `eigenerTest`. `eigenerTest` bedeutet eigene Tests mit Zündversuch, und die
+  Seite zählt solche Produkte als „getestet“. `hersteller` ist optional: Der Name bleibt, wie er in der Datei steht
+  (Marke und Modell werden nicht getrennt). `herstellerangaben` bleibt leer, außer wo der Betreiber eine Herstellerangabe mit Quelle freigegeben hat (Sharpal 129N, siehe oben).
+- Je Kategorie eigene optionale Felder im Block `messungen`: Stab (`feuerstahl`) mit `bauart`, Längen, Paracord,
+  `durchmesser_mm` und `durchmesser_herkunft`, `loch_mm`, berechnet `griffstrecke_min_cm`, `griffstrecke_max_cm`,
+  `rundungsrest_cm` und `volumen_cm3` (nicht angezeigt). Striker mit `nutzbarer_griff_cm`, `paracord_cm`, `scharfe_kanten`,
+  `kantenlaenge_cm`, `loch_mm`, berechnet `griff_gesamt_cm`. Set (`set`) mit `stab` und `striker` (Verweise auf
+  Produkte; eine unbekannte Kennung bricht den Build ab), `schnur_cm`, `schnurmessung`, berechnet `freie_laenge_cm`,
+  `puffer_cm`, `mindestschnur_cm`. Dazu je Produkt `tester`, `stand` (Datenstand je Gruppe), `notiz` und `notiz_en`.
+- Das Schema prüft, dass bei einem Bereich das Minimum nicht größer ist als das Maximum (`paracord_min_cm` und
+  `paracord_max_cm`, `griffstrecke_min_cm` und `griffstrecke_max_cm`).
+- Was in der Datei leer ist, fehlt auch in den Daten (zum Beispiel das Loch des Silent Bushcraft XXXL oder die Schnur
+  seines Sets).
+- Die Dateien der Produkte heißen `stab-…json`, `striker-…json` und `set-…json` in `site/src/content/produkte/`.
+- **Import:** `tools/messdaten-import.py` (Aufruf `python3 -I tools/messdaten-import.py <Pfad zur xlsx>`, benötigt
+  `openpyxl`, systemweit installiert: `python3 -I` ignoriert die Pakete des Benutzers) liest die Datei und schreibt eine JSON-Datei je Produkt. Es rundet Gleitkommareste (cm auf 0,1, mm auf
+  0,01, Volumen auf 0,01), prüft, dass die Sets zu den Stäben und Strikern passen, und bricht ab, wenn die Datei ein
+  Blatt oder eine Spalte hat, deren Name die Stämme „person“, „handkraft“ oder „handbreite“ enthält (auch
+  „Personendaten“, „Handkraft_kg“), das Wort „Alter“, ein Wort, das mit „Alters“ beginnt („Altersgruppe“), die Zusammensetzungen
+  „Lebensalter“, „Kindesalter“, „Kinderalter“, „Jugendalter“ und „Erwachsenenalter“ oder die englischen Wörter „Age“ und
+  „Name“ (ganze Wörter); Namen wie „Alternativ“ oder „Schalter“ sind erlaubt. Fehlt in einer Zelle ein Längen- oder
+  Verlängerungswert, den die Prüfrechnung braucht, oder steht Text in einer Zahlenzelle (auch bei „Scharfe Kanten“),
+  bricht das Skript mit einer Meldung „Import stopped: …“ ab, die Zeile und Spalte nennt. Leere optionale Felder (keine
+  Schnur, kein Loch, kein Durchmesser) bleiben weg. Die Datei wird nie ins Repo
+  kopiert. **Die JSON-Dateien sind danach die Quelle**; das Skript läuft nur, wenn der Betreiber eine neue Fassung der
+  Datei liefert, und überschreibt dann die JSON-Dateien. Das Skript trägt die englischen Notizen (`notiz_en`) und die
+  englischen Setnamen (`name_en`) ein; sie sind Übersetzungen nach `docs/glossar.md`.
+- Englische Feldbezeichnungen und Begriffe nach `docs/glossar.md` (Abschnitt „Messdaten: Maße, Schnur und berechnete
+  Werte“), vorher ins Glossar aufgenommen.
 
 ## Abnahmekriterien
 
-- [ ] Alle 12 Stäbe, 12 Striker und 13 Sets erscheinen im Vergleichstest, deutsch und
-      englisch, mit den Werten aus der Datei; Zahlen stimmen mit der Datei überein (Test
-      gegen eine Prüfliste).
-- [ ] Pullback zeigt je Kombination den Median der 5 Züge und das Messdatum; alle 5 Werte
-      sind in den Daten gespeichert.
-- [ ] Berechnete Werte (Volumen) sind als berechnet gekennzeichnet.
-- [ ] Kein Wert erscheint, der nicht in der Datei steht; leere Felder bleiben leer.
-- [ ] Keine Personendaten im Repo und auf der Website (Prüfung im Test).
-- [ ] Testmethodik nennt Messmittel und beschreibt Pullback.
+- [ ] Alle 12 Stäbe, 11 Striker und 13 Sets erscheinen im Vergleichstest, deutsch und englisch, mit den Werten aus
+      der Datei; Zahlen stimmen mit der Datei überein (Test gegen eine Prüfliste).
+- [ ] Berechnete Werte (Griffstrecke, Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
+      in den Tabellen („berechnet“ im Spaltenkopf) und im Schema (Feldname und Kommentar in
+      `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
+      Mindestschnur zusätzlich als „nicht in der Praxis geprüft“.
+- [ ] Kein Wert erscheint, der nicht in der Datei steht oder daraus berechnet ist (nur die Spalten mit „berechnet“); leere Felder bleiben leer; keine Händler- oder
+      Herstellerangabe, außer dem Kantenmaterial des Sharpal 129N als eigener Satz „laut Hersteller“ mit Quelle.
+- [ ] Keine interne Herkunftsangabe (Programm, Foto- oder Dateiname) auf der Seite.
+- [ ] Keine Personendaten im Repo und auf der Website (Prüfung im Test); die Excel-Datei liegt nicht im Repo.
+- [ ] Die Statusbox des Vergleichstests sagt, dass es eigene Messungen von Maßen sind und die Zündtests noch nicht
+      veröffentlicht sind; nirgends steht „getestet“ oder „Testergebnisse“ für diese Daten. Es gibt kein
+      schema.org-`Review` und kein `Product` für Produkte, die nur Messungen haben.
+- [ ] Testmethodik nennt Messmittel und die Definitionen von nutzbarer Länge, Griff, Schnur, freier Länge, Puffer und
+      Mindestschnur; sie beschreibt Pullback noch nicht.
 - [ ] Englische Fassung von einem zweiten Agenten gegen die deutsche geprüft.
-- [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Tabellen
-      mit Kopfzeilen, auf dem Handy lesbar).
+- [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Tabellen mit Kopfzeilen, auf dem
+      Handy lesbar).

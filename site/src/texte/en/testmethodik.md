@@ -1,6 +1,6 @@
 ## What I test
 
-I test ferro rods, strikers, tethers and sets myself, following the procedure on this page. Until I have tested a product, the product table in the [comparison](../comparison/) says ‘Not tested yet’.
+I test ferro rods, strikers, tethers and sets myself, following the procedure on this page. Until I have tested a product, the [comparison](../comparison/) shows at most my dimensions for it, or ‘Not tested yet’.
 
 - **Ferro rod:** the rod with its handle. I measure its dimensions, weight and material removed, and carry out the ignition tests with my reference striker.
 - **Striker:** I measure its dimensions and weight and carry out the ignition tests on my reference rod. The material removed from the reference rod shows how much material a striker scrapes off.
@@ -25,8 +25,9 @@ To make results comparable, I use the same reference striker for all rods and th
 | Left-handed use | Five ignition rounds with hands swapped, check of handle shapes | Yes, Limited, No |
 | Suitability for children | Handle thickness, edges and burrs, striking path | Yes, Limited, No |
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
+| Dimensions without ignition tests (rods, strikers, sets) | Lengths with a folding rule of accuracy class II, diameters with digital callipers, some diameters and the hole diameters measured from a photo | cm, mm |
 
-Only values from these measurements appear in the ‘My own measurements’ column of the product table. Manufacturer specifications are listed separately alongside them.
+Only values from these measurements appear in the ‘My own measurements’ column and in the dimension tables. Manufacturer specifications are listed separately alongside them.
 
 ## Conditions and procedure
 
@@ -64,6 +65,28 @@ The order is the same for every product:
 - **Weight:** on a precision scale with 0.01 g resolution, without packaging. For ferro rods and strikers I weigh the part with everything permanently attached; for sets I weigh the complete set. I also record the individual weights of the set’s parts. Before each series of measurements I check the scale with a test weight.
 
 **Specification:** I round lengths and diameters to 0.1 mm. Anything that does not fit in the callipers I measure with a folding rule of accuracy class II and round to whole millimetres.
+
+## Measurements without ignition tests
+
+The dimensions of the rods, strikers and sets in the [comparison](../comparison/) are my own measurements without ignition tests. They are not test results: I have not yet published ignition tests for these products. The measuring instruments and terms here apply to these dimensions. The procedure in the other sections applies to the tests.
+
+**Measuring instruments:**
+
+- I measure lengths with a folding rule of accuracy class II.
+- I measure diameters with digital callipers.
+- I measured some diameters and the hole diameters from a photo. The comparison says so for each diameter.
+- I give no tolerances, because I have no source for them.
+
+**Terms:**
+
+- **Usable length:** for a rod, what counts is the part that lies free when scraping (usable rod length). I measure the part for the hand from the thumb to the middle of the hand (usable handle length). On a striker, the part the hand holds is called the usable handle.
+- **Paracord extension:** paracord that lies in the hand as an extension of the handle. At the rod I measure from the middle of the hole at the held handle to where the cord leaves at the little-finger end of the hand. Where there is a range, I give the minimum and the maximum.
+- **Usable share:** how many per cent of the overall length of a rod I can use for scraping. The value is calculated and rounded to whole per cent.
+- **Cord:** the single length between the striker and the rod, without counting the loop twice.
+- **Free cord length:** the cord less the paracord extensions at the striker and the rod. It is calculated.
+- **Buffer:** shows whether the free cord length reaches the tip of the rod on paper. From the free cord length I subtract the overall length of the rod and the extension at the rod. A negative value means it does not reach.
+- **Minimum cord length:** the minimum length the cord must have, on paper. It follows from both extensions and the overall length of the rod, with the extension at the rod counted twice.
+- **Calculated:** a value that I work out from measured values instead of measuring it myself. Buffer and minimum cord length are calculated and have not yet been checked in practice. The tables say so.
 
 ## Material removed per strike
 
