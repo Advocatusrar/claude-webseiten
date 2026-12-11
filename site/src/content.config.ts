@@ -265,6 +265,23 @@ const produkte = defineCollection({
             message: `"${von}" must not be larger than "${bis}"`,
           });
       }
+      // A rod has an overall length above zero, and its usable rod length does not exceed it.
+      if (p.kategorie === 'feuerstahl') {
+        const [gesamt, nutzbar] = [m.gesamtlaenge_cm, m.nutzbare_stablaenge_cm];
+        // A negative value is already refused by `cm`; only zero is left for this message.
+        if (gesamt === 0)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['messungen', 'gesamtlaenge_cm'],
+            message: '"gesamtlaenge_cm" must be larger than 0',
+          });
+        else if (gesamt !== undefined && gesamt > 0 && nutzbar !== undefined && nutzbar > gesamt)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['messungen', 'nutzbare_stablaenge_cm'],
+            message: '"nutzbare_stablaenge_cm" must not be larger than "gesamtlaenge_cm"',
+          });
+      }
       if (p.kategorie === 'set' && (!m.stab || !m.striker))
         ctx.addIssue({ code: 'custom', path: ['messungen'], message: 'a set needs "stab" and "striker"' });
     }),

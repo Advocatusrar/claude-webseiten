@@ -88,7 +88,7 @@ export function bereich(von: number | undefined, bis: number | undefined, sprach
 /** Usable share of a rod in whole percent: usable rod length divided by overall length (calculated on the page, not stored). */
 export function anteilNutzbar(m: Pick<Messungen, 'nutzbare_stablaenge_cm' | 'gesamtlaenge_cm'>): number | undefined {
   const { nutzbare_stablaenge_cm: nutzbar, gesamtlaenge_cm: gesamt } = m;
-  return nutzbar === undefined || gesamt === undefined || gesamt <= 0
-    ? undefined
-    : Math.round((100 * nutzbar) / gesamt);
+  if (nutzbar === undefined || gesamt === undefined || gesamt <= 0 || nutzbar > gesamt) return undefined;
+  // toFixed(9) removes floating point residue (100 * 2.3 / 4 = 57.49999999999999) so that exact halves round up.
+  return Math.round(Number(((100 * nutzbar) / gesamt).toFixed(9)));
 }

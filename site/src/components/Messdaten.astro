@@ -262,7 +262,7 @@ const st = T.set.spalten;
                 </td>
                 <td class="zahl" data-label={`${sp.anteil}, ${T.berechnet}`}>
                   {n(anteilNutzbar(m))}
-                  {m.gesamtlaenge_cm !== undefined && m.nutzbare_stablaenge_cm !== undefined && (
+                  {anteilNutzbar(m) !== undefined && (
                     <svg
                       class="balken"
                       viewBox="0 0 100 8"
@@ -274,14 +274,14 @@ const st = T.set.spalten;
                         class="balken-gesamt"
                         x="0"
                         y="0"
-                        width={(100 * m.gesamtlaenge_cm) / laengsterStab}
+                        width={(100 * m.gesamtlaenge_cm!) / laengsterStab}
                         height="8"
                       />
                       <rect
                         class="balken-nutzbar"
                         x="0"
                         y="0"
-                        width={(100 * m.nutzbare_stablaenge_cm) / laengsterStab}
+                        width={(100 * m.nutzbare_stablaenge_cm!) / laengsterStab}
                         height="8"
                       />
                     </svg>
