@@ -1,9 +1,12 @@
 // The import script tools/messdaten-import.py (docs/spec-daten.md, "Import"): it reads the operator's Excel file and
-// writes one JSON file per product, and it stops, writing nothing, when the file has a sheet "Personen" or a column with
-// Alter, Handkraft, Handbreite or Person ("Keine Personendaten im Repo"). Checked with small synthetic workbooks built
-// here: one valid workbook (a rod, a striker and their set, the values of the Ember Rock XXL with floating point
-// leftovers) as the control, and the same workbook with a sheet or a column of personal data added. A column added
-// after the expected ones matters most: the script compares only the expected columns and would ignore the rest.
+// writes one JSON file per product, and it stops, writing nothing, when a sheet or a column is named for personal data
+// ("Keine Personendaten im Repo"): the stems "person", "handkraft" and "handbreite" anywhere in the name, compounds
+// included ("Personendaten", "Handkraft_kg"), the word "Alter" ("Alter_Jahre") or a word starting with "Alters"
+// ("Altersgruppe"). Names that only contain "alter" inside another word ("Alternativ", "Schalter") pass. Checked with
+// small synthetic workbooks built here: one valid workbook (a rod, a striker and their set, the values of the Ember Rock
+// XXL with floating point leftovers) as the control, the same workbook with a sheet or a column of personal data added,
+// and the same workbook with a harmless column added, which must import exactly like the control. A column added after
+// the expected ones matters most: the script compares only the expected columns and would ignore the rest.
 //
 // The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the workbooks are real .xlsx
 // files and the script runs as the operator runs it (python3 -I tools/messdaten-import.py <xlsx> --out <dir>). Where it
@@ -276,6 +279,32 @@ const PERSONEN: { fall: string; mappe: Mappe; meldung: string }[] = [
     mappe: mitSpalte('Legende', 'Person'),
     meldung: 'sheet "Legende", column "Person": personal data',
   },
+  {
+    fall: 'a sheet "Personendaten" (compound)',
+    mappe: mitBlatt('Personendaten'),
+    meldung: 'sheet "Personendaten": personal data',
+  },
+  {
+    fall: 'a column "Handkraft_kg" in "Striker" (compound)',
+    mappe: mitSpalte('Striker', 'Handkraft_kg'),
+    meldung: 'sheet "Striker", column "Handkraft_kg": personal data',
+  },
+  {
+    fall: 'a column "Altersgruppe" in "Stäbe" (word starting with "Alters")',
+    mappe: mitSpalte('Stäbe', 'Altersgruppe'),
+    meldung: 'sheet "Stäbe", column "Altersgruppe": personal data',
+  },
+  {
+    fall: 'a column "Alter_Jahre" in "Übersicht" (the word "Alter")',
+    mappe: mitSpalte('Übersicht', 'Alter_Jahre'),
+    meldung: 'sheet "Übersicht", column "Alter_Jahre": personal data',
+  },
+];
+
+/** Workbooks with a harmless extra column whose name contains "alter" inside another word: imported like the control. */
+const HARMLOS: { fall: string; mappe: Mappe }[] = [
+  { fall: 'a column "Alternativ" in "Stäbe"', mappe: mitSpalte('Stäbe', 'Alternativ') },
+  { fall: 'a column "Schalter" in "Striker"', mappe: mitSpalte('Striker', 'Schalter') },
 ];
 
 type Lauf = { status: number | null; stdout: string; stderr: string; dateien: string[]; aus: string };
@@ -301,6 +330,7 @@ beforeAll(async () => {
   const faelle: [string, Mappe][] = [
     ['gueltig', GUELTIG],
     ...PERSONEN.map((p, i): [string, Mappe] => [`p${i}`, p.mappe]),
+    ...HARMLOS.map((h, i): [string, Mappe] => [`h${i}`, h.mappe]),
   ];
   for (const [name, mappe] of faelle) writeFileSync(join(ordner, `${name}.json`), JSON.stringify(mappe));
   if (ECHT) {
@@ -330,19 +360,30 @@ afterAll(() => {
   if (ordner) rmSync(ordner, { recursive: true, force: true });
 });
 
+/** Checks a run that must have imported the valid workbook: exit 0, exactly the expected files, accepted by the schema. */
+function wieErwartet(lauf: Lauf) {
+  expect(lauf.status, lauf.stderr).toBe(0);
+  expect(lauf.stdout).toContain('1 rods, 1 strikers, 1 sets');
+  expect(lauf.dateien).toEqual(Object.keys(ERWARTET));
+  const schema = collections.produkte.schema as unknown as { safeParse: (x: unknown) => { success: boolean } };
+  for (const datei of lauf.dateien) {
+    const inhalt = JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
+    expect(inhalt, datei).toEqual(ERWARTET[datei as keyof typeof ERWARTET]);
+    expect(schema.safeParse(inhalt).success, `${datei}: schema`).toBe(true);
+  }
+}
+
 describe(`tools/messdaten-import.py (${ECHT ? 'real .xlsx files read with openpyxl' : 'openpyxl replaced by a stand-in'})`, () => {
   it('imports the valid workbook: one file per product, floating point leftovers rounded, accepted by the schema', () => {
-    const lauf = laeufe.get('gueltig')!;
-    expect(lauf.status, lauf.stderr).toBe(0);
-    expect(lauf.stdout).toContain('1 rods, 1 strikers, 1 sets');
-    expect(lauf.dateien).toEqual(Object.keys(ERWARTET));
-    const schema = collections.produkte.schema as unknown as { safeParse: (x: unknown) => { success: boolean } };
-    for (const datei of lauf.dateien) {
-      const inhalt = JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
-      expect(inhalt, datei).toEqual(ERWARTET[datei as keyof typeof ERWARTET]);
-      expect(schema.safeParse(inhalt).success, `${datei}: schema`).toBe(true);
-    }
+    wieErwartet(laeufe.get('gueltig')!);
   });
+
+  it.each(HARMLOS.map((h, i) => ({ ...h, name: `h${i}` })))(
+    'imports a workbook with $fall like the valid one (the extra column is not imported)',
+    ({ name }) => {
+      wieErwartet(laeufe.get(name)!);
+    },
+  );
 
   it.each(PERSONEN.map((p, i) => ({ ...p, name: `p${i}` })))(
     'refuses a workbook with $fall and writes nothing',

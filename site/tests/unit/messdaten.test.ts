@@ -156,10 +156,10 @@ const SPALTEN: Record<Tabelle, Spalte[]> = {
     { key: 'stablaenge', de: 'Nutzbare Stablänge (cm)', en: 'Usable rod length (cm)' },
     { key: 'grifflaenge', de: 'Nutzbare Grifflänge (cm)', en: 'Usable handle length (cm)' },
     { key: 'paracord', de: 'Paracordverlängerung (cm)', en: 'Paracord extension (cm)' },
-    { key: 'griffstrecke', de: 'Griffstrecke (cm)', en: 'Handle span (cm)', mark: B },
-    { key: 'rest', de: 'Rundungsrest (cm)', en: 'Rounding remainder (cm)', mark: B },
+    { key: 'griffstrecke', de: 'Griffstrecke (cm)', en: 'Handle length with extension (cm)', mark: B },
+    { key: 'rest', de: 'Rundungsrest (cm)', en: 'Rounding difference (cm)', mark: B },
     { key: 'durchmesser', de: 'Durchmesser (mm)', en: 'Diameter (mm)' },
-    { key: 'herkunft', de: 'Herkunft Durchmesser', en: 'Source of diameter' },
+    { key: 'herkunft', de: 'Herkunft Durchmesser', en: 'Origin of diameter' },
     { key: 'loch', de: 'Loch am Stab (mm)', en: 'Hole in the rod (mm)' },
     { key: 'volumen', de: 'Volumen (cm³)', en: 'Volume (cm³)', mark: B },
     { key: 'hinweis', de: 'Hinweis', en: 'Note' },
@@ -181,7 +181,7 @@ const SPALTEN: Record<Tabelle, Spalte[]> = {
     { key: 'schnur', de: 'Schnur (cm)', en: 'Cord (cm)' },
     { key: 'verlStriker', de: 'Striker-Verlängerung (cm)', en: 'Striker extension (cm)' },
     { key: 'verlStab', de: 'Stab-Verlängerung (cm)', en: 'Rod extension (cm)' },
-    { key: 'frei', de: 'Freie Länge (cm)', en: 'Free cord length (cm)', mark: B },
+    { key: 'frei', de: 'Freie Schnurlänge (cm)', en: 'Free cord length (cm)', mark: B },
     { key: 'gesamt', de: 'Stab gesamt (cm)', en: 'Overall rod length (cm)' },
     { key: 'puffer', de: 'Puffer (cm)', en: 'Buffer (cm)', mark: BU },
     { key: 'mindest', de: 'Mindestschnur (cm)', en: 'Minimum cord length (cm)', mark: BU },
@@ -233,7 +233,7 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       volumen: p('15,29', '15.29'),
       hinweis: p(
         'Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.',
-        'No cord hole. Rounding remainder 0.1 cm. Volume calculated from the usable rod length and the measured diameter.',
+        'No cord hole. Rounding difference 0.1 cm. Volume calculated from the usable rod length and the measured diameter.',
       ),
     },
     'stab-wildo-fire-flash-pro-large': {
@@ -250,7 +250,7 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       hinweis: p('kein Hinweis', 'none'),
     },
     'stab-bushmen-hardy-xl': {
-      bauart: p('ganzer Metallstab', 'whole metal rod'),
+      bauart: p('ganzer Metallstab', 'all-metal rod'),
       gesamt: p('10'),
       stablaenge: p('6'),
       grifflaenge: p('4'),
@@ -295,6 +295,10 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       paracord: p('5,5', '5.5'),
       gesamt: p('10'),
       loch: p('2,74', '2.74'),
+      hinweis: p(
+        'Separater Griff. Auch am Ours Furtif XL verwendet.',
+        'Separate handle. Also used with the Ours Furtif XL.',
+      ),
     },
     'striker-light-my-fire-army': { griff: p('3'), paracord: p('7,5', '7.5'), hinweis: p('kein Hinweis', 'none') },
   },
@@ -311,6 +315,11 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       puffer: p('−19'),
       mindest: p('31'),
       messung: p('nachgemessen', 'remeasured'),
+      // The date of the note in the format of the language, as in the rest of the page.
+      hinweis: p(
+        'Schnur am 22. November 2026 nachgemessen (vorher 11 cm mit Fragezeichen).',
+        'Cord remeasured on 22 November 2026 (previously 11 cm, marked with a question mark).',
+      ),
     },
     'set-newaner-xxl': {
       name: p('Newaner XXL'),
@@ -353,10 +362,10 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       gesamt: p('12'),
       puffer: p('19,5', '19.5'),
       mindest: p('26,5', '26.5'),
-      messung: p('extra Test', 'extra test'),
+      messung: p('extra Test', 'separate trial'),
       hinweis: p(
         'Schnur in einem extra Test definiert. Der Striker ist der Wildo-Striker; die Striker-Verlängerung ist eine Annahme.',
-        'Cord defined in an extra test. The striker is the Wildo striker; the striker extension is an assumption.',
+        'Cord length determined in a separate trial. The striker is the Wildo striker; the striker extension is an assumption.',
       ),
     },
     'set-oedland-xxl-20-cm': {
@@ -398,14 +407,14 @@ const FALL = {
     produkteH2: 'Produkte im Vergleich',
     box: 'Stand der Tests',
     status: [
-      'bei 12 Stäben, 11 Strikern und 13 Sets',
+      'Bisher habe ich die Maße von 12 Stäben, 11 Strikern und 13 Sets gemessen.',
       'Das sind eigene Messungen von Maßen.',
       'Zündtests habe ich noch nicht veröffentlicht.',
     ],
     getestet: /getestet|Testergebnis/i,
     zahl: /^(?:−?\d+(?:,\d+)?(?: bis −?\d+(?:,\d+)?)?|keine Angabe)$/,
     datenstand: [
-      'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026; Volumen 13. November 2026. Durchmesser: eigene Messung, bei 4 Stäben aus einem Foto vermessen. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
+      'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026; Volumen 13. November 2026 bei 8 Stäben, bei 4 Stäben neu berechnet, ohne Datum. Durchmesser: eigene Messung, bei 4 Stäben aus einem Foto vermessen. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
       'Datenstand: Griffe und Paracordverlängerungen 22. November 2026; Kanten 29. September 2026. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
       'Datenstand Schnur: 22. November 2026.',
     ],
@@ -423,14 +432,14 @@ const FALL = {
     produkteH2: 'Products compared',
     box: 'Status of the tests',
     status: [
-      'for 12 rods, 11 strikers and 13 sets',
+      'So far I have measured the dimensions of 12 rods, 11 strikers and 13 sets.',
       'These are my own measurements of dimensions.',
       'I have not yet published any ignition tests.',
     ],
     getestet: /\btested\b|\btest results?\b/i,
     zahl: /^(?:−?\d+(?:\.\d+)?(?: to −?\d+(?:\.\d+)?)?|no data)$/,
     datenstand: [
-      'Data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026; volume 13 November 2026. Diameter: my own measurement, for 4 rods measured from a photo. I measured the hole diameters from a photo.',
+      'Data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026; volume 13 November 2026 for 8 rods, recalculated for 4 rods, without a date. Diameter: my own measurement, for 4 rods measured from a photo. I measured the hole diameters from a photo.',
       'Data as of: handles and paracord extensions 22 November 2026; edges 29 September 2026. I measured the hole diameters from a photo.',
       'Cord data as of: 22 November 2026.',
     ],
@@ -671,6 +680,15 @@ describe('schema of the measurements', () => {
     expect(fehler(mit(STAB, { rundungsrest_cm: -0.1, paracord_min_cm: 0, paracord_max_cm: 0 }))).toEqual([]);
   });
 
+  it('accepts a range whose ends are equal or where only one end is given', () => {
+    expect(fehler(mit(STAB, { paracord_min_cm: 6.5, paracord_max_cm: 6.5 }))).toEqual([]);
+    expect(fehler(mit(STAB, { griffstrecke_min_cm: 10, griffstrecke_max_cm: 10 }))).toEqual([]);
+    expect(fehler(mit(STAB, { griffstrecke_min_cm: 10.5, griffstrecke_max_cm: 11 }))).toEqual([]);
+    expect(fehler(mit(STAB, { paracord_max_cm: undefined }))).toEqual([]);
+    expect(fehler(mit(STAB, { paracord_min_cm: undefined }))).toEqual([]);
+    expect(fehler(mit(STAB, { griffstrecke_min_cm: 12 }))).toEqual([]);
+  });
+
   it.each([
     ['a rod with a cord (set field)', mit(STAB, { schnur_cm: 20 }), 'messungen.schnur_cm'],
     ['a rod with sharp edges (striker field)', mit(STAB, { scharfe_kanten: 2 }), 'messungen.scharfe_kanten'],
@@ -700,6 +718,21 @@ describe('schema of the measurements', () => {
       /^messungen\.durchmesser_herkunft: /,
     ],
     ['a measurement without tester', mit(STAB, { tester: undefined }), /^messungen\.tester: /],
+    [
+      'a paracord extension whose minimum is larger than its maximum',
+      mit(STAB, { paracord_min_cm: 7, paracord_max_cm: 6 }),
+      /^messungen\.paracord_min_cm: "paracord_min_cm" must not be larger than "paracord_max_cm"$/,
+    ],
+    [
+      'a paracord extension whose minimum is only 0.1 cm larger than its maximum',
+      mit(STAB, { paracord_min_cm: 6.6, paracord_max_cm: 6.5 }),
+      /^messungen\.paracord_min_cm: .*must not be larger than "paracord_max_cm"$/,
+    ],
+    [
+      'a handle length with extension whose minimum is larger than its maximum',
+      mit(STAB, { griffstrecke_min_cm: 12, griffstrecke_max_cm: 11 }),
+      /^messungen\.griffstrecke_min_cm: "griffstrecke_min_cm" must not be larger than "griffstrecke_max_cm"$/,
+    ],
   ])('refuses %s', (_fall, produkt, muster) => {
     expect(fehler(produkt)).toEqual([expect.stringMatching(muster)]);
   });
@@ -870,6 +903,11 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       expect(
         tab.rumpf.flatMap((r) => r.zellen.map((z) => z.text)).filter((w) => /(?:^|\s)-\d/.test(w)),
         `${t}: hyphen-minus before a number`,
+      ).toEqual([]);
+      // Dates in a note as on the rest of the page ("22. November 2026", "22 November 2026"), not "22.11.2026".
+      expect(
+        tab.rumpf.flatMap((r) => r.zellen.map((z) => z.text)).filter((w) => /\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(w)),
+        `${t}: numeric date`,
       ).toEqual([]);
     }
   });
