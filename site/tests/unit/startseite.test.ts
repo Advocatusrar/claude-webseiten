@@ -5,16 +5,18 @@
 //   date of their data (`messungen.stand`, every kind of date, every category); undefined without measured products.
 //   A product with only manufacturer data or only a test of its own (`eigenerTest`) is not counted.
 // - The proof strip below the hero: heading, the three numbers (12 rods, 11 strikers, 13 sets with the real files), the
-//   newest date (22 November 2026), the link to the comparison; the numbers and the date follow changed data; without a
-//   date there is no date sentence, without measured products no strip. It never says "getestet", "Testergebnis",
-//   "tested" or "test result": these are measurements of dimensions, not tests.
+//   newest date (22 November 2026), the links to the comparison and to the test method ("So messe ich", "How I
+//   measure"); the numbers and the date follow changed data; without a date there is no date sentence, without measured
+//   products no strip. It never says "getestet", "Testergebnis", "tested" or "test result": these are measurements of
+//   dimensions, not tests. llms.txt names the numbers of the start page only while there are measured products.
 // - One article list instead of three (the topic cards with their lists are gone): the newest four published articles,
 //   newest first, each with the names of its topics in its date line (new prop `themen` of ArtikelListe, written out
 //   here, not read from src/lib/labels.ts), and no target group tags inside the list. Elsewhere ArtikelListe names no
 //   topics unless asked to.
-// - One row of target group chips: German, a link to each target group page; English, a link to the English page of
-//   each group that has a published English article, plain text "(no articles yet)" for the others (no link, never to
-//   the German page). No other links to target group pages in the main content.
+// - One row of target group chips: German, a link to the page of each group with a published article, plain text
+//   "(noch keine Artikel)" for the others; English, a link to the English page of each group that has a published
+//   English article, plain text "(no articles yet)" for the others (no link, never to the German page). No other links
+//   to target group pages in the main content.
 // The order of the parts below the hero, the photo right after the safety note and the hero buttons are checked in the
 // browser (tests/e2e/hero-wortlaut.spec.ts) and in tests/unit/startseite-knoepfe.test.ts; the German chips in the
 // browser also in tests/e2e/zielgruppen.spec.ts.
@@ -24,10 +26,11 @@ import ArtikelListe from '../../src/components/ArtikelListe.astro';
 import { collections } from '../../src/content.config';
 import type { Artikel, ArtikelEn } from '../../src/lib/blog';
 import { nachweis } from '../../src/lib/messdaten';
-import { url } from '../../src/lib/url';
+import { absoluteUrl, url } from '../../src/lib/url';
 import StartEn from '../../src/pages/en/index.astro';
 import StartDe from '../../src/pages/index.astro';
-import { artikelPfad, veroeffentlichte, zielgruppenMitEnglischerSeite } from '../e2e/artikelquellen';
+import { GET as llmsTxt } from '../../src/pages/llms.txt';
+import { artikelPfad, veroeffentlichte, zielgruppenMitEnglischerSeite, zielgruppenVon } from '../e2e/artikelquellen';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
 import { produkteAusDateien, type Produkt } from './produktquellen';
@@ -244,7 +247,7 @@ const STREIFEN: Record<
     datum: string;
     datumssatz: string;
     ohneDatum: string;
-    link: { href: string; text: string };
+    links: { href: string; text: string }[];
     verboten: RegExp;
   }
 > = {
@@ -258,7 +261,10 @@ const STREIFEN: Record<
     datum: '22. November 2026',
     datumssatz: 'Datenstand',
     ohneDatum: 'Maße von Stäben, Strikern und Sets',
-    link: { href: url('vergleichstest/'), text: 'Alle Messwerte im Vergleichstest' },
+    links: [
+      { href: url('vergleichstest/'), text: 'Alle Messwerte im Vergleichstest' },
+      { href: url('testmethode/'), text: 'So messe ich' },
+    ],
     verboten: /getestet|testergebnis/i,
   },
   en: {
@@ -271,7 +277,10 @@ const STREIFEN: Record<
     datum: '22 November 2026',
     datumssatz: 'Data as of',
     ohneDatum: 'Dimensions of rods, strikers and sets',
-    link: { href: url('en/comparison/'), text: 'All measurements in the comparison' },
+    links: [
+      { href: url('en/comparison/'), text: 'All measurements in the comparison' },
+      { href: url('en/test-method/'), text: 'How I measure' },
+    ],
     verboten: /\btested\b|\btest results?\b/i,
   },
 };
@@ -302,7 +311,7 @@ describe('proof strip below the hero', () => {
   describe.each(SPRACHEN)('%s', (sprache) => {
     const soll = STREIFEN[sprache];
 
-    it('with the real product files: heading, 12 rods, 11 strikers, 13 sets, the newest date and the link to the comparison', async () => {
+    it('with the real product files: heading, 12 rods, 11 strikers, 13 sets, the newest date, the links to the comparison and to the test method', async () => {
       const s = streifen(await startseite(sprache));
       expect(s.anzahl, 'one proof strip').toBe(1);
       expect(s.beschriftet, 'section named by its heading').toBe(true);
@@ -310,7 +319,8 @@ describe('proof strip below the hero', () => {
       expect(s.zahlen).toEqual(soll.zahlen);
       expect(s.zeiten).toEqual(['2026-11-22']);
       expect(s.absatz.startsWith(`${soll.datumssatz} ${soll.datum}. ${soll.ohneDatum}`), s.absatz).toBe(true);
-      expect(s.links).toEqual([soll.link]);
+      // the comparison, then the test method ("So messe ich" / "How I measure"), nothing else
+      expect(s.links).toEqual(soll.links);
       expect(s.text).not.toMatch(soll.verboten);
     });
 
@@ -334,7 +344,7 @@ describe('proof strip below the hero', () => {
       expect(s.zeiten).toEqual([]);
       expect(s.absatz).not.toContain(soll.datumssatz);
       expect(s.absatz.startsWith(soll.ohneDatum), s.absatz).toBe(true);
-      expect(s.links).toEqual([soll.link]);
+      expect(s.links).toEqual(soll.links);
     });
 
     it.each([
@@ -348,6 +358,32 @@ describe('proof strip below the hero', () => {
       expect(html).toMatch(/<aside\b[^>]*aria-labelledby="sicherheit-zuerst"/);
       expect(html).toMatch(/<section\b[^>]*aria-labelledby="neueste"/);
     });
+  });
+});
+
+describe('llms.txt: the line of the start page names the numbers only while there are measured products', () => {
+  const START = '- [Start](%s): Startseite mit ';
+  async function startZeile(): Promise<string> {
+    const inhalt = await (await llmsTxt({} as Parameters<typeof llmsTxt>[0])).text();
+    const zeilen = inhalt.split('\n').filter((z) => z.startsWith(START.replace('%s', absoluteUrl(''))));
+    expect(zeilen, 'line of the start page').toHaveLength(1);
+    return zeilen[0];
+  }
+
+  it('with the real product files: the numbers, the newest articles and the entries by target group', async () => {
+    expect(await startZeile()).toBe(
+      `${START.replace('%s', absoluteUrl(''))}den Zahlen zu den gemessenen Produkten, den neuesten Artikeln und Einstiegen nach Zielgruppe`,
+    );
+  });
+
+  it.each([
+    ['no product at all', () => []],
+    ['only products without measurements', () => [NUR_HERSTELLER, NUR_TEST]],
+  ])('%s: no numbers', async (_, produkte) => {
+    stand.produkte = produkte();
+    expect(await startZeile()).toBe(
+      `${START.replace('%s', absoluteUrl(''))}den neuesten Artikeln und Einstiegen nach Zielgruppe`,
+    );
   });
 });
 
@@ -521,11 +557,15 @@ function chips(html: string): { reihen: number; chips: Chip[] } {
 }
 
 const alsLink = (pfad: string, name: string): Chip => ({ element: 'a', klasse: 'tag', href: url(pfad), text: name });
-const alsText = (name: string): Chip => ({
+/** A chip of a group without a page of its own in the language: plain text, written out per language. */
+const LEER_HINWEIS: Record<Sprache, string> = { de: '(noch keine Artikel)', en: '(no articles yet)' };
+const alsText = (name: string, sprache: Sprache = 'en'): Chip => ({
   element: 'span',
   klasse: 'tag tag-leer',
-  text: `${name} (no articles yet)`,
+  text: `${name} ${LEER_HINWEIS[sprache]}`,
 });
+/** German ids of the groups with a published German article, read from the source files (artikelquellen.ts). */
+const mitDeutschemArtikel = () => [...new Set(veroeffentlichte('de').flatMap((a) => zielgruppenVon(a)))];
 
 /** The links to target group pages in the main content, outside the chips. */
 function andereZielgruppenLinks(html: string): string[] {
@@ -537,19 +577,49 @@ function andereZielgruppenLinks(html: string): string[] {
 }
 
 describe('one row of target group chips', () => {
-  it('German: a link to each target group page, in the order of the groups, and no other link to one', async () => {
+  it('German, real articles: in the order of the groups a link to the page of each group with a published article, plain text "(noch keine Artikel)" for the others, and no other link to a group page', async () => {
+    const mitArtikel = mitDeutschemArtikel();
+    expect(mitArtikel.length, 'groups with a German article').toBeGreaterThan(0);
     const html = await startseite('de');
     const { reihen, chips: liste } = chips(html);
     expect(reihen, 'rows of chips').toBe(1);
-    expect(liste).toEqual(GRUPPEN.map(([id, name]) => alsLink(`blog/zielgruppe/${id}/`, name)));
+    expect(liste).toEqual(
+      GRUPPEN.map(([id, name]) =>
+        mitArtikel.includes(id) ? alsLink(`blog/zielgruppe/${id}/`, name) : alsText(name, 'de'),
+      ),
+    );
     expect(andereZielgruppenLinks(html)).toEqual([]);
+  });
+
+  it('German, synthetic: only the groups of published articles are links, a draft makes none', async () => {
+    stand.ersetzt = {
+      blog: [
+        eintrag('blog', 'eins', { pubDate: '2026-11-01', zielgruppen: ['eltern-kinder', 'outdoor'] }),
+        eintrag('blog', 'zwei', { pubDate: '2026-11-02', zielgruppen: ['hersteller', 'einsteiger'], draft: true }),
+      ],
+      'blog-en': [],
+    };
+    expect(chips(await startseite('de')).chips).toEqual(
+      GRUPPEN.map(([id, name]) =>
+        ['eltern-kinder', 'outdoor'].includes(id) ? alsLink(`blog/zielgruppe/${id}/`, name) : alsText(name, 'de'),
+      ),
+    );
+  });
+
+  it('German without any published article: every chip plain text, the article list in its empty state', async () => {
+    stand.ersetzt = { blog: [eintrag('blog', 'eins', { pubDate: '2026-11-01', draft: true })], 'blog-en': [] };
+    const html = await startseite('de');
+    expect(chips(html).chips).toEqual(GRUPPEN.map(([, name]) => alsText(name, 'de')));
+    expect(artikellisten(html).anzahl).toBe(0);
+    expect(text(element(html, /<section\b[^>]*aria-labelledby="neueste"[^>]*>/, 'section'))).toBe(
+      'Neueste Artikel Die ersten Artikel sind in Arbeit. Schau bald wieder vorbei.',
+    );
   });
 
   it('English, real articles: a link to the English page of each group with a published English article, plain text for the others', async () => {
     const mitSeite = zielgruppenMitEnglischerSeite();
-    // the real articles show both kinds (Manufacturers has no English article)
+    // both kinds also with synthetic articles below, whatever the real ones are
     expect(mitSeite.length, 'groups with an English page').toBeGreaterThan(0);
-    expect(mitSeite.length, 'groups with an English page').toBeLessThan(GRUPPEN.length);
     const html = await startseite('en');
     const { reihen, chips: liste } = chips(html);
     expect(reihen, 'rows of chips').toBe(1);

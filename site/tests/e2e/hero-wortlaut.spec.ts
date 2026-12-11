@@ -19,13 +19,14 @@
 // and its own container query, that holds in every font the heading falls back to, and the subheading and the intro
 // run across the full width below the heading and its spark graphic. On wide screens below 48rem the hero is laid out
 // as before, moving and as a still picture; from 48rem the frame of the sparks starts at the end of the first part.
+// The numbers of the proof strip are in the text colour, not the link colour (they are no links), in both schemes.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE, SITE_EN } from '../../src/site';
 import { DESKTOP, DESKTOP_LAYOUT, DESKTOP_SCHRIFT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
 import { AB48, ab48, aufHeroText, aufUeberschrift, WORTLAUT_SCHRIFTEN } from './hero-funken';
-import { artikelPfad, veroeffentlichte } from './artikelquellen';
+import { artikelPfad, veroeffentlichte, zielgruppenVon } from './artikelquellen';
 import { heroKnoepfe } from './hero-knoepfe';
 import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
@@ -468,6 +469,15 @@ const UNTER_DEM_HERO: Record<
 /** The overview photo of each start page: the file, and it follows the safety note directly (no heading in between). */
 const FOTO_UNTER_DEM_HERO = 'modelle-uebersicht';
 
+/**
+ * The German target group chips, in order: the name for a group with a published German article (a link), otherwise
+ * the name and "(noch keine Artikel)" (plain text). Which groups have articles is read from the sources.
+ */
+const MIT_DEUTSCHEM_ARTIKEL = new Set(veroeffentlichte('de').flatMap((a) => zielgruppenVon(a)));
+const CHIPS_DE = ZIELGRUPPEN_IDS.map((z) =>
+  MIT_DEUTSCHEM_ARTIKEL.has(z) ? ZIELGRUPPEN[z].name : `${ZIELGRUPPEN[z].name} (noch keine Artikel)`,
+);
+
 /** What the German start page also says below the hero: the safety note and the footer. */
 const UNTER_DEM_HERO_DE = {
   sicherheit:
@@ -477,8 +487,8 @@ const UNTER_DEM_HERO_DE = {
 };
 
 /**
- * The page below the hero as rendered: its sections in order, the calculators, the topics section with the photo, the
- * safety note, the footer.
+ * The page below the hero as rendered: its sections in order, the calculators, the photo after the safety note, the
+ * safety note, the colours of the proof strip, the target group chips, the footer.
  */
 function unterDemHero(page: Page) {
   return page.locator('section.hero').evaluate((hero) => {
@@ -511,6 +521,12 @@ function unterDemHero(page: Page) {
         em: parseFloat(getComputedStyle(box ?? document.body).fontSize),
       },
       sicherheit: text(box?.querySelector('p')),
+      // Computed colours: each number of the proof strip, the text of the page and a link of the strip.
+      nachweis: {
+        zahlen: [...document.querySelectorAll('section.nachweis dd')].map((dd) => getComputedStyle(dd).color),
+        text: getComputedStyle(document.body).color,
+        link: [...document.querySelectorAll('section.nachweis a')].map((a) => getComputedStyle(a).color),
+      },
       zielgruppen: [
         ...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('.tag') ?? []),
       ].map(text),
@@ -524,7 +540,7 @@ test.describe('Start page: around the hero', () => {
   // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
   for (const f of FASSUNGEN) {
     test(
-      `${f.name}: below the hero the proof strip comes first, then the safety note with the overview photo right below it, the target groups last, and the calculators section is as it was`,
+      `${f.name}: below the hero the proof strip comes first, then the safety note with the overview photo right below it, the target groups last, the numbers of the proof strip in the text colour, and the calculators section is as it was`,
       EIN_PROJEKT[f.sprache],
       async ({ page, baseURL }) => {
         await startseite(page, f);
@@ -539,9 +555,14 @@ test.describe('Start page: around the hero', () => {
         expect(datei, 'the photo after the safety note').toBe(FOTO_UNTER_DEM_HERO);
         expect(luecke, `gap from the safety note to the photo (px, em ${em} px)`).toBeGreaterThanOrEqual(0);
         expect(luecke, `gap from the safety note to the photo (px, em ${em} px)`).toBeLessThanOrEqual(3 * em);
+        // The numbers of the proof strip in the text colour; its links (to the comparison, to the test method) differ.
+        const { zahlen, text: textfarbe, link } = unten.nachweis;
+        expect(zahlen, 'colours of the numbers in the proof strip').toEqual([textfarbe, textfarbe, textfarbe]);
+        expect(link, 'colours of the links in the proof strip').toHaveLength(2);
+        for (const farbe of link) expect(farbe, 'link colour against the numbers').not.toBe(textfarbe);
         if (f.sprache === 'de') {
           expect(unten.sicherheit).toBe(UNTER_DEM_HERO_DE.sicherheit);
-          expect(unten.zielgruppen).toEqual(ZIELGRUPPEN_IDS.map((z) => ZIELGRUPPEN[z].name));
+          expect(unten.zielgruppen).toEqual(CHIPS_DE);
           expect(unten.fuss).toContain(UNTER_DEM_HERO_DE.fussnote);
           expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO_DE.fusslinks));
         }

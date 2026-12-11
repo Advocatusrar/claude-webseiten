@@ -25,8 +25,8 @@
 //     hero-wortlaut.spec.ts checks that it follows the note directly; the hero stays as it was), and on
 //     both comparison pages at the top of "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German
 //     striker article, in the text before its first H2, with a caption as an em right after the img in the same
-//     paragraph. On a start page the photo loads lazily when it is below the first screen (in the browser, (7) and the
-//     logo test, one page load each); the caption
+//     paragraph. On a start page the photo loads lazily when it is below the first screen, eagerly with high fetch
+//     priority when it is on it (in the browser, (7) and the logo test, one page load each); the caption
 //     is visible on every page (seiten.spec.ts, every .prose img + em). Every photo of
 //     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
 //     striker: none is in them. The alt texts of the target group photos name neither tarp nor fireplace (Tarp, Kamin):
@@ -1025,7 +1025,12 @@ function vermessen(page: Page): Promise<Lage> {
   });
 }
 
-/** The photo of a start page: loading="lazy" when it is below the first screen (as loaded, not scrolled). */
+/**
+ * The photo of a start page loads as its place on the first screen (as loaded, not scrolled) asks: below the first
+ * screen loading="lazy" and no high fetch priority; on the first screen (its top edge above the bottom of the viewport)
+ * loading="eager" with fetchpriority="high", like a photo that Foto.astro marks as `oben`. Both cases are checked, none
+ * is skipped: whichever the layout gives at this viewport.
+ */
 async function startfotoLaedtSpaet(page: Page) {
   const foto = page.locator('main picture img[src*="/modelle-uebersicht."]');
   await expect(foto, 'Foto der Startseite').toHaveCount(1);
@@ -1033,9 +1038,13 @@ async function startfotoLaedtSpaet(page: Page) {
     oben: img.getBoundingClientRect().top + scrollY,
     schirm: innerHeight,
     loading: img.getAttribute('loading'),
+    prioritaet: img.getAttribute('fetchpriority'),
   }));
-  if (m.oben >= m.schirm)
-    expect(m.loading, `Foto der Startseite unter dem ersten Bildschirm (${m.oben} px)`).toBe('lazy');
+  const unten = m.oben >= m.schirm;
+  expect(
+    { loading: m.loading, prioritaet: m.prioritaet },
+    `Foto der Startseite ${unten ? 'unter dem' : 'auf dem'} ersten Bildschirm (oben ${m.oben} px, Bildschirm ${m.schirm} px)`,
+  ).toEqual(unten ? { loading: 'lazy', prioritaet: null } : { loading: 'eager', prioritaet: 'high' });
 }
 
 /** Height of the logo in the header: 64 px, from 48rem (768 px at the default font size) 96 px. */
