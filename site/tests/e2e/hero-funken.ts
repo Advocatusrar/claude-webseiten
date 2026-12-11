@@ -990,3 +990,168 @@ export async function ohneAnker(page: Page): Promise<void> {
     OHNE_ANKER_ENTFERNT,
   );
 }
+
+/** A query container among the ancestors of the graphic (computed container-type not normal), see funkenContainer. */
+export type Container = {
+  /** Its class attribute. */
+  klasse: string;
+  /** Computed container-type and display. */
+  typ: string;
+  display: string;
+  /** The declarations that place it by anchor positioning (see funkenContainer); empty if none does. */
+  anker: string[];
+};
+
+/** The query containers of the graphic, the frame and the span between them, see funkenContainer. */
+export type FunkenContainer = {
+  /** The layout from 48rem (AB48) and small screens (40rem at most) apply. */
+  ab48: boolean;
+  schmal: boolean;
+  /** Every ancestor of the graphic that is a query container (container-type not normal), nearest first. */
+  container: Container[];
+  /** The frame (.hero-funken-rahmen): its container-type, what places it by anchor positioning, its padding box. */
+  rahmen: { typ: string; anker: string[]; innen: Kasten };
+  /**
+   * The span around the graphic (.hero-funken-feld) inside the frame, null if there is none: display, container-type,
+   * position, its computed top, right, bottom and left, how many boxes it has and its box.
+   */
+  feld: {
+    display: string;
+    typ: string;
+    position: string;
+    abstaende: string[];
+    kaesten: number;
+    kasten: Kasten;
+  } | null;
+};
+
+/**
+ * Where the sparks take their container units and unnamed container queries from (global.css, "Wide screens from
+ * 48rem"): WebKit (Safari, and every browser on iOS and iPadOS; seen in WebKitGTK 2.52.6) resolves both against a
+ * size of 0 below a query container that is placed by anchor positioning. In the jet from 48rem the frame is placed so;
+ * when it was the size container, 100cqw in --ex was 0 there, the sparks fell straight down from the start, and the
+ * query on 9.2em hid the deep sparks at every width. Chromium resolves them right either way and paints the same, so
+ * the tests check the structure instead: the query containers of the graphic, the frame and the span between them
+ * (.hero-funken-feld).
+ * Whether an element is placed by anchor positioning cannot be read from its computed style (the computed top and
+ * left of a positioned box are pixels), so this reads the style sheets: every declaration of a style rule matching the
+ * element whose @media and @supports conditions hold (other conditions, such as @container, count as holding) or of
+ * its style attribute, of a property of anchor positioning (position-anchor, position-area, inset-area, position-try)
+ * or with anchor() or anchor-size() in its value. anchor-name places nothing and does not count. A rule overridden in
+ * the cascade counts too, so the check is on the safe side.
+ */
+export function funkenContainer(page: Page): Promise<FunkenContainer> {
+  return page.locator(GRAFIK).evaluate((svg, ab48Abfrage) => {
+    const funktion = /\banchor(?:-size)?\(/;
+    const eigenschaft = /^(?:position-anchor|position-area|inset-area|position-try(?:-[a-z]+)?)$/;
+    const gilt = (regel: CSSRule) => {
+      for (let r = regel.parentRule; r; r = r.parentRule) {
+        if (r instanceof CSSMediaRule && !matchMedia(r.media.mediaText).matches) return false;
+        if (r instanceof CSSSupportsRule && !CSS.supports(r.conditionText)) return false;
+      }
+      return true;
+    };
+    const platzierend = (stil: CSSStyleDeclaration, wo: string) =>
+      Array.from(stil)
+        .filter((name) => eigenschaft.test(name) || funktion.test(stil.getPropertyValue(name)))
+        .map((name) => `${wo} { ${name}: ${stil.getPropertyValue(name).trim()} }`);
+    const anker = (el: Element): string[] => {
+      const treffer = platzierend((el as HTMLElement | SVGElement).style, 'style attribute');
+      const durchgehen = (regeln: CSSRuleList) => {
+        for (const regel of regeln) {
+          if (regel instanceof CSSStyleRule && el.matches(regel.selectorText) && gilt(regel)) {
+            treffer.push(...platzierend(regel.style, regel.selectorText));
+          }
+          if ('cssRules' in regel) durchgehen((regel as CSSGroupingRule).cssRules);
+        }
+      };
+      for (const blatt of document.styleSheets) durchgehen(blatt.cssRules);
+      return treffer;
+    };
+    const kasten = (r: DOMRect) => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
+
+    const container = [];
+    for (let el = svg.parentElement; el; el = el.parentElement) {
+      const s = getComputedStyle(el);
+      if (s.containerType !== 'normal') {
+        container.push({ klasse: el.className, typ: s.containerType, display: s.display, anker: anker(el) });
+      }
+    }
+    const rahmen = svg.closest('.hero-funken-rahmen');
+    if (!rahmen) throw new Error('no frame of the sparks (.hero-funken-rahmen)');
+    const rs = getComputedStyle(rahmen);
+    const r = rahmen.getBoundingClientRect();
+    const rand = (seite: string) => parseFloat(rs.getPropertyValue(`border-${seite}-width`));
+    const feld = svg.parentElement?.closest('.hero-funken-feld');
+    const fs = feld && rahmen.contains(feld) ? getComputedStyle(feld) : null;
+    return {
+      ab48: matchMedia(ab48Abfrage).matches,
+      schmal: matchMedia('(max-width: 40rem)').matches,
+      container,
+      rahmen: {
+        typ: rs.containerType,
+        anker: anker(rahmen),
+        innen: {
+          links: r.left + rand('left'),
+          oben: r.top + rand('top'),
+          rechts: r.right - rand('right'),
+          unten: r.bottom - rand('bottom'),
+        },
+      },
+      feld:
+        feld && fs
+          ? {
+              display: fs.display,
+              typ: fs.containerType,
+              position: fs.position,
+              abstaende: [fs.top, fs.right, fs.bottom, fs.left],
+              kaesten: feld.getClientRects().length,
+              kasten: kasten(feld.getBoundingClientRect()),
+            }
+          : null,
+    };
+  }, AB48);
+}
+
+/**
+ * Checks funkenContainer on the page. In every layout no query container of the graphic is placed by anchor
+ * positioning. In the jet from 48rem (strahl): the frame is placed so (control: the style sheets are read) and is no
+ * query container itself; the nearest query container of the graphic is the span around it (.hero-funken-feld), a size
+ * container shown as a block, absolutely placed with all four offsets 0 and so exactly as large as the frame (its
+ * padding box). Elsewhere (below 48rem, and from 48rem without anchor positioning) the span is transparent
+ * (display: contents, no box, no container), so the graphic is laid out and queries as without it: against the heading
+ * on small screens, against the hero above them.
+ */
+export function funkenContainerPruefen(lage: FunkenContainer, strahl: boolean, vorsatz: string) {
+  const text = `${vorsatz}: query containers of the sparks, nearest first ${JSON.stringify(lage.container)}`;
+  expect(lage.feld, `${vorsatz}: span around the graphic (.hero-funken-feld) inside the frame`).not.toBeNull();
+  const feld = lage.feld!;
+  expect(
+    lage.container.filter((c) => c.anker.length > 0),
+    `${text}: placed by anchor positioning`,
+  ).toEqual([]);
+  if (!strahl) {
+    expect(
+      { display: feld.display, typ: feld.typ, kaesten: feld.kaesten },
+      `${vorsatz}: span around the graphic (.hero-funken-feld) is transparent`,
+    ).toEqual({ display: 'contents', typ: 'normal', kaesten: 0 });
+    expect(lage.container[0]?.klasse, text).toBe(lage.schmal ? 'hero-titel' : 'hero');
+    return;
+  }
+  expect(lage.ab48, `${vorsatz}: layout from 48rem`).toBe(true);
+  expect(lage.rahmen.anker.length, `${vorsatz}: control, the frame is placed by anchor positioning`).toBeGreaterThan(0);
+  expect(lage.rahmen.typ, `${vorsatz}: container-type of the frame, placed by ${lage.rahmen.anker.join('; ')}`).toBe(
+    'normal',
+  );
+  expect(lage.container[0], text).toEqual({ klasse: 'hero-funken-feld', typ: 'size', display: 'block', anker: [] });
+  expect(
+    { position: feld.position, abstaende: feld.abstaende },
+    `${vorsatz}: the span around the graphic is placed against the frame`,
+  ).toEqual({ position: 'absolute', abstaende: ['0px', '0px', '0px', '0px'] });
+  for (const seite of ['links', 'oben', 'rechts', 'unten'] as const) {
+    expect(
+      feld.kasten[seite],
+      `${vorsatz}: ${seite} of the span ${JSON.stringify(feld.kasten)}, of the frame ${JSON.stringify(lage.rahmen.innen)}`,
+    ).toBeCloseTo(lage.rahmen.innen[seite], 1);
+  }
+}

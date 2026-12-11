@@ -6,12 +6,13 @@
 // first deletes from the page what such a browser skips, and checks that it deleted exactly what is expected.
 // Checked, moving and still (at OHNE_ANKER in hero-breiten.ts, one page load per width and motion preference, loaded
 // with that preference as projekt-gleich.spec.ts does): the page is laid out as without anchor positioning (the frame
-// of the sparks has no box, the buttons stand one below the other, 36 sparks are rendered), the hero lies on the side
-// of 56em given for the width, with the reach of the sparks of that side (and on the English page its own), nothing
-// scrolls sideways, every spark is seen, and no visible spark, tail included, crosses a text line of the heading, of
-// the subheading or of the intro, or a button, and none is cut off by the edge of the graphic or of the hero. On the
-// German start page the sparks sit beside the text block (some above the lower edge of the buttons), on the English
-// one below its text (global.css keeps the room below its button for them).
+// of the sparks has no box, nor has the span around the graphic in it, which is no query container either, so the
+// sparks query the hero, funkenContainer in hero-funken.ts; the buttons stand one below the other, 36 sparks are
+// rendered), the hero lies on the side of 56em given for the width, with the reach of the sparks of that side (and on
+// the English page its own), nothing scrolls sideways, every spark is seen, and no visible spark, tail included,
+// crosses a text line of the heading, of the subheading or of the intro, or a button, and none is cut off by the edge
+// of the graphic or of the hero. On the German start page the sparks sit beside the text block (some above the lower
+// edge of the buttons), on the English one below its text (global.css keeps the room below its button for them).
 // The checks set the width themselves and measure only layout, so they run in one project (projekte.ts, guarded by
 // projekt-gleich.spec.ts, which compares both projects in this state at these widths).
 import { expect, test } from '@playwright/test';
@@ -22,6 +23,8 @@ import {
   englischeKnoepfe,
   fliegen,
   FUNKEN_UNTER48,
+  funkenContainer,
+  funkenContainerPruefen,
   GRAFIK,
   knopfUnten,
   ohneAnker,
@@ -86,6 +89,7 @@ for (const sprache of ['de', 'en'] as const) {
               seitlich: 0,
             });
             if (bewegung === 'no-preference') expect(lage.animationen, `${vorsatz}: animations`).toBeGreaterThan(0);
+            funkenContainerPruefen(await funkenContainer(page), false, vorsatz);
 
             const flug = await fliegen(page, ZIELE_DESKTOP, info);
             const text = `${vorsatz}; font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
