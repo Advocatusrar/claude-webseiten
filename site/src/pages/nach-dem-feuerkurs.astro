@@ -5,16 +5,42 @@
 // comparison page. The text about the course itself comes from the operator and is not written yet: it belongs at the
 // marked spot below, until then nothing is shown there. Not in the main navigation; linked from the target group page
 // "Eltern und Kinder" and from "Über mich". English translation: src/pages/en/after-the-fire-lighting-course.astro.
+// "einen Feuerkurs bei mir besucht": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
+// Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
+// gives the course. Two statements depend on data and are computed: the calculator values marked "Annahme"
+// (src/data/rechner.json) and the suitability of the measured sets for children (`kinderfreundlich` in the products).
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RechnerAlter from '../components/RechnerAlter.astro';
 import { SITE } from '../site';
+import { getCollection } from 'astro:content';
+import daten from '../data/rechner.json';
 import { alleArtikel } from '../lib/blog';
+import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
 import { ZIELGRUPPEN } from '../lib/labels';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 
 const kinderArtikel = (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
+// Whether the age groups of the calculator are assumptions (status annahme), all of them or some.
+const annahmen = anteilAnnahmen((daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
+// Whether the suitability for children of every measured product is still unchecked (the default of the schema).
+const kinderUngeprueft = (await getCollection('produkte'))
+  .filter((p) => p.data.messungen)
+  .every((p) => p.data.kinderfreundlich === 'ungeprueft');
+
+// The sentences that depend on that data. Built here, so that the spaces between them are certain.
+const rechnerSatz = [
+  'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser.',
+  annahmen === 'alle' && 'Diese Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
+  annahmen === 'einige' && 'Einige dieser Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
+  'Die Spannen sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
+]
+  .filter(Boolean)
+  .join(' ');
+const kinderSatz = kinderUngeprueft
+  ? 'Ob die gemessenen Sets für Kinder geeignet sind, ist noch nicht geprüft. Bis dahin empfehle ich kein bestimmtes Produkt für Kinder.'
+  : 'Zur Eignung für Kinder gibt es Angaben in der Spalte „Kinderfreundlich“ der Produkttabelle.';
 
 const krumen: Krume[] = [
   { name: 'Start', pfad: pfade.start },
@@ -87,21 +113,7 @@ const jsonLd = [
           Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
         </li>
       </ul>
-      <p>
-        {kinderArtikel ? (
-          <>
-            Die vollständige Checkliste steht im Artikel{' '}
-            <a href={url(pfade.artikel(kinderArtikel.id))}>Feuerstahl mit Kindern</a>.
-          </>
-        ) : (
-          'Die vollständige Checkliste folgt.'
-        )}
-      </p>
-      <p>
-        Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser. Diese Spannen sind
-        Faustregeln und im Rechner als „Annahme“ gekennzeichnet. Sie sagen nichts darüber aus, ob ein Kind schon Funken
-        schlagen sollte. Das entscheidet die Aufsicht.
-      </p>
+      <p>{rechnerSatz}</p>
     </div>
 
     <RechnerAlter />
@@ -109,9 +121,8 @@ const jsonLd = [
     <div class="prose">
       <h2>Und die gemessenen Sets?</h2>
       <p>
-        Der <a href={url(pfade.vergleichstest)}>Vergleichstest</a> zeigt Maße von Stäben, Strikern und Sets. Ob die
-        gemessenen Sets für Kinder geeignet sind, ist noch nicht geprüft. Deshalb empfiehlt diese Seite kein Set für
-        Kinder.
+        Der <a href={url(pfade.vergleichstest)}>Vergleichstest</a> zeigt Maße von Stäben, Strikern und Sets.{' '}
+        {kinderSatz}
       </p>
       <p>
         Weitere Artikel für Eltern findest du auf der Seite{' '}

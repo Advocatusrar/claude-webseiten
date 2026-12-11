@@ -46,10 +46,11 @@ export const GET: APIRoute = async () => {
   z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
 
   z.push('## Seiten', '');
-  z.push(
-    `- [Start](${absoluteUrl(pfade.start)}): Startseite mit den Zahlen zu den gemessenen Produkten, den neuesten Artikeln und Einstiegen nach Zielgruppe`,
-  );
   const gemessen = produkte.filter((p) => p.data.messungen);
+  // The numbers of the proof strip on the start page exist only while products with own measurements do.
+  z.push(
+    `- [Start](${absoluteUrl(pfade.start)}): Startseite mit ${gemessen.length > 0 ? 'den Zahlen zu den gemessenen Produkten, ' : ''}den neuesten Artikeln und Einstiegen nach Zielgruppe`,
+  );
   const anzahl = (kategorie: string) => gemessen.filter((p) => p.data.kategorie === kategorie).length;
   z.push(
     produkte.length === 0

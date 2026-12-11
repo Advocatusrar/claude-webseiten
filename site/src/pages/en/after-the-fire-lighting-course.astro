@@ -1,11 +1,18 @@
 ---
 // Translation of src/pages/nach-dem-feuerkurs.astro after docs/glossar.md. The text about the course itself comes from
 // the operator and is not written yet: it belongs at the marked spot below, until then nothing is shown there.
+// "a fire-lighting course with me": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
+// Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
+// gives the course. Two statements depend on data and are computed, as on the German page: the calculator values
+// marked "Assumption" (src/data/rechner.json) and the suitability of the measured sets for children.
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RechnerAlter from '../../components/RechnerAlter.astro';
 import { SITE_EN } from '../../site';
+import { getCollection } from 'astro:content';
+import daten from '../../data/rechner.json';
 import { alleArtikelEn, fuerZielgruppe } from '../../lib/blog';
+import { anteilAnnahmen, type RechnerDaten } from '../../lib/rechner';
 import { artikelpaare } from '../../lib/artikelpaare';
 import { ZIELGRUPPEN_EN } from '../../lib/labels';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
@@ -13,8 +20,27 @@ import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 
 // The English translation of the German article "feuerstahl-mit-kindern", if it is published.
 const kinderArtikel = (await artikelpaare()).find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
+// Whether the age groups of the calculator are assumptions (status annahme), all of them or some.
+const annahmen = anteilAnnahmen((daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
+// Whether the suitability for children of every measured product is still unchecked (the default of the schema).
+const kinderUngeprueft = (await getCollection('produkte'))
+  .filter((p) => p.data.messungen)
+  .every((p) => p.data.kinderfreundlich === 'ungeprueft');
 // The English page of the target group exists once the group has a published English article.
 const elternSeite = fuerZielgruppe(await alleArtikelEn(), 'eltern-kinder').length > 0;
+
+// The sentences that depend on that data. Built here, so that the spaces between them are certain.
+const rechnerSatz = [
+  'The calculator below shows a range of rod length and diameter for an age.',
+  annahmen === 'alle' && 'These ranges are rules of thumb and are marked ‘Assumption’ in the calculator.',
+  annahmen === 'einige' && 'Some of these ranges are rules of thumb and are marked ‘Assumption’ in the calculator.',
+  'The ranges say nothing about whether a child should strike sparks yet. That is decided by supervision.',
+]
+  .filter(Boolean)
+  .join(' ');
+const kinderSatz = kinderUngeprueft
+  ? 'Whether the measured sets suit children has not been checked yet. Until then, I do not recommend any particular product for children.'
+  : 'Information on suitability for children is in the ‘Child-friendly’ column of the product table.';
 
 const krumen: Krume[] = [
   { name: 'Home', pfad: pfadeEn.start },
@@ -85,21 +111,7 @@ const jsonLd = [
         <li>A phone for the emergency number 112 is at hand.</li>
         <li>After practice, everything has been put out, and the ferro rod is back out of children’s reach.</li>
       </ul>
-      <p>
-        {kinderArtikel ? (
-          <>
-            The full checklist is in the article{' '}
-            <a href={url(pfadeEn.artikel(kinderArtikel.id))}>Ferro rods with children</a>.
-          </>
-        ) : (
-          'The full checklist is coming soon.'
-        )}
-      </p>
-      <p>
-        The calculator below shows a range of rod length and diameter for an age. These ranges are rules of thumb and
-        are marked ‘Assumption’ in the calculator. They say nothing about whether a child should strike sparks yet. That
-        is decided by supervision.
-      </p>
+      <p>{rechnerSatz}</p>
     </div>
 
     <RechnerAlter sprache="en" />
@@ -107,9 +119,8 @@ const jsonLd = [
     <div class="prose">
       <h2>And the measured sets?</h2>
       <p>
-        The <a href={url(pfadeEn.vergleichstest)}>comparison</a> shows dimensions of rods, strikers and sets. Whether
-        the measured sets suit children has not been checked yet. That is why this page does not recommend any set for
-        children.
+        The <a href={url(pfadeEn.vergleichstest)}>comparison</a> shows dimensions of rods, strikers and sets.{' '}
+        {kinderSatz}
       </p>
       {elternSeite && (
         <p>

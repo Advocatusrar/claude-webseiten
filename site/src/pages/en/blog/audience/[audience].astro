@@ -108,14 +108,15 @@ const jsonLd = [
         <p class="lead">{info.text}</p>
       </>
     )}
+    {/* "course with me": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem Feuerkurs, ...") */}
     {zielgruppe === 'eltern-kinder' && (
-      <aside class="box" aria-label="After the fire-lighting course">
+      <div class="box">
         <p>
           Has your child taken part in a fire-lighting course with me? The page{' '}
           <a href={url(pfadeEn.nachFeuerkurs)}>After the fire-lighting course</a> has safety points, a checklist and the
           calculator for rod size by age.
         </p>
-      </aside>
+      </div>
     )}
     <ArtikelListe artikel={artikel} ebene={2} />
     {weitere.length > 0 && (
