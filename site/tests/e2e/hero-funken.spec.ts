@@ -19,6 +19,12 @@
 // From 48rem there are 72 sparks (b37 to b72 only there); the 16 deep ones (b57 to b72), which may fall to the height
 // of the subheading right of its text, are shown only where the frame is at least 9.2em wide (so 56 or 72 are seen,
 // moving or still). They come in two bursts per 8 s cycle and fly 4 s or 5.3 s.
+// There the frame is placed by anchor positioning, and WebKit measures a query container placed so as 0 wide, so the
+// sparks take their container units and the query on 9.2em from a span inside it (.hero-funken-feld): the nearest
+// query container of the graphic, as large as the frame and not placed by anchor positioning, while the frame is none.
+// In no layout is a query container of the sparks placed by anchor positioning; below 48rem the span has no box and
+// the sparks query the heading or the hero as before (funkenContainer in hero-funken.ts; Chromium paints the same
+// either way).
 // Below 48rem everything stays as described above.
 // Mobile widths (320 px up to 40rem): 24 sparks start at the end of the last word of the heading ("verbessern") and fan
 // out to the upper right over the free room beside the lines above it, up to the height of its first line (above the
@@ -60,6 +66,8 @@ import {
   EN,
   fliegen,
   FUNKEN,
+  funkenContainer,
+  funkenContainerPruefen,
   GRAFIK,
   KNOEPFE,
   knopfUnten,
@@ -231,11 +239,19 @@ test.describe('Hero sparks with prefers-reduced-motion: no-preference', () => {
     expect(fremd).toEqual([]);
   });
 
+  // On the same page load: where the sparks take their container units and queries from (funkenContainer in
+  // hero-funken.ts), in every layout, both sides of 40rem and 48rem.
   for (const { breite, anzahl } of ANZAHL) {
-    test(`shows ${anzahl} sparks at ${breite} px width`, DE_PROJEKT, async ({ page }) => {
-      await startseite(page, 'no-preference', breite);
-      await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(anzahl);
-    });
+    const strahl = ab48(breite);
+    test(
+      `shows ${anzahl} sparks at ${breite} px width, ${strahl ? 'measured against a size container of their own in the frame that is not placed by anchor positioning' : 'and the span around the graphic has no box'}`,
+      DE_PROJEKT,
+      async ({ page }) => {
+        await startseite(page, 'no-preference', breite);
+        await expect(page.locator(FUNKEN).filter({ visible: true })).toHaveCount(anzahl);
+        funkenContainerPruefen(await funkenContainer(page), strahl, `${breite} px`);
+      },
+    );
   }
 
   for (const breite of ZU_SCHMAL) {
