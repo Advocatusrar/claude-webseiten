@@ -15,7 +15,7 @@ import { absoluteUrl, pfade, url } from '../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { datumIso, zahlFlexibel } from '../lib/format';
 import { tabelleNachUeberschrift } from '../lib/methode';
-import { messdaten } from '../lib/messdaten';
+import { messdaten, produkttabelle } from '../lib/messdaten';
 
 type Produkt = CollectionEntry<'produkte'>;
 
@@ -25,7 +25,7 @@ const getestet = produkte.filter((p) => p.data.eigenerTest);
 // products with a test of their own and those without measurements.
 const { staebe, striker, sets } = messdaten(produkte, 'de');
 const gemessen = staebe.length + striker.length + sets.length;
-const allgemein = produkte.filter((p) => p.data.eigenerTest || !p.data.messungen);
+const allgemein = produkttabelle(produkte);
 const messgroessen = tabelleNachUeberschrift(await compiledContent(), 'Messgrößen auf einen Blick');
 
 const krumen: Krume[] = [

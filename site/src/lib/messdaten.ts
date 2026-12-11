@@ -27,6 +27,20 @@ export interface Messdaten {
 }
 
 /**
+ * The products of the general product table of the comparison pages: those with a test of their own and those without
+ * measurements. Products with only `messungen` are in the three measurement tables instead. One filter for the
+ * comparison pages and for every page that points to that table, so that they cannot drift apart.
+ */
+export function produkttabelle(produkte: readonly Produkt[]): Produkt[] {
+  return produkte.filter((p) => p.data.eigenerTest || !p.data.messungen);
+}
+
+/** Whether the column "Kinderfreundlich" of that product table shows a value other than "ungeprueft" for a product. */
+export function kinderEignungInTabelle(produkte: readonly Produkt[]): boolean {
+  return produkttabelle(produkte).some((p) => p.data.kinderfreundlich !== 'ungeprueft');
+}
+
+/**
  * The rows of the three tables, sorted by name. Throws, so that the build stops, if a set names a rod or striker that
  * does not exist or is of another kind, or (English) if a note has no translation or the other way round.
  */

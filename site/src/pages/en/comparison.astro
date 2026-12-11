@@ -15,7 +15,7 @@ import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { autorLd, breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 import { datumIso } from '../../lib/format';
 import { tabelleNachUeberschrift } from '../../lib/methode';
-import { messdaten } from '../../lib/messdaten';
+import { messdaten, produkttabelle } from '../../lib/messdaten';
 
 type Produkt = CollectionEntry<'produkte'>;
 const produkte = (await getCollection('produkte')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'en-GB'));
@@ -33,7 +33,7 @@ const getestet = produkte.filter((p) => p.data.eigenerTest);
 // products with a test of their own and those without measurements. messdaten() also checks the notes' translations.
 const { staebe, striker, sets } = messdaten(produkte, 'en');
 const gemessen = staebe.length + striker.length + sets.length;
-const allgemein = produkte.filter((p) => p.data.eigenerTest || !p.data.messungen);
+const allgemein = produkttabelle(produkte);
 const messgroessen = tabelleNachUeberschrift(await compiledContent(), 'Measurements at a glance');
 const kategorien = { feuerstahl: 'Ferro rod', striker: 'Striker', set: 'Set' } as const;
 const eignung = { ja: 'Yes', nein: 'No', eingeschraenkt: 'Limited', ungeprueft: 'Not checked yet' } as const;
