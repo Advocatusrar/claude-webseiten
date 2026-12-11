@@ -1114,10 +1114,12 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
 /* The mark under a value that rests on a photo or an assumption: its own line under the number, right-aligned, so the
    numbers of the column stay in line. In the stacked view it follows the value. */
+/* A mark never breaks inside itself: when it does not fit behind the value it moves to the next line as a whole. */
 .mess-marke {
   display: block;
   font-weight: 400;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .mess-block dl {
@@ -1188,9 +1190,10 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
     font-weight: 400;
   }
 
+  /* Behind the value, separated by the space of the text, so that a mark that moves to the next line starts at the
+     left edge of the cell, like the label before the value. */
   .mess-marke {
-    display: inline;
-    margin-left: 0.4em;
+    display: inline-block;
   }
 
   /* The value and, behind it, the figure and bar of the share stay on one line while there is room (the cell itself
