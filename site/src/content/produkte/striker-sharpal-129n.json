@@ -1,7 +1,11 @@
 {
   "name": "Sharpal 129N",
   "kategorie": "striker",
-  "herstellerangaben": {},
+  "herstellerangaben": {
+    "material": "Wolframkarbid",
+    "material_en": "tungsten carbide",
+    "quelle_url": "https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool"
+  },
   "messungen": {
     "tester": "Funken & Stahl",
     "stand": {
@@ -15,7 +19,7 @@
     "kantenlaenge_cm": 2,
     "loch_mm": 4.84,
     "loch_herkunft": "foto",
-    "notiz": "Referenz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Wolframkarbid, sehr stabile und harte Kanten.",
-    "notiz_en": "Reference striker for the Silent Bushcraft XXXL, which comes without a striker. Tungsten carbide, very stable and hard edges."
+    "notiz": "Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten.",
+    "notiz_en": "Stand-in striker for the Silent Bushcraft XXXL, which comes without a striker. Very stable and hard edges."
   }
 }

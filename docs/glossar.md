@@ -48,6 +48,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 11.12.2026.
 | Messerstahl                      | knife steel                      |                                                                                                                         |
 | Härte                            | hardness                         |                                                                                                                         |
 | Referenz-Striker, Referenz-Stab  | reference striker, reference rod |                                                                                                                         |
+| Ersatz-Striker                   | stand-in striker                 | Ein Striker, der für einen Stab ohne eigenen Striker einspringt (Sharpal 129N für den Silent Bushcraft XXXL); nicht der Referenz-Striker der Testmethode |
 | Mischmetallstab                  | mischmetal rod                   | Nur wo das Original „Mischmetall“ sagt; sonst „ferrocerium rod“                                                         |
 | Handkraft                        | hand strength                    |                                                                                                                         |
 | Stablänge                        | rod length                       | Wie in „rod length by age“                                                                                              |

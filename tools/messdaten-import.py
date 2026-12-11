@@ -29,7 +29,8 @@ What it does:
   cord) and that every set fits its rod and striker, and stops on a difference.
 - Takes the notes from the "Hinweis" columns. Each note must be listed in NOTIZEN (German text as it goes into the
   data, English translation); an unknown note stops the import so that nobody publishes an untranslated or unchecked
-  text. Retailer values and internal references are not carried over (see NOTIZEN).
+  text. Retailer values and internal references are not carried over (see NOTIZEN); manufacturer data the operator
+  approved with a source is written to `herstellerangaben` (HERSTELLERANGABEN).
 - Keeps the internal provenance of the file (program names, photo names) in `herkunft_intern` for traceability. The
   site never shows it.
 
@@ -161,25 +162,27 @@ NOTIZEN = {
         "Separater Griff. Auch am Ours Furtif XL verwendet.",
         "Separate handle. Also used with the Ours Furtif XL.",
     ),
+    # The material "Hartmetall" is manufacturer data without a reachable source: dropped (operator's decision of 11
+    # December 2026); "rastet im Griff ein" is the operator's own observation.
     ("striker", "Exotac polySTRIKER XL", "Hartmetall, rastet im Griff ein."): (
-        "Hartmetall, rastet im Griff ein.",
-        "Cemented carbide, clicks into the handle.",
+        "Rastet im Griff ein.",
+        "Clicks into the handle.",
     ),
     ("striker", "Newaner XXL", "Kante kaum spürbar."): ("Kante kaum spürbar.", "Edge barely noticeable."),
     ("striker", "Lebe die Wildnis XXL", "Ein Teil der Kanten liegt im Griffbereich."): (
         "Ein Teil der Kanten liegt im Griffbereich.",
         "Some of the edges lie within the handle area.",
     ),
+    # "Wolframkarbid" is manufacturer data: it moves to `herstellerangaben` (HERSTELLERANGABEN below). The Sharpal is
+    # only a stand-in striker, not the reference striker of the test method (operator's decision of 11 December 2026).
     (
         "striker",
         "Sharpal 129N",
         "Referenz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. "
         "Wolframkarbid, sehr stabile und harte Kanten.",
     ): (
-        "Referenz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. "
-        "Wolframkarbid, sehr stabile und harte Kanten.",
-        "Reference striker for the Silent Bushcraft XXXL, which comes without a striker. "
-        "Tungsten carbide, very stable and hard edges.",
+        "Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten.",
+        "Stand-in striker for the Silent Bushcraft XXXL, which comes without a striker. Very stable and hard edges.",
     ),
     (
         "set",
@@ -225,9 +228,20 @@ NOTIZEN = {
         "Silent Bushcraft XXXL + Sharpal 129N",
         "Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Referenz-Striker.",
     ): (
-        "Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Referenz-Striker.",
-        "No hole for paracord, so no tether. The Sharpal 129N is the reference striker.",
+        "Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Ersatz-Striker.",
+        "No hole for paracord, so no tether. The Sharpal 129N is the stand-in striker.",
     ),
+}
+
+# Manufacturer data that is not in the file but was moved out of a note: (category, name) -> `herstellerangaben` of the
+# product (always with the source). The page shows it as manufacturer data with a link to the source, never mixed with
+# the own measurements. For a striker, `material` is the material of its edges.
+HERSTELLERANGABEN = {
+    ("striker", "Sharpal 129N"): {
+        "material": "Wolframkarbid",
+        "material_en": "tungsten carbide",
+        "quelle_url": "https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool",
+    },
 }
 
 # Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the
@@ -359,7 +373,7 @@ def produkt(kategorie, name, messungen):
     if en:
         p["name_en"] = en
     p["kategorie"] = kategorie
-    p["herstellerangaben"] = {}
+    p["herstellerangaben"] = dict(HERSTELLERANGABEN.get((kategorie, name), {}))
     p["messungen"] = ohne_leere(messungen)
     return p
 

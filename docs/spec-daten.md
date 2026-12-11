@@ -41,6 +41,17 @@ Personenangaben.
 - **Herstellerangaben und Preise:** nicht Teil der Datei; Felder bleiben leer, bis sie mit Quelle ergänzt werden.
   Auch Angaben von Händlern oder Herstellern, die in einer Notiz der Datei stehen, kommen nicht auf die Seite
   (entfernt: „Händler nennt 8,6 mm Durchmesser“ beim Wildo Fire-Flash Pro Large, weil ohne Quelle).
+  Entscheidung des Betreibers am 11.12.2026: Materialangaben sind Herstellerangaben. Beim Exotac polySTRIKER XL ist
+  „Hartmetall“ entfernt, weil keine Herstellerquelle erreichbar ist; „rastet im Griff ein“ bleibt als eigene
+  Beobachtung. Beim Sharpal 129N steht das Kantenmaterial „Wolframkarbid“ (englisch „tungsten carbide“) unter
+  `herstellerangaben` (`material`, `material_en`) mit `quelle_url`
+  (https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool, dieselbe Quelle wie im Artikel
+  „Striker: Worauf achten“). Die Seite zeigt es in der Zeile des Strikers als eigenen Satz „Kanten laut Hersteller aus
+  Wolframkarbid (Quelle)“ mit Link, nie vermischt mit den eigenen Messungen; die eigene Beobachtung „sehr stabile und
+  harte Kanten“ bleibt in der Notiz.
+- **Sharpal 129N und Silent Bushcraft XXXL:** Der Sharpal ist nur ein Ersatz-Striker für den Silent Bushcraft XXXL,
+  der ohne Striker kommt, nicht der Referenz-Striker der Testmethode (Entscheidung des Betreibers am 11.12.2026). Die
+  Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar).
 - **Rangliste und Rechner** zu Einsatzzwecken: Schritt 3.
 
 ## Begriffe und Messmethode
@@ -81,7 +92,7 @@ Betreibers.
 - Sammlung `produkte` in `site/src/content.config.ts`: Die Messungen ohne Zündversuch stehen in einem eigenen
   optionalen Block `messungen`, **nicht** in `eigenerTest`. `eigenerTest` bedeutet eigene Tests mit Zündversuch, und die
   Seite zählt solche Produkte als „getestet“. `hersteller` ist optional: Der Name bleibt, wie er in der Datei steht
-  (Marke und Modell werden nicht getrennt). `herstellerangaben` bleibt leer.
+  (Marke und Modell werden nicht getrennt). `herstellerangaben` bleibt leer, außer wo der Betreiber eine Herstellerangabe mit Quelle freigegeben hat (Sharpal 129N, siehe oben).
 - Je Kategorie eigene optionale Felder im Block `messungen`: Stab (`feuerstahl`) mit `bauart`, Längen, Paracord,
   `durchmesser_mm` und `durchmesser_herkunft`, `loch_mm`, berechnet `griffstrecke_min_cm`, `griffstrecke_max_cm`,
   `rundungsrest_cm` und `volumen_cm3` (nicht angezeigt). Striker mit `nutzbarer_griff_cm`, `paracord_cm`, `scharfe_kanten`,
@@ -118,7 +129,7 @@ Betreibers.
       `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
       Mindestschnur zusätzlich als „nicht in der Praxis geprüft“.
 - [ ] Kein Wert erscheint, der nicht in der Datei steht oder daraus berechnet ist (nur die Spalten mit „berechnet“); leere Felder bleiben leer; keine Händler- oder
-      Herstellerangabe.
+      Herstellerangabe, außer dem Kantenmaterial des Sharpal 129N als eigener Satz „laut Hersteller“ mit Quelle.
 - [ ] Keine interne Herkunftsangabe (Programm, Foto- oder Dateiname) auf der Seite.
 - [ ] Keine Personendaten im Repo und auf der Website (Prüfung im Test); die Excel-Datei liegt nicht im Repo.
 - [ ] Die Statusbox des Vergleichstests sagt, dass es eigene Messungen von Maßen sind und die Zündtests noch nicht

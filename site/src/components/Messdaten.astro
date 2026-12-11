@@ -176,6 +176,16 @@ const T = de
 const n = (wert: number | undefined) => zahlOder(wert, sprache, T.leer);
 const spanne = (von: number | undefined, bis: number | undefined) => bereich(von, bis, sprache, T.leer);
 const notiz = (m: { notiz?: string; notiz_en?: string }) => (de ? m.notiz : m.notiz_en) ?? T.keinHinweis;
+// Manufacturer data of a striker (material of the edges), shown apart from the own measurements and always with its
+// source. It is a sentence of its own in the note cell.
+const kantenHersteller = (id: string) => {
+  const h = produkte.find((p) => p.id === id)?.data.herstellerangaben;
+  const material = de ? h?.material : h?.material_en;
+  if (!h?.material) return undefined;
+  if (!material || !h.quelle_url)
+    throw new Error(`Product ${id}: manufacturer material needs its English text and a source`);
+  return { material, quelle: h.quelle_url };
+};
 const tag = (d: Date) => datumText(d, sprache);
 /** "21 November 2026" or, for several dates, "21 November 2026 and 22 November 2026". */
 const tage = (daten: Date[]) => daten.map(tag).join(de ? ' und ' : ' and ');
@@ -483,7 +493,28 @@ const st = T.set.spalten;
                 <td class="zahl" data-label={ss.loch}>
                   {n(m.loch_mm)}
                 </td>
-                <td data-label={ss.hinweis}>{notiz(m)}</td>
+                <td data-label={ss.hinweis}>
+                  {(() => {
+                    const kanten = kantenHersteller(id);
+                    return kanten ? (
+                      <>
+                        {(de ? m.notiz : m.notiz_en) && <>{notiz(m)} </>}
+                        {de ? (
+                          <>
+                            Kanten laut Hersteller aus {kanten.material} (<a href={kanten.quelle}>Quelle</a>).
+                          </>
+                        ) : (
+                          <>
+                            Edges made of {kanten.material} according to the manufacturer (
+                            <a href={kanten.quelle}>source</a>).
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      notiz(m)
+                    );
+                  })()}
+                </td>
               </tr>
             ))}
           </tbody>
