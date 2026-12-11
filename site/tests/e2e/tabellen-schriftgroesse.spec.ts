@@ -10,14 +10,15 @@
 // tabellen.ts). A collapsible block inside a stacked table ("Alle Maße" under each set of the measurement table on the
 // comparison pages), open, keeps every box and line of text in it to its edge, nothing in it is cut off by a box that
 // hides its overflow, and it stays in the viewport (frames of seitenlage in ueberlauf.ts): sideways scrolling alone
-// would not show text cut off. With the page font on every such page except the calculators pages, whose stacked tables
-// the calculator checks (rechner-schriftgroesse.spec.ts) check in the same way at these widths and type sizes, in every
-// state; and on every such page with a wider page font forced (BREITE_SCHRIFT, DejaVu Sans), checked to be the font
-// drawn and skipped where it is not installed, since the test would then pass in the font of the page. Reported bug:
-// only in the CI, whose font is wider, the stacked age table on /en/comparison/ scrolled sideways by 25 px at 320 px
-// and 200 % ("(assumptions)" in bold), and with DejaVu Sans forced also the table of the fixed parameters on
-// /vergleichstest/ by 14 px ("Lebensdauer-"), where the calculators stood then. The checks of that fix saw only the
-// comparison pages.
+// would not show text cut off. Each page has exactly the number of such blocks it should have (IM_STAPEL: 13 on each
+// comparison page, none elsewhere), so the check cannot pass by finding none. With the page font on every such page
+// except the calculators pages, whose stacked tables the calculator checks (rechner-schriftgroesse.spec.ts) check in
+// the same way at these widths and type sizes, in every state; and on every such page with a wider page font forced
+// (BREITE_SCHRIFT, DejaVu Sans), checked to be the font drawn and skipped where it is not installed, since the test
+// would then pass in the font of the page. Reported bug: only in the CI, whose font is wider, the stacked age table on
+// /en/comparison/ scrolled sideways by 25 px at 320 px and 200 % ("(assumptions)" in bold), and with DejaVu Sans forced
+// also the table of the fixed parameters on /vergleichstest/ by 14 px ("Lebensdauer-"), where the calculators stood
+// then. The checks of that fix saw only the comparison pages.
 //
 // The pages come from the source (TABELLEN_SEITEN in seitenliste.ts), so a new article with a table is checked without
 // a list to keep, and schriftgroesse-alle-seiten.spec.ts checks against the crawler that they are exactly the pages the
@@ -47,6 +48,12 @@ import { seitenlage } from './ueberlauf';
  * The pages the calculator checks load with VERDOPPELUNGEN at the widths of TABELLEN, checking their stacked tables.
  */
 const RECHNER_SEITEN: string[] = Object.values(RECHNER.seiten);
+
+/**
+ * The collapsible blocks inside the stacked tables of a page: "Alle Maße" under each of the 13 sets of the measurement
+ * table on the comparison pages; none on any other page.
+ */
+const IM_STAPEL: Record<string, number> = { 'vergleichstest/': 13, 'en/comparison/': 13 };
 
 /**
  * Loads the page at the first width of TABELLEN, opens its collapsible blocks, then bereit (such as forcing a font), and
@@ -84,6 +91,7 @@ async function jeBreite(
       // by a box that hides its overflow.
       const imStapel = `${STAPEL} details[open]`;
       const offen = await page.locator(imStapel).count();
+      expect(offen, `open blocks in stacked tables ${wann}`).toBe(IM_STAPEL[pfad] ?? 0);
       if (offen > 0) {
         const l = await page.evaluate(seitenlage, { rahmen: imStapel });
         expect(l.rahmen.length, `open blocks in stacked tables measured ${wann}`).toBe(offen);

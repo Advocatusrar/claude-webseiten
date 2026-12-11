@@ -27,6 +27,13 @@
 //   overflow and focusable scroll areas at 320 and 360 px (schriftgroesse-alle-seiten.spec.ts) and axe
 //   (seiten.spec.ts) these tables are checked with all others. One page load per page; the keyboard, not a click,
 //   opens the blocks (a click waits for the smooth scroll of the page).
+// - The marks of a value that rests on something else, in the same page load: "aus Foto" / "from photo" after the
+//   diameter of a rod measured from a photo, "Annahme" / "assumption" after the free cord length of a set whose striker
+//   extension is an assumption (striker_verlaengerung_annahme), exactly in the cells the product files say (five) and
+//   in no other; shown, inside the cell. Stacked: after the value and its unit, with a gap; wide: on a line of its own
+//   under the number, right-aligned with it, the numbers of the column in line. A screen reader gets value, unit, mark,
+//   one space between ("Durchmesser Stab: 12,79 mm aus Foto"; wide "12,79 aus Foto"). The three block titles of an open
+//   "Alle Maße" and "Begriffe erklärt" are headings of level 4.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
@@ -47,9 +54,13 @@ const INTERN = [
 
 /** The products of src/content/produkte (as the collection reads them: no file starting with _). */
 const ORDNER = new URL('../../src/content/produkte/', import.meta.url);
-const PRODUKTE = readdirSync(fileURLToPath(ORDNER))
-  .filter((f) => f.endsWith('.json') && !f.startsWith('_'))
-  .map((f) => JSON.parse(readFileSync(new URL(f, ORDNER), 'utf8')) as Record<string, unknown>);
+/** The products by id (file name without .json). */
+const DATEN: Record<string, Record<string, unknown>> = Object.fromEntries(
+  readdirSync(fileURLToPath(ORDNER))
+    .filter((f) => f.endsWith('.json') && !f.startsWith('_'))
+    .map((f) => [f.replace(/\.json$/, ''), JSON.parse(readFileSync(new URL(f, ORDNER), 'utf8'))]),
+);
+const PRODUKTE = Object.values(DATEN);
 /** Names of the products with a test of their own: only they may have a Product or Review. */
 const GETESTET = new Set(PRODUKTE.filter((x) => x.eigenerTest).map((x) => String(x.name)));
 /** Names of the products with measurements alone. */
@@ -112,6 +123,12 @@ const SEITEN = [
     berechnet: 'berechnet',
     alleMasse: 'Alle Maße zu Bushmen Hardy XL, ab Werk',
     bloecke: ['Stab: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Schnur'],
+    begriffe: 'Begriffe erklärt',
+    marken: { foto: 'aus Foto', annahme: 'Annahme' },
+    markenNamen: {
+      schmal: ['Durchmesser Stab: 12,79 mm aus Foto', 'Freie Schnur (berechnet): 36 cm Annahme'],
+      breit: ['12,79 aus Foto', '36 Annahme'],
+    },
   },
   {
     pfad: 'en/comparison/',
@@ -119,6 +136,12 @@ const SEITEN = [
     berechnet: 'calculated',
     alleMasse: 'All dimensions for Bushmen Hardy XL, as delivered',
     bloecke: ['Rod: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Cord'],
+    begriffe: 'Terms explained',
+    marken: { foto: 'from photo', annahme: 'assumption' },
+    markenNamen: {
+      schmal: ['Rod diameter: 12.79 mm from photo', 'Free cord (calculated): 36 cm assumption'],
+      breit: ['12.79 from photo', '36 assumption'],
+    },
   },
 ];
 
@@ -128,6 +151,29 @@ const EINHEITEN = ['cm', 'cm', 'mm', 'cm', 'cm'];
 const ZAHL = /^\u2212?\d+(?:[.,]\d+)?$/;
 /** How many terms "Begriffe erklärt" explains (which ones: tests/unit/messdaten.test.ts). */
 const BEGRIFFE = 15;
+/** The cells of the spot checks of the accessible names of marked cells: [set, value cell 0 to 4]. */
+const MARKEN_ZELLEN: [string, number][] = [
+  ['set-ember-rock-xxl', 2],
+  ['set-ours-furtif-xl-wildo-striker', 4],
+];
+
+/**
+ * The mark each value cell of a set row must carry, from the product files: after the rod diameter (third value) the
+ * word for a photo if the rod has a diameter measured from a photo; after the free cord length (fifth) the word for an
+ * assumption if the set has a free cord length and striker_verlaengerung_annahme; null elsewhere.
+ */
+function markenSoll(woerter: { foto: string; annahme: string }): Record<string, (string | null)[]> {
+  const sets = Object.entries(DATEN).filter(([, d]) => d.kategorie === 'set' && d.messungen);
+  return Object.fromEntries(
+    sets.map(([id, d]) => {
+      const m = d.messungen as Record<string, unknown>;
+      const stab = DATEN[String(m.stab)].messungen as Record<string, unknown>;
+      const foto = stab.durchmesser_mm !== undefined && stab.durchmesser_herkunft === 'foto';
+      const annahme = m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true;
+      return [id, [null, null, foto ? woerter.foto : null, null, annahme ? woerter.annahme : null]];
+    }),
+  );
+}
 
 /**
  * The value cells of the set rows as laid out: short column name, value (for the usable length its number, without the
@@ -141,11 +187,20 @@ function zellenLage() {
     return { links: r.left, rechts: r.right, oben: r.top, unten: r.bottom };
   };
   const nach = (el: Element | null) => (el ? getComputedStyle(el, '::after').content : null);
+  // The box of the text of an element (a block as wide as its cell would say nothing about where its text stands).
+  const textKasten = (el: Element | null) => {
+    if (!el) return null;
+    const bereich = document.createRange();
+    bereich.selectNodeContents(el);
+    const r = bereich.getBoundingClientRect();
+    return { links: r.left, rechts: r.right, oben: r.top, unten: r.bottom };
+  };
   return [...document.querySelectorAll<HTMLTableRowElement>('table.tabelle-mess tbody tr[id]')].map((tr) => ({
     id: tr.id,
     zellen: [...tr.querySelectorAll<HTMLElement>(':scope > td')].map((td) => {
       const zahl = td.querySelector<HTMLElement>('.mess-wert');
       const prozent = td.querySelector<HTMLElement>('.mess-prozent');
+      const marke = td.querySelector<HTMLElement>('.mess-marke');
       return {
         label: td.dataset.label ?? '',
         wert: ((zahl ?? td).textContent ?? '').trim(),
@@ -157,10 +212,17 @@ function zellenLage() {
         // The unit sits on the span of the value where there is one (usable length; diameter and free cord, which may
         // carry a mark "aus Foto" / "Annahme" after the value), else on the cell.
         mitWert: zahl !== null,
-        marke: (td.querySelector('.mess-marke')?.textContent ?? '').trim() || null,
+        marke: (marke?.textContent ?? '').trim() || null,
+        markeSichtbar: marke ? marke.checkVisibility() : null,
         prozent: prozent ? (prozent.textContent ?? '').trim() : null,
         anzeige: prozent ? getComputedStyle(prozent.parentElement!).display : null,
-        kaesten: { wert: kasten(zahl), prozent: kasten(prozent), balken: kasten(td.querySelector('svg')) },
+        kaesten: {
+          wert: kasten(zahl),
+          prozent: kasten(prozent),
+          balken: kasten(td.querySelector('svg')),
+          marke: textKasten(marke),
+          zelle: kasten(td),
+        },
       };
     }),
   }));
@@ -170,6 +232,13 @@ type Kasten = { links: number; rechts: number; oben: number; unten: number };
 const gleicheZeile = (a: Kasten, b: Kasten) => Math.min(a.unten, b.unten) - Math.max(a.oben, b.oben) > 0;
 /** a comes before b as read: on the same line to its left, or on a line above it. */
 const davor = (a: Kasten, b: Kasten) => (gleicheZeile(a, b) && a.rechts <= b.links + 0.5) || a.unten <= b.oben + 0.5;
+type Lage = ReturnType<typeof zellenLage>;
+/** The marked cells of the set rows, with the id of their row. */
+const markiert = (lage: Lage) =>
+  lage.flatMap((z) => z.zellen.filter((x) => x.marke !== null).map((x) => ({ id: z.id, ...x })));
+/** The accessible names of the cells of MARKEN_ZELLEN. */
+const markenNamen = (lage: Lage, namen: string[][]) =>
+  MARKEN_ZELLEN.map(([id, j]) => namen[lage.findIndex((z) => z.id === id)]?.[j]);
 
 /**
  * The accessible names of the value cells of every set row, as a screen reader gets them (the generated content of
@@ -340,6 +409,25 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
           .map((x) => `${x.id}: ${JSON.stringify(x.kaesten)} ${x.anzeige}`),
         'share not "value, figure, bar" in the stacked view',
       ).toEqual([]);
+      // The marks: exactly where the product files say; shown, after the value and its unit with a gap (on its line
+      // or the next), inside the cell; the accessible name value, unit, mark.
+      const soll = markenSoll(seite.marken);
+      expect(Object.values(soll).flat().filter(Boolean).length, 'marks in the product files (control)').toBe(5);
+      expect(
+        schmal.map((z) => [z.id, z.zellen.map((x) => x.marke)]),
+        'marks in the stacked view',
+      ).toEqual(schmal.map((z) => [z.id, soll[z.id]]));
+      expect(
+        markiert(schmal)
+          .filter(({ markeSichtbar, kaesten: { wert, marke, zelle } }) => {
+            const [w, m, c] = [wert!, marke!, zelle!];
+            const luecke = gleicheZeile(w, m) ? m.links - w.rechts >= 2 : m.oben >= w.unten - 0.5;
+            return !markeSichtbar || !luecke || m.links < c.links - 0.5 || m.rechts > c.rechts + 0.5;
+          })
+          .map((x) => `${x.id}: ${JSON.stringify(x.kaesten)}`),
+        'marks not shown after value and unit, with a gap, in their cell',
+      ).toEqual([]);
+      expect(markenNamen(schmal, schmalNamen), 'accessible names of marked cells').toEqual(seite.markenNamen.schmal);
 
       // "Alle Maße": closed as delivered, nothing of the blocks shown. Enter on the first summary opens it (keyboard):
       // its three blocks, named by their titles, with their values; the other sets stay closed.
@@ -363,10 +451,19 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
         await expect(gruppen.nth(i).locator('dd').first()).toBeVisible();
       }
       expect(await offen(), 'open after Enter on the first summary').toEqual([true, ...Array(12).fill(false)]);
+      // The block titles are headings of level 4, reachable by heading navigation once open.
+      expect(
+        await erstes.getByRole('heading', { level: 4 }).allInnerTexts(),
+        'headings of level 4 in the open block',
+      ).toEqual(seite.bloecke);
       // "Begriffe erklärt": closed as delivered; the space key on its summary shows every term (no click: the page
       // scrolls smoothly to a target, and the click would wait for that).
       const begriffe = page.locator('details.mess-begriffe');
       await expect(begriffe).toHaveJSProperty('open', false);
+      await expect(
+        begriffe.locator('summary').getByRole('heading', { level: 4, name: seite.begriffe, exact: true }),
+        '"Begriffe erklärt" a heading of level 4',
+      ).toBeVisible();
       await expect(begriffe.locator('li').first()).toBeHidden();
       await begriffe.locator('summary').focus();
       await page.keyboard.press('Space');
@@ -414,6 +511,35 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
           .map((x) => `${x.id}: ${JSON.stringify(x)}`),
         'share not "value, figure, bar" in the table of wide screens',
       ).toEqual([]);
+      // The marks: the same cells; shown, on a line of their own under the number, right-aligned with it, so the
+      // numbers of a column with marks stay in line; the accessible name value, mark.
+      expect(
+        breit.map((z) => [z.id, z.zellen.map((x) => x.marke)]),
+        'marks in the table of wide screens',
+      ).toEqual(breit.map((z) => [z.id, soll[z.id]]));
+      expect(
+        markiert(breit)
+          .filter(({ markeSichtbar, kaesten: { wert, marke, zelle } }) => {
+            const [w, m, c] = [wert!, marke!, zelle!];
+            return (
+              !markeSichtbar ||
+              m.oben < w.unten - 0.5 ||
+              Math.abs(m.rechts - w.rechts) > 1 ||
+              m.links < c.links - 0.5 ||
+              m.unten > c.unten + 0.5
+            );
+          })
+          .map((x) => `${x.id}: ${JSON.stringify(x.kaesten)}`),
+        'marks not under the number, right-aligned, in their cell',
+      ).toEqual([]);
+      for (const j of [2, 4]) {
+        const rechts = breit.map((z) => z.zellen[j].kaesten.wert!.rechts);
+        expect(
+          Math.max(...rechts) - Math.min(...rechts),
+          `numbers of value column ${j + 1} in line`,
+        ).toBeLessThanOrEqual(1);
+      }
+      expect(markenNamen(breit, breitNamen), 'accessible names of marked cells').toEqual(seite.markenNamen.breit);
     });
   }
 });

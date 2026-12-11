@@ -2263,3 +2263,404 @@ describe.each(SPRACHEN)('terms, hint box and notes of the table (%s)', (sprache)
     }
   });
 });
+
+// --- Marks in the row, old anchors, headers, headings, the sentences on the data (review of 11 December 2026) -------
+//
+// - The marks of a value that rests on something else: "aus Foto" / "from photo" after the rod diameter of a set whose
+//   rod has a diameter measured from a photo, "Annahme" / "assumption" after the free cord length of a set whose
+//   striker extension is an assumption (striker_verlaengerung_annahme), in no other cell and nowhere else in the table;
+//   after the value (outside the span that carries the unit of the stacked view), one space between them. In the real
+//   data: four sets with a rod from a photo, the Ours Furtif set with the assumption (a fixed list, checked against the
+//   product files). With changed data: a rod no longer from a photo, a rod from a photo without a diameter, a rod of
+//   two sets from a photo (both), the flag false, absent, on another set, on a set without free cord length or without
+//   a cord. The schema takes the flag for a set only, as true or false. In the browser (stacked and wide view,
+//   accessible names): tests/e2e/messdaten.spec.ts.
+// - Old anchors: every id of the comparison pages on main at c1b0ad1 (the last build with the tables of rods, strikers
+//   and sets) is on the page exactly once, and no id is there twice. The ids of the two tables that are gone are empty
+//   spans in the section of the table, before its heading; each rod and striker id an empty span in the row header of
+//   a set that has that rod or striker. The ids of the captions of those two tables are missing (finding, it.fails).
+// - headers: the details cell of each set names the row header of its own set row, an existing th of the table.
+// - Headings: one h1, then no level skipped; in the part of the table the h3 of the table, the three block titles of
+//   every set and "Begriffe erklärt" as h4, the latter in the summary of its details element.
+// - The sentences on the dates: each sentence with a date starts with its group ("Datenstand Stäbe:", "Rod data as
+//   of:" ...), none with a bare "Datenstand:" / "Data as of:"; the hole diameters of rods and strikers in one sentence,
+//   once on the page, the last one under the table; with changed data too.
+
+type Marke = 'foto' | 'annahme';
+/** Column of the rod diameter and of the free cord length in a set row (the row header is column 0). */
+const SPALTE_DURCHMESSER = 3;
+const SPALTE_FREI = 5;
+/** The marks of the real data: [set, column, mark]. */
+const MARKEN_ECHT: [string, number, Marke][] = [
+  ['set-ember-rock-xxl', SPALTE_DURCHMESSER, 'foto'],
+  ['set-newaner-xxl', SPALTE_DURCHMESSER, 'foto'],
+  ['set-oedland-xxl-20-cm', SPALTE_DURCHMESSER, 'foto'],
+  ['set-ours-furtif-xl-wildo-striker', SPALTE_FREI, 'annahme'],
+  ['set-silent-bushcraft-xxxl-sharpal-129n', SPALTE_DURCHMESSER, 'foto'],
+];
+/** A mark of a cell, as the page writes it (class and text). */
+const MARKE = /<span\b[^>]*class="[^"]*\bmess-marke\b[^"]*"[^>]*>([\s\S]*?)<\/span>/g;
+/** The marks of the value cells of the set rows: [set, column, text], sorted by set and column. */
+const marken = (teil: string) =>
+  satzzeilen(teil)
+    .paare.flatMap((x) =>
+      x.zeile.zellen.flatMap((z, j) =>
+        [...z.html.matchAll(MARKE)].map((m): [string, number, string] => [x.zeile.attr.id, j, text(m[1])]),
+      ),
+    )
+    .sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]);
+/** The expected marks in the words of the language. */
+const markenText = (liste: [string, number, Marke][], sprache: Sprache) =>
+  liste.map(([sid, j, w]): [string, number, string] => [sid, j, WOERTER[sprache][w]]);
+
+describe('schema: the assumption of the striker extension', () => {
+  it('takes it for a set as true or false, refuses it for a rod or a striker and as text', () => {
+    expect(fehler(mit(SET, { striker_verlaengerung_annahme: true }))).toEqual([]);
+    expect(fehler(mit(SET, { striker_verlaengerung_annahme: false }))).toEqual([]);
+    for (const basis of [STAB, STRIKER])
+      expect(fehler(mit(basis, { striker_verlaengerung_annahme: true })), basis.name).toEqual([
+        expect.stringMatching(/^messungen\.striker_verlaengerung_annahme: .*does not belong/),
+      ]);
+    expect(fehler(mit(SET, { striker_verlaengerung_annahme: 'ja' }))).toEqual([
+      expect.stringMatching(/^messungen\.striker_verlaengerung_annahme: /),
+    ]);
+  });
+});
+
+describe.each(SPRACHEN)('marks "aus Foto" and "Annahme" in the rows of the sets (%s)', (sprache) => {
+  const komponente = (liste: Produkt[]) => container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
+
+  it('marks exactly the diameters from a photo and the free cord length on an assumption, after the value, one space between', async () => {
+    // Control: the fixed list is what the product files say (a rod with a diameter from a photo; the flag of a set
+    // with a free cord length).
+    const ausDaten = IDS.sets.flatMap((sid): [string, number, Marke][] => {
+      const m = roh(`${sid}.json`).messungen as Record<string, unknown>;
+      const s = roh(`${m.stab}.json`).messungen as Record<string, unknown>;
+      return [
+        ...(s.durchmesser_mm !== undefined && s.durchmesser_herkunft === 'foto'
+          ? [[sid, SPALTE_DURCHMESSER, 'foto'] as [string, number, Marke]]
+          : []),
+        ...(m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true
+          ? [[sid, SPALTE_FREI, 'annahme'] as [string, number, Marke]]
+          : []),
+      ];
+    });
+    expect(ausDaten, 'the list against the product files').toEqual(MARKEN_ECHT);
+
+    const teil = messteil(await rendern(sprache));
+    expect(marken(teil)).toEqual(markenText(MARKEN_ECHT, sprache));
+    // No mark anywhere else in the part of the table (blocks, terms, sentences).
+    expect([...teil.matchAll(/\bmess-marke\b/g)], 'marks in the part of the table').toHaveLength(MARKEN_ECHT.length);
+    // A marked cell: the value in its span (which carries the unit of the stacked view), one space, the mark.
+    const tab = satzzeilen(teil);
+    for (const [sid, j, w] of MARKEN_ECHT) {
+      const zelle = tab.paare.find((x) => x.zeile.attr.id === sid)!.zeile.zellen[j];
+      const m =
+        /^<span class="mess-wert"([^>]*)>([^<]*)<\/span>( )<span class="klein mess-marke">([^<]*)<\/span>$/.exec(
+          zelle.html.trim(),
+        );
+      expect(m, `${sid} ${j}: ${zelle.html}`).not.toBeNull();
+      expect(attribute(`<span${m![1]}>`)['data-einheit'], `${sid} ${j}: unit on the value`).toBe(
+        j === SPALTE_DURCHMESSER ? 'mm' : 'cm',
+      );
+      expect(rein(zelle.html), `${sid} ${j}`).toBe(`${m![2]} ${WOERTER[sprache][w]}`);
+    }
+  });
+
+  /** The cells of the changed data, with their text without a mark: [set, column, German, English]. */
+  type Kontrolle = [string, number, string, string];
+  const FAELLE: {
+    fall: string;
+    aendern: (m: (id: string) => Werte) => void;
+    soll: [string, number, Marke][];
+    ohne: Kontrolle[];
+  }[] = [
+    {
+      fall: 'a rod no longer from a photo, a rod from a photo without a diameter, a rod of two sets from a photo, the flag false, on another set, on a set without free cord length or without a cord',
+      aendern: (m) => {
+        m('stab-ember-rock-xxl').durchmesser_herkunft = 'eigene-messung';
+        delete m('stab-newaner-xxl-ohne-holzgriff').durchmesser_mm;
+        m('stab-bushmen-hardy-xl').durchmesser_herkunft = 'foto';
+        m('set-ours-furtif-xl-wildo-striker').striker_verlaengerung_annahme = false;
+        m('set-wildo-fire-flash-pro-large').striker_verlaengerung_annahme = true;
+        m('set-lebe-die-wildnis-xxl').striker_verlaengerung_annahme = true;
+        delete m('set-lebe-die-wildnis-xxl').freie_laenge_cm;
+        m('set-silent-bushcraft-xxxl-sharpal-129n').striker_verlaengerung_annahme = true;
+      },
+      soll: [
+        ['set-bushmen-hardy-xl-ab-werk', SPALTE_DURCHMESSER, 'foto'],
+        ['set-bushmen-hardy-xl-optimiert', SPALTE_DURCHMESSER, 'foto'],
+        ['set-oedland-xxl-20-cm', SPALTE_DURCHMESSER, 'foto'],
+        ['set-silent-bushcraft-xxxl-sharpal-129n', SPALTE_DURCHMESSER, 'foto'],
+        ['set-wildo-fire-flash-pro-large', SPALTE_FREI, 'annahme'],
+      ],
+      ohne: [
+        ['set-ember-rock-xxl', SPALTE_DURCHMESSER, '12,79', '12.79'],
+        ['set-newaner-xxl', SPALTE_DURCHMESSER, LEER.de, LEER.en],
+        ['set-ours-furtif-xl-wildo-striker', SPALTE_FREI, '36', '36'],
+        ['set-lebe-die-wildnis-xxl', SPALTE_FREI, LEER.de, LEER.en],
+        ['set-silent-bushcraft-xxxl-sharpal-129n', SPALTE_FREI, 'keine Schnur', 'no cord'],
+      ],
+    },
+    {
+      fall: 'the flag absent',
+      aendern: (m) => {
+        delete m('set-ours-furtif-xl-wildo-striker').striker_verlaengerung_annahme;
+      },
+      soll: MARKEN_ECHT.filter(([, , w]) => w === 'foto'),
+      ohne: [['set-ours-furtif-xl-wildo-striker', SPALTE_FREI, '36', '36']],
+    },
+  ];
+
+  it.each(FAELLE)('with changed data: $fall', async ({ aendern, soll, ohne }) => {
+    const liste = produkteAusDateien();
+    aendern((id) => liste.find((x) => x.id === id)!.data.messungen as Werte);
+    const html = await komponente(liste);
+    expect(marken(html)).toEqual(markenText(soll, sprache));
+    // Controls: the changed cells show their value or the text for no value, and nothing else.
+    const paare = satzzeilen(html).paare;
+    expect(ohne.map(([sid, j]) => [sid, j, paare.find((x) => x.zeile.attr.id === sid)!.zeile.zellen[j].text])).toEqual(
+      ohne.map(([sid, j, de, en]) => [sid, j, sprache === 'de' ? de : en]),
+    );
+  });
+});
+
+/**
+ * The ids of the comparison pages on main at c1b0ad1 (its build of 11 December 2026), the last with the tables of rods,
+ * strikers and sets: page, sections, the three tables and the rows of 12 rods, 11 strikers and 13 sets (the ids of
+ * IDS, the same then). Links and bookmarks may point at any of them. Without the ids of the two captions (below).
+ */
+const ALTE_IDS: Record<Sprache, string[]> = {
+  de: [
+    'hauptmenue',
+    'inhalt',
+    'md-tabelle-1',
+    'produkte',
+    'rechner',
+    'rechner-alter',
+    'rechner-lebensdauer',
+    'rechner-titel',
+    'so-testen-wir',
+    'staebe',
+    'striker',
+    'sets',
+    'sets-caption',
+    ...IDS.staebe,
+    ...IDS.striker,
+    ...IDS.sets,
+  ],
+  en: [
+    'hauptmenue',
+    'inhalt',
+    'md-tabelle-1',
+    'products',
+    'calculators',
+    'calculators-title',
+    'rechner-alter',
+    'rechner-lebensdauer',
+    'how-i-test',
+    'rods',
+    'strikers',
+    'sets',
+    'sets-caption',
+    ...IDS.staebe,
+    ...IDS.striker,
+    ...IDS.sets,
+  ],
+};
+/** The ids of the two tables that are gone (their sections). */
+const ALTE_ABSCHNITTE: Record<Sprache, string[]> = { de: ['staebe', 'striker'], en: ['rods', 'strikers'] };
+/** The ids of the captions of those two tables on main at c1b0ad1. */
+const ALTE_CAPTIONS: Record<Sprache, string[]> = {
+  de: ['staebe-caption', 'striker-caption'],
+  en: ['rods-caption', 'strikers-caption'],
+};
+/** Every id of a page in order, scripts left out. */
+const alleIds = (html: string) =>
+  [...html.replace(/<script\b[\s\S]*?<\/script>/g, '').matchAll(/<[a-z][a-z0-9-]*\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)]
+    .map((m) => /(?:^|\s)id="([^"]*)"/.exec(m[1])?.[1])
+    .filter((id): id is string => id !== undefined);
+/** The headings of a piece of HTML in order: level, class, text. */
+const ueberschriftenVon = (html: string) =>
+  [...html.replace(/<script\b[\s\S]*?<\/script>/g, '').matchAll(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/g)].map((m) => ({
+    stufe: Number(m[1]),
+    klasse: attribute(`<h${m[1]}${m[2]}>`).class ?? '',
+    text: text(m[3]),
+  }));
+
+describe.each(SPRACHEN)('old anchors, headers and headings of the comparison page (%s)', (sprache) => {
+  it('keeps every id of the page on main at c1b0ad1 exactly once; no id twice; the old ids where they lead to the table', async () => {
+    const html = await rendern(sprache);
+    const ids = alleIds(html);
+    expect(ids.length, 'ids on the page (control)').toBeGreaterThan(ALTE_IDS[sprache].length);
+    const anzahl = (id: string) => ids.filter((x) => x === id).length;
+    expect(
+      ALTE_IDS[sprache].map((id) => [id, anzahl(id)]).filter(([, n]) => n !== 1),
+      'old ids not there exactly once',
+    ).toEqual([]);
+    expect([...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))], 'ids twice').toEqual([]);
+    // The sections of the tables that are gone: empty spans in the section of the table, before its heading.
+    const abschnitt = element(messteil(html), /<section\b[^>]*aria-labelledby="sets"[^>]*>/);
+    const h3 = abschnitt.indexOf('<h3 id="sets">');
+    for (const id of ALTE_ABSCHNITTE[sprache]) {
+      const stelle = abschnitt.indexOf(`<span id="${id}"></span>`);
+      expect(stelle, `${id}: empty span in the section of the table`).toBeGreaterThan(-1);
+      expect(stelle, `${id}: before the heading`).toBeLessThan(h3);
+    }
+    // The rows of the rods and strikers that are gone: an empty span in the row header of a set that has it.
+    const tab = satzzeilen(messteil(html));
+    for (const [art, liste] of [
+      ['stab', IDS.staebe],
+      ['striker', IDS.striker],
+    ] as const)
+      for (const id of liste) {
+        const in_ = tab.paare
+          .filter((x) => x.zeile.zellen[0].tag === 'th' && x.zeile.zellen[0].html.includes(`<span id="${id}"></span>`))
+          .map((x) => x.zeile.attr.id);
+        expect(in_, `${id}: row headers with it`).toHaveLength(1);
+        expect(SETS[in_[0]][art], `${id}: in the row of ${in_[0]}`).toBe(id);
+      }
+  });
+
+  // Finding of 11 December 2026: the captions of the tables of rods and strikers had ids on main at c1b0ad1, which the
+  // page no longer has (2ab691a). An expected failure until they are back or it is decided that they need not be: then
+  // turn it into it() or remove it.
+  it.fails('KNOWN GAP: keeps the ids of the captions of the old tables of rods and strikers', async () => {
+    const ids = alleIds(await rendern(sprache));
+    expect(ALTE_CAPTIONS[sprache].filter((id) => ids.filter((x) => x === id).length !== 1)).toEqual([]);
+  });
+
+  it('names in the headers of each details cell the row header of its own set, an existing th of the table', async () => {
+    const tab = satzzeilen(messteil(await rendern(sprache)));
+    const th = new Set(
+      [...tab.kopf, ...tab.rumpf.flatMap((r) => r.zellen)].filter((z) => z.tag === 'th').map((z) => z.attr.id),
+    );
+    const verweise = [...tags(tab.region, 'td'), ...tags(tab.region, 'th')]
+      .filter((a) => 'headers' in a)
+      .flatMap((a) => a.headers.trim().split(/\s+/));
+    expect(verweise, 'headers in the table').toHaveLength(IDS.sets.length);
+    expect(
+      verweise.filter((v) => !th.has(v)),
+      'headers without a th of the table',
+    ).toEqual([]);
+    for (const { zeile, details } of tab.paare) {
+      const id = zeile.attr.id;
+      expect([zeile.zellen[0].tag, zeile.zellen[0].attr.scope, zeile.zellen[0].attr.id], id).toEqual([
+        'th',
+        'row',
+        `${id}-name`,
+      ]);
+      expect(details.zellen[0].attr.headers, id).toBe(`${id}-name`);
+    }
+  });
+
+  it('skips no heading level; the block titles and "Begriffe erklärt" are h4 under the h3 of the table', async () => {
+    const html = await rendern(sprache);
+    const h = ueberschriftenVon(html);
+    expect(
+      h.filter((x) => x.stufe === 1),
+      'h1',
+    ).toHaveLength(1);
+    expect(h[0].stufe, 'first heading').toBe(1);
+    expect(
+      h.flatMap((x, i) =>
+        i > 0 && x.stufe > h[i - 1].stufe + 1 ? [`h${h[i - 1].stufe} → h${x.stufe} ${x.text}`] : [],
+      ),
+      'levels skipped',
+    ).toEqual([]);
+    const teil = messteil(html);
+    const tab = satzzeilen(teil);
+    const begriffe = sprache === 'de' ? 'Begriffe erklärt' : 'Terms explained';
+    expect(ueberschriftenVon(teil).map((x) => [x.stufe, x.klasse, x.text])).toEqual([
+      [3, '', FALL[sprache].ueberschrift],
+      ...tab.paare.flatMap(({ zeile }) => {
+        const s = SETS[zeile.attr.id];
+        return [
+          [4, 'mess-titel', `${BLOCKTITEL[sprache].stab}: ${s.stabName[sprache]}`],
+          [4, 'mess-titel', `${BLOCKTITEL[sprache].striker}: ${s.strikerName[sprache]}`],
+          [4, 'mess-titel', BLOCKTITEL[sprache].schnur],
+        ];
+      }),
+      [4, 'aufklapp-titel', begriffe],
+    ]);
+    // "Begriffe erklärt" is the summary of its details element, the heading all of it.
+    const summary = element(element(teil, /<details\b[^>]*\bmess-begriffe\b[^>]*>/), /<summary\b[^>]*>/);
+    expect(summary).toBe(`<summary><h4 class="aufklapp-titel">${begriffe}</h4></summary>`);
+    expect(teil, 'a block title as a paragraph').not.toMatch(/<p\b[^>]*mess-titel/);
+  });
+});
+
+describe.each(SPRACHEN)(
+  'the sentences on the dates of the data name their group; the hole diameters once (%s)',
+  (sprache) => {
+    const PRAEFIX = {
+      de: ['Datenstand Stäbe: ', 'Datenstand Striker: ', 'Datenstand Schnur: '],
+      en: ['Rod data as of: ', 'Striker data as of: ', 'Cord data as of: '],
+    }[sprache];
+    const NACKT = { de: /Datenstand:/, en: /(?<!(?:Rod|Striker|Cord) )data as of:/i }[sprache];
+    const DATUM = { de: /\d{1,2}\. [A-Z][a-z]+ \d{4}/, en: /\d{1,2} [A-Z][a-z]+ \d{4}/ }[sprache];
+    const LOCH = {
+      alle: {
+        de: 'Die Lochdurchmesser habe ich aus einem Foto vermessen.',
+        en: 'I measured the hole diameters from a photo.',
+      },
+      einige: {
+        de: 'Einige Lochdurchmesser habe ich aus einem Foto vermessen.',
+        en: 'I measured some hole diameters from a photo.',
+      },
+    };
+    const LOCH_WORT = { de: /Lochdurchmesser/, en: /hole diameters?/ }[sprache];
+    /** The sentences under the table of a piece of HTML. */
+    const saetze = (html: string) => [...html.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
+
+    it('on the page: one sentence per group with its dates, the hole diameters once, as the last sentence', async () => {
+      const html = await rendern(sprache);
+      const unter = saetze(messteil(html));
+      const mitDatum = unter.filter((s) => DATUM.test(s));
+      expect(
+        mitDatum.map((s) => PRAEFIX.find((p) => s.startsWith(p)) ?? s),
+        'sentences with a date and their group',
+      ).toEqual(PRAEFIX);
+      const seite = text(html.replace(/<script\b[\s\S]*?<\/script>/g, ' '));
+      expect(seite, 'a bare "Datenstand:"').not.toMatch(NACKT);
+      expect(unter.at(-1), 'last sentence').toBe(LOCH.alle[sprache]);
+      expect(
+        unter.filter((s) => LOCH_WORT.test(s)),
+        'sentences on the holes',
+      ).toEqual([LOCH.alle[sprache]]);
+      expect(seite.split(LOCH.alle[sprache]).length - 1, 'the hole sentence on the page').toBe(1);
+    });
+
+    it.each([
+      {
+        fall: 'holes of the rods by my own measurement, of the strikers from a photo',
+        aendern: (liste: Produkt[]) => {
+          for (const x of liste.filter((p) => p.data.kategorie === 'feuerstahl' && p.data.messungen))
+            if ((x.data.messungen as Werte).loch_mm !== undefined)
+              (x.data.messungen as Werte).loch_herkunft = 'eigene-messung';
+        },
+        loch: 'einige' as const,
+      },
+      {
+        fall: 'no rod with a hole, the holes of the strikers from a photo',
+        aendern: (liste: Produkt[]) => {
+          for (const x of liste.filter((p) => p.data.kategorie === 'feuerstahl' && p.data.messungen)) {
+            delete (x.data.messungen as Werte).loch_mm;
+            delete (x.data.messungen as Werte).loch_herkunft;
+          }
+        },
+        loch: 'alle' as const,
+      },
+    ])('with changed data ($fall): the hole sentence once, last', async ({ aendern, loch }) => {
+      const liste = produkteAusDateien();
+      aendern(liste);
+      const unter = saetze(await container.renderToString(Messdaten, { props: { produkte: liste, sprache } }));
+      expect(unter.filter((s) => LOCH_WORT.test(s))).toEqual([LOCH[loch][sprache]]);
+      expect(unter.at(-1)).toBe(LOCH[loch][sprache]);
+      expect(
+        unter.filter((s) => DATUM.test(s)).map((s) => PRAEFIX.find((p) => s.startsWith(p)) ?? s),
+        'sentences with a date and their group',
+      ).toEqual(PRAEFIX);
+    });
+  },
+);
