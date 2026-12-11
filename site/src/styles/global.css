@@ -671,86 +671,6 @@ main:focus {
   margin-bottom: var(--space-2);
 }
 
-.raster {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  padding: 0;
-  margin: 0 0 var(--space-5);
-  list-style: none;
-}
-
-.raster > li + li {
-  margin-top: 0;
-}
-
-/* Six cards: 3 + 3 on wide screens instead of 4 + 2. */
-@media (min-width: 52rem) {
-  .raster-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.karte {
-  position: relative;
-  height: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-}
-
-.karte h3 {
-  margin: 0 0 var(--space-2);
-  font-size: 1.1rem;
-}
-
-.karte p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.karte ul {
-  margin-bottom: 0;
-}
-
-.karte-link {
-  text-decoration: none;
-}
-
-/* Whole card clickable via the heading link, keeps one accessible link per card. */
-.karte-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius);
-}
-
-.karte:hover {
-  border-color: var(--border-strong);
-}
-
-.karte:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.karte-link:focus-visible {
-  outline: none;
-}
-
-.karte-funke {
-  border-top: 4px solid var(--spark);
-}
-
-.thema {
-  margin-bottom: var(--space-5);
-}
-
-.thema h3 {
-  margin-top: 0;
-}
-
 /* Tags */
 .tags {
   display: flex;
@@ -1092,11 +1012,6 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
 .balken-nutzbar {
   fill: var(--accent);
-}
-
-/* In narrow cards the count text may wrap; table values keep nowrap. */
-.raster .zahl {
-  white-space: normal;
 }
 
 tr.aktiv td,
@@ -1554,13 +1469,11 @@ legend {
 .startseite {
   --hero-schraege: clamp(2rem, 6vw, 5rem);
   --schatten: 0 1px 2px rgb(29 38 32 / 0.06), 0 4px 12px rgb(29 38 32 / 0.06);
-  --schatten-hoch: 0 2px 4px rgb(29 38 32 / 0.08), 0 12px 28px rgb(29 38 32 / 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
   .startseite {
     --schatten: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
-    --schatten-hoch: 0 2px 4px rgb(0 0 0 / 0.5), 0 12px 28px rgb(0 0 0 / 0.45);
   }
 }
 
@@ -1769,26 +1682,20 @@ legend {
   }
 }
 
-/* Hero without buttons (the English start page, as long as none of the pages its buttons lead to is translated, see
-   src/pages/en/index.astro): every placement above lets the sparks rise beside the buttons, and without them they
-   would fly behind the intro. Such a hero keeps the room below its text of the first rules (.hero, .hero-inhalt,
-   .hero-funken) at every wide width, moving and as a still picture. The English hero also uses this placement with
-   buttons: its text wraps differently, so the sparks need the room below the button as well. Browsers without :has()
-   place it like a hero with buttons. */
+/* English hero on wide screens: its text wraps differently from the German one, so the sparks need the room below the
+   buttons as well. It keeps the room below its text of the first rules (.hero, .hero-inhalt, .hero-funken) at every
+   wide width, moving and as a still picture. Browsers without :has() place it like the German hero. */
 @media (width > 40rem) {
-  .hero-inhalt:not(:has(.hero-knoepfe)),
   .hero-inhalt:lang(en):has(.hero-knoepfe) {
     --funken-breite: min(50%, 30rem);
     --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
   }
 
-  .hero-inhalt:not(:has(.hero-knoepfe)) .hero-funken,
   .hero-inhalt:lang(en):has(.hero-knoepfe) .hero-funken {
     --funken-breite: min(50%, 30rem);
     left: calc(50% - 0.2 * var(--funken-breite));
   }
 
-  .hero-inhalt:not(:has(.hero-knoepfe)) .funke,
   .hero-inhalt:lang(en):has(.hero-knoepfe) .funke {
     --reichweite: 0.5;
   }
@@ -3408,7 +3315,11 @@ legend {
    ones). em is that of the buttons and of the hero
    (the body type, 17 px at the normal size). This is the one source for the button widths quoted in the hero spark
    comments above; measured in Chromium at 641 to 1023 px, the width does not depend on the viewport. From 48rem the
-   buttons side by side end 36.86em from that edge at most (DejaVu Sans), far below the frame of the sparks. */
+   buttons side by side end 36.86em from that edge at most (DejaVu Sans), far below the frame of the sparks.
+   Since 11 December 2026 the buttons are "Gemessene Sets vergleichen" and "Feuerstahl richtig benutzen" (English
+   "Compare measured sets" and "Using a ferro rod properly"). The figures above were measured with the former texts, which
+   were wider: now one below the other the right end is 15.92em in Inter (German) and 14.30em (English), side by side
+   31.76em and 28.67em (measured at 1280 px in the Chromium of the tests), so every limit above still holds. */
 .hero-knoepfe {
   display: flex;
   flex-direction: column;
@@ -3438,21 +3349,112 @@ legend {
   filter: none;
 }
 
-.startseite .karte {
-  border-color: transparent;
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--schatten);
+/* Proof strip right below the hero: counts and date of the own measurements (src/lib/messdaten.ts, nachweis()).
+   Small screens: heading, the three numbers in one row, then the note. From 40rem the numbers stand beside heading and
+   note. The numbers are mono type like .zahl, larger; the list is a dl, so a screen reader hears "Stäbe 12". */
+.nachweis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'titel'
+    'zahlen'
+    'text';
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-5) 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--spark);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
 }
 
-.startseite .karte:hover {
-  box-shadow:
-    0 0 0 1px var(--border-strong),
-    var(--schatten-hoch);
+.nachweis-titel {
+  grid-area: titel;
+  margin: 0;
+  font-size: 1.15rem;
 }
 
-.startseite .karte-funke {
-  border-top-color: var(--spark);
+.nachweis-text {
+  grid-area: text;
+  margin: var(--space-1) 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.nachweis-zahlen {
+  grid-area: zahlen;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.nachweis-zahlen div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.nachweis-zahlen dt {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.nachweis-zahlen dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+@media (min-width: 40rem) {
+  .nachweis {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'titel zahlen'
+      'text zahlen';
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .nachweis-zahlen {
+    gap: var(--space-2) var(--space-6);
+  }
+}
+
+/* The calculators teaser: text and button side by side where there is room. */
+.rechner-hinweis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.rechner-hinweis p {
+  margin: 0;
+}
+
+/* Target group chips on the start page: one compact row. A group without a page (English, no article yet) is no link
+   and is drawn dashed. */
+.tags-start {
+  gap: var(--space-2) var(--space-3);
+}
+
+.tags-start .tag {
+  padding: 0.35rem 0.8rem;
+  font-size: 1rem;
+  min-height: 2.25rem;
+}
+
+.tag-leer {
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--border-strong);
 }
 
 .zahl {
@@ -3722,16 +3724,6 @@ legend {
     animation-name: funkenspritzer, funkenblende;
     animation-duration: 1.4s;
     animation-delay: -1.6s;
-  }
-
-  .startseite .karte {
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .startseite .karte:hover {
-    transform: translateY(-2px);
   }
 
   /* Sections slide in as they enter the viewport; browsers without scroll timelines show them statically. */
@@ -4043,7 +4035,6 @@ legend {
   }
 
   /* Match the more specific rules above; with sparks hidden neither layout needs extra room. */
-  .hero-inhalt:not(:has(.hero-knoepfe)),
   .hero-inhalt:lang(en):has(.hero-knoepfe) {
     --hero-unten: 0px;
   }

@@ -1,5 +1,6 @@
 ---
-// Translation of src/pages/ueber-mich.astro.
+// Translation of src/pages/ueber-mich.astro. The pointer to the page after the fire-lighting course rests on the
+// operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem Feuerkurs, ...").
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { SITE, SITE_EN } from '../../site';
@@ -72,6 +73,12 @@ const jsonLd = [
       state whether I purchased it or it was provided.
     </p>
     <p>There is no tracking: no trackers, no cookies, no analytics services.</p>
+
+    <h2>After the fire-lighting course</h2>
+    <p>
+      Has your child taken part in a fire-lighting course with me? The page{' '}
+      <a href={url(pfadeEn.nachFeuerkurs)}>After the fire-lighting course</a> takes it from there.
+    </p>
 
     <h2>How to reach me</h2>
     <p>

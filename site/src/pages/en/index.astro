@@ -2,18 +2,21 @@
 // English start page (/en/), translation of src/pages/index.astro after docs/glossar.md.
 // Links go only to pages that exist in English (src/lib/sprache.ts). Until a page is translated,
 // the hero button to it is left out, and other links to it show "(coming soon)" (Verweis).
-// The article lists use the published English articles (collection blog-en); without any, they show
-// their empty state, as the German page does without articles.
+// The article list and the audience chips use the published English articles (collection blog-en); without any, they
+// show their empty state, as the German page does without articles.
 import Base from '../../layouts/Base.astro';
 import ArtikelListe from '../../components/ArtikelListe.astro';
 import HeroFunken from '../../components/HeroFunken.astro';
 import Foto from '../../components/Foto.astro';
+import Datum from '../../components/Datum.astro';
 import modelleUebersicht from '../../assets/bilder/modelle-uebersicht.jpg';
 import Verweis from '../../components/Verweis.astro';
 import { SITE_EN } from '../../site';
-import { alleArtikelEn, fuerZielgruppe, mitThema } from '../../lib/blog';
+import { getCollection } from 'astro:content';
+import { alleArtikelEn, fuerZielgruppe } from '../../lib/blog';
 import { artikelpaare } from '../../lib/artikelpaare';
-import { THEMEN_EN, ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS, type Thema } from '../../lib/labels';
+import { ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS } from '../../lib/labels';
+import { nachweis as messnachweis } from '../../lib/messdaten';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { organisation } from '../../lib/jsonld';
 
@@ -22,9 +25,10 @@ const paare = await artikelpaare();
 const englisch = (originalId: string) => paare.find((p) => p.de.id === originalId)?.en;
 // The safety article is the English translation of the German one the German start page shows.
 const sicherheit = englisch('feuer-machen-regeln-sicherheit');
-const neueste = artikel.slice(0, 5);
-const themen: Thema[] = ['feuerstahl', 'striker', 'verbindung'];
-const anzahlText = (n: number) => (n === 0 ? 'No articles yet' : n === 1 ? '1 article' : `${n} articles`);
+const neueste = artikel.slice(0, 4);
+// The proof strip: counts and newest date of the own measurements, computed from the product collection at build
+// time (the same numbers as on the German page). Undefined without measured products, then there is no strip.
+const nachweis = messnachweis(await getCollection('produkte'));
 
 const description =
   'Independent information and my own comparison of ferro rods, strikers and shock cord. With calculators for rod life and rod size. No advertising.';
@@ -39,16 +43,10 @@ const jsonLd = {
   publisher: organisation('en'),
 };
 
-// Hero buttons lead to the English translations of two German articles. A button whose article has
-// no published translation is left out (as the buttons to untranslated pages were before), so no
-// German page is linked; the browser tests check the buttons against the published translations.
-// The first button shown is always the primary one, the second the secondary one, whichever of them remain.
-const knoepfe = [
-  { en: englisch('feuerstahl-benutzen'), text: 'Using a ferro rod properly' },
-  { en: englisch('striker-worauf-achten'), text: 'Find the right striker' },
-]
-  .flatMap(({ en, text }) => (en ? [{ id: en.id, text }] : []))
-  .map((k, i) => ({ ...k, klasse: i === 0 ? 'knopf' : 'knopf knopf-zweit' }));
+// The first hero button leads to the comparison (always published in English). The second leads to the English
+// translation of the German article "feuerstahl-benutzen"; it is left out while that article has no published
+// translation, so no German page is linked; the browser tests check the button against the published translations.
+const benutzen = englisch('feuerstahl-benutzen');
 ---
 
 <Base title={`${SITE_EN.name} | ${SITE_EN.claim}`} description={description} jsonLd={jsonLd}>
@@ -70,26 +68,60 @@ const knoepfe = [
           I test ferro rods, strikers and the tether between them myself and keep manufacturer specifications separate
           from my own measurements.
         </p>
-        {knoepfe.length > 0 && (
-          <p class="hero-knoepfe">
-            {knoepfe.map((k) => (
-              <a class={k.klasse} href={url(pfadeEn.artikel(k.id))}>
-                {k.text}
-              </a>
-            ))}
-          </p>
-        )}
+        <p class="hero-knoepfe">
+          <a class="knopf" href={url(pfadeEn.vergleichstest)}>
+            Compare measured sets
+          </a>
+          {benutzen && (
+            <a class="knopf knopf-zweit" href={url(pfadeEn.artikel(benutzen.id))}>
+              Using a ferro rod properly
+            </a>
+          )}
+        </p>
       </div>
     </section>
 
     <div class="container">
+      {nachweis && (
+        <section class="nachweis" aria-labelledby="nachweis-titel">
+          <h2 id="nachweis-titel" class="nachweis-titel">
+            Measured by me
+          </h2>
+          <p class="nachweis-text">
+            {nachweis.stand && (
+              <>
+                Data as of <Datum datum={nachweis.stand} />.{' '}
+              </>
+            )}
+            Dimensions of rods, strikers and sets; ignition tests not published yet.{' '}
+            <a href={url(pfadeEn.vergleichstest)}>All measurements in the comparison</a>
+            {' · '}
+            <a href={url(pfadeEn.testmethode)}>How I measure</a>
+          </p>
+          <dl class="nachweis-zahlen">
+            <div>
+              <dt>Rods</dt>
+              <dd>{nachweis.staebe}</dd>
+            </div>
+            <div>
+              <dt>Strikers</dt>
+              <dd>{nachweis.striker}</dd>
+            </div>
+            <div>
+              <dt>Sets</dt>
+              <dd>{nachweis.sets}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
       <aside class="box box-hinweis einblenden" aria-labelledby="sicherheit-zuerst">
         <h2 id="sicherheit-zuerst" class="box-titel">
           Safety first
         </h2>
         <p>
           Before you strike sparks: check whether fires are allowed at that spot, keep an eye on the current wildfire
-          risk and have water ready to put the fire out. Children should only practise with an adult.
+          risk and have water ready to put the fire out. Children practise only with an adult.
         </p>
         {sicherheit && (
           <p>
@@ -98,42 +130,19 @@ const knoepfe = [
         )}
       </aside>
 
-      <section class="abschnitt einblenden" aria-labelledby="themen">
-        <h2 id="themen">Topics</h2>
-        <div class="raster">
-          {themen.map((t) => {
-            const passend = mitThema(artikel, t).slice(0, 4);
-            return (
-              <div class="karte karte-funke thema">
-                <h3>{THEMEN_EN[t].name}</h3>
-                <p>{THEMEN_EN[t].text}</p>
-                {passend.length > 0 ? (
-                  <ul>
-                    {passend.map((a) => (
-                      <li>
-                        <a href={url(pfadeEn.artikel(a.id))}>{a.data.title}</a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p class="klein">The first articles on this topic will appear soon.</p>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <Foto
-          bild={modelleUebersicht}
-          alt="More than twenty ferro rods and strikers lie side by side on a weathered wooden board, with firewood and leaves beneath it."
-          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
-          breiten={[480, 800, 1200, 1600, 2000]}
-          class="seitenbild"
-        />
-      </section>
+      {/* The overview photo sits right below the proof strip and the safety note. It lies below the first screen at
+          every width (the hero alone is about 900 px high at 1280 px), so it keeps the lazy loading of Foto. */}
+      <Foto
+        bild={modelleUebersicht}
+        alt="More than twenty ferro rods and strikers lie side by side on a weathered wooden board, with firewood and leaves beneath it."
+        sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
+        breiten={[480, 800, 1200, 1600, 2000]}
+        class="seitenbild"
+      />
 
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
         <h2 id="rechner-hinweis">Calculators</h2>
-        <div class="box box-info">
+        <div class="box box-info rechner-hinweis">
           <p>How long does a ferro rod last if you use it regularly? And which rod length suits which age?</p>
           <p>
             <Verweis seite="rechner" class="knopf">
@@ -147,7 +156,7 @@ const knoepfe = [
         <h2 id="neueste">Latest articles</h2>
         {neueste.length > 0 ? (
           <>
-            <ArtikelListe artikel={neueste} ebene={3} />
+            <ArtikelListe artikel={neueste} ebene={3} tags={false} themen />
             <p>
               <Verweis seite="blog">All articles in the blog</Verweis>
             </p>
@@ -159,22 +168,16 @@ const knoepfe = [
 
       <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
         <h2 id="zielgruppen">Start by audience</h2>
-        <ul class="raster raster-3">
+        <ul class="tags tags-start">
           {ZIELGRUPPEN_IDS.map((z) => (
             <li>
-              <div class="karte">
-                <h3>
-                  {fuerZielgruppe(artikel, z).length > 0 ? (
-                    <a class="karte-link" href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id))}>
-                      {ZIELGRUPPEN_EN[z].name}
-                    </a>
-                  ) : (
-                    ZIELGRUPPEN_EN[z].name
-                  )}
-                </h3>
-                <p>{ZIELGRUPPEN_EN[z].text}</p>
-                <p class="klein zahl">{anzahlText(fuerZielgruppe(artikel, z).length)}</p>
-              </div>
+              {fuerZielgruppe(artikel, z).length > 0 ? (
+                <a class="tag" href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id))}>
+                  {ZIELGRUPPEN_EN[z].name}
+                </a>
+              ) : (
+                <span class="tag tag-leer">{ZIELGRUPPEN_EN[z].name} (no articles yet)</span>
+              )}
             </li>
           ))}
         </ul>

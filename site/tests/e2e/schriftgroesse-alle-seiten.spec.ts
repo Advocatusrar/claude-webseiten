@@ -18,7 +18,9 @@
 // test browser may not have. The controls are checked for that by the targeted specs.
 //
 // Both start pages also at twice the normal size (VERDOPPELUNGEN) at STARTSEITEN_DOPPELT.breiten (320 px), with the
-// same checks. Reported bug: "Noch keine Artikel" in the target group cards did not wrap and the page scrolled sideways.
+// same checks: they set the most short pieces side by side (proof strip numbers, target group chips with "(noch keine
+// Artikel)"). Kept as a guard against a reported bug in the target group cards that the redesign of 11 December 2026
+// removed: "Noch keine Artikel" did not wrap and the page scrolled sideways.
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks every page at these widths and type sizes for the same layout in both.

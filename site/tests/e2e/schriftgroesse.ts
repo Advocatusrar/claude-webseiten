@@ -215,8 +215,11 @@ export const ZIELGRUPPE_KOPF = {
 
 /**
  * Both start pages at twice the normal size (schriftgroesse-alle-seiten.spec.ts), with VERDOPPELUNGEN at the narrowest
- * width. Reported bug: the article count of the target group cards (.raster .zahl, "Noch keine Artikel") kept to one
- * line at 320 px and 200 %, stuck out of its card, and the page scrolled sideways (scrollWidth 352).
+ * width: the start pages pack the most short pieces side by side (the numbers of the proof strip, the target group
+ * chips, the German ones with "(noch keine Artikel)" for a group without articles), the kind of content that has
+ * pushed a page sideways before. Kept as a guard against that bug since the redesign of 11 December 2026 removed the
+ * cards it was found in: the article count of the target group cards ("Noch keine Artikel") kept to one line at
+ * 320 px and 200 %, stuck out of its card, and the page scrolled sideways (scrollWidth 352).
  */
 export const STARTSEITEN_DOPPELT = { seiten: [STARTSEITEN.de, STARTSEITEN.en], breiten: [320] } as const;
 

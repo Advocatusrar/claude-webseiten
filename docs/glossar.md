@@ -306,6 +306,17 @@ Stab, Striker und Schnur.
 | Nach Zielgruppe filtern                              | Filter by audience                                   | Blog-Übersicht                                                                         |
 | Weitere Zielgruppen                                  | More audiences                                       |                                                                                        |
 | Alle Artikel im Blog                                 | All articles in the blog                             |                                                                                        |
+| Nach dem Feuerkurs                                   | After the fire-lighting course                       | Seite für Eltern; Seitentitel „After the course: practising with a child“              |
+| Gemessene Sets vergleichen                           | Compare measured sets                                | Erster Knopf der Startseite, führt zum Vergleichstest                                  |
+| Selbst gemessen (Nachweisleiste der Startseite)      | Measured by me                                       | Überschrift der Zahlenleiste; „Datenstand“ steht dort als „Data as of“                 |
+| Stäbe, Striker, Sets (Zahlen der Nachweisleiste)     | Rods, Strikers, Sets                                 | Gezählt werden Produkte mit eigenen Messungen (`messungen`), keine getesteten          |
+| Maße (eigene Messungen ohne Zündtest)                | dimensions                                           | Wie auf `/en/comparison/` („my own dimensions“)                                        |
+| Alle Messwerte im Vergleichstest                     | All measurements in the comparison                   | Link der Nachweisleiste                                                                |
+| So messe ich                                         | How I measure                                        | Zweiter Link der Nachweisleiste, führt zu „So teste ich“ („How I test“)                |
+| Und die gemessenen Sets?                             | And the measured sets?                               | Abschnitt auf „Nach dem Feuerkurs“                                                     |
+| Die wichtigsten Sicherheitspunkte                    | The key safety points                                | Abschnitt auf „Nach dem Feuerkurs“                                                     |
+| Checkliste vor dem ersten Funken                     | Checklist before the first spark                     | Abschnitt im Artikel „Feuerstahl mit Kindern“ und auf „Nach dem Feuerkurs“             |
+| (noch keine Artikel)                                 | (no articles yet)                                    | Chip einer Zielgruppe ohne Artikel, Text ohne Link; nicht „(coming soon)“              |
 | Händlerseite (Kennzeichnung Quelle)                  | retailer page                                        | Klammerzusatz an Quellentiteln                                                         |
 | Herstellerblog (Kennzeichnung Quelle)                | manufacturer blog                                    | Klammerzusatz an Quellentiteln                                                         |
 | Herstellerseite (Kennzeichnung Quelle)               | manufacturer page                                    | Klammerzusatz an Quellentiteln                                                         |

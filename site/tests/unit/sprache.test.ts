@@ -34,6 +34,7 @@ const SPEZ_ADRESSEN: Record<string, string> = {
   'rechner/': 'en/calculators/',
   'blog/': 'en/blog/',
   'ueber-mich/': 'en/about/',
+  'nach-dem-feuerkurs/': 'en/after-the-fire-lighting-course/',
   'kontakt/': 'en/contact/',
   'impressum/': 'en/legal-notice/',
   'datenschutz/': 'en/privacy/',

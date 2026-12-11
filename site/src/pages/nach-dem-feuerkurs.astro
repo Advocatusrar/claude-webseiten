@@ -1,0 +1,133 @@
+---
+// "Nach dem Feuerkurs": page for parents whose child took part in the operator's fire-lighting course. Only statements
+// that exist elsewhere on the site and are sourced there: those of the article "Feuerstahl mit Kindern" (safety
+// points and checklist, each item verbatim, so no new claim comes in), the calculator for rod size by age (RechnerAlter, as on /rechner/) and the
+// comparison page. The text about the course itself comes from the operator and is not written yet: it belongs at the
+// marked spot below, until then nothing is shown there. Not in the main navigation; linked from the target group page
+// "Eltern und Kinder" and from "Über mich". English translation: src/pages/en/after-the-fire-lighting-course.astro.
+// "einen Feuerkurs bei mir besucht": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
+// Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
+// gives the course. Two statements depend on data and are computed: the calculator values marked "Annahme"
+// (src/data/rechner.json) and the suitability of the measured sets for children (`kinderfreundlich` in the products).
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import RechnerAlter from '../components/RechnerAlter.astro';
+import { SITE } from '../site';
+import { getCollection } from 'astro:content';
+import daten from '../data/rechner.json';
+import { alleArtikel } from '../lib/blog';
+import { kinderEignungGemessenerInTabelle } from '../lib/messdaten';
+import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
+import { ZIELGRUPPEN } from '../lib/labels';
+import { absoluteUrl, pfade, url } from '../lib/url';
+import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+
+const kinderArtikel = (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
+// Whether the age groups of the calculator are assumptions (status annahme), all of them or some.
+const annahmen = anteilAnnahmen((daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
+// Whether the product table of the comparison shows a value for the suitability for children of a measured product
+// (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
+const kinderUngeprueft = !kinderEignungGemessenerInTabelle(await getCollection('produkte'));
+
+// The sentences that depend on that data. Built here, so that the spaces between them are certain.
+const rechnerSatz = [
+  'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser.',
+  annahmen === 'alle' && 'Diese Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
+  annahmen === 'einige' && 'Einige dieser Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
+  'Die Spannen sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
+]
+  .filter(Boolean)
+  .join(' ');
+const kinderSatz = kinderUngeprueft
+  ? 'Ob die gemessenen Sets für Kinder geeignet sind, ist noch nicht geprüft. Bis dahin empfehle ich kein bestimmtes Produkt für Kinder.'
+  : 'Zur Eignung für Kinder gibt es Angaben in der Spalte „Kinderfreundlich“ der Produkttabelle.';
+
+const krumen: Krume[] = [
+  { name: 'Start', pfad: pfade.start },
+  { name: 'Nach dem Feuerkurs', pfad: pfade.nachFeuerkurs },
+];
+const description =
+  'Für Eltern nach dem Feuerkurs: die wichtigsten Sicherheitspunkte, eine Checkliste vor dem ersten Funken und der Rechner zur Stabgröße nach Alter.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Nach dem Feuerkurs',
+    url: absoluteUrl(pfade.nachFeuerkurs),
+    inLanguage: SITE.sprache,
+    description,
+    publisher: ORGANISATION,
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="Nach dem Feuerkurs: weiter üben mit Kind" description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <div class="prose">
+      <h1>Nach dem Feuerkurs</h1>
+      <p class="lead">
+        Diese Seite ist für Eltern, deren Kind einen Feuerkurs bei mir besucht hat, und für alle, die mit ihrem Kind
+        weiter üben wollen.
+      </p>
+
+      {/* KURSTEXT VOM BETREIBER FOLGT */}
+
+      <h2>Die wichtigsten Sicherheitspunkte</h2>
+      <ul>
+        <li>Funken fliegen in Zugrichtung.</li>
+        <li>
+          Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort
+          eingreifen kann.
+        </li>
+        <li>
+          Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares
+          wegräumen.
+        </li>
+      </ul>
+      {kinderArtikel && (
+        <p>
+          Mehr dazu steht im Artikel <a href={url(pfade.artikel(kinderArtikel.id))}>{kinderArtikel.data.title}</a>.
+        </p>
+      )}
+
+      <h2>Checkliste vor dem ersten Funken</h2>
+      <ul>
+        <li>Ein Erwachsener sitzt direkt daneben und ist nicht abgelenkt.</li>
+        <li>Ein Stoppwort ist vereinbart.</li>
+        <li>Lange Haare sind zusammengebunden, Schals und Kordeln sind abgelegt.</li>
+        <li>Die Schutzbrille sitzt.</li>
+        <li>
+          Das Feuerstarter-Set aus Stab und Striker in die Hosentasche oder einen Beutel transportieren, nie um den
+          Hals.
+        </li>
+        <li>Der Untergrund ist frei von trockenem Gras und Laub.</li>
+        <li>Wasser oder Sand steht in Griffweite.</li>
+        <li>Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.</li>
+        <li>Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Zugrichtung.</li>
+        <li>Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.</li>
+        <li>Ein Telefon für den Notruf 112 ist dabei.</li>
+        <li>
+          Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
+        </li>
+      </ul>
+      <p>{rechnerSatz}</p>
+    </div>
+
+    <RechnerAlter />
+
+    <div class="prose">
+      <h2>Und die gemessenen Sets?</h2>
+      <p>
+        Der <a href={url(pfade.vergleichstest)}>Vergleichstest</a> zeigt Maße von Stäben, Strikern und Sets.{' '}
+        {kinderSatz}
+      </p>
+      <p>
+        Weitere Artikel für Eltern findest du auf der Seite{' '}
+        <a href={url(pfade.zielgruppe('eltern-kinder'))}>{ZIELGRUPPEN['eltern-kinder'].name}</a>.
+      </p>
+    </div>
+  </div>
+</Base>

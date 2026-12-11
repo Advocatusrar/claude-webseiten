@@ -27,6 +27,24 @@ export interface Messdaten {
 }
 
 /**
+ * The products of the general product table of the comparison pages: those with a test of their own and those without
+ * measurements. Products with only `messungen` are in the three measurement tables instead. One filter for the
+ * comparison pages and for every page that points to that table, so that they cannot drift apart.
+ */
+export function produkttabelle(produkte: readonly Produkt[]): Produkt[] {
+  return produkte.filter((p) => p.data.eigenerTest || !p.data.messungen);
+}
+
+/**
+ * Whether the column "Kinderfreundlich" of that product table shows a value other than "ungeprueft" for a measured
+ * set, rod or striker: a product that is in the table (own test) and has `messungen`. The pages that speak about "the
+ * measured sets" switch on this; a product without measurements does not change what they say.
+ */
+export function kinderEignungGemessenerInTabelle(produkte: readonly Produkt[]): boolean {
+  return produkttabelle(produkte).some((p) => p.data.messungen && p.data.kinderfreundlich !== 'ungeprueft');
+}
+
+/**
  * The rows of the three tables, sorted by name. Throws, so that the build stops, if a set names a rod or striker that
  * does not exist or is of another kind, or (English) if a note has no translation or the other way round.
  */
@@ -85,4 +103,27 @@ export function anteilNutzbar(m: Pick<Messungen, 'nutzbare_stablaenge_cm' | 'ges
   if (nutzbar === undefined || gesamt === undefined || gesamt <= 0 || nutzbar > gesamt) return undefined;
   // toFixed(9) removes floating point residue (100 * 2.3 / 4 = 57.49999999999999) so that exact halves round up.
   return Math.round(Number(((100 * nutzbar) / gesamt).toFixed(9)));
+}
+
+/** The numbers of the proof strip on the start page: products with own measurements per kind, and the newest date. */
+export interface Nachweis {
+  staebe: number;
+  striker: number;
+  sets: number;
+  /** The newest date of any group of values (`stand` of the measurements); undefined if no product has a date. */
+  stand: Date | undefined;
+}
+
+/**
+ * Counts the products with own measurements (block `messungen`) and finds the newest date of their data, for the start
+ * pages. Returns undefined if no product has measurements, so the page shows no strip. Dimensions only: this is no
+ * count of tested products (that needs `eigenerTest`).
+ */
+export function nachweis(produkte: readonly Produkt[]): Nachweis | undefined {
+  const { staebe, striker, sets } = messdaten(produkte, 'de');
+  if (staebe.length + striker.length + sets.length === 0) return undefined;
+  const alle = [...staebe, ...striker, ...sets];
+  const tage = (['laengen', 'durchmesser', 'griffe', 'kanten'] as const).flatMap((art) => datenstaende(alle, art));
+  const stand = tage.length > 0 ? new Date(Math.max(...tage.map((d) => d.getTime()))) : undefined;
+  return { staebe: staebe.length, striker: striker.length, sets: sets.length, stand };
 }

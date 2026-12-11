@@ -17,6 +17,8 @@ test('the sitemap lists the main pages', async ({ request }) => {
     '/blog/',
     '/ueber-mich/',
     '/en/about/',
+    '/nach-dem-feuerkurs/',
+    '/en/after-the-fire-lighting-course/',
     '/kontakt/',
     '/impressum/',
     '/datenschutz/',

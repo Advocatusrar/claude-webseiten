@@ -3,21 +3,26 @@ import Base from '../layouts/Base.astro';
 import ArtikelListe from '../components/ArtikelListe.astro';
 import HeroFunken from '../components/HeroFunken.astro';
 import Foto from '../components/Foto.astro';
+import Datum from '../components/Datum.astro';
 import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
 import { SITE } from '../site';
-import { alleArtikel, fuerZielgruppe, mitThema } from '../lib/blog';
-import { THEMEN, ZIELGRUPPEN, ZIELGRUPPEN_IDS, type Thema } from '../lib/labels';
+import { getCollection } from 'astro:content';
+import { alleArtikel, fuerZielgruppe } from '../lib/blog';
+import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../lib/labels';
+import { nachweis as messnachweis } from '../lib/messdaten';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { ORGANISATION } from '../lib/jsonld';
 
 const artikel = await alleArtikel();
 const sicherheit = artikel.find((a) => a.id === 'feuer-machen-regeln-sicherheit');
-const neueste = artikel.slice(0, 5);
-// The hero buttons lead to these two articles by their slug. If one is missing or a draft, the link
-// has no target and the site check after the build (scripts/check-site.mjs, internal links) fails.
+const neueste = artikel.slice(0, 4);
+// The second hero button leads to this article by its slug (the first one to the comparison). If it is missing or a
+// draft, the link has no target and the site check after the build (scripts/check-site.mjs, internal links) fails.
 // No lookup here, so the page also renders with other article collections (unit tests).
-const HERO_ARTIKEL = { benutzen: 'feuerstahl-benutzen', strikerWahl: 'striker-worauf-achten' } as const;
-const themen: Thema[] = ['feuerstahl', 'striker', 'verbindung'];
+const HERO_ARTIKEL = { benutzen: 'feuerstahl-benutzen' } as const;
+// The proof strip: counts and newest date of the own measurements, computed from the product collection at build
+// time. Undefined without measured products, then there is no strip.
+const nachweis = messnachweis(await getCollection('produkte'));
 
 const description =
   'Unabhängige Infos und eigener Vergleichstest zu Feuerstahl, Striker und Shockcord. Mit Rechnern zu Lebensdauer und Stabgröße. Ohne Werbung.';
@@ -31,8 +36,6 @@ const jsonLd = {
   description,
   publisher: ORGANISATION,
 };
-
-const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1 Artikel' : `${n} Artikel`);
 ---
 
 <Base title={`${SITE.name} | ${SITE.claim}`} description={description} jsonLd={jsonLd}>
@@ -54,17 +57,50 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
           Ich teste Feuerstahl, Striker und ihre Verbindung selbst und trenne Herstellerangaben von eigenen Messwerten.
         </p>
         <p class="hero-knoepfe">
-          <a class="knopf" href={url(pfade.artikel(HERO_ARTIKEL.benutzen))}>
-            Feuerstahl richtig benutzen
+          <a class="knopf" href={url(pfade.vergleichstest)}>
+            Gemessene Sets vergleichen
           </a>
-          <a class="knopf knopf-zweit" href={url(pfade.artikel(HERO_ARTIKEL.strikerWahl))}>
-            Den passenden Striker finden
+          <a class="knopf knopf-zweit" href={url(pfade.artikel(HERO_ARTIKEL.benutzen))}>
+            Feuerstahl richtig benutzen
           </a>
         </p>
       </div>
     </section>
 
     <div class="container">
+      {nachweis && (
+        <section class="nachweis" aria-labelledby="nachweis-titel">
+          <h2 id="nachweis-titel" class="nachweis-titel">
+            Selbst gemessen
+          </h2>
+          <p class="nachweis-text">
+            {nachweis.stand && (
+              <>
+                Datenstand <Datum datum={nachweis.stand} />.{' '}
+              </>
+            )}
+            Maße von Stäben, Strikern und Sets, Zündtests noch nicht veröffentlicht.{' '}
+            <a href={url(pfade.vergleichstest)}>Alle Messwerte im Vergleichstest</a>
+            {' · '}
+            <a href={url(pfade.testmethode)}>So messe ich</a>
+          </p>
+          <dl class="nachweis-zahlen">
+            <div>
+              <dt>Stäbe</dt>
+              <dd>{nachweis.staebe}</dd>
+            </div>
+            <div>
+              <dt>Striker</dt>
+              <dd>{nachweis.striker}</dd>
+            </div>
+            <div>
+              <dt>Sets</dt>
+              <dd>{nachweis.sets}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
       <aside class="box box-hinweis einblenden" aria-labelledby="sicherheit-zuerst">
         <h2 id="sicherheit-zuerst" class="box-titel">
           Sicherheit zuerst
@@ -80,42 +116,19 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
         )}
       </aside>
 
-      <section class="abschnitt einblenden" aria-labelledby="themen">
-        <h2 id="themen">Themen</h2>
-        <div class="raster">
-          {themen.map((t) => {
-            const passend = mitThema(artikel, t).slice(0, 4);
-            return (
-              <div class="karte karte-funke thema">
-                <h3>{THEMEN[t].name}</h3>
-                <p>{THEMEN[t].text}</p>
-                {passend.length > 0 ? (
-                  <ul>
-                    {passend.map((a) => (
-                      <li>
-                        <a href={url(pfade.artikel(a.id))}>{a.data.title}</a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p class="klein">Zu diesem Thema erscheinen bald die ersten Artikel.</p>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <Foto
-          bild={modelleUebersicht}
-          alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
-          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
-          breiten={[480, 800, 1200, 1600, 2000]}
-          class="seitenbild"
-        />
-      </section>
+      {/* The overview photo sits right below the proof strip and the safety note. It lies below the first screen at
+          every width (the hero alone is about 900 px high at 1280 px), so it keeps the lazy loading of Foto. */}
+      <Foto
+        bild={modelleUebersicht}
+        alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
+        sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
+        breiten={[480, 800, 1200, 1600, 2000]}
+        class="seitenbild"
+      />
 
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
         <h2 id="rechner-hinweis">Rechner</h2>
-        <div class="box box-info">
+        <div class="box box-info rechner-hinweis">
           <p>
             Wie lange hält ein Feuerstahl, wenn du ihn regelmäßig nutzt? Und welche Stablänge passt zu welchem Alter?
           </p>
@@ -131,7 +144,7 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
         <h2 id="neueste">Neueste Artikel</h2>
         {neueste.length > 0 ? (
           <>
-            <ArtikelListe artikel={neueste} ebene={3} />
+            <ArtikelListe artikel={neueste} ebene={3} tags={false} themen />
             <p>
               <a href={url(pfade.blog)}>Alle Artikel im Blog</a>
             </p>
@@ -143,18 +156,16 @@ const anzahlText = (n: number) => (n === 0 ? 'Noch keine Artikel' : n === 1 ? '1
 
       <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
         <h2 id="zielgruppen">Einstieg nach Zielgruppe</h2>
-        <ul class="raster raster-3">
+        <ul class="tags tags-start">
           {ZIELGRUPPEN_IDS.map((z) => (
             <li>
-              <div class="karte">
-                <h3>
-                  <a class="karte-link" href={url(pfade.zielgruppe(z))}>
-                    {ZIELGRUPPEN[z].name}
-                  </a>
-                </h3>
-                <p>{ZIELGRUPPEN[z].text}</p>
-                <p class="klein zahl">{anzahlText(fuerZielgruppe(artikel, z).length)}</p>
-              </div>
+              {fuerZielgruppe(artikel, z).length > 0 ? (
+                <a class="tag" href={url(pfade.zielgruppe(z))}>
+                  {ZIELGRUPPEN[z].name}
+                </a>
+              ) : (
+                <span class="tag tag-leer">{ZIELGRUPPEN[z].name} (noch keine Artikel)</span>
+              )}
             </li>
           ))}
         </ul>
