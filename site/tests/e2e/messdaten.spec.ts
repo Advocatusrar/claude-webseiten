@@ -34,6 +34,13 @@
 //   under the number, right-aligned with it, the numbers of the column in line. A screen reader gets value, unit, mark,
 //   one space between ("Durchmesser Stab: 12,79 mm aus Foto"; wide "12,79 aus Foto"). The three block titles of an open
 //   "Alle Maße" and "Begriffe erklärt" are headings of level 4.
+// - The jump link under the lead ("Zu den 13 gemessenen Sets" / "To the 13 measured sets", the count from the product
+//   files), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
+//   "Übersichtlichkeit bei sichtbaren Änderungen") and then goes back to the viewport of the project for the table:
+//   right after loading, the page not scrolled, the link wholly inside the screen and on top at its centre and at the
+//   middle of each edge (nothing covers it), before the photo of the head in the document and above it on the screen;
+//   its target #sets exactly once, the heading of the table, shown. Its wording with changed data and without sets:
+//   tests/unit/vergleichstest-sprung.test.ts.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
@@ -112,13 +119,20 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
   });
 });
 
+/** The sets with measurements in the product files: the count the jump link under the lead names. */
+const SETS = PRODUKTE.filter((x) => x.kategorie === 'set' && x.messungen).length;
+/** The first screen of a phone, in which the jump link under the lead has to be (CLAUDE.md). */
+const HANDY = { width: 390, height: 844 };
+
 /**
- * The comparison pages with the id of their table of the sets and the mark of a calculated column; the name of the
- * summary "Alle Maße" of the first set (screen reader text included) and of its three blocks.
+ * The comparison pages with the wording of the jump link under the lead, the id of their table of the sets and the
+ * mark of a calculated column; the name of the summary "Alle Maße" of the first set (screen reader text included) and
+ * of its three blocks.
  */
 const SEITEN = [
   {
     pfad: 'vergleichstest/',
+    sprung: `Zu den ${SETS} gemessenen Sets`,
     tabellen: ['sets'],
     berechnet: 'berechnet',
     alleMasse: 'Alle Maße zu Bushmen Hardy XL, ab Werk',
@@ -132,6 +146,7 @@ const SEITEN = [
   },
   {
     pfad: 'en/comparison/',
+    sprung: `To the ${SETS} measured sets`,
     tabellen: ['sets'],
     berechnet: 'calculated',
     alleMasse: 'All dimensions for Bushmen Hardy XL, as delivered',
@@ -259,11 +274,77 @@ async function zellenNamen(page: Page): Promise<string[][]> {
 
 test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HELL }, () => {
   for (const seite of SEITEN) {
-    test(`/${seite.pfad}: stacked, every cell with its column name, the calculated ones marked, none scrolling sideways, the bars drawn; units only there, the share before its bar, every block closed until opened`, async ({
+    test(`/${seite.pfad}: the jump link to the sets in the first screen of a phone; stacked, every cell with its column name, the calculated ones marked, none scrolling sideways, the bars drawn; units only there, the share before its bar, every block closed until opened`, async ({
       page,
     }) => {
+      // Loaded in the first screen of a phone, measured as loaded (fonts in place), then the viewport of the project.
+      const projekt = page.viewportSize()!;
+      await page.setViewportSize(HANDY);
       const antwort = await page.goto(seite.pfad);
       expect(antwort?.status()).toBe(200);
+      const sprungLink = page.locator('.seiten-kopf-bild').getByRole('link', { name: seite.sprung, exact: true });
+      await expect(sprungLink, 'the jump link by its name').toHaveCount(1);
+      const sprung = await sprungLink.evaluate(async (a: HTMLAnchorElement) => {
+        await document.fonts.ready;
+        const kante = (r: DOMRect) => ({ links: r.left, rechts: r.right, oben: r.top, unten: r.bottom });
+        const r = a.getBoundingClientRect();
+        const foto = a.closest('.seiten-kopf-bild')!.querySelector('picture img')!;
+        const ziele = [...document.querySelectorAll<HTMLElement>('[id="sets"]')];
+        // The points a tap or a look would hit: the centre and, 2 px inside, the middle of each edge (not the corners:
+        // they are rounded, and a point in a rounded corner hits what lies behind the button).
+        const [mx, my] = [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
+        const punkte = [
+          [mx, my],
+          [mx, r.top + 2],
+          [mx, r.bottom - 2],
+          [r.left + 2, my],
+          [r.right - 2, my],
+        ];
+        return {
+          fenster: { breite: innerWidth, hoehe: innerHeight, scrollY },
+          href: a.getAttribute('href'),
+          klassen: [...a.classList].sort(),
+          sichtbar: a.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+          kasten: kante(r),
+          verdeckt: punkte.flatMap(([x, y]) => {
+            const oben = document.elementFromPoint(x, y);
+            return a.contains(oben) ? [] : [`${x},${y}: ${oben?.tagName ?? 'nothing'}.${oben?.className ?? ''}`];
+          }),
+          vorFoto: Boolean(a.compareDocumentPosition(foto) & Node.DOCUMENT_POSITION_FOLLOWING),
+          foto: kante(foto.getBoundingClientRect()),
+          links: document.querySelectorAll('a[href="#sets"]').length,
+          ziele: ziele.map((z) => ({
+            tag: z.tagName,
+            text: z.textContent!.replace(/\s+/g, ' ').trim(),
+            sichtbar: z.checkVisibility(),
+          })),
+        };
+      });
+      expect(sprung.fenster, 'phone screen, not scrolled').toEqual({
+        breite: HANDY.width,
+        hoehe: HANDY.height,
+        scrollY: 0,
+      });
+      expect([sprung.href, sprung.klassen, sprung.sichtbar], 'target, classes, shown').toEqual([
+        '#sets',
+        ['knopf', 'knopf-zweit'],
+        true,
+      ]);
+      const k = sprung.kasten;
+      expect(
+        { ...k, imBild: k.links >= 0 && k.oben >= 0 && k.rechts <= HANDY.width && k.unten <= HANDY.height },
+        'the link wholly inside the first screen',
+      ).toEqual({ ...k, imBild: true });
+      expect(k.rechts - k.links, 'width of the link').toBeGreaterThan(0);
+      expect(sprung.verdeckt, 'points of the link covered by something else').toEqual([]);
+      expect(sprung.vorFoto, 'the link before the photo in the document').toBe(true);
+      expect(k.unten, 'the link above the photo on the screen').toBeLessThanOrEqual(sprung.foto.oben + 0.5);
+      expect(sprung.links, 'links to #sets on the page').toBe(1);
+      expect(sprung.ziele, 'the target #sets: once, the heading of the table, shown').toEqual([
+        { tag: 'H3', text: `Sets (${SETS})`, sichtbar: true },
+      ]);
+      await page.setViewportSize(projekt);
+
       const t = await page.evaluate((ids) => {
         return {
           schmal: matchMedia('(max-width: 40rem)').matches,
