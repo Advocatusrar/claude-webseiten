@@ -30,10 +30,16 @@
 // - The marks of a value that rests on something else, in the same page load: "aus Foto" / "from photo" after the
 //   diameter of a rod measured from a photo, "Annahme" / "assumption" after the free cord length of a set whose striker
 //   extension is an assumption (striker_verlaengerung_annahme), exactly in the cells the product files say (five) and
-//   in no other; shown, inside the cell. Stacked: after the value and its unit, with a gap; wide: on a line of its own
-//   under the number, right-aligned with it, the numbers of the column in line. A screen reader gets value, unit, mark,
-//   one space between ("Durchmesser Stab: 12,79 mm aus Foto"; wide "12,79 aus Foto"). The three block titles of an open
-//   "Alle Maße" and "Begriffe erklärt" are headings of level 4.
+//   in no other; shown, inside the cell, never broken (its text on exactly one line). Stacked: after the value and its
+//   unit, with a gap, or, where it does not fit there, as a whole on the next line, starting at the left edge of the
+//   content of the cell (where the label of the value starts); wide: on a line of its own under the number,
+//   right-aligned with it, the numbers of the column in line. The stacked marks again at the end of the same page load
+//   with DejaVu Sans forced as the page font (BREITE_SCHRIFT, breiteSchrift in tabellen.ts, checked to be drawn in the
+//   marks and values) at 360 and 320 px, where some of them have to move to the next line (control): in the wider
+//   font of the CI they broke across two lines at 360 px (December 2026), which the page font of a local run does not
+//   show. Where DejaVu Sans is not installed that part is noted as an annotation and not run. A screen reader gets
+//   value, unit, mark, one space between ("Durchmesser Stab: 12,79 mm aus Foto"; wide "12,79 aus Foto"). The three
+//   block titles of an open "Alle Maße" and "Begriffe erklärt" are headings of level 4.
 // - The jump link under the lead ("Zu den 13 gemessenen Sets" / "To the 13 measured sets", the count from the product
 //   files), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
 //   "Übersichtlichkeit bei sichtbaren Änderungen") and then goes back to the viewport of the project for the table:
@@ -46,6 +52,8 @@ import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 import { htmlSeiten, pfad, test } from './crawl';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
+import { BREITE_SCHRIFT } from './schriftgroesse';
+import { breiteSchrift } from './tabellen';
 
 /** Internal provenance of the measurement file, which no delivered text may carry. */
 const INTERN = [
@@ -166,6 +174,10 @@ const EINHEITEN = ['cm', 'cm', 'mm', 'cm', 'cm'];
 const ZAHL = /^\u2212?\d+(?:[.,]\d+)?$/;
 /** How many terms "Begriffe erklärt" explains (which ones: tests/unit/messdaten.test.ts). */
 const BEGRIFFE = 15;
+/** The marks of the table of the sets. */
+const MARKEN = 'table.tabelle-mess .mess-marke';
+/** Widths at which the marks of the stacked view are checked in BREITE_SCHRIFT (the default font size). */
+const MARKEN_BREITEN = [360, 320];
 /** The cells of the spot checks of the accessible names of marked cells: [set, value cell 0 to 4]. */
 const MARKEN_ZELLEN: [string, number][] = [
   ['set-ember-rock-xxl', 2],
@@ -210,6 +222,19 @@ function zellenLage() {
     const r = bereich.getBoundingClientRect();
     return { links: r.left, rechts: r.right, oben: r.top, unten: r.bottom };
   };
+  // The lines the text of an element lies on: its text boxes (one per piece of a line), a box joining the line of an
+  // earlier one whose height holds its vertical centre. A text broken across two lines has two.
+  const textZeilen = (el: Element | null) => {
+    if (!el) return null;
+    const bereich = document.createRange();
+    bereich.selectNodeContents(el);
+    const zeilen: { oben: number; unten: number }[] = [];
+    for (const r of bereich.getClientRects()) {
+      const mitte = (r.top + r.bottom) / 2;
+      if (!zeilen.some((z) => mitte >= z.oben && mitte <= z.unten)) zeilen.push({ oben: r.top, unten: r.bottom });
+    }
+    return zeilen.length;
+  };
   return [...document.querySelectorAll<HTMLTableRowElement>('table.tabelle-mess tbody tr[id]')].map((tr) => ({
     id: tr.id,
     zellen: [...tr.querySelectorAll<HTMLElement>(':scope > td')].map((td) => {
@@ -229,6 +254,9 @@ function zellenLage() {
         mitWert: zahl !== null,
         marke: (marke?.textContent ?? '').trim() || null,
         markeSichtbar: marke ? marke.checkVisibility() : null,
+        markeZeilen: textZeilen(marke),
+        // The left edge of the content of the cell (inside border and padding), where the label of the value starts.
+        inhaltLinks: td.getBoundingClientRect().left + td.clientLeft + parseFloat(getComputedStyle(td).paddingLeft),
         prozent: prozent ? (prozent.textContent ?? '').trim() : null,
         anzeige: prozent ? getComputedStyle(prozent.parentElement!).display : null,
         kaesten: {
@@ -254,6 +282,42 @@ const markiert = (lage: Lage) =>
 /** The accessible names of the cells of MARKEN_ZELLEN. */
 const markenNamen = (lage: Lage, namen: string[][]) =>
   MARKEN_ZELLEN.map(([id, j]) => namen[lage.findIndex((z) => z.id === id)]?.[j]);
+
+/**
+ * The marks of the stacked view (wann names width and font in messages): each in one piece, its text on exactly one
+ * line; shown, inside its cell, after the value and its unit with a gap on the same line, or else as a whole on a line
+ * below it, starting at the left edge of the content of the cell (where the label of the value starts). Soft checks,
+ * so that a failure shows every width and font. Returns how many marks are below their value, so that a caller can
+ * check the second case was measured.
+ */
+function pruefeMarkenGestapelt(lage: Lage, wann: string): number {
+  const marken = markiert(lage);
+  const zeigen = (x: (typeof marken)[number]) =>
+    `${x.id}: ${x.markeZeilen} line(s), content from ${x.inhaltLinks.toFixed(1)} ${JSON.stringify(x.kaesten)}`;
+  expect
+    .soft(marken.filter((x) => x.markeZeilen !== 1).map(zeigen), `marks not on exactly one line ${wann}`)
+    .toEqual([]);
+  expect
+    .soft(
+      marken
+        .filter(({ markeSichtbar, kaesten: { wert, marke, zelle } }) => {
+          const [w, m, c] = [wert!, marke!, zelle!];
+          const luecke = gleicheZeile(w, m) ? m.links - w.rechts >= 2 : m.oben >= w.unten - 0.5;
+          return !markeSichtbar || !luecke || m.links < c.links - 0.5 || m.rechts > c.rechts + 0.5;
+        })
+        .map(zeigen),
+      `marks not shown after value and unit, with a gap, in their cell ${wann}`,
+    )
+    .toEqual([]);
+  const darunter = marken.filter(({ kaesten: { wert, marke } }) => !gleicheZeile(wert!, marke!));
+  expect
+    .soft(
+      darunter.filter((x) => Math.abs(x.kaesten.marke!.links - x.inhaltLinks) > 0.5).map(zeigen),
+      `marks below their value not starting at the left edge of the content of the cell ${wann}`,
+    )
+    .toEqual([]);
+  return darunter.length;
+}
 
 /**
  * The accessible names of the value cells of every set row, as a screen reader gets them (the generated content of
@@ -490,24 +554,16 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
           .map((x) => `${x.id}: ${JSON.stringify(x.kaesten)} ${x.anzeige}`),
         'share not "value, figure, bar" in the stacked view',
       ).toEqual([]);
-      // The marks: exactly where the product files say; shown, after the value and its unit with a gap (on its line
-      // or the next), inside the cell; the accessible name value, unit, mark.
+      // The marks: exactly where the product files say; each on one line, shown, after the value and its unit with a
+      // gap, or as a whole on the next line from the left edge of the content of the cell, inside the cell; the
+      // accessible name value, unit, mark. Again in DejaVu Sans at the end of the test.
       const soll = markenSoll(seite.marken);
       expect(Object.values(soll).flat().filter(Boolean).length, 'marks in the product files (control)').toBe(5);
       expect(
         schmal.map((z) => [z.id, z.zellen.map((x) => x.marke)]),
         'marks in the stacked view',
       ).toEqual(schmal.map((z) => [z.id, soll[z.id]]));
-      expect(
-        markiert(schmal)
-          .filter(({ markeSichtbar, kaesten: { wert, marke, zelle } }) => {
-            const [w, m, c] = [wert!, marke!, zelle!];
-            const luecke = gleicheZeile(w, m) ? m.links - w.rechts >= 2 : m.oben >= w.unten - 0.5;
-            return !markeSichtbar || !luecke || m.links < c.links - 0.5 || m.rechts > c.rechts + 0.5;
-          })
-          .map((x) => `${x.id}: ${JSON.stringify(x.kaesten)}`),
-        'marks not shown after value and unit, with a gap, in their cell',
-      ).toEqual([]);
+      pruefeMarkenGestapelt(schmal, `at ${projekt.width} px in the page font`);
       expect(markenNamen(schmal, schmalNamen), 'accessible names of marked cells').toEqual(seite.markenNamen.schmal);
 
       // "Alle Maße": closed as delivered, nothing of the blocks shown. Enter on the first summary opens it (keyboard):
@@ -593,25 +649,26 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
         'share not "value, figure, bar" in the table of wide screens',
       ).toEqual([]);
       // The marks: the same cells; shown, on a line of their own under the number, right-aligned with it, so the
-      // numbers of a column with marks stay in line; the accessible name value, mark.
+      // numbers of a column with marks stay in line, each in one piece; the accessible name value, mark.
       expect(
         breit.map((z) => [z.id, z.zellen.map((x) => x.marke)]),
         'marks in the table of wide screens',
       ).toEqual(breit.map((z) => [z.id, soll[z.id]]));
       expect(
         markiert(breit)
-          .filter(({ markeSichtbar, kaesten: { wert, marke, zelle } }) => {
+          .filter(({ markeSichtbar, markeZeilen, kaesten: { wert, marke, zelle } }) => {
             const [w, m, c] = [wert!, marke!, zelle!];
             return (
               !markeSichtbar ||
+              markeZeilen !== 1 ||
               m.oben < w.unten - 0.5 ||
               Math.abs(m.rechts - w.rechts) > 1 ||
               m.links < c.links - 0.5 ||
               m.unten > c.unten + 0.5
             );
           })
-          .map((x) => `${x.id}: ${JSON.stringify(x.kaesten)}`),
-        'marks not under the number, right-aligned, in their cell',
+          .map((x) => `${x.id}: ${x.markeZeilen} line(s) ${JSON.stringify(x.kaesten)}`),
+        'marks not under the number, right-aligned, on one line, in their cell',
       ).toEqual([]);
       for (const j of [2, 4]) {
         const rechts = breit.map((z) => z.zellen[j].kaesten.wert!.rechts);
@@ -621,6 +678,37 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
         ).toBeLessThanOrEqual(1);
       }
       expect(markenNamen(breit, breitNamen), 'accessible names of marked cells').toEqual(seite.markenNamen.breit);
+
+      // The marks of the stacked view in a wider font: in the font of the CI they broke across two lines at 360 px,
+      // where the page font of a local run has room. BREITE_SCHRIFT forced as the page font and checked to be drawn
+      // in the marks and the values before them (breiteSchrift, those texts only: all texts of the tables take
+      // seconds), then the stacked view at each width of MARKEN_BREITEN, the viewport resized: the checks above, and
+      // some marks below their value (control: so the left edge is measured). Where the font is not installed this
+      // part is noted, not run, and the test counts as passed.
+      await test.step(`the marks of the stacked view in ${BREITE_SCHRIFT}`, async () => {
+        // The font checked where the marks are stacked: a rule of the small screens could give them another one.
+        await page.setViewportSize({ width: MARKEN_BREITEN[0], height: projekt.height });
+        const { installiert, probe } = await breiteSchrift(page, [MARKEN, 'table.tabelle-mess .mess-wert']);
+        if (!installiert) {
+          const statt = probe.join(', ') || 'nothing';
+          test.info().annotations.push({
+            type: `marks in ${BREITE_SCHRIFT} not checked`,
+            description: `${BREITE_SCHRIFT} is not installed: a text set in it is drawn with ${statt}`,
+          });
+          return;
+        }
+        let darunter = 0;
+        for (const breite of MARKEN_BREITEN) {
+          await page.setViewportSize({ width: breite, height: projekt.height });
+          const fenster = await page.evaluate(() => [innerWidth, matchMedia('(max-width: 40rem)').matches]);
+          expect(fenster, `viewport width and media query of the small screens at ${breite} px (control)`).toEqual([
+            breite,
+            true,
+          ]);
+          darunter += pruefeMarkenGestapelt(await page.evaluate(zellenLage), `at ${breite} px in ${BREITE_SCHRIFT}`);
+        }
+        expect(darunter, `marks below their value in ${BREITE_SCHRIFT} (control)`).toBeGreaterThan(0);
+      });
     });
   }
 });
