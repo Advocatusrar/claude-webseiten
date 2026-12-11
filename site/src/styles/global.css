@@ -3408,7 +3408,11 @@ legend {
    ones). em is that of the buttons and of the hero
    (the body type, 17 px at the normal size). This is the one source for the button widths quoted in the hero spark
    comments above; measured in Chromium at 641 to 1023 px, the width does not depend on the viewport. From 48rem the
-   buttons side by side end 36.86em from that edge at most (DejaVu Sans), far below the frame of the sparks. */
+   buttons side by side end 36.86em from that edge at most (DejaVu Sans), far below the frame of the sparks.
+   Since 11 December 2026 the buttons are "Gemessene Sets vergleichen" and "Feuerstahl richtig benutzen" (English
+   "Compare measured sets" and "Using a ferro rod properly"). The figures above were measured with the former texts, which
+   were wider: now one below the other the right end is 15.92em in Inter (German) and 14.30em (English), side by side
+   31.76em and 28.67em (measured at 1280 px in the Chromium of the tests), so every limit above still holds. */
 .hero-knoepfe {
   display: flex;
   flex-direction: column;
@@ -3453,6 +3457,114 @@ legend {
 
 .startseite .karte-funke {
   border-top-color: var(--spark);
+}
+
+/* Proof strip right below the hero: counts and date of the own measurements (src/lib/messdaten.ts, nachweis()).
+   Small screens: heading, the three numbers in one row, then the note. From 40rem the numbers stand beside heading and
+   note. The numbers are mono type like .zahl, larger; the list is a dl, so a screen reader hears "Stäbe 12". */
+.nachweis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'titel'
+    'zahlen'
+    'text';
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-5) 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--spark);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+}
+
+.nachweis-titel {
+  grid-area: titel;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.nachweis-text {
+  grid-area: text;
+  margin: var(--space-1) 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.nachweis-zahlen {
+  grid-area: zahlen;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.nachweis-zahlen div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.nachweis-zahlen dt {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.nachweis-zahlen dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--link);
+}
+
+@media (min-width: 40rem) {
+  .nachweis {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'titel zahlen'
+      'text zahlen';
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .nachweis-zahlen {
+    gap: var(--space-2) var(--space-6);
+  }
+}
+
+/* The calculators teaser: text and button side by side where there is room. */
+.rechner-hinweis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.rechner-hinweis p {
+  margin: 0;
+}
+
+/* Target group chips on the start page: one compact row. A group without a page (English, no article yet) is no link
+   and is drawn dashed. */
+.tags-start {
+  gap: var(--space-2) var(--space-3);
+}
+
+.tags-start .tag {
+  padding: 0.35rem 0.8rem;
+  font-size: 1rem;
+  min-height: 2.25rem;
+}
+
+.tag-leer {
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--border-strong);
 }
 
 .zahl {

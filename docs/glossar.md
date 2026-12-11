@@ -306,6 +306,16 @@ Stab, Striker und Schnur.
 | Nach Zielgruppe filtern                              | Filter by audience                                   | Blog-Übersicht                                                                         |
 | Weitere Zielgruppen                                  | More audiences                                       |                                                                                        |
 | Alle Artikel im Blog                                 | All articles in the blog                             |                                                                                        |
+| Nach dem Feuerkurs | After the fire-lighting course | Seite für Eltern nach einem Feuerkurs, `/en/after-the-fire-lighting-course/`; Titel „After the fire-lighting course: practising“ |
+| Gemessene Sets vergleichen | Compare measured sets | Erster Knopf der Startseite, führt zum Vergleichstest |
+| Selbst gemessen (Nachweisleiste der Startseite) | Measured by me | Überschrift der Zahlenleiste; „Datenstand“ steht dort als „Data as of“ |
+| Stäbe, Striker, Sets (Zahlen der Nachweisleiste) | Rods, Strikers, Sets | Gezählt werden Produkte mit eigenen Messungen (`messungen`), keine getesteten |
+| Maße (Länge, Durchmesser, Gewicht; eigene Messungen ohne Zündtest) | dimensions | Wie auf `/en/comparison/` („my own dimensions“) |
+| Alle Messwerte im Vergleichstest | All measurements in the comparison | Link der Nachweisleiste |
+| Und die gemessenen Sets? | And the measured sets? | Abschnitt auf „Nach dem Feuerkurs“ |
+| Die wichtigsten Sicherheitspunkte | The key safety points | Abschnitt auf „Nach dem Feuerkurs“ |
+| Checkliste vor dem ersten Funken | Checklist before the first spark | Abschnitt im Artikel „Feuerstahl mit Kindern“ und auf „Nach dem Feuerkurs“ |
+| noch keine Artikel (Zielgruppen-Chip) | no articles yet | Chip einer Zielgruppe ohne Artikel auf der Startseite |
 | Händlerseite (Kennzeichnung Quelle)                  | retailer page                                        | Klammerzusatz an Quellentiteln                                                         |
 | Herstellerblog (Kennzeichnung Quelle)                | manufacturer blog                                    | Klammerzusatz an Quellentiteln                                                         |
 | Herstellerseite (Kennzeichnung Quelle)               | manufacturer page                                    | Klammerzusatz an Quellentiteln                                                         |

@@ -1,0 +1,118 @@
+---
+// "Nach dem Feuerkurs": page for parents whose child took part in the operator's fire-lighting course. Only statements
+// that exist elsewhere on the site and are sourced there: the safety note of the start page, the article "Feuerstahl
+// mit Kindern" (checklist, supervision), the calculator for rod size by age (RechnerAlter, as on /rechner/) and the
+// comparison page. The text about the course itself comes from the operator and is not written yet: it belongs at the
+// marked spot below, until then nothing is shown there. Not in the main navigation; linked from the target group page
+// "Eltern und Kinder" and from "Über mich". English translation: src/pages/en/after-the-fire-lighting-course.astro.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import RechnerAlter from '../components/RechnerAlter.astro';
+import { SITE } from '../site';
+import { alleArtikel } from '../lib/blog';
+import { ZIELGRUPPEN } from '../lib/labels';
+import { absoluteUrl, pfade, url } from '../lib/url';
+import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+
+const kinderArtikel = (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
+
+const krumen: Krume[] = [
+  { name: 'Start', pfad: pfade.start },
+  { name: 'Nach dem Feuerkurs', pfad: pfade.nachFeuerkurs },
+];
+const description =
+  'Für Eltern nach dem Feuerkurs: die wichtigsten Sicherheitspunkte, eine Checkliste vor dem ersten Funken und der Rechner zur Stabgröße nach Alter.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Nach dem Feuerkurs',
+    url: absoluteUrl(pfade.nachFeuerkurs),
+    inLanguage: SITE.sprache,
+    description,
+    publisher: ORGANISATION,
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="Nach dem Feuerkurs: weiter üben mit Kind" description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <div class="prose">
+      <h1>Nach dem Feuerkurs</h1>
+      <p class="lead">
+        Diese Seite ist für Eltern, deren Kind einen Feuerkurs bei mir besucht hat, und für alle, die mit ihrem Kind
+        weiter üben wollen.
+      </p>
+
+      <!-- KURSTEXT VOM BETREIBER FOLGT -->
+
+      <h2>Die wichtigsten Sicherheitspunkte</h2>
+      <ul>
+        <li>
+          Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr
+          und halte Wasser zum Löschen bereit.
+        </li>
+        <li>
+          Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort
+          eingreifen kann.
+        </li>
+        <li>
+          Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares
+          wegräumen.
+        </li>
+      </ul>
+      {kinderArtikel && (
+        <p>
+          Mehr dazu steht im Artikel <a href={url(pfade.artikel(kinderArtikel.id))}>{kinderArtikel.data.title}</a>.
+        </p>
+      )}
+
+      <h2>Checkliste vor dem ersten Funken</h2>
+      <ul>
+        <li>Ein Erwachsener sitzt direkt daneben und ist nicht abgelenkt.</li>
+        <li>Ein Stoppwort ist vereinbart.</li>
+        <li>Lange Haare sind zusammengebunden, Schals und Kordeln sind abgelegt.</li>
+        <li>Die Schutzbrille sitzt.</li>
+        <li>Der Untergrund ist frei von trockenem Gras und Laub.</li>
+        <li>Wasser oder Sand steht in Griffweite.</li>
+        <li>Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.</li>
+        <li>
+          Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
+        </li>
+      </ul>
+      <p>
+        {kinderArtikel ? (
+          <>
+            Die vollständige Checkliste steht im Artikel{' '}
+            <a href={url(pfade.artikel(kinderArtikel.id))}>Feuerstahl mit Kindern</a>.
+          </>
+        ) : (
+          'Die vollständige Checkliste folgt.'
+        )}
+      </p>
+      <p>
+        Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser. Diese Spannen sind
+        Faustregeln und im Rechner als „Annahme“ gekennzeichnet. Sie sagen nichts darüber aus, ob ein Kind schon Funken
+        schlagen sollte. Das entscheidet die Aufsicht.
+      </p>
+    </div>
+
+    <RechnerAlter />
+
+    <div class="prose">
+      <h2>Und die gemessenen Sets?</h2>
+      <p>
+        Der <a href={url(pfade.vergleichstest)}>Vergleichstest</a> zeigt Maße von Stäben, Strikern und Sets. Ob die
+        gemessenen Sets für Kinder geeignet sind, ist noch nicht geprüft. Deshalb empfiehlt diese Seite kein Set für
+        Kinder.
+      </p>
+      <p>
+        Weitere Artikel für Eltern findest du auf der Seite{' '}
+        <a href={url(pfade.zielgruppe('eltern-kinder'))}>{ZIELGRUPPEN['eltern-kinder'].name}</a>.
+      </p>
+    </div>
+  </div>
+</Base>

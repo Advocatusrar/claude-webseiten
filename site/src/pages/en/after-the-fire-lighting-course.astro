@@ -1,0 +1,122 @@
+---
+// Translation of src/pages/nach-dem-feuerkurs.astro after docs/glossar.md. The text about the course itself comes from
+// the operator and is not written yet: it belongs at the marked spot below, until then nothing is shown there.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import RechnerAlter from '../../components/RechnerAlter.astro';
+import { SITE_EN } from '../../site';
+import { alleArtikelEn, fuerZielgruppe } from '../../lib/blog';
+import { artikelpaare } from '../../lib/artikelpaare';
+import { ZIELGRUPPEN_EN } from '../../lib/labels';
+import { absoluteUrl, pfadeEn, url } from '../../lib/url';
+import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
+
+// The English translation of the German article "feuerstahl-mit-kindern", if it is published.
+const kinderArtikel = (await artikelpaare()).find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
+// The English page of the target group exists once the group has a published English article.
+const elternSeite = fuerZielgruppe(await alleArtikelEn(), 'eltern-kinder').length > 0;
+
+const krumen: Krume[] = [
+  { name: 'Home', pfad: pfadeEn.start },
+  { name: 'After the fire-lighting course', pfad: pfadeEn.nachFeuerkurs },
+];
+const description =
+  'For parents after the fire-lighting course: the key safety points, a checklist before the first spark and the calculator for rod size by age.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'After the fire-lighting course',
+    url: absoluteUrl(pfadeEn.nachFeuerkurs),
+    inLanguage: SITE_EN.sprache,
+    description,
+    publisher: organisation('en'),
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="After the fire-lighting course: practising" description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <div class="prose">
+      <h1>After the fire-lighting course</h1>
+      <p class="lead">
+        This page is for parents whose child has taken part in a fire-lighting course with me, and for anyone who wants
+        to keep practising with their child.
+      </p>
+
+      <!-- KURSTEXT VOM BETREIBER FOLGT -->
+
+      <h2>The key safety points</h2>
+      <ul>
+        <li>
+          Before you strike sparks: check whether fires are allowed at that spot, keep an eye on the current wildfire
+          risk and have water ready to put the fire out.
+        </li>
+        <li>
+          A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in
+          immediately.
+        </li>
+        <li>
+          Before the first spark: tie hair back, protect the eyes, have water or sand ready, clear away anything
+          flammable.
+        </li>
+      </ul>
+      {kinderArtikel && (
+        <p>
+          You will find more in the article{' '}
+          <a href={url(pfadeEn.artikel(kinderArtikel.id))}>{kinderArtikel.data.title}</a>.
+        </p>
+      )}
+
+      <h2>Checklist before the first spark</h2>
+      <ul>
+        <li>An adult sits right beside the child and is not distracted.</li>
+        <li>A stop word has been agreed.</li>
+        <li>Long hair is tied back, scarves and drawstrings have been taken off.</li>
+        <li>The safety glasses are on.</li>
+        <li>The ground is clear of dry grass and leaves.</li>
+        <li>Water or sand is within arm’s reach.</li>
+        <li>The direction of the strike points away from the body and from other people.</li>
+        <li>After practice, everything has been put out, and the ferro rod is back out of children’s reach.</li>
+      </ul>
+      <p>
+        {kinderArtikel ? (
+          <>
+            The full checklist is in the article{' '}
+            <a href={url(pfadeEn.artikel(kinderArtikel.id))}>Ferro rods with children</a>.
+          </>
+        ) : (
+          'The full checklist is coming soon.'
+        )}
+      </p>
+      <p>
+        The calculator below shows a range of rod length and diameter for an age. These ranges are rules of thumb and
+        are marked ‘Assumption’ in the calculator. They say nothing about whether a child should strike sparks yet. That
+        is decided by supervision.
+      </p>
+    </div>
+
+    <RechnerAlter sprache="en" />
+
+    <div class="prose">
+      <h2>And the measured sets?</h2>
+      <p>
+        The <a href={url(pfadeEn.vergleichstest)}>comparison</a> shows dimensions of rods, strikers and sets. Whether
+        the measured sets suit children has not been checked yet. That is why this page does not recommend any set for
+        children.
+      </p>
+      {elternSeite && (
+        <p>
+          You will find more articles for parents on the page{' '}
+          <a href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN['eltern-kinder'].id))}>
+            {ZIELGRUPPEN_EN['eltern-kinder'].name}
+          </a>
+          .
+        </p>
+      )}
+    </div>
+  </div>
+</Base>

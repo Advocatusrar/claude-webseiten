@@ -34,6 +34,7 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
    | `/blog/<slug>/`          | `/en/blog/<englischer-slug>/` |
    | `/blog/zielgruppe/<id>/` | `/en/blog/audience/<id-en>/`  |
    | `/ueber-mich/`           | `/en/about/`                  |
+   | `/nach-dem-feuerkurs/`   | `/en/after-the-fire-lighting-course/` |
    | `/kontakt/`              | `/en/contact/`                |
    | `/impressum/`            | `/en/legal-notice/`           |
    | `/datenschutz/`          | `/en/privacy/`                |

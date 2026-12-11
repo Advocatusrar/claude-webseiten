@@ -1,16 +1,16 @@
 // The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
 // vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph, the intro in one
-// sentence and the two buttons, "Feuerstahl richtig benutzen" to the how-to article and "Den passenden Striker finden"
-// to the striker buying guide. English (/en/), its translation: "Ferro rods: compare, choose, improve" (only "improve"
-// in the accent), the subheading and the intro, and the buttons of the German hero whose articles have a published
-// English translation, leading to that translation (hero-knoepfe.ts). The line above the heading ("Unabhängig. Ohne
+// sentence and the two buttons, "Gemessene Sets vergleichen" to the comparison and "Feuerstahl richtig benutzen" to
+// the how-to article. English (/en/), its translation: "Ferro rods: compare, choose, improve" (only "improve"
+// in the accent), the subheading and the intro, and the buttons of the German hero: the comparison, and the how-to
+// article if it has a published English translation, leading to that translation (hero-knoepfe.ts). The line above the heading ("Unabhängig. Ohne
 // Werbung. Mit Quellen.", "Independent. No advertising. With sources.") is gone without a trace, and the heading
 // starts where the hero padding ends. The subheading reads as one: larger or bolder than the intro, far smaller than
 // the heading, in the page font, and with WCAG AA contrast in both colour schemes. The title of each start page is the
 // site name and the wording of its heading (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay
-// as they were. Below the hero both start pages have their sections in this order: the safety note first, then what to
-// expect, topics, calculators, latest articles and the target groups; on the German page the two cards, the safety
-// note, the target groups and the footer say what they say.
+// as they were. Below the hero both start pages have their sections in this order: the proof strip, the safety note, the
+// photo, calculators, latest articles and the target groups; on the German page the safety note, the
+// target groups and the footer say what they say.
 // The heading has four lines at every width, one part per line ("Feuerstahl / vergleichen, / auswählen, / verbessern",
 // "Ferro rods: / compare, / choose, / improve"), in the page font and in each installed fallback font, with no word cut
 // off or broken. On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks
@@ -386,8 +386,8 @@ for (const f of FASSUNGEN) {
   test.describe(`${f.name} start page hero: buttons`, EIN_PROJEKT[f.sprache], () => {
     test(
       f.sprache === 'de'
-        ? 'two buttons, to "Feuerstahl richtig benutzen" and to the striker buying guide, in this order'
-        : 'a button for each German button article with a published translation, in their order, to that translation, and none for the others',
+        ? 'two buttons, to the comparison and to "Feuerstahl richtig benutzen", in this order'
+        : 'the comparison button, then the button to the how-to article if it has a published translation (to that translation), and none otherwise',
       async ({ page, request, baseURL }) => {
         // For German every target is a published German article, or heroKnoepfe throws.
         const { da, fehlen } = heroKnoepfe(f.sprache);
@@ -405,10 +405,11 @@ for (const f of FASSUNGEN) {
           // that path is (front matter of the source file).
           const html = await ziel.text();
           const artikel = veroeffentlichte(f.sprache).find((a) => artikelPfad(a) === k.pfad);
-          expect(artikel, `${k.artikel}: published article of ${k.pfad}`).toBeDefined();
+          // The comparison button leads to the comparison page (its h1 is written out); the others to an article.
+          if (k.artikel !== undefined) expect(artikel, `${k.artikel}: published article of ${k.pfad}`).toBeDefined();
           expect(/<html[^>]*\blang="([^"]+)"/.exec(html)?.[1], `${k.artikel}: lang of the target`).toMatch(f.lang);
           expect(textAusHtml(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1]), `${k.artikel}: h1 of the target`).toBe(
-            artikel!.daten.title,
+            k.artikel === undefined ? k.h1 : artikel!.daten.title,
           );
         }
         // Targets without a page in this language: no button with their text and no link to their German page in the hero.
@@ -422,11 +423,11 @@ for (const f of FASSUNGEN) {
 }
 
 /**
- * What follows the hero, in this order on both start pages: the safety note first, then topics, calculators, latest
- * articles and the target groups last (the section "Was dich hier erwartet" / "What to expect here" with its two cards
- * is gone, operator's decision of 7 December 2026). Per language the element (aside or section) and its heading, in the
- * order of the children of the container right after the hero, and the calculators section as it was (its text and its
- * button).
+ * What follows the hero, in this order on both start pages: the proof strip (counts of the own measurements), the
+ * safety note, the overview photo (a picture, no section), calculators, latest articles and the target groups as chips
+ * last (the section "Themen" / "Topics" with its cards is gone with the redesign of 11 December 2026). Per language the
+ * element (aside, section or picture) and its heading, in the order of the children of the container right after the
+ * hero, and the calculators section as it was (its text and its button).
  */
 const UNTER_DEM_HERO: Record<
   Sprache,
@@ -434,8 +435,9 @@ const UNTER_DEM_HERO: Record<
 > = {
   de: {
     abschnitte: [
+      ['section#nachweis-titel', 'Selbst gemessen'],
       ['aside#sicherheit-zuerst', 'Sicherheit zuerst'],
-      ['section#themen', 'Themen'],
+      ['picture#', ''],
       ['section#rechner-hinweis', 'Rechner'],
       ['section#neueste', 'Neueste Artikel'],
       ['section#zielgruppen', 'Einstieg nach Zielgruppe'],
@@ -448,8 +450,9 @@ const UNTER_DEM_HERO: Record<
   },
   en: {
     abschnitte: [
+      ['section#nachweis-titel', 'Measured by me'],
       ['aside#sicherheit-zuerst', 'Safety first'],
-      ['section#themen', 'Topics'],
+      ['picture#', ''],
       ['section#rechner-hinweis', 'Calculators'],
       ['section#neueste', 'Latest articles'],
       ['section#zielgruppen', 'Start by audience'],
@@ -462,14 +465,8 @@ const UNTER_DEM_HERO: Record<
   },
 };
 
-/**
- * The topics section of each start page: its heading, the grid of the topic cards, and right below it, with no heading
- * in between, the overview photo (modelle-uebersicht), the only thing after the cards.
- */
-const THEMEN_ABSCHNITT = {
-  kinder: ['h2', 'div.raster', 'picture'],
-  foto: 'modelle-uebersicht',
-};
+/** The overview photo of each start page: the file, and it follows the safety note directly (no heading in between). */
+const FOTO_UNTER_DEM_HERO = 'modelle-uebersicht';
 
 /** What the German start page also says below the hero: the safety note and the footer. */
 const UNTER_DEM_HERO_DE = {
@@ -489,9 +486,7 @@ function unterDemHero(page: Page) {
     const kinder = [...(hero.nextElementSibling?.children ?? [])];
     const rechner = document.getElementById('rechner-hinweis')?.closest('section');
     const box = document.getElementById('sicherheit-zuerst')?.closest('aside');
-    const themen = document.getElementById('themen')?.closest('section');
-    const raster = themen?.querySelector(':scope > .raster');
-    const bild = themen?.querySelector(':scope > picture img');
+    const bild = box?.nextElementSibling?.localName === 'picture' ? box.nextElementSibling.querySelector('img') : null;
     const fuss = document.querySelector('footer');
     return {
       // Every child of the container right after the hero: element, the id of its heading, and that heading.
@@ -508,19 +503,17 @@ function unterDemHero(page: Page) {
         knopf: text(rechner?.querySelector('a.knopf')),
         ziel: rechner?.querySelector('a.knopf')?.getAttribute('href') ?? null,
       },
-      // The children of the topics section (element and classes), the file of the photo, the gap from the bottom of the
-      // cards to the top of the photo (px; laid out from its width and height, whether loaded or not), and the cards.
-      themen: {
-        kinder: [...(themen?.children ?? [])].map((el) => [el.localName, ...el.classList].join('.')),
-        foto: bild?.getAttribute('src')?.split('/').at(-1)?.split('.')[0] ?? null,
-        luecke: raster && bild ? bild.getBoundingClientRect().top - raster.getBoundingClientRect().bottom : Number.NaN,
-        karten: raster?.querySelectorAll(':scope > .karte').length ?? 0,
-        em: parseFloat(getComputedStyle(themen ?? document.body).fontSize),
+      // The file of the photo right after the safety note, and the gap from the bottom of the note to the top of the
+      // photo (px; laid out from its width and height, whether loaded or not).
+      foto: {
+        datei: bild?.getAttribute('src')?.split('/').at(-1)?.split('.')[0] ?? null,
+        luecke: box && bild ? bild.getBoundingClientRect().top - box.getBoundingClientRect().bottom : Number.NaN,
+        em: parseFloat(getComputedStyle(box ?? document.body).fontSize),
       },
       sicherheit: text(box?.querySelector('p')),
-      zielgruppen: [...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('h3') ?? [])].map(
-        text,
-      ),
+      zielgruppen: [
+        ...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('.tag') ?? []),
+      ].map(text),
       fuss: text(fuss),
       fusslinks: [...(fuss?.querySelectorAll('a') ?? [])].map(text),
     };
@@ -531,22 +524,21 @@ test.describe('Start page: around the hero', () => {
   // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
   for (const f of FASSUNGEN) {
     test(
-      `${f.name}: below the hero the safety note comes first, then the topics with the overview photo right below their cards, the target groups last, and the calculators section is as it was`,
+      `${f.name}: below the hero the proof strip comes first, then the safety note with the overview photo right below it, the target groups last, and the calculators section is as it was`,
       EIN_PROJEKT[f.sprache],
       async ({ page, baseURL }) => {
         await startseite(page, f);
         const unten = await unterDemHero(page);
         const soll = UNTER_DEM_HERO[f.sprache];
         expect(unten.abschnitte, 'children of the container after the hero, in order').toEqual(soll.abschnitte);
-        expect(unten.h2, 'every h2 after the hero').toEqual(soll.abschnitte.map(([, h]) => h));
+        expect(unten.h2, 'every h2 after the hero').toEqual(soll.abschnitte.map(([, h]) => h).filter(Boolean));
         const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
         expect(unten.rechner).toEqual({ ...soll.rechner, ziel: `${basis}${soll.rechner.ziel}` });
-        // The topics: heading, cards, then the photo right below them (below the bottom of the cards, at most 3em
-        // further down), nothing else; the cards are those of the three topics.
-        const { kinder, foto, luecke, karten, em } = unten.themen;
-        expect({ kinder, foto, karten }, 'the topics section').toEqual({ ...THEMEN_ABSCHNITT, karten: 3 });
-        expect(luecke, `gap from the cards to the photo (px, em ${em} px)`).toBeGreaterThanOrEqual(0);
-        expect(luecke, `gap from the cards to the photo (px, em ${em} px)`).toBeLessThanOrEqual(3 * em);
+        // The photo follows the safety note directly (at most 3em below its bottom edge).
+        const { datei, luecke, em } = unten.foto;
+        expect(datei, 'the photo after the safety note').toBe(FOTO_UNTER_DEM_HERO);
+        expect(luecke, `gap from the safety note to the photo (px, em ${em} px)`).toBeGreaterThanOrEqual(0);
+        expect(luecke, `gap from the safety note to the photo (px, em ${em} px)`).toBeLessThanOrEqual(3 * em);
         if (f.sprache === 'de') {
           expect(unten.sicherheit).toBe(UNTER_DEM_HERO_DE.sicherheit);
           expect(unten.zielgruppen).toEqual(ZIELGRUPPEN_IDS.map((z) => ZIELGRUPPEN[z].name));

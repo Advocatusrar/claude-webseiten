@@ -88,6 +88,15 @@ const jsonLd = [
         <p class="lead">{info.text}</p>
       </>
     )}
+    {zielgruppe === 'eltern-kinder' && (
+      <aside class="box" aria-label="Nach dem Feuerkurs">
+        <p>
+          Dein Kind hat einen Feuerkurs bei mir besucht? Auf der Seite{' '}
+          <a href={url(pfade.nachFeuerkurs)}>Nach dem Feuerkurs</a> stehen Sicherheitspunkte, eine Checkliste und der
+          Rechner zur Stabgröße nach Alter.
+        </p>
+      </aside>
+    )}
     {!leer ? (
       <ArtikelListe artikel={artikel} ebene={2} />
     ) : (

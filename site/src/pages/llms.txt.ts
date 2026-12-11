@@ -46,7 +46,9 @@ export const GET: APIRoute = async () => {
   z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
 
   z.push('## Seiten', '');
-  z.push(`- [Start](${absoluteUrl(pfade.start)}): Startseite mit Einstiegen nach Zielgruppe und Themen`);
+  z.push(
+    `- [Start](${absoluteUrl(pfade.start)}): Startseite mit den Zahlen zu den gemessenen Produkten, den neuesten Artikeln und Einstiegen nach Zielgruppe`,
+  );
   const gemessen = produkte.filter((p) => p.data.messungen);
   const anzahl = (kategorie: string) => gemessen.filter((p) => p.data.kategorie === kategorie).length;
   z.push(
@@ -67,6 +69,9 @@ export const GET: APIRoute = async () => {
   z.push(`- [Blog](${absoluteUrl(pfade.blog)}): alle Artikel, neueste zuerst`);
   z.push(
     `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, was ich selbst teste und womit ich messe`,
+  );
+  z.push(
+    `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für Eltern, deren Kind einen Feuerkurs besucht hat, mit Sicherheitspunkten, Checkliste und Rechner zur Stabgröße nach Alter`,
   );
   z.push(`- [Kontakt](${absoluteUrl(pfade.kontakt)}): E-Mail für Fehlerhinweise, Produktvorschläge und Fragen`);
   z.push('');

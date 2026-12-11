@@ -4,6 +4,7 @@
 import type { ArtikelAlle } from '../lib/blog';
 import { spracheVonUrl } from '../lib/sprache';
 import { artikelart as art } from '../lib/artikelart';
+import { THEMEN, THEMEN_EN } from '../lib/labels';
 import { UI } from '../lib/ui';
 import { pfade, pfadeEn, url } from '../lib/url';
 import Datum from './Datum.astro';
@@ -14,12 +15,15 @@ interface Props {
   /** Heading level of the article titles, depends on where the list sits. */
   ebene?: 2 | 3;
   tags?: boolean;
+  /** Names the topics of each article in its date line (the start page, which has no topic cards). */
+  themen?: boolean;
 }
-const { artikel, ebene = 2, tags = true } = Astro.props;
+const { artikel, ebene = 2, tags = true, themen = false } = Astro.props;
 const Ueberschrift = ebene === 2 ? 'h2' : 'h3';
 const sprache = spracheVonUrl(Astro.url.pathname);
 const ui = UI[sprache].artikel;
 const pfad = sprache === 'en' ? pfadeEn.artikel : pfade.artikel;
+const themenNamen = sprache === 'en' ? THEMEN_EN : THEMEN;
 ---
 
 <ul class="artikel-liste">
@@ -33,6 +37,12 @@ const pfad = sprache === 'en' ? pfadeEn.artikel : pfade.artikel;
         {ui.stand}: <Datum datum={a.data.stand} />
         {art(a.data) === 'tests' && <span> · {ui.mitTests}</span>}
         {art(a.data) === 'messungen' && <span> · {ui.mitMessungen}</span>}
+        {themen && (
+          <span>
+            {' '}
+            · {ui.themen}: {a.data.themen.map((t) => themenNamen[t].name).join(', ')}
+          </span>
+        )}
       </p>
       {tags && <ZielgruppenTags zielgruppen={a.data.zielgruppen} />}
     </li>

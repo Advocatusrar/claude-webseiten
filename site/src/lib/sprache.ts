@@ -61,6 +61,7 @@ export type SeitenName =
   | 'rechner'
   | 'blog'
   | 'ueberMich'
+  | 'nachFeuerkurs'
   | 'kontakt'
   | 'impressum'
   | 'datenschutz'
@@ -81,6 +82,7 @@ export const SEITEN: Record<SeitenName, SeitenPfade> = {
   rechner: { de: pfade.rechner, en: pfadeEn.rechner },
   blog: { de: pfade.blog, en: pfadeEn.blog },
   ueberMich: { de: pfade.ueberMich, en: pfadeEn.ueberMich },
+  nachFeuerkurs: { de: pfade.nachFeuerkurs, en: pfadeEn.nachFeuerkurs },
   kontakt: { de: pfade.kontakt, en: pfadeEn.kontakt },
   impressum: { de: pfade.impressum, en: pfadeEn.impressum },
   datenschutz: { de: pfade.datenschutz, en: pfadeEn.datenschutz },

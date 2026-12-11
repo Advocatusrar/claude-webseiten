@@ -20,9 +20,9 @@
 // (5) Where the photos are: each photo of the order on its pages (title images of three articles, the fire lay on the
 //     comparison pages, German and English, the campfire on the blog overviews, German and English, of the target group
 //     pages only Bushcraft, Survival and Selbstversorger, in English too once they have an English page). The operator's
-//     own photos (5 December 2026): modelle-uebersicht on both start pages, as the only photo, in the section "Themen" /
-//     "Topics" below its cards (since 7 December 2026, when the section "Was dich hier erwartet" / "What to expect here"
-//     was removed; hero-wortlaut.spec.ts checks that it follows the cards directly; the hero stays as it was), and on
+//     own photos (5 December 2026): modelle-uebersicht on both start pages, as the only photo, directly below the safety
+//     note and in no section (since the redesign of 11 December 2026, which removed the section "Themen" / "Topics";
+//     hero-wortlaut.spec.ts checks that it follows the note directly; the hero stays as it was), and on
 //     both comparison pages at the top of "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German
 //     striker article, in the text before its first H2, with a caption as an em right after the img in the same
 //     paragraph. On a start page the photo loads lazily when it is below the first screen (in the browser, (7) and the
@@ -93,8 +93,10 @@ const VERTEILUNG: Record<string, string[]> = {
 };
 /** The section of a page that holds the photo (aria-labelledby of the section; its h2 text). */
 const ABSCHNITT_DES_FOTOS: { seite: string; foto: string; abschnitt: string; ueberschrift: string }[] = [
-  { seite: STARTSEITEN.de, foto: 'modelle-uebersicht', abschnitt: 'themen', ueberschrift: 'Themen' },
-  { seite: STARTSEITEN.en, foto: 'modelle-uebersicht', abschnitt: 'themen', ueberschrift: 'Topics' },
+  // Start pages: the photo stands on its own below the safety note, in no section (abschnitt ''; hero-wortlaut.spec.ts
+  // checks that it follows the note directly).
+  { seite: STARTSEITEN.de, foto: 'modelle-uebersicht', abschnitt: '', ueberschrift: '' },
+  { seite: STARTSEITEN.en, foto: 'modelle-uebersicht', abschnitt: '', ueberschrift: '' },
   {
     seite: 'vergleichstest/',
     foto: 'modelle-uebersicht',
@@ -735,9 +737,15 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
 
     // the section that holds the photo: its heading, and the photo a picture with AVIF and WebP and an alt text
     for (const { seite, foto, abschnitt, ueberschrift } of ABSCHNITT_DES_FOTOS) {
-      const teil = elemente(html.get(seite) ?? '', 'section').filter((s) => s.attr['aria-labelledby'] === abschnitt);
+      const teil =
+        abschnitt === ''
+          ? [{ inhalt: ohneKopf(html.get(seite) ?? '') }]
+          : elemente(html.get(seite) ?? '', 'section').filter((s) => s.attr['aria-labelledby'] === abschnitt);
       expect(teil, `${seite || '/'}: section ${abschnitt}`).toHaveLength(1);
-      expect(text(elemente(teil[0].inhalt, 'h2')[0]?.inhalt ?? ''), `${seite || '/'}: Überschrift`).toBe(ueberschrift);
+      if (abschnitt !== '')
+        expect(text(elemente(teil[0].inhalt, 'h2')[0]?.inhalt ?? ''), `${seite || '/'}: Überschrift`).toBe(
+          ueberschrift,
+        );
       const bilder = elemente(teil[0].inhalt, 'picture').filter((b) =>
         tags(b.inhalt, ['img']).some((t) => quellname(t.attr.src ?? '') === foto),
       );

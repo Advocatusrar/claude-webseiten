@@ -88,7 +88,7 @@ noch nicht übersetzte Seiten als Text mit „(coming soon)“. Regeln für Übe
 3. `draft: false` setzen und im selben Zug `pubDate` auf das Veröffentlichungsdatum (und `stand` auf das Datum der letzten Faktenprüfung) setzen, `npm test` ausführen, Pull Request öffnen.
 
 Der Artikel erscheint unter `/blog/<slug>/`, im Blog, auf den passenden
-Zielgruppen-Seiten, auf der Startseite unter seinen Themen, in der Sitemap, in
+Zielgruppen-Seiten, auf der Startseite (solange er zu den neuesten zählt, mit seinen Themen), in der Sitemap, in
 `llms.txt` und als Markdown unter `/blog/<slug>.md`.
 
 ## Produkt anlegen

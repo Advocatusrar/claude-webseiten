@@ -86,3 +86,26 @@ export function anteilNutzbar(m: Pick<Messungen, 'nutzbare_stablaenge_cm' | 'ges
   // toFixed(9) removes floating point residue (100 * 2.3 / 4 = 57.49999999999999) so that exact halves round up.
   return Math.round(Number(((100 * nutzbar) / gesamt).toFixed(9)));
 }
+
+/** The numbers of the proof strip on the start page: products with own measurements per kind, and the newest date. */
+export interface Nachweis {
+  staebe: number;
+  striker: number;
+  sets: number;
+  /** The newest date of any group of values (`stand` of the measurements); undefined if no product has a date. */
+  stand: Date | undefined;
+}
+
+/**
+ * Counts the products with own measurements (block `messungen`) and finds the newest date of their data, for the start
+ * pages. Returns undefined if no product has measurements, so the page shows no strip. Dimensions only: this is no
+ * count of tested products (that needs `eigenerTest`).
+ */
+export function nachweis(produkte: readonly Produkt[]): Nachweis | undefined {
+  const { staebe, striker, sets } = messdaten(produkte, 'de');
+  if (staebe.length + striker.length + sets.length === 0) return undefined;
+  const alle = [...staebe, ...striker, ...sets];
+  const tage = (['laengen', 'durchmesser', 'griffe', 'kanten'] as const).flatMap((art) => datenstaende(alle, art));
+  const stand = tage.length > 0 ? new Date(Math.max(...tage.map((d) => d.getTime()))) : undefined;
+  return { staebe: staebe.length, striker: striker.length, sets: sets.length, stand };
+}
