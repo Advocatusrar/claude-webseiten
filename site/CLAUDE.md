@@ -96,13 +96,18 @@ Abschnitt „Englische Fassung“.
   „MIT OR CC0-1.0“ (`type-fest`), 0BSD und FSL-1.1-Apache-2.0 (`sentry`) mit, Stand
   vom 2. Dezember 2026. FSL ist keine Open-Source-Lizenz; sie ist hier nur geduldet, weil das
   Werkzeug nur in der CI läuft und nichts davon ausgeliefert wird.
-- **Override für `css-what`:** `package.json` erzwingt unter `overrides` die Version 8.1.0,
-  weil `svgo` 4.1.0 (über Astro) noch `css-what` ^7 verlangt und 7.0.0 drei Sicherheitslücken
-  hat: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 und GHSA-9j36-46c5-8qff (Stand 11. Dezember
-  2026). Die Schnittstelle von 8.x ist gleich. Neu ist nur, dass das Paket nur noch als ESM
-  läuft und Node ab 20.19 verlangt. `svgo` läuft bei uns nur, wenn `svgoOptimizer` in
-  `astro.config` eingetragen ist, was heute nicht der Fall ist. Das Override entfernen, sobald
-  `svgo` selbst `css-what` ab 8.1 verlangt, und danach `npm audit` erneut prüfen.
+- **Override für `css-what`:** `package.json` erzwingt unter `overrides` die Version 8.1.0.
+  Grund: `css-what` 7.0.0 hat drei Sicherheitslücken (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942,
+  GHSA-9j36-46c5-8qff), behoben in 8.1.0, und sowohl `svgo` 4.1.0 als auch `css-select` 6.0.0
+  (beide über Astro) verlangen noch `css-what` ^7 (Stand 11. Dezember 2026). Die Typdefinitionen
+  von 7.0.0 und 8.1.0 exportieren dasselbe; 8.x liefert nur keinen CommonJS-Build mehr und
+  verlangt Node ab 20.19. Astro lädt `svgo` nur, wenn `experimental.svgOptimizer` in
+  `astro.config.mjs` gesetzt ist (heute nicht). Auch mit 8.1.0 bricht `svgo` bei sehr tief
+  verschachtelten Selektoren mit einem Stapelüberlauf in `css-select` ab; vor dem Einschalten des
+  Optimierers für fremde SVGs das klären. Dependabot aktualisiert `overrides` nicht: Das Override
+  entfernen, sobald `svgo` und das von ihm gezogene `css-select` selbst `css-what` ab 8.1
+  verlangen, dann `npm audit` erneut prüfen. Den Fall sichert
+  `tests/unit/css-what-override.test.ts` ab.
 - Rechenlogik der Rechner nur in `src/lib/rechner.ts` ändern (wird von Server und
   Browser gemeinsam genutzt).
 
