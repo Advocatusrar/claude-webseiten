@@ -29,7 +29,6 @@ for (const z of [...staebe, ...striker])
 const T = de
   ? {
       leer: 'keine Angabe',
-      keinHinweis: 'kein Hinweis',
       berechnet: 'berechnet',
       berechnetUngeprueft: 'berechnet, nicht in der Praxis geprüft',
       einleitung:
@@ -55,6 +54,14 @@ const T = de
       alleMasse: 'Alle Maße',
       alleMasseZu: 'zu',
       block: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur' },
+      // The short names the stacked view of small screens shows in front of the value; the unit follows the value there.
+      kurz: {
+        gesamt: 'Stab gesamt',
+        nutzbar: 'Nutzbar (Anteil berechnet)',
+        durchmesser: 'Durchmesser Stab',
+        griff: 'Griff Striker',
+        frei: 'Freie Schnur (berechnet)',
+      },
       kopf: {
         name: 'Set',
         gesamt: 'Stab gesamt (cm)',
@@ -100,7 +107,6 @@ const T = de
     }
   : {
       leer: 'no data',
-      keinHinweis: 'none',
       berechnet: 'calculated',
       berechnetUngeprueft: 'calculated, not yet checked in practice',
       einleitung:
@@ -126,6 +132,13 @@ const T = de
       alleMasse: 'All measurements',
       alleMasseZu: 'for',
       block: { stab: 'Rod', striker: 'Striker', schnur: 'Cord' },
+      kurz: {
+        gesamt: 'Overall rod length',
+        nutzbar: 'Usable (share calculated)',
+        durchmesser: 'Rod diameter',
+        griff: 'Striker handle',
+        frei: 'Free cord (calculated)',
+      },
       kopf: {
         name: 'Set',
         gesamt: 'Overall rod length (cm)',
@@ -172,7 +185,8 @@ const T = de
 
 const n = (wert: number | undefined) => zahlOder(wert, sprache, T.leer);
 const spanne = (von: number | undefined, bis: number | undefined) => bereich(von, bis, sprache, T.leer);
-const notiz = (m: { notiz?: string; notiz_en?: string }) => (de ? m.notiz : m.notiz_en) ?? T.keinHinweis;
+/** My note on a product in the language of the page; undefined if there is none (no line is shown then). */
+const notiz = (m: { notiz?: string; notiz_en?: string }) => (de ? m.notiz : m.notiz_en) || undefined;
 // Manufacturer data of a striker (material of the edges), shown apart from the own measurements and always with its
 // source. It is a sentence of its own in the note cell.
 const kantenHersteller = (id: string) => {
@@ -299,7 +313,7 @@ const stabReihen = (m: Messungen): Reihe[] => [
   { label: sp.durchmesser, wert: n(m.durchmesser_mm) },
   { label: sp.herkunft, wert: m.durchmesser_herkunft ? T.herkunft[m.durchmesser_herkunft] : T.leer },
   { label: sp.loch, wert: n(m.loch_mm) },
-  { label: sp.hinweis, wert: notiz(m), text: true },
+  ...(notiz(m) ? [{ label: sp.hinweis, wert: notiz(m)!, text: true }] : []),
 ];
 const strikerReihen = (id: string, m: Messungen): Reihe[] => {
   const kanten = kantenHersteller(id);
@@ -310,8 +324,8 @@ const strikerReihen = (id: string, m: Messungen): Reihe[] => {
     { label: ss.kanten, wert: n(m.scharfe_kanten) },
     { label: ss.kantenlaenge, wert: n(m.kantenlaenge_cm) },
     { label: ss.loch, wert: n(m.loch_mm) },
-    // With a manufacturer sentence the note is only my own note (or nothing), as in the table before.
-    { label: ss.hinweis, wert: kanten ? ((de ? m.notiz : m.notiz_en) ?? '') : notiz(m), text: true, kanten },
+    // With a manufacturer sentence the line has that sentence after my own note (if any).
+    ...(notiz(m) || kanten ? [{ label: ss.hinweis, wert: notiz(m) ?? '', text: true, kanten }] : []),
   ];
 };
 const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] => [
@@ -323,7 +337,7 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
   { label: sc.puffer, mark: T.berechnetUngeprueft, wert: n(m.puffer_cm) },
   { label: sc.mindest, mark: T.berechnetUngeprueft, wert: n(m.mindestschnur_cm) },
   { label: sc.messung, wert: m.schnurmessung ? T.schnurmessung[m.schnurmessung] : T.leer },
-  { label: sc.hinweis, wert: notiz(m), text: true },
+  ...(notiz(m) ? [{ label: sc.hinweis, wert: notiz(m)!, text: true }] : []),
 ];
 ---
 
@@ -378,11 +392,20 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
                 <>
                   <tr id={id}>
                     <th scope="row">{name}</th>
-                    <td class="zahl" data-label={kopf.gesamt}>
+                    <td
+                      class="zahl"
+                      data-label={T.kurz.gesamt}
+                      data-einheit={stab.m.gesamtlaenge_cm === undefined ? undefined : 'cm'}
+                    >
                       {n(stab.m.gesamtlaenge_cm)}
                     </td>
-                    <td class="zahl" data-label={`${kopf.nutzbar}, ${sp.anteil}, ${T.berechnet}`}>
-                      <span class="mess-wert">{n(stab.m.nutzbare_stablaenge_cm)}</span>
+                    <td class="zahl mess-zelle" data-label={T.kurz.nutzbar}>
+                      <span
+                        class="mess-wert"
+                        data-einheit={stab.m.nutzbare_stablaenge_cm === undefined ? undefined : 'cm'}
+                      >
+                        {n(stab.m.nutzbare_stablaenge_cm)}
+                      </span>
                       {anteil !== undefined && (
                         <span class="mess-anteil">
                           <svg
@@ -411,13 +434,25 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
                         </span>
                       )}
                     </td>
-                    <td class="zahl" data-label={kopf.durchmesser}>
+                    <td
+                      class="zahl"
+                      data-label={T.kurz.durchmesser}
+                      data-einheit={stab.m.durchmesser_mm === undefined ? undefined : 'mm'}
+                    >
                       {n(stab.m.durchmesser_mm)}
                     </td>
-                    <td class="zahl" data-label={kopf.griff}>
+                    <td
+                      class="zahl"
+                      data-label={T.kurz.griff}
+                      data-einheit={strk.m.nutzbarer_griff_cm === undefined ? undefined : 'cm'}
+                    >
                       {n(strk.m.nutzbarer_griff_cm)}
                     </td>
-                    <td class="zahl" data-label={`${kopf.frei}, ${T.berechnet}`}>
+                    <td
+                      class="zahl"
+                      data-label={T.kurz.frei}
+                      data-einheit={m.freie_laenge_cm === undefined ? undefined : 'cm'}
+                    >
                       {freieSchnur(m)}
                     </td>
                   </tr>
@@ -444,8 +479,8 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
                               </p>
                               <dl>
                                 {block.reihen.map((r) => (
-                                  <>
-                                    <dt class={r.text ? 'mess-text' : undefined}>
+                                  <div class={r.text ? 'mess-reihe mess-text' : 'mess-reihe'}>
+                                    <dt>
                                       {r.label}
                                       {r.mark && (
                                         <>
@@ -454,7 +489,7 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
                                         </>
                                       )}
                                     </dt>
-                                    <dd class={r.text ? 'mess-text' : undefined}>
+                                    <dd>
                                       {r.kanten ? (
                                         <>
                                           {r.wert && <>{r.wert} </>}
@@ -474,7 +509,7 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
                                         r.wert
                                       )}
                                     </dd>
-                                  </>
+                                  </div>
                                 ))}
                               </dl>
                             </div>
@@ -506,136 +541,141 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
         )}
       </div>
       <div class="prose">
-        {de ? (
-          <ul>
-            <li>
-              <strong>Nutzbare Stablänge:</strong> der Abschnitt des Stabs, der zum Schaben frei ist.
-            </li>
-            <li>
-              <strong>Nutzbare Grifflänge:</strong> gemessen ab Daumen bis zur Handmitte, also der Abschnitt, der als
-              Griff nutzbar ist.
-            </li>
-            <li>
-              <strong>Paracordverlängerung:</strong> von der Mitte des Lochs am gehaltenen Griff bis zum Austritt der
-              Schnur am Kleinfinger-Ende der Hand. Steht ein Bereich da, ist er mit „bis“ angegeben. Am Striker ist es
-              das Stück Paracord, das als Griffverlängerung in der Hand liegt.
-            </li>
-            <li>
-              <strong>Griffstrecke (berechnet):</strong> nutzbare Grifflänge plus Paracordverlängerung am Stab. Ich habe
-              sie nicht separat gemessen.
-            </li>
-            <li>
-              <strong>Rundungsrest (berechnet):</strong> Gesamtlänge minus nutzbare Stablänge minus nutzbare Grifflänge.
-              So bleiben Abweichungen sichtbar.
-            </li>
-            <li>
-              <strong>Anteil nutzbar (berechnet):</strong> nutzbare Stablänge geteilt durch Gesamtlänge, auf ganze
-              Prozent gerundet. Der Balken zeigt die Gesamtlänge jedes Stabs auf einer gemeinsamen Skala, der farbig
-              gefüllte Teil ist die nutzbare Stablänge.
-            </li>
-            <li>
-              <strong>Griff gesamt (berechnet):</strong> nutzbarer Griff plus Paracordverlängerung am Striker.
-            </li>
-            <li>
-              <strong>Schnur:</strong> einfache Strecke der Schnur zwischen Striker und Stab. Die Schlaufe läuft
-              doppelt.
-            </li>
-            <li>
-              <strong>Striker-Verlängerung:</strong> die Paracordverlängerung am Striker aus dem Block „Striker“.
-            </li>
-            <li>
-              <strong>Stab-Verlängerung:</strong> die Paracordverlängerung am Stab aus dem Block „Stab“, bei einem
-              Bereich der Maximalwert.
-            </li>
-            <li>
-              <strong>Freie Schnurlänge (berechnet):</strong> Schnur minus Striker-Verlängerung minus Stab-Verlängerung.
-            </li>
-            <li>
-              <strong>Stab gesamt:</strong> gemessene Gesamtlänge des Stabs einschließlich Griff, aus dem Block „Stab“.
-            </li>
-            <li>
-              <strong>Puffer (berechnet, nicht in der Praxis geprüft):</strong> freie Schnurlänge minus Stab gesamt
-              minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze. Negativ
-              heißt: Die freie Schnur reicht rechnerisch nicht bis zur Spitze. Die seitliche Lage der Strikerhand ist
-              nicht berücksichtigt.
-            </li>
-            <li>
-              <strong>Mindestschnur (berechnet, nicht in der Praxis geprüft):</strong> Striker-Verlängerung plus zweimal
-              Stab-Verlängerung plus Stab gesamt. So lang muss die Schnur (einfach) rechnerisch mindestens sein. Die
-              Stab-Verlängerung zählt doppelt: Sie liegt in der Hand, und die Schnur tritt erst am Kleinfinger-Ende aus.
-              Der Puffer ist Schnur minus Mindestschnur.
-            </li>
-            <li>
-              <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge: ohne Vermerk, nachgemessen, extra Test oder keine
-              Schnur.
-            </li>
-          </ul>
-        ) : (
-          <ul>
-            <li>
-              <strong>Usable rod length:</strong> the section of the rod that is free for scraping.
-            </li>
-            <li>
-              <strong>Usable handle length:</strong> measured from the thumb to the middle of the hand, that is, the
-              section that can be used as a handle.
-            </li>
-            <li>
-              <strong>Paracord extension:</strong> from the middle of the hole at the held handle to where the cord
-              leaves at the little-finger end of the hand. Where a range is shown, it is given with ‘to’. At the striker
-              it is the piece of paracord that lies in the hand as a handle extension.
-            </li>
-            <li>
-              <strong>Handle length with extension (calculated):</strong> usable handle length plus the paracord
-              extension at the rod. I did not measure it separately.
-            </li>
-            <li>
-              <strong>Rounding difference (calculated):</strong> overall length minus usable rod length minus usable
-              handle length. This keeps deviations visible.
-            </li>
-            <li>
-              <strong>Usable share (calculated):</strong> usable rod length divided by overall length, rounded to whole
-              percent. The bar shows the overall length of each rod on one common scale; the coloured part is the usable
-              rod length.
-            </li>
-            <li>
-              <strong>Total handle length (calculated):</strong> usable handle plus the paracord extension at the
-              striker.
-            </li>
-            <li>
-              <strong>Cord:</strong> single length of the cord between the striker and the rod. The loop runs double.
-            </li>
-            <li>
-              <strong>Striker extension:</strong> the paracord extension at the striker, from the ‘Striker’ block.
-            </li>
-            <li>
-              <strong>Rod extension:</strong> the paracord extension at the rod, from the ‘Rod’ block; for a range, the
-              maximum.
-            </li>
-            <li>
-              <strong>Free cord length (calculated):</strong> cord minus striker extension minus rod extension.
-            </li>
-            <li>
-              <strong>Overall rod length:</strong> measured overall length of the rod including the handle, from the
-              ‘Rod’ block.
-            </li>
-            <li>
-              <strong>Buffer (calculated, not yet checked in practice):</strong> free cord length minus overall rod
-              length minus rod extension, that is, minus the distance from where the cord leaves at the hand to the tip
-              of the rod. Negative means that the free cord does not reach the tip on paper. The sideways position of
-              the striker hand is not taken into account.
-            </li>
-            <li>
-              <strong>Minimum cord length (calculated, not yet checked in practice):</strong> striker extension plus
-              twice the rod extension plus overall rod length. This is the minimum length the cord (single length) must
-              have, on paper. The rod extension counts twice: it lies in the hand, and the cord only leaves at the
-              little-finger end. The buffer is the cord minus the minimum cord length.
-            </li>
-            <li>
-              <strong>Cord measurement:</strong> note on the cord length: no note, remeasured, separate trial or no
-              cord.
-            </li>
-          </ul>
-        )}
+        <details class="mess-aufklapp mess-begriffe">
+          <summary>{de ? 'Begriffe erklärt' : 'Terms explained'}</summary>
+          {de ? (
+            <ul>
+              <li>
+                <strong>Nutzbare Stablänge:</strong> der Abschnitt des Stabs, der zum Schaben frei ist.
+              </li>
+              <li>
+                <strong>Nutzbare Grifflänge:</strong> gemessen ab Daumen bis zur Handmitte, also der Abschnitt, der als
+                Griff nutzbar ist.
+              </li>
+              <li>
+                <strong>Paracordverlängerung:</strong> von der Mitte des Lochs am gehaltenen Griff bis zum Austritt der
+                Schnur am Kleinfinger-Ende der Hand. Steht ein Bereich da, ist er mit „bis“ angegeben. Am Striker ist es
+                das Stück Paracord, das als Griffverlängerung in der Hand liegt.
+              </li>
+              <li>
+                <strong>Griffstrecke (berechnet):</strong> nutzbare Grifflänge plus Paracordverlängerung am Stab. Ich
+                habe sie nicht separat gemessen.
+              </li>
+              <li>
+                <strong>Rundungsrest (berechnet):</strong> Gesamtlänge minus nutzbare Stablänge minus nutzbare
+                Grifflänge. So bleiben Abweichungen sichtbar.
+              </li>
+              <li>
+                <strong>Anteil nutzbar (berechnet):</strong> nutzbare Stablänge geteilt durch Gesamtlänge, auf ganze
+                Prozent gerundet. Der Balken zeigt die Gesamtlänge jedes Stabs auf einer gemeinsamen Skala, der farbig
+                gefüllte Teil ist die nutzbare Stablänge.
+              </li>
+              <li>
+                <strong>Griff gesamt (berechnet):</strong> nutzbarer Griff plus Paracordverlängerung am Striker.
+              </li>
+              <li>
+                <strong>Schnur:</strong> einfache Strecke der Schnur zwischen Striker und Stab. Die Schlaufe läuft
+                doppelt.
+              </li>
+              <li>
+                <strong>Striker-Verlängerung:</strong> die Paracordverlängerung am Striker aus dem Block „Striker“.
+              </li>
+              <li>
+                <strong>Stab-Verlängerung:</strong> die Paracordverlängerung am Stab aus dem Block „Stab“, bei einem
+                Bereich der Maximalwert.
+              </li>
+              <li>
+                <strong>Freie Schnurlänge (berechnet):</strong> Schnur minus Striker-Verlängerung minus
+                Stab-Verlängerung.
+              </li>
+              <li>
+                <strong>Stab gesamt:</strong> gemessene Gesamtlänge des Stabs einschließlich Griff, aus dem Block
+                „Stab“.
+              </li>
+              <li>
+                <strong>Puffer (berechnet, nicht in der Praxis geprüft):</strong> freie Schnurlänge minus Stab gesamt
+                minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze.
+                Negativ heißt: Die freie Schnur reicht rechnerisch nicht bis zur Spitze. Die seitliche Lage der
+                Strikerhand ist nicht berücksichtigt.
+              </li>
+              <li>
+                <strong>Mindestschnur (berechnet, nicht in der Praxis geprüft):</strong> Striker-Verlängerung plus
+                zweimal Stab-Verlängerung plus Stab gesamt. So lang muss die Schnur (einfach) rechnerisch mindestens
+                sein. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand, und die Schnur tritt erst am
+                Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.
+              </li>
+              <li>
+                <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge: ohne Vermerk, nachgemessen, extra Test oder
+                keine Schnur.
+              </li>
+            </ul>
+          ) : (
+            <ul>
+              <li>
+                <strong>Usable rod length:</strong> the section of the rod that is free for scraping.
+              </li>
+              <li>
+                <strong>Usable handle length:</strong> measured from the thumb to the middle of the hand, that is, the
+                section that can be used as a handle.
+              </li>
+              <li>
+                <strong>Paracord extension:</strong> from the middle of the hole at the held handle to where the cord
+                leaves at the little-finger end of the hand. Where a range is shown, it is given with ‘to’. At the
+                striker it is the piece of paracord that lies in the hand as a handle extension.
+              </li>
+              <li>
+                <strong>Handle length with extension (calculated):</strong> usable handle length plus the paracord
+                extension at the rod. I did not measure it separately.
+              </li>
+              <li>
+                <strong>Rounding difference (calculated):</strong> overall length minus usable rod length minus usable
+                handle length. This keeps deviations visible.
+              </li>
+              <li>
+                <strong>Usable share (calculated):</strong> usable rod length divided by overall length, rounded to
+                whole percent. The bar shows the overall length of each rod on one common scale; the coloured part is
+                the usable rod length.
+              </li>
+              <li>
+                <strong>Total handle length (calculated):</strong> usable handle plus the paracord extension at the
+                striker.
+              </li>
+              <li>
+                <strong>Cord:</strong> single length of the cord between the striker and the rod. The loop runs double.
+              </li>
+              <li>
+                <strong>Striker extension:</strong> the paracord extension at the striker, from the ‘Striker’ block.
+              </li>
+              <li>
+                <strong>Rod extension:</strong> the paracord extension at the rod, from the ‘Rod’ block; for a range,
+                the maximum.
+              </li>
+              <li>
+                <strong>Free cord length (calculated):</strong> cord minus striker extension minus rod extension.
+              </li>
+              <li>
+                <strong>Overall rod length:</strong> measured overall length of the rod including the handle, from the
+                ‘Rod’ block.
+              </li>
+              <li>
+                <strong>Buffer (calculated, not yet checked in practice):</strong> free cord length minus overall rod
+                length minus rod extension, that is, minus the distance from where the cord leaves at the hand to the
+                tip of the rod. Negative means that the free cord does not reach the tip on paper. The sideways position
+                of the striker hand is not taken into account.
+              </li>
+              <li>
+                <strong>Minimum cord length (calculated, not yet checked in practice):</strong> striker extension plus
+                twice the rod extension plus overall rod length. This is the minimum length the cord (single length)
+                must have, on paper. The rod extension counts twice: it lies in the hand, and the cord only leaves at
+                the little-finger end. The buffer is the cord minus the minimum cord length.
+              </li>
+              <li>
+                <strong>Cord measurement:</strong> note on the cord length: no note, remeasured, separate trial or no
+                cord.
+              </li>
+            </ul>
+          )}
+        </details>
         {standStab && <p class="klein">{standStab}</p>}
         {standStriker && <p class="klein">{standStriker}</p>}
         {standSet && <p class="klein">{standSet}</p>}

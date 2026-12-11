@@ -1017,24 +1017,27 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 /* Table of the measurements on the comparison page (Messdaten.astro): one row per set, the numbers right-aligned, the
    headings may wrap (six columns, not the one-line headings of the wide tables). Under each row a second row holds a
    details element "Alle Maße" with the rod, striker and cord values of the set. Stacked on small screens like the other
-   tables, the details row then belongs to the block of the set above it. */
+   tables, the details row then belongs to the block of the set above it. The numbers here are set in the text font:
+   the monospace of .zahl (the site's style for numbers, e.g. on the start page) clashes with the proportional text of
+   the details. */
 .tabelle-mess thead th {
   white-space: normal;
   vertical-align: bottom;
 }
 
 .tabelle-mess .zahl {
-  text-align: right;
-}
-
-.tabelle-mess thead .zahl {
   font-family: var(--font);
+  font-size: inherit;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .tabelle-mess thead .klein {
   font-weight: 400;
 }
 
+/* The share of the usable rod length under its number: the figure, then the bar (overall length on the common scale). */
 .mess-anteil {
   display: flex;
   align-items: center;
@@ -1048,6 +1051,10 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
 .mess-anteil .balken {
   margin-left: 0;
+}
+
+.mess-prozent {
+  order: -1;
 }
 
 .tabelle-mess tr.mess-details-zeile > td {
@@ -1087,6 +1094,11 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   transform: rotate(45deg);
 }
 
+/* The explanation of the terms under the table: a details element of the same look, closed at the start. */
+.mess-begriffe {
+  margin: var(--space-4) 0;
+}
+
 /* Three blocks side by side where there is room; on a narrow screen one under the other. On a table that scrolls
    sideways the blocks stay within the window (sticky left, as the caption of a scrolling table). */
 .mess-bloecke {
@@ -1094,7 +1106,7 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   left: var(--space-4);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-4) var(--space-5);
   max-width: calc(100vw - 2 * var(--gutter) - 2 * var(--space-4));
   padding-bottom: var(--space-3);
 }
@@ -1104,49 +1116,54 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 }
 
 .mess-titel {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-1);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .mess-block dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1) var(--space-3);
   margin: 0;
 }
 
-.mess-block dt,
-.mess-block dd {
-  margin: 0;
+/* One row per value with one continuous line above it: the label to the left, the value to the right. */
+.mess-reihe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-4);
   padding-block: var(--space-1);
   border-top: 1px solid var(--border);
+}
+
+.mess-reihe dt,
+.mess-reihe dd {
+  margin: 0;
   overflow-wrap: anywhere;
 }
 
-.mess-block dd {
+.mess-reihe dt {
+  color: var(--muted);
+}
+
+.mess-reihe dt .klein {
+  font-size: 0.8em;
+}
+
+.mess-reihe dd {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-/* A long text (note) takes the whole width of the block, its label above it. */
-.mess-block dt.mess-text {
-  grid-column: 1 / -1;
-  padding-bottom: 0;
+/* A longer text (note) takes the whole width of the block, its label above it. */
+.mess-reihe.mess-text {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.mess-block dd.mess-text {
-  grid-column: 1 / -1;
+.mess-reihe.mess-text dd {
   text-align: left;
-  border-top: 0;
-  padding-top: 0;
 }
 
 @media (max-width: 40rem) {
-  .tabelle-scroll.tabelle-stapel > table.tabelle-mess {
-    min-width: 0;
-  }
-
   .tabelle-stapel tbody tr.mess-details-zeile {
     border-top: 0;
     padding-block: 0;
@@ -1156,8 +1173,35 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
     text-align: left;
   }
 
+  /* The stacked view of a set row: the short name in a quiet colour, then the value in bold with its unit behind it. */
+  .tabelle-mess td.zahl {
+    font-weight: 600;
+  }
+
+  .tabelle-mess td.zahl::before {
+    font-weight: 400;
+    color: var(--muted);
+    font-family: var(--font);
+  }
+
+  .tabelle-mess [data-einheit]::after {
+    content: ' ' attr(data-einheit);
+    font-weight: 400;
+  }
+
+  /* The value and, behind it, the figure and bar of the share stay on one line while there is room (the cell itself
+     stays a block, as in every stacked table); the two move to the next line together. */
   .mess-anteil {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     justify-content: flex-start;
+    margin-left: 0.4em;
+    font-weight: 400;
+  }
+
+  .tabelle-scroll.tabelle-stapel > table.tabelle-mess {
+    min-width: 0;
   }
 
   .mess-aufklapp > summary,

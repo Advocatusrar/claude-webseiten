@@ -63,3 +63,4 @@ Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
   warten auf Bedingungen statt auf feste Zeiten. Wer Tests hinzufügt, nennt ihre Laufzeit
   im Bericht. Steigt die CI-Dauer der Browsertests deutlich (Richtwert: längster Shard über
   10 Minuten), ist Optimieren Teil der Aufgabe.
+- Wer etwas ausprobiert oder umbaut, hält es kompakt und achtet auf Optik: keine doppelten Listen oder Erklärungen, Details zum Aufklappen statt langer Tabellen, nur so viel Text wie nötig. Vor dem Pull Request prüft er auf Screenshots vom Handy (hell) und vom Desktop (dunkel), ob es aufgeräumt und stimmig aussieht, und nennt im Bericht die Seitenhöhe auf dem Handy vorher und nachher. Wird eine Seite deutlich länger, braucht das eine Begründung.

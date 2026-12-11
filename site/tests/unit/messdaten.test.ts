@@ -481,12 +481,13 @@ const HAUPT = {
       'Nutzbarer Griff Striker (cm)',
       'Freie Schnurlänge (cm) berechnet',
     ],
+    // The short names of the stacked view of small screens (the unit follows the value there).
     labels: [
-      'Stab gesamt (cm)',
-      'Nutzbare Stablänge (cm), Anteil nutzbar (%), berechnet',
-      'Durchmesser Stab (mm)',
-      'Nutzbarer Griff Striker (cm)',
-      'Freie Schnurlänge (cm), berechnet',
+      'Stab gesamt',
+      'Nutzbar (Anteil berechnet)',
+      'Durchmesser Stab',
+      'Griff Striker',
+      'Freie Schnur (berechnet)',
     ],
   },
   en: {
@@ -499,11 +500,11 @@ const HAUPT = {
       'Free cord length (cm) calculated',
     ],
     labels: [
-      'Overall rod length (cm)',
-      'Usable rod length (cm), Usable share (%), calculated',
-      'Rod diameter (mm)',
-      'Striker usable handle (cm)',
-      'Free cord length (cm), calculated',
+      'Overall rod length',
+      'Usable (share calculated)',
+      'Rod diameter',
+      'Striker handle',
+      'Free cord (calculated)',
     ],
   },
 } as const;
@@ -512,6 +513,24 @@ const BLOCKTITEL = {
   de: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur' },
   en: { stab: 'Rod', striker: 'Striker', schnur: 'Cord' },
 } as const;
+/** Whether a rod, a striker or a set has a note of its own to show (the manufacturer sentence of a striker counts). */
+const hatHinweis = (id: string) => {
+  const datei = roh(`${id}.json`);
+  const m = datei.messungen as Record<string, string | undefined>;
+  return Boolean(m.notiz?.trim() || (datei.herstellerangaben as Record<string, string> | undefined)?.material);
+};
+/** The lines of the three blocks of a set in the order of the columns of the old tables; "Hinweis" only where there is a note. */
+const blockzeilen = (sid: string, sprache: Sprache) => {
+  const mitHinweis = [hatHinweis(SETS[sid].stab), hatHinweis(SETS[sid].striker), hatHinweis(sid)];
+  const spalten = [
+    SPALTEN.staebe.slice(1),
+    SPALTEN.striker.slice(1),
+    SPALTEN.sets.filter((x) => !['name', 'stab', 'striker'].includes(x.key)),
+  ];
+  return spalten.map((liste, k) =>
+    liste.filter((x) => x.key !== 'hinweis' || mitHinweis[k]).map((x) => zeilenLabel(x, sprache)),
+  );
+};
 /** The label of a line of a block: the heading of the column, with the mark of a calculated value. */
 const zeilenLabel = (s: Spalte, sprache: Sprache) => (s.mark ? `${s[sprache]} ${s.mark[sprache]}` : s[sprache]);
 /** Which rod and which striker a set has, and the names of all three in the language, from the product files. */
@@ -1120,16 +1139,12 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
         });
         expect(b.titelId, `${id}: ${art} title id`).toBe(`${id}-${art}`);
       }
-      // Every line of the three blocks is one of the columns of the old tables, in their order.
-      const soll = [
-        SPALTEN.staebe.slice(1),
-        SPALTEN.striker.slice(1),
-        SPALTEN.sets.filter((s) => !['name', 'stab', 'striker'].includes(s.key)),
-      ];
+      // Every line of the three blocks is one of the columns of the old tables, in their order; no "Hinweis" line
+      // (and no "kein Hinweis") where there is no note.
       expect(
         bl.map((b) => b.reihen.map((r) => r.label)),
         `${id}: lines`,
-      ).toEqual(soll.map((spalten) => spalten.map((s) => zeilenLabel(s, sprache))));
+      ).toEqual(blockzeilen(id, sprache));
     }
     // The rods and strikers of all sets: all 12 rods and all 11 strikers are on the page, under a set.
     const namen = (art: 'stab' | 'striker') =>
@@ -1163,13 +1178,9 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       'cells marked as calculated',
     ).toBe(2);
     // The lines of the blocks: the seven calculated values of the spec, two of them not checked in practice.
-    const reihen = tab.paare[0].bloecke.flatMap((b) => b.reihen.map((r) => r.label));
-    const soll = [
-      ...SPALTEN.staebe.slice(1),
-      ...SPALTEN.striker.slice(1),
-      ...SPALTEN.sets.filter((s) => !['name', 'stab', 'striker'].includes(s.key)),
-    ].map((s) => zeilenLabel(s, sprache));
-    expect(reihen).toEqual(soll);
+    const ohneHinweis = (labels: string[]) => labels.filter((l) => l !== SPALTEN.sets.at(-1)![sprache]);
+    const reihen = ohneHinweis(tab.paare[0].bloecke.flatMap((b) => b.reihen.map((r) => r.label)));
+    expect(reihen).toEqual(ohneHinweis(blockzeilen(tab.paare[0].zeile.attr.id, sprache).flat()));
     const markiert = TABELLEN.flatMap((t) => SPALTEN[t].filter((s) => s.mark).map((s) => [s.key, s.mark === BU]));
     expect(markiert).toEqual([
       ['anteil', false],
@@ -1191,11 +1202,17 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       Object.fromEntries(
         SPALTEN[t]
           .filter((s) => !(t === 'sets' ? ['name', 'stab', 'striker'] : ['name']).includes(s.key))
-          .map((s, i) => [s.key, b.reihen[i].text]),
+          .map((s) => [s.key, b.reihen.find((r) => r.label === zeilenLabel(s, sprache))?.text]),
       );
     for (const t of TABELLEN) {
       for (const [id, soll] of Object.entries(PRUEFLISTE[t])) {
-        const sollwerte = Object.fromEntries(Object.entries(soll).map(([k, v]) => [k, v[sprache]]));
+        // "kein Hinweis" / "none" in the checklist now means: no line at all.
+        const sollwerte = Object.fromEntries(
+          Object.entries(soll).map(([k, v]) => [
+            k,
+            k === 'hinweis' && /^(?:kein Hinweis|none)$/.test(v[sprache]) ? undefined : v[sprache],
+          ]),
+        );
         if (t === 'sets') {
           const z = satz(id);
           const cord = werte(z.bloecke[2], 'sets');
