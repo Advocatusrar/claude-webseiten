@@ -27,7 +27,7 @@ To make results comparable, I use the same reference striker for all rods and th
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 | Dimensions without ignition tests (rods, strikers, sets) | Lengths with a folding rule of accuracy class II, diameters with digital callipers, some diameters and the hole diameters measured from a photo | cm, mm |
 
-Only values from these measurements appear in the ‘My own measurements’ column of the product table. Manufacturer specifications are listed separately alongside them.
+Only values from these measurements appear in the ‘My own measurements’ column and in the dimension tables. Manufacturer specifications are listed separately alongside them.
 
 ## Conditions and procedure
 
@@ -79,12 +79,12 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 
 **Terms:**
 
-- **Usable length:** for a rod, the part that lies free when scraping counts (usable rod length). I measure the part for the hand from the thumb to the middle of the hand (usable handle length). On a striker, the part the hand holds is called the usable handle.
-- **Paracord extension:** paracord that lies in the hand as an extension of the handle. At the rod I measure from the middle of the hole at the held handle to where the cord leaves at the little-finger end of the hand. Where there is a margin, I give the minimum and the maximum.
+- **Usable length:** for a rod, what counts is the part that lies free when scraping (usable rod length). I measure the part for the hand from the thumb to the middle of the hand (usable handle length). On a striker, the part the hand holds is called the usable handle.
+- **Paracord extension:** paracord that lies in the hand as an extension of the handle. At the rod I measure from the middle of the hole at the held handle to where the cord leaves at the little-finger end of the hand. Where there is a range, I give the minimum and the maximum.
 - **Cord:** the single length between the striker and the rod, without counting the loop twice.
 - **Free cord length:** the cord less the paracord extensions at the striker and the rod. It is calculated.
 - **Buffer:** shows whether the free cord length reaches the tip of the rod on paper. From the free cord length I subtract the overall length of the rod and the extension at the rod. A negative value means it does not reach.
-- **Minimum cord length:** the length the cord must have at least, on paper. It follows from both extensions and the overall length of the rod, with the extension at the rod counted twice.
+- **Minimum cord length:** the minimum length the cord must have, on paper. It follows from both extensions and the overall length of the rod, with the extension at the rod counted twice.
 - **Calculated:** a value that I work out from measured values instead of measuring it myself. Buffer and minimum cord length are calculated and have not yet been checked in practice. The tables say so.
 
 ## Material removed per strike

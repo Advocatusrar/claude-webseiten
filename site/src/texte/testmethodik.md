@@ -27,7 +27,7 @@ Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referen
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
 | Maße ohne Zündtest (Stäbe, Striker, Sets) | Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber, einige Durchmesser und die Lochdurchmesser aus einem Foto vermessen | cm, mm |
 
-In der Spalte „Eigene Messwerte“ der Produkttabelle stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
+In der Spalte „Eigene Messwerte“ und in den Maßtabellen stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
 
 ## Bedingungen und Ablauf
 
@@ -82,8 +82,8 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 - **Nutzbare Länge:** Beim Stab zählt der Teil, der beim Schaben frei liegt (nutzbare Stablänge). Den Teil für die Hand messe ich vom Daumen bis zur Handmitte (nutzbare Grifflänge). Beim Striker heißt das Stück, das die Hand fasst, nutzbarer Griff.
 - **Paracordverlängerung:** Paracord, das als Verlängerung des Griffs in der Hand liegt. Am Stab messe ich von der Lochmitte am gehaltenen Griff bis zu der Stelle, an der die Schnur am Kleinfinger-Ende der Hand austritt. Gibt es einen Spielraum, schreibe ich Minimum und Maximum.
 - **Schnur:** die einfache Strecke zwischen Striker und Stab, ohne die Schlaufe doppelt zu zählen.
-- **Freie Länge:** die Schnur abzüglich der Paracordverlängerungen an Striker und Stab. Sie ist berechnet.
-- **Puffer:** zeigt, ob die freie Länge rechnerisch bis zur Stabspitze reicht. Ich ziehe von der freien Länge die Gesamtlänge des Stabs und die Verlängerung am Stab ab. Ein negativer Wert heißt: Sie reicht nicht.
+- **Freie Schnurlänge:** die Schnur abzüglich der Paracordverlängerungen an Striker und Stab. Sie ist berechnet.
+- **Puffer:** zeigt, ob die freie Schnurlänge rechnerisch bis zur Stabspitze reicht. Ich ziehe von der freien Schnurlänge die Gesamtlänge des Stabs und die Verlängerung am Stab ab. Ein negativer Wert heißt: Sie reicht nicht.
 - **Mindestschnur:** die Länge, die die Schnur rechnerisch mindestens haben muss. Sie ergibt sich aus beiden Verlängerungen und der Gesamtlänge des Stabs, wobei die Verlängerung am Stab doppelt zählt.
 - **Berechnet:** Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen. Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Das steht in den Tabellen dabei.
 

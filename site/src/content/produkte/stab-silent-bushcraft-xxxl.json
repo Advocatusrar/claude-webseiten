@@ -20,7 +20,7 @@
     "durchmesser_herkunft": "foto",
     "volumen_cm3": 15.29,
     "notiz": "Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.",
-    "notiz_en": "No cord hole. Rounding remainder 0.1 cm. Volume calculated from the usable rod length and the measured diameter.",
+    "notiz_en": "No cord hole. Rounding difference 0.1 cm. Volume calculated from the usable rod length and the measured diameter.",
     "herkunft_intern": {
       "laengen": "Foto IMG_0824",
       "durchmesser": "eigene Messung, Foto IMG_0824"

@@ -22,7 +22,7 @@
     "loch_herkunft": "foto",
     "volumen_cm3": 25.76,
     "notiz": "Rundungsrest 0,3 cm. Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.",
-    "notiz_en": "Rounding remainder 0.3 cm. Volume calculated from the measured overall length and the measured diameter.",
+    "notiz_en": "Rounding difference 0.3 cm. Volume calculated from the measured overall length and the measured diameter.",
     "herkunft_intern": {
       "laengen": "Foto IMG_0824",
       "durchmesser": "eigene Messung, Foto IMG_0824",

@@ -86,7 +86,7 @@ const T = de
           schnur: 'Schnur (cm)',
           verlStriker: 'Striker-Verlängerung (cm)',
           verlStab: 'Stab-Verlängerung (cm)',
-          frei: 'Freie Länge (cm)',
+          frei: 'Freie Schnurlänge (cm)',
           gesamt: 'Stab gesamt (cm)',
           puffer: 'Puffer (cm)',
           mindest: 'Mindestschnur (cm)',
@@ -101,12 +101,12 @@ const T = de
       berechnet: 'calculated',
       berechnetUngeprueft: 'calculated, not yet checked in practice',
       einleitung:
-        'The tables show my own measurements: dimensions, handles and cord lengths of rods, strikers and sets. I have not yet published any ignition tests for them, so there are no ratings here. Columns marked “calculated” in the heading are worked out from my measurements, not measured myself.',
+        'The tables show my own measurements: dimensions, handles and cord lengths of rods, strikers and sets. I have not yet published any ignition tests for them, so there are no ratings here. Columns marked ‘calculated’ in the heading are worked out from my measurements, not measured myself.',
       messmittel: 'What I measure with and how I define the dimensions is explained in the',
       messmittelLink: 'test method',
       bauart: {
         'separater-griff': 'separate handle',
-        'ganzer-metallstab': 'whole metal rod',
+        'ganzer-metallstab': 'all-metal rod',
         'blanker-stab': 'bare rod',
         buchenholzgriff: 'beechwood handle',
       },
@@ -114,7 +114,7 @@ const T = de
       schnurmessung: {
         'ohne-vermerk': 'no note',
         nachgemessen: 'remeasured',
-        'extra-test': 'extra test',
+        'extra-test': 'separate trial',
         'keine-schnur': 'no cord',
       },
       stab: {
@@ -128,10 +128,10 @@ const T = de
           stablaenge: 'Usable rod length (cm)',
           grifflaenge: 'Usable handle length (cm)',
           paracord: 'Paracord extension (cm)',
-          griffstrecke: 'Handle span (cm)',
-          rest: 'Rounding remainder (cm)',
+          griffstrecke: 'Handle length with extension (cm)',
+          rest: 'Rounding difference (cm)',
           durchmesser: 'Diameter (mm)',
-          herkunft: 'Source of diameter',
+          herkunft: 'Origin of diameter',
           loch: 'Hole in the rod (mm)',
           volumen: 'Volume (cm³)',
           hinweis: 'Note',
@@ -184,6 +184,10 @@ const tage = (daten: Date[]) => daten.map(tag).join(de ? ' und ' : ' and ');
 const stabLaengen = tage(datenstaende(staebe, 'laengen'));
 const stabDurchmesser = tage(datenstaende(staebe, 'durchmesser'));
 const stabVolumen = tage(datenstaende(staebe, 'volumen'));
+// Volumes without a date of their own were recalculated (the four rods whose diameter comes from a photo): the date of
+// the others is not claimed for them.
+const volumenMitDatum = staebe.filter((s) => s.m.volumen_cm3 !== undefined && s.m.stand?.volumen).length;
+const volumenOhneDatum = staebe.filter((s) => s.m.volumen_cm3 !== undefined && !s.m.stand?.volumen).length;
 const strikerGriffe = tage(datenstaende(striker, 'griffe'));
 const strikerKanten = tage(datenstaende(striker, 'kanten'));
 const setSchnur = tage(datenstaende(sets, 'griffe'));
@@ -325,14 +329,14 @@ const st = T.set.spalten;
             </li>
             <li>
               <strong>Paracord extension:</strong> from the middle of the hole at the held handle to where the cord
-              leaves at the little-finger end of the hand. Where a range is shown, it is given with “to”.
+              leaves at the little-finger end of the hand. Where a range is shown, it is given with ‘to’.
             </li>
             <li>
-              <strong>Handle span (calculated):</strong> usable handle length plus the paracord extension at the rod. I
-              did not measure it separately.
+              <strong>Handle length with extension (calculated):</strong> usable handle length plus the paracord
+              extension at the rod. I did not measure it separately.
             </li>
             <li>
-              <strong>Rounding remainder (calculated):</strong> overall length minus usable rod length minus usable
+              <strong>Rounding difference (calculated):</strong> overall length minus usable rod length minus usable
               handle length. This keeps deviations visible.
             </li>
             <li>
@@ -346,8 +350,14 @@ const st = T.set.spalten;
             <>
               Datenstand: Längen, Griffe und Paracordverlängerungen {stabLaengen}
               {stabDurchmesser && <>; Durchmesser {stabDurchmesser}</>}
-              {stabVolumen && <>; Volumen {stabVolumen}</>}. Durchmesser: eigene Messung, bei{' '}
-              {staebe.filter((s) => s.m.durchmesser_herkunft === 'foto').length} Stäben aus einem Foto vermessen.
+              {stabVolumen && (
+                <>
+                  ; Volumen {stabVolumen} bei {volumenMitDatum} Stäben
+                  {volumenOhneDatum > 0 && `, bei ${volumenOhneDatum} Stäben neu berechnet, ohne Datum`}
+                </>
+              )}
+              . Durchmesser: eigene Messung, bei {staebe.filter((s) => s.m.durchmesser_herkunft === 'foto').length}{' '}
+              Stäben aus einem Foto vermessen.
               {loch.stab === 'alle' && ' Die Lochdurchmesser habe ich aus einem Foto vermessen.'}
               {loch.stab === 'einige' && ' Einige Lochdurchmesser habe ich aus einem Foto vermessen.'}
             </>
@@ -355,8 +365,14 @@ const st = T.set.spalten;
             <>
               Data as of: lengths, handles and paracord extensions {stabLaengen}
               {stabDurchmesser && <>; diameters {stabDurchmesser}</>}
-              {stabVolumen && <>; volume {stabVolumen}</>}. Diameter: my own measurement, for{' '}
-              {staebe.filter((s) => s.m.durchmesser_herkunft === 'foto').length} rods measured from a photo.
+              {stabVolumen && (
+                <>
+                  ; volume {stabVolumen} for {volumenMitDatum} rods
+                  {volumenOhneDatum > 0 && `, recalculated for ${volumenOhneDatum} rods, without a date`}
+                </>
+              )}
+              . Diameter: my own measurement, for {staebe.filter((s) => s.m.durchmesser_herkunft === 'foto').length}{' '}
+              rods measured from a photo.
               {loch.stab === 'alle' && ' I measured the hole diameters from a photo.'}
               {loch.stab === 'einige' && ' I measured some hole diameters from a photo.'}
             </>
@@ -475,8 +491,7 @@ const st = T.set.spalten;
           <p>
             <strong>Buffer and minimum cord length are calculated and have not yet been checked in practice.</strong>{' '}
             The buffer shows how much cord is left beyond the tip of the rod, on paper. If it is negative, the free cord
-            does not reach the tip on paper. The minimum cord length is the length the cord must have at least, on
-            paper.
+            does not reach the tip on paper. The minimum cord length is the minimum length the cord must have, on paper.
           </p>
         )}
       </aside>
@@ -566,15 +581,15 @@ const st = T.set.spalten;
               Bereich der Maximalwert.
             </li>
             <li>
-              <strong>Freie Länge (berechnet):</strong> Schnur minus Striker-Verlängerung minus Stab-Verlängerung.
+              <strong>Freie Schnurlänge (berechnet):</strong> Schnur minus Striker-Verlängerung minus Stab-Verlängerung.
             </li>
             <li>
               <strong>Stab gesamt:</strong> gemessene Gesamtlänge des Stabs einschließlich Griff, aus der Tabelle der
               Stäbe.
             </li>
             <li>
-              <strong>Puffer (berechnet, nicht in der Praxis geprüft):</strong> freie Länge minus Stab gesamt minus
-              Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze. Negativ
+              <strong>Puffer (berechnet, nicht in der Praxis geprüft):</strong> freie Schnurlänge minus Stab gesamt
+              minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze. Negativ
               heißt: Die freie Schnur reicht rechnerisch nicht bis zur Spitze. Die seitliche Lage der Strikerhand ist
               nicht berücksichtigt.
             </li>
@@ -616,13 +631,13 @@ const st = T.set.spalten;
             </li>
             <li>
               <strong>Minimum cord length (calculated, not yet checked in practice):</strong> striker extension plus
-              twice the rod extension plus overall rod length. This is how long the cord (single length) must be at
-              least, on paper. The rod extension counts twice: it lies in the hand, and the cord only leaves at the
+              twice the rod extension plus overall rod length. This is the minimum length the cord (single length) must
+              have, on paper. The rod extension counts twice: it lies in the hand, and the cord only leaves at the
               little-finger end. The buffer is the cord minus the minimum cord length.
             </li>
             <li>
               <strong>Cord measurement:</strong> note on the cord length from my handwritten list: no note, remeasured,
-              extra test or no cord.
+              separate trial or no cord.
             </li>
           </ul>
         )}

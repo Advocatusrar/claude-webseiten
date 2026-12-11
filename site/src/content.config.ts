@@ -250,6 +250,19 @@ const produkte = defineCollection({
           message: `"${feld}" does not belong to "${p.kategorie}"`,
         });
       }
+      // A range runs from the smaller to the larger value.
+      for (const [von, bis] of [
+        ['paracord_min_cm', 'paracord_max_cm'],
+        ['griffstrecke_min_cm', 'griffstrecke_max_cm'],
+      ] as const) {
+        const [x, y] = [m[von], m[bis]];
+        if (x !== undefined && y !== undefined && x > y)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['messungen', von],
+            message: `"${von}" must not be larger than "${bis}"`,
+          });
+      }
       if (p.kategorie === 'set' && (!m.stab || !m.striker))
         ctx.addIssue({ code: 'custom', path: ['messungen'], message: 'a set needs "stab" and "striker"' });
     }),

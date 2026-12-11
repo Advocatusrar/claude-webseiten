@@ -22,9 +22,9 @@ Personenangaben.
 2. **Striker** (11, Blatt „Striker“): nutzbarer Griff, Paracordverlängerung, Anzahl scharfer Kanten, Kantenlänge,
    Lochdurchmesser („Loch am Striker“), dazu berechnet Griff gesamt.
 3. **Sets** (13, Blatt „Übersicht“): welcher Stab, welcher Striker, Schnurlänge (einfache Strecke), Schnurmessung
-   (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Länge, Puffer und Mindestschnur.
+   (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Schnurlänge, Puffer und Mindestschnur.
 4. **Berechnete Werte** sind in der Tabelle und in den Daten als „berechnet“ gekennzeichnet: Volumen, Griffstrecke,
-   Rundungsrest, Griff gesamt, freie Länge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
+   Rundungsrest, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
    erscheinen unter den Tabellen.
 5. **Puffer und Mindestschnur** werden angezeigt, mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
 6. **Testmethodik** im Vergleichstest um Messmittel und die Definitionen der Maße ergänzt (siehe unten).
@@ -49,7 +49,7 @@ Betreibers.
 - **Messmittel:** Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber. Einige
   Durchmesser und alle Lochdurchmesser sind aus einem Foto vermessen. Keine Angabe zu Toleranzen ohne Quelle.
 - **Berechnet:** Rechenwert aus gemessenen Werten, nicht selbst gemessen. Berechnet sind Volumen, Griffstrecke,
-  Rundungsrest, Griff gesamt, freie Länge, Puffer und Mindestschnur.
+  Rundungsrest, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur.
 - **Puffer und Mindestschnur:** berechnet, nicht in der Praxis geprüft. Ein negativer Puffer heißt: Die freie Schnur
   reicht rechnerisch nicht bis zur Stabspitze. Die seitliche Lage der Strikerhand ist dabei nicht berücksichtigt.
 - **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
@@ -57,7 +57,8 @@ Betreibers.
 - **Tester:** „Funken & Stahl“.
 - **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben;
   bei Ödland, Ember Rock, Newaner und Silent Bushcraft aus einem Foto vermessen (kein eigenes Datum). Lochdurchmesser
-  aus einem Foto. Volumen Stand 13.11.2026, bei den vier Stäben aus dem Foto neu berechnet. Schnur und Strikergriffe
+  aus einem Foto. Volumen Stand 13.11.2026, bei den vier Stäben aus dem Foto neu berechnet (ohne eigenes Datum; die Seite nennt
+  das Datum nur für die übrigen acht). Schnur und Strikergriffe
   22.11.2026. Strikerkanten 29.09.2026.
 - **Herkunft auf der Seite:** Ein Durchmesser aus dem Foto steht als „aus einem Foto vermessen“, alle anderen Maße
   als „eigene Messung“. Interne Herkunftsangaben der Datei (Programme, Fotonamen, Dateinamen) stehen nur in den
@@ -75,13 +76,17 @@ Betreibers.
   `kantenlaenge_cm`, `loch_mm`, berechnet `griff_gesamt_cm`. Set (`set`) mit `stab` und `striker` (Verweise auf
   Produkte; eine unbekannte Kennung bricht den Build ab), `schnur_cm`, `schnurmessung`, berechnet `freie_laenge_cm`,
   `puffer_cm`, `mindestschnur_cm`. Dazu je Produkt `tester`, `stand` (Datenstand je Gruppe), `notiz` und `notiz_en`.
+- Das Schema prüft, dass bei einem Bereich das Minimum nicht größer ist als das Maximum (`paracord_min_cm` und
+  `paracord_max_cm`, `griffstrecke_min_cm` und `griffstrecke_max_cm`).
 - Was in der Datei leer ist, fehlt auch in den Daten (zum Beispiel das Loch des Silent Bushcraft XXXL oder die Schnur
   seines Sets).
 - Die Dateien der Produkte heißen `stab-…json`, `striker-…json` und `set-…json` in `site/src/content/produkte/`.
 - **Import:** `tools/messdaten-import.py` (Aufruf `python3 -I tools/messdaten-import.py <Pfad zur xlsx>`, benötigt
   `openpyxl`) liest die Datei und schreibt eine JSON-Datei je Produkt. Es rundet Gleitkommareste (cm auf 0,1, mm auf
   0,01, Volumen auf 0,01), prüft, dass die Sets zu den Stäben und Strikern passen, und bricht ab, wenn die Datei ein
-  Blatt „Personen“ oder eine Spalte mit Alter, Handkraft, Handbreite oder Person hat. Die Datei wird nie ins Repo
+  Blatt oder eine Spalte hat, deren Name die Stämme „person“, „handkraft“ oder „handbreite“ enthält (auch
+  „Personendaten“, „Handkraft_kg“), das Wort „Alter“ oder ein Wort, das mit „Alters“ beginnt („Altersgruppe“); ein
+  Name wie „Alternativ“ ist erlaubt. Die Datei wird nie ins Repo
   kopiert. **Die JSON-Dateien sind danach die Quelle**; das Skript läuft nur, wenn der Betreiber eine neue Fassung der
   Datei liefert, und überschreibt dann die JSON-Dateien. Das Skript trägt die englischen Notizen (`notiz_en`) und die
   englischen Setnamen (`name_en`) ein; sie sind Übersetzungen nach `docs/glossar.md`.
@@ -92,9 +97,10 @@ Betreibers.
 
 - [ ] Alle 12 Stäbe, 11 Striker und 13 Sets erscheinen im Vergleichstest, deutsch und englisch, mit den Werten aus
       der Datei; Zahlen stimmen mit der Datei überein (Test gegen eine Prüfliste).
-- [ ] Berechnete Werte (Volumen, Griffstrecke, Rundungsrest, Griff gesamt, freie Länge, Puffer, Mindestschnur) sind in
-      Tabelle und Daten als berechnet gekennzeichnet; Puffer und Mindestschnur zusätzlich als „nicht in der Praxis
-      geprüft“.
+- [ ] Berechnete Werte (Volumen, Griffstrecke, Rundungsrest, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
+      in den Tabellen („berechnet“ im Spaltenkopf) und im Schema (Feldname und Kommentar in
+      `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
+      Mindestschnur zusätzlich als „nicht in der Praxis geprüft“.
 - [ ] Kein Wert erscheint, der nicht in der Datei steht; leere Felder bleiben leer; keine Händler- oder
       Herstellerangabe.
 - [ ] Keine interne Herkunftsangabe (Programm, Foto- oder Dateiname) auf der Seite.

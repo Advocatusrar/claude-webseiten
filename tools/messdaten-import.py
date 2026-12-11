@@ -16,8 +16,10 @@ The JSON files are the source afterwards. The Excel file is read only and never 
 Running the script again overwrites the files of the same names.
 
 What it does:
-- Refuses to run if a sheet is named "Personen" (or similar) or a header has "Alter", "Handkraft",
-  "Handbreite" or "Person": no personal data is imported (spec: no personal data in the repository).
+- Refuses to run if the name of a sheet or the header of a column contains the stems "person", "handkraft" or
+  "handbreite" (so "Personen", "Personendaten", "Handkraft_kg" too), the word "Alter" or a word starting with
+  "Alters" ("Altersgruppe"), but not "Alternativ": no personal data is imported (spec: no personal data in the
+  repository).
 - Checks every header against the expected columns, so a changed file stops the import instead of shifting values.
 - Rounds floating point leftovers: cm to 0.1, mm to 0.01, volume to 0.01.
 - Leaves out every field that is empty in the file (no cord, no hole). A value of 0 is a value and stays.
@@ -115,7 +117,7 @@ V_EN = "Volume calculated from the measured overall length and the measured diam
 NOTIZEN = {
     ("feuerstahl", "Ödland XXL 20 cm", f"Rundungsrest 0,3 cm. {V}"): (
         f"Rundungsrest 0,3 cm. {V}",
-        f"Rounding remainder 0.3 cm. {V_EN}",
+        f"Rounding difference 0.3 cm. {V_EN}",
     ),
     # Retailer value without a source URL: dropped (operator's decision of 11 December 2026).
     ("feuerstahl", "Wildo Fire-Flash Pro Large", "Händler nennt 8,6 mm Durchmesser."): (None, None),
@@ -138,7 +140,7 @@ NOTIZEN = {
         "Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.",
     ): (
         "Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.",
-        "No cord hole. Rounding remainder 0.1 cm. Volume calculated from the usable rod length and the measured diameter.",
+        "No cord hole. Rounding difference 0.1 cm. Volume calculated from the usable rod length and the measured diameter.",
     ),
     ("striker", "Outdoor Ninja The Legend XXXL", "Nur eine Seite scharf."): (
         "Nur eine Seite scharf.",
@@ -150,7 +152,7 @@ NOTIZEN = {
     ),
     ("striker", "Wildo Fire-Flash Pro Large", "Separater Griff. Auch am Ours Furtif XL verwendet."): (
         "Separater Griff. Auch am Ours Furtif XL verwendet.",
-        "Separate handle. Also used on the Ours Furtif XL.",
+        "Separate handle. Also used with the Ours Furtif XL.",
     ),
     ("striker", "Exotac polySTRIKER XL", "Hartmetall, rastet im Griff ein."): (
         "Hartmetall, rastet im Griff ein.",
@@ -177,7 +179,7 @@ NOTIZEN = {
         "Wildo Fire-Flash Pro Large",
         "Schnur am 22.11.2026 nachgemessen (vorher 45 cm mit Fragezeichen).",
     ): (
-        "Schnur am 22.11.2026 nachgemessen (vorher 45 cm mit Fragezeichen).",
+        "Schnur am 22. November 2026 nachgemessen (vorher 45 cm mit Fragezeichen).",
         "Cord remeasured on 22 November 2026 (previously 45 cm, marked with a question mark).",
     ),
     (
@@ -185,7 +187,7 @@ NOTIZEN = {
         "Newaner XXL",
         "Stab-Verlängerung 6 bis 7 cm, gerechnet mit 7. Mit 6 cm wäre die freie Länge 8,0 cm.",
     ): (
-        "Stab-Verlängerung 6 bis 7 cm, gerechnet mit 7. Mit 6 cm wäre die freie Länge 8,0 cm.",
+        "Stab-Verlängerung 6 bis 7 cm, gerechnet mit 7. Mit 6 cm wäre die freie Schnurlänge 8,0 cm.",
         "Rod extension 6 to 7 cm, calculated with 7. With 6 cm the free cord length would be 8.0 cm.",
     ),
     (
@@ -193,7 +195,7 @@ NOTIZEN = {
         "Light My Fire Army",
         "Schnur am 22.11.2026 nachgemessen (vorher 11 cm mit Fragezeichen).",
     ): (
-        "Schnur am 22.11.2026 nachgemessen (vorher 11 cm mit Fragezeichen).",
+        "Schnur am 22. November 2026 nachgemessen (vorher 11 cm mit Fragezeichen).",
         "Cord remeasured on 22 November 2026 (previously 11 cm, marked with a question mark).",
     ),
     (
@@ -204,7 +206,7 @@ NOTIZEN = {
     ): (
         "Schnur in einem extra Test definiert. Der Striker ist der Wildo-Striker; "
         "die Striker-Verlängerung ist eine Annahme.",
-        "Cord defined in an extra test. The striker is the Wildo striker; the striker extension is an assumption.",
+        "Cord length determined in a separate trial. The striker is the Wildo striker; the striker extension is an assumption.",
     ),
     ("set", "Bushmen Hardy XL, ab Werk", "Originalschnur."): ("Originalschnur.", "Original cord."),
     ("set", "Bushmen Hardy XL, optimiert", "Von Andreas verlängerte Schnur."): (
@@ -221,7 +223,14 @@ NOTIZEN = {
     ),
 }
 
-PERSONEN = re.compile(r"\b(alter|handkraft|handbreite|personen?)\b", re.IGNORECASE)
+# Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the
+# name, so compounds are refused too ("Personendaten", "Person_1", "Handkraft_kg"). "Alter" counts as a word of its own
+# ("Alter", "Alter_Jahre") or as the start of a word ("Altersgruppe"), but not inside another word ("Alternativ",
+# "Schalter"): a letter before it or, after "alter", any letter other than "s" lets the name pass.
+PERSONEN = re.compile(
+    r"person|handkraft|handbreite|(?<![a-zäöüß])alter(?![a-zäöüß])|(?<![a-zäöüß])alters",
+    re.IGNORECASE,
+)
 
 UMLAUTE = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "Ä": "ae", "Ö": "oe", "Ü": "ue"})
 

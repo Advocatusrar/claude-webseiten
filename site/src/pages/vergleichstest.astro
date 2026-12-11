@@ -34,7 +34,7 @@ const krumen: Krume[] = [
 ];
 const description =
   gemessen > 0
-    ? `Eigene Maße von ${staebe.length} Stäben, ${striker.length} Strikern und ${sets.length} Sets in der Produkttabelle, dazu die Testmethode in Kürze und der Rechner.`
+    ? `Produkttabelle mit eigenen Maßen von ${staebe.length} Stäben, ${striker.length} Strikern und ${sets.length} Sets in drei Tabellen, Testmethode in Kürze und Links zu den Rechnern.`
     : 'Unabhängiger Vergleichstest von Feuerstahl, Striker und Verbindung: Produkttabelle, Testmethode in Kürze und Links zu den Rechnern.';
 
 function masse(m: { laenge_mm?: number; durchmesser_mm?: number; gewicht_g?: number }): string[] {
@@ -118,9 +118,9 @@ const jsonLd = [
       {getestet.length === 0 ? (
         gemessen > 0 ? (
           <p>
-            <strong>Stand der Tests:</strong> Bisher habe ich Maße gemessen, bei {staebe.length} Stäben,{' '}
-            {striker.length} Strikern und {sets.length} Sets. Das sind eigene Messungen von Maßen. Zündtests habe ich
-            noch nicht veröffentlicht. Wie ich messe und teste, steht unter <a href="#so-testen-wir">So teste ich</a>.
+            <strong>Stand der Tests:</strong> Bisher habe ich die Maße von {staebe.length} Stäben, {striker.length}{' '}
+            Strikern und {sets.length} Sets gemessen. Das sind eigene Messungen von Maßen. Zündtests habe ich noch nicht
+            veröffentlicht. Wie ich messe und teste, steht unter <a href="#so-testen-wir">So teste ich</a>.
           </p>
         ) : (
           <p>
@@ -195,7 +195,7 @@ const jsonLd = [
                     <td data-label="Hersteller">{p.data.hersteller ?? 'keine Angabe'}</td>
                     <td data-label="Kategorie">{KATEGORIEN[p.data.kategorie]}</td>
                     <td data-label="Herstellerangaben">
-                      {angaben.length > 0 ? angaben.join(', ') : 'keine Angaben'}
+                      {angaben.length > 0 ? angaben.join(', ') : 'keine Angabe'}
                       {h.quelle_url && (
                         <>
                           {' '}

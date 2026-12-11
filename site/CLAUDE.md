@@ -258,10 +258,18 @@ Kurztexte der Zielgruppen ohne Abkürzungen mit Punkt (z. B. „z. B.“) schrei
 Vorlage: `src/content/produkte/_vorlage.json` kopieren nach
 `src/content/produkte/<hersteller>-<modell>.json`.
 
-Pflichtfelder: `name`, `hersteller`, `kategorie` (`feuerstahl`, `striker`, `set`),
-`herstellerangaben` (Objekt, darf leer sein; Werte nur mit `quelle_url`).
+Pflichtfelder: `name`, `kategorie` (`feuerstahl`, `striker`, `set`),
+`herstellerangaben` (Objekt, darf leer sein; Werte nur mit `quelle_url`). `hersteller` ist optional: Der Name
+bleibt, wie die Quelle ihn schreibt, Marke und Modell werden nicht getrennt.
 Optional: `preis_eur` (`wert`, `stand`), `linkshaender` und `kinderfreundlich`
 (`ja`, `nein`, `eingeschraenkt`, `ungeprueft`; Standard `ungeprueft`).
+
+Eigene Messungen von Maßen ohne Zündtest stehen im optionalen Block `messungen`, **nie** in `eigenerTest`
+(sonst zählt die Seite das Produkt als getestet). Die Felder je Kategorie, die berechneten Felder und die Verweise
+der Sets auf Stab und Striker beschreibt `docs/spec-daten.md`; das Schema ist `src/content.config.ts`. Die JSON-Dateien
+dieser Produkte (`stab-…`, `striker-…`, `set-…`) erzeugt `tools/messdaten-import.py` aus der Excel-Datei des Betreibers
+(`python3 -I tools/messdaten-import.py <xlsx>`); danach sind sie die Quelle. Die Excel-Datei kommt nie ins Repo. Englische
+Notizen (`notiz_en`) und `name_en` stehen im Skript.
 
 Der Block `eigenerTest` (`getestet_am`, `tester`, `gemessen`, `bewertung`, optional
 `notizen`) wird **nur von Menschen nach einem eigenen Test** eingetragen. Sobald ein

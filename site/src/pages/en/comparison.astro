@@ -44,7 +44,7 @@ const krumen: Krume[] = [
 ];
 const description =
   gemessen > 0
-    ? `My own dimensions of ${staebe.length} rods, ${striker.length} strikers and ${sets.length} sets in the product table, plus the test method in brief and the calculators.`
+    ? `Product table with my own dimensions of ${staebe.length} rods, ${striker.length} strikers and ${sets.length} sets in three tables, the test method in brief and links to the calculators.`
     : 'Independent comparison of ferro rods, strikers and tethers: product table, the test method in brief and links to the calculators.';
 
 function masse(m: { laenge_mm?: number; durchmesser_mm?: number; gewicht_g?: number }): string[] {
@@ -108,8 +108,8 @@ const jsonLd = [
       <h1>Comparison</h1>
       <div class="prose">
         <p class="lead">
-          I test ferro rods, strikers and tethers myself and independently. There is no advertising or affiliate linking
-          on this page. Manufacturer specifications and my own measurements are kept separate.
+          I test ferro rods, strikers and tethers myself and independently. There is no advertising and there are no
+          affiliate links on this page. Manufacturer specifications and my own measurements are kept separate.
         </p>
       </div>
       <Foto
@@ -124,9 +124,9 @@ const jsonLd = [
       {getestet.length === 0 ? (
         gemessen > 0 ? (
           <p>
-            <strong>Test status:</strong> So far I have measured dimensions, for {staebe.length} rods, {striker.length}{' '}
-            strikers and {sets.length} sets. These are my own measurements of dimensions. I have not yet published any
-            ignition tests. See <a href="#how-i-test">How I test</a> for how I measure and test.
+            <strong>Test status:</strong> So far I have measured the dimensions of {staebe.length} rods,{' '}
+            {striker.length} strikers and {sets.length} sets. These are my own measurements of dimensions. I have not
+            yet published any ignition tests. See <a href="#how-i-test">How I test</a> for how I measure and test.
           </p>
         ) : (
           <p>
@@ -195,10 +195,10 @@ const jsonLd = [
                 return (
                   <tr>
                     <th scope="row">{p.data.name}</th>
-                    <td data-label="Manufacturer">{p.data.hersteller ?? 'No information'}</td>
+                    <td data-label="Manufacturer">{p.data.hersteller ?? 'No data'}</td>
                     <td data-label="Category">{kategorien[p.data.kategorie]}</td>
                     <td data-label="Manufacturer specifications">
-                      {angaben.length > 0 ? angaben.join(', ') : 'No information'}{' '}
+                      {angaben.length > 0 ? angaben.join(', ') : 'No data'}{' '}
                       {h.quelle_url && (
                         <>
                           (<a href={h.quelle_url}>Source</a>)
