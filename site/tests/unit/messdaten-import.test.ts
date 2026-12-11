@@ -1,22 +1,29 @@
 // The import script tools/messdaten-import.py (docs/spec-daten.md, "Import"): it reads the operator's Excel file and
 // writes one JSON file per product, and it stops, writing nothing, when a sheet or a column is named for personal data
 // ("Keine Personendaten im Repo"): the stems "person", "handkraft" and "handbreite" anywhere in the name, compounds
-// included ("Personendaten", "Handkraft_kg"), the word "Alter" ("Alter_Jahre") or a word starting with "Alters"
-// ("Altersgruppe"). Names that only contain "alter" inside another word ("Alternativ", "Schalter") pass. Checked with
+// included ("Personendaten", "Handkraft_kg"), the word "Alter" ("Alter_Jahre"), a word starting with "Alters"
+// ("Altersgruppe"), the compounds that mean an age ("Lebensalter", "Kinderalter") and the English words "Age" and "Name".
+// Names that only contain "alter" or "name" inside another word ("Alternativ", "Schalter", "Gestalter", "Markenname")
+// pass. It stops as well, with a message "Import stopped: ..." that names row and column and without a traceback, on a
+// cell it cannot use: an empty length the arithmetic needs, text in a number cell, a number of edges that is not whole;
+// and when the sheet "Legende" no longer names a date it uses. The date of the volume it does not use. Checked with
 // small synthetic workbooks built here: one valid workbook (a rod, a striker and their set, the values of the Ember Rock
 // XXL with floating point leftovers) as the control, the same workbook with a sheet or a column of personal data added,
 // and the same workbook with a harmless column added, which must import exactly like the control. A column added after
 // the expected ones matters most: the script compares only the expected columns and would ignore the rest. The expected
-// files are the committed ones in src/content/produkte. A second valid workbook adds the rods Ödland XXL 20 cm and Silent
-// Bushcraft XXXL, whose notes in the file end with a sentence on the volume basis: the note keeps the rest, the sentence
-// goes to herkunft_intern (the volume is not shown, its basis is mixed); the photo named as the source of their lengths
-// stays internal with the operator's confirmation that the lengths were measured.
+// files are the committed ones in src/content/produkte. A second valid workbook, without the date of the volume in the
+// sheet "Legende", adds the rods Ödland XXL 20 cm and Silent Bushcraft XXXL, whose notes in the file end with a sentence
+// on the volume basis (the note keeps the rest, the sentence goes to herkunft_intern: the volume is not shown, its basis
+// is mixed; the photo named as the source of their lengths stays internal with the operator's confirmation that the
+// lengths were measured), and the rod Bushmen Hardy XL, measured with callipers, whose dates carry no volume.
 //
-// The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the workbooks are real .xlsx
-// files and the script runs as the operator runs it (python3 -I tools/messdaten-import.py <xlsx> --out <dir>). Where it
-// has not (such as the CI, which sets up Node only), a stand-in for openpyxl.load_workbook reads the same workbooks from
-// JSON, and the script runs unchanged through runpy with that stand-in: the checks under test are the script's own, not
-// openpyxl's. The title of the describe block says which way ran. All runs start together and take about as long as one.
+// The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the valid workbooks, one
+// refusal and the empty cell are real .xlsx files and the script runs as the operator runs it (python3 -I
+// tools/messdaten-import.py <xlsx> --out <dir>). Everything else, and everything where python3 has no openpyxl (such as
+// the CI, which sets up Node only), goes through a stand-in for openpyxl.load_workbook that reads the same workbooks
+// from JSON, and the script runs unchanged through runpy with that stand-in: the checks under test are the script's own,
+// not openpyxl's, and openpyxl costs about a third of a second of CPU per run. The title of the describe block says
+// which way ran. All runs start together.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,8 +33,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { collections } from '../../src/content.config';
 
 const SKRIPT = fileURLToPath(new URL('../../../tools/messdaten-import.py', import.meta.url));
-/** Whether python3 has openpyxl: then real workbooks, otherwise the stand-in. */
+/** Whether python3 has openpyxl: then real workbooks for the cases in ALS_XLSX, otherwise the stand-in for all. */
 const ECHT = spawnSync('python3', ['-I', '-c', 'import openpyxl']).status === 0;
+/** Cases read from real .xlsx files where python3 has openpyxl: the valid workbooks, a refusal, an empty cell. */
+const ALS_XLSX = new Set(['gueltig', 'zwei', 'harmlos', 'p0', 'z0']);
+const alsXlsx = (name: string) => ECHT && ALS_XLSX.has(name);
 
 /** Writes each workbook (JSON: sheet name -> rows) as .xlsx: arguments are pairs of JSON file and .xlsx file. */
 const ERZEUGER = `
@@ -266,9 +276,41 @@ function mitSpalte(blatt: string, spalte: string): Mappe {
   return neu;
 }
 
-/** The valid workbook with two more rods whose notes end with a sentence on the volume basis. */
+/** The valid workbook with the value of one cell of the data row changed (the column by its header). */
+function mitZelle(blatt: string, spalte: string, wert: string | number | null): Mappe {
+  const neu = structuredClone(GUELTIG);
+  const i = neu[blatt][0].indexOf(spalte);
+  if (i < 0) throw new Error(`no column "${spalte}" in "${blatt}"`);
+  neu[blatt][1][i] = wert;
+  return neu;
+}
+
+/**
+ * The valid workbook without the date of the volume in the sheet "Legende", with two more rods whose notes end with a
+ * sentence on the volume basis and one rod whose diameter is measured with callipers.
+ */
 const ZWEI_STAEBE: Mappe = structuredClone(GUELTIG);
+ZWEI_STAEBE.Legende[1][1] =
+  'Längen 21.11.2026, Durchmesser 10.11.2026, Griffe 22.11.2026, Kanten 29.09.2026, Lochdurchmesser: Foto';
 ZWEI_STAEBE['Stäbe'].push(
+  [
+    'Bushmen Hardy XL',
+    'ganzer Metallstab',
+    10,
+    6,
+    4,
+    6.5,
+    6.5,
+    10.5,
+    10.5,
+    0,
+    9.92,
+    4.37,
+    7.73,
+    'Datenbasis, Beobachtungen',
+    'eigene Messung',
+    null,
+  ],
   [
     'Ödland XXL 20 cm',
     'blanker Stab',
@@ -306,8 +348,37 @@ ZWEI_STAEBE['Stäbe'].push(
     `Kein Schnurloch. Rundungsrest 0,1 cm. ${V_NUTZBAR}`,
   ],
 );
-/** What the script writes for the two rods (the values of src/content/produkte/stab-oedland-… and stab-silent-…). */
+/** What the script writes for the three rods (the values of src/content/produkte/stab-bushmen-…, stab-oedland-… and stab-silent-…). */
 const ERWARTET_ZWEI = {
+  'stab-bushmen-hardy-xl.json': {
+    name: 'Bushmen Hardy XL',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      // Lengths and diameter with their dates; no date of the volume.
+      stand: { laengen: '2026-11-21', durchmesser: '2026-11-10' },
+      bauart: 'ganzer-metallstab',
+      gesamtlaenge_cm: 10,
+      nutzbare_stablaenge_cm: 6,
+      nutzbare_grifflaenge_cm: 4,
+      paracord_min_cm: 6.5,
+      paracord_max_cm: 6.5,
+      griffstrecke_min_cm: 10.5,
+      griffstrecke_max_cm: 10.5,
+      rundungsrest_cm: 0,
+      durchmesser_mm: 9.92,
+      durchmesser_herkunft: 'eigene-messung',
+      loch_mm: 4.37,
+      loch_herkunft: 'foto',
+      volumen_cm3: 7.73,
+      herkunft_intern: {
+        laengen: 'Datenbasis, Beobachtungen',
+        durchmesser: 'eigene Messung',
+        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+      },
+    },
+  },
   'stab-oedland-xxl-20-cm.json': {
     name: 'Ödland XXL 20 cm',
     kategorie: 'feuerstahl',
@@ -412,13 +483,91 @@ const PERSONEN: { fall: string; mappe: Mappe; meldung: string }[] = [
     mappe: mitSpalte('Übersicht', 'Alter_Jahre'),
     meldung: 'sheet "Übersicht", column "Alter_Jahre": personal data',
   },
+  {
+    fall: 'a column "Lebensalter" in "Übersicht" (a compound that means an age)',
+    mappe: mitSpalte('Übersicht', 'Lebensalter'),
+    meldung: 'sheet "Übersicht", column "Lebensalter": personal data',
+  },
+  {
+    fall: 'a column "Kinderalter" in "Striker" (a compound that means an age)',
+    mappe: mitSpalte('Striker', 'Kinderalter'),
+    meldung: 'sheet "Striker", column "Kinderalter": personal data',
+  },
+  {
+    fall: 'a column "Age" in "Stäbe" (English)',
+    mappe: mitSpalte('Stäbe', 'Age'),
+    meldung: 'sheet "Stäbe", column "Age": personal data',
+  },
+  {
+    fall: 'a column "Name" in "Legende" (English, the name of a person)',
+    mappe: mitSpalte('Legende', 'Name'),
+    meldung: 'sheet "Legende", column "Name": personal data',
+  },
 ];
 
-/** Workbooks with a harmless extra column whose name contains "alter" inside another word: imported like the control. */
-const HARMLOS: { fall: string; mappe: Mappe }[] = [
-  { fall: 'a column "Alternativ" in "Stäbe"', mappe: mitSpalte('Stäbe', 'Alternativ') },
-  { fall: 'a column "Schalter" in "Striker"', mappe: mitSpalte('Striker', 'Schalter') },
+/** Workbooks with a cell the script cannot use, and the message that must name row and column. */
+const ZELLEN: { fall: string; mappe: Mappe; meldung: string }[] = [
+  {
+    fall: 'an empty overall length of a rod',
+    mappe: mitZelle('Stäbe', 'Gesamtlänge (cm)', null),
+    meldung: 'rod "Ember Rock XXL", column "Gesamtlänge (cm)": the cell is empty, but a value is needed',
+  },
+  {
+    fall: 'an empty rod extension of a set',
+    mappe: mitZelle('Übersicht', 'Stab-Verl. (cm)', null),
+    meldung: 'set "Ember Rock XXL", column "Stab-Verl. (cm)": the cell is empty, but a value is needed',
+  },
+  {
+    fall: 'text in a length cell (decimal comma typed as text)',
+    mappe: mitZelle('Striker', 'Nutzbarer Griff (cm)', '3,5'),
+    meldung: `striker "Ember Rock XXL", column "Nutzbarer Griff (cm)": not a number: '3,5'`,
+  },
+  {
+    fall: 'text in an optional number cell',
+    mappe: mitZelle('Stäbe', 'Durchmesser (mm)', 'ca. 12'),
+    meldung: `rod "Ember Rock XXL", column "Durchmesser (mm)": not a number: 'ca. 12'`,
+  },
+  {
+    fall: 'half a sharp edge',
+    mappe: mitZelle('Striker', 'Scharfe Kanten', 1.5),
+    meldung: 'striker "Ember Rock XXL", column "Scharfe Kanten": not a whole number: 1.5',
+  },
+  {
+    fall: 'the number of edges as text',
+    mappe: mitZelle('Striker', 'Scharfe Kanten', 'zwei'),
+    meldung: `striker "Ember Rock XXL", column "Scharfe Kanten": not a whole number: 'zwei'`,
+  },
+  {
+    fall: 'a "Legende" without the date of the lengths',
+    mappe: {
+      ...structuredClone(GUELTIG),
+      Legende: [
+        ['Begriff', 'Bedeutung'],
+        [
+          'Datenstand',
+          'Durchmesser 10.11.2026, Volumen 13.11.2026, Griffe 22.11.2026, Kanten 29.09.2026, Lochdurchmesser: Foto',
+        ],
+      ],
+    },
+    meldung: 'sheet "Legende", "Datenstand": the date 21.11.2026 (laengen) is not named any more',
+  },
 ];
+
+/**
+ * Harmless extra columns whose names contain "alter" or "name" inside another word, one in each sheet of one workbook:
+ * imported like the control (a refusal names the column).
+ */
+const HARMLOS: [string, string][] = [
+  ['Stäbe', 'Alternativ'],
+  ['Striker', 'Schalter'],
+  ['Übersicht', 'Gestalter'],
+  ['Legende', 'Markenname'],
+];
+const HARMLOS_MAPPE: Mappe = structuredClone(GUELTIG);
+for (const [blatt, spalte] of HARMLOS) {
+  HARMLOS_MAPPE[blatt][0].push(spalte);
+  HARMLOS_MAPPE[blatt][1].push(42);
+}
 
 type Lauf = { status: number | null; stdout: string; stderr: string; dateien: string[]; aus: string };
 
@@ -443,8 +592,9 @@ beforeAll(async () => {
   const faelle: [string, Mappe][] = [
     ['gueltig', GUELTIG],
     ['zwei', ZWEI_STAEBE],
+    ['harmlos', HARMLOS_MAPPE],
     ...PERSONEN.map((p, i): [string, Mappe] => [`p${i}`, p.mappe]),
-    ...HARMLOS.map((h, i): [string, Mappe] => [`h${i}`, h.mappe]),
+    ...ZELLEN.map((z, i): [string, Mappe] => [`z${i}`, z.mappe]),
   ];
   for (const [name, mappe] of faelle) writeFileSync(join(ordner, `${name}.json`), JSON.stringify(mappe));
   if (ECHT) {
@@ -452,7 +602,9 @@ beforeAll(async () => {
       '-I',
       '-c',
       ERZEUGER,
-      ...faelle.flatMap(([name]) => [join(ordner, `${name}.json`), join(ordner, `${name}.xlsx`)]),
+      ...faelle
+        .filter(([name]) => alsXlsx(name))
+        .flatMap(([name]) => [join(ordner, `${name}.json`), join(ordner, `${name}.xlsx`)]),
     ]);
     expect(erzeugt.status, erzeugt.stderr).toBe(0);
   }
@@ -461,7 +613,7 @@ beforeAll(async () => {
       const aus = join(ordner, `aus-${name}`);
       mkdirSync(aus);
       const lauf = await python(
-        ECHT
+        alsXlsx(name)
           ? ['-I', SKRIPT, join(ordner, `${name}.xlsx`), '--out', aus]
           : ['-I', '-c', ERSATZ, SKRIPT, join(ordner, `${name}.json`), '--out', aus],
       );
@@ -492,7 +644,7 @@ function wieErwartet(lauf: Lauf, erwartet: Record<string, unknown> = ERWARTET, a
   }
 }
 
-describe(`tools/messdaten-import.py (${ECHT ? 'real .xlsx files read with openpyxl' : 'openpyxl replaced by a stand-in'})`, () => {
+describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpyxl for ${[...ALS_XLSX].join(', ')}, the rest through a stand-in` : 'openpyxl replaced by a stand-in'})`, () => {
   it('imports the valid workbook: one file per product, floating point leftovers rounded, accepted by the schema', () => {
     wieErwartet(laeufe.get('gueltig')!);
   });
@@ -502,11 +654,24 @@ describe(`tools/messdaten-import.py (${ECHT ? 'real .xlsx files read with openpy
       expect(JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8')), datei).toEqual(inhalt);
   });
 
+  it('runs without the date of the volume in the "Legende" and writes no such date', () => {
+    const lauf = laeufe.get('zwei')!;
+    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '4 rods, 1 strikers, 1 sets');
+    // Control: the workbook names no volume date; the rod measured with callipers has the date of its diameter.
+    expect(ZWEI_STAEBE.Legende[1][1]).not.toMatch(/Volumen|13\.11\.2026/);
+    const bushmen = JSON.parse(readFileSync(join(lauf.aus, 'stab-bushmen-hardy-xl.json'), 'utf8')).messungen;
+    expect(bushmen.stand).toEqual({ laengen: '2026-11-21', durchmesser: '2026-11-10' });
+  });
+
   it('keeps a note without its sentence on the volume basis, which goes to herkunft_intern with the length source', () => {
     const lauf = laeufe.get('zwei')!;
-    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '3 rods, 1 strikers, 1 sets');
+    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '4 rods, 1 strikers, 1 sets');
     // Spelled out beside the whole files: no note keeps a word of the volume, the basis of each stays internal.
-    for (const datei of [...Object.keys(ERWARTET_ZWEI), 'stab-ember-rock-xxl.json']) {
+    for (const datei of [
+      'stab-oedland-xxl-20-cm.json',
+      'stab-silent-bushcraft-xxxl.json',
+      'stab-ember-rock-xxl.json',
+    ]) {
       const m = JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8')).messungen;
       expect([m.notiz ?? '', m.notiz_en ?? ''].join(' '), `${datei}: note`).not.toMatch(/Volum|cm³/i);
       expect(m.herkunft_intern.volumen, `${datei}: volume basis`).toMatch(/^Volumen aus /);
@@ -514,12 +679,10 @@ describe(`tools/messdaten-import.py (${ECHT ? 'real .xlsx files read with openpy
     }
   });
 
-  it.each(HARMLOS.map((h, i) => ({ ...h, name: `h${i}` })))(
-    'imports a workbook with $fall like the valid one (the extra column is not imported)',
-    ({ name }) => {
-      wieErwartet(laeufe.get(name)!);
-    },
-  );
+  it(`imports a workbook with the columns ${HARMLOS.map(([, spalte]) => `"${spalte}"`).join(', ')} like the valid one`, () => {
+    // The extra columns are not imported: the files are those of the valid workbook.
+    wieErwartet(laeufe.get('harmlos')!);
+  });
 
   it.each(PERSONEN.map((p, i) => ({ ...p, name: `p${i}` })))(
     'refuses a workbook with $fall and writes nothing',
@@ -527,6 +690,17 @@ describe(`tools/messdaten-import.py (${ECHT ? 'real .xlsx files read with openpy
       const lauf = laeufe.get(name)!;
       expect(lauf.status, lauf.stdout).not.toBe(0);
       expect(lauf.stderr).toContain(`Import stopped: ${meldung} is not imported`);
+      expect(lauf.stderr).not.toMatch(/Traceback/);
+      expect(lauf.dateien, 'files written').toEqual([]);
+    },
+  );
+
+  it.each(ZELLEN.map((z, i) => ({ ...z, name: `z${i}` })))(
+    'stops on $fall with a clear message, without a traceback, and writes nothing',
+    ({ name, meldung }) => {
+      const lauf = laeufe.get(name)!;
+      expect(lauf.status, lauf.stdout).toBe(1);
+      expect(lauf.stderr.trim()).toBe(`Import stopped: ${meldung}`);
       expect(lauf.dateien, 'files written').toEqual([]);
     },
   );

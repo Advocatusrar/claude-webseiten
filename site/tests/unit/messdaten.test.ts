@@ -20,7 +20,9 @@
 //   the range of the Newaner, the Silent Bushcraft set without cord and the rod without hole, zero); the usable share of
 //   every rod with a decorative bar (aria-hidden) whose widths follow one scale, the longest rod filling it, and none
 //   for a rod without both lengths; no volume anywhere on the pages (operator's decision of 11 December 2026: its basis
-//   is mixed, it stays in the product files only); the status box says these are measurements, not tests; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
+//   is mixed, it stays in the product files only); the boxes inside the sections of the tables are no landmarks of
+//   their own (div, not aside); the sentences on the dates of the data under the tables, with changed data too (one rod,
+//   a missing date, nothing to say); the status box says these are measurements, not tests; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
 //   no schema.org Product or Review for them, also beside a product with a test of its own; no internal provenance and
 //   no retailer value on the pages or in llms.txt.
 //
@@ -38,6 +40,7 @@ import { zahlSprache } from '../../src/lib/format';
 import { anteilNutzbar, bereich, datenstaende, messdaten, zahlOder } from '../../src/lib/messdaten';
 import type { Sprache } from '../../src/lib/sprache';
 import { absoluteUrl, url } from '../../src/lib/url';
+import Messdaten from '../../src/components/Messdaten.astro';
 import Vergleichstest from '../../src/pages/vergleichstest.astro';
 import Comparison from '../../src/pages/en/comparison.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
@@ -418,11 +421,13 @@ const FALL = {
     pfad: 'vergleichstest/',
     tabellen: { staebe: 'staebe', striker: 'striker', sets: 'sets' },
     ueberschriften: { staebe: 'Stäbe (12)', striker: 'Striker (11)', sets: 'Sets (13)' },
+    // The caption is the name of the table, without the prefix "Tabelle:" of the Markdown convention.
     captions: {
-      staebe: 'Tabelle: Maße der Stäbe',
-      striker: 'Tabelle: Maße der Striker',
-      sets: 'Tabelle: Schnur und Maße der Sets',
+      staebe: 'Maße der Stäbe',
+      striker: 'Maße der Striker',
+      sets: 'Schnur und Maße der Sets',
     },
+    hinweisPuffer: 'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
     produkteH2: 'Produkte im Vergleich',
     box: 'Stand der Tests',
     status: [
@@ -444,10 +449,11 @@ const FALL = {
     tabellen: { staebe: 'rods', striker: 'strikers', sets: 'sets' },
     ueberschriften: { staebe: 'Rods (12)', striker: 'Strikers (11)', sets: 'Sets (13)' },
     captions: {
-      staebe: 'Table: Dimensions of the rods',
-      striker: 'Table: Dimensions of the strikers',
-      sets: 'Table: Cord and dimensions of the sets',
+      staebe: 'Dimensions of the rods',
+      striker: 'Dimensions of the strikers',
+      sets: 'Cord and dimensions of the sets',
     },
+    hinweisPuffer: 'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
     produkteH2: 'Products compared',
     box: 'Status of the tests',
     status: [
@@ -479,6 +485,8 @@ const INTERN = [
   /Legende, Datenstand/,
   /laut (?:Notiz|Rangliste)/,
   /Feuerstahl_Messungen/,
+  // The source of the cord notes was the operator's handwritten list: not named on the site.
+  /handschriftlich|handwritten/i,
 ];
 const HAENDLER = [/8[,.]6\s*mm/, /Händler nennt/, /\bretailer (?:states|gives|names|says)/i];
 
@@ -698,6 +706,15 @@ describe('product files with measurements', () => {
     const dateien = git.stdout.split('\0').filter(Boolean);
     expect(dateien.length, 'tracked files').toBeGreaterThan(100);
     expect(dateien.filter((d) => /\.(?:xlsx|xlsm|xls|ods)$/i.test(d) || /Feuerstahl_Messungen/i.test(d))).toEqual([]);
+  });
+
+  it('carry no date of the volume, and the schema keeps none: the volume is not shown, its date not used', () => {
+    expect(
+      DATEIEN.filter((d) => 'volumen' in (((roh(d).messungen as Record<string, unknown>)?.stand as object) ?? {})),
+    ).toEqual([]);
+    const r = SCHEMA.safeParse(mit(STAB, { stand: { laengen: '2026-11-21', volumen: '2026-11-13' } }));
+    expect(r.success).toBe(true);
+    expect(Object.keys((r.data as { messungen: { stand: object } }).messungen.stand)).toEqual(['laengen']);
   });
 
   it('keep the internal provenance to themselves: no page, component or library reads herkunft_intern', () => {
@@ -1089,6 +1106,27 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     ).toHaveLength(1);
   });
 
+  it('has no landmark inside a section: the hint on buffer and minimum cord is a plain box; nothing handwritten', async () => {
+    const html = await rendern(sprache);
+    // Every section of the page (the labelled ones are regions): no aside or complementary role inside.
+    const starts = [...html.matchAll(/<section\b[^>]*>/g)];
+    expect(starts.length, 'sections (control)').toBeGreaterThanOrEqual(5);
+    for (const m of starts) {
+      const abschnitt = element(html.slice(m.index), /<section\b[^>]*>/);
+      expect(abschnitt.match(/<aside\b|role="complementary"/), `${m[0]}: landmark inside`).toBeNull();
+    }
+    // The status box of the page stays an aside of its own, outside every section (control).
+    const asides = tags(html, 'aside');
+    expect(asides.map((a) => a['aria-label'])).toEqual([fall.box]);
+    // The hint box in the section of the sets: a div without label or role, with its sentence.
+    const sets = element(html, new RegExp(`<section\\b[^>]*aria-labelledby="${fall.tabellen.sets}"[^>]*>`));
+    const box = element(sets, /<div\b[^>]*class="box box-hinweis"[^>]*>/);
+    expect(attribute(box)).toEqual({ class: 'box box-hinweis' });
+    expect(text(box)).toContain(fall.hinweisPuffer);
+    // The source of the cord notes is not named (also checked with the internal provenance).
+    expect(text(html).match(/handschriftlich|handwritten/i)).toBeNull();
+  });
+
   it('calls the measurements measurements, never tests: status box, no "tested" wording, no Product or Review', async () => {
     const html = await rendern(sprache);
     const box = element(html, new RegExp(`<aside\\b[^>]*aria-label="${fall.box}"[^>]*>`));
@@ -1175,5 +1213,140 @@ describe('llms.txt with the measurements', () => {
     expect(zeile).toContain('Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft');
     expect(zeile).not.toMatch(/getestet|Testergebnis/);
     for (const muster of [...INTERN, ...HAENDLER]) expect(inhalt, `${muster}`).not.toMatch(muster);
+  });
+});
+
+describe('sentences on the dates of the data under the tables, with changed data', () => {
+  type Messungen = Record<string, unknown> & { stand: Record<string, unknown> };
+  /** The measurements of one product, or of every product of a category, to change them. */
+  const von = (liste: Produkt[], id: string) => liste.find((x) => x.id === id)!.data.messungen as Messungen;
+  const alle = (liste: Produkt[], kategorie: string) =>
+    liste.filter((x) => x.data.kategorie === kategorie && x.data.messungen).map((x) => x.data.messungen as Messungen);
+  const ohne = (m: Messungen, ...felder: string[]) => felder.forEach((f) => delete m[f]);
+  type Saetze = Record<Tabelle, string[]>;
+  const SZENARIEN: { fall: string; aendern: (liste: Produkt[]) => void; de: Saetze; en: Saetze }[] = [
+    {
+      fall: 'one rod diameter from a photo, no date of the diameters, two dates of the lengths, some striker holes from a photo, no date of the edges, no date of the cords',
+      aendern: (liste) => {
+        for (const id of ['stab-ember-rock-xxl', 'stab-newaner-xxl-ohne-holzgriff', 'stab-silent-bushcraft-xxxl'])
+          von(liste, id).durchmesser_herkunft = 'eigene-messung';
+        for (const m of alle(liste, 'feuerstahl')) delete m.stand.durchmesser;
+        von(liste, 'stab-bushmen-hardy-xl').stand.laengen = new Date('2026-11-22');
+        for (const m of alle(liste, 'striker')) delete m.stand.kanten;
+        von(liste, 'striker-sharpal-129n').loch_herkunft = 'eigene-messung';
+        for (const m of alle(liste, 'set')) delete m.stand.griffe;
+      },
+      de: {
+        staebe: [
+          'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026 und 22. November 2026. Durchmesser: eigene Messung, bei 1 Stab aus einem Foto vermessen. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
+        ],
+        striker: [
+          'Datenstand: Griffe und Paracordverlängerungen 22. November 2026. Einige Lochdurchmesser habe ich aus einem Foto vermessen.',
+        ],
+        sets: [],
+      },
+      en: {
+        staebe: [
+          'Data as of: lengths, handles and paracord extensions 21 November 2026 and 22 November 2026. Diameter: my own measurement, for 1 rod measured from a photo. I measured the hole diameters from a photo.',
+        ],
+        striker: [
+          'Data as of: handles and paracord extensions 22 November 2026. I measured some hole diameters from a photo.',
+        ],
+        sets: [],
+      },
+    },
+    {
+      fall: 'every rod diameter from a photo and nothing else to say on the rods; nothing at all on the strikers',
+      aendern: (liste) => {
+        for (const m of alle(liste, 'feuerstahl')) {
+          m.stand = {};
+          if (m.durchmesser_mm !== undefined) m.durchmesser_herkunft = 'foto';
+          ohne(m, 'loch_mm', 'loch_herkunft');
+        }
+        for (const m of alle(liste, 'striker')) {
+          m.stand = {};
+          ohne(m, 'loch_mm', 'loch_herkunft');
+        }
+      },
+      de: {
+        staebe: ['Durchmesser: aus einem Foto vermessen.'],
+        striker: [],
+        sets: ['Datenstand Schnur: 22. November 2026.'],
+      },
+      en: { staebe: ['Diameter: measured from a photo.'], striker: [], sets: ['Cord data as of: 22 November 2026.'] },
+    },
+    {
+      fall: 'nothing to say on the rods; on the strikers only the date of the edges and no hole from a photo',
+      aendern: (liste) => {
+        for (const m of alle(liste, 'feuerstahl')) {
+          m.stand = {};
+          ohne(m, 'durchmesser_mm', 'durchmesser_herkunft', 'loch_mm', 'loch_herkunft');
+        }
+        for (const m of alle(liste, 'striker')) {
+          delete m.stand.griffe;
+          if (m.loch_mm !== undefined) m.loch_herkunft = 'eigene-messung';
+        }
+      },
+      de: {
+        staebe: [],
+        striker: ['Datenstand: Kanten 29. September 2026.'],
+        sets: ['Datenstand Schnur: 22. November 2026.'],
+      },
+      en: {
+        staebe: [],
+        striker: ['Data as of: edges 29 September 2026.'],
+        sets: ['Cord data as of: 22 November 2026.'],
+      },
+    },
+    {
+      fall: 'no rod diameter from a photo, some rod holes from a photo',
+      aendern: (liste) => {
+        for (const m of alle(liste, 'feuerstahl'))
+          if (m.durchmesser_mm !== undefined) m.durchmesser_herkunft = 'eigene-messung';
+        von(liste, 'stab-bushmen-hardy-xl').loch_herkunft = 'eigene-messung';
+      },
+      de: {
+        staebe: [
+          'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026. Durchmesser: eigene Messung. Einige Lochdurchmesser habe ich aus einem Foto vermessen.',
+        ],
+        striker: [FALL.de.datenstand[1]],
+        sets: [FALL.de.datenstand[2]],
+      },
+      en: {
+        staebe: [
+          'Data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026. Diameter: my own measurement. I measured some hole diameters from a photo.',
+        ],
+        striker: [FALL.en.datenstand[1]],
+        sets: [FALL.en.datenstand[2]],
+      },
+    },
+  ];
+
+  describe.each(SPRACHEN)('%s', (sprache) => {
+    it.each(SZENARIEN)('$fall', async (szenario) => {
+      const liste = produkteAusDateien();
+      szenario.aendern(liste);
+      const html = await container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
+      // The sentences of each section, as written (no tags inside, entities decoded): no " ." or ";." left over.
+      const ist = Object.fromEntries(
+        TABELLEN.map((t) => {
+          const abschnitt = element(
+            html,
+            new RegExp(`<section\\b[^>]*aria-labelledby="${FALL[sprache].tabellen[t]}"[^>]*>`),
+          );
+          return [t, [...abschnitt.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => entitaeten(m[1]))];
+        }),
+      );
+      expect(ist).toEqual(szenario[sprache]);
+      for (const satz of Object.values(ist).flat())
+        expect(satz, 'left over punctuation or space').not.toMatch(/\s[.;,]|[;,:]\s*\.|\.\.|\s{2}|^\s|\s$|<|>/);
+    });
+  });
+});
+
+describe('test method texts', () => {
+  it('name no handwritten list either', () => {
+    for (const datei of ['../../src/texte/testmethodik.md', '../../src/texte/en/testmethodik.md'])
+      expect(readFileSync(new URL(datei, import.meta.url), 'utf8'), datei).not.toMatch(/handschriftlich|handwritten/i);
   });
 });
