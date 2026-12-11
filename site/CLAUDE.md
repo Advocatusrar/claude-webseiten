@@ -96,6 +96,13 @@ Abschnitt „Englische Fassung“.
   „MIT OR CC0-1.0“ (`type-fest`), 0BSD und FSL-1.1-Apache-2.0 (`sentry`) mit, Stand
   vom 2. Dezember 2026. FSL ist keine Open-Source-Lizenz; sie ist hier nur geduldet, weil das
   Werkzeug nur in der CI läuft und nichts davon ausgeliefert wird.
+- **Override für `css-what`:** `package.json` erzwingt unter `overrides` die Version 8.1.0,
+  weil `svgo` 4.1.0 (über Astro) noch `css-what` ^7 verlangt und 7.0.0 drei Sicherheitslücken
+  hat: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 und GHSA-9j36-46c5-8qff (Stand 11. Dezember
+  2026). Die Schnittstelle von 8.x ist gleich. Neu ist nur, dass das Paket nur noch als ESM
+  läuft und Node ab 20.19 verlangt. `svgo` läuft bei uns nur, wenn `svgoOptimizer` in
+  `astro.config` eingetragen ist, was heute nicht der Fall ist. Das Override entfernen, sobald
+  `svgo` selbst `css-what` ab 8.1 verlangt, und danach `npm audit` erneut prüfen.
 - Rechenlogik der Rechner nur in `src/lib/rechner.ts` ändern (wird von Server und
   Browser gemeinsam genutzt).
 
