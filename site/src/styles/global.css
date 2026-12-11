@@ -1720,8 +1720,12 @@ legend {
      the top of that line: at the height of the subheading (4.35 to 4.96em), above the intro (4.97em at the least).
      Only the deep sparks b57 to b72 go that low, and only right of the subheading text (see below). It
      reaches to the gutter at the right edge of the hero, at most 12.5em wide: so the arcs take all the free width,
-     up to far into the right half of the page, and nothing sticks out (no sideways scrolling). It is a size container,
-     so the sparks know its width (cqw), and it clips them.
+     up to far into the right half of the page, and nothing sticks out (no sideways scrolling). It clips the sparks.
+     The span in it (.hero-funken-feld) fills it and is the size container, so the sparks know its width (cqw). The
+     frame itself is no size container: WebKit (Safari, and every browser on iOS and iPadOS) resolves container units
+     and container queries below a container that is placed by anchor positioning against a size of 0, so 100cqw was 0
+     there and the sparks fell straight down from the start (seen in WebKitGTK 2.52.6). A container inside it that is
+     placed without anchor positioning gets its real size in WebKit as well.
    - The graphic in it is drawn at 1 px per unit (400 by 300 px, the size of its viewBox) and not clipped by itself, so a streak
      keeps its shape at every width. Each spark starts at the top of the last letter of the first part (0.04em left
      of its end, 0.27em below the top of the line) and follows the path of a spark slowed by air: x = bx / 100 * S(t)
@@ -1747,6 +1751,12 @@ legend {
      S(t), t, S'(t) and the size at that point). */
 .hero-funken-quelle {
   anchor-name: --hero-funken-quelle;
+}
+
+/* The span around the graphic is a box of its own only in the jet from 48rem (the size container of the sparks, see
+   above). Everywhere else it is transparent, and the graphic is placed by the frame or the hero as before. */
+.hero-funken-feld {
+  display: contents;
 }
 
 /* The 36 sparks added for the wide jet from 48rem (b37 to b72) exist for that layout only: everywhere else the picture
@@ -1803,13 +1813,21 @@ legend {
       top: calc(anchor(--hero-funken-quelle top) - 0.55em);
       height: 5.35em;
       max-width: 12.5em;
-      container-type: size;
       /* No spark is painted outside the frame (a streak just after the start would reach back over the first part). */
       overflow: clip;
       /* Its own layer with fixed bounds: otherwise Chromium puts the text painted after the flying sparks on layers
          of its own, and the edges of the buttons came out a shade different with the graphic shown or hidden. */
       will-change: transform;
       pointer-events: none;
+    }
+
+    /* The size container of the sparks: exactly the frame, but placed without anchor positioning, so WebKit resolves
+       100cqw and the query on 9.2em below against its real width (see the comment above .hero-funken-quelle). */
+    .hero .hero-inhalt .hero-titel .hero-funken-feld {
+      display: block;
+      position: absolute;
+      inset: 0;
+      container-type: size;
     }
 
     .hero .hero-inhalt .hero-titel .hero-funken {
@@ -1827,7 +1845,7 @@ legend {
       overflow: visible;
       opacity: 0.8;
       /* Width of the way to the right: the frame less the start (0.26em and --vorlauf into it) and 0.3em kept free at
-         its end. */
+         its end. 100cqw is the width of .hero-funken-feld, which is that of the frame. */
       --ex: calc((100cqw - 0.56em - var(--vorlauf)) / 100);
     }
 
