@@ -104,6 +104,13 @@ const jsonLd = [
           Ich teste Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
           und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt.
         </p>
+        {sets.length > 0 && (
+          <p class="kopf-sprung">
+            <a class="knopf knopf-zweit" href="#sets">
+              Zu den {sets.length} gemessenen Sets
+            </a>
+          </p>
+        )}
       </div>
       <Foto
         bild={holzTipi}

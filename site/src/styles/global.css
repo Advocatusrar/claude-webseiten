@@ -3576,6 +3576,11 @@ legend {
   filter: none;
 }
 
+/* The jump link under the lead of the comparison page (to the table of the measured sets): the secondary button. */
+.kopf-sprung {
+  margin: var(--space-3) 0 0;
+}
+
 /* Proof strip right below the hero: counts and date of the own measurements (src/lib/messdaten.ts, nachweis()).
    Small screens: heading, the three numbers in one row, then the note. From 40rem the numbers stand beside heading and
    note. The numbers are mono type like .zahl, larger; the list is a dl, so a screen reader hears "Stäbe 12". */

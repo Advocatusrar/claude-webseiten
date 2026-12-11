@@ -111,6 +111,13 @@ const jsonLd = [
           I test ferro rods, strikers and tethers myself and independently. There is no advertising and there are no
           affiliate links on this page. Manufacturer specifications and my own measurements are kept separate.
         </p>
+        {sets.length > 0 && (
+          <p class="kopf-sprung">
+            <a class="knopf knopf-zweit" href="#sets">
+              To the {sets.length} measured sets
+            </a>
+          </p>
+        )}
       </div>
       <Foto
         bild={holzTipi}
