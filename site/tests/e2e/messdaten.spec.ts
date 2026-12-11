@@ -12,7 +12,10 @@
 // - On a small screen (mobil-hell, 360 px, default font size) the three tables of each comparison page are stacked:
 //   header row hidden, every body cell a block that shows its column name in front of the value (data-label, through
 //   ::before in global.css), so the mark "berechnet" / "calculated" of a calculated column stays visible without the
-//   header row; no table scrolls sideways. At twice the size (tabellen-schriftgroesse.spec.ts), page overflow and
+//   header row; no table scrolls sideways. The decorative bar of the usable share (only in the table of rods, one per
+//   rod) is drawn: visible, inside its cell, the overall length of the longest rod across the whole bar, the usable part
+//   in another colour on top and never longer than the overall length; its widths on the scale are checked from the
+//   source in the unit test. At twice the size (tabellen-schriftgroesse.spec.ts), page overflow and
 //   focusable scroll areas at 320 and 360 px (schriftgroesse-alle-seiten.spec.ts) and axe (seiten.spec.ts) these
 //   tables are checked with all others. One page load per page, everything measured in one call.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -97,7 +100,7 @@ const SEITEN = [
 
 test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_HELL }, () => {
   for (const seite of SEITEN) {
-    test(`/${seite.pfad}: stacked, every cell with its column name, the calculated ones marked, none scrolling sideways`, async ({
+    test(`/${seite.pfad}: stacked, every cell with its column name, the calculated ones marked, none scrolling sideways, the bars drawn`, async ({
       page,
     }) => {
       const antwort = await page.goto(seite.pfad);
@@ -111,7 +114,26 @@ test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_H
             const kopf = bereich.querySelector('thead')!.getBoundingClientRect();
             const zellen = [...bereich.querySelectorAll<HTMLElement>('tbody th, tbody td')];
             const tds = [...bereich.querySelectorAll<HTMLElement>('tbody td')];
+            // The bars of the usable share: box of the svg, of its two rects and of its cell; the fills.
+            const balken = [...bereich.querySelectorAll<SVGSVGElement>('tbody svg')].map((svg) => {
+              const b = svg.getBoundingClientRect();
+              const rects = [...svg.querySelectorAll('rect')];
+              const [g, n] = rects.map((x) => x.getBoundingClientRect());
+              const zelle = svg.closest('td')!.getBoundingClientRect();
+              return {
+                zeile: svg.closest('tr')!.id,
+                klasse: svg.getAttribute('class'),
+                sichtbar: getComputedStyle(svg).visibility === 'visible' && b.width > 0 && b.height > 0,
+                breite: b.width,
+                gesamt: g ? g.width : -1,
+                nutzbar: n ? n.width : -1,
+                linksBuendig: !!g && !!n && Math.abs(g.left - b.left) <= 0.5 && Math.abs(n.left - b.left) <= 0.5,
+                inZelle: b.left >= zelle.left - 0.5 && b.right <= zelle.right + 0.5,
+                fuellungen: rects.map((x) => getComputedStyle(x).fill),
+              };
+            });
             return {
+              balken,
               id,
               gefunden: true,
               zeilen: bereich.querySelectorAll('tbody tr').length,
@@ -144,6 +166,31 @@ test.describe('Tables of the measurements on a small screen', { tag: NUR_MOBIL_H
         const berechnet = x.vorsaetze.filter((v) => v.label.includes(seite.berechnet));
         expect(berechnet.length, `${x.id}: cells marked ${seite.berechnet}`).toBeGreaterThan(0);
       }
+
+      // The bars: only in the table of rods, one per rod.
+      const [staebe, ...andere] = t.tabellen;
+      for (const x of andere) expect('balken' in x ? x.balken : [], `${x.id}: bars`).toEqual([]);
+      const balken = 'balken' in staebe ? staebe.balken! : [];
+      expect(balken.length, 'bars in the table of rods').toBe(12);
+      expect(
+        balken.filter((b) => b.klasse !== 'balken' || !b.sichtbar || !b.inZelle || !b.linksBuendig),
+        'bars not shown, not in their cell or not starting at its left',
+      ).toEqual([]);
+      expect(
+        balken.filter((b) => b.nutzbar > b.gesamt + 0.5 || b.gesamt > b.breite + 0.5),
+        'usable part longer than the rod, or the rod longer than the bar',
+      ).toEqual([]);
+      const laengster = balken.find((b) => b.zeile === 'stab-silent-bushcraft-xxxl')!;
+      expect(laengster.gesamt, 'the longest rod across the whole bar').toBeCloseTo(laengster.breite, 0);
+      expect(
+        balken.filter(
+          (b) =>
+            b.fuellungen.length !== 2 ||
+            b.fuellungen[0] === b.fuellungen[1] ||
+            /none|rgba\(0, 0, 0, 0\)/.test(b.fuellungen[1]),
+        ),
+        'usable part without its own colour',
+      ).toEqual([]);
     });
   }
 });

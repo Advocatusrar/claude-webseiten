@@ -6,7 +6,11 @@
 // small synthetic workbooks built here: one valid workbook (a rod, a striker and their set, the values of the Ember Rock
 // XXL with floating point leftovers) as the control, the same workbook with a sheet or a column of personal data added,
 // and the same workbook with a harmless column added, which must import exactly like the control. A column added after
-// the expected ones matters most: the script compares only the expected columns and would ignore the rest.
+// the expected ones matters most: the script compares only the expected columns and would ignore the rest. The expected
+// files are the committed ones in src/content/produkte. A second valid workbook adds the rods Ödland XXL 20 cm and Silent
+// Bushcraft XXXL, whose notes in the file end with a sentence on the volume basis: the note keeps the rest, the sentence
+// goes to herkunft_intern (the volume is not shown, its basis is mixed); the photo named as the source of their lengths
+// stays internal with the operator's confirmation that the lengths were measured.
 //
 // The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the workbooks are real .xlsx
 // files and the script runs as the operator runs it (python3 -I tools/messdaten-import.py <xlsx> --out <dir>). Where it
@@ -175,6 +179,12 @@ const GUELTIG: Mappe = {
   ],
 };
 
+const V_GESAMT = 'Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.';
+const V_NUTZBAR = 'Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.';
+/** Added to a photo named as the source of the lengths (operator's confirmation of 11 December 2026). */
+const BESTAETIGT =
+  '(Spalte Quelle Längen; vom Betreiber am 11.12.2026 bestätigt: Längen wie bei den anderen Stäben gemessen, nicht aus dem Foto)';
+
 /** What the script writes for the valid workbook (the values of src/content/produkte/*-ember-rock-xxl.json). */
 const ERWARTET = {
   'set-ember-rock-xxl.json': {
@@ -214,10 +224,10 @@ const ERWARTET = {
       loch_mm: 3.94,
       loch_herkunft: 'foto',
       volumen_cm3: 19.66,
-      notiz: 'Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.',
-      notiz_en: 'Volume calculated from the measured overall length and the measured diameter.',
+      // Its note in the file was only the sentence on the volume basis: no note left.
       herkunft_intern: {
-        laengen: 'Foto IMG_0824',
+        laengen: `Foto IMG_0824 ${BESTAETIGT}`,
+        volumen: V_GESAMT,
         durchmesser: 'eigene Messung, Foto IMG_0824',
         loch: 'Foto IMG_0824 (Legende, Datenstand)',
       },
@@ -255,6 +265,109 @@ function mitSpalte(blatt: string, spalte: string): Mappe {
   if (neu[blatt][1]) neu[blatt][1].push(42);
   return neu;
 }
+
+/** The valid workbook with two more rods whose notes end with a sentence on the volume basis. */
+const ZWEI_STAEBE: Mappe = structuredClone(GUELTIG);
+ZWEI_STAEBE['Stäbe'].push(
+  [
+    'Ödland XXL 20 cm',
+    'blanker Stab',
+    20.3,
+    11,
+    9,
+    3,
+    3,
+    12,
+    12,
+    0.3,
+    12.71,
+    4.07,
+    25.76,
+    'Foto IMG_0824',
+    'eigene Messung, Foto IMG_0824',
+    `Rundungsrest 0,3 cm. ${V_GESAMT}`,
+  ],
+  [
+    'Silent Bushcraft XXXL',
+    'Buchenholzgriff',
+    23.3,
+    11.7,
+    11.5,
+    0,
+    0,
+    11.5,
+    11.5,
+    0.1,
+    12.9,
+    null,
+    15.29,
+    'Foto IMG_0824',
+    'eigene Messung, Foto IMG_0824',
+    `Kein Schnurloch. Rundungsrest 0,1 cm. ${V_NUTZBAR}`,
+  ],
+);
+/** What the script writes for the two rods (the values of src/content/produkte/stab-oedland-… and stab-silent-…). */
+const ERWARTET_ZWEI = {
+  'stab-oedland-xxl-20-cm.json': {
+    name: 'Ödland XXL 20 cm',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { laengen: '2026-11-21' },
+      bauart: 'blanker-stab',
+      gesamtlaenge_cm: 20.3,
+      nutzbare_stablaenge_cm: 11,
+      nutzbare_grifflaenge_cm: 9,
+      paracord_min_cm: 3,
+      paracord_max_cm: 3,
+      griffstrecke_min_cm: 12,
+      griffstrecke_max_cm: 12,
+      rundungsrest_cm: 0.3,
+      durchmesser_mm: 12.71,
+      durchmesser_herkunft: 'foto',
+      loch_mm: 4.07,
+      loch_herkunft: 'foto',
+      volumen_cm3: 25.76,
+      notiz: 'Rundungsrest 0,3 cm.',
+      notiz_en: 'Rounding difference 0.3 cm.',
+      herkunft_intern: {
+        laengen: `Foto IMG_0824 ${BESTAETIGT}`,
+        volumen: V_GESAMT,
+        durchmesser: 'eigene Messung, Foto IMG_0824',
+        loch: 'Foto IMG_0824 (Legende, Datenstand)',
+      },
+    },
+  },
+  'stab-silent-bushcraft-xxxl.json': {
+    name: 'Silent Bushcraft XXXL',
+    kategorie: 'feuerstahl',
+    herstellerangaben: {},
+    messungen: {
+      tester: 'Funken & Stahl',
+      stand: { laengen: '2026-11-21' },
+      bauart: 'buchenholzgriff',
+      gesamtlaenge_cm: 23.3,
+      nutzbare_stablaenge_cm: 11.7,
+      nutzbare_grifflaenge_cm: 11.5,
+      paracord_min_cm: 0,
+      paracord_max_cm: 0,
+      griffstrecke_min_cm: 11.5,
+      griffstrecke_max_cm: 11.5,
+      rundungsrest_cm: 0.1,
+      durchmesser_mm: 12.9,
+      durchmesser_herkunft: 'foto',
+      volumen_cm3: 15.29,
+      notiz: 'Kein Schnurloch. Rundungsrest 0,1 cm.',
+      notiz_en: 'No cord hole. Rounding difference 0.1 cm.',
+      herkunft_intern: {
+        laengen: `Foto IMG_0824 ${BESTAETIGT}`,
+        volumen: V_NUTZBAR,
+        durchmesser: 'eigene Messung, Foto IMG_0824',
+      },
+    },
+  },
+};
 
 /** Workbooks with personal data and the start of the script's message for each. */
 const PERSONEN: { fall: string; mappe: Mappe; meldung: string }[] = [
@@ -329,6 +442,7 @@ beforeAll(async () => {
   ordner = mkdtempSync(join(tmpdir(), 'messdaten-import-'));
   const faelle: [string, Mappe][] = [
     ['gueltig', GUELTIG],
+    ['zwei', ZWEI_STAEBE],
     ...PERSONEN.map((p, i): [string, Mappe] => [`p${i}`, p.mappe]),
     ...HARMLOS.map((h, i): [string, Mappe] => [`h${i}`, h.mappe]),
   ];
@@ -360,15 +474,20 @@ afterAll(() => {
   if (ordner) rmSync(ordner, { recursive: true, force: true });
 });
 
-/** Checks a run that must have imported the valid workbook: exit 0, exactly the expected files, accepted by the schema. */
-function wieErwartet(lauf: Lauf) {
+const PRODUKTE = new URL('../../src/content/produkte/', import.meta.url);
+
+/**
+ * Checks a run that must have imported a valid workbook: exit 0, the counts, exactly the expected files, accepted by the
+ * schema.
+ */
+function wieErwartet(lauf: Lauf, erwartet: Record<string, unknown> = ERWARTET, anzahl = '1 rods, 1 strikers, 1 sets') {
   expect(lauf.status, lauf.stderr).toBe(0);
-  expect(lauf.stdout).toContain('1 rods, 1 strikers, 1 sets');
-  expect(lauf.dateien).toEqual(Object.keys(ERWARTET));
+  expect(lauf.stdout).toContain(anzahl);
+  expect(lauf.dateien).toEqual(Object.keys(erwartet).sort());
   const schema = collections.produkte.schema as unknown as { safeParse: (x: unknown) => { success: boolean } };
   for (const datei of lauf.dateien) {
     const inhalt = JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
-    expect(inhalt, datei).toEqual(ERWARTET[datei as keyof typeof ERWARTET]);
+    expect(inhalt, datei).toEqual(erwartet[datei]);
     expect(schema.safeParse(inhalt).success, `${datei}: schema`).toBe(true);
   }
 }
@@ -376,6 +495,23 @@ function wieErwartet(lauf: Lauf) {
 describe(`tools/messdaten-import.py (${ECHT ? 'real .xlsx files read with openpyxl' : 'openpyxl replaced by a stand-in'})`, () => {
   it('imports the valid workbook: one file per product, floating point leftovers rounded, accepted by the schema', () => {
     wieErwartet(laeufe.get('gueltig')!);
+  });
+
+  it('expects what src/content/produkte holds: the committed files are the output of the script', () => {
+    for (const [datei, inhalt] of Object.entries({ ...ERWARTET, ...ERWARTET_ZWEI }))
+      expect(JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8')), datei).toEqual(inhalt);
+  });
+
+  it('keeps a note without its sentence on the volume basis, which goes to herkunft_intern with the length source', () => {
+    const lauf = laeufe.get('zwei')!;
+    wieErwartet(lauf, { ...ERWARTET, ...ERWARTET_ZWEI }, '3 rods, 1 strikers, 1 sets');
+    // Spelled out beside the whole files: no note keeps a word of the volume, the basis of each stays internal.
+    for (const datei of [...Object.keys(ERWARTET_ZWEI), 'stab-ember-rock-xxl.json']) {
+      const m = JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8')).messungen;
+      expect([m.notiz ?? '', m.notiz_en ?? ''].join(' '), `${datei}: note`).not.toMatch(/Volum|cm³/i);
+      expect(m.herkunft_intern.volumen, `${datei}: volume basis`).toMatch(/^Volumen aus /);
+      expect(m.herkunft_intern.laengen, `${datei}: length source`).toContain('vom Betreiber am 11.12.2026 bestätigt');
+    }
   });
 
   it.each(HARMLOS.map((h, i) => ({ ...h, name: `h${i}` })))(

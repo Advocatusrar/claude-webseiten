@@ -10,14 +10,17 @@
 // - messdaten() (src/lib/messdaten.ts): a set whose rod or striker does not exist, is of the other kind or has no
 //   measurements stops the build (the schema's reference() only logs an unknown id in Astro 7); on the English page a
 //   note needs its translation and the other way round. The number helpers: decimal comma or point, real minus sign,
-//   ranges "6 bis 7" / "6 to 7", "keine Angabe" / "no data" for an empty value, zero is a value.
+//   ranges "6 bis 7" / "6 to 7", "keine Angabe" / "no data" for an empty value, zero is a value. anteilNutzbar(): the
+//   usable share of a rod (usable rod length / overall length) in whole percent, an exact half up.
 // - Both comparison pages, rendered from the real product files (Astro container): the three tables with 12, 11 and 13
 //   rows, caption, scope on every header cell, a focusable scroll region named by its caption, a data-label on every
 //   cell (the stacked layout of small screens shows it); the calculated columns marked "berechnet" / "calculated"
 //   (buffer and minimum cord also "nicht in der Praxis geprüft" / "not yet checked in practice"), no other column; a
 //   fixed checklist of values from the spec and the product files, edge cases included (negative values with U+2212,
-//   the range of the Newaner, the Silent Bushcraft set without cord and the rod without hole, zero); the status box says
-//   these are measurements, not tests; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
+//   the range of the Newaner, the Silent Bushcraft set without cord and the rod without hole, zero); the usable share of
+//   every rod with a decorative bar (aria-hidden) whose widths follow one scale, the longest rod filling it, and none
+//   for a rod without both lengths; no volume anywhere on the pages (operator's decision of 11 December 2026: its basis
+//   is mixed, it stays in the product files only); the status box says these are measurements, not tests; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
 //   no schema.org Product or Review for them, also beside a product with a test of its own; no internal provenance and
 //   no retailer value on the pages or in llms.txt.
 //
@@ -32,7 +35,7 @@ import type { CollectionEntry } from 'astro:content';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { collections } from '../../src/content.config';
 import { zahlSprache } from '../../src/lib/format';
-import { bereich, datenstaende, messdaten, zahlOder } from '../../src/lib/messdaten';
+import { anteilNutzbar, bereich, datenstaende, messdaten, zahlOder } from '../../src/lib/messdaten';
 import type { Sprache } from '../../src/lib/sprache';
 import { absoluteUrl, url } from '../../src/lib/url';
 import Vergleichstest from '../../src/pages/vergleichstest.astro';
@@ -154,6 +157,7 @@ const SPALTEN: Record<Tabelle, Spalte[]> = {
     { key: 'bauart', de: 'Bauart', en: 'Design' },
     { key: 'gesamt', de: 'Gesamtlänge (cm)', en: 'Overall length (cm)' },
     { key: 'stablaenge', de: 'Nutzbare Stablänge (cm)', en: 'Usable rod length (cm)' },
+    { key: 'anteil', de: 'Anteil nutzbar (%)', en: 'Usable share (%)', mark: B },
     { key: 'grifflaenge', de: 'Nutzbare Grifflänge (cm)', en: 'Usable handle length (cm)' },
     { key: 'paracord', de: 'Paracordverlängerung (cm)', en: 'Paracord extension (cm)' },
     { key: 'griffstrecke', de: 'Griffstrecke (cm)', en: 'Handle length with extension (cm)', mark: B },
@@ -161,7 +165,6 @@ const SPALTEN: Record<Tabelle, Spalte[]> = {
     { key: 'durchmesser', de: 'Durchmesser (mm)', en: 'Diameter (mm)' },
     { key: 'herkunft', de: 'Herkunft Durchmesser', en: 'Origin of diameter' },
     { key: 'loch', de: 'Loch am Stab (mm)', en: 'Hole in the rod (mm)' },
-    { key: 'volumen', de: 'Volumen (cm³)', en: 'Volume (cm³)', mark: B },
     { key: 'hinweis', de: 'Hinweis', en: 'Note' },
   ],
   striker: [
@@ -209,6 +212,7 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       bauart: p('blanker Stab', 'bare rod'),
       gesamt: p('12,7', '12.7'),
       stablaenge: p('7,7', '7.7'),
+      anteil: p('61'),
       grifflaenge: p('5'),
       paracord: p('6 bis 7', '6 to 7'),
       griffstrecke: p('11 bis 12', '11 to 12'),
@@ -216,13 +220,15 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       durchmesser: p('12,53', '12.53'),
       herkunft: FOTO,
       loch: p('3,84', '3.84'),
-      volumen: p('15,66', '15.66'),
+      // The sentence on the volume basis moved to herkunft_intern (the volume is not shown).
+      hinweis: p('Paracordverlängerung als Bereich 6 bis 7 cm.', 'Paracord extension as a range of 6 to 7 cm.'),
     },
     'stab-silent-bushcraft-xxxl': {
       name: p('Silent Bushcraft XXXL'),
       bauart: p('Buchenholzgriff', 'beechwood handle'),
       gesamt: p('23,3', '23.3'),
       stablaenge: p('11,7', '11.7'),
+      anteil: p('50'),
       grifflaenge: p('11,5', '11.5'),
       paracord: p('0'),
       griffstrecke: p('11,5', '11.5'),
@@ -230,22 +236,19 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       durchmesser: p('12,9', '12.9'),
       herkunft: FOTO,
       loch: LEER,
-      volumen: p('15,29', '15.29'),
-      hinweis: p(
-        'Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.',
-        'No cord hole. Rounding difference 0.1 cm. Volume calculated from the usable rod length and the measured diameter.',
-      ),
+      hinweis: p('Kein Schnurloch. Rundungsrest 0,1 cm.', 'No cord hole. Rounding difference 0.1 cm.'),
     },
     'stab-wildo-fire-flash-pro-large': {
       name: p('Wildo Fire-Flash Pro Large'),
       bauart: p('separater Griff', 'separate handle'),
       gesamt: p('11'),
+      stablaenge: p('6,2', '6.2'),
+      anteil: p('56'),
       paracord: p('6,5', '6.5'),
       griffstrecke: p('11,3', '11.3'),
       durchmesser: p('9,25', '9.25'),
       herkunft: p('eigene Messung', 'my own measurement'),
       loch: p('3,08', '3.08'),
-      volumen: p('4,17', '4.17'),
       // The retailer's "8,6 mm" of the file is dropped (spec, "Nicht in diesem Schritt").
       hinweis: p('kein Hinweis', 'none'),
     },
@@ -253,21 +256,37 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       bauart: p('ganzer Metallstab', 'all-metal rod'),
       gesamt: p('10'),
       stablaenge: p('6'),
+      anteil: p('60'),
       grifflaenge: p('4'),
       rest: p('0'),
       durchmesser: p('9,92', '9.92'),
       herkunft: p('eigene Messung', 'my own measurement'),
       loch: p('4,37', '4.37'),
-      volumen: p('7,73', '7.73'),
     },
     'stab-oedland-xxl-20-cm': {
       name: p('Ödland XXL 20 cm'),
+      gesamt: p('20,3', '20.3'),
+      stablaenge: p('11'),
+      anteil: p('54'),
       rest: p('0,3', '0.3'),
       durchmesser: p('12,71', '12.71'),
       herkunft: FOTO,
-      volumen: p('25,76', '25.76'),
+      hinweis: p('Rundungsrest 0,3 cm.', 'Rounding difference 0.3 cm.'),
     },
-    'stab-outdoor-ninja-the-legend-xxxl': { durchmesser: p('18,84', '18.84'), volumen: p('27,88', '27.88') },
+    'stab-outdoor-ninja-the-legend-xxxl': { durchmesser: p('18,84', '18.84'), anteil: p('53') },
+    'stab-exotac-polystriker-xl': { gesamt: p('13,5', '13.5'), stablaenge: p('5'), anteil: p('37') },
+    // Only a sentence on the volume basis stood in its note: no note left.
+    'stab-ember-rock-xxl': { anteil: p('58'), hinweis: p('kein Hinweis', 'none') },
+    'stab-ours-furtif-xl': {
+      anteil: p('58'),
+      hinweis: p(
+        'Loch am Originalstriker 6,01 mm. Ich nutze den Stab mit dem Wildo-Striker.',
+        'Hole in the original striker 6.01 mm. I use the rod with the Wildo striker.',
+      ),
+    },
+    'stab-forest-fundamentals-beast-8-zoll': { anteil: p('58') },
+    'stab-lebe-die-wildnis-xxl': { anteil: p('59') },
+    'stab-light-my-fire-army': { anteil: p('59') },
   },
   striker: {
     'striker-exotac-polystriker-xl': {
@@ -414,7 +433,7 @@ const FALL = {
     getestet: /getestet|Testergebnis/i,
     zahl: /^(?:−?\d+(?:,\d+)?(?: bis −?\d+(?:,\d+)?)?|keine Angabe)$/,
     datenstand: [
-      'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026; Volumen 13. November 2026 bei 8 Stäben, bei 4 Stäben neu berechnet, ohne Datum. Durchmesser: eigene Messung, bei 4 Stäben aus einem Foto vermessen. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
+      'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026. Durchmesser: eigene Messung, bei 4 Stäben aus einem Foto vermessen. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
       'Datenstand: Griffe und Paracordverlängerungen 22. November 2026; Kanten 29. September 2026. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
       'Datenstand Schnur: 22. November 2026.',
     ],
@@ -439,7 +458,7 @@ const FALL = {
     getestet: /\btested\b|\btest results?\b/i,
     zahl: /^(?:−?\d+(?:\.\d+)?(?: to −?\d+(?:\.\d+)?)?|no data)$/,
     datenstand: [
-      'Data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026; volume 13 November 2026 for 8 rods, recalculated for 4 rods, without a date. Diameter: my own measurement, for 4 rods measured from a photo. I measured the hole diameters from a photo.',
+      'Data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026. Diameter: my own measurement, for 4 rods measured from a photo. I measured the hole diameters from a photo.',
       'Data as of: handles and paracord extensions 22 November 2026; edges 29 September 2026. I measured the hole diameters from a photo.',
       'Cord data as of: 22 November 2026.',
     ],
@@ -539,6 +558,23 @@ const rendern = (sprache: Sprache) =>
 
 /** The part with the three tables (Messdaten.astro). */
 const messteil = (html: string) => element(html, /<div\b[^>]*class="messdaten"[^>]*>/);
+
+/** Column of the usable share in the table of rods. */
+const ANTEIL = SPALTEN.staebe.findIndex((s) => s.key === 'anteil');
+/** Overall and usable rod length of each rod, from the product files. */
+const STABLAENGEN = Object.fromEntries(
+  IDS.staebe.map((id) => {
+    const m = roh(`${id}.json`).messungen as Record<string, number>;
+    return [id, { gesamt: m.gesamtlaenge_cm, nutzbar: m.nutzbare_stablaenge_cm }];
+  }),
+);
+/** The bar of a cell of the usable share: the svg and its two rects (overall length, usable part). */
+const balken = (zelle: Zelle) => ({ svg: tags(zelle.html, 'svg'), rects: tags(zelle.html, 'rect') });
+/** A word or unit of a volume: column, label, definition or date of the data. */
+const VOLUMEN = /Volumen|\bvolumes?\b|cm³/i;
+/** anteilNutzbar() with plain arguments. */
+const anteil = (nutzbar?: number, gesamt?: number) =>
+  anteilNutzbar({ nutzbare_stablaenge_cm: nutzbar, gesamtlaenge_cm: gesamt });
 
 // --- Synthetic products for the schema and messdaten() ---------------------------------------------------------------
 
@@ -798,6 +834,34 @@ describe('messdaten() and its number helpers', () => {
     expect(bereich(-1.5, 2, 'de', 'leer')).toBe('−1,5 bis 2');
   });
 
+  it('gives the usable share in whole percent; nothing without both lengths or with an overall length of zero', () => {
+    // Rods of the checklist: 37.04, 54.19, 60, 60.63, 52.63 and 50.21 per cent.
+    expect([
+      anteil(5, 13.5),
+      anteil(11, 20.3),
+      anteil(6, 10),
+      anteil(7.7, 12.7),
+      anteil(10, 19),
+      anteil(11.7, 23.3),
+    ]).toEqual([37, 54, 60, 61, 53, 50]);
+    // An exact half up, just below a half down; zero and the whole rod are values.
+    expect([anteil(1, 8), anteil(3, 8), anteil(1, 200), anteil(0.1, 40), anteil(0, 12), anteil(12, 12)]).toEqual([
+      13, 38, 1, 0, 0, 100,
+    ]);
+    expect([anteil(undefined, 12), anteil(5, undefined), anteil(undefined, undefined), anteil(5, 0)]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('rounds an exact half up also where floating point lands just below it (lengths in steps of 0.1 cm)', () => {
+    // 2.3 of 4 cm are exactly 57.5 %, but 100 * 2.3 / 4 is 57.49999999999999 in floating point; the same for 11 of
+    // 17.6 cm (62.5 %) and 8.7 of 12 cm (72.5 %). Like 1 of 8 cm (12.5 %, 13 above) they round up.
+    expect([anteil(2.3, 4), anteil(11, 17.6), anteil(8.7, 12)]).toEqual([58, 63, 73]);
+  });
+
   it('collects each date of a kind of data once, oldest first', () => {
     const zeilen = [
       { id: 'a', name: 'a', m: { stand: { griffe: new Date('2026-11-22') } } },
@@ -871,9 +935,9 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     // The seven calculated values of the spec, two of them not checked in practice.
     const markiert = TABELLEN.flatMap((t) => SPALTEN[t].filter((s) => s.mark).map((s) => [s.key, s.mark === BU]));
     expect(markiert).toEqual([
+      ['anteil', false],
       ['griffstrecke', false],
       ['rest', false],
-      ['volumen', false],
       ['gesamt', false],
       ['frei', false],
       ['puffer', true],
@@ -927,6 +991,104 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(klein).toEqual([...fall.datenstand]);
   });
 
+  it('shows the usable share of every rod with a decorative bar on one scale: the longest rod fills it', async () => {
+    const teil = messteil(await rendern(sprache));
+    const tab = tabelle(teil, fall.tabellen.staebe);
+    // Control: the checklist has the share of every rod; the longest rod is the Silent Bushcraft XXXL.
+    expect(
+      Object.entries(PRUEFLISTE.staebe)
+        .filter(([, w]) => 'anteil' in w)
+        .map(([id]) => id)
+        .sort(),
+    ).toEqual([...IDS.staebe]);
+    const laengster = Math.max(...Object.values(STABLAENGEN).map((l) => l.gesamt));
+    expect(laengster).toBe(23.3);
+    const voll: string[] = [];
+    for (const r of tab.rumpf) {
+      const zelle = r.zellen[ANTEIL];
+      const { gesamt, nutzbar } = STABLAENGEN[r.attr.id];
+      const { svg, rects } = balken(zelle);
+      expect(svg, `${r.attr.id}: one bar`).toHaveLength(1);
+      // Decorative: hidden from assistive technology, not focusable, no role, no text of its own; the number is the text.
+      expect(svg[0], `${r.attr.id}: bar`).toMatchObject({
+        class: 'balken',
+        'aria-hidden': 'true',
+        focusable: 'false',
+        viewbox: '0 0 100 8',
+        preserveaspectratio: 'none',
+      });
+      expect(svg[0].role, `${r.attr.id}: role`).toBeUndefined();
+      expect(zelle.html, `${r.attr.id}: text in the bar`).not.toMatch(/<(?:title|desc|text|foreignObject)\b/i);
+      expect(zelle.text, `${r.attr.id}: share`).toMatch(/^\d+$/);
+      expect(
+        rects.map((x) => [x.class, x.x, x.y, x.height]),
+        `${r.attr.id}: overall length, then the usable part on top`,
+      ).toEqual([
+        ['balken-gesamt', '0', '0', '8'],
+        ['balken-nutzbar', '0', '0', '8'],
+      ]);
+      const [breiteGesamt, breiteNutzbar] = rects.map((x) => Number(x.width));
+      expect(breiteGesamt, `${r.attr.id}: overall length on the common scale`).toBeCloseTo(
+        (100 * gesamt) / laengster,
+        6,
+      );
+      expect(breiteNutzbar, `${r.attr.id}: usable part on the common scale`).toBeCloseTo(
+        (100 * nutzbar) / laengster,
+        6,
+      );
+      // The filled part of the bar shows the number of the cell.
+      expect(Math.round((100 * breiteNutzbar) / breiteGesamt), `${r.attr.id}: bar and number`).toBe(Number(zelle.text));
+      if (breiteGesamt === 100) voll.push(r.attr.id);
+    }
+    expect(voll, 'rods filling the bar').toEqual(['stab-silent-bushcraft-xxxl']);
+    // No bar outside the column of the share.
+    for (const t of TABELLEN)
+      expect(
+        tabelle(teil, fall.tabellen[t]).rumpf.flatMap((r) =>
+          r.zellen.filter((z, i) => !(t === 'staebe' && i === ANTEIL) && /<svg\b/.test(z.html)).map(() => r.attr.id),
+        ),
+        `${t}: bars in other columns`,
+      ).toEqual([]);
+  });
+
+  it('a rod without usable or overall length: no share and no bar; the scale follows the longest rod', async () => {
+    const produkte = produkteAusDateien();
+    const m = (id: string) => produkte.find((x) => x.id === id)!.data.messungen as Record<string, unknown>;
+    delete m('stab-wildo-fire-flash-pro-large').nutzbare_stablaenge_cm;
+    delete m('stab-exotac-polystriker-xl').gesamtlaenge_cm;
+    m('stab-ours-furtif-xl').gesamtlaenge_cm = 46.6; // twice the Silent Bushcraft XXXL: now the longest
+    stand.produkte = produkte;
+    const tab = tabelle(messteil(await rendern(sprache)), fall.tabellen.staebe);
+    const zelle = (id: string) => tab.rumpf.find((r) => r.attr.id === id)!.zellen[ANTEIL];
+    for (const id of ['stab-wildo-fire-flash-pro-large', 'stab-exotac-polystriker-xl']) {
+      expect(zelle(id).text, `${id}: share`).toBe(LEER[sprache]);
+      expect(balken(zelle(id)).svg, `${id}: bar`).toEqual([]);
+    }
+    const breiten = (id: string) => balken(zelle(id)).rects.map((x) => Number(x.width));
+    expect(zelle('stab-ours-furtif-xl').text).toBe('15');
+    expect(breiten('stab-ours-furtif-xl')[0]).toBe(100);
+    expect(breiten('stab-ours-furtif-xl')[1]).toBeCloseTo((100 * 7) / 46.6, 6);
+    expect(breiten('stab-silent-bushcraft-xxxl')[0]).toBeCloseTo(50, 6);
+    expect(breiten('stab-silent-bushcraft-xxxl')[1]).toBeCloseTo((100 * 11.7) / 46.6, 6);
+  });
+
+  it('shows no volume: no column, label, date or definition; the usable share is defined instead', async () => {
+    const html = await rendern(sprache);
+    const teil = messteil(html);
+    // Control: the values stay in the product files; the page has none of them.
+    expect(roh('stab-ember-rock-xxl.json').messungen).toMatchObject({ volumen_cm3: 19.66 });
+    const ohneSkripte = html.replace(/<script\b[\s\S]*?<\/script>/g, ' ');
+    expect(ohneSkripte.match(VOLUMEN), 'page, attributes included').toBeNull();
+    expect(text(ohneSkripte).match(/\b(?:19[.,]66|25[.,]76|15[.,]29|27[.,]88)\b/), 'a volume value').toBeNull();
+    const definitionen = [...teil.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((m) => text(m[1]));
+    expect(
+      definitionen.filter((d) =>
+        d.startsWith(sprache === 'de' ? 'Anteil nutzbar (berechnet):' : 'Usable share (calculated):'),
+      ),
+      definitionen.join(' | '),
+    ).toHaveLength(1);
+  });
+
   it('calls the measurements measurements, never tests: status box, no "tested" wording, no Product or Review', async () => {
     const html = await rendern(sprache);
     const box = element(html, new RegExp(`<aside\\b[^>]*aria-label="${fall.box}"[^>]*>`));
@@ -935,6 +1097,12 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const ohneSkripte = html.replace(/<script\b[\s\S]*?<\/script>/g, ' ');
     const beschreibung = tags(html, 'meta').find((m) => m.name === 'description')?.content ?? '';
     expect(text(ohneSkripte).match(fall.getestet), 'page text').toBeNull();
+    // A note of the file said "Im Test läuft der Stab ..." ("In the test, the rod is used ..."): the tables say how the
+    // operator uses the rod, not that it was tested. The link to "the test method" is no such wording.
+    expect(
+      text(messteil(html)).match(sprache === 'de' ? /\bim Test\b/i : /\bin the test\b(?! method)/i),
+      'tables',
+    ).toBeNull();
     expect(beschreibung).not.toMatch(fall.getestet);
     expect(beschreibung).toMatch(
       sprache === 'de' ? /12 Stäben, 11 Strikern und 13 Sets/ : /12 rods, 11 strikers and 13 sets/,
