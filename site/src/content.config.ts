@@ -105,7 +105,6 @@ const messungen = z
       .object({
         laengen: z.coerce.date().optional(), // rods: lengths, handles and paracord extensions
         durchmesser: z.coerce.date().optional(), // rods: diameter measured with callipers
-        volumen: z.coerce.date().optional(), // rods: volume (not shown)
         griffe: z.coerce.date().optional(), // strikers: handles and paracord extensions; sets: cord
         kanten: z.coerce.date().optional(), // strikers: edges
       })

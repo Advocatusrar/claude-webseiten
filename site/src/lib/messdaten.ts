@@ -27,12 +27,6 @@ export interface Messdaten {
 }
 
 /**
- * Whether a product has measurements of dimensions (and so belongs in the three tables). A product with a test of its
- * own (`eigenerTest`) stays in the general table as well, so its test values show there.
- */
-export const hatMessungen = (p: Produkt) => p.data.messungen !== undefined;
-
-/**
  * The rows of the three tables, sorted by name. Throws, so that the build stops, if a set names a rod or striker that
  * does not exist or is of another kind, or (English) if a note has no translation or the other way round.
  */

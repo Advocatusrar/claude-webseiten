@@ -18,8 +18,9 @@ Running the script again overwrites the files of the same names.
 What it does:
 - Refuses to run if the name of a sheet or the header of a column contains the stems "person", "handkraft" or
   "handbreite" (so "Personen", "Personendaten", "Handkraft_kg" too), the word "Alter" or a word starting with
-  "Alters" ("Altersgruppe"), but not "Alternativ": no personal data is imported (spec: no personal data in the
-  repository).
+  "Alters" ("Altersgruppe"), the compounds "Lebensalter", "Kindesalter", "Kinderalter", "Jugendalter" and
+  "Erwachsenenalter" (they are age and nothing else), the English headers "Age" and "Name" (whole word, "Name" of a person), but not "Alternativ" or
+  "Schalter": no personal data is imported (spec: no personal data in the repository).
 - Checks every header against the expected columns, so a changed file stops the import instead of shifting values.
 - Rounds floating point leftovers: cm to 0.1, mm to 0.01, volume to 0.01. The volume is kept in the data but not shown
   on the site (mixed basis, see docs/spec-daten.md); the sentence of the note on its basis goes to `herkunft_intern`.
@@ -33,7 +34,7 @@ What it does:
   site never shows it.
 
 Tester and the dates of the data come from the sheet "Legende" ("Datenstand"); the script checks that the dates it
-uses are named there.
+uses are named there (the date of the volume is not used, the volume is not shown).
 """
 
 import argparse
@@ -45,7 +46,10 @@ from pathlib import Path
 try:
     import openpyxl
 except ImportError:  # pragma: no cover
-    sys.exit("openpyxl is missing: pip install openpyxl")
+    sys.exit(
+        "openpyxl is missing. `python3 -I` ignores the user site-packages (pip install --user): install it system-wide "
+        "or run the script with the interpreter that has openpyxl (for example the one of a virtual environment)."
+    )
 
 TESTER = "Funken & Stahl"
 
@@ -53,7 +57,8 @@ TESTER = "Funken & Stahl"
 DATEN = {
     "laengen": ("21.11.2026", "2026-11-21"),  # rods: lengths, handles, paracord extensions
     "durchmesser": ("10.11.2026", "2026-11-10"),  # rods: diameters of eight rods
-    "volumen": ("13.11.2026", "2026-11-13"),  # rods: volume (recalculated for the four rods from the photo)
+    # The volume has a date in the file as well, but it is not shown and the script does not need it: if it disappears
+    # from the sheet "Legende", the import goes on.
     "griffe": ("22.11.2026", "2026-11-22"),  # strikers: handles; sets: cord
     "kanten": ("29.09.2026", "2026-09-29"),  # strikers: edges
 }
@@ -111,7 +116,9 @@ NAMEN_EN = {
 # Notes of the "Hinweis" columns: (category, name, note in the file) -> (German text for the data, English text).
 # German text None: the note is dropped. The file's notes are the operator's words; changed only where a rule of the
 # site requires it: the first person ("Andreas" -> "mir"), no retailer value without a source, no internal reference
-# ("laut Notiz", "laut Rangliste").
+# ("laut Notiz", "laut Rangliste"), and what the operator approved himself: on 11 December 2026 he approved the wording
+# "Ich nutze den Stab mit dem Wildo-Striker." for the Ours Furtif XL rod (instead of "Im Test läuft der Stab mit dem
+# Wildo-Striker."), because he uses that rod together with the Wildo striker; no test is behind it.
 D = "Datenbasis, Beobachtungen"
 V = "Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet."
 NOTIZEN = {
@@ -226,9 +233,15 @@ NOTIZEN = {
 # Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the
 # name, so compounds are refused too ("Personendaten", "Person_1", "Handkraft_kg"). "Alter" counts as a word of its own
 # ("Alter", "Alter_Jahre") or as the start of a word ("Altersgruppe"), but not inside another word ("Alternativ",
-# "Schalter"): a letter before it or, after "alter", any letter other than "s" lets the name pass.
+# "Schalter"): a letter before it or, after "alter", any letter other than "s" lets the name pass. Compounds that end
+# in "alter" are refused only where they mean an age and nothing else (a fixed list: "Lebensalter", "Kinderalter"),
+# so "Schalter" and "Gestalter" pass. English: the whole words "Age" and "Name" ("Name" is the name of a person; the
+# product columns are called "Stab", "Striker", "Set").
 PERSONEN = re.compile(
-    r"person|handkraft|handbreite|(?<![a-zäöüß])alter(?![a-zäöüß])|(?<![a-zäöüß])alters",
+    r"person|handkraft|handbreite"
+    r"|(?<![a-zäöüß])alter(?![a-zäöüß])|(?<![a-zäöüß])alters"
+    r"|(?<![a-zäöüß])(?:lebens|kindes|kinder|jugend|erwachsenen)alter(?![a-zäöüß])"
+    r"|(?<![a-zäöüß])(?:age|name)(?![a-zäöüß])",
     re.IGNORECASE,
 )
 
@@ -254,12 +267,23 @@ def zahl(wert, stellen):
     return int(r) if r == int(r) else r
 
 
-def cm(wert):
-    return zahl(wert, 1)
+def feld(z, spalte, ort, runden, pflicht=False):
+    """A number cell of a row. `pflicht`: the value is needed (arithmetic, display); an empty cell stops the import
+    with a message that names the row and the column. A text in a number cell stops it as well."""
+    try:
+        wert = zahl(z[spalte], runden)
+    except Fehler as e:
+        raise Fehler(f'{ort}, column "{spalte}": {e}') from None
+    if wert is None and pflicht:
+        raise Fehler(f'{ort}, column "{spalte}": the cell is empty, but a value is needed')
+    return wert
 
 
-def mm(wert):
-    return zahl(wert, 2)
+def name_von(z, spalte, blatt):
+    name = text(z[spalte])
+    if name is None:
+        raise Fehler(f'sheet "{blatt}": a row without a name in column "{spalte}"')
+    return name
 
 
 def text(wert):
@@ -276,7 +300,10 @@ def fast_gleich(a, b, ort):
 
 
 def lesen(pfad: Path):
-    wb = openpyxl.load_workbook(pfad, data_only=True, read_only=False)
+    try:
+        wb = openpyxl.load_workbook(pfad, data_only=True, read_only=False)
+    except Exception as e:  # a missing file, a file that is no .xlsx, a damaged file
+        raise Fehler(f"cannot read {pfad.name}: {type(e).__name__}: {e}") from None
     for blatt in wb.sheetnames:
         if PERSONEN.search(blatt):
             raise Fehler(f'sheet "{blatt}": personal data is not imported (sheet "Personen" or similar)')
@@ -340,7 +367,8 @@ def produkt(kategorie, name, messungen):
 def staebe(zeilen):
     ergebnis = {}
     for z in zeilen:
-        name = text(z["Stab"])
+        name = name_von(z, "Stab", "Stäbe")
+        ort = f'rod "{name}"'
         if name in ergebnis:
             raise Fehler(f'rod "{name}" twice')
         bauart = BAUART.get(text(z["Bauart"]))
@@ -348,14 +376,17 @@ def staebe(zeilen):
             raise Fehler(f'rod "{name}": unknown design "{z["Bauart"]}"')
         quelle_durchmesser = text(z["Quelle Durchmesser"]) or ""
         foto = "Foto" in quelle_durchmesser
-        gesamt, stablaenge, grifflaenge = cm(z["Gesamtlänge (cm)"]), cm(z["Nutzbare Stablänge (cm)"]), cm(z["Nutzbare Grifflänge (cm)"])
-        pmin, pmax = cm(z["Paracordverl. min (cm)"]), cm(z["Paracordverl. max (cm)"])
-        gmin, gmax = cm(z["Griffstrecke min (cm)"]), cm(z["Griffstrecke max (cm)"])
-        rest = cm(z["Rundungsrest (cm)"])
+        def f_cm(spalte):
+            return feld(z, spalte, ort, 1, pflicht=True)
+
+        gesamt, stablaenge, grifflaenge = f_cm("Gesamtlänge (cm)"), f_cm("Nutzbare Stablänge (cm)"), f_cm("Nutzbare Grifflänge (cm)")
+        pmin, pmax = f_cm("Paracordverl. min (cm)"), f_cm("Paracordverl. max (cm)")
+        gmin, gmax = f_cm("Griffstrecke min (cm)"), f_cm("Griffstrecke max (cm)")
+        rest = f_cm("Rundungsrest (cm)")
         fast_gleich(gmin, grifflaenge + pmin, f"rod {name}: handle span min")
         fast_gleich(gmax, grifflaenge + pmax, f"rod {name}: handle span max")
         fast_gleich(rest, gesamt - stablaenge - grifflaenge, f"rod {name}: rounding remainder")
-        loch = mm(z["Loch am Stab (mm)"])
+        loch = feld(z, "Loch am Stab (mm)", ort, 2)
         de, en = notiz("feuerstahl", name, z["Hinweis"])
         quelle_laengen = text(z["Quelle Längen"])
         if quelle_laengen and "Foto" in quelle_laengen:
@@ -381,7 +412,6 @@ def staebe(zeilen):
                 {
                     "laengen": DATEN["laengen"][1],
                     "durchmesser": None if foto else DATEN["durchmesser"][1],
-                    "volumen": None if foto else DATEN["volumen"][1],
                 }
             ),
             "bauart": bauart,
@@ -393,13 +423,13 @@ def staebe(zeilen):
             "griffstrecke_min_cm": gmin,
             "griffstrecke_max_cm": gmax,
             "rundungsrest_cm": rest,
-            "durchmesser_mm": mm(z["Durchmesser (mm)"]),
+            "durchmesser_mm": feld(z, "Durchmesser (mm)", ort, 2),
             "durchmesser_herkunft": ("foto" if foto else "eigene-messung")
             if z["Durchmesser (mm)"] is not None
             else None,
             "loch_mm": loch,
             "loch_herkunft": "foto" if loch is not None else None,
-            "volumen_cm3": zahl(z["Volumen (cm³)"], 2),
+            "volumen_cm3": feld(z, "Volumen (cm³)", ort, 2),
             "notiz": de,
             "notiz_en": en,
             "herkunft_intern": herkunft,
@@ -411,15 +441,20 @@ def staebe(zeilen):
 def striker(zeilen):
     ergebnis = {}
     for z in zeilen:
-        name = text(z["Striker"])
+        name = name_von(z, "Striker", "Striker")
+        ort = f'striker "{name}"'
         if name in ergebnis:
             raise Fehler(f'striker "{name}" twice')
-        griff, para, gesamt = cm(z["Nutzbarer Griff (cm)"]), cm(z["Paracordverl. (cm)"]), cm(z["Griff gesamt (cm)"])
+        griff = feld(z, "Nutzbarer Griff (cm)", ort, 1, pflicht=True)
+        para = feld(z, "Paracordverl. (cm)", ort, 1, pflicht=True)
+        gesamt = feld(z, "Griff gesamt (cm)", ort, 1, pflicht=True)
         fast_gleich(gesamt, griff + para, f"striker {name}: total handle")
         kanten = z["Scharfe Kanten"]
-        if kanten is not None and (isinstance(kanten, bool) or int(kanten) != kanten):
-            raise Fehler(f'striker "{name}": sharp edges is not a whole number: {kanten!r}')
-        loch = mm(z["Loch am Striker (mm)"])
+        if kanten is not None and (
+            isinstance(kanten, bool) or not isinstance(kanten, (int, float)) or not float(kanten).is_integer()
+        ):
+            raise Fehler(f'{ort}, column "Scharfe Kanten": not a whole number: {kanten!r}')
+        loch = feld(z, "Loch am Striker (mm)", ort, 2)
         de, en = notiz("striker", name, z["Hinweis"])
         ergebnis[name] = {
             "tester": TESTER,
@@ -428,7 +463,7 @@ def striker(zeilen):
             "paracord_cm": para,
             "griff_gesamt_cm": gesamt,
             "scharfe_kanten": None if kanten is None else int(kanten),
-            "kantenlaenge_cm": cm(z["Kantenlänge (cm)"]),
+            "kantenlaenge_cm": feld(z, "Kantenlänge (cm)", ort, 1),
             "loch_mm": loch,
             "loch_herkunft": "foto" if loch is not None else None,
             "notiz": de,
@@ -440,16 +475,20 @@ def striker(zeilen):
 def sets(zeilen, stab_daten, striker_daten):
     ergebnis = {}
     for z in zeilen:
-        name = text(z["Set"])
+        name = name_von(z, "Set", "Übersicht")
+        ort = f'set "{name}"'
         if name in ergebnis:
             raise Fehler(f'set "{name}" twice')
         stab_name, striker_name = SET_ZUORDNUNG.get(name, (name, name))
         if stab_name not in stab_daten or striker_name not in striker_daten:
             raise Fehler(f'set "{name}": rod "{stab_name}" or striker "{striker_name}" is not in the file')
         stab, strk = stab_daten[stab_name], striker_daten[striker_name]
-        schnur = cm(z["Schnur (cm)"])
-        verl_striker, verl_stab, stab_gesamt = cm(z["Striker-Verl. (cm)"]), cm(z["Stab-Verl. (cm)"]), cm(z["Stab gesamt (cm)"])
-        frei, puffer, mindest = cm(z["Freie Länge (cm)"]), cm(z["Puffer (cm)"]), cm(z["Mindestschnur (cm)"])
+        schnur = feld(z, "Schnur (cm)", ort, 1)
+        verl_striker = feld(z, "Striker-Verl. (cm)", ort, 1, pflicht=True)
+        verl_stab = feld(z, "Stab-Verl. (cm)", ort, 1, pflicht=True)
+        stab_gesamt = feld(z, "Stab gesamt (cm)", ort, 1, pflicht=True)
+        mindest = feld(z, "Mindestschnur (cm)", ort, 1, pflicht=True)
+        frei, puffer = feld(z, "Freie Länge (cm)", ort, 1), feld(z, "Puffer (cm)", ort, 1)
         # The set repeats values of its rod and striker: they must agree.
         fast_gleich(verl_striker, strk["paracord_cm"], f"set {name}: striker extension")
         fast_gleich(verl_stab, stab["paracord_max_cm"], f"set {name}: rod extension (maximum)")
@@ -459,6 +498,8 @@ def sets(zeilen, stab_daten, striker_daten):
             if frei is not None or puffer is not None:
                 raise Fehler(f'set "{name}": free length or buffer without a cord')
         else:
+            if frei is None or puffer is None:
+                raise Fehler(f'{ort}: a cord without free length or buffer')
             fast_gleich(frei, schnur - verl_striker - verl_stab, f"set {name}: free cord length")
             fast_gleich(puffer, frei - stab_gesamt - verl_stab, f"set {name}: buffer")
         messung = text(z["Schnurmessung"])
@@ -500,6 +541,8 @@ def main():
         set_daten = sets(daten["Übersicht"], stab_daten, striker_daten)
     except Fehler as e:
         sys.exit(f"Import stopped: {e}")
+    except (TypeError, ValueError, KeyError, AttributeError) as e:  # a cell of a kind this script does not expect
+        sys.exit(f"Import stopped: unexpected content in the file ({type(e).__name__}: {e})")
 
     dateien = {}
     for name, m in stab_daten.items():

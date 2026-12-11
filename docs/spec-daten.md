@@ -61,6 +61,10 @@ Betreibers.
   nennt für Längen nie ein Foto.
 - **Puffer und Mindestschnur:** berechnet, nicht in der Praxis geprüft. Ein negativer Puffer heißt: Die freie Schnur
   reicht rechnerisch nicht bis zur Stabspitze. Die seitliche Lage der Strikerhand ist dabei nicht berücksichtigt.
+- **Hinweis zum Ours Furtif XL (Stab):** Der Betreiber hat am 11.12.2026 den Wortlaut „Ich nutze den Stab mit dem
+  Wildo-Striker.“ ausdrücklich freigegeben (statt „Im Test läuft der Stab mit dem Wildo-Striker.“): Er nutzt diesen Stab
+  zusammen mit dem Wildo-Striker. Ein Test steht nicht dahinter. Das Skript trägt den Satz in `NOTIZEN` ein
+  (englisch: „I use the rod with the Wildo striker.“).
 - **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
   Tabelle beim Set.
 - **Tester:** „Funken & Stahl“.
@@ -90,11 +94,15 @@ Betreibers.
   seines Sets).
 - Die Dateien der Produkte heißen `stab-…json`, `striker-…json` und `set-…json` in `site/src/content/produkte/`.
 - **Import:** `tools/messdaten-import.py` (Aufruf `python3 -I tools/messdaten-import.py <Pfad zur xlsx>`, benötigt
-  `openpyxl`) liest die Datei und schreibt eine JSON-Datei je Produkt. Es rundet Gleitkommareste (cm auf 0,1, mm auf
+  `openpyxl`, systemweit installiert: `python3 -I` ignoriert die Pakete des Benutzers) liest die Datei und schreibt eine JSON-Datei je Produkt. Es rundet Gleitkommareste (cm auf 0,1, mm auf
   0,01, Volumen auf 0,01), prüft, dass die Sets zu den Stäben und Strikern passen, und bricht ab, wenn die Datei ein
   Blatt oder eine Spalte hat, deren Name die Stämme „person“, „handkraft“ oder „handbreite“ enthält (auch
-  „Personendaten“, „Handkraft_kg“), das Wort „Alter“ oder ein Wort, das mit „Alters“ beginnt („Altersgruppe“); ein
-  Name wie „Alternativ“ ist erlaubt. Die Datei wird nie ins Repo
+  „Personendaten“, „Handkraft_kg“), das Wort „Alter“, ein Wort, das mit „Alters“ beginnt („Altersgruppe“), die Zusammensetzungen
+  „Lebensalter“, „Kindesalter“, „Kinderalter“, „Jugendalter“ und „Erwachsenenalter“ oder die englischen Wörter „Age“ und
+  „Name“ (ganze Wörter); Namen wie „Alternativ“ oder „Schalter“ sind erlaubt. Fehlt in einer Zelle ein Längen- oder
+  Verlängerungswert, den die Prüfrechnung braucht, oder steht Text in einer Zahlenzelle (auch bei „Scharfe Kanten“),
+  bricht das Skript mit einer Meldung „Import stopped: …“ ab, die Zeile und Spalte nennt. Leere optionale Felder (keine
+  Schnur, kein Loch, kein Durchmesser) bleiben weg. Die Datei wird nie ins Repo
   kopiert. **Die JSON-Dateien sind danach die Quelle**; das Skript läuft nur, wenn der Betreiber eine neue Fassung der
   Datei liefert, und überschreibt dann die JSON-Dateien. Das Skript trägt die englischen Notizen (`notiz_en`) und die
   englischen Setnamen (`name_en`) ein; sie sind Übersetzungen nach `docs/glossar.md`.

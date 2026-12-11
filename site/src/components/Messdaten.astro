@@ -43,7 +43,7 @@ const T = de
       stab: {
         id: 'staebe',
         titel: 'Stäbe',
-        caption: 'Tabelle: Maße der Stäbe',
+        caption: 'Maße der Stäbe',
         spalten: {
           name: 'Stab',
           bauart: 'Bauart',
@@ -63,7 +63,7 @@ const T = de
       striker: {
         id: 'striker',
         titel: 'Striker',
-        caption: 'Tabelle: Maße der Striker',
+        caption: 'Maße der Striker',
         spalten: {
           name: 'Striker',
           griff: 'Nutzbarer Griff (cm)',
@@ -78,7 +78,7 @@ const T = de
       set: {
         id: 'sets',
         titel: 'Sets',
-        caption: 'Tabelle: Schnur und Maße der Sets',
+        caption: 'Schnur und Maße der Sets',
         spalten: {
           name: 'Set',
           stab: 'Stab',
@@ -120,7 +120,7 @@ const T = de
       stab: {
         id: 'rods',
         titel: 'Rods',
-        caption: 'Table: Dimensions of the rods',
+        caption: 'Dimensions of the rods',
         spalten: {
           name: 'Rod',
           bauart: 'Design',
@@ -140,7 +140,7 @@ const T = de
       striker: {
         id: 'strikers',
         titel: 'Strikers',
-        caption: 'Table: Dimensions of the strikers',
+        caption: 'Dimensions of the strikers',
         spalten: {
           name: 'Striker',
           griff: 'Usable handle (cm)',
@@ -155,7 +155,7 @@ const T = de
       set: {
         id: 'sets',
         titel: 'Sets',
-        caption: 'Table: Cord and dimensions of the sets',
+        caption: 'Cord and dimensions of the sets',
         spalten: {
           name: 'Set',
           stab: 'Rod',
@@ -195,6 +195,70 @@ const loecher = (zeilen: { m: { loch_mm?: number; loch_herkunft?: string } }[]) 
   return foto.length === 0 ? 'keine' : foto.length === mit.length ? 'alle' : 'einige';
 };
 const loch = { stab: loecher(staebe), striker: loecher(striker) };
+
+// The sentences under the tables. A clause without a date stays out (no "Kanten ."), a table without any clause has no
+// sentence, and the counts say "1 Stab" / "1 rod".
+const stand = (kopf: string, klauseln: [string, string][]) => {
+  const mit = klauseln.filter(([, daten]) => daten !== '');
+  return mit.length === 0 ? '' : `${kopf} ${mit.map(([name, daten]) => `${name} ${daten}`).join('; ')}.`;
+};
+const lochSatz = (art: 'alle' | 'einige' | 'keine') =>
+  art === 'alle'
+    ? de
+      ? 'Die Lochdurchmesser habe ich aus einem Foto vermessen.'
+      : 'I measured the hole diameters from a photo.'
+    : art === 'einige'
+      ? de
+        ? 'Einige Lochdurchmesser habe ich aus einem Foto vermessen.'
+        : 'I measured some hole diameters from a photo.'
+      : '';
+const mitDurchmesser = staebe.filter((s) => s.m.durchmesser_mm !== undefined);
+const nFoto = mitDurchmesser.filter((s) => s.m.durchmesser_herkunft === 'foto').length;
+const durchmesserSatz = (() => {
+  if (mitDurchmesser.length === 0) return '';
+  if (de) {
+    if (nFoto === 0) return 'Durchmesser: eigene Messung.';
+    if (nFoto === mitDurchmesser.length) return 'Durchmesser: aus einem Foto vermessen.';
+    return `Durchmesser: eigene Messung, bei ${nFoto} ${nFoto === 1 ? 'Stab' : 'Stäben'} aus einem Foto vermessen.`;
+  }
+  if (nFoto === 0) return 'Diameter: my own measurement.';
+  if (nFoto === mitDurchmesser.length) return 'Diameter: measured from a photo.';
+  return `Diameter: my own measurement, for ${nFoto} ${nFoto === 1 ? 'rod' : 'rods'} measured from a photo.`;
+})();
+const satz = (...teile: string[]) => teile.filter((t) => t !== '').join(' ');
+const standStab = de
+  ? satz(
+      stand('Datenstand:', [
+        ['Längen, Griffe und Paracordverlängerungen', stabLaengen],
+        ['Durchmesser', stabDurchmesser],
+      ]),
+      durchmesserSatz,
+      lochSatz(loch.stab as 'alle' | 'einige' | 'keine'),
+    )
+  : satz(
+      stand('Data as of:', [
+        ['lengths, handles and paracord extensions', stabLaengen],
+        ['diameters', stabDurchmesser],
+      ]),
+      durchmesserSatz,
+      lochSatz(loch.stab as 'alle' | 'einige' | 'keine'),
+    );
+const standStriker = de
+  ? satz(
+      stand('Datenstand:', [
+        ['Griffe und Paracordverlängerungen', strikerGriffe],
+        ['Kanten', strikerKanten],
+      ]),
+      lochSatz(loch.striker as 'alle' | 'einige' | 'keine'),
+    )
+  : satz(
+      stand('Data as of:', [
+        ['handles and paracord extensions', strikerGriffe],
+        ['edges', strikerKanten],
+      ]),
+      lochSatz(loch.striker as 'alle' | 'einige' | 'keine'),
+    );
+const standSet = setSchnur === '' ? '' : de ? `Datenstand Schnur: ${setSchnur}.` : `Cord data as of: ${setSchnur}.`;
 
 const testmethode = url(de ? pfade.testmethode : pfadeEn.testmethode);
 const sp = T.stab.spalten;
@@ -368,25 +432,7 @@ const st = T.set.spalten;
             </li>
           </ul>
         )}
-        <p class="klein">
-          {de ? (
-            <>
-              Datenstand: Längen, Griffe und Paracordverlängerungen {stabLaengen}
-              {stabDurchmesser && <>; Durchmesser {stabDurchmesser}</>}. Durchmesser: eigene Messung, bei{' '}
-              {staebe.filter((s) => s.m.durchmesser_herkunft === 'foto').length} Stäben aus einem Foto vermessen.
-              {loch.stab === 'alle' && ' Die Lochdurchmesser habe ich aus einem Foto vermessen.'}
-              {loch.stab === 'einige' && ' Einige Lochdurchmesser habe ich aus einem Foto vermessen.'}
-            </>
-          ) : (
-            <>
-              Data as of: lengths, handles and paracord extensions {stabLaengen}
-              {stabDurchmesser && <>; diameters {stabDurchmesser}</>}. Diameter: my own measurement, for{' '}
-              {staebe.filter((s) => s.m.durchmesser_herkunft === 'foto').length} rods measured from a photo.
-              {loch.stab === 'alle' && ' I measured the hole diameters from a photo.'}
-              {loch.stab === 'einige' && ' I measured some hole diameters from a photo.'}
-            </>
-          )}
-        </p>
+        {standStab && <p class="klein">{standStab}</p>}
       </div>
     </section>
 
@@ -466,21 +512,7 @@ const st = T.set.spalten;
             </li>
           </ul>
         )}
-        <p class="klein">
-          {de ? (
-            <>
-              Datenstand: Griffe und Paracordverlängerungen {strikerGriffe}; Kanten {strikerKanten}.
-              {loch.striker === 'alle' && ' Die Lochdurchmesser habe ich aus einem Foto vermessen.'}
-              {loch.striker === 'einige' && ' Einige Lochdurchmesser habe ich aus einem Foto vermessen.'}
-            </>
-          ) : (
-            <>
-              Data as of: handles and paracord extensions {strikerGriffe}; edges {strikerKanten}.
-              {loch.striker === 'alle' && ' I measured the hole diameters from a photo.'}
-              {loch.striker === 'einige' && ' I measured some hole diameters from a photo.'}
-            </>
-          )}
-        </p>
+        {standStriker && <p class="klein">{standStriker}</p>}
       </div>
     </section>
 
@@ -488,7 +520,7 @@ const st = T.set.spalten;
       <h3 id={T.set.id}>
         {T.set.titel} ({sets.length})
       </h3>
-      <aside class="box box-hinweis" aria-label={de ? 'Puffer und Mindestschnur' : 'Buffer and minimum cord length'}>
+      <div class="box box-hinweis">
         {de ? (
           <p>
             <strong>Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.</strong> Der Puffer
@@ -503,7 +535,7 @@ const st = T.set.spalten;
             does not reach the tip on paper. The minimum cord length is the minimum length the cord must have, on paper.
           </p>
         )}
-      </aside>
+      </div>
       <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby={`${T.set.id}-caption`}>
         <table class="tabelle-breit">
           <caption id={`${T.set.id}-caption`}>
@@ -609,8 +641,8 @@ const st = T.set.spalten;
               Der Puffer ist Schnur minus Mindestschnur.
             </li>
             <li>
-              <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge aus meiner handschriftlichen Liste: ohne Vermerk,
-              nachgemessen, extra Test oder keine Schnur.
+              <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge: ohne Vermerk, nachgemessen, extra Test oder keine
+              Schnur.
             </li>
           </ul>
         ) : (
@@ -645,12 +677,12 @@ const st = T.set.spalten;
               little-finger end. The buffer is the cord minus the minimum cord length.
             </li>
             <li>
-              <strong>Cord measurement:</strong> note on the cord length from my handwritten list: no note, remeasured,
-              separate trial or no cord.
+              <strong>Cord measurement:</strong> note on the cord length: no note, remeasured, separate trial or no
+              cord.
             </li>
           </ul>
         )}
-        <p class="klein">{de ? <>Datenstand Schnur: {setSchnur}.</> : <>Cord data as of: {setSchnur}.</>}</p>
+        {standSet && <p class="klein">{standSet}</p>}
       </div>
     </section>
   </div>
