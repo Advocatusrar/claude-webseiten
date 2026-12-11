@@ -1,7 +1,7 @@
 ---
 // "Nach dem Feuerkurs": page for parents whose child took part in the operator's fire-lighting course. Only statements
-// that exist elsewhere on the site and are sourced there: the safety note of the start page, the article "Feuerstahl
-// mit Kindern" (checklist, supervision), the calculator for rod size by age (RechnerAlter, as on /rechner/) and the
+// that exist elsewhere on the site and are sourced there: those of the article "Feuerstahl mit Kindern" (safety
+// points and checklist, each item verbatim, so no new claim comes in), the calculator for rod size by age (RechnerAlter, as on /rechner/) and the
 // comparison page. The text about the course itself comes from the operator and is not written yet: it belongs at the
 // marked spot below, until then nothing is shown there. Not in the main navigation; linked from the target group page
 // "Eltern und Kinder" and from "Über mich". English translation: src/pages/en/after-the-fire-lighting-course.astro.
@@ -47,14 +47,11 @@ const jsonLd = [
         weiter üben wollen.
       </p>
 
-      <!-- KURSTEXT VOM BETREIBER FOLGT -->
+      {/* KURSTEXT VOM BETREIBER FOLGT */}
 
       <h2>Die wichtigsten Sicherheitspunkte</h2>
       <ul>
-        <li>
-          Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr
-          und halte Wasser zum Löschen bereit.
-        </li>
+        <li>Funken fliegen in Zugrichtung.</li>
         <li>
           Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort
           eingreifen kann.
@@ -76,9 +73,16 @@ const jsonLd = [
         <li>Ein Stoppwort ist vereinbart.</li>
         <li>Lange Haare sind zusammengebunden, Schals und Kordeln sind abgelegt.</li>
         <li>Die Schutzbrille sitzt.</li>
+        <li>
+          Das Feuerstarter-Set aus Stab und Striker in die Hosentasche oder einen Beutel transportieren, nie um den
+          Hals.
+        </li>
         <li>Der Untergrund ist frei von trockenem Gras und Laub.</li>
         <li>Wasser oder Sand steht in Griffweite.</li>
         <li>Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.</li>
+        <li>Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Zugrichtung.</li>
+        <li>Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.</li>
+        <li>Ein Telefon für den Notruf 112 ist dabei.</li>
         <li>
           Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
         </li>

@@ -306,7 +306,7 @@ Stab, Striker und Schnur.
 | Nach Zielgruppe filtern                              | Filter by audience                                   | Blog-Übersicht                                                                         |
 | Weitere Zielgruppen                                  | More audiences                                       |                                                                                        |
 | Alle Artikel im Blog                                 | All articles in the blog                             |                                                                                        |
-| Nach dem Feuerkurs | After the fire-lighting course | Seite für Eltern nach einem Feuerkurs, `/en/after-the-fire-lighting-course/`; Titel „After the fire-lighting course: practising“ |
+| Nach dem Feuerkurs | After the fire-lighting course | Seite für Eltern nach einem Feuerkurs, `/en/after-the-fire-lighting-course/`; Titel „After the course: practising with a child“ |
 | Gemessene Sets vergleichen | Compare measured sets | Erster Knopf der Startseite, führt zum Vergleichstest |
 | Selbst gemessen (Nachweisleiste der Startseite) | Measured by me | Überschrift der Zahlenleiste; „Datenstand“ steht dort als „Data as of“ |
 | Stäbe, Striker, Sets (Zahlen der Nachweisleiste) | Rods, Strikers, Sets | Gezählt werden Produkte mit eigenen Messungen (`messungen`), keine getesteten |
@@ -315,7 +315,7 @@ Stab, Striker und Schnur.
 | Und die gemessenen Sets? | And the measured sets? | Abschnitt auf „Nach dem Feuerkurs“ |
 | Die wichtigsten Sicherheitspunkte | The key safety points | Abschnitt auf „Nach dem Feuerkurs“ |
 | Checkliste vor dem ersten Funken | Checklist before the first spark | Abschnitt im Artikel „Feuerstahl mit Kindern“ und auf „Nach dem Feuerkurs“ |
-| noch keine Artikel (Zielgruppen-Chip) | no articles yet | Chip einer Zielgruppe ohne Artikel auf der Startseite |
+| (kein deutsches Gegenstück) | (no articles yet) | Nur englisch: Chip einer Zielgruppe ohne englischen Artikel auf `/en/`, als Text ohne Link. Auf der deutschen Startseite ist jede Zielgruppe ein Link (die Seite existiert immer). Bewusst nicht „(coming soon)“: das steht nur für Seiten und Artikel, die es noch nicht gibt |
 | Händlerseite (Kennzeichnung Quelle)                  | retailer page                                        | Klammerzusatz an Quellentiteln                                                         |
 | Herstellerblog (Kennzeichnung Quelle)                | manufacturer blog                                    | Klammerzusatz an Quellentiteln                                                         |
 | Herstellerseite (Kennzeichnung Quelle)               | manufacturer page                                    | Klammerzusatz an Quellentiteln                                                         |
