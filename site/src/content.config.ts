@@ -105,7 +105,7 @@ const messungen = z
       .object({
         laengen: z.coerce.date().optional(), // rods: lengths, handles and paracord extensions
         durchmesser: z.coerce.date().optional(), // rods: diameter measured with callipers
-        volumen: z.coerce.date().optional(), // rods: volume
+        volumen: z.coerce.date().optional(), // rods: volume (not shown)
         griffe: z.coerce.date().optional(), // strikers: handles and paracord extensions; sets: cord
         kanten: z.coerce.date().optional(), // strikers: edges
       })
@@ -123,7 +123,9 @@ const messungen = z
     durchmesser_mm: z.number().positive().optional(),
     // 'foto': measured from a photo. 'eigene-messung': measured by the operator, with callipers.
     durchmesser_herkunft: z.enum(['eigene-messung', 'foto']).optional(),
-    volumen_cm3: z.number().positive().optional(), // calculated
+    // Calculated. Kept as the source gives it, but NOT shown on the page: the basis is mixed (overall length for six rods,
+    // usable rod length for the other six), so the values are not comparable (decision of the operator, 11 December 2026).
+    volumen_cm3: z.number().positive().optional(),
     // Rods and strikers: diameter of the hole for the cord. 'foto': measured from a photo.
     loch_mm: z.number().positive().optional(),
     loch_herkunft: z.enum(['eigene-messung', 'foto']).optional(),

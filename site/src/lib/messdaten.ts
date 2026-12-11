@@ -84,3 +84,11 @@ export function bereich(von: number | undefined, bis: number | undefined, sprach
   if (von === undefined || bis === undefined || von === bis) return zahlSprache((von ?? bis)!, sprache);
   return `${zahlSprache(von, sprache)} ${sprache === 'en' ? 'to' : 'bis'} ${zahlSprache(bis, sprache)}`;
 }
+
+/** Usable share of a rod in whole percent: usable rod length divided by overall length (calculated on the page, not stored). */
+export function anteilNutzbar(m: Pick<Messungen, 'nutzbare_stablaenge_cm' | 'gesamtlaenge_cm'>): number | undefined {
+  const { nutzbare_stablaenge_cm: nutzbar, gesamtlaenge_cm: gesamt } = m;
+  return nutzbar === undefined || gesamt === undefined || gesamt <= 0
+    ? undefined
+    : Math.round((100 * nutzbar) / gesamt);
+}

@@ -21,7 +21,8 @@ What it does:
   "Alters" ("Altersgruppe"), but not "Alternativ": no personal data is imported (spec: no personal data in the
   repository).
 - Checks every header against the expected columns, so a changed file stops the import instead of shifting values.
-- Rounds floating point leftovers: cm to 0.1, mm to 0.01, volume to 0.01.
+- Rounds floating point leftovers: cm to 0.1, mm to 0.01, volume to 0.01. The volume is kept in the data but not shown
+  on the site (mixed basis, see docs/spec-daten.md); the sentence of the note on its basis goes to `herkunft_intern`.
 - Leaves out every field that is empty in the file (no cord, no hole). A value of 0 is a value and stays.
 - Checks the file's own arithmetic (handle span, rounding remainder, total handle, free length, buffer, minimum
   cord) and that every set fits its rod and striker, and stops on a difference.
@@ -113,34 +114,33 @@ NAMEN_EN = {
 # ("laut Notiz", "laut Rangliste").
 D = "Datenbasis, Beobachtungen"
 V = "Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet."
-V_EN = "Volume calculated from the measured overall length and the measured diameter."
 NOTIZEN = {
     ("feuerstahl", "Ödland XXL 20 cm", f"Rundungsrest 0,3 cm. {V}"): (
-        f"Rundungsrest 0,3 cm. {V}",
-        f"Rounding difference 0.3 cm. {V_EN}",
+        "Rundungsrest 0,3 cm.",
+        "Rounding difference 0.3 cm.",
     ),
     # Retailer value without a source URL: dropped (operator's decision of 11 December 2026).
     ("feuerstahl", "Wildo Fire-Flash Pro Large", "Händler nennt 8,6 mm Durchmesser."): (None, None),
-    ("feuerstahl", "Ember Rock XXL", V): (V, V_EN),
+    ("feuerstahl", "Ember Rock XXL", V): (None, None),
     ("feuerstahl", "Newaner XXL (ohne Holzgriff)", f"Paracordverlängerung als Bereich 6 bis 7 cm. {V}"): (
-        f"Paracordverlängerung als Bereich 6 bis 7 cm. {V}",
-        f"Paracord extension as a range of 6 to 7 cm. {V_EN}",
+        "Paracordverlängerung als Bereich 6 bis 7 cm.",
+        "Paracord extension as a range of 6 to 7 cm.",
     ),
     (
         "feuerstahl",
         "Ours Furtif XL",
         "Loch am Originalstriker 6,01 mm. Im Test läuft der Stab mit dem Wildo-Striker.",
     ): (
-        "Loch am Originalstriker 6,01 mm. Im Test läuft der Stab mit dem Wildo-Striker.",
-        "Hole in the original striker 6.01 mm. In the test, the rod is used with the Wildo striker.",
+        "Loch am Originalstriker 6,01 mm. Ich nutze den Stab mit dem Wildo-Striker.",
+        "Hole in the original striker 6.01 mm. I use the rod with the Wildo striker.",
     ),
     (
         "feuerstahl",
         "Silent Bushcraft XXXL",
         "Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.",
     ): (
-        "Kein Schnurloch. Rundungsrest 0,1 cm. Volumen aus nutzbarer Stablänge und gemessenem Durchmesser berechnet.",
-        "No cord hole. Rounding difference 0.1 cm. Volume calculated from the usable rod length and the measured diameter.",
+        "Kein Schnurloch. Rundungsrest 0,1 cm.",
+        "No cord hole. Rounding difference 0.1 cm.",
     ),
     ("striker", "Outdoor Ninja The Legend XXXL", "Nur eine Seite scharf."): (
         "Nur eine Seite scharf.",
@@ -357,9 +357,20 @@ def staebe(zeilen):
         fast_gleich(rest, gesamt - stablaenge - grifflaenge, f"rod {name}: rounding remainder")
         loch = mm(z["Loch am Stab (mm)"])
         de, en = notiz("feuerstahl", name, z["Hinweis"])
+        quelle_laengen = text(z["Quelle Längen"])
+        if quelle_laengen and "Foto" in quelle_laengen:
+            # The file names a photo as the source of the lengths of four rods. The operator confirmed on 11 December 2026
+            # that these lengths were measured like the others (the site says "eigene Messung").
+            quelle_laengen += " (Spalte Quelle Längen; vom Betreiber am 11.12.2026 bestätigt: Längen wie bei den anderen Stäben gemessen, nicht aus dem Foto)"
+        # The volume basis of the file is mixed (overall length for some rods, usable length for others) and the volume is
+        # not shown on the site: the sentence of the note stays here.
+        volumen_basis = next(
+            (t for t in re.split(r"(?<=\.)\s+", text(z["Hinweis"]) or "") if t.startswith("Volumen aus")), None
+        )
         herkunft = ohne_leere(
             {
-                "laengen": text(z["Quelle Längen"]),
+                "laengen": quelle_laengen,
+                "volumen": volumen_basis,
                 "durchmesser": quelle_durchmesser or None,
                 "loch": "Foto IMG_0824 (Legende, Datenstand)" if loch is not None else None,
             }

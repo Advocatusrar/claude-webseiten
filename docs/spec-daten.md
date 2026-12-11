@@ -18,13 +18,15 @@ Personenangaben.
 
 1. **Stäbe** (12, Blatt „Stäbe“): Bauart, Gesamtlänge, nutzbare Stablänge, nutzbare Grifflänge,
    Paracordverlängerung (Wert oder Bereich von bis), Durchmesser, Lochdurchmesser („Loch am Stab“), dazu berechnet
-   Griffstrecke (min und max), Rundungsrest und Volumen.
+   Griffstrecke (min und max) und Rundungsrest. Die Seite rechnet außerdem „Anteil nutzbar (%)“ (nutzbare Stablänge
+   geteilt durch Gesamtlänge, ganze Prozent) und zeigt dazu einen dekorativen Balken (Gesamtlänge auf einer
+   gemeinsamen Skala, der nutzbare Teil hervorgehoben). Der Anteil wird beim Bauen berechnet und nicht gespeichert.
 2. **Striker** (11, Blatt „Striker“): nutzbarer Griff, Paracordverlängerung, Anzahl scharfer Kanten, Kantenlänge,
    Lochdurchmesser („Loch am Striker“), dazu berechnet Griff gesamt.
 3. **Sets** (13, Blatt „Übersicht“): welcher Stab, welcher Striker, Schnurlänge (einfache Strecke), Schnurmessung
    (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Schnurlänge, Puffer und Mindestschnur.
-4. **Berechnete Werte** sind in der Tabelle und in den Daten als „berechnet“ gekennzeichnet: Volumen, Griffstrecke,
-   Rundungsrest, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
+4. **Berechnete Werte** sind in der Tabelle und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
+   Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
    erscheinen unter den Tabellen.
 5. **Puffer und Mindestschnur** werden angezeigt, mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
 6. **Testmethodik** im Vergleichstest um Messmittel und die Definitionen der Maße ergänzt (siehe unten).
@@ -48,8 +50,15 @@ Betreibers.
 
 - **Messmittel:** Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber. Einige
   Durchmesser und alle Lochdurchmesser sind aus einem Foto vermessen. Keine Angabe zu Toleranzen ohne Quelle.
-- **Berechnet:** Rechenwert aus gemessenen Werten, nicht selbst gemessen. Berechnet sind Volumen, Griffstrecke,
-  Rundungsrest, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur.
+- **Berechnet:** Rechenwert aus gemessenen Werten, nicht selbst gemessen. Berechnet sind Griffstrecke,
+  Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur.
+- **Volumen:** Die Datei hat ein berechnetes Volumen je Stab. Seine Grundlage ist uneinheitlich: bei sechs Stäben die
+  Gesamtlänge, bei sechs die nutzbare Stablänge. Die Werte sind nicht vergleichbar. Entscheidung des Betreibers am
+  11.12.2026: Das Volumen steht weiter in den JSON-Dateien (`volumen_cm3`), wird aber nicht angezeigt, weder als Spalte noch
+  im Datenstand. Ein Kommentar am Feld im Schema sagt das auch.
+- **Längen:** Auch die Längen von Ödland, Ember Rock, Newaner und Silent Bushcraft sind wie bei den anderen Stäben
+  gemessen (Bestätigung des Betreibers am 11.12.2026), obwohl die Datei bei ihnen ein Foto als Quelle nennt. Die Seite
+  nennt für Längen nie ein Foto.
 - **Puffer und Mindestschnur:** berechnet, nicht in der Praxis geprüft. Ein negativer Puffer heißt: Die freie Schnur
   reicht rechnerisch nicht bis zur Stabspitze. Die seitliche Lage der Strikerhand ist dabei nicht berücksichtigt.
 - **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
@@ -57,8 +66,7 @@ Betreibers.
 - **Tester:** „Funken & Stahl“.
 - **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben;
   bei Ödland, Ember Rock, Newaner und Silent Bushcraft aus einem Foto vermessen (kein eigenes Datum). Lochdurchmesser
-  aus einem Foto. Volumen Stand 13.11.2026, bei den vier Stäben aus dem Foto neu berechnet (ohne eigenes Datum; die Seite nennt
-  das Datum nur für die übrigen acht). Schnur und Strikergriffe
+  aus einem Foto. Schnur und Strikergriffe
   22.11.2026. Strikerkanten 29.09.2026.
 - **Herkunft auf der Seite:** Ein Durchmesser aus dem Foto steht als „aus einem Foto vermessen“, alle anderen Maße
   als „eigene Messung“. Interne Herkunftsangaben der Datei (Programme, Fotonamen, Dateinamen) stehen nur in den
@@ -72,7 +80,7 @@ Betreibers.
   (Marke und Modell werden nicht getrennt). `herstellerangaben` bleibt leer.
 - Je Kategorie eigene optionale Felder im Block `messungen`: Stab (`feuerstahl`) mit `bauart`, Längen, Paracord,
   `durchmesser_mm` und `durchmesser_herkunft`, `loch_mm`, berechnet `griffstrecke_min_cm`, `griffstrecke_max_cm`,
-  `rundungsrest_cm`, `volumen_cm3`. Striker mit `nutzbarer_griff_cm`, `paracord_cm`, `scharfe_kanten`,
+  `rundungsrest_cm` und `volumen_cm3` (nicht angezeigt). Striker mit `nutzbarer_griff_cm`, `paracord_cm`, `scharfe_kanten`,
   `kantenlaenge_cm`, `loch_mm`, berechnet `griff_gesamt_cm`. Set (`set`) mit `stab` und `striker` (Verweise auf
   Produkte; eine unbekannte Kennung bricht den Build ab), `schnur_cm`, `schnurmessung`, berechnet `freie_laenge_cm`,
   `puffer_cm`, `mindestschnur_cm`. Dazu je Produkt `tester`, `stand` (Datenstand je Gruppe), `notiz` und `notiz_en`.
@@ -97,11 +105,11 @@ Betreibers.
 
 - [ ] Alle 12 Stäbe, 11 Striker und 13 Sets erscheinen im Vergleichstest, deutsch und englisch, mit den Werten aus
       der Datei; Zahlen stimmen mit der Datei überein (Test gegen eine Prüfliste).
-- [ ] Berechnete Werte (Volumen, Griffstrecke, Rundungsrest, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
+- [ ] Berechnete Werte (Griffstrecke, Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
       in den Tabellen („berechnet“ im Spaltenkopf) und im Schema (Feldname und Kommentar in
       `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
       Mindestschnur zusätzlich als „nicht in der Praxis geprüft“.
-- [ ] Kein Wert erscheint, der nicht in der Datei steht; leere Felder bleiben leer; keine Händler- oder
+- [ ] Kein Wert erscheint, der nicht in der Datei steht oder daraus berechnet ist (nur die Spalten mit „berechnet“); leere Felder bleiben leer; keine Händler- oder
       Herstellerangabe.
 - [ ] Keine interne Herkunftsangabe (Programm, Foto- oder Dateiname) auf der Seite.
 - [ ] Keine Personendaten im Repo und auf der Website (Prüfung im Test); die Excel-Datei liegt nicht im Repo.

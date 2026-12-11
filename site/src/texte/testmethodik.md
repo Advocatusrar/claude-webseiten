@@ -81,6 +81,7 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 
 - **Nutzbare Länge:** Beim Stab zählt der Teil, der beim Schaben frei liegt (nutzbare Stablänge). Den Teil für die Hand messe ich vom Daumen bis zur Handmitte (nutzbare Grifflänge). Beim Striker heißt das Stück, das die Hand fasst, nutzbarer Griff.
 - **Paracordverlängerung:** Paracord, das als Verlängerung des Griffs in der Hand liegt. Am Stab messe ich von der Lochmitte am gehaltenen Griff bis zu der Stelle, an der die Schnur am Kleinfinger-Ende der Hand austritt. Gibt es einen Spielraum, schreibe ich Minimum und Maximum.
+- **Anteil nutzbar:** wie viel Prozent der Gesamtlänge eines Stabs ich zum Schaben nutzen kann. Der Wert ist berechnet und auf ganze Prozent gerundet.
 - **Schnur:** die einfache Strecke zwischen Striker und Stab, ohne die Schlaufe doppelt zu zählen.
 - **Freie Schnurlänge:** die Schnur abzüglich der Paracordverlängerungen an Striker und Stab. Sie ist berechnet.
 - **Puffer:** zeigt, ob die freie Schnurlänge rechnerisch bis zur Stabspitze reicht. Ich ziehe von der freien Schnurlänge die Gesamtlänge des Stabs und die Verlängerung am Stab ab. Ein negativer Wert heißt: Sie reicht nicht.

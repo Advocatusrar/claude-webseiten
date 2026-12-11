@@ -213,7 +213,9 @@ Stab, Striker und Schnur.
 | Kantenlänge                                           | edge length                             |                                                                                                                                              |
 | scharfe Kanten (Anzahl)                               | sharp edges                             | Spaltenkopf bei Strikern, mit der Anzahl als Wert                                                                                            |
 | Durchmesser aus einem Foto vermessen | diameter measured from a photo | Sonst „eigene Messung“: „my own measurement“ |
-| Volumen                                               | volume                                  | Berechnet aus Durchmesser und Länge; Einheit cm³                                                                                             |
+| Volumen | volume | Berechnet aus Durchmesser und Länge; Einheit cm³. Wird nicht angezeigt: Basis uneinheitlich, nicht vergleichbar |
+| Anteil nutzbar | usable share | Nutzbare Stablänge geteilt durch Gesamtlänge, in ganzen Prozent; berechnet. Spaltenkopf „Anteil nutzbar (%)“: „Usable share (%)“ |
+| Balken (Anteil nutzbar) | bar | Dekorative Darstellung in der Tabelle der Stäbe; „Gesamtlänge auf gemeinsamer Skala“: „overall length on a common scale“ |
 | Schnur (im Set, einfache Strecke)                     | cord (single length)                    | Einfache Strecke der Schnur zwischen Striker und Stab. Die Schlaufe läuft doppelt                                                            |
 | Schnur ab Werk, Originalschnur                        | original cord                           | „ab Werk“ im Namen eines Sets: „as delivered“                                                                                                |
 | optimiert (Set mit verlängerter Schnur)               | optimised                               | Britisch mit „s“                                                                                                                             |

@@ -81,6 +81,7 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 
 - **Usable length:** for a rod, what counts is the part that lies free when scraping (usable rod length). I measure the part for the hand from the thumb to the middle of the hand (usable handle length). On a striker, the part the hand holds is called the usable handle.
 - **Paracord extension:** paracord that lies in the hand as an extension of the handle. At the rod I measure from the middle of the hole at the held handle to where the cord leaves at the little-finger end of the hand. Where there is a range, I give the minimum and the maximum.
+- **Usable share:** how many per cent of the overall length of a rod I can use for scraping. The value is calculated and rounded to whole per cent.
 - **Cord:** the single length between the striker and the rod, without counting the loop twice.
 - **Free cord length:** the cord less the paracord extensions at the striker and the rod. It is calculated.
 - **Buffer:** shows whether the free cord length reaches the tip of the rod on paper. From the free cord length I subtract the overall length of the rod and the extension at the rod. A negative value means it does not reach.
