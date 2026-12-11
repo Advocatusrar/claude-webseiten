@@ -991,9 +991,10 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   white-space: nowrap;
 }
 
-/* Decorative bar of the usable share in the table of rods: overall length of the rod on a scale common to all rods (the
-   outlined bar), its usable part on top (the filled accent bar). The numbers stand in the cells; the bar is aria-hidden. Colours of
-   the theme: the accent fill against the outlined bar and the outline against the table both have enough contrast. */
+/* Decorative bar of the usable share in the table of sets: overall length of the rod on a scale common to all rods
+   (the outlined bar), its usable part on top (the filled accent bar). The numbers stand in the cells; the bar is
+   aria-hidden. Colours of the theme: the accent fill against the outlined bar and the outline against the table both
+   have enough contrast. */
 .balken {
   display: inline-block;
   vertical-align: middle;
@@ -1062,36 +1063,19 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   padding-top: 0;
 }
 
-.mess-aufklapp > summary {
-  display: flex;
-  align-items: center;
+/* The summary "Alle Maße" and "Begriffe erklärt" are the .aufklapp summaries (arrow, size of the target) without the
+   frame: the details sit in a table cell and under the table. */
+.messdaten .mess-aufklapp > summary {
   gap: var(--space-2);
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 600;
-  /* The sticky left edge keeps the summary in view while the table scrolls sideways on a narrow screen. */
+  padding: 0;
+}
+
+/* Between about 41 and 46 rem the table is wider than its frame and scrolls sideways (not stacked yet): the summary of
+   a set then stays at the left edge of the visible part, as do the blocks below it. */
+.mess-details-zeile .mess-aufklapp > summary {
   position: sticky;
   left: var(--space-4);
   width: fit-content;
-}
-
-.mess-aufklapp > summary::-webkit-details-marker {
-  display: none;
-}
-
-.mess-aufklapp > summary::before {
-  content: '';
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-}
-
-.mess-aufklapp[open] > summary::before {
-  transform: rotate(45deg);
 }
 
 /* The explanation of the terms under the table: a details element of the same look, closed at the start. */
@@ -1117,8 +1101,23 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
 .mess-titel {
   margin: 0 0 var(--space-1);
+  font: inherit;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+/* The heading "Begriffe erklärt" inside the summary (in .prose, whose heading margins would otherwise apply). */
+.messdaten .mess-begriffe .aufklapp-titel {
+  margin: 0;
+  font: inherit;
+}
+
+/* The mark under a value that rests on a photo or an assumption: its own line under the number, right-aligned, so the
+   numbers of the column stay in line. In the stacked view it follows the value. */
+.mess-marke {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .mess-block dl {
@@ -1189,6 +1188,11 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
     font-weight: 400;
   }
 
+  .mess-marke {
+    display: inline;
+    margin-left: 0.4em;
+  }
+
   /* The value and, behind it, the figure and bar of the share stay on one line while there is room (the cell itself
      stays a block, as in every stacked table); the two move to the next line together. */
   .mess-anteil {
@@ -1204,16 +1208,14 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
     min-width: 0;
   }
 
-  .mess-aufklapp > summary,
+  .mess-details-zeile .mess-aufklapp > summary,
   .mess-bloecke {
     position: static;
     max-width: none;
   }
 
-  /* The summary may be as wide as the cell and wraps inside a word that is too wide (type at 200 % on a 320 px screen). */
-  .mess-aufklapp > summary {
+  .mess-details-zeile .mess-aufklapp > summary {
     width: auto;
-    overflow-wrap: anywhere;
   }
 }
 
@@ -1520,7 +1522,8 @@ legend {
   background: var(--bg);
 }
 
-.aufklapp > summary {
+.aufklapp > summary,
+.mess-aufklapp > summary {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -1542,11 +1545,13 @@ legend {
   min-width: 0;
 }
 
-.aufklapp > summary::-webkit-details-marker {
+.aufklapp > summary::-webkit-details-marker,
+.mess-aufklapp > summary::-webkit-details-marker {
   display: none;
 }
 
-.aufklapp > summary::before {
+.aufklapp > summary::before,
+.mess-aufklapp > summary::before {
   content: '';
   flex: none;
   width: 0.5rem;
@@ -1556,7 +1561,8 @@ legend {
   transform: rotate(-45deg);
 }
 
-.aufklapp[open] > summary::before {
+.aufklapp[open] > summary::before,
+.mess-aufklapp[open] > summary::before {
   transform: rotate(45deg);
 }
 

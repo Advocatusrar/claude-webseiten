@@ -1,6 +1,7 @@
 // The operator's own measurements of rods, strikers and sets (block `messungen` of the collection `produkte`,
-// docs/spec-daten.md) as the rows of the table of the comparison page (one row per set, its rod and striker under "Alle Maße"), in German and English. Measurements of
-// dimensions are no test results: a product with only `messungen` has no `eigenerTest` and is not counted as tested.
+// docs/spec-daten.md) as the rows of the table of the comparison page (one row per set, its rod and striker under
+// "Alle Maße"), in German and English. Measurements of dimensions are no test results: a product with only `messungen`
+// has no `eigenerTest` and is not counted as tested.
 import type { CollectionEntry } from 'astro:content';
 import { zahlSprache } from './format';
 import type { Sprache } from './sprache';
@@ -45,8 +46,9 @@ export function kinderEignungGemessenerInTabelle(produkte: readonly Produkt[]): 
 }
 
 /**
- * The rods, strikers and sets (the rows of the measurement table are the sets), each sorted by name. Throws, so that the build stops, if a set names a rod or striker that
- * does not exist or is of another kind, or (English) if a note has no translation or the other way round.
+ * The rods, strikers and sets (the rows of the measurement table are the sets), each sorted by name. Throws, so that
+ * the build stops, if a set names a rod or striker that does not exist or is of another kind, or (English) if a note
+ * has no translation or the other way round.
  */
 export function messdaten(produkte: readonly Produkt[], sprache: Sprache): Messdaten {
   const name = (p: Produkt) => (sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name);
@@ -97,7 +99,10 @@ export function bereich(von: number | undefined, bis: number | undefined, sprach
   return `${zahlSprache(von, sprache)} ${sprache === 'en' ? 'to' : 'bis'} ${zahlSprache(bis, sprache)}`;
 }
 
-/** Usable share of a rod in whole percent: usable rod length divided by overall length (calculated on the page, not stored). */
+/**
+ * Usable share of a rod in whole percent: usable rod length divided by overall length (calculated on the page, not
+ * stored).
+ */
 export function anteilNutzbar(m: Pick<Messungen, 'nutzbare_stablaenge_cm' | 'gesamtlaenge_cm'>): number | undefined {
   const { nutzbare_stablaenge_cm: nutzbar, gesamtlaenge_cm: gesamt } = m;
   if (nutzbar === undefined || gesamt === undefined || gesamt <= 0 || nutzbar > gesamt) return undefined;

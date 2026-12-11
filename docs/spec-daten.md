@@ -4,7 +4,7 @@ Status: freigegeben
 Version: 1.1
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
-eine kompakte Satztabelle mit 13 Zeilen. Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
+eine kompakte Set-Tabelle mit 13 Zeilen. Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile klappt „Alle Maße“
 auf (`<details>`, ohne Skript) mit den drei Blöcken Stab, Striker und Schnur; kein bisher angezeigter Wert fällt weg. Ein Stab oder
 Striker ohne Set bricht den Build ab, weil seine Werte sonst nirgends stünden.
@@ -51,7 +51,7 @@ Personenangaben.
   Beobachtung. Beim Sharpal 129N steht das Kantenmaterial „Wolframkarbid“ (englisch „tungsten carbide“) unter
   `herstellerangaben` (`material`, `material_en`) mit `quelle_url`
   (https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool, dieselbe Quelle wie im Artikel
-  „Striker: Worauf achten“). Die Seite zeigt es in der Zeile des Strikers als eigenen Satz „Kanten laut Hersteller aus
+  „Striker: Worauf achten“). Die Seite zeigt es im Block „Striker“ unter „Alle Maße“ als eigenen Satz „Kanten laut Hersteller aus
   Wolframkarbid (Quelle)“ mit Link, nie vermischt mit den eigenen Messungen; die eigene Beobachtung „sehr stabile und
   harte Kanten“ bleibt in der Notiz.
 - **Sharpal 129N und Silent Bushcraft XXXL:** Der Sharpal ist nur ein Ersatz-Striker für den Silent Bushcraft XXXL,
@@ -82,7 +82,11 @@ Betreibers.
   zusammen mit dem Wildo-Striker. Ein Test steht nicht dahinter. Das Skript trägt den Satz in `NOTIZEN` ein
   (englisch: „I use the rod with the Wildo striker.“).
 - **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
-  Tabelle beim Set (im Block „Schnur“ unter „Alle Maße“).
+  Notiz des Sets (Block „Schnur“ unter „Alle Maße“) und als Marke „Annahme“ unter der freien Schnurlänge in der Zeile
+  des Sets. Die Marke kommt aus dem Feld `striker_verlaengerung_annahme` (`true`) in den Messungen des Sets; das Skript
+  setzt es, wenn die Notiz der Excel-Datei „Annahme für die Striker-Verlängerung“ enthält.
+- **Durchmesser aus Foto:** Jeder aus einem Foto vermessene Stabdurchmesser trägt in der Zeile des Sets die Marke „aus
+  Foto“ („from photo“), aus `durchmesser_herkunft: foto`.
 - **Tester:** „Funken & Stahl“.
 - **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben;
   bei Ödland, Ember Rock, Newaner und Silent Bushcraft aus einem Foto vermessen (kein eigenes Datum). Lochdurchmesser
@@ -102,7 +106,7 @@ Betreibers.
   `durchmesser_mm` und `durchmesser_herkunft`, `loch_mm`, berechnet `griffstrecke_min_cm`, `griffstrecke_max_cm`,
   `rundungsrest_cm` und `volumen_cm3` (nicht angezeigt). Striker mit `nutzbarer_griff_cm`, `paracord_cm`, `scharfe_kanten`,
   `kantenlaenge_cm`, `loch_mm`, berechnet `griff_gesamt_cm`. Set (`set`) mit `stab` und `striker` (Verweise auf
-  Produkte; eine unbekannte Kennung bricht den Build ab), `schnur_cm`, `schnurmessung`, berechnet `freie_laenge_cm`,
+  Produkte; eine unbekannte Kennung bricht den Build ab), `schnur_cm`, `schnurmessung`, berechnet `freie_laenge_cm`, optional `striker_verlaengerung_annahme`,
   `puffer_cm`, `mindestschnur_cm`. Dazu je Produkt `tester`, `stand` (Datenstand je Gruppe), `notiz` und `notiz_en`.
 - Das Schema prüft, dass bei einem Bereich das Minimum nicht größer ist als das Maximum (`paracord_min_cm` und
   `paracord_max_cm`, `griffstrecke_min_cm` und `griffstrecke_max_cm`).

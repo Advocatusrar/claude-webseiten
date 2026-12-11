@@ -140,6 +140,9 @@ const messungen = z
     schnur_cm: cm.optional(), // single length of the cord between striker and rod
     schnurmessung: z.enum(['ohne-vermerk', 'nachgemessen', 'extra-test', 'keine-schnur']).optional(),
     freie_laenge_cm: z.number().optional(), // calculated
+    // true: the striker extension of this set is an assumption, not measured, so the free cord length rests on it
+    // (the page marks the free cord length of the set "Annahme").
+    striker_verlaengerung_annahme: z.boolean().optional(),
     puffer_cm: z.number().optional(), // calculated, not checked in practice
     mindestschnur_cm: cm.optional(), // calculated, not checked in practice
     // Note of the operator (German) and its English translation: both or neither (the English page checks it).
@@ -178,6 +181,7 @@ const FELDER_SET = [
   'schnur_cm',
   'schnurmessung',
   'freie_laenge_cm',
+  'striker_verlaengerung_annahme',
   'puffer_cm',
   'mindestschnur_cm',
 ] as const;

@@ -1,6 +1,6 @@
 // The operator's own measurements of dimensions (docs/spec-daten.md, version 1.0): 12 rods, 11 strikers and 13 sets in
 // src/content/produkte (block `messungen`, not `eigenerTest`), shown in one table of the 13 sets on /vergleichstest/ and
-// /en/comparison/, the values of each set's rod, striker and cord under "Alle Maße" / "All measurements".
+// /en/comparison/, the values of each set's rod, striker and cord under "Alle Maße" / "All dimensions".
 //
 // - The product files: they pass the schema of src/content.config.ts, there are 12, 11 and 13 of them, none has
 //   `eigenerTest`; no key that looks like personal data, no retailer value; no spreadsheet is tracked in the repository;
@@ -439,9 +439,10 @@ const FALL = {
     getestet: /getestet|Testergebnis/i,
     zahl: /^(?:−?\d+(?:,\d+)?(?: bis −?\d+(?:,\d+)?)?|keine Angabe)$/,
     datenstand: [
-      'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026. Durchmesser: eigene Messung, bei 4 Stäben aus einem Foto vermessen. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
-      'Datenstand: Griffe und Paracordverlängerungen 22. November 2026; Kanten 29. September 2026. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
+      'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026. Durchmesser: eigene Messung, bei 4 Stäben aus einem Foto vermessen.',
+      'Datenstand Striker: Griffe und Paracordverlängerungen 22. November 2026; Kanten 29. September 2026.',
       'Datenstand Schnur: 22. November 2026.',
+      'Die Lochdurchmesser habe ich aus einem Foto vermessen.',
     ],
   },
   en: {
@@ -450,7 +451,7 @@ const FALL = {
     tabelle: 'sets',
     ueberschrift: 'Sets (13)',
     caption: 'Dimensions of the sets with rod, striker and cord',
-    alleMasse: 'All measurements',
+    alleMasse: 'All dimensions',
     hinweisPuffer: 'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
     produkteH2: 'Products compared',
     box: 'Status of the tests',
@@ -462,9 +463,10 @@ const FALL = {
     getestet: /\btested\b|\btest results?\b/i,
     zahl: /^(?:−?\d+(?:\.\d+)?(?: to −?\d+(?:\.\d+)?)?|no data)$/,
     datenstand: [
-      'Data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026. Diameter: my own measurement, for 4 rods measured from a photo. I measured the hole diameters from a photo.',
-      'Data as of: handles and paracord extensions 22 November 2026; edges 29 September 2026. I measured the hole diameters from a photo.',
+      'Rod data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026. Diameter: my own measurement, for 4 rods measured from a photo.',
+      'Striker data as of: handles and paracord extensions 22 November 2026; edges 29 September 2026.',
       'Cord data as of: 22 November 2026.',
+      'I measured the hole diameters from a photo.',
     ],
   },
 } as const;
@@ -647,7 +649,7 @@ function bloecke(html: string): Block[] {
   const start = /<div\b[^>]*class="mess-block"[^>]*>/g;
   return [...html.matchAll(start)].map((m) => {
     const block = element(html.slice(m.index), /<div\b[^>]*class="mess-block"[^>]*>/);
-    const titel = element(block, /<p\b[^>]*class="mess-titel"[^>]*>/);
+    const titel = element(block, /<h4\b[^>]*class="mess-titel"[^>]*>/);
     return {
       attr: attribute(block),
       titelId: attribute(titel).id,
@@ -1251,7 +1253,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(zahlen.length, 'number cells').toBe(5 * IDS.sets.length);
     const einfach = zahlen
       .filter((z) => z.attr['data-label'] !== HAUPT[sprache].labels[1])
-      .map((z) => z.text)
+      .map((z) => text(z.html.replace(/<span class="klein mess-marke">[\s\S]*?<\/span>/, '')))
       .filter((w) => !fall.zahl.test(w) && w !== (sprache === 'de' ? 'keine Schnur' : 'no cord'));
     expect(einfach, 'number cells not in the format of the language').toEqual([]);
     const zahlenwerte = tab.paare.flatMap((x) =>
@@ -1283,7 +1285,8 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
   it('gives each set its rod, striker and cord with their names, and names the dates of the data', async () => {
     const teil = messteil(await rendern(sprache));
     const tab = satzzeilen(teil);
-    // The old links from the sets to the rows of the rods and strikers are gone with those rows: nothing links inside the table but the manufacturer source.
+    // The old links from the sets to the rows of the rods and strikers are gone with those rows: nothing links inside
+    // the table but the manufacturer source.
     const links = tags(tab.rumpf.map((r) => r.zellen.map((z) => z.html).join(' ')).join(' '), 'a').map((a) => a.href);
     expect(links).toEqual([SHARPAL_QUELLE]);
     for (const { zeile, bloecke: bl } of tab.paare) {
@@ -1566,7 +1569,14 @@ describe('sentences on the dates of the data under the table, with changed data'
     liste.filter((x) => x.data.kategorie === kategorie && x.data.messungen).map((x) => x.data.messungen as Messungen);
   const ohne = (m: Messungen, ...felder: string[]) => felder.forEach((f) => delete m[f]);
   type Saetze = Record<Tabelle, string[]>;
-  const SZENARIEN: { fall: string; aendern: (liste: Produkt[]) => void; de: Saetze; en: Saetze }[] = [
+  // `loch`: the one sentence on the hole diameters of rods and strikers together, after the sentences of the tables.
+  const SZENARIEN: {
+    fall: string;
+    aendern: (liste: Produkt[]) => void;
+    de: Saetze;
+    en: Saetze;
+    loch: Record<Sprache, string[]>;
+  }[] = [
     {
       fall: 'one rod diameter from a photo, no date of the diameters, two dates of the lengths, some striker holes from a photo, no date of the edges, no date of the cords',
       aendern: (liste) => {
@@ -1580,21 +1590,21 @@ describe('sentences on the dates of the data under the table, with changed data'
       },
       de: {
         staebe: [
-          'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026 und 22. November 2026. Durchmesser: eigene Messung, bei 1 Stab aus einem Foto vermessen. Die Lochdurchmesser habe ich aus einem Foto vermessen.',
+          'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026 und 22. November 2026. Durchmesser: eigene Messung, bei 1 Stab aus einem Foto vermessen.',
         ],
-        striker: [
-          'Datenstand: Griffe und Paracordverlängerungen 22. November 2026. Einige Lochdurchmesser habe ich aus einem Foto vermessen.',
-        ],
+        striker: ['Datenstand Striker: Griffe und Paracordverlängerungen 22. November 2026.'],
         sets: [],
       },
       en: {
         staebe: [
-          'Data as of: lengths, handles and paracord extensions 21 November 2026 and 22 November 2026. Diameter: my own measurement, for 1 rod measured from a photo. I measured the hole diameters from a photo.',
+          'Rod data as of: lengths, handles and paracord extensions 21 November 2026 and 22 November 2026. Diameter: my own measurement, for 1 rod measured from a photo.',
         ],
-        striker: [
-          'Data as of: handles and paracord extensions 22 November 2026. I measured some hole diameters from a photo.',
-        ],
+        striker: ['Striker data as of: handles and paracord extensions 22 November 2026.'],
         sets: [],
+      },
+      loch: {
+        de: ['Einige Lochdurchmesser habe ich aus einem Foto vermessen.'],
+        en: ['I measured some hole diameters from a photo.'],
       },
     },
     {
@@ -1616,6 +1626,7 @@ describe('sentences on the dates of the data under the table, with changed data'
         sets: ['Datenstand Schnur: 22. November 2026.'],
       },
       en: { staebe: ['Diameter: measured from a photo.'], striker: [], sets: ['Cord data as of: 22 November 2026.'] },
+      loch: { de: [], en: [] },
     },
     {
       fall: 'nothing to say on the rods; on the strikers only the date of the edges and no hole from a photo',
@@ -1631,14 +1642,15 @@ describe('sentences on the dates of the data under the table, with changed data'
       },
       de: {
         staebe: [],
-        striker: ['Datenstand: Kanten 29. September 2026.'],
+        striker: ['Datenstand Striker: Kanten 29. September 2026.'],
         sets: ['Datenstand Schnur: 22. November 2026.'],
       },
       en: {
         staebe: [],
-        striker: ['Data as of: edges 29 September 2026.'],
+        striker: ['Striker data as of: edges 29 September 2026.'],
         sets: ['Cord data as of: 22 November 2026.'],
       },
+      loch: { de: [], en: [] },
     },
     {
       fall: 'no rod diameter from a photo, some rod holes from a photo',
@@ -1649,17 +1661,21 @@ describe('sentences on the dates of the data under the table, with changed data'
       },
       de: {
         staebe: [
-          'Datenstand: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026. Durchmesser: eigene Messung. Einige Lochdurchmesser habe ich aus einem Foto vermessen.',
+          'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026. Durchmesser: eigene Messung.',
         ],
         striker: [FALL.de.datenstand[1]],
         sets: [FALL.de.datenstand[2]],
       },
       en: {
         staebe: [
-          'Data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026. Diameter: my own measurement. I measured some hole diameters from a photo.',
+          'Rod data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026. Diameter: my own measurement.',
         ],
         striker: [FALL.en.datenstand[1]],
         sets: [FALL.en.datenstand[2]],
+      },
+      loch: {
+        de: ['Einige Lochdurchmesser habe ich aus einem Foto vermessen.'],
+        en: ['I measured some hole diameters from a photo.'],
       },
     },
   ];
@@ -1670,10 +1686,10 @@ describe('sentences on the dates of the data under the table, with changed data'
       szenario.aendern(liste);
       const html = await container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
       // The sentences under the table, as written (no tags inside, entities decoded): no " ." or ";." left over. They
-      // come in the order rods, strikers, cord; one that has nothing to say stays out.
+      // come in the order rods, strikers, cord, holes; one that has nothing to say stays out.
       const abschnitt = element(html, new RegExp(`<section\\b[^>]*aria-labelledby="${FALL[sprache].tabelle}"[^>]*>`));
       const ist = [...abschnitt.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => entitaeten(m[1]));
-      expect(ist).toEqual(TABELLEN.flatMap((t) => szenario[sprache][t]));
+      expect(ist).toEqual([...TABELLEN.flatMap((t) => szenario[sprache][t]), ...szenario.loch[sprache]]);
       for (const satz of ist)
         expect(satz, 'left over punctuation or space').not.toMatch(/\s[.;,]|[;,:]\s*\.|\.\.|\s{2}|^\s|\s$|<|>/);
     });
@@ -1760,6 +1776,9 @@ const WOERTER: Record<
     bauart: Record<string, string>;
     herkunft: Record<string, string>;
     schnurmessung: Record<string, string>;
+    /** The marks under a diameter from a photo and under a free cord length that rests on an assumption. */
+    foto: string;
+    annahme: string;
     bis: string;
     material: (stoff: string) => string;
   }
@@ -1778,6 +1797,8 @@ const WOERTER: Record<
       'extra-test': 'extra Test',
       'keine-schnur': 'keine Schnur',
     },
+    foto: 'aus Foto',
+    annahme: 'Annahme',
     bis: 'bis',
     material: (stoff) => `Kanten laut Hersteller aus ${stoff} (Quelle).`,
   },
@@ -1795,6 +1816,8 @@ const WOERTER: Record<
       'extra-test': 'separate trial',
       'keine-schnur': 'no cord',
     },
+    foto: 'from photo',
+    annahme: 'assumption',
     bis: 'to',
     material: (stoff) => `Edges made of ${stoff} according to the manufacturer (source).`,
   },
@@ -1834,6 +1857,7 @@ const GEZEIGT: Record<string, string[]> = {
     'schnur_cm',
     'schnurmessung',
     'freie_laenge_cm',
+    'striker_verlaengerung_annahme',
     'puffer_cm',
     'mindestschnur_cm',
     'notiz',
@@ -1910,11 +1934,16 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
       name(set),
       z(s.gesamtlaenge_cm),
       anteil === undefined ? z(s.nutzbare_stablaenge_cm) : `${z(s.nutzbare_stablaenge_cm)} ${anteil} %`,
-      z(s.durchmesser_mm),
+      // A diameter from a photo and a free cord length that rests on an assumed striker extension carry a mark.
+      [z(s.durchmesser_mm), s.durchmesser_mm !== undefined && s.durchmesser_herkunft === 'foto' ? w.foto : '']
+        .filter(Boolean)
+        .join(' '),
       z(k.nutzbarer_griff_cm),
       m.freie_laenge_cm === undefined && m.schnurmessung === 'keine-schnur'
         ? w.schnurmessung['keine-schnur']
-        : z(m.freie_laenge_cm),
+        : [z(m.freie_laenge_cm), m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme ? w.annahme : '']
+            .filter(Boolean)
+            .join(' '),
     ],
     einheiten: {
       zellen: [
@@ -1986,12 +2015,16 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
 /** The same as the page shows it, for one row and its details row (satzzeilen). */
 function istSatz(paar: ReturnType<typeof satzzeilen>['paare'][number]) {
   const werte = paar.zeile.zellen.slice(1);
-  const nutzbar = tags(werte[1]?.html ?? '', 'span').find((x) => x.class === 'mess-wert');
+  const wertSpan = (html: string) => tags(html, 'span').find((x) => x.class === 'mess-wert');
+  const nutzbar = wertSpan(werte[1]?.html ?? '');
   const zeileHtml = paar.zeile.zellen.map((z) => `<${z.tag} ${Object.keys(z.attr).join(' ')}>${z.html}`).join('');
   return {
     zeile: paar.zeile.zellen.map((z) => z.text),
     einheiten: {
-      zellen: werte.map((z) => z.attr['data-einheit'] ?? null),
+      // On the cell, or (the diameter and the free cord length, which may carry a mark) on the span of the value.
+      zellen: werte.map(
+        (z, i) => z.attr['data-einheit'] ?? (i === 1 ? null : (wertSpan(z.html)?.['data-einheit'] ?? null)),
+      ),
       nutzbar: nutzbar?.['data-einheit'] ?? null,
       anzahl: [...zeileHtml.matchAll(/data-einheit\b/g)].length,
     },

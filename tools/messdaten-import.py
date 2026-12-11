@@ -520,6 +520,8 @@ def sets(zeilen, stab_daten, striker_daten):
         if messung not in SCHNURMESSUNG:
             raise Fehler(f'set "{name}": unknown cord measurement "{messung}"')
         de, en = notiz("set", name, z["Hinweis"])
+        # The note of the file says that the striker extension is an assumption; the page marks the free cord length.
+        annahme = "Annahme für die Striker-Verlängerung" in (text(z["Hinweis"]) or "")
         ergebnis[name] = {
             "rod": stab_name,
             "striker": striker_name,
@@ -531,6 +533,7 @@ def sets(zeilen, stab_daten, striker_daten):
                 "schnur_cm": schnur,
                 "schnurmessung": SCHNURMESSUNG[messung],
                 "freie_laenge_cm": frei,
+                "striker_verlaengerung_annahme": True if annahme else None,
                 "puffer_cm": puffer,
                 "mindestschnur_cm": mindest,
                 "notiz": de,

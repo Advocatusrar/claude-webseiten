@@ -117,7 +117,7 @@ const SEITEN = [
     pfad: 'en/comparison/',
     tabellen: ['sets'],
     berechnet: 'calculated',
-    alleMasse: 'All measurements for Bushmen Hardy XL, as delivered',
+    alleMasse: 'All dimensions for Bushmen Hardy XL, as delivered',
     bloecke: ['Rod: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Cord'],
   },
 ];
@@ -154,6 +154,10 @@ function zellenLage() {
         nachWert: nach(zahl ?? td),
         nachZelle: nach(td),
         nachProzent: nach(prozent),
+        // The unit sits on the span of the value where there is one (usable length; diameter and free cord, which may
+        // carry a mark "aus Foto" / "Annahme" after the value), else on the cell.
+        mitWert: zahl !== null,
+        marke: (td.querySelector('.mess-marke')?.textContent ?? '').trim() || null,
         prozent: prozent ? (prozent.textContent ?? '').trim() : null,
         anzeige: prozent ? getComputedStyle(prozent.parentElement!).display : null,
         kaesten: { wert: kasten(zahl), prozent: kasten(prozent), balken: kasten(td.querySelector('svg')) },
@@ -312,10 +316,13 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
             zelle: `${z.id} ${j + 1}`,
             einheit: einheit(x.wert, j),
             nachWert: nachher(einheit(x.wert, j)),
-            nachZelle: x.prozent === null ? nachher(einheit(x.wert, j)) : 'none',
+            nachZelle: x.mitWert ? 'none' : nachher(einheit(x.wert, j)),
             nachProzent: x.prozent === null ? null : 'none',
             imText: false,
-            name: [`${x.label}:`, x.wert, einheit(x.wert, j), x.prozent].filter(Boolean).join(' ').replace(/\s+/g, ' '),
+            name: [`${x.label}:`, x.wert, einheit(x.wert, j), x.marke, x.prozent]
+              .filter(Boolean)
+              .join(' ')
+              .replace(/\s+/g, ' '),
           })),
         ),
       );
@@ -389,7 +396,7 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
           z.zellen.map((x, j) => ({
             zelle: `${z.id} ${j + 1}`,
             nach: ['none', 'none', 'none'],
-            name: [x.wert, x.prozent].filter(Boolean).join(' ').replace(/\s+/g, ' '),
+            name: [x.wert, x.marke, x.prozent].filter(Boolean).join(' ').replace(/\s+/g, ' '),
           })),
         ),
       );
