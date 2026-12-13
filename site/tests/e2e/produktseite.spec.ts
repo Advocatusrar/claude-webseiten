@@ -8,8 +8,13 @@
 // - the operator's assessment in a box of its own, named by it ("Meine Gesamteinschätzung: Platz 3 von 13 gemessenen
 //   Sets"), marked as his own judgement;
 // - the ranks by measurement as computed from the product files on 13 December 2026: 1 of 13, 2 of 13, 2 of 12, 6 of
-//   13, 8 of 13 with the values 11,7 cm, 20,3 cm, 34 cm, 12,7 mm, 3,5 cm; a rank with a tie carries "*", and the line
-//   below names exactly those measurements; the mean of the places 3,8, rank 2 of 13;
+//   13, 8 of 13 with the values 11,7 cm, 20,3 cm, 34 cm, 12,7 mm, 3,5 cm, then as the last row of the table (a row
+//   header, in its body) the mean of the places 3,8, rank 2 of 13, set apart from the row above by bolder type or a
+//   stronger line in each value cell; no tie marks (no "*", no line on shared places, although the set shares places);
+//   below the table the note on the method, the only paragraph of the section;
+// - the verdict as the product text has it, then the line on the origin of the sample ("Herkunft: selbst gekauft und
+//   bezahlt, nicht vom Hersteller gestellt."); the sentence "Das Set habe ich selbst gekauft." / "I bought the set
+//   myself." nowhere on the page, nor in the product text;
 // - the sections in this order: Eigenschaften und Einschränkungen, Technische Daten, Alternativen, Plätze je Messwert,
 //   Mein Fazit, Weiterführende Artikel (ids eigenschaften, technik, alternativen, plaetze, fazit, weiterfuehrend);
 // - strengths and weaknesses visible, as loaded: a card "Stärken" / "Strengths" and one "Schwächen" / "Weaknesses" (H3)
@@ -85,7 +90,14 @@ const SOLL = {
       ['Durchmesser Stab', '12,7 mm', '6 von 13'],
       ['Griff Striker', '3,5 cm', '8 von 13'],
     ],
-    mittel: 'Mittelwert der Plätze: 3,8, damit Rang 2 von 13.',
+    // the mean of the places as the last row of the table (tests/unit/produktseite-layout.test.ts: from mittlerePlatz)
+    mittelZeile: ['Mittelwert Platz', '3,8', '2 von 13'],
+    // the note on the method below the table, the only paragraph of the section
+    methode: 'Fehlt ein Wert, zählt er als letzter Platz.',
+    gleichauf: /Gleicher Platz/,
+    // the line under the verdict, and the sentence the verdict no longer ends with
+    herkunft: 'Herkunft: selbst gekauft und bezahlt, nicht vom Hersteller gestellt.',
+    alterSatz: 'Das Set habe ich selbst gekauft.',
     eigene: 'Meine Messungen im Überblick',
     hersteller: 'Herstellerangaben',
     // no card for the manufacturer's length and diameter of the rod (my own measurements give them), none of their
@@ -127,7 +139,11 @@ const SOLL = {
       ['Rod diameter', '12.7 mm', '6 of 13'],
       ['Striker handle', '3.5 cm', '8 of 13'],
     ],
-    mittel: 'Average rank: 3.8, which gives it rank 2 of 13.',
+    mittelZeile: ['Average rank', '3.8', '2 of 13'],
+    methode: 'If a value is missing, it counts as the last rank.',
+    gleichauf: /Same rank/,
+    herkunft: 'Origin: bought and paid for myself, not supplied by the manufacturer.',
+    alterSatz: 'I bought the set myself.',
     eigene: 'My measurements at a glance',
     hersteller: 'Manufacturer specifications',
     ohneKarte: ['Length', 'Diameter'],
@@ -300,29 +316,63 @@ for (const sprache of SPRACHEN) {
         await expect(box).toContainText(soll.eigenesUrteil);
       });
 
-      await test.step('ranks by measurement and the mean', async () => {
+      await test.step('ranks by measurement, the mean as the last row, set apart; no tie marks', async () => {
         const abschnitt = page.locator('section').filter({ has: page.getByRole('heading', { name: soll.plaetze }) });
         const tabelle = abschnitt.getByRole('table');
         await expect(tabelle).toHaveCount(1);
-        const zeilen = await tabelle
-          .getByRole('row')
-          .evaluateAll((rs) =>
-            rs.map((r) =>
-              [...r.querySelectorAll('th, td')].map((c) => (c.textContent ?? '').replace(/\s+/g, ' ').trim()),
-            ),
-          );
-        expect(zeilen[0]).toEqual([...soll.kopf]);
-        const rumpf = zeilen.slice(1);
-        expect(rumpf.map(([m, w, p]) => [m, w, p.replace(/\*$/, '')])).toEqual(soll.zeilen.map((z) => [...z]));
-        // a rank with a tie carries "*", and the note below names exactly those measurements
-        const mitStern = rumpf.filter(([, , p]) => p.endsWith('*')).map(([m]) => m);
-        expect(mitStern.length, 'ranks shared with other sets').toBeGreaterThan(0);
-        const hinweis = abschnitt.locator('p').filter({ hasText: /^\s*\*/ });
-        await expect(hinweis).toHaveCount(1);
-        await expect(hinweis).toBeVisible();
-        const hinweisText = (await hinweis.textContent()) ?? '';
-        expect(soll.zeilen.map(([m]) => m).filter((m) => hinweisText.includes(m))).toEqual(mitStern);
-        await expect(abschnitt.getByText(soll.mittel, { exact: true })).toBeVisible();
+        const t = await tabelle.evaluate((tab) => {
+          const norm = (x: string | null) => (x ?? '').replace(/\s+/g, ' ').trim();
+          const zeilen = [...tab.querySelectorAll('tr')];
+          // the look of the value cells (td) of a row: weight of the type, width of the line above
+          const stil = (tr: Element) =>
+            [...tr.querySelectorAll('td')].map((c) => {
+              const cs = getComputedStyle(c);
+              return { gewicht: Number(cs.fontWeight), linie: parseFloat(cs.borderTopWidth) };
+            });
+          const letzte = zeilen.at(-1)!;
+          return {
+            zeilen: zeilen.map((r) => [...r.querySelectorAll('th, td')].map((c) => norm(c.textContent))),
+            // the head of the last row: a row header, and the last row in the body of the table
+            letzteKopf: letzte.querySelector('th')?.getAttribute('scope') ?? null,
+            imRumpf: letzte.parentElement?.tagName ?? null,
+            letzte: stil(letzte),
+            davor: stil(zeilen.at(-2)!),
+            text: norm(tab.closest('section')!.textContent),
+            absaetze: [...tab.closest('section')!.querySelectorAll('p')].map((x) => norm(x.textContent)),
+          };
+        });
+        expect(t.zeilen, 'head, a row per measurement, the mean last').toEqual([
+          [...soll.kopf],
+          ...soll.zeilen.map((z) => [...z]),
+          [...soll.mittelZeile],
+        ]);
+        expect([t.letzteKopf, t.imRumpf], 'the mean row: a row header, in the body').toEqual(['row', 'TBODY']);
+        // set apart from the row above it: bolder type or a stronger line above, in every value cell
+        expect(t.letzte.length, 'value cells (control)').toBe(2);
+        expect(
+          t.letzte.map((c, i) => c.gewicht > t.davor[i]!.gewicht || c.linie > t.davor[i]!.linie),
+          `the mean row set apart (${JSON.stringify({ letzte: t.letzte, davor: t.davor })})`,
+        ).toEqual([true, true]);
+        await expect(tabelle.getByRole('row').last()).toBeVisible();
+        // no tie marks: no asterisk in the section, no line naming shared places; the note on the method stays
+        expect(t.text.includes('*'), 'an asterisk in the section').toBe(false);
+        expect(t.text.match(soll.gleichauf), 'the line on shared places').toBeNull();
+        expect(t.absaetze.length, 'paragraphs in the section').toBe(1);
+        expect(t.absaetze[0]).toContain(soll.methode);
+        await expect(abschnitt.locator('p')).toBeVisible();
+      });
+
+      await test.step('the verdict: the text of the product text, then the origin of the sample; the old sentence nowhere', async () => {
+        const fazit = page.locator('section[aria-labelledby="fazit"]');
+        const absaetze = (await fazit.locator('p').allTextContents()).map((x) => x.replace(/\s+/g, ' ').trim());
+        const textFazit = String((textVon(sprache).daten as { fazit: string }).fazit);
+        expect(absaetze, 'the verdict, then the origin').toEqual([textFazit, soll.herkunft]);
+        await expect(fazit.getByText(soll.herkunft, { exact: true })).toBeVisible();
+        // the sentence on buying the set stood at the end of the verdict; it is gone from the product text and the
+        // page (the operator's text under "Ausführlich" never had it)
+        expect(textFazit, 'the verdict of the product text').not.toContain(soll.alterSatz);
+        expect(absaetzeVon(sprache).join(' '), 'the operator text').not.toContain(soll.alterSatz);
+        expect(((await page.getByRole('main').textContent()) ?? '').replace(/\s+/g, ' ')).not.toContain(soll.alterSatz);
       });
 
       await test.step('order of the sections; strengths and weaknesses shown; the operator text under a closed details', async () => {

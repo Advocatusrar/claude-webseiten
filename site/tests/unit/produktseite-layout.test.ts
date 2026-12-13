@@ -8,6 +8,10 @@
 //   although the rod file has them (my own measurements give them), none of their values in the manufacturer block, no
 //   note on the width "(W)" anywhere; my own measurement of the diameter stays, without a note; the product texts no
 //   longer carry the field `durchmesser_hinweis` (operator decision of 13 December 2026), and the schema drops it;
+// - the ranks table: a row per measurement, then the mean of the places as the last row (a row header), its value with
+//   one decimal and its rank as mittlerePlatz() computes them from the product files, also when the measurements
+//   change; no asterisk and no line on shared places, although the set shares places; the note on the method the only
+//   paragraph of the section;
 // - strengths and weaknesses (fields `vorteile`, `nachteile`, each optional, empty by default): a card per list that
 //   has points, headed "Stärken" / "Schwächen", a point per item with an icon hidden from assistive technology; no
 //   block at all without points; a link written as [text](address) becomes a link with that text and address, and
@@ -20,6 +24,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ProduktseiteEn from '../../src/pages/en/comparison/forest-fundamentals-beast-8.astro';
 import ProduktseiteDe from '../../src/pages/vergleichstest/forest-fundamentals-beast-8-zoll.astro';
 import { collections } from '../../src/content.config';
+import { messdaten, mittlerePlatz, plaetzeJeMesswert } from '../../src/lib/messdaten';
 import { url } from '../../src/lib/url';
 import { produkttexteAusQuellen } from '../e2e/produktquellen';
 import { entitaeten } from '../e2e/ich-form';
@@ -75,6 +80,9 @@ const SEITE = {
     text: 'forest-fundamentals-beast-8-zoll',
     hersteller: 'Herstellerangaben',
     mehr: 'Mehr dazu:',
+    mittelZeile: 'Mittelwert Platz',
+    von: 'von',
+    methode: 'Platz 1 hat den größten Wert',
     // the row of my own measurement of the diameter; the manufacturer's length and diameter have no card
     durchmesser: 'Durchmesser',
     wert: '12,7 mm',
@@ -91,6 +99,9 @@ const SEITE = {
     text: 'forest-fundamentals-beast-8',
     hersteller: 'Manufacturer specifications',
     mehr: 'More on this:',
+    mittelZeile: 'Average rank',
+    von: 'of',
+    methode: 'Rank 1 has the largest value',
     durchmesser: 'Diameter',
     wert: '12.7 mm',
     ohneKarte: ['Length', 'Diameter'],
@@ -101,6 +112,8 @@ const SEITE = {
   },
 } as const;
 const ROD = 'stab-forest-fundamentals-beast-8-zoll';
+const SET = 'set-forest-fundamentals-beast-8-zoll';
+const STRIKER = 'striker-forest-fundamentals-beast-8-zoll';
 
 /** The text of an HTML fragment: tags removed, character references decoded, white space collapsed. */
 const text = (fragment: string) =>
@@ -164,7 +177,18 @@ async function seite(sprache: Sprache) {
     text: text(abschnitt),
     html: abschnitt,
   };
+  // the section of the ranks: the rows of its table (cells as text, the scope of the row header), its paragraphs
+  const plaetze = html.match(/<section\b[^>]*aria-labelledby="plaetze"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const rang = {
+    zeilen: [
+      ...(plaetze.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/)?.[1] ?? '').matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g),
+    ].map(([, tr]) => [...tr.matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, , c]) => rein(c))),
+    kopf: [...plaetze.matchAll(/<th\b([^>]*)>/g)].map(([, attr]) => attr.match(/\bscope="([^"]*)"/)?.[1] ?? ''),
+    absaetze: [...plaetze.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, p]) => text(p)),
+    text: text(plaetze),
+  };
   return {
+    rang,
     block: text(block),
     karten,
     reihen,
@@ -264,6 +288,53 @@ it('the product texts carry no durchmesser_hinweis any more, and the schema drop
   });
   expect(geprueft.success).toBe(true);
   expect(Object.keys(geprueft.data!.hersteller)).not.toContain('durchmesser_hinweis');
+});
+
+describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
+  const s = SEITE[sprache];
+  /** The mean as the page has to show it: one decimal, with a decimal comma in German. */
+  const zahl = (x: number) => (sprache === 'de' ? x.toFixed(1).replace('.', ',') : x.toFixed(1));
+  /** The last row the page has to show for these products, by mittlerePlatz(). */
+  const mittelZeile = (produkte: ReturnType<typeof produkteAusDateien>) => {
+    const m = mittlerePlatz(messdaten(produkte, sprache).sets, SET);
+    return [s.mittelZeile, zahl(m.mittel), `${m.platz} ${s.von} ${m.von}`];
+  };
+
+  it('the mean as the last row, from mittlerePlatz(); no asterisk, no line on shared places, the method below', async () => {
+    const { sets } = messdaten(produkteAusDateien(), sprache);
+    const plaetze = plaetzeJeMesswert(sets, SET);
+    expect(
+      plaetze.filter((z) => z.gleichauf.length > 0).length,
+      'places shared with other sets (control)',
+    ).toBeGreaterThan(0);
+    const { rang } = await seite(sprache);
+    expect(rang.zeilen.length, 'a row per measurement and the mean').toBe(plaetze.length + 1);
+    expect(
+      rang.zeilen.slice(0, -1).map((z) => z[2]),
+      'the places',
+    ).toEqual(plaetze.map((z) => `${z.platz} ${s.von} ${z.von}`));
+    expect(rang.zeilen.at(-1), 'the mean row').toEqual(mittelZeile(produkteAusDateien()));
+    expect(rang.kopf.slice(-1), 'its header a row header').toEqual(['row']);
+    expect(rang.text.includes('*'), 'an asterisk').toBe(false);
+    expect(rang.absaetze.length, 'paragraphs').toBe(1);
+    expect(rang.absaetze[0]).toContain(s.methode);
+  });
+
+  it('with other measurements the mean row follows mittlerePlatz()', async () => {
+    const produkte = produkteAusDateien();
+    const vorher = mittelZeile(produkte);
+    const striker = produkte.find((p) => p.id === STRIKER)! as unknown as {
+      data: { messungen: Record<string, unknown> };
+    };
+    expect(striker.data.messungen.nutzbarer_griff_cm, 'the striker handle (control)').toBe(3.5);
+    // the longest handle of all: place 1 instead of 8
+    striker.data.messungen.nutzbarer_griff_cm = 100;
+    stand.produkte = produkte;
+    const nachher = mittelZeile(produkte);
+    expect(nachher, 'another mean (control)').not.toEqual(vorher);
+    const { rang } = await seite(sprache);
+    expect(rang.zeilen.at(-1)).toEqual(nachher);
+  });
 });
 
 describe('strengths and weaknesses', () => {
