@@ -93,9 +93,9 @@ Ein guter Striker ist für mich vielseitig einsetzbar. Mit seiner harten Kante k
 
 Beim Aufrauen der Birkenrinde zeigt sich der Unterschied besonders deutlich. Dafür brauche ich eine lange, gerade Kante. Viele Striker mit Griff sind länglich und schmal. Steht der Griff seitlich über, komme ich mit der langen Kante schlecht an die Rinde heran. Benutze ich die schmale Kante, konzentriert sich der Druck auf eine kleine Stelle. Das macht den Zunder oft kaputt.
 
-Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine nutzbare Kante, sie wird schnell stumpf, und die Grifffläche ist kurz. Das ist mir bei vielen Multifunktions-Strikern aufgefallen. Es gibt Ausnahmen, aber die meisten haben mich aus diesen Gründen wenig überzeugt.
+Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine nutzbare Kante, sie wird schnell stumpf, und die Grifffläche ist kurz. Das ist mir bei vielen Multitool-Strikern aufgefallen. Es gibt Ausnahmen, aber die meisten haben mich aus diesen Gründen wenig überzeugt.
 
-## Meine drei besten Striker im Vergleich mit einem günstigen Multifunktions-Striker
+## Meine drei besten Striker im Vergleich mit einem günstigen Multitool-Striker
 
 ### Wildo Striker als Allroundtalent
 
@@ -113,13 +113,13 @@ Bei manchen Versuchen mit dem Sharpal löste sich nur ein einzelner länglicher 
 
 ### Forest Fundamentals Striker zum Schaben von Zunder
 
-Der Forest Fundamentals ist deutlich stabiler als die üblichen Multitoolstriker. Er hat zwei unterschiedlich lange Kanten, 3,1 cm und 1,6 cm. Die kürzere ist die Kante für Linkshänder. So können Links- und Rechtshänder den Striker nutzen.
+Der Forest Fundamentals ist deutlich stabiler als die üblichen Multitool-Striker. Er hat zwei unterschiedlich lange Kanten, 3,1 cm und 1,6 cm. Die kürzere ist die Kante für Linkshänder. So können Links- und Rechtshänder den Striker nutzen.
 
 Zum Schaben von Zunder gefällt er mir besonders gut. Seine lange, gerade Fläche liegt frei. Beim Aufrauen von Birkenrinde kommt mir dadurch kein überstehender Griff in die Quere.
 
-### Der günstige Multifunktions-Striker
+### Der günstige Multitool-Striker
 
-Einen Vorteil hat auch der günstige Multifunktions-Striker. Seine lange Kante ohne Griff eignet sich gut zum Aufrauen von Zunder wie Birkenrinde und Kienspan.
+Einen Vorteil hat auch der günstige Multitool-Striker. Seine lange Kante ohne Griff eignet sich gut zum Aufrauen von Zunder wie Birkenrinde und Kienspan.
 
 Bei der Funkenerzeugung zeigt sich, warum mit so einem Modell wahrscheinlich der eine oder andere Bushcrafter wieder zum Feuerzeug greift. Das Blech ist nach meiner Einschätzung zu weich und lässt sich nicht härten. Die einzige scharfe Kante steht nur wenig über und wird schnell stumpf. Dazu kommen aus meiner Sicht zu viele Auskerbungen und unnötige Zusatzfunktionen.
 

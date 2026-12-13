@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 11.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 13.12.2026.
 
 ## Schreibweise
 
@@ -94,7 +94,8 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 11.12.2026.
 | Hartmetall                       | cemented carbide                 | Nicht „hard metal“                                                                                                      |
 | Wolframkarbid                    | tungsten carbide                 |                                                                                                                         |
 | Metallplättchen                  | small metal plate                | Blech (dünn, weich): „sheet metal“                                                                                      |
-| Multifunktions-Striker           | multifunction striker            | Mit Zusatzfunktionen; „Multitool“ bleibt „multitool“                                                                    |
+| Multitool                        | multi-tool                       | Mit Bindestrich, auch am Satzanfang „Multi-tool“                                                                        |
+| Multitool-Striker                | multi-tool striker               | Striker mit Zusatzfunktionen (Flaschenöffner, Lineal, Sechskant, Säge); nicht „multifunction striker“                   |
 | Überstand (der Kante)            | projection                       | „steht über“: „protrudes“, „projects“                                                                                   |
 | Baumscheibe                      | log slice                        | Bildbeschreibung                                                                                                        |
 | Auskerbung                       | notch                            |                                                                                                                         |
