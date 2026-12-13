@@ -12,7 +12,11 @@
 //   below names exactly those measurements; the mean of the places 3,8, rank 2 of 13;
 // - the manufacturer specifications under a heading of their own, outside the own measurements (which name no
 //   manufacturer and none of his values), with length and diameter (203,2 mm, 12,7 mm), the link to the manufacturer
-//   page and the date it was retrieved;
+//   page and the date it was retrieved; under the strike count ("Anschläge 20.000" / "Strikes 20,000") the
+//   classification of the product text (`einordnung`), shown, with "Mehr dazu:" / "More on this:" and one more link, the
+//   only other one there: to the section of the article that explains it (feuerstahl-worauf-achten
+//   #wie-lange-hält-ein-feuerstahl, buying-a-ferro-rod #how-long-does-a-ferro-rod-last), named by the article's title;
+//   followed at the end, it leads to that article, where the anchor is the heading of that section;
 // - on a phone (390 × 844, as loaded, nothing opened) H1, lead and assessment lie fully in the first screen; no
 //   horizontal scrolling at 390 and 360 px (mobil-hell) nor at 1280 px (desktop-dunkel); no JavaScript error; axe finds
 //   no WCAG 2.1 A/AA violation, light on the phone and dark on the desktop, with the own measurements opened;
@@ -26,6 +30,7 @@
 // update them (as in messdaten.test.ts).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { artikelPfad, veroeffentlichte } from './artikelquellen';
 import { ohneBasisPfad, seitenAusSitemap, SEITENNAMEN, type Sprache } from './hilfen';
 import { produkttexteAusQuellen, type Produkttextquelle } from './produktquellen';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
@@ -58,6 +63,15 @@ const SOLL = {
     herstellerWerte: ['203,2 mm', '12,7 mm'],
     abgerufen: 'abgerufen am 13. Dezember 2026',
     herstellerWort: /Hersteller/,
+    // the classification under a manufacturer claim (`einordnung` of the product text) and the section it links to
+    einordnung: {
+      merkmal: 'Anschläge',
+      wert: '20.000',
+      mehr: 'Mehr dazu:',
+      artikel: 'feuerstahl-worauf-achten',
+      anker: 'wie-lange-hält-ein-feuerstahl',
+      abschnitt: 'Wie lange hält ein Feuerstahl?',
+    },
   },
   en: {
     id: 'forest-fundamentals-beast-8',
@@ -84,6 +98,14 @@ const SOLL = {
     herstellerWerte: ['203.2 mm', '12.7 mm'],
     abgerufen: 'retrieved on 13 December 2026',
     herstellerWort: /manufacturer/i,
+    einordnung: {
+      merkmal: 'Strikes',
+      wert: '20,000',
+      mehr: 'More on this:',
+      artikel: 'buying-a-ferro-rod',
+      anker: 'how-long-does-a-ferro-rod-last',
+      abschnitt: 'How long does a ferro rod last?',
+    },
   },
 } as const;
 const SPRACHEN: Sprache[] = ['de', 'en'];
@@ -93,6 +115,24 @@ function textVon(sprache: Sprache): Produkttextquelle {
   const t = produkttexteAusQuellen(sprache).find((x) => x.id === SOLL[sprache].id);
   if (!t) throw new Error(`product text ${SOLL[sprache].id} (${sprache}) not found`);
   return t;
+}
+
+/** The classifications of the manufacturer claims in the product text, and the article in the language of the page. */
+function einordnungVon(sprache: Sprache) {
+  const angaben = (textVon(sprache).daten.hersteller as { angaben: Record<string, unknown>[] }).angaben;
+  const artikel = veroeffentlichte(sprache).find((a) => a.id === SOLL[sprache].einordnung.artikel);
+  if (!artikel) throw new Error(`article ${SOLL[sprache].einordnung.artikel} (${sprache}) not published`);
+  return {
+    angaben: angaben
+      .filter((a) => a.einordnung)
+      .map((a) => ({
+        merkmal: String(a.merkmal),
+        wert: String(a.wert),
+        ...(a.einordnung as { text: string; artikel: string; anker: string }),
+      })),
+    artikel,
+    titel: String(artikel.daten.title),
+  };
 }
 
 /** Collects JavaScript errors of the page from now on. */
@@ -233,7 +273,13 @@ for (const sprache of SPRACHEN) {
                 .map((e) => e.textContent ?? '')
                 .join(' ')
                 .replace(/\s+/g, ' '),
-              links: danach.flatMap((e) => [...e.querySelectorAll('a')].map((a) => a.href)),
+              links: danach.flatMap((e) =>
+                [...e.querySelectorAll('a')].map((a) => ({
+                  href: a.href,
+                  // the classification under a value: the link inside the text in the same <dd> after the value
+                  einordnung: a.closest('dd') !== null,
+                })),
+              ),
               eigene: details ? (details.textContent ?? '').replace(/\s+/g, ' ') : null,
             };
           },
@@ -242,7 +288,34 @@ for (const sprache of SPRACHEN) {
         expect(teil.inDetails, 'manufacturer data inside my measurements').toBe(false);
         for (const w of soll.herstellerWerte) expect(teil.text).toContain(w);
         expect(teil.text).toContain(soll.abgerufen);
-        expect(teil.links).toEqual([QUELLE]);
+        // the source, and no other link but the one of the classification
+        expect(teil.links.filter((l) => !l.einordnung).map((l) => l.href)).toEqual([QUELLE]);
+        const e = soll.einordnung;
+        const quelle = einordnungVon(sprache);
+        expect(quelle.angaben, 'classifications in the product text (control)').toEqual([
+          {
+            merkmal: e.merkmal,
+            wert: e.wert,
+            text: expect.any(String),
+            artikel: 'feuerstahl-worauf-achten',
+            anker: e.anker,
+          },
+        ]);
+        const ziele = teil.links.filter((l) => l.einordnung).map((l) => new URL(l.href));
+        expect(
+          ziele.map((u) => [ohneBasisPfad(u.href, baseURL!), decodeURIComponent(u.hash.slice(1))]),
+          'the link of the classification',
+        ).toEqual([[artikelPfad(quelle.artikel), e.anker]]);
+        // the classification right with the value, shown: its text, "Mehr dazu:" and the title of the article as link
+        const wert = page.getByRole('main').getByRole('definition').filter({ hasText: e.wert });
+        await expect(wert).toHaveCount(1);
+        expect(await wert.evaluate((dd) => dd.previousElementSibling?.textContent?.trim()), 'its term').toBe(e.merkmal);
+        await expect(wert).toContainText(e.wert);
+        await expect(
+          wert.getByText(`${quelle.angaben[0]!.text} ${e.mehr} ${quelle.titel}.`, { exact: true }),
+          'the classification',
+        ).toBeVisible();
+        await expect(wert.getByRole('link', { name: quelle.titel, exact: true })).toBeVisible();
         expect(teil.eigene, 'my measurements').not.toBeNull();
         expect(teil.eigene!.match(soll.herstellerWort), 'manufacturer in my measurements').toBeNull();
         expect(teil.eigene!).not.toContain(soll.herstellerWerte[0]);
@@ -255,6 +328,25 @@ for (const sprache of SPRACHEN) {
         expect(await ueberlauf(page), 'horizontal scrolling at 360 px, opened').toBeLessThanOrEqual(0);
         expect(await axe(page)).toEqual([]);
         expect(fehler).toEqual([]);
+      });
+
+      await test.step('the link of the classification leads to the section of the article that explains it', async () => {
+        const e = soll.einordnung;
+        const { artikel, titel } = einordnungVon(sprache);
+        // the link in the classification under the value (the article is linked under further reading too)
+        await page
+          .getByRole('main')
+          .getByRole('definition')
+          .filter({ hasText: e.wert })
+          .getByRole('link', { name: titel, exact: true })
+          .click();
+        await page.waitForURL((u) => ohneBasisPfad(u.href, baseURL!) === artikelPfad(artikel));
+        expect(decodeURIComponent(new URL(page.url()).hash.slice(1))).toBe(e.anker);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(titel);
+        const ziel = page.locator(`[id="${e.anker}"]`);
+        await expect(ziel, 'the anchor in the article').toHaveCount(1);
+        await expect(ziel).toHaveText(e.abschnitt);
+        expect(await ziel.evaluate((h) => h.tagName), 'the anchor is a section heading').toBe('H2');
       });
     },
   );
