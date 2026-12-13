@@ -68,7 +68,7 @@ Table: Edges and handle on eleven strikers, my own measurements (data as of 22 N
 | Ödland XXL 20 cm | 1 | 4.0 cm | 3.5 cm | |
 | Ember Rock XXL | 1 | 2.5 cm | 3.5 cm | |
 | Newaner XXL | 1 | 2.5 cm | 3.5 cm | Edge can barely be felt |
-| Outdoor Ninja The Legend XXXL | 1 | 2.2 cm | 3.5 cm | Multitool with saw teeth, only one side sharp |
+| Outdoor Ninja The Legend XXXL | 1 | 2.2 cm | 3.5 cm | Multi-tool with saw teeth, only one side sharp |
 
 Three things stand out:
 
