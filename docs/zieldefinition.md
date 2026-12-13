@@ -164,3 +164,16 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
   danach fragt oder eine Aufgabe daran scheitert.
   - Netzwerkfreigabe für `playwright.dev`, damit Aussagen zur Playwright-Doku geprüft werden können.
   - Node 26 in der Umgebung (dort läuft Node 22, das Projekt verlangt 26).
+- **Absicherung, zurückgestellt am 13.12.2026:** Stand nach PR #138 mit Trusted Types in der CSP: SSL Labs A+, Mozilla
+  Observatory A+ mit 120 Punkten. Folgende Punkte sollen später noch einmal betrachtet werden:
+  - **TLS:** Traefik bietet bei TLS 1.2 noch zwei CBC-Verfahren an (`TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA`,
+    `…_256_CBC_SHA`), SSL Labs stuft sie als schwach ein. Abschalten kostet nur sehr alte Geräte. Änderung in `deploy/`,
+    danach nach `docs/server.md` auf den Server.
+  - **CAA:** Bei Strato ist in der DNS-Verwaltung kein CAA-Eintrag möglich. Zur Wahl stehen: Strato-Support fragen, ob sie
+    den Eintrag setzen, oder den DNS-Anbieter wechseln (Mail-Einträge mitnehmen).
+  - **DNSSEC:** Ist aus. Strato bietet es laut eigener Hilfe an. Risiko: Ein späterer Wechsel des DNS-Anbieters kann die
+    Domain zeitweise unerreichbar machen.
+  - **HSTS:** Bisher ohne `includeSubDomains` und `preload`, bewusst so. Erst prüfen, welche Subdomains es gibt.
+  - **`security.txt`, Permissions-Policy aufräumen, `Cross-Origin-Resource-Policy`:** Vorgeschlagen, vom Betreiber
+    vorerst nicht gewollt.
+  - **Prüfwerkzeuge:** `api.ssllabs.com` und `observatory-api.mdn.mozilla.net` sind in der Agentenumgebung freigegeben.
