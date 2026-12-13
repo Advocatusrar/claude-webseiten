@@ -4,7 +4,9 @@
 //     <picture> with an AVIF source and a WebP img in several widths, with width and height in the proportions of the
 //     photo, loaded at once (eager, fetchpriority high), alt text as in the front matter. Its og:image is a JPEG of
 //     exactly 1200 × 630 on the own address (og:image:type image/jpeg), and BlogPosting.image names the same address.
-//     Every other page keeps og-bild.png; on every page the declared type and size of og:image are those of the file.
+//     A product page of a set (produktquellen.ts) has the photo of the set it shows as og:image, a JPEG of exactly
+//     1200 × 630 as well. Every other page keeps og-bild.png; on every page the declared type and size of og:image are
+//     those of the file.
 //     English articles (src/content/blog-en, /en/blog/<id>/) the same, with the alt text of their own front matter.
 // (2) Images in the article text (Markdown), photos and charts (SVG in src/assets/bilder): lazy, width and height in the
 //     proportions of the source file, alt text as in the Markdown, every file built from that source (a chart stays SVG,
@@ -29,7 +31,8 @@
 //     priority when it is on it (in the browser, (7) and the logo test, one page load each); the caption
 //     is visible on every page (seiten.spec.ts, every .prose img + em). Every photo of
 //     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
-//     striker: none is in them. The alt texts of the target group photos name neither tarp nor fireplace (Tarp, Kamin):
+//     striker: none is in them; neither does the og:image:alt of a preview image built from one of them (the photo of a
+//     product page shows the set, so its alt texts name rod and striker). The alt texts of the target group photos name neither tarp nor fireplace (Tarp, Kamin):
 //     the narrow 4:3 crop does not show them.
 // (6) Every image of every page comes from /_astro/ of the own address (the favicons and og-bild.png from public/),
 //     every photo has an alt text (only the logo in the header is decorative), every photo outside the article text is
@@ -60,6 +63,7 @@ import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
 import { BLOG_ORDNER, zielgruppenMitEnglischerSeite, zielgruppenPfad } from './artikelquellen';
 import { bildformat, bildmasse, metadaten, MIME, pngDeckend, svgFunde, type Bildformat } from './bilddateien';
 import { htmlSeiten, pfad, test, type Abruf, type Crawl } from './crawl';
+import { produkttexteAusQuellen } from './produktquellen';
 import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
 import { EIN_PROJEKT, NUR_DESKTOP_DUNKEL } from './projekte';
 
@@ -196,6 +200,8 @@ function artikelquellen(sprache: Sprache): Artikelquelle[] {
 
 /** The published articles, German and English. */
 const ARTIKEL = [...artikelquellen('de'), ...artikelquellen('en')];
+/** The product pages of sets, both languages (path without base): their preview image is the photo of the set. */
+const PRODUKTSEITEN = [...produkttexteAusQuellen('de'), ...produkttexteAusQuellen('en')].map((t) => t.pfad);
 
 /**
  * Address of a file built from an image of the article text: a chart (SVG) stays SVG (as WebP it would lose its colours
@@ -421,13 +427,14 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     }
   });
 
-  test('og:image of every page: og-bild.png unless the article has a title image; type and size as declared', async ({
+  test('og:image of every page: og-bild.png unless the article has a title image or the page is a product page (its own photo); type and size as declared', async ({
     crawl,
     request,
     baseURL,
   }) => {
     const site = siteAdresse(crawl);
-    const mitTitelbild = new Set(ARTIKEL.filter((a) => a.titelbild).map((a) => a.pfad));
+    const mitTitelbild = new Set([...ARTIKEL.filter((a) => a.titelbild).map((a) => a.pfad), ...PRODUKTSEITEN]);
+    let produktseiten = 0;
     const funde: string[] = [];
     for (const seite of htmlSeiten(crawl)) {
       const html = seite.text ?? '';
@@ -445,6 +452,19 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       const ziel = ohneBasisPfad(adresse.href, baseURL!);
       if (!mitTitelbild.has(p) && ziel !== 'og-bild.png') funde.push(`${p}: og:image ${ziel} statt og-bild.png`);
       if (mitTitelbild.has(p) && ziel === 'og-bild.png') funde.push(`${p}: og:image og-bild.png trotz Titelbild`);
+      // a product page: a JPEG of exactly 1200 × 630 under /_astro/, built from the photo the page shows
+      if (PRODUKTSEITEN.includes(p)) {
+        produktseiten += 1;
+        const fotos = tags(ohneLogo(ohneKopf(html)), ['img']).map((t) => quellname(t.attr.src ?? ''));
+        if (!/^_astro\/[^/]+\.jpe?g$/.test(ziel)) funde.push(`${p}: og:image ${ziel} ist kein JPEG unter /_astro/`);
+        if (!fotos.includes(quellname(ogBild)))
+          funde.push(`${p}: og:image ${ziel} aus keinem Foto der Seite (${fotos})`);
+        if (
+          metaWert(html, 'og:image:width')[0] !== String(OG.breite) ||
+          metaWert(html, 'og:image:height')[0] !== String(OG.hoehe)
+        )
+          funde.push(`${p}: og:image nicht ${OG.breite} × ${OG.hoehe}`);
+      }
       const datei = await holen(request, adresse.href);
       const format = bildformat(datei.bytes);
       const [typ] = metaWert(html, 'og:image:type');
@@ -461,6 +481,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       }
     }
     expect(funde).toEqual([]);
+    expect(produktseiten, 'Produktseiten im Crawl').toBe(PRODUKTSEITEN.length);
   });
 
   test('images in the article text: as in the Markdown source (none if it has none), lazy, width and height in the proportions of the photo or chart, a chart stays SVG and a photo becomes WebP; the Markdown version links to a built file of the same kind', async ({
@@ -798,16 +819,19 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
   }) => {
     /** Alt texts by photo (the name of the source file without extension, also the start of the built file names). */
     const alts = new Map<string, Set<string>>();
+    /** og:image:alt by the photo the preview image is built from (the name of its source file). */
+    const vorschau = new Map<string, Set<string>>();
     for (const seite of htmlSeiten(crawl)) {
       for (const t of tags(ohneLogo(seite.text ?? ''), ['img'])) {
         const name = quellname(t.attr.src ?? '');
         alts.set(name, (alts.get(name) ?? new Set()).add(t.attr.alt ?? ''));
       }
-      // the preview image of an article repeats the alt text of its title image (og-bild.png shows the logo instead)
-      if (metaWert(seite.text ?? '', 'og:image').some((u) => u.includes('/_astro/'))) {
-        for (const alt of metaWert(seite.text ?? '', 'og:image:alt')) {
-          alts.set('og:image:alt', (alts.get('og:image:alt') ?? new Set()).add(alt));
-        }
+      // the preview image of an article repeats the alt text of its title image, that of a product page the alt text of
+      // its photo (og-bild.png shows the logo instead): counted for the photo it is built from
+      for (const bild of metaWert(seite.text ?? '', 'og:image').filter((u) => u.includes('/_astro/'))) {
+        const name = quellname(bild);
+        for (const alt of metaWert(seite.text ?? '', 'og:image:alt'))
+          vorschau.set(name, (vorschau.get(name) ?? new Set()).add(alt));
       }
     }
     const fotos = readdirSync(FOTO_ORDNER)
@@ -821,10 +845,14 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       fotos.filter((f) => !alts.has(f)),
       'Fotos, die auf keiner Seite stehen',
     ).toEqual([]);
-    const werkzeug = [...FOTOS_OHNE_FEUERSTAHL, 'og:image:alt'].flatMap((f) =>
-      [...(alts.get(f) ?? [])].filter((alt) => WERKZEUG.test(alt)).map((alt) => `${f}: ${alt}`),
-    );
-    expect(alts.get('og:image:alt')?.size, 'Vorschaubilder aus Titelbildern').toBeGreaterThan(0);
+    const werkzeug = FOTOS_OHNE_FEUERSTAHL.flatMap((f) => [
+      ...[...(alts.get(f) ?? [])].filter((alt) => WERKZEUG.test(alt)).map((alt) => `${f}: ${alt}`),
+      ...[...(vorschau.get(f) ?? [])].filter((alt) => WERKZEUG.test(alt)).map((alt) => `${f} og:image:alt: ${alt}`),
+    ]);
+    expect(
+      FOTOS_OHNE_FEUERSTAHL.filter((f) => vorschau.has(f)).length,
+      'Vorschaubilder aus Titelbildern der sieben Fotos',
+    ).toBeGreaterThan(0);
     expect(werkzeug, 'Alt-Texte, die ein Werkzeug nennen, das nicht im Bild ist').toEqual([]);
   });
 

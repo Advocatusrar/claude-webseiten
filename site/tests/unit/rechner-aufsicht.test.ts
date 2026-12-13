@@ -2,7 +2,10 @@
 // article for parents. Structure only, not the wording (tests/e2e/aufsicht.ts). Its label follows the group of each age
 // in src/data/rechner.json: "Aufsicht (ungeprüfte Annahme)" / "Supervision (unverified assumption)" for a group that is
 // an assumption, plain "Aufsicht" / "Supervision" if its note is a pointer (`aufsicht_status: "verweis"`), while the rod
-// values keep the group's status (badge, provisional sentence; "Ohne Angabe" / "Not specified" without status).
+// values keep the group's status (badge, provisional sentence; "Ohne Angabe" / "Not specified" without status). A group
+// whose rod length is the operator's rule (`laenge_status: "regel"`, operator's decision of 13 December 2026: from
+// 200 mm for 5 to 15 years) shows the length as "meine Regel" / "my rule" and keeps the status for the diameter; the
+// supervision label follows the status as for any group.
 // The interface Altersgruppe (src/lib/rechner.ts) is loose on purpose, so the data file may add any field; but a
 // field named like a supervision field must be exactly "aufsicht" or "aufsicht_status", the latter with a value the
 // interface declares, and "verweis" only for a note naming an article.
@@ -33,6 +36,17 @@ const BADGE: Record<'de' | 'en', Record<string, string>> = {
 
 /** The badge expected for a status (none, null or empty: "Ohne Angabe" / "Not specified"). */
 const badge = (sprache: 'de' | 'en', status: Status | null | undefined) => BADGE[sprache][status ?? ''];
+
+/**
+ * The badge of a group whose rod length is the operator's rule (`laenge_status: "regel"`): the rule for the length, the
+ * group's status for the diameter. Without the rule the badge of the status alone.
+ */
+const gruppenBadge = (sprache: 'de' | 'en', g: Pick<Altersgruppe, 'status' | 'laenge_status'>) =>
+  g.laenge_status !== 'regel'
+    ? badge(sprache, g.status)
+    : sprache === 'de'
+      ? `Länge: Meine Regel; Durchmesser: ${badge('de', g.status)}`
+      : `Length: my rule; diameter: ${badge('en', g.status).toLowerCase()}`;
 
 /** The result of the age calculator in each language, as the server render, the script and the announcement use it. */
 const ANZEIGE = { de: altersAnzeige, en: altersAnzeigeEn } as const;
@@ -97,26 +111,51 @@ describe('supervision note of the age calculator', () => {
       const en = altersAnzeigeEn(alter, ALTERSGRUPPEN);
       expect(de.aufsichtTitel, `${alter} Jahre`).toBe(TITEL.de[art]);
       expect(en.aufsichtTitel, `${alter} years`).toBe(TITEL.en[art]);
-      // The rod values follow the status alone (badge, provisional sentence), whatever aufsicht_status says.
+      // The rod values follow the status alone (badge, provisional sentence), whatever aufsicht_status says; a rod
+      // length of the operator's rule (laenge_status "regel") is a guide value, the diameter keeps the status.
       expect([de.annahme, en.annahme], `${alter}: assumption`).toEqual([annahme, annahme]);
-      expect([de.status, en.status], `${alter}: badge`).toEqual([badge('de', g!.status), badge('en', g!.status)]);
-      expect(de.satz, `${alter} Jahre`).toMatch(
-        annahme ? /^Vorläufiger Richtwert für .* \(Annahme, nicht belegt\):/ : /^Richtwert für [^(]*:/,
-      );
-      expect(en.satz, `${alter} years`).toMatch(
-        annahme ? /^Provisional guide value for .* \(unverified assumption\):/ : /^Guide value for [^(]*:/,
-      );
+      expect([de.status, en.status], `${alter}: badge`).toEqual([gruppenBadge('de', g!), gruppenBadge('en', g!)]);
+      if (g!.laenge_status === 'regel') {
+        expect(de.satz, `${alter} Jahre`).toMatch(
+          annahme
+            ? /^Richtwert für [^(]*: Stablänge ab [^(]* \(meine Regel\)\. Vorläufiger Richtwert für den Durchmesser \(Annahme, nicht belegt\):/
+            : /^Richtwert für [^(]*: Stablänge ab [^(]* \(meine Regel\)[^(]*$/,
+        );
+        expect(en.satz, `${alter} years`).toMatch(
+          annahme
+            ? /^Guide value for [^(]*: rod length at least [^(]* \(my rule\)\. Provisional guide value for the diameter \(unverified assumption\):/
+            : /^Guide value for [^(]*: rod length at least [^(]* \(my rule\)[^(]*$/,
+        );
+      } else {
+        expect(de.satz, `${alter} Jahre`).toMatch(
+          annahme ? /^Vorläufiger Richtwert für .* \(Annahme, nicht belegt\):/ : /^Richtwert für [^(]*:/,
+        );
+        expect(en.satz, `${alter} years`).toMatch(
+          annahme ? /^Provisional guide value for .* \(unverified assumption\):/ : /^Guide value for [^(]*:/,
+        );
+      }
     }
   });
 
   it('aufsicht_status "verweis" drops the assumption suffix from the label and changes nothing else', () => {
-    // The fixed group BASIS, with and without the field, under each status and without one (not the data file).
-    for (const status of ['annahme', 'quelle', 'gemessen', undefined] satisfies (Status | undefined)[]) {
+    // The fixed group BASIS, with and without the field, under each status and without one (not the data file), and
+    // with the rod length of the operator's rule (from 200 mm) under each status.
+    const faelle = [
+      ...(['annahme', 'quelle', 'gemessen', undefined] satisfies (Status | undefined)[]).map((status) => ({
+        status,
+        regel: false,
+      })),
+      ...(['annahme', 'quelle', 'gemessen'] satisfies Status[]).map((status) => ({ status, regel: true })),
+    ];
+    for (const { status, regel } of faelle) {
+      const basis: Altersgruppe = regel ? { ...BASIS, laenge_mm: { min: 200 }, laenge_status: 'regel' } : BASIS;
       for (const sprache of ['de', 'en'] as const) {
-        const fall = `${sprache}, status ${status}`;
-        const ohne = ANZEIGE[sprache](BASIS.von, [{ ...BASIS, status }]);
-        const mit = ANZEIGE[sprache](BASIS.von, [{ ...BASIS, status, aufsicht_status: 'verweis' }]);
-        expect(ohne.status, `${fall}: badge`).toBe(badge(sprache, status));
+        const fall = `${sprache}, status ${status}${regel ? ', length by rule' : ''}`;
+        const ohne = ANZEIGE[sprache](basis.von, [{ ...basis, status }]);
+        const mit = ANZEIGE[sprache](basis.von, [{ ...basis, status, aufsicht_status: 'verweis' }]);
+        expect(ohne.status, `${fall}: badge`).toBe(
+          gruppenBadge(sprache, { status, laenge_status: basis.laenge_status }),
+        );
         expect(ohne.aufsichtTitel, `${fall}, without`).toBe(
           TITEL[sprache][status === 'annahme' ? 'annahme' : 'schlicht'],
         );

@@ -24,6 +24,13 @@
 // ("Annahme für die Striker-Verlängerung"), gets `striker_verlaengerung_annahme: true` (the page marks its free cord
 // length); the Wildo set, whose note says something else, and the Ember Rock set without a note get no such key. The
 // same workbook without the note of the Ours Furtif set: no key either.
+// The ratings of a set for children and left-handers are not columns of the file: the script derives them by the two
+// rules of the operator (decision of 13 December 2026): a set whose rod is at least 20 cm long overall (rounded to
+// 0.1 cm as the script rounds every length) gets `kinderfreundlich: "ja"`, a set whose striker has at least two sharp
+// edges `linkshaender: "ja"`; a rule not met gives no key (the default "ungeprueft", never "nein"), and rods and
+// strikers never get one. Checked on the function eignung_set() itself (the limits 19.9 / 20.0 cm and 1 / 2 edges,
+// empty values), on two workbooks at the limits (19.9 cm with 2 edges, a leftover of 20 cm with 1 edge), and on the
+// committed files: every set has exactly the ratings its rod and striker give (expectations derived from the files).
 //
 // The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the valid workbooks, one
 // refusal and the empty cell are real .xlsx files and the script runs as the operator runs it (python3 -I
@@ -429,6 +436,9 @@ const ERWARTET_ZWEI = {
     name: 'Silent Bushcraft XXXL + Sharpal 129N',
     kategorie: 'set',
     herstellerangaben: {},
+    // Derived by the operator's rules: the rod is 23.3 cm long (at least 20 cm), the Sharpal has 2 sharp edges.
+    kinderfreundlich: 'ja',
+    linkshaender: 'ja',
     messungen: {
       tester: 'Funken & Stahl',
       stand: { griffe: '2026-11-22' },
@@ -742,6 +752,53 @@ const DATEIEN_ANNAHME = [
   'striker-wildo-fire-flash-pro-large.json',
 ];
 
+/**
+ * The valid workbook with the overall rod length of the Ember Rock XXL set to `gesamt` (the usable rod length, the set's
+ * overall rod length, buffer and minimum cord changed with it, so the file's own arithmetic holds) and its striker given
+ * `kanten` sharp edges.
+ */
+function anDerGrenze(gesamt: number, kanten: number): Mappe {
+  const neu = structuredClone(GUELTIG);
+  const spalte = (blatt: string, name: string) => neu[blatt][0].indexOf(name);
+  const stab = neu['Stäbe'][1];
+  const griff = stab[spalte('Stäbe', 'Nutzbare Grifflänge (cm)')] as number;
+  stab[spalte('Stäbe', 'Gesamtlänge (cm)')] = gesamt;
+  stab[spalte('Stäbe', 'Nutzbare Stablänge (cm)')] = Math.round((gesamt - griff) * 10) / 10;
+  stab[spalte('Stäbe', 'Rundungsrest (cm)')] = 0;
+  const set = neu['Übersicht'][1];
+  const wert = (name: string) => set[spalte('Übersicht', name)] as number;
+  set[spalte('Übersicht', 'Stab gesamt (cm)')] = gesamt;
+  set[spalte('Übersicht', 'Puffer (cm)')] =
+    Math.round((wert('Freie Länge (cm)') - gesamt - wert('Stab-Verl. (cm)')) * 10) / 10;
+  set[spalte('Übersicht', 'Mindestschnur (cm)')] =
+    Math.round((wert('Striker-Verl. (cm)') + 2 * wert('Stab-Verl. (cm)') + gesamt) * 10) / 10;
+  neu.Striker[1][spalte('Striker', 'Scharfe Kanten')] = kanten;
+  return neu;
+}
+/** 19.9 cm with 2 edges: only the rule for left-handers. */
+const GRENZE_199: Mappe = anDerGrenze(19.9, 2);
+/** A floating point leftover of 20 cm (rounded to 20.0, as the page shows it) with 1 edge: only the rule for children. */
+const GRENZE_200: Mappe = anDerGrenze(19.999999999999996, 1);
+
+/** The ratings of a set by the operator's rules, from the overall length of its rod and the edges of its striker. */
+const eignung = (gesamtCm: number | null | undefined, kanten: number | null | undefined) => ({
+  ...(gesamtCm != null && gesamtCm >= 20 ? { kinderfreundlich: 'ja' } : {}),
+  ...(kanten != null && kanten >= 2 ? { linkshaender: 'ja' } : {}),
+});
+
+/** Calls eignung_set() of the script for each [rod, striker] pair (openpyxl replaced, main() not run); prints JSON. */
+const EIGNUNG_AUFRUF = `
+import json, runpy, sys, types
+sys.modules["openpyxl"] = types.SimpleNamespace(load_workbook=None)
+m = runpy.run_path(sys.argv[1], run_name="messdaten_import")
+paare = json.loads(sys.argv[2])
+print(json.dumps({
+    "kinder_cm": m["KINDER_MIN_GESAMTLAENGE_CM"],
+    "kanten": m["LINKSHAENDER_MIN_KANTEN"],
+    "ergebnisse": [m["eignung_set"](stab, striker) for stab, striker in paare],
+}))
+`;
+
 type Lauf = { status: number | null; stdout: string; stderr: string; dateien: string[]; aus: string };
 
 /** Runs python3 with the arguments; resolves with exit status and output. */
@@ -768,6 +825,8 @@ beforeAll(async () => {
     ['harmlos', HARMLOS_MAPPE],
     ['annahme', ANNAHME],
     ['annahmeOhne', ANNAHME_OHNE_HINWEIS],
+    ['grenze199', GRENZE_199],
+    ['grenze200', GRENZE_200],
     ...PERSONEN.map((p, i): [string, Mappe] => [`p${i}`, p.mappe]),
     ...ZELLEN.map((z, i): [string, Mappe] => [`z${i}`, z.mappe]),
   ];
@@ -907,6 +966,104 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
   it(`imports a workbook with the columns ${HARMLOS.map(([, spalte]) => `"${spalte}"`).join(', ')} like the valid one`, () => {
     // The extra columns are not imported: the files are those of the valid workbook.
     wieErwartet(laeufe.get('harmlos')!);
+  });
+
+  it('rates a set by the operator rules at the limits: rod from 20.0 cm (not 19.9) for children, from 2 edges (not 1) for left-handers; empty values rate nothing', async () => {
+    const laengen = [undefined, null, 0, 15.3, 19.9, 19.99, 20, 20.0, 20.3, 23.3];
+    const kanten = [undefined, null, 0, 1, 2, 4];
+    const paare = laengen.flatMap((g) =>
+      kanten.map((k) => [g === undefined ? {} : { gesamtlaenge_cm: g }, k === undefined ? {} : { scharfe_kanten: k }]),
+    );
+    const lauf = await python(['-I', '-c', EIGNUNG_AUFRUF, SKRIPT, JSON.stringify(paare)]);
+    expect(lauf.status, lauf.stderr).toBe(0);
+    const aus = JSON.parse(lauf.stdout) as { kinder_cm: number; kanten: number; ergebnisse: unknown[] };
+    // the limits the operator decided
+    expect([aus.kinder_cm, aus.kanten]).toEqual([20, 2]);
+    expect(aus.ergebnisse).toHaveLength(paare.length);
+    paare.forEach(([stab, striker], i) =>
+      expect(aus.ergebnisse[i], JSON.stringify([stab, striker])).toEqual(
+        eignung(
+          (stab as { gesamtlaenge_cm?: number | null }).gesamtlaenge_cm,
+          (striker as { scharfe_kanten?: number | null }).scharfe_kanten,
+        ),
+      ),
+    );
+    // control: both, each alone and none occur
+    const arten = new Set(
+      aus.ergebnisse.map((e) =>
+        Object.keys(e as object)
+          .sort()
+          .join('+'),
+      ),
+    );
+    expect([...arten].sort()).toEqual(['', 'kinderfreundlich', 'kinderfreundlich+linkshaender', 'linkshaender']);
+  });
+
+  it.each([
+    { fall: '19.9 cm, 2 edges', name: 'grenze199', mappe: GRENZE_199, roh: 19.9, gesamt: 19.9, kanten: 2 },
+    {
+      fall: '20 cm (a leftover rounded to 20.0), 1 edge',
+      name: 'grenze200',
+      mappe: GRENZE_200,
+      roh: 19.999999999999996,
+      gesamt: 20,
+      kanten: 1,
+    },
+  ])('writes the ratings into the set file only, at the limits: $fall', ({ name, mappe, roh, gesamt, kanten }) => {
+    const lauf = laeufe.get(name)!;
+    expect(lauf.status, lauf.stderr).toBe(0);
+    expect(lauf.dateien).toEqual(Object.keys(ERWARTET).sort());
+    const lies = (datei: string) => JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
+    // the workbook is at the limit: the rod length as the files hold it, the edges of the striker
+    expect(lies('stab-ember-rock-xxl.json').messungen.gesamtlaenge_cm).toBe(gesamt);
+    expect(lies('striker-ember-rock-xxl.json').messungen.scharfe_kanten).toBe(kanten);
+    // control: the workbook holds the raw value (the leftover below 20), the file the rounded one
+    expect(mappe['Stäbe'][1][mappe['Stäbe'][0].indexOf('Gesamtlänge (cm)')]).toBe(roh);
+    const set = lies('set-ember-rock-xxl.json');
+    const { kinderfreundlich, linkshaender, ...rest } = set;
+    expect({ kinderfreundlich, linkshaender }).toEqual({
+      kinderfreundlich: gesamt >= 20 ? 'ja' : undefined,
+      linkshaender: kanten >= 2 ? 'ja' : undefined,
+    });
+    // everything else of the set as for the valid workbook but the values that follow the length
+    expect({ ...rest, messungen: { ...rest.messungen, puffer_cm: 0, mindestschnur_cm: 0 } }).toEqual({
+      ...ERWARTET['set-ember-rock-xxl.json'],
+      messungen: { ...ERWARTET['set-ember-rock-xxl.json'].messungen, puffer_cm: 0, mindestschnur_cm: 0 },
+    });
+    const schema = collections.produkte.schema as unknown as { safeParse: (x: unknown) => { success: boolean } };
+    for (const datei of lauf.dateien) {
+      const p = lies(datei);
+      expect(schema.safeParse(p).success, `${datei}: schema`).toBe(true);
+      if (!datei.startsWith('set-')) {
+        expect(Object.keys(p), datei).not.toContain('kinderfreundlich');
+        expect(Object.keys(p), datei).not.toContain('linkshaender');
+      }
+    }
+  });
+
+  it('the committed files: every measured set has exactly the ratings its rod and striker give by the rules, no rod or striker has one', () => {
+    const dateien = readdirSync(PRODUKTE).filter((d) => d.endsWith('.json'));
+    const lies = (datei: string) => JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8'));
+    const sets = dateien.filter((d) => d.startsWith('set-')).map(lies);
+    expect(sets.length, 'sets').toBeGreaterThan(0);
+    for (const set of sets) {
+      if (!set.messungen) continue;
+      const stab = lies(`${set.messungen.stab}.json`).messungen;
+      const striker = lies(`${set.messungen.striker}.json`).messungen;
+      expect(
+        { kinderfreundlich: set.kinderfreundlich, linkshaender: set.linkshaender },
+        `${set.name}: rod ${stab.gesamtlaenge_cm} cm, striker ${striker.scharfe_kanten} edges`,
+      ).toEqual({
+        kinderfreundlich: undefined,
+        linkshaender: undefined,
+        ...eignung(stab.gesamtlaenge_cm, striker.scharfe_kanten),
+      });
+    }
+    for (const datei of dateien.filter((d) => !d.startsWith('set-'))) {
+      const p = lies(datei);
+      if (!p.messungen) continue;
+      expect([p.kinderfreundlich, p.linkshaender], datei).toEqual([undefined, undefined]);
+    }
   });
 
   it.each(PERSONEN.map((p, i) => ({ ...p, name: `p${i}` })))(

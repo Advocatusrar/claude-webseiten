@@ -4,15 +4,19 @@ import {
   altersAnzeige,
   anteilAnnahmen,
   berechneLebensdauer,
+  beschreibeWert,
   findeAltersgruppe,
   lebensdauerAnzeige,
   lebensdauerParameter,
   lebensdauerStandard,
   quellenAus,
+  spanneText,
   WOCHEN_PRO_JAHR,
+  type Altersgruppe,
   type LebensdauerParameter,
   type RechnerDaten,
 } from '../../src/lib/rechner';
+import { spanneTextEn } from '../../src/lib/rechner-en';
 
 const DATEN = daten as RechnerDaten;
 
@@ -143,16 +147,36 @@ describe('rechner.json', () => {
     }
   });
 
-  it('has min <= max in every range', () => {
+  it('has min <= max in every closed range; open ("ab") only the rod length of the operator rule', () => {
     for (const g of DATEN.stablaenge_nach_alter.altersgruppen) {
-      expect(g.laenge_mm.min).toBeLessThanOrEqual(g.laenge_mm.max);
-      expect(g.durchmesser_mm.min).toBeLessThanOrEqual(g.durchmesser_mm.max);
+      const gruppe = `${g.von} to ${g.bis}`;
+      if (g.laenge_mm.max === undefined) expect(g.laenge_status, `${gruppe}: open length`).toBe('regel');
+      else expect(g.laenge_mm.min, gruppe).toBeLessThanOrEqual(g.laenge_mm.max);
+      expect(g.durchmesser_mm.max, `${gruppe}: diameter range closed`).toBeDefined();
+      expect(g.durchmesser_mm.min, gruppe).toBeLessThanOrEqual(g.durchmesser_mm.max!);
+    }
+  });
+
+  it('gives the groups from 5 to 15 years the operator rule as rod length: from 200 mm, no upper limit, status "regel"', () => {
+    // Operator's decision of 13 December 2026: a rod of at least 20 cm overall length suits children from 5 years. The
+    // group's own status stays for the diameter (and the supervision label).
+    const gruppen = DATEN.stablaenge_nach_alter.altersgruppen;
+    const regel = gruppen.filter((g) => g.laenge_status === 'regel');
+    expect(regel.map((g) => [g.von, g.bis])).toEqual(gruppen.filter((g) => g.bis <= 15).map((g) => [g.von, g.bis]));
+    expect(Math.min(...regel.map((g) => g.von))).toBe(5);
+    expect(Math.max(...regel.map((g) => g.bis))).toBe(15);
+    for (const g of regel) {
+      expect(g.laenge_mm, `${g.von} to ${g.bis}`).toEqual({ min: 200 });
+      expect(g.laenge_hinweis, `${g.von} to ${g.bis}`).toMatch(/mindestens 20 cm Gesamtlänge.*ab 5 Jahren/);
     }
   });
 
   it('only uses known status values', () => {
     const alle = [...Object.values(DATEN.lebensdauer.parameter), ...DATEN.stablaenge_nach_alter.altersgruppen];
     for (const e of alle) expect(['annahme', 'quelle', 'gemessen']).toContain(e.status);
+    // "regel" only for the rod length of an age group, never as the status of a group or a parameter
+    for (const g of DATEN.stablaenge_nach_alter.altersgruppen)
+      if (g.laenge_status !== undefined) expect(['regel']).toContain(g.laenge_status);
   });
 
   it('produces a usable default result', () => {
@@ -184,6 +208,44 @@ describe('Altersrechner', () => {
     const anzeige = altersAnzeige(200, gruppen);
     expect(anzeige.gruppeIndex).toBe(-1);
     expect(anzeige.satz).toContain('noch kein Richtwert');
+  });
+
+  it('a group whose rod length is the rule: "ab 200 mm (meine Regel)", the diameter still an assumption, the badge names both', () => {
+    // A fixed group, not the data file.
+    const g: Altersgruppe = {
+      von: 5,
+      bis: 8,
+      laenge_mm: { min: 200 },
+      durchmesser_mm: { min: 10, max: 13 },
+      status: 'annahme',
+      laenge_status: 'regel',
+    };
+    const anzeige = altersAnzeige(6, [g]);
+    expect(anzeige.laenge).toBe('ab 200 mm');
+    expect(anzeige.durchmesser).toBe('10 bis 13 mm');
+    expect(anzeige.satz).toBe(
+      'Richtwert für 6 Jahre: Stablänge ab 200 mm (meine Regel). Vorläufiger Richtwert für den Durchmesser (Annahme, nicht belegt): 10 bis 13 mm.',
+    );
+    expect(anzeige.status).toBe('Länge: Meine Regel; Durchmesser: Annahme');
+    expect(anzeige.annahme).toBe(true);
+    // without the rule the same group is an assumption throughout
+    const ohne = altersAnzeige(6, [{ ...g, laenge_status: undefined, laenge_mm: { min: 80, max: 100 } }]);
+    expect(ohne.satz).toMatch(/^Vorläufiger Richtwert für 6 Jahre \(Annahme, nicht belegt\): Stablänge 80 bis 100 mm/);
+    expect(ohne.status).toBe('Annahme');
+  });
+});
+
+describe('ranges as text', () => {
+  it('an open range (no max) reads "ab …" / "at least …"; closed and single values as before', () => {
+    expect(spanneText({ min: 200 })).toBe('ab 200 mm');
+    expect(spanneText({ min: 10, max: 13 })).toBe('10 bis 13 mm');
+    expect(spanneText({ min: 12, max: 12 })).toBe('12 mm');
+    expect(spanneText(undefined)).toBe('keine Angabe');
+    expect(spanneTextEn({ min: 200 })).toBe('at least 200 mm');
+    expect(spanneTextEn({ min: 10, max: 13 })).toBe('10 to 13 mm');
+    expect(spanneTextEn({ min: 12, max: 12 })).toBe('12 mm');
+    expect(beschreibeWert({ min: 200, einheit: 'mm' })).toBe('ab 200 mm');
+    expect(beschreibeWert({ min: 10, max: 13, einheit: 'mm' })).toBe('10 bis 13 mm');
   });
 });
 

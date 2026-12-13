@@ -4,7 +4,8 @@
 //
 // - The product files: they pass the schema of src/content.config.ts, there are 12, 11 and 13 of them, none has
 //   `eigenerTest`; no key that looks like personal data, no retailer value; no spreadsheet is tracked in the repository;
-//   the internal provenance (`herkunft_intern`) is read by no page, component or library.
+//   the internal provenance (`herkunft_intern`) is read by no page, component or library; manufacturer data only for the
+//   Sharpal 129N striker (material) and the Beast 8 rod (length and diameter), each with its source.
 // - The schema: each category takes only its own fields (a set no hole, a rod no cord ...), a set needs rod and
 //   striker, unknown keys are refused, lengths are not negative (free cord length and buffer may be).
 // - messdaten() (src/lib/messdaten.ts): a set whose rod or striker does not exist, is of the other kind or has no
@@ -574,6 +575,8 @@ const HAENDLER = [/8[,.]6\s*mm/, /Händler nennt/, /\bretailer (?:states|gives|n
 
 /** The source of the one manufacturer value on the pages: the material of the Sharpal 129N edges. */
 const SHARPAL_QUELLE = 'https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool';
+/** The source of the manufacturer's length and diameter of the Beast 8 rod (product file only, not on these pages). */
+const BEAST_QUELLE = 'https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2';
 /** The note cell of the Sharpal 129N, as delivered: the operator's note, then the manufacturer sentence with its link. */
 const SHARPAL_HINWEIS = {
   de: `Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten. Kanten laut Hersteller aus Wolframkarbid (<a href="${SHARPAL_QUELLE}">Quelle</a>).`,
@@ -844,18 +847,26 @@ describe('product files with measurements', () => {
     expect(dateien.filter((d) => /\.(?:xlsx|xlsm|xls|ods)$/i.test(d) || /Feuerstahl_Messungen/i.test(d))).toEqual([]);
   });
 
-  it('hold one manufacturer value: the material of the Sharpal 129N with its English text and source; none for the Exotac', () => {
+  it('hold two sets of manufacturer data, each with its source: the material of the Sharpal 129N with its English text, length and diameter of the Beast 8 rod; none for the Exotac', () => {
     expect(roh('striker-sharpal-129n.json').herstellerangaben).toEqual({
       material: 'Wolframkarbid',
       material_en: 'tungsten carbide',
       quelle_url: SHARPAL_QUELLE,
     });
     expect(new URL(SHARPAL_QUELLE)).toMatchObject({ protocol: 'https:', hostname: 'sharpal.com' });
+    // The rod of the Beast 8 set (operator's decision of 13 December 2026, docs/spec-daten.md): 8 inches by 0.5 inch
+    // as the manufacturer's page gives them, in mm, apart from the own measurements in `messungen`.
+    expect(roh('stab-forest-fundamentals-beast-8-zoll.json').herstellerangaben).toEqual({
+      laenge_mm: 203.2,
+      durchmesser_mm: 12.7,
+      quelle_url: BEAST_QUELLE,
+    });
+    expect(new URL(BEAST_QUELLE)).toMatchObject({ protocol: 'https:', hostname: 'forestfundamentals.com' });
     // Every other product with measurements: no manufacturer data at all.
     const mitAngaben = DATEIEN.filter((d) => roh(d).messungen)
       .filter((d) => Object.keys(roh(d).herstellerangaben as object).length > 0)
       .sort();
-    expect(mitAngaben).toEqual(['striker-sharpal-129n.json']);
+    expect(mitAngaben).toEqual(['stab-forest-fundamentals-beast-8-zoll.json', 'striker-sharpal-129n.json']);
     // The Exotac files say nothing of a material, not even in a note.
     for (const d of [
       'stab-exotac-polystriker-xl.json',
