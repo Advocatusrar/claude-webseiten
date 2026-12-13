@@ -38,6 +38,10 @@ hersteller:
   angaben:
     - merkmal: "Strikes"
       wert: "20,000"
+      einordnung:
+        text: "This is the manufacturer’s claim, which I have not checked. Such numbers are hardly comparable."
+        artikel: "feuerstahl-worauf-achten"
+        anker: "how-long-does-a-ferro-rod-last"
     - merkmal: "Cord"
       wert: "550 survival paracord with copper wire, fishing line and waxed jute"
     - merkmal: "Striker"

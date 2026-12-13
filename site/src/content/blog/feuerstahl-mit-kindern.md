@@ -36,7 +36,7 @@ draft: false
 
 - Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
 - Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares wegräumen.
-- Für Kinder ab 5 Jahren sind Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL + Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu.
+- Nach meiner Regel sind für Kinder ab 5 Jahren Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL + Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu.
 
 ## Checkliste vor dem ersten Funken
 

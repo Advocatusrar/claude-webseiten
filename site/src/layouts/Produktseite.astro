@@ -95,7 +95,15 @@ const artikelLink = (id: string) => {
   return uebersetzt ? { pfad: pfadeEn.artikel(uebersetzt.id), titel: uebersetzt.data.title } : undefined;
 };
 const weiterfuehrend = d.weiterfuehrend.flatMap((id) => artikelLink(id) ?? []);
-// A set rated as suitable for children says what the whole site says: children strike sparks only under supervision.
+// The classification of a manufacturer claim (field `einordnung`): its text and the link to the section that explains it.
+const angaben = d.hersteller.angaben.map((a) => {
+  if (!a.einordnung) return { ...a, einordnungLink: undefined };
+  const ziel = artikelLink(a.einordnung.artikel);
+  if (!ziel) throw new Error(`Product text "${text.id}": the article "${a.einordnung.artikel}" has no translation`);
+  return { ...a, einordnungLink: { pfad: `${ziel.pfad}#${a.einordnung.anker}`, titel: ziel.titel } };
+});
+// A set rated as suitable for children links to the article on children (operator decision of 13 December 2026: only
+// the link, no sentence about supervision on the product page).
 const kinderHinweis =
   produkte.find((p) => p.id === setId)?.data.kinderfreundlich === 'ja'
     ? artikelLink('feuerstahl-mit-kindern')
@@ -167,6 +175,7 @@ const t = de
       standSchnur: (daten: string) => `Datenstand Schnur: ${daten}.`,
       hersteller: 'Herstellerangaben',
       herstellerEinleitung: 'Das sind Angaben des Herstellers, keine eigenen Messungen.',
+      mehrDazu: 'Mehr dazu:',
       laenge: 'Länge',
       zoll: 'Zoll',
       durchmesserH: 'Durchmesser',
@@ -232,6 +241,7 @@ const t = de
       standSchnur: (daten: string) => `Cord data as of: ${daten}.`,
       hersteller: 'Manufacturer specifications',
       herstellerEinleitung: 'These are the manufacturer’s specifications, not my own measurements.',
+      mehrDazu: 'More on this:',
       laenge: 'Length',
       zoll: 'inches',
       durchmesserH: 'Diameter',
@@ -468,10 +478,18 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
                 <dd>{zahlSprache(hAngaben.durchmesser_mm, sprache)} mm</dd>
               </div>
             )}
-            {d.hersteller.angaben.map((a) => (
+            {angaben.map((a) => (
               <div class="mess-reihe mess-text">
                 <dt>{a.merkmal}</dt>
-                <dd>{a.wert}</dd>
+                <dd>
+                  {a.wert}
+                  {a.einordnung && a.einordnungLink && (
+                    <small class="mess-einordnung">
+                      {a.einordnung.text} {t.mehrDazu} <a href={url(a.einordnungLink.pfad)}>{a.einordnungLink.titel}</a>
+                      .
+                    </small>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>

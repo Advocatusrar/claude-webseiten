@@ -107,9 +107,9 @@ SET_ZUORDNUNG = {
     "Silent Bushcraft XXXL + Sharpal 129N": ("Silent Bushcraft XXXL", "Sharpal 129N"),
 }
 
-# English names, only for names that contain German words of the file's own (docs/glossar.md). Product names as the
-# products are sold stay as they are, also "Ödland XXL 20 cm", "Lebe die Wildnis XXL" and "Beast 8 Zoll" (as in the
-# articles of the site).
+# English names (`name_en`), only for names that contain German words of the file's own (docs/glossar.md): "ab Werk",
+# "optimiert", "ohne Holzgriff", "Wildo-Striker" and the German unit "Zoll" (English: "inch"). Product names as the
+# products are sold stay as they are, also "Ödland XXL 20 cm" and "Lebe die Wildnis XXL".
 NAMEN_EN = {
     ("feuerstahl", "Newaner XXL (ohne Holzgriff)"): "Newaner XXL (without wooden handle)",
     ("set", "Ours Furtif XL + Wildo-Striker"): "Ours Furtif XL + Wildo striker",

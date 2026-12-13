@@ -38,7 +38,7 @@ titelbild:
 
 - A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 - Before the first spark: tie hair back, protect the eyes, have water or sand ready, clear away anything flammable.
-- Sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult directly beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
+- According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult directly beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
 
 ## Checklist before the first spark
 

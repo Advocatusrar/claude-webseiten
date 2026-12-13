@@ -39,6 +39,10 @@ hersteller:
   angaben:
     - merkmal: "Anschläge"
       wert: "20.000"
+      einordnung:
+        text: "Behauptung des Herstellers, von mir nicht geprüft. Solche Zahlen lassen sich kaum vergleichen."
+        artikel: "feuerstahl-worauf-achten"
+        anker: "wie-lange-hält-ein-feuerstahl"
     - merkmal: "Schnur"
       wert: "550er Survival-Paracord mit Kupferdraht, Angelschnur und gewachster Jute"
     - merkmal: "Striker"

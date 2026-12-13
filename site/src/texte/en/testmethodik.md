@@ -136,7 +136,7 @@ I rate four properties using whole-number levels from 1 to 5. Level 5 is the bes
 
 ## Suitability for left-handed use
 
-There is no separate measurement field for left-handed use. I derive the rating of a set from its measurements. It appears in the ‘Left-handed use’ column as soon as the product is in the product table. Sets to which the rule does not apply stay ‘Not checked yet’.
+There is no separate measurement field for left-handed use. I derive the rating of a set from its measurements. For measured sets it appears in the ‘Suitability’ block under ‘All dimensions’ on the comparison page, and for products with a test of my own also in the ‘Left-handed use’ column of the product table. Sets to which the rule does not apply stay ‘Not checked yet’.
 
 Rating:
 
@@ -151,7 +151,7 @@ Rating:
 
 ## Suitability for children
 
-I derive the rating of a set from its measurements. It appears in the ‘Child-friendly’ column as soon as the product is in the product table. Sets to which the rule does not apply stay ‘Not checked yet’. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
+I derive the rating of a set from its measurements. For measured sets it appears in the ‘Suitability’ block under ‘All dimensions’ on the comparison page, and for products with a test of my own also in the ‘Child-friendly’ column of the product table. Sets to which the rule does not apply stay ‘Not checked yet’. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
 
 Rating:
 

@@ -332,7 +332,24 @@ const produkttextFelder = {
     // Optional note on the rod diameter of the manufacturer (for example that the source calls it "width (W)"); the page
     // shows it next to the source only when the rod has a manufacturer diameter.
     durchmesser_hinweis: z.string().trim().min(1).optional(),
-    angaben: z.array(z.object({ merkmal: z.string().trim().min(1), wert: z.string().trim().min(1) })).min(1),
+    angaben: z
+      .array(
+        z.object({
+          merkmal: z.string().trim().min(1),
+          wert: z.string().trim().min(1),
+          // Optional classification of the claim right under it (for example that a number of strikes is hardly
+          // comparable): the text and the German id of the article that explains it, with the anchor of the section in
+          // the language of the page (the anchors differ between the German and the English article).
+          einordnung: z
+            .object({
+              text: z.string().trim().min(1),
+              artikel: z.string().trim().min(1),
+              anker: z.string().trim().min(1),
+            })
+            .optional(),
+        }),
+      )
+      .min(1),
   }),
 };
 

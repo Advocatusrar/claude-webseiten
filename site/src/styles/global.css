@@ -1022,6 +1022,12 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   margin: var(--space-2) 0 0;
 }
 
+.mess-einordnung {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--muted);
+}
+
 .plaetze-gleichauf,
 .plaetze-methode {
   margin: 0 0 var(--space-2);
