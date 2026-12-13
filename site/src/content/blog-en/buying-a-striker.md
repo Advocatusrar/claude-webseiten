@@ -27,7 +27,7 @@ May the Force of the striker be with you =)
 
 In short: when choosing a striker, look at the edge first. It must be harder than the rod, sharp and ideally 2 to 6 cm long. There should be at least two edges, so that left-handers and right-handers can both use it. On top of that, look for a long handle and a lanyard hole.
 
-The trouble I have had with strikers for ferro rods! I saw how important the scraper is at one of my fire-lighting courses. Over two days, more than 100 young people took part in total. When it came to scraping sparks, the striker was the bottleneck. Some of the young people had to use a lot of force to produce sparks with this scraper.
+The trouble I have had with strikers for ferro rods! I saw how important the scraper is at one of my fire-lighting courses. Over two days, more than 100 young people took part in total. When it came to scraping sparks, the striker was the bottleneck. Some of the young people had to use a lot of force to produce sparks with this scraper. In everyday bushcraft, the scraper is mostly called a striker. In my experience, that is also the usual technical term in German-speaking countries.
 
 So which matters more, the striker or the [ferrocerium rod](../buying-a-ferro-rod/)? Based on my experience from the courses and [my comparisons](../../comparison/) of various ferro rod sets, I look at the striker first. With a suitable scraper, the choice of mischmetal rod usually plays a smaller role in producing sparks. With the Sharpal 129N, however, I have noticed that its hard edge does not work equally well with every rod.
 
@@ -82,11 +82,11 @@ Three things stand out:
 
 ## What distinguishes a good striker from a bad one?
 
-For me, a good striker is versatile. With its hard edge I can produce sparks. But I also want to be able to use it to roughen the surface of birch bark or to scrape fatwood shavings from a piece of wood.
+For me, a good striker only has to do two jobs well: with its sharp edges it produces good sparks, and with a long, straight surface I can scrape fatwood and roughen birch bark. It does not need many extra functions for that.
 
 The difference shows most clearly when roughening birch bark. For that I need a long, straight edge. Many strikers with a handle are long and narrow. If the handle protrudes at the side, it is awkward to get the long edge onto the bark. If I use the narrow edge, the pressure is concentrated on a small spot. That often ruins the tinder.
 
-A bad striker combines several drawbacks. It has only one usable edge, it quickly goes blunt, and the gripping surface is short. I noticed this with many multi-tool strikers. There are exceptions, but for these reasons most of them have not convinced me much.
+A bad striker combines several drawbacks. It has only one usable edge, it quickly goes blunt, and the gripping surface is short. I noticed this with many multi-tool strikers. There are exceptions, but for these reasons most of them have not convinced me much. Bad strikers are thrown in with most fire-starter sets. Too many functions make the striker worse, and the sheet metal is too thin for sturdy, hardened and sharp edges.
 
 ## My three best strikers compared with a cheap multi-tool striker
 
