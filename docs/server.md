@@ -1036,7 +1036,7 @@ vor und starten nichts; die Website startet erst mit Schritt 10 über die Pipeli
     ```
 
     Erwartet beim ersten Aufruf `200` und alle sechs Header:
-    - `content-security-policy: default-src 'self'; …; frame-ancestors 'none'`
+    - `content-security-policy: default-src 'self'; …; frame-ancestors 'none'; require-trusted-types-for 'script'`
     - `x-content-type-options: nosniff`
     - `referrer-policy: strict-origin-when-cross-origin`
     - `permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()`
