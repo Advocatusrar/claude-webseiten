@@ -22,8 +22,8 @@ Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referen
 | Handhabung | Halten, Ansetzen und Ziehen bei den trockenen Zünddurchgängen | Stufe 1 bis 5 |
 | Mit Handschuhen | fünf Zünddurchgänge mit festgelegten Handschuhen | Stufe 1 bis 5 |
 | Bei Nässe | fünf Zünddurchgänge nach dem Wasserbad, mit nassen Händen | Stufe 1 bis 5 |
-| Linkshänder | fünf Zünddurchgänge mit vertauschten Händen, Prüfung der Griffformen | Ja, Eingeschränkt, Nein |
-| Kindereignung | Griffdicke, Kanten und Grate, Arbeitsweg | Ja, Eingeschränkt, Nein |
+| Linkshänder | Anzahl der scharfen Kanten am Striker (Regel: mindestens zwei) | Ja |
+| Kindereignung | Gesamtlänge des Stabs (Regel: mindestens 20 cm) | Ja |
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
 | Maße ohne Zündtest (Stäbe, Striker, Sets) | Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber, einige Durchmesser und die Lochdurchmesser aus einem Foto vermessen | cm, mm |
 
@@ -136,37 +136,34 @@ Vier Eigenschaften bewerte ich mit ganzen Stufen von 1 bis 5. Die 5 ist die best
 
 ## Eignung für Linkshänder
 
-Für Linkshänder gibt es kein eigenes Messfeld. Das Ergebnis steht in der Spalte „Linkshänder“ der Produkttabelle als „Ja“, „Eingeschränkt“ oder „Nein“, die Begründung halte ich im Protokoll fest.
+Für Linkshänder gibt es kein eigenes Messfeld. Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Sie erscheint in der Spalte „Linkshänder“, sobald das Produkt in der Produkttabelle steht. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.
 
-**Festlegung:** fünf trockene Zünddurchgänge mit vertauschten Händen, also mit dem Striker in der Hand, die sonst den Stab hält. Wenn möglich, testet eine linkshändige Person. Ich prüfe:
+Bewertung:
+
+- **Ja:** Striker mit mindestens zwei scharfen Kanten.
+
+**Festlegung für eigene Tests zusätzlich:** fünf trockene Zünddurchgänge mit vertauschten Händen, also mit dem Striker in der Hand, die sonst den Stab hält. Wenn möglich, testet eine linkshändige Person. Ich prüfe:
 
 - **Griffe:** Passen Mulden, Daumenauflagen und Rillen auch in der anderen Hand?
 - **Striker:** Lässt sich die Arbeitskante in beide Richtungen nutzen? Zeigen Haken, Öffner oder andere Kanten dabei zur Hand?
 - **Halterungen:** Lassen sich Clips, Ösen und Halterungen auch für die andere Seite anbringen?
 - **Ergebnis:** Wie weit liegt der Median mit vertauschten Händen vom trockenen Median entfernt?
 
-Bewertung:
-
-- **Ja:** in beiden Händen ohne Nachteil.
-- **Eingeschränkt:** nutzbar, aber ein Teil ist erkennbar für eine Hand geformt oder das Ergebnis ist spürbar schlechter.
-- **Nein:** mit vertauschten Händen nicht sicher zu benutzen.
-
 ## Eignung für Kinder
 
-Die Spalte „Kinderfreundlich“ der Produkttabelle fülle ich nach diesen Kriterien. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
+Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Sie erscheint in der Spalte „Kinderfreundlich“, sobald das Produkt in der Produkttabelle steht. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
 
-- **Griffdicke:** mit dem Messschieber dort, wo die Hand greift, an Stab und Striker. Der Wert in Millimetern steht im Protokoll.
+Bewertung:
+
+- **Ja:** Gesamtlänge des Stabs mindestens 20 cm (für Kinder ab 5 Jahren).
+
+Bei eigenen Tests achte ich zusätzlich auf diese Punkte:
+
 - **Kanten und Grate:** Sichtprüfung und Abtasten mit der Fingerkuppe, an Griff, Ösen, Clips und am Striker abseits der Arbeitskante.
 - **Arbeitsweg:** Wie lang ist die Strecke, über die der Striker fährt, und wie nah kommen die Finger der haltenden Hand daran? Lässt sich die Bewegung vom Körper weg ausführen?
 - **Verbindung:** Hält sie Stab und Striker zusammen, sodass kein Teil verloren geht?
 
-Kinder probieren nur mit, wenn ihre Eltern einverstanden sind, und nur mit einem Erwachsenen direkt daneben. Dabei prüfe ich auch, ob die Annahmen im [Rechner](../rechner/#rechner-alter) zur Stablänge nach Alter zu dem passen, was ich sehe.
-
-Bewertung:
-
-- **Ja:** keine scharfen Kanten, der Griff lässt sich mit kleinen Händen fest umschließen, die Finger bleiben sicher außerhalb des Arbeitswegs.
-- **Eingeschränkt:** nutzbar, aber ein Punkt verlangt besondere Aufmerksamkeit, etwa ein dicker Griff oder wenig Abstand zwischen Fingern und Arbeitsweg.
-- **Nein:** scharfe Kanten oder Grate, oder die Finger geraten leicht in den Arbeitsweg.
+Kinder probieren nur mit, wenn ihre Eltern einverstanden sind, und nur mit einem Erwachsenen direkt daneben. Der [Rechner](../rechner/#rechner-alter) zur Stablänge nach Alter folgt der Regel für die Stablänge.
 
 ## Haltbarkeit der Verbindung
 

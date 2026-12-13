@@ -58,8 +58,9 @@ export function lebensdauerAnzeigeEn(
   return { satz, felder };
 }
 
-export function spanneTextEn(range: { min: number; max: number } | undefined, unit = 'mm'): string {
+export function spanneTextEn(range: { min: number; max?: number } | undefined, unit = 'mm'): string {
   if (!range) return 'not specified';
+  if (range.max === undefined) return `at least ${flexible(range.min)} ${unit}`;
   return range.min === range.max
     ? `${flexible(range.min)} ${unit}`
     : `${flexible(range.min)} to ${flexible(range.max)} ${unit}`;
@@ -76,6 +77,16 @@ export function aufsichtEn(value: string | undefined): string {
   )
     return 'For minors, their parents decide on supervision. More on this in the article ‘Ferro rods with children’.';
   throw new Error('Missing English translation for supervision text');
+}
+
+/** Notes of the age groups stored in German in the data file; unknown text must be translated before publication. */
+export function hinweisEn(value: string | null | undefined): string {
+  if (!value) return '';
+  if (value === 'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.')
+    return 'Placeholder. I will replace this when I have my own experience.';
+  if (value === 'Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.')
+    return 'A rod at least 20 cm long overall, suitable for children from 5 years.';
+  throw new Error('Missing English translation for age group note');
 }
 
 export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
@@ -99,9 +110,17 @@ export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
   const laenge = spanneTextEn(group.laenge_mm);
   const durchmesser = spanneTextEn(group.durchmesser_mm);
   const annahme = group.status === 'annahme';
-  const status: Record<string, string> = { annahme: 'Assumption', quelle: 'Source', gemessen: 'My own measurement' };
+  const regel = group.laenge_status === 'regel';
+  const status: Record<string, string> = {
+    annahme: 'Assumption',
+    quelle: 'Source',
+    gemessen: 'My own measurement',
+    regel: 'My rule',
+  };
   return {
-    satz: `${annahme ? 'Provisional guide value' : 'Guide value'} for ${ageText}${annahme ? ' (unverified assumption)' : ''}: rod length ${laenge}, diameter ${durchmesser}.`,
+    satz: regel
+      ? `Guide value for ${ageText}: rod length ${laenge} (my rule). Provisional guide value for the diameter (unverified assumption): ${durchmesser}.`
+      : `${annahme ? 'Provisional guide value' : 'Guide value'} for ${ageText}${annahme ? ' (unverified assumption)' : ''}: rod length ${laenge}, diameter ${durchmesser}.`,
     laenge,
     durchmesser,
     aufsicht: aufsichtEn(group.aufsicht),
@@ -109,7 +128,11 @@ export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
       annahme && group.aufsicht_status !== 'verweis' ? 'Supervision (unverified assumption)' : 'Supervision',
     begruendung: '',
     handmasse: '',
-    status: group.status ? (status[group.status] ?? group.status) : 'Not specified',
+    status: regel
+      ? `Length: ${status.regel.toLowerCase()}; diameter: ${(status[group.status ?? ''] ?? '').toLowerCase()}`
+      : group.status
+        ? (status[group.status] ?? group.status)
+        : 'Not specified',
     annahme,
     gruppeIndex: index,
   };

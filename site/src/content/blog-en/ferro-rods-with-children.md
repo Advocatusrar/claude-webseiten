@@ -1,9 +1,11 @@
 ---
+# The rule for children (rod at least 20 cm long overall, suitable from 5 years, always with an adult directly beside the child)
+# is the operator's decision of 2026-12-13. The sets it applies to come from the product data.
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-06
-updatedDate: 2026-12-06
+stand: 2026-12-13
+updatedDate: 2026-12-13
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -19,13 +21,13 @@ faq:
   - frage: "Is there a legal age limit for ferro rods?"
     antwort: "Not that I know of, as of 22 October 2026. I have not checked this conclusively, so it implies neither an approval nor a ban."
   - frage: "Is the age label on the packaging a recommendation?"
-    antwort: "No. Age labels on packaging are manufacturer specifications. I have not checked them yet and do not recommend any product for children until I have tested it myself."
+    antwort: "No. Age labels on packaging are manufacturer specifications. I have not checked them. For the measured sets, my rule applies: a set whose rod is at least 20 cm long is suitable for children from 5 years, always with an adult directly beside the child."
   - frage: "Where do the values in the calculator for rod length by age come from?"
-    antwort: "They are my assumptions, that is, rules of thumb. I have not found any standards or studies on this. Whether a child should strike sparks depends on supervision, not on rod length."
+    antwort: "The rod length follows my rule: at least 20 cm overall, suitable for children from 5 years. The ranges for the diameter are my assumptions, that is, rules of thumb. I have not found any standards or studies on this. Even with a suitable rod length, the same applies: only with an adult directly beside the child."
   - frage: "Which number do I call for a severe burn?"
     antwort: "The emergency number 112. How to act until help arrives is something you learn on a first aid course, or you can read up on it beforehand from a first aid organisation."
-  - frage: "Are there test results for children’s ferro rods yet?"
-    antwort: "Not yet. I publish the results on the comparison page. Until then, all product details are unchecked manufacturer specifications."
+  - frage: "Which sets are suitable for children?"
+    antwort: "According to my rule, sets whose rod is at least 20 cm long, from 5 years and always with an adult directly beside the child. At the moment these are the Forest Fundamentals Beast 8, the Ödland XXL 20 cm and the Silent Bushcraft XXXL with Sharpal 129N. The dimensions are on the comparison page. All other product details are unchecked manufacturer specifications."
 titelbild:
   bild: ../../assets/bilder/feuerschale.jpg
   alt: "Branches and small pieces of wood burn with bright flames in a fire bowl, and smoke rises behind them against a dark background."
@@ -36,7 +38,7 @@ titelbild:
 
 - A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 - Before the first spark: tie hair back, protect the eyes, have water or sand ready, clear away anything flammable.
-- I have not tested children’s ferro rods yet. Until then, this applies to every product: ‘Not tested yet, manufacturer specifications unchecked.’
+- Sets whose rod is at least 20 cm long are suitable for children from 5 years, always with an adult directly beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) and the [Silent Bushcraft XXXL with Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
 
 ## Checklist before the first spark
 
@@ -104,7 +106,7 @@ If your child is left-handed, let them arrange their hands in whatever way feels
 
 I have not found any standards or studies on handle thickness, rod length or striker shape for children’s hands. What I write here is therefore my own reasoning, not values backed by evidence.
 
-The [calculator for rod length by age](../../calculators/#rechner-alter) gives a range for length and diameter for a given age. These ranges are my rules of thumb and are marked ‘Assumption’ there. I will replace them as soon as I have values from my own experience. The range says nothing about whether a child should already be striking sparks. That is decided by supervision.
+The [calculator for rod length by age](../../calculators/#rechner-alter) gives the rod length for a given age according to my rule (at least 20 cm overall, suitable for children from 5 years) and a range for the diameter. The ranges for the diameter are my rules of thumb and are marked ‘Assumption’ there. I will replace them as soon as I have values from my own experience. Even with a suitable length, supervision decides.
 
 | Feature | What to look for | Why |
 | --- | --- | --- |
@@ -126,4 +128,4 @@ Sparks can burn skin and set clothing on fire. So think beforehand about what yo
 
 ## What I test myself
 
-I have not tested children’s ferro rods and sets yet. How I test products in general is explained in the section [How I test](../../comparison/#how-i-test). I publish the results on the [comparison](../../comparison/) page. Until then, I do not recommend any particular product for children.
+How I test products in general is explained in the section [How I test](../../comparison/#how-i-test). I publish the results on the [comparison](../../comparison/) page. I class a set as child-friendly if its rod is at least 20 cm long. The Beast 8 has its own [product page](../../comparison/forest-fundamentals-beast-8/).

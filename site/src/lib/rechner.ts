@@ -7,7 +7,7 @@ import { zahl, zahlFlexibel } from './format';
 // begruendung, quelle, quellen or handmasse may be added at any time).
 // ---------------------------------------------------------------------------
 
-export type Status = 'annahme' | 'quelle' | 'gemessen' | (string & {});
+export type Status = 'annahme' | 'quelle' | 'gemessen' | 'regel' | (string & {});
 
 export interface Parameter {
   label: string;
@@ -32,7 +32,8 @@ export interface Regler {
 
 export interface Spanne {
   min: number;
-  max: number;
+  /** Left out: no upper limit ("ab 200 mm"). */
+  max?: number;
 }
 
 export interface Altersgruppe {
@@ -40,6 +41,13 @@ export interface Altersgruppe {
   bis: number;
   laenge_mm: Spanne;
   durchmesser_mm: Spanne;
+  /**
+   * Origin of the rod length where it differs from the group's `status`: `regel` is the operator's rule (a rod of at
+   * least 20 cm overall length suits children from 5 years), not an assumption. The group's `status` then describes the
+   * diameter. `laenge_hinweis` is the note on the rule.
+   */
+  laenge_status?: Status;
+  laenge_hinweis?: string | null;
   aufsicht?: string;
   /**
    * `'verweis'`: the supervision text is a pointer (not an assumption), so its label drops
@@ -81,9 +89,16 @@ export function statusText(status: Status | undefined | null): string {
       return 'Quelle';
     case 'gemessen':
       return 'Eigene Messung';
+    case 'regel':
+      return 'Meine Regel';
     default:
       return status ? String(status) : 'Ohne Angabe';
   }
+}
+
+/** True for a group whose rod length is the operator's rule (`laenge_status: regel`), not an assumption. */
+export function laengeIstRegel(gruppe: { laenge_status?: Status | null }): boolean {
+  return gruppe.laenge_status === 'regel';
 }
 
 export function istAnnahme(eintrag: { status?: Status | null }): boolean {
@@ -181,10 +196,11 @@ export function beschreibeWert(wert: unknown): string {
     const o = wert as Record<string, unknown>;
     if (
       typeof o.min === 'number' &&
-      typeof o.max === 'number' &&
+      (typeof o.max === 'number' || o.max === undefined) &&
       Object.keys(o).every((k) => ['min', 'max', 'einheit'].includes(k))
     ) {
       const einheit = typeof o.einheit === 'string' && o.einheit ? ` ${o.einheit}` : '';
+      if (o.max === undefined) return `ab ${zahlFlexibel(o.min)}${einheit}`;
       return o.min === o.max
         ? `${zahlFlexibel(o.min)}${einheit}`
         : `${zahlFlexibel(o.min)} bis ${zahlFlexibel(o.max)}${einheit}`;
@@ -399,6 +415,7 @@ export function findeAltersgruppe(alter: number, gruppen: Altersgruppe[]): Alter
 
 export function spanneText(s: Spanne | undefined, einheit = 'mm'): string {
   if (!s) return 'keine Angabe';
+  if (s.max === undefined) return `ab ${zahlFlexibel(s.min)} ${einheit}`;
   return s.min === s.max
     ? `${zahlFlexibel(s.min)} ${einheit}`
     : `${zahlFlexibel(s.min)} bis ${zahlFlexibel(s.max)} ${einheit}`;
@@ -443,17 +460,22 @@ export function altersAnzeige(alter: number, gruppen: Altersgruppe[]): AltersAnz
   const durchmesser = spanneText(gruppe.durchmesser_mm);
   // As long as a group is an assumption, its values are no recommendation.
   const annahme = istAnnahme(gruppe);
+  const regel = laengeIstRegel(gruppe);
   return {
-    satz: annahme
-      ? `Vorläufiger Richtwert für ${jahre} (Annahme, nicht belegt): Stablänge ${laenge}, Durchmesser ${durchmesser}.`
-      : `Richtwert für ${jahre}: Stablänge ${laenge}, Durchmesser ${durchmesser}.`,
+    satz: regel
+      ? `Richtwert für ${jahre}: Stablänge ${laenge} (meine Regel). Vorläufiger Richtwert für den Durchmesser (Annahme, nicht belegt): ${durchmesser}.`
+      : annahme
+        ? `Vorläufiger Richtwert für ${jahre} (Annahme, nicht belegt): Stablänge ${laenge}, Durchmesser ${durchmesser}.`
+        : `Richtwert für ${jahre}: Stablänge ${laenge}, Durchmesser ${durchmesser}.`,
     laenge,
     durchmesser,
     aufsicht: gruppe.aufsicht ?? 'keine Angabe',
     aufsichtTitel: annahme && gruppe.aufsicht_status !== 'verweis' ? 'Aufsicht (ungeprüfte Annahme)' : 'Aufsicht',
     begruendung: beschreibeWert(gruppe.begruendung),
     handmasse: beschreibeWert(gruppe.handmasse),
-    status: statusText(gruppe.status),
+    status: regel
+      ? `Länge: ${statusText(gruppe.laenge_status)}; Durchmesser: ${statusText(gruppe.status)}`
+      : statusText(gruppe.status),
     annahme,
     gruppeIndex: gruppen.indexOf(gruppe),
   };

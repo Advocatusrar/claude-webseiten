@@ -12,8 +12,9 @@ import { SITE_EN } from '../../site';
 import { getCollection } from 'astro:content';
 import daten from '../../data/rechner.json';
 import { alleArtikelEn, fuerZielgruppe } from '../../lib/blog';
-import { kinderEignungGemessenerInTabelle } from '../../lib/messdaten';
-import { anteilAnnahmen, type RechnerDaten } from '../../lib/rechner';
+import { kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../../lib/messdaten';
+import { produktseitenAdressen, produktseitenNamen } from '../../lib/produktseiten';
+import { anteilAnnahmen, laengeIstRegel, type RechnerDaten } from '../../lib/rechner';
 import { artikelpaare } from '../../lib/artikelpaare';
 import { ZIELGRUPPEN_EN } from '../../lib/labels';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
@@ -22,25 +23,49 @@ import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 // The English translation of the German article "feuerstahl-mit-kindern", if it is published.
 const kinderArtikel = (await artikelpaare()).find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
 // Whether the age groups of the calculator are assumptions (status annahme), all of them or some.
-const annahmen = anteilAnnahmen((daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
+const altersgruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
+const annahmen = anteilAnnahmen(altersgruppen);
+// The rod length of the children's age groups is the operator's rule, not an assumption (rechner.json: laenge_status).
+const laengeRegel = altersgruppen.some((g) => laengeIstRegel(g));
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
-const kinderUngeprueft = !kinderEignungGemessenerInTabelle(await getCollection('produkte'));
+const produkte = await getCollection('produkte');
+const kinderUngeprueft = !kinderEignungGemessenerInTabelle(produkte);
+// The measured sets the operator has classed as suitable for children, each with its product page where there is one.
+const produktseiten = await produktseitenAdressen('en');
+const produktNamen = await produktseitenNamen('en');
+const eignung = kinderEignungGemessenerSets(produkte, 'en');
+// Every rating that occurs among the measured sets is named; only the sets still at "ungeprueft" count as not checked.
+const kinderGruppen = [
+  { sets: eignung.ja, einzahl: 'is', mehrzahl: 'are', text: 'classed as child-friendly' },
+  { sets: eignung.eingeschraenkt, einzahl: 'is', mehrzahl: 'are', text: 'suitable for children only with limits' },
+  { sets: eignung.nein, einzahl: 'is', mehrzahl: 'are', text: 'not suitable for children' },
+].filter((g) => g.sets.length > 0);
+const ungeprueftSets = eignung.ungeprueft.length;
 // The English page of the target group exists once the group has a published English article.
 const elternSeite = fuerZielgruppe(await alleArtikelEn(), 'eltern-kinder').length > 0;
 
 // The sentences that depend on that data. Built here, so that the spaces between them are certain.
 const rechnerSatz = [
-  'The calculator below shows a range of rod length and diameter for an age.',
-  annahmen === 'alle' && 'These ranges are rules of thumb and are marked ‘Assumption’ in the calculator.',
-  annahmen === 'einige' && 'Some of these ranges are rules of thumb and are marked ‘Assumption’ in the calculator.',
-  'The ranges say nothing about whether a child should strike sparks yet. That is decided by supervision.',
+  laengeRegel
+    ? 'The calculator below shows for an age the rod length according to my rule (at least 20 cm overall, suitable for children from 5 years) and a range for the diameter.'
+    : 'The calculator below shows a range of rod length and diameter for an age.',
+  annahmen === 'alle' &&
+    `${laengeRegel ? 'The ranges for the diameter' : 'These ranges'} are rules of thumb and are marked ‘Assumption’ in the calculator.`,
+  annahmen === 'einige' &&
+    `Some of these ${laengeRegel ? 'diameter ' : ''}ranges are rules of thumb and are marked ‘Assumption’ in the calculator.`,
+  'The values say nothing about whether a child should strike sparks yet. That is decided by supervision.',
 ]
   .filter(Boolean)
   .join(' ');
-const kinderSatz = kinderUngeprueft
-  ? 'Whether the measured sets suit children has not been checked yet. Until then, I do not recommend any particular product for children.'
-  : 'Information on suitability for children is in the ‘Child-friendly’ column of the product table.';
+// Translation of the German page: see there for the cases.
+const kinderTabelleSatz = !kinderUngeprueft
+  ? 'Information on suitability for children is in the ‘Child-friendly’ column of the product table.'
+  : undefined;
+const kinderNichtsGeprueft =
+  kinderGruppen.length === 0
+    ? 'Whether the measured sets suit children has not been checked yet. Until then, I do not recommend any particular product for children.'
+    : undefined;
 
 const krumen: Krume[] = [
   { name: 'Home', pfad: pfadeEn.start },
@@ -120,7 +145,28 @@ const jsonLd = [
       <h2>And the measured sets?</h2>
       <p>
         The <a href={url(pfadeEn.vergleichstest)}>comparison</a> shows dimensions of rods, strikers and sets.{' '}
-        {kinderSatz}
+        {kinderTabelleSatz && <>{kinderTabelleSatz} </>}
+        {kinderNichtsGeprueft}
+        {kinderGruppen.map((g) => (
+          <>
+            {g.sets.map((k, i) => (
+              <>
+                {i > 0 && (i === g.sets.length - 1 ? ' and ' : ', ')}
+                {produktseiten[k.id] ? <a href={url(produktseiten[k.id])}>{produktNamen[k.id] ?? k.name}</a> : k.name}
+              </>
+            ))}{' '}
+            {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}
+          </>
+        ))}
+        {eignung.ja.length > 0 && (
+          <>
+            My rule: if the rod is at least 20 cm long overall, the set is suitable for children from 5 years. Children
+            strike sparks only under supervision.{' '}
+          </>
+        )}
+        {kinderGruppen.length > 0 &&
+          ungeprueftSets > 0 &&
+          'For the other measured sets, this has not been checked yet.'}
       </p>
       {elternSeite && (
         <p>

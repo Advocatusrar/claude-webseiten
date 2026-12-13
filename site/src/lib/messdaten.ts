@@ -240,3 +240,29 @@ export function kinderfreundlicheSets(produkte: readonly Produkt[], sprache: Spr
     .map((p) => ({ id: p.id, name: sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name }))
     .sort((a, b) => a.name.localeCompare(b.name, sprache === 'en' ? 'en-GB' : 'de'));
 }
+
+/**
+ * The measured sets grouped by their rating for children (`kinderfreundlich`), each group sorted by name in the language.
+ * Pages that speak about "the measured sets" name every group that is not empty and call only the sets of `ungeprueft`
+ * "not checked yet".
+ */
+export function kinderEignungGemessenerSets(
+  produkte: readonly Produkt[],
+  sprache: Sprache,
+): Record<Produkt['data']['kinderfreundlich'], { id: string; name: string }[]> {
+  const gruppen: Record<Produkt['data']['kinderfreundlich'], { id: string; name: string }[]> = {
+    ja: [],
+    eingeschraenkt: [],
+    nein: [],
+    ungeprueft: [],
+  };
+  for (const p of produkte)
+    if (p.data.kategorie === 'set' && p.data.messungen)
+      gruppen[p.data.kinderfreundlich].push({
+        id: p.id,
+        name: sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name,
+      });
+  const ort = sprache === 'en' ? 'en-GB' : 'de';
+  for (const liste of Object.values(gruppen)) liste.sort((a, b) => a.name.localeCompare(b.name, ort));
+  return gruppen;
+}

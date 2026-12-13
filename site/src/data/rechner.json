@@ -1,6 +1,6 @@
 {
-  "_hinweis": "Parameter fuer den Rechner auf der Seite /rechner/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen. Messwerte nur aus eigenen Tests eintragen. Optional je Altersgruppe: aufsicht_status = 'verweis' (der Aufsichtstext ist ein Verweis, keine Annahme; die Beschriftung lautet dann nur 'Aufsicht', die Werte behalten ihren status).",
-  "stand": "2026-12-05",
+  "_hinweis": "Parameter fuer den Rechner auf der Seite /rechner/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers (nur laenge_status der Altersgruppen: laenge_mm ohne max heisst 'ab', laenge_hinweis nennt die Regel; der status der Gruppe gilt dann fuer Durchmesser und Aufsicht). Messwerte nur aus eigenen Tests eintragen. Optional je Altersgruppe: aufsicht_status = 'verweis' (der Aufsichtstext ist ein Verweis, keine Annahme; die Beschriftung lautet dann nur 'Aufsicht', die Werte behalten ihren status).",
+  "stand": "2026-12-13",
   "lebensdauer": {
     "parameter": {
       "dichte_g_cm3": {
@@ -65,29 +65,35 @@
       {
         "von": 5,
         "bis": 8,
-        "laenge_mm": { "min": 80, "max": 100 },
+        "laenge_mm": { "min": 200 },
         "durchmesser_mm": { "min": 10, "max": 13 },
         "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
         "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe."
+        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.",
+        "laenge_status": "regel",
+        "laenge_hinweis": "Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren."
       },
       {
         "von": 9,
         "bis": 12,
-        "laenge_mm": { "min": 100, "max": 125 },
+        "laenge_mm": { "min": 200 },
         "durchmesser_mm": { "min": 10, "max": 13 },
         "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
         "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe."
+        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.",
+        "laenge_status": "regel",
+        "laenge_hinweis": "Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren."
       },
       {
         "von": 13,
         "bis": 15,
-        "laenge_mm": { "min": 100, "max": 150 },
+        "laenge_mm": { "min": 200 },
         "durchmesser_mm": { "min": 8, "max": 13 },
         "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
         "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe."
+        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.",
+        "laenge_status": "regel",
+        "laenge_hinweis": "Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren."
       },
       {
         "von": 16,

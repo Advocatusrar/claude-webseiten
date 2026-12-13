@@ -1,8 +1,8 @@
 ---
 import daten from '../data/rechner.json';
-import { anteilAnnahmen, quellenAus, type RechnerDaten } from '../lib/rechner';
+import { anteilAnnahmen, laengeIstRegel, quellenAus, type RechnerDaten } from '../lib/rechner';
 import { datumEnglisch } from '../lib/format';
-import { altersAnzeigeEn, aufsichtEn, spanneTextEn } from '../lib/rechner-en';
+import { altersAnzeigeEn, aufsichtEn, hinweisEn, spanneTextEn } from '../lib/rechner-en';
 import Datum from './Datum.astro';
 interface Props {
   artikelVorhanden: boolean;
@@ -14,13 +14,22 @@ const r = d.stablaenge_nach_alter.regler.alter;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
 const anzeige = altersAnzeigeEn(r.default, gruppen);
 const annahmen = anteilAnnahmen(gruppen);
-const hint = 'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.';
-const status: Record<string, string> = { annahme: 'Assumption', quelle: 'Source', gemessen: 'My own measurement' };
+const status: Record<string, string> = {
+  annahme: 'Assumption',
+  quelle: 'Source',
+  gemessen: 'My own measurement',
+  regel: 'My rule',
+};
 for (const g of gruppen) {
-  if ((g.hinweis && g.hinweis !== hint) || g.begruendung || g.handmasse || (g.status && !status[g.status]))
+  if (g.begruendung || g.handmasse || (g.status && !status[g.status]) || (g.laenge_status && !status[g.laenge_status]))
     throw new Error('Missing English translation for age group details');
+  hinweisEn(g.hinweis);
+  hinweisEn(g.laenge_hinweis);
   aufsichtEn(g.aufsicht);
 }
+// Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from 5 years).
+const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
+const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
 const groupText = (g: (typeof gruppen)[number]) =>
   g.bis >= r.max ? `From ${g.von} years` : `${g.von} to ${g.bis} years`;
 ---
@@ -28,10 +37,18 @@ const groupText = (g: (typeof gruppen)[number]) =>
 <section class="rechner" data-rechner="alter" data-sprache="en" aria-labelledby="rechner-alter">
   <h2 id="rechner-alter">Rod length by age: which size fits?</h2>
   <p>
-    A ferro rod should fit the hand holding it. For a given age, the calculator shows a range for length and diameter
-    and a note on supervision.
+    A ferro rod should fit the hand holding it. For a given age, the calculator shows the length, a range for the
+    diameter and a note on supervision.
   </p>
-  {annahmen === 'alle' && (
+  {annahmen === 'alle' && regelGruppen.length > 0 && (
+    <p class="box box-hinweis" role="note">
+      <strong>Provisional values:</strong> The rod length up to {regelBis} years follows my rule: a rod at least 20 cm
+      long overall is suitable for children from 5 years. All other values in this calculator are currently my
+      assumptions (placeholders). They are neither backed by sources nor checked against values from my own experience,
+      and they are not a recommendation. I will replace them with values from my own experience.
+    </p>
+  )}
+  {annahmen === 'alle' && regelGruppen.length === 0 && (
     <p class="box box-hinweis" role="note">
       <strong>Provisional values:</strong> All values in this calculator are currently my assumptions (placeholders).
       They are neither backed by sources nor checked against values from my own experience, and they are not a
@@ -138,8 +155,10 @@ const groupText = (g: (typeof gruppen)[number]) =>
       </div>
       <p class="sr-only" role="status" data-ansage></p>
       <p class="klein">
-        The ranges are provisional guide values. Ideally, try holding the rod first, together with children when it is
-        for them.
+        {regelGruppen.length > 0
+          ? 'The length follows my rule, the ranges for the diameter are provisional guide values. '
+          : 'The ranges are provisional guide values. '}
+        Ideally, try holding the rod first, together with children when it is for them.
       </p>
     </div>
   </div>
@@ -188,6 +207,13 @@ const groupText = (g: (typeof gruppen)[number]) =>
                   {spanneTextEn(g.durchmesser_mm)}
                 </td>
                 <td data-label="Origin">
+                  {laengeIstRegel(g) && (
+                    <div>
+                      Length: <span class={`status status-${g.laenge_status}`}>{status[g.laenge_status ?? '']}</span>
+                      <span class="klein"> {hinweisEn(g.laenge_hinweis)}</span>
+                    </div>
+                  )}
+                  {laengeIstRegel(g) && 'Diameter: '}
                   <span class={`status${g.status ? ` status-${g.status}` : ''}`}>
                     {g.status ? status[g.status] : 'Not specified'}
                   </span>
@@ -204,7 +230,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
                       )}
                     </span>
                   ))}
-                  {g.hinweis && <p class="klein">Placeholder. I will replace this when I have my own experience.</p>}
+                  {g.hinweis && <p class="klein">{hinweisEn(g.hinweis)}</p>}
                 </td>
               </tr>
             ))}

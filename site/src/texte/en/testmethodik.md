@@ -22,8 +22,8 @@ To make results comparable, I use the same reference striker for all rods and th
 | Handling | Holding, positioning and striking during the dry ignition rounds | Level 1 to 5 |
 | With gloves | Five ignition rounds with specified gloves | Level 1 to 5 |
 | When wet | Five ignition rounds after immersion in water, with wet hands | Level 1 to 5 |
-| Left-handed use | Five ignition rounds with hands swapped, check of handle shapes | Yes, Limited, No |
-| Suitability for children | Handle thickness, edges and burrs, striking path | Yes, Limited, No |
+| Left-handed use | Number of sharp edges on the striker (rule: at least two) | Yes |
+| Suitability for children | Overall length of the rod (rule: at least 20 cm) | Yes |
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 | Dimensions without ignition tests (rods, strikers, sets) | Lengths with a folding rule of accuracy class II, diameters with digital callipers, some diameters and the hole diameters measured from a photo | cm, mm |
 
@@ -136,37 +136,34 @@ I rate four properties using whole-number levels from 1 to 5. Level 5 is the bes
 
 ## Suitability for left-handed use
 
-There is no separate measurement field for left-handed use. The result appears in the ‘Left-handed use’ column of the product table as ‘Yes’, ‘Limited’ or ‘No’; I record the reasoning in the test record.
+There is no separate measurement field for left-handed use. I derive the rating of a set from its measurements. It appears in the ‘Left-handed use’ column as soon as the product is in the product table. Sets to which the rule does not apply stay ‘Not checked yet’.
 
-**Specification:** five dry ignition rounds with hands swapped, with the striker in the hand that normally holds the rod. Where possible, a left-handed person tests it. I check:
+Rating:
+
+- **Yes:** striker with at least two sharp edges.
+
+**Specification for my own tests in addition:** five dry ignition rounds with hands swapped, with the striker in the hand that normally holds the rod. Where possible, a left-handed person tests it. I check:
 
 - **Handles:** Do recesses, thumb rests and grooves also fit the other hand?
 - **Striker:** Can the working edge be used in both directions? Do hooks, openers or other edges point towards the hand when doing so?
 - **Attachments:** Can clips, eyelets and holders also be fitted on the other side?
 - **Result:** How far does the median with hands swapped differ from the dry median?
 
-Rating:
-
-- **Yes:** no disadvantage in either hand.
-- **Limited:** usable, but a part is visibly shaped for one hand or the result is noticeably worse.
-- **No:** not safe to use with hands swapped.
-
 ## Suitability for children
 
-I fill in the ‘Child-friendly’ column of the product table using these criteria. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
+I derive the rating of a set from its measurements. It appears in the ‘Child-friendly’ column as soon as the product is in the product table. Sets to which the rule does not apply stay ‘Not checked yet’. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
 
-- **Handle thickness:** measured with callipers where the hand grips the rod and striker. The value in millimetres is in the test record.
+Rating:
+
+- **Yes:** overall length of the rod at least 20 cm (for children from 5 years).
+
+In my own tests I also pay attention to these points:
+
 - **Edges and burrs:** visual inspection and feeling with a fingertip, on handles, eyelets, clips and the striker away from its working edge.
 - **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the movement be made away from the body?
 - **Tether:** Does it hold the rod and striker together so that neither part is lost?
 
-Children only take part with their parents’ consent and only with an adult directly beside them. I also check whether the assumptions in the [calculator](../calculators/#rechner-alter) for rod length by age fit what I observe.
-
-Rating:
-
-- **Yes:** no sharp edges, small hands can firmly enclose the handle, and fingers stay safely outside the striking path.
-- **Limited:** usable, but one point needs special attention, such as a thick handle or little space between fingers and striking path.
-- **No:** sharp edges or burrs, or fingers easily enter the striking path.
+Children only take part with their parents’ consent and only with an adult directly beside them. The [calculator](../calculators/#rechner-alter) for rod length by age follows the rule for the rod length.
 
 ## Tether durability
 

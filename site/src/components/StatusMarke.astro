@@ -18,7 +18,9 @@ interface Props {
 const { eintrag, details = true } = Astro.props;
 const status = eintrag.status ?? undefined;
 const quellen = quellenAus(eintrag.quelle, eintrag.quellen);
-const klasse = ['annahme', 'quelle', 'gemessen'].includes(String(status)) ? `status status-${status}` : 'status';
+const klasse = ['annahme', 'quelle', 'gemessen', 'regel'].includes(String(status))
+  ? `status status-${status}`
+  : 'status';
 const begruendung = typeof eintrag.begruendung === 'string' ? eintrag.begruendung : null;
 ---
 
