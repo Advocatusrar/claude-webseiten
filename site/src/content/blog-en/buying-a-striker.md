@@ -86,9 +86,9 @@ For me, a good striker is versatile. With its hard edge I can produce sparks. Bu
 
 The difference shows most clearly when roughening birch bark. For that I need a long, straight edge. Many strikers with a handle are long and narrow. If the handle protrudes at the side, it is awkward to get the long edge onto the bark. If I use the narrow edge, the pressure is concentrated on a small spot. That often ruins the tinder.
 
-A bad striker combines several drawbacks. It has only one usable edge, it quickly goes blunt, and the gripping surface is short. I noticed this with many multifunction strikers. There are exceptions, but for these reasons most of them have not convinced me much.
+A bad striker combines several drawbacks. It has only one usable edge, it quickly goes blunt, and the gripping surface is short. I noticed this with many multi-tool strikers. There are exceptions, but for these reasons most of them have not convinced me much.
 
-## My three best strikers compared with a cheap multifunction striker
+## My three best strikers compared with a cheap multi-tool striker
 
 ### Wildo striker as an all-rounder
 
@@ -106,13 +106,13 @@ In some trials with the Sharpal, only a single elongated shaving came off, and i
 
 ### Forest Fundamentals striker for scraping tinder
 
-The Forest Fundamentals is much sturdier than the usual multitool strikers. It has two edges of different lengths, 3.1 cm and 1.6 cm. The shorter one is the edge for left-handers. That way, left-handers and right-handers can use the striker.
+The Forest Fundamentals is much sturdier than the usual multi-tool strikers. It has two edges of different lengths, 3.1 cm and 1.6 cm. The shorter one is the edge for left-handers. That way, left-handers and right-handers can use the striker.
 
 I particularly like it for scraping tinder. Its long, straight surface is exposed. When roughening birch bark, there is no protruding handle to get in my way.
 
-### The cheap multifunction striker
+### The cheap multi-tool striker
 
-The cheap multifunction striker has one advantage too. Its long edge without a handle is well suited to roughening tinder such as birch bark and fatwood.
+The cheap multi-tool striker has one advantage too. Its long edge without a handle is well suited to roughening tinder such as birch bark and fatwood.
 
 When it comes to producing sparks, it shows why the odd bushcrafter probably reaches for a lighter again with a model like this. In my judgement, the sheet metal is too soft and cannot be hardened. The only sharp edge protrudes only slightly and quickly goes blunt. On top of that, in my view, there are too many notches and unnecessary extra functions.
 
