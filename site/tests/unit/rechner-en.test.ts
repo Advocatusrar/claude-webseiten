@@ -70,7 +70,7 @@ describe('English calculator presentation', () => {
         else expect(en).toBe('');
       }
     expect(hinweisEn('Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.')).toBe(
-      'A rod at least 20 cm long overall, suitable for children from 5 years.',
+      'A rod at least 20 cm long overall, suitable for children from age 5.',
     );
     expect(() => hinweisEn('Ein neuer Hinweis.')).toThrow(/Missing English translation/);
   });

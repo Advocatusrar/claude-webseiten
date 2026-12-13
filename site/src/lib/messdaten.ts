@@ -230,25 +230,15 @@ export function mittlerePlatz(sets: readonly SetZeile[], id: string): MittelPlat
 }
 
 /**
- * The measured sets (products with `messungen` of the category set) that the operator has classed as suitable for
- * children (`kinderfreundlich: ja`), sorted by name in the language. Pages that say whether any measured set is
- * suitable for children name them from this list. A set rated "nein", "eingeschraenkt" or "ungeprueft" is not in it.
- */
-export function kinderfreundlicheSets(produkte: readonly Produkt[], sprache: Sprache): { id: string; name: string }[] {
-  return produkte
-    .filter((p) => p.data.kategorie === 'set' && p.data.messungen && p.data.kinderfreundlich === 'ja')
-    .map((p) => ({ id: p.id, name: sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name }))
-    .sort((a, b) => a.name.localeCompare(b.name, sprache === 'en' ? 'en-GB' : 'de'));
-}
-
-/**
  * The measured sets grouped by their rating for children (`kinderfreundlich`), each group sorted by name in the language.
  * Pages that speak about "the measured sets" name every group that is not empty and call only the sets of `ungeprueft`
- * "not checked yet".
+ * "not checked yet". `namen` holds the names a page shows instead of the product name (the name of a product page); the
+ * names of a group are sorted by the name that is shown.
  */
 export function kinderEignungGemessenerSets(
   produkte: readonly Produkt[],
   sprache: Sprache,
+  namen: Readonly<Record<string, string>> = {},
 ): Record<Produkt['data']['kinderfreundlich'], { id: string; name: string }[]> {
   const gruppen: Record<Produkt['data']['kinderfreundlich'], { id: string; name: string }[]> = {
     ja: [],
@@ -260,7 +250,7 @@ export function kinderEignungGemessenerSets(
     if (p.data.kategorie === 'set' && p.data.messungen)
       gruppen[p.data.kinderfreundlich].push({
         id: p.id,
-        name: sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name,
+        name: namen[p.id] ?? (sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name),
       });
   const ort = sprache === 'en' ? 'en-GB' : 'de';
   for (const liste of Object.values(gruppen)) liste.sort((a, b) => a.name.localeCompare(b.name, ort));

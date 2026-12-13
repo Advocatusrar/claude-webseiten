@@ -29,6 +29,9 @@ const altersgruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.a
 const annahmen = anteilAnnahmen(altersgruppen);
 // The rod length of the children's age groups is the operator's rule, not an assumption (rechner.json: laenge_status).
 const laengeRegel = altersgruppen.some((g) => laengeIstRegel(g));
+// The age up to which the rule applies; the older groups keep their assumption.
+const regelBis = Math.max(0, ...altersgruppen.filter((g) => laengeIstRegel(g)).map((g) => g.bis));
+const regelNurTeil = laengeRegel && altersgruppen.some((g) => !laengeIstRegel(g));
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -36,7 +39,7 @@ const kinderUngeprueft = !kinderEignungGemessenerInTabelle(produkte);
 // The measured sets the operator has classed as suitable for children, each with its product page where there is one.
 const produktseiten = await produktseitenAdressen('de');
 const produktNamen = await produktseitenNamen('de');
-const eignung = kinderEignungGemessenerSets(produkte, 'de');
+const eignung = kinderEignungGemessenerSets(produkte, 'de', produktNamen);
 // Every rating that occurs among the measured sets is named; only the sets still at "ungeprueft" count as not checked.
 const kinderGruppen = [
   { sets: eignung.ja, einzahl: 'gilt', mehrzahl: 'gelten', text: 'als kinderfreundlich' },
@@ -48,7 +51,7 @@ const ungeprueftSets = eignung.ungeprueft.length;
 // The sentences that depend on that data. Built here, so that the spaces between them are certain.
 const rechnerSatz = [
   laengeRegel
-    ? 'Der Rechner darunter zeigt für ein Alter die Stablänge nach meiner Regel (Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren) und eine Spanne für den Durchmesser.'
+    ? `Der Rechner darunter zeigt für ein Alter die Stablänge nach meiner Regel${regelNurTeil ? ` bis ${regelBis} Jahre` : ''} (Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren${regelNurTeil ? `; ab ${regelBis + 1} Jahren ist die Länge eine Annahme` : ''}) und eine Spanne für den Durchmesser.`
     : 'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser.',
   annahmen === 'alle' &&
     `${laengeRegel ? 'Die Spannen für den Durchmesser' : 'Diese Spannen'} sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.`,
@@ -155,7 +158,7 @@ const jsonLd = [
             {g.sets.map((k, i) => (
               <>
                 {i > 0 && (i === g.sets.length - 1 ? ' und ' : ', ')}
-                {produktseiten[k.id] ? <a href={url(produktseiten[k.id])}>{produktNamen[k.id] ?? k.name}</a> : k.name}
+                {produktseiten[k.id] ? <a href={url(produktseiten[k.id])}>{k.name}</a> : k.name}
               </>
             ))}{' '}
             {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}

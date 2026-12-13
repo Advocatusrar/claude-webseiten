@@ -16,7 +16,7 @@ import {
   type LebensdauerParameter,
   type RechnerDaten,
 } from '../../src/lib/rechner';
-import { spanneTextEn } from '../../src/lib/rechner-en';
+import { altersAnzeigeEn, spanneTextEn } from '../../src/lib/rechner-en';
 
 const DATEN = daten as RechnerDaten;
 
@@ -233,6 +233,61 @@ describe('Altersrechner', () => {
     expect(ohne.satz).toMatch(/^Vorläufiger Richtwert für 6 Jahre \(Annahme, nicht belegt\): Stablänge 80 bis 100 mm/);
     expect(ohne.status).toBe('Annahme');
   });
+
+  // The diameter of a rule group follows the group's own status: provisional only as an assumption, otherwise a plain
+  // guide value; without a status the badge says so for the diameter ("Ohne Angabe" / "not specified").
+  it.each([
+    ['annahme', true, 'Vorläufiger Richtwert für den Durchmesser (Annahme, nicht belegt)', 'Annahme'],
+    ['quelle', false, 'Richtwert für den Durchmesser', 'Quelle'],
+    ['gemessen', false, 'Richtwert für den Durchmesser', 'Eigene Messung'],
+    [undefined, false, 'Richtwert für den Durchmesser', 'Ohne Angabe'],
+  ] as const)(
+    'a rule group with diameter status %s: the diameter sentence follows that status (de)',
+    (status, annahme, satz, badge) => {
+      const g: Altersgruppe = {
+        von: 5,
+        bis: 8,
+        laenge_mm: { min: 200 },
+        durchmesser_mm: { min: 10, max: 13 },
+        status,
+        laenge_status: 'regel',
+      };
+      const anzeige = altersAnzeige(6, [g]);
+      expect(anzeige.satz).toBe(`Richtwert für 6 Jahre: Stablänge ab 200 mm (meine Regel). ${satz}: 10 bis 13 mm.`);
+      expect(anzeige.status).toBe(`Länge: Meine Regel; Durchmesser: ${badge}`);
+      expect(anzeige.annahme).toBe(annahme);
+      if (!annahme) expect(anzeige.satz).not.toMatch(/Annahme|Vorläufig|nicht belegt/);
+    },
+  );
+
+  it.each([
+    ['annahme', true, 'Provisional guide value for the diameter (unverified assumption)', 'assumption'],
+    ['quelle', false, 'Guide value for the diameter', 'source'],
+    ['gemessen', false, 'Guide value for the diameter', 'my own measurement'],
+    [undefined, false, 'Guide value for the diameter', 'not specified'],
+  ] as const)(
+    'a rule group with diameter status %s: the diameter sentence follows that status (en)',
+    (status, annahme, satz, badge) => {
+      const g: Altersgruppe = {
+        von: 5,
+        bis: 8,
+        laenge_mm: { min: 200 },
+        durchmesser_mm: { min: 10, max: 13 },
+        status,
+        laenge_status: 'regel',
+      };
+      const anzeige = altersAnzeigeEn(6, [g]);
+      expect(anzeige.satz).toBe(`Guide value for 6 years: rod length at least 200 mm (my rule). ${satz}: 10 to 13 mm.`);
+      expect(anzeige.status).toBe(`Length: my rule; diameter: ${badge}`);
+      expect(anzeige.annahme).toBe(annahme);
+      if (!annahme) expect(anzeige.satz).not.toMatch(/assumption|provisional|unverified/i);
+      // without the rule, a group without status is "Not specified" as a whole
+      if (status === undefined)
+        expect(altersAnzeigeEn(6, [{ ...g, laenge_status: undefined, laenge_mm: { min: 80, max: 100 } }]).status).toBe(
+          'Not specified',
+        );
+    },
+  );
 });
 
 describe('ranges as text', () => {

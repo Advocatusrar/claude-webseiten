@@ -27,7 +27,7 @@ for (const g of gruppen) {
   hinweisEn(g.laenge_hinweis);
   aufsichtEn(g.aufsicht);
 }
-// Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from 5 years).
+// Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from age 5).
 const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
 const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
 const groupText = (g: (typeof gruppen)[number]) =>
@@ -42,10 +42,10 @@ const groupText = (g: (typeof gruppen)[number]) =>
   </p>
   {annahmen === 'alle' && regelGruppen.length > 0 && (
     <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong> The rod length up to {regelBis} years follows my rule: a rod at least 20 cm
-      long overall is suitable for children from 5 years. All other values in this calculator are currently my
-      assumptions (placeholders). They are neither backed by sources nor checked against values from my own experience,
-      and they are not a recommendation. I will replace them with values from my own experience.
+      <strong>Provisional values:</strong> The rod length up to age {regelBis} follows my rule: a rod at least 20 cm
+      long overall is suitable for children from age 5. All other values in this calculator are currently my assumptions
+      (placeholders). They are neither backed by sources nor checked against values from my own experience, and they are
+      not a recommendation. I will replace them with values from my own experience.
     </p>
   )}
   {annahmen === 'alle' && regelGruppen.length === 0 && (
@@ -156,7 +156,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
       <p class="sr-only" role="status" data-ansage></p>
       <p class="klein">
         {regelGruppen.length > 0
-          ? 'The length follows my rule, the ranges for the diameter are provisional guide values. '
+          ? 'The length follows my rule; the ranges for the diameter are provisional guide values. '
           : 'The ranges are provisional guide values. '}
         Ideally, try holding the rod first, together with children when it is for them.
       </p>

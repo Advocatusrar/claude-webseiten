@@ -142,7 +142,7 @@ Rating:
 
 - **Yes:** striker with at least two sharp edges.
 
-**Specification for my own tests in addition:** five dry ignition rounds with hands swapped, with the striker in the hand that normally holds the rod. Where possible, a left-handed person tests it. I check:
+**Additional specification for my own tests:** five dry ignition rounds with hands swapped, with the striker in the hand that normally holds the rod. Where possible, a left-handed person tests it. I check:
 
 - **Handles:** Do recesses, thumb rests and grooves also fit the other hand?
 - **Striker:** Can the working edge be used in both directions? Do hooks, openers or other edges point towards the hand when doing so?
@@ -155,7 +155,7 @@ I derive the rating of a set from its measurements. It appears in the ‘Child-f
 
 Rating:
 
-- **Yes:** overall length of the rod at least 20 cm (for children from 5 years).
+- **Yes:** overall length of the rod at least 20 cm (for children from age 5).
 
 In my own tests I also pay attention to these points:
 

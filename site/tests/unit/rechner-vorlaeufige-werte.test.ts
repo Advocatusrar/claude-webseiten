@@ -10,7 +10,7 @@
 // Stablänge bis … Jahre folgt meiner Regel … Alle anderen Werte …", operator's decision of 13 December 2026, the age
 // of the oldest rule group), and only some groups assumptions ("Einige Altersgruppen …", with or without the rule).
 // The small print under the result says that the length follows the rule when a group has it ("Die Länge folgt meiner
-// Regel, …" / "The length follows my rule, …"), otherwise that the ranges are provisional. The groups keep their other
+// Regel, …" / "The length follows my rule; …"), otherwise that the ranges are provisional. The groups keep their other
 // fields, including a "verweis" group if the data file has one.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -47,7 +47,7 @@ const FAELLE: Record<
     regel: true,
     wort: {
       de: `Die Stablänge bis ${GRUPPEN[1].bis} Jahre folgt meiner Regel: Ein Stab mit mindestens 20 cm Gesamtlänge ist für Kinder ab 5 Jahren geeignet.`,
-      en: `The rod length up to ${GRUPPEN[1].bis} years follows my rule: a rod at least 20 cm long overall is suitable for children from 5 years.`,
+      en: `The rod length up to age ${GRUPPEN[1].bis} follows my rule: a rod at least 20 cm long overall is suitable for children from age 5.`,
     },
     auch: { de: 'Alle anderen Werte dieses Rechners', en: 'All other values in this calculator' },
   },
@@ -66,7 +66,7 @@ const KLEIN = {
     ohne: 'Die Spannen sind vorläufige Richtwerte.',
   },
   en: {
-    regel: 'The length follows my rule, the ranges for the diameter are provisional guide values.',
+    regel: 'The length follows my rule; the ranges for the diameter are provisional guide values.',
     ohne: 'The ranges are provisional guide values.',
   },
 } as const;

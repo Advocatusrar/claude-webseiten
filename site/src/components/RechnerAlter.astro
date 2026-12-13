@@ -28,7 +28,7 @@ const r = d.stablaenge_nach_alter.regler.alter;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
 const anzeige = altersAnzeige(r.default, gruppen);
 const annahmen = anteilAnnahmen(gruppen);
-// Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from 5 years).
+// Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from age 5).
 const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
 const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
 const mitBegruendung = gruppen.some((g) => beschreibeWert(g.begruendung) !== '');

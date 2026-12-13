@@ -43,7 +43,7 @@ export interface Altersgruppe {
   durchmesser_mm: Spanne;
   /**
    * Origin of the rod length where it differs from the group's `status`: `regel` is the operator's rule (a rod of at
-   * least 20 cm overall length suits children from 5 years), not an assumption. The group's `status` then describes the
+   * least 20 cm overall length suits children from age 5), not an assumption. The group's `status` then describes the
    * diameter. `laenge_hinweis` is the note on the rule.
    */
   laenge_status?: Status;
@@ -462,8 +462,13 @@ export function altersAnzeige(alter: number, gruppen: Altersgruppe[]): AltersAnz
   const annahme = istAnnahme(gruppe);
   const regel = laengeIstRegel(gruppe);
   return {
+    // A rule group says the rod length is my rule; the diameter sentence follows the status of the diameter.
     satz: regel
-      ? `Richtwert für ${jahre}: Stablänge ${laenge} (meine Regel). Vorläufiger Richtwert für den Durchmesser (Annahme, nicht belegt): ${durchmesser}.`
+      ? `Richtwert für ${jahre}: Stablänge ${laenge} (meine Regel). ${
+          annahme
+            ? `Vorläufiger Richtwert für den Durchmesser (Annahme, nicht belegt): ${durchmesser}.`
+            : `Richtwert für den Durchmesser: ${durchmesser}.`
+        }`
       : annahme
         ? `Vorläufiger Richtwert für ${jahre} (Annahme, nicht belegt): Stablänge ${laenge}, Durchmesser ${durchmesser}.`
         : `Richtwert für ${jahre}: Stablänge ${laenge}, Durchmesser ${durchmesser}.`,

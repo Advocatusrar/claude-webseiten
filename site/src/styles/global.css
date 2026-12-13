@@ -1155,6 +1155,11 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   min-width: 0;
 }
 
+/* The ratings of the set (two short lines) take the whole row under the three blocks of values. */
+.mess-block-eignung {
+  grid-column: 1 / -1;
+}
+
 .mess-titel {
   margin: 0 0 var(--space-1);
   font: inherit;

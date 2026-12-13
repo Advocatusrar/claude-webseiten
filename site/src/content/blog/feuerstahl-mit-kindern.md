@@ -20,11 +20,11 @@ faq:
   - frage: "Ist die Altersangabe auf der Verpackung eine Empfehlung?"
     antwort: "Nein. Altersangaben auf Verpackungen sind Herstellerangaben. Ich habe sie nicht geprüft. Für die gemessenen Sets gilt meine Regel: Ein Set, dessen Stab mindestens 20 cm lang ist, ist für Kinder ab 5 Jahren geeignet, immer mit einem Erwachsenen direkt daneben."
   - frage: "Woher kommen die Werte im Rechner für die Stablänge nach Alter?"
-    antwort: "Die Stablänge folgt meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren. Die Spannen für den Durchmesser sind meine Annahmen, also Faustregeln. Normen oder Studien dazu habe ich nicht gefunden. Auch bei passender Stablänge gilt: nur mit einem Erwachsenen direkt daneben."
+    antwort: "Die Stablänge folgt bis 15 Jahre meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren. Ab 16 Jahren ist sie eine Annahme. Die Spannen für den Durchmesser sind meine Annahmen, also Faustregeln. Normen oder Studien dazu habe ich nicht gefunden. Auch bei passender Stablänge gilt: nur mit einem Erwachsenen direkt daneben."
   - frage: "Welche Nummer wähle ich bei einer schweren Verbrennung?"
     antwort: "Den Notruf 112. Wie du bis zum Eintreffen der Hilfe handelst, lernst du in einem Erste-Hilfe-Kurs oder liest es vorab bei einer Hilfsorganisation nach."
   - frage: "Welche Sets sind für Kinder geeignet?"
-    antwort: "Nach meiner Regel Sets, deren Stab mindestens 20 cm lang ist, ab 5 Jahren und immer mit einem Erwachsenen direkt daneben. Das sind derzeit das Forest Fundamentals Beast 8, der Ödland XXL 20 cm und der Silent Bushcraft XXXL mit Sharpal 129N. Die Maße stehen auf der Seite Vergleichstest. Alle anderen Produktangaben sind ungeprüfte Herstellerangaben."
+    antwort: "Nach meiner Regel Sets, deren Stab mindestens 20 cm lang ist, ab 5 Jahren und immer mit einem Erwachsenen direkt daneben. Das sind derzeit das Forest Fundamentals Beast 8, der Ödland XXL 20 cm und der Silent Bushcraft XXXL + Sharpal 129N. Die Maße stehen auf der Seite Vergleichstest. Alle anderen Produktangaben sind ungeprüfte Herstellerangaben."
 titelbild:
   bild: ../../assets/bilder/feuerschale.jpg
   alt: "In einer Feuerschale brennen Äste und kleine Holzstücke mit hellen Flammen, dahinter steigt Rauch vor dunklem Hintergrund auf."
@@ -36,7 +36,7 @@ draft: false
 
 - Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
 - Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares wegräumen.
-- Für Kinder ab 5 Jahren sind Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL mit Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu.
+- Für Kinder ab 5 Jahren sind Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL + Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu.
 
 ## Checkliste vor dem ersten Funken
 
@@ -104,7 +104,7 @@ Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für da
 
 Für Griffdicke, Stablänge oder Strikerform bei Kinderhänden habe ich keine Normen oder Studien gefunden. Was ich hier schreibe, sind deshalb meine Überlegungen, keine belegten Werte.
 
-Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) gibt für ein Alter die Stablänge nach meiner Regel aus (Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren) und eine Spanne für den Durchmesser. Die Spannen für den Durchmesser sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Auch bei passender Länge entscheidet die Aufsicht.
+Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) gibt für ein Alter die Stablänge aus: bis 15 Jahre nach meiner Regel (Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren), ab 16 Jahren als Annahme. Dazu kommt eine Spanne für den Durchmesser. Die Spannen für den Durchmesser sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Auch bei passender Länge entscheidet die Aufsicht.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |

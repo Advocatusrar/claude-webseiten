@@ -3,7 +3,7 @@
 // of its rod, striker and cord, and under "Alle Maße" / "All dimensions" every value of the rod, the striker and the
 // cord of that set. Every rod and every striker with measurements belongs to at least one set (a set may share its rod
 // with another one), so no rod or striker table is needed; a rod or striker without a set stops the build. German or
-// English. Measurements of dimensions only: no ignition tests, no ratings. Every calculated value says so, and so do
+// English. Measurements of dimensions only: no ignition tests (the block "Eignung" shows the operator's ratings for children and left-handers, with the rule behind a "ja"). Every calculated value says so, and so do
 // the two values that rest on something else: a diameter measured from a photo ("aus Foto") and a free cord length
 // that rests on an assumed striker extension ("Annahme", from the data of the set). The provenance of the file
 // (program and photo names) is never shown.
@@ -80,7 +80,20 @@ const T = de
       caption: 'Maße der Sets mit Stab, Striker und Schnur',
       alleMasse: 'Alle Maße',
       alleMasseZu: 'zu',
-      block: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur' },
+      block: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur', eignung: 'Eignung' },
+      // Block "Eignung": the operator's ratings of the set, with the rule behind a "ja" (derived from the data by the
+      // import script, tools/messdaten-import.py: KINDER_MIN_GESAMTLAENGE_CM, LINKSHAENDER_MIN_KANTEN).
+      eignung: {
+        kinder: 'Kinderfreundlich',
+        links: 'Linkshänder',
+        ja: {
+          kinder: 'ja (ab 5 Jahren, Stab mindestens 20 cm)',
+          links: 'ja (Striker mit mindestens zwei scharfen Kanten)',
+        },
+        eingeschraenkt: 'eingeschränkt',
+        nein: 'nein',
+        ungeprueft: 'noch nicht geprüft',
+      },
       // The short names the stacked view of small screens shows in front of the value; the unit follows the value
       // there.
       kurz: {
@@ -162,7 +175,18 @@ const T = de
       caption: 'Dimensions of the sets with rod, striker and cord',
       alleMasse: 'All dimensions',
       alleMasseZu: 'for',
-      block: { stab: 'Rod', striker: 'Striker', schnur: 'Cord' },
+      block: { stab: 'Rod', striker: 'Striker', schnur: 'Cord', eignung: 'Suitability' },
+      eignung: {
+        kinder: 'Child-friendly',
+        links: 'Left-handers',
+        ja: {
+          kinder: 'yes (from age 5, rod at least 20 cm overall)',
+          links: 'yes (striker with at least two sharp edges)',
+        },
+        eingeschraenkt: 'limited',
+        nein: 'no',
+        ungeprueft: 'not checked yet',
+      },
       kurz: {
         gesamt: 'Overall rod length',
         nutzbar: 'Usable (share calculated)',
@@ -362,6 +386,18 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
   { label: sc.messung, wert: m.schnurmessung ? T.schnurmessung[m.schnurmessung] : T.leer },
   ...(notiz(m) ? [{ label: sc.hinweis, wert: notiz(m)!, text: true }] : []),
 ];
+/** The block "Eignung" of a set: its two ratings, a "ja" with the rule it rests on (from the product file, not by name). */
+const eignungReihen = (setId: string): Reihe[] => {
+  const d = produkte.find((p) => p.id === setId)?.data;
+  const wert = (feld: 'kinderfreundlich' | 'linkshaender', art: 'kinder' | 'links') => {
+    const stufe = d?.[feld] ?? 'ungeprueft';
+    return stufe === 'ja' ? T.eignung.ja[art] : T.eignung[stufe];
+  };
+  return [
+    { label: T.eignung.kinder, wert: wert('kinderfreundlich', 'kinder'), text: true },
+    { label: T.eignung.links, wert: wert('linkshaender', 'links'), text: true },
+  ];
+};
 ---
 
 {sets.length > 0 && (
@@ -512,10 +548,15 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
                             { art: 'stab', name: stab.name, reihen: stabReihen(stab.m) },
                             { art: 'striker', name: strk.name, reihen: strikerReihen(strk.id, strk.m) },
                             { art: 'schnur', name: '', reihen: schnurReihen(m, stab.m, strk.m) },
+                            { art: 'eignung', name: '', reihen: eignungReihen(id) },
                           ].map((block) => (
-                            <div class="mess-block" role="group" aria-labelledby={`${id}-${block.art}`}>
+                            <div
+                              class={`mess-block mess-block-${block.art}`}
+                              role="group"
+                              aria-labelledby={`${id}-${block.art}`}
+                            >
                               <h4 class="mess-titel" id={`${id}-${block.art}`}>
-                                {T.block[block.art as 'stab' | 'striker' | 'schnur']}
+                                {T.block[block.art as 'stab' | 'striker' | 'schnur' | 'eignung']}
                                 {block.name && <>: {block.name}</>}
                               </h4>
                               <dl>

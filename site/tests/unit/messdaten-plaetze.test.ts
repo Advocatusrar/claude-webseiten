@@ -14,20 +14,18 @@
 // - both against the real product files: the Beast 8 set has places 1 of 13, 2 of 13, 2 of 12, 6 of 13 and 8 of 13 with
 //   the values and ties the product page shows, and mean 3.8, rank 2 of 13; every place of every set agrees with a
 //   brute force recount written here;
-// - kinderfreundlicheSets(): the sets with measurements rated "ja" only (not "nein", "eingeschraenkt", "ungeprueft", not
-//   a rod or striker rated "ja", not a set without measurements), by name in the language (English: name_en where there
-//   is one) and sorted in it; with the real files exactly the measured sets they rate "ja", the Beast 8 among them.
 // - kinderEignungGemessenerSets(): the measured sets (category set, with measurements) in four groups by their rating
 //   for children, "ja", "eingeschraenkt", "nein", "ungeprueft", always all four keys (an empty group an empty list),
 //   every measured set in exactly one group, no rod, striker or set without measurements in any; each group by name in
-//   the language (English: name_en where there is one) and sorted in it; checked for every combination of empty and
-//   filled groups (16), in German and English, and against the real files (the groups as the files rate the sets).
+//   the language (English: name_en where there is one), or by the name a page shows instead (`namen`, the name of a
+//   product page) where it gives one, and sorted by the name it gives; checked for every combination of empty and
+//   filled groups (16), in German and English, with names given, and against the real files (the groups as the files
+//   rate the sets).
 // The page that shows them: tests/e2e/produktseite.spec.ts; the pages for parents that name the rated sets:
 // nach-dem-feuerkurs.test.ts.
 import { describe, expect, it } from 'vitest';
 import {
   kinderEignungGemessenerSets,
-  kinderfreundlicheSets,
   messdaten,
   mittlerePlatz,
   plaetzeJeMesswert,
@@ -307,7 +305,7 @@ describe('places and mean with the real product files', () => {
   });
 });
 
-// --- kinderfreundlicheSets() -----------------------------------------------------------------------------------------
+// --- Synthetic products ----------------------------------------------------------------------------------------------
 
 /** A synthetic product of a category with or without measurements, its rating for children and its names. */
 function produkt(
@@ -334,63 +332,6 @@ function produkt(
     },
   } as unknown as Produkt;
 }
-
-describe('kinderfreundlicheSets()', () => {
-  it('only the sets with measurements rated "ja"', () => {
-    const liste = [
-      produkt('ja', { kinder: 'ja' }),
-      produkt('nein', { kinder: 'nein' }),
-      produkt('eingeschraenkt', { kinder: 'eingeschraenkt' }),
-      produkt('ungeprueft', {}),
-      produkt('stab-ja', { kategorie: 'feuerstahl', kinder: 'ja' }),
-      produkt('striker-ja', { kategorie: 'striker', kinder: 'ja' }),
-      produkt('ohne-messungen', { messungen: false, kinder: 'ja' }),
-    ];
-    expect(kinderfreundlicheSets(liste, 'de')).toEqual([{ id: 'ja', name: 'ja' }]);
-    expect(kinderfreundlicheSets(liste, 'en')).toEqual([{ id: 'ja', name: 'ja' }]);
-    expect(kinderfreundlicheSets([], 'de')).toEqual([]);
-  });
-
-  it('names in the language (English: name_en where there is one), sorted by them; the list given stays as it is', () => {
-    const liste = [
-      produkt('z', { kinder: 'ja', name: 'Zeder', name_en: 'Alder' }),
-      produkt('b', { kinder: 'ja', name: 'Birke' }),
-      produkt('oe', { kinder: 'ja', name: 'Ödland', name_en: 'Wasteland' }),
-      produkt('p', { kinder: 'ja', name: 'Pappel', name_en: 'Poplar' }),
-    ];
-    const vorher = liste.map((p) => p.id);
-    expect(kinderfreundlicheSets(liste, 'de')).toEqual([
-      { id: 'b', name: 'Birke' },
-      { id: 'oe', name: 'Ödland' },
-      { id: 'p', name: 'Pappel' },
-      { id: 'z', name: 'Zeder' },
-    ]);
-    expect(kinderfreundlicheSets(liste, 'en')).toEqual([
-      { id: 'z', name: 'Alder' },
-      { id: 'b', name: 'Birke' },
-      { id: 'p', name: 'Poplar' },
-      { id: 'oe', name: 'Wasteland' },
-    ]);
-    expect(liste.map((p) => p.id)).toEqual(vorher);
-  });
-
-  it('the real product files: exactly the measured sets the files rate "ja" (the Beast 8 among them, operator, 13 December 2026), in both languages', () => {
-    const echt = produkteAusDateien();
-    // read from the files here, not through the function under test
-    const roh = echt
-      .filter((p) => p.data.kategorie === 'set' && p.data.messungen && p.data.kinderfreundlich === 'ja')
-      .map((p) => p.id);
-    expect(roh).toContain('set-forest-fundamentals-beast-8-zoll');
-    for (const sprache of ['de', 'en'] as const) {
-      const liste = kinderfreundlicheSets(echt, sprache);
-      expect(liste.map((k) => k.id).sort(), sprache).toEqual([...roh].sort());
-      const namen = liste.map((k) => k.name);
-      expect(namen, `${sprache}: sorted`).toEqual(
-        [...namen].sort((x, y) => x.localeCompare(y, sprache === 'en' ? 'en-GB' : 'de')),
-      );
-    }
-  });
-});
 
 // --- kinderEignungGemessenerSets() -----------------------------------------------------------------------------------
 
@@ -469,6 +410,37 @@ describe('kinderEignungGemessenerSets()', () => {
     ]);
   });
 
+  it('names given (the names of product pages): shown instead of the product name and sorted by them; only for the ids given', () => {
+    const liste = [
+      produkt('a', { kinder: 'ja', name: 'Birke', name_en: 'Birch' }),
+      produkt('b', { kinder: 'ja', name: 'Zeder', name_en: 'Cedar' }),
+      produkt('c', { kinder: 'nein', name: 'Ahorn', name_en: 'Maple' }),
+      produkt('stab', { kategorie: 'feuerstahl', kinder: 'ja', name: 'Stab' }),
+    ];
+    // "Zeder" shown as "Alpha" sorts first; a name for a rod changes nothing, a name for an unknown id neither
+    const namen = { b: 'Alpha', stab: 'Stabseite', unbekannt: 'Niemand' };
+    expect(kinderEignungGemessenerSets(liste, 'de', namen)).toEqual({
+      ja: [
+        { id: 'b', name: 'Alpha' },
+        { id: 'a', name: 'Birke' },
+      ],
+      eingeschraenkt: [],
+      nein: [{ id: 'c', name: 'Ahorn' }],
+      ungeprueft: [],
+    });
+    expect(kinderEignungGemessenerSets(liste, 'en', { c: 'Zebra' })).toEqual({
+      ja: [
+        { id: 'a', name: 'Birch' },
+        { id: 'b', name: 'Cedar' },
+      ],
+      eingeschraenkt: [],
+      nein: [{ id: 'c', name: 'Zebra' }],
+      ungeprueft: [],
+    });
+    // without names (the default) as before
+    expect(kinderEignungGemessenerSets(liste, 'de').ja.map((x) => x.name)).toEqual(['Birke', 'Zeder']);
+  });
+
   it('the real product files: every measured set in the group of its rating, nothing else, in both languages', () => {
     const echt = produkteAusDateien();
     // read from the files here, not through the function under test
@@ -483,10 +455,6 @@ describe('kinderEignungGemessenerSets()', () => {
             .map((p) => p.id)
             .sort(),
         );
-      expect(
-        gruppen.ja.map((s) => s.id),
-        sprache,
-      ).toEqual(kinderfreundlicheSets(echt, sprache).map((s) => s.id));
     }
     expect(kinderEignungGemessenerSets(echt, 'en').ja.map((s) => s.id)).toContain(
       'set-forest-fundamentals-beast-8-zoll',

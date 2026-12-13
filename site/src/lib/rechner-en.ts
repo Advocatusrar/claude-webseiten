@@ -85,7 +85,7 @@ export function hinweisEn(value: string | null | undefined): string {
   if (value === 'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.')
     return 'Placeholder. I will replace this when I have my own experience.';
   if (value === 'Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.')
-    return 'A rod at least 20 cm long overall, suitable for children from 5 years.';
+    return 'A rod at least 20 cm long overall, suitable for children from age 5.';
   throw new Error('Missing English translation for age group note');
 }
 
@@ -119,7 +119,11 @@ export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
   };
   return {
     satz: regel
-      ? `Guide value for ${ageText}: rod length ${laenge} (my rule). Provisional guide value for the diameter (unverified assumption): ${durchmesser}.`
+      ? `Guide value for ${ageText}: rod length ${laenge} (my rule). ${
+          annahme
+            ? `Provisional guide value for the diameter (unverified assumption): ${durchmesser}.`
+            : `Guide value for the diameter: ${durchmesser}.`
+        }`
       : `${annahme ? 'Provisional guide value' : 'Guide value'} for ${ageText}${annahme ? ' (unverified assumption)' : ''}: rod length ${laenge}, diameter ${durchmesser}.`,
     laenge,
     durchmesser,
@@ -129,7 +133,7 @@ export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
     begruendung: '',
     handmasse: '',
     status: regel
-      ? `Length: ${status.regel.toLowerCase()}; diameter: ${(status[group.status ?? ''] ?? '').toLowerCase()}`
+      ? `Length: ${status.regel.toLowerCase()}; diameter: ${group.status ? (status[group.status] ?? group.status).toLowerCase() : 'not specified'}`
       : group.status
         ? (status[group.status] ?? group.status)
         : 'Not specified',

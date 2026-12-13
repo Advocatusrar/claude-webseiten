@@ -236,7 +236,7 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 - Funken fliegen in Zugrichtung. Halte dein Gesicht aus der Flugbahn.
 - Funken können trockenes Laub, Gras und Papier entzünden. Übe nur dort, wo kein ungewollter Brand entstehen kann, und halte Wasser zum Löschen bereit.
 - Ob und wo du draußen Feuer machen darfst, klärst du vorher. Mehr dazu im Artikel [Feuer machen: Regeln und Sicherheit](../feuer-machen-regeln-sicherheit/).
-- Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Im Rechner zur Stablänge nach Alter folgt die Stablänge meiner Regel (mindestens 20 cm Gesamtlänge, ab 5 Jahren), die Spannen für den Durchmesser sind meine Annahmen. Beides ersetzt die Aufsicht nicht.
+- Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Im Rechner zur Stablänge nach Alter folgt die Stablänge bis 15 Jahre meiner Regel (mindestens 20 cm Gesamtlänge, ab 5 Jahren) und ist ab 16 Jahren eine Annahme. Die Spannen für den Durchmesser sind meine Annahmen. Beides ersetzt die Aufsicht nicht.
 
 ## Was ich selbst teste
 

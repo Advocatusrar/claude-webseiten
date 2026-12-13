@@ -119,12 +119,12 @@ describe('supervision note of the age calculator', () => {
         expect(de.satz, `${alter} Jahre`).toMatch(
           annahme
             ? /^Richtwert für [^(]*: Stablänge ab [^(]* \(meine Regel\)\. Vorläufiger Richtwert für den Durchmesser \(Annahme, nicht belegt\):/
-            : /^Richtwert für [^(]*: Stablänge ab [^(]* \(meine Regel\)[^(]*$/,
+            : /^Richtwert für [^(]*: Stablänge ab [^(]* \(meine Regel\)\. Richtwert für den Durchmesser: [^(]*\.$/,
         );
         expect(en.satz, `${alter} years`).toMatch(
           annahme
             ? /^Guide value for [^(]*: rod length at least [^(]* \(my rule\)\. Provisional guide value for the diameter \(unverified assumption\):/
-            : /^Guide value for [^(]*: rod length at least [^(]* \(my rule\)[^(]*$/,
+            : /^Guide value for [^(]*: rod length at least [^(]* \(my rule\)\. Guide value for the diameter: [^(]*\.$/,
         );
       } else {
         expect(de.satz, `${alter} Jahre`).toMatch(
@@ -139,13 +139,17 @@ describe('supervision note of the age calculator', () => {
 
   it('aufsicht_status "verweis" drops the assumption suffix from the label and changes nothing else', () => {
     // The fixed group BASIS, with and without the field, under each status and without one (not the data file), and
-    // with the rod length of the operator's rule (from 200 mm) under each status.
+    // with the rod length of the operator's rule (from 200 mm) under each status and without one ("diameter: not
+    // specified").
     const faelle = [
       ...(['annahme', 'quelle', 'gemessen', undefined] satisfies (Status | undefined)[]).map((status) => ({
         status,
         regel: false,
       })),
-      ...(['annahme', 'quelle', 'gemessen'] satisfies Status[]).map((status) => ({ status, regel: true })),
+      ...(['annahme', 'quelle', 'gemessen', undefined] satisfies (Status | undefined)[]).map((status) => ({
+        status,
+        regel: true,
+      })),
     ];
     for (const { status, regel } of faelle) {
       const basis: Altersgruppe = regel ? { ...BASIS, laenge_mm: { min: 200 }, laenge_status: 'regel' } : BASIS;
