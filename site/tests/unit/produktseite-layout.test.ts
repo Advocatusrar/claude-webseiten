@@ -1,12 +1,13 @@
 // The product page as rendered (src/layouts/Produktseite.astro, commit a0328d3 and the redesign after it), with the
 // real product files and texts and with changed fixtures (astro:content mocked with the source files; the Markdown
 // body of the text as a stub paragraph):
-// - the manufacturer's specifications as cards (label, value, optional small note); the manufacturer's note on the rod
-//   diameter (product text field `hersteller.durchmesser_hinweis`) is the note of the card "Durchmesser" / "Diameter"
-//   and stands once on the page, not in the source line; the row "Durchmesser" of my own measurements (the same
-//   12,7 mm, measured, in a definition list) has no note; without a manufacturer diameter of the rod (no
-//   `herstellerangaben.durchmesser_mm`) there is no card for the diameter and the note is nowhere on the page; without
-//   the note in the text the card holds label and value alone;
+// - the manufacturer's claims of the product text (`hersteller.angaben`) as cards, in order, one per claim and nothing
+//   else in them: a definition list with the label as term (dt) and the value as its definition (dd), the
+//   classification, where the claim has one, as a second dd ("<text> Mehr dazu: <article>."), white space between the
+//   parts, so that they stay apart without styles too; no card for the manufacturer's length or diameter of the rod,
+//   although the rod file has them (my own measurements give them), none of their values in the manufacturer block, no
+//   note on the width "(W)" anywhere; my own measurement of the diameter stays, without a note; the product texts no
+//   longer carry the field `durchmesser_hinweis` (operator decision of 13 December 2026), and the schema drops it;
 // - strengths and weaknesses (fields `vorteile`, `nachteile`, each optional, empty by default): a card per list that
 //   has points, headed "Stärken" / "Schwächen", a point per item with an icon hidden from assistive technology; no
 //   block at all without points; a link written as [text](address) becomes a link with that text and address, and
@@ -72,9 +73,13 @@ const SEITE = {
     pfad: 'vergleichstest/forest-fundamentals-beast-8-zoll/',
     sammlung: 'produkttexte',
     text: 'forest-fundamentals-beast-8-zoll',
+    hersteller: 'Herstellerangaben',
+    mehr: 'Mehr dazu:',
+    // the row of my own measurement of the diameter; the manufacturer's length and diameter have no card
     durchmesser: 'Durchmesser',
     wert: '12,7 mm',
-    hinweis: 'Der Hersteller nennt den Wert als Breite (W) des Stabs.',
+    ohneKarte: ['Länge', 'Durchmesser'],
+    herstellerMasse: ['203,2', '12,7'],
     staerken: 'Stärken',
     schwaechen: 'Schwächen',
     ausfuehrlich: 'Ausführlich',
@@ -84,9 +89,12 @@ const SEITE = {
     pfad: 'en/comparison/forest-fundamentals-beast-8/',
     sammlung: 'produkttexte-en',
     text: 'forest-fundamentals-beast-8',
+    hersteller: 'Manufacturer specifications',
+    mehr: 'More on this:',
     durchmesser: 'Diameter',
     wert: '12.7 mm',
-    hinweis: 'The manufacturer gives the value as the width (W) of the rod.',
+    ohneKarte: ['Length', 'Diameter'],
+    herstellerMasse: ['203.2', '12.7'],
     staerken: 'Strengths',
     schwaechen: 'Weaknesses',
     ausfuehrlich: 'In detail',
@@ -104,26 +112,27 @@ const rein = (fragment: string) =>
   entitaeten(fragment.replace(/<[^>]+>/g, ''))
     .replace(/\s+/g, ' ')
     .trim();
-/** The inner HTML of the first element with exactly this class (attribute class="…" as Astro writes it), or null. */
-const element = (html: string, tag: string, klasse: string) =>
-  html.match(new RegExp(`<${tag}\\b[^>]*\\bclass="${klasse}"[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? null;
 
 type Komponente = Parameters<AstroContainer['renderToString']>[0];
 
-/** The page as rendered: the manufacturer cards, the rows of the definition lists, the source line, the whole text. */
+/** The page as rendered: the manufacturer block and its cards, the rows of the definition lists, the source line, the
+ * whole text, the section of strengths and weaknesses. */
 async function seite(sprache: Sprache) {
   const s = SEITE[sprache];
   const html = await container.renderToString(s.komponente as Komponente, {
     request: new Request(new URL(url(s.pfad), SITE_URL)),
   });
-  const karten = [...html.matchAll(/<li\b[^>]*\bclass="karte"[^>]*>([\s\S]*?)<\/li>/g)].map(([, li]) => {
-    const notiz = element(li, 'small', 'karte-notiz');
-    return {
-      label: text(element(li, 'span', 'karte-label') ?? ''),
-      wert: text(element(li, 'span', 'karte-wert') ?? ''),
-      notiz: notiz === null ? null : text(notiz),
-    };
-  });
+  // the manufacturer block: from its heading to the end of its section
+  const block = html.match(new RegExp(`<h3\\b[^>]*>${s.hersteller}</h3>([\\s\\S]*?)</section>`))?.[1] ?? '';
+  const karten = [...block.matchAll(/<li\b[^>]*\bclass="karte"[^>]*>([\s\S]*?)<\/li>/g)].map(([, li]) => ({
+    // the card holds one definition list and nothing else; its elements in order: tag, class, text
+    teile: [
+      ...(li.match(/^\s*<dl\b[^>]*>([\s\S]*)<\/dl>\s*$/)?.[1] ?? '').matchAll(/<(dt|dd)\b([^>]*)>([\s\S]*?)<\/\1>/g),
+    ].map(([, tag, attr, inhalt]) => [tag, attr!.match(/\bclass="([^"]*)"/)?.[1] ?? '', rein(inhalt)]),
+    // its text with the tags removed without a space: the parts stay apart only by the white space of the page
+    rein: rein(li),
+    links: (li.match(/<a\b/g) ?? []).length,
+  }));
   const reihen = [...html.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g)].map(([, dt, dd]) => [
     text(dt),
     text(dd),
@@ -155,8 +164,18 @@ async function seite(sprache: Sprache) {
     text: text(abschnitt),
     html: abschnitt,
   };
-  return { karten, reihen, quellzeile: absaetze.filter((p) => /^(?:Quelle|Source):/.test(p)), main, eigenschaften };
+  return {
+    block: text(block),
+    karten,
+    reihen,
+    quellzeile: absaetze.filter((p) => /^(?:Quelle|Source):/.test(p)),
+    main,
+    eigenschaften,
+  };
 }
+
+/** A text as a literal part of a regular expression. */
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Occurrences of a text in another. */
 const anzahl = (inhalt: string, teil: string) => inhalt.split(teil).length - 1;
@@ -173,53 +192,78 @@ function mitPunkten(sprache: Sprache, vorteile: string[] | undefined, nachteile:
   stand.texte = { [s.sammlung]: texte };
 }
 
-describe.each(['de', 'en'] as const)('manufacturer cards and the note on the rod diameter (%s)', (sprache) => {
+describe.each(['de', 'en'] as const)('manufacturer cards (%s)', (sprache) => {
   const s = SEITE[sprache];
 
-  it('the real data: the note once, in the card of the diameter, not in the source line nor in my measurements', async () => {
-    const { karten, reihen, quellzeile, main } = await seite(sprache);
-    expect(karten.length, 'cards (control)').toBeGreaterThan(2);
-    expect(karten.filter((k) => k.label === s.durchmesser)).toEqual([
-      { label: s.durchmesser, wert: s.wert, notiz: s.hinweis },
-    ]);
+  it('a card per claim of the text, in order: a dt with its dd (and the classification as a dd), spaces between', async () => {
+    const angaben = (
+      produkttexteAusDateien(s.sammlung as Produkttextsammlung).find((x) => x.id === s.text)!.data as unknown as {
+        hersteller: { angaben: { merkmal: string; wert: string; einordnung?: { text: string } }[] };
+      }
+    ).hersteller.angaben;
+    expect(angaben.filter((a) => a.einordnung).length, 'a claim with a classification (control)').toBeGreaterThan(0);
+    const { karten } = await seite(sprache);
+    expect(karten.map((k) => k.teile)).toEqual(
+      angaben.map((a) => [
+        ['dt', 'karte-label', a.merkmal],
+        ['dd', 'karte-wert', a.wert],
+        ...(a.einordnung
+          ? [
+              [
+                'dd',
+                'karte-notiz',
+                expect.stringMatching(new RegExp(`^${esc(`${a.einordnung.text} ${s.mehr} `)}\\S.*\\.$`)),
+              ],
+            ]
+          : []),
+      ]),
+    );
     expect(
-      reihen.filter(([dt]) => dt === s.durchmesser),
-      'my measurement, without the note',
-    ).toEqual([[s.durchmesser, s.wert]]);
-    expect(anzahl(main, s.hinweis), 'the note on the page').toBe(1);
-    expect(quellzeile, 'the source line').toHaveLength(1);
-    expect(quellzeile[0]).not.toContain(s.hinweis);
+      karten.map((k) => k.rein),
+      'the parts apart by white space',
+    ).toEqual(karten.map((k) => k.teile.map(([, , t]) => t).join(' ')));
+    expect(
+      karten.map((k) => k.links),
+      'a link in the classification only',
+    ).toEqual(angaben.map((a) => (a.einordnung ? 1 : 0)));
   });
 
-  it('without a manufacturer diameter of the rod: no card for the diameter, the note nowhere', async () => {
-    const produkte = produkteAusDateien();
-    const stab = produkte.find((p) => p.id === ROD)!;
-    expect(stab.data.herstellerangaben.durchmesser_mm, 'the rod has a manufacturer diameter (control)').toBe(12.7);
-    delete stab.data.herstellerangaben.durchmesser_mm;
-    stand.produkte = produkte;
-    const { karten, reihen, quellzeile, main } = await seite(sprache);
-    expect(karten.length, 'the other cards (control)').toBeGreaterThan(2);
-    expect(karten.filter((k) => k.label === s.durchmesser)).toEqual([]);
+  it("no card for the manufacturer's length or diameter of the rod, none of their values, the width note nowhere", async () => {
+    const stab = produkteAusDateien().find((p) => p.id === ROD)!;
+    expect(
+      [stab.data.herstellerangaben.laenge_mm, stab.data.herstellerangaben.durchmesser_mm],
+      'the rod has them (control)',
+    ).toEqual([203.2, 12.7]);
+    const { block, karten, reihen, quellzeile, main } = await seite(sprache);
+    expect(block, 'the manufacturer block (control)').toContain(quellzeile[0]);
+    expect(karten.map((k) => k.teile[0]?.[2]).filter((l) => s.ohneKarte.includes(l as never))).toEqual([]);
+    expect(s.herstellerMasse.filter((m) => block.includes(m))).toEqual([]);
+    expect(main.match(/\(W\)/g), 'the note on the width').toBeNull();
     expect(
       reihen.filter(([dt]) => dt === s.durchmesser),
-      'only my measurement',
+      'my measurement of the diameter, without a note',
     ).toEqual([[s.durchmesser, s.wert]]);
-    expect(anzahl(main, s.hinweis), 'the note on the page').toBe(0);
-    expect(quellzeile, 'the source line (control)').toHaveLength(1);
   });
+});
 
-  it('without the note in the text: the card of the diameter holds label and value alone', async () => {
-    const texte = produkttexteAusDateien(s.sammlung as Produkttextsammlung);
-    const t = texte.find((x) => x.id === s.text)! as unknown as { data: { hersteller: Record<string, unknown> } };
-    expect(t.data.hersteller.durchmesser_hinweis, 'the text has the note (control)').toBe(s.hinweis);
-    delete t.data.hersteller.durchmesser_hinweis;
-    stand.texte = { [s.sammlung]: texte };
-    const { karten, main } = await seite(sprache);
-    expect(karten.filter((k) => k.label === s.durchmesser)).toEqual([
-      { label: s.durchmesser, wert: s.wert, notiz: null },
-    ]);
-    expect(anzahl(main, s.hinweis)).toBe(0);
+it('the product texts carry no durchmesser_hinweis any more, and the schema drops it', () => {
+  for (const sprache of ['de', 'en'] as const) {
+    const texte = produkttexteAusQuellen(sprache);
+    expect(texte.length, `${sprache}: texts (control)`).toBeGreaterThan(0);
+    for (const t of texte)
+      expect(Object.keys(t.daten.hersteller as object), t.datei).not.toContain('durchmesser_hinweis');
+  }
+  const quelle = produkttexteAusQuellen('de').find((t) => t.id === SEITE.de.text)!;
+  const geprueft = (
+    collections.produkttexte.schema as unknown as {
+      safeParse: (w: unknown) => { success: boolean; data?: { hersteller: object } };
+    }
+  ).safeParse({
+    ...quelle.daten,
+    hersteller: { ...(quelle.daten.hersteller as object), durchmesser_hinweis: 'Breite (W)' },
   });
+  expect(geprueft.success).toBe(true);
+  expect(Object.keys(geprueft.data!.hersteller)).not.toContain('durchmesser_hinweis');
 });
 
 describe('strengths and weaknesses', () => {

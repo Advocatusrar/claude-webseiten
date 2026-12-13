@@ -9,7 +9,8 @@
 //   and its rank (src/lib/messdaten.ts: plaetzeJeMesswert, mittlerePlatz), the measurements.
 // - The operator's texts and his own judgement (`einschaetzung`, "Meine Gesamteinschätzung"): the product text.
 // - Manufacturer specifications, always with source and retrieval date: length and diameter of the rod
-//   (`herstellerangaben` of the rod, written by tools/messdaten-import.py), the rest from `hersteller` in the product text.
+//   (`hersteller` in the product text, shown as cards). The manufacturer's length and diameter of the rod (`herstellerangaben` of
+//   the rod, tools/messdaten-import.py) are not shown here, only their source address is checked against the source of the text.
 // Own measurements without ignition tests: the page carries the label "Mit eigenen Messungen" and says nothing on
 // ignition tests. The page is noindex while the product text says so (noindex), in both languages.
 import { getCollection, render } from 'astro:content';
@@ -176,9 +177,6 @@ const t = de
       hersteller: 'Herstellerangaben',
       herstellerEinleitung: 'Das sind Angaben des Herstellers, keine eigenen Messungen.',
       mehrDazu: 'Mehr dazu:',
-      laenge: 'Länge',
-      zoll: 'Zoll',
-      durchmesserH: 'Durchmesser',
       quelleLabel: 'Quelle',
       abgerufen: 'abgerufen am',
       eigenschaften: 'Eigenschaften und Einschränkungen',
@@ -245,9 +243,6 @@ const t = de
       hersteller: 'Manufacturer specifications',
       herstellerEinleitung: 'These are the manufacturer’s specifications, not my own measurements.',
       mehrDazu: 'More on this:',
-      laenge: 'Length',
-      zoll: 'inches',
-      durchmesserH: 'Diameter',
       quelleLabel: 'Source',
       abgerufen: 'retrieved on',
       eigenschaften: 'Features and limitations',
@@ -354,30 +349,9 @@ const mitLinks = (punkt: string) =>
       return treffer ? { text: treffer[1], href: treffer[2] } : { text: teil, href: undefined };
     });
 
-const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben.laenge_mm / 25.4, sprache);
-
-/** The manufacturer's specifications as short cards: label, value, small note (and the link of the classification). */
+/** The manufacturer's claims as short cards: label, value, small note (and the link of the classification). The length
+ * and diameter of the rod are not repeated here: they are in the own measurements. */
 const karten = [
-  ...(hAngaben.laenge_mm !== undefined
-    ? [
-        {
-          label: t.laenge,
-          wert: `${zahlSprache(hAngaben.laenge_mm, sprache)} mm (${zoll} ${t.zoll})`,
-          notiz: undefined,
-          link: undefined,
-        },
-      ]
-    : []),
-  ...(hAngaben.durchmesser_mm !== undefined
-    ? [
-        {
-          label: t.durchmesserH,
-          wert: `${zahlSprache(hAngaben.durchmesser_mm, sprache)} mm`,
-          notiz: d.hersteller.durchmesser_hinweis,
-          link: undefined,
-        },
-      ]
-    : []),
   ...angaben.map((a) => ({
     label: a.merkmal,
     wert: a.wert,
@@ -505,19 +479,20 @@ const karten = [
           <ul class="karten">
             {karten.map((k) => (
               <li class="karte">
-                <span class="karte-label">{k.label}</span>
-                <span class="karte-wert">{k.wert}</span>
-                {k.notiz && (
-                  <small class="karte-notiz">
-                    {k.notiz}
-                    {k.link && (
-                      <>
-                        {' '}
-                        {t.mehrDazu} <a href={url(k.link.pfad)}>{k.link.titel}</a>.
-                      </>
-                    )}
-                  </small>
-                )}
+                <dl>
+                  <dt class="karte-label">{k.label}</dt> <dd class="karte-wert">{k.wert}</dd>{' '}
+                  {k.notiz && (
+                    <dd class="karte-notiz">
+                      {k.notiz}
+                      {k.link && (
+                        <>
+                          {' '}
+                          {t.mehrDazu} <a href={url(k.link.pfad)}>{k.link.titel}</a>.
+                        </>
+                      )}
+                    </dd>
+                  )}
+                </dl>
               </li>
             ))}
           </ul>

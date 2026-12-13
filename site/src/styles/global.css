@@ -4434,24 +4434,35 @@ legend {
 
 .karten {
   display: flex;
-  align-items: flex-start;
   gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.karten > li + li {
+  margin-top: 0;
+}
+
 .karte {
-  display: flex;
   flex: 0 0 min(15rem, 72%);
-  flex-direction: column;
-  gap: var(--space-1);
   scroll-snap-align: start;
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   overflow-wrap: anywhere;
+}
+
+.karte dl,
+.karte dd {
+  margin: 0;
+}
+
+.karte dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .karte-label {
@@ -4480,7 +4491,6 @@ legend {
 
   .karten {
     flex-wrap: wrap;
-    align-items: stretch;
   }
 
   .karte {

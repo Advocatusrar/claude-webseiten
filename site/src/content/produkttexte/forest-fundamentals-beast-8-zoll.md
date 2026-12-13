@@ -2,8 +2,8 @@
 # TEXT VOM BETREIBER (freigegeben am 2026-12-13): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 # Das Produkt, die Maße und die Plätze kommen aus den Produktdateien (src/content/produkte), nie von Hand. Die Gesamteinschätzung
 # (einschaetzung) ist das eigene Urteil des Betreibers, keine Rechnung. Die Herstellerangaben unten (hersteller) sind
-# Aussagen des Herstellers mit Quelle und Abrufdatum; Länge und Durchmesser stehen im Stab (herstellerangaben), weil das
-# Importskript sie dort erzeugt (tools/messdaten-import.py). Die Seite bleibt noindex, bis der Betreiber sie freigibt:
+# Aussagen des Herstellers mit Quelle und Abrufdatum (als Karten angezeigt); Länge und Durchmesser des Herstellers stehen
+# nur im Stab (herstellerangaben, Importskript tools/messdaten-import.py) und erscheinen nicht auf dieser Seite. Die Seite bleibt noindex, bis der Betreiber sie freigibt:
 # dann in BEIDEN Dateien (deutsch und englisch) noindex: false setzen.
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
@@ -12,8 +12,8 @@ title: "Beast 8: das Beast unter den Feuerstartern"
 description: "Forest Fundamentals Beast 8: der Alleskönner unter den Feuerstarter-Sets. Für Anfänger wie für Kinder sehr gut geeignet."
 stand: 2026-12-13
 noindex: true
-# vorteile und nachteile: Kurzfassung des Textes darunter (Entwurf nach Vorgabe des Betreibers vom 2026-12-13, der Betreiber
-# prüft sie); der ganze Text steht darunter unter „Ausführlich“.
+# vorteile und nachteile: Kurzfassung des Textes darunter, vom Betreiber am 2026-12-13 freigegeben (die Markierung oben
+# gilt auch für sie); der ganze Text steht darunter unter „Ausführlich“.
 vorteile:
   - "Langer Stab für viele Funken: 20 cm, die meisten Stäbe [im Vergleich](../#sets) sind nur 10 bis 13,5 cm lang"
   - "Für Anfänger wie für Kinder sehr gut zu bedienen"
@@ -46,7 +46,6 @@ hersteller:
     url: "https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2"
     sprache: en
     abgerufen: 2026-12-13
-  durchmesser_hinweis: "Der Hersteller nennt den Wert als Breite (W) des Stabs."
   angaben:
     - merkmal: "Anschläge"
       wert: "20.000"

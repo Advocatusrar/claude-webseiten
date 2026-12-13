@@ -169,7 +169,6 @@ describe('the real product texts', () => {
         weiterfuehrend: t.data.weiterfuehrend,
         quelle: { url: t.data.hersteller.quelle.url, abgerufen: t.data.hersteller.quelle.abgerufen },
         angaben: t.data.hersteller.angaben.length,
-        durchmesserHinweis: t.data.hersteller.durchmesser_hinweis !== undefined,
       });
       expect(fest(e), e.id).toEqual(fest(d!));
     }
