@@ -9,7 +9,7 @@ produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
 h1: "Forest Fundamentals Beast 8: the beast among fire starters"
 title: "Beast 8: the beast among fire starters"
-description: "Forest Fundamentals Beast 8: the all-rounder among fire starter sets. Very well suited to beginners as well as to children."
+description: "Forest Fundamentals Beast 8: the all-rounder among fire-starter sets. Very well suited to beginners as well as to children."
 stand: 2026-12-13
 noindex: true
 # vorteile und nachteile: Übersetzung der Kurzfassung im deutschen Original, am 2026-12-13 von einem zweiten Agenten
