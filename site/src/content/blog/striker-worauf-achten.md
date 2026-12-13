@@ -6,11 +6,12 @@
 # verbindung-shockcord-worauf-achten erscheinen als „(Artikel folgt)“, bis diese Artikel veröffentlicht sind.
 # Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
 # Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
-# TEXT VOM BETREIBER (freigegeben am 2026-12-03): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2026-12-04
-stand: 2026-12-04
+stand: 2026-12-13
+updatedDate: 2026-12-13
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -34,7 +35,9 @@ Die Macht des Strikers möge mit dir sein =)
 
 Kurz gesagt: Achte beim Striker zuerst auf die Kante. Sie muss härter sein als der Stab, scharf und idealerweise 2 bis 6 cm lang. Mindestens zwei Kanten sollten es sein, damit Links- und Rechtshänder ihn nutzen können. Dazu kommen ein langer Griff und ein Lanyard-Loch.
 
-Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt über 100 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen. Im Bushcraft-Alltag heißt der Schaber meistens Striker. Nach meiner Erfahrung ist das auch im deutschsprachigen Raum der gängige Fachbegriff.
+Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt über 100 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
+
+Im Bushcraft-Alltag sagen wir meistens Striker statt Schaber. Nach meiner Erfahrung ist das auch im deutschsprachigen Raum der gängige Fachbegriff.
 
 Was ist also wichtiger, der Striker oder der [Ferrocerium-Stab](../feuerstahl-worauf-achten/)? Nach meinen Erfahrungen aus den Kursen und [meinen Vergleichen](../../vergleichstest/) verschiedener Feuerstahlsets achte ich zuerst auf den Striker. Mit einem passenden Schaber spielt die Wahl des Mischmetallstabs für die Funkenbildung meist eine geringere Rolle. Beim Sharpal 129N habe ich allerdings gemerkt, dass seine harte Kante nicht mit jedem Stab gleich gut funktioniert.
 
@@ -93,7 +96,7 @@ Ein guter Striker muss für mich nur zwei Aufgaben gut lösen: Mit seinen scharf
 
 Beim Aufrauen der Birkenrinde zeigt sich der Unterschied besonders deutlich. Dafür brauche ich eine lange, gerade Kante. Viele Striker mit Griff sind länglich und schmal. Steht der Griff seitlich über, komme ich mit der langen Kante schlecht an die Rinde heran. Benutze ich die schmale Kante, konzentriert sich der Druck auf eine kleine Stelle. Das macht den Zunder oft kaputt.
 
-Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine nutzbare Kante, sie wird schnell stumpf, und die Grifffläche ist kurz. Das ist mir bei vielen Multitool-Strikern aufgefallen. Es gibt Ausnahmen, aber die meisten haben mich aus diesen Gründen wenig überzeugt. Schlechte Striker werden dir bei den meisten Feuerstarter-Sets hinterhergeworfen. Zu viele Funktionen machen den Striker schlechter, und das Blech ist zu dünn für stabile, gehärtete und scharfe Kanten.
+Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine nutzbare Kante, sie wird schnell stumpf, und die Grifffläche ist kurz. Das ist mir bei vielen Multitool-Strikern aufgefallen. Es gibt Ausnahmen, aber die meisten haben mich aus diesen Gründen wenig überzeugt. Nach meiner Erfahrung werden dir schlechte Striker bei den meisten Feuerstarter-Sets hinterhergeworfen. Zu viele Funktionen machen sie schlechter, und oft ist das Blech zu dünn für stabile, gehärtete und scharfe Kanten.
 
 ## Meine drei besten Striker im Vergleich mit einem günstigen Multitool-Striker
 
