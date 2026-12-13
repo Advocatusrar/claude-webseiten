@@ -12,7 +12,10 @@
 //   below names exactly those measurements; the mean of the places 3,8, rank 2 of 13;
 // - the manufacturer specifications under a heading of their own, outside the own measurements (which name no
 //   manufacturer and none of his values), with length and diameter (203,2 mm, 12,7 mm), the link to the manufacturer
-//   page and the date it was retrieved; under the strike count ("Anschläge 20.000" / "Strikes 20,000") the
+//   page and the date it was retrieved; the manufacturer's note on the diameter ("Der Hersteller nennt den Wert als
+//   Breite (W) des Stabs.", `durchmesser_hinweis`) right after the value and a space in the row "Durchmesser" /
+//   "Diameter", once in the block and not in the source line (without a manufacturer diameter or without the note:
+//   tests/unit/produktseite-hersteller.test.ts); under the strike count ("Anschläge 20.000" / "Strikes 20,000") the
 //   classification of the product text (`einordnung`), shown, with "Mehr dazu:" / "More on this:" and one more link, the
 //   only other one there: to the section of the article that explains it (feuerstahl-worauf-achten
 //   #wie-lange-hält-ein-feuerstahl, buying-a-ferro-rod #how-long-does-a-ferro-rod-last), named by the article's title;
@@ -61,6 +64,9 @@ const SOLL = {
     eigene: 'Meine Messungen im Überblick',
     hersteller: 'Herstellerangaben',
     herstellerWerte: ['203,2 mm', '12,7 mm'],
+    // the row of the manufacturer's diameter and his note on it (`hersteller.durchmesser_hinweis` of the product text)
+    durchmesserH: 'Durchmesser',
+    durchmesserHinweis: 'Der Hersteller nennt den Wert als Breite (W) des Stabs.',
     abgerufen: 'abgerufen am 13. Dezember 2026',
     herstellerWort: /Hersteller/,
     // the classification under a manufacturer claim (`einordnung` of the product text) and the section it links to
@@ -96,6 +102,8 @@ const SOLL = {
     eigene: 'My measurements at a glance',
     hersteller: 'Manufacturer specifications',
     herstellerWerte: ['203.2 mm', '12.7 mm'],
+    durchmesserH: 'Diameter',
+    durchmesserHinweis: 'The manufacturer gives the value as the width (W) of the rod.',
     abgerufen: 'retrieved on 13 December 2026',
     herstellerWort: /manufacturer/i,
     einordnung: {
@@ -257,7 +265,7 @@ for (const sprache of SPRACHEN) {
       await test.step('manufacturer data under a heading of its own, with source and date, apart from my measurements', async () => {
         await expect(page.getByRole('heading', { name: soll.hersteller, exact: true })).toBeVisible();
         const teil = await page.evaluate(
-          ([titel, eigene]) => {
+          ([titel, eigene, quelle]) => {
             const h = [...document.querySelectorAll('main h2, main h3, main h4')].find(
               (e) => (e.textContent ?? '').trim() === titel,
             )!;
@@ -281,13 +289,34 @@ for (const sprache of SPRACHEN) {
                 })),
               ),
               eigene: details ? (details.textContent ?? '').replace(/\s+/g, ' ') : null,
+              // each row of the manufacturer data as term and value, white space as one space
+              reihen: danach.flatMap((e) =>
+                [...e.querySelectorAll('dt')].map((dt) =>
+                  [dt, dt.nextElementSibling].map((x) => (x?.textContent ?? '').replace(/\s+/g, ' ').trim()),
+                ),
+              ),
+              // the source line: the paragraph with the link to the source
+              quellzeile: danach
+                .filter((e) => e.tagName === 'P' && [...e.querySelectorAll('a')].some((a) => a.href === quelle))
+                .map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()),
             };
           },
-          [soll.hersteller, soll.eigene] as const,
+          [soll.hersteller, soll.eigene, QUELLE] as const,
         );
         expect(teil.inDetails, 'manufacturer data inside my measurements').toBe(false);
         for (const w of soll.herstellerWerte) expect(teil.text).toContain(w);
         expect(teil.text).toContain(soll.abgerufen);
+        // the manufacturer's note on the diameter: right after the value and a space, once in the block, not in the
+        // source line
+        const hinweis = String((textVon(sprache).daten.hersteller as Record<string, unknown>).durchmesser_hinweis);
+        expect(hinweis, 'the note in the product text (control)').toBe(soll.durchmesserHinweis);
+        expect(teil.reihen.filter(([dt]) => dt === soll.durchmesserH)).toEqual([
+          [soll.durchmesserH, `${soll.herstellerWerte[1]} ${hinweis}`],
+        ]);
+        expect(teil.text.split(hinweis).length - 1, 'the note in the manufacturer block').toBe(1);
+        expect(teil.quellzeile, 'the source line').toHaveLength(1);
+        expect(teil.quellzeile[0]).toContain(soll.abgerufen);
+        expect(teil.quellzeile[0]).not.toContain(hinweis);
         // the source, and no other link but the one of the classification
         expect(teil.links.filter((l) => !l.einordnung).map((l) => l.href)).toEqual([QUELLE]);
         const e = soll.einordnung;
