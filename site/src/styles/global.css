@@ -978,6 +978,62 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   }
 }
 
+/* Table "Plätze je Messwert" on the product page (Produktseite.astro): three narrow columns that stay a table on
+   small screens (no stacked blocks, no minimum width). The numbers are set in the text font like in .tabelle-mess:
+   the monospace of .zahl clashes with the proportional text of the page. A cell may wrap at large type sizes, so
+   the table does not scroll sideways at 200 % text size. The ties stand in one line below the table. */
+.tabelle-plaetze {
+  margin-bottom: var(--space-2);
+}
+
+.tabelle-plaetze > table {
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.tabelle-plaetze th,
+.tabelle-plaetze td {
+  padding: min(var(--space-1), 3px) min(var(--space-3), 10px);
+}
+
+.tabelle-plaetze thead th {
+  white-space: normal;
+}
+
+.tabelle-plaetze .zahl {
+  font-family: var(--font);
+  font-size: inherit;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.tabelle-plaetze .mess-marke {
+  display: block;
+  line-height: 1.2;
+}
+
+.tabelle-plaetze + .plaetze-gleichauf {
+  margin-top: 0;
+}
+
+.mess-notiz {
+  margin: var(--space-2) 0 0;
+}
+
+.plaetze-gleichauf,
+.plaetze-methode {
+  margin: 0 0 var(--space-2);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.mittelwert {
+  margin: var(--space-2) 0 var(--space-1);
+  line-height: 1.35;
+}
+
 /* Keeps the caption readable while the table scrolls sideways on small screens. */
 .caption-text {
   position: sticky;
@@ -1268,12 +1324,14 @@ tr.aktiv th {
   color: var(--link);
 }
 
-.status-gemessen {
+.status-gemessen,
+.status-regel {
   color: var(--forest);
 }
 
 @media (prefers-color-scheme: dark) {
-  .status-gemessen {
+  .status-gemessen,
+  .status-regel {
     color: var(--link);
   }
 }

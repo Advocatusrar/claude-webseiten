@@ -121,13 +121,13 @@ const t = de
       krumeVergleich: 'Vergleichstest',
       einschaetzung: (platz: number, von: number) =>
         `Meine Gesamteinschätzung: Platz ${platz} von ${von} gemessenen Sets`,
-      kinder: { vor: 'Kinder schlagen Funken immer nur unter Aufsicht. Mehr dazu im Artikel', nach: '.' },
+      kinder: { vor: 'Mehr zu Kindern im Artikel', nach: '.' },
       einschaetzungHinweis: 'Das ist mein eigenes Urteil. Die berechneten Plätze je Messwert stehen weiter unten.',
       plaetze: 'Plätze je Messwert',
-      plaetzeEinleitung:
-        'Berechnet aus meinen Messwerten im Vergleich mit allen gemessenen Sets. Platz 1 hat den größten Wert, gleiche Werte teilen sich den Platz.',
       plaetzeCaption: 'Platz des Sets je Messwert unter den gemessenen Sets',
-      kopf: { messwert: 'Messwert', wert: 'Wert', platz: 'Platz', gleichauf: 'Gleichauf mit' },
+      kopf: { messwert: 'Messwert', wert: 'Wert', platz: 'Platz' },
+      gleichauf: 'Gleicher Platz: ',
+      mit: 'mit',
       von: 'von',
       keiner: 'keine',
       weitere: (anzahl: number) => `${anzahl} weiteren Sets`,
@@ -142,7 +142,7 @@ const t = de
       mittel: (wert: string, platz: number, von: number) =>
         `Mittelwert der Plätze: ${wert}, damit Rang ${platz} von ${von}.`,
       mittelHinweis:
-        'Alle fünf Werte zählen gleich. Ein größerer Wert zählt als besser, auch beim Durchmesser. Sets mit weniger gemessenen Werten werden über die Werte gemittelt, die sie haben. Das ist ein berechneter Wert aus meinen Messungen, nicht meine Einschätzung.',
+        'Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlende Werte werden übergangen. Berechnet aus meinen Messwerten.',
       technik: 'Technische Daten',
       messungen: 'Meine Messungen im Überblick',
       messungenCaption: 'Meine Messungen am Set',
@@ -154,6 +154,7 @@ const t = de
       grifflaenge: 'Nutzbare Grifflänge',
       durchmesser: 'Durchmesser',
       foto: 'aus Foto',
+      annahme: 'Annahme',
       griff: 'Nutzbarer Griff',
       kanten: 'Scharfe Kanten',
       kantenlaenge: 'Kantenlänge',
@@ -169,7 +170,6 @@ const t = de
       laenge: 'Länge',
       zoll: 'Zoll',
       durchmesserH: 'Durchmesser',
-      durchmesserHinweis: 'Der Hersteller nennt den Wert als Breite (W) des Stabs.',
       quelleLabel: 'Quelle',
       abgerufen: 'abgerufen am',
       eigenschaften: 'Eigenschaften und Einschränkungen',
@@ -186,13 +186,13 @@ const t = de
       krumeVergleich: 'Comparison',
       einschaetzung: (platz: number, von: number) =>
         `My overall assessment: ${ordinal(platz)} place out of ${von} measured sets`,
-      kinder: { vor: 'Children strike sparks only under supervision. More in the article', nach: '.' },
+      kinder: { vor: 'More on children in the article', nach: '.' },
       einschaetzungHinweis: 'This is my own judgement. The calculated ranks by measurement are further down.',
       plaetze: 'Ranks by measurement',
-      plaetzeEinleitung:
-        'Calculated from my measurements in comparison with all measured sets. Rank 1 has the largest value; equal values share a rank.',
       plaetzeCaption: 'Rank of the set by measurement among the measured sets',
-      kopf: { messwert: 'Measurement', wert: 'Value', platz: 'Rank', gleichauf: 'Tied with' },
+      kopf: { messwert: 'Measurement', wert: 'Value', platz: 'Rank' },
+      gleichauf: 'Tied for the same rank: ',
+      mit: 'with',
       von: 'of',
       keiner: 'none',
       weitere: (anzahl: number) => `${anzahl} other sets`,
@@ -207,7 +207,7 @@ const t = de
       mittel: (wert: string, platz: number, von: number) =>
         `Average rank: ${wert}, which gives it rank ${platz} of ${von}.`,
       mittelHinweis:
-        'All five values count equally. A larger value counts as better, the diameter included. Sets with fewer measured values are averaged over the values they have. This is a calculated value from my measurements, not my assessment.',
+        'Rank 1 has the largest value, all five values count equally (the diameter too: larger is better). Missing values are skipped. Calculated from my measurements.',
       technik: 'Technical data',
       messungen: 'My measurements at a glance',
       messungenCaption: 'My measurements of the set',
@@ -219,6 +219,7 @@ const t = de
       grifflaenge: 'Usable handle length',
       durchmesser: 'Diameter',
       foto: 'from photo',
+      annahme: 'assumption',
       griff: 'Usable handle',
       kanten: 'Sharp edges',
       kantenlaenge: 'Edge length',
@@ -234,7 +235,6 @@ const t = de
       laenge: 'Length',
       zoll: 'inches',
       durchmesserH: 'Diameter',
-      durchmesserHinweis: 'The manufacturer gives the value as the width (W) of the rod.',
       quelleLabel: 'Source',
       abgerufen: 'retrieved on',
       eigenschaften: 'Features and limitations',
@@ -258,6 +258,19 @@ const mittelText = (wert: number) =>
 /** Names of the sets that share a place: up to two by name, more as a number. */
 const gleichauf = (namen: string[]) =>
   namen.length === 0 ? t.keiner : namen.length <= 2 ? namen.join(t.und) : t.weitere(namen.length);
+
+/** Provenance marker of a value, as in the measurement table of the comparison page ("aus Foto", "Annahme"). */
+const marke = (messwert: PlatzMesswert) =>
+  messwert === 'durchmesser' && stab.m.durchmesser_herkunft === 'foto'
+    ? t.foto
+    : messwert === 'schnur' && sm.striker_verlaengerung_annahme
+      ? t.annahme
+      : undefined;
+
+/** One short entry per measurement with ties, for the line below the table ("Stab gesamt mit Ödland XXL 20 cm"). */
+const gleichZeilen = plaetze
+  .filter((z) => z.gleichauf.length > 0)
+  .map((z) => `${t.messwerte[z.messwert]} ${t.mit} ${gleichauf(z.gleichauf)}`);
 
 const krumen: Krume[] = [
   { name: t.krumeStart, pfad: seiten.start },
@@ -357,13 +370,10 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
 
       <section class="abschnitt" aria-labelledby="plaetze">
         <h2 id="plaetze">{t.plaetze}</h2>
-        <div class="prose">
-          <p>{t.plaetzeEinleitung}</p>
-        </div>
-        <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="plaetze-caption">
+        <div class="tabelle-scroll tabelle-plaetze" tabindex="0" role="region" aria-labelledby="plaetze-caption">
           <table>
-            <caption id="plaetze-caption">
-              <span class="caption-text">{t.plaetzeCaption}</span>
+            <caption id="plaetze-caption" class="sr-only">
+              {t.plaetzeCaption}
             </caption>
             <thead>
               <tr>
@@ -374,32 +384,38 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
                 <th scope="col" class="zahl">
                   {t.kopf.platz}
                 </th>
-                <th scope="col">{t.kopf.gleichauf}</th>
               </tr>
             </thead>
             <tbody>
               {plaetze.map((z) => (
                 <tr>
                   <th scope="row">{t.messwerte[z.messwert]}</th>
-                  <td class="zahl" data-label={t.kopf.wert}>
+                  <td class="zahl">
                     {zahlSprache(z.wert, sprache)} {z.einheit}
+                    {marke(z.messwert) && <span class="klein mess-marke">{marke(z.messwert)}</span>}
                   </td>
-                  <td class="zahl" data-label={t.kopf.platz}>
+                  <td class="zahl">
                     {z.platz} {t.von} {z.von}
+                    {z.gleichauf.length > 0 ? '*' : ''}
                   </td>
-                  <td data-label={t.kopf.gleichauf}>{gleichauf(z.gleichauf)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        {gleichZeilen.length > 0 && (
+          <p class="klein plaetze-gleichauf">
+            * {t.gleichauf}
+            {gleichZeilen.join('; ')}.
+          </p>
+        )}
         {mittel && (
-          <div class="prose">
+          <>
             <p class="mittelwert">
               <strong>{t.mittel(mittelText(mittel.mittel), mittel.platz, mittel.von)}</strong>
             </p>
-            <p class="klein">{t.mittelHinweis}</p>
-          </div>
+            <p class="klein plaetze-methode">{t.mittelHinweis}</p>
+          </>
         )}
       </section>
 
@@ -423,12 +439,8 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
                         <dd>{r.wert}</dd>
                       </div>
                     ))}
-                    {block.notiz && (
-                      <div class="mess-reihe mess-text">
-                        <dd>{block.notiz}</dd>
-                      </div>
-                    )}
                   </dl>
+                  {block.notiz && <p class="klein mess-notiz">{block.notiz}</p>}
                 </div>
               ))}
             </div>
@@ -465,16 +477,11 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
           </dl>
         </div>
         <p class="klein">
-          {t.durchmesserHinweis} {t.quelleLabel}:{' '}
-          <a href={quelle.url}>
-            {quelle.sprache === 'en' && !de ? (
-              quelle.titel
-            ) : quelle.sprache === 'en' ? (
-              <cite lang="en">{quelle.titel}</cite>
-            ) : (
-              quelle.titel
-            )}
-          </a>
+          {hAngaben.durchmesser_mm !== undefined && d.hersteller.durchmesser_hinweis
+            ? `${d.hersteller.durchmesser_hinweis} `
+            : ''}
+          {t.quelleLabel}:{' '}
+          <a href={quelle.url}>{quelle.sprache ? <cite lang={quelle.sprache}>{quelle.titel}</cite> : quelle.titel}</a>
           {quelle.hinweis ? ` (${quelle.hinweis})` : ''}, {t.abgerufen} <Datum datum={quelle.abgerufen} />.
         </p>
       </section>

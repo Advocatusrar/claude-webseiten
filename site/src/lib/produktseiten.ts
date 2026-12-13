@@ -55,6 +55,12 @@ export async function produktseitenPfade(): Promise<Record<Sprache, string>[]> {
   return (await produktseitenPaare()).map((p) => ({ de: pfade.produkt(p.de.id), en: pfadeEn.produkt(p.en.id) }));
 }
 
+/** Display name of each set that has a product page in the language (the `name` of its product text): product id -> name. */
+export async function produktseitenNamen(sprache: Sprache): Promise<Record<string, string>> {
+  const { de, en } = await produkttexte();
+  return Object.fromEntries((sprache === 'en' ? en : de).map((t) => [t.data.produkt.id, t.data.name]));
+}
+
 /**
  * Path (without base) of the product page of each set that has one in the language: product id of the set -> path. The
  * comparison tables link the set name only for the sets in this list.

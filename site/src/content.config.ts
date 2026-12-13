@@ -308,7 +308,9 @@ const produkttextFelder = {
   description: z.string().min(50).max(160),
   // Date the facts of the page were last checked ("Stand" in the footer).
   stand: z.coerce.date(),
-  // The page stays out of search engines until the operator releases it: remove the line (or set false) in BOTH files.
+  // The page stays out of search engines until the operator releases it. Safe default: a product text without the
+  // line is not indexed. Every product text says `noindex: true` explicitly; release = `noindex: false` in BOTH files
+  // (German and English).
   noindex: z.boolean().default(true),
   // The operator's own overall assessment ("Meine Gesamteinschätzung: Platz 3 von 13 gemessenen Sets"). `von` is the
   // number of measured sets at the time of the assessment; the build stops when it differs from the number of
@@ -327,6 +329,9 @@ const produkttextFelder = {
   // Claims of the manufacturer that have no field in the product files, with the page they come from and the date.
   hersteller: z.object({
     quelle: quelle,
+    // Optional note on the rod diameter of the manufacturer (for example that the source calls it "width (W)"); the page
+    // shows it next to the source only when the rod has a manufacturer diameter.
+    durchmesser_hinweis: z.string().trim().min(1).optional(),
     angaben: z.array(z.object({ merkmal: z.string().trim().min(1), wert: z.string().trim().min(1) })).min(1),
   }),
 };

@@ -4,7 +4,7 @@
 # (einschaetzung) ist das eigene Urteil des Betreibers, keine Rechnung. Die Herstellerangaben unten (hersteller) sind
 # Aussagen des Herstellers mit Quelle und Abrufdatum; Länge und Durchmesser stehen im Stab (herstellerangaben), weil das
 # Importskript sie dort erzeugt (tools/messdaten-import.py). Die Seite bleibt noindex, bis der Betreiber sie freigibt:
-# die Zeile noindex dann in BEIDEN Dateien (deutsch und englisch) entfernen.
+# dann in BEIDEN Dateien (deutsch und englisch) noindex: false setzen.
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
 h1: "Forest Fundamentals Beast 8: das Beast unter den Feuerstartern"
@@ -35,6 +35,7 @@ hersteller:
     url: "https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2"
     sprache: en
     abgerufen: 2026-12-13
+  durchmesser_hinweis: "Der Hersteller nennt den Wert als Breite (W) des Stabs."
   angaben:
     - merkmal: "Anschläge"
       wert: "20.000"
