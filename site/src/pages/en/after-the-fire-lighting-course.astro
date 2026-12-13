@@ -51,7 +51,7 @@ const elternSeite = fuerZielgruppe(await alleArtikelEn(), 'eltern-kinder').lengt
 // The sentences that depend on that data. Built here, so that the spaces between them are certain.
 const rechnerSatz = [
   laengeRegel
-    ? `The calculator below shows for an age the rod length according to my rule${regelNurTeil ? ` up to age ${regelBis}` : ''} (at least 20 cm overall, suitable for children from age 5${regelNurTeil ? `; from age ${regelBis + 1} the length is an assumption` : ''}) and a range for the diameter.`
+    ? `The calculator below shows for an age the rod length according to my rule${regelNurTeil ? ` up to age ${regelBis}` : ''} (${regelNurTeil ? 'at least 20 cm overall, suitable for children from age 5' : 'for children from age 5 at least 20 cm overall, from age 16 at least 7.5 cm'}${regelNurTeil ? `; from age ${regelBis + 1} the length is an assumption` : ''}) and a range for the diameter.`
     : 'The calculator below shows a range of rod length and diameter for an age.',
   annahmen === 'alle' &&
     `${laengeRegel ? 'The ranges for the diameter' : 'These ranges'} are rules of thumb and are marked ‘Assumption’ in the calculator.`,

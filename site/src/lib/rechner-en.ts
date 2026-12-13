@@ -86,6 +86,7 @@ export function hinweisEn(value: string | null | undefined): string {
     return 'Placeholder. I will replace this when I have my own experience.';
   if (value === 'Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.')
     return 'A rod at least 20 cm long overall, suitable for children from age 5.';
+  if (value === 'Stab mit mindestens 7,5 cm Gesamtlänge.') return 'A rod at least 7.5 cm long overall.';
   throw new Error('Missing English translation for age group note');
 }
 

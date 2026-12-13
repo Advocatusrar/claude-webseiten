@@ -313,9 +313,11 @@ Annahme; `laenge_hinweis` ist der Satz dazu (Deutsch in der Datei, die Übersetz
 `src/lib/rechner-en.ts`). Der `status` der Gruppe beschreibt dann nur den Durchmesser und bleibt `annahme`,
 solange der Betreiber dafür nichts belegt hat. Angezeigt wird „Länge: Meine Regel; Durchmesser: …“, der Satz
 nennt die Länge „meine Regel“ und den Durchmesser nach seinem echten Status. Die Obergrenze einer Spanne
-(`laenge_mm.max`) darf fehlen: „ab 200 mm“ (`spanneText`). Die Seiten, die auf die Regel verweisen („Nach
-dem Feuerkurs“, die Kinderartikel), nennen das Höchstalter aus den Daten (die Gruppen mit `laenge_status:
-regel`, derzeit bis 15 Jahre); ab 16 Jahren ist die Länge weiter eine Annahme. Die Mess-Einstufung der Sets
+(`laenge_mm.max`) darf fehlen: „ab 200 mm“ (`spanneText`). Derzeit hat jede Altersgruppe
+`laenge_status: regel` (5 bis 15 Jahre: Stab mit mindestens 20 cm Gesamtlänge; ab 16 Jahren: mindestens
+7,5 cm); nur Durchmesser und Aufsicht sind noch Annahmen. Die Seiten, die auf die Regel verweisen („Nach dem
+Feuerkurs“, die Kinderartikel, der Hinweis über dem Rechner), nennen beide Längen; hat nur ein Teil der Gruppen die
+Regel, nennen sie das Höchstalter aus den Daten und sagen, dass die Länge danach eine Annahme ist. Die Mess-Einstufung der Sets
 für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py`
 (`eignung_set()`).
 

@@ -15,18 +15,19 @@
 //   "aged between 5 and 8", "5 to 8 years", "8+"): supervision decides, not age. Checked are the body and the front
 //   matter fields shown on the page (title, description, FAQ, alt text of the title image); source titles are
 //   citations. German articles with German patterns, English ones with English patterns.
-// One rule is allowed, the operator's own (decision of 13 December 2026, src/data/rechner.json `laenge_status: "regel"`,
-// tools/messdaten-import.py KINDER_MIN_GESAMTLAENGE_CM): a rod at least 20 cm long overall suits children from 5 years.
-// An age passes only as exactly that: the match lies inside "(Kinder) ab 5 (Jahren)" / "from age 5" / "from 5 years"
-// (no other age, no range, no "unter", "+") and its own sentence names the rod length "mindestens 20 cm" /
-// "at least 20 cm". The calculator states the rule up to an age and an assumed length after it (rechner.json: the last
-// `regel` group ends at 15): "bis 15 Jahre" / "up to age 15" passes in a sentence with the rod length too, "ab 16
-// Jahren" / "from age 16" only in a sentence that calls the length an assumption ("Annahme", "assumption") within a
-// block that names the rod length of the rule. Any other age or bound in the same sentence, these ages without the
-// words they need, or another length still count.
+// Two rules are allowed, the operator's own for the rod length (decisions of 13 December 2026, src/data/rechner.json
+// `laenge_status: "regel"` with `laenge_mm.min`, tools/messdaten-import.py KINDER_MIN_GESAMTLAENGE_CM): a rod at least
+// 20 cm long overall suits children from 5 years, and from 16 years at least 7,5 cm. Both are read from rechner.json (one
+// rule per length, from the youngest age of its groups). An age passes only as exactly that: the match lies inside
+// "(Kinder) ab 5 (Jahren)" / "from age 5" / "from 5 years" (and the same with 16; no other age, no range, no "unter",
+// "bis", "+") and its own sentence names the rod length of that rule ("mindestens 20 cm" / "at least 20 cm",
+// "mindestens 7,5 cm" / "at least 7.5 cm"); a sentence that names both rules names them in the same order as their
+// lengths (not "ab 16 Jahren mindestens 20 cm, ab 5 Jahren mindestens 7,5 cm"). Any other age or bound in the same
+// sentence (also the bounds the calculator named before every group had the rule: "bis 15 Jahre", "ab 16 Jahren …
+// eine Annahme"), these ages without their length, or another length still count.
 // Not a rule but a report is an age in a sentence (or line) that says where it comes from: the manufacturer, the
 // packaging, a law or regulation ("laut", "Herstellerangabe", "gesetzlich", "according to", "legal"), or the operator's
-// own child ("meine Tochter", "my son"). The parents' article announces manufacturer ages "als Herstellerangabe mit
+// own child ("meine Tochter", "my son"); "laut meiner Regel" / "according to my rule" names no source and covers nothing. The parents' article announces manufacturer ages "als Herstellerangabe mit
 // Quelle und Datum"; such a sentence passes, the next sentence without a source does not.
 // Patterns that also fit a duration or someone's experience ("hält 2 bis 3 Jahre", "20-jährige Erfahrung") count only
 // in a block (paragraph, list, table, front matter field) that speaks of children or age; the words for that are
@@ -365,7 +366,7 @@ const REGELN: Record<Sprache, Regeln> = {
       'u',
     ),
     zuschreibung: new RegExp(
-      `${W}(?:Hersteller\\p{L}*|laut|\\p{L}*gesetz\\p{L}*|\\p{L}*verordnung\\p{L}*|Verpackung\\p{L}*|` +
+      `${W}(?:Hersteller\\p{L}*|laut(?!\\s+mein)|\\p{L}*gesetz\\p{L}*|\\p{L}*verordnung\\p{L}*|Verpackung\\p{L}*|` +
         `mein(?:e|em|en|er)?\\s+(?:Tochter|Töchter|Sohn|Söhne|Kind|Kinder|Kindern|Neffe\\p{L}*|Nichte\\p{L}*|Enkel\\p{L}*))${E}`,
       'iu',
     ),
@@ -396,106 +397,83 @@ const REGELN: Record<Sprache, Regeln> = {
       'iu',
     ),
     zuschreibung: new RegExp(
-      `${W}(?:manufacturer\\p{L}*|according\\s+to|laws?|legal\\p{L}*|regulations?|statutory|packaging|` +
+      `${W}(?:manufacturer\\p{L}*|according\\s+to(?!\\s+my${E})|laws?|legal\\p{L}*|regulations?|statutory|packaging|` +
         `my\\s+(?:daughters?|sons?|child|children|kids?|nephews?|nieces?|grand\\p{L}+))${E}`,
       'iu',
     ),
   },
 };
 
-/** The operator's rule for children: a rod at least this long overall suits children from this age. */
-const BETREIBERREGEL = { ab_jahren: 5, mindestens_cm: 20 } as const;
-
 const ALTERSGRUPPEN = (rechnerDaten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
-/** The calculator gives the rule's rod length up to this age (today 15) … */
-const REGEL_BIS = Math.max(...ALTERSGRUPPEN.filter((g) => g.laenge_status === 'regel').map((g) => g.bis));
-/** … and an assumed length from this age on (today 16). */
-const ANNAHME_AB = REGEL_BIS + 1;
+const REGELGRUPPEN = ALTERSGRUPPEN.filter((g) => g.laenge_status === 'regel');
+
+/**
+ * The operator's rules for the rod length as src/data/rechner.json holds them: one per length of the groups with the
+ * rule, from the youngest age of those groups, by age. Today from 5 years at least 20 cm, from 16 years at least 7,5 cm.
+ */
+const BETREIBERREGELN = [...new Set(REGELGRUPPEN.map((g) => g.laenge_mm.min))]
+  .map((min) => ({
+    ab_jahren: Math.min(...REGELGRUPPEN.filter((g) => g.laenge_mm.min === min).map((g) => g.von)),
+    mindestens_cm: min / 10,
+  }))
+  .sort((a, b) => a.ab_jahren - b.ab_jahren);
 
 /** An age as a digit or a number word, as a whole word: 5 or "fünf", not 50 or "fünfzehn". */
 const alterWort = (sprache: Sprache, alter: number) =>
   `(?:${alter}|${(sprache === 'de' ? ZAHLWORT_DE : ZAHLWORT_EN)[alter - 2]})(?![\\p{L}\\d])`;
 
-/**
- * One way an article may name an age of the operator's rule: the words around the match (the match must lie inside
- * them), what its sentence must name, and what its block must name.
- */
-interface Ausnahme {
-  wortlaut: RegExp;
-  satz: RegExp;
-  block?: RegExp;
-}
+/** A length in cm as the language writes it, as a pattern: "7,5" in German, "7.5" in English. */
+const cmWort = (sprache: Sprache, cm: number) =>
+  sprache === 'de' ? String(cm).replace('.', ',') : String(cm).replace('.', '\\.');
 
-const LAENGE: Record<Sprache, RegExp> = {
-  de: new RegExp(`${W}mindestens\\s+${BETREIBERREGEL.mindestens_cm}\\s*cm${E}`, 'iu'),
-  en: new RegExp(`${W}at\\s+least\\s+${BETREIBERREGEL.mindestens_cm}\\s*cm${E}`, 'iu'),
-};
-const ANNAHME: Record<Sprache, RegExp> = {
-  de: new RegExp(`${W}Annahme${E}`, 'u'),
-  en: new RegExp(`${W}assumption${E}`, 'iu'),
-};
 const KIND_DE = '(?:Kind(?:er|ern)?\\s+)?';
 const KIND_EN = '(?:(?:child|children|kids?)\\s+)?';
 const JAHRE_DE = `(?:\\s+Jahr(?:e|en)?${E})?`;
 
+/** One rule as an article may name it: the words around the age of the rule (a match must lie inside them), its length. */
+interface Ausnahme {
+  alter: RegExp;
+  laenge: RegExp;
+}
+
 /**
- * The ages the operator's rule allows, per language:
- * - the age of the rule ("ab 5 Jahren", "from age 5", "from 5 years") in a sentence that names the rod length of the
- *   rule ("mindestens 20 cm", "at least 20 cm");
- * - the last age of the rule in the calculator ("bis 15 Jahre", "up to age 15") in such a sentence too;
- * - the first age with an assumed length ("ab 16 Jahren", "from age 16") in a sentence that calls it an assumption
- *   ("Annahme", "assumption"), in a block that names the rod length of the rule.
+ * The rules per language: the age ("ab 5 Jahren", "Kinder ab 5", "from age 5", "from 5 years") and the rod length
+ * ("mindestens 20 cm", "at least 20 cm"), in the order of BETREIBERREGELN.
  */
 const REGEL_AUSNAHMEN: Record<Sprache, Ausnahme[]> = {
-  de: [
-    {
-      wortlaut: new RegExp(`${W}${KIND_DE}ab\\s+${alterWort('de', BETREIBERREGEL.ab_jahren)}${JAHRE_DE}`, 'giu'),
-      satz: LAENGE.de,
-    },
-    {
-      wortlaut: new RegExp(`${W}${KIND_DE}bis\\s+${alterWort('de', REGEL_BIS)}${JAHRE_DE}`, 'giu'),
-      satz: LAENGE.de,
-    },
-    {
-      wortlaut: new RegExp(`${W}ab\\s+${alterWort('de', ANNAHME_AB)}${JAHRE_DE}`, 'giu'),
-      satz: ANNAHME.de,
-      block: LAENGE.de,
-    },
-  ],
-  en: [
-    {
-      wortlaut: new RegExp(
-        `${W}${KIND_EN}from\\s+(?:age\\s+${alterWort('en', BETREIBERREGEL.ab_jahren)}|${alterWort('en', BETREIBERREGEL.ab_jahren)}\\s+years?${E})`,
-        'giu',
-      ),
-      satz: LAENGE.en,
-    },
-    {
-      wortlaut: new RegExp(
-        `${W}${KIND_EN}up\\s+to\\s+(?:age\\s+${alterWort('en', REGEL_BIS)}|${alterWort('en', REGEL_BIS)}\\s+years?${E})`,
-        'giu',
-      ),
-      satz: LAENGE.en,
-    },
-    {
-      wortlaut: new RegExp(
-        `${W}from\\s+(?:age\\s+${alterWort('en', ANNAHME_AB)}|${alterWort('en', ANNAHME_AB)}\\s+years?${E})`,
-        'giu',
-      ),
-      satz: ANNAHME.en,
-      block: LAENGE.en,
-    },
-  ],
+  de: BETREIBERREGELN.map((r) => ({
+    alter: new RegExp(`${W}${KIND_DE}ab\\s+${alterWort('de', r.ab_jahren)}${JAHRE_DE}`, 'giu'),
+    laenge: new RegExp(`${W}mindestens\\s+${cmWort('de', r.mindestens_cm)}\\s*cm${E}`, 'giu'),
+  })),
+  en: BETREIBERREGELN.map((r) => ({
+    alter: new RegExp(
+      `${W}${KIND_EN}from\\s+(?:age\\s+${alterWort('en', r.ab_jahren)}|${alterWort('en', r.ab_jahren)}\\s+years?${E})`,
+      'giu',
+    ),
+    laenge: new RegExp(`${W}at\\s+least\\s+${cmWort('en', r.mindestens_cm)}\\s*cm${E}`, 'giu'),
+  })),
 };
 
-/** True if a match (from `start` to `ende` in `block`, in sentence `satz`) names an age of the operator's rule. */
-const istBetreiberregel = (sprache: Sprache, block: string, start: number, ende: number, satz: string) =>
-  REGEL_AUSNAHMEN[sprache].some(
-    (a) =>
-      a.satz.test(satz) &&
-      (!a.block || a.block.test(block)) &&
-      [...block.matchAll(a.wortlaut)].some((w) => w.index <= start && w.index + w[0].length >= ende),
+/** Where a pattern first matches in a text (-1: nowhere). */
+const zuerst = (re: RegExp, text: string) => [...text.matchAll(re)][0]?.index ?? -1;
+
+/**
+ * True if a match (from `start` to `ende` in `block`, in sentence `satz`) names the age of one of the operator's rules:
+ * it lies inside the words of that age, its sentence names the length of that rule, and every other rule whose age and
+ * length the sentence names too stands in the same order as its length.
+ */
+const istBetreiberregel = (sprache: Sprache, block: string, start: number, ende: number, satz: string) => {
+  const regeln = REGEL_AUSNAHMEN[sprache];
+  return regeln.some(
+    (r) =>
+      zuerst(r.laenge, satz) >= 0 &&
+      [...block.matchAll(r.alter)].some((w) => w.index <= start && w.index + w[0].length >= ende) &&
+      regeln.every((o) => {
+        if (o === r || zuerst(o.alter, satz) < 0 || zuerst(o.laenge, satz) < 0) return true;
+        return zuerst(r.alter, satz) < zuerst(o.alter, satz) === zuerst(r.laenge, satz) < zuerst(o.laenge, satz);
+      }),
   );
+};
 
 /** Ends of sentences: a sentence mark before a space and a capital, a quote or a bracket, or a line break. */
 const SATZENDE = /[.!?…](?=\s+[\p{Lu}„“"‘‚'(\[])|\n/gu;
@@ -575,7 +553,7 @@ describe('patterns for an age group as a rule', () => {
     'Mit mindestens 20 cm geht es für Kinder zwischen 5 und 8 Jahren.',
     'Mit mindestens 20 cm Stablänge geht es ab 5 Jahren, ab 8 Jahren allein.',
     'Mit mindestens 20 cm geht es ab 5+.',
-    // the bounds of the calculator only with the words they need, and no other bound
+    // other bounds, also those the calculator named before every group had the rule (until 13 December 2026)
     'Mit mindestens 20 cm geht es für Kinder bis 12 Jahre.',
     'Kinder bis 15 Jahre dürfen allein Funken schlagen.',
     'Mit mindestens 20 cm geht es für Kinder unter 16 Jahren.',
@@ -583,6 +561,17 @@ describe('patterns for an age group as a rule', () => {
     'Die Stablänge ist ab 16 Jahren eine Annahme.',
     'Mit mindestens 20 cm Stablänge geht es bis 15 Jahre, ab 16 Jahren allein.',
     'Mindestens 20 cm bis 15 Jahre. Ab 17 Jahren ist sie eine Annahme.',
+    'Die Stablänge folgt bis 15 Jahre meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren. Ab 16 Jahren ist sie eine Annahme.',
+    'Der Rechner gibt die Stablänge aus: bis 15 Jahre nach meiner Regel (Gesamtlänge mindestens 20 cm), ab 16 Jahren als Annahme.',
+    // the second rule (from 16 years at least 7,5 cm) covers exactly its age with its length, in the order of the rules
+    'Ab 16 Jahren genügen mindestens 20 cm.',
+    'Ab 14 Jahren genügen mindestens 7,5 cm.',
+    'Mit mindestens 7,5 cm geht es für Kinder ab 5 Jahren.',
+    'Ab 16 Jahren mindestens 75 cm.',
+    'Ab 16 Jahren mindestens 20 cm Gesamtlänge, für Kinder ab 5 Jahren mindestens 7,5 cm.',
+    'Mit mindestens 7,5 cm geht es ab 16 Jahren, ab 12 Jahren mit Hilfe.',
+    // "laut meiner Regel" names no source
+    'Laut meiner Regel dürfen Kinder ab 8 Jahren allein Funken schlagen.',
   ])('de: finds the age group in „%s“', (satz) => {
     expect(altersangaben(satz, 'de')).not.toEqual([]);
   });
@@ -618,12 +607,23 @@ describe('patterns for an age group as a rule', () => {
     'Children with a rod at least 20 cm long can start from 5 years, and alone from 8 years.',
     'A rod at least 20 cm long suits children under age 5.',
     'With a rod at least 20 cm long, children can start from age 5 and work alone from age 8.',
-    // the bounds of the calculator only with the words they need, and no other bound
+    // other bounds, also those the calculator named before every group had the rule (until 13 December 2026)
     'With at least 20 cm it works up to age 12.',
     'Children up to age 15 may strike sparks alone.',
     'From age 16 teenagers may strike sparks alone.',
     'The rod length is an assumption from age 16.',
     'At least 20 cm up to age 15; from age 17 it is an assumption.',
+    'The rod length follows my rule up to age 15: at least 20 cm overall, suitable for children from age 5. From age 16 it is an assumption.',
+    'The calculator gives the rod length up to age 15 by my rule (at least 20 cm overall), from age 16 as an assumption.',
+    // the second rule (from age 16 at least 7.5 cm) covers exactly its age with its length, in the order of the rules
+    'From age 16 at least 20 cm is enough.',
+    'From age 14 at least 7.5 cm is enough.',
+    'With at least 7.5 cm it works for children from age 5.',
+    'At least 75 cm from age 16.',
+    'At least 20 cm overall from age 16, at least 7.5 cm from age 5.',
+    'With at least 7.5 cm it works from age 16, and from age 12 with help.',
+    // "according to my rule" names no source
+    'According to my rule, children from age 8 may strike sparks alone.',
   ])('en: finds the age group in „%s“', (satz) => {
     expect(altersangaben(satz, 'en')).not.toEqual([]);
   });
@@ -649,10 +649,11 @@ describe('patterns for an age group as a rule', () => {
     'Die Stablänge folgt meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.',
     'Im Rechner folgt die Stablänge meiner Regel (mindestens 20 cm Gesamtlänge, ab 5 Jahren).',
     'Nach meiner Regel Sets, deren Stab mindestens 20 cm lang ist, ab fünf Jahren.',
-    // the calculator: the rule up to 15 years, an assumed length from 16
-    'Die Stablänge folgt bis 15 Jahre meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren. Ab 16 Jahren ist sie eine Annahme.',
-    'Im Rechner folgt die Stablänge bis 15 Jahre meiner Regel (mindestens 20 cm Gesamtlänge, ab 5 Jahren) und ist ab 16 Jahren eine Annahme.',
-    'Der Rechner gibt die Stablänge aus: bis 15 Jahre nach meiner Regel (Gesamtlänge mindestens 20 cm), ab 16 Jahren als Annahme.',
+    // both rules: from 5 years at least 20 cm, from 16 years at least 7,5 cm
+    'Die Stablänge folgt meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren, ab 16 Jahren mindestens 7,5 cm.',
+    'Im Rechner zur Stablänge nach Alter folgt die Stablänge meiner Regel (für Kinder ab 5 Jahren mindestens 20 cm Gesamtlänge, ab 16 Jahren mindestens 7,5 cm).',
+    'Ab 16 Jahren genügt ein Stab mit mindestens 7,5 cm.',
+    'Ab sechzehn Jahren genügen mindestens 7,5 cm.',
   ])('de: finds nothing in „%s“', (satz) => {
     expect(altersangaben(satz, 'de')).toEqual([]);
   });
@@ -680,10 +681,11 @@ describe('patterns for an age group as a rule', () => {
     'In the calculator, the rod length follows my rule (at least 20 cm overall, from 5 years).',
     'My rule: a rod at least 20 cm long overall suits children from five years.',
     'My rule: a rod at least 20 cm long overall is suitable for children from age 5.',
-    // the calculator: the rule up to age 15, an assumed length from 16
-    'The rod length follows my rule up to age 15: at least 20 cm overall, suitable for children from age 5. From age 16 it is an assumption.',
-    'In the calculator, the rod length follows my rule up to age 15 (at least 20 cm overall, from age 5) and is an assumption from age 16; the ranges for the diameter are my assumptions.',
-    'The calculator gives the rod length up to age 15 by my rule (at least 20 cm overall), from age 16 as an assumption.',
+    // both rules: from age 5 at least 20 cm, from age 16 at least 7.5 cm
+    'The rod length follows my rule: at least 20 cm overall, suitable for children from age 5, and from age 16 at least 7.5 cm.',
+    'In the calculator for rod length by age, the rod length follows my rule (at least 20 cm overall from age 5, at least 7.5 cm from age 16); the ranges for the diameter are my assumptions.',
+    'The calculator gives the rod length for a given age by my rule (for children from age 5 at least 20 cm overall, from age 16 at least 7.5 cm).',
+    'From age sixteen at least 7.5 cm is enough.',
   ])('en: finds nothing in „%s“', (satz) => {
     expect(altersangaben(satz, 'en')).toEqual([]);
   });
@@ -696,22 +698,20 @@ describe('patterns for an age group as a rule', () => {
   });
 });
 
-describe('the one rule allowed is the operator rule of the data', () => {
-  it('rechner.json gives the groups of the rule a rod length from 200 mm, starting at 5 years; the import rates from 20 cm', () => {
-    const gruppen = ALTERSGRUPPEN.filter((g) => g.laenge_status === 'regel');
-    expect(gruppen.length, 'groups with the rule').toBeGreaterThan(0);
-    expect(Math.min(...gruppen.map((g) => g.von))).toBe(BETREIBERREGEL.ab_jahren);
-    for (const g of gruppen) expect(g.laenge_mm).toEqual({ min: BETREIBERREGEL.mindestens_cm * 10 });
+describe('the two rules allowed are the operator rules of the data', () => {
+  it('rechner.json gives every group a rod length by rule: from 5 years at least 200 mm, from 16 years at least 75 mm; the import rates children from 20 cm', () => {
+    expect(BETREIBERREGELN).toEqual([
+      { ab_jahren: 5, mindestens_cm: 20 },
+      { ab_jahren: 16, mindestens_cm: 7.5 },
+    ]);
+    expect(REGELGRUPPEN, 'every group has the rule').toEqual(ALTERSGRUPPEN);
+    // each group has the length of the last rule that has begun at its youngest age, and no upper limit
+    for (const g of ALTERSGRUPPEN) {
+      const regel = BETREIBERREGELN.filter((r) => r.ab_jahren <= g.von).at(-1);
+      expect(g.laenge_mm, `group ${g.von}–${g.bis}`).toEqual({ min: regel!.mindestens_cm * 10 });
+    }
     const skript = readFileSync(new URL('../../../tools/messdaten-import.py', import.meta.url), 'utf8');
-    expect(skript).toMatch(new RegExp(`^KINDER_MIN_GESAMTLAENGE_CM = ${BETREIBERREGEL.mindestens_cm}$`, 'm'));
-  });
-
-  it('the rule ends in rechner.json where the assumed length begins: the next group starts one year later, not as a rule', () => {
-    expect(REGEL_BIS, 'last age of the rule').toBe(15);
-    const danach = ALTERSGRUPPEN.filter((g) => g.von > REGEL_BIS);
-    expect(danach.length, 'groups after the rule').toBeGreaterThan(0);
-    expect(Math.min(...danach.map((g) => g.von))).toBe(ANNAHME_AB);
-    for (const g of danach) expect(g.laenge_status, `group ${g.von}–${g.bis}`).not.toBe('regel');
+    expect(skript).toMatch(new RegExp(`^KINDER_MIN_GESAMTLAENGE_CM = ${BETREIBERREGELN[0]!.mindestens_cm}$`, 'm'));
   });
 });
 

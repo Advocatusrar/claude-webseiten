@@ -316,6 +316,10 @@ for (const sprache of SPRACHEN) {
           'the classification',
         ).toBeVisible();
         await expect(wert.getByRole('link', { name: quelle.titel, exact: true })).toBeVisible();
+        // as text too: the value, a space, then the classification (not "20.000Behauptung …")
+        expect(((await wert.textContent()) ?? '').replace(/\s+/g, ' ').trim()).toBe(
+          `${e.wert} ${quelle.angaben[0]!.text} ${e.mehr} ${quelle.titel}.`,
+        );
         expect(teil.eigene, 'my measurements').not.toBeNull();
         expect(teil.eigene!.match(soll.herstellerWort), 'manufacturer in my measurements').toBeNull();
         expect(teil.eigene!).not.toContain(soll.herstellerWerte[0]);

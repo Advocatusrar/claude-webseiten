@@ -157,18 +157,22 @@ describe('rechner.json', () => {
     }
   });
 
-  it('gives the groups from 5 to 15 years the operator rule as rod length: from 200 mm, no upper limit, status "regel"', () => {
-    // Operator's decision of 13 December 2026: a rod of at least 20 cm overall length suits children from 5 years. The
-    // group's own status stays for the diameter (and the supervision label).
+  it('gives every group the operator rule as rod length: from 200 mm up to 15 years, from 75 mm from 16; status "regel"', () => {
+    // Operator's decisions of 13 December 2026: a rod of at least 20 cm overall length suits children from age 5; from
+    // age 16 at least 7.5 cm. No upper limit. The group's own status stays for the diameter (and the supervision label).
     const gruppen = DATEN.stablaenge_nach_alter.altersgruppen;
-    const regel = gruppen.filter((g) => g.laenge_status === 'regel');
-    expect(regel.map((g) => [g.von, g.bis])).toEqual(gruppen.filter((g) => g.bis <= 15).map((g) => [g.von, g.bis]));
-    expect(Math.min(...regel.map((g) => g.von))).toBe(5);
-    expect(Math.max(...regel.map((g) => g.bis))).toBe(15);
-    for (const g of regel) {
-      expect(g.laenge_mm, `${g.von} to ${g.bis}`).toEqual({ min: 200 });
-      expect(g.laenge_hinweis, `${g.von} to ${g.bis}`).toMatch(/mindestens 20 cm Gesamtlänge.*ab 5 Jahren/);
-    }
+    expect(gruppen.map((g) => g.laenge_status)).toEqual(gruppen.map(() => 'regel'));
+    expect(gruppen.map((g) => [g.von, g.bis, g.laenge_mm])).toEqual(
+      gruppen.map((g) => [g.von, g.bis, { min: g.bis <= 15 ? 200 : 75 }]),
+    );
+    expect(Math.min(...gruppen.map((g) => g.von))).toBe(5);
+    expect(gruppen.filter((g) => g.laenge_mm.min === 75).map((g) => g.von)).toEqual([16]);
+    for (const g of gruppen)
+      expect(g.laenge_hinweis, `${g.von} to ${g.bis}`).toMatch(
+        g.bis <= 15 ? /mindestens 20 cm Gesamtlänge.*ab 5 Jahren/ : /mindestens 7,5 cm Gesamtlänge/,
+      );
+    // the status of the diameter stays the group's own: today an assumption everywhere
+    expect(gruppen.map((g) => g.status)).toEqual(gruppen.map(() => 'annahme'));
   });
 
   it('only uses known status values', () => {

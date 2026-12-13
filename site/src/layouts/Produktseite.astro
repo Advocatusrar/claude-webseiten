@@ -150,7 +150,7 @@ const t = de
       mittel: (wert: string, platz: number, von: number) =>
         `Mittelwert der Plätze: ${wert}, damit Rang ${platz} von ${von}.`,
       mittelHinweis:
-        'Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlende Werte werden übergangen. Berechnet aus meinen Messwerten.',
+        'Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
       technik: 'Technische Daten',
       messungen: 'Meine Messungen im Überblick',
       messungenCaption: 'Meine Messungen am Set',
@@ -216,7 +216,7 @@ const t = de
       mittel: (wert: string, platz: number, von: number) =>
         `Average rank: ${wert}, which gives it rank ${platz} of ${von}.`,
       mittelHinweis:
-        'Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). Missing values are skipped. Calculated from my measurements.',
+        'Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
       technik: 'Technical data',
       messungen: 'My measurements at a glance',
       messungenCaption: 'My measurements of the set',
@@ -482,7 +482,7 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
               <div class="mess-reihe mess-text">
                 <dt>{a.merkmal}</dt>
                 <dd>
-                  {a.wert}
+                  {a.wert}{' '}
                   {a.einordnung && a.einordnungLink && (
                     <small class="mess-einordnung">
                       {a.einordnung.text} {t.mehrDazu} <a href={url(a.einordnungLink.pfad)}>{a.einordnungLink.titel}</a>

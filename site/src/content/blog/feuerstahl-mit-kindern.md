@@ -20,7 +20,7 @@ faq:
   - frage: "Ist die Altersangabe auf der Verpackung eine Empfehlung?"
     antwort: "Nein. Altersangaben auf Verpackungen sind Herstellerangaben. Ich habe sie nicht geprüft. Für die gemessenen Sets gilt meine Regel: Ein Set, dessen Stab mindestens 20 cm lang ist, ist für Kinder ab 5 Jahren geeignet, immer mit einem Erwachsenen direkt daneben."
   - frage: "Woher kommen die Werte im Rechner für die Stablänge nach Alter?"
-    antwort: "Die Stablänge folgt bis 15 Jahre meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren. Ab 16 Jahren ist sie eine Annahme. Die Spannen für den Durchmesser sind meine Annahmen, also Faustregeln. Normen oder Studien dazu habe ich nicht gefunden. Auch bei passender Stablänge gilt: nur mit einem Erwachsenen direkt daneben."
+    antwort: "Die Stablänge folgt meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren, ab 16 Jahren mindestens 7,5 cm. Die Spannen für den Durchmesser sind meine Annahmen, also Faustregeln. Normen oder Studien dazu habe ich nicht gefunden. Auch bei passender Stablänge gilt: nur mit einem Erwachsenen direkt daneben."
   - frage: "Welche Nummer wähle ich bei einer schweren Verbrennung?"
     antwort: "Den Notruf 112. Wie du bis zum Eintreffen der Hilfe handelst, lernst du in einem Erste-Hilfe-Kurs oder liest es vorab bei einer Hilfsorganisation nach."
   - frage: "Welche Sets sind für Kinder geeignet?"
@@ -104,7 +104,7 @@ Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für da
 
 Für Griffdicke, Stablänge oder Strikerform bei Kinderhänden habe ich keine Normen oder Studien gefunden. Was ich hier schreibe, sind deshalb meine Überlegungen, keine belegten Werte.
 
-Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) gibt für ein Alter die Stablänge aus: bis 15 Jahre nach meiner Regel (Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren), ab 16 Jahren als Annahme. Dazu kommt eine Spanne für den Durchmesser. Die Spannen für den Durchmesser sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Auch bei passender Länge entscheidet die Aufsicht.
+Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) gibt für ein Alter die Stablänge nach meiner Regel aus (für Kinder ab 5 Jahren Gesamtlänge mindestens 20 cm, ab 16 Jahren mindestens 7,5 cm). Dazu kommt eine Spanne für den Durchmesser. Die Spannen für den Durchmesser sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Auch bei passender Länge entscheidet die Aufsicht.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |

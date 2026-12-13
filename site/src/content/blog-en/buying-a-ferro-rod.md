@@ -218,7 +218,7 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 - Sparks fly in the direction of the strike. Keep your face out of their path.
 - Sparks can ignite dry leaves, grass and paper. Only practise where no unintended fire can start, and have water ready to put it out.
 - Find out beforehand whether and where you are allowed to light a fire outdoors. There is more on this in the article [Lighting a fire: rules and safety](../lighting-a-fire-rules-and-safety/).
-- Children strike sparks only with an adult right beside them. How to approach this is in the article [Ferro rods with children](../ferro-rods-with-children/). In the calculator for rod length by age, the rod length follows my rule up to age 15 (at least 20 cm overall, from age 5) and is an assumption from age 16; the ranges for the diameter are my assumptions. Neither replaces supervision.
+- Children strike sparks only with an adult right beside them. How to approach this is in the article [Ferro rods with children](../ferro-rods-with-children/). In the calculator for rod length by age, the rod length follows my rule (at least 20 cm overall from age 5, at least 7.5 cm from age 16); the ranges for the diameter are my assumptions. Neither replaces supervision.
 
 ## What I test myself
 

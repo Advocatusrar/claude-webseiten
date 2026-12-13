@@ -30,6 +30,8 @@ for (const g of gruppen) {
 // Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from age 5).
 const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
 const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
+// The rule covers every age group (then it names both lengths), or only the younger ones (then it names the age).
+const regelAlle = regelGruppen.length === gruppen.length;
 const groupText = (g: (typeof gruppen)[number]) =>
   g.bis >= r.max ? `From ${g.von} years` : `${g.von} to ${g.bis} years`;
 ---
@@ -42,10 +44,13 @@ const groupText = (g: (typeof gruppen)[number]) =>
   </p>
   {annahmen === 'alle' && regelGruppen.length > 0 && (
     <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong> The rod length up to age {regelBis} follows my rule: a rod at least 20 cm
-      long overall is suitable for children from age 5. All other values in this calculator are currently my assumptions
-      (placeholders). They are neither backed by sources nor checked against values from my own experience, and they are
-      not a recommendation. I will replace them with values from my own experience.
+      <strong>Provisional values:</strong>{' '}
+      {regelAlle
+        ? 'The rod length follows my rule: a rod at least 20 cm long overall is suitable for children from age 5, and from age 16 at least 7.5 cm is enough.'
+        : `The rod length up to age ${regelBis} follows my rule: a rod at least 20 cm long overall is suitable for children from age 5.`}{' '}
+      All other values in this calculator are currently my assumptions (placeholders). They are neither backed by
+      sources nor checked against values from my own experience, and they are not a recommendation. I will replace them
+      with values from my own experience.
     </p>
   )}
   {annahmen === 'alle' && regelGruppen.length === 0 && (

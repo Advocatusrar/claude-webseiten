@@ -23,7 +23,7 @@ faq:
   - frage: "Is the age label on the packaging a recommendation?"
     antwort: "No. Age labels on packaging are manufacturer specifications. I have not checked them. For the measured sets, my rule applies: a set whose rod is at least 20 cm long is suitable for children from age 5, always with an adult directly beside the child."
   - frage: "Where do the values in the calculator for rod length by age come from?"
-    antwort: "The rod length follows my rule up to age 15: at least 20 cm overall, suitable for children from age 5. From age 16 it is an assumption. The ranges for the diameter are my assumptions, that is, rules of thumb. I have not found any standards or studies on this. Even with a suitable rod length, the same applies: only with an adult directly beside the child."
+    antwort: "The rod length follows my rule: at least 20 cm overall, suitable for children from age 5, and from age 16 at least 7.5 cm. The ranges for the diameter are my assumptions, that is, rules of thumb. I have not found any standards or studies on this. Even with a suitable rod length, the same applies: only with an adult directly beside the child."
   - frage: "Which number do I call for a severe burn?"
     antwort: "The emergency number 112. How to act until help arrives is something you learn on a first aid course, or you can read up on it beforehand from a first aid organisation."
   - frage: "Which sets are suitable for children?"
@@ -106,7 +106,7 @@ If your child is left-handed, let them arrange their hands in whatever way feels
 
 I have not found any standards or studies on handle thickness, rod length or striker shape for children’s hands. What I write here is therefore my own reasoning, not values backed by evidence.
 
-The [calculator for rod length by age](../../calculators/#rechner-alter) gives the rod length for a given age: up to age 15 according to my rule (at least 20 cm overall, suitable for children from age 5), from age 16 as an assumption. It also gives a range for the diameter. The ranges for the diameter are my rules of thumb and are marked ‘Assumption’ there. I will replace them as soon as I have values from my own experience. Even with a suitable length, supervision decides.
+The [calculator for rod length by age](../../calculators/#rechner-alter) gives the rod length for a given age according to my rule (for children from age 5 at least 20 cm overall, from age 16 at least 7.5 cm). It also gives a range for the diameter. The ranges for the diameter are my rules of thumb and are marked ‘Assumption’ there. I will replace them as soon as I have values from my own experience. Even with a suitable length, supervision decides.
 
 | Feature | What to look for | Why |
 | --- | --- | --- |

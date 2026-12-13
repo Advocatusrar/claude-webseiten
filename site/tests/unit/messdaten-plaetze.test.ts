@@ -7,13 +7,15 @@
 //   means equal to 0.01 (no floating point residue splits a tie, 0.01 apart is no tie); zero is a value, a negative
 //   free cord length one too; `gleichauf` names the other sets with the same value in the order of the rows; the order
 //   of the rows does not change any place; an unknown id throws;
-// - mittlerePlatz(): the mean of the places over the values the set has (`werte`), the place of that mean among all
-//   sets with at least one value (lower mean is better, equal means share the place, also with different numbers of
-//   values: 5/2 = 10/4), `von` the number of sets with a mean; a set without any value has none (undefined) and does
-//   not count for the others; an unknown id throws;
+// - mittlerePlatz(): the mean of the five places (`werte` always 5); a value the set does not have counts as the last
+//   place, the number of sets in the comparison (operator decision of 13 December 2026), not as the place after the
+//   sets with a value and not skipped; every set has a mean, a set without any value too (last place five times), and
+//   counts for the others (`von` the number of sets); the place of the mean among all sets: lower is better, equal means
+//   share the place (competition ranking), also between sets with and without missing values; the return type has no
+//   undefined; an unknown id throws;
 // - both against the real product files: the Beast 8 set has places 1 of 13, 2 of 13, 2 of 12, 6 of 13 and 8 of 13 with
-//   the values and ties the product page shows, and mean 3.8, rank 2 of 13; every place of every set agrees with a
-//   brute force recount written here;
+//   the values and ties the product page shows, and mean 3.8, rank 2 of 13; the Silent Bushcraft set mean 3.6, rank 1
+//   of 13; every place of every set agrees with a brute force recount written here;
 // - kinderEignungGemessenerSets(): the measured sets (category set, with measurements) in four groups by their rating
 //   for children, "ja", "eingeschraenkt", "nein", "ungeprueft", always all four keys (an empty group an empty list),
 //   every measured set in exactly one group, no rod, striker or set without measurements in any; each group by name in
@@ -23,12 +25,13 @@
 //   rate the sets).
 // The page that shows them: tests/e2e/produktseite.spec.ts; the pages for parents that name the rated sets:
 // nach-dem-feuerkurs.test.ts.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   kinderEignungGemessenerSets,
   messdaten,
   mittlerePlatz,
   plaetzeJeMesswert,
+  type MittelPlatz,
   type SetZeile,
 } from '../../src/lib/messdaten';
 import { produkteAusDateien, type Produkt } from './produktquellen';
@@ -180,52 +183,65 @@ describe('mittlerePlatz()', () => {
     expect(mittlerePlatz(sets, 'x')).toEqual({ mittel: 3.8, werte: 5, platz: expect.any(Number), von: 9 });
   });
 
-  it('a set with fewer values is averaged over the values it has', () => {
+  it('a missing value counts as the last place, the number of sets, and is part of the mean of five', () => {
+    // four sets; the cord length only for a and c (its place "of 2"), the handle for none
     const sets = [
-      set('ohne-schnur', { nutzbar: 12, gesamt: 15, durchmesser: 8, griff: 3 }),
-      set('b', { nutzbar: 10, gesamt: 20, schnur: 40, durchmesser: 12, griff: 4 }),
+      set('a', { nutzbar: 9, gesamt: 9, schnur: 9, durchmesser: 9 }),
+      set('b', { nutzbar: 8, gesamt: 8, durchmesser: 8 }),
+      set('c', { nutzbar: 7, gesamt: 7, schnur: 1, durchmesser: 7 }),
+      set('d', { nutzbar: 6, gesamt: 6, schnur: undefined, durchmesser: 6 }),
     ];
-    // places 1, 2, 2, 2 over four values
-    expect(mittlerePlatz(sets, 'ohne-schnur')).toMatchObject({ mittel: 7 / 4, werte: 4 });
-    // places 2, 1, 1, 1, 1 over five
-    expect(mittlerePlatz(sets, 'b')).toMatchObject({ mittel: 6 / 5, werte: 5 });
+    expect(kurz(sets, 'b')).toEqual({ nutzbar: '2/4', gesamt: '2/4', durchmesser: '2/4' });
+    expect(kurz(sets, 'c')).toEqual({ nutzbar: '3/4', gesamt: '3/4', schnur: '2/2', durchmesser: '3/4' });
+    // a: 1, 1, 1, 1 and the handle 4; b: 2, 2, cord 4 (not 3, the place after the two with a value), 2, handle 4
+    expect(mittlerePlatz(sets, 'a')).toEqual({ mittel: 8 / 5, werte: 5, platz: 1, von: 4 });
+    expect(mittlerePlatz(sets, 'b')).toEqual({ mittel: 14 / 5, werte: 5, platz: 2, von: 4 });
+    expect(mittlerePlatz(sets, 'c')).toEqual({ mittel: 15 / 5, werte: 5, platz: 3, von: 4 });
+    expect(mittlerePlatz(sets, 'd')).toEqual({ mittel: 20 / 5, werte: 5, platz: 4, von: 4 });
+    // skipping the missing values would give b 2.0 (6/3), the place after the sets with a value 2.0 too (2, 2, 3, 2, 1)
   });
 
-  it('ranks the means, lower is better; equal means share the place (competition ranking), also 5/2 against 10/4', () => {
-    // places chosen through the values: a mean 1 (two values), c 7/4, d 10/4 (four values each), b 7/2 (two values)
+  it('ranks the means, lower is better; equal means share the place (competition ranking), also with missing values', () => {
+    // the last place is 4: a misses three values, d one; both 14/5
     const sets = [
       set('a', { nutzbar: 9, gesamt: 9 }),
-      set('b', { nutzbar: 7, gesamt: 5, schnur: undefined }),
+      set('b', { nutzbar: 7, gesamt: 5 }),
       set('c', { nutzbar: 8, gesamt: 6, schnur: 3, durchmesser: 1 }),
       set('d', { nutzbar: 6, gesamt: 7, schnur: 2, durchmesser: 0 }),
     ];
-    // places: a 1,1 | b 3,4 | c 2,3,1,1 | d 4,2,2,2
+    // places: a 1, 1, 4, 4, 4 | b 3, 4, 4, 4, 4 | c 2, 3, 1, 1, 4 | d 4, 2, 2, 2, 4
     expect(kurz(sets, 'b')).toEqual({ nutzbar: '3/4', gesamt: '4/4' });
     expect(kurz(sets, 'c')).toEqual({ nutzbar: '2/4', gesamt: '3/4', schnur: '1/2', durchmesser: '1/2' });
-    expect(mittlerePlatz(sets, 'a')).toEqual({ mittel: 1, werte: 2, platz: 1, von: 4 });
-    expect(mittlerePlatz(sets, 'b')).toEqual({ mittel: 3.5, werte: 2, platz: 4, von: 4 });
-    expect(mittlerePlatz(sets, 'c')).toEqual({ mittel: 7 / 4, werte: 4, platz: 2, von: 4 });
-    expect(mittlerePlatz(sets, 'd')).toEqual({ mittel: 10 / 4, werte: 4, platz: 3, von: 4 });
-    // a tie of 5/2 (two values) and 10/4 (four values): one place for both, the next one skipped
+    expect(mittlerePlatz(sets, 'c')).toEqual({ mittel: 11 / 5, werte: 5, platz: 1, von: 4 });
+    expect(mittlerePlatz(sets, 'a')).toEqual({ mittel: 14 / 5, werte: 5, platz: 2, von: 4 });
+    expect(mittlerePlatz(sets, 'd')).toEqual({ mittel: 14 / 5, werte: 5, platz: 2, von: 4 });
+    expect(mittlerePlatz(sets, 'b')).toEqual({ mittel: 19 / 5, werte: 5, platz: 4, von: 4 });
+    // a tie of a set with two missing values and one without the handle only: 17/5 each, the place after them skipped
     const gleich = [
       set('zwei', { nutzbar: 8, gesamt: 7 }),
       set('vier', { nutzbar: 7, gesamt: 8, schnur: 8, durchmesser: 7 }),
       set('eins', { nutzbar: 9, gesamt: 9, schnur: 9, durchmesser: 9 }),
       set('schluss', { nutzbar: 0, gesamt: 0, schnur: 0, durchmesser: 8 }),
     ];
-    expect(kurz(gleich, 'zwei')).toEqual({ nutzbar: '2/4', gesamt: '3/4' });
+    // places: zwei 2, 3, 4, 4, 4 | vier 3, 2, 2, 3, 4 | eins 1, 1, 1, 1, 4 | schluss 4, 4, 3, 2, 4
     expect(kurz(gleich, 'vier')).toEqual({ nutzbar: '3/4', gesamt: '2/4', schnur: '2/3', durchmesser: '3/3' });
-    expect(mittlerePlatz(gleich, 'zwei')).toEqual({ mittel: 2.5, werte: 2, platz: 2, von: 4 });
-    expect(mittlerePlatz(gleich, 'vier')).toEqual({ mittel: 2.5, werte: 4, platz: 2, von: 4 });
-    expect(mittlerePlatz(gleich, 'eins')).toMatchObject({ mittel: 1, platz: 1 });
-    expect(mittlerePlatz(gleich, 'schluss')).toMatchObject({ mittel: 13 / 4, platz: 4 });
+    expect(mittlerePlatz(gleich, 'eins')).toEqual({ mittel: 8 / 5, werte: 5, platz: 1, von: 4 });
+    expect(mittlerePlatz(gleich, 'vier')).toEqual({ mittel: 14 / 5, werte: 5, platz: 2, von: 4 });
+    expect(mittlerePlatz(gleich, 'zwei')).toEqual({ mittel: 17 / 5, werte: 5, platz: 3, von: 4 });
+    expect(mittlerePlatz(gleich, 'schluss')).toEqual({ mittel: 17 / 5, werte: 5, platz: 3, von: 4 });
   });
 
-  it('a set without any value has no mean and does not count for the others; an unknown id throws', () => {
+  it('a set without any value has the last place five times and its mean, and counts for the others; an unknown id throws', () => {
     const sets = [set('a', { nutzbar: 3 }), set('leer', {}), set('b', { nutzbar: 2 })];
-    expect(mittlerePlatz(sets, 'leer')).toBeUndefined();
-    expect(mittlerePlatz(sets, 'b')).toEqual({ mittel: 2, werte: 1, platz: 2, von: 2 });
+    // the last place is 3: a 1 + 4 × 3, b 2 + 4 × 3, leer 5 × 3
+    expect(mittlerePlatz(sets, 'a')).toEqual({ mittel: 13 / 5, werte: 5, platz: 1, von: 3 });
+    expect(mittlerePlatz(sets, 'b')).toEqual({ mittel: 14 / 5, werte: 5, platz: 2, von: 3 });
+    expect(mittlerePlatz(sets, 'leer')).toEqual({ mittel: 3, werte: 5, platz: 3, von: 3 });
+    // one set alone: last place 1 everywhere
+    expect(mittlerePlatz([set('allein', {})], 'allein')).toEqual({ mittel: 1, werte: 5, platz: 1, von: 1 });
     expect(() => mittlerePlatz(sets, 'c')).toThrow(/Set c is not one of the measured sets/);
+    // every set has a mean: the type says so too
+    expectTypeOf(mittlerePlatz).returns.toEqualTypeOf<MittelPlatz>();
   });
 });
 
@@ -233,6 +249,19 @@ describe('mittlerePlatz()', () => {
 
 describe('places and mean with the real product files', () => {
   const BEAST = 'set-forest-fundamentals-beast-8-zoll';
+
+  it('the Silent Bushcraft set: mean 3.6, rank 1 of 13, one missing value counted as the last place', () => {
+    const { sets } = messdaten(produkteAusDateien(), 'de');
+    const silent = 'set-silent-bushcraft-xxxl-sharpal-129n';
+    // no free cord length (no cord): that value is the last place, 13
+    expect(plaetzeJeMesswert(sets, silent).map((z) => z.messwert)).toEqual([
+      'nutzbar',
+      'gesamt',
+      'durchmesser',
+      'griff',
+    ]);
+    expect(mittlerePlatz(sets, silent)).toEqual({ mittel: 3.6, werte: 5, platz: 1, von: 13 });
+  });
 
   it('the Beast 8 set: the values, places and ties its product page shows; mean 3.8, rank 2 of 13', () => {
     const { sets } = messdaten(produkteAusDateien(), 'de');
@@ -253,7 +282,7 @@ describe('places and mean with the real product files', () => {
       expect.any(Array),
     ]);
     expect(zeilen[4].gleichauf).toHaveLength(4);
-    const mittel = mittlerePlatz(sets, BEAST)!;
+    const mittel = mittlerePlatz(sets, BEAST);
     expect(mittel).toEqual({ mittel: 3.8, werte: 5, platz: 2, von: 13 });
     expect(
       new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(mittel.mittel),
@@ -289,16 +318,25 @@ describe('places and mean with the real product files', () => {
           })),
           `${sprache} ${s.id}`,
         ).toEqual(erwartet);
-        if (erwartet.length > 0) mittelwerte.set(s.id, erwartet.reduce((a, z) => a + z.platz, 0) / erwartet.length);
+        // a missing value as the last place, the number of sets
+        const summe = Object.keys(werte).reduce(
+          (a, messwert) => a + (erwartet.find((z) => z.messwert === messwert)?.platz ?? sets.length),
+          0,
+        );
+        mittelwerte.set(s.id, summe / 5);
       }
+      expect(
+        sets.filter((s) => plaetzeJeMesswert(sets, s.id).length < 5).length,
+        `${sprache}: sets with a missing value (control)`,
+      ).toBeGreaterThan(0);
       for (const s of sets) {
         const eigener = mittelwerte.get(s.id)!;
         const besser = [...mittelwerte.values()].filter((m) => m < eigener - 1e-9).length;
         expect(mittlerePlatz(sets, s.id), `${sprache} ${s.id}: mean`).toEqual({
           mittel: expect.closeTo(eigener, 9),
-          werte: expect.any(Number),
+          werte: 5,
           platz: besser + 1,
-          von: mittelwerte.size,
+          von: sets.length,
         });
       }
     }

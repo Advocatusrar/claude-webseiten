@@ -198,33 +198,33 @@ export function plaetzeJeMesswert(sets: readonly SetZeile[], id: string): PlatzZ
 
 /** The mean of the places of one set and the place that mean takes among all sets. */
 export interface MittelPlatz {
-  /** Mean of the places over the values the set has (unrounded; show one decimal). */
+  /** Mean of the five places, a missing value counting as the last place (unrounded; show one decimal). */
   mittel: number;
-  /** Number of values the mean is taken over (at most five). */
+  /** Number of values the mean is taken over (always five). */
   werte: number;
   /** Place by standard competition ranking of the means: the lower mean takes the better place, equal means share it. */
   platz: number;
-  /** Number of sets that have a mean (every set with at least one value). */
+  /** Number of sets that have a mean (every set). */
   von: number;
 }
 
 /**
  * The mean of the per-value places (`plaetzeJeMesswert`: five values, larger is better for all, all count equally) of a
- * set, averaged over the values the set has, and the place of that mean among all sets (lower mean is better, equal means
- * share the place: 1, 2, 2, 4). Computed from the data at build time, never entered by hand. It is a calculated value and
- * no assessment: the operator's own rating of a set stands apart from it. A set without any value has no mean (undefined);
- * throws if `id` is not one of `sets`.
+ * set, and the place of that mean among all sets (lower mean is better, equal means share the place: 1, 2, 2, 4).
+ * A value the set does not have counts as the last place, that is the number of sets in the comparison, and is part of
+ * the mean (operator decision of 13 December 2026); the table of the places per value shows no line for it. Computed from
+ * the data at build time, never entered by hand. It is a calculated value and no assessment: the operator's own rating of
+ * a set stands apart from it. Throws if `id` is not one of `sets`.
  */
-export function mittlerePlatz(sets: readonly SetZeile[], id: string): MittelPlatz | undefined {
+export function mittlerePlatz(sets: readonly SetZeile[], id: string): MittelPlatz {
   if (!sets.some((s) => s.id === id)) throw new Error(`Set ${id} is not one of the measured sets`);
   const jeMesswert = PLATZ_MESSWERTE.map((m) => platzJeSet(sets, m));
   // Means as a fraction of whole numbers (sum / count), compared by cross-multiplying: no floating point error splits a tie.
   const brueche = sets.flatMap((s) => {
-    const plaetze = jeMesswert.flatMap((j) => j.get(s.id)?.platz ?? []);
-    return plaetze.length === 0 ? [] : [{ id: s.id, summe: plaetze.reduce((a, b) => a + b, 0), n: plaetze.length }];
+    const plaetze = jeMesswert.map((j) => j.get(s.id)?.platz ?? sets.length);
+    return [{ id: s.id, summe: plaetze.reduce((a, b) => a + b, 0), n: plaetze.length }];
   });
-  const eigener = brueche.find((b) => b.id === id);
-  if (!eigener) return undefined;
+  const eigener = brueche.find((b) => b.id === id)!;
   const besser = brueche.filter((b) => b.summe * eigener.n < eigener.summe * b.n).length;
   return { mittel: eigener.summe / eigener.n, werte: eigener.n, platz: besser + 1, von: brueche.length };
 }

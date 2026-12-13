@@ -8,7 +8,9 @@
 // sets (and restores afterwards), so every box variant is checked whatever the operator enters: every group an
 // assumption ("Alle Werte …"), every group an assumption but the rod length of some groups the operator's rule ("Die
 // Stablänge bis … Jahre folgt meiner Regel … Alle anderen Werte …", operator's decision of 13 December 2026, the age
-// of the oldest rule group), and only some groups assumptions ("Einige Altersgruppen …", with or without the rule).
+// of the oldest rule group), every group an assumption and the rod length of every group the rule (the real data since
+// 13 December 2026: "Die Stablänge folgt meiner Regel: … ab 5 Jahren …, ab 16 Jahren genügen mindestens 7,5 cm. Alle
+// anderen Werte …"), and only some groups assumptions ("Einige Altersgruppen …", with or without the rule).
 // The small print under the result says that the length follows the rule when a group has it ("Die Länge folgt meiner
 // Regel, …" / "The length follows my rule; …"), otherwise that the ranges are provisional. The groups keep their other
 // fields, including a "verweis" group if the data file has one.
@@ -24,7 +26,10 @@ const GRUPPEN = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersg
 const ECHTE_STATUS = GRUPPEN.map((g) => g.status);
 const ECHTE_REGEL = GRUPPEN.map((g) => g.laenge_status);
 
-/** The groups that get the rule in the cases with the rule: the first two (so the box names the end of the second). */
+/**
+ * The groups that get the rule in the cases with the rule: the first two (so the box names the end of the second), or
+ * every group (`alle`, the real data since 13 December 2026: the box then names both lengths).
+ */
 const REGEL_GRUPPEN = [0, 1];
 
 /**
@@ -36,7 +41,7 @@ const FAELLE: Record<
   string,
   {
     status: (i: number) => Status;
-    regel: boolean;
+    regel: boolean | 'alle';
     wort: Record<'de' | 'en', string>;
     auch?: Record<'de' | 'en', string>;
   }
@@ -48,6 +53,15 @@ const FAELLE: Record<
     wort: {
       de: `Die Stablänge bis ${GRUPPEN[1].bis} Jahre folgt meiner Regel: Ein Stab mit mindestens 20 cm Gesamtlänge ist für Kinder ab 5 Jahren geeignet.`,
       en: `The rod length up to age ${GRUPPEN[1].bis} follows my rule: a rod at least 20 cm long overall is suitable for children from age 5.`,
+    },
+    auch: { de: 'Alle anderen Werte dieses Rechners', en: 'All other values in this calculator' },
+  },
+  'alle, Länge nach Regel für jede Gruppe': {
+    status: () => 'annahme',
+    regel: 'alle',
+    wort: {
+      de: 'Die Stablänge folgt meiner Regel: Ein Stab mit mindestens 20 cm Gesamtlänge ist für Kinder ab 5 Jahren geeignet, ab 16 Jahren genügen mindestens 7,5 cm.',
+      en: 'The rod length follows my rule: a rod at least 20 cm long overall is suitable for children from age 5, and from age 16 at least 7.5 cm is enough.',
     },
     auch: { de: 'Alle anderen Werte dieses Rechners', en: 'All other values in this calculator' },
   },
@@ -122,7 +136,7 @@ describe('age calculator while age groups are assumptions, German and English', 
     it(`${fall}: the box "Vorläufige Werte" never mentions supervision; the caption is "Neue Richtwerte …"`, async () => {
       GRUPPEN.forEach((g, i) => {
         g.status = status(i);
-        g.laenge_status = regel && REGEL_GRUPPEN.includes(i) ? 'regel' : undefined;
+        g.laenge_status = regel === 'alle' || (regel && REGEL_GRUPPEN.includes(i)) ? 'regel' : undefined;
       });
       for (const sprache of ['de', 'en'] as const) {
         const { boxen, caption, klein } = await rendern(sprache);

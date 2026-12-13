@@ -51,7 +51,7 @@ const ungeprueftSets = eignung.ungeprueft.length;
 // The sentences that depend on that data. Built here, so that the spaces between them are certain.
 const rechnerSatz = [
   laengeRegel
-    ? `Der Rechner darunter zeigt für ein Alter die Stablänge nach meiner Regel${regelNurTeil ? ` bis ${regelBis} Jahre` : ''} (Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren${regelNurTeil ? `; ab ${regelBis + 1} Jahren ist die Länge eine Annahme` : ''}) und eine Spanne für den Durchmesser.`
+    ? `Der Rechner darunter zeigt für ein Alter die Stablänge nach meiner Regel${regelNurTeil ? ` bis ${regelBis} Jahre` : ''} (${regelNurTeil ? 'Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren' : 'für Kinder ab 5 Jahren Gesamtlänge mindestens 20 cm, ab 16 Jahren mindestens 7,5 cm'}${regelNurTeil ? `; ab ${regelBis + 1} Jahren ist die Länge eine Annahme` : ''}) und eine Spanne für den Durchmesser.`
     : 'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser.',
   annahmen === 'alle' &&
     `${laengeRegel ? 'Die Spannen für den Durchmesser' : 'Diese Spannen'} sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.`,
