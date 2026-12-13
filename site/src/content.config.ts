@@ -290,4 +290,57 @@ const produkte = defineCollection({
     }),
 });
 
-export const collections = { blog, 'blog-en': blogEn, produkte };
+// Product pages of single sets (src/layouts/Produktseite.astro, /vergleichstest/<id>/ and /en/comparison/<id>/): the
+// operator's texts for a set (marked "TEXT VOM BETREIBER" in the front matter, so the "I" statements are his own) and
+// what has to live outside the product files, because tools/messdaten-import.py rewrites them from the Excel file
+// (the manufacturer's free-text claims with their source and retrieval date, the operator's rating). A set has a product
+// page exactly when it has an entry here. Every number of the page that can be computed (places per value, the mean of
+// the places, the measurements) comes from the product files at build time and is not entered here; `einschaetzung` is
+// the operator's own judgement and stays his. The body of the file is the text under "Eigenschaften und Einschränkungen".
+const produkttextFelder = {
+  // The set (kategorie set) this page is about.
+  produkt: reference('produkte'),
+  // Short name for the trail of breadcrumbs and the structured data.
+  name: z.string().trim().min(1),
+  // The H1 of the page; `title` is the <title> (the site name is added), `description` the meta description.
+  h1: z.string().trim().min(1),
+  title: z.string().max(70),
+  description: z.string().min(50).max(160),
+  // Date the facts of the page were last checked ("Stand" in the footer).
+  stand: z.coerce.date(),
+  // The page stays out of search engines until the operator releases it: remove the line (or set false) in BOTH files.
+  noindex: z.boolean().default(true),
+  // The operator's own overall assessment ("Meine Gesamteinschätzung: Platz 3 von 13 gemessenen Sets"). `von` is the
+  // number of measured sets at the time of the assessment; the build stops when it differs from the number of
+  // measured sets now, so a new set cannot silently make the assessment wrong.
+  einschaetzung: z.object({ platz: z.number().int().positive(), von: z.number().int().positive() }),
+  einstieg: z.string().trim().min(1),
+  fazit: z.string().trim().min(1),
+  // How the operator got the sample: the only value so far; the page says "Testmuster: selbst gekauft".
+  testmuster: z.enum(['selbst-gekauft']),
+  // What the photo shows (the file is imported by the page itself).
+  bild_alt: z.string().trim().min(10).max(250),
+  // Alternatives of the operator: another set of the comparison and what he says about it.
+  alternativen: z.array(z.object({ produkt: reference('produkte'), hinweis: z.string().trim().min(1) })).default([]),
+  // Further reading: ids of the GERMAN articles (the English page uses their translations).
+  weiterfuehrend: z.array(z.string().trim().min(1)).default([]),
+  // Claims of the manufacturer that have no field in the product files, with the page they come from and the date.
+  hersteller: z.object({
+    quelle: quelle,
+    angaben: z.array(z.object({ merkmal: z.string().trim().min(1), wert: z.string().trim().min(1) })).min(1),
+  }),
+};
+
+const produkttexte = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/produkttexte' }),
+  schema: z.object(produkttextFelder),
+});
+
+// The English translation of a product text: a file of its own (the address /en/comparison/<id>/ may differ from the
+// German one), `original` names the German entry. Same fields, English texts; numbers, dates, sources and ids stay.
+const produkttexteEn = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/produkttexte-en' }),
+  schema: z.object({ ...produkttextFelder, original: z.string().trim().min(1) }),
+});
+
+export const collections = { blog, 'blog-en': blogEn, produkte, produkttexte, 'produkttexte-en': produkttexteEn };

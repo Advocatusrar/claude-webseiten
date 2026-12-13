@@ -1,0 +1,14 @@
+---
+// Product page of the set Forest Fundamentals Beast 8 Zoll (English translation). Everything is in
+// src/layouts/Produktseite.astro; this file names the English product text (src/content/produkttexte-en) and the photo
+// (docs/bildnachweise.md). The address is the id of the text. German counterpart:
+// src/pages/vergleichstest/forest-fundamentals-beast-8-zoll.astro.
+import { getEntry } from 'astro:content';
+import Produktseite from '../../../layouts/Produktseite.astro';
+import bild from '../../../assets/bilder/beast-8-set.jpg';
+
+const text = await getEntry('produkttexte-en', 'forest-fundamentals-beast-8');
+if (!text) throw new Error('Product text "forest-fundamentals-beast-8" not found (src/content/produkttexte-en)');
+---
+
+<Produktseite sprache="en" text={text} bild={bild} />

@@ -5,7 +5,7 @@ Pexels-Lizenz verlangt keine Namensnennung. Diese Liste hält fest, woher jedes 
 wo es eingebaut ist. Jedes neue Bild kommt hier dazu (Skill `neuer-blogartikel`, Abschnitt
 Titelbild).
 
-Stand: 6. Dezember 2026
+Stand: 13. Dezember 2026
 
 ## Fotos
 
@@ -26,6 +26,7 @@ Tabelle: Fotos auf der Website
 | `bilder/kaminfeuer.jpg` (IMG_1072)        | Holzscheite brennen auf einem Bett aus Asche                                                                      | Pexels, Pexels-Lizenz; Einzellinks liegen nicht vor | Zielgruppenseite Selbstversorger (`/blog/zielgruppe/selbstversorger/`)                                                                                                                                                       |
 | `bilder/modelle-uebersicht.jpg`           | Gut zwanzig Feuerstähle und Striker nebeneinander auf einem verwitterten Holzbrett, darunter Brennholz und Laub   | eigenes Foto, Andreas Bauer, Dezember 2026          | Startseite (`/`) und `/en/`, jeweils direkt unter dem Hinweis „Sicherheit zuerst“ („Safety first“); Seite Vergleichstest (`/vergleichstest/`) und `/en/comparison/`, oben im Abschnitt „Produkte im Vergleich“ („Products compared“)    |
 | `bilder/striker-favoriten.jpg`            | Drei Striker auf einer Baumscheibe (The Bear Essentials, wildo, schwarzer Griff mit orangefarbener Kappe daneben) | eigenes Foto, Andreas Bauer, Dezember 2026          | Artikel `striker-worauf-achten`, nach der Einleitung, mit der Bildunterschrift „Drei meiner Striker: Wildo, Sharpal 129N und der Tungsten Striker von The Bear Essentials“; englische Fassung im Artikel `buying-a-striker` (Bildunterschrift „Three of my strikers: Wildo, Sharpal 129N and the Tungsten Striker from The Bear Essentials“)                                                       |
+| `bilder/beast-8-set.jpg` | Forest Fundamentals Beast 8 mit Original-Striker und schwarzem Paracord auf einer Baumscheibe im Wald | eigenes Foto, Andreas Bauer, Dezember 2026 („Funken & Stahl“) | Produktseite des Sets (`/vergleichstest/forest-fundamentals-beast-8-zoll/` und `/en/comparison/forest-fundamentals-beast-8/`), unter Titel und Gesamteinschätzung, dazu deren Vorschaubild (`og:image`); nur dort |
 
 Zuschnitte (Ausschnitt aus dem Original in Pixeln, links/oben/Breite/Höhe, dann Zielgröße):
 
@@ -38,6 +39,7 @@ Zuschnitte (Ausschnitt aus dem Original in Pixeln, links/oben/Breite/Höhe, dann
 - `holz-tipi-rauch.jpg`: 0/200/1632/2040 aus 1632 × 2464, 4:5, 1000 × 1250
 - `modelle-uebersicht.jpg`: 0/590/2016/864 aus 2016 × 1512 (nach Drehung um 180° laut EXIF-Ausrichtung), 7:3, 2000 × 857
 - `striker-favoriten.jpg`: ganzes Bild aus 2016 × 1512 (nach Drehung um 180° laut EXIF-Ausrichtung), 4:3, 2000 × 1500
+- `beast-8-set.jpg`: ganzes Bild aus 2000 × 1500 (Foto des Betreibers, ohne EXIF), 4:3, 2000 × 1500, als JPEG (Qualität 80) neu gespeichert, ohne Farbprofil (das Original trug nur das Standardprofil sRGB)
 
 Auf schmalen Bildschirmen zeigen die Zielgruppenseiten ihr Hochformat-Foto im Format 4:3
 (`object-fit: cover`), beim Foto mit dem Feuer aus Ästen den unteren Teil. Je nach Zuschnitt sind das

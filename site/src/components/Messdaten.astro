@@ -17,8 +17,10 @@ import { pfade, pfadeEn, url } from '../lib/url';
 interface Props {
   produkte: CollectionEntry<'produkte'>[];
   sprache: Sprache;
+  /** Path (without base) of the product page of each set that has one, by product id (src/lib/produktseiten.ts). */
+  produktseiten?: Record<string, string>;
 }
-const { produkte, sprache } = Astro.props;
+const { produkte, sprache, produktseiten = {} } = Astro.props;
 const de = sprache === 'de';
 const { staebe, striker, sets } = messdaten(produkte, sprache);
 
@@ -421,7 +423,7 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
                     <th scope="row" id={`${id}-name`}>
                       {ersterStab.get(stab.id) === id && <span id={stab.id} />}
                       {ersterStriker.get(strk.id) === id && <span id={strk.id} />}
-                      {name}
+                      {produktseiten[id] ? <a href={url(produktseiten[id])}>{name}</a> : name}
                     </th>
                     <td
                       class="zahl"

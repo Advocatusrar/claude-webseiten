@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 11.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 13.12.2026.
 
 ## Schreibweise
 
@@ -404,6 +404,40 @@ veröffentlicht ist; die Übersetzung bekommt genau diesen Slug.
 | `feuerstahl-stablaenge`              | `ferro-rod-length`                 | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-striker`                                            |
 | `verbindung-shockcord-worauf-achten` | `buying-a-tether`                  | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`                      |
 | `feuer-machen-regeln-sicherheit`     | `lighting-a-fire-rules-and-safety` | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `ferro-rods-with-children`              |
+
+## Produktseiten und ihre englischen Adressen
+
+Produktseite eines Sets im Vergleichstest (`site/src/layouts/Produktseite.astro`, Texte in `site/src/content/produkttexte/`
+und `produkttexte-en/`). Die Adresse folgt der Kennung des Produkttextes: deutsch `/vergleichstest/<kennung>/`, englisch
+`/en/comparison/<kennung-en>/`. Die englische Kennung darf abweichen; der englische Text nennt den deutschen im Feld `original`.
+Die Seiten sind `noindex`, bis der Betreiber sie freigibt.
+
+| Kennung deutsch                    | Kennung englisch                | Hinweis                                    |
+| ---------------------------------- | ------------------------------- | ------------------------------------------ |
+| `forest-fundamentals-beast-8-zoll` | `forest-fundamentals-beast-8`   | Set „Forest Fundamentals Beast 8 Zoll“     |
+
+Tabelle: Begriffe der Produktseite
+
+| Deutsch                                              | Englisch                                  | Hinweis                                                                                                                  |
+| ---------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Produktseite                                         | product page                              | Seite zu einem einzelnen Set                                                                                             |
+| Meine Gesamteinschätzung: Platz 3 von 13 gemessenen Sets | My overall assessment: 3rd place out of 13 measured sets | Eigenes Urteil des Betreibers, nicht berechnet. Englisch mit Ordnungszahl („2nd“, „3rd“)                    |
+| Plätze je Messwert                                   | Ranks by measurement                      | Berechnet. „Platz“ (berechnet): „rank“; „Platz“ in der Gesamteinschätzung des Betreibers: „place“                       |
+| Platz x von n                                        | rank x of n                               | „1 von 13“: „1 of 13“ in der Tabelle                                                                                     |
+| gleichauf mit                                        | tied with                                 | Spaltenkopf „Gleichauf mit“: „Tied with“; „4 weiteren Sets“: „4 other sets“; ohne gleichen Wert „keine“: „none“         |
+| Mittelwert der Plätze                                | average rank                              | „Mittelwert der Plätze: 3,8, damit Rang 2 von 13“: „Average rank: 3.8, which gives it rank 2 of 13“. Berechnet, keine Einschätzung |
+| Eigenschaften und Einschränkungen                    | Features and limitations                  | Überschrift                                                                                                              |
+| Alternativen                                         | Alternatives                              | Überschrift                                                                                                              |
+| Mein Fazit                                           | My conclusion                             | Überschrift                                                                                                              |
+| Testmuster                                           | test sample                               | „Testmuster: selbst gekauft“: „Test sample: bought myself“                                                               |
+| Technische Daten                                     | Technical data                            | Überschrift                                                                                                              |
+| Weiterführende Artikel                               | Further reading                           | Wie „Weiterlesen“ im Artikel                                                                                             |
+| Anschläge (laut Hersteller)                          | strikes                                   | Spaltenzeile „Anschläge“: „Strikes“; siehe „Anschlagzahl“ oben                                                           |
+| als kinderfreundlich eingestuft                      | classed as child-friendly                 | Einstufung des Betreibers (`kinderfreundlich: ja`); Satz auf „Nach dem Feuerkurs“ und im Artikel zu Kindern             |
+| Rechtshänder                                         | right-handers                             | Gegenstück zu „left-handers“                                                                                             |
+| Sechskantschlüssel                                   | hex wrench                                |                                                                                                                          |
+| Baumscheibe                                          | tree slice                                | Im Alt-Text des Fotos                                                                                                    |
+| Breite (W) des Stabs (Herstellerangabe)              | width (W) of the rod                      | Der Hersteller nennt den Durchmesser des runden Stabs als Breite                                                         |
 
 ## Recht und Datenschutz
 
