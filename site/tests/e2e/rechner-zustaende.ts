@@ -90,23 +90,38 @@ export async function laengsteTexte(page: Page, seite: Seite = DEUTSCH): Promise
   await expect(markierung).toHaveText(seite.auswahl);
 }
 
+/**
+ * A unit element with the nodes it held before langeEinheit. The page enforces Trusted Types (require-trusted-types-for
+ * in the policy of docker/nginx.conf), so a string assigned to innerHTML throws: the units are put back as nodes.
+ */
+type MitEinheitVorher = Element & { einheitVorher?: Node[] };
+
 /** Puts LANGE_EINHEIT on every slider; returns the units as they were (their HTML), for einheitenZurueck. */
 export async function langeEinheit(page: Page): Promise<string[]> {
   const einheiten = page.locator('[data-rechner] .regler .einheit');
   await expect(einheiten).toHaveCount(await page.locator('[data-rechner] input[type="range"]').count());
   const vorher = await einheiten.evaluateAll((alle, text) => {
     const html = alle.map((e) => e.innerHTML);
-    alle.forEach((e) => (e.textContent = text));
+    for (const e of alle as MitEinheitVorher[]) {
+      e.einheitVorher = [...e.childNodes];
+      e.textContent = text;
+    }
     return html;
   }, LANGE_EINHEIT);
   for (const einheit of await einheiten.all()) await expect(einheit).toHaveText(LANGE_EINHEIT);
   return vorher;
 }
 
-/** The units as they were before langeEinheit. */
+/** The units as they were before langeEinheit: its nodes back in place, checked against the HTML it returned. */
 export async function einheitenZurueck(page: Page, vorher: string[]): Promise<void> {
   const einheiten = page.locator('[data-rechner] .regler .einheit');
-  await einheiten.evaluateAll((alle, html) => alle.forEach((e, i) => (e.innerHTML = html[i])), vorher);
+  await einheiten.evaluateAll((alle) => {
+    for (const e of alle as MitEinheitVorher[]) {
+      if (!e.einheitVorher) throw new Error(`unit ${e.id} was not replaced by langeEinheit on this page`);
+      e.replaceChildren(...e.einheitVorher);
+      delete e.einheitVorher;
+    }
+  });
   expect(await einheiten.evaluateAll((alle) => alle.map((e) => e.innerHTML)), 'units as loaded').toEqual(vorher);
 }
 
