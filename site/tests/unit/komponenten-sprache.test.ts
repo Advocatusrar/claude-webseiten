@@ -271,14 +271,19 @@ describe('Verweis: link or "(coming soon)"', () => {
       { class: 'knopf', href: url('en/privacy/') },
     ]);
     expect(tags(await verweis('', { seite: 'rechner', class: 'knopf' }, 'Zu den Rechnern'), 'a')).toEqual([
-      { class: 'knopf', href: url('vergleichstest/#rechner') },
+      { class: 'knopf', href: url('rechner/') },
+    ]);
+    expect(tags(await verweis('en/', { seite: 'rechner', class: 'knopf' }), 'a')).toEqual([
+      { class: 'knopf', href: url('en/calculators/') },
     ]);
   });
 
   it('becomes a link as soon as the target gets its English path in SEITEN', async () => {
-    SEITEN.rechner.en = 'en/comparison/#calculators';
+    delete SEITEN.rechner.en;
+    expect(await verweis('en/', { seite: 'rechner', class: 'knopf' })).toContain('coming soon');
+    SEITEN.rechner.en = 'en/calculators/';
     const html = await verweis('en/', { seite: 'rechner', class: 'knopf' });
-    expect(tags(html, 'a')).toEqual([{ class: 'knopf', href: url('en/comparison/#calculators') }]);
+    expect(tags(html, 'a')).toEqual([{ class: 'knopf', href: url('en/calculators/') }]);
     expect(html).not.toContain('coming soon');
   });
 });

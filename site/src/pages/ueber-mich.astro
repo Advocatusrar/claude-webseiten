@@ -1,7 +1,9 @@
 ---
-// About the operator. Only statements the site already makes (start page, "So teste ich" on the comparison page,
+// About the operator. Only statements the site already makes (start page, "So teste ich" on /testmethode/ and its short version on the comparison page,
 // contact, legal notice, footer, src/site.ts) plus the operator's own details on his measuring tools and the tester
-// named in his results. English translation: src/pages/en/about.astro.
+// named in his results, and the pointer to /nach-dem-feuerkurs/ for parents after his fire-lighting course (the operator's
+// goal statement in docs/zieldefinition.md: "Eltern nach meinem Feuerkurs, die ein passendes Set für das weitere Üben
+// ihres Kindes unter Aufsicht suchen"). English translation: src/pages/en/about.astro.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../site';
@@ -10,7 +12,7 @@ import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 
 const name = SITE.betreiber.name;
 const krumen: Krume[] = [
-  { name: 'Basecamp', pfad: pfade.start },
+  { name: 'Start', pfad: pfade.start },
   { name: 'Über mich', pfad: pfade.ueberMich },
 ];
 const description = `Wer hinter ${SITE.name} steht: ${name} testet Feuerstahl, Striker und Verbindung selbst. Ohne Werbung, ohne Affiliate-Links, ohne Tracking.`;
@@ -42,8 +44,8 @@ const jsonLd = [
     <h2>Was ich teste</h2>
     <p>
       Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst, nach einem festen Protokoll. Solange ich ein Produkt
-      nicht getestet habe, steht im Vergleichstest „Noch nicht getestet“. Wie ich teste, steht dort im Abschnitt{' '}
-      <a href={url(`${pfade.vergleichstest}#so-testen-wir`)}>So teste ich</a>.
+      nicht getestet habe, steht im Vergleichstest „Noch nicht getestet“. Wie ich teste, steht auf der Seite{' '}
+      <a href={url(pfade.testmethode)}>So teste ich</a>.
     </p>
 
     <h2>Herstellerangaben und eigene Messwerte</h2>
@@ -75,6 +77,12 @@ const jsonLd = [
       Produkt gebe ich an, ob ich es gekauft habe oder ob es gestellt wurde.
     </p>
     <p>Es gibt kein Tracking: keine Tracker, keine Cookies, keine Analyse-Dienste.</p>
+
+    <h2>Nach dem Feuerkurs</h2>
+    <p>
+      Dein Kind hat einen Feuerkurs bei mir besucht? Auf der Seite{' '}
+      <a href={url(pfade.nachFeuerkurs)}>Nach dem Feuerkurs</a> geht es weiter.
+    </p>
 
     <h2>So erreichst du mich</h2>
     <p>

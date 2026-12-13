@@ -4,31 +4,38 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Datum from '../components/Datum.astro';
 import Foto from '../components/Foto.astro';
+import Messdaten from '../components/Messdaten.astro';
 import holzTipi from '../assets/bilder/holz-tipi-rauch.jpg';
-import RechnerLebensdauer from '../components/RechnerLebensdauer.astro';
-import RechnerAlter from '../components/RechnerAlter.astro';
+import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
 import Ueberschriften from '../components/Ueberschriften.astro';
-import { Content as Testmethodik } from '../texte/testmethodik.md';
+import { compiledContent } from '../texte/testmethodik.md';
 import { SITE } from '../site';
 import { EIGNUNG, KATEGORIEN } from '../lib/labels';
-import { absoluteUrl, pfade } from '../lib/url';
+import { absoluteUrl, pfade, url } from '../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { datumIso, zahlFlexibel } from '../lib/format';
-import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
-import rechnerDaten from '../data/rechner.json';
+import { tabelleNachUeberschrift } from '../lib/methode';
+import { messdaten, produkttabelle } from '../lib/messdaten';
 
 type Produkt = CollectionEntry<'produkte'>;
 
 const produkte = (await getCollection('produkte')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'de'));
 const getestet = produkte.filter((p) => p.data.eigenerTest);
-const alterAnnahmen = anteilAnnahmen((rechnerDaten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
+// Own measurements of dimensions (no ignition tests) have their own table (one row per set, with its rod and striker);
+// the general table below lists the products with a test of their own and those without measurements.
+const { staebe, striker, sets } = messdaten(produkte, 'de');
+const gemessen = staebe.length + striker.length + sets.length;
+const allgemein = produkttabelle(produkte);
+const messgroessen = tabelleNachUeberschrift(await compiledContent(), 'Messgrößen auf einen Blick');
 
 const krumen: Krume[] = [
-  { name: 'Basecamp', pfad: pfade.start },
+  { name: 'Start', pfad: pfade.start },
   { name: 'Vergleichstest', pfad: pfade.vergleichstest },
 ];
 const description =
-  'Unabhängiger Vergleichstest von Feuerstahl, Striker und Verbindung: Rechner für Lebensdauer und Stabgröße, Produkttabelle und Testmethode.';
+  gemessen > 0
+    ? `Feuerstahl-Vergleich: Produkttabelle mit eigenen Maßen von ${staebe.length} Stäben, ${striker.length} Strikern und ${sets.length} Sets, dazu die Testmethode in Kürze und Links zu den Rechnern.`
+    : 'Unabhängiger Vergleichstest von Feuerstahl, Striker und Verbindung: Produkttabelle, Testmethode in Kürze und Links zu den Rechnern.';
 
 function masse(m: { laenge_mm?: number; durchmesser_mm?: number; gewicht_g?: number }): string[] {
   const teile: string[] = [];
@@ -61,7 +68,7 @@ const produktLd = getestet.map((p) => ({
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: p.data.name,
-  brand: { '@type': 'Brand', name: p.data.hersteller },
+  ...(p.data.hersteller ? { brand: { '@type': 'Brand', name: p.data.hersteller } } : {}),
   category: KATEGORIEN[p.data.kategorie],
   review: {
     '@type': 'Review',
@@ -95,9 +102,15 @@ const jsonLd = [
       <div class="prose">
         <p class="lead">
           Ich teste Feuerstähle, Striker und Verbindungen selbst und unabhängig. Auf dieser Seite gibt es keine Werbung
-          und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt, damit du siehst, was aus
-          meinen eigenen Messungen stammt.
+          und keine Affiliate-Links. Herstellerangaben und eigene Messwerte stehen getrennt.
         </p>
+        {sets.length > 0 && (
+          <p class="kopf-sprung">
+            <a class="knopf knopf-zweit" href="#sets">
+              Zu den {sets.length} gemessenen Sets
+            </a>
+          </p>
+        )}
       </div>
       <Foto
         bild={holzTipi}
@@ -110,40 +123,57 @@ const jsonLd = [
 
     <aside class="box box-hinweis" aria-label="Stand der Tests">
       {getestet.length === 0 ? (
-        <p>
-          <strong>Die ersten Testergebnisse werden gerade erarbeitet.</strong> Hier steht,{' '}
-          <a href="#so-testen-wir">wie ich teste</a>.
-        </p>
+        gemessen > 0 ? (
+          <p>
+            <strong>Stand der Tests:</strong> Bisher habe ich die Maße von {staebe.length} Stäben, {striker.length}{' '}
+            Strikern und {sets.length} Sets gemessen. Das sind eigene Messungen von Maßen. Zündtests habe ich noch nicht
+            veröffentlicht. Wie ich messe und teste, steht unter <a href="#so-testen-wir">So teste ich</a>.
+          </p>
+        ) : (
+          <p>
+            <strong>Die ersten Testergebnisse werden gerade erarbeitet.</strong> Hier steht,{' '}
+            <a href="#so-testen-wir">wie ich teste</a>.
+          </p>
+        )
       ) : (
         <p>
           <strong>Stand der Tests:</strong> {getestet.length} von {produkte.length}{' '}
-          {produkte.length === 1 ? 'Produkt' : 'Produkten'} habe ich selbst getestet. Wie, steht unter{' '}
+          {produkte.length === 1 ? 'Produkt' : 'Produkten'} habe ich selbst getestet.
+          {gemessen > 0 && ' Von weiteren habe ich nur Maße gemessen, ohne Zündtests.'} Wie, steht unter{' '}
           <a href="#so-testen-wir">So teste ich</a>.
         </p>
       )}
     </aside>
 
     <section class="abschnitt" id="rechner" aria-labelledby="rechner-titel">
+      <!-- Old anchors of the calculators, which used to be on this page: bookmarks land at this note. -->
+      <span id="rechner-lebensdauer"></span>
+      <span id="rechner-alter"></span>
       <h2 id="rechner-titel">Rechner</h2>
       <div class="prose">
         <p>
-          Zwei Rechner helfen bei der Auswahl: Der erste schätzt, wie lange ein Stab hält. Der zweite zeigt
-          {alterAnnahmen === 'keine' ? ' Richtwerte' : ' vorläufige Richtwerte'} zur Stabgröße nach Alter. Formeln und
-          alle Werte stehen offen unter den Rechnern, jeweils mit ihrer Herkunft.
+          <a href={url(pfade.rechner)}>Zu den Rechnern</a>
         </p>
       </div>
-      <RechnerLebensdauer />
-      <RechnerAlter />
     </section>
 
     <section class="abschnitt" aria-labelledby="produkte">
       <h2 id="produkte">Produkte im Vergleich</h2>
-      {produkte.length === 0 ? (
+      <Foto
+        bild={modelleUebersicht}
+        alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
+        sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
+        breiten={[480, 800, 1200, 1600, 2000]}
+        class="seitenbild"
+      />
+      {produkte.length === 0 && (
         <p class="box box-info">
           Noch keine Produkte erfasst. Die Tabelle mit Herstellerangaben und eigenen Messwerten erscheint hier mit den
           ersten Tests.
         </p>
-      ) : (
+      )}
+      <Messdaten produkte={produkte} sprache="de" />
+      {allgemein.length > 0 && (
         <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="produkte-caption">
           <table class="tabelle-breit">
             <caption id="produkte-caption">
@@ -162,17 +192,17 @@ const jsonLd = [
               </tr>
             </thead>
             <tbody>
-              {produkte.map((p) => {
+              {allgemein.map((p) => {
                 const h = p.data.herstellerangaben;
                 const angaben = [...masse(h), ...(h.material ? [`Material ${h.material}`] : [])];
-                const gemessen = messwerte(p);
+                const werte = messwerte(p);
                 return (
                   <tr>
                     <th scope="row">{p.data.name}</th>
-                    <td data-label="Hersteller">{p.data.hersteller}</td>
+                    <td data-label="Hersteller">{p.data.hersteller ?? 'keine Angabe'}</td>
                     <td data-label="Kategorie">{KATEGORIEN[p.data.kategorie]}</td>
                     <td data-label="Herstellerangaben">
-                      {angaben.length > 0 ? angaben.join(', ') : 'keine Angaben'}
+                      {angaben.length > 0 ? angaben.join(', ') : 'keine Angabe'}
                       {h.quelle_url && (
                         <>
                           {' '}
@@ -184,9 +214,7 @@ const jsonLd = [
                     </td>
                     <td data-label="Linkshänder">{EIGNUNG[p.data.linkshaender]}</td>
                     <td data-label="Kinderfreundlich">{EIGNUNG[p.data.kinderfreundlich]}</td>
-                    <td data-label="Eigene Messwerte">
-                      {gemessen.length > 0 ? gemessen.join(', ') : 'Noch nicht getestet'}
-                    </td>
+                    <td data-label="Eigene Messwerte">{werte.length > 0 ? werte.join(', ') : 'Noch nicht getestet'}</td>
                     <td data-label="Testdatum">
                       {p.data.eigenerTest ? <Datum datum={p.data.eigenerTest.getestet_am} /> : 'Noch nicht getestet'}
                     </td>
@@ -202,9 +230,32 @@ const jsonLd = [
     <section class="abschnitt" aria-labelledby="so-testen-wir">
       <h2 id="so-testen-wir">So teste ich</h2>
       <div class="prose">
+        <p>Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst.</p>
+        <ul>
+          <li>
+            <strong>Feuerstahl:</strong> Ich messe Maße, Gewicht und Abtrag und mache die Zündtests mit meinem
+            Referenz-Striker.
+          </li>
+          <li>
+            <strong>Striker:</strong> Ich messe Maße und Gewicht und mache die Zündtests an meinem Referenz-Stab.
+          </li>
+          <li>
+            <strong>Verbindung:</strong> Schnur, Shockcord oder Kette zwischen Stab und Striker.
+          </li>
+          <li>
+            <strong>Set:</strong> Stab, Striker und Verbindung wie geliefert.
+          </li>
+        </ul>
+        <p>
+          Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referenz-Striker und für alle Striker
+          denselben Referenz-Stab.
+        </p>
         <Ueberschriften ab={3}>
-          <Testmethodik />
+          <Fragment set:html={`<p>Tabelle: Messgrößen auf einen Blick</p>${messgroessen}`} />
         </Ueberschriften>
+        <p>
+          <a href={url(pfade.testmethode)}>Die ganze Testmethode</a>
+        </p>
       </div>
     </section>
   </div>

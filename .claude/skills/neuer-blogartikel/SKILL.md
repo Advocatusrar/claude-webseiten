@@ -57,7 +57,8 @@ Frontmatter füllen und die Kommentare der Vorlage entfernen:
 | `stand` | heute |
 | `updatedDate` | nur bei Überarbeitung nach Veröffentlichung („aktualisiert am“) |
 | `autor` | aus Schritt 1 |
-| `testbasiert` | `false`, außer der Artikel enthält Ergebnisse eigener Tests |
+| `testbasiert` | `false`, außer der Artikel enthält Ergebnisse eigener Tests (Zündtests) |
+| `messungen`   | `false`, außer der Artikel enthält eigene Messungen ohne Zündtests |
 | `quellen` | alle Quellen aus Schritt 3, keine `example.org` |
 | `faq` | echte Leserfragen, Antworten in ein bis drei Sätzen |
 | `draft` | `true` lassen, bis der Auftraggeber freigibt. Beim Umstellen auf `draft: false` zugleich `pubDate` auf das Veröffentlichungsdatum und `stand` auf das Datum der letzten Faktenprüfung setzen |

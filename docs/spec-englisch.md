@@ -1,13 +1,17 @@
 # Spezifikation: Englische Fassung „Sparks & Steel“
 
 Status: freigegeben
-Version: 1.2
+Version: 1.4
 Freigegeben vom Betreiber am 30.11.2026 (britisches Englisch, englische Adressen unter `/en/`).
 Grundlage: `docs/zieldefinition.md`, Entscheidungen 2 und 3.
 Änderung 1.1 vom Betreiber am 30.11.2026 freigegeben: kein Umschalter und kein `hreflang`, wenn eine Seite des Paares
 `noindex` ist (Punkte 3 und 4).
 Änderung 1.2, vom Betreiber am 4.12.2026 freigegeben: Titel deutscher Quellen in der Quellenliste (Feld `sprache`)
 sind auf englischen Seiten als `lang="de"` ausgezeichnet und gelten nicht als deutscher Fließtext.
+Änderung 1.3, vom Betreiber am 6.12.2026 freigegeben: neue Seite „So teste ich“ mit der vollständigen Testmethode,
+`/testmethode/` und `/en/test-method/`.
+Änderung 1.4, vom Betreiber am 6.12.2026 freigegeben: neue Seite „Rechner“ mit beiden Rechnern (Lebensdauer, Stabgröße nach
+Alter), `/rechner/` und `/en/calculators/`. Die Rechner ziehen von der Vergleichsseite auf diese Seite.
 
 ## Ziel
 
@@ -24,10 +28,13 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
    | ------------------------ | ----------------------------- |
    | `/`                      | `/en/`                        |
    | `/vergleichstest/`       | `/en/comparison/`             |
+   | `/testmethode/`          | `/en/test-method/`            |
+   | `/rechner/`              | `/en/calculators/`            |
    | `/blog/`                 | `/en/blog/`                   |
    | `/blog/<slug>/`          | `/en/blog/<englischer-slug>/` |
    | `/blog/zielgruppe/<id>/` | `/en/blog/audience/<id-en>/`  |
    | `/ueber-mich/`           | `/en/about/`                  |
+   | `/nach-dem-feuerkurs/`   | `/en/after-the-fire-lighting-course/` |
    | `/kontakt/`              | `/en/contact/`                |
    | `/impressum/`            | `/en/legal-notice/`           |
    | `/datenschutz/`          | `/en/privacy/`                |
@@ -56,7 +63,7 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
 10. **Reihenfolge:** Eine englische Seite wird erst veröffentlicht, wenn sie vollständig
     übersetzt und geprüft ist. Teilschritte:
     1. Grundgerüst, Begriffsliste, englische Startseite, Impressum und Datenschutz.
-    2. Vergleichstest mit beiden Rechnern und Testmethodik.
+    2. Vergleichstest, Rechner und Testmethodik.
     3. Veröffentlichte Artikel, Zielgruppenseiten, Blog, Kontakt, 404 und `/en/llms.txt`.
 
 ## Abnahmekriterien

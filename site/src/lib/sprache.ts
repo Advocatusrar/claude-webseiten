@@ -55,7 +55,17 @@ export const SPRACH_IDS = Object.keys(SPRACHEN) as Sprache[];
 
 /** Pages addressed by name in navigation, footer and links. Every page has a path in the default language. */
 export type SeitenName =
-  'start' | 'vergleichstest' | 'rechner' | 'blog' | 'ueberMich' | 'kontakt' | 'impressum' | 'datenschutz' | 'llms';
+  | 'start'
+  | 'vergleichstest'
+  | 'testmethode'
+  | 'rechner'
+  | 'blog'
+  | 'ueberMich'
+  | 'nachFeuerkurs'
+  | 'kontakt'
+  | 'impressum'
+  | 'datenschutz'
+  | 'llms';
 
 /**
  * The central table of page pairs: path of each page per language (without base). A page has a
@@ -68,9 +78,11 @@ export type SeitenPfade = Record<typeof STANDARDSPRACHE, string> & Partial<Recor
 export const SEITEN: Record<SeitenName, SeitenPfade> = {
   start: { de: pfade.start, en: pfadeEn.start },
   vergleichstest: { de: pfade.vergleichstest, en: pfadeEn.vergleichstest },
+  testmethode: { de: pfade.testmethode, en: pfadeEn.testmethode },
   rechner: { de: pfade.rechner, en: pfadeEn.rechner },
   blog: { de: pfade.blog, en: pfadeEn.blog },
   ueberMich: { de: pfade.ueberMich, en: pfadeEn.ueberMich },
+  nachFeuerkurs: { de: pfade.nachFeuerkurs, en: pfadeEn.nachFeuerkurs },
   kontakt: { de: pfade.kontakt, en: pfadeEn.kontakt },
   impressum: { de: pfade.impressum, en: pfadeEn.impressum },
   datenschutz: { de: pfade.datenschutz, en: pfadeEn.datenschutz },
@@ -119,7 +131,7 @@ function normiert(pfad: string): string {
 /**
  * All language versions of the page at `pfadOhneBasis`, if it exists in more than one language: a
  * named page of SEITEN or a pair of `weitere` (articles, target groups).
- * Pages with an anchor in the table (rechner) are no pages of their own and never match.
+ * Entries with an anchor in the table are no pages of their own and never match.
  */
 export function seitenpaar(
   pfadOhneBasis: string,

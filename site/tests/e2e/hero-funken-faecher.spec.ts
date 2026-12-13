@@ -1,12 +1,12 @@
 // Hero sparks on phones in portrait (up to 40rem), as approved by the operator on 30.11.2026, on both start pages: the
 // sparks start at the end of the accent word, the last word and line of the heading (German "verbessern", English
 // "improve"), fan out wide to the upper right up to the height of the first line of the heading, and fly about 1.5 times
-// as long as before. Wide screens from 641 px up to 64rem stay as they were; from 64rem the sparks fly arcs of their
-// own from the first part of the heading (hero-funken.spec.ts), with their own durations.
+// as long as before. Wide screens from 641 px up to 48rem (767 px) stay as they were; from 48rem the sparks fly arcs
+// of their own from the first part of the heading (hero-funken.spec.ts), with their own durations.
 // Everything here is measured against the text as the browser lays it out, whatever font the system provides: the
-// glyph box of the accent word and the text lines of the heading, never numbers of the drawing. How many lines the
-// heading has above the accent word depends on the font (English "Ferro rods:" takes one line or two), so it is
-// measured, not assumed.
+// glyph box of the accent word and the text lines of the heading, never numbers of the drawing. The heading has three
+// lines above the accent word in both languages, English "Ferro rods:" on one of them (the room beside the float is
+// made for it); that is measured, not assumed.
 // Not repeated here, as other specs check it: that no spark crosses the text or leaves the graphic, larger type,
 // reduced motion and widths below 320 px (hero-funken.spec.ts), and that the graphic is decoration
 // (hero-wortlaut.spec.ts).
@@ -14,15 +14,15 @@
 // in one project only, those of each start page in the project of projekte.ts (guarded by projekt-gleich.spec.ts).
 import { expect, test, type Page } from '@playwright/test';
 import { FAECHER, FAECHER_DESKTOP } from './hero-breiten';
-import { ab64 } from './hero-funken';
+import { ab48 } from './hero-funken';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
 
 /**
  * Both start pages: the prefix of the test titles (none for the German one), the path, the lang of the page, the accent
  * word and how many lines the heading may have above it on phones. German: one line for each of its three words before
- * the accent word ("Feuerstahl", "vergleichen,", "auswählen,"). English: "compare," and "choose," on a line each, and
- * "Ferro rods:" on one line or, in a wider font, on two.
+ * the accent word ("Feuerstahl", "vergleichen,", "auswählen,"). English: "Ferro rods:", "compare," and "choose," on a
+ * line each, in every font (it took two lines in DejaVu Sans while the room beside the float was made for "compare,").
  */
 const SEITEN = [
   {
@@ -38,7 +38,7 @@ const SEITEN = [
     pfad: STARTSEITEN.en,
     lang: /^en(?:-|$)/,
     akzent: 'improve',
-    zeilenDarueber: [3, 4],
+    zeilenDarueber: [3],
     projekt: EIN_PROJEKT.en,
   },
 ];
@@ -47,7 +47,7 @@ type Seite = (typeof SEITEN)[number];
 const GRAFIK = '.hero .hero-funken';
 /** Common phone widths in portrait, from the approval (in hero-breiten.ts, so that projekt-gleich.spec.ts checks them). */
 const BREITEN = FAECHER;
-/** Wide screens: just above 40rem and a common desktop width. */
+/** Wide screens: just above 40rem, just below 48rem and a common desktop width. */
 const DESKTOP = FAECHER_DESKTOP;
 /** Sparks shown on phones. */
 const ANZAHL_MOBIL = 24;
@@ -431,10 +431,10 @@ for (const seite of SEITEN) {
     `${seite.titel}Hero sparks on phones: they fly about 1.5 times as long as before`,
     seite.projekt,
     () => {
-      test('on wide screens below 64rem every spark keeps its duration and delay', async ({ page }) => {
-        const unter64 = DESKTOP.filter((b) => !ab64(b));
-        expect(unter64.length, 'wide widths below 64rem').toBeGreaterThan(0);
-        for (const breite of unter64) {
+      test('on wide screens below 48rem every spark keeps its duration and delay', async ({ page }) => {
+        const unter48 = DESKTOP.filter((b) => !ab48(b));
+        expect(unter48.length, 'wide widths below 48rem').toBeGreaterThan(0);
+        for (const breite of unter48) {
           await test.step(`${breite} px width`, async () => {
             await startseite(page, seite, breite);
             const z = await zeiten(page);

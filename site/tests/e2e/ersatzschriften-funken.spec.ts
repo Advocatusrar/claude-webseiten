@@ -1,7 +1,10 @@
 // The hero sparks with each fallback font forced (see hero-funken.spec.ts for what is checked and why): on wide screens
 // on all text of the hero, on the German and on the English start page, and on mobile widths on the heading of the
-// English one. These are the longest browser tests (a whole flight of every spark at up to eight widths per test; in
-// the CI up to 55 s each). The German check on mobile widths is in hero-funken.spec.ts.
+// English one. These are the longest browser tests (a whole flight of every spark at up to seven widths per test).
+// Measured locally on 7 December 2026 with 2 workers: 33 to 36 s each moving, 3 to 4 s still (the still picture is
+// measured in one step, see vermessen in hero-funken.ts); estimated for the CI from the runs of that day (47791510845,
+// 47791711336) scaled by those measurements: about 47 s moving, up to about 64 s on a slow runner, 5 to 6 s still.
+// The German check on mobile widths is in hero-funken.spec.ts.
 // They have their own file because of the shards in the CI: Playwright cuts the list of tests into shards by count,
 // in the order of the files within each project (details in playwright.config.ts). The name sorts this file right
 // after the few comparison-* tests, at the front of each project: in mobil-hell its tests fall into the first shard,
@@ -14,7 +17,7 @@
 import { expect, test } from '@playwright/test';
 import { DESKTOP_SCHRIFT, MOBIL_KURZ } from './hero-breiten';
 import {
-  ab64,
+  ab48,
   aufHeroText,
   bogenPruefen,
   breitMitKnopf,
@@ -54,9 +57,9 @@ test.describe('Hero sparks on wide screens with each fallback font forced on the
               `${schrift} is not installed (${benutzt.join(', ')})`,
             );
             const flug = await fliegen(page, ZIELE_DESKTOP, info);
-            expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(ab64(breite));
-            // From 64rem the sparks spray from the end of the first part of the heading (hero-funken.ts, bogenPruefen).
-            if (flug.ab64) return bogenPruefen(flug, `${breite} px; `);
+            expect(flug.ab48, `${breite} px: layout from 48rem`).toBe(ab48(breite));
+            // From 48rem the sparks spray from the end of the first part of the heading (hero-funken.ts, bogenPruefen).
+            if (flug.ab48) return bogenPruefen(flug, `${breite} px; `);
             const text = `${breite} px; graphic ${JSON.stringify(flug.grafik)}`;
             expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
             expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
@@ -124,7 +127,7 @@ test.describe(
                 `${schrift} is not installed (${benutzt.join(', ')})`,
               );
               const flug = await fliegen(page, ZIELE_DESKTOP, info);
-              expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(ab64(breite));
+              expect(flug.ab48, `${breite} px: layout from 48rem`).toBe(ab48(breite));
               breitMitKnopf(flug, `${breite} px; `);
             });
           }

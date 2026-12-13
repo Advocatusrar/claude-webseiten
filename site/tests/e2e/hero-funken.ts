@@ -1,7 +1,10 @@
 // Shared by the browser tests of the hero sparks (hero-funken.spec.ts, hero-zoom-de.spec.ts, pixel-funken.spec.ts,
-// ersatzschriften-funken.spec.ts and zoom-funken-en.spec.ts): opening the start
-// pages, the measurement of one whole flight of every spark against the text of the hero, and the fonts actually used
-// (schriftenDesTexts, also for the stacked tables with a forced font in rechner-schriftgroesse.spec.ts).
+// ersatzschriften-funken.spec.ts, zoom-funken-en.spec.ts, hero-klein-de.spec.ts and hero-ohne-anker.spec.ts) and by
+// projekt-gleich.spec.ts, which compares both projects in the states those tests use: opening the start pages, the
+// measurement of one whole flight of every spark against the text of the hero, the layout without anchor positioning
+// (ohneAnker), and the fonts actually used (schriftenDesTexts, also for the stacked tables with a forced font in
+// rechner-schriftgroesse.spec.ts, through tabellen.ts, and in tabellen-breite.spec.ts). hero-funken-faecher.spec.ts
+// and hero-wortlaut.spec.ts take the boundary of 48rem and the forced fonts from here.
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import { heroKnoepfe } from './hero-knoepfe';
 import type { VERGROESSERUNGEN } from './schriftgroesse';
@@ -9,6 +12,14 @@ import type { VERGROESSERUNGEN } from './schriftgroesse';
 export const GRAFIK = '.hero .hero-funken';
 export const FUNKEN = `${GRAFIK} .funke`;
 export const KNOEPFE = '.hero a.knopf';
+
+/**
+ * The media query of the wide layout of the start page heroes (global.css, "Wide screens from 48rem"): from there the
+ * heading stands one part per line, the sparks spray from the end of its first part and the buttons stand side by
+ * side. Below it, the sparks keep the placements of 641 px up and the buttons stand one below the other. The one place
+ * the tests name it; pass it into page.evaluate.
+ */
+export const AB48 = '(min-width: 48rem)';
 
 export type Bewegung = 'reduce' | 'no-preference';
 
@@ -50,7 +61,10 @@ export async function startseite(
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(bewegung === 'reduce');
 }
 
-/** Samples per spark over one period of its animation (progress 0 to 0.999). */
+/**
+ * Samples per spark over one period of its animation (progress 0 to 0.999) while the sparks move. A still picture is
+ * measured once (vermessen).
+ */
 export const SCHRITTE = 1000;
 /** A spark counts as visible above this opacity (its own times that of everything it sits in). */
 export const SICHTBAR_AB = 0.05;
@@ -89,16 +103,16 @@ export type Flug = {
   grafik: Kasten;
   hero: Kasten;
   /**
-   * The frame of the sparks (.hero-funken-rahmen). From 64rem the sparks may fly anywhere inside it: the graphic in it
-   * is not clipped and larger than the frame (global.css, "Wide screens from 64rem").
+   * The frame of the sparks (.hero-funken-rahmen). From 48rem the sparks may fly anywhere inside it: the graphic in it
+   * is not clipped and larger than the frame (global.css, "Wide screens from 48rem").
    */
   rahmen: Kasten;
-  /** The first part of the heading, where the sparks start from 64rem (.hero-funken-quelle), if the page has one. */
+  /** The first part of the heading, where the sparks start from 48rem (.hero-funken-quelle), if the page has one. */
   quelle: Kasten | null;
   /** Font size of the heading in px. */
   em: number;
-  /** The layout from 64rem applies (media query (min-width: 64rem)). */
-  ab64: boolean;
+  /** The layout from 48rem applies (media query AB48). */
+  ab48: boolean;
   /** The page is shown with prefers-reduced-motion: reduce. */
   still: boolean;
   /**
@@ -134,11 +148,13 @@ export type Flug = {
  * Pauses the spark animations and steps every spark through one period: progress 0 to 0.999 in SCHRITTE steps
  * (a positive delay counts as part of the period). At each step every visible spark is mapped to the screen as a
  * polygon along its outline, tail included, and compared with the text lines of the heading, the text below it (the
- * given Ziele), the graphic box and the hero. Without animations (reduced motion) every step shows the still picture.
+ * given Ziele), the graphic box and the hero. Still (prefers-reduced-motion: reduce) nothing may animate the graphic
+ * (no animation in it or on what carries it, no SMIL animation element in it), or this fails: the steps only set the
+ * time of its animations, so without any every step shows the same still picture, and one step measures it whole.
  */
 export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
   return page.locator(GRAFIK).evaluate(
-    (svg, [schritte, sichtbarAb, zielListe]) => {
+    (svg, [alleSchritte, sichtbarAb, zielListe, ab48Abfrage]) => {
       type K = { links: number; oben: number; rechts: number; unten: number };
       type P = [number, number];
       const kasten = (r: DOMRect): K => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
@@ -268,26 +284,77 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
           Math.max(k.oben - h.unten, 0, h.oben - k.unten),
         );
 
+      // Still, nothing may move the graphic: no animation in it or on anything that carries it (the ones paused
+      // below), and no SMIL animation element in it (the steps would not set those). A still picture that moves fails
+      // here instead of being measured at one moment. Without them every step would show the same picture, so one
+      // step measures it whole.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) {
+        const beschreiben = (a: Animation) => {
+          const ziel = (a.effect as KeyframeEffect | null)?.target;
+          const name = a instanceof CSSAnimation ? a.animationName : a.constructor.name;
+          return `${name} on ${ziel?.localName}.${ziel?.getAttribute('class') ?? ''}`;
+        };
+        const traeger: Animation[] = [];
+        for (let e = svg.parentElement; e; e = e.parentElement) traeger.push(...e.getAnimations());
+        const smil = new Set(['animate', 'animateMotion', 'animateTransform', 'set']);
+        const laufend = [
+          ...svg.getAnimations({ subtree: true }).map((a) => `${beschreiben(a)} in the graphic`),
+          ...traeger.map((a) => `${beschreiben(a)} around the graphic`),
+          ...[...svg.querySelectorAll('*')]
+            .filter((el) => smil.has(el.localName))
+            .map((el) => `SMIL <${el.localName}> in ${el.parentElement?.getAttribute('class') ?? 'the graphic'}`),
+        ];
+        if (laufend.length > 0) {
+          throw new Error(
+            `still picture (prefers-reduced-motion: reduce), yet ${laufend.length} animations: ` +
+              `${laufend.slice(0, 5).join(', ')}${laufend.length > 5 ? ', ...' : ''}`,
+          );
+        }
+      }
+      const schritte = still ? 1 : alleSchritte;
+
       // Nothing in the graphic may run on its own while the sparks are stepped.
       for (const a of svg.getAnimations({ subtree: true })) a.pause();
       for (let e = svg.parentElement; e; e = e.parentElement) for (const a of e.getAnimations()) a.pause();
 
-      // Per rendered spark: its outline in its own coordinates (finely sampled, straight runs reduced to their
-      // ends), its animations (on the spark or a wrapper inside the graphic) and the length of one period.
+      // The outline of a spark in its own coordinates (finely sampled, straight runs reduced to their ends). It
+      // depends only on its geometry: its tag, its attributes other than class, and the geometry properties CSS can
+      // set. The sparks share one path, so it is sampled once per geometry (getPointAtLength took about 2 s per call
+      // of vermessen when sampled per spark). A length in percent stays unresolved in the key ("10%"); that is enough,
+      // since all sparks lie in the one viewport of this SVG, which every percentage refers to.
+      const umrisse = new Map<string, P[]>();
+      const geometrie = ['d', 'x', 'y', 'width', 'height', 'r', 'rx', 'ry', 'cx', 'cy'];
+      const umrissVon = (el: SVGGeometryElement): P[] => {
+        const stil = getComputedStyle(el);
+        const schluessel = JSON.stringify([
+          el.localName,
+          [...el.attributes].filter((a) => a.name !== 'class').map((a) => [a.name, a.value]),
+          geometrie.map((p) => stil.getPropertyValue(p)),
+        ]);
+        const bekannt = umrisse.get(schluessel);
+        if (bekannt) return bekannt;
+        const laenge = el.getTotalLength();
+        const roh: P[] = [];
+        for (let i = 0; i < 400; i++) {
+          const q = el.getPointAtLength((laenge * i) / 400);
+          roh.push([q.x, q.y]);
+        }
+        const umriss = roh.filter((p, i) => {
+          const a = roh[(i + roh.length - 1) % roh.length];
+          const b = roh[(i + 1) % roh.length];
+          return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) > 1e-9;
+        });
+        umrisse.set(schluessel, umriss);
+        return umriss;
+      };
+
+      // Per rendered spark: its outline, its animations (on the spark or a wrapper inside the graphic) and the length
+      // of one period.
       const daten = [...svg.querySelectorAll<SVGGeometryElement>('.funke')]
         .filter((el) => el.checkVisibility())
         .map((el) => {
-          const laenge = el.getTotalLength();
-          const roh: P[] = [];
-          for (let i = 0; i < 400; i++) {
-            const q = el.getPointAtLength((laenge * i) / 400);
-            roh.push([q.x, q.y]);
-          }
-          const umriss = roh.filter((p, i) => {
-            const a = roh[(i + roh.length - 1) % roh.length];
-            const b = roh[(i + 1) % roh.length];
-            return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) > 1e-9;
-          });
+          const umriss = umrissVon(el);
           const animationen: Animation[] = [];
           for (let e: Element | null = el; e && e !== svg; e = e.parentElement) animationen.push(...e.getAnimations());
           let dauer = 0;
@@ -311,8 +378,8 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
         rahmen,
         quelle,
         em: parseFloat(getComputedStyle(h1).fontSize),
-        ab64: matchMedia('(min-width: 64rem)').matches,
-        still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        ab48: matchMedia(ab48Abfrage).matches,
+        still,
         koepfe: [] as { name: string; erster: P; letzter: P; hoechster: number }[],
         funken: daten.length,
         sichtbareProben: 0,
@@ -354,7 +421,9 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
 
           const m = d.el.getScreenCTM();
           if (!m) throw new Error(`${d.name}: no screen CTM`);
-          const abbilden = ([x, y]: P): P => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+          // The entries read once per spark and step, not per point (each read of a DOMMatrix entry calls the browser).
+          const [ma, mb, mc, md, me, mf] = [m.a, m.b, m.c, m.d, m.e, m.f];
+          const abbilden = ([x, y]: P): P => [ma * x + mc * y + me, mb * x + md * y + mf];
           const punkte = d.umriss.map(abbilden);
           const xs = punkte.map((p) => p[0]);
           const ys = punkte.map((p) => p[1]);
@@ -469,7 +538,7 @@ export function vermessen(page: Page, ziele: Ziel[]): Promise<Flug> {
       }
       return flug;
     },
-    [SCHRITTE, SICHTBAR_AB, ziele] as const,
+    [SCHRITTE, SICHTBAR_AB, ziele, AB48] as const,
   );
 }
 
@@ -491,7 +560,8 @@ export async function schriftDerUeberschrift(page: Page): Promise<string> {
 
 /**
  * Measures one period of every spark on the page as it is (see vermessen) and the font of the heading, notes the
- * closest calls, and makes sure there was something to measure.
+ * closest calls, and makes sure there was something to measure. Steps as vermessen: SCHRITTE while the sparks move,
+ * one step for the still picture, which must have no animation.
  */
 export async function fliegen(page: Page, ziele: Ziel[], info: TestInfo): Promise<Flug & { schrift: string }> {
   const schrift = await schriftDerUeberschrift(page);
@@ -586,16 +656,16 @@ export function englisch(page: Page, bewegung: Bewegung, breite?: number, groess
 }
 
 /**
- * Control: the English hero shows a button for each target of the German hero buttons that exists in English (SEITEN,
- * see hero-knoepfe.ts), in their order, each with its text, its class and the English path of its target, and no other
- * button. So the spark checks measure the hero with the buttons the page is meant to have.
+ * Control: the English hero shows a button for each German article of the hero buttons that has a published English
+ * translation (see hero-knoepfe.ts), in their order, each with its text, its class and the path of the translation,
+ * and no other button. So the spark checks measure the hero with the buttons the page is meant to have.
  */
 export async function englischeKnoepfe(page: Page) {
   expect(await page.evaluate(() => document.documentElement.lang), 'lang of the page').toMatch(/^en(?:-|$)/);
   const start = page.url();
   expect(start.endsWith(EN), `address of the English start page: ${start}`).toBe(true);
   const basis = start.slice(0, -EN.length);
-  const { da } = await heroKnoepfe('en');
+  const { da } = heroKnoepfe('en');
   const knoepfe = await page.locator(KNOEPFE).evaluateAll((alle) =>
     alle.map((a) => ({
       text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(),
@@ -609,47 +679,53 @@ export async function englischeKnoepfe(page: Page) {
 }
 
 /**
- * Whether a viewport of this width has the layout from 64rem (global.css, "Wide screens from 64rem"): 1024 px at the
- * default size and with a root font size of 150 % (media queries keep 16 px per rem), 1536 px with a browser font size
- * of 24 px. The tests check it against the page (Flug.ab64), so a boundary that moves shows up.
+ * Whether a viewport of this width has the layout from 48rem (global.css, "Wide screens from 48rem", AB48): 768 px at
+ * the default size and with a root font size of 150 % (media queries keep 16 px per rem), 1152 px with a browser font
+ * size of 24 px. The tests check it against the page (Flug.ab48), so a boundary that moves shows up.
  */
-export function ab64(breite: number, groesser?: Groesser): boolean {
+export function ab48(breite: number, groesser?: Groesser): boolean {
   const rem = groesser?.name.startsWith('browser font size') ? groesser.wurzel : 16;
-  return breite >= 64 * rem;
+  return breite >= 48 * rem;
 }
 
-/** Sparks below 64rem (the funke-zusatz ones are off there) and from 64rem (global.css, "Wide screens from 64rem"). */
-export const FUNKEN_UNTER64 = 36;
-export const FUNKEN_AB64 = 72;
-/** From 64rem: the deep sparks b57 to b72, which fall to the height of the subheading, ... */
+/** Sparks below 48rem (the funke-zusatz ones are off there) and from 48rem (global.css, "Wide screens from 48rem"). */
+export const FUNKEN_UNTER48 = 36;
+export const FUNKEN_AB48 = 72;
+/** From 48rem: the deep sparks b57 to b72, which fall to the height of the subheading, ... */
 export const FUNKEN_TIEF = 16;
 /** ... are shown only where the frame of the sparks is at least this wide (em of the heading). */
 export const TIEF_AB_EM = 9.2;
 /**
- * The fan from 64rem: share of the free width the farthest spark reaches, and vertical spread of the ends (em of the
- * heading). Measured on 5e3871e (DejaVu Sans and Liberation Sans, 1024 to 1920 px, also with larger type): 0.91 to
- * 0.95 of the free width and 3.5em (56 sparks shown) to 4.2em (72). The limits keep about a tenth of room below that,
- * so a fan that shrinks markedly (narrower or flatter as a whole) fails.
+ * The fan from 48rem: share of the free width the farthest spark reaches, and vertical spread of the ends (em of the
+ * heading). Measured on 5e3871e, when that layout started at 64rem (DejaVu Sans and Liberation Sans, 1024 to 1920 px,
+ * also with larger type): 0.91 to 0.95 of the free width and 3.5em (56 sparks shown) to 4.2em (72). Measured again on
+ * 55d7bb7 from 48rem on, where the frame is narrowest: from 768 to 1023 px in Inter, DejaVu Sans and Liberation Sans on
+ * both start pages, with a browser font size of 12, 14 and 15 px at 48rem (576 to 800 px), with a root font size of
+ * 150 % at 768 px (frame 5.73em, the narrowest) and 24 px at 1152 px: 56 sparks shown, 0.910 to 0.924 of the free
+ * width and 3.51em; 72 at 1280 and 1920 px: 0.947 to 0.953 and 4.18em. The limits lie 12 % below the smallest share
+ * (0.8 against 0.910) and 15 % below the smallest spread (3em against 3.51em), so a fan that shrinks markedly (narrower
+ * or flatter as a whole) fails. The spread does not depend on the width (the drops are in em of the heading), the share
+ * hardly.
  */
 export const FAECHER_WEITE = 0.8;
-/** From 64rem: how far a spark head may rise above the top edge of the first line of the heading (em, see bogenPruefen). */
+/** From 48rem: how far a spark head may rise above the top edge of the first line of the heading (em, see bogenPruefen). */
 export const HOCH_TOLERANZ_EM = 0.1;
 export const FAECHER_HOEHE_EM = 3;
-/** Height of the frame of the sparks from 64rem, in em of the heading. */
+/** Height of the frame of the sparks from 48rem, in em of the heading. */
 export const RAHMEN_HOEHE_EM = 5.35;
 /** Class of a deep spark (f57 to f72). */
 export const TIEF = /\bf(5[7-9]|6\d|7[0-2])\b/;
 
 /**
- * Sparks that should be seen (moving: at some moment of the cycle; still: in the picture): 36 below 64rem; from 64rem
+ * Sparks that should be seen (moving: at some moment of the cycle; still: in the picture): 36 below 48rem; from 48rem
  * 72, less the 16 deep ones where the frame is narrower than 9.2em.
  */
-export function sollFunken(istAb64: boolean, rahmen: Kasten, em: number) {
-  if (!istAb64) return { anzahl: FUNKEN_UNTER64, tief: 0, grund: 'below 64rem' };
+export function sollFunken(istAb48: boolean, rahmen: Kasten, em: number) {
+  if (!istAb48) return { anzahl: FUNKEN_UNTER48, tief: 0, grund: 'below 48rem' };
   const breiteEm = (rahmen.rechts - rahmen.links) / em;
   const tiefDa = breiteEm >= TIEF_AB_EM;
   return {
-    anzahl: tiefDa ? FUNKEN_AB64 : FUNKEN_AB64 - FUNKEN_TIEF,
+    anzahl: tiefDa ? FUNKEN_AB48 : FUNKEN_AB48 - FUNKEN_TIEF,
     tief: tiefDa ? FUNKEN_TIEF : 0,
     grund: `frame ${breiteEm.toFixed(3)}em wide, deep sparks from ${TIEF_AB_EM}em`,
   };
@@ -657,19 +733,19 @@ export function sollFunken(istAb64: boolean, rahmen: Kasten, em: number) {
 
 /** sollFunken for the page as it is, read from the layout (frame width, font size of the heading). */
 export async function sollFunkenAufSeite(page: Page) {
-  const lage = await page.locator(GRAFIK).evaluate((svg) => {
+  const lage = await page.locator(GRAFIK).evaluate((svg, ab48Abfrage) => {
     const r = (svg.closest('.hero-funken-rahmen') ?? svg).getBoundingClientRect();
     return {
-      ab64: matchMedia('(min-width: 64rem)').matches,
+      ab48: matchMedia(ab48Abfrage).matches,
       rahmen: { links: r.left, oben: r.top, rechts: r.right, unten: r.bottom },
       em: parseFloat(getComputedStyle(svg.closest('.hero')!.querySelector('h1')!).fontSize),
     };
-  });
-  return sollFunken(lage.ab64, lage.rahmen, lage.em);
+  }, AB48);
+  return sollFunken(lage.ab48, lage.rahmen, lage.em);
 }
 
 /**
- * Wide screens from 64rem: the sparks spray from the end of the first part of the heading (.hero-funken-quelle) and
+ * Wide screens from 48rem: the sparks spray from the end of the first part of the heading (.hero-funken-quelle) and
  * fall in a wide arc to the lower right, behind the text. All 72 are rendered and, moving or still, seen (sollFunken):
  * the 16 deep ones only where the frame is at least 9.2em wide; the frame is 5.35em tall. Moving or still, no visible spark, tail included, leaves its
  * frame (.hero-funken-rahmen), crosses a line of the heading below the first, the subheading, the intro or a button,
@@ -679,9 +755,9 @@ export async function sollFunkenAufSeite(page: Page) {
  */
 export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
   const text = `${vorsatz}font ${flug.schrift}; frame ${JSON.stringify(flug.rahmen)}; first part ${JSON.stringify(flug.quelle)}; hero ${JSON.stringify(flug.hero)}`;
-  expect(flug.ab64, `${text}: layout from 64rem`).toBe(true);
+  expect(flug.ab48, `${text}: layout from 48rem`).toBe(true);
   expect(flug.quelle, `${text}: first part of the heading (.hero-funken-quelle)`).not.toBeNull();
-  expect(flug.funken, `${text}: rendered sparks`).toBe(FUNKEN_AB64);
+  expect(flug.funken, `${text}: rendered sparks`).toBe(FUNKEN_AB48);
   const q = flug.quelle!;
   const em = flug.em;
   // The frame is 5.35em tall (em of the heading): it reaches down to the height of the subheading.
@@ -698,7 +774,7 @@ export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
   expect.soft(flug.ausserhalbHero, text).toEqual([]);
   expect.soft(flug.ausserhalbRahmen, text).toEqual([]);
   // Moving and still: all 72 sparks, the 16 deep ones (b57 to b72) only from a frame width of 9.2em.
-  const soll = sollFunken(flug.ab64, flug.rahmen, em);
+  const soll = sollFunken(flug.ab48, flug.rahmen, em);
   const tiefe = flug.koepfe.filter((k) => TIEF.test(k.name)).length;
   expect(flug.koepfe, `${text}: visible sparks (${soll.grund})`).toHaveLength(soll.anzahl);
   expect(tiefe, `${text}: visible deep sparks f57 to f72 (${soll.grund})`).toBe(soll.tief);
@@ -752,9 +828,9 @@ export function bogenPruefen(flug: Flug & { schrift: string }, vorsatz = '') {
     .toBeGreaterThanOrEqual(zeilenRechts + em);
 }
 
-/** Wide hero: every spark remains outside text, buttons and the graphic edge (from 64rem: bogenPruefen). */
+/** Wide hero: every spark remains outside text, buttons and the graphic edge (from 48rem: bogenPruefen). */
 export function breitMitKnopf(flug: Flug & { schrift: string }, vorsatz = '') {
-  if (flug.ab64) return bogenPruefen(flug, vorsatz);
+  if (flug.ab48) return bogenPruefen(flug, vorsatz);
   const text = `${vorsatz}font ${flug.schrift}; graphic ${JSON.stringify(flug.grafik)}; hero ${JSON.stringify(flug.hero)}`;
   expect.soft(flug.kreuzungen, `${text}; lines ${JSON.stringify(flug.zeilen)}`).toEqual([]);
   expect.soft(flug.imText, `${text}; targets ${JSON.stringify(flug.ziele)}`).toEqual([]);
@@ -774,4 +850,308 @@ export async function grossUndBreit(page: Page) {
   }));
   // The graphic is positioned, not a float in the heading.
   expect(lage, 'larger type and the wide-screen layout').toEqual({ wurzel: 24, position: 'absolute', schmal: false });
+}
+
+/**
+ * Browsers without CSS anchor positioning: Chrome and Edge before 125, Firefox before 147, Safari before 26, Samsung
+ * Internet before 27 (caniuse, css-anchor-positioning, retrieved 7 December 2026). The one place the tests name them.
+ */
+export const OHNE_ANKER_BROWSER =
+  'Chrome and Edge before 125, Firefox before 147, Safari before 26, Samsung Internet before 27';
+
+/** What ohneAnkerpositionierung deleted from the style sheets and what it could not lay out as there. */
+export type OhneAnkerErgebnis = {
+  /** Conditions of the @supports blocks deleted, white space normalised ("(top: anchor(--a top))"). */
+  bedingungen: string[];
+  /** Declarations deleted outside them, as "selector { property: value }". */
+  deklarationen: string[];
+  /** At-rules deleted (@position-try). */
+  regeln: string[];
+  /**
+   * What deleting cannot turn into the layout of such a browser: an @supports block that asks for anchor positioning
+   * with "not" or "or" (such a browser may apply it), a custom property and a style attribute that use it (there the
+   * property would be invalid when used, not left out).
+   */
+  unklar: string[];
+};
+
+/**
+ * Lays the page out as a browser without CSS anchor positioning would (OHNE_ANKER_BROWSER), and waits for the layout.
+ * Chromium has it, and no switch turns it off (--disable-blink-features=CSSAnchorPositioning changed nothing in
+ * Chromium 158), so this edits the style sheets of the page (CSSOM), at any depth, as such a browser reads them:
+ * - an @supports block whose condition asks for anchor positioning (anchor(), anchor-size(), anchor-center,
+ *   anchor-name, anchor-scope, position-anchor, position-area, inset-area, position-try, position-visibility) is
+ *   false there and is deleted, unless the condition has "not" or "or" (then it is left and reported as unklar);
+ * - a declaration of one of those properties, or with one of those functions or anchor-center in its value, is
+ *   unknown or invalid there and is deleted (the cascade then falls back as there);
+ * - an @position-try rule is unknown there and is deleted.
+ * So from 48rem the hero keeps the placements below 48rem (global.css, "Wide screens from 48rem").
+ */
+export async function ohneAnkerpositionierung(page: Page): Promise<OhneAnkerErgebnis> {
+  return page.evaluate(async () => {
+    const merkmal =
+      /\banchor(?:-size)?\(|\b(?:anchor-(?:center|name|scope)|position-(?:anchor|area|try|visibility)|inset-area)\b/;
+    const eigenschaft =
+      /^(?:anchor-name|anchor-scope|position-anchor|position-area|inset-area|position-try(?:-[a-z]+)?|position-visibility)$/;
+    const wert = /\banchor(?:-size)?\(|\banchor-center\b/;
+    const ergebnis = {
+      bedingungen: [] as string[],
+      deklarationen: [] as string[],
+      regeln: [] as string[],
+      unklar: [] as string[],
+    };
+    const deklarationen = (stil: CSSStyleDeclaration, wo: string) => {
+      for (const name of Array.from(stil)) {
+        const inhalt = stil.getPropertyValue(name).trim();
+        if (name.startsWith('--')) {
+          if (merkmal.test(inhalt)) ergebnis.unklar.push(`${wo} { ${name}: ${inhalt} }`);
+        } else if (eigenschaft.test(name) || wert.test(inhalt)) {
+          ergebnis.deklarationen.push(`${wo} { ${name}: ${inhalt} }`);
+          stil.removeProperty(name);
+        }
+      }
+    };
+    const durchgehen = (regeln: CSSRuleList, halter: CSSStyleSheet | CSSGroupingRule) => {
+      for (let i = regeln.length - 1; i >= 0; i--) {
+        const regel = regeln[i];
+        if (regel instanceof CSSSupportsRule && merkmal.test(regel.conditionText)) {
+          const bedingung = regel.conditionText
+            .replace(/\s+/g, ' ')
+            .replace(/\s*:\s*/g, ': ')
+            .trim();
+          if (/\b(?:not|or)\b/.test(bedingung)) {
+            ergebnis.unklar.push(`@supports ${bedingung}`);
+          } else {
+            ergebnis.bedingungen.push(bedingung);
+            halter.deleteRule(i);
+            continue;
+          }
+        }
+        if (regel.cssText.startsWith('@position-try')) {
+          ergebnis.regeln.push(regel.cssText.slice(0, 200));
+          halter.deleteRule(i);
+          continue;
+        }
+        // A style rule is a grouping rule too (nesting): its own declarations, then its nested rules.
+        if (regel instanceof CSSStyleRule) deklarationen(regel.style, regel.selectorText);
+        if (regel instanceof CSSKeyframesRule) {
+          for (const bild of regel.cssRules) {
+            if (bild instanceof CSSKeyframeRule) deklarationen(bild.style, `@keyframes ${regel.name} ${bild.keyText}`);
+          }
+        }
+        if (regel instanceof CSSGroupingRule) durchgehen(regel.cssRules, regel);
+      }
+    };
+    // A sheet from another origin would throw here instead of being left out unseen (the site loads none).
+    for (const blatt of document.styleSheets) durchgehen(blatt.cssRules, blatt);
+    for (const el of document.querySelectorAll('[style]')) {
+      const stil = el.getAttribute('style') ?? '';
+      if (merkmal.test(stil)) ergebnis.unklar.push(`<${el.tagName.toLowerCase()} style="${stil}">`);
+    }
+    await document.fonts.ready;
+    document.body.getBoundingClientRect();
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+    return ergebnis;
+  });
+}
+
+/**
+ * What ohneAnkerpositionierung has to delete from the start pages (global.css), sorted: the four blocks of the jet
+ * from 48rem ("Wide screens from 48rem": the jet, its motion, its still picture, the buttons side by side) and the
+ * block of the graphic on small screens; outside them only the anchor names, which place nothing. A block more or
+ * less, or anchor positioning used anywhere else, shows up here first.
+ */
+export const OHNE_ANKER_ENTFERNT: Omit<OhneAnkerErgebnis, 'unklar'> = {
+  bedingungen: [
+    '(height: anchor-size(--hero-titel height))',
+    '(top: anchor(--hero-funken-quelle top))',
+    '(top: anchor(--hero-funken-quelle top))',
+    '(top: anchor(--hero-funken-quelle top))',
+    '(top: anchor(--hero-funken-quelle top))',
+  ],
+  deklarationen: [
+    '.hero-funken-quelle { anchor-name: --hero-funken-quelle }',
+    '.hero-funken-rahmen { anchor-name: --hero-rahmen }',
+    '.hero-titel { anchor-name: --hero-titel }',
+  ],
+  regeln: [],
+};
+
+/**
+ * ohneAnkerpositionierung on the loaded page, checked: nothing it cannot lay out as there, and it deleted exactly
+ * OHNE_ANKER_ENTFERNT. For hero-ohne-anker.spec.ts and projekt-gleich.spec.ts, which compares both projects in that
+ * state.
+ */
+export async function ohneAnker(page: Page): Promise<void> {
+  const { unklar, ...entfernt } = await ohneAnkerpositionierung(page);
+  expect(unklar, 'anchor positioning that deleting cannot lay out as without it').toEqual([]);
+  const sortiert = Object.fromEntries(Object.entries(entfernt).map(([k, liste]) => [k, [...liste].sort()]));
+  expect(sortiert, 'deleted from the style sheets as a browser without anchor positioning skips it').toEqual(
+    OHNE_ANKER_ENTFERNT,
+  );
+}
+
+/** A query container among the ancestors of the graphic (computed container-type not normal), see funkenContainer. */
+export type Container = {
+  /** Its class attribute. */
+  klasse: string;
+  /** Computed container-type and display. */
+  typ: string;
+  display: string;
+  /** The declarations that place it by anchor positioning (see funkenContainer); empty if none does. */
+  anker: string[];
+};
+
+/** The query containers of the graphic, the frame and the span between them, see funkenContainer. */
+export type FunkenContainer = {
+  /** The layout from 48rem (AB48) and small screens (40rem at most) apply. */
+  ab48: boolean;
+  schmal: boolean;
+  /** Every ancestor of the graphic that is a query container (container-type not normal), nearest first. */
+  container: Container[];
+  /** The frame (.hero-funken-rahmen): its container-type, what places it by anchor positioning, its padding box. */
+  rahmen: { typ: string; anker: string[]; innen: Kasten };
+  /**
+   * The span around the graphic (.hero-funken-feld) inside the frame, null if there is none: display, container-type,
+   * position, its computed top, right, bottom and left, how many boxes it has and its box.
+   */
+  feld: {
+    display: string;
+    typ: string;
+    position: string;
+    abstaende: string[];
+    kaesten: number;
+    kasten: Kasten;
+  } | null;
+};
+
+/**
+ * Where the sparks take their container units and unnamed container queries from (global.css, "Wide screens from
+ * 48rem"): WebKit (Safari, and every browser on iOS and iPadOS; seen in WebKitGTK 2.52.6) resolves both against a
+ * size of 0 below a query container that is placed by anchor positioning. In the jet from 48rem the frame is placed so;
+ * when it was the size container, 100cqw in --ex was 0 there, the sparks fell straight down from the start, and the
+ * query on 9.2em hid the deep sparks at every width. Chromium resolves them right either way and paints the same, so
+ * the tests check the structure instead: the query containers of the graphic, the frame and the span between them
+ * (.hero-funken-feld).
+ * Whether an element is placed by anchor positioning cannot be read from its computed style (the computed top and
+ * left of a positioned box are pixels), so this reads the style sheets: every declaration of a style rule matching the
+ * element whose @media and @supports conditions hold (other conditions, such as @container, count as holding) or of
+ * its style attribute, of a property of anchor positioning (position-anchor, position-area, inset-area, position-try)
+ * or with anchor() or anchor-size() in its value. anchor-name places nothing and does not count. A rule overridden in
+ * the cascade counts too, so the check is on the safe side.
+ */
+export function funkenContainer(page: Page): Promise<FunkenContainer> {
+  return page.locator(GRAFIK).evaluate((svg, ab48Abfrage) => {
+    const funktion = /\banchor(?:-size)?\(/;
+    const eigenschaft = /^(?:position-anchor|position-area|inset-area|position-try(?:-[a-z]+)?)$/;
+    const gilt = (regel: CSSRule) => {
+      for (let r = regel.parentRule; r; r = r.parentRule) {
+        if (r instanceof CSSMediaRule && !matchMedia(r.media.mediaText).matches) return false;
+        if (r instanceof CSSSupportsRule && !CSS.supports(r.conditionText)) return false;
+      }
+      return true;
+    };
+    const platzierend = (stil: CSSStyleDeclaration, wo: string) =>
+      Array.from(stil)
+        .filter((name) => eigenschaft.test(name) || funktion.test(stil.getPropertyValue(name)))
+        .map((name) => `${wo} { ${name}: ${stil.getPropertyValue(name).trim()} }`);
+    const anker = (el: Element): string[] => {
+      const treffer = platzierend((el as HTMLElement | SVGElement).style, 'style attribute');
+      const durchgehen = (regeln: CSSRuleList) => {
+        for (const regel of regeln) {
+          if (regel instanceof CSSStyleRule && el.matches(regel.selectorText) && gilt(regel)) {
+            treffer.push(...platzierend(regel.style, regel.selectorText));
+          }
+          if ('cssRules' in regel) durchgehen((regel as CSSGroupingRule).cssRules);
+        }
+      };
+      for (const blatt of document.styleSheets) durchgehen(blatt.cssRules);
+      return treffer;
+    };
+    const kasten = (r: DOMRect) => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
+
+    const container = [];
+    for (let el = svg.parentElement; el; el = el.parentElement) {
+      const s = getComputedStyle(el);
+      if (s.containerType !== 'normal') {
+        container.push({ klasse: el.className, typ: s.containerType, display: s.display, anker: anker(el) });
+      }
+    }
+    const rahmen = svg.closest('.hero-funken-rahmen');
+    if (!rahmen) throw new Error('no frame of the sparks (.hero-funken-rahmen)');
+    const rs = getComputedStyle(rahmen);
+    const r = rahmen.getBoundingClientRect();
+    const rand = (seite: string) => parseFloat(rs.getPropertyValue(`border-${seite}-width`));
+    const feld = svg.parentElement?.closest('.hero-funken-feld');
+    const fs = feld && rahmen.contains(feld) ? getComputedStyle(feld) : null;
+    return {
+      ab48: matchMedia(ab48Abfrage).matches,
+      schmal: matchMedia('(max-width: 40rem)').matches,
+      container,
+      rahmen: {
+        typ: rs.containerType,
+        anker: anker(rahmen),
+        innen: {
+          links: r.left + rand('left'),
+          oben: r.top + rand('top'),
+          rechts: r.right - rand('right'),
+          unten: r.bottom - rand('bottom'),
+        },
+      },
+      feld:
+        feld && fs
+          ? {
+              display: fs.display,
+              typ: fs.containerType,
+              position: fs.position,
+              abstaende: [fs.top, fs.right, fs.bottom, fs.left],
+              kaesten: feld.getClientRects().length,
+              kasten: kasten(feld.getBoundingClientRect()),
+            }
+          : null,
+    };
+  }, AB48);
+}
+
+/**
+ * Checks funkenContainer on the page. In every layout no query container of the graphic is placed by anchor
+ * positioning. In the jet from 48rem (strahl): the frame is placed so (control: the style sheets are read) and is no
+ * query container itself; the nearest query container of the graphic is the span around it (.hero-funken-feld), a size
+ * container shown as a block, absolutely placed with all four offsets 0 and so exactly as large as the frame (its
+ * padding box). Elsewhere (below 48rem, and from 48rem without anchor positioning) the span is transparent
+ * (display: contents, no box, no container), so the graphic is laid out and queries as without it: against the heading
+ * on small screens, against the hero above them.
+ */
+export function funkenContainerPruefen(lage: FunkenContainer, strahl: boolean, vorsatz: string) {
+  const text = `${vorsatz}: query containers of the sparks, nearest first ${JSON.stringify(lage.container)}`;
+  expect(lage.feld, `${vorsatz}: span around the graphic (.hero-funken-feld) inside the frame`).not.toBeNull();
+  const feld = lage.feld!;
+  expect(
+    lage.container.filter((c) => c.anker.length > 0),
+    `${text}: placed by anchor positioning`,
+  ).toEqual([]);
+  if (!strahl) {
+    expect(
+      { display: feld.display, typ: feld.typ, kaesten: feld.kaesten },
+      `${vorsatz}: span around the graphic (.hero-funken-feld) is transparent`,
+    ).toEqual({ display: 'contents', typ: 'normal', kaesten: 0 });
+    expect(lage.container[0]?.klasse, text).toBe(lage.schmal ? 'hero-titel' : 'hero');
+    return;
+  }
+  expect(lage.ab48, `${vorsatz}: layout from 48rem`).toBe(true);
+  expect(lage.rahmen.anker.length, `${vorsatz}: control, the frame is placed by anchor positioning`).toBeGreaterThan(0);
+  expect(lage.rahmen.typ, `${vorsatz}: container-type of the frame, placed by ${lage.rahmen.anker.join('; ')}`).toBe(
+    'normal',
+  );
+  expect(lage.container[0], text).toEqual({ klasse: 'hero-funken-feld', typ: 'size', display: 'block', anker: [] });
+  expect(
+    { position: feld.position, abstaende: feld.abstaende },
+    `${vorsatz}: the span around the graphic is placed against the frame`,
+  ).toEqual({ position: 'absolute', abstaende: ['0px', '0px', '0px', '0px'] });
+  for (const seite of ['links', 'oben', 'rechts', 'unten'] as const) {
+    expect(
+      feld.kasten[seite],
+      `${vorsatz}: ${seite} of the span ${JSON.stringify(feld.kasten)}, of the frame ${JSON.stringify(lage.rahmen.innen)}`,
+    ).toBeCloseTo(lage.rahmen.innen[seite], 1);
+  }
 }

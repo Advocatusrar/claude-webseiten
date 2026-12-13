@@ -24,7 +24,7 @@ export function pfadNormiert(pfad: string): string {
  * Internal path including the base path.
  * url('') -> '/'
  * url('blog') -> '/blog/'
- * url('vergleichstest/#rechner') -> '/vergleichstest/#rechner'
+ * url('rechner/#rechner-alter') -> '/rechner/#rechner-alter'
  * url('blog/artikel.md') -> '/blog/artikel.md'
  */
 export function url(pfad = ''): string {
@@ -42,10 +42,12 @@ export function absoluteUrl(pfad = '', site: string | URL | undefined = import.m
 export const pfade = {
   start: '',
   vergleichstest: 'vergleichstest/',
-  rechner: 'vergleichstest/#rechner',
+  testmethode: 'testmethode/',
+  rechner: 'rechner/',
   blog: 'blog/',
   kontakt: 'kontakt/',
   ueberMich: 'ueber-mich/',
+  nachFeuerkurs: 'nach-dem-feuerkurs/',
   impressum: 'impressum/',
   datenschutz: 'datenschutz/',
   artikel: (id: string) => `blog/${id}/`,
@@ -66,10 +68,12 @@ export const pfade = {
 export const pfadeEn = {
   start: 'en/',
   vergleichstest: 'en/comparison/',
-  rechner: 'en/comparison/#calculators',
+  testmethode: 'en/test-method/',
+  rechner: 'en/calculators/',
   blog: 'en/blog/',
   kontakt: 'en/contact/',
   ueberMich: 'en/about/',
+  nachFeuerkurs: 'en/after-the-fire-lighting-course/',
   impressum: 'en/legal-notice/',
   datenschutz: 'en/privacy/',
   artikel: (id: string) => `en/blog/${id}/`,

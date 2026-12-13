@@ -110,7 +110,7 @@ Für alle Kinder gilt: Funken schlagen sie nur mit einem Erwachsenen direkt dane
 
 ## Was sagt der Rechner zu Linkshändern?
 
-Der [Rechner zur Stablänge nach Alter](../../vergleichstest/#rechner) fragt die Händigkeit optional ab. Die Empfehlung zur Stabgröße unterscheidet aber nicht nach Händigkeit. Alle Werte im Rechner sind derzeit meine Annahmen und keine Messungen. Ich ersetze sie, sobald ich eigene Werte oder belegte Quellen habe.
+Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) fragt die Händigkeit optional ab. Die Empfehlung zur Stabgröße unterscheidet aber nicht nach Händigkeit. Alle Werte im Rechner sind derzeit meine Annahmen und keine Messungen. Ich ersetze sie, sobald ich eigene Werte oder belegte Quellen habe.
 
 ## Checkliste vor dem Kauf
 

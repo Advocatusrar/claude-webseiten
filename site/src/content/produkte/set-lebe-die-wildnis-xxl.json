@@ -1,0 +1,18 @@
+{
+  "name": "Lebe die Wildnis XXL",
+  "kategorie": "set",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22"
+    },
+    "stab": "stab-lebe-die-wildnis-xxl",
+    "striker": "striker-lebe-die-wildnis-xxl",
+    "schnur_cm": 26,
+    "schnurmessung": "ohne-vermerk",
+    "freie_laenge_cm": 15,
+    "puffer_cm": -3.7,
+    "mindestschnur_cm": 29.7
+  }
+}

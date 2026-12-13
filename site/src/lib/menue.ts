@@ -24,7 +24,7 @@ export function menueVerbinden(wurzel: Document | HTMLElement): void {
       knopf.focus();
     });
 
-    // A link in the menu closes it (also an anchor on the same page, such as the calculators).
+    // A link in the menu closes it (also a link to an anchor on the same page).
     ziel.addEventListener('click', (e) => {
       if (e.target instanceof Element && e.target.closest('a')) setzen(false);
     });

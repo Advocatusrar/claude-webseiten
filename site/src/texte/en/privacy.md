@@ -68,7 +68,7 @@ This website sets no cookies and uses no other storage in your browser either, s
 
 Fonts, scripts, stylesheets and images come exclusively from this website. No content is loaded from third-party servers: no external fonts, no videos, no maps and no social media buttons.
 
-The [calculators in the comparison](../comparison/#calculators) do their calculations directly in your browser. Your inputs are neither transmitted nor stored.
+The [calculators](../calculators/) do their calculations directly in your browser. Your inputs are neither transmitted nor stored.
 
 Articles link to sources from other providers. Only when you click such a link does your browser open the third-party page. Its privacy policy applies there.
 

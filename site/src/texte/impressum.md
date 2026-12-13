@@ -18,4 +18,4 @@ Langer Weinberg 6\
 
 Diese Website enthält keine Werbung und keine Affiliate-Links. Links zu Herstellern, Händlern oder Quellen sind normale Links ohne Provision.
 
-Was ich teste und wie ich bewerte, entscheide ich selbst. Wie ich teste, steht im [Vergleichstest](../vergleichstest/).
+Was ich teste und wie ich bewerte, entscheide ich selbst. Wie ich teste, steht auf der Seite [So teste ich](../testmethode/).

@@ -191,7 +191,7 @@ const SEITEN_MIT_ADRESSE = ['kontakt/', 'impressum/', 'datenschutz/'];
 const MARKDOWN_SEITEN: [string, string][] = [
   ['impressum/', 'impressum.md'],
   ['datenschutz/', 'datenschutz.md'],
-  ['vergleichstest/', 'testmethodik.md'],
+  ['testmethode/', 'testmethodik.md'],
 ];
 
 /** Responses searched for mailto: pages, Markdown, plain text, XML and SVG (no scripts or styles). */

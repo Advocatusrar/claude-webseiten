@@ -14,7 +14,8 @@ stand: 2026-12-04
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
-testbasiert: true
+testbasiert: false
+messungen: true
 quellen:
   - titel: "Wildo Catalog 2023, S. 15: Fire-Flash® Pro"
     url: "https://www.wildo.se/wp-content/uploads/2023/01/Wildo_Catalog_2023.pdf#page=15"
@@ -36,6 +37,9 @@ Kurz gesagt: Achte beim Striker zuerst auf die Kante. Sie muss härter sein als 
 Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt über 100 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
 
 Was ist also wichtiger, der Striker oder der [Ferrocerium-Stab](../feuerstahl-worauf-achten/)? Nach meinen Erfahrungen aus den Kursen und [meinen Vergleichen](../../vergleichstest/) verschiedener Feuerstahlsets achte ich zuerst auf den Striker. Mit einem passenden Schaber spielt die Wahl des Mischmetallstabs für die Funkenbildung meist eine geringere Rolle. Beim Sharpal 129N habe ich allerdings gemerkt, dass seine harte Kante nicht mit jedem Stab gleich gut funktioniert.
+
+![Drei Striker liegen auf einer Baumscheibe. Oben liegt einer mit schwarzem Griff und der Aufschrift „The Bear Essentials“, darunter einer mit grauem Griff und der Aufschrift „wildo“. Unten liegt einer mit schwarzem Griff, daneben eine orangefarbene Kappe.](../../assets/bilder/striker-favoriten.jpg)
+*Drei meiner Striker: Wildo, Sharpal 129N und der Tungsten Striker von The Bear Essentials*
 
 ## Worauf solltest du bei der Auswahl deines Strikers achten?
 

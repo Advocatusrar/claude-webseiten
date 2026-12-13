@@ -7,7 +7,7 @@ import Foto from '../../../components/Foto.astro';
 import feuerVorTarp from '../../../assets/bilder/feuer-vor-tarp.jpg';
 import kaminfeuer from '../../../assets/bilder/kaminfeuer.jpg';
 import { SITE } from '../../../site';
-import { alleArtikel, fuerZielgruppe } from '../../../lib/blog';
+import { alleArtikel, zielgruppenArtikel } from '../../../lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS, zielgruppenBeschreibung, type Zielgruppe } from '../../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../../lib/url';
 import { breadcrumbLd, type Krume } from '../../../lib/jsonld';
@@ -18,14 +18,14 @@ export const getStaticPaths = (() =>
 
 const zielgruppe = Astro.params.zielgruppe as Zielgruppe;
 const info = ZIELGRUPPEN[zielgruppe];
-const artikel = fuerZielgruppe(await alleArtikel(), zielgruppe);
+const artikel = zielgruppenArtikel(await alleArtikel(), zielgruppe);
 // A page without articles stays reachable for visitors, but is not offered to search
 // engines: noindex here, which also keeps it out of the sitemap (astro.config.mjs)
 // and out of llms.txt.
 const leer = artikel.length === 0;
 
 const krumen: Krume[] = [
-  { name: 'Basecamp', pfad: pfade.start },
+  { name: 'Start', pfad: pfade.start },
   { name: 'Blog', pfad: pfade.blog },
   { name: info.name, pfad: pfade.zielgruppe(zielgruppe) },
 ];
@@ -87,6 +87,16 @@ const jsonLd = [
         <h1>Zielgruppe: {info.name}</h1>
         <p class="lead">{info.text}</p>
       </>
+    )}
+    {/* "Feuerkurs bei mir": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem Feuerkurs, ...") */}
+    {zielgruppe === 'eltern-kinder' && (
+      <div class="box">
+        <p>
+          Dein Kind hat einen Feuerkurs bei mir besucht? Auf der Seite{' '}
+          <a href={url(pfade.nachFeuerkurs)}>Nach dem Feuerkurs</a> stehen Sicherheitspunkte, eine Checkliste und der
+          Rechner zur Stabgröße nach Alter.
+        </p>
+      </div>
     )}
     {!leer ? (
       <ArtikelListe artikel={artikel} ebene={2} />

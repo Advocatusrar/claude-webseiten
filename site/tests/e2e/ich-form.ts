@@ -57,11 +57,33 @@ export const NICHT_ICH_FORM_EN = new RegExp(
 );
 
 /**
+ * Product names that contain a word of the English rule as part of the name, not as the operator speaking: names stay
+ * as they are written (site/CLAUDE.md). Each is exempt only as the whole name, in exactly this spelling and as whole
+ * words; the same word anywhere else, also "Ours" alone or before another name, stays checked. Anything else needs a
+ * new entry with its reason.
+ */
+export const NAMEN_EN: readonly { text: string; grund: string }[] = [
+  { text: 'Ours Furtif XL', grund: 'Produktname eines Feuerstahls (buying-a-striker, 6. Dezember 2026)' },
+];
+
+const regexText = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The names of NAMEN_EN, each as whole words (any white space between them). */
+const NAMEN_EN_MUSTER = NAMEN_EN.map(
+  ({ text }) =>
+    new RegExp(`(?<![\\p{L}\\p{N}])${text.split(/\s+/).map(regexText).join('\\s+')}(?![\\p{L}\\p{N}])`, 'gu'),
+);
+
+/**
  * Every forbidden word of the English rule in a text, with context. "US" in capitals is the
- * abbreviation of the United States (US standard, US dollar), not "us", and stays allowed.
+ * abbreviation of the United States (US standard, US dollar), not "us", and stays allowed, as do
+ * the product names of NAMEN_EN.
  */
 export function fundstellenEn(text: string): string[] {
-  const t = text.replace(UNSICHTBAR, '').replace(/\s+/g, ' ');
+  const t = NAMEN_EN_MUSTER.reduce(
+    (s, muster) => s.replace(muster, ' '),
+    text.replace(UNSICHTBAR, '').replace(/\s+/g, ' '),
+  );
   return [...t.matchAll(NICHT_ICH_FORM_EN)]
     .filter((m) => m[0] !== 'US')
     .map((m) => {

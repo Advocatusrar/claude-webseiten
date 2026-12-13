@@ -30,8 +30,11 @@ import { AUSNAHMEN, datumErwartet, deutscheStellen, nichtBritischeDaten, tags } 
 const SPEZ_ADRESSEN: Record<string, string> = {
   '': 'en/',
   'vergleichstest/': 'en/comparison/',
+  'testmethode/': 'en/test-method/',
+  'rechner/': 'en/calculators/',
   'blog/': 'en/blog/',
   'ueber-mich/': 'en/about/',
+  'nach-dem-feuerkurs/': 'en/after-the-fire-lighting-course/',
   'kontakt/': 'en/contact/',
   'impressum/': 'en/legal-notice/',
   'datenschutz/': 'en/privacy/',
@@ -68,7 +71,7 @@ describe('SEITEN, the table of page pairs', () => {
       if (en === undefined) continue;
       const [dePfad, deAnker] = de.split('#');
       expect(SPEZ_ADRESSEN[dePfad], `${n}: ${de} steht nicht in der Adresstabelle`).toBeDefined();
-      // a section (rechner: vergleichstest/#rechner) lies on the English page of its German page
+      // a section (an entry with "#", none at the moment) lies on the English page of its German page
       if (deAnker === undefined) expect(en, n).toBe(SPEZ_ADRESSEN[dePfad]);
       else expect(en, n).toMatch(new RegExp(`^${SPEZ_ADRESSEN[dePfad].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}#.+`));
     }
@@ -102,7 +105,10 @@ describe('seitenPfad', () => {
     ['datenschutz', 'en', 'en/privacy/'],
     ['ueberMich', 'de', 'ueber-mich/'],
     ['ueberMich', 'en', 'en/about/'],
-    ['rechner', 'de', 'vergleichstest/#rechner'],
+    ['rechner', 'de', 'rechner/'],
+    ['rechner', 'en', 'en/calculators/'],
+    ['testmethode', 'de', 'testmethode/'],
+    ['testmethode', 'en', 'en/test-method/'],
     ['llms', 'de', 'llms.txt'],
   ] as const)('%s in %s is %j', (seite, sprache, erwartet) => {
     expect(seitenPfad(seite, sprache)).toBe(erwartet);
@@ -166,6 +172,7 @@ describe('seitenpaar', () => {
   const vergleich = { de: 'vergleichstest/', en: 'en/comparison/' };
   const ueberMich = { de: 'ueber-mich/', en: 'en/about/' };
   const blog = { de: 'blog/', en: 'en/blog/' };
+  const rechner = { de: 'rechner/', en: 'en/calculators/' };
 
   it.each([
     ['', start],
@@ -184,9 +191,15 @@ describe('seitenpaar', () => {
     ['kontakt/', kontakt],
     ['en/contact/', kontakt],
     ['vergleichstest/', vergleich],
+    // the short section of the old anchor belongs to the comparison page, not to the calculators page
     ['vergleichstest/#rechner', vergleich],
     ['en/comparison/', vergleich],
     ['en/comparison/#calculators', vergleich],
+    ['rechner/', rechner],
+    ['rechner/#rechner-alter', rechner],
+    ['/rechner', rechner],
+    ['en/calculators/', rechner],
+    ['en/calculators/#rechner-lebensdauer', rechner],
     ['ueber-mich/', ueberMich],
     ['en/about/', ueberMich],
     ['#inhalt', start],
@@ -241,6 +254,8 @@ describe('gegenstuecke', () => {
     ['en/privacy', [{ sprache: 'de', pfad: 'datenschutz/' }]],
     ['kontakt/', [{ sprache: 'en', pfad: 'en/contact/' }]],
     ['vergleichstest/#rechner', [{ sprache: 'en', pfad: 'en/comparison/' }]],
+    ['rechner/#rechner-alter', [{ sprache: 'en', pfad: 'en/calculators/' }]],
+    ['en/calculators/', [{ sprache: 'de', pfad: 'rechner/' }]],
     ['gibt-es-nicht/', []],
     ['en/contact/', [{ sprache: 'de', pfad: 'kontakt/' }]],
   ])('of %j is %j', (pfad, erwartet) => {
@@ -275,6 +290,8 @@ describe('fehltInSprache', () => {
     '/en/contact/',
     'en/comparison/',
     'en/comparison/#calculators',
+    'en/calculators/',
+    'en/calculators/#rechner-alter',
     'en/blog/',
     'en/blog',
   ])('%j is not missing', (pfad) => {
@@ -290,6 +307,8 @@ describe('fehltInSprache', () => {
     'en/gibt-es-nicht/',
     'en/legal-notice/x/',
     'en/impressum/',
+    // the German address of the calculators under en/ is no page
+    'en/rechner/',
   ])('%j is missing in English', (pfad) => {
     expect(fehltInSprache(pfad)).toBe(true);
   });
@@ -314,7 +333,7 @@ describe('future page pairs', () => {
 
   function allesUebersetzt() {
     SEITEN.vergleichstest.en = 'en/comparison/';
-    SEITEN.rechner.en = 'en/comparison/#calculators';
+    SEITEN.rechner.en = 'en/calculators/';
     SEITEN.blog.en = 'en/blog/';
     SEITEN.kontakt.en = 'en/contact/';
     SEITEN.llms.en = 'en/llms.txt';
@@ -327,12 +346,14 @@ describe('future page pairs', () => {
     expect(gegenstuecke('en/blog/')).toEqual([{ sprache: 'de', pfad: 'blog/' }]);
     expect(seitenpaar('en/llms.txt')).toEqual({ de: 'llms.txt', en: 'en/llms.txt' });
     expect(fehltInSprache('en/contact/')).toBe(false);
-    expect(fehltInSprache('en/comparison/#calculators')).toBe(false);
+    expect(fehltInSprache('en/calculators/#rechner-alter')).toBe(false);
     expect(fehltInSprache('en/blog/audience/beginners/')).toBe(true);
   });
 
-  it('of a section (rechner) never stand for the page itself: the comparison page pairs with its page', () => {
+  it('of a section (an entry with "#", as the calculators were until 6 December 2026) never stand for the page itself: the comparison page pairs with its page', () => {
     allesUebersetzt();
+    SEITEN.rechner = { de: 'vergleichstest/#rechner', en: 'en/comparison/#calculators' };
+    expect(fehltInSprache('en/comparison/#calculators')).toBe(false);
     const vergleich = { de: 'vergleichstest/', en: 'en/comparison/' };
     expect(seitenpaar('vergleichstest/')).toEqual(vergleich);
     expect(seitenpaar('en/comparison/')).toEqual(vergleich);
@@ -485,7 +506,7 @@ describe('check for German text on English pages', () => {
     'Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Cyprus',
     'Posteo e.K., Methfesselstr. 38, 10965 Berlin',
     'Sparks & Steel | Independent ferro rod and striker guide',
-    'Basecamp, Blog, Outdoor, Bushcraft, Survival, Striker',
+    'Home, Blog, Outdoor, Bushcraft, Survival, Striker',
   ])('leaves %j alone', (text) => {
     expect(deutscheStellen(text)).toEqual([]);
   });
@@ -499,6 +520,18 @@ describe('check for German text on English pages', () => {
     for (const a of AUSNAHMEN) expect(deutscheStellen(`Address: ${a.text}`), a.text).toEqual([]);
     expect(woerter('Düsseldorfer Straße')).toEqual(['ß']);
     expect(woerter('Datenschutzaufsicht für alle')).toEqual(['Datenschutzaufsicht', 'alle', 'ü']);
+  });
+
+  // product names of buying-a-striker (6 December 2026): of them only "Ödland XXL 20 cm" has a character the
+  // check finds
+  it('allows the product name „Ödland XXL 20 cm“ as a whole only, and the other German product names without an entry', () => {
+    expect(AUSNAHMEN.filter((a) => /^Ödland/.test(a.text)).map((a) => a.text)).toEqual(['Ödland XXL 20 cm']);
+    expect(deutscheStellen('| Ödland XXL 20 cm | 1 | 4.0 cm | 3.5 cm |')).toEqual([]);
+    expect(deutscheStellen('Lebe die Wildnis XXL, Forest Fundamentals Beast 8 Zoll')).toEqual([]);
+    expect(woerter('Ödland')).toEqual(['Ö']);
+    expect(woerter('the Ödland XXL')).toEqual(['Ö']);
+    expect(woerter('Ödland XXL 30 cm')).toEqual(['Ö']);
+    expect(woerter('Ödland XXL 20 cm für alle')).toEqual(['alle', 'ü']);
   });
 
   it('cannot be fooled by a soft hyphen or a zero-width space', () => {

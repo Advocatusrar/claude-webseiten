@@ -1,0 +1,18 @@
+{
+  "name": "Outdoor Ninja The Legend XXXL",
+  "kategorie": "set",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22"
+    },
+    "stab": "stab-outdoor-ninja-the-legend-xxxl",
+    "striker": "striker-outdoor-ninja-the-legend-xxxl",
+    "schnur_cm": 35,
+    "schnurmessung": "ohne-vermerk",
+    "freie_laenge_cm": 25.5,
+    "puffer_cm": 4,
+    "mindestschnur_cm": 31
+  }
+}

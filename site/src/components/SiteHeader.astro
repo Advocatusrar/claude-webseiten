@@ -1,7 +1,6 @@
 ---
 // Site header: name, main navigation and language switcher (only if the layout passes a `paar`, see Base.astro).
-// The navigation lists only pages that exist in the language of the page. "Rechner" is an anchor on the comparison
-// page, not a page of its own, so it is never marked as current.
+// The navigation lists only pages that exist in the language of the page.
 // Layout (global.css, "Skip link, header, footer"): from 48rem name, navigation and, at the right end behind a thin
 // line, the switcher in one row. Below 48rem the switcher sits at the top right beside the name, and the navigation
 // folds behind a menu button (src/lib/menue.ts). The button and the folding need the mark `mit-skript` on <html>, which
@@ -30,8 +29,8 @@ const punkte = namen.flatMap((n) => {
   return pfad === undefined ? [] : [{ name: ui.seiten[n], pfad }];
 });
 
-// "page" for the exact page, "true" for pages inside a section (e.g. an article in the blog). An anchor (the
-// calculators on the comparison page) is no page and is never current.
+// "page" for the exact page, "true" for pages inside a section (e.g. an article in the blog). A path with an
+// anchor is no page and is never current.
 function current(pfad: string): 'page' | 'true' | undefined {
   if (pfad.includes('#')) return undefined;
   if (aktuell === pfad) return 'page';

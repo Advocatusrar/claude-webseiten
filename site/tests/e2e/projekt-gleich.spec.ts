@@ -1,8 +1,8 @@
 // Guard for the tests that run in one project only (projekte.ts). The two projects differ only in the colour scheme
 // (light, dark) and the viewport (360 × 800, 1280 × 900); a test that sets the width itself sees the other project
 // only through the colour scheme and the height of the viewport. So this checks, for both start pages at every width,
-// type size and motion preference those tests use (and with forced colours and with each forced font where they use
-// them): the hero laid out light in a viewport 800 px high is the same as dark in one 900 px high. Same boxes, same
+// type size and motion preference those tests use (and with forced colours, with each forced font and without anchor
+// positioning where they use them): the hero laid out light in a viewport 800 px high is the same as dark in one 900 px high. Same boxes, same
 // computed styles (colours set aside: they are what the colour scheme is for), and the same sparks at the same points
 // of their flight. If the colour scheme or the height ever changes the layout, this fails, and the tests in one project
 // would have to run in both again.
@@ -13,8 +13,24 @@
 // that height, with the motion preference of the projects (none set: no-preference). In the project those specs run in
 // (SCHMAL_GROSS).
 import { expect, test, type Browser, type BrowserContext, type ElementHandle, type Page } from '@playwright/test';
-import { ALLE_BREITEN, DESKTOP, DESKTOP_SCHRIFT, FARBEN_STILL, GROSS_BREITEN, MOBIL_KURZ } from './hero-breiten';
-import { aufHeroText, aufUeberschrift, RUECKFALL, schriftenDesTexts, WORTLAUT_SCHRIFTEN } from './hero-funken';
+import {
+  ALLE_BREITEN,
+  DESKTOP,
+  DESKTOP_SCHRIFT,
+  FARBEN_STILL,
+  GROSS_BREITEN,
+  KLEIN_BREITEN,
+  MOBIL_KURZ,
+  ohneAnkerBreiten,
+} from './hero-breiten';
+import {
+  aufHeroText,
+  aufUeberschrift,
+  ohneAnker,
+  RUECKFALL,
+  schriftenDesTexts,
+  WORTLAUT_SCHRIFTEN,
+} from './hero-funken';
 import { STARTSEITEN } from './hilfen';
 import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
 import {
@@ -29,8 +45,9 @@ import {
   laengsteTexte,
   langeEinheit,
   LANGE_EINHEIT_UEBERALL,
+  RECHNERSEITEN,
   reglerAnsEnde,
-  VERGLEICHSSEITEN,
+  WIE_GELADEN,
 } from './rechner-zustaende';
 import {
   BREITE_SCHRIFT,
@@ -43,10 +60,12 @@ import {
   TABELLEN,
   VERDOPPELUNGEN,
   VERGROESSERUNGEN,
+  VERKLEINERUNGEN,
   type Messfall,
   type Vergroesserung,
 } from './schriftgroesse';
 import { ALLE_SEITEN, TABELLEN_SEITEN } from './seitenliste';
+import { allesAufklappen } from './tabellen';
 
 type Bewegung = 'reduce' | 'no-preference';
 
@@ -74,6 +93,36 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
       const FARBE = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?:[^()]|\([^()]*\))*\)|#[\da-f]{3,8}\b/gi;
       const wurzeln = [...document.querySelectorAll(wurzel)];
       if (wurzeln.length === 0) throw new Error(`nothing matches ${wurzel}`);
+      // Every image that can move or resize what is compared (inside it or before it in the document) loaded with the
+      // source chosen for this viewport, lazy ones too (made eager). A lazy image near the distance from which Chromium
+      // loads it (which depends on the connection it estimates) was loaded on one side and not on the other under load:
+      // the photo of /en/ at 320 px, 2094 px down, is 0.19 px taller once loaded (the proportions of its file, not quite
+      // those of its width and height), and the page heights were 0.21 px apart. Waited for by the load (or error) of each
+      // image that is not complete, until none is left. The same after a wider viewport: Chromium picks a larger source
+      // from srcset and shows the smaller one until it has loaded, and the files differ in proportion by rounding. On
+      // /vergleichstest/ from 390 to 640 px (browser font size 24 px) the photo of the products is 260.92 px high with the
+      // 480w file and 260.67 px with the 800w one, and the page heights were 0.25 px apart; in the CI the same on /, /en/
+      // and an article at 640 and 767 px (0.25 to 0.5 px). Chromium picks the larger source by the first frame after the
+      // resize (30 of 30 times with a delayed network), so this comes after the two frames above: checked before them,
+      // such an image is still complete.
+      const bilder = () =>
+        [...document.images].filter((img) =>
+          wurzeln.some((w) => w.contains(img) || img.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING),
+        );
+      for (const img of bilder()) img.loading = 'eager';
+      for (let offen = bilder().filter((img) => !img.complete); offen.length > 0;) {
+        await Promise.all(
+          offen.map(
+            (img) =>
+              new Promise((fertig) => {
+                img.addEventListener('load', fertig, { once: true });
+                img.addEventListener('error', fertig, { once: true });
+              }),
+          ),
+        );
+        await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+        offen = bilder().filter((img) => !img.complete);
+      }
       const elemente = wurzeln.flatMap((root) => [root, ...root.querySelectorAll('*')]);
       const namen = elemente.map((el, i) => `${i} ${el.localName}.${el.getAttribute('class') ?? ''}`);
       // Boxes in the document, not in the viewport: an action such as a key press scrolls its element into view,
@@ -310,10 +359,12 @@ async function erzwingen(page: Page, art: Erzwungen, schrift: string): Promise<v
  * font is installed if they are all faces of it, such as "DejaVu Sans (DejaVuSans-Bold)". The hero tests skip where
  * the text they force the font on is drawn in another one. The probe is set with an inline !important style, so no
  * style of the page reaches it: a style that kept one side from the font would show in the comparison, not hide
- * behind a skip.
+ * behind a skip. The fonts are read once the probe is laid out and painted: read right after it was added, the first
+ * probe of a font in a page reported no font at all, so the font counted as not installed (DejaVu Sans with a browser
+ * font size of 14 and 15 px at 672 and 720 px, every time; with 12 px at 576 px not).
  */
 async function installiert(page: Page, schrift: string): Promise<{ ja: boolean; namen: string[] }> {
-  await page.evaluate((schrift) => {
+  await page.evaluate(async (schrift) => {
     const probe = document.createElement('span');
     probe.id = 'schriftprobe';
     const hero = document.querySelector('.hero-inhalt');
@@ -322,6 +373,9 @@ async function installiert(page: Page, schrift: string): Promise<{ ja: boolean; 
     probe.style.cssText = 'position: absolute; top: 0; left: 0; visibility: hidden';
     probe.style.setProperty('font-family', `'${schrift}'`, 'important');
     document.body.append(probe);
+    await document.fonts.ready;
+    document.body.getBoundingClientRect();
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
   }, schrift);
   try {
     const namen = await schriftenDesTexts(page, ['#schriftprobe']);
@@ -338,8 +392,23 @@ for (const f of FASSUNGEN) {
     EIN_PROJEKT[f.sprache],
     () => {
       for (const bewegung of ['no-preference', 'reduce'] as const) {
+        // Then laid out without anchor positioning (ohneAnker, checked as there), at the widths hero-ohne-anker.spec.ts
+        // checks it at (OHNE_ANKER). Both load the page with the motion preference and then edit its style sheets;
+        // the edits do not depend on the width, so making them here at the last width of ALLE_BREITEN and resizing
+        // gives the same page as making them at each width.
         test(`at every width of the hero tests (${bewegung})`, async ({ browser, baseURL }) => {
-          await vergleichen(browser, baseURL, { pfad: f.pfad, bewegung, breiten: ALLE_BREITEN }, '.hero');
+          const breiten = ohneAnkerBreiten(f.sprache, bewegung);
+          await vergleichen(
+            browser,
+            baseURL,
+            {
+              pfad: f.pfad,
+              bewegung,
+              breiten: ALLE_BREITEN,
+              zustaende: breiten.length ? [{ name: 'without anchor positioning', herstellen: ohneAnker, breiten }] : [],
+            },
+            '.hero',
+          );
         });
 
         for (const v of [...VERGROESSERUNGEN, ...VERDOPPELUNGEN]) {
@@ -351,6 +420,31 @@ for (const f of FASSUNGEN) {
               '.hero',
             );
           });
+        }
+
+        // Smaller type on wide screens, with the widest fallback font forced on all text of the hero, where
+        // hero-klein-de.spec.ts checks it (KLEIN_BREITEN: both start pages, moving). Not skipped where the font is not
+        // installed: that spec still compares the sparks there, in the font both sides fall back to.
+        if (bewegung === 'no-preference') {
+          for (const v of VERKLEINERUNGEN.filter((v) => KLEIN_BREITEN[f.sprache][v.name])) {
+            test(`with ${v.name} and ${BREITE_SCHRIFT} forced ${AUF_HERO_TEXT.wo} (${bewegung})`, async ({
+              browser,
+              baseURL,
+            }) => {
+              await vergleichen(
+                browser,
+                baseURL,
+                {
+                  pfad: f.pfad,
+                  bewegung,
+                  breiten: KLEIN_BREITEN[f.sprache][v.name],
+                  groesser: v,
+                  nachLaden: (page) => erzwingen(page, AUF_HERO_TEXT, BREITE_SCHRIFT),
+                },
+                '.hero',
+              );
+            });
+          }
         }
 
         test(`with forced colours (${bewegung})`, async ({ browser, baseURL }) => {
@@ -395,23 +489,30 @@ for (const f of FASSUNGEN) {
 
 /**
  * The states the specs for larger type check a page in after loading, in their order, and the widths they check them
- * at. On every page with stacked tables (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded with BREITE_SCHRIFT
- * as the page font (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL)
- * are compared at TABELLEN.breiten, then the page font as it was. The states rechner-schriftgroesse.spec.ts checks the
- * calculators in: with SCHRIFTEN on the German comparison page the long unit (then the units as they were), the sliders
- * at the ends for the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with
- * VERDOPPELUNGEN on both comparison pages, after the forced font, the widest values, the longest texts and the long
- * unit, at RECHNER.doppelt. None on other pages and in the checks of the mark alone (MARKIERUNG), which look at the
- * page as loaded only.
+ * at. Both specs open the collapsible blocks (details, closed as delivered: formula, parameters and the age table of
+ * the calculators) right after loading and keep them open (allesAufklappen in tabellen.ts); on the calculators pages
+ * that is a state of its own (WIE_GELADEN), compared in the calculators. On every page with stacked tables
+ * (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded, its blocks open, with BREITE_SCHRIFT as the page font
+ * (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL) are compared at
+ * TABELLEN.breiten, then the page font as it was. The states rechner-schriftgroesse.spec.ts checks the calculators in:
+ * with SCHRIFTEN on the German calculators page the long unit (then the units as they were), the sliders at the ends
+ * for the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with VERDOPPELUNGEN on both
+ * calculators pages, after the forced font, the widest values, the longest texts and the long unit, at
+ * RECHNER.doppelt. None on other pages; in the checks of the mark alone (MARKIERUNG) only the blocks opened.
  */
 function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBreiten'> {
-  const seite = VERGLEICHSSEITEN.find((s) => s.pfad === fall.pfad);
+  const seite = RECHNERSEITEN.find((s) => s.pfad === fall.pfad);
+  // At every width of the case: the checks of the mark alone (MARKIERUNG) look at it on a wide screen as well.
+  const aufgeklappt: Zustand = { name: WIE_GELADEN, herstellen: allesAufklappen, breiten: fall.breiten };
   if (VERDOPPELUNGEN.includes(fall.schrift)) {
-    const zustaende: Zustand[] = [];
+    const zustaende: Zustand[] = seite ? [aufgeklappt] : [];
     if (TABELLEN_SEITEN.includes(fall.pfad)) {
       zustaende.push({
         name: `the stacked tables with ${BREITE_SCHRIFT} as the page font`,
-        herstellen: (page) => seitenschrift(page, BREITE_SCHRIFT),
+        herstellen: async (page) => {
+          await allesAufklappen(page);
+          return seitenschrift(page, BREITE_SCHRIFT);
+        },
         zurueck: async (_page, stil) => {
           await (stil as ElementHandle<HTMLStyleElement>).evaluate((el) => el.remove());
         },
@@ -431,9 +532,11 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
     }
     return zustaende.length > 0 ? { zustaende, zustandBreiten: RECHNER.doppelt } : {};
   }
-  if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return {};
+  if (!seite) return {};
+  if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return { zustaende: [aufgeklappt] };
   return {
     zustaende: [
+      aufgeklappt,
       {
         name: LANGE_EINHEIT_UEBERALL,
         herstellen: langeEinheit,
@@ -448,7 +551,7 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
 }
 
 // The specs for larger type on narrow screens: every page they load, with each type size at all its widths; on the
-// comparison pages also the calculators (both boxes, [data-rechner]) in every state the calculator checks use, at the
+// calculators pages also the calculators (both boxes, [data-rechner]) in every state the calculator checks use, at the
 // widths they use it, and on every page with stacked tables those tables with a forced font (zustaendeDerSeite). Where
 // that font is not installed, both sides fall back to the same font, so the comparison still holds and is not skipped.
 for (const fall of messfaelle(

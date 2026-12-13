@@ -1,0 +1,21 @@
+{
+  "name": "Forest Fundamentals Beast 8 Zoll",
+  "kategorie": "striker",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22",
+      "kanten": "2026-09-29"
+    },
+    "nutzbarer_griff_cm": 3.5,
+    "paracord_cm": 7,
+    "griff_gesamt_cm": 10.5,
+    "scharfe_kanten": 2,
+    "kantenlaenge_cm": 1.6,
+    "loch_mm": 5.92,
+    "loch_herkunft": "foto",
+    "notiz": "Zweite Kante 3,1 cm lang.",
+    "notiz_en": "Second edge 3.1 cm long."
+  }
+}

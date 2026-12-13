@@ -161,7 +161,11 @@ export const NICHT_BRITISCHES_DATUM = new RegExp(
  *   is written, it is not translated;
  * - Düsseldorf: place name, location of the data centre (privacy policy);
  * - "Bayerisches Landesamt für Datenschutzaufsicht": official German name of the supervisory
- *   authority, given in brackets after its English name, so readers can find the authority.
+ *   authority, given in brackets after its English name, so readers can find the authority;
+ * - "Ödland XXL 20 cm": product name of a striker in the measurement table of buying-a-striker, written as the
+ *   product is sold, as in the German original (6 December 2026). Only the whole name is exempt: "Ödland" alone or in
+ *   another name stays checked. The other German product names there ("Lebe die Wildnis XXL", "Forest Fundamentals
+ *   Beast 8 Zoll") have no word or character the check finds, so they need no entry.
  *
  * The link to the German legal version and the German entry of the language switcher are no
  * exceptions here: they are marked lang="de-DE" and handled as elements by the browser test, as are
@@ -179,6 +183,7 @@ export const AUSNAHMEN: readonly { text: string; grund: string }[] = [
     text: 'Bayerisches Landesamt für Datenschutzaufsicht',
     grund: 'amtlicher Name der Aufsichtsbehörde, in Klammern nach dem englischen Namen',
   },
+  { text: 'Ödland XXL 20 cm', grund: 'Produktname eines Strikers (Messtabelle in buying-a-striker)' },
 ];
 
 /** Soft hyphen and zero-width characters: they hide a word from the pattern, not from readers. */

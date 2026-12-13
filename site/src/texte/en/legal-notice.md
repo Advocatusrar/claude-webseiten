@@ -18,4 +18,4 @@ Langer Weinberg 6\
 
 This website contains no advertising and no affiliate links. Links to manufacturers, retailers or sources are ordinary links without commission.
 
-I decide for myself what I test and how I rate it. How I test is explained in the [comparison](../comparison/).
+I decide for myself what I test and how I rate it. How I test is explained on the page [How I test](../test-method/).

@@ -1,0 +1,129 @@
+// Trusted Types: the Content-Security-Policy of the web server ends with require-trusted-types-for 'script'
+// (site/docker/nginx.conf), so the browser blocks every plain string handed to a DOM sink (innerHTML,
+// insertAdjacentHTML, document.write, the src of a script, eval ...) and the script that does it breaks. The pages
+// with scripts must run and work under that policy: the German start page (mark in <head>, menu button, hero), the
+// calculators on /rechner/ and the English calculators with the menu. astro preview sends no headers, so each test
+// puts the policy of docker/nginx.conf on the response of its page (against the image it replaces the same value),
+// records every securitypolicyviolation and uncaught error while the scripts load and while the menu button and the
+// calculator fields are used, and last proves the policy is in force: an innerHTML assignment of a string throws, and
+// its violation arriving also means every earlier one has (they are queued in order). That the image sends this
+// policy: server.spec.ts. The scripts do not depend on the viewport or the colour scheme, so one project, mobil-hell,
+// where the menu button shows (below 48rem).
+import { expect, test, type Page } from '@playwright/test';
+import { cspAusNginx } from './csp';
+import { NUR_MOBIL_HELL } from './projekte';
+
+const CSP = cspAusNginx();
+
+/** Text of the control assignment, to tell its violation from the others. */
+const KONTROLLE = 'trusted-types-kontrolle';
+
+type MitProtokoll = Window & { cspVerstoesse?: string[] };
+
+/** Opens and closes the menu by its button and by Escape. */
+async function menue(page: Page): Promise<void> {
+  const knopf = page.locator('.site-header button.menue-knopf');
+  await knopf.click();
+  await expect(knopf).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+}
+
+const LEBENSDAUER = '[data-rechner="lebensdauer"]';
+const ALTER = '[data-rechner="alter"]';
+
+/** Types a value into a text field of the rod life calculator. */
+async function lebensdauer(page: Page): Promise<void> {
+  await page.locator(`${LEBENSDAUER} #ld-durchmesser_mm-zahl`).fill('7.5');
+}
+
+/**
+ * Waits until the rod life calculator has taken the value and made its delayed announcement (400 ms after the input,
+ * src/lib/regler.ts). Called after the other inputs of the page, so the announcements run side by side.
+ */
+async function lebensdauerFertig(page: Page): Promise<void> {
+  await expect(page.locator(`${LEBENSDAUER} #ld-durchmesser_mm`)).toHaveValue('7.5');
+  await expect(page.locator(`${LEBENSDAUER} [data-ansage]`)).not.toBeEmpty();
+}
+
+const SEITEN: { pfad: string; name: string; bedienen: (page: Page) => Promise<void> }[] = [
+  { pfad: '', name: 'German start page', bedienen: menue },
+  {
+    pfad: 'rechner/',
+    name: 'German calculators',
+    bedienen: async (page) => {
+      await lebensdauer(page);
+      // The age calculator: slider to its end; the matching row is marked and announced.
+      await page.locator(`${ALTER} #alt-alter`).press('End');
+      await expect(page.locator(`${ALTER} tr.aktiv`)).toHaveCount(1);
+      await expect(page.locator(`${ALTER} [data-ansage]`)).not.toBeEmpty();
+      await lebensdauerFertig(page);
+    },
+  },
+  {
+    pfad: 'en/calculators/',
+    name: 'English calculators',
+    bedienen: async (page) => {
+      await lebensdauer(page);
+      await menue(page);
+      await lebensdauerFertig(page);
+    },
+  },
+];
+
+test.describe('Trusted Types under the policy of the web server', { tag: NUR_MOBIL_HELL }, () => {
+  for (const s of SEITEN) {
+    test(`${s.name}: the scripts run and are used without a violation`, async ({ page, baseURL }) => {
+      const adresse = new URL(s.pfad, baseURL).href;
+      let mitRichtlinie = 0;
+      await page.route(
+        (url) => url.href === adresse,
+        async (route) => {
+          const antwort = await route.fetch();
+          await route.fulfill({ response: antwort, headers: { ...antwort.headers(), 'content-security-policy': CSP } });
+          mitRichtlinie++;
+        },
+      );
+      await page.addInitScript(() => {
+        const protokoll: string[] = [];
+        (window as MitProtokoll).cspVerstoesse = protokoll;
+        window.addEventListener(
+          'securitypolicyviolation',
+          (e) =>
+            protokoll.push(`${e.effectiveDirective}: ${e.blockedURI} ${e.sample} (${e.sourceFile}:${e.lineNumber})`),
+          true,
+        );
+      });
+      const fehler: string[] = [];
+      page.on('pageerror', (e) => fehler.push(e.message));
+
+      await page.goto(s.pfad);
+      expect(mitRichtlinie, `the policy was not put on ${adresse}`).toBe(1);
+      // A blocked assignment usually breaks what the script does: then name what the browser blocked.
+      await s.bedienen(page).catch(async (e: unknown) => {
+        const verstoesse = await page.evaluate(() => (window as MitProtokoll).cspVerstoesse ?? []);
+        throw new Error(`${JSON.stringify({ verstoesse, fehler }, null, 2)}\n${e instanceof Error ? e.message : e}`, {
+          cause: e,
+        });
+      });
+
+      const kontrolle = await page.evaluate((text) => {
+        try {
+          document.createElement('div').innerHTML = text;
+          return 'no error';
+        } catch (e) {
+          return e instanceof Error ? e.name : String(e);
+        }
+      }, KONTROLLE);
+      expect(kontrolle, 'an innerHTML assignment of a string must throw under the policy').toBe('TypeError');
+      await expect
+        .poll(() => page.evaluate(() => (window as MitProtokoll).cspVerstoesse ?? []))
+        .toContainEqual(expect.stringContaining(KONTROLLE));
+      const verstoesse = await page.evaluate(() => (window as MitProtokoll).cspVerstoesse ?? []);
+      expect({ verstoesse: verstoesse.filter((v) => !v.includes(KONTROLLE)), fehler }).toEqual({
+        verstoesse: [],
+        fehler: [],
+      });
+    });
+  }
+});

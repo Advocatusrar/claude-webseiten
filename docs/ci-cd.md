@@ -186,7 +186,7 @@ jeder davon läuft durch dieselbe Pipeline.
 
 Der Job „Lighthouse against the image“ lädt dasselbe Image wie die Browsertests (Artefakt
 `website-image`), startet es auf Port 8080 und prüft es mit Lighthouse CI (`@lhci/cli`
-0.16.1, darin Lighthouse 13.6.0) und dem Google Chrome, das auf dem Runner vorinstalliert
+0.17.0, darin Lighthouse 13.8.0) und dem Google Chrome, das auf dem Runner vorinstalliert
 ist. Er läuft bei jedem Pull Request und auf `main`. „Publish image“ und damit der Deploy
 warten auf ihn: Ein roter Lighthouse-Job verhindert ein Release.
 

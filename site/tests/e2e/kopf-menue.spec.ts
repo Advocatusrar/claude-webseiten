@@ -2,10 +2,11 @@
 // Below 48rem: the language switcher at the top right beside the name, below them the menu button (aria-expanded,
 // aria-controls) and the navigation it folds. The navigation is folded from the first frame: before the script of the
 // button has run, the mark set in <head> already folds it, and nothing moves once the script runs. The button opens
-// and closes it, Escape closes it and puts the focus back on the button, following a link of the menu closes it (also
-// an anchor on the same page, the calculators), and the calculators are never marked current. Without JavaScript there
-// is no button and the navigation is open. From 48rem: no button, the navigation always shown, and the switcher at the
-// right end behind a thin vertical line, in the type size of the navigation.
+// and closes it, Escape closes it and puts the focus back on the button, a click on a link of the menu closes it (also
+// where the link does not load another page), and the calculators lead from the comparison page to their page, where
+// the menu is folded again and marks that page current. Without JavaScript there is no button and the navigation is
+// open. From 48rem: no button, the navigation always shown, and the switcher at the right end behind a thin vertical
+// line, in the type size of the navigation.
 // What the header and footer contain is checked in tests/unit/kopf-fuss.test.ts; the navigation with larger type in
 // nav-schriftgroesse.spec.ts. These tests set the width themselves and measure layout only, so they run in one project
 // (projekte.ts); the pages and widths are in KOPF (schriftgroesse.ts), so projekt-gleich.spec.ts compares them.
@@ -19,7 +20,7 @@ const NAV = '.site-header nav#hauptmenue';
 const WAHL = '.site-header nav.sprachwahl';
 
 /** Entries of the German navigation, written out (not read from src/lib/ui.ts). */
-const EINTRAEGE = ['Basecamp', 'Vergleichstest', 'Rechner', 'Blog', 'Über mich', 'Kontakt'];
+const EINTRAEGE = ['Start', 'Vergleichstest', 'Rechner', 'Blog', 'Über mich', 'Kontakt'];
 
 /** Header boxes and states, measured in one go. */
 function kopfLage(page: Page) {
@@ -152,28 +153,50 @@ test.describe('site header below 48rem', { tag: NUR_MOBIL_HELL }, () => {
     await expect(page.locator(NAV)).toBeHidden();
   });
 
-  test(`following the calculators in the menu closes it on the comparison page, which stays current, at ${KOPF.schmal} px`, async ({
+  test(`a link of the menu closes it; the calculators lead from the comparison page to their page, where the menu is folded and marks it current, at ${KOPF.schmal} px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: KOPF.schmal, height: 800 });
     await page.goto(KOPF.vergleich);
-    // Marks this document: an anchor on the same page does not load it again.
-    await page.evaluate(() => ((window as unknown as { __gleich: boolean }).__gleich = true));
     const knopf = page.locator(KNOPF);
+    const rechner = page.locator(NAV).getByRole('link', { name: 'Rechner' });
+
+    // The click on a link closes the menu by itself, not only by loading another page: with the navigation held back
+    // (as for a link to an anchor on the same page) the menu closes in the same document.
+    await page.evaluate((nav) => {
+      const fenster = window as unknown as { __gleich: boolean; __halten: (e: Event) => void };
+      fenster.__gleich = true;
+      fenster.__halten = (e) => e.preventDefault();
+      document.querySelector(nav)!.addEventListener('click', fenster.__halten);
+    }, NAV);
     await knopf.click();
     await expect(knopf).toHaveAttribute('aria-expanded', 'true');
-    await page.locator(NAV).getByRole('link', { name: 'Rechner' }).click();
-    await expect(page).toHaveURL(/\/vergleichstest\/#rechner$/);
+    await rechner.click();
     await expect(knopf).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator(NAV)).toBeHidden();
     expect(await page.evaluate(() => (window as unknown as { __gleich?: boolean }).__gleich), 'same document').toBe(
       true,
     );
-    // Opened again on the calculators: only the comparison is current.
+    await expect(page).toHaveURL(/\/vergleichstest\/$/);
+
+    // Followed: the calculators page, with the menu folded.
+    await page.evaluate((nav) => {
+      document
+        .querySelector(nav)!
+        .removeEventListener('click', (window as unknown as { __halten: (e: Event) => void }).__halten);
+    }, NAV);
     await knopf.click();
+    await rechner.click();
+    await expect(page).toHaveURL(/\/rechner\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rechner');
+    await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator(NAV)).toBeHidden();
+    // Opened on the calculators page: only the calculators are current, the comparison no longer.
+    await knopf.click();
+    await expect(page.locator(NAV)).toBeVisible();
     const l = await kopfLage(page);
     expect(l.eintraege.filter((e) => e.aktuell !== null).map((e) => [e.text, e.aktuell])).toEqual([
-      ['Vergleichstest', 'page'],
+      ['Rechner', 'page'],
     ]);
   });
 });
@@ -216,8 +239,8 @@ test.describe('site header from 48rem', { tag: NUR_MOBIL_HELL }, () => {
         const text = `${breite} px; ${JSON.stringify(l)}`;
         expect(l.navSichtbar, `navigation shown; ${text}`).toBe(true);
         expect(l.eintraege.map((e) => e.text)).toEqual(EINTRAEGE);
-        // The calculators are an anchor on the comparison page, never the current page.
-        expect(l.eintraege.filter((e) => e.aktuell !== null).map((e) => e.text)).toEqual(['Basecamp']);
+        // On the start page only its own entry is current.
+        expect(l.eintraege.filter((e) => e.aktuell !== null).map((e) => e.text)).toEqual(['Start']);
         // Switcher at the right end, right of every entry, behind a visible vertical line.
         expect(l.wahl!.rechts, `switcher at the right edge; ${text}`).toBeCloseTo(l.innen.rechts, 0);
         const navRechts = Math.max(...l.eintraege.map((e) => e.rechts));
@@ -241,12 +264,26 @@ test.describe('site header from 48rem', { tag: NUR_MOBIL_HELL }, () => {
   });
 });
 
-test('llms.txt links the page about me', { tag: NUR_MOBIL_HELL }, async ({ request, baseURL }) => {
-  const antwort = await request.get('llms.txt');
-  expect(antwort.status()).toBe(200);
-  const text = await antwort.text();
-  const ziel = new URL('ueber-mich/', baseURL!.replace(/\/?$/, '/')).pathname;
-  const zeile = text.split('\n').find((z) => /^- \[Über mich\]\(/.test(z));
-  expect(zeile, 'entry "Über mich"').toBeDefined();
-  expect(new URL(/\]\(([^)]+)\)/.exec(zeile!)![1]).pathname).toBe(ziel);
-});
+test(
+  'llms.txt links the start page as "Start", as the menu names it, and the page about me',
+  { tag: NUR_MOBIL_HELL },
+  async ({ request, baseURL }) => {
+    const antwort = await request.get('llms.txt');
+    expect(antwort.status()).toBe(200);
+    const text = await antwort.text();
+    const basis = baseURL!.replace(/\/?$/, '/');
+    const zeilen = text.split('\n');
+    for (const [name, pfad] of [
+      [EINTRAEGE[0], ''],
+      ['Über mich', 'ueber-mich/'],
+    ]) {
+      const treffer = zeilen.filter((z) => z.startsWith(`- [${name}](`));
+      expect(treffer, `entry "${name}"`).toHaveLength(1);
+      expect(new URL(/\]\(([^)]+)\)/.exec(treffer[0])![1]).pathname, `target of "${name}"`).toBe(
+        new URL(pfad, basis).pathname,
+      );
+    }
+    // the old name of the menu entry is no link text any more (the word itself may appear in an article description)
+    expect(text).not.toContain('[Basecamp]');
+  },
+);

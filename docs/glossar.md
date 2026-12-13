@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 11.12.2026.
 
 ## Schreibweise
 
@@ -35,6 +35,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Set (Stab, Striker, Verbindung)  | set                              | „Feuerstahl-Set“: „ferro rod set“                                                                                       |
 | Zubehör                          | accessories                      |                                                                                                                         |
 | Griff                            | handle                           |                                                                                                                         |
+| Grifffläche                      | gripping surface                 |                                                                                                                         |
 | Kante                            | edge                             |                                                                                                                         |
 | Mischung (des Stabs)             | alloy                            |                                                                                                                         |
 | Beschichtung                     | coating                          |                                                                                                                         |
@@ -47,6 +48,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Messerstahl                      | knife steel                      |                                                                                                                         |
 | Härte                            | hardness                         |                                                                                                                         |
 | Referenz-Striker, Referenz-Stab  | reference striker, reference rod |                                                                                                                         |
+| Ersatz-Striker                   | stand-in striker                 | Ein Striker, der für einen Stab ohne eigenen Striker einspringt (Sharpal 129N für den Silent Bushcraft XXXL); nicht der Referenz-Striker der Testmethode |
 | Mischmetallstab                  | mischmetal rod                   | Nur wo das Original „Mischmetall“ sagt; sonst „ferrocerium rod“                                                         |
 | Handkraft                        | hand strength                    |                                                                                                                         |
 | Stablänge                        | rod length                       | Wie in „rod length by age“                                                                                              |
@@ -87,6 +89,15 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Grat (an Griff oder Striker)     | burr                             | „scharfe Kanten oder Grate“: „sharp edges or burrs“                                                                     |
 | Glut                             | embers                           | „glühende Kohle“ (Bildbeschreibung) bleibt „glowing embers“                                                             |
 | Feuerschale                      | fire bowl                        | Bildbeschreibung                                                                                                        |
+| Lanyard-Loch                     | lanyard hole                     |                                                                                                                         |
+| Schabkante                       | scraping edge                    |                                                                                                                         |
+| Hartmetall                       | cemented carbide                 | Nicht „hard metal“                                                                                                      |
+| Wolframkarbid                    | tungsten carbide                 |                                                                                                                         |
+| Metallplättchen                  | small metal plate                | Blech (dünn, weich): „sheet metal“                                                                                      |
+| Multifunktions-Striker           | multifunction striker            | Mit Zusatzfunktionen; „Multitool“ bleibt „multitool“                                                                    |
+| Überstand (der Kante)            | projection                       | „steht über“: „protrudes“, „projects“                                                                                   |
+| Baumscheibe                      | log slice                        | Bildbeschreibung                                                                                                        |
+| Auskerbung                       | notch                            |                                                                                                                         |
 
 ## Anleitung und Zündung
 
@@ -120,13 +131,14 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Löschmittel                                 | extinguishing materials                             | Tabellenzeile; im Fließtext konkret „water or sand“             |
 | Löschwasser                                 | water for putting out fires                         |                                                                 |
 | Griffweite (in Griffweite)                  | within arm’s reach                                  |                                                                 |
+| aufrauen (Birkenrinde, Zunder)              | roughen                                             |                                                                 |
 
 ## Test und Messung
 
 | Deutsch                           | Englisch                                 | Hinweis                                                    |
 | --------------------------------- | ---------------------------------------- | ---------------------------------------------------------- |
 | Vergleichstest                    | comparison                               | Seite `/en/comparison/`, Navigation „Comparison“           |
-| Testmethodik                      | test method                              | Abschnitt „So teste ich“: „How I test“                     |
+| Testmethodik                      | test method                              | Seite „So teste ich“: „How I test“                         |
 | Protokoll                         | test record                              |                                                            |
 | Messwert                          | measurement                              | „eigene Messwerte“: „my own measurements“                  |
 | Testergebnis                      | test result                              |                                                            |
@@ -168,6 +180,66 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Erfahrungswerte (eigene)          | values from my own experience            |                                                            |
 | belegte Werte                     | values backed by evidence                | „keine belegten Werte“: „not values backed by evidence“    |
 | Werbeaussage (des Herstellers)    | advertising claim                        | Neben „Werbewerte“: „advertising values“                   |
+| Schmauchspuren (auf dem Metall)   | soot marks                               |                                                            |
+| Maßstab (Messen)                  | ruler                                    | Nicht „folding rule“: das ist der Gliedermaßstab           |
+| Datenstand                        | data as of                               | „Datenstand 22. November 2026“: „data as of 22 November 2026“|
+| Praxistest                        | practical test                           | Eigener Test beim Benutzen, kein Zündtest                  |
+| Messreihe                         | series of measurements                   |                                                            |
+| Griffverlängerung                 | handle extension                         |                                                            |
+
+## Messdaten: Maße, Schnur und berechnete Werte
+
+Begriffe der eigenen Messdaten im Vergleichstest (`docs/spec-daten.md`). „Stab“ steht kurz für den Feuerstahl, „Set“ für
+Stab, Striker und Schnur.
+
+| Deutsch                                               | Englisch                                | Hinweis                                                                                                                                      |
+| ----------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bauart (des Stabs)                                    | design                                  | Spaltenkopf; Werte siehe die vier Zeilen darunter                                                                                            |
+| separater Griff                                       | separate handle                         | Bauart                                                                                                                                       |
+| ganzer Metallstab                                     | all-metal rod                           | Bauart                                                                                                                                       |
+| blanker Stab                                          | bare rod                                | Bauart                                                                                                                                       |
+| Buchenholzgriff                                       | beechwood handle                        | Bauart                                                                                                                                       |
+| nutzbare Stablänge | usable rod length | Abschnitt des Stabs, der zum Schaben frei ist (im Rechner „nutzbare Länge“: „usable length“). Nicht zu verwechseln mit der „free cord length“ der Schnur im Set |
+| nutzbare Grifflänge (Stab)                            | usable handle length                    | Gemessen ab Daumen bis zur Handmitte: der Abschnitt, der als Griff nutzbar ist                                                               |
+| nutzbarer Griff (Striker)                             | usable handle                           | Spaltenkopf bei Strikern                                                                                                                     |
+| Paracordverlängerung                                  | paracord extension                      | Stück Paracord, das als Griffverlängerung in der Hand liegt                                                                                  |
+| Paracordverlängerung am Stab, Stab-Verlängerung       | rod extension                           | Von der Mitte des Lochs am gehaltenen Griff bis zum Austritt der Schnur am Kleinfinger-Ende der Hand. Bei einem Bereich: Minimum und Maximum |
+| Paracordverlängerung am Striker, Striker-Verlängerung | striker extension                       | Siehe „Griffverlängerung“: „handle extension“ ist der Oberbegriff, hier „striker extension“                                                  |
+| Griff gesamt (Striker)                                | total handle length                     | Nutzbarer Griff plus Paracordverlängerung am Striker; berechnet                                                                              |
+| Griffstrecke                                          | handle length with extension                             | Nutzbare Grifflänge plus Paracordverlängerung am Stab; berechnet                                                                             |
+| Rundungsrest                                          | rounding difference                      | Gesamtlänge minus nutzbare Stablänge minus nutzbare Grifflänge; berechnet. Abweichungen bleiben sichtbar                                     |
+| Lochdurchmesser                                       | hole diameter                           |                                                                                                                                              |
+| Loch am Stab, Loch am Striker                         | hole in the rod, hole in the striker    | Spaltenköpfe mit „(mm)“: „Hole in the rod (mm)“                                                                                              |
+| Schnurloch                                            | cord hole                               | „Kein Schnurloch“: „no cord hole“                                                                                                            |
+| Kantenlänge                                           | edge length                             |                                                                                                                                              |
+| scharfe Kanten (Anzahl)                               | sharp edges                             | Spaltenkopf bei Strikern, mit der Anzahl als Wert                                                                                            |
+| Durchmesser aus einem Foto vermessen | diameter measured from a photo | Sonst „eigene Messung“: „my own measurement“ |
+| Volumen | volume | Berechnet aus Durchmesser und Länge; Einheit cm³. Wird nicht angezeigt: Basis uneinheitlich, nicht vergleichbar |
+| Anteil nutzbar | usable share | Nutzbare Stablänge geteilt durch Gesamtlänge, in ganzen Prozent; berechnet. Spaltenkopf „Anteil nutzbar (%)“: „Usable share (%)“ |
+| Balken (Anteil nutzbar) | bar | Dekorative Darstellung in der Tabelle, in der Spalte „Nutzbare Stablänge“ (je Set); „Gesamtlänge auf gemeinsamer Skala“: „overall length on a common scale“ |
+| Schnur (im Set, einfache Strecke)                     | cord (single length)                    | Einfache Strecke der Schnur zwischen Striker und Stab. Die Schlaufe läuft doppelt                                                            |
+| Schnur ab Werk, Originalschnur                        | original cord                           | „ab Werk“ im Namen eines Sets: „as delivered“                                                                                                |
+| optimiert (Set mit verlängerter Schnur)               | optimised                               | Britisch mit „s“                                                                                                                             |
+| freie Schnurlänge (im Set) | free cord length | Schnur minus Striker-Verlängerung minus Stab-Verlängerung; berechnet. Nicht die „freie Länge“ des Stabs im Protokoll („free length“, siehe „Freie Länge, nutzbare Länge“) |
+| Puffer                                                | buffer                                  | Freie Schnurlänge minus Stab gesamt minus Stab-Verlängerung; berechnet. Negativ: Die Schnur reicht rechnerisch nicht bis zur Stabspitze            |
+| Mindestschnur                                         | minimum cord length                     | Striker-Verlängerung plus zweimal Stab-Verlängerung plus Stab gesamt; berechnet. Der Puffer ist Schnur minus Mindestschnur                   |
+| Stab gesamt                                           | overall rod length                      | Gemessene Gesamtlänge des Stabs einschließlich Griff (siehe „Gesamtlänge“: „overall length“)                                                 |
+| Schnurmessung                                         | cord measurement                        | Vermerk zur Schnurlänge. Die vier Werte stehen in den Zeilen darunter                                                                        |
+| ohne Vermerk                                          | no note                                 | Schnurmessung                                                                                                                                |
+| nachgemessen                                          | remeasured                              | Schnurmessung                                                                                                                                |
+| extra Test | separate trial | Schnurmessung. In der Notiz: „Cord length determined in a separate trial“ |
+| keine Schnur                                          | no cord                                 | Schnurmessung                                                                                                                                |
+| berechnet                                             | calculated                              | Rechenwert aus gemessenen Werten, nicht selbst gemessen. Spaltenköpfe: zweite Zeile „berechnet“ und „calculated“, ohne Klammern; in der gestapelten Ansicht „…, berechnet“ und „…, calculated“                                      |
+| berechnet, nicht gemessen                             | calculated, not measured                |                                                                                                                                              |
+| berechnet, nicht in der Praxis geprüft                | calculated, not yet checked in practice | Für Puffer und Mindestschnur                                                                                                                 |
+| Annahme (bei einem Wert)                              | assumption                              | Im Satz („ist eine Annahme“: „is an assumption“); als Status siehe „Annahme (Status)“                                                        |
+| Messmittel | measuring instruments | „Womit ich messe“: „what I measure with“ |
+| rechnerisch | on paper | „reicht rechnerisch nicht bis zur Spitze“: „does not reach the tip on paper“ |
+| Toleranz | tolerance | „Zu Toleranzen mache ich keine Angabe“: „I give no tolerances“ |
+| Bereich, Spielraum (eines Werts) | range | „6 bis 7“: „6 to 7“. Nicht „margin“ |
+| Herkunft (Durchmesser, Spaltenkopf) | origin of diameter | Nicht „source“: „Source“ ist der Status „Quelle“ des Rechners |
+| Hinweis (Spaltenkopf) | note | „Note“; in der Spalte bleibt ohne Hinweis „none“ („kein Hinweis“) |
+| keine Angabe | no data | Ein Begriff für leere Felder, überall („No information“ nicht verwenden) |
 
 ## Rechner
 
@@ -182,16 +254,23 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Durchmesser                                   | diameter                                    |
 | Handmaße                                      | hand size                                   |
 | Ergebnis                                      | result                                      |
+| Rechner (Seite)                               | calculators (page `/en/calculators/`)       |
+| „So rechnet der Rechner“                      | „How the calculator works“                  |
+| „Zu den Rechnern“                             | „See the calculators“                       |
+| Formel                                        | formula (plural „formulae“)                 |
+| Parameter                                     | parameters                                  |
+| „Alle Altersgruppen“                          | „All age groups“                            |
 
 ## Seiten, Kennzeichnungen und Oberfläche
 
 | Deutsch                                              | Englisch                                             | Hinweis                                                                                |
 | ---------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Basecamp (Startseite)                                | Basecamp                                             | Eigenname, bleibt                                                                      |
+| Start (Startseite)                                   | Home                                                 | Menüpunkt und Brotkrumen; vorher „Basecamp“ (umbenannt am 2026-12-07)                  |
 | Blog                                                 | Blog                                                 |                                                                                        |
 | Artikel                                              | article                                              |                                                                                        |
 | Grundlagenartikel                                    | background article                                   | Satz: „Background article, contains no test results of my own“                         |
-| Mit eigenen Testergebnissen                          | With my own test results                             |                                                                                        |
+| Mit eigenen Testergebnissen                          | With my own test results                             | Nur für Artikel mit Zündtests (`testbasiert`)                                          |
+| Mit eigenen Messungen                                | With my own measurements                             | Artikel mit eigenen Messungen, aber ohne Zündtests (`messungen`)                       |
 | Kontakt                                              | Contact                                              | `/en/contact/`                                                                         |
 | Impressum                                            | Legal notice                                         | `/en/legal-notice/`                                                                    |
 | Datenschutz, Datenschutzerklärung                    | Privacy, privacy policy                              | `/en/privacy/`                                                                         |
@@ -227,6 +306,25 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Nach Zielgruppe filtern                              | Filter by audience                                   | Blog-Übersicht                                                                         |
 | Weitere Zielgruppen                                  | More audiences                                       |                                                                                        |
 | Alle Artikel im Blog                                 | All articles in the blog                             |                                                                                        |
+| Nach dem Feuerkurs                                   | After the fire-lighting course                       | Seite für Eltern; Seitentitel „After the course: practising with a child“              |
+| Gemessene Sets vergleichen                           | Compare measured sets                                | Erster Knopf der Startseite, führt zum Vergleichstest                                  |
+| Selbst gemessen (Nachweisleiste der Startseite)      | Measured by me                                       | Überschrift der Zahlenleiste; „Datenstand“ steht dort als „Data as of“                 |
+| Stäbe, Striker, Sets (Zahlen der Nachweisleiste)     | Rods, Strikers, Sets                                 | Gezählt werden Produkte mit eigenen Messungen (`messungen`), keine getesteten          |
+| Maße (eigene Messungen ohne Zündtest)                | dimensions                                           | Wie auf `/en/comparison/` („my own dimensions“)                                        |
+| Alle Maße (aufklappbar je Set) | All dimensions | Zusammenfassung des `<details>` unter jeder Zeile der Set-Tabelle; unsichtbar angehängt: „zu <Set>“: „for <set>“. Nicht zu verwechseln mit „Alle Messwerte im Vergleichstest“ (Link der Nachweisleiste: „All measurements in the comparison“). Die Blöcke darin heißen „Stab“, „Striker“, „Schnur“: „Rod“, „Striker“, „Cord“ |
+| Begriffe erklärt | Terms explained | Zusammenfassung des `<details>` mit den Begriffserklärungen unter der Set-Tabelle (zu Beginn zugeklappt) |
+| aus Foto (Marke unter dem Durchmesser in der Set-Tabelle) | from photo | Steht unter jedem Durchmesser, der aus einem Foto vermessen ist; im Block „Stab“ steht „aus einem Foto vermessen“: „measured from a photo“ |
+| Zu den 13 gemessenen Sets (Sprunglink unter dem Einleitungssatz des Vergleichstests) | To the 13 measured sets | Die Zahl kommt aus den Daten; ohne gemessene Sets gibt es keinen Link; Ziel ist die Set-Tabelle (`#sets`) |
+| Annahme (Marke unter der freien Schnurlänge in der Set-Tabelle) | assumption | Steht, wenn die Striker-Verlängerung des Sets eine Annahme ist (Feld `striker_verlaengerung_annahme`); siehe „Annahme (bei einem Wert)“ |
+| Datenstand Stäbe, Datenstand Striker, Datenstand Schnur | Rod data as of, Striker data as of, Cord data as of | Satzanfänge unter der Set-Tabelle, je Gruppe ein Satz; die Lochdurchmesser („aus einem Foto vermessen“) stehen nur einmal in einem eigenen Satz |
+| Kurznamen der Set-Tabelle auf dem Handy: Stab gesamt, Nutzbar (Anteil berechnet), Durchmesser Stab, Griff Striker, Freie Schnur (berechnet) | Overall rod length, Usable (share calculated), Rod diameter, Striker handle, Free cord (calculated) | Gestapelte Ansicht; die Einheit folgt dem Wert („10 cm“, „9,92 mm“) |
+| Stab gesamt, Nutzbare Stablänge, Durchmesser Stab, Nutzbarer Griff Striker (Spaltenköpfe der Set-Tabelle) | Overall rod length, Usable rod length, Rod diameter, Striker usable handle | Die vier Maße der Set-Tabelle neben der freien Schnurlänge |
+| Alle Messwerte im Vergleichstest                     | All measurements in the comparison                   | Link der Nachweisleiste                                                                |
+| So messe ich                                         | How I measure                                        | Zweiter Link der Nachweisleiste, führt zu „So teste ich“ („How I test“)                |
+| Und die gemessenen Sets?                             | And the measured sets?                               | Abschnitt auf „Nach dem Feuerkurs“                                                     |
+| Die wichtigsten Sicherheitspunkte                    | The key safety points                                | Abschnitt auf „Nach dem Feuerkurs“                                                     |
+| Checkliste vor dem ersten Funken                     | Checklist before the first spark                     | Abschnitt im Artikel „Feuerstahl mit Kindern“ und auf „Nach dem Feuerkurs“             |
+| (noch keine Artikel)                                 | (no articles yet)                                    | Chip einer Zielgruppe ohne Artikel, Text ohne Link; nicht „(coming soon)“              |
 | Händlerseite (Kennzeichnung Quelle)                  | retailer page                                        | Klammerzusatz an Quellentiteln                                                         |
 | Herstellerblog (Kennzeichnung Quelle)                | manufacturer blog                                    | Klammerzusatz an Quellentiteln                                                         |
 | Herstellerseite (Kennzeichnung Quelle)               | manufacturer page                                    | Klammerzusatz an Quellentiteln                                                         |
@@ -242,6 +340,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Synonymgruppe mit                                    | synonym group with                                   | Die deutschen Stichwörter bleiben                                                      |
 | US-Patent                                            | US Patent                                            | In Quellentiteln                                                                       |
 | Kap. (Kapitel)                                       | Ch.                                                  | In Quellentiteln                                                                       |
+| S. (Seite)                                           | p.                                                   | In Quellentiteln: „Wildo Catalog 2023, S. 15“: „Wildo Catalog 2023, p. 15“             |
 | Altersgrenze (gesetzliche)                           | age limit, legal age limit                           |                                                                                        |
 | Freigabe (Gegenteil von Verbot)                      | approval                                             | „weder eine Freigabe noch ein Verbot“: „neither an approval nor a ban“                 |
 | EU-Spielzeugrecht                                    | EU toy law                                           |                                                                                        |
@@ -249,6 +348,8 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.11.2026.
 | Stoppwort                                            | stop word                                            | Das Wort selbst: „Stopp“ als ‘Stop’                                                    |
 | Schutzbrille                                         | safety glasses                                       |                                                                                        |
 | Kordel (an Kleidung)                                 | drawstring                                           | Nicht „cord“: das ist die Schnur zwischen Stab und Striker                             |
+| Strangulationsgefahr                                 | risk of strangulation                                |                                                                                        |
+| Beutel                                               | pouch                                                |                                                                                        |
 | Zuschauer                                            | onlookers                                            |                                                                                        |
 | Gemeinde                                             | local council                                        |                                                                                        |
 | zuständiges Forstamt                                 | relevant forestry office                             |                                                                                        |
@@ -285,6 +386,24 @@ Namen, Kurztexte und IDs stehen in `ZIELGRUPPEN_EN` in `site/src/lib/labels.ts`.
 | `eltern-kinder`   | Eltern und Kinder | Parents and children | `parents-and-children` |
 | `linkshaender`    | Linkshänder       | Left-handers         | `left-handers`         |
 | `hersteller`      | Hersteller        | Manufacturers        | `manufacturers`        |
+
+## Artikel und ihre englischen Adressen
+
+Die englischen Slugs bilden die Adressen `/en/blog/<slug-en>/` (Spezifikation, Festlegung 2). Für veröffentlichte
+Artikel gilt der Dateiname in `site/src/content/blog-en/`, das deutsche Original nennt dort `original`. Geplante Slugs
+stehen schon als Link in englischen Artikeln und erscheinen dort als „(coming soon)“, bis die englische Fassung
+veröffentlicht ist; die Übersetzung bekommt genau diesen Slug.
+
+| Slug deutsch                         | Slug englisch                      | Hinweis                                                                                                                    |
+| ------------------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `feuerstahl-benutzen`                | `how-to-use-a-ferro-rod`           | veröffentlicht                                                                                                             |
+| `feuerstahl-mit-kindern`             | `ferro-rods-with-children`         | veröffentlicht                                                                                                             |
+| `feuerstahl-worauf-achten`           | `buying-a-ferro-rod`               | veröffentlicht                                                                                                             |
+| `striker-worauf-achten`              | `buying-a-striker`                 | veröffentlicht                                                                                                             |
+| `feuerstahl-fuer-linkshaender`       | `ferro-rods-for-left-handers`      | geplant (deutsches Original ist Entwurf); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`, `ferro-rods-with-children` |
+| `feuerstahl-stablaenge`              | `ferro-rod-length`                 | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-striker`                                            |
+| `verbindung-shockcord-worauf-achten` | `buying-a-tether`                  | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`                      |
+| `feuer-machen-regeln-sicherheit`     | `lighting-a-fire-rules-and-safety` | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `ferro-rods-with-children`              |
 
 ## Recht und Datenschutz
 

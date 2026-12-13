@@ -16,7 +16,7 @@ const artikel = await alleArtikel();
 // The English blog overview is noindex while there is no English article; then there is no pair (switcher, hreflang).
 const enLeer = (await alleArtikelEn()).length === 0;
 const krumen: Krume[] = [
-  { name: 'Basecamp', pfad: pfade.start },
+  { name: 'Start', pfad: pfade.start },
   { name: 'Blog', pfad: pfade.blog },
 ];
 const description =

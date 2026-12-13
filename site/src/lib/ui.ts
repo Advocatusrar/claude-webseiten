@@ -35,8 +35,12 @@ export interface UiTexte {
     zielgruppen: string;
     art: string;
     originalseite: string;
-    /** Kind of the article: with own test results, or a background article without. */
+    /**
+     * Kind of the article (src/lib/artikelart.ts): with own test results (ignition tests), with own
+     * measurements but no ignition tests, or a background article with neither.
+     */
     mitTests: string;
+    mitMessungen: string;
     grundlagen: string;
     faq: string;
     quellen: string;
@@ -78,11 +82,13 @@ export const UI: Record<Sprache, UiTexte> = {
     fussnavigation: 'Weitere Seiten',
     brotkrumen: 'Brotkrumen',
     seiten: {
-      start: 'Basecamp',
+      start: 'Start',
       vergleichstest: 'Vergleichstest',
+      testmethode: 'So teste ich',
       rechner: 'Rechner',
       blog: 'Blog',
       ueberMich: 'Über mich',
+      nachFeuerkurs: 'Nach dem Feuerkurs',
       kontakt: 'Kontakt',
       impressum: 'Impressum',
       datenschutz: 'Datenschutz',
@@ -108,6 +114,7 @@ export const UI: Record<Sprache, UiTexte> = {
       art: 'Art',
       originalseite: 'Originalseite',
       mitTests: 'Mit eigenen Testergebnissen',
+      mitMessungen: 'Mit eigenen Messungen',
       grundlagen: 'Grundlagenartikel, enthält keine eigenen Testergebnisse',
       faq: 'Häufige Fragen',
       quellen: 'Quellen',
@@ -133,11 +140,13 @@ export const UI: Record<Sprache, UiTexte> = {
     fussnavigation: 'More pages',
     brotkrumen: 'Breadcrumb',
     seiten: {
-      start: 'Basecamp',
+      start: 'Home',
       vergleichstest: 'Comparison',
+      testmethode: 'How I test',
       rechner: 'Calculators',
       blog: 'Blog',
       ueberMich: 'About me',
+      nachFeuerkurs: 'After the fire-lighting course',
       kontakt: 'Contact',
       impressum: 'Legal notice',
       datenschutz: 'Privacy',
@@ -163,6 +172,7 @@ export const UI: Record<Sprache, UiTexte> = {
       art: 'Type',
       originalseite: 'Web page',
       mitTests: 'With my own test results',
+      mitMessungen: 'With my own measurements',
       grundlagen: 'Background article, contains no test results of my own',
       faq: 'Frequently asked questions',
       quellen: 'Sources',

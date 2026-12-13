@@ -21,19 +21,28 @@ export type Vergroesserung = {
   nachLaden?: (page: Page) => Promise<void>;
 };
 
+/**
+ * The browser setting for the font size (DevTools protocol), set before the page is loaded: the root font size, and
+ * what rem means in media queries. Named "browser font size <px> px" and the addition, if any; ab48 in hero-funken.ts
+ * reads the name.
+ */
+export function browserSchrift(wurzel: number, zusatz = ''): Vergroesserung {
+  return {
+    name: `browser font size ${wurzel} px${zusatz}`,
+    wurzel,
+    einstellen: async (page) => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Page.enable');
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: wurzel } });
+    },
+  };
+}
+
 /** Root font size in px with either of the two. */
 export const GROSSE_WURZEL = 24;
 
 export const VERGROESSERUNGEN: Vergroesserung[] = [
-  {
-    name: 'browser font size 24 px',
-    wurzel: GROSSE_WURZEL,
-    einstellen: async (page) => {
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Page.enable');
-      await cdp.send('Page.setFontSizes', { fontSizes: { standard: GROSSE_WURZEL } });
-    },
-  },
+  browserSchrift(GROSSE_WURZEL),
   {
     name: 'root font size 150 %',
     wurzel: GROSSE_WURZEL,
@@ -58,15 +67,7 @@ export const DOPPELTE_WURZEL = 32;
 
 /** The same two ways at twice the normal size. */
 export const VERDOPPELUNGEN: Vergroesserung[] = [
-  {
-    name: 'browser font size 32 px (200 % text zoom)',
-    wurzel: DOPPELTE_WURZEL,
-    einstellen: async (page) => {
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Page.enable');
-      await cdp.send('Page.setFontSizes', { fontSizes: { standard: DOPPELTE_WURZEL } });
-    },
-  },
+  browserSchrift(DOPPELTE_WURZEL, ' (200 % text zoom)'),
   {
     name: 'root font size 200 %',
     wurzel: DOPPELTE_WURZEL,
@@ -76,6 +77,13 @@ export const VERDOPPELUNGEN: Vergroesserung[] = [
     },
   },
 ];
+
+/**
+ * Smaller type: a browser font size below the default (12, 14 and 15 px). It changes what rem means in media queries
+ * too, so 48rem is 576, 672 and 720 px, and the heading of the start page is smaller there than anywhere from 48rem at
+ * the default size (hero-klein-de.spec.ts).
+ */
+export const VERKLEINERUNGEN: Vergroesserung[] = [12, 14, 15].map((wurzel) => browserSchrift(wurzel));
 
 /** Height of the viewport in the specs for larger type on narrow screens: they set it with the width. */
 export const HOEHE = 800;
@@ -137,12 +145,12 @@ export const BREITEN_ALLE_SEITEN = [320, 360];
  */
 export const NAVIGATION = {
   seiten: [
-    { pfad: STARTSEITEN.de, sprache: 'de', aktuell: { text: 'Basecamp', wert: 'page' } },
+    { pfad: STARTSEITEN.de, sprache: 'de', aktuell: { text: 'Start', wert: 'page' } },
     { pfad: 'vergleichstest/', sprache: 'de', aktuell: { text: 'Vergleichstest', wert: 'page' } },
     { pfad: 'blog/feuerstahl-mit-kindern/', sprache: 'de', aktuell: { text: 'Blog', wert: 'true' } },
     { pfad: 'ueber-mich/', sprache: 'de', aktuell: { text: 'Über mich', wert: 'page' } },
     { pfad: 'kontakt/', sprache: 'de', aktuell: { text: 'Kontakt', wert: 'page' } },
-    { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Basecamp', wert: 'page' } },
+    { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Home', wert: 'page' } },
     { pfad: 'en/comparison/', sprache: 'en', aktuell: { text: 'Comparison', wert: 'page' } },
     { pfad: 'en/about/', sprache: 'en', aktuell: { text: 'About me', wert: 'page' } },
     { pfad: 'en/contact/', sprache: 'en', aktuell: { text: 'Contact', wert: 'page' } },
@@ -158,13 +166,13 @@ export const NAVIGATION = {
 } as const;
 
 /**
- * The calculator checks (rechner-schriftgroesse.spec.ts): the German comparison page with SCHRIFTEN at every width of
- * breiten, and both comparison pages with VERDOPPELUNGEN at every width of doppelt. On a wide screen (breit) the mark
+ * The calculator checks (rechner-schriftgroesse.spec.ts): the German calculators page with SCHRIFTEN at every width of
+ * breiten, and both calculators pages with VERDOPPELUNGEN at every width of doppelt. On a wide screen (breit) the mark
  * of the current row in the age table also keeps to one line. The mark alone where those checks load no page:
  * MARKIERUNG. The stacked tables of every page: TABELLEN.
  */
 export const RECHNER = {
-  seiten: { de: 'vergleichstest/', en: 'en/comparison/' },
+  seiten: { de: 'rechner/', en: 'en/calculators/' },
   breiten: [320, 360, 390, 640, 1280],
   doppelt: [320, 360],
   breit: 1280,
@@ -174,7 +182,7 @@ export const RECHNER = {
  * The checks of the stacked tables (STAPEL) of every page that has some (tabellen-schriftgroesse.spec.ts; the pages
  * come from seitenliste.ts), with VERDOPPELUNGEN at every width of breiten (those of the calculator checks at twice the
  * size): with BREITE_SCHRIFT as the page font on every such page, and with the page font on every such page but the
- * comparison pages (RECHNER.seiten), whose stacked tables the calculator checks check with VERDOPPELUNGEN at these
+ * calculators pages (RECHNER.seiten), whose stacked tables the calculator checks check with VERDOPPELUNGEN at these
  * widths. One page load per page, type size and font.
  */
 export const TABELLEN = { breiten: RECHNER.doppelt } as const;
@@ -184,7 +192,7 @@ export type Messfall = { pfad: string; schrift: Vergroesserung; breiten: number[
 
 /**
  * The checks of the mark of the current row alone (rechner-schriftgroesse.spec.ts), one per page and type size: the
- * English comparison page with SCHRIFTEN at every width of RECHNER.breiten, and both comparison pages with
+ * English calculators page with SCHRIFTEN at every width of RECHNER.breiten, and both calculators pages with
  * VERDOPPELUNGEN on a wide screen (RECHNER.breit).
  */
 export const MARKIERUNG: Messfall[] = [
@@ -207,15 +215,18 @@ export const ZIELGRUPPE_KOPF = {
 
 /**
  * Both start pages at twice the normal size (schriftgroesse-alle-seiten.spec.ts), with VERDOPPELUNGEN at the narrowest
- * width. Reported bug: the article count of the target group cards (.raster .zahl, "Noch keine Artikel") kept to one
- * line at 320 px and 200 %, stuck out of its card, and the page scrolled sideways (scrollWidth 352).
+ * width: the start pages pack the most short pieces side by side (the numbers of the proof strip, the target group
+ * chips, the German ones with "(noch keine Artikel)" for a group without articles), the kind of content that has
+ * pushed a page sideways before. Kept as a guard against that bug since the redesign of 11 December 2026 removed the
+ * cards it was found in: the article count of the target group cards ("Noch keine Artikel") kept to one line at
+ * 320 px and 200 %, stuck out of its card, and the page scrolled sideways (scrollWidth 352).
  */
 export const STARTSEITEN_DOPPELT = { seiten: [STARTSEITEN.de, STARTSEITEN.en], breiten: [320] } as const;
 
 /**
  * The checks of the site header (kopf-menue.spec.ts), at the default font size: the German start page at a narrow width
- * (schmal), on both sides of 48rem (grenze - 1 and grenze) and on a wide screen, and the German comparison page (its
- * anchor to the calculators) at the narrow width.
+ * (schmal), on both sides of 48rem (grenze - 1 and grenze) and on a wide screen, and the German comparison page (from
+ * where the menu leads to the calculators page) at the narrow width.
  */
 export const KOPF = {
   seite: STARTSEITEN.de,

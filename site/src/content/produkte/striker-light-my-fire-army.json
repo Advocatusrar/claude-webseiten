@@ -1,0 +1,19 @@
+{
+  "name": "Light My Fire Army",
+  "kategorie": "striker",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22",
+      "kanten": "2026-09-29"
+    },
+    "nutzbarer_griff_cm": 3,
+    "paracord_cm": 7.5,
+    "griff_gesamt_cm": 10.5,
+    "scharfe_kanten": 2,
+    "kantenlaenge_cm": 1.5,
+    "loch_mm": 4.05,
+    "loch_herkunft": "foto"
+  }
+}

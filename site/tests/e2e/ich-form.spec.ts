@@ -11,7 +11,9 @@
 // Quotes and titles of foreign sources stay unchanged (site/CLAUDE.md) and could legitimately
 // contain these words. On 30 November 2026 no source title and no quote in src/content contains
 // one, so nothing is excluded. If one ever does, exclude exactly that source list entry or quote
-// here, with the reason, not the whole page.
+// here, with the reason, not the whole page. Product names stay as they are written too: the
+// English rule leaves exactly the names in NAMEN_EN (ich-form.ts) alone, since 6 December 2026
+// "Ours Furtif XL" in buying-a-striker.
 //
 // Runs against the delivered site (astro preview, in CI the Docker image), because "npm test" runs
 // the unit tests before the build and dist/ may still hold an older build at that point.

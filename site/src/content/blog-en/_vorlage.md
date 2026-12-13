@@ -18,6 +18,7 @@ autor: "Andreas Bauer"
 themen: [feuerstahl]         # the German ids, as in the original (English names come from src/lib/labels.ts)
 zielgruppen: [outdoor]       # the German ids, as in the original
 testbasiert: false           # as in the original
+messungen: false             # as in the original
 quellen:
   - titel: "[Title of the source, unchanged from the original]"
     url: "https://example.org/replace-source"

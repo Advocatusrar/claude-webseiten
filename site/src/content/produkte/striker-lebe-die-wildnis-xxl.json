@@ -1,0 +1,21 @@
+{
+  "name": "Lebe die Wildnis XXL",
+  "kategorie": "striker",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22",
+      "kanten": "2026-09-29"
+    },
+    "nutzbarer_griff_cm": 5.5,
+    "paracord_cm": 5,
+    "griff_gesamt_cm": 10.5,
+    "scharfe_kanten": 4,
+    "kantenlaenge_cm": 9,
+    "loch_mm": 4.76,
+    "loch_herkunft": "foto",
+    "notiz": "Ein Teil der Kanten liegt im Griffbereich.",
+    "notiz_en": "Some of the edges lie within the handle area."
+  }
+}

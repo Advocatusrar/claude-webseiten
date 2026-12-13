@@ -1,5 +1,6 @@
 // Builds the plain Markdown version of an article (for /blog/<id>.md and AI agents).
 import type { ArtikelAlle } from './blog';
+import { artikelart } from './artikelart';
 import { markdownBilderErsetzen } from './bildtext';
 import { datumText, quellenHinweis } from './format';
 import { THEMEN, THEMEN_EN, ZIELGRUPPEN, ZIELGRUPPEN_EN } from './labels';
@@ -93,7 +94,8 @@ export function artikelAlsMarkdown(
   zeilen.push(`${ui.autor}: ${d.autor}  `);
   zeilen.push(`${ui.themen}: ${d.themen.map((t) => themen[t]?.name ?? t).join(', ')}  `);
   zeilen.push(`${ui.zielgruppen}: ${d.zielgruppen.map((z) => zielgruppen[z]?.name ?? z).join(', ')}  `);
-  zeilen.push(`${ui.art}: ${d.testbasiert ? ui.mitTests : ui.grundlagen}  `);
+  const art = artikelart(d);
+  zeilen.push(`${ui.art}: ${art === 'tests' ? ui.mitTests : art === 'messungen' ? ui.mitMessungen : ui.grundlagen}  `);
   zeilen.push(`${ui.originalseite}: ${seitenUrl}`, '');
   zeilen.push(`> ${d.description}`, '');
   const rohtext = markdownBilderErsetzen((a.body ?? '').trim(), bilder);

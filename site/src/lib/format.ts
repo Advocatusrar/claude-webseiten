@@ -50,6 +50,16 @@ export function zahlFlexibel(wert: number): string {
   return new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(wert);
 }
 
+/**
+ * Number in the language of the page, decimals only when needed (max. 2): German decimal comma ("7,5"), English
+ * decimal point ("7.5"). A negative value gets the real minus sign U+2212 ("−0,8"), not the hyphen.
+ */
+export function zahlSprache(wert: number, sprache: Sprache): string {
+  const text =
+    sprache === 'en' ? new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(wert) : zahlFlexibel(wert);
+  return text.replace(/^-/, '\u2212');
+}
+
 /** Number for a text input field: German decimal comma, no thousands separator, e.g. 7.5 -> "7,5". */
 export function zahlEingabe(wert: number): string {
   return String(wert).replace('.', ',');

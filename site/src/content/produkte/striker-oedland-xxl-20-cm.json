@@ -1,0 +1,19 @@
+{
+  "name": "Ödland XXL 20 cm",
+  "kategorie": "striker",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22",
+      "kanten": "2026-09-29"
+    },
+    "nutzbarer_griff_cm": 3.5,
+    "paracord_cm": 7,
+    "griff_gesamt_cm": 10.5,
+    "scharfe_kanten": 1,
+    "kantenlaenge_cm": 4,
+    "loch_mm": 6.51,
+    "loch_herkunft": "foto"
+  }
+}

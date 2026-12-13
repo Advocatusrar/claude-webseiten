@@ -8,11 +8,14 @@ import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../lib/labels';
 import { absoluteUrl, pfade } from '../lib/url';
 import { datumIso } from '../lib/format';
+import { artikelart } from '../lib/artikelart';
+import { UI } from '../lib/ui';
 
 export const GET: APIRoute = async () => {
   const artikel = await alleArtikel();
   const produkte = await getCollection('produkte');
   const getestet = produkte.filter((p) => p.data.eigenerTest).length;
+  const messungen = artikel.filter((a) => artikelart(a.data) === 'messungen').length;
   const r = daten as unknown as RechnerDaten;
   const annahmen = anteilAnnahmen([
     ...Object.values(r.lebensdauer.parameter),
@@ -26,7 +29,7 @@ export const GET: APIRoute = async () => {
     '',
   );
   z.push(
-    `Ich, ${SITE.betreiber.name}, betreibe die Website und teste Produkte selbst. Messwerte und Testergebnisse stammen ausschließlich aus eigenen Tests; Herstellerangaben sind als solche gekennzeichnet. Jeder Artikel nennt seine Quellen mit Abrufdatum und ein Stand-Datum. Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten keine eigenen Testergebnisse. Sprache: Deutsch.`,
+    `Ich, ${SITE.betreiber.name}, betreibe die Website und teste Produkte selbst. Messwerte und Testergebnisse stammen ausschließlich aus eigenen Messungen und Tests; Herstellerangaben sind als solche gekennzeichnet. Jeder Artikel nennt seine Quellen mit Abrufdatum und ein Stand-Datum. Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten weder eigene Messungen noch eigene Testergebnisse. Artikel mit der Kennzeichnung „${UI.de.artikel.mitMessungen}“ enthalten meine Messungen. Sprache: Deutsch.`,
     '',
   );
   // Current state, derived from the data at build time.
@@ -35,20 +38,31 @@ export const GET: APIRoute = async () => {
       ? 'noch keine eigenen Testergebnisse veröffentlicht'
       : `eigene Testergebnisse zu ${getestet} ${getestet === 1 ? 'Produkt' : 'Produkten'} veröffentlicht`,
   ];
-  if (annahmen === 'alle')
-    stand.push('alle Werte der Rechner sind meine vorläufigen Annahmen, weder gemessen noch durch Quellen belegt');
-  else if (annahmen === 'einige')
+  // Measurements are not test results: name them separately while articles with measurements exist.
+  if (messungen > 0)
     stand.push(
-      'einige Werte der Rechner sind noch meine vorläufigen Annahmen (auf der Seite als „Annahme“ gekennzeichnet)',
+      `${messungen === 1 ? 'ein Artikel enthält' : `${messungen} Artikel enthalten`} meine Messungen („${UI.de.artikel.mitMessungen}“)`,
     );
   z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
 
   z.push('## Seiten', '');
-  z.push(`- [Basecamp](${absoluteUrl(pfade.start)}): Startseite mit Einstiegen nach Zielgruppe und Themen`);
+  const gemessen = produkte.filter((p) => p.data.messungen);
+  // The numbers of the proof strip on the start page exist only while products with own measurements do.
+  z.push(
+    `- [Start](${absoluteUrl(pfade.start)}): Startseite mit ${gemessen.length > 0 ? 'den Zahlen zu den gemessenen Produkten, ' : ''}den neuesten Artikeln und Einstiegen nach Zielgruppe`,
+  );
+  const anzahl = (kategorie: string) => gemessen.filter((p) => p.data.kategorie === kategorie).length;
   z.push(
     produkte.length === 0
-      ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Testmethode und Stand der Tests; noch keine Produkte erfasst`
-      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Testmethode, Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests`,
+      ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode und Stand der Tests; noch keine Produkte erfasst`
+      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode, Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests${
+          gemessen.length > 0
+            ? `; Tabelle mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set aufklappbar (Zündtests noch nicht veröffentlicht; Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
+            : ''
+        }`,
+  );
+  z.push(
+    `- [So teste ich](${absoluteUrl(pfade.testmethode)}): die ganze Testmethode mit Messgrößen, Bedingungen, Ablauf, Bewertungsstufen und Grenzen des Verfahrens`,
   );
   z.push(
     `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und ${annahmen === 'keine' ? 'Richtwerte' : 'vorläufige Richtwerte'} zur Stabgröße nach Alter, mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter derzeit ganz oder teilweise vorläufige Annahmen'}`,
@@ -56,6 +70,9 @@ export const GET: APIRoute = async () => {
   z.push(`- [Blog](${absoluteUrl(pfade.blog)}): alle Artikel, neueste zuerst`);
   z.push(
     `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, was ich selbst teste und womit ich messe`,
+  );
+  z.push(
+    `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für Eltern, deren Kind einen Feuerkurs besucht hat, mit Sicherheitspunkten, Checkliste und Rechner zur Stabgröße nach Alter`,
   );
   z.push(`- [Kontakt](${absoluteUrl(pfade.kontakt)}): E-Mail für Fehlerhinweise, Produktvorschläge und Fragen`);
   z.push('');

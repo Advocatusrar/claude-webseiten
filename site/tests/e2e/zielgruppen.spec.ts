@@ -1,6 +1,7 @@
 // Target groups: besides the six original ones there are "Einsteiger" and "Hersteller". The home
-// page shows one card per group under "Einstieg nach Zielgruppe", beginners first and
-// manufacturers last. A group page without published articles stays reachable, but is noindex
+// page shows one chip per group under "Einstieg nach Zielgruppe", beginners first and
+// manufacturers last: a link to the group page if the group has published articles, otherwise
+// plain text "<name> (noch keine Artikel)" and no link. A group page without published articles stays reachable, but is noindex
 // and missing from the sitemap and llms.txt; for manufacturers it says that contents follow with
 // the first test results. A group with published articles is indexable, in the sitemap and lists
 // exactly its published articles, no drafts.
@@ -217,7 +218,7 @@ test.describe('Zielgruppen', () => {
     }
   });
 
-  test('the home page shows one card per target group, Einsteiger first and Hersteller last', async ({
+  test('the home page shows one chip per target group, Einsteiger first and Hersteller last; it links the group page only if the group has published articles', async ({
     page,
     request,
   }) => {
@@ -226,33 +227,52 @@ test.describe('Zielgruppen', () => {
       has: page.getByRole('heading', { level: 2, name: 'Einstieg nach Zielgruppe', exact: true }),
     });
     await expect(abschnitt).toHaveCount(1);
-    const karten = abschnitt.getByRole('listitem');
-    await expect(karten).toHaveCount(IDS.length);
+    const chips = abschnitt.getByRole('listitem');
+    await expect(chips).toHaveCount(IDS.length);
 
-    const gefunden: { id: string; name: string; pfad: string }[] = [];
-    for (const [i, karte] of (await karten.all()).entries()) {
-      const links = await karte
-        .getByRole('link')
-        .evaluateAll((as) =>
-          as.map((a) => ({ pfad: new URL((a as HTMLAnchorElement).href).pathname, name: a.textContent?.trim() ?? '' })),
-        );
-      const zuGruppe = links.filter((l) => ZIELGRUPPE.test(l.pfad));
-      expect(zuGruppe, `Karte ${i + 1}: genau ein Link auf eine Zielgruppenseite`).toHaveLength(1);
-      gefunden.push({ ...zuGruppe[0], id: zuGruppe[0].pfad.match(ZIELGRUPPE)![1] });
-    }
+    // Per chip its text and its links (path and text).
+    const inhalt = await chips.evaluateAll((lis) =>
+      lis.map((li) => ({
+        text: li.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        links: [...li.querySelectorAll('a')].map((a) => ({
+          pfad: new URL(a.href).pathname,
+          name: a.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        })),
+      })),
+    );
+    const gefunden: { id: Id; pfad: string | null }[] = inhalt.map((chip, i) => {
+      if (chip.links.length === 0) {
+        // Plain text: the name of a group and the note that it has no articles yet.
+        const id = IDS.find((z) => chip.text === `${ZIELGRUPPEN[z]} (noch keine Artikel)`);
+        expect(id, `Chip ${i + 1} ohne Link: "${chip.text}"`).toBeDefined();
+        return { id: id!, pfad: null };
+      }
+      expect(chip.links, `Chip ${i + 1}: genau ein Link`).toHaveLength(1);
+      const [{ pfad, name }] = chip.links;
+      const id = pfad.match(ZIELGRUPPE)?.[1] ?? '';
+      expect(istId(id), `Chip ${i + 1}: Link auf eine Zielgruppenseite (${pfad})`).toBe(true);
+      expect(name, id).toBe(ZIELGRUPPEN[id as Id]);
+      expect(chip.text, `Chip ${i + 1}: nichts außer dem Link`).toBe(name);
+      return { id: id as Id, pfad };
+    });
 
-    expect(gefunden.map((k) => k.id).sort(), 'eine Karte je Zielgruppe').toEqual([...IDS].sort());
-    for (const k of gefunden) {
-      expect(k.name, k.id).toBe(istId(k.id) ? ZIELGRUPPEN[k.id] : '');
-      expect((await request.get(k.pfad)).status(), k.pfad).toBe(200);
-    }
-    expect(gefunden[0].id, 'erste Karte').toBe('einsteiger');
-    expect(gefunden.at(-1)?.id, 'letzte Karte').toBe('hersteller');
+    expect(gefunden.map((k) => k.id).sort(), 'ein Chip je Zielgruppe').toEqual([...IDS].sort());
+    expect(
+      gefunden.filter((k) => k.pfad).map((k) => k.id),
+      'Chips mit Link: die Gruppen mit Artikeln',
+    ).toEqual(IDS.filter((z) => MIT_ARTIKELN.includes(z)));
+    expect(
+      gefunden.filter((k) => !k.pfad).map((k) => k.id),
+      'Chips ohne Link: die Gruppen ohne Artikel',
+    ).toEqual(IDS.filter((z) => LEER.includes(z)));
+    for (const k of gefunden) if (k.pfad) expect((await request.get(k.pfad)).status(), k.pfad).toBe(200);
+    expect(gefunden[0].id, 'erster Chip').toBe('einsteiger');
+    expect(gefunden.at(-1)?.id, 'letzter Chip').toBe('hersteller');
 
     // The visual order matches the document order (no CSS reordering): row by row, left to right.
     const boxen: { y: number; x: number }[] = [];
-    for (const karte of await karten.all()) {
-      const box = await karte.boundingBox();
+    for (const chip of await chips.all()) {
+      const box = await chip.boundingBox();
       boxen.push({ y: Math.round(box?.y ?? NaN), x: Math.round(box?.x ?? NaN) });
     }
     for (let i = 1; i < boxen.length; i++) {
@@ -260,7 +280,7 @@ test.describe('Zielgruppen', () => {
       const jetzt = boxen[i];
       expect(
         jetzt.y > vorher.y || (jetzt.y === vorher.y && jetzt.x > vorher.x),
-        `Karte ${gefunden[i].id} steht sichtbar nach ${gefunden[i - 1].id}`,
+        `Chip ${gefunden[i].id} steht sichtbar nach ${gefunden[i - 1].id}`,
       ).toBe(true);
     }
   });

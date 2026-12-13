@@ -7,7 +7,8 @@
 //
 // Which files are articles, their ids and whether they are drafts: tests/e2e/artikelquellen.ts (the rules of the glob
 // loader and entwurf.mjs). The data go through the schema of src/content.config.ts, so defaults (autor, faq,
-// testbasiert, draft) and dates are what getCollection() would give; a file the schema refuses throws, as the build stops.
+// testbasiert, messungen, draft) and dates are what getCollection() would give; a file the schema refuses throws, as the
+// build stops.
 import { readFileSync } from 'node:fs';
 import { parseFrontmatter } from 'astro/markdown';
 import { collections } from '../../src/content.config';

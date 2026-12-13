@@ -309,7 +309,7 @@ const configCode = (): string =>
     .filter((line) => !line.trim().startsWith('//'))
     .join('\n');
 
-/** File names lhci autorun looks for in its working directory (@lhci/utils 0.16.1, src/lighthouserc.js). */
+/** File names lhci autorun looks for in its working directory (@lhci/utils 0.17.0, src/lighthouserc.js). */
 const RC_FILE_NAMES = [
   '.lighthouserc.cjs',
   'lighthouserc.cjs',

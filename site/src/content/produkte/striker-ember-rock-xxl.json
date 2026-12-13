@@ -1,0 +1,19 @@
+{
+  "name": "Ember Rock XXL",
+  "kategorie": "striker",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22",
+      "kanten": "2026-09-29"
+    },
+    "nutzbarer_griff_cm": 3.5,
+    "paracord_cm": 7,
+    "griff_gesamt_cm": 10.5,
+    "scharfe_kanten": 1,
+    "kantenlaenge_cm": 2.5,
+    "loch_mm": 6.74,
+    "loch_herkunft": "foto"
+  }
+}

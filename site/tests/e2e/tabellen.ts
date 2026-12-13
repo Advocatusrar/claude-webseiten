@@ -4,11 +4,24 @@
 // (tabellen-schriftgroesse.spec.ts). Where they are stacked, none of them scrolls sideways, no character of a caption
 // lies outside its box or the viewport, and a caption word is broken without a hyphen only where it is wider than a
 // whole line of the caption (overflow-wrap: anywhere in global.css is a last resort), at the default font size not at
-// all. And forcing a wider page font (BREITE_SCHRIFT) on them, checked to be the font drawn.
+// all. And forcing a wider page font (BREITE_SCHRIFT) on them, checked to be the font drawn. Tables in a collapsible
+// block (details, closed as delivered: those of the calculators) are laid out only once it is open (allesAufklappen).
 import { expect, type Page } from '@playwright/test';
 import { schriftenDesTexts } from './hero-funken';
 import { BREITE_SCHRIFT, NORMALE_WURZEL, seitenschrift, STAPEL } from './schriftgroesse';
 import { umbrueche, type Bruch } from './umbruch';
+
+/**
+ * Opens every closed collapsible block of the page (details; on the calculators pages formula, parameters and the age
+ * table, closed as delivered) as a click on its summary would, so that what is inside is laid out and can be measured.
+ * On a page without such blocks nothing changes.
+ */
+export async function allesAufklappen(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (const d of document.querySelectorAll<HTMLDetailsElement>('details:not([open])')) d.open = true;
+  });
+  await expect(page.locator('details:not([open])'), 'closed collapsible blocks').toHaveCount(0);
+}
 
 /** The captions of the stacked table areas. */
 const TITEL = `${STAPEL} caption .caption-text`;
@@ -104,7 +117,7 @@ export async function tabellenLage(page: Page) {
 /**
  * The checks of the stacked table areas at one moment: there are some, each has body cells, and each is stacked exactly
  * when the media query of the small screens holds (control). If they are stacked: every caption is measured, and with
- * mitTitel (the comparison pages, whose calculator tables have one) there is at least one (control); none of them
+ * mitTitel (the calculators pages, whose calculator tables have one) there is at least one (control); none of them
  * scrolls sideways; a caption word is broken without a hyphen only where the piece it falls in is wider than a whole
  * line of the caption (overflow-wrap: anywhere in global.css is a last resort), and at the default font size not at
  * all; no character of a caption lies outside its box or the viewport. wann names the state in messages. A table from
@@ -167,10 +180,11 @@ const CAPTIONTEXTE = `${STAPEL} caption, ${STAPEL} caption *`;
 
 /**
  * Forces BREITE_SCHRIFT as the page font and returns whether it is installed: a hidden probe set in it alone is drawn
- * with it (the DevTools protocol). If so, every text of the body cells and captions (ZELLENTEXTE, CAPTIONTEXTE) is
- * drawn with it as well; a text in another font means the forcing missed it, which is a fault, not a reason to skip.
+ * with it (the DevTools protocol). If so, every text of the body cells and captions (ZELLENTEXTE, CAPTIONTEXTE), or
+ * of the selectors of texte where given (a check of a few texts, faster than all of the tables), is drawn with it as
+ * well; a text in another font means the forcing missed it, which is a fault, not a reason to skip.
  */
-export async function breiteSchrift(page: Page): Promise<{ installiert: boolean; probe: string[] }> {
+export async function breiteSchrift(page: Page, texte?: string[]): Promise<{ installiert: boolean; probe: string[] }> {
   await page.evaluate((schrift) => {
     const probe = document.createElement('span');
     probe.id = 'schriftprobe';
@@ -184,8 +198,8 @@ export async function breiteSchrift(page: Page): Promise<{ installiert: boolean;
   await page.locator('#schriftprobe').evaluate((el) => el.remove());
   const installiert = probe.length > 0 && inSchrift(probe).length === probe.length;
   if (installiert) {
-    const mitCaption = (await page.locator(CAPTIONTEXTE).count()) > 0;
-    const tabellen = await schriftenDesTexts(page, mitCaption ? [CAPTIONTEXTE, ZELLENTEXTE] : [ZELLENTEXTE]);
+    const mitCaption = texte === undefined && (await page.locator(CAPTIONTEXTE).count()) > 0;
+    const tabellen = await schriftenDesTexts(page, texte ?? (mitCaption ? [CAPTIONTEXTE, ZELLENTEXTE] : [ZELLENTEXTE]));
     expect(tabellen.length, 'fonts of the tables').toBeGreaterThan(0);
     expect(
       tabellen.filter((n) => !inSchrift([n]).length),

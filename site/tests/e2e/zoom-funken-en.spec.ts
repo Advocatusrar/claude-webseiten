@@ -7,7 +7,7 @@
 // (projekte.ts, guarded by projekt-gleich.spec.ts), desktop-dunkel like the other checks of the English start page.
 import { expect, test } from '@playwright/test';
 import { DESKTOP_GROSS } from './hero-breiten';
-import { ab64, breitMitKnopf, englisch, englischeKnoepfe, fliegen, grossUndBreit, ZIELE_DESKTOP } from './hero-funken';
+import { ab48, breitMitKnopf, englisch, englischeKnoepfe, fliegen, grossUndBreit, ZIELE_DESKTOP } from './hero-funken';
 import { NUR_DESKTOP_DUNKEL } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
 
@@ -16,14 +16,14 @@ for (const v of VERGROESSERUNGEN) {
     for (const [breite, bewegung] of DESKTOP_GROSS[v.name].flatMap((b) =>
       (['no-preference', 'reduce'] as const).map((m) => [b, m] as const),
     )) {
-      test(`${ab64(breite, v) ? `the sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, and ` : ''}no visible spark crosses text or a button or is cut off at ${breite} px width (${bewegung})`, async ({
+      test(`${ab48(breite, v) ? `the sparks ${bewegung === 'reduce' ? 'stand' : 'spray from the end of the first part of the heading in a wide arc to the lower right'} in their frame, and ` : ''}no visible spark crosses text or a button or is cut off at ${breite} px width (${bewegung})`, async ({
         page,
       }, info) => {
         await englisch(page, bewegung, breite, v);
         await englischeKnoepfe(page);
         await grossUndBreit(page);
         const flug = await fliegen(page, ZIELE_DESKTOP, info);
-        expect(flug.ab64, `${breite} px: layout from 64rem`).toBe(ab64(breite, v));
+        expect(flug.ab48, `${breite} px: layout from 48rem`).toBe(ab48(breite, v));
         breitMitKnopf(flug, `${breite} px (${bewegung}); `);
       });
     }

@@ -22,7 +22,10 @@ Abschnitt „Englische Fassung“.
 - **`stand` bei jeder inhaltlichen Änderung aktualisieren** (Datum, an dem die
   Fakten zuletzt geprüft wurden). Bei Überarbeitung nach Veröffentlichung zusätzlich
   `updatedDate` setzen. Reine Tippfehler-Korrekturen ändern `stand` nicht.
-- `testbasiert: true` nur, wenn der Artikel Ergebnisse aus eigenen Tests enthält.
+- `testbasiert: true` nur, wenn der Artikel Ergebnisse aus eigenen Tests (Zündtests) enthält. Enthält er nur
+  eigene Messungen (Maße, Gewichte, Kanten und Beobachtungen beim Benutzen), aber keine Zündtests, steht `messungen: true` (Kennzeichnung „Mit
+  eigenen Messungen“ / „With my own measurements“). Beide Felder sind optional (Standard `false`). Hat ein Artikel beide, hat `testbasiert` Vorrang
+  (`src/lib/artikelart.ts`). „Testergebnisse“ kennzeichnet nie Inhalt ohne Zündtests.
 - **Texte vom Betreiber.** Ein Kommentar `# TEXT VOM BETREIBER (freigegeben am JJJJ-MM-TT)`
   im Frontmatter kennzeichnet einen Artikel, dessen Text vom Betreiber stammt. Erfahrungsaussagen
   in der Ich-Form (Kurse, praktische Tests, Beobachtungen) gelten dort als vom Betreiber belegt:
@@ -89,10 +92,20 @@ Abschnitt „Englische Fassung“.
   aktualisierten Paket die Lizenzen prüfen, auch die indirekten. Rücksprache, wenn eine Lizenz
   außerhalb dieser Aufzählung dazukommt oder Code eines Pakets in die ausgelieferte Seite
   gelangt. Dasselbe gilt für `tools/lighthouse/` (nur in der CI): Dort bringt `@lhci/cli`
-  indirekt zusätzlich BlueOak-1.0.0, PSF-2.0 (`argparse`), MPL-2.0 (`axe-core`),
-  „MIT OR CC0-1.0“ (`type-fest`), 0BSD und FSL-1.1-Apache-2.0 (`sentry`) mit, Stand
-  vom 2. Dezember 2026. FSL ist keine Open-Source-Lizenz; sie ist hier nur geduldet, weil das
-  Werkzeug nur in der CI läuft und nichts davon ausgeliefert wird.
+  indirekt zusätzlich BlueOak-1.0.0 (`graceful-fs`), PSF-2.0 (`argparse`), MPL-2.0 (`axe-core`),
+  „MIT OR CC0-1.0“ (`type-fest`) und 0BSD (`tslib`) mit, Stand 11. Dezember 2026.
+- **Override für `css-what`:** `package.json` erzwingt unter `overrides` die Version 8.1.0.
+  Grund: `css-what` 7.0.0 hat drei Sicherheitslücken (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942,
+  GHSA-9j36-46c5-8qff), behoben in 8.1.0, und sowohl `svgo` 4.1.0 als auch `css-select` 6.0.0
+  (beide über Astro) verlangen noch `css-what` ^7 (Stand 11. Dezember 2026). Die Typdefinitionen
+  von 7.0.0 und 8.1.0 exportieren dasselbe; 8.x liefert nur keinen CommonJS-Build mehr und
+  verlangt Node ab 20.19. Astro lädt `svgo` nur, wenn `experimental.svgOptimizer` in
+  `astro.config.mjs` gesetzt ist (heute nicht). Auch mit 8.1.0 bricht `svgo` bei sehr tief
+  verschachtelten Selektoren mit einem Stapelüberlauf in `css-select` ab; vor dem Einschalten des
+  Optimierers für fremde SVGs das klären. Dependabot aktualisiert `overrides` nicht: Das Override
+  entfernen, sobald `svgo` und das von ihm gezogene `css-select` selbst `css-what` ab 8.1
+  verlangen, dann `npm audit` erneut prüfen. Den Fall sichert
+  `tests/unit/css-what-override.test.ts` ab.
 - Rechenlogik der Rechner nur in `src/lib/rechner.ts` ändern (wird von Server und
   Browser gemeinsam genutzt).
 
@@ -131,8 +144,8 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
 - **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht für die
-  benannten Seiten (Start, Vergleichstest, Rechner, Blog-Übersicht, Über mich, Kontakt, Impressum, Datenschutz,
-  `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
+  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Kontakt, Impressum,
+  Datenschutz, `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
   Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
@@ -152,6 +165,8 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
+- **Testmethode auf zwei Seiten:** Die ausführliche Testmethode steht auf `/testmethode/` (Quelle `src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`). Die Vergleichsseite übernimmt daraus nur die Tabelle unter der Überschrift „Messgrößen auf einen Blick“ bzw. „Measurements at a glance“ über `tabelleNachUeberschrift()` in `src/lib/methode.ts`. Diese Überschrift bleibt deshalb unverändert; wird sie umbenannt, bricht der Build ab, dann auch die Überschrift im Aufruf in `vergleichstest.astro` bzw. `en/comparison.astro` anpassen.
+- **Rechner auf eigener Seite:** Beide Rechner stehen auf `/rechner/` und `/en/calculators/` (`src/pages/rechner.astro`, `src/pages/en/calculators.astro`; Komponenten `RechnerLebensdauer*`, `RechnerAlter*`). „So rechnet der Rechner“, „Parameter“ und „Alle Altersgruppen“ sind aufklappbar (`<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript); der Titel steht als `<h3 class="aufklapp-titel">` in der `<summary>`, damit die Überschriftennavigation ihn erreicht. Anker der Rechner: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich. Die Vergleichsseite hat nur einen kurzen Hinweisabschnitt mit Link; seine id `rechner` (englisch `calculators`) bleibt, und leere `<span id="rechner-lebensdauer">` und `<span id="rechner-alter">` in diesem Abschnitt fangen alte Anker-Links und Lesezeichen auf. Links auf die Rechner: aus `src/texte/` `../rechner/#rechner-lebensdauer` (englisch `../calculators/#rechner-alter`), aus Artikeln `../../rechner/#rechner-lebensdauer` (englisch `../../calculators/#rechner-alter`).
 - **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
   `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
   (`src/lib/labels.ts`). Sprache, Seitenname, `og:locale` und `hreflang` setzt `Base.astro`
@@ -170,11 +185,12 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
 
 1. Vorlage `src/content/blog-en/_vorlage.md` kopieren nach `src/content/blog-en/<englischer-slug>.md`
    (Kleinbuchstaben, Bindestriche, keine Umlaute). Der Slug wird Teil der URL: `/en/blog/<englischer-slug>/`,
-   Markdown-Fassung `/en/blog/<englischer-slug>.md`. Er muss nicht dem deutschen Slug entsprechen.
+   Markdown-Fassung `/en/blog/<englischer-slug>.md`. Er muss nicht dem deutschen Slug entsprechen; steht für den
+   Artikel aber schon ein Slug in `docs/glossar.md` („Artikel und ihre englischen Adressen“), genau den nehmen, weil bestehende Links schon dorthin zeigen.
 2. `original:` auf den Slug des deutschen Artikels setzen (Dateiname in `src/content/blog/` ohne `.md`).
 3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`. `pubDate` ist das
    Veröffentlichungsdatum der englischen Fassung (nicht das des Originals, nicht nach heute). Unverändert
-   bleiben `stand` und `updatedDate` (aus dem Original), `autor`, `testbasiert`, `themen` und `zielgruppen`
+   bleiben `stand` und `updatedDate` (aus dem Original), `autor`, `testbasiert`, `messungen`, `themen` und `zielgruppen`
    (die deutschen IDs; die englischen Namen kommen aus `src/lib/labels.ts`), `quellen` (URL und Abrufdatum wie im Original) und `titelbild.bild`.
    **Quellentitel bleiben, wie das Original sie schreibt** (auch ein deutscher Titel wird nicht übersetzt). Die
    Klammerzusätze der Website an Quellentiteln („(Herstellerseite)“, „(Spiegelkopie)“, „(Synonymgruppe mit …)“) sind
@@ -225,7 +241,7 @@ Titel. Details und Beispiel unter „Englischen Artikel anlegen“, Schritt 3.
 
 Optional: `updatedDate`, `autor` (Standard „Andreas Bauer“, kommt aus
 `SITE.betreiber.name` in `src/site.ts`; in den strukturierten Daten steht der Autor
-immer als Person), `testbasiert` (Standard `false`), `faq`
+immer als Person), `testbasiert` und `messungen` (Standard je `false`), `faq`
 (Liste aus `frage`/`antwort`), `titelbild` (`bild`, `alt`, optional `quelle` und
 `quelle_url`; Foto in `src/assets/bilder/`, Ablauf im Skill `neuer-blogartikel`), `draft`
 (`true` = wird nicht veröffentlicht; mit `npm run dev` als „Entwurf“ ansehbar).
@@ -240,6 +256,11 @@ vorhanden „Aktualisiert“ und, nur wenn `pubDate` nach `updatedDate ?? stand`
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei
 Zielgruppen mit englischer ID für die Adresse).
+Die Zielgruppenseiten sortieren nach Datum (neueste zuerst). Soll ein Artikel auf der Seite einer Zielgruppe
+vorn stehen, trägt `ZIELGRUPPEN` in `src/lib/labels.ts` sein deutsches Slug als `zuerst` (heute: Einsteiger →
+`feuerstahl-benutzen`); die englische Seite zeigt dann die Übersetzung mit diesem `original` zuerst. Alle anderen
+Artikel behalten ihre Reihenfolge, Blogübersicht, Startseite und RSS bleiben unberührt (`zielgruppenArtikel()` in
+`src/lib/blog.ts`).
 Kurztexte der Zielgruppen ohne Abkürzungen mit Punkt (z. B. „z. B.“) schreiben, weil die Meta-Description nur ganze Sätze übernimmt und jeder Punkt als Satzende gilt.
 
 ## Produkt anlegen
@@ -247,10 +268,18 @@ Kurztexte der Zielgruppen ohne Abkürzungen mit Punkt (z. B. „z. B.“) schrei
 Vorlage: `src/content/produkte/_vorlage.json` kopieren nach
 `src/content/produkte/<hersteller>-<modell>.json`.
 
-Pflichtfelder: `name`, `hersteller`, `kategorie` (`feuerstahl`, `striker`, `set`),
-`herstellerangaben` (Objekt, darf leer sein; Werte nur mit `quelle_url`).
+Pflichtfelder: `name`, `kategorie` (`feuerstahl`, `striker`, `set`),
+`herstellerangaben` (Objekt, darf leer sein; Werte nur mit `quelle_url`). `hersteller` ist optional: Der Name
+bleibt, wie die Quelle ihn schreibt, Marke und Modell werden nicht getrennt.
 Optional: `preis_eur` (`wert`, `stand`), `linkshaender` und `kinderfreundlich`
 (`ja`, `nein`, `eingeschraenkt`, `ungeprueft`; Standard `ungeprueft`).
+
+Eigene Messungen von Maßen ohne Zündtest stehen im optionalen Block `messungen`, **nie** in `eigenerTest`
+(sonst zählt die Seite das Produkt als getestet). Die Felder je Kategorie, die berechneten Felder und die Verweise
+der Sets auf Stab und Striker beschreibt `docs/spec-daten.md`; das Schema ist `src/content.config.ts`. Die JSON-Dateien
+dieser Produkte (`stab-…`, `striker-…`, `set-…`) erzeugt `tools/messdaten-import.py` aus der Excel-Datei des Betreibers
+(`python3 -I tools/messdaten-import.py <xlsx>`); danach sind sie die Quelle. Die Excel-Datei kommt nie ins Repo. Englische
+Notizen (`notiz_en`) und `name_en` stehen im Skript.
 
 Der Block `eigenerTest` (`getestet_am`, `tester`, `gemessen`, `bewertung`, optional
 `notizen`) wird **nur von Menschen nach einem eigenen Test** eingetragen. Sobald ein
@@ -272,11 +301,16 @@ Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer
 eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
 
+Optional je Altersgruppe: `aufsicht_status: "verweis"`. Ist der Aufsichtstext ein Verweis (kein
+Richtwert), heißt die Zeile nur „Aufsicht“ („Supervision“) statt „Aufsicht (ungeprüfte Annahme)“,
+auch wenn die Gruppe `status: "annahme"` hat. Stablänge und Durchmesser behalten ihren Status,
+Badge und vorläufigen Satz. Ohne das Feld gilt: Annahme-Gruppe, Annahme-Beschriftung.
+
 ## Werbung und Affiliate-Links
 
 Zurzeit gibt es **keine Werbung und keine Affiliate-Links**. Das ändert sich nur nach
 ausdrücklicher Entscheidung des Betreibers. Dann wird jede Werbung und jeder
 Affiliate-Link klar als „Werbung“ / „Anzeige“ gekennzeichnet (§ 6 DDG), und die
-Aussagen „Keine Werbung“ auf der Website (Fußzeile, Basecamp, Vergleichstest,
-Kontakt, llms.txt) werden angepasst. Agenten fügen von sich aus nie Werbung,
-Affiliate-Links oder Sponsoring-Hinweise ein.
+Aussagen „Keine Werbung“ auf der Website (Fußzeile, Meta-Beschreibung der Startseite
+DE/EN, Vergleichstest, Kontakt, llms.txt) werden angepasst. Agenten fügen von sich aus
+nie Werbung, Affiliate-Links oder Sponsoring-Hinweise ein.

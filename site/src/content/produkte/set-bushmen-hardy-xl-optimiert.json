@@ -1,0 +1,21 @@
+{
+  "name": "Bushmen Hardy XL, optimiert",
+  "name_en": "Bushmen Hardy XL, optimised",
+  "kategorie": "set",
+  "herstellerangaben": {},
+  "messungen": {
+    "tester": "Funken & Stahl",
+    "stand": {
+      "griffe": "2026-11-22"
+    },
+    "stab": "stab-bushmen-hardy-xl",
+    "striker": "striker-bushmen-hardy-xl",
+    "schnur_cm": 28.5,
+    "schnurmessung": "ohne-vermerk",
+    "freie_laenge_cm": 17,
+    "puffer_cm": 0.5,
+    "mindestschnur_cm": 28,
+    "notiz": "Von mir verlängerte Schnur.",
+    "notiz_en": "Cord extended by me."
+  }
+}
