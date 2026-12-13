@@ -27,7 +27,7 @@ einschaetzung:
   platz: 3
   von: 13
 einstieg: "The Forest Fundamentals Beast 8 is a 20 cm ferro rod with a surprisingly good shower of sparks. The sturdy striker has two sharp edges, for right-handers and left-handers. The manufacturer has put good thought into its product and optimised in the right place."
-fazit: "Unfortunately, the Beast 8 is not so well known in the German scene. For me it is far more versatile than very small, compact fire starters. I bought the set myself."
+fazit: "Unfortunately, the Beast 8 is not so well known in the German scene. For me it is far more versatile than very small, compact fire starters."
 testmuster: "selbst-gekauft"
 bild_alt: "Forest Fundamentals Beast 8 with its original striker and black paracord on a log slice in the woods"
 alternativen:

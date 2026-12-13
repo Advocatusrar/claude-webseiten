@@ -1014,8 +1014,12 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   line-height: 1.2;
 }
 
-.tabelle-plaetze + .plaetze-gleichauf {
-  margin-top: 0;
+/* The mean as the last row: bold, set apart by a stronger line above it. */
+.tabelle-plaetze .plaetze-mittel th,
+.tabelle-plaetze .plaetze-mittel td {
+  border-top: 2px solid var(--border-strong);
+  font-weight: 700;
+  background: var(--surface-alt);
 }
 
 .mess-notiz {
@@ -1028,16 +1032,10 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   color: var(--muted);
 }
 
-.plaetze-gleichauf,
 .plaetze-methode {
   margin: 0 0 var(--space-2);
   font-size: 0.85rem;
   line-height: 1.4;
-}
-
-.mittelwert {
-  margin: var(--space-2) 0 var(--space-1);
-  line-height: 1.35;
 }
 
 /* Keeps the caption readable while the table scrolls sideways on small screens. */

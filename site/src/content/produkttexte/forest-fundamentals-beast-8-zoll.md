@@ -27,7 +27,7 @@ einschaetzung:
   platz: 3
   von: 13
 einstieg: "Das Forest Fundamentals Beast 8 ist ein 20 cm langer Feuerstahl mit überraschend gutem Funkenregen. Der stabile Striker hat zwei scharfe Kanten, für Rechtshänder und Linkshänder. Der Hersteller hat sich gute Gedanken zu seinem Produkt gemacht und an der richtigen Stelle optimiert."
-fazit: "Das Beast 8 ist in der deutschen Szene leider nicht so bekannt. Für mich ist es um Welten vielseitiger einsetzbar als sehr kleine, kompakte Feuerstarter. Das Set habe ich selbst gekauft."
+fazit: "Das Beast 8 ist in der deutschen Szene leider nicht so bekannt. Für mich ist es um Welten vielseitiger einsetzbar als sehr kleine, kompakte Feuerstarter."
 testmuster: "selbst-gekauft"
 bild_alt: "Forest Fundamentals Beast 8 mit Original-Striker und schwarzem Paracord auf einer Baumscheibe im Wald"
 alternativen:

@@ -8,9 +8,9 @@
 // - Computed at build time from the product files, never entered by hand: the places per value, the mean of the places
 //   and its rank (src/lib/messdaten.ts: plaetzeJeMesswert, mittlerePlatz), the measurements.
 // - The operator's texts and his own judgement (`einschaetzung`, "Meine Gesamteinschätzung"): the product text.
-// - Manufacturer specifications, always with source and retrieval date: length and diameter of the rod
-//   (`hersteller` in the product text, shown as cards). The manufacturer's length and diameter of the rod (`herstellerangaben` of
-//   the rod, tools/messdaten-import.py) are not shown here, only their source address is checked against the source of the text.
+// - Manufacturer claims, always with source and retrieval date: `hersteller` in the product text, shown as cards
+//   (strikes, cord, striker). The manufacturer's length and diameter of the rod (`herstellerangaben` of the rod,
+//   tools/messdaten-import.py) are not shown here; only their source address is checked against the source of the text.
 // Own measurements without ignition tests: the page carries the label "Mit eigenen Messungen" and says nothing on
 // ignition tests. The page is noindex while the product text says so (noindex), in both languages.
 import { getCollection, render } from 'astro:content';
@@ -135,12 +135,7 @@ const t = de
       plaetze: 'Plätze je Messwert',
       plaetzeCaption: 'Platz des Sets je Messwert unter den gemessenen Sets',
       kopf: { messwert: 'Messwert', wert: 'Wert', platz: 'Platz' },
-      gleichauf: 'Gleicher Platz: ',
-      mit: 'mit',
       von: 'von',
-      keiner: 'keine',
-      weitere: (anzahl: number) => `${anzahl} weiteren Sets`,
-      und: ' und ',
       messwerte: {
         nutzbar: 'Nutzbare Stablänge',
         gesamt: 'Stab gesamt',
@@ -148,8 +143,7 @@ const t = de
         durchmesser: 'Durchmesser Stab',
         griff: 'Griff Striker',
       } satisfies Record<PlatzMesswert, string>,
-      mittel: (wert: string, platz: number, von: number) =>
-        `Mittelwert der Plätze: ${wert}, damit Rang ${platz} von ${von}.`,
+      mittelZeile: 'Mittelwert Platz',
       mittelHinweis:
         'Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
       technik: 'Technische Daten',
@@ -185,8 +179,8 @@ const t = de
       ausfuehrlich: 'Ausführlich',
       alternativen: 'Alternativen',
       fazit: 'Mein Fazit',
-      testmuster: 'Testmuster',
-      testmusterWert: { 'selbst-gekauft': 'selbst gekauft' },
+      herkunft: 'Herkunft',
+      herkunftWert: { 'selbst-gekauft': 'selbst gekauft und bezahlt, nicht vom Hersteller gestellt.' },
       weiterfuehrend: 'Weiterführende Artikel',
       zumVergleich: 'Zum Vergleichstest mit allen gemessenen Sets',
     }
@@ -201,12 +195,7 @@ const t = de
       plaetze: 'Ranks by measurement',
       plaetzeCaption: 'Rank of the set by measurement among the measured sets',
       kopf: { messwert: 'Measurement', wert: 'Value', platz: 'Rank' },
-      gleichauf: 'Same rank: ',
-      mit: 'with',
       von: 'of',
-      keiner: 'none',
-      weitere: (anzahl: number) => `${anzahl} other sets`,
-      und: ' and ',
       messwerte: {
         nutzbar: 'Usable rod length',
         gesamt: 'Overall rod length',
@@ -214,8 +203,7 @@ const t = de
         durchmesser: 'Rod diameter',
         griff: 'Striker handle',
       } satisfies Record<PlatzMesswert, string>,
-      mittel: (wert: string, platz: number, von: number) =>
-        `Average rank: ${wert}, which gives it rank ${platz} of ${von}.`,
+      mittelZeile: 'Average rank',
       mittelHinweis:
         'Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
       technik: 'Technical data',
@@ -251,8 +239,8 @@ const t = de
       ausfuehrlich: 'In detail',
       alternativen: 'Alternatives',
       fazit: 'My conclusion',
-      testmuster: 'Test sample',
-      testmusterWert: { 'selbst-gekauft': 'bought myself' },
+      herkunft: 'Origin',
+      herkunftWert: { 'selbst-gekauft': 'bought and paid for myself, not supplied by the manufacturer.' },
       weiterfuehrend: 'Further reading',
       zumVergleich: 'To the comparison with all measured sets',
     };
@@ -266,10 +254,6 @@ const tage = (daten: Date[]) => daten.map(tag).join(de ? ' und ' : ' and ');
 const mittelText = (wert: number) =>
   new Intl.NumberFormat(de ? 'de-DE' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(wert);
 
-/** Names of the sets that share a place: up to two by name, more as a number. */
-const gleichauf = (namen: string[]) =>
-  namen.length === 0 ? t.keiner : namen.length <= 2 ? namen.join(t.und) : t.weitere(namen.length);
-
 /** Provenance marker of a value, as in the measurement table of the comparison page ("aus Foto", "Annahme"). */
 const marke = (messwert: PlatzMesswert) =>
   messwert === 'durchmesser' && stab.m.durchmesser_herkunft === 'foto'
@@ -277,11 +261,6 @@ const marke = (messwert: PlatzMesswert) =>
     : messwert === 'schnur' && sm.striker_verlaengerung_annahme
       ? t.annahme
       : undefined;
-
-/** One short entry per measurement with ties, for the line below the table ("Stab gesamt mit Ödland XXL 20 cm"). */
-const gleichZeilen = plaetze
-  .filter((z) => z.gleichauf.length > 0)
-  .map((z) => `${t.messwerte[z.messwert]} ${t.mit} ${gleichauf(z.gleichauf)}`);
 
 const krumen: Krume[] = [
   { name: t.krumeStart, pfad: seiten.start },
@@ -545,27 +524,22 @@ const karten = [
                   </td>
                   <td class="zahl">
                     {z.platz} {t.von} {z.von}
-                    {z.gleichauf.length > 0 ? '*' : ''}
                   </td>
                 </tr>
               ))}
+              {mittel && (
+                <tr class="plaetze-mittel">
+                  <th scope="row">{t.mittelZeile}</th>
+                  <td class="zahl">{mittelText(mittel.mittel)}</td>
+                  <td class="zahl">
+                    {mittel.platz} {t.von} {mittel.von}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-        {gleichZeilen.length > 0 && (
-          <p class="klein plaetze-gleichauf">
-            * {t.gleichauf}
-            {gleichZeilen.join('; ')}.
-          </p>
-        )}
-        {mittel && (
-          <>
-            <p class="mittelwert">
-              <strong>{t.mittel(mittelText(mittel.mittel), mittel.platz, mittel.von)}</strong>
-            </p>
-            <p class="klein plaetze-methode">{t.mittelHinweis}</p>
-          </>
-        )}
+        {mittel && <p class="klein plaetze-methode">{t.mittelHinweis}</p>}
       </section>
 
       <section class="abschnitt" aria-labelledby="fazit">
@@ -573,7 +547,7 @@ const karten = [
         <div class="prose">
           <p>{d.fazit}</p>
           <p>
-            <strong>{t.testmuster}:</strong> {t.testmusterWert[d.testmuster]}
+            <strong>{t.herkunft}:</strong> {t.herkunftWert[d.testmuster]}
           </p>
         </div>
       </section>
