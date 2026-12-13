@@ -12,8 +12,9 @@
 // - The real product texts: the English one keeps the numbers, dates, sources and ids of its German original (set,
 //   noindex, assessment, test sample, alternatives, further reading, source address and retrieval date, as many
 //   manufacturer claims); both are noindex until the operator releases them (explicit `noindex: true`, the same in both
-//   files); each is about a set with measurements, its alternatives are other measured sets, its assessment compares
-//   as many sets as are measured and its place is one of them.
+//   files); the English strengths and weaknesses have as many points as the German ones, each with the same numbers
+//   (decimal comma or point) and as many links; each is about a set with measurements, its alternatives are other
+//   measured sets, its assessment compares as many sets as are measured and its place is one of them.
 // The delivered pages: tests/e2e/produktseite.spec.ts; the language rules for the pairs: tests/e2e/sprachen.spec.ts.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Produkttext, ProdukttextEn } from '../../src/lib/produktseiten';
@@ -171,6 +172,21 @@ describe('the real product texts', () => {
         durchmesserHinweis: t.data.hersteller.durchmesser_hinweis !== undefined,
       });
       expect(fest(e), e.id).toEqual(fest(d!));
+    }
+  });
+
+  it('the English strengths and weaknesses: as many points as the original, in each the same numbers and as many links', () => {
+    // a number as written: German decimal comma, English decimal point
+    const zahlen = (punkt: string) => (punkt.match(/\d+(?:[.,]\d+)?/g) ?? []).map((z) => z.replace(',', '.'));
+    const links = (punkt: string) => (punkt.match(/\[[^\]]+\]\([^)]+\)/g) ?? []).length;
+    const punkte = (t: (typeof en)[number]) =>
+      (['vorteile', 'nachteile'] as const).map((feld) =>
+        t.data[feld].map((punkt) => ({ zahlen: zahlen(punkt), links: links(punkt) })),
+      );
+    for (const e of en) {
+      const d = de.find((x) => x.id === (e.data as { original: string }).original)!;
+      expect(d.data.vorteile.length + d.data.nachteile.length, `${d.id}: points (control)`).toBeGreaterThan(0);
+      expect(punkte(e), e.id).toEqual(punkte(d));
     }
   });
 

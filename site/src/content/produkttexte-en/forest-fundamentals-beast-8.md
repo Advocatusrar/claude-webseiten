@@ -12,6 +12,17 @@ title: "Beast 8: the beast among fire starters"
 description: "Forest Fundamentals Beast 8: the all-rounder among fire starter sets. Very well suited to beginners as well as to children."
 stand: 2026-12-13
 noindex: true
+# vorteile und nachteile: Übersetzung der Kurzfassung im deutschen Original (Entwurf, noch nicht von einem zweiten Agenten
+# gegen das Original geprüft).
+vorteile:
+  - "Long rod for plenty of sparks: 20 cm, while most rods [in my comparison](../#sets) are only 10 to 13.5 cm long"
+  - "Very easy to use for beginners and children alike"
+  - "Long handle: sits better in the hand, less force needed to hold it"
+  - "Also easy to use with gloves"
+  - "Striker with two sharp, well-defined edges, for right-handers and left-handers"
+nachteile:
+  - "Striker somewhat small and short, a longer handle would be better"
+  - "Rather too large for the weight-conscious"
 einschaetzung:
   platz: 3
   von: 13

@@ -10,27 +10,43 @@
 // - the ranks by measurement as computed from the product files on 13 December 2026: 1 of 13, 2 of 13, 2 of 12, 6 of
 //   13, 8 of 13 with the values 11,7 cm, 20,3 cm, 34 cm, 12,7 mm, 3,5 cm; a rank with a tie carries "*", and the line
 //   below names exactly those measurements; the mean of the places 3,8, rank 2 of 13;
+// - the sections in this order: Eigenschaften und Einschränkungen, Technische Daten, Alternativen, Plätze je Messwert,
+//   Mein Fazit, Weiterführende Artikel (ids eigenschaften, technik, alternativen, plaetze, fazit, weiterfuehrend);
+// - strengths and weaknesses visible, as loaded: a card "Stärken" / "Strengths" and one "Schwächen" / "Weaknesses" (H3)
+//   with the points of the product text (`vorteile`, `nachteile`) in order, a link written as [text](address) shown as
+//   that text and leading where the address leads on the page (to the comparison of the same language), one icon per
+//   point, hidden from assistive technology; the operator's whole text (the body of the product text, paragraph by
+//   paragraph) under "Ausführlich" / "In detail" in a details element that is closed as loaded;
 // - the manufacturer specifications under a heading of their own, outside the own measurements (which name no
-//   manufacturer and none of his values), with length and diameter (203,2 mm, 12,7 mm), the link to the manufacturer
-//   page and the date it was retrieved; the manufacturer's note on the diameter ("Der Hersteller nennt den Wert als
-//   Breite (W) des Stabs.", `durchmesser_hinweis`) right after the value and a space in the row "Durchmesser" /
-//   "Diameter", once in the block and not in the source line (without a manufacturer diameter or without the note:
-//   tests/unit/produktseite-hersteller.test.ts); under the strike count ("Anschläge 20.000" / "Strikes 20,000") the
-//   classification of the product text (`einordnung`), shown, with "Mehr dazu:" / "More on this:" and one more link, the
-//   only other one there: to the section of the article that explains it (feuerstahl-worauf-achten
-//   #wie-lange-hält-ein-feuerstahl, buying-a-ferro-rod #how-long-does-a-ferro-rod-last), named by the article's title;
-//   followed at the end, it leads to that article, where the anchor is the heading of that section;
+//   manufacturer and none of his values), as cards, each showing label, value and an optional note on lines of their
+//   own: length (203,2 mm with inches), diameter (12,7 mm) with the manufacturer's note ("Der Hersteller nennt den Wert
+//   als Breite (W) des Stabs.", `durchmesser_hinweis`), then each claim of the product text; the note once in the
+//   block and not in the source line (without a manufacturer diameter or without the note:
+//   tests/unit/produktseite-layout.test.ts); the source line with the link to the manufacturer page and the date it was
+//   retrieved; in the card of the strike count ("Anschläge 20.000" / "Strikes 20,000") the classification of the
+//   product text (`einordnung`), shown, with "Mehr dazu:" / "More on this:" and one more link, the only other one
+//   there: to the section of the article that explains it (feuerstahl-worauf-achten #wie-lange-hält-ein-feuerstahl,
+//   buying-a-ferro-rod #how-long-does-a-ferro-rod-last), named by the article's title; followed at the end, it leads
+//   to that article, where the anchor is the heading of that section;
+// - the row of cards is a region named "Herstellerangaben" / "Manufacturer specifications": on a phone (390 px) one
+//   row that scrolls inside itself, the first card fully and the next one partly in view (at least 24 px, cut off),
+//   reached by Tab from the summary before it, with a visible focus outline, the arrow key scrolling the row and not the
+//   page; on the desktop (1280 px) the cards wrap into more than one row, all inside it, nothing to scroll; the cards
+//   of a row in line at the top (soft check, so the other checks still run);
 // - on a phone (390 × 844, as loaded, nothing opened) H1, lead and assessment lie fully in the first screen; no
 //   horizontal scrolling at 390 and 360 px (mobil-hell) nor at 1280 px (desktop-dunkel); no JavaScript error; axe finds
-//   no WCAG 2.1 A/AA violation, light on the phone and dark on the desktop, with the own measurements opened;
+//   no WCAG 2.1 A/AA violation, light on the phone and dark on the desktop, with the own measurements and the
+//   operator's text opened;
 // - the comparison page links the name of the set in its measurement table (German "Forest Fundamentals Beast 8 Zoll",
 //   English its name_en "Forest Fundamentals Beast 8 (8 inch)") to the product page in its language, and no other row
 //   (no other set has a product page), and the link leads there.
 // The product pages are not in the sitemap, so seiten.spec.ts does not reach them; the pairs, switcher, hreflang and
 // links between the languages: sprachen.spec.ts; the og:image: bilder.spec.ts; the computed numbers:
-// tests/unit/messdaten-plaetze.test.ts. Content and phone in mobil-hell, desktop in desktop-dunkel: each check once.
+// tests/unit/messdaten-plaetze.test.ts; strengths and weaknesses without points or with one list only, links in points:
+// tests/unit/produktseite-layout.test.ts. Content and phone in mobil-hell, desktop in desktop-dunkel: each check once.
 // The values are those of the product files as committed on 13 December 2026; a new import with other values has to
 // update them (as in messdaten.test.ts).
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { artikelPfad, veroeffentlichte } from './artikelquellen';
@@ -39,6 +55,10 @@ import { produkttexteAusQuellen, type Produkttextquelle } from './produktquellen
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 
 const QUELLE = 'https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2';
+/** The sections of the page (id of the H2 each is labelled by), in this order, in both languages. */
+const ABSCHNITTE = ['eigenschaften', 'technik', 'alternativen', 'plaetze', 'fazit', 'weiterfuehrend'];
+/** A link in a point of the strengths and weaknesses or in the operator text: [text](address). */
+const LINK = /\[([^\]]+)\]\(([^)]+)\)/g;
 
 /** What each page has to show, written out (the h1, title and lead come from its product text). */
 const SOLL = {
@@ -64,11 +84,17 @@ const SOLL = {
     eigene: 'Meine Messungen im Überblick',
     hersteller: 'Herstellerangaben',
     herstellerWerte: ['203,2 mm', '12,7 mm'],
+    // the first card of the manufacturer data: label and value with the length in inches
+    laengeKarte: ['Länge', '203,2 mm (8 Zoll)'],
     // the row of the manufacturer's diameter and his note on it (`hersteller.durchmesser_hinweis` of the product text)
     durchmesserH: 'Durchmesser',
     durchmesserHinweis: 'Der Hersteller nennt den Wert als Breite (W) des Stabs.',
     abgerufen: 'abgerufen am 13. Dezember 2026',
     herstellerWort: /Hersteller/,
+    // the headings of the strengths and weaknesses, and the title of the details with the operator's text
+    staerken: 'Stärken',
+    schwaechen: 'Schwächen',
+    ausfuehrlich: 'Ausführlich',
     // the classification under a manufacturer claim (`einordnung` of the product text) and the section it links to
     einordnung: {
       merkmal: 'Anschläge',
@@ -102,10 +128,14 @@ const SOLL = {
     eigene: 'My measurements at a glance',
     hersteller: 'Manufacturer specifications',
     herstellerWerte: ['203.2 mm', '12.7 mm'],
+    laengeKarte: ['Length', '203.2 mm (8 inches)'],
     durchmesserH: 'Diameter',
     durchmesserHinweis: 'The manufacturer gives the value as the width (W) of the rod.',
     abgerufen: 'retrieved on 13 December 2026',
     herstellerWort: /manufacturer/i,
+    staerken: 'Strengths',
+    schwaechen: 'Weaknesses',
+    ausfuehrlich: 'In detail',
     einordnung: {
       merkmal: 'Strikes',
       wert: '20,000',
@@ -143,6 +173,31 @@ function einordnungVon(sprache: Sprache) {
   };
 }
 
+/** Path without base and anchor of a link in the product text, as the browser resolves it on the page. */
+function zielVon(href: string, sprache: Sprache): [string, string] {
+  const u = new URL(href, new URL(textVon(sprache).pfad, 'http://seite.test/'));
+  return [u.pathname.replace(/^\//, ''), decodeURIComponent(u.hash.slice(1))];
+}
+
+/** The strengths and weaknesses of the product text as the page has to show them: text, and the targets of its links. */
+function punkteVon(sprache: Sprache) {
+  const d = textVon(sprache).daten as { vorteile?: string[]; nachteile?: string[] };
+  const zeigen = (punkt: string) => ({
+    text: punkt.replace(LINK, '$1'),
+    links: [...punkt.matchAll(LINK)].map(([, , href]) => zielVon(href!, sprache)),
+  });
+  return { vorteile: (d.vorteile ?? []).map(zeigen), nachteile: (d.nachteile ?? []).map(zeigen) };
+}
+
+/** The paragraphs of the operator's text (the Markdown body of the product text), links as their text. */
+function absaetzeVon(sprache: Sprache): string[] {
+  const rumpf = readFileSync(textVon(sprache).url, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  return rumpf
+    .split(/\r?\n\s*\r?\n/)
+    .map((a) => a.replace(LINK, '$1').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
 /** Collects JavaScript errors of the page from now on. */
 function fehlerSammeln(page: Page): string[] {
   const fehler: string[] = [];
@@ -152,11 +207,18 @@ function fehlerSammeln(page: Page): string[] {
 
 const ueberlauf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-/** Opens the own measurements (a closed details element) and waits until it is open. */
-async function eigeneOeffnen(page: Page, sprache: Sprache) {
-  const details = page.locator('details').filter({ hasText: SOLL[sprache].eigene });
-  await details.getByText(SOLL[sprache].eigene, { exact: true }).click();
+/** Opens a closed details element by the title in its summary and waits until it is open. */
+async function oeffnen(page: Page, titel: string) {
+  const details = page.locator('details').filter({ has: page.locator('summary').getByText(titel, { exact: true }) });
+  await expect(details).toHaveCount(1);
+  await details.locator('summary').getByText(titel, { exact: true }).click();
   await expect(details).toHaveJSProperty('open', true);
+}
+
+/** Opens the own measurements and the operator's text under "Ausführlich" / "In detail". */
+async function allesOeffnen(page: Page, sprache: Sprache) {
+  await oeffnen(page, SOLL[sprache].eigene);
+  await oeffnen(page, SOLL[sprache].ausfuehrlich);
 }
 
 async function axe(page: Page): Promise<string[]> {
@@ -262,7 +324,73 @@ for (const sprache of SPRACHEN) {
         await expect(abschnitt.getByText(soll.mittel, { exact: true })).toBeVisible();
       });
 
-      await test.step('manufacturer data under a heading of its own, with source and date, apart from my measurements', async () => {
+      await test.step('order of the sections; strengths and weaknesses shown; the operator text under a closed details', async () => {
+        const eig = await page.evaluate(() => {
+          const norm = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim();
+          const abschnitt = document.querySelector('main section[aria-labelledby="eigenschaften"]')!;
+          return {
+            abschnitte: [...document.querySelectorAll('main section')].map((s) => [
+              s.getAttribute('aria-labelledby'),
+              s.querySelector(':scope > h2')?.id ?? null,
+            ]),
+            karten: [...abschnitt.querySelectorAll('h3')]
+              .filter((h) => h.closest('details') === null)
+              .map((h) => {
+                const karte = h.parentElement!;
+                return {
+                  titel: norm(h.textContent),
+                  punkte: [...karte.querySelectorAll('li')].map((li) => ({
+                    text: norm(li.textContent),
+                    links: [...li.querySelectorAll('a')].map((a) => a.href),
+                    sichtbar: li.checkVisibility(),
+                  })),
+                  // the icons, one per point, hidden from assistive technology
+                  icons: [...karte.querySelectorAll('li')].map((li) =>
+                    [...li.querySelectorAll('svg')].map((svg) => svg.getAttribute('aria-hidden')),
+                  ),
+                };
+              }),
+            details: [...abschnitt.querySelectorAll('details')].map((d) => ({
+              offen: (d as HTMLDetailsElement).open,
+              titel: norm(d.querySelector('summary')?.textContent),
+              absaetze: [...d.querySelectorAll('p')].map((p) => norm(p.textContent)),
+              sichtbar: [...d.querySelectorAll('p')].some((p) => p.checkVisibility()),
+            })),
+          };
+        });
+        expect(eig.abschnitte, 'the sections, in order').toEqual(ABSCHNITTE.map((id) => [id, id]));
+        const { vorteile, nachteile } = punkteVon(sprache);
+        expect(vorteile.length * nachteile.length, 'strengths and weaknesses in the text (control)').toBeGreaterThan(0);
+        const ziel = (href: string) => [ohneBasisPfad(href, baseURL!), decodeURIComponent(new URL(href).hash.slice(1))];
+        expect(
+          eig.karten.map((k) => ({
+            titel: k.titel,
+            punkte: k.punkte.map((p) => ({ text: p.text, links: p.links.map(ziel), sichtbar: p.sichtbar })),
+            icons: k.icons,
+          })),
+        ).toEqual(
+          [
+            [soll.staerken, vorteile],
+            [soll.schwaechen, nachteile],
+          ].map(([titel, punkte]) => ({
+            titel,
+            punkte: (punkte as typeof vorteile).map((p) => ({ ...p, sichtbar: true })),
+            icons: (punkte as typeof vorteile).map(() => ['true']),
+          })),
+        );
+        // the links of the points stay in the language of the page (to the comparison: vergleichstest/, en/comparison/)
+        const ziele = [...vorteile, ...nachteile].flatMap((p) => p.links);
+        expect(ziele.length, 'links in the points (control)').toBeGreaterThan(0);
+        for (const [pfad] of ziele) expect(pfad.startsWith('en/'), pfad).toBe(sprache === 'en');
+        for (const titel of [soll.staerken, soll.schwaechen])
+          await expect(page.getByRole('heading', { level: 3, name: titel, exact: true })).toBeVisible();
+        // the operator's whole text, under "Ausführlich" / "In detail", closed as loaded
+        expect(eig.details).toEqual([
+          { offen: false, titel: soll.ausfuehrlich, absaetze: absaetzeVon(sprache), sichtbar: false },
+        ]);
+      });
+
+      await test.step('manufacturer data as cards under a heading of their own, with source and date, apart from my measurements', async () => {
         await expect(page.getByRole('heading', { name: soll.hersteller, exact: true })).toBeVisible();
         const teil = await page.evaluate(
           ([titel, eigene, quelle]) => {
@@ -284,15 +412,18 @@ for (const sprache of SPRACHEN) {
               links: danach.flatMap((e) =>
                 [...e.querySelectorAll('a')].map((a) => ({
                   href: a.href,
-                  // the classification under a value: the link inside the text in the same <dd> after the value
-                  einordnung: a.closest('dd') !== null,
+                  // the classification of a value: the link in the note of its card
+                  einordnung: a.closest('li') !== null,
                 })),
               ),
               eigene: details ? (details.textContent ?? '').replace(/\s+/g, ' ') : null,
-              // each row of the manufacturer data as term and value, white space as one space
-              reihen: danach.flatMap((e) =>
-                [...e.querySelectorAll('dt')].map((dt) =>
-                  [dt, dt.nextElementSibling].map((x) => (x?.textContent ?? '').replace(/\s+/g, ' ').trim()),
+              // each card as the lines it shows (label, value, note), so label, value and note are apart on screen
+              karten: danach.flatMap((e) =>
+                [...e.querySelectorAll('li')].map((li) =>
+                  (li as HTMLElement).innerText
+                    .split('\n')
+                    .map((z) => z.replace(/\s+/g, ' ').trim())
+                    .filter(Boolean),
                 ),
               ),
               // the source line: the paragraph with the link to the source
@@ -306,19 +437,6 @@ for (const sprache of SPRACHEN) {
         expect(teil.inDetails, 'manufacturer data inside my measurements').toBe(false);
         for (const w of soll.herstellerWerte) expect(teil.text).toContain(w);
         expect(teil.text).toContain(soll.abgerufen);
-        // the manufacturer's note on the diameter: right after the value and a space, once in the block, not in the
-        // source line
-        const hinweis = String((textVon(sprache).daten.hersteller as Record<string, unknown>).durchmesser_hinweis);
-        expect(hinweis, 'the note in the product text (control)').toBe(soll.durchmesserHinweis);
-        expect(teil.reihen.filter(([dt]) => dt === soll.durchmesserH)).toEqual([
-          [soll.durchmesserH, `${soll.herstellerWerte[1]} ${hinweis}`],
-        ]);
-        expect(teil.text.split(hinweis).length - 1, 'the note in the manufacturer block').toBe(1);
-        expect(teil.quellzeile, 'the source line').toHaveLength(1);
-        expect(teil.quellzeile[0]).toContain(soll.abgerufen);
-        expect(teil.quellzeile[0]).not.toContain(hinweis);
-        // the source, and no other link but the one of the classification
-        expect(teil.links.filter((l) => !l.einordnung).map((l) => l.href)).toEqual([QUELLE]);
         const e = soll.einordnung;
         const quelle = einordnungVon(sprache);
         expect(quelle.angaben, 'classifications in the product text (control)').toEqual([
@@ -330,34 +448,101 @@ for (const sprache of SPRACHEN) {
             anker: e.anker,
           },
         ]);
+        const hinweis = String((textVon(sprache).daten.hersteller as Record<string, unknown>).durchmesser_hinweis);
+        expect(hinweis, 'the note in the product text (control)').toBe(soll.durchmesserHinweis);
+        // every card: length, diameter with the manufacturer's note, then each claim of the product text, the
+        // classification as the note of its card with "Mehr dazu:" / "More on this:" and the title of the article
+        const angaben = (textVon(sprache).daten.hersteller as { angaben: { merkmal: string; wert: string }[] }).angaben;
+        const einordnung = `${quelle.angaben[0]!.text} ${e.mehr} ${quelle.titel}.`;
+        expect(teil.karten, 'the cards').toEqual([
+          [...soll.laengeKarte],
+          [soll.durchmesserH, soll.herstellerWerte[1], hinweis],
+          ...angaben.map((a) => (a.merkmal === e.merkmal ? [a.merkmal, a.wert, einordnung] : [a.merkmal, a.wert])),
+        ]);
+        // the note on the diameter: in its card only, once in the block, not in the source line
+        expect(teil.karten.filter(([label]) => label === soll.durchmesserH)).toEqual([
+          [soll.durchmesserH, soll.herstellerWerte[1], hinweis],
+        ]);
+        expect(teil.text.split(hinweis).length - 1, 'the note in the manufacturer block').toBe(1);
+        expect(teil.quellzeile, 'the source line').toHaveLength(1);
+        expect(teil.quellzeile[0]).toContain(soll.abgerufen);
+        expect(teil.quellzeile[0]).not.toContain(hinweis);
+        // the source, and no other link but the one of the classification
+        expect(teil.links.filter((l) => !l.einordnung).map((l) => l.href)).toEqual([QUELLE]);
         const ziele = teil.links.filter((l) => l.einordnung).map((l) => new URL(l.href));
         expect(
           ziele.map((u) => [ohneBasisPfad(u.href, baseURL!), decodeURIComponent(u.hash.slice(1))]),
           'the link of the classification',
         ).toEqual([[artikelPfad(quelle.artikel), e.anker]]);
-        // the classification right with the value, shown: its text, "Mehr dazu:" and the title of the article as link
-        const wert = page.getByRole('main').getByRole('definition').filter({ hasText: e.wert });
-        await expect(wert).toHaveCount(1);
-        expect(await wert.evaluate((dd) => dd.previousElementSibling?.textContent?.trim()), 'its term').toBe(e.merkmal);
-        await expect(wert).toContainText(e.wert);
-        await expect(
-          wert.getByText(`${quelle.angaben[0]!.text} ${e.mehr} ${quelle.titel}.`, { exact: true }),
-          'the classification',
-        ).toBeVisible();
-        await expect(wert.getByRole('link', { name: quelle.titel, exact: true })).toBeVisible();
-        // as text too: the value, a space, then the classification (not "20.000Behauptung …")
-        expect(((await wert.textContent()) ?? '').replace(/\s+/g, ' ').trim()).toBe(
-          `${e.wert} ${quelle.angaben[0]!.text} ${e.mehr} ${quelle.titel}.`,
-        );
+        // the classification in the card of the claim, shown, with the title of the article as link
+        const karte = page
+          .getByRole('region', { name: soll.hersteller, exact: true })
+          .getByRole('listitem')
+          .filter({ hasText: e.wert });
+        await expect(karte).toHaveCount(1);
+        await expect(karte.getByText(e.merkmal, { exact: true })).toBeVisible();
+        await expect(karte.getByText(einordnung, { exact: true }), 'the classification').toBeVisible();
+        await expect(karte.getByRole('link', { name: quelle.titel, exact: true })).toBeVisible();
         expect(teil.eigene, 'my measurements').not.toBeNull();
         expect(teil.eigene!.match(soll.herstellerWort), 'manufacturer in my measurements').toBeNull();
         expect(teil.eigene!).not.toContain(soll.herstellerWerte[0]);
       });
 
-      await test.step('360 px: no horizontal scrolling; axe light with my measurements opened', async () => {
+      await test.step('390 px: the row of cards is a region reached by Tab that scrolls inside itself, the next card partly in view', async () => {
+        const reihe = page.getByRole('region', { name: soll.hersteller, exact: true });
+        await expect(reihe).toHaveCount(1);
+        const mass = await reihe.evaluate((r) => {
+          const box = r.getBoundingClientRect();
+          return {
+            ueberstand: r.scrollWidth - r.clientWidth,
+            links: box.left,
+            rechts: box.right,
+            karten: [...r.querySelectorAll('li')].map((li) => {
+              const k = li.getBoundingClientRect();
+              return { links: k.left, rechts: k.right, oben: k.top, unten: k.bottom };
+            }),
+          };
+        });
+        expect(mass.ueberstand, 'the row scrolls inside itself').toBeGreaterThan(0);
+        const [erste, zweite] = mass.karten;
+        expect(
+          mass.karten.filter((k, i) => i > 0 && (k.links <= mass.karten[i - 1]!.links || k.oben >= erste!.unten)),
+          'one row of cards, side by side',
+        ).toEqual([]);
+        expect
+          .soft(
+            mass.karten.map((k) => Math.round(k.oben - erste!.oben)),
+            'the top edges of the cards in line (px below the first)',
+          )
+          .toEqual(mass.karten.map(() => 0));
+        expect(
+          { links: erste!.links >= mass.links - 0.5, rechts: erste!.rechts <= mass.rechts + 0.5 },
+          'the first card fully in view',
+        ).toEqual({ links: true, rechts: true });
+        // the hint that there is more: at least 24 px of the next card in view, but not all of it
+        expect(mass.rechts - zweite!.links, 'the next card in view, px').toBeGreaterThanOrEqual(24);
+        expect(zweite!.rechts, 'the next card cut off').toBeGreaterThan(mass.rechts);
+        // keyboard: Tab from the summary before it reaches the row (my measurements, closed, have nothing to reach),
+        // its focus shows, the arrow key scrolls the row and not the page
+        await page.locator('section[aria-labelledby="technik"] > details > summary').focus();
+        await page.keyboard.press('Tab');
+        await expect(reihe).toBeFocused();
+        expect(await reihe.evaluate((r) => getComputedStyle(r).outlineStyle), 'focus outline').not.toBe('none');
+        await page.keyboard.press('ArrowRight');
+        await expect.poll(() => reihe.evaluate((r) => r.scrollLeft), 'scrolled by the arrow key').toBeGreaterThan(0);
+        expect(await page.evaluate(() => window.scrollX), 'the page scrolled sideways').toBe(0);
+        // back to the top at once, so that the sticky header does not lie over what the next step clicks
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      });
+
+      await test.step('360 px: no horizontal scrolling; axe light with my measurements and the operator text opened', async () => {
         await page.setViewportSize({ width: 360, height: 800 });
         expect(await ueberlauf(page), 'horizontal scrolling at 360 px').toBeLessThanOrEqual(0);
-        await eigeneOeffnen(page, sprache);
+        await allesOeffnen(page, sprache);
+        await expect(
+          page.locator('section[aria-labelledby="eigenschaften"] details p').first(),
+          'the operator text, opened',
+        ).toBeVisible();
         expect(await ueberlauf(page), 'horizontal scrolling at 360 px, opened').toBeLessThanOrEqual(0);
         expect(await axe(page)).toEqual([]);
         expect(fehler).toEqual([]);
@@ -366,10 +551,10 @@ for (const sprache of SPRACHEN) {
       await test.step('the link of the classification leads to the section of the article that explains it', async () => {
         const e = soll.einordnung;
         const { artikel, titel } = einordnungVon(sprache);
-        // the link in the classification under the value (the article is linked under further reading too)
+        // the link in the card of the claim (the article is linked under further reading too)
         await page
-          .getByRole('main')
-          .getByRole('definition')
+          .getByRole('region', { name: soll.hersteller, exact: true })
+          .getByRole('listitem')
           .filter({ hasText: e.wert })
           .getByRole('link', { name: titel, exact: true })
           .click();
@@ -385,13 +570,38 @@ for (const sprache of SPRACHEN) {
   );
 
   test(
-    `${sprache}: product page on the desktop – no overflow, axe dark with my measurements opened`,
+    `${sprache}: product page on the desktop – cards wrap without scrolling, no overflow, axe dark with all opened`,
     { tag: NUR_DESKTOP_DUNKEL },
     async ({ page }) => {
       const fehler = fehlerSammeln(page);
       await page.goto(text.pfad);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(daten.h1);
-      await eigeneOeffnen(page, sprache);
+      // the cards of the manufacturer data wrap into more than one row, all inside the row, nothing to scroll; the
+      // cards of a row in line at the top
+      const mass = await page.getByRole('region', { name: soll.hersteller, exact: true }).evaluate((r) => {
+        const box = r.getBoundingClientRect();
+        const karten = [...r.querySelectorAll('li')].map((li) => li.getBoundingClientRect());
+        // a new row starts where a card stands left of the one before it
+        const reihen: DOMRect[][] = [];
+        karten.forEach((k, i) =>
+          i === 0 || k.left <= karten[i - 1]!.left ? reihen.push([k]) : reihen.at(-1)!.push(k),
+        );
+        return {
+          ueberstand: r.scrollWidth - r.clientWidth,
+          reihen: reihen.length,
+          draussen: karten.filter((k) => k.left < box.left - 0.5 || k.right > box.right + 0.5).length,
+          karten: karten.length,
+          oben: reihen.map((reihe) => reihe.map((k) => Math.round(k.top - reihe[0]!.top))),
+        };
+      });
+      expect(mass.karten, 'cards (control)').toBeGreaterThan(2);
+      expect(mass.ueberstand, 'the row scrolls').toBe(0);
+      expect(mass.draussen, 'cards outside the row').toBe(0);
+      expect(mass.reihen, 'rows of cards').toBeGreaterThan(1);
+      expect
+        .soft(mass.oben, 'the top edges of the cards of each row in line (px below the first of the row)')
+        .toEqual(mass.oben.map((reihe) => reihe.map(() => 0)));
+      await allesOeffnen(page, sprache);
       expect(await ueberlauf(page), 'horizontal scrolling').toBeLessThanOrEqual(0);
       expect(await axe(page)).toEqual([]);
       expect(fehler).toEqual([]);

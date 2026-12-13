@@ -4353,3 +4353,137 @@ legend {
     display: none;
   }
 }
+
+/* ---------- Product page: strengths and weaknesses, manufacturer cards ---------- */
+
+/* Two cards side by side where there is room, one under the other on a phone. The icon says what the list is (check or
+   minus), the heading says it in words, so the colour is never the only sign. */
+.staerken-schwaechen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+
+.karte-eig {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.karte-eig h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.05rem;
+}
+
+.karte-eig ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.karte-eig li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding-block: var(--space-1);
+}
+
+.eig-icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.3em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.karte-eig-staerken {
+  border-top: 4px solid var(--accent);
+}
+
+.karte-eig-staerken .eig-icon {
+  color: var(--accent);
+}
+
+.karte-eig-schwaechen {
+  border-top: 4px solid var(--spark);
+}
+
+.karte-eig-schwaechen .eig-icon {
+  color: var(--spark);
+}
+
+/* The manufacturer's specifications as a row of small cards that scrolls sideways (no script): each card snaps to the
+   left edge, the next one stays partly visible as the hint that there is more. Where there is room the cards wrap. */
+.karten-scroll {
+  overflow-x: auto;
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-2);
+  scroll-snap-type: x proximity;
+}
+
+.karten-scroll:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.karten {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.karte {
+  display: flex;
+  flex: 0 0 min(15rem, 72%);
+  flex-direction: column;
+  gap: var(--space-1);
+  scroll-snap-align: start;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.karte-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.karte-wert {
+  font-weight: 600;
+}
+
+.karte-notiz {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.karten-quelle {
+  margin: 0 0 var(--space-4);
+}
+
+@media (min-width: 49rem) {
+  .karten-scroll {
+    overflow-x: visible;
+  }
+
+  .karten {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .karte {
+    flex: 1 1 13rem;
+  }
+}

@@ -317,6 +317,10 @@ const produkttextFelder = {
   // measured sets now, so a new set cannot silently make the assessment wrong.
   einschaetzung: z.object({ platz: z.number().int().positive(), von: z.number().int().positive() }),
   einstieg: z.string().trim().min(1),
+  // The strengths and weaknesses of the product as short points (the block "Eigenschaften und Einschränkungen"), a link
+  // written as [text](address). The full text of the operator is the body of the file and stands under "In detail".
+  vorteile: z.array(z.string().trim().min(1)).default([]),
+  nachteile: z.array(z.string().trim().min(1)).default([]),
   fazit: z.string().trim().min(1),
   // How the operator got the sample: the only value so far; the page says "Testmuster: selbst gekauft".
   testmuster: z.enum(['selbst-gekauft']),

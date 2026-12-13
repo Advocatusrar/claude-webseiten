@@ -182,6 +182,9 @@ const t = de
       quelleLabel: 'Quelle',
       abgerufen: 'abgerufen am',
       eigenschaften: 'Eigenschaften und Einschränkungen',
+      staerken: 'Stärken',
+      schwaechen: 'Schwächen',
+      ausfuehrlich: 'Ausführlich',
       alternativen: 'Alternativen',
       fazit: 'Mein Fazit',
       testmuster: 'Testmuster',
@@ -248,6 +251,9 @@ const t = de
       quelleLabel: 'Source',
       abgerufen: 'retrieved on',
       eigenschaften: 'Features and limitations',
+      staerken: 'Strengths',
+      schwaechen: 'Weaknesses',
+      ausfuehrlich: 'In detail',
       alternativen: 'Alternatives',
       fazit: 'My conclusion',
       testmuster: 'Test sample',
@@ -338,7 +344,47 @@ const standZeilen = [
   standSchnur ? t.standSchnur(standSchnur) : '',
 ].filter(Boolean);
 
+/** The points of the pros and cons: text with optional links written as [text](address). */
+const mitLinks = (punkt: string) =>
+  punkt
+    .split(/(\[[^\]]+\]\([^)]+\))/)
+    .filter((teil) => teil !== '')
+    .map((teil) => {
+      const treffer = teil.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      return treffer ? { text: treffer[1], href: treffer[2] } : { text: teil, href: undefined };
+    });
+
 const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben.laenge_mm / 25.4, sprache);
+
+/** The manufacturer's specifications as short cards: label, value, small note (and the link of the classification). */
+const karten = [
+  ...(hAngaben.laenge_mm !== undefined
+    ? [
+        {
+          label: t.laenge,
+          wert: `${zahlSprache(hAngaben.laenge_mm, sprache)} mm (${zoll} ${t.zoll})`,
+          notiz: undefined,
+          link: undefined,
+        },
+      ]
+    : []),
+  ...(hAngaben.durchmesser_mm !== undefined
+    ? [
+        {
+          label: t.durchmesserH,
+          wert: `${zahlSprache(hAngaben.durchmesser_mm, sprache)} mm`,
+          notiz: d.hersteller.durchmesser_hinweis,
+          link: undefined,
+        },
+      ]
+    : []),
+  ...angaben.map((a) => ({
+    label: a.merkmal,
+    wert: a.wert,
+    notiz: a.einordnung?.text,
+    link: a.einordnung ? a.einordnungLink : undefined,
+  })),
+];
 ---
 
 <Base
@@ -377,6 +423,124 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
       <div class="prose">
         <p>{d.einstieg}</p>
       </div>
+
+      <section class="abschnitt" aria-labelledby="eigenschaften">
+        <h2 id="eigenschaften">{t.eigenschaften}</h2>
+        {(d.vorteile.length > 0 || d.nachteile.length > 0) && (
+          <div class="staerken-schwaechen">
+            {[
+              { art: 'staerken', titel: t.staerken, punkte: d.vorteile },
+              { art: 'schwaechen', titel: t.schwaechen, punkte: d.nachteile },
+            ]
+              .filter((g) => g.punkte.length > 0)
+              .map((g) => (
+                <div class={`karte-eig karte-eig-${g.art}`}>
+                  <h3>{g.titel}</h3>
+                  <ul>
+                    {g.punkte.map((punkt) => (
+                      <li>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="eig-icon">
+                          {g.art === 'staerken' ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6 12h12" />}
+                        </svg>
+                        <span>{mitLinks(punkt).map((x) => (x.href ? <a href={x.href}>{x.text}</a> : x.text))}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        )}
+        {kinderHinweis && (
+          <p class="klein">
+            {t.kinder.vor} <a href={url(kinderHinweis.pfad)}>{kinderHinweis.titel}</a>
+            {t.kinder.nach}
+          </p>
+        )}
+        <details class="aufklapp">
+          <summary>
+            <h3 class="aufklapp-titel">{t.ausfuehrlich}</h3>
+          </summary>
+          <div class="aufklapp-inhalt prose">
+            <Ueberschriften ab={4}>
+              <Content />
+            </Ueberschriften>
+          </div>
+        </details>
+      </section>
+
+      <section class="abschnitt" aria-labelledby="technik">
+        <h2 id="technik">{t.technik}</h2>
+        <details class="aufklapp">
+          <summary>
+            <h3 class="aufklapp-titel">{t.messungen}</h3>
+          </summary>
+          <div class="aufklapp-inhalt">
+            <div class="mess-bloecke">
+              {bloecke.map((block) => (
+                <div class="mess-block" role="group" aria-labelledby={`messung-${block.art}`}>
+                  <h4 class="mess-titel" id={`messung-${block.art}`}>
+                    {block.titel}
+                  </h4>
+                  <dl>
+                    {block.reihen.map((r) => (
+                      <div class="mess-reihe">
+                        <dt>{r.label}</dt>
+                        <dd>{r.wert}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {block.notiz && <p class="klein mess-notiz">{block.notiz}</p>}
+                </div>
+              ))}
+            </div>
+            {standZeilen.map((zeile) => (
+              <p class="klein">{zeile}</p>
+            ))}
+          </div>
+        </details>
+
+        <h3>{t.hersteller}</h3>
+        <p class="klein">{t.herstellerEinleitung}</p>
+        <div class="karten-scroll" tabindex="0" role="region" aria-label={t.hersteller}>
+          <ul class="karten">
+            {karten.map((k) => (
+              <li class="karte">
+                <span class="karte-label">{k.label}</span>
+                <span class="karte-wert">{k.wert}</span>
+                {k.notiz && (
+                  <small class="karte-notiz">
+                    {k.notiz}
+                    {k.link && (
+                      <>
+                        {' '}
+                        {t.mehrDazu} <a href={url(k.link.pfad)}>{k.link.titel}</a>.
+                      </>
+                    )}
+                  </small>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p class="klein karten-quelle">
+          {t.quelleLabel}:{' '}
+          <a href={quelle.url}>{quelle.sprache ? <cite lang={quelle.sprache}>{quelle.titel}</cite> : quelle.titel}</a>
+          {quelle.hinweis ? ` (${quelle.hinweis})` : ''}, {t.abgerufen} <Datum datum={quelle.abgerufen} />.
+        </p>
+      </section>
+
+      {alternativen.length > 0 && (
+        <section class="abschnitt" aria-labelledby="alternativen">
+          <h2 id="alternativen">{t.alternativen}</h2>
+          <ul>
+            {alternativen.map((a) => (
+              <li>
+                <a href={url(a.pfad)}>{a.name}</a>: {a.hinweis}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section class="abschnitt" aria-labelledby="plaetze">
         <h2 id="plaetze">{t.plaetze}</h2>
@@ -428,114 +592,6 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
           </>
         )}
       </section>
-
-      <section class="abschnitt" aria-labelledby="technik">
-        <h2 id="technik">{t.technik}</h2>
-        <details class="aufklapp">
-          <summary>
-            <h3 class="aufklapp-titel">{t.messungen}</h3>
-          </summary>
-          <div class="aufklapp-inhalt">
-            <div class="mess-bloecke">
-              {bloecke.map((block) => (
-                <div class="mess-block" role="group" aria-labelledby={`messung-${block.art}`}>
-                  <h4 class="mess-titel" id={`messung-${block.art}`}>
-                    {block.titel}
-                  </h4>
-                  <dl>
-                    {block.reihen.map((r) => (
-                      <div class="mess-reihe">
-                        <dt>{r.label}</dt>
-                        <dd>{r.wert}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {block.notiz && <p class="klein mess-notiz">{block.notiz}</p>}
-                </div>
-              ))}
-            </div>
-            {standZeilen.map((zeile) => (
-              <p class="klein">{zeile}</p>
-            ))}
-          </div>
-        </details>
-
-        <h3>{t.hersteller}</h3>
-        <p class="klein">{t.herstellerEinleitung}</p>
-        <div class="mess-block">
-          <dl>
-            {hAngaben.laenge_mm !== undefined && (
-              <div class="mess-reihe">
-                <dt>{t.laenge}</dt>
-                <dd>
-                  {zahlSprache(hAngaben.laenge_mm, sprache)} mm ({zoll} {t.zoll})
-                </dd>
-              </div>
-            )}
-            {hAngaben.durchmesser_mm !== undefined && (
-              <div class={d.hersteller.durchmesser_hinweis ? 'mess-reihe mess-text' : 'mess-reihe'}>
-                <dt>{t.durchmesserH}</dt>
-                <dd>
-                  {zahlSprache(hAngaben.durchmesser_mm, sprache)} mm
-                  {d.hersteller.durchmesser_hinweis && (
-                    <>
-                      {' '}
-                      <small class="mess-einordnung">{d.hersteller.durchmesser_hinweis}</small>
-                    </>
-                  )}
-                </dd>
-              </div>
-            )}
-            {angaben.map((a) => (
-              <div class="mess-reihe mess-text">
-                <dt>{a.merkmal}</dt>
-                <dd>
-                  {a.wert}{' '}
-                  {a.einordnung && a.einordnungLink && (
-                    <small class="mess-einordnung">
-                      {a.einordnung.text} {t.mehrDazu} <a href={url(a.einordnungLink.pfad)}>{a.einordnungLink.titel}</a>
-                      .
-                    </small>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <p class="klein">
-          {t.quelleLabel}:{' '}
-          <a href={quelle.url}>{quelle.sprache ? <cite lang={quelle.sprache}>{quelle.titel}</cite> : quelle.titel}</a>
-          {quelle.hinweis ? ` (${quelle.hinweis})` : ''}, {t.abgerufen} <Datum datum={quelle.abgerufen} />.
-        </p>
-      </section>
-
-      <section class="abschnitt" aria-labelledby="eigenschaften">
-        <h2 id="eigenschaften">{t.eigenschaften}</h2>
-        <div class="prose">
-          <Ueberschriften ab={3}>
-            <Content />
-          </Ueberschriften>
-        </div>
-        {kinderHinweis && (
-          <p class="klein">
-            {t.kinder.vor} <a href={url(kinderHinweis.pfad)}>{kinderHinweis.titel}</a>
-            {t.kinder.nach}
-          </p>
-        )}
-      </section>
-
-      {alternativen.length > 0 && (
-        <section class="abschnitt" aria-labelledby="alternativen">
-          <h2 id="alternativen">{t.alternativen}</h2>
-          <ul>
-            {alternativen.map((a) => (
-              <li>
-                <a href={url(a.pfad)}>{a.name}</a>: {a.hinweis}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section class="abschnitt" aria-labelledby="fazit">
         <h2 id="fazit">{t.fazit}</h2>

@@ -12,6 +12,17 @@ title: "Beast 8: das Beast unter den Feuerstartern"
 description: "Forest Fundamentals Beast 8: der Alleskönner unter den Feuerstarter-Sets. Für Anfänger wie für Kinder sehr gut geeignet."
 stand: 2026-12-13
 noindex: true
+# vorteile und nachteile: Kurzfassung des Textes darunter (Entwurf nach Vorgabe des Betreibers vom 2026-12-13, der Betreiber
+# prüft sie); der ganze Text steht darunter unter „Ausführlich“.
+vorteile:
+  - "Langer Stab für viele Funken: 20 cm, die meisten Stäbe [im Vergleich](../#sets) sind nur 10 bis 13,5 cm lang"
+  - "Für Anfänger wie für Kinder sehr gut zu bedienen"
+  - "Langer Griff: liegt besser in der Hand, weniger Kraft zum Festhalten"
+  - "Auch mit Handschuhen gut zu bedienen"
+  - "Striker mit zwei scharfen, gut ausgeprägten Kanten, für Rechts- und Linkshänder"
+nachteile:
+  - "Striker etwas klein und kurz, mehr Grifflänge wäre besser"
+  - "Für Gewichtsbewusste eher zu groß"
 einschaetzung:
   platz: 3
   von: 13
