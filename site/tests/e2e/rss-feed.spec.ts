@@ -133,7 +133,16 @@ interface GeladenerFeed {
 /** The document as the browser's XML parser reads it, as an element tree; null with the error if it fails. */
 async function domLesen(page: Page, xml: string): Promise<{ fehler: string | null; wurzel: XmlElement | null }> {
   return page.evaluate((text) => {
-    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    // On a page of the site (the tests navigate between the feeds) Trusted Types are enforced (require-trusted-types-for
+    // in the policy of docker/nginx.conf): parseFromString then takes TrustedHTML only, for XML as well. A policy of
+    // this helper alone hands it the feed unchanged; not a default policy, so a sink the site's scripts feed a string
+    // still throws (trusted-types.spec.ts). Where the browser has no Trusted Types, the string as it is.
+    type Richtlinien = {
+      createPolicy(name: string, regeln: { createHTML(s: string): string }): { createHTML(s: string): string };
+    };
+    const tt = (window as Window & { trustedTypes?: Richtlinien }).trustedTypes;
+    const eingabe = tt ? tt.createPolicy('rss-feed-test-domparser', { createHTML: (s) => s }).createHTML(text) : text;
+    const doc = new DOMParser().parseFromString(eingabe, 'application/xml');
     const fehler = doc.getElementsByTagNameNS('*', 'parsererror')[0];
     if (fehler) return { fehler: fehler.textContent ?? 'parsererror', wurzel: null };
     type Knoten = {

@@ -1,6 +1,7 @@
 // Only for the production web server (Docker image): status codes, security headers,
 // caching. Skipped against "astro preview", which does not set these headers.
 import { expect, test, type APIRequestContext, type APIResponse } from '@playwright/test';
+import { cspAusNginx, direktiven } from './csp';
 import { erwarteterCommit, inCi, versionTxtSkipGrund } from './version-txt';
 
 test.skip(!process.env.E2E_BASE_URL, 'nur gegen den Webserver im Docker-Image');
@@ -9,7 +10,12 @@ test('sends security headers', async ({ request }) => {
   const antwort = await request.get('');
   expect(antwort.status()).toBe(200);
   const h = antwort.headers();
-  expect(h['content-security-policy']).toContain("default-src 'self'");
+  // Exactly the policy trusted-types.spec.ts enforces on astro preview.
+  expect(h['content-security-policy']).toBe(cspAusNginx());
+  const csp = direktiven(h['content-security-policy'] ?? '');
+  expect(csp.get('default-src')).toBe("'self'");
+  // Trusted Types: the scripts of the site may hand no plain string to a DOM sink (trusted-types.spec.ts).
+  expect(csp.get('require-trusted-types-for')).toBe("'script'");
   expect(h['x-content-type-options']).toBe('nosniff');
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
   expect(h['permissions-policy']).toBeTruthy();
