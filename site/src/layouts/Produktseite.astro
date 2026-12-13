@@ -473,9 +473,17 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
               </div>
             )}
             {hAngaben.durchmesser_mm !== undefined && (
-              <div class="mess-reihe">
+              <div class={d.hersteller.durchmesser_hinweis ? 'mess-reihe mess-text' : 'mess-reihe'}>
                 <dt>{t.durchmesserH}</dt>
-                <dd>{zahlSprache(hAngaben.durchmesser_mm, sprache)} mm</dd>
+                <dd>
+                  {zahlSprache(hAngaben.durchmesser_mm, sprache)} mm
+                  {d.hersteller.durchmesser_hinweis && (
+                    <>
+                      {' '}
+                      <small class="mess-einordnung">{d.hersteller.durchmesser_hinweis}</small>
+                    </>
+                  )}
+                </dd>
               </div>
             )}
             {angaben.map((a) => (
@@ -495,9 +503,6 @@ const zoll = hAngaben.laenge_mm === undefined ? undefined : zahlSprache(hAngaben
           </dl>
         </div>
         <p class="klein">
-          {hAngaben.durchmesser_mm !== undefined && d.hersteller.durchmesser_hinweis
-            ? `${d.hersteller.durchmesser_hinweis} `
-            : ''}
           {t.quelleLabel}:{' '}
           <a href={quelle.url}>{quelle.sprache ? <cite lang={quelle.sprache}>{quelle.titel}</cite> : quelle.titel}</a>
           {quelle.hinweis ? ` (${quelle.hinweis})` : ''}, {t.abgerufen} <Datum datum={quelle.abgerufen} />.

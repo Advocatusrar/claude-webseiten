@@ -330,7 +330,7 @@ const produkttextFelder = {
   hersteller: z.object({
     quelle: quelle,
     // Optional note on the rod diameter of the manufacturer (for example that the source calls it "width (W)"); the page
-    // shows it next to the source only when the rod has a manufacturer diameter.
+    // shows it as a small note under the diameter value, and only when the rod has a manufacturer diameter.
     durchmesser_hinweis: z.string().trim().min(1).optional(),
     angaben: z
       .array(
