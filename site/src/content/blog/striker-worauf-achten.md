@@ -37,7 +37,7 @@ Kurz gesagt: Achte beim Striker zuerst auf die Kante. Sie muss härter sein als 
 
 Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt über 100 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
 
-Im Bushcraft-Alltag sagen wir meistens Striker statt Schaber. Nach meiner Erfahrung ist das auch im deutschsprachigen Raum der gängige Fachbegriff.
+Im Bushcraft-Alltag höre ich meistens Striker statt Schaber. Nach meiner Erfahrung ist das auch im deutschsprachigen Raum der gängige Fachbegriff.
 
 Was ist also wichtiger, der Striker oder der [Ferrocerium-Stab](../feuerstahl-worauf-achten/)? Nach meinen Erfahrungen aus den Kursen und [meinen Vergleichen](../../vergleichstest/) verschiedener Feuerstahlsets achte ich zuerst auf den Striker. Mit einem passenden Schaber spielt die Wahl des Mischmetallstabs für die Funkenbildung meist eine geringere Rolle. Beim Sharpal 129N habe ich allerdings gemerkt, dass seine harte Kante nicht mit jedem Stab gleich gut funktioniert.
 

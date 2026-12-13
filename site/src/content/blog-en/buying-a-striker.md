@@ -30,7 +30,7 @@ In short: when choosing a striker, look at the edge first. It must be harder tha
 
 The trouble I have had with strikers for ferro rods! I saw how important the scraper is at one of my fire-lighting courses. Over two days, more than 100 young people took part in total. When it came to scraping sparks, the striker was the bottleneck. Some of the young people had to use a lot of force to produce sparks with this scraper.
 
-In everyday bushcraft, we mostly say ‘striker’ rather than ‘scraper’. In my experience, that is also the usual technical term in German-speaking countries.
+In everyday bushcraft, I mostly hear ‘striker’ rather than ‘scraper’. In my experience, that is also the usual technical term in German-speaking countries.
 
 So which matters more, the striker or the [ferrocerium rod](../buying-a-ferro-rod/)? Based on my experience from the courses and [my comparisons](../../comparison/) of various ferro rod sets, I look at the striker first. With a suitable scraper, the choice of mischmetal rod usually plays a smaller role in producing sparks. With the Sharpal 129N, however, I have noticed that its hard edge does not work equally well with every rod.
 
