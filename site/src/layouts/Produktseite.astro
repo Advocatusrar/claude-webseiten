@@ -143,7 +143,8 @@ const t = de
         durchmesser: 'Durchmesser Stab',
         griff: 'Griff Striker',
       } satisfies Record<PlatzMesswert, string>,
-      mittelZeile: 'Mittelwert Platz',
+      mittelZeile: 'Gesamtplatz nach Messwerten',
+      mittelVor: 'Ø ',
       mittelHinweis:
         'Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
       technik: 'Technische Daten',
@@ -203,7 +204,8 @@ const t = de
         durchmesser: 'Rod diameter',
         griff: 'Striker handle',
       } satisfies Record<PlatzMesswert, string>,
-      mittelZeile: 'Average rank',
+      mittelZeile: 'Overall rank by measurements',
+      mittelVor: 'avg. ',
       mittelHinweis:
         'Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
       technik: 'Technical data',
@@ -530,7 +532,10 @@ const karten = [
               {mittel && (
                 <tr class="plaetze-mittel">
                   <th scope="row">{t.mittelZeile}</th>
-                  <td class="zahl">{mittelText(mittel.mittel)}</td>
+                  <td class="zahl">
+                    {t.mittelVor}
+                    {mittelText(mittel.mittel)}
+                  </td>
                   <td class="zahl">
                     {mittel.platz} {t.von} {mittel.von}
                   </td>

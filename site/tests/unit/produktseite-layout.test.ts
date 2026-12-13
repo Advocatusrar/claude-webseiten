@@ -8,8 +8,8 @@
 //   although the rod file has them (my own measurements give them), none of their values in the manufacturer block, no
 //   note on the width "(W)" anywhere; my own measurement of the diameter stays, without a note; the product texts no
 //   longer carry the field `durchmesser_hinweis` (operator decision of 13 December 2026), and the schema drops it;
-// - the ranks table: a row per measurement, then the mean of the places as the last row (a row header), its value with
-//   one decimal and its rank as mittlerePlatz() computes them from the product files, also when the measurements
+// - the ranks table: a row per measurement, then as the last row (a row header) "Gesamtplatz nach Messwerten" /
+//   "Overall rank by measurements" with the mean of the places ("Ø 3,8" / "avg. 3.8", one decimal) and its rank as mittlerePlatz() computes them from the product files, also when the measurements
 //   change; no asterisk and no line on shared places, although the set shares places; the note on the method the only
 //   paragraph of the section;
 // - strengths and weaknesses (fields `vorteile`, `nachteile`, each optional, empty by default): a card per list that
@@ -80,7 +80,9 @@ const SEITE = {
     text: 'forest-fundamentals-beast-8-zoll',
     hersteller: 'Herstellerangaben',
     mehr: 'Mehr dazu:',
-    mittelZeile: 'Mittelwert Platz',
+    // the last row of the ranks table: its label, and what stands before the mean in its value cell
+    mittelZeile: 'Gesamtplatz nach Messwerten',
+    mittelVor: 'Ø ',
     von: 'von',
     methode: 'Platz 1 hat den größten Wert',
     // the row of my own measurement of the diameter; the manufacturer's length and diameter have no card
@@ -99,7 +101,8 @@ const SEITE = {
     text: 'forest-fundamentals-beast-8',
     hersteller: 'Manufacturer specifications',
     mehr: 'More on this:',
-    mittelZeile: 'Average rank',
+    mittelZeile: 'Overall rank by measurements',
+    mittelVor: 'avg. ',
     von: 'of',
     methode: 'Rank 1 has the largest value',
     durchmesser: 'Diameter',
@@ -297,7 +300,7 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
   /** The last row the page has to show for these products, by mittlerePlatz(). */
   const mittelZeile = (produkte: ReturnType<typeof produkteAusDateien>) => {
     const m = mittlerePlatz(messdaten(produkte, sprache).sets, SET);
-    return [s.mittelZeile, zahl(m.mittel), `${m.platz} ${s.von} ${m.von}`];
+    return [s.mittelZeile, `${s.mittelVor}${zahl(m.mittel)}`, `${m.platz} ${s.von} ${m.von}`];
   };
 
   it('the mean as the last row, from mittlerePlatz(); no asterisk, no line on shared places, the method below', async () => {

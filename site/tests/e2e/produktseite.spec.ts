@@ -9,8 +9,9 @@
 //   Sets"), marked as his own judgement;
 // - the ranks by measurement as computed from the product files on 13 December 2026: 1 of 13, 2 of 13, 2 of 12, 6 of
 //   13, 8 of 13 with the values 11,7 cm, 20,3 cm, 34 cm, 12,7 mm, 3,5 cm, then as the last row of the table (a row
-//   header, in its body) the mean of the places 3,8, rank 2 of 13, set apart from the row above by bolder type or a
-//   stronger line in each value cell; no tie marks (no "*", no line on shared places, although the set shares places);
+//   header, in its body) "Gesamtplatz nach Messwerten" with the mean of the places "Ø 3,8" ("avg. 3.8"), rank 2 of
+//   13, set apart from the row above by bolder type or a stronger line in each value cell; no tie marks (no "*", no
+//   line on shared places, although the set shares places);
 //   below the table the note on the method, the only paragraph of the section;
 // - the verdict as the product text has it, then the line on the origin of the sample ("Herkunft: selbst gekauft und
 //   bezahlt, nicht vom Hersteller gestellt."); the sentence "Das Set habe ich selbst gekauft." / "I bought the set
@@ -91,7 +92,7 @@ const SOLL = {
       ['Griff Striker', '3,5 cm', '8 von 13'],
     ],
     // the mean of the places as the last row of the table (tests/unit/produktseite-layout.test.ts: from mittlerePlatz)
-    mittelZeile: ['Mittelwert Platz', '3,8', '2 von 13'],
+    mittelZeile: ['Gesamtplatz nach Messwerten', 'Ø 3,8', '2 von 13'],
     // the note on the method below the table, the only paragraph of the section
     methode: 'Fehlt ein Wert, zählt er als letzter Platz.',
     gleichauf: /Gleicher Platz/,
@@ -139,7 +140,7 @@ const SOLL = {
       ['Rod diameter', '12.7 mm', '6 of 13'],
       ['Striker handle', '3.5 cm', '8 of 13'],
     ],
-    mittelZeile: ['Average rank', '3.8', '2 of 13'],
+    mittelZeile: ['Overall rank by measurements', 'avg. 3.8', '2 of 13'],
     methode: 'If a value is missing, it counts as the last rank.',
     gleichauf: /Same rank/,
     herkunft: 'Origin: bought and paid for myself, not supplied by the manufacturer.',
