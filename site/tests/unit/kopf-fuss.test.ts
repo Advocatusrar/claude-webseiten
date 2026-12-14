@@ -1,16 +1,20 @@
 // Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
-// navigation in their order (Start / Home, comparison, set finder, calculators, blog, about me, contact; the set finder
-// right after the comparison since 14 December 2026), which of them is marked current (the calculators on their own
-// page, /rechner/ and /en/calculators/, the set finder on /set-finder/ and /en/set-finder/), the menu button for small
-// screens with the navigation it controls, the language switcher behind the navigation, the script in
-// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me
-// before the legal pages, and no link to llms.txt (removed 7 December 2026).
+// navigation in their order (Start / Home, comparison, set finder, calculators, blog, the German-only "Unnützes
+// Wissen", about me; written out in tests/e2e/hauptnavigation.ts and held against SEITEN there), which of them is marked
+// current (the calculators on their own page, /rechner/ and /en/calculators/, the set finder on /set-finder/ and
+// /en/set-finder/; none on the contact page, which left the menu for the footer by the operator's decision of
+// 14 December 2026, nor on the legal pages), the menu button for small screens with the navigation it controls, the
+// language switcher behind the navigation, the script in
+// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators, about me and
+// contact before the legal pages, and no link to llms.txt (removed 7 December 2026). That every built page links the
+// contact page in its footer and none in its menu: tests/e2e/sprachen.spec.ts.
 // How the menu behaves in the browser is checked in tests/e2e/kopf-menue.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import Base from '../../src/layouts/Base.astro';
 import { url } from '../../src/lib/url';
-import type { Sprache } from '../../src/lib/sprache';
+import { SEITEN, type Sprache } from '../../src/lib/sprache';
+import { sollEintraege } from '../e2e/hauptnavigation';
 import { tags } from '../e2e/sprachen';
 
 const SITE_URL = 'https://www.example.org';
@@ -26,38 +30,25 @@ const seite = (pfad: string) =>
     slots: { default: '<h1>Titel</h1>' },
   });
 
-/** The entries each navigation must have, written out (not read from src/lib/ui.ts or SEITEN). */
-const NAVIGATION: Record<Sprache, [string, string][]> = {
-  de: [
-    ['Start', ''],
-    ['Vergleichstest', 'vergleichstest/'],
-    ['Set-Finder', 'set-finder/'],
-    ['Rechner', 'rechner/'],
-    ['Blog', 'blog/'],
-    ['Über mich', 'ueber-mich/'],
-    ['Kontakt', 'kontakt/'],
-  ],
-  en: [
-    ['Home', 'en/'],
-    ['Comparison', 'en/comparison/'],
-    ['Set finder', 'en/set-finder/'],
-    ['Calculators', 'en/calculators/'],
-    ['Blog', 'en/blog/'],
-    ['About me', 'en/about/'],
-    ['Contact', 'en/contact/'],
-  ],
-};
+/**
+ * The entries each navigation must have, as [text, path]: written out in hauptnavigation.ts, the entries whose page
+ * exists in the language (it throws if SEITEN disagrees with what it writes out).
+ */
+const NAVIGATION = (sprache: Sprache): [string, string][] =>
+  sollEintraege(SEITEN, sprache).map((e) => [e.text, e.pfad]);
 
 const FUSS: Record<Sprache, [string, string][]> = {
   de: [
     ['Rechner', 'rechner/'],
     ['Über mich', 'ueber-mich/'],
+    ['Kontakt', 'kontakt/'],
     ['Impressum', 'impressum/'],
     ['Datenschutz', 'datenschutz/'],
   ],
   en: [
     ['Calculators', 'en/calculators/'],
     ['About me', 'en/about/'],
+    ['Contact', 'en/contact/'],
     ['Legal notice', 'en/legal-notice/'],
     ['Privacy', 'en/privacy/'],
   ],
@@ -98,8 +89,9 @@ describe('main navigation', () => {
     ['rechner/', 'de', 'Rechner', 'page'],
     ['blog/', 'de', 'Blog', 'page'],
     ['blog/feuerstahl-mit-kindern/', 'de', 'Blog', 'true'],
+    ['unnuetzes-wissen/', 'de', 'Unnützes Wissen', 'page'],
     ['ueber-mich/', 'de', 'Über mich', 'page'],
-    ['kontakt/', 'de', 'Kontakt', 'page'],
+    ['kontakt/', 'de', undefined, undefined],
     ['impressum/', 'de', undefined, undefined],
     ['en/', 'en', 'Home', 'page'],
     ['en/comparison/', 'en', 'Comparison', 'page'],
@@ -109,13 +101,13 @@ describe('main navigation', () => {
     ['en/blog/how-to-use-a-ferro-rod/', 'en', 'Blog', 'true'],
     ['en/blog/audience/beginners/', 'en', 'Blog', 'true'],
     ['en/about/', 'en', 'About me', 'page'],
-    ['en/contact/', 'en', 'Contact', 'page'],
+    ['en/contact/', 'en', undefined, undefined],
     ['en/privacy/', 'en', undefined, undefined],
   ] as const)(
     'on /%s lists the %s entries in order and marks %j as %j, and no other entry',
     async (pfad, sprache, aktuell, wert) => {
       const eintraege = links(navigation(await seite(pfad)));
-      expect(eintraege.map(([t, h]) => [t, h])).toEqual(NAVIGATION[sprache].map(([t, p]) => [t, url(p)]));
+      expect(eintraege.map(([t, h]) => [t, h])).toEqual(NAVIGATION(sprache).map(([t, p]) => [t, url(p)]));
       expect(eintraege.filter(([, , c]) => c !== undefined).map(([t, , c]) => [t, c])).toEqual(
         aktuell === undefined ? [] : [[aktuell, wert]],
       );
@@ -172,7 +164,7 @@ describe('footer', () => {
     ['', 'de', 'Weitere Seiten'],
     ['en/', 'en', 'More pages'],
   ] as const)(
-    'on /%s links the calculators and the page about me before the legal pages, and not llms.txt',
+    'on /%s links the calculators, the page about me and the contact page before the legal pages, and not llms.txt',
     async (pfad, sprache, name) => {
       const html = await seite(pfad);
       const fuss = teil(html, /<footer\b/, 'footer');

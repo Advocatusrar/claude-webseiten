@@ -149,11 +149,12 @@ export const NAVIGATION = {
     { pfad: 'vergleichstest/', sprache: 'de', aktuell: { text: 'Vergleichstest', wert: 'page' } },
     { pfad: 'blog/feuerstahl-mit-kindern/', sprache: 'de', aktuell: { text: 'Blog', wert: 'true' } },
     { pfad: 'ueber-mich/', sprache: 'de', aktuell: { text: 'Über mich', wert: 'page' } },
-    { pfad: 'kontakt/', sprache: 'de', aktuell: { text: 'Kontakt', wert: 'page' } },
+    // The contact page is in the footer, not in the menu (operator, 14 December 2026): no entry is current there.
+    { pfad: 'kontakt/', sprache: 'de' },
     { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Home', wert: 'page' } },
     { pfad: 'en/comparison/', sprache: 'en', aktuell: { text: 'Comparison', wert: 'page' } },
     { pfad: 'en/about/', sprache: 'en', aktuell: { text: 'About me', wert: 'page' } },
-    { pfad: 'en/contact/', sprache: 'en', aktuell: { text: 'Contact', wert: 'page' } },
+    { pfad: 'en/contact/', sprache: 'en' },
     { pfad: 'en/privacy/', sprache: 'en' },
   ] as { pfad: string; sprache: Sprache; aktuell?: { text: string; wert: 'page' | 'true' } }[],
   breiten: [320, 360, 390, 640],
@@ -225,15 +226,17 @@ export const STARTSEITEN_DOPPELT = { seiten: [STARTSEITEN.de, STARTSEITEN.en], b
 
 /**
  * The checks of the site header (kopf-menue.spec.ts), at the default font size: the German start page at a narrow width
- * (schmal), on both sides of 48rem (grenze - 1 and grenze) and on a wide screen, and the German comparison page (from
- * where the menu leads to the calculators page) at the narrow width.
+ * (schmal), on both sides of 48rem (grenze - 1 and grenze) and at widths from there to a wide screen (breit: where the
+ * navigation with its seven German entries wraps between name and switcher, at 768 to 1024 px in two rows, and where
+ * it takes one row), and the German comparison page (from where the menu leads to the calculators page) at the narrow
+ * width.
  */
 export const KOPF = {
   seite: STARTSEITEN.de,
   vergleich: 'vergleichstest/',
   schmal: 360,
   grenze: 768,
-  breit: [768, 1280],
+  breit: [768, 800, 900, 1024, 1280],
 } as const;
 
 /**

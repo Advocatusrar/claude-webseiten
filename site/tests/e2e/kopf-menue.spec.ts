@@ -6,21 +6,30 @@
 // where the link does not load another page), and the calculators lead from the comparison page to their page, where
 // the menu is folded again and marks that page current. Without JavaScript there is no button and the navigation is
 // open. From 48rem: no button, the navigation always shown, and the switcher at the right end behind a thin vertical
-// line, in the type size of the navigation.
+// line, in the type size of the navigation. Since the German navigation has seven entries (14 December 2026:
+// "Set-Finder" and "Unnützes Wissen" in, "Kontakt" moved to the footer) the row is checked at several widths from 48rem
+// to 1280 px (KOPF.breit), with the page font and with each fallback font forced (RUECKFALL in hero-funken.ts) where it
+// is installed: name, navigation and switcher side by side in one row, the navigation wrapping its entries between them
+// (global.css, "From 48rem one row"), no entry overlapping another or broken across lines, nothing scrolling sideways,
+// and one row of entries at 1280 px.
+// The entries of the German navigation are written out in hauptnavigation.ts.
 // What the header and footer contain is checked in tests/unit/kopf-fuss.test.ts; the navigation with larger type in
 // nav-schriftgroesse.spec.ts. These tests set the width themselves and measure layout only, so they run in one project
-// (projekte.ts); the pages and widths are in KOPF (schriftgroesse.ts), so projekt-gleich.spec.ts compares them.
+// (projekte.ts); the pages and widths are in KOPF (schriftgroesse.ts), so projekt-gleich.spec.ts compares them (with
+// the page font; a forced font is the same light and dark).
 import { expect, test, type Page } from '@playwright/test';
+import { DEUTSCHE_EINTRAEGE } from './hauptnavigation';
+import { RUECKFALL, schriftenDesTexts } from './hero-funken';
 import { NUR_MOBIL_HELL } from './projekte';
-import { KOPF } from './schriftgroesse';
+import { KOPF, seitenschrift } from './schriftgroesse';
 import { reihen } from './umbruch';
 
 const KNOPF = '.site-header button.menue-knopf';
 const NAV = '.site-header nav#hauptmenue';
 const WAHL = '.site-header nav.sprachwahl';
 
-/** Entries of the German navigation, written out (not read from src/lib/ui.ts); the set finder since 14 December 2026. */
-const EINTRAEGE = ['Start', 'Vergleichstest', 'Set-Finder', 'Rechner', 'Blog', 'Über mich', 'Kontakt'];
+/** Entries of the German navigation, written out in hauptnavigation.ts (not read from src/lib/ui.ts). */
+const EINTRAEGE = [...DEUTSCHE_EINTRAEGE];
 
 /** Header boxes and states, measured in one go. */
 function kopfLage(page: Page) {
@@ -37,7 +46,19 @@ function kopfLage(page: Page) {
       const nav = document.querySelector(navSel);
       const wahl = document.querySelector(wahlSel);
       const links = [...(nav?.querySelectorAll('a') ?? [])];
+      /** Lines of the text of an element: the tops of its text boxes, those within 2 px counted as one. */
+      const zeilen = (el: Element) => {
+        const bereich = document.createRange();
+        bereich.selectNodeContents(el);
+        const oben = [...bereich.getClientRects()]
+          .filter((r) => r.width > 0)
+          .map((r) => r.top)
+          .sort((a, b) => a - b);
+        return oben.filter((o, i) => i === 0 || o - oben[i - 1] > 2).length;
+      };
       return {
+        viewport: document.documentElement.clientWidth,
+        seitenBreite: document.documentElement.scrollWidth,
         mitSkript: document.documentElement.classList.contains('mit-skript'),
         knopfSichtbar: !!knopf && knopf.checkVisibility(),
         expanded: knopf?.getAttribute('aria-expanded') ?? null,
@@ -65,8 +86,11 @@ function kopfLage(page: Page) {
           const r = a.getBoundingClientRect();
           return {
             text: (a.textContent ?? '').trim(),
+            links: r.left,
             oben: r.top,
             rechts: r.right,
+            unten: r.bottom,
+            zeilen: zeilen(a),
             aktuell: a.getAttribute('aria-current'),
             schrift: parseFloat(getComputedStyle(a).fontSize),
           };
@@ -75,6 +99,63 @@ function kopfLage(page: Page) {
     },
     [KNOPF, NAV, WAHL] as const,
   );
+}
+
+type KopfLage = Awaited<ReturnType<typeof kopfLage>>;
+
+/**
+ * The header row from 48rem at one width: name, navigation and switcher side by side (the navigation starts right of
+ * the name and beside it, the switcher at the right end right of every entry, behind a visible vertical line, at the
+ * height of the navigation, in its type size), no two entries overlapping, every entry on one line, nothing wider than
+ * the viewport; one row of entries from 1280 px. Returns the number of rows of entries, for the messages.
+ */
+function pruefeZeile(l: KopfLage, breite: number, wo: string): number {
+  const text = `${wo}; ${JSON.stringify(l)}`;
+  expect(l.navSichtbar, `navigation shown; ${text}`).toBe(true);
+  expect(
+    l.eintraege.map((e) => e.text),
+    `${wo}: entries`,
+  ).toEqual(EINTRAEGE);
+  expect(l.viewport, `${wo}: viewport width (control)`).toBe(breite);
+  expect(l.seitenBreite, `no horizontal scrolling; ${text}`).toBeLessThanOrEqual(l.viewport);
+  // The navigation right of the name and beside it (the row itself has not wrapped).
+  const navLinks = Math.min(...l.eintraege.map((e) => e.links));
+  const navRechts = Math.max(...l.eintraege.map((e) => e.rechts));
+  expect(navLinks, `navigation right of the name; ${text}`).toBeGreaterThanOrEqual(l.name!.rechts);
+  const navMitte = (l.nav!.oben + l.nav!.unten) / 2;
+  expect(navMitte, `navigation beside the name; ${text}`).toBeGreaterThan(l.name!.oben);
+  expect(navMitte, `navigation beside the name; ${text}`).toBeLessThan(l.name!.unten);
+  // Switcher at the right end, right of every entry, behind a visible vertical line.
+  expect(l.wahl!.rechts, `switcher at the right edge; ${text}`).toBeCloseTo(l.innen.rechts, 0);
+  expect(l.wahl!.links, `line and switcher right of the navigation; ${text}`).toBeGreaterThanOrEqual(navRechts);
+  expect(l.wahlStrich!.breite, `line before the switcher; ${text}`).toBeGreaterThanOrEqual(1);
+  expect(l.wahlStrich!.stil).toBe('solid');
+  expect(l.wahlStrich!.farbe).not.toMatch(/^(?:transparent|rgba\(\d+, \d+, \d+, 0\))$/);
+  const wahlMitte = (l.wahl!.oben + l.wahl!.unten) / 2;
+  expect(wahlMitte, `switcher at the height of the navigation; ${text}`).toBeGreaterThan(l.nav!.oben);
+  expect(wahlMitte, `switcher at the height of the navigation; ${text}`).toBeLessThan(l.nav!.unten);
+  // The same type size as the navigation.
+  const navSchrift = [...new Set(l.eintraege.map((e) => e.schrift))];
+  expect(navSchrift, 'one type size in the navigation').toHaveLength(1);
+  expect([...new Set(l.wahlSchrift)], `type size of the switcher; ${text}`).toEqual(navSchrift);
+  // Entries: inside the row, one line each, none overlapping another.
+  for (const e of l.eintraege) {
+    expect(e.links, `"${e.text}" inside the header; ${text}`).toBeGreaterThanOrEqual(l.innen.links - 0.5);
+    expect(e.rechts, `"${e.text}" inside the header; ${text}`).toBeLessThanOrEqual(l.innen.rechts + 0.5);
+    expect(e.zeilen, `"${e.text}" on one line; ${text}`).toBe(1);
+  }
+  const ueberlappend = l.eintraege.flatMap((a, i) =>
+    l.eintraege
+      .slice(i + 1)
+      .filter(
+        (b) => a.links < b.rechts - 0.5 && b.links < a.rechts - 0.5 && a.oben < b.unten - 0.5 && b.oben < a.unten - 0.5,
+      )
+      .map((b) => `"${a.text}" and "${b.text}"`),
+  );
+  expect(ueberlappend, `overlapping entries; ${text}`).toEqual([]);
+  const zeilen = reihen(l.eintraege);
+  if (breite >= 1280) expect(zeilen, `${wo}: one row`).toEqual([EINTRAEGE]);
+  return zeilen.length;
 }
 
 test.describe('site header below 48rem', { tag: NUR_MOBIL_HELL }, () => {
@@ -220,7 +301,7 @@ test.describe('site header without JavaScript', { tag: NUR_MOBIL_HELL }, () => {
 });
 
 test.describe('site header from 48rem', { tag: NUR_MOBIL_HELL }, () => {
-  test(`the button shows up to ${KOPF.grenze - 1} px and not from ${KOPF.grenze} px; the switcher sits at the right end behind a line, in the type size of the navigation, at ${KOPF.breit.join(' and ')} px`, async ({
+  test(`the button shows up to ${KOPF.grenze - 1} px and not from ${KOPF.grenze} px; name, navigation and switcher share one row without overlap, the switcher at the right end behind a line, in the type size of the navigation, at ${KOPF.breit.join(', ')} px, also in each fallback font`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: KOPF.grenze - 1, height: 800 });
@@ -236,29 +317,40 @@ test.describe('site header from 48rem', { tag: NUR_MOBIL_HELL }, () => {
         await page.setViewportSize({ width: breite, height: 800 });
         await expect.poll(async () => (await kopfLage(page)).knopfSichtbar, `${breite} px: no button`).toBe(false);
         const l = await kopfLage(page);
-        const text = `${breite} px; ${JSON.stringify(l)}`;
-        expect(l.navSichtbar, `navigation shown; ${text}`).toBe(true);
-        expect(l.eintraege.map((e) => e.text)).toEqual(EINTRAEGE);
+        pruefeZeile(l, breite, `${breite} px`);
         // On the start page only its own entry is current.
         expect(l.eintraege.filter((e) => e.aktuell !== null).map((e) => e.text)).toEqual(['Start']);
-        // Switcher at the right end, right of every entry, behind a visible vertical line.
-        expect(l.wahl!.rechts, `switcher at the right edge; ${text}`).toBeCloseTo(l.innen.rechts, 0);
-        const navRechts = Math.max(...l.eintraege.map((e) => e.rechts));
-        expect(l.wahl!.links, `line and switcher right of the navigation; ${text}`).toBeGreaterThanOrEqual(navRechts);
-        expect(l.wahlStrich!.breite, `line before the switcher; ${text}`).toBeGreaterThanOrEqual(1);
-        expect(l.wahlStrich!.stil).toBe('solid');
-        expect(l.wahlStrich!.farbe).not.toMatch(/^(?:transparent|rgba\(\d+, \d+, \d+, 0\))$/);
-        const wahlMitte = (l.wahl!.oben + l.wahl!.unten) / 2;
-        expect(wahlMitte, `switcher at the height of the navigation; ${text}`).toBeGreaterThan(l.nav!.oben);
-        expect(wahlMitte, `switcher at the height of the navigation; ${text}`).toBeLessThan(l.nav!.unten);
-        // The same type size as the navigation.
-        const navSchrift = [...new Set(l.eintraege.map((e) => e.schrift))];
-        expect(navSchrift, 'one type size in the navigation').toHaveLength(1);
-        expect([...new Set(l.wahlSchrift)], `type size of the switcher; ${text}`).toEqual(navSchrift);
-        if (breite >= 1280) expect(reihen(l.eintraege), `${breite} px: one row`).toEqual([EINTRAEGE]);
         // Escape has nothing to close here.
         await page.keyboard.press('Escape');
         expect((await kopfLage(page)).navSichtbar, `${breite} px: navigation after Escape`).toBe(true);
+      });
+    }
+
+    // The same row with each fallback font forced as the page font, where it is installed (checked on the name and
+    // the entries): a wider font must not push the entries over each other, out of the row or onto two lines.
+    for (const schrift of RUECKFALL) {
+      await test.step(`in ${schrift}`, async () => {
+        const stil = await seitenschrift(page, schrift);
+        const benutzt = await schriftenDesTexts(page, ['.site-header .site-name', '.site-header .site-nav a']);
+        if (benutzt.length === 0 || !benutzt.every((f) => f.startsWith(`${schrift} `))) {
+          test.info().annotations.push({
+            type: `header in ${schrift} not checked`,
+            description: `${schrift} is not installed: drawn with ${benutzt.join(', ')}`,
+          });
+        } else {
+          const reihenJeBreite: string[] = [];
+          for (const breite of KOPF.breit) {
+            await page.setViewportSize({ width: breite, height: 800 });
+            await expect.poll(async () => (await kopfLage(page)).viewport, `${breite} px`).toBe(breite);
+            reihenJeBreite.push(
+              `${breite} px: ${pruefeZeile(await kopfLage(page), breite, `${breite} px in ${schrift}`)}`,
+            );
+          }
+          test
+            .info()
+            .annotations.push({ type: `rows of entries in ${schrift}`, description: reihenJeBreite.join(', ') });
+        }
+        await stil.evaluate((el) => (el as HTMLStyleElement).remove());
       });
     }
   });

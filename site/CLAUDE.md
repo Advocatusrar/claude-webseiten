@@ -144,11 +144,16 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
 - **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht für die
-  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Set-Finder, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Kontakt, Impressum,
+  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Set-Finder, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Unnützes Wissen (nur deutsch), Kontakt, Impressum,
   Datenschutz, `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
   Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
+  **Hauptmenü und Fußzeile:** Das Hauptmenü (`SiteHeader.astro`, Liste `namen`) führt Start, Vergleichstest, Set-Finder,
+  Rechner, Blog, Unnützes Wissen (nur deutsch) und Über mich. „Kontakt“ steht seit der Entscheidung des Betreibers vom
+  14.12.2026 nicht mehr im Menü, sondern in der Fußzeile (`SiteFooter.astro`: Rechner, Über mich, Kontakt, Impressum,
+  Datenschutz), in beiden Sprachen. Die Kontaktseite, ihre Adresse, ihr Sprachpaar, die Sitemap und `llms.txt` bleiben
+  unverändert. Ein neuer Menüpunkt kommt in dieselbe Liste und braucht Platz in einer Zeile (siehe die Tests des Kopfes).
   **Artikel und Zielgruppenseiten** stehen nicht in `SEITEN`, ihre Paare leitet `src/lib/artikelpaare.ts`
   aus den Content Collections ab (`weitereSeiten()`): ein englischer Artikel (Collection `blog-en`) nennt
   im Feld `original` den Slug seines deutschen Artikels, daraus entsteht das Paar

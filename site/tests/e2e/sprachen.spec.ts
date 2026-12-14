@@ -1009,6 +1009,55 @@ test.describe('Sprachen', () => {
     },
   );
 
+  // HTML only, no layout: one project is enough. Operator's decision of 14 December 2026: the contact page left the main
+  // menu for the footer, in both languages; its address and its language pair stay.
+  test(
+    'every page links the contact page of its language in its footer, and no page has it in its main menu',
+    { tag: NUR_MOBIL_HELL },
+    async ({ crawl, baseURL }) => {
+      /** Contact page per language, name and path written out (not read from src/lib/ui.ts or SEITEN). */
+      const KONTAKT: Record<Sprache, { text: string; pfad: string }> = {
+        de: { text: 'Kontakt', pfad: 'kontakt/' },
+        en: { text: 'Contact', pfad: 'en/contact/' },
+      };
+      const linksIn = (html: string) =>
+        [...html.matchAll(/<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a\s*>/gi)].map(([, attrs, inhalt]) => ({
+          text: htmlTextstellen(inhalt)[0]?.text.replace(/\s+/g, ' ').trim() ?? '',
+          ziel: ohneBasisPfad(tags(`<a${attrs}>`, 'a')[0].href ?? '', baseURL!),
+        }));
+      const funde: string[] = [];
+      const geprueft: Record<Sprache, number> = { de: 0, en: 0 };
+      for (const seite of htmlSeiten(crawl)) {
+        const html = seite.text ?? '';
+        const relativ = ohneBasisPfad(seite.url, baseURL!);
+        const sprache = seite.url === crawl.unbekannt ? 'de' : spracheAusPfad(relativ);
+        const k = KONTAKT[sprache];
+        const fuss = /<footer\b[^>]*>([\s\S]*?)<\/footer\s*>/i.exec(html)?.[1];
+        const menue = /<nav\b[^>]*\bid="hauptmenue"[^>]*>([\s\S]*?)<\/nav\s*>/i.exec(html)?.[1];
+        if (fuss === undefined || menue === undefined) {
+          funde.push(`/${relativ}: ${fuss === undefined ? 'no footer' : 'no main menu'}`);
+          continue;
+        }
+        geprueft[sprache]++;
+        const imFuss = linksIn(fuss).filter((l) => l.ziel === k.pfad);
+        if (JSON.stringify(imFuss) !== JSON.stringify([{ text: k.text, ziel: k.pfad }]))
+          funde.push(`/${relativ}: footer links to the contact page ${JSON.stringify(imFuss)}`);
+        const imMenue = linksIn(menue).filter(
+          (l) => Object.values(KONTAKT).some((x) => l.ziel === x.pfad) || /^(?:Kontakt|Contact)$/i.test(l.text),
+        );
+        if (imMenue.length > 0) funde.push(`/${relativ}: main menu has ${JSON.stringify(imMenue)}`);
+      }
+      // Control: the check reached the pages of both languages, the contact pages among them.
+      expect(geprueft.de, 'German pages').toBeGreaterThan(20);
+      expect(geprueft.en, 'English pages').toBeGreaterThan(10);
+      expect(
+        htmlSeiten(crawl).map((a) => ohneBasisPfad(a.url, baseURL!)),
+        'the contact pages were crawled',
+      ).toEqual(expect.arrayContaining([KONTAKT.de.pfad, KONTAKT.en.pfad]));
+      expect(funde).toEqual([]);
+    },
+  );
+
   test('dates are written in the language of the page: "30 November 2026" on English pages, "30. November 2026" on German ones', async ({
     crawl,
     baseURL,
@@ -1036,4 +1085,41 @@ test.describe('Sprachen', () => {
     expect(deutsch, 'Datumsangaben auf deutschen Seiten').toBeGreaterThan(0);
     expect(funde).toEqual([]);
   });
+
+  // Content only, no layout: one project is enough. The page has no English path in SEITEN (checked in
+  // tests/unit/unnuetzes-wissen.test.ts); here the delivered English site is searched for any trace of it.
+  test(
+    'the German-only page "Unnützes Wissen für Nerds" leaves no trace in the English site: no English page, Markdown version or feed links it or names it',
+    { tag: NUR_MOBIL_HELL },
+    async ({ crawl, baseURL }) => {
+      /** Its path (unnuetzes-wissen/) and German name in any spelling, and the English name src/lib/ui.ts holds for it. */
+      const SPUR = /unn(?:ü|ue|u|&uuml;|&#252;|&#x0*fc;)tz|useless knowledge/i;
+      const englisch = crawl.abrufe.filter(
+        (a) => a.status === 200 && /^en(?:\/|$)/.test(ohneBasisPfad(a.url, baseURL!)),
+      );
+      const art = (a: Abruf) =>
+        a.typ.startsWith('text/html')
+          ? 'html'
+          : /\.md$/.test(pfad(a.url))
+            ? 'md'
+            : /\/rss\.xml$/.test(pfad(a.url))
+              ? 'rss'
+              : 'andere';
+      const anzahl = { html: 0, md: 0, rss: 0, andere: 0 };
+      for (const a of englisch) anzahl[art(a)] += 1;
+      // Control: every kind of English text was fetched and read.
+      expect(anzahl.html, `englische Seiten ${JSON.stringify(anzahl)}`).toBeGreaterThan(5);
+      expect(anzahl.md, `Markdown-Fassungen ${JSON.stringify(anzahl)}`).toBeGreaterThan(0);
+      expect(anzahl.rss, `englischer Feed ${JSON.stringify(anzahl)}`).toBe(1);
+      expect(
+        englisch.filter((a) => a.text === null && art(a) !== 'andere').map((a) => pfad(a.url)),
+        'als Text gelesen',
+      ).toEqual([]);
+      expect(
+        englisch.flatMap((a) =>
+          [...(a.text ?? '').matchAll(new RegExp(SPUR.source, 'gi'))].map((m) => `${pfad(a.url)}: ${m[0]}`),
+        ),
+      ).toEqual([]);
+    },
+  );
 });
