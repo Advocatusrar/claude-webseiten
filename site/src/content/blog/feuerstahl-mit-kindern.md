@@ -1,9 +1,11 @@
 ---
+# Die Regel für Kinder (Stab mit mindestens 20 cm Gesamtlänge, geeignet ab 5 Jahren, immer mit einem Erwachsenen direkt daneben)
+# ist die Entscheidung des Betreibers vom 2026-12-13. Die Sets, auf die sie zutrifft, kommen aus den Produktdaten.
 title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
-stand: 2026-12-06
-updatedDate: 2026-12-06
+stand: 2026-12-13
+updatedDate: 2026-12-13
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -16,13 +18,13 @@ faq:
   - frage: "Gibt es eine gesetzliche Altersgrenze für Feuerstahl?"
     antwort: "Mir ist keine bekannt, Stand 22. Oktober 2026. Das habe ich nicht abschließend geprüft, daraus folgt also weder eine Freigabe noch ein Verbot."
   - frage: "Ist die Altersangabe auf der Verpackung eine Empfehlung?"
-    antwort: "Nein. Altersangaben auf Verpackungen sind Herstellerangaben. Ich habe sie noch nicht geprüft und empfehle kein Produkt für Kinder, bevor ich es selbst getestet habe."
+    antwort: "Nein. Altersangaben auf Verpackungen sind Herstellerangaben. Ich habe sie nicht geprüft. Für die gemessenen Sets gilt meine Regel: Ein Set, dessen Stab mindestens 20 cm lang ist, ist für Kinder ab 5 Jahren geeignet, immer mit einem Erwachsenen direkt daneben."
   - frage: "Woher kommen die Werte im Rechner für die Stablänge nach Alter?"
-    antwort: "Es sind meine Annahmen, also Faustregeln. Normen oder Studien dazu habe ich nicht gefunden. Ob ein Kind Funken schlagen sollte, hängt von der Aufsicht ab, nicht von der Stablänge."
+    antwort: "Die Stablänge folgt meiner Regel: mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren, ab 16 Jahren mindestens 7,5 cm. Die Spannen für den Durchmesser sind meine Annahmen, also Faustregeln. Normen oder Studien dazu habe ich nicht gefunden. Auch bei passender Stablänge gilt: nur mit einem Erwachsenen direkt daneben."
   - frage: "Welche Nummer wähle ich bei einer schweren Verbrennung?"
     antwort: "Den Notruf 112. Wie du bis zum Eintreffen der Hilfe handelst, lernst du in einem Erste-Hilfe-Kurs oder liest es vorab bei einer Hilfsorganisation nach."
-  - frage: "Gibt es schon Testergebnisse zu Kinder-Feuerstählen?"
-    antwort: "Noch nicht. Die Ergebnisse veröffentliche ich auf der Seite Vergleichstest. Bis dahin sind alle Produktangaben ungeprüfte Herstellerangaben."
+  - frage: "Welche Sets sind für Kinder geeignet?"
+    antwort: "Nach meiner Regel Sets, deren Stab mindestens 20 cm lang ist, ab 5 Jahren und immer mit einem Erwachsenen direkt daneben. Das sind derzeit das Forest Fundamentals Beast 8, der Ödland XXL 20 cm und der Silent Bushcraft XXXL + Sharpal 129N. Die Maße stehen auf der Seite Vergleichstest. Alle anderen Produktangaben sind ungeprüfte Herstellerangaben."
 titelbild:
   bild: ../../assets/bilder/feuerschale.jpg
   alt: "In einer Feuerschale brennen Äste und kleine Holzstücke mit hellen Flammen, dahinter steigt Rauch vor dunklem Hintergrund auf."
@@ -34,7 +36,7 @@ draft: false
 
 - Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
 - Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares wegräumen.
-- Kinder-Feuerstähle habe ich noch nicht getestet. Bis dahin gilt für jedes Produkt: „Noch nicht getestet, Angaben der Hersteller ungeprüft.“
+- Nach meiner Regel sind für Kinder ab 5 Jahren Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL + Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu.
 
 ## Checkliste vor dem ersten Funken
 
@@ -102,7 +104,7 @@ Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für da
 
 Für Griffdicke, Stablänge oder Strikerform bei Kinderhänden habe ich keine Normen oder Studien gefunden. Was ich hier schreibe, sind deshalb meine Überlegungen, keine belegten Werte.
 
-Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) gibt für ein Alter eine Spanne für Länge und Durchmesser aus. Diese Spannen sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Die Spanne sagt nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.
+Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) gibt für ein Alter die Stablänge nach meiner Regel aus (für Kinder ab 5 Jahren Gesamtlänge mindestens 20 cm, ab 16 Jahren mindestens 7,5 cm). Dazu kommt eine Spanne für den Durchmesser. Die Spannen für den Durchmesser sind meine Faustregeln und dort als „Annahme“ gekennzeichnet. Ich ersetze sie, sobald ich eigene Erfahrungswerte habe. Auch bei passender Länge entscheidet die Aufsicht.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |
@@ -124,4 +126,4 @@ Funken können Haut verbrennen und Kleidung in Brand setzen. Überleg dir deshal
 
 ## Was ich selbst teste
 
-Kinder-Feuerstähle und Sets habe ich noch nicht getestet. Wie ich Produkte grundsätzlich teste, steht im Abschnitt [So teste ich](../../vergleichstest/#so-testen-wir). Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Bis dahin empfehle ich kein bestimmtes Produkt für Kinder.
+Wie ich Produkte grundsätzlich teste, steht im Abschnitt [So teste ich](../../vergleichstest/#so-testen-wir). Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Als kinderfreundlich stufe ich ein Set ein, dessen Stab mindestens 20 cm lang ist. Das Beast 8 hat dafür eine eigene [Produktseite](../../vergleichstest/forest-fundamentals-beast-8-zoll/).

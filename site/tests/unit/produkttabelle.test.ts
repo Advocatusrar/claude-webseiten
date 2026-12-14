@@ -106,11 +106,23 @@ describe('produkttabelle()', () => {
 describe('kinderEignungGemessenerInTabelle()', () => {
   const MIT_WERT: Eignung[] = ['ja', 'nein', 'eingeschraenkt'];
 
-  it('no products, or the real product files (every one unchecked for children): false', () => {
+  it('no products, or the real product files (rated products have measurements only, so they are not in the table): false', () => {
     expect(kinderEignungGemessenerInTabelle([])).toBe(false);
     const echt = produkteAusDateien();
     expect(echt.length).toBeGreaterThan(0);
-    expect(echt.filter((p) => p.data.kinderfreundlich !== 'ungeprueft').map((p) => p.id)).toEqual([]);
+    // The operator's ratings (since 13 December 2026, the Beast 8 set "ja" among them) are on products with measurements
+    // and without a test of their own: the product table lists none of them, so their values do not count.
+    const bewertet = echt.filter((p) => p.data.kinderfreundlich !== 'ungeprueft');
+    expect(bewertet.map((p) => p.id)).toContain('set-forest-fundamentals-beast-8-zoll');
+    for (const p of bewertet) {
+      expect(p.data.messungen, `${p.id}: measured`).toBeDefined();
+      expect(p.data.eigenerTest, `${p.id}: no test of its own`).toBeUndefined();
+    }
+    const inTabelle = new Set(produkttabelle(echt).map((p) => p.id));
+    expect(bewertet.filter((p) => inTabelle.has(p.id)).map((p) => p.id)).toEqual([]);
+    expect(kinderEignungGemessenerInTabelle(echt)).toBe(false);
+    // the same files with every product unchecked: false as well
+    for (const p of echt) Object.assign(p.data, { kinderfreundlich: 'ungeprueft' });
     expect(kinderEignungGemessenerInTabelle(echt)).toBe(false);
   });
 

@@ -1,0 +1,600 @@
+// The product page as rendered (src/layouts/Produktseite.astro, commit a0328d3 and the redesign after it), with the
+// real product files and texts and with changed fixtures (astro:content mocked with the source files; the Markdown
+// body of the text as a stub paragraph):
+// - the manufacturer's claims of the product text (`hersteller.angaben`) as cards, in order, one per claim and nothing
+//   else in them: a definition list with the label as term (dt) and the value as its definition (dd), the
+//   classification, where the claim has one, as a second dd ("<text> Mehr dazu: <article>."), white space between the
+//   parts, so that they stay apart without styles too; no card for the manufacturer's length or diameter of the rod,
+//   although the rod file has them (my own measurements give them), none of their values in the manufacturer block, no
+//   note on the width "(W)" anywhere; my own measurement of the diameter stays, without a note; the product texts no
+//   longer carry the field `durchmesser_hinweis` (operator decision of 13 December 2026), and the schema drops it;
+// - the ranks table: a row per measurement, then as the last row (a row header) "Gesamtplatz nach Messwerten" /
+//   "Overall rank by measurements" with the mean of the places ("Ø 3,8" / "avg. 3.8", one decimal) and its rank as
+//   mittlerePlatz() computes them from the product files, also when the measurements change; no asterisk and no line on
+//   shared places, although the set shares places; the note on the method the only paragraph of the section;
+// - release for search engines (`noindex`, the operator released both texts on 13 December 2026): a text with
+//   `noindex: true`, and one without the line (the schema's default is true), gives a page with
+//   <meta name="robots" content="noindex"> (what keeps it out of the sitemap: the filter in astro.config.mjs and
+//   scripts/check-site.mjs (e) go by it), without canonical, og:url, hreflang or language switcher, and its counterpart
+//   has neither hreflang nor switcher; llms.txt lists under "## Produktseiten" only released German texts, each with
+//   the link to its English version only when that one is released too, and has no such section without one;
+// - strengths and weaknesses (fields `vorteile`, `nachteile`, each optional, empty by default): a card per list that
+//   has points, headed "Stärken" / "Schwächen", a point per item with an icon hidden from assistive technology; no
+//   block at all without points; a link written as [text](address) becomes a link with that text and address, and
+//   nothing else does (brackets without an address, round brackets, characters of HTML stay text); the operator's text
+//   (the body) stands under "Ausführlich" in a details element that is closed, with or without points; the schema
+//   refuses an empty point.
+// The delivered page (real texts, layout, keyboard, axe): tests/e2e/produktseite.spec.ts.
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import ProduktseiteEn from '../../src/pages/en/comparison/forest-fundamentals-beast-8.astro';
+import ProduktseiteDe from '../../src/pages/vergleichstest/forest-fundamentals-beast-8-zoll.astro';
+import { collections } from '../../src/content.config';
+import { messdaten, mittlerePlatz, plaetzeJeMesswert } from '../../src/lib/messdaten';
+import { absoluteUrl, url } from '../../src/lib/url';
+import { GET as llmsTxt } from '../../src/pages/llms.txt';
+import { produkttexteAusQuellen } from '../e2e/produktquellen';
+import { entitaeten } from '../e2e/ich-form';
+import { produkteAusDateien, produkttexteAusDateien, type Produkttextsammlung } from './produktquellen';
+
+type Sprache = 'de' | 'en';
+
+/** What the mocked collections give: the source files, or what a test sets (reset after each test). */
+const stand = vi.hoisted(() => ({
+  produkte: undefined as readonly unknown[] | undefined,
+  texte: {} as Partial<Record<'produkttexte' | 'produkttexte-en', readonly unknown[]>>,
+}));
+
+vi.mock('astro:content', async (original) => {
+  const echt = await original<typeof import('astro:content')>();
+  const { sammlungAusDateien: ausDateien } = await import('./sammlungen');
+  const { createComponent: komponente, render: html } = await import('astro/runtime/server/index.js');
+  const Inhalt = komponente(() => html`<p>Text des Betreibers.</p>`);
+  const sammlung = (name: string): readonly unknown[] =>
+    name === 'blog' || name === 'blog-en'
+      ? ausDateien(name)
+      : name === 'produkte'
+        ? (stand.produkte ?? produkteAusDateien())
+        : name === 'produkttexte' || name === 'produkttexte-en'
+          ? (stand.texte[name] ?? produkttexteAusDateien(name))
+          : [];
+  return {
+    ...echt,
+    getCollection: async (name: string, filter?: (eintrag: unknown) => unknown) =>
+      sammlung(name).filter((e) => !filter || filter(e)),
+    getEntry: async (name: string, id: string) => sammlung(name).find((e) => (e as { id: string }).id === id),
+    render: async () => ({ Content: Inhalt, headings: [], remarkPluginFrontmatter: {} }),
+  };
+});
+
+afterEach(() => {
+  stand.produkte = undefined;
+  stand.texte = {};
+});
+
+const SITE_URL = 'https://www.example.org';
+let container: AstroContainer;
+beforeAll(async () => {
+  container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
+});
+
+/** The pages, their product text (collection, id) and the words of the page, written out. */
+const SEITE = {
+  de: {
+    komponente: ProduktseiteDe,
+    pfad: 'vergleichstest/forest-fundamentals-beast-8-zoll/',
+    sammlung: 'produkttexte',
+    text: 'forest-fundamentals-beast-8-zoll',
+    hersteller: 'Herstellerangaben',
+    mehr: 'Mehr dazu:',
+    // the last row of the ranks table: its label, and what stands before the mean in its value cell
+    mittelZeile: 'Gesamtplatz nach Messwerten',
+    mittelVor: 'Ø ',
+    von: 'von',
+    methode: 'Platz 1 hat den größten Wert',
+    // the row of my own measurement of the diameter; the manufacturer's length and diameter have no card
+    durchmesser: 'Durchmesser',
+    wert: '12,7 mm',
+    ohneKarte: ['Länge', 'Durchmesser'],
+    herstellerMasse: ['203,2', '12,7'],
+    staerken: 'Stärken',
+    schwaechen: 'Schwächen',
+    ausfuehrlich: 'Ausführlich',
+  },
+  en: {
+    komponente: ProduktseiteEn,
+    pfad: 'en/comparison/forest-fundamentals-beast-8/',
+    sammlung: 'produkttexte-en',
+    text: 'forest-fundamentals-beast-8',
+    hersteller: 'Manufacturer specifications',
+    mehr: 'More on this:',
+    mittelZeile: 'Overall rank by measurements',
+    mittelVor: 'avg. ',
+    von: 'of',
+    methode: 'Rank 1 has the largest value',
+    durchmesser: 'Diameter',
+    wert: '12.7 mm',
+    ohneKarte: ['Length', 'Diameter'],
+    herstellerMasse: ['203.2', '12.7'],
+    staerken: 'Strengths',
+    schwaechen: 'Weaknesses',
+    ausfuehrlich: 'In detail',
+  },
+} as const;
+const ROD = 'stab-forest-fundamentals-beast-8-zoll';
+const SET = 'set-forest-fundamentals-beast-8-zoll';
+const STRIKER = 'striker-forest-fundamentals-beast-8-zoll';
+
+/** The text of an HTML fragment: tags removed, character references decoded, white space collapsed. */
+const text = (fragment: string) =>
+  entitaeten(fragment.replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
+/** The same, but tags removed without a space, so that a missing space between text and link shows. */
+const rein = (fragment: string) =>
+  entitaeten(fragment.replace(/<[^>]+>/g, ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+
+type Komponente = Parameters<AstroContainer['renderToString']>[0];
+
+/** The page as rendered: the manufacturer block and its cards, the rows of the definition lists, the source line, the
+ * whole text, the section of strengths and weaknesses. */
+async function seite(sprache: Sprache) {
+  const s = SEITE[sprache];
+  const html = await container.renderToString(s.komponente as Komponente, {
+    request: new Request(new URL(url(s.pfad), SITE_URL)),
+  });
+  // the manufacturer block: from its heading to the end of its section
+  const block = html.match(new RegExp(`<h3\\b[^>]*>${s.hersteller}</h3>([\\s\\S]*?)</section>`))?.[1] ?? '';
+  const karten = [...block.matchAll(/<li\b[^>]*\bclass="karte"[^>]*>([\s\S]*?)<\/li>/g)].map(([, li]) => ({
+    // the card holds one definition list and nothing else; its elements in order: tag, class, text
+    teile: [
+      ...(li.match(/^\s*<dl\b[^>]*>([\s\S]*)<\/dl>\s*$/)?.[1] ?? '').matchAll(/<(dt|dd)\b([^>]*)>([\s\S]*?)<\/\1>/g),
+    ].map(([, tag, attr, inhalt]) => [tag, attr!.match(/\bclass="([^"]*)"/)?.[1] ?? '', rein(inhalt)]),
+    // its text with the tags removed without a space: the parts stay apart only by the white space of the page
+    rein: rein(li),
+    links: (li.match(/<a\b/g) ?? []).length,
+  }));
+  const reihen = [...html.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g)].map(([, dt, dd]) => [
+    text(dt),
+    text(dd),
+  ]);
+  const absaetze = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, p]) => text(p));
+  const main = text(html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? '');
+  // the section "Eigenschaften und Einschränkungen": its cards of points, its details elements
+  const abschnitt = html.match(/<section\b[^>]*aria-labelledby="eigenschaften"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const eigenschaften = {
+    block: /\bclass="staerken-schwaechen"/.test(abschnitt),
+    karten: [...abschnitt.matchAll(/<div\b[^>]*\bclass="karte-eig\b[^"]*"[^>]*>([\s\S]*?)<\/ul>/g)].map(([, k]) => ({
+      titel: text(k.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/)?.[1] ?? ''),
+      punkte: [...k.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, li]) => ({
+        text: rein(li),
+        links: [...li.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, href, t]) => [
+          entitaeten(href),
+          rein(t),
+        ]),
+        // every element of the point, by tag name, and the icons that assistive technology does not see
+        tags: [...li.matchAll(/<([a-z][a-z0-9]*)\b/g)].map(([, t]) => t),
+        icons: [...li.matchAll(/<svg\b[^>]*>/g)].map(([svg]) => /\baria-hidden="true"/.test(svg)),
+      })),
+    })),
+    details: [...abschnitt.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)].map(([, attr, d]) => ({
+      offen: /\bopen\b/.test(attr),
+      titel: text(d.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/)?.[1] ?? ''),
+      inhalt: text(d.replace(/<summary\b[\s\S]*?<\/summary>/, '')),
+    })),
+    text: text(abschnitt),
+    html: abschnitt,
+  };
+  // the section of the ranks: the rows of its table (cells as text, the scope of the row header), its paragraphs
+  const plaetze = html.match(/<section\b[^>]*aria-labelledby="plaetze"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const rang = {
+    zeilen: [
+      ...(plaetze.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/)?.[1] ?? '').matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g),
+    ].map(([, tr]) => [...tr.matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, , c]) => rein(c))),
+    kopf: [...plaetze.matchAll(/<th\b([^>]*)>/g)].map(([, attr]) => attr.match(/\bscope="([^"]*)"/)?.[1] ?? ''),
+    absaetze: [...plaetze.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, p]) => text(p)),
+    text: text(plaetze),
+  };
+  // what search engines go by: robots, canonical, og:url, hreflang alternates, the links of the language switcher
+  const attr = (tag: string, name: string) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([l]) => l);
+  const index = {
+    robots: [...html.matchAll(/<meta\b[^>]*\bname="robots"[^>]*>/g)].map(([m]) => attr(m, 'content')),
+    canonical: links.filter((l) => attr(l, 'rel') === 'canonical').map((l) => attr(l, 'href')),
+    ogUrl: [...html.matchAll(/<meta\b[^>]*\bproperty="og:url"[^>]*>/g)].map(([m]) => attr(m, 'content')),
+    hreflang: links
+      .filter((l) => attr(l, 'rel') === 'alternate' && attr(l, 'hreflang'))
+      .map((l) => [attr(l, 'hreflang'), attr(l, 'href')]),
+    umschalter: [...html.matchAll(/<a\b[^>]*\bhreflang="[^"]*"[^>]*>/g)].map(([a]) => attr(a, 'href')),
+  };
+  return {
+    index,
+    rang,
+    block: text(block),
+    karten,
+    reihen,
+    quellzeile: absaetze.filter((p) => /^(?:Quelle|Source):/.test(p)),
+    main,
+    eigenschaften,
+  };
+}
+
+/** A text as a literal part of a regular expression. */
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Occurrences of a text in another. */
+const anzahl = (inhalt: string, teil: string) => inhalt.split(teil).length - 1;
+
+/** The product texts of a language, the strengths and weaknesses of the page's text set (undefined: an empty list). */
+function mitPunkten(sprache: Sprache, vorteile: string[] | undefined, nachteile: string[] | undefined) {
+  const s = SEITE[sprache];
+  const texte = produkttexteAusDateien(s.sammlung as Produkttextsammlung);
+  const t = texte.find((x) => x.id === s.text)! as unknown as { data: Record<string, unknown> };
+  expect(t.data.vorteile, 'the real text has strengths (control)').not.toEqual([]);
+  // a missing field is an empty list (the schema's default, tested below)
+  t.data.vorteile = vorteile ?? [];
+  t.data.nachteile = nachteile ?? [];
+  stand.texte = { [s.sammlung]: texte };
+}
+
+describe.each(['de', 'en'] as const)('manufacturer cards (%s)', (sprache) => {
+  const s = SEITE[sprache];
+
+  it('a card per claim of the text, in order: a dt with its dd (and the classification as a dd), spaces between', async () => {
+    const angaben = (
+      produkttexteAusDateien(s.sammlung as Produkttextsammlung).find((x) => x.id === s.text)!.data as unknown as {
+        hersteller: { angaben: { merkmal: string; wert: string; einordnung?: { text: string } }[] };
+      }
+    ).hersteller.angaben;
+    expect(angaben.filter((a) => a.einordnung).length, 'a claim with a classification (control)').toBeGreaterThan(0);
+    const { karten } = await seite(sprache);
+    expect(karten.map((k) => k.teile)).toEqual(
+      angaben.map((a) => [
+        ['dt', 'karte-label', a.merkmal],
+        ['dd', 'karte-wert', a.wert],
+        ...(a.einordnung
+          ? [
+              [
+                'dd',
+                'karte-notiz',
+                expect.stringMatching(new RegExp(`^${esc(`${a.einordnung.text} ${s.mehr} `)}\\S.*\\.$`)),
+              ],
+            ]
+          : []),
+      ]),
+    );
+    expect(
+      karten.map((k) => k.rein),
+      'the parts apart by white space',
+    ).toEqual(karten.map((k) => k.teile.map(([, , t]) => t).join(' ')));
+    expect(
+      karten.map((k) => k.links),
+      'a link in the classification only',
+    ).toEqual(angaben.map((a) => (a.einordnung ? 1 : 0)));
+  });
+
+  it("no card for the manufacturer's length or diameter of the rod, none of their values, the width note nowhere", async () => {
+    const stab = produkteAusDateien().find((p) => p.id === ROD)!;
+    expect(
+      [stab.data.herstellerangaben.laenge_mm, stab.data.herstellerangaben.durchmesser_mm],
+      'the rod has them (control)',
+    ).toEqual([203.2, 12.7]);
+    const { block, karten, reihen, quellzeile, main } = await seite(sprache);
+    expect(block, 'the manufacturer block (control)').toContain(quellzeile[0]);
+    expect(karten.map((k) => k.teile[0]?.[2]).filter((l) => s.ohneKarte.includes(l as never))).toEqual([]);
+    expect(s.herstellerMasse.filter((m) => block.includes(m))).toEqual([]);
+    expect(main.match(/\(W\)/g), 'the note on the width').toBeNull();
+    expect(
+      reihen.filter(([dt]) => dt === s.durchmesser),
+      'my measurement of the diameter, without a note',
+    ).toEqual([[s.durchmesser, s.wert]]);
+  });
+});
+
+it('the product texts carry no durchmesser_hinweis any more, and the schema drops it', () => {
+  for (const sprache of ['de', 'en'] as const) {
+    const texte = produkttexteAusQuellen(sprache);
+    expect(texte.length, `${sprache}: texts (control)`).toBeGreaterThan(0);
+    for (const t of texte)
+      expect(Object.keys(t.daten.hersteller as object), t.datei).not.toContain('durchmesser_hinweis');
+  }
+  const quelle = produkttexteAusQuellen('de').find((t) => t.id === SEITE.de.text)!;
+  const geprueft = (
+    collections.produkttexte.schema as unknown as {
+      safeParse: (w: unknown) => { success: boolean; data?: { hersteller: object } };
+    }
+  ).safeParse({
+    ...quelle.daten,
+    hersteller: { ...(quelle.daten.hersteller as object), durchmesser_hinweis: 'Breite (W)' },
+  });
+  expect(geprueft.success).toBe(true);
+  expect(Object.keys(geprueft.data!.hersteller)).not.toContain('durchmesser_hinweis');
+});
+
+describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
+  const s = SEITE[sprache];
+  /** The mean as the page has to show it: one decimal, with a decimal comma in German. */
+  const zahl = (x: number) => (sprache === 'de' ? x.toFixed(1).replace('.', ',') : x.toFixed(1));
+  /** The last row the page has to show for these products, by mittlerePlatz(). */
+  const mittelZeile = (produkte: ReturnType<typeof produkteAusDateien>) => {
+    const m = mittlerePlatz(messdaten(produkte, sprache).sets, SET);
+    return [s.mittelZeile, `${s.mittelVor}${zahl(m.mittel)}`, `${m.platz} ${s.von} ${m.von}`];
+  };
+
+  it('the mean as the last row, from mittlerePlatz(); no asterisk, no line on shared places, the method below', async () => {
+    const { sets } = messdaten(produkteAusDateien(), sprache);
+    const plaetze = plaetzeJeMesswert(sets, SET);
+    expect(
+      plaetze.filter((z) => z.gleichauf.length > 0).length,
+      'places shared with other sets (control)',
+    ).toBeGreaterThan(0);
+    const { rang } = await seite(sprache);
+    expect(rang.zeilen.length, 'a row per measurement and the mean').toBe(plaetze.length + 1);
+    expect(
+      rang.zeilen.slice(0, -1).map((z) => z[2]),
+      'the places',
+    ).toEqual(plaetze.map((z) => `${z.platz} ${s.von} ${z.von}`));
+    expect(rang.zeilen.at(-1), 'the mean row').toEqual(mittelZeile(produkteAusDateien()));
+    expect(rang.kopf.slice(-1), 'its header a row header').toEqual(['row']);
+    expect(rang.text.includes('*'), 'an asterisk').toBe(false);
+    expect(rang.absaetze.length, 'paragraphs').toBe(1);
+    expect(rang.absaetze[0]).toContain(s.methode);
+  });
+
+  it('with other measurements the mean row follows mittlerePlatz()', async () => {
+    const produkte = produkteAusDateien();
+    const vorher = mittelZeile(produkte);
+    const striker = produkte.find((p) => p.id === STRIKER)! as unknown as {
+      data: { messungen: Record<string, unknown> };
+    };
+    expect(striker.data.messungen.nutzbarer_griff_cm, 'the striker handle (control)').toBe(3.5);
+    // the longest handle of all: place 1 instead of 8
+    striker.data.messungen.nutzbarer_griff_cm = 100;
+    stand.produkte = produkte;
+    const nachher = mittelZeile(produkte);
+    expect(nachher, 'another mean (control)').not.toEqual(vorher);
+    const { rang } = await seite(sprache);
+    expect(rang.zeilen.at(-1)).toEqual(nachher);
+  });
+});
+
+describe('release for search engines (noindex)', () => {
+  const PFAD = { de: SEITE.de.pfad, en: SEITE.en.pfad };
+  const absolut = (sprache: Sprache) => new URL(url(PFAD[sprache]), SITE_URL).href;
+  const schema = (name: Produkttextsammlung) =>
+    collections[name].schema as unknown as {
+      safeParse: (w: unknown) => { success: boolean; data?: { noindex: boolean } };
+    };
+  /** noindex of a text without the line, as the schema gives it. */
+  function standardwert(sprache: Sprache): boolean {
+    const quelle = produkttexteAusQuellen(sprache).find((t) => t.id === SEITE[sprache].text)!;
+    const ohne = { ...quelle.daten };
+    delete ohne.noindex;
+    const geprueft = schema(SEITE[sprache].sammlung).safeParse(ohne);
+    expect(geprueft.success, `${sprache}: the text without the line (control)`).toBe(true);
+    return geprueft.data!.noindex;
+  }
+  /** The texts with noindex set per language ('standard': as the schema gives it without the line). */
+  function freigabe(noindex: Record<Sprache, boolean | 'standard'>) {
+    for (const sprache of ['de', 'en'] as const) {
+      const s = SEITE[sprache];
+      const texte = produkttexteAusDateien(s.sammlung as Produkttextsammlung);
+      const t = texte.find((x) => x.id === s.text)! as unknown as { data: { noindex: boolean } };
+      t.data.noindex = noindex[sprache] === 'standard' ? standardwert(sprache) : noindex[sprache];
+      stand.texte[s.sammlung] = texte;
+    }
+  }
+  const llms = async () => (await (await llmsTxt({} as Parameters<typeof llmsTxt>[0])).text()).split('\n');
+  const ZEILE_DE = `- [Forest Fundamentals Beast 8](${absoluteUrl(PFAD.de)}): `;
+  const ENGLISCH = ` [English version](${absoluteUrl(PFAD.en)})`;
+  /** The section of the product pages in llms.txt: its lines up to the next heading, or null. */
+  const abschnitt = (zeilen: string[]) => {
+    const start = zeilen.indexOf('## Produktseiten');
+    if (start < 0) return null;
+    const ende = zeilen.findIndex((z, i) => i > start && z.startsWith('## '));
+    return zeilen.slice(start + 1, ende < 0 ? undefined : ende).filter(Boolean);
+  };
+  /** Not indexable: robots noindex, nothing that names the page as the one to index or as part of a pair. */
+  const NICHT = { robots: ['noindex'], canonical: [], ogUrl: [], hreflang: [], umschalter: [] };
+  /** Indexable, but without a counterpart to name: canonical and og:url to itself, no hreflang, no switcher. */
+  const allein = (sprache: Sprache) => ({
+    robots: [],
+    canonical: [absolut(sprache)],
+    ogUrl: [absolut(sprache)],
+    hreflang: [],
+    umschalter: [],
+  });
+
+  it('the real texts are released, written in both files; llms.txt lists the German page with its English version', async () => {
+    expect(produkttexteAusQuellen('de').map((t) => t.daten.noindex)).toEqual([false]);
+    expect(produkttexteAusQuellen('en').map((t) => t.daten.noindex)).toEqual([false]);
+    const zeilen = abschnitt(await llms());
+    const beschreibung = String(produkttexteAusQuellen('de')[0]!.daten.description);
+    expect(zeilen).toEqual([
+      `${ZEILE_DE}${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: 2026-12-13.${ENGLISCH}`,
+    ]);
+    const { index } = await seite('de');
+    expect(index).toEqual({
+      robots: [],
+      canonical: [absolut('de')],
+      ogUrl: [absolut('de')],
+      // Base.astro builds the alternates with absoluteUrl() (import.meta.env.SITE, the SITE_URL of the build), canonical
+      // and og:url from Astro.site (here the container's SITE_URL): in the CI the two differ
+      hreflang: [
+        ['de', absoluteUrl(PFAD.de)],
+        ['en', absoluteUrl(PFAD.en)],
+        ['x-default', absoluteUrl(PFAD.de)],
+      ],
+      umschalter: [url(PFAD.de), url(PFAD.en)],
+    });
+  });
+
+  it('the schema: a text without the line is noindex, and so says the helper of the browser tests', () => {
+    expect([standardwert('de'), standardwert('en')]).toEqual([true, true]);
+    const ordner = mkdtempSync(join(tmpdir(), 'produkttexte-'));
+    try {
+      const quelle = readFileSync(produkttexteAusQuellen('de')[0]!.url, 'utf8');
+      expect(quelle, 'the line in the file (control)').toMatch(/^noindex: false$/m);
+      writeFileSync(join(ordner, 'ohne.md'), quelle.replace(/^noindex: false\n/m, ''));
+      writeFileSync(join(ordner, 'mit.md'), quelle);
+      expect(
+        produkttexteAusQuellen('de', pathToFileURL(`${ordner}/`)).map((t) => [t.id, t.daten.noindex, t.noindex]),
+      ).toEqual([
+        ['mit', false, false],
+        ['ohne', undefined, true],
+      ]);
+    } finally {
+      rmSync(ordner, { recursive: true, force: true });
+    }
+  });
+
+  it.each([
+    ['noindex: true in both', { de: true, en: true }],
+    ['no line in both (the schema default)', { de: 'standard', en: 'standard' }],
+  ] as const)(
+    '%s: both pages noindex, no hreflang, no switcher; no product section in llms.txt',
+    async (_, noindex) => {
+      freigabe(noindex);
+      expect((await seite('de')).index).toEqual(NICHT);
+      expect((await seite('en')).index).toEqual(NICHT);
+      const zeilen = await llms();
+      expect(zeilen.length, 'llms.txt (control)').toBeGreaterThan(20);
+      expect(abschnitt(zeilen)).toBeNull();
+      expect(zeilen.filter((z) => z.includes('forest-fundamentals-beast-8'))).toEqual([]);
+    },
+  );
+
+  it('the German text noindex, the English one released: the English page alone, nothing in llms.txt', async () => {
+    freigabe({ de: true, en: false });
+    expect((await seite('de')).index).toEqual(NICHT);
+    expect((await seite('en')).index).toEqual(allein('en'));
+    expect(abschnitt(await llms())).toBeNull();
+  });
+
+  it('the German text released, the English one noindex: the German page alone, listed without the English version', async () => {
+    freigabe({ de: false, en: 'standard' });
+    expect((await seite('de')).index).toEqual(allein('de'));
+    expect((await seite('en')).index).toEqual(NICHT);
+    const zeilen = abschnitt(await llms());
+    expect(zeilen).toHaveLength(1);
+    expect(zeilen![0]).toMatch(new RegExp(`^${esc(ZEILE_DE)}.*Stand: 2026-12-13\\.$`));
+  });
+});
+
+describe('strengths and weaknesses', () => {
+  /** A point with its links as the page has to show it: [text](address) gives the text, as a link to the address. */
+  const erwartet = (punkt: string) => ({
+    text: punkt.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1'),
+    links: [...punkt.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)].map(([, t, href]) => [href, t]),
+  });
+
+  it.each(['de', 'en'] as const)(
+    'the real texts (%s): two cards, headed, with the points of the text in order, every icon hidden; details closed',
+    async (sprache) => {
+      const s = SEITE[sprache];
+      const daten = produkttexteAusDateien(s.sammlung as Produkttextsammlung).find((x) => x.id === s.text)!
+        .data as unknown as { vorteile: string[]; nachteile: string[] };
+      const { eigenschaften: e } = await seite(sprache);
+      expect(e.block).toBe(true);
+      expect(
+        e.karten.map((k) => ({
+          titel: k.titel,
+          punkte: k.punkte.map((p) => ({ text: p.text, links: p.links })),
+          icons: k.punkte.map((p) => p.icons),
+        })),
+      ).toEqual([
+        { titel: s.staerken, punkte: daten.vorteile.map(erwartet), icons: daten.vorteile.map(() => [true]) },
+        { titel: s.schwaechen, punkte: daten.nachteile.map(erwartet), icons: daten.nachteile.map(() => [true]) },
+      ]);
+      expect(
+        e.karten.flatMap((k) => k.punkte).filter((p) => p.links.length > 0).length,
+        'a point with a link (control)',
+      ).toBeGreaterThan(0);
+      expect(e.details).toEqual([{ offen: false, titel: s.ausfuehrlich, inhalt: 'Text des Betreibers.' }]);
+    },
+  );
+
+  it.each([
+    ['only strengths', ['Erster Vorteil', 'Zweiter Vorteil'], undefined, ['Stärken']],
+    ['only weaknesses', undefined, ['Ein Nachteil'], ['Schwächen']],
+  ] as const)('%s: one card, the other heading nowhere', async (_fall, vorteile, nachteile, titel) => {
+    mitPunkten('de', vorteile ? [...vorteile] : undefined, nachteile ? [...nachteile] : undefined);
+    const { eigenschaften: e } = await seite('de');
+    expect(e.block).toBe(true);
+    expect(e.karten.map((k) => [k.titel, k.punkte.map((p) => p.text)])).toEqual([
+      [titel[0], [...(vorteile ?? nachteile ?? [])]],
+    ]);
+    const andere = titel[0] === 'Stärken' ? 'Schwächen' : 'Stärken';
+    expect(anzahl(e.text, andere), `"${andere}" in the section`).toBe(0);
+    expect(e.details.map((d) => [d.offen, d.titel, d.inhalt])).toEqual([
+      [false, 'Ausführlich', 'Text des Betreibers.'],
+    ]);
+  });
+
+  it('no points at all: no block, no heading of one, the operator text under the closed details all the same', async () => {
+    mitPunkten('de', undefined, undefined);
+    const { eigenschaften: e } = await seite('de');
+    expect(e.text, 'the section (control)').toContain('Eigenschaften und Einschränkungen');
+    expect(e.block).toBe(false);
+    expect(e.karten).toEqual([]);
+    expect(/<svg\b/.test(e.html), 'an icon').toBe(false);
+    expect(anzahl(e.text, 'Stärken') + anzahl(e.text, 'Schwächen')).toBe(0);
+    expect(e.details.map((d) => [d.offen, d.titel, d.inhalt])).toEqual([
+      [false, 'Ausführlich', 'Text des Betreibers.'],
+    ]);
+  });
+
+  it('links in a point: [text](address) becomes a link, with the spaces around it; nothing else does', async () => {
+    const punkte = [
+      '[Anfang](../a/) Mitte [zwei](../b/#x) Ende',
+      'Text (mit Klammer) und [eckig] ohne Link, [auch] (nicht)',
+      'Zeichen a < b & "c" <b>fett</b>',
+      'nur am Ende [Link](../c/)',
+    ];
+    mitPunkten('de', punkte, ['Kein Link hier']);
+    const { eigenschaften: e } = await seite('de');
+    expect(e.karten.map((k) => k.punkte.map((p) => ({ text: p.text, links: p.links })))).toEqual([
+      [
+        {
+          text: 'Anfang Mitte zwei Ende',
+          links: [
+            ['../a/', 'Anfang'],
+            ['../b/#x', 'zwei'],
+          ],
+        },
+        { text: punkte[1], links: [] },
+        { text: punkte[2], links: [] },
+        { text: 'nur am Ende Link', links: [['../c/', 'Link']] },
+      ],
+      [{ text: 'Kein Link hier', links: [] }],
+    ]);
+    // the characters of HTML are text, not an element: only the icon, its path, the span and the links
+    expect(e.karten[0]!.punkte.map((p) => p.tags)).toEqual([
+      ['svg', 'path', 'span', 'a', 'a'],
+      ['svg', 'path', 'span'],
+      ['svg', 'path', 'span'],
+      ['svg', 'path', 'span', 'a'],
+    ]);
+  });
+
+  it('the schema: a missing list is empty, an empty point is refused', () => {
+    const schema = collections.produkttexte.schema as unknown as {
+      safeParse: (w: unknown) => { success: boolean; data?: { vorteile: string[]; nachteile: string[] } };
+    };
+    const quelle = produkttexteAusQuellen('de').find((t) => t.id === SEITE.de.text)!;
+    const ohne = { ...quelle.daten };
+    delete ohne.vorteile;
+    delete ohne.nachteile;
+    const ergebnis = schema.safeParse(ohne);
+    expect(ergebnis.success).toBe(true);
+    expect([ergebnis.data!.vorteile, ergebnis.data!.nachteile]).toEqual([[], []]);
+    expect(schema.safeParse({ ...quelle.daten, vorteile: ['Gut', '  '] }).success, 'an empty strength').toBe(false);
+    expect(schema.safeParse({ ...quelle.daten, nachteile: [''] }).success, 'an empty weakness').toBe(false);
+  });
+});

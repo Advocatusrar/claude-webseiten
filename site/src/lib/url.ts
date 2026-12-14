@@ -56,6 +56,8 @@ export const pfade = {
   /** Folder of the target group pages (not an article). */
   zielgruppen: 'blog/zielgruppe/',
   zielgruppe: (z: string) => `blog/zielgruppe/${z}/`,
+  /** Product page of a set under the comparison: the id of its product text (src/content/produkttexte). */
+  produkt: (id: string) => `vergleichstest/${id}/`,
 } as const;
 
 /**
@@ -83,6 +85,8 @@ export const pfadeEn = {
   zielgruppen: 'en/blog/audience/',
   /** Page of a target group by its English id (ZIELGRUPPEN_EN[...].id), e.g. 'beginners'. */
   zielgruppe: (idEn: string) => `en/blog/audience/${idEn}/`,
+  /** Product page of a set under the comparison: the id of its English product text (src/content/produkttexte-en). */
+  produkt: (id: string) => `en/comparison/${id}/`,
 } as const;
 
 /** Removes the base path from a pathname so pages can compare their location. */

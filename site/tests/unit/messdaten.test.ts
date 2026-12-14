@@ -4,7 +4,8 @@
 //
 // - The product files: they pass the schema of src/content.config.ts, there are 12, 11 and 13 of them, none has
 //   `eigenerTest`; no key that looks like personal data, no retailer value; no spreadsheet is tracked in the repository;
-//   the internal provenance (`herkunft_intern`) is read by no page, component or library.
+//   the internal provenance (`herkunft_intern`) is read by no page, component or library; manufacturer data only for the
+//   Sharpal 129N striker (material) and the Beast 8 rod (length and diameter), each with its source.
 // - The schema: each category takes only its own fields (a set no hole, a rod no cord ...), a set needs rod and
 //   striker, unknown keys are refused, lengths are not negative (free cord length and buffer may be).
 // - messdaten() (src/lib/messdaten.ts): a set whose rod or striker does not exist, is of the other kind or has no
@@ -13,8 +14,11 @@
 //   ranges "6 bis 7" / "6 to 7", "keine Angabe" / "no data" for an empty value, zero is a value. anteilNutzbar(): the
 //   usable share of a rod (usable rod length / overall length) in whole percent, an exact half up.
 // - Both comparison pages, rendered from the real product files (Astro container): the table with 13 rows (one per
-//   set, each followed by a details row "Alle Maße" with the blocks rod, striker and cord that show all 12 rods and 11
-//   strikers), caption, scope on every header cell, a focusable scroll region named by its caption, a data-label on
+//   set, each followed by a closed details row "Alle Maße" with the blocks rod, striker and cord that show all 12 rods
+//   and 11 strikers, and a fourth block "Eignung" / "Suitability" with the operator's two ratings of the set:
+//   "Kinderfreundlich" / "Child-friendly" and "Linkshänder" / "Left-handers", a "ja" with the rule it rests on, written
+//   out here for ja, eingeschraenkt, nein and ungeprueft and checked with changed ratings too; operator's decision of
+//   13 December 2026), caption, scope on every header cell, a focusable scroll region named by its caption, a data-label on
 //   every cell (the stacked layout of small screens shows it); the calculated columns and values marked "berechnet" /
 //   "calculated" (buffer and minimum cord also "nicht in der Praxis geprüft" / "not yet checked in practice"), no other; a
 //   fixed checklist of values from the spec and the product files, edge cases included (negative values with U+2212,
@@ -512,9 +516,54 @@ const HAUPT = {
 } as const;
 /** Titles of the blocks under "Alle Maße". */
 const BLOCKTITEL = {
-  de: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur' },
-  en: { stab: 'Rod', striker: 'Striker', schnur: 'Cord' },
+  de: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur', eignung: 'Eignung' },
+  en: { stab: 'Rod', striker: 'Striker', schnur: 'Cord', eignung: 'Suitability' },
 } as const;
+/** The lines of the block "Eignung" / "Suitability": the two ratings of a set, each value per rating, written out. */
+const EIGNUNG = {
+  de: {
+    kinder: 'Kinderfreundlich',
+    links: 'Linkshänder',
+    werte: {
+      kinder: {
+        ja: 'ja (ab 5 Jahren, Stab mindestens 20 cm)',
+        eingeschraenkt: 'eingeschränkt',
+        nein: 'nein',
+        ungeprueft: 'noch nicht geprüft',
+      },
+      links: {
+        ja: 'ja (Striker mit mindestens zwei scharfen Kanten)',
+        eingeschraenkt: 'eingeschränkt',
+        nein: 'nein',
+        ungeprueft: 'noch nicht geprüft',
+      },
+    },
+  },
+  en: {
+    kinder: 'Child-friendly',
+    links: 'Left-handers',
+    werte: {
+      kinder: {
+        ja: 'yes (from age 5, rod at least 20 cm overall)',
+        eingeschraenkt: 'limited',
+        nein: 'no',
+        ungeprueft: 'not checked yet',
+      },
+      links: {
+        ja: 'yes (striker with at least two sharp edges)',
+        eingeschraenkt: 'limited',
+        nein: 'no',
+        ungeprueft: 'not checked yet',
+      },
+    },
+  },
+} as const;
+type Stufe = keyof (typeof EIGNUNG)['de']['werte']['kinder'];
+/** The block "Eignung" of a set as it must read: [label, value] of both ratings (a missing rating is "ungeprueft"). */
+const eignungSoll = (sprache: Sprache, data: { kinderfreundlich?: string; linkshaender?: string }) => [
+  [EIGNUNG[sprache].kinder, EIGNUNG[sprache].werte.kinder[(data.kinderfreundlich ?? 'ungeprueft') as Stufe]],
+  [EIGNUNG[sprache].links, EIGNUNG[sprache].werte.links[(data.linkshaender ?? 'ungeprueft') as Stufe]],
+];
 /** Whether a rod, a striker or a set has a note of its own to show (the manufacturer sentence of a striker counts). */
 const hatHinweis = (id: string) => {
   const datei = roh(`${id}.json`);
@@ -574,6 +623,8 @@ const HAENDLER = [/8[,.]6\s*mm/, /Händler nennt/, /\bretailer (?:states|gives|n
 
 /** The source of the one manufacturer value on the pages: the material of the Sharpal 129N edges. */
 const SHARPAL_QUELLE = 'https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool';
+/** The source of the manufacturer's length and diameter of the Beast 8 rod (product file only, not on these pages). */
+const BEAST_QUELLE = 'https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2';
 /** The note cell of the Sharpal 129N, as delivered: the operator's note, then the manufacturer sentence with its link. */
 const SHARPAL_HINWEIS = {
   de: `Ersatz-Striker für den Silent Bushcraft XXXL, der ohne Striker kommt. Sehr stabile und harte Kanten. Kanten laut Hersteller aus Wolframkarbid (<a href="${SHARPAL_QUELLE}">Quelle</a>).`,
@@ -642,15 +693,16 @@ function tabelle(html: string, id: string) {
 
 /** One line of a block under "Alle Maße": the label (with the mark of a calculated value) and the value. */
 type Reihe = { label: string; text: string; html: string };
-/** A block under "Alle Maße": the group (attributes), its title and its lines. */
-type Block = { attr: Record<string, string>; titelId: string; titel: string; reihen: Reihe[] };
-/** The three blocks (rod, striker, cord) of a details row. */
+/** A block under "Alle Maße": its kind (class mess-block-…), the group (attributes), its title and its lines. */
+type Block = { art: string; attr: Record<string, string>; titelId: string; titel: string; reihen: Reihe[] };
+/** The blocks (rod, striker, cord, suitability) of a details row: every div with the class mess-block. */
 function bloecke(html: string): Block[] {
-  const start = /<div\b[^>]*class="mess-block"[^>]*>/g;
+  const start = /<div\b[^>]*class="mess-block(?:\s[^"]*)?"[^>]*>/g;
   return [...html.matchAll(start)].map((m) => {
-    const block = element(html.slice(m.index), /<div\b[^>]*class="mess-block"[^>]*>/);
+    const block = element(html.slice(m.index), /<div\b[^>]*class="mess-block(?:\s[^"]*)?"[^>]*>/);
     const titel = element(block, /<h4\b[^>]*class="mess-titel"[^>]*>/);
     return {
+      art: /\bmess-block-([a-z]+)\b/.exec(attribute(block).class ?? '')?.[1] ?? '',
       attr: attribute(block),
       titelId: attribute(titel).id,
       titel: text(titel),
@@ -665,17 +717,29 @@ function bloecke(html: string): Block[] {
 
 /**
  * The table of the sets: per set the row (set name as row header, five cells) and the details row under it ("Alle Maße"
- * with its summary and its three blocks). Rows come in pairs; the check of that is part of the first test.
+ * with its summary and its blocks): `bloecke` the three blocks of measurements (rod, striker, cord), `eignung` the block
+ * of the ratings, `alle` every block in the order of the page. Rows come in pairs; the check of that is part of the
+ * first test.
  */
 function satzzeilen(html: string) {
   const tab = tabelle(html, 'sets');
-  const paare: { zeile: (typeof tab.rumpf)[number]; details: (typeof tab.rumpf)[number]; bloecke: Block[] }[] = [];
-  for (let i = 0; i + 1 < tab.rumpf.length; i += 2)
+  const paare: {
+    zeile: (typeof tab.rumpf)[number];
+    details: (typeof tab.rumpf)[number];
+    alle: Block[];
+    bloecke: Block[];
+    eignung: Block | undefined;
+  }[] = [];
+  for (let i = 0; i + 1 < tab.rumpf.length; i += 2) {
+    const alle = bloecke(tab.rumpf[i + 1].zellen[0]?.html ?? '');
     paare.push({
       zeile: tab.rumpf[i],
       details: tab.rumpf[i + 1],
-      bloecke: bloecke(tab.rumpf[i + 1].zellen[0]?.html ?? ''),
+      alle,
+      bloecke: alle.filter((b) => b.art !== 'eignung'),
+      eignung: alle.find((b) => b.art === 'eignung'),
     });
+  }
   return { ...tab, paare };
 }
 
@@ -844,18 +908,26 @@ describe('product files with measurements', () => {
     expect(dateien.filter((d) => /\.(?:xlsx|xlsm|xls|ods)$/i.test(d) || /Feuerstahl_Messungen/i.test(d))).toEqual([]);
   });
 
-  it('hold one manufacturer value: the material of the Sharpal 129N with its English text and source; none for the Exotac', () => {
+  it('hold two sets of manufacturer data, each with its source: the material of the Sharpal 129N with its English text, length and diameter of the Beast 8 rod; none for the Exotac', () => {
     expect(roh('striker-sharpal-129n.json').herstellerangaben).toEqual({
       material: 'Wolframkarbid',
       material_en: 'tungsten carbide',
       quelle_url: SHARPAL_QUELLE,
     });
     expect(new URL(SHARPAL_QUELLE)).toMatchObject({ protocol: 'https:', hostname: 'sharpal.com' });
+    // The rod of the Beast 8 set (operator's decision of 13 December 2026, docs/spec-daten.md): 8 inches by 0.5 inch
+    // as the manufacturer's page gives them, in mm, apart from the own measurements in `messungen`.
+    expect(roh('stab-forest-fundamentals-beast-8-zoll.json').herstellerangaben).toEqual({
+      laenge_mm: 203.2,
+      durchmesser_mm: 12.7,
+      quelle_url: BEAST_QUELLE,
+    });
+    expect(new URL(BEAST_QUELLE)).toMatchObject({ protocol: 'https:', hostname: 'forestfundamentals.com' });
     // Every other product with measurements: no manufacturer data at all.
     const mitAngaben = DATEIEN.filter((d) => roh(d).messungen)
       .filter((d) => Object.keys(roh(d).herstellerangaben as object).length > 0)
       .sort();
-    expect(mitAngaben).toEqual(['striker-sharpal-129n.json']);
+    expect(mitAngaben).toEqual(['stab-forest-fundamentals-beast-8-zoll.json', 'striker-sharpal-129n.json']);
     // The Exotac files say nothing of a material, not even in a note.
     for (const d of [
       'stab-exotac-polystriker-xl.json',
@@ -1096,7 +1168,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
         SETS[a].name[sprache].localeCompare(SETS[b].name[sprache], sprache === 'en' ? 'en-GB' : 'de'),
       ),
     );
-    for (const { zeile, details, bloecke: bl } of tab.paare) {
+    for (const { zeile, details, bloecke: bl, alle, eignung } of tab.paare) {
       const id = zeile.attr.id;
       expect(zeile.zellen.length, `${id}: cells`).toBe(HAUPT[sprache].kopf.length);
       expect([zeile.zellen[0].tag, zeile.zellen[0].attr.scope], `${id}: row header`).toEqual(['th', 'row']);
@@ -1123,24 +1195,30 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
         fall.alleMasse,
       );
       expect(aufklapp.match(/<script\b/), `${id}: script`).toBeNull();
-      // Three groups named by their titles: rod and striker with their names, then the cord.
+      // Four groups named by their titles: rod and striker with their names, then the cord, then the ratings of the set.
       expect(
-        bl.map((b) => b.titel),
+        alle.map((b) => b.titel),
         `${id}: block titles`,
       ).toEqual([
         `${BLOCKTITEL[sprache].stab}: ${SETS[id].stabName[sprache]}`,
         `${BLOCKTITEL[sprache].striker}: ${SETS[id].strikerName[sprache]}`,
         BLOCKTITEL[sprache].schnur,
+        BLOCKTITEL[sprache].eignung,
       ]);
-      for (const [k, b] of bl.entries()) {
-        const art = (['stab', 'striker', 'schnur'] as const)[k];
+      for (const [k, b] of alle.entries()) {
+        const art = (['stab', 'striker', 'schnur', 'eignung'] as const)[k];
         expect(b.attr, `${id}: ${art} group`).toEqual({
-          class: 'mess-block',
+          class: `mess-block mess-block-${art}`,
           role: 'group',
           'aria-labelledby': `${id}-${art}`,
         });
         expect(b.titelId, `${id}: ${art} title id`).toBe(`${id}-${art}`);
       }
+      // The block of the ratings: the two ratings of the set as its file has them.
+      expect(
+        eignung?.reihen.map((r) => [r.label, r.text]),
+        `${id}: suitability`,
+      ).toEqual(eignungSoll(sprache, roh(`${id}.json`)));
       // Every line of the three blocks is one of the columns of the old tables, in their order; no "Hinweis" line
       // (and no "kein Hinweis") where there is no note.
       expect(
@@ -2008,6 +2086,7 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
         ],
       },
     ],
+    eignung: { titel: BLOCKTITEL[sprache].eignung, zeilen: eignungSoll(sprache, set.data) },
     links: material ? [h.quelle_url] : [],
   };
 }
@@ -2029,6 +2108,10 @@ function istSatz(paar: ReturnType<typeof satzzeilen>['paare'][number]) {
       anzahl: [...zeileHtml.matchAll(/data-einheit\b/g)].length,
     },
     bloecke: paar.bloecke.map((b) => ({ titel: b.titel, zeilen: b.reihen.map((r) => [r.label, rein(r.html)]) })),
+    eignung: paar.eignung && {
+      titel: paar.eignung.titel,
+      zeilen: paar.eignung.reihen.map((r) => [r.label, rein(r.html)]),
+    },
     links: tags(paar.details.zellen[0]?.html ?? '', 'a').map((a) => a.href),
   };
 }
@@ -2110,6 +2193,58 @@ describe.each(SPRACHEN)('every value of every rod, striker and set in its place 
     expect(rein(zeile('set-silent-bushcraft-xxxl-sharpal-129n').bloecke[1].reihen.at(-1)!.html)).toBe(
       WOERTER[sprache].material(sprache === 'de' ? 'Wolframkarbid' : 'tungsten carbide'),
     );
+  });
+});
+
+describe.each(SPRACHEN)('the block "Eignung" / "Suitability" with changed ratings (%s)', (sprache) => {
+  it('shows each of ja, eingeschraenkt, nein and ungeprueft for both ratings as the file has it, whatever the rule would give', async () => {
+    const produkte = produkteAusDateien();
+    const setzen = (id: string, kinderfreundlich: Stufe, linkshaender: Stufe) => {
+      const p = produkte.find((x) => x.id === id);
+      expect(p?.data.messungen, `${id}: measured set`).toBeDefined();
+      Object.assign(p!.data, { kinderfreundlich, linkshaender });
+    };
+    // The Light My Fire Army has a short rod: its "ja" comes from the file, not from the rule.
+    setzen('set-light-my-fire-army', 'ja', 'ungeprueft');
+    setzen('set-ember-rock-xxl', 'eingeschraenkt', 'nein');
+    setzen('set-newaner-xxl', 'nein', 'eingeschraenkt');
+    setzen('set-forest-fundamentals-beast-8-zoll', 'ungeprueft', 'ja');
+    stand.produkte = produkte;
+    const tab = satzzeilen(messteil(await rendern(sprache)));
+    const eignung = (sid: string) =>
+      tab.paare.find((x) => x.zeile.attr.id === sid)!.eignung?.reihen.map((r) => [r.label, r.text]);
+    const e = EIGNUNG[sprache];
+    expect(eignung('set-light-my-fire-army')).toEqual([
+      [e.kinder, e.werte.kinder.ja],
+      [e.links, e.werte.links.ungeprueft],
+    ]);
+    expect(eignung('set-ember-rock-xxl')).toEqual([
+      [e.kinder, e.werte.kinder.eingeschraenkt],
+      [e.links, e.werte.links.nein],
+    ]);
+    expect(eignung('set-newaner-xxl')).toEqual([
+      [e.kinder, e.werte.kinder.nein],
+      [e.links, e.werte.links.eingeschraenkt],
+    ]);
+    expect(eignung('set-forest-fundamentals-beast-8-zoll')).toEqual([
+      [e.kinder, e.werte.kinder.ungeprueft],
+      [e.links, e.werte.links.ja],
+    ]);
+    // every other row as its file has it, every block of every row in its place
+    for (const paar of tab.paare)
+      expect(istSatz(paar), paar.zeile.attr.id).toEqual(sollSatz(produkte, paar.zeile.attr.id, sprache));
+    // no rating text outside the block of the ratings, and none in the row of the set
+    for (const paar of tab.paare) {
+      const ausserhalb = [paar.zeile, ...paar.bloecke]
+        .map((x) =>
+          'zellen' in x
+            ? x.zellen.map((z) => z.text).join(' ')
+            : x.titel + ' ' + x.reihen.map((r) => r.label + ' ' + r.text).join(' '),
+        )
+        .join(' ');
+      expect(ausserhalb, paar.zeile.attr.id).not.toContain(e.kinder);
+      expect(ausserhalb, paar.zeile.attr.id).not.toContain(e.werte.kinder.ja);
+    }
   });
 });
 
@@ -2259,7 +2394,7 @@ describe.each(SPRACHEN)('terms, hint box and notes of the table (%s)', (sprache)
     for (const x of tab.paare) {
       const html = x.details.zellen[0].html;
       expect([...html.matchAll(/<dt\b/g)].length, x.zeile.attr.id).toBe([...html.matchAll(/<dd\b/g)].length);
-      expect([...html.matchAll(/<dt\b/g)].length, x.zeile.attr.id).toBe(x.bloecke.flatMap((b) => b.reihen).length);
+      expect([...html.matchAll(/<dt\b/g)].length, x.zeile.attr.id).toBe(x.alle.flatMap((b) => b.reihen).length);
     }
   });
 });
@@ -2638,6 +2773,7 @@ describe.each(SPRACHEN)('old anchors, headers and headings of the comparison pag
           [4, 'mess-titel', `${BLOCKTITEL[sprache].stab}: ${s.stabName[sprache]}`],
           [4, 'mess-titel', `${BLOCKTITEL[sprache].striker}: ${s.strikerName[sprache]}`],
           [4, 'mess-titel', BLOCKTITEL[sprache].schnur],
+          [4, 'mess-titel', BLOCKTITEL[sprache].eignung],
         ];
       }),
       [4, 'aufklapp-titel', begriffe],

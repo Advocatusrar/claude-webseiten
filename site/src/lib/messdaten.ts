@@ -132,3 +132,127 @@ export function nachweis(produkte: readonly Produkt[]): Nachweis | undefined {
   const stand = tage.length > 0 ? new Date(Math.max(...tage.map((d) => d.getTime()))) : undefined;
   return { staebe: staebe.length, striker: striker.length, sets: sets.length, stand };
 }
+
+/** The five values of a set that its product page ranks (all taken from the measurement table of the comparison page). */
+export const PLATZ_MESSWERTE = ['nutzbar', 'gesamt', 'schnur', 'durchmesser', 'griff'] as const;
+export type PlatzMesswert = (typeof PLATZ_MESSWERTE)[number];
+
+/** One line of "Plätze je Messwert": the value of the set, its place among the sets that have this value, and who shares it. */
+export interface PlatzZeile {
+  messwert: PlatzMesswert;
+  wert: number;
+  einheit: 'cm' | 'mm';
+  /** Place by standard competition ranking ("1224"): 1 plus the number of sets with a larger value. */
+  platz: number;
+  /** Number of sets that have a value for this measurement (the "n" of "place x of n"). */
+  von: number;
+  /** Names of the other sets with exactly the same value (language of the rows), in the order of the rows. */
+  gleichauf: string[];
+}
+
+/** The value of a set for each ranked measurement; undefined where the file has none (for example no cord). */
+const PLATZ_WERT: Record<PlatzMesswert, { einheit: 'cm' | 'mm'; wert: (s: SetZeile) => number | undefined }> = {
+  nutzbar: { einheit: 'cm', wert: (s) => s.stab.m.nutzbare_stablaenge_cm },
+  gesamt: { einheit: 'cm', wert: (s) => s.stab.m.gesamtlaenge_cm },
+  schnur: { einheit: 'cm', wert: (s) => s.m.freie_laenge_cm },
+  durchmesser: { einheit: 'mm', wert: (s) => s.stab.m.durchmesser_mm },
+  griff: { einheit: 'cm', wert: (s) => s.striker.m.nutzbarer_griff_cm },
+};
+
+/** Places of all sets for one measurement: set id -> place and number of sets with a value (sets without a value are absent). */
+function platzJeSet(sets: readonly SetZeile[], messwert: PlatzMesswert): Map<string, { platz: number; von: number }> {
+  const wert = PLATZ_WERT[messwert].wert;
+  // "Same" is the value rounded to 0.01 (the data has at most two decimals), so no floating point residue splits a tie.
+  const hundertstel = (w: number) => Math.round(w * 100);
+  const mitWert = sets.flatMap((s) => {
+    const w = wert(s);
+    return w === undefined ? [] : [{ id: s.id, w: hundertstel(w) }];
+  });
+  return new Map(
+    mitWert.map(({ id, w }) => [id, { platz: mitWert.filter((x) => x.w > w).length + 1, von: mitWert.length }]),
+  );
+}
+
+/**
+ * The place of one set among all sets for each of five measured values (usable rod length, overall rod length, free cord
+ * length, rod diameter, usable striker handle), computed from the data, never entered by hand. The larger value takes
+ * the better place for all five. Standard competition ranking: sets with the same value share a place and the next place
+ * is skipped (1, 2, 2, 4). Only sets that have the value count (`von`), so the free cord length of 13 sets with 12 cords
+ * is "of 12". A measurement the set itself has no value for gives no line. Throws if `id` is not one of `sets`, so a
+ * wrong id stops the build.
+ */
+export function plaetzeJeMesswert(sets: readonly SetZeile[], id: string): PlatzZeile[] {
+  const dieses = sets.find((s) => s.id === id);
+  if (!dieses) throw new Error(`Set ${id} is not one of the measured sets`);
+  return PLATZ_MESSWERTE.flatMap((messwert) => {
+    const { einheit, wert } = PLATZ_WERT[messwert];
+    const eigener = wert(dieses);
+    const platz = platzJeSet(sets, messwert).get(id);
+    if (eigener === undefined || !platz) return [];
+    const gleichauf = sets
+      .filter((s) => s.id !== id && wert(s) !== undefined && Math.round(wert(s)! * 100) === Math.round(eigener * 100))
+      .map((s) => s.name);
+    return [{ messwert, wert: eigener, einheit, platz: platz.platz, von: platz.von, gleichauf }];
+  });
+}
+
+/** The mean of the places of one set and the place that mean takes among all sets. */
+export interface MittelPlatz {
+  /** Mean of the five places, a missing value counting as the last place (unrounded; show one decimal). */
+  mittel: number;
+  /** Number of values the mean is taken over (always five). */
+  werte: number;
+  /** Place by standard competition ranking of the means: the lower mean takes the better place, equal means share it. */
+  platz: number;
+  /** Number of sets that have a mean (every set). */
+  von: number;
+}
+
+/**
+ * The mean of the per-value places (`plaetzeJeMesswert`: five values, larger is better for all, all count equally) of a
+ * set, and the place of that mean among all sets (lower mean is better, equal means share the place: 1, 2, 2, 4).
+ * A value the set does not have counts as the last place, that is the number of sets in the comparison, and is part of
+ * the mean (operator decision of 13 December 2026); the table of the places per value shows no line for it. Computed from
+ * the data at build time, never entered by hand. It is a calculated value and no assessment: the operator's own rating of
+ * a set stands apart from it. Throws if `id` is not one of `sets`.
+ */
+export function mittlerePlatz(sets: readonly SetZeile[], id: string): MittelPlatz {
+  if (!sets.some((s) => s.id === id)) throw new Error(`Set ${id} is not one of the measured sets`);
+  const jeMesswert = PLATZ_MESSWERTE.map((m) => platzJeSet(sets, m));
+  // Means as a fraction of whole numbers (sum / count), compared by cross-multiplying: no floating point error splits a tie.
+  const brueche = sets.flatMap((s) => {
+    const plaetze = jeMesswert.map((j) => j.get(s.id)?.platz ?? sets.length);
+    return [{ id: s.id, summe: plaetze.reduce((a, b) => a + b, 0), n: plaetze.length }];
+  });
+  const eigener = brueche.find((b) => b.id === id)!;
+  const besser = brueche.filter((b) => b.summe * eigener.n < eigener.summe * b.n).length;
+  return { mittel: eigener.summe / eigener.n, werte: eigener.n, platz: besser + 1, von: brueche.length };
+}
+
+/**
+ * The measured sets grouped by their rating for children (`kinderfreundlich`), each group sorted by name in the language.
+ * Pages that speak about "the measured sets" name every group that is not empty and call only the sets of `ungeprueft`
+ * "not checked yet". `namen` holds the names a page shows instead of the product name (the name of a product page); the
+ * names of a group are sorted by the name that is shown.
+ */
+export function kinderEignungGemessenerSets(
+  produkte: readonly Produkt[],
+  sprache: Sprache,
+  namen: Readonly<Record<string, string>> = {},
+): Record<Produkt['data']['kinderfreundlich'], { id: string; name: string }[]> {
+  const gruppen: Record<Produkt['data']['kinderfreundlich'], { id: string; name: string }[]> = {
+    ja: [],
+    eingeschraenkt: [],
+    nein: [],
+    ungeprueft: [],
+  };
+  for (const p of produkte)
+    if (p.data.kategorie === 'set' && p.data.messungen)
+      gruppen[p.data.kinderfreundlich].push({
+        id: p.id,
+        name: namen[p.id] ?? (sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name),
+      });
+  const ort = sprache === 'en' ? 'en-GB' : 'de';
+  for (const liste of Object.values(gruppen)) liste.sort((a, b) => a.name.localeCompare(b.name, ort));
+  return gruppen;
+}

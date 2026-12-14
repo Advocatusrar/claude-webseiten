@@ -30,7 +30,10 @@ What it does:
 - Takes the notes from the "Hinweis" columns. Each note must be listed in NOTIZEN (German text as it goes into the
   data, English translation); an unknown note stops the import so that nobody publishes an untranslated or unchecked
   text. Retailer values and internal references are not carried over (see NOTIZEN); manufacturer data the operator
-  approved with a source is written to `herstellerangaben` (HERSTELLERANGABEN).
+  approved with a source is written to `herstellerangaben` (HERSTELLERANGABEN). The operator's ratings of a set for
+  children (`kinderfreundlich`) and for left-handers (`linkshaender`) are not in the file as such: they are derived
+  from its data by two rules of the operator (KINDER_MIN_GESAMTLAENGE_CM, LINKSHAENDER_MIN_KANTEN); a set that meets no
+  rule keeps the default "ungeprueft" (the operator did not rate it "nein").
 - Keeps the internal provenance of the file (program names, photo names) in `herkunft_intern` for traceability. The
   site never shows it.
 
@@ -104,14 +107,18 @@ SET_ZUORDNUNG = {
     "Silent Bushcraft XXXL + Sharpal 129N": ("Silent Bushcraft XXXL", "Sharpal 129N"),
 }
 
-# English names, only for names that contain German words of the file's own (docs/glossar.md). Product names as the
-# products are sold stay as they are, also "Ödland XXL 20 cm", "Lebe die Wildnis XXL" and "Beast 8 Zoll" (as in the
-# articles of the site).
+# English names (`name_en`), only for names that contain German words of the file's own (docs/glossar.md): "ab Werk",
+# "optimiert", "ohne Holzgriff", "Wildo-Striker" and the German unit "Zoll" (English: "inch"). Product names as the
+# products are sold stay as they are, also "Ödland XXL 20 cm" and "Lebe die Wildnis XXL".
 NAMEN_EN = {
     ("feuerstahl", "Newaner XXL (ohne Holzgriff)"): "Newaner XXL (without wooden handle)",
     ("set", "Ours Furtif XL + Wildo-Striker"): "Ours Furtif XL + Wildo striker",
     ("set", "Bushmen Hardy XL, ab Werk"): "Bushmen Hardy XL, as delivered",
     ("set", "Bushmen Hardy XL, optimiert"): "Bushmen Hardy XL, optimised",
+    # "Zoll" is German: the English pages say "inch" (glossary).
+    ("feuerstahl", "Forest Fundamentals Beast 8 Zoll"): "Forest Fundamentals Beast 8 (8 inch)",
+    ("striker", "Forest Fundamentals Beast 8 Zoll"): "Forest Fundamentals Beast 8 (8 inch)",
+    ("set", "Forest Fundamentals Beast 8 Zoll"): "Forest Fundamentals Beast 8 (8 inch)",
 }
 
 # Notes of the "Hinweis" columns: (category, name, note in the file) -> (German text for the data, English text).
@@ -242,7 +249,41 @@ HERSTELLERANGABEN = {
         "material_en": "tungsten carbide",
         "quelle_url": "https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool",
     },
+    # The rod of the set "Forest Fundamentals Beast 8 Zoll" (operator's approval of 13 December 2026): the variant
+    # "8" / 203.2mm (L) x 12.7mm (W)" of the manufacturer's product page, retrieved on 13 December 2026. The page calls
+    # the 12.7 mm "W" (width); the site shows it as the diameter of the round rod. The free-text claims of that page
+    # (strikes, cord, striker) are no product fields: they stand in the product text (src/content/produkttexte), which
+    # no import touches, together with the retrieval date (`hersteller.quelle.abgerufen`; the product has no field for a date).
+    ("feuerstahl", "Forest Fundamentals Beast 8 Zoll"): {
+        "laenge_mm": 203.2,
+        "durchmesser_mm": 12.7,
+        "quelle_url": "https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2",
+    },
 }
+
+# Suitability ratings of a set, derived from the data of the file by two rules the operator decided on 13 December 2026.
+# They are not in the Excel file as columns, and a rule that is not met gives no rating: the field stays at its default
+# "ungeprueft" (the operator did not rate any set "nein"). Children strike sparks only under supervision, as everywhere
+# on the site; the rating says nothing else.
+# - Children: a set whose rod is at least this long overall (`gesamtlaenge_cm`, "Stab gesamt") suits children from 5
+#   years: `kinderfreundlich: "ja"`.
+KINDER_MIN_GESAMTLAENGE_CM = 20
+# - Left-handers: a set whose striker has at least this many sharp edges (`scharfe_kanten`) suits left-handers:
+#   `linkshaender: "ja"`.
+LINKSHAENDER_MIN_KANTEN = 2
+
+
+def eignung_set(stab, striker):
+    """The ratings (field -> "ja") a set earns from the measurements of its rod and its striker."""
+    eignung = {}
+    gesamt = stab.get("gesamtlaenge_cm")
+    if gesamt is not None and gesamt >= KINDER_MIN_GESAMTLAENGE_CM:
+        eignung["kinderfreundlich"] = "ja"
+    kanten = striker.get("scharfe_kanten")
+    if kanten is not None and kanten >= LINKSHAENDER_MIN_KANTEN:
+        eignung["linkshaender"] = "ja"
+    return eignung
+
 
 # Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the
 # name, so compounds are refused too ("Personendaten", "Person_1", "Handkraft_kg"). "Alter" counts as a word of its own
@@ -367,13 +408,14 @@ def ohne_leere(d):
     return {k: v for k, v in d.items() if v is not None}
 
 
-def produkt(kategorie, name, messungen):
+def produkt(kategorie, name, messungen, eignung=None):
     p = {"name": name}
     en = NAMEN_EN.get((kategorie, name))
     if en:
         p["name_en"] = en
     p["kategorie"] = kategorie
     p["herstellerangaben"] = dict(HERSTELLERANGABEN.get((kategorie, name), {}))
+    p.update(eignung or {})
     p["messungen"] = ohne_leere(messungen)
     return p
 
@@ -567,7 +609,9 @@ def main():
     for name, m in striker_daten.items():
         dateien[f"striker-{slug(name)}.json"] = produkt("striker", name, m)
     for name, s in set_daten.items():
-        dateien[f"set-{slug(name)}.json"] = produkt("set", name, s["m"])
+        dateien[f"set-{slug(name)}.json"] = produkt(
+            "set", name, s["m"], eignung_set(stab_daten[s["rod"]], striker_daten[s["striker"]])
+        )
     if len(dateien) != len(stab_daten) + len(striker_daten) + len(set_daten):
         sys.exit("Import stopped: two products would get the same file name")
     # A reference must name a file this import writes.

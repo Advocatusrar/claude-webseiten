@@ -4,15 +4,19 @@ import {
   altersAnzeige,
   anteilAnnahmen,
   berechneLebensdauer,
+  beschreibeWert,
   findeAltersgruppe,
   lebensdauerAnzeige,
   lebensdauerParameter,
   lebensdauerStandard,
   quellenAus,
+  spanneText,
   WOCHEN_PRO_JAHR,
+  type Altersgruppe,
   type LebensdauerParameter,
   type RechnerDaten,
 } from '../../src/lib/rechner';
+import { altersAnzeigeEn, spanneTextEn } from '../../src/lib/rechner-en';
 
 const DATEN = daten as RechnerDaten;
 
@@ -143,16 +147,40 @@ describe('rechner.json', () => {
     }
   });
 
-  it('has min <= max in every range', () => {
+  it('has min <= max in every closed range; open ("ab") only the rod length of the operator rule', () => {
     for (const g of DATEN.stablaenge_nach_alter.altersgruppen) {
-      expect(g.laenge_mm.min).toBeLessThanOrEqual(g.laenge_mm.max);
-      expect(g.durchmesser_mm.min).toBeLessThanOrEqual(g.durchmesser_mm.max);
+      const gruppe = `${g.von} to ${g.bis}`;
+      if (g.laenge_mm.max === undefined) expect(g.laenge_status, `${gruppe}: open length`).toBe('regel');
+      else expect(g.laenge_mm.min, gruppe).toBeLessThanOrEqual(g.laenge_mm.max);
+      expect(g.durchmesser_mm.max, `${gruppe}: diameter range closed`).toBeDefined();
+      expect(g.durchmesser_mm.min, gruppe).toBeLessThanOrEqual(g.durchmesser_mm.max!);
     }
+  });
+
+  it('gives every group the operator rule as rod length: from 200 mm up to 15 years, from 75 mm from 16; status "regel"', () => {
+    // Operator's decisions of 13 December 2026: a rod of at least 20 cm overall length suits children from age 5; from
+    // age 16 at least 7.5 cm. No upper limit. The group's own status stays for the diameter (and the supervision label).
+    const gruppen = DATEN.stablaenge_nach_alter.altersgruppen;
+    expect(gruppen.map((g) => g.laenge_status)).toEqual(gruppen.map(() => 'regel'));
+    expect(gruppen.map((g) => [g.von, g.bis, g.laenge_mm])).toEqual(
+      gruppen.map((g) => [g.von, g.bis, { min: g.bis <= 15 ? 200 : 75 }]),
+    );
+    expect(Math.min(...gruppen.map((g) => g.von))).toBe(5);
+    expect(gruppen.filter((g) => g.laenge_mm.min === 75).map((g) => g.von)).toEqual([16]);
+    for (const g of gruppen)
+      expect(g.laenge_hinweis, `${g.von} to ${g.bis}`).toMatch(
+        g.bis <= 15 ? /mindestens 20 cm Gesamtlänge.*ab 5 Jahren/ : /mindestens 7,5 cm Gesamtlänge/,
+      );
+    // the status of the diameter stays the group's own: today an assumption everywhere
+    expect(gruppen.map((g) => g.status)).toEqual(gruppen.map(() => 'annahme'));
   });
 
   it('only uses known status values', () => {
     const alle = [...Object.values(DATEN.lebensdauer.parameter), ...DATEN.stablaenge_nach_alter.altersgruppen];
     for (const e of alle) expect(['annahme', 'quelle', 'gemessen']).toContain(e.status);
+    // "regel" only for the rod length of an age group, never as the status of a group or a parameter
+    for (const g of DATEN.stablaenge_nach_alter.altersgruppen)
+      if (g.laenge_status !== undefined) expect(['regel']).toContain(g.laenge_status);
   });
 
   it('produces a usable default result', () => {
@@ -184,6 +212,99 @@ describe('Altersrechner', () => {
     const anzeige = altersAnzeige(200, gruppen);
     expect(anzeige.gruppeIndex).toBe(-1);
     expect(anzeige.satz).toContain('noch kein Richtwert');
+  });
+
+  it('a group whose rod length is the rule: "ab 200 mm (meine Regel)", the diameter still an assumption, the badge names both', () => {
+    // A fixed group, not the data file.
+    const g: Altersgruppe = {
+      von: 5,
+      bis: 8,
+      laenge_mm: { min: 200 },
+      durchmesser_mm: { min: 10, max: 13 },
+      status: 'annahme',
+      laenge_status: 'regel',
+    };
+    const anzeige = altersAnzeige(6, [g]);
+    expect(anzeige.laenge).toBe('ab 200 mm');
+    expect(anzeige.durchmesser).toBe('10 bis 13 mm');
+    expect(anzeige.satz).toBe(
+      'Richtwert für 6 Jahre: Stablänge ab 200 mm (meine Regel). Vorläufiger Richtwert für den Durchmesser (Annahme, nicht belegt): 10 bis 13 mm.',
+    );
+    expect(anzeige.status).toBe('Länge: Meine Regel; Durchmesser: Annahme');
+    expect(anzeige.annahme).toBe(true);
+    // without the rule the same group is an assumption throughout
+    const ohne = altersAnzeige(6, [{ ...g, laenge_status: undefined, laenge_mm: { min: 80, max: 100 } }]);
+    expect(ohne.satz).toMatch(/^Vorläufiger Richtwert für 6 Jahre \(Annahme, nicht belegt\): Stablänge 80 bis 100 mm/);
+    expect(ohne.status).toBe('Annahme');
+  });
+
+  // The diameter of a rule group follows the group's own status: provisional only as an assumption, otherwise a plain
+  // guide value; without a status the badge says so for the diameter ("Ohne Angabe" / "not specified").
+  it.each([
+    ['annahme', true, 'Vorläufiger Richtwert für den Durchmesser (Annahme, nicht belegt)', 'Annahme'],
+    ['quelle', false, 'Richtwert für den Durchmesser', 'Quelle'],
+    ['gemessen', false, 'Richtwert für den Durchmesser', 'Eigene Messung'],
+    [undefined, false, 'Richtwert für den Durchmesser', 'Ohne Angabe'],
+  ] as const)(
+    'a rule group with diameter status %s: the diameter sentence follows that status (de)',
+    (status, annahme, satz, badge) => {
+      const g: Altersgruppe = {
+        von: 5,
+        bis: 8,
+        laenge_mm: { min: 200 },
+        durchmesser_mm: { min: 10, max: 13 },
+        status,
+        laenge_status: 'regel',
+      };
+      const anzeige = altersAnzeige(6, [g]);
+      expect(anzeige.satz).toBe(`Richtwert für 6 Jahre: Stablänge ab 200 mm (meine Regel). ${satz}: 10 bis 13 mm.`);
+      expect(anzeige.status).toBe(`Länge: Meine Regel; Durchmesser: ${badge}`);
+      expect(anzeige.annahme).toBe(annahme);
+      if (!annahme) expect(anzeige.satz).not.toMatch(/Annahme|Vorläufig|nicht belegt/);
+    },
+  );
+
+  it.each([
+    ['annahme', true, 'Provisional guide value for the diameter (unverified assumption)', 'assumption'],
+    ['quelle', false, 'Guide value for the diameter', 'source'],
+    ['gemessen', false, 'Guide value for the diameter', 'my own measurement'],
+    [undefined, false, 'Guide value for the diameter', 'not specified'],
+  ] as const)(
+    'a rule group with diameter status %s: the diameter sentence follows that status (en)',
+    (status, annahme, satz, badge) => {
+      const g: Altersgruppe = {
+        von: 5,
+        bis: 8,
+        laenge_mm: { min: 200 },
+        durchmesser_mm: { min: 10, max: 13 },
+        status,
+        laenge_status: 'regel',
+      };
+      const anzeige = altersAnzeigeEn(6, [g]);
+      expect(anzeige.satz).toBe(`Guide value for 6 years: rod length at least 200 mm (my rule). ${satz}: 10 to 13 mm.`);
+      expect(anzeige.status).toBe(`Length: my rule; diameter: ${badge}`);
+      expect(anzeige.annahme).toBe(annahme);
+      if (!annahme) expect(anzeige.satz).not.toMatch(/assumption|provisional|unverified/i);
+      // without the rule, a group without status is "Not specified" as a whole
+      if (status === undefined)
+        expect(altersAnzeigeEn(6, [{ ...g, laenge_status: undefined, laenge_mm: { min: 80, max: 100 } }]).status).toBe(
+          'Not specified',
+        );
+    },
+  );
+});
+
+describe('ranges as text', () => {
+  it('an open range (no max) reads "ab …" / "at least …"; closed and single values as before', () => {
+    expect(spanneText({ min: 200 })).toBe('ab 200 mm');
+    expect(spanneText({ min: 10, max: 13 })).toBe('10 bis 13 mm');
+    expect(spanneText({ min: 12, max: 12 })).toBe('12 mm');
+    expect(spanneText(undefined)).toBe('keine Angabe');
+    expect(spanneTextEn({ min: 200 })).toBe('at least 200 mm');
+    expect(spanneTextEn({ min: 10, max: 13 })).toBe('10 to 13 mm');
+    expect(spanneTextEn({ min: 12, max: 12 })).toBe('12 mm');
+    expect(beschreibeWert({ min: 200, einheit: 'mm' })).toBe('ab 200 mm');
+    expect(beschreibeWert({ min: 10, max: 13, einheit: 'mm' })).toBe('10 bis 13 mm');
   });
 });
 

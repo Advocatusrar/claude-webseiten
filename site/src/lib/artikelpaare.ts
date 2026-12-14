@@ -10,12 +10,15 @@
 //   draft stops the build, and so do two English articles for one original; the translation must not
 //   go online before the original (nor next to a second translation of it).
 // - A German article without an English counterpart has no pair: no switcher, no hreflang.
+// - Product pages of sets (src/lib/produktseiten.ts) are pairs as well: a German product text and the English one that
+//   names it as `original`.
 // - The English page of a target group exists for every target group with at least one published
 //   English article (src/pages/en/blog/audience/[audience].astro), under its English id from
 //   ZIELGRUPPEN_EN. The German page exists for every target group (it is noindex while empty, which
 //   the pages handle with gegenstueckNoindex).
 import { alleArtikel, alleArtikelEn, fuerZielgruppe, type Artikel, type ArtikelEn } from './blog';
 import { ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS } from './labels';
+import { produktseitenPfade } from './produktseiten';
 import type { WeitereSeiten } from './sprache';
 import { pfade, pfadeEn } from './url';
 
@@ -72,7 +75,11 @@ export function weitereSeitenAus(paare: readonly Artikelpaar[]): WeitereSeiten {
   };
 }
 
-/** The pairs of article and target group pages for `seitenpaar()`, `gegenstuecke()` and `fehltInSprache()`. */
+/**
+ * The pairs of article, target group and product pages (src/lib/produktseiten.ts) for `seitenpaar()`, `gegenstuecke()` and
+ * `fehltInSprache()`. A product page that is noindex still has its pair; Base.astro leaves out switcher and hreflang then.
+ */
 export async function weitereSeiten(): Promise<WeitereSeiten> {
-  return weitereSeitenAus(await artikelpaare());
+  const artikel = weitereSeitenAus(await artikelpaare());
+  return { paare: [...artikel.paare, ...(await produktseitenPfade())] };
 }

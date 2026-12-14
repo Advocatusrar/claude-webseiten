@@ -6,7 +6,8 @@ import { SITE } from '../site';
 import { alleArtikel, fuerZielgruppe, hatMarkdownFassung } from '../lib/blog';
 import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../lib/labels';
-import { absoluteUrl, pfade } from '../lib/url';
+import { absoluteUrl, pfade, pfadeEn } from '../lib/url';
+import { produkttexte } from '../lib/produktseiten';
 import { datumIso } from '../lib/format';
 import { artikelart } from '../lib/artikelart';
 import { UI } from '../lib/ui';
@@ -92,6 +93,21 @@ export const GET: APIRoute = async () => {
     z.push(`- [${a.data.title}](${html}): ${beschreibung} Stand: ${stand}.${md}`);
   }
   z.push('');
+
+  // Product pages of single sets (only released ones: no noindex), each with its English counterpart.
+  const { de: texteDe, en: texteEn } = await produkttexte();
+  const produktseiten = texteDe.filter((t) => !t.data.noindex);
+  if (produktseiten.length > 0) {
+    z.push('## Produktseiten', '');
+    for (const t of produktseiten) {
+      const en = texteEn.find((e) => e.data.original === t.id && !e.data.noindex);
+      const beschreibung = t.data.description.trim().replace(/([^.!?])$/, '$1.');
+      z.push(
+        `- [${t.data.name}](${absoluteUrl(pfade.produkt(t.id))}): ${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: ${datumIso(t.data.stand)}.${en ? ` [English version](${absoluteUrl(pfadeEn.produkt(en.id))})` : ''}`,
+      );
+    }
+    z.push('');
+  }
 
   // Only target groups with published articles (empty pages are noindex).
   const gruppen = ZIELGRUPPEN_IDS.filter((id) => fuerZielgruppe(artikel, id).length > 0);

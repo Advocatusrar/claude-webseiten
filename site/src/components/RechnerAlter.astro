@@ -8,6 +8,7 @@ import {
   altersgruppeText,
   anteilAnnahmen,
   beschreibeWert,
+  laengeIstRegel,
   spanneText,
   type RechnerDaten,
 } from '../lib/rechner';
@@ -27,6 +28,11 @@ const r = d.stablaenge_nach_alter.regler.alter;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
 const anzeige = altersAnzeige(r.default, gruppen);
 const annahmen = anteilAnnahmen(gruppen);
+// Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from age 5).
+const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
+const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
+// The rule covers every age group (then it names both lengths), or only the younger ones (then it names the age).
+const regelAlle = regelGruppen.length === gruppen.length;
 const mitBegruendung = gruppen.some((g) => beschreibeWert(g.begruendung) !== '');
 const mitHandmassen = gruppen.some((g) => beschreibeWert(g.handmasse) !== '');
 
@@ -46,10 +52,21 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
   <section class="rechner" data-rechner="alter" aria-labelledby="rechner-alter">
     <h2 id="rechner-alter">Stablänge nach Alter: Welche Größe passt?</h2>
     <p>
-      Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter eine Spanne für Länge und
-      Durchmesser und einen Hinweis zur Aufsicht.
+      Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter die Länge, eine Spanne für
+      den Durchmesser und einen Hinweis zur Aufsicht.
     </p>
-    {annahmen === 'alle' && (
+    {annahmen === 'alle' && regelGruppen.length > 0 && (
+      <p class="box box-hinweis" role="note">
+        <strong>Vorläufige Werte:</strong>{' '}
+        {regelAlle
+          ? 'Die Stablänge folgt meiner Regel: Ein Stab mit mindestens 20 cm Gesamtlänge ist für Kinder ab 5 Jahren geeignet, ab 16 Jahren genügen mindestens 7,5 cm.'
+          : `Die Stablänge bis ${regelBis} Jahre folgt meiner Regel: Ein Stab mit mindestens 20 cm Gesamtlänge ist für Kinder ab 5 Jahren geeignet.`}{' '}
+        Alle anderen Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter). Sie sind weder durch Quellen
+        belegt noch durch eigene Erfahrungswerte geprüft und keine Empfehlung. Ich ersetze sie durch eigene
+        Erfahrungswerte.
+      </p>
+    )}
+    {annahmen === 'alle' && regelGruppen.length === 0 && (
       <p class="box box-hinweis" role="note">
         <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter). Sie
         sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und keine Empfehlung. Ich ersetze sie
@@ -156,8 +173,10 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
         </div>
         <p class="sr-only" role="status" data-ansage></p>
         <p class="klein">
-          Die Spannen sind vorläufige Richtwerte. Probier den Stab am besten vorher in der Hand aus, bei Kindern
-          gemeinsam mit ihnen.
+          {regelGruppen.length > 0
+            ? 'Die Länge folgt meiner Regel, die Spannen für den Durchmesser sind vorläufige Richtwerte. '
+            : 'Die Spannen sind vorläufige Richtwerte. '}
+          Probier den Stab am besten vorher in der Hand aus, bei Kindern gemeinsam mit ihnen.
         </p>
       </div>
     </div>
@@ -213,7 +232,18 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
                     {mitBegruendung && <td data-label="Begründung">{beschreibeWert(g.begruendung)}</td>}
                     {mitHandmassen && <td data-label="Handmaße">{beschreibeWert(g.handmasse)}</td>}
                     <td data-label="Herkunft">
-                      <StatusMarke eintrag={{ ...g, begruendung: null }} />
+                      {laengeIstRegel(g) ? (
+                        <>
+                          <div>
+                            Länge: <StatusMarke eintrag={{ status: g.laenge_status, hinweis: g.laenge_hinweis }} />
+                          </div>
+                          <div>
+                            Durchmesser: <StatusMarke eintrag={{ ...g, begruendung: null }} />
+                          </div>
+                        </>
+                      ) : (
+                        <StatusMarke eintrag={{ ...g, begruendung: null }} />
+                      )}
                     </td>
                   </tr>
                 );

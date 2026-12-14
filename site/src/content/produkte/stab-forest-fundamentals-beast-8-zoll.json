@@ -1,7 +1,12 @@
 {
   "name": "Forest Fundamentals Beast 8 Zoll",
+  "name_en": "Forest Fundamentals Beast 8 (8 inch)",
   "kategorie": "feuerstahl",
-  "herstellerangaben": {},
+  "herstellerangaben": {
+    "laenge_mm": 203.2,
+    "durchmesser_mm": 12.7,
+    "quelle_url": "https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2"
+  },
   "messungen": {
     "tester": "Funken & Stahl",
     "stand": {
