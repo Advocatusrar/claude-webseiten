@@ -2,7 +2,9 @@
 // of every combination is already on the page, computed at build time (src/lib/setfinder.ts), as a <template> per
 // combination; this script calculates nothing, it copies the template of the chosen combination into the result region
 // (aria-live="polite", so a screen reader announces the change). The copy is made with the DOM (no innerHTML: Trusted
-// Types), nothing is stored in the browser and nothing is sent anywhere.
+// Types), nothing is stored in the browser and nothing is sent anywhere. The result is also set again on `pageshow`: when
+// the visitor comes back with "back", the browser restores the dropdown values after the script has run (form
+// restoration) or restores the whole page from its cache (bfcache), and the result must follow the dropdowns.
 
 /** Key of the combination of the three dropdowns, as `data-kombi` of the templates: "ab16|rechts|anfaenger". */
 export function kombination(wurzel: ParentNode): string {
@@ -34,5 +36,6 @@ export function setfinderVerbinden(wurzel: Document | HTMLElement): void {
     for (const s of finder.querySelectorAll<HTMLSelectElement>('select[data-feld]'))
       s.addEventListener('change', anzeigen);
     anzeigen();
+    finder.ownerDocument.defaultView?.addEventListener('pageshow', anzeigen);
   }
 }
