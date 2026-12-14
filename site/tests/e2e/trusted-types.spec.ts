@@ -2,10 +2,11 @@
 // (site/docker/nginx.conf), so the browser blocks every plain string handed to a DOM sink (innerHTML,
 // insertAdjacentHTML, document.write, the src of a script, eval ...) and the script that does it breaks. The pages
 // with scripts must run and work under that policy: the German start page (mark in <head>, menu button, hero), the
-// calculators on /rechner/ and the English calculators with the menu. astro preview sends no headers, so each test
+// calculators on /rechner/, the English calculators with the menu and the German set finder (its script copies the
+// result of the chosen combination from a <template>). astro preview sends no headers, so each test
 // puts the policy of docker/nginx.conf on the response of its page (against the image it replaces the same value),
 // records every securitypolicyviolation and uncaught error while the scripts load and while the menu button and the
-// calculator fields are used, and last proves the policy is in force: an innerHTML assignment of a string throws, and
+// calculator fields and the dropdowns of the set finder are used, and last proves the policy is in force: an innerHTML assignment of a string throws, and
 // its violation arriving also means every earlier one has (they are queued in order). That the image sends this
 // policy: server.spec.ts. The scripts do not depend on the viewport or the colour scheme, so one project, mobil-hell,
 // where the menu button shows (below 48rem).
@@ -67,6 +68,19 @@ const SEITEN: { pfad: string; name: string; bedienen: (page: Page) => Promise<vo
       await lebensdauer(page);
       await menue(page);
       await lebensdauerFertig(page);
+    },
+  },
+  {
+    pfad: 'set-finder/',
+    name: 'German set finder',
+    bedienen: async (page) => {
+      // Two dropdowns changed: the script copies the template of each combination into the result region.
+      const region = page.locator('[data-setfinder] [data-ergebnis]');
+      await page.locator('#sf-zweck').selectOption('camping');
+      await expect(region).toHaveAttribute('data-aktuell', 'ab16|rechts|camping');
+      await page.locator('#sf-alter').selectOption('kind');
+      await expect(region).toHaveAttribute('data-aktuell', 'kind|rechts|camping');
+      await expect(region).toContainText('Kein gemessenes Set erfüllt diese Kriterien.');
     },
   },
 ];
