@@ -1,6 +1,8 @@
 // Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
-// navigation in their order (Start / Home, comparison, calculators, blog, about me, contact), which
-// of them is marked current (the calculators on their own page, /rechner/ and /en/calculators/), the menu button for small screens with the navigation it controls, the language switcher behind the navigation, the script in
+// navigation in their order (Start / Home, comparison, set finder, calculators, blog, about me, contact; the set finder
+// right after the comparison since 14 December 2026), which of them is marked current (the calculators on their own
+// page, /rechner/ and /en/calculators/, the set finder on /set-finder/ and /en/set-finder/), the menu button for small
+// screens with the navigation it controls, the language switcher behind the navigation, the script in
 // <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me
 // before the legal pages, and no link to llms.txt (removed 7 December 2026).
 // How the menu behaves in the browser is checked in tests/e2e/kopf-menue.spec.ts.
@@ -29,6 +31,7 @@ const NAVIGATION: Record<Sprache, [string, string][]> = {
   de: [
     ['Start', ''],
     ['Vergleichstest', 'vergleichstest/'],
+    ['Set-Finder', 'set-finder/'],
     ['Rechner', 'rechner/'],
     ['Blog', 'blog/'],
     ['Über mich', 'ueber-mich/'],
@@ -37,6 +40,7 @@ const NAVIGATION: Record<Sprache, [string, string][]> = {
   en: [
     ['Home', 'en/'],
     ['Comparison', 'en/comparison/'],
+    ['Set finder', 'en/set-finder/'],
     ['Calculators', 'en/calculators/'],
     ['Blog', 'en/blog/'],
     ['About me', 'en/about/'],
@@ -90,6 +94,7 @@ describe('main navigation', () => {
     // [path, language, entry marked current, its value]
     ['', 'de', 'Start', 'page'],
     ['vergleichstest/', 'de', 'Vergleichstest', 'page'],
+    ['set-finder/', 'de', 'Set-Finder', 'page'],
     ['rechner/', 'de', 'Rechner', 'page'],
     ['blog/', 'de', 'Blog', 'page'],
     ['blog/feuerstahl-mit-kindern/', 'de', 'Blog', 'true'],
@@ -98,6 +103,7 @@ describe('main navigation', () => {
     ['impressum/', 'de', undefined, undefined],
     ['en/', 'en', 'Home', 'page'],
     ['en/comparison/', 'en', 'Comparison', 'page'],
+    ['en/set-finder/', 'en', 'Set finder', 'page'],
     ['en/calculators/', 'en', 'Calculators', 'page'],
     ['en/blog/', 'en', 'Blog', 'page'],
     ['en/blog/how-to-use-a-ferro-rod/', 'en', 'Blog', 'true'],

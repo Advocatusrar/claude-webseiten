@@ -6,8 +6,9 @@
 // the next line after a visible hyphen, a hyphen in the text or one the browser draws at the break (soft hyphen,
 // hyphens: auto). So a word split after such a hyphen passes; the requirement was that no word is split without one,
 // not that no word is ever split. A page lists the entries of the header whose page exists in its language (SEITEN in
-// src/lib/sprache.ts, read in seitentabelle.ts, as SiteHeader.astro does): German pages all six, English pages those
-// translated (with the English blog also six: "Home", "Comparison", "Calculators", "Blog", "About me", "Contact");
+// src/lib/sprache.ts, read in seitentabelle.ts, as SiteHeader.astro does): German pages all seven, English pages those
+// translated (with the English blog also seven: "Home", "Comparison", "Set finder", "Calculators", "Blog", "About me",
+// "Contact"; the set finder since 14 December 2026);
 // the pages include an entry marked aria-current="page" (filled, with a ring) and one marked aria-current="true" (an
 // article inside the blog). Two ways to get larger type, see schriftgroesse.ts;
 // pages and widths are in NAVIGATION there. Below 48rem the navigation is folded behind the menu button
@@ -31,6 +32,7 @@ import { reihen, umbrueche } from './umbruch';
 const NAV: readonly { seite: SeitenName; text: Record<Sprache, string> }[] = [
   { seite: 'start', text: { de: 'Start', en: 'Home' } },
   { seite: 'vergleichstest', text: { de: 'Vergleichstest', en: 'Comparison' } },
+  { seite: 'setFinder', text: { de: 'Set-Finder', en: 'Set finder' } },
   { seite: 'rechner', text: { de: 'Rechner', en: 'Calculators' } },
   { seite: 'blog', text: { de: 'Blog', en: 'Blog' } },
   { seite: 'ueberMich', text: { de: 'Über mich', en: 'About me' } },
@@ -170,31 +172,37 @@ const STANDARD = SCHRIFTEN[0];
 
 test.describe('main navigation at the default font size', () => {
   for (const breite of NAVIGATION.raster.breiten) {
-    test(`German pages: an even grid of three rows of two at ${breite} px width`, SCHMAL_GROSS, async ({ page }) => {
-      for (const pfad of NAVIGATION.raster.de) {
-        await laden(page, STANDARD, { pfad, breite });
-        const lage = await vermessen(page);
-        expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
-        expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([
-          ['Start', 'Vergleichstest'],
-          ['Rechner', 'Blog'],
-          ['Über mich', 'Kontakt'],
-        ]);
-        const breiten = lage.eintraege.map((e) => e.breite);
-        expect(Math.max(...breiten) - Math.min(...breiten), `/${pfad}: widths ${breiten.join(', ')} px`).toBeLessThan(
-          1,
-        );
-        pruefePaare(
-          lage,
-          [
-            [0, 1],
-            [2, 3],
-            [4, 5],
-          ],
-          `/${pfad}`,
-        );
-      }
-    });
+    test(
+      `German pages: three rows of two of equal width that fill them, and the last entry across the whole row, at ${breite} px width`,
+      SCHMAL_GROSS,
+      async ({ page }) => {
+        for (const pfad of NAVIGATION.raster.de) {
+          await laden(page, STANDARD, { pfad, breite });
+          const lage = await vermessen(page);
+          expect(lage.wurzel, 'root font size').toBe(NORMALE_WURZEL);
+          expect(reihen(lage.eintraege), `/${pfad}: rows`).toEqual([
+            ['Start', 'Vergleichstest'],
+            ['Set-Finder', 'Rechner'],
+            ['Blog', 'Über mich'],
+            ['Kontakt'],
+          ]);
+          const breiten = lage.eintraege.slice(0, -1).map((e) => e.breite);
+          expect(Math.max(...breiten) - Math.min(...breiten), `/${pfad}: widths ${breiten.join(', ')} px`).toBeLessThan(
+            1,
+          );
+          pruefePaare(
+            lage,
+            [
+              [0, 1],
+              [2, 3],
+              [4, 5],
+            ],
+            `/${pfad}`,
+          );
+          expect(lage.eintraege.at(-1)!.breite, `/${pfad}: final entry width`).toBeCloseTo(lage.listenBreite, 0);
+        }
+      },
+    );
 
     test(
       `English pages: two entries per row that fill it, and an odd last entry across the whole row, at ${breite} px width`,

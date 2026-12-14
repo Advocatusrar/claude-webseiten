@@ -19,8 +19,8 @@ const KNOPF = '.site-header button.menue-knopf';
 const NAV = '.site-header nav#hauptmenue';
 const WAHL = '.site-header nav.sprachwahl';
 
-/** Entries of the German navigation, written out (not read from src/lib/ui.ts). */
-const EINTRAEGE = ['Start', 'Vergleichstest', 'Rechner', 'Blog', 'Über mich', 'Kontakt'];
+/** Entries of the German navigation, written out (not read from src/lib/ui.ts); the set finder since 14 December 2026. */
+const EINTRAEGE = ['Start', 'Vergleichstest', 'Set-Finder', 'Rechner', 'Blog', 'Über mich', 'Kontakt'];
 
 /** Header boxes and states, measured in one go. */
 function kopfLage(page: Page) {
