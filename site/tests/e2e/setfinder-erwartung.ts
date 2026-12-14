@@ -18,12 +18,15 @@
 //   "separater-griff" or "buchenholzgriff") wins; (b) the better overall rank by measurements; (c) the name,
 //   alphabetically in the language.
 // - Filters: children (5 to 15) only sets rated kinderfreundlich "ja" (rod at least 20 cm overall); left-handers only
-//   linkshaender "ja" (striker with at least two sharp edges); the gas stove only sets the operator assessed as hard
-//   (harter_feuerstahl "ja": the Wildo Fire-Flash Pro Large and the Light My Fire Army). "Bushmen Hardy XL, ab Werk" is
+//   linkshaender "ja" (striker with at least two sharp edges); the gas stove only the sets the operator assessed as hard
+//   (14 December 2026: the Wildo Fire-Flash Pro Large and the Light My Fire Army, by name here, not read from the files,
+//   whose harter_feuerstahl tests/unit/setfinder.test.ts checks against this list). "Bushmen Hardy XL, ab Werk" is
 //   never offered.
 // - Shown: the best set and up to two alternatives. Advantages: the values of the purpose on place 1 to 3, best place
 //   first, at most three for the best set and two per alternative; a set with none of them on place 1 to 3 shows its
-//   best place. The set without cord whose striker is a stand-in always carries its note.
+//   best place. A set without cord (cord measurement "keine-schnur") carries the note "no cord", a set whose striker is
+//   not part of the delivery (operator's decision of 11 December 2026, by name here: the Silent Bushcraft XXXL with the
+//   stand-in Sharpal 129N) "striker not included"; the Silent Bushcraft set has both.
 // - Link: the product page where the operator has released it in the language (noindex: false), otherwise the row of
 //   the set in the comparison table.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -55,6 +58,11 @@ export const EIGENER_GRIFF = ['separater-griff', 'buchenholzgriff'];
 /** The sets the operator assessed as hard (14 December 2026), by name, and the set never offered. */
 export const HARTE_SETS = ['Wildo Fire-Flash Pro Large', 'Light My Fire Army'];
 export const NICHT_ANGEBOTEN = 'Bushmen Hardy XL, ab Werk';
+/** The sets whose striker is only a stand-in, not part of the delivery (operator's decision of 11 December 2026). */
+export const OHNE_STRIKER_SETS = ['Silent Bushcraft XXXL + Sharpal 129N'];
+/** The limits of the two rules of the operator (decision of 13 December 2026): children, left-handers. */
+export const KINDER_MIN_CM = 20;
+export const LINKSHAENDER_MIN_KANTEN = 2;
 
 /** The choices as the page names them (approved outline, "Dropdowns", and clarification 9), German and English. */
 export const AUSWAHL_TEXTE: Record<
@@ -122,8 +130,10 @@ export interface RohSet {
   /** Overall rod length and sharp edges of the striker, the measurements behind the two ratings. */
   gesamtlaengeCm: number | undefined;
   scharfeKanten: number | undefined;
-  /** No cord, and the striker is a stand-in (clarification 4). */
+  /** No cord (cord measurement "keine-schnur"). */
   ohneSchnur: boolean;
+  /** The striker is not part of the delivery (by name, OHNE_STRIKER_SETS). */
+  ohneStriker: boolean;
 }
 
 type Json = Record<string, unknown>;
@@ -142,7 +152,6 @@ export function rohSets(ordner: URL = ORDNER): RohSet[] {
       const m = p.messungen as Json;
       const stab = lies(String(m.stab)).messungen as Json;
       const striker = lies(String(m.striker)).messungen as Json;
-      const notizen = `${m.notiz ?? ''} ${striker.notiz ?? ''}`;
       return {
         id,
         name: { de: String(p.name), en: String(p.name_en ?? p.name) },
@@ -161,7 +170,8 @@ export function rohSets(ordner: URL = ORDNER): RohSet[] {
         harterFeuerstahl: String(p.harter_feuerstahl ?? 'ungeprueft'),
         gesamtlaengeCm: zahl(stab.gesamtlaenge_cm),
         scharfeKanten: zahl(striker.scharfe_kanten),
-        ohneSchnur: m.schnurmessung === 'keine-schnur' && /Ersatz-Striker/.test(notizen),
+        ohneSchnur: m.schnurmessung === 'keine-schnur',
+        ohneStriker: OHNE_STRIKER_SETS.includes(String(p.name)),
       };
     });
 }
@@ -194,6 +204,7 @@ export interface ErwarteterTreffer {
   /** The places the advantages shown have, in order. */
   vorteilPlaetze: number[];
   ohneSchnur: boolean;
+  ohneStriker: boolean;
 }
 
 export interface Erwartung extends Kombination {
@@ -224,7 +235,7 @@ export function erwartung(sets: readonly RohSet[], k: Kombination, sprache: Spra
       s.name.de !== NICHT_ANGEBOTEN &&
       (k.alter !== 'kind' || s.kinderfreundlich === 'ja') &&
       (k.hand !== 'links' || s.linkshaender === 'ja') &&
-      (k.zweck !== 'camping' || s.harterFeuerstahl === 'ja'),
+      (k.zweck !== 'camping' || HARTE_SETS.includes(s.name.de)),
   );
   const geordnet = [...geeignet].sort(
     (a, b) =>
@@ -250,6 +261,7 @@ export function erwartung(sets: readonly RohSet[], k: Kombination, sprache: Spra
       anzahlVorteile,
       vorteilPlaetze: kandidaten.slice(0, anzahlVorteile).map((v) => v.platz),
       ohneSchnur: s.ohneSchnur,
+      ohneStriker: s.ohneStriker,
     };
   });
   return { ...k, anzahl: geordnet.length, reihenfolge: geordnet.map((s) => s.id), treffer };

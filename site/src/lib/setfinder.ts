@@ -20,7 +20,8 @@
 //   alphabetically in the language of the page.
 // - "Bushmen Hardy XL, ab Werk" is not offered (only "optimiert"), but it counts for the places.
 // - The set without cord ("keine-schnur", the Silent Bushcraft XXXL with the stand-in striker) stays in and always
-//   carries the note "no cord, striker not included" (`ohneSchnur`).
+//   carries the note "no cord, striker not included": "no cord" follows from its cord measurement (`ohneSchnur`), "striker
+//   not included" from `striker_nicht_im_lieferumfang` in its data (`ohneStriker`), nothing is read from the note text.
 import type { CollectionEntry } from 'astro:content';
 import { messdaten, mittlerePlatz, PLATZ_WERT, platzeFuerWert, type PlatzMesswert, type SetZeile } from './messdaten';
 import type { Sprache } from './sprache';
@@ -94,23 +95,33 @@ export const AUSGENOMMEN: readonly string[] = ['set-bushmen-hardy-xl-ab-werk'];
 
 /**
  * Stops the build if the product files do not match the rules in src/data/set-regeln.json. The import writes
- * `harter_feuerstahl: ja` only for the sets of that list and only prints a note if a name is not in its Excel file; a
- * renamed set would silently leave the purpose "camping gas stove" with fewer results (or none). So here exactly the
- * listed sets must be rated hard, and they must exist.
+ * `harter_feuerstahl: ja` and `striker_nicht_im_lieferumfang: true` only for the sets of those lists and only prints a
+ * note if a name is not in its Excel file; a renamed set would silently leave the purpose "camping gas stove" with
+ * fewer results (or none), or lose its note. So here exactly the listed sets must carry the fields.
  */
 export function pruefeRegeldaten(produkte: readonly CollectionEntry<'produkte'>[]): void {
   const sets = produkte.filter((p) => p.data.kategorie === 'set');
-  const hart = sets.filter((p) => p.data.harter_feuerstahl === 'ja').map((p) => p.data.name);
-  const soll = [...regeln.harte_feuerstaehle];
-  const fehlt = soll.filter((n) => !hart.includes(n));
-  const zuviel = hart.filter((n) => !soll.includes(n));
-  if (fehlt.length > 0 || zuviel.length > 0)
-    throw new Error(
-      `Set finder: the sets rated hard (harter_feuerstahl: ja) are not those of src/data/set-regeln.json` +
-        (fehlt.length > 0 ? `; missing in the product files: ${fehlt.join(', ')}` : '') +
-        (zuviel.length > 0 ? `; not in the list: ${zuviel.join(', ')}` : '') +
-        `. Run tools/messdaten-import.py again or fix the list.`,
-    );
+  const pruefen = (feld: string, soll: readonly string[], ist: readonly string[]) => {
+    const fehlt = soll.filter((n) => !ist.includes(n));
+    const zuviel = ist.filter((n) => !soll.includes(n));
+    if (fehlt.length > 0 || zuviel.length > 0)
+      throw new Error(
+        `Set finder: the sets with ${feld} are not those of src/data/set-regeln.json` +
+          (fehlt.length > 0 ? `; missing in the product files: ${fehlt.join(', ')}` : '') +
+          (zuviel.length > 0 ? `; not in the list: ${zuviel.join(', ')}` : '') +
+          `. Run tools/messdaten-import.py again or fix the list.`,
+      );
+  };
+  pruefen(
+    'harter_feuerstahl: ja',
+    regeln.harte_feuerstaehle,
+    sets.filter((p) => p.data.harter_feuerstahl === 'ja').map((p) => p.data.name),
+  );
+  pruefen(
+    'striker_nicht_im_lieferumfang: true',
+    regeln.sets_ohne_striker_im_lieferumfang,
+    sets.filter((p) => p.data.messungen?.striker_nicht_im_lieferumfang === true).map((p) => p.data.name),
+  );
 }
 
 /** An advantage of a set: a value with its place among all measured sets. */
@@ -131,8 +142,10 @@ export interface Treffer {
   id: string;
   name: string;
   vorteile: Vorteil[];
-  /** The set comes without a cord and without a striker of its own (cord "keine-schnur", stand-in striker). */
+  /** The set comes without a cord (cord measurement "keine-schnur"). */
   ohneSchnur: boolean;
+  /** The striker of the set is only a stand-in that is not part of the delivery (`striker_nicht_im_lieferumfang`). */
+  ohneStriker: boolean;
 }
 
 export interface Ergebnis {
@@ -204,7 +217,8 @@ export function finde(
     id: s.id,
     name: s.name,
     vorteile: vorteile(s, werte, plaetze, maxVorteile),
-    ohneSchnur: s.m.schnurmessung === 'keine-schnur' && (s.m.notiz ?? '').includes('Ersatz-Striker'),
+    ohneSchnur: s.m.schnurmessung === 'keine-schnur',
+    ohneStriker: s.m.striker_nicht_im_lieferumfang === true,
   });
   const [erster, ...weitere] = geordnet.slice(0, MAX_TREFFER);
   return {

@@ -5,12 +5,16 @@
 //
 // Nothing here is a result: places, values and the sets come from src/lib/setfinder.ts. The rule sentences only name the
 // rules of the operator of 14 December 2026 (see the head of setfinder.ts), the hardness of a rod as his ASSESSMENT.
-import type { Altersgruppe, Auswahl, FinderWert, Hand, Vorteil, Zweck } from './setfinder';
+import type { Altersgruppe, Auswahl, FinderWert, Hand, Treffer, Vorteil, Zweck } from './setfinder';
 import type { Sprache } from './sprache';
+import regeln from '../data/set-regeln.json';
 
-/** The limits of the rules the page names. They are the rules of tools/messdaten-import.py (eignung_set()). */
-export const KINDER_MIN_GESAMTLAENGE_CM = 20;
-export const LINKSHAENDER_MIN_KANTEN = 2;
+/**
+ * The limits of the rules the page names. One source with the import script (tools/messdaten-import.py, eignung_set()),
+ * which rates the sets with them: src/data/set-regeln.json.
+ */
+export const KINDER_MIN_GESAMTLAENGE_CM = regeln.kinder_min_gesamtlaenge_cm;
+export const LINKSHAENDER_MIN_KANTEN = regeln.linkshaender_min_kanten;
 
 interface Texte {
   h1: string;
@@ -30,7 +34,8 @@ interface Texte {
   ohneSkript: { text: string; link: string };
   /** The note under the result: the basis of the finder, said once; the second sentence only while no ignition test is published. */
   hinweis: { titel: string; text: string; ohneZuendtests: string };
-  ohneSchnur: string;
+  /** The parts of the note of a set that comes without a cord and/or without a striker (see `lieferumfangText`). */
+  lieferumfang: { ohneSchnur: string; ohneStriker: string };
   /** Advantage: "place 1 of 13 at ..." pieces. */
   vorteil: {
     platz: (platz: number, von: number) => string;
@@ -82,7 +87,7 @@ const DE: Texte = {
     text: 'Grundlage sind meine Messungen und meine Regeln. Das Ergebnis ist aus Messwerten berechnet und keine Bewertung der Qualität.',
     ohneZuendtests: 'Zündtests habe ich noch nicht veröffentlicht.',
   },
-  ohneSchnur: 'Ohne Schnur, Striker nicht im Lieferumfang.',
+  lieferumfang: { ohneSchnur: 'Ohne Schnur', ohneStriker: 'Striker nicht im Lieferumfang' },
   vorteil: {
     platz: (platz, von) => `Platz ${platz} von ${von}`,
     bei: {
@@ -145,10 +150,10 @@ const EN: Texte = {
   },
   hinweis: {
     titel: 'Note',
-    text: 'It is based on my measurements and my rules. The result is calculated from measurements and is not a rating of quality.',
+    text: 'The result is based on my measurements and my rules. It is calculated from measurements and is not a rating of quality.',
     ohneZuendtests: 'I have not published ignition tests yet.',
   },
-  ohneSchnur: 'No cord, striker not included.',
+  lieferumfang: { ohneSchnur: 'No cord', ohneStriker: 'striker not included' },
   vorteil: {
     platz: (platz, von) => `Rank ${platz} of ${von}`,
     bei: {
@@ -188,6 +193,18 @@ export function vorteilText(v: Vorteil, sprache: Sprache): string {
   const t = SETFINDER_TEXTE[sprache].vorteil;
   const grundtext = `${t.platz(v.platz, v.von)} ${t.bei[v.wert]}`;
   return v.ungeprueft ? `${grundtext}, ${t.ungeprueft}` : grundtext;
+}
+
+/**
+ * The note of a set that comes without a cord and/or without a striker: the parts that apply, in one sentence ("Ohne Schnur,
+ * Striker nicht im Lieferumfang." / "No cord, striker not included."). Empty if neither applies.
+ */
+export function lieferumfangText(t: Pick<Treffer, 'ohneSchnur' | 'ohneStriker'>, sprache: Sprache): string {
+  const l = SETFINDER_TEXTE[sprache].lieferumfang;
+  const teile = [...(t.ohneSchnur ? [l.ohneSchnur] : []), ...(t.ohneStriker ? [l.ohneStriker] : [])];
+  if (teile.length === 0) return '';
+  const satz = teile.join(', ');
+  return `${satz.charAt(0).toLocaleUpperCase(sprache === 'en' ? 'en-GB' : 'de')}${satz.slice(1)}.`;
 }
 
 /**

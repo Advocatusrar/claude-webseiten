@@ -18,7 +18,9 @@
 // lengths were measured), and the rod Bushmen Hardy XL, measured with callipers, whose dates carry no volume. It also
 // adds the strikers Sharpal 129N and Exotac polySTRIKER XL and the set Silent Bushcraft XXXL + Sharpal 129N with the
 // notes of the file: the material of the Sharpal goes to `herstellerangaben` with its source, the Exotac's "Hartmetall"
-// (no source) is dropped, and "Referenz-Striker" becomes "Ersatz-Striker" (operator's decisions of 11 December 2026).
+// (no source) is dropped, and "Referenz-Striker" becomes "Ersatz-Striker" (operator's decisions of 11 December 2026);
+// the set gets `striker_nicht_im_lieferumfang: true` (its striker is only the stand-in, the list of
+// src/data/set-regeln.json), no other set has the key.
 // A third valid workbook adds the rods Ours Furtif XL and Wildo Fire-Flash Pro Large, the Wildo striker and the two
 // sets with them: the Ours Furtif set, whose note in the file says that its striker extension is an assumption
 // ("Annahme für die Striker-Verlängerung"), gets `striker_verlaengerung_annahme: true` (the page marks its free cord
@@ -452,6 +454,8 @@ const ERWARTET_ZWEI = {
       stab: 'stab-silent-bushcraft-xxxl',
       striker: 'striker-sharpal-129n',
       schnurmessung: 'keine-schnur',
+      // The Silent Bushcraft XXXL comes without a striker: the Sharpal is the stand-in (set-regeln.json).
+      striker_nicht_im_lieferumfang: true,
       mindestschnur_cm: 25.3,
       notiz: 'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Ersatz-Striker.',
       notiz_en: 'No hole for paracord, so no tether. The Sharpal 129N is the stand-in striker.',
@@ -1141,6 +1145,18 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
       ['Light My Fire Army', 'set', 'ja'],
       ['Wildo Fire-Flash Pro Large', 'set', 'ja'],
     ]);
+  });
+
+  it('the committed files: exactly the Silent Bushcraft XXXL + Sharpal 129N has no striker in the delivery, no other product has the key', () => {
+    const dateien = readdirSync(PRODUKTE).filter((d) => d.endsWith('.json') && !d.startsWith('_'));
+    const lies = (datei: string) => JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8'));
+    const mit = dateien
+      .filter(
+        (d) =>
+          'striker_nicht_im_lieferumfang' in (lies(d).messungen ?? {}) || 'striker_nicht_im_lieferumfang' in lies(d),
+      )
+      .map((d) => [lies(d).name, lies(d).kategorie, lies(d).messungen?.striker_nicht_im_lieferumfang]);
+    expect(mit).toEqual([['Silent Bushcraft XXXL + Sharpal 129N', 'set', true]]);
   });
 
   it.each(PERSONEN.map((p, i) => ({ ...p, name: `p${i}` })))(

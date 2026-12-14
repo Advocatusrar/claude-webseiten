@@ -275,10 +275,11 @@ HERSTELLERANGABEN = {
 # on the site; the rating says nothing else.
 # - Children: a set whose rod is at least this long overall (`gesamtlaenge_cm`, "Stab gesamt") suits children from 5
 #   years: `kinderfreundlich: "ja"`.
-KINDER_MIN_GESAMTLAENGE_CM = 20
+KINDER_MIN_GESAMTLAENGE_CM = REGELN["kinder_min_gesamtlaenge_cm"]
 # - Left-handers: a set whose striker has at least this many sharp edges (`scharfe_kanten`) suits left-handers:
 #   `linkshaender: "ja"`.
-LINKSHAENDER_MIN_KANTEN = 2
+LINKSHAENDER_MIN_KANTEN = REGELN["linkshaender_min_kanten"]
+# Both limits are in src/data/set-regeln.json: the set finder names them in its rule sentences from the same file.
 
 
 def eignung_set(stab, striker):
@@ -303,6 +304,13 @@ def eignung_set(stab, striker):
 # product files are not exactly these). A name that is not in the file is reported after the import (the file may be a
 # partial one).
 HARTE_FEUERSTAEHLE = tuple(REGELN["harte_feuerstaehle"])
+
+# Sets whose striker is only a stand-in that is NOT part of the delivery: the Sharpal 129N is the stand-in striker for the
+# Silent Bushcraft XXXL, which comes without a striker (the notes of the file say "Referenz-Striker", the site says
+# "Ersatz-Striker"; operator's decision of 11 December 2026). The script writes `striker_nicht_im_lieferumfang: true`
+# into the measurements of exactly these sets (the set finder shows "striker not included"). Names as in the sheet
+# "Übersicht"; the list is in src/data/set-regeln.json.
+SETS_OHNE_STRIKER_IM_LIEFERUMFANG = tuple(REGELN["sets_ohne_striker_im_lieferumfang"])
 
 
 # Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the
@@ -599,6 +607,7 @@ def sets(zeilen, stab_daten, striker_daten):
                 "schnurmessung": SCHNURMESSUNG[messung],
                 "freie_laenge_cm": frei,
                 "striker_verlaengerung_annahme": True if annahme else None,
+                "striker_nicht_im_lieferumfang": True if name in SETS_OHNE_STRIKER_IM_LIEFERUMFANG else None,
                 "puffer_cm": puffer,
                 "mindestschnur_cm": mindest,
                 "notiz": de,

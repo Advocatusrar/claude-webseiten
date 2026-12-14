@@ -71,9 +71,15 @@ Personenangaben.
   schreibt sie aus der Liste `HARTE_FEUERSTAEHLE`, sonst löschte der nächste Import sie. Alle anderen Sets bleiben
   `ungeprueft`; „nein“ vergibt keine Regel. Gelesen wird das Feld nur vom Set-Finder (`site/src/lib/setfinder.ts`, Zweck
   „Für den Gaskocher beim Camping“).
+  Die Grenzen der beiden Eignungsregeln, die Liste der harten Sets und die Liste der Sets ohne Striker im Lieferumfang
+  stehen in einer Datei, `site/src/data/set-regeln.json`. Das Import-Skript und die Seite lesen sie beide, sodass der
+  Regelsatz des Set-Finders nicht etwas anderes sagen kann, als gefiltert wurde. Der Build des Set-Finders bricht ab, wenn
+  die Produktdateien nicht genau die Sets der Listen tragen (etwa nach Umbenennung in der Excel-Datei).
 - **Sharpal 129N und Silent Bushcraft XXXL:** Der Sharpal ist nur ein Ersatz-Striker für den Silent Bushcraft XXXL,
   der ohne Striker kommt, nicht der Referenz-Striker der Testmethode (Entscheidung des Betreibers am 11.12.2026). Die
-  Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar).
+  Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar). Dass der Striker nicht zum Lieferumfang gehört, steht als
+  Feld `striker_nicht_im_lieferumfang: true` in den Messdaten des Sets (das Skript schreibt es für die Sets der Liste in
+  `set-regeln.json`); der Set-Finder liest es, nicht den Notiztext.
 - **Rangliste und Rechner** zu Einsatzzwecken: Schritt 3.
 
 ## Begriffe und Messmethode

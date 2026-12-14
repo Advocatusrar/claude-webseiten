@@ -3,8 +3,8 @@
 // - With the real product files: for each of the 16 combinations and in both languages, the number of sets that meet
 //   the filters, the best set and up to two alternatives in order, their advantages (the values of the purpose on place
 //   1 to 3 among ALL 13 measured sets with "von n" from the data, best place first, at most three and two, else the best
-//   place), the flag "calculated, not checked in practice" on the cord buffer only, and the note of the set without cord
-//   on that set only. Also the whole order of every combination, read from the module by leaving out the sets already
+//   place), the flag "calculated, not checked in practice" on the cord buffer only, and the parts of the delivery note
+//   ("no cord", "striker not included") on the Silent Bushcraft set only. Also the whole order of every combination, read from the module by leaving out the sets already
 //   seen (they still count for the places), which takes in the tie-breaks the real data hold below the third place. The
 //   expectation is computed in tests/e2e/setfinder-erwartung.ts from the raw files, never through the module or
 //   src/lib/messdaten.ts.
@@ -13,14 +13,34 @@
 //   language), a missing value as the last place, places among all sets before the filters (the set never offered
 //   included), at most two advantages per alternative and three for the best set, the best place when no value is on
 //   place 1 to 3, fewer than three hits and none.
+// - Anchored apart from the module and src/data/set-regeln.json, by the operator's decisions written out in
+//   tests/e2e/setfinder-erwartung.ts: exactly the Wildo Fire-Flash Pro Large and the Light My Fire Army are rated hard
+//   (and the gas stove shows exactly these two for age 16 and over), exactly the Silent Bushcraft set has no striker in
+//   the delivery, the ratings for children and left-handers follow the measurements by the two limits (20 cm, 2 edges);
+//   the build check pruefeRegeldaten() stops on a listed set without its product file or flag and on an unlisted set
+//   with the flag; the delivery note says only the parts that apply.
 // The page that shows the result: setfinder-seite.test.ts and tests/e2e/setfinder.spec.ts.
+import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
-import { alleErgebnisse, finde, finderSets, type Ergebnis, type FinderSet } from '../../src/lib/setfinder';
+import regeln from '../../src/data/set-regeln.json';
+import {
+  alleErgebnisse,
+  finde,
+  finderSets,
+  pruefeRegeldaten,
+  type Ergebnis,
+  type FinderSet,
+} from '../../src/lib/setfinder';
+import { lieferumfangText } from '../../src/lib/setfinder-texte';
 import type { Sprache } from '../../src/lib/sprache';
 import {
   erwartung,
+  HARTE_SETS,
+  KINDER_MIN_CM,
   KOMBINATIONEN,
+  LINKSHAENDER_MIN_KANTEN,
   NICHT_ANGEBOTEN,
+  OHNE_STRIKER_SETS,
   rohSets,
   type Erwartung,
   type Kombination,
@@ -61,7 +81,8 @@ function vergleiche(e: Ergebnis, soll: Erwartung, sprache: Sprache) {
     const s = soll.treffer[i];
     const name = `${wo}, ${t.id}`;
     expect(t.name, `${name}: name in the language`).toBe(s.name[sprache]);
-    expect(t.ohneSchnur, `${name}: note "no cord, striker not included"`).toBe(s.ohneSchnur);
+    expect(t.ohneSchnur, `${name}: note "no cord"`).toBe(s.ohneSchnur);
+    expect(t.ohneStriker, `${name}: note "striker not included"`).toBe(s.ohneStriker);
     expect(
       t.vorteile.map((v) => v.platz),
       `${name}: places of the advantages, best first (${JSON.stringify(s.kandidaten)})`,
@@ -84,17 +105,12 @@ describe.each(SPRACHEN)('set finder with the real product files (%s)', (sprache)
     expect(ROH.map((s) => s.name.de)).toContain(NICHT_ANGEBOTEN);
   });
 
-  it('gives each of the 16 combinations once, in any order', () => {
-    expect(ergebnisse.map((e) => e.auswahl).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))).toEqual(
-      [...KOMBINATIONEN].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
-    );
-  });
-
   it.each(KOMBINATIONEN.map((k) => [`${k.alter}|${k.hand}|${k.zweck}`, k] as const))(
-    '%s: filters, order, advantages and notes as the rules give them',
+    '%s: exactly one result, with filters, order, advantages and notes as the rules give them',
     (_, k) => {
-      const e = ergebnisse.find((x) => JSON.stringify(x.auswahl) === JSON.stringify(k))!;
-      vergleiche(e, erwartung(ROH, k, sprache), sprache);
+      const e = ergebnisse.filter((x) => JSON.stringify(x.auswahl) === JSON.stringify(k));
+      expect(e, 'results of the combination').toHaveLength(1);
+      vergleiche(e[0], erwartung(ROH, k, sprache), sprache);
     },
   );
 
@@ -120,6 +136,8 @@ type Angaben = Partial<Record<Wert, number>> & {
   kinder?: boolean;
   links?: boolean;
   hart?: boolean;
+  keineSchnur?: boolean;
+  ohneStriker?: boolean;
 };
 
 /** A set as finderSets() gives it, with only the values the finder reads. */
@@ -127,7 +145,12 @@ function set(id: string, a: Angaben): FinderSet {
   return {
     id,
     name: a.name ?? id,
-    m: { freie_laenge_cm: a.schnur, puffer_cm: a.puffer, schnurmessung: 'ohne-vermerk' },
+    m: {
+      freie_laenge_cm: a.schnur,
+      puffer_cm: a.puffer,
+      schnurmessung: a.keineSchnur ? 'keine-schnur' : 'ohne-vermerk',
+      striker_nicht_im_lieferumfang: a.ohneStriker,
+    },
     stab: {
       id: `stab-${id}`,
       name: id,
@@ -259,7 +282,7 @@ describe('set finder: places and filters', () => {
 
 describe('set finder: advantages and the number of sets shown', () => {
   it('shows at most three advantages for the best set and two per alternative, best place first', () => {
-    // Bug-out bag: overall rod length, striker handle, handle length of the rod, diameter.
+    // Bug-out bag: overall rod length, striker handle, handle length on the rod, diameter.
     const sets = [
       set('erst', { ...MITTE, gesamt: 30, griff: 9, grifflaenge: 9, durchmesser: 15 }),
       set('zweit', { ...MITTE, gesamt: 20, griff: 8, grifflaenge: 6, durchmesser: 14 }),
@@ -279,7 +302,7 @@ describe('set finder: advantages and the number of sets shown', () => {
   });
 
   it('shows the best place once when no value of the purpose is on place 1 to 3', () => {
-    // Gloves: striker handle, handle length of the rod, diameter. "a" to "c" take the places 1 to 3 everywhere.
+    // Gloves: striker handle, handle length on the rod, diameter. "a" to "c" take the places 1 to 3 everywhere.
     const sets = [
       ...['a', 'b', 'c'].map((id, i) => set(id, { ...MITTE, griff: 9 - i, grifflaenge: 9 - i, durchmesser: 19 - i })),
       // places 4, 5, 5
@@ -301,5 +324,138 @@ describe('set finder: advantages and the number of sets shown', () => {
     expect([zwei.anzahl, reihe(zwei).length, zwei.alternativen.length]).toEqual([2, 2, 1]);
     const keins = finde(sets, auswahl('camping', 'kind'), 'de', []);
     expect(keins).toEqual(expect.objectContaining({ anzahl: 0, passt: undefined, alternativen: [] }));
+  });
+});
+
+// ---------- Anchors: the operator's decisions, written out ----------
+
+describe('set finder: the operator assessments and rules, anchored apart from the module and set-regeln.json', () => {
+  const idVon = (name: string) => ROH.find((s) => s.name.de === name)?.id;
+
+  it('rates exactly the Wildo Fire-Flash Pro Large and the Light My Fire Army hard, in the product files and in set-regeln.json', () => {
+    expect(
+      ROH.filter((s) => s.harterFeuerstahl === 'ja')
+        .map((s) => s.name.de)
+        .sort(),
+    ).toEqual([...HARTE_SETS].sort());
+    expect([...regeln.harte_feuerstaehle].sort()).toEqual([...HARTE_SETS].sort());
+    expect(HARTE_SETS.map(idVon), 'both sets exist').not.toContain(undefined);
+  });
+
+  it.each(
+    SPRACHEN.flatMap((sprache) =>
+      (['rechts', 'links'] as const).map((hand) => [`ab16|${hand}|camping (${sprache})`, sprache, hand] as const),
+    ),
+  )('%s shows exactly the two sets rated hard', (_, sprache, hand) => {
+    const e = finde(finderSets(produkteAusDateien(), sprache), auswahl('camping', 'ab16', hand), sprache);
+    expect(reihe(e).sort()).toEqual(HARTE_SETS.map(idVon).sort());
+  });
+
+  it('has no striker in the delivery of exactly the Silent Bushcraft XXXL + Sharpal 129N, in the product files and in set-regeln.json', () => {
+    const roh = produkteAusDateien().filter((p) => p.data.messungen?.striker_nicht_im_lieferumfang !== undefined);
+    expect(roh.map((p) => [p.data.name, p.data.messungen?.striker_nicht_im_lieferumfang])).toEqual(
+      OHNE_STRIKER_SETS.map((n) => [n, true]),
+    );
+    expect(regeln.sets_ohne_striker_im_lieferumfang).toEqual(OHNE_STRIKER_SETS);
+  });
+
+  it('rates a set for children exactly when its rod is at least 20 cm long overall, for left-handers exactly when its striker has at least 2 sharp edges (the limits of set-regeln.json)', () => {
+    expect([regeln.kinder_min_gesamtlaenge_cm, regeln.linkshaender_min_kanten]).toEqual([
+      KINDER_MIN_CM,
+      LINKSHAENDER_MIN_KANTEN,
+    ]);
+    const ist = ROH.map((s) => [s.id, s.kinderfreundlich === 'ja', s.linkshaender === 'ja']);
+    const soll = ROH.map((s) => [
+      s.id,
+      s.gesamtlaengeCm !== undefined && s.gesamtlaengeCm >= regeln.kinder_min_gesamtlaenge_cm,
+      s.scharfeKanten !== undefined && s.scharfeKanten >= regeln.linkshaender_min_kanten,
+    ]);
+    expect(ist).toEqual(soll);
+    // Control: both rules split the sets (otherwise "exactly when" would hold for any limit beyond all values).
+    for (const i of [1, 2]) expect(new Set(soll.map((x) => x[i])), `rule ${i}`).toEqual(new Set([true, false]));
+  });
+});
+
+describe('set finder: the build check of the rule data (pruefeRegeldaten)', () => {
+  const SILENT = OHNE_STRIKER_SETS[0];
+  type Eintrag = CollectionEntry<'produkte'>;
+  const produkt = (name: string, d: { hart?: boolean; ohneStriker?: boolean; kategorie?: string } = {}): Eintrag =>
+    ({
+      id: name.toLowerCase().replace(/\W+/g, '-'),
+      collection: 'produkte',
+      data: {
+        name,
+        kategorie: d.kategorie ?? 'set',
+        herstellerangaben: {},
+        ...(d.hart ? { harter_feuerstahl: 'ja' } : {}),
+        messungen: { schnurmessung: 'ohne-vermerk', ...(d.ohneStriker ? { striker_nicht_im_lieferumfang: true } : {}) },
+      },
+    }) as unknown as Eintrag;
+  /** Every listed set with its flag and one more set: what set-regeln.json asks for. */
+  const richtig = () => [
+    ...HARTE_SETS.map((n) => produkt(n, { hart: true })),
+    produkt(SILENT, { ohneStriker: true }),
+    produkt('Anderes Set'),
+  ];
+
+  it('passes the product files and data as the lists ask', () => {
+    expect(() => pruefeRegeldaten(produkteAusDateien())).not.toThrow();
+    expect(() => pruefeRegeldaten(richtig())).not.toThrow();
+  });
+
+  it.each([
+    [
+      'a set rated hard renamed',
+      () => richtig().map((p) => (p.data.name === HARTE_SETS[0] ? produkt(`${HARTE_SETS[0]} II`, { hart: true }) : p)),
+      new RegExp(
+        `harter_feuerstahl: ja.*missing in the product files: ${HARTE_SETS[0]};.*not in the list: ${HARTE_SETS[0]} II`,
+      ),
+    ],
+    [
+      'a listed set without the rating',
+      () => richtig().map((p) => (p.data.name === HARTE_SETS[1] ? produkt(HARTE_SETS[1]) : p)),
+      new RegExp(`harter_feuerstahl: ja.*missing in the product files: ${HARTE_SETS[1]}\\.`),
+    ],
+    [
+      'an unlisted set rated hard',
+      () => [...richtig(), produkt('Weiches Set', { hart: true })],
+      /harter_feuerstahl: ja.*not in the list: Weiches Set\./,
+    ],
+    [
+      'the set without striker gone',
+      () => richtig().filter((p) => p.data.name !== SILENT),
+      new RegExp(
+        `striker_nicht_im_lieferumfang: true.*missing in the product files: ${SILENT.replace(/[+]/g, '\\+')}\\.`,
+      ),
+    ],
+    [
+      'an unlisted set without striker',
+      () => [...richtig(), produkt('Set ohne Striker', { ohneStriker: true })],
+      /striker_nicht_im_lieferumfang: true.*not in the list: Set ohne Striker\./,
+    ],
+  ])('stops the build on %s', (_, produkte, meldung) => {
+    expect(() => pruefeRegeldaten(produkte())).toThrow(meldung);
+  });
+});
+
+describe('set finder: the delivery note of a set', () => {
+  it('says "no cord" for a set without cord only, "striker not included" only where the data say so', () => {
+    const sets = [
+      set('schnurlos', { ...MITTE, gesamt: 30, keineSchnur: true }),
+      set('beides', { ...MITTE, gesamt: 29, keineSchnur: true, ohneStriker: true }),
+      set('normal', { ...MITTE, gesamt: 28 }),
+    ];
+    const e = finde(sets, auswahl('anfaenger'), 'de', []);
+    const treffer = [e.passt!, ...e.alternativen];
+    expect(treffer.map((t) => [t.id, t.ohneSchnur, t.ohneStriker])).toEqual([
+      ['schnurlos', true, false],
+      ['beides', true, true],
+      ['normal', false, false],
+    ]);
+    expect(treffer.map((t) => [lieferumfangText(t, 'de'), lieferumfangText(t, 'en')])).toEqual([
+      ['Ohne Schnur.', 'No cord.'],
+      ['Ohne Schnur, Striker nicht im Lieferumfang.', 'No cord, striker not included.'],
+      ['', ''],
+    ]);
   });
 });

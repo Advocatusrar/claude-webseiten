@@ -15,14 +15,18 @@
 //   (tests/e2e/setfinder-erwartung.ts): the heading "Passt am besten" / "Best fit", the best set and the alternatives
 //   in order with their names, each linked to its released product page or else to its row in the comparison table;
 //   their advantages ("Platz x von n bei …", best place first, at most three and two, the buffer with "rechnerisch,
-//   nicht in der Praxis geprüft"); the note "Ohne Schnur, Striker nicht im Lieferumfang." on the set without cord
-//   only; "Mehr Sets erfüllen diese Kriterien nicht." with one or two sets; "Kein gemessenes Set erfüllt diese
+//   nicht in der Praxis geprüft"); the note "Ohne Schnur, Striker nicht im Lieferumfang." on the Silent Bushcraft set
+//   only, in every result where it appears (by its name); "Mehr Sets erfüllen diese Kriterien nicht." with one or two sets; "Kein gemessenes Set erfüllt diese
 //   Kriterien." with a link to the comparison table with none; the rule sentence of the choice, with the sentences on
-//   children and left-handers only where the choice filters, and nothing the filters guarantee in the boxes.
+//   children and left-handers only where the choice filters, with the limits of src/data/set-regeln.json, and nothing the
+//   filters guarantee in the boxes.
+// - The sentence "Zündtests habe ich noch nicht veröffentlicht." / "I have not published ignition tests yet." stands in
+//   the note today and goes when a product has a test of its own (the product files with one test added).
 // - German and English: the same 16 combinations with the same sets, places and notes.
 // The behaviour in the browser (switching, first screen, height, without JavaScript, axe): tests/e2e/setfinder.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import regeln from '../../src/data/set-regeln.json';
 import { absoluteUrl, url } from '../../src/lib/url';
 import type { Sprache } from '../../src/lib/sprache';
 import SetFinder from '../../src/pages/set-finder.astro';
@@ -37,6 +41,7 @@ import {
   erwartung,
   FELD_TEXTE,
   KOMBINATIONEN,
+  OHNE_STRIKER_SETS,
   rohSets,
   setLinks,
   START,
@@ -45,6 +50,9 @@ import {
   type Wert,
 } from '../e2e/setfinder-erwartung';
 import { tags } from '../e2e/sprachen';
+
+/** A product given a test of its own (eigenerTest) by one test, otherwise none: the product files as they are. */
+const zustand = vi.hoisted(() => ({ mitEigenemTest: undefined as string | undefined }));
 
 /** getCollection() in vitest reads a stale or missing data store (sammlungen.ts): everything from the source files. */
 vi.mock('astro:content', async (original) => {
@@ -57,7 +65,17 @@ vi.mock('astro:content', async (original) => {
         name === 'blog' || name === 'blog-en'
           ? sammlungAusDateien(name)
           : name === 'produkte'
-            ? produkteAusDateien()
+            ? produkteAusDateien().map((p) =>
+                p.id === zustand.mitEigenemTest
+                  ? {
+                      ...p,
+                      data: {
+                        ...p.data,
+                        eigenerTest: { getestet_am: '2026-12-14', tester: 'Test', gemessen: {}, bewertung: 3 },
+                      },
+                    }
+                  : p,
+              )
             : name === 'produkttexte' || name === 'produkttexte-en'
               ? produkttexteAusDateien(name)
               : [];
@@ -85,12 +103,16 @@ const FALL: Record<
     passt: string;
     weniger: string;
     keines: string;
+    /** The note of a set without cord and without striker in the delivery, and of a set only without cord. */
     ohneSchnur: string;
+    nurOhneSchnur: string;
+    zuendtests: string;
     platz: RegExp;
     puffer: string;
     /** The values of the advantage texts, each by a part of its wording. */
     werte: Record<Wert, RegExp>;
-    regel: { andere: RegExp; camping: RegExp; kinder: RegExp; links: RegExp };
+    /** The rule sentences; those of children and left-handers with the limits (cm, sharp edges) of set-regeln.json. */
+    regel: { andere: RegExp; camping: RegExp; kinder: (cm: number) => RegExp; links: (kanten: number) => RegExp };
     /** Words of what the filters guarantee: only in the rule sentence, never in the boxes (clarification 7). */
     filterWorte: RegExp;
     /** The basis, said once in the note (clarification 6), and the rest of the note (outline item 6). */
@@ -115,6 +137,8 @@ const FALL: Record<
     weniger: 'Mehr Sets erfüllen diese Kriterien nicht.',
     keines: 'Kein gemessenes Set erfüllt diese Kriterien.',
     ohneSchnur: 'Ohne Schnur, Striker nicht im Lieferumfang.',
+    nurOhneSchnur: 'Ohne Schnur.',
+    zuendtests: 'Zündtests habe ich noch nicht veröffentlicht.',
     platz: /^Platz (\d+) von (\d+) (.+)$/,
     puffer: ', rechnerisch, nicht in der Praxis geprüft',
     werte: {
@@ -129,10 +153,13 @@ const FALL: Record<
     regel: {
       andere: /zählt nach meiner Regel: /,
       camping: /^Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl\./,
-      kinder: /Kinder ab 5 Jahren[^.]*20 cm/,
-      links: /Linkshänder[^.]*(?:2|zwei) scharfe Kanten/,
+      kinder: (cm) =>
+        new RegExp(`Für Kinder ab 5 Jahren zeige ich nur Sets, deren Stab insgesamt mindestens ${cm} cm lang ist\\.`),
+      links: (kanten) =>
+        new RegExp(`Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${kanten} scharfe Kanten hat\\.`),
     },
-    filterWorte: /Linkshänder|Kind|hart|Einschätzung/i,
+    // Whole words only: "hart" is not in "Hartmetall", nor "Kind" in a name.
+    filterWorte: /\bLinkshänder|\bKind(?:er)?\b|\bhart(?:e[nrs]?)?\b|\bEinschätzung\b/i,
     grundlage: /Grundlage sind meine Messungen und meine Regeln\./,
     hinweis: [
       /aus Messwerten berechnet/,
@@ -157,6 +184,8 @@ const FALL: Record<
     weniger: 'No more sets meet these criteria.',
     keines: 'No measured set meets these criteria.',
     ohneSchnur: 'No cord, striker not included.',
+    nurOhneSchnur: 'No cord.',
+    zuendtests: 'I have not published ignition tests yet.',
     platz: /^Rank (\d+) of (\d+) (.+)$/,
     puffer: ', calculated, not yet checked in practice',
     werte: {
@@ -171,12 +200,18 @@ const FALL: Record<
     regel: {
       andere: /^For (?:beginners|the bug-out bag|use with gloves), what counts under my rule is: /,
       camping: /^For the camping gas stove, what counts in my assessment is a hard ferro rod\./,
-      kinder: /For children from age 5, I show only sets whose rod is at least 20 cm long overall\./,
-      links: /left-handers[^.]*(?:2|two) sharp edges/,
+      kinder: (cm) =>
+        new RegExp(`For children from age 5, I show only sets whose rod is at least ${cm} cm long overall\\.`),
+      links: (kanten) =>
+        new RegExp(`For left-handers I show only sets whose striker has at least ${kanten} sharp edges\\.`),
     },
-    filterWorte: /left-hand|child|hard|assessment/i,
-    grundlage: /It is based on my measurements and my rules\./,
-    hinweis: [/calculated from measurements/, /is not a rating of quality/, /not published ignition tests yet/],
+    // Whole words only: "hard" is not in "Bushmen Hardy XL".
+    filterWorte: /\bleft-hand|\bchild(?:ren)?\b|\bhard\b|\bassessment\b/i,
+    grundlage: /The result is based on my measurements and my rules\./,
+    hinweis: [
+      /It is calculated from measurements and is not a rating of quality\./,
+      /not published ignition tests yet/,
+    ],
     ohneSkript: /JavaScript/,
   },
 };
@@ -362,7 +397,10 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
       });
       expect(x.zusatz, `${name}: "${f.puffer}" on ${x.wert}`).toBe(x.wert === 'puffer');
     }
-    expect(s.hinweise, `${name}: note of the set`).toEqual(t.ohneSchnur ? [f.ohneSchnur] : []);
+    expect(t.ohneStriker && !t.ohneSchnur, `${name}: without striker but with cord, not in the outline`).toBe(false);
+    expect(s.hinweise, `${name}: note of the set`).toEqual(
+      t.ohneSchnur && t.ohneStriker ? [f.ohneSchnur] : t.ohneSchnur ? [f.nurOhneSchnur] : [],
+    );
   }
   expect(e.titel, `${wo}: heading of the result box`).toEqual(soll.anzahl > 0 ? [[`h2 ${f.passt}`]] : []);
   expect(e.weniger, `${wo}: "${f.weniger}"`).toBe(soll.anzahl > 0 && soll.anzahl < 3);
@@ -381,8 +419,10 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
   expect(e.regel, `${wo}: one rule sentence`).toHaveLength(1);
   const [regel] = e.regel;
   expect(regel, `${wo}: rule of the purpose`).toMatch(soll.zweck === 'camping' ? f.regel.camping : f.regel.andere);
-  expect(f.regel.kinder.test(regel), `${wo}: rule for children`).toBe(soll.alter === 'kind');
-  expect(f.regel.links.test(regel), `${wo}: rule for left-handers`).toBe(soll.hand === 'links');
+  const regelKinder = f.regel.kinder(regeln.kinder_min_gesamtlaenge_cm);
+  const regelLinks = f.regel.links(regeln.linkshaender_min_kanten);
+  expect(regelKinder.test(regel), `${wo}: rule for children (${regelKinder})`).toBe(soll.alter === 'kind');
+  expect(regelLinks.test(regel), `${wo}: rule for left-handers (${regelLinks})`).toBe(soll.hand === 'links');
 }
 
 describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
@@ -521,6 +561,25 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
     },
   );
 
+  it('the Silent Bushcraft XXXL + Sharpal 129N carries the note on cord and striker in every result where it appears, no other set a note', () => {
+    const inhalt = main(html());
+    const silent = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.name[sprache];
+    const alle = [inhaltVon(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'), ...vorlagen(inhalt).values()];
+    let gesehen = 0;
+    for (const e of alle)
+      for (const s of ergebnis(e, sprache).sets) {
+        if (s.name === silent) gesehen++;
+        expect(s.hinweise, `note of ${s.name}`).toEqual(s.name === silent ? [f.ohneSchnur] : []);
+      }
+    // Control: the set is shown at all (the start result and its templates).
+    expect(gesehen, `results with ${silent}`).toBeGreaterThan(1);
+  });
+
+  it('keeps the words of what the filters guarantee apart from set names (control of the pattern)', () => {
+    for (const s of ROH) expect(s.name[sprache], 'a set name').not.toMatch(f.filterWorte);
+    expect(regelSatzBeispiel[sprache]).toMatch(f.filterWorte);
+  });
+
   it('without JavaScript: a link to the comparison table instead of the result', () => {
     const inhalt = ohneVorlagen(main(html()));
     const ohne = elemente(inhalt, 'p', 'sf-ohne-skript');
@@ -531,6 +590,33 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
         new RegExp(`^${url(sprache === 'en' ? 'en/comparison/' : 'vergleichstest/')}(?:#[\\w-]+)?$`),
       ),
     ]);
+  });
+});
+
+/** A word of what the filters guarantee, as the rule sentences say it: the patterns must find it. */
+const regelSatzBeispiel: Record<Sprache, string> = {
+  de: 'Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl.',
+  en: 'For the camping gas stove, what counts in my assessment is a hard ferro rod.',
+};
+
+describe('the sentence on ignition tests in the note', () => {
+  const hinweisVon = (h: string) => text(elemente(ohneVorlagen(main(h)), 'aside', 'sf-hinweis')[0]?.inhalt ?? '');
+
+  it('stands while no product has a test of its own, and goes when one has', async () => {
+    for (const s of SPRACHEN) expect(hinweisVon(seiten.get(s)!), s).toContain(FALL[s].zuendtests);
+    zustand.mitEigenemTest = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.id;
+    try {
+      for (const s of SPRACHEN) {
+        const f = FALL[s];
+        const h = await container.renderToString(f.seite, { request: new Request(seitenUrl(f.pfad)) });
+        const hinweis = hinweisVon(h);
+        // Control: the note is there, with its basis.
+        expect(hinweis, s).toMatch(f.grundlage);
+        expect(hinweis, s).not.toContain(f.zuendtests);
+      }
+    } finally {
+      zustand.mitEigenemTest = undefined;
+    }
   });
 });
 

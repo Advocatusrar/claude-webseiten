@@ -6,7 +6,7 @@
 // computed from the product data) and the fixed texts (src/lib/setfinder-texte.ts); nothing is written by hand here.
 // No ids: the fragment exists several times in the page.
 import { MAX_TREFFER, type Ergebnis, type Treffer } from '../lib/setfinder';
-import { regelText, SETFINDER_TEXTE, vorteilText } from '../lib/setfinder-texte';
+import { lieferumfangText, regelText, SETFINDER_TEXTE, vorteilText } from '../lib/setfinder-texte';
 import type { Sprache } from '../lib/sprache';
 
 interface Props {
@@ -36,7 +36,7 @@ const { passt, alternativen } = ergebnis;
           ))}
         </ul>
       )}
-      {passt.ohneSchnur && <p class="sf-set-hinweis">{t.ohneSchnur}</p>}
+      {lieferumfangText(passt, sprache) && <p class="sf-set-hinweis">{lieferumfangText(passt, sprache)}</p>}
     </div>
     {alternativen.length > 0 && (
       <div class="sf-alternativen">
@@ -54,7 +54,7 @@ const { passt, alternativen } = ergebnis;
                   ))}
                 </ul>
               )}
-              {a.ohneSchnur && <p class="sf-set-hinweis">{t.ohneSchnur}</p>}
+              {lieferumfangText(a, sprache) && <p class="sf-set-hinweis">{lieferumfangText(a, sprache)}</p>}
             </li>
           ))}
         </ul>
