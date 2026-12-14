@@ -1027,4 +1027,41 @@ test.describe('Sprachen', () => {
     expect(deutsch, 'Datumsangaben auf deutschen Seiten').toBeGreaterThan(0);
     expect(funde).toEqual([]);
   });
+
+  // Content only, no layout: one project is enough. The page has no English path in SEITEN (checked in
+  // tests/unit/unnuetzes-wissen.test.ts); here the delivered English site is searched for any trace of it.
+  test(
+    'the German-only page "Unnützes Wissen für Nerds" leaves no trace in the English site: no English page, Markdown version or feed links it or names it',
+    { tag: NUR_MOBIL_HELL },
+    async ({ crawl, baseURL }) => {
+      /** Its path (unnuetzes-wissen/) and German name in any spelling, and the English name src/lib/ui.ts holds for it. */
+      const SPUR = /unn(?:ü|ue|u|&uuml;|&#252;|&#x0*fc;)tz|useless knowledge/i;
+      const englisch = crawl.abrufe.filter(
+        (a) => a.status === 200 && /^en(?:\/|$)/.test(ohneBasisPfad(a.url, baseURL!)),
+      );
+      const art = (a: Abruf) =>
+        a.typ.startsWith('text/html')
+          ? 'html'
+          : /\.md$/.test(pfad(a.url))
+            ? 'md'
+            : /\/rss\.xml$/.test(pfad(a.url))
+              ? 'rss'
+              : 'andere';
+      const anzahl = { html: 0, md: 0, rss: 0, andere: 0 };
+      for (const a of englisch) anzahl[art(a)] += 1;
+      // Control: every kind of English text was fetched and read.
+      expect(anzahl.html, `englische Seiten ${JSON.stringify(anzahl)}`).toBeGreaterThan(5);
+      expect(anzahl.md, `Markdown-Fassungen ${JSON.stringify(anzahl)}`).toBeGreaterThan(0);
+      expect(anzahl.rss, `englischer Feed ${JSON.stringify(anzahl)}`).toBe(1);
+      expect(
+        englisch.filter((a) => a.text === null && art(a) !== 'andere').map((a) => pfad(a.url)),
+        'als Text gelesen',
+      ).toEqual([]);
+      expect(
+        englisch.flatMap((a) =>
+          [...(a.text ?? '').matchAll(new RegExp(SPUR.source, 'gi'))].map((m) => `${pfad(a.url)}: ${m[0]}`),
+        ),
+      ).toEqual([]);
+    },
+  );
 });
