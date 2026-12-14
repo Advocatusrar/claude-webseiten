@@ -72,6 +72,18 @@ Ziel: Leser finden auf dem Handy ohne langes Scrollen, worum es geht und was sie
 Gilt für Änderungen an Layout, Struktur oder Textumfang einer Ansicht. Gilt nicht für reine
 Wortkorrekturen.
 
+### Vor dem Bau
+
+- Bei neuen Seiten und bei Umbauten einer Seite: Lege dem Auftraggeber vor dem Bau die
+  Gliederung zur Freigabe vor, also Abschnitte in Reihenfolge, je mit Inhalt in einem Satz
+  und mit dem Hinweis, was sichtbar bleibt und was eingeklappt wird. Gebaut wird erst nach
+  der Freigabe.
+- Prüfe die Gliederung vor dem Bau auf doppelte Aussagen: Jede Aussage (etwa Herkunft des
+  Testmusters, Platzierung, Eignung) steht auf der Seite genau einmal. Ein zweiter Agent, der
+  die Gliederung nicht geschrieben hat, macht diese Prüfung.
+- Hinweise von Reviewer oder Prüfagenten zu Inhalt und Darstellung gibst du dem Auftraggeber
+  als Frage weiter. Tu sie nicht selbst als Kleinigkeit ab.
+
 ### Gestaltung
 
 - Hauptaussage und nächster Bedienschritt liegen im ersten Handy-Bildschirm, also ohne Scrollen
