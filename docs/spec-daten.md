@@ -65,6 +65,12 @@ Personenangaben.
   das Feld `ungeprueft`; „nein“ vergibt keine Regel. Stand: 3 Sets für Kinder (Beast 8, Ödland XXL 20 cm, Silent Bushcraft XXXL),
   9 Sets für Linkshänder. Gemessene Sets stehen nicht in der Produkttabelle des Vergleichstests und damit nicht in deren
   Spalten „Linkshänder“ und „Kinderfreundlich“.
+  Entscheidung des Betreibers am 14.12.2026: Einschätzung „harter Feuerstahl“ (`harter_feuerstahl: ja`) für genau zwei Sets,
+  Wildo Fire-Flash Pro Large und Light My Fire Army. Das ist **keine Messung** und kein Testergebnis, sondern die
+  Einschätzung des Betreibers (die Seiten sagen „nach meiner Einschätzung“). Sie steht nicht in der Excel-Datei; das Skript
+  schreibt sie aus der Liste `HARTE_FEUERSTAEHLE`, sonst löschte der nächste Import sie. Alle anderen Sets bleiben
+  `ungeprueft`; „nein“ vergibt keine Regel. Gelesen wird das Feld nur vom Set-Finder (`site/src/lib/setfinder.ts`, Zweck
+  „Für den Gaskocher beim Camping“).
 - **Sharpal 129N und Silent Bushcraft XXXL:** Der Sharpal ist nur ein Ersatz-Striker für den Silent Bushcraft XXXL,
   der ohne Striker kommt, nicht der Referenz-Striker der Testmethode (Entscheidung des Betreibers am 11.12.2026). Die
   Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar).

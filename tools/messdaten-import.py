@@ -33,7 +33,9 @@ What it does:
   approved with a source is written to `herstellerangaben` (HERSTELLERANGABEN). The operator's ratings of a set for
   children (`kinderfreundlich`) and for left-handers (`linkshaender`) are not in the file as such: they are derived
   from its data by two rules of the operator (KINDER_MIN_GESAMTLAENGE_CM, LINKSHAENDER_MIN_KANTEN); a set that meets no
-  rule keeps the default "ungeprueft" (the operator did not rate it "nein").
+  rule keeps the default "ungeprueft" (the operator did not rate it "nein"). The operator's assessment of the hardness of
+  a rod (`harter_feuerstahl`, HARTE_FEUERSTAEHLE) is no measurement and not in the file either: it is written from a list
+  in this script, so that the next import does not delete it.
 - Keeps the internal provenance of the file (program names, photo names) in `herkunft_intern` for traceability. The
   site never shows it.
 
@@ -285,6 +287,16 @@ def eignung_set(stab, striker):
     return eignung
 
 
+# Operator's ASSESSMENT of the hardness of the rod of a set (decision of 14 December 2026). It is NOT a measurement and
+# not in the Excel file: the operator judged these two rods to be hard, and no hardness was measured or tested. The
+# script writes `harter_feuerstahl: "ja"` into the files of exactly these sets, because it overwrites every product file
+# completely and would otherwise delete the field. Every other set keeps the default "ungeprueft" (the operator did not
+# rate any set "nein"). The set finder (site/src/lib/setfinder.ts) offers the purpose "Für den Gaskocher beim Camping"
+# only these sets and says on the page that the hardness is the operator's assessment. Names of sets, as in the sheet
+# "Übersicht"; a name that is not in the file is reported after the import (the file may be a partial one).
+HARTE_FEUERSTAEHLE = ("Wildo Fire-Flash Pro Large", "Light My Fire Army")
+
+
 # Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the
 # name, so compounds are refused too ("Personendaten", "Person_1", "Handkraft_kg"). "Alter" counts as a word of its own
 # ("Alter", "Alter_Jahre") or as the start of a word ("Altersgruppe"), but not inside another word ("Alternativ",
@@ -416,6 +428,9 @@ def produkt(kategorie, name, messungen, eignung=None):
     p["kategorie"] = kategorie
     p["herstellerangaben"] = dict(HERSTELLERANGABEN.get((kategorie, name), {}))
     p.update(eignung or {})
+    # Assessment of the operator (no measurement), see HARTE_FEUERSTAEHLE.
+    if kategorie == "set" and name in HARTE_FEUERSTAEHLE:
+        p["harter_feuerstahl"] = "ja"
     p["messungen"] = ohne_leere(messungen)
     return p
 
@@ -622,6 +637,9 @@ def main():
                 sys.exit(f"Import stopped: {datei}: {ref} {ziel} is not written")
 
     print(f"{len(stab_daten)} rods, {len(striker_daten)} strikers, {len(set_daten)} sets")
+    fehlend = [n for n in HARTE_FEUERSTAEHLE if n not in set_daten]
+    if fehlend:
+        print("Note: not in the file, so `harter_feuerstahl` is not written for: " + ", ".join(fehlend))
     if args.dry_run:
         print("dry run: nothing written")
         return

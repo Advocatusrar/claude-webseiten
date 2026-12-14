@@ -213,6 +213,12 @@ const produkte = defineCollection({
       preis_eur: z.object({ wert: z.number().positive(), stand: z.coerce.date() }).optional(),
       linkshaender: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
       kinderfreundlich: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
+      // The operator's ASSESSMENT (decision of 14 December 2026) that the rod of this set is hard. It is no measurement
+      // and no test result; the page always says "my assessment". Only for sets. tools/messdaten-import.py writes it
+      // from a list of set names (HARTE_FEUERSTAEHLE), because it overwrites the product files completely. Read by the
+      // set finder (src/lib/setfinder.ts) for the purpose "gas stove while camping". As with the other ratings, a set
+      // the operator did not assess stays "ungeprueft".
+      harter_feuerstahl: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
       // Own measurements of dimensions (no ignition tests), see above.
       messungen: messungen.optional(),
       eigenerTest: z
@@ -238,6 +244,12 @@ const produkte = defineCollection({
         .optional(),
     })
     .superRefine((p, ctx) => {
+      if (p.harter_feuerstahl !== 'ungeprueft' && p.kategorie !== 'set')
+        ctx.addIssue({
+          code: 'custom',
+          path: ['harter_feuerstahl'],
+          message: '"harter_feuerstahl" is an assessment of a set, not of a rod or striker',
+        });
       const m = p.messungen;
       if (!m) return;
       // Each category has its own fields: a field of another category is a mistake in the data.
