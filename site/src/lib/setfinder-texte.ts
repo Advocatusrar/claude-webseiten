@@ -33,7 +33,9 @@ interface Texte {
   /** Without JavaScript: no result, a link to the table. */
   ohneSkript: { text: string; link: string };
   /** The note under the result: the basis of the finder, said once; the second sentence only while no ignition test is published. */
-  hinweis: { titel: string; text: string; ohneZuendtests: string };
+  hinweis: { titel: string; text: string; ohneZuendtests: string; stand: string };
+  /** The line of a box for the camping gas stove, instead of places. */
+  haerte: string;
   /** The parts of the note of a set that comes without a cord and/or without a striker (see `lieferumfangText`). */
   lieferumfang: { ohneSchnur: string; ohneStriker: string };
   /** Advantage: "place 1 of 13 at ..." pieces. */
@@ -84,9 +86,11 @@ const DE: Texte = {
   },
   hinweis: {
     titel: 'Hinweis',
-    text: 'Grundlage sind meine Messungen und meine Regeln. Das Ergebnis ist aus Messwerten berechnet und keine Bewertung der Qualität.',
+    text: 'Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.',
     ohneZuendtests: 'Zündtests habe ich noch nicht veröffentlicht.',
+    stand: 'Datenstand',
   },
+  haerte: 'Harter Feuerstahl (meine Einschätzung)',
   lieferumfang: { ohneSchnur: 'Ohne Schnur', ohneStriker: 'Striker nicht im Lieferumfang' },
   vorteil: {
     platz: (platz, von) => `Platz ${platz} von ${von}`,
@@ -109,7 +113,8 @@ const DE: Texte = {
         'Für den Fluchtrucksack zählt nach meiner Regel: Gesamtlänge des Stabs plus die Werte für Handschuhe, gleich gewichtet; bei Gleichstand gewinnt ein Stab mit eigenem Griff.',
       handschuhe:
         'Für die Nutzung mit Handschuhen zählt nach meiner Regel: nutzbarer Griff des Strikers, nutzbare Grifflänge am Stab und Stabdurchmesser, gleich gewichtet; bei Gleichstand gewinnt ein Stab mit eigenem Griff.',
-      camping: 'Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl.',
+      camping:
+        'Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl. Die Reihenfolge folgt dem Gesamtplatz nach Messwerten.',
     },
     kinder: `Für Kinder ab 5 Jahren zeige ich nur Sets, deren Stab insgesamt mindestens ${KINDER_MIN_GESAMTLAENGE_CM} cm lang ist.`,
     links: `Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${LINKSHAENDER_MIN_KANTEN} scharfe Kanten hat.`,
@@ -150,9 +155,11 @@ const EN: Texte = {
   },
   hinweis: {
     titel: 'Note',
-    text: 'The result is based on my measurements and my rules. It is calculated from measurements and is not a rating of quality.',
+    text: 'The result is based on my measurements, my rules and, for the camping gas stove, my assessment of hardness. It is calculated and is not a rating of quality.',
     ohneZuendtests: 'I have not published ignition tests yet.',
+    stand: 'Data as of',
   },
+  haerte: 'Hard ferro rod (my assessment)',
   lieferumfang: { ohneSchnur: 'No cord', ohneStriker: 'striker not included' },
   vorteil: {
     platz: (platz, von) => `Rank ${platz} of ${von}`,
@@ -175,7 +182,8 @@ const EN: Texte = {
         'For the bug-out bag, what counts under my rule is: overall rod length plus the values for gloves, weighted equally; in a tie, a rod with a handle of its own wins.',
       handschuhe:
         'For use with gloves, what counts under my rule is: usable striker handle, usable handle length on the rod and rod diameter, weighted equally; in a tie, a rod with a handle of its own wins.',
-      camping: 'For the camping gas stove, what counts in my assessment is a hard ferro rod.',
+      camping:
+        'For the camping gas stove, what counts in my assessment is a hard ferro rod. The order follows the overall rank by measurements.',
     },
     kinder: `For children from age 5, I show only sets whose rod is at least ${KINDER_MIN_GESAMTLAENGE_CM} cm long overall.`,
     links: `For left-handers I show only sets whose striker has at least ${LINKSHAENDER_MIN_KANTEN} sharp edges.`,

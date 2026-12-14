@@ -343,6 +343,20 @@ Vergleichstabelle.
   `HARTE_FEUERSTAEHLE` (wie `HERSTELLERANGABEN` und `eignung_set()`), sonst löschte der nächste Import es; das Schema steht in
   `src/content.config.ts`. Die Seite sagt „nach meiner Einschätzung“, nie „gemessen“. Dokumentiert auch in
   `../docs/spec-daten.md`.
+- **Set ohne Schnur oder ohne Striker im Lieferumfang** (Entscheidung des Betreibers vom 14.12.2026): ein Set mit
+  `schnurmessung: keine-schnur` oder `striker_nicht_im_lieferumfang: true` ist nie „Passt am besten“, es steht nur unter den
+  Alternativen, an der Stelle, an die es nach der Reihenfolge gehört (heute das Silent Bushcraft XXXL: aus Platz 1 wird die
+  erste Alternative; weiterhin höchstens zwei Alternativen). Erfüllen alle passenden Sets diese Bedingung (kommt mit den
+  heutigen Daten nicht vor), steht das erste trotzdem als Ergebnis, mit seinem Hinweis.
+- **Gaskocher beim Camping** (Entscheidung des Betreibers vom 14.12.2026): Die Boxen zeigen keine Plätze, sondern die eine
+  Zeile „Harter Feuerstahl (meine Einschätzung)“ / „Hard ferro rod (my assessment)“. Der Regel-Satz nennt zusätzlich die
+  Reihenfolge („Die Reihenfolge folgt dem Gesamtplatz nach Messwerten.“). Der allgemeine Rückfall „bester Platz, wenn kein Wert
+  auf Platz 1 bis 3 liegt“ gilt für die anderen Zwecke weiter. Zu Funken steht auf der Seite nichts; der Betreiber prüft später,
+  welches Set viele Funken macht.
+- **Hinweis unter dem Ergebnis** (für alle Zwecke gleich): „Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine
+  Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.“, danach (nur solange kein Zündtest
+  veröffentlicht ist) der Satz zu den Zündtests und am Ende „Datenstand <Datum>.“ / „Data as of <date>.“. Das Datum kommt aus
+  den Daten (`nachweis()` in `src/lib/messdaten.ts`, wie bei der Nachweisleiste der Startseite), nicht von Hand.
 - **Link je Set:** die Produktseite, wenn sie freigegeben ist (`freigegebeneProduktseitenAdressen()`, `noindex: false`), sonst die
   Zeile des Sets in der Vergleichstabelle (`vergleichstest/#<Produkt-id>`, die Zeilen der Tabelle tragen diese ids).
 

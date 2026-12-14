@@ -19,9 +19,12 @@
 //   `separater-griff` or `buchenholzgriff`) wins; (b) the better overall rank by measurements; (c) the name,
 //   alphabetically in the language of the page.
 // - "Bushmen Hardy XL, ab Werk" is not offered (only "optimiert"), but it counts for the places.
-// - The set without cord ("keine-schnur", the Silent Bushcraft XXXL with the stand-in striker) stays in and always
-//   carries the note "no cord, striker not included": "no cord" follows from its cord measurement (`ohneSchnur`), "striker
-//   not included" from `striker_nicht_im_lieferumfang` in its data (`ohneStriker`), nothing is read from the note text.
+// - The set without cord ("keine-schnur", the Silent Bushcraft XXXL with the stand-in striker) stays in and carries the
+//   note "no cord, striker not included": "no cord" follows from its cord measurement (`ohneSchnur`), "striker not
+//   included" from `striker_nicht_im_lieferumfang` in its data (`ohneStriker`), nothing is read from the note text. Such a
+//   set is never "best fit" (operator, 14 December 2026), only an alternative, in its place of the order. If every set that
+//   meets the filters is of that kind, the first one is the result anyway (does not happen with today's data).
+// - Camping gas stove: the boxes say "hard ferro rod (my assessment)" instead of places (`harterFeuerstahl`).
 import type { CollectionEntry } from 'astro:content';
 import { messdaten, mittlerePlatz, PLATZ_WERT, platzeFuerWert, type PlatzMesswert, type SetZeile } from './messdaten';
 import type { Sprache } from './sprache';
@@ -146,6 +149,11 @@ export interface Treffer {
   ohneSchnur: boolean;
   /** The striker of the set is only a stand-in that is not part of the delivery (`striker_nicht_im_lieferumfang`). */
   ohneStriker: boolean;
+  /**
+   * Purpose "camping gas stove": the box says "hard ferro rod (my assessment)" instead of places (the places are those
+   * of the overall rank by measurements, which only order the sets and say nothing about hardness). `vorteile` is empty then.
+   */
+  harterFeuerstahl: boolean;
 }
 
 export interface Ergebnis {
@@ -164,6 +172,10 @@ export const MAX_VORTEILE = { passt: 3, alternative: 2 } as const;
 export const VORNE_BIS_PLATZ = 3;
 /** Number of sets shown: the best and two alternatives. */
 export const MAX_TREFFER = 3;
+
+/** A set without a cord (cord measurement "keine-schnur") or whose striker is not part of the delivery. */
+const ohneLieferumfang = (s: SetZeile): boolean =>
+  s.m.schnurmessung === 'keine-schnur' || s.m.striker_nicht_im_lieferumfang === true;
 
 /** Whether the set meets the filters of the choice. */
 function erfuellt(s: FinderSet, a: Auswahl): boolean {
@@ -216,11 +228,16 @@ export function finde(
   const treffer = (s: FinderSet, maxVorteile: number): Treffer => ({
     id: s.id,
     name: s.name,
-    vorteile: vorteile(s, werte, plaetze, maxVorteile),
+    vorteile: auswahl.zweck === 'camping' ? [] : vorteile(s, werte, plaetze, maxVorteile),
+    harterFeuerstahl: auswahl.zweck === 'camping' && s.harterFeuerstahl === 'ja',
     ohneSchnur: s.m.schnurmessung === 'keine-schnur',
     ohneStriker: s.m.striker_nicht_im_lieferumfang === true,
   });
-  const [erster, ...weitere] = geordnet.slice(0, MAX_TREFFER);
+  // A set without cord or without a striker of its own is never the best fit, only an alternative (operator, 14 December
+  // 2026). The best-ranked of the others is the result; the sets that cannot be the result keep their place in the order
+  // among the alternatives. Only if every set that meets the filters is of that kind, the first one is the result (with its note).
+  const erster = geordnet.find((s) => !ohneLieferumfang(s)) ?? geordnet[0];
+  const weitere = geordnet.filter((s) => s !== erster).slice(0, MAX_TREFFER - 1);
   return {
     auswahl,
     anzahl: geordnet.length,

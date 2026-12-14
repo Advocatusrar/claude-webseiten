@@ -22,9 +22,13 @@
 //   (14 December 2026: the Wildo Fire-Flash Pro Large and the Light My Fire Army, by name here, not read from the files,
 //   whose harter_feuerstahl tests/unit/setfinder.test.ts checks against this list). "Bushmen Hardy XL, ab Werk" is
 //   never offered.
-// - Shown: the best set and up to two alternatives. Advantages: the values of the purpose on place 1 to 3, best place
-//   first, at most three for the best set and two per alternative; a set with none of them on place 1 to 3 shows its
-//   best place. A set without cord (cord measurement "keine-schnur") carries the note "no cord", a set whose striker is
+// - Shown: the best set and up to two alternatives. A set without cord or without a striker in the delivery is never
+//   the best set (operator's decision of 14 December 2026): the first other set in the order is, the rest keep their
+//   order as alternatives (such sets included), at most two; only if every set that meets the filters is of that kind,
+//   the first one is the best set anyway. Advantages: the values of the purpose on place 1 to 3, best place first, at
+//   most three for the best set and two per alternative; a set with none of them on place 1 to 3 shows its best place.
+//   For the gas stove no places at all, only the line "hard ferro rod (my assessment)" (decision of 14 December 2026).
+//   A set without cord (cord measurement "keine-schnur") carries the note "no cord", a set whose striker is
 //   not part of the delivery (operator's decision of 11 December 2026, by name here: the Silent Bushcraft XXXL with the
 //   stand-in Sharpal 129N) "striker not included"; the Silent Bushcraft set has both.
 // - Link: the product page where the operator has released it in the language (noindex: false), otherwise the row of
@@ -203,6 +207,8 @@ export interface ErwarteterTreffer {
   anzahlVorteile: number;
   /** The places the advantages shown have, in order. */
   vorteilPlaetze: number[];
+  /** Gas stove: the line "hard ferro rod (my assessment)" instead of places. */
+  haerte: boolean;
   ohneSchnur: boolean;
   ohneStriker: boolean;
 }
@@ -212,6 +218,11 @@ export interface Erwartung extends Kombination {
   anzahl: number;
   /** Every such set in order. */
   reihenfolge: string[];
+  /**
+   * What the finder shows when the sets already shown are left out again and again (best set and alternatives of each
+   * round, one after the other): every set that meets the filters, in the order of the rounds.
+   */
+  runden: string[];
   /** The best set and up to two alternatives. */
   treffer: ErwarteterTreffer[];
 }
@@ -244,7 +255,7 @@ export function erwartung(sets: readonly RohSet[], k: Kombination, sprache: Spra
       gesamtplatz(a) - gesamtplatz(b) ||
       a.name[sprache].localeCompare(b.name[sprache], sprache === 'en' ? 'en-GB' : 'de'),
   );
-  const treffer = geordnet.slice(0, 3).map((s, i): ErwarteterTreffer => {
+  const treffer = gezeigt(geordnet).map((s, i): ErwarteterTreffer => {
     const alle = werte.flatMap((w): ErwarteterVorteil[] => {
       const x = p[w].get(s.id);
       return x ? [{ wert: w, ...x }] : [];
@@ -253,18 +264,41 @@ export function erwartung(sets: readonly RohSet[], k: Kombination, sprache: Spra
     const vorn = sortiert.filter((v) => v.platz <= 3);
     // No value on place 1 to 3: the best place, once (any of the values that share it).
     const kandidaten = vorn.length > 0 ? vorn : sortiert.filter((v) => v.platz === sortiert[0]?.platz);
-    const anzahlVorteile = vorn.length > 0 ? Math.min(vorn.length, i === 0 ? 3 : 2) : Math.min(sortiert.length, 1);
+    const anzahlVorteile =
+      k.zweck === 'camping'
+        ? 0
+        : vorn.length > 0
+          ? Math.min(vorn.length, i === 0 ? 3 : 2)
+          : Math.min(sortiert.length, 1);
     return {
       id: s.id,
       name: s.name,
-      kandidaten,
+      kandidaten: k.zweck === 'camping' ? [] : kandidaten,
       anzahlVorteile,
       vorteilPlaetze: kandidaten.slice(0, anzahlVorteile).map((v) => v.platz),
+      haerte: k.zweck === 'camping' && HARTE_SETS.includes(s.name.de),
       ohneSchnur: s.ohneSchnur,
       ohneStriker: s.ohneStriker,
     };
   });
-  return { ...k, anzahl: geordnet.length, reihenfolge: geordnet.map((s) => s.id), treffer };
+  const runden: string[] = [];
+  for (let rest = geordnet; rest.length > 0;) {
+    const runde = gezeigt(rest);
+    runden.push(...runde.map((s) => s.id));
+    rest = rest.filter((s) => !runde.includes(s));
+  }
+  return { ...k, anzahl: geordnet.length, reihenfolge: geordnet.map((s) => s.id), runden, treffer };
+}
+
+/**
+ * The sets shown for sets in order: the best set, then up to two alternatives. A set without cord or without a striker
+ * in the delivery is never the best set; the first other one is, unless there is none.
+ */
+function gezeigt(geordnet: readonly RohSet[]): RohSet[] {
+  const nurAlternative = (s: RohSet) => s.ohneSchnur || s.ohneStriker;
+  const erster = geordnet.find((s) => !nurAlternative(s)) ?? geordnet[0];
+  if (!erster) return [];
+  return [erster, ...geordnet.filter((s) => s !== erster).slice(0, 2)];
 }
 
 /** The key the page and the script use for a combination ("ab16|rechts|anfaenger"). */

@@ -3,8 +3,9 @@
 // - With the real product files: for each of the 16 combinations and in both languages, the number of sets that meet
 //   the filters, the best set and up to two alternatives in order, their advantages (the values of the purpose on place
 //   1 to 3 among ALL 13 measured sets with "von n" from the data, best place first, at most three and two, else the best
-//   place), the flag "calculated, not checked in practice" on the cord buffer only, and the parts of the delivery note
-//   ("no cord", "striker not included") on the Silent Bushcraft set only. Also the whole order of every combination, read from the module by leaving out the sets already
+//   place; for the gas stove no places but the flag "hard ferro rod"), the flag "calculated, not checked in practice" on
+//   the cord buffer only, and the parts of the delivery note ("no cord", "striker not included") on the Silent Bushcraft
+//   set only, which is never the best set (operator's decision of 14 December 2026). Also the whole order of every combination, read from the module by leaving out the sets already
 //   seen (they still count for the places), which takes in the tie-breaks the real data hold below the third place. The
 //   expectation is computed in tests/e2e/setfinder-erwartung.ts from the raw files, never through the module or
 //   src/lib/messdaten.ts.
@@ -12,7 +13,9 @@
 //   handle of its own, only for gloves and the bug-out bag; then the overall rank; then the name, alphabetically in the
 //   language), a missing value as the last place, places among all sets before the filters (the set never offered
 //   included), at most two advantages per alternative and three for the best set, the best place when no value is on
-//   place 1 to 3, fewer than three hits and none.
+//   place 1 to 3, fewer than three hits and none; a set without cord or without striker in the delivery never first
+//   (the next other set is, the rest keep their order, at most two alternatives), unless all sets are of that kind; for
+//   the gas stove the line on hardness and no places, the best-place fallback for the other purposes.
 // - Anchored apart from the module and src/data/set-regeln.json, by the operator's decisions written out in
 //   tests/e2e/setfinder-erwartung.ts: exactly the Wildo Fire-Flash Pro Large and the Light My Fire Army are rated hard
 //   (and the gas stove shows exactly these two for age 16 and over), exactly the Silent Bushcraft set has no striker in
@@ -83,6 +86,7 @@ function vergleiche(e: Ergebnis, soll: Erwartung, sprache: Sprache) {
     expect(t.name, `${name}: name in the language`).toBe(s.name[sprache]);
     expect(t.ohneSchnur, `${name}: note "no cord"`).toBe(s.ohneSchnur);
     expect(t.ohneStriker, `${name}: note "striker not included"`).toBe(s.ohneStriker);
+    expect(t.harterFeuerstahl, `${name}: line "hard ferro rod (my assessment)"`).toBe(s.haerte);
     expect(
       t.vorteile.map((v) => v.platz),
       `${name}: places of the advantages, best first (${JSON.stringify(s.kandidaten)})`,
@@ -115,9 +119,9 @@ describe.each(SPRACHEN)('set finder with the real product files (%s)', (sprache)
   );
 
   it.each(KOMBINATIONEN.map((k) => [`${k.alter}|${k.hand}|${k.zweck}`, k] as const))(
-    '%s: the whole order of the sets that meet the filters, ties included',
+    '%s: the whole order of the sets that meet the filters, ties included (round by round, as shown)',
     (_, k) => {
-      expect(ganzeReihenfolge(sets, k, sprache)).toEqual(erwartung(ROH, k, sprache).reihenfolge);
+      expect(ganzeReihenfolge(sets, k, sprache)).toEqual(erwartung(ROH, k, sprache).runden);
     },
   );
 
@@ -447,15 +451,75 @@ describe('set finder: the delivery note of a set', () => {
     ];
     const e = finde(sets, auswahl('anfaenger'), 'de', []);
     const treffer = [e.passt!, ...e.alternativen];
+    // "normal" ranks last but is the only one with cord and striker: the best set (decision of 14 December 2026).
     expect(treffer.map((t) => [t.id, t.ohneSchnur, t.ohneStriker])).toEqual([
+      ['normal', false, false],
       ['schnurlos', true, false],
       ['beides', true, true],
-      ['normal', false, false],
     ]);
     expect(treffer.map((t) => [lieferumfangText(t, 'de'), lieferumfangText(t, 'en')])).toEqual([
+      ['', ''],
       ['Ohne Schnur.', 'No cord.'],
       ['Ohne Schnur, Striker nicht im Lieferumfang.', 'No cord, striker not included.'],
-      ['', ''],
     ]);
+  });
+});
+
+describe('set finder: a set without cord or without striker in the delivery is never the best set', () => {
+  // Bug-out bag: the larger values rank first; "o" sets are without cord, "s" sets without striker in the delivery.
+  const reihe5 = (angaben: Record<string, Angaben>) =>
+    finde(
+      Object.entries(angaben).map(([id, a], i) => set(id, { ...MITTE, gesamt: 30 - i, ...a })),
+      auswahl('fluchtrucksack'),
+      'de',
+      [],
+    );
+
+  it('makes the first other set the best one; the rest keep their order as at most two alternatives', () => {
+    const e = reihe5({ o: { keineSchnur: true }, a: {}, b: {}, c: {} });
+    expect(reihe(e)).toEqual(['a', 'o', 'b']);
+    // At most three advantages for the best set, two for the set moved down among the alternatives.
+    expect(e.passt!.vorteile.length).toBeLessThanOrEqual(3);
+    expect(e.alternativen.map((x) => x.vorteile.length <= 2)).toEqual([true, true]);
+  });
+
+  it('does the same for a set with cord whose striker is not part of the delivery, and for two such sets', () => {
+    expect(reihe(reihe5({ s: { ohneStriker: true }, a: {}, b: {} }))).toEqual(['a', 's', 'b']);
+    expect(reihe(reihe5({ o: { keineSchnur: true }, s: { ohneStriker: true }, a: {}, b: {} }))).toEqual([
+      'a',
+      'o',
+      's',
+    ]);
+  });
+
+  it('changes nothing when such a set is not first', () => {
+    expect(reihe(reihe5({ a: {}, o: { keineSchnur: true }, b: {} }))).toEqual(['a', 'o', 'b']);
+  });
+
+  it('shows the first one as the result anyway when every set that meets the filters is of that kind', () => {
+    const e = reihe5({ o: { keineSchnur: true }, s: { keineSchnur: true, ohneStriker: true } });
+    expect(reihe(e)).toEqual(['o', 's']);
+    expect([e.passt?.ohneSchnur, e.anzahl]).toEqual([true, 2]);
+  });
+});
+
+describe('set finder: the gas stove shows the hardness instead of places', () => {
+  it('gives each set the line "hard ferro rod (my assessment)" and no places; the other purposes keep their places', () => {
+    const sets = [
+      set('h1', { ...MITTE, hart: true, gesamt: 30 }),
+      set('h2', { ...MITTE, hart: true, gesamt: 5, griff: 1, grifflaenge: 1, durchmesser: 1 }),
+      set('w', { ...MITTE, gesamt: 20 }),
+    ];
+    const camping = finde(sets, auswahl('camping'), 'de', []);
+    expect([camping.passt!, ...camping.alternativen].map((t) => [t.id, t.harterFeuerstahl, t.vorteile])).toEqual([
+      ['h1', true, []],
+      ['h2', true, []],
+    ]);
+    const handschuhe = finde(sets, auswahl('handschuhe'), 'de', []);
+    const treffer = [handschuhe.passt!, ...handschuhe.alternativen];
+    expect(treffer.map((t) => t.harterFeuerstahl)).toEqual([false, false, false]);
+    // Places as for any other purpose ("h2": last of three everywhere, two of them as an alternative); the best-place
+    // fallback: "shows the best place once when no value of the purpose is on place 1 to 3".
+    expect(treffer.find((t) => t.id === 'h2')!.vorteile.map((v) => v.platz)).toEqual([3, 3]);
   });
 });

@@ -29,8 +29,9 @@ const { passt, alternativen } = ergebnis;
       <p class="sf-name">
         <a href={link(passt.id)}>{passt.name}</a>
       </p>
-      {passt.vorteile.length > 0 && (
+      {(passt.harterFeuerstahl || passt.vorteile.length > 0) && (
         <ul class="sf-vorteile">
+          {passt.harterFeuerstahl && <li>{t.haerte}</li>}
           {passt.vorteile.map((v) => (
             <li>{vorteilText(v, sprache)}</li>
           ))}
@@ -47,8 +48,9 @@ const { passt, alternativen } = ergebnis;
               <p class="sf-name">
                 <a href={link(a.id)}>{a.name}</a>
               </p>
-              {a.vorteile.length > 0 && (
+              {(a.harterFeuerstahl || a.vorteile.length > 0) && (
                 <ul class="sf-vorteile">
+                  {a.harterFeuerstahl && <li>{t.haerte}</li>}
                   {a.vorteile.map((v) => (
                     <li>{vorteilText(v, sprache)}</li>
                   ))}

@@ -8,6 +8,7 @@
 // a link to the comparison table stands instead (operator's rule), and the page claims no result it cannot switch.
 // The result region is aria-live="polite": a change of a dropdown is announced. Nothing is stored or sent.
 import { getCollection } from 'astro:content';
+import Datum from './Datum.astro';
 import SetfinderErgebnis from './SetfinderErgebnis.astro';
 import {
   ALTERSGRUPPEN,
@@ -21,6 +22,7 @@ import {
   ZWECKE,
 } from '../lib/setfinder';
 import { SETFINDER_TEXTE } from '../lib/setfinder-texte';
+import { nachweis } from '../lib/messdaten';
 import { freigegebeneProduktseitenAdressen } from '../lib/produktseiten';
 import type { Sprache } from '../lib/sprache';
 import { pfade, pfadeEn, url } from '../lib/url';
@@ -36,6 +38,8 @@ const produkte = await getCollection('produkte');
 pruefeRegeldaten(produkte);
 const sets = finderSets(produkte, sprache);
 // The sentence "I have not published ignition tests yet" stands only while no product has a test of its own (as in llms.txt).
+// The data date is the newest date of the measurements, as on the start page (`nachweis`).
+const stand = nachweis(produkte)?.stand;
 const ohneZuendtests = !produkte.some((p) => p.data.eigenerTest);
 // A set that is excluded must exist, otherwise the rule is out of date and the build stops.
 for (const id of AUSGENOMMEN)
@@ -91,6 +95,12 @@ const felder = [
       <p>
         <strong>{t.hinweis.titel}:</strong> {t.hinweis.text}
         {ohneZuendtests && ` ${t.hinweis.ohneZuendtests}`}
+        {stand && (
+          <>
+            {' '}
+            {t.hinweis.stand} <Datum datum={stand} />.
+          </>
+        )}
       </p>
     </aside>
   </div>
