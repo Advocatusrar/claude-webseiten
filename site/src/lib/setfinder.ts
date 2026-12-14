@@ -1,0 +1,251 @@
+// The set finder (/set-finder/, /en/set-finder/): three choices (age group, hand, purpose) give the set that fits best, up
+// to two alternatives and the reason, computed from the product data at build time. Nothing is entered by hand: every
+// place and value comes from the measurements in src/content/produkte, through the ranking helpers of
+// src/lib/messdaten.ts (`platzeFuerWert`, `mittlerePlatz`). The page embeds the result of each of the 16 combinations;
+// the script only switches which one is shown (src/lib/setfinder-client.ts).
+//
+// The rules are the operator's, approved on 14 December 2026 (including the clarifications after the double check, which
+// win over the first outline). They are no test results; the page says "my rule" and "my assessment" and shows a note
+// that the result is calculated from measurements and rates no quality.
+//
+// - Places are always computed among ALL measured sets (13), then the filters are applied (so "place 1 of 13" means the
+//   same as on the product page). A missing value counts as the last place, as for the overall rank.
+// - Filters: children (5 to 15 years) only sets rated `kinderfreundlich: ja` (rod at least 20 cm overall); left-handers
+//   only `linkshaender: ja` (striker with at least two sharp edges); the purpose "gas stove while camping" only sets
+//   rated `harter_feuerstahl: ja`. The hardness is the operator's ASSESSMENT of 14 December 2026, no measurement
+//   (content.config.ts, tools/messdaten-import.py: HARTE_FEUERSTAEHLE).
+// - Order per purpose: the mean of the places of the values named for it, all equally weighted, larger is better.
+//   Tie-break, in this order: (a) for gloves and bug-out bag only, a rod with a handle of its own (design
+//   `separater-griff` or `buchenholzgriff`) wins; (b) the better overall rank by measurements; (c) the name,
+//   alphabetically in the language of the page.
+// - "Bushmen Hardy XL, ab Werk" is not offered (only "optimiert"), but it counts for the places.
+// - The set without cord ("keine-schnur", the Silent Bushcraft XXXL with the stand-in striker) stays in and always
+//   carries the note "no cord, striker not included" (`ohneSchnur`).
+import type { CollectionEntry } from 'astro:content';
+import { messdaten, mittlerePlatz, PLATZ_WERT, platzeFuerWert, type PlatzMesswert, type SetZeile } from './messdaten';
+import type { Sprache } from './sprache';
+
+/** The three choices of the page. The first value of each list is the start value (spec: "ab 16 Jahren", "Rechtshänder", "Für Anfänger"). */
+export const ALTERSGRUPPEN = ['ab16', 'kind'] as const;
+export const HAENDE = ['rechts', 'links'] as const;
+export const ZWECKE = ['anfaenger', 'fluchtrucksack', 'handschuhe', 'camping'] as const;
+export type Altersgruppe = (typeof ALTERSGRUPPEN)[number];
+export type Hand = (typeof HAENDE)[number];
+export type Zweck = (typeof ZWECKE)[number];
+
+export interface Auswahl {
+  alter: Altersgruppe;
+  hand: Hand;
+  zweck: Zweck;
+}
+
+/** The start combination the page shows when it loads. */
+export const STARTWAHL: Auswahl = { alter: ALTERSGRUPPEN[0], hand: HAENDE[0], zweck: ZWECKE[0] };
+
+/** Key of a combination, as in `data-kombi` of the page and the script: "ab16|rechts|anfaenger". */
+export const schluessel = (a: Auswahl): string => `${a.alter}|${a.hand}|${a.zweck}`;
+
+/** Every combination, 2 x 2 x 4 = 16, in the order of the dropdowns. */
+export const ALLE_AUSWAHLEN: readonly Auswahl[] = ALTERSGRUPPEN.flatMap((alter) =>
+  HAENDE.flatMap((hand) => ZWECKE.map((zweck): Auswahl => ({ alter, hand, zweck }))),
+);
+
+/** A value the finder ranks: the five of the product page, and the two the product page does not rank. */
+export type FinderWert = PlatzMesswert | 'puffer' | 'grifflaenge';
+
+type Stufe = 'ja' | 'nein' | 'eingeschraenkt' | 'ungeprueft';
+
+/** A measured set with the ratings of the operator the filters read (from the product file of the set). */
+export interface FinderSet extends SetZeile {
+  kinderfreundlich: Stufe;
+  linkshaender: Stufe;
+  /** The operator's assessment of 14 December 2026 (no measurement): the rod of this set is hard. */
+  harterFeuerstahl: Stufe;
+}
+
+const FINDER_WERT: Record<FinderWert, { einheit: 'cm' | 'mm'; wert: (s: SetZeile) => number | undefined }> = {
+  ...PLATZ_WERT,
+  // Calculated, not checked in practice: free cord length minus overall rod length minus rod extension (the cord reaches
+  // the rod tip when it is not negative).
+  puffer: { einheit: 'cm', wert: (s) => s.m.puffer_cm },
+  grifflaenge: { einheit: 'cm', wert: (s) => s.stab.m.nutzbare_grifflaenge_cm },
+};
+
+/** The values each purpose ranks, in the order of the rule sentence. All count equally. */
+export const ZWECK_WERTE: Record<Zweck, readonly FinderWert[]> = {
+  anfaenger: ['gesamt', 'griff', 'puffer'],
+  // The overall rod length, plus the values of the gloves.
+  fluchtrucksack: ['gesamt', 'griff', 'grifflaenge', 'durchmesser'],
+  handschuhe: ['griff', 'grifflaenge', 'durchmesser'],
+  // Overall rank by measurements: all five values of the product page.
+  camping: ['nutzbar', 'gesamt', 'schnur', 'durchmesser', 'griff'],
+};
+
+/** Purposes in which a rod with a handle of its own wins a tie (spec, clarification 2a). */
+const GRIFF_ENTSCHEIDET: ReadonlySet<Zweck> = new Set(['fluchtrucksack', 'handschuhe']);
+const EIGENER_GRIFF: ReadonlySet<string> = new Set(['separater-griff', 'buchenholzgriff']);
+
+/**
+ * Sets the finder does not offer (clarification 3): "Bushmen Hardy XL, ab Werk" stays out, only "optimiert" appears.
+ * Both are measured sets, so both count for the places.
+ */
+export const AUSGENOMMEN: readonly string[] = ['set-bushmen-hardy-xl-ab-werk'];
+
+/** An advantage of a set: a value with its place among all measured sets. */
+export interface Vorteil {
+  wert: FinderWert;
+  /** The value of the set. */
+  messwert: number;
+  einheit: 'cm' | 'mm';
+  platz: number;
+  /** Number of sets that have this value (the "n" of "place x of n"). */
+  von: number;
+  /** Calculated and not checked in practice (the buffer): the page adds that to the advantage. */
+  ungeprueft: boolean;
+}
+
+/** A set in the result: its advantages, best place first, and the note of the set without cord. */
+export interface Treffer {
+  id: string;
+  name: string;
+  vorteile: Vorteil[];
+  /** The set comes without a cord and without a striker of its own (cord "keine-schnur", stand-in striker). */
+  ohneSchnur: boolean;
+}
+
+export interface Ergebnis {
+  auswahl: Auswahl;
+  /** Number of sets that meet the filters. */
+  anzahl: number;
+  /** The set that fits best; undefined if no set meets the filters. */
+  passt: Treffer | undefined;
+  /** Up to two further sets, in order. */
+  alternativen: Treffer[];
+}
+
+/** At most this many advantages in the result box and in an alternative. */
+export const MAX_VORTEILE = { passt: 3, alternative: 2 } as const;
+/** Values on these places count as an advantage. */
+export const VORNE_BIS_PLATZ = 3;
+/** Number of sets shown: the best and two alternatives. */
+export const MAX_TREFFER = 3;
+
+/** Whether the set meets the filters of the choice. */
+function erfuellt(s: FinderSet, a: Auswahl): boolean {
+  if (a.alter === 'kind' && s.kinderfreundlich !== 'ja') return false;
+  if (a.hand === 'links' && s.linkshaender !== 'ja') return false;
+  if (a.zweck === 'camping' && s.harterFeuerstahl !== 'ja') return false;
+  return true;
+}
+
+/**
+ * The result for one choice. `sets` are ALL measured sets (the places are computed among them, then the filters apply);
+ * `ausgenommen` are the ids that are not offered (they still count for the places). `sprache` only decides how names
+ * are sorted in the last tie-break.
+ */
+export function finde(
+  sets: readonly FinderSet[],
+  auswahl: Auswahl,
+  sprache: Sprache = 'de',
+  ausgenommen: readonly string[] = AUSGENOMMEN,
+): Ergebnis {
+  const werte = ZWECK_WERTE[auswahl.zweck];
+  const plaetze = Object.fromEntries(werte.map((w) => [w, platzeFuerWert(sets, FINDER_WERT[w].wert)])) as Record<
+    FinderWert,
+    ReturnType<typeof platzeFuerWert>
+  >;
+  const letzter = sets.length;
+
+  // Sum of the places (a missing value counts as the last place). The number of values is the same for all sets, so the
+  // sum orders like the mean, without fractions.
+  const summe = (s: SetZeile) => werte.reduce((acc, w) => acc + (plaetze[w].get(s.id)?.platz ?? letzter), 0);
+  const ort = sprache === 'en' ? 'en-GB' : 'de';
+
+  const geeignet = sets.filter((s) => !ausgenommen.includes(s.id) && erfuellt(s, auswahl));
+  const geordnet = geeignet
+    .map((s) => ({
+      s,
+      summe: summe(s),
+      eigenerGriff: GRIFF_ENTSCHEIDET.has(auswahl.zweck) && EIGENER_GRIFF.has(s.stab.m.bauart ?? '') ? 1 : 0,
+      gesamtplatz: mittlerePlatz(sets, s.id).platz,
+    }))
+    .sort(
+      (a, b) =>
+        a.summe - b.summe ||
+        b.eigenerGriff - a.eigenerGriff ||
+        a.gesamtplatz - b.gesamtplatz ||
+        a.s.name.localeCompare(b.s.name, ort),
+    )
+    .map((x) => x.s);
+
+  const treffer = (s: FinderSet, maxVorteile: number): Treffer => ({
+    id: s.id,
+    name: s.name,
+    vorteile: vorteile(s, werte, plaetze, maxVorteile),
+    ohneSchnur: s.m.schnurmessung === 'keine-schnur' && (s.m.notiz ?? '').includes('Ersatz-Striker'),
+  });
+  const [erster, ...weitere] = geordnet.slice(0, MAX_TREFFER);
+  return {
+    auswahl,
+    anzahl: geordnet.length,
+    passt: erster && treffer(erster, MAX_VORTEILE.passt),
+    alternativen: weitere.map((s) => treffer(s, MAX_VORTEILE.alternative)),
+  };
+}
+
+/**
+ * The advantages of a set: the values of the purpose on place 1 to 3 among all sets, best place first (equal places in
+ * the order of the rule), at most `max`. A set with no value on place 1 to 3 shows its best place instead (clarification 7).
+ */
+function vorteile(
+  s: FinderSet,
+  werte: readonly FinderWert[],
+  plaetze: Record<FinderWert, ReturnType<typeof platzeFuerWert>>,
+  max: number,
+): Vorteil[] {
+  const alle = werte.flatMap((w): Vorteil[] => {
+    const platz = plaetze[w].get(s.id);
+    const messwert = FINDER_WERT[w].wert(s);
+    if (!platz || messwert === undefined) return [];
+    return [
+      {
+        wert: w,
+        messwert,
+        einheit: FINDER_WERT[w].einheit,
+        platz: platz.platz,
+        von: platz.von,
+        ungeprueft: w === 'puffer',
+      },
+    ];
+  });
+  // Array.prototype.sort is stable: equal places stay in the order of the rule.
+  const nachPlatz = [...alle].sort((a, b) => a.platz - b.platz);
+  const vorn = nachPlatz.filter((v) => v.platz <= VORNE_BIS_PLATZ);
+  return (vorn.length > 0 ? vorn : nachPlatz.slice(0, 1)).slice(0, max);
+}
+
+/** The result of every combination, in the order of `ALLE_AUSWAHLEN`. */
+export function alleErgebnisse(
+  sets: readonly FinderSet[],
+  sprache: Sprache = 'de',
+  ausgenommen: readonly string[] = AUSGENOMMEN,
+): Ergebnis[] {
+  return ALLE_AUSWAHLEN.map((a) => finde(sets, a, sprache, ausgenommen));
+}
+
+/**
+ * The measured sets (names in the language) with the ratings of their product files, for the filters. Throws, so that
+ * the build stops, if a set is missing a product file or the ratings.
+ */
+export function finderSets(produkte: readonly CollectionEntry<'produkte'>[], sprache: Sprache): FinderSet[] {
+  return messdaten(produkte, sprache).sets.map((s) => {
+    const d = produkte.find((p) => p.id === s.id)?.data;
+    if (!d) throw new Error(`Set ${s.id} has no product file for the set finder`);
+    return {
+      ...s,
+      kinderfreundlich: d.kinderfreundlich,
+      linkshaender: d.linkshaender,
+      harterFeuerstahl: d.harter_feuerstahl,
+    };
+  });
+}

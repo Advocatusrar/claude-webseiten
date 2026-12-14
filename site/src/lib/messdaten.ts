@@ -151,7 +151,7 @@ export interface PlatzZeile {
 }
 
 /** The value of a set for each ranked measurement; undefined where the file has none (for example no cord). */
-const PLATZ_WERT: Record<PlatzMesswert, { einheit: 'cm' | 'mm'; wert: (s: SetZeile) => number | undefined }> = {
+export const PLATZ_WERT: Record<PlatzMesswert, { einheit: 'cm' | 'mm'; wert: (s: SetZeile) => number | undefined }> = {
   nutzbar: { einheit: 'cm', wert: (s) => s.stab.m.nutzbare_stablaenge_cm },
   gesamt: { einheit: 'cm', wert: (s) => s.stab.m.gesamtlaenge_cm },
   schnur: { einheit: 'cm', wert: (s) => s.m.freie_laenge_cm },
@@ -159,9 +159,16 @@ const PLATZ_WERT: Record<PlatzMesswert, { einheit: 'cm' | 'mm'; wert: (s: SetZei
   griff: { einheit: 'cm', wert: (s) => s.striker.m.nutzbarer_griff_cm },
 };
 
-/** Places of all sets for one measurement: set id -> place and number of sets with a value (sets without a value are absent). */
-function platzJeSet(sets: readonly SetZeile[], messwert: PlatzMesswert): Map<string, { platz: number; von: number }> {
-  const wert = PLATZ_WERT[messwert].wert;
+/**
+ * Places of all sets for one value given by a function: set id -> place and number of sets with a value (sets without a
+ * value are absent). The larger value takes the better place; standard competition ranking (1, 2, 2, 4). The one
+ * implementation behind `plaetzeJeMesswert`, `mittlerePlatz` and the set finder (src/lib/setfinder.ts), which ranks two
+ * values more than the five of the product page (the buffer of the cord and the usable handle length of the rod).
+ */
+export function platzeFuerWert(
+  sets: readonly SetZeile[],
+  wert: (s: SetZeile) => number | undefined,
+): Map<string, { platz: number; von: number }> {
   // "Same" is the value rounded to 0.01 (the data has at most two decimals), so no floating point residue splits a tie.
   const hundertstel = (w: number) => Math.round(w * 100);
   const mitWert = sets.flatMap((s) => {
@@ -171,6 +178,11 @@ function platzJeSet(sets: readonly SetZeile[], messwert: PlatzMesswert): Map<str
   return new Map(
     mitWert.map(({ id, w }) => [id, { platz: mitWert.filter((x) => x.w > w).length + 1, von: mitWert.length }]),
   );
+}
+
+/** Places of all sets for one of the five values of the product page (see `platzeFuerWert`). */
+function platzJeSet(sets: readonly SetZeile[], messwert: PlatzMesswert): Map<string, { platz: number; von: number }> {
+  return platzeFuerWert(sets, PLATZ_WERT[messwert].wert);
 }
 
 /**
