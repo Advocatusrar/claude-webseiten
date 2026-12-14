@@ -16,7 +16,7 @@ const krumen: Krume[] = [
   { name: 'Unnützes Wissen', pfad: pfade.unnuetzesWissen },
 ];
 const description =
-  'Kuriose Fundstücke rund um Feuerstahl und Striker. Zum Start: wie der Striker im Handel heißt, aus meiner Stichprobe von 35 Feuerstahl-Sets.';
+  'Kuriose Fundstücke rund um Feuerstahl und Striker, etwa wie der Striker im Handel heißt: meistens Schaber, oft Multifunktionsschaber.';
 
 const jsonLd = [
   {
@@ -38,9 +38,9 @@ const jsonLd = [
     <div class="prose">
       <h1>Unnützes Wissen für Nerds</h1>
 
-      {/* TEXT VOM BETREIBER (freigegeben am 2026-12-13): die Texte der Abschnitte stehen in src/data/unnuetzes-wissen.ts */}
+      {/* TEXT VOM BETREIBER (Titel und Absätze, freigegeben am 2026-12-13, Absatz 1 geändert am 2026-12-14); die Beispiele hat ein Agent ausgewählt und geprüft. Texte in src/data/unnuetzes-wissen.ts */}
       {EINTRAEGE.map((e) => (
-        <section aria-labelledby={e.id}>
+        <section>
           <h2 id={e.id}>{e.titel}</h2>
           {e.absaetze.map((a) => (
             <p>{a}</p>

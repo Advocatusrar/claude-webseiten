@@ -23,16 +23,17 @@ export interface Eintrag {
 }
 
 export const EINTRAEGE: Eintrag[] = [
-  // TEXT VOM BETREIBER (freigegeben am 2026-12-13)
+  // TEXT VOM BETREIBER (freigegeben am 2026-12-13, Absatz 1 geändert am 2026-12-14): titel und absaetze.
+  // Die Beispiele hat ein Agent ausgewählt und geprüft (abgerufen am 2026-12-13).
   {
     id: 'striker-im-handel',
     titel: 'Wie heißt der Striker im Handel?',
     absaetze: [
-      'Wer so ein Set sucht, findet den Striker im Handel meistens als „Schaber“, oft als „Multifunktionsschaber“ und seltener als „Multitool-Striker“.',
+      'Wer so ein Set sucht, findet den Striker im Handel meistens unter einem Wort mit „Schaber“, oft als „Multifunktionsschaber“ und seltener als „Multitool-Striker“.',
       'In meiner Stichprobe von 35 Feuerstahl-Sets aus deutschsprachigen Shops (Stand Dezember 2026) hieß das Teil in 11 Sets „Multifunktionsschaber“, in 5 „Multitool-Schaber“ und in 8 schlicht „Schaber“. „Multitool-Striker“ stand nur in 4 Sets, „Multifunktions-Striker“ in 3. Selbst die Schreibweise schwankt, mal mit, mal ohne Bindestrich.',
     ],
     beispiele: {
-      einleitung: 'Beispiele aus dem Handel (abgerufen am 13. Dezember 2026):',
+      einleitung: 'Beispiele aus dem Handel:',
       liste: [
         {
           begriff: 'Schaber',
