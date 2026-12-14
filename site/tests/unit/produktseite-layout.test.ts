@@ -424,10 +424,12 @@ describe('release for search engines (noindex)', () => {
       robots: [],
       canonical: [absolut('de')],
       ogUrl: [absolut('de')],
+      // Base.astro builds the alternates with absoluteUrl() (import.meta.env.SITE, the SITE_URL of the build), canonical
+      // and og:url from Astro.site (here the container's SITE_URL): in the CI the two differ
       hreflang: [
-        ['de', absolut('de')],
-        ['en', absolut('en')],
-        ['x-default', absolut('de')],
+        ['de', absoluteUrl(PFAD.de)],
+        ['en', absoluteUrl(PFAD.en)],
+        ['x-default', absoluteUrl(PFAD.de)],
       ],
       umschalter: [url(PFAD.de), url(PFAD.en)],
     });
