@@ -1,5 +1,6 @@
 // Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
-// navigation in their order (Start / Home, comparison, calculators, blog, about me, contact), which
+// navigation in their order (Start / Home, comparison, calculators, blog, the German-only "Unnützes Wissen", about me,
+// contact; written out in tests/e2e/hauptnavigation.ts and held against SEITEN there), which
 // of them is marked current (the calculators on their own page, /rechner/ and /en/calculators/), the menu button for small screens with the navigation it controls, the language switcher behind the navigation, the script in
 // <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me
 // before the legal pages, and no link to llms.txt (removed 7 December 2026).
@@ -8,7 +9,8 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import Base from '../../src/layouts/Base.astro';
 import { url } from '../../src/lib/url';
-import type { Sprache } from '../../src/lib/sprache';
+import { SEITEN, type Sprache } from '../../src/lib/sprache';
+import { sollEintraege } from '../e2e/hauptnavigation';
 import { tags } from '../e2e/sprachen';
 
 const SITE_URL = 'https://www.example.org';
@@ -24,25 +26,12 @@ const seite = (pfad: string) =>
     slots: { default: '<h1>Titel</h1>' },
   });
 
-/** The entries each navigation must have, written out (not read from src/lib/ui.ts or SEITEN). */
-const NAVIGATION: Record<Sprache, [string, string][]> = {
-  de: [
-    ['Start', ''],
-    ['Vergleichstest', 'vergleichstest/'],
-    ['Rechner', 'rechner/'],
-    ['Blog', 'blog/'],
-    ['Über mich', 'ueber-mich/'],
-    ['Kontakt', 'kontakt/'],
-  ],
-  en: [
-    ['Home', 'en/'],
-    ['Comparison', 'en/comparison/'],
-    ['Calculators', 'en/calculators/'],
-    ['Blog', 'en/blog/'],
-    ['About me', 'en/about/'],
-    ['Contact', 'en/contact/'],
-  ],
-};
+/**
+ * The entries each navigation must have, as [text, path]: written out in hauptnavigation.ts, the entries whose page
+ * exists in the language (it throws if SEITEN disagrees with what it writes out).
+ */
+const NAVIGATION = (sprache: Sprache): [string, string][] =>
+  sollEintraege(SEITEN, sprache).map((e) => [e.text, e.pfad]);
 
 const FUSS: Record<Sprache, [string, string][]> = {
   de: [
@@ -93,6 +82,7 @@ describe('main navigation', () => {
     ['rechner/', 'de', 'Rechner', 'page'],
     ['blog/', 'de', 'Blog', 'page'],
     ['blog/feuerstahl-mit-kindern/', 'de', 'Blog', 'true'],
+    ['unnuetzes-wissen/', 'de', 'Unnützes Wissen', 'page'],
     ['ueber-mich/', 'de', 'Über mich', 'page'],
     ['kontakt/', 'de', 'Kontakt', 'page'],
     ['impressum/', 'de', undefined, undefined],
@@ -109,7 +99,7 @@ describe('main navigation', () => {
     'on /%s lists the %s entries in order and marks %j as %j, and no other entry',
     async (pfad, sprache, aktuell, wert) => {
       const eintraege = links(navigation(await seite(pfad)));
-      expect(eintraege.map(([t, h]) => [t, h])).toEqual(NAVIGATION[sprache].map(([t, p]) => [t, url(p)]));
+      expect(eintraege.map(([t, h]) => [t, h])).toEqual(NAVIGATION(sprache).map(([t, p]) => [t, url(p)]));
       expect(eintraege.filter(([, , c]) => c !== undefined).map(([t, , c]) => [t, c])).toEqual(
         aktuell === undefined ? [] : [[aktuell, wert]],
       );

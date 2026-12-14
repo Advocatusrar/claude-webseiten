@@ -70,6 +70,9 @@ export const GET: APIRoute = async () => {
   );
   z.push(`- [Blog](${absoluteUrl(pfade.blog)}): alle Artikel, neueste zuerst`);
   z.push(
+    `- [Unnützes Wissen für Nerds](${absoluteUrl(pfade.unnuetzesWissen)}): Kuriositäten rund um Feuerstahl und Striker, zum Beispiel wie der Striker im Handel heißt, mit Beispielen und Abrufdatum`,
+  );
+  z.push(
     `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, was ich selbst teste und womit ich messe`,
   );
   z.push(

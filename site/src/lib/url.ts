@@ -48,6 +48,7 @@ export const pfade = {
   kontakt: 'kontakt/',
   ueberMich: 'ueber-mich/',
   nachFeuerkurs: 'nach-dem-feuerkurs/',
+  unnuetzesWissen: 'unnuetzes-wissen/',
   impressum: 'impressum/',
   datenschutz: 'datenschutz/',
   artikel: (id: string) => `blog/${id}/`,
