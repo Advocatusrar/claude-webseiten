@@ -354,6 +354,13 @@ hr {
 
   .kopf-menue .site-nav ul {
     justify-content: flex-end;
+    /* Tighter than below 48rem so that the German navigation (seven items) stays in one row at 1280 px also in the widest
+       fallback font (DejaVu Sans, 14.5 px short before). The gap stays larger than the focus ring (3 px + 2 px offset). */
+    column-gap: calc(var(--space-2) - 2px);
+  }
+
+  .kopf-menue .site-nav a {
+    padding-inline: calc(var(--space-3) - 2px);
   }
 
   .menue-knopf {
