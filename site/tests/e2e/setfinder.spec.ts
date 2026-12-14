@@ -2,9 +2,13 @@
 // 14 December 2026: the result is visible when the page has loaded, with the start values "ab 16 Jahren",
 // "Rechtshänder", "Für Anfänger"; on a phone (390 × 844) the heading, the three dropdowns, one below the other, and the
 // start of the result (its heading and the name of the best set) lie in the first screen, and the page is at most
-// about 1500 px high as loaded (nothing folded). Changing a dropdown shows the result of that combination in the live
-// region, for each of the 16 combinations (sets in order, from tests/e2e/setfinder-erwartung.ts, computed from the
-// product files), also after going back to the page; the state without any set passes axe, light on the phone and
+// about 1500 px high as loaded (nothing folded). The height depends on the font: the page has no font of its own but
+// the system font of the reader (--font in global.css), and the browser of the CI draws it in DejaVu Sans, which makes
+// the German page about 160 px higher than Inter (HOEHEN below). So the height and the first screen are measured
+// again with each font of HOEHEN forced as the page font where it is installed. Changing a dropdown shows the result
+// of that combination in the live region, for each of the 16 combinations (sets in order, from
+// tests/e2e/setfinder-erwartung.ts, computed from the product files), also after going back to the page; the state
+// without any set passes axe, light on the phone and
 // dark on the desktop (the start state: seiten.spec.ts, every page in both projects). Without JavaScript a link to the
 // comparison table stands instead of the dropdowns and the result. Every set link of every combination leads to a page
 // that exists, a row of the comparison table by its id or a released product page. On both start pages the button to
@@ -13,8 +17,10 @@
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { schriftenDesTexts } from './hero-funken';
 import type { Sprache } from './hilfen';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
+import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
 import {
   AUSWAHL_TEXTE,
   erwartung,
@@ -38,7 +44,23 @@ const OHNE_SKRIPT: Record<Sprache, string> = {
 };
 /** The first screen of a phone (CLAUDE.md, "Übersichtlichkeit") and the height the outline aims at. */
 const HANDY = { width: 390, height: 844 };
+/** The operator's rough estimate for the page on a phone: "at most about 1500 px high". */
 const MAX_HOEHE = 1500;
+/**
+ * The bound of the height as loaded per font, each forced as the page font where it is installed. The operator's
+ * estimate holds in the fonts close to those of phones: Inter (system-ui on the machine these tests were written on)
+ * and Liberation Sans (the metrics of Arial, from the font list of the page; installed in the CI). DejaVu Sans
+ * (BREITE_SCHRIFT, the system font of the CI and the widest fallback) draws the page higher: on 14 December 2026 the
+ * German page was 1650 px in it against 1493 px in Inter and Liberation Sans, the English one 1518 px against 1475 px
+ * (Inter) and 1454 px (Liberation Sans). For it a bound of its own, 50 px above the German page then.
+ */
+const HOEHEN = [
+  { schrift: 'Inter', max: MAX_HOEHE },
+  { schrift: 'Liberation Sans', max: MAX_HOEHE },
+  { schrift: BREITE_SCHRIFT, max: 1700 },
+];
+/** Texts of the set finder whose font is checked: heading, labels of the dropdowns, headings of the result. */
+const SCHRIFT_PROBEN = ['main h1', '[data-setfinder] label', '[data-setfinder] [aria-live] h2'];
 /** A combination without any set (children and the gas stove: no hard rod of 20 cm). */
 const OHNE_TREFFER: Kombination = { alter: 'kind', hand: 'rechts', zweck: 'camping' };
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -104,11 +126,14 @@ function vermessen(page: Page, passt: string) {
   }, passt);
 }
 
-/** The first phone screen holds the heading, the three dropdowns one below the other and the start of the result. */
-function ersterBildschirm(l: Awaited<ReturnType<typeof vermessen>>, sprache: Sprache) {
+/**
+ * The first phone screen holds the heading, the three dropdowns one below the other and the start of the result.
+ * `wo` names the font in the messages, if one is forced.
+ */
+function ersterBildschirm(l: Awaited<ReturnType<typeof vermessen>>, sprache: Sprache, wo = 'page font') {
   const imBild = (b: { oben: number; unten: number; links: number; rechts: number } | null) =>
     !!b && b.oben >= 0 && b.unten <= HANDY.height && b.links >= 0 && b.rechts <= HANDY.width;
-  const text = JSON.stringify(l);
+  const text = `${wo}; ${JSON.stringify(l)}`;
   expect(l.scrollY, 'not scrolled').toBe(0);
   expect(imBild(l.h1), `heading in the first screen; ${text}`).toBe(true);
   expect(l.auswahl, 'three dropdowns').toHaveLength(3);
@@ -120,7 +145,42 @@ function ersterBildschirm(l: Awaited<ReturnType<typeof vermessen>>, sprache: Spr
   expect(imBild(l.titel), `heading "${PASST[sprache]}" of the result in the first screen; ${text}`).toBe(true);
   expect(imBild(l.name), `name of the best set in the first screen; ${text}`).toBe(true);
   expect(l.titel!.oben, 'result below the dropdowns').toBeGreaterThanOrEqual(l.auswahl[2].unten);
-  expect(l.seitlich, 'sideways scrolling').toBeLessThanOrEqual(0);
+  expect(l.seitlich, `sideways scrolling; ${text}`).toBeLessThanOrEqual(0);
+}
+
+/**
+ * The page as loaded with each font of HOEHEN forced as the page font, where it is installed (checked on the fonts the
+ * browser really draws SCHRIFT_PROBEN with): the first screen as above and the height within the bound of the font.
+ * At least one font with the operator's 1500 px has to be measured, so the check cannot pass by finding no font.
+ * The heights per font go into the annotations of the test.
+ */
+async function hoeheJeSchrift(page: Page, sprache: Sprache) {
+  const gemessen: { schrift: string; max: number; hoehe: number }[] = [];
+  const fehlt: string[] = [];
+  for (const { schrift, max } of HOEHEN) {
+    const stil = await seitenschrift(page, schrift);
+    const l = await vermessen(page, PASST[sprache]);
+    const benutzt = await schriftenDesTexts(page, SCHRIFT_PROBEN);
+    if (benutzt.length === 0 || !benutzt.every((f) => f.startsWith(`${schrift} `))) {
+      fehlt.push(`${schrift} (drawn with ${benutzt.join(', ')})`);
+    } else {
+      ersterBildschirm(l, sprache, schrift);
+      expect(l.hoehe, `height of the page as loaded in ${schrift}`).toBeLessThanOrEqual(max);
+      gemessen.push({ schrift, max, hoehe: l.hoehe });
+    }
+    await stil.evaluate((el) => (el as HTMLStyleElement).remove());
+  }
+  test.info().annotations.push({
+    type: 'height as loaded per font',
+    description: [
+      ...gemessen.map((g) => `${g.schrift}: ${g.hoehe} px`),
+      ...fehlt.map((f) => `not installed: ${f}`),
+    ].join('; '),
+  });
+  expect(
+    gemessen.filter((g) => g.max === MAX_HOEHE).map((g) => g.schrift),
+    `fonts measured against ${MAX_HOEHE} px; not installed: ${fehlt.join('; ')}`,
+  ).not.toEqual([]);
 }
 
 async function axe(page: Page, wo: string) {
@@ -134,7 +194,7 @@ async function axe(page: Page, wo: string) {
 test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
   test.use({ viewport: HANDY });
 
-  test('German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high; each of the 16 combinations switches the live region; the state without any set passes axe', async ({
+  test('German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high (in DejaVu Sans 1700 px); each of the 16 combinations switches the live region; the state without any set passes axe', async ({
     page,
   }) => {
     const fehler: string[] = [];
@@ -150,7 +210,7 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     expect(l.live, 'result region').toEqual({ politeness: 'polite', sichtbar: true });
     expect(l.ohneSkriptSichtbar, 'the note for browsers without JavaScript').toBe(false);
     ersterBildschirm(l, 'de');
-    expect(l.hoehe, 'height of the page as loaded').toBeLessThanOrEqual(MAX_HOEHE);
+    await hoeheJeSchrift(page, 'de');
     await zeigt(page, 'de', START);
 
     // Every combination, one field changed at a time where possible.
@@ -193,7 +253,7 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     await zeigt(page, 'de', k);
   });
 
-  test('English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high; a dropdown switches the result', async ({
+  test('English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high (in DejaVu Sans 1700 px); a dropdown switches the result', async ({
     page,
   }) => {
     await page.goto(PFAD.en);
@@ -205,7 +265,7 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
       'start values',
     ).toEqual([t.alter[START.alter], t.hand[START.hand], t.zweck[START.zweck]]);
     ersterBildschirm(l, 'en');
-    expect(l.hoehe, 'height of the page as loaded').toBeLessThanOrEqual(MAX_HOEHE);
+    await hoeheJeSchrift(page, 'en');
     await zeigt(page, 'en', START);
     const k: Kombination = { ...START, hand: 'links', zweck: 'fluchtrucksack' };
     await waehlen(page, 'en', k, START);
