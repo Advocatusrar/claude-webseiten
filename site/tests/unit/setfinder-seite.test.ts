@@ -79,6 +79,9 @@ const FALL: Record<
     lang: string;
     krumen: [string, string][];
     h1: string;
+    /** The title without the site name, and the end of the description (translation check of 14 December 2026). */
+    titel: string;
+    beschreibung: RegExp;
     passt: string;
     weniger: string;
     keines: string;
@@ -106,6 +109,8 @@ const FALL: Record<
       ['Set-Finder', 'set-finder/'],
     ],
     h1: 'Welches Feuerstahl-Set passt zu dir?',
+    titel: 'Set-Finder: Welches Feuerstahl-Set passt?',
+    beschreibung: /nach meinen Messwerten am besten passende Feuerstahl-Set und bis zu zwei Alternativen\.$/,
     passt: 'Passt am besten',
     weniger: 'Mehr Sets erfüllen diese Kriterien nicht.',
     keines: 'Kein gemessenes Set erfüllt diese Kriterien.',
@@ -146,6 +151,8 @@ const FALL: Record<
       ['Set finder', 'en/set-finder/'],
     ],
     h1: 'Which ferro rod set suits you?',
+    titel: 'Set finder: which ferro rod set suits you?',
+    beschreibung: /fits best according to my measurements, plus up to two alternatives\.$/,
     passt: 'Best fit',
     weniger: 'No more sets meet these criteria.',
     keines: 'No measured set meets these criteria.',
@@ -159,17 +166,17 @@ const FALL: Record<
       durchmesser: /rod diameter/,
       griff: /striker handle/,
       puffer: /cord buffer/,
-      grifflaenge: /handle length of the rod/,
+      grifflaenge: /handle length on the rod/,
     },
     regel: {
-      andere: /my rule counts: /,
-      camping: /^For the camping gas stove, a hard ferro rod counts in my assessment\./,
-      kinder: /children aged 5[^.]*20 cm/,
+      andere: /^For (?:beginners|the bug-out bag|use with gloves), what counts under my rule is: /,
+      camping: /^For the camping gas stove, what counts in my assessment is a hard ferro rod\./,
+      kinder: /For children from age 5, I show only sets whose rod is at least 20 cm long overall\./,
       links: /left-handers[^.]*(?:2|two) sharp edges/,
     },
     filterWorte: /left-hand|child|hard|assessment/i,
-    grundlage: /The basis is my measurements and my rules\./,
-    hinweis: [/calculated from measurements/, /no rating of quality/, /not published ignition tests yet/],
+    grundlage: /It is based on my measurements and my rules\./,
+    hinweis: [/calculated from measurements/, /is not a rating of quality/, /not published ignition tests yet/],
     ohneSkript: /JavaScript/,
   },
 };
@@ -391,12 +398,13 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
     const beschreibung = (x: string) => tags(x, 'meta').find((m) => m.name === 'description')?.content ?? '';
 
     expect(tags(h, 'html')[0].lang).toBe(f.lang);
-    expect(titel(h).endsWith(` | ${SEITENNAMEN[sprache]}`), `title "${titel(h)}"`).toBe(true);
+    expect(titel(h)).toBe(`${f.titel} | ${SEITENNAMEN[sprache]}`);
     expect([...titel(h)].length, `title "${titel(h)}"`).toBeLessThanOrEqual(60);
     expect(titel(h)).not.toBe(titel(vergleich));
     const d = beschreibung(h);
     expect([...d].length, `description "${d}"`).toBeGreaterThanOrEqual(50);
     expect([...d].length, `description "${d}"`).toBeLessThanOrEqual(155);
+    expect(d).toMatch(f.beschreibung);
     expect(d).not.toBe(beschreibung(vergleich));
     expect(tags(h, 'link').filter((l) => l.rel === 'canonical')).toEqual([
       expect.objectContaining({ href: absoluteUrl(f.pfad) }),

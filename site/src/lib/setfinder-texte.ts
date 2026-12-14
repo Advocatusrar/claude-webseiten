@@ -113,13 +113,13 @@ const DE: Texte = {
 const EN: Texte = {
   h1: 'Which ferro rod set suits you?',
   einleitung: 'Three choices, and I will show you the measured set that fits best.',
-  seitentitel: 'Set finder: Which ferro rod set suits you?',
+  seitentitel: 'Set finder: which ferro rod set suits you?',
   beschreibung:
-    'Choose age group, hand and purpose: the set finder shows the ferro rod set that fits best by my measurements, plus up to two alternatives.',
+    'Choose age group, hand and purpose: the set finder shows the ferro rod set that fits best according to my measurements, plus up to two alternatives.',
   krume: 'Set finder',
   auswahl: {
     gruppe: 'My choice',
-    alter: { label: 'Age group', optionen: { ab16: '16 years and over', kind: 'Child (5 to 15 years)' } },
+    alter: { label: 'Age group', optionen: { ab16: 'Age 16 and over', kind: 'Child (age 5 to 15)' } },
     hand: { label: 'Hand', optionen: { rechts: 'Right-hander', links: 'Left-hander' } },
     zweck: {
       label: 'Purpose',
@@ -144,7 +144,7 @@ const EN: Texte = {
   },
   hinweis: {
     titel: 'Note',
-    text: 'The basis is my measurements and my rules. The result is calculated from measurements and is no rating of quality. I have not published ignition tests yet.',
+    text: 'It is based on my measurements and my rules. The result is calculated from measurements and is not a rating of quality. I have not published ignition tests yet.',
   },
   ohneSchnur: 'No cord, striker not included.',
   vorteil: {
@@ -155,7 +155,7 @@ const EN: Texte = {
       schnur: 'for free cord length (calculated)',
       durchmesser: 'for rod diameter',
       griff: 'for usable striker handle',
-      grifflaenge: 'for usable handle length of the rod',
+      grifflaenge: 'for usable handle length on the rod',
       puffer: 'for cord buffer',
     },
     ungeprueft: 'calculated, not yet checked in practice',
@@ -163,14 +163,14 @@ const EN: Texte = {
   regel: {
     zweck: {
       anfaenger:
-        'For beginners, my rule counts: overall rod length, usable striker handle and cord buffer (does the cord reach the rod tip), weighted equally.',
+        'For beginners, what counts under my rule is: overall rod length, usable striker handle and cord buffer (does the cord reach the rod tip), weighted equally.',
       fluchtrucksack:
-        'For the bug-out bag, my rule counts: overall rod length plus the values for gloves, weighted equally; in a tie, a rod with a handle of its own wins.',
+        'For the bug-out bag, what counts under my rule is: overall rod length plus the values for gloves, weighted equally; in a tie, a rod with a handle of its own wins.',
       handschuhe:
-        'For use with gloves, my rule counts: usable striker handle, usable handle length of the rod and rod diameter, weighted equally; in a tie, a rod with a handle of its own wins.',
-      camping: 'For the camping gas stove, a hard ferro rod counts in my assessment.',
+        'For use with gloves, what counts under my rule is: usable striker handle, usable handle length on the rod and rod diameter, weighted equally; in a tie, a rod with a handle of its own wins.',
+      camping: 'For the camping gas stove, what counts in my assessment is a hard ferro rod.',
     },
-    kinder: `For children aged 5 and over I show only sets whose rod is at least ${KINDER_MIN_GESAMTLAENGE_CM} cm long overall.`,
+    kinder: `For children from age 5, I show only sets whose rod is at least ${KINDER_MIN_GESAMTLAENGE_CM} cm long overall.`,
     links: `For left-handers I show only sets whose striker has at least ${LINKSHAENDER_MIN_KANTEN} sharp edges.`,
   },
 };

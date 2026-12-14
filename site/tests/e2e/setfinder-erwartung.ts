@@ -11,7 +11,7 @@
 //   the sets with the value, so the free cord length and the buffer are "of 12"). Only then the filters apply.
 // - Order per purpose: the mean of the places of the values named for it, all equally weighted; a missing value counts
 //   as the last place (the number of measured sets), as for the overall rank. Beginners: overall rod length, usable
-//   striker handle, cord buffer. Gloves: usable striker handle, usable handle length of the rod, rod diameter. Bug-out
+//   striker handle, cord buffer. Gloves: usable striker handle, usable handle length on the rod, rod diameter. Bug-out
 //   bag: overall rod length plus the values of gloves. Gas stove: the overall rank by measurements (the five values of
 //   the product page: usable rod length, overall rod length, free cord length, rod diameter, usable striker handle).
 // - Tie, in this order: (a) for gloves and the bug-out bag only, a rod with a handle of its own (design
@@ -71,9 +71,9 @@ export const AUSWAHL_TEXTE: Record<
       camping: 'Für den Gaskocher beim Camping',
     },
   },
-  // docs/glossar.md, "Set-Finder".
+  // docs/glossar.md, "Set-Finder" ("age" before the number, as in "from age 5"; translation check of 14 December 2026).
   en: {
-    alter: { kind: 'Child (5 to 15 years)', ab16: '16 years and over' },
+    alter: { kind: 'Child (age 5 to 15)', ab16: 'Age 16 and over' },
     hand: { rechts: 'Right-hander', links: 'Left-hander' },
     zweck: {
       anfaenger: 'For beginners',
