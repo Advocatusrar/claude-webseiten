@@ -1,0 +1,64 @@
+---
+// "Unnützes Wissen für Nerds": curiosities about ferro rods and strikers, one H2 section per entry (src/data/unnuetzes-wissen.ts,
+// new entries are appended there). The text of the entries is the operator's (see the file for the approval dates); the
+// page itself adds nothing but the frame. German only for now: no English path in SEITEN (src/lib/sprache.ts), so no
+// switcher, no hreflang and no entry in the English navigation. In the main navigation as "Unnützes Wissen".
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Datum from '../components/Datum.astro';
+import { SITE } from '../site';
+import { EINTRAEGE } from '../data/unnuetzes-wissen';
+import { absoluteUrl, pfade } from '../lib/url';
+import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+
+const krumen: Krume[] = [
+  { name: 'Start', pfad: pfade.start },
+  { name: 'Unnützes Wissen', pfad: pfade.unnuetzesWissen },
+];
+const description =
+  'Wie heißt der Striker im Handel? Meine Stichprobe von 35 Feuerstahl-Sets zeigt: meist „Schaber“ oder „Multifunktionsschaber“, selten „Multitool-Striker“.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Unnützes Wissen für Nerds',
+    url: absoluteUrl(pfade.unnuetzesWissen),
+    inLanguage: SITE.sprache,
+    description,
+    publisher: ORGANISATION,
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title="Unnützes Wissen für Nerds: Namen des Strikers" description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <div class="prose">
+      <h1>Unnützes Wissen für Nerds</h1>
+
+      {/* TEXT VOM BETREIBER (freigegeben am 2026-12-13): die Texte der Abschnitte stehen in src/data/unnuetzes-wissen.ts */}
+      {EINTRAEGE.map((e) => (
+        <section aria-labelledby={e.id}>
+          <h2 id={e.id}>{e.titel}</h2>
+          {e.absaetze.map((a) => (
+            <p>{a}</p>
+          ))}
+          {e.beispiele && (
+            <>
+              <p id={`${e.id}-beispiele`}>{e.beispiele.einleitung}</p>
+              <ul class="quellen" aria-labelledby={`${e.id}-beispiele`}>
+                {e.beispiele.liste.map((b) => (
+                  <li>
+                    „{b.begriff}“: <a href={b.url}>{b.titel}</a>, abgerufen am <Datum datum={b.abgerufen} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>

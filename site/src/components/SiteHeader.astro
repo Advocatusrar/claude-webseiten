@@ -23,7 +23,7 @@ const ui = UI[sprache];
 const name = SPRACHEN[sprache].seite.name;
 const start = seitenPfad('start', sprache) ?? '';
 
-const namen: SeitenName[] = ['start', 'vergleichstest', 'rechner', 'blog', 'ueberMich', 'kontakt'];
+const namen: SeitenName[] = ['start', 'vergleichstest', 'rechner', 'blog', 'unnuetzesWissen', 'ueberMich', 'kontakt'];
 const punkte = namen.flatMap((n) => {
   const pfad = seitenPfad(n, sprache);
   return pfad === undefined ? [] : [{ name: ui.seiten[n], pfad }];
