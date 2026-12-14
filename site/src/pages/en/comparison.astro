@@ -15,6 +15,7 @@ import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { autorLd, breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 import { datumIso } from '../../lib/format';
 import { tabelleNachUeberschrift } from '../../lib/methode';
+import { produktseitenAdressen } from '../../lib/produktseiten';
 import { messdaten, produkttabelle } from '../../lib/messdaten';
 
 type Produkt = CollectionEntry<'produkte'>;
@@ -175,7 +176,7 @@ const jsonLd = [
           appear here with the first tests.
         </p>
       )}
-      <Messdaten produkte={produkte} sprache="en" />
+      <Messdaten produkte={produkte} sprache="en" produktseiten={await produktseitenAdressen('en')} />
       {allgemein.length > 0 && (
         <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="products-caption">
           <table class="tabelle-breit">

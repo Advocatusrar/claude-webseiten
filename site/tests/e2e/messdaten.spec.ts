@@ -19,10 +19,12 @@
 //   that is a number, once, and nothing else (not "keine Schnur", not the share), and no cell text has one; a screen
 //   reader gets short name, value, unit, then the share (accessibility tree, generated content included). The share is
 //   its figure, then the bar, on one line in one inline-flex box, behind or below the value. Every "Alle Maße" is
-//   closed as delivered, nothing of its blocks shown; Enter on the first summary opens it alone and shows its three
-//   blocks, named by their titles; "Begriffe erklärt" is closed too, the space key shows all its terms. Then the same
-//   page widened to 1280 px (the table of wide screens; measured here, not again in desktop-dunkel): no unit after any
-//   value, each column head with its unit once, the share still figure then bar. At twice the size with every block
+//   closed as delivered, nothing of its blocks shown; Enter on the first summary opens it alone and shows its four
+//   blocks, named by their titles (the fourth, "Eignung" / "Suitability", holds the ratings for children and
+//   left-handers; its values are checked in the unit test); "Begriffe erklärt" is closed too, the space key shows all its
+//   terms. Then the same page widened to 1280 px (the table of wide screens; measured here, not again in desktop-dunkel):
+//   no unit after any value, each column head with its unit once, the share still figure then bar, and the block
+//   "Eignung" of the open "Alle Maße" in a row of its own below the three blocks of values, across the whole grid. At twice the size with every block
 //   open (tabellen-schriftgroesse.spec.ts, also: nothing in an open "Alle Maße" past its edge or cut off), page
 //   overflow and focusable scroll areas at 320 and 360 px (schriftgroesse-alle-seiten.spec.ts) and axe
 //   (seiten.spec.ts) these tables are checked with all others. One page load per page; the keyboard, not a click,
@@ -38,7 +40,7 @@
 //   marks and values) at 360 and 320 px, where some of them have to move to the next line (control): in the wider
 //   font of the CI they broke across two lines at 360 px (December 2026), which the page font of a local run does not
 //   show. Where DejaVu Sans is not installed that part is noted as an annotation and not run. A screen reader gets
-//   value, unit, mark, one space between ("Durchmesser Stab: 12,79 mm aus Foto"; wide "12,79 aus Foto"). The three
+//   value, unit, mark, one space between ("Durchmesser Stab: 12,79 mm aus Foto"; wide "12,79 aus Foto"). The four
 //   block titles of an open "Alle Maße" and "Begriffe erklärt" are headings of level 4.
 // - The jump link under the lead ("Zu den 13 gemessenen Sets" / "To the 13 measured sets", the count from the product
 //   files), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
@@ -135,7 +137,7 @@ const HANDY = { width: 390, height: 844 };
 /**
  * The comparison pages with the wording of the jump link under the lead, the id of their table of the sets and the
  * mark of a calculated column; the name of the summary "Alle Maße" of the first set (screen reader text included) and
- * of its three blocks.
+ * of its four blocks.
  */
 const SEITEN = [
   {
@@ -144,7 +146,7 @@ const SEITEN = [
     tabellen: ['sets'],
     berechnet: 'berechnet',
     alleMasse: 'Alle Maße zu Bushmen Hardy XL, ab Werk',
-    bloecke: ['Stab: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Schnur'],
+    bloecke: ['Stab: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Schnur', 'Eignung'],
     begriffe: 'Begriffe erklärt',
     marken: { foto: 'aus Foto', annahme: 'Annahme' },
     markenNamen: {
@@ -158,7 +160,7 @@ const SEITEN = [
     tabellen: ['sets'],
     berechnet: 'calculated',
     alleMasse: 'All dimensions for Bushmen Hardy XL, as delivered',
-    bloecke: ['Rod: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Cord'],
+    bloecke: ['Rod: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Cord', 'Suitability'],
     begriffe: 'Terms explained',
     marken: { foto: 'from photo', annahme: 'assumption' },
     markenNamen: {
@@ -567,7 +569,7 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
       expect(markenNamen(schmal, schmalNamen), 'accessible names of marked cells').toEqual(seite.markenNamen.schmal);
 
       // "Alle Maße": closed as delivered, nothing of the blocks shown. Enter on the first summary opens it (keyboard):
-      // its three blocks, named by their titles, with their values; the other sets stay closed.
+      // its four blocks, named by their titles, with their values; the other sets stay closed.
       const aufklapp = page.locator('table.tabelle-mess details.mess-aufklapp');
       await expect(aufklapp).toHaveCount(13);
       const offen = () => aufklapp.evaluateAll((alle) => alle.map((d) => (d as HTMLDetailsElement).open));
@@ -582,7 +584,7 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
       await page.keyboard.press('Enter');
       await expect(erstes).toHaveJSProperty('open', true);
       const gruppen = erstes.locator('.mess-bloecke').getByRole('group');
-      await expect(gruppen).toHaveCount(3);
+      await expect(gruppen).toHaveCount(seite.bloecke.length);
       for (const [i, name] of seite.bloecke.entries()) {
         await expect(gruppen.nth(i)).toHaveAccessibleName(name);
         await expect(gruppen.nth(i).locator('dd').first()).toBeVisible();
@@ -614,6 +616,23 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
       // carry it, once each), the share still figure then bar, behind or below the value.
       await page.setViewportSize({ width: 1280, height: 900 });
       expect(await page.evaluate(() => matchMedia('(max-width: 40rem)').matches), 'media query (control)').toBe(false);
+      // The block "Eignung" of the open "Alle Maße" (the last one) takes a row of its own below the three blocks of
+      // values and the whole width of their grid.
+      expect(
+        await erstes.locator('.mess-bloecke').evaluate((raster) => {
+          const bloecke = [...raster.querySelectorAll(':scope > [role="group"]')].map((b) => b.getBoundingClientRect());
+          const r = raster.getBoundingClientRect();
+          const stil = getComputedStyle(raster);
+          const eignung = bloecke.at(-1)!;
+          return {
+            bloecke: bloecke.length,
+            darunter: eignung.top >= Math.max(...bloecke.slice(0, -1).map((b) => b.bottom)),
+            links: Math.abs(eignung.left - (r.left + parseFloat(stil.paddingLeft))) < 1,
+            rechts: Math.abs(eignung.right - (r.right - parseFloat(stil.paddingRight))) < 1,
+          };
+        }),
+        'block "Eignung" in the table of wide screens',
+      ).toEqual({ bloecke: seite.bloecke.length, darunter: true, links: true, rechts: true });
       const breit = await page.evaluate(zellenLage);
       const breitNamen = await zellenNamen(page);
       expect(

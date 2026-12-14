@@ -2,7 +2,8 @@
 title: "Feuerstahl kaufen: Worauf du achten solltest"
 description: "Entscheidend sind Größe und Härte des Stabs, ein sicherer Griff und ein passender Striker, nicht Anschlagzahlen oder Funkentemperaturen aus der Werbung."
 pubDate: 2026-10-22
-stand: 2026-10-22
+stand: 2026-12-13
+updatedDate: 2026-12-13
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
@@ -235,7 +236,7 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 - Funken fliegen in Zugrichtung. Halte dein Gesicht aus der Flugbahn.
 - Funken können trockenes Laub, Gras und Papier entzünden. Übe nur dort, wo kein ungewollter Brand entstehen kann, und halte Wasser zum Löschen bereit.
 - Ob und wo du draußen Feuer machen darfst, klärst du vorher. Mehr dazu im Artikel [Feuer machen: Regeln und Sicherheit](../feuer-machen-regeln-sicherheit/).
-- Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Die Werte im Rechner zur Stablänge nach Alter sind meine Annahmen und keine Sicherheitsempfehlung.
+- Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/). Im Rechner zur Stablänge nach Alter folgt die Stablänge meiner Regel (für Kinder ab 5 Jahren mindestens 20 cm Gesamtlänge, ab 16 Jahren mindestens 7,5 cm). Die Spannen für den Durchmesser sind meine Annahmen. Beides ersetzt die Aufsicht nicht.
 
 ## Was ich selbst teste
 

@@ -296,6 +296,7 @@ hat einen `status`:
 | `annahme`  | Platzhalter, noch nicht belegt | „Annahme“, plus Hinweis „Vorläufige Werte“ über dem Rechner (sagt „Alle“ oder „Einige“); Ergebnis als „vorläufiger Richtwert“ bzw. „mit den vorläufigen Annahmen“, nie als Empfehlung |
 | `quelle`   | belegter Literaturwert         | „Quelle“ mit Link; `quelle` als URL oder `{ "titel", "url", "abgerufen" }`                                                                                                            |
 | `gemessen` | eigene Messung des Betreibers  | „Eigene Messung“                                                                                                                                                                      |
+| `regel`    | Regel des Betreibers           | „Meine Regel“ (nur als `laenge_status` einer Altersgruppe, siehe unten)                                                                                                               |
 
 Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse`
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer
@@ -305,6 +306,38 @@ Optional je Altersgruppe: `aufsicht_status: "verweis"`. Ist der Aufsichtstext ei
 Richtwert), heißt die Zeile nur „Aufsicht“ („Supervision“) statt „Aufsicht (ungeprüfte Annahme)“,
 auch wenn die Gruppe `status: "annahme"` hat. Stablänge und Durchmesser behalten ihren Status,
 Badge und vorläufigen Satz. Ohne das Feld gilt: Annahme-Gruppe, Annahme-Beschriftung.
+
+Optional je Altersgruppe: `laenge_status: "regel"` und `laenge_hinweis`. Die Stablänge der Gruppe ist dann
+eine Regel des Betreibers (Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren), keine
+Annahme; `laenge_hinweis` ist der Satz dazu (Deutsch in der Datei, die Übersetzung in `hinweisEn()` in
+`src/lib/rechner-en.ts`). Der `status` der Gruppe beschreibt dann nur den Durchmesser und bleibt `annahme`,
+solange der Betreiber dafür nichts belegt hat. Angezeigt wird „Länge: Meine Regel; Durchmesser: …“, der Satz
+nennt die Länge „meine Regel“ und den Durchmesser nach seinem echten Status. Die Obergrenze einer Spanne
+(`laenge_mm.max`) darf fehlen: „ab 200 mm“ (`spanneText`). Derzeit hat jede Altersgruppe
+`laenge_status: regel` (5 bis 15 Jahre: Stab mit mindestens 20 cm Gesamtlänge; ab 16 Jahren: mindestens
+7,5 cm); nur Durchmesser und Aufsicht sind noch Annahmen. Die Seiten, die auf die Regel verweisen („Nach dem
+Feuerkurs“, die Kinderartikel, der Hinweis über dem Rechner), nennen beide Längen; hat nur ein Teil der Gruppen die
+Regel, nennen sie das Höchstalter aus den Daten und sagen, dass die Länge danach eine Annahme ist. Die Mess-Einstufung der Sets
+für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py`
+(`eignung_set()`).
+
+## Produktseiten (Collection `produkttexte`)
+
+Eine Produktseite besteht aus dem Produkt-Set in `src/content/produkte/` (Messwerte, Einstufungen) und einem
+Produkttext des Betreibers: `src/content/produkttexte/<id>.md` (Deutsch) und
+`src/content/produkttexte-en/<id>.md` (Englisch, `original:` nennt den deutschen Text). Die Adresse steht im
+Frontmatter; je Seite gibt es eine kleine Wrapper-Seite in `src/pages/` (Layout `Produktseite.astro`).
+Messwerte, Einstufungen und Plätze kommen aus den Produktdaten; was der Hersteller behauptet, steht nur
+unter „Herstellerangaben“ (`hersteller.angaben`, mit Quelle und Abrufdatum), bei Bedarf mit einer
+`einordnung` (Text plus Link auf den erklärenden Artikelabschnitt). Texte des Betreibers sind mit
+`# TEXT VOM BETREIBER (freigegeben am …)` markiert; Agenten ändern sie nicht ohne Freigabe.
+
+**Freigabe:** Solange `noindex: true` im Frontmatter steht (Standardwert, wenn die Zeile fehlt), ist die Seite
+nicht indexierbar, steht nicht in der Sitemap und hat weder `hreflang` noch Sprachumschalter. Freigeben heißt
+`noindex: false` in **beiden** Dateien (Deutsch und Englisch) und den Test dazu anpassen, erst nach
+ausdrücklicher Freigabe des Betreibers. Freigegebene Seiten (Beast 8, 2026-12-13) haben dann Canonical,
+`hreflang` und Umschalter (über `Base.astro`), stehen in der Sitemap und in `llms.txt` (Abschnitt
+„Produktseiten“, aus den Produkttexten ohne `noindex`).
 
 ## Werbung und Affiliate-Links
 

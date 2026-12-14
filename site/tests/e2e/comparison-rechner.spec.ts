@@ -62,14 +62,25 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
   test('keyboard input updates the age result, supervision and accessible status', async ({ page }) => {
     const [juengstes, hoechstes] = [ALLE_ALTER[0], ALLE_ALTER.at(-1)!];
     // What the oldest age shows follows its group: an assumption keeps "(unverified assumption)" in the sentence, and
-    // in the label unless the note is a pointer (aufsicht_status "verweis").
+    // in the label unless the note is a pointer (aufsicht_status "verweis"). A rod length by the operator's rule
+    // (laenge_status "regel", every group since 13 December 2026) is a guide value marked "(my rule)", and the sentence
+    // goes on with the diameter, an assumption or not by the group's status.
     const gruppe = ALTERSGRUPPEN.find((g) => hoechstes >= g.von && hoechstes <= g.bis)!;
     const annahme = gruppe.status === 'annahme';
     const titel =
       annahme && gruppe.aufsicht_status !== 'verweis' ? 'Supervision (unverified assumption)' : 'Supervision';
-    const satz = annahme
-      ? `Provisional guide value for ${hoechstes} years (unverified assumption)`
-      : `Guide value for ${hoechstes} years`;
+    const { min, max } = gruppe.laenge_mm;
+    const laenge = max === undefined ? `at least ${min} mm` : min === max ? `${min} mm` : `${min} to ${max} mm`;
+    const satz =
+      gruppe.laenge_status === 'regel'
+        ? `Guide value for ${hoechstes} years: rod length ${laenge} (my rule). ${
+            annahme
+              ? 'Provisional guide value for the diameter (unverified assumption)'
+              : 'Guide value for the diameter'
+          }`
+        : annahme
+          ? `Provisional guide value for ${hoechstes} years (unverified assumption)`
+          : `Guide value for ${hoechstes} years`;
     await page.goto('en/calculators/');
     const age = page.locator('[data-rechner="alter"]');
     const slider = age.locator('#alt-alter');

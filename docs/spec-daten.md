@@ -54,6 +54,17 @@ Personenangaben.
   „Striker: Worauf achten“). Die Seite zeigt es im Block „Striker“ unter „Alle Maße“ als eigenen Satz „Kanten laut Hersteller aus
   Wolframkarbid (Quelle)“ mit Link, nie vermischt mit den eigenen Messungen; die eigene Beobachtung „sehr stabile und
   harte Kanten“ bleibt in der Notiz.
+  Entscheidung des Betreibers am 13.12.2026: Beim Stab des Forest Fundamentals Beast 8 Zoll stehen Länge (203,2 mm) und
+  Durchmesser (12,7 mm) unter `herstellerangaben` mit `quelle_url`
+  (https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2, abgerufen am 13.12.2026). Das Importskript erzeugt
+  sie (`HERSTELLERANGABEN`), sonst löschte der nächste Import sie. Die Freitext-Angaben des Herstellers (Anschläge, Schnur,
+  Striker) und das Abrufdatum stehen im Produkttext der Produktseite (`site/src/content/produkttexte/`), den kein Import berührt.
+  Ebenso leitet das Skript die Eignung der Sets aus den Daten ab (Regeln des Betreibers vom 13.12.2026, `eignung_set()`):
+  Stab gesamt mindestens 20 cm (`KINDER_MIN_GESAMTLAENGE_CM`) ergibt `kinderfreundlich: ja` (für Kinder ab 5 Jahren), ein
+  Striker mit mindestens zwei scharfen Kanten (`LINKSHAENDER_MIN_KANTEN`) ergibt `linkshaender: ja`. Trifft keine Regel zu, bleibt
+  das Feld `ungeprueft`; „nein“ vergibt keine Regel. Stand: 3 Sets für Kinder (Beast 8, Ödland XXL 20 cm, Silent Bushcraft XXXL),
+  9 Sets für Linkshänder. Gemessene Sets stehen nicht in der Produkttabelle des Vergleichstests und damit nicht in deren
+  Spalten „Linkshänder“ und „Kinderfreundlich“.
 - **Sharpal 129N und Silent Bushcraft XXXL:** Der Sharpal ist nur ein Ersatz-Striker für den Silent Bushcraft XXXL,
   der ohne Striker kommt, nicht der Referenz-Striker der Testmethode (Entscheidung des Betreibers am 11.12.2026). Die
   Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar).

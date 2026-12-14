@@ -16,31 +16,60 @@ import { SITE } from '../site';
 import { getCollection } from 'astro:content';
 import daten from '../data/rechner.json';
 import { alleArtikel } from '../lib/blog';
-import { kinderEignungGemessenerInTabelle } from '../lib/messdaten';
-import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
+import { kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../lib/messdaten';
+import { produktseitenAdressen, produktseitenNamen } from '../lib/produktseiten';
+import { anteilAnnahmen, laengeIstRegel, type RechnerDaten } from '../lib/rechner';
 import { ZIELGRUPPEN } from '../lib/labels';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 
 const kinderArtikel = (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
 // Whether the age groups of the calculator are assumptions (status annahme), all of them or some.
-const annahmen = anteilAnnahmen((daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen);
+const altersgruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
+const annahmen = anteilAnnahmen(altersgruppen);
+// The rod length of the children's age groups is the operator's rule, not an assumption (rechner.json: laenge_status).
+const laengeRegel = altersgruppen.some((g) => laengeIstRegel(g));
+// The age up to which the rule applies; the older groups keep their assumption.
+const regelBis = Math.max(0, ...altersgruppen.filter((g) => laengeIstRegel(g)).map((g) => g.bis));
+const regelNurTeil = laengeRegel && altersgruppen.some((g) => !laengeIstRegel(g));
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
-const kinderUngeprueft = !kinderEignungGemessenerInTabelle(await getCollection('produkte'));
+const produkte = await getCollection('produkte');
+const kinderUngeprueft = !kinderEignungGemessenerInTabelle(produkte);
+// The measured sets the operator has classed as suitable for children, each with its product page where there is one.
+const produktseiten = await produktseitenAdressen('de');
+const produktNamen = await produktseitenNamen('de');
+const eignung = kinderEignungGemessenerSets(produkte, 'de', produktNamen);
+// Every rating that occurs among the measured sets is named; only the sets still at "ungeprueft" count as not checked.
+const kinderGruppen = [
+  { sets: eignung.ja, einzahl: 'gilt', mehrzahl: 'gelten', text: 'als kinderfreundlich' },
+  { sets: eignung.eingeschraenkt, einzahl: 'ist', mehrzahl: 'sind', text: 'nur eingeschränkt für Kinder geeignet' },
+  { sets: eignung.nein, einzahl: 'ist', mehrzahl: 'sind', text: 'nicht für Kinder geeignet' },
+].filter((g) => g.sets.length > 0);
+const ungeprueftSets = eignung.ungeprueft.length;
 
 // The sentences that depend on that data. Built here, so that the spaces between them are certain.
 const rechnerSatz = [
-  'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser.',
-  annahmen === 'alle' && 'Diese Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
-  annahmen === 'einige' && 'Einige dieser Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
-  'Die Spannen sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
+  laengeRegel
+    ? `Der Rechner darunter zeigt für ein Alter die Stablänge nach meiner Regel${regelNurTeil ? ` bis ${regelBis} Jahre` : ''} (${regelNurTeil ? 'Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren' : 'für Kinder ab 5 Jahren Gesamtlänge mindestens 20 cm, ab 16 Jahren mindestens 7,5 cm'}${regelNurTeil ? `; ab ${regelBis + 1} Jahren ist die Länge eine Annahme` : ''}) und eine Spanne für den Durchmesser.`
+    : 'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser.',
+  annahmen === 'alle' &&
+    `${laengeRegel ? 'Die Spannen für den Durchmesser' : 'Diese Spannen'} sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.`,
+  annahmen === 'einige' &&
+    `Einige dieser ${laengeRegel ? 'Durchmesser-' : ''}Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.`,
+  'Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
 ]
   .filter(Boolean)
   .join(' ');
-const kinderSatz = kinderUngeprueft
-  ? 'Ob die gemessenen Sets für Kinder geeignet sind, ist noch nicht geprüft. Bis dahin empfehle ich kein bestimmtes Produkt für Kinder.'
-  : 'Zur Eignung für Kinder gibt es Angaben in der Spalte „Kinderfreundlich“ der Produkttabelle.';
+// Nothing rated among the measured sets: not checked, nothing recommended. Otherwise the rated sets are named (below),
+// and, if some are still unchecked, that these are not checked. A value in the product table: the column says it.
+const kinderTabelleSatz = !kinderUngeprueft
+  ? 'Zur Eignung für Kinder gibt es Angaben in der Spalte „Kinderfreundlich“ der Produkttabelle.'
+  : undefined;
+const kinderNichtsGeprueft =
+  kinderGruppen.length === 0
+    ? 'Ob die gemessenen Sets für Kinder geeignet sind, ist noch nicht geprüft. Bis dahin empfehle ich kein bestimmtes Produkt für Kinder.'
+    : undefined;
 
 const krumen: Krume[] = [
   { name: 'Start', pfad: pfade.start },
@@ -122,7 +151,28 @@ const jsonLd = [
       <h2>Und die gemessenen Sets?</h2>
       <p>
         Der <a href={url(pfade.vergleichstest)}>Vergleichstest</a> zeigt Maße von Stäben, Strikern und Sets.{' '}
-        {kinderSatz}
+        {kinderTabelleSatz && <>{kinderTabelleSatz} </>}
+        {kinderNichtsGeprueft}
+        {kinderGruppen.map((g) => (
+          <>
+            {g.sets.map((k, i) => (
+              <>
+                {i > 0 && (i === g.sets.length - 1 ? ' und ' : ', ')}
+                {produktseiten[k.id] ? <a href={url(produktseiten[k.id])}>{k.name}</a> : k.name}
+              </>
+            ))}{' '}
+            {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}
+          </>
+        ))}
+        {eignung.ja.length > 0 && (
+          <>
+            Meine Regel: Hat der Stab eine Gesamtlänge von mindestens 20 cm, ist das Set für Kinder ab 5 Jahren
+            geeignet. Kinder schlagen Funken immer nur unter Aufsicht.{' '}
+          </>
+        )}
+        {kinderGruppen.length > 0 &&
+          ungeprueftSets > 0 &&
+          'Bei den übrigen gemessenen Sets ist das noch nicht geprüft.'}
       </p>
       <p>
         Weitere Artikel für Eltern findest du auf der Seite{' '}

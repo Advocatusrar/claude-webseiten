@@ -1,0 +1,763 @@
+// The product page of the set Forest Fundamentals Beast 8 (pilot, commit eaa30a6 and the fix round after it), German
+// /vergleichstest/forest-fundamentals-beast-8-zoll/ and English /en/comparison/forest-fundamentals-beast-8/, as delivered:
+// - head: <title> is the title of the product text with the site name, the H1 (one) is its h1; released by the operator
+//   (`noindex: false` in both texts, 13 December 2026), so indexable: no meta robots, canonical and og:url to the page
+//   itself, hreflang de, en and x-default (the German page) for the pair, the language switcher in the header with
+//   both pages, the current one marked, and both pages in the sitemap (a text with noindex: tests/unit/
+//   produktseite-layout.test.ts); the JSON-LD holds a WebPage and a BreadcrumbList (start, comparison, the page) and
+//   nothing else, no Product, Review or article anywhere in it;
+// - the label "Mit eigenen Messungen" / "With my own measurements" and never the label of test results; the main
+//   content says nothing about ignition tests (Zündtest, ignition);
+// - the operator's assessment in a box of its own, named by it ("Meine Gesamteinschätzung: Platz 3 von 13 gemessenen
+//   Sets"), marked as his own judgement;
+// - the ranks by measurement as computed from the product files on 13 December 2026: 1 of 13, 2 of 13, 2 of 12, 6 of
+//   13, 8 of 13 with the values 11,7 cm, 20,3 cm, 34 cm, 12,7 mm, 3,5 cm, then as the last row of the table (a row
+//   header, in its body) "Gesamtplatz nach Messwerten" with the mean of the places "Ø 3,8" ("avg. 3.8"), rank 2 of
+//   13, set apart from the row above by bolder type or a stronger line in each value cell; no tie marks (no "*", no
+//   line on shared places, although the set shares places);
+//   below the table the note on the method, the only paragraph of the section;
+// - the verdict as the product text has it, then the line on the origin of the sample ("Herkunft: selbst gekauft und
+//   bezahlt, nicht vom Hersteller gestellt."); the sentence "Das Set habe ich selbst gekauft." / "I bought the set
+//   myself." nowhere on the page, nor in the product text;
+// - the sections in this order: Eigenschaften und Einschränkungen, Technische Daten, Alternativen, Plätze je Messwert,
+//   Mein Fazit, Weiterführende Artikel (ids eigenschaften, technik, alternativen, plaetze, fazit, weiterfuehrend);
+// - strengths and weaknesses visible, as loaded: a card "Stärken" / "Strengths" and one "Schwächen" / "Weaknesses" (H3)
+//   with the points of the product text (`vorteile`, `nachteile`) in order, a link written as [text](address) shown as
+//   that text and leading where the address leads on the page (to the comparison of the same language), one icon per
+//   point, hidden from assistive technology; the operator's whole text (the body of the product text, paragraph by
+//   paragraph) under "Ausführlich" / "In detail" in a details element that is closed as loaded;
+// - the manufacturer specifications under a heading of their own, outside the own measurements (which name no
+//   manufacturer and none of his values), as cards, one per claim of the product text (`hersteller.angaben`) and
+//   nothing else: each a definition list (li > dl > dt + dd, the classification a second dd), the label a term and
+//   value and note its definitions for assistive technology too, on lines of their own on screen and apart by white
+//   space without styles; no card for the manufacturer's length or diameter of the rod and none of their values
+//   (203,2 mm, 8 Zoll, 12,7 mm) in the block, the note on the width "(W)" nowhere on the page (operator decision of
+//   13 December 2026; the rendered cards with changed data: tests/unit/produktseite-layout.test.ts); the source line
+//   with the link to the manufacturer page and the date it was retrieved; in the card of the strike count
+//   ("Anschläge 20.000" / "Strikes 20,000") the classification of the product text (`einordnung`), shown, with
+//   "Mehr dazu:" / "More on this:" and one more link, the only other one there: to the section of the article that
+//   explains it (feuerstahl-worauf-achten #wie-lange-hält-ein-feuerstahl, buying-a-ferro-rod
+//   #how-long-does-a-ferro-rod-last), named by the article's title; followed at the end, it leads to that article,
+//   where the anchor is the heading of that section;
+// - the row of cards is a region named "Herstellerangaben" / "Manufacturer specifications": on a phone (390 px) one
+//   row that scrolls inside itself, the first card fully and the next one partly in view (at least 24 px, cut off),
+//   reached by Tab from the summary before it, with a visible focus outline, the arrow key scrolling the row and not the
+//   page; on the desktop (1280 px) nothing to scroll, every card inside the row and its content inside the card (one
+//   row or more); the cards of a row in line at the top and of equal height (soft checks, so the other checks still
+//   run);
+// - on a phone (390 × 844, as loaded, nothing opened) H1, lead and assessment lie fully in the first screen; no
+//   horizontal scrolling at 390 and 360 px (mobil-hell) nor at 1280 px (desktop-dunkel); no JavaScript error; axe finds
+//   no WCAG 2.1 A/AA violation, light on the phone and dark on the desktop, with the own measurements and the
+//   operator's text opened;
+// - the comparison page links the name of the set in its measurement table (German "Forest Fundamentals Beast 8 Zoll",
+//   English its name_en "Forest Fundamentals Beast 8 (8 inch)") to the product page in its language, and no other row
+//   (no other set has a product page), and the link leads there.
+// Released, the product pages are in the sitemap, so the specs that go through it (seiten.spec.ts and the crawl) reach
+// them as well; the pairs, switcher, hreflang and links between the languages for all pages: sprachen.spec.ts; the
+// og:image: bilder.spec.ts; the computed numbers: tests/unit/messdaten-plaetze.test.ts; strengths and weaknesses
+// without points or with one list only, links in points: tests/unit/produktseite-layout.test.ts. Content and phone in
+// mobil-hell, desktop in desktop-dunkel: each check once.
+// The values are those of the product files as committed on 13 December 2026; a new import with other values has to
+// update them (as in messdaten.test.ts).
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { artikelPfad, veroeffentlichte } from './artikelquellen';
+import { ohneBasisPfad, seitenAusSitemap, SEITENNAMEN, type Sprache } from './hilfen';
+import { produktPaareAusQuellen, produkttexteAusQuellen, type Produkttextquelle } from './produktquellen';
+import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
+
+const QUELLE = 'https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2';
+/** The sections of the page (id of the H2 each is labelled by), in this order, in both languages. */
+const ABSCHNITTE = ['eigenschaften', 'technik', 'alternativen', 'plaetze', 'fazit', 'weiterfuehrend'];
+/** The manufacturer's note on the width "(W)" of the rod, which the page no longer shows (operator, 13 December 2026). */
+const BREITE = /\(W\)/;
+/** A link in a point of the strengths and weaknesses or in the operator text: [text](address). */
+const LINK = /\[([^\]]+)\]\(([^)]+)\)/g;
+
+/** What each page has to show, written out (the h1, title and lead come from its product text). */
+const SOLL = {
+  de: {
+    id: 'forest-fundamentals-beast-8-zoll',
+    vergleich: 'vergleichstest/',
+    setName: 'Forest Fundamentals Beast 8 Zoll',
+    krumen: ['Start', 'Vergleichstest', 'Forest Fundamentals Beast 8'],
+    label: 'Mit eigenen Messungen',
+    labelTests: 'Mit eigenen Testergebnissen',
+    einschaetzung: 'Meine Gesamteinschätzung: Platz 3 von 13 gemessenen Sets',
+    eigenesUrteil: 'Das ist mein eigenes Urteil.',
+    plaetze: 'Plätze je Messwert',
+    kopf: ['Messwert', 'Wert', 'Platz'],
+    zeilen: [
+      ['Nutzbare Stablänge', '11,7 cm', '1 von 13'],
+      ['Stab gesamt', '20,3 cm', '2 von 13'],
+      ['Freie Schnur (berechnet)', '34 cm', '2 von 12'],
+      ['Durchmesser Stab', '12,7 mm', '6 von 13'],
+      ['Griff Striker', '3,5 cm', '8 von 13'],
+    ],
+    // the mean of the places as the last row of the table (tests/unit/produktseite-layout.test.ts: from mittlerePlatz)
+    mittelZeile: ['Gesamtplatz nach Messwerten', 'Ø 3,8', '2 von 13'],
+    // the note on the method below the table, the only paragraph of the section
+    methode: 'Fehlt ein Wert, zählt er als letzter Platz.',
+    gleichauf: /Gleicher Platz/,
+    // the line under the verdict, and the sentence the verdict no longer ends with
+    herkunft: 'Herkunft: selbst gekauft und bezahlt, nicht vom Hersteller gestellt.',
+    alterSatz: 'Das Set habe ich selbst gekauft.',
+    eigene: 'Meine Messungen im Überblick',
+    hersteller: 'Herstellerangaben',
+    // no card for the manufacturer's length and diameter of the rod (my own measurements give them), none of their
+    // values in the manufacturer block (203,2 mm, 8 Zoll, 12,7 mm)
+    ohneKarte: ['Länge', 'Durchmesser'],
+    herstellerMasse: ['203,2', '8 Zoll', '12,7'],
+    abgerufen: 'abgerufen am 13. Dezember 2026',
+    herstellerWort: /Hersteller/,
+    // the headings of the strengths and weaknesses, and the title of the details with the operator's text
+    staerken: 'Stärken',
+    schwaechen: 'Schwächen',
+    ausfuehrlich: 'Ausführlich',
+    // the classification under a manufacturer claim (`einordnung` of the product text) and the section it links to
+    einordnung: {
+      merkmal: 'Anschläge',
+      wert: '20.000',
+      mehr: 'Mehr dazu:',
+      artikel: 'feuerstahl-worauf-achten',
+      anker: 'wie-lange-hält-ein-feuerstahl',
+      abschnitt: 'Wie lange hält ein Feuerstahl?',
+    },
+  },
+  en: {
+    id: 'forest-fundamentals-beast-8',
+    vergleich: 'en/comparison/',
+    // name_en of the set ("Zoll" is German; glossary: inch), as the English comparison shows it
+    setName: 'Forest Fundamentals Beast 8 (8 inch)',
+    krumen: ['Home', 'Comparison', 'Forest Fundamentals Beast 8'],
+    label: 'With my own measurements',
+    labelTests: 'With my own test results',
+    einschaetzung: 'My overall assessment: 3rd place out of 13 measured sets',
+    eigenesUrteil: 'This is my own judgement.',
+    plaetze: 'Ranks by measurement',
+    kopf: ['Measurement', 'Value', 'Rank'],
+    zeilen: [
+      ['Usable rod length', '11.7 cm', '1 of 13'],
+      ['Overall rod length', '20.3 cm', '2 of 13'],
+      ['Free cord (calculated)', '34 cm', '2 of 12'],
+      ['Rod diameter', '12.7 mm', '6 of 13'],
+      ['Striker handle', '3.5 cm', '8 of 13'],
+    ],
+    mittelZeile: ['Overall rank by measurements', 'avg. 3.8', '2 of 13'],
+    methode: 'If a value is missing, it counts as the last rank.',
+    gleichauf: /Same rank/,
+    herkunft: 'Origin: bought and paid for myself, not supplied by the manufacturer.',
+    alterSatz: 'I bought the set myself.',
+    eigene: 'My measurements at a glance',
+    hersteller: 'Manufacturer specifications',
+    ohneKarte: ['Length', 'Diameter'],
+    herstellerMasse: ['203.2', '8 inches', '12.7'],
+    abgerufen: 'retrieved on 13 December 2026',
+    herstellerWort: /manufacturer/i,
+    staerken: 'Strengths',
+    schwaechen: 'Weaknesses',
+    ausfuehrlich: 'In detail',
+    einordnung: {
+      merkmal: 'Strikes',
+      wert: '20,000',
+      mehr: 'More on this:',
+      artikel: 'buying-a-ferro-rod',
+      anker: 'how-long-does-a-ferro-rod-last',
+      abschnitt: 'How long does a ferro rod last?',
+    },
+  },
+} as const;
+const SPRACHEN: Sprache[] = ['de', 'en'];
+
+/** The product text of the page (source file), so that h1, title and lead are what the operator wrote. */
+function textVon(sprache: Sprache): Produkttextquelle {
+  const t = produkttexteAusQuellen(sprache).find((x) => x.id === SOLL[sprache].id);
+  if (!t) throw new Error(`product text ${SOLL[sprache].id} (${sprache}) not found`);
+  return t;
+}
+
+/** The classifications of the manufacturer claims in the product text, and the article in the language of the page. */
+function einordnungVon(sprache: Sprache) {
+  const angaben = (textVon(sprache).daten.hersteller as { angaben: Record<string, unknown>[] }).angaben;
+  const artikel = veroeffentlichte(sprache).find((a) => a.id === SOLL[sprache].einordnung.artikel);
+  if (!artikel) throw new Error(`article ${SOLL[sprache].einordnung.artikel} (${sprache}) not published`);
+  return {
+    angaben: angaben
+      .filter((a) => a.einordnung)
+      .map((a) => ({
+        merkmal: String(a.merkmal),
+        wert: String(a.wert),
+        ...(a.einordnung as { text: string; artikel: string; anker: string }),
+      })),
+    artikel,
+    titel: String(artikel.daten.title),
+  };
+}
+
+/** Path without base and anchor of a link in the product text, as the browser resolves it on the page. */
+function zielVon(href: string, sprache: Sprache): [string, string] {
+  const u = new URL(href, new URL(textVon(sprache).pfad, 'http://seite.test/'));
+  return [u.pathname.replace(/^\//, ''), decodeURIComponent(u.hash.slice(1))];
+}
+
+/** The strengths and weaknesses of the product text as the page has to show them: text, and the targets of its links. */
+function punkteVon(sprache: Sprache) {
+  const d = textVon(sprache).daten as { vorteile?: string[]; nachteile?: string[] };
+  const zeigen = (punkt: string) => ({
+    text: punkt.replace(LINK, '$1'),
+    links: [...punkt.matchAll(LINK)].map(([, , href]) => zielVon(href!, sprache)),
+  });
+  return { vorteile: (d.vorteile ?? []).map(zeigen), nachteile: (d.nachteile ?? []).map(zeigen) };
+}
+
+/** The paragraphs of the operator's text (the Markdown body of the product text), links as their text. */
+function absaetzeVon(sprache: Sprache): string[] {
+  const rumpf = readFileSync(textVon(sprache).url, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  return rumpf
+    .split(/\r?\n\s*\r?\n/)
+    .map((a) => a.replace(LINK, '$1').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+/** Collects JavaScript errors of the page from now on. */
+function fehlerSammeln(page: Page): string[] {
+  const fehler: string[] = [];
+  page.on('pageerror', (e) => fehler.push(e.message));
+  return fehler;
+}
+
+const ueberlauf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+/** Opens a closed details element by the title in its summary and waits until it is open. */
+async function oeffnen(page: Page, titel: string) {
+  const details = page.locator('details').filter({ has: page.locator('summary').getByText(titel, { exact: true }) });
+  await expect(details).toHaveCount(1);
+  await details.locator('summary').getByText(titel, { exact: true }).click();
+  await expect(details).toHaveJSProperty('open', true);
+}
+
+/** Opens the own measurements and the operator's text under "Ausführlich" / "In detail". */
+async function allesOeffnen(page: Page, sprache: Sprache) {
+  await oeffnen(page, SOLL[sprache].eigene);
+  await oeffnen(page, SOLL[sprache].ausfuehrlich);
+}
+
+async function axe(page: Page): Promise<string[]> {
+  const ergebnis = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  return ergebnis.violations.map((v) => `${v.id} (${v.nodes.length}x): ${v.help}`);
+}
+
+for (const sprache of SPRACHEN) {
+  const soll = SOLL[sprache];
+  const text = textVon(sprache);
+  const daten = text.daten as { h1: string; title: string; description: string };
+
+  test(
+    `${sprache}: product page – head, labels, assessment, ranks, manufacturer data, first phone screen, no overflow, axe light`,
+    { tag: NUR_MOBIL_HELL },
+    async ({ page, request, baseURL }) => {
+      const fehler = fehlerSammeln(page);
+      await page.setViewportSize({ width: 390, height: 844 });
+      const antwort = await page.goto(text.pfad);
+      expect(antwort?.status()).toBe(200);
+
+      await test.step('first phone screen: H1, lead and assessment visible without scrolling', async () => {
+        const h1 = page.getByRole('heading', { level: 1 });
+        await expect(h1).toHaveCount(1);
+        await expect(h1).toHaveText(daten.h1);
+        const lead = page.getByText(daten.description, { exact: true });
+        const box = page.getByRole('complementary', { name: soll.einschaetzung });
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+        for (const [name, l] of [
+          ['H1', h1],
+          ['lead', lead],
+          ['assessment', box],
+        ] as const) {
+          await expect(l, name).toBeVisible();
+          const r = (await l.boundingBox())!;
+          expect({ name, oben: r.y >= 0, unten: r.y + r.height <= 844 }).toEqual({ name, oben: true, unten: true });
+        }
+        expect(await ueberlauf(page), 'horizontal scrolling at 390 px').toBeLessThanOrEqual(0);
+      });
+
+      await test.step('head: title, indexable (canonical, og:url, hreflang, switcher, sitemap), JSON-LD only WebPage and BreadcrumbList', async () => {
+        await expect(page).toHaveTitle(`${daten.title} | ${SEITENNAMEN[sprache]}`);
+        expect(text.noindex, 'the product text says noindex').toBe(false);
+        const paar = produktPaareAusQuellen().find((p) => p[sprache] === text.pfad);
+        expect(paar, 'the pair of the page (control)').toBeDefined();
+        const kopf = await page.evaluate(() => {
+          const ziel = (e: Element, a: string) => new URL(e.getAttribute(a) ?? '', location.href).href;
+          return {
+            robots: [...document.querySelectorAll('meta[name="robots"]')].map((m) => m.getAttribute('content')),
+            canonical: [...document.querySelectorAll('link[rel="canonical"]')].map((l) => ziel(l, 'href')),
+            ogUrl: [...document.querySelectorAll('meta[property="og:url"]')].map((m) => ziel(m, 'content')),
+            hreflang: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [
+              l.getAttribute('hreflang'),
+              ziel(l, 'href'),
+            ]),
+            umschalter: [...document.querySelectorAll('header a[hreflang]')].map((a) => [
+              a.getAttribute('hreflang'),
+              ziel(a, 'href'),
+              a.getAttribute('aria-current'),
+            ]),
+          };
+        });
+        const pfad = (u: string) => ohneBasisPfad(u, baseURL!);
+        expect(
+          {
+            robots: kopf.robots,
+            canonical: kopf.canonical.map(pfad),
+            ogUrl: kopf.ogUrl.map(pfad),
+            hreflang: kopf.hreflang.map(([h, u]) => [h, pfad(u!)]),
+            umschalter: kopf.umschalter.map(([h, u, aktuell]) => [h, pfad(u!), aktuell]),
+          },
+          'indexable, with its pair',
+        ).toEqual({
+          robots: [],
+          canonical: [text.pfad],
+          ogUrl: [text.pfad],
+          hreflang: [
+            ['de', paar!.de],
+            ['en', paar!.en],
+            ['x-default', paar!.de],
+          ],
+          umschalter: [
+            ['de', paar!.de, sprache === 'de' ? 'page' : null],
+            ['en', paar!.en, sprache === 'en' ? 'page' : null],
+          ],
+        });
+        const knoten = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap(
+          (j) => [JSON.parse(j)].flat() as Record<string, unknown>[],
+        );
+        expect(knoten.map((k) => k['@type']).sort()).toEqual(['BreadcrumbList', 'WebPage']);
+        const alleTypen = JSON.stringify(knoten).match(/"@type":"[^"]+"/g) ?? [];
+        expect(alleTypen.filter((t) => /Product|Review|Article|BlogPosting|Rating/.test(t))).toEqual([]);
+        const webseite = knoten.find((k) => k['@type'] === 'WebPage')!;
+        expect(webseite.name).toBe(daten.h1);
+        expect(ohneBasisPfad(String(webseite.url), baseURL!)).toBe(text.pfad);
+        const krumen = (
+          knoten.find((k) => k['@type'] === 'BreadcrumbList')!.itemListElement as Record<string, unknown>[]
+        ).map((e) => [e.position, e.name, ohneBasisPfad(String(e.item), baseURL!)]);
+        expect(krumen).toEqual([
+          [1, soll.krumen[0], sprache === 'en' ? 'en/' : ''],
+          [2, soll.krumen[1], soll.vergleich],
+          [3, soll.krumen[2], text.pfad],
+        ]);
+        const sitemap = (await seitenAusSitemap(request)).map((p) => ohneBasisPfad(p, baseURL!));
+        expect(sitemap.length, 'pages in the sitemap').toBeGreaterThan(10);
+        expect(sitemap.filter((p) => p.includes('forest-fundamentals-beast-8')).sort(), 'in the sitemap').toEqual(
+          [paar!.de, paar!.en].sort(),
+        );
+      });
+
+      await test.step('label of measurements, no test results, no word of ignition tests', async () => {
+        const main = page.getByRole('main');
+        await expect(main.getByText(soll.label, { exact: true })).toBeVisible();
+        await expect(main.getByText(soll.labelTests)).toHaveCount(0);
+        const inhalt = (await main.textContent()) ?? '';
+        expect(inhalt.match(/zünd|ignition/gi), 'ignition tests').toBeNull();
+      });
+
+      await test.step('the assessment box: the operator’s own judgement', async () => {
+        const box = page.getByRole('complementary', { name: soll.einschaetzung });
+        await expect(box).toContainText(soll.einschaetzung);
+        await expect(box).toContainText(soll.eigenesUrteil);
+      });
+
+      await test.step('ranks by measurement, the mean as the last row, set apart; no tie marks', async () => {
+        const abschnitt = page.locator('section').filter({ has: page.getByRole('heading', { name: soll.plaetze }) });
+        const tabelle = abschnitt.getByRole('table');
+        await expect(tabelle).toHaveCount(1);
+        const t = await tabelle.evaluate((tab) => {
+          const norm = (x: string | null) => (x ?? '').replace(/\s+/g, ' ').trim();
+          const zeilen = [...tab.querySelectorAll('tr')];
+          // the look of the value cells (td) of a row: weight of the type, width of the line above
+          const stil = (tr: Element) =>
+            [...tr.querySelectorAll('td')].map((c) => {
+              const cs = getComputedStyle(c);
+              return { gewicht: Number(cs.fontWeight), linie: parseFloat(cs.borderTopWidth) };
+            });
+          const letzte = zeilen.at(-1)!;
+          return {
+            zeilen: zeilen.map((r) => [...r.querySelectorAll('th, td')].map((c) => norm(c.textContent))),
+            // the head of the last row: a row header, and the last row in the body of the table
+            letzteKopf: letzte.querySelector('th')?.getAttribute('scope') ?? null,
+            imRumpf: letzte.parentElement?.tagName ?? null,
+            letzte: stil(letzte),
+            davor: stil(zeilen.at(-2)!),
+            text: norm(tab.closest('section')!.textContent),
+            absaetze: [...tab.closest('section')!.querySelectorAll('p')].map((x) => norm(x.textContent)),
+          };
+        });
+        expect(t.zeilen, 'head, a row per measurement, the mean last').toEqual([
+          [...soll.kopf],
+          ...soll.zeilen.map((z) => [...z]),
+          [...soll.mittelZeile],
+        ]);
+        expect([t.letzteKopf, t.imRumpf], 'the mean row: a row header, in the body').toEqual(['row', 'TBODY']);
+        // set apart from the row above it: bolder type or a stronger line above, in every value cell
+        expect(t.letzte.length, 'value cells (control)').toBe(2);
+        expect(
+          t.letzte.map((c, i) => c.gewicht > t.davor[i]!.gewicht || c.linie > t.davor[i]!.linie),
+          `the mean row set apart (${JSON.stringify({ letzte: t.letzte, davor: t.davor })})`,
+        ).toEqual([true, true]);
+        await expect(tabelle.getByRole('row').last()).toBeVisible();
+        // no tie marks: no asterisk in the section, no line naming shared places; the note on the method stays
+        expect(t.text.includes('*'), 'an asterisk in the section').toBe(false);
+        expect(t.text.match(soll.gleichauf), 'the line on shared places').toBeNull();
+        expect(t.absaetze.length, 'paragraphs in the section').toBe(1);
+        expect(t.absaetze[0]).toContain(soll.methode);
+        await expect(abschnitt.locator('p')).toBeVisible();
+      });
+
+      await test.step('the verdict: the text of the product text, then the origin of the sample; the old sentence nowhere', async () => {
+        const fazit = page.locator('section[aria-labelledby="fazit"]');
+        const absaetze = (await fazit.locator('p').allTextContents()).map((x) => x.replace(/\s+/g, ' ').trim());
+        const textFazit = String((textVon(sprache).daten as { fazit: string }).fazit);
+        expect(absaetze, 'the verdict, then the origin').toEqual([textFazit, soll.herkunft]);
+        await expect(fazit.getByText(soll.herkunft, { exact: true })).toBeVisible();
+        // the sentence on buying the set stood at the end of the verdict; it is gone from the product text and the
+        // page (the operator's text under "Ausführlich" never had it)
+        expect(textFazit, 'the verdict of the product text').not.toContain(soll.alterSatz);
+        expect(absaetzeVon(sprache).join(' '), 'the operator text').not.toContain(soll.alterSatz);
+        expect(((await page.getByRole('main').textContent()) ?? '').replace(/\s+/g, ' ')).not.toContain(soll.alterSatz);
+      });
+
+      await test.step('order of the sections; strengths and weaknesses shown; the operator text under a closed details', async () => {
+        const eig = await page.evaluate(() => {
+          const norm = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim();
+          const abschnitt = document.querySelector('main section[aria-labelledby="eigenschaften"]')!;
+          return {
+            abschnitte: [...document.querySelectorAll('main section')].map((s) => [
+              s.getAttribute('aria-labelledby'),
+              s.querySelector(':scope > h2')?.id ?? null,
+            ]),
+            karten: [...abschnitt.querySelectorAll('h3')]
+              .filter((h) => h.closest('details') === null)
+              .map((h) => {
+                const karte = h.parentElement!;
+                return {
+                  titel: norm(h.textContent),
+                  punkte: [...karte.querySelectorAll('li')].map((li) => ({
+                    text: norm(li.textContent),
+                    links: [...li.querySelectorAll('a')].map((a) => a.href),
+                    sichtbar: li.checkVisibility(),
+                  })),
+                  // the icons, one per point, hidden from assistive technology
+                  icons: [...karte.querySelectorAll('li')].map((li) =>
+                    [...li.querySelectorAll('svg')].map((svg) => svg.getAttribute('aria-hidden')),
+                  ),
+                };
+              }),
+            details: [...abschnitt.querySelectorAll('details')].map((d) => ({
+              offen: (d as HTMLDetailsElement).open,
+              titel: norm(d.querySelector('summary')?.textContent),
+              absaetze: [...d.querySelectorAll('p')].map((p) => norm(p.textContent)),
+              sichtbar: [...d.querySelectorAll('p')].some((p) => p.checkVisibility()),
+            })),
+          };
+        });
+        expect(eig.abschnitte, 'the sections, in order').toEqual(ABSCHNITTE.map((id) => [id, id]));
+        const { vorteile, nachteile } = punkteVon(sprache);
+        expect(vorteile.length * nachteile.length, 'strengths and weaknesses in the text (control)').toBeGreaterThan(0);
+        const ziel = (href: string) => [ohneBasisPfad(href, baseURL!), decodeURIComponent(new URL(href).hash.slice(1))];
+        expect(
+          eig.karten.map((k) => ({
+            titel: k.titel,
+            punkte: k.punkte.map((p) => ({ text: p.text, links: p.links.map(ziel), sichtbar: p.sichtbar })),
+            icons: k.icons,
+          })),
+        ).toEqual(
+          [
+            [soll.staerken, vorteile],
+            [soll.schwaechen, nachteile],
+          ].map(([titel, punkte]) => ({
+            titel,
+            punkte: (punkte as typeof vorteile).map((p) => ({ ...p, sichtbar: true })),
+            icons: (punkte as typeof vorteile).map(() => ['true']),
+          })),
+        );
+        // the links of the points stay in the language of the page (to the comparison: vergleichstest/, en/comparison/)
+        const ziele = [...vorteile, ...nachteile].flatMap((p) => p.links);
+        expect(ziele.length, 'links in the points (control)').toBeGreaterThan(0);
+        for (const [pfad] of ziele) expect(pfad.startsWith('en/'), pfad).toBe(sprache === 'en');
+        for (const titel of [soll.staerken, soll.schwaechen])
+          await expect(page.getByRole('heading', { level: 3, name: titel, exact: true })).toBeVisible();
+        // the operator's whole text, under "Ausführlich" / "In detail", closed as loaded
+        expect(eig.details).toEqual([
+          { offen: false, titel: soll.ausfuehrlich, absaetze: absaetzeVon(sprache), sichtbar: false },
+        ]);
+      });
+
+      await test.step('manufacturer data as cards under a heading of their own, with source and date, apart from my measurements', async () => {
+        await expect(page.getByRole('heading', { name: soll.hersteller, exact: true })).toBeVisible();
+        const teil = await page.evaluate(
+          ([titel, eigene, quelle]) => {
+            const h = [...document.querySelectorAll('main h2, main h3, main h4')].find(
+              (e) => (e.textContent ?? '').trim() === titel,
+            )!;
+            const danach: Element[] = [];
+            for (let e = h.nextElementSibling; e && !/^H[1-3]$/.test(e.tagName); e = e.nextElementSibling)
+              danach.push(e);
+            const details = [...document.querySelectorAll('main details')].find((d) =>
+              (d.querySelector('summary')?.textContent ?? '').includes(eigene),
+            );
+            return {
+              inDetails: h.closest('details') !== null,
+              text: danach
+                .map((e) => e.textContent ?? '')
+                .join(' ')
+                .replace(/\s+/g, ' '),
+              links: danach.flatMap((e) =>
+                [...e.querySelectorAll('a')].map((a) => ({
+                  href: a.href,
+                  // the classification of a value: the link in the note of its card
+                  einordnung: a.closest('li') !== null,
+                })),
+              ),
+              eigene: details ? (details.textContent ?? '').replace(/\s+/g, ' ') : null,
+              main: document.querySelector('main')!.textContent ?? '',
+              karten: danach.flatMap((e) =>
+                [...e.querySelectorAll('li')].map((li) => ({
+                  // the lines it shows (label, value, note), so they are apart on screen
+                  zeilen: (li as HTMLElement).innerText
+                    .split('\n')
+                    .map((z) => z.replace(/\s+/g, ' ').trim())
+                    .filter(Boolean),
+                  // its text without styles: the parts apart by white space
+                  text: (li.textContent ?? '').replace(/\s+/g, ' ').trim(),
+                  // li > dl > dt, dd (, dd): the label the term of its value (and of the note)
+                  aufbau: [...li.children].map((c) => [
+                    c.tagName,
+                    ...[...c.children].map((x) => `${x.tagName}.${x.className}`),
+                  ]),
+                })),
+              ),
+              // the source line: the paragraph with the link to the source
+              quellzeile: danach
+                .filter((e) => e.tagName === 'P' && [...e.querySelectorAll('a')].some((a) => a.href === quelle))
+                .map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()),
+            };
+          },
+          [soll.hersteller, soll.eigene, QUELLE] as const,
+        );
+        expect(teil.inDetails, 'manufacturer data inside my measurements').toBe(false);
+        expect(teil.text).toContain(soll.abgerufen);
+        const e = soll.einordnung;
+        const quelle = einordnungVon(sprache);
+        expect(quelle.angaben, 'classifications in the product text (control)').toEqual([
+          {
+            merkmal: e.merkmal,
+            wert: e.wert,
+            text: expect.any(String),
+            artikel: 'feuerstahl-worauf-achten',
+            anker: e.anker,
+          },
+        ]);
+        // a card per claim of the product text and nothing else, the classification as the note of its card with
+        // "Mehr dazu:" / "More on this:" and the title of the article
+        const angaben = (textVon(sprache).daten.hersteller as { angaben: { merkmal: string; wert: string }[] }).angaben;
+        const einordnung = `${quelle.angaben[0]!.text} ${e.mehr} ${quelle.titel}.`;
+        const erwartet = angaben.map((a) =>
+          a.merkmal === e.merkmal ? [a.merkmal, a.wert, einordnung] : [a.merkmal, a.wert],
+        );
+        expect(
+          teil.karten.map((k) => k.zeilen),
+          'the cards, line by line',
+        ).toEqual(erwartet);
+        expect(
+          teil.karten.map((k) => k.text),
+          'the cards as text, without styles',
+        ).toEqual(erwartet.map((z) => z.join(' ')));
+        expect(
+          teil.karten.map((k) => k.aufbau),
+          'each card a definition list',
+        ).toEqual(
+          erwartet.map((z) => [['DL', 'DT.karte-label', 'DD.karte-wert', ...(z.length > 2 ? ['DD.karte-notiz'] : [])]]),
+        );
+        // as assistive technology gets them: the labels are terms, values and notes their definitions
+        const reihe = page.getByRole('region', { name: soll.hersteller, exact: true });
+        const norm = (ts: string[]) => ts.map((t) => t.replace(/\s+/g, ' ').trim());
+        expect(norm(await reihe.getByRole('term').allTextContents()), 'terms').toEqual(erwartet.map(([l]) => l));
+        expect(norm(await reihe.getByRole('definition').allTextContents()), 'definitions').toEqual(
+          erwartet.flatMap(([, ...werte]) => werte),
+        );
+        // no card for the manufacturer's length or diameter, none of their values, the note on the width nowhere
+        expect(teil.karten.map((k) => k.zeilen[0]!).filter((l) => soll.ohneKarte.includes(l as never))).toEqual([]);
+        expect(soll.herstellerMasse.filter((m) => teil.text.includes(m))).toEqual([]);
+        expect(teil.main.match(BREITE), 'the note on the width on the page').toBeNull();
+        expect(teil.quellzeile, 'the source line').toHaveLength(1);
+        expect(teil.quellzeile[0]).toContain(soll.abgerufen);
+        // the source, and no other link but the one of the classification
+        expect(teil.links.filter((l) => !l.einordnung).map((l) => l.href)).toEqual([QUELLE]);
+        const ziele = teil.links.filter((l) => l.einordnung).map((l) => new URL(l.href));
+        expect(
+          ziele.map((u) => [ohneBasisPfad(u.href, baseURL!), decodeURIComponent(u.hash.slice(1))]),
+          'the link of the classification',
+        ).toEqual([[artikelPfad(quelle.artikel), e.anker]]);
+        // the classification in the card of the claim, shown, with the title of the article as link
+        const karte = page
+          .getByRole('region', { name: soll.hersteller, exact: true })
+          .getByRole('listitem')
+          .filter({ hasText: e.wert });
+        await expect(karte).toHaveCount(1);
+        await expect(karte.getByText(e.merkmal, { exact: true })).toBeVisible();
+        await expect(karte.getByText(einordnung, { exact: true }), 'the classification').toBeVisible();
+        await expect(karte.getByRole('link', { name: quelle.titel, exact: true })).toBeVisible();
+        expect(teil.eigene, 'my measurements').not.toBeNull();
+        expect(teil.eigene!.match(soll.herstellerWort), 'manufacturer in my measurements').toBeNull();
+        expect(teil.eigene!).not.toContain(soll.herstellerMasse[0]);
+      });
+
+      await test.step('390 px: the row of cards is a region reached by Tab that scrolls inside itself, the next card partly in view', async () => {
+        const reihe = page.getByRole('region', { name: soll.hersteller, exact: true });
+        await expect(reihe).toHaveCount(1);
+        const mass = await reihe.evaluate((r) => {
+          const box = r.getBoundingClientRect();
+          return {
+            ueberstand: r.scrollWidth - r.clientWidth,
+            links: box.left,
+            rechts: box.right,
+            karten: [...r.querySelectorAll('li')].map((li) => {
+              const k = li.getBoundingClientRect();
+              return { links: k.left, rechts: k.right, oben: k.top, unten: k.bottom, hoehe: k.height };
+            }),
+          };
+        });
+        expect(mass.ueberstand, 'the row scrolls inside itself').toBeGreaterThan(0);
+        const [erste, zweite] = mass.karten;
+        expect(
+          mass.karten.filter((k, i) => i > 0 && (k.links <= mass.karten[i - 1]!.links || k.oben >= erste!.unten)),
+          'one row of cards, side by side',
+        ).toEqual([]);
+        expect
+          .soft(
+            mass.karten.map((k) => Math.round(k.oben - erste!.oben)),
+            'the top edges of the cards in line (px below the first)',
+          )
+          .toEqual(mass.karten.map(() => 0));
+        expect
+          .soft(
+            mass.karten.map((k) => Math.round(k.hoehe - erste!.hoehe)),
+            'the cards of equal height (px more than the first)',
+          )
+          .toEqual(mass.karten.map(() => 0));
+        expect(
+          { links: erste!.links >= mass.links - 0.5, rechts: erste!.rechts <= mass.rechts + 0.5 },
+          'the first card fully in view',
+        ).toEqual({ links: true, rechts: true });
+        // the hint that there is more: at least 24 px of the next card in view, but not all of it
+        expect(mass.rechts - zweite!.links, 'the next card in view, px').toBeGreaterThanOrEqual(24);
+        expect(zweite!.rechts, 'the next card cut off').toBeGreaterThan(mass.rechts);
+        // keyboard: Tab from the summary before it reaches the row (my measurements, closed, have nothing to reach),
+        // its focus shows, the arrow key scrolls the row and not the page
+        await page.locator('section[aria-labelledby="technik"] > details > summary').focus();
+        await page.keyboard.press('Tab');
+        await expect(reihe).toBeFocused();
+        expect(await reihe.evaluate((r) => getComputedStyle(r).outlineStyle), 'focus outline').not.toBe('none');
+        await page.keyboard.press('ArrowRight');
+        await expect.poll(() => reihe.evaluate((r) => r.scrollLeft), 'scrolled by the arrow key').toBeGreaterThan(0);
+        expect(await page.evaluate(() => window.scrollX), 'the page scrolled sideways').toBe(0);
+        // back to the top at once, so that the sticky header does not lie over what the next step clicks
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      });
+
+      await test.step('360 px: no horizontal scrolling; axe light with my measurements and the operator text opened', async () => {
+        await page.setViewportSize({ width: 360, height: 800 });
+        expect(await ueberlauf(page), 'horizontal scrolling at 360 px').toBeLessThanOrEqual(0);
+        await allesOeffnen(page, sprache);
+        await expect(
+          page.locator('section[aria-labelledby="eigenschaften"] details p').first(),
+          'the operator text, opened',
+        ).toBeVisible();
+        expect(await ueberlauf(page), 'horizontal scrolling at 360 px, opened').toBeLessThanOrEqual(0);
+        expect(await axe(page)).toEqual([]);
+        expect(fehler).toEqual([]);
+      });
+
+      await test.step('the link of the classification leads to the section of the article that explains it', async () => {
+        const e = soll.einordnung;
+        const { artikel, titel } = einordnungVon(sprache);
+        // the link in the card of the claim (the article is linked under further reading too)
+        await page
+          .getByRole('region', { name: soll.hersteller, exact: true })
+          .getByRole('listitem')
+          .filter({ hasText: e.wert })
+          .getByRole('link', { name: titel, exact: true })
+          .click();
+        await page.waitForURL((u) => ohneBasisPfad(u.href, baseURL!) === artikelPfad(artikel));
+        expect(decodeURIComponent(new URL(page.url()).hash.slice(1))).toBe(e.anker);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(titel);
+        const ziel = page.locator(`[id="${e.anker}"]`);
+        await expect(ziel, 'the anchor in the article').toHaveCount(1);
+        await expect(ziel).toHaveText(e.abschnitt);
+        expect(await ziel.evaluate((h) => h.tagName), 'the anchor is a section heading').toBe('H2');
+      });
+    },
+  );
+
+  test(
+    `${sprache}: product page on the desktop – cards without scrolling, in line, no overflow, axe dark with all opened`,
+    { tag: NUR_DESKTOP_DUNKEL },
+    async ({ page }) => {
+      const fehler = fehlerSammeln(page);
+      await page.goto(text.pfad);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(daten.h1);
+      // the cards of the manufacturer data: nothing to scroll, every card inside the row and its content inside the
+      // card, in one row or wrapped into more; the cards of a row in line at the top and of equal height
+      const mass = await page.getByRole('region', { name: soll.hersteller, exact: true }).evaluate((r) => {
+        const box = r.getBoundingClientRect();
+        const karten = [...r.querySelectorAll('li')].map((li) => li.getBoundingClientRect());
+        // a new row starts where a card stands left of the one before it
+        const reihen: DOMRect[][] = [];
+        karten.forEach((k, i) =>
+          i === 0 || k.left <= karten[i - 1]!.left ? reihen.push([k]) : reihen.at(-1)!.push(k),
+        );
+        return {
+          ueberstand: r.scrollWidth - r.clientWidth,
+          reihen: reihen.length,
+          draussen: karten.filter((k) => k.left < box.left - 0.5 || k.right > box.right + 0.5).length,
+          voll: [...r.querySelectorAll('li')].filter(
+            (li) => li.scrollWidth > li.clientWidth || li.scrollHeight > li.clientHeight,
+          ).length,
+          karten: karten.length,
+          oben: reihen.map((reihe) => reihe.map((k) => Math.round(k.top - reihe[0]!.top))),
+          hoehe: reihen.map((reihe) => reihe.map((k) => Math.round(k.height - reihe[0]!.height))),
+        };
+      });
+      expect(mass.karten, 'cards (control)').toBeGreaterThan(0);
+      expect(mass.ueberstand, 'the row scrolls').toBe(0);
+      expect(mass.draussen, 'cards outside the row').toBe(0);
+      expect(mass.voll, 'cards whose content overflows').toBe(0);
+      expect(mass.reihen, 'rows of cards').toBeGreaterThanOrEqual(1);
+      expect
+        .soft(mass.oben, 'the top edges of the cards of each row in line (px below the first of the row)')
+        .toEqual(mass.oben.map((reihe) => reihe.map(() => 0)));
+      expect
+        .soft(mass.hoehe, 'the cards of each row of equal height (px more than the first of the row)')
+        .toEqual(mass.hoehe.map((reihe) => reihe.map(() => 0)));
+      await allesOeffnen(page, sprache);
+      expect(await ueberlauf(page), 'horizontal scrolling').toBeLessThanOrEqual(0);
+      expect(await axe(page)).toEqual([]);
+      expect(fehler).toEqual([]);
+    },
+  );
+
+  test(
+    `${sprache}: the comparison links the set name in its table to the product page, no other row, and the link leads there`,
+    { tag: sprache === 'de' ? NUR_MOBIL_HELL : NUR_DESKTOP_DUNKEL },
+    async ({ page, baseURL }) => {
+      await page.goto(soll.vergleich);
+      const zeilenkoepfe = page.getByRole('rowheader');
+      expect(await zeilenkoepfe.count(), 'rows of the measurement table').toBeGreaterThanOrEqual(13);
+      const ziele = await zeilenkoepfe
+        .getByRole('link')
+        .evaluateAll((as) => as.map((a) => [(a.textContent ?? '').trim(), (a as HTMLAnchorElement).href]));
+      expect(ziele.map(([name, href]) => [name, ohneBasisPfad(href, baseURL!)])).toEqual([[soll.setName, text.pfad]]);
+      await page.getByRole('rowheader', { name: soll.setName }).getByRole('link', { name: soll.setName }).click();
+      await expect(page).toHaveURL(new URL(text.pfad, baseURL!.replace(/\/?$/, '/')).href);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(daten.h1);
+    },
+  );
+}

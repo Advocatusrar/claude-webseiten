@@ -6,21 +6,41 @@
 // - the age calculator exactly once (no lifetime calculator), every id of the page unique;
 // - links to the article on children ("Feuerstahl mit Kindern", "Ferro rods with children") and to the comparison; the
 //   English page links no German page; without the (English) article there is no link to it and no German one instead;
-// - no set recommended: the page says the suitability of the measured sets for children is not checked and, in the
-//   words of the article, that I recommend no particular product for children until then; every sentence on
-//   recommending is a negation, and no product of the collection is named;
-// - two sentences follow the data: the one on the calculator says the ranges are assumptions for all, some or none of
-//   the age groups as src/data/rechner.json marks them (and as the note of the calculator says), and the one on the
-//   sets switches to the column "Kinderfreundlich" / "Child-friendly" of the product table once a product in that
-//   table that has measurements (a measured product with a test of its own) has a value there other than "ungeprueft"
-//   (the product table of the comparison then shows it); a product with measurements only (not in that table), one
-//   without measurements and one with a test of its own but without measurements change nothing (src/lib/messdaten.ts,
-//   kinderEignungGemessenerInTabelle(), tested in produkttabelle.test.ts);
+// - no set recommended while no measured set is rated for children (every product "ungeprueft", fixtures): the page
+//   says the suitability of the measured sets for children is not checked and that I recommend no particular product
+//   for children until then; every sentence on recommending is a negation, and no product of the collection is named;
+// - the paragraph on the measured sets names every rating group that has measured sets (kinderEignungGemessenerSets() in
+//   src/lib/messdaten.ts, tested in messdaten-plaetze.test.ts), in the order ja, eingeschraenkt, nein, with a sentence
+//   each ("… gilt / gelten als kinderfreundlich", "… ist / sind nur eingeschränkt für Kinder geeignet", "… ist / sind
+//   nicht für Kinder geeignet"; English likewise), the sets of a group in the order of their names in the language,
+//   joined with commas and "und" / "and", a set with a product page under the name of its product text and linked to
+//   that page (sorted by the name shown); once a set is "ja" the operator's rule (rod at least 20 cm overall, children from age 5; decision of
+//   13 December 2026) and that children strike sparks only under supervision; if some measured sets are still
+//   "ungeprueft", that these are not checked. Checked as the whole paragraph for every combination of groups (one set
+//   each with the rest unchecked, or every set rated), for one to three sets "ja", for a set "nein" or
+//   "eingeschraenkt" beside a rod and striker rated "ja" (never named), and with the real data (expectations derived
+//   from the files, so a new rating or import does not break it; the Beast 8 among the sets "ja"); it still recommends
+//   nothing in the positive;
+// - two sentences follow the data: the one on the calculator says the rod length follows the operator's rule where
+//   src/data/rechner.json gives groups `laenge_status: "regel"`: with both lengths when every group has it (the real
+//   data since 13 December 2026: from 5 years at least 20 cm, from 16 years at least 7,5 cm), up to the oldest of them
+//   and an assumption from the next age on when only the groups up to 15 years have it, otherwise that it shows a range
+//   for length and diameter; and that the ranges are assumptions for all, some or none of the age groups as the file marks them (and
+//   as the note of the calculator says); and the paragraph on the sets adds the pointer to the column
+//   "Kinderfreundlich" / "Child-friendly" of the product table once a product in that table that has measurements (a
+//   measured product with a test of its own) has a value there other than "ungeprueft" (the product table of the
+//   comparison then shows it); a product without measurements and one with a test of its own but without measurements
+//   are never named and change nothing (kinderEignungGemessenerInTabelle(), produkttabelle.test.ts);
 // - no fallback text of the checklist ("Die vollständige Checkliste …", "folgt", "The full checklist …"), in no state
 //   of the articles, and no placeholder comment of the operator's text in the delivered HTML;
 // - nothing about the course (its content, ages): "Kurs" / "course" only in the trail, the H1 and the neutral first
-//   sentence, written out here; no age (in years, or "ab 8", "from 8") in the text outside the calculator. The
-//   operator's text about the course is to come (marked spot in the source); when it does, this expectation changes;
+//   sentence, written out here; no age (in years, or "ab 8", "from 8", "from age 8") in the text outside the calculator
+//   but the ages of the operator's rules in a sentence that names their rod length ("ab 5 Jahren" with "mindestens 20
+//   cm", "ab 16 Jahren" with "mindestens 7,5 cm" / "from age 5", "from age 16"; the rules from src/data/rechner.json),
+//   and, only while not every group has the rule, the ages up to which and from which the calculator gives the length
+//   by the rule ("bis 15 Jahre", "ab 16 Jahren" / "up to age 15", "from age 16") in a sentence with the rule for
+//   children; checked with synthetic sentences too (another age, a rule's age without its length, another bound). The operator's text
+//   about the course is to come (marked spot in the source); when it does, this expectation changes;
 // - every item of the safety points and of the checklist is a statement of the article on children, verbatim (a whole
 //   list item or a whole sentence of its Markdown source), so that no new claim comes in; German against
 //   feuerstahl-mit-kindern.md, English against ferro-rods-with-children.md; both languages have as many items;
@@ -45,7 +65,7 @@ import Vergleichstest from '../../src/pages/vergleichstest.astro';
 import { ZIELGRUPPE_EN, zielgruppenMitEnglischerSeite } from '../e2e/artikelquellen';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
-import { produkteAusDateien, type Produkt } from './produktquellen';
+import { produkteAusDateien, produkttexteAusDateien, type Produkt } from './produktquellen';
 import { sammlungAusDateien } from './sammlungen';
 
 type Sprache = 'de' | 'en';
@@ -60,6 +80,7 @@ const stand = vi.hoisted(() => ({
 vi.mock('astro:content', async (original) => {
   const echt = await original<typeof import('astro:content')>();
   const { sammlungAusDateien: ausDateien } = await import('./sammlungen');
+  const { produkttexteAusDateien: texteAusDateien } = await import('./produktquellen');
   const dateien: Partial<Record<'blog' | 'blog-en', readonly unknown[]>> = {};
   return {
     ...echt,
@@ -69,7 +90,9 @@ vi.mock('astro:content', async (original) => {
           ? (stand.ersetzt[name] ?? (dateien[name] ??= ausDateien(name)))
           : name === 'produkte'
             ? (stand.produkte ?? produkteAusDateien())
-            : [];
+            : name === 'produkttexte' || name === 'produkttexte-en'
+              ? texteAusDateien(name)
+              : [];
       return eintraege.filter((e) => !filter || filter(e));
     },
   };
@@ -96,6 +119,12 @@ function rendern(komponente: unknown, pfad: string, params?: Record<string, stri
 }
 
 /** The page per language, written out (not read from src/lib/url.ts, SEITEN or the page). */
+/** A rule for the rod length: from age `ab` at least `cm` overall. */
+interface Regel {
+  ab: number;
+  cm: number;
+}
+
 const SEITE = {
   de: {
     komponente: NachDemFeuerkurs,
@@ -111,6 +140,38 @@ const SEITE = {
     ungeprueft: 'Ob die gemessenen Sets für Kinder geeignet sind, ist noch nicht geprüft.',
     bisDahin: 'Bis dahin empfehle ich kein bestimmtes Produkt für Kinder.',
     spalte: 'Zur Eignung für Kinder gibt es Angaben in der Spalte „Kinderfreundlich“ der Produkttabelle.',
+    /** The paragraph on the measured sets: its first sentence, then the sentences that follow the data. */
+    einleitung: 'Der Vergleichstest zeigt Maße von Stäben, Strikern und Sets.',
+    /** The sentence of each rating group, by the names as the page joins them, and whether one set or several. */
+    gruppen: {
+      ja: (namen: string, eins: boolean) => `${namen} ${eins ? 'gilt' : 'gelten'} als kinderfreundlich.`,
+      eingeschraenkt: (namen: string, eins: boolean) =>
+        `${namen} ${eins ? 'ist' : 'sind'} nur eingeschränkt für Kinder geeignet.`,
+      nein: (namen: string, eins: boolean) => `${namen} ${eins ? 'ist' : 'sind'} nicht für Kinder geeignet.`,
+    },
+    /** The operator's rule (decision of 13 December 2026), only when a set is rated "ja". */
+    regel:
+      'Meine Regel: Hat der Stab eine Gesamtlänge von mindestens 20 cm, ist das Set für Kinder ab 5 Jahren geeignet. Kinder schlagen Funken immer nur unter Aufsicht.',
+    aufsicht: 'Kinder schlagen Funken immer nur unter Aufsicht.',
+    uebrige: 'Bei den übrigen gemessenen Sets ist das noch nicht geprüft.',
+    /** A sentence that names this rod length states the rule for children. */
+    regelLaenge: /mindestens 20 cm/,
+    /** A rule of src/data/rechner.json as a sentence names it: its rod length, and its age, which may stand only there. */
+    regelAlter: (r: Regel) => ({
+      laenge: new RegExp(`mindestens ${String(r.cm).replace('.', ',')} cm`),
+      alter: new RegExp(`\\bab ${r.ab} Jahren\\b`, 'gi'),
+    }),
+    /**
+     * The ages up to which and from which the calculator gives the length by the rule while not every group has it
+     * (`bis`: the oldest age of a group with the rule), allowed in a sentence with the rule for children.
+     */
+    grenzen: (bis: number) => [
+      new RegExp(`\\bbis ${bis} Jahre\\b`, 'gi'),
+      new RegExp(`\\bab ${bis + 1} Jahren\\b`, 'gi'),
+    ],
+    und: ' und ',
+    /** The Beast 8 set under the name of its product text, and its product page. */
+    beast: { name: 'Forest Fundamentals Beast 8', pfad: 'vergleichstest/forest-fundamentals-beast-8-zoll/' },
     empfehlen: /empf(?:ehl|iehl)/i,
     verneint: /\bkein|\bnicht\b/i,
     alter: /\bjahr|jährig|\b(?:ab|unter|über|bis)\s+\d/i,
@@ -131,15 +192,166 @@ const SEITE = {
     ungeprueft: 'Whether the measured sets suit children has not been checked yet.',
     bisDahin: 'Until then, I do not recommend any particular product for children.',
     spalte: 'Information on suitability for children is in the ‘Child-friendly’ column of the product table.',
+    einleitung: 'The comparison shows dimensions of rods, strikers and sets.',
+    gruppen: {
+      ja: (namen: string, eins: boolean) => `${namen} ${eins ? 'is' : 'are'} classed as child-friendly.`,
+      eingeschraenkt: (namen: string, eins: boolean) =>
+        `${namen} ${eins ? 'is' : 'are'} of only limited suitability for children.`,
+      nein: (namen: string, eins: boolean) => `${namen} ${eins ? 'is' : 'are'} not suitable for children.`,
+    },
+    regel:
+      'My rule: if the rod is at least 20 cm long overall, the set is suitable for children from age 5. Children only ever strike sparks under supervision.',
+    aufsicht: 'Children only ever strike sparks under supervision.',
+    uebrige: 'For the other measured sets, this has not been checked yet.',
+    regelLaenge: /at least 20 cm/,
+    regelAlter: (r: Regel) => ({
+      laenge: new RegExp(`at least ${String(r.cm).replace('.', '\\.')} cm`),
+      alter: new RegExp(`\\bfrom age ${r.ab}\\b`, 'gi'),
+    }),
+    grenzen: (bis: number) => [
+      new RegExp(`\\bup to age ${bis}\\b`, 'gi'),
+      new RegExp(`\\bfrom age ${bis + 1}\\b`, 'gi'),
+    ],
+    und: ' and ',
+    beast: { name: 'Forest Fundamentals Beast 8', pfad: 'en/comparison/forest-fundamentals-beast-8/' },
     empfehlen: /recommend/i,
     verneint: /\bnot\b|\bno\b/i,
-    alter: /\byears?\b|\baged\b|\b(?:from|under|over|up to)\s+\d/i,
+    alter: /\byears?\b|\baged?\s+\d|\b(?:from|under|over|up to)\s+(?:age\s+)?\d/i,
     listen: { sicherheit: 'The key safety points', checkliste: 'Checklist before the first spark' },
     ersatztext: /full checklist|checklist is (?:in|coming)|coming soon/i,
   },
 } as const;
 
 const seite = (sprache: Sprache) => rendern(SEITE[sprache].komponente, SEITE[sprache].pfad);
+
+/** The real product files with every product unchecked for children: the state before any rating (fixture). */
+function ungeprueftAusDateien(): Produkt[] {
+  const liste = produkteAusDateien();
+  for (const p of liste) Object.assign(p.data, { kinderfreundlich: 'ungeprueft' });
+  return liste;
+}
+
+/** Every product name of the collection, German and English. */
+const produktnamen = () =>
+  produkteAusDateien().flatMap((p) => [p.data.name, p.data.name_en].filter((n): n is string => !!n));
+
+/**
+ * The ages a text names outside the sentences that may name them: in a sentence with the rod length of a rule the age of
+ * that rule, and with `bis` (not every group has the rule) in a sentence with the rule for children the ages of the
+ * calculator (`bis`, `bis + 1`) are taken out first. The matches of the age pattern of the page that are left (empty: no
+ * other age).
+ */
+function alterAusserhalb(sprache: Sprache, inhalt: string, regeln: readonly Regel[], bis?: number): string[] {
+  const soll = SEITE[sprache];
+  const rest = inhalt
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => {
+      let rest = s;
+      for (const r of regeln) {
+        const { laenge, alter } = soll.regelAlter(r);
+        if (laenge.test(s)) rest = rest.replace(alter, '');
+      }
+      if (bis !== undefined && soll.regelLaenge.test(s))
+        rest = soll.grenzen(bis).reduce((x, re) => x.replace(re, ''), rest);
+      return rest;
+    })
+    .join(' ');
+  return [...rest.matchAll(new RegExp(soll.alter, 'gi'))].map((t) => t[0]);
+}
+
+const GRUPPEN_ECHT = (
+  rechnerDaten as unknown as {
+    stablaenge_nach_alter: {
+      altersgruppen: { von: number; bis: number; laenge_mm: { min: number }; laenge_status?: string }[];
+    };
+  }
+).stablaenge_nach_alter.altersgruppen.map((g) => ({ ...g }));
+const REGELGRUPPEN_ECHT = GRUPPEN_ECHT.filter((g) => g.laenge_status === 'regel');
+/**
+ * The operator's rules for the rod length in src/data/rechner.json, one per length of the groups with the rule, from the
+ * youngest age of those groups (the real data: from 5 years at least 20 cm, from 16 years at least 7,5 cm).
+ */
+const REGELN: Regel[] = [...new Set(REGELGRUPPEN_ECHT.map((g) => g.laenge_mm.min))]
+  .map((min) => ({
+    ab: Math.min(...REGELGRUPPEN_ECHT.filter((g) => g.laenge_mm.min === min).map((g) => g.von)),
+    cm: min / 10,
+  }))
+  .sort((a, b) => a.ab - b.ab);
+/** The oldest age of a group with the rule while not every group has it (the real data: every group, so none). */
+const REGEL_BIS =
+  REGELGRUPPEN_ECHT.length === GRUPPEN_ECHT.length ? undefined : Math.max(...REGELGRUPPEN_ECHT.map((g) => g.bis));
+
+const BEWERTET = ['ja', 'eingeschraenkt', 'nein'] as const;
+
+/** Names joined as the page joins them: "A", "A und B", "A, B und C". */
+const verbinden = (sprache: Sprache, namen: string[]) =>
+  namen.length === 1 ? namen[0] : `${namen.slice(0, -1).join(', ')}${SEITE[sprache].und}${namen.at(-1)}`;
+
+/**
+ * What the paragraph on the measured sets says for a list of products, read from the products here (not through the
+ * code under test): the measured sets of each rating group in the order of their names in the language, each under the
+ * name of its product text where it has one (then linked to that page), else under its own name; a sentence per group
+ * that is not empty (ja, eingeschraenkt, nein), the rule when a set is rated "ja", the remark on the others when some are
+ * still unchecked; without any rated set that nothing is checked and nothing recommended. Without the pointer to the
+ * column of the product table (no product in these lists has a test of its own).
+ */
+function kinderErwartet(sprache: Sprache, produkte: readonly Produkt[]) {
+  const soll = SEITE[sprache];
+  const ort = sprache === 'en' ? 'en-GB' : 'de';
+  const texte = produkttexteAusDateien(sprache === 'en' ? 'produkttexte-en' : 'produkttexte');
+  const gruppe = (wert: string) =>
+    produkte
+      .filter((p) => p.data.kategorie === 'set' && p.data.messungen && p.data.kinderfreundlich === wert)
+      .map((p) => {
+        const name = (sprache === 'en' ? p.data.name_en : undefined) ?? p.data.name;
+        const t = texte.find((x) => x.data.produkt.id === p.id);
+        const pfad = t ? (sprache === 'en' ? `en/comparison/${t.id}/` : `vergleichstest/${t.id}/`) : undefined;
+        return { id: p.id, eigenerName: name, anzeige: t ? t.data.name : name, pfad };
+      })
+      // in the order of the names the page shows
+      .sort((x, y) => x.anzeige.localeCompare(y.anzeige, ort));
+  const gruppen = BEWERTET.map((wert) => ({ wert, sets: gruppe(wert) })).filter((g) => g.sets.length > 0);
+  const offen = gruppe('ungeprueft').length;
+  const saetze = [
+    soll.einleitung,
+    ...(gruppen.length === 0 ? [soll.ungeprueft, soll.bisDahin] : []),
+    ...gruppen.map((g) =>
+      soll.gruppen[g.wert](
+        verbinden(
+          sprache,
+          g.sets.map((x) => x.anzeige),
+        ),
+        g.sets.length === 1,
+      ),
+    ),
+    ...(gruppen.some((g) => g.wert === 'ja') ? [soll.regel] : []),
+    ...(gruppen.length > 0 && offen > 0 ? [soll.uebrige] : []),
+  ];
+  return { absatz: saetze.join(' '), genannt: gruppen.flatMap((g) => g.sets), gruppen, offen };
+}
+
+/** The paragraph on the measured sets (the one that starts with its first sentence): its text and its links. */
+function kinderAbsatz(main: string, sprache: Sprache) {
+  const funde = [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].filter(([, t]) =>
+    text(t).startsWith(SEITE[sprache].einleitung),
+  );
+  expect(funde, 'the paragraph on the measured sets').toHaveLength(1);
+  return { text: text(funde[0][1]), links: links(funde[0][1]) };
+}
+
+/** Checks the paragraph on the measured sets against kinderErwartet(): the whole text, and the links to product pages. */
+async function kinderPruefen(sprache: Sprache, produkte: readonly Produkt[]) {
+  const erwartet = kinderErwartet(sprache, produkte);
+  const main = hauptteil(await seite(sprache));
+  const absatz = kinderAbsatz(main, sprache);
+  expect(absatz.text).toBe(erwartet.absatz);
+  // each name with a product page is the link to it, in the language of the page; the others are plain text
+  expect(
+    absatz.links.filter((l) => l.href !== url(SEITE[sprache].vergleich)).map((l) => [l.text, l.href]),
+    'links to product pages',
+  ).toEqual(erwartet.genannt.filter((b) => b.pfad).map((b) => [b.anzeige, url(b.pfad!)]));
+  return { erwartet, main };
+}
 
 // --- HTML helpers ----------------------------------------------------------------------------------------------------
 
@@ -301,17 +513,38 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
     expect(html).not.toMatch(/KURSTEXT|<!--/i);
   });
 
-  it('recommends no set: says the suitability of the sets for children is not checked and, as the article does, that I recommend no product for children until then; recommends only in the negative, names no product', async () => {
+  it('no measured set rated for children (fixture): recommends no set, says the suitability of the sets for children is not checked and that I recommend no product for children until then; recommends only in the negative, names no product', async () => {
+    stand.produkte = ungeprueftAusDateien();
     const inhalt = text(hauptteil(await seite(sprache)));
     expect(inhalt).toContain(`${soll.ungeprueft} ${soll.bisDahin}`);
-    expect(artikelAussagen(sprache).has(soll.bisDahin), `„${soll.bisDahin}“ in the article`).toBe(true);
     const saetze = inhalt.split(/(?<=[.!?])\s+/);
     const empfehlungen = saetze.filter((s) => soll.empfehlen.test(s));
     expect(empfehlungen.length, 'sentences on recommending').toBeGreaterThan(0);
     expect(empfehlungen.filter((s) => !soll.verneint.test(s))).toEqual([]);
-    const namen = produkteAusDateien().flatMap((p) => [p.data.name, p.data.name_en].filter((n): n is string => !!n));
+    const namen = produktnamen();
     expect(namen.length, 'product names').toBeGreaterThan(30);
     expect(namen.filter((n) => inhalt.includes(n))).toEqual([]);
+  });
+
+  it('real data: names the measured sets of each rating group the files have (the Beast 8 among those rated "ja"), each with a product page under the name of its text and linked to it, and no other product; the rule and supervision once a set is "ja"; the other sets not checked; recommends nothing in the positive', async () => {
+    const echt = produkteAusDateien();
+    const { erwartet, main } = await kinderPruefen(sprache, echt);
+    expect(erwartet.gruppen.find((g) => g.wert === 'ja')?.sets.map((b) => [b.id, b.anzeige, b.pfad])).toContainEqual([
+      'set-forest-fundamentals-beast-8-zoll',
+      soll.beast.name,
+      soll.beast.pfad,
+    ]);
+    const inhalt = text(main);
+    expect(inhalt).toContain(soll.regel);
+    expect(inhalt).not.toContain(soll.ungeprueft);
+    expect(inhalt).not.toContain(soll.bisDahin);
+    expect(inhalt).not.toContain(soll.spalte);
+    // no other product named (a set shares its name with its rod and striker, or names its striker: "… + Sharpal 129N")
+    const erlaubt = new Set(erwartet.genannt.flatMap((b) => [b.eigenerName, b.anzeige]));
+    expect(produktnamen().filter((n) => inhalt.includes(n) && ![...erlaubt].some((e) => e.includes(n)))).toEqual([]);
+    // every sentence on recommending is still a negation
+    const empfehlungen = inhalt.split(/(?<=[.!?])\s+/).filter((s) => soll.empfehlen.test(s));
+    expect(empfehlungen.filter((s) => !soll.verneint.test(s))).toEqual([]);
   });
 
   it('says nothing about the course: the word only in the trail, the H1 and the neutral first sentence; no age outside the calculator', async () => {
@@ -326,8 +559,68 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
       ['h1', soll.h1],
       ['p', soll.lead],
     ]);
+    // the operator's rules name their ages (5 and 16 years) together with their rod lengths (20 cm, 7,5 cm): those ages
+    // in such a sentence are the only ones allowed (every group has the rule, so no bound of the calculator)
     const prosa = text(ohneRechner);
-    expect(prosa.match(soll.alter), 'ages outside the calculator').toBeNull();
+    expect([REGELN, REGEL_BIS], 'the rules of the data file').toEqual([
+      [
+        { ab: 5, cm: 20 },
+        { ab: 16, cm: 7.5 },
+      ],
+      undefined,
+    ]);
+    expect(alterAusserhalb(sprache, prosa, REGELN, REGEL_BIS), 'ages outside the calculator').toEqual([]);
+    // control: with the real data both rules stand on the page, each with its age
+    const saetze = prosa.split(/(?<=[.!?])\s+/);
+    for (const r of REGELN) {
+      const { laenge, alter } = soll.regelAlter(r);
+      expect(
+        saetze.filter((s) => laenge.test(s) && s.search(alter) >= 0).length,
+        `sentences of the rule from ${r.ab}`,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  // [sentence, what is found, oldest age of the rule while not every group has it (15) or none (every group)]
+  it.each(
+    (sprache === 'de'
+      ? [
+          ['Meine Regel: Hat der Stab mindestens 20 cm, ist das Set für Kinder ab 5 Jahren geeignet.', [], undefined],
+          ['Nach meiner Regel bis 15 Jahre (mindestens 20 cm, ab 5 Jahren; ab 16 Jahren eine Annahme).', [], 15],
+          ['Kinder ab 8 Jahren dürfen allein Funken schlagen.', ['ab 8'], 15],
+          ['Mit mindestens 20 cm geht es ab 8 Jahren.', ['ab 8'], 15],
+          ['Mit mindestens 20 cm geht es bis 12 Jahre.', ['bis 1'], 15],
+          ['Für Kinder ab 5 Jahren.', ['ab 5'], 15],
+          ['Ein Stab mit mindestens 20 cm. Kinder ab 5 Jahren schaffen das.', ['ab 5'], 15],
+          ['Mit mindestens 20 cm ab 5 Jahren, für Achtjährige allein.', ['jährig'], 15],
+          // both rules (every group has the rule): each age only with its own length, no bound of the calculator
+          ['Für Kinder ab 5 Jahren mindestens 20 cm, ab 16 Jahren mindestens 7,5 cm.', [], undefined],
+          ['Ab 16 Jahren genügen mindestens 7,5 cm.', [], undefined],
+          ['Mit mindestens 20 cm ab 5 Jahren; ab 16 Jahren eine Annahme.', ['ab 1'], undefined],
+          ['Nach meiner Regel bis 15 Jahre (mindestens 20 cm, ab 5 Jahren).', ['bis 1'], undefined],
+          ['Ab 14 Jahren genügen mindestens 7,5 cm.', ['ab 1'], undefined],
+          ['Mit mindestens 7,5 cm ab 5 Jahren.', ['ab 5'], undefined],
+        ]
+      : [
+          ['My rule: if the rod is at least 20 cm long overall, the set suits children from age 5.', [], undefined],
+          ['By my rule up to age 15 (at least 20 cm, from age 5; from age 16 an assumption).', [], 15],
+          ['Children from age 8 can strike sparks alone.', ['from age 8'], 15],
+          ['With at least 20 cm it works from age 8.', ['from age 8'], 15],
+          ['With at least 20 cm it works up to age 12.', ['up to age 1'], 15],
+          ['For children from age 5.', ['from age 5'], 15],
+          ['A rod at least 20 cm long. Children from age 5 manage it.', ['from age 5'], 15],
+          ['With at least 20 cm from age 5, and alone at 8 years.', ['years'], 15],
+          ['For children from age 5 at least 20 cm overall, from age 16 at least 7.5 cm.', [], undefined],
+          ['From age 16 at least 7.5 cm is enough.', [], undefined],
+          ['At least 20 cm from age 5; from age 16 an assumption.', ['from age 1'], undefined],
+          ['By my rule up to age 15 (at least 20 cm, from age 5).', ['up to age 1'], undefined],
+          ['From age 14 at least 7.5 cm is enough.', ['from age 1'], undefined],
+          ['With at least 7.5 cm from age 5.', ['from age 5'], undefined],
+        ]) as [string, string[], number | undefined][],
+  )('the age guard outside the calculator: „%s“ → %j (bound %s)', (satz, gefunden, bis) => {
+    const treffer = alterAusserhalb(sprache, satz, REGELN, bis).map((t) => t.toLowerCase());
+    if (gefunden.length === 0) expect(treffer).toEqual([]);
+    else expect(treffer.join(' | ')).toContain(gefunden[0]);
   });
 });
 
@@ -421,41 +714,109 @@ describe('without the article on children (or its translation)', () => {
 
 // --- sentences computed from the data -------------------------------------------------------------------------------
 
-/** The age groups of the calculator (src/data/rechner.json); a test sets their status, the real one is restored. */
-const ALTERSGRUPPEN = (rechnerDaten as unknown as { stablaenge_nach_alter: { altersgruppen: { status?: string }[] } })
-  .stablaenge_nach_alter.altersgruppen;
+/**
+ * The age groups of the calculator (src/data/rechner.json); a test sets their status and whether their rod length is the
+ * operator's rule (`laenge_status`), the real ones are restored.
+ */
+const ALTERSGRUPPEN = (
+  rechnerDaten as unknown as {
+    stablaenge_nach_alter: { altersgruppen: { status?: string; laenge_status?: string; laenge_mm: { min: number } }[] };
+  }
+).stablaenge_nach_alter.altersgruppen;
 const STATUS_ECHT = ALTERSGRUPPEN.map((g) => g.status);
+const REGEL_ECHT = ALTERSGRUPPEN.map((g) => g.laenge_status);
 afterEach(() => {
-  ALTERSGRUPPEN.forEach((g, i) => (g.status = STATUS_ECHT[i]));
+  ALTERSGRUPPEN.forEach((g, i) => {
+    g.status = STATUS_ECHT[i];
+    g.laenge_status = REGEL_ECHT[i];
+  });
 });
 
 type Anteil = 'alle' | 'einige' | 'keine';
-/** The sentence on the calculator by the share of assumptions, written out. */
-const RECHNER_SATZ: Record<Sprache, Record<Anteil, string>> = {
+/**
+ * The rod length by the rule as the data file gives it (every group, two lengths), only for the groups of the rule for
+ * children (5 to 15 years, at least 20 cm; as the data was before 13 December 2026), or for none.
+ */
+type Laenge = 'regel' | 'regelTeil' | 'ohne';
+/**
+ * The sentence on the calculator by the share of assumptions and the rule for the rod length, written out: with the rule
+ * for every group (the real data since 13 December 2026: from 5 years at least 20 cm, from 16 years at least 7,5 cm),
+ * with the rule for the groups up to 15 years only (from 16 years the length is then an assumption), and without it.
+ */
+const RECHNER_TEILE: Record<
+  Sprache,
+  { anfang: Record<Laenge, string>; annahme: Record<'regel' | 'ohne', Record<'alle' | 'einige', string>>; ende: string }
+> = {
   de: {
-    alle: 'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser. Diese Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet. Die Spannen sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
-    einige:
-      'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser. Einige dieser Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet. Die Spannen sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
-    keine:
-      'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser. Die Spannen sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
+    anfang: {
+      regel:
+        'Der Rechner darunter zeigt für ein Alter die Stablänge nach meiner Regel (für Kinder ab 5 Jahren Gesamtlänge mindestens 20 cm, ab 16 Jahren mindestens 7,5 cm) und eine Spanne für den Durchmesser.',
+      regelTeil:
+        'Der Rechner darunter zeigt für ein Alter die Stablänge nach meiner Regel bis 15 Jahre (Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren; ab 16 Jahren ist die Länge eine Annahme) und eine Spanne für den Durchmesser.',
+      ohne: 'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser.',
+    },
+    annahme: {
+      regel: {
+        alle: 'Die Spannen für den Durchmesser sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
+        einige: 'Einige dieser Durchmesser-Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
+      },
+      ohne: {
+        alle: 'Diese Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
+        einige: 'Einige dieser Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.',
+      },
+    },
+    ende: 'Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
   },
   en: {
-    alle: 'The calculator below shows a range of rod length and diameter for an age. These ranges are rules of thumb and are marked ‘Assumption’ in the calculator. The ranges say nothing about whether a child should strike sparks yet. That is decided by supervision.',
-    einige:
-      'The calculator below shows a range of rod length and diameter for an age. Some of these ranges are rules of thumb and are marked ‘Assumption’ in the calculator. The ranges say nothing about whether a child should strike sparks yet. That is decided by supervision.',
-    keine:
-      'The calculator below shows a range of rod length and diameter for an age. The ranges say nothing about whether a child should strike sparks yet. That is decided by supervision.',
+    anfang: {
+      regel:
+        'The calculator below shows for an age the rod length according to my rule (for children from age 5 at least 20 cm overall, from age 16 at least 7.5 cm) and a range for the diameter.',
+      regelTeil:
+        'The calculator below shows for an age the rod length according to my rule up to age 15 (at least 20 cm overall, suitable for children from age 5; from age 16 the length is an assumption) and a range for the diameter.',
+      ohne: 'The calculator below shows a range of rod length and diameter for an age.',
+    },
+    annahme: {
+      regel: {
+        alle: 'The ranges for the diameter are rules of thumb and are marked ‘Assumption’ in the calculator.',
+        einige: 'Some of these diameter ranges are rules of thumb and are marked ‘Assumption’ in the calculator.',
+      },
+      ohne: {
+        alle: 'These ranges are rules of thumb and are marked ‘Assumption’ in the calculator.',
+        einige: 'Some of these ranges are rules of thumb and are marked ‘Assumption’ in the calculator.',
+      },
+    },
+    ende: 'The values say nothing about whether a child should strike sparks yet. That is decided by supervision.',
   },
 };
+const rechnerSatzSoll = (sprache: Sprache, laenge: Laenge, anteil: Anteil) => {
+  const t = RECHNER_TEILE[sprache];
+  return [
+    t.anfang[laenge],
+    ...(anteil === 'keine' ? [] : [t.annahme[laenge === 'ohne' ? 'ohne' : 'regel'][anteil]]),
+    t.ende,
+  ].join(' ');
+};
 /** What the note of the calculator says on its assumptions (none without assumptions). */
-const RECHNER_HINWEIS: Record<Sprache, Record<Exclude<Anteil, 'keine'>, string>> = {
+const RECHNER_HINWEIS: Record<Sprache, Record<'regel' | 'ohne', Record<Exclude<Anteil, 'keine'>, string>>> = {
   de: {
-    alle: 'Alle Werte dieses Rechners sind derzeit meine Annahmen',
-    einige: 'Einige Altersgruppen beruhen noch auf meinen Annahmen',
+    regel: {
+      alle: 'Alle anderen Werte dieses Rechners sind derzeit meine Annahmen',
+      einige: 'Einige Altersgruppen beruhen noch auf meinen Annahmen',
+    },
+    ohne: {
+      alle: 'Alle Werte dieses Rechners sind derzeit meine Annahmen',
+      einige: 'Einige Altersgruppen beruhen noch auf meinen Annahmen',
+    },
   },
   en: {
-    alle: 'All values in this calculator are currently my assumptions',
-    einige: 'Some age groups still rest on my assumptions',
+    regel: {
+      alle: 'All other values in this calculator are currently my assumptions',
+      einige: 'Some age groups still rest on my assumptions',
+    },
+    ohne: {
+      alle: 'All values in this calculator are currently my assumptions',
+      einige: 'Some age groups still rest on my assumptions',
+    },
   },
 };
 /** The value of the column "Kinderfreundlich" / "Child-friendly" in the product table, written out. */
@@ -486,40 +847,160 @@ function getestetMitEignung(liste: Produkt[], id: string, wert: string): Produkt
 
 describe.each(SPRACHEN)('%s: sentences computed from the data', (sprache) => {
   const soll = SEITE[sprache];
-  /** The paragraph on the calculator (the one that starts like each variant). */
-  const rechnerAbsatz = (main: string) => {
-    const anfang = RECHNER_SATZ[sprache].keine.split('. ')[0];
+  /** The paragraph on the calculator (the one that starts like the variant). */
+  const rechnerAbsatz = (main: string, laenge: Laenge) => {
+    const anfang = RECHNER_TEILE[sprache].anfang[laenge];
     const absaetze = [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, t]) => text(t));
     const funde = absaetze.filter((t) => t.startsWith(anfang));
     expect(funde, 'the paragraph on the calculator').toHaveLength(1);
     return funde[0];
   };
 
-  it.each([
-    ['alle', ['annahme', 'annahme', 'annahme', 'annahme']],
-    ['einige', ['gemessen', 'annahme', 'annahme', 'annahme']],
-    ['keine', ['gemessen', 'gemessen', 'gemessen', 'gemessen']],
-  ] as const)(
-    'calculator, assumptions for %s age groups: the sentence says so, as the note of the calculator does',
-    async (anteil, status) => {
+  it.each(
+    (['regel', 'regelTeil', 'ohne'] as const).flatMap((laenge) =>
+      (
+        [
+          ['alle', ['annahme', 'annahme', 'annahme', 'annahme']],
+          ['einige', ['gemessen', 'annahme', 'annahme', 'annahme']],
+          ['keine', ['gemessen', 'gemessen', 'gemessen', 'gemessen']],
+        ] as const
+      ).map(([anteil, status]) => [anteil, laenge, status] as const),
+    ),
+  )(
+    'calculator, assumptions for %s age groups, rod length by rule: %s; the sentence says so, as the note of the calculator does',
+    async (anteil, laenge, status) => {
       expect(ALTERSGRUPPEN.length, 'age groups of the calculator').toBe(status.length);
-      ALTERSGRUPPEN.forEach((g, i) => (g.status = status[i]));
+      // with the rule: the groups the data file gives it (every group) or only those of the rule for children (at least
+      // 20 cm, 5 to 15 years); without: none
+      if (laenge === 'regel') expect(REGEL_ECHT, 'the rule in the data file').toEqual(REGEL_ECHT.map(() => 'regel'));
+      ALTERSGRUPPEN.forEach((g, i) => {
+        g.status = status[i];
+        g.laenge_status = {
+          regel: REGEL_ECHT[i],
+          regelTeil: g.laenge_mm.min === REGELN[0]!.cm * 10 ? 'regel' : undefined,
+          ohne: undefined,
+        }[laenge];
+      });
       const main = hauptteil(await seite(sprache));
-      expect(rechnerAbsatz(main)).toBe(RECHNER_SATZ[sprache][anteil]);
+      expect(rechnerAbsatz(main, laenge)).toBe(rechnerSatzSoll(sprache, laenge, anteil));
       const rechner = element(main, /<section\b[^>]*\bdata-rechner="alter"[^>]*>/, 'section') ?? '';
       const hinweis = [...rechner.matchAll(/<p\b[^>]*role="note"[^>]*>([\s\S]*?)<\/p>/g)].map(([, t]) => text(t));
       if (anteil === 'keine') expect(hinweis, 'note of the calculator').toEqual([]);
-      else expect(hinweis.join(' '), 'note of the calculator').toContain(RECHNER_HINWEIS[sprache][anteil]);
+      else
+        expect(hinweis.join(' '), 'note of the calculator').toContain(
+          RECHNER_HINWEIS[sprache][laenge === 'ohne' ? 'ohne' : 'regel'][anteil],
+        );
     },
   );
 
   it('sets, every measured product unchecked for children: not checked, no product recommended until then', async () => {
-    const liste = produkteAusDateien();
-    for (const p of liste) Object.assign(p.data, { kinderfreundlich: 'ungeprueft' });
-    stand.produkte = liste;
+    stand.produkte = ungeprueftAusDateien();
     const inhalt = text(hauptteil(await seite(sprache)));
     expect(inhalt).toContain(`${soll.ungeprueft} ${soll.bisDahin}`);
     expect(inhalt).not.toContain(soll.spalte);
+    expect(inhalt).not.toContain(soll.aufsicht);
+  });
+
+  // Measured sets rated "ja" (measurements only, so not in the product table): named, sorted by name in the language,
+  // joined with commas and "und" / "and"; the Beast 8 linked to its product page, the others (no product page) plain;
+  // then the rule, and that the other measured sets are not checked.
+  it.each([
+    { fall: 'one set without a product page', ids: ['set-light-my-fire-army'], namen: ['Light My Fire Army'] },
+    {
+      fall: 'two sets, one with a product page',
+      ids: ['set-light-my-fire-army', 'set-forest-fundamentals-beast-8-zoll'],
+      namen: ['Forest Fundamentals Beast 8', 'Light My Fire Army'],
+    },
+    {
+      fall: 'three sets',
+      ids: ['set-light-my-fire-army', 'set-forest-fundamentals-beast-8-zoll', 'set-ember-rock-xxl'],
+      namen: ['Ember Rock XXL', 'Forest Fundamentals Beast 8', 'Light My Fire Army'],
+    },
+  ])(
+    'sets, $fall rated "ja": named in the order of the names, linked where there is a product page',
+    async ({ ids, namen }) => {
+      const liste = ungeprueftAusDateien();
+      for (const id of ids) {
+        const p = liste.find((x) => x.id === id);
+        expect(p?.data.messungen, `${id}: measured`).toBeDefined();
+        expect(p?.data.eigenerTest, `${id}: no test of its own`).toBeUndefined();
+        Object.assign(p!.data, { kinderfreundlich: 'ja' });
+      }
+      stand.produkte = liste;
+      const main = hauptteil(await seite(sprache));
+      // written out: the whole paragraph
+      expect(kinderAbsatz(main, sprache).text).toBe(
+        [
+          soll.einleitung,
+          soll.gruppen.ja(verbinden(sprache, namen), namen.length === 1),
+          soll.regel,
+          soll.uebrige,
+        ].join(' '),
+      );
+      const verlinkt = links(main)
+        .filter((l) => namen.includes(l.text))
+        .map((l) => [l.text, l.href]);
+      expect(verlinkt).toEqual(namen.includes(soll.beast.name) ? [[soll.beast.name, url(soll.beast.pfad)]] : []);
+    },
+  );
+
+  it.each(['nein', 'eingeschraenkt'] as const)(
+    'sets, a measured set rated "%s" and a measured rod and striker rated "ja": the set named in its group, the rod and striker not; no rule, no "child-friendly"',
+    async (wert) => {
+      const liste = ungeprueftAusDateien();
+      const setzen = (id: string, kinderfreundlich: string) => {
+        const p = liste.find((x) => x.id === id);
+        expect(p?.data.messungen, `${id}: measured`).toBeDefined();
+        Object.assign(p!.data, { kinderfreundlich });
+        return p!;
+      };
+      setzen('set-light-my-fire-army', wert);
+      setzen('stab-ember-rock-xxl', 'ja');
+      setzen('striker-ember-rock-xxl', 'ja');
+      stand.produkte = liste;
+      const main = hauptteil(await seite(sprache));
+      expect(kinderAbsatz(main, sprache).text).toBe(
+        [soll.einleitung, soll.gruppen[wert]('Light My Fire Army', true), soll.uebrige].join(' '),
+      );
+      const inhalt = text(main);
+      expect(inhalt).not.toContain(soll.aufsicht);
+      expect(inhalt).not.toContain(soll.ungeprueft);
+      expect(inhalt).not.toContain(soll.gruppen.ja('', true).trim());
+      // the rod and striker rated "ja" (their set unchecked) are not named
+      const namen = produktnamen().filter((n) => n !== 'Light My Fire Army');
+      expect(namen.filter((n) => inhalt.includes(n))).toEqual([]);
+    },
+  );
+
+  // Every combination of filled rating groups among the measured sets (fixtures from the real files): one set each with
+  // the others unchecked (singular), or every measured set rated, spread over the groups (plural, no remark on the
+  // others). The whole paragraph and its links as kinderErwartet() reads them from the products.
+  const KOMBINATIONEN = Array.from({ length: 2 ** BEWERTET.length }, (_, maske) =>
+    BEWERTET.filter((_, i) => maske & (1 << i)),
+  );
+  it.each(
+    KOMBINATIONEN.flatMap((gruppen) =>
+      (gruppen.length === 0 ? [false] : [false, true]).map((alle) => ({
+        fall: `${gruppen.length === 0 ? 'no group' : gruppen.join(' + ')}, ${alle ? 'every measured set rated' : 'one set each, the others unchecked'}`,
+        gruppen,
+        alle,
+      })),
+    ),
+  )('sets, rating groups: $fall', async ({ gruppen, alle }) => {
+    const liste = ungeprueftAusDateien();
+    const gemessen = liste
+      .filter((p) => p.data.kategorie === 'set' && p.data.messungen)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    expect(gemessen.length, 'measured sets').toBeGreaterThan(2 * BEWERTET.length);
+    (alle ? gemessen : gemessen.slice(0, gruppen.length)).forEach((p, i) =>
+      Object.assign(p.data, { kinderfreundlich: gruppen[i % gruppen.length] }),
+    );
+    stand.produkte = liste;
+    const { erwartet } = await kinderPruefen(sprache, liste);
+    // control: the fixture has the groups it should, with one set or several each
+    expect(erwartet.gruppen.map((g) => g.wert)).toEqual(gruppen);
+    for (const g of erwartet.gruppen) expect(g.sets.length > 1, g.wert).toBe(alle);
+    expect(erwartet.offen > 0).toBe(!alle);
   });
 
   /** The rows of the product table of the comparison (the table with the column on children): name and that value. */
@@ -555,13 +1036,14 @@ describe.each(SPRACHEN)('%s: sentences computed from the data', (sprache) => {
     }) as unknown as Produkt;
 
   // Only a product in the product table (a test of its own, or no measurements) that has measurements switches the
-  // sentence on the measured sets. Each case says what the product table of the comparison shows for the product.
+  // sentence on the measured sets to the column; a set with measurements only and rated "ja" is named (cases above).
+  // Each case says what the product table of the comparison shows for the product. Every other product unchecked.
   it.each([
     {
       fall: 'with measurements only (no test of its own, so not in the product table)',
       name: 'Light My Fire Army',
       produkte: () => {
-        const liste = produkteAusDateien();
+        const liste = ungeprueftAusDateien();
         const p = liste.find((x) => x.id === 'set-light-my-fire-army');
         expect(p?.data.messungen, 'measured').toBeDefined();
         expect(p?.data.eigenerTest, 'no test of its own').toBeUndefined();
@@ -569,25 +1051,30 @@ describe.each(SPRACHEN)('%s: sentences computed from the data', (sprache) => {
         return liste;
       },
       inTabelle: false,
+      genannt: true,
     },
     {
       fall: 'without measurements (in the product table)',
       name: 'Synthetisch nur Hersteller',
-      produkte: () => [...produkteAusDateien(), synthetisch('Synthetisch nur Hersteller')],
+      produkte: () => [...ungeprueftAusDateien(), synthetisch('Synthetisch nur Hersteller')],
       inTabelle: true,
+      genannt: false,
     },
     {
       fall: 'with a test of its own but without measurements (in the product table)',
       name: 'Synthetisch getestet ohne Messungen',
-      produkte: () => [...produkteAusDateien(), synthetisch('Synthetisch getestet ohne Messungen', TEST)],
+      produkte: () => [...ungeprueftAusDateien(), synthetisch('Synthetisch getestet ohne Messungen', TEST)],
       inTabelle: true,
+      genannt: false,
     },
   ])(
-    'sets, a product $fall suitable for children: changes nothing, the suitability of the measured sets stays unchecked',
-    async ({ name, produkte, inTabelle }) => {
+    'sets, a product $fall suitable for children: no pointer to the column; named only if it is a measured set',
+    async ({ name, produkte, inTabelle, genannt }) => {
       stand.produkte = produkte();
       const inhalt = text(hauptteil(await seite(sprache)));
-      expect(inhalt).toContain(`${soll.ungeprueft} ${soll.bisDahin}`);
+      expect(inhalt).toContain(
+        genannt ? `${soll.gruppen.ja(name, true)} ${soll.regel}` : `${soll.ungeprueft} ${soll.bisDahin}`,
+      );
       expect(inhalt).not.toContain(soll.spalte);
       const zeilen = await produkttabelle();
       expect(
