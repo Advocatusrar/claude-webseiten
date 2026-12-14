@@ -1,7 +1,7 @@
 # Spezifikation: Englische Fassung „Sparks & Steel“
 
 Status: freigegeben
-Version: 1.4
+Version: 1.5
 Freigegeben vom Betreiber am 30.11.2026 (britisches Englisch, englische Adressen unter `/en/`).
 Grundlage: `docs/zieldefinition.md`, Entscheidungen 2 und 3.
 Änderung 1.1 vom Betreiber am 30.11.2026 freigegeben: kein Umschalter und kein `hreflang`, wenn eine Seite des Paares
@@ -12,6 +12,8 @@ sind auf englischen Seiten als `lang="de"` ausgezeichnet und gelten nicht als de
 `/testmethode/` und `/en/test-method/`.
 Änderung 1.4, vom Betreiber am 6.12.2026 freigegeben: neue Seite „Rechner“ mit beiden Rechnern (Lebensdauer, Stabgröße nach
 Alter), `/rechner/` und `/en/calculators/`. Die Rechner ziehen von der Vergleichsseite auf diese Seite.
+Änderung 1.5, vom Betreiber am 14.12.2026 freigegeben: neue Seite „Set-Finder“ (Auswahl von Altersgruppe, Hand und Zweck), `/set-finder/`
+und `/en/set-finder/`.
 
 ## Ziel
 
@@ -30,6 +32,7 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
    | `/vergleichstest/`       | `/en/comparison/`             |
    | `/testmethode/`          | `/en/test-method/`            |
    | `/rechner/`              | `/en/calculators/`            |
+   | `/set-finder/`           | `/en/set-finder/`             |
    | `/blog/`                 | `/en/blog/`                   |
    | `/blog/<slug>/`          | `/en/blog/<englischer-slug>/` |
    | `/blog/zielgruppe/<id>/` | `/en/blog/audience/<id-en>/`  |

@@ -144,7 +144,7 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
 - **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht für die
-  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Kontakt, Impressum,
+  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Set-Finder, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Kontakt, Impressum,
   Datenschutz, `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
   Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
@@ -272,7 +272,7 @@ Pflichtfelder: `name`, `kategorie` (`feuerstahl`, `striker`, `set`),
 `herstellerangaben` (Objekt, darf leer sein; Werte nur mit `quelle_url`). `hersteller` ist optional: Der Name
 bleibt, wie die Quelle ihn schreibt, Marke und Modell werden nicht getrennt.
 Optional: `preis_eur` (`wert`, `stand`), `linkshaender` und `kinderfreundlich`
-(`ja`, `nein`, `eingeschraenkt`, `ungeprueft`; Standard `ungeprueft`).
+(`ja`, `nein`, `eingeschraenkt`, `ungeprueft`; Standard `ungeprueft`); bei Sets dazu `harter_feuerstahl` (gleiche Stufen, siehe „Set-Finder“).
 
 Eigene Messungen von Maßen ohne Zündtest stehen im optionalen Block `messungen`, **nie** in `eigenerTest`
 (sonst zählt die Seite das Produkt als getestet). Die Felder je Kategorie, die berechneten Felder und die Verweise
@@ -320,6 +320,31 @@ Feuerkurs“, die Kinderartikel, der Hinweis über dem Rechner), nennen beide L�
 Regel, nennen sie das Höchstalter aus den Daten und sagen, dass die Länge danach eine Annahme ist. Die Mess-Einstufung der Sets
 für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py`
 (`eignung_set()`).
+
+## Set-Finder
+
+`/set-finder/` und `/en/set-finder/` (`src/pages/set-finder.astro`, `src/pages/en/set-finder.astro`; Komponenten
+`Setfinder.astro` und `SetfinderErgebnis.astro`). Drei Dropdowns (Altersgruppe, Hand, Anwendungszweck) zeigen das Set, das
+nach den Regeln des Betreibers (freigegeben am 14.12.2026) am besten passt, bis zu zwei Alternativen, einen Regel-Satz und
+einen Hinweis. Die Rechnung steht in `src/lib/setfinder.ts` (nutzt die Platz-Helfer aus `src/lib/messdaten.ts`), die Texte in
+`src/lib/setfinder-texte.ts` (Deutsch und Englisch), das Skript in `src/lib/setfinder-client.ts`. Alles wird beim Build aus
+den Produktdaten berechnet, nichts von Hand eingetragen; die Seite enthält das Ergebnis aller 16 Kombinationen als
+`<template>`, das Skript blendet nur das gewählte ein. Ohne JavaScript steht statt des Ergebnisses ein Link auf die
+Vergleichstabelle.
+
+- **Regeln des Betreibers im Code:** Plätze immer unter allen gemessenen Sets, danach filtern (Kind: `kinderfreundlich: ja`;
+  Linkshänder: `linkshaender: ja`; Gaskocher: `harter_feuerstahl: ja`); Reihenfolge je Zweck nach dem Durchschnitt der Plätze,
+  alle Werte gleich gewichtet, fehlender Wert = letzter Platz; bei Gleichstand erst „Stab mit eigenem Griff“ (nur Handschuhe
+  und Fluchtrucksack), dann der Gesamtplatz nach Messwerten, dann der Name. „Bushmen Hardy XL, ab Werk“ wird nicht angeboten
+  (`AUSGENOMMEN`), zählt aber für die Plätze. Die Vorteile sind die Werte des gewählten Zwecks auf Platz 1 bis 3, sonst der
+  beste Platz; was die Filter garantieren, steht nur im Regel-Satz.
+- **Härte ist eine Einschätzung, keine Messung:** `harter_feuerstahl: ja` (Einschätzung des Betreibers vom 14.12.2026) tragen
+  nur das Wildo Fire-Flash Pro Large und das Light My Fire Army. Das Importskript schreibt es aus der Liste
+  `HARTE_FEUERSTAEHLE` (wie `HERSTELLERANGABEN` und `eignung_set()`), sonst löschte der nächste Import es; das Schema steht in
+  `src/content.config.ts`. Die Seite sagt „nach meiner Einschätzung“, nie „gemessen“. Dokumentiert auch in
+  `../docs/spec-daten.md`.
+- **Link je Set:** die Produktseite, wenn sie freigegeben ist (`freigegebeneProduktseitenAdressen()`, `noindex: false`), sonst die
+  Zeile des Sets in der Vergleichstabelle (`vergleichstest/#<Produkt-id>`, die Zeilen der Tabelle tragen diese ids).
 
 ## Produktseiten (Collection `produkttexte`)
 
