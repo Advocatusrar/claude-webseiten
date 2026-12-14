@@ -68,6 +68,11 @@ export const GET: APIRoute = async () => {
   z.push(
     `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und ${annahmen === 'keine' ? 'Richtwerte' : 'vorläufige Richtwerte'} zur Stabgröße nach Alter, mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter derzeit ganz oder teilweise vorläufige Annahmen'}`,
   );
+  // The set finder works on the measured sets, so it is named only while there are some.
+  if (gemessen.some((p) => p.data.kategorie === 'set'))
+    z.push(
+      `- [Set-Finder](${absoluteUrl(pfade.setFinder)}): Altersgruppe, Hand und Anwendungszweck wählen und das nach meinen Messwerten am besten passende gemessene Set mit bis zu zwei Alternativen sehen; aus Messwerten und meinen Regeln berechnet, keine Bewertung der Qualität (braucht JavaScript, ohne steht ein Link zur Vergleichstabelle da)`,
+    );
   z.push(`- [Blog](${absoluteUrl(pfade.blog)}): alle Artikel, neueste zuerst`);
   z.push(
     `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, was ich selbst teste und womit ich messe`,

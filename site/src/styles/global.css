@@ -4495,3 +4495,132 @@ legend {
     flex: 1 1 13rem;
   }
 }
+
+/* ---------- Set finder (src/components/Setfinder.astro) ---------- */
+
+/* The dropdowns and the result need the script (the result of each combination is switched by it, src/lib/
+   setfinder-client.ts). Without it (no mark `mit-skript` on <html>, src/lib/mit-skript.js) only the link to the comparison
+   table is shown; with it the link is hidden. */
+:root:not(.mit-skript) .sf-mit-skript,
+.mit-skript .sf-ohne-skript {
+  display: none;
+}
+
+/* The three dropdowns one below the other on small screens (label above, field at least 44 px high), side by side from
+   48rem. The page is kept short on a phone (about 1500 px): tight line heights and spacing in the result. */
+.sf-auswahl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+@media (min-width: 48rem) {
+  .sf-auswahl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+.sf-feld label {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sf-feld select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+/* The result box (the set that fits best) and the alternatives, smaller. The headings are real headings (h2) so that the
+   heading navigation of a screen reader finds them; their size is set here, not by the element. */
+.sf-passt {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.sf-titel {
+  margin: 0 0 var(--space-1);
+  font-size: 1.05rem;
+}
+
+.sf-name {
+  margin: 0 0 var(--space-1);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sf-vorteile {
+  margin: 0 0 var(--space-1);
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.sf-vorteile li + li {
+  margin-top: 2px;
+}
+
+.sf-set-hinweis {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sf-alternativen {
+  margin: var(--space-3) 0;
+  font-size: 0.95rem;
+}
+
+.sf-alt-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sf-alt-liste > li {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.sf-alt-liste .sf-name {
+  font-size: 1.05rem;
+  margin-bottom: 2px;
+}
+
+.sf-alt-liste .sf-vorteile,
+.sf-alt-liste .sf-set-hinweis {
+  margin-bottom: 0;
+}
+
+.sf-weniger,
+.sf-regel {
+  margin: var(--space-2) 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.sf-regel {
+  color: var(--muted);
+}
+
+.sf-keines {
+  margin: var(--space-3) 0;
+}
+
+.sf-hinweis {
+  margin: var(--space-3) 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
