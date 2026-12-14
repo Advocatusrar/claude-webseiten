@@ -8,7 +8,9 @@
 // src/lib/sprache.ts, which the header asks (seitenPfad): if the table and the list disagree for an entry, in either
 // direction, it throws. So a page that gets its English path there, or loses it, fails these tests until its English
 // name and path are written here (or removed): nothing is added to or dropped from a navigation silently.
-// "Unnützes Wissen" (/unnuetzes-wissen/) is German only since 14 December 2026.
+// "Unnützes Wissen" (/unnuetzes-wissen/) is German only since 14 December 2026. The set finder stands right after the
+// comparison (14 December 2026). "Kontakt" / "Contact" is no entry since the operator's decision of 14 December 2026: the
+// footer links it (tests/unit/kopf-fuss.test.ts, every built page: sprachen.spec.ts).
 import type { Sprache } from './hilfen';
 import type { Seiten, SeitenName } from './seitentabelle';
 
@@ -27,11 +29,15 @@ export const HAUPTNAVIGATION: readonly NavEintrag[] = [
     text: { de: 'Vergleichstest', en: 'Comparison' },
     pfad: { de: 'vergleichstest/', en: 'en/comparison/' },
   },
+  {
+    seite: 'setFinder',
+    text: { de: 'Set-Finder', en: 'Set finder' },
+    pfad: { de: 'set-finder/', en: 'en/set-finder/' },
+  },
   { seite: 'rechner', text: { de: 'Rechner', en: 'Calculators' }, pfad: { de: 'rechner/', en: 'en/calculators/' } },
   { seite: 'blog', text: { de: 'Blog', en: 'Blog' }, pfad: { de: 'blog/', en: 'en/blog/' } },
   { seite: 'unnuetzesWissen', text: { de: 'Unnützes Wissen' }, pfad: { de: 'unnuetzes-wissen/' } },
   { seite: 'ueberMich', text: { de: 'Über mich', en: 'About me' }, pfad: { de: 'ueber-mich/', en: 'en/about/' } },
-  { seite: 'kontakt', text: { de: 'Kontakt', en: 'Contact' }, pfad: { de: 'kontakt/', en: 'en/contact/' } },
 ];
 
 /** The names of the German navigation, in order (every page exists in German). */

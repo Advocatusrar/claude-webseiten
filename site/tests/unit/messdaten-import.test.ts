@@ -18,7 +18,9 @@
 // lengths were measured), and the rod Bushmen Hardy XL, measured with callipers, whose dates carry no volume. It also
 // adds the strikers Sharpal 129N and Exotac polySTRIKER XL and the set Silent Bushcraft XXXL + Sharpal 129N with the
 // notes of the file: the material of the Sharpal goes to `herstellerangaben` with its source, the Exotac's "Hartmetall"
-// (no source) is dropped, and "Referenz-Striker" becomes "Ersatz-Striker" (operator's decisions of 11 December 2026).
+// (no source) is dropped, and "Referenz-Striker" becomes "Ersatz-Striker" (operator's decisions of 11 December 2026);
+// the set gets `striker_nicht_im_lieferumfang: true` (its striker is only the stand-in, the list of
+// src/data/set-regeln.json), no other set has the key.
 // A third valid workbook adds the rods Ours Furtif XL and Wildo Fire-Flash Pro Large, the Wildo striker and the two
 // sets with them: the Ours Furtif set, whose note in the file says that its striker extension is an assumption
 // ("Annahme für die Striker-Verlängerung"), gets `striker_verlaengerung_annahme: true` (the page marks its free cord
@@ -31,6 +33,13 @@
 // strikers never get one. Checked on the function eignung_set() itself (the limits 19.9 / 20.0 cm and 1 / 2 edges,
 // empty values), on two workbooks at the limits (19.9 cm with 2 edges, a leftover of 20 cm with 1 edge), and on the
 // committed files: every set has exactly the ratings its rod and striker give (expectations derived from the files).
+// The operator's assessment that the rod of a set is hard (harter_feuerstahl, decision of 14 December 2026, read by the
+// set finder) is no measurement and no column of the file either: the script writes `harter_feuerstahl: "ja"` into the
+// files of exactly the sets "Wildo Fire-Flash Pro Large" and "Light My Fire Army" (by the set name in the sheet
+// "Übersicht"), never into a rod or striker of the same name and never into another set (no key at all, the default
+// "ungeprueft"), and names those two it did not find in a partial file. Checked on the third valid workbook (the Wildo
+// set), on the valid workbook with its products renamed "Light My Fire Army", on the valid workbook (neither) and on
+// the committed files.
 //
 // The script needs openpyxl, which only the operator's machine needs. Where python3 has it, the valid workbooks, one
 // refusal and the empty cell are real .xlsx files and the script runs as the operator runs it (python3 -I
@@ -445,6 +454,8 @@ const ERWARTET_ZWEI = {
       stab: 'stab-silent-bushcraft-xxxl',
       striker: 'striker-sharpal-129n',
       schnurmessung: 'keine-schnur',
+      // The Silent Bushcraft XXXL comes without a striker: the Sharpal is the stand-in (set-regeln.json).
+      striker_nicht_im_lieferumfang: true,
       mindestschnur_cm: 25.3,
       notiz: 'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Ersatz-Striker.',
       notiz_en: 'No hole for paracord, so no tether. The Sharpal 129N is the stand-in striker.',
@@ -740,6 +751,17 @@ ANNAHME['Übersicht'].push(
     'Schnur am 22.11.2026 nachgemessen (vorher 45 cm mit Fragezeichen).',
   ],
 );
+/**
+ * The valid workbook with the rod, the striker and the set renamed "Light My Fire Army" (values of the Ember Rock XXL):
+ * the set is one of the two the operator assessed as hard, the rod and striker of the same name are not sets.
+ */
+const LICHT: Mappe = structuredClone(GUELTIG);
+for (const blatt of ['Übersicht', 'Striker', 'Stäbe']) LICHT[blatt][1][0] = 'Light My Fire Army';
+// The note of the rod is known to the script only for the Ember Rock XXL.
+LICHT['Stäbe'][1][LICHT['Stäbe'][0].indexOf('Hinweis')] = null;
+/** The note of the script for the sets of HARTE_FEUERSTAEHLE that are not in a file (followed by their names). */
+const HART_FEHLT = 'Note: not in the file, so `harter_feuerstahl` is not written for: ';
+
 /** The same workbook without the note of the Ours Furtif set. */
 const ANNAHME_OHNE_HINWEIS: Mappe = structuredClone(ANNAHME);
 ANNAHME_OHNE_HINWEIS['Übersicht'].find((z) => z[0] === 'Ours Furtif XL + Wildo-Striker')![9] = null;
@@ -825,6 +847,7 @@ beforeAll(async () => {
     ['harmlos', HARMLOS_MAPPE],
     ['annahme', ANNAHME],
     ['annahmeOhne', ANNAHME_OHNE_HINWEIS],
+    ['licht', LICHT],
     ['grenze199', GRENZE_199],
     ['grenze200', GRENZE_200],
     ...PERSONEN.map((p, i): [string, Mappe] => [`p${i}`, p.mappe]),
@@ -1064,6 +1087,76 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
       if (!p.messungen) continue;
       expect([p.kinderfreundlich, p.linkshaender], datei).toEqual([undefined, undefined]);
     }
+  });
+
+  it.each([
+    {
+      fall: 'the Wildo Fire-Flash Pro Large',
+      name: 'annahme',
+      hart: 'set-wildo-fire-flash-pro-large.json',
+      fehlt: 'Light My Fire Army',
+    },
+    {
+      fall: 'the Light My Fire Army',
+      name: 'licht',
+      hart: 'set-light-my-fire-army.json',
+      fehlt: 'Wildo Fire-Flash Pro Large',
+    },
+    {
+      fall: 'neither',
+      name: 'gueltig',
+      hart: undefined,
+      fehlt: 'Wildo Fire-Flash Pro Large, Light My Fire Army',
+    },
+  ])(
+    'writes the assessment "hard rod" into the file of the set only, for $fall, and names the assessed set not in the file',
+    ({ name, hart, fehlt }) => {
+      const lauf = laeufe.get(name)!;
+      expect(lauf.status, lauf.stderr).toBe(0);
+      const lies = (datei: string) => JSON.parse(readFileSync(join(lauf.aus, datei), 'utf8'));
+      const mit = lauf.dateien.filter((d) => 'harter_feuerstahl' in lies(d));
+      expect(mit, 'files with harter_feuerstahl').toEqual(hart === undefined ? [] : [hart]);
+      if (hart !== undefined) {
+        expect(lies(hart).harter_feuerstahl).toBe('ja');
+        // control: rod and striker of the same name were written, without the key
+        const namen = lauf.dateien.map((d) => [d, lies(d).name, lies(d).kategorie]);
+        expect(
+          namen
+            .filter(([, n]) => n === lies(hart).name)
+            .map(([, , k]) => k)
+            .sort(),
+        ).toEqual(['feuerstahl', 'set', 'striker']);
+      }
+      const schema = collections.produkte.schema as unknown as { safeParse: (x: unknown) => { success: boolean } };
+      for (const datei of lauf.dateien) expect(schema.safeParse(lies(datei)).success, `${datei}: schema`).toBe(true);
+      expect(lauf.stdout.split('\n').filter((z) => z.startsWith('Note: not in the file'))).toEqual([
+        `${HART_FEHLT}${fehlt}`,
+      ]);
+    },
+  );
+
+  it('the committed files: exactly the Wildo Fire-Flash Pro Large and the Light My Fire Army carry the assessment "hard rod", no other product has the key', () => {
+    const dateien = readdirSync(PRODUKTE).filter((d) => d.endsWith('.json') && !d.startsWith('_'));
+    const lies = (datei: string) => JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8'));
+    const mit = dateien
+      .filter((d) => 'harter_feuerstahl' in lies(d))
+      .map((d) => [lies(d).name, lies(d).kategorie, lies(d).harter_feuerstahl]);
+    expect(mit.sort()).toEqual([
+      ['Light My Fire Army', 'set', 'ja'],
+      ['Wildo Fire-Flash Pro Large', 'set', 'ja'],
+    ]);
+  });
+
+  it('the committed files: exactly the Silent Bushcraft XXXL + Sharpal 129N has no striker in the delivery, no other product has the key', () => {
+    const dateien = readdirSync(PRODUKTE).filter((d) => d.endsWith('.json') && !d.startsWith('_'));
+    const lies = (datei: string) => JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8'));
+    const mit = dateien
+      .filter(
+        (d) =>
+          'striker_nicht_im_lieferumfang' in (lies(d).messungen ?? {}) || 'striker_nicht_im_lieferumfang' in lies(d),
+      )
+      .map((d) => [lies(d).name, lies(d).kategorie, lies(d).messungen?.striker_nicht_im_lieferumfang]);
+    expect(mit).toEqual([['Silent Bushcraft XXXL + Sharpal 129N', 'set', true]]);
   });
 
   it.each(PERSONEN.map((p, i) => ({ ...p, name: `p${i}` })))(

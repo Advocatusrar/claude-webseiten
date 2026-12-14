@@ -33,7 +33,9 @@ What it does:
   approved with a source is written to `herstellerangaben` (HERSTELLERANGABEN). The operator's ratings of a set for
   children (`kinderfreundlich`) and for left-handers (`linkshaender`) are not in the file as such: they are derived
   from its data by two rules of the operator (KINDER_MIN_GESAMTLAENGE_CM, LINKSHAENDER_MIN_KANTEN); a set that meets no
-  rule keeps the default "ungeprueft" (the operator did not rate it "nein").
+  rule keeps the default "ungeprueft" (the operator did not rate it "nein"). The operator's assessment of the hardness of
+  a rod (`harter_feuerstahl`, HARTE_FEUERSTAEHLE) is no measurement and not in the file either: it is written from a list
+  in this script, so that the next import does not delete it.
 - Keeps the internal provenance of the file (program names, photo names) in `herkunft_intern` for traceability. The
   site never shows it.
 
@@ -54,6 +56,12 @@ except ImportError:  # pragma: no cover
         "openpyxl is missing. `python3 -I` ignores the user site-packages (pip install --user): install it system-wide "
         "or run the script with the interpreter that has openpyxl (for example the one of a virtual environment)."
     )
+
+# The operator's rules for the sets that the site reads too (what the set finder says and checks): one file, so that
+# the page cannot say something other than what was written here.
+REGELN = json.loads(
+    (Path(__file__).resolve().parent.parent / "site/src/data/set-regeln.json").read_text(encoding="utf-8")
+)
 
 TESTER = "Funken & Stahl"
 
@@ -267,10 +275,11 @@ HERSTELLERANGABEN = {
 # on the site; the rating says nothing else.
 # - Children: a set whose rod is at least this long overall (`gesamtlaenge_cm`, "Stab gesamt") suits children from 5
 #   years: `kinderfreundlich: "ja"`.
-KINDER_MIN_GESAMTLAENGE_CM = 20
+KINDER_MIN_GESAMTLAENGE_CM = REGELN["kinder_min_gesamtlaenge_cm"]
 # - Left-handers: a set whose striker has at least this many sharp edges (`scharfe_kanten`) suits left-handers:
 #   `linkshaender: "ja"`.
-LINKSHAENDER_MIN_KANTEN = 2
+LINKSHAENDER_MIN_KANTEN = REGELN["linkshaender_min_kanten"]
+# Both limits are in src/data/set-regeln.json: the set finder names them in its rule sentences from the same file.
 
 
 def eignung_set(stab, striker):
@@ -283,6 +292,25 @@ def eignung_set(stab, striker):
     if kanten is not None and kanten >= LINKSHAENDER_MIN_KANTEN:
         eignung["linkshaender"] = "ja"
     return eignung
+
+
+# Operator's ASSESSMENT of the hardness of the rod of a set (decision of 14 December 2026). It is NOT a measurement and
+# not in the Excel file: the operator judged these two rods to be hard, and no hardness was measured or tested. The
+# script writes `harter_feuerstahl: "ja"` into the files of exactly these sets, because it overwrites every product file
+# completely and would otherwise delete the field. Every other set keeps the default "ungeprueft" (the operator did not
+# rate any set "nein"). The set finder (site/src/lib/setfinder.ts) offers the purpose "Für den Gaskocher beim Camping"
+# only these sets and says on the page that the hardness is the operator's assessment. Names of sets, as in the sheet
+# "Übersicht". The list is in src/data/set-regeln.json (the site reads it too: the build stops if the sets rated hard in the
+# product files are not exactly these). A name that is not in the file is reported after the import (the file may be a
+# partial one).
+HARTE_FEUERSTAEHLE = tuple(REGELN["harte_feuerstaehle"])
+
+# Sets whose striker is only a stand-in that is NOT part of the delivery: the Sharpal 129N is the stand-in striker for the
+# Silent Bushcraft XXXL, which comes without a striker (the notes of the file say "Referenz-Striker", the site says
+# "Ersatz-Striker"; operator's decision of 11 December 2026). The script writes `striker_nicht_im_lieferumfang: true`
+# into the measurements of exactly these sets (the set finder shows "striker not included"). Names as in the sheet
+# "Übersicht"; the list is in src/data/set-regeln.json.
+SETS_OHNE_STRIKER_IM_LIEFERUMFANG = tuple(REGELN["sets_ohne_striker_im_lieferumfang"])
 
 
 # Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the
@@ -416,6 +444,9 @@ def produkt(kategorie, name, messungen, eignung=None):
     p["kategorie"] = kategorie
     p["herstellerangaben"] = dict(HERSTELLERANGABEN.get((kategorie, name), {}))
     p.update(eignung or {})
+    # Assessment of the operator (no measurement), see HARTE_FEUERSTAEHLE.
+    if kategorie == "set" and name in HARTE_FEUERSTAEHLE:
+        p["harter_feuerstahl"] = "ja"
     p["messungen"] = ohne_leere(messungen)
     return p
 
@@ -576,6 +607,7 @@ def sets(zeilen, stab_daten, striker_daten):
                 "schnurmessung": SCHNURMESSUNG[messung],
                 "freie_laenge_cm": frei,
                 "striker_verlaengerung_annahme": True if annahme else None,
+                "striker_nicht_im_lieferumfang": True if name in SETS_OHNE_STRIKER_IM_LIEFERUMFANG else None,
                 "puffer_cm": puffer,
                 "mindestschnur_cm": mindest,
                 "notiz": de,
@@ -622,6 +654,9 @@ def main():
                 sys.exit(f"Import stopped: {datei}: {ref} {ziel} is not written")
 
     print(f"{len(stab_daten)} rods, {len(striker_daten)} strikers, {len(set_daten)} sets")
+    fehlend = [n for n in HARTE_FEUERSTAEHLE if n not in set_daten]
+    if fehlend:
+        print("Note: not in the file, so `harter_feuerstahl` is not written for: " + ", ".join(fehlend))
     if args.dry_run:
         print("dry run: nothing written")
         return

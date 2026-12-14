@@ -1944,6 +1944,14 @@ const GEZEIGT: Record<string, string[]> = {
 };
 /** Left out of the row and the blocks on purpose: shown in the sentences under the table, or never (spec). */
 const NICHT_IN_BLOECKEN = ['tester', 'stand', 'loch_herkunft', 'volumen_cm3', 'herkunft_intern'];
+/**
+ * Left out of the blocks because the note of the set, which the blocks show, says the same in the operator's words: the
+ * striker of the set is only a stand-in, not part of the delivery ("Ersatz-Striker", docs/glossar.md: a striker that
+ * stands in for a rod without a striker of its own). The flag is for the set finder (docs/spec-daten.md).
+ */
+const IM_HINWEIS: Record<string, Record<Sprache, string>> = {
+  striker_nicht_im_lieferumfang: { de: 'Ersatz-Striker', en: 'stand-in striker' },
+};
 
 /** A number as the page writes it, worked out without the helpers of the page: decimal comma or point, U+2212. */
 function zahlSoll(wert: unknown, sprache: Sprache): string {
@@ -2121,11 +2129,19 @@ describe.each(SPRACHEN)('every value of every rod, striker and set in its place 
     const produkte = produkteAusDateien();
     // Every field of the files is shown by the row or the blocks, or left out on purpose.
     for (const p of produkte.filter((x) => x.data.messungen)) {
-      const felder = Object.keys(roh(`${p.id}.json`).messungen as object);
+      const m = roh(`${p.id}.json`).messungen as Record<string, unknown>;
+      const felder = Object.keys(m);
       expect(
-        felder.filter((f) => !GEZEIGT[p.data.kategorie].includes(f) && !NICHT_IN_BLOECKEN.includes(f)),
+        felder.filter(
+          (f) => !GEZEIGT[p.data.kategorie].includes(f) && !NICHT_IN_BLOECKEN.includes(f) && !(f in IM_HINWEIS),
+        ),
         `${p.id}: fields neither shown nor left out on purpose`,
       ).toEqual([]);
+      // A field the note says: the shown note of the set has its words (the note in the language of the page).
+      for (const f of felder.filter((x) => x in IM_HINWEIS && m[x] === true))
+        expect(String(m[sprache === 'de' ? 'notiz' : 'notiz_en'] ?? ''), `${p.id}: ${f} in the note`).toContain(
+          IM_HINWEIS[f][sprache],
+        );
     }
     const tab = satzzeilen(messteil(await rendern(sprache)));
     expect(tab.paare.map((x) => x.zeile.attr.id).sort(), 'sets').toEqual([...IDS.sets]);

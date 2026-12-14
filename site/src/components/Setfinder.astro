@@ -1,0 +1,113 @@
+---
+// The set finder, German or English: three native dropdowns (age group, hand, purpose), the result region and the note.
+// Logic and data: src/lib/setfinder.ts (computed from src/content/produkte at build time, nothing entered by hand), texts:
+// src/lib/setfinder-texte.ts, one result: SetfinderErgebnis.astro. The page contains the result of each of the 16
+// combinations as a <template>; the script (src/lib/setfinder-client.ts, a file of the site itself: script-src 'self')
+// only switches which one is shown. The start combination is in the HTML already, so nothing jumps when the script runs.
+// Without JavaScript (no mark `mit-skript` on <html>, src/lib/mit-skript.js) the dropdowns and the result are not shown;
+// a link to the comparison table stands instead (operator's rule), and the page claims no result it cannot switch.
+// The result region is aria-live="polite": a change of a dropdown is announced. Nothing is stored or sent.
+import { getCollection } from 'astro:content';
+import Datum from './Datum.astro';
+import SetfinderErgebnis from './SetfinderErgebnis.astro';
+import {
+  ALTERSGRUPPEN,
+  alleErgebnisse,
+  AUSGENOMMEN,
+  finderSets,
+  HAENDE,
+  pruefeRegeldaten,
+  schluessel,
+  STARTWAHL,
+  ZWECKE,
+} from '../lib/setfinder';
+import { SETFINDER_TEXTE } from '../lib/setfinder-texte';
+import { nachweis } from '../lib/messdaten';
+import { freigegebeneProduktseitenAdressen } from '../lib/produktseiten';
+import type { Sprache } from '../lib/sprache';
+import { pfade, pfadeEn, url } from '../lib/url';
+
+interface Props {
+  sprache: Sprache;
+}
+const { sprache } = Astro.props;
+const t = SETFINDER_TEXTE[sprache];
+const seiten = sprache === 'en' ? pfadeEn : pfade;
+
+const produkte = await getCollection('produkte');
+pruefeRegeldaten(produkte);
+const sets = finderSets(produkte, sprache);
+// The sentence "I have not published ignition tests yet" stands only while no product has a test of its own (as in llms.txt).
+// The data date is the newest date of the measurements, as on the start page (`nachweis`).
+const stand = nachweis(produkte)?.stand;
+const ohneZuendtests = !produkte.some((p) => p.data.eigenerTest);
+// A set that is excluded must exist, otherwise the rule is out of date and the build stops.
+for (const id of AUSGENOMMEN)
+  if (!sets.some((s) => s.id === id)) throw new Error(`Set finder: excluded set "${id}" is not a measured set`);
+const ergebnisse = alleErgebnisse(sets, sprache);
+// The start combination is one of the 16 (typed as `Auswahl`), so it has a result.
+const start = ergebnisse.find((e) => schluessel(e.auswahl) === schluessel(STARTWAHL))!;
+
+// Product page where the set has a released one, otherwise its row in the comparison table (id of the row = product id).
+const seitenAdressen = await freigegebeneProduktseitenAdressen(sprache);
+const link = (id: string) => url(seitenAdressen[id] ?? `${seiten.vergleichstest}#${id}`);
+const tabelle = url(`${seiten.vergleichstest}#sets`);
+
+const felder = [
+  { feld: 'alter', id: 'sf-alter', ...t.auswahl.alter, werte: ALTERSGRUPPEN, start: STARTWAHL.alter },
+  { feld: 'hand', id: 'sf-hand', ...t.auswahl.hand, werte: HAENDE, start: STARTWAHL.hand },
+  { feld: 'zweck', id: 'sf-zweck', ...t.auswahl.zweck, werte: ZWECKE, start: STARTWAHL.zweck },
+] as const;
+---
+
+<section class="setfinder" data-setfinder aria-label={t.h1}>
+  <p class="sf-ohne-skript box box-info">
+    {t.ohneSkript.text} <a href={tabelle}>{t.ohneSkript.link}</a>.
+  </p>
+
+  <div class="sf-mit-skript">
+    <div class="sf-auswahl" role="group" aria-label={t.auswahl.gruppe}>
+      {felder.map((f) => (
+        <div class="sf-feld">
+          <label for={f.id}>{f.label}</label>
+          <select id={f.id} name={f.feld} data-feld={f.feld}>
+            {f.werte.map((wert) => (
+              <option value={wert} selected={wert === f.start}>
+                {(f.optionen as Record<string, string>)[wert]}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
+    </div>
+
+    <div class="sf-ergebnis" data-ergebnis data-aktuell={schluessel(STARTWAHL)} aria-live="polite" aria-atomic="true">
+      <SetfinderErgebnis ergebnis={start} sprache={sprache} link={link} tabelle={tabelle} />
+    </div>
+
+    {ergebnisse.map((e) => (
+      <template data-kombi={schluessel(e.auswahl)}>
+        <SetfinderErgebnis ergebnis={e} sprache={sprache} link={link} tabelle={tabelle} />
+      </template>
+    ))}
+
+    <aside class="box box-hinweis sf-hinweis" aria-label={t.hinweis.titel}>
+      <p>
+        <strong>{t.hinweis.titel}:</strong> {t.hinweis.text}
+        {ohneZuendtests && ` ${t.hinweis.ohneZuendtests}`}
+        {stand && (
+          <>
+            {' '}
+            {t.hinweis.stand} <Datum datum={stand} />.
+          </>
+        )}
+      </p>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import { setfinderVerbinden } from '../lib/setfinder-client';
+
+  setfinderVerbinden(document);
+</script>

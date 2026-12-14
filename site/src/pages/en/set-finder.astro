@@ -1,0 +1,38 @@
+---
+// Translation of src/pages/set-finder.astro (British English, docs/spec-englisch.md and docs/glossar.md).
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Setfinder from '../../components/Setfinder.astro';
+import { SITE_EN } from '../../site';
+import { absoluteUrl, pfadeEn } from '../../lib/url';
+import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
+import { SETFINDER_TEXTE } from '../../lib/setfinder-texte';
+
+const t = SETFINDER_TEXTE.en;
+const krumen: Krume[] = [
+  { name: 'Home', pfad: pfadeEn.start },
+  { name: t.krume, pfad: pfadeEn.setFinder },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: t.krume,
+    url: absoluteUrl(pfadeEn.setFinder),
+    inLanguage: SITE_EN.sprache,
+    description: t.beschreibung,
+    publisher: organisation('en'),
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title={t.seitentitel} description={t.beschreibung} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <h1>{t.h1}</h1>
+    <p class="lead">{t.einleitung}</p>
+    <Setfinder sprache="en" />
+  </div>
+</Base>

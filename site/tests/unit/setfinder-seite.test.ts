@@ -1,0 +1,791 @@
+// The set finder pages /set-finder/ and /en/set-finder/ (docs/spec-englisch.md, change 1.5), rendered with the Astro
+// container in German and English with the real product files and product texts, against the operator's approved
+// outline of 14 December 2026 (its clarifications win over the first sections):
+// - SEO: lang, a title of its own of at most 60 characters with the site name, a description of 50 to 155 characters,
+//   canonical, hreflang de, en and x-default, the language switcher, breadcrumbs Start › Set-Finder / Home › Set finder
+//   with the matching BreadcrumbList, a WebPage in JSON-LD; one H1 ("Welches Feuerstahl-Set passt zu dir?") and no
+//   skipped heading level. llms.txt names the page. (The sitemap: tests/e2e/seiten.spec.ts.)
+// - Structure: one sentence under the H1 that does not name the basis (it stands once, in the note below the result:
+//   my measurements, my rules and for the gas stove my assessment of hardness, calculated, no rating of quality, no
+//   ignition tests published yet, and at the end the data date: the newest date of the measurements in the product
+//   files, as the start page shows it, and a newer date when the files have one; operator's decisions of
+//   14 December 2026); three native dropdowns with their labels, the choices of the outline and the start values "ab 16 Jahren",
+//   "Rechtshänder", "Für Anfänger"; the result of the start combination in the result region (aria-live), and the
+//   result of every one of the 16 combinations as a template, keyed by the values of the dropdowns; without JavaScript
+//   a link to the comparison table. "Kleinkinder" nowhere.
+// - Each of the 16 results, in both languages, against the expectation computed from the raw product files
+//   (tests/e2e/setfinder-erwartung.ts): the heading "Passt am besten" / "Best fit", the best set and the alternatives
+//   in order with their names (the Silent Bushcraft set, without cord and striker, never as the best set), each linked
+//   to its released product page or else to its row in the comparison table; for the gas stove no places, only the line
+//   "Harter Feuerstahl (meine Einschätzung)" / "Hard ferro rod (my assessment)" in each box; otherwise their advantages ("Platz x von n bei …", best place first, at most three and two, the buffer with "rechnerisch,
+//   nicht in der Praxis geprüft"); the note "Ohne Schnur, Striker nicht im Lieferumfang." on the Silent Bushcraft set
+//   only, in every result where it appears (by its name); "Mehr Sets erfüllen diese Kriterien nicht." with one or two sets; "Kein gemessenes Set erfüllt diese
+//   Kriterien." with a link to the comparison table with none; the rule sentence of the choice, with the sentences on
+//   children and left-handers only where the choice filters, with the limits of src/data/set-regeln.json, and nothing the
+//   filters guarantee in the boxes (apart from that line of the gas stove).
+// - The sentence "Zündtests habe ich noch nicht veröffentlicht." / "I have not published ignition tests yet." stands in
+//   the note today and goes when a product has a test of its own (the product files with one test added).
+// - German and English: the same 16 combinations with the same sets, places and notes.
+// The behaviour in the browser (switching, first screen, height, without JavaScript, axe): tests/e2e/setfinder.spec.ts.
+import { readdirSync, readFileSync } from 'node:fs';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import regeln from '../../src/data/set-regeln.json';
+import { absoluteUrl, url } from '../../src/lib/url';
+import type { Sprache } from '../../src/lib/sprache';
+import SetFinder from '../../src/pages/set-finder.astro';
+import SetFinderEn from '../../src/pages/en/set-finder.astro';
+import Vergleichstest from '../../src/pages/vergleichstest.astro';
+import Startseite from '../../src/pages/index.astro';
+import StartseiteEn from '../../src/pages/en/index.astro';
+import Comparison from '../../src/pages/en/comparison.astro';
+import { GET as llmsTxt } from '../../src/pages/llms.txt';
+import { SEITENNAMEN } from '../e2e/hilfen';
+import { entitaeten } from '../e2e/ich-form';
+import {
+  AUSWAHL_TEXTE,
+  erwartung,
+  FELD_TEXTE,
+  KOMBINATIONEN,
+  OHNE_STRIKER_SETS,
+  rohSets,
+  setLinks,
+  START,
+  type Erwartung,
+  type Kombination,
+  type Wert,
+} from '../e2e/setfinder-erwartung';
+import { tags } from '../e2e/sprachen';
+
+/** A product given a test of its own (eigenerTest) by one test, otherwise none: the product files as they are. */
+const zustand = vi.hoisted(() => ({
+  mitEigenemTest: undefined as string | undefined,
+  /** A product whose length date is set to a newer day by one test (the data date must follow it). */
+  neuerStand: undefined as { id: string; tag: string } | undefined,
+}));
+
+/** getCollection() in vitest reads a stale or missing data store (sammlungen.ts): everything from the source files. */
+vi.mock('astro:content', async (original) => {
+  const { sammlungAusDateien } = await import('./sammlungen');
+  const { produkteAusDateien, produkttexteAusDateien } = await import('./produktquellen');
+  return {
+    ...(await original<typeof import('astro:content')>()),
+    getCollection: async (name: string, filter?: (eintrag: unknown) => unknown) => {
+      const eintraege: unknown[] =
+        name === 'blog' || name === 'blog-en'
+          ? sammlungAusDateien(name)
+          : name === 'produkte'
+            ? produkteAusDateien().map((p) =>
+                p.id === zustand.mitEigenemTest
+                  ? {
+                      ...p,
+                      data: {
+                        ...p.data,
+                        eigenerTest: { getestet_am: '2026-12-14', tester: 'Test', gemessen: {}, bewertung: 3 },
+                      },
+                    }
+                  : p.id === zustand.neuerStand?.id && p.data.messungen
+                    ? {
+                        ...p,
+                        data: {
+                          ...p.data,
+                          messungen: {
+                            ...p.data.messungen,
+                            stand: { ...p.data.messungen.stand, laengen: new Date(zustand.neuerStand.tag) },
+                          },
+                        },
+                      }
+                    : p,
+              )
+            : name === 'produkttexte' || name === 'produkttexte-en'
+              ? produkttexteAusDateien(name)
+              : [];
+      return eintraege.filter((e) => !filter || filter(e));
+    },
+  };
+});
+
+type Komponente = typeof SetFinder;
+const SPRACHEN: Sprache[] = ['de', 'en'];
+const MONATE: Record<Sprache, string[]> = {
+  de: [
+    'Januar',
+    'Februar',
+    'März',
+    'April',
+    'Mai',
+    'Juni',
+    'Juli',
+    'August',
+    'September',
+    'Oktober',
+    'November',
+    'Dezember',
+  ],
+  en: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+};
+const kombiText = (k: Kombination) => `${k.alter}|${k.hand}|${k.zweck}`;
+
+/** The newest date of any measurement in the product files (every kind of date, every category), read raw. */
+function neuestesDatum(): string {
+  const ordner = new URL('../../src/content/produkte/', import.meta.url);
+  const tage = readdirSync(ordner)
+    .filter((d) => d.endsWith('.json') && !d.startsWith('_'))
+    .flatMap((d) => Object.values(JSON.parse(readFileSync(new URL(d, ordner), 'utf8')).messungen?.stand ?? {}))
+    .map(String);
+  expect(tage.length, 'dates in the files').toBeGreaterThan(10);
+  for (const t of tage) expect(t, 'a date of the files').toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  return tage.sort().at(-1)!;
+}
+
+/** What each language has, written out (approved outline, clarifications 6 and 9, docs/glossar.md "Set-Finder"). */
+const FALL: Record<
+  Sprache,
+  {
+    seite: Komponente;
+    vergleich: Komponente;
+    pfad: string;
+    lang: string;
+    krumen: [string, string][];
+    h1: string;
+    /** The title without the site name, and the end of the description (translation check of 14 December 2026). */
+    titel: string;
+    beschreibung: RegExp;
+    passt: string;
+    weniger: string;
+    keines: string;
+    /** The note of a set without cord and without striker in the delivery, and of a set only without cord. */
+    ohneSchnur: string;
+    nurOhneSchnur: string;
+    zuendtests: string;
+    /** The line of a box for the gas stove, and the words before the data date. */
+    haerte: string;
+    stand: string;
+    /** A date as the page writes it. */
+    datum: (iso: string) => string;
+    platz: RegExp;
+    puffer: string;
+    /** The values of the advantage texts, each by a part of its wording. */
+    werte: Record<Wert, RegExp>;
+    /** The rule sentences; those of children and left-handers with the limits (cm, sharp edges) of set-regeln.json. */
+    regel: { andere: RegExp; camping: RegExp; kinder: (cm: number) => RegExp; links: (kanten: number) => RegExp };
+    /** Words of what the filters guarantee: only in the rule sentence, never in the boxes (clarification 7). */
+    filterWorte: RegExp;
+    /** The basis, said once in the note (clarification 6), and the rest of the note (outline item 6). */
+    grundlage: RegExp;
+    hinweis: RegExp[];
+    ohneSkript: RegExp;
+  }
+> = {
+  de: {
+    seite: SetFinder,
+    vergleich: Vergleichstest,
+    pfad: 'set-finder/',
+    lang: 'de-DE',
+    krumen: [
+      ['Start', ''],
+      ['Set-Finder', 'set-finder/'],
+    ],
+    h1: 'Welches Feuerstahl-Set passt zu dir?',
+    titel: 'Set-Finder: Welches Feuerstahl-Set passt?',
+    beschreibung: /nach meinen Messwerten am besten passende Feuerstahl-Set und bis zu zwei Alternativen\.$/,
+    passt: 'Passt am besten',
+    weniger: 'Mehr Sets erfüllen diese Kriterien nicht.',
+    keines: 'Kein gemessenes Set erfüllt diese Kriterien.',
+    ohneSchnur: 'Ohne Schnur, Striker nicht im Lieferumfang.',
+    nurOhneSchnur: 'Ohne Schnur.',
+    zuendtests: 'Zündtests habe ich noch nicht veröffentlicht.',
+    haerte: 'Harter Feuerstahl (meine Einschätzung)',
+    stand: 'Datenstand',
+    datum: (iso) => `${Number(iso.slice(8, 10))}. ${MONATE.de[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`,
+    platz: /^Platz (\d+) von (\d+) (.+)$/,
+    puffer: ', rechnerisch, nicht in der Praxis geprüft',
+    werte: {
+      gesamt: /Gesamtlänge/,
+      nutzbar: /nutzbaren? Stablänge/,
+      schnur: /Schnurlänge/,
+      durchmesser: /Stabdurchmesser/,
+      griff: /Griff des Strikers/,
+      puffer: /Puffer der Schnur/,
+      grifflaenge: /Grifflänge am Stab/,
+    },
+    regel: {
+      andere: /zählt nach meiner Regel: /,
+      camping:
+        /^Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl\. Die Reihenfolge folgt dem Gesamtplatz nach Messwerten\./,
+      kinder: (cm) =>
+        new RegExp(`Für Kinder ab 5 Jahren zeige ich nur Sets, deren Stab insgesamt mindestens ${cm} cm lang ist\\.`),
+      links: (kanten) =>
+        new RegExp(`Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${kanten} scharfe Kanten hat\\.`),
+    },
+    // Whole words only: "hart" is not in "Hartmetall", nor "Kind" in a name.
+    filterWorte: /\bLinkshänder|\bKind(?:er)?\b|\bhart(?:e[nrs]?)?\b|\bEinschätzung\b/i,
+    grundlage: /Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine Einschätzung der Härte\./,
+    hinweis: [
+      /Das Ergebnis ist berechnet und keine Bewertung der Qualität\./,
+      /Zündtests habe ich noch nicht veröffentlicht/,
+    ],
+    ohneSkript: /JavaScript/,
+  },
+  en: {
+    seite: SetFinderEn,
+    vergleich: Comparison,
+    pfad: 'en/set-finder/',
+    lang: 'en-GB',
+    krumen: [
+      ['Home', 'en/'],
+      ['Set finder', 'en/set-finder/'],
+    ],
+    h1: 'Which ferro rod set suits you?',
+    titel: 'Set finder: which ferro rod set suits you?',
+    beschreibung: /fits best according to my measurements, plus up to two alternatives\.$/,
+    passt: 'Best fit',
+    weniger: 'No more sets meet these criteria.',
+    keines: 'No measured set meets these criteria.',
+    ohneSchnur: 'No cord, striker not included.',
+    nurOhneSchnur: 'No cord.',
+    zuendtests: 'I have not published ignition tests yet.',
+    haerte: 'Hard ferro rod (my assessment)',
+    stand: 'Data as of',
+    datum: (iso) => `${Number(iso.slice(8, 10))} ${MONATE.en[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`,
+    platz: /^Rank (\d+) of (\d+) (.+)$/,
+    puffer: ', calculated, not yet checked in practice',
+    werte: {
+      gesamt: /overall rod length/,
+      nutzbar: /usable rod length/,
+      schnur: /free cord length/,
+      durchmesser: /rod diameter/,
+      griff: /striker handle/,
+      puffer: /cord buffer/,
+      grifflaenge: /handle length on the rod/,
+    },
+    regel: {
+      andere: /^For (?:beginners|the bug-out bag|use with gloves), what counts under my rule is: /,
+      camping:
+        /^For the camping gas stove, what counts in my assessment is a hard ferro rod\. The order follows the overall rank by measurements\./,
+      kinder: (cm) =>
+        new RegExp(`For children from age 5, I show only sets whose rod is at least ${cm} cm long overall\\.`),
+      links: (kanten) =>
+        new RegExp(`For left-handers I show only sets whose striker has at least ${kanten} sharp edges\\.`),
+    },
+    // Whole words only: "hard" is not in "Bushmen Hardy XL".
+    filterWorte: /\bleft-hand|\bchild(?:ren)?\b|\bhard\b|\bassessment\b/i,
+    grundlage:
+      /The result is based on my measurements, my rules and, for the camping gas stove, my assessment of hardness\./,
+    hinweis: [/It is calculated and is not a rating of quality\./, /not published ignition tests yet/],
+    ohneSkript: /JavaScript/,
+  },
+};
+
+const ORIGIN = new URL(absoluteUrl('')).origin;
+let container: AstroContainer;
+const seiten = new Map<string, string>();
+const ROH = rohSets();
+
+beforeAll(async () => {
+  container = await AstroContainer.create({ astroConfig: { site: ORIGIN } });
+  for (const s of SPRACHEN) {
+    const f = FALL[s];
+    seiten.set(s, await container.renderToString(f.seite, { request: new Request(seitenUrl(f.pfad)) }));
+  }
+}, 30_000);
+
+const seitenUrl = (pfad: string) => new URL(url(pfad), ORIGIN).href;
+
+// --- Reading HTML ----------------------------------------------------------------------------------------------------
+
+const text = (html: string) =>
+  entitaeten(html.replace(/<[^>]*>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .replace(/ ([.,:;])/g, '$1')
+    .trim();
+
+/** The part from the opening tag matched by `start` to its closing tag `</name>`, nested ones of the same name counted. */
+function teil(html: string, start: RegExp, name: string): string {
+  const m = start.exec(html);
+  expect(m, `${start}`).not.toBeNull();
+  const muster = new RegExp(`<(/?)${name}\\b[^>]*>`, 'g');
+  muster.lastIndex = m!.index;
+  let tiefe = 0;
+  for (let t = muster.exec(html); t; t = muster.exec(html)) {
+    tiefe += t[1] ? -1 : 1;
+    if (tiefe === 0) return html.slice(m!.index, t.index + t[0].length);
+  }
+  throw new Error(`</${name}> missing after ${start}`);
+}
+
+/** Every element `name` (with the class, if given) and its content; those inside a found one are not listed again. */
+function elemente(html: string, name: string, klasse?: string) {
+  const funde: { attribute: Record<string, string>; inhalt: string }[] = [];
+  const kopf = new RegExp(`<${name}\\b[^>]*>`, 'g');
+  for (let m = kopf.exec(html); m; m = kopf.exec(html)) {
+    const attribute = tags(m[0], name)[0];
+    if (klasse !== undefined && !(attribute.class ?? '').split(/\s+/).includes(klasse)) continue;
+    const ganz = teil(html.slice(m.index), new RegExp(`^<${name}\\b`), name);
+    funde.push({ attribute, inhalt: ganz.slice(m[0].length, -`</${name}>`.length) });
+    kopf.lastIndex = m.index + ganz.length;
+  }
+  return funde;
+}
+
+/** The content of the one element whose opening tag matches `start`. */
+const inhaltVon = (html: string, start: RegExp, name: string) => {
+  const ganz = teil(html, start, name);
+  return ganz.slice(ganz.indexOf('>') + 1, -`</${name}>`.length);
+};
+
+const main = (html: string) => teil(html, /<main\b[^>]*>/, 'main');
+const ohneVorlagen = (html: string) => html.replace(/<template\b[\s\S]*?<\/template>/g, '');
+
+function jsonLd(html: string): Record<string, unknown>[] {
+  return [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => {
+    const x = JSON.parse(m[1]);
+    return Array.isArray(x) ? x : [x];
+  });
+}
+
+const ueberschriften = (html: string) =>
+  [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => ({ ebene: Number(m[1]), text: text(m[2]) }));
+
+/** The dropdowns of the page: id, name of the field, label, options [value, text, selected]. */
+function auswahlen(html: string) {
+  return elemente(html, 'select').map((s) => {
+    const id = s.attribute.id;
+    const label = [...html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/g)].find(
+      ([, attrs]) => tags(`<label${attrs}>`, 'label')[0].for === id,
+    );
+    return {
+      id,
+      label: label ? text(label[2]) : undefined,
+      optionen: [...s.inhalt.matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/g)].map(([, attrs, inhalt]) => {
+        const a = tags(`<option${attrs}>`, 'option')[0];
+        return { wert: a.value, text: text(inhalt), gewaehlt: 'selected' in a };
+      }),
+    };
+  });
+}
+
+/** Key of a combination as the page has it: the values of the options with the texts of the outline, in dropdown order. */
+function schluessel(html: string, sprache: Sprache, k: Kombination): string {
+  const t = AUSWAHL_TEXTE[sprache];
+  const felder = auswahlen(html);
+  const wert = (i: number, txt: string) => felder[i].optionen.find((o) => o.text === txt)!.wert;
+  return [wert(0, t.alter[k.alter]), wert(1, t.hand[k.hand]), wert(2, t.zweck[k.zweck])].join('|');
+}
+
+/** One rendered result: the sets in order with name, link, advantages and note; the sentences under them. */
+function ergebnis(html: string, sprache: Sprache) {
+  const f = FALL[sprache];
+  const set = (stueck: string) => {
+    const name = elemente(stueck, 'p', 'sf-name')[0];
+    const link = name ? tags(name.inhalt, 'a') : [];
+    return {
+      name: name ? text(name.inhalt) : undefined,
+      links: link.map((a) => a.href),
+      vorteile: elemente(stueck, 'ul', 'sf-vorteile').flatMap((u) =>
+        elemente(u.inhalt, 'li').map((l) => text(l.inhalt)),
+      ),
+      hinweise: elemente(stueck, 'p', 'sf-set-hinweis').map((p) => text(p.inhalt)),
+    };
+  };
+  const passt = elemente(html, 'div', 'sf-passt');
+  const alternativen = elemente(html, 'div', 'sf-alternativen');
+  const keines = elemente(html, 'div', 'sf-keines');
+  return {
+    titel: passt.map((p) => ueberschriften(p.inhalt).map((u) => `h${u.ebene} ${u.text}`)),
+    sets: [
+      ...passt.map((p) => set(p.inhalt)),
+      ...alternativen.flatMap((a) =>
+        elemente(elemente(a.inhalt, 'ul', 'sf-alt-liste')[0]?.inhalt ?? '', 'li').map((l) => set(l.inhalt)),
+      ),
+    ],
+    kaesten: [...passt, ...alternativen].map((k) => text(k.inhalt)).join(' '),
+    weniger: html.includes(f.weniger),
+    keines: keines.map((k) => ({ text: text(k.inhalt), links: tags(k.inhalt, 'a').map((a) => a.href) })),
+    regel: elemente(html, 'p', 'sf-regel').map((p) => text(p.inhalt)),
+  };
+}
+
+/** The templates of the page: key -> content. */
+function vorlagen(html: string): Map<string, string> {
+  return new Map(
+    [...html.matchAll(/<template\b([^>]*)>([\s\S]*?)<\/template>/g)].map(([, attrs, inhalt]) => [
+      tags(`<template${attrs}>`, 'template')[0]['data-kombi'],
+      inhalt,
+    ]),
+  );
+}
+
+/** The advantage texts parsed: value (by its wording), place, n, and whether it carries the buffer addition. */
+function vorteile(texte: string[], sprache: Sprache) {
+  const f = FALL[sprache];
+  return texte.map((t) => {
+    const ohneZusatz = t.endsWith(f.puffer) ? t.slice(0, -f.puffer.length) : t;
+    const m = f.platz.exec(ohneZusatz);
+    expect(m, `advantage "${t}"`).not.toBeNull();
+    const werte = (Object.keys(f.werte) as Wert[]).filter((w) => f.werte[w].test(m![3]));
+    expect(werte, `the value of "${t}"`).toHaveLength(1);
+    return { wert: werte[0], platz: Number(m![1]), von: Number(m![2]), zusatz: ohneZusatz !== t };
+  });
+}
+
+/** Checks one rendered result against the expectation. */
+function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
+  const f = FALL[sprache];
+  const wo = `${soll.alter}|${soll.hand}|${soll.zweck} (${sprache})`;
+  const e = ergebnis(html, sprache);
+  const links = setLinks(sprache, ROH);
+  const tabelle = url(sprache === 'en' ? 'en/comparison/' : 'vergleichstest/');
+
+  expect(
+    e.sets.map((s) => s.name),
+    `${wo}: sets in order`,
+  ).toEqual(soll.treffer.map((t) => t.name[sprache]));
+  for (const [i, s] of e.sets.entries()) {
+    const t = soll.treffer[i];
+    const name = `${wo}, ${t.id}`;
+    expect(s.links, `${name}: link`).toEqual([url(links[t.id])]);
+    // Gas stove: the one line on hardness, no places.
+    expect(
+      s.vorteile.filter((x) => x === f.haerte),
+      `${name}: line "${f.haerte}"`,
+    ).toEqual(t.haerte ? [f.haerte] : []);
+    const v = vorteile(
+      s.vorteile.filter((x) => x !== f.haerte),
+      sprache,
+    );
+    expect(
+      v.map((x) => x.platz),
+      `${name}: places of the advantages, best first; ${s.vorteile.join('; ')}`,
+    ).toEqual(t.vorteilPlaetze);
+    for (const x of v) {
+      expect(t.kandidaten, `${name}: ${JSON.stringify(x)}`).toContainEqual({
+        wert: x.wert,
+        platz: x.platz,
+        von: x.von,
+      });
+      expect(x.zusatz, `${name}: "${f.puffer}" on ${x.wert}`).toBe(x.wert === 'puffer');
+    }
+    expect(t.ohneStriker && !t.ohneSchnur, `${name}: without striker but with cord, not in the outline`).toBe(false);
+    expect(s.hinweise, `${name}: note of the set`).toEqual(
+      t.ohneSchnur && t.ohneStriker ? [f.ohneSchnur] : t.ohneSchnur ? [f.nurOhneSchnur] : [],
+    );
+  }
+  expect(e.titel, `${wo}: heading of the result box`).toEqual(soll.anzahl > 0 ? [[`h2 ${f.passt}`]] : []);
+  expect(e.weniger, `${wo}: "${f.weniger}"`).toBe(soll.anzahl > 0 && soll.anzahl < 3);
+  expect(e.keines, `${wo}: no set`).toEqual(
+    soll.anzahl === 0
+      ? [
+          {
+            text: expect.stringContaining(f.keines),
+            links: [expect.stringMatching(new RegExp(`^${tabelle}(?:#[\\w-]+)?$`))],
+          },
+        ]
+      : [],
+  );
+  expect(
+    e.kaesten.split(f.haerte).join(' '),
+    `${wo}: what the filters guarantee stands not in the boxes (but the line of the gas stove)`,
+  ).not.toMatch(f.filterWorte);
+
+  expect(e.regel, `${wo}: one rule sentence`).toHaveLength(1);
+  const [regel] = e.regel;
+  expect(regel, `${wo}: rule of the purpose`).toMatch(soll.zweck === 'camping' ? f.regel.camping : f.regel.andere);
+  const regelKinder = f.regel.kinder(regeln.kinder_min_gesamtlaenge_cm);
+  const regelLinks = f.regel.links(regeln.linkshaender_min_kanten);
+  expect(regelKinder.test(regel), `${wo}: rule for children (${regelKinder})`).toBe(soll.alter === 'kind');
+  expect(regelLinks.test(regel), `${wo}: rule for left-handers (${regelLinks})`).toBe(soll.hand === 'links');
+}
+
+describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
+  const f = FALL[sprache];
+  const html = () => seiten.get(sprache)!;
+
+  it('has its own title and description, canonical, breadcrumbs, JSON-LD WebPage with BreadcrumbList, one H1 and no skipped heading level', async () => {
+    const h = html();
+    const vergleich = await container.renderToString(f.vergleich, {
+      request: new Request(seitenUrl(sprache === 'en' ? 'en/comparison/' : 'vergleichstest/')),
+    });
+    const titel = (x: string) => text(teil(x, /<title>/, 'title'));
+    const beschreibung = (x: string) => tags(x, 'meta').find((m) => m.name === 'description')?.content ?? '';
+
+    expect(tags(h, 'html')[0].lang).toBe(f.lang);
+    expect(titel(h)).toBe(`${f.titel} | ${SEITENNAMEN[sprache]}`);
+    expect([...titel(h)].length, `title "${titel(h)}"`).toBeLessThanOrEqual(60);
+    expect(titel(h)).not.toBe(titel(vergleich));
+    const d = beschreibung(h);
+    expect([...d].length, `description "${d}"`).toBeGreaterThanOrEqual(50);
+    expect([...d].length, `description "${d}"`).toBeLessThanOrEqual(155);
+    expect(d).toMatch(f.beschreibung);
+    expect(d).not.toBe(beschreibung(vergleich));
+    expect(tags(h, 'link').filter((l) => l.rel === 'canonical')).toEqual([
+      expect.objectContaining({ href: absoluteUrl(f.pfad) }),
+    ]);
+    expect(tags(h, 'meta').filter((m) => m.name === 'robots')).toEqual([]);
+
+    const krumen = teil(h, /<nav\b[^>]*class="krumen"[^>]*>/, 'nav');
+    expect(
+      [...krumen.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)].map(([, attrs, inhalt]) => [
+        text(inhalt),
+        tags(inhalt, 'a')[0]?.href ?? null,
+        /aria-current="page"/.test(attrs),
+      ]),
+    ).toEqual(f.krumen.map(([name, p], i) => (i === 0 ? [name, url(p), false] : [name, null, true])));
+
+    const inhalt = main(h);
+    const alle = ueberschriften(ohneVorlagen(inhalt));
+    expect(alle.filter((u) => u.ebene === 1)).toEqual([{ ebene: 1, text: f.h1 }]);
+    expect(alle[0]).toEqual({ ebene: 1, text: f.h1 });
+    const sprung = alle.flatMap((u, i) =>
+      i > 0 && u.ebene > alle[i - 1].ebene + 1 ? [`${alle[i - 1].text} → ${u.text}`] : [],
+    );
+    expect(sprung, 'skipped heading levels').toEqual([]);
+
+    const ld = jsonLd(h);
+    expect(ld.filter((x) => x['@type'] === 'WebPage')).toEqual([
+      expect.objectContaining({ url: absoluteUrl(f.pfad), inLanguage: f.lang, description: d }),
+    ]);
+    const liste = ld.filter((x) => x['@type'] === 'BreadcrumbList');
+    expect(liste).toHaveLength(1);
+    expect(liste[0].itemListElement).toEqual(
+      f.krumen.map(([name, p], i) => expect.objectContaining({ position: i + 1, name, item: absoluteUrl(p) })),
+    );
+  });
+
+  it('names both versions per hreflang (x-default German) and links them in the language switcher', () => {
+    const h = html();
+    const alternates = tags(h, 'link')
+      .filter((l) => l.rel === 'alternate' && 'hreflang' in l)
+      .map((l) => [l.hreflang, l.href]);
+    expect(alternates.sort()).toEqual(
+      [
+        ['de', absoluteUrl(FALL.de.pfad)],
+        ['en', absoluteUrl(FALL.en.pfad)],
+        ['x-default', absoluteUrl(FALL.de.pfad)],
+      ].sort(),
+    );
+    const wahl = tags(teil(h, /<nav\b[^>]*class="sprachwahl"[^>]*>/, 'nav'), 'a').map((a) => [a.hreflang, a.href]);
+    expect(wahl).toEqual(SPRACHEN.map((s) => [s, url(FALL[s].pfad)]));
+  });
+
+  it('says in one sentence under the H1 what the page does, and its basis only once, in the note below the result', () => {
+    const inhalt = ohneVorlagen(main(html()));
+    // The paragraph right after the H1.
+    const lead = text(teil(inhalt.slice(inhalt.indexOf('</h1>') + 5), /^\s*<p\b[^>]*>/, 'p'));
+    expect(lead.split(/(?<=[.!?])\s+/), `one sentence: "${lead}"`).toHaveLength(1);
+    expect(lead, 'the lead does not name the basis').not.toMatch(/Messung|Regel|Grundlage|measurements|rule|basis/i);
+    const hinweis = elemente(inhalt, 'aside', 'sf-hinweis');
+    expect(hinweis).toHaveLength(1);
+    const hinweisText = text(hinweis[0].inhalt);
+    expect(hinweisText).toMatch(f.grundlage);
+    for (const muster of f.hinweis) expect(hinweisText).toMatch(muster);
+    // The basis once on the page, in the note: neither the lead nor any result repeats it.
+    expect(text(main(html())).match(new RegExp(f.grundlage.source, 'g'))).toHaveLength(1);
+    // The note after the result region.
+    expect(inhalt.indexOf('sf-hinweis')).toBeGreaterThan(inhalt.indexOf('data-ergebnis'));
+    expect(html()).not.toMatch(/Kleinkind/i);
+  });
+
+  it('has three native dropdowns with their labels, the choices of the outline and the start values', () => {
+    const felder = auswahlen(main(html()));
+    const t = AUSWAHL_TEXTE[sprache];
+    expect(felder.map((x) => x.label)).toEqual([
+      FELD_TEXTE[sprache].alter,
+      FELD_TEXTE[sprache].hand,
+      FELD_TEXTE[sprache].zweck,
+    ]);
+    const soll = [t.alter, t.hand, t.zweck];
+    const start = [t.alter[START.alter], t.hand[START.hand], t.zweck[START.zweck]];
+    for (const [i, feld] of felder.entries()) {
+      expect(feld.optionen.map((o) => o.text).sort(), feld.label).toEqual(Object.values(soll[i]).sort());
+      expect(
+        feld.optionen.filter((o) => o.gewaehlt).map((o) => o.text),
+        `${feld.label}: start value`,
+      ).toEqual([start[i]]);
+      expect(new Set(feld.optionen.map((o) => o.wert)).size, `${feld.label}: values`).toBe(feld.optionen.length);
+    }
+  });
+
+  it('shows the result of the start combination in a live region, and has the result of every combination as a template', () => {
+    const inhalt = main(html());
+    const regionen = tags(ohneVorlagen(inhalt), 'div').filter((d) => 'data-ergebnis' in d);
+    expect(regionen).toHaveLength(1);
+    expect(regionen[0]['aria-live']).toBe('polite');
+    const region = [{ inhalt: inhaltVon(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div') }];
+    const v = vorlagen(inhalt);
+    expect([...v.keys()].sort()).toEqual(KOMBINATIONEN.map((k) => schluessel(inhalt, sprache, k)).sort());
+    expect(v.size).toBe(16);
+    // The region holds what the template of the start combination holds.
+    expect(region[0].inhalt.replace(/\s+/g, ' ').trim()).toBe(
+      v
+        .get(schluessel(inhalt, sprache, START))!
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
+    pruefe(region[0].inhalt, erwartung(ROH, START, sprache), sprache);
+  });
+
+  it.each(KOMBINATIONEN.map((k) => [`${k.alter}|${k.hand}|${k.zweck}`, k] as const))(
+    '%s: sets, links, advantages, notes and the rule sentence as the rules give them',
+    (_, k) => {
+      const inhalt = main(html());
+      pruefe(vorlagen(inhalt).get(schluessel(inhalt, sprache, k))!, erwartung(ROH, k, sprache), sprache);
+    },
+  );
+
+  it('the Silent Bushcraft XXXL + Sharpal 129N carries the note on cord and striker in every result where it appears, no other set a note', () => {
+    const inhalt = main(html());
+    const silent = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.name[sprache];
+    const alle = [inhaltVon(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'), ...vorlagen(inhalt).values()];
+    let gesehen = 0;
+    for (const e of alle)
+      for (const s of ergebnis(e, sprache).sets) {
+        if (s.name === silent) gesehen++;
+        expect(s.hinweise, `note of ${s.name}`).toEqual(s.name === silent ? [f.ohneSchnur] : []);
+      }
+    // Control: the set is shown at all (the start result and its templates).
+    expect(gesehen, `results with ${silent}`).toBeGreaterThan(1);
+  });
+
+  it('never shows the Silent Bushcraft XXXL + Sharpal 129N (no cord, no striker in the delivery) as the best set, in any of the 16 combinations', () => {
+    const inhalt = main(html());
+    const silent = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.name[sprache];
+    const v = vorlagen(inhalt);
+    const beste = KOMBINATIONEN.map((k) => [kombiText(k), ergebnis(v.get(schluessel(inhalt, sprache, k))!, sprache)]);
+    expect(beste.filter(([, e]) => typeof e !== 'string' && e.sets[0]?.name === silent).map(([k]) => k)).toEqual([]);
+    // Control: it is among the alternatives where it would rank first (the outline's table: bug-out bag, gloves).
+    expect(beste.filter(([, e]) => typeof e !== 'string' && e.sets[1]?.name === silent).length).toBeGreaterThan(0);
+  });
+
+  it('keeps the words of what the filters guarantee apart from set names (control of the pattern)', () => {
+    for (const s of ROH) expect(s.name[sprache], 'a set name').not.toMatch(f.filterWorte);
+    expect(regelSatzBeispiel[sprache]).toMatch(f.filterWorte);
+  });
+
+  it('without JavaScript: a link to the comparison table instead of the result', () => {
+    const inhalt = ohneVorlagen(main(html()));
+    const ohne = elemente(inhalt, 'p', 'sf-ohne-skript');
+    expect(ohne).toHaveLength(1);
+    expect(text(ohne[0].inhalt)).toMatch(f.ohneSkript);
+    expect(tags(ohne[0].inhalt, 'a').map((a) => a.href)).toEqual([
+      expect.stringMatching(
+        new RegExp(`^${url(sprache === 'en' ? 'en/comparison/' : 'vergleichstest/')}(?:#[\\w-]+)?$`),
+      ),
+    ]);
+  });
+});
+
+/** A word of what the filters guarantee, as the rule sentences say it: the patterns must find it. */
+const regelSatzBeispiel: Record<Sprache, string> = {
+  de: 'Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl.',
+  en: 'For the camping gas stove, what counts in my assessment is a hard ferro rod.',
+};
+
+describe('the data date at the end of the note', () => {
+  const hinweisVon = (h: string) => elemente(ohneVorlagen(main(h)), 'aside', 'sf-hinweis')[0]?.inhalt ?? '';
+  /** The date of the proof strip of a start page (section.nachweis). */
+  const startDatum = (h: string) =>
+    tags(teil(h, /<section\b[^>]*class="nachweis"[^>]*>/, 'section'), 'time')[0]?.datetime;
+
+  it('ends the note with the newest date of the measurements, the date the start page shows', async () => {
+    const tag = neuestesDatum();
+    for (const s of SPRACHEN) {
+      const f = FALL[s];
+      const hinweis = hinweisVon(seiten.get(s)!);
+      expect(text(hinweis), s).toMatch(
+        new RegExp(`${f.zuendtests.replace(/[.]/g, '\\.')} ${f.stand} ${f.datum(tag)}\\.$`),
+      );
+      expect(
+        tags(hinweis, 'time').map((t) => t.datetime),
+        s,
+      ).toEqual([tag]);
+      const start = await container.renderToString(s === 'de' ? Startseite : StartseiteEn, {
+        request: new Request(seitenUrl(s === 'de' ? '' : 'en/')),
+      });
+      expect(startDatum(start), `${s}: date of the start page`).toBe(tag);
+    }
+  });
+
+  it('follows the data: a newer date in a product file is the new data date', async () => {
+    zustand.neuerStand = { id: ROH[0].id, tag: '2026-12-07' };
+    try {
+      for (const s of SPRACHEN) {
+        const f = FALL[s];
+        const h = await container.renderToString(f.seite, { request: new Request(seitenUrl(f.pfad)) });
+        expect(text(hinweisVon(h)), s).toMatch(new RegExp(`${f.stand} ${f.datum('2026-12-07')}\\.$`));
+      }
+    } finally {
+      zustand.neuerStand = undefined;
+    }
+  });
+});
+
+describe('the sentence on ignition tests in the note', () => {
+  const hinweisVon = (h: string) => text(elemente(ohneVorlagen(main(h)), 'aside', 'sf-hinweis')[0]?.inhalt ?? '');
+
+  it('stands while no product has a test of its own, and goes when one has', async () => {
+    for (const s of SPRACHEN) expect(hinweisVon(seiten.get(s)!), s).toContain(FALL[s].zuendtests);
+    zustand.mitEigenemTest = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.id;
+    try {
+      for (const s of SPRACHEN) {
+        const f = FALL[s];
+        const h = await container.renderToString(f.seite, { request: new Request(seitenUrl(f.pfad)) });
+        const hinweis = hinweisVon(h);
+        // Control: the note is there, with its basis.
+        expect(hinweis, s).toMatch(f.grundlage);
+        expect(hinweis, s).not.toContain(f.zuendtests);
+      }
+    } finally {
+      zustand.mitEigenemTest = undefined;
+    }
+  });
+});
+
+describe('set finder in German and English', () => {
+  it('has the same 16 combinations with the same sets, places and notes in both languages', () => {
+    const struktur = (sprache: Sprache) => {
+      const inhalt = main(seiten.get(sprache)!);
+      const v = vorlagen(inhalt);
+      return KOMBINATIONEN.map((k) => {
+        const e = ergebnis(v.get(schluessel(inhalt, sprache, k))!, sprache);
+        const zuId = Object.fromEntries(Object.entries(setLinks(sprache, ROH)).map(([id, p]) => [url(p), id]));
+        return {
+          k,
+          sets: e.sets.map((s) => ({
+            id: zuId[s.links[0]],
+            vorteile: s.vorteile.map((x) => (x === FALL[sprache].haerte ? 'haerte' : vorteile([x], sprache)[0])),
+            hinweise: s.hinweise.length,
+          })),
+          weniger: e.weniger,
+          keines: e.keines.length,
+          regel: e.regel.length,
+        };
+      });
+    };
+    const de = struktur('de');
+    expect(de.some((x) => x.sets.length > 0)).toBe(true);
+    expect(struktur('en')).toEqual(de);
+  });
+});
+
+describe('llms.txt', () => {
+  it('names the set finder with its address', async () => {
+    const text = await (await llmsTxt({} as never)).text();
+    const zeilen = text.split('\n').filter((z) => z.startsWith('- [Set-Finder]('));
+    expect(zeilen).toHaveLength(1);
+    expect(zeilen[0]).toContain(`(${absoluteUrl('set-finder/')})`);
+  });
+});

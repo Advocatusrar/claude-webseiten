@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 13.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 14.12.2026.
 
 ## Schreibweise
 
@@ -449,6 +449,34 @@ Tabelle: Begriffe der Produktseite
 | Rechtshänder                                                                                      | right-handers                                                         | Gegenstück zu „left-handers“                                                                                                                                                                                                                               |
 | Sechskantschlüssel                                                                                | hex key                                                               |                                                                                                                                                                                                                                                            |
 | Breite (W) des Stabs (Herstellerangabe)                                                           | width (W) of the rod                                                  | Der Hersteller nennt den Durchmesser des runden Stabs als Breite                                                                                                                                                                                           |
+
+## Set-Finder
+
+Seite `/set-finder/` und `/en/set-finder/` (Entscheidung des Betreibers am 14.12.2026). Die ersten vier Begriffe hat der Betreiber
+am 14.12.2026 festgelegt, die übrigen sind aus ihnen und den Begriffen der Messdaten abgeleitet.
+
+Tabelle: Begriffe des Set-Finders
+
+| Deutsch                                                          | Englisch                                                | Hinweis                                                                                                                                                                  |
+| ---------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Set-Finder                                                       | set finder                                              | Name der Seite, im Menü „Set finder“; Knopf „Set finden“: „Find a set“                                                                                                   |
+| Fluchtrucksack (Bug-out-Bag)                                     | bug-out bag                                             | Auswahl „Für den Fluchtrucksack (Bug-out-Bag)“: „For the bug-out bag“                                                                                                    |
+| Gaskocher beim Camping                                           | camping gas stove                                       | Auswahl „Für den Gaskocher beim Camping“: „For the camping gas stove“                                                                                                    |
+| harter Feuerstahl                                                | hard ferro rod                                          | Einschätzung des Betreibers vom 14.12.2026, keine Messung: „in my assessment“ („nach meiner Einschätzung“)                                                              |
+| Altersgruppe                                                     | age group                                               | Auswahl „ab 16 Jahren“: „Age 16 and over“; „Kind (5 bis 15 Jahre)“: „Child (age 5 to 15)“ („age“ vor der Zahl wie bei „from age 5“)                                                                            |
+| Anwendungszweck                                                  | purpose                                                 | Auswahlfeld                                                                                                                                                              |
+| Für Anfänger                                                     | For beginners                                           | Auswahl                                                                                                                                                                  |
+| Für Nutzung mit Handschuhen                                      | For use with gloves                                     | Auswahl; im Satz „Für die Nutzung mit Handschuhen“: „For use with gloves“                                                                                                |
+| Rechtshänder, Linkshänder (Auswahl der Hand)                     | Right-hander, Left-hander                               | Auswahl; Zielgruppe „Linkshänder“ bleibt „Left-handers“                                                                                                                  |
+| Passt am besten                                                  | Best fit                                                | Überschrift des Ergebnis-Kastens                                                                                                                                         |
+| Nicht im Lieferumfang                                            | not included                                            | „Ohne Schnur, Striker nicht im Lieferumfang.“: „No cord, striker not included.“ (Silent Bushcraft XXXL + Sharpal 129N)                                                   |
+| Mehr Sets erfüllen diese Kriterien nicht.                        | No more sets meet these criteria.                       |                                                                                                                                                                          |
+| Kein gemessenes Set erfüllt diese Kriterien.                     | No measured set meets these criteria.                   |                                                                                                                                                                          |
+| Vergleichstabelle                                                | comparison table                                        | Die Tabelle der gemessenen Sets auf der Vergleichsseite                                                                                                                  |
+| eigener Griff (des Stabs)                                        | handle of its own                                       | Bauart „separater Griff“ oder „Buchenholzgriff“; im Satz: „a rod with a handle of its own wins“ („Stab mit eigenem Griff“)                                              |
+| bei Gleichstand                                                  | in a tie                                                |                                                                                                                                                                          |
+| gleich gewichtet                                                 | weighted equally                                        |                                                                                                                                                                          |
+| rechnerisch, nicht in der Praxis geprüft (Zusatz beim Puffer)    | calculated, not yet checked in practice                 | Wie „berechnet, nicht in der Praxis geprüft“ (Puffer, Mindestschnur); „rechnerisch“ steht hier für „berechnet“ und wird hier nicht mit „on paper“ übersetzt |
 
 ## Recht und Datenschutz
 

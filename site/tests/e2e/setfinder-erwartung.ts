@@ -1,0 +1,319 @@
+// The expected result of the set finder (/set-finder/, /en/set-finder/) for each of its 16 combinations, computed here
+// from the product files themselves (the JSON in src/content/produkte, read raw) by the operator's rules of
+// 14 December 2026 as approved (outline of the set finder with the clarifications after the double check, which win
+// over the first sections). Never through src/lib/messdaten.ts or src/lib/setfinder.ts, which are under test: a wrong
+// place, filter or order there must fail the tests, not become their expectation. Shared by the unit tests
+// (tests/unit/setfinder*.test.ts) and the browser test (setfinder.spec.ts). Pure functions only.
+//
+// The rules, as the operator gave them:
+// - Places are computed among ALL measured sets (13, "Bushmen Hardy XL, ab Werk" included), the larger value takes the
+//   better place, equal values share it (1, 2, 2, 4); a set without the value has no place for it ("von n" counts only
+//   the sets with the value, so the free cord length and the buffer are "of 12"). Only then the filters apply.
+// - Order per purpose: the mean of the places of the values named for it, all equally weighted; a missing value counts
+//   as the last place (the number of measured sets), as for the overall rank. Beginners: overall rod length, usable
+//   striker handle, cord buffer. Gloves: usable striker handle, usable handle length on the rod, rod diameter. Bug-out
+//   bag: overall rod length plus the values of gloves. Gas stove: the overall rank by measurements (the five values of
+//   the product page: usable rod length, overall rod length, free cord length, rod diameter, usable striker handle).
+// - Tie, in this order: (a) for gloves and the bug-out bag only, a rod with a handle of its own (design
+//   "separater-griff" or "buchenholzgriff") wins; (b) the better overall rank by measurements; (c) the name,
+//   alphabetically in the language.
+// - Filters: children (5 to 15) only sets rated kinderfreundlich "ja" (rod at least 20 cm overall); left-handers only
+//   linkshaender "ja" (striker with at least two sharp edges); the gas stove only the sets the operator assessed as hard
+//   (14 December 2026: the Wildo Fire-Flash Pro Large and the Light My Fire Army, by name here, not read from the files,
+//   whose harter_feuerstahl tests/unit/setfinder.test.ts checks against this list). "Bushmen Hardy XL, ab Werk" is
+//   never offered.
+// - Shown: the best set and up to two alternatives. A set without cord or without a striker in the delivery is never
+//   the best set (operator's decision of 14 December 2026): the first other set in the order is, the rest keep their
+//   order as alternatives (such sets included), at most two; only if every set that meets the filters is of that kind,
+//   the first one is the best set anyway. Advantages: the values of the purpose on place 1 to 3, best place first, at
+//   most three for the best set and two per alternative; a set with none of them on place 1 to 3 shows its best place.
+//   For the gas stove no places at all, only the line "hard ferro rod (my assessment)" (decision of 14 December 2026).
+//   A set without cord (cord measurement "keine-schnur") carries the note "no cord", a set whose striker is
+//   not part of the delivery (operator's decision of 11 December 2026, by name here: the Silent Bushcraft XXXL with the
+//   stand-in Sharpal 129N) "striker not included"; the Silent Bushcraft set has both.
+// - Link: the product page where the operator has released it in the language (noindex: false), otherwise the row of
+//   the set in the comparison table.
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { Sprache } from './hilfen';
+import { produkttexteAusQuellen } from './produktquellen';
+
+/** The values the set finder ranks. */
+export type Wert = 'gesamt' | 'nutzbar' | 'schnur' | 'durchmesser' | 'griff' | 'puffer' | 'grifflaenge';
+export type Alter = 'ab16' | 'kind';
+export type Hand = 'rechts' | 'links';
+export type Zweck = 'anfaenger' | 'fluchtrucksack' | 'handschuhe' | 'camping';
+
+/** The five values of the overall rank by measurements (the table "Plätze je Messwert" of the product page). */
+export const GESAMTPLATZ_WERTE: readonly Wert[] = ['nutzbar', 'gesamt', 'schnur', 'durchmesser', 'griff'];
+
+/** The values of each purpose, written out from the approved outline. */
+export const ZWECK_WERTE: Record<Zweck, readonly Wert[]> = {
+  anfaenger: ['gesamt', 'griff', 'puffer'],
+  fluchtrucksack: ['gesamt', 'griff', 'grifflaenge', 'durchmesser'],
+  handschuhe: ['griff', 'grifflaenge', 'durchmesser'],
+  camping: GESAMTPLATZ_WERTE,
+};
+
+/** The purposes where a rod with a handle of its own wins a tie first (clarification 2a). */
+export const GRIFF_ZWECKE: readonly Zweck[] = ['fluchtrucksack', 'handschuhe'];
+export const EIGENER_GRIFF = ['separater-griff', 'buchenholzgriff'];
+
+/** The sets the operator assessed as hard (14 December 2026), by name, and the set never offered. */
+export const HARTE_SETS = ['Wildo Fire-Flash Pro Large', 'Light My Fire Army'];
+export const NICHT_ANGEBOTEN = 'Bushmen Hardy XL, ab Werk';
+/** The sets whose striker is only a stand-in, not part of the delivery (operator's decision of 11 December 2026). */
+export const OHNE_STRIKER_SETS = ['Silent Bushcraft XXXL + Sharpal 129N'];
+/** The limits of the two rules of the operator (decision of 13 December 2026): children, left-handers. */
+export const KINDER_MIN_CM = 20;
+export const LINKSHAENDER_MIN_KANTEN = 2;
+
+/** The choices as the page names them (approved outline, "Dropdowns", and clarification 9), German and English. */
+export const AUSWAHL_TEXTE: Record<
+  Sprache,
+  { alter: Record<Alter, string>; hand: Record<Hand, string>; zweck: Record<Zweck, string> }
+> = {
+  de: {
+    alter: { kind: 'Kind (5 bis 15 Jahre)', ab16: 'ab 16 Jahren' },
+    hand: { rechts: 'Rechtshänder', links: 'Linkshänder' },
+    zweck: {
+      anfaenger: 'Für Anfänger',
+      fluchtrucksack: 'Für den Fluchtrucksack (Bug-out-Bag)',
+      handschuhe: 'Für Nutzung mit Handschuhen',
+      camping: 'Für den Gaskocher beim Camping',
+    },
+  },
+  // docs/glossar.md, "Set-Finder" ("age" before the number, as in "from age 5"; translation check of 14 December 2026).
+  en: {
+    alter: { kind: 'Child (age 5 to 15)', ab16: 'Age 16 and over' },
+    hand: { rechts: 'Right-hander', links: 'Left-hander' },
+    zweck: {
+      anfaenger: 'For beginners',
+      fluchtrucksack: 'For the bug-out bag',
+      handschuhe: 'For use with gloves',
+      camping: 'For the camping gas stove',
+    },
+  },
+};
+
+/** The labels of the three dropdowns (outline "Aufbau der Seite", item 2; docs/glossar.md). */
+export const FELD_TEXTE: Record<Sprache, { alter: string; hand: string; zweck: string }> = {
+  de: { alter: 'Altersgruppe', hand: 'Hand', zweck: 'Anwendungszweck' },
+  en: { alter: 'Age group', hand: 'Hand', zweck: 'Purpose' },
+};
+
+/** The start values (clarification 8). */
+export const START = { alter: 'ab16', hand: 'rechts', zweck: 'anfaenger' } as const satisfies {
+  alter: Alter;
+  hand: Hand;
+  zweck: Zweck;
+};
+
+export interface Kombination {
+  alter: Alter;
+  hand: Hand;
+  zweck: Zweck;
+}
+
+/** All 16 combinations. */
+export const KOMBINATIONEN: readonly Kombination[] = (['ab16', 'kind'] as const).flatMap((alter) =>
+  (['rechts', 'links'] as const).flatMap((hand) =>
+    (['anfaenger', 'fluchtrucksack', 'handschuhe', 'camping'] as const).map((zweck) => ({ alter, hand, zweck })),
+  ),
+);
+
+/** A measured set as the files hold it. */
+export interface RohSet {
+  id: string;
+  name: Record<Sprache, string>;
+  werte: Record<Wert, number | undefined>;
+  bauart: string | undefined;
+  kinderfreundlich: string;
+  linkshaender: string;
+  harterFeuerstahl: string;
+  /** Overall rod length and sharp edges of the striker, the measurements behind the two ratings. */
+  gesamtlaengeCm: number | undefined;
+  scharfeKanten: number | undefined;
+  /** No cord (cord measurement "keine-schnur"). */
+  ohneSchnur: boolean;
+  /** The striker is not part of the delivery (by name, OHNE_STRIKER_SETS). */
+  ohneStriker: boolean;
+}
+
+type Json = Record<string, unknown>;
+const ORDNER = new URL('../../src/content/produkte/', import.meta.url);
+const zahl = (x: unknown) => (typeof x === 'number' ? x : undefined);
+
+/** The measured sets of the product files, with their rod and striker, sorted by id. */
+export function rohSets(ordner: URL = ORDNER): RohSet[] {
+  const dateien = readdirSync(fileURLToPath(ordner)).filter((d) => d.endsWith('.json') && !d.startsWith('_'));
+  const lies = (id: string) => JSON.parse(readFileSync(new URL(`${id}.json`, ordner), 'utf8')) as Json;
+  return dateien
+    .map((d) => ({ id: d.replace(/\.json$/, ''), p: lies(d.replace(/\.json$/, '')) }))
+    .filter(({ p }) => p.kategorie === 'set' && p.messungen)
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+    .map(({ id, p }) => {
+      const m = p.messungen as Json;
+      const stab = lies(String(m.stab)).messungen as Json;
+      const striker = lies(String(m.striker)).messungen as Json;
+      return {
+        id,
+        name: { de: String(p.name), en: String(p.name_en ?? p.name) },
+        werte: {
+          gesamt: zahl(stab.gesamtlaenge_cm),
+          nutzbar: zahl(stab.nutzbare_stablaenge_cm),
+          schnur: zahl(m.freie_laenge_cm),
+          durchmesser: zahl(stab.durchmesser_mm),
+          griff: zahl(striker.nutzbarer_griff_cm),
+          puffer: zahl(m.puffer_cm),
+          grifflaenge: zahl(stab.nutzbare_grifflaenge_cm),
+        },
+        bauart: typeof stab.bauart === 'string' ? stab.bauart : undefined,
+        kinderfreundlich: String(p.kinderfreundlich ?? 'ungeprueft'),
+        linkshaender: String(p.linkshaender ?? 'ungeprueft'),
+        harterFeuerstahl: String(p.harter_feuerstahl ?? 'ungeprueft'),
+        gesamtlaengeCm: zahl(stab.gesamtlaenge_cm),
+        scharfeKanten: zahl(striker.scharfe_kanten),
+        ohneSchnur: m.schnurmessung === 'keine-schnur',
+        ohneStriker: OHNE_STRIKER_SETS.includes(String(p.name)),
+      };
+    });
+}
+
+export interface Platz {
+  platz: number;
+  von: number;
+}
+
+/** Places of every set for one value among all `sets`: 1 plus the number of sets with a larger value (to 0.01). */
+export function plaetze(sets: readonly RohSet[], wert: Wert): Map<string, Platz> {
+  const mit = sets.flatMap((s) => {
+    const w = s.werte[wert];
+    return w === undefined ? [] : [{ id: s.id, w: Math.round(w * 100) }];
+  });
+  return new Map(mit.map(({ id, w }) => [id, { platz: 1 + mit.filter((x) => x.w > w).length, von: mit.length }]));
+}
+
+export interface ErwarteterVorteil extends Platz {
+  wert: Wert;
+}
+
+export interface ErwarteterTreffer {
+  id: string;
+  name: Record<Sprache, string>;
+  /** The values of the purpose on place 1 to 3, best place first; or the best place if there is none. */
+  kandidaten: ErwarteterVorteil[];
+  /** How many advantages the box shows: at most three for the best set, two per alternative. */
+  anzahlVorteile: number;
+  /** The places the advantages shown have, in order. */
+  vorteilPlaetze: number[];
+  /** Gas stove: the line "hard ferro rod (my assessment)" instead of places. */
+  haerte: boolean;
+  ohneSchnur: boolean;
+  ohneStriker: boolean;
+}
+
+export interface Erwartung extends Kombination {
+  /** Sets that meet the filters (and are offered). */
+  anzahl: number;
+  /** Every such set in order. */
+  reihenfolge: string[];
+  /**
+   * What the finder shows when the sets already shown are left out again and again (best set and alternatives of each
+   * round, one after the other): every set that meets the filters, in the order of the rounds.
+   */
+  runden: string[];
+  /** The best set and up to two alternatives. */
+  treffer: ErwarteterTreffer[];
+}
+
+/** The expected result of one combination in a language (the language only matters for the last tie-break). */
+export function erwartung(sets: readonly RohSet[], k: Kombination, sprache: Sprache): Erwartung {
+  const letzter = sets.length;
+  const alleWerte: Wert[] = ['gesamt', 'nutzbar', 'schnur', 'durchmesser', 'griff', 'puffer', 'grifflaenge'];
+  const p = Object.fromEntries(alleWerte.map((w) => [w, plaetze(sets, w)])) as Record<Wert, Map<string, Platz>>;
+  const summe = (s: RohSet, werte: readonly Wert[]) =>
+    werte.reduce((a, w) => a + (p[w].get(s.id)?.platz ?? letzter), 0);
+  // Overall rank: place of the mean of the five places among all sets (the same count for all: compare the sums).
+  const gesamtSumme = new Map(sets.map((s) => [s.id, summe(s, GESAMTPLATZ_WERTE)]));
+  const gesamtplatz = (s: RohSet) => 1 + sets.filter((x) => gesamtSumme.get(x.id)! < gesamtSumme.get(s.id)!).length;
+  const eigenerGriff = (s: RohSet) =>
+    GRIFF_ZWECKE.includes(k.zweck) && EIGENER_GRIFF.includes(s.bauart ?? '') ? 0 : 1;
+  const werte = ZWECK_WERTE[k.zweck];
+
+  const geeignet = sets.filter(
+    (s) =>
+      s.name.de !== NICHT_ANGEBOTEN &&
+      (k.alter !== 'kind' || s.kinderfreundlich === 'ja') &&
+      (k.hand !== 'links' || s.linkshaender === 'ja') &&
+      (k.zweck !== 'camping' || HARTE_SETS.includes(s.name.de)),
+  );
+  const geordnet = [...geeignet].sort(
+    (a, b) =>
+      summe(a, werte) - summe(b, werte) ||
+      eigenerGriff(a) - eigenerGriff(b) ||
+      gesamtplatz(a) - gesamtplatz(b) ||
+      a.name[sprache].localeCompare(b.name[sprache], sprache === 'en' ? 'en-GB' : 'de'),
+  );
+  const treffer = gezeigt(geordnet).map((s, i): ErwarteterTreffer => {
+    const alle = werte.flatMap((w): ErwarteterVorteil[] => {
+      const x = p[w].get(s.id);
+      return x ? [{ wert: w, ...x }] : [];
+    });
+    const sortiert = [...alle].sort((a, b) => a.platz - b.platz);
+    const vorn = sortiert.filter((v) => v.platz <= 3);
+    // No value on place 1 to 3: the best place, once (any of the values that share it).
+    const kandidaten = vorn.length > 0 ? vorn : sortiert.filter((v) => v.platz === sortiert[0]?.platz);
+    const anzahlVorteile =
+      k.zweck === 'camping'
+        ? 0
+        : vorn.length > 0
+          ? Math.min(vorn.length, i === 0 ? 3 : 2)
+          : Math.min(sortiert.length, 1);
+    return {
+      id: s.id,
+      name: s.name,
+      kandidaten: k.zweck === 'camping' ? [] : kandidaten,
+      anzahlVorteile,
+      vorteilPlaetze: kandidaten.slice(0, anzahlVorteile).map((v) => v.platz),
+      haerte: k.zweck === 'camping' && HARTE_SETS.includes(s.name.de),
+      ohneSchnur: s.ohneSchnur,
+      ohneStriker: s.ohneStriker,
+    };
+  });
+  const runden: string[] = [];
+  for (let rest = geordnet; rest.length > 0;) {
+    const runde = gezeigt(rest);
+    runden.push(...runde.map((s) => s.id));
+    rest = rest.filter((s) => !runde.includes(s));
+  }
+  return { ...k, anzahl: geordnet.length, reihenfolge: geordnet.map((s) => s.id), runden, treffer };
+}
+
+/**
+ * The sets shown for sets in order: the best set, then up to two alternatives. A set without cord or without a striker
+ * in the delivery is never the best set; the first other one is, unless there is none.
+ */
+function gezeigt(geordnet: readonly RohSet[]): RohSet[] {
+  const nurAlternative = (s: RohSet) => s.ohneSchnur || s.ohneStriker;
+  const erster = geordnet.find((s) => !nurAlternative(s)) ?? geordnet[0];
+  if (!erster) return [];
+  return [erster, ...geordnet.filter((s) => s !== erster).slice(0, 2)];
+}
+
+/** The key the page and the script use for a combination ("ab16|rechts|anfaenger"). */
+export const kombiSchluessel = (k: Kombination) => `${k.alter}|${k.hand}|${k.zweck}`;
+
+/**
+ * Where the name of a set links in a language, path without base: its product page if the operator has released it in
+ * that language (noindex: false in its product text), otherwise its row in the comparison table (id = product id).
+ */
+export function setLinks(sprache: Sprache, sets: readonly RohSet[] = rohSets()): Record<string, string> {
+  const frei = new Map(
+    produkttexteAusQuellen(sprache)
+      .filter((t) => !t.noindex && typeof t.daten.produkt === 'string')
+      .map((t) => [t.daten.produkt as string, t.pfad]),
+  );
+  const tabelle = sprache === 'en' ? 'en/comparison/' : 'vergleichstest/';
+  return Object.fromEntries(sets.map((s) => [s.id, frei.get(s.id) ?? `${tabelle}#${s.id}`]));
+}

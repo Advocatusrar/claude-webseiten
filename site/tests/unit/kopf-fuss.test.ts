@@ -1,9 +1,13 @@
 // Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
-// navigation in their order (Start / Home, comparison, calculators, blog, the German-only "Unnützes Wissen", about me,
-// contact; written out in tests/e2e/hauptnavigation.ts and held against SEITEN there), which
-// of them is marked current (the calculators on their own page, /rechner/ and /en/calculators/), the menu button for small screens with the navigation it controls, the language switcher behind the navigation, the script in
-// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators and about me
-// before the legal pages, and no link to llms.txt (removed 7 December 2026).
+// navigation in their order (Start / Home, comparison, set finder, calculators, blog, the German-only "Unnützes
+// Wissen", about me; written out in tests/e2e/hauptnavigation.ts and held against SEITEN there), which of them is marked
+// current (the calculators on their own page, /rechner/ and /en/calculators/, the set finder on /set-finder/ and
+// /en/set-finder/; none on the contact page, which left the menu for the footer by the operator's decision of
+// 14 December 2026, nor on the legal pages), the menu button for small screens with the navigation it controls, the
+// language switcher behind the navigation, the script in
+// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators, about me and
+// contact before the legal pages, and no link to llms.txt (removed 7 December 2026). That every built page links the
+// contact page in its footer and none in its menu: tests/e2e/sprachen.spec.ts.
 // How the menu behaves in the browser is checked in tests/e2e/kopf-menue.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -37,12 +41,14 @@ const FUSS: Record<Sprache, [string, string][]> = {
   de: [
     ['Rechner', 'rechner/'],
     ['Über mich', 'ueber-mich/'],
+    ['Kontakt', 'kontakt/'],
     ['Impressum', 'impressum/'],
     ['Datenschutz', 'datenschutz/'],
   ],
   en: [
     ['Calculators', 'en/calculators/'],
     ['About me', 'en/about/'],
+    ['Contact', 'en/contact/'],
     ['Legal notice', 'en/legal-notice/'],
     ['Privacy', 'en/privacy/'],
   ],
@@ -79,21 +85,23 @@ describe('main navigation', () => {
     // [path, language, entry marked current, its value]
     ['', 'de', 'Start', 'page'],
     ['vergleichstest/', 'de', 'Vergleichstest', 'page'],
+    ['set-finder/', 'de', 'Set-Finder', 'page'],
     ['rechner/', 'de', 'Rechner', 'page'],
     ['blog/', 'de', 'Blog', 'page'],
     ['blog/feuerstahl-mit-kindern/', 'de', 'Blog', 'true'],
     ['unnuetzes-wissen/', 'de', 'Unnützes Wissen', 'page'],
     ['ueber-mich/', 'de', 'Über mich', 'page'],
-    ['kontakt/', 'de', 'Kontakt', 'page'],
+    ['kontakt/', 'de', undefined, undefined],
     ['impressum/', 'de', undefined, undefined],
     ['en/', 'en', 'Home', 'page'],
     ['en/comparison/', 'en', 'Comparison', 'page'],
+    ['en/set-finder/', 'en', 'Set finder', 'page'],
     ['en/calculators/', 'en', 'Calculators', 'page'],
     ['en/blog/', 'en', 'Blog', 'page'],
     ['en/blog/how-to-use-a-ferro-rod/', 'en', 'Blog', 'true'],
     ['en/blog/audience/beginners/', 'en', 'Blog', 'true'],
     ['en/about/', 'en', 'About me', 'page'],
-    ['en/contact/', 'en', 'Contact', 'page'],
+    ['en/contact/', 'en', undefined, undefined],
     ['en/privacy/', 'en', undefined, undefined],
   ] as const)(
     'on /%s lists the %s entries in order and marks %j as %j, and no other entry',
@@ -156,7 +164,7 @@ describe('footer', () => {
     ['', 'de', 'Weitere Seiten'],
     ['en/', 'en', 'More pages'],
   ] as const)(
-    'on /%s links the calculators and the page about me before the legal pages, and not llms.txt',
+    'on /%s links the calculators, the page about me and the contact page before the legal pages, and not llms.txt',
     async (pfad, sprache, name) => {
       const html = await seite(pfad);
       const fuss = teil(html, /<footer\b/, 'footer');

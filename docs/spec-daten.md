@@ -65,9 +65,21 @@ Personenangaben.
   das Feld `ungeprueft`; „nein“ vergibt keine Regel. Stand: 3 Sets für Kinder (Beast 8, Ödland XXL 20 cm, Silent Bushcraft XXXL),
   9 Sets für Linkshänder. Gemessene Sets stehen nicht in der Produkttabelle des Vergleichstests und damit nicht in deren
   Spalten „Linkshänder“ und „Kinderfreundlich“.
+  Entscheidung des Betreibers am 14.12.2026: Einschätzung „harter Feuerstahl“ (`harter_feuerstahl: ja`) für genau zwei Sets,
+  Wildo Fire-Flash Pro Large und Light My Fire Army. Das ist **keine Messung** und kein Testergebnis, sondern die
+  Einschätzung des Betreibers (die Seiten sagen „nach meiner Einschätzung“). Sie steht nicht in der Excel-Datei; das Skript
+  schreibt sie aus der Liste `HARTE_FEUERSTAEHLE`, sonst löschte der nächste Import sie. Alle anderen Sets bleiben
+  `ungeprueft`; „nein“ vergibt keine Regel. Gelesen wird das Feld nur vom Set-Finder (`site/src/lib/setfinder.ts`, Zweck
+  „Für den Gaskocher beim Camping“).
+  Die Grenzen der beiden Eignungsregeln, die Liste der harten Sets und die Liste der Sets ohne Striker im Lieferumfang
+  stehen in einer Datei, `site/src/data/set-regeln.json`. Das Import-Skript und die Seite lesen sie beide, sodass der
+  Regelsatz des Set-Finders nicht etwas anderes sagen kann, als gefiltert wurde. Der Build des Set-Finders bricht ab, wenn
+  die Produktdateien nicht genau die Sets der Listen tragen (etwa nach Umbenennung in der Excel-Datei).
 - **Sharpal 129N und Silent Bushcraft XXXL:** Der Sharpal ist nur ein Ersatz-Striker für den Silent Bushcraft XXXL,
   der ohne Striker kommt, nicht der Referenz-Striker der Testmethode (Entscheidung des Betreibers am 11.12.2026). Die
-  Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar).
+  Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar). Dass der Striker nicht zum Lieferumfang gehört, steht als
+  Feld `striker_nicht_im_lieferumfang: true` in den Messdaten des Sets (das Skript schreibt es für die Sets der Liste in
+  `set-regeln.json`); der Set-Finder liest es, nicht den Notiztext.
 - **Rangliste und Rechner** zu Einsatzzwecken: Schritt 3.
 
 ## Begriffe und Messmethode

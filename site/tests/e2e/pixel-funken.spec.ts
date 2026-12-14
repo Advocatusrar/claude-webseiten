@@ -23,12 +23,12 @@ const PIXEL_TOLERANZ = 16;
 const HOEHE = 1000;
 
 /**
- * Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero: two on
- * the German one; on the English one a button for each of their articles that has a published English translation
- * (hero-knoepfe.ts).
+ * Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero
+ * (hero-knoepfe.ts): three on the German one; on the English one the comparison and the set finder button and a button
+ * for each of their articles that has a published English translation.
  */
 const GEMALT = [
-  { titel: '', pfad: '', knoepfe: () => 2 },
+  { titel: '', pfad: '', knoepfe: () => heroKnoepfe('de').da.length },
   { titel: 'English start page: ', pfad: EN, knoepfe: () => heroKnoepfe('en').da.length },
 ];
 

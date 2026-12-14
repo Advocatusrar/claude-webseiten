@@ -1,0 +1,368 @@
+// The set finder in the browser (/set-finder/, /en/set-finder/), against the operator's approved outline of
+// 14 December 2026: the result is visible when the page has loaded, with the start values "ab 16 Jahren",
+// "Rechtshänder", "Für Anfänger"; on a phone (390 × 844) the heading, the three dropdowns, one below the other, and the
+// start of the result (its heading and the name of the best set) lie in the first screen, and the page is at most
+// about 1500 px high as loaded (nothing folded). The height depends on the font: the page has no font of its own but
+// the system font of the reader (--font in global.css), and the browser of the CI draws it in DejaVu Sans, which makes
+// the German page about 160 px higher than Inter (HOEHEN below). So the height and the first screen are measured
+// again with each font of HOEHEN forced as the page font where it is installed. Changing a dropdown shows the result
+// of that combination in the live region, for each of the 16 combinations (sets in order, from
+// tests/e2e/setfinder-erwartung.ts, computed from the product files), also after going back to the page; the state
+// without any set passes axe, light on the phone and
+// dark on the desktop (the start state: seiten.spec.ts, every page in both projects). Without JavaScript a link to the
+// comparison table stands instead of the dropdowns and the result. Every set link of every combination leads to a page
+// that exists, a row of the comparison table by its id or a released product page. On both start pages the button to
+// the set finder lies in the first phone screen. What each result says: tests/unit/setfinder-seite.test.ts.
+// Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
+// dark state without any set in desktop-dunkel only (projekte.ts).
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { schriftenDesTexts } from './hero-funken';
+import type { Sprache } from './hilfen';
+import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
+import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
+import {
+  AUSWAHL_TEXTE,
+  erwartung,
+  FELD_TEXTE,
+  KOMBINATIONEN,
+  rohSets,
+  setLinks,
+  START,
+  type Kombination,
+} from './setfinder-erwartung';
+
+const PFAD: Record<Sprache, string> = { de: 'set-finder/', en: 'en/set-finder/' };
+const H1: Record<Sprache, string> = {
+  de: 'Welches Feuerstahl-Set passt zu dir?',
+  en: 'Which ferro rod set suits you?',
+};
+const PASST: Record<Sprache, string> = { de: 'Passt am besten', en: 'Best fit' };
+const OHNE_SKRIPT: Record<Sprache, string> = {
+  de: 'Der Set-Finder braucht JavaScript',
+  en: 'The set finder needs JavaScript',
+};
+/** The first screen of a phone (CLAUDE.md, "Übersichtlichkeit") and the height the outline aims at. */
+const HANDY = { width: 390, height: 844 };
+/** The operator's rough estimate for the page on a phone: "at most about 1500 px high". */
+const MAX_HOEHE = 1500;
+/**
+ * The bound of the height as loaded per font, each forced as the page font where it is installed. The operator's
+ * estimate holds in the fonts close to those of phones: Inter (system-ui on the machine these tests were written on)
+ * and Liberation Sans (the metrics of Arial, from the font list of the page; installed in the CI). DejaVu Sans
+ * (BREITE_SCHRIFT, the system font of the CI and the widest fallback) draws the page higher: on 14 December 2026 the
+ * German page was 1650 px in it against 1493 px in Inter and Liberation Sans, the English one 1518 px against 1475 px
+ * (Inter) and 1454 px (Liberation Sans). For it a bound of its own, 50 px above the German page then.
+ */
+const HOEHEN = [
+  { schrift: 'Inter', max: MAX_HOEHE },
+  { schrift: 'Liberation Sans', max: MAX_HOEHE },
+  { schrift: BREITE_SCHRIFT, max: 1700 },
+];
+/** Texts of the set finder whose font is checked: heading, labels of the dropdowns, headings of the result. */
+const SCHRIFT_PROBEN = ['main h1', '[data-setfinder] label', '[data-setfinder] [aria-live] h2'];
+/** A combination without any set (children and the gas stove: no hard rod of 20 cm). */
+const OHNE_TREFFER: Kombination = { alter: 'kind', hand: 'rechts', zweck: 'camping' };
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+const ROH = rohSets();
+/** The names of the sets a combination shows, in order. */
+const namen = (k: Kombination, sprache: Sprache) => erwartung(ROH, k, sprache).treffer.map((t) => t.name[sprache]);
+
+/** The result region: the one live region of the set finder. */
+const region = (page: Page) => page.getByRole('main').locator('[data-setfinder] [aria-live]');
+
+/** Chooses a combination by the texts of the dropdowns, changing only the fields that differ. */
+async function waehlen(page: Page, sprache: Sprache, k: Kombination, vorher?: Kombination) {
+  const t = AUSWAHL_TEXTE[sprache];
+  const f = FELD_TEXTE[sprache];
+  for (const feld of ['alter', 'hand', 'zweck'] as const) {
+    if (vorher?.[feld] === k[feld]) continue;
+    const text = (t[feld] as Record<string, string>)[k[feld]];
+    await page.getByLabel(f[feld], { exact: true }).selectOption({ label: text });
+  }
+}
+
+/** Waits until the region shows the sets of the combination, in order (the links are the names of the sets). */
+async function zeigt(page: Page, sprache: Sprache, k: Kombination) {
+  const soll = namen(k, sprache);
+  const links = region(page).getByRole('link');
+  if (soll.length > 0) await expect(links, JSON.stringify(k)).toHaveText(soll);
+  else
+    await expect(region(page), JSON.stringify(k)).toContainText(
+      sprache === 'de' ? 'Kein gemessenes Set' : 'No measured set',
+    );
+}
+
+/** Boxes and state of the page as loaded: heading, dropdowns, start of the result, height, the values chosen. */
+function vermessen(page: Page, passt: string) {
+  return page.evaluate(async (passtText) => {
+    await document.fonts.ready;
+    const box = (el: Element | null | undefined) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { oben: r.top, unten: r.bottom, links: r.left, rechts: r.right };
+    };
+    const finder = document.querySelector('[data-setfinder]')!;
+    const live = finder.querySelector('[aria-live]');
+    const titel = [...(live?.querySelectorAll('h2') ?? [])].find((h) => h.textContent?.trim() === passtText);
+    return {
+      scrollY: window.scrollY,
+      hoehe: document.documentElement.scrollHeight,
+      seitlich: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      h1: box(document.querySelector('main h1')),
+      auswahl: [...finder.querySelectorAll('select')].map((s) => ({
+        ...box(s)!,
+        text: s.selectedOptions[0]?.textContent?.trim(),
+        sichtbar: s.checkVisibility(),
+      })),
+      live: live ? { politeness: live.getAttribute('aria-live'), sichtbar: live.checkVisibility() } : null,
+      titel: box(titel),
+      name: box(titel?.parentElement?.querySelector('a')),
+      ohneSkriptSichtbar: [...finder.querySelectorAll('p')].some(
+        (p) => p.checkVisibility() && /JavaScript/.test(p.textContent ?? ''),
+      ),
+    };
+  }, passt);
+}
+
+/**
+ * The first phone screen holds the heading, the three dropdowns one below the other and the start of the result.
+ * `wo` names the font in the messages, if one is forced.
+ */
+function ersterBildschirm(l: Awaited<ReturnType<typeof vermessen>>, sprache: Sprache, wo = 'page font') {
+  const imBild = (b: { oben: number; unten: number; links: number; rechts: number } | null) =>
+    !!b && b.oben >= 0 && b.unten <= HANDY.height && b.links >= 0 && b.rechts <= HANDY.width;
+  const text = `${wo}; ${JSON.stringify(l)}`;
+  expect(l.scrollY, 'not scrolled').toBe(0);
+  expect(imBild(l.h1), `heading in the first screen; ${text}`).toBe(true);
+  expect(l.auswahl, 'three dropdowns').toHaveLength(3);
+  for (const [i, a] of l.auswahl.entries()) {
+    expect(imBild(a) && a.sichtbar, `dropdown ${i + 1} in the first screen; ${text}`).toBe(true);
+    if (i > 0) expect(a.oben, `dropdown ${i + 1} below dropdown ${i}`).toBeGreaterThanOrEqual(l.auswahl[i - 1].unten);
+  }
+  expect(l.auswahl[0].oben, 'dropdowns below the heading').toBeGreaterThanOrEqual(l.h1!.unten);
+  expect(imBild(l.titel), `heading "${PASST[sprache]}" of the result in the first screen; ${text}`).toBe(true);
+  expect(imBild(l.name), `name of the best set in the first screen; ${text}`).toBe(true);
+  expect(l.titel!.oben, 'result below the dropdowns').toBeGreaterThanOrEqual(l.auswahl[2].unten);
+  expect(l.seitlich, `sideways scrolling; ${text}`).toBeLessThanOrEqual(0);
+}
+
+/**
+ * The page as loaded with each font of HOEHEN forced as the page font, where it is installed (checked on the fonts the
+ * browser really draws SCHRIFT_PROBEN with): the first screen as above and the height within the bound of the font.
+ * At least one font with the operator's 1500 px has to be measured, so the check cannot pass by finding no font.
+ * The heights per font go into the annotations of the test.
+ */
+async function hoeheJeSchrift(page: Page, sprache: Sprache) {
+  const gemessen: { schrift: string; max: number; hoehe: number }[] = [];
+  const fehlt: string[] = [];
+  for (const { schrift, max } of HOEHEN) {
+    const stil = await seitenschrift(page, schrift);
+    const l = await vermessen(page, PASST[sprache]);
+    const benutzt = await schriftenDesTexts(page, SCHRIFT_PROBEN);
+    if (benutzt.length === 0 || !benutzt.every((f) => f.startsWith(`${schrift} `))) {
+      fehlt.push(`${schrift} (drawn with ${benutzt.join(', ')})`);
+    } else {
+      ersterBildschirm(l, sprache, schrift);
+      expect(l.hoehe, `height of the page as loaded in ${schrift}`).toBeLessThanOrEqual(max);
+      gemessen.push({ schrift, max, hoehe: l.hoehe });
+    }
+    await stil.evaluate((el) => (el as HTMLStyleElement).remove());
+  }
+  test.info().annotations.push({
+    type: 'height as loaded per font',
+    description: [
+      ...gemessen.map((g) => `${g.schrift}: ${g.hoehe} px`),
+      ...fehlt.map((f) => `not installed: ${f}`),
+    ].join('; '),
+  });
+  expect(
+    gemessen.filter((g) => g.max === MAX_HOEHE).map((g) => g.schrift),
+    `fonts measured against ${MAX_HOEHE} px; not installed: ${fehlt.join('; ')}`,
+  ).not.toEqual([]);
+}
+
+async function axe(page: Page, wo: string) {
+  const ergebnis = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+  expect(
+    ergebnis.violations.map((v) => `${v.id} (${v.nodes.length}x): ${v.help} ${v.nodes.map((n) => n.target).join(' ')}`),
+    wo,
+  ).toEqual([]);
+}
+
+test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
+  test.use({ viewport: HANDY });
+
+  test('German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high (in DejaVu Sans 1700 px); each of the 16 combinations switches the live region; the state without any set passes axe', async ({
+    page,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
+    await page.goto(PFAD.de);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(H1.de);
+    const l = await vermessen(page, PASST.de);
+    const t = AUSWAHL_TEXTE.de;
+    expect(
+      l.auswahl.map((a) => a.text),
+      'start values',
+    ).toEqual([t.alter[START.alter], t.hand[START.hand], t.zweck[START.zweck]]);
+    expect(l.live, 'result region').toEqual({ politeness: 'polite', sichtbar: true });
+    expect(l.ohneSkriptSichtbar, 'the note for browsers without JavaScript').toBe(false);
+    ersterBildschirm(l, 'de');
+    await hoeheJeSchrift(page, 'de');
+    await zeigt(page, 'de', START);
+
+    // Every combination, one field changed at a time where possible.
+    let vorher: Kombination = START;
+    for (const k of [...KOMBINATIONEN.filter((x) => JSON.stringify(x) !== JSON.stringify(START)), START]) {
+      await waehlen(page, 'de', k, vorher);
+      await zeigt(page, 'de', k);
+      vorher = k;
+    }
+    await expect(region(page)).toHaveAttribute('aria-live', 'polite');
+
+    await waehlen(page, 'de', OHNE_TREFFER, vorher);
+    await zeigt(page, 'de', OHNE_TREFFER);
+    await expect(region(page).getByRole('link')).toHaveCount(1);
+    await axe(page, 'without any set (light)');
+    expect(fehler).toEqual([]);
+  });
+
+  test('German: back on the page from another one, the result is that of the dropdowns as the browser shows them again', async ({
+    page,
+  }) => {
+    // Chromium without the back-forward cache (as in these tests, and wherever a page is not kept in it) restores the
+    // values of the dropdowns when the page is shown again, after it has loaded: the result has to follow them.
+    const k: Kombination = { alter: 'ab16', hand: 'links', zweck: 'handschuhe' };
+    await page.goto(PFAD.de);
+    await waehlen(page, 'de', k, START);
+    await zeigt(page, 'de', k);
+    await page.goto('vergleichstest/');
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(H1.de);
+    await page.waitForLoadState('load');
+    const t = AUSWAHL_TEXTE.de;
+    const zurueck = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLSelectElement>('[data-setfinder] select')].map((s) =>
+        s.selectedOptions[0].textContent?.trim(),
+      ),
+    );
+    // Control: the browser shows the chosen values again (otherwise this would only check the start values).
+    expect(zurueck, 'dropdowns as shown again').toEqual([t.alter[k.alter], t.hand[k.hand], t.zweck[k.zweck]]);
+    await zeigt(page, 'de', k);
+  });
+
+  test('English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high (in DejaVu Sans 1700 px); a dropdown switches the result', async ({
+    page,
+  }) => {
+    await page.goto(PFAD.en);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(H1.en);
+    const l = await vermessen(page, PASST.en);
+    const t = AUSWAHL_TEXTE.en;
+    expect(
+      l.auswahl.map((a) => a.text),
+      'start values',
+    ).toEqual([t.alter[START.alter], t.hand[START.hand], t.zweck[START.zweck]]);
+    ersterBildschirm(l, 'en');
+    await hoeheJeSchrift(page, 'en');
+    await zeigt(page, 'en', START);
+    const k: Kombination = { ...START, hand: 'links', zweck: 'fluchtrucksack' };
+    await waehlen(page, 'en', k, START);
+    await zeigt(page, 'en', k);
+  });
+
+  test('on both start pages the button to the set finder lies in the first phone screen', async ({ page }) => {
+    for (const [pfad, text, ziel] of [
+      ['', 'Set finden', PFAD.de],
+      ['en/', 'Find a set', PFAD.en],
+    ] as const) {
+      await page.goto(pfad);
+      const knopf = page.locator('.hero').getByRole('link', { name: text, exact: true });
+      await expect(knopf).toBeVisible();
+      const b = await knopf.evaluate(async (a) => {
+        await document.fonts.ready;
+        const r = a.getBoundingClientRect();
+        return {
+          oben: r.top,
+          unten: r.bottom,
+          links: r.left,
+          rechts: r.right,
+          scrollY: window.scrollY,
+          ziel: (a as HTMLAnchorElement).pathname,
+        };
+      });
+      expect(b.scrollY).toBe(0);
+      expect(
+        b.oben >= 0 && b.unten <= HANDY.height && b.links >= 0 && b.rechts <= HANDY.width,
+        `/${pfad}: ${JSON.stringify(b)}`,
+      ).toBe(true);
+      expect(b.ziel.endsWith(`/${ziel}`), b.ziel).toBe(true);
+    }
+  });
+});
+
+test.describe('set finder without JavaScript', { tag: NUR_MOBIL_HELL }, () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows a link to the comparison table instead of the dropdowns and the result', async ({ page }) => {
+    await page.goto(PFAD.de);
+    const hinweis = page.getByText(OHNE_SKRIPT.de);
+    await expect(hinweis).toBeVisible();
+    await expect(page.getByRole('main').getByRole('combobox')).toHaveCount(0);
+    await expect(region(page)).toBeHidden();
+    await expect(page.getByRole('heading', { name: PASST.de })).toHaveCount(0);
+    const link = hinweis.getByRole('link');
+    await expect(link).toHaveCount(1);
+    await link.click();
+    await expect(page).toHaveURL(/\/vergleichstest\/(?:#[\w-]+)?$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vergleichstest');
+    const anker = new URL(page.url()).hash.slice(1);
+    if (anker) await expect(page.locator(`[id="${anker}"]`)).toHaveCount(1);
+  });
+});
+
+test.describe('set finder dark', { tag: NUR_DESKTOP_DUNKEL }, () => {
+  test('the state without any set passes axe', async ({ page }) => {
+    await page.goto(PFAD.de);
+    await waehlen(page, 'de', OHNE_TREFFER, START);
+    await zeigt(page, 'de', OHNE_TREFFER);
+    await axe(page, 'without any set (dark)');
+  });
+});
+
+test(
+  'every set link of every combination leads to a page that exists: the row of the set in the comparison table by its id, or its released product page',
+  { tag: NUR_MOBIL_HELL },
+  async ({ request }) => {
+    for (const sprache of ['de', 'en'] as const) {
+      const html = await (await request.get(PFAD[sprache])).text();
+      const hrefs = new Set(
+        [...html.matchAll(/<div class="[^"]*\bsf-(?:passt|alternativen|keines)\b[\s\S]*?<\/div>/g)].flatMap((m) =>
+          [...m[0].matchAll(/href="([^"]+)"/g)].map((h) => h[1]),
+        ),
+      );
+      // Control: the links the expectation names for the sets shown are among them.
+      const soll = new Set(
+        KOMBINATIONEN.flatMap((k) => erwartung(ROH, k, sprache).treffer.map((t) => setLinks(sprache, ROH)[t.id])),
+      );
+      expect(soll.size, sprache).toBeGreaterThan(3);
+      const seiten = new Map<string, string>();
+      for (const href of hrefs) {
+        const [pfad, anker] = href.split('#');
+        if (!seiten.has(pfad)) {
+          const antwort = await request.get(pfad);
+          expect(antwort.status(), `${sprache}: ${pfad}`).toBe(200);
+          seiten.set(pfad, await antwort.text());
+        }
+        if (anker)
+          expect(seiten.get(pfad)!.match(new RegExp(`\\sid="${anker}"`, 'g')), `${sprache}: ${href}`).toHaveLength(1);
+      }
+      for (const p of soll)
+        expect(
+          [...hrefs].map((h) => h.replace(/^\//, '')).some((h) => h.endsWith(p)),
+          `${sprache}: ${p}`,
+        ).toBe(true);
+    }
+  },
+);

@@ -1,9 +1,10 @@
 // The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
 // vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph, the intro in one
-// sentence and the two buttons, "Gemessene Sets vergleichen" to the comparison and "Feuerstahl richtig benutzen" to
-// the how-to article. English (/en/), its translation: "Ferro rods: compare, choose, improve" (only "improve"
-// in the accent), the subheading and the intro, and the buttons of the German hero: the comparison, and the how-to
-// article if it has a published English translation, leading to that translation (hero-knoepfe.ts). The line above the heading ("Unabhängig. Ohne
+// sentence and the three buttons, "Gemessene Sets vergleichen" to the comparison, "Feuerstahl richtig benutzen" to
+// the how-to article and "Set finden" to the set finder. English (/en/), its translation: "Ferro rods: compare, choose,
+// improve" (only "improve" in the accent), the subheading and the intro, and the buttons of the German hero: the
+// comparison, the how-to article if it has a published English translation, leading to that translation, and the set
+// finder (hero-knoepfe.ts). The line above the heading ("Unabhängig. Ohne
 // Werbung. Mit Quellen.", "Independent. No advertising. With sources.") is gone without a trace, and the heading
 // starts where the hero padding ends. The subheading reads as one: larger or bolder than the intro, far smaller than
 // the heading, in the page font, and with WCAG AA contrast in both colour schemes. The title of each start page is the
@@ -377,18 +378,20 @@ for (const f of FASSUNGEN) {
 }
 
 // Both heroes: the buttons of hero-knoepfe.ts, in their order, with their text, class and target, and nothing else in
-// the paragraph of the buttons. German: both, to the German articles. English: one for each article with a published
-// English translation, to that translation, and none for the others (no button with their text and no link to their
-// German article in the hero). Which articles are translated is read from the source files, so the expectation follows
-// when a translation is published or withdrawn; tests/unit/startseite-knoepfe.test.ts covers the cases the real
-// articles do not show. Each target answers with its page, and its heading is the title of that article.
+// the paragraph of the buttons. German: all three, the second to the German article. English: one for each article
+// with a published English translation, to that translation, and none for the others (no button with their text and no
+// link to their German article in the hero); the set finder button last in both. Which articles are translated is read
+// from the source files, so the expectation follows when a translation is published or withdrawn;
+// tests/unit/startseite-knoepfe.test.ts covers the cases the real articles do not show. Each target answers with its
+// page, and its heading is the title of that article (for the comparison and the set finder the h1 written out in
+// hero-knoepfe.ts).
 for (const f of FASSUNGEN) {
   // The buttons do not depend on the viewport or the colour scheme: each page in one project (projekte.ts).
   test.describe(`${f.name} start page hero: buttons`, EIN_PROJEKT[f.sprache], () => {
     test(
       f.sprache === 'de'
-        ? 'two buttons, to the comparison and to "Feuerstahl richtig benutzen", in this order'
-        : 'the comparison button, then the button to the how-to article if it has a published translation (to that translation), and none otherwise',
+        ? 'three buttons, to the comparison, to "Feuerstahl richtig benutzen" and to the set finder, in this order'
+        : 'the comparison button, then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the set finder button',
       async ({ page, request, baseURL }) => {
         // For German every target is a published German article, or heroKnoepfe throws.
         const { da, fehlen } = heroKnoepfe(f.sprache);
@@ -406,7 +409,7 @@ for (const f of FASSUNGEN) {
           // that path is (front matter of the source file).
           const html = await ziel.text();
           const artikel = veroeffentlichte(f.sprache).find((a) => artikelPfad(a) === k.pfad);
-          // The comparison button leads to the comparison page (its h1 is written out); the others to an article.
+          // The comparison and the set finder buttons lead to their pages (their h1 is written out); the other to an article.
           if (k.artikel !== undefined) expect(artikel, `${k.artikel}: published article of ${k.pfad}`).toBeDefined();
           expect(/<html[^>]*\blang="([^"]+)"/.exec(html)?.[1], `${k.artikel}: lang of the target`).toMatch(f.lang);
           expect(textAusHtml(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1]), `${k.artikel}: h1 of the target`).toBe(

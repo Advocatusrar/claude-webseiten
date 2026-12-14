@@ -16,7 +16,8 @@
 //   matter fields shown on the page (title, description, FAQ, alt text of the title image); source titles are
 //   citations. German articles with German patterns, English ones with English patterns.
 // Two rules are allowed, the operator's own for the rod length (decisions of 13 December 2026, src/data/rechner.json
-// `laenge_status: "regel"` with `laenge_mm.min`, tools/messdaten-import.py KINDER_MIN_GESAMTLAENGE_CM): a rod at least
+// `laenge_status: "regel"` with `laenge_mm.min`; src/data/set-regeln.json `kinder_min_gesamtlaenge_cm`, which
+// tools/messdaten-import.py reads as KINDER_MIN_GESAMTLAENGE_CM and the set finder names): a rod at least
 // 20 cm long overall suits children from 5 years, and from 16 years at least 7,5 cm. Both are read from rechner.json (one
 // rule per length, from the youngest age of its groups). An age passes only as exactly that: the match lies inside
 // "(Kinder) ab 5 (Jahren)" / "from age 5" / "from 5 years" (and the same with 16; no other age, no range, no "unter",
@@ -699,7 +700,7 @@ describe('patterns for an age group as a rule', () => {
 });
 
 describe('the two rules allowed are the operator rules of the data', () => {
-  it('rechner.json gives every group a rod length by rule: from 5 years at least 200 mm, from 16 years at least 75 mm; the import rates children from 20 cm', () => {
+  it('rechner.json gives every group a rod length by rule: from 5 years at least 200 mm, from 16 years at least 75 mm; the import rates children from 20 cm, read from set-regeln.json', () => {
     expect(BETREIBERREGELN).toEqual([
       { ab_jahren: 5, mindestens_cm: 20 },
       { ab_jahren: 16, mindestens_cm: 7.5 },
@@ -710,8 +711,16 @@ describe('the two rules allowed are the operator rules of the data', () => {
       const regel = BETREIBERREGELN.filter((r) => r.ab_jahren <= g.von).at(-1);
       expect(g.laenge_mm, `group ${g.von}–${g.bis}`).toEqual({ min: regel!.mindestens_cm * 10 });
     }
+    // The limit of the import is the one of set-regeln.json, and the script takes it from there.
+    const regeln = JSON.parse(readFileSync(new URL('../../src/data/set-regeln.json', import.meta.url), 'utf8'));
+    expect(regeln.kinder_min_gesamtlaenge_cm).toBe(BETREIBERREGELN[0]!.mindestens_cm);
     const skript = readFileSync(new URL('../../../tools/messdaten-import.py', import.meta.url), 'utf8');
-    expect(skript).toMatch(new RegExp(`^KINDER_MIN_GESAMTLAENGE_CM = ${BETREIBERREGELN[0]!.mindestens_cm}$`, 'm'));
+    expect(skript).toMatch(/^KINDER_MIN_GESAMTLAENGE_CM = REGELN\["kinder_min_gesamtlaenge_cm"\]$/m);
+    expect(skript).toMatch(
+      /^REGELN = json\.loads\(\s*\(Path\(__file__\)\.resolve\(\)\.parent\.parent \/ "site\/src\/data\/set-regeln\.json"\)/m,
+    );
+    // No second assignment that would override it.
+    expect(skript.match(/^KINDER_MIN_GESAMTLAENGE_CM\s*=/gm)).toHaveLength(1);
   });
 });
 

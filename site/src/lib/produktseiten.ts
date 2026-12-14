@@ -71,3 +71,15 @@ export async function produktseitenAdressen(sprache: Sprache): Promise<Record<st
   const pfad = sprache === 'en' ? pfadeEn.produkt : pfade.produkt;
   return Object.fromEntries(eintraege.map((t) => [t.data.produkt.id, pfad(t.id)]));
 }
+
+/**
+ * Like `produktseitenAdressen`, but only the pages the operator has released (`noindex: false` in the product text of
+ * the language). A page that is still `noindex` is not a place to send a reader to, so the set finder links to the row of
+ * the set in the comparison table until it is released.
+ */
+export async function freigegebeneProduktseitenAdressen(sprache: Sprache): Promise<Record<string, string>> {
+  const { de, en } = await produkttexte();
+  const eintraege = (sprache === 'en' ? en : de).filter((t) => !t.data.noindex);
+  const pfad = sprache === 'en' ? pfadeEn.produkt : pfade.produkt;
+  return Object.fromEntries(eintraege.map((t) => [t.data.produkt.id, pfad(t.id)]));
+}

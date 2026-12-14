@@ -1,0 +1,40 @@
+---
+// The set finder (German): which measured set fits an age group, a hand and a purpose. The English counterpart is
+// src/pages/en/set-finder.astro; the page pair is in src/lib/sprache.ts. Logic: src/lib/setfinder.ts, texts:
+// src/lib/setfinder-texte.ts, component: src/components/Setfinder.astro.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Setfinder from '../components/Setfinder.astro';
+import { SITE } from '../site';
+import { absoluteUrl, pfade } from '../lib/url';
+import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+import { SETFINDER_TEXTE } from '../lib/setfinder-texte';
+
+const t = SETFINDER_TEXTE.de;
+const krumen: Krume[] = [
+  { name: 'Start', pfad: pfade.start },
+  { name: t.krume, pfad: pfade.setFinder },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: t.krume,
+    url: absoluteUrl(pfade.setFinder),
+    inLanguage: SITE.sprache,
+    description: t.beschreibung,
+    publisher: ORGANISATION,
+  },
+  breadcrumbLd(krumen),
+];
+---
+
+<Base title={t.seitentitel} description={t.beschreibung} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <h1>{t.h1}</h1>
+    <p class="lead">{t.einleitung}</p>
+    <Setfinder sprache="de" />
+  </div>
+</Base>

@@ -144,11 +144,16 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
 - **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht für die
-  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Unnützes Wissen (nur deutsch), Kontakt, Impressum,
+  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Set-Finder, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Unnützes Wissen (nur deutsch), Kontakt, Impressum,
   Datenschutz, `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
   Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
+  **Hauptmenü und Fußzeile:** Das Hauptmenü (`SiteHeader.astro`, Liste `namen`) führt Start, Vergleichstest, Set-Finder,
+  Rechner, Blog, Unnützes Wissen (nur deutsch) und Über mich. „Kontakt“ steht seit der Entscheidung des Betreibers vom
+  14.12.2026 nicht mehr im Menü, sondern in der Fußzeile (`SiteFooter.astro`: Rechner, Über mich, Kontakt, Impressum,
+  Datenschutz), in beiden Sprachen. Die Kontaktseite, ihre Adresse, ihr Sprachpaar, die Sitemap und `llms.txt` bleiben
+  unverändert. Ein neuer Menüpunkt kommt in dieselbe Liste und braucht Platz in einer Zeile (siehe die Tests des Kopfes).
   **Artikel und Zielgruppenseiten** stehen nicht in `SEITEN`, ihre Paare leitet `src/lib/artikelpaare.ts`
   aus den Content Collections ab (`weitereSeiten()`): ein englischer Artikel (Collection `blog-en`) nennt
   im Feld `original` den Slug seines deutschen Artikels, daraus entsteht das Paar
@@ -272,7 +277,7 @@ Pflichtfelder: `name`, `kategorie` (`feuerstahl`, `striker`, `set`),
 `herstellerangaben` (Objekt, darf leer sein; Werte nur mit `quelle_url`). `hersteller` ist optional: Der Name
 bleibt, wie die Quelle ihn schreibt, Marke und Modell werden nicht getrennt.
 Optional: `preis_eur` (`wert`, `stand`), `linkshaender` und `kinderfreundlich`
-(`ja`, `nein`, `eingeschraenkt`, `ungeprueft`; Standard `ungeprueft`).
+(`ja`, `nein`, `eingeschraenkt`, `ungeprueft`; Standard `ungeprueft`); bei Sets dazu `harter_feuerstahl` (gleiche Stufen, siehe „Set-Finder“).
 
 Eigene Messungen von Maßen ohne Zündtest stehen im optionalen Block `messungen`, **nie** in `eigenerTest`
 (sonst zählt die Seite das Produkt als getestet). Die Felder je Kategorie, die berechneten Felder und die Verweise
@@ -320,6 +325,45 @@ Feuerkurs“, die Kinderartikel, der Hinweis über dem Rechner), nennen beide L�
 Regel, nennen sie das Höchstalter aus den Daten und sagen, dass die Länge danach eine Annahme ist. Die Mess-Einstufung der Sets
 für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py`
 (`eignung_set()`).
+
+## Set-Finder
+
+`/set-finder/` und `/en/set-finder/` (`src/pages/set-finder.astro`, `src/pages/en/set-finder.astro`; Komponenten
+`Setfinder.astro` und `SetfinderErgebnis.astro`). Drei Dropdowns (Altersgruppe, Hand, Anwendungszweck) zeigen das Set, das
+nach den Regeln des Betreibers (freigegeben am 14.12.2026) am besten passt, bis zu zwei Alternativen, einen Regel-Satz und
+einen Hinweis. Die Rechnung steht in `src/lib/setfinder.ts` (nutzt die Platz-Helfer aus `src/lib/messdaten.ts`), die Texte in
+`src/lib/setfinder-texte.ts` (Deutsch und Englisch), das Skript in `src/lib/setfinder-client.ts`. Alles wird beim Build aus
+den Produktdaten berechnet, nichts von Hand eingetragen; die Seite enthält das Ergebnis aller 16 Kombinationen als
+`<template>`, das Skript blendet nur das gewählte ein. Ohne JavaScript steht statt des Ergebnisses ein Link auf die
+Vergleichstabelle.
+
+- **Regeln des Betreibers im Code:** Plätze immer unter allen gemessenen Sets, danach filtern (Kind: `kinderfreundlich: ja`;
+  Linkshänder: `linkshaender: ja`; Gaskocher: `harter_feuerstahl: ja`); Reihenfolge je Zweck nach dem Durchschnitt der Plätze,
+  alle Werte gleich gewichtet, fehlender Wert = letzter Platz; bei Gleichstand erst „Stab mit eigenem Griff“ (nur Handschuhe
+  und Fluchtrucksack), dann der Gesamtplatz nach Messwerten, dann der Name. „Bushmen Hardy XL, ab Werk“ wird nicht angeboten
+  (`AUSGENOMMEN`), zählt aber für die Plätze. Die Vorteile sind die Werte des gewählten Zwecks auf Platz 1 bis 3, sonst der
+  beste Platz; was die Filter garantieren, steht nur im Regel-Satz.
+- **Härte ist eine Einschätzung, keine Messung:** `harter_feuerstahl: ja` (Einschätzung des Betreibers vom 14.12.2026) tragen
+  nur das Wildo Fire-Flash Pro Large und das Light My Fire Army. Das Importskript schreibt es aus der Liste
+  `HARTE_FEUERSTAEHLE` (wie `HERSTELLERANGABEN` und `eignung_set()`), sonst löschte der nächste Import es; das Schema steht in
+  `src/content.config.ts`. Die Seite sagt „nach meiner Einschätzung“, nie „gemessen“. Dokumentiert auch in
+  `../docs/spec-daten.md`.
+- **Set ohne Schnur oder ohne Striker im Lieferumfang** (Entscheidung des Betreibers vom 14.12.2026): ein Set mit
+  `schnurmessung: keine-schnur` oder `striker_nicht_im_lieferumfang: true` ist nie „Passt am besten“, es steht nur unter den
+  Alternativen, an der Stelle, an die es nach der Reihenfolge gehört (heute das Silent Bushcraft XXXL: aus Platz 1 wird die
+  erste Alternative; weiterhin höchstens zwei Alternativen). Erfüllen alle passenden Sets diese Bedingung (kommt mit den
+  heutigen Daten nicht vor), steht das erste trotzdem als Ergebnis, mit seinem Hinweis.
+- **Gaskocher beim Camping** (Entscheidung des Betreibers vom 14.12.2026): Die Boxen zeigen keine Plätze, sondern die eine
+  Zeile „Harter Feuerstahl (meine Einschätzung)“ / „Hard ferro rod (my assessment)“. Der Regel-Satz nennt zusätzlich die
+  Reihenfolge („Die Reihenfolge folgt dem Gesamtplatz nach Messwerten.“). Der allgemeine Rückfall „bester Platz, wenn kein Wert
+  auf Platz 1 bis 3 liegt“ gilt für die anderen Zwecke weiter. Zu Funken steht auf der Seite nichts; der Betreiber prüft später,
+  welches Set viele Funken macht.
+- **Hinweis unter dem Ergebnis** (für alle Zwecke gleich): „Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine
+  Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.“, danach (nur solange kein Zündtest
+  veröffentlicht ist) der Satz zu den Zündtests und am Ende „Datenstand <Datum>.“ / „Data as of <date>.“. Das Datum kommt aus
+  den Daten (`nachweis()` in `src/lib/messdaten.ts`, wie bei der Nachweisleiste der Startseite), nicht von Hand.
+- **Link je Set:** die Produktseite, wenn sie freigegeben ist (`freigegebeneProduktseitenAdressen()`, `noindex: false`), sonst die
+  Zeile des Sets in der Vergleichstabelle (`vergleichstest/#<Produkt-id>`, die Zeilen der Tabelle tragen diese ids).
 
 ## Produktseiten (Collection `produkttexte`)
 
