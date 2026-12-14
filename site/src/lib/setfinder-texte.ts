@@ -28,8 +28,8 @@ interface Texte {
   ergebnis: { passt: string; alternativen: string; weniger: string; keines: string; zurTabelle: string };
   /** Without JavaScript: no result, a link to the table. */
   ohneSkript: { text: string; link: string };
-  /** The note under the result: the basis of the finder, said once. */
-  hinweis: { titel: string; text: string };
+  /** The note under the result: the basis of the finder, said once; the second sentence only while no ignition test is published. */
+  hinweis: { titel: string; text: string; ohneZuendtests: string };
   ohneSchnur: string;
   /** Advantage: "place 1 of 13 at ..." pieces. */
   vorteil: {
@@ -79,7 +79,8 @@ const DE: Texte = {
   },
   hinweis: {
     titel: 'Hinweis',
-    text: 'Grundlage sind meine Messungen und meine Regeln. Das Ergebnis ist aus Messwerten berechnet und keine Bewertung der Qualität. Zündtests habe ich noch nicht veröffentlicht.',
+    text: 'Grundlage sind meine Messungen und meine Regeln. Das Ergebnis ist aus Messwerten berechnet und keine Bewertung der Qualität.',
+    ohneZuendtests: 'Zündtests habe ich noch nicht veröffentlicht.',
   },
   ohneSchnur: 'Ohne Schnur, Striker nicht im Lieferumfang.',
   vorteil: {
@@ -144,7 +145,8 @@ const EN: Texte = {
   },
   hinweis: {
     titel: 'Note',
-    text: 'It is based on my measurements and my rules. The result is calculated from measurements and is not a rating of quality. I have not published ignition tests yet.',
+    text: 'It is based on my measurements and my rules. The result is calculated from measurements and is not a rating of quality.',
+    ohneZuendtests: 'I have not published ignition tests yet.',
   },
   ohneSchnur: 'No cord, striker not included.',
   vorteil: {

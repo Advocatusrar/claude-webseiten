@@ -1,0 +1,4 @@
+{
+  "_hinweis": "Rules of the operator for the sets, read by tools/messdaten-import.py (what it writes into the product files) and by the site (what the set finder says and checks). One source, so that the page cannot say something other than what was filtered. Changing a list here needs a new import.",
+  "harte_feuerstaehle": ["Wildo Fire-Flash Pro Large", "Light My Fire Army"]
+}

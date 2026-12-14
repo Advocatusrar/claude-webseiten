@@ -57,6 +57,12 @@ except ImportError:  # pragma: no cover
         "or run the script with the interpreter that has openpyxl (for example the one of a virtual environment)."
     )
 
+# The operator's rules for the sets that the site reads too (what the set finder says and checks): one file, so that
+# the page cannot say something other than what was written here.
+REGELN = json.loads(
+    (Path(__file__).resolve().parent.parent / "site/src/data/set-regeln.json").read_text(encoding="utf-8")
+)
+
 TESTER = "Funken & Stahl"
 
 # Dates of the data per group, from the sheet "Legende" ("Datenstand"), as shown in the file (dd.mm.yyyy) and as ISO.
@@ -293,8 +299,10 @@ def eignung_set(stab, striker):
 # completely and would otherwise delete the field. Every other set keeps the default "ungeprueft" (the operator did not
 # rate any set "nein"). The set finder (site/src/lib/setfinder.ts) offers the purpose "Für den Gaskocher beim Camping"
 # only these sets and says on the page that the hardness is the operator's assessment. Names of sets, as in the sheet
-# "Übersicht"; a name that is not in the file is reported after the import (the file may be a partial one).
-HARTE_FEUERSTAEHLE = ("Wildo Fire-Flash Pro Large", "Light My Fire Army")
+# "Übersicht". The list is in src/data/set-regeln.json (the site reads it too: the build stops if the sets rated hard in the
+# product files are not exactly these). A name that is not in the file is reported after the import (the file may be a
+# partial one).
+HARTE_FEUERSTAEHLE = tuple(REGELN["harte_feuerstaehle"])
 
 
 # Sheet and column names of personal data. The stems "person", "handkraft" and "handbreite" count anywhere in the

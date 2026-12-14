@@ -6,9 +6,12 @@
 // the visitor comes back with "back", the browser restores the dropdown values after the script has run (form
 // restoration) or restores the whole page from its cache (bfcache), and the result must follow the dropdowns.
 
+/** The dropdowns in the order of the key (the same as `schluessel()` in src/lib/setfinder.ts), found by `data-feld`. */
+const FELDER = ['alter', 'hand', 'zweck'] as const;
+
 /** Key of the combination of the three dropdowns, as `data-kombi` of the templates: "ab16|rechts|anfaenger". */
 export function kombination(wurzel: ParentNode): string {
-  return [...wurzel.querySelectorAll<HTMLSelectElement>('select[data-feld]')].map((s) => s.value).join('|');
+  return FELDER.map((f) => wurzel.querySelector<HTMLSelectElement>(`select[data-feld="${f}"]`)?.value ?? '').join('|');
 }
 
 /**

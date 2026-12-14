@@ -13,7 +13,7 @@
 // - Filters: children (5 to 15 years) only sets rated `kinderfreundlich: ja` (rod at least 20 cm overall); left-handers
 //   only `linkshaender: ja` (striker with at least two sharp edges); the purpose "gas stove while camping" only sets
 //   rated `harter_feuerstahl: ja`. The hardness is the operator's ASSESSMENT of 14 December 2026, no measurement
-//   (content.config.ts, tools/messdaten-import.py: HARTE_FEUERSTAEHLE).
+//   (content.config.ts; the list of the sets is in src/data/set-regeln.json, written by tools/messdaten-import.py).
 // - Order per purpose: the mean of the places of the values named for it, all equally weighted, larger is better.
 //   Tie-break, in this order: (a) for gloves and bug-out bag only, a rod with a handle of its own (design
 //   `separater-griff` or `buchenholzgriff`) wins; (b) the better overall rank by measurements; (c) the name,
@@ -24,6 +24,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { messdaten, mittlerePlatz, PLATZ_WERT, platzeFuerWert, type PlatzMesswert, type SetZeile } from './messdaten';
 import type { Sprache } from './sprache';
+import regeln from '../data/set-regeln.json';
 
 /** The three choices of the page. The first value of each list is the start value (spec: "ab 16 Jahren", "Rechtshänder", "Für Anfänger"). */
 export const ALTERSGRUPPEN = ['ab16', 'kind'] as const;
@@ -90,6 +91,27 @@ const EIGENER_GRIFF: ReadonlySet<string> = new Set(['separater-griff', 'buchenho
  * Both are measured sets, so both count for the places.
  */
 export const AUSGENOMMEN: readonly string[] = ['set-bushmen-hardy-xl-ab-werk'];
+
+/**
+ * Stops the build if the product files do not match the rules in src/data/set-regeln.json. The import writes
+ * `harter_feuerstahl: ja` only for the sets of that list and only prints a note if a name is not in its Excel file; a
+ * renamed set would silently leave the purpose "camping gas stove" with fewer results (or none). So here exactly the
+ * listed sets must be rated hard, and they must exist.
+ */
+export function pruefeRegeldaten(produkte: readonly CollectionEntry<'produkte'>[]): void {
+  const sets = produkte.filter((p) => p.data.kategorie === 'set');
+  const hart = sets.filter((p) => p.data.harter_feuerstahl === 'ja').map((p) => p.data.name);
+  const soll = [...regeln.harte_feuerstaehle];
+  const fehlt = soll.filter((n) => !hart.includes(n));
+  const zuviel = hart.filter((n) => !soll.includes(n));
+  if (fehlt.length > 0 || zuviel.length > 0)
+    throw new Error(
+      `Set finder: the sets rated hard (harter_feuerstahl: ja) are not those of src/data/set-regeln.json` +
+        (fehlt.length > 0 ? `; missing in the product files: ${fehlt.join(', ')}` : '') +
+        (zuviel.length > 0 ? `; not in the list: ${zuviel.join(', ')}` : '') +
+        `. Run tools/messdaten-import.py again or fix the list.`,
+    );
+}
 
 /** An advantage of a set: a value with its place among all measured sets. */
 export interface Vorteil {

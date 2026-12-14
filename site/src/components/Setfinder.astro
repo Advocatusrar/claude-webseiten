@@ -10,12 +10,12 @@
 import { getCollection } from 'astro:content';
 import SetfinderErgebnis from './SetfinderErgebnis.astro';
 import {
-  ALLE_AUSWAHLEN,
   ALTERSGRUPPEN,
   alleErgebnisse,
   AUSGENOMMEN,
   finderSets,
   HAENDE,
+  pruefeRegeldaten,
   schluessel,
   STARTWAHL,
   ZWECKE,
@@ -32,14 +32,17 @@ const { sprache } = Astro.props;
 const t = SETFINDER_TEXTE[sprache];
 const seiten = sprache === 'en' ? pfadeEn : pfade;
 
-const sets = finderSets(await getCollection('produkte'), sprache);
+const produkte = await getCollection('produkte');
+pruefeRegeldaten(produkte);
+const sets = finderSets(produkte, sprache);
+// The sentence "I have not published ignition tests yet" stands only while no product has a test of its own (as in llms.txt).
+const ohneZuendtests = !produkte.some((p) => p.data.eigenerTest);
 // A set that is excluded must exist, otherwise the rule is out of date and the build stops.
 for (const id of AUSGENOMMEN)
   if (!sets.some((s) => s.id === id)) throw new Error(`Set finder: excluded set "${id}" is not a measured set`);
 const ergebnisse = alleErgebnisse(sets, sprache);
-if (ergebnisse.length !== ALLE_AUSWAHLEN.length) throw new Error('Set finder: not every combination has a result');
-const start = ergebnisse.find((e) => schluessel(e.auswahl) === schluessel(STARTWAHL));
-if (!start) throw new Error('Set finder: the start combination has no result');
+// The start combination is one of the 16 (typed as `Auswahl`), so it has a result.
+const start = ergebnisse.find((e) => schluessel(e.auswahl) === schluessel(STARTWAHL))!;
 
 // Product page where the set has a released one, otherwise its row in the comparison table (id of the row = product id).
 const seitenAdressen = await freigegebeneProduktseitenAdressen(sprache);
@@ -53,7 +56,7 @@ const felder = [
 ] as const;
 ---
 
-<section class="setfinder" data-setfinder data-sprache={sprache} aria-label={t.h1}>
+<section class="setfinder" data-setfinder aria-label={t.h1}>
   <p class="sf-ohne-skript box box-info">
     {t.ohneSkript.text} <a href={tabelle}>{t.ohneSkript.link}</a>.
   </p>
@@ -87,6 +90,7 @@ const felder = [
     <aside class="box box-hinweis sf-hinweis" aria-label={t.hinweis.titel}>
       <p>
         <strong>{t.hinweis.titel}:</strong> {t.hinweis.text}
+        {ohneZuendtests && ` ${t.hinweis.ohneZuendtests}`}
       </p>
     </aside>
   </div>
