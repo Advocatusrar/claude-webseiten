@@ -418,7 +418,7 @@ veröffentlicht ist; die Übersetzung bekommt genau diesen Slug.
 Produktseite eines Sets im Vergleichstest (`site/src/layouts/Produktseite.astro`, Texte in `site/src/content/produkttexte/`
 und `produkttexte-en/`). Die Adresse folgt der Kennung des Produkttextes: deutsch `/vergleichstest/<kennung>/`, englisch
 `/en/comparison/<kennung-en>/`. Die englische Kennung darf abweichen; der englische Text nennt den deutschen im Feld `original`.
-Die Seiten sind `noindex`, bis der Betreiber sie freigibt.
+Die Seiten sind `noindex`, bis der Betreiber sie freigibt (`noindex: false` in beiden Produkttexten); das Beast 8 ist seit 2026-12-13 freigegeben.
 
 | Kennung deutsch                    | Kennung englisch              | Hinweis                                |
 | ---------------------------------- | ----------------------------- | -------------------------------------- |

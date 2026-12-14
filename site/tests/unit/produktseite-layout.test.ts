@@ -9,9 +9,15 @@
 //   note on the width "(W)" anywhere; my own measurement of the diameter stays, without a note; the product texts no
 //   longer carry the field `durchmesser_hinweis` (operator decision of 13 December 2026), and the schema drops it;
 // - the ranks table: a row per measurement, then as the last row (a row header) "Gesamtplatz nach Messwerten" /
-//   "Overall rank by measurements" with the mean of the places ("Ø 3,8" / "avg. 3.8", one decimal) and its rank as mittlerePlatz() computes them from the product files, also when the measurements
-//   change; no asterisk and no line on shared places, although the set shares places; the note on the method the only
-//   paragraph of the section;
+//   "Overall rank by measurements" with the mean of the places ("Ø 3,8" / "avg. 3.8", one decimal) and its rank as
+//   mittlerePlatz() computes them from the product files, also when the measurements change; no asterisk and no line on
+//   shared places, although the set shares places; the note on the method the only paragraph of the section;
+// - release for search engines (`noindex`, the operator released both texts on 13 December 2026): a text with
+//   `noindex: true`, and one without the line (the schema's default is true), gives a page with
+//   <meta name="robots" content="noindex"> (what keeps it out of the sitemap: the filter in astro.config.mjs and
+//   scripts/check-site.mjs (e) go by it), without canonical, og:url, hreflang or language switcher, and its counterpart
+//   has neither hreflang nor switcher; llms.txt lists under "## Produktseiten" only released German texts, each with
+//   the link to its English version only when that one is released too, and has no such section without one;
 // - strengths and weaknesses (fields `vorteile`, `nachteile`, each optional, empty by default): a card per list that
 //   has points, headed "Stärken" / "Schwächen", a point per item with an icon hidden from assistive technology; no
 //   block at all without points; a link written as [text](address) becomes a link with that text and address, and
@@ -19,13 +25,18 @@
 //   (the body) stands under "Ausführlich" in a details element that is closed, with or without points; the schema
 //   refuses an empty point.
 // The delivered page (real texts, layout, keyboard, axe): tests/e2e/produktseite.spec.ts.
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ProduktseiteEn from '../../src/pages/en/comparison/forest-fundamentals-beast-8.astro';
 import ProduktseiteDe from '../../src/pages/vergleichstest/forest-fundamentals-beast-8-zoll.astro';
 import { collections } from '../../src/content.config';
 import { messdaten, mittlerePlatz, plaetzeJeMesswert } from '../../src/lib/messdaten';
-import { url } from '../../src/lib/url';
+import { absoluteUrl, url } from '../../src/lib/url';
+import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { produkttexteAusQuellen } from '../e2e/produktquellen';
 import { entitaeten } from '../e2e/ich-form';
 import { produkteAusDateien, produkttexteAusDateien, type Produkttextsammlung } from './produktquellen';
@@ -190,7 +201,20 @@ async function seite(sprache: Sprache) {
     absaetze: [...plaetze.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, p]) => text(p)),
     text: text(plaetze),
   };
+  // what search engines go by: robots, canonical, og:url, hreflang alternates, the links of the language switcher
+  const attr = (tag: string, name: string) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+  const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([l]) => l);
+  const index = {
+    robots: [...html.matchAll(/<meta\b[^>]*\bname="robots"[^>]*>/g)].map(([m]) => attr(m, 'content')),
+    canonical: links.filter((l) => attr(l, 'rel') === 'canonical').map((l) => attr(l, 'href')),
+    ogUrl: [...html.matchAll(/<meta\b[^>]*\bproperty="og:url"[^>]*>/g)].map(([m]) => attr(m, 'content')),
+    hreflang: links
+      .filter((l) => attr(l, 'rel') === 'alternate' && attr(l, 'hreflang'))
+      .map((l) => [attr(l, 'hreflang'), attr(l, 'href')]),
+    umschalter: [...html.matchAll(/<a\b[^>]*\bhreflang="[^"]*"[^>]*>/g)].map(([a]) => attr(a, 'href')),
+  };
   return {
+    index,
     rang,
     block: text(block),
     karten,
@@ -337,6 +361,127 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     expect(nachher, 'another mean (control)').not.toEqual(vorher);
     const { rang } = await seite(sprache);
     expect(rang.zeilen.at(-1)).toEqual(nachher);
+  });
+});
+
+describe('release for search engines (noindex)', () => {
+  const PFAD = { de: SEITE.de.pfad, en: SEITE.en.pfad };
+  const absolut = (sprache: Sprache) => new URL(url(PFAD[sprache]), SITE_URL).href;
+  const schema = (name: Produkttextsammlung) =>
+    collections[name].schema as unknown as {
+      safeParse: (w: unknown) => { success: boolean; data?: { noindex: boolean } };
+    };
+  /** noindex of a text without the line, as the schema gives it. */
+  function standardwert(sprache: Sprache): boolean {
+    const quelle = produkttexteAusQuellen(sprache).find((t) => t.id === SEITE[sprache].text)!;
+    const ohne = { ...quelle.daten };
+    delete ohne.noindex;
+    const geprueft = schema(SEITE[sprache].sammlung).safeParse(ohne);
+    expect(geprueft.success, `${sprache}: the text without the line (control)`).toBe(true);
+    return geprueft.data!.noindex;
+  }
+  /** The texts with noindex set per language ('standard': as the schema gives it without the line). */
+  function freigabe(noindex: Record<Sprache, boolean | 'standard'>) {
+    for (const sprache of ['de', 'en'] as const) {
+      const s = SEITE[sprache];
+      const texte = produkttexteAusDateien(s.sammlung as Produkttextsammlung);
+      const t = texte.find((x) => x.id === s.text)! as unknown as { data: { noindex: boolean } };
+      t.data.noindex = noindex[sprache] === 'standard' ? standardwert(sprache) : noindex[sprache];
+      stand.texte[s.sammlung] = texte;
+    }
+  }
+  const llms = async () => (await (await llmsTxt({} as Parameters<typeof llmsTxt>[0])).text()).split('\n');
+  const ZEILE_DE = `- [Forest Fundamentals Beast 8](${absoluteUrl(PFAD.de)}): `;
+  const ENGLISCH = ` [English version](${absoluteUrl(PFAD.en)})`;
+  /** The section of the product pages in llms.txt: its lines up to the next heading, or null. */
+  const abschnitt = (zeilen: string[]) => {
+    const start = zeilen.indexOf('## Produktseiten');
+    if (start < 0) return null;
+    const ende = zeilen.findIndex((z, i) => i > start && z.startsWith('## '));
+    return zeilen.slice(start + 1, ende < 0 ? undefined : ende).filter(Boolean);
+  };
+  /** Not indexable: robots noindex, nothing that names the page as the one to index or as part of a pair. */
+  const NICHT = { robots: ['noindex'], canonical: [], ogUrl: [], hreflang: [], umschalter: [] };
+  /** Indexable, but without a counterpart to name: canonical and og:url to itself, no hreflang, no switcher. */
+  const allein = (sprache: Sprache) => ({
+    robots: [],
+    canonical: [absolut(sprache)],
+    ogUrl: [absolut(sprache)],
+    hreflang: [],
+    umschalter: [],
+  });
+
+  it('the real texts are released, written in both files; llms.txt lists the German page with its English version', async () => {
+    expect(produkttexteAusQuellen('de').map((t) => t.daten.noindex)).toEqual([false]);
+    expect(produkttexteAusQuellen('en').map((t) => t.daten.noindex)).toEqual([false]);
+    const zeilen = abschnitt(await llms());
+    const beschreibung = String(produkttexteAusQuellen('de')[0]!.daten.description);
+    expect(zeilen).toEqual([
+      `${ZEILE_DE}${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: 2026-12-13.${ENGLISCH}`,
+    ]);
+    const { index } = await seite('de');
+    expect(index).toEqual({
+      robots: [],
+      canonical: [absolut('de')],
+      ogUrl: [absolut('de')],
+      hreflang: [
+        ['de', absolut('de')],
+        ['en', absolut('en')],
+        ['x-default', absolut('de')],
+      ],
+      umschalter: [url(PFAD.de), url(PFAD.en)],
+    });
+  });
+
+  it('the schema: a text without the line is noindex, and so says the helper of the browser tests', () => {
+    expect([standardwert('de'), standardwert('en')]).toEqual([true, true]);
+    const ordner = mkdtempSync(join(tmpdir(), 'produkttexte-'));
+    try {
+      const quelle = readFileSync(produkttexteAusQuellen('de')[0]!.url, 'utf8');
+      expect(quelle, 'the line in the file (control)').toMatch(/^noindex: false$/m);
+      writeFileSync(join(ordner, 'ohne.md'), quelle.replace(/^noindex: false\n/m, ''));
+      writeFileSync(join(ordner, 'mit.md'), quelle);
+      expect(
+        produkttexteAusQuellen('de', pathToFileURL(`${ordner}/`)).map((t) => [t.id, t.daten.noindex, t.noindex]),
+      ).toEqual([
+        ['mit', false, false],
+        ['ohne', undefined, true],
+      ]);
+    } finally {
+      rmSync(ordner, { recursive: true, force: true });
+    }
+  });
+
+  it.each([
+    ['noindex: true in both', { de: true, en: true }],
+    ['no line in both (the schema default)', { de: 'standard', en: 'standard' }],
+  ] as const)(
+    '%s: both pages noindex, no hreflang, no switcher; no product section in llms.txt',
+    async (_, noindex) => {
+      freigabe(noindex);
+      expect((await seite('de')).index).toEqual(NICHT);
+      expect((await seite('en')).index).toEqual(NICHT);
+      const zeilen = await llms();
+      expect(zeilen.length, 'llms.txt (control)').toBeGreaterThan(20);
+      expect(abschnitt(zeilen)).toBeNull();
+      expect(zeilen.filter((z) => z.includes('forest-fundamentals-beast-8'))).toEqual([]);
+    },
+  );
+
+  it('the German text noindex, the English one released: the English page alone, nothing in llms.txt', async () => {
+    freigabe({ de: true, en: false });
+    expect((await seite('de')).index).toEqual(NICHT);
+    expect((await seite('en')).index).toEqual(allein('en'));
+    expect(abschnitt(await llms())).toBeNull();
+  });
+
+  it('the German text released, the English one noindex: the German page alone, listed without the English version', async () => {
+    freigabe({ de: false, en: 'standard' });
+    expect((await seite('de')).index).toEqual(allein('de'));
+    expect((await seite('en')).index).toEqual(NICHT);
+    const zeilen = abschnitt(await llms());
+    expect(zeilen).toHaveLength(1);
+    expect(zeilen![0]).toMatch(new RegExp(`^${esc(ZEILE_DE)}.*Stand: 2026-12-13\\.$`));
   });
 });
 

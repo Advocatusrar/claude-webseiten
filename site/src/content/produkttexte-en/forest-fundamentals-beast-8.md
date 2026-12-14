@@ -2,8 +2,8 @@
 # TEXT VOM BETREIBER (freigegeben am 2026-12-13): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 # Englische Übersetzung von src/content/produkttexte/forest-fundamentals-beast-8-zoll.md (Text des Betreibers, Ich-Form
 # bleibt). Die Übersetzung wurde am 2026-12-13 von einem zweiten Agenten gegen das deutsche Original geprüft. Zahlen, Quellen, Daten und
-# Kennungen sind unverändert. Die Seite bleibt noindex, bis der Betreiber beide Fassungen freigibt (in beiden Dateien
-# noindex: false setzen).
+# Kennungen sind unverändert. Die Seite ist vom Betreiber am 2026-12-13
+# freigegeben (noindex: false, in beiden Dateien, deutsch und englisch).
 original: "forest-fundamentals-beast-8-zoll"
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
@@ -11,7 +11,7 @@ h1: "Forest Fundamentals Beast 8: the beast among fire starters"
 title: "Beast 8: the beast among fire starters"
 description: "Forest Fundamentals Beast 8: the all-rounder among fire-starter sets. Very well suited to beginners as well as to children."
 stand: 2026-12-13
-noindex: true
+noindex: false
 # vorteile und nachteile: Übersetzung der Kurzfassung im deutschen Original, am 2026-12-13 von einem zweiten Agenten
 # gegen das Original geprüft.
 vorteile:

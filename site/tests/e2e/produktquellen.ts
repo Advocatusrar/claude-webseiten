@@ -8,8 +8,8 @@
 // Rules, as the collections and the pages apply them:
 // - a product text is every .md file whose name does not start with "_" (**/[^_]*.md); its id is `slug` from the front
 //   matter or the path without .md, in lower case; it is the last segment of the address;
-// - there are no drafts: every product text has its page, online; the page is noindex when the front matter says
-//   `noindex: true` (the schema's default is false; every text says true until the operator releases the page), and
+// - there are no drafts: every product text has its page, online; the page is noindex unless the front matter says
+//   `noindex: false` (the schema's default is true; the operator releases a page by writing false in both files), and
 //   such a page stays out of the sitemap and has neither switcher nor hreflang, nor has its counterpart;
 // - an English text names its German text in `original`; the pair is vergleichstest/<id>/ <-> en/comparison/<id-en>/.
 // Pure functions only: vitest may import this file as well.
@@ -35,7 +35,7 @@ export interface Produkttextquelle {
   pfad: string;
   /** Front matter as the collection reads it (empty if the parser fails). */
   daten: Record<string, unknown>;
-  /** True if the front matter says `noindex: true`. */
+  /** True unless the front matter says `noindex: false` (the schema's default is noindex). */
   noindex: boolean;
 }
 
@@ -63,7 +63,7 @@ export function produkttexteAusQuellen(
       const daten = frontmatterVon(readFileSync(url, 'utf8')) ?? {};
       const slug = typeof daten.slug === 'string' && daten.slug.trim() !== '' ? daten.slug : undefined;
       const id = slug ?? datei.replace(/\.md$/, '').toLowerCase();
-      return { id, datei, url, sprache, pfad: produktseitenPfad(id, sprache), daten, noindex: daten.noindex === true };
+      return { id, datei, url, sprache, pfad: produktseitenPfad(id, sprache), daten, noindex: daten.noindex !== false };
     });
 }
 

@@ -335,7 +335,9 @@ unter „Herstellerangaben“ (`hersteller.angaben`, mit Quelle und Abrufdatum),
 **Freigabe:** Solange `noindex: true` im Frontmatter steht (Standardwert, wenn die Zeile fehlt), ist die Seite
 nicht indexierbar, steht nicht in der Sitemap und hat weder `hreflang` noch Sprachumschalter. Freigeben heißt
 `noindex: false` in **beiden** Dateien (Deutsch und Englisch) und den Test dazu anpassen, erst nach
-ausdrücklicher Freigabe des Betreibers.
+ausdrücklicher Freigabe des Betreibers. Freigegebene Seiten (Beast 8, 2026-12-13) haben dann Canonical,
+`hreflang` und Umschalter (über `Base.astro`), stehen in der Sitemap und in `llms.txt` (Abschnitt
+„Produktseiten“, aus den Produkttexten ohne `noindex`).
 
 ## Werbung und Affiliate-Links
 

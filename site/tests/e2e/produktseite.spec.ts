@@ -1,8 +1,11 @@
 // The product page of the set Forest Fundamentals Beast 8 (pilot, commit eaa30a6 and the fix round after it), German
 // /vergleichstest/forest-fundamentals-beast-8-zoll/ and English /en/comparison/forest-fundamentals-beast-8/, as delivered:
-// - head: <title> is the title of the product text with the site name, the H1 (one) is its h1, meta robots noindex while
-//   the text says so; the JSON-LD holds a WebPage and a BreadcrumbList (start, comparison, the page) and nothing else,
-//   no Product, Review or article anywhere in it; the page is not in the sitemap;
+// - head: <title> is the title of the product text with the site name, the H1 (one) is its h1; released by the operator
+//   (`noindex: false` in both texts, 13 December 2026), so indexable: no meta robots, canonical and og:url to the page
+//   itself, hreflang de, en and x-default (the German page) for the pair, the language switcher in the header with
+//   both pages, the current one marked, and both pages in the sitemap (a text with noindex: tests/unit/
+//   produktseite-layout.test.ts); the JSON-LD holds a WebPage and a BreadcrumbList (start, comparison, the page) and
+//   nothing else, no Product, Review or article anywhere in it;
 // - the label "Mit eigenen Messungen" / "With my own measurements" and never the label of test results; the main
 //   content says nothing about ignition tests (Zündtest, ignition);
 // - the operator's assessment in a box of its own, named by it ("Meine Gesamteinschätzung: Platz 3 von 13 gemessenen
@@ -49,10 +52,11 @@
 // - the comparison page links the name of the set in its measurement table (German "Forest Fundamentals Beast 8 Zoll",
 //   English its name_en "Forest Fundamentals Beast 8 (8 inch)") to the product page in its language, and no other row
 //   (no other set has a product page), and the link leads there.
-// The product pages are not in the sitemap, so seiten.spec.ts does not reach them; the pairs, switcher, hreflang and
-// links between the languages: sprachen.spec.ts; the og:image: bilder.spec.ts; the computed numbers:
-// tests/unit/messdaten-plaetze.test.ts; strengths and weaknesses without points or with one list only, links in points:
-// tests/unit/produktseite-layout.test.ts. Content and phone in mobil-hell, desktop in desktop-dunkel: each check once.
+// Released, the product pages are in the sitemap, so the specs that go through it (seiten.spec.ts and the crawl) reach
+// them as well; the pairs, switcher, hreflang and links between the languages for all pages: sprachen.spec.ts; the
+// og:image: bilder.spec.ts; the computed numbers: tests/unit/messdaten-plaetze.test.ts; strengths and weaknesses
+// without points or with one list only, links in points: tests/unit/produktseite-layout.test.ts. Content and phone in
+// mobil-hell, desktop in desktop-dunkel: each check once.
 // The values are those of the product files as committed on 13 December 2026; a new import with other values has to
 // update them (as in messdaten.test.ts).
 import { readFileSync } from 'node:fs';
@@ -60,7 +64,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { artikelPfad, veroeffentlichte } from './artikelquellen';
 import { ohneBasisPfad, seitenAusSitemap, SEITENNAMEN, type Sprache } from './hilfen';
-import { produkttexteAusQuellen, type Produkttextquelle } from './produktquellen';
+import { produktPaareAusQuellen, produkttexteAusQuellen, type Produkttextquelle } from './produktquellen';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 
 const QUELLE = 'https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2';
@@ -277,10 +281,52 @@ for (const sprache of SPRACHEN) {
         expect(await ueberlauf(page), 'horizontal scrolling at 390 px').toBeLessThanOrEqual(0);
       });
 
-      await test.step('head: title, noindex, JSON-LD only WebPage and BreadcrumbList; not in the sitemap', async () => {
+      await test.step('head: title, indexable (canonical, og:url, hreflang, switcher, sitemap), JSON-LD only WebPage and BreadcrumbList', async () => {
         await expect(page).toHaveTitle(`${daten.title} | ${SEITENNAMEN[sprache]}`);
-        expect(text.noindex, 'the product text says noindex').toBe(true);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /\bnoindex\b/);
+        expect(text.noindex, 'the product text says noindex').toBe(false);
+        const paar = produktPaareAusQuellen().find((p) => p[sprache] === text.pfad);
+        expect(paar, 'the pair of the page (control)').toBeDefined();
+        const kopf = await page.evaluate(() => {
+          const ziel = (e: Element, a: string) => new URL(e.getAttribute(a) ?? '', location.href).href;
+          return {
+            robots: [...document.querySelectorAll('meta[name="robots"]')].map((m) => m.getAttribute('content')),
+            canonical: [...document.querySelectorAll('link[rel="canonical"]')].map((l) => ziel(l, 'href')),
+            ogUrl: [...document.querySelectorAll('meta[property="og:url"]')].map((m) => ziel(m, 'content')),
+            hreflang: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [
+              l.getAttribute('hreflang'),
+              ziel(l, 'href'),
+            ]),
+            umschalter: [...document.querySelectorAll('header a[hreflang]')].map((a) => [
+              a.getAttribute('hreflang'),
+              ziel(a, 'href'),
+              a.getAttribute('aria-current'),
+            ]),
+          };
+        });
+        const pfad = (u: string) => ohneBasisPfad(u, baseURL!);
+        expect(
+          {
+            robots: kopf.robots,
+            canonical: kopf.canonical.map(pfad),
+            ogUrl: kopf.ogUrl.map(pfad),
+            hreflang: kopf.hreflang.map(([h, u]) => [h, pfad(u!)]),
+            umschalter: kopf.umschalter.map(([h, u, aktuell]) => [h, pfad(u!), aktuell]),
+          },
+          'indexable, with its pair',
+        ).toEqual({
+          robots: [],
+          canonical: [text.pfad],
+          ogUrl: [text.pfad],
+          hreflang: [
+            ['de', paar!.de],
+            ['en', paar!.en],
+            ['x-default', paar!.de],
+          ],
+          umschalter: [
+            ['de', paar!.de, sprache === 'de' ? 'page' : null],
+            ['en', paar!.en, sprache === 'en' ? 'page' : null],
+          ],
+        });
         const knoten = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap(
           (j) => [JSON.parse(j)].flat() as Record<string, unknown>[],
         );
@@ -300,7 +346,9 @@ for (const sprache of SPRACHEN) {
         ]);
         const sitemap = (await seitenAusSitemap(request)).map((p) => ohneBasisPfad(p, baseURL!));
         expect(sitemap.length, 'pages in the sitemap').toBeGreaterThan(10);
-        expect(sitemap.filter((p) => p.includes('forest-fundamentals-beast-8'))).toEqual([]);
+        expect(sitemap.filter((p) => p.includes('forest-fundamentals-beast-8')).sort(), 'in the sitemap').toEqual(
+          [paar!.de, paar!.en].sort(),
+        );
       });
 
       await test.step('label of measurements, no test results, no word of ignition tests', async () => {

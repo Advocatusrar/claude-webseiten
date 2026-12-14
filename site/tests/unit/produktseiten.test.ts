@@ -11,8 +11,8 @@
 //   of product pages to those of articles and target groups, so Base.astro and the Markdown links know them.
 // - The real product texts: the English one keeps the numbers, dates, sources and ids of its German original (set,
 //   noindex, assessment, test sample, alternatives, further reading, source address and retrieval date, as many
-//   manufacturer claims); both are noindex until the operator releases them (explicit `noindex: true`, the same in both
-//   files); the English strengths and weaknesses have as many points as the German ones, each with the same numbers
+//   manufacturer claims); both released by the operator on 13 December 2026, written in both files (`noindex: false`;
+//   the schema's default is noindex, tests/unit/produktseite-layout.test.ts); the English strengths and weaknesses have as many points as the German ones, each with the same numbers
 //   (decimal comma or point) and as many links; each is about a set with measurements, its alternatives are other
 //   measured sets, its assessment compares as many sets as are measured and its place is one of them.
 // The delivered pages: tests/e2e/produktseite.spec.ts; the language rules for the pairs: tests/e2e/sprachen.spec.ts.
@@ -189,14 +189,14 @@ describe('the real product texts', () => {
     }
   });
 
-  it('both noindex until the operator releases them, written in the file; about a measured set; alternatives measured; the assessment compares all measured sets', () => {
+  it('both released, written in the file; about a measured set; alternatives measured; the assessment compares all measured sets', () => {
     const roh = [...produkttexteAusQuellen('de'), ...produkttexteAusQuellen('en')];
-    expect(roh.map((t) => [t.pfad, t.daten.noindex])).toEqual([
-      ['vergleichstest/forest-fundamentals-beast-8-zoll/', true],
-      ['en/comparison/forest-fundamentals-beast-8/', true],
+    expect(roh.map((t) => [t.pfad, t.daten.noindex, t.noindex])).toEqual([
+      ['vergleichstest/forest-fundamentals-beast-8-zoll/', false, false],
+      ['en/comparison/forest-fundamentals-beast-8/', false, false],
     ]);
     for (const t of [...de, ...en]) {
-      expect(t.data.noindex, `${t.id}: noindex`).toBe(true);
+      expect(t.data.noindex, `${t.id}: noindex`).toBe(false);
       expect(
         sets.map((s) => s.id),
         `${t.id}: set`,

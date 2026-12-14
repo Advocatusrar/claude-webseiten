@@ -3,15 +3,15 @@
 # Das Produkt, die Maße und die Plätze kommen aus den Produktdateien (src/content/produkte), nie von Hand. Die Gesamteinschätzung
 # (einschaetzung) ist das eigene Urteil des Betreibers, keine Rechnung. Die Herstellerangaben unten (hersteller) sind
 # Aussagen des Herstellers mit Quelle und Abrufdatum (als Karten angezeigt); Länge und Durchmesser des Herstellers stehen
-# nur im Stab (herstellerangaben, Importskript tools/messdaten-import.py) und erscheinen nicht auf dieser Seite. Die Seite bleibt noindex, bis der Betreiber sie freigibt:
-# dann in BEIDEN Dateien (deutsch und englisch) noindex: false setzen.
+# nur im Stab (herstellerangaben, Importskript tools/messdaten-import.py) und erscheinen nicht auf dieser Seite. Die Seite ist vom Betreiber am 2026-12-13
+# freigegeben (noindex: false, in beiden Dateien, deutsch und englisch).
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
 h1: "Forest Fundamentals Beast 8: das Beast unter den Feuerstartern"
 title: "Beast 8: das Beast unter den Feuerstartern"
 description: "Forest Fundamentals Beast 8: der Alleskönner unter den Feuerstarter-Sets. Für Anfänger wie für Kinder sehr gut geeignet."
 stand: 2026-12-13
-noindex: true
+noindex: false
 # vorteile und nachteile: Kurzfassung des Textes darunter, vom Betreiber am 2026-12-13 freigegeben (die Markierung oben
 # gilt auch für sie); der ganze Text steht darunter unter „Ausführlich“.
 vorteile:
