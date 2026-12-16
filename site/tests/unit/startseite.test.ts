@@ -5,10 +5,15 @@
 //   date of their data (`messungen.stand`, every kind of date, every category); undefined without measured products.
 //   A product with only manufacturer data or only a test of its own (`eigenerTest`) is not counted.
 // - The proof strip below the hero: heading, the three numbers (12 rods, 11 strikers, 13 sets with the real files), the
-//   newest date (22 November 2026), the links to the comparison and to the test method ("So messe ich", "How I
-//   measure"); the numbers and the date follow changed data; without a date there is no date sentence, without measured
-//   products no strip. It never says "getestet", "Testergebnis", "tested" or "test result": these are measurements of
-//   dimensions, not tests. llms.txt names the numbers of the start page only while there are measured products.
+//   newest date (22 November 2026), then the operator's sentence (approved 16 December 2026) as the whole rest of the
+//   paragraph, written out: „Welche Feuerstarter ich verglichen habe, findest du hier, wie ich gemessen habe, findest du
+//   da.“ with a link on „Welche Feuerstarter ich verglichen habe“ to the comparison and on „wie ich gemessen habe“ to
+//   the test method; English „You will find which fire starters I compared here and how I measured them there.“, the
+//   links on „which fire starters I compared“ and „how I measured them“. No note on ignition tests, no other link in
+//   the paragraph or the strip. The numbers and the date follow changed data; without a date there is no date
+//   sentence, without measured products no strip. It never says "getestet", "Testergebnis", "tested" or "test result":
+//   these are measurements of dimensions, not tests. llms.txt names the numbers of the start page only while there are
+//   measured products.
 // - One article list instead of three (the topic cards with their lists are gone): the newest four published articles,
 //   newest first, each with the names of its topics in its date line (new prop `themen` of ArtikelListe, written out
 //   here, not read from src/lib/labels.ts), and no target group tags inside the list. Elsewhere ArtikelListe names no
@@ -246,7 +251,8 @@ const STREIFEN: Record<
     zahlen: [string, string][];
     datum: string;
     datumssatz: string;
-    ohneDatum: string;
+    /** The sentence after the date: the whole rest of the paragraph (the operator's sentence, approved 16 December 2026). */
+    satz: string;
     links: { href: string; text: string }[];
     verboten: RegExp;
   }
@@ -260,10 +266,10 @@ const STREIFEN: Record<
     ],
     datum: '22. November 2026',
     datumssatz: 'Datenstand',
-    ohneDatum: 'Maße von Stäben, Strikern und Sets',
+    satz: 'Welche Feuerstarter ich verglichen habe, findest du hier, wie ich gemessen habe, findest du da.',
     links: [
-      { href: url('vergleichstest/'), text: 'Alle Messwerte im Vergleichstest' },
-      { href: url('testmethode/'), text: 'So messe ich' },
+      { href: url('vergleichstest/'), text: 'Welche Feuerstarter ich verglichen habe' },
+      { href: url('testmethode/'), text: 'wie ich gemessen habe' },
     ],
     verboten: /getestet|testergebnis/i,
   },
@@ -276,14 +282,17 @@ const STREIFEN: Record<
     ],
     datum: '22 November 2026',
     datumssatz: 'Data as of',
-    ohneDatum: 'Dimensions of rods, strikers and sets',
+    satz: 'You will find which fire starters I compared here and how I measured them there.',
     links: [
-      { href: url('en/comparison/'), text: 'All measurements in the comparison' },
-      { href: url('en/test-method/'), text: 'How I measure' },
+      { href: url('en/comparison/'), text: 'which fire starters I compared' },
+      { href: url('en/test-method/'), text: 'how I measured them' },
     ],
     verboten: /\btested\b|\btest results?\b/i,
   },
 };
+
+/** A note on ignition tests in any form (the paragraph had one until 16 December 2026). */
+const ZUENDTEST = /zündtest|ignition/i;
 
 /** The proof strips of a page (section.nachweis) and what the first one says. */
 function streifen(html: string) {
@@ -291,6 +300,7 @@ function streifen(html: string) {
   const teil = alle[0] ?? '';
   const [kopf] = tags(teil, 'section');
   const h2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/.exec(teil);
+  const absatz = element(teil, /<p\b[^>]*\bclass="nachweis-text"[^>]*>/, 'p') ?? '';
   return {
     anzahl: alle.length,
     beschriftet:
@@ -300,8 +310,10 @@ function streifen(html: string) {
       text(dt),
       text(dd),
     ]),
-    absatz: text(element(teil, /<p\b[^>]*\bclass="nachweis-text"[^>]*>/, 'p')),
+    absatz: text(absatz),
     zeiten: tags(teil, 'time').map((t) => t.datetime),
+    /** The links of the paragraph, and those of the whole strip (no other link may stand outside the paragraph). */
+    absatzLinks: links(absatz),
     links: links(teil),
     text: text(teil),
   };
@@ -311,15 +323,18 @@ describe('proof strip below the hero', () => {
   describe.each(SPRACHEN)('%s', (sprache) => {
     const soll = STREIFEN[sprache];
 
-    it('with the real product files: heading, 12 rods, 11 strikers, 13 sets, the newest date, the links to the comparison and to the test method', async () => {
+    it('with the real product files: heading, 12 rods, 11 strikers, 13 sets, the newest date, then the sentence with the links to the comparison and to the test method, nothing else', async () => {
       const s = streifen(await startseite(sprache));
       expect(s.anzahl, 'one proof strip').toBe(1);
       expect(s.beschriftet, 'section named by its heading').toBe(true);
       expect(s.titel).toBe(soll.titel);
       expect(s.zahlen).toEqual(soll.zahlen);
       expect(s.zeiten).toEqual(['2026-11-22']);
-      expect(s.absatz.startsWith(`${soll.datumssatz} ${soll.datum}. ${soll.ohneDatum}`), s.absatz).toBe(true);
-      // the comparison, then the test method ("So messe ich" / "How I measure"), nothing else
+      // the whole paragraph: the date sentence, then the operator's sentence and nothing else (no ignition test note)
+      expect(s.absatz).toBe(`${soll.datumssatz} ${soll.datum}. ${soll.satz}`);
+      expect(s.absatz).not.toMatch(ZUENDTEST);
+      // in the paragraph the comparison, then the test method, each on its words of the sentence; no other link in the strip
+      expect(s.absatzLinks).toEqual(soll.links);
       expect(s.links).toEqual(soll.links);
       expect(s.text).not.toMatch(soll.verboten);
     });
@@ -335,7 +350,7 @@ describe('proof strip below the hero', () => {
       expect(s.absatz).toContain(sprache === 'de' ? '3. Dezember 2026' : '3 December 2026');
     });
 
-    it('without any date: no date sentence, the note starts the paragraph', async () => {
+    it('without any date: no date sentence, the operator’s sentence is the whole paragraph', async () => {
       const liste = produkteAusDateien();
       for (const p of liste) (p.data.messungen as unknown as Messungen).stand = {};
       stand.produkte = liste;
@@ -343,7 +358,8 @@ describe('proof strip below the hero', () => {
       expect(s.zahlen).toEqual(soll.zahlen);
       expect(s.zeiten).toEqual([]);
       expect(s.absatz).not.toContain(soll.datumssatz);
-      expect(s.absatz.startsWith(soll.ohneDatum), s.absatz).toBe(true);
+      expect(s.absatz).toBe(soll.satz);
+      expect(s.absatzLinks).toEqual(soll.links);
       expect(s.links).toEqual(soll.links);
     });
 

@@ -265,7 +265,8 @@ Die Zielgruppenseiten sortieren nach Datum (neueste zuerst). Soll ein Artikel au
 vorn stehen, trägt `ZIELGRUPPEN` in `src/lib/labels.ts` sein deutsches Slug als `zuerst` (heute: Einsteiger →
 `feuerstahl-benutzen`); die englische Seite zeigt dann die Übersetzung mit diesem `original` zuerst. Alle anderen
 Artikel behalten ihre Reihenfolge, Blogübersicht, Startseite und RSS bleiben unberührt (`zielgruppenArtikel()` in
-`src/lib/blog.ts`).
+`src/lib/blog.ts`). Auf den Zielgruppenseiten lassen die Artikelkarten den Tag der eigenen Zielgruppe der Seite weg (`ohne` in
+`ArtikelListe` und `ZielgruppenTags`); Blogübersicht und Artikelseiten zeigen alle Tags.
 Kurztexte der Zielgruppen ohne Abkürzungen mit Punkt (z. B. „z. B.“) schreiben, weil die Meta-Description nur ganze Sätze übernimmt und jeder Punkt als Satzende gilt.
 
 ## Produkt anlegen
@@ -317,7 +318,12 @@ eine Regel des Betreibers (Stab mit mindestens 20 cm Gesamtlänge, geeignet für
 Annahme; `laenge_hinweis` ist der Satz dazu (Deutsch in der Datei, die Übersetzung in `hinweisEn()` in
 `src/lib/rechner-en.ts`). Der `status` der Gruppe beschreibt dann nur den Durchmesser und bleibt `annahme`,
 solange der Betreiber dafür nichts belegt hat. Angezeigt wird „Länge: Meine Regel; Durchmesser: …“, der Satz
-nennt die Länge „meine Regel“ und den Durchmesser nach seinem echten Status. Die Obergrenze einer Spanne
+nennt die Länge „meine Regel“ und den Durchmesser nach seinem echten Status. Solange der Hinweis über dem Altersrechner
+die Regel nennt und alle anderen Werte als Annahmen kennzeichnet (`regelImHinweis` in `RechnerAlter.astro` bzw.
+`RechnerAlterEn.astro`), entfällt die Ergebniszeile „Herkunft der Werte“ (bzw. „Origin of the values“), und die Tabellenspalte
+„Herkunft“ zeigt nur die Markierung „Meine Regel“ ohne `laenge_hinweis`, damit derselbe Satz nicht zweimal steht (Entscheidung
+des Betreibers vom 16.12.2026). In den anderen Varianten des Hinweises erscheinen beide. `laenge_hinweis` bleibt in den Daten.
+Die Obergrenze einer Spanne
 (`laenge_mm.max`) darf fehlen: „ab 200 mm“ (`spanneText`). Derzeit hat jede Altersgruppe
 `laenge_status: regel` (5 bis 15 Jahre: Stab mit mindestens 20 cm Gesamtlänge; ab 16 Jahren: mindestens
 7,5 cm); nur Durchmesser und Aufsicht sind noch Annahmen. Die Seiten, die auf die Regel verweisen („Nach dem

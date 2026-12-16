@@ -32,6 +32,10 @@ const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
 const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
 // The rule covers every age group (then it names both lengths), or only the younger ones (then it names the age).
 const regelAlle = regelGruppen.length === gruppen.length;
+// The notice box above the calculator states the rule and that all other values are assumptions (first variant).
+// Only then is the origin of the values said there, so the result row "Origin of values" and the rule's sentence
+// in the table column "Origin" would repeat it.
+const regelImHinweis = annahmen === 'alle' && regelGruppen.length > 0;
 const groupText = (g: (typeof gruppen)[number]) =>
   g.bis >= r.max ? `From ${g.von} years` : `${g.von} to ${g.bis} years`;
 ---
@@ -42,7 +46,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
     A ferro rod should fit the hand holding it. For a given age, the calculator shows the length, a range for the
     diameter and a note on supervision.
   </p>
-  {annahmen === 'alle' && regelGruppen.length > 0 && (
+  {regelImHinweis && (
     <p class="box box-hinweis" role="note">
       <strong>Provisional values:</strong>{' '}
       {regelAlle
@@ -154,9 +158,11 @@ const groupText = (g: (typeof gruppen)[number]) =>
         <p data-zeile="handmasse" hidden>
           <strong>Hand size:</strong> <span data-feld="handmasse"></span>
         </p>
-        <p data-zeile="status" hidden={!anzeige.status}>
-          <strong>Origin of values:</strong> <span data-feld="status">{anzeige.status}</span>
-        </p>
+        {!regelImHinweis && (
+          <p data-zeile="status" hidden={!anzeige.status}>
+            <strong>Origin of values:</strong> <span data-feld="status">{anzeige.status}</span>
+          </p>
+        )}
       </div>
       <p class="sr-only" role="status" data-ansage></p>
       <p class="klein">
@@ -215,7 +221,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
                   {laengeIstRegel(g) && (
                     <div>
                       Length: <span class={`status status-${g.laenge_status}`}>{status[g.laenge_status ?? '']}</span>
-                      <span class="klein"> {hinweisEn(g.laenge_hinweis)}</span>
+                      {!regelImHinweis && <span class="klein"> {hinweisEn(g.laenge_hinweis)}</span>}
                     </div>
                   )}
                   {laengeIstRegel(g) && 'Diameter: '}
