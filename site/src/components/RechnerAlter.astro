@@ -33,6 +33,10 @@ const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
 const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
 // The rule covers every age group (then it names both lengths), or only the younger ones (then it names the age).
 const regelAlle = regelGruppen.length === gruppen.length;
+// The notice box above the calculator states the rule and that all other values are assumptions
+// ("Vorläufige Werte" box, first variant). Only then is the origin of the values said there, so the result row
+// "Herkunft der Werte" and the rule's sentence in the table column "Herkunft" would repeat it.
+const regelImHinweis = annahmen === 'alle' && regelGruppen.length > 0;
 const mitBegruendung = gruppen.some((g) => beschreibeWert(g.begruendung) !== '');
 const mitHandmassen = gruppen.some((g) => beschreibeWert(g.handmasse) !== '');
 
@@ -55,7 +59,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
       Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter die Länge, eine Spanne für
       den Durchmesser und einen Hinweis zur Aufsicht.
     </p>
-    {annahmen === 'alle' && regelGruppen.length > 0 && (
+    {regelImHinweis && (
       <p class="box box-hinweis" role="note">
         <strong>Vorläufige Werte:</strong>{' '}
         {regelAlle
@@ -167,9 +171,11 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
           <p data-zeile="handmasse" hidden={!anzeige.handmasse}>
             <strong>Handmaße:</strong> <span data-feld="handmasse">{anzeige.handmasse}</span>
           </p>
-          <p data-zeile="status" hidden={!anzeige.status}>
-            <strong>Herkunft der Werte:</strong> <span data-feld="status">{anzeige.status}</span>
-          </p>
+          {!regelImHinweis && (
+            <p data-zeile="status" hidden={!anzeige.status}>
+              <strong>Herkunft der Werte:</strong> <span data-feld="status">{anzeige.status}</span>
+            </p>
+          )}
         </div>
         <p class="sr-only" role="status" data-ansage></p>
         <p class="klein">
@@ -235,7 +241,10 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
                       {laengeIstRegel(g) ? (
                         <>
                           <div>
-                            Länge: <StatusMarke eintrag={{ status: g.laenge_status, hinweis: g.laenge_hinweis }} />
+                            Länge:{' '}
+                            <StatusMarke
+                              eintrag={{ status: g.laenge_status, hinweis: regelImHinweis ? null : g.laenge_hinweis }}
+                            />
                           </div>
                           <div>
                             Durchmesser: <StatusMarke eintrag={{ ...g, begruendung: null }} />

@@ -8,9 +8,13 @@ import { pfade, pfadeEn, url } from '../lib/url';
 interface Props {
   zielgruppen: readonly Zielgruppe[];
   label?: string;
+  /** Target group to leave out (the one of the page the tags are on). */
+  ohne?: Zielgruppe;
 }
 const sprache = spracheVonUrl(Astro.url.pathname);
-const { zielgruppen, label = UI[sprache].artikel.zielgruppen } = Astro.props;
+const { zielgruppen: alle, label = UI[sprache].artikel.zielgruppen, ohne } = Astro.props;
+// Filter first, so that no empty list remains when the omitted group was the only one.
+const zielgruppen = alle.filter((z) => z !== ohne);
 const en = sprache === 'en';
 ---
 

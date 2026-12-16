@@ -2,6 +2,7 @@
 // List of articles (title, description, "Stand", tags) in the language of the page; the articles
 // are those of that language (German: collection blog, English: blog-en), the links go to their pages.
 import type { ArtikelAlle } from '../lib/blog';
+import type { Zielgruppe } from '../lib/labels';
 import { spracheVonUrl } from '../lib/sprache';
 import { artikelart as art } from '../lib/artikelart';
 import { THEMEN, THEMEN_EN } from '../lib/labels';
@@ -15,10 +16,12 @@ interface Props {
   /** Heading level of the article titles, depends on where the list sits. */
   ebene?: 2 | 3;
   tags?: boolean;
+  /** Target group left out of each article's tags (the target group page itself, where it would link to the page it is on). */
+  ohne?: Zielgruppe;
   /** Names the topics of each article in its date line (the start page, which has no topic cards). */
   themen?: boolean;
 }
-const { artikel, ebene = 2, tags = true, themen = false } = Astro.props;
+const { artikel, ebene = 2, tags = true, themen = false, ohne } = Astro.props;
 const Ueberschrift = ebene === 2 ? 'h2' : 'h3';
 const sprache = spracheVonUrl(Astro.url.pathname);
 const ui = UI[sprache].artikel;
@@ -44,7 +47,7 @@ const themenNamen = sprache === 'en' ? THEMEN_EN : THEMEN;
           </span>
         )}
       </p>
-      {tags && <ZielgruppenTags zielgruppen={a.data.zielgruppen} />}
+      {tags && <ZielgruppenTags zielgruppen={a.data.zielgruppen} ohne={ohne} />}
     </li>
   ))}
 </ul>
