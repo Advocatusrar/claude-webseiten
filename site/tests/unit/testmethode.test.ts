@@ -11,8 +11,10 @@
 // - The comparison page keeps the section #so-testen-wir / #how-i-test (old links land there), since 17 December 2026
 //   with its heading and one sentence that links the test method page, nothing else: no list, no table (the table of the
 //   method is nowhere on the page, nor its title), none of the headings and no paragraph or list item of the method. The
-//   box at the top still links to the anchor where it has a link (without measurements, and with tested products). The
-//   meta description ends with the links to the test method and the calculators, no "Testmethode in Kürze" any more.
+//   box at the top links to the test method page where it has a link (without measurements, and with tested products),
+//   no longer to the anchor of the section, and no link on the page leads to that anchor (operator's decision of
+//   17 December 2026); without products it says only where the test method is, nothing of test results being prepared.
+//   The meta description ends with the links to the test method and the calculators, no "Testmethode in Kürze" any more.
 // - "Über mich" / "About me" link to the new page, not to the anchor; llms.txt names the new page.
 // - tabelleNachUeberschrift (src/lib/methode.ts) stops the build when the heading or its table is missing. No page uses
 //   it since 17 December 2026 (src/lib/methode.ts and site/CLAUDE.md: it goes together with its tests below); while it
@@ -78,6 +80,8 @@ const FALL: Record<
     lang: string;
     folgt: string;
     verweis: string | RegExp;
+    /** The text of the status box: without products, and with one product, tested (17 December 2026). */
+    kasten: { leer: string; getestet: string };
     keineErgebnisse: string;
     unveroeffentlicht: RegExp;
   }
@@ -96,6 +100,10 @@ const FALL: Record<
     lang: 'de-DE',
     folgt: '(Artikel folgt)',
     verweis: 'Wie ich messe und teste, steht in der Testmethode.',
+    kasten: {
+      leer: 'Wie ich messe und teste, steht in der Testmethode.',
+      getestet: 'Stand der Tests: 1 von 1 Produkt habe ich selbst getestet. Wie, steht in der Testmethode.',
+    },
     keineErgebnisse: 'Es sind keine Testergebnisse.',
     unveroeffentlicht: /Zündtests[^.]*nicht veröffentlicht/,
   },
@@ -113,6 +121,10 @@ const FALL: Record<
     lang: 'en-GB',
     folgt: '(coming soon)',
     verweis: /^[^.]+\.$/,
+    kasten: {
+      leer: 'How I measure and test is described in the test method.',
+      getestet: 'Test status: I have tested 1 of 1 product myself. The test method explains how.',
+    },
     keineErgebnisse: 'They are not test results.',
     unveroeffentlicht: /not (?:yet )?published[^.]*ignition|ignition[^.]*not (?:yet )?published/,
   },
@@ -396,18 +408,26 @@ describe.each(SPRACHEN)('comparison page, section on the test method (%s)', (spr
   });
 
   it.each([
-    ['without tested products', []],
-    ['with a tested product', [GETESTET]],
-  ])('the box at the top links to the anchor of the section (%s)', async (_, produkte) => {
-    stand.produkte = produkte;
-    const html = await rendern(fall.vergleich.seite, pfad);
-    expect(html.match(new RegExp(`\\sid="${anker}"`, 'g')), `id="${anker}"`).toHaveLength(1);
-    expect(text(teil(abschnitt(html), new RegExp(`<h2\\b[^>]*id="${anker}"[^>]*>`), 'h2'))).toBe(
-      fall.krumen.at(-1)![0],
-    );
-    const box = teil(main(html), /<aside\b[^>]*>/, 'aside');
-    expect(tags(box, 'a').map((a) => a.href)).toEqual([`#${anker}`]);
-  });
+    ['without products', 'leer', []],
+    ['with a tested product', 'getestet', [GETESTET]],
+  ] as const)(
+    'the box at the top links to the test method page, no link to the anchor of the section, which stays (%s)',
+    async (_, zustand, produkte) => {
+      stand.produkte = [...produkte];
+      const html = await rendern(fall.vergleich.seite, pfad);
+      // The anchor stays on the heading of the section, for old links.
+      expect(html.match(new RegExp(`\\sid="${anker}"`, 'g')), `id="${anker}"`).toHaveLength(1);
+      expect(text(teil(abschnitt(html), new RegExp(`<h2\\b[^>]*id="${anker}"[^>]*>`), 'h2'))).toBe(
+        fall.krumen.at(-1)![0],
+      );
+      const box = teil(main(html), /<aside\b[^>]*>/, 'aside');
+      expect(tags(box, 'a').map((a) => a.href)).toEqual([url(fall.methode.pfad)]);
+      expect(links(box, pfad)).toEqual([absoluteUrl(fall.methode.pfad)]);
+      expect(text(box).replace(/ \./g, '.')).toBe(fall.kasten[zustand]);
+      const zumAnker = links(html, pfad).filter((z) => z.endsWith(`#${anker}`));
+      expect(zumAnker, `links to #${anker} on the page`).toEqual([]);
+    },
+  );
 });
 
 // --- Links from other pages ------------------------------------------------------------------------------------------

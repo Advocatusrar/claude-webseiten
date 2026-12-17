@@ -124,16 +124,15 @@ const jsonLd = [
               </p>
             ) : (
               <p>
-                <strong>The first test results are being prepared.</strong> Here is <a href="#how-i-test">how I test</a>
-                {'.'}
+                How I measure and test is described in the <a href={url(pfadeEn.testmethode)}>test method</a>.
               </p>
             )
           ) : (
             <p>
               <strong>Test status:</strong> I have tested {getestet.length} of {produkte.length}{' '}
               {produkte.length === 1 ? 'product' : 'products'} myself.
-              {gemessen > 0 && ' For others I have only measured dimensions.'} See <a href="#how-i-test">How I test</a>{' '}
-              for the method.
+              {gemessen > 0 && ' For others I have only measured dimensions.'} The{' '}
+              <a href={url(pfadeEn.testmethode)}>test method</a> explains how.
             </p>
           )}
         </aside>

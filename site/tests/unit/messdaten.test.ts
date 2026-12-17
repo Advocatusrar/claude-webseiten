@@ -1652,15 +1652,17 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     );
     expect(zeilen(element(allgemein, /<tbody\b[^>]*>/)).map((r) => r.zellen[0].text)).toEqual(['Synthetisch getestet']);
     // The status box of this branch: the tested count, then the measurements of the others without a word on ignition
-    // tests (17 December 2026), and the link to the section "So teste ich".
+    // tests, and the link to the test method page, no longer to the section "So teste ich" (17 December 2026).
     const box = element(html, new RegExp(`<aside\\b[^>]*aria-label="${fall.box}"[^>]*>`));
-    expect(text(box)).toMatch(
+    expect(text(box).replace(/ \./g, '.')).toBe(
       sprache === 'de'
-        ? /^Stand der Tests: 1 von 37 Produkten habe ich selbst getestet\. Von weiteren habe ich nur Maße gemessen\. Wie, steht unter So teste ich ?\.$/
-        : /^Test status: I have tested 1 of 37 products myself\. [^.]*\bmeasured dimensions\b[^.]*\. [^.]+\.$/,
+        ? 'Stand der Tests: 1 von 37 Produkten habe ich selbst getestet. Von weiteren habe ich nur Maße gemessen. Wie, steht in der Testmethode.'
+        : 'Test status: I have tested 1 of 37 products myself. For others I have only measured dimensions. The test method explains how.',
     );
     expect(text(box).match(fall.zuendtest), 'ignition tests or quality in the status box').toBeNull();
-    expect(tags(box, 'a').map((a) => a.href)).toEqual([sprache === 'de' ? '#so-testen-wir' : '#how-i-test']);
+    expect(tags(box, 'a').map((a) => [a.href, text(element(box, /<a\b[^>]*>/))])).toEqual([
+      [url(sprache === 'de' ? 'testmethode/' : 'en/test-method/'), sprache === 'de' ? 'Testmethode' : 'test method'],
+    ]);
   });
 });
 

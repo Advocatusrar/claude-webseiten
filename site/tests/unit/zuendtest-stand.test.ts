@@ -6,7 +6,12 @@
 // the product files; llms.txt in the same three states. Checked: the text of each page (scripts left out) and its meta
 // description, against the patterns of tests/e2e/zuendtest-stand.ts; on the comparison pages and the set finder also no
 // "ohne Zündtests" / "without ignition tests" (the test method keeps those words for its section on measurements).
-// Control: the patterns find every such sentence that stood on main at c85bc06. Every delivered text of the built site
+// The patterns also find sentences that there are no test results yet or that they are being prepared ("noch keine
+// eigenen Testergebnisse veröffentlicht" in llms.txt, "Die ersten Testergebnisse werden gerade erarbeitet." in the
+// status box without products; follow-up decision of 17 December 2026), not that something is no test result or the
+// label of a background article.
+// Control: the patterns find every such sentence that stood on main at c85bc06, and not the sentences the site keeps
+// (those of the test method, the labels and the state line of llms.txt with tested products). Every delivered text of the built site
 // (all pages, Markdown versions, llms.txt): tests/e2e/messdaten.spec.ts, with the same patterns.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -113,8 +118,34 @@ describe('no sentence on the state of the ignition tests', () => {
       'Einen Artikel für Linkshänder habe ich noch nicht veröffentlicht.',
       'I have not yet published an article for left-handed people.',
       'Ich messe Maße, Gewicht und Abtrag und mache die Zündtests mit meinem Referenz-Striker.',
+      // the label of a background article, also followed by the date line of the article page (tags as spaces)
+      'Grundlagenartikel, enthält keine eigenen Testergebnisse Stand 1 Veröffentlicht 3',
+      'Background article, contains no test results of my own Last checked 1 December 2026 Published 3 December 2026',
+      // llms.txt: the labels, and the state line with tested products (operator's decision of 17 December 2026)
+      'Messwerte und Testergebnisse stammen ausschließlich aus eigenen Messungen und Tests; Herstellerangaben sind als solche gekennzeichnet.',
+      'Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten weder eigene Messungen noch eigene Testergebnisse.',
+      'Stand 2026-12-17: eigene Testergebnisse zu 1 Produkt veröffentlicht; ein Artikel enthält meine Messungen („Mit eigenen Messungen“).',
+      // the status box with tested products, and the articles
+      'Stand der Tests: 1 von 37 Produkten habe ich selbst getestet. Von weiteren habe ich nur Maße gemessen. Wie, steht in der Testmethode.',
+      'Test status: I have tested 1 of 37 products myself. For others I have only measured dimensions. The test method explains how.',
+      'Hier veröffentliche ich meine Testergebnisse zu den Produkten.',
+      'This is where I publish my test results on the products.',
+      '„Linkshändig“ oder „für Linkshänder“ liest du als Herstellerangabe, nicht als Testergebnis.',
     ])
       expect(zuendtestStand(bleibt), bleibt).toEqual([]);
+    // Control of the new patterns: variants of the sentences of 17 December 2026 are found too.
+    for (const satz of [
+      'Noch keine Testergebnisse.',
+      'Testergebnisse habe ich bisher keine veröffentlicht.',
+      'Bisher keine eigenen Zündtests.',
+      'Testergebnisse gibt es noch nicht.',
+      'Die Zündtests sind in Vorbereitung.',
+      'No test results of my own have been published yet.',
+      'There are no test results yet.',
+      'Ignition tests are in progress.',
+      'I have not published any test results yet.',
+    ])
+      expect(zuendtestStand(satz), satz).not.toEqual([]);
   });
 
   for (const { seite, pfad, daten, ohne } of SEITEN)

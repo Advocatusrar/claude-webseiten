@@ -117,16 +117,15 @@ const jsonLd = [
               </p>
             ) : (
               <p>
-                <strong>Die ersten Testergebnisse werden gerade erarbeitet.</strong> Hier steht,{' '}
-                <a href="#so-testen-wir">wie ich teste</a>.
+                Wie ich messe und teste, steht in der <a href={url(pfade.testmethode)}>Testmethode</a>.
               </p>
             )
           ) : (
             <p>
               <strong>Stand der Tests:</strong> {getestet.length} von {produkte.length}{' '}
               {produkte.length === 1 ? 'Produkt' : 'Produkten'} habe ich selbst getestet.
-              {gemessen > 0 && ' Von weiteren habe ich nur Maße gemessen.'} Wie, steht unter{' '}
-              <a href="#so-testen-wir">So teste ich</a>.
+              {gemessen > 0 && ' Von weiteren habe ich nur Maße gemessen.'} Wie, steht in der{' '}
+              <a href={url(pfade.testmethode)}>Testmethode</a>.
             </p>
           )}
         </aside>

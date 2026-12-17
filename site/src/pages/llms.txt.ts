@@ -34,17 +34,16 @@ export const GET: APIRoute = async () => {
     '',
   );
   // Current state, derived from the data at build time.
-  const stand = [
-    getestet === 0
-      ? 'noch keine eigenen Testergebnisse veröffentlicht'
-      : `eigene Testergebnisse zu ${getestet} ${getestet === 1 ? 'Produkt' : 'Produkten'} veröffentlicht`,
-  ];
+  // No sentence reports the status of the ignition tests while there are none (operator decision of 17.12.2026).
+  const stand: string[] = [];
+  if (getestet > 0)
+    stand.push(`eigene Testergebnisse zu ${getestet} ${getestet === 1 ? 'Produkt' : 'Produkten'} veröffentlicht`);
   // Measurements are not test results: name them separately while articles with measurements exist.
   if (messungen > 0)
     stand.push(
       `${messungen === 1 ? 'ein Artikel enthält' : `${messungen} Artikel enthalten`} meine Messungen („${UI.de.artikel.mitMessungen}“)`,
     );
-  z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
+  if (stand.length > 0) z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
 
   z.push('## Seiten', '');
   const gemessen = produkte.filter((p) => p.data.messungen);
