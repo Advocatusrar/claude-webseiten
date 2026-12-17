@@ -6,10 +6,9 @@
 //   with the matching BreadcrumbList, a WebPage in JSON-LD; one H1 ("Welches Feuerstahl-Set passt zu dir?") and no
 //   skipped heading level. llms.txt names the page. (The sitemap: tests/e2e/seiten.spec.ts.)
 // - Structure: one sentence under the H1 that does not name the basis (it stands once, in the note below the result:
-//   my measurements, my rules and for the gas stove my assessment of hardness, calculated, no rating of quality, no
-//   ignition tests published yet, and at the end the data date: the newest date of the measurements in the product
-//   files, as the start page shows it, and a newer date when the files have one; operator's decisions of
-//   14 December 2026); three native dropdowns with their labels, the choices of the outline and the start values "ab 16 Jahren",
+//   my measurements, my rules and for the gas stove my assessment of hardness, calculated, no rating of quality, and at
+//   the end the data date: the newest date of the measurements in the product files, as the start page shows it, and a
+//   newer date when the files have one; operator's decisions of 14 December 2026); three native dropdowns with their labels, the choices of the outline and the start values "ab 16 Jahren",
 //   "Rechtshänder", "Für Anfänger"; the result of the start combination in the result region (aria-live), and the
 //   result of every one of the 16 combinations as a template, keyed by the values of the dropdowns; without JavaScript
 //   a link to the comparison table. "Kleinkinder" nowhere.
@@ -23,8 +22,9 @@
 //   Kriterien." with a link to the comparison table with none; the rule sentence of the choice, with the sentences on
 //   children and left-handers only where the choice filters, with the limits of src/data/set-regeln.json, and nothing the
 //   filters guarantee in the boxes (apart from that line of the gas stove).
-// - The sentence "Zündtests habe ich noch nicht veröffentlicht." / "I have not published ignition tests yet." stands in
-//   the note today and goes when a product has a test of its own (the product files with one test added).
+// - The note says nothing on ignition tests (operator's decision of 17 December 2026: no sentence on the site reports the
+//   state of the ignition tests), neither with the product files as they are nor with one test of its own added: the
+//   sentence "Zündtests habe ich noch nicht veröffentlicht." / "I have not published ignition tests yet." is gone.
 // - German and English: the same 16 combinations with the same sets, places and notes.
 // The behaviour in the browser (switching, first screen, height, without JavaScript, axe): tests/e2e/setfinder.spec.ts.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -170,7 +170,9 @@ const FALL: Record<
     /** The note of a set without cord and without striker in the delivery, and of a set only without cord. */
     ohneSchnur: string;
     nurOhneSchnur: string;
+    /** The sentence on ignition tests that stood in the note until 17 December 2026, and words on ignition tests. */
     zuendtests: string;
+    zuendWort: RegExp;
     /** The line of a box for the gas stove, and the words before the data date. */
     haerte: string;
     stand: string;
@@ -208,6 +210,7 @@ const FALL: Record<
     ohneSchnur: 'Ohne Schnur, Striker nicht im Lieferumfang.',
     nurOhneSchnur: 'Ohne Schnur.',
     zuendtests: 'Zündtests habe ich noch nicht veröffentlicht.',
+    zuendWort: /Zündtest|Zündung|veröffentlicht/i,
     haerte: 'Harter Feuerstahl (meine Einschätzung)',
     stand: 'Datenstand',
     datum: (iso) => `${Number(iso.slice(8, 10))}. ${MONATE.de[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`,
@@ -234,10 +237,7 @@ const FALL: Record<
     // Whole words only: "hart" is not in "Hartmetall", nor "Kind" in a name.
     filterWorte: /\bLinkshänder|\bKind(?:er)?\b|\bhart(?:e[nrs]?)?\b|\bEinschätzung\b/i,
     grundlage: /Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine Einschätzung der Härte\./,
-    hinweis: [
-      /Das Ergebnis ist berechnet und keine Bewertung der Qualität\./,
-      /Zündtests habe ich noch nicht veröffentlicht/,
-    ],
+    hinweis: [/Das Ergebnis ist berechnet und keine Bewertung der Qualität\./],
     ohneSkript: /JavaScript/,
   },
   en: {
@@ -258,6 +258,7 @@ const FALL: Record<
     ohneSchnur: 'No cord, striker not included.',
     nurOhneSchnur: 'No cord.',
     zuendtests: 'I have not published ignition tests yet.',
+    zuendWort: /ignition|published/i,
     haerte: 'Hard ferro rod (my assessment)',
     stand: 'Data as of',
     datum: (iso) => `${Number(iso.slice(8, 10))} ${MONATE.en[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`,
@@ -285,7 +286,7 @@ const FALL: Record<
     filterWorte: /\bleft-hand|\bchild(?:ren)?\b|\bhard\b|\bassessment\b/i,
     grundlage:
       /The result is based on my measurements, my rules and, for the camping gas stove, my assessment of hardness\./,
-    hinweis: [/It is calculated and is not a rating of quality\./, /not published ignition tests yet/],
+    hinweis: [/It is calculated and is not a rating of quality\./],
     ohneSkript: /JavaScript/,
   },
 };
@@ -705,8 +706,9 @@ describe('the data date at the end of the note', () => {
     for (const s of SPRACHEN) {
       const f = FALL[s];
       const hinweis = hinweisVon(seiten.get(s)!);
+      // The whole note: its title, the basis, the sentence on quality, then the data date right after it.
       expect(text(hinweis), s).toMatch(
-        new RegExp(`${f.zuendtests.replace(/[.]/g, '\\.')} ${f.stand} ${f.datum(tag)}\\.$`),
+        new RegExp(`^[^.:]+: ${f.grundlage.source} ${f.hinweis[0].source} ${f.stand} ${f.datum(tag)}\\.$`),
       );
       expect(
         tags(hinweis, 'time').map((t) => t.datetime),
@@ -733,20 +735,31 @@ describe('the data date at the end of the note', () => {
   });
 });
 
-describe('the sentence on ignition tests in the note', () => {
+describe('no sentence on ignition tests in the note (17 December 2026)', () => {
   const hinweisVon = (h: string) => text(elemente(ohneVorlagen(main(h)), 'aside', 'sf-hinweis')[0]?.inhalt ?? '');
 
-  it('stands while no product has a test of its own, and goes when one has', async () => {
-    for (const s of SPRACHEN) expect(hinweisVon(seiten.get(s)!), s).toContain(FALL[s].zuendtests);
+  it('neither while no product has a test of its own nor when one has; the rest of the note stays', async () => {
+    const pruefe = (h: string, s: Sprache, wann: string) => {
+      const f = FALL[s];
+      const hinweis = hinweisVon(h);
+      // Control: the note is there, with its basis and the sentence on quality.
+      expect(hinweis, `${s}, ${wann}`).toMatch(f.grundlage);
+      for (const muster of f.hinweis) expect(hinweis, `${s}, ${wann}`).toMatch(muster);
+      expect(hinweis, `${s}, ${wann}: the old sentence`).not.toContain(f.zuendtests);
+      expect(hinweis.match(f.zuendWort), `${s}, ${wann}: a word on ignition tests`).toBeNull();
+      // Nor anywhere else on the page, the 16 results included.
+      expect(text(main(h)).match(/Zündtest|ignition/i), `${s}, ${wann}: the page`).toBeNull();
+    };
+    for (const s of SPRACHEN) pruefe(seiten.get(s)!, s, 'the product files');
     zustand.mitEigenemTest = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.id;
     try {
       for (const s of SPRACHEN) {
         const f = FALL[s];
-        const h = await container.renderToString(f.seite, { request: new Request(seitenUrl(f.pfad)) });
-        const hinweis = hinweisVon(h);
-        // Control: the note is there, with its basis.
-        expect(hinweis, s).toMatch(f.grundlage);
-        expect(hinweis, s).not.toContain(f.zuendtests);
+        pruefe(
+          await container.renderToString(f.seite, { request: new Request(seitenUrl(f.pfad)) }),
+          s,
+          'with a test of its own',
+        );
       }
     } finally {
       zustand.mitEigenemTest = undefined;

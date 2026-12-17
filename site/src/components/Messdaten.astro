@@ -12,7 +12,7 @@ import { datumText } from '../lib/format';
 import { anteilNutzbar, bereich, datenstaende, messdaten, zahlOder } from '../lib/messdaten';
 import type { Messungen } from '../lib/messdaten';
 import type { Sprache } from '../lib/sprache';
-import { pfade, pfadeEn, url } from '../lib/url';
+import { url } from '../lib/url';
 
 interface Props {
   produkte: CollectionEntry<'produkte'>[];
@@ -54,9 +54,7 @@ const T = de
       berechnet: 'berechnet',
       berechnetUngeprueft: 'berechnet, nicht in der Praxis geprüft',
       einleitung:
-        'Die Tabelle zeigt meine eigenen Messungen: Maße, Griffe und Schnurlängen von Stäben, Strikern und Sets. Jedes Set steht in einer Zeile. Unter „Alle Maße“ stehen alle Werte seines Stabs, seines Strikers und seiner Schnur. Zündtests habe ich dazu noch nicht veröffentlicht, deshalb bewerte ich die Qualität der Sets hier nicht. Nur die Eignung für Kinder und Linkshänder, ebenfalls unter „Alle Maße“, stufe ich nach festen Regeln aus meinen Messwerten ein. Spalten und Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
-      messmittel: 'Womit ich messe und wie ich die Maße festlege, steht in der',
-      messmittelLink: 'Testmethode',
+        'Die Tabelle zeigt meine eigenen Messungen: Maße, Griffe und Schnurlängen von Stäben, Strikern und Sets. Jedes Set steht in einer Zeile. Unter „Alle Maße“ stehen alle Werte seines Stabs, seines Strikers und seiner Schnur. Die Eignung für Kinder und Linkshänder, ebenfalls unter „Alle Maße“, stufe ich nach festen Regeln aus meinen Messwerten ein. Spalten und Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
       bauart: {
         'separater-griff': 'separater Griff',
         'ganzer-metallstab': 'ganzer Metallstab',
@@ -151,9 +149,7 @@ const T = de
       berechnet: 'calculated',
       berechnetUngeprueft: 'calculated, not yet checked in practice',
       einleitung:
-        'The table shows my own measurements: dimensions, handles and cord lengths of rods, strikers and sets. Each set has one row. Under ‘All dimensions’ you find every value of its rod, its striker and its cord. I have not yet published any ignition tests for them, so I do not rate the quality of the sets here. Only the suitability for children and left-handers, also under ‘All dimensions’, I classify by fixed rules from my measurements. Columns and values marked ‘calculated’ are worked out from my measurements, not measured myself.',
-      messmittel: 'What I measure with and how I define the dimensions is explained in the',
-      messmittelLink: 'test method',
+        'The table shows my own measurements: dimensions, handles and cord lengths of rods, strikers and sets. Each set has one row. Under ‘All dimensions’ you find every value of its rod, its striker and its cord. I classify the suitability for children and left-handers, also under ‘All dimensions’, by fixed rules from my measurements. Columns and values marked ‘calculated’ are worked out from my measurements, not measured myself.',
       bauart: {
         'separater-griff': 'separate handle',
         'ganzer-metallstab': 'all-metal rod',
@@ -285,35 +281,15 @@ const lochSatz =
         ? 'Einige Lochdurchmesser habe ich aus einem Foto vermessen.'
         : 'I measured some hole diameters from a photo.'
       : '';
-const mitDurchmesser = staebe.filter((s) => s.m.durchmesser_mm !== undefined);
-const nFoto = mitDurchmesser.filter((s) => s.m.durchmesser_herkunft === 'foto').length;
-const durchmesserSatz = (() => {
-  if (mitDurchmesser.length === 0) return '';
-  if (de) {
-    if (nFoto === 0) return 'Durchmesser: eigene Messung.';
-    if (nFoto === mitDurchmesser.length) return 'Durchmesser: aus einem Foto vermessen.';
-    return `Durchmesser: eigene Messung, bei ${nFoto} ${nFoto === 1 ? 'Stab' : 'Stäben'} aus einem Foto vermessen.`;
-  }
-  if (nFoto === 0) return 'Diameter: my own measurement.';
-  if (nFoto === mitDurchmesser.length) return 'Diameter: measured from a photo.';
-  return `Diameter: my own measurement, for ${nFoto} ${nFoto === 1 ? 'rod' : 'rods'} measured from a photo.`;
-})();
-const satz = (...teile: string[]) => teile.filter((t) => t !== '').join(' ');
 const standStab = de
-  ? satz(
-      stand('Datenstand Stäbe:', [
-        ['Längen, Griffe und Paracordverlängerungen', stabLaengen],
-        ['Durchmesser', stabDurchmesser],
-      ]),
-      durchmesserSatz,
-    )
-  : satz(
-      stand('Rod data as of:', [
-        ['lengths, handles and paracord extensions', stabLaengen],
-        ['diameters', stabDurchmesser],
-      ]),
-      durchmesserSatz,
-    );
+  ? stand('Datenstand Stäbe:', [
+      ['Längen, Griffe und Paracordverlängerungen', stabLaengen],
+      ['Durchmesser', stabDurchmesser],
+    ])
+  : stand('Rod data as of:', [
+      ['lengths, handles and paracord extensions', stabLaengen],
+      ['diameters', stabDurchmesser],
+    ]);
 const standStriker = de
   ? stand('Datenstand Striker:', [
       ['Griffe und Paracordverlängerungen', strikerGriffe],
@@ -325,7 +301,6 @@ const standStriker = de
     ]);
 const standSet = setSchnur === '' ? '' : de ? `Datenstand Schnur: ${setSchnur}.` : `Cord data as of: ${setSchnur}.`;
 
-const testmethode = url(de ? pfade.testmethode : pfadeEn.testmethode);
 const sp = T.stab;
 const ss = T.strikerSp;
 const sc = T.schnur;
@@ -404,9 +379,6 @@ const eignungReihen = (setId: string): Reihe[] => {
   <div class="messdaten">
     <div class="prose">
       <p>{T.einleitung}</p>
-      <p>
-        {T.messmittel} <a href={testmethode}>{T.messmittelLink}</a>.
-      </p>
     </div>
 
     <section class="messgruppe" aria-labelledby={T.id}>
@@ -678,15 +650,13 @@ const eignungReihen = (setId: string): Reihe[] => {
               </li>
               <li>
                 <strong>Puffer (berechnet, nicht in der Praxis geprüft):</strong> freie Schnurlänge minus Stab gesamt
-                minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze.
-                Negativ heißt: Die freie Schnur reicht rechnerisch nicht bis zur Spitze. Die seitliche Lage der
-                Strikerhand ist nicht berücksichtigt.
+                minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze. Die
+                seitliche Lage der Strikerhand ist nicht berücksichtigt.
               </li>
               <li>
                 <strong>Mindestschnur (berechnet, nicht in der Praxis geprüft):</strong> Striker-Verlängerung plus
-                zweimal Stab-Verlängerung plus Stab gesamt. So lang muss die Schnur (einfach) rechnerisch mindestens
-                sein. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand, und die Schnur tritt erst am
-                Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.
+                zweimal Stab-Verlängerung plus Stab gesamt. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand,
+                und die Schnur tritt erst am Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.
               </li>
               <li>
                 <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge: ohne Vermerk, nachgemessen, extra Test oder
@@ -744,14 +714,12 @@ const eignungReihen = (setId: string): Reihe[] => {
               <li>
                 <strong>Buffer (calculated, not yet checked in practice):</strong> free cord length minus overall rod
                 length minus rod extension, that is, minus the distance from where the cord leaves at the hand to the
-                tip of the rod. Negative means that the free cord does not reach the tip on paper. The sideways position
-                of the striker hand is not taken into account.
+                tip of the rod. The sideways position of the striker hand is not taken into account.
               </li>
               <li>
                 <strong>Minimum cord length (calculated, not yet checked in practice):</strong> striker extension plus
-                twice the rod extension plus overall rod length. This is the minimum length the cord (single length)
-                must have, on paper. The rod extension counts twice: it lies in the hand, and the cord only leaves at
-                the little-finger end. The buffer is the cord minus the minimum cord length.
+                twice the rod extension plus overall rod length. The rod extension counts twice: it lies in the hand,
+                and the cord only leaves at the little-finger end. The buffer is the cord minus the minimum cord length.
               </li>
               <li>
                 <strong>Cord measurement:</strong> note on the cord length: no note, remeasured, separate trial or no

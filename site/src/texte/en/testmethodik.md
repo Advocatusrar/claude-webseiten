@@ -68,7 +68,7 @@ The order is the same for every product:
 
 ## Measurements without ignition tests
 
-The dimensions of the rods, strikers and sets in the [comparison](../comparison/) are my own measurements without ignition tests. They are not test results: I have not yet published ignition tests for these products. The measuring instruments and terms here apply to these dimensions. The procedure in the other sections applies to the tests.
+The dimensions of the rods, strikers and sets in the [comparison](../comparison/) are my own measurements without ignition tests. They are not test results. The measuring instruments and terms here apply to these dimensions. The procedure in the other sections applies to the tests.
 
 **Measuring instruments:**
 

@@ -32,8 +32,8 @@ interface Texte {
   ergebnis: { passt: string; alternativen: string; weniger: string; keines: string; zurTabelle: string };
   /** Without JavaScript: no result, a link to the table. */
   ohneSkript: { text: string; link: string };
-  /** The note under the result: the basis of the finder, said once; the second sentence only while no ignition test is published. */
-  hinweis: { titel: string; text: string; ohneZuendtests: string; stand: string };
+  /** The note under the result: the basis of the finder, said once; the data date follows. */
+  hinweis: { titel: string; text: string; stand: string };
   /** The line of a box for the camping gas stove, instead of places. */
   haerte: string;
   /** The parts of the note of a set that comes without a cord and/or without a striker (see `lieferumfangText`). */
@@ -87,7 +87,6 @@ const DE: Texte = {
   hinweis: {
     titel: 'Hinweis',
     text: 'Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.',
-    ohneZuendtests: 'Zündtests habe ich noch nicht veröffentlicht.',
     stand: 'Datenstand',
   },
   haerte: 'Harter Feuerstahl (meine Einschätzung)',
@@ -156,7 +155,6 @@ const EN: Texte = {
   hinweis: {
     titel: 'Note',
     text: 'The result is based on my measurements, my rules and, for the camping gas stove, my assessment of hardness. It is calculated and is not a rating of quality.',
-    ohneZuendtests: 'I have not published ignition tests yet.',
     stand: 'Data as of',
   },
   haerte: 'Hard ferro rod (my assessment)',

@@ -37,10 +37,8 @@ const seiten = sprache === 'en' ? pfadeEn : pfade;
 const produkte = await getCollection('produkte');
 pruefeRegeldaten(produkte);
 const sets = finderSets(produkte, sprache);
-// The sentence "I have not published ignition tests yet" stands only while no product has a test of its own (as in llms.txt).
 // The data date is the newest date of the measurements, as on the start page (`nachweis`).
 const stand = nachweis(produkte)?.stand;
-const ohneZuendtests = !produkte.some((p) => p.data.eigenerTest);
 // A set that is excluded must exist, otherwise the rule is out of date and the build stops.
 for (const id of AUSGENOMMEN)
   if (!sets.some((s) => s.id === id)) throw new Error(`Set finder: excluded set "${id}" is not a measured set`);
@@ -94,7 +92,6 @@ const felder = [
     <aside class="box box-hinweis sf-hinweis" aria-label={t.hinweis.titel}>
       <p>
         <strong>{t.hinweis.titel}:</strong> {t.hinweis.text}
-        {ohneZuendtests && ` ${t.hinweis.ohneZuendtests}`}
         {stand && (
           <>
             {' '}

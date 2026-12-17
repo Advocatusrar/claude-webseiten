@@ -27,7 +27,12 @@
 //   for a rod without both lengths; no volume anywhere on the pages (operator's decision of 11 December 2026: its basis
 //   is mixed, it stays in the product files only); the boxes inside the section of the table are no landmarks of
 //   their own (div, not aside); the sentences on the dates of the data under the table, with changed data too (one rod,
-//   a missing date, nothing to say); the status box says these are measurements, not tests; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
+//   a missing date, nothing to say; no sentence on rod diameters from a photo since 17 December 2026, the marks at the
+//   values say it); the status box names the counts of the measurements in one sentence, without a link and without a
+//   word on ignition tests, also beside a product with a test of its own (operator's decision of 17 December 2026); the
+//   introduction of the table is one paragraph without ignition tests or a rating of quality, and no line on what I
+//   measure with (the test method is linked once, in "So teste ich"); the hint box on buffer and minimum cord shows its
+//   four sentences, and "Begriffe erklärt" does not repeat two of them; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
 //   no schema.org Product or Review for them, also beside a product with a test of its own; no internal provenance and
 //   no retailer value on the pages or in llms.txt; one manufacturer value only, the material of the Sharpal 129N edges,
 //   as a sentence of its own with a link to its source in the note of its row (a material without English text or
@@ -435,15 +440,17 @@ const FALL = {
     hinweisPuffer: 'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
     produkteH2: 'Produkte im Vergleich',
     box: 'Stand der Tests',
-    status: [
-      'Bisher habe ich die Maße von 12 Stäben, 11 Strikern und 13 Sets gemessen.',
-      'Das sind eigene Messungen von Maßen.',
-      'Zündtests habe ich noch nicht veröffentlicht.',
-    ],
+    // The one sentence of the status box after its label (since 17 December 2026).
+    status: 'Bisher habe ich die Maße von 12 Stäben, 11 Strikern und 13 Sets gemessen.',
+    // The introduction of the table (approved outline of 17 December 2026, item 5).
+    einleitung:
+      'Die Tabelle zeigt meine eigenen Messungen: Maße, Griffe und Schnurlängen von Stäben, Strikern und Sets. Jedes Set steht in einer Zeile. Unter „Alle Maße“ stehen alle Werte seines Stabs, seines Strikers und seiner Schnur. Die Eignung für Kinder und Linkshänder, ebenfalls unter „Alle Maße“, stufe ich nach festen Regeln aus meinen Messwerten ein. Spalten und Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
+    // Words on ignition tests and on a rating of quality, which neither the status box nor the introduction has.
+    zuendtest: /Zündtest|Qualität/i,
     getestet: /getestet|Testergebnis/i,
     zahl: /^(?:−?\d+(?:,\d+)?(?: bis −?\d+(?:,\d+)?)?|keine Angabe)$/,
     datenstand: [
-      'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026. Durchmesser: eigene Messung, bei 4 Stäben aus einem Foto vermessen.',
+      'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026.',
       'Datenstand Striker: Griffe und Paracordverlängerungen 22. November 2026; Kanten 29. September 2026.',
       'Datenstand Schnur: 22. November 2026.',
       'Die Lochdurchmesser habe ich aus einem Foto vermessen.',
@@ -459,15 +466,16 @@ const FALL = {
     hinweisPuffer: 'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
     produkteH2: 'Products compared',
     box: 'Status of the tests',
-    status: [
-      'So far I have measured the dimensions of 12 rods, 11 strikers and 13 sets.',
-      'These are my own measurements of dimensions.',
-      'I have not yet published any ignition tests.',
-    ],
+    status: 'So far I have measured the dimensions of 12 rods, 11 strikers and 13 sets.',
+    // The English wording may still change in the review of the translation: five sentences like the German, the first
+    // on my own measurements, one on the suitability for children and left-handers.
+    einleitung:
+      /^The table shows my own measurements: [^.]+\. [^.]+\. [^.]+\. [^.]*\bchildren and left-handers\b[^.]*\. [^.]+\.$/,
+    zuendtest: /ignition|quality/i,
     getestet: /\btested\b|\btest results?\b/i,
     zahl: /^(?:−?\d+(?:\.\d+)?(?: to −?\d+(?:\.\d+)?)?|no data)$/,
     datenstand: [
-      'Rod data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026. Diameter: my own measurement, for 4 rods measured from a photo.',
+      'Rod data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026.',
       'Striker data as of: handles and paracord extensions 22 November 2026; edges 29 September 2026.',
       'Cord data as of: 22 November 2026.',
       'I measured the hole diameters from a photo.',
@@ -1511,7 +1519,27 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
   it('calls the measurements measurements, never tests: status box, no "tested" wording, no Product or Review', async () => {
     const html = await rendern(sprache);
     const box = element(html, new RegExp(`<aside\\b[^>]*aria-label="${fall.box}"[^>]*>`));
-    for (const satz of fall.status) expect(text(box)).toContain(satz);
+    // The status box: its label in bold, then the one sentence with the counts; no link, nothing on ignition tests.
+    expect(text(box)).toBe(`${text(element(box, /<strong\b[^>]*>/))} ${fall.status}`);
+    expect(text(element(box, /<strong\b[^>]*>/)), 'label of the box').toMatch(/^[^.]+:$/);
+    expect(tags(box, 'a'), 'links in the status box').toEqual([]);
+    expect(text(box).match(fall.zuendtest), 'ignition tests or quality in the status box').toBeNull();
+    // The introduction of the table: one paragraph, without ignition tests or a rating of quality; no second paragraph
+    // on what I measure with and no link to the test method in the part of the measurements (it is linked once, in the
+    // section "So teste ich").
+    const prosa = element(messteil(html), /<div\b[^>]*class="prose"[^>]*>/);
+    const absaetze = [...prosa.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
+    expect(absaetze, 'paragraphs before the table').toEqual([
+      typeof fall.einleitung === 'string' ? fall.einleitung : expect.stringMatching(fall.einleitung),
+    ]);
+    expect(absaetze[0].match(fall.zuendtest), 'ignition tests or quality in the introduction').toBeNull();
+    expect(text(messteil(html))).not.toMatch(sprache === 'de' ? /Womit ich messe/ : /What I measure with/);
+    expect(
+      tags(messteil(html), 'a')
+        .map((a) => a.href)
+        .filter((h) => h.includes(sprache === 'de' ? 'testmethode' : 'test-method')),
+      'links to the test method in the part of the measurements',
+    ).toEqual([]);
     // The whole page: no word of testing for these data (with them alone there is nothing tested on the page).
     const ohneSkripte = html.replace(/<script\b[\s\S]*?<\/script>/g, ' ');
     const beschreibung = tags(html, 'meta').find((m) => m.name === 'description')?.content ?? '';
@@ -1526,6 +1554,13 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(beschreibung).toMatch(
       sprache === 'de' ? /12 Stäben, 11 Strikern und 13 Sets/ : /12 rods, 11 strikers and 13 sets/,
     );
+    // It ends with the links to the test method and the calculators (no "Testmethode in Kürze" since 17 December 2026).
+    expect(beschreibung).toMatch(
+      sprache === 'de'
+        ? /13 Sets, mit Links zu Testmethode und Rechnern\.$/
+        : /13 sets, [^.]*\btest method\b[^.]*\bcalculators\.$/,
+    );
+    expect(beschreibung).not.toMatch(/in Kürze|in brief/);
     expect(
       typen(html).filter((x) => /Product|Review|Rating|ItemList/.test(x)),
       'JSON-LD',
@@ -1616,11 +1651,16 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       new RegExp(`<table\\b[^>]*>\\s*<caption id="${sprache === 'de' ? 'produkte' : 'products'}-caption"`),
     );
     expect(zeilen(element(allgemein, /<tbody\b[^>]*>/)).map((r) => r.zellen[0].text)).toEqual(['Synthetisch getestet']);
-    expect(text(element(html, new RegExp(`<aside\\b[^>]*aria-label="${fall.box}"[^>]*>`)))).toMatch(
+    // The status box of this branch: the tested count, then the measurements of the others without a word on ignition
+    // tests (17 December 2026), and the link to the section "So teste ich".
+    const box = element(html, new RegExp(`<aside\\b[^>]*aria-label="${fall.box}"[^>]*>`));
+    expect(text(box)).toMatch(
       sprache === 'de'
-        ? /1 von 37 Produkten habe ich selbst getestet\. Von weiteren habe ich nur Maße gemessen, ohne Zündtests\./
-        : /I have tested 1 of 37 products myself\. For others I have only measured dimensions, without ignition tests\./,
+        ? /^Stand der Tests: 1 von 37 Produkten habe ich selbst getestet\. Von weiteren habe ich nur Maße gemessen\. Wie, steht unter So teste ich ?\.$/
+        : /^Test status: I have tested 1 of 37 products myself\. [^.]*\bmeasured dimensions\b[^.]*\. [^.]+\.$/,
     );
+    expect(text(box).match(fall.zuendtest), 'ignition tests or quality in the status box').toBeNull();
+    expect(tags(box, 'a').map((a) => a.href)).toEqual([sprache === 'de' ? '#so-testen-wir' : '#how-i-test']);
   });
 });
 
@@ -1632,8 +1672,10 @@ describe('llms.txt with the measurements', () => {
     expect(zeile).toContain(
       'Tabelle mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, je Set aufklappbar',
     );
-    expect(zeile).toContain('Zündtests noch nicht veröffentlicht');
-    expect(zeile).toContain('Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft');
+    // Since 17 December 2026: no word on ignition tests and no summary of the test method (it has its own line).
+    expect(zeile).not.toMatch(/Zündtest/);
+    expect(zeile).not.toContain('Kurzfassung der Testmethode');
+    expect(zeile).toMatch(/\(Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft\)$/);
     expect(zeile).not.toMatch(/getestet|Testergebnis/);
     for (const muster of [...INTERN, ...HAENDLER]) expect(inhalt, `${muster}`).not.toMatch(muster);
   });
@@ -1648,6 +1690,8 @@ describe('sentences on the dates of the data under the table, with changed data'
   const ohne = (m: Messungen, ...felder: string[]) => felder.forEach((f) => delete m[f]);
   type Saetze = Record<Tabelle, string[]>;
   // `loch`: the one sentence on the hole diameters of rods and strikers together, after the sentences of the tables.
+  // Where the rod diameters come from (own measurement or photo) has no sentence of its own since 17 December 2026 (the
+  // mark "aus Foto" / "from photo" stands at each such value): the scenarios that change it check that none appears.
   const SZENARIEN: {
     fall: string;
     aendern: (liste: Produkt[]) => void;
@@ -1668,15 +1712,13 @@ describe('sentences on the dates of the data under the table, with changed data'
       },
       de: {
         staebe: [
-          'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026 und 22. November 2026. Durchmesser: eigene Messung, bei 1 Stab aus einem Foto vermessen.',
+          'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026 und 22. November 2026.',
         ],
         striker: ['Datenstand Striker: Griffe und Paracordverlängerungen 22. November 2026.'],
         sets: [],
       },
       en: {
-        staebe: [
-          'Rod data as of: lengths, handles and paracord extensions 21 November 2026 and 22 November 2026. Diameter: my own measurement, for 1 rod measured from a photo.',
-        ],
+        staebe: ['Rod data as of: lengths, handles and paracord extensions 21 November 2026 and 22 November 2026.'],
         striker: ['Striker data as of: handles and paracord extensions 22 November 2026.'],
         sets: [],
       },
@@ -1698,12 +1740,8 @@ describe('sentences on the dates of the data under the table, with changed data'
           ohne(m, 'loch_mm', 'loch_herkunft');
         }
       },
-      de: {
-        staebe: ['Durchmesser: aus einem Foto vermessen.'],
-        striker: [],
-        sets: ['Datenstand Schnur: 22. November 2026.'],
-      },
-      en: { staebe: ['Diameter: measured from a photo.'], striker: [], sets: ['Cord data as of: 22 November 2026.'] },
+      de: { staebe: [], striker: [], sets: ['Datenstand Schnur: 22. November 2026.'] },
+      en: { staebe: [], striker: [], sets: ['Cord data as of: 22 November 2026.'] },
       loch: { de: [], en: [] },
     },
     {
@@ -1738,16 +1776,12 @@ describe('sentences on the dates of the data under the table, with changed data'
         von(liste, 'stab-bushmen-hardy-xl').loch_herkunft = 'eigene-messung';
       },
       de: {
-        staebe: [
-          'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026. Durchmesser: eigene Messung.',
-        ],
+        staebe: [FALL.de.datenstand[0]],
         striker: [FALL.de.datenstand[1]],
         sets: [FALL.de.datenstand[2]],
       },
       en: {
-        staebe: [
-          'Rod data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026. Diameter: my own measurement.',
-        ],
+        staebe: [FALL.en.datenstand[0]],
         striker: [FALL.en.datenstand[1]],
         sets: [FALL.en.datenstand[2]],
       },
@@ -2304,6 +2338,36 @@ describe('a rod or striker with measurements that is in no set', () => {
   });
 });
 
+/**
+ * Buffer and minimum cord in "Begriffe erklärt" (approved outline of 17 December 2026, item 8): the German explanations
+ * written out (formula, the sideways position of the striker hand, the rod extension counted twice, buffer = cord minus
+ * minimum cord), and the two sentences the hint box below the table says, which "Begriffe erklärt" no longer repeats, in
+ * both languages as they stood before (the English ones only to check they are gone).
+ */
+const PUFFER_BEGRIFFE = {
+  puffer: {
+    de: 'freie Schnurlänge minus Stab gesamt minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze. Die seitliche Lage der Strikerhand ist nicht berücksichtigt.',
+    weg: {
+      de: 'Negativ heißt: Die freie Schnur reicht rechnerisch nicht bis zur Spitze.',
+      en: 'Negative means that the free cord does not reach the tip on paper.',
+    },
+  },
+  mindest: {
+    de: 'Striker-Verlängerung plus zweimal Stab-Verlängerung plus Stab gesamt. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand, und die Schnur tritt erst am Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.',
+    weg: {
+      de: 'So lang muss die Schnur (einfach) rechnerisch mindestens sein.',
+      en: 'This is the minimum length the cord (single length) must have, on paper.',
+    },
+  },
+} as const;
+/** The hint box on buffer and minimum cord below the table, unchanged and shown (outline item 7): its four sentences. */
+const PUFFER_KASTEN: Record<Sprache, string> = {
+  de: 'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Der Puffer sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Ist er negativ, reicht die freie Schnur rechnerisch nicht bis zur Spitze. Die Mindestschnur ist die Länge, die die Schnur rechnerisch mindestens haben muss.',
+  en: 'Buffer and minimum cord length are calculated and have not yet been checked in practice. The buffer shows how much cord is left beyond the tip of the rod, on paper. If it is negative, the free cord does not reach the tip on paper. The minimum cord length is the minimum length the cord must have, on paper.',
+};
+/** The sentences of a text (split after . ! ? before a space). */
+const saetze = (t: string) => t.split(/(?<=[.!?])\s+/);
+
 /** The terms of "Begriffe erklärt": those of the three old tables, the paracord extension of rod and striker in one. */
 const BEGRIFFE = {
   de: [
@@ -2385,6 +2449,22 @@ describe.each(SPRACHEN)('terms, hint box and notes of the table (%s)', (sprache)
     const ausserhalb = text(teil.replace(/<details\b[\s\S]*?<\/details>/g, ' '));
     expect(ausserhalb).toContain(fall.hinweisPuffer);
     for (const satz of fall.datenstand) expect(ausserhalb).toContain(satz);
+    // The hint box on buffer and minimum cord: its four sentences, shown (outside every collapsible block).
+    const kasten = text(element(teil, /<div\b[^>]*class="box box-hinweis"[^>]*>/));
+    expect(kasten).toBe(PUFFER_KASTEN[sprache]);
+    expect(saetze(kasten), 'sentences of the hint box').toHaveLength(4);
+    // Buffer and minimum cord in "Begriffe erklärt": the two sentences of the box are not repeated; the rest stays (in
+    // German written out; in English as many sentences as in German).
+    for (const [name, begriff] of [
+      ['puffer', BEGRIFFE[sprache][12]],
+      ['mindest', BEGRIFFE[sprache][13]],
+    ] as const) {
+      const erklaerung = eintraege.find((e) => e.begriff === begriff)!.erklaerung;
+      const soll = PUFFER_BEGRIFFE[name];
+      expect(erklaerung, `${begriff}: the sentence of the box`).not.toContain(soll.weg[sprache]);
+      if (sprache === 'de') expect(erklaerung, begriff).toBe(soll.de);
+      else expect(saetze(erklaerung), `${begriff}: sentences`).toHaveLength(saetze(soll.de).length);
+    }
   });
 
   it('writes no "kein Hinweis" or "none" anywhere and no empty line in the blocks', async () => {
@@ -2585,13 +2665,14 @@ describe.each(SPRACHEN)('marks "aus Foto" and "Annahme" in the rows of the sets 
  * The ids of the comparison pages on main at c1b0ad1 (its build of 11 December 2026), the last with the tables of rods,
  * strikers and sets: page, sections, the three tables and the rows of 12 rods, 11 strikers and 13 sets (the ids of
  * IDS, the same then). Links and bookmarks may point at any of them. The ids of the two captions of the tables that are
- * gone: ALTE_CAPTIONS.
+ * gone: ALTE_CAPTIONS. Not kept: md-tabelle-1, the region of the table "Messgrößen auf einen Blick" / "Measurements at a
+ * glance" in the section "So teste ich", which left the comparison page with the table (approved outline of
+ * 17 December 2026, item 10; the table stays on the test method page): WEGGEFALLENE_IDS.
  */
 const ALTE_IDS: Record<Sprache, string[]> = {
   de: [
     'hauptmenue',
     'inhalt',
-    'md-tabelle-1',
     'produkte',
     'rechner',
     'rechner-alter',
@@ -2609,7 +2690,6 @@ const ALTE_IDS: Record<Sprache, string[]> = {
   en: [
     'hauptmenue',
     'inhalt',
-    'md-tabelle-1',
     'products',
     'calculators',
     'calculators-title',
@@ -2625,6 +2705,8 @@ const ALTE_IDS: Record<Sprache, string[]> = {
     ...IDS.sets,
   ],
 };
+/** Ids of the page on main at c1b0ad1 that are gone on purpose (see ALTE_IDS). */
+const WEGGEFALLENE_IDS = ['md-tabelle-1'];
 /** The ids of the two tables that are gone (their sections). */
 const ALTE_ABSCHNITTE: Record<Sprache, string[]> = { de: ['staebe', 'striker'], en: ['rods', 'strikers'] };
 /** The ids of the captions of those two tables on main at c1b0ad1. */
@@ -2691,6 +2773,10 @@ describe.each(SPRACHEN)('old anchors, headers and headings of the comparison pag
       'old ids not there exactly once',
     ).toEqual([]);
     expect([...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))], 'ids twice').toEqual([]);
+    expect(
+      WEGGEFALLENE_IDS.filter((id) => anzahl(id) > 0),
+      'ids gone with the table of the test method',
+    ).toEqual([]);
     // The sections of the tables that are gone: empty spans in the section of the table, before its heading.
     const abschnitt = element(messteil(html), /<section\b[^>]*aria-labelledby="sets"[^>]*>/);
     const h3 = abschnitt.indexOf('<h3 id="sets">');

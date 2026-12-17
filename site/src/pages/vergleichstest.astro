@@ -7,14 +7,11 @@ import Foto from '../components/Foto.astro';
 import Messdaten from '../components/Messdaten.astro';
 import holzTipi from '../assets/bilder/holz-tipi-rauch.jpg';
 import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
-import Ueberschriften from '../components/Ueberschriften.astro';
-import { compiledContent } from '../texte/testmethodik.md';
 import { SITE } from '../site';
 import { EIGNUNG, KATEGORIEN } from '../lib/labels';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { datumIso, zahlFlexibel } from '../lib/format';
-import { tabelleNachUeberschrift } from '../lib/methode';
 import { produktseitenAdressen } from '../lib/produktseiten';
 import { messdaten, produkttabelle } from '../lib/messdaten';
 
@@ -27,7 +24,6 @@ const getestet = produkte.filter((p) => p.data.eigenerTest);
 const { staebe, striker, sets } = messdaten(produkte, 'de');
 const gemessen = staebe.length + striker.length + sets.length;
 const allgemein = produkttabelle(produkte);
-const messgroessen = tabelleNachUeberschrift(await compiledContent(), 'Messgrößen auf einen Blick');
 
 const krumen: Krume[] = [
   { name: 'Start', pfad: pfade.start },
@@ -35,8 +31,8 @@ const krumen: Krume[] = [
 ];
 const description =
   gemessen > 0
-    ? `Feuerstahl-Vergleich: Produkttabelle mit eigenen Maßen von ${staebe.length} Stäben, ${striker.length} Strikern und ${sets.length} Sets, dazu die Testmethode in Kürze und Links zu den Rechnern.`
-    : 'Unabhängiger Vergleichstest von Feuerstahl, Striker und Verbindung: Produkttabelle, Testmethode in Kürze und Links zu den Rechnern.';
+    ? `Feuerstahl-Vergleich: Produkttabelle mit eigenen Maßen von ${staebe.length} Stäben, ${striker.length} Strikern und ${sets.length} Sets, mit Links zu Testmethode und Rechnern.`
+    : 'Unabhängiger Vergleichstest von Feuerstahl, Striker und Verbindung: Produkttabelle mit Links zu Testmethode und Rechnern.';
 
 function masse(m: { laenge_mm?: number; durchmesser_mm?: number; gewicht_g?: number }): string[] {
   const teile: string[] = [];
@@ -108,10 +104,32 @@ const jsonLd = [
         {sets.length > 0 && (
           <p class="kopf-sprung">
             <a class="knopf knopf-zweit" href="#sets">
-              Zu den {sets.length} gemessenen Sets
+              Zu den gemessenen Sets
             </a>
           </p>
         )}
+        <aside class="box box-hinweis" aria-label="Stand der Tests">
+          {getestet.length === 0 ? (
+            gemessen > 0 ? (
+              <p>
+                <strong>Stand der Tests:</strong> Bisher habe ich die Maße von {staebe.length} Stäben, {striker.length}{' '}
+                Strikern und {sets.length} Sets gemessen.
+              </p>
+            ) : (
+              <p>
+                <strong>Die ersten Testergebnisse werden gerade erarbeitet.</strong> Hier steht,{' '}
+                <a href="#so-testen-wir">wie ich teste</a>.
+              </p>
+            )
+          ) : (
+            <p>
+              <strong>Stand der Tests:</strong> {getestet.length} von {produkte.length}{' '}
+              {produkte.length === 1 ? 'Produkt' : 'Produkten'} habe ich selbst getestet.
+              {gemessen > 0 && ' Von weiteren habe ich nur Maße gemessen.'} Wie, steht unter{' '}
+              <a href="#so-testen-wir">So teste ich</a>.
+            </p>
+          )}
+        </aside>
       </div>
       <Foto
         bild={holzTipi}
@@ -121,30 +139,6 @@ const jsonLd = [
         class="seitenbild bild-unten"
       />
     </div>
-
-    <aside class="box box-hinweis" aria-label="Stand der Tests">
-      {getestet.length === 0 ? (
-        gemessen > 0 ? (
-          <p>
-            <strong>Stand der Tests:</strong> Bisher habe ich die Maße von {staebe.length} Stäben, {striker.length}{' '}
-            Strikern und {sets.length} Sets gemessen. Das sind eigene Messungen von Maßen. Zündtests habe ich noch nicht
-            veröffentlicht. Wie ich messe und teste, steht unter <a href="#so-testen-wir">So teste ich</a>.
-          </p>
-        ) : (
-          <p>
-            <strong>Die ersten Testergebnisse werden gerade erarbeitet.</strong> Hier steht,{' '}
-            <a href="#so-testen-wir">wie ich teste</a>.
-          </p>
-        )
-      ) : (
-        <p>
-          <strong>Stand der Tests:</strong> {getestet.length} von {produkte.length}{' '}
-          {produkte.length === 1 ? 'Produkt' : 'Produkten'} habe ich selbst getestet.
-          {gemessen > 0 && ' Von weiteren habe ich nur Maße gemessen, ohne Zündtests.'} Wie, steht unter{' '}
-          <a href="#so-testen-wir">So teste ich</a>.
-        </p>
-      )}
-    </aside>
 
     <section class="abschnitt" id="rechner" aria-labelledby="rechner-titel">
       <!-- Old anchors of the calculators, which used to be on this page: bookmarks land at this note. -->
@@ -231,31 +225,8 @@ const jsonLd = [
     <section class="abschnitt" aria-labelledby="so-testen-wir">
       <h2 id="so-testen-wir">So teste ich</h2>
       <div class="prose">
-        <p>Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst.</p>
-        <ul>
-          <li>
-            <strong>Feuerstahl:</strong> Ich messe Maße, Gewicht und Abtrag und mache die Zündtests mit meinem
-            Referenz-Striker.
-          </li>
-          <li>
-            <strong>Striker:</strong> Ich messe Maße und Gewicht und mache die Zündtests an meinem Referenz-Stab.
-          </li>
-          <li>
-            <strong>Verbindung:</strong> Schnur, Shockcord oder Kette zwischen Stab und Striker.
-          </li>
-          <li>
-            <strong>Set:</strong> Stab, Striker und Verbindung wie geliefert.
-          </li>
-        </ul>
         <p>
-          Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referenz-Striker und für alle Striker
-          denselben Referenz-Stab.
-        </p>
-        <Ueberschriften ab={3}>
-          <Fragment set:html={`<p>Tabelle: Messgrößen auf einen Blick</p>${messgroessen}`} />
-        </Ueberschriften>
-        <p>
-          <a href={url(pfade.testmethode)}>Die ganze Testmethode</a>
+          Wie ich messe und teste, steht in der <a href={url(pfade.testmethode)}>Testmethode</a>.
         </p>
       </div>
     </section>

@@ -1,16 +1,22 @@
-// The test method on a page of its own and its summary on the comparison page, rendered with the Astro container in
-// German and English.
+// The test method on a page of its own and the pointer to it on the comparison page, rendered with the Astro container
+// in German and English.
 // - /testmethode/ and /en/test-method/ show the whole of src/texte/testmethodik.md and src/texte/en/testmethodik.md:
 //   every heading of the Markdown as an H2 in the same order, the full running text, every link of it still a link
-//   (on the English page links to pages not translated yet would turn into "(coming soon)"); one H1, a title and a
-//   description of their own, breadcrumbs Start / Home › comparison › test method with the matching BreadcrumbList, a
-//   WebPage in JSON-LD, canonical, hreflang de, en and x-default and the language switcher.
-// - The comparison page keeps the section #so-testen-wir / #how-i-test as a summary: the table "Messgrößen auf einen
-//   Blick" / "Measurements at a glance" exactly once, with the rows of the Markdown table (taken from the Markdown, not
-//   kept twice), none of the other headings and no paragraph or list item of the method, and a link to the new page.
-//   The box at the top still links to the anchor, with and without tested products.
+//   (on the English page links to pages not translated yet would turn into "(coming soon)"); the table "Messgrößen auf
+//   einen Blick" / "Measurements at a glance" under its heading with every row of the Markdown, nothing folded; one H1,
+//   a title and a description of their own, breadcrumbs Start / Home › comparison › test method with the matching
+//   BreadcrumbList, a WebPage in JSON-LD, canonical, hreflang de, en and x-default and the language switcher. The section
+//   "Messungen ohne Zündtest" / "Measurements without ignition tests" says "Es sind keine Testergebnisse." / "They are
+//   not test results." and no longer that ignition tests are not published yet (operator's decision of 17 December 2026).
+// - The comparison page keeps the section #so-testen-wir / #how-i-test (old links land there), since 17 December 2026
+//   with its heading and one sentence that links the test method page, nothing else: no list, no table (the table of the
+//   method is nowhere on the page, nor its title), none of the headings and no paragraph or list item of the method. The
+//   box at the top still links to the anchor where it has a link (without measurements, and with tested products). The
+//   meta description ends with the links to the test method and the calculators, no "Testmethode in Kürze" any more.
 // - "Über mich" / "About me" link to the new page, not to the anchor; llms.txt names the new page.
-// - tabelleNachUeberschrift (src/lib/methode.ts) stops the build when the heading or its table is missing.
+// - tabelleNachUeberschrift (src/lib/methode.ts) stops the build when the heading or its table is missing. No page uses
+//   it since 17 December 2026 (src/lib/methode.ts and site/CLAUDE.md: it goes together with its tests below); while it
+//   exists it stays tested, and the test of the real Markdown also checks the table the test method page shows.
 // Expectations come from the Markdown files; the addresses are those of docs/spec-englisch.md, item 2. The delivered
 // pages (layout, axe, sitemap, hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -54,7 +60,12 @@ afterEach(() => {
 
 type Komponente = typeof Testmethode;
 
-/** What each language has: pages, Markdown, the table the comparison page shows and its anchor (spec item 2). */
+/**
+ * What each language has: pages, Markdown, the table of the method (shown on its page only since 17 December 2026), the
+ * anchor of the section on the comparison page (spec item 2), the sentence of that section (German written out; the
+ * English wording may still change in the review of the translation: one sentence), the sentence of the method that
+ * says the measurements are no test results, and the one on unpublished ignition tests that left it.
+ */
 const FALL: Record<
   Sprache,
   {
@@ -66,6 +77,9 @@ const FALL: Record<
     krumen: [string, string][];
     lang: string;
     folgt: string;
+    verweis: string | RegExp;
+    keineErgebnisse: string;
+    unveroeffentlicht: RegExp;
   }
 > = {
   de: {
@@ -81,6 +95,9 @@ const FALL: Record<
     ],
     lang: 'de-DE',
     folgt: '(Artikel folgt)',
+    verweis: 'Wie ich messe und teste, steht in der Testmethode.',
+    keineErgebnisse: 'Es sind keine Testergebnisse.',
+    unveroeffentlicht: /Zündtests[^.]*nicht veröffentlicht/,
   },
   en: {
     methode: { seite: TestMethod, pfad: 'en/test-method/' },
@@ -95,6 +112,9 @@ const FALL: Record<
     ],
     lang: 'en-GB',
     folgt: '(coming soon)',
+    verweis: /^[^.]+\.$/,
+    keineErgebnisse: 'They are not test results.',
+    unveroeffentlicht: /not (?:yet )?published[^.]*ignition|ignition[^.]*not (?:yet )?published/,
   },
 };
 const SPRACHEN: Sprache[] = ['de', 'en'];
@@ -230,6 +250,23 @@ describe.each(SPRACHEN)('test method page (%s)', (sprache) => {
     expect(fehlend, 'link targets of the Markdown without as many links on the page').toEqual([]);
   });
 
+  it('shows the table of the measurements under its heading with every row of the Markdown, nothing folded; no word of unpublished ignition tests', async () => {
+    const inhalt = main(await rendern(fall.methode.seite, pfad));
+    const abschnitt = abschnitte(inhalt).find((a) => a.text === fall.tabelle);
+    expect(abschnitt, `heading „${fall.tabelle}“ on the page`).toBeDefined();
+    expect(abschnitt!.ebene).toBe(2);
+    const [tabelle] = tabellen(abschnitt!.html);
+    expect(tabelle, `table below „${fall.tabelle}“`).toBeDefined();
+    expect(zeilen(tabelle)).toEqual(await markdownTabelle(sprache));
+    expect(inhalt, 'collapsible blocks on the page').not.toMatch(/<details\b/);
+    // "Messungen ohne Zündtest": no test results, and no sentence on unpublished ignition tests.
+    const md = text(await fall.markdown());
+    expect(md).toContain(fall.keineErgebnisse);
+    expect(text(inhalt)).toContain(fall.keineErgebnisse);
+    expect(md.match(fall.unveroeffentlicht), 'Markdown').toBeNull();
+    expect(text(inhalt).match(fall.unveroeffentlicht), 'page').toBeNull();
+  });
+
   it('has its own title and description, canonical, breadcrumbs and JSON-LD WebPage with BreadcrumbList', async () => {
     const html = await rendern(fall.methode.seite, pfad);
     const vergleich = await rendern(fall.vergleich.seite, fall.vergleich.pfad);
@@ -302,27 +339,46 @@ describe.each(SPRACHEN)('comparison page, section on the test method (%s)', (spr
   const abschnitt = (html: string) =>
     teil(html, new RegExp(`<section\\b[^>]*aria-labelledby="${anker}"[^>]*>`), 'section');
 
-  it('shows the table of the Markdown exactly once, in the section, with its rows and title', async () => {
+  it('has in the section its heading and one sentence with one link, to the test method page; no list, no table', async () => {
+    const html = await rendern(fall.vergleich.seite, pfad);
+    const s = abschnitt(html);
+    // Everything in the section: the H2, the prose block, one paragraph in it.
+    const elemente = [...s.matchAll(/<([a-z][a-z0-9]*)\b/g)].map((m) => m[1]).filter((t) => t !== 'section');
+    expect(elemente, 'elements of the section').toEqual(['h2', 'div', 'p', 'a']);
+    expect(text(teil(s, /<h2\b[^>]*>/, 'h2'))).toBe(fall.krumen.at(-1)![0]);
+    const absatz = text(teil(s, /<p\b[^>]*>/, 'p')).replace(/ \./g, '.');
+    if (typeof fall.verweis === 'string') expect(absatz).toBe(fall.verweis);
+    else expect(absatz).toMatch(fall.verweis);
+    expect(absatz.split(/(?<=[.!?])\s+/), 'sentences').toHaveLength(1);
+    expect(links(s, pfad), 'links of the section').toEqual([absoluteUrl(fall.methode.pfad)]);
+  });
+
+  it('has the table of the method nowhere on the page, nor its title', async () => {
     const soll = await markdownTabelle(sprache);
     const html = await rendern(fall.vergleich.seite, pfad);
     const gleicherKopf = tabellen(html).filter((t) => JSON.stringify(zeilen(t)[0]) === JSON.stringify(soll[0]));
-    expect(gleicherKopf, 'tables with the header row of the Markdown table').toHaveLength(1);
-
-    const imAbschnitt = tabellen(abschnitt(html));
-    expect(imAbschnitt).toHaveLength(1);
-    expect(zeilen(imAbschnitt[0])).toEqual(soll);
-    expect(text(teil(imAbschnitt[0], /<caption\b[^>]*>/, 'caption'))).toBe(fall.tabelle);
-    // The title once in the section, as the caption (no heading of the same name above it). Elsewhere on the page it
-    // may be mentioned, e.g. in a link text or the description.
-    expect(text(abschnitt(html)).split(fall.tabelle).length - 1, `„${fall.tabelle}“ in the section`).toBe(1);
+    expect(gleicherKopf, 'tables with the header row of the Markdown table').toEqual([]);
+    expect(text(main(html)), `„${fall.tabelle}“ on the page`).not.toContain(fall.tabelle);
   });
 
-  it('shows none of the other headings and no paragraph or list item of the method', async () => {
+  it.each([
+    ['without tested products', []],
+    ['with a tested product', [GETESTET]],
+  ])('ends the meta description with the links to the test method and the calculators (%s)', async (_, produkte) => {
+    stand.produkte = produkte;
+    const beschreibung =
+      tags(await rendern(fall.vergleich.seite, pfad), 'meta').find((m) => m.name === 'description')?.content ?? '';
+    expect(beschreibung).toMatch(
+      sprache === 'de' ? / mit Links zu Testmethode und Rechnern\.$/ : /\btest method\b[^.]*\bcalculators\.$/,
+    );
+    expect(beschreibung).not.toMatch(/in Kürze|in brief/);
+  });
+
+  it('shows none of the headings and no paragraph or list item of the method', async () => {
     const md = await fall.markdown();
     const html = await rendern(fall.vergleich.seite, pfad);
-    const andere = ueberschriften(md)
-      .map((u) => u.text)
-      .filter((t) => t !== fall.tabelle);
+    const andere = ueberschriften(md).map((u) => u.text);
+    expect(andere).toContain(fall.tabelle);
     expect(andere.length).toBeGreaterThan(5);
     const titel = ueberschriften(html).map((u) => u.text);
     expect(andere.filter((t) => titel.includes(t))).toEqual([]);
@@ -376,6 +432,7 @@ describe('llms.txt', () => {
 });
 
 // --- tabelleNachUeberschrift -----------------------------------------------------------------------------------------
+// No page uses it since 17 December 2026 (see the head of this file); it stays tested while it exists.
 
 describe('tabelleNachUeberschrift', () => {
   const T1 = '<table><tr><td>eins</td></tr></table>';

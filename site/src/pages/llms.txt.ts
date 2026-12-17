@@ -55,10 +55,10 @@ export const GET: APIRoute = async () => {
   const anzahl = (kategorie: string) => gemessen.filter((p) => p.data.kategorie === kategorie).length;
   z.push(
     produkte.length === 0
-      ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode und Stand der Tests; noch keine Produkte erfasst`
-      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode, Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests${
+      ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Stand der Tests; noch keine Produkte erfasst`
+      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests${
           gemessen.length > 0
-            ? `; Tabelle mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set aufklappbar (Zündtests noch nicht veröffentlicht; Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
+            ? `; Tabelle mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set aufklappbar (Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
             : ''
         }`,
   );
