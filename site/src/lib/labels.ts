@@ -47,7 +47,7 @@ export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?
   hersteller: {
     name: 'Hersteller',
     text: 'Was sich aus den Tests für die Verbesserung von Produkten ableiten lässt.',
-    leer: 'Inhalte für Hersteller folgen mit den ersten Testergebnissen.',
+    leer: 'Inhalte für Hersteller folgen.',
   },
 };
 
@@ -144,7 +144,7 @@ export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text
     id: 'manufacturers',
     name: 'Manufacturers',
     text: 'What the tests suggest for improving products.',
-    leer: 'Content for manufacturers will follow with the first test results.',
+    leer: 'Content for manufacturers will follow.',
   },
 };
 
