@@ -8,8 +8,9 @@
 // "ohne Zündtests" / "without ignition tests" (the test method keeps those words for its section on measurements).
 // The patterns also find sentences that there are no test results yet or that they are being prepared ("noch keine
 // eigenen Testergebnisse veröffentlicht" in llms.txt, "Die ersten Testergebnisse werden gerade erarbeitet." in the
-// status box without products; follow-up decision of 17 December 2026), not that something is no test result or the
-// label of a background article.
+// status box without products; follow-up decision of 17 December 2026) and that something follows with the first test
+// results (the empty Hersteller page until the same decision, now „Inhalte für Hersteller folgen.“), not that something
+// is no test result or the label of a background article.
 // Control: the patterns find every such sentence that stood on main at c85bc06, and not the sentences the site keeps
 // (those of the test method, the labels and the state line of llms.txt with tested products). Every delivered text of the built site
 // (all pages, Markdown versions, llms.txt): tests/e2e/messdaten.spec.ts, with the same patterns.
@@ -130,6 +131,9 @@ describe('no sentence on the state of the ignition tests', () => {
       'Test status: I have tested 1 of 37 products myself. For others I have only measured dimensions. The test method explains how.',
       'Hier veröffentliche ich meine Testergebnisse zu den Produkten.',
       'This is where I publish my test results on the products.',
+      // the empty Hersteller page since the decision of 17 December 2026 (src/lib/labels.ts)
+      'Inhalte für Hersteller folgen. Bis dahin findest du alle bisherigen Artikel im Blog.',
+      'Content for manufacturers will follow.',
       '„Linkshändig“ oder „für Linkshänder“ liest du als Herstellerangabe, nicht als Testergebnis.',
     ])
       expect(zuendtestStand(bleibt), bleibt).toEqual([]);
@@ -144,6 +148,10 @@ describe('no sentence on the state of the ignition tests', () => {
       'There are no test results yet.',
       'Ignition tests are in progress.',
       'I have not published any test results yet.',
+      'Inhalte folgen, sobald die ersten Testergebnisse vorliegen.',
+      'Mehr dazu mit meinen ersten eigenen Zündtests.',
+      'Content will follow once the first test results are in.',
+      'More on this with my first ignition tests.',
     ])
       expect(zuendtestStand(satz), satz).not.toEqual([]);
   });

@@ -5,8 +5,10 @@
 // delivered text (tests/e2e/messdaten.spec.ts, the crawl of the site).
 //
 // - ZUENDTEST_STAND: a sentence that says ignition tests or test results are not published (yet), that there are none
-//   yet, or that they are being prepared, in German or English, within one sentence (no full stop, question or
-//   exclamation mark, semicolon or bracket between the words). Not found, and allowed: that something is no test result
+//   yet, that they are being prepared, or that something follows with (or once there are) the first of them ("Inhalte für
+//   Hersteller folgen mit den ersten Testergebnissen.", until the follow-up decision of 17 December 2026 on the empty
+//   Hersteller page), in German or English, within one sentence (no full stop, question or exclamation mark, semicolon
+//   or bracket between the words). Not found, and allowed: that something is no test result
 //   ("Es sind keine Testergebnisse.", "They are not test results.", "nicht als Testergebnis"), the label of a background
 //   article ("enthält keine eigenen Testergebnisse", "contains no test results of my own", "weder eigene Messungen noch
 //   eigene Testergebnisse"), and the state line of llms.txt with tested products ("eigene Testergebnisse zu 1 Produkt
@@ -48,6 +50,11 @@ export const ZUENDTEST_STAND: RegExp[] = [
     String.raw`\b${EN}\b${SATZ}{0,60}\b(?:being\s+(?:prepared|worked\s+on)|in\s+(?:preparation|progress)|under\s+way)\b`,
     'i',
   ),
+  // Something follows with or once there are the first ones: "Inhalte für Hersteller folgen mit den ersten
+  // Testergebnissen.", "sobald die ersten Zündtests vorliegen", "will follow with the first test results", "once the
+  // first ignition tests are done". Not "mit den ersten Tests" / "with the first tests" (generic "Tests", see DE).
+  new RegExp(String.raw`\b(?:mit|sobald)\s+(?:den\s+|die\s+|meinen\s+|meine\s+)?ersten\s+(?:eigenen\s+)?${DE}`, 'i'),
+  new RegExp(String.raw`\b(?:with|once)\s+(?:the\s+|my\s+)?first\s+(?:own\s+)?${EN}`, 'i'),
 ];
 
 /** The measurements described as made without ignition tests. */
@@ -107,6 +114,16 @@ export const ALTE_SAETZE: { satz: string; wo: string; muster: 'stand' | 'ohne' }
     wo: 'status box without products',
     muster: 'stand',
     satz: 'The first test results are being prepared. Here is how I test.',
+  },
+  {
+    wo: 'empty Hersteller page (src/lib/labels.ts, ZIELGRUPPEN.hersteller.leer)',
+    muster: 'stand',
+    satz: 'Inhalte für Hersteller folgen mit den ersten Testergebnissen.',
+  },
+  {
+    wo: 'empty Hersteller page (src/lib/labels.ts, ZIELGRUPPEN_EN.hersteller.leer)',
+    muster: 'stand',
+    satz: 'Content for manufacturers will follow with the first test results.',
   },
 ];
 

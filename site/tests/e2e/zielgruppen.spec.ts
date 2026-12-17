@@ -2,8 +2,9 @@
 // page shows one chip per group under "Einstieg nach Zielgruppe", beginners first and
 // manufacturers last: a link to the group page if the group has published articles, otherwise
 // plain text "<name> (noch keine Artikel)" and no link. A group page without published articles stays reachable, but is noindex
-// and missing from the sitemap and llms.txt; for manufacturers it says that contents follow with
-// the first test results. A group with published articles is indexable, in the sitemap and lists
+// and missing from the sitemap and llms.txt; for manufacturers it says „Inhalte für Hersteller folgen.“
+// and nothing about test results (operator's decision of 17 December 2026: no sentence reports the
+// state of the ignition tests). A group with published articles is indexable, in the sitemap and lists
 // exactly its published articles, no drafts.
 // The generic hint of the other empty groups is checked together with noindex on pages rendered from synthetic articles
 // (tests/unit/zielgruppen-leer.test.ts), whatever the real articles are: since the striker article was published
@@ -45,8 +46,12 @@ const istId = (z: string): z is Id => Object.hasOwn(ZIELGRUPPEN, z);
 
 /** Start of the generic hint on an empty group page (tests/unit/zielgruppen-leer.test.ts checks it in full). */
 const ALLGEMEIN_ANFANG = 'Für diese Zielgruppe gibt es noch keine Artikel.';
-/** Manufacturers: contents follow with the first test results (wording may vary slightly). */
-const HERSTELLER_LEER = /Inhalte\b[^.]*\bfolgen\b[^.]*\bersten Testergebnissen\b/;
+/**
+ * Manufacturers: the first paragraph of the hint box, exactly „Inhalte für Hersteller folgen.“ and then the sentence on the
+ * blog (decision of 17 December 2026; tests/unit/zielgruppen-leer.test.ts checks it with synthetic articles as well).
+ */
+const HERSTELLER_LEER =
+  /^\s*Inhalte für Hersteller folgen\.\s+Bis dahin findest du alle bisherigen Artikel im\s+Blog\s*\.\s*$/;
 
 /** English names of the groups (docs/glossar.md), written out. */
 const ZIELGRUPPEN_EN: Record<Id, string> = {
@@ -315,7 +320,9 @@ test.describe('Zielgruppen', () => {
     }
   });
 
-  test('the empty Hersteller page says that contents follow with the first test results', async ({ page }) => {
+  test('the empty Hersteller page says „Inhalte für Hersteller folgen.“, nothing about test results', async ({
+    page,
+  }) => {
     // Once Hersteller has a published article, tests/unit/zielgruppen-leer.test.ts still checks the text with synthetic
     // articles.
     test.skip(
@@ -324,8 +331,9 @@ test.describe('Zielgruppen', () => {
     );
     await page.goto(seite('hersteller'));
     const inhalt = page.locator('main');
-    await expect(inhalt).toContainText(HERSTELLER_LEER);
+    await expect(inhalt.locator('.box-info p').first()).toHaveText(HERSTELLER_LEER);
     await expect(inhalt).not.toContainText(ALLGEMEIN_ANFANG);
+    await expect(inhalt).not.toContainText(/Testergebnis/i);
   });
 
   test('a target group with published articles is indexable, in the sitemap and lists exactly its articles', async ({
