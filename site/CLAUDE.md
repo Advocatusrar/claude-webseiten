@@ -151,8 +151,9 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
   **Hauptmenü und Fußzeile:** Das Hauptmenü (`SiteHeader.astro`, Liste `namen`) führt Start, Vergleichstest, Set-Finder,
   Rechner, Blog, Unnützes Wissen (nur deutsch) und Über mich. „Kontakt“ steht seit der Entscheidung des Betreibers vom
-  14.12.2026 nicht mehr im Menü, sondern in der Fußzeile (`SiteFooter.astro`: Rechner, Über mich, Kontakt, Impressum,
-  Datenschutz), in beiden Sprachen. Die Kontaktseite, ihre Adresse, ihr Sprachpaar, die Sitemap und `llms.txt` bleiben
+  14.12.2026 nicht mehr im Menü, sondern in der Fußzeile (`SiteFooter.astro`: Rechner, So teste ich, Über mich, Kontakt, Impressum,
+  Datenschutz), in beiden Sprachen; „So teste ich“ ist seit dem 17.12.2026 ebenfalls dort verlinkt und trägt auf der Testmethode-Seite
+  selbst `aria-current="page"`. Die Kontaktseite, ihre Adresse, ihr Sprachpaar, die Sitemap und `llms.txt` bleiben
   unverändert. Ein neuer Menüpunkt kommt in dieselbe Liste und braucht Platz in einer Zeile (siehe die Tests des Kopfes).
   **Artikel und Zielgruppenseiten** stehen nicht in `SEITEN`, ihre Paare leitet `src/lib/artikelpaare.ts`
   aus den Content Collections ab (`weitereSeiten()`): ein englischer Artikel (Collection `blog-en`) nennt
@@ -170,7 +171,7 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
-- **Testmethode auf zwei Seiten:** Die ausführliche Testmethode steht auf `/testmethode/` (Quelle `src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`). Die Vergleichsseite übernimmt daraus nur die Tabelle unter der Überschrift „Messgrößen auf einen Blick“ bzw. „Measurements at a glance“ über `tabelleNachUeberschrift()` in `src/lib/methode.ts`. Diese Überschrift bleibt deshalb unverändert; wird sie umbenannt, bricht der Build ab, dann auch die Überschrift im Aufruf in `vergleichstest.astro` bzw. `en/comparison.astro` anpassen.
+- **Testmethode:** Die ausführliche Testmethode steht nur auf `/testmethode/` und `/en/test-method/` (Quelle `src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`). Die Vergleichsseite hat seit dem 17.12.2026 unter „So teste ich“ (Sprungmarke `#so-testen-wir`, englisch `#how-i-test`, bleibt für alte Links) nur die Überschrift und einen Satz mit Link auf die Testmethode; die Tabelle „Messgrößen auf einen Blick“ steht nur noch dort. Die Hilfsfunktion `tabelleNachUeberschrift()` in `src/lib/methode.ts` hat dadurch keinen Nutzer in den Seiten mehr; sie bleibt, solange `tests/unit/testmethode.test.ts` sie prüft, und kann mit diesem Test entfallen.
 - **Rechner auf eigener Seite:** Beide Rechner stehen auf `/rechner/` und `/en/calculators/` (`src/pages/rechner.astro`, `src/pages/en/calculators.astro`; Komponenten `RechnerLebensdauer*`, `RechnerAlter*`). „So rechnet der Rechner“, „Parameter“ und „Alle Altersgruppen“ sind aufklappbar (`<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript); der Titel steht als `<h3 class="aufklapp-titel">` in der `<summary>`, damit die Überschriftennavigation ihn erreicht. Anker der Rechner: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich. Die Vergleichsseite hat nur einen kurzen Hinweisabschnitt mit Link; seine id `rechner` (englisch `calculators`) bleibt, und leere `<span id="rechner-lebensdauer">` und `<span id="rechner-alter">` in diesem Abschnitt fangen alte Anker-Links und Lesezeichen auf. Links auf die Rechner: aus `src/texte/` `../rechner/#rechner-lebensdauer` (englisch `../calculators/#rechner-alter`), aus Artikeln `../../rechner/#rechner-lebensdauer` (englisch `../../calculators/#rechner-alter`).
 - **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
   `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
@@ -365,8 +366,9 @@ Vergleichstabelle.
   auf Platz 1 bis 3 liegt“ gilt für die anderen Zwecke weiter. Zu Funken steht auf der Seite nichts; der Betreiber prüft später,
   welches Set viele Funken macht.
 - **Hinweis unter dem Ergebnis** (für alle Zwecke gleich): „Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine
-  Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.“, danach (nur solange kein Zündtest
-  veröffentlicht ist) der Satz zu den Zündtests und am Ende „Datenstand <Datum>.“ / „Data as of <date>.“. Das Datum kommt aus
+  Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.“, danach am Ende „Datenstand <Datum>.“ /
+  „Data as of <date>.“. Ein Satz zu den Zündtests steht nicht dabei (Entscheidung des Betreibers vom 17.12.2026: Auf der Website
+  steht kein Satz, der den Stand der Zündtests meldet). Das Datum kommt aus
   den Daten (`nachweis()` in `src/lib/messdaten.ts`, wie bei der Nachweisleiste der Startseite), nicht von Hand.
 - **Link je Set:** die Produktseite, wenn sie freigegeben ist (`freigegebeneProduktseitenAdressen()`, `noindex: false`), sonst die
   Zeile des Sets in der Vergleichstabelle (`vergleichstest/#<Produkt-id>`, die Zeilen der Tabelle tragen diese ids).

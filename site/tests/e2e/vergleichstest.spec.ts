@@ -1,6 +1,9 @@
-// The comparison page shows intro, test status, calculators, products and test method in this order. The calculators
-// have a page of their own (/rechner/) since 6 December 2026: the section of the comparison page is a short pointer to
-// it, and the old anchors still land there, on both comparison pages: that of the section (#rechner, English
+// The comparison page shows intro, test status, calculators, products and test method in this order. Since 17 December
+// 2026 the status box "Stand der Tests" stands in the text block of the head (the approved outline of package 2): after
+// the lead and the jump button, before the photo, which stands beside the text block on wide screens; that the box
+// comes before the photo on a phone is measured in messdaten.spec.ts (first screen of a phone, 390 × 844). The
+// calculators have a page of their own (/rechner/) since 6 December 2026: the section of the comparison page is a short
+// pointer to it, and the old anchors still land there, on both comparison pages: that of the section (#rechner, English
 // #calculators) and those of the calculators (#rechner-lebensdauer, #rechner-alter, empty spans at the start of the
 // section). The meta description names what the page has. The calculators page and the links to it from other pages:
 // rechner-seite.spec.ts.
@@ -8,7 +11,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { NUR_MOBIL_HELL } from './projekte';
 
 // "So teste ich": the site speaks in the first person of the operator (decision 4 in docs/zieldefinition.md).
-const REIHENFOLGE = ['Einleitung', 'Stand der Tests', 'Rechner', 'Produkte im Vergleich', 'So teste ich'];
+/** The blocks of the page after the breadcrumbs: the head (title, lead, jump button, status box, photo), then the sections. */
+const REIHENFOLGE = ['Einleitung', 'Rechner', 'Produkte im Vergleich', 'So teste ich'];
+/** The text block of the head, in order: lead, jump button, status box (by its label). */
+const KOPF = ['Einleitung', 'Knopf', 'Stand der Tests'];
 /** The old anchors of the calculators, which stood on the comparison pages until 6 December 2026 (both languages). */
 const RECHNER_ANKER = ['rechner-lebensdauer', 'rechner-alter'];
 
@@ -55,24 +61,56 @@ test.describe('Vergleichstest', () => {
         else if (el.matches('section')) namen.push(el.querySelector(':scope > h2')?.textContent?.trim() ?? 'section');
         else namen.push(el.tagName.toLowerCase());
       }
-      return namen;
+      // The head: its children (title, text block, photo) and the children of its text block.
+      const name = (el: Element) =>
+        el.matches('p.lead')
+          ? 'Einleitung'
+          : el.matches('p.kopf-sprung')
+            ? 'Knopf'
+            : el.matches('aside')
+              ? (el.getAttribute('aria-label') ?? 'aside')
+              : el.matches('.prose')
+                ? 'Text'
+                : el.tagName.toLowerCase();
+      return {
+        namen,
+        kopf: [...(kopf?.children ?? [])].map(name),
+        text: [...(kopf?.querySelector(':scope > .prose')?.children ?? [])].map(name),
+        asides: document.querySelectorAll('main aside').length,
+      };
     });
-    expect(bloecke).toEqual(REIHENFOLGE);
+    expect(bloecke.namen).toEqual(REIHENFOLGE);
+    expect(bloecke.kopf, 'the head: title, text block, photo').toEqual(['h1', 'Text', 'picture']);
+    expect(bloecke.text, 'the text block of the head').toEqual(KOPF);
+    expect(bloecke.asides, 'asides in <main>: the status box only').toBe(1);
 
     // The visual order matches the document order (no CSS reordering).
     const teile = [
       page.locator('main p.lead'),
+      page.locator('main p.kopf-sprung'),
       page.locator('main aside[aria-label="Stand der Tests"]'),
-      ...REIHENFOLGE.slice(2).map((titel) =>
+      ...REIHENFOLGE.slice(1).map((titel) =>
         page.locator('main section').filter({ has: page.getByRole('heading', { level: 2, name: titel, exact: true }) }),
       ),
     ];
-    const oben: number[] = [];
+    const namen = [...KOPF, ...REIHENFOLGE.slice(1)];
+    const kaesten = [];
     for (const teil of teile) {
       await expect(teil).toHaveCount(1);
-      oben.push((await teil.boundingBox())?.y ?? NaN);
+      kaesten.push(await teil.boundingBox());
     }
-    for (let i = 1; i < oben.length; i++) expect(oben[i], REIHENFOLGE[i]).toBeGreaterThan(oben[i - 1]);
+    const oben = kaesten.map((k) => k?.y ?? NaN);
+    for (let i = 1; i < oben.length; i++) expect(oben[i], namen[i]).toBeGreaterThan(oben[i - 1]);
+
+    // On a wide screen the photo stands beside the text block, to the right of the status box (on a phone below it:
+    // messdaten.spec.ts).
+    if (await page.evaluate(() => matchMedia('(min-width: 40rem)').matches)) {
+      const foto = await page.locator('.seiten-kopf-bild > picture img').boundingBox();
+      const kasten = kaesten[2]!;
+      expect(foto, 'the photo of the head').not.toBeNull();
+      expect(foto!.x, 'the photo right of the status box').toBeGreaterThanOrEqual(kasten.x + kasten.width - 0.5);
+      expect(foto!.y, 'the photo beside the text block, not below it').toBeLessThan(kasten.y + kasten.height);
+    }
   });
 
   test(

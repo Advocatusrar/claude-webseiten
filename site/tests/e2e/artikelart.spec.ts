@@ -5,10 +5,11 @@
 //   testbasiert: true, "Mit eigenen Messungen" / "With my own measurements" with messungen: true (and no testbasiert),
 //   otherwise the background label; its entry in the blog overview of its language and its Markdown version say the
 //   same.
-// - While no product has a test of its own (eigenerTest), no article carries the test label and llms.txt says no test
-//   results are published; with a product tested it does not say so. With published German articles with
-//   measurements llms.txt counts them and does not call them test results; without one it says nothing of
-//   measurements.
+// - While no product has a test of its own (eigenerTest), no article carries the test label and the state line of
+//   llms.txt says nothing of test results, neither that there are none (operator's decision of 17 December 2026: no
+//   sentence on the site reports the state of the ignition tests) nor that there are some; with tested products it
+//   names their count. With published German articles with measurements llms.txt counts them and does not call them
+//   test results; without one it says nothing of measurements. With nothing to say, no state line at all.
 // Expected values come from the front matter of the source files (artikelquellen.ts) and the product files, never from
 // src/lib; key facts only, not the wording of the sentences. Requests only, no browser page: the same in both projects,
 // so it runs in one (EIN_PROJEKT.de). The logic with synthetic articles: tests/unit/artikelart.test.ts.
@@ -106,10 +107,14 @@ test(
     // llms.txt
     const llms = await holen('llms.txt');
     const stand = llms.split('\n').filter((z) => z.startsWith('Stand '));
-    expect(stand).toHaveLength(1);
-    if (ohneTests) expect(stand[0]).toMatch(/keine eigenen Testergebnisse/);
-    else expect(stand[0]).not.toMatch(/keine eigenen Testergebnisse/);
     const mitMessungen = veroeffentlichte('de').filter((a) => artVon(a) === 'messungen').length;
+    expect(stand, 'state line').toHaveLength(ohneTests && mitMessungen === 0 ? 0 : 1);
+    if (stand.length === 0) return;
+    if (ohneTests) expect(stand[0], 'test results without a tested product').not.toMatch(/Testergebnis|Zündtest/);
+    else {
+      const n = getesteteProdukte().length;
+      expect(stand[0]).toContain(`eigene Testergebnisse zu ${n} ${n === 1 ? 'Produkt' : 'Produkten'} veröffentlicht`);
+    }
     if (mitMessungen > 0) {
       const anzahl = mitMessungen === 1 ? 'ein' : String(mitMessungen);
       expect(stand[0]).toMatch(new RegExp(`\\b${anzahl} Artikel\\b[^;]*Messungen`));

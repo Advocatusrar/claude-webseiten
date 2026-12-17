@@ -164,9 +164,11 @@ Betreibers.
       Herstellerangabe, außer dem Kantenmaterial des Sharpal 129N als eigener Satz „laut Hersteller“ mit Quelle.
 - [ ] Keine interne Herkunftsangabe (Programm, Foto- oder Dateiname) auf der Seite.
 - [ ] Keine Personendaten im Repo und auf der Website (Prüfung im Test); die Excel-Datei liegt nicht im Repo.
-- [ ] Die Statusbox des Vergleichstests sagt, dass es eigene Messungen von Maßen sind und die Zündtests noch nicht
-      veröffentlicht sind; nirgends steht „getestet“ oder „Testergebnisse“ für diese Daten. Es gibt kein
-      schema.org-`Review` und kein `Product` für Produkte, die nur Messungen haben.
+- [ ] Die Statusbox des Vergleichstests (im Kopf der Seite, hinter dem Knopf zu den Sets) nennt nur die Zahlen der
+      gemessenen Stäbe, Striker und Sets (Entscheidung des Betreibers vom 17.12.2026); Zündtests erwähnt sie nicht, und
+      auf der ganzen Website steht kein Satz, der den Stand der Zündtests meldet. Nirgends steht „getestet“ oder
+      „Testergebnisse“ für diese Daten. Es gibt kein schema.org-`Review` und kein `Product` für Produkte, die nur
+      Messungen haben.
 - [ ] Testmethodik nennt Messmittel und die Definitionen von nutzbarer Länge, Griff, Schnur, freier Länge, Puffer und
       Mindestschnur; sie beschreibt Pullback noch nicht.
 - [ ] Englische Fassung von einem zweiten Agenten gegen die deutsche geprüft.

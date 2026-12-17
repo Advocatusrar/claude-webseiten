@@ -6,9 +6,11 @@
 //   the file's own labels ("Datenbasis", "Legende, Datenstand", "laut Notiz", "laut Rangliste"), spreadsheet names
 //   (.xlsx) or the key herkunft_intern. The product files keep it for traceability only. And no page has a schema.org
 //   Product or Review for a product with measurements alone: only a product with a test of its own (`eigenerTest` in
-//   src/content/produkte, none on 11 December 2026) may have one. Runs against the delivered site (astro preview, in
-//   the CI the Docker image), because "npm test" runs the unit tests before the build. One project: what the server
-//   delivers does not depend on viewport or colour scheme.
+//   src/content/produkte, none on 11 December 2026) may have one. Nor does any delivered text say that the ignition
+//   tests are not published yet (operator's decision of 17 December 2026; the patterns, and the branches the real data
+//   do not show: tests/e2e/zuendtest-stand.ts, tests/unit/zuendtest-stand.test.ts). Runs against the delivered site
+//   (astro preview, in the CI the Docker image), because "npm test" runs the unit tests before the build. One project:
+//   what the server delivers does not depend on viewport or colour scheme.
 // - On a small screen (mobil-hell, 360 px, default font size) the table of the sets of each comparison page is stacked:
 //   header row hidden, every body cell of a set row a block that shows its column name in front of the value (data-label,
 //   through ::before in global.css), so the mark "berechnet" / "calculated" of a calculated column stays visible without
@@ -42,12 +44,15 @@
 //   show. Where DejaVu Sans is not installed that part is noted as an annotation and not run. A screen reader gets
 //   value, unit, mark, one space between ("Durchmesser Stab: 12,79 mm aus Foto"; wide "12,79 aus Foto"). The four
 //   block titles of an open "Alle Maße" and "Begriffe erklärt" are headings of level 4.
-// - The jump link under the lead ("Zu den 13 gemessenen Sets" / "To the 13 measured sets", the count from the product
-//   files), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
+// - The jump link under the lead ("Zu den gemessenen Sets" / "To the measured sets", without a count since
+//   17 December 2026), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
 //   "Übersichtlichkeit bei sichtbaren Änderungen") and then goes back to the viewport of the project for the table:
 //   right after loading, the page not scrolled, the link wholly inside the screen and on top at its centre and at the
 //   middle of each edge (nothing covers it), before the photo of the head in the document and above it on the screen;
-//   its target #sets exactly once, the heading of the table, shown. Its wording with changed data and without sets:
+//   its target #sets exactly once, the heading of the table with the count of the sets, shown. In the same measurement
+//   the status box "Stand der Tests" / "Status of the tests" (approved outline of 17 December 2026): shown, after the
+//   link in the document and below it on the screen, before the photo and above it (whether it ends inside the first
+//   screen is noted as an annotation, not required). Their wording with changed data and without sets:
 //   tests/unit/vergleichstest-sprung.test.ts.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +61,7 @@ import { htmlSeiten, pfad, test } from './crawl';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 import { BREITE_SCHRIFT } from './schriftgroesse';
 import { breiteSchrift } from './tabellen';
+import { zuendtestStand } from './zuendtest-stand';
 
 /** Internal provenance of the measurement file, which no delivered text may carry. */
 const INTERN = [
@@ -126,23 +132,34 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
         .map((k) => `${pfad(a.url)}: ${typVon(k).join('/')} ${String(k.name ?? '')}`),
     );
     expect(falsch, 'Product or Review without a test of its own').toEqual([]);
+
+    // No delivered text says that the ignition tests are not published yet (tags and scripts left out of HTML pages).
+    const lesbar = (a: (typeof texte)[number]) =>
+      a.typ.startsWith('text/html')
+        ? a.text!.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ')
+        : a.text!;
+    const stand = texte
+      .filter((a) => /^text\/(?:html|markdown|plain)/.test(a.typ))
+      .flatMap((a) => zuendtestStand(lesbar(a).replace(/\s+/g, ' ')).map((t) => `${pfad(a.url)}: ${t}`));
+    expect(stand, 'a sentence that the ignition tests are not published yet').toEqual([]);
   });
 });
 
-/** The sets with measurements in the product files: the count the jump link under the lead names. */
+/** The sets with measurements in the product files: the count the heading of the table (the target of the jump link) names. */
 const SETS = PRODUKTE.filter((x) => x.kategorie === 'set' && x.messungen).length;
 /** The first screen of a phone, in which the jump link under the lead has to be (CLAUDE.md). */
 const HANDY = { width: 390, height: 844 };
 
 /**
- * The comparison pages with the wording of the jump link under the lead, the id of their table of the sets and the
- * mark of a calculated column; the name of the summary "Alle Maße" of the first set (screen reader text included) and
+ * The comparison pages with the wording of the jump link under the lead, the name of the status box, the id of their
+ * table of the sets and the mark of a calculated column; the name of the summary "Alle Maße" of the first set (screen reader text included) and
  * of its four blocks.
  */
 const SEITEN = [
   {
     pfad: 'vergleichstest/',
-    sprung: `Zu den ${SETS} gemessenen Sets`,
+    sprung: 'Zu den gemessenen Sets' as string | RegExp,
+    status: 'Stand der Tests',
     tabellen: ['sets'],
     berechnet: 'berechnet',
     alleMasse: 'Alle Maße zu Bushmen Hardy XL, ab Werk',
@@ -156,7 +173,9 @@ const SEITEN = [
   },
   {
     pfad: 'en/comparison/',
-    sprung: `To the ${SETS} measured sets`,
+    // The English wording may still change in the review of the translation: no count, about the measured sets.
+    sprung: /^\D*\bmeasured sets\b\D*$/ as string | RegExp,
+    status: 'Status of the tests',
     tabellen: ['sets'],
     berechnet: 'calculated',
     alleMasse: 'All dimensions for Bushmen Hardy XL, as delivered',
@@ -350,11 +369,17 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
       expect(antwort?.status()).toBe(200);
       const sprungLink = page.locator('.seiten-kopf-bild').getByRole('link', { name: seite.sprung, exact: true });
       await expect(sprungLink, 'the jump link by its name').toHaveCount(1);
+      // The status box by its name, in the head (a complementary landmark).
+      const kastenName = page
+        .locator('.seiten-kopf-bild')
+        .getByRole('complementary', { name: seite.status, exact: true });
+      await expect(kastenName, 'the status box by its name, in the head').toHaveCount(1);
       const sprung = await sprungLink.evaluate(async (a: HTMLAnchorElement) => {
         await document.fonts.ready;
         const kante = (r: DOMRect) => ({ links: r.left, rechts: r.right, oben: r.top, unten: r.bottom });
         const r = a.getBoundingClientRect();
         const foto = a.closest('.seiten-kopf-bild')!.querySelector('picture img')!;
+        const statusKasten = a.closest('.seiten-kopf-bild')!.querySelector('aside')!;
         const ziele = [...document.querySelectorAll<HTMLElement>('[id="sets"]')];
         // The points a tap or a look would hit: the centre and, 2 px inside, the middle of each edge (not the corners:
         // they are rounded, and a point in a rounded corner hits what lies behind the button).
@@ -378,6 +403,12 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
           }),
           vorFoto: Boolean(a.compareDocumentPosition(foto) & Node.DOCUMENT_POSITION_FOLLOWING),
           foto: kante(foto.getBoundingClientRect()),
+          status: {
+            nachLink: Boolean(a.compareDocumentPosition(statusKasten) & Node.DOCUMENT_POSITION_FOLLOWING),
+            vorFoto: Boolean(statusKasten.compareDocumentPosition(foto) & Node.DOCUMENT_POSITION_FOLLOWING),
+            sichtbar: statusKasten.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+            ...kante(statusKasten.getBoundingClientRect()),
+          },
           links: document.querySelectorAll('a[href="#sets"]').length,
           ziele: ziele.map((z) => ({
             tag: z.tagName,
@@ -406,6 +437,17 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
       expect(sprung.vorFoto, 'the link before the photo in the document').toBe(true);
       expect(k.unten, 'the link above the photo on the screen').toBeLessThanOrEqual(sprung.foto.oben + 0.5);
       expect(sprung.links, 'links to #sets on the page').toBe(1);
+      const st = sprung.status;
+      expect(
+        [st.nachLink, st.vorFoto, st.sichtbar],
+        'the status box: after the link, before the photo in the document, shown',
+      ).toEqual([true, true, true]);
+      expect(st.oben, 'the status box below the link on the screen').toBeGreaterThanOrEqual(k.unten - 0.5);
+      expect(st.unten, 'the status box above the photo on the screen').toBeLessThanOrEqual(sprung.foto.oben + 0.5);
+      test.info().annotations.push({
+        type: 'status box on a phone (390 × 844)',
+        description: `/${seite.pfad}: top ${Math.round(st.oben)} px, bottom ${Math.round(st.unten)} px (first screen ends at ${HANDY.height} px)`,
+      });
       expect(sprung.ziele, 'the target #sets: once, the heading of the table, shown').toEqual([
         { tag: 'H3', text: `Sets (${SETS})`, sichtbar: true },
       ]);

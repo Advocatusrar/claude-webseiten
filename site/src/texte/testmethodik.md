@@ -68,7 +68,7 @@ Die Reihenfolge ist für jedes Produkt gleich:
 
 ## Messungen ohne Zündtest
 
-Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) sind eigene Messungen ohne Zündtest. Es sind keine Testergebnisse: Zündtests zu diesen Produkten habe ich noch nicht veröffentlicht. Für diese Maße gelten die Messmittel und Begriffe hier. Das Protokoll in den übrigen Abschnitten gilt für die Tests.
+Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) sind eigene Messungen ohne Zündtest. Es sind keine Testergebnisse. Für diese Maße gelten die Messmittel und Begriffe hier. Das Protokoll in den übrigen Abschnitten gilt für die Tests.
 
 **Messmittel:**
 

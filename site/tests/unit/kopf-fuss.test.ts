@@ -5,15 +5,18 @@
 // /en/set-finder/; none on the contact page, which left the menu for the footer by the operator's decision of
 // 14 December 2026, nor on the legal pages), the menu button for small screens with the navigation it controls, the
 // language switcher behind the navigation, the script in
-// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators, about me and
-// contact before the legal pages, and no link to llms.txt (removed 7 December 2026). That every built page links the
-// contact page in its footer and none in its menu: tests/e2e/sprachen.spec.ts.
+// <head> that marks the page before it is drawn (src/lib/mit-skript.js), and the footer with calculators, the test method
+// ("So teste ich" / "How I test", the name from src/lib/ui.ts, since the operator's decision of 17 December 2026), about
+// me and contact before the legal pages, and no link to llms.txt (removed 7 December 2026); in the footer only the link to
+// the test method is marked current, on the test method page itself (aria-current="page"), and no other link on any
+// page. That every built page links the contact page in its footer and none in its menu: tests/e2e/sprachen.spec.ts.
 // How the menu behaves in the browser is checked in tests/e2e/kopf-menue.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import Base from '../../src/layouts/Base.astro';
 import { url } from '../../src/lib/url';
 import { SEITEN, type Sprache } from '../../src/lib/sprache';
+import { UI } from '../../src/lib/ui';
 import { sollEintraege } from '../e2e/hauptnavigation';
 import { tags } from '../e2e/sprachen';
 
@@ -37,9 +40,13 @@ const seite = (pfad: string) =>
 const NAVIGATION = (sprache: Sprache): [string, string][] =>
   sollEintraege(SEITEN, sprache).map((e) => [e.text, e.pfad]);
 
+/** The address of the test method page per language, the one footer link that is marked current on its own page. */
+const TESTMETHODE: Record<Sprache, string> = { de: 'testmethode/', en: 'en/test-method/' };
+
 const FUSS: Record<Sprache, [string, string][]> = {
   de: [
     ['Rechner', 'rechner/'],
+    [UI.de.seiten.testmethode, TESTMETHODE.de],
     ['Über mich', 'ueber-mich/'],
     ['Kontakt', 'kontakt/'],
     ['Impressum', 'impressum/'],
@@ -47,6 +54,7 @@ const FUSS: Record<Sprache, [string, string][]> = {
   ],
   en: [
     ['Calculators', 'en/calculators/'],
+    [UI.en.seiten.testmethode, TESTMETHODE.en],
     ['About me', 'en/about/'],
     ['Contact', 'en/contact/'],
     ['Legal notice', 'en/legal-notice/'],
@@ -160,16 +168,35 @@ describe('script in <head> that marks the page before it is drawn', () => {
 });
 
 describe('footer', () => {
+  it('has the approved name of the test method link in ui.ts: "So teste ich" / "How I test" (control of the source)', () => {
+    expect([UI.de.seiten.testmethode, UI.en.seiten.testmethode]).toEqual(['So teste ich', 'How I test']);
+  });
+
   it.each([
+    // [path, language, name of the footer navigation]; the test method page marks its own link as current
     ['', 'de', 'Weitere Seiten'],
     ['en/', 'en', 'More pages'],
+    ['testmethode/', 'de', 'Weitere Seiten'],
+    ['en/test-method/', 'en', 'More pages'],
+    ['vergleichstest/', 'de', 'Weitere Seiten'],
+    ['rechner/', 'de', 'Weitere Seiten'],
+    ['en/calculators/', 'en', 'More pages'],
+    ['ueber-mich/', 'de', 'Weitere Seiten'],
+    ['kontakt/', 'de', 'Weitere Seiten'],
+    ['en/privacy/', 'en', 'More pages'],
   ] as const)(
-    'on /%s links the calculators, the page about me and the contact page before the legal pages, and not llms.txt',
+    'on /%s links the calculators, the test method, the page about me and the contact page before the legal pages, marks only the test method on its own page, and not llms.txt',
     async (pfad, sprache, name) => {
       const html = await seite(pfad);
       const fuss = teil(html, /<footer\b/, 'footer');
       expect(tags(fuss, 'nav').map((n) => n['aria-label'])).toEqual([name]);
-      expect(links(fuss)).toEqual(FUSS[sprache].map(([t, p]) => [t, url(p), undefined]));
+      expect(links(fuss)).toEqual(
+        FUSS[sprache].map(([t, p]) => [t, url(p), p === pfad && p === TESTMETHODE[sprache] ? 'page' : undefined]),
+      );
+      // aria-current nowhere else in the footer (not on the list, the items or the navigation)
+      expect(fuss.match(/aria-current/g)?.length ?? 0, 'aria-current in the footer').toBe(
+        pfad === TESTMETHODE[sprache] ? 1 : 0,
+      );
       // llms.txt is linked from no part of the footer, neither as link target nor as text
       expect(tags(fuss, 'a').filter((a) => /llms/i.test(a.href ?? ''))).toEqual([]);
       expect(fuss).not.toMatch(/llms/i);
