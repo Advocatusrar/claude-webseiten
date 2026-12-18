@@ -7,8 +7,10 @@ import Datum from './Datum.astro';
 interface Props {
   artikelVorhanden: boolean;
   artikelEn?: { href: string; title: string } | null;
+  /** Only on "After the fire-lighting course": adds the sentence that the values do not decide whether a child may strike sparks. */
+  kinderSeite?: boolean;
 }
-const { artikelVorhanden, artikelEn } = Astro.props;
+const { artikelVorhanden, artikelEn, kinderSeite = false } = Astro.props;
 const d = daten as unknown as RechnerDaten;
 const r = d.stablaenge_nach_alter.regler.alter;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
@@ -36,6 +38,10 @@ const regelAlle = regelGruppen.length === gruppen.length;
 // Only then is the origin of the values said there, so the result row "Origin of values" and the rule's sentence
 // in the table column "Origin" would repeat it.
 const regelImHinweis = annahmen === 'alle' && regelGruppen.length > 0;
+// The placeholder note of the age groups stands once under the table, not in every row of the column "Origin"
+// (only when all groups carry the same note).
+const hinweise = new Set(gruppen.map((g) => g.hinweis).filter(Boolean));
+const tabellenHinweis = hinweise.size === 1 && gruppen.every((g) => g.hinweis) ? [...hinweise][0] : null;
 const groupText = (g: (typeof gruppen)[number]) =>
   g.bis >= r.max ? `From ${g.von} years` : `${g.von} to ${g.bis} years`;
 ---
@@ -43,8 +49,10 @@ const groupText = (g: (typeof gruppen)[number]) =>
 <section class="rechner" data-rechner="alter" data-sprache="en" aria-labelledby="rechner-alter">
   <h2 id="rechner-alter">Rod length by age: which size fits?</h2>
   <p>
-    A ferro rod should fit the hand holding it. For a given age, the calculator shows the length, a range for the
-    diameter and a note on supervision.
+    A ferro rod should fit the hand holding it. For a given age, the calculator shows the length and a range for the
+    diameter.
+    {kinderSeite &&
+      ' The values say nothing about whether a child should strike sparks yet. That is for the supervising adult to decide.'}
   </p>
   {regelImHinweis && (
     <p class="box box-hinweis" role="note">
@@ -146,12 +154,6 @@ const groupText = (g: (typeof gruppen)[number]) =>
         <p class="ergebnis-satz" data-feld="satz">
           {anzeige.satz}
         </p>
-        <p data-zeile="aufsicht">
-          <strong>
-            <span data-feld="aufsicht-titel">{anzeige.aufsichtTitel}</span>:
-          </strong>{' '}
-          <span data-feld="aufsicht">{anzeige.aufsicht}</span>
-        </p>
         <p data-zeile="begruendung" hidden>
           <strong>Reason:</strong> <span data-feld="begruendung"></span>
         </p>
@@ -165,12 +167,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
         )}
       </div>
       <p class="sr-only" role="status" data-ansage></p>
-      <p class="klein">
-        {regelGruppen.length > 0
-          ? 'The length follows my rule; the ranges for the diameter are provisional guide values. '
-          : 'The ranges are provisional guide values. '}
-        Ideally, try holding the rod first, together with children when it is for them.
-      </p>
+      <p class="klein">Ideally, try holding the rod first, together with children when it is for them.</p>
     </div>
   </div>
   <details class="aufklapp">
@@ -241,13 +238,14 @@ const groupText = (g: (typeof gruppen)[number]) =>
                       )}
                     </span>
                   ))}
-                  {g.hinweis && <p class="klein">{hinweisEn(g.hinweis)}</p>}
+                  {g.hinweis && !tabellenHinweis && <p class="klein">{hinweisEn(g.hinweis)}</p>}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {tabellenHinweis && <p class="klein">{hinweisEn(tabellenHinweis)}</p>}
     </div>
   </details>
 </section>
@@ -272,8 +270,6 @@ const groupText = (g: (typeof gruppen)[number]) =>
     function aktualisieren(announce: boolean) {
       const a = altersAnzeigeEn(wert('alter'), gruppen);
       setzeText(root, 'satz', a.satz);
-      setzeText(root, 'aufsicht-titel', a.aufsichtTitel);
-      zeile('aufsicht', a.aufsicht);
       zeile('begruendung', a.begruendung);
       zeile('handmasse', a.handmasse);
       zeile('status', a.status);
@@ -285,7 +281,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
       });
       if (hinweis)
         hinweis.hidden = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value !== 'links';
-      if (announce) ansage(`${a.satz} ${a.aufsichtTitel}: ${a.aufsicht}`);
+      if (announce) ansage(a.satz);
     }
     aktualisieren(false);
   });

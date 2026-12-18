@@ -21,8 +21,10 @@ import Datum from './Datum.astro';
 
 interface Props {
   sprache?: 'de' | 'en';
+  /** Only on "Nach dem Feuerkurs": adds the sentence that the values do not decide whether a child may strike sparks. */
+  kinderSeite?: boolean;
 }
-const { sprache = 'de' } = Astro.props;
+const { sprache = 'de', kinderSeite = false } = Astro.props;
 const d = daten as unknown as RechnerDaten;
 const r = d.stablaenge_nach_alter.regler.alter;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
@@ -37,6 +39,10 @@ const regelAlle = regelGruppen.length === gruppen.length;
 // ("Vorläufige Werte" box, first variant). Only then is the origin of the values said there, so the result row
 // "Herkunft der Werte" and the rule's sentence in the table column "Herkunft" would repeat it.
 const regelImHinweis = annahmen === 'alle' && regelGruppen.length > 0;
+// The placeholder note of the age groups ("Platzhalter. Wird ersetzt ...") stands once under the table, not in every row
+// of the column "Herkunft" (only when all groups carry the same note).
+const hinweise = new Set(gruppen.map((g) => g.hinweis).filter(Boolean));
+const tabellenHinweis = hinweise.size === 1 && gruppen.every((g) => g.hinweis) ? [...hinweise][0] : null;
 const mitBegruendung = gruppen.some((g) => beschreibeWert(g.begruendung) !== '');
 const mitHandmassen = gruppen.some((g) => beschreibeWert(g.handmasse) !== '');
 
@@ -51,13 +57,15 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
 ---
 
 {sprache === 'en' ? (
-  <En artikelVorhanden={!!lhLink} artikelEn={lhEn} />
+  <En artikelVorhanden={!!lhLink} artikelEn={lhEn} kinderSeite={kinderSeite} />
 ) : (
   <section class="rechner" data-rechner="alter" aria-labelledby="rechner-alter">
     <h2 id="rechner-alter">Stablänge nach Alter: Welche Größe passt?</h2>
     <p>
-      Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter die Länge, eine Spanne für
-      den Durchmesser und einen Hinweis zur Aufsicht.
+      Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter die Länge und eine Spanne für
+      den Durchmesser.
+      {kinderSeite &&
+        ' Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.'}
     </p>
     {regelImHinweis && (
       <p class="box box-hinweis" role="note">
@@ -159,12 +167,6 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
           <p class="ergebnis-satz" data-feld="satz">
             {anzeige.satz}
           </p>
-          <p data-zeile="aufsicht">
-            <strong>
-              <span data-feld="aufsicht-titel">{anzeige.aufsichtTitel}</span>:
-            </strong>{' '}
-            <span data-feld="aufsicht">{anzeige.aufsicht}</span>
-          </p>
           <p data-zeile="begruendung" hidden={!anzeige.begruendung}>
             <strong>Begründung:</strong> <span data-feld="begruendung">{anzeige.begruendung}</span>
           </p>
@@ -178,12 +180,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
           )}
         </div>
         <p class="sr-only" role="status" data-ansage></p>
-        <p class="klein">
-          {regelGruppen.length > 0
-            ? 'Die Länge folgt meiner Regel, die Spannen für den Durchmesser sind vorläufige Richtwerte. '
-            : 'Die Spannen sind vorläufige Richtwerte. '}
-          Probier den Stab am besten vorher in der Hand aus, bei Kindern gemeinsam mit ihnen.
-        </p>
+        <p class="klein">Probier den Stab am besten vorher in der Hand aus, bei Kindern gemeinsam mit ihnen.</p>
       </div>
     </div>
 
@@ -247,11 +244,12 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
                             />
                           </div>
                           <div>
-                            Durchmesser: <StatusMarke eintrag={{ ...g, begruendung: null }} />
+                            Durchmesser:{' '}
+                            <StatusMarke eintrag={{ ...g, begruendung: null }} details={!tabellenHinweis} />
                           </div>
                         </>
                       ) : (
-                        <StatusMarke eintrag={{ ...g, begruendung: null }} />
+                        <StatusMarke eintrag={{ ...g, begruendung: null }} details={!tabellenHinweis} />
                       )}
                     </td>
                   </tr>
@@ -260,6 +258,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
             </tbody>
           </table>
         </div>
+        {tabellenHinweis && <p class="klein">{tabellenHinweis}</p>}
       </div>
     </details>
   </section>
@@ -289,8 +288,6 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
     function aktualisieren(ansagen: boolean): void {
       const a = altersAnzeige(wert('alter'), gruppen);
       setzeText(root, 'satz', a.satz);
-      setzeText(root, 'aufsicht-titel', a.aufsichtTitel);
-      zeile('aufsicht', a.aufsicht);
       zeile('begruendung', a.begruendung);
       zeile('handmasse', a.handmasse);
       zeile('status', a.status);
@@ -304,7 +301,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
 
       const haendigkeit = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value;
       if (hinweis) hinweis.hidden = haendigkeit !== 'links';
-      if (ansagen) ansage(`${a.satz} ${a.aufsichtTitel}: ${a.aufsicht}`);
+      if (ansagen) ansage(a.satz);
     }
 
     aktualisieren(false);
