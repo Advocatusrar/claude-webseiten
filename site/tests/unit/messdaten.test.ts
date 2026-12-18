@@ -526,6 +526,30 @@ const FALL = {
 const SPRACHEN: Sprache[] = ['de', 'en'];
 
 /**
+ * The sentence „Für ältere Kinder passen auch kürzere Stäbe, siehe Stablänge nach Alter.“ as the test method writes it
+ * (src/texte/testmethodik.md, English src/texte/en/testmethodik.md): its text without the Markdown link, the link text
+ * and the target of the link on the comparison page (the age calculator of "Nach dem Feuerkurs" in the same language).
+ */
+const KUERZERE_STAEBE = Object.fromEntries(
+  (
+    [
+      ['de', '../../src/texte/testmethodik.md', /^Für ältere Kinder .*$/m, 'nach-dem-feuerkurs/'],
+      ['en', '../../src/texte/en/testmethodik.md', /^For older children.*$/m, 'en/after-the-fire-lighting-course/'],
+    ] as const
+  ).map(([sprache, datei, zeile, seite]) => {
+    const quelle = readFileSync(new URL(datei, import.meta.url), 'utf8').match(zeile)?.[0];
+    const link = quelle?.match(/\[([^\]]+)\]\(([^)]+)\)/);
+    if (!quelle || !link) throw new Error(`${datei}: no sentence on shorter rods for older children with a link`);
+    // Control: the test method links to the same anchor.
+    if (!link[2].endsWith(`${seite.replace(/^en\//, '')}#rechner-alter`)) throw new Error(`${datei}: link ${link[2]}`);
+    return [
+      sprache,
+      { satz: quelle.replace(link[0], link[1]).trim(), linktext: link[1], href: `${url(seite)}#rechner-alter` },
+    ];
+  }),
+) as Record<Sprache, { satz: string; linktext: string; href: string }>;
+
+/**
  * The card of a set, per language: the visible labels of its three values (in this order), the rank as it reads
  * ("X von N, berechnet", operator's decision 6 of 18 December 2026) and its figure alone ("X von N"), the usable share
  * as a screen reader reads it ("58 % der Gesamtlänge, berechnet": the words after the percentage are visually hidden,
@@ -1405,15 +1429,39 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       'set-lebe-die-wildnis-xxl',
     ]);
     // The sentence on the order, then the sentence on the calculation of the rank, word for word as on the product page
-    // (one source, PLATZ_HINWEIS); between the heading and the list, the only paragraph there.
+    // (one source, PLATZ_HINWEIS); after it, once for the whole list, the sentence that shorter rods also fit older
+    // children (operator, 18 December 2026; the marks "Für Kinder geeignet" keep the rule of 20 cm from 5 years), in the
+    // wording of the test method, linked to the age calculator of "Nach dem Feuerkurs". Between the heading and the
+    // list only these two paragraphs.
     const zwischen = abschnitt.slice(abschnitt.indexOf('</h3>'), abschnitt.indexOf(liste.html));
     const absaetze = [...zwischen.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)].map(([, a, t]) => [
       attribute(`<p${a}>`).class,
       text(t),
     ]);
-    expect(absaetze, 'the sentence on the order').toEqual([
-      ['set-sortierung', `${fall.sortiert} ${PLATZ_SATZ[sprache]}`],
-    ]);
+    const kuerzer = KUERZERE_STAEBE[sprache];
+    expect(
+      absaetze.map(([klasse]) => klasse),
+      'between the heading and the list: the sentence on the order and the one on shorter rods',
+    ).toEqual(['set-sortierung', 'set-sortierung']);
+    expect(absaetze[0][1], 'the sentence on the order').toBe(`${fall.sortiert} ${PLATZ_SATZ[sprache]}`);
+    // Word for word, also around the link (no space before the full stop): tags removed without a space.
+    const ohneTags = (h: string) =>
+      entitaeten(h.replace(/<[^>]*>/g, ''))
+        .replace(/\s+/g, ' ')
+        .trim();
+    const kuerzerHtml = [...zwischen.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)][1]?.[1] ?? '';
+    expect(ohneTags(kuerzerHtml), 'shorter rods: wording').toBe(kuerzer.satz);
+    expect(
+      [...kuerzerHtml.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, a, t]) => [attribute(`<a${a}>`).href, text(t)]),
+      'shorter rods: the link',
+    ).toEqual([[kuerzer.href, kuerzer.linktext]]);
+    // Once on the page (the test method has it on its own page), and the only link of the page to the age calculator of
+    // "Nach dem Feuerkurs" (the section "Rechner" links only the calculators page since this sentence came).
+    expect(ohneTags(html).split(kuerzer.satz).length - 1, 'shorter rods on the comparison page').toBe(1);
+    expect(
+      [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].filter(([, h]) => h === kuerzer.href),
+      'links to the age calculator of "Nach dem Feuerkurs" on the page',
+    ).toHaveLength(1);
     expect(PLATZ_HINWEIS[sprache], 'PLATZ_HINWEIS of src/lib/messdaten.ts').toBe(PLATZ_SATZ[sprache]);
     expect(text(html).split(PLATZ_SATZ[sprache]).length - 1, 'the sentence on the calculation on the page').toBe(1);
   });

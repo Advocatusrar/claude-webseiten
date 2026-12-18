@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import type { LebensdauerEingabe, RechnerDaten, Regler } from '../../src/lib/rechner';
-import { RECHNER } from './schriftgroesse';
+import { ALTERSTABELLE, RECHNER } from './schriftgroesse';
 
 export type Tasten = Record<keyof LebensdauerEingabe, 'Home' | 'End'>;
 
@@ -26,7 +26,8 @@ export const LANGE_EINHEIT = 'g/cm³';
 
 /**
  * The two calculators pages, with the texts the states look for: the hint after invalid input, the option for
- * left-handers, the name of its group, the mark of the current row of the age table and the unit of the age.
+ * left-handers, the name of its group and the unit of the age. They have no age table since 18 December 2026 (the age
+ * calculator there covers only ages from 18): ALTERSTABELLE_SEITEN.
  */
 export const RECHNERSEITEN = [
   {
@@ -35,7 +36,6 @@ export const RECHNERSEITEN = [
     ausserhalb: 'Außerhalb des Bereichs',
     links: 'Links',
     haendigkeit: 'Händigkeit (optional)',
-    auswahl: 'Deine Auswahl',
     jahre: 'Jahre',
   },
   {
@@ -44,12 +44,17 @@ export const RECHNERSEITEN = [
     ausserhalb: 'Outside the range',
     links: 'Left',
     haendigkeit: 'Handedness (optional)',
-    auswahl: 'Your selection',
     jahre: 'years',
   },
 ] as const;
 export type Seite = (typeof RECHNERSEITEN)[number];
 export const DEUTSCH = RECHNERSEITEN[0];
+
+/** The pages with the age table (ALTERSTABELLE in schriftgroesse.ts) and the text of the mark of its current row. */
+export const ALTERSTABELLE_SEITEN = [
+  { pfad: ALTERSTABELLE.seiten.de, sprache: 'de', auswahl: 'Deine Auswahl' },
+  { pfad: ALTERSTABELLE.seiten.en, sprache: 'en', auswahl: 'Your selection' },
+] as const;
 
 /** Moves the sliders of the lifetime calculator to their ends by keyboard. */
 export async function reglerAnsEnde(page: Page, tasten: Tasten): Promise<void> {
@@ -85,9 +90,8 @@ export async function laengsteTexte(page: Page, seite: Seite = DEUTSCH): Promise
   await expect(alter.getByRole('group', { name: seite.haendigkeit })).toBeVisible();
   await alter.getByRole('radio', { name: seite.links }).check();
   await expect(alter.locator('[data-linkshaender-hinweis]')).toBeVisible();
-  const markierung = alter.locator('[data-markierung]:visible');
-  await expect(markierung).toHaveCount(1);
-  await expect(markierung).toHaveText(seite.auswahl);
+  // Control: the age calculator of the calculators pages has no table and so no mark of a current row.
+  await expect(alter.locator('table, [data-markierung]'), 'age table on the calculators page').toHaveCount(0);
 }
 
 /**
@@ -151,6 +155,10 @@ export function imFeld(wert: number, sprache: Seite['sprache']): string {
 /** A number field, named by its calculator and its data-zahl, with the texts of every value its slider can take. */
 export type FeldWerte = { rechner: string; name: string; texte: string[] };
 
+/**
+ * The number fields of the calculators pages: every slider of the lifetime calculator, and the age (data-zahl "alter"),
+ * whose slider there covers the range `erwachsene` of the data (from 18; `kinder` is on "Nach dem Feuerkurs").
+ */
 export function feldWerte(sprache: Seite['sprache']): FeldWerte[] {
   const je = (rechner: string, regler: Record<string, Regler>) =>
     Object.entries(regler).map(([name, r]) => ({
@@ -158,7 +166,10 @@ export function feldWerte(sprache: Seite['sprache']): FeldWerte[] {
       name,
       texte: reglerWerte(r).map((w) => imFeld(w, sprache)),
     }));
-  return [...je('lebensdauer', DATEN.lebensdauer.regler), ...je('alter', DATEN.stablaenge_nach_alter.regler)];
+  return [
+    ...je('lebensdauer', DATEN.lebensdauer.regler),
+    ...je('alter', { alter: DATEN.stablaenge_nach_alter.regler.erwachsene }),
+  ];
 }
 
 export type FeldPlatz = {

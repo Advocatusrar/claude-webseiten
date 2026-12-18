@@ -8,13 +8,14 @@
 // - Structure: one sentence under the H1 that does not name the basis (it stands once, in the note below the result:
 //   my measurements, my rules and for the gas stove my assessment of hardness, calculated, no rating of quality, and at
 //   the end the data date: the newest date of the measurements in the product files, as the start page shows it, and a
-//   newer date when the files have one; operator's decisions of 14 December 2026); three native dropdowns with their labels, the choices of the outline and the start values "ab 16 Jahren",
-//   "Rechtshänder", "Für Anfänger"; the result of the start combination in the result region (aria-live), and the
-//   result of every one of the 16 combinations as a template, keyed by the values of the dropdowns; without JavaScript
+//   newer date when the files have one; operator's decisions of 14 December 2026); three native dropdowns with their labels, the choices of the outline and the start values "ab 18 Jahren",
+//   "Rechtshänder", "Für Anfänger" (the age groups since 18 December 2026 those of the age calculator, src/data/rechner.json:
+//   "5 bis 8 Jahre" … "15 bis 17 Jahre", "ab 18 Jahren" / "Age 5 to 8" … "Age 18 and over"); the result of the start
+//   combination in the result region (aria-live), and the result of every one of the 40 combinations as a template, keyed by the values of the dropdowns; without JavaScript
 //   the sentence with a link to the comparison overview ("Vergleichsübersicht" / "comparison overview", operator's
 //   decision 2 of 18 December 2026: the cards are no table; "Vergleichstabelle" / "comparison table" nowhere on the
 //   page). "Kleinkinder" nowhere.
-// - Each of the 16 results, in both languages, against the expectation computed from the raw product files
+// - Each of the 40 results, in both languages, against the expectation computed from the raw product files
 //   (tests/e2e/setfinder-erwartung.ts): the heading "Passt am besten" / "Best fit", the best set and the alternatives
 //   in order with their names (the Silent Bushcraft set, without cord and striker, never as the best set), each linked
 //   to its released product page or else to its card in the comparison overview; for the gas stove no places, only the line
@@ -22,13 +23,15 @@
 //   nicht in der Praxis geprüft"); the note "Ohne Schnur, Striker nicht im Lieferumfang." on the Silent Bushcraft set
 //   only, in every result where it appears (by its name); "Mehr Sets erfüllen diese Kriterien nicht." with one or two sets; "Kein gemessenes Set erfüllt diese
 //   Kriterien." with the link "Alle gemessenen Sets in der Vergleichsübersicht" / "All measured sets in the comparison
-//   overview" with none; the rule sentence of the choice, with the sentences on
-//   children and left-handers only where the choice filters, with the limits of src/data/set-regeln.json, and nothing the
-//   filters guarantee in the boxes (apart from that line of the gas stove).
+//   overview" with none (the gas stove for 5 to 14 years with today's data: both hard sets are shorter than 12 cm; the
+//   operator leaves it so); the rule sentence of the choice: the purpose, then the minimum rod length of its age group
+//   (every age group filters, the length from src/data/rechner.json; no other group's sentence), then the sentence on
+//   left-handers only where the choice filters, with the limit of src/data/set-regeln.json (its wording read from
+//   src/lib/setfinder-texte.ts), and nothing the filters guarantee in the boxes (apart from that line of the gas stove).
 // - The note says nothing on ignition tests (operator's decision of 17 December 2026: no sentence on the site reports the
 //   state of the ignition tests), neither with the product files as they are nor with one test of its own added: the
 //   sentence "Zündtests habe ich noch nicht veröffentlicht." / "I have not published ignition tests yet." is gone.
-// - German and English: the same 16 combinations with the same sets, places and notes.
+// - German and English: the same 40 combinations with the same sets, places and notes.
 // The behaviour in the browser (switching, first screen, height, without JavaScript, axe): tests/e2e/setfinder.spec.ts.
 import { readdirSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -38,6 +41,7 @@ import { absoluteUrl, url } from '../../src/lib/url';
 import type { Sprache } from '../../src/lib/sprache';
 import SetFinder from '../../src/pages/set-finder.astro';
 import SetFinderEn from '../../src/pages/en/set-finder.astro';
+import { SETFINDER_TEXTE } from '../../src/lib/setfinder-texte';
 import Vergleichstest from '../../src/pages/vergleichstest.astro';
 import Startseite from '../../src/pages/index.astro';
 import StartseiteEn from '../../src/pages/en/index.astro';
@@ -46,6 +50,8 @@ import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { SEITENNAMEN } from '../e2e/hilfen';
 import { entitaeten } from '../e2e/ich-form';
 import {
+  ALTER_WERTE,
+  altersstufe,
   AUSWAHL_TEXTE,
   erwartung,
   FELD_TEXTE,
@@ -54,6 +60,7 @@ import {
   rohSets,
   setLinks,
   START,
+  type Alter,
   type Erwartung,
   type Kombination,
   type Wert,
@@ -185,8 +192,11 @@ const FALL: Record<
     puffer: string;
     /** The values of the advantage texts, each by a part of its wording. */
     werte: Record<Wert, RegExp>;
-    /** The rule sentences; those of children and left-handers with the limits (cm, sharp edges) of set-regeln.json. */
-    regel: { andere: RegExp; camping: RegExp; kinder: (cm: number) => RegExp; links: (kanten: number) => RegExp };
+    /**
+     * The rule sentences: of the purpose, and of the age group, with who it is for (by its ages, written out) and its
+     * minimum length from src/data/rechner.json.
+     */
+    regel: { andere: RegExp; camping: RegExp; alter: (alter: Alter) => string };
     /** Words of what the filters guarantee: only in the rule sentence, never in the boxes (clarification 7). */
     filterWorte: RegExp;
     /** The basis, said once in the note (clarification 6), and the rest of the note (outline item 6). */
@@ -235,13 +245,16 @@ const FALL: Record<
       andere: /zählt nach meiner Regel: /,
       camping:
         /^Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl\. Die Reihenfolge folgt der Gesamtplatzierung\./,
-      kinder: (cm) =>
-        new RegExp(`Für Kinder ab 5 Jahren zeige ich nur Sets, deren Stab insgesamt mindestens ${cm} cm lang ist\\.`),
-      links: (kanten) =>
-        new RegExp(`Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${kanten} scharfe Kanten hat\\.`),
+      alter: (alter) => {
+        const { von, bis, mindestMm } = altersstufe(alter);
+        const wer = alter.startsWith('ab')
+          ? `Erwachsene ab ${von} Jahren`
+          : `${bis >= 15 ? 'Jugendliche' : 'Kinder'} von ${von} bis ${bis} Jahren`;
+        return `Für ${wer} zeige ich nur Sets, deren Stab insgesamt mindestens ${String(mindestMm / 10).replace('.', ',')} cm lang ist.`;
+      },
     },
     // Whole words only: "hart" is not in "Hartmetall", nor "Kind" in a name.
-    filterWorte: /\bLinkshänder|\bKind(?:er)?\b|\bhart(?:e[nrs]?)?\b|\bEinschätzung\b/i,
+    filterWorte: /\bLinkshänder|\bKind(?:er)?\b|\bJugendliche|\bErwachsene|\bhart(?:e[nrs]?)?\b|\bEinschätzung\b/i,
     grundlage: /Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine Einschätzung der Härte\./,
     hinweis: [/Das Ergebnis ist berechnet und keine Bewertung der Qualität\./],
     ohneSkript: {
@@ -287,13 +300,16 @@ const FALL: Record<
       andere: /^For (?:beginners|the bug-out bag|use with gloves), what counts under my rule is: /,
       camping:
         /^For the camping gas stove, what counts in my assessment is a hard ferro rod\. The order follows the overall rank\./,
-      kinder: (cm) =>
-        new RegExp(`For children from age 5, I show only sets whose rod is at least ${cm} cm long overall\\.`),
-      links: (kanten) =>
-        new RegExp(`For left-handers I show only sets whose striker has at least ${kanten} sharp edges\\.`),
+      alter: (alter) => {
+        const { von, bis, mindestMm } = altersstufe(alter);
+        const wer = alter.startsWith('ab')
+          ? `adults aged ${von} and over`
+          : `${bis >= 15 ? 'teenagers' : 'children'} aged ${von} to ${bis}`;
+        return `For ${wer}, I show only sets whose rod is at least ${mindestMm / 10} cm long overall.`;
+      },
     },
     // Whole words only: "hard" is not in "Bushmen Hardy XL".
-    filterWorte: /\bleft-hand|\bchild(?:ren)?\b|\bhard\b|\bassessment\b/i,
+    filterWorte: /\bleft-hand|\bchild(?:ren)?\b|\bteenagers?\b|\badults?\b|\bhard\b|\bassessment\b/i,
     grundlage:
       /The result is based on my measurements, my rules and, for the camping gas stove, my assessment of hardness\./,
     hinweis: [/It is calculated and is not a rating of quality\./],
@@ -519,10 +535,16 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
   expect(e.regel, `${wo}: one rule sentence`).toHaveLength(1);
   const [regel] = e.regel;
   expect(regel, `${wo}: rule of the purpose`).toMatch(soll.zweck === 'camping' ? f.regel.camping : f.regel.andere);
-  const regelKinder = f.regel.kinder(regeln.kinder_min_gesamtlaenge_cm);
-  const regelLinks = f.regel.links(regeln.linkshaender_min_kanten);
-  expect(regelKinder.test(regel), `${wo}: rule for children (${regelKinder})`).toBe(soll.alter === 'kind');
-  expect(regelLinks.test(regel), `${wo}: rule for left-handers (${regelLinks})`).toBe(soll.hand === 'links');
+  // the minimum length of the age group, and of no other group; then the sentence on left-handers where it filters (its
+  // wording from src/lib/setfinder-texte.ts, the limit of set-regeln.json in it)
+  const linksSatz = SETFINDER_TEXTE[sprache].regel.links;
+  expect(linksSatz, 'the sentence on left-handers names the limit').toContain(`${regeln.linkshaender_min_kanten} `);
+  const zweckSatz = regel.slice(0, regel.indexOf(f.regel.alter(soll.alter)));
+  expect(regel, `${wo}: rule of the purpose, the age group, left-handers`).toBe(
+    [zweckSatz.trim(), f.regel.alter(soll.alter), ...(soll.hand === 'links' ? [linksSatz] : [])].join(' '),
+  );
+  for (const andere of ALTER_WERTE.filter((a) => a !== soll.alter))
+    expect(regel, `${wo}: rule of the age group ${andere}`).not.toContain(f.regel.alter(andere));
 }
 
 describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
@@ -642,7 +664,8 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
     const region = [{ inhalt: inhaltVon(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div') }];
     const v = vorlagen(inhalt);
     expect([...v.keys()].sort()).toEqual(KOMBINATIONEN.map((k) => schluessel(inhalt, sprache, k)).sort());
-    expect(v.size).toBe(16);
+    expect(v.size).toBe(KOMBINATIONEN.length);
+    expect(v.size).toBe(40);
     // The region holds what the template of the start combination holds.
     expect(region[0].inhalt.replace(/\s+/g, ' ').trim()).toBe(
       v
@@ -675,7 +698,7 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
     expect(gesehen, `results with ${silent}`).toBeGreaterThan(1);
   });
 
-  it('never shows the Silent Bushcraft XXXL + Sharpal 129N (no cord, no striker in the delivery) as the best set, in any of the 16 combinations', () => {
+  it('never shows the Silent Bushcraft XXXL + Sharpal 129N (no cord, no striker in the delivery) as the best set, in any of the 40 combinations', () => {
     const inhalt = main(html());
     const silent = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.name[sprache];
     const v = vorlagen(inhalt);
@@ -683,6 +706,25 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
     expect(beste.filter(([, e]) => typeof e !== 'string' && e.sets[0]?.name === silent).map(([k]) => k)).toEqual([]);
     // Control: it is among the alternatives where it would rank first (the outline's table: bug-out bag, gloves).
     expect(beste.filter(([, e]) => typeof e !== 'string' && e.sets[1]?.name === silent).length).toBeGreaterThan(0);
+  });
+
+  it('no set only where the expectation has none: the gas stove for the age groups both hard sets are too short for, each with the link to the overview', () => {
+    const inhalt = main(html());
+    const v = vorlagen(inhalt);
+    const ohne = KOMBINATIONEN.filter((k) => erwartung(ROH, k, sprache).anzahl === 0);
+    // with the data of 18 December 2026: 5 to 8, 9 to 11 and 12 to 14 years, each for both hands
+    expect(ohne.length, 'combinations without a set').toBeGreaterThan(0);
+    expect(ohne.filter((k) => k.zweck !== 'camping').map(kombiText), 'only the gas stove').toEqual([]);
+    for (const k of ohne) {
+      const e = ergebnis(v.get(schluessel(inhalt, sprache, k))!, sprache);
+      expect(e.sets, kombiText(k)).toEqual([]);
+      expect(
+        e.keines.map((x) => x.text),
+        kombiText(k),
+      ).toEqual([`${f.keines} ${f.zurUebersicht}`]);
+    }
+    // and the same purpose from 18 has sets
+    expect(erwartung(ROH, { ...START, zweck: 'camping' }, sprache).anzahl).toBeGreaterThan(0);
   });
 
   it('keeps the words of what the filters guarantee apart from set names (control of the pattern)', () => {
@@ -764,7 +806,7 @@ describe('no sentence on ignition tests in the note (17 December 2026)', () => {
       for (const muster of f.hinweis) expect(hinweis, `${s}, ${wann}`).toMatch(muster);
       expect(hinweis, `${s}, ${wann}: the old sentence`).not.toContain(f.zuendtests);
       expect(hinweis.match(f.zuendWort), `${s}, ${wann}: a word on ignition tests`).toBeNull();
-      // Nor anywhere else on the page, the 16 results included.
+      // Nor anywhere else on the page, the 40 results included.
       expect(text(main(h)).match(/Zündtest|ignition/i), `${s}, ${wann}: the page`).toBeNull();
     };
     for (const s of SPRACHEN) pruefe(seiten.get(s)!, s, 'the product files');
@@ -785,7 +827,7 @@ describe('no sentence on ignition tests in the note (17 December 2026)', () => {
 });
 
 describe('set finder in German and English', () => {
-  it('has the same 16 combinations with the same sets, places and notes in both languages', () => {
+  it('has the same 40 combinations with the same sets, places and notes in both languages', () => {
     const struktur = (sprache: Sprache) => {
       const inhalt = main(seiten.get(sprache)!);
       const v = vorlagen(inhalt);

@@ -157,13 +157,15 @@ Rating:
 
 - **Yes:** overall length of the rod at least 20 cm (for children from age 5).
 
+For older children, shorter rods also fit, see [rod length by age](../after-the-fire-lighting-course/#rechner-alter).
+
 In my own tests I also pay attention to these points:
 
 - **Edges and burrs:** visual inspection and feeling with a fingertip, on handles, eyelets, clips and the striker away from its working edge.
 - **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the movement be made away from the body?
 - **Tether:** Does it hold the rod and striker together so that neither part is lost?
 
-Children only take part with their parents’ consent and only with an adult directly beside them. The [calculator](../calculators/#rechner-alter) for rod length by age follows the rule for the rod length.
+Children only take part with their parents’ consent and only with an adult directly beside them.
 
 ## Tether durability
 

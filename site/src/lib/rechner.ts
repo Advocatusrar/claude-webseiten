@@ -39,24 +39,16 @@ export interface Spanne {
 export interface Altersgruppe {
   von: number;
   bis: number;
+  /** Minimum overall length of the rod (`max` left out: "ab 200 mm"). */
   laenge_mm: Spanne;
-  durchmesser_mm: Spanne;
   /**
-   * Origin of the rod length where it differs from the group's `status`: `regel` is the operator's rule (a rod of at
-   * least 20 cm overall length suits children from age 5; from age 16 at least 7.5 cm), not an assumption. The group's `status` then describes the
-   * diameter. `laenge_hinweis` is the note on the rule.
+   * Origin of the rod length where it differs from the group's `status`: `regel` is the operator's rule (decision of
+   * 18 December 2026: at least 20 cm for ages 5 to 8, 15 cm for 9 to 11, 12 cm for 12 to 14, 9.5 cm for 15 to 17 and
+   * 7.5 cm from 18), not an assumption. The group needs no `status` of its own then.
    */
   laenge_status?: Status;
-  laenge_hinweis?: string | null;
-  aufsicht?: string;
-  /**
-   * `'verweis'`: the supervision text is a pointer (not an assumption), so its label drops
-   * "(ungeprüfte Annahme)" even if the group's `status` is `annahme`. Rod values keep their status.
-   * Such groups may only sit at the edge of the age scale (youngest and/or oldest), never in the
-   * middle: the "Vorläufige Werte" box then names only the age span of the remaining supervision notes.
-   */
-  aufsicht_status?: 'verweis';
   status?: Status;
+  /** Note on the group, shown in its result (for 15 to 17: "Ab diesem Alter darf es auch ein härterer Stab sein."). */
   hinweis?: string | null;
   begruendung?: string | null;
   quelle?: unknown;
@@ -72,7 +64,10 @@ export interface RechnerDaten {
     regler: Record<string, Regler>;
   };
   stablaenge_nach_alter: {
-    regler: { alter: Regler } & Record<string, Regler>;
+    /** Date of the operator's rule for the rod lengths (line "Stand: ..."). */
+    stand?: string;
+    /** Two age ranges: `kinder` on "Nach dem Feuerkurs" (the groups below 18), `erwachsene` on /rechner/ (from 18). */
+    regler: { kinder: Regler; erwachsene: Regler } & Record<string, Regler>;
     altersgruppen: Altersgruppe[];
   };
 }
@@ -421,20 +416,33 @@ export function spanneText(s: Spanne | undefined, einheit = 'mm'): string {
     : `${zahlFlexibel(s.min)} bis ${zahlFlexibel(s.max)} ${einheit}`;
 }
 
+/** Rod length of an age group in centimetres ("ab 20 cm", "ab 9,5 cm"); the data file keeps millimetres. */
+export function laengeCmText(s: Spanne | undefined): string {
+  return spanneText(s && { min: s.min / 10, max: s.max === undefined ? undefined : s.max / 10 }, 'cm');
+}
+
 export function altersgruppeText(g: Altersgruppe, hoechstesAlter: number): string {
   return g.bis >= hoechstesAlter ? `ab ${g.von} Jahren` : `${g.von} bis ${g.bis} Jahre`;
+}
+
+/** The highest age of all groups (the last group reads "ab 18 Jahren"). */
+export function hoechstesAlter(gruppen: Altersgruppe[]): number {
+  return Math.max(0, ...gruppen.map((g) => g.bis));
+}
+
+/**
+ * The groups an age range shows: the ones that overlap the slider range (`kinder`: 5 to 17, `erwachsene`: from 18).
+ * `gruppeIndex` of the result of `altersAnzeige()` counts in the full list of the data.
+ */
+export function gruppenImBereich(gruppen: Altersgruppe[], regler: Pick<Regler, 'min' | 'max'>): Altersgruppe[] {
+  return gruppen.filter((g) => g.bis >= regler.min && g.von <= regler.max);
 }
 
 export interface AltersAnzeige {
   satz: string;
   laenge: string;
-  durchmesser: string;
-  aufsicht: string;
-  /** Label for the supervision line, marks it as an unchecked assumption unless `aufsicht_status` is `verweis`. */
-  aufsichtTitel: string;
   begruendung: string;
   handmasse: string;
-  status: string;
   annahme: boolean;
   gruppeIndex: number;
 }
@@ -446,41 +454,28 @@ export function altersAnzeige(alter: number, gruppen: Altersgruppe[]): AltersAnz
     return {
       satz: `Für ${jahre} liegt noch kein Richtwert vor.`,
       laenge: 'keine Angabe',
-      durchmesser: 'keine Angabe',
-      aufsicht: 'keine Angabe',
-      aufsichtTitel: 'Aufsicht',
       begruendung: '',
       handmasse: '',
-      status: '',
       annahme: false,
       gruppeIndex: -1,
     };
   }
-  const laenge = spanneText(gruppe.laenge_mm);
-  const durchmesser = spanneText(gruppe.durchmesser_mm);
+  const laenge = laengeCmText(gruppe.laenge_mm);
   // As long as a group is an assumption, its values are no recommendation.
   const annahme = istAnnahme(gruppe);
   const regel = laengeIstRegel(gruppe);
+  const hinweis = gruppe.hinweis ? ` ${gruppe.hinweis}` : '';
   return {
-    // A rule group says the rod length is my rule; the diameter sentence follows the status of the diameter.
-    satz: regel
-      ? `Richtwert für ${jahre}: Stablänge ${laenge} (meine Regel). ${
-          annahme
-            ? `Vorläufiger Richtwert für den Durchmesser (Annahme, nicht belegt): ${durchmesser}.`
-            : `Richtwert für den Durchmesser: ${durchmesser}.`
-        }`
-      : annahme
-        ? `Vorläufiger Richtwert für ${jahre} (Annahme, nicht belegt): Stablänge ${laenge}, Durchmesser ${durchmesser}.`
-        : `Richtwert für ${jahre}: Stablänge ${laenge}, Durchmesser ${durchmesser}.`,
+    // A rule group says the rod length is my rule.
+    satz:
+      (regel
+        ? `Richtwert für ${jahre}: Stablänge ${laenge} (meine Regel).`
+        : annahme
+          ? `Vorläufiger Richtwert für ${jahre} (Annahme, nicht belegt): Stablänge ${laenge}.`
+          : `Richtwert für ${jahre}: Stablänge ${laenge}.`) + hinweis,
     laenge,
-    durchmesser,
-    aufsicht: gruppe.aufsicht ?? 'keine Angabe',
-    aufsichtTitel: annahme && gruppe.aufsicht_status !== 'verweis' ? 'Aufsicht (ungeprüfte Annahme)' : 'Aufsicht',
     begruendung: beschreibeWert(gruppe.begruendung),
     handmasse: beschreibeWert(gruppe.handmasse),
-    status: regel
-      ? `Länge: ${statusText(gruppe.laenge_status)}; Durchmesser: ${statusText(gruppe.status)}`
-      : statusText(gruppe.status),
     annahme,
     gruppeIndex: gruppen.indexOf(gruppe),
   };

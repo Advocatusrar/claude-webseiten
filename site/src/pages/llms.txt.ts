@@ -19,10 +19,10 @@ export const GET: APIRoute = async () => {
   const getestet = produkte.filter((p) => p.data.eigenerTest).length;
   const messungen = artikel.filter((a) => artikelart(a.data) === 'messungen').length;
   const r = daten as unknown as RechnerDaten;
-  const annahmen = anteilAnnahmen([
-    ...Object.values(r.lebensdauer.parameter),
-    ...r.stablaenge_nach_alter.altersgruppen,
-  ]);
+  // Only the parameters of the rod life can still be assumptions; the minimum lengths by age are the operator's rule.
+  const annahmen = anteilAnnahmen(Object.values(r.lebensdauer.parameter));
+  const kinder = r.stablaenge_nach_alter.regler.kinder;
+  const erwachsene = r.stablaenge_nach_alter.regler.erwachsene;
   const z: string[] = [];
 
   z.push(`# ${SITE.name}`, '');
@@ -68,7 +68,7 @@ export const GET: APIRoute = async () => {
     `- [So teste ich](${absoluteUrl(pfade.testmethode)}): die ganze Testmethode mit Messgrößen, Bedingungen, Ablauf, Bewertungsstufen und Grenzen des Verfahrens`,
   );
   z.push(
-    `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und ${annahmen === 'keine' ? 'Richtwerte' : 'vorläufige Richtwerte'} zur Stabgröße nach Alter, mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter derzeit ganz oder teilweise vorläufige Annahmen'}`,
+    `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und Mindestlänge des Stabs nach Alter ab ${erwachsene.min} Jahren (meine Regel; für ${kinder.min} bis ${kinder.max} Jahre auf der Seite „Nach dem Feuerkurs“), mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter der Lebensdauer derzeit ganz oder teilweise vorläufige Annahmen'}`,
   );
   z.push(
     `- [Set-Finder](${absoluteUrl(pfade.setFinder)}): Altersgruppe, Hand und Anwendungszweck wählen und das nach meinen Messwerten am besten passende gemessene Set mit bis zu zwei Alternativen sehen; aus Messwerten und meinen Regeln berechnet, keine Bewertung der Qualität (braucht JavaScript, ohne steht ein Link zur Vergleichsübersicht da)`,
@@ -81,7 +81,7 @@ export const GET: APIRoute = async () => {
     `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, was ich selbst teste und womit ich messe`,
   );
   z.push(
-    `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für Eltern, deren Kind einen Feuerkurs besucht hat, mit Sicherheitspunkten, Checkliste und Rechner zur Stabgröße nach Alter`,
+    `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für Eltern, deren Kind einen Feuerkurs besucht hat, mit Sicherheitspunkten, Checkliste und Rechner zur Mindestlänge des Stabs nach Alter (${kinder.min} bis ${kinder.max} Jahre)`,
   );
   z.push(`- [Kontakt](${absoluteUrl(pfade.kontakt)}): E-Mail für Fehlerhinweise, Produktvorschläge und Fragen`);
   z.push('');

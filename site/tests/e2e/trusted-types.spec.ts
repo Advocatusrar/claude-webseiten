@@ -11,6 +11,7 @@
 // policy: server.spec.ts. The scripts do not depend on the viewport or the colour scheme, so one project, mobil-hell,
 // where the menu button shows (below 48rem).
 import { expect, test, type Page } from '@playwright/test';
+import { ergebnisSatz, REGLER } from './altersrechner';
 import { cspAusNginx } from './csp';
 import { NUR_MOBIL_HELL } from './projekte';
 
@@ -54,9 +55,10 @@ const SEITEN: { pfad: string; name: string; bedienen: (page: Page) => Promise<vo
     name: 'German calculators',
     bedienen: async (page) => {
       await lebensdauer(page);
-      // The age calculator: slider to its end; the matching row is marked and announced.
+      // The age calculator: slider to its end; the sentence of that age is shown and announced (no table on this page
+      // since 18 December 2026).
       await page.locator(`${ALTER} #alt-alter`).press('End');
-      await expect(page.locator(`${ALTER} tr.aktiv`)).toHaveCount(1);
+      await expect(page.locator(`${ALTER} [data-feld="satz"]`)).toHaveText(ergebnisSatz(REGLER.erwachsene.max, 'de'));
       await expect(page.locator(`${ALTER} [data-ansage]`)).not.toBeEmpty();
       await lebensdauerFertig(page);
     },
@@ -77,9 +79,9 @@ const SEITEN: { pfad: string; name: string; bedienen: (page: Page) => Promise<vo
       // Two dropdowns changed: the script copies the template of each combination into the result region.
       const region = page.locator('[data-setfinder] [data-ergebnis]');
       await page.locator('#sf-zweck').selectOption('camping');
-      await expect(region).toHaveAttribute('data-aktuell', 'ab16|rechts|camping');
-      await page.locator('#sf-alter').selectOption('kind');
-      await expect(region).toHaveAttribute('data-aktuell', 'kind|rechts|camping');
+      await expect(region).toHaveAttribute('data-aktuell', 'ab18|rechts|camping');
+      await page.locator('#sf-alter').selectOption('5-8');
+      await expect(region).toHaveAttribute('data-aktuell', '5-8|rechts|camping');
       await expect(region).toContainText('Kein gemessenes Set erfüllt diese Kriterien.');
     },
   },

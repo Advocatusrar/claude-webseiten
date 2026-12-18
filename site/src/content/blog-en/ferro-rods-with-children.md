@@ -1,10 +1,12 @@
 ---
 # The rule for children (rod at least 20 cm long overall, suitable from age 5, always with an adult directly beside the child)
 # is the operator's decision of 2026-12-13. The sets it applies to come from the product data.
+# The minimum lengths by age (age 5 to 8: 20 cm, 9 to 11: 15 cm, 12 to 14: 12 cm, 15 to 17: 9.5 cm, 18 and over: 7.5 cm) are
+# the operator's decision of 2026-12-18 (src/data/rechner.json).
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-13
+stand: 2026-12-18
 updatedDate: 2026-12-18
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
@@ -23,7 +25,7 @@ faq:
   - frage: "Is the age label on the packaging a recommendation?"
     antwort: "No. Age labels on packaging are manufacturer specifications. I have not checked them. For the measured sets, my rule applies: a set whose rod is at least 20 cm long is suitable for children from age 5, always with an adult directly beside the child."
   - frage: "Where do the values in the calculator for rod length by age come from?"
-    antwort: "The rod length follows my rule: at least 20 cm overall, suitable for children from age 5, and from age 16 at least 7.5 cm. The ranges for the diameter are my assumptions, that is, rules of thumb. I have not found any standards or studies on this. Even with a suitable rod length, the same applies: only with an adult directly beside the child."
+    antwort: "The minimum lengths in the calculator are my rule for the overall length of the rod, depending on age. Which length goes with which age is in the section ‘Which ferro rod suits a child’s hand?’ of this article."
   - frage: "Which number do I call for a severe burn?"
     antwort: "The emergency number 112. How to act until help arrives is something you learn on a first aid course, or you can read up on it beforehand from a first aid organisation."
   - frage: "Which sets are suitable for children?"
@@ -107,7 +109,7 @@ If your child is left-handed, let them arrange their hands in whatever way feels
 
 I have not found any standards or studies on handle thickness, rod length or striker shape for children’s hands. What I write here is therefore my own reasoning, not values backed by evidence.
 
-The [calculator for rod length by age](../../calculators/#rechner-alter) gives the rod length for a given age according to my rule (for children from age 5 at least 20 cm overall, from age 16 at least 7.5 cm). It also gives a range for the diameter. The ranges for the diameter are my rules of thumb and are marked ‘Assumption’ there. I will replace them as soon as I have values from my own experience. Even with a suitable length, supervision decides.
+The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) gives the minimum length of the rod for a given age according to my rule (overall length): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14 and 9.5 cm for age 15 to 17. From age 15, a harder rod is also allowed. Even with a suitable length, supervision decides.
 
 | Feature | What to look for | Why |
 | --- | --- | --- |

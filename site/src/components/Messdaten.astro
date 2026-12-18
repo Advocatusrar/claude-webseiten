@@ -24,7 +24,7 @@ import {
 import type { Messungen } from '../lib/messdaten';
 import { SET_FOTOS } from '../lib/set-fotos';
 import type { Sprache } from '../lib/sprache';
-import { url } from '../lib/url';
+import { pfade, pfadeEn, url } from '../lib/url';
 import Foto from './Foto.astro';
 
 interface Props {
@@ -413,6 +413,14 @@ const eignungReihen = (setId: string): Reihe[] => {
       <span id={`${T.id}-caption`} />
       <p class="set-sortierung">
         {T.sortiert} {PLATZ_HINWEIS[sprache]}
+      </p>
+      {/* Once for the whole list, next to the marks "Für Kinder geeignet" (operator, 18 December 2026). */}
+      <p class="set-sortierung">
+        {de ? 'Für ältere Kinder passen auch kürzere Stäbe, siehe ' : 'For older children, shorter rods also fit, see '}
+        <a href={`${url((de ? pfade : pfadeEn).nachFeuerkurs)}#rechner-alter`}>
+          {de ? 'Stablänge nach Alter' : 'rod length by age'}
+        </a>
+        .
       </p>
       <ul class="set-karten">
         {karten.map(({ set: { id, name, m, stab, striker: strk }, platz }) => {

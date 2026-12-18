@@ -172,7 +172,7 @@ Grundlage: `../docs/spec-englisch.md` (freigegeben) und die Begriffsliste `../do
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
 - **Testmethode:** Die ausführliche Testmethode steht nur auf `/testmethode/` und `/en/test-method/` (Quelle `src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`). Die Vergleichsseite hat seit dem 17.12.2026 unter „So teste ich“ (Sprungmarke `#so-testen-wir`, englisch `#how-i-test`, bleibt für alte Links) nur die Überschrift und einen Satz mit Link auf die Testmethode; die Tabelle „Messgrößen auf einen Blick“ steht nur noch dort. Die Hilfsfunktion `tabelleNachUeberschrift()` in `src/lib/methode.ts` hat dadurch keinen Nutzer in den Seiten mehr; sie bleibt, solange `tests/unit/testmethode.test.ts` sie prüft, und kann mit diesem Test entfallen.
-- **Rechner auf eigener Seite:** Beide Rechner stehen auf `/rechner/` und `/en/calculators/` (`src/pages/rechner.astro`, `src/pages/en/calculators.astro`; Komponenten `RechnerLebensdauer*`, `RechnerAlter*`). „So rechnet der Rechner“, „Parameter“ und „Alle Altersgruppen“ sind aufklappbar (`<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript); der Titel steht als `<h3 class="aufklapp-titel">` in der `<summary>`, damit die Überschriftennavigation ihn erreicht. Anker der Rechner: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich. Die Vergleichsseite hat nur einen kurzen Hinweisabschnitt mit Link; seine id `rechner` (englisch `calculators`) bleibt, und leere `<span id="rechner-lebensdauer">` und `<span id="rechner-alter">` in diesem Abschnitt fangen alte Anker-Links und Lesezeichen auf. Links auf die Rechner: aus `src/texte/` `../rechner/#rechner-lebensdauer` (englisch `../calculators/#rechner-alter`), aus Artikeln `../../rechner/#rechner-lebensdauer` (englisch `../../calculators/#rechner-alter`).
+- **Rechner auf eigener Seite:** Beide Rechner stehen auf `/rechner/` und `/en/calculators/` (`src/pages/rechner.astro`, `src/pages/en/calculators.astro`; Komponenten `RechnerLebensdauer*`, `RechnerAlter*`); der Altersrechner dort gilt seit dem 18.12.2026 nur ab 18 Jahren (Regler 18 bis 80, eine Gruppe, keine Tabelle „Alle Altersgruppen“) und verweist über dem Regler auf „Nach dem Feuerkurs“ für 5 bis 17 Jahre (siehe „Rechner-Parameter“). „So rechnet der Rechner“ und „Parameter“ sind aufklappbar (auf „Nach dem Feuerkurs“ dazu „Alle Altersgruppen“) (`<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript); der Titel steht als `<h3 class="aufklapp-titel">` in der `<summary>`, damit die Überschriftennavigation ihn erreicht. Anker der Rechner: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich. Die Vergleichsseite hat nur einen kurzen Hinweisabschnitt mit Link; seine id `rechner` (englisch `calculators`) bleibt, und leere `<span id="rechner-lebensdauer">` und `<span id="rechner-alter">` in diesem Abschnitt fangen alte Anker-Links und Lesezeichen auf. Links auf den Lebensdauer-Rechner: aus `src/texte/` `../rechner/#rechner-lebensdauer` (englisch `../calculators/#rechner-lebensdauer`), aus Artikeln `../../rechner/#rechner-lebensdauer` (englisch `../../calculators/#rechner-lebensdauer`). Links auf den Altersrechner für Kinder und Jugendliche: `../nach-dem-feuerkurs/#rechner-alter` (aus `src/texte/`, englisch `../after-the-fire-lighting-course/#rechner-alter`), aus Artikeln `../../nach-dem-feuerkurs/#rechner-alter` (englisch `../../after-the-fire-lighting-course/#rechner-alter`).
 - **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
   `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
   (`src/lib/labels.ts`). Sprache, Seitenname, `og:locale` und `hreflang` setzt `Base.astro`
@@ -295,70 +295,68 @@ bekommt strukturierte Daten (Product/Review).
 
 ## Rechner-Parameter
 
-Die Werte stehen in `src/data/rechner.json`. Jeder Parameter und jede Altersgruppe
-hat einen `status`:
+Die Werte stehen in `src/data/rechner.json`. Jeder Parameter des Lebensdauer-Rechners hat einen
+`status` (die Altersgruppen haben seit dem 18.12.2026 nur `laenge_status: regel`, siehe unten):
 
-| Status     | Bedeutung                      | Anzeige                                                                                                                                                                               |
-| ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `annahme`  | Platzhalter, noch nicht belegt | „Annahme“, plus Hinweis „Vorläufige Werte“ über dem Rechner (sagt „Alle“ oder „Einige“); Ergebnis als „vorläufiger Richtwert“ bzw. „mit den vorläufigen Annahmen“, nie als Empfehlung |
-| `quelle`   | belegter Literaturwert         | „Quelle“ mit Link; `quelle` als URL oder `{ "titel", "url", "abgerufen" }`                                                                                                            |
-| `gemessen` | eigene Messung des Betreibers  | „Eigene Messung“                                                                                                                                                                      |
-| `regel`    | Regel des Betreibers           | „Meine Regel“ (nur als `laenge_status` einer Altersgruppe, siehe unten)                                                                                                               |
+| Status     | Bedeutung                      | Anzeige                                                                                                                                                                                                                                                           |
+| ---------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `annahme`  | Platzhalter, noch nicht belegt | „Annahme“, plus Hinweis „Vorläufige Werte“ über dem Lebensdauer-Rechner (sagt „Alle“ oder „Einige“); Ergebnis als „vorläufiger Richtwert“ bzw. „mit den vorläufigen Annahmen“, nie als Empfehlung (der Altersrechner hat seit dem 18.12.2026 keine Annahmen mehr) |
+| `quelle`   | belegter Literaturwert         | „Quelle“ mit Link; `quelle` als URL oder `{ "titel", "url", "abgerufen" }`                                                                                                                                                                                        |
+| `gemessen` | eigene Messung des Betreibers  | „Eigene Messung“                                                                                                                                                                                                                                                  |
+| `regel`    | Regel des Betreibers           | „Meine Regel“ (nur als `laenge_status` einer Altersgruppe, siehe unten)                                                                                                                                                                                           |
 
 Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse`
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer
 eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
 
-Aufsicht im Altersrechner (Entscheidung des Betreibers vom 18.12.2026): Das Ergebnis des Rechners hat keine Zeile zur
-Aufsicht mehr (auch nicht in der Ansage für Bildschirmleser). Der Aufsichtstext je Altersgruppe steht nur noch in der
-eingeklappten Tabelle „Alle Altersgruppen“; `altersAnzeige()` liefert das Feld weiter. Der feste Aufsichtssatz („Ein Kind
-schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.“) steht
-voll in den Sicherheitspunkten von „Nach dem Feuerkurs“, auf der Startseite („Sicherheit zuerst“) und im Kinderartikel
-(„Kurz gesagt“). Die Checkliste (auf „Nach dem Feuerkurs“ und im Kinderartikel) hat nur die Kurzform „Ein Erwachsener sitzt
-direkt daneben und ist nicht abgelenkt.“; die Aufsicht steht auf „Nach dem Feuerkurs“ damit bewusst zweimal sichtbar
-(Sicherheitspunkte und Checkliste; die Checkliste bleibt eine vollständige Liste zum Abhaken). Der Satz „Die Werte sagen
-nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.“ steht in der Einleitung des
-Rechners, aber nur auf „Nach dem Feuerkurs“ (Eigenschaft `kinderSeite` von `RechnerAlter` / `RechnerAlterEn`), nicht auf
-`/rechner/`. Der Hinweis „Platzhalter. Wird ersetzt …“ steht, wenn alle Gruppen denselben haben, einmal im Kleintext unter
-der Tabelle statt in jeder Zeile der Spalte „Herkunft“. „Annahme“ steht für den Durchmesser sichtbar nur im Ergebnissatz.
+Altersrechner (`stablaenge_nach_alter`, Entscheidung des Betreibers vom 18.12.2026, „aktuelle Sichtweise“): Die Längen sind die
+Mindest-Gesamtlänge des Stabs und eine Regel des Betreibers: 5 bis 8 Jahre mindestens 20 cm, 9 bis 11 Jahre 15 cm, 12 bis 14 Jahre
+12 cm, 15 bis 17 Jahre 9,5 cm (ab diesem Alter darf es auch ein härterer Stab sein, ohne Markennamen), ab 18 Jahren 7,5 cm. Jede
+Gruppe hat `laenge_status: regel`; `laenge_mm` hat nur `min` („ab 200 mm“, `spanneText`), der optionale `hinweis` einer Gruppe steht
+in deren Ergebnis (Übersetzung in `hinweisEn()` in `src/lib/rechner-en.ts`; unbekannter Text bricht den Build ab). Der Durchmesser ist
+kein Teil des Altersrechners mehr (laut Betreiber für die Bedienung nicht relevant), ebenso wenig der Aufsichtstext je Altersgruppe,
+`aufsicht_status` und der `status` „annahme“ der Gruppen. Dadurch entfallen der Kasten „Vorläufige Werte“, der Kleintext
+„Platzhalter. Wird ersetzt …“, die Ergebniszeile „Herkunft der Werte“ und die Tabellenspalten „Aufsicht“, „Durchmesser“ und „Herkunft“;
+stattdessen steht im Ergebnis die Zeile „Stand: <Datum>“ (EN „As of <date>“; das Ergebnis selbst sagt „meine Regel“; Längen werden in cm angezeigt, die Daten bleiben in mm, `laengeCmText()`) (Datum aus `stablaenge_nach_alter.stand`, bei
+jeder Änderung der Längen anpassen). Die Tabelle „Alle Altersgruppen“ hat die Spalten Alter und Mindestlänge; `status` und
+`quelle` je Gruppe bleiben als Möglichkeit im Typ, die Seite zeigt sie nicht.
 
-Optional je Altersgruppe: `aufsicht_status: "verweis"`. Ist der Aufsichtstext ein Verweis (kein
-Richtwert), ist er keine Annahme; `altersAnzeige()` liefert dann den Titel „Aufsicht“ („Supervision“) statt
-„Aufsicht (ungeprüfte Annahme)“. Die Seite zeigt diesen Titel nicht mehr, die Tabelle hat nur die Spalte „Aufsicht“.
-Stablänge und Durchmesser behalten ihren Status, Badge und vorläufigen Satz.
+Zwei Altersbereiche aus einer Datei: `regler.kinder` (5 bis 17, Standard 10) gilt auf „Nach dem Feuerkurs“ (Eigenschaft `kinderSeite`
+von `RechnerAlter` / `RechnerAlterEn`), `regler.erwachsene` (18 bis 80, Standard 30) auf `/rechner/` und `/en/calculators/`. Die
+Seite zeigt nur die Gruppen, die den Reglerbereich berühren (`gruppenImBereich()`); die Tabelle „Alle Altersgruppen“ gibt es nur, wenn
+das mehr als eine Gruppe ist (also nur auf „Nach dem Feuerkurs“). Die letzte Gruppe heißt „ab 18 Jahren“ (`altersgruppeText()`, die
+höchste Altersangabe der Daten), die letzte Kindergruppe „15 bis 17 Jahre“. Auf `/rechner/` steht über dem Regler der Satz „Für Kinder und
+Jugendliche von 5 bis 17 Jahren: Stablänge nach Alter auf der Seite Nach dem Feuerkurs.“ mit Link auf `/nach-dem-feuerkurs/#rechner-alter`
+(die Zahlen kommen aus `regler.kinder`). Der Satz „Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das
+entscheidet die Aufsicht.“ steht in der Einleitung des Rechners nur auf „Nach dem Feuerkurs“.
 
-Optional je Altersgruppe: `laenge_status: "regel"` und `laenge_hinweis`. Die Stablänge der Gruppe ist dann
-eine Regel des Betreibers (Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren), keine
-Annahme; `laenge_hinweis` ist der Satz dazu (Deutsch in der Datei, die Übersetzung in `hinweisEn()` in
-`src/lib/rechner-en.ts`). Der `status` der Gruppe beschreibt dann nur den Durchmesser und bleibt `annahme`,
-solange der Betreiber dafür nichts belegt hat. Angezeigt wird „Länge: Meine Regel; Durchmesser: …“, der Satz
-nennt die Länge „meine Regel“ und den Durchmesser nach seinem echten Status. Solange der Hinweis über dem Altersrechner
-die Regel nennt und alle anderen Werte als Annahmen kennzeichnet (`regelImHinweis` in `RechnerAlter.astro` bzw.
-`RechnerAlterEn.astro`), entfällt die Ergebniszeile „Herkunft der Werte“ (bzw. „Origin of the values“), und die Tabellenspalte
-„Herkunft“ zeigt nur die Markierung „Meine Regel“ ohne `laenge_hinweis`, damit derselbe Satz nicht zweimal steht (Entscheidung
-des Betreibers vom 16.12.2026). In den anderen Varianten des Hinweises erscheinen beide. `laenge_hinweis` bleibt in den Daten.
-Die Obergrenze einer Spanne
-(`laenge_mm.max`) darf fehlen: „ab 200 mm“ (`spanneText`). Derzeit hat jede Altersgruppe
-`laenge_status: regel` (5 bis 15 Jahre: Stab mit mindestens 20 cm Gesamtlänge; ab 16 Jahren: mindestens
-7,5 cm); nur Durchmesser und Aufsicht sind noch Annahmen. Auf „Nach dem Feuerkurs“ stehen die Längen
-nur im Kasten des eingebetteten Rechners (die Seite verweist sonst nur auf den Rechner). Die Seiten, die sonst auf die Regel
-verweisen (die Kinderartikel, der Hinweis über dem Rechner), nennen beide Längen; hat nur ein Teil der Gruppen die
-Regel, nennen sie das Höchstalter aus den Daten und sagen, dass die Länge danach eine Annahme ist. Die Mess-Einstufung der Sets
-für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py`
-(`eignung_set()`).
+Aufsicht (Entscheidung vom 18.12.2026, unverändert): Das Ergebnis des Altersrechners hat keine Zeile zur Aufsicht (auch nicht in der
+Ansage für Bildschirmleser) und die Tabelle keine Spalte dazu. Der feste Aufsichtssatz („Ein Kind schlägt Funken nur, wenn ein
+Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.“) steht voll in den Sicherheitspunkten von „Nach dem
+Feuerkurs“, auf der Startseite („Sicherheit zuerst“) und im Kinderartikel („Kurz gesagt“). Die Checkliste (auf „Nach dem Feuerkurs“ und
+im Kinderartikel) hat nur die Kurzform „Ein Erwachsener sitzt direkt daneben und ist nicht abgelenkt.“; die Aufsicht steht auf „Nach dem
+Feuerkurs“ damit bewusst zweimal sichtbar (Sicherheitspunkte und Checkliste; die Checkliste bleibt eine vollständige Liste zum Abhaken).
+
+Die Kennzeichnung „Für Kinder geeignet“ an den gemessenen Sets ist davon getrennt und bleibt: Stab mit mindestens 20 cm Gesamtlänge,
+ab 5 Jahren (`kinder_min_gesamtlaenge_cm` in `src/data/set-regeln.json`, `eignung_set()` in `tools/messdaten-import.py`). Der Satz „Für
+ältere Kinder passen auch kürzere Stäbe, siehe Stablänge nach Alter.“ steht an der Stelle, die die Kennzeichnung erklärt, im Abschnitt
+„Eignung für Kinder“ der Testmethode (`src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`), mit Link auf
+`/nach-dem-feuerkurs/#rechner-alter`. Die Seiten, die sonst auf die Regel verweisen (die Kinderartikel, „Feuerstahl: worauf du achten
+solltest“ und seine Übersetzung), nennen die Längen der Altersgruppen und verlinken auf „Nach dem Feuerkurs“. Die Mess-Einstufung der
+Sets für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py` (`eignung_set()`).
 
 ## Set-Finder
 
 `/set-finder/` und `/en/set-finder/` (`src/pages/set-finder.astro`, `src/pages/en/set-finder.astro`; Komponenten
-`Setfinder.astro` und `SetfinderErgebnis.astro`). Drei Dropdowns (Altersgruppe, Hand, Anwendungszweck) zeigen das Set, das
+`Setfinder.astro` und `SetfinderErgebnis.astro`). Drei Dropdowns (Altersgruppe mit den Stufen 5 bis 8, 9 bis 11, 12 bis 14, 15 bis 17 und ab 18 Jahren, Standard ab 18; Hand; Anwendungszweck) zeigen das Set, das
 nach den Regeln des Betreibers (freigegeben am 14.12.2026) am besten passt, bis zu zwei Alternativen, einen Regel-Satz und
 einen Hinweis. Die Rechnung steht in `src/lib/setfinder.ts` (nutzt die Platz-Helfer aus `src/lib/messdaten.ts`), die Texte in
 `src/lib/setfinder-texte.ts` (Deutsch und Englisch), das Skript in `src/lib/setfinder-client.ts`. Alles wird beim Build aus
-den Produktdaten berechnet, nichts von Hand eingetragen; die Seite enthält das Ergebnis aller 16 Kombinationen als
+den Produktdaten berechnet, nichts von Hand eingetragen; die Seite enthält das Ergebnis aller 40 Kombinationen (5 Altersstufen × 2 Hände × 4 Anwendungszwecke) als
 `<template>`, das Skript blendet nur das gewählte ein. Ohne JavaScript steht statt des Ergebnisses ein Link auf die
 Set-Karten des Vergleichstests (Linktext „Vergleichsübersicht“, seit 18.12.2026).
 
-- **Regeln des Betreibers im Code:** Plätze immer unter allen gemessenen Sets, danach filtern (Kind: `kinderfreundlich: ja`;
+- **Regeln des Betreibers im Code:** Plätze immer unter allen gemessenen Sets, danach filtern (Altersstufe: Gesamtlänge des Stabs mindestens so lang wie die Mindestlänge der Stufe aus `src/data/rechner.json`, `altersgruppeDaten()` in `src/lib/setfinder.ts`, damit steht die Länge nur einmal in den Daten und der Build bricht ab, wenn die Altersgruppen dort nicht zu den fünf Stufen passen; Entscheidung des Betreibers vom 18.12.2026, heute 3, 5, 9, 12 und 12 Sets je Stufe ohne die übrigen Filter und ohne „Bushmen Hardy XL, ab Werk“;
   Linkshänder: `linkshaender: ja`; Gaskocher: `harter_feuerstahl: ja`); Reihenfolge je Zweck nach dem Durchschnitt der Plätze,
   alle Werte gleich gewichtet, fehlender Wert = letzter Platz; bei Gleichstand erst „Stab mit eigenem Griff“ (nur Handschuhe
   und Fluchtrucksack), dann die Gesamtplatzierung, dann der Name. „Bushmen Hardy XL, ab Werk“ wird nicht angeboten
@@ -377,7 +375,7 @@ Set-Karten des Vergleichstests (Linktext „Vergleichsübersicht“, seit 18.12.
 - **Gaskocher beim Camping** (Entscheidung des Betreibers vom 14.12.2026): Die Boxen zeigen keine Plätze, sondern die eine
   Zeile „Harter Feuerstahl (meine Einschätzung)“ / „Hard ferro rod (my assessment)“. Der Regel-Satz nennt zusätzlich die
   Reihenfolge („Die Reihenfolge folgt der Gesamtplatzierung.“). Der allgemeine Rückfall „bester Platz, wenn kein Wert
-  auf Platz 1 bis 3 liegt“ gilt für die anderen Zwecke weiter. Zu Funken steht auf der Seite nichts; der Betreiber prüft später,
+  auf Platz 1 bis 3 liegt“ gilt für die anderen Zwecke weiter. Für 5 bis 14 Jahre kommt mit dem Gaskocher „Kein gemessenes Set erfüllt diese Kriterien“ heraus, weil die beiden harten Sets nur 11 und 9,5 cm lang sind (Betreiber am 18.12.2026: so lassen). Zu Funken steht auf der Seite nichts; der Betreiber prüft später,
   welches Set viele Funken macht.
 - **Hinweis unter dem Ergebnis** (für alle Zwecke gleich): „Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine
   Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.“, danach am Ende „Datenstand <Datum>.“ /

@@ -50,6 +50,7 @@ import {
   WIE_GELADEN,
 } from './rechner-zustaende';
 import {
+  ALTERSTABELLE,
   BREITE_SCHRIFT,
   HOEHE,
   KARTEN,
@@ -490,9 +491,10 @@ for (const f of FASSUNGEN) {
 
 /**
  * The states the specs for larger type check a page in after loading, in their order, and the widths they check them
- * at. Both specs open the collapsible blocks (details, closed as delivered: formula, parameters and the age table of
- * the calculators) right after loading and keep them open (allesAufklappen in tabellen.ts); on the calculators pages
- * that is a state of its own (WIE_GELADEN), compared in the calculators. On every page with stacked tables
+ * at. Both specs open the collapsible blocks (details, closed as delivered: formula and parameters of the calculators,
+ * the age table on "Nach dem Feuerkurs" and its English page) right after loading and keep them open (allesAufklappen
+ * in tabellen.ts); on the calculators pages that is a state of its own (WIE_GELADEN), compared in the calculators, and
+ * on the pages with the age table (MARKIERUNG) the only one, compared in the age calculator. On every page with stacked tables
  * (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded, its blocks open, with BREITE_SCHRIFT as the page font
  * (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL) are compared at
  * TABELLEN.breiten, then the page font as it was; the same for the cards of the sets on the comparison pages (KARTEN,
@@ -500,14 +502,17 @@ for (const f of FASSUNGEN) {
  * with SCHRIFTEN on the German calculators page the long unit (then the units as they were), the sliders at the ends
  * for the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with VERDOPPELUNGEN on both
  * calculators pages, after the forced font, the widest values, the longest texts and the long unit, at
- * RECHNER.doppelt. None on other pages; in the checks of the mark alone (MARKIERUNG) only the blocks opened.
+ * RECHNER.doppelt. None on other pages; in the checks of the mark alone (MARKIERUNG, the pages with the age table)
+ * only the blocks opened.
  */
 function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBreiten'> {
   const seite = RECHNERSEITEN.find((s) => s.pfad === fall.pfad);
+  // A page with the age table, where the checks of the mark alone (MARKIERUNG) look at it with the blocks opened.
+  const alterstabelle = (Object.values(ALTERSTABELLE.seiten) as string[]).includes(fall.pfad);
   // At every width of the case: the checks of the mark alone (MARKIERUNG) look at it on a wide screen as well.
   const aufgeklappt: Zustand = { name: WIE_GELADEN, herstellen: allesAufklappen, breiten: fall.breiten };
   if (VERDOPPELUNGEN.includes(fall.schrift)) {
-    const zustaende: Zustand[] = seite ? [aufgeklappt] : [];
+    const zustaende: Zustand[] = seite || alterstabelle ? [aufgeklappt] : [];
     // The stacked tables (STAPEL) and the cards of the sets on the comparison pages (KARTEN), each where the page has
     // them, opened and with the forced font, as tabellen-schriftgroesse.spec.ts checks them.
     const mitSchrift: [boolean, string, string, readonly number[]][] = [
@@ -541,7 +546,7 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
     }
     return zustaende.length > 0 ? { zustaende, zustandBreiten: RECHNER.doppelt } : {};
   }
-  if (!seite) return {};
+  if (!seite) return alterstabelle ? { zustaende: [aufgeklappt] } : {};
   if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return { zustaende: [aufgeklappt] };
   return {
     zustaende: [

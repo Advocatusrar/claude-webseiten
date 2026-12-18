@@ -5,14 +5,16 @@
 //   x-default and the language switcher. Which entry of the main navigation is current is checked in kopf-fuss.test.ts.
 // - Both calculators, each a section labelled by its H2 with the id rechner-lebensdauer or rechner-alter, the same in
 //   both languages (texts link to them), and the headings below the only H1 without a skipped level.
-// - "So rechnet der Rechner", "Parameter" and "Alle Altersgruppen" (English "How the calculator works", "Parameters",
-//   "All age groups") are collapsible blocks (details class="aufklapp"), closed as delivered (no open attribute), each
-//   with its summary first, whose text is an H3 (class aufklapp-titel) and nothing else: the formula, the table of the
-//   fixed parameters and the age table with one row per age group. No formula and no table stands outside them. That
+// - "So rechnet der Rechner" and "Parameter" (English "How the calculator works", "Parameters") are collapsible blocks
+//   (details class="aufklapp"), closed as delivered (no open attribute), each with its summary first, whose text is an H3
+//   (class aufklapp-titel) and nothing else: the formula and the table of the fixed parameters. No formula and no table
+//   stands outside them. The age calculator on this page covers only ages from 18 since 18 December 2026 (one group), so
+//   it has no block "Alle Altersgruppen" and no table (that block stands on "Nach dem Feuerkurs"). That
 //   they open by click and keyboard without JavaScript is checked in tests/e2e/rechner-seite.spec.ts.
 // - The comparison page keeps the section #rechner / #calculators with its H2 as a short pointer with a link to the new
 //   page, and the old anchors rechner-lebensdauer and rechner-alter as one empty span each at its start, before the
-//   H2; it has no calculator any more.
+//   H2; it has no calculator any more. The age calculator for children on "Nach dem Feuerkurs" it links above the set
+//   cards (since 18 December 2026, messdaten.test.ts), not in that section.
 // - The 404 page lists the calculators page; llms.txt names it and no longer the anchor on the comparison page.
 // The addresses are those of docs/spec-englisch.md, item 2, written out. The delivered pages (layout, axe, sitemap,
 // hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
@@ -26,7 +28,6 @@ import Vergleichstest from '../../src/pages/vergleichstest.astro';
 import Comparison from '../../src/pages/en/comparison.astro';
 import NichtGefunden from '../../src/pages/404.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
-import { ALTERSGRUPPEN } from '../e2e/aufsicht';
 import { SEITENNAMEN } from '../e2e/hilfen';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
@@ -54,7 +55,8 @@ const FALL: Record<
   {
     seite: Komponente;
     pfad: string;
-    vergleich: { seite: Komponente; pfad: string; anker: string; titel: string };
+    /** The comparison page; `altersrechner`: the age calculator for children and teenagers it links once. */
+    vergleich: { seite: Komponente; pfad: string; anker: string; titel: string; altersrechner: string };
     krumen: [string, string][];
     lang: string;
     rechner: { id: string; daten: string; titel: string }[];
@@ -64,7 +66,13 @@ const FALL: Record<
   de: {
     seite: Rechner,
     pfad: 'rechner/',
-    vergleich: { seite: Vergleichstest, pfad: 'vergleichstest/', anker: 'rechner', titel: 'Rechner' },
+    vergleich: {
+      seite: Vergleichstest,
+      pfad: 'vergleichstest/',
+      anker: 'rechner',
+      titel: 'Rechner',
+      altersrechner: 'nach-dem-feuerkurs/#rechner-alter',
+    },
     krumen: [
       ['Start', ''],
       ['Rechner', 'rechner/'],
@@ -74,12 +82,18 @@ const FALL: Record<
       { id: 'rechner-lebensdauer', daten: 'lebensdauer', titel: 'Lebensdauer: Wie lange hält ein Feuerstahl?' },
       { id: 'rechner-alter', daten: 'alter', titel: 'Stablänge nach Alter: Welche Größe passt?' },
     ],
-    aufklapp: ['So rechnet der Rechner', 'Parameter', 'Alle Altersgruppen'],
+    aufklapp: ['So rechnet der Rechner', 'Parameter'],
   },
   en: {
     seite: Calculators,
     pfad: 'en/calculators/',
-    vergleich: { seite: Comparison, pfad: 'en/comparison/', anker: 'calculators', titel: 'Calculators' },
+    vergleich: {
+      seite: Comparison,
+      pfad: 'en/comparison/',
+      anker: 'calculators',
+      titel: 'Calculators',
+      altersrechner: 'en/after-the-fire-lighting-course/#rechner-alter',
+    },
     krumen: [
       ['Home', 'en/'],
       ['Calculators', 'en/calculators/'],
@@ -89,7 +103,7 @@ const FALL: Record<
       { id: 'rechner-lebensdauer', daten: 'lebensdauer', titel: 'Rod life: how long does a ferro rod last?' },
       { id: 'rechner-alter', daten: 'alter', titel: 'Rod length by age: which size fits?' },
     ],
-    aufklapp: ['How the calculator works', 'Parameters', 'All age groups'],
+    aufklapp: ['How the calculator works', 'Parameters'],
   },
 };
 const SPRACHEN: Sprache[] = ['de', 'en'];
@@ -250,7 +264,7 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     }
   });
 
-  it('puts formula, parameters and the age table in collapsible blocks, closed as delivered, and nothing of them outside', async () => {
+  it('puts formula and parameters in collapsible blocks, closed as delivered, and nothing of them outside; the age calculator has no table', async () => {
     const inhalt = main(await rendern(fall.seite, pfad));
     const bloecke = elemente(inhalt, 'details');
     expect(
@@ -276,7 +290,7 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
       })),
     );
 
-    const [formel, parameter, alter] = bloecke.map((b) => b.inhalt);
+    const [formel, parameter] = bloecke.map((b) => b.inhalt);
     // The formula: an ordered list of its steps.
     expect(elemente(formel, 'ol').map((o) => o.attribute.class)).toEqual(['formel']);
     expect(elemente(formel, 'li').length, 'steps of the formula').toBeGreaterThanOrEqual(5);
@@ -284,16 +298,14 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     expect(elemente(parameter, 'table')).toHaveLength(1);
     expect(elemente(parameter, 'caption')).toHaveLength(1);
     expect(tags(parameter, 'tr').filter((t) => t['data-parameter'] !== undefined).length).toBeGreaterThan(0);
-    // The age table: one row per age group.
-    expect(elemente(alter, 'table')).toHaveLength(1);
-    expect(elemente(alter, 'caption')).toHaveLength(1);
-    expect(tags(alter, 'tr').filter((t) => t['data-gruppe'] !== undefined)).toHaveLength(ALTERSGRUPPEN.length);
-
-    // Formula and parameters belong to the lifetime calculator, the age table to the age calculator.
+    // Formula and parameters belong to the lifetime calculator. The age calculator (from 18 since 18 December 2026, one
+    // age group) has no block and no table "Alle Altersgruppen" / "All age groups" (rechner-alter-seiten.test.ts).
     const sektion = (daten: string) =>
       elemente(inhalt, 'section').find((s) => s.attribute['data-rechner'] === daten)?.inhalt ?? '';
     expect(elemente(sektion('lebensdauer'), 'details').map((b) => b.inhalt)).toEqual([formel, parameter]);
-    expect(elemente(sektion('alter'), 'details').map((b) => b.inhalt)).toEqual([alter]);
+    expect(sektion('alter'), 'the age calculator').not.toBe('');
+    expect(tags(sektion('alter'), 'details')).toEqual([]);
+    expect(tags(sektion('alter'), 'table')).toEqual([]);
 
     // Nothing of them outside: every table and the formula of the page stand in a block.
     const ohneBloecke = inhalt.replace(/<details\b[\s\S]*?<\/details>/g, '');
@@ -316,7 +328,12 @@ describe.each(SPRACHEN)('comparison page (%s)', (sprache) => {
     const [kopf] = tags(abschnitt, 'section');
     const h2 = ueberschriften(abschnitt);
     expect(h2).toEqual([{ ebene: 2, text: fall.vergleich.titel, id: kopf['aria-labelledby'] }]);
+    // Only the calculators page: the age calculator for children and teenagers on "Nach dem Feuerkurs" the page links
+    // once, above the set cards (with the real measurements: messdaten.test.ts), not here.
     expect(links(abschnitt, pfad)).toEqual([absoluteUrl(fall.pfad)]);
+    expect(links(abschnitt, pfad), 'no link to the age calculator here').not.toContain(
+      absoluteUrl(fall.vergleich.altersrechner),
+    );
 
     // The old anchors of the calculators stay, once each on the page: an empty span each at the start of this section,
     // before its H2, so that bookmarks land at the pointer (that they do in the browser: vergleichstest.spec.ts).

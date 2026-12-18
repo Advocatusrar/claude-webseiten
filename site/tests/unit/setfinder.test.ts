@@ -1,6 +1,6 @@
 // The logic of the set finder (src/lib/setfinder.ts) against the operator's rules of 14 December 2026 (approved outline
 // of the set finder with the clarifications after the double check, which win over its first sections):
-// - With the real product files: for each of the 16 combinations and in both languages, the number of sets that meet
+// - With the real product files: for each of the 40 combinations (5 age groups x 2 hands x 4 purposes) and in both languages, the number of sets that meet
 //   the filters, the best set and up to two alternatives in order, their advantages (the values of the purpose on place
 //   1 to 3 among ALL 13 measured sets with "von n" from the data, best place first, at most three and two, else the best
 //   place; for the gas stove no places but the flag "hard ferro rod"), the flag "calculated, not checked in practice" on
@@ -18,8 +18,13 @@
 //   the gas stove the line on hardness and no places, the best-place fallback for the other purposes.
 // - Anchored apart from the module and src/data/set-regeln.json, by the operator's decisions written out in
 //   tests/e2e/setfinder-erwartung.ts: exactly the Wildo Fire-Flash Pro Large and the Light My Fire Army are rated hard
-//   (and the gas stove shows exactly these two for age 16 and over), exactly the Silent Bushcraft set has no striker in
+//   (and the gas stove shows exactly these two from age 18), exactly the Silent Bushcraft set has no striker in
 //   the delivery, the ratings for children and left-handers follow the measurements by the two limits (20 cm, 2 edges);
+// - The age groups (operator's decision of 18 December 2026): the five groups of src/data/rechner.json, keyed as the
+//   dropdown values written out, the start value from 18; each filters by its minimum overall rod length from that file
+//   (module and expectation compared, boundary values from the data: exactly the minimum passes, 0.05 cm less does not;
+//   19.95 cm is not 20 cm); the number of sets per age group without the other filters as the data give it; the gas stove
+//   for an age group whose minimum length both hard sets miss gives no set (operator: leave it so).
 //   the build check pruefeRegeldaten() stops on a listed set without its product file or flag and on an unlisted set
 //   with the flag; the delivery note says only the parts that apply.
 // The page that shows the result: setfinder-seite.test.ts and tests/e2e/setfinder.spec.ts.
@@ -27,16 +32,23 @@ import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import regeln from '../../src/data/set-regeln.json';
 import {
+  ALLE_AUSWAHLEN,
   alleErgebnisse,
+  ALTERSGRUPPEN as MODUL_ALTERSGRUPPEN,
+  altersgruppeDaten,
   finde,
   finderSets,
   pruefeRegeldaten,
+  STARTWAHL,
   type Ergebnis,
   type FinderSet,
 } from '../../src/lib/setfinder';
 import { lieferumfangText } from '../../src/lib/setfinder-texte';
 import type { Sprache } from '../../src/lib/sprache';
 import {
+  ALTER_WERTE,
+  ALTERSSTUFEN,
+  altersstufe,
   erwartung,
   HARTE_SETS,
   KINDER_MIN_CM,
@@ -45,6 +57,8 @@ import {
   NICHT_ANGEBOTEN,
   OHNE_STRIKER_SETS,
   rohSets,
+  START,
+  type Alter,
   type Erwartung,
   type Kombination,
   type Wert,
@@ -68,6 +82,9 @@ function ganzeReihenfolge(sets: readonly FinderSet[], k: Kombination, sprache: S
   }
   return gesehen;
 }
+
+/** The key of a result ("ab18|rechts|anfaenger"). */
+const schluesselVon = (e: Ergebnis) => `${e.auswahl.alter}|${e.auswahl.hand}|${e.auswahl.zweck}`;
 
 /** Compares the result of the module with the expectation for one combination. */
 function vergleiche(e: Ergebnis, soll: Erwartung, sprache: Sprache) {
@@ -177,7 +194,7 @@ function set(id: string, a: Angaben): FinderSet {
 const MITTE = { gesamt: 12, nutzbar: 7, schnur: 10, durchmesser: 10, griff: 4, puffer: 0, grifflaenge: 5 };
 const auswahl = (
   zweck: Kombination['zweck'],
-  alter: Kombination['alter'] = 'ab16',
+  alter: Kombination['alter'] = 'ab18',
   hand: Kombination['hand'] = 'rechts',
 ) => ({
   alter,
@@ -248,12 +265,12 @@ describe('set finder: places and filters', () => {
   it('computes the places among all sets, the one never offered and those filtered out included, then filters', () => {
     const sets = [
       set('gross', { ...MITTE, gesamt: 30, griff: 9 }),
-      set('aus', { ...MITTE, gesamt: 25, griff: 8 }),
-      set('kind', { ...MITTE, gesamt: 20, griff: 7, kinder: true }),
+      set('aus', { ...MITTE, gesamt: 25, griff: 8, links: true }),
+      set('links', { ...MITTE, gesamt: 20, griff: 7, links: true }),
     ];
-    const e = finde(sets, auswahl('anfaenger', 'kind'), 'de', ['aus']);
+    const e = finde(sets, auswahl('anfaenger', '5-8', 'links'), 'de', ['aus']);
     expect(e.anzahl).toBe(1);
-    expect(e.passt!.id).toBe('kind');
+    expect(e.passt!.id).toBe('links');
     // Among the one set left it would be place 1 of 1 (or 2 of 2 without the one never offered).
     expect(
       e
@@ -267,20 +284,122 @@ describe('set finder: places and filters', () => {
   });
 
   it.each([
-    ['children', auswahl('anfaenger', 'kind'), ['alle', 'k']],
-    ['left-handers', auswahl('anfaenger', 'ab16', 'links'), ['alle', 'l']],
+    ['age 5 to 8 (from 20 cm)', auswahl('anfaenger', '5-8'), ['alle', 'k']],
+    [
+      'age 12 to 14 (from 12 cm, exactly 12 cm included)',
+      auswahl('anfaenger', '12-14'),
+      ['alle', 'h', 'k', 'keins', 'l'],
+    ],
+    ['from age 18 (from 7.5 cm, shorter rods not)', auswahl('anfaenger'), ['alle', 'h', 'k', 'keins', 'l']],
+    ['left-handers', auswahl('anfaenger', 'ab18', 'links'), ['alle', 'l']],
     ['the gas stove', auswahl('camping'), ['alle', 'h']],
-    ['children, left-handers and the gas stove', auswahl('camping', 'kind', 'links'), ['alle']],
-  ])('filters for %s by the ratings of the sets', (_, a, soll) => {
+    ['age 5 to 8, left-handers and the gas stove', auswahl('camping', '5-8', 'links'), ['alle']],
+  ])('filters for %s by the rod length and the ratings of the sets', (_, a, soll) => {
     const sets = [
-      set('k', { ...MITTE, kinder: true }),
+      set('k', { ...MITTE, gesamt: 20 }),
       set('l', { ...MITTE, links: true }),
       set('h', { ...MITTE, hart: true }),
-      set('alle', { ...MITTE, gesamt: 5, kinder: true, links: true, hart: true }),
+      set('alle', { ...MITTE, gesamt: 20, links: true, hart: true }),
       set('keins', { ...MITTE }),
+      // shorter than every minimum length, with every rating
+      set('kurz', { ...MITTE, gesamt: 7, kinder: true, links: true, hart: true }),
     ];
-    const e = finde(sets, a, 'de', []);
-    expect(reihe(e).sort()).toEqual(soll);
+    // every set the filters let through, round by round (only three are shown at a time)
+    expect(ganzeReihenfolge(sets, a, 'de').sort()).toEqual(soll);
+  });
+
+  it('the rating "for children" of a set (kinderfreundlich) does not filter any more, only the rod length does', () => {
+    const sets = [set('bewertet', { ...MITTE, gesamt: 12, kinder: true }), set('lang', { ...MITTE, gesamt: 20 })];
+    expect(ganzeReihenfolge(sets, auswahl('anfaenger', '5-8'), 'de')).toEqual(['lang']);
+  });
+
+  it.each(ALTER_WERTE)(
+    '%s: a rod exactly as long as the minimum length of the age group passes, 0.05 cm shorter does not (no rounding to mm)',
+    (alter) => {
+      // the boundary values of every age group, from src/data/rechner.json (19.95 and 20, 14.95 and 15, … 7.45 and 7.5)
+      const grenzen = ALTERSSTUFEN.flatMap((x) => [
+        { id: `${x.alter}-genau`, cm: x.mindestMm / 10 },
+        { id: `${x.alter}-knapp`, cm: Math.round(x.mindestMm * 10 - 5) / 100 },
+      ]);
+      expect(grenzen.map((g) => g.cm)).toContain(19.95);
+      const sets = grenzen.map((g) => set(g.id, { ...MITTE, gesamt: g.cm }));
+      const min = altersstufe(alter).mindestMm / 10;
+      expect(ganzeReihenfolge(sets, auswahl('anfaenger', alter), 'de').sort()).toEqual(
+        grenzen
+          .filter((g) => g.cm >= min)
+          .map((g) => g.id)
+          .sort(),
+      );
+    },
+  );
+});
+
+describe('set finder: the age groups are those of the age calculator (operator 18 December 2026)', () => {
+  it('five age groups from src/data/rechner.json, keyed as the dropdown values; the start value is "from 18"', () => {
+    expect(ALTERSSTUFEN.map((x) => x.alter)).toEqual([...ALTER_WERTE]);
+    expect([...MODUL_ALTERSGRUPPEN]).toEqual([...ALTER_WERTE]);
+    expect(ALTERSSTUFEN.map((x) => [x.von, x.bis, x.mindestMm])).toEqual([
+      [5, 8, 200],
+      [9, 11, 150],
+      [12, 14, 120],
+      [15, 17, 95],
+      [18, 80, 75],
+    ]);
+    for (const x of ALTERSSTUFEN)
+      expect(altersgruppeDaten(x.alter), x.alter).toEqual({ von: x.von, bis: x.bis, mindestlaengeMm: x.mindestMm });
+    expect(STARTWAHL).toEqual(START);
+    expect(START.alter).toBe('ab18');
+  });
+
+  it('40 combinations: 5 age groups x 2 hands x 4 purposes, in the module and in the expectation', () => {
+    expect(KOMBINATIONEN).toHaveLength(40);
+    expect(ALLE_AUSWAHLEN).toEqual(KOMBINATIONEN);
+  });
+
+  it('the number of sets per age group without the other filters (right-handers, beginners), as the data give it', () => {
+    // with the data of 18 December 2026: 3, 5, 9, 12 and 12 sets
+    const anzahl = (alter: Alter) =>
+      ROH.filter((s) => s.name.de !== NICHT_ANGEBOTEN && s.gesamtlaengeCm !== undefined).filter(
+        (s) => Math.round(s.gesamtlaengeCm! * 100) >= altersstufe(alter).mindestMm * 10,
+      ).length;
+    const soll = ALTER_WERTE.map(anzahl);
+    for (const sprache of SPRACHEN) {
+      const sets = finderSets(produkteAusDateien(), sprache);
+      expect(
+        ALTER_WERTE.map(
+          (alter) =>
+            alleErgebnisse(sets, sprache).find((e) => schluesselVon(e) === `${alter}|rechts|anfaenger`)!.anzahl,
+        ),
+        sprache,
+      ).toEqual(soll);
+    }
+    // the older the group, the shorter the minimum length, so never fewer sets
+    for (let i = 1; i < soll.length; i++) expect(soll[i]).toBeGreaterThanOrEqual(soll[i - 1]);
+    // control: the groups split the sets (otherwise the filter would show nothing)
+    expect(soll[0]).toBeGreaterThan(0);
+    expect(soll[0]).toBeLessThan(soll.at(-1)!);
+  });
+
+  it('the gas stove gives no set for an age group whose minimum length both hard sets miss (operator: leave it so)', () => {
+    const hart = ROH.filter((s) => HARTE_SETS.includes(s.name.de));
+    expect(hart).toHaveLength(2);
+    const ohne = ALTER_WERTE.filter((alter) =>
+      hart.every((s) => Math.round(s.gesamtlaengeCm! * 100) < altersstufe(alter).mindestMm * 10),
+    );
+    // with the data of 18 December 2026 (the hard sets 11 and 9.5 cm long): 5 to 8, 9 to 11 and 12 to 14
+    expect(ohne.length, 'age groups without a hard set').toBeGreaterThan(0);
+    for (const sprache of SPRACHEN) {
+      const sets = finderSets(produkteAusDateien(), sprache);
+      for (const alter of ALTER_WERTE)
+        for (const hand of ['rechts', 'links'] as const) {
+          const e = finde(sets, auswahl('camping', alter, hand), sprache);
+          if (ohne.includes(alter))
+            expect(e, `${alter}|${hand}|camping (${sprache})`).toEqual(
+              expect.objectContaining({ anzahl: 0, passt: undefined, alternativen: [] }),
+            );
+          else expect(e.anzahl, `${alter}|${hand}|camping (${sprache})`).toBeGreaterThan(0);
+        }
+    }
   });
 });
 
@@ -323,10 +442,10 @@ describe('set finder: advantages and the number of sets shown', () => {
   });
 
   it('shows fewer alternatives when fewer sets meet the filters, and none when no set does', () => {
-    const sets = [set('k1', { ...MITTE, kinder: true }), set('k2', { ...MITTE, kinder: true }), set('x', MITTE)];
-    const zwei = finde(sets, auswahl('handschuhe', 'kind'), 'de', []);
+    const sets = [set('k1', { ...MITTE, gesamt: 20 }), set('k2', { ...MITTE, gesamt: 21 }), set('x', MITTE)];
+    const zwei = finde(sets, auswahl('handschuhe', '5-8'), 'de', []);
     expect([zwei.anzahl, reihe(zwei).length, zwei.alternativen.length]).toEqual([2, 2, 1]);
-    const keins = finde(sets, auswahl('camping', 'kind'), 'de', []);
+    const keins = finde(sets, auswahl('camping', '5-8'), 'de', []);
     expect(keins).toEqual(expect.objectContaining({ anzahl: 0, passt: undefined, alternativen: [] }));
   });
 });
@@ -348,10 +467,10 @@ describe('set finder: the operator assessments and rules, anchored apart from th
 
   it.each(
     SPRACHEN.flatMap((sprache) =>
-      (['rechts', 'links'] as const).map((hand) => [`ab16|${hand}|camping (${sprache})`, sprache, hand] as const),
+      (['rechts', 'links'] as const).map((hand) => [`ab18|${hand}|camping (${sprache})`, sprache, hand] as const),
     ),
   )('%s shows exactly the two sets rated hard', (_, sprache, hand) => {
-    const e = finde(finderSets(produkteAusDateien(), sprache), auswahl('camping', 'ab16', hand), sprache);
+    const e = finde(finderSets(produkteAusDateien(), sprache), auswahl('camping', 'ab18', hand), sprache);
     expect(reihe(e).sort()).toEqual(HARTE_SETS.map(idVon).sort());
   });
 
@@ -507,7 +626,7 @@ describe('set finder: the gas stove shows the hardness instead of places', () =>
   it('gives each set the line "hard ferro rod (my assessment)" and no places; the other purposes keep their places', () => {
     const sets = [
       set('h1', { ...MITTE, hart: true, gesamt: 30 }),
-      set('h2', { ...MITTE, hart: true, gesamt: 5, griff: 1, grifflaenge: 1, durchmesser: 1 }),
+      set('h2', { ...MITTE, hart: true, gesamt: 8, griff: 1, grifflaenge: 1, durchmesser: 1 }),
       set('w', { ...MITTE, gesamt: 20 }),
     ];
     const camping = finde(sets, auswahl('camping'), 'de', []);

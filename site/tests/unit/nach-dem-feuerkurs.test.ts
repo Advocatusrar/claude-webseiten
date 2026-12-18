@@ -9,8 +9,8 @@
 // - nothing about the calculator before it (the paragraph „Der Rechner darunter …“ / "The calculator below …" is gone);
 //   its introduction ends, on this page only, with the sentence that the values say nothing about whether a child should
 //   strike sparks yet (once on the page; the calculator pages without it: rechner-alter-seiten.test.ts); nothing outside
-//   the calculator depends on its data (src/data/rechner.json): the rest of the page reads the same whatever statuses and
-//   rules the age groups have;
+//   the calculator depends on its data (src/data/rechner.json): the rest of the page reads the same whatever lengths,
+//   notes, statuses and rules the age groups have;
 // - the operator's fixed supervision sentence (AUFSICHTSSATZ in tests/e2e/aufsicht.ts) once on the page, as an item of
 //   the safety points (the checklist has its short form); the old „Kinder schlagen Funken immer nur unter Aufsicht.“ /
 //   "Children only ever strike sparks under supervision." never;
@@ -26,7 +26,7 @@
 //   joined with commas and "und" / "and", a set with a product page under the name of its product text and linked to
 //   that page (sorted by the name shown); if some measured sets are still "ungeprueft", that these are not checked; no
 //   sentence of the rule for the rod length and none on supervision (since 18 December 2026: the rule stands once, in
-//   the box of the calculator); and always, last, the pointer to the calculator above („Welche Stablänge zum Alter
+//   the calculator); and always, last, the pointer to the calculator above („Welche Stablänge zum Alter
 //   passt, zeigt der Rechner oben.“ / "The calculator above shows which rod length suits which age.", the link on
 //   „Rechner oben“ / "calculator above" to #rechner-alter, which stands above the paragraph). Checked as the whole
 //   paragraph with all its links in order for every combination of groups (one set each with the rest unchecked, or
@@ -58,6 +58,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import rechnerDaten from '../../src/data/rechner.json';
+import type { Altersgruppe } from '../../src/lib/rechner';
 import { absoluteUrl, url } from '../../src/lib/url';
 import ZielgruppeDe from '../../src/pages/blog/zielgruppe/[zielgruppe].astro';
 import About from '../../src/pages/en/about.astro';
@@ -71,6 +72,7 @@ import NachDemFeuerkurs from '../../src/pages/nach-dem-feuerkurs.astro';
 import UeberMich from '../../src/pages/ueber-mich.astro';
 import Vergleichstest from '../../src/pages/vergleichstest.astro';
 import { ZIELGRUPPE_EN, zielgruppenMitEnglischerSeite } from '../e2e/artikelquellen';
+import { gruppenImBereich, laengeText } from '../e2e/altersrechner';
 import { AUFSICHTSSATZ } from '../e2e/aufsicht';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
@@ -178,7 +180,7 @@ const SEITE = {
     ],
     /** The introduction of the calculator, as on /rechner/, and the sentence it adds on this page only. */
     rechnerEinleitung:
-      'Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter die Länge und eine Spanne für den Durchmesser.',
+      'Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter die Mindestlänge des Stabs (Gesamtlänge).',
     werteSatz:
       'Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
     /** A word for the calculator: nothing before it names it. */
@@ -227,7 +229,7 @@ const SEITE = {
       'And the measured sets?',
     ],
     rechnerEinleitung:
-      'A ferro rod should fit the hand holding it. For a given age, the calculator shows the length and a range for the diameter.',
+      'A ferro rod should fit the hand holding it. For a given age, the calculator shows the minimum length of the rod (overall length).',
     werteSatz:
       'The values say nothing about whether a child should strike sparks yet. That is for the supervising adult to decide.',
     rechnerWort: /calculator/i,
@@ -263,7 +265,7 @@ function alterUndRegelAusserhalb(sprache: Sprache, inhalt: string, regeln: reado
   const soll = SEITE[sprache];
   return [
     ...[...inhalt.matchAll(new RegExp(soll.alter, 'gi'))].map((t) => t[0]),
-    ...regeln.flatMap((r) => [...inhalt.matchAll(new RegExp(soll.regelAlter(r).laenge, 'g'))].map((t) => t[0])),
+    ...regeln.flatMap((r) => [...inhalt.matchAll(new RegExp(soll.regelAlter(r).laenge, 'gi'))].map((t) => t[0])),
   ];
 }
 
@@ -277,7 +279,8 @@ const GRUPPEN_ECHT = (
 const REGELGRUPPEN_ECHT = GRUPPEN_ECHT.filter((g) => g.laenge_status === 'regel');
 /**
  * The operator's rules for the rod length in src/data/rechner.json, one per length of the groups with the rule, from the
- * youngest age of those groups (the real data: from 5 years at least 20 cm, from 16 years at least 7,5 cm).
+ * youngest age of those groups (the real data since 18 December 2026: from 5 years at least 20 cm, from 9 at least 15 cm,
+ * from 12 at least 12 cm, from 15 at least 9,5 cm, from 18 at least 7,5 cm).
  */
 const REGELN: Regel[] = [...new Set(REGELGRUPPEN_ECHT.map((g) => g.laenge_mm.min))]
   .map((min) => ({
@@ -621,10 +624,12 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
     const prosa = text(ohneRechner);
     expect(REGELN.length, 'rules in the data file').toBeGreaterThan(0);
     expect(alterUndRegelAusserhalb(sprache, prosa, REGELN), 'ages and rule lengths outside the calculator').toEqual([]);
-    // control: the calculator names the rod length of each rule
+    // control: the calculator names the minimum length of each group of its range (5 to 17), in mm as its table does
     const rechner = text(element(main, /<section\b[^>]*\bdata-rechner="alter"[^>]*>/, 'section'));
-    for (const r of REGELN)
-      expect(rechner, `the rule from ${r.ab} in the calculator`).toMatch(soll.regelAlter(r).laenge);
+    const kinder = gruppenImBereich('kinder');
+    expect(kinder.length, "groups of the children's range").toBeGreaterThan(1);
+    for (const g of kinder)
+      expect(rechner, `the length of ${g.von} to ${g.bis} in the calculator`).toContain(laengeText(g, sprache));
   });
 
   // [sentence, what is found first (lower case), or nothing]
@@ -640,6 +645,8 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
           // a rod length of a rule without an age
           ['Hat der Stab mindestens 20 cm, passt das Set.', 'mindestens 20 cm'],
           ['Ein Stab mit mindestens 7,5 cm genügt.', 'mindestens 7,5 cm'],
+          ['Ein härterer Stab mit mindestens 9,5 cm genügt.', 'mindestens 9,5 cm'],
+          ['Mindestens 15 cm oder mindestens 12 cm.', 'mindestens 15 cm'],
           // what may stand outside the calculator
           ['Welche Stablänge zum Alter passt, zeigt der Rechner oben.', null],
           ['Ödland XXL 20 cm gilt als kinderfreundlich.', null],
@@ -654,6 +661,8 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
           ['Alone at 8 years.', 'years'],
           ['If the rod is at least 20 cm long, the set fits.', 'at least 20 cm'],
           ['A rod of at least 7.5 cm is enough.', 'at least 7.5 cm'],
+          ['A harder rod of at least 9.5 cm is enough.', 'at least 9.5 cm'],
+          ['At least 15 cm or at least 12 cm.', 'at least 15 cm'],
           ['The calculator above shows which rod length suits which age.', null],
           ['Ödland XXL 20 cm is classed as child-friendly.', null],
           ['An adult sits right beside the child and is not distracted.', null],
@@ -756,32 +765,45 @@ describe('without the article on children (or its translation)', () => {
 // --- sentences computed from the data -------------------------------------------------------------------------------
 
 /**
- * The age groups of the calculator (src/data/rechner.json); a test sets their status and whether their rod length is the
- * operator's rule (`laenge_status`), the real ones are restored.
+ * The age groups of the calculator (src/data/rechner.json, the module the page imports); a test changes their fields
+ * (length, note, status, rule), the real ones are restored after each test.
  */
-const ALTERSGRUPPEN = (
-  rechnerDaten as unknown as {
-    stablaenge_nach_alter: { altersgruppen: { status?: string; laenge_status?: string; laenge_mm: { min: number } }[] };
-  }
-).stablaenge_nach_alter.altersgruppen;
-const STATUS_ECHT = ALTERSGRUPPEN.map((g) => g.status);
-const REGEL_ECHT = ALTERSGRUPPEN.map((g) => g.laenge_status);
+const ALTERSGRUPPEN = (rechnerDaten as unknown as { stablaenge_nach_alter: { altersgruppen: Altersgruppe[] } })
+  .stablaenge_nach_alter.altersgruppen;
+const GRUPPEN_ECHT_KOPIE = structuredClone(ALTERSGRUPPEN);
 afterEach(() => {
   ALTERSGRUPPEN.forEach((g, i) => {
-    g.status = STATUS_ECHT[i];
-    g.laenge_status = REGEL_ECHT[i];
+    for (const feld of Object.keys(g)) delete g[feld];
+    Object.assign(g, structuredClone(GRUPPEN_ECHT_KOPIE[i]));
   });
 });
 
-type Anteil = 'alle' | 'einige' | 'keine';
+/** The note of the data file that has an English translation (src/lib/rechner-en.ts), given to every group in one case. */
+const HINWEIS_DATEN = GRUPPEN_ECHT_KOPIE.find((g) => g.hinweis)?.hinweis ?? undefined;
+
 /**
- * The rod length by the rule as the data file gives it (every group, two lengths), only for the groups of the rule for
- * children (5 to 15 years, at least 20 cm; as the data was before 13 December 2026), or for none.
+ * Changes of the age groups, each of which changes what the calculator shows for the default age: other lengths, the
+ * note in every group, no rule with the group an assumption or measured (the code still knows these statuses).
  */
-type Laenge = 'regel' | 'regelTeil' | 'ohne';
-/** The status of each age group for a share of assumptions: every group, all but the first, none. */
-const statusFuer = (anteil: Anteil, i: number) =>
-  anteil === 'alle' ? 'annahme' : anteil === 'keine' || i === 0 ? 'gemessen' : 'annahme';
+const DATENFAELLE: { fall: string; aendern: (g: Altersgruppe) => void }[] = [
+  { fall: 'the real data', aendern: () => {} },
+  { fall: 'every length 10 mm longer', aendern: (g) => (g.laenge_mm = { min: g.laenge_mm.min + 10 }) },
+  { fall: 'the note in every group', aendern: (g) => (g.hinweis = HINWEIS_DATEN) },
+  {
+    fall: 'no rule, an assumption',
+    aendern: (g) => {
+      g.laenge_status = undefined;
+      g.status = 'annahme';
+    },
+  },
+  {
+    fall: 'no rule, measured',
+    aendern: (g) => {
+      g.laenge_status = undefined;
+      g.status = 'gemessen';
+    },
+  },
+];
 /** The section of the age calculator. */
 const RECHNER = /<section\b[^>]*\bdata-rechner="alter"[^>]*>/;
 
@@ -813,32 +835,28 @@ function getestetMitEignung(liste: Produkt[], id: string, wert: string): Produkt
 
 describe.each(SPRACHEN)('%s: sentences computed from the data', (sprache) => {
   const soll = SEITE[sprache];
-  it('nothing outside the calculator depends on its data: the rest of the page reads the same for every share of assumptions and every rule; the introduction of the calculator always ends with the sentence on the values', async () => {
+  it('nothing outside the calculator depends on its data: the rest of the page reads the same for other lengths, notes, statuses and without the rule; the introduction of the calculator always ends with the sentence on the values', async () => {
+    expect(HINWEIS_DATEN, 'a note in the data file').toBeTruthy();
     const ausserhalb = (main: string) => text(main.replace(element(main, RECHNER, 'section') ?? '', ''));
     const vorher = ausserhalb(hauptteil(await seite(sprache)));
     expect(vorher).toContain(soll.einleitung);
     const rechnerTexte = new Set<string>();
-    for (const laenge of ['regel', 'regelTeil', 'ohne'] as const)
-      for (const anteil of ['alle', 'einige', 'keine'] as const) {
-        const fall = `assumptions: ${anteil}, rule: ${laenge}`;
-        ALTERSGRUPPEN.forEach((g, i) => {
-          g.status = statusFuer(anteil, i);
-          g.laenge_status = {
-            regel: REGEL_ECHT[i],
-            regelTeil: g.laenge_mm.min === REGELN[0]!.cm * 10 ? 'regel' : undefined,
-            ohne: undefined,
-          }[laenge];
-        });
-        const main = hauptteil(await seite(sprache));
-        const rechner = element(main, RECHNER, 'section') ?? '';
-        rechnerTexte.add(text(rechner));
-        expect(ausserhalb(main), fall).toBe(vorher);
-        expect(text(/<\/h2>\s*<p\b[^>]*>([\s\S]*?)<\/p>/.exec(rechner)?.[1]), `${fall}: introduction`).toBe(
-          `${soll.rechnerEinleitung} ${soll.werteSatz}`,
-        );
-      }
+    for (const { fall, aendern } of DATENFAELLE) {
+      ALTERSGRUPPEN.forEach((g, i) => {
+        for (const feld of Object.keys(g)) delete g[feld];
+        Object.assign(g, structuredClone(GRUPPEN_ECHT_KOPIE[i]));
+        aendern(g);
+      });
+      const main = hauptteil(await seite(sprache));
+      const rechner = element(main, RECHNER, 'section') ?? '';
+      rechnerTexte.add(text(rechner));
+      expect(ausserhalb(main), fall).toBe(vorher);
+      expect(text(/<\/h2>\s*<p\b[^>]*>([\s\S]*?)<\/p>/.exec(rechner)?.[1]), `${fall}: introduction`).toBe(
+        `${soll.rechnerEinleitung} ${soll.werteSatz}`,
+      );
+    }
     // control: the calculator itself followed the data, a different one in each case
-    expect(rechnerTexte.size, 'different calculators').toBe(9);
+    expect(rechnerTexte.size, 'different calculators').toBe(DATENFAELLE.length);
   });
 
   it('sets, every measured product unchecked for children: not checked, no product recommended until then, the pointer to the calculator', async () => {

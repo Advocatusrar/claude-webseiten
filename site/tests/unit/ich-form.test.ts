@@ -244,14 +244,17 @@ describe('default author of the articles', () => {
 });
 
 describe('sentences of the calculators for every input', () => {
-  it('rod size by age: every age on the slider and below', () => {
-    const { min, max } = DATEN.stablaenge_nach_alter.regler.alter;
+  it('rod size by age: every age of both sliders (children on "Nach dem Feuerkurs", from 18 on /rechner/) and below', () => {
+    const { kinder, erwachsene } = DATEN.stablaenge_nach_alter.regler;
     const funde: string[] = [];
-    for (let alter = min - 1; alter <= max; alter++) {
-      const anzeige = altersAnzeige(alter, DATEN.stablaenge_nach_alter.altersgruppen);
-      for (const text of Object.values(anzeige)) if (typeof text === 'string') funde.push(...fundstellen(text));
-    }
-    expect(max - min).toBeGreaterThan(0);
+    let saetze = 0;
+    for (const { min, max } of [kinder, erwachsene])
+      for (let alter = min - 1; alter <= max; alter++) {
+        const anzeige = altersAnzeige(alter, DATEN.stablaenge_nach_alter.altersgruppen);
+        for (const text of Object.values(anzeige)) if (typeof text === 'string') funde.push(...fundstellen(text));
+        saetze++;
+      }
+    expect(saetze).toBeGreaterThan(kinder.max - kinder.min + erwachsene.max - erwachsene.min);
     expect(funde).toEqual([]);
   });
 

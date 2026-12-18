@@ -9,7 +9,7 @@
 /** The dropdowns in the order of the key (the same as `schluessel()` in src/lib/setfinder.ts), found by `data-feld`. */
 const FELDER = ['alter', 'hand', 'zweck'] as const;
 
-/** Key of the combination of the three dropdowns, as `data-kombi` of the templates: "ab16|rechts|anfaenger". */
+/** Key of the combination of the three dropdowns, as `data-kombi` of the templates: "ab18|rechts|anfaenger". */
 export function kombination(wurzel: ParentNode): string {
   return FELDER.map((f) => wurzel.querySelector<HTMLSelectElement>(`select[data-feld="${f}"]`)?.value ?? '').join('|');
 }

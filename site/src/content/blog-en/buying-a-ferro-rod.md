@@ -2,8 +2,8 @@
 title: "Buying a ferro rod: what to look for"
 description: "What matters is the rod’s size and hardness, a secure handle and a suitable striker, not strike counts or spark temperatures from advertising."
 pubDate: 2026-12-04
-stand: 2026-12-13
-updatedDate: 2026-12-13
+stand: 2026-12-18
+updatedDate: 2026-12-18
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
@@ -218,7 +218,7 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 - Sparks fly in the direction of the strike. Keep your face out of their path.
 - Sparks can ignite dry leaves, grass and paper. Only practise where no unintended fire can start, and have water ready to put it out.
 - Find out beforehand whether and where you are allowed to light a fire outdoors. There is more on this in the article [Lighting a fire: rules and safety](../lighting-a-fire-rules-and-safety/).
-- Children strike sparks only with an adult right beside them. How to approach this is in the article [Ferro rods with children](../ferro-rods-with-children/). In the calculator for rod length by age, the rod length follows my rule (at least 20 cm overall from age 5, at least 7.5 cm from age 16); the ranges for the diameter are my assumptions. Neither replaces supervision.
+- Children strike sparks only with an adult right beside them. How to approach this is in the article [Ferro rods with children](../ferro-rods-with-children/). The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) follows my rule (overall length of the rod): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14, 9.5 cm for age 15 to 17 and 7.5 cm from age 18. That does not replace supervision.
 
 ## What I test myself
 

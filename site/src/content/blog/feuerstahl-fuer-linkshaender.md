@@ -10,7 +10,7 @@
 title: "Feuerstahl und Striker für Linkshänder: Was du selbst prüfen kannst"
 description: "Ob Linkshänder einen anderen Feuerstahl oder Striker brauchen, ist bisher nicht belegt. Probier beides in der Hand aus, mit der du ziehst."
 pubDate: 2099-12-31
-stand: 2026-10-22
+stand: 2026-12-18
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["linkshaender", "outdoor", "bushcraft"]
@@ -27,7 +27,7 @@ faq:
   - frage: "Was bedeutet „Noch nicht geprüft“ in der Spalte Linkshänder im Vergleichstest?"
     antwort: "Dass ich noch nicht selbst geprüft habe, wie das Produkt in der linken Hand funktioniert. Eine Angabe wie „beidhändig“ in der Produktbeschreibung bleibt bis dahin eine ungeprüfte Herstellerangabe."
   - frage: "Berücksichtigt der Rechner zur Stablänge die Händigkeit?"
-    antwort: "Nein. Die Empfehlung zur Stabgröße unterscheidet nicht nach Händigkeit, und alle Werte im Rechner sind derzeit meine Annahmen, keine Messungen."
+    antwort: "Nein, der Rechner unterscheidet bei der Stablänge nicht nach Händigkeit. Mehr dazu steht im Abschnitt „Was sagt der Rechner zu Linkshändern?“ dieses Artikels."
   - frage: "Soll ich mein linkshändiges Kind beim Funkenschlagen an eine bestimmte Hand gewöhnen?"
     antwort: "Dazu gebe ich keine Empfehlung, weil ich noch keine Fachquelle zur Händigkeit bei Kindern ausgewertet habe. Solche Fragen besprichst du am besten mit einer Fachperson."
 draft: true
@@ -110,7 +110,7 @@ Für alle Kinder gilt: Funken schlagen sie nur mit einem Erwachsenen direkt dane
 
 ## Was sagt der Rechner zu Linkshändern?
 
-Der [Rechner zur Stablänge nach Alter](../../rechner/#rechner-alter) fragt die Händigkeit optional ab. Die Empfehlung zur Stabgröße unterscheidet aber nicht nach Händigkeit. Alle Werte im Rechner sind derzeit meine Annahmen und keine Messungen. Ich ersetze sie, sobald ich eigene Werte oder belegte Quellen habe.
+Der Rechner zur Stablänge nach Alter fragt die Händigkeit optional ab, für [Kinder und Jugendliche](../../nach-dem-feuerkurs/#rechner-alter) ebenso wie [ab 18 Jahren](../../rechner/#rechner-alter). Die Empfehlung zur Stablänge unterscheidet aber nicht nach Händigkeit. Die Mindestlängen im Rechner sind meine Regel und keine Messungen.
 
 ## Checkliste vor dem Kauf
 

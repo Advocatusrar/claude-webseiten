@@ -157,13 +157,15 @@ Bewertung:
 
 - **Ja:** Gesamtlänge des Stabs mindestens 20 cm (für Kinder ab 5 Jahren).
 
+Für ältere Kinder passen auch kürzere Stäbe, siehe [Stablänge nach Alter](../nach-dem-feuerkurs/#rechner-alter).
+
 Bei eigenen Tests achte ich zusätzlich auf diese Punkte:
 
 - **Kanten und Grate:** Sichtprüfung und Abtasten mit der Fingerkuppe, an Griff, Ösen, Clips und am Striker abseits der Arbeitskante.
 - **Arbeitsweg:** Wie lang ist die Strecke, über die der Striker fährt, und wie nah kommen die Finger der haltenden Hand daran? Lässt sich die Bewegung vom Körper weg ausführen?
 - **Verbindung:** Hält sie Stab und Striker zusammen, sodass kein Teil verloren geht?
 
-Kinder probieren nur mit, wenn ihre Eltern einverstanden sind, und nur mit einem Erwachsenen direkt daneben. Der [Rechner](../rechner/#rechner-alter) zur Stablänge nach Alter folgt der Regel für die Stablänge.
+Kinder probieren nur mit, wenn ihre Eltern einverstanden sind, und nur mit einem Erwachsenen direkt daneben.
 
 ## Haltbarkeit der Verbindung
 
