@@ -138,7 +138,10 @@ const t = de
       einschaetzung: (platz: number, von: number) =>
         `Meine Gesamteinschätzung: Platz ${platz} von ${von} gemessenen Sets`,
       kinder: { vor: 'Mehr zu Kindern im Artikel', nach: '.' },
-      einschaetzungHinweis: 'Das ist mein eigenes Urteil. Die berechneten Plätze je Messwert stehen weiter unten.',
+      einschaetzungHinweis: {
+        text: 'Das ist mein eigenes Urteil.',
+        link: 'Die berechneten Plätze je Messwert stehen weiter unten.',
+      },
       plaetze: 'Plätze je Messwert',
       plaetzeCaption: 'Platz des Sets je Messwert unter den gemessenen Sets',
       kopf: { messwert: 'Messwert', wert: 'Wert', platz: 'Platz' },
@@ -150,7 +153,7 @@ const t = de
         durchmesser: 'Durchmesser Stab',
         griff: 'Griff Striker',
       } satisfies Record<PlatzMesswert, string>,
-      mittelZeile: 'Gesamtplatz nach Messwerten',
+      mittelZeile: 'Gesamtplatzierung (berechnet)',
       mittelVor: 'Ø ',
       technik: 'Technische Daten',
       messungen: 'Meine Messungen im Überblick',
@@ -197,7 +200,10 @@ const t = de
       einschaetzung: (platz: number, von: number) =>
         `My overall assessment: ${ordinal(platz)} place out of ${von} measured sets`,
       kinder: { vor: 'More on children in the article', nach: '.' },
-      einschaetzungHinweis: 'This is my own judgement. The calculated ranks by measurement are further down.',
+      einschaetzungHinweis: {
+        text: 'This is my own judgement.',
+        link: 'The calculated ranks by measurement are further down.',
+      },
       plaetze: 'Ranks by measurement',
       plaetzeCaption: 'Rank of the set by measurement among the measured sets',
       kopf: { messwert: 'Measurement', wert: 'Value', platz: 'Rank' },
@@ -209,7 +215,7 @@ const t = de
         durchmesser: 'Rod diameter',
         griff: 'Striker handle',
       } satisfies Record<PlatzMesswert, string>,
-      mittelZeile: 'Overall rank by measurements',
+      mittelZeile: 'Overall rank (calculated)',
       mittelVor: 'avg. ',
       technik: 'Technical data',
       messungen: 'My measurements at a glance',
@@ -366,7 +372,9 @@ const karten = [
           aria-label={t.einschaetzung(d.einschaetzung.platz, d.einschaetzung.von)}
         >
           <p class="box-titel">{t.einschaetzung(d.einschaetzung.platz, d.einschaetzung.von)}</p>
-          <p class="klein">{t.einschaetzungHinweis}</p>
+          <p class="klein">
+            {t.einschaetzungHinweis.text} <a href="#plaetze">{t.einschaetzungHinweis.link}</a>
+          </p>
         </aside>
         <Foto
           bild={bild}

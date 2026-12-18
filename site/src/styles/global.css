@@ -15,6 +15,8 @@
   --link-hover: #163f26;
   --forest: #2b5a37;
   --on-forest: #ffffff;
+  /* Gold of the star on the marks of the set cards (decoration on --forest, no text). */
+  --star-gold: #f4c46a;
   /* Controls (slider, radio, active navigation): at least 3:1 against --surface and --bg. */
   --accent: #2b5a37;
   --earth: #6b4f31;
@@ -1210,9 +1212,9 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 }
 
 /* "calculated" after a value stays small and light, as everywhere on the page. On a narrow card the rank reads
-   "2 von 13," with "berechnet" under it, so that the label gets as much width as possible (from about 385 px screen
-   width the label "Gesamtplatz nach Messwerten" stays on one line; on narrower screens, 360 and 320 px, it wraps onto a
-   second line beside its value, which is meant); from 40rem all of it stands on one line. */
+   "2 von 13," with "berechnet" under it, so that the label gets as much width as possible (the label
+   "Gesamtplatzierung" / "Overall rank" stays on one line from 320 px screen width on at normal type size; with large
+   type it wraps beside its value, which is meant); from 40rem all of it stands on one line. */
 .set-wert dd .klein {
   font-weight: 400;
 }
@@ -1258,29 +1260,56 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   font-size: inherit;
 }
 
-/* The marks "Für Kinder geeignet" / "Für Linkshänder geeignet": plain text in a frame (the text carries the meaning,
-   not a colour or an icon). */
+/* The marks "Für Kinder geeignet" / "Für Linkshänder geeignet": a dark green ribbon with a notched end, a gold star
+   before the text (the star is decoration, aria-hidden; the text carries the meaning) and white bold type on
+   --forest (8.0:1 in the light and 6.4:1 in the dark scheme, WCAG AA). The marks may stand one below the other,
+   side by side only where there is room. The text may wrap inside the ribbon (min-width 0, wrapping anywhere), so
+   nothing overflows at 320 px or at 200 % type; the notch of the end sits at half the height of the ribbon and
+   reaches 0.7em into it, the right padding (1.3em) keeps the text clear of it, also on two lines. */
 .set-marken {
   grid-area: marken;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 0;
+  gap: 0.5rem 0.6rem;
+  margin: 0.6rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .set-marken > li {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
   max-width: none;
   min-width: 0;
   overflow-wrap: anywhere;
   margin: 0;
-  padding: 0 0.25rem;
-  border: 1px solid var(--info-border);
-  border-radius: 999px;
-  background: var(--info-bg);
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding: 0.4rem 1.3em 0.4rem 0.6em;
+  border: 0;
+  border-radius: 3px 0 0 3px;
+  background: var(--forest);
+  color: var(--on-forest);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 50%, 100% 100%, 0 100%);
+}
+
+/* In forced-colors mode the background and clip-path are dropped, so the band
+   would vanish; a border keeps its outline, and clip-path: none keeps the notch
+   from cutting the border off. */
+@media (forced-colors: active) {
+  .set-marken > li {
+    border: 1px solid CanvasText;
+    clip-path: none;
+  }
+}
+
+.set-marke-stern {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--star-gold);
 }
 
 /* "Alle Maße" under the head of the card, across its whole width; the blocks side by side where there is room. */

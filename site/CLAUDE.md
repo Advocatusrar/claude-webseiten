@@ -347,7 +347,7 @@ Set-Karten des Vergleichstests (Linktext „Vergleichsübersicht“, seit 18.12.
 - **Regeln des Betreibers im Code:** Plätze immer unter allen gemessenen Sets, danach filtern (Kind: `kinderfreundlich: ja`;
   Linkshänder: `linkshaender: ja`; Gaskocher: `harter_feuerstahl: ja`); Reihenfolge je Zweck nach dem Durchschnitt der Plätze,
   alle Werte gleich gewichtet, fehlender Wert = letzter Platz; bei Gleichstand erst „Stab mit eigenem Griff“ (nur Handschuhe
-  und Fluchtrucksack), dann der Gesamtplatz nach Messwerten, dann der Name. „Bushmen Hardy XL, ab Werk“ wird nicht angeboten
+  und Fluchtrucksack), dann die Gesamtplatzierung, dann der Name. „Bushmen Hardy XL, ab Werk“ wird nicht angeboten
   (`AUSGENOMMEN`), zählt aber für die Plätze. Die Vorteile sind die Werte des gewählten Zwecks auf Platz 1 bis 3, sonst der
   beste Platz; was die Filter garantieren, steht nur im Regel-Satz.
 - **Härte ist eine Einschätzung, keine Messung:** `harter_feuerstahl: ja` (Einschätzung des Betreibers vom 14.12.2026) tragen
@@ -362,7 +362,7 @@ Set-Karten des Vergleichstests (Linktext „Vergleichsübersicht“, seit 18.12.
   heutigen Daten nicht vor), steht das erste trotzdem als Ergebnis, mit seinem Hinweis.
 - **Gaskocher beim Camping** (Entscheidung des Betreibers vom 14.12.2026): Die Boxen zeigen keine Plätze, sondern die eine
   Zeile „Harter Feuerstahl (meine Einschätzung)“ / „Hard ferro rod (my assessment)“. Der Regel-Satz nennt zusätzlich die
-  Reihenfolge („Die Reihenfolge folgt dem Gesamtplatz nach Messwerten.“). Der allgemeine Rückfall „bester Platz, wenn kein Wert
+  Reihenfolge („Die Reihenfolge folgt der Gesamtplatzierung.“). Der allgemeine Rückfall „bester Platz, wenn kein Wert
   auf Platz 1 bis 3 liegt“ gilt für die anderen Zwecke weiter. Zu Funken steht auf der Seite nichts; der Betreiber prüft später,
   welches Set viele Funken macht.
 - **Hinweis unter dem Ergebnis** (für alle Zwecke gleich): „Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine
@@ -380,21 +380,23 @@ seit dem 18.12.2026 eine Liste von Karten statt einer Tabelle: eine Karte mit Ra
 Produkt-id des Sets). Überschriftenfolge `h3` „Sets“, `h4` Name des Sets (Link auf die Produktseite, wenn es sie gibt), `h5`
 die Blöcke unter „Alle Maße“.
 
-- **Reihenfolge:** nach dem Gesamtplatz nach Messwerten (`mittlerePlatz()` in `src/lib/messdaten.ts`), bei gleichem Platz nach
+- **Reihenfolge:** nach der Gesamtplatzierung (`mittlerePlatz()` in `src/lib/messdaten.ts`), bei gleichem Platz nach
   Name. Der Satz unter „Sets (13)“ nennt die Sortierung und rechnet den Platz vor; der Rechensatz steht in `PLATZ_HINWEIS`
   (`src/lib/messdaten.ts`) und ist dieselbe Quelle wie der Hinweis unter „Plätze je Messwert“ auf der Produktseite. Er nennt die
-  fünf Werte („Der Gesamtplatz ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs,
-  freie Schnur, Durchmesser des Stabs und Griff des Strikers. …“, Wortlaut vom 18.12.2026). Die Namen entsprechen den Zeilen
+  fünf Werte („Die Gesamtplatzierung ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs,
+  freie Schnur, Durchmesser des Stabs und Griff des Strikers. …“, Wortlaut vom 18.12.2026; der Name „Gesamtplatzierung“, englisch „overall rank“, gilt überall, auch als Beschriftung auf der Karte und, mit „(berechnet)“, als letzte Zeile der Tabelle „Plätze je Messwert“ der Produktseite). Die Namen entsprechen den Zeilen
   „Plätze je Messwert“ der Produktseite („Nutzbare Stablänge“, „Stab gesamt“, „Freie Schnur (berechnet)“, „Durchmesser Stab“,
   „Griff Striker“) nur dem Sinn nach, nicht Wort für Wort; wer eine dieser Zeilen oder den Satz ändert, prüft, dass beide
   denselben Wert meinen.
 - **Wortwahl „Übersicht“:** Die Liste der Set-Karten heißt „Übersicht“ („Produktübersicht“ in der Meta-Beschreibung,
   „Vergleichsübersicht“ im Set-Finder), nicht „Tabelle“. „Tabelle“ bleibt für die Produkttabelle (Spalten „Linkshänder“,
   „Kinderfreundlich“) und die Tabellen der Produktseite.
-- **Sichtbar auf der Karte:** Gesamtplatz („2 von 13, berechnet“; das „berechnet“ in kleiner Schrift, auf dem Handy unter der
+- **Sichtbar auf der Karte:** Gesamtplatzierung („2 von 13, berechnet“; das „berechnet“ in kleiner Schrift, auf dem Handy unter der
   Zahl), nutzbare Stablänge mit Anteil („58 % berechnet“; unsichtbar für Screenreader „58 % der Gesamtlänge, berechnet“) und Balken auf einer Zeile nebeneinander, scharfe Kanten des
-  Strikers, die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, nebeneinander (auch auf einem Handy mit 360 px Breite, deutsch wie englisch) und nur bei Platzmangel
-  (320 px, große Schrift) untereinander (Entscheidung des Betreibers vom 18.12.2026). Alles andere steht je Karte unter „Alle Maße“; im Block „Eignung“ steht bei `ja` nur die Regel dahinter, die
+  Strikers, die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, als dunkelgrünes Band mit eingekerbtem Ende,
+  goldenem Stern (Inline-SVG, `aria-hidden`, Farbe `--star-gold`) und weißer fetter Schrift in 1 rem (Variante C2, Entscheidung des
+  Betreibers vom 18.12.2026). Die Marken stehen nebeneinander, wo Platz ist, sonst untereinander (auf dem Handy meist untereinander);
+  der Text darf im Band umbrechen (`min-width: 0`), die Festlegung „nebeneinander“ vom selben Tag entfällt. Alles andere steht je Karte unter „Alle Maße“; im Block „Eignung“ steht bei `ja` nur die Regel dahinter, die
   Marke „Annahme“ der freien Schnurlänge im Block „Schnur“, „aus Foto“ nur als Zeile „Herkunft Durchmesser“.
 - **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat
   (heute nur das Beast 8). Weiteres Foto: Datei nach `src/assets/bilder/`, dort importieren, unter der Produkt-id des Sets
@@ -413,6 +415,17 @@ Messwerte, Einstufungen und Plätze kommen aus den Produktdaten; was der Herstel
 unter „Herstellerangaben“ (`hersteller.angaben`, mit Quelle und Abrufdatum), bei Bedarf mit einer
 `einordnung` (Text plus Link auf den erklärenden Artikelabschnitt). Texte des Betreibers sind mit
 `# TEXT VOM BETREIBER (freigegeben am …)` markiert; Agenten ändern sie nicht ohne Freigabe.
+
+**Regel für neue Produkttexte** (Entscheidung des Betreibers vom 18.12.2026; gilt für neue Texte, das Beast 8 bleibt wie
+freigegeben):
+
+- Keine Zahl im Text, die die Messtabelle der Seite zeigt (Längen, Durchmesser, Plätze); der Text verweist nicht auf Zahlen,
+  die schon in den Produktdaten stehen.
+- Der Name des Produkts kommt aus den Produktdaten (`name`), nicht aus einer eigenen Schreibweise im Text.
+- „Ausführlich“ ist der ganze Text. Kurzfassungen (`vorteile`, `nachteile`, `einstieg`) fassen ihn zusammen und wiederholen
+  keine Aussage wörtlich, die schon sichtbar auf der Seite steht.
+- Doppelte Stellen (dieselbe Aussage an mehreren Orten der Seite) sucht ein Agent und legt sie dem Betreiber als Streichliste
+  zur Freigabe vor; gestrichen wird erst danach.
 
 **Freigabe:** Solange `noindex: true` im Frontmatter steht (Standardwert, wenn die Zeile fehlt), ist die Seite
 nicht indexierbar, steht nicht in der Sitemap und hat weder `hreflang` noch Sprachumschalter. Freigeben heißt

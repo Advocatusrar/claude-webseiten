@@ -234,7 +234,7 @@ const FALL: Record<
     regel: {
       andere: /zählt nach meiner Regel: /,
       camping:
-        /^Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl\. Die Reihenfolge folgt dem Gesamtplatz nach Messwerten\./,
+        /^Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl\. Die Reihenfolge folgt der Gesamtplatzierung\./,
       kinder: (cm) =>
         new RegExp(`Für Kinder ab 5 Jahren zeige ich nur Sets, deren Stab insgesamt mindestens ${cm} cm lang ist\\.`),
       links: (kanten) =>
@@ -286,7 +286,7 @@ const FALL: Record<
     regel: {
       andere: /^For (?:beginners|the bug-out bag|use with gloves), what counts under my rule is: /,
       camping:
-        /^For the camping gas stove, what counts in my assessment is a hard ferro rod\. The order follows the overall rank by measurements\./,
+        /^For the camping gas stove, what counts in my assessment is a hard ferro rod\. The order follows the overall rank\./,
       kinder: (cm) =>
         new RegExp(`For children from age 5, I show only sets whose rod is at least ${cm} cm long overall\\.`),
       links: (kanten) =>

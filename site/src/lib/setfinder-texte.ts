@@ -113,7 +113,7 @@ const DE: Texte = {
       handschuhe:
         'Für die Nutzung mit Handschuhen zählt nach meiner Regel: nutzbarer Griff des Strikers, nutzbare Grifflänge am Stab und Stabdurchmesser, gleich gewichtet; bei Gleichstand gewinnt ein Stab mit eigenem Griff.',
       camping:
-        'Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl. Die Reihenfolge folgt dem Gesamtplatz nach Messwerten.',
+        'Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl. Die Reihenfolge folgt der Gesamtplatzierung.',
     },
     kinder: `Für Kinder ab 5 Jahren zeige ich nur Sets, deren Stab insgesamt mindestens ${KINDER_MIN_GESAMTLAENGE_CM} cm lang ist.`,
     links: `Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${LINKSHAENDER_MIN_KANTEN} scharfe Kanten hat.`,
@@ -181,7 +181,7 @@ const EN: Texte = {
       handschuhe:
         'For use with gloves, what counts under my rule is: usable striker handle, usable handle length on the rod and rod diameter, weighted equally; in a tie, a rod with a handle of its own wins.',
       camping:
-        'For the camping gas stove, what counts in my assessment is a hard ferro rod. The order follows the overall rank by measurements.',
+        'For the camping gas stove, what counts in my assessment is a hard ferro rod. The order follows the overall rank.',
     },
     kinder: `For children from age 5, I show only sets whose rod is at least ${KINDER_MIN_GESAMTLAENGE_CM} cm long overall.`,
     links: `For left-handers I show only sets whose striker has at least ${LINKSHAENDER_MIN_KANTEN} sharp edges.`,

@@ -209,12 +209,12 @@ export function plaetzeJeMesswert(sets: readonly SetZeile[], id: string): PlatzZ
 }
 
 /**
- * The sentence that says how the overall rank by measurements is calculated, word for word the same under "Sets" on the
+ * The sentence that says how the overall rank is calculated, word for word the same under "Sets" on the
  * comparison page (Messdaten.astro) and under "Ranks by measurement" on the product page (Produktseite.astro): one source,
  * so the two cannot drift apart.
  */
 export const PLATZ_HINWEIS: Record<Sprache, string> = {
-  de: 'Der Gesamtplatz ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs, freie Schnur, Durchmesser des Stabs und Griff des Strikers. Bei jedem Wert bekommt der größte Wert Platz 1, alle fünf zählen gleich. Fehlt ein Wert, zählt er als letzter Platz.',
+  de: 'Die Gesamtplatzierung ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs, freie Schnur, Durchmesser des Stabs und Griff des Strikers. Bei jedem Wert bekommt der größte Wert Platz 1, alle fünf zählen gleich. Fehlt ein Wert, zählt er als letzter Platz.',
   en: 'The overall rank is based on the average of the ranks for five values: usable rod length, overall rod length, free cord, rod diameter and striker handle. For each value the largest value gets rank 1; all five count equally. If a value is missing, it counts as the last rank.',
 };
 
