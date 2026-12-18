@@ -5,7 +5,7 @@
 // calculators have a page of their own (/rechner/) since 6 December 2026: the section of the comparison page is a short
 // pointer to it, and the old anchors still land there, on both comparison pages: that of the section (#rechner, English
 // #calculators) and those of the calculators (#rechner-lebensdauer, #rechner-alter, empty spans at the start of the
-// section). The meta description names what the page has. The calculators page and the links to it from other pages:
+// section). The meta description names what the page has, in both languages. The calculators page and the links to it from other pages:
 // rechner-seite.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { NUR_MOBIL_HELL } from './projekte';
@@ -143,18 +143,31 @@ test.describe('Vergleichstest', () => {
     },
   );
 
-  // The head only, no layout: one project is enough.
+  // The head only, no layout: one project is enough. With measured sets the meta description names the overview of the
+  // set cards, "Produktübersicht" / "product overview", not a table (operator's decision 2 of 18 December 2026; the
+  // general product table is empty and not on the page), the test method and the calculators. Its exact wording with
+  // the real data: tests/unit/messdaten.test.ts.
   test(
-    'the meta description names product table, test method and calculators and has at most 155 characters',
+    'the meta description names the product overview, test method and calculators, no table, and has at most 155 characters (German and English)',
     { tag: NUR_MOBIL_HELL },
     async ({ page }) => {
-      await page.goto('vergleichstest/');
-      const beschreibung = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+      for (const { pfad, woerter, tabelle } of [
+        { pfad: 'vergleichstest/', woerter: ['Produktübersicht', 'Testmethode', 'Rechner'], tabelle: /tabelle/i },
+        {
+          pfad: 'en/comparison/',
+          woerter: ['product overview', 'test method', 'calculators'],
+          tabelle: /\btables?\b/i,
+        },
+      ]) {
+        await page.goto(pfad);
+        const beschreibung = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
 
-      expect([...beschreibung].length).toBeGreaterThan(0);
-      expect([...beschreibung].length).toBeLessThanOrEqual(155);
-      for (const wort of ['Produkttabelle', 'Testmethode', 'Rechner']) expect(beschreibung, wort).toContain(wort);
-      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', beschreibung);
+        expect([...beschreibung].length, `/${pfad}`).toBeGreaterThan(0);
+        expect([...beschreibung].length, `/${pfad}`).toBeLessThanOrEqual(155);
+        for (const wort of woerter) expect(beschreibung, `/${pfad}: ${wort}`).toContain(wort);
+        expect(beschreibung, `/${pfad}: a table`).not.toMatch(tabelle);
+        await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', beschreibung);
+      }
     },
   );
 });

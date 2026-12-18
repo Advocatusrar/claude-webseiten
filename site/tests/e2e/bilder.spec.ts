@@ -27,7 +27,10 @@
 //     hero-wortlaut.spec.ts checks that it follows the note directly; the hero stays as it was), and on
 //     both comparison pages at the top of "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German
 //     striker article, in the text before its first H2, with a caption as an em right after the img in the same
-//     paragraph. On a start page the photo loads lazily when it is below the first screen, eagerly with high fetch
+//     paragraph. The thumbnails of the set cards (src/lib/set-fotos.ts, approved 18 December 2026; read from its source,
+//     so a new photo there needs no change here): only on the two comparison pages, each on the card of its set, as the
+//     only photo of that card, and no other card with a photo; the photos of the order on those pages are counted
+//     without the cards. On a start page the photo loads lazily when it is below the first screen, eagerly with high fetch
 //     priority when it is on it (in the browser, (7) and the logo test, one page load each); the caption
 //     is visible on every page (seiten.spec.ts, every .prose img + em). Every photo of
 //     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
@@ -95,6 +98,43 @@ const VERTEILUNG: Record<string, string[]> = {
   'vergleichstest/': ['holz-tipi-rauch', 'modelle-uebersicht'],
   'en/comparison/': ['holz-tipi-rauch', 'modelle-uebersicht'],
 };
+/**
+ * The thumbnails of the set cards on the comparison pages (src/lib/set-fotos.ts; approved by the operator on
+ * 18 December 2026): set id -> name of the source file of its photo. Read from the source, as the module imports image
+ * files, which the tests cannot load: each entry `'<set id>': { bild: <name>,` and the import of that name. A new photo
+ * there needs no change here.
+ */
+const SET_FOTOS: Record<string, string> = (() => {
+  const quelle = readFileSync(new URL('../../src/lib/set-fotos.ts', import.meta.url), 'utf8');
+  const importe = new Map(
+    [...quelle.matchAll(/^import (\w+) from '\.\.\/assets\/bilder\/([^'/]+)\.(?:jpe?g|png|webp|avif)';$/gm)].map(
+      (m) => [m[1], m[2]],
+    ),
+  );
+  const eintraege = [...quelle.matchAll(/^\s*'(set-[a-z0-9-]+)':\s*\{\s*bild:\s*(\w+),/gm)].map((m) => {
+    const datei = importe.get(m[2]);
+    if (!datei)
+      throw new Error(`src/lib/set-fotos.ts: no import of an image of src/assets/bilder for ${m[2]} (${m[1]})`);
+    return [m[1], datei] as const;
+  });
+  if (eintraege.length === 0) throw new Error('src/lib/set-fotos.ts: no photo of a set read (pattern out of date?)');
+  return Object.fromEntries(eintraege);
+})();
+/** The pages with the set cards, which carry those thumbnails. */
+const SET_KARTEN_SEITEN = ['vergleichstest/', 'en/comparison/'];
+/** The HTML of a page without the list of set cards (ul.set-karten), and the photos of each card (li.set-karte, by its id). */
+function setKarten(html: string): { ohne: string; karten: Record<string, string[]> } {
+  let ohne = html;
+  const karten: Record<string, string[]> = {};
+  for (const liste of elemente(html, 'ul', /(?:^|\s)set-karten(?:\s|$)/)) {
+    ohne = ohne.replace(liste.inhalt, '');
+    for (const karte of elemente(liste.inhalt, 'li', /^set-karte$/))
+      karten[karte.attr.id] = tags(karte.inhalt, ['img'])
+        .filter((t) => !SVG.test(t.attr.src ?? ''))
+        .map((t) => quellname(t.attr.src ?? ''));
+  }
+  return { ohne, karten };
+}
 /** The section of a page that holds the photo (aria-labelledby of the section; its h2 text). */
 const ABSCHNITT_DES_FOTOS: { seite: string; foto: string; abschnitt: string; ueberschrift: string }[] = [
   // Start pages: the photo stands on its own below the safety note, in no section (abschnitt ''; hero-wortlaut.spec.ts
@@ -737,14 +777,20 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     crawl,
     baseURL,
   }) => {
-    /** Photos (charts in SVG left out, (2) checks them) outside the site header of each page, by source file. */
+    /**
+     * Photos (charts in SVG left out, (2) checks them) outside the site header and outside the set cards of each page,
+     * by source file; the photos of the set cards by page and card.
+     */
     const fotos = new Map<string, string[]>();
+    const kartenFotos = new Map<string, Record<string, string[]>>();
     const html = new Map<string, string>();
     for (const seite of htmlSeiten(crawl)) {
-      const namen = tags(ohneKopf(seite.text ?? ''), ['img'])
+      const { ohne, karten } = setKarten(ohneKopf(seite.text ?? ''));
+      const namen = tags(ohne, ['img'])
         .filter((t) => !SVG.test(t.attr.src ?? ''))
         .map((t) => quellname(t.attr.src ?? ''));
       fotos.set(ohneBasisPfad(seite.url, baseURL!), namen);
+      if (Object.keys(karten).length > 0) kartenFotos.set(ohneBasisPfad(seite.url, baseURL!), karten);
       html.set(ohneBasisPfad(seite.url, baseURL!), seite.text ?? '');
     }
     const zielgruppen = [...fotos.keys()].filter((p) => ZIELGRUPPENSEITE.test(p));
@@ -755,6 +801,19 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(verteilung, 'Fotos je Seite').toEqual(VERTEILUNG);
     expect(fotos.get(STARTSEITEN.de), 'Fotos auf der deutschen Startseite').toEqual(['modelle-uebersicht']);
     expect(fotos.get(STARTSEITEN.en), 'Fotos auf der englischen Startseite').toEqual(['modelle-uebersicht']);
+    // The set cards only on the comparison pages; there each set of src/lib/set-fotos.ts shows its photo on its own
+    // card, as the only photo of the card, and every other card none.
+    expect([...kartenFotos.keys()].sort(), 'Seiten mit Set-Karten').toEqual([...SET_KARTEN_SEITEN].sort());
+    for (const seite of SET_KARTEN_SEITEN) {
+      const karten = kartenFotos.get(seite) ?? {};
+      expect(Object.keys(karten).length, `${seite}: Set-Karten (Kontrolle)`).toBeGreaterThan(
+        Object.keys(SET_FOTOS).length,
+      );
+      expect(
+        Object.fromEntries(Object.entries(karten).filter(([, namen]) => namen.length > 0)),
+        `${seite}: Fotos der Set-Karten`,
+      ).toEqual(Object.fromEntries(Object.entries(SET_FOTOS).map(([id, datei]) => [id, [datei]])));
+    }
 
     // the section that holds the photo: its heading, and the photo a picture with AVIF and WebP and an alt text
     for (const { seite, foto, abschnitt, ueberschrift } of ABSCHNITT_DES_FOTOS) {
