@@ -1108,7 +1108,7 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
 .set-karte {
   min-width: 0;
-  padding: var(--space-3);
+  padding: var(--space-3) 0.625rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--surface);
@@ -1175,6 +1175,7 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   column-gap: var(--space-2);
   padding-block: var(--space-1);
   border-top: 1px solid var(--border);
+  line-height: 1.4;
 }
 
 .set-wert dt,
@@ -1201,14 +1202,27 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   white-space: nowrap;
 }
 
-/* The row of the usable rod length has the share and its bar in the value: the value may be as wide as 10 rem next to the
-   label, the share then wraps inside it, so the row stays one line in the normal text size. */
-.set-wert-nutzbar dd {
-  flex-basis: 10rem;
+/* "calculated" after a value stays small and light, as everywhere on the page. On a narrow card the rank reads
+   "2 von 13," with "berechnet" under it, so that the label keeps its line; from 40rem all of it stands on one line. */
+.set-wert dd .klein {
+  font-weight: 400;
 }
 
-/* Usable rod length: the figure, then the share in percent with its bar (overall length on the common scale) under it. */
-.set-anteil {
+@media (max-width: 39.99rem) {
+  .set-wert dd .set-berechnet {
+    display: block;
+    line-height: 1.2;
+    padding-bottom: var(--space-1);
+  }
+}
+
+/* Usable rod length: the row has a second value, the share in percent with its bar (overall length of the rod on the
+   common scale), on a line of its own under the figure, across the row and to the right. The percentage and the bar
+   stand side by side on that line; only where they do not fit (very narrow screen, large text) the bar moves under
+   the percentage. The bar shrinks first. */
+.set-wert .set-anteil {
+  flex: 1 1 100%;
+  margin-left: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1217,16 +1231,17 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   font-size: 0.875rem;
   font-weight: 400;
   color: var(--muted);
-  white-space: nowrap;
 }
 
-.set-anteil .balken {
-  flex: none;
+.set-wert .set-anteil .balken {
+  flex: 0 1 6rem;
+  min-width: 2.5rem;
   margin-left: 0;
 }
 
 .set-prozent {
-  order: -1;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 /* The marks "Für Kinder geeignet" / "Für Linkshänder geeignet": plain text in a frame (the text carries the meaning,
@@ -1235,8 +1250,8 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   grid-area: marken;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1246,11 +1261,11 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   min-width: 0;
   overflow-wrap: anywhere;
   margin: 0;
-  padding: 0 var(--space-3);
+  padding: 0 0.375rem;
   border: 1px solid var(--info-border);
   border-radius: 999px;
   background: var(--info-bg);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 

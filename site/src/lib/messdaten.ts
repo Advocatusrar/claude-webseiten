@@ -214,8 +214,8 @@ export function plaetzeJeMesswert(sets: readonly SetZeile[], id: string): PlatzZ
  * so the two cannot drift apart.
  */
 export const PLATZ_HINWEIS: Record<Sprache, string> = {
-  de: 'Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
-  en: 'Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
+  de: 'Gerechnet wird mit nutzbarer Stablänge, Stab gesamt, freier Schnur, Durchmesser und Griff des Strikers. Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
+  en: 'The calculation uses usable rod length, overall rod length, free cord, rod diameter and striker handle. Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
 };
 
 /** The mean of the places of one set and the place that mean takes among all sets. */

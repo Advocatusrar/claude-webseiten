@@ -24,7 +24,9 @@
 // BREITE_SCHRIFT forced (skipped where it is not installed), every "Alle Maße" opened after loading: the page does not
 // scroll sideways, there are exactly KARTEN.anzahl cards, each open, and in each card every box and line of text keeps
 // to its inner edge, nothing in it is cut off by a box that hides its overflow, and the card stays in the viewport
-// (frames of seitenlage in ueberlauf.ts); the cards stand in one column, each as wide as the list.
+// (frames of seitenlage in ueberlauf.ts); the cards stand in one column, each as wide as the list; the marks for
+// children and left-handers never past their list or over each other, side by side where they fit and one under the
+// other where they do not (set-marken.ts).
 //
 // The pages come from the source (TABELLEN_SEITEN in seitenliste.ts), so a new article with a table is checked without
 // a list to keep, and schriftgroesse-alle-seiten.spec.ts checks against the crawler that they are exactly the pages the
@@ -47,6 +49,7 @@ import {
   VERDOPPELUNGEN,
   type Vergroesserung,
 } from './schriftgroesse';
+import { markenLage, pruefeMarken } from './set-marken';
 import { TABELLEN_SEITEN } from './seitenliste';
 import { allesAufklappen, breiteSchrift, pruefeTabellen, tabellenLage } from './tabellen';
 import { seitenlage } from './ueberlauf';
@@ -185,6 +188,14 @@ async function kartenJeBreite(
           `open cards with something past their edge or cut off ${wann}`,
         )
         .toEqual([]);
+      // The marks for children and left-handers: never past their list or over each other, side by side where they
+      // fit and one under the other only where they do not (set-marken.ts; operator's decision 1 of 18 December 2026).
+      const marken = await page.evaluate(markenLage);
+      expect(
+        marken.filter((k) => k.marken.length > 1).length,
+        `cards with both marks (control) ${wann}`,
+      ).toBeGreaterThan(0);
+      pruefeMarken(marken, wann);
     });
   }
 }

@@ -27,7 +27,7 @@ Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referen
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
 | Maße ohne Zündtest (Stäbe, Striker, Sets) | Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber, einige Durchmesser und die Lochdurchmesser aus einem Foto vermessen | cm, mm |
 
-In der Spalte „Eigene Messwerte“ und in der Maßtabelle stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
+In der Spalte „Eigene Messwerte“ und in der Übersicht der Sets stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
 
 ## Bedingungen und Ablauf
 
@@ -86,7 +86,7 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 - **Freie Schnurlänge:** die Schnur abzüglich der Paracordverlängerungen an Striker und Stab. Sie ist berechnet.
 - **Puffer:** zeigt, ob die freie Schnurlänge rechnerisch bis zur Stabspitze reicht. Ich ziehe von der freien Schnurlänge die Gesamtlänge des Stabs und die Verlängerung am Stab ab. Ein negativer Wert heißt: Sie reicht nicht.
 - **Mindestschnur:** die Länge, die die Schnur rechnerisch mindestens haben muss. Sie ergibt sich aus beiden Verlängerungen und der Gesamtlänge des Stabs, wobei die Verlängerung am Stab doppelt zählt.
-- **Berechnet:** Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen. Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Das steht in der Tabelle dabei.
+- **Berechnet:** Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen. Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Das steht bei den Werten unter „Alle Maße“ dabei.
 
 ## Abtrag pro Zug
 
@@ -136,7 +136,7 @@ Vier Eigenschaften bewerte ich mit ganzen Stufen von 1 bis 5. Die 5 ist die best
 
 ## Eignung für Linkshänder
 
-Für Linkshänder gibt es kein eigenes Messfeld. Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“, die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“, bei Produkten mit eigenem Test zusätzlich in der Spalte „Linkshänder“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.
+Für Linkshänder gibt es kein eigenes Messfeld. Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“. Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“. Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Linkshänder“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.
 
 Bewertung:
 
@@ -151,7 +151,7 @@ Bewertung:
 
 ## Eignung für Kinder
 
-Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Kinder geeignet“, die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“, bei Produkten mit eigenem Test zusätzlich in der Spalte „Kinderfreundlich“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
+Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Kinder geeignet“. Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“. Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Kinderfreundlich“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
 
 Bewertung:
 

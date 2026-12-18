@@ -78,11 +78,11 @@ const DE: Texte = {
     alternativen: 'Alternativen',
     weniger: 'Mehr Sets erfüllen diese Kriterien nicht.',
     keines: 'Kein gemessenes Set erfüllt diese Kriterien.',
-    zurTabelle: 'Alle gemessenen Sets in der Vergleichstabelle',
+    zurTabelle: 'Alle gemessenen Sets in der Vergleichsübersicht',
   },
   ohneSkript: {
     text: 'Der Set-Finder braucht JavaScript. Ohne JavaScript zeige ich dir hier kein Ergebnis, alle gemessenen Sets stehen in der',
-    link: 'Vergleichstabelle',
+    link: 'Vergleichsübersicht',
   },
   hinweis: {
     titel: 'Hinweis',
@@ -146,11 +146,11 @@ const EN: Texte = {
     alternativen: 'Alternatives',
     weniger: 'No more sets meet these criteria.',
     keines: 'No measured set meets these criteria.',
-    zurTabelle: 'All measured sets in the comparison table',
+    zurTabelle: 'All measured sets in the comparison overview',
   },
   ohneSkript: {
     text: 'The set finder needs JavaScript. Without JavaScript I cannot show you a result here, but all measured sets are in the',
-    link: 'comparison table',
+    link: 'comparison overview',
   },
   hinweis: {
     titel: 'Note',
@@ -193,7 +193,7 @@ export const SETFINDER_TEXTE: Record<Sprache, Texte> = { de: DE, en: EN };
 /**
  * The text of one advantage: "Platz 1 von 13 bei der Gesamtlänge des Stabs"; for the buffer, which is calculated and not
  * checked in practice, with that added after a comma. The value itself is not repeated (the page stays short on a phone;
- * it stands in the comparison table), `Vorteil.messwert` keeps it.
+ * it stands in the comparison overview), `Vorteil.messwert` keeps it.
  */
 export function vorteilText(v: Vorteil, sprache: Sprache): string {
   const t = SETFINDER_TEXTE[sprache].vorteil;

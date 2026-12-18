@@ -24,9 +24,12 @@
 //   against the id and per language). Each card: the name of the set as h4 (id "<set>-name"; a link to its product page
 //   where the page has one), a thumbnail before it only where src/lib/set-fotos.ts has a photo of the set (today the
 //   Beast 8, with its alt text per language, 80 px), a definition list of three values with visible labels:
-//   "Gesamtplatz nach Messwerten" "X von 13" / "Overall rank by measurements" "X of 13", the usable rod length with its
-//   unit, its usable share marked "berechnet" / "calculated" and a decorative bar (aria-hidden) whose widths follow one
-//   scale, the longest rod filling it, none for a rod without both lengths, and the sharp edges of the striker; the
+//   "Gesamtplatz nach Messwerten" "X von 13, berechnet" / "Overall rank by measurements" "X of 13, calculated" (the
+//   comma right after the number, "berechnet" / "calculated" in a small span of its own; operator's decision 6 of
+//   18 December 2026), the usable rod length with its unit as one definition and, as a second definition of the same
+//   term (dd.set-anteil, decision 1), its usable share marked "berechnet" / "calculated", then a decorative bar
+//   (aria-hidden) whose widths follow one scale, the longest rod filling it, no second definition for a rod without both
+//   lengths, and the sharp edges of the striker, unmarked; the
 //   marks "Für Kinder geeignet" / "Suitable for children" and "Für Linkshänder geeignet" / "Suitable for left-handed
 //   use" only for a rating "ja" (no list at all without one); then the closed details "Alle Maße" with the blocks rod,
 //   striker and cord (h5) that show all 12 rods and 11 strikers, and a fourth block "Eignung" / "Suitability" with the
@@ -41,7 +44,9 @@
 //   the data under the cards, with changed data too (one rod, a missing date, nothing to say; no sentence on rod
 //   diameters from a photo since 17 December 2026: the line "Herkunft Durchmesser" of the block "Stab" says it); the
 //   status box names the counts of the measurements in one sentence, without a link and without a word on ignition
-//   tests, also beside a product with a test of its own (operator's decision of 17 December 2026); the introduction is
+//   tests, also beside a product with a test of its own (operator's decision of 17 December 2026);
+//   the meta description names a "Produktübersicht" / "product overview" with the counts, no table (decision 2 of
+//   18 December 2026); llms.txt an "Übersicht" with one card per set, nowhere a "Vergleichstabelle"; the introduction is
 //   one paragraph on the cards (no "Tabelle", "Zeile", "Spalte" / "table", "row", "column" since the cards), without
 //   ignition tests or a rating of quality, and no line on what I measure with (the test method is linked once, in "So
 //   teste ich"); the hint box on buffer and minimum cord shows its four sentences, and "Begriffe erklärt" does not
@@ -452,6 +457,10 @@ const FALL = {
     ueberschrift: 'Sets (13)',
     // The sentence on the order of the cards, before the sentence on the calculation (PLATZ_SATZ).
     sortiert: 'Sortiert nach dem Gesamtplatz nach Messwerten.',
+    // The meta description with measurements: an overview, no table (operator's decision 2 of 18 December 2026).
+    beschreibung:
+      'Feuerstahl-Vergleich: Produktübersicht mit eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, mit Links zu Testmethode und Rechnern.',
+    vergleichstabelle: /Vergleichstabelle|Tabelle mit meinen/i,
     alleMasse: 'Alle Maße',
     hinweisPuffer: 'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
     produkteH2: 'Produkte im Vergleich',
@@ -481,6 +490,9 @@ const FALL = {
     tabelle: 'sets',
     ueberschrift: 'Sets (13)',
     sortiert: 'Sorted by the overall rank by measurements.',
+    beschreibung:
+      'Ferro rod comparison: product overview with my own dimensions of 12 rods, 11 strikers and 13 sets, with links to the test method and the calculators.',
+    vergleichstabelle: /comparison table|table with my own/i,
     alleMasse: 'All dimensions',
     hinweisPuffer: 'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
     produkteH2: 'Products compared',
@@ -506,18 +518,21 @@ const FALL = {
 const SPRACHEN: Sprache[] = ['de', 'en'];
 
 /**
- * The card of a set, per language: the visible labels of its three values (in this order), the rank "X von N", the
- * marks for children and left-handers (only for a rating "ja"), the mark of the calculated share.
+ * The card of a set, per language: the visible labels of its three values (in this order), the rank as it reads
+ * ("X von N, berechnet", operator's decision 6 of 18 December 2026) and its figure alone ("X von N"), the marks for
+ * children and left-handers (only for a rating "ja").
  */
 const KARTE = {
   de: {
     labels: ['Gesamtplatz nach Messwerten', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
-    platz: (platz: number, von: number) => `${platz} von ${von}`,
+    platz: (platz: number, von: number) => `${platz} von ${von}, ${B.de}`,
+    platzZahl: (platz: number, von: number) => `${platz} von ${von}`,
     marken: { kinder: 'Für Kinder geeignet', links: 'Für Linkshänder geeignet' },
   },
   en: {
     labels: ['Overall rank by measurements', 'Usable rod length', 'Sharp edges on the striker'],
-    platz: (platz: number, von: number) => `${platz} of ${von}`,
+    platz: (platz: number, von: number) => `${platz} of ${von}, ${B.en}`,
+    platzZahl: (platz: number, von: number) => `${platz} of ${von}`,
     marken: { kinder: 'Suitable for children', links: 'Suitable for left-handed use' },
   },
 } as const;
@@ -742,8 +757,14 @@ function bloecke(html: string): Block[] {
   });
 }
 
-/** One value of the card of a set: the class of its row, its visible label (dt) and its value (dd) as text and HTML. */
-type Kartenwert = { klasse: string; label: string; text: string; html: string };
+/** One definition (dd) of a value of a card: its attributes, its content as HTML and as it reads (tags left out). */
+type Definition = { attr: Record<string, string>; html: string; text: string };
+/**
+ * One value of the card of a set: the class of its row, its visible label (dt), its definitions (every dd after the dt,
+ * in order: the usable rod length has two, the figure and its share), their text as it reads (the definitions joined
+ * by a space) and the HTML of all of them, the dd tags included.
+ */
+type Kartenwert = { klasse: string; label: string; text: string; html: string; dds: Definition[] };
 /**
  * The card of a set (li.set-karte): its attributes and id, the ids of the empty anchors at its start, its head
  * (div.set-karte-kopf) with the name (h4), the images, the values (dl.set-karte-werte) and the marks (ul.set-marken,
@@ -814,9 +835,26 @@ function kartenliste(html: string) {
       name: { attr: attribute(name), html: name, text: text(name), stufe: Number(/^<h([1-6])/.exec(name)![1]) },
       bilder: tags(kopf, 'img'),
       werte: kinder(dl).elemente.map((div) => {
-        const m = /^<div\b[^>]*>\s*<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*)<\/dd>\s*<\/div>$/.exec(div);
+        const m = /^<div\b[^>]*>\s*<dt\b[^>]*>([\s\S]*?)<\/dt>([\s\S]*)<\/div>$/.exec(div);
         expect(m, `a value of the card: ${div}`).not.toBeNull();
-        return { klasse: attribute(div).class ?? '', label: text(m![1]), text: text(m![2]), html: m![2] };
+        // After the term only definitions, nothing between them.
+        const { elemente, text: zwischen } = kinder(`<x>${m![2]}</x>`);
+        expect(zwischen, `text between the definitions: ${div}`).toBe('');
+        expect(
+          elemente.filter((e) => !/^<dd\b/.test(e)),
+          `other elements than dd after the term: ${div}`,
+        ).toEqual([]);
+        const dds = elemente.map((dd): Definition => {
+          const innen = dd.slice(dd.indexOf('>') + 1, dd.lastIndexOf('</dd>'));
+          return { attr: attribute(dd), html: innen, text: rein(innen) };
+        });
+        return {
+          klasse: attribute(div).class ?? '',
+          label: text(m![1]),
+          text: dds.map((d) => d.text).join(' '),
+          html: m![2].trim(),
+          dds,
+        };
       }),
       werteHtml: dl,
       marken: ul === null ? null : kinder(ul).elemente.map((x) => text(x)),
@@ -1335,6 +1373,12 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
         k.werte.map((w) => [w.klasse, w.label]),
         `${id}: the values and their labels`,
       ).toEqual(KARTE[sprache].labels.map((l, j) => [j === ANTEIL ? 'set-wert set-wert-nutzbar' : 'set-wert', l]));
+      // One definition per value; the usable rod length a second one, its share (dd.set-anteil), every rod of the real
+      // data has both lengths (operator's decision 1 of 18 December 2026: percentage and bar on a line of their own).
+      expect(
+        k.werte.map((w) => w.dds.map((d) => d.attr)),
+        `${id}: the definitions of the values`,
+      ).toEqual([[{}], [{}, { class: 'set-anteil' }], [{}]]);
       expect(k.marken, `${id}: marks`).toEqual(markenSoll(sprache, soll).length > 0 ? markenSoll(sprache, soll) : null);
       // The thumbnail where src/lib/set-fotos.ts has a photo of the set, else none.
       expect(k.bilder.length, `${id}: thumbnails`).toBe(id in FOTOS ? 1 : 0);
@@ -1408,21 +1452,41 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
 
   it('marks exactly the calculated values, buffer and minimum cord as not checked in practice', async () => {
     const liste = karten(messteil(await rendern(sprache)));
-    // On the card only the usable share is a calculated value with its mark (after the percent); the labels of the
-    // three values carry none.
+    // On the card two values are calculated, each with its mark in a small span: the rank ("X von 13, berechnet", the
+    // comma right after the number, no space before it; operator's decision 6 of 18 December 2026) and the usable
+    // share (its own definition: the percent with its mark, then the bar). The labels of the three values, the figure
+    // of the usable rod length and the sharp edges carry none.
+    const raum = (html: string) => html.replace(/\s+/g, ' ').trim();
     for (const k of liste) {
       expect(
         k.werte.map((w) => w.label.includes(B[sprache])),
         `${k.id}: labels with the mark`,
       ).toEqual([false, false, false]);
-      const prozent = element(k.werte[ANTEIL].html, /<span\b[^>]*class="set-prozent"[^>]*>/);
-      expect(prozent, `${k.id}: the share and its mark`).toMatch(
+      const [rang, nutzbar, kanten] = k.werte;
+      const platz = ORDNUNG.find(([id]) => id === k.id)![1];
+      expect(raum(rang.dds[0].html), `${k.id}: the rank, its comma and its mark`).toBe(
+        `<span class="set-zahl">${KARTE[sprache].platzZahl(platz, IDS.sets.length)}</span>` +
+          `<span class="set-komma">,</span> <span class="klein set-berechnet">${B[sprache]}</span>`,
+      );
+      expect(rang.text, `${k.id}: the rank as it reads`).toBe(KARTE[sprache].platz(platz, IDS.sets.length));
+      expect(nutzbar.dds[0].html, `${k.id}: the usable rod length without a mark`).toMatch(
+        /^<span class="set-zahl">[^<]+<\/span>$/,
+      );
+      // The share: the percent with its mark first, then the bar, nothing else.
+      const anteil = kinder(`<x>${nutzbar.dds[1].html}</x>`);
+      expect(anteil.text, `${k.id}: text in the share outside its parts`).toBe('');
+      expect(
+        anteil.elemente.map((e) => /^<([a-z]+)\b/.exec(e)![1]),
+        `${k.id}: the parts of the share`,
+      ).toEqual(['span', 'svg']);
+      expect(anteil.elemente[0], `${k.id}: the share and its mark`).toMatch(
         new RegExp(`^<span class="set-prozent">\\d+ % <span class="klein">${B[sprache]}</span></span>$`),
       );
-      expect(
-        [k.werte[0].html, k.werte[2].html].filter((h) => h.includes(B[sprache])),
-        `${k.id}: other values with the mark`,
-      ).toEqual([]);
+      expect(attribute(anteil.elemente[1]).class, `${k.id}: the bar after the share`).toBe('balken');
+      expect(kanten.html, `${k.id}: the sharp edges without a mark`).not.toContain(B[sprache]);
+      expect([...k.werteHtml.matchAll(new RegExp(`>${B[sprache]}<`, 'g'))].length, `${k.id}: marks on the card`).toBe(
+        2,
+      );
     }
     // The lines of the blocks: the seven calculated values of the spec, two of them not checked in practice.
     const ohneHinweis = (labels: string[]) => labels.filter((l) => l !== SPALTEN.sets.at(-1)![sprache]);
@@ -1511,8 +1575,10 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       'numbers of the cards not in the format of the language',
     ).toEqual([]);
     expect(
-      liste.map((k) => k.werte[0].text).filter((w) => !/^\d+ (?:von|of) 13$/.test(w)),
-      'ranks not "X von 13" / "X of 13"',
+      liste
+        .map((k) => k.werte[0].text)
+        .filter((w) => !new RegExp(`^\\d+ ${sprache === 'de' ? 'von' : 'of'} 13, ${B[sprache]}$`).test(w)),
+      'ranks not "X von 13, berechnet" / "X of 13, calculated"',
     ).toEqual([]);
     const zahlenwerte = liste.flatMap((x) =>
       x.bloecke.flatMap((b) =>
@@ -1680,8 +1746,13 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       expect(wert(sid).text, `${sid}: value`).toBe(nutzbar);
       expect(balken(wert(sid)).svg, `${sid}: bar`).toEqual([]);
       expect(wert(sid).html, `${sid}: share`).not.toMatch(/set-anteil|set-prozent/);
+      expect(wert(sid).dds.length, `${sid}: definitions`).toBe(1);
       expect(anteil(sid).text, `${sid}: share in the block`).toBe(LEER[sprache]);
     }
+    expect(
+      wert('set-ours-furtif-xl-wildo-striker').dds.map((d) => d.attr),
+      'with a share (control)',
+    ).toEqual([{}, { class: 'set-anteil' }]);
     const breiten = (sid: string) => balken(wert(sid)).rects.map((x) => Number(x.width));
     expect(wert('set-ours-furtif-xl-wildo-striker').text).toBe(`7 cm 15 % ${B[sprache]}`);
     expect(breiten('set-ours-furtif-xl-wildo-striker')[0]).toBe(100);
@@ -1786,6 +1857,24 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(html).not.toMatch(sprache === 'de' ? /id="produkte-caption"/ : /id="products-caption"/);
   });
 
+  it('calls the cards an overview: the meta description a product overview with the counts, no "Vergleichstabelle" on the page', async () => {
+    const html = await rendern(sprache);
+    const meta = tags(html, 'meta');
+    const beschreibung = meta.filter((m) => m.name === 'description').map((m) => m.content);
+    expect(beschreibung, 'meta description').toEqual([fall.beschreibung]);
+    expect(
+      meta.filter((m) => m.property === 'og:description').map((m) => m.content),
+      'og:description',
+    ).toEqual([fall.beschreibung]);
+    // SEO duties (skill seo-check): 50 to 160 characters.
+    expect([...fall.beschreibung].length, 'length of the description').toBeGreaterThanOrEqual(50);
+    expect([...fall.beschreibung].length, 'length of the description').toBeLessThanOrEqual(160);
+    expect(fall.beschreibung, 'a table in the description').not.toMatch(sprache === 'de' ? /tabelle/i : /\btable\b/i);
+    const sichtbar = text(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' '));
+    expect(sichtbar.match(fall.vergleichstabelle), 'the cards called a table on the page').toBeNull();
+    expect(html.match(fall.vergleichstabelle), 'the cards called a table in the HTML').toBeNull();
+  });
+
   it('shows no internal provenance and no retailer value', async () => {
     const html = await rendern(sprache);
     for (const muster of [...INTERN, ...HAENDLER]) expect(html, `${muster}`).not.toMatch(muster);
@@ -1886,13 +1975,18 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
 });
 
 describe('llms.txt with the measurements', () => {
-  it('names the table with 12 rods, 11 strikers and 13 sets as measurements, without provenance or retailer value', async () => {
+  it('names the overview with 12 rods, 11 strikers and 13 sets, one card per set, as measurements, without provenance or retailer value', async () => {
     const inhalt = await (await llmsTxt({} as Parameters<typeof llmsTxt>[0])).text();
-    const zeile = inhalt.split('\n').find((z) => z.includes(absoluteUrl('vergleichstest/')));
+    const zeile = inhalt.split('\n').find((z) => z.includes(`(${absoluteUrl('vergleichstest/')})`));
     expect(zeile).toBeDefined();
+    // The cards are an overview, not a table (operator's decision 2 of 18 December 2026); the product table keeps
+    // its name.
     expect(zeile).toContain(
-      'Tabelle mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, je Set aufklappbar',
+      '; Übersicht mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, je Set eine Karte mit aufklappbaren Details (',
     );
+    expect(zeile).toMatch(/^- \[Vergleichstest\]\([^)]+\): Produkttabelle \(/);
+    expect(zeile!.match(/tabelle/gi), 'tables in the line').toEqual(['tabelle']);
+    expect(inhalt.match(/Vergleichstabelle|comparison table/i), 'llms.txt').toBeNull();
     // Since 17 December 2026: no word on ignition tests and no summary of the test method (it has its own line).
     expect(zeile).not.toMatch(/Zündtest/);
     expect(zeile).not.toContain('Kurzfassung der Testmethode');
@@ -2798,13 +2892,18 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
       ),
       'empty lines',
     ).toEqual([]);
-    // Every term of a block and of the card has its value: as many dt as dd.
+    // Every term of a block and of the card has its value: as many dt as dd in the blocks; in the head one dd per term
+    // and the share of the usable rod length as a second one (every rod of the real data has both lengths).
     for (const x of liste) {
       const html = x.details;
       expect([...html.matchAll(/<dt\b/g)].length, x.id).toBe([...html.matchAll(/<dd\b/g)].length);
       expect([...html.matchAll(/<dt\b/g)].length, x.id).toBe(x.alle.flatMap((b) => b.reihen).length);
-      expect([...x.kopf.matchAll(/<dt\b/g)].length, `${x.id}: head`).toBe([...x.kopf.matchAll(/<dd\b/g)].length);
+      expect([...x.kopf.matchAll(/<dd\b/g)].length, `${x.id}: head`).toBe(KARTE[sprache].labels.length + 1);
       expect([...x.kopf.matchAll(/<dt\b/g)].length, `${x.id}: head`).toBe(KARTE[sprache].labels.length);
+      expect(
+        x.werte.flatMap((w) => w.dds).filter((d) => !d.text),
+        `${x.id}: empty definitions in the head`,
+      ).toEqual([]);
     }
   });
 });

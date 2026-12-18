@@ -57,7 +57,7 @@ export const GET: APIRoute = async () => {
       ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Stand der Tests; noch keine Produkte erfasst`
       : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests${
           gemessen.length > 0
-            ? `; Tabelle mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set aufklappbar (Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
+            ? `; Übersicht mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set eine Karte mit aufklappbaren Details (Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
             : ''
         }`,
   );
@@ -68,7 +68,7 @@ export const GET: APIRoute = async () => {
     `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und ${annahmen === 'keine' ? 'Richtwerte' : 'vorläufige Richtwerte'} zur Stabgröße nach Alter, mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter derzeit ganz oder teilweise vorläufige Annahmen'}`,
   );
   z.push(
-    `- [Set-Finder](${absoluteUrl(pfade.setFinder)}): Altersgruppe, Hand und Anwendungszweck wählen und das nach meinen Messwerten am besten passende gemessene Set mit bis zu zwei Alternativen sehen; aus Messwerten und meinen Regeln berechnet, keine Bewertung der Qualität (braucht JavaScript, ohne steht ein Link zur Vergleichstabelle da)`,
+    `- [Set-Finder](${absoluteUrl(pfade.setFinder)}): Altersgruppe, Hand und Anwendungszweck wählen und das nach meinen Messwerten am besten passende gemessene Set mit bis zu zwei Alternativen sehen; aus Messwerten und meinen Regeln berechnet, keine Bewertung der Qualität (braucht JavaScript, ohne steht ein Link zur Vergleichsübersicht da)`,
   );
   z.push(`- [Blog](${absoluteUrl(pfade.blog)}): alle Artikel, neueste zuerst`);
   z.push(

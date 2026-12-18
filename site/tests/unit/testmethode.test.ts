@@ -343,6 +343,129 @@ describe.each(SPRACHEN)('test method page (%s)', (sprache) => {
   });
 });
 
+// --- The cards of the sets in the method text (operator's decisions 3 and 4 of 18 December 2026) ----------------------
+// The comparison page shows the measured sets as cards, not as a table: the method says "Übersicht der Sets" / "overview
+// of the sets" instead of "Maßtabelle" / "dimension table", says where the calculated values are marked ("unter „Alle
+// Maße“" / "under ‘All dimensions’") instead of "Das steht in der Tabelle dabei." / "The table says so.", and the long
+// sentence on the suitability for left-handers and for children is split: where the mark stands, where its rule
+// stands, where the rating of a product with a test of its own stands, each a sentence of its own. "Tabelle" /
+// "table" stays only for the product table. Written out here, so a change of these sentences is a decision.
+
+/** The sentences of the method text on the cards, per section (heading of the Markdown), written out. */
+const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> = {
+  de: [
+    {
+      abschnitt: 'Messgrößen auf einen Blick',
+      saetze: [
+        'In der Spalte „Eigene Messwerte“ und in der Übersicht der Sets stehen nur Werte aus diesen Messungen.',
+        'Herstellerangaben stehen getrennt daneben.',
+      ],
+    },
+    {
+      abschnitt: 'Messungen ohne Zündtest',
+      saetze: [
+        'Berechnet: Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen.',
+        'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
+        'Das steht bei den Werten unter „Alle Maße“ dabei.',
+      ],
+    },
+    {
+      abschnitt: 'Eignung für Linkshänder',
+      saetze: [
+        'Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“.',
+        'Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“.',
+        'Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Linkshänder“ der Produkttabelle.',
+        'Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.',
+      ],
+    },
+    {
+      abschnitt: 'Eignung für Kinder',
+      saetze: [
+        'Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Kinder geeignet“.',
+        'Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“.',
+        'Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Kinderfreundlich“ der Produkttabelle.',
+        'Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.',
+      ],
+    },
+  ],
+  en: [
+    {
+      abschnitt: 'Measurements at a glance',
+      saetze: [
+        'Only values from these measurements appear in the ‘My own measurements’ column and in the overview of the sets.',
+        'Manufacturer specifications are listed separately alongside them.',
+      ],
+    },
+    {
+      abschnitt: 'Measurements without ignition tests',
+      saetze: [
+        'Calculated: a value that I work out from measured values instead of measuring it myself.',
+        'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
+        'This is noted next to the values under ‘All dimensions’.',
+      ],
+    },
+    {
+      abschnitt: 'Suitability for left-handed use',
+      saetze: [
+        'For measured sets it appears on the card of the set on the comparison page as the mark ‘Suitable for left-handed use’.',
+        'The rule behind it is in the ‘Suitability’ block under ‘All dimensions’.',
+        'For products with a test of my own, the rating also appears in the ‘Left-handed use’ column of the product table.',
+        'Sets to which the rule does not apply stay ‘Not checked yet’.',
+      ],
+    },
+    {
+      abschnitt: 'Suitability for children',
+      saetze: [
+        'For measured sets it appears on the card of the set on the comparison page as the mark ‘Suitable for children’.',
+        'The rule behind it is in the ‘Suitability’ block under ‘All dimensions’.',
+        'For products with a test of my own, the rating also appears in the ‘Child-friendly’ column of the product table.',
+        'Sets to which the rule does not apply stay ‘Not checked yet’.',
+      ],
+    },
+  ],
+};
+/** What the method said of the table of the sets before the cards (gone since 18 December 2026). */
+const ALTE_TABELLE: Record<Sprache, RegExp> = {
+  de: /Maßtabelle|Das steht in der Tabelle|Vergleichstabelle|, die Regel dahinter steht/,
+  en: /dimension table|The table says so|comparison table|, with the rule behind it/,
+};
+
+describe.each(SPRACHEN)('test method page on the cards of the sets (%s)', (sprache) => {
+  const fall = FALL[sprache];
+  /** Text as it reads: tags removed without a space, entities decoded, white space collapsed. */
+  const lesbar = (html: string) =>
+    entitaeten(html.replace(/<[^>]*>/g, ''))
+      .replace(/\s+/g, ' ')
+      .trim();
+  /** The sentences of a paragraph or list item (split after . ! ? or a closing quote after them, before a space). */
+  const saetze = (t: string) => t.split(/(?<=[.!?][“’]?)\s+(?=[A-ZÄÖÜ„‘])/);
+
+  it('names the overview of the sets and "Alle Maße" instead of a table, a sentence each for mark, rule and product table', async () => {
+    const inhalt = main(await rendern(fall.methode.seite, fall.methode.pfad));
+    const teile = abschnitte(inhalt);
+    for (const { abschnitt, saetze: soll } of KARTEN_SAETZE[sprache]) {
+      const a = teile.find((x) => x.text === abschnitt);
+      expect(a, `section „${abschnitt}“`).toBeDefined();
+      // The sentences stand one after the other in one paragraph or list item of the section.
+      const absatz = [...a!.html.replace(/<table\b[\s\S]*?<\/table>/g, '').matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/g)]
+        .map((m) => saetze(lesbar(m[2])))
+        .find((s) => s.includes(soll[0]));
+      expect(absatz, `„${soll[0]}“ in a paragraph of „${abschnitt}“`).toBeDefined();
+      const start = absatz!.indexOf(soll[0]);
+      expect(absatz!.slice(start, start + soll.length), `sentences in „${abschnitt}“`).toEqual(soll);
+    }
+    const ganz = lesbar(inhalt);
+    expect(ganz.match(ALTE_TABELLE[sprache]), 'the former words on the table of the sets').toBeNull();
+    // "Tabelle" / "table" only for the product table.
+    const tabellen = [...ganz.matchAll(sprache === 'de' ? /\S*tabelle\S*/gi : /\S*\s?\btables?\b/gi)].map((m) => m[0]);
+    expect(tabellen.length, 'the product table named (control)').toBeGreaterThan(0);
+    expect(
+      tabellen.filter((t) => !(sprache === 'de' ? /^Produkttabelle[.,]?$/ : /^product table$/).test(t)),
+      'other tables named',
+    ).toEqual([]);
+  });
+});
+
 // --- The summary on the comparison page ------------------------------------------------------------------------------
 
 describe.each(SPRACHEN)('comparison page, section on the test method (%s)', (sprache) => {

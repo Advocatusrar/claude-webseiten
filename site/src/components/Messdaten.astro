@@ -99,6 +99,7 @@ const T = de
       karte: {
         platz: 'Gesamtplatz nach Messwerten',
         platzWert: (platz: number, von: number) => `${platz} von ${von}`,
+        platzBerechnet: 'berechnet',
         nutzbar: 'Nutzbare Stablänge',
         kanten: 'Scharfe Kanten am Striker',
         kinder: 'Für Kinder geeignet',
@@ -184,6 +185,7 @@ const T = de
       karte: {
         platz: 'Overall rank by measurements',
         platzWert: (platz: number, von: number) => `${platz} of ${von}`,
+        platzBerechnet: 'calculated',
         nutzbar: 'Usable rod length',
         kanten: 'Sharp edges on the striker',
         kinder: 'Suitable for children',
@@ -440,42 +442,43 @@ const eignungReihen = (setId: string): Reihe[] => {
                     <dt>{T.karte.platz}</dt>
                     <dd>
                       <span class="set-zahl">{T.karte.platzWert(platz.platz, platz.von)}</span>
+                      <span class="set-komma">,</span> <span class="klein set-berechnet">{T.karte.platzBerechnet}</span>
                     </dd>
                   </div>
                   <div class="set-wert set-wert-nutzbar">
                     <dt>{T.karte.nutzbar}</dt>
                     <dd>
                       <span class="set-zahl">{mitCm(stab.m.nutzbare_stablaenge_cm)}</span>
-                      {anteil !== undefined && (
-                        <span class="set-anteil">
-                          <svg
-                            class="balken"
-                            viewBox="0 0 100 8"
-                            preserveAspectRatio="none"
-                            aria-hidden="true"
-                            focusable="false"
-                          >
-                            <rect
-                              class="balken-gesamt"
-                              x="0"
-                              y="0"
-                              width={(100 * stab.m.gesamtlaenge_cm!) / laengsterStab}
-                              height="8"
-                            />
-                            <rect
-                              class="balken-nutzbar"
-                              x="0"
-                              y="0"
-                              width={(100 * stab.m.nutzbare_stablaenge_cm!) / laengsterStab}
-                              height="8"
-                            />
-                          </svg>
-                          <span class="set-prozent">
-                            {`${anteil} %`} <span class="klein">{T.berechnet}</span>
-                          </span>
-                        </span>
-                      )}
                     </dd>
+                    {anteil !== undefined && (
+                      <dd class="set-anteil">
+                        <span class="set-prozent">
+                          {`${anteil} %`} <span class="klein">{T.berechnet}</span>
+                        </span>
+                        <svg
+                          class="balken"
+                          viewBox="0 0 100 8"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <rect
+                            class="balken-gesamt"
+                            x="0"
+                            y="0"
+                            width={(100 * stab.m.gesamtlaenge_cm!) / laengsterStab}
+                            height="8"
+                          />
+                          <rect
+                            class="balken-nutzbar"
+                            x="0"
+                            y="0"
+                            width={(100 * stab.m.nutzbare_stablaenge_cm!) / laengsterStab}
+                            height="8"
+                          />
+                        </svg>
+                      </dd>
+                    )}
                   </div>
                   <div class="set-wert">
                     <dt>{T.karte.kanten}</dt>

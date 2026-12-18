@@ -11,15 +11,18 @@
 //   newer date when the files have one; operator's decisions of 14 December 2026); three native dropdowns with their labels, the choices of the outline and the start values "ab 16 Jahren",
 //   "Rechtshänder", "Für Anfänger"; the result of the start combination in the result region (aria-live), and the
 //   result of every one of the 16 combinations as a template, keyed by the values of the dropdowns; without JavaScript
-//   a link to the comparison table. "Kleinkinder" nowhere.
+//   the sentence with a link to the comparison overview ("Vergleichsübersicht" / "comparison overview", operator's
+//   decision 2 of 18 December 2026: the cards are no table; "Vergleichstabelle" / "comparison table" nowhere on the
+//   page). "Kleinkinder" nowhere.
 // - Each of the 16 results, in both languages, against the expectation computed from the raw product files
 //   (tests/e2e/setfinder-erwartung.ts): the heading "Passt am besten" / "Best fit", the best set and the alternatives
 //   in order with their names (the Silent Bushcraft set, without cord and striker, never as the best set), each linked
-//   to its released product page or else to its row in the comparison table; for the gas stove no places, only the line
+//   to its released product page or else to its card in the comparison overview; for the gas stove no places, only the line
 //   "Harter Feuerstahl (meine Einschätzung)" / "Hard ferro rod (my assessment)" in each box; otherwise their advantages ("Platz x von n bei …", best place first, at most three and two, the buffer with "rechnerisch,
 //   nicht in der Praxis geprüft"); the note "Ohne Schnur, Striker nicht im Lieferumfang." on the Silent Bushcraft set
 //   only, in every result where it appears (by its name); "Mehr Sets erfüllen diese Kriterien nicht." with one or two sets; "Kein gemessenes Set erfüllt diese
-//   Kriterien." with a link to the comparison table with none; the rule sentence of the choice, with the sentences on
+//   Kriterien." with the link "Alle gemessenen Sets in der Vergleichsübersicht" / "All measured sets in the comparison
+//   overview" with none; the rule sentence of the choice, with the sentences on
 //   children and left-handers only where the choice filters, with the limits of src/data/set-regeln.json, and nothing the
 //   filters guarantee in the boxes (apart from that line of the gas stove).
 // - The note says nothing on ignition tests (operator's decision of 17 December 2026: no sentence on the site reports the
@@ -189,7 +192,10 @@ const FALL: Record<
     /** The basis, said once in the note (clarification 6), and the rest of the note (outline item 6). */
     grundlage: RegExp;
     hinweis: RegExp[];
-    ohneSkript: RegExp;
+    /** Without JavaScript: the sentence (its link included) and the text of its link (decision 2 of 18 December 2026). */
+    ohneSkript: { satz: string; link: string };
+    /** The link under "no set meets these criteria". */
+    zurUebersicht: string;
   }
 > = {
   de: {
@@ -238,7 +244,11 @@ const FALL: Record<
     filterWorte: /\bLinkshänder|\bKind(?:er)?\b|\bhart(?:e[nrs]?)?\b|\bEinschätzung\b/i,
     grundlage: /Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine Einschätzung der Härte\./,
     hinweis: [/Das Ergebnis ist berechnet und keine Bewertung der Qualität\./],
-    ohneSkript: /JavaScript/,
+    ohneSkript: {
+      satz: 'Der Set-Finder braucht JavaScript. Ohne JavaScript zeige ich dir hier kein Ergebnis, alle gemessenen Sets stehen in der Vergleichsübersicht.',
+      link: 'Vergleichsübersicht',
+    },
+    zurUebersicht: 'Alle gemessenen Sets in der Vergleichsübersicht',
   },
   en: {
     seite: SetFinderEn,
@@ -287,7 +297,11 @@ const FALL: Record<
     grundlage:
       /The result is based on my measurements, my rules and, for the camping gas stove, my assessment of hardness\./,
     hinweis: [/It is calculated and is not a rating of quality\./],
-    ohneSkript: /JavaScript/,
+    ohneSkript: {
+      satz: 'The set finder needs JavaScript. Without JavaScript I cannot show you a result here, but all measured sets are in the comparison overview.',
+      link: 'comparison overview',
+    },
+    zurUebersicht: 'All measured sets in the comparison overview',
   },
 };
 
@@ -491,7 +505,7 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
     soll.anzahl === 0
       ? [
           {
-            text: expect.stringContaining(f.keines),
+            text: `${f.keines} ${f.zurUebersicht}`,
             links: [expect.stringMatching(new RegExp(`^${tabelle}(?:#[\\w-]+)?$`))],
           },
         ]
@@ -676,11 +690,14 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
     expect(regelSatzBeispiel[sprache]).toMatch(f.filterWorte);
   });
 
-  it('without JavaScript: a link to the comparison table instead of the result', () => {
+  it('without JavaScript: a link to the comparison overview instead of the result', () => {
     const inhalt = ohneVorlagen(main(html()));
     const ohne = elemente(inhalt, 'p', 'sf-ohne-skript');
     expect(ohne).toHaveLength(1);
-    expect(text(ohne[0].inhalt)).toMatch(f.ohneSkript);
+    // The cards are an overview, no table (operator's decision 2 of 18 December 2026).
+    expect(text(ohne[0].inhalt).replace(/ \./g, '.')).toBe(f.ohneSkript.satz);
+    expect(text(inhaltVon(ohne[0].inhalt, /<a\b[^>]*>/, 'a')), 'text of the link').toBe(f.ohneSkript.link);
+    expect(text(main(html())).match(/Vergleichstabelle|comparison table/i), 'a table named').toBeNull();
     expect(tags(ohne[0].inhalt, 'a').map((a) => a.href)).toEqual([
       expect.stringMatching(
         new RegExp(`^${url(sprache === 'en' ? 'en/comparison/' : 'vergleichstest/')}(?:#[\\w-]+)?$`),
@@ -800,5 +817,7 @@ describe('llms.txt', () => {
     const zeilen = text.split('\n').filter((z) => z.startsWith('- [Set-Finder]('));
     expect(zeilen).toHaveLength(1);
     expect(zeilen[0]).toContain(`(${absoluteUrl('set-finder/')})`);
+    // Without JavaScript the link leads to the overview of the cards (decision 2 of 18 December 2026).
+    expect(zeilen[0]).toMatch(/\(braucht JavaScript, ohne steht ein Link zur Vergleichsübersicht da\)$/);
   });
 });

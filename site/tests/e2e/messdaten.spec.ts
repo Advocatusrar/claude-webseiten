@@ -8,26 +8,38 @@
 //   Product or Review for a product with measurements alone: only a product with a test of its own (`eigenerTest` in
 //   src/content/produkte, none on 11 December 2026) may have one. Nor does any delivered text say that the ignition
 //   tests are not published yet (operator's decision of 17 December 2026; the patterns, and the branches the real data
-//   do not show: tests/e2e/zuendtest-stand.ts, tests/unit/zuendtest-stand.test.ts). Runs against the delivered site
+//   do not show: tests/e2e/zuendtest-stand.ts, tests/unit/zuendtest-stand.test.ts). Nor does any delivered text call
+//   the cards of the sets a table ("Vergleichstabelle" / "comparison table", "Tabelle mit meinen eigenen Maßen",
+//   "Produkttabelle mit eigenen Maßen" ...; operator's decision 2 of 18 December 2026), while the meta descriptions, the
+//   link of the set finder and llms.txt name the overview. Runs against the delivered site
 //   (astro preview, in the CI the Docker image), because "npm test" runs the unit tests before the build. One project:
 //   what the server delivers does not depend on viewport or colour scheme.
 // - The cards of the sets of each comparison page (one framed card per measured set, Messdaten.astro), in one page load
 //   per page in mobil-hell at the width of a phone (390 px, the default font size), then widened to 1280 px (the cards of
 //   wide screens; measured here, not again in desktop-dunkel). At both widths: the page does not scroll sideways; one
-//   card per set, in one column across the list, each with a frame on all four sides, by rank ("X von 13"), equal ranks
-//   by name; the name larger than labels and values; the three values (overall rank, usable rod length with its share
-//   and bar, sharp edges) shown in their card; the decorative bar of the usable share drawn (visible, in its value, the
+//   card per set, in one column across the list, each with a frame on all four sides, by rank ("X von 13, berechnet"),
+//   equal ranks by name; the name larger than labels and values; the three values (overall rank, usable rod length with
+//   its share and bar, sharp edges) shown in their card; the rank's "berechnet" / "calculated" smaller and lighter than
+//   the number, the comma right after the number, at 390 px "berechnet" under the number, at 1280 px after the comma on
+//   its line (operator's decision 6 of 18 December 2026); the share a second definition of the usable rod length, on a
+//   line of its own under the number, the percent and its bar side by side on that line, the percent first (decision
+//   1); the decorative bar of the usable share drawn (visible, in its definition, the
 //   overall length of the longest rod across the whole bar, the usable part in another colour on top and never longer
-//   than the overall length; its widths on the scale are checked from the source in the unit test), the share figure
-//   after the number and before its bar; the marks "Für Kinder geeignet" / "Für Linkshänder geeignet" exactly where the
-//   product files say "ja", shown, in their card; the thumbnail exactly on the sets of src/lib/set-fotos.ts, loaded,
+//   than the overall length; its widths on the scale are checked from the source in the unit test); the marks "Für
+//   Kinder geeignet" / "Für Linkshänder geeignet" exactly where the product files say "ja", shown, in their card, side
+//   by side where they fit and one under the other only where they do not, never over each other or past their list
+//   (set-marken.ts; decision 1); at 390 px with Inter and with Liberation Sans forced as the page font, each where it is
+//   installed, the two marks of every German card side by side (annotations name the result per font and page, also
+//   for the page font of the run; DejaVu Sans, the wider page font of the CI, puts them one under the other there); the
+//   thumbnail exactly on the sets of src/lib/set-fotos.ts, loaded,
 //   5 rem wide in its proportions, left of the name; "Alle Maße" below the head across the whole card. At 390 px the
 //   values below name and thumbnail and the marks below the values, and nothing of a card past its inner edge, past
 //   the viewport or cut off (seitenlage in ueberlauf.ts), with every "Alle Maße" closed as delivered and again with all
 //   open; at 1280 px the values right of the name, the marks under the name, the thumbnail left of both, and the block
 //   "Eignung" of an open "Alle Maße" in a row of its own below the three blocks of values, across the whole grid. A
 //   screen reader gets per card the thumbnail by its alt text and no bar, the name as a heading of level 4 (a link only
-//   with the name), the three values as term and definition, read as shown, the marks as a list, "Alle Maße" as a group
+//   with the name), the three values as term and definitions (the usable rod length two: the number and its share),
+//   read as shown ("1 von 13, berechnet", "11,7 cm", "50 % berechnet", "2"), the marks as a list, "Alle Maße" as a group
 //   named with the set. Every "Alle Maße" is closed as delivered, nothing of its blocks shown; Enter on the first summary
 //   opens it alone and shows its four blocks, named by their titles (headings of level 5); "Begriffe erklärt" (a heading
 //   of level 4) is closed too, the space key shows all its terms. At twice the size with every block open
@@ -42,7 +54,8 @@
 //   small screens again at the end of the same page load with DejaVu Sans forced as the page font (BREITE_SCHRIFT,
 //   breiteSchrift in tabellen.ts, checked to be drawn in the marks and their values) at 360 and 320 px: in the wider
 //   font of the CI the marks of the former table broke across two lines at 360 px (December 2026), which the page font
-//   of a local run does not show. Where DejaVu Sans is not installed that part is noted as an annotation and not run.
+//   of a local run does not show; at the same widths in that font the marks for children and left-handers as above
+//   (set-marken.ts). Where DejaVu Sans is not installed that part is noted as an annotation and not run.
 //   "aus Foto" is no mark on the cards any more (a line "Herkunft Durchmesser", tests/unit/messdaten.test.ts).
 // - The jump link under the lead ("Zu den gemessenen Sets" / "To the measured sets", without a count since
 //   17 December 2026), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
@@ -57,8 +70,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { htmlSeiten, pfad, test } from './crawl';
+import { schriftenDesTexts } from './hero-funken';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
-import { BREITE_SCHRIFT } from './schriftgroesse';
+import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
+import { markenLage, pruefeMarken } from './set-marken';
 import { allesAufklappen, breiteSchrift } from './tabellen';
 import { seitenlage } from './ueberlauf';
 import { zuendtestStand } from './zuendtest-stand';
@@ -88,6 +103,10 @@ const PRODUKTE = Object.values(DATEN);
 const GETESTET = new Set(PRODUKTE.filter((x) => x.eigenerTest).map((x) => String(x.name)));
 /** Names of the products with measurements alone. */
 const NUR_GEMESSEN = PRODUKTE.filter((x) => x.messungen && !x.eigenerTest).map((x) => String(x.name));
+
+/** What called the cards of the sets a table before 18 December 2026. */
+const TABELLE_DER_SETS =
+  /Vergleichstabelle|comparison table|Tabelle mit meinen eigenen Maßen|Produkttabelle mit eigenen Maßen|product table with my own dimensions|Maßtabelle|dimension table/gi;
 
 const LD = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
 type Knoten = Record<string, unknown>;
@@ -142,6 +161,24 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
       .filter((a) => /^text\/(?:html|markdown|plain)/.test(a.typ))
       .flatMap((a) => zuendtestStand(lesbar(a).replace(/\s+/g, ' ')).map((t) => `${pfad(a.url)}: ${t}`));
     expect(stand, 'a sentence that the ignition tests are not published yet').toEqual([]);
+
+    // The cards of the sets are an overview, not a table (operator's decision 2 of 18 December 2026): no delivered text
+    // (attributes such as the meta description and the JSON-LD included) calls them a "Vergleichstabelle" /
+    // "comparison table" or the measurements a "Tabelle mit meinen eigenen Maßen" / "Produkttabelle mit eigenen Maßen";
+    // the product table keeps its name. Controls: the new words are delivered where they belong.
+    const tabelle = texte.flatMap((a) => [...a.text!.matchAll(TABELLE_DER_SETS)].map((m) => `${pfad(a.url)}: ${m[0]}`));
+    expect(tabelle, 'the cards of the sets called a table').toEqual([]);
+    const text = (p: string) => texte.find((a) => pfad(a.url) === p)?.text ?? '';
+    expect(
+      [
+        text('/vergleichstest/').includes('Feuerstahl-Vergleich: Produktübersicht mit eigenen Maßen'),
+        text('/en/comparison/').includes('Ferro rod comparison: product overview with my own dimensions'),
+        text('/set-finder/').includes('>Vergleichsübersicht</a>'),
+        text('/en/set-finder/').includes('>comparison overview</a>'),
+        text('/llms.txt').includes('ohne steht ein Link zur Vergleichsübersicht da'),
+      ],
+      'the overview named (control)',
+    ).toEqual([true, true, true, true, true]);
   });
 });
 
@@ -175,6 +212,12 @@ const BEGRIFFE = 15;
 const MARKEN = 'ul.set-karten .mess-marke';
 /** Widths at which the marks of the small screens are checked in BREITE_SCHRIFT (the default font size). */
 const MARKEN_BREITEN = [360, 320];
+/**
+ * Fonts near the system fonts of phones in width, in which the marks for children and left-handers of the German cards
+ * have to stand side by side at 390 px; each where it is installed (Liberation Sans comes with the system packages of
+ * Playwright in the CI, whose page font is the wider DejaVu Sans).
+ */
+const HANDY_SCHRIFTEN = ['Inter', 'Liberation Sans'];
 /** The sets whose free cord length carries the mark "Annahme", from the product files (striker_verlaengerung_annahme). */
 const ANNAHME_IDS = SET_IDS.filter((id) => {
   const m = DATEN[id].messungen as Record<string, unknown>;
@@ -183,8 +226,9 @@ const ANNAHME_IDS = SET_IDS.filter((id) => {
 
 /**
  * The comparison pages with the wording of the jump link under the lead, the name of the status box, the locale of the
- * order of the names; on the cards the labels of the three values, the form of the rank and of the usable length with
- * its share, the marks for children and left-handers; the name of the summary "Alle Maße" before the set name (screen
+ * order of the names; on the cards the labels of the three values, the form of the rank ("X von 13, berechnet"), of the
+ * usable length and of its share (a definition of its own), the marks for children and left-handers; the name of the
+ * summary "Alle Maße" before the set name (screen
  * reader text included) and of the four blocks of the first card, the name of "Begriffe erklärt" and the mark of an
  * assumption.
  */
@@ -196,8 +240,9 @@ const SEITEN = [
     status: 'Stand der Tests',
     ort: 'de',
     werte: ['Gesamtplatz nach Messwerten', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
-    platz: /^(\d+) von (\d+)$/,
-    nutzbar: /^\d+(?:,\d+)? cm \d+ % berechnet$/,
+    platz: /^(\d+) von (\d+), berechnet$/,
+    nutzbar: /^\d+(?:,\d+)? cm$/,
+    anteil: /^\d+ % berechnet$/,
     marken: { kinder: 'Für Kinder geeignet', links: 'Für Linkshänder geeignet' },
     alleMasse: 'Alle Maße zu',
     bloecke: ['Stab: Silent Bushcraft XXXL', 'Striker: Sharpal 129N', 'Schnur', 'Eignung'],
@@ -212,8 +257,9 @@ const SEITEN = [
     status: 'Status of the tests',
     ort: 'en-GB',
     werte: ['Overall rank by measurements', 'Usable rod length', 'Sharp edges on the striker'],
-    platz: /^(\d+) of (\d+)$/,
-    nutzbar: /^\d+(?:\.\d+)? cm \d+ % calculated$/,
+    platz: /^(\d+) of (\d+), calculated$/,
+    nutzbar: /^\d+(?:\.\d+)? cm$/,
+    anteil: /^\d+ % calculated$/,
     marken: { kinder: 'Suitable for children', links: 'Suitable for left-handed use' },
     alleMasse: 'All dimensions for',
     bloecke: ['Rod: Silent Bushcraft XXXL', 'Striker: Sharpal 129N', 'Cord', 'Suitability'],
@@ -271,7 +317,8 @@ function kartenLage() {
       const rects = svg ? [...svg.querySelectorAll('rect')] : [];
       const [g, n] = rects.map((x) => x.getBoundingClientRect());
       const sb = svg?.getBoundingClientRect();
-      const nutzbar = li.querySelector('.set-wert-nutzbar dd');
+      const anteil = li.querySelector('.set-wert-nutzbar > dd.set-anteil');
+      const rang = li.querySelector('.set-wert');
       const details = li.querySelector<HTMLDetailsElement>('details.set-details');
       return {
         id: li.id,
@@ -300,15 +347,26 @@ function kartenLage() {
         werte: kasten(li.querySelector('.set-karte-werte')),
         reihen: [...li.querySelectorAll<HTMLElement>('.set-karte-werte > .set-wert')].map((reihe) => {
           const dt = reihe.querySelector<HTMLElement>(':scope > dt');
-          const dd = reihe.querySelector<HTMLElement>(':scope > dd');
+          const dds = [...reihe.querySelectorAll<HTMLElement>(':scope > dd')];
           return {
             label: gelesen(dt),
-            wert: gelesen(dd),
-            zeigt: zeigt(dt) && zeigt(dd),
+            // The first definition, and all of them (the usable rod length has its share as a second one).
+            wert: gelesen(dds[0] ?? null),
+            werte: dds.map(gelesen),
+            zeigt: zeigt(dt) && dds.length > 0 && dds.every(zeigt),
             dt: kasten(dt),
-            dd: kasten(dd),
+            dds: dds.map((dd) => kasten(dd)!),
           };
         }),
+        // The rank: its figure, the comma and the small "berechnet" / "calculated" with their font size and weight.
+        rang: {
+          zahl: kasten(rang?.querySelector('.set-zahl') ?? null),
+          komma: kasten(rang?.querySelector('.set-komma') ?? null),
+          berechnet: kasten(rang?.querySelector('.set-berechnet') ?? null),
+          schrift: [rang?.querySelector('.set-zahl') ?? null, rang?.querySelector('.set-berechnet') ?? null].map(
+            (el) => (el ? { groesse: schrift(el), gewicht: Number(getComputedStyle(el).fontWeight) } : null),
+          ),
+        },
         schrift: {
           name: schrift(name),
           labels: [...li.querySelectorAll('.set-karte-werte dt')].map(schrift),
@@ -326,7 +384,7 @@ function kartenLage() {
                 gesamt: g ? g.width : -1,
                 nutzbar: n ? n.width : -1,
                 linksBuendig: !!g && !!n && Math.abs(g.left - sb.left) <= 0.5 && Math.abs(n.left - sb.left) <= 0.5,
-                inWert: nutzbar?.contains(svg) ?? false,
+                inWert: anteil?.contains(svg) ?? false,
                 fuellungen: rects.map((x) => getComputedStyle(x).fill),
               }
             : null,
@@ -347,8 +405,6 @@ type Kartenlage = ReturnType<typeof kartenLage>;
 type Karte = Kartenlage['karten'][number];
 /** a on the same line as b (the boxes overlap vertically). */
 const gleicheZeile = (a: Kasten, b: Kasten) => Math.min(a.unten, b.unten) - Math.max(a.oben, b.oben) > 0;
-/** a comes before b as read: on the same line to its left, or on a line above it. */
-const davor = (a: Kasten, b: Kasten) => (gleicheZeile(a, b) && a.rechts <= b.links + 0.5) || a.unten <= b.oben + 0.5;
 /** a lies inside the content of the card (sideways) and inside the card (up and down). */
 const inKarte = (a: Kasten | null, k: Karte) =>
   !!a &&
@@ -424,7 +480,7 @@ function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
         .filter(
           (k) =>
             k.reihen.length !== 3 ||
-            k.reihen.some((r) => !r.zeigt || !inKarte(r.dt, k) || !inKarte(r.dd, k)) ||
+            k.reihen.some((r) => !r.zeigt || !inKarte(r.dt, k) || r.dds.some((d) => !inKarte(d, k))) ||
             !inKarte(k.nameKasten, k),
         )
         .map((k) => zeigen(k, k.reihen)),
@@ -468,15 +524,51 @@ function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
       `usable part without its own colour ${wann}`,
     )
     .toEqual([]);
-  // The share: after the number, before its bar (beside it or above it).
+  // The share: on a line of its own under the number, the percent and its bar on that one line, the percent first
+  // (operator's decision 1 of 18 December 2026; only on a very narrow screen with large type may the bar move under the
+  // percent, tabellen-schriftgroesse.spec.ts).
   expect
     .soft(
       karten
         .filter(
-          (k) => !k.zahl || !k.prozent || !k.balken || !davor(k.zahl, k.prozent) || !davor(k.prozent, k.balken.kasten),
+          (k) =>
+            !k.zahl ||
+            !k.prozent ||
+            !k.balken ||
+            k.prozent.oben < k.zahl.unten - 0.5 ||
+            !gleicheZeile(k.prozent, k.balken.kasten) ||
+            k.prozent.rechts > k.balken.kasten.links + 0.5,
         )
         .map((k) => zeigen(k, { zahl: k.zahl, prozent: k.prozent, balken: k.balken?.kasten })),
-      `usable length not "number, share, bar" ${wann}`,
+      `usable length not the number, under it the share and its bar on one line ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten.filter((k) => k.reihen[1]?.werte.length !== 2).map((k) => zeigen(k, k.reihen[1]?.werte)),
+      `usable length without its share as a second definition ${wann}`,
+    )
+    .toEqual([]);
+
+  // The rank: "X von 13," and the small, lighter "berechnet" (operator's decision 6 of 18 December 2026), the comma
+  // right after the number; on a small screen "berechnet" on a line of its own under the number, on a wide one after
+  // the comma on the same line.
+  expect
+    .soft(
+      karten
+        .filter(({ rang: { zahl, komma, berechnet, schrift } }) => {
+          if (!zahl || !komma || !berechnet || !schrift[0] || !schrift[1]) return true;
+          const kommaDanach = gleicheZeile(zahl, komma) && Math.abs(komma.links - zahl.rechts) <= 0.5;
+          const kleiner = schrift[1].groesse < schrift[0].groesse && schrift[1].gewicht < schrift[0].gewicht;
+          const ort = lage.schmal
+            ? berechnet.oben >= zahl.unten - 0.5
+            : gleicheZeile(zahl, berechnet) && berechnet.links >= komma.rechts;
+          return !kommaDanach || !kleiner || !ort;
+        })
+        .map((k) => zeigen(k, k.rang)),
+      lage.schmal
+        ? `rank not "X von 13," with the small "berechnet" under it ${wann}`
+        : `rank not "X von 13, berechnet" on one line, "berechnet" small ${wann}`,
     )
     .toEqual([]);
 
@@ -812,6 +904,16 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
         'names of the sets',
       ).toEqual(schmal.karten.map((x) => nameIn(x.id, seite.sprache)));
       pruefeKarten(schmal, seite, `at ${HANDY.width} px`);
+      // The marks side by side where they fit, one under the other only where they do not (set-marken.ts); whether
+      // they stand side by side in the font of this run goes into the annotations (in the fonts of phones: below).
+      const markenSchmal = pruefeMarken(await page.evaluate(markenLage), `at ${HANDY.width} px in the page font`);
+      test.info().annotations.push({
+        type: `marks side by side at ${HANDY.width} px in the page font`,
+        description: `/${seite.pfad}: ${markenSchmal
+          .filter((m) => markenSoll(m.id, seite).length > 1)
+          .map((m) => `${m.id} ${m.nebeneinander ? 'yes' : 'no'}`)
+          .join(', ')}`,
+      });
       // The narrow head: the thumbnail and the name side by side, the values below them, the marks below the values.
       expect(
         schmal.karten
@@ -865,7 +967,7 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
           ueberschriften: [`heading "${x.name}" [level=4]`],
           links: [],
           begriffe: seite.werte,
-          definitionen: x.reihen.map((r) => r.wert),
+          definitionen: x.reihen.flatMap((r) => r.werte),
           marken: markenSoll(x.id, seite),
           gruppen: [`${seite.alleMasse} ${x.name}`],
           sonst: [],
@@ -876,9 +978,11 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
           .flatMap((b) => [
             seite.platz.test(b.definitionen[0] ?? '') ? [] : [`rank: ${b.definitionen[0]}`],
             seite.nutzbar.test(b.definitionen[1] ?? '') ? [] : [`usable: ${b.definitionen[1]}`],
+            seite.anteil.test(b.definitionen[2] ?? '') ? [] : [`share: ${b.definitionen[2]}`],
+            b.definitionen.length === 4 ? [] : [`definitions: ${b.definitionen.join(' | ')}`],
           ])
           .flat(),
-        'rank and usable length with share and mark, as read',
+        'rank with its mark, usable length, its share with its mark and the sharp edges, as read',
       ).toEqual([]);
 
       // "Alle Maße": closed as delivered, nothing of the blocks shown. Enter on the first summary opens it (keyboard):
@@ -973,6 +1077,7 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
       const breit = await page.evaluate(kartenLage);
       expect([breit.fenster, breit.schmal], 'width and media query (control)').toEqual([BREIT.width, false]);
       pruefeKarten(breit, seite, `at ${BREIT.width} px`);
+      pruefeMarken(await page.evaluate(markenLage), `at ${BREIT.width} px`);
       // The wide head: the values right of the name, the marks under the name, the thumbnail left of both.
       expect(
         breit.karten
@@ -1008,6 +1113,44 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
       ).toEqual({ bloecke: seite.bloecke.length, nebeneinander: true, darunter: true, links: true, rechts: true });
       pruefeAnnahmen(await page.evaluate(annahmeLage), seite, true, `at ${BREIT.width} px`);
 
+      // The marks for children and left-handers side by side at 390 px (operator's decision 1 of 18 December 2026) in the
+      // fonts of phones, each forced as the page font where it is installed (checked on the font drawn in the marks):
+      // on the German page every card with both marks has them side by side, on every page they follow set-marken.ts.
+      // At least one font has to be measured, so the check cannot pass by finding none. The page font of the CI is
+      // DejaVu Sans, wider than the fonts of phones (it puts the German marks one under the other at 390 px); it is
+      // checked below at the widths of MARKEN_BREITEN.
+      await test.step(`the marks side by side at ${HANDY.width} px in ${HANDY_SCHRIFTEN.join(' and ')}`, async () => {
+        await page.setViewportSize(HANDY);
+        const gemessen: string[] = [];
+        const fehlt: string[] = [];
+        for (const schrift of HANDY_SCHRIFTEN) {
+          const stil = await seitenschrift(page, schrift);
+          const benutzt = await schriftenDesTexts(page, ['ul.set-karten .set-marken > li']);
+          if (benutzt.length === 0 || !benutzt.every((f) => f.startsWith(`${schrift} `))) {
+            fehlt.push(`${schrift} (drawn with ${benutzt.join(', ')})`);
+          } else {
+            const wann = `at ${HANDY.width} px in ${schrift}`;
+            const marken = pruefeMarken(await page.evaluate(markenLage), wann);
+            const beide = marken.filter((m) => markenSoll(m.id, seite).length > 1);
+            expect(beide.length, `cards with both marks (control) ${wann}`).toBeGreaterThan(0);
+            if (seite.sprache === 'de')
+              expect
+                .soft(
+                  beide.filter((m) => !m.nebeneinander).map((m) => m.id),
+                  `cards whose two marks are not side by side ${wann}`,
+                )
+                .toEqual([]);
+            gemessen.push(`${schrift}: ${beide.map((m) => `${m.id} ${m.nebeneinander ? 'yes' : 'no'}`).join(', ')}`);
+          }
+          await stil.evaluate((el) => (el as HTMLStyleElement).remove());
+        }
+        test.info().annotations.push({
+          type: `marks side by side at ${HANDY.width} px per font`,
+          description: `/${seite.pfad}: ${[...gemessen, ...fehlt.map((f) => `not installed: ${f}`)].join('; ')}`,
+        });
+        expect(gemessen.length, `fonts measured; not installed: ${fehlt.join('; ')}`).toBeGreaterThan(0);
+      });
+
       // The marks of the small screens in a wider font: in the font of the CI the marks of the former table broke
       // across two lines at 360 px, where the page font of a local run has room. BREITE_SCHRIFT forced as the page
       // font and checked to be drawn in the marks and their value cells (breiteSchrift), then the small screen at each
@@ -1032,6 +1175,7 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
             true,
           ]);
           pruefeAnnahmen(await page.evaluate(annahmeLage), seite, false, `at ${breite} px in ${BREITE_SCHRIFT}`);
+          pruefeMarken(await page.evaluate(markenLage), `at ${breite} px in ${BREITE_SCHRIFT}`);
         }
       });
     });

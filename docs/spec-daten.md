@@ -6,9 +6,13 @@ Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber de
 Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
 Set, nach dem Gesamtplatz nach Messwerten sortiert). Auf der Karte stehen sichtbar der Gesamtplatz nach Messwerten, die nutzbare
 Stablänge mit Anteil und Balken, die scharfen Kanten des Strikers und, nur bei „ja“, die Marken „Für Kinder geeignet“ und „Für
-Linkshänder geeignet“; ein Vorschaubild links neben dem Namen, wo ein Foto vorliegt (`src/lib/set-fotos.ts`). Alles andere
+Linkshänder geeignet“ (nebeneinander); ein Vorschaubild links neben dem Namen, wo ein Foto vorliegt (`src/lib/set-fotos.ts`). Alles andere
 steht je Karte unter „Alle Maße“ (Stab gesamt, Durchmesser, Griff Striker und freie Schnur gehören dazu). Im Block „Eignung“ steht
 bei „ja“ nur noch die Regel dahinter. Kein Wert fällt weg.
+Änderung 1.3, Entscheidung des Betreibers am 18.12.2026: Der Gesamtplatz auf der Karte heißt „2 von 13, berechnet“; Anteil („58 % berechnet“)
+und Balken stehen auf einer Zeile nebeneinander. Die Liste heißt „Übersicht“, nicht „Tabelle“ (Meta-Beschreibung, Set-Finder-Link
+„Vergleichsübersicht“). Der Rechensatz zum Gesamtplatz nennt die fünf Werte (nutzbare Stablänge, Stab gesamt, freie Schnur,
+Durchmesser, Griff des Strikers). Die Regel im Block „Eignung“ bleibt.
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
 eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
