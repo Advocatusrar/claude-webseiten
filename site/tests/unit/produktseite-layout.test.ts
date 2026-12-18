@@ -39,6 +39,7 @@ import { absoluteUrl, url } from '../../src/lib/url';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { produkttexteAusQuellen } from '../e2e/produktquellen';
 import { entitaeten } from '../e2e/ich-form';
+import { PLATZ_SATZ } from './platz-hinweis';
 import { produkteAusDateien, produkttexteAusDateien, type Produkttextsammlung } from './produktquellen';
 
 type Sprache = 'de' | 'en';
@@ -345,6 +346,8 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     expect(rang.text.includes('*'), 'an asterisk').toBe(false);
     expect(rang.absaetze.length, 'paragraphs').toBe(1);
     expect(rang.absaetze[0]).toContain(s.methode);
+    // Word for word the sentence the comparison pages say after the order of the cards (one source, PLATZ_HINWEIS).
+    expect(rang.absaetze[0], 'the method, as on the comparison page').toBe(PLATZ_SATZ[sprache]);
   });
 
   it('with other measurements the mean row follows mittlerePlatz()', async () => {

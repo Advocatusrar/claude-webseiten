@@ -1,6 +1,7 @@
-// The operator's own measurements of dimensions (docs/spec-daten.md, version 1.0): 12 rods, 11 strikers and 13 sets in
-// src/content/produkte (block `messungen`, not `eigenerTest`), shown in one table of the 13 sets on /vergleichstest/ and
-// /en/comparison/, the values of each set's rod, striker and cord under "Alle Maße" / "All dimensions".
+// The operator's own measurements of dimensions (docs/spec-daten.md, version 1.2): 12 rods, 11 strikers and 13 sets in
+// src/content/produkte (block `messungen`, not `eigenerTest`), shown on /vergleichstest/ and /en/comparison/ as a list of
+// 13 cards, one per set (operator's decision of 18 December 2026), the values of each set's rod, striker and cord under
+// "Alle Maße" / "All dimensions" of its card.
 //
 // - The product files: they pass the schema of src/content.config.ts, there are 12, 11 and 13 of them, none has
 //   `eigenerTest`; no key that looks like personal data, no retailer value; no spreadsheet is tracked in the repository;
@@ -13,34 +14,47 @@
 //   note needs its translation and the other way round. The number helpers: decimal comma or point, real minus sign,
 //   ranges "6 bis 7" / "6 to 7", "keine Angabe" / "no data" for an empty value, zero is a value. anteilNutzbar(): the
 //   usable share of a rod (usable rod length / overall length) in whole percent, an exact half up.
-// - Both comparison pages, rendered from the real product files (Astro container): the table with 13 rows (one per
-//   set, each followed by a closed details row "Alle Maße" with the blocks rod, striker and cord that show all 12 rods
-//   and 11 strikers, and a fourth block "Eignung" / "Suitability" with the operator's two ratings of the set:
-//   "Kinderfreundlich" / "Child-friendly" and "Linkshänder" / "Left-handers", a "ja" with the rule it rests on, written
-//   out here for ja, eingeschraenkt, nein and ungeprueft and checked with changed ratings too; operator's decision of
-//   13 December 2026), caption, scope on every header cell, a focusable scroll region named by its caption, a data-label on
-//   every cell (the stacked layout of small screens shows it); the calculated columns and values marked "berechnet" /
-//   "calculated" (buffer and minimum cord also "nicht in der Praxis geprüft" / "not yet checked in practice"), no other; a
-//   fixed checklist of values from the spec and the product files, edge cases included (negative values with U+2212,
-//   the range of the Newaner, the Silent Bushcraft set without cord and the rod without hole, zero); the usable share of
-//   every set's rod with a decorative bar (aria-hidden) whose widths follow one scale, the longest rod filling it, and none
-//   for a rod without both lengths; no volume anywhere on the pages (operator's decision of 11 December 2026: its basis
-//   is mixed, it stays in the product files only); the boxes inside the section of the table are no landmarks of
-//   their own (div, not aside); the sentences on the dates of the data under the table, with changed data too (one rod,
-//   a missing date, nothing to say; no sentence on rod diameters from a photo since 17 December 2026, the marks at the
-//   values say it); the status box names the counts of the measurements in one sentence, without a link and without a
-//   word on ignition tests, also beside a product with a test of its own (operator's decision of 17 December 2026); the
-//   introduction of the table is one paragraph without ignition tests or a rating of quality, and no line on what I
-//   measure with (the test method is linked once, in "So teste ich"); the hint box on buffer and minimum cord shows its
-//   four sentences, and "Begriffe erklärt" does not repeat two of them; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere;
-//   no schema.org Product or Review for them, also beside a product with a test of its own; no internal provenance and
-//   no retailer value on the pages or in llms.txt; one manufacturer value only, the material of the Sharpal 129N edges,
-//   as a sentence of its own with a link to its source in the note of its row (a material without English text or
-//   without source stops the build), no material for the Exotac, no "Referenz-Striker" / "reference striker".
+// - Both comparison pages, rendered from the real product files (Astro container): under the h3 "Sets (13)" one
+//   sentence on the order of the cards followed word for word by the sentence on the calculation of the rank that the
+//   product page shows too (PLATZ_HINWEIS, tests/unit/platz-hinweis.ts), then one list (ul.set-karten) of 13 cards
+//   (li.set-karte, the id of the card the id of the set, nothing else in the list), sorted by the overall rank by
+//   measurements (worked out here from the product files, not with the helpers of the page: five values, larger is
+//   better, a missing value the last place, the mean of the places), the better rank first, sets of the same rank by
+//   their name in the language of the page (the real data have one such tie, place 5; with added sets the name decides
+//   against the id and per language). Each card: the name of the set as h4 (id "<set>-name"; a link to its product page
+//   where the page has one), a thumbnail before it only where src/lib/set-fotos.ts has a photo of the set (today the
+//   Beast 8, with its alt text per language, 80 px), a definition list of three values with visible labels:
+//   "Gesamtplatz nach Messwerten" "X von 13" / "Overall rank by measurements" "X of 13", the usable rod length with its
+//   unit, its usable share marked "berechnet" / "calculated" and a decorative bar (aria-hidden) whose widths follow one
+//   scale, the longest rod filling it, none for a rod without both lengths, and the sharp edges of the striker; the
+//   marks "Für Kinder geeignet" / "Suitable for children" and "Für Linkshänder geeignet" / "Suitable for left-handed
+//   use" only for a rating "ja" (no list at all without one); then the closed details "Alle Maße" with the blocks rod,
+//   striker and cord (h5) that show all 12 rods and 11 strikers, and a fourth block "Eignung" / "Suitability" with the
+//   operator's two ratings of the set: "Kinderfreundlich" / "Child-friendly" and "Linkshänder" / "Left-handers" with
+//   the level, a "ja" only as the rule behind the mark ("Für Kinder geeignet, weil" ...), written out here for ja,
+//   eingeschraenkt, nein and ungeprueft and checked with changed ratings too; the calculated values marked "berechnet" /
+//   "calculated" (buffer and minimum cord also "nicht in der Praxis geprüft" / "not yet checked in practice"), no other;
+//   a fixed checklist of values from the spec and the product files, edge cases included (negative values with U+2212,
+//   the range of the Newaner, the Silent Bushcraft set without cord and the rod without hole, zero); no volume anywhere
+//   on the pages (operator's decision of 11 December 2026: its basis is mixed, it stays in the product files only); the
+//   boxes inside the section of the cards are no landmarks of their own (div, not aside); the sentences on the dates of
+//   the data under the cards, with changed data too (one rod, a missing date, nothing to say; no sentence on rod
+//   diameters from a photo since 17 December 2026: the line "Herkunft Durchmesser" of the block "Stab" says it); the
+//   status box names the counts of the measurements in one sentence, without a link and without a word on ignition
+//   tests, also beside a product with a test of its own (operator's decision of 17 December 2026); the introduction is
+//   one paragraph on the cards (no "Tabelle", "Zeile", "Spalte" / "table", "row", "column" since the cards), without
+//   ignition tests or a rating of quality, and no line on what I measure with (the test method is linked once, in "So
+//   teste ich"); the hint box on buffer and minimum cord shows its four sentences, and "Begriffe erklärt" does not
+//   repeat two of them; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere; no schema.org
+//   Product or Review for them, also beside a product with a test of its own; no internal provenance and no retailer
+//   value on the pages or in llms.txt; one manufacturer value only, the material of the Sharpal 129N edges, as a
+//   sentence of its own with a link to its source in the note line of its striker block (a material without English
+//   text or without source stops the build), no material for the Exotac, no "Referenz-Striker" / "reference striker".
 //
 // The checklist is written from docs/spec-daten.md and the product files as committed on 11 December 2026; a new import
-// with other values has to update it. The delivered site (all pages, Markdown versions, llms.txt) and the stacked
-// layout in the browser: tests/e2e/messdaten.spec.ts. The import script: messdaten-import.test.ts.
+// with other values has to update it, and so the fixed order of the cards (ORDNUNG, 18 December 2026). The delivered site
+// (all pages, Markdown versions, llms.txt) and the cards in the browser: tests/e2e/messdaten.spec.ts. The import script:
+// messdaten-import.test.ts.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +63,8 @@ import type { CollectionEntry } from 'astro:content';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { collections } from '../../src/content.config';
 import { zahlSprache } from '../../src/lib/format';
-import { anteilNutzbar, bereich, datenstaende, messdaten, zahlOder } from '../../src/lib/messdaten';
+import { anteilNutzbar, bereich, datenstaende, messdaten, PLATZ_HINWEIS, zahlOder } from '../../src/lib/messdaten';
+import { SET_FOTOS } from '../../src/lib/set-fotos';
 import type { Sprache } from '../../src/lib/sprache';
 import { absoluteUrl, url } from '../../src/lib/url';
 import Messdaten from '../../src/components/Messdaten.astro';
@@ -58,6 +73,7 @@ import Comparison from '../../src/pages/en/comparison.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
+import { PLATZ_SATZ } from './platz-hinweis';
 
 type Produkt = CollectionEntry<'produkte'>;
 interface Schema {
@@ -427,24 +443,27 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
   },
 };
 
-/** Per language: page, path, id of the table (h3 and caption), heading, status box and the words it must avoid. */
+/** Per language: page, path, id of the list (h3), heading, sentence on the order, status box and the words it must avoid. */
 const FALL = {
   de: {
     seite: Vergleichstest,
     pfad: 'vergleichstest/',
     tabelle: 'sets',
     ueberschrift: 'Sets (13)',
-    // The caption is the name of the table, without the prefix "Tabelle:" of the Markdown convention.
-    caption: 'Maße der Sets mit Stab, Striker und Schnur',
+    // The sentence on the order of the cards, before the sentence on the calculation (PLATZ_SATZ).
+    sortiert: 'Sortiert nach dem Gesamtplatz nach Messwerten.',
     alleMasse: 'Alle Maße',
     hinweisPuffer: 'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
     produkteH2: 'Produkte im Vergleich',
     box: 'Stand der Tests',
     // The one sentence of the status box after its label (since 17 December 2026).
     status: 'Bisher habe ich die Maße von 12 Stäben, 11 Strikern und 13 Sets gemessen.',
-    // The introduction of the table (approved outline of 17 December 2026, item 5).
+    // The introduction of the cards (approved outline of 17 December 2026, revised after its review: what the cards
+    // show and that the rest is under "Alle Maße"; no table, row or column any more).
     einleitung:
-      'Die Tabelle zeigt meine eigenen Messungen: Maße, Griffe und Schnurlängen von Stäben, Strikern und Sets. Jedes Set steht in einer Zeile. Unter „Alle Maße“ stehen alle Werte seines Stabs, seines Strikers und seiner Schnur. Die Eignung für Kinder und Linkshänder, ebenfalls unter „Alle Maße“, stufe ich nach festen Regeln aus meinen Messwerten ein. Spalten und Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
+      'Die Karten zeigen meine eigenen Messungen von Stäben, Strikern und Sets: Maße, Griffe und Schnurlängen. Auf jeder Karte stehen die wichtigsten Werte, alles Weitere steht unter „Alle Maße“. Die Eignung für Kinder und Linkshänder stufe ich nach festen Regeln aus meinen Messwerten ein. Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
+    // Words of the table the introduction must not use any more.
+    tabellenwort: /Tabelle|Zeile|Spalte/,
     // Words on ignition tests and on a rating of quality, which neither the status box nor the introduction has.
     zuendtest: /Zündtest|Qualität/i,
     getestet: /getestet|Testergebnis/i,
@@ -461,16 +480,18 @@ const FALL = {
     pfad: 'en/comparison/',
     tabelle: 'sets',
     ueberschrift: 'Sets (13)',
-    caption: 'Dimensions of the sets with rod, striker and cord',
+    sortiert: 'Sorted by the overall rank by measurements.',
     alleMasse: 'All dimensions',
     hinweisPuffer: 'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
     produkteH2: 'Products compared',
     box: 'Status of the tests',
     status: 'So far I have measured the dimensions of 12 rods, 11 strikers and 13 sets.',
-    // The English wording may still change in the review of the translation: five sentences like the German, the first
-    // on my own measurements, one on the suitability for children and left-handers.
+    // The English wording may still change in the review of the translation: four sentences like the German, the first
+    // on the cards and my own measurements, the second on "All dimensions", one on the suitability for children and
+    // left-handers.
     einleitung:
-      /^The table shows my own measurements: [^.]+\. [^.]+\. [^.]+\. [^.]*\bchildren and left-handers\b[^.]*\. [^.]+\.$/,
+      /^The cards show my own measurements[^.]*\. [^.]*‘All dimensions’[^.]*\. [^.]*\bchildren and left-handers\b[^.]*\. [^.]+\.$/,
+    tabellenwort: /\btables?\b|\brows?\b|\bcolumns?\b/i,
     zuendtest: /ignition|quality/i,
     getestet: /\btested\b|\btest results?\b/i,
     zahl: /^(?:−?\d+(?:\.\d+)?(?: to −?\d+(?:\.\d+)?)?|no data)$/,
@@ -484,93 +505,94 @@ const FALL = {
 } as const;
 const SPRACHEN: Sprache[] = ['de', 'en'];
 
-/** The columns of the main table (headings with the mark of a calculated value, data-labels of the cells), per language. */
-const HAUPT = {
+/**
+ * The card of a set, per language: the visible labels of its three values (in this order), the rank "X von N", the
+ * marks for children and left-handers (only for a rating "ja"), the mark of the calculated share.
+ */
+const KARTE = {
   de: {
-    kopf: [
-      'Set',
-      'Stab gesamt (cm)',
-      'Nutzbare Stablänge (cm) Anteil nutzbar (%), berechnet',
-      'Durchmesser Stab (mm)',
-      'Nutzbarer Griff Striker (cm)',
-      'Freie Schnurlänge (cm) berechnet',
-    ],
-    // The short names of the stacked view of small screens (the unit follows the value there).
-    labels: [
-      'Stab gesamt',
-      'Nutzbar (Anteil berechnet)',
-      'Durchmesser Stab',
-      'Griff Striker',
-      'Freie Schnur (berechnet)',
-    ],
+    labels: ['Gesamtplatz nach Messwerten', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
+    platz: (platz: number, von: number) => `${platz} von ${von}`,
+    marken: { kinder: 'Für Kinder geeignet', links: 'Für Linkshänder geeignet' },
   },
   en: {
-    kopf: [
-      'Set',
-      'Overall rod length (cm)',
-      'Usable rod length (cm) Usable share (%), calculated',
-      'Rod diameter (mm)',
-      'Striker usable handle (cm)',
-      'Free cord length (cm) calculated',
-    ],
-    labels: [
-      'Overall rod length',
-      'Usable (share calculated)',
-      'Rod diameter',
-      'Striker handle',
-      'Free cord (calculated)',
-    ],
+    labels: ['Overall rank by measurements', 'Usable rod length', 'Sharp edges on the striker'],
+    platz: (platz: number, von: number) => `${platz} of ${von}`,
+    marken: { kinder: 'Suitable for children', links: 'Suitable for left-handed use' },
   },
 } as const;
+/**
+ * The thumbnails of the cards: the sets with a photo (src/lib/set-fotos.ts) and its alt text per language, written out
+ * (the same as `bild_alt` of the product texts of the Beast 8, which show the same photo).
+ */
+const FOTOS: Record<string, Record<Sprache, string>> = {
+  'set-forest-fundamentals-beast-8-zoll': {
+    de: 'Forest Fundamentals Beast 8 mit Original-Striker und schwarzem Paracord auf einer Baumscheibe im Wald',
+    en: 'Forest Fundamentals Beast 8 with its original striker and black paracord on a log slice in the woods',
+  },
+};
+/**
+ * The order of the cards for the real data, best rank first, and the rank of each (18 December 2026, worked out from
+ * the product files by plaetzeSoll() below and checked against it): Ember Rock XXL and Lebe die Wildnis XXL share
+ * place 5 and come by name.
+ */
+const ORDNUNG: [string, number][] = [
+  ['set-silent-bushcraft-xxxl-sharpal-129n', 1],
+  ['set-forest-fundamentals-beast-8-zoll', 2],
+  ['set-outdoor-ninja-the-legend-xxxl', 3],
+  ['set-oedland-xxl-20-cm', 4],
+  ['set-ember-rock-xxl', 5],
+  ['set-lebe-die-wildnis-xxl', 5],
+  ['set-ours-furtif-xl-wildo-striker', 7],
+  ['set-bushmen-hardy-xl-optimiert', 8],
+  ['set-newaner-xxl', 9],
+  ['set-bushmen-hardy-xl-ab-werk', 10],
+  ['set-exotac-polystriker-xl', 11],
+  ['set-wildo-fire-flash-pro-large', 12],
+  ['set-light-my-fire-army', 13],
+];
 /** Titles of the blocks under "Alle Maße". */
 const BLOCKTITEL = {
   de: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur', eignung: 'Eignung' },
   en: { stab: 'Rod', striker: 'Striker', schnur: 'Cord', eignung: 'Suitability' },
 } as const;
-/** The lines of the block "Eignung" / "Suitability": the two ratings of a set, each value per rating, written out. */
+/**
+ * The lines of the block "Eignung" / "Suitability": the two ratings of a set, each value per rating, written out. A "ja"
+ * is the mark on the card; in the block it stands as the rule behind it, with a label of its own ([label, value]).
+ */
 const EIGNUNG = {
   de: {
     kinder: 'Kinderfreundlich',
     links: 'Linkshänder',
-    werte: {
-      kinder: {
-        ja: 'ja (ab 5 Jahren, Stab mindestens 20 cm)',
-        eingeschraenkt: 'eingeschränkt',
-        nein: 'nein',
-        ungeprueft: 'noch nicht geprüft',
-      },
-      links: {
-        ja: 'ja (Striker mit mindestens zwei scharfen Kanten)',
-        eingeschraenkt: 'eingeschränkt',
-        nein: 'nein',
-        ungeprueft: 'noch nicht geprüft',
-      },
+    regel: {
+      kinder: ['Für Kinder geeignet, weil', 'Gesamtlänge des Stabs mindestens 20 cm, ab 5 Jahren'],
+      links: ['Für Linkshänder geeignet, weil', 'Striker mit mindestens zwei scharfen Kanten'],
     },
+    werte: { eingeschraenkt: 'eingeschränkt', nein: 'nein', ungeprueft: 'noch nicht geprüft' },
   },
   en: {
     kinder: 'Child-friendly',
     links: 'Left-handers',
-    werte: {
-      kinder: {
-        ja: 'yes (from age 5, rod at least 20 cm overall)',
-        eingeschraenkt: 'limited',
-        nein: 'no',
-        ungeprueft: 'not checked yet',
-      },
-      links: {
-        ja: 'yes (striker with at least two sharp edges)',
-        eingeschraenkt: 'limited',
-        nein: 'no',
-        ungeprueft: 'not checked yet',
-      },
+    regel: {
+      kinder: ['Suitable for children because', 'overall length of the rod at least 20 cm, from age 5'],
+      links: ['Suitable for left-handed use because', 'striker with at least two sharp edges'],
     },
+    werte: { eingeschraenkt: 'limited', nein: 'no', ungeprueft: 'not checked yet' },
   },
 } as const;
-type Stufe = keyof (typeof EIGNUNG)['de']['werte']['kinder'];
+type Stufe = 'ja' | keyof (typeof EIGNUNG)['de']['werte'];
+/** One line of the block "Eignung" of a rating as it must read: the rule for a "ja", else the label and the level. */
+const eignungZeile = (sprache: Sprache, art: 'kinder' | 'links', stufe: Stufe): string[] =>
+  stufe === 'ja' ? [...EIGNUNG[sprache].regel[art]] : [EIGNUNG[sprache][art], EIGNUNG[sprache].werte[stufe]];
 /** The block "Eignung" of a set as it must read: [label, value] of both ratings (a missing rating is "ungeprueft"). */
 const eignungSoll = (sprache: Sprache, data: { kinderfreundlich?: string; linkshaender?: string }) => [
-  [EIGNUNG[sprache].kinder, EIGNUNG[sprache].werte.kinder[(data.kinderfreundlich ?? 'ungeprueft') as Stufe]],
-  [EIGNUNG[sprache].links, EIGNUNG[sprache].werte.links[(data.linkshaender ?? 'ungeprueft') as Stufe]],
+  eignungZeile(sprache, 'kinder', (data.kinderfreundlich ?? 'ungeprueft') as Stufe),
+  eignungZeile(sprache, 'links', (data.linkshaender ?? 'ungeprueft') as Stufe),
+];
+/** The marks on the card of a set as they must read: one per rating "ja", children first; none without a "ja". */
+const markenSoll = (sprache: Sprache, data: { kinderfreundlich?: string; linkshaender?: string }) => [
+  ...(data.kinderfreundlich === 'ja' ? [KARTE[sprache].marken.kinder] : []),
+  ...(data.linkshaender === 'ja' ? [KARTE[sprache].marken.links] : []),
 ];
 /** Whether a rod, a striker or a set has a note of its own to show (the manufacturer sentence of a striker counts). */
 const hatHinweis = (id: string) => {
@@ -685,33 +707,30 @@ const zeilen = (html: string) =>
     })),
   }));
 
-/** The table with the id of its caption: its region (the scroll frame), caption, header row and body rows. */
-function tabelle(html: string, id: string) {
-  const region = element(html, new RegExp(`<div\\b[^>]*aria-labelledby="${id}-caption"[^>]*>`));
-  const tab = element(region, /<table\b[^>]*>/);
-  const caption = element(tab, /<caption\b[^>]*>/);
-  return {
-    region,
-    regionAttr: attribute(region),
-    caption: { attr: attribute(caption), text: text(caption) },
-    kopf: zeilen(element(tab, /<thead\b[^>]*>/))[0].zellen,
-    rumpf: zeilen(element(tab, /<tbody\b[^>]*>/)),
-  };
-}
-
 /** One line of a block under "Alle Maße": the label (with the mark of a calculated value) and the value. */
 type Reihe = { label: string; text: string; html: string };
-/** A block under "Alle Maße": its kind (class mess-block-…), the group (attributes), its title and its lines. */
-type Block = { art: string; attr: Record<string, string>; titelId: string; titel: string; reihen: Reihe[] };
-/** The blocks (rod, striker, cord, suitability) of a details row: every div with the class mess-block. */
+/**
+ * A block under "Alle Maße": its kind (class mess-block-…), the group (attributes), the level, id and text of its
+ * title, and its lines.
+ */
+type Block = {
+  art: string;
+  attr: Record<string, string>;
+  stufe: number;
+  titelId: string;
+  titel: string;
+  reihen: Reihe[];
+};
+/** The blocks (rod, striker, cord, suitability) of a details element: every div with the class mess-block. */
 function bloecke(html: string): Block[] {
   const start = /<div\b[^>]*class="mess-block(?:\s[^"]*)?"[^>]*>/g;
   return [...html.matchAll(start)].map((m) => {
     const block = element(html.slice(m.index), /<div\b[^>]*class="mess-block(?:\s[^"]*)?"[^>]*>/);
-    const titel = element(block, /<h4\b[^>]*class="mess-titel"[^>]*>/);
+    const titel = element(block, /<h[1-6]\b[^>]*class="mess-titel"[^>]*>/);
     return {
       art: /\bmess-block-([a-z]+)\b/.exec(attribute(block).class ?? '')?.[1] ?? '',
       attr: attribute(block),
+      stufe: Number(/^<h([1-6])/.exec(titel)![1]),
       titelId: attribute(titel).id,
       titel: text(titel),
       reihen: [...block.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g)].map(([, dt, dd]) => ({
@@ -723,33 +742,107 @@ function bloecke(html: string): Block[] {
   });
 }
 
+/** One value of the card of a set: the class of its row, its visible label (dt) and its value (dd) as text and HTML. */
+type Kartenwert = { klasse: string; label: string; text: string; html: string };
 /**
- * The table of the sets: per set the row (set name as row header, five cells) and the details row under it ("Alle Maße"
- * with its summary and its blocks): `bloecke` the three blocks of measurements (rod, striker, cord), `eignung` the block
- * of the ratings, `alle` every block in the order of the page. Rows come in pairs; the check of that is part of the
- * first test.
+ * The card of a set (li.set-karte): its attributes and id, the ids of the empty anchors at its start, its head
+ * (div.set-karte-kopf) with the name (h4), the images, the values (dl.set-karte-werte) and the marks (ul.set-marken,
+ * null if there is none), its details element "Alle Maße" with summary and blocks (`bloecke` the three blocks of
+ * measurements, `eignung` the block of the ratings, `alle` every block in the order of the page), and what else is in
+ * it (`rest`, the card without anchors, head and details: should be nothing).
  */
-function satzzeilen(html: string) {
-  const tab = tabelle(html, 'sets');
-  const paare: {
-    zeile: (typeof tab.rumpf)[number];
-    details: (typeof tab.rumpf)[number];
-    alle: Block[];
-    bloecke: Block[];
-    eignung: Block | undefined;
-  }[] = [];
-  for (let i = 0; i + 1 < tab.rumpf.length; i += 2) {
-    const alle = bloecke(tab.rumpf[i + 1].zellen[0]?.html ?? '');
-    paare.push({
-      zeile: tab.rumpf[i],
-      details: tab.rumpf[i + 1],
+type Karte = {
+  attr: Record<string, string>;
+  id: string;
+  html: string;
+  anker: string[];
+  kopf: string;
+  kopfAttr: Record<string, string>;
+  name: { attr: Record<string, string>; html: string; text: string; stufe: number };
+  bilder: Record<string, string>[];
+  werte: Kartenwert[];
+  werteHtml: string;
+  marken: string[] | null;
+  details: string;
+  alle: Block[];
+  bloecke: Block[];
+  eignung: Block | undefined;
+  rest: string;
+};
+/** The children of an element given as its HTML: each child element as a whole (nesting counted), and text between. */
+function kinder(html: string): { elemente: string[]; text: string } {
+  const innen = html.slice(html.indexOf('>') + 1, html.lastIndexOf('</'));
+  const elemente: string[] = [];
+  let text = '';
+  let rest = innen;
+  while (rest.trim() !== '') {
+    const offen = rest.indexOf('<');
+    if (offen === -1) {
+      text += rest;
+      break;
+    }
+    text += rest.slice(0, offen);
+    rest = rest.slice(offen);
+    const kind = element(rest, /^<[a-z][a-z0-9]*\b[^>]*>/i);
+    elemente.push(kind);
+    rest = rest.slice(kind.length);
+  }
+  return { elemente, text: text.trim() };
+}
+/**
+ * The list of the cards of the sets: its attributes, every child of the list (each must be a card), the text between
+ * them and the cards in the order of the page.
+ */
+function kartenliste(html: string) {
+  const liste = element(html, /<ul\b[^>]*class="set-karten"[^>]*>/);
+  const { elemente, text: zwischen } = kinder(liste);
+  const karten = elemente.map((li): Karte => {
+    const kopf = element(li, /<div\b[^>]*class="set-karte-kopf(?:\s[^"]*)?"[^>]*>/);
+    const name = element(kopf, /<h[1-6]\b[^>]*>/);
+    const dl = element(kopf, /<dl\b[^>]*class="set-karte-werte"[^>]*>/);
+    const ul = /<ul\b[^>]*class="set-marken"/.test(kopf) ? element(kopf, /<ul\b[^>]*class="set-marken"[^>]*>/) : null;
+    const details = /<details\b/.test(li) ? element(li, /<details\b[^>]*>/) : '';
+    const alle = bloecke(details);
+    const ankerHtml = /^<li\b[^>]*>((?:<span id="[^"]*"><\/span>)*)/.exec(li)![1];
+    return {
+      attr: attribute(li),
+      id: attribute(li).id,
+      html: li,
+      anker: [...ankerHtml.matchAll(/<span id="([^"]*)"><\/span>/g)].map((m) => m[1]),
+      kopf,
+      kopfAttr: attribute(kopf),
+      name: { attr: attribute(name), html: name, text: text(name), stufe: Number(/^<h([1-6])/.exec(name)![1]) },
+      bilder: tags(kopf, 'img'),
+      werte: kinder(dl).elemente.map((div) => {
+        const m = /^<div\b[^>]*>\s*<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*)<\/dd>\s*<\/div>$/.exec(div);
+        expect(m, `a value of the card: ${div}`).not.toBeNull();
+        return { klasse: attribute(div).class ?? '', label: text(m![1]), text: text(m![2]), html: m![2] };
+      }),
+      werteHtml: dl,
+      marken: ul === null ? null : kinder(ul).elemente.map((x) => text(x)),
+      details,
       alle,
       bloecke: alle.filter((b) => b.art !== 'eignung'),
       eignung: alle.find((b) => b.art === 'eignung'),
-    });
-  }
-  return { ...tab, paare };
+      rest: li
+        .replace(/^<li\b[^>]*>/, '')
+        .replace(/<\/li>$/, '')
+        .replace(ankerHtml, '')
+        .replace(kopf, '')
+        .replace(details, '')
+        .trim(),
+    };
+  });
+  return { attr: attribute(liste), html: liste, zwischen, karten };
 }
+/** The cards of the sets, in the order of the page. */
+const karten = (html: string) => kartenliste(html).karten;
+/** The card of a set by its id. */
+const karteVon = (html: string | Karte[], id: string) => {
+  const k = (typeof html === 'string' ? karten(html) : html).find((x) => x.id === id);
+  expect(k, `the card of ${id}`).toBeDefined();
+  return k!;
+};
 
 function jsonLd(html: string): Record<string, unknown>[] {
   const knoten = (x: unknown): Record<string, unknown>[] =>
@@ -772,11 +865,11 @@ beforeAll(async () => {
 const rendern = (sprache: Sprache) =>
   container.renderToString(FALL[sprache].seite, { request: new Request(new URL(url(FALL[sprache].pfad), ORIGIN)) });
 
-/** The part with the table of the measurements (Messdaten.astro). */
+/** The part with the cards of the measurements (Messdaten.astro). */
 const messteil = (html: string) => element(html, /<div\b[^>]*class="messdaten"[^>]*>/);
 
-/** Column of the usable length with its share (and bar) in the table of the sets. */
-const ANTEIL = 2;
+/** The value of the usable rod length (with its share and bar) on the card of a set: the second of its three. */
+const ANTEIL = 1;
 /** Overall and usable rod length of each rod, from the product files. */
 const STABLAENGEN = Object.fromEntries(
   IDS.staebe.map((id) => {
@@ -784,8 +877,8 @@ const STABLAENGEN = Object.fromEntries(
     return [id, { gesamt: m.gesamtlaenge_cm, nutzbar: m.nutzbare_stablaenge_cm }];
   }),
 );
-/** The bar of a cell of the usable share: the svg and its two rects (overall length, usable part). */
-const balken = (zelle: Zelle) => ({ svg: tags(zelle.html, 'svg'), rects: tags(zelle.html, 'rect') });
+/** The bar of a piece of HTML (the value of the usable share): the svg and its two rects (overall length, usable part). */
+const balken = (wert: { html: string }) => ({ svg: tags(wert.html, 'svg'), rects: tags(wert.html, 'rect') });
 /** A word or unit of a volume: column, label, definition or date of the data. */
 const VOLUMEN = /Volumen|\bvolumes?\b|cm³/i;
 /** anteilNutzbar() with plain arguments. */
@@ -970,6 +1063,34 @@ describe('product files with measurements', () => {
   });
 });
 
+describe('the thumbnails of the sets (src/lib/set-fotos.ts)', () => {
+  it('are each under the id of a measured set, with an alt text in both languages, and listed in docs/bildnachweise.md for the card', () => {
+    const eintraege = Object.entries(SET_FOTOS);
+    expect(eintraege.length, 'photos (control)').toBeGreaterThan(0);
+    // An id that is no measured set would show nothing (src/lib/set-fotos.ts): every key is one of the 13.
+    const gemessen = new Set<string>(IDS.sets);
+    expect(
+      eintraege.map(([id]) => id).filter((id) => !gemessen.has(id)),
+      'keys that are no measured set',
+    ).toEqual([]);
+    for (const id of Object.keys(SET_FOTOS))
+      expect(roh(`${id}.json`), `${id}: a set with measurements`).toMatchObject({ kategorie: 'set' });
+    const nachweise = readFileSync(new URL('../../../docs/bildnachweise.md', import.meta.url), 'utf8');
+    for (const [id, foto] of eintraege) {
+      expect(foto.bild.width > 0 && foto.bild.height > 0, `${id}: an image of the repository`).toBe(true);
+      expect(foto.alt.de.trim().length, `${id}: German alt text`).toBeGreaterThan(10);
+      expect(foto.alt.en.trim().length, `${id}: English alt text`).toBeGreaterThan(10);
+      expect(foto.alt.en, `${id}: the English alt text translated`).not.toBe(foto.alt.de);
+      // The file of the photo has its row in the credits, which names the card of the set as a place of use.
+      const datei = /([^/?]+\.(?:jpe?g|png|webp|avif))(?:\?|$)/i.exec(foto.bild.src)?.[1];
+      expect(datei, `${id}: file of the photo in ${foto.bild.src}`).toBeDefined();
+      const zeile = nachweise.split('\n').find((z) => z.startsWith(`| \`bilder/${datei}\``));
+      expect(zeile, `${id}: row of ${datei} in docs/bildnachweise.md`).toBeDefined();
+      expect(zeile, `${id}: the card as a place of use`).toContain(`#${id}`);
+    }
+  });
+});
+
 describe('schema of the measurements', () => {
   it('accepts a rod, a striker and a set with their own fields; free length, buffer, rounding remainder below zero; zero', () => {
     for (const [id, produkt] of GUELTIG) expect(fehler(produkt), id).toEqual([]);
@@ -1140,7 +1261,7 @@ describe('messdaten() and its number helpers', () => {
 describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) => {
   const fall = FALL[sprache];
 
-  it('has one table with 13 rows, caption, scope, a focusable region and a label on every cell, each row with its details row', async () => {
+  it('has one list of 13 cards under the h3, sorted by the overall rank by measurements and then by name; nothing but cards in the list', async () => {
     const html = await rendern(sprache);
     const teil = messteil(html);
     const h = [...teil.matchAll(/<h3\b([^>]*)>([\s\S]*?)<\/h3>/g)].map(([, a, t]) => [
@@ -1153,48 +1274,80 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const i = ueberschriften.indexOf(`2 ${fall.produkteH2}`);
     expect(i, ueberschriften.join(' | ')).toBeGreaterThanOrEqual(0);
     expect(ueberschriften[i + 1]).toBe(`3 ${fall.ueberschrift}`);
-    // No other table of the measurements: no table of rods or strikers any more.
-    expect([...teil.matchAll(/<table\b/g)]).toHaveLength(1);
-
-    const tab = satzzeilen(teil);
-    expect(tab.regionAttr, 'scroll region').toMatchObject({
-      class: 'tabelle-scroll tabelle-stapel',
-      tabindex: '0',
-      role: 'region',
-      'aria-labelledby': `${fall.tabelle}-caption`,
-    });
-    expect(tab.caption.attr.id, 'caption id').toBe(`${fall.tabelle}-caption`);
-    expect(tab.caption.text, 'caption').toBe(fall.caption);
+    // No table at all in the part of the measurements any more, and no unit of the former stacked view.
+    expect([...teil.matchAll(/<table\b/g)], 'tables').toHaveLength(0);
+    expect(teil, 'data-einheit / data-label of the former table').not.toMatch(/\bdata-(?:einheit|label)\b/);
+    // One list of cards, in the section of the sets, after the h3 and the sentence on the order.
+    const abschnitt = element(teil, new RegExp(`<section\\b[^>]*aria-labelledby="${fall.tabelle}"[^>]*>`));
+    expect([...teil.matchAll(/<ul\b[^>]*class="set-karten"/g)], 'lists of cards').toHaveLength(1);
+    const liste = kartenliste(abschnitt);
+    expect(liste.attr, 'the list').toEqual({ class: 'set-karten' });
+    expect(abschnitt.indexOf(liste.html), 'the list after the h3').toBeGreaterThan(abschnitt.indexOf('<h3 id="sets">'));
+    expect(liste.zwischen, 'text in the list outside the cards').toBe('');
     expect(
-      tab.kopf.map((z) => [z.tag, z.attr.scope]),
-      'header cells',
-    ).toEqual(HAUPT[sprache].kopf.map(() => ['th', 'col']));
-    // 13 set rows, each followed by one details row.
-    expect(tab.rumpf).toHaveLength(2 * IDS.sets.length);
-    expect(tab.paare.map((x) => x.zeile.attr.id)).toEqual(
-      [...IDS.sets].sort((a, b) =>
-        SETS[a].name[sprache].localeCompare(SETS[b].name[sprache], sprache === 'en' ? 'en-GB' : 'de'),
-      ),
-    );
-    for (const { zeile, details, bloecke: bl, alle, eignung } of tab.paare) {
-      const id = zeile.attr.id;
-      expect(zeile.zellen.length, `${id}: cells`).toBe(HAUPT[sprache].kopf.length);
-      expect([zeile.zellen[0].tag, zeile.zellen[0].attr.scope], `${id}: row header`).toEqual(['th', 'row']);
-      // On small screens the header row is hidden and each cell shows its data-label (global.css, .tabelle-stapel).
+      liste.karten.map((k) => [/^<li\b/.test(k.html), k.attr.class]),
+      'children of the list: cards',
+    ).toEqual(IDS.sets.map(() => [true, 'set-karte']));
+    // 13 cards, the id of each the id of its set, each once; best rank first, the same rank by name (ORDNUNG for the
+    // real data, and the same worked out from the product files).
+    const ids = liste.karten.map((k) => k.id);
+    expect([...ids].sort(), 'the sets of the cards').toEqual([...IDS.sets]);
+    expect(ids, 'order of the cards').toEqual(ORDNUNG.map(([id]) => id));
+    expect(ids, 'order of the cards from the product files').toEqual(ordnungSoll(produkteAusDateien(), sprache));
+    expect(
+      ORDNUNG.map(([id, platz]) => [id, platz]),
+      'ranks of the real data against the product files (control)',
+    ).toEqual(ORDNUNG.map(([id]) => [id, plaetzeSoll(produkteAusDateien()).get(id)]));
+    // Control: the real data have a tie, decided by the name.
+    expect(ORDNUNG.filter(([, p]) => p === 5).map(([id]) => id)).toEqual([
+      'set-ember-rock-xxl',
+      'set-lebe-die-wildnis-xxl',
+    ]);
+    // The sentence on the order, then the sentence on the calculation of the rank, word for word as on the product page
+    // (one source, PLATZ_HINWEIS); between the heading and the list, the only paragraph there.
+    const zwischen = abschnitt.slice(abschnitt.indexOf('</h3>'), abschnitt.indexOf(liste.html));
+    const absaetze = [...zwischen.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)].map(([, a, t]) => [
+      attribute(`<p${a}>`).class,
+      text(t),
+    ]);
+    expect(absaetze, 'the sentence on the order').toEqual([
+      ['set-sortierung', `${fall.sortiert} ${PLATZ_SATZ[sprache]}`],
+    ]);
+    expect(PLATZ_HINWEIS[sprache], 'PLATZ_HINWEIS of src/lib/messdaten.ts').toBe(PLATZ_SATZ[sprache]);
+    expect(text(html).split(PLATZ_SATZ[sprache]).length - 1, 'the sentence on the calculation on the page').toBe(1);
+  });
+
+  it('gives every card its frame of parts: anchors, head with name (h4), values and marks, then "Alle Maße" closed with four groups (h5)', async () => {
+    const teil = messteil(await rendern(sprache));
+    const liste = karten(teil);
+    for (const k of liste) {
+      const id = k.id;
+      const soll = roh(`${id}.json`);
+      expect(k.rest, `${id}: anything else in the card`).toBe('');
+      // The head: name as h4 (id "<set>-name"; no product page in the unit tests, so text), then the three values
+      // with their visible labels, then the marks (only for a "ja").
+      expect(k.name.stufe, `${id}: level of the name`).toBe(4);
+      expect(k.name.attr, `${id}: the name`).toEqual({ class: 'set-karte-name', id: `${id}-name` });
+      expect(k.name.text, `${id}: the name`).toBe(SETS[id].name[sprache]);
+      expect(k.kopf.indexOf(k.name.html), `${id}: name before the values`).toBeLessThan(k.kopf.indexOf(k.werteHtml));
+      expect(attribute(k.werteHtml), `${id}: the list of values`).toEqual({ class: 'set-karte-werte' });
       expect(
-        zeile.zellen.slice(1).map((z) => [z.tag, z.attr['data-label']]),
-        `${id}: data-label`,
-      ).toEqual(HAUPT[sprache].labels.map((l) => ['td', l]));
-      // The details row: one cell across the table with a closed details element, native (no script).
-      expect(details.attr.class, `${id}: details row`).toBe('mess-details-zeile');
-      expect(
-        details.zellen.map((z) => [z.tag, z.attr.colspan]),
-        `${id}: details cell`,
-      ).toEqual([['td', String(HAUPT[sprache].kopf.length)]]);
-      const aufklapp = details.zellen[0].html;
-      expect(tags(aufklapp, 'details'), `${id}: details element`).toEqual([{ class: 'mess-aufklapp' }]);
-      expect(aufklapp, `${id}: closed`).not.toMatch(/<details\b[^>]*\bopen\b/);
-      const summary = element(aufklapp, /<summary\b[^>]*>/);
+        k.werte.map((w) => [w.klasse, w.label]),
+        `${id}: the values and their labels`,
+      ).toEqual(KARTE[sprache].labels.map((l, j) => [j === ANTEIL ? 'set-wert set-wert-nutzbar' : 'set-wert', l]));
+      expect(k.marken, `${id}: marks`).toEqual(markenSoll(sprache, soll).length > 0 ? markenSoll(sprache, soll) : null);
+      // The thumbnail where src/lib/set-fotos.ts has a photo of the set, else none.
+      expect(k.bilder.length, `${id}: thumbnails`).toBe(id in FOTOS ? 1 : 0);
+      expect(k.kopfAttr.class, `${id}: head`).toBe(
+        id in FOTOS ? 'set-karte-kopf set-karte-kopf-bild' : 'set-karte-kopf',
+      );
+      // "Alle Maße": one details element under the head, closed, native (no script).
+      expect([...k.html.matchAll(/<details\b/g)], `${id}: details elements`).toHaveLength(1);
+      expect(k.html.indexOf(k.details), `${id}: details after the head`).toBeGreaterThan(k.html.indexOf(k.kopf));
+      expect(tags(k.details, 'details'), `${id}: details element`).toEqual([{ class: 'mess-aufklapp set-details' }]);
+      expect(k.details, `${id}: closed`).not.toMatch(/<details\b[^>]*\bopen\b/);
+      expect(k.html.match(/<script\b/), `${id}: script`).toBeNull();
+      const summary = element(k.details, /<summary\b[^>]*>/);
       // The summary says "Alle Maße" and, for screen readers, for which set (there are 13 of them).
       expect(text(summary), `${id}: summary`).toBe(
         `${fall.alleMasse} ${sprache === 'de' ? 'zu' : 'for'} ${SETS[id].name[sprache]}`,
@@ -1202,19 +1355,19 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       expect(text(summary.replace(/<span class="sr-only">[\s\S]*?<\/span>/, '')), `${id}: visible text`).toBe(
         fall.alleMasse,
       );
-      expect(aufklapp.match(/<script\b/), `${id}: script`).toBeNull();
-      // Four groups named by their titles: rod and striker with their names, then the cord, then the ratings of the set.
+      // Four groups named by their titles (h5 under the h4 of the card): rod and striker with their names, then the
+      // cord, then the ratings of the set.
       expect(
-        alle.map((b) => b.titel),
+        k.alle.map((b) => [b.stufe, b.titel]),
         `${id}: block titles`,
       ).toEqual([
-        `${BLOCKTITEL[sprache].stab}: ${SETS[id].stabName[sprache]}`,
-        `${BLOCKTITEL[sprache].striker}: ${SETS[id].strikerName[sprache]}`,
-        BLOCKTITEL[sprache].schnur,
-        BLOCKTITEL[sprache].eignung,
+        [5, `${BLOCKTITEL[sprache].stab}: ${SETS[id].stabName[sprache]}`],
+        [5, `${BLOCKTITEL[sprache].striker}: ${SETS[id].strikerName[sprache]}`],
+        [5, BLOCKTITEL[sprache].schnur],
+        [5, BLOCKTITEL[sprache].eignung],
       ]);
-      for (const [k, b] of alle.entries()) {
-        const art = (['stab', 'striker', 'schnur', 'eignung'] as const)[k];
+      for (const [j, b] of k.alle.entries()) {
+        const art = (['stab', 'striker', 'schnur', 'eignung'] as const)[j];
         expect(b.attr, `${id}: ${art} group`).toEqual({
           class: `mess-block mess-block-${art}`,
           role: 'group',
@@ -1224,19 +1377,19 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       }
       // The block of the ratings: the two ratings of the set as its file has them.
       expect(
-        eignung?.reihen.map((r) => [r.label, r.text]),
+        k.eignung?.reihen.map((r) => [r.label, r.text]),
         `${id}: suitability`,
-      ).toEqual(eignungSoll(sprache, roh(`${id}.json`)));
+      ).toEqual(eignungSoll(sprache, soll));
       // Every line of the three blocks is one of the columns of the old tables, in their order; no "Hinweis" line
       // (and no "kein Hinweis") where there is no note.
       expect(
-        bl.map((b) => b.reihen.map((r) => r.label)),
+        k.bloecke.map((b) => b.reihen.map((r) => r.label)),
         `${id}: lines`,
       ).toEqual(blockzeilen(id, sprache));
     }
     // The rods and strikers of all sets: all 12 rods and all 11 strikers are on the page, under a set.
     const namen = (art: 'stab' | 'striker') =>
-      new Set(tab.paare.map((x) => x.bloecke[art === 'stab' ? 0 : 1].titel.replace(/^[^:]*: /, '')));
+      new Set(liste.map((x) => x.bloecke[art === 'stab' ? 0 : 1].titel.replace(/^[^:]*: /, '')));
     expect(namen('stab'), 'rods').toEqual(
       new Set(
         IDS.staebe.map((id) =>
@@ -1253,22 +1406,28 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     );
   });
 
-  it('marks exactly the calculated columns and values, buffer and minimum cord as not checked in practice', async () => {
-    const teil = messteil(await rendern(sprache));
-    const tab = satzzeilen(teil);
-    expect(
-      tab.kopf.map((z) => z.text),
-      'columns',
-    ).toEqual([...HAUPT[sprache].kopf]);
-    // In the main table only the usable length (share) and the free cord length are calculated.
-    expect(
-      tab.paare[0].zeile.zellen.filter((z) => z.attr['data-label']?.includes(B[sprache])).length,
-      'cells marked as calculated',
-    ).toBe(2);
+  it('marks exactly the calculated values, buffer and minimum cord as not checked in practice', async () => {
+    const liste = karten(messteil(await rendern(sprache)));
+    // On the card only the usable share is a calculated value with its mark (after the percent); the labels of the
+    // three values carry none.
+    for (const k of liste) {
+      expect(
+        k.werte.map((w) => w.label.includes(B[sprache])),
+        `${k.id}: labels with the mark`,
+      ).toEqual([false, false, false]);
+      const prozent = element(k.werte[ANTEIL].html, /<span\b[^>]*class="set-prozent"[^>]*>/);
+      expect(prozent, `${k.id}: the share and its mark`).toMatch(
+        new RegExp(`^<span class="set-prozent">\\d+ % <span class="klein">${B[sprache]}</span></span>$`),
+      );
+      expect(
+        [k.werte[0].html, k.werte[2].html].filter((h) => h.includes(B[sprache])),
+        `${k.id}: other values with the mark`,
+      ).toEqual([]);
+    }
     // The lines of the blocks: the seven calculated values of the spec, two of them not checked in practice.
     const ohneHinweis = (labels: string[]) => labels.filter((l) => l !== SPALTEN.sets.at(-1)![sprache]);
-    const reihen = ohneHinweis(tab.paare[0].bloecke.flatMap((b) => b.reihen.map((r) => r.label)));
-    expect(reihen).toEqual(ohneHinweis(blockzeilen(tab.paare[0].zeile.attr.id, sprache).flat()));
+    const reihen = ohneHinweis(liste[0].bloecke.flatMap((b) => b.reihen.map((r) => r.label)));
+    expect(reihen).toEqual(ohneHinweis(blockzeilen(liste[0].id, sprache).flat()));
     const markiert = TABELLEN.flatMap((t) => SPALTEN[t].filter((s) => s.mark).map((s) => [s.key, s.mark === BU]));
     expect(markiert).toEqual([
       ['anteil', false],
@@ -1283,8 +1442,8 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
 
   it('shows the values of the checklist, numbers with the decimal separator of the language and a real minus sign', async () => {
     const teil = messteil(await rendern(sprache));
-    const tab = satzzeilen(teil);
-    const satz = (id: string) => tab.paare.find((x) => x.zeile.attr.id === id)!;
+    const liste = karten(teil);
+    const satz = (id: string) => karteVon(liste, id);
     /** The text of each line of a block by the key of its column in the checklist. */
     const werte = (b: Block, t: Tabelle) =>
       Object.fromEntries(
@@ -1305,10 +1464,12 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
           const z = satz(id);
           const cord = werte(z.bloecke[2], 'sets');
           const ist = {
-            name: z.zeile.zellen[0].text,
+            name: z.name.text,
             stab: z.bloecke[0].titel.replace(/^[^:]*: /, ''),
             striker: z.bloecke[1].titel.replace(/^[^:]*: /, ''),
             ...cord,
+            // The free cord length of a set whose striker extension is an assumption carries the mark (checked below).
+            frei: cord.frei?.replace(new RegExp(` ${WOERTER[sprache].annahme}$`), ''),
           };
           expect(ist, `${t}: ${id}`).toMatchObject(sollwerte);
         } else {
@@ -1324,37 +1485,48 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
         }
       }
     }
-    // The main table: the rod values, the striker's handle and the free cord, as in the blocks (spot checks).
-    const haupt = (id: string) => satz(id).zeile.zellen.map((z) => z.text);
-    expect(haupt('set-light-my-fire-army')).toEqual(
-      ['Light My Fire Army', '9,5', '5,6 59 %', '9,29', '3', '−2,5'].map((w) =>
-        sprache === 'en' ? w.replace(/(\d),(\d)/g, '$1.$2') : w,
-      ),
-    );
-    // A set without a cord shows the note of the cord measurement where the free cord length would stand.
-    expect(haupt('set-silent-bushcraft-xxxl-sharpal-129n')[5]).toBe(sprache === 'de' ? 'keine Schnur' : 'no cord');
-    // Every number cell of the table and every value of the blocks: decimal comma (German) or point (English), U+2212
-    // for a minus, or the text for an empty value; no hyphen-minus anywhere.
-    const zahlen = tab.paare.flatMap((x) => x.zeile.zellen.filter((z) => /\bzahl\b/.test(z.attr.class ?? '')));
-    expect(zahlen.length, 'number cells').toBe(5 * IDS.sets.length);
-    const einfach = zahlen
-      .filter((z) => z.attr['data-label'] !== HAUPT[sprache].labels[1])
-      .map((z) => text(z.html.replace(/<span class="klein mess-marke">[\s\S]*?<\/span>/, '')))
-      .filter((w) => !fall.zahl.test(w) && w !== (sprache === 'de' ? 'keine Schnur' : 'no cord'));
-    expect(einfach, 'number cells not in the format of the language').toEqual([]);
-    const zahlenwerte = tab.paare.flatMap((x) =>
+    // The cards: rank, usable rod length with unit, share and its mark, sharp edges (spot checks).
+    const karte = (id: string) => satz(id).werte.map((w) => w.text);
+    const dezimal = (w: string) => (sprache === 'en' ? w.replace(/(\d),(\d)/g, '$1.$2') : w);
+    expect(karte('set-light-my-fire-army')).toEqual([
+      KARTE[sprache].platz(13, 13),
+      dezimal(`5,6 cm 59 % ${B[sprache]}`),
+      '2',
+    ]);
+    expect(karte('set-silent-bushcraft-xxxl-sharpal-129n')).toEqual([
+      KARTE[sprache].platz(1, 13),
+      dezimal(`11,7 cm 50 % ${B[sprache]}`),
+      '2',
+    ]);
+    expect(karte('set-lebe-die-wildnis-xxl')[2], 'four sharp edges').toBe('4');
+    // Every number of the cards and every value of the blocks: decimal comma (German) or point (English), U+2212 for a
+    // minus, or the text for an empty value; no hyphen-minus anywhere.
+    const kartenzahlen = liste.flatMap((k) => [
+      k.werte[2].text,
+      text(element(k.werte[ANTEIL].html, /<span\b[^>]*class="set-zahl"[^>]*>/)).replace(/ cm$/, ''),
+    ]);
+    expect(kartenzahlen.length, 'numbers of the cards').toBe(2 * IDS.sets.length);
+    expect(
+      kartenzahlen.filter((w) => !fall.zahl.test(w)),
+      'numbers of the cards not in the format of the language',
+    ).toEqual([]);
+    expect(
+      liste.map((k) => k.werte[0].text).filter((w) => !/^\d+ (?:von|of) 13$/.test(w)),
+      'ranks not "X von 13" / "X of 13"',
+    ).toEqual([]);
+    const zahlenwerte = liste.flatMap((x) =>
       x.bloecke.flatMap((b) =>
         b.reihen
           .filter((r) => !/hinweis|note|bauart|design|herkunft|origin|messung|measurement/i.test(r.label))
-          .map((r) => r.text),
+          .map((r) => text(r.html.replace(/<span class="klein mess-marke">[\s\S]*?<\/span>/, ''))),
       ),
     );
     expect(
       zahlenwerte.filter((w) => !fall.zahl.test(w)),
       'values of the blocks not in the format of the language',
     ).toEqual([]);
-    const alle = tab.paare.flatMap((x) => [
-      ...x.zeile.zellen.map((z) => z.text),
+    const alle = liste.flatMap((x) => [
+      ...x.werte.map((w) => w.text),
       ...x.bloecke.flatMap((b) => b.reihen.map((r) => r.text)),
     ]);
     expect(
@@ -1370,13 +1542,12 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
 
   it('gives each set its rod, striker and cord with their names, and names the dates of the data', async () => {
     const teil = messteil(await rendern(sprache));
-    const tab = satzzeilen(teil);
-    // The old links from the sets to the rows of the rods and strikers are gone with those rows: nothing links inside
-    // the table but the manufacturer source.
-    const links = tags(tab.rumpf.map((r) => r.zellen.map((z) => z.html).join(' ')).join(' '), 'a').map((a) => a.href);
+    const liste = karten(teil);
+    // Nothing links inside the cards but the manufacturer source (the product pages are not in the collections of the
+    // unit tests; the link of a name with a product page: its own test below).
+    const links = liste.flatMap((k) => tags(k.html, 'a').map((a) => a.href));
     expect(links).toEqual([SHARPAL_QUELLE]);
-    for (const { zeile, bloecke: bl } of tab.paare) {
-      const id = zeile.attr.id;
+    for (const { id, bloecke: bl } of liste) {
       expect(bl[0].titel, `${id}: rod`).toBe(`${BLOCKTITEL[sprache].stab}: ${SETS[id].stabName[sprache]}`);
       expect(bl[1].titel, `${id}: striker`).toBe(`${BLOCKTITEL[sprache].striker}: ${SETS[id].strikerName[sprache]}`);
     }
@@ -1384,9 +1555,54 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(klein).toEqual([...fall.datenstand]);
   });
 
+  it('links the name of a set with a product page to that page, in the h4; the names of the others stay text', async () => {
+    const pfad = sprache === 'de' ? 'vergleichstest/beispiel-set/' : 'en/comparison/example-set/';
+    const html = await container.renderToString(Messdaten, {
+      props: { produkte: produkteAusDateien(), sprache, produktseiten: { 'set-newaner-xxl': pfad } },
+    });
+    const liste = karten(html);
+    const mitLink = liste.filter((k) => /<a\b/.test(k.name.html));
+    expect(mitLink.map((k) => k.id)).toEqual(['set-newaner-xxl']);
+    expect(mitLink[0].name.html).toBe(
+      `<h4 class="set-karte-name" id="set-newaner-xxl-name"><a href="${url(pfad)}">${SETS['set-newaner-xxl'].name[sprache]}</a></h4>`,
+    );
+    // The name links once: no other link to the product page in the card.
+    expect(tags(mitLink[0].html, 'a').filter((a) => a.href === url(pfad))).toHaveLength(1);
+  });
+
+  it('shows the thumbnail of a set only where src/lib/set-fotos.ts has its photo: before the name, 80 px, with its alt text', async () => {
+    const liste = karten(messteil(await rendern(sprache)));
+    expect(Object.keys(SET_FOTOS).sort(), 'sets with a photo (control)').toEqual(Object.keys(FOTOS).sort());
+    for (const k of liste) {
+      if (!(k.id in FOTOS)) {
+        expect(k.bilder, `${k.id}: images`).toEqual([]);
+        expect(k.kopf, `${k.id}: picture`).not.toMatch(/<picture\b/);
+        continue;
+      }
+      const [bild] = k.bilder;
+      expect(bild.alt, `${k.id}: alt text`).toBe(FOTOS[k.id][sprache]);
+      expect(SET_FOTOS[k.id].alt[sprache], `${k.id}: alt text in set-fotos.ts`).toBe(FOTOS[k.id][sprache]);
+      expect([bild.class, bild.sizes, bild.loading], `${k.id}: the image`).toEqual(['set-karte-bild', '80px', 'lazy']);
+      expect(Number(bild.width) > 0 && Number(bild.height) > 0, `${k.id}: width and height against layout shifts`).toBe(
+        true,
+      );
+      // Built from the file in the repository (astro:assets), AVIF with WebP, no foreign server.
+      const quellen = [...tags(k.kopf, 'source').map((x) => x.srcset), bild.srcset, bild.src].join(' ');
+      expect(quellen, `${k.id}: sources`).not.toMatch(/https?:\/\//);
+      expect(tags(k.kopf, 'source').map((x) => x.type)).toEqual(['image/avif']);
+      // (the built page has a .webp file, the container of the unit tests the image endpoint with f=webp)
+      expect(bild.src, `${k.id}: fallback`).toMatch(/\.webp(?:\?|$)|[?&]f=webp(?:&|$)/);
+      // Before the name in the head, in a picture of its own.
+      const picture = element(k.kopf, /<picture\b[^>]*>/);
+      expect(k.kopf.indexOf(picture), `${k.id}: picture before the name`).toBeLessThan(k.kopf.indexOf(k.name.html));
+      expect(k.name.html, `${k.id}: no image in the heading`).not.toMatch(/<img\b/);
+    }
+    expect(liste.filter((k) => k.bilder.length > 0).map((k) => k.id)).toEqual(Object.keys(FOTOS));
+  });
+
   it("shows the usable share of every set's rod with a decorative bar on one scale: the longest rod fills it", async () => {
     const teil = messteil(await rendern(sprache));
-    const tab = satzzeilen(teil);
+    const liste = karten(teil);
     // Control: the checklist has the share of every rod; the longest rod is the Silent Bushcraft XXXL.
     expect(
       Object.entries(PRUEFLISTE.staebe)
@@ -1397,11 +1613,11 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const laengster = Math.max(...Object.values(STABLAENGEN).map((l) => l.gesamt));
     expect(laengster).toBe(23.3);
     const voll: string[] = [];
-    for (const { zeile } of tab.paare) {
-      const sid = zeile.attr.id;
-      const zelle = zeile.zellen[ANTEIL];
+    for (const k of liste) {
+      const sid = k.id;
+      const wert = k.werte[ANTEIL];
       const { gesamt, nutzbar } = STABLAENGEN[SETS[sid].stab];
-      const { svg, rects } = balken(zelle);
+      const { svg, rects } = balken(wert);
       expect(svg, `${sid}: one bar`).toHaveLength(1);
       // Decorative: hidden from assistive technology, not focusable, no role, no text of its own; the number is the text.
       expect(svg[0], `${sid}: bar`).toMatchObject({
@@ -1412,11 +1628,11 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
         preserveaspectratio: 'none',
       });
       expect(svg[0].role, `${sid}: role`).toBeUndefined();
-      expect(zelle.html, `${sid}: text in the bar`).not.toMatch(/<(?:title|desc|text|foreignObject)\b/i);
-      // The cell: the usable length, then the share in whole percent next to its bar.
-      const prozent = /(\d+) %/.exec(zelle.html.replace(/<[^>]*>/g, ' '));
+      expect(wert.html, `${sid}: text in the bar`).not.toMatch(/<(?:title|desc|text|foreignObject)\b/i);
+      // The value: the usable length with its unit, then the share in whole percent with its mark, next to its bar.
+      const prozent = /(\d+) %/.exec(wert.html.replace(/<[^>]*>/g, ' '));
       expect(prozent, `${sid}: share`).not.toBeNull();
-      expect(zelle.text, `${sid}: share`).toMatch(/^\S+ \d+ %$/);
+      expect(wert.text, `${sid}: share`).toMatch(new RegExp(`^\\S+ cm \\d+ % ${B[sprache]}$`));
       expect(
         rects.map((x) => [x.class, x.x, x.y, x.height]),
         `${sid}: overall length, then the usable part on top`,
@@ -1427,23 +1643,20 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       const [breiteGesamt, breiteNutzbar] = rects.map((x) => Number(x.width));
       expect(breiteGesamt, `${sid}: overall length on the common scale`).toBeCloseTo((100 * gesamt) / laengster, 6);
       expect(breiteNutzbar, `${sid}: usable part on the common scale`).toBeCloseTo((100 * nutzbar) / laengster, 6);
-      // The filled part of the bar shows the number of the cell.
+      // The filled part of the bar shows the number of the value.
       expect(Math.round((100 * breiteNutzbar) / breiteGesamt), `${sid}: bar and number`).toBe(Number(prozent![1]));
       if (breiteGesamt === 100) voll.push(sid);
     }
     expect(voll, 'sets with the rod filling the bar').toEqual(['set-silent-bushcraft-xxxl-sharpal-129n']);
-    // Every rod of the checklist has its share (from the file) in the line of the block, too.
-    expect(tab.paare.length, 'one bar per set').toBe(IDS.sets.length);
-    // No bar outside the column of the share: none in the other cells, none in the blocks.
+    expect(liste.length, 'one bar per set').toBe(IDS.sets.length);
+    // No bar outside the value of the share: none in the other values, none in the blocks or anywhere else in the card.
     expect(
-      tab.paare.flatMap((x) =>
-        x.zeile.zellen.filter((z, i) => i !== ANTEIL && /<svg\b/.test(z.html)).map(() => x.zeile.attr.id),
-      ),
-      'bars in other columns',
+      liste.flatMap((k) => k.werte.filter((w, j) => j !== ANTEIL && /<svg\b/.test(w.html)).map(() => k.id)),
+      'bars in other values',
     ).toEqual([]);
     expect(
-      tab.paare.filter((x) => /<svg\b/.test(x.details.zellen[0].html)).map((x) => x.zeile.attr.id),
-      'bars in the blocks',
+      liste.filter((k) => [...k.html.matchAll(/<svg\b/g)].length !== 1).map((k) => k.id),
+      'cards with another bar',
     ).toEqual([]);
   });
 
@@ -1454,23 +1667,23 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     delete m('stab-exotac-polystriker-xl').gesamtlaenge_cm;
     m('stab-ours-furtif-xl').gesamtlaenge_cm = 46.6; // twice the Silent Bushcraft XXXL: now the longest
     stand.produkte = produkte;
-    const tab = satzzeilen(messteil(await rendern(sprache)));
-    const zelle = (sid: string) => tab.paare.find((x) => x.zeile.attr.id === sid)!.zeile.zellen[ANTEIL];
+    const liste = karten(messteil(await rendern(sprache)));
+    const wert = (sid: string) => karteVon(liste, sid).werte[ANTEIL];
     const anteil = (sid: string) =>
-      tab.paare
-        .find((x) => x.zeile.attr.id === sid)!
-        .bloecke[0].reihen.find((r) => r.label.startsWith(SPALTEN.staebe[4][sprache]))!;
+      karteVon(liste, sid).bloecke[0].reihen.find((r) => r.label.startsWith(SPALTEN.staebe[4][sprache]))!;
     for (const [sid, nutzbar] of [
       ['set-wildo-fire-flash-pro-large', LEER[sprache]],
-      ['set-exotac-polystriker-xl', '5'],
+      ['set-exotac-polystriker-xl', '5 cm'],
     ] as const) {
-      // No share and no bar: the cell only has the usable length (or its empty text), the block says no data.
-      expect(zelle(sid).text, `${sid}: cell`).toBe(nutzbar);
-      expect(balken(zelle(sid)).svg, `${sid}: bar`).toEqual([]);
+      // No share and no bar: the value only has the usable length (or its empty text, without unit), the block says no
+      // data.
+      expect(wert(sid).text, `${sid}: value`).toBe(nutzbar);
+      expect(balken(wert(sid)).svg, `${sid}: bar`).toEqual([]);
+      expect(wert(sid).html, `${sid}: share`).not.toMatch(/set-anteil|set-prozent/);
       expect(anteil(sid).text, `${sid}: share in the block`).toBe(LEER[sprache]);
     }
-    const breiten = (sid: string) => balken(zelle(sid)).rects.map((x) => Number(x.width));
-    expect(zelle('set-ours-furtif-xl-wildo-striker').text).toBe('7 15 %');
+    const breiten = (sid: string) => balken(wert(sid)).rects.map((x) => Number(x.width));
+    expect(wert('set-ours-furtif-xl-wildo-striker').text).toBe(`7 cm 15 % ${B[sprache]}`);
     expect(breiten('set-ours-furtif-xl-wildo-striker')[0]).toBe(100);
     expect(breiten('set-ours-furtif-xl-wildo-striker')[1]).toBeCloseTo((100 * 7) / 46.6, 6);
     expect(breiten('set-silent-bushcraft-xxxl-sharpal-129n')[0]).toBeCloseTo(50, 6);
@@ -1529,10 +1742,13 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     // section "So teste ich").
     const prosa = element(messteil(html), /<div\b[^>]*class="prose"[^>]*>/);
     const absaetze = [...prosa.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
-    expect(absaetze, 'paragraphs before the table').toEqual([
+    expect(absaetze, 'paragraphs before the cards').toEqual([
       typeof fall.einleitung === 'string' ? fall.einleitung : expect.stringMatching(fall.einleitung),
     ]);
     expect(absaetze[0].match(fall.zuendtest), 'ignition tests or quality in the introduction').toBeNull();
+    // The cards replaced the table: the introduction speaks of cards, no longer of a table, its rows or columns.
+    expect(absaetze[0].match(fall.tabellenwort), 'table, row or column in the introduction').toBeNull();
+    expect(absaetze[0]).toMatch(sprache === 'de' ? /\bKarten?\b/ : /\bcards?\b/);
     expect(text(messteil(html))).not.toMatch(sprache === 'de' ? /Womit ich messe/ : /What I measure with/);
     expect(
       tags(messteil(html), 'a')
@@ -1588,8 +1804,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
   it('shows the material of the Sharpal edges as manufacturer data with its source; no material for the Exotac; no reference striker', async () => {
     const html = await rendern(sprache);
     const teil = messteil(html);
-    const tab = satzzeilen(teil);
-    const satz = (id: string) => tab.paare.find((x) => x.zeile.attr.id === id)!;
+    const satz = (id: string) => karteVon(teil, id);
     // The note line of the striker block of the Sharpal's set: the operator's note, then the manufacturer sentence with its one link.
     const sharpal = satz('set-silent-bushcraft-xxxl-sharpal-129n').bloecke[1].reihen.at(-1)!;
     expect(sharpal.label).toBe(SPALTEN.striker.at(-1)![sprache]);
@@ -1599,12 +1814,14 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect((roh('striker-sharpal-129n.json').herstellerangaben as Record<string, string>).quelle_url).toBe(
       SHARPAL_QUELLE,
     );
-    // No material in the row and the blocks of the Exotac set (its rod, striker and cord), nor anywhere else in the
-    // table but the Sharpal sentence.
+    // No material on the card and in the blocks of the Exotac set (its rod, striker and cord), nor anywhere else in the
+    // cards but the Sharpal sentence.
     const exotac = satz('set-exotac-polystriker-xl');
     expect(
       [
-        ...exotac.zeile.zellen.map((z) => z.text),
+        exotac.name.text,
+        ...exotac.werte.map((w) => w.text),
+        ...(exotac.marken ?? []),
         ...exotac.bloecke.flatMap((b) => [b.titel, ...b.reihen.map((r) => r.text)]),
       ].join(' | '),
       'set-exotac-polystriker-xl',
@@ -1641,9 +1858,11 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(knoten.filter((k) => k['@type'] === 'Product').map((k) => k.name)).toEqual(['Synthetisch getestet']);
     expect(knoten.filter((k) => k['@type'] === 'Review')).toHaveLength(1);
     const teil = messteil(html);
-    const tab = satzzeilen(teil);
-    const verschieden = (k: 0 | 1) => new Set(tab.paare.map((x) => x.bloecke[k].titel)).size;
-    expect([verschieden(0), verschieden(1), tab.paare.length]).toEqual([12, 11, 13]);
+    const liste = karten(teil);
+    const verschieden = (k: 0 | 1) => new Set(liste.map((x) => x.bloecke[k].titel)).size;
+    expect([verschieden(0), verschieden(1), liste.length]).toEqual([12, 11, 13]);
+    // The tested product has no card: the cards are the sets with measurements, in the same order.
+    expect(liste.map((x) => x.id)).toEqual(ORDNUNG.map(([id]) => id));
     expect(text(teil).match(fall.getestet), 'tables of the measurements').toBeNull();
     // The general table lists the tested product only, not the products with measurements alone.
     const allgemein = element(
@@ -1683,7 +1902,7 @@ describe('llms.txt with the measurements', () => {
   });
 });
 
-describe('sentences on the dates of the data under the table, with changed data', () => {
+describe('sentences on the dates of the data under the cards, with changed data', () => {
   type Messungen = Record<string, unknown> & { stand: Record<string, unknown> };
   /** The measurements of one product, or of every product of a category, to change them. */
   const von = (liste: Produkt[], id: string) => liste.find((x) => x.id === id)!.data.messungen as Messungen;
@@ -1799,7 +2018,7 @@ describe('sentences on the dates of the data under the table, with changed data'
       const liste = produkteAusDateien();
       szenario.aendern(liste);
       const html = await container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
-      // The sentences under the table, as written (no tags inside, entities decoded): no " ." or ";." left over. They
+      // The sentences under the cards, as written (no tags inside, entities decoded): no " ." or ";." left over. They
       // come in the order rods, strikers, cord, holes; one that has nothing to say stays out.
       const abschnitt = element(html, new RegExp(`<section\\b[^>]*aria-labelledby="${FALL[sprache].tabelle}"[^>]*>`));
       const ist = [...abschnitt.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => entitaeten(m[1]));
@@ -1853,32 +2072,32 @@ describe('a manufacturer material in the table needs its English text and its so
     });
     const html = await komponente(liste, 'de');
     // The note line of the striker block of the Exotac set.
-    const satz = satzzeilen(html).paare.find((x) => x.zeile.attr.id === 'set-exotac-polystriker-xl')!;
+    const satz = karteVon(html, 'set-exotac-polystriker-xl');
     expect(satz.bloecke[1].reihen.at(-1)!.html).toBe(
       `Rastet im Griff ein. Kanten laut Hersteller aus Hartmetall (<a href="${quelle}">Quelle</a>).`,
     );
   });
 });
 
-// --- Every value in its place, rods and strikers without a set, units, terms -----------------------------------------
+// --- Every value in its place, rods and strikers without a set, order, terms ----------------------------------------
 //
-// - Every value of every rod, striker and set reaches the page, in exactly the right place: the row of each set (its
-//   rod's overall and usable length with the share, the rod's diameter, the striker's usable handle, the free cord or
-//   "keine Schnur" / "no cord") and the three blocks under "Alle Maße" (rod, striker, cord), each block line by line as
-//   a whole. The expected texts come from the product files alone, with number format, share, ranges and the words of
-//   the glossary worked out here, not with the helpers of the page; a rod shared by two sets (Bushmen Hardy XL) shows
-//   the same block in both. A field of `messungen` that neither the row nor the blocks show (and that is not one of
-//   those left out on purpose) fails, so a new field of the import cannot get lost. With changed data too: empty values
-//   ("keine Angabe" without a unit, no share and no bar), a striker whose note line is the manufacturer sentence alone,
-//   a rod without a note (no line).
-// - The unit of the stacked view (data-einheit, shown by ::after in global.css only on small screens) sits on every
-//   value that is a number and on nothing else: not on an empty value or "keine Schnur", not on the cell of the usable
-//   length (it would follow the share), never in the text of a cell or in a short column name. In the browser:
-//   tests/e2e/messdaten.spec.ts.
+// - Every value of every rod, striker and set reaches the page, in exactly the right place: the card of each set (its
+//   name, its rank among all sets, its rod's usable length with unit, share and bar, the sharp edges of its striker,
+//   the marks of its ratings "ja") and the four blocks under "Alle Maße" (rod, striker, cord, suitability), each block
+//   line by line as a whole, the mark "Annahme" / "assumption" after the free cord length of a set whose striker
+//   extension is an assumption. The expected texts come from the product files alone, with number format, share,
+//   ranges, the rank (plaetzeSoll) and the words of the glossary worked out here, not with the helpers of the page; a
+//   rod shared by two sets (Bushmen Hardy XL) shows the same block in both. A field of `messungen` that neither the
+//   card nor the blocks show (and that is not one of those left out on purpose) fails, so a new field of the import
+//   cannot get lost. With changed data too: empty values ("keine Angabe" without a unit, no share and no bar), a striker
+//   whose note line is the manufacturer sentence alone, a rod without a note (no line), the ranks and the order of the
+//   cards that follow from the changes.
+// - The order of the cards with ties made on purpose (sets added with the values of another set): the same rank, then
+//   the name in the language of the page decides, not the id and not the order of the files; a rank shared by three.
 // - A rod or striker with measurements that is in no set stops the build, in both languages: an extra rod, an extra
 //   striker, the rod and striker of a removed set. Not so a rod without measurements, or a set removed whose rod and
 //   striker are still in another set (control).
-// - "Begriffe erklärt" / "Terms explained": closed as delivered, below the table and the hint box, with every term of
+// - "Begriffe erklärt" / "Terms explained": closed as delivered, below the cards and the hint box, with every term of
 //   the three old tables (the paracord extension of rod and striker in one) and one term for every calculated value,
 //   with its mark. The hint box and the sentences on the dates stand outside every collapsible block.
 // - No "kein Hinweis" / "none" anywhere on the pages, and no empty value line.
@@ -1890,7 +2109,7 @@ const WOERTER: Record<
     bauart: Record<string, string>;
     herkunft: Record<string, string>;
     schnurmessung: Record<string, string>;
-    /** The marks under a diameter from a photo and under a free cord length that rests on an assumption. */
+    /** The former mark of a diameter from a photo (no longer on the cards) and the mark after a free cord length that rests on an assumption. */
     foto: string;
     annahme: string;
     bis: string;
@@ -1937,7 +2156,7 @@ const WOERTER: Record<
   },
 };
 
-/** The fields of `messungen` the row of a set and its blocks show, per category of the product. */
+/** The fields of `messungen` the card of a set and its blocks show, per category of the product. */
 const GEZEIGT: Record<string, string[]> = {
   feuerstahl: [
     'bauart',
@@ -1978,7 +2197,7 @@ const GEZEIGT: Record<string, string[]> = {
     'notiz_en',
   ],
 };
-/** Left out of the row and the blocks on purpose: shown in the sentences under the table, or never (spec). */
+/** Left out of the card and the blocks on purpose: shown in the sentences under the cards, or never (spec). */
 const NICHT_IN_BLOECKEN = ['tester', 'stand', 'loch_herkunft', 'volumen_cm3', 'herkunft_intern'];
 /**
  * Left out of the blocks because the note of the set, which the blocks show, says the same in the operator's words: the
@@ -2019,9 +2238,61 @@ type Werte = Record<string, unknown>;
 const kennung = (ref: unknown) => (typeof ref === 'string' ? ref : (ref as { id: string }).id);
 
 /**
- * What the row of a set and its three blocks must show, from the data of the products alone: the texts of the row, the
- * units of its value cells (on the cell; for the usable length on its number), the blocks with title and lines
- * (label, text), the links in the blocks.
+ * The rank of every set by measurements, worked out from the products alone (not with the helpers of the page): for
+ * each of five values (usable rod length, overall rod length, free cord length, rod diameter, usable striker handle)
+ * the place of a set is 1 plus the number of sets with a larger value (values the same to 0.01 share a place), a
+ * missing value the last place (the number of sets); the rank is 1 plus the number of sets whose places add up to less
+ * (all sets have five places, so the sum orders as the mean does). Set id to rank.
+ */
+function plaetzeSoll(produkte: Produkt[]): Map<string, number> {
+  const sets = produkte.filter((x) => x.data.kategorie === 'set' && x.data.messungen);
+  const m = (id: string) => produkte.find((x) => x.id === id)!.data.messungen as Werte;
+  const werte = new Map(
+    sets.map((x) => {
+      const w = x.data.messungen as Werte;
+      const s = m(kennung(w.stab));
+      const k = m(kennung(w.striker));
+      return [
+        x.id,
+        [s.nutzbare_stablaenge_cm, s.gesamtlaenge_cm, w.freie_laenge_cm, s.durchmesser_mm, k.nutzbarer_griff_cm].map(
+          (v) => (v === undefined ? undefined : Math.round(Number(v) * 100)),
+        ),
+      ];
+    }),
+  );
+  const summe = new Map(
+    sets.map((x) => [
+      x.id,
+      werte
+        .get(x.id)!
+        .reduce(
+          (sum: number, v, i) =>
+            sum +
+            (v === undefined ? sets.length : 1 + sets.filter((y) => (werte.get(y.id)![i] ?? -Infinity) > v).length),
+          0,
+        ),
+    ]),
+  );
+  return new Map(sets.map((x) => [x.id, 1 + sets.filter((y) => summe.get(y.id)! < summe.get(x.id)!).length]));
+}
+/** The ids of the sets in the order their cards must have: rank, then the name in the language of the page. */
+function ordnungSoll(produkte: Produkt[], sprache: Sprache): string[] {
+  const plaetze = plaetzeSoll(produkte);
+  const name = (p: Produkt) => (sprache === 'en' ? (p.data.name_en ?? p.data.name) : p.data.name);
+  return produkte
+    .filter((x) => x.data.kategorie === 'set' && x.data.messungen)
+    .sort(
+      (a, b) =>
+        plaetze.get(a.id)! - plaetze.get(b.id)! || name(a).localeCompare(name(b), sprache === 'en' ? 'en-GB' : 'de'),
+    )
+    .map((x) => x.id);
+}
+
+/**
+ * What the card of a set and its four blocks must show, from the data of the products alone: name, the three values
+ * of the card (rank, usable rod length with unit and share, sharp edges), the marks, the blocks with title and lines
+ * (label, text; the free cord length with its mark "Annahme" where the striker extension is an assumption), the block
+ * of the ratings, the links in the blocks.
  */
 function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
   const produkt = (id: string) => produkte.find((x) => x.id === id)!;
@@ -2050,40 +2321,16 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
   const h = strk.data.herstellerangaben as Record<string, string | undefined>;
   const material = h.material ? w.material((sprache === 'de' ? h.material : h.material_en)!) : undefined;
   const anteil = anteilSoll(s.nutzbare_stablaenge_cm, s.gesamtlaenge_cm);
-  const einheit = (wert: unknown, e: 'cm' | 'mm') => (wert === undefined ? null : e);
+  const sets = produkte.filter((x) => x.data.kategorie === 'set' && x.data.messungen).length;
+  const nutzbar = s.nutzbare_stablaenge_cm === undefined ? LEER[sprache] : `${z(s.nutzbare_stablaenge_cm)} cm`;
   return {
-    zeile: [
-      name(set),
-      z(s.gesamtlaenge_cm),
-      anteil === undefined ? z(s.nutzbare_stablaenge_cm) : `${z(s.nutzbare_stablaenge_cm)} ${anteil} %`,
-      // A diameter from a photo and a free cord length that rests on an assumed striker extension carry a mark.
-      [z(s.durchmesser_mm), s.durchmesser_mm !== undefined && s.durchmesser_herkunft === 'foto' ? w.foto : '']
-        .filter(Boolean)
-        .join(' '),
-      z(k.nutzbarer_griff_cm),
-      m.freie_laenge_cm === undefined && m.schnurmessung === 'keine-schnur'
-        ? w.schnurmessung['keine-schnur']
-        : [z(m.freie_laenge_cm), m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme ? w.annahme : '']
-            .filter(Boolean)
-            .join(' '),
+    name: name(set),
+    werte: [
+      [KARTE[sprache].labels[0], KARTE[sprache].platz(plaetzeSoll(produkte).get(sid)!, sets)],
+      [KARTE[sprache].labels[1], anteil === undefined ? nutzbar : `${nutzbar} ${anteil} % ${B[sprache]}`],
+      [KARTE[sprache].labels[2], z(k.scharfe_kanten)],
     ],
-    einheiten: {
-      zellen: [
-        einheit(s.gesamtlaenge_cm, 'cm'),
-        null,
-        einheit(s.durchmesser_mm, 'mm'),
-        einheit(k.nutzbarer_griff_cm, 'cm'),
-        einheit(m.freie_laenge_cm, 'cm'),
-      ],
-      nutzbar: einheit(s.nutzbare_stablaenge_cm, 'cm'),
-      anzahl: [
-        s.gesamtlaenge_cm,
-        s.nutzbare_stablaenge_cm,
-        s.durchmesser_mm,
-        k.nutzbarer_griff_cm,
-        m.freie_laenge_cm,
-      ].filter((x) => x !== undefined).length,
-    },
+    marken: markenSoll(sprache, set.data),
     bloecke: [
       {
         titel: `${BLOCKTITEL[sprache].stab}: ${name(stab)}`,
@@ -2121,7 +2368,13 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
           [L('sets', 'verlStriker'), z(k.paracord_cm)],
           // The rod extension of a range is its maximum ("Begriffe erklärt").
           [L('sets', 'verlStab'), z(s.paracord_max_cm)],
-          [L('sets', 'frei'), z(m.freie_laenge_cm)],
+          // A free cord length that rests on an assumed striker extension carries the mark, after one space.
+          [
+            L('sets', 'frei'),
+            m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true
+              ? `${z(m.freie_laenge_cm)} ${w.annahme}`
+              : z(m.freie_laenge_cm),
+          ],
           [L('sets', 'gesamt'), z(s.gesamtlaenge_cm)],
           [L('sets', 'puffer'), z(m.puffer_cm)],
           [L('sets', 'mindest'), z(m.mindestschnur_cm)],
@@ -2135,35 +2388,25 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
   };
 }
 
-/** The same as the page shows it, for one row and its details row (satzzeilen). */
-function istSatz(paar: ReturnType<typeof satzzeilen>['paare'][number]) {
-  const werte = paar.zeile.zellen.slice(1);
-  const wertSpan = (html: string) => tags(html, 'span').find((x) => x.class === 'mess-wert');
-  const nutzbar = wertSpan(werte[1]?.html ?? '');
-  const zeileHtml = paar.zeile.zellen.map((z) => `<${z.tag} ${Object.keys(z.attr).join(' ')}>${z.html}`).join('');
+/** The same as the page shows it, for the card of one set (kartenliste). */
+function istSatz(karte: Karte) {
   return {
-    zeile: paar.zeile.zellen.map((z) => z.text),
-    einheiten: {
-      // On the cell, or (the diameter and the free cord length, which may carry a mark) on the span of the value.
-      zellen: werte.map(
-        (z, i) => z.attr['data-einheit'] ?? (i === 1 ? null : (wertSpan(z.html)?.['data-einheit'] ?? null)),
-      ),
-      nutzbar: nutzbar?.['data-einheit'] ?? null,
-      anzahl: [...zeileHtml.matchAll(/data-einheit\b/g)].length,
+    name: karte.name.text,
+    werte: karte.werte.map((x) => [x.label, x.text]),
+    marken: karte.marken ?? [],
+    bloecke: karte.bloecke.map((b) => ({ titel: b.titel, zeilen: b.reihen.map((r) => [r.label, rein(r.html)]) })),
+    eignung: karte.eignung && {
+      titel: karte.eignung.titel,
+      zeilen: karte.eignung.reihen.map((r) => [r.label, rein(r.html)]),
     },
-    bloecke: paar.bloecke.map((b) => ({ titel: b.titel, zeilen: b.reihen.map((r) => [r.label, rein(r.html)]) })),
-    eignung: paar.eignung && {
-      titel: paar.eignung.titel,
-      zeilen: paar.eignung.reihen.map((r) => [r.label, rein(r.html)]),
-    },
-    links: tags(paar.details.zellen[0]?.html ?? '', 'a').map((a) => a.href),
+    links: tags(karte.details, 'a').map((a) => a.href),
   };
 }
 
 describe.each(SPRACHEN)('every value of every rod, striker and set in its place (%s)', (sprache) => {
-  it('shows every value in the row of its set and in the right block of "Alle Maße", for every set that has the product', async () => {
+  it('shows every value on the card of its set and in the right block of "Alle Maße", for every set that has the product', async () => {
     const produkte = produkteAusDateien();
-    // Every field of the files is shown by the row or the blocks, or left out on purpose.
+    // Every field of the files is shown by the card or the blocks, or left out on purpose.
     for (const p of produkte.filter((x) => x.data.messungen)) {
       const m = roh(`${p.id}.json`).messungen as Record<string, unknown>;
       const felder = Object.keys(m);
@@ -2179,19 +2422,16 @@ describe.each(SPRACHEN)('every value of every rod, striker and set in its place 
           IM_HINWEIS[f][sprache],
         );
     }
-    const tab = satzzeilen(messteil(await rendern(sprache)));
-    expect(tab.paare.map((x) => x.zeile.attr.id).sort(), 'sets').toEqual([...IDS.sets]);
-    for (const paar of tab.paare) {
-      const sid = paar.zeile.attr.id;
-      expect(istSatz(paar), sid).toEqual(sollSatz(produkte, sid, sprache));
-    }
+    const liste = karten(messteil(await rendern(sprache)));
+    expect(liste.map((x) => x.id).sort(), 'sets').toEqual([...IDS.sets]);
+    for (const karte of liste) expect(istSatz(karte), karte.id).toEqual(sollSatz(produkte, karte.id, sprache));
     // Every rod and striker is the block of at least one set (the sets of the files name them all).
     const genannt = (feld: 'stab' | 'striker') => new Set(IDS.sets.map((sid) => SETS[sid][feld]));
     expect([...genannt('stab')].sort(), 'rods in a set').toEqual([...IDS.staebe]);
     expect([...genannt('striker')].sort(), 'strikers in a set').toEqual([...IDS.striker]);
     // The two Bushmen sets share rod and striker: the same blocks in both, the cord their own.
     const [abWerk, optimiert] = ['set-bushmen-hardy-xl-ab-werk', 'set-bushmen-hardy-xl-optimiert'].map(
-      (sid) => istSatz(tab.paare.find((x) => x.zeile.attr.id === sid)!).bloecke,
+      (sid) => istSatz(karteVon(liste, sid)).bloecke,
     );
     expect([SETS['set-bushmen-hardy-xl-ab-werk'].stab, SETS['set-bushmen-hardy-xl-optimiert'].stab]).toEqual([
       'stab-bushmen-hardy-xl',
@@ -2200,56 +2440,101 @@ describe.each(SPRACHEN)('every value of every rod, striker and set in its place 
     expect(optimiert[0], 'the rod of both Bushmen sets').toEqual(abWerk[0]);
     expect(optimiert[1], 'the striker of both Bushmen sets').toEqual(abWerk[1]);
     expect(optimiert[2], 'the cord of each Bushmen set (control)').not.toEqual(abWerk[2]);
-    // No unit in a short column name of the stacked view: the unit follows the value there.
+    // Controls of the real data: both marks, one mark, none (the marks only for a "ja").
     expect(
-      tab.paare
-        .flatMap((x) => x.zeile.zellen.map((z) => z.attr['data-label'] ?? ''))
-        .filter((l) => /\((?:cm|mm)\)/.test(l)),
-    ).toEqual([]);
+      ['set-forest-fundamentals-beast-8-zoll', 'set-oedland-xxl-20-cm', 'set-newaner-xxl'].map(
+        (sid) => karteVon(liste, sid).marken,
+      ),
+    ).toEqual([[KARTE[sprache].marken.kinder, KARTE[sprache].marken.links], [KARTE[sprache].marken.kinder], null]);
   });
 
-  it('with changed data: empty values without unit, share or bar; the manufacturer sentence alone as a note; no line without a note', async () => {
+  it('with changed data: empty values without unit, share or bar; the manufacturer sentence alone as a note; no line without a note; ranks and order follow', async () => {
     const produkte = produkteAusDateien();
     const m = (id: string) => produkte.find((x) => x.id === id)!.data.messungen as Werte;
     for (const f of ['gesamtlaenge_cm', 'durchmesser_mm', 'durchmesser_herkunft'])
       delete m('stab-light-my-fire-army')[f];
     delete m('stab-exotac-polystriker-xl').bauart;
+    delete m('stab-ember-rock-xxl').nutzbare_stablaenge_cm;
     delete m('striker-newaner-xxl').nutzbarer_griff_cm;
+    delete m('striker-newaner-xxl').scharfe_kanten;
     delete m('set-newaner-xxl').freie_laenge_cm;
     for (const id of ['striker-sharpal-129n', 'stab-oedland-xxl-20-cm']) {
       delete m(id).notiz;
       delete m(id).notiz_en;
     }
     stand.produkte = produkte;
-    const tab = satzzeilen(messteil(await rendern(sprache)));
-    for (const paar of tab.paare) {
-      const sid = paar.zeile.attr.id;
-      expect(istSatz(paar), sid).toEqual(sollSatz(produkte, sid, sprache));
-    }
-    // Controls: the changes reached the page.
-    const zeile = (sid: string) => tab.paare.find((x) => x.zeile.attr.id === sid)!;
+    const liste = karten(messteil(await rendern(sprache)));
+    for (const karte of liste) expect(istSatz(karte), karte.id).toEqual(sollSatz(produkte, karte.id, sprache));
     expect(
-      zeile('set-light-my-fire-army')
-        .zeile.zellen.map((z) => z.text)
-        .slice(1, 4),
-    ).toEqual([LEER[sprache], sprache === 'de' ? '5,6' : '5.6', LEER[sprache]]);
-    expect(balken(zeile('set-light-my-fire-army').zeile.zellen[ANTEIL]).svg, 'bar without overall length').toEqual([]);
+      liste.map((x) => x.id),
+      'order of the cards',
+    ).toEqual(ordnungSoll(produkte, sprache));
+    // Controls: the changes reached the page, and the ranks changed.
     expect(
-      zeile('set-newaner-xxl')
-        .zeile.zellen.slice(4)
-        .map((z) => [z.text, z.attr['data-einheit']]),
-    ).toEqual([
-      [LEER[sprache], undefined],
-      [LEER[sprache], undefined],
-    ]);
-    expect(rein(zeile('set-silent-bushcraft-xxxl-sharpal-129n').bloecke[1].reihen.at(-1)!.html)).toBe(
+      liste.map((x) => x.id),
+      'order of the cards changed (control)',
+    ).not.toEqual(ORDNUNG.map(([id]) => id));
+    expect(karteVon(liste, 'set-light-my-fire-army').werte[ANTEIL].text, 'without overall length').toBe(
+      sprache === 'de' ? '5,6 cm' : '5.6 cm',
+    );
+    expect(balken(karteVon(liste, 'set-light-my-fire-army').werte[ANTEIL]).svg, 'bar without overall length').toEqual(
+      [],
+    );
+    expect(karteVon(liste, 'set-ember-rock-xxl').werte[ANTEIL].text, 'without usable length').toBe(LEER[sprache]);
+    expect(karteVon(liste, 'set-newaner-xxl').werte[2].text, 'without sharp edges').toBe(LEER[sprache]);
+    expect(rein(karteVon(liste, 'set-silent-bushcraft-xxxl-sharpal-129n').bloecke[1].reihen.at(-1)!.html)).toBe(
       WOERTER[sprache].material(sprache === 'de' ? 'Wolframkarbid' : 'tungsten carbide'),
     );
   });
 });
 
-describe.each(SPRACHEN)('the block "Eignung" / "Suitability" with changed ratings (%s)', (sprache) => {
-  it('shows each of ja, eingeschraenkt, nein and ungeprueft for both ratings as the file has it, whatever the rule would give', async () => {
+describe.each(SPRACHEN)('the order of the cards with ties made on purpose (%s)', (sprache) => {
+  /** A set added with the measurements of another set (so the same five values and the same rank), its own name. */
+  const kopie = (liste: Produkt[], von: string, id: string, name: string, nameEn?: string) => {
+    const vorlage = structuredClone(liste.find((x) => x.id === von)!);
+    const data = { ...vorlage.data, name, name_en: nameEn } as Produkt['data'];
+    if (nameEn === undefined) delete (data as { name_en?: string }).name_en;
+    return { ...vorlage, id, data } as Produkt;
+  };
+
+  it('puts sets of the same rank in the order of their names in the language of the page, not of their ids', async () => {
+    const echt = produkteAusDateien();
+    // Three sets with the values of the Newaner: their names before it, after it, and in German after but in English
+    // before it; their ids the other way round.
+    const liste = [
+      ...echt,
+      kopie(echt, 'set-newaner-xxl', 'set-zzz-anfang', 'AAA Anfang'),
+      kopie(echt, 'set-newaner-xxl', 'set-aaa-ende', 'ZZZ Ende'),
+      kopie(echt, 'set-newaner-xxl', 'set-mmm-sprache', 'Zebra Kopie', 'Aardvark copy'),
+    ];
+    stand.produkte = liste;
+    const gerendert = karten(messteil(await rendern(sprache)));
+    const ids = gerendert.map((k) => k.id);
+    const gleich = ['set-newaner-xxl', 'set-zzz-anfang', 'set-aaa-ende', 'set-mmm-sprache'];
+    const plaetze = plaetzeSoll(liste);
+    expect(new Set(gleich.map((id) => plaetze.get(id))).size, 'one rank for the four (control)').toBe(1);
+    expect(
+      ids.filter((id) => gleich.includes(id)),
+      'the four of the same rank',
+    ).toEqual(
+      sprache === 'de'
+        ? ['set-zzz-anfang', 'set-newaner-xxl', 'set-mmm-sprache', 'set-aaa-ende']
+        : ['set-zzz-anfang', 'set-mmm-sprache', 'set-newaner-xxl', 'set-aaa-ende'],
+    );
+    // Next to each other, where their rank puts them, the whole list as worked out from the products.
+    const start = ids.indexOf('set-zzz-anfang');
+    expect(ids.slice(start, start + 4).sort(), 'the four together').toEqual([...gleich].sort());
+    expect(ids, 'the whole order').toEqual(ordnungSoll(liste, sprache));
+    // Their rank on each card is the same, the next rank is skipped (1, 2, 2, 4).
+    const platz = plaetze.get('set-newaner-xxl')!;
+    for (const id of gleich) expect(karteVon(gerendert, id).werte[0].text, id).toBe(KARTE[sprache].platz(platz, 16));
+    const danach = ids[start + 4];
+    expect(plaetze.get(danach), 'the rank after the four').toBe(platz + 4);
+  });
+});
+
+describe.each(SPRACHEN)('the block "Eignung" / "Suitability" and the marks with changed ratings (%s)', (sprache) => {
+  it('shows each of ja, eingeschraenkt, nein and ungeprueft for both ratings as the file has it, whatever the rule would give; a mark only for "ja"', async () => {
     const produkte = produkteAusDateien();
     const setzen = (id: string, kinderfreundlich: Stufe, linkshaender: Stufe) => {
       const p = produkte.find((x) => x.id === id);
@@ -2261,42 +2546,64 @@ describe.each(SPRACHEN)('the block "Eignung" / "Suitability" with changed rating
     setzen('set-ember-rock-xxl', 'eingeschraenkt', 'nein');
     setzen('set-newaner-xxl', 'nein', 'eingeschraenkt');
     setzen('set-forest-fundamentals-beast-8-zoll', 'ungeprueft', 'ja');
+    // The Silent Bushcraft has "ja" for both in its file: "eingeschraenkt" takes both marks away.
+    setzen('set-silent-bushcraft-xxxl-sharpal-129n', 'eingeschraenkt', 'eingeschraenkt');
     stand.produkte = produkte;
-    const tab = satzzeilen(messteil(await rendern(sprache)));
-    const eignung = (sid: string) =>
-      tab.paare.find((x) => x.zeile.attr.id === sid)!.eignung?.reihen.map((r) => [r.label, r.text]);
+    const liste = karten(messteil(await rendern(sprache)));
+    const eignung = (sid: string) => karteVon(liste, sid).eignung?.reihen.map((r) => [r.label, r.text]);
+    const marken = (sid: string) => karteVon(liste, sid).marken;
     const e = EIGNUNG[sprache];
-    expect(eignung('set-light-my-fire-army')).toEqual([
-      [e.kinder, e.werte.kinder.ja],
-      [e.links, e.werte.links.ungeprueft],
-    ]);
+    const mk = KARTE[sprache].marken;
+    expect(eignung('set-light-my-fire-army')).toEqual([[...e.regel.kinder], [e.links, e.werte.ungeprueft]]);
+    expect(marken('set-light-my-fire-army')).toEqual([mk.kinder]);
     expect(eignung('set-ember-rock-xxl')).toEqual([
-      [e.kinder, e.werte.kinder.eingeschraenkt],
-      [e.links, e.werte.links.nein],
+      [e.kinder, e.werte.eingeschraenkt],
+      [e.links, e.werte.nein],
     ]);
+    expect(marken('set-ember-rock-xxl'), 'no list of marks without a "ja"').toBeNull();
     expect(eignung('set-newaner-xxl')).toEqual([
-      [e.kinder, e.werte.kinder.nein],
-      [e.links, e.werte.links.eingeschraenkt],
+      [e.kinder, e.werte.nein],
+      [e.links, e.werte.eingeschraenkt],
     ]);
+    expect(marken('set-newaner-xxl')).toBeNull();
     expect(eignung('set-forest-fundamentals-beast-8-zoll')).toEqual([
-      [e.kinder, e.werte.kinder.ungeprueft],
-      [e.links, e.werte.links.ja],
+      [e.kinder, e.werte.ungeprueft],
+      [...e.regel.links],
     ]);
-    // every other row as its file has it, every block of every row in its place
-    for (const paar of tab.paare)
-      expect(istSatz(paar), paar.zeile.attr.id).toEqual(sollSatz(produkte, paar.zeile.attr.id, sprache));
-    // no rating text outside the block of the ratings, and none in the row of the set
-    for (const paar of tab.paare) {
-      const ausserhalb = [paar.zeile, ...paar.bloecke]
-        .map((x) =>
-          'zellen' in x
-            ? x.zellen.map((z) => z.text).join(' ')
-            : x.titel + ' ' + x.reihen.map((r) => r.label + ' ' + r.text).join(' '),
-        )
-        .join(' ');
-      expect(ausserhalb, paar.zeile.attr.id).not.toContain(e.kinder);
-      expect(ausserhalb, paar.zeile.attr.id).not.toContain(e.werte.kinder.ja);
+    expect(marken('set-forest-fundamentals-beast-8-zoll')).toEqual([mk.links]);
+    expect(eignung('set-silent-bushcraft-xxxl-sharpal-129n')).toEqual([
+      [e.kinder, e.werte.eingeschraenkt],
+      [e.links, e.werte.eingeschraenkt],
+    ]);
+    expect(marken('set-silent-bushcraft-xxxl-sharpal-129n')).toBeNull();
+    // every other card as its file has it, every block of every card in its place
+    for (const karte of liste) expect(istSatz(karte), karte.id).toEqual(sollSatz(produkte, karte.id, sprache));
+    // No "ja" and no "yes" as a level: a "ja" is the mark, the block only says why.
+    for (const karte of liste)
+      expect(
+        karte.eignung!.reihen.map((r) => r.text).filter((t) => /^(?:ja|yes)\b/i.test(t)),
+        karte.id,
+      ).toEqual([]);
+    // No rating text outside its place: the marks only in the list of marks of the head, the labels and rules of the
+    // block only in the block "Eignung"; nothing of them in the name, the values or the other blocks.
+    for (const karte of liste) {
+      const kopfOhneMarken = text(
+        karte.marken === null
+          ? karte.kopf
+          : karte.kopf.replace(element(karte.kopf, /<ul\b[^>]*class="set-marken"/), ' '),
+      );
+      const ausserhalb = [
+        kopfOhneMarken,
+        ...karte.bloecke.flatMap((b) => [b.titel, ...b.reihen.map((r) => `${r.label} ${r.text}`)]),
+      ].join(' ');
+      for (const wort of [mk.kinder, mk.links, e.kinder, e.links, e.regel.kinder[1], e.regel.links[1]])
+        expect(ausserhalb, `${karte.id}: ${wort}`).not.toContain(wort);
     }
+    // In the head, the marks come after the values.
+    const karte = karteVon(liste, 'set-light-my-fire-army');
+    expect(karte.kopf.indexOf('class="set-marken"'), 'marks after the values').toBeGreaterThan(
+      karte.kopf.indexOf(karte.werteHtml),
+    );
   });
 });
 
@@ -2333,9 +2640,11 @@ describe('a rod or striker with measurements that is in no set', () => {
       const ohne = kopie(produkteAusDateien(), 'stab-light-my-fire-army', 'stab-ohne-messungen');
       delete (ohne.data as { messungen?: unknown }).messungen;
       stand.produkte = [...produkteAusDateien().filter((x) => x.id !== 'set-bushmen-hardy-xl-optimiert'), ohne];
-      const tab = satzzeilen(messteil(await rendern(sprache)));
-      expect(tab.paare.map((x) => x.zeile.attr.id)).not.toContain('set-bushmen-hardy-xl-optimiert');
-      expect(tab.paare).toHaveLength(IDS.sets.length - 1);
+      const liste = karten(messteil(await rendern(sprache)));
+      expect(liste.map((x) => x.id)).not.toContain('set-bushmen-hardy-xl-optimiert');
+      expect(liste).toHaveLength(IDS.sets.length - 1);
+      // The rank counts the twelve sets that are left.
+      expect(liste[0].werte[0].text).toBe(KARTE[sprache].platz(1, IDS.sets.length - 1));
     });
   });
 });
@@ -2408,10 +2717,10 @@ const BEGRIFFE = {
   ],
 } as const;
 
-describe.each(SPRACHEN)('terms, hint box and notes of the table (%s)', (sprache) => {
+describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprache) => {
   const fall = FALL[sprache];
 
-  it('explains every term in "Begriffe erklärt", closed as delivered, below the table and the hint box; box and dates outside every collapsible block', async () => {
+  it('explains every term in "Begriffe erklärt", closed as delivered, below the cards and the hint box; box and dates outside every collapsible block', async () => {
     const teil = messteil(await rendern(sprache));
     const begriffe = element(teil, /<details\b[^>]*\bmess-begriffe\b[^>]*>/);
     // Closed: no open attribute, nothing but the class.
@@ -2439,13 +2748,14 @@ describe.each(SPRACHEN)('terms, hint box and notes of the table (%s)', (sprache)
     expect(eintraege.find((e) => e.begriff === BEGRIFFE[sprache][2])!.erklaerung).toMatch(
       sprache === 'de' ? /Am Striker ist es das Stück Paracord/ : /At the striker it is the piece of paracord/,
     );
-    // Order: table, hint box, terms, dates. Box and dates are outside every collapsible block (shown as delivered).
+    // Order: cards, hint box, terms, dates. Box and dates are outside every collapsible block (shown as delivered).
     const stelle = (muster: RegExp) => teil.search(muster);
-    const reihenfolge = [/<\/table>/, /class="box box-hinweis"/, /\bmess-begriffe\b/, /<p class="klein">/].map(stelle);
+    const ende = teil.indexOf(kartenliste(teil).html) + kartenliste(teil).html.length;
+    const reihenfolge = [ende, ...[/class="box box-hinweis"/, /\bmess-begriffe\b/, /<p class="klein">/].map(stelle)];
     expect(reihenfolge.every((i) => i > 0)).toBe(true);
     expect(
       [...reihenfolge].sort((a, b) => a - b),
-      'order of table, box, terms, dates',
+      'order of cards, box, terms, dates',
     ).toEqual(reihenfolge);
     expect([...teil.matchAll(/<details\b/g)], 'collapsible blocks').toHaveLength(IDS.sets.length + 1);
     const ausserhalb = text(teil.replace(/<details\b[\s\S]*?<\/details>/g, ' '));
@@ -2474,82 +2784,91 @@ describe.each(SPRACHEN)('terms, hint box and notes of the table (%s)', (sprache)
     const seite = text(html.replace(/<script\b[\s\S]*?<\/script>/g, ' '));
     expect(seite.match(/\bkein(?:e|en)? Hinweis\b/i), 'kein Hinweis').toBeNull();
     expect(seite.match(/\bnone\b/i), 'none').toBeNull();
-    const tab = satzzeilen(messteil(html));
+    const liste = karten(messteil(html));
     // Control: there are blocks with a note line and blocks without one.
-    const hinweise = tab.paare.flatMap((x) =>
+    const hinweise = liste.flatMap((x) =>
       x.bloecke.map((b) => b.reihen.some((r) => r.label === SPALTEN.sets.at(-1)![sprache])),
     );
     expect(new Set(hinweise)).toEqual(new Set([true, false]));
     expect(
-      tab.paare.flatMap((x) =>
-        x.bloecke.flatMap((b) =>
-          b.reihen.filter((r) => !rein(r.html) || !r.label).map((r) => `${x.zeile.attr.id}: ${r.label}`),
-        ),
+      liste.flatMap((x) =>
+        [...x.werte, ...x.alle.flatMap((b) => b.reihen)]
+          .filter((r) => !rein(r.html) || !r.label)
+          .map((r) => `${x.id}: ${r.label}`),
       ),
       'empty lines',
     ).toEqual([]);
-    // Every term of a block has its value: as many dt as dd.
-    for (const x of tab.paare) {
-      const html = x.details.zellen[0].html;
-      expect([...html.matchAll(/<dt\b/g)].length, x.zeile.attr.id).toBe([...html.matchAll(/<dd\b/g)].length);
-      expect([...html.matchAll(/<dt\b/g)].length, x.zeile.attr.id).toBe(x.alle.flatMap((b) => b.reihen).length);
+    // Every term of a block and of the card has its value: as many dt as dd.
+    for (const x of liste) {
+      const html = x.details;
+      expect([...html.matchAll(/<dt\b/g)].length, x.id).toBe([...html.matchAll(/<dd\b/g)].length);
+      expect([...html.matchAll(/<dt\b/g)].length, x.id).toBe(x.alle.flatMap((b) => b.reihen).length);
+      expect([...x.kopf.matchAll(/<dt\b/g)].length, `${x.id}: head`).toBe([...x.kopf.matchAll(/<dd\b/g)].length);
+      expect([...x.kopf.matchAll(/<dt\b/g)].length, `${x.id}: head`).toBe(KARTE[sprache].labels.length);
     }
   });
 });
 
-// --- Marks in the row, old anchors, headers, headings, the sentences on the data (review of 11 December 2026) -------
+// --- The mark "Annahme", old anchors, headings, the sentences on the data (review of 11 December 2026, cards of 18 December 2026)
 //
-// - The marks of a value that rests on something else: "aus Foto" / "from photo" after the rod diameter of a set whose
-//   rod has a diameter measured from a photo, "Annahme" / "assumption" after the free cord length of a set whose
-//   striker extension is an assumption (striker_verlaengerung_annahme), in no other cell and nowhere else in the table;
-//   after the value (outside the span that carries the unit of the stacked view), one space between them. In the real
-//   data: four sets with a rod from a photo, the Ours Furtif set with the assumption (a fixed list, checked against the
-//   product files). With changed data: a rod no longer from a photo, a rod from a photo without a diameter, a rod of
-//   two sets from a photo (both), the flag false, absent, on another set, on a set without free cord length or without
-//   a cord. The schema takes the flag for a set only, as true or false. In the browser (stacked and wide view,
-//   accessible names): tests/e2e/messdaten.spec.ts.
+// - The mark of a value that rests on an assumption: "Annahme" / "assumption" after the free cord length in the block
+//   "Schnur" / "Cord" of a set whose striker extension is an assumption (striker_verlaengerung_annahme), nowhere else on
+//   the card or in the part of the cards; after the value, one space between, in a span of its own. In the real data:
+//   the Ours Furtif set (checked against the product files). With changed data: the flag false, absent, on another set,
+//   on a set without free cord length or without a cord. The former mark "aus Foto" / "from photo" of a diameter from a
+//   photo is gone with the table (operator's decision of 18 December 2026): the line "Herkunft Durchmesser" of the block
+//   "Stab" says it (checked with every value in sollSatz), and the word stands nowhere in the part of the cards. The
+//   schema takes the flag for a set only, as true or false. In the browser: tests/e2e/messdaten.spec.ts.
 // - Old anchors: every id of the comparison pages on main at c1b0ad1 (the last build with the tables of rods, strikers
-//   and sets) is on the page exactly once, and no id is there twice. The ids of the two tables that are gone are empty
-//   spans in the section of the table, before its heading, and so are the ids of their captions; each rod and striker
-//   id an empty span in the row header of one set that has that rod or striker, its own set (Messdaten.astro, heimat):
-//   first the set whose id is the product id with "set-" instead of "stab-" / "striker-", then the first set in the
-//   order of the table whose rod and striker have the same name, else the first set in the order of the table. Pinned
-//   for every rod and striker of the real data (the Wildo striker on the Wildo set, not on the Ours Furtif set before
-//   it; the Bushmen rod on "ab Werk"; the Sharpal on the Silent Bushcraft set) and with added sets that tell the three
-//   steps apart, the order of the table (by name) apart from the order of the ids.
-// - headers: the details cell of each set names the row header of its own set row, an existing th of the table.
-// - Headings: one h1, then no level skipped; in the part of the table the h3 of the table, the three block titles of
-//   every set and "Begriffe erklärt" as h4, the latter in the summary of its details element.
+//   and sets) is on the page exactly once, and no id is there twice. The ids of the two tables that are gone and of their
+//   captions are empty spans in the section of the cards, before its heading; the id of the caption of the set table
+//   ("sets-caption") an empty span in that section after the heading; each set id the card of the set, "<set>-name" its
+//   h4; each rod and striker id an empty span at the start of the card of one set that has that rod or striker, its own
+//   set (Messdaten.astro, heimat): first the set whose id is the product id with "set-" instead of "stab-" /
+//   "striker-", then the first set by name whose rod and striker have the same name, else the first set by name (in the
+//   language of the page; not the order of the cards, which follows the rank, so an anchor does not move when a rank
+//   changes). Pinned for every rod and striker of the real data (the Wildo striker on the Wildo set, not on the Ours
+//   Furtif set; the Bushmen rod on "ab Werk"; the Sharpal on the Silent Bushcraft set) and with added sets that tell
+//   the three steps apart, and the order by name apart from the order of the ids and of the cards.
+// - Each group of "Alle Maße" is labelled by the h5 of its own card ("<set>-<block>", existing, once).
+// - Headings: one h1, then no level skipped; in the part of the cards the h3 of the list, per card the name as h4 and
+//   the four block titles as h5, then "Begriffe erklärt" as h4, in the summary of its details element.
 // - The sentences on the dates: each sentence with a date starts with its group ("Datenstand Stäbe:", "Rod data as
 //   of:" ...), none with a bare "Datenstand:" / "Data as of:"; the hole diameters of rods and strikers in one sentence,
-//   once on the page, the last one under the table; with changed data too.
+//   once on the page, the last one under the cards; with changed data too.
 
-type Marke = 'foto' | 'annahme';
-/** Column of the rod diameter and of the free cord length in a set row (the row header is column 0). */
-const SPALTE_DURCHMESSER = 3;
-const SPALTE_FREI = 5;
-/** The marks of the real data: [set, column, mark]. */
-const MARKEN_ECHT: [string, number, Marke][] = [
-  ['set-ember-rock-xxl', SPALTE_DURCHMESSER, 'foto'],
-  ['set-newaner-xxl', SPALTE_DURCHMESSER, 'foto'],
-  ['set-oedland-xxl-20-cm', SPALTE_DURCHMESSER, 'foto'],
-  ['set-ours-furtif-xl-wildo-striker', SPALTE_FREI, 'annahme'],
-  ['set-silent-bushcraft-xxxl-sharpal-129n', SPALTE_DURCHMESSER, 'foto'],
-];
-/** A mark of a cell, as the page writes it (class and text). */
+/** The sets of the real data whose free cord length rests on an assumed striker extension (the mark "Annahme"). */
+const ANNAHME_ECHT = ['set-ours-furtif-xl-wildo-striker'];
+/** The marks of a piece of HTML, as the page writes them (class and text). */
 const MARKE = /<span\b[^>]*class="[^"]*\bmess-marke\b[^"]*"[^>]*>([\s\S]*?)<\/span>/g;
-/** The marks of the value cells of the set rows: [set, column, text], sorted by set and column. */
-const marken = (teil: string) =>
-  satzzeilen(teil)
-    .paare.flatMap((x) =>
-      x.zeile.zellen.flatMap((z, j) =>
-        [...z.html.matchAll(MARKE)].map((m): [string, number, string] => [x.zeile.attr.id, j, text(m[1])]),
+/**
+ * Every mark in the cards: [set, place, text], the place the block and line it stands in ("schnur: <label>"), or
+ * "kopf" for the head of the card, sorted by set.
+ */
+const marken = (html: string) =>
+  karten(html)
+    .flatMap((k) => [
+      ...[...k.kopf.matchAll(MARKE)].map((m): [string, string, string] => [k.id, 'kopf', text(m[1])]),
+      ...k.alle.flatMap((b) =>
+        b.reihen.flatMap((r) =>
+          [...`${r.label} ${r.html}`.matchAll(MARKE)].map((m): [string, string, string] => [
+            k.id,
+            `${b.art}: ${r.label.replace(MARKE, '').trim()}`,
+            text(m[1]),
+          ]),
+        ),
       ),
-    )
-    .sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]);
-/** The expected marks in the words of the language. */
-const markenText = (liste: [string, number, Marke][], sprache: Sprache) =>
-  liste.map(([sid, j, w]): [string, number, string] => [sid, j, WOERTER[sprache][w]]);
+    ])
+    .sort((a, b) => a[0].localeCompare(b[0]));
+/** Where the mark "Annahme" has to stand: the line of the free cord length in the block "Schnur". */
+const freiOrt = (sprache: Sprache) =>
+  `schnur: ${zeilenLabel(
+    SPALTEN.sets.find((x) => x.key === 'frei')!,
+    sprache,
+  )}`;
+/** The expected marks: the mark "Annahme" in the line of the free cord length of each set. */
+const annahmeMarken = (sets: string[], sprache: Sprache) =>
+  [...sets].sort().map((sid): [string, string, string] => [sid, freiOrt(sprache), WOERTER[sprache].annahme]);
 
 describe('schema: the assumption of the striker extension', () => {
   it('takes it for a set as true or false, refuses it for a rod or a striker and as text', () => {
@@ -2565,59 +2884,53 @@ describe('schema: the assumption of the striker extension', () => {
   });
 });
 
-describe.each(SPRACHEN)('marks "aus Foto" and "Annahme" in the rows of the sets (%s)', (sprache) => {
+describe.each(SPRACHEN)('the mark "Annahme" in the block "Schnur" of the cards; no mark "aus Foto" (%s)', (sprache) => {
   const komponente = (liste: Produkt[]) => container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
 
-  it('marks exactly the diameters from a photo and the free cord length on an assumption, after the value, one space between', async () => {
-    // Control: the fixed list is what the product files say (a rod with a diameter from a photo; the flag of a set
-    // with a free cord length).
-    const ausDaten = IDS.sets.flatMap((sid): [string, number, Marke][] => {
+  it('marks exactly the free cord length on an assumption, after the value, one space between; "aus Foto" nowhere', async () => {
+    // Control: the fixed list is what the product files say (the flag of a set with a free cord length).
+    const ausDaten = IDS.sets.filter((sid) => {
       const m = roh(`${sid}.json`).messungen as Record<string, unknown>;
-      const s = roh(`${m.stab}.json`).messungen as Record<string, unknown>;
-      return [
-        ...(s.durchmesser_mm !== undefined && s.durchmesser_herkunft === 'foto'
-          ? [[sid, SPALTE_DURCHMESSER, 'foto'] as [string, number, Marke]]
-          : []),
-        ...(m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true
-          ? [[sid, SPALTE_FREI, 'annahme'] as [string, number, Marke]]
-          : []),
-      ];
+      return m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true;
     });
-    expect(ausDaten, 'the list against the product files').toEqual(MARKEN_ECHT);
+    expect(ausDaten, 'the list against the product files').toEqual(ANNAHME_ECHT);
+    // Control: there are rods with a diameter from a photo, whose mark is gone.
+    expect(
+      IDS.staebe.filter(
+        (id) => (roh(`${id}.json`).messungen as Record<string, unknown>).durchmesser_herkunft === 'foto',
+      ).length,
+      'rods with a diameter from a photo (control)',
+    ).toBe(4);
 
     const teil = messteil(await rendern(sprache));
-    expect(marken(teil)).toEqual(markenText(MARKEN_ECHT, sprache));
-    // No mark anywhere else in the part of the table (blocks, terms, sentences).
-    expect([...teil.matchAll(/\bmess-marke\b/g)], 'marks in the part of the table').toHaveLength(MARKEN_ECHT.length);
-    // A marked cell: the value in its span (which carries the unit of the stacked view), one space, the mark.
-    const tab = satzzeilen(teil);
-    for (const [sid, j, w] of MARKEN_ECHT) {
-      const zelle = tab.paare.find((x) => x.zeile.attr.id === sid)!.zeile.zellen[j];
-      const m =
-        /^<span class="mess-wert"([^>]*)>([^<]*)<\/span>( )<span class="klein mess-marke">([^<]*)<\/span>$/.exec(
-          zelle.html.trim(),
-        );
-      expect(m, `${sid} ${j}: ${zelle.html}`).not.toBeNull();
-      expect(attribute(`<span${m![1]}>`)['data-einheit'], `${sid} ${j}: unit on the value`).toBe(
-        j === SPALTE_DURCHMESSER ? 'mm' : 'cm',
-      );
-      expect(rein(zelle.html), `${sid} ${j}`).toBe(`${m![2]} ${WOERTER[sprache][w]}`);
+    expect(marken(teil)).toEqual(annahmeMarken(ANNAHME_ECHT, sprache));
+    // No mark anywhere else in the part of the cards (head, other blocks, terms, sentences).
+    expect([...teil.matchAll(/\bmess-marke\b/g)], 'marks in the part of the cards').toHaveLength(ANNAHME_ECHT.length);
+    // The former mark of a diameter from a photo: not as a word, nor as a mark.
+    expect(text(teil), 'the mark "aus Foto"').not.toContain(WOERTER[sprache].foto);
+    // A marked line: the value, one space, the mark in its span, nothing else.
+    for (const sid of ANNAHME_ECHT) {
+      const zeile = karteVon(teil, sid).bloecke[2].reihen.find((r) => `schnur: ${r.label}` === freiOrt(sprache))!;
+      const m = /^([^<]*)( )<span class="klein mess-marke">([^<]*)<\/span>$/.exec(zeile.html);
+      expect(m, `${sid}: ${zeile.html}`).not.toBeNull();
+      expect(m![2], `${sid}: one space`).toBe(' ');
+      expect(FALL[sprache].zahl.test(m![1]), `${sid}: the value before the mark`).toBe(true);
+      expect(rein(zeile.html), sid).toBe(`${m![1]} ${WOERTER[sprache].annahme}`);
     }
   });
 
-  /** The cells of the changed data, with their text without a mark: [set, column, German, English]. */
-  type Kontrolle = [string, number, string, string];
+  /** The free cord length of a set in its block, without its mark. */
+  type Kontrolle = [string, string, string];
   const FAELLE: {
     fall: string;
     aendern: (m: (id: string) => Werte) => void;
-    soll: [string, number, Marke][];
+    soll: string[];
     ohne: Kontrolle[];
   }[] = [
     {
-      fall: 'a rod no longer from a photo, a rod from a photo without a diameter, a rod of two sets from a photo, the flag false, on another set, on a set without free cord length or without a cord',
+      fall: 'the flag false, on another set, on a set without free cord length or without a cord; rods from a photo changed',
       aendern: (m) => {
         m('stab-ember-rock-xxl').durchmesser_herkunft = 'eigene-messung';
-        delete m('stab-newaner-xxl-ohne-holzgriff').durchmesser_mm;
         m('stab-bushmen-hardy-xl').durchmesser_herkunft = 'foto';
         m('set-ours-furtif-xl-wildo-striker').striker_verlaengerung_annahme = false;
         m('set-wildo-fire-flash-pro-large').striker_verlaengerung_annahme = true;
@@ -2625,19 +2938,11 @@ describe.each(SPRACHEN)('marks "aus Foto" and "Annahme" in the rows of the sets 
         delete m('set-lebe-die-wildnis-xxl').freie_laenge_cm;
         m('set-silent-bushcraft-xxxl-sharpal-129n').striker_verlaengerung_annahme = true;
       },
-      soll: [
-        ['set-bushmen-hardy-xl-ab-werk', SPALTE_DURCHMESSER, 'foto'],
-        ['set-bushmen-hardy-xl-optimiert', SPALTE_DURCHMESSER, 'foto'],
-        ['set-oedland-xxl-20-cm', SPALTE_DURCHMESSER, 'foto'],
-        ['set-silent-bushcraft-xxxl-sharpal-129n', SPALTE_DURCHMESSER, 'foto'],
-        ['set-wildo-fire-flash-pro-large', SPALTE_FREI, 'annahme'],
-      ],
+      soll: ['set-wildo-fire-flash-pro-large'],
       ohne: [
-        ['set-ember-rock-xxl', SPALTE_DURCHMESSER, '12,79', '12.79'],
-        ['set-newaner-xxl', SPALTE_DURCHMESSER, LEER.de, LEER.en],
-        ['set-ours-furtif-xl-wildo-striker', SPALTE_FREI, '36', '36'],
-        ['set-lebe-die-wildnis-xxl', SPALTE_FREI, LEER.de, LEER.en],
-        ['set-silent-bushcraft-xxxl-sharpal-129n', SPALTE_FREI, 'keine Schnur', 'no cord'],
+        ['set-ours-furtif-xl-wildo-striker', '36', '36'],
+        ['set-lebe-die-wildnis-xxl', LEER.de, LEER.en],
+        ['set-silent-bushcraft-xxxl-sharpal-129n', LEER.de, LEER.en],
       ],
     },
     {
@@ -2645,8 +2950,8 @@ describe.each(SPRACHEN)('marks "aus Foto" and "Annahme" in the rows of the sets 
       aendern: (m) => {
         delete m('set-ours-furtif-xl-wildo-striker').striker_verlaengerung_annahme;
       },
-      soll: MARKEN_ECHT.filter(([, , w]) => w === 'foto'),
-      ohne: [['set-ours-furtif-xl-wildo-striker', SPALTE_FREI, '36', '36']],
+      soll: [],
+      ohne: [['set-ours-furtif-xl-wildo-striker', '36', '36']],
     },
   ];
 
@@ -2654,11 +2959,13 @@ describe.each(SPRACHEN)('marks "aus Foto" and "Annahme" in the rows of the sets 
     const liste = produkteAusDateien();
     aendern((id) => liste.find((x) => x.id === id)!.data.messungen as Werte);
     const html = await komponente(liste);
-    expect(marken(html)).toEqual(markenText(soll, sprache));
-    // Controls: the changed cells show their value or the text for no value, and nothing else.
-    const paare = satzzeilen(html).paare;
-    expect(ohne.map(([sid, j]) => [sid, j, paare.find((x) => x.zeile.attr.id === sid)!.zeile.zellen[j].text])).toEqual(
-      ohne.map(([sid, j, de, en]) => [sid, j, sprache === 'de' ? de : en]),
+    expect(marken(html)).toEqual(annahmeMarken(soll, sprache));
+    expect(text(html), 'the mark "aus Foto"').not.toContain(WOERTER[sprache].foto);
+    // Controls: the changed lines show their value or the text for no value, and nothing else.
+    const frei = (sid: string) =>
+      karteVon(html, sid).bloecke[2].reihen.find((r) => `schnur: ${r.label}` === freiOrt(sprache))!.text;
+    expect(ohne.map(([sid]) => [sid, frei(sid)])).toEqual(
+      ohne.map(([sid, de, en]) => [sid, sprache === 'de' ? de : en]),
     );
   });
 });
@@ -2717,9 +3024,9 @@ const ALTE_CAPTIONS: Record<Sprache, string[]> = {
   en: ['rods-caption', 'strikers-caption'],
 };
 /**
- * The set whose row header carries the old row id of each rod and striker of the real data: its own set. The Bushmen
- * rod and striker are in two sets (both the original pair): "ab Werk", first in the table; the Wildo striker is in the
- * Wildo set and the Ours Furtif set (first in the table): the Wildo set, whose id matches.
+ * The set whose card carries the old row id of each rod and striker of the real data: its own set. The Bushmen rod and
+ * striker are in two sets (both the original pair): "ab Werk", first by name; the Wildo striker is in the Wildo set and
+ * the Ours Furtif set (first by name): the Wildo set, whose id matches.
  */
 const HEIMAT: Record<string, string> = {
   'stab-bushmen-hardy-xl': 'set-bushmen-hardy-xl-ab-werk',
@@ -2746,11 +3053,11 @@ const HEIMAT: Record<string, string> = {
   'striker-sharpal-129n': 'set-silent-bushcraft-xxxl-sharpal-129n',
   'striker-wildo-fire-flash-pro-large': 'set-wildo-fire-flash-pro-large',
 };
-/** The set rows whose row header carries the empty anchor with an id. */
+/** The cards that carry the empty anchor with an id at their start (before the head). */
 const ankerIn = (html: string, id: string) =>
-  satzzeilen(html)
-    .paare.filter((x) => x.zeile.zellen[0].tag === 'th' && x.zeile.zellen[0].html.includes(`<span id="${id}"></span>`))
-    .map((x) => x.zeile.attr.id);
+  karten(html)
+    .filter((k) => k.anker.includes(id))
+    .map((k) => k.id);
 /** Every id of a page in order, scripts left out. */
 const alleIds = (html: string) =>
   [...html.replace(/<script\b[\s\S]*?<\/script>/g, '').matchAll(/<[a-z][a-z0-9-]*\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)]
@@ -2764,8 +3071,8 @@ const ueberschriftenVon = (html: string) =>
     text: text(m[3]),
   }));
 
-describe.each(SPRACHEN)('old anchors, headers and headings of the comparison page (%s)', (sprache) => {
-  it('keeps every id of the page on main at c1b0ad1 exactly once; no id twice; the old ids where they lead to the table', async () => {
+describe.each(SPRACHEN)('old anchors, labels and headings of the comparison page (%s)', (sprache) => {
+  it('keeps every id of the page on main at c1b0ad1 exactly once; no id twice; the old ids where they lead to the cards', async () => {
     const html = await rendern(sprache);
     const ids = alleIds(html);
     expect(ids.length, 'ids on the page (control)').toBeGreaterThan(ALTE_IDS[sprache].length);
@@ -2779,30 +3086,35 @@ describe.each(SPRACHEN)('old anchors, headers and headings of the comparison pag
       WEGGEFALLENE_IDS.filter((id) => anzahl(id) > 0),
       'ids gone with the table of the test method',
     ).toEqual([]);
-    // The sections of the tables that are gone: empty spans in the section of the table, before its heading.
+    // The sections of the tables that are gone: empty spans in the section of the cards, before its heading.
     const abschnitt = element(messteil(html), /<section\b[^>]*aria-labelledby="sets"[^>]*>/);
     const h3 = abschnitt.indexOf('<h3 id="sets">');
     for (const id of ALTE_ABSCHNITTE[sprache]) {
       const stelle = abschnitt.indexOf(`<span id="${id}"></span>`);
-      expect(stelle, `${id}: empty span in the section of the table`).toBeGreaterThan(-1);
+      expect(stelle, `${id}: empty span in the section of the cards`).toBeGreaterThan(-1);
       expect(stelle, `${id}: before the heading`).toBeLessThan(h3);
     }
-    // The rows of the rods and strikers that are gone: an empty span in the row header of a set that has it.
-    const tab = satzzeilen(messteil(html));
-    for (const [art, liste] of [
+    // The caption of the set table that is gone: an empty span in the section, after the heading, before the cards.
+    const caption = abschnitt.indexOf('<span id="sets-caption"></span>');
+    expect(caption, 'sets-caption: empty span after the heading').toBeGreaterThan(h3);
+    expect(caption, 'sets-caption: before the cards').toBeLessThan(abschnitt.indexOf('<ul class="set-karten"'));
+    // Every set id is its card, and "<set>-name" (the row header of the table) its name.
+    const liste = karten(messteil(html));
+    expect(liste.map((k) => k.id).sort()).toEqual([...IDS.sets]);
+    for (const k of liste) expect(k.name.attr.id, k.id).toBe(`${k.id}-name`);
+    // The rows of the rods and strikers that are gone: an empty span at the start of the card of a set that has it.
+    for (const [art, ids] of [
       ['stab', IDS.staebe],
       ['striker', IDS.striker],
     ] as const)
-      for (const id of liste) {
-        const in_ = tab.paare
-          .filter((x) => x.zeile.zellen[0].tag === 'th' && x.zeile.zellen[0].html.includes(`<span id="${id}"></span>`))
-          .map((x) => x.zeile.attr.id);
-        expect(in_, `${id}: row headers with it`).toHaveLength(1);
-        expect(SETS[in_[0]][art], `${id}: in the row of ${in_[0]}`).toBe(id);
+      for (const id of ids) {
+        const in_ = ankerIn(messteil(html), id);
+        expect(in_, `${id}: cards with it`).toHaveLength(1);
+        expect(SETS[in_[0]][art], `${id}: on the card of ${in_[0]}`).toBe(id);
       }
   });
 
-  it('keeps the ids of the captions of the old tables of rods and strikers once, as empty spans before the table heading', async () => {
+  it('keeps the ids of the captions of the old tables of rods and strikers once, as empty spans before the heading', async () => {
     const html = await rendern(sprache);
     const ids = alleIds(html);
     expect(
@@ -2812,7 +3124,7 @@ describe.each(SPRACHEN)('old anchors, headers and headings of the comparison pag
     const abschnitt = element(messteil(html), /<section\b[^>]*aria-labelledby="sets"[^>]*>/);
     for (const id of ALTE_CAPTIONS[sprache]) {
       const stelle = abschnitt.indexOf(`<span id="${id}"></span>`);
-      expect(stelle, `${id}: empty span in the section of the table`).toBeGreaterThan(-1);
+      expect(stelle, `${id}: empty span in the section of the cards`).toBeGreaterThan(-1);
       expect(stelle, `${id}: before the heading`).toBeLessThan(abschnitt.indexOf('<h3 id="sets">'));
     }
   });
@@ -2821,38 +3133,52 @@ describe.each(SPRACHEN)('old anchors, headers and headings of the comparison pag
     const teil = messteil(await rendern(sprache));
     expect(Object.keys(HEIMAT).sort(), 'every rod and striker (control)').toEqual([...IDS.staebe, ...IDS.striker]);
     expect(Object.fromEntries(Object.keys(HEIMAT).map((id) => [id, ankerIn(teil, id).join(' ')]))).toEqual(HEIMAT);
-    // Control: the Ours Furtif set (with the Wildo striker) comes before the Wildo set, "ab Werk" before "optimiert".
-    const reihe = satzzeilen(teil).paare.map((x) => x.zeile.attr.id);
-    const vor = (a: string, b: string) => reihe.indexOf(a) < reihe.indexOf(b);
-    expect(vor('set-ours-furtif-xl-wildo-striker', 'set-wildo-fire-flash-pro-large'), 'Ours Furtif first').toBe(true);
-    expect(vor('set-bushmen-hardy-xl-ab-werk', 'set-bushmen-hardy-xl-optimiert'), '"ab Werk" first').toBe(true);
+    // Only those anchors at the start of a card, nothing else.
+    expect(
+      karten(teil)
+        .flatMap((k) => k.anker)
+        .sort(),
+    ).toEqual(Object.keys(HEIMAT).sort());
+    // Control: by name the Ours Furtif set (with the Wildo striker) comes before the Wildo set, "ab Werk" before
+    // "optimiert"; in the order of the cards "optimiert" and the Ours Furtif set come first, so the order of the cards
+    // does not decide.
+    const vor = (reihe: string[], a: string, b: string) => reihe.indexOf(a) < reihe.indexOf(b);
+    const nachName = [...IDS.sets].sort((a, b) =>
+      SETS[a].name[sprache].localeCompare(SETS[b].name[sprache], sprache === 'en' ? 'en-GB' : 'de'),
+    );
+    expect(
+      vor(nachName, 'set-ours-furtif-xl-wildo-striker', 'set-wildo-fire-flash-pro-large'),
+      'Ours Furtif first',
+    ).toBe(true);
+    expect(vor(nachName, 'set-bushmen-hardy-xl-ab-werk', 'set-bushmen-hardy-xl-optimiert'), '"ab Werk" first').toBe(
+      true,
+    );
+    const reihe = karten(teil).map((k) => k.id);
+    expect(
+      vor(reihe, 'set-bushmen-hardy-xl-optimiert', 'set-bushmen-hardy-xl-ab-werk'),
+      'cards: "optimiert" first',
+    ).toBe(true);
   });
 
-  it('names in the headers of each details cell the row header of its own set, an existing th of the table', async () => {
-    const tab = satzzeilen(messteil(await rendern(sprache)));
-    const th = new Set(
-      [...tab.kopf, ...tab.rumpf.flatMap((r) => r.zellen)].filter((z) => z.tag === 'th').map((z) => z.attr.id),
-    );
-    const verweise = [...tags(tab.region, 'td'), ...tags(tab.region, 'th')]
-      .filter((a) => 'headers' in a)
-      .flatMap((a) => a.headers.trim().split(/\s+/));
-    expect(verweise, 'headers in the table').toHaveLength(IDS.sets.length);
-    expect(
-      verweise.filter((v) => !th.has(v)),
-      'headers without a th of the table',
-    ).toEqual([]);
-    for (const { zeile, details } of tab.paare) {
-      const id = zeile.attr.id;
-      expect([zeile.zellen[0].tag, zeile.zellen[0].attr.scope, zeile.zellen[0].attr.id], id).toEqual([
-        'th',
-        'row',
-        `${id}-name`,
-      ]);
-      expect(details.zellen[0].attr.headers, id).toBe(`${id}-name`);
+  it('labels each group of "Alle Maße" by the h5 of its own card, an existing id, once', async () => {
+    const html = await rendern(sprache);
+    const ids = alleIds(html);
+    const liste = karten(messteil(html));
+    const verweise = liste.flatMap((k) => k.alle.map((b) => [k.id, b.attr['aria-labelledby']]));
+    expect(verweise, 'labelled groups').toHaveLength(4 * IDS.sets.length);
+    for (const k of liste) {
+      const eigene = [...k.html.matchAll(/<h5\b[^>]*\bid="([^"]*)"/g)].map((m) => m[1]);
+      for (const b of k.alle) {
+        expect(eigene, `${k.id}: ${b.art} labelled by a heading of its card`).toContain(b.attr['aria-labelledby']);
+        expect(
+          ids.filter((x) => x === b.attr['aria-labelledby']),
+          `${k.id}: ${b.art} once`,
+        ).toHaveLength(1);
+      }
     }
   });
 
-  it('skips no heading level; the block titles and "Begriffe erklärt" are h4 under the h3 of the table', async () => {
+  it('skips no heading level; per card the name an h4 and the block titles h5, "Begriffe erklärt" an h4 under the h3', async () => {
     const html = await rendern(sprache);
     const h = ueberschriftenVon(html);
     expect(
@@ -2867,17 +3193,18 @@ describe.each(SPRACHEN)('old anchors, headers and headings of the comparison pag
       'levels skipped',
     ).toEqual([]);
     const teil = messteil(html);
-    const tab = satzzeilen(teil);
+    const liste = karten(teil);
     const begriffe = sprache === 'de' ? 'Begriffe erklärt' : 'Terms explained';
     expect(ueberschriftenVon(teil).map((x) => [x.stufe, x.klasse, x.text])).toEqual([
       [3, '', FALL[sprache].ueberschrift],
-      ...tab.paare.flatMap(({ zeile }) => {
-        const s = SETS[zeile.attr.id];
+      ...liste.flatMap(({ id }) => {
+        const s = SETS[id];
         return [
-          [4, 'mess-titel', `${BLOCKTITEL[sprache].stab}: ${s.stabName[sprache]}`],
-          [4, 'mess-titel', `${BLOCKTITEL[sprache].striker}: ${s.strikerName[sprache]}`],
-          [4, 'mess-titel', BLOCKTITEL[sprache].schnur],
-          [4, 'mess-titel', BLOCKTITEL[sprache].eignung],
+          [4, 'set-karte-name', s.name[sprache]],
+          [5, 'mess-titel', `${BLOCKTITEL[sprache].stab}: ${s.stabName[sprache]}`],
+          [5, 'mess-titel', `${BLOCKTITEL[sprache].striker}: ${s.strikerName[sprache]}`],
+          [5, 'mess-titel', BLOCKTITEL[sprache].schnur],
+          [5, 'mess-titel', BLOCKTITEL[sprache].eignung],
         ];
       }),
       [4, 'aufklapp-titel', begriffe],
@@ -2897,8 +3224,8 @@ describe.each(SPRACHEN)('the old row id of a rod or striker of several sets, wit
   ];
   const FAELLE: { fall: string; sets: [string, unknown][]; soll: Record<string, string> }[] = [
     {
-      fall: 'the set whose id matches before an original pair first in the table',
-      // "AAA Wildo-Paar" is first in the table and has the Wildo rod and striker, a pair by name.
+      fall: 'the set whose id matches before an original pair first by name',
+      // "AAA Wildo-Paar" is first by name and has the Wildo rod and striker, a pair by name.
       sets: [
         zusatz(
           'set-aaa-wildo-paar',
@@ -2913,8 +3240,8 @@ describe.each(SPRACHEN)('the old row id of a rod or striker of several sets, wit
       },
     },
     {
-      fall: 'the first original pair before the first set in the table',
-      // "AAA Leihgabe" is first in the table and borrows the Bushmen rod; its striker is the Light My Fire one.
+      fall: 'the first original pair before the first set by name',
+      // "AAA Leihgabe" is first by name and borrows the Bushmen rod; its striker is the Light My Fire one.
       sets: [zusatz('set-aaa-leihgabe', 'AAA Leihgabe', 'stab-bushmen-hardy-xl', 'striker-light-my-fire-army')],
       soll: {
         'stab-bushmen-hardy-xl': 'set-bushmen-hardy-xl-ab-werk',
@@ -2922,9 +3249,9 @@ describe.each(SPRACHEN)('the old row id of a rod or striker of several sets, wit
       },
     },
     {
-      fall: 'neither: the first set in the order of the table (by name), not of the ids',
-      // Newaner rod and Sharpal striker: no set id matches, no set has them as a pair. The added set is first in the
-      // table by its name and last by its id.
+      fall: 'neither: the first set by name, not by id and not in the order of the cards',
+      // Newaner rod and Sharpal striker: no set id matches, no set has them as a pair. The added set is first by its
+      // name, last by its id, and its card is far down (its values are poor).
       sets: [zusatz('set-zzz-fremd', 'AAA Fremd', 'stab-newaner-xxl-ohne-holzgriff', 'striker-sharpal-129n')],
       soll: {
         'stab-newaner-xxl-ohne-holzgriff': 'set-zzz-fremd',
@@ -2932,7 +3259,7 @@ describe.each(SPRACHEN)('the old row id of a rod or striker of several sets, wit
       },
     },
     {
-      fall: 'neither, the added set last in the table and first by its id',
+      fall: 'neither, the added set last by name and first by its id',
       sets: [zusatz('set-aaa-fremd', 'ZZZ Fremd', 'stab-newaner-xxl-ohne-holzgriff', 'striker-sharpal-129n')],
       soll: {
         'stab-newaner-xxl-ohne-holzgriff': 'set-newaner-xxl',
@@ -2952,12 +3279,16 @@ describe.each(SPRACHEN)('the old row id of a rod or striker of several sets, wit
     );
     const ids = alleIds(html);
     expect([...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))], 'ids twice').toEqual([]);
-    // Control: the added set is in the table, where its name puts it.
-    const reihe = satzzeilen(html).paare.map((x) => x.zeile.attr.id);
-    const [id, eintrag] = sets[0];
-    expect(reihe.indexOf(id), 'place of the added set').toBe(
-      (eintrag as { name: string }).name.startsWith('AAA') ? 0 : reihe.length - 1,
-    );
+    // Control: the added set has its card, where its rank and name put it.
+    const reihe = karten(html).map((k) => k.id);
+    expect(reihe, 'order of the cards').toEqual(ordnungSoll(liste, sprache));
+    expect(reihe, 'the added set').toContain(sets[0][0]);
+  });
+
+  it('control: the added set of "neither" is not the first card, so the first by name is not the first card', async () => {
+    const [fall] = FAELLE.filter((f) => f.sets[0][0] === 'set-zzz-fremd');
+    const liste = [...produkteAusDateien(), ...eintraege(fall.sets)];
+    expect(ordnungSoll(liste, sprache).indexOf('set-zzz-fremd')).toBeGreaterThan(0);
   });
 });
 
@@ -2981,7 +3312,7 @@ describe.each(SPRACHEN)(
       },
     };
     const LOCH_WORT = { de: /Lochdurchmesser/, en: /hole diameters?/ }[sprache];
-    /** The sentences under the table of a piece of HTML. */
+    /** The sentences under the cards of a piece of HTML. */
     const saetze = (html: string) => [...html.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
 
     it('on the page: one sentence per group with its dates, the hole diameters once, as the last sentence', async () => {

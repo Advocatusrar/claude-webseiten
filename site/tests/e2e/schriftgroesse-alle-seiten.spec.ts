@@ -11,7 +11,8 @@
 // CI share. The pages come from the source (seitenliste.ts), so new pages and articles are checked without a list to
 // keep; the first test checks against the crawler (crawl.ts: every sitemap page in both languages, every other page
 // the site links to and the 404 page) that they are exactly the pages the site delivers. The second does the same for
-// the pages with stacked tables (TABELLEN_SEITEN), which tabellen-schriftgroesse.spec.ts checks at twice the size.
+// the pages with stacked tables (TABELLEN_SEITEN) and those with the cards of the sets (KARTEN), which
+// tabellen-schriftgroesse.spec.ts checks at twice the size.
 //
 // Not checked on purpose: breaks in the middle of a word. Long compounds in running text, such as
 // "Datenverarbeitungsvereinbarung", have to break at 320 px with large type, and hyphenation depends on dictionaries the
@@ -30,6 +31,7 @@ import { ohneBasisPfad, spracheAusPfad } from './hilfen';
 import { SCHMAL_GROSS } from './projekte';
 import {
   BREITEN_ALLE_SEITEN,
+  KARTEN,
   laden,
   SCHRIFTEN,
   STARTSEITEN_DOPPELT,
@@ -75,7 +77,7 @@ function hatStapel(html: string): boolean {
 }
 
 test(
-  'the pages with stacked tables found in src/ are exactly the HTML pages the site delivers with stacked tables',
+  'the pages with stacked tables found in src/ are exactly the HTML pages the site delivers with stacked tables; the same for the cards of the sets',
   SCHMAL_GROSS,
   async ({ crawl, baseURL }) => {
     const geliefert = htmlSeiten(crawl)
@@ -88,6 +90,15 @@ test(
     // Control: the stacked tables of the calculators (in their closed collapsible blocks) are found in the delivered
     // HTML.
     expect(geliefert, 'pages with stacked tables from the crawler').toContain('rechner/');
+    // The cards of the sets (KARTEN in schriftgroesse.ts), which tabellen-schriftgroesse.spec.ts checks the same way:
+    // exactly on the pages the site delivers with them.
+    const mitKarten = htmlSeiten(crawl)
+      .filter((a) => /<ul\b[^>]*\sclass="set-karten"/.test(a.text ?? ''))
+      .map((a) => ohneBasisPfad(a.url, baseURL!))
+      .sort();
+    expect([...KARTEN.seiten].sort(), 'pages with the cards of the sets in KARTEN and from the crawler').toEqual(
+      mitKarten,
+    );
   },
 );
 

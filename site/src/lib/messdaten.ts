@@ -1,5 +1,5 @@
 // The operator's own measurements of rods, strikers and sets (block `messungen` of the collection `produkte`,
-// docs/spec-daten.md) as the rows of the table of the comparison page (one row per set, its rod and striker under
+// docs/spec-daten.md) as the cards of the comparison page (one card per set, its rod and striker under
 // "Alle Maße"), in German and English. Measurements of dimensions are no test results: a product with only `messungen`
 // has no `eigenerTest` and is not counted as tested.
 import type { CollectionEntry } from 'astro:content';
@@ -207,6 +207,16 @@ export function plaetzeJeMesswert(sets: readonly SetZeile[], id: string): PlatzZ
     return [{ messwert, wert: eigener, einheit, platz: platz.platz, von: platz.von, gleichauf }];
   });
 }
+
+/**
+ * The sentence that says how the overall rank by measurements is calculated, word for word the same under "Sets" on the
+ * comparison page (Messdaten.astro) and under "Ranks by measurement" on the product page (Produktseite.astro): one source,
+ * so the two cannot drift apart.
+ */
+export const PLATZ_HINWEIS: Record<Sprache, string> = {
+  de: 'Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
+  en: 'Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
+};
 
 /** The mean of the places of one set and the place that mean takes among all sets. */
 export interface MittelPlatz {

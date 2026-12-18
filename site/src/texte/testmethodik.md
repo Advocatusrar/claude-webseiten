@@ -136,7 +136,7 @@ Vier Eigenschaften bewerte ich mit ganzen Stufen von 1 bis 5. Die 5 ist die best
 
 ## Eignung für Linkshänder
 
-Für Linkshänder gibt es kein eigenes Messfeld. Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Block „Eignung“ unter „Alle Maße“ im Vergleichstest, bei Produkten mit eigenem Test zusätzlich in der Spalte „Linkshänder“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.
+Für Linkshänder gibt es kein eigenes Messfeld. Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“, die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“, bei Produkten mit eigenem Test zusätzlich in der Spalte „Linkshänder“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.
 
 Bewertung:
 
@@ -151,7 +151,7 @@ Bewertung:
 
 ## Eignung für Kinder
 
-Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Block „Eignung“ unter „Alle Maße“ im Vergleichstest, bei Produkten mit eigenem Test zusätzlich in der Spalte „Kinderfreundlich“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
+Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Kinder geeignet“, die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“, bei Produkten mit eigenem Test zusätzlich in der Spalte „Kinderfreundlich“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
 
 Bewertung:
 

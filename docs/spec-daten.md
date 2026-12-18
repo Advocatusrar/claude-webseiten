@@ -3,9 +3,15 @@
 Status: freigegeben
 Version: 1.1
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
+Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
+Set, nach dem Gesamtplatz nach Messwerten sortiert). Auf der Karte stehen sichtbar der Gesamtplatz nach Messwerten, die nutzbare
+Stablänge mit Anteil und Balken, die scharfen Kanten des Strikers und, nur bei „ja“, die Marken „Für Kinder geeignet“ und „Für
+Linkshänder geeignet“; ein Vorschaubild links neben dem Namen, wo ein Foto vorliegt (`src/lib/set-fotos.ts`). Alles andere
+steht je Karte unter „Alle Maße“ (Stab gesamt, Durchmesser, Griff Striker und freie Schnur gehören dazu). Im Block „Eignung“ steht
+bei „ja“ nur noch die Regel dahinter. Kein Wert fällt weg.
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
-eine kompakte Set-Tabelle mit 13 Zeilen. Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
-Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile klappt „Alle Maße“
+eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
+Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
 auf (`<details>`, ohne Skript) mit den drei Blöcken Stab, Striker und Schnur; kein bisher angezeigter Wert fällt weg. Ein Stab oder
 Striker ohne Set bricht den Build ab, weil seine Werte sonst nirgends stünden.
 
@@ -30,9 +36,9 @@ Personenangaben.
    Lochdurchmesser („Loch am Striker“), dazu berechnet Griff gesamt.
 3. **Sets** (13, Blatt „Übersicht“): welcher Stab, welcher Striker, Schnurlänge (einfache Strecke), Schnurmessung
    (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Schnurlänge, Puffer und Mindestschnur.
-4. **Berechnete Werte** sind in der Tabelle und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
+4. **Berechnete Werte** sind auf der Seite und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
    Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
-   erscheinen einmal unter der Tabelle.
+   erscheinen einmal unter den Karten.
 5. **Puffer und Mindestschnur** werden angezeigt, mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
 6. **Testmethodik** im Vergleichstest um Messmittel und die Definitionen der Maße ergänzt (siehe unten).
 
@@ -105,11 +111,10 @@ Betreibers.
   zusammen mit dem Wildo-Striker. Ein Test steht nicht dahinter. Das Skript trägt den Satz in `NOTIZEN` ein
   (englisch: „I use the rod with the Wildo striker.“).
 - **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
-  Notiz des Sets (Block „Schnur“ unter „Alle Maße“) und als Marke „Annahme“ unter der freien Schnurlänge in der Zeile
-  des Sets. Die Marke kommt aus dem Feld `striker_verlaengerung_annahme` (`true`) in den Messungen des Sets; das Skript
+  Notiz des Sets (Block „Schnur“ unter „Alle Maße“) und als Marke „Annahme“ hinter der freien Schnurlänge im Block „Schnur“. Die Marke kommt aus dem Feld `striker_verlaengerung_annahme` (`true`) in den Messungen des Sets; das Skript
   setzt es, wenn die Notiz der Excel-Datei „Annahme für die Striker-Verlängerung“ enthält.
-- **Durchmesser aus Foto:** Jeder aus einem Foto vermessene Stabdurchmesser trägt in der Zeile des Sets die Marke „aus
-  Foto“ („from photo“), aus `durchmesser_herkunft: foto`.
+- **Durchmesser aus Foto:** Jeder aus einem Foto vermessene Stabdurchmesser steht im Block „Stab“ unter „Alle Maße“
+  mit der Zeile „Herkunft Durchmesser“: „aus einem Foto vermessen“ („measured from a photo“), aus `durchmesser_herkunft: foto`.
 - **Tester:** „Funken & Stahl“.
 - **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben;
   bei Ödland, Ember Rock, Newaner und Silent Bushcraft aus einem Foto vermessen (kein eigenes Datum). Lochdurchmesser
@@ -154,10 +159,10 @@ Betreibers.
 
 ## Abnahmekriterien
 
-- [ ] Alle 13 Sets erscheinen im Vergleichstest in einer Tabelle, deutsch und englisch, und alle 12 Stäbe und 11 Striker mit
+- [ ] Alle 13 Sets erscheinen im Vergleichstest als Karten, deutsch und englisch, und alle 12 Stäbe und 11 Striker mit
       allen Werten unter „Alle Maße“ ihres Sets, mit den Werten aus der Datei; Zahlen stimmen mit der Datei überein (Test gegen eine Prüfliste).
 - [ ] Berechnete Werte (Griffstrecke, Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
-      in der Tabelle („berechnet“ im Spaltenkopf und bei den Werten unter „Alle Maße“) und im Schema (Feldname und Kommentar in
+      auf der Karte und unter „Alle Maße“ („berechnet“ bei den Werten) und im Schema (Feldname und Kommentar in
       `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
       Mindestschnur zusätzlich als „nicht in der Praxis geprüft“.
 - [ ] Kein Wert erscheint, der nicht in der Datei steht oder daraus berechnet ist (nur die Spalten mit „berechnet“); leere Felder bleiben leer; keine Händler- oder
@@ -172,5 +177,5 @@ Betreibers.
 - [ ] Testmethodik nennt Messmittel und die Definitionen von nutzbarer Länge, Griff, Schnur, freier Länge, Puffer und
       Mindestschnur; sie beschreibt Pullback noch nicht.
 - [ ] Englische Fassung von einem zweiten Agenten gegen die deutsche geprüft.
-- [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Tabelle mit Kopfzeilen, auf dem
-      Handy lesbar, „Alle Maße“ je Zeile mit Tastatur und Screenreader bedienbar).
+- [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Karten als Liste, Werte als Liste mit sichtbaren Beschriftungen, auf dem
+      Handy lesbar, „Alle Maße“ je Karte mit Tastatur und Screenreader bedienbar).

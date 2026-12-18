@@ -49,9 +49,9 @@
 //   horizontal scrolling at 390 and 360 px (mobil-hell) nor at 1280 px (desktop-dunkel); no JavaScript error; axe finds
 //   no WCAG 2.1 A/AA violation, light on the phone and dark on the desktop, with the own measurements and the
 //   operator's text opened;
-// - the comparison page links the name of the set in its measurement table (German "Forest Fundamentals Beast 8 Zoll",
-//   English its name_en "Forest Fundamentals Beast 8 (8 inch)") to the product page in its language, and no other row
-//   (no other set has a product page), and the link leads there.
+// - the comparison page links the name of the set on its card (the heading of the card, German "Forest Fundamentals
+//   Beast 8 Zoll", English its name_en "Forest Fundamentals Beast 8 (8 inch)") to the product page in its language, and
+//   no other card (no other set has a product page), and the link leads there.
 // Released, the product pages are in the sitemap, so the specs that go through it (seiten.spec.ts and the crawl) reach
 // them as well; the pairs, switcher, hreflang and links between the languages for all pages: sprachen.spec.ts; the
 // og:image: bilder.spec.ts; the computed numbers: tests/unit/messdaten-plaetze.test.ts; strengths and weaknesses
@@ -745,17 +745,35 @@ for (const sprache of SPRACHEN) {
   );
 
   test(
-    `${sprache}: the comparison links the set name in its table to the product page, no other row, and the link leads there`,
+    `${sprache}: the comparison links the set name on its card to the product page, no other card, and the link leads there`,
     { tag: sprache === 'de' ? NUR_MOBIL_HELL : NUR_DESKTOP_DUNKEL },
     async ({ page, baseURL }) => {
       await page.goto(soll.vergleich);
-      const zeilenkoepfe = page.getByRole('rowheader');
-      expect(await zeilenkoepfe.count(), 'rows of the measurement table').toBeGreaterThanOrEqual(13);
-      const ziele = await zeilenkoepfe
+      // The names of the sets: the headings (h4) of the cards, one per card.
+      const karten = page.locator('ul.set-karten > li');
+      await expect(karten, 'cards of the sets').toHaveCount(13);
+      const namen = karten.getByRole('heading', { level: 4 });
+      await expect(namen, 'names of the sets').toHaveCount(13);
+      const ziele = await namen
         .getByRole('link')
-        .evaluateAll((as) => as.map((a) => [(a.textContent ?? '').trim(), (a as HTMLAnchorElement).href]));
-      expect(ziele.map(([name, href]) => [name, ohneBasisPfad(href, baseURL!)])).toEqual([[soll.setName, text.pfad]]);
-      await page.getByRole('rowheader', { name: soll.setName }).getByRole('link', { name: soll.setName }).click();
+        .evaluateAll((as) =>
+          as.map((a) => [(a.textContent ?? '').trim(), (a as HTMLAnchorElement).href, a.closest('li')!.id]),
+        );
+      expect(ziele.map(([name, href, karte]) => [name, ohneBasisPfad(href, baseURL!), karte])).toEqual([
+        [soll.setName, text.pfad, 'set-forest-fundamentals-beast-8-zoll'],
+      ]);
+      // No other link to the product page in the part of the cards.
+      expect(
+        await page
+          .locator('ul.set-karten a')
+          .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))
+          .then((h) => h.filter((x) => ohneBasisPfad(x, baseURL!) === text.pfad)),
+        'links to the product page on the cards',
+      ).toHaveLength(1);
+      await karten
+        .getByRole('heading', { level: 4, name: soll.setName, exact: true })
+        .getByRole('link', { name: soll.setName })
+        .click();
       await expect(page).toHaveURL(new URL(text.pfad, baseURL!.replace(/\/?$/, '/')).href);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(daten.h1);
     },

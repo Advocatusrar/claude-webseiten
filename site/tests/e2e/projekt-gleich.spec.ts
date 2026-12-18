@@ -52,6 +52,7 @@ import {
 import {
   BREITE_SCHRIFT,
   HOEHE,
+  KARTEN,
   messfaelle,
   RECHNER,
   SCHRIFTEN,
@@ -494,7 +495,8 @@ for (const f of FASSUNGEN) {
  * that is a state of its own (WIE_GELADEN), compared in the calculators. On every page with stacked tables
  * (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded, its blocks open, with BREITE_SCHRIFT as the page font
  * (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL) are compared at
- * TABELLEN.breiten, then the page font as it was. The states rechner-schriftgroesse.spec.ts checks the calculators in:
+ * TABELLEN.breiten, then the page font as it was; the same for the cards of the sets on the comparison pages (KARTEN,
+ * the list of cards compared at KARTEN.breiten). The states rechner-schriftgroesse.spec.ts checks the calculators in:
  * with SCHRIFTEN on the German calculators page the long unit (then the units as they were), the sliders at the ends
  * for the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with VERDOPPELUNGEN on both
  * calculators pages, after the forced font, the widest values, the longest texts and the long unit, at
@@ -506,9 +508,16 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
   const aufgeklappt: Zustand = { name: WIE_GELADEN, herstellen: allesAufklappen, breiten: fall.breiten };
   if (VERDOPPELUNGEN.includes(fall.schrift)) {
     const zustaende: Zustand[] = seite ? [aufgeklappt] : [];
-    if (TABELLEN_SEITEN.includes(fall.pfad)) {
+    // The stacked tables (STAPEL) and the cards of the sets on the comparison pages (KARTEN), each where the page has
+    // them, opened and with the forced font, as tabellen-schriftgroesse.spec.ts checks them.
+    const mitSchrift: [boolean, string, string, readonly number[]][] = [
+      [TABELLEN_SEITEN.includes(fall.pfad), STAPEL, 'the stacked tables', TABELLEN.breiten],
+      [(KARTEN.seiten as readonly string[]).includes(fall.pfad), KARTEN.liste, 'the cards of the sets', KARTEN.breiten],
+    ];
+    for (const [dabei, wurzel, was, breiten] of mitSchrift) {
+      if (!dabei) continue;
       zustaende.push({
-        name: `the stacked tables with ${BREITE_SCHRIFT} as the page font`,
+        name: `${was} with ${BREITE_SCHRIFT} as the page font`,
         herstellen: async (page) => {
           await allesAufklappen(page);
           return seitenschrift(page, BREITE_SCHRIFT);
@@ -516,8 +525,8 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
         zurueck: async (_page, stil) => {
           await (stil as ElementHandle<HTMLStyleElement>).evaluate((el) => el.remove());
         },
-        wurzel: STAPEL,
-        breiten: TABELLEN.breiten,
+        wurzel,
+        breiten: [...breiten],
       });
     }
     if (seite) {

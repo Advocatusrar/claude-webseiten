@@ -188,6 +188,21 @@ export const RECHNER = {
  */
 export const TABELLEN = { breiten: RECHNER.doppelt } as const;
 
+/**
+ * The cards of the sets on the comparison pages (ul.set-karten, Messdaten.astro), which replaced the stacked table of
+ * the sets on 18 December 2026, each with its "Alle Maße" open: checked in tabellen-schriftgroesse.spec.ts like the
+ * stacked tables and at their widths, with VERDOPPELUNGEN, in the page font and with BREITE_SCHRIFT forced (rahmen:
+ * every card a frame of seitenlage in ueberlauf.ts; anzahl: the cards of each page). schriftgroesse-alle-seiten.spec.ts
+ * checks against the crawler that these are exactly the pages the site delivers with such cards.
+ */
+export const KARTEN = {
+  seiten: ['vergleichstest/', 'en/comparison/'],
+  liste: 'ul.set-karten',
+  rahmen: 'ul.set-karten > li.set-karte',
+  anzahl: 13,
+  breiten: TABELLEN.breiten,
+} as const;
+
 /** A page loaded with one type size at some widths by the specs above. */
 export type Messfall = { pfad: string; schrift: Vergroesserung; breiten: number[] };
 
@@ -262,6 +277,7 @@ export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readon
   for (const pfad of Object.values(RECHNER.seiten)) for (const v of VERDOPPELUNGEN) dazu(pfad, v, RECHNER.doppelt);
   for (const f of MARKIERUNG) dazu(f.pfad, f.schrift, f.breiten);
   for (const pfad of tabellenSeiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, TABELLEN.breiten);
+  for (const pfad of KARTEN.seiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, KARTEN.breiten);
   for (const pfad of STARTSEITEN_DOPPELT.seiten)
     for (const v of VERDOPPELUNGEN) dazu(pfad, v, STARTSEITEN_DOPPELT.breiten);
   dazu(ZIELGRUPPE_KOPF.pfad, ZIELGRUPPE_KOPF.schrift, [ZIELGRUPPE_KOPF.breite]);
