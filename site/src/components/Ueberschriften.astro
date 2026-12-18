@@ -15,10 +15,19 @@
 // (e.g. ../contact/ on an English page, or an English article that does not exist) become plain text with
 // "(coming soon)" (src/lib/sprache.ts; articles and target groups from src/lib/artikelpaare.ts).
 // Images get width, height and `sizes` of their shown size (src/lib/bildtext.ts).
+// Named slot `nach-kurz-gesagt` (article pages with a title photo; `klasse` is then required): its content is
+// placed before the second H2 of the processed text if the text begins with the H2 "Kurz gesagt" / "In short"
+// and has a second H2 at the top level (src/lib/kurz-gesagt.ts). It must not sit inside the `.prose` wrapper
+// (no `.prose img` styles), so the component then writes both parts in a <div class={klasse}> itself, with the
+// slot content between them. If the text does not fit (the page decided from the Markdown source, this checks
+// the rendered HTML; or there is no second H2), nothing is split and the slot content stands before the text,
+// where the photo was before in the article header. The text is rendered and counted once (heading ids and
+// md-tabelle-N run on across both parts).
 import { markdownBildGroessen } from '../lib/bildtext';
 import { spracheVonUrl, STANDARDSPRACHE } from '../lib/sprache';
 import { UI } from '../lib/ui';
 import { weitereSeiten } from '../lib/artikelpaare';
+import { teileNachKurzGesagt } from '../lib/kurz-gesagt';
 import { htmlOhneFehlendeArtikel, htmlOhneFehlendeSeiten, htmlOhneMailtoLinks } from '../lib/verweise';
 
 interface Props {
@@ -26,8 +35,10 @@ interface Props {
   ab: 2 | 3 | 4 | 5 | 6;
   /** Ids of published articles. Links to other articles under /blog/ become plain text. */
   artikel?: string[];
+  /** Class of the wrapper(s) around the text; required with the slot `nach-kurz-gesagt` (otherwise unused). */
+  klasse?: string;
 }
-const { ab, artikel } = Astro.props;
+const { ab, artikel, klasse } = Astro.props;
 const gerendert = markdownBildGroessen(await Astro.slots.render('default'));
 const seitenUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const sprache = spracheVonUrl(Astro.url.pathname);
@@ -104,6 +115,36 @@ const ergebnis =
         /<(\/?)h([1-6])(?=[\s>])/g,
         (_, schraeg: string, n: string) => `<${schraeg}h${Math.min(6, Number(n) + verschiebung)}`,
       );
+
+const mitSlot = Astro.slots.has('nach-kurz-gesagt');
+if (mitSlot && !klasse) {
+  throw new Error(`${Astro.url.pathname}: slot "nach-kurz-gesagt" needs the prop "klasse"`);
+}
+const teile = mitSlot ? teileNachKurzGesagt(ergebnis, sprache) : undefined;
+const zwischen = mitSlot ? await Astro.slots.render('nach-kurz-gesagt') : '';
 ---
 
-<Fragment set:html={ergebnis} />
+{mitSlot ? (
+  <>
+    {teile ? (
+      <>
+        <div class={klasse}>
+          <Fragment set:html={teile[0]} />
+        </div>
+        <Fragment set:html={zwischen} />
+        <div class={klasse}>
+          <Fragment set:html={teile[1]} />
+        </div>
+      </>
+    ) : (
+      <>
+        <Fragment set:html={zwischen} />
+        <div class={klasse}>
+          <Fragment set:html={ergebnis} />
+        </div>
+      </>
+    )}
+  </>
+) : (
+  <Fragment set:html={ergebnis} />
+)}

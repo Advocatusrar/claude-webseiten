@@ -4,22 +4,47 @@
 // Without one the page keeps the site's default preview image public/og-bild.png in both places and shows no photo.
 // The built site has only articles with a title image so far, so the second case is checked here;
 // tests/e2e/bilder.spec.ts checks the delivered pages and files.
+//
+// Where the title photo stands (operator, 18 December 2026: "Kurz gesagt" before the photo), on the German and the
+// English page (src/pages/en/blog/[...slug].astro):
+// - the Markdown text begins with the H2 "Kurz gesagt" ("In short") and the article has a title photo: the header has no
+//   photo; the text stands in two div.prose, the first the section "Kurz gesagt", the second from the second H2 on, and
+//   the photo directly between them, outside both (no .prose img styles), with nothing else between. The photo is the
+//   one of the header (same picture: sources, sizes, width and height, alt, eager, fetchpriority high), only decoding
+//   "async" instead of "sync". Every piece of text once. Tables are counted across both parts (md-tabelle-1 in the
+//   first, md-tabelle-2 in the second), and no id of the page is doubled;
+// - every other article as before: the photo in the header (decoding "sync"), one div.prose with the whole text;
+// - without a title photo no photo, one div.prose, also with "Kurz gesagt";
+// - fallback when the rendered text does not split (no second H2 on the top level, only one inside a blockquote, or a
+//   text that does not begin with the H2 after all): no split, the photo before the one div.prose, outside the header and
+//   the text, still loaded at once with high priority.
+// Ueberschriften.astro refuses the slot nach-kurz-gesagt without the prop klasse. The rule itself:
+// kurz-gesagt.test.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { createComponent, render as vorlage } from 'astro/runtime/server/index.js';
+import { createComponent, markHTMLString, render as vorlage } from 'astro/runtime/server/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VORSCHAUBILD } from '../../src/lib/jsonld';
 import { absoluteUrl } from '../../src/lib/url';
 
 const SITE_URL = 'https://www.example.org';
+type Sprache = 'de' | 'en';
 
 /** The article text: one paragraph, as render(eintrag) gives it. */
-const Inhalt = createComponent(() => vorlage`<p>Ein Absatz im Artikel.</p>`);
+const ABSATZ = '<p>Ein Absatz im Artikel.</p>';
 
-function artikel(titelbild?: { bild: string; alt: string }) {
+const FOTO = {
+  bild: '../../assets/bilder/funken-ueber-glut.jpg',
+  alt: 'Ein Funkenregen steigt aus glühender Kohle in die Dunkelheit auf.',
+};
+
+function artikel(
+  sprache: Sprache,
+  { titelbild, body = 'Ein Absatz im Artikel.' }: { titelbild?: { bild: string; alt: string }; body?: string } = {},
+) {
   return {
-    id: 'synthetischer-artikel',
-    collection: 'blog',
-    body: 'Ein Absatz im Artikel.',
+    id: sprache === 'de' ? 'synthetischer-artikel' : 'synthetic-article',
+    collection: sprache === 'de' ? 'blog' : 'blog-en',
+    body,
     data: {
       title: 'Ein synthetischer Artikel',
       description: 'Eine Beschreibung mit genug Zeichen für das Schema, damit die Seite sie zeigt.',
@@ -32,6 +57,7 @@ function artikel(titelbild?: { bild: string; alt: string }) {
       quellen: [{ titel: 'Quelle', url: 'https://www.example.org/quelle/', abgerufen: new Date('2026-11-30') }],
       faq: [],
       draft: false,
+      ...(sprache === 'en' ? { original: 'synthetischer-artikel' } : {}),
       ...(titelbild ? { titelbild } : {}),
     },
   };
@@ -42,15 +68,26 @@ afterEach(() => {
   vi.resetModules();
 });
 
-async function seite(eintrag: ReturnType<typeof artikel>) {
+/** The article page of the language for the entry, with `html` as the rendered Markdown text. */
+async function seite(eintrag: ReturnType<typeof artikel>, html = ABSATZ) {
+  const sprache: Sprache = eintrag.collection === 'blog' ? 'de' : 'en';
+  const Inhalt = createComponent(() => vorlage`${markHTMLString(html)}`);
   vi.resetModules();
   vi.doMock('astro:content', async (original) => ({
     ...(await original<typeof import('astro:content')>()),
     getCollection: async () => [],
     render: async () => ({ Content: Inhalt, headings: [], remarkPluginFrontmatter: {} }),
   }));
-  const { default: Artikelseite } = await import('../../src/pages/blog/[...slug].astro');
   const container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
+  if (sprache === 'en') {
+    const { default: Artikelseite } = await import('../../src/pages/en/blog/[...slug].astro');
+    return container.renderToString(Artikelseite, {
+      props: { eintrag, verwandte: [] },
+      params: { slug: eintrag.id },
+      request: new Request(`${SITE_URL}/en/blog/${eintrag.id}/`),
+    });
+  }
+  const { default: Artikelseite } = await import('../../src/pages/blog/[...slug].astro');
   return container.renderToString(Artikelseite, {
     props: { eintrag, verwandte: [], ids: [eintrag.id] },
     params: { slug: eintrag.id },
@@ -80,7 +117,7 @@ const artikelKopf = (html: string) => html.match(/<header class="artikel-kopf"[^
 
 describe('article page with and without a title image', () => {
   it('without a title image: og:image and BlogPosting.image are og-bild.png, no photo on the page', async () => {
-    const html = await seite(artikel());
+    const html = await seite(artikel('de'));
     const vorschau = absoluteUrl(VORSCHAUBILD.pfad);
     expect(meta(html, 'og:image')).toEqual([vorschau]);
     expect(meta(html, 'og:image:type')).toEqual(['image/png']);
@@ -93,8 +130,8 @@ describe('article page with and without a title image', () => {
   });
 
   it('with a title image: picture at the top of the article, og:image a 1200 × 630 JPEG, BlogPosting.image the same address', async () => {
-    const alt = 'Ein Funkenregen steigt aus glühender Kohle in die Dunkelheit auf.';
-    const html = await seite(artikel({ bild: '../../assets/bilder/funken-ueber-glut.jpg', alt }));
+    const { alt } = FOTO;
+    const html = await seite(artikel('de', { titelbild: FOTO }));
 
     const kopf = artikelKopf(html);
     const bilder = [...kopf.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
@@ -104,6 +141,7 @@ describe('article page with and without a title image', () => {
     expect(img).toContain(`alt="${alt}"`);
     expect(img).toMatch(/\sloading="eager"/);
     expect(img).toMatch(/\sfetchpriority="high"/);
+    expect(img).toMatch(/\sdecoding="sync"/);
     expect(img).toMatch(/\swidth="\d+"/);
     expect(img).toMatch(/\sheight="\d+"/);
     // before the text of the article
@@ -121,5 +159,246 @@ describe('article page with and without a title image', () => {
     const bild = blogPosting(html).image;
     expect(bildAdresse(bild)).toBe(ogBild);
     if (typeof bild === 'object') expect(bild).toMatchObject({ width: 1200, height: 630 });
+  });
+});
+
+// --- where the title photo stands ----------------------------------------------------------------------------------
+
+interface Block {
+  start: number;
+  ende: number;
+  inhalt: string;
+}
+
+/** Every <div class="prose"> of the HTML with its nested divs: position of the opening tag, end after </div>, content. */
+function prosaBloecke(html: string): Block[] {
+  const bloecke: Block[] = [];
+  const auf = /<div class="prose">/g;
+  for (let m = auf.exec(html); m; m = auf.exec(html)) {
+    const tags = /<\/?div\b[^>]*>/g;
+    tags.lastIndex = m.index;
+    let tiefe = 0;
+    for (let t = tags.exec(html); t; t = tags.exec(html)) {
+      tiefe += t[0].startsWith('</') ? -1 : 1;
+      if (tiefe === 0) {
+        bloecke.push({
+          start: m.index,
+          ende: t.index + t[0].length,
+          inhalt: html.slice(m.index + m[0].length, t.index),
+        });
+        break;
+      }
+    }
+  }
+  return bloecke;
+}
+
+/** Every <picture> of the HTML (no nesting in a picture). */
+const bilderIn = (html: string): Block[] =>
+  [...html.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>/g)].map((m) => ({
+    start: m.index,
+    ende: m.index + m[0].length,
+    inhalt: m[1],
+  }));
+
+/** The article (<article> … </article>) and the parts the tests look at, positions in the article. */
+function aufbau(html: string) {
+  const artikelHtml = html.match(/<article\b[^>]*>([\s\S]*)<\/article>/)?.[1] ?? '';
+  const kopf = /<header class="artikel-kopf"[^>]*>[\s\S]*?<\/header>/.exec(artikelHtml);
+  expect(kopf, 'header.artikel-kopf').not.toBeNull();
+  return {
+    artikel: artikelHtml,
+    kopf: { start: kopf!.index, ende: kopf!.index + kopf![0].length, inhalt: kopf![0] },
+    prosa: prosaBloecke(artikelHtml),
+    bilder: bilderIn(artikelHtml),
+  };
+}
+
+const innerhalb = (b: Block, aussen: Block) => b.start >= aussen.start && b.ende <= aussen.ende;
+const img = (bild: Block) => bild.inhalt.match(/<img\b[^>]*>/)?.[0] ?? '';
+const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+
+/** Per language: the phrase of the first H2, the word of a table caption, a heading id and its text. */
+const SPRACHEN = {
+  de: { kurz: 'Kurz gesagt', tabelle: 'Tabelle', id: 'kurz-gesagt' },
+  en: { kurz: 'In short', tabelle: 'Table', id: 'in-short' },
+} as const;
+
+/** Markdown and rendered HTML of an article that begins with "Kurz gesagt" / "In short", then two more sections. */
+function kurzGesagt(sprache: Sprache) {
+  const { kurz, id } = SPRACHEN[sprache];
+  const erster = `<h2 id="${id}">${kurz}</h2>\n<ul>\n<li>Erster Punkt.</li>\n<li>Zweiter Punkt.</li>\n</ul>\n`;
+  const rest =
+    '<h2 id="checkliste">Checkliste</h2>\n<p>Text der Checkliste.</p>\n<h2 id="dritter">Dritter Abschnitt</h2>\n<p>Ende.</p>\n';
+  return {
+    body: `## ${kurz}\n\n- Erster Punkt.\n- Zweiter Punkt.\n\n## Checkliste\n\nText der Checkliste.\n\n## Dritter Abschnitt\n\nEnde.\n`,
+    erster,
+    rest,
+    html: erster + rest,
+  };
+}
+
+/** The picture without its decoding hint, to compare the photo in both places. */
+const ohneDecoding = (bild: Block) => bild.inhalt.replace(/\sdecoding="[^"]*"/, '');
+
+describe.each(['de', 'en'] as const)('where the title photo stands (%s)', (sprache) => {
+  const { kurz, tabelle } = SPRACHEN[sprache];
+
+  it(`text begins with the H2 „${kurz}“ and the article has a title photo: section, photo, rest of the text, in that order`, async () => {
+    const k = kurzGesagt(sprache);
+    const html = await seite(artikel(sprache, { titelbild: FOTO, body: k.body }), k.html);
+    const { artikel: a, kopf, prosa, bilder } = aufbau(html);
+
+    expect(kopf.inhalt, 'kein Foto im Artikelkopf').not.toMatch(/<(?:img|picture)\b/);
+    expect(prosa, 'zwei div.prose').toHaveLength(2);
+    expect(bilder, 'ein Foto im Artikel').toHaveLength(1);
+    const [bild] = bilder;
+    expect(
+      prosa.filter((p) => innerhalb(bild, p)),
+      'Foto in keinem div.prose',
+    ).toEqual([]);
+    // header, "Kurz gesagt", photo, rest: one after the other, the photo directly between the two parts
+    expect(kopf.ende).toBeLessThanOrEqual(prosa[0].start);
+    expect(prosa[0].ende).toBeLessThanOrEqual(bild.start);
+    expect(bild.ende).toBeLessThanOrEqual(prosa[1].start);
+    expect(a.slice(prosa[0].ende, bild.start).trim(), 'zwischen Teil 1 und Foto').toBe('');
+    expect(a.slice(bild.ende, prosa[1].start).trim(), 'zwischen Foto und Teil 2').toBe('');
+    // the parts: exactly the section, and the text from the second H2 on, nothing doubled or lost
+    expect(prosa[0].inhalt.trim()).toBe(k.erster.trim());
+    expect(prosa[1].inhalt.trim()).toBe(k.rest.trim());
+    for (const stelle of ['Erster Punkt.', 'Zweiter Punkt.', 'Text der Checkliste.', 'Ende.', `>${kurz}</h2>`]) {
+      expect(html.split(stelle).length - 1, stelle).toBe(1);
+    }
+
+    // the photo as before: AVIF source, alt, size, sizes, loaded at once with high priority; decoding async
+    const tag = img(bild);
+    expect(bild.inhalt).toMatch(/<source\b[^>]*type="image\/avif"/);
+    expect(attr(tag, 'alt')).toBe(FOTO.alt);
+    expect(attr(tag, 'class')).toBe('titelbild');
+    expect(attr(tag, 'loading')).toBe('eager');
+    expect(attr(tag, 'fetchpriority')).toBe('high');
+    expect(attr(tag, 'decoding')).toBe('async');
+    expect(attr(tag, 'sizes')).toBe('(min-width: 49rem) 47rem, calc(100vw - 32px)');
+    expect(attr(tag, 'width')).toMatch(/^[1-9]\d*$/);
+    expect(attr(tag, 'height')).toMatch(/^[1-9]\d*$/);
+
+    // the same picture as in the header of an article without "Kurz gesagt", apart from decoding
+    const vorher = aufbau(await seite(artikel(sprache, { titelbild: FOTO }), k.html));
+    expect(vorher.bilder).toHaveLength(1);
+    expect(ohneDecoding(bild)).toBe(ohneDecoding(vorher.bilder[0]));
+  });
+
+  it('any other text with a title photo: photo in the header (decoding sync), one div.prose with the whole text', async () => {
+    const k = kurzGesagt(sprache);
+    // the same HTML, but the Markdown does not begin with the H2 (the page decides from the Markdown)
+    const html = await seite(artikel(sprache, { titelbild: FOTO, body: `Einleitung.\n\n${k.body}` }), k.html);
+    const { kopf, prosa, bilder } = aufbau(html);
+    expect(bilder, 'ein Foto im Artikel').toHaveLength(1);
+    expect(innerhalb(bilder[0], kopf), 'Foto im Artikelkopf').toBe(true);
+    expect(attr(img(bilder[0]), 'decoding')).toBe('sync');
+    expect(attr(img(bilder[0]), 'loading')).toBe('eager');
+    expect(prosa, 'ein div.prose').toHaveLength(1);
+    expect(prosa[0].inhalt.trim()).toBe(k.html.trim());
+    expect(kopf.ende).toBeLessThanOrEqual(prosa[0].start);
+  });
+
+  it(`„${kurz}“ without a title photo: no photo, one div.prose`, async () => {
+    const k = kurzGesagt(sprache);
+    const html = await seite(artikel(sprache, { body: k.body }), k.html);
+    const { prosa, bilder } = aufbau(html);
+    expect(bilder).toEqual([]);
+    expect(prosa, 'ein div.prose').toHaveLength(1);
+    expect(prosa[0].inhalt.trim()).toBe(k.html.trim());
+  });
+
+  it("the other language's phrase does not count", async () => {
+    const anders = kurzGesagt(sprache === 'de' ? 'en' : 'de');
+    const html = await seite(artikel(sprache, { titelbild: FOTO, body: anders.body }), anders.html);
+    const { kopf, prosa, bilder } = aufbau(html);
+    expect(bilder).toHaveLength(1);
+    expect(innerhalb(bilder[0], kopf), 'Foto im Artikelkopf').toBe(true);
+    expect(prosa).toHaveLength(1);
+  });
+
+  it.each([
+    ['no second H2', (k: ReturnType<typeof kurzGesagt>) => `${k.erster}<p>Nur noch ein Absatz.</p>\n`],
+    [
+      'a second H2 only inside a blockquote',
+      (k: ReturnType<typeof kurzGesagt>) => `${k.erster}<blockquote>\n<h2 id="zitat">Zitat</h2>\n</blockquote>\n`,
+    ],
+    [
+      'a text that does not begin with the H2 after all',
+      (k: ReturnType<typeof kurzGesagt>) => `<p>Vorweg.</p>\n${k.html}`,
+    ],
+  ])('fallback, %s: nothing split, the photo before the one div.prose, outside header and text', async (_, text) => {
+    const k = kurzGesagt(sprache);
+    const inhalt = text(k);
+    const html = await seite(artikel(sprache, { titelbild: FOTO, body: k.body }), inhalt);
+    const { artikel: a, kopf, prosa, bilder } = aufbau(html);
+    expect(prosa, 'ein div.prose').toHaveLength(1);
+    expect(prosa[0].inhalt.trim()).toBe(inhalt.trim());
+    expect(bilder, 'ein Foto im Artikel').toHaveLength(1);
+    const [bild] = bilder;
+    expect(innerhalb(bild, kopf), 'nicht im Artikelkopf').toBe(false);
+    expect(innerhalb(bild, prosa[0]), 'nicht im Text').toBe(false);
+    expect(kopf.ende).toBeLessThanOrEqual(bild.start);
+    expect(bild.ende).toBeLessThanOrEqual(prosa[0].start);
+    expect(a.slice(kopf.ende, bild.start).trim(), 'zwischen Kopf und Foto').toBe('');
+    expect(attr(img(bild), 'loading')).toBe('eager');
+    expect(attr(img(bild), 'fetchpriority')).toBe('high');
+    expect(attr(img(bild), 'alt')).toBe(FOTO.alt);
+  });
+
+  it('tables are counted across both parts (md-tabelle-1 in the first, md-tabelle-2 in the second), no id of the page doubled', async () => {
+    const k = kurzGesagt(sprache);
+    const zeilen = '<thead>\n<tr>\n<th>Spalte</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n</tr>\n</tbody>\n';
+    const erster = `${k.erster}<p>${tabelle}: Erste Tabelle</p>\n<table>\n${zeilen}</table>\n`;
+    const rest =
+      `<h2 id="checkliste">Checkliste</h2>\n<p>${tabelle}: Zweite Tabelle</p>\n<table>\n${zeilen}</table>\n` +
+      `<p>Absatz.</p>\n<table>\n${zeilen}</table>\n`;
+    const html = await seite(artikel(sprache, { titelbild: FOTO, body: k.body }), erster + rest);
+    const { prosa } = aufbau(html);
+    expect(prosa).toHaveLength(2);
+    const regionen = (p: Block) =>
+      [...p.inhalt.matchAll(/<div class="tabelle-scroll[^"]*"[^>]*\s(aria-labelledby|aria-label)="([^"]*)"/g)].map(
+        (m) => `${m[1]}=${m[2]}`,
+      );
+    expect(regionen(prosa[0])).toEqual(['aria-labelledby=md-tabelle-1']);
+    expect(prosa[0].inhalt).toContain('<caption id="md-tabelle-1"><span class="caption-text">Erste Tabelle</span>');
+    // the third table has no caption: named after the H2 before it, in its own part
+    expect(regionen(prosa[1])).toEqual(['aria-labelledby=md-tabelle-2', `aria-label=${tabelle}: Checkliste`]);
+    expect(prosa[1].inhalt).toContain('<caption id="md-tabelle-2"><span class="caption-text">Zweite Tabelle</span>');
+    const ids = [...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
+    expect(
+      ids.filter((id, n) => ids.indexOf(id) !== n),
+      'doppelte ids',
+    ).toEqual([]);
+  });
+});
+
+describe('Ueberschriften.astro with the slot nach-kurz-gesagt', () => {
+  async function ueberschriften(props: Record<string, unknown>) {
+    vi.resetModules();
+    const { default: Ueberschriften } = await import('../../src/components/Ueberschriften.astro');
+    const container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
+    return container.renderToString(Ueberschriften, {
+      props,
+      slots: { default: kurzGesagt('de').html, 'nach-kurz-gesagt': '<picture class="zwischen"></picture>' },
+      request: new Request(`${SITE_URL}/blog/synthetischer-artikel/`),
+    });
+  }
+
+  it('needs the prop klasse: without it the page is not built', async () => {
+    await expect(ueberschriften({ ab: 2 })).rejects.toThrow(/klasse/);
+  });
+
+  it('with it: both parts in a div of that class, the slot content between them', async () => {
+    const k = kurzGesagt('de');
+    const html = await ueberschriften({ ab: 2, klasse: 'prose' });
+    expect(html.replace(/\s+/g, ' ').trim()).toBe(
+      `<div class="prose">${k.erster}</div><picture class="zwischen"></picture><div class="prose">${k.rest}</div>`
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
   });
 });

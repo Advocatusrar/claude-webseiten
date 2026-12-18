@@ -10,7 +10,8 @@
 //     The sitemap gives every article page its dateModified as lastmod (article:modified_time of the page, the later of
 //     updatedDate ?? stand and pubDate, zuletztGeaendert in src/lib/blog.ts) and no other page a lastmod. Which dates
 //     the meta line, the footer and dateModified take from the front matter: tests/unit/artikel-datum.test.ts.
-// (2) Internal links: every published article links in its text (div.prose) to at least two other pages of the site
+// (2) Internal links: every published article links in its text (div.prose; two of them when the title photo stands
+//     between „Kurz gesagt“ and the rest, both counted) to at least two other pages of the site
 //     that exist (rule of the skill neuer-blogartikel, section 5: "Mindestens zwei interne Links auf verwandte Artikel
 //     oder Seiten"). Counted are distinct target pages; anchors on the article itself, links to articles that do not
 //     exist yet (they appear as text with "(Artikel folgt)"), the "Weiterlesen" box, breadcrumbs and target group tags
@@ -56,18 +57,30 @@ const text = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** The element <div class="prose"> … </div> of an article page, nested divs included; '' if missing. */
+/**
+ * The elements <div class="prose"> … </div> of an article page, nested divs included, one after the other; '' if there
+ * is none. The text is one such element, or two when the title photo stands between „Kurz gesagt“ and the rest
+ * (bilder.spec.ts).
+ */
 function prosa(html: string): string {
-  const start = html.search(/<div class="prose">/);
-  if (start < 0) return '';
-  const tags = /<\/?div\b[^>]*>/g;
-  tags.lastIndex = start;
-  let tiefe = 0;
-  for (let m = tags.exec(html); m; m = tags.exec(html)) {
-    tiefe += m[0].startsWith('</') ? -1 : 1;
-    if (tiefe === 0) return html.slice(start, m.index);
+  const teile: string[] = [];
+  const auf = /<div class="prose">/g;
+  for (let start = auf.exec(html); start; start = auf.exec(html)) {
+    const tags = /<\/?div\b[^>]*>/g;
+    tags.lastIndex = start.index;
+    let tiefe = 0;
+    let ende = html.length;
+    for (let m = tags.exec(html); m; m = tags.exec(html)) {
+      tiefe += m[0].startsWith('</') ? -1 : 1;
+      if (tiefe === 0) {
+        ende = m.index;
+        break;
+      }
+    }
+    teile.push(html.slice(start.index, ende));
+    auf.lastIndex = ende;
   }
-  return html.slice(start);
+  return teile.join('\n');
 }
 
 test.describe('Articles', { tag: NUR_DESKTOP_DUNKEL }, () => {
