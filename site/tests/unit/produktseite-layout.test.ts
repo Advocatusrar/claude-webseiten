@@ -11,7 +11,8 @@
 // - the ranks table: a row per measurement, then as the last row (a row header) "Gesamtplatz nach Messwerten" /
 //   "Overall rank by measurements" with the mean of the places ("Ø 3,8" / "avg. 3.8", one decimal) and its rank as
 //   mittlerePlatz() computes them from the product files, also when the measurements change; no asterisk and no line on
-//   shared places, although the set shares places; the note on the method the only paragraph of the section;
+//   shared places, although the set shares places; the note on the method the only paragraph of the section, word for
+//   word the sentence of the comparison pages, its first sentence naming the five values of the rows in their order;
 // - release for search engines (`noindex`, the operator released both texts on 13 December 2026): a text with
 //   `noindex: true`, and one without the line (the schema's default is true), gives a page with
 //   <meta name="robots" content="noindex"> (what keeps it out of the sitemap: the filter in astro.config.mjs and
@@ -39,6 +40,7 @@ import { absoluteUrl, url } from '../../src/lib/url';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { produkttexteAusQuellen } from '../e2e/produktquellen';
 import { entitaeten } from '../e2e/ich-form';
+import { PLATZ_EINLEITUNG, PLATZ_SATZ, PLATZ_WERTE } from './platz-hinweis';
 import { produkteAusDateien, produkttexteAusDateien, type Produkttextsammlung } from './produktquellen';
 
 type Sprache = 'de' | 'en';
@@ -95,7 +97,7 @@ const SEITE = {
     mittelZeile: 'Gesamtplatz nach Messwerten',
     mittelVor: 'Ø ',
     von: 'von',
-    methode: 'Platz 1 hat den größten Wert',
+    methode: 'Bei jedem Wert bekommt der größte Wert Platz 1',
     // the row of my own measurement of the diameter; the manufacturer's length and diameter have no card
     durchmesser: 'Durchmesser',
     wert: '12,7 mm',
@@ -115,7 +117,7 @@ const SEITE = {
     mittelZeile: 'Overall rank by measurements',
     mittelVor: 'avg. ',
     von: 'of',
-    methode: 'Rank 1 has the largest value',
+    methode: 'For each value the largest value gets rank 1',
     durchmesser: 'Diameter',
     wert: '12.7 mm',
     ohneKarte: ['Length', 'Diameter'],
@@ -345,6 +347,20 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     expect(rang.text.includes('*'), 'an asterisk').toBe(false);
     expect(rang.absaetze.length, 'paragraphs').toBe(1);
     expect(rang.absaetze[0]).toContain(s.methode);
+    // Word for word the sentence the comparison pages say after the order of the cards (one source, PLATZ_HINWEIS).
+    expect(rang.absaetze[0], 'the method, as on the comparison page').toBe(PLATZ_SATZ[sprache]);
+    // Its first sentence says that the overall rank comes from the average of the ranks for five values and names them, in the
+    // order of the rows above (operator's decision 5 of 18 December 2026, wording of change 1.4 of docs/spec-daten.md):
+    // a row renamed or added has to change the sentence too (PLATZ_WERTE pairs each row with its words).
+    const werte = PLATZ_WERTE[sprache];
+    expect(
+      rang.zeilen.slice(0, -1).map((z) => z[0]),
+      'the rows of the values',
+    ).toEqual(werte.map(([zeile]) => zeile));
+    const genannt = werte.map(([, wort]) => wort);
+    expect(rang.absaetze[0].split(/(?<=\.) /)[0], 'the values named by the method').toBe(
+      `${PLATZ_EINLEITUNG[sprache]} ${genannt.slice(0, -1).join(', ')} ${sprache === 'de' ? 'und' : 'and'} ${genannt.at(-1)}.`,
+    );
   });
 
   it('with other measurements the mean row follows mittlerePlatz()', async () => {

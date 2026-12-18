@@ -27,7 +27,7 @@ To make results comparable, I use the same reference striker for all rods and th
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 | Dimensions without ignition tests (rods, strikers, sets) | Lengths with a folding rule of accuracy class II, diameters with digital callipers, some diameters and the hole diameters measured from a photo | cm, mm |
 
-Only values from these measurements appear in the ‘My own measurements’ column and in the dimension table. Manufacturer specifications are listed separately alongside them.
+Only values from these measurements appear in the ‘My own measurements’ column and in the comparison overview. Manufacturer specifications are listed separately alongside them.
 
 ## Conditions and procedure
 
@@ -86,7 +86,7 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 - **Free cord length:** the cord less the paracord extensions at the striker and the rod. It is calculated.
 - **Buffer:** shows whether the free cord length reaches the tip of the rod on paper. From the free cord length I subtract the overall length of the rod and the extension at the rod. A negative value means it does not reach.
 - **Minimum cord length:** the minimum length the cord must have, on paper. It follows from both extensions and the overall length of the rod, with the extension at the rod counted twice.
-- **Calculated:** a value that I work out from measured values instead of measuring it myself. Buffer and minimum cord length are calculated and have not yet been checked in practice. The table says so.
+- **Calculated:** a value that I work out from measured values instead of measuring it myself. Buffer and minimum cord length are calculated and have not yet been checked in practice. This is noted next to the values under ‘All dimensions’.
 
 ## Material removed per strike
 
@@ -136,7 +136,7 @@ I rate four properties using whole-number levels from 1 to 5. Level 5 is the bes
 
 ## Suitability for left-handed use
 
-There is no separate measurement field for left-handed use. I derive the rating of a set from its measurements. For measured sets it appears in the ‘Suitability’ block under ‘All dimensions’ on the comparison page, and for products with a test of my own also in the ‘Left-handed use’ column of the product table. Sets to which the rule does not apply stay ‘Not checked yet’.
+There is no separate measurement field for left-handed use. I derive the rating of a set from its measurements. For measured sets it appears on the card of the set on the comparison page as the mark ‘Suitable for left-handed use’. The rule behind it is in the ‘Suitability’ block under ‘All dimensions’. For products with a test of my own, the rating also appears in the ‘Left-handed use’ column of the product table. Sets to which the rule does not apply stay ‘Not checked yet’.
 
 Rating:
 
@@ -151,7 +151,7 @@ Rating:
 
 ## Suitability for children
 
-I derive the rating of a set from its measurements. For measured sets it appears in the ‘Suitability’ block under ‘All dimensions’ on the comparison page, and for products with a test of my own also in the ‘Child-friendly’ column of the product table. Sets to which the rule does not apply stay ‘Not checked yet’. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
+I derive the rating of a set from its measurements. For measured sets it appears on the card of the set on the comparison page as the mark ‘Suitable for children’. The rule behind it is in the ‘Suitability’ block under ‘All dimensions’. For products with a test of my own, the rating also appears in the ‘Child-friendly’ column of the product table. Sets to which the rule does not apply stay ‘Not checked yet’. Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
 
 Rating:
 

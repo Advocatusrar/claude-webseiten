@@ -5,7 +5,7 @@
 // combinations as a <template>; the script (src/lib/setfinder-client.ts, a file of the site itself: script-src 'self')
 // only switches which one is shown. The start combination is in the HTML already, so nothing jumps when the script runs.
 // Without JavaScript (no mark `mit-skript` on <html>, src/lib/mit-skript.js) the dropdowns and the result are not shown;
-// a link to the comparison table stands instead (operator's rule), and the page claims no result it cannot switch.
+// a link to the comparison overview stands instead (operator's rule), and the page claims no result it cannot switch.
 // The result region is aria-live="polite": a change of a dropdown is announced. Nothing is stored or sent.
 import { getCollection } from 'astro:content';
 import Datum from './Datum.astro';
@@ -46,7 +46,7 @@ const ergebnisse = alleErgebnisse(sets, sprache);
 // The start combination is one of the 16 (typed as `Auswahl`), so it has a result.
 const start = ergebnisse.find((e) => schluessel(e.auswahl) === schluessel(STARTWAHL))!;
 
-// Product page where the set has a released one, otherwise its row in the comparison table (id of the row = product id).
+// Product page where the set has a released one, otherwise its card in the comparison overview (id of the card = product id).
 const seitenAdressen = await freigegebeneProduktseitenAdressen(sprache);
 const link = (id: string) => url(seitenAdressen[id] ?? `${seiten.vergleichstest}#${id}`);
 const tabelle = url(`${seiten.vergleichstest}#sets`);

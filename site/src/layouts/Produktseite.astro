@@ -27,7 +27,14 @@ import { artikelVorschau } from '../lib/bilder';
 import { datumText } from '../lib/format';
 import { zahlSprache } from '../lib/format';
 import { breadcrumbLd, organisation, type Krume } from '../lib/jsonld';
-import { datenstaende, messdaten, mittlerePlatz, plaetzeJeMesswert, type PlatzMesswert } from '../lib/messdaten';
+import {
+  datenstaende,
+  messdaten,
+  mittlerePlatz,
+  PLATZ_HINWEIS,
+  plaetzeJeMesswert,
+  type PlatzMesswert,
+} from '../lib/messdaten';
 import { produktseitenPaare, type Produkttext, type ProdukttextEn } from '../lib/produktseiten';
 import type { Sprache } from '../lib/sprache';
 import { UI } from '../lib/ui';
@@ -145,8 +152,6 @@ const t = de
       } satisfies Record<PlatzMesswert, string>,
       mittelZeile: 'Gesamtplatz nach Messwerten',
       mittelVor: 'Ø ',
-      mittelHinweis:
-        'Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
       technik: 'Technische Daten',
       messungen: 'Meine Messungen im Überblick',
       messungenCaption: 'Meine Messungen am Set',
@@ -206,8 +211,6 @@ const t = de
       } satisfies Record<PlatzMesswert, string>,
       mittelZeile: 'Overall rank by measurements',
       mittelVor: 'avg. ',
-      mittelHinweis:
-        'Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
       technik: 'Technical data',
       messungen: 'My measurements at a glance',
       messungenCaption: 'My measurements of the set',
@@ -256,7 +259,7 @@ const tage = (daten: Date[]) => daten.map(tag).join(de ? ' und ' : ' and ');
 const mittelText = (wert: number) =>
   new Intl.NumberFormat(de ? 'de-DE' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(wert);
 
-/** Provenance marker of a value, as in the measurement table of the comparison page ("aus Foto", "Annahme"). */
+/** Provenance marker of a value, as on the set cards of the comparison page ("aus Foto", "Annahme"). */
 const marke = (messwert: PlatzMesswert) =>
   messwert === 'durchmesser' && stab.m.durchmesser_herkunft === 'foto'
     ? t.foto
@@ -544,7 +547,7 @@ const karten = [
             </tbody>
           </table>
         </div>
-        {mittel && <p class="klein plaetze-methode">{t.mittelHinweis}</p>}
+        {mittel && <p class="klein plaetze-methode">{PLATZ_HINWEIS[sprache]}</p>}
       </section>
 
       <section class="abschnitt" aria-labelledby="fazit">

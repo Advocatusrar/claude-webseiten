@@ -12,9 +12,9 @@ import type { Sprache } from '../lib/sprache';
 interface Props {
   ergebnis: Ergebnis;
   sprache: Sprache;
-  /** Address of a set (product page if released, else its row in the comparison table), with base path. */
+  /** Address of a set (product page if released, else its card in the comparison overview), with base path. */
   link: (id: string) => string;
-  /** Address of the comparison table, with base path. */
+  /** Address of the comparison overview, with base path. */
   tabelle: string;
 }
 const { ergebnis, sprache, link, tabelle } = Astro.props;

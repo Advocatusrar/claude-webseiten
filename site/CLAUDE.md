@@ -342,7 +342,7 @@ einen Hinweis. Die Rechnung steht in `src/lib/setfinder.ts` (nutzt die Platz-Hel
 `src/lib/setfinder-texte.ts` (Deutsch und Englisch), das Skript in `src/lib/setfinder-client.ts`. Alles wird beim Build aus
 den Produktdaten berechnet, nichts von Hand eingetragen; die Seite enthält das Ergebnis aller 16 Kombinationen als
 `<template>`, das Skript blendet nur das gewählte ein. Ohne JavaScript steht statt des Ergebnisses ein Link auf die
-Vergleichstabelle.
+Set-Karten des Vergleichstests (Linktext „Vergleichsübersicht“, seit 18.12.2026).
 
 - **Regeln des Betreibers im Code:** Plätze immer unter allen gemessenen Sets, danach filtern (Kind: `kinderfreundlich: ja`;
   Linkshänder: `linkshaender: ja`; Gaskocher: `harter_feuerstahl: ja`); Reihenfolge je Zweck nach dem Durchschnitt der Plätze,
@@ -371,7 +371,37 @@ Vergleichstabelle.
   steht kein Satz, der den Stand der Zündtests meldet). Das Datum kommt aus
   den Daten (`nachweis()` in `src/lib/messdaten.ts`, wie bei der Nachweisleiste der Startseite), nicht von Hand.
 - **Link je Set:** die Produktseite, wenn sie freigegeben ist (`freigegebeneProduktseitenAdressen()`, `noindex: false`), sonst die
-  Zeile des Sets in der Vergleichstabelle (`vergleichstest/#<Produkt-id>`, die Zeilen der Tabelle tragen diese ids).
+  Karte des Sets im Vergleichstest (`vergleichstest/#<Produkt-id>`, jede Karte trägt diese id).
+
+## Vergleichstest: Set-Karten
+
+Der Abschnitt „Sets (13)“ des Vergleichstests (`src/components/Messdaten.astro`, Stil in `global.css` unter `.set-karte*`) ist
+seit dem 18.12.2026 eine Liste von Karten statt einer Tabelle: eine Karte mit Rahmen je Set (`ul` > `li`, `id` der Karte =
+Produkt-id des Sets). Überschriftenfolge `h3` „Sets“, `h4` Name des Sets (Link auf die Produktseite, wenn es sie gibt), `h5`
+die Blöcke unter „Alle Maße“.
+
+- **Reihenfolge:** nach dem Gesamtplatz nach Messwerten (`mittlerePlatz()` in `src/lib/messdaten.ts`), bei gleichem Platz nach
+  Name. Der Satz unter „Sets (13)“ nennt die Sortierung und rechnet den Platz vor; der Rechensatz steht in `PLATZ_HINWEIS`
+  (`src/lib/messdaten.ts`) und ist dieselbe Quelle wie der Hinweis unter „Plätze je Messwert“ auf der Produktseite. Er nennt die
+  fünf Werte („Der Gesamtplatz ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs,
+  freie Schnur, Durchmesser des Stabs und Griff des Strikers. …“, Wortlaut vom 18.12.2026). Die Namen entsprechen den Zeilen
+  „Plätze je Messwert“ der Produktseite („Nutzbare Stablänge“, „Stab gesamt“, „Freie Schnur (berechnet)“, „Durchmesser Stab“,
+  „Griff Striker“) nur dem Sinn nach, nicht Wort für Wort; wer eine dieser Zeilen oder den Satz ändert, prüft, dass beide
+  denselben Wert meinen.
+- **Wortwahl „Übersicht“:** Die Liste der Set-Karten heißt „Übersicht“ („Produktübersicht“ in der Meta-Beschreibung,
+  „Vergleichsübersicht“ im Set-Finder), nicht „Tabelle“. „Tabelle“ bleibt für die Produkttabelle (Spalten „Linkshänder“,
+  „Kinderfreundlich“) und die Tabellen der Produktseite.
+- **Sichtbar auf der Karte:** Gesamtplatz („2 von 13, berechnet“; das „berechnet“ in kleiner Schrift, auf dem Handy unter der
+  Zahl), nutzbare Stablänge mit Anteil („58 % berechnet“; unsichtbar für Screenreader „58 % der Gesamtlänge, berechnet“) und Balken auf einer Zeile nebeneinander, scharfe Kanten des
+  Strikers, die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, nebeneinander (auch auf einem Handy mit 360 px Breite, deutsch wie englisch) und nur bei Platzmangel
+  (320 px, große Schrift) untereinander (Entscheidung des Betreibers vom 18.12.2026). Alles andere steht je Karte unter „Alle Maße“; im Block „Eignung“ steht bei `ja` nur die Regel dahinter, die
+  Marke „Annahme“ der freien Schnurlänge im Block „Schnur“, „aus Foto“ nur als Zeile „Herkunft Durchmesser“.
+- **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat
+  (heute nur das Beast 8). Weiteres Foto: Datei nach `src/assets/bilder/`, dort importieren, unter der Produkt-id des Sets
+  eintragen (mit deutschem und englischem Alt-Text), in `../docs/bildnachweise.md` aufnehmen. Eine Produkt-id, die kein gemessenes Set ist, bricht den Build
+  ab (`pruefeSetFotos()`, aufgerufen von `vergleichstest.astro` und `en/comparison.astro`).
+- **Anker:** Die `id` des Sets, `#sets`, die leeren Anker der früheren Tabellen (`staebe`, `staebe-caption`, `striker`, `striker-caption`, `sets-caption`;
+  englisch `rods`, `rods-caption`, `strikers`, `strikers-caption`, `sets-caption`) und die ids der Stäbe und Striker am jeweiligen „Heimat“-Set bleiben.
 
 ## Produktseiten (Collection `produkttexte`)
 

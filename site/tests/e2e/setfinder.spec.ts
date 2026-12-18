@@ -10,8 +10,9 @@
 // tests/e2e/setfinder-erwartung.ts, computed from the product files), also after going back to the page; the state
 // without any set passes axe, light on the phone and
 // dark on the desktop (the start state: seiten.spec.ts, every page in both projects). Without JavaScript a link to the
-// comparison table stands instead of the dropdowns and the result. Every set link of every combination leads to a page
-// that exists, a row of the comparison table by its id or a released product page. On both start pages the button to
+// comparison overview ("Vergleichsübersicht", the cards of the sets) stands instead of the dropdowns and the result.
+// Every set link of every combination leads to a page that exists, the card of the set in the comparison overview by
+// its id or a released product page. On both start pages the button to
 // the set finder lies in the first phone screen. What each result says: tests/unit/setfinder-seite.test.ts.
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
@@ -305,7 +306,7 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
 test.describe('set finder without JavaScript', { tag: NUR_MOBIL_HELL }, () => {
   test.use({ javaScriptEnabled: false });
 
-  test('shows a link to the comparison table instead of the dropdowns and the result', async ({ page }) => {
+  test('shows a link to the comparison overview instead of the dropdowns and the result', async ({ page }) => {
     await page.goto(PFAD.de);
     const hinweis = page.getByText(OHNE_SKRIPT.de);
     await expect(hinweis).toBeVisible();
@@ -314,6 +315,8 @@ test.describe('set finder without JavaScript', { tag: NUR_MOBIL_HELL }, () => {
     await expect(page.getByRole('heading', { name: PASST.de })).toHaveCount(0);
     const link = hinweis.getByRole('link');
     await expect(link).toHaveCount(1);
+    // The cards are an overview, no table (operator's decision 2 of 18 December 2026).
+    await expect(link).toHaveAccessibleName('Vergleichsübersicht');
     await link.click();
     await expect(page).toHaveURL(/\/vergleichstest\/(?:#[\w-]+)?$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vergleichstest');
@@ -332,7 +335,7 @@ test.describe('set finder dark', { tag: NUR_DESKTOP_DUNKEL }, () => {
 });
 
 test(
-  'every set link of every combination leads to a page that exists: the row of the set in the comparison table by its id, or its released product page',
+  'every set link of every combination leads to a page that exists: the card of the set in the comparison overview by its id, or its released product page',
   { tag: NUR_MOBIL_HELL },
   async ({ request }) => {
     for (const sprache of ['de', 'en'] as const) {
