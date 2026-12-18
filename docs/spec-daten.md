@@ -1,7 +1,7 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
 Status: freigegeben
-Version: 1.1
+Version: 1.4
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
 Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
 Set, nach dem Gesamtplatz nach Messwerten sortiert). Auf der Karte stehen sichtbar der Gesamtplatz nach Messwerten, die nutzbare
@@ -13,10 +13,16 @@ bei „ja“ nur noch die Regel dahinter. Kein Wert fällt weg.
 und Balken stehen auf einer Zeile nebeneinander. Die Liste heißt „Übersicht“, nicht „Tabelle“ (Meta-Beschreibung, Set-Finder-Link
 „Vergleichsübersicht“). Der Rechensatz zum Gesamtplatz nennt die fünf Werte (nutzbare Stablänge, Stab gesamt, freie Schnur,
 Durchmesser, Griff des Strikers). Die Regel im Block „Eignung“ bleibt.
+Änderung 1.4, Entscheidung des Betreibers am 18.12.2026: Der Rechensatz zum Gesamtplatz lautet: „Der Gesamtplatz ergibt sich aus dem Durchschnitt der
+Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs, freie Schnur, Durchmesser des Stabs und Griff des Strikers. Bei jedem
+Wert bekommt der größte Wert Platz 1, alle fünf zählen gleich. Fehlt ein Wert, zählt er als letzter Platz.“ (ein Text für Vergleichsseite und
+Produktseite, `PLATZ_HINWEIS` in `src/lib/messdaten.ts`; die Klammer zum Durchmesser und „Berechnet aus meinen Messwerten.“ fallen weg). Die
+Werte der Karte stehen auch unter „Alle Maße“. Hinter dem Anteil („58 %“) liest ein Screenreader unsichtbar „der Gesamtlänge“ mit
+(„58 % der Gesamtlänge, berechnet“); sichtbar ändert sich nichts. Die Marken stehen auf einem Handy mit 360 Pixeln Breite nebeneinander.
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
 eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
-auf (`<details>`, ohne Skript) mit den drei Blöcken Stab, Striker und Schnur; kein bisher angezeigter Wert fällt weg. Ein Stab oder
+auf (`<details>`, ohne Skript) mit den drei Blöcken Stab, Striker und Schnur (seit 1.2 mit einem vierten Block „Eignung“); kein bisher angezeigter Wert fällt weg. Ein Stab oder
 Striker ohne Set bricht den Build ab, weil seine Werte sonst nirgends stünden.
 
 ## Ziel

@@ -383,21 +383,25 @@ die Blöcke unter „Alle Maße“.
 - **Reihenfolge:** nach dem Gesamtplatz nach Messwerten (`mittlerePlatz()` in `src/lib/messdaten.ts`), bei gleichem Platz nach
   Name. Der Satz unter „Sets (13)“ nennt die Sortierung und rechnet den Platz vor; der Rechensatz steht in `PLATZ_HINWEIS`
   (`src/lib/messdaten.ts`) und ist dieselbe Quelle wie der Hinweis unter „Plätze je Messwert“ auf der Produktseite. Er nennt die
-  fünf Werte mit den Namen der Produktseite („Gerechnet wird mit nutzbarer Stablänge, Stab gesamt, freier Schnur, Durchmesser
-  und Griff des Strikers.“); wer eine Zeile der Produktseite umbenennt, ändert auch ihn.
+  fünf Werte („Der Gesamtplatz ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs,
+  freie Schnur, Durchmesser des Stabs und Griff des Strikers. …“, Wortlaut vom 18.12.2026). Die Namen entsprechen den Zeilen
+  „Plätze je Messwert“ der Produktseite („Nutzbare Stablänge“, „Stab gesamt“, „Freie Schnur (berechnet)“, „Durchmesser Stab“,
+  „Griff Striker“) nur dem Sinn nach, nicht Wort für Wort; wer eine dieser Zeilen oder den Satz ändert, prüft, dass beide
+  denselben Wert meinen.
 - **Wortwahl „Übersicht“:** Die Liste der Set-Karten heißt „Übersicht“ („Produktübersicht“ in der Meta-Beschreibung,
   „Vergleichsübersicht“ im Set-Finder), nicht „Tabelle“. „Tabelle“ bleibt für die Produkttabelle (Spalten „Linkshänder“,
   „Kinderfreundlich“) und die Tabellen der Produktseite.
 - **Sichtbar auf der Karte:** Gesamtplatz („2 von 13, berechnet“; das „berechnet“ in kleiner Schrift, auf dem Handy unter der
-  Zahl), nutzbare Stablänge mit Anteil („58 % berechnet“) und Balken auf einer Zeile nebeneinander, scharfe Kanten des
-  Strikers, die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, nebeneinander und nur bei Platzmangel
+  Zahl), nutzbare Stablänge mit Anteil („58 % berechnet“; unsichtbar für Screenreader „58 % der Gesamtlänge, berechnet“) und Balken auf einer Zeile nebeneinander, scharfe Kanten des
+  Strikers, die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, nebeneinander (auch auf einem Handy mit 360 px Breite, deutsch wie englisch) und nur bei Platzmangel
   (320 px, große Schrift) untereinander (Entscheidung des Betreibers vom 18.12.2026). Alles andere steht je Karte unter „Alle Maße“; im Block „Eignung“ steht bei `ja` nur die Regel dahinter, die
   Marke „Annahme“ der freien Schnurlänge im Block „Schnur“, „aus Foto“ nur als Zeile „Herkunft Durchmesser“.
 - **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat
   (heute nur das Beast 8). Weiteres Foto: Datei nach `src/assets/bilder/`, dort importieren, unter der Produkt-id des Sets
-  eintragen (mit deutschem und englischem Alt-Text), in `../docs/bildnachweise.md` aufnehmen.
-- **Anker:** Die `id` des Sets, `#sets`, die leeren Anker der früheren Tabellen (`staebe`, `striker`, `sets-caption`, englisch
-  `rods`, `strikers`) und die ids der Stäbe und Striker am jeweiligen „Heimat“-Set bleiben.
+  eintragen (mit deutschem und englischem Alt-Text), in `../docs/bildnachweise.md` aufnehmen. Eine Produkt-id, die kein gemessenes Set ist, bricht den Build
+  ab (`pruefeSetFotos()`, aufgerufen von `vergleichstest.astro` und `en/comparison.astro`).
+- **Anker:** Die `id` des Sets, `#sets`, die leeren Anker der früheren Tabellen (`staebe`, `staebe-caption`, `striker`, `striker-caption`, `sets-caption`;
+  englisch `rods`, `rods-caption`, `strikers`, `strikers-caption`, `sets-caption`) und die ids der Stäbe und Striker am jeweiligen „Heimat“-Set bleiben.
 
 ## Produktseiten (Collection `produkttexte`)
 

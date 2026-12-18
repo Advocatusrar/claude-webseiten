@@ -8,6 +8,7 @@ import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../lib/labels';
 import { absoluteUrl, pfade, pfadeEn } from '../lib/url';
 import { produkttexte } from '../lib/produktseiten';
+import { produkttabelle } from '../lib/messdaten';
 import { datumIso } from '../lib/format';
 import { artikelart } from '../lib/artikelart';
 import { UI } from '../lib/ui';
@@ -51,11 +52,13 @@ export const GET: APIRoute = async () => {
   z.push(
     `- [Start](${absoluteUrl(pfade.start)}): Startseite mit ${gemessen.length > 0 ? 'den Zahlen zu den gemessenen Produkten, ' : ''}den neuesten Artikeln und Einstiegen nach Zielgruppe`,
   );
+  // The general product table (products with a test of their own or without measurements) is announced only while it has entries.
+  const allgemeineTabelle = produkttabelle(produkte).length > 0;
   const anzahl = (kategorie: string) => gemessen.filter((p) => p.data.kategorie === kategorie).length;
   z.push(
     produkte.length === 0
       ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Stand der Tests; noch keine Produkte erfasst`
-      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests${
+      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): ${allgemeineTabelle ? 'Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und ' : ''}Stand der Tests${
           gemessen.length > 0
             ? `; Übersicht mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set eine Karte mit aufklappbaren Details (Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
             : ''

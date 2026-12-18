@@ -259,7 +259,7 @@ const tage = (daten: Date[]) => daten.map(tag).join(de ? ' und ' : ' and ');
 const mittelText = (wert: number) =>
   new Intl.NumberFormat(de ? 'de-DE' : 'en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(wert);
 
-/** Provenance marker of a value, as in the measurement table of the comparison page ("aus Foto", "Annahme"). */
+/** Provenance marker of a value, as on the set cards of the comparison page ("aus Foto", "Annahme"). */
 const marke = (messwert: PlatzMesswert) =>
   messwert === 'durchmesser' && stab.m.durchmesser_herkunft === 'foto'
     ? t.foto

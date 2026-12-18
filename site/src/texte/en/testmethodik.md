@@ -27,7 +27,7 @@ To make results comparable, I use the same reference striker for all rods and th
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 | Dimensions without ignition tests (rods, strikers, sets) | Lengths with a folding rule of accuracy class II, diameters with digital callipers, some diameters and the hole diameters measured from a photo | cm, mm |
 
-Only values from these measurements appear in the ‘My own measurements’ column and in the overview of the sets. Manufacturer specifications are listed separately alongside them.
+Only values from these measurements appear in the ‘My own measurements’ column and in the comparison overview. Manufacturer specifications are listed separately alongside them.
 
 ## Conditions and procedure
 

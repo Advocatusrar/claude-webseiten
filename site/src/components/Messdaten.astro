@@ -43,7 +43,7 @@ for (const z of [...staebe, ...striker])
   if (!imSet.has(z.id)) throw new Error(`Product ${z.id}: rod or striker with measurements that is in no set`);
 
 // A rod or striker that was a row of its own in the former tables keeps its row id as an empty anchor on one set, so
-// that old links and bookmarks still land on the table; a product shared by several sets has its id only once, on the
+// that old links and bookmarks still land on the sets list; a product shared by several sets has its id only once, on the
 // set it belongs to by origin. Rule (from the data, no names): among the sets that use the product, first the set whose
 // id is the product id with "stab-" / "striker-" replaced by "set-" (a rod or striker that is the set's own, such as
 // "striker-wildo-fire-flash-pro-large" and "set-wildo-fire-flash-pro-large"), then the first set whose rod and striker
@@ -72,6 +72,8 @@ const T = de
   ? {
       leer: 'keine Angabe',
       berechnet: 'berechnet',
+      // Heard after the percentage on the card (visually hidden): "58 % der Gesamtlänge, berechnet".
+      anteilVon: 'der Gesamtlänge',
       berechnetUngeprueft: 'berechnet, nicht in der Praxis geprüft',
       einleitung:
         'Die Karten zeigen meine eigenen Messungen von Stäben, Strikern und Sets: Maße, Griffe und Schnurlängen. Auf jeder Karte stehen die wichtigsten Werte, alles Weitere steht unter „Alle Maße“. Die Eignung für Kinder und Linkshänder stufe ich nach festen Regeln aus meinen Messwerten ein. Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
@@ -161,6 +163,7 @@ const T = de
   : {
       leer: 'no data',
       berechnet: 'calculated',
+      anteilVon: 'of the overall length',
       berechnetUngeprueft: 'calculated, not yet checked in practice',
       einleitung:
         'The cards show my own measurements of rods, strikers and sets: dimensions, handles and cord lengths. Each card shows the most important values; everything else is under ‘All dimensions’. I classify the suitability for children and left-handers by fixed rules from my measurements. Values marked ‘calculated’ are worked out from my measurements, not measured myself.',
@@ -275,7 +278,7 @@ const lochZeilen = [...staebe, ...striker].filter((z) => z.m.loch_mm !== undefin
 const lochFoto = lochZeilen.filter((z) => z.m.loch_herkunft === 'foto').length;
 const loch = lochFoto === 0 ? 'keine' : lochFoto === lochZeilen.length ? 'alle' : 'einige';
 
-// The sentences under the table, each starting with the group it is about. A clause without a date stays out (no
+// The sentences under the cards, each starting with the group it is about. A clause without a date stays out (no
 // "Kanten ."), a group without any clause has no sentence, and the counts say "1 Stab" / "1 rod".
 const stand = (kopf: string, klauseln: [string, string][]) => {
   const mit = klauseln.filter(([, daten]) => daten !== '');
@@ -453,7 +456,8 @@ const eignungReihen = (setId: string): Reihe[] => {
                     {anteil !== undefined && (
                       <dd class="set-anteil">
                         <span class="set-prozent">
-                          {`${anteil} %`} <span class="klein">{T.berechnet}</span>
+                          {`${anteil} %`} <span class="sr-only">{T.anteilVon},</span>{' '}
+                          <span class="klein">{T.berechnet}</span>
                         </span>
                         <svg
                           class="balken"

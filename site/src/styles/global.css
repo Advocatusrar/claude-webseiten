@@ -1108,7 +1108,7 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
 .set-karte {
   min-width: 0;
-  padding: var(--space-3) 0.625rem;
+  padding: var(--space-3) 0.5rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--surface);
@@ -1134,11 +1134,18 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 }
 
 /* The thumbnail is 80 px wide, in rem like the rest of the page so that it grows with the text size; the file keeps
-   its proportions (width and height attributes reserve the space). */
-.set-karte-bild {
+   its proportions (width and height attributes reserve the space). The grid item is the <picture> that Foto.astro
+   writes (the <img> inside it carries the class); from 48rem it spans both rows of the head. */
+.set-karte-kopf > picture {
   grid-area: bild;
   display: block;
   width: 5rem;
+  align-self: start;
+}
+
+.set-karte-bild {
+  display: block;
+  width: 100%;
   height: auto;
   border-radius: calc(var(--radius) / 2);
   background: var(--surface-alt);
@@ -1203,7 +1210,9 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 }
 
 /* "calculated" after a value stays small and light, as everywhere on the page. On a narrow card the rank reads
-   "2 von 13," with "berechnet" under it, so that the label keeps its line; from 40rem all of it stands on one line. */
+   "2 von 13," with "berechnet" under it, so that the label gets as much width as possible (from about 385 px screen
+   width the label "Gesamtplatz nach Messwerten" stays on one line; on narrower screens, 360 and 320 px, it wraps onto a
+   second line beside its value, which is meant); from 40rem all of it stands on one line. */
 .set-wert dd .klein {
   font-weight: 400;
 }
@@ -1244,6 +1253,11 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   white-space: nowrap;
 }
 
+/* "berechnet" after the percentage is as large as the percentage (the line is already set small). */
+.set-wert .set-anteil .klein {
+  font-size: inherit;
+}
+
 /* The marks "Für Kinder geeignet" / "Für Linkshänder geeignet": plain text in a frame (the text carries the meaning,
    not a colour or an icon). */
 .set-marken {
@@ -1261,11 +1275,11 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   min-width: 0;
   overflow-wrap: anywhere;
   margin: 0;
-  padding: 0 0.375rem;
+  padding: 0 0.25rem;
   border: 1px solid var(--info-border);
   border-radius: 999px;
   background: var(--info-bg);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -1330,8 +1344,9 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   margin: var(--space-4) 0;
 }
 
-/* Three blocks side by side where there is room; on a narrow screen one under the other. On a table that scrolls
-   sideways the blocks stay within the window (sticky left, as the caption of a scrolling table). */
+/* The blocks of the measurements on the product page (the set cards of the comparison page use .set-bloecke): three
+   blocks side by side where there is room; on a narrow screen one under the other. Sticky left and the maximum width
+   keep them within the window, as they did when they stood in a table that scrolls sideways. */
 .mess-bloecke {
   position: sticky;
   left: var(--space-4);

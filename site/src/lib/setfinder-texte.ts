@@ -30,7 +30,7 @@ interface Texte {
     zweck: { label: string; optionen: Record<Zweck, string> };
   };
   ergebnis: { passt: string; alternativen: string; weniger: string; keines: string; zurTabelle: string };
-  /** Without JavaScript: no result, a link to the table. */
+  /** Without JavaScript: no result, a link to the comparison overview. */
   ohneSkript: { text: string; link: string };
   /** The note under the result: the basis of the finder, said once; the data date follows. */
   hinweis: { titel: string; text: string; stand: string };

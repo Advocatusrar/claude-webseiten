@@ -23,23 +23,28 @@
 //   the number, the comma right after the number, at 390 px "berechnet" under the number, at 1280 px after the comma on
 //   its line (operator's decision 6 of 18 December 2026); the share a second definition of the usable rod length, on a
 //   line of its own under the number, the percent and its bar side by side on that line, the percent first (decision
-//   1); the decorative bar of the usable share drawn (visible, in its definition, the
+//   1), shown "58 % berechnet" and read "58 % der Gesamtlänge, berechnet" (the words after the percentage its only
+//   visually hidden part, docs/spec-daten.md change 1.4), its "berechnet" as large as the percentage; the decorative
+//   bar of the usable share drawn (visible, in its definition, the
 //   overall length of the longest rod across the whole bar, the usable part in another colour on top and never longer
 //   than the overall length; its widths on the scale are checked from the source in the unit test); the marks "Für
 //   Kinder geeignet" / "Für Linkshänder geeignet" exactly where the product files say "ja", shown, in their card, side
 //   by side where they fit and one under the other only where they do not, never over each other or past their list
-//   (set-marken.ts; decision 1); at 390 px with Inter and with Liberation Sans forced as the page font, each where it is
-//   installed, the two marks of every German card side by side (annotations name the result per font and page, also
-//   for the page font of the run; DejaVu Sans, the wider page font of the CI, puts them one under the other there); the
-//   thumbnail exactly on the sets of src/lib/set-fotos.ts, loaded,
-//   5 rem wide in its proportions, left of the name; "Alle Maße" below the head across the whole card. At 390 px the
+//   (set-marken.ts; decision 1); on a phone 360 px wide with Inter and with Liberation Sans forced as the page font,
+//   each where it is installed, the two marks of every card side by side, German and English (annotations name the
+//   result per font and page, and at 390 px for the page font of the run; DejaVu Sans, the wider page font of the CI,
+//   puts them one under the other at 360 px, the English ones at 390 px too); the thumbnail exactly on the sets of
+//   src/lib/set-fotos.ts, loaded, 5 rem wide in its proportions, left of the name, its <picture> the grid item of the
+//   area "bild" of the head, at its top left, the image filling it (at 390 px that area is the row of the name, at
+//   1280 px it spans every row of the head, beside name and marks); "Alle Maße" below the head across the whole card. At 390 px the
 //   values below name and thumbnail and the marks below the values, and nothing of a card past its inner edge, past
 //   the viewport or cut off (seitenlage in ueberlauf.ts), with every "Alle Maße" closed as delivered and again with all
 //   open; at 1280 px the values right of the name, the marks under the name, the thumbnail left of both, and the block
 //   "Eignung" of an open "Alle Maße" in a row of its own below the three blocks of values, across the whole grid. A
 //   screen reader gets per card the thumbnail by its alt text and no bar, the name as a heading of level 4 (a link only
 //   with the name), the three values as term and definitions (the usable rod length two: the number and its share),
-//   read as shown ("1 von 13, berechnet", "11,7 cm", "50 % berechnet", "2"), the marks as a list, "Alle Maße" as a group
+//   read as shown, the share with its hidden words ("1 von 13, berechnet", "11,7 cm", "50 % der Gesamtlänge, berechnet",
+//   "2"), the marks as a list, "Alle Maße" as a group
 //   named with the set. Every "Alle Maße" is closed as delivered, nothing of its blocks shown; Enter on the first summary
 //   opens it alone and shows its four blocks, named by their titles (headings of level 5); "Begriffe erklärt" (a heading
 //   of level 4) is closed too, the space key shows all its terms. At twice the size with every block open
@@ -213,11 +218,13 @@ const MARKEN = 'ul.set-karten .mess-marke';
 /** Widths at which the marks of the small screens are checked in BREITE_SCHRIFT (the default font size). */
 const MARKEN_BREITEN = [360, 320];
 /**
- * Fonts near the system fonts of phones in width, in which the marks for children and left-handers of the German cards
- * have to stand side by side at 390 px; each where it is installed (Liberation Sans comes with the system packages of
- * Playwright in the CI, whose page font is the wider DejaVu Sans).
+ * Fonts near the system fonts of phones in width, in which the marks for children and left-handers of every card, German
+ * and English, have to stand side by side on a phone 360 px wide (SCHMALES_HANDY); each where it is installed
+ * (Liberation Sans comes with the system packages of Playwright in the CI, whose page font is the wider DejaVu Sans).
  */
 const HANDY_SCHRIFTEN = ['Inter', 'Liberation Sans'];
+/** The narrow phone on which the marks stand side by side in HANDY_SCHRIFTEN (site/CLAUDE.md, „Vergleichstest: Set-Karten“). */
+const SCHMALES_HANDY = { width: 360, height: 844 };
 /** The sets whose free cord length carries the mark "Annahme", from the product files (striker_verlaengerung_annahme). */
 const ANNAHME_IDS = SET_IDS.filter((id) => {
   const m = DATEN[id].messungen as Record<string, unknown>;
@@ -242,7 +249,11 @@ const SEITEN = [
     werte: ['Gesamtplatz nach Messwerten', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
     platz: /^(\d+) von (\d+), berechnet$/,
     nutzbar: /^\d+(?:,\d+)? cm$/,
-    anteil: /^\d+ % berechnet$/,
+    // The share as a screen reader reads it and as it is shown: the words after the percentage are visually hidden
+    // (docs/spec-daten.md change 1.4).
+    anteil: /^(\d+) % der Gesamtlänge, berechnet$/,
+    anteilGezeigt: /^(\d+) % berechnet$/,
+    anteilVersteckt: 'der Gesamtlänge,',
     marken: { kinder: 'Für Kinder geeignet', links: 'Für Linkshänder geeignet' },
     alleMasse: 'Alle Maße zu',
     bloecke: ['Stab: Silent Bushcraft XXXL', 'Striker: Sharpal 129N', 'Schnur', 'Eignung'],
@@ -259,7 +270,9 @@ const SEITEN = [
     werte: ['Overall rank by measurements', 'Usable rod length', 'Sharp edges on the striker'],
     platz: /^(\d+) of (\d+), calculated$/,
     nutzbar: /^\d+(?:\.\d+)? cm$/,
-    anteil: /^\d+ % calculated$/,
+    anteil: /^(\d+) % of the overall length, calculated$/,
+    anteilGezeigt: /^(\d+) % calculated$/,
+    anteilVersteckt: 'of the overall length,',
     marken: { kinder: 'Suitable for children', links: 'Suitable for left-handed use' },
     alleMasse: 'All dimensions for',
     bloecke: ['Rod: Silent Bushcraft XXXL', 'Striker: Sharpal 129N', 'Cord', 'Suitability'],
@@ -301,12 +314,49 @@ function kartenLage() {
   const zeigt = (el: Element | null) => !!el && el.checkVisibility({ visibilityProperty: true });
   const gelesen = (el: HTMLElement | null) => (el?.innerText ?? '').replace(/\s+/g, ' ').trim();
   const schrift = (el: Element | null) => (el ? parseFloat(getComputedStyle(el).fontSize) : 0);
+  // Visually hidden: a box of at most 1 × 1 px that clips its content (the screen reader text of the share).
+  const unsichtbar = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.width <= 1 && r.height <= 1 && getComputedStyle(el).overflow === 'hidden';
+  };
+  // The text of an element as shown: its text nodes without those inside a visually hidden element.
+  const gezeigt = (el: Element | null) => {
+    if (!el) return '';
+    const teile: string[] = [];
+    const gang = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let t = gang.nextNode(); t; t = gang.nextNode()) {
+      let versteckt = false;
+      for (let e = t.parentElement; e && e !== el.parentElement; e = e.parentElement) versteckt ||= unsichtbar(e);
+      if (!versteckt) teile.push(t.textContent ?? '');
+    }
+    return teile.join('').replace(/\s+/g, ' ').trim();
+  };
+  // The grid area of the thumbnail in the head: the grid lines of the <picture> (the grid item), its box, the content
+  // box of the head, the name of the first column of each row of the head and the heights of its rows.
+  const bildFlaeche = (kopf: HTMLElement | null, picture: HTMLElement | null) => {
+    if (!kopf || !picture) return null;
+    const p = getComputedStyle(picture);
+    const k = getComputedStyle(kopf);
+    const r = kopf.getBoundingClientRect();
+    return {
+      linien: [p.gridRowStart, p.gridColumnStart, p.gridRowEnd, p.gridColumnEnd],
+      kasten: kasten(picture)!,
+      img: kasten(picture.querySelector('img')),
+      oben: r.top + parseFloat(k.borderTopWidth) + parseFloat(k.paddingTop),
+      links: r.left + parseFloat(k.borderLeftWidth) + parseFloat(k.paddingLeft),
+      ersteSpalte: (k.gridTemplateAreas.match(/"[^"]*"/g) ?? []).map((z) => z.slice(1, -1).trim().split(/\s+/)[0]),
+      zeilen: k.gridTemplateRows.split(/\s+/).map(parseFloat),
+      abstand: parseFloat(k.rowGap) || 0,
+    };
+  };
   const liste = document.querySelector('ul.set-karten');
   return {
     fenster: innerWidth,
     wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
     ueberstand: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     schmal: matchMedia('(max-width: 40rem)').matches,
+    // The head of wide screens: the thumbnail beside name and marks (from 48rem, global.css).
+    breitKopf: matchMedia('(min-width: 48rem)').matches,
     liste: kasten(liste),
     karten: [...document.querySelectorAll<HTMLElement>('ul.set-karten > li.set-karte')].map((li) => {
       const stil = getComputedStyle(li);
@@ -374,6 +424,22 @@ function kartenLage() {
         },
         zahl: kasten(li.querySelector('.set-wert-nutzbar .set-zahl')),
         prozent: kasten(li.querySelector('.set-wert-nutzbar .set-prozent')),
+        // The share as shown and as read, its visually hidden words, the font sizes of the percentage and of its mark.
+        anteil: (() => {
+          const el = li.querySelector('.set-wert-nutzbar .set-prozent');
+          return el
+            ? {
+                gezeigt: gezeigt(el),
+                gelesen: gelesen(el as HTMLElement),
+                versteckt: [...el.querySelectorAll('*')].filter(unsichtbar).map((x) => gelesen(x as HTMLElement)),
+                schrift: [schrift(el), schrift(el.querySelector('.klein'))],
+              }
+            : null;
+        })(),
+        bildFlaeche: bildFlaeche(
+          li.querySelector<HTMLElement>('.set-karte-kopf'),
+          li.querySelector<HTMLElement>('.set-karte-kopf > picture'),
+        ),
         balken:
           svg && sb
             ? {
@@ -549,6 +615,32 @@ function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
       `usable length without its share as a second definition ${wann}`,
     )
     .toEqual([]);
+  // The share shown as "58 % berechnet" and read as "58 % der Gesamtlänge, berechnet" (docs/spec-daten.md change 1.4):
+  // the words after the percentage are its only visually hidden part (a box of at most 1 px that clips them), and both
+  // say the same percentage. Its "berechnet" is as large as the percentage (the line is set small already), unlike the
+  // small "berechnet" of the rank.
+  expect
+    .soft(
+      karten
+        .filter(({ anteil }) => {
+          if (!anteil) return true;
+          const [g, l] = [seite.anteilGezeigt.exec(anteil.gezeigt), seite.anteil.exec(anteil.gelesen)];
+          return !g || !l || g[1] !== l[1] || anteil.versteckt.join('|') !== seite.anteilVersteckt;
+        })
+        .map((k) => zeigen(k, k.anteil)),
+      `share not shown as ${seite.anteilGezeigt} and read as ${seite.anteil}, its hidden words not "${seite.anteilVersteckt}" ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten
+        .filter(
+          ({ anteil }) => !anteil || !(anteil.schrift[0] > 0) || Math.abs(anteil.schrift[0] - anteil.schrift[1]) > 0.01,
+        )
+        .map((k) => zeigen(k, k.anteil?.schrift)),
+      `the mark of the share not as large as the percentage ${wann}`,
+    )
+    .toEqual([]);
 
   // The rank: "X von 13," and the small, lighter "berechnet" (operator's decision 6 of 18 December 2026), the comma
   // right after the number; on a small screen "berechnet" on a line of its own under the number, on a wide one after
@@ -617,6 +709,48 @@ function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
     .soft(
       karten.filter((k) => k.bild && !inKarte(k.bild, k)).map((k) => zeigen(k, k.bild)),
       `thumbnails not in their card ${wann}`,
+    )
+    .toEqual([]);
+  // The thumbnail is the grid item of its area: the <picture> (Foto.astro writes the <img> into it) on the four lines of
+  // the area "bild" of the head, at its top left, the image filling the picture. On a small screen the area is the row
+  // of the name (the values below it); on a wide one (from 48rem) it spans every row of the head, so the name and the
+  // marks stand beside it.
+  expect
+    .soft(
+      karten.filter((k) => FOTO_IDS.includes(k.id) && !k.bildFlaeche).map((k) => k.id),
+      `thumbnails without a <picture> as an item of the head ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten
+        .filter(({ bildFlaeche: f, nameKasten, werte, markenListe }) => {
+          if (!f) return false;
+          const reihen = f.ersteSpalte.flatMap((n, i) => (n === 'bild' ? [i] : []));
+          const oben = f.oben + f.zeilen.slice(0, reihen[0] ?? 0).reduce((a, h) => a + h + f.abstand, 0);
+          const unten = oben + reihen.reduce((a, i) => a + f.zeilen[i], 0) + f.abstand * Math.max(0, reihen.length - 1);
+          const p = f.kasten;
+          const imBereich =
+            f.linien.every((l) => l === 'bild') &&
+            f.zeilen.length === f.ersteSpalte.length &&
+            Math.abs(p.links - f.links) <= 0.5 &&
+            Math.abs(p.oben - oben) <= 0.5 &&
+            p.unten <= unten + 0.5 &&
+            !!f.img &&
+            (['links', 'rechts', 'oben', 'unten'] as const).every((s) => Math.abs(f.img![s] - p[s]) <= 0.5);
+          const ueberZeilen = lage.breitKopf
+            ? reihen.length >= 2 &&
+              reihen.length === f.ersteSpalte.length &&
+              nameKasten!.oben >= oben - 0.5 &&
+              markenListe !== null &&
+              markenListe.unten <= unten + 0.5
+            : reihen.length === 1 && reihen[0] === 0 && werte!.oben >= unten - 0.5;
+          return !imBereich || !ueberZeilen;
+        })
+        .map((k) => zeigen(k, { flaeche: k.bildFlaeche, name: k.nameKasten, werte: k.werte, marken: k.markenListe })),
+      lage.breitKopf
+        ? `thumbnail not the item of its area at the top left of the head, spanning its rows beside name and marks ${wann}`
+        : `thumbnail not the item of its area at the top left of the head, in the row of the name ${wann}`,
     )
     .toEqual([]);
 
@@ -1113,14 +1247,15 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
       ).toEqual({ bloecke: seite.bloecke.length, nebeneinander: true, darunter: true, links: true, rechts: true });
       pruefeAnnahmen(await page.evaluate(annahmeLage), seite, true, `at ${BREIT.width} px`);
 
-      // The marks for children and left-handers side by side at 390 px (operator's decision 1 of 18 December 2026) in the
-      // fonts of phones, each forced as the page font where it is installed (checked on the font drawn in the marks):
-      // on the German page every card with both marks has them side by side, on every page they follow set-marken.ts.
-      // At least one font has to be measured, so the check cannot pass by finding none. The page font of the CI is
-      // DejaVu Sans, wider than the fonts of phones (it puts the German marks one under the other at 390 px); it is
-      // checked below at the widths of MARKEN_BREITEN.
-      await test.step(`the marks side by side at ${HANDY.width} px in ${HANDY_SCHRIFTEN.join(' and ')}`, async () => {
-        await page.setViewportSize(HANDY);
+      // The marks for children and left-handers side by side on a phone 360 px wide (operator's decision 1 of
+      // 18 December 2026, since its revision of the same day at 360 px and in both languages; 390 px is wider and needs
+      // no check of its own) in the fonts of phones, each forced as the page font where it is installed (checked on the
+      // font drawn in the marks): on the German and the English page every card with both marks has them side by side,
+      // and they follow set-marken.ts. At least one font has to be measured, so the check cannot pass by finding none.
+      // The page font of the CI is DejaVu Sans, wider than the fonts of phones (at 360 px it puts the marks one under
+      // the other, the English ones at 390 px too); it is checked below at the widths of MARKEN_BREITEN.
+      await test.step(`the marks side by side at ${SCHMALES_HANDY.width} px in ${HANDY_SCHRIFTEN.join(' and ')}`, async () => {
+        await page.setViewportSize(SCHMALES_HANDY);
         const gemessen: string[] = [];
         const fehlt: string[] = [];
         for (const schrift of HANDY_SCHRIFTEN) {
@@ -1129,23 +1264,22 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
           if (benutzt.length === 0 || !benutzt.every((f) => f.startsWith(`${schrift} `))) {
             fehlt.push(`${schrift} (drawn with ${benutzt.join(', ')})`);
           } else {
-            const wann = `at ${HANDY.width} px in ${schrift}`;
+            const wann = `at ${SCHMALES_HANDY.width} px in ${schrift}`;
             const marken = pruefeMarken(await page.evaluate(markenLage), wann);
             const beide = marken.filter((m) => markenSoll(m.id, seite).length > 1);
             expect(beide.length, `cards with both marks (control) ${wann}`).toBeGreaterThan(0);
-            if (seite.sprache === 'de')
-              expect
-                .soft(
-                  beide.filter((m) => !m.nebeneinander).map((m) => m.id),
-                  `cards whose two marks are not side by side ${wann}`,
-                )
-                .toEqual([]);
+            expect
+              .soft(
+                beide.filter((m) => !m.nebeneinander).map((m) => m.id),
+                `cards whose two marks are not side by side ${wann}`,
+              )
+              .toEqual([]);
             gemessen.push(`${schrift}: ${beide.map((m) => `${m.id} ${m.nebeneinander ? 'yes' : 'no'}`).join(', ')}`);
           }
           await stil.evaluate((el) => (el as HTMLStyleElement).remove());
         }
         test.info().annotations.push({
-          type: `marks side by side at ${HANDY.width} px per font`,
+          type: `marks side by side at ${SCHMALES_HANDY.width} px per font`,
           description: `/${seite.pfad}: ${[...gemessen, ...fehlt.map((f) => `not installed: ${f}`)].join('; ')}`,
         });
         expect(gemessen.length, `fonts measured; not installed: ${fehlt.join('; ')}`).toBeGreaterThan(0);

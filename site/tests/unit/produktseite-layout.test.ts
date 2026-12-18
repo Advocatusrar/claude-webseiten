@@ -40,7 +40,7 @@ import { absoluteUrl, url } from '../../src/lib/url';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { produkttexteAusQuellen } from '../e2e/produktquellen';
 import { entitaeten } from '../e2e/ich-form';
-import { PLATZ_SATZ, PLATZ_WERTE } from './platz-hinweis';
+import { PLATZ_EINLEITUNG, PLATZ_SATZ, PLATZ_WERTE } from './platz-hinweis';
 import { produkteAusDateien, produkttexteAusDateien, type Produkttextsammlung } from './produktquellen';
 
 type Sprache = 'de' | 'en';
@@ -97,7 +97,7 @@ const SEITE = {
     mittelZeile: 'Gesamtplatz nach Messwerten',
     mittelVor: 'Ø ',
     von: 'von',
-    methode: 'Platz 1 hat den größten Wert',
+    methode: 'Bei jedem Wert bekommt der größte Wert Platz 1',
     // the row of my own measurement of the diameter; the manufacturer's length and diameter have no card
     durchmesser: 'Durchmesser',
     wert: '12,7 mm',
@@ -117,7 +117,7 @@ const SEITE = {
     mittelZeile: 'Overall rank by measurements',
     mittelVor: 'avg. ',
     von: 'of',
-    methode: 'Rank 1 has the largest value',
+    methode: 'For each value the largest value gets rank 1',
     durchmesser: 'Diameter',
     wert: '12.7 mm',
     ohneKarte: ['Length', 'Diameter'],
@@ -349,8 +349,9 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     expect(rang.absaetze[0]).toContain(s.methode);
     // Word for word the sentence the comparison pages say after the order of the cards (one source, PLATZ_HINWEIS).
     expect(rang.absaetze[0], 'the method, as on the comparison page').toBe(PLATZ_SATZ[sprache]);
-    // Its first sentence names the five values of the rows above, in their order (operator's decision 5 of
-    // 18 December 2026): a row renamed or added has to change the sentence too.
+    // Its first sentence says that the overall rank comes from the average of the ranks for five values and names them, in the
+    // order of the rows above (operator's decision 5 of 18 December 2026, wording of change 1.4 of docs/spec-daten.md):
+    // a row renamed or added has to change the sentence too (PLATZ_WERTE pairs each row with its words).
     const werte = PLATZ_WERTE[sprache];
     expect(
       rang.zeilen.slice(0, -1).map((z) => z[0]),
@@ -358,9 +359,7 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     ).toEqual(werte.map(([zeile]) => zeile));
     const genannt = werte.map(([, wort]) => wort);
     expect(rang.absaetze[0].split(/(?<=\.) /)[0], 'the values named by the method').toBe(
-      sprache === 'de'
-        ? `Gerechnet wird mit ${genannt.slice(0, -1).join(', ')} und ${genannt.at(-1)}.`
-        : `The calculation uses ${genannt.slice(0, -1).join(', ')} and ${genannt.at(-1)}.`,
+      `${PLATZ_EINLEITUNG[sprache]} ${genannt.slice(0, -1).join(', ')} ${sprache === 'de' ? 'und' : 'and'} ${genannt.at(-1)}.`,
     );
   });
 

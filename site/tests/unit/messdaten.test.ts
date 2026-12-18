@@ -23,11 +23,14 @@
 //   their name in the language of the page (the real data have one such tie, place 5; with added sets the name decides
 //   against the id and per language). Each card: the name of the set as h4 (id "<set>-name"; a link to its product page
 //   where the page has one), a thumbnail before it only where src/lib/set-fotos.ts has a photo of the set (today the
-//   Beast 8, with its alt text per language, 80 px), a definition list of three values with visible labels:
+//   Beast 8, with its alt text per language, 80 px; a key of SET_FOTOS that is no measured set stops pruefeSetFotos()
+//   and both comparison pages, the real data pass), a definition list of three values with visible labels:
 //   "Gesamtplatz nach Messwerten" "X von 13, berechnet" / "Overall rank by measurements" "X of 13, calculated" (the
 //   comma right after the number, "berechnet" / "calculated" in a small span of its own; operator's decision 6 of
 //   18 December 2026), the usable rod length with its unit as one definition and, as a second definition of the same
-//   term (dd.set-anteil, decision 1), its usable share marked "berechnet" / "calculated", then a decorative bar
+//   term (dd.set-anteil, decision 1), its usable share marked "berechnet" / "calculated" (shown "58 % berechnet", read
+//   "58 % der Gesamtlänge, berechnet" / "58 % of the overall length, calculated": the words after the percentage in a
+//   visually hidden span, docs/spec-daten.md change 1.4), then a decorative bar
 //   (aria-hidden) whose widths follow one scale, the longest rod filling it, no second definition for a rod without both
 //   lengths, and the sharp edges of the striker, unmarked; the
 //   marks "Für Kinder geeignet" / "Suitable for children" and "Für Linkshänder geeignet" / "Suitable for left-handed
@@ -46,7 +49,9 @@
 //   status box names the counts of the measurements in one sentence, without a link and without a word on ignition
 //   tests, also beside a product with a test of its own (operator's decision of 17 December 2026);
 //   the meta description names a "Produktübersicht" / "product overview" with the counts, no table (decision 2 of
-//   18 December 2026); llms.txt an "Übersicht" with one card per set, nowhere a "Vergleichstabelle"; the introduction is
+//   18 December 2026); llms.txt an "Übersicht" with one card per set, nowhere a "Vergleichstabelle", and the
+//   "Produkttabelle" only while the general product table has a product (a test of its own, or no measurements; with the
+//   real data it is empty, checked with each kind added); the introduction is
 //   one paragraph on the cards (no "Tabelle", "Zeile", "Spalte" / "table", "row", "column" since the cards), without
 //   ignition tests or a rating of quality, and no line on what I measure with (the test method is linked once, in "So
 //   teste ich"); the hint box on buffer and minimum cord shows its four sentences, and "Begriffe erklärt" does not
@@ -69,7 +74,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { collections } from '../../src/content.config';
 import { zahlSprache } from '../../src/lib/format';
 import { anteilNutzbar, bereich, datenstaende, messdaten, PLATZ_HINWEIS, zahlOder } from '../../src/lib/messdaten';
-import { SET_FOTOS } from '../../src/lib/set-fotos';
+import { pruefeSetFotos, SET_FOTOS, type SetFoto } from '../../src/lib/set-fotos';
 import type { Sprache } from '../../src/lib/sprache';
 import { absoluteUrl, url } from '../../src/lib/url';
 import Messdaten from '../../src/components/Messdaten.astro';
@@ -519,23 +524,33 @@ const SPRACHEN: Sprache[] = ['de', 'en'];
 
 /**
  * The card of a set, per language: the visible labels of its three values (in this order), the rank as it reads
- * ("X von N, berechnet", operator's decision 6 of 18 December 2026) and its figure alone ("X von N"), the marks for
- * children and left-handers (only for a rating "ja").
+ * ("X von N, berechnet", operator's decision 6 of 18 December 2026) and its figure alone ("X von N"), the usable share
+ * as a screen reader reads it ("58 % der Gesamtlänge, berechnet": the words after the percentage are visually hidden,
+ * docs/spec-daten.md change 1.4) and as it is shown ("58 % berechnet"), the hidden words alone, the marks for children
+ * and left-handers (only for a rating "ja").
  */
 const KARTE = {
   de: {
     labels: ['Gesamtplatz nach Messwerten', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
     platz: (platz: number, von: number) => `${platz} von ${von}, ${B.de}`,
     platzZahl: (platz: number, von: number) => `${platz} von ${von}`,
+    anteil: (prozent: number | string) => `${prozent} % der Gesamtlänge, ${B.de}`,
+    anteilSichtbar: (prozent: number | string) => `${prozent} % ${B.de}`,
+    anteilVon: 'der Gesamtlänge',
     marken: { kinder: 'Für Kinder geeignet', links: 'Für Linkshänder geeignet' },
   },
   en: {
     labels: ['Overall rank by measurements', 'Usable rod length', 'Sharp edges on the striker'],
     platz: (platz: number, von: number) => `${platz} of ${von}, ${B.en}`,
     platzZahl: (platz: number, von: number) => `${platz} of ${von}`,
+    anteil: (prozent: number | string) => `${prozent} % of the overall length, ${B.en}`,
+    anteilSichtbar: (prozent: number | string) => `${prozent} % ${B.en}`,
+    anteilVon: 'of the overall length',
     marken: { kinder: 'Suitable for children', links: 'Suitable for left-handed use' },
   },
 } as const;
+/** HTML without its visually hidden parts (span.sr-only): what the page shows. */
+const gezeigt = (html: string) => html.replace(/<span class="sr-only">[\s\S]*?<\/span>/g, '');
 /**
  * The thumbnails of the cards: the sets with a photo (src/lib/set-fotos.ts) and its alt text per language, written out
  * (the same as `bild_alt` of the product texts of the Beast 8, which show the same photo).
@@ -1127,6 +1142,51 @@ describe('the thumbnails of the sets (src/lib/set-fotos.ts)', () => {
       expect(zeile, `${id}: the card as a place of use`).toContain(`#${id}`);
     }
   });
+
+  // pruefeSetFotos() stops the build for a key of SET_FOTOS that is no measured set (a typo would show the photo nowhere);
+  // the comparison pages call it with the sets of the whole collection. SET_FOTOS is changed in place for a test and
+  // restored after it.
+  const FOTO_SET = 'set-forest-fundamentals-beast-8-zoll';
+  const fotos = SET_FOTOS as Record<string, SetFoto>;
+  const echt = { ...SET_FOTOS };
+  afterEach(() => {
+    for (const id of Object.keys(fotos)) if (!(id in echt)) delete fotos[id];
+    Object.assign(fotos, echt);
+  });
+
+  it('pruefeSetFotos() passes for the real data, and with no measured set at all (no cards, nothing to check)', () => {
+    expect(Object.keys(SET_FOTOS), 'photos (control)').toContain(FOTO_SET);
+    expect(() => pruefeSetFotos(IDS.sets)).not.toThrow();
+    expect(() => pruefeSetFotos(messdaten(produkteAusDateien(), 'de').sets.map((x) => x.id))).not.toThrow();
+    expect(() => pruefeSetFotos([])).not.toThrow();
+  });
+
+  it.each([
+    ['the id of the rod of a set', 'stab-forest-fundamentals-beast-8-zoll'],
+    ['the id of the striker of a set', 'striker-forest-fundamentals-beast-8-zoll'],
+    ['a set id with a typo', 'set-forest-fundamentals-beast-8'],
+    ['an id that is no product', 'set-gibt-es-nicht'],
+  ])('pruefeSetFotos() throws for a key that is %s, and names it', (_, id) => {
+    fotos[id] = SET_FOTOS[FOTO_SET];
+    expect(() => pruefeSetFotos(IDS.sets)).toThrow(`"${id}"`);
+    // The real key is not named.
+    expect(() => pruefeSetFotos(IDS.sets)).not.toThrow(`"${FOTO_SET}"`);
+  });
+
+  it('pruefeSetFotos() throws for the photo of a set that is not among the measured sets, and names every such key', () => {
+    expect(() => pruefeSetFotos(IDS.sets.filter((id) => id !== FOTO_SET))).toThrow(`"${FOTO_SET}"`);
+    fotos['set-gibt-es-nicht'] = SET_FOTOS[FOTO_SET];
+    expect(() => pruefeSetFotos(IDS.sets.filter((id) => id !== FOTO_SET))).toThrow(
+      `"${FOTO_SET}", "set-gibt-es-nicht"`,
+    );
+  });
+
+  it.each(SPRACHEN)('a key that is no measured set stops the comparison page (%s)', async (sprache) => {
+    // Control: the page renders with the real photos.
+    await expect(rendern(sprache)).resolves.toContain('class="set-karte-bild"');
+    fotos['stab-forest-fundamentals-beast-8-zoll'] = SET_FOTOS[FOTO_SET];
+    await expect(rendern(sprache)).rejects.toThrow('"stab-forest-fundamentals-beast-8-zoll"');
+  });
 });
 
 describe('schema of the measurements', () => {
@@ -1472,16 +1532,28 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       expect(nutzbar.dds[0].html, `${k.id}: the usable rod length without a mark`).toMatch(
         /^<span class="set-zahl">[^<]+<\/span>$/,
       );
-      // The share: the percent with its mark first, then the bar, nothing else.
+      // The share: the percent with its mark first, then the bar, nothing else. Between the percent and its mark the
+      // words a screen reader hears and the page does not show ("58 % der Gesamtlänge, berechnet", shown "58 %
+      // berechnet"; docs/spec-daten.md change 1.4), with the comma, in the class of visually hidden text.
       const anteil = kinder(`<x>${nutzbar.dds[1].html}</x>`);
       expect(anteil.text, `${k.id}: text in the share outside its parts`).toBe('');
       expect(
         anteil.elemente.map((e) => /^<([a-z]+)\b/.exec(e)![1]),
         `${k.id}: the parts of the share`,
       ).toEqual(['span', 'svg']);
-      expect(anteil.elemente[0], `${k.id}: the share and its mark`).toMatch(
-        new RegExp(`^<span class="set-prozent">\\d+ % <span class="klein">${B[sprache]}</span></span>$`),
+      expect(raum(anteil.elemente[0]), `${k.id}: the share, the hidden words and its mark`).toMatch(
+        new RegExp(
+          `^<span class="set-prozent">\\d+ % <span class="sr-only">${KARTE[sprache].anteilVon},</span> ` +
+            `<span class="klein">${B[sprache]}</span></span>$`,
+        ),
       );
+      const prozent = /^<span class="set-prozent">(\d+) %/.exec(anteil.elemente[0])![1];
+      expect(rein(anteil.elemente[0]), `${k.id}: the share as read`).toBe(KARTE[sprache].anteil(prozent));
+      expect(rein(gezeigt(anteil.elemente[0])), `${k.id}: the share as shown`).toBe(
+        KARTE[sprache].anteilSichtbar(prozent),
+      );
+      // The hidden words only there: one visually hidden part in the values of the card.
+      expect([...k.werteHtml.matchAll(/class="sr-only"/g)].length, `${k.id}: hidden text in the values`).toBe(1);
       expect(attribute(anteil.elemente[1]).class, `${k.id}: the bar after the share`).toBe('balken');
       expect(kanten.html, `${k.id}: the sharp edges without a mark`).not.toContain(B[sprache]);
       expect([...k.werteHtml.matchAll(new RegExp(`>${B[sprache]}<`, 'g'))].length, `${k.id}: marks on the card`).toBe(
@@ -1554,12 +1626,12 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const dezimal = (w: string) => (sprache === 'en' ? w.replace(/(\d),(\d)/g, '$1.$2') : w);
     expect(karte('set-light-my-fire-army')).toEqual([
       KARTE[sprache].platz(13, 13),
-      dezimal(`5,6 cm 59 % ${B[sprache]}`),
+      `${dezimal('5,6')} cm ${KARTE[sprache].anteil(59)}`,
       '2',
     ]);
     expect(karte('set-silent-bushcraft-xxxl-sharpal-129n')).toEqual([
       KARTE[sprache].platz(1, 13),
-      dezimal(`11,7 cm 50 % ${B[sprache]}`),
+      `${dezimal('11,7')} cm ${KARTE[sprache].anteil(50)}`,
       '2',
     ]);
     expect(karte('set-lebe-die-wildnis-xxl')[2], 'four sharp edges').toBe('4');
@@ -1698,7 +1770,12 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       // The value: the usable length with its unit, then the share in whole percent with its mark, next to its bar.
       const prozent = /(\d+) %/.exec(wert.html.replace(/<[^>]*>/g, ' '));
       expect(prozent, `${sid}: share`).not.toBeNull();
-      expect(wert.text, `${sid}: share`).toMatch(new RegExp(`^\\S+ cm \\d+ % ${B[sprache]}$`));
+      expect(wert.text, `${sid}: share as read`).toMatch(
+        new RegExp(`^\\S+ cm \\d+ % ${KARTE[sprache].anteilVon}, ${B[sprache]}$`),
+      );
+      expect(rein(gezeigt(wert.dds[1].html)), `${sid}: share as shown`).toBe(
+        KARTE[sprache].anteilSichtbar(prozent![1]),
+      );
       expect(
         rects.map((x) => [x.class, x.x, x.y, x.height]),
         `${sid}: overall length, then the usable part on top`,
@@ -1754,7 +1831,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       'with a share (control)',
     ).toEqual([{}, { class: 'set-anteil' }]);
     const breiten = (sid: string) => balken(wert(sid)).rects.map((x) => Number(x.width));
-    expect(wert('set-ours-furtif-xl-wildo-striker').text).toBe(`7 cm 15 % ${B[sprache]}`);
+    expect(wert('set-ours-furtif-xl-wildo-striker').text).toBe(`7 cm ${KARTE[sprache].anteil(15)}`);
     expect(breiten('set-ours-furtif-xl-wildo-striker')[0]).toBe(100);
     expect(breiten('set-ours-furtif-xl-wildo-striker')[1]).toBeCloseTo((100 * 7) / 46.6, 6);
     expect(breiten('set-silent-bushcraft-xxxl-sharpal-129n')[0]).toBeCloseTo(50, 6);
@@ -1975,24 +2052,116 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
 });
 
 describe('llms.txt with the measurements', () => {
-  it('names the overview with 12 rods, 11 strikers and 13 sets, one card per set, as measurements, without provenance or retailer value', async () => {
+  /** llms.txt and its line on the comparison page. */
+  const vergleichZeile = async () => {
     const inhalt = await (await llmsTxt({} as Parameters<typeof llmsTxt>[0])).text();
-    const zeile = inhalt.split('\n').find((z) => z.includes(`(${absoluteUrl('vergleichstest/')})`));
-    expect(zeile).toBeDefined();
-    // The cards are an overview, not a table (operator's decision 2 of 18 December 2026); the product table keeps
-    // its name.
-    expect(zeile).toContain(
-      '; Übersicht mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, je Set eine Karte mit aufklappbaren Details (',
-    );
-    expect(zeile).toMatch(/^- \[Vergleichstest\]\([^)]+\): Produkttabelle \(/);
-    expect(zeile!.match(/tabelle/gi), 'tables in the line').toEqual(['tabelle']);
+    const zeilen = inhalt.split('\n').filter((z) => z.includes(`(${absoluteUrl('vergleichstest/')})`));
+    expect(zeilen, 'lines on the comparison page').toHaveLength(1);
+    return { inhalt, zeile: zeilen[0] };
+  };
+  /** What the line says of the cards: the overview with the counts of the real data. */
+  const UEBERSICHT =
+    'Stand der Tests; Übersicht mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, je Set eine Karte mit aufklappbaren Details (Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)';
+  /** The general product table as llms.txt announces it, while it has a product. */
+  const PRODUKTTABELLE = 'Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und ';
+
+  it('names the overview with 12 rods, 11 strikers and 13 sets, one card per set, as measurements, without provenance or retailer value; no product table while it is empty', async () => {
+    // Control: the general product table of the comparison pages is empty with the real data (it lists the products
+    // with a test of their own and those without measurements; every product file has measurements, none a test).
+    expect(
+      DATEIEN.filter((d) => roh(d).eigenerTest !== undefined || roh(d).messungen === undefined),
+      'products of the general table (control)',
+    ).toEqual([]);
+    const { inhalt, zeile } = await vergleichZeile();
+    // The cards are an overview, not a table (operator's decision 2 of 18 December 2026). The product table is
+    // announced only while it has a product (an empty table is not on the page): the line is the status and the cards.
+    expect(zeile).toBe(`- [Vergleichstest](${absoluteUrl('vergleichstest/')}): ${UEBERSICHT}`);
+    expect(zeile.match(/tabelle/gi), 'tables in the line').toBeNull();
     expect(inhalt.match(/Vergleichstabelle|comparison table/i), 'llms.txt').toBeNull();
+    expect(inhalt, 'the product table anywhere in llms.txt').not.toMatch(/Produkttabelle|product table/i);
     // Since 17 December 2026: no word on ignition tests and no summary of the test method (it has its own line).
     expect(zeile).not.toMatch(/Zündtest/);
     expect(zeile).not.toContain('Kurzfassung der Testmethode');
     expect(zeile).toMatch(/\(Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft\)$/);
     expect(zeile).not.toMatch(/getestet|Testergebnis/);
     for (const muster of [...INTERN, ...HAENDLER]) expect(inhalt, `${muster}`).not.toMatch(muster);
+  });
+
+  /** Products that put the general product table on the page: each added to the real data on its own. */
+  const ALLGEMEIN: [string, (produkte: Produkt[]) => Produkt[]][] = [
+    [
+      'a rod with a test of its own and no measurements',
+      (produkte) => [
+        ...produkte,
+        {
+          id: 'synthetisch-getestet',
+          collection: 'produkte',
+          data: {
+            name: 'Synthetisch getestet',
+            kategorie: 'feuerstahl',
+            herstellerangaben: {},
+            linkshaender: 'ungeprueft',
+            kinderfreundlich: 'ungeprueft',
+            eigenerTest: {
+              getestet_am: new Date('2026-12-01T00:00:00Z'),
+              tester: 'Test Person',
+              gemessen: { laenge_mm: 100 },
+              bewertung: { funken: 4 },
+            },
+          },
+        } as unknown as Produkt,
+      ],
+    ],
+    [
+      'a striker without measurements and without a test',
+      (produkte) => [
+        ...produkte,
+        {
+          id: 'synthetisch-ohne-messungen',
+          collection: 'produkte',
+          data: {
+            name: 'Synthetisch ohne Messungen',
+            kategorie: 'striker',
+            herstellerangaben: {},
+            linkshaender: 'ungeprueft',
+            kinderfreundlich: 'ungeprueft',
+          },
+        } as unknown as Produkt,
+      ],
+    ],
+    [
+      'a measured set that has a test of its own too',
+      (produkte) =>
+        produkte.map((x) =>
+          x.id === 'set-newaner-xxl'
+            ? ({
+                ...x,
+                data: {
+                  ...x.data,
+                  eigenerTest: {
+                    getestet_am: new Date('2026-12-01T00:00:00Z'),
+                    tester: 'Test Person',
+                    gemessen: {},
+                    bewertung: { funken: 3 },
+                  },
+                },
+              } as Produkt)
+            : x,
+        ),
+    ],
+  ];
+  it.each(ALLGEMEIN)('announces the product table once, before the status, as soon as it has %s', async (_, mit) => {
+    stand.produkte = mit(produkteAusDateien());
+    expect(
+      (stand.produkte as Produkt[]).filter((x) => x.data.eigenerTest || !x.data.messungen).length,
+      'products of the general table (control)',
+    ).toBe(1);
+    const { inhalt, zeile } = await vergleichZeile();
+    // The counts of the cards stay those of the measured products; the product table comes first, once.
+    expect(zeile).toBe(`- [Vergleichstest](${absoluteUrl('vergleichstest/')}): ${PRODUKTTABELLE}${UEBERSICHT}`);
+    expect(zeile.match(/tabelle/gi), 'tables in the line').toEqual(['tabelle']);
+    expect(inhalt.match(/Produkttabelle/g), 'the product table in llms.txt').toEqual(['Produkttabelle']);
+    expect(inhalt.match(/Vergleichstabelle|comparison table/i), 'llms.txt').toBeNull();
   });
 });
 
@@ -2421,7 +2590,7 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
     name: name(set),
     werte: [
       [KARTE[sprache].labels[0], KARTE[sprache].platz(plaetzeSoll(produkte).get(sid)!, sets)],
-      [KARTE[sprache].labels[1], anteil === undefined ? nutzbar : `${nutzbar} ${anteil} % ${B[sprache]}`],
+      [KARTE[sprache].labels[1], anteil === undefined ? nutzbar : `${nutzbar} ${KARTE[sprache].anteil(anteil)}`],
       [KARTE[sprache].labels[2], z(k.scharfe_kanten)],
     ],
     marken: markenSoll(sprache, set.data),

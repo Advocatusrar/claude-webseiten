@@ -1,14 +1,23 @@
 // The sentence that says how the overall rank by measurements is calculated, written out once for the tests: the
 // comparison pages say it after the sentence on the order of the cards (tests/unit/messdaten.test.ts), the product page
 // under "Plätze je Messwert" (tests/unit/produktseite-layout.test.ts). Both pages have to show exactly this text, so they
-// cannot drift apart; src/lib/messdaten.ts holds it as PLATZ_HINWEIS (checked against this in messdaten.test.ts). Since
-// the operator's decision 5 of 18 December 2026 it starts by naming the five values, in the order of the rows of
-// "Plätze je Messwert" on the product page (PLATZ_WERTE, checked against those rows in produktseite-layout.test.ts).
+// cannot drift apart; src/lib/messdaten.ts holds it as PLATZ_HINWEIS (checked against this in messdaten.test.ts). The
+// wording is the operator's of 18 December 2026 (docs/spec-daten.md, change 1.4, revised the same day: „ergibt sich aus
+// dem Durchschnitt“ / "is based on the average"): it starts by saying that the overall rank comes from the average of
+// the ranks for five values and names them, in the order of the rows of "Plätze je Messwert" on
+// the product page (PLATZ_WERTE, checked against those rows in produktseite-layout.test.ts). The names in the sentence
+// match the rows in meaning, not word for word ("Gesamtlänge des Stabs" for the row "Stab gesamt").
 import type { Sprache } from '../../src/lib/sprache';
 
 export const PLATZ_SATZ: Record<Sprache, string> = {
-  de: 'Gerechnet wird mit nutzbarer Stablänge, Stab gesamt, freier Schnur, Durchmesser und Griff des Strikers. Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
-  en: 'The calculation uses usable rod length, overall rod length, free cord, rod diameter and striker handle. Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
+  de: 'Der Gesamtplatz ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs, freie Schnur, Durchmesser des Stabs und Griff des Strikers. Bei jedem Wert bekommt der größte Wert Platz 1, alle fünf zählen gleich. Fehlt ein Wert, zählt er als letzter Platz.',
+  en: 'The overall rank is based on the average of the ranks for five values: usable rod length, overall rod length, free cord, rod diameter and striker handle. For each value the largest value gets rank 1; all five count equally. If a value is missing, it counts as the last rank.',
+};
+
+/** The words before the five values in the first sentence of PLATZ_SATZ, per language. */
+export const PLATZ_EINLEITUNG: Record<Sprache, string> = {
+  de: 'Der Gesamtplatz ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten:',
+  en: 'The overall rank is based on the average of the ranks for five values:',
 };
 
 /**
@@ -17,10 +26,10 @@ export const PLATZ_SATZ: Record<Sprache, string> = {
  */
 export const PLATZ_WERTE: Record<Sprache, [string, string][]> = {
   de: [
-    ['Nutzbare Stablänge', 'nutzbarer Stablänge'],
-    ['Stab gesamt', 'Stab gesamt'],
-    ['Freie Schnur (berechnet)', 'freier Schnur'],
-    ['Durchmesser Stab', 'Durchmesser'],
+    ['Nutzbare Stablänge', 'nutzbare Stablänge'],
+    ['Stab gesamt', 'Gesamtlänge des Stabs'],
+    ['Freie Schnur (berechnet)', 'freie Schnur'],
+    ['Durchmesser Stab', 'Durchmesser des Stabs'],
     ['Griff Striker', 'Griff des Strikers'],
   ],
   en: [

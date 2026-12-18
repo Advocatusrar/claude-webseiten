@@ -1,7 +1,8 @@
 // The marks "Für Kinder geeignet" / "Für Linkshänder geeignet" on the cards of the sets (ul.set-marken in
 // Messdaten.astro), as laid out: side by side, and one under the other only where they do not fit (operator's decision 1
-// of 18 December 2026; site/CLAUDE.md, "Vergleichstest: Set-Karten"). Used by messdaten.spec.ts (390 and 1280 px, the
-// fonts of phones, DejaVu Sans at 360 and 320 px) and tabellen-schriftgroesse.spec.ts (320 and 360 px at twice the size).
+// of 18 December 2026; site/CLAUDE.md, "Vergleichstest: Set-Karten"). Used by messdaten.spec.ts (390 and 1280 px in the
+// page font; 360 px in the fonts of phones, where every card has its two marks side by side, German and English;
+// DejaVu Sans at 360 and 320 px) and tabellen-schriftgroesse.spec.ts (320 and 360 px at twice the size).
 import { expect } from '@playwright/test';
 
 type Kasten = { links: number; rechts: number; oben: number; unten: number };

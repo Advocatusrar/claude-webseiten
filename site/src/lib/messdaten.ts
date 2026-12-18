@@ -9,7 +9,7 @@ import type { Sprache } from './sprache';
 type Produkt = CollectionEntry<'produkte'>;
 export type Messungen = NonNullable<Produkt['data']['messungen']>;
 
-/** One row of a table: the product, its name in the language of the page and its measurements. */
+/** One entry of the measurements: the product, its name in the language of the page and its measurements. */
 export interface Zeile {
   id: string;
   name: string;
@@ -29,7 +29,7 @@ export interface Messdaten {
 
 /**
  * The products of the general product table of the comparison pages: those with a test of their own and those without
- * measurements. Products with only `messungen` are in the measurement table instead. One filter for the
+ * measurements. Products with only `messungen` are on the set cards instead. One filter for the
  * comparison pages and for every page that points to that table, so that they cannot drift apart.
  */
 export function produkttabelle(produkte: readonly Produkt[]): Produkt[] {
@@ -38,7 +38,7 @@ export function produkttabelle(produkte: readonly Produkt[]): Produkt[] {
 
 /**
  * Whether the column "Kinderfreundlich" of that product table shows a value other than "ungeprueft" for a measured
- * set, rod or striker: a product that is in the table (own test) and has `messungen`. The pages that speak about "the
+ * set, rod or striker: a product that is in that table (own test) and has `messungen`. The pages that speak about "the
  * measured sets" switch on this; a product without measurements does not change what they say.
  */
 export function kinderEignungGemessenerInTabelle(produkte: readonly Produkt[]): boolean {
@@ -46,7 +46,7 @@ export function kinderEignungGemessenerInTabelle(produkte: readonly Produkt[]): 
 }
 
 /**
- * The rods, strikers and sets (the rows of the measurement table are the sets), each sorted by name. Throws, so that
+ * The rods, strikers and sets (the cards of the comparison page are the sets), each sorted by name. Throws, so that
  * the build stops, if a set names a rod or striker that does not exist or is of another kind, or (English) if a note
  * has no translation or the other way round.
  */
@@ -78,7 +78,7 @@ export function messdaten(produkte: readonly Produkt[], sprache: Sprache): Messd
   return { staebe, striker, sets };
 }
 
-/** The distinct dates of one kind of data in the rows, oldest first (the page shows them under the table). */
+/** The distinct dates of one kind of data in the rows, oldest first (the page shows them on the cards, under "Alle Maße"). */
 export function datenstaende(zeilen: readonly Zeile[], art: keyof NonNullable<Messungen['stand']>): Date[] {
   const tage = new Map<number, Date>();
   for (const z of zeilen) {
@@ -88,7 +88,7 @@ export function datenstaende(zeilen: readonly Zeile[], art: keyof NonNullable<Me
   return [...tage.values()].sort((a, b) => a.getTime() - b.getTime());
 }
 
-/** A value of the table: the number in the language of the page, or `leer` when the file has no value. */
+/** A value on the page: the number in the language of the page, or `leer` when the file has no value. */
 export const zahlOder = (wert: number | undefined, sprache: Sprache, leer: string) =>
   wert === undefined ? leer : zahlSprache(wert, sprache);
 
@@ -133,7 +133,7 @@ export function nachweis(produkte: readonly Produkt[]): Nachweis | undefined {
   return { staebe: staebe.length, striker: striker.length, sets: sets.length, stand };
 }
 
-/** The five values of a set that its product page ranks (all taken from the measurement table of the comparison page). */
+/** The five values of a set that its product page ranks (all of them values on the set cards of the comparison page). */
 export const PLATZ_MESSWERTE = ['nutzbar', 'gesamt', 'schnur', 'durchmesser', 'griff'] as const;
 export type PlatzMesswert = (typeof PLATZ_MESSWERTE)[number];
 
@@ -214,8 +214,8 @@ export function plaetzeJeMesswert(sets: readonly SetZeile[], id: string): PlatzZ
  * so the two cannot drift apart.
  */
 export const PLATZ_HINWEIS: Record<Sprache, string> = {
-  de: 'Gerechnet wird mit nutzbarer Stablänge, Stab gesamt, freier Schnur, Durchmesser und Griff des Strikers. Platz 1 hat den größten Wert, alle fünf Werte zählen gleich (auch der Durchmesser: größer ist besser). Fehlt ein Wert, zählt er als letzter Platz. Berechnet aus meinen Messwerten.',
-  en: 'The calculation uses usable rod length, overall rod length, free cord, rod diameter and striker handle. Rank 1 has the largest value; all five values count equally (the diameter too: larger is better). If a value is missing, it counts as the last rank. Calculated from my measurements.',
+  de: 'Der Gesamtplatz ergibt sich aus dem Durchschnitt der Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs, freie Schnur, Durchmesser des Stabs und Griff des Strikers. Bei jedem Wert bekommt der größte Wert Platz 1, alle fünf zählen gleich. Fehlt ein Wert, zählt er als letzter Platz.',
+  en: 'The overall rank is based on the average of the ranks for five values: usable rod length, overall rod length, free cord, rod diameter and striker handle. For each value the largest value gets rank 1; all five count equally. If a value is missing, it counts as the last rank.',
 };
 
 /** The mean of the places of one set and the place that mean takes among all sets. */
@@ -234,7 +234,7 @@ export interface MittelPlatz {
  * The mean of the per-value places (`plaetzeJeMesswert`: five values, larger is better for all, all count equally) of a
  * set, and the place of that mean among all sets (lower mean is better, equal means share the place: 1, 2, 2, 4).
  * A value the set does not have counts as the last place, that is the number of sets in the comparison, and is part of
- * the mean (operator decision of 13 December 2026); the table of the places per value shows no line for it. Computed from
+ * the mean (operator decision of 13 December 2026); the list of the places per value shows no line for it. Computed from
  * the data at build time, never entered by hand. It is a calculated value and no assessment: the operator's own rating of
  * a set stands apart from it. Throws if `id` is not one of `sets`.
  */

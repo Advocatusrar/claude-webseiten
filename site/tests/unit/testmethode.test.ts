@@ -344,9 +344,11 @@ describe.each(SPRACHEN)('test method page (%s)', (sprache) => {
 });
 
 // --- The cards of the sets in the method text (operator's decisions 3 and 4 of 18 December 2026) ----------------------
-// The comparison page shows the measured sets as cards, not as a table: the method says "Übersicht der Sets" / "overview
-// of the sets" instead of "Maßtabelle" / "dimension table", says where the calculated values are marked ("unter „Alle
-// Maße“" / "under ‘All dimensions’") instead of "Das steht in der Tabelle dabei." / "The table says so.", and the long
+// The comparison page shows the measured sets as cards, not as a table: the method says "Vergleichsübersicht" /
+// "comparison overview" (the word of the set finder; "Übersicht der Sets" / "overview of the sets" until the revision of
+// 18 December 2026) instead of "Maßtabelle" / "dimension table", says where the calculated values are marked ("Das ist
+// bei den Werten unter „Alle Maße“ vermerkt." / "under ‘All dimensions’") instead of "Das steht in der Tabelle dabei." /
+// "The table says so.", and the long
 // sentence on the suitability for left-handers and for children is split: where the mark stands, where its rule
 // stands, where the rating of a product with a test of its own stands, each a sentence of its own. "Tabelle" /
 // "table" stays only for the product table. Written out here, so a change of these sentences is a decision.
@@ -357,7 +359,7 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
     {
       abschnitt: 'Messgrößen auf einen Blick',
       saetze: [
-        'In der Spalte „Eigene Messwerte“ und in der Übersicht der Sets stehen nur Werte aus diesen Messungen.',
+        'In der Spalte „Eigene Messwerte“ und in der Vergleichsübersicht stehen nur Werte aus diesen Messungen.',
         'Herstellerangaben stehen getrennt daneben.',
       ],
     },
@@ -366,7 +368,7 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
       saetze: [
         'Berechnet: Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen.',
         'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
-        'Das steht bei den Werten unter „Alle Maße“ dabei.',
+        'Das ist bei den Werten unter „Alle Maße“ vermerkt.',
       ],
     },
     {
@@ -392,7 +394,7 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
     {
       abschnitt: 'Measurements at a glance',
       saetze: [
-        'Only values from these measurements appear in the ‘My own measurements’ column and in the overview of the sets.',
+        'Only values from these measurements appear in the ‘My own measurements’ column and in the comparison overview.',
         'Manufacturer specifications are listed separately alongside them.',
       ],
     },
