@@ -434,7 +434,8 @@ for (const f of FASSUNGEN) {
  * safety note, the overview photo (a picture, no section), calculators, latest articles and the target groups as chips
  * last (the section "Themen" / "Topics" with its cards is gone with the redesign of 11 December 2026). Per language the
  * element (aside, section or picture) and its heading, in the order of the children of the container right after the
- * hero, the calculators section as it was (its text and its button), and the first two paragraphs of the safety note:
+ * hero, the calculators section (its text, since 18 December 2026 with the question for the minimum rod length by age,
+ * and its button), and the first two paragraphs of the safety note:
  * the rules before striking sparks ending with the fixed supervision sentence, then the question about practising with
  * a child with the link to the page after the fire-lighting course (decision of 18 December 2026; a third paragraph,
  * the safety article, follows when it is published).
@@ -457,7 +458,8 @@ const UNTER_DEM_HERO: Record<
       ['section#zielgruppen', 'Einstieg nach Zielgruppe'],
     ],
     rechner: {
-      text: 'Wie lange hält ein Feuerstahl, wenn du ihn regelmäßig nutzt? Und welche Stablänge passt zu welchem Alter?',
+      // the second question since 18 December 2026: a minimum length (the age calculator shows only that)
+      text: 'Wie lange hält ein Feuerstahl, wenn du ihn regelmäßig nutzt? Und wie lang sollte der Stab für dein Alter mindestens sein?',
       knopf: 'Zu den Rechnern',
       ziel: 'rechner/',
     },
@@ -482,7 +484,7 @@ const UNTER_DEM_HERO: Record<
       ['section#zielgruppen', 'Start by audience'],
     ],
     rechner: {
-      text: 'How long does a ferro rod last if you use it regularly? And which rod length suits which age?',
+      text: 'How long does a ferro rod last if you use it regularly? And what is the minimum rod length for your age?',
       knopf: 'See the calculators',
       ziel: 'en/calculators/',
     },

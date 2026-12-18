@@ -1,7 +1,7 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
 Status: freigegeben
-Version: 1.5
+Version: 1.6
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
 Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
 Set, nach der Gesamtplatzierung sortiert). Auf der Karte stehen sichtbar die Gesamtplatzierung, die nutzbare
@@ -27,6 +27,9 @@ Produktseite („Gesamtplatzierung (berechnet)“, englisch „Overall rank (cal
 geeignet“ erscheinen als dunkelgrünes Band mit eingekerbtem Ende, goldenem Stern (reine Zierde, für Screenreader unsichtbar) und weißer fetter
 Schrift in 1 rem (Variante C2); sie stehen auf dem Handy wie am Desktop nebeneinander, wo es Platz gibt, sonst untereinander (die Festlegung
 „nebeneinander“ aus 1.2 und 1.4 entfällt).
+Änderung 1.6, Entscheidung des Betreibers am 18.12.2026 („aktuelle Sichtweise“): Die Eignung für Kinder bleibt als Kennzeichnung (mindestens 20 cm,
+ab 5 Jahren). Der Set-Finder bietet fünf Altersstufen (5 bis 8, 9 bis 11, 12 bis 14, 15 bis 17, ab 18 Jahren) und filtert sie nach der
+Mindest-Gesamtlänge der Stufe aus dem Altersrechner (siehe unten, Abschnitt zur Eignung der Sets).
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
 eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
@@ -89,6 +92,11 @@ Personenangaben.
   das Feld `ungeprueft`; „nein“ vergibt keine Regel. Stand: 3 Sets für Kinder (Beast 8, Ödland XXL 20 cm, Silent Bushcraft XXXL),
   9 Sets für Linkshänder. Gemessene Sets stehen nicht in der Produkttabelle des Vergleichstests und damit nicht in deren
   Spalten „Linkshänder“ und „Kinderfreundlich“.
+  Entscheidung des Betreibers am 18.12.2026: Die Kennzeichnung „für Kinder“ (`kinderfreundlich: ja`, mindestens 20 cm, ab 5 Jahren)
+  bleibt unverändert. Der Set-Finder filtert die Altersstufe aber nicht mehr damit, sondern nach der Mindest-Gesamtlänge der
+  Altersgruppe aus `site/src/data/rechner.json` (5 bis 8 Jahre 20 cm, 9 bis 11 Jahre 15 cm, 12 bis 14 Jahre 12 cm, 15 bis 17 Jahre
+  9,5 cm, ab 18 Jahren 7,5 cm; eine Quelle mit dem Altersrechner). Passende Sets je Stufe heute: 3, 5, 9, 12, 12 (ohne „Bushmen Hardy XL,
+  ab Werk“ und ohne die übrigen Filter). Für 5 bis 14 Jahre kann mit dem Gaskocher „kein passendes Set“ herauskommen (so gewollt).
   Entscheidung des Betreibers am 14.12.2026: Einschätzung „harter Feuerstahl“ (`harter_feuerstahl: ja`) für genau zwei Sets,
   Wildo Fire-Flash Pro Large und Light My Fire Army. Das ist **keine Messung** und kein Testergebnis, sondern die
   Einschätzung des Betreibers (die Seiten sagen „nach meiner Einschätzung“). Sie steht nicht in der Excel-Datei; das Skript

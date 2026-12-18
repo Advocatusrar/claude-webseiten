@@ -1,39 +1,20 @@
 // The English calculators (/en/calculators/) share the numerical model with the German ones (/rechner/) and remain
-// usable without JavaScript. The age tables of
-// both languages never say "Keine" / "None" for supervision and name the article for parents from 16 on. The result of
-// the age calculator has no supervision line since 18 December 2026 (operator's decision): the supervision note of the
-// chosen age stands only in its marked row of the table; the sentence follows the group of the age in
-// src/data/rechner.json. That the announcement for screen readers repeats only the sentence: rechner-herkunft.spec.ts.
-import { expect, test, type Locator } from '@playwright/test';
-import { AB_ALTER_ELTERNARTIKEL, ALLE_ALTER, ALTERSGRUPPEN, elternartikelName, KEINE_AUFSICHT } from './aufsicht';
-import type { Sprache } from './hilfen';
+// usable without JavaScript. Since 18 December 2026 (operator's decision) the age calculator of both calculators pages
+// covers only ages from 18 (`regler.erwachsene` of src/data/rechner.json, one group): its result is the sentence with
+// the minimum rod length of the age by the operator's rule, in centimetres, and nothing on supervision, diameter or
+// assumptions; there is no table "All age groups" (that stands on the page after the fire-lighting course:
+// nach-dem-feuerkurs.spec.ts). The announcement for screen readers repeats the sentence and nothing else. Expectations
+// from the data through altersrechner.ts. The German age calculator on /rechner/: rechner.spec.ts.
+import { expect, test } from '@playwright/test';
+import { ENTFALLEN, ergebnisSatz, REGLER } from './altersrechner';
 import { NUR_MOBIL_HELL } from './projekte';
 
-/** A text as a regular expression that matches it literally. */
-const woertlich = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** Header of the supervision column of the table "Alle Altersgruppen" ("All age groups"), as data-label of its cells. */
-const AUFSICHT_SPALTE: Record<Sprache, string> = { de: 'Aufsicht', en: 'Supervision' };
-
-/**
- * Every row of the age table has a supervision note and none says "Keine" / "None"; every row reaching age 16 names the
- * article for parents. The table is rendered on the server and no script changes its cells, so the texts are read once
- * after the rows are there.
- */
-async function pruefeAufsichtTabelle(rechner: Locator, sprache: Sprache) {
-  const zellen = rechner.locator(`tbody td[data-label="${AUFSICHT_SPALTE[sprache]}"]`);
-  await expect(zellen).toHaveCount(ALTERSGRUPPEN.length);
-  const texte = await zellen.allTextContents();
-  for (const [i, g] of ALTERSGRUPPEN.entries()) {
-    const zeile = `${sprache}, ${g.von} to ${g.bis}`;
-    expect(texte[i].trim(), `${zeile}: empty`).not.toBe('');
-    expect(texte[i], zeile).not.toMatch(KEINE_AUFSICHT);
-    if (g.bis >= AB_ALTER_ELTERNARTIKEL) expect(texte[i], zeile).toContain(elternartikelName(sprache));
-  }
-}
+const ERWACHSENE = REGLER.erwachsene;
 
 test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
-  test('matches German numerical results and supervision notes and explains invalid input', async ({ browser }) => {
+  test('matches German numerical results, the minimum rod length of the default age included, and explains invalid input', async ({
+    browser,
+  }) => {
     const context = await browser.newContext();
     const de = await context.newPage();
     const en = await context.newPage();
@@ -56,67 +37,64 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     await expect(e.locator('#ld-durchmesser_mm-zahl')).toHaveAttribute('aria-invalid', 'true');
     await expect(e.locator('[data-hinweis="durchmesser_mm"]')).toContainText('Outside the range');
     await expect(e).not.toContainText(/NaN|undefined|Infinity/);
-    await pruefeAufsichtTabelle(de.locator('[data-rechner="alter"]'), 'de');
-    await pruefeAufsichtTabelle(en.locator('[data-rechner="alter"]'), 'en');
+    // The age calculators of both languages: the same age, the same minimum length (the sentence of each language).
+    await expect(de.locator('[data-rechner="alter"] [data-feld="satz"]')).toHaveText(
+      ergebnisSatz(ERWACHSENE.default, 'de'),
+    );
+    await expect(en.locator('[data-rechner="alter"] [data-feld="satz"]')).toHaveText(
+      ergebnisSatz(ERWACHSENE.default, 'en'),
+    );
     await context.close();
   });
 
-  test('keyboard input updates the age result and the marked row of the table, which keeps the supervision note; no supervision line in the result', async ({
+  test('keyboard input updates the age result from 18 to the oldest age; no table, no supervision, no diameter, no assumption; the announcement is the sentence', async ({
     page,
   }) => {
-    const [juengstes, hoechstes] = [ALLE_ALTER[0], ALLE_ALTER.at(-1)!];
-    // What the oldest age shows follows its group: an assumption keeps "(unverified assumption)" in the sentence. A rod
-    // length by the operator's rule (laenge_status "regel", every group since 13 December 2026) is a guide value marked
-    // "(my rule)", and the sentence goes on with the diameter, an assumption or not by the group's status.
-    const gruppe = ALTERSGRUPPEN.find((g) => hoechstes >= g.von && hoechstes <= g.bis)!;
-    const annahme = gruppe.status === 'annahme';
-    const { min, max } = gruppe.laenge_mm;
-    const laenge = max === undefined ? `at least ${min} mm` : min === max ? `${min} mm` : `${min} to ${max} mm`;
-    const satz =
-      gruppe.laenge_status === 'regel'
-        ? `Guide value for ${hoechstes} years: rod length ${laenge} (my rule). ${
-            annahme
-              ? 'Provisional guide value for the diameter (unverified assumption)'
-              : 'Guide value for the diameter'
-          }`
-        : annahme
-          ? `Provisional guide value for ${hoechstes} years (unverified assumption)`
-          : `Guide value for ${hoechstes} years`;
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
     await page.goto('en/calculators/');
     const age = page.locator('[data-rechner="alter"]');
     const slider = age.locator('#alt-alter');
+    const satz = age.locator('[data-feld="satz"]');
     await expect(slider).toHaveAccessibleName('Age');
+    await expect(slider).toHaveValue(String(ERWACHSENE.default));
+    await expect(satz).toHaveText(ergebnisSatz(ERWACHSENE.default, 'en'));
     await slider.focus();
-    await page.keyboard.press('Home');
-    await expect(slider).toHaveAttribute('aria-valuetext', `${juengstes} years`);
-    await expect(age.locator('[data-feld="satz"]')).toContainText('Provisional guide value');
-    const aufsicht = age.locator(`tr.aktiv td[data-label="${AUFSICHT_SPALTE.en}"]`);
-    await expect(aufsicht).toContainText('adult');
-    await page.keyboard.press('End');
-    await expect(slider).toHaveAttribute('aria-valuetext', `${hoechstes} years`);
-    await expect(age.locator('[data-feld="satz"]')).toHaveText(new RegExp(`^${woertlich(satz)}`));
-    await expect(age.locator('tr.aktiv')).toHaveCount(1);
-    await expect(age.locator('tr.aktiv')).toHaveAttribute('data-gruppe', String(ALTERSGRUPPEN.indexOf(gruppe)));
-    await expect(aufsicht).toContainText(elternartikelName('en'));
-    await expect(aufsicht).not.toHaveText(KEINE_AUFSICHT);
-    // No supervision line in the result, neither as delivered nor after the script has run.
+    for (const [taste, alter] of [
+      ['Home', ERWACHSENE.min],
+      ['End', ERWACHSENE.max],
+    ] as const) {
+      await page.keyboard.press(taste);
+      await expect(slider).toHaveAttribute('aria-valuetext', `${alter} years`);
+      await expect(satz).toHaveText(ergebnisSatz(alter, 'en'));
+    }
+    // The announcement (set shortly after the move, emptied seven seconds later) is the sentence, word for word.
+    await expect(age.locator('[data-ansage]')).toHaveText(ergebnisSatz(ERWACHSENE.max, 'en'));
+    // No table and no mark of a current row; no supervision, diameter or origin, neither as delivered nor after the
+    // script has run.
+    await expect(age.locator('table, tr[data-gruppe], [data-markierung]')).toHaveCount(0);
     await expect(
-      age.locator('[data-zeile="aufsicht"], [data-feld="aufsicht"], [data-feld="aufsicht-titel"]'),
+      age.locator(
+        '[data-zeile="aufsicht"], [data-feld="aufsicht"], [data-feld="aufsicht-titel"], [data-zeile="status"], [data-zeile^="durchmesser"], [data-feld^="durchmesser"]',
+      ),
     ).toHaveCount(0);
-    await expect(age.locator('.ergebnis')).not.toContainText(/supervis/i);
+    const ergebnis = (await age.locator('.ergebnis').textContent()) ?? '';
+    for (const { wort, muster } of ENTFALLEN.en) expect(ergebnis, wort).not.toMatch(muster);
+    expect(fehler).toEqual([]);
   });
 
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
-    test('renders both default results, assumptions and age table', async ({ page }) => {
+    test('renders both default results: the assumptions of the lifetime, the minimum length of the default age, no age table', async ({
+      page,
+    }) => {
       await page.goto('en/calculators/');
       const life = page.locator('[data-rechner="lebensdauer"]');
       const age = page.locator('[data-rechner="alter"]');
       await expect(life.locator('[data-feld="zuege"]')).toHaveText(/\d/);
       await expect(life.locator('[data-feld="satz"]')).toContainText('provisional assumptions');
-      await expect(age.locator('[data-feld="satz"]')).toContainText('Provisional guide value');
-      await expect(age.locator('table tbody tr')).toHaveCount(4);
-      await expect(age.locator('tr.aktiv')).toHaveCount(1);
+      await expect(age.locator('[data-feld="satz"]')).toHaveText(ergebnisSatz(ERWACHSENE.default, 'en'));
+      await expect(age.locator('table, [data-markierung]')).toHaveCount(0);
     });
   });
 });

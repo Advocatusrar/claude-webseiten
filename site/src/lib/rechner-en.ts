@@ -66,28 +66,25 @@ export function spanneTextEn(range: { min: number; max?: number } | undefined, u
     : `${flexible(range.min)} to ${flexible(range.max)} ${unit}`;
 }
 
-/** Text stored in the German data file is translated explicitly; unknown text must be translated before publication. */
-export function aufsichtEn(value: string | undefined): string {
-  if (!value) return 'not specified';
-  if (value === 'Nur mit einem Erwachsenen, der direkt daneben sitzt.')
-    return 'Only with an adult sitting directly beside them.';
-  if (
-    value ===
-    'Bei Minderjährigen entscheiden die Eltern über die Aufsicht, mehr dazu im Artikel „Feuerstahl mit Kindern“.'
-  )
-    return 'For minors, their parents decide on supervision. More on this in the article ‘Ferro rods with children’.';
-  throw new Error('Missing English translation for supervision text');
-}
-
 /** Notes of the age groups stored in German in the data file; unknown text must be translated before publication. */
 export function hinweisEn(value: string | null | undefined): string {
   if (!value) return '';
-  if (value === 'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.')
-    return 'Placeholder. I will replace this when I have my own experience.';
-  if (value === 'Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.')
-    return 'A rod at least 20 cm long overall, suitable for children from age 5.';
-  if (value === 'Stab mit mindestens 7,5 cm Gesamtlänge.') return 'A rod at least 7.5 cm long overall.';
+  if (value === 'Ab diesem Alter darf es auch ein härterer Stab sein.')
+    return 'From this age, a harder rod is also allowed.';
   throw new Error('Missing English translation for age group note');
+}
+
+/** The highest age of all groups (the last group reads "From age 18"). */
+export function highestAge(groups: Altersgruppe[]): number {
+  return Math.max(0, ...groups.map((group) => group.bis));
+}
+
+/** Rod length of an age group in centimetres ("at least 20 cm", "at least 9.5 cm"); the data file keeps millimetres. */
+export function laengeCmTextEn(range: { min: number; max?: number } | undefined): string {
+  return spanneTextEn(
+    range && { min: range.min / 10, max: range.max === undefined ? undefined : range.max / 10 },
+    'cm',
+  );
 }
 
 export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
@@ -98,46 +95,25 @@ export function altersAnzeigeEn(age: number, groups: Altersgruppe[]) {
     return {
       satz: `There is no guide value yet for ${ageText}.`,
       laenge: 'not specified',
-      durchmesser: 'not specified',
-      aufsicht: 'not specified',
-      aufsichtTitel: 'Supervision',
       begruendung: '',
       handmasse: '',
-      status: '',
       annahme: false,
       gruppeIndex: -1,
     };
   if (group.begruendung || group.handmasse) throw new Error('Missing English translation for age group details');
-  const laenge = spanneTextEn(group.laenge_mm);
-  const durchmesser = spanneTextEn(group.durchmesser_mm);
+  const laenge = laengeCmTextEn(group.laenge_mm);
   const annahme = group.status === 'annahme';
   const regel = group.laenge_status === 'regel';
-  const status: Record<string, string> = {
-    annahme: 'Assumption',
-    quelle: 'Source',
-    gemessen: 'My own measurement',
-    regel: 'My rule',
-  };
+  const note = group.hinweis ? ` ${hinweisEn(group.hinweis)}` : '';
   return {
-    satz: regel
-      ? `Guide value for ${ageText}: rod length ${laenge} (my rule). ${
-          annahme
-            ? `Provisional guide value for the diameter (unverified assumption): ${durchmesser}.`
-            : `Guide value for the diameter: ${durchmesser}.`
-        }`
-      : `${annahme ? 'Provisional guide value' : 'Guide value'} for ${ageText}${annahme ? ' (unverified assumption)' : ''}: rod length ${laenge}, diameter ${durchmesser}.`,
+    satz:
+      (regel
+        ? `Guide value for ${ageText}: rod length ${laenge} (my rule).`
+        : `${annahme ? 'Provisional guide value' : 'Guide value'} for ${ageText}${annahme ? ' (unverified assumption)' : ''}: rod length ${laenge}.`) +
+      note,
     laenge,
-    durchmesser,
-    aufsicht: aufsichtEn(group.aufsicht),
-    aufsichtTitel:
-      annahme && group.aufsicht_status !== 'verweis' ? 'Supervision (unverified assumption)' : 'Supervision',
     begruendung: '',
     handmasse: '',
-    status: regel
-      ? `Length: ${status.regel.toLowerCase()}; diameter: ${group.status ? (status[group.status] ?? group.status).toLowerCase() : 'not specified'}`
-      : group.status
-        ? (status[group.status] ?? group.status)
-        : 'Not specified',
     annahme,
     gruppeIndex: index,
   };

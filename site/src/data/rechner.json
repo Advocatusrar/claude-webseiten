@@ -1,6 +1,6 @@
 {
-  "_hinweis": "Parameter fuer den Rechner auf der Seite /rechner/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers (nur laenge_status der Altersgruppen: laenge_mm ohne max heisst 'ab', laenge_hinweis nennt die Regel; der status der Gruppe gilt dann fuer Durchmesser und Aufsicht). Messwerte nur aus eigenen Tests eintragen. Optional je Altersgruppe: aufsicht_status = 'verweis' (der Aufsichtstext ist ein Verweis, keine Annahme; die Beschriftung lautet dann nur 'Aufsicht', die Werte behalten ihren status).",
-  "stand": "2026-12-13",
+  "_hinweis": "Parameter fuer die Rechner auf den Seiten /rechner/ und /nach-dem-feuerkurs/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers. Altersgruppen: laenge_mm ist die Mindestlaenge (Gesamtlaenge des Stabs, ohne max heisst 'ab'), laenge_status 'regel' = Regel des Betreibers (Stand siehe stablaenge_nach_alter.stand); der optionale hinweis steht im Ergebnis der Gruppe. Reglerbereiche: 'kinder' (Seite Nach dem Feuerkurs) und 'erwachsene' (Seite /rechner/). Messwerte nur aus eigenen Tests eintragen.",
+  "stand": "2026-12-18",
   "lebensdauer": {
     "parameter": {
       "dichte_g_cm3": {
@@ -58,55 +58,23 @@
     }
   },
   "stablaenge_nach_alter": {
+    "stand": "2026-12-18",
     "regler": {
-      "alter": { "label": "Alter", "einheit": "Jahre", "min": 5, "max": 80, "step": 1, "default": 10 }
+      "kinder": { "label": "Alter", "einheit": "Jahre", "min": 5, "max": 17, "step": 1, "default": 10 },
+      "erwachsene": { "label": "Alter", "einheit": "Jahre", "min": 18, "max": 80, "step": 1, "default": 30 }
     },
     "altersgruppen": [
+      { "von": 5, "bis": 8, "laenge_mm": { "min": 200 }, "laenge_status": "regel" },
+      { "von": 9, "bis": 11, "laenge_mm": { "min": 150 }, "laenge_status": "regel" },
+      { "von": 12, "bis": 14, "laenge_mm": { "min": 120 }, "laenge_status": "regel" },
       {
-        "von": 5,
-        "bis": 8,
-        "laenge_mm": { "min": 200 },
-        "durchmesser_mm": { "min": 10, "max": 13 },
-        "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
-        "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.",
+        "von": 15,
+        "bis": 17,
+        "laenge_mm": { "min": 95 },
         "laenge_status": "regel",
-        "laenge_hinweis": "Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren."
+        "hinweis": "Ab diesem Alter darf es auch ein härterer Stab sein."
       },
-      {
-        "von": 9,
-        "bis": 12,
-        "laenge_mm": { "min": 200 },
-        "durchmesser_mm": { "min": 10, "max": 13 },
-        "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
-        "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.",
-        "laenge_status": "regel",
-        "laenge_hinweis": "Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren."
-      },
-      {
-        "von": 13,
-        "bis": 15,
-        "laenge_mm": { "min": 200 },
-        "durchmesser_mm": { "min": 8, "max": 13 },
-        "aufsicht": "Nur mit einem Erwachsenen, der direkt daneben sitzt.",
-        "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.",
-        "laenge_status": "regel",
-        "laenge_hinweis": "Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren."
-      },
-      {
-        "von": 16,
-        "bis": 80,
-        "laenge_mm": { "min": 75 },
-        "durchmesser_mm": { "min": 6, "max": 13 },
-        "aufsicht": "Bei Minderjährigen entscheiden die Eltern über die Aufsicht, mehr dazu im Artikel „Feuerstahl mit Kindern“.",
-        "aufsicht_status": "verweis",
-        "status": "annahme",
-        "hinweis": "Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.",
-        "laenge_status": "regel",
-        "laenge_hinweis": "Stab mit mindestens 7,5 cm Gesamtlänge."
-      }
+      { "von": 18, "bis": 80, "laenge_mm": { "min": 75 }, "laenge_status": "regel" }
     ]
   }
 }

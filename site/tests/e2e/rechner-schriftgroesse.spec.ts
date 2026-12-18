@@ -8,11 +8,13 @@
 // fine), a stacked table (small screens) does not scroll sideways, and on a wide screen (1280 px) the mark keeps to one
 // line while the wide table may scroll. Reported bug: at 200 % and 320 px "Deine Auswahl" kept to one line, stuck out
 // of its cell and made the stacked table scroll by 32 px, and on the English page "Your selection" broke over 3 lines
-// at 150 % and over 6 at 200 % on a wide screen. Where the checks here load no page, the mark is checked alone
-// (MARKIERUNG in schriftgroesse.ts, at the end of this file). Every slider stays usable: it is at least MIN_SCHIEBER
+// at 150 % and over 6 at 200 % on a wide screen. Since 18 December 2026 the age table stands only on "Nach dem
+// Feuerkurs" and its English page (the calculators pages cover only ages from 18 and have no table and no mark, which
+// the checks of the calculators pages confirm): the mark is checked there, alone (MARKIERUNG in schriftgroesse.ts, at
+// the end of this file). Every slider stays usable: it is at least MIN_SCHIEBER
 // wide, and its number field and unit stand side by side on one line (a unit alone on a line of its own is a fault).
 // Checked on /rechner/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in three
-// states: as loaded with the collapsible blocks open (formula, parameters and the age table are closed as delivered;
+// states: as loaded with the collapsible blocks open (formula and parameters are closed as delivered;
 // opened at once after loading, allesAufklappen in tabellen.ts, and kept open in every later state, so what is inside
 // them is checked too); with the longest results, a hint after invalid input at every number field (each marked
 // aria-invalid) and the note for left-handers; and with the unit "g/cm³" (the longest unit in the calculator data) on
@@ -84,6 +86,7 @@ import {
   LANGE_EINHEIT_UEBERALL,
   reglerAnsEnde,
   RECHNERSEITEN,
+  ALTERSTABELLE_SEITEN,
   WIE_GELADEN,
   type FeldPlatz,
   type Tasten,
@@ -281,16 +284,11 @@ const TABELLE = /^<\w+[^>]* class="(?:[^"]* )?tabelle-scroll(?: [^"]*)?"/;
 /**
  * The checks of the calculators at one moment: the type has the intended size and both calculators with their sliders
  * and number fields are there (control), then nothing past the inner edge of the box or the viewport, nothing cut off,
- * only tables scrolling, the mark of the current row as pruefeMarkierung checks it, the stacked tables of the page as
- * pruefeTabellen checks them, every slider usable, number field and unit side by side on one line, and no sideways
- * scrolling of the page. wann names the state in messages; eineZeile asks the mark to keep to one line.
+ * only tables scrolling, no mark of a current row (the calculators pages have no age table since 18 December 2026), the
+ * stacked tables of the page as pruefeTabellen checks them, every slider usable, number field and unit side by side on
+ * one line, and no sideways scrolling of the page. wann names the state in messages.
  */
-function pruefeRechner(
-  l: Awaited<ReturnType<typeof lage>>,
-  wurzel: number,
-  wann: string,
-  { eineZeile = false } = {},
-): void {
+function pruefeRechner(l: Awaited<ReturnType<typeof lage>>, wurzel: number, wann: string): void {
   const bei = ` ${wann}`;
   expect(l.seite.wurzel, `root font size${bei}`).toBe(wurzel);
   expect(l.feldSchrift, `font size of the number fields${bei}`).toBeGreaterThanOrEqual(wurzel);
@@ -322,7 +320,10 @@ function pruefeRechner(
       )
       .toEqual([]);
   }
-  pruefeMarkierung(l.markierung, wann, eineZeile);
+  expect(
+    l.markierung.markierungen.map((x) => x.text),
+    `marks of a current row${bei} (no age table on the calculators pages)`,
+  ).toEqual([]);
   pruefeTabellen(l.tabellen, wann);
   const regler = l.rechner.flatMap((r) => r.regler);
   expect
@@ -525,9 +526,7 @@ for (const schrift of SCHRIFTEN) {
   test.describe(`Calculators on /${DEUTSCH.pfad} with ${schrift.name}`, SCHMAL_GROSS, () => {
     for (const breite of RECHNER.breiten) {
       const standard = schrift.wurzel === NORMALE_WURZEL && breite >= 360;
-      // On a wide screen the mark of the current row keeps to one line.
-      const eineZeile = breite === RECHNER.breit;
-      test(`nothing outside the viewport or the calculator box, sliders usable, result tiles readable and steady${standard ? ', the look from before' : ''}${eineZeile ? ', the mark of the current row on one line' : ''} at ${breite} px width`, async ({
+      test(`nothing outside the viewport or the calculator box, sliders usable, result tiles readable and steady${standard ? ', the look from before' : ''} at ${breite} px width`, async ({
         page,
       }) => {
         await laden(page, schrift, { pfad: DEUTSCH.pfad, breite });
@@ -543,13 +542,13 @@ for (const schrift of SCHRIFTEN) {
 
         await test.step(WIE_GELADEN, async () => {
           const l = await lage(page);
-          pruefeRechner(l, schrift.wurzel, WIE_GELADEN, { eineZeile });
+          pruefeRechner(l, schrift.wurzel, WIE_GELADEN);
           if (standard) pruefeEineZeile(l);
           await kacheln(KACHEL_ZUSTAENDE[0]);
         });
         await test.step(LANGE_EINHEIT_UEBERALL, async () => {
           const vorher = await langeEinheit(page);
-          pruefeRechner(await lage(page), schrift.wurzel, LANGE_EINHEIT_UEBERALL, { eineZeile });
+          pruefeRechner(await lage(page), schrift.wurzel, LANGE_EINHEIT_UEBERALL);
           await einheitenZurueck(page, vorher);
         });
         for (const zustand of KACHEL_ZUSTAENDE.slice(1)) {
@@ -557,7 +556,7 @@ for (const schrift of SCHRIFTEN) {
         }
         await test.step(LAENGSTE_TEXTE, async () => {
           await laengsteTexte(page, DEUTSCH);
-          pruefeRechner(await lage(page), schrift.wurzel, LAENGSTE_TEXTE, { eineZeile });
+          pruefeRechner(await lage(page), schrift.wurzel, LAENGSTE_TEXTE);
         });
 
         // While a slider moves the tiles do not jump.
@@ -657,15 +656,16 @@ for (const seite of RECHNERSEITEN) {
   }
 }
 
-// The mark of the current row alone where the checks above load no page (MARKIERUNG in schriftgroesse.ts): the English
-// calculators page with the default font size and larger type at every width, and both calculators pages at twice the
-// normal size on a wide screen, where it keeps to one line (the wide table may scroll). One page load per case, the
-// viewport resized from width to width, the collapsible blocks opened after loading. As loaded is enough: the mark is a box of its own (inline-block) whose size
+// The mark of the current row alone, on the pages with the age table (MARKIERUNG in schriftgroesse.ts: "Nach dem
+// Feuerkurs" and its English page): with the default font size and larger type at every width of the calculator
+// checks, and at twice the normal size at their widths and on a wide screen, where it keeps to one line (the wide table
+// may scroll). One page load per case, the viewport resized from width to width, the collapsible blocks opened after
+// loading. As loaded is enough: the mark is a box of its own (inline-block) whose size
 // depends on its cell and not on the age beside it, so it is the same in every row, and the other states change nothing
 // in the table. On the same page loads the stacked tables of the page (pruefeTabellen).
 for (const fall of MARKIERUNG) {
-  const seite = RECHNERSEITEN.find((s) => s.pfad === fall.pfad);
-  if (!seite) throw new Error(`/${fall.pfad}: no calculators page`);
+  const seite = ALTERSTABELLE_SEITEN.find((s) => s.pfad === fall.pfad);
+  if (!seite) throw new Error(`/${fall.pfad}: no page with the age table`);
   const breit = fall.breiten.includes(RECHNER.breit);
   test.describe(`Mark of the current row on /${fall.pfad} with ${fall.schrift.name}`, SCHMAL_GROSS, () => {
     test(`inside its cell and no word broken at ${fall.breiten.join(', ')} px width${breit ? `, on one line at ${RECHNER.breit} px` : ''}, stacked tables not scrolling`, async ({

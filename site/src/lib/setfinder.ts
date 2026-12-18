@@ -1,7 +1,7 @@
 // The set finder (/set-finder/, /en/set-finder/): three choices (age group, hand, purpose) give the set that fits best, up
 // to two alternatives and the reason, computed from the product data at build time. Nothing is entered by hand: every
 // place and value comes from the measurements in src/content/produkte, through the ranking helpers of
-// src/lib/messdaten.ts (`platzeFuerWert`, `mittlerePlatz`). The page embeds the result of each of the 16 combinations;
+// src/lib/messdaten.ts (`platzeFuerWert`, `mittlerePlatz`). The page embeds the result of each of the 40 combinations;
 // the script only switches which one is shown (src/lib/setfinder-client.ts).
 //
 // The rules are the operator's, approved on 14 December 2026 (including the clarifications after the double check, which
@@ -10,7 +10,9 @@
 //
 // - Places are always computed among ALL measured sets (13), then the filters are applied (so "place 1 of 13" means the
 //   same as on the product page). A missing value counts as the last place, as for the overall rank.
-// - Filters: children (5 to 15 years) only sets rated `kinderfreundlich: ja` (rod at least 20 cm overall); left-handers
+// - Filters: the age group only sets whose rod is at least as long overall as the minimum length of that group (the
+//   operator's rule of 18 December 2026, read from src/data/rechner.json, the one source with the age calculator: 20 cm for
+//   5 to 8 years, 15 cm for 9 to 11, 12 cm for 12 to 14, 9.5 cm for 15 to 17, 7.5 cm from 18); left-handers
 //   only `linkshaender: ja` (striker with at least two sharp edges); the purpose "gas stove while camping" only sets
 //   rated `harter_feuerstahl: ja`. The hardness is the operator's ASSESSMENT of 14 December 2026, no measurement
 //   (content.config.ts; the list of the sets is in src/data/set-regeln.json, written by tools/messdaten-import.py).
@@ -29,14 +31,35 @@ import type { CollectionEntry } from 'astro:content';
 import { messdaten, mittlerePlatz, PLATZ_WERT, platzeFuerWert, type PlatzMesswert, type SetZeile } from './messdaten';
 import type { Sprache } from './sprache';
 import regeln from '../data/set-regeln.json';
+import rechner from '../data/rechner.json';
+import { hoechstesAlter, type RechnerDaten } from './rechner';
 
-/** The three choices of the page. The first value of each list is the start value (spec: "ab 16 Jahren", "Rechtshänder", "Für Anfänger"). */
-export const ALTERSGRUPPEN = ['ab16', 'kind'] as const;
+/**
+ * The three choices of the page. The age groups are those of the age calculator (src/data/rechner.json), the start value
+ * is "ab 18 Jahren" (`STARTWAHL`); the first value of the other lists is their start value ("Rechtshänder", "Für Anfänger").
+ */
+export const ALTERSGRUPPEN = ['5-8', '9-11', '12-14', '15-17', 'ab18'] as const;
 export const HAENDE = ['rechts', 'links'] as const;
 export const ZWECKE = ['anfaenger', 'fluchtrucksack', 'handschuhe', 'camping'] as const;
 export type Altersgruppe = (typeof ALTERSGRUPPEN)[number];
 export type Hand = (typeof HAENDE)[number];
 export type Zweck = (typeof ZWECKE)[number];
+
+/**
+ * The age group of the age calculator behind a choice: its age span and minimum rod length. Read from
+ * src/data/rechner.json, so the minimum lengths are kept in one place only. Throws if the data no longer matches the five
+ * choices (the build stops instead of showing a wrong filter).
+ */
+export function altersgruppeDaten(alter: Altersgruppe): { von: number; bis: number; mindestlaengeMm: number } {
+  const gruppen = (rechner as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
+  const gruppe = gruppen[ALTERSGRUPPEN.indexOf(alter)];
+  const id = gruppe && (gruppe.bis >= hoechstesAlter(gruppen) ? `ab${gruppe.von}` : `${gruppe.von}-${gruppe.bis}`);
+  if (gruppen.length !== ALTERSGRUPPEN.length || id !== alter || gruppe.laenge_mm.min === undefined)
+    throw new Error(
+      `Set finder: the age groups of src/data/rechner.json do not match the choices ${ALTERSGRUPPEN.join(', ')}`,
+    );
+  return { von: gruppe.von, bis: gruppe.bis, mindestlaengeMm: gruppe.laenge_mm.min };
+}
 
 export interface Auswahl {
   alter: Altersgruppe;
@@ -45,12 +68,12 @@ export interface Auswahl {
 }
 
 /** The start combination the page shows when it loads. */
-export const STARTWAHL: Auswahl = { alter: ALTERSGRUPPEN[0], hand: HAENDE[0], zweck: ZWECKE[0] };
+export const STARTWAHL: Auswahl = { alter: 'ab18', hand: HAENDE[0], zweck: ZWECKE[0] };
 
-/** Key of a combination, as in `data-kombi` of the page and the script: "ab16|rechts|anfaenger". */
+/** Key of a combination, as in `data-kombi` of the page and the script: "ab18|rechts|anfaenger". */
 export const schluessel = (a: Auswahl): string => `${a.alter}|${a.hand}|${a.zweck}`;
 
-/** Every combination, 2 x 2 x 4 = 16, in the order of the dropdowns. */
+/** Every combination, 5 x 2 x 4 = 40, in the order of the dropdowns. */
 export const ALLE_AUSWAHLEN: readonly Auswahl[] = ALTERSGRUPPEN.flatMap((alter) =>
   HAENDE.flatMap((hand) => ZWECKE.map((zweck): Auswahl => ({ alter, hand, zweck }))),
 );
@@ -62,7 +85,6 @@ type Stufe = 'ja' | 'nein' | 'eingeschraenkt' | 'ungeprueft';
 
 /** A measured set with the ratings of the operator the filters read (from the product file of the set). */
 export interface FinderSet extends SetZeile {
-  kinderfreundlich: Stufe;
   linkshaender: Stufe;
   /** The operator's assessment of 14 December 2026 (no measurement): the rod of this set is hard. */
   harterFeuerstahl: Stufe;
@@ -179,7 +201,10 @@ const ohneLieferumfang = (s: SetZeile): boolean =>
 
 /** Whether the set meets the filters of the choice. */
 function erfuellt(s: FinderSet, a: Auswahl): boolean {
-  if (a.alter === 'kind' && s.kinderfreundlich !== 'ja') return false;
+  // The overall length of the rod (cm, at most two decimals, compared in hundredths of a cm without rounding to mm, so 19.95 cm
+  // is not 20 cm, as in eignung_set()) against the minimum length of the age group (mm).
+  const gesamt = FINDER_WERT.gesamt.wert(s);
+  if (gesamt === undefined || Math.round(gesamt * 100) < altersgruppeDaten(a.alter).mindestlaengeMm * 10) return false;
   if (a.hand === 'links' && s.linkshaender !== 'ja') return false;
   if (a.zweck === 'camping' && s.harterFeuerstahl !== 'ja') return false;
   return true;
@@ -296,7 +321,6 @@ export function finderSets(produkte: readonly CollectionEntry<'produkte'>[], spr
     if (!d) throw new Error(`Set ${s.id} has no product file for the set finder`);
     return {
       ...s,
-      kinderfreundlich: d.kinderfreundlich,
       linkshaender: d.linkshaender,
       harterFeuerstahl: d.harter_feuerstahl,
     };

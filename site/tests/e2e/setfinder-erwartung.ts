@@ -1,4 +1,4 @@
-// The expected result of the set finder (/set-finder/, /en/set-finder/) for each of its 16 combinations, computed here
+// The expected result of the set finder (/set-finder/, /en/set-finder/) for each of its 40 combinations, computed here
 // from the product files themselves (the JSON in src/content/produkte, read raw) by the operator's rules of
 // 14 December 2026 as approved (outline of the set finder with the clarifications after the double check, which win
 // over the first sections). Never through src/lib/messdaten.ts or src/lib/setfinder.ts, which are under test: a wrong
@@ -17,7 +17,10 @@
 // - Tie, in this order: (a) for gloves and the bug-out bag only, a rod with a handle of its own (design
 //   "separater-griff" or "buchenholzgriff") wins; (b) the better overall rank; (c) the name,
 //   alphabetically in the language.
-// - Filters: children (5 to 15) only sets rated kinderfreundlich "ja" (rod at least 20 cm overall); left-handers only
+// - Filters (age groups since the operator's decision of 18 December 2026): each age group of the age calculator
+//   (src/data/rechner.json: 5 to 8, 9 to 11, 12 to 14, 15 to 17, from 18; read raw through altersrechner.ts) only sets
+//   whose rod is at least as long overall as the minimum length of that group (20, 15, 12, 9.5, 7.5 cm; compared in
+//   hundredths of a cm, so 19.95 cm is not 20 cm); left-handers only
 //   linkshaender "ja" (striker with at least two sharp edges); the gas stove only the sets the operator assessed as hard
 //   (14 December 2026: the Wildo Fire-Flash Pro Large and the Light My Fire Army, by name here, not read from the files,
 //   whose harter_feuerstahl tests/unit/setfinder.test.ts checks against this list). "Bushmen Hardy XL, ab Werk" is
@@ -35,12 +38,18 @@
 //   the set in the comparison table.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { ALTERSGRUPPEN, HOECHSTES_ALTER } from './altersrechner';
 import type { Sprache } from './hilfen';
 import { produkttexteAusQuellen } from './produktquellen';
 
 /** The values the set finder ranks. */
 export type Wert = 'gesamt' | 'nutzbar' | 'schnur' | 'durchmesser' | 'griff' | 'puffer' | 'grifflaenge';
-export type Alter = 'ab16' | 'kind';
+/**
+ * The values of the age dropdown, written out (operator's decision of 18 December 2026: the age groups of the age
+ * calculator, the start value from 18); ALTERSSTUFEN reads the ages and minimum lengths behind them from the data.
+ */
+export const ALTER_WERTE = ['5-8', '9-11', '12-14', '15-17', 'ab18'] as const;
+export type Alter = (typeof ALTER_WERTE)[number];
 export type Hand = 'rechts' | 'links';
 export type Zweck = 'anfaenger' | 'fluchtrucksack' | 'handschuhe' | 'camping';
 
@@ -64,9 +73,43 @@ export const HARTE_SETS = ['Wildo Fire-Flash Pro Large', 'Light My Fire Army'];
 export const NICHT_ANGEBOTEN = 'Bushmen Hardy XL, ab Werk';
 /** The sets whose striker is only a stand-in, not part of the delivery (operator's decision of 11 December 2026). */
 export const OHNE_STRIKER_SETS = ['Silent Bushcraft XXXL + Sharpal 129N'];
-/** The limits of the two rules of the operator (decision of 13 December 2026): children, left-handers. */
+/**
+ * The limits of the two ratings of the operator (decision of 13 December 2026): the label "for children" of a set (from
+ * 20 cm, from 5 years; no filter of the set finder since 18 December 2026), left-handers.
+ */
 export const KINDER_MIN_CM = 20;
 export const LINKSHAENDER_MIN_KANTEN = 2;
+
+export interface Altersstufe {
+  alter: Alter;
+  von: number;
+  bis: number;
+  /** Minimum overall length of the rod in mm (`laenge_mm.min` of the group in src/data/rechner.json). */
+  mindestMm: number;
+}
+
+/**
+ * The age stages of the set finder: the groups of the age calculator in the order of the data, each keyed like the page
+ * ("5-8"; the group reaching the highest age "ab18"). The keys come from the ages of the data; setfinder.test.ts checks
+ * that they are ALTER_WERTE.
+ */
+export const ALTERSSTUFEN: Altersstufe[] = ALTERSGRUPPEN.map((g) => ({
+  alter: (g.bis >= HOECHSTES_ALTER ? `ab${g.von}` : `${g.von}-${g.bis}`) as Alter,
+  von: g.von,
+  bis: g.bis,
+  mindestMm: g.laenge_mm.min,
+}));
+
+/** The stage of a value of the dropdown; throws for a value the data do not have. */
+export function altersstufe(alter: Alter): Altersstufe {
+  const stufe = ALTERSSTUFEN.find((x) => x.alter === alter);
+  if (!stufe) throw new Error(`no age group ${alter} in src/data/rechner.json`);
+  return stufe;
+}
+
+/** Whether the rod of a set is long enough for an age stage: overall length in hundredths of a cm against the mm. */
+export const langGenug = (gesamtlaengeCm: number | undefined, alter: Alter): boolean =>
+  gesamtlaengeCm !== undefined && Math.round(gesamtlaengeCm * 100) >= altersstufe(alter).mindestMm * 10;
 
 /** The choices as the page names them (approved outline, "Dropdowns", and clarification 9), German and English. */
 export const AUSWAHL_TEXTE: Record<
@@ -74,7 +117,13 @@ export const AUSWAHL_TEXTE: Record<
   { alter: Record<Alter, string>; hand: Record<Hand, string>; zweck: Record<Zweck, string> }
 > = {
   de: {
-    alter: { kind: 'Kind (5 bis 15 Jahre)', ab16: 'ab 16 Jahren' },
+    // "5 bis 8 Jahre" … "15 bis 17 Jahre", "ab 18 Jahren": the ages from the data, as the age calculator names them
+    alter: Object.fromEntries(
+      ALTER_WERTE.map((a) => {
+        const { von, bis } = altersstufe(a);
+        return [a, a.startsWith('ab') ? `ab ${von} Jahren` : `${von} bis ${bis} Jahre`];
+      }),
+    ) as Record<Alter, string>,
     hand: { rechts: 'Rechtshänder', links: 'Linkshänder' },
     zweck: {
       anfaenger: 'Für Anfänger',
@@ -85,7 +134,12 @@ export const AUSWAHL_TEXTE: Record<
   },
   // docs/glossar.md, "Set-Finder" ("age" before the number, as in "from age 5"; translation check of 14 December 2026).
   en: {
-    alter: { kind: 'Child (age 5 to 15)', ab16: 'Age 16 and over' },
+    alter: Object.fromEntries(
+      ALTER_WERTE.map((a) => {
+        const { von, bis } = altersstufe(a);
+        return [a, a.startsWith('ab') ? `Age ${von} and over` : `Age ${von} to ${bis}`];
+      }),
+    ) as Record<Alter, string>,
     hand: { rechts: 'Right-hander', links: 'Left-hander' },
     zweck: {
       anfaenger: 'For beginners',
@@ -102,8 +156,8 @@ export const FELD_TEXTE: Record<Sprache, { alter: string; hand: string; zweck: s
   en: { alter: 'Age group', hand: 'Hand', zweck: 'Purpose' },
 };
 
-/** The start values (clarification 8). */
-export const START = { alter: 'ab16', hand: 'rechts', zweck: 'anfaenger' } as const satisfies {
+/** The start values (clarification 8; the age group from 18 since 18 December 2026). */
+export const START = { alter: 'ab18', hand: 'rechts', zweck: 'anfaenger' } as const satisfies {
   alter: Alter;
   hand: Hand;
   zweck: Zweck;
@@ -115,8 +169,8 @@ export interface Kombination {
   zweck: Zweck;
 }
 
-/** All 16 combinations. */
-export const KOMBINATIONEN: readonly Kombination[] = (['ab16', 'kind'] as const).flatMap((alter) =>
+/** All 40 combinations (5 age groups x 2 hands x 4 purposes). */
+export const KOMBINATIONEN: readonly Kombination[] = ALTER_WERTE.flatMap((alter) =>
   (['rechts', 'links'] as const).flatMap((hand) =>
     (['anfaenger', 'fluchtrucksack', 'handschuhe', 'camping'] as const).map((zweck) => ({ alter, hand, zweck })),
   ),
@@ -244,7 +298,7 @@ export function erwartung(sets: readonly RohSet[], k: Kombination, sprache: Spra
   const geeignet = sets.filter(
     (s) =>
       s.name.de !== NICHT_ANGEBOTEN &&
-      (k.alter !== 'kind' || s.kinderfreundlich === 'ja') &&
+      langGenug(s.gesamtlaengeCm, k.alter) &&
       (k.hand !== 'links' || s.linkshaender === 'ja') &&
       (k.zweck !== 'camping' || HARTE_SETS.includes(s.name.de)),
   );
@@ -301,7 +355,7 @@ function gezeigt(geordnet: readonly RohSet[]): RohSet[] {
   return [erster, ...geordnet.filter((s) => s !== erster).slice(0, 2)];
 }
 
-/** The key the page and the script use for a combination ("ab16|rechts|anfaenger"). */
+/** The key the page and the script use for a combination ("ab18|rechts|anfaenger"). */
 export const kombiSchluessel = (k: Kombination) => `${k.alter}|${k.hand}|${k.zweck}`;
 
 /**

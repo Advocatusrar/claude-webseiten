@@ -5,15 +5,25 @@
 //
 // Nothing here is a result: places, values and the sets come from src/lib/setfinder.ts. The rule sentences only name the
 // rules of the operator of 14 December 2026 (see the head of setfinder.ts), the hardness of a rod as his ASSESSMENT.
-import type { Altersgruppe, Auswahl, FinderWert, Hand, Treffer, Vorteil, Zweck } from './setfinder';
+import {
+  altersgruppeDaten,
+  type Altersgruppe,
+  type Auswahl,
+  type FinderWert,
+  type Hand,
+  type Treffer,
+  type Vorteil,
+  type Zweck,
+} from './setfinder';
+import { zahlSprache } from './format';
 import type { Sprache } from './sprache';
 import regeln from '../data/set-regeln.json';
 
 /**
- * The limits of the rules the page names. One source with the import script (tools/messdaten-import.py, eignung_set()),
- * which rates the sets with them: src/data/set-regeln.json.
+ * The limit of the rule for left-handers the page names. One source with the import script (tools/messdaten-import.py,
+ * eignung_set()), which rates the sets with it: src/data/set-regeln.json. The minimum rod lengths of the age groups are
+ * not here: they come from the age calculator (`altersgruppeDaten()` in src/lib/setfinder.ts, src/data/rechner.json).
  */
-export const KINDER_MIN_GESAMTLAENGE_CM = regeln.kinder_min_gesamtlaenge_cm;
 export const LINKSHAENDER_MIN_KANTEN = regeln.linkshaender_min_kanten;
 
 interface Texte {
@@ -47,10 +57,44 @@ interface Texte {
   regel: {
     /** The rule sentence of the purpose. */
     zweck: Record<Zweck, string>;
-    kinder: string;
+    /** The rule of the age group: only sets whose rod is at least this long overall (cm). */
+    alter: (alter: Altersgruppe) => string;
     links: string;
   };
 }
+
+/** Rod length of the age group in cm, as in the sentence of the rule ("7,5", "9,5", "20"). */
+const mindestlaengeCm = (alter: Altersgruppe, sprache: Sprache): string =>
+  zahlSprache(altersgruppeDaten(alter).mindestlaengeMm / 10, sprache);
+
+/** The age groups' names in the dropdown, from the age spans of the age calculator ("5 bis 8 Jahre", "ab 18 Jahren"). */
+const alterOptionenDe = (): Record<Altersgruppe, string> => {
+  const text = (alter: Altersgruppe) => {
+    const { von, bis } = altersgruppeDaten(alter);
+    return alter.startsWith('ab') ? `ab ${von} Jahren` : `${von} bis ${bis} Jahre`;
+  };
+  return {
+    '5-8': text('5-8'),
+    '9-11': text('9-11'),
+    '12-14': text('12-14'),
+    '15-17': text('15-17'),
+    ab18: text('ab18'),
+  };
+};
+/** English: "age" before the number (docs/glossar.md), "Age 5 to 8", "Age 18 and over". */
+const alterOptionenEn = (): Record<Altersgruppe, string> => {
+  const text = (alter: Altersgruppe) => {
+    const { von, bis } = altersgruppeDaten(alter);
+    return alter.startsWith('ab') ? `Age ${von} and over` : `Age ${von} to ${bis}`;
+  };
+  return {
+    '5-8': text('5-8'),
+    '9-11': text('9-11'),
+    '12-14': text('12-14'),
+    '15-17': text('15-17'),
+    ab18: text('ab18'),
+  };
+};
 
 const DE: Texte = {
   h1: 'Welches Feuerstahl-Set passt zu dir?',
@@ -61,7 +105,7 @@ const DE: Texte = {
   krume: 'Set-Finder',
   auswahl: {
     gruppe: 'Meine Auswahl',
-    alter: { label: 'Altersgruppe', optionen: { ab16: 'ab 16 Jahren', kind: 'Kind (5 bis 15 Jahre)' } },
+    alter: { label: 'Altersgruppe', optionen: alterOptionenDe() },
     hand: { label: 'Hand', optionen: { rechts: 'Rechtshänder', links: 'Linkshänder' } },
     zweck: {
       label: 'Anwendungszweck',
@@ -115,7 +159,14 @@ const DE: Texte = {
       camping:
         'Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl. Die Reihenfolge folgt der Gesamtplatzierung.',
     },
-    kinder: `Für Kinder ab 5 Jahren zeige ich nur Sets, deren Stab insgesamt mindestens ${KINDER_MIN_GESAMTLAENGE_CM} cm lang ist.`,
+    alter: (alter) => {
+      const { von, bis } = altersgruppeDaten(alter);
+      const wer =
+        alter === 'ab18'
+          ? `Erwachsene ab ${von} Jahren`
+          : `${bis >= 15 ? 'Jugendliche' : 'Kinder'} von ${von} bis ${bis} Jahren`;
+      return `Für ${wer} zeige ich nur Sets, deren Stab insgesamt mindestens ${mindestlaengeCm(alter, 'de')} cm lang ist.`;
+    },
     links: `Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${LINKSHAENDER_MIN_KANTEN} scharfe Kanten hat.`,
   },
 };
@@ -129,7 +180,7 @@ const EN: Texte = {
   krume: 'Set finder',
   auswahl: {
     gruppe: 'My choice',
-    alter: { label: 'Age group', optionen: { ab16: 'Age 16 and over', kind: 'Child (age 5 to 15)' } },
+    alter: { label: 'Age group', optionen: alterOptionenEn() },
     hand: { label: 'Hand', optionen: { rechts: 'Right-hander', links: 'Left-hander' } },
     zweck: {
       label: 'Purpose',
@@ -183,8 +234,15 @@ const EN: Texte = {
       camping:
         'For the camping gas stove, what counts in my assessment is a hard ferro rod. The order follows the overall rank.',
     },
-    kinder: `For children from age 5, I show only sets whose rod is at least ${KINDER_MIN_GESAMTLAENGE_CM} cm long overall.`,
-    links: `For left-handers I show only sets whose striker has at least ${LINKSHAENDER_MIN_KANTEN} sharp edges.`,
+    alter: (alter) => {
+      const { von, bis } = altersgruppeDaten(alter);
+      const who =
+        alter === 'ab18'
+          ? `adults aged ${von} and over`
+          : `${bis >= 15 ? 'teenagers' : 'children'} aged ${von} to ${bis}`;
+      return `For ${who}, I show only sets whose rod is at least ${mindestlaengeCm(alter, 'en')} cm long overall.`;
+    },
+    links: `For left-handers, I show only sets whose striker has at least ${LINKSHAENDER_MIN_KANTEN} sharp edges.`,
   },
 };
 
@@ -214,12 +272,10 @@ export function lieferumfangText(t: Pick<Treffer, 'ohneSchnur' | 'ohneStriker'>,
 }
 
 /**
- * The rule sentence of a choice: the rule of the purpose, then, only where the choice filters, the sentences on children
- * and left-handers. This is the only place that says what the filters guarantee (the boxes do not repeat it).
+ * The rule sentence of a choice: the rule of the purpose, then the minimum rod length of the age group (every age group
+ * filters) and, only for left-handers, the sentence on the striker edges. This is the only place that says what the filters guarantee (the boxes do not repeat it).
  */
 export function regelText(a: Auswahl, sprache: Sprache): string {
   const t = SETFINDER_TEXTE[sprache].regel;
-  return [t.zweck[a.zweck], ...(a.alter === 'kind' ? [t.kinder] : []), ...(a.hand === 'links' ? [t.links] : [])].join(
-    ' ',
-  );
+  return [t.zweck[a.zweck], t.alter(a.alter), ...(a.hand === 'links' ? [t.links] : [])].join(' ');
 }

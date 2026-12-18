@@ -4,7 +4,6 @@ import {
   berechneLebensdauer,
   lebensdauerParameter,
   lebensdauerStandard,
-  type Altersgruppe,
   type RechnerDaten,
 } from '../../src/lib/rechner';
 import { altersAnzeigeEn, hinweisEn, lebensdauerAnzeigeEn } from '../../src/lib/rechner-en';
@@ -24,54 +23,42 @@ describe('English calculator presentation', () => {
     expect(Number(provisional.felder.zuege.replaceAll(',', ''))).toBeGreaterThan(0);
   });
 
-  it('distinguishes assumption and source at age group boundaries', () => {
+  it('distinguishes the rule, an assumption and a source at age group boundaries', () => {
     const groups = structuredClone(data.stablaenge_nach_alter.altersgruppen);
     const first = altersAnzeigeEn(groups[0].bis, groups);
     const second = altersAnzeigeEn(groups[0].bis + 1, groups);
     expect(first.gruppeIndex).toBe(0);
     expect(second.gruppeIndex).toBe(1);
-    expect(first.satz).toContain('Provisional guide value');
-    expect(first.aufsicht).toContain('adult');
-    // The same group without the operator's rule for the rod length (rechner.json: laenge_status), then from a source:
-    // a guide value throughout.
+    expect(first.satz).toContain('(my rule)');
+    expect(first.satz).not.toMatch(/provisional|assumption|diameter|supervis/i);
+    expect(second.laenge).not.toBe(first.laenge);
+    // The same group without the operator's rule for the rod length (rechner.json: laenge_status): from a source a
+    // guide value, as an assumption a provisional one; the length stays.
     groups[0].laenge_status = undefined;
     groups[0].status = 'quelle';
     const supported = altersAnzeigeEn(groups[0].bis, groups);
-    expect(supported.satz).toContain('Guide value');
-    expect(supported.satz).not.toContain('Provisional');
-    expect(supported.status).toBe('Source');
+    expect(supported.satz).toMatch(/^Guide value /);
+    expect(supported.satz).not.toMatch(/Provisional|my rule/);
     expect(supported.laenge).toBe(first.laenge);
-    expect(supported.durchmesser).toBe(first.durchmesser);
+    groups[0].status = 'annahme';
+    const provisional = altersAnzeigeEn(groups[0].bis, groups);
+    expect(provisional.satz).toMatch(/^Provisional guide value .* \(unverified assumption\)/);
+    expect(provisional.annahme).toBe(true);
   });
 
-  it('a group whose rod length is the rule: "at least 200 mm (my rule)", the diameter still an assumption, the status names both', () => {
-    const group: Altersgruppe = {
-      von: 5,
-      bis: 8,
-      laenge_mm: { min: 200 },
-      durchmesser_mm: { min: 10, max: 13 },
-      status: 'annahme',
-      laenge_status: 'regel',
-    };
-    const shown = altersAnzeigeEn(6, [group]);
-    expect(shown.laenge).toBe('at least 200 mm');
-    expect(shown.satz).toBe(
-      'Guide value for 6 years: rod length at least 200 mm (my rule). Provisional guide value for the diameter (unverified assumption): 10 to 13 mm.',
-    );
-    expect(shown.status).toBe('Length: my rule; diameter: assumption');
-    expect(shown.annahme).toBe(true);
-  });
-
-  it('translates the notes of the age groups in the data file, and stops on an unknown one', () => {
-    for (const g of data.stablaenge_nach_alter.altersgruppen)
-      for (const note of [g.hinweis, g.laenge_hinweis]) {
-        const en = hinweisEn(note);
-        if (note) expect(en, note).toMatch(/^[A-Z][^äöüÄÖÜß]*\.$/);
-        else expect(en).toBe('');
-      }
-    expect(hinweisEn('Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.')).toBe(
-      'A rod at least 20 cm long overall, suitable for children from age 5.',
-    );
+  it('translates the notes of the age groups in the data file, and stops on an unknown or an old one', () => {
+    const notes = data.stablaenge_nach_alter.altersgruppen.map((g) => g.hinweis).filter(Boolean);
+    expect(notes.length, 'notes in the data file').toBeGreaterThan(0);
+    for (const note of notes) expect(hinweisEn(note), String(note)).toMatch(/^[A-Z][^äöüÄÖÜß]*\.$/);
+    expect(hinweisEn(undefined)).toBe('');
+    expect(hinweisEn(null)).toBe('');
     expect(() => hinweisEn('Ein neuer Hinweis.')).toThrow(/Missing English translation/);
+    // the notes of the groups before 18 December 2026 are gone with them: their translations too
+    for (const old of [
+      'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.',
+      'Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.',
+      'Stab mit mindestens 7,5 cm Gesamtlänge.',
+    ])
+      expect(() => hinweisEn(old), old).toThrow(/Missing English translation/);
   });
 });

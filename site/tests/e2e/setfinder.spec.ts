@@ -1,12 +1,14 @@
 // The set finder in the browser (/set-finder/, /en/set-finder/), against the operator's approved outline of
-// 14 December 2026: the result is visible when the page has loaded, with the start values "ab 16 Jahren",
+// 14 December 2026: the result is visible when the page has loaded, with the start values "ab 18 Jahren" (the age
+// stages since 18 December 2026: 5 to 8, 9 to 11, 12 to 14, 15 to 17 and from 18, the minimum rod length of each from
+// src/data/rechner.json),
 // "Rechtshänder", "Für Anfänger"; on a phone (390 × 844) the heading, the three dropdowns, one below the other, and the
 // start of the result (its heading and the name of the best set) lie in the first screen, and the page is at most
 // about 1500 px high as loaded (nothing folded). The height depends on the font: the page has no font of its own but
 // the system font of the reader (--font in global.css), and the browser of the CI draws it in DejaVu Sans, which makes
 // the German page about 160 px higher than Inter (HOEHEN below). So the height and the first screen are measured
 // again with each font of HOEHEN forced as the page font where it is installed. Changing a dropdown shows the result
-// of that combination in the live region, for each of the 16 combinations (sets in order, from
+// of that combination in the live region, for each of the 40 combinations (sets in order, from
 // tests/e2e/setfinder-erwartung.ts, computed from the product files), also after going back to the page; the state
 // without any set passes axe, light on the phone and
 // dark on the desktop (the start state: seiten.spec.ts, every page in both projects). Without JavaScript a link to the
@@ -62,11 +64,15 @@ const HOEHEN = [
 ];
 /** Texts of the set finder whose font is checked: heading, labels of the dropdowns, headings of the result. */
 const SCHRIFT_PROBEN = ['main h1', '[data-setfinder] label', '[data-setfinder] [aria-live] h2'];
-/** A combination without any set (children and the gas stove: no hard rod of 20 cm). */
-const OHNE_TREFFER: Kombination = { alter: 'kind', hand: 'rechts', zweck: 'camping' };
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 const ROH = rohSets();
+/**
+ * A combination without any set, from the expectation: the youngest age stage with the gas stove (both hard rods are
+ * shorter than its minimum length; the operator leaves it so, 18 December 2026).
+ */
+const OHNE_TREFFER: Kombination = { alter: '5-8', hand: 'rechts', zweck: 'camping' };
+if (erwartung(ROH, OHNE_TREFFER, 'de').treffer.length !== 0) throw new Error('OHNE_TREFFER has sets');
 /** The names of the sets a combination shows, in order. */
 const namen = (k: Kombination, sprache: Sprache) => erwartung(ROH, k, sprache).treffer.map((t) => t.name[sprache]);
 
@@ -195,7 +201,7 @@ async function axe(page: Page, wo: string) {
 test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
   test.use({ viewport: HANDY });
 
-  test('German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high (in DejaVu Sans 1700 px); each of the 16 combinations switches the live region; the state without any set passes axe', async ({
+  test(`German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high (in DejaVu Sans 1700 px); each of the ${KOMBINATIONEN.length} combinations switches the live region; the state without any set passes axe`, async ({
     page,
   }) => {
     const fehler: string[] = [];
@@ -235,7 +241,8 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
   }) => {
     // Chromium without the back-forward cache (as in these tests, and wherever a page is not kept in it) restores the
     // values of the dropdowns when the page is shown again, after it has loaded: the result has to follow them.
-    const k: Kombination = { alter: 'ab16', hand: 'links', zweck: 'handschuhe' };
+    // All three dropdowns away from their start values.
+    const k: Kombination = { alter: '12-14', hand: 'links', zweck: 'handschuhe' };
     await page.goto(PFAD.de);
     await waehlen(page, 'de', k, START);
     await zeigt(page, 'de', k);
