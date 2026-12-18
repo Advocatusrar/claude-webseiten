@@ -29,6 +29,7 @@ import { datumIso, quellenHinweis } from '../../../lib/format';
 import { artikelVorschau, fotoAusArtikel } from '../../../lib/bilder';
 import { artikelart } from '../../../lib/artikelart';
 import { UI } from '../../../lib/ui';
+import { beginntMitKurzGesagt } from '../../../lib/kurz-gesagt';
 
 // Published articles; in `astro dev` also drafts (see artikelSeitenEn). Related articles and lists only
 // ever use published articles, as in the build. artikelpaare() stops the build if the original of an
@@ -63,6 +64,19 @@ const krumen: Krume[] = [
 
 // The title image is also the preview image of the article; without one, the site's default.
 const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), alt: data.titelbild.alt } : undefined;
+// With a title image, an article that begins with the H2 "Kurz gesagt" / "In short" shows that section
+// before the photo: the photo is not in the header then but goes into the text before its second H2
+// (Ueberschriften.astro, slot nach-kurz-gesagt; rule in src/lib/kurz-gesagt.ts). The photo is the same
+// in both places (same size, loaded at once with high priority); behind the first section it decodes "async".
+// If the rendered text does not split there (no second top-level H2), Ueberschriften puts the photo before the text.
+const fotoNachKurzGesagt = titelbild !== undefined && beginntMitKurzGesagt(eintrag.body ?? '', 'en');
+const fotoEigenschaften = titelbild && {
+  bild: titelbild.bild,
+  alt: titelbild.alt,
+  sizes: '(min-width: 49rem) 47rem, calc(100vw - 32px)',
+  oben: true,
+  class: 'titelbild',
+};
 const vorschau = titelbild ? await artikelVorschau(titelbild.bild, titelbild.alt, Astro.site, 'en') : undefined;
 
 const jsonLd: Record<string, unknown>[] = [
@@ -144,22 +158,21 @@ jsonLd.push(breadcrumbLd(krumen));
         ) : (
           <p class="kennzeichnung">{ui.grundlagen}</p>
         )}
-        {titelbild && (
-          <Foto
-            bild={titelbild.bild}
-            alt={titelbild.alt}
-            sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
-            oben
-            class="titelbild"
-          />
-        )}
+        {fotoEigenschaften && !fotoNachKurzGesagt && <Foto {...fotoEigenschaften} />}
       </header>
 
-      <div class="prose">
-        <Ueberschriften ab={2}>
+      {fotoEigenschaften && fotoNachKurzGesagt ? (
+        <Ueberschriften ab={2} klasse="prose">
           <Content />
+          <Foto slot="nach-kurz-gesagt" {...fotoEigenschaften} decoding="async" />
         </Ueberschriften>
-      </div>
+      ) : (
+        <div class="prose">
+          <Ueberschriften ab={2}>
+            <Content />
+          </Ueberschriften>
+        </div>
+      )}
 
       {data.faq.length > 0 && (
         <section class="faq" aria-labelledby="artikel-faq">
