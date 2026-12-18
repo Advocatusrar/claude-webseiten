@@ -26,7 +26,9 @@
 // to its inner edge, nothing in it is cut off by a box that hides its overflow, and the card stays in the viewport
 // (frames of seitenlage in ueberlauf.ts); the cards stand in one column, each as wide as the list; the marks for
 // children and left-handers never past their list or over each other, side by side where they fit and one under the
-// other where they do not (set-marken.ts).
+// other where they do not, each a ribbon whose star and words (wrapped where needed) stay inside it and clear of the
+// notch at its end, the words bold at the root font size, here twice the normal (set-marken.ts; band C2, operator's
+// release of 18 December 2026).
 //
 // The pages come from the source (TABELLEN_SEITEN in seitenliste.ts), so a new article with a table is checked without
 // a list to keep, and schriftgroesse-alle-seiten.spec.ts checks against the crawler that they are exactly the pages the
@@ -189,7 +191,8 @@ async function kartenJeBreite(
         )
         .toEqual([]);
       // The marks for children and left-handers: never past their list or over each other, side by side where they
-      // fit and one under the other only where they do not (set-marken.ts; operator's decision 1 of 18 December 2026).
+      // fit and one under the other only where they do not, star and words inside the ribbon, the words bold at the
+      // root font size (set-marken.ts; operator's decision 1 and the release of band C2, 18 December 2026).
       const marken = await page.evaluate(markenLage);
       expect(
         marken.filter((k) => k.marken.length > 1).length,

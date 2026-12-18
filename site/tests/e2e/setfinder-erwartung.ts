@@ -12,10 +12,10 @@
 // - Order per purpose: the mean of the places of the values named for it, all equally weighted; a missing value counts
 //   as the last place (the number of measured sets), as for the overall rank. Beginners: overall rod length, usable
 //   striker handle, cord buffer. Gloves: usable striker handle, usable handle length on the rod, rod diameter. Bug-out
-//   bag: overall rod length plus the values of gloves. Gas stove: the overall rank by measurements (the five values of
+//   bag: overall rod length plus the values of gloves. Gas stove: the overall rank (the five values of
 //   the product page: usable rod length, overall rod length, free cord length, rod diameter, usable striker handle).
 // - Tie, in this order: (a) for gloves and the bug-out bag only, a rod with a handle of its own (design
-//   "separater-griff" or "buchenholzgriff") wins; (b) the better overall rank by measurements; (c) the name,
+//   "separater-griff" or "buchenholzgriff") wins; (b) the better overall rank; (c) the name,
 //   alphabetically in the language.
 // - Filters: children (5 to 15) only sets rated kinderfreundlich "ja" (rod at least 20 cm overall); left-handers only
 //   linkshaender "ja" (striker with at least two sharp edges); the gas stove only the sets the operator assessed as hard
@@ -44,7 +44,7 @@ export type Alter = 'ab16' | 'kind';
 export type Hand = 'rechts' | 'links';
 export type Zweck = 'anfaenger' | 'fluchtrucksack' | 'handschuhe' | 'camping';
 
-/** The five values of the overall rank by measurements (the table "Plätze je Messwert" of the product page). */
+/** The five values of the overall rank (the table "Plätze je Messwert" of the product page). */
 export const GESAMTPLATZ_WERTE: readonly Wert[] = ['nutzbar', 'gesamt', 'schnur', 'durchmesser', 'griff'];
 
 /** The values of each purpose, written out from the approved outline. */

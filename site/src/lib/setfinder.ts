@@ -16,7 +16,7 @@
 //   (content.config.ts; the list of the sets is in src/data/set-regeln.json, written by tools/messdaten-import.py).
 // - Order per purpose: the mean of the places of the values named for it, all equally weighted, larger is better.
 //   Tie-break, in this order: (a) for gloves and bug-out bag only, a rod with a handle of its own (design
-//   `separater-griff` or `buchenholzgriff`) wins; (b) the better overall rank by measurements; (c) the name,
+//   `separater-griff` or `buchenholzgriff`) wins; (b) the better overall rank; (c) the name,
 //   alphabetically in the language of the page.
 // - "Bushmen Hardy XL, ab Werk" is not offered (only "optimiert"), but it counts for the places.
 // - The set without cord ("keine-schnur", the Silent Bushcraft XXXL with the stand-in striker) stays in and carries the
@@ -82,7 +82,7 @@ export const ZWECK_WERTE: Record<Zweck, readonly FinderWert[]> = {
   // The overall rod length, plus the values of the gloves.
   fluchtrucksack: ['gesamt', 'griff', 'grifflaenge', 'durchmesser'],
   handschuhe: ['griff', 'grifflaenge', 'durchmesser'],
-  // Overall rank by measurements: all five values of the product page.
+  // Overall rank: all five values of the product page.
   camping: ['nutzbar', 'gesamt', 'schnur', 'durchmesser', 'griff'],
 };
 
@@ -151,7 +151,7 @@ export interface Treffer {
   ohneStriker: boolean;
   /**
    * Purpose "camping gas stove": the box says "hard ferro rod (my assessment)" instead of places (the places are those
-   * of the overall rank by measurements, which only order the sets and say nothing about hardness). `vorteile` is empty then.
+   * of the overall rank, which only order the sets and say nothing about hardness). `vorteile` is empty then.
    */
   harterFeuerstahl: boolean;
 }

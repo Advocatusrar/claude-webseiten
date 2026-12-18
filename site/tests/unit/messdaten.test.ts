@@ -17,15 +17,15 @@
 // - Both comparison pages, rendered from the real product files (Astro container): under the h3 "Sets (13)" one
 //   sentence on the order of the cards followed word for word by the sentence on the calculation of the rank that the
 //   product page shows too (PLATZ_HINWEIS, tests/unit/platz-hinweis.ts), then one list (ul.set-karten) of 13 cards
-//   (li.set-karte, the id of the card the id of the set, nothing else in the list), sorted by the overall rank by
-//   measurements (worked out here from the product files, not with the helpers of the page: five values, larger is
+//   (li.set-karte, the id of the card the id of the set, nothing else in the list), sorted by the overall rank
+//   („Gesamtplatzierung“; worked out here from the product files, not with the helpers of the page: five values, larger is
 //   better, a missing value the last place, the mean of the places), the better rank first, sets of the same rank by
 //   their name in the language of the page (the real data have one such tie, place 5; with added sets the name decides
 //   against the id and per language). Each card: the name of the set as h4 (id "<set>-name"; a link to its product page
 //   where the page has one), a thumbnail before it only where src/lib/set-fotos.ts has a photo of the set (today the
 //   Beast 8, with its alt text per language, 80 px; a key of SET_FOTOS that is no measured set stops pruefeSetFotos()
 //   and both comparison pages, the real data pass), a definition list of three values with visible labels:
-//   "Gesamtplatz nach Messwerten" "X von 13, berechnet" / "Overall rank by measurements" "X of 13, calculated" (the
+//   "Gesamtplatzierung" "X von 13, berechnet" / "Overall rank" "X of 13, calculated" (names of the release of 18 December 2026; the
 //   comma right after the number, "berechnet" / "calculated" in a small span of its own; operator's decision 6 of
 //   18 December 2026), the usable rod length with its unit as one definition and, as a second definition of the same
 //   term (dd.set-anteil, decision 1), its usable share marked "berechnet" / "calculated" (shown "58 % berechnet", read
@@ -34,7 +34,10 @@
 //   (aria-hidden) whose widths follow one scale, the longest rod filling it, no second definition for a rod without both
 //   lengths, and the sharp edges of the striker, unmarked; the
 //   marks "Für Kinder geeignet" / "Suitable for children" and "Für Linkshänder geeignet" / "Suitable for left-handed
-//   use" only for a rating "ja" (no list at all without one); then the closed details "Alle Maße" with the blocks rod,
+//   use" only for a rating "ja" (no list at all without one), each a ribbon (band C2, operator's release of 18 December
+//   2026): an inline star first, hidden from assistive technology (aria-hidden, not focusable, no title, text or name of
+//   its own, no image file), then the words in a span, nothing else in the mark; so the bar is the only other drawing
+//   of a card (a card's drawings: its bar and one star per mark); then the closed details "Alle Maße" with the blocks rod,
 //   striker and cord (h5) that show all 12 rods and 11 strikers, and a fourth block "Eignung" / "Suitability" with the
 //   operator's two ratings of the set: "Kinderfreundlich" / "Child-friendly" and "Linkshänder" / "Left-handers" with
 //   the level, a "ja" only as the rule behind the mark ("Für Kinder geeignet, weil" ...), written out here for ja,
@@ -461,7 +464,7 @@ const FALL = {
     tabelle: 'sets',
     ueberschrift: 'Sets (13)',
     // The sentence on the order of the cards, before the sentence on the calculation (PLATZ_SATZ).
-    sortiert: 'Sortiert nach dem Gesamtplatz nach Messwerten.',
+    sortiert: 'Sortiert nach der Gesamtplatzierung.',
     // The meta description with measurements: an overview, no table (operator's decision 2 of 18 December 2026).
     beschreibung:
       'Feuerstahl-Vergleich: Produktübersicht mit eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, mit Links zu Testmethode und Rechnern.',
@@ -494,7 +497,7 @@ const FALL = {
     pfad: 'en/comparison/',
     tabelle: 'sets',
     ueberschrift: 'Sets (13)',
-    sortiert: 'Sorted by the overall rank by measurements.',
+    sortiert: 'Sorted by the overall rank.',
     beschreibung:
       'Ferro rod comparison: product overview with my own dimensions of 12 rods, 11 strikers and 13 sets, with links to the test method and the calculators.',
     vergleichstabelle: /comparison table|table with my own/i,
@@ -531,7 +534,7 @@ const SPRACHEN: Sprache[] = ['de', 'en'];
  */
 const KARTE = {
   de: {
-    labels: ['Gesamtplatz nach Messwerten', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
+    labels: ['Gesamtplatzierung', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
     platz: (platz: number, von: number) => `${platz} von ${von}, ${B.de}`,
     platzZahl: (platz: number, von: number) => `${platz} von ${von}`,
     anteil: (prozent: number | string) => `${prozent} % der Gesamtlänge, ${B.de}`,
@@ -540,7 +543,7 @@ const KARTE = {
     marken: { kinder: 'Für Kinder geeignet', links: 'Für Linkshänder geeignet' },
   },
   en: {
-    labels: ['Overall rank by measurements', 'Usable rod length', 'Sharp edges on the striker'],
+    labels: ['Overall rank', 'Usable rod length', 'Sharp edges on the striker'],
     platz: (platz: number, von: number) => `${platz} of ${von}, ${B.en}`,
     platzZahl: (platz: number, von: number) => `${platz} of ${von}`,
     anteil: (prozent: number | string) => `${prozent} % of the overall length, ${B.en}`,
@@ -1359,7 +1362,7 @@ describe('messdaten() and its number helpers', () => {
 describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) => {
   const fall = FALL[sprache];
 
-  it('has one list of 13 cards under the h3, sorted by the overall rank by measurements and then by name; nothing but cards in the list', async () => {
+  it('has one list of 13 cards under the h3, sorted by the overall rank and then by name; nothing but cards in the list', async () => {
     const html = await rendern(sprache);
     const teil = messteil(html);
     const h = [...teil.matchAll(/<h3\b([^>]*)>([\s\S]*?)<\/h3>/g)].map(([, a, t]) => [
@@ -1797,10 +1800,61 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       liste.flatMap((k) => k.werte.filter((w, j) => j !== ANTEIL && /<svg\b/.test(w.html)).map(() => k.id)),
       'bars in other values',
     ).toEqual([]);
+    // Only bars count as bars: the drawings of a card are its one bar and, in its marks, one star per mark (the stars
+    // of the ribbons, checked in the test of the marks), nothing else.
     expect(
-      liste.filter((k) => [...k.html.matchAll(/<svg\b/g)].length !== 1).map((k) => k.id),
-      'cards with another bar',
+      liste
+        .filter(
+          (k) =>
+            JSON.stringify(tags(k.html, 'svg').map((s) => s.class)) !==
+            JSON.stringify(['balken', ...(k.marken ?? []).map(() => 'set-marke-stern')]),
+        )
+        .map((k) => [k.id, tags(k.html, 'svg').map((s) => s.class)]),
+      'cards with another drawing than their bar and the stars of their marks',
     ).toEqual([]);
+    expect(
+      liste.filter((k) => (k.marken ?? []).length > 0).length,
+      'cards with marks, so with stars beside the bar (control)',
+    ).toBeGreaterThan(0);
+  });
+
+  it('gives each mark the form of a ribbon: a star hidden from assistive technology, then its words in a span, nothing else', async () => {
+    const liste = karten(messteil(await rendern(sprache)));
+    const mitMarken = liste.filter((k) => k.marken !== null);
+    expect(mitMarken.flatMap((k) => k.marken!).length, 'marks on the page (control)').toBeGreaterThan(1);
+    const name = (e: string) => /^<([a-z0-9]+)/i.exec(e)![1].toLowerCase();
+    for (const k of mitMarken) {
+      const marken = kinder(element(k.kopf, /<ul\b[^>]*class="set-marken"[^>]*>/)).elemente;
+      expect(
+        marken.map((li) => [name(li), attribute(li)]),
+        `${k.id}: the marks, list items without attributes`,
+      ).toEqual(marken.map(() => ['li', {}]));
+      for (const [i, li] of marken.entries()) {
+        const wo = `${k.id}, mark ${i + 1}`;
+        const { elemente, text: lose } = kinder(li);
+        expect([elemente.map(name), lose], `${wo}: the star, then the words, no loose text`).toEqual([
+          ['svg', 'span'],
+          '',
+        ]);
+        const [stern, worte] = elemente;
+        // Decoration: hidden from assistive technology and not focusable, no role, label or title of its own, drawn
+        // inline (one path in the colour of the text, no image file and no reference to another one).
+        expect(attribute(stern), `${wo}: the star`).toEqual({
+          class: 'set-marke-stern',
+          viewbox: '0 0 24 24',
+          'aria-hidden': 'true',
+          focusable: 'false',
+        });
+        expect(kinder(stern).elemente.map(name), `${wo}: inside the star`).toEqual(['path']);
+        expect(Object.keys(attribute(kinder(stern).elemente[0])).sort(), `${wo}: the path`).toEqual(['d', 'fill']);
+        expect(attribute(kinder(stern).elemente[0]).fill, `${wo}: its colour`).toBe('currentColor');
+        expect(text(stern), `${wo}: text in the star`).toBe('');
+        // The words: a span without attributes, its text the mark (what the list item gives assistive technology).
+        expect(attribute(worte), `${wo}: the span`).toEqual({});
+        expect(text(worte), `${wo}: the words`).toBe(k.marken![i]);
+        expect(text(li), `${wo}: the text of the mark, the words alone`).toBe(k.marken![i]);
+      }
+    }
   });
 
   it('a rod without usable or overall length: no share and no bar; the scale follows the longest rod', async () => {

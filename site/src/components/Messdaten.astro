@@ -1,6 +1,6 @@
 ---
 // The cards of my own measurements on the comparison page (docs/spec-daten.md): one bordered card per set, sorted by the
-// overall rank by measurements, with the values that matter at a glance (rank, usable rod length with its share and bar,
+// overall rank, with the values that matter at a glance (rank, usable rod length with its share and bar,
 // sharp edges of the striker, the marks for children and left-handers) and, folded away under "Alle Maße" / "All
 // dimensions", every value of the rod, the striker and the cord of that set. Every rod and every striker with
 // measurements belongs to at least one set (a set may share its rod with another one), so no rod or striker list is
@@ -61,7 +61,7 @@ const heimat = (art: 'stab' | 'striker', produktId: string) => {
 const ersterStab = new Map(sets.map((s) => [s.stab.id, heimat('stab', s.stab.id)]));
 const ersterStriker = new Map(sets.map((s) => [s.striker.id, heimat('striker', s.striker.id)]));
 
-// The cards in the order of the overall rank by measurements (best first, the same calculation as on the product page);
+// The cards in the order of the overall rank (best first, the same calculation as on the product page);
 // sets with the same rank by name.
 const ort = de ? 'de' : 'en-GB';
 const karten = sets
@@ -96,10 +96,10 @@ const T = de
       // The ids of the three tables this one replaced (links and bookmarks since the page had them).
       alteIds: ['staebe', 'striker'],
       titel: 'Sets',
-      sortiert: 'Sortiert nach dem Gesamtplatz nach Messwerten.',
+      sortiert: 'Sortiert nach der Gesamtplatzierung.',
       // The values on the card of a set (visible labels) and its two marks (only for a "ja").
       karte: {
-        platz: 'Gesamtplatz nach Messwerten',
+        platz: 'Gesamtplatzierung',
         platzWert: (platz: number, von: number) => `${platz} von ${von}`,
         platzBerechnet: 'berechnet',
         nutzbar: 'Nutzbare Stablänge',
@@ -184,9 +184,9 @@ const T = de
       id: 'sets',
       alteIds: ['rods', 'strikers'],
       titel: 'Sets',
-      sortiert: 'Sorted by the overall rank by measurements.',
+      sortiert: 'Sorted by the overall rank.',
       karte: {
-        platz: 'Overall rank by measurements',
+        platz: 'Overall rank',
         platzWert: (platz: number, von: number) => `${platz} of ${von}`,
         platzBerechnet: 'calculated',
         nutzbar: 'Usable rod length',
@@ -494,7 +494,15 @@ const eignungReihen = (setId: string): Reihe[] => {
                 {marken.length > 0 && (
                   <ul class="set-marken">
                     {marken.map((marke) => (
-                      <li>{marke}</li>
+                      <li>
+                        <svg class="set-marke-stern" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path
+                            fill="currentColor"
+                            d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"
+                          />
+                        </svg>
+                        <span>{marke}</span>
+                      </li>
                     ))}
                   </ul>
                 )}

@@ -1,24 +1,32 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
 Status: freigegeben
-Version: 1.4
+Version: 1.5
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
 Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
-Set, nach dem Gesamtplatz nach Messwerten sortiert). Auf der Karte stehen sichtbar der Gesamtplatz nach Messwerten, die nutzbare
+Set, nach der Gesamtplatzierung sortiert). Auf der Karte stehen sichtbar die Gesamtplatzierung, die nutzbare
 Stablänge mit Anteil und Balken, die scharfen Kanten des Strikers und, nur bei „ja“, die Marken „Für Kinder geeignet“ und „Für
-Linkshänder geeignet“ (nebeneinander); ein Vorschaubild links neben dem Namen, wo ein Foto vorliegt (`src/lib/set-fotos.ts`). Alles andere
+Linkshänder geeignet“ (seit 1.5 als Band, nebeneinander oder untereinander); ein Vorschaubild links neben dem Namen, wo ein Foto vorliegt (`src/lib/set-fotos.ts`). Alles andere
 steht je Karte unter „Alle Maße“ (Stab gesamt, Durchmesser, Griff Striker und freie Schnur gehören dazu). Im Block „Eignung“ steht
 bei „ja“ nur noch die Regel dahinter. Kein Wert fällt weg.
-Änderung 1.3, Entscheidung des Betreibers am 18.12.2026: Der Gesamtplatz auf der Karte heißt „2 von 13, berechnet“; Anteil („58 % berechnet“)
+Änderung 1.3, Entscheidung des Betreibers am 18.12.2026: Der Gesamtplatz (seit 1.5 „Gesamtplatzierung“) auf der Karte heißt „2 von 13, berechnet“; Anteil („58 % berechnet“)
 und Balken stehen auf einer Zeile nebeneinander. Die Liste heißt „Übersicht“, nicht „Tabelle“ (Meta-Beschreibung, Set-Finder-Link
-„Vergleichsübersicht“). Der Rechensatz zum Gesamtplatz nennt die fünf Werte (nutzbare Stablänge, Stab gesamt, freie Schnur,
+„Vergleichsübersicht“). Der Rechensatz zum Gesamtplatz (seit 1.5 zur Gesamtplatzierung) nennt die fünf Werte (nutzbare Stablänge, Stab gesamt, freie Schnur,
 Durchmesser, Griff des Strikers). Die Regel im Block „Eignung“ bleibt.
-Änderung 1.4, Entscheidung des Betreibers am 18.12.2026: Der Rechensatz zum Gesamtplatz lautet: „Der Gesamtplatz ergibt sich aus dem Durchschnitt der
+Änderung 1.4, Entscheidung des Betreibers am 18.12.2026: Der Rechensatz lautete in der alten Fassung (bis 1.4): „Der Gesamtplatz ergibt sich aus dem Durchschnitt der
 Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs, freie Schnur, Durchmesser des Stabs und Griff des Strikers. Bei jedem
-Wert bekommt der größte Wert Platz 1, alle fünf zählen gleich. Fehlt ein Wert, zählt er als letzter Platz.“ (ein Text für Vergleichsseite und
+Wert bekommt der größte Wert Platz 1, alle fünf zählen gleich. Fehlt ein Wert, zählt er als letzter Platz.“ In der neuen Fassung (seit 1.5) beginnt er mit „Die Gesamtplatzierung ergibt sich aus dem Durchschnitt der Plätze“ (Wortlaut siehe Änderung 1.5). Der Text galt für Vergleichsseite und
 Produktseite, `PLATZ_HINWEIS` in `src/lib/messdaten.ts`; die Klammer zum Durchmesser und „Berechnet aus meinen Messwerten.“ fallen weg). Die
 Werte der Karte stehen auch unter „Alle Maße“. Hinter dem Anteil („58 %“) liest ein Screenreader unsichtbar „der Gesamtlänge“ mit
-(„58 % der Gesamtlänge, berechnet“); sichtbar ändert sich nichts. Die Marken stehen auf einem Handy mit 360 Pixeln Breite nebeneinander.
+(„58 % der Gesamtlänge, berechnet“); sichtbar ändert sich nichts. Die Marken stehen auf einem Handy mit 360 Pixeln Breite nebeneinander (aufgehoben in 1.5).
+Änderung 1.5, Entscheidung des Betreibers am 18.12.2026: Der Name „Gesamtplatz nach Messwerten“ entfällt, überall heißt der berechnete Platz
+„Gesamtplatzierung“ (englisch „overall rank“): Beschriftung auf der Karte („Gesamtplatzierung“, Wert weiter „2 von 13, berechnet“),
+Sortiersatz („Sortiert nach der Gesamtplatzierung.“), Rechensatz („Die Gesamtplatzierung ergibt sich aus dem Durchschnitt der Plätze bei fünf
+Werten: …“, sonst unverändert), Satz im Set-Finder („Die Reihenfolge folgt der Gesamtplatzierung.“) und letzte Zeile der Tabelle der
+Produktseite („Gesamtplatzierung (berechnet)“, englisch „Overall rank (calculated)“). Die Marken „Für Kinder geeignet“ und „Für Linkshänder
+geeignet“ erscheinen als dunkelgrünes Band mit eingekerbtem Ende, goldenem Stern (reine Zierde, für Screenreader unsichtbar) und weißer fetter
+Schrift in 1 rem (Variante C2); sie stehen auf dem Handy wie am Desktop nebeneinander, wo es Platz gibt, sonst untereinander (die Festlegung
+„nebeneinander“ aus 1.2 und 1.4 entfällt).
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
 eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“

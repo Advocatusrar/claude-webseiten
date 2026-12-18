@@ -30,10 +30,14 @@
 //   than the overall length; its widths on the scale are checked from the source in the unit test); the marks "Für
 //   Kinder geeignet" / "Für Linkshänder geeignet" exactly where the product files say "ja", shown, in their card, side
 //   by side where they fit and one under the other only where they do not, never over each other or past their list
-//   (set-marken.ts; decision 1); on a phone 360 px wide with Inter and with Liberation Sans forced as the page font,
-//   each where it is installed, the two marks of every card side by side, German and English (annotations name the
-//   result per font and page, and at 390 px for the page font of the run; DejaVu Sans, the wider page font of the CI,
-//   puts them one under the other at 360 px, the English ones at 390 px too); the thumbnail exactly on the sets of
+//   (set-marken.ts; decision 1; one under the other allowed on a phone and on the desktop since the release of the
+//   ribbons, band C2, 18 December 2026, which dropped the former rule "side by side at 360 px"; an annotation names
+//   per page whether they stand side by side at 390 px in the page font of the run); each mark a ribbon: its star and
+//   its words inside the ribbon, clear of its padding and so of the notch at its end, the star before the words, the
+//   words bold at the root font size (set-marken.ts), white on --forest with a contrast of at least 4.5:1 in the light
+//   scheme (at 390 px) and in the dark one (the same page switched to the dark scheme at 1280 px, not again in
+//   desktop-dunkel; the contrasts found are annotations), and in forced colours (the same page, 1280 px) each mark with
+//   a solid border on all four sides and no clip-path, so its outline stays; the thumbnail exactly on the sets of
 //   src/lib/set-fotos.ts, loaded, 5 rem wide in its proportions, left of the name, its <picture> the grid item of the
 //   area "bild" of the head, at its top left, the image filling it (at 390 px that area is the row of the name, at
 //   1280 px it spans every row of the head, beside name and marks); "Alle Maße" below the head across the whole card. At 390 px the
@@ -44,7 +48,8 @@
 //   screen reader gets per card the thumbnail by its alt text and no bar, the name as a heading of level 4 (a link only
 //   with the name), the three values as term and definitions (the usable rod length two: the number and its share),
 //   read as shown, the share with its hidden words ("1 von 13, berechnet", "11,7 cm", "50 % der Gesamtlänge, berechnet",
-//   "2"), the marks as a list, "Alle Maße" as a group
+//   "2"), the marks as a list, each list item its words and nothing else (the star of the ribbon not in the tree),
+//   "Alle Maße" as a group
 //   named with the set. Every "Alle Maße" is closed as delivered, nothing of its blocks shown; Enter on the first summary
 //   opens it alone and shows its four blocks, named by their titles (headings of level 5); "Begriffe erklärt" (a heading
 //   of level 4) is closed too, the space key shows all its terms. At twice the size with every block open
@@ -75,10 +80,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { htmlSeiten, pfad, test } from './crawl';
-import { schriftenDesTexts } from './hero-funken';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
-import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
-import { markenLage, pruefeMarken } from './set-marken';
+import { BREITE_SCHRIFT } from './schriftgroesse';
+import { markenLage, pruefeMarken, pruefeMarkenKontrast } from './set-marken';
 import { allesAufklappen, breiteSchrift } from './tabellen';
 import { seitenlage } from './ueberlauf';
 import { zuendtestStand } from './zuendtest-stand';
@@ -217,14 +221,6 @@ const BEGRIFFE = 15;
 const MARKEN = 'ul.set-karten .mess-marke';
 /** Widths at which the marks of the small screens are checked in BREITE_SCHRIFT (the default font size). */
 const MARKEN_BREITEN = [360, 320];
-/**
- * Fonts near the system fonts of phones in width, in which the marks for children and left-handers of every card, German
- * and English, have to stand side by side on a phone 360 px wide (SCHMALES_HANDY); each where it is installed
- * (Liberation Sans comes with the system packages of Playwright in the CI, whose page font is the wider DejaVu Sans).
- */
-const HANDY_SCHRIFTEN = ['Inter', 'Liberation Sans'];
-/** The narrow phone on which the marks stand side by side in HANDY_SCHRIFTEN (site/CLAUDE.md, „Vergleichstest: Set-Karten“). */
-const SCHMALES_HANDY = { width: 360, height: 844 };
 /** The sets whose free cord length carries the mark "Annahme", from the product files (striker_verlaengerung_annahme). */
 const ANNAHME_IDS = SET_IDS.filter((id) => {
   const m = DATEN[id].messungen as Record<string, unknown>;
@@ -246,7 +242,7 @@ const SEITEN = [
     sprung: 'Zu den gemessenen Sets' as string | RegExp,
     status: 'Stand der Tests',
     ort: 'de',
-    werte: ['Gesamtplatz nach Messwerten', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
+    werte: ['Gesamtplatzierung', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
     platz: /^(\d+) von (\d+), berechnet$/,
     nutzbar: /^\d+(?:,\d+)? cm$/,
     // The share as a screen reader reads it and as it is shown: the words after the percentage are visually hidden
@@ -267,7 +263,7 @@ const SEITEN = [
     sprung: /^\D*\bmeasured sets\b\D*$/ as string | RegExp,
     status: 'Status of the tests',
     ort: 'en-GB',
-    werte: ['Overall rank by measurements', 'Usable rod length', 'Sharp edges on the striker'],
+    werte: ['Overall rank', 'Usable rod length', 'Sharp edges on the striker'],
     platz: /^(\d+) of (\d+), calculated$/,
     nutzbar: /^\d+(?:\.\d+)? cm$/,
     anteil: /^(\d+) % of the overall length, calculated$/,
@@ -1038,15 +1034,21 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
         'names of the sets',
       ).toEqual(schmal.karten.map((x) => nameIn(x.id, seite.sprache)));
       pruefeKarten(schmal, seite, `at ${HANDY.width} px`);
-      // The marks side by side where they fit, one under the other only where they do not (set-marken.ts); whether
-      // they stand side by side in the font of this run goes into the annotations (in the fonts of phones: below).
-      const markenSchmal = pruefeMarken(await page.evaluate(markenLage), `at ${HANDY.width} px in the page font`);
+      // The marks side by side where they fit, one under the other only where they do not, each a ribbon with its star
+      // and words inside it (set-marken.ts); whether they stand side by side in the font of this run goes into the
+      // annotations. The words against the ribbon in the light scheme (the dark one at 1280 px below).
+      const markenSchmalLage = await page.evaluate(markenLage);
+      const markenSchmal = pruefeMarken(markenSchmalLage, `at ${HANDY.width} px in the page font`);
       test.info().annotations.push({
         type: `marks side by side at ${HANDY.width} px in the page font`,
         description: `/${seite.pfad}: ${markenSchmal
           .filter((m) => markenSoll(m.id, seite).length > 1)
           .map((m) => `${m.id} ${m.nebeneinander ? 'yes' : 'no'}`)
           .join(', ')}`,
+      });
+      test.info().annotations.push({
+        type: 'contrast of the marks, light scheme',
+        description: `/${seite.pfad}: ${pruefeMarkenKontrast(markenSchmalLage, 'in the light scheme').join('; ')}`,
       });
       // The narrow head: the thumbnail and the name side by side, the values below them, the marks below the values.
       expect(
@@ -1247,43 +1249,36 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
       ).toEqual({ bloecke: seite.bloecke.length, nebeneinander: true, darunter: true, links: true, rechts: true });
       pruefeAnnahmen(await page.evaluate(annahmeLage), seite, true, `at ${BREIT.width} px`);
 
-      // The marks for children and left-handers side by side on a phone 360 px wide (operator's decision 1 of
-      // 18 December 2026, since its revision of the same day at 360 px and in both languages; 390 px is wider and needs
-      // no check of its own) in the fonts of phones, each forced as the page font where it is installed (checked on the
-      // font drawn in the marks): on the German and the English page every card with both marks has them side by side,
-      // and they follow set-marken.ts. At least one font has to be measured, so the check cannot pass by finding none.
-      // The page font of the CI is DejaVu Sans, wider than the fonts of phones (at 360 px it puts the marks one under
-      // the other, the English ones at 390 px too); it is checked below at the widths of MARKEN_BREITEN.
-      await test.step(`the marks side by side at ${SCHMALES_HANDY.width} px in ${HANDY_SCHRIFTEN.join(' and ')}`, async () => {
-        await page.setViewportSize(SCHMALES_HANDY);
-        const gemessen: string[] = [];
-        const fehlt: string[] = [];
-        for (const schrift of HANDY_SCHRIFTEN) {
-          const stil = await seitenschrift(page, schrift);
-          const benutzt = await schriftenDesTexts(page, ['ul.set-karten .set-marken > li']);
-          if (benutzt.length === 0 || !benutzt.every((f) => f.startsWith(`${schrift} `))) {
-            fehlt.push(`${schrift} (drawn with ${benutzt.join(', ')})`);
-          } else {
-            const wann = `at ${SCHMALES_HANDY.width} px in ${schrift}`;
-            const marken = pruefeMarken(await page.evaluate(markenLage), wann);
-            const beide = marken.filter((m) => markenSoll(m.id, seite).length > 1);
-            expect(beide.length, `cards with both marks (control) ${wann}`).toBeGreaterThan(0);
-            expect
-              .soft(
-                beide.filter((m) => !m.nebeneinander).map((m) => m.id),
-                `cards whose two marks are not side by side ${wann}`,
-              )
-              .toEqual([]);
-            gemessen.push(`${schrift}: ${beide.map((m) => `${m.id} ${m.nebeneinander ? 'yes' : 'no'}`).join(', ')}`);
-          }
-          await stil.evaluate((el) => (el as HTMLStyleElement).remove());
-        }
-        test.info().annotations.push({
-          type: `marks side by side at ${SCHMALES_HANDY.width} px per font`,
-          description: `/${seite.pfad}: ${[...gemessen, ...fehlt.map((f) => `not installed: ${f}`)].join('; ')}`,
-        });
-        expect(gemessen.length, `fonts measured; not installed: ${fehlt.join('; ')}`).toBeGreaterThan(0);
+      // The words of the marks against their ribbon in the dark scheme: the same page switched to it (and back).
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await expect.poll(() => page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)).toBe(true);
+      test.info().annotations.push({
+        type: 'contrast of the marks, dark scheme',
+        description: `/${seite.pfad}: ${pruefeMarkenKontrast(await page.evaluate(markenLage), 'in the dark scheme').join('; ')}`,
       });
+      // In forced colours the ribbon loses its background and its clip-path; a border keeps its outline (global.css):
+      // every mark with a solid border on all four sides and no clip-path that would cut the border off.
+      await page.emulateMedia({ colorScheme: 'light', forcedColors: 'active' });
+      await expect.poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+      const erzwungen = await page.locator('ul.set-karten .set-marken > li').evaluateAll((marken) =>
+        marken.map((m) => {
+          const st = getComputedStyle(m);
+          return {
+            text: (m.textContent ?? '').trim(),
+            rand: (['top', 'right', 'bottom', 'left'] as const).map(
+              (seite) =>
+                `${st.getPropertyValue(`border-${seite}-width`)} ${st.getPropertyValue(`border-${seite}-style`)}`,
+            ),
+            clip: st.clipPath,
+          };
+        }),
+      );
+      expect(erzwungen.length, 'marks (control)').toBeGreaterThan(0);
+      expect(
+        erzwungen.filter((m) => m.clip !== 'none' || m.rand.some((x) => !/^(?:[1-9]\d*(?:\.\d+)?px) solid$/.test(x))),
+        'marks without their outline in forced colours',
+      ).toEqual([]);
+      await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
 
       // The marks of the small screens in a wider font: in the font of the CI the marks of the former table broke
       // across two lines at 360 px, where the page font of a local run has room. BREITE_SCHRIFT forced as the page
