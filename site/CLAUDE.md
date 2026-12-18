@@ -309,10 +309,23 @@ Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer
 eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
 
+Aufsicht im Altersrechner (Entscheidung des Betreibers vom 18.12.2026): Das Ergebnis des Rechners hat keine Zeile zur
+Aufsicht mehr (auch nicht in der Ansage für Bildschirmleser). Der Aufsichtstext je Altersgruppe steht nur noch in der
+eingeklappten Tabelle „Alle Altersgruppen“; `altersAnzeige()` liefert das Feld weiter. Der feste Aufsichtssatz („Ein Kind
+schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.“) steht
+voll in den Sicherheitspunkten von „Nach dem Feuerkurs“, auf der Startseite („Sicherheit zuerst“) und im Kinderartikel
+(„Kurz gesagt“). Die Checkliste (auf „Nach dem Feuerkurs“ und im Kinderartikel) hat nur die Kurzform „Ein Erwachsener sitzt
+direkt daneben und ist nicht abgelenkt.“; die Aufsicht steht auf „Nach dem Feuerkurs“ damit bewusst zweimal sichtbar
+(Sicherheitspunkte und Checkliste; die Checkliste bleibt eine vollständige Liste zum Abhaken). Der Satz „Die Werte sagen
+nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.“ steht in der Einleitung des
+Rechners, aber nur auf „Nach dem Feuerkurs“ (Eigenschaft `kinderSeite` von `RechnerAlter` / `RechnerAlterEn`), nicht auf
+`/rechner/`. Der Hinweis „Platzhalter. Wird ersetzt …“ steht, wenn alle Gruppen denselben haben, einmal im Kleintext unter
+der Tabelle statt in jeder Zeile der Spalte „Herkunft“. „Annahme“ steht für den Durchmesser sichtbar nur im Ergebnissatz.
+
 Optional je Altersgruppe: `aufsicht_status: "verweis"`. Ist der Aufsichtstext ein Verweis (kein
-Richtwert), heißt die Zeile nur „Aufsicht“ („Supervision“) statt „Aufsicht (ungeprüfte Annahme)“,
-auch wenn die Gruppe `status: "annahme"` hat. Stablänge und Durchmesser behalten ihren Status,
-Badge und vorläufigen Satz. Ohne das Feld gilt: Annahme-Gruppe, Annahme-Beschriftung.
+Richtwert), ist er keine Annahme; `altersAnzeige()` liefert dann den Titel „Aufsicht“ („Supervision“) statt
+„Aufsicht (ungeprüfte Annahme)“. Die Seite zeigt diesen Titel nicht mehr, die Tabelle hat nur die Spalte „Aufsicht“.
+Stablänge und Durchmesser behalten ihren Status, Badge und vorläufigen Satz.
 
 Optional je Altersgruppe: `laenge_status: "regel"` und `laenge_hinweis`. Die Stablänge der Gruppe ist dann
 eine Regel des Betreibers (Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren), keine
@@ -327,8 +340,9 @@ des Betreibers vom 16.12.2026). In den anderen Varianten des Hinweises erscheine
 Die Obergrenze einer Spanne
 (`laenge_mm.max`) darf fehlen: „ab 200 mm“ (`spanneText`). Derzeit hat jede Altersgruppe
 `laenge_status: regel` (5 bis 15 Jahre: Stab mit mindestens 20 cm Gesamtlänge; ab 16 Jahren: mindestens
-7,5 cm); nur Durchmesser und Aufsicht sind noch Annahmen. Die Seiten, die auf die Regel verweisen („Nach dem
-Feuerkurs“, die Kinderartikel, der Hinweis über dem Rechner), nennen beide Längen; hat nur ein Teil der Gruppen die
+7,5 cm); nur Durchmesser und Aufsicht sind noch Annahmen. Auf „Nach dem Feuerkurs“ stehen die Längen
+nur im Kasten des eingebetteten Rechners (die Seite verweist sonst nur auf den Rechner). Die Seiten, die sonst auf die Regel
+verweisen (die Kinderartikel, der Hinweis über dem Rechner), nennen beide Längen; hat nur ein Teil der Gruppen die
 Regel, nennen sie das Höchstalter aus den Daten und sagen, dass die Länge danach eine Annahme ist. Die Mess-Einstufung der Sets
 für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py`
 (`eignung_set()`).

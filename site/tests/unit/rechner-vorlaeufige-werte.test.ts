@@ -11,9 +11,10 @@
 // of the oldest rule group), every group an assumption and the rod length of every group the rule (the real data since
 // 13 December 2026: "Die Stablänge folgt meiner Regel: … ab 5 Jahren …, ab 16 Jahren genügen mindestens 7,5 cm. Alle
 // anderen Werte …"), and only some groups assumptions ("Einige Altersgruppen …", with or without the rule).
-// The small print under the result says that the length follows the rule when a group has it ("Die Länge folgt meiner
-// Regel, …" / "The length follows my rule; …"), otherwise that the ranges are provisional. The groups keep their other
-// fields, including a "verweis" group if the data file has one.
+// The small print under the result is the same in every variant since 18 December 2026 (operator's decision: "Annahme"
+// for the diameter stands once, in the sentence of the result; box and small print do not name the diameter): only the
+// advice to try the rod in the hand, no "Die Länge folgt meiner Regel, …" and no "vorläufige Richtwerte". The groups keep
+// their other fields, including a "verweis" group if the data file has one.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import RechnerAlter from '../../src/components/RechnerAlter.astro';
@@ -73,16 +74,10 @@ const FAELLE: Record<
   },
 };
 
-/** The small print under the result, with and without groups whose length is the rule. */
+/** The small print under the result, in every variant. */
 const KLEIN = {
-  de: {
-    regel: 'Die Länge folgt meiner Regel, die Spannen für den Durchmesser sind vorläufige Richtwerte.',
-    ohne: 'Die Spannen sind vorläufige Richtwerte.',
-  },
-  en: {
-    regel: 'The length follows my rule; the ranges for the diameter are provisional guide values.',
-    ohne: 'The ranges are provisional guide values.',
-  },
+  de: 'Probier den Stab am besten vorher in der Hand aus, bei Kindern gemeinsam mit ihnen.',
+  en: 'Ideally, try holding the rod first, together with children when it is for them.',
 } as const;
 
 /** The start of the box and of the caption in each language. */
@@ -133,7 +128,7 @@ async function rendern(sprache: 'de' | 'en') {
 
 describe('age calculator while age groups are assumptions, German and English', () => {
   for (const [fall, { status, regel, wort, auch }] of Object.entries(FAELLE)) {
-    it(`${fall}: the box "Vorläufige Werte" never mentions supervision; the caption is "Neue Richtwerte …"`, async () => {
+    it(`${fall}: the box "Vorläufige Werte" never mentions supervision; the caption is "Neue Richtwerte …"; the small print is the same`, async () => {
       GRUPPEN.forEach((g, i) => {
         g.status = status(i);
         g.laenge_status = regel === 'alle' || (regel && REGEL_GRUPPEN.includes(i)) ? 'regel' : undefined;
@@ -153,7 +148,7 @@ describe('age calculator while age groups are assumptions, German and English', 
         if (auch) expect(boxen[0], `${sprache}: box`).toContain(auch[sprache]);
         expect(boxen[0], `${sprache}: box`).not.toMatch(AUFSICHT);
         expect(caption, `${sprache}: caption`).toMatch(CAPTION[sprache]);
-        expect(klein, `${sprache}: small print`).toMatch(new RegExp(`^${KLEIN[sprache][regel ? 'regel' : 'ohne']} `));
+        expect(klein, `${sprache}: small print`).toBe(KLEIN[sprache]);
       }
     });
   }

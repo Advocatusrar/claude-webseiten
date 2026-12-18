@@ -3,6 +3,9 @@
 // supervision is needed ("Keine." / "None." until 5 December 2026); from 16 on the note names the article for parents
 // (minors: their parents decide). The tests check that structure, not the wording, which the operator may still change:
 // the article is named by its title up to the colon, read from its front matter, whatever quotation marks surround it.
+// Since 18 December 2026 (operator's decision) the note stands only in the table "Alle Altersgruppen" / "All age groups",
+// not in the result of the calculator (nor in its announcement). The operator's fixed supervision sentence (AUFSICHTSSATZ)
+// is for tests/unit/nach-dem-feuerkurs.test.ts and hero-wortlaut.spec.ts.
 // No browser APIs: vitest imports this file as well. It reads src/data/rechner.json once at import.
 import { readFileSync } from 'node:fs';
 import type { Altersgruppe, RechnerDaten } from '../../src/lib/rechner';
@@ -28,6 +31,16 @@ export const AB_ALTER_ELTERNARTIKEL = 16;
  * (src/lib/rechner.ts, RechnerAlter.astro) and "not specified" (src/lib/rechner-en.ts).
  */
 export const KEINE_AUFSICHT = /^\s*(keine|none|not specified)\b/i;
+
+/**
+ * The operator's fixed supervision sentence (decision of 18 December 2026), written out: in full in the safety points of
+ * "Nach dem Feuerkurs", in "Sicherheit zuerst" on the start page and in "Kurz gesagt" of the article for parents (the
+ * checklists have a short form of it).
+ */
+export const AUFSICHTSSATZ: Record<Sprache, string> = {
+  de: 'Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.',
+  en: 'A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.',
+};
 
 /** Slug of the German article for parents. */
 const ELTERNARTIKEL = 'feuerstahl-mit-kindern';

@@ -1,7 +1,9 @@
 // The English calculators (/en/calculators/) share the numerical model with the German ones (/rechner/) and remain
 // usable without JavaScript. The age tables of
-// both languages never say "Keine" / "None" for supervision and name the article for parents from 16 on. The label of
-// the supervision line and the announcement follow the group of the age in src/data/rechner.json.
+// both languages never say "Keine" / "None" for supervision and name the article for parents from 16 on. The result of
+// the age calculator has no supervision line since 18 December 2026 (operator's decision): the supervision note of the
+// chosen age stands only in its marked row of the table; the sentence follows the group of the age in
+// src/data/rechner.json. That the announcement for screen readers repeats only the sentence: rechner-herkunft.spec.ts.
 import { expect, test, type Locator } from '@playwright/test';
 import { AB_ALTER_ELTERNARTIKEL, ALLE_ALTER, ALTERSGRUPPEN, elternartikelName, KEINE_AUFSICHT } from './aufsicht';
 import type { Sprache } from './hilfen';
@@ -59,16 +61,15 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     await context.close();
   });
 
-  test('keyboard input updates the age result, supervision and accessible status', async ({ page }) => {
+  test('keyboard input updates the age result and the marked row of the table, which keeps the supervision note; no supervision line in the result', async ({
+    page,
+  }) => {
     const [juengstes, hoechstes] = [ALLE_ALTER[0], ALLE_ALTER.at(-1)!];
-    // What the oldest age shows follows its group: an assumption keeps "(unverified assumption)" in the sentence, and
-    // in the label unless the note is a pointer (aufsicht_status "verweis"). A rod length by the operator's rule
-    // (laenge_status "regel", every group since 13 December 2026) is a guide value marked "(my rule)", and the sentence
-    // goes on with the diameter, an assumption or not by the group's status.
+    // What the oldest age shows follows its group: an assumption keeps "(unverified assumption)" in the sentence. A rod
+    // length by the operator's rule (laenge_status "regel", every group since 13 December 2026) is a guide value marked
+    // "(my rule)", and the sentence goes on with the diameter, an assumption or not by the group's status.
     const gruppe = ALTERSGRUPPEN.find((g) => hoechstes >= g.von && hoechstes <= g.bis)!;
     const annahme = gruppe.status === 'annahme';
-    const titel =
-      annahme && gruppe.aufsicht_status !== 'verweis' ? 'Supervision (unverified assumption)' : 'Supervision';
     const { min, max } = gruppe.laenge_mm;
     const laenge = max === undefined ? `at least ${min} mm` : min === max ? `${min} mm` : `${min} to ${max} mm`;
     const satz =
@@ -89,17 +90,20 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     await page.keyboard.press('Home');
     await expect(slider).toHaveAttribute('aria-valuetext', `${juengstes} years`);
     await expect(age.locator('[data-feld="satz"]')).toContainText('Provisional guide value');
-    await expect(age.locator('[data-feld="aufsicht"]')).toContainText('adult');
+    const aufsicht = age.locator(`tr.aktiv td[data-label="${AUFSICHT_SPALTE.en}"]`);
+    await expect(aufsicht).toContainText('adult');
     await page.keyboard.press('End');
     await expect(slider).toHaveAttribute('aria-valuetext', `${hoechstes} years`);
+    await expect(age.locator('[data-feld="satz"]')).toHaveText(new RegExp(`^${woertlich(satz)}`));
     await expect(age.locator('tr.aktiv')).toHaveCount(1);
-    await expect(age.locator('[data-feld="aufsicht"]')).toContainText(elternartikelName('en'));
-    await expect(age.locator('[data-feld="aufsicht"]')).not.toHaveText(KEINE_AUFSICHT);
-    // The script updates the label, the announcement repeats sentence and label.
-    await expect(age.locator('[data-feld="aufsicht-titel"]')).toHaveText(titel);
-    await expect(age.locator('[data-ansage]')).toHaveText(
-      new RegExp(`^${woertlich(satz)}: .* ${woertlich(titel)}: \\S`),
-    );
+    await expect(age.locator('tr.aktiv')).toHaveAttribute('data-gruppe', String(ALTERSGRUPPEN.indexOf(gruppe)));
+    await expect(aufsicht).toContainText(elternartikelName('en'));
+    await expect(aufsicht).not.toHaveText(KEINE_AUFSICHT);
+    // No supervision line in the result, neither as delivered nor after the script has run.
+    await expect(
+      age.locator('[data-zeile="aufsicht"], [data-feld="aufsicht"], [data-feld="aufsicht-titel"]'),
+    ).toHaveCount(0);
+    await expect(age.locator('.ergebnis')).not.toContainText(/supervis/i);
   });
 
   test.describe('without JavaScript', () => {

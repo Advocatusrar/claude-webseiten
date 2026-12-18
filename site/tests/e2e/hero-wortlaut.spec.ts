@@ -10,8 +10,10 @@
 // the heading, in the page font, and with WCAG AA contrast in both colour schemes. The title of each start page is the
 // site name and the wording of its heading (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay
 // as they were. Below the hero both start pages have their sections in this order: the proof strip, the safety note, the
-// photo, calculators, latest articles and the target groups; on the German page the safety note, the
-// target groups and the footer say what they say.
+// photo, calculators, latest articles and the target groups. On both pages the safety note says what it says: since
+// 18 December 2026 the operator's fixed supervision sentence (aufsicht.ts) instead of "Kinder üben nur mit einem
+// Erwachsenen.", then the question about practising with a child and the link to the page after the fire-lighting course;
+// on the German page the target groups and the footer say what they say.
 // The heading has four lines at every width, one part per line ("Feuerstahl / vergleichen, / auswählen, / verbessern",
 // "Ferro rods: / compare, / choose, / improve"), in the page font and in each installed fallback font, with no word cut
 // off or broken. On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks
@@ -25,6 +27,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../../src/lib/labels';
 import { SITE, SITE_EN } from '../../src/site';
+import { AUFSICHTSSATZ } from './aufsicht';
 import { DESKTOP, DESKTOP_LAYOUT, DESKTOP_SCHRIFT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
 import { AB48, ab48, aufHeroText, aufUeberschrift, WORTLAUT_SCHRIFTEN } from './hero-funken';
 import { artikelPfad, veroeffentlichte, zielgruppenVon } from './artikelquellen';
@@ -431,11 +434,18 @@ for (const f of FASSUNGEN) {
  * safety note, the overview photo (a picture, no section), calculators, latest articles and the target groups as chips
  * last (the section "Themen" / "Topics" with its cards is gone with the redesign of 11 December 2026). Per language the
  * element (aside, section or picture) and its heading, in the order of the children of the container right after the
- * hero, and the calculators section as it was (its text and its button).
+ * hero, the calculators section as it was (its text and its button), and the first two paragraphs of the safety note:
+ * the rules before striking sparks ending with the fixed supervision sentence, then the question about practising with
+ * a child with the link to the page after the fire-lighting course (decision of 18 December 2026; a third paragraph,
+ * the safety article, follows when it is published).
  */
 const UNTER_DEM_HERO: Record<
   Sprache,
-  { abschnitte: [string, string][]; rechner: { text: string; knopf: string; ziel: string } }
+  {
+    abschnitte: [string, string][];
+    rechner: { text: string; knopf: string; ziel: string };
+    sicherheit: { text: string; links: [string, string][] }[];
+  }
 > = {
   de: {
     abschnitte: [
@@ -451,6 +461,16 @@ const UNTER_DEM_HERO: Record<
       knopf: 'Zu den Rechnern',
       ziel: 'rechner/',
     },
+    sicherheit: [
+      {
+        text: `Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr und halte Wasser zum Löschen bereit. ${AUFSICHTSSATZ.de}`,
+        links: [],
+      },
+      {
+        text: 'Mit deinem Kind weiter üben? Nach dem Feuerkurs',
+        links: [['Nach dem Feuerkurs', 'nach-dem-feuerkurs/']],
+      },
+    ],
   },
   en: {
     abschnitte: [
@@ -466,6 +486,16 @@ const UNTER_DEM_HERO: Record<
       knopf: 'See the calculators',
       ziel: 'en/calculators/',
     },
+    sicherheit: [
+      {
+        text: `Before you strike sparks: check whether fires are allowed at that spot, keep an eye on the current wildfire risk and have water ready to put the fire out. ${AUFSICHTSSATZ.en}`,
+        links: [],
+      },
+      {
+        text: 'Want to keep practising with your child? After the fire-lighting course',
+        links: [['After the fire-lighting course', 'en/after-the-fire-lighting-course/']],
+      },
+    ],
   },
 };
 
@@ -481,10 +511,8 @@ const CHIPS_DE = ZIELGRUPPEN_IDS.map((z) =>
   MIT_DEUTSCHEM_ARTIKEL.has(z) ? ZIELGRUPPEN[z].name : `${ZIELGRUPPEN[z].name} (noch keine Artikel)`,
 );
 
-/** What the German start page also says below the hero: the safety note and the footer. */
+/** What the German start page also says below the hero: the footer. */
 const UNTER_DEM_HERO_DE = {
-  sicherheit:
-    'Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr und halte Wasser zum Löschen bereit. Kinder üben nur mit einem Erwachsenen.',
   fussnote: 'Keine Werbung. Keine Tracker. Keine Cookies.',
   fusslinks: ['Rechner', 'Über mich', 'Impressum', 'Datenschutz'],
 };
@@ -523,7 +551,11 @@ function unterDemHero(page: Page) {
         luecke: box && bild ? bild.getBoundingClientRect().top - box.getBoundingClientRect().bottom : Number.NaN,
         em: parseFloat(getComputedStyle(box ?? document.body).fontSize),
       },
-      sicherheit: text(box?.querySelector('p')),
+      // Each paragraph of the safety note: its text and its links (text, href).
+      sicherheit: [...(box?.querySelectorAll(':scope > p') ?? [])].map((p) => ({
+        text: text(p),
+        links: [...p.querySelectorAll('a')].map((a) => [text(a), a.getAttribute('href') ?? '']),
+      })),
       // Computed colours: each number of the proof strip, the text of the page and a link of the strip.
       nachweis: {
         zahlen: [...document.querySelectorAll('section.nachweis dd')].map((dd) => getComputedStyle(dd).color),
@@ -563,8 +595,11 @@ test.describe('Start page: around the hero', () => {
         expect(zahlen, 'colours of the numbers in the proof strip').toEqual([textfarbe, textfarbe, textfarbe]);
         expect(link, 'colours of the links in the proof strip').toHaveLength(2);
         for (const farbe of link) expect(farbe, 'link colour against the numbers').not.toBe(textfarbe);
+        // The safety note: its first two paragraphs, the links with the base path of the site.
+        expect(unten.sicherheit.slice(0, 2), 'paragraphs of the safety note').toEqual(
+          soll.sicherheit.map((a) => ({ ...a, links: a.links.map(([t, ziel]) => [t, `${basis}${ziel}`]) })),
+        );
         if (f.sprache === 'de') {
-          expect(unten.sicherheit).toBe(UNTER_DEM_HERO_DE.sicherheit);
           expect(unten.zielgruppen).toEqual(CHIPS_DE);
           expect(unten.fuss).toContain(UNTER_DEM_HERO_DE.fussnote);
           expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO_DE.fusslinks));

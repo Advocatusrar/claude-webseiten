@@ -8,12 +8,16 @@
 // In every other case (every group an assumption without the rule: box "Alle Werte …"; only some groups assumptions:
 // box "Einige …", with or without the rule; no assumption: no box) the row is there, not hidden, with the origin of the
 // default age, and the table shows the sentence after the marker. Unchanged in every case: the diameter of each group
-// with its badge and its note („Platzhalter. Wird ersetzt …“ / "Placeholder. I will replace …"), the small print under
-// the result („Die Länge folgt meiner Regel, …“) while a group has the rule, and the data file (laenge_hinweis and
-// hinweis of every group). The calculator is rendered in both languages with src/data/rechner.json, whose statuses and
-// rules this test sets (restored after each test), and the four pages that show it (/rechner/, /en/calculators/,
-// /nach-dem-feuerkurs/, /en/after-the-fire-lighting-course/) with the real data. That the script of the page leaves the
-// row out after the slider moves: tests/e2e/rechner-herkunft.spec.ts. The texts of the box: rechner-vorlaeufige-werte.
+// with its badge, and the data file (laenge_hinweis and hinweis of every group).
+// Since 18 December 2026 (operator's decision) the note of the groups („Platzhalter. Wird ersetzt …“ / "Placeholder. I
+// will replace …") stands once, as small print under the table, when every group has the same one (the real data); then
+// no row of the column "Herkunft" / "Origin" repeats it. When the notes differ or a group has none, each row shows its
+// own note after the badge and nothing stands under the table. The small print under the result is only the advice to
+// try the rod in the hand, in every case ("Annahme" for the diameter stands once, in the sentence of the result).
+// The calculator is rendered in both languages with src/data/rechner.json, whose statuses, rules and notes this test
+// sets (restored after each test), and the four pages that show it (/rechner/, /en/calculators/, /nach-dem-feuerkurs/,
+// /en/after-the-fire-lighting-course/) with the real data. That the script of the page leaves the row out after the
+// slider moves: tests/e2e/rechner-herkunft.spec.ts. The texts of the box: rechner-vorlaeufige-werte.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import RechnerAlter from '../../src/components/RechnerAlter.astro';
@@ -53,11 +57,12 @@ const SPRACHEN: Sprache[] = ['de', 'en'];
 /** The age groups of the data module the component imports; it reads them on each render. */
 const D = daten as unknown as RechnerDaten;
 const GRUPPEN = D.stablaenge_nach_alter.altersgruppen;
-const ECHT = GRUPPEN.map((g) => ({ status: g.status, laenge_status: g.laenge_status }));
+const ECHT = GRUPPEN.map((g) => ({ status: g.status, laenge_status: g.laenge_status, hinweis: g.hinweis }));
 afterEach(() =>
   GRUPPEN.forEach((g, i) => {
     g.status = ECHT[i].status;
     g.laenge_status = ECHT[i].laenge_status;
+    g.hinweis = ECHT[i].hinweis;
   }),
 );
 
@@ -78,6 +83,8 @@ const HINWEIS_EN: Record<string, string> = {
   'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.':
     'Placeholder. I will replace this when I have my own experience.',
 };
+/** Every note a case may give a group: those of the data file and, as another note, a sentence of a rule. */
+const HINWEISE_EN: Record<string, string> = { ...HINWEIS_EN, ...REGELSATZ_EN };
 /** A text of the data file in the language of the page. */
 const auf = (sprache: Sprache, deutsch: string | null | undefined, uebersetzung: Record<string, string>) =>
   sprache === 'de' ? deutsch : uebersetzung[deutsch ?? ''];
@@ -111,9 +118,10 @@ const BOX_ANFANG: Record<'regel' | 'alle' | 'einige', Record<Sprache, RegExp>> =
   alle: { de: /^Vorläufige Werte: Alle Werte /, en: /^Provisional values: All values / },
   einige: { de: /^Vorläufige Werte: Einige /, en: /^Provisional values: Some / },
 };
-const KLEIN_REGEL: Record<Sprache, string> = {
-  de: 'Die Länge folgt meiner Regel, die Spannen für den Durchmesser sind vorläufige Richtwerte.',
-  en: 'The length follows my rule; the ranges for the diameter are provisional guide values.',
+/** The small print under the result, the same in every case. */
+const KLEIN: Record<Sprache, string> = {
+  de: 'Probier den Stab am besten vorher in der Hand aus, bei Kindern gemeinsam mit ihnen.',
+  en: 'Ideally, try holding the rod first, together with children when it is for them.',
 };
 
 /** The origin the result row shows for a group: the rule for the length and the status for the diameter, or the status. */
@@ -162,8 +170,9 @@ function elemente(html: string, start: RegExp, name: string): string[] {
 /**
  * What the age calculators of a page say about the origin, measured in one go: the number of calculators; for the first
  * one the boxes, the result rows "status" (opening tag and text), whether the label of the row stands anywhere in it,
- * the small print, and per row of the table the origin cell: its text split into length and diameter (a cell without
- * the rule has only the second) and the texts of its rule markers.
+ * the small print under the result, per row of the table the origin cell (its text split into length and diameter, a
+ * cell without the rule has only the second, and the texts of its rule markers), and the small print after the table
+ * inside the block "Alle Altersgruppen".
  */
 function vermessen(html: string, sprache: Sprache) {
   const rechner = elemente(html, /<section\b[^>]*\bdata-rechner="alter"[^>]*>/, 'section');
@@ -184,6 +193,8 @@ function vermessen(html: string, sprache: Sprache) {
       ),
     };
   });
+  const block = element(r, /<details\b[^>]*>/, 'details') ?? '';
+  const nachTabelle = block.slice(block.indexOf('</table>'));
   return {
     anzahl: rechner.length,
     boxen: [...r.matchAll(/<p\b[^>]*\brole="note"[^>]*>([\s\S]*?)<\/p>/g)]
@@ -194,14 +205,27 @@ function vermessen(html: string, sprache: Sprache) {
     feld: /\bdata-feld="status"/.test(r),
     klein: text(/\bdata-ansage\b[^>]*><\/p>\s*<p\b[^>]*\bclass="klein"[^>]*>([\s\S]*?)<\/p>/.exec(r)?.[1] ?? ''),
     zellen,
+    tabelle: block.includes('</table>'),
+    unterTabelle: [...nachTabelle.matchAll(/<p\b[^>]*\bclass="klein"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])),
   };
 }
 
-/** The cell of a group as it must read, with or without the sentence of the rule after the marker. */
+/**
+ * The note every group has in common (it then stands once under the table), or none: the notes differ, or a group has
+ * none. Read from the groups here, not through the code under test.
+ */
+const gemeinsamerHinweis = () =>
+  GRUPPEN.every((g) => g.hinweis) && new Set(GRUPPEN.map((g) => g.hinweis)).size === 1 ? GRUPPEN[0].hinweis : undefined;
+
+/**
+ * The cell of a group as it must read, with or without the sentence of the rule after the marker; the note of the group
+ * after the badge of the diameter only while there is no common note under the table.
+ */
 function zelleSoll(sprache: Sprache, i: number, status: Status, regel: boolean, satz: boolean) {
   const g = GRUPPEN[i];
   const regelsatz = auf(sprache, g.laenge_hinweis, REGELSATZ_EN);
-  const durchmesser = `${BADGE[sprache][status]} ${auf(sprache, g.hinweis, HINWEIS_EN)}`;
+  const notiz = gemeinsamerHinweis() || !g.hinweis ? '' : ` ${auf(sprache, g.hinweis, HINWEISE_EN)}`;
+  const durchmesser = `${BADGE[sprache][status]}${notiz}`;
   return regel
     ? {
         laenge: `${WORT[sprache].laenge} ${BADGE[sprache].regel}${satz ? ` ${regelsatz}` : ''}`,
@@ -212,30 +236,35 @@ function zelleSoll(sprache: Sprache, i: number, status: Status, regel: boolean, 
 }
 
 /** What a measured calculator says about the origin, in the form `erwartet` gives. */
-function befund(m: ReturnType<typeof vermessen>, sprache: Sprache) {
+function befund(m: ReturnType<typeof vermessen>) {
+  expect(m.tabelle, 'the table of all age groups in its block').toBe(true);
   return {
     zeilen: m.zeilen.map((z) => ({ text: z.text, verborgen: /\shidden\b/.test(z.tag) })),
     beschriftung: m.beschriftung,
     feld: m.feld,
-    kleinRegel: m.klein.startsWith(`${KLEIN_REGEL[sprache]} `),
+    klein: m.klein,
     zellen: m.zellen,
+    unterTabelle: m.unterTabelle,
   };
 }
 
 /**
  * What the calculator must say about the origin for these statuses and rules: while the box says it (`imHinweis`) no
  * row, no label, no field and no sentence of the rule in the table; otherwise the row, shown, with the origin of the
- * default age, and the sentence after each marker. The small print names the rule while a group has it.
+ * default age, and the sentence after each marker. The small print under the result is the same in every case; under
+ * the table the common note of the groups, once, or nothing.
  */
 function erwartet(sprache: Sprache, status: (i: number) => Status, regel: (i: number) => boolean, imHinweis: boolean) {
+  const gemeinsam = gemeinsamerHinweis();
   return {
     zeilen: imHinweis
       ? []
       : [{ text: `${WORT[sprache].zeile} ${herkunft(sprache, status(STANDARD), regel(STANDARD))}`, verborgen: false }],
     beschriftung: !imHinweis,
     feld: !imHinweis,
-    kleinRegel: GRUPPEN.some((_, i) => regel(i)),
+    klein: KLEIN[sprache],
     zellen: GRUPPEN.map((_, i) => zelleSoll(sprache, i, status(i), regel(i), !imHinweis)),
+    unterTabelle: gemeinsam ? [auf(sprache, gemeinsam, HINWEISE_EN)] : [],
   };
 }
 
@@ -256,6 +285,8 @@ const FAELLE: {
   regel: (i: number) => boolean;
   box: 'regel' | 'alle' | 'einige' | null;
   imHinweis: boolean;
+  /** The note of each group, if the case changes it (otherwise that of the data file). */
+  hinweis?: (i: number) => string | null | undefined;
 }[] = [
   {
     fall: 'every group an assumption, the rule for every group (the real data)',
@@ -299,6 +330,32 @@ const FAELLE: {
     box: null,
     imHinweis: false,
   },
+  {
+    // as the real data, but the first group has another note: each row its own note, none under the table
+    fall: 'another note in the first group',
+    status: () => 'annahme',
+    regel: () => true,
+    box: 'regel',
+    imHinweis: true,
+    hinweis: (i) => (i === 0 ? 'Stab mit mindestens 7,5 cm Gesamtlänge.' : ECHT[i].hinweis),
+  },
+  {
+    // as the real data, but the first group has no note: the others keep theirs in the row, none under the table
+    fall: 'no note in the first group',
+    status: () => 'annahme',
+    regel: () => true,
+    box: 'regel',
+    imHinweis: true,
+    hinweis: (i) => (i === 0 ? undefined : ECHT[i].hinweis),
+  },
+  {
+    // no box (own measurements), every group the same note: once under the table
+    fall: 'own measurements, no rule',
+    status: () => 'gemessen',
+    regel: () => false,
+    box: null,
+    imHinweis: false,
+  },
 ];
 
 describe('origin of the values in the age calculator, by the box above it', () => {
@@ -308,12 +365,15 @@ describe('origin of the values in the age calculator, by the box above it', () =
       expect(Object.keys(REGELSATZ_EN), `group ${i}: laenge_hinweis`).toContain(g.laenge_hinweis);
       expect(Object.keys(HINWEIS_EN), `group ${i}: hinweis`).toContain(g.hinweis);
     }
+    // the real data: every group has the same note, so it stands once under the table
+    expect(gemeinsamerHinweis(), 'common note of the groups').toBe(GRUPPEN[0].hinweis);
   });
 
-  it.each(FAELLE)('$fall', async ({ status, regel, box, imHinweis }) => {
+  it.each(FAELLE)('$fall', async ({ status, regel, box, imHinweis, hinweis }) => {
     GRUPPEN.forEach((g, i) => {
       g.status = status(i);
       g.laenge_status = regel(i) ? 'regel' : undefined;
+      if (hinweis) g.hinweis = hinweis(i);
     });
     const funde: Record<string, unknown> = {};
     const soll: Record<string, unknown> = {};
@@ -323,7 +383,7 @@ describe('origin of the values in the age calculator, by the box above it', () =
       // the box of the case, so the render used these statuses
       expect(m.boxen.length, `${sprache}: boxes`).toBe(box ? 1 : 0);
       if (box) expect(m.boxen[0], `${sprache}: box`).toMatch(BOX_ANFANG[box][sprache]);
-      funde[sprache] = befund(m, sprache);
+      funde[sprache] = befund(m);
       soll[sprache] = erwartet(sprache, status, regel, imHinweis);
     }
     expect(funde).toEqual(soll);
@@ -350,6 +410,6 @@ describe('the four pages with the calculator, with the real data', () => {
     const m = vermessen(html, sprache);
     expect(m.anzahl, 'one age calculator').toBe(1);
     if (imHinweis) expect(m.boxen, 'the box with the rule').toEqual([expect.stringMatching(BOX_ANFANG.regel[sprache])]);
-    expect(befund(m, sprache)).toEqual(erwartet(sprache, status, regel, imHinweis));
+    expect(befund(m)).toEqual(erwartet(sprache, status, regel, imHinweis));
   });
 });
