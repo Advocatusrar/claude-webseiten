@@ -20,6 +20,10 @@ Commit-Messages und PR-Beschreibungen bleiben Englisch.
   Begriffsliste `docs/glossar.md`. Jede Übersetzung prüft ein zweiter Agent, der sie nicht
   geschrieben hat, gegen das deutsche Original. Eine englische Seite geht erst online, wenn sie
   vollständig übersetzt und geprüft ist.
+- Blogartikel folgen dem Redaktionsablauf in `docs/redaktion/01_Ablauf_und_Grundregeln.md`
+  mit den Checklisten in `docs/redaktion/02_Checklisten_je_Artikel.md`. Andreas schreibt die
+  Texte, Agenten liefern Kommentare und Änderungslisten und überschreiben seinen Text nie.
+  Die Regeln in `site/CLAUDE.md` gelten daneben weiter.
 - Für alles in `site/` gelten die Regeln in `site/CLAUDE.md`, vor allem: Messwerte und
   Testergebnisse kommen nur von Menschen, jede Faktenaussage braucht eine Quelle.
 - Jede Änderung auf einem eigenen Branch und als Pull Request gegen `main`. `main` ist
