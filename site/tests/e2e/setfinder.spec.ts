@@ -4,7 +4,9 @@
 // src/data/rechner.json),
 // "Rechtshänder", "Für Anfänger"; on a phone (390 × 844) the heading, the three dropdowns, one below the other, and the
 // start of the result (its heading and the name of the best set) lie in the first screen, and the page is at most
-// about 1500 px high as loaded (nothing folded). The height depends on the font: the page has no font of its own but
+// about 1500 px high as loaded (nothing folded); the German page at most 1520 px since 18 December 2026 (operator's
+// decision: the rule sentence names the minimum rod length for adults from 18 too, also in the start state, which made
+// it 1514 px high in Inter). The height depends on the font: the page has no font of its own but
 // the system font of the reader (--font in global.css), and the browser of the CI draws it in DejaVu Sans, which makes
 // the German page about 160 px higher than Inter (HOEHEN below). So the height and the first screen are measured
 // again with each font of HOEHEN forced as the page font where it is installed. Changing a dropdown shows the result
@@ -47,19 +49,25 @@ const OHNE_SKRIPT: Record<Sprache, string> = {
 };
 /** The first screen of a phone (CLAUDE.md, "Übersichtlichkeit") and the height the outline aims at. */
 const HANDY = { width: 390, height: 844 };
-/** The operator's rough estimate for the page on a phone: "at most about 1500 px high". */
-const MAX_HOEHE = 1500;
+/**
+ * The operator's bound for the page on a phone, per language: his rough estimate "at most about 1500 px high"
+ * (14 December 2026), for the German page raised to 1520 px on 18 December 2026, because its rule sentence names the
+ * minimum rod length for adults from 18 as well, also in the start state (1514 px in Inter, 1472 px before).
+ */
+const MAX_HOEHE: Record<Sprache, number> = { de: 1520, en: 1500 };
 /**
  * The bound of the height as loaded per font, each forced as the page font where it is installed. The operator's
  * estimate holds in the fonts close to those of phones: Inter (system-ui on the machine these tests were written on)
  * and Liberation Sans (the metrics of Arial, from the font list of the page; installed in the CI). DejaVu Sans
  * (BREITE_SCHRIFT, the system font of the CI and the widest fallback) draws the page higher: on 14 December 2026 the
  * German page was 1650 px in it against 1493 px in Inter and Liberation Sans, the English one 1518 px against 1475 px
- * (Inter) and 1454 px (Liberation Sans). For it a bound of its own, 50 px above the German page then.
+ * (Inter) and 1454 px (Liberation Sans). For it a bound of its own, 50 px above the German page then. On
+ * 18 December 2026, with the rule sentence for adults: German 1514 px (Inter), 1493 px (Liberation Sans) and 1692 px
+ * (DejaVu Sans), English 1496 px, 1496 px and 1518 px.
  */
-const HOEHEN = [
-  { schrift: 'Inter', max: MAX_HOEHE },
-  { schrift: 'Liberation Sans', max: MAX_HOEHE },
+const HOEHEN = (sprache: Sprache) => [
+  { schrift: 'Inter', max: MAX_HOEHE[sprache] },
+  { schrift: 'Liberation Sans', max: MAX_HOEHE[sprache] },
   { schrift: BREITE_SCHRIFT, max: 1700 },
 ];
 /** Texts of the set finder whose font is checked: heading, labels of the dropdowns, headings of the result. */
@@ -158,13 +166,14 @@ function ersterBildschirm(l: Awaited<ReturnType<typeof vermessen>>, sprache: Spr
 /**
  * The page as loaded with each font of HOEHEN forced as the page font, where it is installed (checked on the fonts the
  * browser really draws SCHRIFT_PROBEN with): the first screen as above and the height within the bound of the font.
- * At least one font with the operator's 1500 px has to be measured, so the check cannot pass by finding no font.
+ * At least one font with the operator's bound (MAX_HOEHE) has to be measured, so the check cannot pass by finding no
+ * font.
  * The heights per font go into the annotations of the test.
  */
 async function hoeheJeSchrift(page: Page, sprache: Sprache) {
   const gemessen: { schrift: string; max: number; hoehe: number }[] = [];
   const fehlt: string[] = [];
-  for (const { schrift, max } of HOEHEN) {
+  for (const { schrift, max } of HOEHEN(sprache)) {
     const stil = await seitenschrift(page, schrift);
     const l = await vermessen(page, PASST[sprache]);
     const benutzt = await schriftenDesTexts(page, SCHRIFT_PROBEN);
@@ -185,8 +194,8 @@ async function hoeheJeSchrift(page: Page, sprache: Sprache) {
     ].join('; '),
   });
   expect(
-    gemessen.filter((g) => g.max === MAX_HOEHE).map((g) => g.schrift),
-    `fonts measured against ${MAX_HOEHE} px; not installed: ${fehlt.join('; ')}`,
+    gemessen.filter((g) => g.schrift !== BREITE_SCHRIFT && g.max === MAX_HOEHE[sprache]).map((g) => g.schrift),
+    `fonts measured against ${MAX_HOEHE[sprache]} px; not installed: ${fehlt.join('; ')}`,
   ).not.toEqual([]);
 }
 
@@ -201,7 +210,7 @@ async function axe(page: Page, wo: string) {
 test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
   test.use({ viewport: HANDY });
 
-  test(`German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high (in DejaVu Sans 1700 px); each of the ${KOMBINATIONEN.length} combinations switches the live region; the state without any set passes axe`, async ({
+  test(`German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most ${MAX_HOEHE.de} px high (in DejaVu Sans 1700 px); each of the ${KOMBINATIONEN.length} combinations switches the live region; the state without any set passes axe`, async ({
     page,
   }) => {
     const fehler: string[] = [];
@@ -261,7 +270,7 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     await zeigt(page, 'de', k);
   });
 
-  test('English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about 1500 px high (in DejaVu Sans 1700 px); a dropdown switches the result', async ({
+  test(`English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about ${MAX_HOEHE.en} px high (in DejaVu Sans 1700 px); a dropdown switches the result`, async ({
     page,
   }) => {
     await page.goto(PFAD.en);
