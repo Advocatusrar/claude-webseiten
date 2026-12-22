@@ -99,7 +99,7 @@ I measure length and weight, and for rods also the diameter.
 <summary>Measuring methods and rounding</summary>
 <div class="aufklapp-inhalt">
 
-- **Length:** measured with the folding rule of accuracy class II as the overall length. For rods I also measure the usable rod length. The [calculator](../calculators/#rechner-lebensdauer) estimates it by subtracting an assumed handle length.
+- **Length:** measured with the folding rule of accuracy class II as the overall length. For rods I also measure the usable rod length. The [calculator](../calculators/#rechner-lebensdauer) uses this length.
 - **Diameter:** measured with digital callipers. **Specification:** at three points along the usable rod length (near the handle, in the middle and near the tip), twice at right angles to each other at each point. I report the mean.
 - **Weight:** on a precision scale with 0.01 g resolution, without packaging. For ferro rods and strikers I weigh the part with everything permanently attached; for sets I weigh the complete set. I also record the individual weights of the set’s parts. Before each series of measurements I check the scale with a test weight.
 
@@ -128,7 +128,7 @@ I do not use manufacturer specifications for the number of strikes because they 
 
 Material removed per strike is the total weight loss in milligrams divided by the total number of strikes. The values for the individual blocks are in the test record, showing their variation.
 
-The measurement replaces the assumption for material removed in the [calculator](../calculators/#rechner-lebensdauer): once I have measured several rods, I will enter it there as ‘My own measurement’. I will explain there how I derive one value from several rods. Only the material removed with the reference striker enters the calculator, not the material that strikers remove from the reference rod.
+My own measurement will replace the range from someone else’s hobby test in the [calculator](../calculators/#rechner-lebensdauer): once I have measured several rods, I will enter it there as ‘My own measurement’. I will explain there how I derive one value from several rods. Only the material removed with the reference striker enters the calculator, not the material that strikers remove from the reference rod.
 
 </div>
 </details>

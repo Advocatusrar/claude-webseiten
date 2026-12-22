@@ -5,9 +5,14 @@
 // assumptions; there is no table "All age groups" (that stands on the page after the fire-lighting course:
 // nach-dem-feuerkurs.spec.ts). The announcement for screen readers repeats the sentence and nothing else. Expectations
 // from the data through altersrechner.ts. The German age calculator on /rechner/: rechner.spec.ts.
+// The lifetime calculator since 22 December 2026: ranges, the tiles Strikes, Ignitions, Duration; the note "Rough
+// estimate"; the choice "Which rod?" fills the exact values of a measured rod with its line in English, and a changed
+// value jumps back to "Your own rod" with the English line, announced before the result (the German choice in all
+// detail: rechner.spec.ts).
 import { expect, test } from '@playwright/test';
 import { ENTFALLEN, ergebnisSatz, REGLER } from './altersrechner';
 import { NUR_MOBIL_HELL } from './projekte';
+import { lebensdauerSoll, zeigtErgebnis } from './rechner-zustaende';
 
 const ERWACHSENE = REGLER.erwachsene;
 
@@ -23,16 +28,16 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     const d = de.locator('[data-rechner="lebensdauer"]');
     const e = en.locator('[data-rechner="lebensdauer"]');
     await expect(e.getByRole('heading', { name: 'Rod life: how long does a ferro rod last?' })).toBeVisible();
-    await expect(e.getByRole('note')).toContainText('assumptions');
+    await expect(e.getByRole('note')).toContainText('Rough estimate.');
+    await expect(e.getByRole('note')).toContainText('are assumed');
     await d.locator('#ld-durchmesser_mm-zahl').fill('7,5');
     await e.locator('#ld-durchmesser_mm-zahl').fill('7.5');
     await expect(e.locator('#ld-durchmesser_mm')).toHaveValue('7.5');
     await expect(e.locator('#ld-durchmesser_mm')).toHaveAttribute('aria-valuetext', '7.5 mm');
-    for (const field of ['zuege', 'zuendungen', 'wochen', 'jahre']) {
-      const a = await d.locator(`[data-feld="${field}"]`).textContent();
-      const b = await e.locator(`[data-feld="${field}"]`).textContent();
-      expect(Number(a?.replaceAll('.', '').replace(',', '.')), field).toBe(Number(b?.replaceAll(',', '')));
-    }
+    // Both pages show the result of the same calculation, each in its language (that both presentations give the same
+    // numbers: tests/unit/rechner.test.ts).
+    await zeigtErgebnis(d, lebensdauerSoll({ durchmesser_mm: 7.5 }, 'de'), 'German');
+    await zeigtErgebnis(e, lebensdauerSoll({ durchmesser_mm: 7.5 }, 'en'), 'English');
     await e.locator('#ld-durchmesser_mm-zahl').fill('500');
     await expect(e.locator('#ld-durchmesser_mm-zahl')).toHaveAttribute('aria-invalid', 'true');
     await expect(e.locator('[data-hinweis="durchmesser_mm"]')).toContainText('Outside the range');
@@ -83,16 +88,49 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     expect(fehler).toEqual([]);
   });
 
+  test('the choice "Which rod?" fills the exact values of a measured rod with its English line; a changed value jumps back to "Your own rod", announced before the result', async ({
+    page,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (x) => fehler.push(x.message));
+    await page.goto('en/calculators/');
+    const life = page.locator('[data-rechner="lebensdauer"]');
+    const choice = life.getByRole('combobox', { name: 'Which rod?' });
+    const info = life.locator('#ld-stab-info');
+    await expect(choice.locator('option:checked')).toHaveText('Your own rod');
+    await expect(info).toBeHidden();
+    await choice.selectOption({ label: 'Newaner XXL (without wooden handle)' });
+    await expect(life.locator('#ld-nutzbare_laenge_cm-zahl')).toHaveValue('7.7');
+    await expect(life.locator('#ld-durchmesser_mm-zahl')).toHaveValue('12.53');
+    const line = 'Usable handle length 5 cm, paracord extension at the rod 6 to 7 cm';
+    await expect(info).toHaveText(line);
+    const newaner = lebensdauerSoll({ nutzbare_laenge_cm: 7.7, durchmesser_mm: 12.53 }, 'en');
+    await zeigtErgebnis(life, newaner, 'Newaner');
+    await expect(life.locator('[data-ansage]')).toHaveText(`${line}. ${newaner.satz}`);
+    await life.locator('#ld-nutzbare_laenge_cm').press('ArrowLeft');
+    await expect(life.locator('#ld-nutzbare_laenge_cm-zahl')).toHaveValue('7.6');
+    await expect(choice).toHaveValue('');
+    const changed = 'Value changed: the choice is now ‘Your own rod’.';
+    await expect(info).toHaveText(changed);
+    const own = lebensdauerSoll({ nutzbare_laenge_cm: 7.6, durchmesser_mm: 12.53 }, 'en');
+    await zeigtErgebnis(life, own, 'after the jump');
+    await expect(life.locator('[data-ansage]')).toHaveText(`${changed} ${own.satz}`);
+    expect(fehler).toEqual([]);
+  });
+
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
-    test('renders both default results: the assumptions of the lifetime, the minimum length of the default age, no age table', async ({
+    test('renders both default results: the lifetime of the own rod as a range with its note, the minimum length of the default age, no age table', async ({
       page,
     }) => {
       await page.goto('en/calculators/');
       const life = page.locator('[data-rechner="lebensdauer"]');
       const age = page.locator('[data-rechner="alter"]');
-      await expect(life.locator('[data-feld="zuege"]')).toHaveText(/\d/);
-      await expect(life.locator('[data-feld="satz"]')).toContainText('provisional assumptions');
+      await zeigtErgebnis(life, lebensdauerSoll({}, 'en'), 'without JavaScript');
+      await expect(life.getByRole('combobox', { name: 'Which rod?' }).locator('option:checked')).toHaveText(
+        'Your own rod',
+      );
+      await expect(life.getByRole('note')).toContainText('Rough estimate.');
       await expect(age.locator('[data-feld="satz"]')).toHaveText(ergebnisSatz(ERWACHSENE.default, 'en'));
       await expect(age.locator('table, [data-markierung]')).toHaveCount(0);
     });

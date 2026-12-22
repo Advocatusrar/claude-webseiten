@@ -99,7 +99,7 @@ Ich messe Länge und Gewicht, bei Stäben auch den Durchmesser.
 <summary>Messverfahren und Rundung</summary>
 <div class="aufklapp-inhalt">
 
-- **Länge:** mit dem Gliedermaßstab der Genauigkeitsklasse II, als Gesamtlänge. Bei Stäben messe ich zusätzlich die nutzbare Stablänge. Der [Rechner](../rechner/#rechner-lebensdauer) schätzt sie, indem er eine angenommene Grifflänge abzieht.
+- **Länge:** mit dem Gliedermaßstab der Genauigkeitsklasse II, als Gesamtlänge. Bei Stäben messe ich zusätzlich die nutzbare Stablänge. Diese Länge nutzt der [Rechner](../rechner/#rechner-lebensdauer).
 - **Durchmesser:** mit dem digitalen Messschieber. **Festlegung:** an drei Stellen der nutzbaren Stablänge (nahe am Griff, in der Mitte, nahe der Spitze), an jeder Stelle zweimal quer zueinander. Ich gebe den Mittelwert an.
 - **Gewicht:** auf einer Feinwaage mit einer Auflösung von 0,01 g, ohne Verpackung. Bei Feuerstählen und Strikern wiege ich das Teil mit allem, was fest daran hängt, bei Sets das komplette Set. Die Einzelgewichte der Set-Teile notiere ich zusätzlich. Vor jeder Messreihe prüfe ich die Waage mit einem Prüfgewicht.
 
@@ -128,7 +128,7 @@ Herstellerangaben zur Zahl der Anschläge übernehme ich nicht, weil sie ohne be
 
 Der Abtrag pro Zug ist der gesamte Gewichtsverlust in Milligramm, geteilt durch die Zahl aller Züge. Die Werte der einzelnen Blöcke stehen im Protokoll, so sieht man die Streuung.
 
-Der Messwert ersetzt die Annahme für den Abtrag im [Rechner](../rechner/#rechner-lebensdauer): Sobald ich mehrere Stäbe gemessen habe, trage ich ihn dort als „Eigene Messung“ ein. Wie ich dabei aus mehreren Stäben einen Wert bilde, schreibe ich dann dazu. In den Rechner fließt nur der Abtrag mit dem Referenz-Striker ein, nicht der Abtrag von Strikern am Referenz-Stab.
+Der Messwert ersetzt im [Rechner](../rechner/#rechner-lebensdauer) die Spanne aus einem fremden Hobbytest: Sobald ich mehrere Stäbe gemessen habe, trage ich ihn dort als „Eigene Messung“ ein. Wie ich dabei aus mehreren Stäben einen Wert bilde, schreibe ich dann dazu. In den Rechner fließt nur der Abtrag mit dem Referenz-Striker ein, nicht der Abtrag von Strikern am Referenz-Stab.
 
 </div>
 </details>

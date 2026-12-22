@@ -4,8 +4,12 @@
 //   again. Every summary is at least 44 px high (a touch target). The age calculator here covers only ages from 18
 //   since 18 December 2026 and has no block "Alle Altersgruppen" (that is on "Nach dem Feuerkurs":
 //   nach-dem-feuerkurs.spec.ts).
-// - With every block open, axe finds no WCAG 2.1 A/AA violation (seiten.spec.ts checks the page as loaded, the blocks
-//   closed). In both projects: the contrast of what the blocks show depends on the colour scheme.
+// - With every block open and a measured rod chosen in the lifetime calculator (its line below the choice shown, since
+//   22 December 2026), axe finds no WCAG 2.1 A/AA violation (seiten.spec.ts checks the page as loaded, the blocks
+//   closed). In both projects: the contrast of what the blocks and the line show depends on the colour scheme.
+// - On a phone (390 × 844, as loaded, nothing scrolled) the heading of the lifetime calculator, its one sentence and the
+//   choice „Welcher Stab?“ / "Which rod?", the first step for the reader, are in view (operator's decision of
+//   22 December 2026), in both languages.
 // - Every page links the calculators in its own language and directly: /rechner/ or /en/calculators/, with the anchor
 //   of a calculator (#rechner-lebensdauer, #rechner-alter) or without; no link goes to an old anchor on the comparison
 //   page (#rechner, #calculators, and those of the calculators, which stay there as empty spans so that check-site lets
@@ -96,9 +100,14 @@ test.describe('calculators page without JavaScript', { tag: NUR_MOBIL_HELL }, ()
   });
 });
 
-test('calculators page: with every collapsible block open, axe finds no violation', async ({ page }) => {
+test('calculators page: with every collapsible block open and a measured rod chosen, axe finds no violation', async ({
+  page,
+}) => {
   await page.goto(SEITE.de);
   await allesAufklappen(page);
+  await page.locator('[data-rechner="lebensdauer"] select[data-stab]').selectOption('stab-silent-bushcraft-xxxl');
+  await expect(page.locator('#ld-stab-info')).toHaveText('Nutzbare Grifflänge 11,5 cm, kein Schnurloch');
+  await expect(page.locator('#ld-stab-info')).toBeVisible();
   // Control: what the blocks hold is shown (the table of the parameters; the age table is on "Nach dem Feuerkurs").
   await expect(page.locator('details.aufklapp table')).toHaveCount(1);
   for (const tabelle of await page.locator('details.aufklapp table').all()) await expect(tabelle).toBeVisible();
@@ -191,3 +200,28 @@ test(
     ).toBeInViewport();
   },
 );
+
+test.describe('calculators page on a phone', { tag: NUR_MOBIL_HELL }, () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the heading of the lifetime calculator, its sentence and the choice of the rod are in the first screen, in both languages', async ({
+    page,
+  }) => {
+    for (const [sprache, auswahl] of [
+      ['de', 'Welcher Stab?'],
+      ['en', 'Which rod?'],
+    ] as const) {
+      await page.goto(SEITE[sprache]);
+      const rechner = page.locator('[data-rechner="lebensdauer"]');
+      const teile = {
+        heading: rechner.getByRole('heading', { level: 2 }),
+        sentence: rechner.locator('h2 + p'),
+        label: rechner.locator('label[for="ld-stab"]'),
+        choice: rechner.getByRole('combobox', { name: auswahl }),
+      };
+      expect(await page.evaluate(() => [innerWidth, innerHeight, scrollY])).toEqual([390, 844, 0]);
+      for (const [name, teil] of Object.entries(teile))
+        await expect(teil, `${sprache}: ${name}`).toBeInViewport({ ratio: 1 });
+    }
+  });
+});

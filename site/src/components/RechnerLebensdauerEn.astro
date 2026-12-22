@@ -1,14 +1,18 @@
 ---
+// Translation of the German calculator in RechnerLebensdauer.astro.
+import { getCollection } from 'astro:content';
 import daten from '../data/rechner.json';
 import {
-  anteilAnnahmen,
   berechneLebensdauer,
   lebensdauerParameter,
   lebensdauerStandard,
   quellenAus,
+  WOCHEN_PRO_JAHR,
   type RechnerDaten,
+  type Spanne,
 } from '../lib/rechner';
 import { lebensdauerAnzeigeEn } from '../lib/rechner-en';
+import { rechnerStaebe } from '../lib/rechner-staebe';
 import { datumEnglisch } from '../lib/format';
 import Datum from './Datum.astro';
 const d = daten as unknown as RechnerDaten;
@@ -16,39 +20,32 @@ const parameter = d.lebensdauer.parameter;
 const regler = d.lebensdauer.regler;
 const p = lebensdauerParameter(d);
 const e = lebensdauerStandard(d);
-const annahmen = anteilAnnahmen(Object.values(parameter));
-const anzeige = lebensdauerAnzeigeEn(e, berechneLebensdauer(e, p), p, annahmen !== 'keine');
+const anzeige = lebensdauerAnzeigeEn(e, berechneLebensdauer(e, p), p);
+const staebe = rechnerStaebe(await getCollection('produkte'), 'en');
 const labels: Record<string, string> = {
-  laenge_mm: 'Rod length',
+  nutzbare_laenge_cm: 'Usable rod length',
   durchmesser_mm: 'Diameter',
   zuege_pro_zuendung: 'Strikes per ignition',
   zuendungen_pro_woche: 'Ignitions per week',
-  dichte_g_cm3: 'Ferrocerium density',
   abtrag_mg_pro_zug: 'Material removed per strike',
+  dichte_g_cm3: 'Ferrocerium density',
   rest_durchmesser_mm: 'Remaining diameter at which the rod becomes unusable',
-  griff_laenge_mm: 'Unusable length inside the handle',
 };
 const hints: Record<string, string> = {
-  dichte_g_cm3: 'Placeholder. I will replace this with a cited literature value.',
-  abtrag_mg_pro_zug:
-    'Placeholder. I will replace this with my own measurements: I weigh the rod before and after each 100 strikes to 0.01 g.',
-  rest_durchmesser_mm: 'Placeholder.',
-  griff_laenge_mm: 'Placeholder. The value depends on the model.',
+  abtrag_mg_pro_zug: 'About 2.8 g (0.1 oz) divided by about 460 and 190 strikes. Page with affiliate links.',
 };
 const knownHints: Record<string, string> = {
-  dichte_g_cm3: 'Platzhalter. Wird durch einen belegten Literaturwert ersetzt.',
-  abtrag_mg_pro_zug:
-    'Platzhalter. Wird durch eigene Messungen ersetzt: Ich wiege den Stab vor und nach je 100 Zügen auf 0,01 g genau.',
-  rest_durchmesser_mm: 'Platzhalter.',
-  griff_laenge_mm: 'Platzhalter. Der Wert hängt vom Modell ab.',
+  abtrag_mg_pro_zug: 'Etwa 2,8 g (0,1 oz) geteilt durch etwa 460 und 190 Schläge. Seite mit Affiliate-Links.',
 };
 const status: Record<string, string> = { annahme: 'Assumption', quelle: 'Source', gemessen: 'My own measurement' };
 const fmt = (n: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(n);
 const pw = (key: string) => {
   const x = parameter[key];
-  return x && x.wert != null && Number.isFinite(Number(x.wert))
-    ? `${fmt(Number(x.wert))}${x.einheit ? ` ${x.einheit}` : ''}`
-    : 'not specified';
+  const wert = x?.wert;
+  if (wert == null) return 'not specified';
+  const { min, max } = typeof wert === 'object' ? (wert as Spanne) : { min: wert, max: wert };
+  const text = max === undefined || min === max ? fmt(min) : `${fmt(min)} to ${fmt(max)}`;
+  return x.einheit ? `${text} ${x.einheit}` : text;
 };
 for (const [key, x] of Object.entries(parameter)) {
   if (!labels[key] || (x.hinweis && x.hinweis !== knownHints[key]) || x.begruendung || (x.status && !status[x.status]))
@@ -61,67 +58,87 @@ for (const key of Object.keys(regler))
 <section class="rechner" data-rechner="lebensdauer" data-sprache="en" aria-labelledby="rechner-lebensdauer">
   <h2 id="rechner-lebensdauer">Rod life: how long does a ferro rod last?</h2>
   <p>
-    The calculator estimates roughly how many strikes, ignitions and weeks a rod lasts from its length and diameter. Set
-    how you use the rod.
+    The calculator estimates, as a range, how many strikes and ignitions a ferro rod will give you and how long it lasts
+    with your use.
   </p>
-  {annahmen === 'alle' && (
-    <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong> All fixed parameters of this calculator are currently assumptions
-      (placeholders). They have neither been measured nor supported by sources. The result is therefore only a rough
-      guide.
-    </p>
-  )}
-  {annahmen === 'einige' && (
-    <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong> Some parameters are still assumptions (placeholders), neither measured nor
-      supported by sources. The ‘Parameters’ table below shows which.
-    </p>
-  )}
   <div class="rechner-raster">
     <div class="rechner-eingabe">
-      {Object.entries(regler).map(([key, r]) => (
-        <div class="regler">
-          <label for={`ld-${key}`} id={`ld-${key}-label`}>
-            {labels[key]}
-          </label>
-          <div class="regler-zeile">
-            <input
-              type="range"
-              id={`ld-${key}`}
-              name={key}
-              min={r.min}
-              max={r.max}
-              step={r.step}
-              value={r.default}
-              data-regler={key}
-              data-einheit={r.einheit ?? ''}
-              aria-valuetext={`${fmt(r.default)}${r.einheit ? ` ${r.einheit}` : ''}`}
-              aria-describedby={`ld-${key}-bereich`}
-            />
-            <span class="regler-wert">
+      <div class="regler">
+        <label for="ld-stab">Which rod?</label>
+        <select id="ld-stab" data-stab autocomplete="off" aria-describedby="ld-stab-info">
+          <option value="">Your own rod</option>
+          {staebe.map((stab) => (
+            <option
+              value={stab.id}
+              data-nutzbare_laenge_cm={stab.nutzbare_laenge_cm}
+              data-durchmesser_mm={stab.durchmesser_mm}
+              data-zeile={stab.zeile}
+            >
+              {stab.name}
+            </option>
+          ))}
+        </select>
+        <p
+          class="klein regler-tipp"
+          id="ld-stab-info"
+          data-stab-info
+          data-geaendert="Value changed: the choice is now ‘Your own rod’."
+          hidden
+        ></p>
+      </div>
+      {Object.entries(regler).map(([key, r]) => {
+        const tip = key === 'nutzbare_laenge_cm' ? `ld-${key}-tipp ` : '';
+        return (
+          <div class="regler">
+            <label for={`ld-${key}`} id={`ld-${key}-label`}>
+              {labels[key]}
+            </label>
+            {tip && (
+              <p class="klein regler-tipp" id={`ld-${key}-tipp`}>
+                Hold the rod in your hand and measure the part that is left for scraping.
+              </p>
+            )}
+            <div class="regler-zeile">
               <input
-                type="text"
-                id={`ld-${key}-zahl`}
-                value={String(r.default)}
-                inputmode="decimal"
+                type="range"
+                id={`ld-${key}`}
+                name={key}
+                min={r.min}
+                max={r.max}
+                step={r.step}
+                value={r.default}
                 autocomplete="off"
-                spellcheck="false"
-                data-zahl={key}
-                aria-labelledby={r.einheit ? `ld-${key}-label ld-${key}-einheit` : `ld-${key}-label`}
-                aria-describedby={`ld-${key}-bereich ld-${key}-hinweis`}
+                data-regler={key}
+                data-genau={r.genau}
+                data-einheit={r.einheit ?? ''}
+                aria-valuetext={`${fmt(r.default)}${r.einheit ? ` ${r.einheit}` : ''}`}
+                aria-describedby={`${tip}ld-${key}-bereich`}
               />
-              <span class="einheit" id={`ld-${key}-einheit`}>
-                {r.einheit}
+              <span class="regler-wert">
+                <input
+                  type="text"
+                  id={`ld-${key}-zahl`}
+                  value={String(r.default)}
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  data-zahl={key}
+                  aria-labelledby={r.einheit ? `ld-${key}-label ld-${key}-einheit` : `ld-${key}-label`}
+                  aria-describedby={`${tip}ld-${key}-bereich ld-${key}-hinweis`}
+                />
+                <span class="einheit" id={`ld-${key}-einheit`}>
+                  {r.einheit}
+                </span>
               </span>
-            </span>
+            </div>
+            <p class="regler-bereich" id={`ld-${key}-bereich`}>
+              {fmt(r.min)} to {fmt(r.max)}
+              {r.einheit ? ` ${r.einheit}` : ''}, default {fmt(r.default)}
+            </p>
+            <p class="regler-hinweis" id={`ld-${key}-hinweis`} data-hinweis={key} aria-live="polite"></p>
           </div>
-          <p class="regler-bereich" id={`ld-${key}-bereich`}>
-            {fmt(r.min)} to {fmt(r.max)}
-            {r.einheit ? ` ${r.einheit}` : ''}, default {fmt(r.default)}
-          </p>
-          <p class="regler-hinweis" id={`ld-${key}-hinweis`} data-hinweis={key} aria-live="polite"></p>
-        </div>
-      ))}
+        );
+      })}
     </div>
     <div class="ergebnis">
       <h3 class="sr-only">Result</h3>
@@ -129,7 +146,7 @@ for (const key of Object.keys(regler))
         {anzeige.satz}
       </p>
       <p class="sr-only" role="status" data-ansage></p>
-      <dl class="kacheln">
+      <dl class="kacheln kacheln-spanne">
         <div class="kachel">
           <dt>Strikes</dt>
           <dd data-feld="zuege">{anzeige.felder.zuege}</dd>
@@ -139,31 +156,14 @@ for (const key of Object.keys(regler))
           <dd data-feld="zuendungen">{anzeige.felder.zuendungen}</dd>
         </div>
         <div class="kachel">
-          <dt>Weeks</dt>
-          <dd data-feld="wochen">{anzeige.felder.wochen}</dd>
-        </div>
-        <div class="kachel">
-          <dt>Years</dt>
-          <dd data-feld="jahre">{anzeige.felder.jahre}</dd>
+          <dt>Duration</dt>
+          <dd data-feld="dauer">{anzeige.felder.dauer}</dd>
         </div>
       </dl>
-      <dl class="details">
-        <dt>Usable rod length</dt>
-        <dd>
-          <span data-feld="nutzbare_laenge_mm">{anzeige.felder.nutzbare_laenge_mm}</span> mm
-        </dd>
-        <dt>Usable volume</dt>
-        <dd>
-          <span data-feld="volumen_cm3">{anzeige.felder.volumen_cm3}</span> cm³
-        </dd>
-        <dt>Usable mass</dt>
-        <dd>
-          <span data-feld="masse_g">{anzeige.felder.masse_g}</span> g
-        </dd>
-      </dl>
-      <p class="klein">
-        <strong>Rough estimate.</strong> The calculator assumes the rod wears evenly over its entire usable rod length.
-        The material actually removed per strike depends on the striker, pressure and technique, among other things.
+      <p class="box box-hinweis klein" role="note">
+        <strong>Rough estimate.</strong> The material removed per strike comes from someone else’s hobby test with two
+        rods and hard strikes. The density and the diameter at which the rod becomes unusable are assumed. How much a
+        strike really removes depends on the rod, striker, pressure and technique.
       </p>
       <noscript>
         <p class="klein">Without JavaScript the calculator shows the result for the default values.</p>
@@ -176,16 +176,29 @@ for (const key of Object.keys(regler))
     </summary>
     <div class="aufklapp-inhalt">
       <ol class="formel">
-        <li>Usable rod length in mm = rod length minus length inside the handle ({pw('griff_laenge_mm')}).</li>
         <li>
-          Usable volume in mm³ = π ÷ 4 × (diameter² minus remaining diameter²) × usable rod length, all dimensions in
-          mm. Remaining diameter: {pw('rest_durchmesser_mm')}. Converted to cm³: mm³ ÷ 1,000.
+          Usable volume in cm³ = π ÷ 4 × (diameter² minus remaining diameter²) × usable rod length, all dimensions in
+          cm.
         </li>
-        <li>Mass in g = volume in cm³ × density ({pw('dichte_g_cm3')}).</li>
-        <li>Strikes = mass in mg (g × 1,000) ÷ material removed per strike ({pw('abtrag_mg_pro_zug')}).</li>
+        <li>Mass in g = volume in cm³ × density.</li>
+        <li>
+          Strikes = mass in mg (g × 1,000) ÷ material removed per strike. The larger amount removed gives the lower end
+          of the range.
+        </li>
         <li>Ignitions = strikes ÷ strikes per ignition.</li>
-        <li>Weeks = ignitions ÷ ignitions per week. Years = weeks ÷ 52.18.</li>
+        <li>Weeks = ignitions ÷ ignitions per week. Years = weeks ÷ {fmt(WOCHEN_PRO_JAHR)}.</li>
       </ol>
+      <p>The calculator assumes that the rod wears evenly over its entire usable rod length.</p>
+      <dl class="details">
+        <dt>Usable volume</dt>
+        <dd>
+          <span data-feld="volumen_cm3">{anzeige.felder.volumen_cm3}</span> cm³
+        </dd>
+        <dt>Usable mass</dt>
+        <dd>
+          <span data-feld="masse_g">{anzeige.felder.masse_g}</span> g
+        </dd>
+      </dl>
       <p class="klein">Values are rounded only at the end.</p>
     </div>
   </details>
@@ -249,27 +262,27 @@ for (const key of Object.keys(regler))
 </section>
 <script>
   import daten from '../data/rechner.json';
-  import { anteilAnnahmen, berechneLebensdauer, lebensdauerParameter, type RechnerDaten } from '../lib/rechner';
+  import { berechneLebensdauer, lebensdauerParameter, type RechnerDaten } from '../lib/rechner';
   import { lebensdauerAnzeigeEn } from '../lib/rechner-en';
-  import { erstelleAnsage, setzeText, verbindeRegler } from '../lib/regler';
+  import { erstelleAnsage, setzeText, verbindeRegler, verbindeStabAuswahl } from '../lib/regler';
   const d = daten as unknown as RechnerDaten;
   const p = lebensdauerParameter(d);
-  const assumptions = anteilAnnahmen(Object.values(d.lebensdauer.parameter)) !== 'keine';
   document.querySelectorAll<HTMLElement>('[data-rechner="lebensdauer"][data-sprache="en"]').forEach((root) => {
     const ansage = erstelleAnsage(root);
-    const wert = verbindeRegler(root, () => aktualisieren(true), 'en');
-    function aktualisieren(announce: boolean) {
+    const wert = verbindeRegler(root, () => aktualisieren(auswahl.abgleichen() ? auswahl.info() : ''), 'en');
+    const auswahl = verbindeStabAuswahl(root, wert, () => aktualisieren(auswahl.info()));
+    function aktualisieren(before?: string) {
       const e = {
-        laenge_mm: wert('laenge_mm'),
+        nutzbare_laenge_cm: wert('nutzbare_laenge_cm'),
         durchmesser_mm: wert('durchmesser_mm'),
         zuege_pro_zuendung: wert('zuege_pro_zuendung'),
         zuendungen_pro_woche: wert('zuendungen_pro_woche'),
       };
-      const result = lebensdauerAnzeigeEn(e, berechneLebensdauer(e, p), p, assumptions);
+      const result = lebensdauerAnzeigeEn(e, berechneLebensdauer(e, p), p);
       setzeText(root, 'satz', result.satz);
       for (const [field, text] of Object.entries(result.felder)) setzeText(root, field, text);
-      if (announce) ansage(result.satz);
+      if (before !== undefined) ansage(result.satz, before);
     }
-    aktualisieren(false);
+    aktualisieren();
   });
 </script>

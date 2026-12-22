@@ -1,7 +1,7 @@
 ---
 paths:
   - 'site/src/data/rechner.json'
-  - 'site/src/lib/{rechner,rechner-en,regler}.ts'
+  - 'site/src/lib/{rechner,rechner-en,rechner-staebe,regler}.ts'
   - 'site/src/components/Rechner*.astro'
   - 'site/src/pages/{rechner,nach-dem-feuerkurs}.astro'
   - 'site/src/pages/en/{calculators,after-the-fire-lighting-course}.astro'
@@ -36,17 +36,41 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
 | Alter (Kinder und Jugendliche) | `../nach-dem-feuerkurs/#rechner-alter`             | `../../nach-dem-feuerkurs/#rechner-alter`             |
 | Alter, englisch                | `../after-the-fire-lighting-course/#rechner-alter` | `../../after-the-fire-lighting-course/#rechner-alter` |
 
+## Lebensdauer-Rechner
+
+Gliederung und Festlegungen des Betreibers vom 22.12.2026:
+
+- Reihenfolge: H2 und genau ein Satz; Auswahl „Welcher Stab?“ (natives `<select>`); Eingaben; Ergebnis; „So rechnet der Rechner“ und
+  „Parameter“ eingeklappt. Die Auswahl ist der erste Bedienschritt und bei 390 × 844 ohne Scrollen sichtbar.
+- Auswahl: „Eigener Stab“ (Standard: 6 cm nutzbare Stablänge, 10 mm Durchmesser) oder ein gemessener Stab aus
+  `src/content/produkte/stab-*.json` (`src/lib/rechner-staebe.ts`). Er füllt beide Werte und zeigt eine Zeile zu Griff und
+  Paracordverlängerung am Stab (ohne Schnurloch „kein Schnurloch“), alles aus den Produktdaten. Ändert der Leser einen der beiden
+  Werte, springt die Auswahl auf „Eigener Stab“, und die Zeile sagt das (auch in der Ansage für Bildschirmleser).
+- Eingegeben wird die nutzbare Stablänge in cm (nicht die Gesamtlänge). Gerechnet wird mit den exakten Messwerten; der Regler geht
+  in Schritten (`step`), Werte behalten die feinere Genauigkeit (`genau`).
+- Ergebnis als Spanne: ein Satz und die Kacheln Züge, Zündungen, Dauer. Dauer mit beiden Enden in Wochen, wenn das kleinere Ende
+  unter einem Jahr liegt, sonst in Jahren. Gerundet: Züge, Zündungen und Wochen ab 1.000 auf 100, ab 100 auf 10; Jahre unter 10
+  auf halbe, sonst ganze, über 100 „über 100“.
+- Sichtbarer Hinweis „Grobe Schätzung“: Abtrag pro Zug aus einem fremden Hobbytest mit zwei Stäben und kräftigen Schlägen,
+  Dichte und Rest-Durchmesser angenommen, der wirkliche Abtrag hängt von Stab, Striker, Druck und Technik ab. Jede Aussage steht
+  im Rechner nur einmal.
+- „So rechnet der Rechner“: Formel, Annahme des gleichmäßigen Abtrags, Volumen und Masse als Zwischenwerte.
+- Parameter: Abtrag 6 bis 15 mg (`quelle`: Trueprepper, 0,1 oz geteilt durch 460 und 190 Schläge; URL und Abrufdatum wie im
+  Kauf-Artikel), Dichte 6,0 und Rest-Durchmesser 3 mm (`annahme`). `wert` ist eine Spanne `{ "min", "max" }` oder ein Einzelwert.
+- Blanke Stäbe werden nicht umgedreht (kein eigener Fall). Abtrag und Dichte misst der Betreiber später selbst; die Website nennt
+  dafür keinen Termin.
+
 ## Parameter
 
 Die Werte stehen in `src/data/rechner.json`. Jeder Parameter des Lebensdauer-Rechners hat einen
 `status` (die Altersgruppen haben nur `laenge_status: regel`, siehe unten):
 
-| Status     | Bedeutung                      | Anzeige                                                                                                                                                                                           |
-| ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `annahme`  | Platzhalter, noch nicht belegt | „Annahme“, plus Hinweis „Vorläufige Werte“ über dem Lebensdauer-Rechner (sagt „Alle“ oder „Einige“); Ergebnis als „vorläufiger Richtwert“ bzw. „mit den vorläufigen Annahmen“, nie als Empfehlung |
-| `quelle`   | belegter Literaturwert         | „Quelle“ mit Link; `quelle` als URL oder `{ "titel", "url", "abgerufen" }`                                                                                                                        |
-| `gemessen` | eigene Messung des Betreibers  | „Eigene Messung“                                                                                                                                                                                  |
-| `regel`    | Regel des Betreibers           | „Meine Regel“ (nur als `laenge_status` einer Altersgruppe, siehe unten)                                                                                                                           |
+| Status     | Bedeutung                      | Anzeige                                                                                                                                                                           |
+| ---------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `annahme`  | Platzhalter, noch nicht belegt | „Annahme“; im Lebensdauer-Rechner nennt der sichtbare Hinweis „Grobe Schätzung“ die angenommenen Werte; im Altersrechner Ergebnis als „vorläufiger Richtwert“, nie als Empfehlung |
+| `quelle`   | belegter Literaturwert         | „Quelle“ mit Link; `quelle` als URL oder `{ "titel", "url", "abgerufen" }`                                                                                                        |
+| `gemessen` | eigene Messung des Betreibers  | „Eigene Messung“                                                                                                                                                                  |
+| `regel`    | Regel des Betreibers           | „Meine Regel“ (nur als `laenge_status` einer Altersgruppe, siehe unten)                                                                                                           |
 
 Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse`
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer

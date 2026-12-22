@@ -1,44 +1,54 @@
 {
-  "_hinweis": "Parameter fuer die Rechner auf den Seiten /rechner/ und /nach-dem-feuerkurs/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers. Altersgruppen: laenge_mm ist die Mindestlaenge (Gesamtlaenge des Stabs, ohne max heisst 'ab'), laenge_status 'regel' = Regel des Betreibers (Stand siehe stablaenge_nach_alter.stand); der optionale hinweis steht im Ergebnis der Gruppe. Reglerbereiche: 'kinder' (Seite Nach dem Feuerkurs) und 'erwachsene' (Seite /rechner/). Messwerte nur aus eigenen Tests eintragen.",
-  "stand": "2026-12-18",
+  "_hinweis": "Parameter fuer die Rechner auf den Seiten /rechner/ und /nach-dem-feuerkurs/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers. Lebensdauer: wert ist eine Zahl oder eine Spanne { min, max }; die nutzbare Stablaenge (cm) ist die Laenge, die zum Schaben uebrig ist, nicht die Gesamtlaenge; step ist der Schritt des Reglers, genau die Genauigkeit eingegebener und uebernommener Messwerte. Altersgruppen: laenge_mm ist die Mindestlaenge (Gesamtlaenge des Stabs, ohne max heisst 'ab'), laenge_status 'regel' = Regel des Betreibers (Stand siehe stablaenge_nach_alter.stand); der optionale hinweis steht im Ergebnis der Gruppe. Reglerbereiche: 'kinder' (Seite Nach dem Feuerkurs) und 'erwachsene' (Seite /rechner/). Messwerte nur aus eigenen Tests eintragen.",
+  "stand": "2026-12-22",
   "lebensdauer": {
     "parameter": {
+      "abtrag_mg_pro_zug": {
+        "label": "Abtrag pro Zug",
+        "einheit": "mg",
+        "wert": { "min": 6, "max": 15 },
+        "status": "quelle",
+        "quelle": {
+          "titel": "Trueprepper: Best Ferro Rods",
+          "url": "https://trueprepper.com/best-ferro-rod/",
+          "abgerufen": "2026-10-22"
+        },
+        "hinweis": "Etwa 2,8 g (0,1 oz) geteilt durch etwa 460 und 190 Schläge. Seite mit Affiliate-Links."
+      },
       "dichte_g_cm3": {
         "label": "Dichte Ferrocerium",
         "einheit": "g/cm³",
         "wert": 6.0,
         "status": "annahme",
-        "quelle": null,
-        "hinweis": "Platzhalter. Wird durch einen belegten Literaturwert ersetzt."
-      },
-      "abtrag_mg_pro_zug": {
-        "label": "Abtrag pro Zug",
-        "einheit": "mg",
-        "wert": 5,
-        "status": "annahme",
-        "quelle": null,
-        "hinweis": "Platzhalter. Wird durch eigene Messungen ersetzt: Ich wiege den Stab vor und nach je 100 Zügen auf 0,01 g genau."
+        "quelle": null
       },
       "rest_durchmesser_mm": {
         "label": "Rest-Durchmesser, ab dem der Stab unbrauchbar wird",
         "einheit": "mm",
         "wert": 3,
         "status": "annahme",
-        "quelle": null,
-        "hinweis": "Platzhalter."
-      },
-      "griff_laenge_mm": {
-        "label": "Nicht nutzbare Länge im Griff",
-        "einheit": "mm",
-        "wert": 25,
-        "status": "annahme",
-        "quelle": null,
-        "hinweis": "Platzhalter. Der Wert hängt vom Modell ab."
+        "quelle": null
       }
     },
     "regler": {
-      "laenge_mm": { "label": "Stablänge", "einheit": "mm", "min": 50, "max": 200, "step": 5, "default": 100 },
-      "durchmesser_mm": { "label": "Durchmesser", "einheit": "mm", "min": 4, "max": 20, "step": 0.5, "default": 10 },
+      "nutzbare_laenge_cm": {
+        "label": "Nutzbare Stablänge",
+        "einheit": "cm",
+        "min": 2,
+        "max": 20,
+        "step": 0.1,
+        "genau": 0.01,
+        "default": 6
+      },
+      "durchmesser_mm": {
+        "label": "Durchmesser",
+        "einheit": "mm",
+        "min": 4,
+        "max": 20,
+        "step": 0.1,
+        "genau": 0.01,
+        "default": 10
+      },
       "zuege_pro_zuendung": {
         "label": "Züge pro Zündung",
         "einheit": "",

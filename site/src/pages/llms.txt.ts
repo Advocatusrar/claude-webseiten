@@ -68,7 +68,7 @@ export const GET: APIRoute = async () => {
     `- [So teste ich](${absoluteUrl(pfade.testmethode)}): die ganze Testmethode mit Messgrößen, Bedingungen, Ablauf, Bewertungsstufen und Grenzen des Verfahrens`,
   );
   z.push(
-    `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und Mindestlänge des Stabs nach Alter ab ${erwachsene.min} Jahren (meine Regel; für ${kinder.min} bis ${kinder.max} Jahre auf der Seite „Nach dem Feuerkurs“), mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter der Lebensdauer derzeit ganz oder teilweise vorläufige Annahmen'}`,
+    `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls als Spanne (Züge, Zündungen, Dauer) für einen eigenen oder einen gemessenen Stab und Mindestlänge des Stabs nach Alter ab ${erwachsene.min} Jahren (meine Regel; für ${kinder.min} bis ${kinder.max} Jahre auf der Seite „Nach dem Feuerkurs“), mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter der Lebensdauer derzeit teils Annahmen'}`,
   );
   z.push(
     `- [Set-Finder](${absoluteUrl(pfade.setFinder)}): Altersgruppe, Hand und Anwendungszweck wählen und das nach meinen Messwerten am besten passende gemessene Set mit bis zu zwei Alternativen sehen; aus Messwerten und meinen Regeln berechnet, keine Bewertung der Qualität (braucht JavaScript, ohne steht ein Link zur Vergleichsübersicht da)`,
