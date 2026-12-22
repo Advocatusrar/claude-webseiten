@@ -77,6 +77,9 @@ Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
   warten auf Bedingungen statt auf feste Zeiten. Wer Tests hinzufügt, nennt ihre Laufzeit
   im Bericht. Steigt die CI-Dauer der Browsertests deutlich (Richtwert: längster Shard über
   10 Minuten), ist Optimieren Teil der Aufgabe.
+- CI-Fehler ohne Bezug zum Code (etwa apt-Fehler auf dem Runner, SSH-Timeout beim Deploy):
+  einmal `gh api -X POST repos/Advocatusrar/claude-webseiten/actions/runs/<id>/rerun-failed-jobs`,
+  beim zweiten Fehlschlag melden statt wiederholen.
 - Dauerhafte Entscheidungen des Auftraggebers kommen per Pull Request in die passende Regeldatei
   (`CLAUDE.md`, `site/CLAUDE.md` oder `.claude/rules/`), nicht nur ins automatische Gedächtnis. Dort
   steht nur, was gilt, mit Datum der Entscheidung. Was früher galt, steht in Git.
