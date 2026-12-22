@@ -21,8 +21,9 @@
 // (no `.prose img` styles), so the component then writes both parts in a <div class={klasse}> itself, with the
 // slot content between them. If the text does not fit (the page decided from the Markdown source, this checks
 // the rendered HTML; or there is no second H2), nothing is split and the slot content stands before the text,
-// where the photo was before in the article header. The text is rendered and counted once (heading ids and
-// md-tabelle-N run on across both parts).
+// directly after the article header; the optional slot `ohne-teilung` then replaces it (the
+// article pages give the photo there with the decoding hint of the header). The text is rendered and counted
+// once (heading ids and md-tabelle-N run on across both parts).
 import { markdownBildGroessen } from '../lib/bildtext';
 import { spracheVonUrl, STANDARDSPRACHE } from '../lib/sprache';
 import { UI } from '../lib/ui';
@@ -121,7 +122,8 @@ if (mitSlot && !klasse) {
   throw new Error(`${Astro.url.pathname}: slot "nach-kurz-gesagt" needs the prop "klasse"`);
 }
 const teile = mitSlot ? teileNachKurzGesagt(ergebnis, sprache) : undefined;
-const zwischen = mitSlot ? await Astro.slots.render('nach-kurz-gesagt') : '';
+const ersatz = !teile && Astro.slots.has('ohne-teilung');
+const zwischen = mitSlot ? await Astro.slots.render(ersatz ? 'ohne-teilung' : 'nach-kurz-gesagt') : '';
 ---
 
 {mitSlot ? (
