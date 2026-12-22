@@ -161,7 +161,7 @@ How far apart a manufacturer’s specification and practice can be is shown by a
 
 For you, this means: compare size and, if stated, hardness.
 
-The [rod life calculator](../../calculators/#rechner-lebensdauer) estimates from length and diameter how long a rod will last with your use. Its parameters are currently my provisional assumptions, not measurements.
+The [rod life calculator](../../calculators/#rechner-lebensdauer) estimates from the usable rod length and diameter how long a rod will last with your use, and gives the result as a range. It takes the material removed per strike from this hobby test; density and remaining diameter are assumptions.
 
 ## Does the formulation matter?
 

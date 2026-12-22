@@ -178,7 +178,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 22.12.2026.
 | Meine Regel (Status der Stablänge im Rechner)  | My rule                                  | `laenge_status: regel`; Regel des Betreibers vom 18.12.2026 (Gesamtlänge des Stabs mindestens 20 cm für 5 bis 8 Jahre, 15 cm für 9 bis 11, 12 cm für 12 bis 14, 9,5 cm für 15 bis 17, 7,5 cm ab 18); EN „age 5 to 8“, „from age 18“ |
 | ab 200 mm (Stablänge im Rechner)               | at least 200 mm                          | Spanne ohne Obergrenze                                                                                                                                                 |
 | Mindestlänge (Spaltenkopf, Altersrechner)      | Minimum length                           | Gesamtlänge des Stabs, in Zentimetern („ab 9,5 cm“: „at least 9.5 cm“); „Mindestlänge des Stabs nach Alter“: „Minimum rod length by age“                                                                                |
-| Vorläufige Werte                               | Provisional values                       |                                                                                                                                                                        |
+| Grobe Schätzung                                | Rough estimate                           | Sichtbarer Hinweis im Lebensdauer-Rechner (22.12.2026)                                                                                                                 |
 | vorläufiger Richtwert                          | provisional guide value                  | Nie „recommendation“                                                                                                                                                   |
 | Begründung                                     | Reasoning                                |                                                                                                                                                                        |
 | abgerufen am                                   | retrieved on                             | Quellenangaben                                                                                                                                                         |
@@ -214,7 +214,7 @@ Stab, Striker und Schnur.
 | nutzbare Grifflänge (Stab)                            | usable handle length                    | Gemessen ab Daumen bis zur Handmitte: der Abschnitt, der als Griff nutzbar ist                                                                                                                 |
 | nutzbarer Griff (Striker)                             | usable handle                           | Spaltenkopf bei Strikern                                                                                                                                                                       |
 | Paracordverlängerung                                  | paracord extension                      | Stück Paracord, das als Griffverlängerung in der Hand liegt                                                                                                                                    |
-| Paracordverlängerung am Stab, Stab-Verlängerung       | rod extension                           | Von der Mitte des Lochs am gehaltenen Griff bis zum Austritt der Schnur am Kleinfinger-Ende der Hand. Bei einem Bereich: Minimum und Maximum                                                   |
+| Paracordverlängerung am Stab, Stab-Verlängerung       | rod extension                           | Von der Mitte des Lochs am gehaltenen Griff bis zum Austritt der Schnur am Kleinfinger-Ende der Hand. Bei einem Bereich: Minimum und Maximum. Ohne Erklärung daneben (Lebensdauer-Rechner): „paracord extension at the rod“ |
 | Paracordverlängerung am Striker, Striker-Verlängerung | striker extension                       | Siehe „Griffverlängerung“: „handle extension“ ist der Oberbegriff, hier „striker extension“                                                                                                    |
 | Griff gesamt (Striker)                                | total handle length                     | Nutzbarer Griff plus Paracordverlängerung am Striker; berechnet                                                                                                                                |
 | Griffstrecke                                          | handle length with extension            | Nutzbare Grifflänge plus Paracordverlängerung am Stab; berechnet                                                                                                                               |
@@ -262,6 +262,11 @@ Stab, Striker und Schnur.
 | Stabgröße nach Alter, Stablänge nach Alter    | rod size by age, rod length by age          |
 | „Stablänge nach Alter: Welche Größe passt?“   | „Rod length by age: which size fits?“       |
 | Zündungen pro Woche                           | ignitions per week                          |
+| Züge pro Zündung                              | strikes per ignition                        |
+| „Welcher Stab?“                               | „Which rod?“                                |
+| Eigener Stab                                  | Your own rod                                |
+| Dauer                                         | duration                                    |
+| Rest-Durchmesser                              | remaining diameter                          |
 | Durchmesser                                   | diameter                                    |
 | Handmaße                                      | hand size                                   |
 | Ergebnis                                      | result                                      |

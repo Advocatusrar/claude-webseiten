@@ -1,5 +1,16 @@
+// The calculators' logic (src/lib/rechner.ts, English presentation in src/lib/rechner-en.ts). The lifetime calculator
+// as decided by the operator on 22 December 2026 (.claude/rules/rechner.md, "Lebensdauer-Rechner"): it calculates with
+// the usable rod length in cm (no handle subtracted any more) and gives every result as a range, the larger wear per
+// strike giving the smaller end; with a single value for the wear it gives single values. The duration is shown in
+// weeks with both ends while the smaller end is below one year, else in years with both ends. Rounded: strikes,
+// ignitions and weeks to hundreds from 1,000, to tens from 100; years to halves below 10, whole above, "über 100" /
+// "over 100" above 100. Where only the smaller end of the weeks rounds to 0 the duration reads "bis zu …" / "up to
+// …", where both do "unter 1 Woche" / "under 1 week". The operator's examples: Bushmen Hardy XL about 1,700 to 4,200
+// strikes, Forest Fundamentals Beast 8 5,600 to 14,000. German and English show the same numbers.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import daten from '../../src/data/rechner.json';
+import { parseFrontmatter } from 'astro/markdown';
 import {
   altersAnzeige,
   altersgruppeText,
@@ -9,18 +20,30 @@ import {
   findeAltersgruppe,
   gruppenImBereich,
   hoechstesAlter,
+  jahreGerundet,
   laengeCmText,
   lebensdauerAnzeige,
   lebensdauerParameter,
   lebensdauerStandard,
   quellenAus,
+  sinnvollGerundet,
   spanneText,
   WOCHEN_PRO_JAHR,
   type Altersgruppe,
+  type Bereich,
+  type LebensdauerEingabe,
+  type LebensdauerErgebnis,
   type LebensdauerParameter,
   type RechnerDaten,
 } from '../../src/lib/rechner';
-import { altersAnzeigeEn, highestAge, hinweisEn, laengeCmTextEn, spanneTextEn } from '../../src/lib/rechner-en';
+import {
+  altersAnzeigeEn,
+  highestAge,
+  hinweisEn,
+  laengeCmTextEn,
+  lebensdauerAnzeigeEn,
+  spanneTextEn,
+} from '../../src/lib/rechner-en';
 import {
   alleAlter,
   gruppeFuer,
@@ -31,112 +54,396 @@ import {
 
 const DATEN = daten as RechnerDaten;
 
-// Fixed parameters, independent of the (still preliminary) values in rechner.json.
-const P: LebensdauerParameter = {
-  dichte_g_cm3: 6,
-  abtrag_mg_pro_zug: 5,
-  rest_durchmesser_mm: 3,
-  griff_laenge_mm: 25,
-};
+// Fixed parameters, independent of the values in rechner.json: the wear as a range (as the data has it since
+// 22 December 2026) and as a single value (once the operator has measured it).
+const P: LebensdauerParameter = { dichte_g_cm3: 6, abtrag_mg_pro_zug: { min: 6, max: 15 }, rest_durchmesser_mm: 3 };
+const EINZELN: LebensdauerParameter = { ...P, abtrag_mg_pro_zug: { min: 5, max: 5 } };
+
+const eingabe = (
+  nutzbare_laenge_cm: number,
+  durchmesser_mm: number,
+  zuege_pro_zuendung = 5,
+  zuendungen_pro_woche = 3,
+): LebensdauerEingabe => ({ nutzbare_laenge_cm, durchmesser_mm, zuege_pro_zuendung, zuendungen_pro_woche });
+
+/** Every number of a result, also those inside the ranges. */
+const zahlenIn = (erg: LebensdauerErgebnis) =>
+  Object.values(erg).flatMap((w) => (typeof w === 'number' ? [w] : w && typeof w === 'object' ? Object.values(w) : []));
+
+/** A measured rod of the product data: usable rod length and diameter (src/content/produkte/<datei>). */
+function stab(datei: string): { laenge: number; durchmesser: number } {
+  const m = JSON.parse(readFileSync(new URL(`../../src/content/produkte/${datei}`, import.meta.url), 'utf8')).messungen;
+  return { laenge: m.nutzbare_stablaenge_cm, durchmesser: m.durchmesser_mm };
+}
 
 describe('berechneLebensdauer', () => {
-  it('follows the documented formula step by step', () => {
-    const e = { laenge_mm: 100, durchmesser_mm: 10, zuege_pro_zuendung: 5, zuendungen_pro_woche: 3 };
-    const erg = berechneLebensdauer(e, P);
-    const volumen = (Math.PI / 4) * (10 ** 2 - 3 ** 2) * 75; // mm³
+  it('follows the documented formula step by step with the usable rod length in cm; the larger wear gives the smaller end', () => {
+    const erg = berechneLebensdauer(eingabe(7.5, 10), P);
+    const volumen = (Math.PI / 4) * (10 ** 2 - 3 ** 2) * 75; // mm³, 7.5 cm = 75 mm, nothing subtracted
     const masse = volumen * 6; // mm³ * g/cm³ = mg
     expect(erg.nutzbar).toBe(true);
-    expect(erg.nutzbareLaenge_mm).toBe(75);
+    expect(erg.grund).toBeNull();
     expect(erg.volumen_mm3).toBeCloseTo(volumen, 6);
     expect(erg.masse_mg).toBeCloseTo(masse, 6);
-    expect(erg.zuege).toBeCloseTo(masse / 5, 6);
-    expect(erg.zuendungen).toBeCloseTo(masse / 5 / 5, 6);
-    expect(erg.wochen).toBeCloseTo(masse / 5 / 5 / 3, 6);
-    expect(erg.jahre).toBeCloseTo(erg.wochen / WOCHEN_PRO_JAHR, 9);
+    const bereich = (b: Bereich) => [b.min, b.max];
+    const nahe = (ist: Bereich, soll: [number, number]) => {
+      expect(ist.min).toBeCloseTo(soll[0], 6);
+      expect(ist.max).toBeCloseTo(soll[1], 6);
+    };
+    nahe(erg.zuege, [masse / 15, masse / 6]);
+    nahe(erg.zuendungen, [masse / 15 / 5, masse / 6 / 5]);
+    nahe(erg.wochen, [masse / 15 / 5 / 3, masse / 6 / 5 / 3]);
+    nahe(erg.jahre, [erg.wochen.min / WOCHEN_PRO_JAHR, erg.wochen.max / WOCHEN_PRO_JAHR]);
+    for (const b of [erg.zuege, erg.zuendungen, erg.wochen, erg.jahre])
+      expect(b.min, `${bereich(b)}`).toBeLessThan(b.max);
+    // no field of the former calculation with a handle
+    expect(Object.keys(erg).sort()).toEqual(
+      ['grund', 'jahre', 'masse_mg', 'nutzbar', 'volumen_mm3', 'wochen', 'zuege', 'zuendungen'].sort(),
+    );
   });
 
   it('converts units correctly: 1 cm³ of a rod with density 1 weighs 1000 mg', () => {
-    // d chosen so that pi/4 * d² * L = 1000 mm³ with L = 10 mm usable length
+    // d chosen so that pi/4 * d² * L = 1000 mm³ with L = 1 cm usable rod length
     const d = Math.sqrt(1000 / 10 / (Math.PI / 4));
-    const erg = berechneLebensdauer(
-      { laenge_mm: 10, durchmesser_mm: d, zuege_pro_zuendung: 1, zuendungen_pro_woche: 1 },
-      { dichte_g_cm3: 1, abtrag_mg_pro_zug: 1, rest_durchmesser_mm: 0, griff_laenge_mm: 0 },
-    );
+    const erg = berechneLebensdauer(eingabe(1, d, 1, 1), {
+      dichte_g_cm3: 1,
+      abtrag_mg_pro_zug: { min: 1, max: 1 },
+      rest_durchmesser_mm: 0,
+    });
+    expect(erg.volumen_mm3).toBeCloseTo(1000, 6);
     expect(erg.masse_mg).toBeCloseTo(1000, 6);
-    expect(erg.zuege).toBeCloseTo(1000, 6);
+    expect(erg.zuege.min).toBeCloseTo(1000, 6);
+    expect(erg.zuege.max).toBeCloseTo(1000, 6);
   });
 
-  it('doubles the strikes when the usable length doubles', () => {
-    const a = berechneLebensdauer(
-      { laenge_mm: 75, durchmesser_mm: 10, zuege_pro_zuendung: 5, zuendungen_pro_woche: 3 },
-      P,
-    );
-    const b = berechneLebensdauer(
-      { laenge_mm: 125, durchmesser_mm: 10, zuege_pro_zuendung: 5, zuendungen_pro_woche: 3 },
-      P,
-    );
-    expect(b.zuege / a.zuege).toBeCloseTo(2, 9);
+  it('doubles both ends when the usable rod length doubles', () => {
+    const a = berechneLebensdauer(eingabe(7.5, 10), P);
+    const b = berechneLebensdauer(eingabe(15, 10), P);
+    expect(b.zuege.min / a.zuege.min).toBeCloseTo(2, 9);
+    expect(b.zuege.max / a.zuege.max).toBeCloseTo(2, 9);
+  });
+
+  it('a single value for the wear (once measured) gives single values: both ends equal, in the data as a number, as { min, max } or as { min }', () => {
+    const erg = berechneLebensdauer(eingabe(6, 10), EINZELN);
+    for (const b of [erg.zuege, erg.zuendungen, erg.wochen, erg.jahre]) expect(b.min).toBe(b.max);
+    expect(erg.zuege.min).toBeCloseTo(erg.masse_mg / 5, 9);
+
+    const mit = (wert: unknown) => {
+      const d = structuredClone(DATEN) as RechnerDaten;
+      d.lebensdauer.parameter.abtrag_mg_pro_zug.wert = wert as number;
+      return lebensdauerParameter(d).abtrag_mg_pro_zug;
+    };
+    expect(mit(6)).toEqual({ min: 6, max: 6 });
+    expect(mit({ min: 6, max: 6 })).toEqual({ min: 6, max: 6 });
+    expect(mit({ min: 6 })).toEqual({ min: 6, max: 6 });
+    expect(mit({ min: 6, max: 15 })).toEqual({ min: 6, max: 15 });
+    // without a value nothing is calculated, and nothing is NaN
+    expect(mit(null)).toEqual({ min: 0, max: 0 });
+    const ohne = structuredClone(DATEN) as RechnerDaten;
+    ohne.lebensdauer.parameter.abtrag_mg_pro_zug.wert = null;
+    const leer = berechneLebensdauer(lebensdauerStandard(ohne), lebensdauerParameter(ohne));
+    expect(leer.grund).toBe('eingabe');
+    expect(zahlenIn(leer).every(Number.isFinite)).toBe(true);
   });
 
   it.each([
-    ['rod not longer than the grip', { laenge_mm: 25, durchmesser_mm: 10 }, 'laenge'],
-    ['rod shorter than the grip', { laenge_mm: 10, durchmesser_mm: 10 }, 'laenge'],
-    ['diameter equal to the rest diameter', { laenge_mm: 100, durchmesser_mm: 3 }, 'durchmesser'],
-    ['diameter below the rest diameter', { laenge_mm: 100, durchmesser_mm: 2 }, 'durchmesser'],
-  ] as const)('returns 0 with a reason for %s', (_, masse, grund) => {
-    const erg = berechneLebensdauer({ ...masse, zuege_pro_zuendung: 5, zuendungen_pro_woche: 3 }, P);
+    ['no usable rod length', eingabe(0, 10), 'laenge'],
+    ['a negative usable rod length', eingabe(-1, 10), 'laenge'],
+    ['a usable rod length that is no number', eingabe(Number.NaN, 10), 'laenge'],
+    ['diameter equal to the rest diameter', eingabe(6, 3), 'durchmesser'],
+    ['diameter below the rest diameter', eingabe(6, 2), 'durchmesser'],
+  ] as const)('returns 0 with a reason for %s', (_, e, grund) => {
+    const erg = berechneLebensdauer(e, P);
     expect(erg.nutzbar).toBe(false);
     expect(erg.grund).toBe(grund);
-    expect(erg.zuege).toBe(0);
-    expect(erg.jahre).toBe(0);
+    for (const b of [erg.zuege, erg.zuendungen, erg.wochen, erg.jahre]) expect(b).toEqual({ min: 0, max: 0 });
+    expect([erg.volumen_mm3, erg.masse_mg]).toEqual([0, 0]);
   });
 
-  it('never returns NaN or Infinity for invalid input', () => {
-    const erg = berechneLebensdauer(
-      { laenge_mm: 100, durchmesser_mm: 10, zuege_pro_zuendung: 0, zuendungen_pro_woche: 0 },
-      { ...P, abtrag_mg_pro_zug: 0 },
-    );
+  it('just above the limits there is a result: 0.01 cm usable rod length, 0.01 mm over the rest diameter', () => {
+    expect(berechneLebensdauer(eingabe(0.01, 10), P).nutzbar).toBe(true);
+    expect(berechneLebensdauer(eingabe(6, 3.01), P).nutzbar).toBe(true);
+  });
+
+  it.each([
+    ['no strikes per ignition', eingabe(6, 10, 0, 3), P],
+    ['no ignitions per week', eingabe(6, 10, 5, 0), P],
+    ['no wear at the smaller end', eingabe(6, 10), { ...P, abtrag_mg_pro_zug: { min: 0, max: 15 } }],
+    ['no wear at the larger end', eingabe(6, 10), { ...P, abtrag_mg_pro_zug: { min: 6, max: 0 } }],
+    ['no density', eingabe(6, 10), { ...P, dichte_g_cm3: 0 }],
+  ] as const)('never returns NaN or Infinity, but the reason "eingabe", for %s', (_, e, p) => {
+    const erg = berechneLebensdauer(e, p);
+    expect(erg.nutzbar).toBe(false);
     expect(erg.grund).toBe('eingabe');
-    for (const wert of Object.values(erg)) {
-      if (typeof wert === 'number') expect(Number.isFinite(wert)).toBe(true);
-    }
+    expect(zahlenIn(erg).filter((n) => !Number.isFinite(n))).toEqual([]);
   });
 
-  it('stays finite over the whole slider range', () => {
+  it('stays finite over the whole slider range, as a range with the smaller end first', () => {
     const r = DATEN.lebensdauer.regler;
     const p = lebensdauerParameter(DATEN);
-    for (const laenge_mm of [r.laenge_mm.min, r.laenge_mm.max]) {
-      for (const durchmesser_mm of [r.durchmesser_mm.min, r.durchmesser_mm.max]) {
-        for (const zuege_pro_zuendung of [r.zuege_pro_zuendung.min, r.zuege_pro_zuendung.max]) {
-          for (const zuendungen_pro_woche of [r.zuendungen_pro_woche.min, r.zuendungen_pro_woche.max]) {
-            const erg = berechneLebensdauer({ laenge_mm, durchmesser_mm, zuege_pro_zuendung, zuendungen_pro_woche }, p);
-            const anzeige = lebensdauerAnzeige(
-              { laenge_mm, durchmesser_mm, zuege_pro_zuendung, zuendungen_pro_woche },
-              erg,
-              p,
-            );
-            expect(anzeige.satz).not.toMatch(/NaN|undefined|Infinity/);
+    const enden = (name: string) => [r[name].min, r[name].max];
+    let faelle = 0;
+    for (const laenge of enden('nutzbare_laenge_cm'))
+      for (const durchmesser of enden('durchmesser_mm'))
+        for (const zpz of enden('zuege_pro_zuendung'))
+          for (const zpw of enden('zuendungen_pro_woche')) {
+            const e = eingabe(laenge, durchmesser, zpz, zpw);
+            const erg = berechneLebensdauer(e, p);
+            expect(erg.nutzbar, JSON.stringify(e)).toBe(true);
+            expect(zahlenIn(erg).every(Number.isFinite), JSON.stringify(e)).toBe(true);
+            expect(erg.zuege.min, JSON.stringify(e)).toBeLessThan(erg.zuege.max);
+            for (const anzeige of [lebensdauerAnzeige(e, erg, p), lebensdauerAnzeigeEn(e, erg, p)])
+              for (const text of [anzeige.satz, ...Object.values(anzeige.felder)])
+                expect(text, JSON.stringify(e)).not.toMatch(/NaN|undefined|Infinity|null/);
+            faelle++;
           }
-        }
-      }
-    }
+    expect(faelle).toBe(16);
   });
 });
 
+/** A usable result with the given weeks (both ends), the rest derived as the calculation would. */
+function mitWochen(wochenMin: number, wochenMax: number): LebensdauerErgebnis {
+  return {
+    nutzbar: true,
+    grund: null,
+    volumen_mm3: 1000,
+    masse_mg: 6000,
+    zuege: { min: 15 * wochenMin, max: 15 * wochenMax },
+    zuendungen: { min: 3 * wochenMin, max: 3 * wochenMax },
+    wochen: { min: wochenMin, max: wochenMax },
+    jahre: { min: wochenMin / WOCHEN_PRO_JAHR, max: wochenMax / WOCHEN_PRO_JAHR },
+  };
+}
+const mitJahren = (min: number, max: number) => mitWochen(min * WOCHEN_PRO_JAHR, max * WOCHEN_PRO_JAHR);
+
+/** The German text of a field as it reads in English: numbers in English format, the words translated. */
+function aufEnglisch(text: string): string {
+  const woerter: Record<string, string> = {
+    bis: 'to',
+    unter: 'under',
+    über: 'over',
+    'bis zu': 'up to',
+    Woche: 'week',
+    Wochen: 'weeks',
+    Jahr: 'year',
+    Jahre: 'years',
+  };
+  return text
+    .replace(/\d{1,3}(?:\.\d{3})*(?:,\d+)?/g, (z) => z.replace(/\./g, '#').replace(',', '.').replace(/#/g, ','))
+    .replace(/bis zu|\p{L}+/gu, (w) => woerter[w] ?? `<${w}>`);
+}
+
 describe('lebensdauerAnzeige', () => {
-  it('formats German numbers and marks preliminary assumptions', () => {
-    const e = { laenge_mm: 100, durchmesser_mm: 10, zuege_pro_zuendung: 5, zuendungen_pro_woche: 3 };
-    const anzeige = lebensdauerAnzeige(e, berechneLebensdauer(e, P), P, { annahmen: true });
-    // 6432 strikes -> rounded to tens, German thousands separator
-    expect(anzeige.felder.zuege).toBe('6.430');
-    expect(anzeige.felder.jahre).toBe('8,2');
-    expect(anzeige.satz).toMatch(/^Mit den vorläufigen Annahmen/);
+  const real = lebensdauerParameter(DATEN);
+
+  it('the operator’s examples with the real parameters: Bushmen Hardy XL about 1,700 to 4,200 strikes, Beast 8 5,600 to 14,000', () => {
+    for (const [datei, zuege, zuegeEn] of [
+      ['stab-bushmen-hardy-xl.json', '1.700 bis 4.200', '1,700 to 4,200'],
+      ['stab-forest-fundamentals-beast-8-zoll.json', '5.600 bis 14.000', '5,600 to 14,000'],
+    ]) {
+      const { laenge, durchmesser } = stab(datei);
+      const e = eingabe(laenge, durchmesser);
+      const erg = berechneLebensdauer(e, real);
+      expect(lebensdauerAnzeige(e, erg, real).felder.zuege, datei).toBe(zuege);
+      expect(lebensdauerAnzeigeEn(e, erg, real).felder.zuege, datei).toBe(zuegeEn);
+    }
   });
 
-  it('explains why the result is 0', () => {
-    const e = { laenge_mm: 20, durchmesser_mm: 10, zuege_pro_zuendung: 5, zuendungen_pro_woche: 3 };
-    const anzeige = lebensdauerAnzeige(e, berechneLebensdauer(e, P), P);
-    expect(anzeige.satz).toContain('im Griff stecken');
+  it('the default values (own rod, 6 cm, 10 mm, 5 strikes per ignition, 3 ignitions per week), written out in both languages', () => {
+    const e = lebensdauerStandard(DATEN);
+    expect(e).toEqual(eingabe(6, 10, 5, 3));
+    const erg = berechneLebensdauer(e, real);
+    const de = lebensdauerAnzeige(e, erg, real);
+    expect(de.satz).toBe('Der Stab reicht für etwa 1.700 bis 4.300 Züge, bei deiner Nutzung also für 2 bis 5,5 Jahre.');
+    expect(de.felder).toEqual({
+      zuege: '1.700 bis 4.300',
+      zuendungen: '340 bis 860',
+      dauer: '2 bis 5,5 Jahre',
+      volumen_cm3: '4,29',
+      masse_g: '25,7',
+    });
+    const en = lebensdauerAnzeigeEn(e, erg, real);
+    expect(en.satz).toBe('The rod will last for about 1,700 to 4,300 strikes, or 2 to 5.5 years with your use.');
+    expect(en.felder).toEqual({
+      zuege: '1,700 to 4,300',
+      zuendungen: '340 to 860',
+      dauer: '2 to 5.5 years',
+      volumen_cm3: '4.29',
+      masse_g: '25.7',
+    });
+  });
+
+  it('rounds so that nothing looks more exact than it is: hundreds from 1,000, tens from 100, whole numbers below; years to halves below 10, whole above', () => {
+    for (const [n, soll] of [
+      [0.4, 0],
+      [0.5, 1],
+      [99.4, 99],
+      [99.5, 100],
+      [104.9, 100],
+      [105, 110],
+      [994.9, 990],
+      [995, 1000],
+      [1049, 1000],
+      [1050, 1100],
+      [1685.27, 1700],
+      [4213.18, 4200],
+      [13994.17, 14000],
+      [61418.14, 61400],
+    ])
+      expect(sinnvollGerundet(n), `${n}`).toBe(soll);
+    for (const [n, soll] of [
+      [1, 1],
+      [1.24, 1],
+      [1.25, 1.5],
+      [2.19, 2],
+      [5.48, 5.5],
+      [9.74, 9.5],
+      [9.75, 10],
+      [9.99, 10],
+      [10.4, 10],
+      [10.5, 11],
+      [100.4, 100],
+      [100.5, 101],
+    ])
+      expect(jahreGerundet(n), `${n}`).toBe(soll);
+  });
+
+  it.each([
+    // [weeks min, weeks max, duration German, duration English]
+    [0.1, 0.4, 'unter 1 Woche', 'under 1 week'],
+    [0.49, 0.9, 'bis zu 1 Woche', 'up to 1 week'],
+    [0.4, 1.6, 'bis zu 2 Wochen', 'up to 2 weeks'],
+    [0.2, 150 / 7, 'bis zu 21 Wochen', 'up to 21 weeks'],
+    [0.5, 1.2, '1 Woche', '1 week'],
+    [1, 1.4, '1 Woche', '1 week'],
+    [1, 2.5, '1 bis 3 Wochen', '1 to 3 weeks'],
+    [2, 2, '2 Wochen', '2 weeks'],
+    [20, 50, '20 bis 50 Wochen', '20 to 50 weeks'],
+    [44, 110, '44 bis 110 Wochen', '44 to 110 weeks'],
+    // the smaller end just below one year: weeks; at one year: years, both ends
+    [WOCHEN_PRO_JAHR - 0.01, 130, '52 bis 130 Wochen', '52 to 130 weeks'],
+    [WOCHEN_PRO_JAHR, 2.5 * WOCHEN_PRO_JAHR, '1 bis 2,5 Jahre', '1 to 2.5 years'],
+  ])('weeks %s to %s: „%s“, the sentence ending with it', (min, max, de, en) => {
+    const erg = mitWochen(min, max);
+    const e = eingabe(6, 10);
+    const a = lebensdauerAnzeige(e, erg, P);
+    const b = lebensdauerAnzeigeEn(e, erg, P);
+    expect(a.felder.dauer).toBe(de);
+    expect(b.felder.dauer).toBe(en);
+    // „… also für bis zu 1 Woche.“
+    expect(a.satz).toMatch(new RegExp(`, bei deiner Nutzung also für ${de}\\.$`));
+    expect(b.satz).toMatch(new RegExp(`, or ${en} with your use\\.$`));
+  });
+
+  it.each([
+    // [years min, years max, German, English]
+    [1, 1.2, '1 Jahr', '1 year'],
+    [1.1, 1.24, '1 Jahr', '1 year'],
+    [1.2, 1.3, '1 bis 1,5 Jahre', '1 to 1.5 years'],
+    [1.5, 1.5, '1,5 Jahre', '1.5 years'],
+    [2.19, 5.48, '2 bis 5,5 Jahre', '2 to 5.5 years'],
+    [9.74, 24.4, '9,5 bis 24 Jahre', '9.5 to 24 years'],
+    [10, 10.4, '10 Jahre', '10 years'],
+    [40.3, 100.7, '40 bis über 100 Jahre', '40 to over 100 years'],
+    [94.17, 235.4, '94 bis über 100 Jahre', '94 to over 100 years'],
+    [101, 250, 'über 100 Jahre', 'over 100 years'],
+    [470.8, 1177, 'über 100 Jahre', 'over 100 years'],
+  ])('years %s to %s: „%s“', (min, max, de, en) => {
+    const erg = mitJahren(min, max);
+    const e = eingabe(6, 10);
+    expect(lebensdauerAnzeige(e, erg, P).felder.dauer).toBe(de);
+    expect(lebensdauerAnzeigeEn(e, erg, P).felder.dauer).toBe(en);
+  });
+
+  it('strikes and ignitions as a range, a single value where both ends read the same; the sentence names strikes and duration', () => {
+    const e = eingabe(6, 10);
+    const erg = { ...mitJahren(2, 5), zuege: { min: 1640, max: 1649 }, zuendungen: { min: 990, max: 2475 } };
+    const de = lebensdauerAnzeige(e, erg, P);
+    expect([de.felder.zuege, de.felder.zuendungen]).toEqual(['1.600', '990 bis 2.500']);
+    expect(de.satz).toBe('Der Stab reicht für etwa 1.600 Züge, bei deiner Nutzung also für 2 bis 5 Jahre.');
+    const en = lebensdauerAnzeigeEn(e, erg, P);
+    expect([en.felder.zuege, en.felder.zuendungen]).toEqual(['1,600', '990 to 2,500']);
+    expect(en.satz).toBe('The rod will last for about 1,600 strikes, or 2 to 5 years with your use.');
+    // a single value for the wear: single values everywhere
+    const einzeln = berechneLebensdauer(e, EINZELN);
+    const d = lebensdauerAnzeige(e, einzeln, EINZELN);
+    for (const feld of ['zuege', 'zuendungen', 'dauer'] as const) expect(d.felder[feld], feld).not.toMatch(/ bis /);
+    expect(lebensdauerAnzeigeEn(e, einzeln, EINZELN).satz).not.toMatch(/ to /);
+  });
+
+  it.each([
+    [
+      'laenge',
+      eingabe(0, 10),
+      'Ergebnis: 0 Züge. Ohne nutzbare Stablänge gibt es nichts abzuschaben.',
+      'Result: 0 strikes. Without any usable rod length there is nothing to scrape off.',
+    ],
+    [
+      'durchmesser',
+      eingabe(6, 2.5),
+      'Ergebnis: 0 Züge. Der Durchmesser von 2,5 mm liegt nicht über dem Rest-Durchmesser von 3 mm, ab dem ein Stab als verbraucht gilt.',
+      'Result: 0 strikes. The diameter of 2.5 mm is not greater than the remaining diameter of 3 mm, at which a rod is considered spent.',
+    ],
+    [
+      'eingabe',
+      eingabe(6, 10, 0, 3),
+      'Ergebnis: 0 Züge. Mit diesen Werten lässt sich nichts berechnen. Bitte prüfe die Eingaben.',
+      'Result: 0 strikes. Nothing can be calculated with these values. Please check the inputs.',
+    ],
+  ] as const)('explains why the result is 0 (%s), every tile 0, no word of a handle', (grund, e, de, en) => {
+    const erg = berechneLebensdauer(e, P);
+    expect(erg.grund).toBe(grund);
+    const a = lebensdauerAnzeige(e, erg, P);
+    const b = lebensdauerAnzeigeEn(e, erg, P);
+    expect(a.satz).toBe(de);
+    expect(b.satz).toBe(en);
+    for (const x of [a, b]) {
+      expect([x.felder.zuege, x.felder.zuendungen, x.felder.dauer]).toEqual(['0', '0', '0']);
+      expect(x.satz).not.toMatch(/Griff|handle/i);
+    }
+  });
+
+  it('German and English show the same numbers and units, from the slider ends to the measured rods', () => {
+    const r = DATEN.lebensdauer.regler;
+    const staebe = [
+      'stab-bushmen-hardy-xl.json',
+      'stab-ember-rock-xxl.json',
+      'stab-forest-fundamentals-beast-8-zoll.json',
+      'stab-silent-bushcraft-xxxl.json',
+    ].map(stab);
+    const eingaben: LebensdauerEingabe[] = [
+      lebensdauerStandard(DATEN),
+      ...staebe.map((s) => eingabe(s.laenge, s.durchmesser)),
+      ...staebe.map((s) => eingabe(s.laenge, s.durchmesser, 1, 1)),
+      eingabe(r.nutzbare_laenge_cm.min, r.durchmesser_mm.min, r.zuege_pro_zuendung.max, r.zuendungen_pro_woche.max),
+      eingabe(r.nutzbare_laenge_cm.min, r.durchmesser_mm.min, 30, 3),
+      eingabe(r.nutzbare_laenge_cm.min, r.durchmesser_mm.min, 1, 1),
+      eingabe(r.nutzbare_laenge_cm.max, r.durchmesser_mm.max, 1, 1),
+      eingabe(r.nutzbare_laenge_cm.max, r.durchmesser_mm.max, 1, 5),
+      eingabe(0, 10),
+      eingabe(6, 3),
+    ];
+    const dauern = new Set<string>();
+    for (const e of eingaben) {
+      const erg = berechneLebensdauer(e, real);
+      const de = lebensdauerAnzeige(e, erg, real).felder;
+      const en = lebensdauerAnzeigeEn(e, erg, real).felder;
+      for (const feld of Object.keys(de) as (keyof typeof de)[])
+        expect(en[feld], `${feld} for ${JSON.stringify(e)}: „${de[feld]}“`).toBe(aufEnglisch(de[feld]));
+      dauern.add(de.dauer.replace(/[\d.,]+/g, '#'));
+    }
+    // Control: the cases cover weeks, years, "bis zu", "unter 1", "über 100" and the error case.
+    expect([...dauern].sort()).toEqual(
+      [
+        '#',
+        '# bis # Jahre',
+        '# bis # Wochen',
+        '# bis über # Jahre',
+        'bis zu # Woche',
+        'unter # Woche',
+        'über # Jahre',
+      ].sort(),
+    );
   });
 });
 
@@ -227,6 +534,59 @@ describe('rechner.json', () => {
   it('produces a usable default result', () => {
     const erg = berechneLebensdauer(lebensdauerStandard(DATEN), lebensdauerParameter(DATEN));
     expect(erg.nutzbar).toBe(true);
+  });
+
+  it('the parameters of the lifetime calculator as decided on 22 December 2026: wear 6 to 15 mg from the hobby test (source as in the buying guide), density and rest diameter assumed, no handle length', () => {
+    const { parameter } = DATEN.lebensdauer;
+    expect(Object.keys(parameter).sort()).toEqual(['abtrag_mg_pro_zug', 'dichte_g_cm3', 'rest_durchmesser_mm']);
+    const abtrag = parameter.abtrag_mg_pro_zug;
+    expect([abtrag.wert, abtrag.einheit, abtrag.status]).toEqual([{ min: 6, max: 15 }, 'mg', 'quelle']);
+    // 0.1 oz (28.349523125 g per oz) divided by about 460 and 190 strikes, rounded to whole milligrams
+    const mg = 0.1 * 28.349523125 * 1000;
+    expect([Math.round(mg / 460), Math.round(mg / 190)]).toEqual([6, 15]);
+    // Title, address and retrieval date as in the source list of the German buying guide.
+    const artikel = parseFrontmatter(
+      readFileSync(new URL('../../src/content/blog/feuerstahl-worauf-achten.md', import.meta.url), 'utf8'),
+    ).frontmatter as { quellen: { titel: string; url: string; abgerufen: unknown }[] };
+    const quelle = artikel.quellen.find((q) => q.url === (abtrag.quelle as { url: string }).url);
+    expect(quelle, 'the source of the wear in the buying guide').toBeDefined();
+    const tag = (d: unknown) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d));
+    expect(abtrag.quelle).toEqual({ titel: quelle!.titel, url: quelle!.url, abgerufen: tag(quelle!.abgerufen) });
+    expect([parameter.dichte_g_cm3.wert, parameter.dichte_g_cm3.status]).toEqual([6, 'annahme']);
+    expect([parameter.rest_durchmesser_mm.wert, parameter.rest_durchmesser_mm.einheit]).toEqual([3, 'mm']);
+    expect(parameter.rest_durchmesser_mm.status).toBe('annahme');
+    expect(lebensdauerParameter(DATEN)).toEqual({
+      dichte_g_cm3: 6,
+      abtrag_mg_pro_zug: { min: 6, max: 15 },
+      rest_durchmesser_mm: 3,
+    });
+  });
+
+  it('the sliders of the lifetime calculator: usable rod length in cm (default 6), diameter in mm (default 10), both with steps of 0.1 and values exact to 0.01', () => {
+    const { regler } = DATEN.lebensdauer;
+    expect(Object.keys(regler)).toEqual([
+      'nutzbare_laenge_cm',
+      'durchmesser_mm',
+      'zuege_pro_zuendung',
+      'zuendungen_pro_woche',
+    ]);
+    const { nutzbare_laenge_cm: laenge, durchmesser_mm: durchmesser } = regler;
+    expect([laenge.label, laenge.einheit, laenge.default, laenge.step, laenge.genau]).toEqual([
+      'Nutzbare Stablänge',
+      'cm',
+      6,
+      0.1,
+      0.01,
+    ]);
+    expect([durchmesser.einheit, durchmesser.default, durchmesser.step, durchmesser.genau]).toEqual([
+      'mm',
+      10,
+      0.1,
+      0.01,
+    ]);
+    // a step of 0.01 would make the arrow keys useless; the precision is finer than the step
+    for (const r of [laenge, durchmesser]) expect(r.genau!).toBeLessThan(r.step);
+    for (const r of [regler.zuege_pro_zuendung, regler.zuendungen_pro_woche]) expect(r.genau).toBeUndefined();
   });
 });
 

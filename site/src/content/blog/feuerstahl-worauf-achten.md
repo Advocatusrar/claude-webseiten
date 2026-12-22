@@ -179,7 +179,7 @@ Wie weit Herstellerangabe und Praxis auseinanderliegen können, zeigt ein Hobbyt
 
 Für dich heißt das: Vergleiche Größe und, wenn angegeben, Härte.
 
-Der [Lebensdauer-Rechner](../../rechner/#rechner-lebensdauer) schätzt aus Länge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Seine Parameter sind derzeit meine vorläufigen Annahmen, keine Messwerte.
+Der [Lebensdauer-Rechner](../../rechner/#rechner-lebensdauer) schätzt aus nutzbarer Stablänge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Das Ergebnis ist eine Spanne. Den Abtrag pro Zug nimmt er aus diesem Hobbytest, Dichte und Rest-Durchmesser sind Annahmen.
 
 ## Spielt die Rezeptur eine Rolle?
 

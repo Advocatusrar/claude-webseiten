@@ -12,7 +12,8 @@ export type Status = 'annahme' | 'quelle' | 'gemessen' | 'regel' | (string & {})
 export interface Parameter {
   label: string;
   einheit?: string;
-  wert: number | null;
+  /** A single value or, where only a range is known, `{ min, max }`. */
+  wert: number | Spanne | null;
   status?: Status;
   quelle?: unknown;
   quellen?: unknown;
@@ -27,6 +28,8 @@ export interface Regler {
   min: number;
   max: number;
   step: number;
+  /** Finer precision than `step` that typed values and the values of a measured rod keep (length and diameter). */
+  genau?: number;
   default: number;
 }
 
@@ -214,13 +217,20 @@ export function beschreibeWert(wert: unknown): string {
 
 export interface LebensdauerParameter {
   dichte_g_cm3: number;
-  abtrag_mg_pro_zug: number;
+  /** Material removed per strike; both ends are equal once there is a single value. */
+  abtrag_mg_pro_zug: Bereich;
   rest_durchmesser_mm: number;
-  griff_laenge_mm: number;
+}
+
+/** A range of the calculation: smaller and larger end. */
+export interface Bereich {
+  min: number;
+  max: number;
 }
 
 export interface LebensdauerEingabe {
-  laenge_mm: number;
+  /** Usable rod length: the part left for scraping, not the overall length. */
+  nutzbare_laenge_cm: number;
   durchmesser_mm: number;
   zuege_pro_zuendung: number;
   zuendungen_pro_woche: number;
@@ -229,13 +239,12 @@ export interface LebensdauerEingabe {
 export interface LebensdauerErgebnis {
   nutzbar: boolean;
   grund: 'laenge' | 'durchmesser' | 'eingabe' | null;
-  nutzbareLaenge_mm: number;
   volumen_mm3: number;
   masse_mg: number;
-  zuege: number;
-  zuendungen: number;
-  wochen: number;
-  jahre: number;
+  zuege: Bereich;
+  zuendungen: Bereich;
+  wochen: Bereich;
+  jahre: Bereich;
 }
 
 export const WOCHEN_PRO_JAHR = 365.25 / 7;
@@ -245,20 +254,25 @@ function num(wert: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+/** A parameter value as a range: `6` and `{ min: 6, max: 6 }` are the same. */
+function alsBereich(wert: number | Spanne | null | undefined): Bereich {
+  if (wert != null && typeof wert === 'object') return { min: num(wert.min), max: num(wert.max ?? wert.min) };
+  return { min: num(wert), max: num(wert) };
+}
+
 export function lebensdauerParameter(daten: RechnerDaten): LebensdauerParameter {
   const p = daten.lebensdauer.parameter;
   return {
     dichte_g_cm3: num(p.dichte_g_cm3?.wert),
-    abtrag_mg_pro_zug: num(p.abtrag_mg_pro_zug?.wert),
+    abtrag_mg_pro_zug: alsBereich(p.abtrag_mg_pro_zug?.wert),
     rest_durchmesser_mm: num(p.rest_durchmesser_mm?.wert),
-    griff_laenge_mm: num(p.griff_laenge_mm?.wert),
   };
 }
 
 export function lebensdauerStandard(daten: RechnerDaten): LebensdauerEingabe {
   const r = daten.lebensdauer.regler;
   return {
-    laenge_mm: num(r.laenge_mm?.default),
+    nutzbare_laenge_cm: num(r.nutzbare_laenge_cm?.default),
     durchmesser_mm: num(r.durchmesser_mm?.default),
     zuege_pro_zuendung: num(r.zuege_pro_zuendung?.default),
     zuendungen_pro_woche: num(r.zuendungen_pro_woche?.default),
@@ -266,133 +280,130 @@ export function lebensdauerStandard(daten: RechnerDaten): LebensdauerEingabe {
 }
 
 /**
- * Rough estimate, assumes the rod wears evenly:
- * usable length L_n = L - grip length
- * usable volume V = pi/4 * (d^2 - d_rest^2) * L_n            [mm^3]
- * mass m = V / 1000 [cm^3] * density [g/cm^3] * 1000          [mg]
+ * Rough estimate, assumes the rod wears evenly over its usable length L [mm]:
+ * usable volume V = pi/4 * (d^2 - d_rest^2) * L             [mm^3]
+ * mass m = V / 1000 [cm^3] * density [g/cm^3] * 1000        [mg]
  * strikes = m / wear per strike; ignitions = strikes / strikes per ignition;
  * weeks = ignitions / ignitions per week; years = weeks / (365.25 / 7)
+ * With a range for the wear, the larger wear gives the smaller end of every result.
  */
 export function berechneLebensdauer(e: LebensdauerEingabe, p: LebensdauerParameter): LebensdauerErgebnis {
-  const nutzbareLaenge = e.laenge_mm - p.griff_laenge_mm;
+  const laenge_mm = e.nutzbare_laenge_cm * 10;
+  const nichts = { min: 0, max: 0 };
   const leer = (grund: LebensdauerErgebnis['grund']): LebensdauerErgebnis => ({
     nutzbar: false,
     grund,
-    nutzbareLaenge_mm: Math.max(0, nutzbareLaenge),
     volumen_mm3: 0,
     masse_mg: 0,
-    zuege: 0,
-    zuendungen: 0,
-    wochen: 0,
-    jahre: 0,
+    zuege: nichts,
+    zuendungen: nichts,
+    wochen: nichts,
+    jahre: nichts,
   });
-  if (!(nutzbareLaenge > 0)) return leer('laenge');
+  if (!(laenge_mm > 0)) return leer('laenge');
   if (!(e.durchmesser_mm > p.rest_durchmesser_mm)) return leer('durchmesser');
-  if (!(p.abtrag_mg_pro_zug > 0 && p.dichte_g_cm3 > 0 && e.zuege_pro_zuendung > 0 && e.zuendungen_pro_woche > 0)) {
-    return leer('eingabe');
-  }
-  const volumen = (Math.PI / 4) * (e.durchmesser_mm ** 2 - p.rest_durchmesser_mm ** 2) * nutzbareLaenge;
+  const abtrag = p.abtrag_mg_pro_zug;
+  if (!(abtrag.min > 0 && abtrag.max > 0 && p.dichte_g_cm3 > 0)) return leer('eingabe');
+  if (!(e.zuege_pro_zuendung > 0 && e.zuendungen_pro_woche > 0)) return leer('eingabe');
+  const volumen = (Math.PI / 4) * (e.durchmesser_mm ** 2 - p.rest_durchmesser_mm ** 2) * laenge_mm;
   const masse = (volumen / 1000) * p.dichte_g_cm3 * 1000;
-  const zuege = masse / p.abtrag_mg_pro_zug;
-  const zuendungen = zuege / e.zuege_pro_zuendung;
-  const wochen = zuendungen / e.zuendungen_pro_woche;
+  const jeBereich = (b: Bereich, teiler: number): Bereich => ({ min: b.min / teiler, max: b.max / teiler });
+  const zuege = { min: masse / abtrag.max, max: masse / abtrag.min };
+  const zuendungen = jeBereich(zuege, e.zuege_pro_zuendung);
+  const wochen = jeBereich(zuendungen, e.zuendungen_pro_woche);
   return {
     nutzbar: true,
     grund: null,
-    nutzbareLaenge_mm: nutzbareLaenge,
     volumen_mm3: volumen,
     masse_mg: masse,
     zuege,
     zuendungen,
     wochen,
-    jahre: wochen / WOCHEN_PRO_JAHR,
+    jahre: jeBereich(wochen, WOCHEN_PRO_JAHR),
   };
 }
 
-function plural(n: number, einzahl: string, mehrzahl: string): string {
-  return n === 1 ? einzahl : mehrzahl;
+/**
+ * Rounding of strikes, ignitions and weeks, so that a rough estimate does not look exact: hundreds from 1000, tens
+ * from 100, whole numbers below.
+ */
+export function sinnvollGerundet(n: number): number {
+  if (n >= 1000) return Math.round(n / 100) * 100;
+  return n >= 100 ? Math.round(n / 10) * 10 : Math.round(n);
 }
 
-/** Whole numbers below 1000, tens from 1000 on (avoids false precision in a rough estimate). */
-function sinnvollGerundet(n: number): number {
-  return n >= 1000 ? Math.round(n / 10) * 10 : Math.round(n);
+/** Years: half years below 10, whole years from there. */
+export function jahreGerundet(jahre: number): number {
+  return jahre < 10 ? Math.round(jahre * 2) / 2 : Math.round(jahre);
 }
 
 /** Below half a week the rounded value would be 0, which reads like the error case. */
-const WENIGER_ALS_EINE_WOCHE = 0.5;
-/** Below this, "0,0 Jahre" would be shown. */
-const UNTER_EINEM_ZEHNTEL_JAHR = 0.05;
+export const WENIGER_ALS_EINE_WOCHE = 0.5;
+/** Above this, the years are no longer counted. */
+export const HOECHSTE_JAHRE = 100;
 
-function wochenText(wochen: number): string {
-  return wochen < WENIGER_ALS_EINE_WOCHE ? 'unter 1' : zahl(sinnvollGerundet(wochen));
+/** The duration is shown in weeks while its smaller end is below one year, else both ends in years. */
+export function dauerInWochen(erg: Pick<LebensdauerErgebnis, 'wochen'>): boolean {
+  return erg.wochen.min < WOCHEN_PRO_JAHR;
 }
 
-/** One decimal below 10 years, whole years up to 100, then "über 100". */
-function jahreText(jahre: number): string {
-  if (jahre <= 0) return zahl(0, 1);
-  if (jahre < UNTER_EINEM_ZEHNTEL_JAHR) return 'unter 0,1';
-  if (Math.round(jahre * 10) / 10 < 10) return zahl(jahre, 1);
-  if (Math.round(jahre) <= 100) return zahl(Math.round(jahre));
-  return 'über 100';
+/** "1.700 bis 4.200", or the one value when both ends read the same. */
+function alsSpanne(b: Bereich, text: (n: number) => string): string {
+  const [von, bis] = [text(b.min), text(b.max)];
+  return von === bis ? von : `${von} bis ${bis}`;
 }
+
+const anzahlText = (n: number) => zahl(sinnvollGerundet(n));
+/** Weeks: "unter 1", "bis zu 2" where only the smaller end rounds to 0, else a range. */
+const wochenSpanne = (b: Bereich) => {
+  if (b.max < WENIGER_ALS_EINE_WOCHE) return 'unter 1';
+  return b.min < WENIGER_ALS_EINE_WOCHE ? `bis zu ${anzahlText(b.max)}` : alsSpanne(b, anzahlText);
+};
+const jahreText = (n: number) =>
+  jahreGerundet(n) > HOECHSTE_JAHRE ? `über ${zahl(HOECHSTE_JAHRE)}` : zahlFlexibel(jahreGerundet(n));
 
 export interface LebensdauerAnzeige {
   satz: string;
   felder: {
     zuege: string;
     zuendungen: string;
-    wochen: string;
-    jahre: string;
+    dauer: string;
     masse_g: string;
     volumen_cm3: string;
-    nutzbare_laenge_mm: string;
   };
 }
 
-/**
- * Rounded, German-formatted values plus a summary sentence.
- * With `annahmen`, the sentence says that it rests on preliminary assumptions.
- */
+/** Rounded, German-formatted ranges plus the summary sentence. */
 export function lebensdauerAnzeige(
   e: LebensdauerEingabe,
   erg: LebensdauerErgebnis,
   p: LebensdauerParameter,
-  optionen: { annahmen?: boolean } = {},
 ): LebensdauerAnzeige {
-  // Strikes and ignitions use the same rounding, so they agree at 1 strike per ignition.
+  const zuege = alsSpanne(erg.zuege, anzahlText);
+  let dauer = zahl(0);
+  if (erg.nutzbar) {
+    const inWochen = dauerInWochen(erg);
+    const spanne = inWochen ? wochenSpanne(erg.wochen) : alsSpanne(erg.jahre, jahreText);
+    const einzahl = /^(\D* )?1$/.test(spanne);
+    const einheit = inWochen ? (einzahl ? 'Woche' : 'Wochen') : einzahl ? 'Jahr' : 'Jahre';
+    dauer = `${spanne} ${einheit}`;
+  }
   const felder = {
-    zuege: zahl(sinnvollGerundet(erg.zuege)),
-    zuendungen: zahl(sinnvollGerundet(erg.zuendungen)),
-    wochen: erg.nutzbar ? wochenText(erg.wochen) : zahl(0),
-    jahre: erg.nutzbar ? jahreText(erg.jahre) : zahl(0, 1),
+    zuege,
+    // Strikes and ignitions use the same rounding, so they agree at 1 strike per ignition.
+    zuendungen: alsSpanne(erg.zuendungen, anzahlText),
+    dauer,
     masse_g: zahl(erg.masse_mg / 1000, 1),
     volumen_cm3: zahl(erg.volumen_mm3 / 1000, 2),
-    nutzbare_laenge_mm: zahlFlexibel(erg.nutzbareLaenge_mm),
   };
-  const L = zahlFlexibel(e.laenge_mm);
-  const d = zahlFlexibel(e.durchmesser_mm);
   let satz: string;
   if (erg.nutzbar) {
-    const wochenGerundet = sinnvollGerundet(erg.wochen);
-    let dauer: string;
-    if (erg.wochen < WENIGER_ALS_EINE_WOCHE) dauer = 'weniger als eine Woche';
-    else if (erg.jahre < UNTER_EINEM_ZEHNTEL_JAHR)
-      dauer = `etwa ${felder.wochen} ${plural(wochenGerundet, 'Woche', 'Wochen')}`;
-    else dauer = `etwa ${felder.wochen} Wochen oder ${felder.jahre} Jahre`;
-    const anfang = optionen.annahmen
-      ? `Mit den vorläufigen Annahmen reicht ein Stab mit ${L} mm Länge und ${d} mm Durchmesser`
-      : `Ein Stab mit ${L} mm Länge und ${d} mm Durchmesser reicht`;
-    satz =
-      `${anfang} grob geschätzt für etwa ${felder.zuege} Züge. ` +
-      `Bei ${zahlFlexibel(e.zuege_pro_zuendung)} ${plural(e.zuege_pro_zuendung, 'Zug', 'Zügen')} pro Zündung sind das rund ${felder.zuendungen} Zündungen, ` +
-      `bei ${zahlFlexibel(e.zuendungen_pro_woche)} ${plural(e.zuendungen_pro_woche, 'Zündung', 'Zündungen')} pro Woche also ${dauer}.`;
+    satz = `Der Stab reicht für etwa ${zuege} Züge, bei deiner Nutzung also für ${dauer}.`;
   } else if (erg.grund === 'laenge') {
-    satz =
-      `Ergebnis: 0 Züge. Nach Abzug der ${zahlFlexibel(p.griff_laenge_mm)} mm, die im Griff stecken, ` +
-      `bleibt bei ${L} mm Stablänge nichts zum Abziehen übrig.`;
+    satz = 'Ergebnis: 0 Züge. Ohne nutzbare Stablänge gibt es nichts abzuschaben.';
   } else if (erg.grund === 'durchmesser') {
     satz =
-      `Ergebnis: 0 Züge. Der Durchmesser von ${d} mm liegt nicht über dem Rest-Durchmesser von ` +
+      `Ergebnis: 0 Züge. Der Durchmesser von ${zahlFlexibel(e.durchmesser_mm)} mm liegt nicht über dem Rest-Durchmesser von ` +
       `${zahlFlexibel(p.rest_durchmesser_mm)} mm, ab dem ein Stab als verbraucht gilt.`;
   } else {
     satz = 'Ergebnis: 0 Züge. Mit diesen Werten lässt sich nichts berechnen. Bitte prüfe die Eingaben.';

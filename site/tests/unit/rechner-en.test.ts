@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import daten from '../../src/data/rechner.json';
 import {
   berechneLebensdauer,
+  lebensdauerAnzeige,
   lebensdauerParameter,
   lebensdauerStandard,
   type RechnerDaten,
@@ -11,16 +12,24 @@ import { altersAnzeigeEn, hinweisEn, lebensdauerAnzeigeEn } from '../../src/lib/
 const data = daten as RechnerDaten;
 
 describe('English calculator presentation', () => {
-  it('distinguishes provisional and supported life estimates without changing numerical output', () => {
+  it('presents the lifetime as a range in English, from the same calculation, without provisional assumptions any more', () => {
+    // Since 22 December 2026 the wear per strike comes from a source (a range), density and rest diameter are
+    // assumptions named once in the note "Rough estimate"; the sentence does not speak of assumptions.
     const input = lebensdauerStandard(data);
     const parameters = lebensdauerParameter(data);
     const result = berechneLebensdauer(input, parameters);
-    const provisional = lebensdauerAnzeigeEn(input, result, parameters, true);
-    const supported = lebensdauerAnzeigeEn(input, result, parameters, false);
-    expect(provisional.satz).toContain('provisional assumptions');
-    expect(supported.satz).not.toContain('provisional assumptions');
-    expect(provisional.felder).toEqual(supported.felder);
-    expect(Number(provisional.felder.zuege.replaceAll(',', ''))).toBeGreaterThan(0);
+    const english = lebensdauerAnzeigeEn(input, result, parameters);
+    expect(english.satz).toBe('The rod will last for about 1,700 to 4,300 strikes, or 2 to 5.5 years with your use.');
+    expect(english.satz).not.toMatch(/provisional|assum/i);
+    expect(Object.keys(english.felder).sort()).toEqual(['dauer', 'masse_g', 'volumen_cm3', 'zuege', 'zuendungen']);
+    expect(english.felder.zuendungen).toBe('340 to 860');
+    // the same numbers as the German presentation (all cases: rechner.test.ts)
+    const german = lebensdauerAnzeige(input, result, parameters);
+    const numbers = (t: string, sep: RegExp) => (t.match(/\d[\d.,]*/g) ?? []).map((n) => n.replace(sep, ''));
+    for (const field of Object.keys(german.felder) as (keyof typeof german.felder)[])
+      expect(numbers(english.felder[field], /,/g), field).toEqual(
+        numbers(german.felder[field], /\./g).map((n) => n.replace(',', '.')),
+      );
   });
 
   it('distinguishes the rule, an assumption and a source at age group boundaries', () => {

@@ -1660,6 +1660,24 @@ tr.aktiv th {
   overflow-wrap: anywhere;
 }
 
+.regler select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+/* Line below a label or a choice: how to measure, or the handle of the chosen rod. */
+.regler-tipp {
+  margin: var(--space-1) 0;
+}
+
 .regler-bereich {
   font-size: 0.9rem;
   color: var(--muted);
@@ -1727,7 +1745,7 @@ legend {
   font-size: 1.05rem;
 }
 
-/* Result tiles: two per row, each starting at (almost) half a row and growing to fill it. A tile never gets narrower
+/* Result tiles: two per row (ranges, .kacheln-spanne: one), each starting at (almost) half a row and growing to fill it. A tile never gets narrower
    than its label's longest word or the room for the longest result (min-width of dd), so with larger type
    (WCAG 1.4.4) the tiles move onto rows of their own instead of breaking numbers and words mid-way ("6./4/3/0").
    The room is fixed, not the current value, so the layout does not jump while a slider moves. */
@@ -1755,7 +1773,7 @@ legend {
   color: var(--muted);
 }
 
-/* 5.5ch: the longest result so far, "64.490": five tabular digits of 1ch each plus the narrow separator. */
+/* 5.5ch: room for the longest single number, "64.500": five tabular digits of 1ch each plus the narrow separator. */
 .kachel dd {
   min-width: 5.5ch;
   margin: 0;
@@ -1763,6 +1781,19 @@ legend {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+}
+
+/* The note inside the result box: like the rest of the calculator its spacing does not grow with larger type, else its
+   words break apart at 200 % on a 320 px screen. */
+.ergebnis .box {
+  margin: var(--space-4) 0 0;
+  padding: min(var(--space-3), 12px) min(var(--space-2), 8px);
+  hyphens: auto;
+}
+
+/* Ranges ("1.700 bis 4.200") take a row each. */
+.kacheln-spanne .kachel {
+  flex-basis: 100%;
 }
 
 .details {
