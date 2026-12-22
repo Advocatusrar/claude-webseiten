@@ -207,7 +207,7 @@ Bei eigenen Tests achte ich zusätzlich auf diese Punkte:
 - **Arbeitsweg:** Wie lang ist die Strecke, über die der Striker fährt, und wie nah kommen die Finger der haltenden Hand daran? Lässt sich die Bewegung vom Körper weg ausführen?
 - **Verbindung:** Hält sie Stab und Striker zusammen, sodass kein Teil verloren geht?
 
-Kinder probieren nur mit, wenn ihre Eltern einverstanden sind, und nur mit einem Erwachsenen direkt daneben.
+Kinder probieren nur mit, wenn ihre Eltern einverstanden sind.
 
 ## Haltbarkeit der Verbindung
 

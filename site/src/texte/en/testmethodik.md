@@ -207,7 +207,7 @@ In my own tests I also pay attention to these points:
 - **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the movement be made away from the body?
 - **Tether:** Does it hold the rod and striker together so that neither part is lost?
 
-Children only take part with their parents’ consent and only with an adult right beside them.
+Children only take part with their parents’ consent.
 
 ## Tether durability
 
