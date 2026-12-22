@@ -50,6 +50,10 @@ nicht schon geladen ist (etwa bei Änderungen per Shell-Befehl oder bei neuen Da
   (Herstellerangaben, Studien, Gesetze) brauchen weiterhin eine Quelle. Agenten schreiben
   selbst nie Erfahrungsaussagen in der Ich-Form. Ich-Aussagen ohne diesen Kommentar bleiben
   prüfpflichtig. Nur ein Agent mit ausdrücklicher Freigabe des Betreibers setzt die Markierung.
+  Datendateien (etwa `src/data/*.ts`) tragen die Markierung als Kommentar
+  `// TEXT VOM BETREIBER (freigegeben am …)`; spätere Freigaben ergänzen das Datum
+  (etwa „Ergänzungen freigegeben am …“ oder „Absatz 1 geändert am …“). Allgemeine Aussagen des Betreibers über Handel oder
+  Produkte ohne Quelle stehen als Erfahrung („Nach meiner Erfahrung …“).
 
 ## Stil
 

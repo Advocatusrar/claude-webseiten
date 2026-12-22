@@ -56,6 +56,9 @@ Grundlage: `docs/spec-englisch.md` (freigegeben) und die Begriffsliste `docs/glo
   Artikel für dasselbe Original brechen den Build ab. Die englische Blog-Übersicht `/en/blog/` ist `noindex`,
   solange es keinen englischen Artikel gibt (dann trägt auch die deutsche Übersicht keinen Umschalter);
   sie hat wie die deutsche einen RSS-Feed (`/en/rss.xml`, `FEED_SPRACHEN`).
+- **Nur deutsche Seite:** Eintrag in `SEITEN` nur mit `de` (z. B. `unnuetzesWissen: { de: pfade.unnuetzesWissen }`):
+  kein englischer Menüpunkt, kein `hreflang` und kein Umschalter auf Englisch. Den Eintrag in
+  `HAUPTNAVIGATION` (`tests/e2e/hauptnavigation.ts`) ebenfalls nur mit `de` anlegen.
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
