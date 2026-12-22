@@ -94,6 +94,21 @@ nur der erste und der letzte Stand.
   Am Ende einer Sitzung hilft `/claude-md-management:revise-claude-md`.
 - Für sichtbare Änderungen gilt der Abschnitt „Übersichtlichkeit bei sichtbaren Änderungen“.
 
+## Hinweise für Agenten
+
+- Seit #138 (13.12.2026) erzwingt die CSP Trusted Types. Test-Helfer im Browser (`page.evaluate`,
+  `evaluateAll`) geben keinen bloßen String an `innerHTML` oder `DOMParser`, sondern nutzen
+  DOM-Methoden oder eine eigens benannte Policy nur für diesen Aufruf, nie `default`.
+- Die CI rendert mit DejaVu Sans, breiter als das lokale Inter: Layout- und Funkentests lokal mit
+  DejaVu per fontconfig nachstellen.
+- In der Cloud-Umgebung: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`, `--workers=2 --trace off`,
+  nie `playwright install`.
+- GitHub dort nur per `gh api` (REST), `gh pr` geht nicht. Checks über
+  `commits/<sha>/check-runs`, Merge mit `pulls/<n>/merge` und `-f sha=`.
+- Bricht eine Codeänderung Unit-Tests, blockiert der pre-commit-Hook den Commit: Der Bauagent staged
+  nur, `tester` passt die Tests an, danach kommt beides in einen Commit. Agenten nutzen nie
+  `--no-verify`.
+
 ## Übersichtlichkeit bei sichtbaren Änderungen
 
 Ziel: Leser finden auf dem Handy ohne langes Scrollen, worum es geht und was sie als Nächstes tun.
