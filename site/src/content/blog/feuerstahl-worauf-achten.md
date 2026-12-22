@@ -177,7 +177,7 @@ Die Tabelle zeigt Beispiele für Herstellerangaben, keine Empfehlung. Bei Light 
 
 Wie weit Herstellerangabe und Praxis auseinanderliegen können, zeigt ein Hobbytest der Prepper-Website Trueprepper. Das ist keine Labormessung. Der Tester hat in Zehnerrunden kräftig geschlagen und nach jeder Runde gewogen, bis ein Stab 0,1 oz verloren hatte, also etwa 2,8 g. Ein härterer Stab kam auf etwa 460 Schläge, ein weicherer nur auf etwa 190. Für den weicheren Stab nennt der Hersteller 15.000 Anschläge. Der Tester hält das für stark übertrieben.
 
-Für dich heißt das: Vergleiche Größe und, wenn angegeben, Härte. Anschlagzahlen verschiedener Hersteller vergleichst du besser nicht miteinander.
+Für dich heißt das: Vergleiche Größe und, wenn angegeben, Härte.
 
 Der [Lebensdauer-Rechner](../../rechner/#rechner-lebensdauer) schätzt aus Länge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Seine Parameter sind derzeit meine vorläufigen Annahmen, keine Messwerte.
 

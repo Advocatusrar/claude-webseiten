@@ -148,7 +148,7 @@ for (const key of Object.keys(regler))
         </div>
       </dl>
       <dl class="details">
-        <dt>Usable length</dt>
+        <dt>Usable rod length</dt>
         <dd>
           <span data-feld="nutzbare_laenge_mm">{anzeige.felder.nutzbare_laenge_mm}</span> mm
         </dd>
@@ -162,8 +162,8 @@ for (const key of Object.keys(regler))
         </dd>
       </dl>
       <p class="klein">
-        <strong>Rough estimate.</strong> The calculator assumes the rod wears evenly over its entire usable length. The
-        material actually removed per strike depends on the striker, pressure and technique, among other things.
+        <strong>Rough estimate.</strong> The calculator assumes the rod wears evenly over its entire usable rod length.
+        The material actually removed per strike depends on the striker, pressure and technique, among other things.
       </p>
       <noscript>
         <p class="klein">Without JavaScript the calculator shows the result for the default values.</p>
@@ -176,10 +176,10 @@ for (const key of Object.keys(regler))
     </summary>
     <div class="aufklapp-inhalt">
       <ol class="formel">
-        <li>Usable length in mm = rod length minus length inside the handle ({pw('griff_laenge_mm')}).</li>
+        <li>Usable rod length in mm = rod length minus length inside the handle ({pw('griff_laenge_mm')}).</li>
         <li>
-          Usable volume in mm³ = π ÷ 4 × (diameter² minus remaining diameter²) × usable length, all dimensions in mm.
-          Remaining diameter: {pw('rest_durchmesser_mm')}. Converted to cm³: mm³ ÷ 1,000.
+          Usable volume in mm³ = π ÷ 4 × (diameter² minus remaining diameter²) × usable rod length, all dimensions in
+          mm. Remaining diameter: {pw('rest_durchmesser_mm')}. Converted to cm³: mm³ ÷ 1,000.
         </li>
         <li>Mass in g = volume in cm³ × density ({pw('dichte_g_cm3')}).</li>
         <li>Strikes = mass in mg (g × 1,000) ÷ material removed per strike ({pw('abtrag_mg_pro_zug')}).</li>

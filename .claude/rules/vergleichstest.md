@@ -51,3 +51,16 @@ Die ausführliche Testmethode steht nur auf `/testmethode/` und `/en/test-method
 Überschrift und einen Satz mit Link. Die Sprungmarke `#so-testen-wir` (englisch `#how-i-test`) bleibt für alte Links.
 `tabelleNachUeberschrift()` in `src/lib/methode.ts` nutzt keine Seite; sie darf nur zusammen mit ihrem Test in
 `tests/unit/testmethode.test.ts` entfallen.
+
+Aufbau und feste Angaben (Entscheidung des Betreibers vom 22.12.2026):
+
+- **Eingeklappt:** Bedingungen und Ablauf, Maße und Gewicht, Abtrag pro Zug, Züge bis zur Zündung, Haltbarkeit der Verbindung und
+  Wiederholungen und Ausreißer zeigen Überschrift und Kernsatz; der Rest steht in `<details class="aufklapp">` (HTML in der
+  Markdown-Datei, Leerzeilen um den Inhalt, unterscheidbare Titel). Der Druck zeigt ihn (`.methode` in `global.css`).
+- **Messmittel:** Längen mit dem Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit dem digitalen Messschieber.
+  Gerundet wird auf ganze Millimeter (Längen) und 0,01 mm (Durchmesser).
+- **Nutzbare Stablänge** ist der Teil des Stabs, der zum Schaben übrig ist; nicht „freie Länge“. Die „freie Schnurlänge“ ist das
+  Paracord nach Abzug beider Paracordverlängerungen.
+- **Sets:** Test des Stabs zuerst mit dem mitgelieferten Striker, danach zusätzlich mit dem Referenz-Striker. Beim Set zählen die Werte mit dem
+  mitgelieferten Striker, beim Stab und im Rechner die mit dem Referenz-Striker.
+- **Herkunft:** „selbst gekauft“ (ohne Händler, Kaufdatum und Preis) oder „gestellt“.

@@ -11,6 +11,10 @@
 // passes axe in the dark scheme (contrast depends on the colour scheme; seiten.spec.ts checks every page as loaded,
 // with the list closed). Behaviour only, no layout: the rest in one project each. The markup (H2 outside, closed,
 // unchanged at five sources or fewer): tests/unit/quellen-klappe.test.ts.
+// The test method folds the details of its procedure the same way (operator's decision of 22 December 2026, the print
+// rule .methode > .aufklapp in global.css): on /testmethode/ (mobil-hell) the six blocks are closed as loaded with their
+// content hidden, print (emulated, the blocks left closed) shows the content of every block, a click on each summary
+// opens it, and with all six open the page passes axe. Which sections fold and how: tests/unit/testmethode.test.ts.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { artikelPfad, quellenVon, veroeffentlichte } from './artikelquellen';
@@ -103,5 +107,41 @@ test(
     await expect(klappe).toHaveJSProperty('open', true);
     await expect.poll(() => eintraege(page), 'opened by click').toEqual({ anzahl, sichtbar: anzahl });
     expect(await axe(page), `${pfad} with the sources open`).toEqual([]);
+  },
+);
+
+/** The test method page and the number of its folded blocks, written out (which ones: tests/unit/testmethode.test.ts). */
+const METHODE = { pfad: 'testmethode/', bloecke: 6 };
+
+/** Each collapsible block of the main content: whether it is open and whether its content is visible with a box. */
+const bloecke = (page: Page) =>
+  page.locator('main details.aufklapp').evaluateAll((alle) =>
+    alle.map((d) => {
+      const inhalt = d.querySelector(':scope > .aufklapp-inhalt');
+      const r = inhalt?.getBoundingClientRect();
+      return {
+        offen: (d as HTMLDetailsElement).open,
+        sichtbar: !!inhalt && inhalt.checkVisibility() && r!.width > 0 && r!.height > 0,
+      };
+    }),
+  );
+
+test(
+  'test method: the six blocks of the procedure closed as loaded, their content in print, each opens by click, passes axe with all open',
+  EIN_PROJEKT.de,
+  async ({ page }) => {
+    const alle = (offen: boolean, sichtbar: boolean) =>
+      Array.from({ length: METHODE.bloecke }, () => ({ offen, sichtbar }));
+    await page.goto(METHODE.pfad);
+    expect(await bloecke(page), 'as loaded').toEqual(alle(false, false));
+
+    await page.emulateMedia({ media: 'print' });
+    await expect.poll(() => bloecke(page), 'in print, not opened').toEqual(alle(false, true));
+    await page.emulateMedia({ media: 'screen' });
+    await expect.poll(() => bloecke(page), 'on screen again').toEqual(alle(false, false));
+
+    for (const summary of await page.locator('main details.aufklapp > summary').all()) await summary.click();
+    await expect.poll(() => bloecke(page), 'opened by click').toEqual(alle(true, true));
+    expect(await axe(page), `/${METHODE.pfad} with every block open`).toEqual([]);
   },
 );

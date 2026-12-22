@@ -132,7 +132,7 @@ const pw = (key: string) => {
           </div>
         </dl>
         <dl class="details">
-          <dt>Nutzbare Länge</dt>
+          <dt>Nutzbare Stablänge</dt>
           <dd>
             <span data-feld="nutzbare_laenge_mm">{anzeige.felder.nutzbare_laenge_mm}</span> mm
           </dd>
@@ -146,7 +146,7 @@ const pw = (key: string) => {
           </dd>
         </dl>
         <p class="klein">
-          <strong>Grobe Schätzung.</strong> Der Rechner nimmt an, dass der Stab über die ganze nutzbare Länge
+          <strong>Grobe Schätzung.</strong> Der Rechner nimmt an, dass der Stab über die ganze nutzbare Stablänge
           gleichmäßig abgetragen wird. Wie viel ein Zug wirklich abträgt, hängt unter anderem von Striker, Druck und
           Technik ab.
         </p>
@@ -162,9 +162,9 @@ const pw = (key: string) => {
       </summary>
       <div class="aufklapp-inhalt">
         <ol class="formel">
-          <li>Nutzbare Länge in mm = Stablänge minus Länge im Griff ({pw('griff_laenge_mm')}).</li>
+          <li>Nutzbare Stablänge in mm = Stablänge minus Länge im Griff ({pw('griff_laenge_mm')}).</li>
           <li>
-            {`Nutzbares Volumen in mm³ = π ÷ 4 × (Durchmesser² minus Rest-Durchmesser²) × nutzbare Länge, alle Maße in mm. Rest-Durchmesser: ${pw('rest_durchmesser_mm')}. Umgerechnet in cm³: mm³ ÷ 1.000.`}
+            {`Nutzbares Volumen in mm³ = π ÷ 4 × (Durchmesser² minus Rest-Durchmesser²) × nutzbare Stablänge, alle Maße in mm. Rest-Durchmesser: ${pw('rest_durchmesser_mm')}. Umgerechnet in cm³: mm³ ÷ 1.000.`}
           </li>
           <li>Masse in g = Volumen in cm³ × Dichte ({pw('dichte_g_cm3')}).</li>
           <li>Züge = Masse in mg (g × 1.000) ÷ Abtrag pro Zug ({pw('abtrag_mg_pro_zug')}).</li>
