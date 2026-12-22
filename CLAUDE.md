@@ -12,6 +12,15 @@ Antworten an den Auftraggeber immer auf Deutsch, auch nach einer Kontext-Zusamme
 bei Systemmeldungen, GitHub-Benachrichtigungen oder Agentenberichten auf Englisch. Code,
 Commit-Messages und PR-Beschreibungen bleiben Englisch.
 
+## Aufbau
+
+- `site/`: die Website (Astro), Inhalte in `site/src/content/`, Tests in `site/tests/`.
+- `deploy/`: Server-Konfiguration (Docker Compose, Traefik, Deploy-Skript).
+- `docs/`: Spezifikationen, Glossar, CI/CD, Server, Redaktionsablauf, Pakete.
+- `tools/`: Import der Messdaten, Lighthouse für die CI.
+- `.claude/`: Agenten, Skills und `rules/` (Regeln je Bereich der Website, Übersicht in
+  `site/CLAUDE.md`).
+
 ## Konventionen
 
 - Sprache im Code und in Commit-Messages: Englisch. Diskussion: Deutsch (siehe oben). Website-Inhalte:
@@ -22,15 +31,12 @@ Commit-Messages und PR-Beschreibungen bleiben Englisch.
   vollständig übersetzt und geprüft ist.
 - Blogartikel folgen dem Redaktionsablauf in `docs/redaktion/01_Ablauf_und_Grundregeln.md`
   mit den Checklisten in `docs/redaktion/02_Checklisten_je_Artikel.md`. Andreas schreibt die
-  Texte, Agenten liefern Kommentare und Änderungslisten und überschreiben seinen Text nie.
+  Texte immer selbst, Agenten liefern Kommentare und Änderungslisten und überschreiben seinen Text nie.
   Ausgenommen sind Änderungen, die Andreas vorher je Stelle oder als Gliederung freigegeben
   hat; die baut ein Agent ein. Die Regeln in `site/CLAUDE.md` gelten daneben weiter, auch:
   keine Kauf- oder Affiliate-Links ohne ausdrückliche Entscheidung des Betreibers.
 - Für alles in `site/` gelten die Regeln in `site/CLAUDE.md`, vor allem: Messwerte und
   Testergebnisse kommen nur von Menschen, jede Faktenaussage braucht eine Quelle.
-- Jede Änderung auf einem eigenen Branch und als Pull Request gegen `main`. `main` ist
-  geschützt und nimmt nur Pull Requests mit grünen Checks an (`docs/ci-cd.md`).
-- Vor dem Push in `site/`: `npm test` (der Git-Hook macht das automatisch).
 - Server-Konfiguration in `deploy/` ändert sich wie Code: per Pull Request, danach nach
   `docs/server.md` auf den Server übertragen.
 
@@ -38,37 +44,42 @@ Commit-Messages und PR-Beschreibungen bleiben Englisch.
 
 - `npm run dev`: lokaler Server
 - `npm run build`: Build nach `dist/`
-- `npm test`: Unit-Tests, Build, Seitenprüfung, HTML-Validierung
-- `npm run test:e2e`: Browsertests mit Barrierefreiheitsprüfung
+- `npm test`: Unit-Tests, Build, Seitenprüfung, HTML-Validierung (vor jedem Push; der Git-Hook
+  macht das automatisch, dazu die Typprüfung)
+- `npm run typecheck` und `npm run format:check`: Typen und Formatierung (`npm run format` behebt sie)
+- `npm run test:e2e`: Browsertests mit Barrierefreiheitsprüfung; lokal nur die betroffenen
+  (`npx playwright test <specs>`)
 
 ## Zweigmodell
 
-Feature-Zweig → Pull Request nach `main`. Sobald Staging steht:
+Jede Änderung auf einem eigenen Feature-Zweig → Pull Request nach `main`. `main` ist geschützt und
+nimmt nur Pull Requests mit grünen Checks an (`docs/ci-cd.md`). Sobald Staging steht:
 Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
 
 ## Regeln
 
 - Jede Änderung geht durch den Agenten `tester` oder `tester-check`. Tests schreibt nie,
-  wer den Code geschrieben hat. (Gilt, sobald die Agenten angelegt sind.)
+  wer den Code geschrieben hat.
 - Nie direkt auf `staging` oder `main` pushen, nie per Hand auf dem Server deployen.
   Alles geht per Pull Request durch die Pipeline.
 - „Fertig“ heißt: `npm test` lokal grün, Pipeline grün; sobald Staging steht, zeigt
   `version.txt` auf Staging den Commit.
 - Versionen von Paketen, Actions und Images immer live prüfen.
-- Keine Ressourcen von fremden Servern (Schriften, Skripte, CSS, Bilder). Bei jeder
+- Keine Ressourcen von fremden Servern (Einzelheiten in `site/CLAUDE.md`). Bei jeder
   neuen Funktion prüfen, ob Impressum oder Datenschutzerklärung angepasst werden müssen.
-- Jede neue oder geänderte Seite erfüllt die SEO-Pflichten (Skill `seo-check`, sobald
-  angelegt).
+- Jede neue oder geänderte Seite erfüllt die SEO-Pflichten (Skill `seo-check`).
 - Sicherheits-Header und Content-Security-Policy nie ohne Rückfrage aufweichen.
 - Keine Secrets in Repo, Logs oder Chat.
 - Vor Änderungen an Server, DNS oder Kosten fragen.
 - Was der Auftraggeber selbst tun muss, als nummerierte Schritte mit genauem Ort.
-- Tests laufen schnell. Lokal nur die betroffenen Browsertests, die ganze Suite läuft in
-  der CI (4 Shards, siehe `docs/ci-cd.md`). Neue Tests messen keine Kombination doppelt
-  (etwa dasselbe in beiden Playwright-Projekten), bündeln Messungen pro Seitenaufruf und
+- Tests laufen schnell. Die ganze Browser-Suite läuft in der CI (4 Shards, siehe
+  `docs/ci-cd.md`). Neue Tests messen keine Kombination doppelt (etwa dasselbe in beiden Playwright-Projekten), bündeln Messungen pro Seitenaufruf und
   warten auf Bedingungen statt auf feste Zeiten. Wer Tests hinzufügt, nennt ihre Laufzeit
   im Bericht. Steigt die CI-Dauer der Browsertests deutlich (Richtwert: längster Shard über
   10 Minuten), ist Optimieren Teil der Aufgabe.
+- Dauerhafte Entscheidungen des Auftraggebers kommen per Pull Request in die passende Regeldatei
+  (`CLAUDE.md`, `site/CLAUDE.md` oder `.claude/rules/`), nicht nur ins automatische Gedächtnis. Dort
+  steht nur, was gilt, mit Datum der Entscheidung. Was früher galt, steht in Git.
 - Für sichtbare Änderungen gilt der Abschnitt „Übersichtlichkeit bei sichtbaren Änderungen“.
 
 ## Übersichtlichkeit bei sichtbaren Änderungen

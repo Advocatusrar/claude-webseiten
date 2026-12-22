@@ -1,24 +1,23 @@
 ---
 name: neuer-blogartikel
-description: Legt einen neuen Blogartikel für die Website in site/ an, von der Leitfrage über Recherche und Frontmatter bis zum grünen npm test, danach seo-check und tester. Aktivieren bei "neuer Artikel", "Artikel anlegen", "schreib einen Artikel über", "Blogbeitrag zu", "Artikel für die Seite". Nicht für Produkte im Vergleichstest.
+description: Begleitet einen neuen Blogartikel für die Website in site/, von der Leitfrage über Quellen, Datei und Frontmatter bis zum grünen npm test, danach seo-check und tester. Den Text schreibt immer Andreas, Agenten kommentieren und prüfen. Aktivieren bei "neuer Artikel", "Artikel anlegen", "schreib einen Artikel über", "Blogbeitrag zu", "Artikel für die Seite". Nicht für Produkte im Vergleichstest.
 ---
 
 # Neuer Blogartikel
 
-Verbindlich sind die Regeln in `site/CLAUDE.md`. Dieser Skill gibt nur die
-Reihenfolge vor. Widerspricht etwas hier der `site/CLAUDE.md`, gilt die
-`site/CLAUDE.md`. Übernommen aus dem Skill `artikel-anlegen` des Übungs-Repos.
+Verbindlich sind die Regeln in `site/CLAUDE.md` und `.claude/rules/artikel.md`. Dieser Skill gibt nur die
+Reihenfolge vor. Widerspricht etwas hier diesen Dateien, gelten die Dateien. Übernommen aus dem Skill `artikel-anlegen` des Übungs-Repos.
 
-Für Artikel, die Andreas selbst schreibt, gilt zuerst der Redaktionsablauf in
-`docs/redaktion/01_Ablauf_und_Grundregeln.md` (zehn Schritte, Rollen von Autor und KI)
-mit den Checklisten in `docs/redaktion/02_Checklisten_je_Artikel.md`. Dann liefert der
-Agent nur Kommentare und Änderungslisten und schreibt den Text nicht selbst (Ausnahme:
-Änderungen, die Andreas vorher freigegeben hat, siehe `CLAUDE.md`); die
-Schritte hier gelten für Frontmatter, Datei, Prüfung und Pull Request.
+**Den Artikeltext schreibt immer Andreas**, auch wenn die Anfrage „schreib einen Artikel über …“ lautet.
+Es gilt der Redaktionsablauf in `docs/redaktion/01_Ablauf_und_Grundregeln.md` (zehn Schritte, Rollen
+von Autor und KI) mit den Checklisten in `docs/redaktion/02_Checklisten_je_Artikel.md`. Der Agent liefert
+Kommentare, Änderungslisten und Quellen und überschreibt den Text nicht (Ausnahme: Änderungen, die
+Andreas vorher freigegeben hat, siehe `CLAUDE.md`). Die Schritte hier gelten für Frontmatter, Datei,
+Prüfung und Pull Request. Gibt es noch keinen Text, endet die Arbeit nach Schritt 4 mit der Bitte darum.
 
 ## 1. Auftrag klären
 
-Vor dem Schreiben müssen feststehen:
+Zuerst müssen feststehen:
 
 - **Leitfrage des Lesers**, die der Titel beantwortet (z. B. „Welcher Striker für
   Handschuhe?“)
@@ -54,7 +53,8 @@ für immer.
 cp site/src/content/blog/_vorlage.md site/src/content/blog/<slug>.md
 ```
 
-Frontmatter füllen und die Kommentare der Vorlage entfernen:
+Frontmatter füllen und die Kommentare der Vorlage entfernen. Titel, Beschreibung und FAQ, die nicht von
+Andreas stammen, sind Vorschläge und gelten erst nach Freigabe:
 
 | Feld | Prüfen |
 | --- | --- |
@@ -114,7 +114,11 @@ so breit wie die Textspalte gezeigt und erst beim Scrollen geladen. Auch sie ste
 Strukturierte Daten (`BlogPosting`, `BreadcrumbList`, `FAQPage`) erzeugt die Seite
 aus dem Frontmatter selbst.
 
-## 5. Text schreiben
+## 5. Text von Andreas einsetzen und prüfen
+
+Den gelieferten Text unverändert einsetzen. Abweichungen von den folgenden Punkten als Änderungsliste
+(Stelle, alt, neu, Grund) vorlegen und erst nach Freigabe einbauen. Dasselbe gilt für Titel,
+Beschreibung und FAQ im Frontmatter: Vorschläge vorlegen, Andreas entscheidet.
 
 - Die Leitfrage steht als Überschrift oder im Titel, die Antwort direkt danach in
   zwei, drei Sätzen.
