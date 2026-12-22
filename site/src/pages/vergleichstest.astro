@@ -13,6 +13,7 @@ import { absoluteUrl, pfade, url } from '../lib/url';
 import { autorLd, breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { datumIso, zahlFlexibel } from '../lib/format';
 import { produktseitenAdressen } from '../lib/produktseiten';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import { messdaten, produkttabelle } from '../lib/messdaten';
 import { pruefeSetFotos } from '../lib/set-fotos';
 
@@ -194,11 +195,11 @@ const jsonLd = [
                 const werte = messwerte(p);
                 return (
                   <tr>
-                    <th scope="row">{p.data.name}</th>
+                    <th scope="row">{einheitenSchuetzen(p.data.name)}</th>
                     <td data-label="Hersteller">{p.data.hersteller ?? 'keine Angabe'}</td>
                     <td data-label="Kategorie">{KATEGORIEN[p.data.kategorie]}</td>
                     <td data-label="Herstellerangaben">
-                      {angaben.length > 0 ? angaben.join(', ') : 'keine Angabe'}
+                      {angaben.length > 0 ? einheitenSchuetzen(angaben.join(', ')) : 'keine Angabe'}
                       {h.quelle_url && (
                         <>
                           {' '}
@@ -210,7 +211,9 @@ const jsonLd = [
                     </td>
                     <td data-label="Linkshänder">{EIGNUNG[p.data.linkshaender]}</td>
                     <td data-label="Kinderfreundlich">{EIGNUNG[p.data.kinderfreundlich]}</td>
-                    <td data-label="Eigene Messwerte">{werte.length > 0 ? werte.join(', ') : 'Noch nicht getestet'}</td>
+                    <td data-label="Eigene Messwerte">
+                      {werte.length > 0 ? einheitenSchuetzen(werte.join(', ')) : 'Noch nicht getestet'}
+                    </td>
                     <td data-label="Testdatum">
                       {p.data.eigenerTest ? <Datum datum={p.data.eigenerTest.getestet_am} /> : 'Noch nicht getestet'}
                     </td>

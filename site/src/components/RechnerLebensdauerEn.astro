@@ -2,6 +2,7 @@
 // Translation of the German calculator in RechnerLebensdauer.astro.
 import { getCollection } from 'astro:content';
 import daten from '../data/rechner.json';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import {
   berechneLebensdauer,
   lebensdauerParameter,
@@ -132,8 +133,9 @@ for (const key of Object.keys(regler))
               </span>
             </div>
             <p class="regler-bereich" id={`ld-${key}-bereich`}>
-              {fmt(r.min)} to {fmt(r.max)}
-              {r.einheit ? ` ${r.einheit}` : ''}, default {fmt(r.default)}
+              {einheitenSchuetzen(
+                `${fmt(r.min)} to ${fmt(r.max)}${r.einheit ? ` ${r.einheit}` : ''}, default ${fmt(r.default)}`,
+              )}
             </p>
             <p class="regler-hinweis" id={`ld-${key}-hinweis`} data-hinweis={key} aria-live="polite"></p>
           </div>
@@ -143,7 +145,7 @@ for (const key of Object.keys(regler))
     <div class="ergebnis">
       <h3 class="sr-only">Result</h3>
       <p class="ergebnis-satz" data-feld="satz">
-        {anzeige.satz}
+        {einheitenSchuetzen(anzeige.satz)}
       </p>
       <p class="sr-only" role="status" data-ansage></p>
       <dl class="kacheln kacheln-spanne">
@@ -192,11 +194,11 @@ for (const key of Object.keys(regler))
       <dl class="details">
         <dt>Usable volume</dt>
         <dd>
-          <span data-feld="volumen_cm3">{anzeige.felder.volumen_cm3}</span> cm³
+          <span data-feld="volumen_cm3">{anzeige.felder.volumen_cm3}</span>&nbsp;cm³
         </dd>
         <dt>Usable mass</dt>
         <dd>
-          <span data-feld="masse_g">{anzeige.felder.masse_g}</span> g
+          <span data-feld="masse_g">{anzeige.felder.masse_g}</span>&nbsp;g
         </dd>
       </dl>
       <p class="klein">Values are rounded only at the end.</p>
@@ -231,7 +233,7 @@ for (const key of Object.keys(regler))
               <tr data-parameter={key}>
                 <th scope="row">{labels[key]}</th>
                 <td class="zahl" data-label="Value">
-                  {pw(key)}
+                  {einheitenSchuetzen(pw(key))}
                 </td>
                 <td data-label="Origin">
                   <span class={`status${x.status ? ` status-${x.status}` : ''}`}>
@@ -240,7 +242,7 @@ for (const key of Object.keys(regler))
                   {quellenAus(x.quelle, x.quellen).map((q, i) => (
                     <span class="klein">
                       {i ? ', ' : ' '}
-                      {q.url ? <a href={q.url}>{q.titel}</a> : q.titel}
+                      {q.url ? <a href={q.url}>{einheitenSchuetzen(q.titel)}</a> : einheitenSchuetzen(q.titel)}
                       {q.abgerufen && (
                         <>
                           {' '}
@@ -250,7 +252,7 @@ for (const key of Object.keys(regler))
                       )}
                     </span>
                   ))}
-                  {x.hinweis && <p class="klein">{hints[key]}</p>}
+                  {x.hinweis && <p class="klein">{einheitenSchuetzen(hints[key])}</p>}
                 </td>
               </tr>
             ))}

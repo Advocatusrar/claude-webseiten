@@ -11,6 +11,7 @@
 // detail: rechner.spec.ts).
 import { expect, test } from '@playwright/test';
 import { ENTFALLEN, ergebnisSatz, REGLER } from './altersrechner';
+import { zahlUndEinheit } from './einheiten';
 import { NUR_MOBIL_HELL } from './projekte';
 import { lebensdauerSoll, zeigtErgebnis } from './rechner-zustaende';
 
@@ -41,6 +42,12 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     await e.locator('#ld-durchmesser_mm-zahl').fill('500');
     await expect(e.locator('#ld-durchmesser_mm-zahl')).toHaveAttribute('aria-invalid', 'true');
     await expect(e.locator('[data-hinweis="durchmesser_mm"]')).toContainText('Outside the range');
+    // The note the script wrote (the range from … mm to … mm, the value 7.5 mm calculated with): number and unit joined
+    // by a no-break space (operator decision of 22 December 2026; toContainText does not tell the two apart).
+    expect(
+      zahlUndEinheit((await e.locator('[data-hinweis="durchmesser_mm"]').textContent()) ?? ''),
+      'number and unit in the note',
+    ).toEqual({ offen: [], geschuetzt: 3 });
     await expect(e).not.toContainText(/NaN|undefined|Infinity/);
     // The age calculators of both languages: the same age, the same minimum length (the sentence of each language).
     await expect(de.locator('[data-rechner="alter"] [data-feld="satz"]')).toHaveText(
@@ -73,6 +80,11 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
       await expect(slider).toHaveAttribute('aria-valuetext', `${alter} years`);
       await expect(satz).toHaveText(ergebnisSatz(alter, 'en'));
     }
+    // The sentence the script wrote: number and unit joined by a no-break space (decision of 22 December 2026).
+    expect(zahlUndEinheit((await satz.textContent()) ?? ''), 'number and unit in the sentence').toEqual({
+      offen: [],
+      geschuetzt: 1,
+    });
     // The announcement (set shortly after the move, emptied seven seconds later) is the sentence, word for word.
     await expect(age.locator('[data-ansage]')).toHaveText(ergebnisSatz(ERWACHSENE.max, 'en'));
     // No table and no mark of a current row; no supervision, diameter or origin, neither as delivered nor after the
@@ -104,6 +116,11 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     await expect(life.locator('#ld-durchmesser_mm-zahl')).toHaveValue('12.53');
     const line = 'Usable handle length 5 cm, paracord extension at the rod 6 to 7 cm';
     await expect(info).toHaveText(line);
+    // written by the script with number and unit joined by a no-break space (toHaveText does not tell them apart)
+    expect(zahlUndEinheit((await info.textContent()) ?? ''), 'number and unit in the line').toEqual({
+      offen: [],
+      geschuetzt: 2,
+    });
     const newaner = lebensdauerSoll({ nutzbare_laenge_cm: 7.7, durchmesser_mm: 12.53 }, 'en');
     await zeigtErgebnis(life, newaner, 'Newaner');
     await expect(life.locator('[data-ansage]')).toHaveText(`${line}. ${newaner.satz}`);

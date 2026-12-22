@@ -13,6 +13,7 @@ import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { autorLd, breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 import { datumIso } from '../../lib/format';
 import { produktseitenAdressen } from '../../lib/produktseiten';
+import { einheitenSchuetzen } from '../../lib/einheiten';
 import { messdaten, produkttabelle } from '../../lib/messdaten';
 import { pruefeSetFotos } from '../../lib/set-fotos';
 
@@ -199,11 +200,11 @@ const jsonLd = [
                 const werte = messwerte(p);
                 return (
                   <tr>
-                    <th scope="row">{p.data.name}</th>
+                    <th scope="row">{einheitenSchuetzen(p.data.name)}</th>
                     <td data-label="Manufacturer">{p.data.hersteller ?? 'No data'}</td>
                     <td data-label="Category">{kategorien[p.data.kategorie]}</td>
                     <td data-label="Manufacturer specifications">
-                      {angaben.length > 0 ? angaben.join(', ') : 'No data'}{' '}
+                      {angaben.length > 0 ? einheitenSchuetzen(angaben.join(', ')) : 'No data'}{' '}
                       {h.quelle_url && (
                         <>
                           (<a href={h.quelle_url}>Source</a>)
@@ -214,7 +215,9 @@ const jsonLd = [
                     </td>
                     <td data-label="Left-handed use">{eignung[p.data.linkshaender]}</td>
                     <td data-label="Child-friendly">{eignung[p.data.kinderfreundlich]}</td>
-                    <td data-label="My own measurements">{werte.length > 0 ? werte.join(', ') : 'Not tested yet'}</td>
+                    <td data-label="My own measurements">
+                      {werte.length > 0 ? einheitenSchuetzen(werte.join(', ')) : 'Not tested yet'}
+                    </td>
                     <td data-label="Test date">
                       {p.data.eigenerTest ? <Datum datum={p.data.eigenerTest.getestet_am} /> : 'Not tested yet'}
                     </td>

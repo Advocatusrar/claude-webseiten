@@ -25,6 +25,7 @@ import { alleArtikel } from '../lib/blog';
 import { artikelpaare } from '../lib/artikelpaare';
 import { artikelVorschau } from '../lib/bilder';
 import { datumText } from '../lib/format';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import { zahlSprache } from '../lib/format';
 import { breadcrumbLd, organisation, type Krume } from '../lib/jsonld';
 import {
@@ -364,9 +365,9 @@ const karten = [
     <Breadcrumbs krumen={krumen} />
     <article>
       <header class="artikel-kopf">
-        <h1>{d.h1}</h1>
+        <h1>{einheitenSchuetzen(d.h1)}</h1>
         <p class="kennzeichnung messungen">{ui.artikel.mitMessungen}</p>
-        <p class="lead">{d.description}</p>
+        <p class="lead">{einheitenSchuetzen(d.description)}</p>
         <aside
           class="box box-hinweis einschaetzung"
           aria-label={t.einschaetzung(d.einschaetzung.platz, d.einschaetzung.von)}
@@ -387,7 +388,7 @@ const karten = [
       </header>
 
       <div class="prose">
-        <p>{d.einstieg}</p>
+        <p>{einheitenSchuetzen(d.einstieg)}</p>
       </div>
 
       <section class="abschnitt" aria-labelledby="eigenschaften">
@@ -408,7 +409,11 @@ const karten = [
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="eig-icon">
                           {g.art === 'staerken' ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6 12h12" />}
                         </svg>
-                        <span>{mitLinks(punkt).map((x) => (x.href ? <a href={x.href}>{x.text}</a> : x.text))}</span>
+                        <span>
+                          {mitLinks(einheitenSchuetzen(punkt)).map((x) =>
+                            x.href ? <a href={x.href}>{x.text}</a> : x.text,
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -418,7 +423,7 @@ const karten = [
         )}
         {kinderHinweis && (
           <p class="klein">
-            {t.kinder.vor} <a href={url(kinderHinweis.pfad)}>{kinderHinweis.titel}</a>
+            {t.kinder.vor} <a href={url(kinderHinweis.pfad)}>{einheitenSchuetzen(kinderHinweis.titel)}</a>
             {t.kinder.nach}
           </p>
         )}
@@ -445,17 +450,17 @@ const karten = [
               {bloecke.map((block) => (
                 <div class="mess-block" role="group" aria-labelledby={`messung-${block.art}`}>
                   <h4 class="mess-titel" id={`messung-${block.art}`}>
-                    {block.titel}
+                    {einheitenSchuetzen(block.titel)}
                   </h4>
                   <dl>
                     {block.reihen.map((r) => (
                       <div class="mess-reihe">
                         <dt>{r.label}</dt>
-                        <dd>{r.wert}</dd>
+                        <dd>{einheitenSchuetzen(r.wert)}</dd>
                       </div>
                     ))}
                   </dl>
-                  {block.notiz && <p class="klein mess-notiz">{block.notiz}</p>}
+                  {block.notiz && <p class="klein mess-notiz">{einheitenSchuetzen(block.notiz)}</p>}
                 </div>
               ))}
             </div>
@@ -472,14 +477,14 @@ const karten = [
             {karten.map((k) => (
               <li class="karte">
                 <dl>
-                  <dt class="karte-label">{k.label}</dt> <dd class="karte-wert">{k.wert}</dd>{' '}
+                  <dt class="karte-label">{k.label}</dt> <dd class="karte-wert">{einheitenSchuetzen(k.wert)}</dd>{' '}
                   {k.notiz && (
                     <dd class="karte-notiz">
-                      {k.notiz}
+                      {einheitenSchuetzen(k.notiz)}
                       {k.link && (
                         <>
                           {' '}
-                          {t.mehrDazu} <a href={url(k.link.pfad)}>{k.link.titel}</a>.
+                          {t.mehrDazu} <a href={url(k.link.pfad)}>{einheitenSchuetzen(k.link.titel)}</a>.
                         </>
                       )}
                     </dd>
@@ -491,8 +496,15 @@ const karten = [
         </div>
         <p class="klein karten-quelle">
           {t.quelleLabel}:{' '}
-          <a href={quelle.url}>{quelle.sprache ? <cite lang={quelle.sprache}>{quelle.titel}</cite> : quelle.titel}</a>
-          {quelle.hinweis ? ` (${quelle.hinweis})` : ''}, {t.abgerufen} <Datum datum={quelle.abgerufen} />.
+          <a href={quelle.url}>
+            {quelle.sprache ? (
+              <cite lang={quelle.sprache}>{einheitenSchuetzen(quelle.titel)}</cite>
+            ) : (
+              einheitenSchuetzen(quelle.titel)
+            )}
+          </a>
+          {quelle.hinweis ? ` (${einheitenSchuetzen(quelle.hinweis)})` : ''}, {t.abgerufen}{' '}
+          <Datum datum={quelle.abgerufen} />.
         </p>
       </section>
 
@@ -502,7 +514,7 @@ const karten = [
           <ul>
             {alternativen.map((a) => (
               <li>
-                <a href={url(a.pfad)}>{a.name}</a>: {a.hinweis}
+                <a href={url(a.pfad)}>{einheitenSchuetzen(a.name)}</a>: {einheitenSchuetzen(a.hinweis)}
               </li>
             ))}
           </ul>
@@ -532,7 +544,7 @@ const karten = [
                 <tr>
                   <th scope="row">{t.messwerte[z.messwert]}</th>
                   <td class="zahl">
-                    {zahlSprache(z.wert, sprache)} {z.einheit}
+                    {einheitenSchuetzen(`${zahlSprache(z.wert, sprache)} ${z.einheit}`)}
                     {marke(z.messwert) && <span class="klein mess-marke">{marke(z.messwert)}</span>}
                   </td>
                   <td class="zahl">
@@ -561,7 +573,7 @@ const karten = [
       <section class="abschnitt" aria-labelledby="fazit">
         <h2 id="fazit">{t.fazit}</h2>
         <div class="prose">
-          <p>{d.fazit}</p>
+          <p>{einheitenSchuetzen(d.fazit)}</p>
           <p>
             <strong>{t.herkunft}:</strong> {t.herkunftWert[d.testmuster]}
           </p>
@@ -573,7 +585,7 @@ const karten = [
         <ul>
           {weiterfuehrend.map((a) => (
             <li>
-              <a href={url(a.pfad)}>{a.titel}</a>
+              <a href={url(a.pfad)}>{einheitenSchuetzen(a.titel)}</a>
             </li>
           ))}
           <li>

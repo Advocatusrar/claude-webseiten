@@ -1,6 +1,7 @@
 ---
 // English counterpart of RechnerAlter.astro (same data, same two age ranges; see the head of that file).
 import daten from '../data/rechner.json';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import { gruppenImBereich, type RechnerDaten } from '../lib/rechner';
 import { altersAnzeigeEn, highestAge, hinweisEn, laengeCmTextEn } from '../lib/rechner-en';
 import { pfadeEn, url } from '../lib/url';
@@ -113,7 +114,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
         {artikelEn ? (
           <>
             What matters for the striker and the handle is covered in the article{' '}
-            <a href={artikelEn.href}>‘{artikelEn.title}’</a>.
+            <a href={artikelEn.href}>‘{einheitenSchuetzen(artikelEn.title)}’</a>.
           </>
         ) : artikelVorhanden ? (
           'The English article for left-handed people is not yet available.'
@@ -126,7 +127,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
       <h3 class="sr-only">Result</h3>
       <div class="ergebnis-text">
         <p class="ergebnis-satz" data-feld="satz">
-          {anzeige.satz}
+          {einheitenSchuetzen(anzeige.satz)}
         </p>
         <p data-zeile="begruendung" hidden>
           <strong>Reason:</strong> <span data-feld="begruendung"></span>
@@ -173,7 +174,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
                       </span>
                     </th>
                     <td class="zahl" data-label="Minimum length">
-                      {laengeCmTextEn(g.laenge_mm)}
+                      {einheitenSchuetzen(laengeCmTextEn(g.laenge_mm))}
                     </td>
                   </tr>
                 );

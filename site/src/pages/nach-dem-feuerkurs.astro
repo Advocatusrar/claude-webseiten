@@ -26,6 +26,7 @@ import { produktseitenAdressen, produktseitenNamen } from '../lib/produktseiten'
 import { ZIELGRUPPEN } from '../lib/labels';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
+import { einheitenSchuetzen } from '../lib/einheiten';
 
 const kinderArtikel = (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
@@ -101,7 +102,8 @@ const jsonLd = [
       </ul>
       {kinderArtikel && (
         <p>
-          Mehr dazu steht im Artikel <a href={url(pfade.artikel(kinderArtikel.id))}>{kinderArtikel.data.title}</a>.
+          Mehr dazu steht im Artikel{' '}
+          <a href={url(pfade.artikel(kinderArtikel.id))}>{einheitenSchuetzen(kinderArtikel.data.title)}</a>.
         </p>
       )}
     </div>
@@ -140,7 +142,11 @@ const jsonLd = [
             {g.sets.map((k, i) => (
               <>
                 {i > 0 && (i === g.sets.length - 1 ? ' und ' : ', ')}
-                {produktseiten[k.id] ? <a href={url(produktseiten[k.id])}>{k.name}</a> : k.name}
+                {produktseiten[k.id] ? (
+                  <a href={url(produktseiten[k.id])}>{einheitenSchuetzen(k.name)}</a>
+                ) : (
+                  einheitenSchuetzen(k.name)
+                )}
               </>
             ))}{' '}
             {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}

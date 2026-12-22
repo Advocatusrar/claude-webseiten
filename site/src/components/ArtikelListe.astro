@@ -5,6 +5,7 @@ import type { ArtikelAlle } from '../lib/blog';
 import type { Zielgruppe } from '../lib/labels';
 import { spracheVonUrl } from '../lib/sprache';
 import { artikelart as art } from '../lib/artikelart';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import { THEMEN, THEMEN_EN } from '../lib/labels';
 import { UI } from '../lib/ui';
 import { pfade, pfadeEn, url } from '../lib/url';
@@ -33,9 +34,9 @@ const themenNamen = sprache === 'en' ? THEMEN_EN : THEMEN;
   {artikel.map((a) => (
     <li>
       <Ueberschrift>
-        <a href={url(pfad(a.id))}>{a.data.title}</a>
+        <a href={url(pfad(a.id))}>{einheitenSchuetzen(a.data.title)}</a>
       </Ueberschrift>
-      <p>{a.data.description}</p>
+      <p>{einheitenSchuetzen(a.data.description)}</p>
       <p class="meta">
         {ui.stand}: <Datum datum={a.data.stand} />
         {art(a.data) === 'tests' && <span> · {ui.mitTests}</span>}

@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ENTFALLEN, ergebnisSatz, REGLER } from './altersrechner';
+import { zahlUndEinheit } from './einheiten';
 import { EIN_PROJEKT } from './projekte';
 import { lebensdauerSoll, zeigtErgebnis } from './rechner-zustaende';
 
@@ -136,6 +137,12 @@ test.describe('Lebensdauer-Rechner', () => {
         await expect(regler('nutzbare_laenge_cm')).toHaveAttribute('aria-valuetext', '8,9 cm');
         await expect(info).toBeVisible();
         await expect(info).toHaveText(zeileEmber);
+        // The script writes the line from data-zeile (normal spaces) with number and unit joined by a no-break space
+        // (operator decision of 22 December 2026; toHaveText does not tell the two apart).
+        expect(zahlUndEinheit((await info.textContent()) ?? ''), 'number and unit in the line').toEqual({
+          offen: [],
+          geschuetzt: 2,
+        });
         await expect(wahl).toHaveAccessibleDescription(zeileEmber);
         const soll = lebensdauerSoll(ember);
         // Control: with the value of the slider step the result would differ.
@@ -309,6 +316,11 @@ test.describe('Altersrechner', () => {
         await expect(regler).toHaveAttribute('aria-valuetext', `${alter} Jahre`);
         await expect(satz).toHaveText(ergebnisSatz(alter, 'de'));
       }
+      // The sentence the script wrote: number and unit joined by a no-break space (decision of 22 December 2026).
+      expect(zahlUndEinheit((await satz.textContent()) ?? ''), 'number and unit in the sentence').toEqual({
+        offen: [],
+        geschuetzt: 1,
+      });
       // The announcement for screen readers is the sentence, word for word, nothing else.
       await expect(rechner.locator('[data-ansage]')).toHaveText(ergebnisSatz(ERWACHSENE.max, 'de'));
       await expect(rechner.locator('table, tr[data-gruppe], [data-markierung]')).toHaveCount(0);

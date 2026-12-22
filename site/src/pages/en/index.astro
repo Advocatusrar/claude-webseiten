@@ -19,6 +19,7 @@ import { ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS } from '../../lib/labels';
 import { nachweis as messnachweis } from '../../lib/messdaten';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { organisation } from '../../lib/jsonld';
+import { einheitenSchuetzen } from '../../lib/einheiten';
 
 const artikel = await alleArtikelEn();
 const paare = await artikelpaare();
@@ -132,7 +133,7 @@ const benutzen = englisch('feuerstahl-benutzen');
         </p>
         {sicherheit && (
           <p>
-            <a href={url(pfadeEn.artikel(sicherheit.id))}>{sicherheit.data.title}</a>
+            <a href={url(pfadeEn.artikel(sicherheit.id))}>{einheitenSchuetzen(sicherheit.data.title)}</a>
           </p>
         )}
       </aside>

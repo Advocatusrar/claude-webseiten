@@ -11,6 +11,7 @@
 // Durchmesser" of the block "Stab") and a free cord length that rests on an assumed striker extension ("Annahme" in the
 // block "Schnur", from the data of the set). The provenance of the file (program and photo names) is never shown.
 import type { CollectionEntry } from 'astro:content';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import { datumText } from '../lib/format';
 import {
   anteilNutzbar,
@@ -247,7 +248,7 @@ const T = de
 
 const n = (wert: number | undefined) => zahlOder(wert, sprache, T.leer);
 /** A value in cm for the card, or the note for a missing value (no unit). */
-const mitCm = (wert: number | undefined) => (wert === undefined ? T.leer : `${n(wert)} cm`);
+const mitCm = (wert: number | undefined) => (wert === undefined ? T.leer : einheitenSchuetzen(`${n(wert)} cm`));
 const spanne = (von: number | undefined, bis: number | undefined) => bereich(von, bis, sprache, T.leer);
 /** My note on a product in the language of the page; undefined if there is none (no line is shown then). */
 const notiz = (m: { notiz?: string; notiz_en?: string }) => (de ? m.notiz : m.notiz_en) || undefined;
@@ -446,7 +447,11 @@ const eignungReihen = (setId: string): Reihe[] => {
                   />
                 )}
                 <h4 class="set-karte-name" id={`${id}-name`}>
-                  {produktseiten[id] ? <a href={url(produktseiten[id])}>{name}</a> : name}
+                  {produktseiten[id] ? (
+                    <a href={url(produktseiten[id])}>{einheitenSchuetzen(name)}</a>
+                  ) : (
+                    einheitenSchuetzen(name)
+                  )}
                 </h4>
                 <dl class="set-karte-werte">
                   <div class="set-wert">
@@ -464,7 +469,7 @@ const eignungReihen = (setId: string): Reihe[] => {
                     {anteil !== undefined && (
                       <dd class="set-anteil">
                         <span class="set-prozent">
-                          {`${anteil} %`} <span class="sr-only">{T.anteilVon},</span>{' '}
+                          {einheitenSchuetzen(`${anteil} %`)} <span class="sr-only">{T.anteilVon},</span>{' '}
                           <span class="klein">{T.berechnet}</span>
                         </span>
                         <svg
@@ -520,7 +525,7 @@ const eignungReihen = (setId: string): Reihe[] => {
                   {T.alleMasse}
                   <span class="sr-only">
                     {' '}
-                    {T.alleMasseZu} {name}
+                    {T.alleMasseZu} {einheitenSchuetzen(name)}
                   </span>
                 </summary>
                 <div class="set-bloecke">
@@ -537,7 +542,7 @@ const eignungReihen = (setId: string): Reihe[] => {
                     >
                       <h5 class="mess-titel" id={`${id}-${block.art}`}>
                         {T.block[block.art as 'stab' | 'striker' | 'schnur' | 'eignung']}
-                        {block.name && <>: {block.name}</>}
+                        {block.name && <>: {einheitenSchuetzen(block.name)}</>}
                       </h5>
                       <dl>
                         {block.reihen.map((r) => (
@@ -554,7 +559,7 @@ const eignungReihen = (setId: string): Reihe[] => {
                             <dd>
                               {r.kanten ? (
                                 <>
-                                  {r.wert && <>{r.wert} </>}
+                                  {r.wert && <>{einheitenSchuetzen(r.wert)} </>}
                                   {de ? (
                                     <>
                                       Kanten laut Hersteller aus {r.kanten.material} (
@@ -568,7 +573,7 @@ const eignungReihen = (setId: string): Reihe[] => {
                                   )}
                                 </>
                               ) : (
-                                r.wert
+                                einheitenSchuetzen(r.wert)
                               )}
                               {r.wertMarke && (
                                 <>

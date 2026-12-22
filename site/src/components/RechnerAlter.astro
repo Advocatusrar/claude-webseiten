@@ -7,6 +7,7 @@
 // values, no column "Herkunft" and no diameter; the line "Stand: ..." gives the date of the rule (the result says "meine Regel").
 import En from './RechnerAlterEn.astro';
 import daten from '../data/rechner.json';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import {
   altersAnzeige,
   altersgruppeText,
@@ -131,7 +132,8 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
           <strong>Für Linkshänder:</strong> Die Richtwerte zur Stabgröße unterscheiden nicht nach Händigkeit.{' '}
           {lhLink ? (
             <>
-              Worauf es bei Striker und Griff ankommt, steht im <a href={lhLink.href}>{lhLink.text}</a>.
+              Worauf es bei Striker und Griff ankommt, steht im{' '}
+              <a href={lhLink.href}>{einheitenSchuetzen(lhLink.text)}</a>.
             </>
           ) : (
             <>Einen Artikel für Linkshänder habe ich noch nicht veröffentlicht.</>
@@ -143,7 +145,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
         <h3 class="sr-only">Ergebnis</h3>
         <div class="ergebnis-text">
           <p class="ergebnis-satz" data-feld="satz">
-            {anzeige.satz}
+            {einheitenSchuetzen(anzeige.satz)}
           </p>
           <p data-zeile="begruendung" hidden={!anzeige.begruendung}>
             <strong>Begründung:</strong> <span data-feld="begruendung">{anzeige.begruendung}</span>
@@ -194,7 +196,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
                         </span>
                       </th>
                       <td class="zahl" data-label="Mindestlänge">
-                        {laengeCmText(g.laenge_mm)}
+                        {einheitenSchuetzen(laengeCmText(g.laenge_mm))}
                       </td>
                       {mitBegruendung && <td data-label="Begründung">{beschreibeWert(g.begruendung)}</td>}
                       {mitHandmassen && <td data-label="Handmaße">{beschreibeWert(g.handmasse)}</td>}

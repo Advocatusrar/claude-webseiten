@@ -24,6 +24,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { schriftenDesTexts } from './hero-funken';
 import type { Sprache } from './hilfen';
+import { zahlUndEinheit } from './einheiten';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
 import {
@@ -229,13 +230,19 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     await hoeheJeSchrift(page, 'de');
     await zeigt(page, 'de', START);
 
-    // Every combination, one field changed at a time where possible.
+    // Every combination, one field changed at a time where possible. The text of each result the script shows: number
+    // and unit joined by a no-break space (operator decision of 22 December 2026).
     let vorher: Kombination = START;
+    const ergebnisse: string[] = [];
     for (const k of [...KOMBINATIONEN.filter((x) => JSON.stringify(x) !== JSON.stringify(START)), START]) {
       await waehlen(page, 'de', k, vorher);
       await zeigt(page, 'de', k);
+      ergebnisse.push((await region(page).textContent()) ?? '');
       vorher = k;
     }
+    const einheiten = zahlUndEinheit(ergebnisse.join('|'));
+    expect(einheiten.offen, 'number and unit with a normal space in the results shown').toEqual([]);
+    expect(einheiten.geschuetzt, 'protected units in the results shown (control)').toBeGreaterThan(0);
     await expect(region(page)).toHaveAttribute('aria-live', 'polite');
 
     await waehlen(page, 'de', OHNE_TREFFER, vorher);

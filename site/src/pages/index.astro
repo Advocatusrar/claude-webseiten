@@ -12,6 +12,7 @@ import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../lib/labels';
 import { nachweis as messnachweis } from '../lib/messdaten';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { ORGANISATION } from '../lib/jsonld';
+import { einheitenSchuetzen } from '../lib/einheiten';
 
 const artikel = await alleArtikel();
 const sicherheit = artikel.find((a) => a.id === 'feuer-machen-regeln-sicherheit');
@@ -117,7 +118,7 @@ const jsonLd = {
         </p>
         {sicherheit && (
           <p>
-            <a href={url(pfade.artikel(sicherheit.id))}>{sicherheit.data.title}</a>
+            <a href={url(pfade.artikel(sicherheit.id))}>{einheitenSchuetzen(sicherheit.data.title)}</a>
           </p>
         )}
       </aside>

@@ -51,8 +51,9 @@
 //   no WCAG 2.1 A/AA violation, light on the phone and dark on the desktop, with the own measurements and the
 //   operator's text opened;
 // - the comparison page links the name of the set on its card (the heading of the card, German "Forest Fundamentals
-//   Beast 8 Zoll", English its name_en "Forest Fundamentals Beast 8 (8 inch)") to the product page in its language, and
-//   no other card (no other set has a product page), and the link leads there.
+//   Beast 8 Zoll", English its name_en "Forest Fundamentals Beast 8 (8 inch)", number and unit joined by a no-break
+//   space, operator decision of 22 December 2026) to the product page in its language, and no other card (no other set
+//   has a product page), and the link leads there.
 // Released, the product pages are in the sitemap, so the specs that go through it (seiten.spec.ts and the crawl) reach
 // them as well; the pairs, switcher, hreflang and links between the languages for all pages: sprachen.spec.ts; the
 // og:image: bilder.spec.ts; the computed numbers: tests/unit/messdaten-plaetze.test.ts; strengths and weaknesses
@@ -80,7 +81,8 @@ const SOLL = {
   de: {
     id: 'forest-fundamentals-beast-8-zoll',
     vergleich: 'vergleichstest/',
-    setName: 'Forest Fundamentals Beast 8 Zoll',
+    // as the card shows it: number and unit joined by a no-break space (src/lib/einheiten.ts)
+    setName: 'Forest Fundamentals Beast 8\u00a0Zoll',
     krumen: ['Start', 'Vergleichstest', 'Forest Fundamentals Beast 8'],
     label: 'Mit eigenen Messungen',
     labelTests: 'Mit eigenen Testergebnissen',
@@ -121,8 +123,8 @@ const SOLL = {
   en: {
     id: 'forest-fundamentals-beast-8',
     vergleich: 'en/comparison/',
-    // name_en of the set ("Zoll" is German; glossary: inch), as the English comparison shows it
-    setName: 'Forest Fundamentals Beast 8 (8 inch)',
+    // name_en of the set ("Zoll" is German; glossary: inch), as the English comparison shows it (no-break space)
+    setName: 'Forest Fundamentals Beast 8 (8\u00a0inch)',
     krumen: ['Home', 'Comparison', 'Forest Fundamentals Beast 8'],
     label: 'With my own measurements',
     labelTests: 'With my own test results',
