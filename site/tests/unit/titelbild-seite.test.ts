@@ -17,9 +17,14 @@
 // - without a title photo no photo, one div.prose, also with "Kurz gesagt";
 // - fallback when the rendered text does not split (no second H2 on the top level, only one inside a blockquote, or a
 //   text that does not begin with the H2 after all): no split, the photo before the one div.prose, outside the header and
-//   the text, still loaded at once with high priority.
-// Ueberschriften.astro refuses the slot nach-kurz-gesagt without the prop klasse. The rule itself:
-// kurz-gesagt.test.ts.
+//   the text, still loaded at once with high priority and, as in the header, decoding "sync" (the pages give it in the
+//   slot ohne-teilung of Ueberschriften.astro, since 22 December 2026).
+// Ueberschriften.astro refuses the slot nach-kurz-gesagt without the prop klasse; it puts the content of the slot
+// ohne-teilung in place of nach-kurz-gesagt only when nothing is split, and the content of nach-kurz-gesagt when
+// ohne-teilung is not given. The rule itself: kurz-gesagt.test.ts.
+// FAQ (front matter `faq`, both pages): without entries no section.faq, no heading "Häufige Fragen" / "Frequently asked
+// questions" and no FAQPage in the JSON-LD (the article on children has none since 22 December 2026); with entries the
+// section with that heading and an FAQPage with one Question per entry.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { createComponent, markHTMLString, render as vorlage } from 'astro/runtime/server/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -39,7 +44,11 @@ const FOTO = {
 
 function artikel(
   sprache: Sprache,
-  { titelbild, body = 'Ein Absatz im Artikel.' }: { titelbild?: { bild: string; alt: string }; body?: string } = {},
+  {
+    titelbild,
+    body = 'Ein Absatz im Artikel.',
+    faq = [],
+  }: { titelbild?: { bild: string; alt: string }; body?: string; faq?: { frage: string; antwort: string }[] } = {},
 ) {
   return {
     id: sprache === 'de' ? 'synthetischer-artikel' : 'synthetic-article',
@@ -55,7 +64,7 @@ function artikel(
       zielgruppen: ['outdoor'],
       testbasiert: false,
       quellen: [{ titel: 'Quelle', url: 'https://www.example.org/quelle/', abgerufen: new Date('2026-11-30') }],
-      faq: [],
+      faq,
       draft: false,
       ...(sprache === 'en' ? { original: 'synthetischer-artikel' } : {}),
       ...(titelbild ? { titelbild } : {}),
@@ -346,6 +355,7 @@ describe.each(['de', 'en'] as const)('where the title photo stands (%s)', (sprac
     expect(a.slice(kopf.ende, bild.start).trim(), 'zwischen Kopf und Foto').toBe('');
     expect(attr(img(bild), 'loading')).toBe('eager');
     expect(attr(img(bild), 'fetchpriority')).toBe('high');
+    expect(attr(img(bild), 'decoding'), 'decoding as in the header').toBe('sync');
     expect(attr(img(bild), 'alt')).toBe(FOTO.alt);
   });
 
@@ -377,19 +387,54 @@ describe.each(['de', 'en'] as const)('where the title photo stands (%s)', (sprac
 });
 
 describe('Ueberschriften.astro with the slot nach-kurz-gesagt', () => {
-  async function ueberschriften(props: Record<string, unknown>) {
+  async function ueberschriften(
+    props: Record<string, unknown>,
+    slots: Record<string, string> = {
+      default: kurzGesagt('de').html,
+      'nach-kurz-gesagt': '<picture class="zwischen"></picture>',
+    },
+  ) {
     vi.resetModules();
     const { default: Ueberschriften } = await import('../../src/components/Ueberschriften.astro');
     const container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
     return container.renderToString(Ueberschriften, {
       props,
-      slots: { default: kurzGesagt('de').html, 'nach-kurz-gesagt': '<picture class="zwischen"></picture>' },
+      slots,
       request: new Request(`${SITE_URL}/blog/synthetischer-artikel/`),
     });
   }
 
   it('needs the prop klasse: without it the page is not built', async () => {
     await expect(ueberschriften({ ab: 2 })).rejects.toThrow(/klasse/);
+  });
+
+  it('the slot ohne-teilung: in place of nach-kurz-gesagt when nothing is split, else not rendered', async () => {
+    const k = kurzGesagt('de');
+    const slots = {
+      'nach-kurz-gesagt': '<picture class="zwischen"></picture>',
+      'ohne-teilung': '<picture class="ersatz"></picture>',
+    };
+    const ohneTeilung = `${k.erster}<p>Nur noch ein Absatz.</p>\n`;
+    const flach = (html: string) => html.replace(/\s+/g, ' ').trim();
+    // split: the content of nach-kurz-gesagt between the parts, nothing of ohne-teilung
+    expect(flach(await ueberschriften({ ab: 2, klasse: 'prose' }, { default: k.html, ...slots }))).toBe(
+      flach(
+        `<div class="prose">${k.erster}</div><picture class="zwischen"></picture><div class="prose">${k.rest}</div>`,
+      ),
+    );
+    // not split: the content of ohne-teilung before the text, nothing of nach-kurz-gesagt
+    expect(flach(await ueberschriften({ ab: 2, klasse: 'prose' }, { default: ohneTeilung, ...slots }))).toBe(
+      flach(`<picture class="ersatz"></picture><div class="prose">${ohneTeilung}</div>`),
+    );
+    // not split and no ohne-teilung: the content of nach-kurz-gesagt before the text, as before
+    expect(
+      flach(
+        await ueberschriften(
+          { ab: 2, klasse: 'prose' },
+          { default: ohneTeilung, 'nach-kurz-gesagt': slots['nach-kurz-gesagt'] },
+        ),
+      ),
+    ).toBe(flach(`<picture class="zwischen"></picture><div class="prose">${ohneTeilung}</div>`));
   });
 
   it('with it: both parts in a div of that class, the slot content between them', async () => {
@@ -400,5 +445,34 @@ describe('Ueberschriften.astro with the slot nach-kurz-gesagt', () => {
         .replace(/\s+/g, ' ')
         .trim(),
     );
+  });
+});
+
+// --- FAQ -------------------------------------------------------------------------------------------------------------
+
+/** Per language: the heading of the FAQ section, written out (not read from src/lib/ui.ts). */
+const FAQ_TITEL = { de: 'Häufige Fragen', en: 'Frequently asked questions' } as const;
+
+/** Every FAQPage node of the JSON-LD. */
+const faqSeiten = (html: string) =>
+  [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap((m) => [JSON.parse(m[1])].flat() as Record<string, unknown>[])
+    .filter((k) => k['@type'] === 'FAQPage');
+
+describe.each(['de', 'en'] as const)('FAQ of the article page (%s)', (sprache) => {
+  it('without entries: no FAQ section, no heading, no FAQPage; with one: all three', async () => {
+    const titel = FAQ_TITEL[sprache];
+    const ohne = await seite(artikel(sprache));
+    expect(ohne, 'section.faq').not.toMatch(/<section\b[^>]*class="faq"/);
+    expect(ohne, 'id artikel-faq').not.toMatch(/\sid="artikel-faq"/);
+    expect(ohne, titel).not.toContain(titel);
+    expect(faqSeiten(ohne), 'FAQPage').toEqual([]);
+    // with one entry, the same checks find the section, so their absence above means something
+    const eintrag = { frage: 'Eine synthetische Frage?', antwort: 'Eine synthetische Antwort.' };
+    const mit = await seite(artikel(sprache, { faq: [eintrag] }));
+    expect(mit).toMatch(new RegExp(`<section\\b[^>]*class="faq"[^>]*>\\s*<h2 id="artikel-faq">${titel}</h2>`));
+    const faq = faqSeiten(mit);
+    expect(faq, 'FAQPage').toHaveLength(1);
+    expect(faq[0].mainEntity).toMatchObject([{ '@type': 'Question', name: eintrag.frage }]);
   });
 });

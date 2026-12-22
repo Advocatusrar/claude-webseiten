@@ -6,8 +6,8 @@
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-18
-updatedDate: 2026-12-18
+stand: 2026-12-22
+updatedDate: 2026-12-22
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -19,17 +19,6 @@ quellen:
     url: "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/verbrennungen/"
     sprache: de
     abgerufen: 2026-10-22
-faq:
-  - frage: "Is there a legal age limit for ferro rods?"
-    antwort: "Not that I know of, as of 22 October 2026. I have not checked this conclusively, so it implies neither an approval nor a ban."
-  - frage: "Is the age label on the packaging a recommendation?"
-    antwort: "No. Age labels on packaging are manufacturer specifications. I have not checked them. For the measured sets, my rule applies: a set whose rod is at least 20 cm long is suitable for children from age 5, always with an adult directly beside the child."
-  - frage: "Where do the values in the calculator for rod length by age come from?"
-    antwort: "The minimum lengths in the calculator are my rule for the overall length of the rod, depending on age. Which length goes with which age is in the section ‘Which ferro rod suits a child’s hand?’ of this article."
-  - frage: "Which number do I call for a severe burn?"
-    antwort: "The emergency number 112. How to act until help arrives is something you learn on a first aid course, or you can read up on it beforehand from a first aid organisation."
-  - frage: "Which sets are suitable for children?"
-    antwort: "According to my rule, sets whose rod is at least 20 cm long, from age 5 and always with an adult directly beside the child. At the moment these are the Forest Fundamentals Beast 8, the Ödland XXL 20 cm and the Silent Bushcraft XXXL + Sharpal 129N. The dimensions are on the comparison page. All other product details are unchecked manufacturer specifications."
 titelbild:
   bild: ../../assets/bilder/feuerschale.jpg
   alt: "Branches and small pieces of wood burn with bright flames in a fire bowl, and smoke rises behind them against a dark background."
@@ -60,7 +49,7 @@ titelbild:
 
 ## From what age can a child use a ferro rod?
 
-I cannot give you a fixed age limit. I am not aware of any legal age limit for ferro rods, as of 22 October 2026. I have not checked this conclusively. Please do not read this as either an approval or a ban.
+My rule for the sets applies from age 5, with a rod of at least 20 cm. Whether your child is ready is for you to decide. I am not aware of any legal age limit for ferro rods, as of 22 October 2026. I have not checked this conclusively. Please do not read this as either an approval or a ban.
 
 Some packaging carries an age label. That is the manufacturer’s assessment, not a check by me and not a legal limit. I have not yet compared such labels systematically. If I mention them later, it will be as a manufacturer’s specification with source and date.
 
@@ -78,10 +67,7 @@ If you hesitate over any of these questions: wait a little longer, or first prac
 
 Supervision here means: an adult sits right next to the child, within arm’s reach, and watches. No cooking at the same time, no looking at your phone, no stepping away for a moment.
 
-I suggest these rules as a basic framework:
-
-- You demonstrate it first and explain every step as you go.
-- After practice, the child gives the ferro rod back to you. You keep it out of children’s reach, like matches and lighters.
+After practice, the child gives the ferro rod back to you. You store it as you would matches and lighters.
 
 How much independence is possible later is your decision.
 
@@ -109,17 +95,15 @@ If your child is left-handed, let them arrange their hands in whatever way feels
 
 I have not found any standards or studies on handle thickness, rod length or striker shape for children’s hands. What I write here is therefore my own reasoning, not values backed by evidence.
 
-The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) gives the minimum length of the rod for a given age according to my rule (overall length): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14 and 9.5 cm for age 15 to 17. From age 15, a harder rod is also allowed. Even with a suitable length, supervision decides.
+The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) gives the minimum length of the rod for a given age according to my rule (overall length): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14 and 9.5 cm for age 15 to 17. From age 15, a harder rod is also allowed. Even with a suitable length, it is the supervising adult who decides.
 
 | Feature | What to look for | Why |
 | --- | --- | --- |
 | Handle | The child can grip it firmly. The fingers stay away from the section the striker runs along. | Otherwise the striker scrapes over the fingers. |
-| Striker | To begin with, a separate striker instead of the back of the knife. | Then the child does not have to watch out for a blade at the same time. |
+| Striker | To begin with, a separate striker instead of the back of a knife. | Then the child does not have to watch out for a blade at the same time. |
 | Tether | A cord between rod and striker. | Small parts are quickly lost outdoors. |
 
-What you can generally look for in the individual parts is in this article:
-
-- [Buying a ferro rod: what to look for](../buying-a-ferro-rod/)
+What you can generally look for in the individual parts is covered in the article [Buying a ferro rod: what to look for](../buying-a-ferro-rod/).
 
 ## What do you do if your child gets burnt?
 
@@ -131,4 +115,4 @@ Sparks can burn skin and set clothing on fire. So think beforehand about what yo
 
 ## What I test myself
 
-How I test products in general is explained in the section [How I test](../../comparison/#how-i-test). I publish the results on the [comparison](../../comparison/) page. I class a set as child-friendly if its rod is at least 20 cm long. The Beast 8 has its own [product page](../../comparison/forest-fundamentals-beast-8/).
+How I test products in general is explained on the page [How I test](../../test-method/). I publish the results on the [comparison](../../comparison/) page.
