@@ -858,6 +858,18 @@ a.tag:hover {
   margin-bottom: var(--space-2);
 }
 
+/* A long source list is collapsed (QuellenKlappe.astro). The room under it is that of a list. On paper there is
+   nothing to open, so print shows it. */
+.quellen > .aufklapp {
+  margin-bottom: var(--space-4);
+}
+
+@media print {
+  .quellen > .aufklapp::details-content {
+    content-visibility: visible;
+  }
+}
+
 /* Tables */
 /* Scroll shadows: a shadow at the edge shows that more columns follow. The covers
    (attachment local) move with the content and hide the shadow at the start and end. */
@@ -1768,8 +1780,8 @@ legend {
   margin-bottom: var(--space-1);
 }
 
-/* Collapsible block (details/summary, closed at the start): formulas and parameters of a calculator. The summary is
-   the button, at least 44 px high; its arrow is drawn with borders (no icon file, no script). The content keeps the
+/* Collapsible block (details/summary, closed at the start): formulas and parameters of a calculator, details of a
+   product page, a long source list. The summary is the button, at least 44 px high; its arrow is drawn with borders (no icon file, no script). The content keeps the
    page's own table scroll region and stacking. */
 .aufklapp {
   margin: var(--space-4) 0 0;

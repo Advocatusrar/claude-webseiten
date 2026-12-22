@@ -11,6 +11,7 @@ import Datum from '../../../components/Datum.astro';
 import ZielgruppenTags from '../../../components/ZielgruppenTags.astro';
 import Ueberschriften from '../../../components/Ueberschriften.astro';
 import Foto from '../../../components/Foto.astro';
+import QuellenKlappe from '../../../components/QuellenKlappe.astro';
 import { SITE_EN } from '../../../site';
 import {
   alleArtikelEn,
@@ -190,17 +191,19 @@ jsonLd.push(breadcrumbLd(krumen));
 
       <section class="quellen" aria-labelledby="artikel-quellen">
         <h2 id="artikel-quellen">{ui.quellen}</h2>
-        <ol>
-          {data.quellen.map((q) => (
-            <li>
-              <a href={q.url}>
-                {q.sprache === 'de' ? <cite lang="de">{q.titel}</cite> : q.titel}
-                {quellenHinweis(q)}
-              </a>
-              , {ui.abgerufenAm} <Datum datum={q.abgerufen} />
-            </li>
-          ))}
-        </ol>
+        <QuellenKlappe anzahl={data.quellen.length} sprache="en">
+          <ol>
+            {data.quellen.map((q) => (
+              <li>
+                <a href={q.url}>
+                  {q.sprache === 'de' ? <cite lang="de">{q.titel}</cite> : q.titel}
+                  {quellenHinweis(q)}
+                </a>
+                , {ui.abgerufenAm} <Datum datum={q.abgerufen} />
+              </li>
+            ))}
+          </ol>
+        </QuellenKlappe>
       </section>
 
       {markdown && (
