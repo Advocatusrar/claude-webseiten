@@ -12,7 +12,8 @@ Reihenfolge vor. Widerspricht etwas hier der `site/CLAUDE.md`, gilt die
 Für Artikel, die Andreas selbst schreibt, gilt zuerst der Redaktionsablauf in
 `docs/redaktion/01_Ablauf_und_Grundregeln.md` (zehn Schritte, Rollen von Autor und KI)
 mit den Checklisten in `docs/redaktion/02_Checklisten_je_Artikel.md`. Dann liefert der
-Agent nur Kommentare und Änderungslisten und schreibt den Text nicht selbst; die
+Agent nur Kommentare und Änderungslisten und schreibt den Text nicht selbst (Ausnahme:
+Änderungen, die Andreas vorher freigegeben hat, siehe `CLAUDE.md`); die
 Schritte hier gelten für Frontmatter, Datei, Prüfung und Pull Request.
 
 ## 1. Auftrag klären

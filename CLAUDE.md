@@ -23,7 +23,9 @@ Commit-Messages und PR-Beschreibungen bleiben Englisch.
 - Blogartikel folgen dem Redaktionsablauf in `docs/redaktion/01_Ablauf_und_Grundregeln.md`
   mit den Checklisten in `docs/redaktion/02_Checklisten_je_Artikel.md`. Andreas schreibt die
   Texte, Agenten liefern Kommentare und Änderungslisten und überschreiben seinen Text nie.
-  Die Regeln in `site/CLAUDE.md` gelten daneben weiter.
+  Ausgenommen sind Änderungen, die Andreas vorher je Stelle oder als Gliederung freigegeben
+  hat; die baut ein Agent ein. Die Regeln in `site/CLAUDE.md` gelten daneben weiter, auch:
+  keine Kauf- oder Affiliate-Links ohne ausdrückliche Entscheidung des Betreibers.
 - Für alles in `site/` gelten die Regeln in `site/CLAUDE.md`, vor allem: Messwerte und
   Testergebnisse kommen nur von Menschen, jede Faktenaussage braucht eine Quelle.
 - Jede Änderung auf einem eigenen Branch und als Pull Request gegen `main`. `main` ist
