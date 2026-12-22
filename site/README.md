@@ -78,7 +78,7 @@ Collections ab. Daraus folgen `lang`, Seitenname, `og:locale`, die `hreflang`-Li
 (de, en, x-default auf Deutsch) und der Sprachumschalter (DE | EN, nur auf Seiten mit
 Gegenstück, normale Links ohne Skript und Cookies). Auf englischen Seiten erscheinen Links auf
 noch nicht übersetzte Seiten als Text mit „(coming soon)“. Regeln für Übersetzungen:
-[`CLAUDE.md`](CLAUDE.md), Abschnitt „Englische Fassung“.
+[`.claude/rules/englisch.md`](../.claude/rules/englisch.md).
 
 ## Artikel anlegen
 
