@@ -2464,7 +2464,8 @@ describe('a manufacturer material in the table needs its English text and its so
 //   striker are still in another set (control).
 // - "Begriffe erklärt" / "Terms explained": closed as delivered, below the cards and the hint box, with every term of
 //   the three old tables (the paracord extension of rod and striker in one) and one term for every calculated value,
-//   with its mark. The hint box and the sentences on the dates stand outside every collapsible block.
+//   with its mark; the usable rod length explained in the words of the test method (operator's decision of 22 December
+//   2026). The hint box and the sentences on the dates stand outside every collapsible block.
 // - No "kein Hinweis" / "none" anywhere on the pages, and no empty value line.
 
 /** The words of the page for the keys of the files (docs/glossar.md), per language; not taken from the component. */
@@ -3082,10 +3083,30 @@ const BEGRIFFE = {
   ],
 } as const;
 
+/**
+ * The explanation of the usable rod length as the test method writes it under "Begriffe" / "Terms"
+ * (src/texte/testmethodik.md, English src/texte/en/testmethodik.md): "Begriffe erklärt" says the same, in the same words
+ * (operator's decision of 22 December 2026: the part of the rod that is left for scraping).
+ */
+const STABLAENGE_METHODE = Object.fromEntries(
+  (
+    [
+      ['de', '../../src/texte/testmethodik.md', 'Nutzbare Stablänge'],
+      ['en', '../../src/texte/en/testmethodik.md', 'Usable rod length'],
+    ] as const
+  ).map(([sprache, datei, begriff]) => {
+    const erklaerung = readFileSync(new URL(datei, import.meta.url), 'utf8').match(
+      new RegExp(`^- \\*\\*${begriff}:\\*\\* (.+)$`, 'm'),
+    )?.[1];
+    if (!erklaerung) throw new Error(`${datei}: no term „${begriff}“`);
+    return [sprache, erklaerung.trim()];
+  }),
+) as Record<Sprache, string>;
+
 describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprache) => {
   const fall = FALL[sprache];
 
-  it('explains every term in "Begriffe erklärt", closed as delivered, below the cards and the hint box; box and dates outside every collapsible block', async () => {
+  it('explains every term in "Begriffe erklärt" (the usable rod length as the test method does), closed as delivered, below the cards and the hint box; box and dates outside every collapsible block', async () => {
     const teil = messteil(await rendern(sprache));
     const begriffe = element(teil, /<details\b[^>]*\bmess-begriffe\b[^>]*>/);
     // Closed: no open attribute, nothing but the class.
@@ -3109,6 +3130,10 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
     );
     expect(berechnet).toHaveLength(7);
     expect(berechnet.filter((b) => !eintraege.some((e) => e.begriff === b))).toEqual([]);
+    // The usable rod length in the words of the test method.
+    expect(eintraege.find((e) => e.begriff === BEGRIFFE[sprache][0])?.erklaerung, 'usable rod length').toBe(
+      STABLAENGE_METHODE[sprache],
+    );
     // The paracord extension of the striker kept its explanation in the one term for both.
     expect(eintraege.find((e) => e.begriff === BEGRIFFE[sprache][2])!.erklaerung).toMatch(
       sprache === 'de' ? /Am Striker ist es das Stück Paracord/ : /At the striker it is the piece of paracord/,

@@ -159,7 +159,7 @@ The table shows examples of manufacturer specifications, not a recommendation. L
 
 How far apart a manufacturer’s specification and practice can be is shown by a hobby test on the prepper website Trueprepper. This is not a laboratory measurement. The tester struck hard in rounds of ten and weighed the rod after each round until it had lost 0.1 oz, that is about 2.8 g. A harder rod reached about 460 strikes, a softer one only about 190. For the softer rod, the manufacturer states 15,000 strikes. The tester considers this greatly exaggerated.
 
-For you, this means: compare size and, if stated, hardness. You are better off not comparing strike counts from different manufacturers with each other.
+For you, this means: compare size and, if stated, hardness.
 
 The [rod life calculator](../../calculators/#rechner-lebensdauer) estimates from length and diameter how long a rod will last with your use. Its parameters are currently my provisional assumptions, not measurements.
 

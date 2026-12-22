@@ -11,6 +11,9 @@
 //   stands outside them. The age calculator on this page covers only ages from 18 since 18 December 2026 (one group), so
 //   it has no block "Alle Altersgruppen" and no table (that block stands on "Nach dem Feuerkurs"). That
 //   they open by click and keyboard without JavaScript is checked in tests/e2e/rechner-seite.spec.ts.
+// - The lifetime calculator calls the length it works with „Nutzbare Stablänge“ / "Usable rod length" (the term of its
+//   value and the formula), the name of the test method and the comparison, and no longer „Nutzbare Länge“ / "Usable
+//   length" (operator's decision of 22 December 2026).
 // - The comparison page keeps the section #rechner / #calculators with its H2 as a short pointer with a link to the new
 //   page, and the old anchors rechner-lebensdauer and rechner-alter as one empty span each at its start, before the
 //   H2; it has no calculator any more. The age calculator for children on "Nach dem Feuerkurs" it links above the set
@@ -107,6 +110,8 @@ const FALL: Record<
   },
 };
 const SPRACHEN: Sprache[] = ['de', 'en'];
+/** The name of the usable length of the rod, as in the test method and on the cards of the comparison (22 December 2026). */
+const STABLAENGE: Record<Sprache, string> = { de: 'Nutzbare Stablänge', en: 'Usable rod length' };
 /** Pair of the new page, from the address table of the specification. */
 const PAAR: Record<Sprache, string> = { de: FALL.de.pfad, en: FALL.en.pfad };
 
@@ -311,6 +316,29 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     const ohneBloecke = inhalt.replace(/<details\b[\s\S]*?<\/details>/g, '');
     expect(elemente(ohneBloecke, 'table'), 'tables outside a collapsible block').toEqual([]);
     expect(tags(ohneBloecke, 'ol').filter((o) => o.class === 'formel')).toEqual([]);
+  });
+
+  it('calls the length it works with the usable rod length, as the test method and the comparison do: the term of its value, the first step of the formula; no "nutzbare Länge" / "usable length" alone', async () => {
+    const sektion =
+      elemente(main(await rendern(fall.seite, pfad)), 'section').find(
+        (s) => s.attribute['data-rechner'] === 'lebensdauer',
+      )?.inhalt ?? '';
+    expect(sektion, 'the lifetime calculator').not.toBe('');
+    const name = STABLAENGE[sprache];
+    // The term in front of the value of the field nutzbare_laenge_mm.
+    const begriffe = [...sektion.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g)]
+      .filter((m) => /data-feld="nutzbare_laenge_mm"/.test(m[2]))
+      .map((m) => text(m[1]));
+    expect(begriffe, 'term of the usable length in the result').toEqual([name]);
+    const formel = elemente(sektion, 'ol').find((o) => o.attribute.class === 'formel')?.inhalt ?? '';
+    expect(text(elemente(formel, 'li')[0]?.inhalt ?? ''), 'first step of the formula').toMatch(
+      new RegExp(`^${woertlich(name)} in mm = `),
+    );
+    // The former name, anywhere in the calculator; "Nicht nutzbare Länge im Griff" / "Unusable length inside the handle"
+    // is the parameter of the handle and stays.
+    const alt = sprache === 'de' ? /(?<!nicht )(?<!\p{L})nutzbaren? Länge/giu : /(?<!\p{L})usable length/giu;
+    expect(text(sektion).match(alt), 'the former name').toBeNull();
+    expect(text(sektion).match(new RegExp(woertlich(name), 'gi'))?.length, `„${name}“`).toBeGreaterThanOrEqual(4);
   });
 });
 

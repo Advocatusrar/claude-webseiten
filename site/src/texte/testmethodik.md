@@ -1,20 +1,44 @@
 ## Was ich teste
 
-Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst, nach dem Protokoll auf dieser Seite. Solange ich ein Produkt nicht getestet habe, zeigt der [Vergleichstest](../vergleichstest/) höchstens meine Maße dazu oder „Noch nicht getestet“.
+Solange ich ein Produkt nicht getestet habe, zeigt der [Vergleichstest](../vergleichstest/) höchstens meine Maße dazu oder „Noch nicht getestet“.
 
-- **Feuerstahl:** der Stab mit Griff. Ich messe Maße, Gewicht und Abtrag und mache die Zündtests mit meinem Referenz-Striker.
-- **Striker:** Ich messe Maße und Gewicht und mache die Zündtests an meinem Referenz-Stab. Der Abtrag am Referenz-Stab zeigt, wie viel Material ein Striker abschabt.
+- **Feuerstahl:** der Stab. Die Zündtests mache ich mit meinem Referenz-Striker.
+- **Striker:** Die Zündtests mache ich an meinem Referenz-Stab. Der Abtrag am Referenz-Stab zeigt, wie viel Material ein Striker abschabt.
 - **Verbindung:** Schnur, Shockcord oder Kette zwischen Stab und Striker. Ich prüfe Befestigung, Länge und Haltbarkeit.
-- **Set:** Stab, Striker und Verbindung wie geliefert. Ich teste den Stab mit dem mitgelieferten Striker, also so, wie du das Set benutzt.
+- **Set:** Stab, Striker und Verbindung wie geliefert. Ich teste den Stab mit dem mitgelieferten Striker, also so, wie du das Set benutzt, und zusätzlich mit dem Referenz-Striker, damit er mit einzelnen Stäben vergleichbar ist. Beim Set zählen die Werte mit dem mitgelieferten Striker, beim Stab die Werte mit dem Referenz-Striker.
 
 Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referenz-Striker und für alle Striker denselben Referenz-Stab. Hersteller und Modell beider Teile nenne ich bei den Ergebnissen. Der Referenz-Stab nutzt sich ab, deshalb messe ich seinen Durchmesser vor jedem Striker-Test neu.
+
+## Messungen ohne Zündtest
+
+Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) sind eigene Messungen ohne Zündtest, keine Testergebnisse. Für diese Maße gelten die Messmittel und Begriffe hier. Das Protokoll in den übrigen Abschnitten gilt für die Tests.
+
+**Messmittel:**
+
+- Längen messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II.
+- Durchmesser messe ich mit einem digitalen Messschieber.
+- Einige Durchmesser und die Lochdurchmesser habe ich aus einem Foto vermessen. Der Vergleichstest sagt das bei jedem Durchmesser.
+- Zu Toleranzen mache ich keine Angabe, weil ich dafür keine Quelle habe.
+
+**Begriffe:**
+
+- **Nutzbare Stablänge:** der Teil des Stabs, der zum Schaben übrig ist.
+- **Nutzbare Grifflänge:** der Teil des Stabs für die Hand. Ich messe ihn vom Daumen bis zur Handmitte.
+- **Nutzbarer Griff:** beim Striker das Stück, das die Hand fasst.
+- **Paracordverlängerung:** Paracord, das als Verlängerung des Griffs in der Hand liegt. Am Stab messe ich von der Lochmitte am gehaltenen Griff bis zu der Stelle, an der die Schnur am Kleinfinger-Ende der Hand austritt. Gibt es einen Spielraum, schreibe ich Minimum und Maximum.
+- **Anteil nutzbar:** wie viel Prozent der Gesamtlänge eines Stabs ich zum Schaben nutzen kann. Der Wert ist berechnet und auf ganze Prozent gerundet.
+- **Schnur:** die einfache Strecke zwischen Striker und Stab, ohne die Schlaufe doppelt zu zählen.
+- **Freie Schnurlänge:** die Schnur abzüglich der Paracordverlängerungen an Striker und Stab. Sie ist berechnet.
+- **Puffer:** zeigt, ob die freie Schnurlänge rechnerisch bis zur Stabspitze reicht. Ich ziehe von der freien Schnurlänge die Gesamtlänge des Stabs und die Verlängerung am Stab ab. Ein negativer Wert heißt: Sie reicht nicht.
+- **Mindestschnur:** die Länge, die die Schnur rechnerisch mindestens haben muss. Sie ergibt sich aus beiden Verlängerungen und der Gesamtlänge des Stabs, wobei die Verlängerung am Stab doppelt zählt.
+- **Berechnet:** Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen. Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Das ist bei den Werten unter „Alle Maße“ vermerkt.
 
 ## Messgrößen auf einen Blick
 
 | Messgröße | Verfahren | Einheit oder Skala |
 | --- | --- | --- |
-| Länge | Messschieber, Gesamtlänge im Lieferzustand, bei Stäben zusätzlich die freie Länge | mm |
-| Durchmesser | Messschieber, nur bei Stäben, an drei Stellen je zweimal quer zueinander, Mittelwert | mm |
+| Länge | Gliedermaßstab der Genauigkeitsklasse II, Gesamtlänge im Lieferzustand, bei Stäben zusätzlich die nutzbare Stablänge | mm |
+| Durchmesser | Digitaler Messschieber, nur bei Stäben, an drei Stellen je zweimal quer zueinander, Mittelwert | mm |
 | Gewicht | Feinwaage im Lieferzustand, ohne Verpackung | g, Auflösung 0,01 g |
 | Abtrag pro Zug | Stab vor dem Test und nach jedem von drei Blöcken zu je 100 Zügen wiegen | mg pro Zug |
 | Züge bis zur Zündung | fünf Durchgänge mit Standardzunder, höchstens 30 Züge je Durchgang, Median | Anzahl Züge |
@@ -25,13 +49,19 @@ Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referen
 | Linkshänder | Anzahl der scharfen Kanten am Striker (Regel: mindestens zwei) | Ja |
 | Kindereignung | Gesamtlänge des Stabs (Regel: mindestens 20 cm) | Ja |
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
-| Maße ohne Zündtest (Stäbe, Striker, Sets) | Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber, einige Durchmesser und die Lochdurchmesser aus einem Foto vermessen | cm, mm |
+| Maße ohne Zündtest (Stäbe, Striker, Sets) | Gliedermaßstab der Genauigkeitsklasse II, digitaler Messschieber, Foto | cm, mm |
 
-In der Spalte „Eigene Messwerte“ und in der Vergleichsübersicht stehen nur Werte aus diesen Messungen. Herstellerangaben stehen getrennt daneben.
+In der Spalte „Eigene Messwerte“ und in der Vergleichsübersicht stehen nur Werte aus diesen Messungen.
 
 ## Bedingungen und Ablauf
 
-Für jeden Test fülle ich ein Protokoll aus. Im Kopf stehen:
+Für jeden Test fülle ich ein Protokoll aus.
+
+<details class="aufklapp">
+<summary>Protokollkopf, Technik und Reihenfolge</summary>
+<div class="aufklapp-inhalt">
+
+Im Kopf stehen:
 
 - Datum und Uhrzeit
 - Tester
@@ -43,7 +73,7 @@ Für jeden Test fülle ich ein Protokoll aus. Im Kopf stehen:
 
 Maße und Gewicht messe ich drinnen, alle Züge mit Funken draußen. Die Zündtests einer Produktgruppe macht möglichst dieselbe Person.
 
-**Technik:** Funken lassen sich auf verschiedene Arten schlagen. Ich lege eine Technik fest: Striker ruhig halten und den Stab zurückziehen, wie es Tim MacWelch beschreibt ([Outdoor Life](https://www.outdoorlife.com/story/survival/new-bushcraft-skills-you-should-master-this-winter/)). Ein Zug geht über die ganze freie Länge des Stabs, mit kräftigem, gleichmäßigem Druck.
+**Technik:** Funken lassen sich auf verschiedene Arten schlagen. Ich lege eine Technik fest: Striker ruhig halten und den Stab zurückziehen, wie es Tim MacWelch beschreibt ([Outdoor Life](https://www.outdoorlife.com/story/survival/new-bushcraft-skills-you-should-master-this-winter/)). Ein Zug geht über die ganze nutzbare Stablänge, mit kräftigem, gleichmäßigem Druck.
 
 **Lieferzustand:** Maße und Gewicht messe ich vor der ersten Nutzung. Manche Stäbe tragen eine Schutzbeschichtung, die laut Hersteller [Morakniv](https://morakniv.se/en/product/fire-starter/) vor der ersten Nutzung abgeschabt werden muss. Eine solche Beschichtung schabe ich nach dem Messen ab, bis blankes Material zu sehen ist. Diese Züge zählen in keinem Messwert.
 
@@ -52,61 +82,66 @@ Die Reihenfolge ist für jedes Produkt gleich:
 1. Maße und Gewicht im Lieferzustand
 2. Beschichtung entfernen
 3. Abtrag pro Zug
-4. Zündtest trocken, dabei Funken und Handhabung bewerten
+4. Zündtest trocken
 5. Zündtest mit Handschuhen
 6. Zündtest mit vertauschten Händen
 7. Zündtest bei Nässe
 8. Kindereignung und Verbindung prüfen
 
+</div>
+</details>
+
 ## Maße und Gewicht
 
-- **Länge:** mit dem Messschieber, als Gesamtlänge im Lieferzustand. Bei Stäben messe ich zusätzlich die freie Länge vom Griff bis zur Spitze. Sie entspricht dem, was der [Rechner](../rechner/#rechner-lebensdauer) „nutzbare Länge“ nennt.
-- **Durchmesser:** nur bei Stäben. **Festlegung:** an drei Stellen der freien Länge (nahe am Griff, in der Mitte, nahe der Spitze), an jeder Stelle zweimal quer zueinander. Ich gebe den Mittelwert an.
+Ich messe Länge und Gewicht, bei Stäben auch den Durchmesser.
+
+<details class="aufklapp">
+<summary>Messverfahren und Rundung</summary>
+<div class="aufklapp-inhalt">
+
+- **Länge:** mit dem Gliedermaßstab der Genauigkeitsklasse II, als Gesamtlänge. Bei Stäben messe ich zusätzlich die nutzbare Stablänge. Der [Rechner](../rechner/#rechner-lebensdauer) schätzt sie, indem er eine angenommene Grifflänge abzieht.
+- **Durchmesser:** mit dem digitalen Messschieber. **Festlegung:** an drei Stellen der nutzbaren Stablänge (nahe am Griff, in der Mitte, nahe der Spitze), an jeder Stelle zweimal quer zueinander. Ich gebe den Mittelwert an.
 - **Gewicht:** auf einer Feinwaage mit einer Auflösung von 0,01 g, ohne Verpackung. Bei Feuerstählen und Strikern wiege ich das Teil mit allem, was fest daran hängt, bei Sets das komplette Set. Die Einzelgewichte der Set-Teile notiere ich zusätzlich. Vor jeder Messreihe prüfe ich die Waage mit einem Prüfgewicht.
 
-**Festlegung:** Längen und Durchmesser runde ich auf 0,1 mm. Was nicht in den Messschieber passt, messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II und runde auf ganze Millimeter.
+**Festlegung:** Durchmesser runde ich auf 0,01 mm, Längen mit dem Gliedermaßstab auf ganze Millimeter.
 
-## Messungen ohne Zündtest
-
-Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) sind eigene Messungen ohne Zündtest. Es sind keine Testergebnisse. Für diese Maße gelten die Messmittel und Begriffe hier. Das Protokoll in den übrigen Abschnitten gilt für die Tests.
-
-**Messmittel:**
-
-- Längen messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II.
-- Durchmesser messe ich mit einem digitalen Messschieber.
-- Einige Durchmesser und die Lochdurchmesser habe ich aus einem Foto vermessen. Der Vergleichstest sagt das bei jedem Durchmesser.
-- Zu Toleranzen mache ich keine Angabe, weil ich dafür keine Quelle habe.
-
-**Begriffe:**
-
-- **Nutzbare Länge:** Beim Stab zählt der Teil, der beim Schaben frei liegt (nutzbare Stablänge). Den Teil für die Hand messe ich vom Daumen bis zur Handmitte (nutzbare Grifflänge). Beim Striker heißt das Stück, das die Hand fasst, nutzbarer Griff.
-- **Paracordverlängerung:** Paracord, das als Verlängerung des Griffs in der Hand liegt. Am Stab messe ich von der Lochmitte am gehaltenen Griff bis zu der Stelle, an der die Schnur am Kleinfinger-Ende der Hand austritt. Gibt es einen Spielraum, schreibe ich Minimum und Maximum.
-- **Anteil nutzbar:** wie viel Prozent der Gesamtlänge eines Stabs ich zum Schaben nutzen kann. Der Wert ist berechnet und auf ganze Prozent gerundet.
-- **Schnur:** die einfache Strecke zwischen Striker und Stab, ohne die Schlaufe doppelt zu zählen.
-- **Freie Schnurlänge:** die Schnur abzüglich der Paracordverlängerungen an Striker und Stab. Sie ist berechnet.
-- **Puffer:** zeigt, ob die freie Schnurlänge rechnerisch bis zur Stabspitze reicht. Ich ziehe von der freien Schnurlänge die Gesamtlänge des Stabs und die Verlängerung am Stab ab. Ein negativer Wert heißt: Sie reicht nicht.
-- **Mindestschnur:** die Länge, die die Schnur rechnerisch mindestens haben muss. Sie ergibt sich aus beiden Verlängerungen und der Gesamtlänge des Stabs, wobei die Verlängerung am Stab doppelt zählt.
-- **Berechnet:** Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen. Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Das ist bei den Werten unter „Alle Maße“ vermerkt.
+</div>
+</details>
 
 ## Abtrag pro Zug
 
-Der Abtrag zeigt, wie viel Material ein Stab bei einem Zug verliert. Daraus lässt sich abschätzen, wie lange er hält. Herstellerangaben zur Zahl der Anschläge übernehme ich nicht, weil sie ohne bekannte Zählmethode kaum vergleichbar sind ([Trueprepper](https://trueprepper.com/best-ferro-rod/)). Laut dem Survival-Autor John D. McCann nutzen sich weichere Stäbe schneller ab als härtere ([Gun Digest](https://gundigest.com/more/how-to/demystified-ferrocerium-mischmetal-fire-starter-rods)). Das ist eine Praxisbeschreibung, keine Messung. Es ist aber ein Grund, jeden Stab einzeln zu messen.
+Der Abtrag zeigt, wie viel Material ein Stab bei einem Zug verliert. Daraus lässt sich abschätzen, wie lange er hält. Der Wert gilt für meine Technik und den Striker, den ich beim Ergebnis nenne.
+
+<details class="aufklapp">
+<summary>Ablauf und Rechnung zum Abtrag</summary>
+<div class="aufklapp-inhalt">
+
+Herstellerangaben zur Zahl der Anschläge übernehme ich nicht, weil sie ohne bekannte Zählmethode kaum vergleichbar sind ([Trueprepper](https://trueprepper.com/best-ferro-rod/)). Laut dem Survival-Autor John D. McCann nutzen sich weichere Stäbe schneller ab als härtere ([Gun Digest](https://gundigest.com/more/how-to/demystified-ferrocerium-mischmetal-fire-starter-rods)). Das ist eine Praxisbeschreibung, keine Messung, aber ein Grund, jeden Stab einzeln zu messen.
 
 **Festlegung:** drei Blöcke zu je 100 Zügen.
 
 1. Stab mit einem trockenen Pinsel von Staub und Spänen befreien.
 2. Stab dreimal wiegen und den mittleren Wert notieren.
-3. 100 Züge über der feuerfesten Unterlage, ohne Zunder, mit dem Referenz-Striker. Bei Sets nehme ich den mitgelieferten Striker, bei Strikern den Referenz-Stab.
+3. 100 Züge über der feuerfesten Unterlage, ohne Zunder, mit dem Referenz-Striker. Bei Strikern nehme ich den Referenz-Stab, bei Stäben aus Sets messe ich getrennt mit dem mitgelieferten und dem Referenz-Striker.
 4. Säubern und wiegen wie in Schritt 1 und 2.
 5. Schritte 3 und 4 zweimal wiederholen.
 
-Der Abtrag pro Zug ist der gesamte Gewichtsverlust in Milligramm, geteilt durch die Zahl aller Züge. Die Werte der einzelnen Blöcke stehen im Protokoll, so sieht man die Streuung. Der Wert gilt für meine Technik und den genannten Striker.
+Der Abtrag pro Zug ist der gesamte Gewichtsverlust in Milligramm, geteilt durch die Zahl aller Züge. Die Werte der einzelnen Blöcke stehen im Protokoll, so sieht man die Streuung.
 
-Der Messwert ersetzt die Annahme für den Abtrag im [Rechner](../rechner/#rechner-lebensdauer): Sobald ich mehrere Stäbe gemessen habe, trage ich ihn dort als „Eigene Messung“ ein. Wie ich dabei aus mehreren Stäben einen Wert bilde, schreibe ich dann dazu. Der Abtrag von Strikern am Referenz-Stab fließt nicht in den Rechner ein.
+Der Messwert ersetzt die Annahme für den Abtrag im [Rechner](../rechner/#rechner-lebensdauer): Sobald ich mehrere Stäbe gemessen habe, trage ich ihn dort als „Eigene Messung“ ein. Wie ich dabei aus mehreren Stäben einen Wert bilde, schreibe ich dann dazu. In den Rechner fließt nur der Abtrag mit dem Referenz-Striker ein, nicht der Abtrag von Strikern am Referenz-Stab.
+
+</div>
+</details>
 
 ## Züge bis zur Zündung
 
-Dieser Test zeigt, wie viele Züge ein Stab oder Striker braucht, bis ein festgelegter Zunder brennt. Ein Ferro-Stab erzeugt Funken, keine Flamme. Er braucht deshalb trockenen, feinfaserigen Zunder. Tim MacWelch nennt dafür etwa Flusen aus reiner Baumwollwäsche ([Outdoor Life](https://www.outdoorlife.com/story/survival/mistakes-newbie-fire-builders-make)). Ich nehme ein Produkt aus dem Handel, damit andere und ich den Test mit demselben Material wiederholen können.
+Dieser Test zeigt, wie viele Züge ein Stab oder Striker braucht, bis ein festgelegter Zunder brennt.
+
+<details class="aufklapp">
+<summary>Zunder, Zählweise und Median</summary>
+<div class="aufklapp-inhalt">
+
+Ein Ferro-Stab erzeugt Funken, keine Flamme, und braucht deshalb trockenen, feinfaserigen Zunder, laut Tim MacWelch etwa Flusen aus reiner Baumwollwäsche ([Outdoor Life](https://www.outdoorlife.com/story/survival/mistakes-newbie-fire-builders-make)). Ich nehme ein Produkt aus dem Handel, damit andere und ich den Test mit demselben Material wiederholen können.
 
 **Festlegungen:**
 
@@ -116,7 +151,10 @@ Dieser Test zeigt, wie viele Züge ein Stab oder Striker braucht, bis ein festge
 - **Höchstzahl:** 30 Züge je Durchgang. Brennt der Zunder dann nicht, notiere ich „keine Zündung“.
 - **Durchgänge:** fünf, jeweils mit frischem Zunder.
 
-Ich veröffentliche den Median, also den mittleren der fünf Werte, wenn man sie der Größe nach ordnet. „Keine Zündung“ zählt dabei als schlechtester Wert. Ist der Median selbst „keine Zündung“, trage ich keine Zahl ein und schreibe das Ergebnis ausdrücklich dazu. Alle fünf Einzelwerte stehen im Protokoll.
+Ich veröffentliche den Median, also den mittleren der fünf Werte, wenn man sie der Größe nach ordnet, weil ein einzelner extremer Wert ihn kaum beeinflusst. „Keine Zündung“ zählt dabei als schlechtester Wert. Ist der Median selbst „keine Zündung“, trage ich keine Zahl ein und schreibe das Ergebnis ausdrücklich dazu. Alle fünf Einzelwerte stehen im Protokoll.
+
+</div>
+</details>
 
 ## Bewertungen von 1 bis 5
 
@@ -134,9 +172,13 @@ Vier Eigenschaften bewerte ich mit ganzen Stufen von 1 bis 5. Die 5 ist die best
 | 2 | Wenige, kurze Funken, viele Züge ohne Wirkung | Rutscht oder drückt, die Finger geraten leicht in die Zugstrecke | Mindestens ein Schritt geht nur ohne Handschuhe | Zündet nicht in jedem Durchgang |
 | 1 | Kaum oder keine Funken | Nicht sicher zu benutzen | Mit Handschuhen nicht zu benutzen | In den meisten Durchgängen keine Zündung |
 
-## Eignung für Linkshänder
+## Eignung für Linkshänder und für Kinder
 
-Für Linkshänder gibt es kein eigenes Messfeld. Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“. Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“. Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Linkshänder“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.
+Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“ oder „Für Kinder geeignet“. Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“. Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Linkshänder“ oder „Kinderfreundlich“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.
+
+### Eignung für Linkshänder
+
+Für Linkshänder gibt es kein eigenes Messfeld.
 
 Bewertung:
 
@@ -149,15 +191,15 @@ Bewertung:
 - **Halterungen:** Lassen sich Clips, Ösen und Halterungen auch für die andere Seite anbringen?
 - **Ergebnis:** Wie weit liegt der Median mit vertauschten Händen vom trockenen Median entfernt?
 
-## Eignung für Kinder
-
-Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Kinder geeignet“. Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“. Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Kinderfreundlich“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“. Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
+### Eignung für Kinder
 
 Bewertung:
 
 - **Ja:** Gesamtlänge des Stabs mindestens 20 cm (für Kinder ab 5 Jahren).
 
 Für ältere Kinder passen auch kürzere Stäbe, siehe [Stablänge nach Alter](../nach-dem-feuerkurs/#rechner-alter).
+
+Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit Kindern Funken schlägst, steht im Artikel [Feuerstahl mit Kindern](../blog/feuerstahl-mit-kindern/).
 
 Bei eigenen Tests achte ich zusätzlich auf diese Punkte:
 
@@ -171,39 +213,51 @@ Kinder probieren nur mit, wenn ihre Eltern einverstanden sind, und nur mit einem
 
 Für die Verbindung gibt es kein eigenes Messfeld. Ich halte die Ergebnisse als Notiz fest.
 
-- **Lieferzustand:** Material, Art der Befestigung (Knoten, Pressung, Öse) und Länge in Millimetern. Reicht die Länge für einen vollen Zug über die freie Länge des Stabs?
+<details class="aufklapp">
+<summary>Prüfpunkte für die Verbindung</summary>
+<div class="aufklapp-inhalt">
+
+- **Lieferzustand:** Material, Art der Befestigung (Knoten, Pressung, Öse) und Länge in Millimetern. Reicht die Länge für einen vollen Zug über die nutzbare Stablänge?
 - **Durchführungen:** Haben Bohrungen oder Ösen scharfe Kanten, an denen die Schnur scheuert?
 - **Zugprobe (Festlegung):** zehnmal kräftig und ruckartig von Hand an Stab und Striker ziehen. Danach prüfe ich, ob ein Knoten rutscht, eine Pressung nachgibt oder eine Öse aufbiegt.
 - **Nach allen Tests:** erneute Sichtprüfung auf Scheuerstellen, Spuren von Funken, ausgefranste Enden und gelockerte Knoten.
 
 Nutze ich ein Produkt nach dem Test weiter, ergänze ich spätere Veränderungen an der Verbindung mit Datum.
 
+</div>
+</details>
+
 ## Wiederholungen und Ausreißer
 
-- Jeder Zündtest besteht aus fünf Durchgängen. Ich gebe den Median an, weil ein einzelner extremer Wert ihn kaum beeinflusst.
+Auffällige Werte ohne erkennbare Ursache streiche ich nicht. Sie bleiben im Protokoll und gehen in den Median ein.
+
+<details class="aufklapp">
+<summary>Ungültige Durchgänge, Abtrag und Protokolländerungen</summary>
+<div class="aufklapp-inhalt">
+
 - Ungültig ist ein Durchgang nur bei einer Störung von außen, etwa einem Windstoß, der den Zunder verweht, oder Zunder, der von der Unterlage fällt. Diesen Durchgang wiederhole ich. Der ungültige Durchgang bleibt mit Grund im Protokoll.
-- Auffällige Werte ohne erkennbare Ursache streiche ich nicht. Sie bleiben im Protokoll und gehen in den Median ein.
 - Fällt beim Abtrag ein Block deutlich aus der Reihe, prüfe ich zuerst Waage und Ablauf und messe dann einen zusätzlichen Block. Der auffällige Block bleibt in der Rechnung.
 - Ändere ich das Protokoll, vermerke ich die Änderung mit Datum. Ergebnisse aus unterschiedlichen Fassungen vergleiche ich nicht ohne Hinweis.
+
+</div>
+</details>
 
 ## Unabhängigkeit: Herkunft der Testprodukte
 
 Bei jedem getesteten Produkt gebe ich an, woher es stammt:
 
-- **Gekauft:** Händler, Kaufdatum und Preis.
+- **Selbst gekauft:** von mir bezahlt, nicht vom Hersteller gestellt.
 - **Gestellt:** wer das Muster gestellt hat. Gestellte Muster kennzeichne ich ausdrücklich als „gestelltes Muster“.
 
 Gestellte Muster durchlaufen dasselbe Protokoll wie gekaufte Produkte. Herstellerangaben führe ich getrennt von meinen Messwerten und kennzeichne sie mit „laut Hersteller“.
 
 ## Sicherheit beim Testen
 
-- Funken schlage ich nur im Freien, auf nicht brennbarem Untergrund und mit Abstand zu trockenem Gras, Laub und Holz. Feuer mache ich nur, wo es erlaubt ist, und nicht bei erhöhter Waldbrandgefahr.
-- Zunder und Funken landen auf einer feuerfesten Unterlage, etwa einer Steinplatte oder einem Blech.
+- Funken schlage ich nur im Freien, über einer feuerfesten Unterlage, etwa einer Steinplatte oder einem Blech, und mit Abstand zu trockenem Gras, Laub und Holz. Feuer mache ich nur, wo es erlaubt ist, und nicht bei erhöhter Waldbrandgefahr.
 - Löschmittel stehen griffbereit: ein Eimer Wasser und eine Löschdecke.
 - Wer testet oder zusieht, trägt eine Schutzbrille.
 - Funken richte ich nur auf den Zunder, nie auf Menschen, und ich schlage mit kontrollierter Kraft an. Das empfiehlt auch Morakniv in seinen Sicherheitshinweisen ([Morakniv](https://www.morakniv.com/en/pages/manual-safetyinformation)).
 - Nach jedem Durchgang lösche ich den Zunder vollständig und entsorge Reste erst, wenn sie kalt sind.
-- Kinder sind nur mit einem Erwachsenen direkt daneben dabei.
 
 ## Grenzen des Verfahrens
 
