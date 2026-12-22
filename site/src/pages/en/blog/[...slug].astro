@@ -27,6 +27,7 @@ import { THEMEN_EN } from '../../../lib/labels';
 import { absoluteUrl, pfadeEn, url } from '../../../lib/url';
 import { autorLd, breadcrumbLd, organisation, VORSCHAUBILD, type Krume } from '../../../lib/jsonld';
 import { datumIso, quellenHinweis } from '../../../lib/format';
+import { einheitenSchuetzen } from '../../../lib/einheiten';
 import { artikelVorschau, fotoAusArtikel } from '../../../lib/bilder';
 import { artikelart } from '../../../lib/artikelart';
 import { UI } from '../../../lib/ui';
@@ -136,7 +137,7 @@ jsonLd.push(breadcrumbLd(krumen));
     <Breadcrumbs krumen={krumen} />
     <article>
       <header class="artikel-kopf">
-        <h1>{data.title}</h1>
+        <h1>{einheitenSchuetzen(data.title)}</h1>
         <p class="meta">
           {ui.stand}: <Datum datum={data.stand} /> · {ui.autor}: {data.autor}
           {data.updatedDate && (
@@ -182,8 +183,8 @@ jsonLd.push(breadcrumbLd(krumen));
           <h2 id="artikel-faq">{ui.faq}</h2>
           {data.faq.map((f) => (
             <div>
-              <h3>{f.frage}</h3>
-              <p>{f.antwort}</p>
+              <h3>{einheitenSchuetzen(f.frage)}</h3>
+              <p>{einheitenSchuetzen(f.antwort)}</p>
             </div>
           ))}
         </section>
@@ -196,8 +197,12 @@ jsonLd.push(breadcrumbLd(krumen));
             {data.quellen.map((q) => (
               <li>
                 <a href={q.url}>
-                  {q.sprache === 'de' ? <cite lang="de">{q.titel}</cite> : q.titel}
-                  {quellenHinweis(q)}
+                  {q.sprache === 'de' ? (
+                    <cite lang="de">{einheitenSchuetzen(q.titel)}</cite>
+                  ) : (
+                    einheitenSchuetzen(q.titel)
+                  )}
+                  {einheitenSchuetzen(quellenHinweis(q))}
                 </a>
                 , {ui.abgerufenAm} <Datum datum={q.abgerufen} />
               </li>
@@ -220,9 +225,9 @@ jsonLd.push(breadcrumbLd(krumen));
         <ul>
           {verwandte.map((a) => (
             <li>
-              <a href={url(pfadeEn.artikel(a.id))}>{a.data.title}</a>
+              <a href={url(pfadeEn.artikel(a.id))}>{einheitenSchuetzen(a.data.title)}</a>
               <br />
-              <span class="klein">{a.data.description}</span>
+              <span class="klein">{einheitenSchuetzen(a.data.description)}</span>
             </li>
           ))}
         </ul>

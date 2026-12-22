@@ -2,6 +2,7 @@
 // Visible breadcrumb trail. The last entry is the current page (not linked).
 // The matching JSON-LD comes from breadcrumbLd() in src/lib/jsonld.ts.
 import type { Krume } from '../lib/jsonld';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import { spracheVonUrl } from '../lib/sprache';
 import { UI } from '../lib/ui';
 import { url } from '../lib/url';
@@ -17,10 +18,10 @@ const ui = UI[spracheVonUrl(Astro.url.pathname)];
   <ol>
     {krumen.map((k, i) =>
       i === krumen.length - 1 ? (
-        <li aria-current="page">{k.name}</li>
+        <li aria-current="page">{einheitenSchuetzen(k.name)}</li>
       ) : (
         <li>
-          <a href={url(k.pfad)}>{k.name}</a>
+          <a href={url(k.pfad)}>{einheitenSchuetzen(k.name)}</a>
         </li>
       ),
     )}

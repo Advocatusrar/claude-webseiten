@@ -7,6 +7,7 @@
 // No ids: the fragment exists several times in the page.
 import { MAX_TREFFER, type Ergebnis, type Treffer } from '../lib/setfinder';
 import { lieferumfangText, regelText, SETFINDER_TEXTE, vorteilText } from '../lib/setfinder-texte';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import type { Sprache } from '../lib/sprache';
 
 interface Props {
@@ -27,17 +28,19 @@ const { passt, alternativen } = ergebnis;
     <div class="box box-info sf-passt">
       <h2 class="sf-titel">{t.ergebnis.passt}</h2>
       <p class="sf-name">
-        <a href={link(passt.id)}>{passt.name}</a>
+        <a href={link(passt.id)}>{einheitenSchuetzen(passt.name)}</a>
       </p>
       {(passt.harterFeuerstahl || passt.vorteile.length > 0) && (
         <ul class="sf-vorteile">
           {passt.harterFeuerstahl && <li>{t.haerte}</li>}
           {passt.vorteile.map((v) => (
-            <li>{vorteilText(v, sprache)}</li>
+            <li>{einheitenSchuetzen(vorteilText(v, sprache))}</li>
           ))}
         </ul>
       )}
-      {lieferumfangText(passt, sprache) && <p class="sf-set-hinweis">{lieferumfangText(passt, sprache)}</p>}
+      {lieferumfangText(passt, sprache) && (
+        <p class="sf-set-hinweis">{einheitenSchuetzen(lieferumfangText(passt, sprache)!)}</p>
+      )}
     </div>
     {alternativen.length > 0 && (
       <div class="sf-alternativen">
@@ -46,17 +49,19 @@ const { passt, alternativen } = ergebnis;
           {alternativen.map((a: Treffer) => (
             <li>
               <p class="sf-name">
-                <a href={link(a.id)}>{a.name}</a>
+                <a href={link(a.id)}>{einheitenSchuetzen(a.name)}</a>
               </p>
               {(a.harterFeuerstahl || a.vorteile.length > 0) && (
                 <ul class="sf-vorteile">
                   {a.harterFeuerstahl && <li>{t.haerte}</li>}
                   {a.vorteile.map((v) => (
-                    <li>{vorteilText(v, sprache)}</li>
+                    <li>{einheitenSchuetzen(vorteilText(v, sprache))}</li>
                   ))}
                 </ul>
               )}
-              {lieferumfangText(a, sprache) && <p class="sf-set-hinweis">{lieferumfangText(a, sprache)}</p>}
+              {lieferumfangText(a, sprache) && (
+                <p class="sf-set-hinweis">{einheitenSchuetzen(lieferumfangText(a, sprache)!)}</p>
+              )}
             </li>
           ))}
         </ul>
@@ -72,4 +77,4 @@ const { passt, alternativen } = ergebnis;
     </p>
   </div>
 )}
-<p class="sf-regel">{regelText(ergebnis.auswahl, sprache)}</p>
+<p class="sf-regel">{einheitenSchuetzen(regelText(ergebnis.auswahl, sprache))}</p>

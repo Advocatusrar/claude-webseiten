@@ -1,6 +1,7 @@
 // Client-side helpers for the calculators: keeps each range slider and its text
 // field in sync, explains every correction next to the field and announces results
 // to screen readers once the input pauses.
+import { einheitenSchuetzen } from './einheiten';
 import { mitEinheit, zahlEingabe, zahlFlexibel } from './format';
 
 /** Reads "7,5" or "7.5" (spaces ignored). Returns NaN for anything else. */
@@ -58,7 +59,8 @@ export function verbindeRegler(
     const feldText = () => (sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell()));
     const setzeValuetext = () => range.setAttribute('aria-valuetext', text(aktuell()));
 
-    function melde(meldung: string, ungueltig: boolean): void {
+    function melde(rohtext: string, ungueltig: boolean): void {
+      const meldung = einheitenSchuetzen(rohtext);
       if (hinweis && hinweis.textContent !== meldung) hinweis.textContent = meldung;
       if (!zahlFeld) return;
       if (ungueltig) zahlFeld.setAttribute('aria-invalid', 'true');
@@ -201,7 +203,7 @@ export function verbindeStabAuswahl(
   wahl.addEventListener('change', () => {
     const option = stab();
     for (const name of STAB_FELDER) regler.setze(name, option ? stabWert(option, name) : eigene.get(name)!);
-    const zeile = option?.dataset.zeile ?? '';
+    const zeile = einheitenSchuetzen(option?.dataset.zeile ?? '');
     info.style.minHeight = '';
     info.textContent = zeile;
     info.hidden = !zeile;
@@ -226,7 +228,8 @@ export function verbindeStabAuswahl(
   };
 }
 
-export function setzeText(root: HTMLElement, feld: string, text: string): void {
+export function setzeText(root: HTMLElement, feld: string, rohtext: string): void {
+  const text = einheitenSchuetzen(rohtext);
   root.querySelectorAll<HTMLElement>(`[data-feld="${feld}"]`).forEach((el) => {
     if (el.textContent !== text) el.textContent = text;
   });

@@ -15,6 +15,7 @@
 // (e.g. ../contact/ on an English page, or an English article that does not exist) become plain text with
 // "(coming soon)" (src/lib/sprache.ts; articles and target groups from src/lib/artikelpaare.ts).
 // Images get width, height and `sizes` of their shown size (src/lib/bildtext.ts).
+// A number and its unit are kept on one line (src/lib/einheiten.ts).
 // Named slot `nach-kurz-gesagt` (article pages with a title photo; `klasse` is then required): its content is
 // placed before the second H2 of the processed text if the text begins with the H2 "Kurz gesagt" / "In short"
 // and has a second H2 at the top level (src/lib/kurz-gesagt.ts). It must not sit inside the `.prose` wrapper
@@ -25,6 +26,7 @@
 // article pages give the photo there with the decoding hint of the header). The text is rendered and counted
 // once (heading ids and md-tabelle-N run on across both parts).
 import { markdownBildGroessen } from '../lib/bildtext';
+import { einheitenImHtml } from '../lib/einheiten';
 import { spracheVonUrl, STANDARDSPRACHE } from '../lib/sprache';
 import { UI } from '../lib/ui';
 import { weitereSeiten } from '../lib/artikelpaare';
@@ -109,13 +111,14 @@ const tabellen = verlinkt.replace(
 
 const ebenen = [...tabellen.matchAll(/<h([1-6])(?=[\s>])/g)].map((m) => Number(m[1]));
 const verschiebung = ebenen.length > 0 ? Math.max(0, ab - Math.min(...ebenen)) : 0;
-const ergebnis =
+const verschoben =
   verschiebung === 0
     ? tabellen
     : tabellen.replace(
         /<(\/?)h([1-6])(?=[\s>])/g,
         (_, schraeg: string, n: string) => `<${schraeg}h${Math.min(6, Number(n) + verschiebung)}`,
       );
+const ergebnis = einheitenImHtml(verschoben);
 
 const mitSlot = Astro.slots.has('nach-kurz-gesagt');
 if (mitSlot && !klasse) {

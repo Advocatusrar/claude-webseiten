@@ -1598,7 +1598,8 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
             `<span class="klein">${B[sprache]}</span></span>$`,
         ),
       );
-      const prozent = /^<span class="set-prozent">(\d+) %/.exec(anteil.elemente[0])![1];
+      // Percent and sign joined by a no-break space (operator decision of 22 December 2026, src/lib/einheiten.ts).
+      const prozent = /^<span class="set-prozent">(\d+)\u00a0%/.exec(anteil.elemente[0])![1];
       expect(rein(anteil.elemente[0]), `${k.id}: the share as read`).toBe(KARTE[sprache].anteil(prozent));
       expect(rein(gezeigt(anteil.elemente[0])), `${k.id}: the share as shown`).toBe(
         KARTE[sprache].anteilSichtbar(prozent),
@@ -1819,7 +1820,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       expect(svg[0].role, `${sid}: role`).toBeUndefined();
       expect(wert.html, `${sid}: text in the bar`).not.toMatch(/<(?:title|desc|text|foreignObject)\b/i);
       // The value: the usable length with its unit, then the share in whole percent with its mark, next to its bar.
-      const prozent = /(\d+) %/.exec(wert.html.replace(/<[^>]*>/g, ' '));
+      const prozent = /(\d+)\u00a0%/.exec(wert.html.replace(/<[^>]*>/g, ' '));
       expect(prozent, `${sid}: share`).not.toBeNull();
       expect(wert.text, `${sid}: share as read`).toMatch(
         new RegExp(`^\\S+ cm \\d+ % ${KARTE[sprache].anteilVon}, ${B[sprache]}$`),

@@ -19,6 +19,7 @@ import { artikelpaare } from '../../lib/artikelpaare';
 import { ZIELGRUPPEN_EN } from '../../lib/labels';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
+import { einheitenSchuetzen } from '../../lib/einheiten';
 
 // The English translation of the German article "feuerstahl-mit-kindern", if it is published.
 const kinderArtikel = (await artikelpaare()).find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
@@ -97,7 +98,7 @@ const jsonLd = [
       {kinderArtikel && (
         <p>
           You will find more in the article{' '}
-          <a href={url(pfadeEn.artikel(kinderArtikel.id))}>{kinderArtikel.data.title}</a>.
+          <a href={url(pfadeEn.artikel(kinderArtikel.id))}>{einheitenSchuetzen(kinderArtikel.data.title)}</a>.
         </p>
       )}
     </div>
@@ -133,7 +134,11 @@ const jsonLd = [
             {g.sets.map((k, i) => (
               <>
                 {i > 0 && (i === g.sets.length - 1 ? ' and ' : ', ')}
-                {produktseiten[k.id] ? <a href={url(produktseiten[k.id])}>{k.name}</a> : k.name}
+                {produktseiten[k.id] ? (
+                  <a href={url(produktseiten[k.id])}>{einheitenSchuetzen(k.name)}</a>
+                ) : (
+                  einheitenSchuetzen(k.name)
+                )}
               </>
             ))}{' '}
             {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}

@@ -116,11 +116,12 @@ describe('English comparison: product translations', () => {
     const other = rows.find((r) => r.includes('Untested striker'))!;
     expect(row).toBeDefined();
     expect(other).toBeDefined();
+    // Number and unit joined by a no-break space (operator decision of 22 December 2026, src/lib/einheiten.ts).
     for (const value of [
       'English material',
-      'Length 120.5 mm',
-      'Length 118.75 mm',
-      'Material removed 1.25 mg per strike',
+      'Length 120.5\u00a0mm',
+      'Length 118.75\u00a0mm',
+      'Material removed 1.25\u00a0mg per strike',
       'Strikes to ignition (median) 4',
       'Sparks: 4 out of 5',
       '3 April 2026',

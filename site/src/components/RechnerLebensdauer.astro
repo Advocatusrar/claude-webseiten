@@ -6,6 +6,7 @@
 import { getCollection } from 'astro:content';
 import En from './RechnerLebensdauerEn.astro';
 import daten from '../data/rechner.json';
+import { einheitenSchuetzen } from '../lib/einheiten';
 import {
   berechneLebensdauer,
   lebensdauerAnzeige,
@@ -131,8 +132,9 @@ const pw = (key: string) => {
                 </span>
               </div>
               <p class="regler-bereich" id={`ld-${key}-bereich`}>
-                {zahlFlexibel(r.min)} bis {zahlFlexibel(r.max)}
-                {r.einheit ? ` ${r.einheit}` : ''}, Standard {zahlFlexibel(r.default)}
+                {einheitenSchuetzen(
+                  `${zahlFlexibel(r.min)} bis ${zahlFlexibel(r.max)}${r.einheit ? ` ${r.einheit}` : ''}, Standard ${zahlFlexibel(r.default)}`,
+                )}
               </p>
               <p class="regler-hinweis" id={`ld-${key}-hinweis`} data-hinweis={key} aria-live="polite"></p>
             </div>
@@ -143,7 +145,7 @@ const pw = (key: string) => {
       <div class="ergebnis">
         <h3 class="sr-only">Ergebnis</h3>
         <p class="ergebnis-satz" data-feld="satz">
-          {anzeige.satz}
+          {einheitenSchuetzen(anzeige.satz)}
         </p>
         <p class="sr-only" role="status" data-ansage></p>
         <dl class="kacheln kacheln-spanne">
@@ -192,11 +194,11 @@ const pw = (key: string) => {
         <dl class="details">
           <dt>Nutzbares Volumen</dt>
           <dd>
-            <span data-feld="volumen_cm3">{anzeige.felder.volumen_cm3}</span> cm³
+            <span data-feld="volumen_cm3">{anzeige.felder.volumen_cm3}</span>&nbsp;cm³
           </dd>
           <dt>Nutzbare Masse</dt>
           <dd>
-            <span data-feld="masse_g">{anzeige.felder.masse_g}</span> g
+            <span data-feld="masse_g">{anzeige.felder.masse_g}</span>&nbsp;g
           </dd>
         </dl>
         <p class="klein">Gerundet wird erst am Ende.</p>
@@ -232,7 +234,7 @@ const pw = (key: string) => {
                 <tr data-parameter={key}>
                   <th scope="row">{x.label}</th>
                   <td class="zahl" data-label="Wert">
-                    {pw(key)}
+                    {einheitenSchuetzen(pw(key))}
                   </td>
                   <td data-label="Herkunft">
                     <StatusMarke eintrag={x} />

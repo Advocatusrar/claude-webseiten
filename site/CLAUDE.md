@@ -92,6 +92,12 @@ nicht schon geladen ist (etwa bei Änderungen per Shell-Befehl oder bei neuen Da
   mit `Table:`), z. B.
   `Tabelle: Stabgrößen im Überblick`. Er wird zur `<caption>`. Ohne ihn heißt der
   Bereich nach der Zwischenüberschrift davor.
+- **Zahl und Einheit bleiben in einer Zeile** (Entscheidung des Betreibers vom 22.12.2026). Beim
+  Ausgeben setzt `src/lib/einheiten.ts` ein geschütztes Leerzeichen; in Texten und Daten steht ein
+  normales Leerzeichen. Markdown, das durch `Ueberschriften.astro` läuft, ist damit abgedeckt. Wer
+  Frontmatter-, Daten- oder Skripttext neu sichtbar ausgibt, ruft `einheitenSchuetzen` auf (in `.astro`-Seiten
+  mit festem Text `&nbsp;`), eine neue Einheit kommt in die Liste dort. `title`, Meta-Description, JSON-LD,
+  Attribute, Markdown-Fassungen und `llms.txt` bleiben unverändert.
 - **Keine externen Ressourcen einbinden**: keine Web-Fonts, keine CDNs, keine
   Skripte, Stylesheets, Bilder, iframes oder Videos von fremden Servern. Bilder
   liegen im Repository. Externe Links (`<a href>`) zu Quellen sind erlaubt.
