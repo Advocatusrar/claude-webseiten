@@ -68,7 +68,8 @@ const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), 
 // before the photo: the photo is not in the header then but goes into the text before its second H2
 // (Ueberschriften.astro, slot nach-kurz-gesagt; rule in src/lib/kurz-gesagt.ts). The photo is the same
 // in both places (same size, loaded at once with high priority); behind the first section it decodes "async".
-// If the rendered text does not split there (no second top-level H2), Ueberschriften puts the photo before the text.
+// If the rendered text does not split there (no second top-level H2), Ueberschriften puts the photo before the
+// text instead (slot ohne-teilung), where it decodes "sync" as in the header.
 const fotoNachKurzGesagt = titelbild !== undefined && beginntMitKurzGesagt(eintrag.body ?? '', 'en');
 const fotoEigenschaften = titelbild && {
   bild: titelbild.bild,
@@ -165,6 +166,7 @@ jsonLd.push(breadcrumbLd(krumen));
         <Ueberschriften ab={2} klasse="prose">
           <Content />
           <Foto slot="nach-kurz-gesagt" {...fotoEigenschaften} decoding="async" />
+          <Foto slot="ohne-teilung" {...fotoEigenschaften} />
         </Ueberschriften>
       ) : (
         <div class="prose">
