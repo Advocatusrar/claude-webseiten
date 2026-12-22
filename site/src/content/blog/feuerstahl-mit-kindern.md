@@ -47,7 +47,7 @@ draft: false
 
 ## Ab welchem Alter kann ein Kind einen Feuerstahl benutzen?
 
-Meine Regel für die Sets gilt ab 5 Jahren, mit einem Stab von mindestens 20 cm. Ob dein Kind so weit ist, entscheidest du. Mir ist keine gesetzliche Altersgrenze für Feuerstahl bekannt, Stand 22. Oktober 2026. Das habe ich nicht abschließend geprüft. Lies daraus bitte weder eine Freigabe noch ein Verbot.
+Meine Regel für die Sets gilt ab 5 Jahren, mit einem Stab von mindestens 20 cm und immer mit einem Erwachsenen direkt daneben. Ob dein Kind so weit ist, entscheidest du. Mir ist keine gesetzliche Altersgrenze für Feuerstahl bekannt, Stand 22. Oktober 2026. Das habe ich nicht abschließend geprüft. Lies daraus bitte weder eine Freigabe noch ein Verbot.
 
 Auf manchen Verpackungen steht eine Altersangabe. Das ist eine Einschätzung des Herstellers, keine Prüfung durch mich und keine gesetzliche Grenze. Ich habe solche Angaben noch nicht systematisch verglichen. Wenn ich sie später nenne, dann als Herstellerangabe mit Quelle und Datum.
 

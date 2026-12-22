@@ -49,7 +49,7 @@ titelbild:
 
 ## From what age can a child use a ferro rod?
 
-My rule for the sets applies from age 5, with a rod of at least 20 cm. Whether your child is ready is for you to decide. I am not aware of any legal age limit for ferro rods, as of 22 October 2026. I have not checked this conclusively. Please do not read this as either an approval or a ban.
+My rule for the sets applies from age 5, with a rod of at least 20 cm and always with an adult directly beside the child. Whether your child is ready is for you to decide. I am not aware of any legal age limit for ferro rods, as of 22 October 2026. I have not checked this conclusively. Please do not read this as either an approval or a ban.
 
 Some packaging carries an age label. That is the manufacturer’s assessment, not a check by me and not a legal limit. I have not yet compared such labels systematically. If I mention them later, it will be as a manufacturer’s specification with source and date.
 
