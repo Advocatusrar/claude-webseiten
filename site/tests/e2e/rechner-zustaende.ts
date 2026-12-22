@@ -83,8 +83,10 @@ export type KachelZustand = { name: string; tasten?: Tasten; werte?: Partial<Leb
  * States of the result tiles: as loaded, every slider at one of its ends, and two states with a value typed after
  * that, for the longest texts. With the current data the longest results show "24.600 bis 61.400" and „über 100
  * Jahre“, the shortest ones „unter 1 Woche“; with 5 ignitions per week the longest results become the longest text of
- * the duration, „94 bis über 100 Jahre“; and with 3 ignitions per week the shortest ones „höchstens 1 Woche“, the
- * longest word of a duration. `soll`: the values written out, a control that the data still give these texts.
+ * the duration, „94 bis über 100 Jahre“; and with 3 ignitions per week the shortest ones „bis zu 1 Woche“, the
+ * duration with words before its number. Reported bug: until 22 December 2026 this read „höchstens 1 Woche“, and in
+ * the CI's font (wider than Inter) „höchstens“ broke inside the word at 320 px with larger type. `soll`: the values
+ * written out, a control that the data still give these texts.
  */
 export const KACHEL_ZUSTAENDE: KachelZustand[] = [
   { name: 'as loaded' },
@@ -97,10 +99,10 @@ export const KACHEL_ZUSTAENDE: KachelZustand[] = [
     soll: ['24.600 bis 61.400', '24.600 bis 61.400', '94 bis über 100 Jahre'],
   },
   {
-    name: 'with „höchstens“ as the duration',
+    name: 'with „bis zu“ as the duration',
     tasten: KUERZESTE_ERGEBNISSE,
     werte: { zuendungen_pro_woche: 3 },
-    soll: ['44 bis 110', '1 bis 4', 'höchstens 1 Woche'],
+    soll: ['44 bis 110', '1 bis 4', 'bis zu 1 Woche'],
   },
 ];
 

@@ -4,7 +4,7 @@
 // strike giving the smaller end; with a single value for the wear it gives single values. The duration is shown in
 // weeks with both ends while the smaller end is below one year, else in years with both ends. Rounded: strikes,
 // ignitions and weeks to hundreds from 1,000, to tens from 100; years to halves below 10, whole above, "über 100" /
-// "over 100" above 100. Where only the smaller end of the weeks rounds to 0 the duration reads "höchstens …" / "up to
+// "over 100" above 100. Where only the smaller end of the weeks rounds to 0 the duration reads "bis zu …" / "up to
 // …", where both do "unter 1 Woche" / "under 1 week". The operator's examples: Bushmen Hardy XL about 1,700 to 4,200
 // strikes, Forest Fundamentals Beast 8 5,600 to 14,000. German and English show the same numbers.
 import { readFileSync } from 'node:fs';
@@ -222,7 +222,7 @@ function aufEnglisch(text: string): string {
     bis: 'to',
     unter: 'under',
     über: 'over',
-    höchstens: 'up to',
+    'bis zu': 'up to',
     Woche: 'week',
     Wochen: 'weeks',
     Jahr: 'year',
@@ -230,7 +230,7 @@ function aufEnglisch(text: string): string {
   };
   return text
     .replace(/\d{1,3}(?:\.\d{3})*(?:,\d+)?/g, (z) => z.replace(/\./g, '#').replace(',', '.').replace(/#/g, ','))
-    .replace(/\p{L}+/gu, (w) => woerter[w] ?? `<${w}>`);
+    .replace(/bis zu|\p{L}+/gu, (w) => woerter[w] ?? `<${w}>`);
 }
 
 describe('lebensdauerAnzeige', () => {
@@ -311,9 +311,9 @@ describe('lebensdauerAnzeige', () => {
   it.each([
     // [weeks min, weeks max, duration German, duration English]
     [0.1, 0.4, 'unter 1 Woche', 'under 1 week'],
-    [0.49, 0.9, 'höchstens 1 Woche', 'up to 1 week'],
-    [0.4, 1.6, 'höchstens 2 Wochen', 'up to 2 weeks'],
-    [0.2, 150 / 7, 'höchstens 21 Wochen', 'up to 21 weeks'],
+    [0.49, 0.9, 'bis zu 1 Woche', 'up to 1 week'],
+    [0.4, 1.6, 'bis zu 2 Wochen', 'up to 2 weeks'],
+    [0.2, 150 / 7, 'bis zu 21 Wochen', 'up to 21 weeks'],
     [0.5, 1.2, '1 Woche', '1 week'],
     [1, 1.4, '1 Woche', '1 week'],
     [1, 2.5, '1 bis 3 Wochen', '1 to 3 weeks'],
@@ -323,11 +323,16 @@ describe('lebensdauerAnzeige', () => {
     // the smaller end just below one year: weeks; at one year: years, both ends
     [WOCHEN_PRO_JAHR - 0.01, 130, '52 bis 130 Wochen', '52 to 130 weeks'],
     [WOCHEN_PRO_JAHR, 2.5 * WOCHEN_PRO_JAHR, '1 bis 2,5 Jahre', '1 to 2.5 years'],
-  ])('weeks %s to %s: „%s“', (min, max, de, en) => {
+  ])('weeks %s to %s: „%s“, the sentence ending with it', (min, max, de, en) => {
     const erg = mitWochen(min, max);
     const e = eingabe(6, 10);
-    expect(lebensdauerAnzeige(e, erg, P).felder.dauer).toBe(de);
-    expect(lebensdauerAnzeigeEn(e, erg, P).felder.dauer).toBe(en);
+    const a = lebensdauerAnzeige(e, erg, P);
+    const b = lebensdauerAnzeigeEn(e, erg, P);
+    expect(a.felder.dauer).toBe(de);
+    expect(b.felder.dauer).toBe(en);
+    // „… also für bis zu 1 Woche.“
+    expect(a.satz).toMatch(new RegExp(`, bei deiner Nutzung also für ${de}\\.$`));
+    expect(b.satz).toMatch(new RegExp(`, or ${en} with your use\\.$`));
   });
 
   it.each([
@@ -427,14 +432,14 @@ describe('lebensdauerAnzeige', () => {
         expect(en[feld], `${feld} for ${JSON.stringify(e)}: „${de[feld]}“`).toBe(aufEnglisch(de[feld]));
       dauern.add(de.dauer.replace(/[\d.,]+/g, '#'));
     }
-    // Control: the cases cover weeks, years, "höchstens", "unter 1", "über 100" and the error case.
+    // Control: the cases cover weeks, years, "bis zu", "unter 1", "über 100" and the error case.
     expect([...dauern].sort()).toEqual(
       [
         '#',
         '# bis # Jahre',
         '# bis # Wochen',
         '# bis über # Jahre',
-        'höchstens # Woche',
+        'bis zu # Woche',
         'unter # Woche',
         'über # Jahre',
       ].sort(),

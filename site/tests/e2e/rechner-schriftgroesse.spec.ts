@@ -30,8 +30,9 @@
 // and since nothing overflowed the checks above did not notice. While a slider moves the tiles do not jump: at the same
 // width and font size they stand in the same rows as loaded, with the longest results, with the shortest ones („unter 1
 // Woche“), with the longest texts of all three tiles ("24.600 bis 61.400" twice and "94 bis über 100 Jahre") and with
-// the longest word of a duration („höchstens 1 Woche“). Since 22 December 2026 the tiles show ranges (Züge, Zündungen,
-// Dauer) and each takes a row of its own, as wide as the list, at every width (.kacheln-spanne in global.css).
+// words before the number of a duration („bis zu 1 Woche“). Since 22 December 2026 the tiles show ranges (Züge,
+// Zündungen, Dauer) and each takes a row of its own, as wide as the list, at every width (.kacheln-spanne in
+// global.css).
 //
 // All of this for one type size and width on one page load, the states one after the other: as loaded (calculators,
 // rows, tiles), the long unit (then the units as they were), the tiles with the longest and with the shortest results,

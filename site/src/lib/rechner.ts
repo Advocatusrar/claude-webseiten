@@ -354,10 +354,10 @@ function alsSpanne(b: Bereich, text: (n: number) => string): string {
 }
 
 const anzahlText = (n: number) => zahl(sinnvollGerundet(n));
-/** Weeks: "unter 1", "höchstens 2" where only the smaller end rounds to 0, else a range. */
+/** Weeks: "unter 1", "bis zu 2" where only the smaller end rounds to 0, else a range. */
 const wochenSpanne = (b: Bereich) => {
   if (b.max < WENIGER_ALS_EINE_WOCHE) return 'unter 1';
-  return b.min < WENIGER_ALS_EINE_WOCHE ? `höchstens ${anzahlText(b.max)}` : alsSpanne(b, anzahlText);
+  return b.min < WENIGER_ALS_EINE_WOCHE ? `bis zu ${anzahlText(b.max)}` : alsSpanne(b, anzahlText);
 };
 const jahreText = (n: number) =>
   jahreGerundet(n) > HOECHSTE_JAHRE ? `über ${zahl(HOECHSTE_JAHRE)}` : zahlFlexibel(jahreGerundet(n));

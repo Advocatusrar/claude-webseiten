@@ -270,7 +270,7 @@ describe('sentences of the calculators for every input', () => {
     const eingaben = [
       standard,
       { ...kleinst, zuege_pro_zuendung: 1, zuendungen_pro_woche: 1 }, // weeks
-      { ...kleinst, zuege_pro_zuendung: 30, zuendungen_pro_woche: 3 }, // "höchstens 1 Woche"
+      { ...kleinst, zuege_pro_zuendung: 30, zuendungen_pro_woche: 3 }, // "bis zu 1 Woche"
       { ...kleinst, zuege_pro_zuendung: r.zuege_pro_zuendung.max, zuendungen_pro_woche: r.zuendungen_pro_woche.max },
       { ...groesst, zuege_pro_zuendung: 1, zuendungen_pro_woche: 5 }, // "… bis über 100 Jahre"
       { ...groesst, zuege_pro_zuendung: 1, zuendungen_pro_woche: 1 }, // "über 100 Jahre"
