@@ -56,6 +56,11 @@ Jede Änderung auf einem eigenen Feature-Zweig → Pull Request nach `main`. `ma
 nimmt nur Pull Requests mit grünen Checks an (`docs/ci-cd.md`). Sobald Staging steht:
 Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
 
+Jeder Merge nach `main` deployt, dabei antwortet die Live-Seite einige Sekunden mit 404
+(`docs/server.md`). Mehrere fertige Pull Requests deshalb direkt nacheinander mergen (Entscheidung vom
+22.12.2026): Solange ein Lauf auf `main` läuft, ersetzt jeder weitere Merge den wartenden, es deployen
+nur der erste und der letzte Stand.
+
 ## Regeln
 
 - Jede Änderung geht durch den Agenten `tester` oder `tester-check`. Tests schreibt nie,
@@ -65,6 +70,9 @@ Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
 - „Fertig“ heißt: `npm test` lokal grün, Pipeline grün; sobald Staging steht, zeigt
   `version.txt` auf Staging den Commit.
 - Versionen von Paketen, Actions und Images immer live prüfen.
+- Dependabot-Pull-Requests (Entscheidung vom 22.12.2026): Updates für `site/` vor dem Merge
+  zusammen auf aktuellem `main` testen. Nach einem Konflikt erstellt Dependabot sie neu, teils mit
+  neuerer Version. Dann Version, Lizenzen und Checks erneut prüfen.
 - Keine Ressourcen von fremden Servern (Einzelheiten in `site/CLAUDE.md`). Bei jeder
   neuen Funktion prüfen, ob Impressum oder Datenschutzerklärung angepasst werden müssen.
 - Jede neue oder geänderte Seite erfüllt die SEO-Pflichten (Skill `seo-check`).
@@ -83,6 +91,7 @@ Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
 - Dauerhafte Entscheidungen des Auftraggebers kommen per Pull Request in die passende Regeldatei
   (`CLAUDE.md`, `site/CLAUDE.md` oder `.claude/rules/`), nicht nur ins automatische Gedächtnis. Dort
   steht nur, was gilt, mit Datum der Entscheidung. Was früher galt, steht in Git.
+  Am Ende einer Sitzung hilft `/claude-md-management:revise-claude-md`.
 - Für sichtbare Änderungen gilt der Abschnitt „Übersichtlichkeit bei sichtbaren Änderungen“.
 
 ## Übersichtlichkeit bei sichtbaren Änderungen
