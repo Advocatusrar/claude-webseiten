@@ -24,7 +24,7 @@
   </style>
   <rect class="flaeche" x="0.5" y="0.5" width="419" height="569" rx="9.5"/>
   <text class="titel" x="16" y="30">Kanten je Striker</text>
-  <text class="unter" x="16" y="52"><tspan x="16" dy="0">Länge je Kante in cm, beim Beast die längere</tspan><tspan x="16" dy="18">von zwei Kanten. Eigene Messung,</tspan><tspan x="16" dy="18">Datenstand 22.11.2026</tspan></text>
+  <text class="unter" x="16" y="52"><tspan x="16" dy="0">Länge je Kante in cm, beim Beast die längere</tspan><tspan x="16" dy="18">von zwei Kanten. Eigene Messung,</tspan><tspan x="16" dy="18">Datenstand 29.09.2026</tspan></text>
   <rect class="g4" x="16" y="109" width="11" height="11" rx="2"/>
   <text class="gruppe" x="33" y="120">4 Kanten</text>
   <text class="name" x="16" y="140">Lebe die Wildnis XXL</text>

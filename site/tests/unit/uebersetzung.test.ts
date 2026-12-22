@@ -7,13 +7,17 @@
 // - text: the same outline (## and deeper, in order), the same photos in the same order and as many charts (the English
 //   version of a chart: diagramm-tabelle.test.ts), the same tables with the same numbers in every cell, and every
 //   number of the original as often as there, in title, description, FAQ, alt text of the title image and text
-//   (zahlen.ts: decimal comma and point, thousands, German dates). Numbers written as words are not compared.
+//   (zahlen.ts: decimal comma and point, thousands, German dates). Numbers written as words are not compared. A product
+//   with `name_en` in its data has that English name (produktnamen.ts, operator 22 December 2026), so its numbers are
+//   those of the English name: „Forest Fundamentals Beast 8 Zoll“ counts as "Forest Fundamentals Beast 8 (8 inch)"; the
+//   German name left in an English article, or another English name, has other numbers and fails.
 // Read from the source files (sammlungen.ts), not from src/lib/artikelpaare.ts, which is under test elsewhere. The
 // comparisons themselves are checked with synthetic texts, so a changed value fails whatever the real articles hold.
 // Added with the English striker article (buying-a-striker, 6 December 2026), whose measurement table has 55 cells.
 import { describe, expect, it } from 'vitest';
 import type { ArtikelAlle, ArtikelEn } from '../../src/lib/blog';
 import type { Sprache } from '../e2e/hilfen';
+import { mitEnglischenNamen } from './produktnamen';
 import { sammlungAusDateien } from './sammlungen';
 import { zahlen } from './zahlen';
 
@@ -112,11 +116,11 @@ describe('every published English article keeps the facts of its German original
       });
 
       it('every table with the numbers of every cell', () => {
-        expect(tabellen(e.body ?? '', 'en')).toEqual(tabellen(o.body ?? '', 'de'));
+        expect(tabellen(e.body ?? '', 'en')).toEqual(tabellen(mitEnglischenNamen(o.body ?? ''), 'de'));
       });
 
       it('every number of the original, as often as there', () => {
-        expect(alleZahlen(texte(e), 'en')).toEqual(alleZahlen(texte(o), 'de'));
+        expect(alleZahlen(texte(e), 'en')).toEqual(alleZahlen(mitEnglischenNamen(texte(o)), 'de'));
       });
     });
   }
@@ -191,6 +195,20 @@ describe('the comparisons, with synthetic articles', () => {
     );
     expect(alleZahlen(en, 'en')).toEqual(alleZahlen(de, 'de'));
     expect(alleZahlen(`${en} 7`, 'en')).not.toEqual(alleZahlen(de, 'de'));
+  });
+
+  it('a product with an English name: its numbers are those of name_en, other names keep theirs', () => {
+    const namen = new Map([['Beast 8 Zoll', 'Beast 8 (8 inch)']]);
+    const de = mitEnglischenNamen(text('| Beast 8 Zoll | 2 |', '| --- | --- |', '| Sharpal 129N | 2 |'), namen);
+    const en = (name: string) => text(`| ${name} | 2 |`, '| --- | --- |', '| Sharpal 129N | 2 |');
+    expect(de).toContain('| Beast 8 (8 inch) | 2 |');
+    expect(tabellen(en('Beast 8 (8 inch)'), 'en')).toEqual(tabellen(de, 'de'));
+    expect(alleZahlen(en('Beast 8 (8 inch)'), 'en')).toEqual(alleZahlen(de, 'de'));
+    // the German name left, another inch, the name without its inches
+    for (const name of ['Beast 8 Zoll', 'Beast 8 (9 inch)', 'Beast 8'])
+      expect(tabellen(en(name), 'en'), name).not.toEqual(tabellen(de, 'de'));
+    // another product keeps its numbers: a changed model number fails
+    expect(tabellen(en('Beast 8 (8 inch)').replace('129N', '128N'), 'en')).not.toEqual(tabellen(de, 'de'));
   });
 
   it('the outline counts the levels from ## on, the images name photos by path and charts as such', () => {

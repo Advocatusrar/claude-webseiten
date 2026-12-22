@@ -24,7 +24,7 @@
   </style>
   <rect class="flaeche" x="0.5" y="0.5" width="419" height="569" rx="9.5"/>
   <text class="titel" x="16" y="30">Edges per striker</text>
-  <text class="unter" x="16" y="52"><tspan x="16" dy="0">Length of each edge in cm, for the Beast the longer</tspan><tspan x="16" dy="18">of two edges. My own measurement,</tspan><tspan x="16" dy="18">data as of 22 November 2026</tspan></text>
+  <text class="unter" x="16" y="52"><tspan x="16" dy="0">Length of each edge in cm, for the Beast the longer</tspan><tspan x="16" dy="18">of two edges. My own measurement,</tspan><tspan x="16" dy="18">data as of 29 September 2026</tspan></text>
   <rect class="g4" x="16" y="109" width="11" height="11" rx="2"/>
   <text class="gruppe" x="33" y="120">4 edges</text>
   <text class="name" x="16" y="140">Lebe die Wildnis XXL</text>
@@ -52,7 +52,7 @@
   <rect class="g2" x="44" y="245" width="170" height="10" rx="1"/>
   <line class="achse" x1="44" y1="244" x2="44" y2="256"/>
   <text class="wert" x="220" y="255">5.0 cm</text>
-  <text class="name" x="16" y="274">Forest Fundamentals Beast 8 Zoll</text>
+  <text class="name" x="16" y="274">Forest Fundamentals Beast 8 (8 inch)</text>
   <rect class="g2" x="16" y="279" width="3" height="10"/>
   <rect class="g2" x="22" y="279" width="3" height="10"/>
   <rect class="g2" x="44" y="279" width="105.4" height="10" rx="1"/>

@@ -37,6 +37,10 @@
 // packaging, a law or regulation ("laut", "Herstellerangabe", "gesetzlich", "according to", "legal"), or the operator's
 // own child ("meine Tochter", "my son"); "laut meiner Regel" / "according to my rule" names no source and covers nothing. The parents' article announces manufacturer ages "als Herstellerangabe mit
 // Quelle und Datum"; such a sentence passes, the next sentence without a source does not.
+// Not a rule either is who took part in the operator's practical test, in exactly these words (operator 22 December
+// 2026, striker article): „Praxistest mit Kindern von 5 bis 10 Jahren“ / "practical test with children aged 5 to 10".
+// Only an age inside those words passes; any other age in the same sentence, another range or another wording counts
+// („Für Kinder von 5 bis 10 Jahren geeignet“).
 // Patterns that also fit a duration or someone's experience ("hält 2 bis 3 Jahre", "20-jährige Erfahrung") count only
 // in a block (paragraph, list, table, front matter field) that speaks of children or age; the words for that are
 // language-specific and whole words ("Kind", not "kindling"; "parent", not "parentheses").
@@ -334,6 +338,8 @@ interface Regeln {
   kontext: RegExp;
   /** Words that make a sentence report an age from a source instead of stating a rule. */
   zuschreibung: RegExp;
+  /** The words that name who took part in the operator's practical test: an age inside them is a report. */
+  teilnehmer: RegExp;
 }
 
 const Z = ZAHL_DE;
@@ -379,6 +385,7 @@ const REGELN: Record<Sprache, Regeln> = {
         `mein(?:e|em|en|er)?\\s+(?:Tochter|Töchter|Sohn|Söhne|Kind|Kinder|Kindern|Neffe\\p{L}*|Nichte\\p{L}*|Enkel\\p{L}*))${E}`,
       'iu',
     ),
+    teilnehmer: new RegExp(`${W}Praxistest\\s+mit\\s+Kindern\\s+von\\s+5\\s+bis\\s+10\\s+Jahren${E}`, 'gu'),
   },
   en: {
     muster: [
@@ -410,6 +417,7 @@ const REGELN: Record<Sprache, Regeln> = {
         `my\\s+(?:daughters?|sons?|child|children|kids?|nephews?|nieces?|grand\\p{L}+))${E}`,
       'iu',
     ),
+    teilnehmer: new RegExp(`${W}practical\\s+test\\s+with\\s+children\\s+aged\\s+5\\s+to\\s+10${E}`, 'gu'),
   },
 };
 
@@ -564,7 +572,11 @@ function altersangaben(text: string, sprache: Sprache): string[] {
           .filter((t) => {
             const ende = t.index + t[0].length;
             const satz = satzUm(block, t.index, ende);
-            return !regeln.zuschreibung.test(satz) && !istBetreiberregel(sprache, block, t.index, ende, satz);
+            return (
+              !regeln.zuschreibung.test(satz) &&
+              !istBetreiberregel(sprache, block, t.index, ende, satz) &&
+              !innerhalb(regeln.teilnehmer, block, t.index, ende)
+            );
           })
           .map((t) => `${m.name}: „${t[0]}“`),
       );
@@ -651,6 +663,11 @@ describe('patterns for an age group as a rule', () => {
     'Ab 12 Jahren darf es auch ein härterer Stab sein.',
     'Ab 15 Jahren darf es auch ein weicher Stab sein.',
     'Ab 15 Jahren darf es auch ein härterer Stab sein, ab 12 Jahren mit Hilfe.',
+    // the words of the practical test cover only themselves (operator 22 December 2026)
+    'Für Kinder von 5 bis 10 Jahren geeignet.',
+    'Mein Praxistest mit Kindern von 5 bis 10 Jahren zeigt: Kinder ab 3 Jahren schaffen das.',
+    'Mein Praxistest mit Kindern von 5 bis 12 Jahren.',
+    'Mein Test mit Kindern von 5 bis 10 Jahren.',
   ])('de: finds the age group in „%s“', (satz) => {
     expect(altersangaben(satz, 'de')).not.toEqual([]);
   });
@@ -718,6 +735,11 @@ describe('patterns for an age group as a rule', () => {
     'From age 12, a harder rod is also allowed.',
     'From age 15, a softer rod is also allowed.',
     'From age 15, a harder rod is also allowed, and from age 12 with help.',
+    // the words of the practical test cover only themselves (operator 22 December 2026)
+    'Suitable for children aged 5 to 10.',
+    'My practical test with children aged 5 to 10 showed it: children aged 3 manage too.',
+    'My practical test with children aged 5 to 12.',
+    'My test with children aged 5 to 10.',
   ])('en: finds the age group in „%s“', (satz) => {
     expect(altersangaben(satz, 'en')).not.toEqual([]);
   });
@@ -751,6 +773,8 @@ describe('patterns for an age group as a rule', () => {
     'Ab 18 Jahren genügt ein Stab mit mindestens 7,5 cm.',
     'Ab achtzehn Jahren genügen mindestens 7,5 cm.',
     'Für Kinder ab 12 Jahren genügen mindestens 12 cm.',
+    // who took part in the operator's practical test (striker article, 22 December 2026)
+    'Meinen Praxistest mit Kindern von 5 bis 10 Jahren habe ich bewusst so aufgebaut, dass Anfänger mehr Möglichkeiten für eine scharfe Kante haben.',
   ])('de: finds nothing in „%s“', (satz) => {
     expect(altersangaben(satz, 'de')).toEqual([]);
   });
@@ -785,6 +809,8 @@ describe('patterns for an age group as a rule', () => {
     'From age 18, a rod of at least 7.5 cm is enough.',
     'From age eighteen at least 7.5 cm is enough.',
     'For children from age 12 at least 12 cm is enough.',
+    // who took part in the operator's practical test (striker article, 22 December 2026)
+    'I deliberately designed my practical test with children aged 5 to 10 so that beginners have more options for a sharp edge.',
   ])('en: finds nothing in „%s“', (satz) => {
     expect(altersangaben(satz, 'en')).toEqual([]);
   });
