@@ -59,6 +59,7 @@ export type SeitenName =
   | 'vergleichstest'
   | 'testmethode'
   | 'rechner'
+  | 'setFinder'
   | 'blog'
   | 'ueberMich'
   | 'nachFeuerkurs'
@@ -81,6 +82,7 @@ export const SEITEN: Record<SeitenName, SeitenPfade> = {
   vergleichstest: { de: pfade.vergleichstest, en: pfadeEn.vergleichstest },
   testmethode: { de: pfade.testmethode, en: pfadeEn.testmethode },
   rechner: { de: pfade.rechner, en: pfadeEn.rechner },
+  setFinder: { de: pfade.setFinder, en: pfadeEn.setFinder },
   blog: { de: pfade.blog, en: pfadeEn.blog },
   ueberMich: { de: pfade.ueberMich, en: pfadeEn.ueberMich },
   nachFeuerkurs: { de: pfade.nachFeuerkurs, en: pfadeEn.nachFeuerkurs },

@@ -2,7 +2,8 @@
 // against the delivered site: lang and og:locale, hreflang alternates, language switcher, no German
 // running text (except, since change 1.2 of 4 December 2026, the titles of sources with `sprache: de` in the
 // source list of an English article, read from its file, and the German headwords their labels quote,
-// HINWEIS_AUSNAHMEN in sprachen.ts) and no links to German pages on English pages,
+// HINWEIS_AUSNAHMEN in sprachen.ts; since 22 December 2026 a list of more than five sources stands in a closed details
+// under its H2, QUELLENEINTRAG) and no links to German pages on English pages,
 // "(coming soon)" for pages that are not translated yet, the English legal texts, the site name, the
 // sitemap, dates, the start page at the root of every breadcrumb trail under the name of its menu entry
 // ("Start", "Home"; "Basecamp" until 7 December 2026), no redirect by language and no cookies.
@@ -202,10 +203,19 @@ interface LinkInfo {
   quellenLink: string | null;
 }
 
+/**
+ * The link of each entry of an article's source list: in the list right under its H2, or, with more than five sources
+ * (QuellenKlappe.astro, operator's decision of 22 December 2026), in the list inside the closed details under the H2.
+ */
+const QUELLENEINTRAG = [
+  'main article section.quellen > ol > li > a',
+  'main article section.quellen > details.aufklapp > .aufklapp-inhalt > ol > li > a',
+].join(', ');
+
 /** Elements of the open page matching `selektor`, with where they stand (switcher, legal note, source list). */
 function elemente(page: Page, selektor: string): Promise<LinkInfo[]> {
   return page.evaluate(
-    ([sel, wahl, hinweis]) =>
+    ([sel, wahl, hinweis, eintrag]) =>
       [...document.querySelectorAll(sel)].map((e) => ({
         tag: e.tagName.toLowerCase(),
         lang: e.getAttribute('lang'),
@@ -214,10 +224,9 @@ function elemente(page: Page, selektor: string): Promise<LinkInfo[]> {
         text: (e.textContent ?? '').replace(/\s+/g, ' ').trim(),
         inSprachwahl: e.closest(`header nav[aria-label="${wahl}"]`) !== null,
         inHinweis: (e.closest('main p, main aside, main div')?.textContent ?? '').includes(hinweis),
-        quellenLink:
-          e.parentElement?.closest('main article section.quellen > ol > li > a')?.getAttribute('href') ?? null,
+        quellenLink: e.parentElement?.closest(eintrag)?.getAttribute('href') ?? null,
       })),
-    [selektor, SPRACHWAHL.en, HINWEIS] as const,
+    [selektor, SPRACHWAHL.en, HINWEIS, QUELLENEINTRAG] as const,
   );
 }
 
@@ -523,17 +532,20 @@ test.describe('Sprachen', () => {
       );
       // the rest of the page: text, text attributes and JSON-LD, without the elements marked as German; in the source
       // list a link whose remaining text is exactly the label of its source gets the label as the check reads it
-      const html = await page.evaluate((hinweise) => {
-        const kopie = document.documentElement.cloneNode(true) as HTMLElement;
-        for (const e of kopie.querySelectorAll('[lang]'))
-          if (/^de(?:-|$)/i.test(e.getAttribute('lang') ?? '')) e.remove();
-        for (const a of kopie.querySelectorAll('main article section.quellen > ol > li > a')) {
-          const rest = (a.textContent ?? '').replace(/\s+/g, ' ').trim();
-          const h = hinweise.find((x) => x.url === a.getAttribute('href') && x.hinweis === rest);
-          if (h) a.textContent = h.geprueft;
-        }
-        return kopie.outerHTML;
-      }, hinweise);
+      const html = await page.evaluate(
+        ({ hinweise, eintrag }) => {
+          const kopie = document.documentElement.cloneNode(true) as HTMLElement;
+          for (const e of kopie.querySelectorAll('[lang]'))
+            if (/^de(?:-|$)/i.test(e.getAttribute('lang') ?? '')) e.remove();
+          for (const a of kopie.querySelectorAll(eintrag)) {
+            const rest = (a.textContent ?? '').replace(/\s+/g, ' ').trim();
+            const h = hinweise.find((x) => x.url === a.getAttribute('href') && x.hinweis === rest);
+            if (h) a.textContent = h.geprueft;
+          }
+          return kopie.outerHTML;
+        },
+        { hinweise, eintrag: QUELLENEINTRAG },
+      );
       const stellen = htmlTextstellen(html);
       // the extraction reaches the text: the header names the site
       expect(stellen[0].text, `${pfad(seite.url)}: Text ohne Seitenname`).toContain(SEITENNAMEN.en);
@@ -944,6 +956,7 @@ test.describe('Sprachen', () => {
         'vergleichstest/',
         'testmethode/',
         'rechner/',
+        'set-finder/',
         'blog/',
         'ueber-mich/',
         'nach-dem-feuerkurs/',
@@ -951,6 +964,7 @@ test.describe('Sprachen', () => {
         'en/comparison/',
         'en/test-method/',
         'en/calculators/',
+        'en/set-finder/',
         'en/about/',
         'en/after-the-fire-lighting-course/',
         'en/contact/',
@@ -1003,6 +1017,55 @@ test.describe('Sprachen', () => {
         );
       }
       expect(mitKrumen, 'pages with a breadcrumb trail').toEqual(expect.arrayContaining(MIT_KRUMEN));
+      expect(funde).toEqual([]);
+    },
+  );
+
+  // HTML only, no layout: one project is enough. Operator's decision of 14 December 2026: the contact page left the main
+  // menu for the footer, in both languages; its address and its language pair stay.
+  test(
+    'every page links the contact page of its language in its footer, and no page has it in its main menu',
+    { tag: NUR_MOBIL_HELL },
+    async ({ crawl, baseURL }) => {
+      /** Contact page per language, name and path written out (not read from src/lib/ui.ts or SEITEN). */
+      const KONTAKT: Record<Sprache, { text: string; pfad: string }> = {
+        de: { text: 'Kontakt', pfad: 'kontakt/' },
+        en: { text: 'Contact', pfad: 'en/contact/' },
+      };
+      const linksIn = (html: string) =>
+        [...html.matchAll(/<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a\s*>/gi)].map(([, attrs, inhalt]) => ({
+          text: htmlTextstellen(inhalt)[0]?.text.replace(/\s+/g, ' ').trim() ?? '',
+          ziel: ohneBasisPfad(tags(`<a${attrs}>`, 'a')[0].href ?? '', baseURL!),
+        }));
+      const funde: string[] = [];
+      const geprueft: Record<Sprache, number> = { de: 0, en: 0 };
+      for (const seite of htmlSeiten(crawl)) {
+        const html = seite.text ?? '';
+        const relativ = ohneBasisPfad(seite.url, baseURL!);
+        const sprache = seite.url === crawl.unbekannt ? 'de' : spracheAusPfad(relativ);
+        const k = KONTAKT[sprache];
+        const fuss = /<footer\b[^>]*>([\s\S]*?)<\/footer\s*>/i.exec(html)?.[1];
+        const menue = /<nav\b[^>]*\bid="hauptmenue"[^>]*>([\s\S]*?)<\/nav\s*>/i.exec(html)?.[1];
+        if (fuss === undefined || menue === undefined) {
+          funde.push(`/${relativ}: ${fuss === undefined ? 'no footer' : 'no main menu'}`);
+          continue;
+        }
+        geprueft[sprache]++;
+        const imFuss = linksIn(fuss).filter((l) => l.ziel === k.pfad);
+        if (JSON.stringify(imFuss) !== JSON.stringify([{ text: k.text, ziel: k.pfad }]))
+          funde.push(`/${relativ}: footer links to the contact page ${JSON.stringify(imFuss)}`);
+        const imMenue = linksIn(menue).filter(
+          (l) => Object.values(KONTAKT).some((x) => l.ziel === x.pfad) || /^(?:Kontakt|Contact)$/i.test(l.text),
+        );
+        if (imMenue.length > 0) funde.push(`/${relativ}: main menu has ${JSON.stringify(imMenue)}`);
+      }
+      // Control: the check reached the pages of both languages, the contact pages among them.
+      expect(geprueft.de, 'German pages').toBeGreaterThan(20);
+      expect(geprueft.en, 'English pages').toBeGreaterThan(10);
+      expect(
+        htmlSeiten(crawl).map((a) => ohneBasisPfad(a.url, baseURL!)),
+        'the contact pages were crawled',
+      ).toEqual(expect.arrayContaining([KONTAKT.de.pfad, KONTAKT.en.pfad]));
       expect(funde).toEqual([]);
     },
   );

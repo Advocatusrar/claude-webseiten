@@ -6,11 +6,12 @@
 // where the link does not load another page), and the calculators lead from the comparison page to their page, where
 // the menu is folded again and marks that page current. Without JavaScript there is no button and the navigation is
 // open. From 48rem: no button, the navigation always shown, and the switcher at the right end behind a thin vertical
-// line, in the type size of the navigation. Since the German navigation has seven entries (14 December 2026, "Unnützes
-// Wissen") the row is checked at several widths from 48rem to 1280 px (KOPF.breit), with the page font and with each
-// fallback font forced (RUECKFALL in hero-funken.ts) where it is installed: name, navigation and switcher side by side
-// in one row, the navigation wrapping its entries between them (global.css, "From 48rem one row"), no entry overlapping
-// another or broken across lines, nothing scrolling sideways, and one row of entries at 1280 px.
+// line, in the type size of the navigation. Since the German navigation has seven entries (14 December 2026:
+// "Set-Finder" and "Unnützes Wissen" in, "Kontakt" moved to the footer) the row is checked at several widths from 48rem
+// to 1280 px (KOPF.breit), with the page font and with each fallback font forced (RUECKFALL in hero-funken.ts) where it
+// is installed: name, navigation and switcher side by side in one row, the navigation wrapping its entries between them
+// (global.css, "From 48rem one row"), no entry overlapping another or broken across lines, nothing scrolling sideways,
+// and one row of entries at 1280 px.
 // The entries of the German navigation are written out in hauptnavigation.ts.
 // What the header and footer contain is checked in tests/unit/kopf-fuss.test.ts; the navigation with larger type in
 // nav-schriftgroesse.spec.ts. These tests set the width themselves and measure layout only, so they run in one project

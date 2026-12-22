@@ -143,6 +143,10 @@ const messungen = z
     // true: the striker extension of this set is an assumption, not measured, so the free cord length rests on it
     // (the page marks the free cord length of the set "Annahme").
     striker_verlaengerung_annahme: z.boolean().optional(),
+    // true: the striker of this set is only a stand-in that does not come with the set (the Sharpal 129N with the Silent
+    // Bushcraft XXXL, which comes without a striker). The set finder says "striker not included". Written by the import
+    // from src/data/set-regeln.json.
+    striker_nicht_im_lieferumfang: z.boolean().optional(),
     puffer_cm: z.number().optional(), // calculated, not checked in practice
     mindestschnur_cm: cm.optional(), // calculated, not checked in practice
     // Note of the operator (German) and its English translation: both or neither (the English page checks it).
@@ -182,6 +186,7 @@ const FELDER_SET = [
   'schnurmessung',
   'freie_laenge_cm',
   'striker_verlaengerung_annahme',
+  'striker_nicht_im_lieferumfang',
   'puffer_cm',
   'mindestschnur_cm',
 ] as const;
@@ -213,6 +218,12 @@ const produkte = defineCollection({
       preis_eur: z.object({ wert: z.number().positive(), stand: z.coerce.date() }).optional(),
       linkshaender: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
       kinderfreundlich: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
+      // The operator's ASSESSMENT (decision of 14 December 2026) that the rod of this set is hard. It is no measurement
+      // and no test result; the page always says "my assessment". Only for sets. tools/messdaten-import.py writes it
+      // from a list of set names (HARTE_FEUERSTAEHLE), because it overwrites the product files completely. Read by the
+      // set finder (src/lib/setfinder.ts) for the purpose "gas stove while camping". As with the other ratings, a set
+      // the operator did not assess stays "ungeprueft".
+      harter_feuerstahl: z.enum(['ja', 'nein', 'eingeschraenkt', 'ungeprueft']).default('ungeprueft'),
       // Own measurements of dimensions (no ignition tests), see above.
       messungen: messungen.optional(),
       eigenerTest: z
@@ -238,6 +249,12 @@ const produkte = defineCollection({
         .optional(),
     })
     .superRefine((p, ctx) => {
+      if (p.harter_feuerstahl !== 'ungeprueft' && p.kategorie !== 'set')
+        ctx.addIssue({
+          code: 'custom',
+          path: ['harter_feuerstahl'],
+          message: '"harter_feuerstahl" is an assessment of a set, not of a rod or striker',
+        });
       const m = p.messungen;
       if (!m) return;
       // Each category has its own fields: a field of another category is a mistake in the data.

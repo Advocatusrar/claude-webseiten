@@ -1,7 +1,8 @@
 // The test method lives in one Markdown file per language (src/texte/testmethodik.md and
-// src/texte/en/testmethodik.md) and is shown in full on its own page. The comparison page shows only a
-// summary and the table "Messgrößen auf einen Blick" / "Measurements at a glance". It takes that table
-// from the rendered Markdown, so the table is kept in one place only.
+// src/texte/en/testmethodik.md) and is shown in full on its own page only. The comparison page used to show the table
+// "Messgrößen auf einen Blick" / "Measurements at a glance" from the rendered Markdown; since 17 December 2026 it only
+// links to the test method, so no page uses `tabelleNachUeberschrift` any more. It stays while
+// tests/unit/testmethode.test.ts checks it, and goes together with that test.
 
 const maskiert = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

@@ -2,16 +2,22 @@
 // real product files and texts and with changed fixtures (astro:content mocked with the source files; the Markdown
 // body of the text as a stub paragraph):
 // - the manufacturer's claims of the product text (`hersteller.angaben`) as cards, in order, one per claim and nothing
-//   else in them: a definition list with the label as term (dt) and the value as its definition (dd), the
-//   classification, where the claim has one, as a second dd ("<text> Mehr dazu: <article>."), white space between the
-//   parts, so that they stay apart without styles too; no card for the manufacturer's length or diameter of the rod,
+//   else in them: a definition list with the label as term (dt) and the value as its definition (dd), white space
+//   between the parts, so that they stay apart without styles too; the real texts classify no claim any more (the
+//   classification of "Anschläge 20.000" / "Strikes 20,000" and its link are gone, operator's release of 18 December
+//   2026), so a classification is checked with a changed text: as a second dd ("<text> Mehr dazu: <article>.") with
+//   the only link of the card, to the section of the article in the language of the page; no card for the manufacturer's length or diameter of the rod,
 //   although the rod file has them (my own measurements give them), none of their values in the manufacturer block, no
 //   note on the width "(W)" anywhere; my own measurement of the diameter stays, without a note; the product texts no
 //   longer carry the field `durchmesser_hinweis` (operator decision of 13 December 2026), and the schema drops it;
-// - the ranks table: a row per measurement, then as the last row (a row header) "Gesamtplatz nach Messwerten" /
-//   "Overall rank by measurements" with the mean of the places ("Ø 3,8" / "avg. 3.8", one decimal) and its rank as
+// - the assessment box: the operator's own judgement, its second sentence ("Die berechneten Plätze je Messwert stehen
+//   weiter unten." / "The calculated ranks by measurement are further down.") a link to #plaetze, the id of the heading
+//   of the ranks, once on the page (operator's release of 18 December 2026);
+// - the ranks table: a row per measurement, then as the last row (a row header) "Gesamtplatzierung (berechnet)" /
+//   "Overall rank (calculated)" (names of the release of 18 December 2026) with the mean of the places ("Ø 3,8" / "avg. 3.8", one decimal) and its rank as
 //   mittlerePlatz() computes them from the product files, also when the measurements change; no asterisk and no line on
-//   shared places, although the set shares places; the note on the method the only paragraph of the section;
+//   shared places, although the set shares places; the note on the method the only paragraph of the section, word for
+//   word the sentence of the comparison pages, its first sentence naming the five values of the rows in their order;
 // - release for search engines (`noindex`, the operator released both texts on 13 December 2026): a text with
 //   `noindex: true`, and one without the line (the schema's default is true), gives a page with
 //   <meta name="robots" content="noindex"> (what keeps it out of the sitemap: the filter in astro.config.mjs and
@@ -23,7 +29,10 @@
 //   block at all without points; a link written as [text](address) becomes a link with that text and address, and
 //   nothing else does (brackets without an address, round brackets, characters of HTML stay text); the operator's text
 //   (the body) stands under "Ausführlich" in a details element that is closed, with or without points; the schema
-//   refuses an empty point.
+//   refuses an empty point;
+// - further reading: the articles the text names (`weiterfuehrend`), in order, then the comparison; the article on
+//   children is linked once on the page, under the strengths (the set is rated for children), and no longer under
+//   further reading (operator's release of 18 December 2026).
 // The delivered page (real texts, layout, keyboard, axe): tests/e2e/produktseite.spec.ts.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,8 +46,10 @@ import { collections } from '../../src/content.config';
 import { messdaten, mittlerePlatz, plaetzeJeMesswert } from '../../src/lib/messdaten';
 import { absoluteUrl, url } from '../../src/lib/url';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
+import { artikelPfad, veroeffentlichte } from '../e2e/artikelquellen';
 import { produkttexteAusQuellen } from '../e2e/produktquellen';
 import { entitaeten } from '../e2e/ich-form';
+import { PLATZ_EINLEITUNG, PLATZ_SATZ, PLATZ_WERTE } from './platz-hinweis';
 import { produkteAusDateien, produkttexteAusDateien, type Produkttextsammlung } from './produktquellen';
 
 type Sprache = 'de' | 'en';
@@ -92,10 +103,10 @@ const SEITE = {
     hersteller: 'Herstellerangaben',
     mehr: 'Mehr dazu:',
     // the last row of the ranks table: its label, and what stands before the mean in its value cell
-    mittelZeile: 'Gesamtplatz nach Messwerten',
+    mittelZeile: 'Gesamtplatzierung (berechnet)',
     mittelVor: 'Ø ',
     von: 'von',
-    methode: 'Platz 1 hat den größten Wert',
+    methode: 'Bei jedem Wert bekommt der größte Wert Platz 1',
     // the row of my own measurement of the diameter; the manufacturer's length and diameter have no card
     durchmesser: 'Durchmesser',
     wert: '12,7 mm',
@@ -104,6 +115,16 @@ const SEITE = {
     staerken: 'Stärken',
     schwaechen: 'Schwächen',
     ausfuehrlich: 'Ausführlich',
+    // the assessment box: its sentences, the second one the link to the ranks
+    urteil: 'Das ist mein eigenes Urteil.',
+    zuDenPlaetzen: 'Die berechneten Plätze je Messwert stehen weiter unten.',
+    plaetze: 'Plätze je Messwert',
+    // the claim whose classification the operator removed on 18 December 2026, and a classification for a changed text
+    anschlaege: 'Anschläge',
+    einordnung: { text: 'Eine Einordnung zum Test.', anker: 'wie-lange-hält-ein-feuerstahl' },
+    weiterfuehrend: 'Weiterführende Artikel',
+    zumVergleich: 'Zum Vergleichstest mit allen gemessenen Sets',
+    vergleich: 'vergleichstest/',
   },
   en: {
     komponente: ProduktseiteEn,
@@ -112,10 +133,10 @@ const SEITE = {
     text: 'forest-fundamentals-beast-8',
     hersteller: 'Manufacturer specifications',
     mehr: 'More on this:',
-    mittelZeile: 'Overall rank by measurements',
+    mittelZeile: 'Overall rank (calculated)',
     mittelVor: 'avg. ',
     von: 'of',
-    methode: 'Rank 1 has the largest value',
+    methode: 'For each value the largest value gets rank 1',
     durchmesser: 'Diameter',
     wert: '12.7 mm',
     ohneKarte: ['Length', 'Diameter'],
@@ -123,6 +144,14 @@ const SEITE = {
     staerken: 'Strengths',
     schwaechen: 'Weaknesses',
     ausfuehrlich: 'In detail',
+    urteil: 'This is my own judgement.',
+    zuDenPlaetzen: 'The calculated ranks by measurement are further down.',
+    plaetze: 'Ranks by measurement',
+    anschlaege: 'Strikes',
+    einordnung: { text: 'A classification for the test.', anker: 'how-long-does-a-ferro-rod-last' },
+    weiterfuehrend: 'Further reading',
+    zumVergleich: 'To the comparison with all measured sets',
+    vergleich: 'en/comparison/',
   },
 } as const;
 const ROD = 'stab-forest-fundamentals-beast-8-zoll';
@@ -159,7 +188,33 @@ async function seite(sprache: Sprache) {
     // its text with the tags removed without a space: the parts stay apart only by the white space of the page
     rein: rein(li),
     links: (li.match(/<a\b/g) ?? []).length,
+    hrefs: [...li.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(([, h]) => entitaeten(h)),
   }));
+  // the box of the operator's assessment: its paragraphs (text, and without spaces from tags), its links
+  const box = html.match(/<aside\b[^>]*\bclass="[^"]*\beinschaetzung\b[^"]*"[^>]*>([\s\S]*?)<\/aside>/)?.[1] ?? '';
+  const einschaetzung = {
+    absaetze: [...box.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)].map(([, a, p]) => ({
+      klasse: a.match(/\bclass="([^"]*)"/)?.[1] ?? '',
+      text: text(p),
+      rein: rein(p),
+    })),
+    links: [...box.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, a, t]) => [
+      entitaeten(a.match(/\bhref="([^"]*)"/)?.[1] ?? ''),
+      text(t),
+    ]),
+  };
+  // every element with the id "plaetze" (tag, text), and the links in the main content with their place
+  const plaetzeIds = [...html.matchAll(/<([a-z0-9]+)\b[^>]*\bid="plaetze"[^>]*>([\s\S]*?)<\/\1>/g)].map(
+    ([, tag, t]) => [tag, text(t)],
+  );
+  const mainHtml = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? '';
+  const abschnittVon = (id: string) =>
+    mainHtml.match(new RegExp(`<section\\b[^>]*aria-labelledby="${id}"[^>]*>([\\s\\S]*?)</section>`))?.[1] ?? '';
+  const linksIn = (fragment: string) =>
+    [...fragment.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, h, t]) => [
+      entitaeten(h),
+      text(t),
+    ]);
   const reihen = [...html.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g)].map(([, dt, dd]) => [
     text(dt),
     text(dd),
@@ -222,7 +277,30 @@ async function seite(sprache: Sprache) {
     quellzeile: absaetze.filter((p) => /^(?:Quelle|Source):/.test(p)),
     main,
     eigenschaften,
+    einschaetzung,
+    plaetzeIds,
+    // the links of the main content, of the section of strengths and weaknesses (outside its details) and of further reading
+    linksMain: linksIn(mainHtml),
+    linksEigenschaften: linksIn(abschnittVon('eigenschaften').replace(/<details\b[\s\S]*?<\/details>/g, '')),
+    weiterfuehrend: {
+      titel: text(abschnittVon('weiterfuehrend').match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? ''),
+      links: linksIn(abschnittVon('weiterfuehrend')),
+    },
   };
+}
+
+/** A published article by its German id, in the language of a page (from the source files): its path and title. */
+function artikelIn(sprache: Sprache, deutscheId: string) {
+  const a = veroeffentlichte(sprache).find((x) => (sprache === 'de' ? x.id : x.daten.original) === deutscheId);
+  expect(a, `${deutscheId} published in ${sprache} (control)`).toBeDefined();
+  return { pfad: artikelPfad(a!), titel: String(a!.daten.title) };
+}
+
+type Angabe = { merkmal: string; wert: string; einordnung?: { text: string; artikel: string; anker: string } };
+/** The manufacturer's claims of the product text of a page (a test may change the entries it gets). */
+function angabenVon(texte: ReturnType<typeof produkttexteAusDateien>, sprache: Sprache): Angabe[] {
+  return (texte.find((x) => x.id === SEITE[sprache].text)!.data as unknown as { hersteller: { angaben: Angabe[] } })
+    .hersteller.angaben;
 }
 
 /** A text as a literal part of a regular expression. */
@@ -246,27 +324,20 @@ function mitPunkten(sprache: Sprache, vorteile: string[] | undefined, nachteile:
 describe.each(['de', 'en'] as const)('manufacturer cards (%s)', (sprache) => {
   const s = SEITE[sprache];
 
-  it('a card per claim of the text, in order: a dt with its dd (and the classification as a dd), spaces between', async () => {
-    const angaben = (
-      produkttexteAusDateien(s.sammlung as Produkttextsammlung).find((x) => x.id === s.text)!.data as unknown as {
-        hersteller: { angaben: { merkmal: string; wert: string; einordnung?: { text: string } }[] };
-      }
-    ).hersteller.angaben;
-    expect(angaben.filter((a) => a.einordnung).length, 'a claim with a classification (control)').toBeGreaterThan(0);
+  it('the real text: a card per claim, in order, a dt with its dd and nothing else, spaces between; no classification, no link', async () => {
+    const angaben = angabenVon(produkttexteAusDateien(s.sammlung as Produkttextsammlung), sprache);
+    expect(angaben.length, 'claims (control)').toBeGreaterThan(1);
+    // The claim of the strikes stays, without the classification it had until 18 December 2026 (operator's release).
+    expect(
+      angaben.filter((a) => a.merkmal === s.anschlaege).map((a) => a.einordnung ?? null),
+      `"${s.anschlaege}": once, without a classification`,
+    ).toEqual([null]);
     const { karten } = await seite(sprache);
     expect(karten.map((k) => k.teile)).toEqual(
       angaben.map((a) => [
         ['dt', 'karte-label', a.merkmal],
         ['dd', 'karte-wert', a.wert],
-        ...(a.einordnung
-          ? [
-              [
-                'dd',
-                'karte-notiz',
-                expect.stringMatching(new RegExp(`^${esc(`${a.einordnung.text} ${s.mehr} `)}\\S.*\\.$`)),
-              ],
-            ]
-          : []),
+        ...(a.einordnung ? [['dd', 'karte-notiz', expect.any(String)]] : []),
       ]),
     );
     expect(
@@ -277,6 +348,34 @@ describe.each(['de', 'en'] as const)('manufacturer cards (%s)', (sprache) => {
       karten.map((k) => k.links),
       'a link in the classification only',
     ).toEqual(angaben.map((a) => (a.einordnung ? 1 : 0)));
+    expect(karten.find((k) => k.teile[0]?.[2] === s.anschlaege)?.teile.length, 'the card of the strikes').toBe(2);
+  });
+
+  it('a claim with a classification (changed text): a second dd "<text> Mehr dazu: <article>.", its only link to the section of the article', async () => {
+    const texte = produkttexteAusDateien(s.sammlung as Produkttextsammlung);
+    const angaben = angabenVon(texte, sprache);
+    expect(angaben.length, 'claims (control)').toBeGreaterThan(2);
+    // The second claim, so that the order of the cards shows; the German id of the article, as the text names it.
+    const einordnung = { text: s.einordnung.text, artikel: 'feuerstahl-worauf-achten', anker: s.einordnung.anker };
+    angaben[1] = { ...angaben[1]!, einordnung };
+    stand.texte = { [s.sammlung]: texte };
+    const ziel = artikelIn(sprache, einordnung.artikel);
+    const { karten } = await seite(sprache);
+    expect(karten.map((k) => k.teile)).toEqual(
+      angaben.map((a, i) => [
+        ['dt', 'karte-label', a.merkmal],
+        ['dd', 'karte-wert', a.wert],
+        ...(i === 1 ? [['dd', 'karte-notiz', `${einordnung.text} ${s.mehr} ${ziel.titel}.`]] : []),
+      ]),
+    );
+    expect(
+      karten.map((k) => k.rein),
+      'the parts apart by white space',
+    ).toEqual(karten.map((k) => k.teile.map(([, , t]) => t).join(' ')));
+    expect(
+      karten.map((k) => k.hrefs),
+      'the link of the classification, to the section of the article in the language of the page',
+    ).toEqual(angaben.map((_, i) => (i === 1 ? [`${url(ziel.pfad)}#${einordnung.anker}`] : [])));
   });
 
   it("no card for the manufacturer's length or diameter of the rod, none of their values, the width note nowhere", async () => {
@@ -345,6 +444,20 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     expect(rang.text.includes('*'), 'an asterisk').toBe(false);
     expect(rang.absaetze.length, 'paragraphs').toBe(1);
     expect(rang.absaetze[0]).toContain(s.methode);
+    // Word for word the sentence the comparison pages say after the order of the cards (one source, PLATZ_HINWEIS).
+    expect(rang.absaetze[0], 'the method, as on the comparison page').toBe(PLATZ_SATZ[sprache]);
+    // Its first sentence says that the overall rank comes from the average of the ranks for five values and names them, in the
+    // order of the rows above (operator's decision 5 of 18 December 2026, wording of change 1.4 of docs/spec-daten.md):
+    // a row renamed or added has to change the sentence too (PLATZ_WERTE pairs each row with its words).
+    const werte = PLATZ_WERTE[sprache];
+    expect(
+      rang.zeilen.slice(0, -1).map((z) => z[0]),
+      'the rows of the values',
+    ).toEqual(werte.map(([zeile]) => zeile));
+    const genannt = werte.map(([, wort]) => wort);
+    expect(rang.absaetze[0].split(/(?<=\.) /)[0], 'the values named by the method').toBe(
+      `${PLATZ_EINLEITUNG[sprache]} ${genannt.slice(0, -1).join(', ')} ${sprache === 'de' ? 'und' : 'and'} ${genannt.at(-1)}.`,
+    );
   });
 
   it('with other measurements the mean row follows mittlerePlatz()', async () => {
@@ -361,6 +474,47 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     expect(nachher, 'another mean (control)').not.toEqual(vorher);
     const { rang } = await seite(sprache);
     expect(rang.zeilen.at(-1)).toEqual(nachher);
+  });
+});
+
+describe.each(['de', 'en'] as const)('assessment box and further reading (%s)', (sprache) => {
+  const s = SEITE[sprache];
+
+  it('the box: the assessment, then "my own judgement" and as a link the sentence on the ranks, to #plaetze, the heading of the ranks, once', async () => {
+    const { einschaetzung: e, plaetzeIds } = await seite(sprache);
+    expect(e.absaetze.map((p) => [p.klasse, p.text]).slice(1), 'the paragraph under the title of the box').toEqual([
+      ['klein', `${s.urteil} ${s.zuDenPlaetzen}`],
+    ]);
+    expect(e.absaetze[1]?.rein, 'a space between the sentence and the link').toBe(`${s.urteil} ${s.zuDenPlaetzen}`);
+    expect(e.links, 'the link in the box').toEqual([['#plaetze', s.zuDenPlaetzen]]);
+    // The target: the heading of the section of the ranks, the only element with that id.
+    expect(plaetzeIds, 'the elements with the id "plaetze"').toEqual([['h2', s.plaetze]]);
+  });
+
+  it('further reading: the articles of the text in order, then the comparison; the article on children once on the page, under the strengths', async () => {
+    const daten = produkttexteAusDateien(s.sammlung as Produkttextsammlung).find((x) => x.id === s.text)!
+      .data as unknown as { weiterfuehrend: string[] };
+    // Operator's release of 18 December 2026: the article on children is no longer named under further reading.
+    expect(daten.weiterfuehrend, 'further reading of the text').not.toContain('feuerstahl-mit-kindern');
+    expect(daten.weiterfuehrend.length, 'further reading of the text (control)').toBeGreaterThan(0);
+    const { weiterfuehrend: w, linksMain, linksEigenschaften } = await seite(sprache);
+    expect(w.titel).toBe(s.weiterfuehrend);
+    expect(w.links, 'the links of further reading').toEqual([
+      ...daten.weiterfuehrend.map((id) => {
+        const a = artikelIn(sprache, id);
+        return [url(a.pfad), a.titel];
+      }),
+      [url(s.vergleich), s.zumVergleich],
+    ]);
+    // The set is rated for children, so the page links the article on children: once, beside the strengths.
+    const kinder = artikelIn(sprache, 'feuerstahl-mit-kindern');
+    const zumArtikel = ([href]: string[]) => href === url(kinder.pfad);
+    expect(linksMain.filter(zumArtikel), 'links to the article on children on the page').toEqual([
+      [url(kinder.pfad), kinder.titel],
+    ]);
+    expect(linksEigenschaften.filter(zumArtikel), 'the link beside the strengths').toEqual([
+      [url(kinder.pfad), kinder.titel],
+    ]);
   });
 });
 
@@ -417,7 +571,7 @@ describe('release for search engines (noindex)', () => {
     const zeilen = abschnitt(await llms());
     const beschreibung = String(produkttexteAusQuellen('de')[0]!.daten.description);
     expect(zeilen).toEqual([
-      `${ZEILE_DE}${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: 2026-12-13.${ENGLISCH}`,
+      `${ZEILE_DE}${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: 2026-12-18.${ENGLISCH}`,
     ]);
     const { index } = await seite('de');
     expect(index).toEqual({
@@ -483,7 +637,7 @@ describe('release for search engines (noindex)', () => {
     expect((await seite('en')).index).toEqual(NICHT);
     const zeilen = abschnitt(await llms());
     expect(zeilen).toHaveLength(1);
-    expect(zeilen![0]).toMatch(new RegExp(`^${esc(ZEILE_DE)}.*Stand: 2026-12-13\\.$`));
+    expect(zeilen![0]).toMatch(new RegExp(`^${esc(ZEILE_DE)}.*Stand: 2026-12-18\\.$`));
   });
 });
 

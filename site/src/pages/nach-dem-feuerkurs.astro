@@ -1,37 +1,33 @@
 ---
 // "Nach dem Feuerkurs": page for parents whose child took part in the operator's fire-lighting course. Only statements
 // that exist elsewhere on the site and are sourced there: those of the article "Feuerstahl mit Kindern" (safety
-// points and checklist, each item verbatim, so no new claim comes in), the calculator for rod size by age (RechnerAlter, as on /rechner/) and the
-// comparison page. The text about the course itself comes from the operator and is not written yet: it belongs at the
-// marked spot below, until then nothing is shown there. Not in the main navigation; linked from the target group page
-// "Eltern und Kinder" and from "Über mich". English translation: src/pages/en/after-the-fire-lighting-course.astro.
+// points and checklist, each item verbatim, so no new claim comes in), the calculator for rod size by age (RechnerAlter,
+// as on /rechner/, here with `kinderSeite`: its introduction then adds the sentence that the values do not decide
+// whether a child may strike sparks) and the comparison page. Order: head, safety points, calculator, checklist, measured
+// sets. The supervision sentence stands twice on purpose (safety points and checklist; decision of the operator
+// 18.12.2026), the result of the calculator has no supervision row. The text about the course itself comes from the
+// operator and is not written yet: it belongs at the marked spot below, until then nothing is shown there. Not in the
+// main navigation; linked from the home page ("Sicherheit zuerst"), the article "Feuerstahl mit Kindern" ("Kurz gesagt"),
+// the target group page "Eltern und Kinder" and "Über mich". English translation:
+// src/pages/en/after-the-fire-lighting-course.astro.
+// The pointer to the calculator at the end of "Und die gemessenen Sets?" always stands, whatever the ratings of the sets.
 // "einen Feuerkurs bei mir besucht": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
 // Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
-// gives the course. Two statements depend on data and are computed: the calculator values marked "Annahme"
-// (src/data/rechner.json) and the suitability of the measured sets for children (`kinderfreundlich` in the products).
+// gives the course. One statement depends on data and is computed: the suitability of the measured sets for children
+// (`kinderfreundlich` in the products).
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RechnerAlter from '../components/RechnerAlter.astro';
 import { SITE } from '../site';
 import { getCollection } from 'astro:content';
-import daten from '../data/rechner.json';
 import { alleArtikel } from '../lib/blog';
 import { kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../lib/messdaten';
 import { produktseitenAdressen, produktseitenNamen } from '../lib/produktseiten';
-import { anteilAnnahmen, laengeIstRegel, type RechnerDaten } from '../lib/rechner';
 import { ZIELGRUPPEN } from '../lib/labels';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 
 const kinderArtikel = (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
-// Whether the age groups of the calculator are assumptions (status annahme), all of them or some.
-const altersgruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
-const annahmen = anteilAnnahmen(altersgruppen);
-// The rod length of the children's age groups is the operator's rule, not an assumption (rechner.json: laenge_status).
-const laengeRegel = altersgruppen.some((g) => laengeIstRegel(g));
-// The age up to which the rule applies; the older groups keep their assumption.
-const regelBis = Math.max(0, ...altersgruppen.filter((g) => laengeIstRegel(g)).map((g) => g.bis));
-const regelNurTeil = laengeRegel && altersgruppen.some((g) => !laengeIstRegel(g));
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -48,19 +44,6 @@ const kinderGruppen = [
 ].filter((g) => g.sets.length > 0);
 const ungeprueftSets = eignung.ungeprueft.length;
 
-// The sentences that depend on that data. Built here, so that the spaces between them are certain.
-const rechnerSatz = [
-  laengeRegel
-    ? `Der Rechner darunter zeigt für ein Alter die Stablänge nach meiner Regel${regelNurTeil ? ` bis ${regelBis} Jahre` : ''} (${regelNurTeil ? 'Gesamtlänge mindestens 20 cm, geeignet für Kinder ab 5 Jahren' : 'für Kinder ab 5 Jahren Gesamtlänge mindestens 20 cm, ab 16 Jahren mindestens 7,5 cm'}${regelNurTeil ? `; ab ${regelBis + 1} Jahren ist die Länge eine Annahme` : ''}) und eine Spanne für den Durchmesser.`
-    : 'Der Rechner darunter zeigt für ein Alter eine Spanne für Stablänge und Durchmesser.',
-  annahmen === 'alle' &&
-    `${laengeRegel ? 'Die Spannen für den Durchmesser' : 'Diese Spannen'} sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.`,
-  annahmen === 'einige' &&
-    `Einige dieser ${laengeRegel ? 'Durchmesser-' : ''}Spannen sind Faustregeln und im Rechner als „Annahme“ gekennzeichnet.`,
-  'Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.',
-]
-  .filter(Boolean)
-  .join(' ');
 // Nothing rated among the measured sets: not checked, nothing recommended. Otherwise the rated sets are named (below),
 // and, if some are still unchecked, that these are not checked. A value in the product table: the column says it.
 const kinderTabelleSatz = !kinderUngeprueft
@@ -76,7 +59,7 @@ const krumen: Krume[] = [
   { name: 'Nach dem Feuerkurs', pfad: pfade.nachFeuerkurs },
 ];
 const description =
-  'Für Eltern nach dem Feuerkurs: die wichtigsten Sicherheitspunkte, eine Checkliste vor dem ersten Funken und der Rechner zur Stabgröße nach Alter.';
+  'Für Eltern nach dem Feuerkurs: die wichtigsten Sicherheitspunkte, der Rechner zur Stabgröße nach Alter und eine Checkliste vor dem ersten Funken.';
 
 const jsonLd = [
   {
@@ -121,7 +104,11 @@ const jsonLd = [
           Mehr dazu steht im Artikel <a href={url(pfade.artikel(kinderArtikel.id))}>{kinderArtikel.data.title}</a>.
         </p>
       )}
+    </div>
 
+    <RechnerAlter kinderSeite />
+
+    <div class="prose">
       <h2>Checkliste vor dem ersten Funken</h2>
       <ul>
         <li>Ein Erwachsener sitzt direkt daneben und ist nicht abgelenkt.</li>
@@ -142,17 +129,12 @@ const jsonLd = [
           Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
         </li>
       </ul>
-      <p>{rechnerSatz}</p>
-    </div>
 
-    <RechnerAlter />
-
-    <div class="prose">
       <h2>Und die gemessenen Sets?</h2>
       <p>
         Der <a href={url(pfade.vergleichstest)}>Vergleichstest</a> zeigt Maße von Stäben, Strikern und Sets.{' '}
         {kinderTabelleSatz && <>{kinderTabelleSatz} </>}
-        {kinderNichtsGeprueft}
+        {kinderNichtsGeprueft && <>{kinderNichtsGeprueft} </>}
         {kinderGruppen.map((g) => (
           <>
             {g.sets.map((k, i) => (
@@ -164,15 +146,10 @@ const jsonLd = [
             {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}
           </>
         ))}
-        {eignung.ja.length > 0 && (
-          <>
-            Meine Regel: Hat der Stab eine Gesamtlänge von mindestens 20 cm, ist das Set für Kinder ab 5 Jahren
-            geeignet. Kinder schlagen Funken immer nur unter Aufsicht.{' '}
-          </>
-        )}
         {kinderGruppen.length > 0 &&
           ungeprueftSets > 0 &&
-          'Bei den übrigen gemessenen Sets ist das noch nicht geprüft.'}
+          'Bei den übrigen gemessenen Sets ist das noch nicht geprüft. '}
+        Welche Stablänge zum Alter passt, zeigt der <a href="#rechner-alter">Rechner oben</a>.
       </p>
       <p>
         Weitere Artikel für Eltern findest du auf der Seite{' '}

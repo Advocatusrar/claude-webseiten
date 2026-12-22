@@ -1,16 +1,22 @@
 // The jump link under the lead of the comparison pages (src/pages/vergleichstest.astro, src/pages/en/comparison.astro):
-// "Zu den 13 gemessenen Sets" / "To the 13 measured sets", a secondary button (class "knopf knopf-zweit") in a
-// paragraph of its own (class "kopf-sprung") right after the lead, before the photo of the head. It leads to the
-// heading of the table of the sets (#sets, the h3 "Sets (13)" of Messdaten.astro). The number is the count of sets with
-// measurements in the product files, not a fixed 13: with changed data (a set fewer, a set more) the link says the new
-// count, and without a set with measurements (no products, or the set files without their measurements) there is no
-// link, and no table to lead to either.
+// "Zu den gemessenen Sets" / "To the measured sets", without a count since the operator's decision of 17 December 2026
+// (the status box right below it names the counts), a secondary button (class "knopf knopf-zweit") in a paragraph of its
+// own (class "kopf-sprung") right after the lead, before the photo of the head. It leads to the heading of the table of
+// the sets (#sets, the h3 "Sets (13)" of Messdaten.astro, which keeps the count). With changed data (a set fewer, a set
+// more) the link keeps its wording and the heading says the new count; without a set with measurements (no products, or
+// the set files without their measurements) there is no link, and no table to lead to either.
+//
+// The status box "Stand der Tests" / "Status of the tests" (an aside) stands in the same text block of the head since
+// 17 December 2026: after the lead and the jump paragraph, before the photo. With measurements and no product with a test
+// of its own it says one sentence, the counts of rods, strikers and sets read from the files: "Stand der Tests: Bisher
+// habe ich die Maße von 12 Stäben, 11 Strikern und 13 Sets gemessen." (the English page the same counts in the same
+// order, one sentence), no link and nothing on ignition tests. Without measurements the box stays in that place.
 //
 // Rendered with the Astro container from the real product files (read through the schema, as getCollection gives them;
 // tests/unit/sammlungen.ts says why getCollection cannot read them in vitest) and from changed copies of them. The
-// expected count is read from the raw files, not through src/lib/messdaten.ts. On the delivered pages, in the browser:
-// in the first screen of a phone (390 × 844) right after loading, before the photo, its target once
-// (tests/e2e/messdaten.spec.ts, the test on a small screen).
+// expected counts are read from the raw files, not through src/lib/messdaten.ts. On the delivered pages, in the browser:
+// in the first screen of a phone (390 × 844) right after loading, before the photo, its target once, and the box between
+// the link and the photo (tests/e2e/messdaten.spec.ts, the test on a small screen).
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -46,8 +52,14 @@ function produkteAusDateien(): Produkt[] {
   });
 }
 
-/** The sets with measurements in the raw product files: the count the link has to name. */
-const SETS_IN_DATEIEN = DATEIEN.filter((d) => roh(d).kategorie === 'set' && roh(d).messungen).length;
+/** The products of a category with measurements in the raw product files. */
+const gemessenIn = (kategorie: string) =>
+  DATEIEN.filter((d) => roh(d).kategorie === kategorie && roh(d).messungen).length;
+/** The sets with measurements in the raw product files: the count the heading of the table and the status box name. */
+const SETS_IN_DATEIEN = gemessenIn('set');
+/** The rods and strikers with measurements in the raw product files: the other counts of the status box. */
+const STAEBE_IN_DATEIEN = gemessenIn('feuerstahl');
+const STRIKER_IN_DATEIEN = gemessenIn('striker');
 
 /** What getCollection gives: the articles from their source files, the products from `stand.produkte` or the files. */
 const stand = vi.hoisted(() => ({ produkte: undefined as unknown[] | undefined }));
@@ -70,10 +82,35 @@ afterEach(() => {
   stand.produkte = undefined;
 });
 
-const SEITEN = {
-  de: { seite: Vergleichstest, pfad: '/vergleichstest/', link: (n: number) => `Zu den ${n} gemessenen Sets` },
-  en: { seite: Comparison, pfad: '/en/comparison/', link: (n: number) => `To the ${n} measured sets` },
-} as const;
+/** The counts the status box names, in its order: rods, strikers, sets. */
+type Zahlen = [staebe: number, striker: number, sets: number];
+
+/**
+ * Per language: the page, its path, the wording of the jump link (German written out; English: no count, the words of
+ * the check without sets below, as the English wording may still change in the review of the translation) and the
+ * status box with measurements alone (German written out; English: one sentence with the three counts in order).
+ */
+const SEITEN: Record<
+  Sprache,
+  { seite: typeof Vergleichstest; pfad: string; link: string | RegExp; status: (z: Zahlen) => string | RegExp }
+> = {
+  de: {
+    seite: Vergleichstest,
+    pfad: '/vergleichstest/',
+    link: 'Zu den gemessenen Sets',
+    status: ([r, s, n]) =>
+      `Stand der Tests: Bisher habe ich die Maße von ${r} Stäben, ${s} Strikern und ${n} Sets gemessen.`,
+  },
+  en: {
+    seite: Comparison,
+    pfad: '/en/comparison/',
+    link: /^\D*\bmeasured sets\b\D*$/,
+    // A label with a colon, then one sentence (no other full stop) with the three counts in order and no other number.
+    status: ([r, s, n]) => new RegExp(`^[^.\\d:]+: [^.\\d]*\\b${r}\\b[^.\\d]+\\b${s}\\b[^.\\d]+\\b${n}\\b[^.\\d]*\\.$`),
+  },
+};
+/** A text against a wording that is written out (string) or a pattern. */
+const wie = (soll: string | RegExp) => (typeof soll === 'string' ? soll : expect.stringMatching(soll));
 const SPRACHEN = Object.keys(SEITEN) as Sprache[];
 
 const ORIGIN = new URL(absoluteUrl('')).origin;
@@ -119,8 +156,9 @@ const ziele = (html: string) =>
 
 /**
  * The head of the page and what the test looks at in it: every jump paragraph (class "kopf-sprung") of the whole page
- * with the attributes and texts of its links, every link to #sets of the page, the targets #sets, and the positions in
- * the head of the lead, of the jump paragraph and of the photo (its <picture>).
+ * with the attributes and texts of its links, every link to #sets of the page, the targets #sets, every aside of <main>
+ * (whether in the text block of the head, its label, text and links), and the positions in the head of the lead, of the
+ * jump paragraph, of the status box (the aside) and of the photo (its <picture>).
  */
 function kopf(html: string) {
   const main = element(html, /<main\b[^>]*>/);
@@ -129,7 +167,14 @@ function kopf(html: string) {
   const absaetze = [...main.matchAll(/<p\b[^>]*class="kopf-sprung"[^>]*>/g)].map((m) =>
     element(main.slice(m.index), /^<p\b[^>]*>/),
   );
+  const asides = [...main.matchAll(/<aside\b[^>]*>/g)].map((m) => element(main.slice(m.index), /^<aside\b[^>]*>/));
   return {
+    kaesten: asides.map((a) => ({
+      inKopfProse: prose.includes(a),
+      label: tags(a, 'aside')[0]['aria-label'],
+      text: text(a),
+      links: tags(a, 'a').map((x) => x.href),
+    })),
     absaetze: absaetze.map((p) => ({
       inKopfProse: prose.includes(p),
       links: [...p.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map(([a]) => ({ attr: tags(a, 'a')[0], text: text(a) })),
@@ -140,6 +185,7 @@ function kopf(html: string) {
     lage: {
       lead: k.search(/<p\b[^>]*class="lead"/),
       sprung: k.search(/<p\b[^>]*class="kopf-sprung"/),
+      kasten: k.search(/<aside\b/),
       foto: k.search(/<picture\b/),
     },
   };
@@ -151,9 +197,12 @@ const klassen = (attr: Record<string, string>) => (attr.class ?? '').split(/\s+/
 /** The products of the files with changes: a set fewer, a set more, no products, no measurements. */
 const ENTFERNT = 'set-bushmen-hardy-xl-optimiert';
 const VORLAGE = 'set-ember-rock-xxl';
+/** The counts of the status box with the real product files. */
+const ZAHLEN: Zahlen = [STAEBE_IN_DATEIEN, STRIKER_IN_DATEIEN, SETS_IN_DATEIEN];
 const FAELLE: { name: string; produkte: () => Produkt[]; sets: number }[] = [
   {
-    // its rod and striker stay in the set "ab Werk", so the build does not stop for a rod or striker in no set
+    // its rod and striker stay in the set "ab Werk", so the build does not stop for a rod or striker in no set; the
+    // status box keeps the counts of rods and strikers
     name: `without ${ENTFERNT}`,
     produkte: () => produkteAusDateien().filter((p) => p.id !== ENTFERNT),
     sets: SETS_IN_DATEIEN - 1,
@@ -188,6 +237,17 @@ const OHNE_SETS: { name: string; produkte: () => Produkt[] }[] = [
 describe('jump link to the measured sets under the lead of the comparison page', () => {
   it('test data: the product files have sets with measurements; the changed data say other counts (control)', () => {
     expect(SETS_IN_DATEIEN).toBeGreaterThan(1);
+    // Three different counts, so that the status box cannot pass with two of them swapped.
+    expect(new Set(ZAHLEN).size, `counts ${ZAHLEN}`).toBe(3);
+    for (const [kategorie, n] of [
+      ['feuerstahl', STAEBE_IN_DATEIEN],
+      ['striker', STRIKER_IN_DATEIEN],
+    ] as const)
+      for (const f of FAELLE)
+        expect(
+          f.produkte().filter((p) => p.data.kategorie === kategorie && p.data.messungen),
+          `${f.name}: ${kategorie}`,
+        ).toHaveLength(n);
     expect(produkteAusDateien().filter((p) => p.data.kategorie === 'set' && p.data.messungen)).toHaveLength(
       SETS_IN_DATEIEN,
     );
@@ -207,17 +267,20 @@ describe('jump link to the measured sets under the lead of the comparison page',
   });
 
   describe.each(SPRACHEN)('%s', (sprache) => {
-    const soll = SEITEN[sprache].link;
+    const soll = wie(SEITEN[sprache].link);
+    const status = (z: Zahlen) => wie(SEITEN[sprache].status(z));
+    const label = sprache === 'de' ? 'Stand der Tests' : 'Status of the tests';
 
-    it('with the real product files: one secondary button after the lead, before the photo, with the count of the sets, to #sets, the h3 of the table', async () => {
+    it('with the real product files: one secondary button after the lead, before the photo, without a count, to #sets, the h3 of the table', async () => {
       const k = kopf(await rendern(sprache));
       expect(k.absaetze).toEqual([
         {
           inKopfProse: true,
-          links: [{ attr: expect.objectContaining({ href: '#sets' }), text: soll(SETS_IN_DATEIEN) }],
-          text: soll(SETS_IN_DATEIEN),
+          links: [{ attr: expect.objectContaining({ href: '#sets' }), text: soll }],
+          text: soll,
         },
       ]);
+      expect(k.absaetze[0].text, 'no number in the button').not.toMatch(/\d/);
       expect(klassen(k.absaetze[0].links[0].attr), 'classes of the link').toEqual(['knopf', 'knopf-zweit']);
       expect(k.nachSets, 'links to #sets on the page').toBe(1);
       expect(k.ziele, 'the target #sets: once, the heading of the table with the same count').toEqual([
@@ -228,11 +291,24 @@ describe('jump link to the measured sets under the lead of the comparison page',
       expect(k.lage.foto, 'photo after the jump paragraph').toBeGreaterThan(k.lage.sprung);
     });
 
-    it.each(FAELLE)('with changed data ($name): the link names the new count', async ({ produkte, sets }) => {
-      const k = kopf(await rendern(sprache, produkte()));
-      expect(k.absaetze.map((p) => p.links.map((a) => [a.attr.href, a.text]))).toEqual([[['#sets', soll(sets)]]]);
-      expect(k.ziele).toEqual([{ tag: 'h3', text: `Sets (${sets})` }]);
+    it('with the real product files: the status box in the text block of the head after the button, before the photo; one sentence with the counts from the files, no link', async () => {
+      const k = kopf(await rendern(sprache));
+      expect(k.kaesten, 'the asides of <main>: the status box only, in the head').toEqual([
+        { inKopfProse: true, label, text: status(ZAHLEN), links: [] },
+      ]);
+      expect(k.lage.kasten, 'status box after the jump paragraph').toBeGreaterThan(k.lage.sprung);
+      expect(k.lage.foto, 'photo after the status box').toBeGreaterThan(k.lage.kasten);
     });
+
+    it.each(FAELLE)(
+      'with changed data ($name): the link keeps its wording, the heading of the table and the status box name the new count',
+      async ({ produkte, sets }) => {
+        const k = kopf(await rendern(sprache, produkte()));
+        expect(k.absaetze.map((p) => p.links.map((a) => [a.attr.href, a.text]))).toEqual([[['#sets', soll]]]);
+        expect(k.ziele).toEqual([{ tag: 'h3', text: `Sets (${sets})` }]);
+        expect(k.kaesten.map((x) => x.text)).toEqual([status([STAEBE_IN_DATEIEN, STRIKER_IN_DATEIEN, sets])]);
+      },
+    );
 
     it.each(OHNE_SETS)(
       'without a measured set ($name): no jump link, no link to #sets, no target',
@@ -241,6 +317,13 @@ describe('jump link to the measured sets under the lead of the comparison page',
         const k = kopf(html);
         expect(k.lage.lead, 'the head with its lead is there (control)').toBeGreaterThanOrEqual(0);
         expect(k.lage.foto, 'the photo is there (control)').toBeGreaterThan(k.lage.lead);
+        // The status box stays in its place: in the text block of the head, after the lead, before the photo.
+        expect(
+          k.kaesten.map((x) => [x.inKopfProse, x.label]),
+          'the status box in the head',
+        ).toEqual([[true, label]]);
+        expect(k.lage.kasten, 'status box after the lead').toBeGreaterThan(k.lage.lead);
+        expect(k.lage.foto, 'photo after the status box').toBeGreaterThan(k.lage.kasten);
         expect(k.absaetze, 'jump paragraphs').toEqual([]);
         expect(k.nachSets, 'links to #sets').toBe(0);
         expect(k.ziele, 'targets #sets').toEqual([]);

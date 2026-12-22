@@ -6,56 +6,86 @@
 //   the file's own labels ("Datenbasis", "Legende, Datenstand", "laut Notiz", "laut Rangliste"), spreadsheet names
 //   (.xlsx) or the key herkunft_intern. The product files keep it for traceability only. And no page has a schema.org
 //   Product or Review for a product with measurements alone: only a product with a test of its own (`eigenerTest` in
-//   src/content/produkte, none on 11 December 2026) may have one. Runs against the delivered site (astro preview, in
-//   the CI the Docker image), because "npm test" runs the unit tests before the build. One project: what the server
-//   delivers does not depend on viewport or colour scheme.
-// - On a small screen (mobil-hell, 360 px, default font size) the table of the sets of each comparison page is stacked:
-//   header row hidden, every body cell of a set row a block that shows its column name in front of the value (data-label,
-//   through ::before in global.css), so the mark "berechnet" / "calculated" of a calculated column stays visible without
-//   the header row; no table scrolls sideways. The row under each set holds the details element "Alle Maße", a cell
-//   without a column name. The decorative bar of the usable share (one per set, for its rod) is drawn: visible, inside its cell, the overall length of the longest rod across the whole bar, the usable part
-//   in another colour on top and never longer than the overall length; its widths on the scale are checked from the
-//   source in the unit test. The unit of the stacked view (data-einheit, ::after in global.css) follows every value
-//   that is a number, once, and nothing else (not "keine Schnur", not the share), and no cell text has one; a screen
-//   reader gets short name, value, unit, then the share (accessibility tree, generated content included). The share is
-//   its figure, then the bar, on one line in one inline-flex box, behind or below the value. Every "Alle Maße" is
-//   closed as delivered, nothing of its blocks shown; Enter on the first summary opens it alone and shows its four
-//   blocks, named by their titles (the fourth, "Eignung" / "Suitability", holds the ratings for children and
-//   left-handers; its values are checked in the unit test); "Begriffe erklärt" is closed too, the space key shows all its
-//   terms. Then the same page widened to 1280 px (the table of wide screens; measured here, not again in desktop-dunkel):
-//   no unit after any value, each column head with its unit once, the share still figure then bar, and the block
-//   "Eignung" of the open "Alle Maße" in a row of its own below the three blocks of values, across the whole grid. At twice the size with every block
-//   open (tabellen-schriftgroesse.spec.ts, also: nothing in an open "Alle Maße" past its edge or cut off), page
-//   overflow and focusable scroll areas at 320 and 360 px (schriftgroesse-alle-seiten.spec.ts) and axe
-//   (seiten.spec.ts) these tables are checked with all others. One page load per page; the keyboard, not a click,
-//   opens the blocks (a click waits for the smooth scroll of the page).
-// - The marks of a value that rests on something else, in the same page load: "aus Foto" / "from photo" after the
-//   diameter of a rod measured from a photo, "Annahme" / "assumption" after the free cord length of a set whose striker
-//   extension is an assumption (striker_verlaengerung_annahme), exactly in the cells the product files say (five) and
-//   in no other; shown, inside the cell, never broken (its text on exactly one line). Stacked: after the value and its
-//   unit, with a gap, or, where it does not fit there, as a whole on the next line, starting at the left edge of the
-//   content of the cell (where the label of the value starts); wide: on a line of its own under the number,
-//   right-aligned with it, the numbers of the column in line. The stacked marks again at the end of the same page load
-//   with DejaVu Sans forced as the page font (BREITE_SCHRIFT, breiteSchrift in tabellen.ts, checked to be drawn in the
-//   marks and values) at 360 and 320 px, where some of them have to move to the next line (control): in the wider
-//   font of the CI they broke across two lines at 360 px (December 2026), which the page font of a local run does not
-//   show. Where DejaVu Sans is not installed that part is noted as an annotation and not run. A screen reader gets
-//   value, unit, mark, one space between ("Durchmesser Stab: 12,79 mm aus Foto"; wide "12,79 aus Foto"). The four
-//   block titles of an open "Alle Maße" and "Begriffe erklärt" are headings of level 4.
-// - The jump link under the lead ("Zu den 13 gemessenen Sets" / "To the 13 measured sets", the count from the product
-//   files), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
-//   "Übersichtlichkeit bei sichtbaren Änderungen") and then goes back to the viewport of the project for the table:
-//   right after loading, the page not scrolled, the link wholly inside the screen and on top at its centre and at the
-//   middle of each edge (nothing covers it), before the photo of the head in the document and above it on the screen;
-//   its target #sets exactly once, the heading of the table, shown. Its wording with changed data and without sets:
-//   tests/unit/vergleichstest-sprung.test.ts.
+//   src/content/produkte, none on 11 December 2026) may have one. Nor does any delivered text say that the ignition
+//   tests are not published yet (operator's decision of 17 December 2026; the patterns, and the branches the real data
+//   do not show: tests/e2e/zuendtest-stand.ts, tests/unit/zuendtest-stand.test.ts). Nor does any delivered text call
+//   the cards of the sets a table ("Vergleichstabelle" / "comparison table", "Tabelle mit meinen eigenen Maßen",
+//   "Produkttabelle mit eigenen Maßen" ...; operator's decision 2 of 18 December 2026), while the meta descriptions, the
+//   link of the set finder and llms.txt name the overview. Runs against the delivered site
+//   (astro preview, in the CI the Docker image), because "npm test" runs the unit tests before the build. One project:
+//   what the server delivers does not depend on viewport or colour scheme.
+// - The cards of the sets of each comparison page (one framed card per measured set, Messdaten.astro), in one page load
+//   per page in mobil-hell at the width of a phone (390 px, the default font size), then widened to 1280 px (the cards of
+//   wide screens; measured here, not again in desktop-dunkel). At both widths: the page does not scroll sideways; one
+//   card per set, in one column across the list, each with a frame on all four sides, by rank ("X von 13, berechnet"),
+//   equal ranks by name; the name larger than labels and values; the three values (overall rank, usable rod length with
+//   its share and bar, sharp edges) shown in their card; the rank's "berechnet" / "calculated" smaller and lighter than
+//   the number, the comma right after the number, at 390 px "berechnet" under the number, at 1280 px after the comma on
+//   its line (operator's decision 6 of 18 December 2026); the share a second definition of the usable rod length, on a
+//   line of its own under the number, the percent and its bar side by side on that line, the percent first (decision
+//   1), shown "58 % berechnet" and read "58 % der Gesamtlänge, berechnet" (the words after the percentage its only
+//   visually hidden part, docs/spec-daten.md change 1.4), its "berechnet" as large as the percentage; the decorative
+//   bar of the usable share drawn (visible, in its definition, the
+//   overall length of the longest rod across the whole bar, the usable part in another colour on top and never longer
+//   than the overall length; its widths on the scale are checked from the source in the unit test); the marks "Für
+//   Kinder geeignet" / "Für Linkshänder geeignet" exactly where the product files say "ja", shown, in their card, side
+//   by side where they fit and one under the other only where they do not, never over each other or past their list
+//   (set-marken.ts; decision 1; one under the other allowed on a phone and on the desktop since the release of the
+//   ribbons, band C2, 18 December 2026, which dropped the former rule "side by side at 360 px"; an annotation names
+//   per page whether they stand side by side at 390 px in the page font of the run); each mark a ribbon: its star and
+//   its words inside the ribbon, clear of its padding and so of the notch at its end, the star before the words, the
+//   words bold at the root font size (set-marken.ts), white on --forest with a contrast of at least 4.5:1 in the light
+//   scheme (at 390 px) and in the dark one (the same page switched to the dark scheme at 1280 px, not again in
+//   desktop-dunkel; the contrasts found are annotations), and in forced colours (the same page, 1280 px) each mark with
+//   a solid border on all four sides and no clip-path, so its outline stays; the thumbnail exactly on the sets of
+//   src/lib/set-fotos.ts, loaded, 5 rem wide in its proportions, left of the name, its <picture> the grid item of the
+//   area "bild" of the head, at its top left, the image filling it (at 390 px that area is the row of the name, at
+//   1280 px it spans every row of the head, beside name and marks); "Alle Maße" below the head across the whole card. At 390 px the
+//   values below name and thumbnail and the marks below the values, and nothing of a card past its inner edge, past
+//   the viewport or cut off (seitenlage in ueberlauf.ts), with every "Alle Maße" closed as delivered and again with all
+//   open; at 1280 px the values right of the name, the marks under the name, the thumbnail left of both, and the block
+//   "Eignung" of an open "Alle Maße" in a row of its own below the three blocks of values, across the whole grid. A
+//   screen reader gets per card the thumbnail by its alt text and no bar, the name as a heading of level 4 (a link only
+//   with the name), the three values as term and definitions (the usable rod length two: the number and its share),
+//   read as shown, the share with its hidden words ("1 von 13, berechnet", "11,7 cm", "50 % der Gesamtlänge, berechnet",
+//   "2"), the marks as a list, each list item its words and nothing else (the star of the ribbon not in the tree),
+//   "Alle Maße" as a group
+//   named with the set. Every "Alle Maße" is closed as delivered, nothing of its blocks shown; Enter on the first summary
+//   opens it alone and shows its four blocks, named by their titles (headings of level 5); "Begriffe erklärt" (a heading
+//   of level 4) is closed too, the space key shows all its terms. At twice the size with every block open
+//   (tabellen-schriftgroesse.spec.ts), page overflow and focusable scroll areas at 320 and 360 px
+//   (schriftgroesse-alle-seiten.spec.ts) and axe (seiten.spec.ts) the cards are checked with all other pages. The
+//   keyboard, not a click, opens the blocks (a click waits for the smooth scroll of the page).
+// - The mark "Annahme" / "assumption" of the free cord length of a set whose striker extension is an assumption
+//   (striker_verlaengerung_annahme), in the same page load: exactly in the block "Schnur" of the cards the product
+//   files say and in no other place of the cards; shown, inside its value cell, never broken (its text on exactly one
+//   line); at 390 px after the value with a gap on the same line (or as a whole below it), at 1280 px on a line of its
+//   own under the number, right-aligned with it; a screen reader gets "value mark" ("36 Annahme"). The marks of the
+//   small screens again at the end of the same page load with DejaVu Sans forced as the page font (BREITE_SCHRIFT,
+//   breiteSchrift in tabellen.ts, checked to be drawn in the marks and their values) at 360 and 320 px: in the wider
+//   font of the CI the marks of the former table broke across two lines at 360 px (December 2026), which the page font
+//   of a local run does not show; at the same widths in that font the marks for children and left-handers as above
+//   (set-marken.ts). Where DejaVu Sans is not installed that part is noted as an annotation and not run.
+//   "aus Foto" is no mark on the cards any more (a line "Herkunft Durchmesser", tests/unit/messdaten.test.ts).
+// - The jump link under the lead ("Zu den gemessenen Sets" / "To the measured sets", without a count since
+//   17 December 2026), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
+//   "Übersichtlichkeit bei sichtbaren Änderungen"): right after loading, the page not scrolled, the link wholly inside
+//   the screen and on top at its centre and at the middle of each edge (nothing covers it), before the photo of the
+//   head in the document and above it on the screen; its target #sets exactly once, the heading of the sets with their
+//   count, shown. In the same measurement the status box "Stand der Tests" / "Status of the tests" (approved outline of
+//   17 December 2026): shown, after the link in the document and below it on the screen, before the photo and above it
+//   (whether it ends inside the first screen is noted as an annotation, not required). Their wording with changed data
+//   and without sets: tests/unit/vergleichstest-sprung.test.ts.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { expect, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { htmlSeiten, pfad, test } from './crawl';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 import { BREITE_SCHRIFT } from './schriftgroesse';
-import { breiteSchrift } from './tabellen';
+import { markenLage, pruefeMarken, pruefeMarkenKontrast } from './set-marken';
+import { allesAufklappen, breiteSchrift } from './tabellen';
+import { seitenlage } from './ueberlauf';
+import { zuendtestStand } from './zuendtest-stand';
 
 /** Internal provenance of the measurement file, which no delivered text may carry. */
 const INTERN = [
@@ -82,6 +112,10 @@ const PRODUKTE = Object.values(DATEN);
 const GETESTET = new Set(PRODUKTE.filter((x) => x.eigenerTest).map((x) => String(x.name)));
 /** Names of the products with measurements alone. */
 const NUR_GEMESSEN = PRODUKTE.filter((x) => x.messungen && !x.eigenerTest).map((x) => String(x.name));
+
+/** What called the cards of the sets a table before 18 December 2026. */
+const TABELLE_DER_SETS =
+  /Vergleichstabelle|comparison table|Tabelle mit meinen eigenen Maßen|Produkttabelle mit eigenen Maßen|product table with my own dimensions|Maßtabelle|dimension table/gi;
 
 const LD = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
 type Knoten = Record<string, unknown>;
@@ -126,235 +160,787 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
         .map((k) => `${pfad(a.url)}: ${typVon(k).join('/')} ${String(k.name ?? '')}`),
     );
     expect(falsch, 'Product or Review without a test of its own').toEqual([]);
+
+    // No delivered text says that the ignition tests are not published yet (tags and scripts left out of HTML pages).
+    const lesbar = (a: (typeof texte)[number]) =>
+      a.typ.startsWith('text/html')
+        ? a.text!.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ')
+        : a.text!;
+    const stand = texte
+      .filter((a) => /^text\/(?:html|markdown|plain)/.test(a.typ))
+      .flatMap((a) => zuendtestStand(lesbar(a).replace(/\s+/g, ' ')).map((t) => `${pfad(a.url)}: ${t}`));
+    expect(stand, 'a sentence that the ignition tests are not published yet').toEqual([]);
+
+    // The cards of the sets are an overview, not a table (operator's decision 2 of 18 December 2026): no delivered text
+    // (attributes such as the meta description and the JSON-LD included) calls them a "Vergleichstabelle" /
+    // "comparison table" or the measurements a "Tabelle mit meinen eigenen Maßen" / "Produkttabelle mit eigenen Maßen";
+    // the product table keeps its name. Controls: the new words are delivered where they belong.
+    const tabelle = texte.flatMap((a) => [...a.text!.matchAll(TABELLE_DER_SETS)].map((m) => `${pfad(a.url)}: ${m[0]}`));
+    expect(tabelle, 'the cards of the sets called a table').toEqual([]);
+    const text = (p: string) => texte.find((a) => pfad(a.url) === p)?.text ?? '';
+    expect(
+      [
+        text('/vergleichstest/').includes('Feuerstahl-Vergleich: Produktübersicht mit eigenen Maßen'),
+        text('/en/comparison/').includes('Ferro rod comparison: product overview with my own dimensions'),
+        text('/set-finder/').includes('>Vergleichsübersicht</a>'),
+        text('/en/set-finder/').includes('>comparison overview</a>'),
+        text('/llms.txt').includes('ohne steht ein Link zur Vergleichsübersicht da'),
+      ],
+      'the overview named (control)',
+    ).toEqual([true, true, true, true, true]);
   });
 });
 
-/** The sets with measurements in the product files: the count the jump link under the lead names. */
-const SETS = PRODUKTE.filter((x) => x.kategorie === 'set' && x.messungen).length;
-/** The first screen of a phone, in which the jump link under the lead has to be (CLAUDE.md). */
+/** The ids of the sets with measurements in the product files: one card each. */
+const SET_IDS = Object.keys(DATEN).filter((id) => DATEN[id].kategorie === 'set' && DATEN[id].messungen);
+/** The count the heading of the sets (the target of the jump link) names, and the number of cards. */
+const SETS = SET_IDS.length;
+/** The first screen of a phone, in which the jump link under the lead has to be (CLAUDE.md); the cards are measured at its width too. */
 const HANDY = { width: 390, height: 844 };
+/** The width of the cards of wide screens, measured in the same page load (not again in desktop-dunkel). */
+const BREIT = { width: 1280, height: 900 };
+/** The sets with a thumbnail: the keys of SET_FOTOS in src/lib/set-fotos.ts, read from its source (it imports a photo). */
+const FOTO_IDS = [
+  ...readFileSync(new URL('../../src/lib/set-fotos.ts', import.meta.url), 'utf8').matchAll(
+    /^\s*'(set-[a-z0-9-]+)':\s*\{/gm,
+  ),
+].map((m) => m[1]);
+/** The set of the first card (rank 1 by measurements; the order itself is checked in tests/unit/messdaten.test.ts). */
+const ERSTE_KARTE = 'set-silent-bushcraft-xxxl-sharpal-129n';
+/** The overall length of the rod of a set, from the product files. */
+const stabLaenge = (id: string) =>
+  Number(
+    (DATEN[String((DATEN[id].messungen as Record<string, unknown>).stab)].messungen as Record<string, unknown>)
+      .gesamtlaenge_cm ?? 0,
+  );
+/** The set with the longest rod, whose bar the overall length fills. */
+const LAENGSTER = SET_IDS.reduce((a, b) => (stabLaenge(b) > stabLaenge(a) ? b : a));
+/** How many terms "Begriffe erklärt" explains (which ones: tests/unit/messdaten.test.ts). */
+const BEGRIFFE = 15;
+/** The marks of a value that rests on an assumption, in the cards. */
+const MARKEN = 'ul.set-karten .mess-marke';
+/** Widths at which the marks of the small screens are checked in BREITE_SCHRIFT (the default font size). */
+const MARKEN_BREITEN = [360, 320];
+/** The sets whose free cord length carries the mark "Annahme", from the product files (striker_verlaengerung_annahme). */
+const ANNAHME_IDS = SET_IDS.filter((id) => {
+  const m = DATEN[id].messungen as Record<string, unknown>;
+  return m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true;
+});
 
 /**
- * The comparison pages with the wording of the jump link under the lead, the id of their table of the sets and the
- * mark of a calculated column; the name of the summary "Alle Maße" of the first set (screen reader text included) and
- * of its four blocks.
+ * The comparison pages with the wording of the jump link under the lead, the name of the status box, the locale of the
+ * order of the names; on the cards the labels of the three values, the form of the rank ("X von 13, berechnet"), of the
+ * usable length and of its share (a definition of its own), the marks for children and left-handers; the name of the
+ * summary "Alle Maße" before the set name (screen
+ * reader text included) and of the four blocks of the first card, the name of "Begriffe erklärt" and the mark of an
+ * assumption.
  */
 const SEITEN = [
   {
     pfad: 'vergleichstest/',
-    sprung: `Zu den ${SETS} gemessenen Sets`,
-    tabellen: ['sets'],
-    berechnet: 'berechnet',
-    alleMasse: 'Alle Maße zu Bushmen Hardy XL, ab Werk',
-    bloecke: ['Stab: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Schnur', 'Eignung'],
+    sprache: 'de' as const,
+    sprung: 'Zu den gemessenen Sets' as string | RegExp,
+    status: 'Stand der Tests',
+    ort: 'de',
+    werte: ['Gesamtplatzierung', 'Nutzbare Stablänge', 'Scharfe Kanten am Striker'],
+    platz: /^(\d+) von (\d+), berechnet$/,
+    nutzbar: /^\d+(?:,\d+)? cm$/,
+    // The share as a screen reader reads it and as it is shown: the words after the percentage are visually hidden
+    // (docs/spec-daten.md change 1.4).
+    anteil: /^(\d+) % der Gesamtlänge, berechnet$/,
+    anteilGezeigt: /^(\d+) % berechnet$/,
+    anteilVersteckt: 'der Gesamtlänge,',
+    marken: { kinder: 'Für Kinder geeignet', links: 'Für Linkshänder geeignet' },
+    alleMasse: 'Alle Maße zu',
+    bloecke: ['Stab: Silent Bushcraft XXXL', 'Striker: Sharpal 129N', 'Schnur', 'Eignung'],
     begriffe: 'Begriffe erklärt',
-    marken: { foto: 'aus Foto', annahme: 'Annahme' },
-    markenNamen: {
-      schmal: ['Durchmesser Stab: 12,79 mm aus Foto', 'Freie Schnur (berechnet): 36 cm Annahme'],
-      breit: ['12,79 aus Foto', '36 Annahme'],
-    },
+    annahme: 'Annahme',
   },
   {
     pfad: 'en/comparison/',
-    sprung: `To the ${SETS} measured sets`,
-    tabellen: ['sets'],
-    berechnet: 'calculated',
-    alleMasse: 'All dimensions for Bushmen Hardy XL, as delivered',
-    bloecke: ['Rod: Bushmen Hardy XL', 'Striker: Bushmen Hardy XL', 'Cord', 'Suitability'],
+    sprache: 'en' as const,
+    // The English wording may still change in the review of the translation: no count, about the measured sets.
+    sprung: /^\D*\bmeasured sets\b\D*$/ as string | RegExp,
+    status: 'Status of the tests',
+    ort: 'en-GB',
+    werte: ['Overall rank', 'Usable rod length', 'Sharp edges on the striker'],
+    platz: /^(\d+) of (\d+), calculated$/,
+    nutzbar: /^\d+(?:\.\d+)? cm$/,
+    anteil: /^(\d+) % of the overall length, calculated$/,
+    anteilGezeigt: /^(\d+) % calculated$/,
+    anteilVersteckt: 'of the overall length,',
+    marken: { kinder: 'Suitable for children', links: 'Suitable for left-handed use' },
+    alleMasse: 'All dimensions for',
+    bloecke: ['Rod: Silent Bushcraft XXXL', 'Striker: Sharpal 129N', 'Cord', 'Suitability'],
     begriffe: 'Terms explained',
-    marken: { foto: 'from photo', annahme: 'assumption' },
-    markenNamen: {
-      schmal: ['Rod diameter: 12.79 mm from photo', 'Free cord (calculated): 36 cm assumption'],
-      breit: ['12.79 from photo', '36 assumption'],
-    },
+    annahme: 'assumption',
   },
 ];
+type Seite = (typeof SEITEN)[number];
 
-/** The unit of each value cell of a set row, in the order of the columns (for the usable length on its number). */
-const EINHEITEN = ['cm', 'cm', 'mm', 'cm', 'cm'];
-/** A value of the table that is a number, in either language, with the real minus sign. */
-const ZAHL = /^\u2212?\d+(?:[.,]\d+)?$/;
-/** How many terms "Begriffe erklärt" explains (which ones: tests/unit/messdaten.test.ts). */
-const BEGRIFFE = 15;
-/** The marks of the table of the sets. */
-const MARKEN = 'table.tabelle-mess .mess-marke';
-/** Widths at which the marks of the stacked view are checked in BREITE_SCHRIFT (the default font size). */
-const MARKEN_BREITEN = [360, 320];
-/** The cells of the spot checks of the accessible names of marked cells: [set, value cell 0 to 4]. */
-const MARKEN_ZELLEN: [string, number][] = [
-  ['set-ember-rock-xxl', 2],
-  ['set-ours-furtif-xl-wildo-striker', 4],
-];
-
-/**
- * The mark each value cell of a set row must carry, from the product files: after the rod diameter (third value) the
- * word for a photo if the rod has a diameter measured from a photo; after the free cord length (fifth) the word for an
- * assumption if the set has a free cord length and striker_verlaengerung_annahme; null elsewhere.
- */
-function markenSoll(woerter: { foto: string; annahme: string }): Record<string, (string | null)[]> {
-  const sets = Object.entries(DATEN).filter(([, d]) => d.kategorie === 'set' && d.messungen);
-  return Object.fromEntries(
-    sets.map(([id, d]) => {
-      const m = d.messungen as Record<string, unknown>;
-      const stab = DATEN[String(m.stab)].messungen as Record<string, unknown>;
-      const foto = stab.durchmesser_mm !== undefined && stab.durchmesser_herkunft === 'foto';
-      const annahme = m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true;
-      return [id, [null, null, foto ? woerter.foto : null, null, annahme ? woerter.annahme : null]];
-    }),
-  );
-}
+/** The name of a set on the page of a language (name_en where the product file has one). */
+const nameIn = (id: string, sprache: 'de' | 'en') =>
+  String((sprache === 'en' ? DATEN[id].name_en : undefined) ?? DATEN[id].name);
+/** The marks a card must show: for children and for left-handers, each only where the product file says "ja". */
+const markenSoll = (id: string, seite: Seite) =>
+  [
+    DATEN[id].kinderfreundlich === 'ja' ? seite.marken.kinder : null,
+    DATEN[id].linkshaender === 'ja' ? seite.marken.links : null,
+  ].filter((x): x is string => x !== null);
+/** A value as the page writes it: decimal comma in German, the real minus sign. */
+const zahlIn = (wert: number, sprache: 'de' | 'en') =>
+  String(wert)
+    .replace('.', sprache === 'de' ? ',' : '.')
+    .replace('-', '\u2212');
 
 /**
- * The value cells of the set rows as laid out: short column name, value (for the usable length its number, without the
- * share), text of the cell, unit attribute, the generated content after the value, after the cell and after the share,
- * the share with the display of its box, and the boxes of value, share and bar. Runs in the page.
+ * The cards of the sets as laid out, for the checks at one width. Per card: id, name, the four borders, the boxes of
+ * card, its content (inside border and padding), head, name, thumbnail, the list of values and each row (label, value,
+ * their text as read and whether shown), the figure of the usable length, its share and bar, the marks and their list,
+ * "Alle Maße"; the font sizes of name, labels and values. With the width of the viewport, how far the page scrolls
+ * sideways, the media query of the small screens and the box of the list. Runs in the page.
  */
-function zellenLage() {
+function kartenLage() {
   const kasten = (el: Element | null) => {
     if (!el) return null;
     const r = el.getBoundingClientRect();
     return { links: r.left, rechts: r.right, oben: r.top, unten: r.bottom };
   };
-  const nach = (el: Element | null) => (el ? getComputedStyle(el, '::after').content : null);
-  // The box of the text of an element (a block as wide as its cell would say nothing about where its text stands).
-  const textKasten = (el: Element | null) => {
-    if (!el) return null;
-    const bereich = document.createRange();
-    bereich.selectNodeContents(el);
-    const r = bereich.getBoundingClientRect();
-    return { links: r.left, rechts: r.right, oben: r.top, unten: r.bottom };
+  // Shown: rendered and not hidden (opacity does not count: the sections fade in with the scroll position).
+  const zeigt = (el: Element | null) => !!el && el.checkVisibility({ visibilityProperty: true });
+  const gelesen = (el: HTMLElement | null) => (el?.innerText ?? '').replace(/\s+/g, ' ').trim();
+  const schrift = (el: Element | null) => (el ? parseFloat(getComputedStyle(el).fontSize) : 0);
+  // Visually hidden: a box of at most 1 × 1 px that clips its content (the screen reader text of the share).
+  const unsichtbar = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.width <= 1 && r.height <= 1 && getComputedStyle(el).overflow === 'hidden';
   };
-  // The lines the text of an element lies on: its text boxes (one per piece of a line), a box joining the line of an
-  // earlier one whose height holds its vertical centre. A text broken across two lines has two.
-  const textZeilen = (el: Element | null) => {
-    if (!el) return null;
-    const bereich = document.createRange();
-    bereich.selectNodeContents(el);
-    const zeilen: { oben: number; unten: number }[] = [];
-    for (const r of bereich.getClientRects()) {
-      const mitte = (r.top + r.bottom) / 2;
-      if (!zeilen.some((z) => mitte >= z.oben && mitte <= z.unten)) zeilen.push({ oben: r.top, unten: r.bottom });
+  // The text of an element as shown: its text nodes without those inside a visually hidden element.
+  const gezeigt = (el: Element | null) => {
+    if (!el) return '';
+    const teile: string[] = [];
+    const gang = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let t = gang.nextNode(); t; t = gang.nextNode()) {
+      let versteckt = false;
+      for (let e = t.parentElement; e && e !== el.parentElement; e = e.parentElement) versteckt ||= unsichtbar(e);
+      if (!versteckt) teile.push(t.textContent ?? '');
     }
-    return zeilen.length;
+    return teile.join('').replace(/\s+/g, ' ').trim();
   };
-  return [...document.querySelectorAll<HTMLTableRowElement>('table.tabelle-mess tbody tr[id]')].map((tr) => ({
-    id: tr.id,
-    zellen: [...tr.querySelectorAll<HTMLElement>(':scope > td')].map((td) => {
-      const zahl = td.querySelector<HTMLElement>('.mess-wert');
-      const prozent = td.querySelector<HTMLElement>('.mess-prozent');
-      const marke = td.querySelector<HTMLElement>('.mess-marke');
+  // The grid area of the thumbnail in the head: the grid lines of the <picture> (the grid item), its box, the content
+  // box of the head, the name of the first column of each row of the head and the heights of its rows.
+  const bildFlaeche = (kopf: HTMLElement | null, picture: HTMLElement | null) => {
+    if (!kopf || !picture) return null;
+    const p = getComputedStyle(picture);
+    const k = getComputedStyle(kopf);
+    const r = kopf.getBoundingClientRect();
+    return {
+      linien: [p.gridRowStart, p.gridColumnStart, p.gridRowEnd, p.gridColumnEnd],
+      kasten: kasten(picture)!,
+      img: kasten(picture.querySelector('img')),
+      oben: r.top + parseFloat(k.borderTopWidth) + parseFloat(k.paddingTop),
+      links: r.left + parseFloat(k.borderLeftWidth) + parseFloat(k.paddingLeft),
+      ersteSpalte: (k.gridTemplateAreas.match(/"[^"]*"/g) ?? []).map((z) => z.slice(1, -1).trim().split(/\s+/)[0]),
+      zeilen: k.gridTemplateRows.split(/\s+/).map(parseFloat),
+      abstand: parseFloat(k.rowGap) || 0,
+    };
+  };
+  const liste = document.querySelector('ul.set-karten');
+  return {
+    fenster: innerWidth,
+    wurzel: parseFloat(getComputedStyle(document.documentElement).fontSize),
+    ueberstand: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    schmal: matchMedia('(max-width: 40rem)').matches,
+    // The head of wide screens: the thumbnail beside name and marks (from 48rem, global.css).
+    breitKopf: matchMedia('(min-width: 48rem)').matches,
+    liste: kasten(liste),
+    karten: [...document.querySelectorAll<HTMLElement>('ul.set-karten > li.set-karte')].map((li) => {
+      const stil = getComputedStyle(li);
+      const r = li.getBoundingClientRect();
+      const name = li.querySelector<HTMLElement>('.set-karte-name');
+      const bild = li.querySelector<HTMLImageElement>('img.set-karte-bild');
+      const svg = li.querySelector<SVGSVGElement>('svg.balken');
+      const rects = svg ? [...svg.querySelectorAll('rect')] : [];
+      const [g, n] = rects.map((x) => x.getBoundingClientRect());
+      const sb = svg?.getBoundingClientRect();
+      const anteil = li.querySelector('.set-wert-nutzbar > dd.set-anteil');
+      const rang = li.querySelector('.set-wert');
+      const details = li.querySelector<HTMLDetailsElement>('details.set-details');
       return {
-        label: td.dataset.label ?? '',
-        wert: ((zahl ?? td).textContent ?? '').trim(),
-        text: td.textContent ?? '',
-        einheit: (zahl ?? td).dataset.einheit ?? null,
-        nachWert: nach(zahl ?? td),
-        nachZelle: nach(td),
-        nachProzent: nach(prozent),
-        // The unit sits on the span of the value where there is one (usable length; diameter and free cord, which may
-        // carry a mark "aus Foto" / "Annahme" after the value), else on the cell.
-        mitWert: zahl !== null,
-        marke: (marke?.textContent ?? '').trim() || null,
-        markeSichtbar: marke ? marke.checkVisibility() : null,
-        markeZeilen: textZeilen(marke),
-        // The left edge of the content of the cell (inside border and padding), where the label of the value starts.
-        inhaltLinks: td.getBoundingClientRect().left + td.clientLeft + parseFloat(getComputedStyle(td).paddingLeft),
-        prozent: prozent ? (prozent.textContent ?? '').trim() : null,
-        anzeige: prozent ? getComputedStyle(prozent.parentElement!).display : null,
-        kaesten: {
-          wert: kasten(zahl),
-          prozent: kasten(prozent),
-          balken: kasten(td.querySelector('svg')),
-          marke: textKasten(marke),
-          zelle: kasten(td),
+        id: li.id,
+        name: gelesen(name),
+        rahmen: (['top', 'right', 'bottom', 'left'] as const).map((s) => ({
+          breite: parseFloat(stil.getPropertyValue(`border-${s}-width`)),
+          art: stil.getPropertyValue(`border-${s}-style`),
+          farbe: stil.getPropertyValue(`border-${s}-color`),
+        })),
+        karte: kasten(li)!,
+        inhalt: {
+          links: r.left + parseFloat(stil.borderLeftWidth) + parseFloat(stil.paddingLeft),
+          rechts: r.right - parseFloat(stil.borderRightWidth) - parseFloat(stil.paddingRight),
         },
+        kopf: kasten(li.querySelector('.set-karte-kopf')),
+        nameKasten: kasten(name),
+        bild: bild
+          ? {
+              ...kasten(bild)!,
+              alt: bild.alt,
+              zeigt: zeigt(bild),
+              geladen: bild.complete && bild.naturalWidth > 0,
+              natuerlich: bild.naturalWidth / bild.naturalHeight,
+            }
+          : null,
+        werte: kasten(li.querySelector('.set-karte-werte')),
+        reihen: [...li.querySelectorAll<HTMLElement>('.set-karte-werte > .set-wert')].map((reihe) => {
+          const dt = reihe.querySelector<HTMLElement>(':scope > dt');
+          const dds = [...reihe.querySelectorAll<HTMLElement>(':scope > dd')];
+          return {
+            label: gelesen(dt),
+            // The first definition, and all of them (the usable rod length has its share as a second one).
+            wert: gelesen(dds[0] ?? null),
+            werte: dds.map(gelesen),
+            zeigt: zeigt(dt) && dds.length > 0 && dds.every(zeigt),
+            dt: kasten(dt),
+            dds: dds.map((dd) => kasten(dd)!),
+          };
+        }),
+        // The rank: its figure, the comma and the small "berechnet" / "calculated" with their font size and weight.
+        rang: {
+          zahl: kasten(rang?.querySelector('.set-zahl') ?? null),
+          komma: kasten(rang?.querySelector('.set-komma') ?? null),
+          berechnet: kasten(rang?.querySelector('.set-berechnet') ?? null),
+          schrift: [rang?.querySelector('.set-zahl') ?? null, rang?.querySelector('.set-berechnet') ?? null].map(
+            (el) => (el ? { groesse: schrift(el), gewicht: Number(getComputedStyle(el).fontWeight) } : null),
+          ),
+        },
+        schrift: {
+          name: schrift(name),
+          labels: [...li.querySelectorAll('.set-karte-werte dt')].map(schrift),
+          werte: [...li.querySelectorAll('.set-karte-werte .set-zahl')].map(schrift),
+        },
+        zahl: kasten(li.querySelector('.set-wert-nutzbar .set-zahl')),
+        prozent: kasten(li.querySelector('.set-wert-nutzbar .set-prozent')),
+        // The share as shown and as read, its visually hidden words, the font sizes of the percentage and of its mark.
+        anteil: (() => {
+          const el = li.querySelector('.set-wert-nutzbar .set-prozent');
+          return el
+            ? {
+                gezeigt: gezeigt(el),
+                gelesen: gelesen(el as HTMLElement),
+                versteckt: [...el.querySelectorAll('*')].filter(unsichtbar).map((x) => gelesen(x as HTMLElement)),
+                schrift: [schrift(el), schrift(el.querySelector('.klein'))],
+              }
+            : null;
+        })(),
+        bildFlaeche: bildFlaeche(
+          li.querySelector<HTMLElement>('.set-karte-kopf'),
+          li.querySelector<HTMLElement>('.set-karte-kopf > picture'),
+        ),
+        balken:
+          svg && sb
+            ? {
+                klasse: svg.getAttribute('class'),
+                zeigt: getComputedStyle(svg).visibility === 'visible' && sb.width > 0 && sb.height > 0,
+                kasten: kasten(svg)!,
+                breite: sb.width,
+                gesamt: g ? g.width : -1,
+                nutzbar: n ? n.width : -1,
+                linksBuendig: !!g && !!n && Math.abs(g.left - sb.left) <= 0.5 && Math.abs(n.left - sb.left) <= 0.5,
+                inWert: anteil?.contains(svg) ?? false,
+                fuellungen: rects.map((x) => getComputedStyle(x).fill),
+              }
+            : null,
+        marken: [...li.querySelectorAll<HTMLElement>('.set-marken > li')].map((m) => ({
+          text: gelesen(m),
+          zeigt: zeigt(m),
+          kasten: kasten(m)!,
+        })),
+        markenListe: kasten(li.querySelector('.set-marken')),
+        details: kasten(details),
+        offen: details?.open ?? null,
       };
     }),
-  }));
+  };
 }
 type Kasten = { links: number; rechts: number; oben: number; unten: number };
+type Kartenlage = ReturnType<typeof kartenLage>;
+type Karte = Kartenlage['karten'][number];
 /** a on the same line as b (the boxes overlap vertically). */
 const gleicheZeile = (a: Kasten, b: Kasten) => Math.min(a.unten, b.unten) - Math.max(a.oben, b.oben) > 0;
-/** a comes before b as read: on the same line to its left, or on a line above it. */
-const davor = (a: Kasten, b: Kasten) => (gleicheZeile(a, b) && a.rechts <= b.links + 0.5) || a.unten <= b.oben + 0.5;
-type Lage = ReturnType<typeof zellenLage>;
-/** The marked cells of the set rows, with the id of their row. */
-const markiert = (lage: Lage) =>
-  lage.flatMap((z) => z.zellen.filter((x) => x.marke !== null).map((x) => ({ id: z.id, ...x })));
-/** The accessible names of the cells of MARKEN_ZELLEN. */
-const markenNamen = (lage: Lage, namen: string[][]) =>
-  MARKEN_ZELLEN.map(([id, j]) => namen[lage.findIndex((z) => z.id === id)]?.[j]);
+/** a lies inside the content of the card (sideways) and inside the card (up and down). */
+const inKarte = (a: Kasten | null, k: Karte) =>
+  !!a &&
+  a.links >= k.inhalt.links - 0.5 &&
+  a.rechts <= k.inhalt.rechts + 0.5 &&
+  a.oben >= k.karte.oben - 0.5 &&
+  a.unten <= k.karte.unten + 0.5;
 
 /**
- * The marks of the stacked view (wann names width and font in messages): each in one piece, its text on exactly one
- * line; shown, inside its cell, after the value and its unit with a gap on the same line, or else as a whole on a line
- * below it, starting at the left edge of the content of the cell (where the label of the value starts). Soft checks,
- * so that a failure shows every width and font. Returns how many marks are below their value, so that a caller can
- * check the second case was measured.
+ * What holds for the cards at every width (wann names the width in messages; soft checks, so that a failure shows all
+ * of them): the page does not scroll sideways; one card per measured set, one under the other in one column across the
+ * list; each with a frame on all four sides; in the order of the rank (the figure of "X von 13"), equal ranks by name;
+ * the name larger than the labels and values; the three values shown, in the card; the bar of the usable share drawn:
+ * visible, in its value, the overall length of the longest rod across the whole bar, the usable part in another colour
+ * on top and never longer than the overall length; the share figure after the number and before its bar; the marks for
+ * children and left-handers exactly where the product files say "ja", shown, in the card; the thumbnail exactly on the
+ * sets of SET_FOTOS, loaded, 5 rem wide in its proportions, left of the name; "Alle Maße" below the head, across the
+ * whole content of the card.
  */
-function pruefeMarkenGestapelt(lage: Lage, wann: string): number {
-  const marken = markiert(lage);
-  const zeigen = (x: (typeof marken)[number]) =>
-    `${x.id}: ${x.markeZeilen} line(s), content from ${x.inhaltLinks.toFixed(1)} ${JSON.stringify(x.kaesten)}`;
+function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
+  const { karten } = lage;
+  const zeigen = (k: Karte, was?: unknown) => `${k.id}${was === undefined ? '' : `: ${JSON.stringify(was)}`}`;
+  expect.soft(lage.ueberstand, `page scrolls sideways ${wann}, px`).toBeLessThanOrEqual(0);
+  expect.soft([...karten.map((k) => k.id)].sort(), `cards ${wann}`).toEqual([...SET_IDS].sort());
+  const liste = lage.liste!;
   expect
-    .soft(marken.filter((x) => x.markeZeilen !== 1).map(zeigen), `marks not on exactly one line ${wann}`)
+    .soft(
+      karten
+        .filter(
+          (k, i) =>
+            Math.abs(k.karte.links - liste.links) > 0.5 ||
+            Math.abs(k.karte.rechts - liste.rechts) > 0.5 ||
+            (i > 0 && k.karte.oben < karten[i - 1].karte.unten),
+        )
+        .map((k) => zeigen(k, k.karte)),
+      `cards not in one column across the list ${JSON.stringify(liste)} ${wann}`,
+    )
     .toEqual([]);
+  expect
+    .soft(
+      karten
+        .filter((k) =>
+          k.rahmen.some((r) => r.breite < 1 || r.art !== 'solid' || /^(?:transparent|rgba\(.*, 0\))$/.test(r.farbe)),
+        )
+        .map((k) => zeigen(k, k.rahmen)),
+      `cards without a frame on all four sides ${wann}`,
+    )
+    .toEqual([]);
+  // The order: by rank, equal ranks by name in the language of the page; the rank of every card out of all sets.
+  const plaetze = karten.map((k) => seite.platz.exec(k.reihen[0]?.wert ?? ''));
+  expect
+    .soft(plaetze.filter((p) => p === null || Number(p[2]) !== SETS).length, `ranks not "X of ${SETS}" ${wann}`)
+    .toBe(0);
+  const falsch = karten.flatMap((k, i) => {
+    if (i === 0 || !plaetze[i] || !plaetze[i - 1]) return [];
+    const [vorher, jetzt] = [Number(plaetze[i - 1]![1]), Number(plaetze[i]![1])];
+    const ok = vorher < jetzt || (vorher === jetzt && karten[i - 1].name.localeCompare(k.name, seite.ort) < 0);
+    return ok ? [] : [`${karten[i - 1].name} (${vorher}) before ${k.name} (${jetzt})`];
+  });
+  expect.soft(falsch, `cards not by rank, then by name ${wann}`).toEqual([]);
+  // The name is the largest text of the head.
+  expect
+    .soft(
+      karten
+        .filter((k) => [...k.schrift.labels, ...k.schrift.werte].some((s) => k.schrift.name < 1.15 * s))
+        .map((k) => zeigen(k, k.schrift)),
+      `names not larger than labels and values ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten
+        .filter(
+          (k) =>
+            k.reihen.length !== 3 ||
+            k.reihen.some((r) => !r.zeigt || !inKarte(r.dt, k) || r.dds.some((d) => !inKarte(d, k))) ||
+            !inKarte(k.nameKasten, k),
+        )
+        .map((k) => zeigen(k, k.reihen)),
+      `values not shown or not in their card ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten.map((k) => [k.id, k.reihen.map((r) => r.label)]),
+      `labels of the values ${wann}`,
+    )
+    .toEqual(karten.map((k) => [k.id, seite.werte]));
+
+  // The bars: one per card (for its rod).
+  const balken = karten.map((k) => ({ id: k.id, ...k.balken! })).filter((b) => b.klasse !== undefined);
+  expect.soft(balken.length, `bars ${wann}`).toBe(SETS);
+  expect
+    .soft(
+      balken.filter((b) => b.klasse !== 'balken' || !b.zeigt || !b.inWert || !b.linksBuendig),
+      `bars not shown, not in their value or not starting at its left ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      balken.filter((b) => b.nutzbar > b.gesamt + 0.5 || b.gesamt > b.breite + 0.5),
+      `usable part longer than the rod, or the rod longer than the bar ${wann}`,
+    )
+    .toEqual([]);
+  const laengster = balken.find((b) => b.id === LAENGSTER);
+  expect
+    .soft(laengster?.gesamt, `the longest rod across the whole bar ${wann}`)
+    .toBeCloseTo(laengster?.breite ?? -1, 0);
+  expect
+    .soft(
+      balken.filter(
+        (b) =>
+          b.fuellungen.length !== 2 ||
+          b.fuellungen[0] === b.fuellungen[1] ||
+          /none|rgba\(0, 0, 0, 0\)/.test(b.fuellungen[1]),
+      ),
+      `usable part without its own colour ${wann}`,
+    )
+    .toEqual([]);
+  // The share: on a line of its own under the number, the percent and its bar on that one line, the percent first
+  // (operator's decision 1 of 18 December 2026; only on a very narrow screen with large type may the bar move under the
+  // percent, tabellen-schriftgroesse.spec.ts).
+  expect
+    .soft(
+      karten
+        .filter(
+          (k) =>
+            !k.zahl ||
+            !k.prozent ||
+            !k.balken ||
+            k.prozent.oben < k.zahl.unten - 0.5 ||
+            !gleicheZeile(k.prozent, k.balken.kasten) ||
+            k.prozent.rechts > k.balken.kasten.links + 0.5,
+        )
+        .map((k) => zeigen(k, { zahl: k.zahl, prozent: k.prozent, balken: k.balken?.kasten })),
+      `usable length not the number, under it the share and its bar on one line ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten.filter((k) => k.reihen[1]?.werte.length !== 2).map((k) => zeigen(k, k.reihen[1]?.werte)),
+      `usable length without its share as a second definition ${wann}`,
+    )
+    .toEqual([]);
+  // The share shown as "58 % berechnet" and read as "58 % der Gesamtlänge, berechnet" (docs/spec-daten.md change 1.4):
+  // the words after the percentage are its only visually hidden part (a box of at most 1 px that clips them), and both
+  // say the same percentage. Its "berechnet" is as large as the percentage (the line is set small already), unlike the
+  // small "berechnet" of the rank.
+  expect
+    .soft(
+      karten
+        .filter(({ anteil }) => {
+          if (!anteil) return true;
+          const [g, l] = [seite.anteilGezeigt.exec(anteil.gezeigt), seite.anteil.exec(anteil.gelesen)];
+          return !g || !l || g[1] !== l[1] || anteil.versteckt.join('|') !== seite.anteilVersteckt;
+        })
+        .map((k) => zeigen(k, k.anteil)),
+      `share not shown as ${seite.anteilGezeigt} and read as ${seite.anteil}, its hidden words not "${seite.anteilVersteckt}" ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten
+        .filter(
+          ({ anteil }) => !anteil || !(anteil.schrift[0] > 0) || Math.abs(anteil.schrift[0] - anteil.schrift[1]) > 0.01,
+        )
+        .map((k) => zeigen(k, k.anteil?.schrift)),
+      `the mark of the share not as large as the percentage ${wann}`,
+    )
+    .toEqual([]);
+
+  // The rank: "X von 13," and the small, lighter "berechnet" (operator's decision 6 of 18 December 2026), the comma
+  // right after the number; on a small screen "berechnet" on a line of its own under the number, on a wide one after
+  // the comma on the same line.
+  expect
+    .soft(
+      karten
+        .filter(({ rang: { zahl, komma, berechnet, schrift } }) => {
+          if (!zahl || !komma || !berechnet || !schrift[0] || !schrift[1]) return true;
+          const kommaDanach = gleicheZeile(zahl, komma) && Math.abs(komma.links - zahl.rechts) <= 0.5;
+          const kleiner = schrift[1].groesse < schrift[0].groesse && schrift[1].gewicht < schrift[0].gewicht;
+          const ort = lage.schmal
+            ? berechnet.oben >= zahl.unten - 0.5
+            : gleicheZeile(zahl, berechnet) && berechnet.links >= komma.rechts;
+          return !kommaDanach || !kleiner || !ort;
+        })
+        .map((k) => zeigen(k, k.rang)),
+      lage.schmal
+        ? `rank not "X von 13," with the small "berechnet" under it ${wann}`
+        : `rank not "X von 13, berechnet" on one line, "berechnet" small ${wann}`,
+    )
+    .toEqual([]);
+
+  // The marks: only "ja", shown, in the card.
+  expect
+    .soft(
+      karten.map((k) => [k.id, k.marken.map((m) => m.text)]),
+      `marks for children and left-handers ${wann}`,
+    )
+    .toEqual(karten.map((k) => [k.id, markenSoll(k.id, seite)]));
+  expect
+    .soft(
+      karten.filter((k) => k.marken.some((m) => !m.zeigt || !inKarte(m.kasten, k))).map((k) => zeigen(k, k.marken)),
+      `marks not shown or not in their card ${wann}`,
+    )
+    .toEqual([]);
+
+  // The thumbnail.
+  expect
+    .soft(
+      karten.filter((k) => k.bild).map((k) => k.id),
+      `cards with a thumbnail ${wann}`,
+    )
+    .toEqual(karten.filter((k) => FOTO_IDS.includes(k.id)).map((k) => k.id));
+  expect
+    .soft(
+      karten
+        .filter(({ bild, nameKasten }) => {
+          if (!bild) return false;
+          const breite = bild.rechts - bild.links;
+          return (
+            !bild.zeigt ||
+            !bild.geladen ||
+            bild.alt.length < 10 ||
+            Math.abs(breite - 5 * lage.wurzel) > 0.5 ||
+            Math.abs(breite / (bild.unten - bild.oben) - bild.natuerlich) > 0.02 ||
+            !gleicheZeile(bild, nameKasten!) ||
+            bild.rechts > nameKasten!.links + 0.5
+          );
+        })
+        .map((k) => zeigen(k, { bild: k.bild, name: k.nameKasten, wurzel: lage.wurzel })),
+      `thumbnails not loaded, not 5 rem wide in proportion, without alt text or not left of the name ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten.filter((k) => k.bild && !inKarte(k.bild, k)).map((k) => zeigen(k, k.bild)),
+      `thumbnails not in their card ${wann}`,
+    )
+    .toEqual([]);
+  // The thumbnail is the grid item of its area: the <picture> (Foto.astro writes the <img> into it) on the four lines of
+  // the area "bild" of the head, at its top left, the image filling the picture. On a small screen the area is the row
+  // of the name (the values below it); on a wide one (from 48rem) it spans every row of the head, so the name and the
+  // marks stand beside it.
+  expect
+    .soft(
+      karten.filter((k) => FOTO_IDS.includes(k.id) && !k.bildFlaeche).map((k) => k.id),
+      `thumbnails without a <picture> as an item of the head ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten
+        .filter(({ bildFlaeche: f, nameKasten, werte, markenListe }) => {
+          if (!f) return false;
+          const reihen = f.ersteSpalte.flatMap((n, i) => (n === 'bild' ? [i] : []));
+          const oben = f.oben + f.zeilen.slice(0, reihen[0] ?? 0).reduce((a, h) => a + h + f.abstand, 0);
+          const unten = oben + reihen.reduce((a, i) => a + f.zeilen[i], 0) + f.abstand * Math.max(0, reihen.length - 1);
+          const p = f.kasten;
+          const imBereich =
+            f.linien.every((l) => l === 'bild') &&
+            f.zeilen.length === f.ersteSpalte.length &&
+            Math.abs(p.links - f.links) <= 0.5 &&
+            Math.abs(p.oben - oben) <= 0.5 &&
+            p.unten <= unten + 0.5 &&
+            !!f.img &&
+            (['links', 'rechts', 'oben', 'unten'] as const).every((s) => Math.abs(f.img![s] - p[s]) <= 0.5);
+          const ueberZeilen = lage.breitKopf
+            ? reihen.length >= 2 &&
+              reihen.length === f.ersteSpalte.length &&
+              nameKasten!.oben >= oben - 0.5 &&
+              markenListe !== null &&
+              markenListe.unten <= unten + 0.5
+            : reihen.length === 1 && reihen[0] === 0 && werte!.oben >= unten - 0.5;
+          return !imBereich || !ueberZeilen;
+        })
+        .map((k) => zeigen(k, { flaeche: k.bildFlaeche, name: k.nameKasten, werte: k.werte, marken: k.markenListe })),
+      lage.breitKopf
+        ? `thumbnail not the item of its area at the top left of the head, spanning its rows beside name and marks ${wann}`
+        : `thumbnail not the item of its area at the top left of the head, in the row of the name ${wann}`,
+    )
+    .toEqual([]);
+
+  // "Alle Maße" below the head, across the whole content of the card.
+  expect
+    .soft(
+      karten
+        .filter(
+          ({ details, kopf, inhalt }) =>
+            !details ||
+            !kopf ||
+            details.oben < kopf.unten - 0.5 ||
+            Math.abs(details.links - inhalt.links) > 1 ||
+            Math.abs(details.rechts - inhalt.rechts) > 1,
+        )
+        .map((k) => zeigen(k, { details: k.details, kopf: k.kopf, inhalt: k.inhalt })),
+      `"Alle Maße" not below the head across the card ${wann}`,
+    )
+    .toEqual([]);
+}
+
+/**
+ * The marks "Annahme" in the cards as laid out: card and block, text, display, whether shown, on how many lines its
+ * text lies, the boxes of the value before it (its text without the space after it), of the mark (its text) and of its
+ * value cell (dd). Runs in the page.
+ */
+function annahmeLage() {
+  const kasten = (r: DOMRect) => ({ links: r.left, rechts: r.right, oben: r.top, unten: r.bottom });
+  const textBereich = (el: Element) => {
+    const bereich = document.createRange();
+    bereich.selectNodeContents(el);
+    return bereich;
+  };
+  // The lines the text of an element lies on: its text boxes, a box joining the line of an earlier one whose height
+  // holds its vertical centre. A text broken across two lines has two.
+  const zeilen = (el: Element) => {
+    const liste: { oben: number; unten: number }[] = [];
+    for (const r of textBereich(el).getClientRects()) {
+      const mitte = (r.top + r.bottom) / 2;
+      if (!liste.some((z) => mitte >= z.oben && mitte <= z.unten)) liste.push({ oben: r.top, unten: r.bottom });
+    }
+    return liste.length;
+  };
+  return [...document.querySelectorAll<HTMLElement>('ul.set-karten .mess-marke')].map((marke) => {
+    const dd = marke.closest('dd')!;
+    // The value: the text of the cell before the mark, up to its last character that is not a space.
+    const texte: Text[] = [];
+    const gang = document.createTreeWalker(dd, NodeFilter.SHOW_TEXT);
+    for (let t = gang.nextNode() as Text | null; t; t = gang.nextNode() as Text | null)
+      if (!marke.contains(t) && t.data.trim()) texte.push(t);
+    const letzter = texte.at(-1);
+    const wert = document.createRange();
+    if (texte.length > 0) {
+      wert.setStart(texte[0], texte[0].data.length - texte[0].data.trimStart().length);
+      wert.setEnd(letzter!, letzter!.data.trimEnd().length);
+    }
+    return {
+      karte: marke.closest('li.set-karte')?.id ?? null,
+      block: marke.closest('.mess-block')?.classList.contains('mess-block-schnur') ? 'schnur' : 'anderer',
+      text: (marke.textContent ?? '').trim(),
+      anzeige: getComputedStyle(marke).display,
+      zeigt: marke.checkVisibility({ visibilityProperty: true }),
+      zeilen: zeilen(marke),
+      wert: texte.length > 0 ? kasten(wert.getBoundingClientRect()) : null,
+      marke: kasten(textBereich(marke).getBoundingClientRect()),
+      zelle: kasten(dd.getBoundingClientRect()),
+    };
+  });
+}
+type Annahmen = ReturnType<typeof annahmeLage>;
+
+/**
+ * The marks "Annahme" (wann names width and font in messages): exactly in the block "Schnur" of the cards of
+ * ANNAHME_IDS, with their word; shown, each its text on exactly one line, inside its value cell; on a small screen after
+ * the value with a gap on the same line or as a whole below it; on a wide screen on a line of its own under the number,
+ * right-aligned with it. Soft checks, so that a failure shows every width and font.
+ */
+function pruefeAnnahmen(marken: Annahmen, seite: Seite, breit: boolean, wann: string) {
+  const zeigen = (x: Annahmen[number]) =>
+    `${x.karte}: ${x.zeilen} line(s), ${x.anzeige} ${JSON.stringify([x.wert, x.marke, x.zelle])}`;
+  expect
+    .soft(
+      marken.map((x) => [x.karte, x.block, x.text]),
+      `marks "${seite.annahme}" ${wann}`,
+    )
+    .toEqual(ANNAHME_IDS.map((id) => [id, 'schnur', seite.annahme]));
   expect
     .soft(
       marken
-        .filter(({ markeSichtbar, kaesten: { wert, marke, zelle } }) => {
-          const [w, m, c] = [wert!, marke!, zelle!];
-          const luecke = gleicheZeile(w, m) ? m.links - w.rechts >= 2 : m.oben >= w.unten - 0.5;
-          return !markeSichtbar || !luecke || m.links < c.links - 0.5 || m.rechts > c.rechts + 0.5;
+        .filter(({ zeigt, zeilen, wert, marke: m, zelle: c }) => {
+          if (!zeigt || zeilen !== 1 || !wert) return true;
+          const inZelle =
+            m.links >= c.links - 0.5 &&
+            m.rechts <= c.rechts + 0.5 &&
+            m.oben >= c.oben - 0.5 &&
+            m.unten <= c.unten + 0.5;
+          const lage = breit
+            ? m.oben >= wert.unten - 0.5 && Math.abs(m.rechts - wert.rechts) <= 1
+            : gleicheZeile(wert, m)
+              ? m.links - wert.rechts >= 2
+              : m.oben >= wert.unten - 0.5;
+          return !inZelle || !lage;
         })
         .map(zeigen),
-      `marks not shown after value and unit, with a gap, in their cell ${wann}`,
+      breit
+        ? `marks not shown under the number, right-aligned, on one line, in their cell ${wann}`
+        : `marks not shown after the value with a gap (or below it), on one line, in their cell ${wann}`,
     )
     .toEqual([]);
-  const darunter = marken.filter(({ kaesten: { wert, marke } }) => !gleicheZeile(wert!, marke!));
-  expect
-    .soft(
-      darunter.filter((x) => Math.abs(x.kaesten.marke!.links - x.inhaltLinks) > 0.5).map(zeigen),
-      `marks below their value not starting at the left edge of the content of the cell ${wann}`,
-    )
-    .toEqual([]);
-  return darunter.length;
 }
 
-/**
- * The accessible names of the value cells of every set row, as a screen reader gets them (the generated content of
- * ::before and ::after included), from the accessibility tree; the details rows have no named cell.
- */
-async function zellenNamen(page: Page): Promise<string[][]> {
-  const baum = await page.locator('table.tabelle-mess tbody').ariaSnapshot();
-  const zeilen: string[][] = [];
-  for (const z of baum.split('\n')) {
-    const m = /^\s*- '?(rowheader|cell) "(.*)"'?:?$/.exec(z);
-    if (!m) continue;
-    if (m[1] === 'rowheader') zeilen.push([]);
-    // White space as one space: the name of "60 %" has a space where the text has a no-break space.
-    else zeilen.at(-1)!.push(m[2].replace(/''/g, "'").replace(/\s+/g, ' '));
+/** A card in the accessibility tree: its images, headings with level, links, terms, definitions, marks, groups, and anything else. */
+type Baumkarte = {
+  bilder: string[];
+  ueberschriften: string[];
+  links: string[];
+  begriffe: string[];
+  definitionen: string[];
+  marken: string[];
+  gruppen: string[];
+  sonst: string[];
+};
+/** A text of the accessibility tree (ariaSnapshot) without its quotes, white space as one space. */
+const ausBaum = (s: string) =>
+  s
+    .replace(/^"(.*)"$/, '$1')
+    .replace(/^'(.*)'$/, (_, x: string) => x.replace(/''/g, "'"))
+    .replace(/\s+/g, ' ')
+    .trim();
+/** The definitions of a part of the accessibility tree (ariaSnapshot), as read. */
+const definitionen = (baum: string) =>
+  baum
+    .split('\n')
+    .flatMap((z) => /^\s*- definition: (.*)$/.exec(z)?.[1] ?? [])
+    .map(ausBaum);
+/** The cards of the list in the accessibility tree (ariaSnapshot of ul.set-karten). */
+function kartenBaum(baum: string): Baumkarte[] {
+  const karten: Baumkarte[] = [];
+  const muster: [RegExp, keyof Baumkarte][] = [
+    [/^ {4}- img "(.*)"$/, 'bilder'],
+    [/^ {4}- (heading "(?:.*)" \[level=\d\]):?$/, 'ueberschriften'],
+    [/^ {6}- link "(.*)":?$/, 'links'],
+    [/^ {4}- term: (.*)$/, 'begriffe'],
+    [/^ {4}- definition: (.*)$/, 'definitionen'],
+    [/^ {6}- listitem: (.*)$/, 'marken'],
+    [/^ {4}- group: (.*)$/, 'gruppen'],
+  ];
+  for (const zeile of baum.split('\n')) {
+    if (/^- list:?$/.test(zeile)) continue;
+    if (/^ {2}- listitem:$/.test(zeile)) {
+      karten.push({
+        bilder: [],
+        ueberschriften: [],
+        links: [],
+        begriffe: [],
+        definitionen: [],
+        marken: [],
+        gruppen: [],
+        sonst: [],
+      });
+      continue;
+    }
+    const karte = karten.at(-1);
+    if (!karte) continue;
+    if (/^ {4}- list:$/.test(zeile) || /^ {8}- \/url: /.test(zeile)) continue;
+    const treffer = muster.find(([m]) => m.test(zeile));
+    if (treffer) karte[treffer[1]].push(ausBaum(treffer[0].exec(zeile)![1]));
+    else karte.sonst.push(zeile);
   }
-  return zeilen;
+  return karten;
 }
 
-test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HELL }, () => {
+test.describe('Cards of the measured sets on a small screen and a wide one', { tag: NUR_MOBIL_HELL }, () => {
   for (const seite of SEITEN) {
-    test(`/${seite.pfad}: the jump link to the sets in the first screen of a phone; stacked, every cell with its column name, the calculated ones marked, none scrolling sideways, the bars drawn; units only there, the share before its bar, every block closed until opened`, async ({
+    test(`/${seite.pfad}: the jump link to the sets in the first screen of a phone; one framed card per set in one column, by rank, nothing past its edge at 390 px; name, three values, bar and marks shown and read; every "Alle Maße" closed until opened; the wide layout at 1280 px`, async ({
       page,
     }) => {
-      // Loaded in the first screen of a phone, measured as loaded (fonts in place), then the viewport of the project.
-      const projekt = page.viewportSize()!;
+      // Loaded in the first screen of a phone, measured as loaded (fonts in place); the cards at the same width.
       await page.setViewportSize(HANDY);
       const antwort = await page.goto(seite.pfad);
       expect(antwort?.status()).toBe(200);
       const sprungLink = page.locator('.seiten-kopf-bild').getByRole('link', { name: seite.sprung, exact: true });
       await expect(sprungLink, 'the jump link by its name').toHaveCount(1);
+      // The status box by its name, in the head (a complementary landmark).
+      const kastenName = page
+        .locator('.seiten-kopf-bild')
+        .getByRole('complementary', { name: seite.status, exact: true });
+      await expect(kastenName, 'the status box by its name, in the head').toHaveCount(1);
       const sprung = await sprungLink.evaluate(async (a: HTMLAnchorElement) => {
         await document.fonts.ready;
         const kante = (r: DOMRect) => ({ links: r.left, rechts: r.right, oben: r.top, unten: r.bottom });
         const r = a.getBoundingClientRect();
         const foto = a.closest('.seiten-kopf-bild')!.querySelector('picture img')!;
+        const statusKasten = a.closest('.seiten-kopf-bild')!.querySelector('aside')!;
         const ziele = [...document.querySelectorAll<HTMLElement>('[id="sets"]')];
         // The points a tap or a look would hit: the centre and, 2 px inside, the middle of each edge (not the corners:
         // they are rounded, and a point in a rounded corner hits what lies behind the button).
@@ -378,6 +964,12 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
           }),
           vorFoto: Boolean(a.compareDocumentPosition(foto) & Node.DOCUMENT_POSITION_FOLLOWING),
           foto: kante(foto.getBoundingClientRect()),
+          status: {
+            nachLink: Boolean(a.compareDocumentPosition(statusKasten) & Node.DOCUMENT_POSITION_FOLLOWING),
+            vorFoto: Boolean(statusKasten.compareDocumentPosition(foto) & Node.DOCUMENT_POSITION_FOLLOWING),
+            sichtbar: statusKasten.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+            ...kante(statusKasten.getBoundingClientRect()),
+          },
           links: document.querySelectorAll('a[href="#sets"]').length,
           ziele: ziele.map((z) => ({
             tag: z.tagName,
@@ -406,195 +998,180 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
       expect(sprung.vorFoto, 'the link before the photo in the document').toBe(true);
       expect(k.unten, 'the link above the photo on the screen').toBeLessThanOrEqual(sprung.foto.oben + 0.5);
       expect(sprung.links, 'links to #sets on the page').toBe(1);
-      expect(sprung.ziele, 'the target #sets: once, the heading of the table, shown').toEqual([
+      const st = sprung.status;
+      expect(
+        [st.nachLink, st.vorFoto, st.sichtbar],
+        'the status box: after the link, before the photo in the document, shown',
+      ).toEqual([true, true, true]);
+      expect(st.oben, 'the status box below the link on the screen').toBeGreaterThanOrEqual(k.unten - 0.5);
+      expect(st.unten, 'the status box above the photo on the screen').toBeLessThanOrEqual(sprung.foto.oben + 0.5);
+      test.info().annotations.push({
+        type: 'status box on a phone (390 × 844)',
+        description: `/${seite.pfad}: top ${Math.round(st.oben)} px, bottom ${Math.round(st.unten)} px (first screen ends at ${HANDY.height} px)`,
+      });
+      expect(sprung.ziele, 'the target #sets: once, the heading of the sets, shown').toEqual([
         { tag: 'H3', text: `Sets (${SETS})`, sichtbar: true },
       ]);
-      await page.setViewportSize(projekt);
 
-      const t = await page.evaluate((ids) => {
-        return {
-          schmal: matchMedia('(max-width: 40rem)').matches,
-          tabellen: ids.map((id) => {
-            const bereich = document.querySelector<HTMLElement>(`[aria-labelledby="${id}-caption"]`);
-            if (!bereich) return { id, gefunden: false };
-            const kopf = bereich.querySelector('thead')!.getBoundingClientRect();
-            const zellen = [...bereich.querySelectorAll<HTMLElement>('tbody th, tbody td')];
-            // The cells of the set rows (rows with an id); the details rows have one cell without a column name.
-            const tds = [...bereich.querySelectorAll<HTMLElement>('tbody tr[id] td')];
-            // The bars of the usable share: box of the svg, of its two rects and of its cell; the fills.
-            const balken = [...bereich.querySelectorAll<SVGSVGElement>('tbody svg')].map((svg) => {
-              const b = svg.getBoundingClientRect();
-              const rects = [...svg.querySelectorAll('rect')];
-              const [g, n] = rects.map((x) => x.getBoundingClientRect());
-              const zelle = svg.closest('td')!.getBoundingClientRect();
-              return {
-                zeile: svg.closest('tr')!.id,
-                klasse: svg.getAttribute('class'),
-                sichtbar: getComputedStyle(svg).visibility === 'visible' && b.width > 0 && b.height > 0,
-                breite: b.width,
-                gesamt: g ? g.width : -1,
-                nutzbar: n ? n.width : -1,
-                linksBuendig: !!g && !!n && Math.abs(g.left - b.left) <= 0.5 && Math.abs(n.left - b.left) <= 0.5,
-                inZelle: b.left >= zelle.left - 0.5 && b.right <= zelle.right + 0.5,
-                fuellungen: rects.map((x) => getComputedStyle(x).fill),
-              };
-            });
-            return {
-              balken,
-              id,
-              gefunden: true,
-              zeilen: bereich.querySelectorAll('tbody tr[id]').length,
-              kopfVersteckt: kopf.width <= 1 && kopf.height <= 1,
-              nichtGestapelt: zellen.filter((z) => getComputedStyle(z).display !== 'block').length,
-              // The label shown in front of the value: the content of ::before, with the data-label it should show.
-              vorsaetze: tds.map((td) => ({
-                label: td.dataset.label ?? '',
-                vorsatz: getComputedStyle(td, '::before').content,
-              })),
-              ueberstand: bereich.scrollWidth - bereich.clientWidth,
-            };
-          }),
-        };
-      }, seite.tabellen);
-
-      expect(t.schmal, 'media query of the small screens (control)').toBe(true);
-      expect(t.tabellen.map((x) => [x.id, x.gefunden, 'zeilen' in x ? x.zeilen : 0])).toEqual(
-        seite.tabellen.map((id) => [id, true, 13]),
-      );
-      for (const x of t.tabellen) {
-        if (!('vorsaetze' in x) || !x.vorsaetze) continue;
-        expect(x.kopfVersteckt, `${x.id}: header row hidden`).toBe(true);
-        expect(x.nichtGestapelt, `${x.id}: cells not stacked`).toBe(0);
-        expect(x.ueberstand, `${x.id}: scrolls sideways by px`).toBeLessThanOrEqual(0);
-        expect(
-          x.vorsaetze.filter((v) => v.label === '' || v.vorsatz !== JSON.stringify(`${v.label}: `)),
-          `${x.id}: cells without their column name in front`,
-        ).toEqual([]);
-        const berechnet = x.vorsaetze.filter((v) => v.label.includes(seite.berechnet));
-        expect(berechnet.length, `${x.id}: cells marked ${seite.berechnet}`).toBeGreaterThan(0);
-      }
-
-      // The bars: one per set (for its rod); the two Bushmen sets share a rod.
-      const [saetze] = t.tabellen;
-      const balken = 'balken' in saetze ? saetze.balken! : [];
-      expect(balken.length, 'bars in the table of sets').toBe(13);
-      expect(
-        balken.filter((b) => b.klasse !== 'balken' || !b.sichtbar || !b.inZelle || !b.linksBuendig),
-        'bars not shown, not in their cell or not starting at its left',
-      ).toEqual([]);
-      expect(
-        balken.filter((b) => b.nutzbar > b.gesamt + 0.5 || b.gesamt > b.breite + 0.5),
-        'usable part longer than the rod, or the rod longer than the bar',
-      ).toEqual([]);
-      const laengster = balken.find((b) => b.zeile === 'set-silent-bushcraft-xxxl-sharpal-129n')!;
-      expect(laengster.gesamt, 'the longest rod across the whole bar').toBeCloseTo(laengster.breite, 0);
-      expect(
-        balken.filter(
-          (b) =>
-            b.fuellungen.length !== 2 ||
-            b.fuellungen[0] === b.fuellungen[1] ||
-            /none|rgba\(0, 0, 0, 0\)/.test(b.fuellungen[1]),
-        ),
-        'usable part without its own colour',
-      ).toEqual([]);
-
-      // The unit of the stacked view: after every value that is a number, once, from the stylesheet (data-einheit);
-      // not after an empty value or "keine Schnur", not after the share, never in the text of a cell. What a screen
-      // reader gets for a cell: short name, value, unit, then the share.
-      const schmal = await page.evaluate(zellenLage);
-      const schmalNamen = await zellenNamen(page);
-      expect(
-        schmalNamen.map((n) => n.length),
-        'named value cells per set row',
-      ).toEqual(schmal.map(() => 5));
-      expect(
-        schmal.flatMap((z) => z.zellen.filter((x) => !ZAHL.test(x.wert))).length,
-        'values that are no number (control: "keine Schnur")',
-      ).toBeGreaterThan(0);
-      const einheit = (wert: string, j: number) => (ZAHL.test(wert) ? EINHEITEN[j] : null);
-      const nachher = (e: string | null) => (e ? JSON.stringify(` ${e}`) : 'none');
-      expect(
-        schmal.flatMap((z, i) =>
-          z.zellen.map((x, j) => ({
-            zelle: `${z.id} ${j + 1}`,
-            einheit: x.einheit,
-            nachWert: x.nachWert,
-            nachZelle: x.nachZelle,
-            nachProzent: x.nachProzent,
-            imText: /\b(?:cm|mm)\b/.test(x.text),
-            name: schmalNamen[i][j],
-          })),
-        ),
-        'units in the stacked view',
-      ).toEqual(
-        schmal.flatMap((z) =>
-          z.zellen.map((x, j) => ({
-            zelle: `${z.id} ${j + 1}`,
-            einheit: einheit(x.wert, j),
-            nachWert: nachher(einheit(x.wert, j)),
-            nachZelle: x.mitWert ? 'none' : nachher(einheit(x.wert, j)),
-            nachProzent: x.prozent === null ? null : 'none',
-            imText: false,
-            name: [`${x.label}:`, x.wert, einheit(x.wert, j), x.marke, x.prozent]
-              .filter(Boolean)
-              .join(' ')
-              .replace(/\s+/g, ' '),
-          })),
+      // The cards at 390 px as delivered. The thumbnails load lazily: brought near the viewport, then waited for.
+      expect(FOTO_IDS.length, 'sets with a photo in src/lib/set-fotos.ts (control)').toBeGreaterThan(0);
+      const bilder = page.locator('ul.set-karten img.set-karte-bild');
+      for (let i = 0; i < (await bilder.count()); i++) await bilder.nth(i).scrollIntoViewIfNeeded();
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll<HTMLImageElement>('ul.set-karten img.set-karte-bild')].every(
+          (i) => i.complete && i.naturalWidth > 0,
         ),
       );
-      // The share: its figure, then the bar, on one line in one inline-flex box, behind the value or below it.
-      const anteile = schmal.flatMap((z) =>
-        z.zellen.filter((x) => x.prozent !== null).map((x) => ({ id: z.id, ...x })),
-      );
-      expect(anteile.length, 'cells with a share').toBe(13);
+      const schmal = await page.evaluate(kartenLage);
+      expect([schmal.fenster, schmal.schmal], 'width and media query of the small screens (control)').toEqual([
+        HANDY.width,
+        true,
+      ]);
+      expect(schmal.karten.length, 'cards').toBe(SETS);
+      expect(schmal.karten[0]?.id, 'the first card (control of the set of the open "Alle Maße")').toBe(ERSTE_KARTE);
       expect(
-        anteile
-          .filter(({ anzeige, kaesten: { wert, prozent, balken } }) => {
-            const [w, p, b] = [wert!, prozent!, balken!];
-            return anzeige !== 'inline-flex' || !gleicheZeile(p, b) || p.rechts > b.links + 0.5 || !davor(w, p);
+        schmal.karten.map((x) => x.name),
+        'names of the sets',
+      ).toEqual(schmal.karten.map((x) => nameIn(x.id, seite.sprache)));
+      pruefeKarten(schmal, seite, `at ${HANDY.width} px`);
+      // The marks side by side where they fit, one under the other only where they do not, each a ribbon with its star
+      // and words inside it (set-marken.ts); whether they stand side by side in the font of this run goes into the
+      // annotations. The words against the ribbon in the light scheme (the dark one at 1280 px below).
+      const markenSchmalLage = await page.evaluate(markenLage);
+      const markenSchmal = pruefeMarken(markenSchmalLage, `at ${HANDY.width} px in the page font`);
+      test.info().annotations.push({
+        type: `marks side by side at ${HANDY.width} px in the page font`,
+        description: `/${seite.pfad}: ${markenSchmal
+          .filter((m) => markenSoll(m.id, seite).length > 1)
+          .map((m) => `${m.id} ${m.nebeneinander ? 'yes' : 'no'}`)
+          .join(', ')}`,
+      });
+      test.info().annotations.push({
+        type: 'contrast of the marks, light scheme',
+        description: `/${seite.pfad}: ${pruefeMarkenKontrast(markenSchmalLage, 'in the light scheme').join('; ')}`,
+      });
+      // The narrow head: the thumbnail and the name side by side, the values below them, the marks below the values.
+      expect(
+        schmal.karten
+          .filter(({ nameKasten, bild, werte, markenListe }) => {
+            const oben = Math.max(nameKasten!.unten, bild?.unten ?? -Infinity);
+            return werte!.oben < oben - 0.5 || (markenListe !== null && markenListe.oben < werte!.unten - 0.5);
           })
-          .map((x) => `${x.id}: ${JSON.stringify(x.kaesten)} ${x.anzeige}`),
-        'share not "value, figure, bar" in the stacked view',
+          .map((x) => `${x.id}: ${JSON.stringify([x.bild, x.nameKasten, x.werte, x.markenListe])}`),
+        'narrow head not "name (thumbnail left of it), values, marks" from top to bottom',
       ).toEqual([]);
-      // The marks: exactly where the product files say; each on one line, shown, after the value and its unit with a
-      // gap, or as a whole on the next line from the left edge of the content of the cell, inside the cell; the
-      // accessible name value, unit, mark. Again in DejaVu Sans at the end of the test.
-      const soll = markenSoll(seite.marken);
-      expect(Object.values(soll).flat().filter(Boolean).length, 'marks in the product files (control)').toBe(5);
+      // Nothing of a card past its inner edge, past the viewport or cut off (seitenlage in ueberlauf.ts).
+      const lageZu = await page.evaluate(seitenlage, { rahmen: 'ul.set-karten > li.set-karte' });
+      expect(lageZu.rahmen.length, 'cards measured').toBe(SETS);
       expect(
-        schmal.map((z) => [z.id, z.zellen.map((x) => x.marke)]),
-        'marks in the stacked view',
-      ).toEqual(schmal.map((z) => [z.id, soll[z.id]]));
-      pruefeMarkenGestapelt(schmal, `at ${projekt.width} px in the page font`);
-      expect(markenNamen(schmal, schmalNamen), 'accessible names of marked cells').toEqual(seite.markenNamen.schmal);
+        lageZu.rahmen.flatMap((r) =>
+          [
+            ...r.ueberRand,
+            ...r.ausserhalb,
+            ...r.abgeschnitten,
+            ...r.scrollbereiche.map((b) => `scroll area ${b.name}`),
+          ].map((x) => `${r.name}: ${x}`),
+        ),
+        `cards past their edge or cut off at ${HANDY.width} px, closed`,
+      ).toEqual([]);
+
+      // A screen reader gets per card: the thumbnail by its alt text (no bar), the name as a heading of level 4 (a
+      // link where there is a product page), the three values as term and definition, read as shown (the share with
+      // its mark), the marks as a list, "Alle Maße" as a group named with the set.
+      const baum = kartenBaum(await page.locator('ul.set-karten').ariaSnapshot());
+      expect(baum.length, 'cards in the accessibility tree').toBe(SETS);
+      expect(
+        baum.map((b, i) => {
+          const x = schmal.karten[i];
+          return {
+            id: x.id,
+            bilder: b.bilder,
+            ueberschriften: b.ueberschriften,
+            links: b.links.filter((l) => l !== x.name),
+            begriffe: b.begriffe,
+            definitionen: b.definitionen,
+            marken: b.marken,
+            gruppen: b.gruppen,
+            sonst: b.sonst,
+          };
+        }),
+        'the cards in the accessibility tree',
+      ).toEqual(
+        schmal.karten.map((x) => ({
+          id: x.id,
+          bilder: x.bild ? [x.bild.alt] : [],
+          ueberschriften: [`heading "${x.name}" [level=4]`],
+          links: [],
+          begriffe: seite.werte,
+          definitionen: x.reihen.flatMap((r) => r.werte),
+          marken: markenSoll(x.id, seite),
+          gruppen: [`${seite.alleMasse} ${x.name}`],
+          sonst: [],
+        })),
+      );
+      expect(
+        baum
+          .flatMap((b) => [
+            seite.platz.test(b.definitionen[0] ?? '') ? [] : [`rank: ${b.definitionen[0]}`],
+            seite.nutzbar.test(b.definitionen[1] ?? '') ? [] : [`usable: ${b.definitionen[1]}`],
+            seite.anteil.test(b.definitionen[2] ?? '') ? [] : [`share: ${b.definitionen[2]}`],
+            b.definitionen.length === 4 ? [] : [`definitions: ${b.definitionen.join(' | ')}`],
+          ])
+          .flat(),
+        'rank with its mark, usable length, its share with its mark and the sharp edges, as read',
+      ).toEqual([]);
 
       // "Alle Maße": closed as delivered, nothing of the blocks shown. Enter on the first summary opens it (keyboard):
-      // its four blocks, named by their titles, with their values; the other sets stay closed.
-      const aufklapp = page.locator('table.tabelle-mess details.mess-aufklapp');
-      await expect(aufklapp).toHaveCount(13);
+      // its four blocks, named by their titles (headings of level 5), with their values; the other sets stay closed.
+      const aufklapp = page.locator('ul.set-karten details.set-details');
+      await expect(aufklapp).toHaveCount(SETS);
       const offen = () => aufklapp.evaluateAll((alle) => alle.map((d) => (d as HTMLDetailsElement).open));
-      expect(await offen(), 'open as delivered').toEqual(Array(13).fill(false));
+      expect(await offen(), 'open as delivered').toEqual(Array(SETS).fill(false));
       expect(
-        await page.locator('.mess-bloecke').evaluateAll((alle) => alle.filter((b) => b.checkVisibility()).length),
+        await page.locator('.set-bloecke').evaluateAll((alle) => alle.filter((b) => b.checkVisibility()).length),
         'blocks shown while closed',
       ).toBe(0);
       const erstes = aufklapp.first();
-      await expect(erstes.locator('summary')).toHaveAccessibleName(seite.alleMasse);
+      await expect(erstes.locator('summary')).toHaveAccessibleName(
+        `${seite.alleMasse} ${nameIn(ERSTE_KARTE, seite.sprache)}`,
+      );
       await erstes.locator('summary').focus();
       await page.keyboard.press('Enter');
       await expect(erstes).toHaveJSProperty('open', true);
-      const gruppen = erstes.locator('.mess-bloecke').getByRole('group');
+      const gruppen = erstes.locator('.set-bloecke').getByRole('group');
       await expect(gruppen).toHaveCount(seite.bloecke.length);
       for (const [i, name] of seite.bloecke.entries()) {
         await expect(gruppen.nth(i)).toHaveAccessibleName(name);
         await expect(gruppen.nth(i).locator('dd').first()).toBeVisible();
       }
-      expect(await offen(), 'open after Enter on the first summary').toEqual([true, ...Array(12).fill(false)]);
-      // The block titles are headings of level 4, reachable by heading navigation once open.
+      expect(await offen(), 'open after Enter on the first summary').toEqual([true, ...Array(SETS - 1).fill(false)]);
       expect(
-        await erstes.getByRole('heading', { level: 4 }).allInnerTexts(),
-        'headings of level 4 in the open block',
+        await erstes.getByRole('heading', { level: 5 }).allInnerTexts(),
+        'headings of level 5 in the open block',
       ).toEqual(seite.bloecke);
+
+      // The mark "Annahme": open the cards that have one (keyboard), then where and how it is shown, and read as
+      // "value mark".
+      expect(
+        ANNAHME_IDS.length,
+        'sets with an assumed striker extension in the product files (control)',
+      ).toBeGreaterThan(0);
+      for (const id of ANNAHME_IDS) {
+        const details = page.locator(`li.set-karte[id="${id}"] details.set-details`);
+        await details.locator('summary').focus();
+        await page.keyboard.press('Enter');
+        await expect(details).toHaveJSProperty('open', true);
+      }
+      pruefeAnnahmen(await page.evaluate(annahmeLage), seite, false, `at ${HANDY.width} px in the page font`);
+      for (const id of ANNAHME_IDS) {
+        const schnur = definitionen(await page.locator(`li.set-karte[id="${id}"] .mess-block-schnur`).ariaSnapshot());
+        const frei = (DATEN[id].messungen as Record<string, number>).freie_laenge_cm;
+        expect(
+          schnur.filter((d) => d.endsWith(` ${seite.annahme}`)),
+          `${id}: the free cord length with its mark, as read`,
+        ).toEqual([`${zahlIn(frei, seite.sprache)} ${seite.annahme}`]);
+      }
+
       // "Begriffe erklärt": closed as delivered; the space key on its summary shows every term (no click: the page
       // scrolls smoothly to a target, and the click would wait for that).
       const begriffe = page.locator('details.mess-begriffe');
@@ -612,102 +1189,105 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
         'terms shown',
       ).toBe(BEGRIFFE);
 
-      // The table of wide screens, the same page with the viewport widened: no unit after a value (the column heads
-      // carry it, once each), the share still figure then bar, behind or below the value.
-      await page.setViewportSize({ width: 1280, height: 900 });
-      expect(await page.evaluate(() => matchMedia('(max-width: 40rem)').matches), 'media query (control)').toBe(false);
-      // The block "Eignung" of the open "Alle Maße" (the last one) takes a row of its own below the three blocks of
-      // values and the whole width of their grid.
+      // Every "Alle Maße" open: still nothing of a card past its inner edge, past the viewport or cut off at 390 px.
+      await allesAufklappen(page);
+      const lageAuf = await page.evaluate(seitenlage, { rahmen: 'ul.set-karten > li.set-karte' });
       expect(
-        await erstes.locator('.mess-bloecke').evaluate((raster) => {
+        [lageAuf.rahmen.length, lageAuf.scrollWidth - lageAuf.viewport],
+        'cards measured, page wider than the viewport',
+      ).toEqual([SETS, 0]);
+      expect(
+        lageAuf.rahmen.flatMap((r) =>
+          [
+            ...r.ueberRand,
+            ...r.ausserhalb,
+            ...r.abgeschnitten,
+            ...r.scrollbereiche.map((b) => `scroll area ${b.name}`),
+          ].map((x) => `${r.name}: ${x}`),
+        ),
+        `cards past their edge or cut off at ${HANDY.width} px, every "Alle Maße" open`,
+      ).toEqual([]);
+
+      // The cards of wide screens, the same page with the viewport widened (every "Alle Maße" open).
+      await page.setViewportSize(BREIT);
+      const breit = await page.evaluate(kartenLage);
+      expect([breit.fenster, breit.schmal], 'width and media query (control)').toEqual([BREIT.width, false]);
+      pruefeKarten(breit, seite, `at ${BREIT.width} px`);
+      pruefeMarken(await page.evaluate(markenLage), `at ${BREIT.width} px`);
+      // The wide head: the values right of the name, the marks under the name, the thumbnail left of both.
+      expect(
+        breit.karten
+          .filter(({ nameKasten, bild, werte, markenListe }) => {
+            const [n, w] = [nameKasten!, werte!];
+            return (
+              !gleicheZeile(n, w) ||
+              w.links < n.rechts - 0.5 ||
+              (markenListe !== null && (markenListe.oben < n.unten - 0.5 || markenListe.rechts > w.links + 0.5)) ||
+              (bild !== null && markenListe !== null && bild.rechts > markenListe.links + 0.5)
+            );
+          })
+          .map((x) => `${x.id}: ${JSON.stringify([x.bild, x.nameKasten, x.werte, x.markenListe])}`),
+        'wide head not "thumbnail, name over the marks, values"',
+      ).toEqual([]);
+      // The block "Eignung" of the first card (the last one) takes a row of its own below the three blocks of values
+      // and the whole width of their grid.
+      expect(
+        await erstes.locator('.set-bloecke').evaluate((raster) => {
           const bloecke = [...raster.querySelectorAll(':scope > [role="group"]')].map((b) => b.getBoundingClientRect());
           const r = raster.getBoundingClientRect();
           const stil = getComputedStyle(raster);
           const eignung = bloecke.at(-1)!;
           return {
             bloecke: bloecke.length,
+            nebeneinander: bloecke[1].top < bloecke[0].bottom,
             darunter: eignung.top >= Math.max(...bloecke.slice(0, -1).map((b) => b.bottom)),
             links: Math.abs(eignung.left - (r.left + parseFloat(stil.paddingLeft))) < 1,
             rechts: Math.abs(eignung.right - (r.right - parseFloat(stil.paddingRight))) < 1,
           };
         }),
-        'block "Eignung" in the table of wide screens',
-      ).toEqual({ bloecke: seite.bloecke.length, darunter: true, links: true, rechts: true });
-      const breit = await page.evaluate(zellenLage);
-      const breitNamen = await zellenNamen(page);
-      expect(
-        breit.flatMap((z, i) =>
-          z.zellen.map((x, j) => ({
-            zelle: `${z.id} ${j + 1}`,
-            nach: [x.nachWert, x.nachZelle, x.nachProzent ?? 'none'],
-            name: breitNamen[i][j],
-          })),
-        ),
-        'units in the table of wide screens',
-      ).toEqual(
-        breit.flatMap((z) =>
-          z.zellen.map((x, j) => ({
-            zelle: `${z.id} ${j + 1}`,
-            nach: ['none', 'none', 'none'],
-            name: [x.wert, x.marke, x.prozent].filter(Boolean).join(' ').replace(/\s+/g, ' '),
-          })),
-        ),
-      );
-      const koepfe = (await page.locator('table.tabelle-mess thead').ariaSnapshot())
-        .split('\n')
-        .flatMap((z) => /columnheader "(.*)"/.exec(z)?.[1] ?? []);
-      expect(
-        koepfe.map((k) => k.match(/\((?:cm|mm)\)/g) ?? []),
-        'units in the column heads',
-      ).toEqual([[], ...EINHEITEN.map((e) => [`(${e})`])]);
-      expect(
-        breit
-          .flatMap((z) => z.zellen.filter((x) => x.prozent !== null).map((x) => ({ id: z.id, ...x.kaesten })))
-          .filter(({ wert, prozent, balken }) => !davor(prozent!, balken!) || !davor(wert!, prozent!))
-          .map((x) => `${x.id}: ${JSON.stringify(x)}`),
-        'share not "value, figure, bar" in the table of wide screens',
-      ).toEqual([]);
-      // The marks: the same cells; shown, on a line of their own under the number, right-aligned with it, so the
-      // numbers of a column with marks stay in line, each in one piece; the accessible name value, mark.
-      expect(
-        breit.map((z) => [z.id, z.zellen.map((x) => x.marke)]),
-        'marks in the table of wide screens',
-      ).toEqual(breit.map((z) => [z.id, soll[z.id]]));
-      expect(
-        markiert(breit)
-          .filter(({ markeSichtbar, markeZeilen, kaesten: { wert, marke, zelle } }) => {
-            const [w, m, c] = [wert!, marke!, zelle!];
-            return (
-              !markeSichtbar ||
-              markeZeilen !== 1 ||
-              m.oben < w.unten - 0.5 ||
-              Math.abs(m.rechts - w.rechts) > 1 ||
-              m.links < c.links - 0.5 ||
-              m.unten > c.unten + 0.5
-            );
-          })
-          .map((x) => `${x.id}: ${x.markeZeilen} line(s) ${JSON.stringify(x.kaesten)}`),
-        'marks not under the number, right-aligned, on one line, in their cell',
-      ).toEqual([]);
-      for (const j of [2, 4]) {
-        const rechts = breit.map((z) => z.zellen[j].kaesten.wert!.rechts);
-        expect(
-          Math.max(...rechts) - Math.min(...rechts),
-          `numbers of value column ${j + 1} in line`,
-        ).toBeLessThanOrEqual(1);
-      }
-      expect(markenNamen(breit, breitNamen), 'accessible names of marked cells').toEqual(seite.markenNamen.breit);
+        'blocks of "Alle Maße" on a wide screen',
+      ).toEqual({ bloecke: seite.bloecke.length, nebeneinander: true, darunter: true, links: true, rechts: true });
+      pruefeAnnahmen(await page.evaluate(annahmeLage), seite, true, `at ${BREIT.width} px`);
 
-      // The marks of the stacked view in a wider font: in the font of the CI they broke across two lines at 360 px,
-      // where the page font of a local run has room. BREITE_SCHRIFT forced as the page font and checked to be drawn
-      // in the marks and the values before them (breiteSchrift, those texts only: all texts of the tables take
-      // seconds), then the stacked view at each width of MARKEN_BREITEN, the viewport resized: the checks above, and
-      // some marks below their value (control: so the left edge is measured). Where the font is not installed this
-      // part is noted, not run, and the test counts as passed.
-      await test.step(`the marks of the stacked view in ${BREITE_SCHRIFT}`, async () => {
-        // The font checked where the marks are stacked: a rule of the small screens could give them another one.
-        await page.setViewportSize({ width: MARKEN_BREITEN[0], height: projekt.height });
-        const { installiert, probe } = await breiteSchrift(page, [MARKEN, 'table.tabelle-mess .mess-wert']);
+      // The words of the marks against their ribbon in the dark scheme: the same page switched to it (and back).
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await expect.poll(() => page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)).toBe(true);
+      test.info().annotations.push({
+        type: 'contrast of the marks, dark scheme',
+        description: `/${seite.pfad}: ${pruefeMarkenKontrast(await page.evaluate(markenLage), 'in the dark scheme').join('; ')}`,
+      });
+      // In forced colours the ribbon loses its background and its clip-path; a border keeps its outline (global.css):
+      // every mark with a solid border on all four sides and no clip-path that would cut the border off.
+      await page.emulateMedia({ colorScheme: 'light', forcedColors: 'active' });
+      await expect.poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+      const erzwungen = await page.locator('ul.set-karten .set-marken > li').evaluateAll((marken) =>
+        marken.map((m) => {
+          const st = getComputedStyle(m);
+          return {
+            text: (m.textContent ?? '').trim(),
+            rand: (['top', 'right', 'bottom', 'left'] as const).map(
+              (seite) =>
+                `${st.getPropertyValue(`border-${seite}-width`)} ${st.getPropertyValue(`border-${seite}-style`)}`,
+            ),
+            clip: st.clipPath,
+          };
+        }),
+      );
+      expect(erzwungen.length, 'marks (control)').toBeGreaterThan(0);
+      expect(
+        erzwungen.filter((m) => m.clip !== 'none' || m.rand.some((x) => !/^(?:[1-9]\d*(?:\.\d+)?px) solid$/.test(x))),
+        'marks without their outline in forced colours',
+      ).toEqual([]);
+      await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
+
+      // The marks of the small screens in a wider font: in the font of the CI the marks of the former table broke
+      // across two lines at 360 px, where the page font of a local run has room. BREITE_SCHRIFT forced as the page
+      // font and checked to be drawn in the marks and their value cells (breiteSchrift), then the small screen at each
+      // width of MARKEN_BREITEN, the viewport resized. Where the font is not installed this part is noted, not run.
+      await test.step(`the marks of the small screens in ${BREITE_SCHRIFT}`, async () => {
+        // The font checked where the marks are on a small screen: a rule of the small screens could give them another one.
+        await page.setViewportSize({ width: MARKEN_BREITEN[0], height: HANDY.height });
+        const { installiert, probe } = await breiteSchrift(page, [MARKEN, 'ul.set-karten dd:has(> .mess-marke)']);
         if (!installiert) {
           const statt = probe.join(', ') || 'nothing';
           test.info().annotations.push({
@@ -716,17 +1296,16 @@ test.describe('Table of the measurements on a small screen', { tag: NUR_MOBIL_HE
           });
           return;
         }
-        let darunter = 0;
         for (const breite of MARKEN_BREITEN) {
-          await page.setViewportSize({ width: breite, height: projekt.height });
+          await page.setViewportSize({ width: breite, height: HANDY.height });
           const fenster = await page.evaluate(() => [innerWidth, matchMedia('(max-width: 40rem)').matches]);
           expect(fenster, `viewport width and media query of the small screens at ${breite} px (control)`).toEqual([
             breite,
             true,
           ]);
-          darunter += pruefeMarkenGestapelt(await page.evaluate(zellenLage), `at ${breite} px in ${BREITE_SCHRIFT}`);
+          pruefeAnnahmen(await page.evaluate(annahmeLage), seite, false, `at ${breite} px in ${BREITE_SCHRIFT}`);
+          pruefeMarken(await page.evaluate(markenLage), `at ${breite} px in ${BREITE_SCHRIFT}`);
         }
-        expect(darunter, `marks below their value in ${BREITE_SCHRIFT} (control)`).toBeGreaterThan(0);
       });
     });
   }

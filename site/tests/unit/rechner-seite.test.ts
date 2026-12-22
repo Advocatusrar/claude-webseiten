@@ -5,19 +5,44 @@
 //   x-default and the language switcher. Which entry of the main navigation is current is checked in kopf-fuss.test.ts.
 // - Both calculators, each a section labelled by its H2 with the id rechner-lebensdauer or rechner-alter, the same in
 //   both languages (texts link to them), and the headings below the only H1 without a skipped level.
-// - "So rechnet der Rechner", "Parameter" and "Alle Altersgruppen" (English "How the calculator works", "Parameters",
-//   "All age groups") are collapsible blocks (details class="aufklapp"), closed as delivered (no open attribute), each
-//   with its summary first, whose text is an H3 (class aufklapp-titel) and nothing else: the formula, the table of the
-//   fixed parameters and the age table with one row per age group. No formula and no table stands outside them. That
+// - "So rechnet der Rechner" and "Parameter" (English "How the calculator works", "Parameters") are collapsible blocks
+//   (details class="aufklapp"), closed as delivered (no open attribute), each with its summary first, whose text is an H3
+//   (class aufklapp-titel) and nothing else: the formula and the table of the fixed parameters. No formula and no table
+//   stands outside them. The age calculator on this page covers only ages from 18 since 18 December 2026 (one group), so
+//   it has no block "Alle Altersgruppen" and no table (that block stands on "Nach dem Feuerkurs"). That
 //   they open by click and keyboard without JavaScript is checked in tests/e2e/rechner-seite.spec.ts.
+// - The lifetime calculator calls the length it works with „Nutzbare Stablänge“ / "Usable rod length" (its slider and the
+//   formula), the name of the test method and the comparison, and no longer „Nutzbare Länge“ / "Usable length"
+//   (operator's decision of 22 December 2026).
+// - The lifetime calculator as the operator laid it out on 22 December 2026 (.claude/rules/rechner.md): H2 and exactly
+//   one sentence; the choice „Welcher Stab?“ / "Which rod?" (a native select: „Eigener Stab“ / "Your own rod" first, then
+//   the measured rods of the product data, src/lib/rechner-staebe.ts, their values exactly as measured in data
+//   attributes) with its line below, empty and hidden as delivered; the four inputs, the usable rod length with the hint
+//   how to measure it, length and diameter in steps of 0.1 with values exact to 0.01; the result (a sentence, the tiles
+//   Züge, Zündungen, Dauer); one visible note „Grobe Schätzung“ / "Rough estimate", the only place of that statement;
+//   "So rechnet der Rechner" (formula, even wear, volume and mass) and "Parameter" (wear 6 to 15 mg from the source,
+//   density and rest diameter assumed, no handle length) collapsed. Nothing of the former calculator: no box
+//   „Vorläufige Werte“, no handle length, no tiles of weeks and years. A measured rod outside the range of a slider stops
+//   the build.
 // - The comparison page keeps the section #rechner / #calculators with its H2 as a short pointer with a link to the new
 //   page, and the old anchors rechner-lebensdauer and rechner-alter as one empty span each at its start, before the
-//   H2; it has no calculator any more.
+//   H2; it has no calculator any more. The age calculator for children on "Nach dem Feuerkurs" it links above the set
+//   cards (since 18 December 2026, messdaten.test.ts), not in that section.
 // - The 404 page lists the calculators page; llms.txt names it and no longer the anchor on the comparison page.
 // The addresses are those of docs/spec-englisch.md, item 2, written out. The delivered pages (layout, axe, sitemap,
 // hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import daten from '../../src/data/rechner.json';
+import {
+  berechneLebensdauer,
+  lebensdauerAnzeige,
+  lebensdauerParameter,
+  lebensdauerStandard,
+  type RechnerDaten,
+} from '../../src/lib/rechner';
+import { lebensdauerAnzeigeEn } from '../../src/lib/rechner-en';
+import { rechnerStaebe } from '../../src/lib/rechner-staebe';
 import { absoluteUrl, url } from '../../src/lib/url';
 import type { Sprache } from '../../src/lib/sprache';
 import Rechner from '../../src/pages/rechner.astro';
@@ -26,21 +51,31 @@ import Vergleichstest from '../../src/pages/vergleichstest.astro';
 import Comparison from '../../src/pages/en/comparison.astro';
 import NichtGefunden from '../../src/pages/404.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
-import { ALTERSGRUPPEN } from '../e2e/aufsicht';
 import { SEITENNAMEN } from '../e2e/hilfen';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
+import { produkteAusDateien } from './produktquellen';
+
+/** Products for getCollection('produkte'): those of the source files, or changed ones a test sets (reset after it). */
+const PRODUKTE = vi.hoisted(() => ({ geaendert: undefined as unknown[] | undefined }));
 
 /**
  * getCollection() in vitest reads a stale or missing data store (tests/unit/sammlungen.ts): the articles come from their
- * source files (the age calculator links an article for left-handers if one is published), no products.
+ * source files (the age calculator links an article for left-handers if one is published), the products too (the
+ * lifetime calculator offers the measured rods), nothing else.
  */
 vi.mock('astro:content', async (original) => {
   const { sammlungAusDateien } = await import('./sammlungen');
+  const { produkteAusDateien } = await import('./produktquellen');
   return {
     ...(await original<typeof import('astro:content')>()),
     getCollection: async (name: string, filter?: (eintrag: unknown) => unknown) => {
-      const eintraege: unknown[] = name === 'blog' || name === 'blog-en' ? sammlungAusDateien(name) : [];
+      const eintraege: unknown[] =
+        name === 'blog' || name === 'blog-en'
+          ? sammlungAusDateien(name)
+          : name === 'produkte'
+            ? (PRODUKTE.geaendert ?? produkteAusDateien())
+            : [];
       return eintraege.filter((e) => !filter || filter(e));
     },
   };
@@ -54,7 +89,8 @@ const FALL: Record<
   {
     seite: Komponente;
     pfad: string;
-    vergleich: { seite: Komponente; pfad: string; anker: string; titel: string };
+    /** The comparison page; `altersrechner`: the age calculator for children and teenagers it links once. */
+    vergleich: { seite: Komponente; pfad: string; anker: string; titel: string; altersrechner: string };
     krumen: [string, string][];
     lang: string;
     rechner: { id: string; daten: string; titel: string }[];
@@ -64,7 +100,13 @@ const FALL: Record<
   de: {
     seite: Rechner,
     pfad: 'rechner/',
-    vergleich: { seite: Vergleichstest, pfad: 'vergleichstest/', anker: 'rechner', titel: 'Rechner' },
+    vergleich: {
+      seite: Vergleichstest,
+      pfad: 'vergleichstest/',
+      anker: 'rechner',
+      titel: 'Rechner',
+      altersrechner: 'nach-dem-feuerkurs/#rechner-alter',
+    },
     krumen: [
       ['Start', ''],
       ['Rechner', 'rechner/'],
@@ -74,12 +116,18 @@ const FALL: Record<
       { id: 'rechner-lebensdauer', daten: 'lebensdauer', titel: 'Lebensdauer: Wie lange hält ein Feuerstahl?' },
       { id: 'rechner-alter', daten: 'alter', titel: 'Stablänge nach Alter: Welche Größe passt?' },
     ],
-    aufklapp: ['So rechnet der Rechner', 'Parameter', 'Alle Altersgruppen'],
+    aufklapp: ['So rechnet der Rechner', 'Parameter'],
   },
   en: {
     seite: Calculators,
     pfad: 'en/calculators/',
-    vergleich: { seite: Comparison, pfad: 'en/comparison/', anker: 'calculators', titel: 'Calculators' },
+    vergleich: {
+      seite: Comparison,
+      pfad: 'en/comparison/',
+      anker: 'calculators',
+      titel: 'Calculators',
+      altersrechner: 'en/after-the-fire-lighting-course/#rechner-alter',
+    },
     krumen: [
       ['Home', 'en/'],
       ['Calculators', 'en/calculators/'],
@@ -89,10 +137,12 @@ const FALL: Record<
       { id: 'rechner-lebensdauer', daten: 'lebensdauer', titel: 'Rod life: how long does a ferro rod last?' },
       { id: 'rechner-alter', daten: 'alter', titel: 'Rod length by age: which size fits?' },
     ],
-    aufklapp: ['How the calculator works', 'Parameters', 'All age groups'],
+    aufklapp: ['How the calculator works', 'Parameters'],
   },
 };
 const SPRACHEN: Sprache[] = ['de', 'en'];
+/** The name of the usable length of the rod, as in the test method and on the cards of the comparison (22 December 2026). */
+const STABLAENGE: Record<Sprache, string> = { de: 'Nutzbare Stablänge', en: 'Usable rod length' };
 /** Pair of the new page, from the address table of the specification. */
 const PAAR: Record<Sprache, string> = { de: FALL.de.pfad, en: FALL.en.pfad };
 
@@ -250,7 +300,7 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     }
   });
 
-  it('puts formula, parameters and the age table in collapsible blocks, closed as delivered, and nothing of them outside', async () => {
+  it('puts formula and parameters in collapsible blocks, closed as delivered, and nothing of them outside; the age calculator has no table', async () => {
     const inhalt = main(await rendern(fall.seite, pfad));
     const bloecke = elemente(inhalt, 'details');
     expect(
@@ -276,7 +326,7 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
       })),
     );
 
-    const [formel, parameter, alter] = bloecke.map((b) => b.inhalt);
+    const [formel, parameter] = bloecke.map((b) => b.inhalt);
     // The formula: an ordered list of its steps.
     expect(elemente(formel, 'ol').map((o) => o.attribute.class)).toEqual(['formel']);
     expect(elemente(formel, 'li').length, 'steps of the formula').toBeGreaterThanOrEqual(5);
@@ -284,21 +334,296 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     expect(elemente(parameter, 'table')).toHaveLength(1);
     expect(elemente(parameter, 'caption')).toHaveLength(1);
     expect(tags(parameter, 'tr').filter((t) => t['data-parameter'] !== undefined).length).toBeGreaterThan(0);
-    // The age table: one row per age group.
-    expect(elemente(alter, 'table')).toHaveLength(1);
-    expect(elemente(alter, 'caption')).toHaveLength(1);
-    expect(tags(alter, 'tr').filter((t) => t['data-gruppe'] !== undefined)).toHaveLength(ALTERSGRUPPEN.length);
-
-    // Formula and parameters belong to the lifetime calculator, the age table to the age calculator.
+    // Formula and parameters belong to the lifetime calculator. The age calculator (from 18 since 18 December 2026, one
+    // age group) has no block and no table "Alle Altersgruppen" / "All age groups" (rechner-alter-seiten.test.ts).
     const sektion = (daten: string) =>
       elemente(inhalt, 'section').find((s) => s.attribute['data-rechner'] === daten)?.inhalt ?? '';
     expect(elemente(sektion('lebensdauer'), 'details').map((b) => b.inhalt)).toEqual([formel, parameter]);
-    expect(elemente(sektion('alter'), 'details').map((b) => b.inhalt)).toEqual([alter]);
+    expect(sektion('alter'), 'the age calculator').not.toBe('');
+    expect(tags(sektion('alter'), 'details')).toEqual([]);
+    expect(tags(sektion('alter'), 'table')).toEqual([]);
 
     // Nothing of them outside: every table and the formula of the page stand in a block.
     const ohneBloecke = inhalt.replace(/<details\b[\s\S]*?<\/details>/g, '');
     expect(elemente(ohneBloecke, 'table'), 'tables outside a collapsible block').toEqual([]);
     expect(tags(ohneBloecke, 'ol').filter((o) => o.class === 'formel')).toEqual([]);
+  });
+
+  it('calls the length it works with the usable rod length, as the test method and the comparison do: its slider, the first step of the formula and the assumption of even wear; no "nutzbare Länge" / "usable length" alone', async () => {
+    const sektion = lebensdauer(main(await rendern(fall.seite, pfad)));
+    const name = STABLAENGE[sprache];
+    // The label of the slider (and of its number field) of nutzbare_laenge_cm.
+    const label = elemente(sektion, 'label').filter((l) => l.attribute.for === 'ld-nutzbare_laenge_cm');
+    expect(label.map((l) => text(l.inhalt))).toEqual([name]);
+    const formel = elemente(sektion, 'ol').find((o) => o.attribute.class === 'formel')?.inhalt ?? '';
+    expect(text(elemente(formel, 'li')[0]?.inhalt ?? ''), 'first step of the formula').toMatch(
+      new RegExp(`× ${woertlich(name)}, `, 'i'),
+    );
+    const gleichmaessig = text(sektion)
+      .split(/(?<=\.) /)
+      .filter((satz) => /gleichmäßig|evenly/.test(satz));
+    expect(gleichmaessig, 'the sentence on even wear').toHaveLength(1);
+    expect(gleichmaessig[0].toLowerCase()).toContain(name.toLowerCase());
+    // The former name, anywhere in the calculator; since 22 December 2026 also without the parameter of the handle.
+    const alt = sprache === 'de' ? /(?<!\p{L})nutzbaren? Länge/giu : /(?<!\p{L})usable length/giu;
+    expect(text(sektion).match(alt), 'the former name').toBeNull();
+  });
+});
+
+/** What the lifetime calculator says and offers, per language (RechnerLebensdauer*.astro, 22 December 2026), written out. */
+const LEBENSDAUER: Record<
+  Sprache,
+  {
+    satz: string;
+    auswahl: string;
+    eigener: string;
+    geaendert: string;
+    tipp: string;
+    regler: string[];
+    kacheln: string[];
+    hinweis: string;
+    /** The statements of the note: each once on the page. */
+    einmal: string[];
+    abtrag: string;
+    alt: RegExp[];
+    anzeige: typeof lebensdauerAnzeige;
+  }
+> = {
+  de: {
+    satz: 'Der Rechner schätzt als Spanne, wie viele Züge und Zündungen ein Feuerstahl schafft und wie lange er bei deiner Nutzung reicht.',
+    auswahl: 'Welcher Stab?',
+    eigener: 'Eigener Stab',
+    geaendert: 'Wert geändert: Die Auswahl steht jetzt auf „Eigener Stab“.',
+    tipp: 'Nimm den Stab in die Hand und miss den Teil, der zum Schaben übrig ist.',
+    regler: ['Nutzbare Stablänge', 'Durchmesser', 'Züge pro Zündung', 'Zündungen pro Woche'],
+    kacheln: ['Züge', 'Zündungen', 'Dauer'],
+    hinweis:
+      'Grobe Schätzung. Der Abtrag pro Zug stammt aus einem fremden Hobbytest mit zwei Stäben und kräftigen Schlägen. Angenommen sind die Dichte und der Durchmesser, ab dem der Stab unbrauchbar wird. Wie viel ein Zug wirklich abträgt, hängt von Stab, Striker, Druck und Technik ab.',
+    einmal: ['Grobe Schätzung', 'Hobbytest', 'Angenommen sind', 'Druck und Technik'],
+    abtrag: '6 bis 15 mg',
+    alt: [/vorläufig/i, /Vorläufige Werte/, /Länge im Griff/, /im Griff stecken/, /Wochen oder/],
+    anzeige: lebensdauerAnzeige,
+  },
+  en: {
+    satz: 'The calculator estimates, as a range, how many strikes and ignitions a ferro rod will give you and how long it lasts with your use.',
+    auswahl: 'Which rod?',
+    eigener: 'Your own rod',
+    geaendert: 'Value changed: the choice is now ‘Your own rod’.',
+    tipp: 'Hold the rod in your hand and measure the part that is left for scraping.',
+    regler: ['Usable rod length', 'Diameter', 'Strikes per ignition', 'Ignitions per week'],
+    kacheln: ['Strikes', 'Ignitions', 'Duration'],
+    hinweis:
+      'Rough estimate. The material removed per strike comes from someone else’s hobby test with two rods and hard strikes. The density and the diameter at which the rod becomes unusable are assumed. How much a strike really removes depends on the rod, striker, pressure and technique.',
+    einmal: ['Rough estimate', 'hobby test', 'assumed', 'pressure and technique'],
+    abtrag: '6 to 15 mg',
+    alt: [/provisional/i, /Provisional values/, /inside the handle/i, /weeks or/],
+    anzeige: lebensdauerAnzeigeEn as typeof lebensdauerAnzeige,
+  },
+};
+
+/** The section of the lifetime calculator in a piece of HTML. */
+function lebensdauer(html: string): string {
+  const s = elemente(html, 'section').find((x) => x.attribute['data-rechner'] === 'lebensdauer')?.inhalt ?? '';
+  expect(s, 'the lifetime calculator').not.toBe('');
+  return s;
+}
+
+describe.each(SPRACHEN)('lifetime calculator as laid out on 22 December 2026 (%s)', (sprache) => {
+  const fall = FALL[sprache];
+  const soll = LEBENSDAUER[sprache];
+  const DATEN = daten as RechnerDaten;
+  afterEach(() => {
+    PRODUKTE.geaendert = undefined;
+  });
+
+  it('in this order: H2 with exactly one sentence, the choice, the inputs, the result with the note, then the two collapsed blocks', async () => {
+    const sektion = lebensdauer(main(await rendern(fall.seite, fall.pfad)));
+    const stellen = [
+      ['H2', '<h2'],
+      ['choice', '<select'],
+      ['usable rod length', 'data-regler="nutzbare_laenge_cm"'],
+      ['ignitions per week', 'data-regler="zuendungen_pro_woche"'],
+      ['sentence of the result', 'data-feld="satz"'],
+      ['tiles', '<dl class="kacheln'],
+      ['note', 'role="note"'],
+      ['first collapsible block', '<details'],
+    ].map(([was, marke]) => [was, sektion.indexOf(marke)] as const);
+    expect(
+      stellen.filter(([, i]) => i < 0).map(([was]) => was),
+      'missing',
+    ).toEqual([]);
+    expect(stellen.map(([was]) => was)).toEqual([...stellen].sort((a, b) => a[1] - b[1]).map(([was]) => was));
+    // Between the H2 and the choice exactly one paragraph, one sentence.
+    const vorAuswahl = sektion.slice(sektion.indexOf('</h2>'), sektion.indexOf('<select'));
+    const absaetze = elemente(vorAuswahl, 'p').map((p) => text(p.inhalt));
+    expect(absaetze).toEqual([soll.satz]);
+    expect(soll.satz.match(/[.!?](\s|$)/g)).toHaveLength(1);
+  });
+
+  it('the choice: a labelled native select, the own rod first and preselected, then the 12 measured rods with their exact values and their line; the line below empty and hidden', async () => {
+    const sektion = lebensdauer(main(await rendern(fall.seite, fall.pfad)));
+    expect(
+      elemente(sektion, 'label')
+        .filter((l) => l.attribute.for === 'ld-stab')
+        .map((l) => text(l.inhalt)),
+    ).toEqual([soll.auswahl]);
+    const auswahl = tags(sektion, 'select');
+    expect(auswahl).toEqual([
+      { id: 'ld-stab', 'data-stab': '', autocomplete: 'off', 'aria-describedby': 'ld-stab-info' },
+    ]);
+    const optionen: Record<string, string>[] = elemente(sektion, 'option').map((o) => ({
+      ...o.attribute,
+      text: text(o.inhalt),
+    }));
+    const staebe = rechnerStaebe(produkteAusDateien(), sprache);
+    expect(staebe).toHaveLength(12);
+    expect(optionen).toEqual([
+      { value: '', text: soll.eigener },
+      ...staebe.map((s) => ({
+        value: s.id,
+        'data-nutzbare_laenge_cm': String(s.nutzbare_laenge_cm),
+        'data-durchmesser_mm': String(s.durchmesser_mm),
+        'data-zeile': s.zeile,
+        text: s.name,
+      })),
+    ]);
+    // the exact measured values, not rounded to a step of the slider (the Ember Rock XXL: 12.79 mm)
+    expect(optionen.find((o) => o.value === 'stab-ember-rock-xxl')).toMatchObject({
+      'data-nutzbare_laenge_cm': '8.9',
+      'data-durchmesser_mm': '12.79',
+    });
+    const info = elemente(sektion, 'p').filter((p) => p.attribute.id === 'ld-stab-info');
+    expect(info.map((p) => ({ ...p.attribute, inhalt: p.inhalt.trim() }))).toEqual([
+      {
+        class: 'klein regler-tipp',
+        id: 'ld-stab-info',
+        'data-stab-info': '',
+        'data-geaendert': soll.geaendert,
+        hidden: '',
+        inhalt: '',
+      },
+    ]);
+  });
+
+  it('the inputs: usable rod length (with the hint how to measure it), diameter, strikes per ignition, ignitions per week; length and diameter in steps of 0.1, exact to 0.01, every slider without restored form state', async () => {
+    const sektion = lebensdauer(main(await rendern(fall.seite, fall.pfad)));
+    const regler = tags(sektion, 'input').filter((i) => i.type === 'range');
+    expect(regler.map((r) => r['data-regler'])).toEqual(Object.keys(DATEN.lebensdauer.regler));
+    expect(
+      regler.map((r) => text(elemente(sektion, 'label').find((l) => l.attribute.for === r.id)?.inhalt ?? '')),
+    ).toEqual(soll.regler);
+    expect(regler.map((r) => [r.min, r.max, r.step, r.value, r['data-genau'] ?? null])).toEqual([
+      ['2', '20', '0.1', '6', '0.01'],
+      ['4', '20', '0.1', '10', '0.01'],
+      ['1', '30', '1', '5', null],
+      ['1', '50', '1', '3', null],
+    ]);
+    for (const r of regler) expect(r.autocomplete, r.id).toBe('off');
+    const tipp = elemente(sektion, 'p').filter((p) => p.attribute.id === 'ld-nutzbare_laenge_cm-tipp');
+    expect(tipp.map((p) => text(p.inhalt))).toEqual([soll.tipp]);
+    // slider and number field of the length name the hint
+    const beschrieben = tags(sektion, 'input').filter((i) =>
+      (i['aria-describedby'] ?? '').split(' ').includes(tipp[0].attribute.id),
+    );
+    expect(beschrieben.map((i) => i.id)).toEqual(['ld-nutzbare_laenge_cm', 'ld-nutzbare_laenge_cm-zahl']);
+  });
+
+  it('the result: the sentence and the tiles Züge, Zündungen, Dauer for the default values; volume and mass only in "So rechnet der Rechner"', async () => {
+    const inhalt = main(await rendern(fall.seite, fall.pfad));
+    const sektion = lebensdauer(inhalt);
+    const e = lebensdauerStandard(DATEN);
+    const p = lebensdauerParameter(DATEN);
+    const anzeige = soll.anzeige(e, berechneLebensdauer(e, p), p);
+    const satz = elemente(sektion, 'p').filter((x) => x.attribute['data-feld'] === 'satz');
+    expect(satz.map((x) => text(x.inhalt))).toEqual([anzeige.satz]);
+    const kacheln = elemente(teil(sektion, /<dl class="kacheln[^"]*">/, 'dl'), 'div').map((k) => ({
+      dt: text(elemente(k.inhalt, 'dt')[0]?.inhalt ?? ''),
+      feld: tags(k.inhalt, 'dd')[0]?.['data-feld'],
+      wert: text(elemente(k.inhalt, 'dd')[0]?.inhalt ?? ''),
+    }));
+    expect(kacheln).toEqual([
+      { dt: soll.kacheln[0], feld: 'zuege', wert: anzeige.felder.zuege },
+      { dt: soll.kacheln[1], feld: 'zuendungen', wert: anzeige.felder.zuendungen },
+      { dt: soll.kacheln[2], feld: 'dauer', wert: anzeige.felder.dauer },
+    ]);
+    const [formel] = elemente(sektion, 'details').map((b) => b.inhalt);
+    const ohneBloecke = sektion.replace(/<details\b[\s\S]*?<\/details>/g, '');
+    for (const feld of ['volumen_cm3', 'masse_g'] as const) {
+      expect(ohneBloecke, `${feld} outside the blocks`).not.toContain(`data-feld="${feld}"`);
+      const wert = elemente(formel, 'span').filter((x) => x.attribute['data-feld'] === feld);
+      expect(
+        wert.map((x) => text(x.inhalt)),
+        feld,
+      ).toEqual([anzeige.felder[feld]]);
+    }
+  });
+
+  it('one visible note „Grobe Schätzung“ / "Rough estimate" in the result, the only place of what it says; nothing of the former calculator', async () => {
+    const inhalt = main(await rendern(fall.seite, fall.pfad));
+    const sektion = lebensdauer(inhalt);
+    const ohneBloecke = sektion.replace(/<details\b[\s\S]*?<\/details>/g, '');
+    const notizen = elemente(sektion, 'p').filter((p) => p.attribute.role === 'note');
+    expect(notizen.map((p) => text(p.inhalt))).toEqual([soll.hinweis]);
+    expect(ohneBloecke).toContain(notizen[0].inhalt);
+    // in the result box, after the tiles and before the collapsed blocks (the order: first test of this block)
+    expect(sektion.indexOf(notizen[0].inhalt)).toBeGreaterThan(sektion.indexOf('class="ergebnis"'));
+    // the words of the note once on the whole page (each statement once)
+    for (const wort of soll.einmal) expect(text(inhalt).split(wort).length - 1, `„${wort}“ on the page`).toBe(1);
+    // nothing of the former calculator
+    for (const muster of soll.alt) expect(text(sektion), `${muster}`).not.toMatch(muster);
+    expect(sektion).not.toMatch(
+      /data-parameter="griff_laenge_mm"|id="ld-laenge_mm|data-feld="(wochen|jahre|nutzbare_laenge_mm)"/,
+    );
+    expect(tags(sektion, 'div').filter((d) => /\bbox-warnung\b|\bvorlaeufig/.test(d.class ?? ''))).toEqual([]);
+  });
+
+  it('the parameters: wear 6 to 15 mg from the source with its link, density and rest diameter assumed, no handle length', async () => {
+    const sektion = lebensdauer(main(await rendern(fall.seite, fall.pfad)));
+    const [, parameter] = elemente(sektion, 'details').map((b) => b.inhalt);
+    const zeilen = elemente(parameter, 'tr')
+      .filter((z) => z.attribute['data-parameter'] !== undefined)
+      .map((z) => ({
+        key: z.attribute['data-parameter'],
+        wert: text(elemente(z.inhalt, 'td')[0]?.inhalt ?? ''),
+        html: z.inhalt,
+      }));
+    expect(zeilen.map((z) => [z.key, z.wert])).toEqual([
+      ['abtrag_mg_pro_zug', soll.abtrag],
+      ['dichte_g_cm3', '6 g/cm³'],
+      ['rest_durchmesser_mm', '3 mm'],
+    ]);
+    const status = (html: string) => tags(html, 'span').find((x) => /\bstatus\b/.test(x.class ?? ''))?.class;
+    expect(zeilen.map((z) => status(z.html))).toEqual([
+      'status status-quelle',
+      'status status-annahme',
+      'status status-annahme',
+    ]);
+    expect(tags(zeilen[0].html, 'a').map((a) => a.href)).toEqual(['https://trueprepper.com/best-ferro-rod/']);
+    expect(text(zeilen[0].html)).toContain(sprache === 'de' ? 'etwa 460 und 190 Schläge' : 'about 460 and 190 strikes');
+  });
+
+  it('a measured rod outside the range of a slider stops the build instead of being cut off silently', async () => {
+    for (const [feld, wert] of [
+      ['durchmesser_mm', 20.5],
+      ['durchmesser_mm', 3.9],
+      ['nutzbare_stablaenge_cm', 20.01],
+      ['nutzbare_stablaenge_cm', 1.99],
+    ] as const) {
+      PRODUKTE.geaendert = produkteAusDateien().map((p) => {
+        if (p.id === 'stab-bushmen-hardy-xl') p.data.messungen![feld] = wert;
+        return p;
+      });
+      await expect(rendern(fall.seite, fall.pfad), `${feld} ${wert}`).rejects.toThrow(
+        /stab-bushmen-hardy-xl.*outside the slider range/,
+      );
+    }
+    // at the ends of the range it is built
+    PRODUKTE.geaendert = produkteAusDateien().map((p) => {
+      if (p.id === 'stab-bushmen-hardy-xl')
+        Object.assign(p.data.messungen!, { durchmesser_mm: 20, nutzbare_stablaenge_cm: 2 });
+      return p;
+    });
+    expect(await rendern(fall.seite, fall.pfad)).toContain('data-durchmesser_mm="20"');
   });
 });
 
@@ -307,6 +632,14 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
 describe.each(SPRACHEN)('comparison page (%s)', (sprache) => {
   const fall = FALL[sprache];
   const { pfad, anker } = fall.vergleich;
+  // As before the calculators offered the measured rods: without products, so the page has no set cards (with their
+  // collapsible blocks) and only the pointer is left to check.
+  beforeEach(() => {
+    PRODUKTE.geaendert = [];
+  });
+  afterEach(() => {
+    PRODUKTE.geaendert = undefined;
+  });
 
   it(`keeps the section of the old anchor with its H2 as a short pointer to the calculators page, the old anchors of the calculators as empty spans at its start, and has no calculator any more`, async () => {
     const html = await rendern(fall.vergleich.seite, pfad);
@@ -316,7 +649,12 @@ describe.each(SPRACHEN)('comparison page (%s)', (sprache) => {
     const [kopf] = tags(abschnitt, 'section');
     const h2 = ueberschriften(abschnitt);
     expect(h2).toEqual([{ ebene: 2, text: fall.vergleich.titel, id: kopf['aria-labelledby'] }]);
+    // Only the calculators page: the age calculator for children and teenagers on "Nach dem Feuerkurs" the page links
+    // once, above the set cards (with the real measurements: messdaten.test.ts), not here.
     expect(links(abschnitt, pfad)).toEqual([absoluteUrl(fall.pfad)]);
+    expect(links(abschnitt, pfad), 'no link to the age calculator here').not.toContain(
+      absoluteUrl(fall.vergleich.altersrechner),
+    );
 
     // The old anchors of the calculators stay, once each on the page: an empty span each at the start of this section,
     // before its H2, so that bookmarks land at the pointer (that they do in the browser: vergleichstest.spec.ts).

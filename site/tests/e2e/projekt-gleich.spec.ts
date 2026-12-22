@@ -39,19 +39,22 @@ import {
   einheitenZurueck,
   feldPlatz,
   feldWerte,
-  KUERZESTE_ERGEBNISSE,
-  LAENGSTE_ERGEBNISSE,
+  KACHEL_ZUSTAENDE,
+  kachelZustand,
   LAENGSTE_TEXTE,
   laengsteTexte,
   langeEinheit,
   LANGE_EINHEIT_UEBERALL,
+  MIT_STAB,
   RECHNERSEITEN,
-  reglerAnsEnde,
+  stabMitLaengsterZeile,
   WIE_GELADEN,
 } from './rechner-zustaende';
 import {
+  ALTERSTABELLE,
   BREITE_SCHRIFT,
   HOEHE,
+  KARTEN,
   messfaelle,
   RECHNER,
   SCHRIFTEN,
@@ -489,26 +492,39 @@ for (const f of FASSUNGEN) {
 
 /**
  * The states the specs for larger type check a page in after loading, in their order, and the widths they check them
- * at. Both specs open the collapsible blocks (details, closed as delivered: formula, parameters and the age table of
- * the calculators) right after loading and keep them open (allesAufklappen in tabellen.ts); on the calculators pages
- * that is a state of its own (WIE_GELADEN), compared in the calculators. On every page with stacked tables
+ * at. Both specs open the collapsible blocks (details, closed as delivered: formula and parameters of the calculators,
+ * the age table on "Nach dem Feuerkurs" and its English page) right after loading and keep them open (allesAufklappen
+ * in tabellen.ts); on the calculators pages that is a state of its own (WIE_GELADEN), compared in the calculators, and
+ * on the pages with the age table (MARKIERUNG) the only one, compared in the age calculator. On every page with stacked tables
  * (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded, its blocks open, with BREITE_SCHRIFT as the page font
  * (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL) are compared at
- * TABELLEN.breiten, then the page font as it was. The states rechner-schriftgroesse.spec.ts checks the calculators in:
- * with SCHRIFTEN on the German calculators page the long unit (then the units as they were), the sliders at the ends
- * for the longest and for the shortest results, and the longest texts, at RECHNER.breiten; with VERDOPPELUNGEN on both
- * calculators pages, after the forced font, the widest values, the longest texts and the long unit, at
- * RECHNER.doppelt. None on other pages; in the checks of the mark alone (MARKIERUNG) only the blocks opened.
+ * TABELLEN.breiten, then the page font as it was; the same for the cards of the sets on the comparison pages (KARTEN,
+ * the list of cards compared at KARTEN.breiten). The states rechner-schriftgroesse.spec.ts checks the calculators in:
+ * with SCHRIFTEN on the German calculators page the long unit (then the units as they were), the states of the result
+ * tiles (KACHEL_ZUSTAENDE: the sliders at the ends for the longest and for the shortest results, then each with a value
+ * typed for the longest texts), the measured rod with the longest line and the longest texts, at RECHNER.breiten; with
+ * VERDOPPELUNGEN on both calculators pages, after the forced font, the widest values, the measured rod with the longest
+ * line, the longest texts and the long unit, at RECHNER.doppelt. None on other pages; in the checks of the mark alone (MARKIERUNG, the pages with the age table)
+ * only the blocks opened.
  */
 function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBreiten'> {
   const seite = RECHNERSEITEN.find((s) => s.pfad === fall.pfad);
+  // A page with the age table, where the checks of the mark alone (MARKIERUNG) look at it with the blocks opened.
+  const alterstabelle = (Object.values(ALTERSTABELLE.seiten) as string[]).includes(fall.pfad);
   // At every width of the case: the checks of the mark alone (MARKIERUNG) look at it on a wide screen as well.
   const aufgeklappt: Zustand = { name: WIE_GELADEN, herstellen: allesAufklappen, breiten: fall.breiten };
   if (VERDOPPELUNGEN.includes(fall.schrift)) {
-    const zustaende: Zustand[] = seite ? [aufgeklappt] : [];
-    if (TABELLEN_SEITEN.includes(fall.pfad)) {
+    const zustaende: Zustand[] = seite || alterstabelle ? [aufgeklappt] : [];
+    // The stacked tables (STAPEL) and the cards of the sets on the comparison pages (KARTEN), each where the page has
+    // them, opened and with the forced font, as tabellen-schriftgroesse.spec.ts checks them.
+    const mitSchrift: [boolean, string, string, readonly number[]][] = [
+      [TABELLEN_SEITEN.includes(fall.pfad), STAPEL, 'the stacked tables', TABELLEN.breiten],
+      [(KARTEN.seiten as readonly string[]).includes(fall.pfad), KARTEN.liste, 'the cards of the sets', KARTEN.breiten],
+    ];
+    for (const [dabei, wurzel, was, breiten] of mitSchrift) {
+      if (!dabei) continue;
       zustaende.push({
-        name: `the stacked tables with ${BREITE_SCHRIFT} as the page font`,
+        name: `${was} with ${BREITE_SCHRIFT} as the page font`,
         herstellen: async (page) => {
           await allesAufklappen(page);
           return seitenschrift(page, BREITE_SCHRIFT);
@@ -516,8 +532,8 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
         zurueck: async (_page, stil) => {
           await (stil as ElementHandle<HTMLStyleElement>).evaluate((el) => el.remove());
         },
-        wurzel: STAPEL,
-        breiten: TABELLEN.breiten,
+        wurzel,
+        breiten: [...breiten],
       });
     }
     if (seite) {
@@ -526,13 +542,14 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
           name: 'with the widest value of its slider in every number field',
           herstellen: async (page) => breitesteWerte(page, await feldPlatz(page, feldWerte(seite.sprache))),
         },
+        { name: MIT_STAB, herstellen: stabMitLaengsterZeile },
         { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
         { name: LANGE_EINHEIT_UEBERALL, herstellen: langeEinheit },
       );
     }
     return zustaende.length > 0 ? { zustaende, zustandBreiten: RECHNER.doppelt } : {};
   }
-  if (!seite) return {};
+  if (!seite) return alterstabelle ? { zustaende: [aufgeklappt] } : {};
   if (seite !== DEUTSCH || !SCHRIFTEN.includes(fall.schrift)) return { zustaende: [aufgeklappt] };
   return {
     zustaende: [
@@ -542,8 +559,11 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
         herstellen: langeEinheit,
         zurueck: (page, vorher) => einheitenZurueck(page, vorher as string[]),
       },
-      { name: 'with the longest results', herstellen: (page) => reglerAnsEnde(page, LAENGSTE_ERGEBNISSE) },
-      { name: 'with the shortest results', herstellen: (page) => reglerAnsEnde(page, KUERZESTE_ERGEBNISSE) },
+      ...KACHEL_ZUSTAENDE.slice(1).map((z): Zustand => ({
+        name: `result tiles ${z.name}`,
+        herstellen: (page) => kachelZustand(page, z),
+      })),
+      { name: MIT_STAB, herstellen: stabMitLaengsterZeile },
       { name: LAENGSTE_TEXTE, herstellen: (page) => laengsteTexte(page, seite) },
     ],
     zustandBreiten: RECHNER.breiten,

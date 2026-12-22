@@ -13,10 +13,11 @@
 // The same way, each page is marked if it has stacked tables (tabellen, TABELLEN_SEITEN): its source file, every file
 // it imports from src/ (.astro, .md, .mdx; again for those), and for an article its Markdown file. Stacked tables come
 // from the markup of a page or component (the class tabelle-stapel in a class attribute outside the frontmatter: the
-// calculators, the comparison table) and from Markdown tables, which Ueberschriften.astro turns into stacked ones
-// (site/CLAUDE.md, Technik; its own class attribute stands in its frontmatter and does not count); a table in Markdown
-// is found by its delimiter row ("| --- | --- |"). schriftgroesse-alle-seiten.spec.ts checks against the crawler that
-// these are exactly the pages the site delivers with stacked tables.
+// calculators) and from Markdown tables, which Ueberschriften.astro turns into stacked ones (site/CLAUDE.md, Technik;
+// its own class attribute stands in its frontmatter and does not count); a table in Markdown is found by its delimiter
+// row ("| --- | --- |"). A table a page shows only under a condition of the data (the general product table of the
+// comparison pages, only with rows) counts only when the condition holds (BEDINGT). schriftgroesse-alle-seiten.spec.ts
+// checks against the crawler that these are exactly the pages the site delivers with stacked tables.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,11 +94,42 @@ const CODEBLOCK = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm;
 /** The class tabelle-stapel in the markup (class="…" or class:list={…}), not in a style sheet or the frontmatter. */
 const STAPEL_KLASSE = /\bclass(?::list)?\s*=\s*(?:"[^"]*|'[^']*|\{[^}]*)(?<![\w-])tabelle-stapel(?![\w-])/;
 
+/** The product files, as the collection reads them (every .json whose name does not start with _). */
+const PRODUKTE_ORDNER = new URL('../../src/content/produkte/', import.meta.url);
+/**
+ * Whether the general product table of the comparison pages has rows: produkttabelle() in src/lib/messdaten.ts takes
+ * the products with a test of their own and those without measurements. None on 18 December 2026 (every product has
+ * measurements alone), so the pages show no such table.
+ */
+function produkttabelleMitZeilen(): boolean {
+  return readdirSync(fileURLToPath(PRODUKTE_ORDNER))
+    .filter((f) => f.endsWith('.json') && !f.startsWith('_'))
+    .some((f) => {
+      const p = JSON.parse(readFileSync(new URL(f, PRODUKTE_ORDNER), 'utf8')) as Record<string, unknown>;
+      return Boolean(p.eigenerTest) || !p.messungen;
+    });
+}
+/**
+ * Files of src/pages whose own stacked table stands on the page only under a condition of the data, with that
+ * condition: the general product table of the comparison pages, shown only with rows. Since the sets became cards
+ * (18 December 2026) it is the only stacked table these pages could have. Such a file counts as making stacked tables
+ * only when its condition holds; it must still have the class, else its entry here is stale and the loading stops.
+ */
+const BEDINGT: Record<string, () => boolean> = {
+  'vergleichstest.astro': produkttabelleMitZeilen,
+  'en/comparison.astro': produkttabelleMitZeilen,
+};
+
 /** Whether a file of the source makes stacked tables itself (not through the files it imports). */
 function machtTabellen(datei: URL): boolean {
   const { rumpf } = teile(readFileSync(datei, 'utf8'));
   if (/\.mdx?$/.test(datei.pathname)) return TRENNZEILE.test(rumpf.replace(CODEBLOCK, ''));
-  return STAPEL_KLASSE.test(rumpf);
+  const klasse = STAPEL_KLASSE.test(rumpf);
+  const seite = relative(fileURLToPath(SEITEN_ORDNER), fileURLToPath(datei)).replace(/\\/g, '/');
+  const bedingung = BEDINGT[seite];
+  if (!bedingung) return klasse;
+  if (!klasse) throw new Error(`src/pages/${seite}: listed in BEDINGT of seitenliste.ts, but has no stacked table`);
+  return bedingung();
 }
 
 const tabellenJeDatei = new Map<string, boolean>();

@@ -77,6 +77,9 @@ const benutzen = englisch('feuerstahl-benutzen');
               Using a ferro rod properly
             </a>
           )}
+          <a class="knopf knopf-zweit" href={url(pfadeEn.setFinder)}>
+            Find a set
+          </a>
         </p>
       </div>
     </section>
@@ -93,10 +96,9 @@ const benutzen = englisch('feuerstahl-benutzen');
                 Data as of <Datum datum={nachweis.stand} />.{' '}
               </>
             )}
-            Dimensions of rods, strikers and sets; ignition tests not published yet.{' '}
-            <a href={url(pfadeEn.vergleichstest)}>All measurements in the comparison</a>
-            {' · '}
-            <a href={url(pfadeEn.testmethode)}>How I measure</a>
+            {/* English translation of the operator's sentence (German original: TEXT VOM BETREIBER, freigegeben am 2026-12-16); translation reviewed by a second agent */}
+            You will find <a href={url(pfadeEn.vergleichstest)}>which fire starters I compared</a> here and{' '}
+            <a href={url(pfadeEn.testmethode)}>how I measured them</a> there.
           </p>
           <dl class="nachweis-zahlen">
             <div>
@@ -121,7 +123,12 @@ const benutzen = englisch('feuerstahl-benutzen');
         </h2>
         <p>
           Before you strike sparks: check whether fires are allowed at that spot, keep an eye on the current wildfire
-          risk and have water ready to put the fire out. Children practise only with an adult.
+          risk and have water ready to put the fire out. A child strikes sparks only when an adult is sitting right
+          beside them, is not distracted and can step in immediately.
+        </p>
+        <p>
+          Want to keep practising with your child?{' '}
+          <a href={url(pfadeEn.nachFeuerkurs)}>After the fire-lighting course</a>
         </p>
         {sicherheit && (
           <p>
@@ -143,7 +150,9 @@ const benutzen = englisch('feuerstahl-benutzen');
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
         <h2 id="rechner-hinweis">Calculators</h2>
         <div class="box box-info rechner-hinweis">
-          <p>How long does a ferro rod last if you use it regularly? And which rod length suits which age?</p>
+          <p>
+            How long does a ferro rod last if you use it regularly? And what is the minimum rod length for your age?
+          </p>
           <p>
             <Verweis seite="rechner" class="knopf">
               See the calculators

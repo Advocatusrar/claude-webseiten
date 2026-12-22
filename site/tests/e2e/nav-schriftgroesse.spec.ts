@@ -7,14 +7,15 @@
 // hyphens: auto). So a word split after such a hyphen passes; the requirement was that no word is split without one,
 // not that no word is ever split. A page lists the entries of the header whose page exists in its language (written
 // out in hauptnavigation.ts and held against SEITEN in src/lib/sprache.ts, read in seitentabelle.ts, as SiteHeader.astro
-// asks it): German pages all seven, with "Unnützes Wissen" (German only, 14 December 2026), English pages those
-// translated (six: "Home", "Comparison", "Calculators", "Blog", "About me", "Contact");
+// asks it): German pages all seven ("Start", "Vergleichstest", "Set-Finder", "Rechner", "Blog", "Unnützes Wissen", German
+// only, and "Über mich"), English pages those translated (six: "Home", "Comparison", "Set finder", "Calculators",
+// "Blog", "About me"); "Kontakt" / "Contact" is in the footer since 14 December 2026 (operator's decision);
 // the pages include an entry marked aria-current="page" (filled, with a ring) and one marked aria-current="true" (an
 // article inside the blog). Two ways to get larger type, see schriftgroesse.ts;
 // pages and widths are in NAVIGATION there. Below 48rem the navigation is folded behind the menu button
 // (kopf-menue.spec.ts), so it is opened first and measured open. At the default font size: on narrow screens two
 // entries of equal width per row that fill the row together with the gap, and an odd last entry, if a language has an
-// odd number of entries, spans the whole row (global.css, "Small screens"): German four rows, the last ("Kontakt")
+// odd number of entries, spans the whole row (global.css, "Small screens"): German four rows, the last ("Über mich")
 // alone across the row, English three rows of two; on wide screens one row.
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
@@ -169,7 +170,7 @@ test.describe('main navigation at the default font size', () => {
         SCHMAL_GROSS,
         async ({ page }) => {
           // As many rows as the entries of the language need (eintraege): German seven, so three rows of two and
-          // "Kontakt" alone across the fourth; English six, three rows of two. The full-width final row exists only
+          // "Über mich" alone across the fourth; English six, three rows of two. The full-width final row exists only
           // while a language has an odd number of entries.
           const texte = await eintraege(sprache);
           const soll = rasterReihen(texte);

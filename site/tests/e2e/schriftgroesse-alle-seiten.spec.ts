@@ -11,7 +11,8 @@
 // CI share. The pages come from the source (seitenliste.ts), so new pages and articles are checked without a list to
 // keep; the first test checks against the crawler (crawl.ts: every sitemap page in both languages, every other page
 // the site links to and the 404 page) that they are exactly the pages the site delivers. The second does the same for
-// the pages with stacked tables (TABELLEN_SEITEN), which tabellen-schriftgroesse.spec.ts checks at twice the size.
+// the pages with stacked tables (TABELLEN_SEITEN) and those with the cards of the sets (KARTEN), which
+// tabellen-schriftgroesse.spec.ts checks at twice the size.
 //
 // Not checked on purpose: breaks in the middle of a word. Long compounds in running text, such as
 // "Datenverarbeitungsvereinbarung", have to break at 320 px with large type, and hyphenation depends on dictionaries the
@@ -22,15 +23,24 @@
 // Artikel)"). Kept as a guard against a reported bug in the target group cards that the redesign of 11 December 2026
 // removed: "Noch keine Artikel" did not wrap and the page scrolled sideways.
 //
+// Articles whose text begins with the H2 „Kurz gesagt“ / “In short” (KURZ_GESAGT_SEITEN, from the source): in the same
+// page load at the default font size, the viewport then set to a phone screen of 390 × 844 px (as CLAUDE.md measures,
+// „Übersichtlichkeit bei sichtbaren Änderungen“), the first point of that summary ends on the first screen, as loaded,
+// not scrolled (operator, 18 December 2026: „Kurz gesagt“ before the title photo).
+//
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks every page at these widths and type sizes for the same layout in both.
+import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
+import { artikelPfad, quellartikel } from './artikelquellen';
 import { htmlSeiten, test } from './crawl';
-import { ohneBasisPfad, spracheAusPfad } from './hilfen';
+import { ohneBasisPfad, spracheAusPfad, type Sprache } from './hilfen';
 import { SCHMAL_GROSS } from './projekte';
 import {
   BREITEN_ALLE_SEITEN,
+  KARTEN,
   laden,
+  NORMALE_WURZEL,
   SCHRIFTEN,
   STARTSEITEN_DOPPELT,
   VERDOPPELUNGEN,
@@ -75,7 +85,7 @@ function hatStapel(html: string): boolean {
 }
 
 test(
-  'the pages with stacked tables found in src/ are exactly the HTML pages the site delivers with stacked tables',
+  'the pages with stacked tables found in src/ are exactly the HTML pages the site delivers with stacked tables; the same for the cards of the sets',
   SCHMAL_GROSS,
   async ({ crawl, baseURL }) => {
     const geliefert = htmlSeiten(crawl)
@@ -88,6 +98,15 @@ test(
     // Control: the stacked tables of the calculators (in their closed collapsible blocks) are found in the delivered
     // HTML.
     expect(geliefert, 'pages with stacked tables from the crawler').toContain('rechner/');
+    // The cards of the sets (KARTEN in schriftgroesse.ts), which tabellen-schriftgroesse.spec.ts checks the same way:
+    // exactly on the pages the site delivers with them.
+    const mitKarten = htmlSeiten(crawl)
+      .filter((a) => /<ul\b[^>]*\sclass="set-karten"/.test(a.text ?? ''))
+      .map((a) => ohneBasisPfad(a.url, baseURL!))
+      .sort();
+    expect([...KARTEN.seiten].sort(), 'pages with the cards of the sets in KARTEN and from the crawler').toEqual(
+      mitKarten,
+    );
   },
 );
 
@@ -125,13 +144,82 @@ async function pruefen(
   }
 }
 
+/** A phone screen as CLAUDE.md measures the first screen. */
+const HANDY = { width: 390, height: 844 };
+/**
+ * The first line of an article text that begins with the summary, per language: an H2 whose text begins with
+ * „Kurz gesagt“ / “In short” as whole words (written out, not taken from src/lib/kurz-gesagt.ts, which is under test).
+ */
+const KURZ_GESAGT: Record<Sprache, RegExp> = {
+  de: /^##[ \t]+Kurz gesagt(?![\p{L}\p{N}])/u,
+  en: /^##[ \t]+In short(?![\p{L}\p{N}])/u,
+};
+/** Published articles whose text begins with „Kurz gesagt“ / “In short” (path without base). */
+const KURZ_GESAGT_SEITEN = new Set(
+  (['de', 'en'] as const).flatMap((sprache) =>
+    quellartikel(sprache)
+      .filter((a) => {
+        if (a.entwurf) return false;
+        const rumpf = readFileSync(a.url, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
+        return KURZ_GESAGT[sprache].test(rumpf.split(/\r?\n/).find((z) => z.trim() !== '') ?? '');
+      })
+      .map(artikelPfad),
+  ),
+);
+
+/**
+ * The page as loaded, the viewport set to HANDY: the first point of „Kurz gesagt“ (the first item of the list right
+ * after that H2, else the element after it) ends on the first screen. Positions in the page, so scrolling does not count.
+ */
+async function ersterPunktImErstenBildschirm(page: Page, pfad: string) {
+  await page.setViewportSize(HANDY);
+  const m = await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+    const h2 = document.querySelector('main article .prose > h2:first-child');
+    const danach = h2?.nextElementSibling;
+    const punkt = danach?.matches('ul, ol') ? danach.querySelector(':scope > li') : danach;
+    const r = punkt?.getBoundingClientRect();
+    return {
+      viewport: [innerWidth, innerHeight],
+      ueberschrift: h2?.textContent?.trim() ?? '',
+      punkt: punkt?.textContent?.trim().slice(0, 50) ?? '',
+      oben: r ? r.top + scrollY : NaN,
+      unten: r ? r.bottom + scrollY : NaN,
+    };
+  });
+  expect(m.viewport, `/${pfad}: viewport`).toEqual([HANDY.width, HANDY.height]);
+  expect(m.ueberschrift, `/${pfad}: first H2 of the text`).toMatch(/^(?:Kurz gesagt|In short)(?![\p{L}\p{N}])/u);
+  expect(m.punkt, `/${pfad}: first point`).not.toBe('');
+  expect(
+    m.unten,
+    `/${pfad}: first point „${m.punkt}…“ from ${m.oben} to ${m.unten} px, the first screen ends at ${HANDY.height} px`,
+  ).toBeLessThanOrEqual(HANDY.height);
+}
+
+test('the articles that begin with „Kurz gesagt“ / “In short” are found in the source', SCHMAL_GROSS, () => {
+  // Control: the four articles of the change of 18 December 2026 are among them.
+  expect([...KURZ_GESAGT_SEITEN]).toEqual(
+    expect.arrayContaining([
+      'blog/feuerstahl-mit-kindern/',
+      'blog/feuerstahl-worauf-achten/',
+      'en/blog/ferro-rods-with-children/',
+      'en/blog/buying-a-ferro-rod/',
+    ]),
+  );
+});
+
 for (const seite of ALLE_SEITEN) {
   test.describe(`/${seite.pfad}`, SCHMAL_GROSS, () => {
     for (const schrift of SCHRIFTEN) {
-      test(`with ${schrift.name}: no sideways scrolling, nothing outside the viewport, no text cut off at ${BREITEN_ALLE_SEITEN.join(' and ')} px width`, async ({
+      const kurzGesagt = schrift.wurzel === NORMALE_WURZEL && KURZ_GESAGT_SEITEN.has(seite.pfad);
+      test(`with ${schrift.name}: no sideways scrolling, nothing outside the viewport, no text cut off at ${BREITEN_ALLE_SEITEN.join(' and ')} px width${kurzGesagt ? `; the first point of „Kurz gesagt“ / “In short” on the first screen at ${HANDY.width} × ${HANDY.height}` : ''}`, async ({
         page,
       }) => {
         await pruefen(page, seite, schrift, BREITEN_ALLE_SEITEN);
+        if (kurzGesagt)
+          await test.step(`first point of „Kurz gesagt“ / “In short” at ${HANDY.width} × ${HANDY.height}`, () =>
+            ersterPunktImErstenBildschirm(page, seite.pfad));
       });
     }
     if (!(STARTSEITEN_DOPPELT.seiten as readonly string[]).includes(seite.pfad)) return;

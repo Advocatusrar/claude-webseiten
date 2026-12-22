@@ -6,12 +6,12 @@
 # verbindung-shockcord-worauf-achten erscheinen als „(Artikel folgt)“, bis diese Artikel veröffentlicht sind.
 # Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
 # Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
-# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13 und 2026-12-22): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2026-12-04
-stand: 2026-12-13
-updatedDate: 2026-12-13
+stand: 2026-12-22
+updatedDate: 2026-12-22
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -35,7 +35,7 @@ Die Macht des Strikers möge mit dir sein =)
 
 Kurz gesagt: Achte beim Striker zuerst auf die Kante. Sie muss härter sein als der Stab, scharf und idealerweise 2 bis 6 cm lang. Mindestens zwei Kanten sollten es sein, damit Links- und Rechtshänder ihn nutzen können. Dazu kommen ein langer Griff und ein Lanyard-Loch.
 
-Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt über 100 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
+Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt 160 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
 
 Im Bushcraft-Alltag höre ich meistens Striker statt Schaber. Nach meiner Erfahrung ist das auch im deutschsprachigen Raum der gängige Fachbegriff.
 
@@ -64,7 +64,7 @@ Ein längerer Griff hilft dir zusätzlich, mehr Kraft auf den Ferrocerium-Stab z
 
 ![Balkendiagramm: Zahl und Länge der scharfen Kanten an elf Strikern. Sieben haben zwei oder vier Kanten, vier nur eine. Lebe die Wildnis XXL hat vier Kanten mit je 9,0 cm, Exotac polySTRIKER XL vier mit je 0,8 cm. Alle Werte stehen in der Tabelle unter dem Diagramm.](../../assets/bilder/striker-kanten.svg)
 
-Tabelle: Kanten und Griff an elf Strikern, eigene Messungen (Datenstand 22. November 2026)
+Tabelle: Kanten und Griff an elf Strikern, eigene Messungen (Datenstand: Kanten 29. September 2026, Griff 22. November 2026)
 
 | Striker | Scharfe Kanten | Länge je Kante | Nutzbarer Griff | Hinweis |
 | --- | --- | --- | --- | --- |
@@ -82,10 +82,10 @@ Tabelle: Kanten und Griff an elf Strikern, eigene Messungen (Datenstand 22. Nove
 
 Drei Dinge fallen auf:
 
-- Sieben von elf Strikern haben zwei oder vier scharfe Kanten, vier haben nur eine. Meinen ersten Praxistest habe ich bewusst so aufgebaut, dass Anfänger mehr Möglichkeiten für eine scharfe Kante haben und weniger auf die richtige Haltung des Strikers achten müssen. In diesem Praxistest hat sich gezeigt, dass mehrere scharfe Kanten Vorteile haben:
+- Sieben von elf Strikern haben zwei oder vier scharfe Kanten, vier haben nur eine. Meinen Praxistest mit Kindern von 5 bis 10 Jahren habe ich bewusst so aufgebaut, dass Anfänger mehr Möglichkeiten für eine scharfe Kante haben und weniger auf die richtige Haltung des Strikers achten müssen. In meinen Praxistests hat sich gezeigt, dass mehrere scharfe Kanten Vorteile haben:
   - Anfänger, Jugendliche und Kinder kommen leichter damit zurecht.
   - Auch Linkshänder können den Striker bedienen und ihre dominante Hand nutzen.
-- Viele Kanten heißt nicht lange Kanten. Der Exotac polySTRIKER XL hat vier Kanten mit je 0,8 cm, der Lebe die Wildnis XXL vier mit je 9,0 cm. Ob kurze Kanten leicht zu treffen sind, etwa für Kinder, zeigt erst ein Praxistest.
+- Viele Kanten heißt nicht lange Kanten. Der Exotac polySTRIKER XL hat vier Kanten mit je 0,8 cm, der Lebe die Wildnis XXL vier mit je 9,0 cm. Längere Kanten sind leichter in der Handhabung, für Anfänger genauso wie für Kinder und Jugendliche.
 - Der nutzbare Griff reicht von 3,0 cm bis 9,0 cm. Alle Griffmaße habe ich mit dem Maßstab gemessen. Zusätzlich habe ich den Feuerstab in meine Hand gelegt, um die Griffverlängerung zu messen. Sie wird im Artikel über die [Verbindung aus Paracord oder Schnur](../verbindung-shockcord-worauf-achten/) wichtig. Bei Modellen ohne Griff habe ich mich an der Grenze der Schmauchspuren auf dem Metall orientiert.
 
 ![Balkendiagramm: nutzbare Grifflänge an elf Strikern, von 3,0 cm beim Light My Fire Army bis 9,0 cm beim Sharpal 129N. Alle Werte stehen in der Tabelle weiter oben.](../../assets/bilder/striker-griff.svg)
@@ -108,11 +108,7 @@ Bei Birkenrinde stört mich der Griff. Er ist breiter als die Schabkanten an den
 
 ### Sharpal 129N als Funkenmonster
 
-Der Sharpal hat etwas kürzere, sehr stabile und scharfe 90°-Kanten aus Wolframkarbid. Die Kanten habe ich mit 2 × 2 cm gemessen. Links- und Rechtshänder können den Striker benutzen. Der lange Griff mit Lanyard-Loch ist für mich ein großer Pluspunkt gegenüber den meisten anderen Strikern. Beim Abschaben von Birkenrinde ist der Griff allerdings auch hier im Weg.
-
-Kann die Kante für einen Mischmetallstab zu hart sein? Beim Testen hatte ich bei drei Feuerstählen den Eindruck, dass der Stab für den Sharpal 129N zu weich war. So habe ich es beim Ours Furtif XL, beim Exotac polySTRIKER XL und beim Silent Bushcraft XXXL notiert.
-
-Bei manchen Versuchen mit dem Sharpal löste sich nur ein einzelner länglicher Span, der glühte. Bei welchem Stab das jeweils passiert ist, habe ich in meiner Messreihe nicht festgehalten.
+Der Sharpal hat deutlich kürzere, sehr stabile und scharfe 90°-Kanten aus Wolframkarbid. Die Kanten habe ich mit 2 × 2 cm gemessen. Links- und Rechtshänder können den Striker benutzen. Der lange Griff mit Lanyard-Loch ist für mich ein großer Pluspunkt gegenüber den meisten anderen Strikern. Beim Abschaben von Birkenrinde ist der Griff allerdings auch hier im Weg.
 
 ### Forest Fundamentals Striker zum Schaben von Zunder
 
@@ -133,6 +129,8 @@ Für Anfänger finde ich dieses Modell unbrauchbar. Man muss die einzige scharfe
 Nicht unbedingt. In meiner Messreihe vom 23. November 2026 habe ich den Sharpal 129N, einen Striker mit Kanten aus Wolframkarbid, an zwölf Stäben benutzt und notiert, wie Stab und Striker zusammenpassen. Die Stäbe von Light My Fire Army und Wildo Fire-Flash Pro Large waren hart genug für ihn. Die Stäbe von Ours Furtif XL, Exotac polySTRIKER XL und Silent Bushcraft XXXL waren mir für ihn zu weich: Es gab große Späne, viel Abtrag und wenige Funken. Die Stäbe von Lebe die Wildnis XXL und Newaner XXL waren weich, ließen sich mit ihm aber nutzen.
 
 Das ist meine Einschätzung beim Benutzen, keine Härtemessung mit einem Messgerät, und den Abtrag habe ich nicht gewogen. Für dich heißt das: Kaufst du einen sehr harten Striker einzeln dazu, probier ihn mit deinem Stab aus, bevor du dich draußen darauf verlässt.
+
+Bei manchen Versuchen mit dem Sharpal löste sich nur ein einzelner länglicher Span, der glühte. Bei welchem Stab das jeweils passiert ist, habe ich in meiner Messreihe nicht festgehalten.
 
 ## Brauchen Anfänger einen anderen Striker als Geübte?
 

@@ -1,40 +1,46 @@
 ---
-// Calculator 2: rod size by age of the person using it. Server-rendered for the
-// default age (works without JavaScript) plus the complete table of all age groups.
+// Calculator 2: minimum rod length by age of the person using it. Server-rendered for the default age (works without
+// JavaScript) plus the table of the age groups. Two age ranges (decision of the operator, 18 December 2026): on
+// "Nach dem Feuerkurs" (`kinderSeite`) the slider covers 5 to 17 years with the groups below 18; on /rechner/ it covers
+// 18 to 80 years with the one group from 18 and points to "Nach dem Feuerkurs" for children. The data (all groups, the
+// slider ranges) stay in src/data/rechner.json. The lengths are the operator's rule, so there is no box with provisional
+// values, no column "Herkunft" and no diameter; the line "Stand: ..." gives the date of the rule (the result says "meine Regel").
 import En from './RechnerAlterEn.astro';
 import daten from '../data/rechner.json';
 import {
   altersAnzeige,
   altersgruppeText,
-  anteilAnnahmen,
   beschreibeWert,
-  laengeIstRegel,
-  spanneText,
+  gruppenImBereich,
+  hoechstesAlter,
+  laengeCmText,
   type RechnerDaten,
 } from '../lib/rechner';
 import { mitEinheit, zahlEingabe, zahlFlexibel } from '../lib/format';
 import { alleArtikel, fuerZielgruppe } from '../lib/blog';
 import { artikelpaare } from '../lib/artikelpaare';
 import { pfade, pfadeEn, url } from '../lib/url';
-import StatusMarke from './StatusMarke.astro';
 import Datum from './Datum.astro';
 
 interface Props {
   sprache?: 'de' | 'en';
+  /**
+   * Only on "Nach dem Feuerkurs": slider and table for the children's groups (5 to 17), and the sentence that the values do
+   * not decide whether a child may strike sparks. Without it (/rechner/): the group from 18 and a pointer to that page.
+   */
+  kinderSeite?: boolean;
 }
-const { sprache = 'de' } = Astro.props;
+const { sprache = 'de', kinderSeite = false } = Astro.props;
 const d = daten as unknown as RechnerDaten;
-const r = d.stablaenge_nach_alter.regler.alter;
+const regler = d.stablaenge_nach_alter.regler;
+const r = kinderSeite ? regler.kinder : regler.erwachsene;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
+const hoechstes = hoechstesAlter(gruppen);
 const anzeige = altersAnzeige(r.default, gruppen);
-const annahmen = anteilAnnahmen(gruppen);
-// Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from age 5).
-const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
-const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
-// The rule covers every age group (then it names both lengths), or only the younger ones (then it names the age).
-const regelAlle = regelGruppen.length === gruppen.length;
-const mitBegruendung = gruppen.some((g) => beschreibeWert(g.begruendung) !== '');
-const mitHandmassen = gruppen.some((g) => beschreibeWert(g.handmasse) !== '');
+// The groups of the shown age range; the rows keep the index of the full list (`data-gruppe`).
+const sichtbar = gruppenImBereich(gruppen, r);
+const mitBegruendung = sichtbar.some((g) => beschreibeWert(g.begruendung) !== '');
+const mitHandmassen = sichtbar.some((g) => beschreibeWert(g.handmasse) !== '');
 
 // Link for left-handers: best matching published article. Without one there is no
 // link (the target group page would be empty).
@@ -47,36 +53,20 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
 ---
 
 {sprache === 'en' ? (
-  <En artikelVorhanden={!!lhLink} artikelEn={lhEn} />
+  <En artikelVorhanden={!!lhLink} artikelEn={lhEn} kinderSeite={kinderSeite} />
 ) : (
   <section class="rechner" data-rechner="alter" aria-labelledby="rechner-alter">
     <h2 id="rechner-alter">Stablänge nach Alter: Welche Größe passt?</h2>
     <p>
-      Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter die Länge, eine Spanne für
-      den Durchmesser und einen Hinweis zur Aufsicht.
+      Ein Feuerstahl sollte zur Hand passen, die ihn hält. Der Rechner zeigt für ein Alter die Mindestlänge des Stabs
+      (Gesamtlänge).
+      {kinderSeite &&
+        ' Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das entscheidet die Aufsicht.'}
     </p>
-    {annahmen === 'alle' && regelGruppen.length > 0 && (
-      <p class="box box-hinweis" role="note">
-        <strong>Vorläufige Werte:</strong>{' '}
-        {regelAlle
-          ? 'Die Stablänge folgt meiner Regel: Ein Stab mit mindestens 20 cm Gesamtlänge ist für Kinder ab 5 Jahren geeignet, ab 16 Jahren genügen mindestens 7,5 cm.'
-          : `Die Stablänge bis ${regelBis} Jahre folgt meiner Regel: Ein Stab mit mindestens 20 cm Gesamtlänge ist für Kinder ab 5 Jahren geeignet.`}{' '}
-        Alle anderen Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter). Sie sind weder durch Quellen
-        belegt noch durch eigene Erfahrungswerte geprüft und keine Empfehlung. Ich ersetze sie durch eigene
-        Erfahrungswerte.
-      </p>
-    )}
-    {annahmen === 'alle' && regelGruppen.length === 0 && (
-      <p class="box box-hinweis" role="note">
-        <strong>Vorläufige Werte:</strong> Alle Werte dieses Rechners sind derzeit meine Annahmen (Platzhalter). Sie
-        sind weder durch Quellen belegt noch durch eigene Erfahrungswerte geprüft und keine Empfehlung. Ich ersetze sie
-        durch eigene Erfahrungswerte.
-      </p>
-    )}
-    {annahmen === 'einige' && (
-      <p class="box box-hinweis" role="note">
-        <strong>Vorläufige Werte:</strong> Einige Altersgruppen beruhen noch auf meinen Annahmen (Platzhalter). Sie sind
-        in der Tabelle unten als „Annahme“ gekennzeichnet und werden durch eigene Erfahrungswerte ersetzt.
+    {!kinderSeite && (
+      <p>
+        Für Kinder und Jugendliche von {regler.kinder.min} bis {regler.kinder.max} Jahren: Stablänge nach Alter auf der
+        Seite <a href={`${url(pfade.nachFeuerkurs)}#rechner-alter`}>Nach dem Feuerkurs</a>.
       </p>
     )}
 
@@ -155,104 +145,68 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
           <p class="ergebnis-satz" data-feld="satz">
             {anzeige.satz}
           </p>
-          <p data-zeile="aufsicht">
-            <strong>
-              <span data-feld="aufsicht-titel">{anzeige.aufsichtTitel}</span>:
-            </strong>{' '}
-            <span data-feld="aufsicht">{anzeige.aufsicht}</span>
-          </p>
           <p data-zeile="begruendung" hidden={!anzeige.begruendung}>
             <strong>Begründung:</strong> <span data-feld="begruendung">{anzeige.begruendung}</span>
           </p>
           <p data-zeile="handmasse" hidden={!anzeige.handmasse}>
             <strong>Handmaße:</strong> <span data-feld="handmasse">{anzeige.handmasse}</span>
           </p>
-          <p data-zeile="status" hidden={!anzeige.status}>
-            <strong>Herkunft der Werte:</strong> <span data-feld="status">{anzeige.status}</span>
-          </p>
         </div>
+        <p class="klein">
+          Stand: <Datum datum={d.stablaenge_nach_alter.stand ?? d.stand ?? ''} />
+        </p>
         <p class="sr-only" role="status" data-ansage></p>
         <p class="klein">
-          {regelGruppen.length > 0
-            ? 'Die Länge folgt meiner Regel, die Spannen für den Durchmesser sind vorläufige Richtwerte. '
-            : 'Die Spannen sind vorläufige Richtwerte. '}
-          Probier den Stab am besten vorher in der Hand aus, bei Kindern gemeinsam mit ihnen.
+          Probier den Stab am besten vorher in der Hand aus{kinderSeite && ', bei Kindern gemeinsam mit ihnen'}.
         </p>
       </div>
     </div>
 
-    <details class="aufklapp">
-      <summary>
-        <h3 class="aufklapp-titel">Alle Altersgruppen</h3>
-      </summary>
-      <div class="aufklapp-inhalt">
-        <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
-          <table class:list={[{ 'tabelle-breit': mitBegruendung || mitHandmassen }]}>
-            <caption id="alt-tabelle-caption">
-              <span class="caption-text">
-                {annahmen === 'keine'
-                  ? 'Richtwerte zu Stabgröße und Aufsicht nach Alter'
-                  : 'Neue Richtwerte zu Stabgrößen'}
-                {d.stand && (
-                  <>
-                    , Stand: <Datum datum={d.stand} />
-                  </>
-                )}
-              </span>
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Alter</th>
-                <th scope="col">Stablänge</th>
-                <th scope="col">Aufsicht</th>
-                <th scope="col">Durchmesser</th>
-                {mitBegruendung && <th scope="col">Begründung</th>}
-                {mitHandmassen && <th scope="col">Handmaße</th>}
-                <th scope="col">Herkunft</th>
-              </tr>
-            </thead>
-            <tbody>
-              {gruppen.map((g, i) => {
-                const aktiv = i === anzeige.gruppeIndex;
-                return (
-                  <tr data-gruppe={i} class:list={[{ aktiv }]}>
-                    <th scope="row">
-                      {altersgruppeText(g, r.max)}
-                      <span class="markierung" data-markierung hidden={!aktiv}>
-                        Deine Auswahl
-                      </span>
-                    </th>
-                    <td class="zahl" data-label="Stablänge">
-                      {spanneText(g.laenge_mm)}
-                    </td>
-                    <td data-label="Aufsicht">{g.aufsicht ?? 'keine Angabe'}</td>
-                    <td class="zahl" data-label="Durchmesser">
-                      {spanneText(g.durchmesser_mm)}
-                    </td>
-                    {mitBegruendung && <td data-label="Begründung">{beschreibeWert(g.begruendung)}</td>}
-                    {mitHandmassen && <td data-label="Handmaße">{beschreibeWert(g.handmasse)}</td>}
-                    <td data-label="Herkunft">
-                      {laengeIstRegel(g) ? (
-                        <>
-                          <div>
-                            Länge: <StatusMarke eintrag={{ status: g.laenge_status, hinweis: g.laenge_hinweis }} />
-                          </div>
-                          <div>
-                            Durchmesser: <StatusMarke eintrag={{ ...g, begruendung: null }} />
-                          </div>
-                        </>
-                      ) : (
-                        <StatusMarke eintrag={{ ...g, begruendung: null }} />
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+    {sichtbar.length > 1 && (
+      <details class="aufklapp">
+        <summary>
+          <h3 class="aufklapp-titel">Alle Altersgruppen</h3>
+        </summary>
+        <div class="aufklapp-inhalt">
+          <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
+            <table class:list={[{ 'tabelle-breit': mitBegruendung || mitHandmassen }]}>
+              <caption id="alt-tabelle-caption">
+                <span class="caption-text">Mindestlänge des Stabs nach Alter</span>
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Alter</th>
+                  <th scope="col">Mindestlänge</th>
+                  {mitBegruendung && <th scope="col">Begründung</th>}
+                  {mitHandmassen && <th scope="col">Handmaße</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {sichtbar.map((g) => {
+                  const i = gruppen.indexOf(g);
+                  const aktiv = i === anzeige.gruppeIndex;
+                  return (
+                    <tr data-gruppe={i} class:list={[{ aktiv }]}>
+                      <th scope="row">
+                        {altersgruppeText(g, hoechstes)}
+                        <span class="markierung" data-markierung hidden={!aktiv}>
+                          Deine Auswahl
+                        </span>
+                      </th>
+                      <td class="zahl" data-label="Mindestlänge">
+                        {laengeCmText(g.laenge_mm)}
+                      </td>
+                      {mitBegruendung && <td data-label="Begründung">{beschreibeWert(g.begruendung)}</td>}
+                      {mitHandmassen && <td data-label="Handmaße">{beschreibeWert(g.handmasse)}</td>}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </details>
+      </details>
+    )}
   </section>
 )}
 
@@ -280,11 +234,8 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
     function aktualisieren(ansagen: boolean): void {
       const a = altersAnzeige(wert('alter'), gruppen);
       setzeText(root, 'satz', a.satz);
-      setzeText(root, 'aufsicht-titel', a.aufsichtTitel);
-      zeile('aufsicht', a.aufsicht);
       zeile('begruendung', a.begruendung);
       zeile('handmasse', a.handmasse);
-      zeile('status', a.status);
 
       root.querySelectorAll<HTMLTableRowElement>('tr[data-gruppe]').forEach((tr) => {
         const aktiv = Number(tr.dataset.gruppe) === a.gruppeIndex;
@@ -295,7 +246,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
 
       const haendigkeit = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value;
       if (hinweis) hinweis.hidden = haendigkeit !== 'links';
-      if (ansagen) ansage(`${a.satz} ${a.aufsichtTitel}: ${a.aufsicht}`);
+      if (ansagen) ansage(a.satz);
     }
 
     aktualisieren(false);

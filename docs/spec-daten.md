@@ -1,12 +1,39 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
 Status: freigegeben
-Version: 1.1
+Version: 1.6
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
+Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
+Set, nach der Gesamtplatzierung sortiert). Auf der Karte stehen sichtbar die Gesamtplatzierung, die nutzbare
+Stablänge mit Anteil und Balken, die scharfen Kanten des Strikers und, nur bei „ja“, die Marken „Für Kinder geeignet“ und „Für
+Linkshänder geeignet“ (seit 1.5 als Band, nebeneinander oder untereinander); ein Vorschaubild links neben dem Namen, wo ein Foto vorliegt (`src/lib/set-fotos.ts`). Alles andere
+steht je Karte unter „Alle Maße“ (Stab gesamt, Durchmesser, Griff Striker und freie Schnur gehören dazu). Im Block „Eignung“ steht
+bei „ja“ nur noch die Regel dahinter. Kein Wert fällt weg.
+Änderung 1.3, Entscheidung des Betreibers am 18.12.2026: Der Gesamtplatz (seit 1.5 „Gesamtplatzierung“) auf der Karte heißt „2 von 13, berechnet“; Anteil („58 % berechnet“)
+und Balken stehen auf einer Zeile nebeneinander. Die Liste heißt „Übersicht“, nicht „Tabelle“ (Meta-Beschreibung, Set-Finder-Link
+„Vergleichsübersicht“). Der Rechensatz zum Gesamtplatz (seit 1.5 zur Gesamtplatzierung) nennt die fünf Werte (nutzbare Stablänge, Stab gesamt, freie Schnur,
+Durchmesser, Griff des Strikers). Die Regel im Block „Eignung“ bleibt.
+Änderung 1.4, Entscheidung des Betreibers am 18.12.2026: Der Rechensatz lautete in der alten Fassung (bis 1.4): „Der Gesamtplatz ergibt sich aus dem Durchschnitt der
+Plätze bei fünf Werten: nutzbare Stablänge, Gesamtlänge des Stabs, freie Schnur, Durchmesser des Stabs und Griff des Strikers. Bei jedem
+Wert bekommt der größte Wert Platz 1, alle fünf zählen gleich. Fehlt ein Wert, zählt er als letzter Platz.“ In der neuen Fassung (seit 1.5) beginnt er mit „Die Gesamtplatzierung ergibt sich aus dem Durchschnitt der Plätze“ (Wortlaut siehe Änderung 1.5). Der Text galt für Vergleichsseite und
+Produktseite, `PLATZ_HINWEIS` in `src/lib/messdaten.ts`; die Klammer zum Durchmesser und „Berechnet aus meinen Messwerten.“ fallen weg). Die
+Werte der Karte stehen auch unter „Alle Maße“. Hinter dem Anteil („58 %“) liest ein Screenreader unsichtbar „der Gesamtlänge“ mit
+(„58 % der Gesamtlänge, berechnet“); sichtbar ändert sich nichts. Die Marken stehen auf einem Handy mit 360 Pixeln Breite nebeneinander (aufgehoben in 1.5).
+Änderung 1.5, Entscheidung des Betreibers am 18.12.2026: Der Name „Gesamtplatz nach Messwerten“ entfällt, überall heißt der berechnete Platz
+„Gesamtplatzierung“ (englisch „overall rank“): Beschriftung auf der Karte („Gesamtplatzierung“, Wert weiter „2 von 13, berechnet“),
+Sortiersatz („Sortiert nach der Gesamtplatzierung.“), Rechensatz („Die Gesamtplatzierung ergibt sich aus dem Durchschnitt der Plätze bei fünf
+Werten: …“, sonst unverändert), Satz im Set-Finder („Die Reihenfolge folgt der Gesamtplatzierung.“) und letzte Zeile der Tabelle der
+Produktseite („Gesamtplatzierung (berechnet)“, englisch „Overall rank (calculated)“). Die Marken „Für Kinder geeignet“ und „Für Linkshänder
+geeignet“ erscheinen als dunkelgrünes Band mit eingekerbtem Ende, goldenem Stern (reine Zierde, für Screenreader unsichtbar) und weißer fetter
+Schrift in 1 rem (Variante C2); sie stehen auf dem Handy wie am Desktop nebeneinander, wo es Platz gibt, sonst untereinander (die Festlegung
+„nebeneinander“ aus 1.2 und 1.4 entfällt).
+Änderung 1.6, Entscheidung des Betreibers am 18.12.2026 („aktuelle Sichtweise“): Die Eignung für Kinder bleibt als Kennzeichnung (mindestens 20 cm,
+ab 5 Jahren). Der Set-Finder bietet fünf Altersstufen (5 bis 8, 9 bis 11, 12 bis 14, 15 bis 17, ab 18 Jahren) und filtert sie nach der
+Mindest-Gesamtlänge der Stufe aus dem Altersrechner (siehe unten, Abschnitt zur Eignung der Sets).
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
-eine kompakte Set-Tabelle mit 13 Zeilen. Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
-Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile klappt „Alle Maße“
-auf (`<details>`, ohne Skript) mit den drei Blöcken Stab, Striker und Schnur; kein bisher angezeigter Wert fällt weg. Ein Stab oder
+eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
+Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
+auf (`<details>`, ohne Skript) mit den drei Blöcken Stab, Striker und Schnur (seit 1.2 mit einem vierten Block „Eignung“); kein bisher angezeigter Wert fällt weg. Ein Stab oder
 Striker ohne Set bricht den Build ab, weil seine Werte sonst nirgends stünden.
 
 ## Ziel
@@ -30,9 +57,9 @@ Personenangaben.
    Lochdurchmesser („Loch am Striker“), dazu berechnet Griff gesamt.
 3. **Sets** (13, Blatt „Übersicht“): welcher Stab, welcher Striker, Schnurlänge (einfache Strecke), Schnurmessung
    (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Schnurlänge, Puffer und Mindestschnur.
-4. **Berechnete Werte** sind in der Tabelle und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
+4. **Berechnete Werte** sind auf der Seite und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
    Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
-   erscheinen einmal unter der Tabelle.
+   erscheinen einmal unter den Karten.
 5. **Puffer und Mindestschnur** werden angezeigt, mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
 6. **Testmethodik** im Vergleichstest um Messmittel und die Definitionen der Maße ergänzt (siehe unten).
 
@@ -65,9 +92,26 @@ Personenangaben.
   das Feld `ungeprueft`; „nein“ vergibt keine Regel. Stand: 3 Sets für Kinder (Beast 8, Ödland XXL 20 cm, Silent Bushcraft XXXL),
   9 Sets für Linkshänder. Gemessene Sets stehen nicht in der Produkttabelle des Vergleichstests und damit nicht in deren
   Spalten „Linkshänder“ und „Kinderfreundlich“.
+  Entscheidung des Betreibers am 18.12.2026: Die Kennzeichnung „für Kinder“ (`kinderfreundlich: ja`, mindestens 20 cm, ab 5 Jahren)
+  bleibt unverändert. Der Set-Finder filtert die Altersstufe aber nicht mehr damit, sondern nach der Mindest-Gesamtlänge der
+  Altersgruppe aus `site/src/data/rechner.json` (5 bis 8 Jahre 20 cm, 9 bis 11 Jahre 15 cm, 12 bis 14 Jahre 12 cm, 15 bis 17 Jahre
+  9,5 cm, ab 18 Jahren 7,5 cm; eine Quelle mit dem Altersrechner). Passende Sets je Stufe heute: 3, 5, 9, 12, 12 (ohne „Bushmen Hardy XL,
+  ab Werk“ und ohne die übrigen Filter). Für 5 bis 14 Jahre kann mit dem Gaskocher „kein passendes Set“ herauskommen (so gewollt).
+  Entscheidung des Betreibers am 14.12.2026: Einschätzung „harter Feuerstahl“ (`harter_feuerstahl: ja`) für genau zwei Sets,
+  Wildo Fire-Flash Pro Large und Light My Fire Army. Das ist **keine Messung** und kein Testergebnis, sondern die
+  Einschätzung des Betreibers (die Seiten sagen „nach meiner Einschätzung“). Sie steht nicht in der Excel-Datei; das Skript
+  schreibt sie aus der Liste `HARTE_FEUERSTAEHLE`, sonst löschte der nächste Import sie. Alle anderen Sets bleiben
+  `ungeprueft`; „nein“ vergibt keine Regel. Gelesen wird das Feld nur vom Set-Finder (`site/src/lib/setfinder.ts`, Zweck
+  „Für den Gaskocher beim Camping“).
+  Die Grenzen der beiden Eignungsregeln, die Liste der harten Sets und die Liste der Sets ohne Striker im Lieferumfang
+  stehen in einer Datei, `site/src/data/set-regeln.json`. Das Import-Skript und die Seite lesen sie beide, sodass der
+  Regelsatz des Set-Finders nicht etwas anderes sagen kann, als gefiltert wurde. Der Build des Set-Finders bricht ab, wenn
+  die Produktdateien nicht genau die Sets der Listen tragen (etwa nach Umbenennung in der Excel-Datei).
 - **Sharpal 129N und Silent Bushcraft XXXL:** Der Sharpal ist nur ein Ersatz-Striker für den Silent Bushcraft XXXL,
   der ohne Striker kommt, nicht der Referenz-Striker der Testmethode (Entscheidung des Betreibers am 11.12.2026). Die
-  Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar).
+  Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar). Dass der Striker nicht zum Lieferumfang gehört, steht als
+  Feld `striker_nicht_im_lieferumfang: true` in den Messdaten des Sets (das Skript schreibt es für die Sets der Liste in
+  `set-regeln.json`); der Set-Finder liest es, nicht den Notiztext.
 - **Rangliste und Rechner** zu Einsatzzwecken: Schritt 3.
 
 ## Begriffe und Messmethode
@@ -93,11 +137,10 @@ Betreibers.
   zusammen mit dem Wildo-Striker. Ein Test steht nicht dahinter. Das Skript trägt den Satz in `NOTIZEN` ein
   (englisch: „I use the rod with the Wildo striker.“).
 - **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
-  Notiz des Sets (Block „Schnur“ unter „Alle Maße“) und als Marke „Annahme“ unter der freien Schnurlänge in der Zeile
-  des Sets. Die Marke kommt aus dem Feld `striker_verlaengerung_annahme` (`true`) in den Messungen des Sets; das Skript
+  Notiz des Sets (Block „Schnur“ unter „Alle Maße“) und als Marke „Annahme“ hinter der freien Schnurlänge im Block „Schnur“. Die Marke kommt aus dem Feld `striker_verlaengerung_annahme` (`true`) in den Messungen des Sets; das Skript
   setzt es, wenn die Notiz der Excel-Datei „Annahme für die Striker-Verlängerung“ enthält.
-- **Durchmesser aus Foto:** Jeder aus einem Foto vermessene Stabdurchmesser trägt in der Zeile des Sets die Marke „aus
-  Foto“ („from photo“), aus `durchmesser_herkunft: foto`.
+- **Durchmesser aus Foto:** Jeder aus einem Foto vermessene Stabdurchmesser steht im Block „Stab“ unter „Alle Maße“
+  mit der Zeile „Herkunft Durchmesser“: „aus einem Foto vermessen“ („measured from a photo“), aus `durchmesser_herkunft: foto`.
 - **Tester:** „Funken & Stahl“.
 - **Datenstand:** Längen, Griffe und Paracordverlängerungen am Stab 21.11.2026. Durchmesser 10.11.2026 bei acht Stäben;
   bei Ödland, Ember Rock, Newaner und Silent Bushcraft aus einem Foto vermessen (kein eigenes Datum). Lochdurchmesser
@@ -142,21 +185,23 @@ Betreibers.
 
 ## Abnahmekriterien
 
-- [ ] Alle 13 Sets erscheinen im Vergleichstest in einer Tabelle, deutsch und englisch, und alle 12 Stäbe und 11 Striker mit
+- [ ] Alle 13 Sets erscheinen im Vergleichstest als Karten, deutsch und englisch, und alle 12 Stäbe und 11 Striker mit
       allen Werten unter „Alle Maße“ ihres Sets, mit den Werten aus der Datei; Zahlen stimmen mit der Datei überein (Test gegen eine Prüfliste).
 - [ ] Berechnete Werte (Griffstrecke, Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
-      in der Tabelle („berechnet“ im Spaltenkopf und bei den Werten unter „Alle Maße“) und im Schema (Feldname und Kommentar in
+      auf der Karte und unter „Alle Maße“ („berechnet“ bei den Werten) und im Schema (Feldname und Kommentar in
       `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
       Mindestschnur zusätzlich als „nicht in der Praxis geprüft“.
 - [ ] Kein Wert erscheint, der nicht in der Datei steht oder daraus berechnet ist (nur die Spalten mit „berechnet“); leere Felder bleiben leer; keine Händler- oder
       Herstellerangabe, außer dem Kantenmaterial des Sharpal 129N als eigener Satz „laut Hersteller“ mit Quelle.
 - [ ] Keine interne Herkunftsangabe (Programm, Foto- oder Dateiname) auf der Seite.
 - [ ] Keine Personendaten im Repo und auf der Website (Prüfung im Test); die Excel-Datei liegt nicht im Repo.
-- [ ] Die Statusbox des Vergleichstests sagt, dass es eigene Messungen von Maßen sind und die Zündtests noch nicht
-      veröffentlicht sind; nirgends steht „getestet“ oder „Testergebnisse“ für diese Daten. Es gibt kein
-      schema.org-`Review` und kein `Product` für Produkte, die nur Messungen haben.
+- [ ] Die Statusbox des Vergleichstests (im Kopf der Seite, hinter dem Knopf zu den Sets) nennt nur die Zahlen der
+      gemessenen Stäbe, Striker und Sets (Entscheidung des Betreibers vom 17.12.2026); Zündtests erwähnt sie nicht, und
+      auf der ganzen Website steht kein Satz, der den Stand der Zündtests meldet. Nirgends steht „getestet“ oder
+      „Testergebnisse“ für diese Daten. Es gibt kein schema.org-`Review` und kein `Product` für Produkte, die nur
+      Messungen haben.
 - [ ] Testmethodik nennt Messmittel und die Definitionen von nutzbarer Länge, Griff, Schnur, freier Länge, Puffer und
       Mindestschnur; sie beschreibt Pullback noch nicht.
 - [ ] Englische Fassung von einem zweiten Agenten gegen die deutsche geprüft.
-- [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Tabelle mit Kopfzeilen, auf dem
-      Handy lesbar, „Alle Maße“ je Zeile mit Tastatur und Screenreader bedienbar).
+- [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Karten als Liste, Werte als Liste mit sichtbaren Beschriftungen, auf dem
+      Handy lesbar, „Alle Maße“ je Karte mit Tastatur und Screenreader bedienbar).

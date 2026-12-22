@@ -1,18 +1,44 @@
-// The test method on a page of its own and its summary on the comparison page, rendered with the Astro container in
-// German and English.
+// The test method on a page of its own and the pointer to it on the comparison page, rendered with the Astro container
+// in German and English.
 // - /testmethode/ and /en/test-method/ show the whole of src/texte/testmethodik.md and src/texte/en/testmethodik.md:
-//   every heading of the Markdown as an H2 in the same order, the full running text, every link of it still a link
-//   (on the English page links to pages not translated yet would turn into "(coming soon)"); one H1, a title and a
-//   description of their own, breadcrumbs Start / Home › comparison › test method with the matching BreadcrumbList, a
-//   WebPage in JSON-LD, canonical, hreflang de, en and x-default and the language switcher.
-// - The comparison page keeps the section #so-testen-wir / #how-i-test as a summary: the table "Messgrößen auf einen
-//   Blick" / "Measurements at a glance" exactly once, with the rows of the Markdown table (taken from the Markdown, not
-//   kept twice), none of the other headings and no paragraph or list item of the method, and a link to the new page.
-//   The box at the top still links to the anchor, with and without tested products.
+//   every heading of the Markdown in the same order (H2, the two of the suitability H3), the full running text, every
+//   link of it still a link (on the English page links to pages not translated yet would turn into "(coming soon)"); the
+//   table "Messgrößen auf einen Blick" / "Measurements at a glance" under its heading with every row of the Markdown;
+//   one H1, a title and a description of their own, breadcrumbs Start / Home › comparison › test method with the
+//   matching BreadcrumbList, a WebPage in JSON-LD, canonical, hreflang de, en and x-default and the language switcher.
+//   The section "Messungen ohne Zündtest" / "Measurements without ignition tests" says the dimensions are my own
+//   measurements without ignition tests, no test results, and nothing says that ignition tests are not published yet
+//   (operator's decision of 17 December 2026).
+// - Structure (operator's decisions of 22 December 2026, .claude/rules/vergleichstest.md, "So teste ich"): exactly the
+//   six sections of the procedure (conditions, dimensions, material removed, strikes to ignition, tether, repetitions)
+//   show their H2 and one paragraph, the core sentence, and put the rest into one closed details.aufklapp with a title
+//   of its own (no heading of the page, no two alike), the Markdown in it rendered; every other section folds nothing,
+//   so the two tables, the suitability (with its two H3), the origin, safety and limits stay visible. Origin: "Selbst
+//   gekauft" / "Bought by me" instead of retailer, date of purchase and price; the rod of a set with the supplied and
+//   with the reference striker, the values of the set with the first, those of the rod and of the calculator with the
+//   second. That print shows the folded text and a click opens it: tests/e2e/quellen-klappe.spec.ts.
+// - Measuring instruments: lengths with the folding rule of accuracy class II, diameters with the digital callipers,
+//   written out, the same on the test method page (instruments, table, procedure) and on "Über mich" / "About me"; no
+//   clause of either page pairs lengths with the callipers or diameters with the folding rule. Rounding to 0.01 mm
+//   (diameters) and whole millimetres (lengths): the sentence of the method, and the product files keep to it (at most
+//   two decimals in mm, one in cm).
+// - No source of a page calls the usable rod length "freie Länge" / "free length" (only the free cord length of a set
+//   keeps "frei"). The name in the lifetime calculator: tests/unit/rechner-seite.test.ts; its explanation in "Begriffe
+//   erklärt" of the comparison page, the same as in the method: tests/unit/messdaten.test.ts.
+// - The comparison page keeps the section #so-testen-wir / #how-i-test (old links land there), since 17 December 2026
+//   with its heading and one sentence that links the test method page, nothing else: no list, no table (the table of the
+//   method is nowhere on the page, nor its title), none of the headings and no paragraph or list item of the method. The
+//   box at the top links to the test method page where it has a link (without measurements, and with tested products),
+//   no longer to the anchor of the section, and no link on the page leads to that anchor (operator's decision of
+//   17 December 2026); without products it says only where the test method is, nothing of test results being prepared.
+//   The meta description ends with the links to the test method and the calculators, no "Testmethode in Kürze" any more.
 // - "Über mich" / "About me" link to the new page, not to the anchor; llms.txt names the new page.
-// - tabelleNachUeberschrift (src/lib/methode.ts) stops the build when the heading or its table is missing.
+// - tabelleNachUeberschrift (src/lib/methode.ts) stops the build when the heading or its table is missing. No page uses
+//   it since 17 December 2026 (src/lib/methode.ts and site/CLAUDE.md: it goes together with its tests below); while it
+//   exists it stays tested, and the test of the real Markdown also checks the table the test method page shows.
 // Expectations come from the Markdown files; the addresses are those of docs/spec-englisch.md, item 2. The delivered
 // pages (layout, axe, sitemap, hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
+import { readdirSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { tabelleNachUeberschrift } from '../../src/lib/methode';
@@ -54,7 +80,13 @@ afterEach(() => {
 
 type Komponente = typeof Testmethode;
 
-/** What each language has: pages, Markdown, the table the comparison page shows and its anchor (spec item 2). */
+/**
+ * What each language has: pages, Markdown, the table of the method (shown on its page only since 17 December 2026), the
+ * anchor of the section on the comparison page (spec item 2), the sentence of that section (German written out; the
+ * English wording may still change in the review of the translation: one sentence), the sentence of the method that
+ * says the measurements are no test results (one sentence since 22 December 2026, before "Es sind keine
+ * Testergebnisse." / "They are not test results."), and the one on unpublished ignition tests that left it.
+ */
 const FALL: Record<
   Sprache,
   {
@@ -66,6 +98,11 @@ const FALL: Record<
     krumen: [string, string][];
     lang: string;
     folgt: string;
+    verweis: string | RegExp;
+    /** The text of the status box: without products, and with one product, tested (17 December 2026). */
+    kasten: { leer: string; getestet: string };
+    keineErgebnisse: string;
+    unveroeffentlicht: RegExp;
   }
 > = {
   de: {
@@ -81,6 +118,14 @@ const FALL: Record<
     ],
     lang: 'de-DE',
     folgt: '(Artikel folgt)',
+    verweis: 'Wie ich messe und teste, steht in der Testmethode.',
+    kasten: {
+      leer: 'Wie ich messe und teste, steht in der Testmethode.',
+      getestet: 'Stand der Tests: 1 von 1 Produkt habe ich selbst getestet. Wie, steht in der Testmethode.',
+    },
+    keineErgebnisse:
+      'Die Maße der Stäbe, Striker und Sets im Vergleichstest sind eigene Messungen ohne Zündtest, keine Testergebnisse.',
+    unveroeffentlicht: /Zündtests[^.]*nicht veröffentlicht/,
   },
   en: {
     methode: { seite: TestMethod, pfad: 'en/test-method/' },
@@ -95,11 +140,178 @@ const FALL: Record<
     ],
     lang: 'en-GB',
     folgt: '(coming soon)',
+    verweis: /^[^.]+\.$/,
+    kasten: {
+      leer: 'How I measure and test is described in the test method.',
+      getestet: 'Test status: I have tested 1 of 1 product myself. The test method explains how.',
+    },
+    keineErgebnisse:
+      'The dimensions of the rods, strikers and sets in the comparison are my own measurements without ignition tests, not test results.',
+    unveroeffentlicht: /not (?:yet )?published[^.]*ignition|ignition[^.]*not (?:yet )?published/,
   },
 };
 const SPRACHEN: Sprache[] = ['de', 'en'];
 /** Pair of the new page, from the address table of the specification. */
 const PAAR: Record<Sprache, string> = { de: FALL.de.methode.pfad, en: FALL.en.methode.pfad };
+
+/**
+ * The structure of the page (operator's decisions of 22 December 2026), written out: the six sections that fold the
+ * details of the procedure, the sections that stay visible (the second is "Messungen ohne Zündtest"), the H3 of the
+ * suitability, the sentence on the value of material removed that stays visible, the origin of a bought product and
+ * the words of the former origin, the rule for the rod of a set (supplied and reference striker).
+ */
+const AUFBAU: Record<
+  Sprache,
+  {
+    eingeklappt: string[];
+    sichtbar: string[];
+    eignung: { h2: string; h3: string[] };
+    kernsatz: { abschnitt: string; satz: string };
+    gekauft: { abschnitt: string; eintrag: string; alt: RegExp };
+    /** The item "Set": tested with both strikers, and which values count for set, rod and calculator. */
+    set: { eintrag: RegExp; zaehlt: string; rechner: string };
+  }
+> = {
+  de: {
+    eingeklappt: [
+      'Bedingungen und Ablauf',
+      'Maße und Gewicht',
+      'Abtrag pro Zug',
+      'Züge bis zur Zündung',
+      'Haltbarkeit der Verbindung',
+      'Wiederholungen und Ausreißer',
+    ],
+    sichtbar: [
+      'Was ich teste',
+      'Messungen ohne Zündtest',
+      'Messgrößen auf einen Blick',
+      'Bewertungen von 1 bis 5',
+      'Eignung für Linkshänder und für Kinder',
+      'Unabhängigkeit: Herkunft der Testprodukte',
+      'Sicherheit beim Testen',
+      'Grenzen des Verfahrens',
+    ],
+    eignung: {
+      h2: 'Eignung für Linkshänder und für Kinder',
+      h3: ['Eignung für Linkshänder', 'Eignung für Kinder'],
+    },
+    kernsatz: {
+      abschnitt: 'Abtrag pro Zug',
+      satz: 'Der Wert gilt für meine Technik und den Striker, den ich beim Ergebnis nenne.',
+    },
+    gekauft: {
+      abschnitt: 'Unabhängigkeit: Herkunft der Testprodukte',
+      eintrag: 'Selbst gekauft: von mir bezahlt, nicht vom Hersteller gestellt.',
+      alt: /Händler|Kaufdatum|Preis/,
+    },
+    set: {
+      eintrag: /^Set: .*\bmit dem mitgelieferten Striker\b.*\bzusätzlich mit dem Referenz-Striker\b/,
+      zaehlt: 'Beim Set zählen die Werte mit dem mitgelieferten Striker, beim Stab die Werte mit dem Referenz-Striker.',
+      rechner:
+        'In den Rechner fließt nur der Abtrag mit dem Referenz-Striker ein, nicht der Abtrag von Strikern am Referenz-Stab.',
+    },
+  },
+  en: {
+    eingeklappt: [
+      'Conditions and procedure',
+      'Dimensions and weight',
+      'Material removed per strike',
+      'Strikes to ignition',
+      'Tether durability',
+      'Repetitions and outliers',
+    ],
+    sichtbar: [
+      'What I test',
+      'Measurements without ignition tests',
+      'Measurements at a glance',
+      'Ratings from 1 to 5',
+      'Suitability for left-handed use and for children',
+      'Independence: origin of test products',
+      'Safety during testing',
+      'Limits of the method',
+    ],
+    eignung: {
+      h2: 'Suitability for left-handed use and for children',
+      h3: ['Suitability for left-handed use', 'Suitability for children'],
+    },
+    kernsatz: {
+      abschnitt: 'Material removed per strike',
+      satz: 'The value applies to my technique and the striker I name with the result.',
+    },
+    gekauft: {
+      abschnitt: 'Independence: origin of test products',
+      eintrag: 'Bought by me: paid for myself, not supplied by the manufacturer.',
+      alt: /retailer|purchase date|date of purchase|\bprice\b/i,
+    },
+    set: {
+      eintrag: /^Set: .*\bwith the supplied striker\b.*\balso with the reference striker\b/,
+      zaehlt: 'For the set, I use the values with the supplied striker; for the rod, those with the reference striker.',
+      rechner:
+        'Only the material removed with the reference striker enters the calculator, not the material that strikers remove from the reference rod.',
+    },
+  },
+};
+
+/**
+ * The measuring instruments (operator's decision 2 of 22 December 2026), written out: the items of the instruments on
+ * the test method page and under "Womit ich messe" / "What I measure with" on the about page, the instrument at the
+ * start of the rows "Länge" and "Durchmesser" of the table, and per page the pairs that would contradict them (a clause
+ * naming the instrument and the other quantity; the word "Länge" alone, not "Stablänge" or "Gesamtlänge").
+ */
+const MESSMITTEL: Record<
+  Sprache,
+  {
+    methode: string[];
+    ueber: { h2: string; eintraege: string[] };
+    tabelle: [string, RegExp][];
+    /** The rounding in "Maße und Gewicht" / "Dimensions and weight": 0.01 mm for diameters, whole millimetres for lengths. */
+    rundung: string;
+    widerspruch: [RegExp, RegExp][];
+  }
+> = {
+  de: {
+    methode: [
+      'Längen messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II.',
+      'Durchmesser messe ich mit einem digitalen Messschieber.',
+    ],
+    ueber: {
+      h2: 'Womit ich messe',
+      eintraege: [
+        'Durchmesser: mit einem digitalen Messschieber',
+        'Längen: mit einem Gliedermaßstab der Genauigkeitsklasse II',
+      ],
+    },
+    tabelle: [
+      ['Länge', /^Gliedermaßstab der Genauigkeitsklasse II,/],
+      ['Durchmesser', /^Digitaler Messschieber,/],
+    ],
+    rundung: 'Festlegung: Durchmesser runde ich auf 0,01 mm, Längen mit dem Gliedermaßstab auf ganze Millimeter.',
+    widerspruch: [
+      [/Messschieber/, /(?<!\p{L})Längen?(?!\p{L})/u],
+      [/Gliedermaßstab/, /Durchmesser/],
+    ],
+  },
+  en: {
+    methode: [
+      'I measure lengths with a folding rule of accuracy class II.',
+      'I measure diameters with digital callipers.',
+    ],
+    ueber: {
+      h2: 'What I measure with',
+      eintraege: ['Diameter: with digital callipers', 'Lengths: with a folding rule of accuracy class II'],
+    },
+    tabelle: [
+      ['Length', /^Folding rule of accuracy class II,/],
+      ['Diameter', /^Digital callipers,/],
+    ],
+    rundung:
+      'Specification: I round diameters to 0.01 mm, and lengths measured with the folding rule to whole millimetres.',
+    widerspruch: [
+      [/callipers/i, /(?<!\p{L})lengths?(?!\p{L})/iu],
+      [/folding rule/i, /diameters?/i],
+    ],
+  },
+};
 
 /** A product with a test of its own, so that the box at the top of the comparison page shows the state of the tests. */
 const GETESTET = {
@@ -163,6 +375,15 @@ function abschnitte(html: string): (Ueberschrift & { html: string })[] {
   }));
 }
 
+/** The same cut at the H2 only: each H2 with the HTML up to the next H2 (its H3 and their text included). */
+function h2Abschnitte(html: string): { text: string; html: string }[] {
+  const treffer = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)];
+  return treffer.map((m, i) => ({
+    text: text(m[1]),
+    html: html.slice(m.index + m[0].length, treffer[i + 1]?.index ?? html.length),
+  }));
+}
+
 const tabellen = (html: string) => [...html.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/g)].map((m) => m[0]);
 /** Cell texts row by row (header row included), without the caption. */
 const zeilen = (tabelle: string) =>
@@ -181,6 +402,10 @@ const absaetze = (html: string) =>
   [...html.replace(/<table\b[\s\S]*?<\/table>/g, '').matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) =>
     text(m[2]),
   );
+
+/** Text of every paragraph, list item, table cell and summary, tables included. */
+const bloecke = (html: string) =>
+  [...html.matchAll(/<(p|li|td|th|summary)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => text(m[2]));
 
 function jsonLd(html: string): Record<string, unknown>[] {
   return [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => {
@@ -228,6 +453,25 @@ describe.each(SPRACHEN)('test method page (%s)', (sprache) => {
       (z) => ist.filter((h) => h === z).length < soll.filter((h) => h === z).length,
     );
     expect(fehlend, 'link targets of the Markdown without as many links on the page').toEqual([]);
+  });
+
+  it('shows the table of the measurements under its heading with every row of the Markdown; the measurements without ignition tests are no test results; no word of unpublished ignition tests', async () => {
+    const inhalt = main(await rendern(fall.methode.seite, pfad));
+    const teile = abschnitte(inhalt);
+    const abschnitt = teile.find((a) => a.text === fall.tabelle);
+    expect(abschnitt, `heading „${fall.tabelle}“ on the page`).toBeDefined();
+    expect(abschnitt!.ebene).toBe(2);
+    const [tabelle] = tabellen(abschnitt!.html);
+    expect(tabelle, `table below „${fall.tabelle}“`).toBeDefined();
+    expect(zeilen(tabelle)).toEqual(await markdownTabelle(sprache));
+    // "Messungen ohne Zündtest" (visible, see the structure below): no test results, in its first paragraph.
+    const ohneZuendtest = teile.find((a) => a.text === AUFBAU[sprache].sichtbar[1]);
+    expect(ohneZuendtest, `section „${AUFBAU[sprache].sichtbar[1]}“`).toBeDefined();
+    expect(absaetze(ohneZuendtest!.html)[0]).toContain(fall.keineErgebnisse);
+    // No sentence on unpublished ignition tests.
+    const md = text(await fall.markdown());
+    expect(md.match(fall.unveroeffentlicht), 'Markdown').toBeNull();
+    expect(text(inhalt).match(fall.unveroeffentlicht), 'page').toBeNull();
   });
 
   it('has its own title and description, canonical, breadcrumbs and JSON-LD WebPage with BreadcrumbList', async () => {
@@ -294,6 +538,290 @@ describe.each(SPRACHEN)('test method page (%s)', (sprache) => {
   });
 });
 
+// --- Structure, origin, sets and instruments (operator's decisions of 22 December 2026) -----------------------------
+
+describe.each(SPRACHEN)('test method page, structure of 22 December 2026 (%s)', (sprache) => {
+  const fall = FALL[sprache];
+  const aufbau = AUFBAU[sprache];
+  const seite = async () => main(await rendern(fall.methode.seite, fall.methode.pfad));
+  const finde = (teile: { text: string; html: string }[], name: string) => {
+    const a = teile.find((t) => t.text === name);
+    expect(a, `section „${name}“`).toBeDefined();
+    return a!.html;
+  };
+
+  it('folds exactly the six sections of the procedure: H2, one visible paragraph, then one closed details.aufklapp with a title of its own and the Markdown rendered; the other sections fold nothing', async () => {
+    const inhalt = await seite();
+    const teile = h2Abschnitte(inhalt);
+    expect(teile.map((t) => t.text).sort(), 'H2 of the page').toEqual(
+      [...aufbau.eingeklappt, ...aufbau.sichtbar].sort(),
+    );
+
+    const titel: string[] = [];
+    for (const name of aufbau.eingeklappt) {
+      const html = finde(teile, name);
+      const start = html.indexOf('<details');
+      expect(start, `block in „${name}“`).toBeGreaterThan(-1);
+      const ende = html.lastIndexOf('</details>') + '</details>'.length;
+      // Before the block one paragraph, the core sentence (links and emphasis in it allowed); after it nothing.
+      const vor = html.slice(0, start);
+      const elementeVor = [...vor.matchAll(/<([a-z][a-z0-9]*)\b/g)]
+        .map((m) => m[1])
+        .filter((t) => !['a', 'strong', 'em'].includes(t));
+      expect(elementeVor, `elements before the block in „${name}“`).toEqual(['p']);
+      expect(text(vor).length, `core sentence of „${name}“`).toBeGreaterThan(20);
+      expect(html.slice(ende).trim(), `after the block in „${name}“`).toBe('');
+      const block = html.slice(start, ende);
+      expect(block.match(/<details\b/g), `blocks in „${name}“`).toHaveLength(1);
+      const [attribute] = tags(block, 'details');
+      expect({ klasse: attribute.class, offen: 'open' in attribute }, `block in „${name}“`).toEqual({
+        klasse: 'aufklapp',
+        offen: false,
+      });
+      // The summary first (the button that opens it), then the content in div.aufklapp-inhalt.
+      const aufbauBlock =
+        /^<details\b[^>]*>\s*<summary>([\s\S]*?)<\/summary>\s*<div class="aufklapp-inhalt">([\s\S]*)<\/div>\s*<\/details>$/.exec(
+          block,
+        );
+      expect(aufbauBlock, `summary, then div.aufklapp-inhalt in „${name}“`).not.toBeNull();
+      const [, summary, rumpf] = aufbauBlock!;
+      titel.push(text(summary));
+      // The Markdown in the block is rendered (blank lines around it), not left as text.
+      expect(rumpf, `Markdown in the block of „${name}“`).toMatch(/<(?:p|ul|ol)\b/);
+      expect(entitaeten(rumpf.replace(/<[^>]*>/g, '')), `Markdown left as text in „${name}“`).not.toMatch(
+        /\*\*|\]\(|^\s*(?:[-*+]|\d+\.)\s/m,
+      );
+    }
+    // A title of its own: not empty, no heading of the page, no two alike.
+    const koepfe = ueberschriften(inhalt).map((u) => u.text);
+    expect(
+      titel.filter((t) => t === '' || koepfe.includes(t)),
+      'titles empty or a heading',
+    ).toEqual([]);
+    expect(new Set(titel).size, `titles: ${titel.join(' | ')}`).toBe(aufbau.eingeklappt.length);
+    expect(inhalt.match(/<details\b/g), 'blocks on the page').toHaveLength(aufbau.eingeklappt.length);
+
+    // Everything else visible: no block in the other sections, the two tables, the suitability with its two H3.
+    for (const name of aufbau.sichtbar) expect(finde(teile, name), `„${name}“`).not.toMatch(/<details\b/);
+    expect(tabellen(finde(teile, fall.tabelle)), fall.tabelle).toHaveLength(1);
+    expect(tabellen(finde(teile, aufbau.sichtbar[3])), aufbau.sichtbar[3]).toHaveLength(1);
+    expect(ueberschriften(finde(teile, aufbau.eignung.h2))).toEqual(
+      aufbau.eignung.h3.map((t) => ({ ebene: 3, text: t })),
+    );
+    // What the value of material removed applies to stays in the visible core sentence.
+    const abtrag = finde(teile, aufbau.kernsatz.abschnitt);
+    expect(text(abtrag.slice(0, abtrag.indexOf('<details')))).toContain(aufbau.kernsatz.satz);
+  });
+
+  it('gives the origin of a bought product as "bought by me" (no retailer, date of purchase or price); tests the rod of a set with the supplied and the reference striker, the set counting with the first, rod and calculator with the second', async () => {
+    const inhalt = await seite();
+    const teile = h2Abschnitte(inhalt);
+    expect(absaetze(finde(teile, aufbau.gekauft.abschnitt))).toContain(aufbau.gekauft.eintrag);
+    expect(text(inhalt).match(aufbau.gekauft.alt), 'the former origin').toBeNull();
+    const set = absaetze(finde(teile, aufbau.sichtbar[0])).filter((a) => aufbau.set.eintrag.test(a));
+    expect(set, `item „Set“ of „${aufbau.sichtbar[0]}“`).toHaveLength(1);
+    expect(set[0]).toContain(aufbau.set.zaehlt);
+    expect(absaetze(finde(teile, aufbau.kernsatz.abschnitt)).join(' ')).toContain(aufbau.set.rechner);
+  });
+});
+
+describe.each(SPRACHEN)('measuring instruments on the test method and the about page (%s)', (sprache) => {
+  const fall = FALL[sprache];
+  const mm = MESSMITTEL[sprache];
+
+  it('measures lengths with the folding rule of accuracy class II and diameters with the digital callipers, the same on both pages, rounded to whole millimetres and 0.01 mm; no clause of either says otherwise', async () => {
+    const methode = main(await rendern(fall.methode.seite, fall.methode.pfad));
+    const ueber = main(await rendern(fall.ueber.seite, fall.ueber.pfad));
+    const teile = h2Abschnitte(methode);
+    // The instruments of "Messungen ohne Zündtest", the rows of the table, the list on the about page.
+    const ohneZuendtest = teile.find((a) => a.text === AUFBAU[sprache].sichtbar[1]);
+    expect(absaetze(ohneZuendtest?.html ?? ''), 'instruments on the test method page').toEqual(
+      expect.arrayContaining(mm.methode),
+    );
+    const reihen = zeilen(tabellen(teile.find((a) => a.text === fall.tabelle)?.html ?? '')[0] ?? '');
+    for (const [groesse, verfahren] of mm.tabelle) {
+      expect(reihen.find((r) => r[0] === groesse)?.[1], `row „${groesse}“ of the table`).toMatch(verfahren);
+    }
+    // The rounding, in the block of "Maße und Gewicht" / "Dimensions and weight".
+    expect(absaetze(teile.find((a) => a.text === AUFBAU[sprache].eingeklappt[1])?.html ?? '')).toContain(mm.rundung);
+    const womit = h2Abschnitte(ueber).find((a) => a.text === mm.ueber.h2);
+    expect(womit, `„${mm.ueber.h2}“ on the about page`).toBeDefined();
+    expect(absaetze(womit!.html), 'instruments on the about page').toEqual(expect.arrayContaining(mm.ueber.eintraege));
+
+    // A clause: a piece of a paragraph, list item, cell or summary between sentence ends, commas and semicolons.
+    const funde = (
+      [
+        [fall.methode.pfad, methode],
+        [fall.ueber.pfad, ueber],
+      ] as const
+    ).flatMap(([pfad, html]) =>
+      bloecke(html)
+        .flatMap((b) => b.split(/(?<=[.!?])\s+|[,;]\s+/))
+        .filter((k) => mm.widerspruch.some(([geraet, groesse]) => geraet.test(k) && groesse.test(k)))
+        .map((k) => `/${pfad}: ${k}`),
+    );
+    expect(funde, 'clauses naming an instrument with the other quantity').toEqual([]);
+  });
+});
+
+describe('the usable rod length is not called „freie Länge“ / „free length“ (operator’s decision 3 of 22 December 2026)', () => {
+  /** "freie Länge" (any ending) or "free length", unless of the cord ("der Schnur", "of the cord"). */
+  const FREI =
+    /(?<!\p{L})(?:frei(?:e|en|er|es)?\s+Längen?|free\s+lengths?)(?!\p{L})(?!\s+(?:der|einer)\s+Schnur|\s+of\s+the\s+cord)/giu;
+
+  it('in no source of a page (texts, pages, components, data, public files); the free cord length keeps its name', async () => {
+    const site = new URL('../../', import.meta.url);
+    const dateien = ['src/', 'public/'].flatMap((ordner) =>
+      readdirSync(new URL(ordner, site), { recursive: true, encoding: 'utf8' })
+        .filter((d) => /\.(?:md|mdx|astro|ts|js|mjs|json|txt|html|svg|xml|ya?ml|css)$/.test(d))
+        .map((d) => `${ordner}${d}`),
+    );
+    expect(dateien.length, 'source files').toBeGreaterThan(50);
+    const funde = dateien.flatMap((d) =>
+      [...readFileSync(new URL(d, site), 'utf8').matchAll(FREI)].map((m) => `${d}: ${m[0]}`),
+    );
+    expect(funde).toEqual([]);
+    // Controls: the pattern finds the old name of the rod, and the method still names the free cord length.
+    expect('über die ganze freie\n  Länge des Stabs'.match(FREI)).toHaveLength(1);
+    expect(text(await methodeDe())).toContain('Freie Schnurlänge:');
+    expect(text(await methodeEn())).toContain('Free cord length:');
+  });
+});
+
+describe('published measurements follow the rounding of the method (operator’s decision of 22 December 2026)', () => {
+  it('every diameter (field *_mm) has at most two decimals, every length in cm (field *_cm) at most one', () => {
+    const ordner = new URL('../../src/content/produkte/', import.meta.url);
+    const funde: string[] = [];
+    const anzahl = { mm: 0, cm: 0, zweiStellen: 0 };
+    for (const datei of readdirSync(ordner).filter((d) => d.endsWith('.json') && !d.startsWith('_'))) {
+      const { messungen = {} } = JSON.parse(readFileSync(new URL(datei, ordner), 'utf8')) as {
+        messungen?: Record<string, unknown>;
+      };
+      for (const [feld, wert] of Object.entries(messungen)) {
+        const einheit = /_(mm|cm)$/.exec(feld)?.[1] as 'mm' | 'cm' | undefined;
+        if (!einheit || typeof wert !== 'number') continue;
+        anzahl[einheit] += 1;
+        const stellen = (/\.(\d+)$/.exec(String(wert))?.[1] ?? '').length;
+        if (einheit === 'mm' && stellen === 2) anzahl.zweiStellen += 1;
+        if (stellen > (einheit === 'mm' ? 2 : 1)) funde.push(`${datei}: ${feld} ${wert}`);
+      }
+    }
+    expect(funde).toEqual([]);
+    // Controls: the measured data is there, and diameters really use their second decimal.
+    expect(anzahl.mm, 'values in mm').toBeGreaterThan(20);
+    expect(anzahl.cm, 'values in cm').toBeGreaterThan(100);
+    expect(anzahl.zweiStellen, 'values in mm with two decimals').toBeGreaterThan(0);
+  });
+});
+
+// --- The cards of the sets in the method text (operator's decisions 3 and 4 of 18 December 2026) ----------------------
+// The comparison page shows the measured sets as cards, not as a table: the method says "Vergleichsübersicht" /
+// "comparison overview" (the word of the set finder; "Übersicht der Sets" / "overview of the sets" until the revision of
+// 18 December 2026) instead of "Maßtabelle" / "dimension table", says where the calculated values are marked ("Das ist
+// bei den Werten unter „Alle Maße“ vermerkt." / "under ‘All dimensions’") instead of "Das steht in der Tabelle dabei." /
+// "The table says so.", and the sentences on the suitability for left-handers and for children are split: where the
+// mark stands, where its rule stands, where the rating of a product with a test of its own stands, each a sentence of
+// its own; since 22 December 2026 once, in the common introduction of "Eignung für Linkshänder und für Kinder" /
+// "Suitability for left-handed use and for children" (before in each of the two sections), and "Herstellerangaben
+// stehen getrennt daneben." / "Manufacturer specifications are listed separately alongside them." left the table (the
+// origin section says it). "Tabelle" / "table" stays only for the product table. Written out here, so a change of these
+// sentences is a decision.
+
+/** The sentences of the method text on the cards, per section (heading of the Markdown), written out. */
+const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> = {
+  de: [
+    {
+      abschnitt: 'Messgrößen auf einen Blick',
+      saetze: [
+        'In der Spalte „Eigene Messwerte“ und in der Vergleichsübersicht stehen nur Werte aus diesen Messungen.',
+      ],
+    },
+    {
+      abschnitt: 'Messungen ohne Zündtest',
+      saetze: [
+        'Berechnet: Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen.',
+        'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
+        'Das ist bei den Werten unter „Alle Maße“ vermerkt.',
+      ],
+    },
+    {
+      abschnitt: 'Eignung für Linkshänder und für Kinder',
+      saetze: [
+        'Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“ oder „Für Kinder geeignet“.',
+        'Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“.',
+        'Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Linkshänder“ oder „Kinderfreundlich“ der Produkttabelle.',
+        'Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.',
+      ],
+    },
+  ],
+  en: [
+    {
+      abschnitt: 'Measurements at a glance',
+      saetze: [
+        'Only values from these measurements appear in the ‘My own measurements’ column and in the comparison overview.',
+      ],
+    },
+    {
+      abschnitt: 'Measurements without ignition tests',
+      saetze: [
+        'Calculated: a value that I work out from measured values instead of measuring it myself.',
+        'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
+        'This is noted next to the values under ‘All dimensions’.',
+      ],
+    },
+    {
+      abschnitt: 'Suitability for left-handed use and for children',
+      saetze: [
+        'For measured sets it appears on the card of the set on the comparison page as the mark ‘Suitable for left-handed use’ or ‘Suitable for children’.',
+        'The rule behind it is in the ‘Suitability’ block under ‘All dimensions’.',
+        'For products with a test of my own, the rating also appears in the ‘Left-handed use’ or ‘Child-friendly’ column of the product table.',
+        'Sets that do not meet the rule stay ‘Not checked yet’.',
+      ],
+    },
+  ],
+};
+/** What the method said of the table of the sets before the cards (gone since 18 December 2026). */
+const ALTE_TABELLE: Record<Sprache, RegExp> = {
+  de: /Maßtabelle|Das steht in der Tabelle|Vergleichstabelle|, die Regel dahinter steht/,
+  en: /dimension table|The table says so|comparison table|, with the rule behind it/,
+};
+
+describe.each(SPRACHEN)('test method page on the cards of the sets (%s)', (sprache) => {
+  const fall = FALL[sprache];
+  /** Text as it reads: tags removed without a space, entities decoded, white space collapsed. */
+  const lesbar = (html: string) =>
+    entitaeten(html.replace(/<[^>]*>/g, ''))
+      .replace(/\s+/g, ' ')
+      .trim();
+  /** The sentences of a paragraph or list item (split after . ! ? or a closing quote after them, before a space). */
+  const saetze = (t: string) => t.split(/(?<=[.!?][“’]?)\s+(?=[A-ZÄÖÜ„‘])/);
+
+  it('names the overview of the sets and "Alle Maße" instead of a table, a sentence each for mark, rule and product table', async () => {
+    const inhalt = main(await rendern(fall.methode.seite, fall.methode.pfad));
+    const teile = abschnitte(inhalt);
+    for (const { abschnitt, saetze: soll } of KARTEN_SAETZE[sprache]) {
+      const a = teile.find((x) => x.text === abschnitt);
+      expect(a, `section „${abschnitt}“`).toBeDefined();
+      // The sentences stand one after the other in one paragraph or list item of the section.
+      const absatz = [...a!.html.replace(/<table\b[\s\S]*?<\/table>/g, '').matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/g)]
+        .map((m) => saetze(lesbar(m[2])))
+        .find((s) => s.includes(soll[0]));
+      expect(absatz, `„${soll[0]}“ in a paragraph of „${abschnitt}“`).toBeDefined();
+      const start = absatz!.indexOf(soll[0]);
+      expect(absatz!.slice(start, start + soll.length), `sentences in „${abschnitt}“`).toEqual(soll);
+    }
+    const ganz = lesbar(inhalt);
+    expect(ganz.match(ALTE_TABELLE[sprache]), 'the former words on the table of the sets').toBeNull();
+    // "Tabelle" / "table" only for the product table.
+    const tabellen = [...ganz.matchAll(sprache === 'de' ? /\S*tabelle\S*/gi : /\S*\s?\btables?\b/gi)].map((m) => m[0]);
+    expect(tabellen.length, 'the product table named (control)').toBeGreaterThan(0);
+    expect(
+      tabellen.filter((t) => !(sprache === 'de' ? /^Produkttabelle[.,]?$/ : /^product table$/).test(t)),
+      'other tables named',
+    ).toEqual([]);
+  });
+});
+
 // --- The summary on the comparison page ------------------------------------------------------------------------------
 
 describe.each(SPRACHEN)('comparison page, section on the test method (%s)', (sprache) => {
@@ -302,27 +830,46 @@ describe.each(SPRACHEN)('comparison page, section on the test method (%s)', (spr
   const abschnitt = (html: string) =>
     teil(html, new RegExp(`<section\\b[^>]*aria-labelledby="${anker}"[^>]*>`), 'section');
 
-  it('shows the table of the Markdown exactly once, in the section, with its rows and title', async () => {
+  it('has in the section its heading and one sentence with one link, to the test method page; no list, no table', async () => {
+    const html = await rendern(fall.vergleich.seite, pfad);
+    const s = abschnitt(html);
+    // Everything in the section: the H2, the prose block, one paragraph in it.
+    const elemente = [...s.matchAll(/<([a-z][a-z0-9]*)\b/g)].map((m) => m[1]).filter((t) => t !== 'section');
+    expect(elemente, 'elements of the section').toEqual(['h2', 'div', 'p', 'a']);
+    expect(text(teil(s, /<h2\b[^>]*>/, 'h2'))).toBe(fall.krumen.at(-1)![0]);
+    const absatz = text(teil(s, /<p\b[^>]*>/, 'p')).replace(/ \./g, '.');
+    if (typeof fall.verweis === 'string') expect(absatz).toBe(fall.verweis);
+    else expect(absatz).toMatch(fall.verweis);
+    expect(absatz.split(/(?<=[.!?])\s+/), 'sentences').toHaveLength(1);
+    expect(links(s, pfad), 'links of the section').toEqual([absoluteUrl(fall.methode.pfad)]);
+  });
+
+  it('has the table of the method nowhere on the page, nor its title', async () => {
     const soll = await markdownTabelle(sprache);
     const html = await rendern(fall.vergleich.seite, pfad);
     const gleicherKopf = tabellen(html).filter((t) => JSON.stringify(zeilen(t)[0]) === JSON.stringify(soll[0]));
-    expect(gleicherKopf, 'tables with the header row of the Markdown table').toHaveLength(1);
-
-    const imAbschnitt = tabellen(abschnitt(html));
-    expect(imAbschnitt).toHaveLength(1);
-    expect(zeilen(imAbschnitt[0])).toEqual(soll);
-    expect(text(teil(imAbschnitt[0], /<caption\b[^>]*>/, 'caption'))).toBe(fall.tabelle);
-    // The title once in the section, as the caption (no heading of the same name above it). Elsewhere on the page it
-    // may be mentioned, e.g. in a link text or the description.
-    expect(text(abschnitt(html)).split(fall.tabelle).length - 1, `„${fall.tabelle}“ in the section`).toBe(1);
+    expect(gleicherKopf, 'tables with the header row of the Markdown table').toEqual([]);
+    expect(text(main(html)), `„${fall.tabelle}“ on the page`).not.toContain(fall.tabelle);
   });
 
-  it('shows none of the other headings and no paragraph or list item of the method', async () => {
+  it.each([
+    ['without tested products', []],
+    ['with a tested product', [GETESTET]],
+  ])('ends the meta description with the links to the test method and the calculators (%s)', async (_, produkte) => {
+    stand.produkte = produkte;
+    const beschreibung =
+      tags(await rendern(fall.vergleich.seite, pfad), 'meta').find((m) => m.name === 'description')?.content ?? '';
+    expect(beschreibung).toMatch(
+      sprache === 'de' ? / mit Links zu Testmethode und Rechnern\.$/ : /\btest method\b[^.]*\bcalculators\.$/,
+    );
+    expect(beschreibung).not.toMatch(/in Kürze|in brief/);
+  });
+
+  it('shows none of the headings and no paragraph or list item of the method', async () => {
     const md = await fall.markdown();
     const html = await rendern(fall.vergleich.seite, pfad);
-    const andere = ueberschriften(md)
-      .map((u) => u.text)
-      .filter((t) => t !== fall.tabelle);
+    const andere = ueberschriften(md).map((u) => u.text);
+    expect(andere).toContain(fall.tabelle);
     expect(andere.length).toBeGreaterThan(5);
     const titel = ueberschriften(html).map((u) => u.text);
     expect(andere.filter((t) => titel.includes(t))).toEqual([]);
@@ -340,18 +887,26 @@ describe.each(SPRACHEN)('comparison page, section on the test method (%s)', (spr
   });
 
   it.each([
-    ['without tested products', []],
-    ['with a tested product', [GETESTET]],
-  ])('the box at the top links to the anchor of the section (%s)', async (_, produkte) => {
-    stand.produkte = produkte;
-    const html = await rendern(fall.vergleich.seite, pfad);
-    expect(html.match(new RegExp(`\\sid="${anker}"`, 'g')), `id="${anker}"`).toHaveLength(1);
-    expect(text(teil(abschnitt(html), new RegExp(`<h2\\b[^>]*id="${anker}"[^>]*>`), 'h2'))).toBe(
-      fall.krumen.at(-1)![0],
-    );
-    const box = teil(main(html), /<aside\b[^>]*>/, 'aside');
-    expect(tags(box, 'a').map((a) => a.href)).toEqual([`#${anker}`]);
-  });
+    ['without products', 'leer', []],
+    ['with a tested product', 'getestet', [GETESTET]],
+  ] as const)(
+    'the box at the top links to the test method page, no link to the anchor of the section, which stays (%s)',
+    async (_, zustand, produkte) => {
+      stand.produkte = [...produkte];
+      const html = await rendern(fall.vergleich.seite, pfad);
+      // The anchor stays on the heading of the section, for old links.
+      expect(html.match(new RegExp(`\\sid="${anker}"`, 'g')), `id="${anker}"`).toHaveLength(1);
+      expect(text(teil(abschnitt(html), new RegExp(`<h2\\b[^>]*id="${anker}"[^>]*>`), 'h2'))).toBe(
+        fall.krumen.at(-1)![0],
+      );
+      const box = teil(main(html), /<aside\b[^>]*>/, 'aside');
+      expect(tags(box, 'a').map((a) => a.href)).toEqual([url(fall.methode.pfad)]);
+      expect(links(box, pfad)).toEqual([absoluteUrl(fall.methode.pfad)]);
+      expect(text(box).replace(/ \./g, '.')).toBe(fall.kasten[zustand]);
+      const zumAnker = links(html, pfad).filter((z) => z.endsWith(`#${anker}`));
+      expect(zumAnker, `links to #${anker} on the page`).toEqual([]);
+    },
+  );
 });
 
 // --- Links from other pages ------------------------------------------------------------------------------------------
@@ -376,6 +931,7 @@ describe('llms.txt', () => {
 });
 
 // --- tabelleNachUeberschrift -----------------------------------------------------------------------------------------
+// No page uses it since 17 December 2026 (see the head of this file); it stays tested while it exists.
 
 describe('tabelleNachUeberschrift', () => {
   const T1 = '<table><tr><td>eins</td></tr></table>';

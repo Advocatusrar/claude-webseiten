@@ -8,25 +8,31 @@
 // fine), a stacked table (small screens) does not scroll sideways, and on a wide screen (1280 px) the mark keeps to one
 // line while the wide table may scroll. Reported bug: at 200 % and 320 px "Deine Auswahl" kept to one line, stuck out
 // of its cell and made the stacked table scroll by 32 px, and on the English page "Your selection" broke over 3 lines
-// at 150 % and over 6 at 200 % on a wide screen. Where the checks here load no page, the mark is checked alone
-// (MARKIERUNG in schriftgroesse.ts, at the end of this file). Every slider stays usable: it is at least MIN_SCHIEBER
+// at 150 % and over 6 at 200 % on a wide screen. Since 18 December 2026 the age table stands only on "Nach dem
+// Feuerkurs" and its English page (the calculators pages cover only ages from 18 and have no table and no mark, which
+// the checks of the calculators pages confirm): the mark is checked there, alone (MARKIERUNG in schriftgroesse.ts, at
+// the end of this file). Every slider stays usable: it is at least MIN_SCHIEBER
 // wide, and its number field and unit stand side by side on one line (a unit alone on a line of its own is a fault).
-// Checked on /rechner/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in three
-// states: as loaded with the collapsible blocks open (formula, parameters and the age table are closed as delivered;
+// Checked on /rechner/ with the default font size and with both ways to get larger type (schriftgroesse.ts), in four
+// states: as loaded with the collapsible blocks open (formula and parameters are closed as delivered;
 // opened at once after loading, allesAufklappen in tabellen.ts, and kept open in every later state, so what is inside
-// them is checked too); with the longest results, a hint after invalid input at every number field (each marked
-// aria-invalid) and the note for left-handers; and with the unit "g/cm³" (the longest unit in the calculator data) on
-// every slider, also on those that have no unit. From 360 px on, the default font size keeps the look from before:
-// slider, number field and unit in one row.
+// them is checked too); with the measured rod with the longest line chosen („Welcher Stab?“, the line about handle and
+// paracord extension below the choice, since 22 December 2026); with the longest results, the line after the jump back
+// to the own rod, a hint after invalid input at every number field (each marked aria-invalid) and the note for
+// left-handers; and with the unit "g/cm³" (the longest unit in the calculator data) on every slider, also on those
+// that have no unit. From 360 px on, the default font size keeps the look from before: slider, number field and unit
+// in one row.
 //
 // The result tiles of the lifetime calculator (dl.kacheln, each div.kachel with label dt and value dd) stay readable:
 // no value and no label is spread over lines inside a word, with or without a hyphen ("6./4/3/0", "Zün/dun/gen"); a
-// break between two words ("über 100") is fine. Nothing of a tile reaches outside its inner edge, no tile outside
-// the list. Reported bug: with larger type at 320 px every tile was about 46 px wide, and since nothing overflowed the
-// checks above did not notice. While a slider moves the tiles do not jump: at the same width and font size they stand
-// in the same rows as loaded, with the longest results and with the shortest ones, whose texts are the longest
-// ("unter 1" weeks, "unter 0,1" years). From 360 px on the default font size keeps the look from before: an even 2 × 2
-// grid.
+// break between two words ("24.600 bis 61.400", "94 bis über 100 Jahre") is fine. Nothing of a tile reaches outside
+// its inner edge, no tile outside the list. Reported bug: with larger type at 320 px every tile was about 46 px wide,
+// and since nothing overflowed the checks above did not notice. While a slider moves the tiles do not jump: at the same
+// width and font size they stand in the same rows as loaded, with the longest results, with the shortest ones („unter 1
+// Woche“), with the longest texts of all three tiles ("24.600 bis 61.400" twice and "94 bis über 100 Jahre") and with
+// words before the number of a duration („bis zu 1 Woche“). Since 22 December 2026 the tiles show ranges (Züge,
+// Zündungen, Dauer) and each takes a row of its own, as wide as the list, at every width (.kacheln-spanne in
+// global.css).
 //
 // All of this for one type size and width on one page load, the states one after the other: as loaded (calculators,
 // rows, tiles), the long unit (then the units as they were), the tiles with the longest and with the shortest results,
@@ -37,13 +43,14 @@
 //
 // Twice the normal size (WCAG 1.4.4 asks for 200 %): both calculators pages, /rechner/ and /en/calculators/, with
 // both ways to double the type (VERDOPPELUNGEN in schriftgroesse.ts) at 320 and 360 px, with the same checks as above in
-// the same three states plus one more: every number field holding the widest value its slider can take. Reported bug:
+// the same four states plus one more: every number field holding the widest value it can take. Reported bug:
 // with a root font size of 200 % or a browser font size of 32 px, number field and unit (span.regler-wert,
 // span.einheit) stuck out of the calculator on /vergleichstest/ (where the calculators stood until 6 December 2026) at
 // 320 px, and the page scrolled sideways by 20 px.
 // Number field and unit may give way to stay inside the row, but the number field stays usable: its content box (inside
-// border and padding) is at least as wide as the widest value its slider can take (rechner.json, min to max in steps,
-// written as the field writes it), measured in the field's own font. So no value a user can set is cut off. Checked in
+// border and padding) is at least as wide as the widest value it can take (rechner.json, min to max in steps of the
+// precision `genau` where a slider has one, 12,79 mm, else of its step; written as the field writes it), measured in
+// the field's own font. So no value a user can set or a measured rod fills in is cut off. Checked in
 // every state that the data can produce, not with the made-up unit "g/cm³" on every slider. All states of one case on
 // one page load.
 //
@@ -61,32 +68,27 @@
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks these pages, widths and type sizes for the same layout in both.
 import { expect, test, type Page } from '@playwright/test';
-import {
-  berechneLebensdauer,
-  lebensdauerAnzeige,
-  lebensdauerParameter,
-  lebensdauerStandard,
-  type LebensdauerEingabe,
-} from '../../src/lib/rechner';
 import { SCHMAL_GROSS } from './projekte';
 import {
   breitesteWerte,
-  DATEN,
   DEUTSCH,
   einheitenZurueck,
   feldPlatz,
   feldWerte,
-  KUERZESTE_ERGEBNISSE,
-  LAENGSTE_ERGEBNISSE,
+  KACHEL_ZUSTAENDE,
+  kachelWerte,
+  kachelZustand,
   LAENGSTE_TEXTE,
   laengsteTexte,
   langeEinheit,
   LANGE_EINHEIT_UEBERALL,
-  reglerAnsEnde,
+  MIT_STAB,
+  stabMitLaengsterZeile,
   RECHNERSEITEN,
+  ALTERSTABELLE_SEITEN,
   WIE_GELADEN,
   type FeldPlatz,
-  type Tasten,
+  type KachelZustand,
 } from './rechner-zustaende';
 import {
   HOEHE,
@@ -281,16 +283,11 @@ const TABELLE = /^<\w+[^>]* class="(?:[^"]* )?tabelle-scroll(?: [^"]*)?"/;
 /**
  * The checks of the calculators at one moment: the type has the intended size and both calculators with their sliders
  * and number fields are there (control), then nothing past the inner edge of the box or the viewport, nothing cut off,
- * only tables scrolling, the mark of the current row as pruefeMarkierung checks it, the stacked tables of the page as
- * pruefeTabellen checks them, every slider usable, number field and unit side by side on one line, and no sideways
- * scrolling of the page. wann names the state in messages; eineZeile asks the mark to keep to one line.
+ * only tables scrolling, no mark of a current row (the calculators pages have no age table since 18 December 2026), the
+ * stacked tables of the page as pruefeTabellen checks them, every slider usable, number field and unit side by side on
+ * one line, and no sideways scrolling of the page. wann names the state in messages.
  */
-function pruefeRechner(
-  l: Awaited<ReturnType<typeof lage>>,
-  wurzel: number,
-  wann: string,
-  { eineZeile = false } = {},
-): void {
+function pruefeRechner(l: Awaited<ReturnType<typeof lage>>, wurzel: number, wann: string): void {
   const bei = ` ${wann}`;
   expect(l.seite.wurzel, `root font size${bei}`).toBe(wurzel);
   expect(l.feldSchrift, `font size of the number fields${bei}`).toBeGreaterThanOrEqual(wurzel);
@@ -322,7 +319,10 @@ function pruefeRechner(
       )
       .toEqual([]);
   }
-  pruefeMarkierung(l.markierung, wann, eineZeile);
+  expect(
+    l.markierung.markierungen.map((x) => x.text),
+    `marks of a current row${bei} (no age table on the calculators pages)`,
+  ).toEqual([]);
   pruefeTabellen(l.tabellen, wann);
   const regler = l.rechner.flatMap((r) => r.regler);
   expect
@@ -344,42 +344,18 @@ function pruefeRechner(
 }
 
 /** Labels of the result tiles in the order of the page. */
-const BESCHRIFTUNGEN = ['Züge', 'Zündungen', 'Wochen', 'Jahre'];
-
-/**
- * States of the result tiles: as loaded, and every slider at one of its ends. With the current data the longest
- * results show "64.490" (the longest word a value can have) three times and "über 100", the shortest ones "unter 1"
- * and "unter 0,1", the longest texts.
- */
-const KACHEL_ZUSTAENDE: { name: string; tasten?: Tasten }[] = [
-  { name: 'as loaded' },
-  { name: 'with the longest results', tasten: LAENGSTE_ERGEBNISSE },
-  { name: 'with the shortest results', tasten: KUERZESTE_ERGEBNISSE },
-];
-
-/**
- * Values of the four tiles with every slider at its default or at the end given by tasten. Only a control that the
- * state is reached and the tiles show it; the formula is checked by the unit tests (tests/unit/rechner.test.ts).
- */
-function kachelWerte(tasten?: Tasten): string[] {
-  const regler = DATEN.lebensdauer.regler;
-  const e = lebensdauerStandard(DATEN);
-  for (const [name, taste] of Object.entries(tasten ?? {}) as [keyof LebensdauerEingabe, 'Home' | 'End'][]) {
-    e[name] = taste === 'End' ? regler[name].max : regler[name].min;
-  }
-  const p = lebensdauerParameter(DATEN);
-  const { felder } = lebensdauerAnzeige(e, berechneLebensdauer(e, p), p);
-  return [felder.zuege, felder.zuendungen, felder.wochen, felder.jahre];
-}
+const BESCHRIFTUNGEN = ['Züge', 'Zündungen', 'Dauer'];
 
 /**
  * The result tiles in the given state: the box of the list, every tile with its inner edge (inside border and
  * padding), the boxes of label and value, and the breaks inside words of labels and values (umbruch.ts).
  */
-async function kachelnIn(page: Page, zustand: { name: string; tasten?: Tasten }) {
-  if (zustand.tasten) await reglerAnsEnde(page, zustand.tasten);
+async function kachelnIn(page: Page, zustand: KachelZustand) {
+  await kachelZustand(page, zustand);
   const liste = page.locator('[data-rechner="lebensdauer"] dl.kacheln');
-  await expect(liste.locator('.kachel dd'), `values ${zustand.name}`).toHaveText(kachelWerte(zustand.tasten));
+  const werte = kachelWerte(zustand);
+  if (zustand.soll) expect(werte, `values ${zustand.name} from the data`).toEqual(zustand.soll);
+  await expect(liste.locator('.kachel dd'), `values ${zustand.name}`).toHaveText(werte);
   const lage = await liste.evaluate((dl) => {
     const kasten = (el: Element | undefined) => {
       const k = el?.getBoundingClientRect();
@@ -487,19 +463,12 @@ function pruefeKacheln(k: Awaited<ReturnType<typeof kachelnIn>>, schrift: Vergro
     .toEqual([]);
 }
 
-/** The default font size from 360 px on: the tiles an even 2 × 2 grid, each pair filling its row. */
+/** Every font size and width: each tile (a range) a row of its own, filling the row of the list. */
 function pruefeRaster(k: Awaited<ReturnType<typeof kachelnIn>>, zustand: string): void {
-  expect(k.wurzel, 'root font size').toBe(NORMALE_WURZEL);
-  expect(k.reihen, `rows ${zustand}`).toEqual([
-    ['Züge', 'Zündungen'],
-    ['Wochen', 'Jahre'],
-  ]);
-  const breiten = k.kacheln.map((x) => x.kasten.width);
-  expect(Math.max(...breiten) - Math.min(...breiten), `widths ${breiten.join(', ')} px ${zustand}`).toBeLessThan(1);
-  // Each pair fills the row: the first tile starts at the left edge of the list, the second ends at its right.
-  for (const [links, rechts] of [k.kacheln.slice(0, 2), k.kacheln.slice(2)]) {
-    expect(Math.abs(links.kasten.left - k.liste.left), `left edge of "${links.beschriftung}"`).toBeLessThan(1);
-    expect(Math.abs(rechts.kasten.right - k.liste.right), `right edge of "${rechts.beschriftung}"`).toBeLessThan(1);
+  expect(k.reihen, `rows ${zustand}`).toEqual(BESCHRIFTUNGEN.map((b) => [b]));
+  for (const x of k.kacheln) {
+    expect(Math.abs(x.kasten.left - k.liste.left), `left edge of "${x.beschriftung}" ${zustand}`).toBeLessThan(1);
+    expect(Math.abs(x.kasten.right - k.liste.right), `right edge of "${x.beschriftung}" ${zustand}`).toBeLessThan(1);
   }
 }
 
@@ -525,39 +494,41 @@ for (const schrift of SCHRIFTEN) {
   test.describe(`Calculators on /${DEUTSCH.pfad} with ${schrift.name}`, SCHMAL_GROSS, () => {
     for (const breite of RECHNER.breiten) {
       const standard = schrift.wurzel === NORMALE_WURZEL && breite >= 360;
-      // On a wide screen the mark of the current row keeps to one line.
-      const eineZeile = breite === RECHNER.breit;
-      test(`nothing outside the viewport or the calculator box, sliders usable, result tiles readable and steady${standard ? ', the look from before' : ''}${eineZeile ? ', the mark of the current row on one line' : ''} at ${breite} px width`, async ({
+      test(`nothing outside the viewport or the calculator box, sliders usable, result tiles readable and steady, one per row${standard ? ', the look from before' : ''} at ${breite} px width`, async ({
         page,
       }) => {
         await laden(page, schrift, { pfad: DEUTSCH.pfad, breite });
         await allesAufklappen(page);
         const reihenJeZustand: Record<string, string[][]> = {};
         /** The result tiles in one state of KACHEL_ZUSTAENDE. */
-        const kacheln = async (zustand: (typeof KACHEL_ZUSTAENDE)[number]) => {
+        const kacheln = async (zustand: KachelZustand) => {
           const k = await kachelnIn(page, zustand);
           pruefeKacheln(k, schrift, zustand.name);
-          if (standard) pruefeRaster(k, zustand.name);
+          pruefeRaster(k, zustand.name);
           reihenJeZustand[zustand.name] = k.reihen;
         };
 
         await test.step(WIE_GELADEN, async () => {
           const l = await lage(page);
-          pruefeRechner(l, schrift.wurzel, WIE_GELADEN, { eineZeile });
+          pruefeRechner(l, schrift.wurzel, WIE_GELADEN);
           if (standard) pruefeEineZeile(l);
           await kacheln(KACHEL_ZUSTAENDE[0]);
         });
         await test.step(LANGE_EINHEIT_UEBERALL, async () => {
           const vorher = await langeEinheit(page);
-          pruefeRechner(await lage(page), schrift.wurzel, LANGE_EINHEIT_UEBERALL, { eineZeile });
+          pruefeRechner(await lage(page), schrift.wurzel, LANGE_EINHEIT_UEBERALL);
           await einheitenZurueck(page, vorher);
         });
         for (const zustand of KACHEL_ZUSTAENDE.slice(1)) {
           await test.step(`result tiles ${zustand.name}`, () => kacheln(zustand));
         }
+        await test.step(MIT_STAB, async () => {
+          await stabMitLaengsterZeile(page);
+          pruefeRechner(await lage(page), schrift.wurzel, MIT_STAB);
+        });
         await test.step(LAENGSTE_TEXTE, async () => {
           await laengsteTexte(page, DEUTSCH);
-          pruefeRechner(await lage(page), schrift.wurzel, LAENGSTE_TEXTE, { eineZeile });
+          pruefeRechner(await lage(page), schrift.wurzel, LAENGSTE_TEXTE);
         });
 
         // While a slider moves the tiles do not jump.
@@ -616,6 +587,7 @@ for (const seite of RECHNERSEITEN) {
               herstellen: () => breitesteWerte(page, platz),
               feld: 'platz und text',
             },
+            { name: MIT_STAB, herstellen: () => stabMitLaengsterZeile(page), feld: 'platz und text' },
             // The fields hold values outside the range, which need not fit.
             { name: LAENGSTE_TEXTE, herstellen: () => laengsteTexte(page, seite), feld: 'platz' },
             // A made-up unit: no slider of the data has it, so only the checks that do not depend on the data.
@@ -657,15 +629,16 @@ for (const seite of RECHNERSEITEN) {
   }
 }
 
-// The mark of the current row alone where the checks above load no page (MARKIERUNG in schriftgroesse.ts): the English
-// calculators page with the default font size and larger type at every width, and both calculators pages at twice the
-// normal size on a wide screen, where it keeps to one line (the wide table may scroll). One page load per case, the
-// viewport resized from width to width, the collapsible blocks opened after loading. As loaded is enough: the mark is a box of its own (inline-block) whose size
+// The mark of the current row alone, on the pages with the age table (MARKIERUNG in schriftgroesse.ts: "Nach dem
+// Feuerkurs" and its English page): with the default font size and larger type at every width of the calculator
+// checks, and at twice the normal size at their widths and on a wide screen, where it keeps to one line (the wide table
+// may scroll). One page load per case, the viewport resized from width to width, the collapsible blocks opened after
+// loading. As loaded is enough: the mark is a box of its own (inline-block) whose size
 // depends on its cell and not on the age beside it, so it is the same in every row, and the other states change nothing
 // in the table. On the same page loads the stacked tables of the page (pruefeTabellen).
 for (const fall of MARKIERUNG) {
-  const seite = RECHNERSEITEN.find((s) => s.pfad === fall.pfad);
-  if (!seite) throw new Error(`/${fall.pfad}: no calculators page`);
+  const seite = ALTERSTABELLE_SEITEN.find((s) => s.pfad === fall.pfad);
+  if (!seite) throw new Error(`/${fall.pfad}: no page with the age table`);
   const breit = fall.breiten.includes(RECHNER.breit);
   test.describe(`Mark of the current row on /${fall.pfad} with ${fall.schrift.name}`, SCHMAL_GROSS, () => {
     test(`inside its cell and no word broken at ${fall.breiten.join(', ')} px width${breit ? `, on one line at ${RECHNER.breit} px` : ''}, stacked tables not scrolling`, async ({

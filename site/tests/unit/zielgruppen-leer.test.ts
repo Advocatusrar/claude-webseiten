@@ -4,7 +4,11 @@
 // - Every group except Hersteller shows the generic hint „Für diese Zielgruppe gibt es noch keine Artikel. Ich arbeite
 //   daran. Bis dahin findest du alle bisherigen Artikel im Blog.“ with links to the blog and the contact page, no
 //   article list, and is noindex (no canonical). A group with drafts only is empty as well.
-// - Hersteller says instead that contents follow with the first test results, and is noindex as well.
+// - Hersteller says instead „Inhalte für Hersteller folgen.“ and nothing about test results (operator's decision of
+//   17 December 2026: no sentence reports the state of the ignition tests, so no longer „… mit den ersten
+//   Testergebnissen.“), and is noindex as well. Its English text (ZIELGRUPPEN_EN, „Content for manufacturers will
+//   follow.“) is not rendered by any page, as the English page has no empty branch; both texts are checked as they stand
+//   in src/lib/labels.ts.
 // - A group with a published article lists it, is indexable and shows no hint.
 // English: /en/blog/audience/<id-en>/ exists only for groups with a published English article (getStaticPaths of
 // src/pages/en/blog/audience/[audience].astro, the page has no empty branch), so it has no empty case; checked here
@@ -15,10 +19,11 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import Zielgruppenseite from '../../src/pages/blog/zielgruppe/[zielgruppe].astro';
 import { collections } from '../../src/content.config';
 import { alleArtikel, type Artikel, type ArtikelEn } from '../../src/lib/blog';
-import { ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS, type Zielgruppe } from '../../src/lib/labels';
+import { ZIELGRUPPEN, ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS, type Zielgruppe } from '../../src/lib/labels';
 import { pfade, url } from '../../src/lib/url';
 import { entitaeten } from '../e2e/ich-form';
 import { istNoindex, tags } from '../e2e/sprachen';
+import { zuendtestStand } from '../e2e/zuendtest-stand';
 
 /** The entries of the synthetic collections; getCollection gives them through its filter, as astro:content does. */
 const sammlung = vi.hoisted(() => ({ blog: [] as unknown[], 'blog-en': [] as unknown[] }));
@@ -66,8 +71,10 @@ const ENTWURF = { id: 'synthetisch-entwurf', title: 'Ein Entwurf nur für Linksh
 const ALLGEMEIN =
   'Für diese Zielgruppe gibt es noch keine Artikel. Ich arbeite daran. Bis dahin findest du alle bisherigen Artikel im Blog.';
 const ALLGEMEIN_ANFANG = 'Für diese Zielgruppe gibt es noch keine Artikel.';
-/** Manufacturers: contents follow with the first test results (wording may vary slightly). */
-const HERSTELLER_LEER = /Inhalte\b[^.]*\bfolgen\b[^.]*\bersten Testergebnissen\b/;
+/** Manufacturers: the exact sentence (decision of 17 December 2026), German and English (the latter not rendered). */
+const HERSTELLER_LEER = 'Inhalte für Hersteller folgen.';
+const HERSTELLER_LEER_EN = 'Content for manufacturers will follow.';
+const BIS_DAHIN = 'Bis dahin findest du alle bisherigen Artikel im Blog.';
 
 const SITE_URL = 'https://www.example.org';
 let container: AstroContainer;
@@ -144,7 +151,7 @@ describe('German target group page without a published article', () => {
     async (zielgruppe) => {
       const s = await seite(zielgruppe);
       expect(s.hinweis?.text, 'Hinweis').toContain(ALLGEMEIN);
-      expect(s.hinweis?.text, 'Hinweis').not.toMatch(HERSTELLER_LEER);
+      expect(s.hinweis?.text, 'Hinweis').not.toContain(HERSTELLER_LEER);
       expect(s.hinweis?.links, 'Links im Hinweis').toEqual([
         `Blog -> ${url(pfade.blog)}`,
         `Schreib mir -> ${url(pfade.kontakt)}`,
@@ -161,11 +168,14 @@ describe('German target group page without a published article', () => {
     },
   );
 
-  it('hersteller: its own text instead of the generic hint, still the link to the blog, noindex', async () => {
+  it('hersteller: „Inhalte für Hersteller folgen.“ instead of the generic hint, no test results, still the link to the blog, noindex', async () => {
     const s = await seite('hersteller');
-    expect(s.hinweis?.text, 'Hinweis').toMatch(HERSTELLER_LEER);
+    // exactly the sentence, directly before the sentence on the blog
+    expect(s.hinweis?.text.split(` ${BIS_DAHIN}`)[0], 'Hinweis vor dem Satz zum Blog').toBe(HERSTELLER_LEER);
+    expect(s.hinweis?.text, 'Hinweis').toContain(`${HERSTELLER_LEER} ${BIS_DAHIN}`);
     expect(s.hinweis?.text, 'Hinweis').not.toContain(ALLGEMEIN_ANFANG);
-    expect(s.hinweis?.text, 'Hinweis').toContain('Bis dahin findest du alle bisherigen Artikel im Blog.');
+    expect(s.text, 'Hauptinhalt').not.toMatch(/Testergebnis/i);
+    expect(zuendtestStand(text(s.html)), 'Satz zum Stand der Zündtests auf der Seite').toEqual([]);
     expect(s.hinweis?.links, 'Links im Hinweis').toContain(`Blog -> ${url(pfade.blog)}`);
     expect(istNoindex(s.html), 'noindex').toBe(true);
   });
@@ -180,6 +190,20 @@ describe('German target group page without a published article', () => {
     expect(tags(s.html, 'link').filter((l) => l.rel === 'canonical')).toEqual([
       { rel: 'canonical', href: new URL(url(pfade.zielgruppe(MIT_ARTIKEL)), SITE_URL).href },
     ]);
+  });
+});
+
+describe('texts of an empty target group page (src/lib/labels.ts)', () => {
+  it('Hersteller: exactly „Inhalte für Hersteller folgen.“ and “Content for manufacturers will follow.”', () => {
+    expect(ZIELGRUPPEN.hersteller.leer).toBe(HERSTELLER_LEER);
+    expect(ZIELGRUPPEN_EN.hersteller.leer).toBe(HERSTELLER_LEER_EN);
+  });
+
+  it.each(ZIELGRUPPEN_IDS)('%s: no own text of an empty page mentions test results or the state of the tests', (z) => {
+    for (const leer of [ZIELGRUPPEN[z].leer, ZIELGRUPPEN_EN[z].leer].filter((t) => t !== undefined)) {
+      expect(leer).not.toMatch(/Testergebnis|test\s+results?|Zündtest|ignition\s+test/i);
+      expect(zuendtestStand(leer), leer).toEqual([]);
+    }
   });
 });
 

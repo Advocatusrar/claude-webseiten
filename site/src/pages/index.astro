@@ -63,6 +63,9 @@ const jsonLd = {
           <a class="knopf knopf-zweit" href={url(pfade.artikel(HERO_ARTIKEL.benutzen))}>
             Feuerstahl richtig benutzen
           </a>
+          <a class="knopf knopf-zweit" href={url(pfade.setFinder)}>
+            Set finden
+          </a>
         </p>
       </div>
     </section>
@@ -79,10 +82,9 @@ const jsonLd = {
                 Datenstand <Datum datum={nachweis.stand} />.{' '}
               </>
             )}
-            Maße von Stäben, Strikern und Sets, Zündtests noch nicht veröffentlicht.{' '}
-            <a href={url(pfade.vergleichstest)}>Alle Messwerte im Vergleichstest</a>
-            {' · '}
-            <a href={url(pfade.testmethode)}>So messe ich</a>
+            {/* TEXT VOM BETREIBER (freigegeben am 2026-12-16): the sentence after the data date */}
+            <a href={url(pfade.vergleichstest)}>Welche Feuerstarter ich verglichen habe</a>, findest du hier,{' '}
+            <a href={url(pfade.testmethode)}>wie ich gemessen habe</a>, findest du da.
           </p>
           <dl class="nachweis-zahlen">
             <div>
@@ -107,7 +109,11 @@ const jsonLd = {
         </h2>
         <p>
           Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr
-          und halte Wasser zum Löschen bereit. Kinder üben nur mit einem Erwachsenen.
+          und halte Wasser zum Löschen bereit. Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt,
+          nicht abgelenkt ist und sofort eingreifen kann.
+        </p>
+        <p>
+          Mit deinem Kind weiter üben? <a href={url(pfade.nachFeuerkurs)}>Nach dem Feuerkurs</a>
         </p>
         {sicherheit && (
           <p>
@@ -130,7 +136,8 @@ const jsonLd = {
         <h2 id="rechner-hinweis">Rechner</h2>
         <div class="box box-info rechner-hinweis">
           <p>
-            Wie lange hält ein Feuerstahl, wenn du ihn regelmäßig nutzt? Und welche Stablänge passt zu welchem Alter?
+            Wie lange hält ein Feuerstahl, wenn du ihn regelmäßig nutzt? Und wie lang sollte der Stab für dein Alter
+            mindestens sein?
           </p>
           <p>
             <a class="knopf" href={url(pfade.rechner)}>

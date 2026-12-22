@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13 und 2026-12-22): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Buying a striker: what to look for"
 description: "Check the striker’s edge first: harder than the rod, sharp, 2 to 6 cm long, and at least two of them, plus a long handle and a lanyard hole."
 pubDate: 2026-12-06
-stand: 2026-12-13
-updatedDate: 2026-12-13
+stand: 2026-12-22
+updatedDate: 2026-12-22
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -28,7 +28,7 @@ May the Force of the striker be with you =)
 
 In short: when choosing a striker, look at the edge first. It must be harder than the rod, sharp and ideally 2 to 6 cm long. There should be at least two edges, so that left-handers and right-handers can both use it. On top of that, look for a long handle and a lanyard hole.
 
-The trouble I have had with strikers for ferro rods! I saw how important the scraper is at one of my fire-lighting courses. Over two days, more than 100 young people took part in total. When it came to scraping sparks, the striker was the bottleneck. Some of the young people had to use a lot of force to produce sparks with this scraper.
+The trouble I have had with strikers for ferro rods! I saw how important the scraper is at one of my fire-lighting courses. Over two days, a total of 160 young people took part. When it came to scraping sparks, the striker was the bottleneck. Some of the young people had to use a lot of force to produce sparks with this scraper.
 
 In everyday bushcraft, I mostly hear ‘striker’ rather than ‘scraper’. In my experience, that is also the usual technical term in German-speaking countries.
 
@@ -57,13 +57,13 @@ A longer handle also helps you to put more force onto the ferrocerium rod. The l
 
 ![Bar chart: number and length of the sharp edges on eleven strikers. Seven have two or four edges, four only one. Lebe die Wildnis XXL has four edges of 9.0 cm each, Exotac polySTRIKER XL four of 0.8 cm each. All values are in the table below the chart.](../../assets/bilder/striker-kanten-en.svg)
 
-Table: Edges and handle on eleven strikers, my own measurements (data as of 22 November 2026)
+Table: Edges and handle on eleven strikers, my own measurements (data as of: edges 29 September 2026, handle 22 November 2026)
 
 | Striker | Sharp edges | Length per edge | Usable handle | Note |
 | --- | --- | --- | --- | --- |
 | Lebe die Wildnis XXL | 4 | 9.0 cm each | 5.5 cm | Some of the edges lie in the handle area |
 | Wildo Fire-Flash Pro Large | 2 | 5.0 cm each | 4.5 cm | Separate handle |
-| Forest Fundamentals Beast 8 Zoll | 2 | 1.6 cm and 3.1 cm | 3.5 cm | Two edges of different lengths |
+| Forest Fundamentals Beast 8 (8 inch) | 2 | 1.6 cm and 3.1 cm | 3.5 cm | Two edges of different lengths |
 | Bushmen Hardy XL | 2 | 2.7 cm each | 6.5 cm | |
 | Sharpal 129N | 2 | 2.0 cm each | 9.0 cm | |
 | Light My Fire Army | 2 | 1.5 cm each | 3.0 cm | |
@@ -75,10 +75,10 @@ Table: Edges and handle on eleven strikers, my own measurements (data as of 22 N
 
 Three things stand out:
 
-- Seven of the eleven strikers have two or four sharp edges, four have only one. I deliberately designed my first practical test so that beginners have more options for a sharp edge and have to pay less attention to holding the striker correctly. This practical test showed that several sharp edges have advantages:
+- Seven of the eleven strikers have two or four sharp edges, four have only one. I deliberately designed my practical test with children aged 5 to 10 so that beginners have more options for a sharp edge and have to pay less attention to holding the striker correctly. My practical tests showed that several sharp edges have advantages:
   - Beginners, young people and children find it easier to manage.
   - Left-handers can also operate the striker and use their dominant hand.
-- Many edges does not mean long edges. The Exotac polySTRIKER XL has four edges of 0.8 cm each, the Lebe die Wildnis XXL four of 9.0 cm each. Whether short edges are easy to hit, for children for example, only a practical test will show.
+- Many edges does not mean long edges. The Exotac polySTRIKER XL has four edges of 0.8 cm each, the Lebe die Wildnis XXL four of 9.0 cm each. Longer edges are easier to handle, for beginners as well as for children and young people.
 - The usable handle ranges from 3.0 cm to 9.0 cm. I measured all handle dimensions with the ruler. In addition, I laid the ferro rod in my hand to measure the handle extension. It becomes important in the article on the [tether made of paracord or cord](../buying-a-tether/). For models without a handle, I went by the boundary of the soot marks on the metal.
 
 ![Bar chart: usable handle length on eleven strikers, from 3.0 cm on the Light My Fire Army to 9.0 cm on the Sharpal 129N. All values are in the table above.](../../assets/bilder/striker-griff-en.svg)
@@ -101,11 +101,7 @@ With birch bark, the handle bothers me. It is wider than the scraping edges on t
 
 ### Sharpal 129N as a spark monster
 
-The Sharpal has somewhat shorter, very sturdy and sharp 90° edges made of tungsten carbide. I measured the edges at 2 × 2 cm. Left-handers and right-handers can use the striker. The long handle with a lanyard hole is a big plus for me compared with most other strikers. When scraping birch bark, though, the handle is in the way here too.
-
-Can the edge be too hard for a mischmetal rod? When testing, I had the impression with three ferro rods that the rod was too soft for the Sharpal 129N. That is how I noted it for the Ours Furtif XL, the Exotac polySTRIKER XL and the Silent Bushcraft XXXL.
-
-In some trials with the Sharpal, only a single elongated shaving came off, and it glowed. Which rod this happened with each time, I did not record in my series of measurements.
+The Sharpal has much shorter, very sturdy and sharp 90° edges made of tungsten carbide. I measured the edges at 2 × 2 cm. Left-handers and right-handers can use the striker. The long handle with a lanyard hole is a big plus for me compared with most other strikers. When scraping birch bark, though, the handle is in the way here too.
 
 ### Forest Fundamentals striker for scraping tinder
 
@@ -126,6 +122,8 @@ I find this model unusable for beginners. You have to hold the only sharp edge a
 Not necessarily. In my series of measurements of 23 November 2026, I used the Sharpal 129N, a striker with tungsten carbide edges, on twelve rods and noted how rod and striker go together. The rods from Light My Fire Army and Wildo Fire-Flash Pro Large were hard enough for it. The rods from Ours Furtif XL, Exotac polySTRIKER XL and Silent Bushcraft XXXL were too soft for it, to my mind: there were large shavings, a lot of material removed and few sparks. The rods from Lebe die Wildnis XXL and Newaner XXL were soft but could be used with it.
 
 This is my assessment while using them, not a hardness measurement with a measuring instrument, and I did not weigh the material removed. For you, this means: if you buy a very hard striker separately, try it out with your rod before you rely on it outdoors.
+
+In some trials with the Sharpal, only a single elongated shaving came off, and it glowed. Which rod this happened with each time, I did not record in my series of measurements.
 
 ## Do beginners need a different striker from experienced users?
 

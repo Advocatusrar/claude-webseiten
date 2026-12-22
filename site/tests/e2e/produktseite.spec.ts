@@ -9,10 +9,13 @@
 // - the label "Mit eigenen Messungen" / "With my own measurements" and never the label of test results; the main
 //   content says nothing about ignition tests (Zündtest, ignition);
 // - the operator's assessment in a box of its own, named by it ("Meine Gesamteinschätzung: Platz 3 von 13 gemessenen
-//   Sets"), marked as his own judgement;
+//   Sets"), marked as his own judgement, its sentence on the calculated ranks a link to them ("Die berechneten Plätze je
+//   Messwert stehen weiter unten." / "The calculated ranks by measurement are further down.", #plaetze; operator's
+//   release of 18 December 2026): followed at the end, the heading of the ranks is in view;
 // - the ranks by measurement as computed from the product files on 13 December 2026: 1 of 13, 2 of 13, 2 of 12, 6 of
 //   13, 8 of 13 with the values 11,7 cm, 20,3 cm, 34 cm, 12,7 mm, 3,5 cm, then as the last row of the table (a row
-//   header, in its body) "Gesamtplatz nach Messwerten" with the mean of the places "Ø 3,8" ("avg. 3.8"), rank 2 of
+//   header, in its body) "Gesamtplatzierung (berechnet)" / "Overall rank (calculated)" (names of the release of
+//   18 December 2026) with the mean of the places "Ø 3,8" ("avg. 3.8"), rank 2 of
 //   13, set apart from the row above by bolder type or a stronger line in each value cell; no tie marks (no "*", no
 //   line on shared places, although the set shares places);
 //   below the table the note on the method, the only paragraph of the section;
@@ -33,12 +36,10 @@
 //   space without styles; no card for the manufacturer's length or diameter of the rod and none of their values
 //   (203,2 mm, 8 Zoll, 12,7 mm) in the block, the note on the width "(W)" nowhere on the page (operator decision of
 //   13 December 2026; the rendered cards with changed data: tests/unit/produktseite-layout.test.ts); the source line
-//   with the link to the manufacturer page and the date it was retrieved; in the card of the strike count
-//   ("Anschläge 20.000" / "Strikes 20,000") the classification of the product text (`einordnung`), shown, with
-//   "Mehr dazu:" / "More on this:" and one more link, the only other one there: to the section of the article that
-//   explains it (feuerstahl-worauf-achten #wie-lange-hält-ein-feuerstahl, buying-a-ferro-rod
-//   #how-long-does-a-ferro-rod-last), named by the article's title; followed at the end, it leads to that article,
-//   where the anchor is the heading of that section;
+//   with the link to the manufacturer page and the date it was retrieved; no classification in any card any more and no
+//   link in the block but the source (the classification of "Anschläge 20.000" / "Strikes 20,000" and its link to the
+//   article are gone, operator's release of 18 December 2026; a classification with changed data:
+//   tests/unit/produktseite-layout.test.ts);
 // - the row of cards is a region named "Herstellerangaben" / "Manufacturer specifications": on a phone (390 px) one
 //   row that scrolls inside itself, the first card fully and the next one partly in view (at least 24 px, cut off),
 //   reached by Tab from the summary before it, with a visible focus outline, the arrow key scrolling the row and not the
@@ -49,9 +50,9 @@
 //   horizontal scrolling at 390 and 360 px (mobil-hell) nor at 1280 px (desktop-dunkel); no JavaScript error; axe finds
 //   no WCAG 2.1 A/AA violation, light on the phone and dark on the desktop, with the own measurements and the
 //   operator's text opened;
-// - the comparison page links the name of the set in its measurement table (German "Forest Fundamentals Beast 8 Zoll",
-//   English its name_en "Forest Fundamentals Beast 8 (8 inch)") to the product page in its language, and no other row
-//   (no other set has a product page), and the link leads there.
+// - the comparison page links the name of the set on its card (the heading of the card, German "Forest Fundamentals
+//   Beast 8 Zoll", English its name_en "Forest Fundamentals Beast 8 (8 inch)") to the product page in its language, and
+//   no other card (no other set has a product page), and the link leads there.
 // Released, the product pages are in the sitemap, so the specs that go through it (seiten.spec.ts and the crawl) reach
 // them as well; the pairs, switcher, hreflang and links between the languages for all pages: sprachen.spec.ts; the
 // og:image: bilder.spec.ts; the computed numbers: tests/unit/messdaten-plaetze.test.ts; strengths and weaknesses
@@ -62,7 +63,6 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { artikelPfad, veroeffentlichte } from './artikelquellen';
 import { ohneBasisPfad, seitenAusSitemap, SEITENNAMEN, type Sprache } from './hilfen';
 import { produktPaareAusQuellen, produkttexteAusQuellen, type Produkttextquelle } from './produktquellen';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
@@ -86,6 +86,8 @@ const SOLL = {
     labelTests: 'Mit eigenen Testergebnissen',
     einschaetzung: 'Meine Gesamteinschätzung: Platz 3 von 13 gemessenen Sets',
     eigenesUrteil: 'Das ist mein eigenes Urteil.',
+    // the second sentence of the box, a link to the ranks
+    zuDenPlaetzen: 'Die berechneten Plätze je Messwert stehen weiter unten.',
     plaetze: 'Plätze je Messwert',
     kopf: ['Messwert', 'Wert', 'Platz'],
     zeilen: [
@@ -96,7 +98,7 @@ const SOLL = {
       ['Griff Striker', '3,5 cm', '8 von 13'],
     ],
     // the mean of the places as the last row of the table (tests/unit/produktseite-layout.test.ts: from mittlerePlatz)
-    mittelZeile: ['Gesamtplatz nach Messwerten', 'Ø 3,8', '2 von 13'],
+    mittelZeile: ['Gesamtplatzierung (berechnet)', 'Ø 3,8', '2 von 13'],
     // the note on the method below the table, the only paragraph of the section
     methode: 'Fehlt ein Wert, zählt er als letzter Platz.',
     gleichauf: /Gleicher Platz/,
@@ -115,15 +117,6 @@ const SOLL = {
     staerken: 'Stärken',
     schwaechen: 'Schwächen',
     ausfuehrlich: 'Ausführlich',
-    // the classification under a manufacturer claim (`einordnung` of the product text) and the section it links to
-    einordnung: {
-      merkmal: 'Anschläge',
-      wert: '20.000',
-      mehr: 'Mehr dazu:',
-      artikel: 'feuerstahl-worauf-achten',
-      anker: 'wie-lange-hält-ein-feuerstahl',
-      abschnitt: 'Wie lange hält ein Feuerstahl?',
-    },
   },
   en: {
     id: 'forest-fundamentals-beast-8',
@@ -135,6 +128,7 @@ const SOLL = {
     labelTests: 'With my own test results',
     einschaetzung: 'My overall assessment: 3rd place out of 13 measured sets',
     eigenesUrteil: 'This is my own judgement.',
+    zuDenPlaetzen: 'The calculated ranks by measurement are further down.',
     plaetze: 'Ranks by measurement',
     kopf: ['Measurement', 'Value', 'Rank'],
     zeilen: [
@@ -144,7 +138,7 @@ const SOLL = {
       ['Rod diameter', '12.7 mm', '6 of 13'],
       ['Striker handle', '3.5 cm', '8 of 13'],
     ],
-    mittelZeile: ['Overall rank by measurements', 'avg. 3.8', '2 of 13'],
+    mittelZeile: ['Overall rank (calculated)', 'avg. 3.8', '2 of 13'],
     methode: 'If a value is missing, it counts as the last rank.',
     gleichauf: /Same rank/,
     herkunft: 'Origin: bought and paid for myself, not supplied by the manufacturer.',
@@ -158,14 +152,6 @@ const SOLL = {
     staerken: 'Strengths',
     schwaechen: 'Weaknesses',
     ausfuehrlich: 'In detail',
-    einordnung: {
-      merkmal: 'Strikes',
-      wert: '20,000',
-      mehr: 'More on this:',
-      artikel: 'buying-a-ferro-rod',
-      anker: 'how-long-does-a-ferro-rod-last',
-      abschnitt: 'How long does a ferro rod last?',
-    },
   },
 } as const;
 const SPRACHEN: Sprache[] = ['de', 'en'];
@@ -175,24 +161,6 @@ function textVon(sprache: Sprache): Produkttextquelle {
   const t = produkttexteAusQuellen(sprache).find((x) => x.id === SOLL[sprache].id);
   if (!t) throw new Error(`product text ${SOLL[sprache].id} (${sprache}) not found`);
   return t;
-}
-
-/** The classifications of the manufacturer claims in the product text, and the article in the language of the page. */
-function einordnungVon(sprache: Sprache) {
-  const angaben = (textVon(sprache).daten.hersteller as { angaben: Record<string, unknown>[] }).angaben;
-  const artikel = veroeffentlichte(sprache).find((a) => a.id === SOLL[sprache].einordnung.artikel);
-  if (!artikel) throw new Error(`article ${SOLL[sprache].einordnung.artikel} (${sprache}) not published`);
-  return {
-    angaben: angaben
-      .filter((a) => a.einordnung)
-      .map((a) => ({
-        merkmal: String(a.merkmal),
-        wert: String(a.wert),
-        ...(a.einordnung as { text: string; artikel: string; anker: string }),
-      })),
-    artikel,
-    titel: String(artikel.daten.title),
-  };
 }
 
 /** Path without base and anchor of a link in the product text, as the browser resolves it on the page. */
@@ -359,10 +327,15 @@ for (const sprache of SPRACHEN) {
         expect(inhalt.match(/zünd|ignition/gi), 'ignition tests').toBeNull();
       });
 
-      await test.step('the assessment box: the operator’s own judgement', async () => {
+      await test.step('the assessment box: the operator’s own judgement, the sentence on the ranks a link to them', async () => {
         const box = page.getByRole('complementary', { name: soll.einschaetzung });
         await expect(box).toContainText(soll.einschaetzung);
-        await expect(box).toContainText(soll.eigenesUrteil);
+        await expect(box).toContainText(`${soll.eigenesUrteil} ${soll.zuDenPlaetzen}`);
+        const link = box.getByRole('link');
+        await expect(link, 'the only link in the box').toHaveCount(1);
+        await expect(link).toHaveAccessibleName(soll.zuDenPlaetzen);
+        await expect(link).toHaveAttribute('href', '#plaetze');
+        await expect(link).toBeVisible();
       });
 
       await test.step('ranks by measurement, the mean as the last row, set apart; no tie marks', async () => {
@@ -544,24 +517,17 @@ for (const sprache of SPRACHEN) {
         );
         expect(teil.inDetails, 'manufacturer data inside my measurements').toBe(false);
         expect(teil.text).toContain(soll.abgerufen);
-        const e = soll.einordnung;
-        const quelle = einordnungVon(sprache);
-        expect(quelle.angaben, 'classifications in the product text (control)').toEqual([
-          {
-            merkmal: e.merkmal,
-            wert: e.wert,
-            text: expect.any(String),
-            artikel: 'feuerstahl-worauf-achten',
-            anker: e.anker,
-          },
-        ]);
-        // a card per claim of the product text and nothing else, the classification as the note of its card with
-        // "Mehr dazu:" / "More on this:" and the title of the article
-        const angaben = (textVon(sprache).daten.hersteller as { angaben: { merkmal: string; wert: string }[] }).angaben;
-        const einordnung = `${quelle.angaben[0]!.text} ${e.mehr} ${quelle.titel}.`;
-        const erwartet = angaben.map((a) =>
-          a.merkmal === e.merkmal ? [a.merkmal, a.wert, einordnung] : [a.merkmal, a.wert],
-        );
+        // a card per claim of the product text and nothing else: its label and its value (no claim of the text has a
+        // classification since the operator's release of 18 December 2026)
+        const angaben = (
+          textVon(sprache).daten.hersteller as { angaben: { merkmal: string; wert: string; einordnung?: unknown }[] }
+        ).angaben;
+        expect(
+          angaben.filter((a) => a.einordnung !== undefined).map((a) => a.merkmal),
+          'claims with a classification in the product text (control)',
+        ).toEqual([]);
+        expect(angaben.length, 'claims in the product text (control)').toBeGreaterThan(1);
+        const erwartet = angaben.map((a) => [a.merkmal, a.wert]);
         expect(
           teil.karten.map((k) => k.zeilen),
           'the cards, line by line',
@@ -573,9 +539,7 @@ for (const sprache of SPRACHEN) {
         expect(
           teil.karten.map((k) => k.aufbau),
           'each card a definition list',
-        ).toEqual(
-          erwartet.map((z) => [['DL', 'DT.karte-label', 'DD.karte-wert', ...(z.length > 2 ? ['DD.karte-notiz'] : [])]]),
-        );
+        ).toEqual(erwartet.map(() => [['DL', 'DT.karte-label', 'DD.karte-wert']]));
         // as assistive technology gets them: the labels are terms, values and notes their definitions
         const reihe = page.getByRole('region', { name: soll.hersteller, exact: true });
         const norm = (ts: string[]) => ts.map((t) => t.replace(/\s+/g, ' ').trim());
@@ -589,22 +553,12 @@ for (const sprache of SPRACHEN) {
         expect(teil.main.match(BREITE), 'the note on the width on the page').toBeNull();
         expect(teil.quellzeile, 'the source line').toHaveLength(1);
         expect(teil.quellzeile[0]).toContain(soll.abgerufen);
-        // the source, and no other link but the one of the classification
-        expect(teil.links.filter((l) => !l.einordnung).map((l) => l.href)).toEqual([QUELLE]);
-        const ziele = teil.links.filter((l) => l.einordnung).map((l) => new URL(l.href));
+        // the source, and no other link in the block: none in the cards
+        expect(teil.links.map((l) => l.href)).toEqual([QUELLE]);
         expect(
-          ziele.map((u) => [ohneBasisPfad(u.href, baseURL!), decodeURIComponent(u.hash.slice(1))]),
-          'the link of the classification',
-        ).toEqual([[artikelPfad(quelle.artikel), e.anker]]);
-        // the classification in the card of the claim, shown, with the title of the article as link
-        const karte = page
-          .getByRole('region', { name: soll.hersteller, exact: true })
-          .getByRole('listitem')
-          .filter({ hasText: e.wert });
-        await expect(karte).toHaveCount(1);
-        await expect(karte.getByText(e.merkmal, { exact: true })).toBeVisible();
-        await expect(karte.getByText(einordnung, { exact: true }), 'the classification').toBeVisible();
-        await expect(karte.getByRole('link', { name: quelle.titel, exact: true })).toBeVisible();
+          teil.links.filter((l) => l.einordnung),
+          'links in the cards',
+        ).toEqual([]);
         expect(teil.eigene, 'my measurements').not.toBeNull();
         expect(teil.eigene!.match(soll.herstellerWort), 'manufacturer in my measurements').toBeNull();
         expect(teil.eigene!).not.toContain(soll.herstellerMasse[0]);
@@ -676,23 +630,21 @@ for (const sprache of SPRACHEN) {
         expect(fehler).toEqual([]);
       });
 
-      await test.step('the link of the classification leads to the section of the article that explains it', async () => {
-        const e = soll.einordnung;
-        const { artikel, titel } = einordnungVon(sprache);
-        // the link in the card of the claim (the article is linked under further reading too)
+      await test.step('the link in the assessment box leads to the ranks: their heading in view', async () => {
+        const ziel = page.locator('[id="plaetze"]');
+        await expect(ziel, 'the target, once').toHaveCount(1);
+        await expect(ziel).toHaveText(soll.plaetze);
+        expect(await ziel.evaluate((h) => h.tagName), 'the target is the heading of the ranks').toBe('H2');
+        // Without smooth scrolling (the page scrolls smoothly only without a wish for reduced motion), so the jump is at once.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await expect(ziel, 'the heading of the ranks out of view before (control)').not.toBeInViewport();
         await page
-          .getByRole('region', { name: soll.hersteller, exact: true })
-          .getByRole('listitem')
-          .filter({ hasText: e.wert })
-          .getByRole('link', { name: titel, exact: true })
+          .getByRole('complementary', { name: soll.einschaetzung })
+          .getByRole('link', { name: soll.zuDenPlaetzen, exact: true })
           .click();
-        await page.waitForURL((u) => ohneBasisPfad(u.href, baseURL!) === artikelPfad(artikel));
-        expect(decodeURIComponent(new URL(page.url()).hash.slice(1))).toBe(e.anker);
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText(titel);
-        const ziel = page.locator(`[id="${e.anker}"]`);
-        await expect(ziel, 'the anchor in the article').toHaveCount(1);
-        await expect(ziel).toHaveText(e.abschnitt);
-        expect(await ziel.evaluate((h) => h.tagName), 'the anchor is a section heading').toBe('H2');
+        await expect(page).toHaveURL(/#plaetze$/);
+        await expect(ziel, 'the heading of the ranks in view').toBeInViewport();
       });
     },
   );
@@ -745,17 +697,35 @@ for (const sprache of SPRACHEN) {
   );
 
   test(
-    `${sprache}: the comparison links the set name in its table to the product page, no other row, and the link leads there`,
+    `${sprache}: the comparison links the set name on its card to the product page, no other card, and the link leads there`,
     { tag: sprache === 'de' ? NUR_MOBIL_HELL : NUR_DESKTOP_DUNKEL },
     async ({ page, baseURL }) => {
       await page.goto(soll.vergleich);
-      const zeilenkoepfe = page.getByRole('rowheader');
-      expect(await zeilenkoepfe.count(), 'rows of the measurement table').toBeGreaterThanOrEqual(13);
-      const ziele = await zeilenkoepfe
+      // The names of the sets: the headings (h4) of the cards, one per card.
+      const karten = page.locator('ul.set-karten > li');
+      await expect(karten, 'cards of the sets').toHaveCount(13);
+      const namen = karten.getByRole('heading', { level: 4 });
+      await expect(namen, 'names of the sets').toHaveCount(13);
+      const ziele = await namen
         .getByRole('link')
-        .evaluateAll((as) => as.map((a) => [(a.textContent ?? '').trim(), (a as HTMLAnchorElement).href]));
-      expect(ziele.map(([name, href]) => [name, ohneBasisPfad(href, baseURL!)])).toEqual([[soll.setName, text.pfad]]);
-      await page.getByRole('rowheader', { name: soll.setName }).getByRole('link', { name: soll.setName }).click();
+        .evaluateAll((as) =>
+          as.map((a) => [(a.textContent ?? '').trim(), (a as HTMLAnchorElement).href, a.closest('li')!.id]),
+        );
+      expect(ziele.map(([name, href, karte]) => [name, ohneBasisPfad(href, baseURL!), karte])).toEqual([
+        [soll.setName, text.pfad, 'set-forest-fundamentals-beast-8-zoll'],
+      ]);
+      // No other link to the product page in the part of the cards.
+      expect(
+        await page
+          .locator('ul.set-karten a')
+          .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))
+          .then((h) => h.filter((x) => ohneBasisPfad(x, baseURL!) === text.pfad)),
+        'links to the product page on the cards',
+      ).toHaveLength(1);
+      await karten
+        .getByRole('heading', { level: 4, name: soll.setName, exact: true })
+        .getByRole('link', { name: soll.setName })
+        .click();
       await expect(page).toHaveURL(new URL(text.pfad, baseURL!.replace(/\/?$/, '/')).href);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(daten.h1);
     },

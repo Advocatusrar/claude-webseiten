@@ -1,19 +1,27 @@
 ---
+// English counterpart of RechnerAlter.astro (same data, same two age ranges; see the head of that file).
 import daten from '../data/rechner.json';
-import { anteilAnnahmen, laengeIstRegel, quellenAus, type RechnerDaten } from '../lib/rechner';
-import { datumEnglisch } from '../lib/format';
-import { altersAnzeigeEn, aufsichtEn, hinweisEn, spanneTextEn } from '../lib/rechner-en';
+import { gruppenImBereich, type RechnerDaten } from '../lib/rechner';
+import { altersAnzeigeEn, highestAge, hinweisEn, laengeCmTextEn } from '../lib/rechner-en';
+import { pfadeEn, url } from '../lib/url';
 import Datum from './Datum.astro';
 interface Props {
   artikelVorhanden: boolean;
   artikelEn?: { href: string; title: string } | null;
+  /**
+   * Only on "After the fire-lighting course": slider and table for the children's groups (5 to 17), and the sentence that
+   * the values do not decide whether a child may strike sparks. Without it (/en/calculators/): the group from 18 and a
+   * pointer to that page.
+   */
+  kinderSeite?: boolean;
 }
-const { artikelVorhanden, artikelEn } = Astro.props;
+const { artikelVorhanden, artikelEn, kinderSeite = false } = Astro.props;
 const d = daten as unknown as RechnerDaten;
-const r = d.stablaenge_nach_alter.regler.alter;
+const regler = d.stablaenge_nach_alter.regler;
+const r = kinderSeite ? regler.kinder : regler.erwachsene;
 const gruppen = d.stablaenge_nach_alter.altersgruppen;
 const anzeige = altersAnzeigeEn(r.default, gruppen);
-const annahmen = anteilAnnahmen(gruppen);
+const sichtbar = gruppenImBereich(gruppen, r);
 const status: Record<string, string> = {
   annahme: 'Assumption',
   quelle: 'Source',
@@ -24,46 +32,24 @@ for (const g of gruppen) {
   if (g.begruendung || g.handmasse || (g.status && !status[g.status]) || (g.laenge_status && !status[g.laenge_status]))
     throw new Error('Missing English translation for age group details');
   hinweisEn(g.hinweis);
-  hinweisEn(g.laenge_hinweis);
-  aufsichtEn(g.aufsicht);
 }
-// Groups whose rod length is the operator's rule (a rod of at least 20 cm overall length suits children from age 5).
-const regelGruppen = gruppen.filter((g) => laengeIstRegel(g));
-const regelBis = Math.max(0, ...regelGruppen.map((g) => g.bis));
-// The rule covers every age group (then it names both lengths), or only the younger ones (then it names the age).
-const regelAlle = regelGruppen.length === gruppen.length;
+const hoechstes = highestAge(gruppen);
 const groupText = (g: (typeof gruppen)[number]) =>
-  g.bis >= r.max ? `From ${g.von} years` : `${g.von} to ${g.bis} years`;
+  g.bis >= hoechstes ? `From age ${g.von}` : `Age ${g.von} to ${g.bis}`;
 ---
 
 <section class="rechner" data-rechner="alter" data-sprache="en" aria-labelledby="rechner-alter">
   <h2 id="rechner-alter">Rod length by age: which size fits?</h2>
   <p>
-    A ferro rod should fit the hand holding it. For a given age, the calculator shows the length, a range for the
-    diameter and a note on supervision.
+    A ferro rod should fit the hand holding it. For a given age, the calculator shows the minimum length of the rod
+    (overall length).
+    {kinderSeite &&
+      ' The values say nothing about whether a child should strike sparks yet. That is for the supervising adult to decide.'}
   </p>
-  {annahmen === 'alle' && regelGruppen.length > 0 && (
-    <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong>{' '}
-      {regelAlle
-        ? 'The rod length follows my rule: a rod at least 20 cm long overall is suitable for children from age 5, and from age 16 at least 7.5 cm is enough.'
-        : `The rod length up to age ${regelBis} follows my rule: a rod at least 20 cm long overall is suitable for children from age 5.`}{' '}
-      All other values in this calculator are currently my assumptions (placeholders). They are neither backed by
-      sources nor checked against values from my own experience, and they are not a recommendation. I will replace them
-      with values from my own experience.
-    </p>
-  )}
-  {annahmen === 'alle' && regelGruppen.length === 0 && (
-    <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong> All values in this calculator are currently my assumptions (placeholders).
-      They are neither backed by sources nor checked against values from my own experience, and they are not a
-      recommendation. I will replace them with values from my own experience.
-    </p>
-  )}
-  {annahmen === 'einige' && (
-    <p class="box box-hinweis" role="note">
-      <strong>Provisional values:</strong> Some age groups still rest on my assumptions (placeholders). They are marked
-      ‘Assumption’ in the table below and will be replaced with values from my own experience.
+  {!kinderSeite && (
+    <p>
+      For children and teenagers aged {regler.kinder.min} to {regler.kinder.max}: rod length by age on the page{' '}
+      <a href={`${url(pfadeEn.nachFeuerkurs)}#rechner-alter`}>After the fire-lighting course</a>.
     </p>
   )}
   <div class="rechner-raster">
@@ -142,108 +128,62 @@ const groupText = (g: (typeof gruppen)[number]) =>
         <p class="ergebnis-satz" data-feld="satz">
           {anzeige.satz}
         </p>
-        <p data-zeile="aufsicht">
-          <strong>
-            <span data-feld="aufsicht-titel">{anzeige.aufsichtTitel}</span>:
-          </strong>{' '}
-          <span data-feld="aufsicht">{anzeige.aufsicht}</span>
-        </p>
         <p data-zeile="begruendung" hidden>
           <strong>Reason:</strong> <span data-feld="begruendung"></span>
         </p>
         <p data-zeile="handmasse" hidden>
           <strong>Hand size:</strong> <span data-feld="handmasse"></span>
         </p>
-        <p data-zeile="status" hidden={!anzeige.status}>
-          <strong>Origin of values:</strong> <span data-feld="status">{anzeige.status}</span>
-        </p>
       </div>
+      <p class="klein">
+        As of <Datum datum={d.stablaenge_nach_alter.stand ?? d.stand ?? ''} />
+      </p>
       <p class="sr-only" role="status" data-ansage></p>
       <p class="klein">
-        {regelGruppen.length > 0
-          ? 'The length follows my rule; the ranges for the diameter are provisional guide values. '
-          : 'The ranges are provisional guide values. '}
-        Ideally, try holding the rod first, together with children when it is for them.
+        Ideally, try holding the rod first{kinderSeite && ', together with children when it is for them'}.
       </p>
     </div>
   </div>
-  <details class="aufklapp">
-    <summary>
-      <h3 class="aufklapp-titel">All age groups</h3>
-    </summary>
-    <div class="aufklapp-inhalt">
-      <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
-        <table>
-          <caption id="alt-tabelle-caption">
-            <span class="caption-text">
-              {annahmen === 'keine'
-                ? 'Guide values for rod size and supervision by age'
-                : 'New guide values for rod sizes'}
-              {d.stand && (
-                <>
-                  , last checked: <Datum datum={d.stand} />
-                </>
-              )}
-            </span>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Age</th>
-              <th scope="col">Rod length</th>
-              <th scope="col">Supervision</th>
-              <th scope="col">Diameter</th>
-              <th scope="col">Origin</th>
-            </tr>
-          </thead>
-          <tbody>
-            {gruppen.map((g, i) => (
-              <tr data-gruppe={i} class:list={[{ aktiv: i === anzeige.gruppeIndex }]}>
-                <th scope="row">
-                  {groupText(g)}
-                  <span class="markierung" data-markierung hidden={i !== anzeige.gruppeIndex}>
-                    Your selection
-                  </span>
-                </th>
-                <td class="zahl" data-label="Rod length">
-                  {spanneTextEn(g.laenge_mm)}
-                </td>
-                <td data-label="Supervision">{aufsichtEn(g.aufsicht)}</td>
-                <td class="zahl" data-label="Diameter">
-                  {spanneTextEn(g.durchmesser_mm)}
-                </td>
-                <td data-label="Origin">
-                  {laengeIstRegel(g) && (
-                    <div>
-                      Length: <span class={`status status-${g.laenge_status}`}>{status[g.laenge_status ?? '']}</span>
-                      <span class="klein"> {hinweisEn(g.laenge_hinweis)}</span>
-                    </div>
-                  )}
-                  {laengeIstRegel(g) && 'Diameter: '}
-                  <span class={`status${g.status ? ` status-${g.status}` : ''}`}>
-                    {g.status ? status[g.status] : 'Not specified'}
-                  </span>
-                  {quellenAus(g.quelle, g.quellen).map((q, index) => (
-                    <span class="klein">
-                      {index ? ', ' : ' '}
-                      {q.url ? <a href={q.url}>{q.titel}</a> : q.titel}
-                      {q.abgerufen && (
-                        <>
-                          {' '}
-                          (retrieved on{' '}
-                          {/^\d{4}-\d{2}-\d{2}/.test(q.abgerufen) ? datumEnglisch(q.abgerufen) : q.abgerufen})
-                        </>
-                      )}
-                    </span>
-                  ))}
-                  {g.hinweis && <p class="klein">{hinweisEn(g.hinweis)}</p>}
-                </td>
+  {sichtbar.length > 1 && (
+    <details class="aufklapp">
+      <summary>
+        <h3 class="aufklapp-titel">All age groups</h3>
+      </summary>
+      <div class="aufklapp-inhalt">
+        <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby="alt-tabelle-caption">
+          <table>
+            <caption id="alt-tabelle-caption">
+              <span class="caption-text">Minimum rod length by age</span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Age</th>
+                <th scope="col">Minimum length</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sichtbar.map((g) => {
+                const i = gruppen.indexOf(g);
+                return (
+                  <tr data-gruppe={i} class:list={[{ aktiv: i === anzeige.gruppeIndex }]}>
+                    <th scope="row">
+                      {groupText(g)}
+                      <span class="markierung" data-markierung hidden={i !== anzeige.gruppeIndex}>
+                        Your selection
+                      </span>
+                    </th>
+                    <td class="zahl" data-label="Minimum length">
+                      {laengeCmTextEn(g.laenge_mm)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </details>
+    </details>
+  )}
 </section>
 <script>
   import daten from '../data/rechner.json';
@@ -266,11 +206,8 @@ const groupText = (g: (typeof gruppen)[number]) =>
     function aktualisieren(announce: boolean) {
       const a = altersAnzeigeEn(wert('alter'), gruppen);
       setzeText(root, 'satz', a.satz);
-      setzeText(root, 'aufsicht-titel', a.aufsichtTitel);
-      zeile('aufsicht', a.aufsicht);
       zeile('begruendung', a.begruendung);
       zeile('handmasse', a.handmasse);
-      zeile('status', a.status);
       root.querySelectorAll<HTMLTableRowElement>('tr[data-gruppe]').forEach((tr) => {
         const aktiv = Number(tr.dataset.gruppe) === a.gruppeIndex;
         tr.classList.toggle('aktiv', aktiv);
@@ -279,7 +216,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
       });
       if (hinweis)
         hinweis.hidden = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value !== 'links';
-      if (announce) ansage(`${a.satz} ${a.aufsichtTitel}: ${a.aufsicht}`);
+      if (announce) ansage(a.satz);
     }
     aktualisieren(false);
   });

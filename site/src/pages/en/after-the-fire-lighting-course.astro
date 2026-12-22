@@ -1,20 +1,20 @@
 ---
-// Translation of src/pages/nach-dem-feuerkurs.astro after docs/glossar.md. The text about the course itself comes from
-// the operator and is not written yet: it belongs at the marked spot below, until then nothing is shown there.
+// Translation of src/pages/nach-dem-feuerkurs.astro after docs/glossar.md (same order and same notes there). The text
+// about the course itself comes from the operator and is not written yet: it belongs at the marked spot below, until
+// then nothing is shown there.
+// The pointer to the calculator at the end of "And the measured sets?" always stands, whatever the ratings of the sets.
 // "a fire-lighting course with me": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
 // Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
-// gives the course. Two statements depend on data and are computed, as on the German page: the calculator values
-// marked "Assumption" (src/data/rechner.json) and the suitability of the measured sets for children.
+// gives the course. One statement depends on data and is computed, as on the German page: the suitability of the
+// measured sets for children.
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RechnerAlter from '../../components/RechnerAlter.astro';
 import { SITE_EN } from '../../site';
 import { getCollection } from 'astro:content';
-import daten from '../../data/rechner.json';
 import { alleArtikelEn, fuerZielgruppe } from '../../lib/blog';
 import { kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../../lib/messdaten';
 import { produktseitenAdressen, produktseitenNamen } from '../../lib/produktseiten';
-import { anteilAnnahmen, laengeIstRegel, type RechnerDaten } from '../../lib/rechner';
 import { artikelpaare } from '../../lib/artikelpaare';
 import { ZIELGRUPPEN_EN } from '../../lib/labels';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
@@ -22,14 +22,6 @@ import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 
 // The English translation of the German article "feuerstahl-mit-kindern", if it is published.
 const kinderArtikel = (await artikelpaare()).find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
-// Whether the age groups of the calculator are assumptions (status annahme), all of them or some.
-const altersgruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
-const annahmen = anteilAnnahmen(altersgruppen);
-// The rod length of the children's age groups is the operator's rule, not an assumption (rechner.json: laenge_status).
-const laengeRegel = altersgruppen.some((g) => laengeIstRegel(g));
-// The age up to which the rule applies; the older groups keep their assumption.
-const regelBis = Math.max(0, ...altersgruppen.filter((g) => laengeIstRegel(g)).map((g) => g.bis));
-const regelNurTeil = laengeRegel && altersgruppen.some((g) => !laengeIstRegel(g));
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -48,19 +40,6 @@ const ungeprueftSets = eignung.ungeprueft.length;
 // The English page of the target group exists once the group has a published English article.
 const elternSeite = fuerZielgruppe(await alleArtikelEn(), 'eltern-kinder').length > 0;
 
-// The sentences that depend on that data. Built here, so that the spaces between them are certain.
-const rechnerSatz = [
-  laengeRegel
-    ? `The calculator below shows for an age the rod length according to my rule${regelNurTeil ? ` up to age ${regelBis}` : ''} (${regelNurTeil ? 'at least 20 cm overall, suitable for children from age 5' : 'for children from age 5 at least 20 cm overall, from age 16 at least 7.5 cm'}${regelNurTeil ? `; from age ${regelBis + 1} the length is an assumption` : ''}) and a range for the diameter.`
-    : 'The calculator below shows a range of rod length and diameter for an age.',
-  annahmen === 'alle' &&
-    `${laengeRegel ? 'The ranges for the diameter' : 'These ranges'} are rules of thumb and are marked ‘Assumption’ in the calculator.`,
-  annahmen === 'einige' &&
-    `Some of these ${laengeRegel ? 'diameter ' : ''}ranges are rules of thumb and are marked ‘Assumption’ in the calculator.`,
-  'The values say nothing about whether a child should strike sparks yet. That is decided by supervision.',
-]
-  .filter(Boolean)
-  .join(' ');
 // Translation of the German page: see there for the cases.
 const kinderTabelleSatz = !kinderUngeprueft
   ? 'Information on suitability for children is in the ‘Child-friendly’ column of the product table.'
@@ -75,7 +54,7 @@ const krumen: Krume[] = [
   { name: 'After the fire-lighting course', pfad: pfadeEn.nachFeuerkurs },
 ];
 const description =
-  'For parents after the fire-lighting course: the key safety points, a checklist before the first spark and the calculator for rod size by age.';
+  'For parents after the fire-lighting course: the key safety points, the calculator for rod size by age and a checklist before the first spark.';
 
 const jsonLd = [
   {
@@ -121,7 +100,11 @@ const jsonLd = [
           <a href={url(pfadeEn.artikel(kinderArtikel.id))}>{kinderArtikel.data.title}</a>.
         </p>
       )}
+    </div>
 
+    <RechnerAlter sprache="en" kinderSeite />
+
+    <div class="prose">
       <h2>Checklist before the first spark</h2>
       <ul>
         <li>An adult sits right beside the child and is not distracted.</li>
@@ -139,17 +122,12 @@ const jsonLd = [
         <li>A phone for the emergency number 112 is at hand.</li>
         <li>After practice, everything has been put out, and the ferro rod is back out of children’s reach.</li>
       </ul>
-      <p>{rechnerSatz}</p>
-    </div>
 
-    <RechnerAlter sprache="en" />
-
-    <div class="prose">
       <h2>And the measured sets?</h2>
       <p>
         The <a href={url(pfadeEn.vergleichstest)}>comparison</a> shows dimensions of rods, strikers and sets.{' '}
         {kinderTabelleSatz && <>{kinderTabelleSatz} </>}
-        {kinderNichtsGeprueft}
+        {kinderNichtsGeprueft && <>{kinderNichtsGeprueft} </>}
         {kinderGruppen.map((g) => (
           <>
             {g.sets.map((k, i) => (
@@ -161,15 +139,10 @@ const jsonLd = [
             {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}
           </>
         ))}
-        {eignung.ja.length > 0 && (
-          <>
-            My rule: if the rod is at least 20 cm long overall, the set is suitable for children from age 5. Children
-            only ever strike sparks under supervision.{' '}
-          </>
-        )}
         {kinderGruppen.length > 0 &&
           ungeprueftSets > 0 &&
-          'For the other measured sets, this has not been checked yet.'}
+          'For the other measured sets, this has not been checked yet. '}
+        The <a href="#rechner-alter">calculator above</a> shows which rod length suits which age.
       </p>
       {elternSeite && (
         <p>

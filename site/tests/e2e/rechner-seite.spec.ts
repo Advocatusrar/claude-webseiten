@@ -1,15 +1,23 @@
 // The calculators on a page of their own, /rechner/ and /en/calculators/ (since 6 December 2026), in the browser.
-// - Formula, parameters and the age table are collapsible blocks (details class="aufklapp"), closed as loaded; without
-//   JavaScript a click or the keyboard (Enter, Space) on the summary opens a block and shows what is inside, a click
-//   closes it again. Every summary is at least 44 px high (a touch target).
-// - With every block open, axe finds no WCAG 2.1 A/AA violation (seiten.spec.ts checks the page as loaded, the blocks
-//   closed). In both projects: the contrast of what the blocks show depends on the colour scheme.
+// - Formula and parameters are collapsible blocks (details class="aufklapp"), closed as loaded; without JavaScript a
+//   click or the keyboard (Enter, Space) on the summary opens a block and shows what is inside, a click closes it
+//   again. Every summary is at least 44 px high (a touch target). The age calculator here covers only ages from 18
+//   since 18 December 2026 and has no block "Alle Altersgruppen" (that is on "Nach dem Feuerkurs":
+//   nach-dem-feuerkurs.spec.ts).
+// - With every block open and a measured rod chosen in the lifetime calculator (its line below the choice shown, since
+//   22 December 2026), axe finds no WCAG 2.1 A/AA violation (seiten.spec.ts checks the page as loaded, the blocks
+//   closed). In both projects: the contrast of what the blocks and the line show depends on the colour scheme.
+// - On a phone (390 × 844, as loaded, nothing scrolled) the heading of the lifetime calculator, its one sentence and the
+//   choice „Welcher Stab?“ / "Which rod?", the first step for the reader, are in view (operator's decision of
+//   22 December 2026), in both languages.
 // - Every page links the calculators in its own language and directly: /rechner/ or /en/calculators/, with the anchor
 //   of a calculator (#rechner-lebensdauer, #rechner-alter) or without; no link goes to an old anchor on the comparison
 //   page (#rechner, #calculators, and those of the calculators, which stay there as empty spans so that check-site lets
-//   such links pass), none turns into "(Artikel folgt)". The test method links both calculators, the privacy policy,
-//   the start page and the 404 page link the page, articles link the calculator they speak of, and a link from an
-//   article lands on its calculator. That every anchor exists on its page is checked by check-site (npm test).
+//   such links pass), none turns into "(Artikel folgt)". The test method links the lifetime calculator, the privacy
+//   policy, the start page and the 404 page link the page, articles link the lifetime calculator. Since 18 December 2026
+//   the texts link the age calculator for children and teenagers on "Nach dem Feuerkurs" (#rechner-alter there), in
+//   their own language: the test method and articles of each language do, and the link from the article for parents
+//   lands on it. That every anchor exists on its page is checked by check-site (npm test).
 // The markup of the page (title, description, breadcrumbs, hreflang, headings, the blocks closed as delivered) is
 // checked in tests/unit/rechner-seite.test.ts, the calculators themselves in rechner.spec.ts and
 // comparison-rechner.spec.ts, the old anchor on the comparison page in vergleichstest.spec.ts. Blocks and links are the
@@ -26,6 +34,11 @@ import { allesAufklappen } from './tabellen';
 const SEITE: Record<Sprache, string> = { de: 'rechner/', en: 'en/calculators/' };
 /** The anchors of the calculators, the same in both languages. */
 const ANKER = ['#rechner-lebensdauer', '#rechner-alter'];
+/** The age calculator for children and teenagers on the page after the fire-lighting course, per language. */
+const ALTERSRECHNER_KINDER: Record<Sprache, string> = {
+  de: 'nach-dem-feuerkurs/#rechner-alter',
+  en: 'en/after-the-fire-lighting-course/#rechner-alter',
+};
 /**
  * The old anchors on the comparison pages, where the calculators stood until 6 December 2026: that of the section and
  * those of the calculators, which stay there as empty spans for bookmarks (vergleichstest.spec.ts).
@@ -38,36 +51,34 @@ const ALTE_ANKER = [
 test.describe('calculators page without JavaScript', { tag: NUR_MOBIL_HELL }, () => {
   test.use({ javaScriptEnabled: false });
 
-  test('the collapsible blocks are closed as loaded and open by click and keyboard, showing formula, parameters and the age table; summaries at least 44 px high', async ({
+  test('the collapsible blocks are closed as loaded and open by click and keyboard, showing formula and parameters; summaries at least 44 px high', async ({
     page,
   }) => {
     await page.goto(SEITE.de);
     const bloecke = page.locator('details.aufklapp');
-    await expect(bloecke).toHaveCount(3);
-    const [formel, parameter, alter] = [0, 1, 2].map((i) => bloecke.nth(i));
+    await expect(bloecke).toHaveCount(2);
+    const [formel, parameter] = [0, 1].map((i) => bloecke.nth(i));
     const inhalte = {
       formel: formel.locator('ol.formel li'),
       parameter: parameter.locator('table'),
-      alter: alter.locator('table tbody tr'),
     };
 
     // As loaded: closed, nothing of what is inside shown, but the summaries.
-    for (const block of [formel, parameter, alter]) await expect(block).not.toHaveAttribute('open');
+    for (const block of [formel, parameter]) await expect(block).not.toHaveAttribute('open');
     await expect(inhalte.formel.first()).toBeHidden();
     await expect(inhalte.parameter).toBeHidden();
-    await expect(inhalte.alter.first()).toBeHidden();
     const hoehen = await bloecke
       .locator('summary')
       .evaluateAll((alle) =>
         alle.map((s) => ({ text: (s.textContent ?? '').trim(), hoehe: s.getBoundingClientRect().height })),
       );
-    expect(hoehen.map((h) => h.text)).toEqual(['So rechnet der Rechner', 'Parameter', 'Alle Altersgruppen']);
+    expect(hoehen.map((h) => h.text)).toEqual(['So rechnet der Rechner', 'Parameter']);
     expect(
       hoehen.filter((h) => h.hoehe < 44),
       'summaries lower than 44 px',
     ).toEqual([]);
 
-    // A click opens the first, Enter the second, Space the third.
+    // A click opens the first, Enter the second; a click closes the first again and Space opens it once more.
     await formel.locator('summary').click();
     await expect(formel).toHaveAttribute('open', '');
     await expect(inhalte.formel.first()).toBeVisible();
@@ -77,24 +88,28 @@ test.describe('calculators page without JavaScript', { tag: NUR_MOBIL_HELL }, ()
     await expect(parameter).toHaveAttribute('open', '');
     await expect(inhalte.parameter).toBeVisible();
     await expect(parameter.locator('caption')).toBeVisible();
-    await alter.locator('summary').focus();
-    await page.keyboard.press('Space');
-    await expect(alter).toHaveAttribute('open', '');
-    await expect(inhalte.alter.first()).toBeVisible();
-    await expect(alter.locator('tr.aktiv')).toBeVisible();
 
-    // A click on the summary closes the block again.
+    // A click on the summary closes the block again, Space opens it.
     await formel.locator('summary').click();
     await expect(formel).not.toHaveAttribute('open');
     await expect(inhalte.formel.first()).toBeHidden();
+    await formel.locator('summary').focus();
+    await page.keyboard.press('Space');
+    await expect(formel).toHaveAttribute('open', '');
+    await expect(inhalte.formel.first()).toBeVisible();
   });
 });
 
-test('calculators page: with every collapsible block open, axe finds no violation', async ({ page }) => {
+test('calculators page: with every collapsible block open and a measured rod chosen, axe finds no violation', async ({
+  page,
+}) => {
   await page.goto(SEITE.de);
   await allesAufklappen(page);
-  // Control: what the blocks hold is shown.
-  await expect(page.locator('details.aufklapp table')).toHaveCount(2);
+  await page.locator('[data-rechner="lebensdauer"] select[data-stab]').selectOption('stab-silent-bushcraft-xxxl');
+  await expect(page.locator('#ld-stab-info')).toHaveText('Nutzbare Grifflänge 11,5 cm, kein Schnurloch');
+  await expect(page.locator('#ld-stab-info')).toBeVisible();
+  // Control: what the blocks hold is shown (the table of the parameters; the age table is on "Nach dem Feuerkurs").
+  await expect(page.locator('details.aufklapp table')).toHaveCount(1);
   for (const tabelle of await page.locator('details.aufklapp table').all()) await expect(tabelle).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations.map((v) => `${v.id} (${v.nodes.length}x): ${v.help}`)).toEqual([]);
@@ -111,6 +126,8 @@ test(
      * header and footer, which every page has): '' for the page, else the anchor.
      */
     const ziele = new Map<string, string[]>();
+    /** Per page the links in its main content to the age calculator for children (ALTERSRECHNER_KINDER), by language. */
+    const kinderZiele = new Map<string, Sprache[]>();
     for (const pfad of pfade) {
       const antwort = await request.get(pfad);
       expect(antwort.status(), `/${pfad}`).toBe(pfad === UNBEKANNT ? 404 : 200);
@@ -130,6 +147,12 @@ test(
         const u = new URL(a.href, new URL(pfad, baseURL!.replace(/\/?$/, '/')));
         const ziel = ohneBasisPfad(u.href, baseURL!);
         if (ALTE_ANKER.includes(ziel + u.hash)) funde.push(`/${pfad}: link to the old anchor ${a.href}`);
+        const kinder = (Object.keys(ALTERSRECHNER_KINDER) as Sprache[]).find(
+          (s) => ALTERSRECHNER_KINDER[s] === ziel + u.hash,
+        );
+        if (kinder && kinder !== sprache)
+          funde.push(`/${pfad}: link to the age calculator of the other language ${a.href}`);
+        if (kinder && imInhalt.has(a.href)) kinderZiele.set(pfad, [...(kinderZiele.get(pfad) ?? []), kinder]);
         if (!Object.values(SEITE).includes(ziel)) continue;
         if (ziel !== SEITE[sprache]) funde.push(`/${pfad}: link to the calculators of the other language ${a.href}`);
         if (u.hash && !ANKER.includes(u.hash)) funde.push(`/${pfad}: link to an anchor of no calculator ${a.href}`);
@@ -138,31 +161,67 @@ test(
     }
     expect(funde).toEqual([]);
 
-    // Control, from the texts of this change: the test method links both calculators, the privacy policy, the start
-    // page and the 404 page link the page, and in each language articles link each calculator.
+    // Control, from the texts: the test method links the lifetime calculator and the age calculator for children on
+    // "Nach dem Feuerkurs", the privacy policy, the start page and the 404 page link the page, and in each language
+    // articles link the lifetime calculator and the age calculator for children.
     const verlinkt = (pfad: string) => [...new Set(ziele.get(pfad) ?? [])].sort();
-    expect(verlinkt('testmethode/'), '/testmethode/').toEqual(expect.arrayContaining(ANKER));
-    expect(verlinkt('en/test-method/'), '/en/test-method/').toEqual(expect.arrayContaining(ANKER));
+    for (const [pfad, sprache] of [
+      ['testmethode/', 'de'],
+      ['en/test-method/', 'en'],
+    ] as const) {
+      expect(verlinkt(pfad), `/${pfad}`).toContain('#rechner-lebensdauer');
+      expect(kinderZiele.get(pfad), `/${pfad}: age calculator for children`).toContain(sprache);
+    }
     for (const pfad of ['datenschutz/', 'en/privacy/', '', 'en/', UNBEKANNT]) {
       expect(verlinkt(pfad), `/${pfad}`).toContain('');
     }
+    const istArtikel = (p: string, sprache: Sprache) =>
+      spracheAusPfad(p) === sprache && /^(?:en\/)?blog\/(?!zielgruppe\/|audience\/)[^/]+\/$/.test(p);
     for (const sprache of ['de', 'en'] as const) {
-      const artikel = [...ziele].filter(
-        ([p]) => spracheAusPfad(p) === sprache && /^(?:en\/)?blog\/(?!zielgruppe\/|audience\/)[^/]+\/$/.test(p),
-      );
+      const artikel = [...ziele].filter(([p]) => istArtikel(p, sprache));
       expect(
-        [...new Set(artikel.flatMap(([, h]) => h).filter(Boolean))].sort(),
-        `anchors linked from ${sprache} articles: ${artikel.map(([p]) => p).join(', ')}`,
-      ).toEqual([...ANKER].sort());
+        [...new Set(artikel.flatMap(([, h]) => h).filter(Boolean))],
+        `anchors on the calculators page linked from ${sprache} articles: ${artikel.map(([p]) => p).join(', ')}`,
+      ).toContain('#rechner-lebensdauer');
+      expect(
+        [...kinderZiele].filter(([p]) => istArtikel(p, sprache)).map(([p]) => p),
+        `${sprache} articles linking the age calculator for children`,
+      ).not.toEqual([]);
     }
 
-    // Followed from the article for parents: the age calculator, its heading the target and in view.
+    // Followed from the article for parents: the age calculator for children on "Nach dem Feuerkurs", its heading the
+    // target and in view.
     await page.goto('blog/feuerstahl-mit-kindern/');
-    await page.getByRole('main').locator('a[href$="rechner/#rechner-alter"]').first().click();
-    await expect(page).toHaveURL(/\/rechner\/#rechner-alter$/);
+    await page.getByRole('main').locator(`a[href$="${ALTERSRECHNER_KINDER.de}"]`).first().click();
+    await expect(page).toHaveURL(/\/nach-dem-feuerkurs\/#rechner-alter$/);
     await expect(page.locator(':target')).toHaveId('rechner-alter');
     await expect(
       page.getByRole('heading', { level: 2, name: 'Stablänge nach Alter: Welche Größe passt?' }),
     ).toBeInViewport();
   },
 );
+
+test.describe('calculators page on a phone', { tag: NUR_MOBIL_HELL }, () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the heading of the lifetime calculator, its sentence and the choice of the rod are in the first screen, in both languages', async ({
+    page,
+  }) => {
+    for (const [sprache, auswahl] of [
+      ['de', 'Welcher Stab?'],
+      ['en', 'Which rod?'],
+    ] as const) {
+      await page.goto(SEITE[sprache]);
+      const rechner = page.locator('[data-rechner="lebensdauer"]');
+      const teile = {
+        heading: rechner.getByRole('heading', { level: 2 }),
+        sentence: rechner.locator('h2 + p'),
+        label: rechner.locator('label[for="ld-stab"]'),
+        choice: rechner.getByRole('combobox', { name: auswahl }),
+      };
+      expect(await page.evaluate(() => [innerWidth, innerHeight, scrollY])).toEqual([390, 844, 0]);
+      for (const [name, teil] of Object.entries(teile))
+        await expect(teil, `${sprache}: ${name}`).toBeInViewport({ ratio: 1 });
+    }
+  });
+});

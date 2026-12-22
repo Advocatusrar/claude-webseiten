@@ -15,6 +15,7 @@ import {
   lebensdauerStandard,
   type RechnerDaten,
 } from '../../src/lib/rechner';
+import { lebensdauerAnzeigeEn } from '../../src/lib/rechner-en';
 import { entitaeten, fundstellen, fundstellenEn, htmlTextstellen, markdownText, NAMEN_EN } from '../e2e/ich-form';
 
 const DATEN = daten as RechnerDaten;
@@ -244,31 +245,47 @@ describe('default author of the articles', () => {
 });
 
 describe('sentences of the calculators for every input', () => {
-  it('rod size by age: every age on the slider and below', () => {
-    const { min, max } = DATEN.stablaenge_nach_alter.regler.alter;
+  it('rod size by age: every age of both sliders (children on "Nach dem Feuerkurs", from 18 on /rechner/) and below', () => {
+    const { kinder, erwachsene } = DATEN.stablaenge_nach_alter.regler;
     const funde: string[] = [];
-    for (let alter = min - 1; alter <= max; alter++) {
-      const anzeige = altersAnzeige(alter, DATEN.stablaenge_nach_alter.altersgruppen);
-      for (const text of Object.values(anzeige)) if (typeof text === 'string') funde.push(...fundstellen(text));
-    }
-    expect(max - min).toBeGreaterThan(0);
+    let saetze = 0;
+    for (const { min, max } of [kinder, erwachsene])
+      for (let alter = min - 1; alter <= max; alter++) {
+        const anzeige = altersAnzeige(alter, DATEN.stablaenge_nach_alter.altersgruppen);
+        for (const text of Object.values(anzeige)) if (typeof text === 'string') funde.push(...fundstellen(text));
+        saetze++;
+      }
+    expect(saetze).toBeGreaterThan(kinder.max - kinder.min + erwachsene.max - erwachsene.min);
     expect(funde).toEqual([]);
   });
 
-  it('service life: initial state, with and without assumptions, and every error case', () => {
+  it('service life: initial state, weeks, years, the shortest and the longest durations and every error case, in both languages', () => {
+    // Since 22 December 2026 the sentence no longer differs with or without assumptions; instead each kind of duration
+    // and each error case has a sentence of its own.
     const p = lebensdauerParameter(DATEN);
     const standard = lebensdauerStandard(DATEN);
+    const r = DATEN.lebensdauer.regler;
+    const kleinst = { ...standard, nutzbare_laenge_cm: r.nutzbare_laenge_cm.min, durchmesser_mm: r.durchmesser_mm.min };
+    const groesst = { ...standard, nutzbare_laenge_cm: r.nutzbare_laenge_cm.max, durchmesser_mm: r.durchmesser_mm.max };
     const eingaben = [
       standard,
-      { ...standard, laenge_mm: p.griff_laenge_mm },
+      { ...kleinst, zuege_pro_zuendung: 1, zuendungen_pro_woche: 1 }, // weeks
+      { ...kleinst, zuege_pro_zuendung: 30, zuendungen_pro_woche: 3 }, // "bis zu 1 Woche"
+      { ...kleinst, zuege_pro_zuendung: r.zuege_pro_zuendung.max, zuendungen_pro_woche: r.zuendungen_pro_woche.max },
+      { ...groesst, zuege_pro_zuendung: 1, zuendungen_pro_woche: 5 }, // "… bis über 100 Jahre"
+      { ...groesst, zuege_pro_zuendung: 1, zuendungen_pro_woche: 1 }, // "über 100 Jahre"
+      { ...standard, nutzbare_laenge_cm: 0 },
       { ...standard, durchmesser_mm: p.rest_durchmesser_mm },
       { ...standard, zuege_pro_zuendung: 0 },
-      { ...standard, zuendungen_pro_woche: 1, laenge_mm: 200, durchmesser_mm: 20 },
     ];
-    const saetze = eingaben.flatMap((e) =>
-      [true, false].map((annahmen) => lebensdauerAnzeige(e, berechneLebensdauer(e, p), p, { annahmen }).satz),
-    );
-    expect(new Set(saetze).size).toBeGreaterThanOrEqual(5);
-    expect(saetze.flatMap(fundstellen)).toEqual([]);
+    const saetze = eingaben.map((e) => {
+      const erg = berechneLebensdauer(e, p);
+      return [lebensdauerAnzeige(e, erg, p).satz, lebensdauerAnzeigeEn(e, erg, p).satz];
+    });
+    // every input its own sentence (control that the cases differ)
+    expect(new Set(saetze.map(([de]) => de)).size).toBe(eingaben.length);
+    expect(new Set(saetze.map(([, en]) => en)).size).toBe(eingaben.length);
+    expect(saetze.flatMap(([de]) => fundstellen(de))).toEqual([]);
+    expect(saetze.flatMap(([, en]) => fundstellenEn(en))).toEqual([]);
   });
 });

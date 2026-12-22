@@ -1,18 +1,21 @@
 ---
-// Calculator 1: rough lifetime of a ferro rod. Server-rendered with the default
-// values (works without JavaScript); the script below recalculates on input.
-// Formula and formatting live in src/lib/rechner.ts (shared with the client).
+// Calculator 1: rough lifetime of a ferro rod, as a range. Server-rendered with the default values of the reader's own
+// rod (works without JavaScript); the script below recalculates on input and fills in a measured rod.
+// Formula and formatting live in src/lib/rechner.ts (shared with the client), the measured rods in
+// src/lib/rechner-staebe.ts.
+import { getCollection } from 'astro:content';
 import En from './RechnerLebensdauerEn.astro';
 import daten from '../data/rechner.json';
 import {
-  anteilAnnahmen,
   berechneLebensdauer,
   lebensdauerAnzeige,
   lebensdauerParameter,
   lebensdauerStandard,
   WOCHEN_PRO_JAHR,
   type RechnerDaten,
+  type Spanne,
 } from '../lib/rechner';
+import { rechnerStaebe } from '../lib/rechner-staebe';
 import { mitEinheit, zahl, zahlEingabe, zahlFlexibel } from '../lib/format';
 import StatusMarke from './StatusMarke.astro';
 import Datum from './Datum.astro';
@@ -26,15 +29,24 @@ const parameter = d.lebensdauer.parameter;
 const regler = d.lebensdauer.regler;
 const p = lebensdauerParameter(d);
 const e = lebensdauerStandard(d);
-const erg = berechneLebensdauer(e, p);
-const annahmen = anteilAnnahmen(Object.values(parameter));
-const anzeige = lebensdauerAnzeige(e, erg, p, { annahmen: annahmen !== 'keine' });
+const anzeige = lebensdauerAnzeige(e, berechneLebensdauer(e, p), p);
+
+const staebe = rechnerStaebe(await getCollection('produkte'), 'de');
+// A measured rod outside the range of a slider would be cut off silently: stop the build instead.
+for (const stab of staebe)
+  for (const feld of ['nutzbare_laenge_cm', 'durchmesser_mm'] as const) {
+    const r = regler[feld];
+    if (stab[feld] < r.min || stab[feld] > r.max)
+      throw new Error(`Calculator: ${feld} of "${stab.id}" is outside the slider range of src/data/rechner.json`);
+  }
 
 const pw = (key: string) => {
   const x = parameter[key];
-  return x && x.wert != null && Number.isFinite(Number(x.wert))
-    ? `${zahlFlexibel(Number(x.wert))}${x.einheit ? ` ${x.einheit}` : ''}`
-    : 'keine Angabe';
+  const wert = x?.wert;
+  if (wert == null) return 'keine Angabe';
+  const { min, max } = typeof wert === 'object' ? (wert as Spanne) : { min: wert, max: wert };
+  const text = max === undefined || min === max ? zahlFlexibel(min) : `${zahlFlexibel(min)} bis ${zahlFlexibel(max)}`;
+  return x.einheit ? `${text} ${x.einheit}` : text;
 };
 ---
 
@@ -44,67 +56,88 @@ const pw = (key: string) => {
   <section class="rechner" data-rechner="lebensdauer" aria-labelledby="rechner-lebensdauer">
     <h2 id="rechner-lebensdauer">Lebensdauer: Wie lange hält ein Feuerstahl?</h2>
     <p>
-      Der Rechner schätzt aus Länge und Durchmesser eines Stabs, wie viele Züge, Zündungen und Wochen er ungefähr hält.
-      Stell ein, wie du den Stab nutzt.
+      Der Rechner schätzt als Spanne, wie viele Züge und Zündungen ein Feuerstahl schafft und wie lange er bei deiner
+      Nutzung reicht.
     </p>
-    {annahmen === 'alle' && (
-      <p class="box box-hinweis" role="note">
-        <strong>Vorläufige Werte:</strong> Alle festen Parameter dieses Rechners sind derzeit Annahmen (Platzhalter).
-        Sie sind weder gemessen noch durch Quellen belegt. Das Ergebnis ist deshalb nur eine grobe Orientierung.
-      </p>
-    )}
-    {annahmen === 'einige' && (
-      <p class="box box-hinweis" role="note">
-        <strong>Vorläufige Werte:</strong> Einige Parameter sind noch Annahmen (Platzhalter), weder gemessen noch durch
-        Quellen belegt. Welche, steht in der Tabelle „Parameter“ unten.
-      </p>
-    )}
 
     <div class="rechner-raster">
       <div class="rechner-eingabe">
-        {Object.entries(regler).map(([key, r]) => (
-          <div class="regler">
-            <label for={`ld-${key}`} id={`ld-${key}-label`}>
-              {r.label}
-            </label>
-            <div class="regler-zeile">
-              <input
-                type="range"
-                id={`ld-${key}`}
-                name={key}
-                min={r.min}
-                max={r.max}
-                step={r.step}
-                value={r.default}
-                data-regler={key}
-                data-einheit={r.einheit ?? ''}
-                aria-valuetext={mitEinheit(r.default, r.einheit)}
-                aria-describedby={`ld-${key}-bereich`}
-              />
-              <span class="regler-wert">
+        <div class="regler">
+          <label for="ld-stab">Welcher Stab?</label>
+          <select id="ld-stab" data-stab autocomplete="off" aria-describedby="ld-stab-info">
+            <option value="">Eigener Stab</option>
+            {staebe.map((stab) => (
+              <option
+                value={stab.id}
+                data-nutzbare_laenge_cm={stab.nutzbare_laenge_cm}
+                data-durchmesser_mm={stab.durchmesser_mm}
+                data-zeile={stab.zeile}
+              >
+                {stab.name}
+              </option>
+            ))}
+          </select>
+          <p
+            class="klein regler-tipp"
+            id="ld-stab-info"
+            data-stab-info
+            data-geaendert="Wert geändert: Die Auswahl steht jetzt auf „Eigener Stab“."
+            hidden
+          ></p>
+        </div>
+        {Object.entries(regler).map(([key, r]) => {
+          const tipp = key === 'nutzbare_laenge_cm' ? `ld-${key}-tipp ` : '';
+          return (
+            <div class="regler">
+              <label for={`ld-${key}`} id={`ld-${key}-label`}>
+                {r.label}
+              </label>
+              {tipp && (
+                <p class="klein regler-tipp" id={`ld-${key}-tipp`}>
+                  Nimm den Stab in die Hand und miss den Teil, der zum Schaben übrig ist.
+                </p>
+              )}
+              <div class="regler-zeile">
                 <input
-                  type="text"
-                  id={`ld-${key}-zahl`}
-                  value={zahlEingabe(r.default)}
-                  inputmode="decimal"
+                  type="range"
+                  id={`ld-${key}`}
+                  name={key}
+                  min={r.min}
+                  max={r.max}
+                  step={r.step}
+                  value={r.default}
                   autocomplete="off"
-                  spellcheck="false"
-                  data-zahl={key}
-                  aria-labelledby={r.einheit ? `ld-${key}-label ld-${key}-einheit` : `ld-${key}-label`}
-                  aria-describedby={`ld-${key}-bereich ld-${key}-hinweis`}
+                  data-regler={key}
+                  data-genau={r.genau}
+                  data-einheit={r.einheit ?? ''}
+                  aria-valuetext={mitEinheit(r.default, r.einheit)}
+                  aria-describedby={`${tipp}ld-${key}-bereich`}
                 />
-                <span class="einheit" id={`ld-${key}-einheit`}>
-                  {r.einheit}
+                <span class="regler-wert">
+                  <input
+                    type="text"
+                    id={`ld-${key}-zahl`}
+                    value={zahlEingabe(r.default)}
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    data-zahl={key}
+                    aria-labelledby={r.einheit ? `ld-${key}-label ld-${key}-einheit` : `ld-${key}-label`}
+                    aria-describedby={`${tipp}ld-${key}-bereich ld-${key}-hinweis`}
+                  />
+                  <span class="einheit" id={`ld-${key}-einheit`}>
+                    {r.einheit}
+                  </span>
                 </span>
-              </span>
+              </div>
+              <p class="regler-bereich" id={`ld-${key}-bereich`}>
+                {zahlFlexibel(r.min)} bis {zahlFlexibel(r.max)}
+                {r.einheit ? ` ${r.einheit}` : ''}, Standard {zahlFlexibel(r.default)}
+              </p>
+              <p class="regler-hinweis" id={`ld-${key}-hinweis`} data-hinweis={key} aria-live="polite"></p>
             </div>
-            <p class="regler-bereich" id={`ld-${key}-bereich`}>
-              {zahlFlexibel(r.min)} bis {zahlFlexibel(r.max)}
-              {r.einheit ? ` ${r.einheit}` : ''}, Standard {zahlFlexibel(r.default)}
-            </p>
-            <p class="regler-hinweis" id={`ld-${key}-hinweis`} data-hinweis={key} aria-live="polite"></p>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div class="ergebnis">
@@ -113,7 +146,7 @@ const pw = (key: string) => {
           {anzeige.satz}
         </p>
         <p class="sr-only" role="status" data-ansage></p>
-        <dl class="kacheln">
+        <dl class="kacheln kacheln-spanne">
           <div class="kachel">
             <dt>Züge</dt>
             <dd data-feld="zuege">{anzeige.felder.zuege}</dd>
@@ -123,32 +156,14 @@ const pw = (key: string) => {
             <dd data-feld="zuendungen">{anzeige.felder.zuendungen}</dd>
           </div>
           <div class="kachel">
-            <dt>Wochen</dt>
-            <dd data-feld="wochen">{anzeige.felder.wochen}</dd>
-          </div>
-          <div class="kachel">
-            <dt>Jahre</dt>
-            <dd data-feld="jahre">{anzeige.felder.jahre}</dd>
+            <dt>Dauer</dt>
+            <dd data-feld="dauer">{anzeige.felder.dauer}</dd>
           </div>
         </dl>
-        <dl class="details">
-          <dt>Nutzbare Länge</dt>
-          <dd>
-            <span data-feld="nutzbare_laenge_mm">{anzeige.felder.nutzbare_laenge_mm}</span> mm
-          </dd>
-          <dt>Nutzbares Volumen</dt>
-          <dd>
-            <span data-feld="volumen_cm3">{anzeige.felder.volumen_cm3}</span> cm³
-          </dd>
-          <dt>Nutzbare Masse</dt>
-          <dd>
-            <span data-feld="masse_g">{anzeige.felder.masse_g}</span> g
-          </dd>
-        </dl>
-        <p class="klein">
-          <strong>Grobe Schätzung.</strong> Der Rechner nimmt an, dass der Stab über die ganze nutzbare Länge
-          gleichmäßig abgetragen wird. Wie viel ein Zug wirklich abträgt, hängt unter anderem von Striker, Druck und
-          Technik ab.
+        <p class="box box-hinweis klein" role="note">
+          <strong>Grobe Schätzung.</strong> Der Abtrag pro Zug stammt aus einem fremden Hobbytest mit zwei Stäben und
+          kräftigen Schlägen. Angenommen sind die Dichte und der Durchmesser, ab dem der Stab unbrauchbar wird. Wie viel
+          ein Zug wirklich abträgt, hängt von Stab, Striker, Druck und Technik ab.
         </p>
         <noscript>
           <p class="klein">Ohne JavaScript zeigt der Rechner das Ergebnis für die Standardwerte.</p>
@@ -162,15 +177,28 @@ const pw = (key: string) => {
       </summary>
       <div class="aufklapp-inhalt">
         <ol class="formel">
-          <li>Nutzbare Länge in mm = Stablänge minus Länge im Griff ({pw('griff_laenge_mm')}).</li>
           <li>
-            {`Nutzbares Volumen in mm³ = π ÷ 4 × (Durchmesser² minus Rest-Durchmesser²) × nutzbare Länge, alle Maße in mm. Rest-Durchmesser: ${pw('rest_durchmesser_mm')}. Umgerechnet in cm³: mm³ ÷ 1.000.`}
+            Nutzbares Volumen in cm³ = π ÷ 4 × (Durchmesser² minus Rest-Durchmesser²) × nutzbare Stablänge, alle Maße in
+            cm.
           </li>
-          <li>Masse in g = Volumen in cm³ × Dichte ({pw('dichte_g_cm3')}).</li>
-          <li>Züge = Masse in mg (g × 1.000) ÷ Abtrag pro Zug ({pw('abtrag_mg_pro_zug')}).</li>
+          <li>Masse in g = Volumen in cm³ × Dichte.</li>
+          <li>
+            Züge = Masse in mg (g × 1.000) ÷ Abtrag pro Zug. Der größere Abtrag ergibt das untere Ende der Spanne.
+          </li>
           <li>Zündungen = Züge ÷ Züge pro Zündung.</li>
           <li>Wochen = Zündungen ÷ Zündungen pro Woche. Jahre = Wochen ÷ {zahl(WOCHEN_PRO_JAHR, 2)}.</li>
         </ol>
+        <p>Der Rechner nimmt an, dass sich der Stab über die ganze nutzbare Stablänge gleichmäßig abnutzt.</p>
+        <dl class="details">
+          <dt>Nutzbares Volumen</dt>
+          <dd>
+            <span data-feld="volumen_cm3">{anzeige.felder.volumen_cm3}</span> cm³
+          </dd>
+          <dt>Nutzbare Masse</dt>
+          <dd>
+            <span data-feld="masse_g">{anzeige.felder.masse_g}</span> g
+          </dd>
+        </dl>
         <p class="klein">Gerundet wird erst am Ende.</p>
       </div>
     </details>
@@ -221,36 +249,31 @@ const pw = (key: string) => {
 
 <script>
   import daten from '../data/rechner.json';
-  import {
-    anteilAnnahmen,
-    berechneLebensdauer,
-    lebensdauerAnzeige,
-    lebensdauerParameter,
-    type RechnerDaten,
-  } from '../lib/rechner';
-  import { erstelleAnsage, setzeText, verbindeRegler } from '../lib/regler';
+  import { berechneLebensdauer, lebensdauerAnzeige, lebensdauerParameter, type RechnerDaten } from '../lib/rechner';
+  import { erstelleAnsage, setzeText, verbindeRegler, verbindeStabAuswahl } from '../lib/regler';
 
   const d = daten as unknown as RechnerDaten;
   const p = lebensdauerParameter(d);
-  const annahmen = anteilAnnahmen(Object.values(d.lebensdauer.parameter)) !== 'keine';
 
   document.querySelectorAll<HTMLElement>('[data-rechner="lebensdauer"]:not([data-sprache="en"])').forEach((root) => {
     const ansage = erstelleAnsage(root);
-    const wert = verbindeRegler(root, () => aktualisieren(true));
+    const wert = verbindeRegler(root, () => aktualisieren(auswahl.abgleichen() ? auswahl.info() : ''));
+    const auswahl = verbindeStabAuswahl(root, wert, () => aktualisieren(auswahl.info()));
 
-    function aktualisieren(ansagen: boolean): void {
+    /** `vorweg`: read out before the result; undefined announces nothing. */
+    function aktualisieren(vorweg?: string): void {
       const e = {
-        laenge_mm: wert('laenge_mm'),
+        nutzbare_laenge_cm: wert('nutzbare_laenge_cm'),
         durchmesser_mm: wert('durchmesser_mm'),
         zuege_pro_zuendung: wert('zuege_pro_zuendung'),
         zuendungen_pro_woche: wert('zuendungen_pro_woche'),
       };
-      const anzeige = lebensdauerAnzeige(e, berechneLebensdauer(e, p), p, { annahmen });
+      const anzeige = lebensdauerAnzeige(e, berechneLebensdauer(e, p), p);
       setzeText(root, 'satz', anzeige.satz);
       for (const [feld, text] of Object.entries(anzeige.felder)) setzeText(root, feld, text);
-      if (ansagen) ansage(anzeige.satz);
+      if (vorweg !== undefined) ansage(anzeige.satz, vorweg);
     }
 
-    aktualisieren(false);
+    aktualisieren();
   });
 </script>

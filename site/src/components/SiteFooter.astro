@@ -1,9 +1,11 @@
 ---
-// Site footer in the language of the page. Links only to pages that exist in that language: the calculators page and
-// the page about the operator, then the legal pages.
+// Site footer in the language of the page. Links only to pages that exist in that language: the calculators page, the
+// test method ("So teste ich" / "How I test", which is not in the main menu), the page about the operator and the
+// contact page (also not in the main menu), then the legal pages. On the test method page itself its link is marked
+// aria-current="page" (as in the main menu); the other footer links carry no such mark.
 import { seitenPfad, SPRACHEN, spracheVonUrl, type SeitenName } from '../lib/sprache';
 import { UI } from '../lib/ui';
-import { url } from '../lib/url';
+import { ohneBasis, url } from '../lib/url';
 import Datum from './Datum.astro';
 
 interface Props {
@@ -13,10 +15,11 @@ const { stand } = Astro.props;
 const jahr = new Date().getFullYear();
 const sprache = spracheVonUrl(Astro.url.pathname);
 const ui = UI[sprache];
-const namen: SeitenName[] = ['rechner', 'ueberMich', 'impressum', 'datenschutz'];
+const aktuell = ohneBasis(Astro.url.pathname);
+const namen: SeitenName[] = ['rechner', 'testmethode', 'ueberMich', 'kontakt', 'impressum', 'datenschutz'];
 const links = namen.flatMap((n) => {
   const pfad = seitenPfad(n, sprache);
-  return pfad === undefined ? [] : [{ name: ui.seiten[n], pfad }];
+  return pfad === undefined ? [] : [{ name: ui.seiten[n], pfad, aktuell: n === 'testmethode' && aktuell === pfad }];
 });
 ---
 
@@ -26,7 +29,9 @@ const links = namen.flatMap((n) => {
       <ul>
         {links.map((l) => (
           <li>
-            <a href={url(l.pfad)}>{l.name}</a>
+            <a href={url(l.pfad)} aria-current={l.aktuell ? 'page' : undefined}>
+              {l.name}
+            </a>
           </li>
         ))}
       </ul>

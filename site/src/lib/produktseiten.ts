@@ -1,6 +1,6 @@
 // Product pages of single sets (/vergleichstest/<id>/, /en/comparison/<id>/): which sets have one and the pairs of German
 // and English pages. A set has a product page exactly when it has an entry in the collection produkttexte (German) or
-// produkttexte-en (English). Read by the comparison tables (a link on the set name only where a page exists), by
+// produkttexte-en (English). Read by the set cards of the comparison pages (a link on the set name only where a page exists), by
 // src/lib/artikelpaare.ts (page pairs: switcher and hreflang as soon as neither page is noindex) and by the page layout.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { pfade, pfadeEn } from './url';
@@ -63,11 +63,23 @@ export async function produktseitenNamen(sprache: Sprache): Promise<Record<strin
 
 /**
  * Path (without base) of the product page of each set that has one in the language: product id of the set -> path. The
- * comparison tables link the set name only for the sets in this list.
+ * set cards of the comparison pages link the set name only for the sets in this list.
  */
 export async function produktseitenAdressen(sprache: Sprache): Promise<Record<string, string>> {
   const { de, en } = await produkttexte();
   const eintraege = sprache === 'en' ? en : de;
+  const pfad = sprache === 'en' ? pfadeEn.produkt : pfade.produkt;
+  return Object.fromEntries(eintraege.map((t) => [t.data.produkt.id, pfad(t.id)]));
+}
+
+/**
+ * Like `produktseitenAdressen`, but only the pages the operator has released (`noindex: false` in the product text of
+ * the language). A page that is still `noindex` is not a place to send a reader to, so the set finder links to the card of
+ * the set on the comparison page until it is released.
+ */
+export async function freigegebeneProduktseitenAdressen(sprache: Sprache): Promise<Record<string, string>> {
+  const { de, en } = await produkttexte();
+  const eintraege = (sprache === 'en' ? en : de).filter((t) => !t.data.noindex);
   const pfad = sprache === 'en' ? pfadeEn.produkt : pfade.produkt;
   return Object.fromEntries(eintraege.map((t) => [t.data.produkt.id, pfad(t.id)]));
 }

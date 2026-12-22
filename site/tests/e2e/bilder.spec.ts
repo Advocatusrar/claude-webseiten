@@ -1,8 +1,11 @@
 // Photos and logo as delivered (order of the operator, 3 December 2026: seven photos from Pexels and the operator's
 // logo, docs/bildnachweise.md).
-// (1) Title images: an article with `titelbild` in its front matter shows it in its header, before the text, as
-//     <picture> with an AVIF source and a WebP img in several widths, with width and height in the proportions of the
-//     photo, loaded at once (eager, fetchpriority high), alt text as in the front matter. Its og:image is a JPEG of
+// (1) Title images: an article with `titelbild` in its front matter shows it in its header, before the text (one
+//     div.prose), as <picture> with an AVIF source and a WebP img in several widths, with width and height in the
+//     proportions of the photo, loaded at once (eager, fetchpriority high, decoding sync), alt text as in the front
+//     matter. If its text begins with the H2 „Kurz gesagt“ / “In short” and has a second H2 (operator, 18 December
+//     2026; the four articles in FOTO_NACH_KURZ_GESAGT), the same picture stands instead directly between that section
+//     (first div.prose) and the rest of the text from the second H2 (second div.prose), with decoding async. Its og:image is a JPEG of
 //     exactly 1200 × 630 on the own address (og:image:type image/jpeg), and BlogPosting.image names the same address.
 //     A product page of a set (produktquellen.ts) has the photo of the set it shows as og:image, a JPEG of exactly
 //     1200 × 630 as well. Every other page keeps og-bild.png; on every page the declared type and size of og:image are
@@ -27,7 +30,10 @@
 //     hero-wortlaut.spec.ts checks that it follows the note directly; the hero stays as it was), and on
 //     both comparison pages at the top of "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German
 //     striker article, in the text before its first H2, with a caption as an em right after the img in the same
-//     paragraph. On a start page the photo loads lazily when it is below the first screen, eagerly with high fetch
+//     paragraph. The thumbnails of the set cards (src/lib/set-fotos.ts, approved 18 December 2026; read from its source,
+//     so a new photo there needs no change here): only on the two comparison pages, each on the card of its set, as the
+//     only photo of that card, and no other card with a photo; the photos of the order on those pages are counted
+//     without the cards. On a start page the photo loads lazily when it is below the first screen, eagerly with high fetch
 //     priority when it is on it (in the browser, (7) and the logo test, one page load each); the caption
 //     is visible on every page (seiten.spec.ts, every .prose img + em). Every photo of
 //     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
@@ -41,7 +47,8 @@
 //     charts are SVG documents (bilddateien.ts), sent as image/svg+xml, without script, references to other servers or
 //     files (svgFunde) or a metadata block. og:image and the favicons are never SVG.
 // (7) In the browser: header, logo, title image and the photo in the text keep their place and size while the images
-//     load (their files are held back until everything is measured once). The logo is 64 px high with the site name
+//     load (their files are held back until everything is measured once), and so does what follows the title image (the
+//     text after the header, or the rest of the text behind „Kurz gesagt“: ARTIKEL_KURZ_GESAGT, in mobil-hell only). The logo is 64 px high with the site name
 //     beside it in the same line; from 48rem (768 px) 96 px with the name below it, centred to the logo; its width in
 //     the proportions of the width and height of its version.
 // (8) Print on a dark device: on screen the picture shows the dark SVG and the print logo is hidden but already loaded;
@@ -95,6 +102,43 @@ const VERTEILUNG: Record<string, string[]> = {
   'vergleichstest/': ['holz-tipi-rauch', 'modelle-uebersicht'],
   'en/comparison/': ['holz-tipi-rauch', 'modelle-uebersicht'],
 };
+/**
+ * The thumbnails of the set cards on the comparison pages (src/lib/set-fotos.ts; approved by the operator on
+ * 18 December 2026): set id -> name of the source file of its photo. Read from the source, as the module imports image
+ * files, which the tests cannot load: each entry `'<set id>': { bild: <name>,` and the import of that name. A new photo
+ * there needs no change here.
+ */
+const SET_FOTOS: Record<string, string> = (() => {
+  const quelle = readFileSync(new URL('../../src/lib/set-fotos.ts', import.meta.url), 'utf8');
+  const importe = new Map(
+    [...quelle.matchAll(/^import (\w+) from '\.\.\/assets\/bilder\/([^'/]+)\.(?:jpe?g|png|webp|avif)';$/gm)].map(
+      (m) => [m[1], m[2]],
+    ),
+  );
+  const eintraege = [...quelle.matchAll(/^\s*'(set-[a-z0-9-]+)':\s*\{\s*bild:\s*(\w+),/gm)].map((m) => {
+    const datei = importe.get(m[2]);
+    if (!datei)
+      throw new Error(`src/lib/set-fotos.ts: no import of an image of src/assets/bilder for ${m[2]} (${m[1]})`);
+    return [m[1], datei] as const;
+  });
+  if (eintraege.length === 0) throw new Error('src/lib/set-fotos.ts: no photo of a set read (pattern out of date?)');
+  return Object.fromEntries(eintraege);
+})();
+/** The pages with the set cards, which carry those thumbnails. */
+const SET_KARTEN_SEITEN = ['vergleichstest/', 'en/comparison/'];
+/** The HTML of a page without the list of set cards (ul.set-karten), and the photos of each card (li.set-karte, by its id). */
+function setKarten(html: string): { ohne: string; karten: Record<string, string[]> } {
+  let ohne = html;
+  const karten: Record<string, string[]> = {};
+  for (const liste of elemente(html, 'ul', /(?:^|\s)set-karten(?:\s|$)/)) {
+    ohne = ohne.replace(liste.inhalt, '');
+    for (const karte of elemente(liste.inhalt, 'li', /^set-karte$/))
+      karten[karte.attr.id] = tags(karte.inhalt, ['img'])
+        .filter((t) => !SVG.test(t.attr.src ?? ''))
+        .map((t) => quellname(t.attr.src ?? ''));
+  }
+  return { ohne, karten };
+}
 /** The section of a page that holds the photo (aria-labelledby of the section; its h2 text). */
 const ABSCHNITT_DES_FOTOS: { seite: string; foto: string; abschnitt: string; ueberschrift: string }[] = [
   // Start pages: the photo stands on its own below the safety note, in no section (abschnitt ''; hero-wortlaut.spec.ts
@@ -151,7 +195,29 @@ interface Artikelquelle {
   titelbild?: { bild: string; alt: string };
   /** Local images in the text: alt text and path as written. */
   bilder: { alt: string; pfad: string }[];
+  /**
+   * Whether the title photo stands behind the first section instead of in the header: the article has one, its text
+   * begins with the H2 „Kurz gesagt“ / “In short” (KURZ_GESAGT) and has a second H2 (operator, 18 December 2026).
+   */
+  fotoNachKurzGesagt: boolean;
 }
+
+/**
+ * The first line of an article text that puts the title photo behind this section, per language: an H2 whose text
+ * begins with „Kurz gesagt“ / “In short” as whole words. Written out here, not taken from src/lib/kurz-gesagt.ts, which
+ * is under test (tests/unit/kurz-gesagt.test.ts).
+ */
+const KURZ_GESAGT: Record<Sprache, RegExp> = {
+  de: /^##[ \t]+Kurz gesagt(?![\p{L}\p{N}])/u,
+  en: /^##[ \t]+In short(?![\p{L}\p{N}])/u,
+};
+/** Articles named in the outline of the change whose title photo stands behind „Kurz gesagt“ (control for the rule above). */
+const FOTO_NACH_KURZ_GESAGT = [
+  'blog/feuerstahl-mit-kindern/',
+  'blog/feuerstahl-worauf-achten/',
+  'en/blog/ferro-rods-with-children/',
+  'en/blog/buying-a-ferro-rod/',
+];
 
 /** A scalar of YAML as the front matter writes it: "double", 'single' or plain (comment removed). */
 function yamlWert(roh: string): string {
@@ -189,12 +255,20 @@ function artikelquellen(sprache: Sprache): Artikelquelle[] {
         }
         titelbild = { bild: werte.bild, alt: werte.alt };
       }
-      const bilder = [...text.slice(m[0].length).matchAll(/!\[([^\]]*)\]\(\s*<?(\.\.?\/[^)\s>]+)/g)].map((b) => ({
+      const rumpf = text.slice(m[0].length);
+      const bilder = [...rumpf.matchAll(/!\[([^\]]*)\]\(\s*<?(\.\.?\/[^)\s>]+)/g)].map((b) => ({
         alt: b[1],
         pfad: b[2],
       }));
+      const textzeilen = rumpf.split(/\r?\n/);
+      const erste = textzeilen.findIndex((z) => z.trim() !== '');
+      const fotoNachKurzGesagt =
+        titelbild !== undefined &&
+        erste >= 0 &&
+        KURZ_GESAGT[sprache].test(textzeilen[erste]) &&
+        textzeilen.slice(erste + 1).some((z) => /^##[ \t]/.test(z));
       const id = name.replace(/\.md$/, '');
-      return [{ id, pfad: `${vor}${id}/`, md: `${vor}${id}.md`, datei, titelbild, bilder }];
+      return [{ id, pfad: `${vor}${id}/`, md: `${vor}${id}.md`, datei, titelbild, bilder, fotoNachKurzGesagt }];
     });
 }
 
@@ -246,9 +320,16 @@ function tags(html: string, namen: string[]): { name: string; attr: Attribute; i
   return [...html.matchAll(re)].map((m) => ({ name: m[1].toLowerCase(), attr: attribute(m[2]), index: m.index }));
 }
 
-/** Elements of one name whose class attribute matches, with nested elements of the same name; their attributes and content. */
-function elemente(html: string, name: string, klasse?: RegExp): { attr: Attribute; inhalt: string; start: number }[] {
-  const funde: { attr: Attribute; inhalt: string; start: number }[] = [];
+/**
+ * Elements of one name whose class attribute matches, with nested elements of the same name; their attributes, content,
+ * start (of the opening tag) and end (after the closing tag).
+ */
+function elemente(
+  html: string,
+  name: string,
+  klasse?: RegExp,
+): { attr: Attribute; inhalt: string; start: number; ende: number }[] {
+  const funde: { attr: Attribute; inhalt: string; start: number; ende: number }[] = [];
   const re = new RegExp(`<(/?)${name}\\b((?:"[^"]*"|'[^']*'|[^'">])*)>`, 'gi');
   const offen: { attr: Attribute; ende: number; start: number }[] = [];
   for (const m of html.matchAll(re)) {
@@ -256,7 +337,7 @@ function elemente(html: string, name: string, klasse?: RegExp): { attr: Attribut
     else {
       const o = offen.pop();
       if (o && (!klasse || klasse.test(o.attr.class ?? ''))) {
-        funde.push({ attr: o.attr, inhalt: html.slice(o.ende, m.index), start: o.start });
+        funde.push({ attr: o.attr, inhalt: html.slice(o.ende, m.index), start: o.start, ende: m.index + m[0].length });
       }
     }
   }
@@ -282,6 +363,17 @@ const ohneLogo = (html: string) =>
   html
     .replace(/<picture\b[^>]*class="[^"]*\bsite-logo\b[^"]*"[\s\S]*?<\/picture>/, '')
     .replace(/<img\b[^>]*class="[^"]*\blogo-druck\b[^"]*"[^>]*>/, '');
+/** The HTML without the text blocks (every div whose classes include prose, with what is nested in it). */
+function ohneProsa(html: string): string {
+  let rest = '';
+  let bis = 0;
+  for (const block of elemente(html, 'div', /(?:^|\s)prose(?:\s|$)/)) {
+    if (block.start < bis) continue;
+    rest += html.slice(bis, block.start);
+    bis = block.ende;
+  }
+  return rest + html.slice(bis);
+}
 /** The HTML without the site header. */
 const ohneKopf = (html: string) =>
   html.replace(/<header\b[^>]*class="[^"]*\bsite-header\b[^"]*"[\s\S]*?<\/header>/, '');
@@ -343,7 +435,7 @@ function holen(request: APIRequestContext, url: string): Promise<Datei> {
 }
 
 test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
-  test('title images: picture at the top of the article, og:image a 1200 × 630 JPEG, the same in BlogPosting.image', async ({
+  test('title images: picture at the top of the article (behind „Kurz gesagt“ if the text begins with it), og:image a 1200 × 630 JPEG, the same in BlogPosting.image', async ({
     crawl,
     request,
     baseURL,
@@ -351,6 +443,10 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     const site = siteAdresse(crawl);
     const mitBild = ARTIKEL.filter((a) => a.titelbild);
     expect(mitBild.length, 'Artikel mit Titelbild').toBeGreaterThan(0);
+    expect(
+      ARTIKEL.filter((a) => a.fotoNachKurzGesagt).map((a) => a.pfad),
+      'Artikel mit dem Foto hinter „Kurz gesagt“',
+    ).toEqual(expect.arrayContaining(FOTO_NACH_KURZ_GESAGT));
     const seiten = htmlSeiten(crawl);
     for (const a of ARTIKEL) {
       await test.step(a.pfad, async () => {
@@ -359,24 +455,52 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         const html = seite!.text ?? '';
         const kopf = elemente(html, 'header', /(?:^|\s)artikel-kopf(?:\s|$)/);
         expect(kopf, 'header.artikel-kopf').toHaveLength(1);
-        const bilder = elemente(kopf[0].inhalt, 'picture');
+        const imKopf = elemente(kopf[0].inhalt, 'picture');
+        const prosa = elemente(html, 'div', /^prose$/);
         const [ogBild] = metaWert(html, 'og:image');
         const posting = jsonLd(html).filter((k) => k['@type'] === 'BlogPosting');
         expect(posting, 'BlogPosting').toHaveLength(1);
         expect(ldBild(posting[0].image), 'BlogPosting.image ist die Adresse von og:image').toBe(ogBild);
 
         if (!a.titelbild) {
-          expect(bilder, 'kein Foto im Artikelkopf').toHaveLength(0);
+          expect(imKopf, 'kein Foto im Artikelkopf').toHaveLength(0);
+          expect(prosa, 'ein div.prose').toHaveLength(1);
           expect(ohneBasisPfad(ogBild, baseURL!), 'og:image').toBe('og-bild.png');
           expect(metaWert(html, 'og:image:type')).toEqual(['image/png']);
           return;
         }
 
-        // the picture: in the article header, before the text
-        expect(bilder, 'Foto im Artikelkopf').toHaveLength(1);
-        expect(kopf[0].start, 'Artikelkopf vor dem Text').toBeLessThan(html.search(/<div class="prose">/));
-        const quellen = tags(bilder[0].inhalt, ['source']);
-        const imgs = tags(bilder[0].inhalt, ['img']);
+        // the picture: in the article header, before the text (one div.prose); or, if the text begins with „Kurz
+        // gesagt“, directly between that section (first div.prose, its only H2 the summary, with its points) and the
+        // rest of the text from the second H2 (second div.prose), and nothing else between them
+        let bild: (typeof imKopf)[number];
+        if (a.fotoNachKurzGesagt) {
+          expect(imKopf, 'kein Foto im Artikelkopf').toHaveLength(0);
+          expect(prosa, 'zwei div.prose: „Kurz gesagt“ und der Rest').toHaveLength(2);
+          expect(kopf[0].ende, 'Artikelkopf vor dem Text').toBeLessThanOrEqual(prosa[0].start);
+          const zwischen = html.slice(prosa[0].ende, prosa[1].start);
+          const dazwischen = elemente(zwischen, 'picture');
+          expect(dazwischen, 'Foto zwischen den beiden Teilen').toHaveLength(1);
+          expect(
+            (zwischen.slice(0, dazwischen[0].start) + zwischen.slice(dazwischen[0].ende)).trim(),
+            'sonst nichts zwischen den Teilen',
+          ).toBe('');
+          const h2 = (teil: string) => [...teil.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
+          const sprache = spracheAusPfad(a.pfad);
+          expect(prosa[0].inhalt.trimStart(), 'Teil 1 beginnt mit der H2').toMatch(/^<h2\b/);
+          expect(h2(prosa[0].inhalt), 'die eine H2 von Teil 1').toHaveLength(1);
+          expect(`## ${h2(prosa[0].inhalt)[0]}`, 'H2 von Teil 1').toMatch(KURZ_GESAGT[sprache]);
+          expect(prosa[0].inhalt, 'Punkte von „Kurz gesagt“').toMatch(/<li\b/);
+          expect(prosa[1].inhalt.trimStart(), 'Teil 2 beginnt mit der zweiten H2').toMatch(/^<h2\b/);
+          bild = dazwischen[0];
+        } else {
+          expect(imKopf, 'Foto im Artikelkopf').toHaveLength(1);
+          expect(prosa, 'ein div.prose').toHaveLength(1);
+          expect(kopf[0].ende, 'Artikelkopf vor dem Text').toBeLessThanOrEqual(prosa[0].start);
+          bild = imKopf[0];
+        }
+        const quellen = tags(bild.inhalt, ['source']);
+        const imgs = tags(bild.inhalt, ['img']);
         expect(imgs, 'img im picture').toHaveLength(1);
         const avif = quellen.filter((q) => q.attr.type === 'image/avif');
         expect(avif, 'AVIF-Quelle').toHaveLength(1);
@@ -400,6 +524,10 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         ).toEqual([]);
         expect(img.loading).toBe('eager');
         expect(img.fetchpriority).toBe('high');
+        // behind „Kurz gesagt“ (on the phone usually below the first screen) it does not hold up the text
+        expect(img.decoding, 'decoding').toBe(a.fotoNachKurzGesagt ? 'async' : 'sync');
+        expect(img.class, 'class').toBe('titelbild');
+        expect(img.sizes, 'sizes').toBe('(min-width: 49rem) 47rem, calc(100vw - 32px)');
         expect(img.width ?? '', 'width').toMatch(/^[1-9]\d*$/);
         expect(img.height ?? '', 'height').toMatch(/^[1-9]\d*$/);
         expect(Number(img.width) / Number(img.height), 'Seitenverhältnis von width/height wie das Foto').toBeCloseTo(
@@ -497,9 +625,10 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     for (const a of ARTIKEL) {
       await test.step(a.pfad, async () => {
         const seite = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === a.pfad);
+        // the text in one div.prose, or in two when the title photo stands between „Kurz gesagt“ and the rest
         const prosa = elemente(seite?.text ?? '', 'div', /^prose$/);
-        expect(prosa, 'div.prose').toHaveLength(1);
-        const imgs = tags(prosa[0].inhalt, ['img']).map((t) => t.attr);
+        expect(prosa, 'div.prose').toHaveLength(a.fotoNachKurzGesagt ? 2 : 1);
+        const imgs = tags(prosa.map((p) => p.inhalt).join('\n'), ['img']).map((t) => t.attr);
         expect(
           imgs.map((i) => i.alt),
           'Bilder im Text mit dem Alt-Text aus dem Markdown',
@@ -737,14 +866,20 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     crawl,
     baseURL,
   }) => {
-    /** Photos (charts in SVG left out, (2) checks them) outside the site header of each page, by source file. */
+    /**
+     * Photos (charts in SVG left out, (2) checks them) outside the site header and outside the set cards of each page,
+     * by source file; the photos of the set cards by page and card.
+     */
     const fotos = new Map<string, string[]>();
+    const kartenFotos = new Map<string, Record<string, string[]>>();
     const html = new Map<string, string>();
     for (const seite of htmlSeiten(crawl)) {
-      const namen = tags(ohneKopf(seite.text ?? ''), ['img'])
+      const { ohne, karten } = setKarten(ohneKopf(seite.text ?? ''));
+      const namen = tags(ohne, ['img'])
         .filter((t) => !SVG.test(t.attr.src ?? ''))
         .map((t) => quellname(t.attr.src ?? ''));
       fotos.set(ohneBasisPfad(seite.url, baseURL!), namen);
+      if (Object.keys(karten).length > 0) kartenFotos.set(ohneBasisPfad(seite.url, baseURL!), karten);
       html.set(ohneBasisPfad(seite.url, baseURL!), seite.text ?? '');
     }
     const zielgruppen = [...fotos.keys()].filter((p) => ZIELGRUPPENSEITE.test(p));
@@ -755,6 +890,19 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(verteilung, 'Fotos je Seite').toEqual(VERTEILUNG);
     expect(fotos.get(STARTSEITEN.de), 'Fotos auf der deutschen Startseite').toEqual(['modelle-uebersicht']);
     expect(fotos.get(STARTSEITEN.en), 'Fotos auf der englischen Startseite').toEqual(['modelle-uebersicht']);
+    // The set cards only on the comparison pages; there each set of src/lib/set-fotos.ts shows its photo on its own
+    // card, as the only photo of the card, and every other card none.
+    expect([...kartenFotos.keys()].sort(), 'Seiten mit Set-Karten').toEqual([...SET_KARTEN_SEITEN].sort());
+    for (const seite of SET_KARTEN_SEITEN) {
+      const karten = kartenFotos.get(seite) ?? {};
+      expect(Object.keys(karten).length, `${seite}: Set-Karten (Kontrolle)`).toBeGreaterThan(
+        Object.keys(SET_FOTOS).length,
+      );
+      expect(
+        Object.fromEntries(Object.entries(karten).filter(([, namen]) => namen.length > 0)),
+        `${seite}: Fotos der Set-Karten`,
+      ).toEqual(Object.fromEntries(Object.entries(SET_FOTOS).map(([id, datei]) => [id, [datei]])));
+    }
 
     // the section that holds the photo: its heading, and the photo a picture with AVIF and WebP and an alt text
     for (const { seite, foto, abschnitt, ueberschrift } of ABSCHNITT_DES_FOTOS) {
@@ -883,8 +1031,9 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       for (const t of tags(ohneLogo(html), ['img'])) {
         if (!(t.attr.alt ?? '').trim()) funde.push(`${p}: Foto ohne Alt-Text: ${t.attr.src}`);
       }
-      // photos outside the article text: picture with AVIF and WebP in several widths
-      const ohneText = ohneKopf(html).replace(/<div class="prose">[\s\S]*$/, '');
+      // photos outside the article text: picture with AVIF and WebP in several widths (also the title photo of an
+      // article between its two div.prose, and everything after the text)
+      const ohneText = ohneProsa(ohneKopf(html));
       for (const bild of elemente(ohneText, 'picture')) {
         const avif = tags(bild.inhalt, ['source']).filter((q) => q.attr.type === 'image/avif');
         const [img] = tags(bild.inhalt, ['img']);
@@ -1016,7 +1165,9 @@ function vermessen(page: Page): Promise<Lage> {
     const logo = document.querySelector<HTMLImageElement>('.site-logo img');
     bild('Logo', logo);
     const titel = document.querySelector<HTMLImageElement>('img.titelbild');
-    bild('Titelbild', titel, document.querySelector('.prose > *'));
+    // what follows the title photo: the next element after its picture (the rest of the text behind „Kurz gesagt“),
+    // or, at the end of the article header, the first element of the text
+    bild('Titelbild', titel, titel?.closest('picture')?.nextElementSibling ?? document.querySelector('.prose > *'));
     document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img, n) => {
       const block = img.closest('.prose > *');
       bild(`Bild ${n + 1} im Text`, img, block?.nextElementSibling);
@@ -1086,8 +1237,17 @@ const ARTIKEL_IM_BROWSER =
  * The article runs in both projects (light logo and narrow photos, dark logo and wide photos); the English start page
  * adds only the English header, the same logo with another name, so it runs in one (EIN_PROJEKT).
  */
+/**
+ * An article whose title photo stands between „Kurz gesagt“ and the rest of the text (the first one, if that is not
+ * already ARTIKEL_IM_BROWSER): the rest of the text must not move when the photo arrives. The logo is the same as in the
+ * other article, so it runs in one project, the narrow one, where the photo is part of the text column.
+ */
+const ARTIKEL_KURZ_GESAGT = ARTIKEL.find((a) => a.fotoNachKurzGesagt);
 const IM_BROWSER: { ziel: string; details: { tag?: string } }[] = [
   ...(ARTIKEL_IM_BROWSER ? [{ ziel: ARTIKEL_IM_BROWSER.pfad, details: {} }] : []),
+  ...(ARTIKEL_KURZ_GESAGT && ARTIKEL_KURZ_GESAGT !== ARTIKEL_IM_BROWSER
+    ? [{ ziel: ARTIKEL_KURZ_GESAGT.pfad, details: EIN_PROJEKT.de }]
+    : []),
   { ziel: STARTSEITEN.en, details: EIN_PROJEKT.en },
 ];
 
@@ -1111,7 +1271,8 @@ test.describe('Logo and photos keep their place while loading', () => {
       const vorher = await vermessen(page);
       expect(vorher.geladen, 'vor der Freigabe ist kein Bild geladen').toEqual([]);
       expect(Object.keys(vorher.boxen)).toEqual(expect.arrayContaining(['Kopfzeile', 'Seitenname', 'Logo']));
-      if (ziel !== STARTSEITEN.en) expect(Object.keys(vorher.boxen)).toEqual(expect.arrayContaining(['Titelbild']));
+      if (ziel !== STARTSEITEN.en)
+        expect(Object.keys(vorher.boxen)).toEqual(expect.arrayContaining(['Titelbild', 'Titelbild, danach']));
 
       await halter.freigeben();
       await page.waitForFunction(() =>

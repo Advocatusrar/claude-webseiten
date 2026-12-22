@@ -1,0 +1,644 @@
+// The logic of the set finder (src/lib/setfinder.ts) against the operator's rules of 14 December 2026 (approved outline
+// of the set finder with the clarifications after the double check, which win over its first sections):
+// - With the real product files: for each of the 40 combinations (5 age groups x 2 hands x 4 purposes) and in both languages, the number of sets that meet
+//   the filters, the best set and up to two alternatives in order, their advantages (the values of the purpose on place
+//   1 to 3 among ALL 13 measured sets with "von n" from the data, best place first, at most three and two, else the best
+//   place; for the gas stove no places but the flag "hard ferro rod"), the flag "calculated, not checked in practice" on
+//   the cord buffer only, and the parts of the delivery note ("no cord", "striker not included") on the Silent Bushcraft
+//   set only, which is never the best set (operator's decision of 14 December 2026). Also the whole order of every combination, read from the module by leaving out the sets already
+//   seen (they still count for the places), which takes in the tie-breaks the real data hold below the third place. The
+//   expectation is computed in tests/e2e/setfinder-erwartung.ts from the raw files, never through the module or
+//   src/lib/messdaten.ts.
+// - With synthetic sets, for rules the real data do not show in a result: the order of the tie-breaks (a rod with a
+//   handle of its own, only for gloves and the bug-out bag; then the overall rank; then the name, alphabetically in the
+//   language), a missing value as the last place, places among all sets before the filters (the set never offered
+//   included), at most two advantages per alternative and three for the best set, the best place when no value is on
+//   place 1 to 3, fewer than three hits and none; a set without cord or without striker in the delivery never first
+//   (the next other set is, the rest keep their order, at most two alternatives), unless all sets are of that kind; for
+//   the gas stove the line on hardness and no places, the best-place fallback for the other purposes.
+// - Anchored apart from the module and src/data/set-regeln.json, by the operator's decisions written out in
+//   tests/e2e/setfinder-erwartung.ts: exactly the Wildo Fire-Flash Pro Large and the Light My Fire Army are rated hard
+//   (and the gas stove shows exactly these two from age 18), exactly the Silent Bushcraft set has no striker in
+//   the delivery, the ratings for children and left-handers follow the measurements by the two limits (20 cm, 2 edges);
+// - The age groups (operator's decision of 18 December 2026): the five groups of src/data/rechner.json, keyed as the
+//   dropdown values written out, the start value from 18; each filters by its minimum overall rod length from that file
+//   (module and expectation compared, boundary values from the data: exactly the minimum passes, 0.05 cm less does not;
+//   19.95 cm is not 20 cm); the number of sets per age group without the other filters as the data give it; the gas stove
+//   for an age group whose minimum length both hard sets miss gives no set (operator: leave it so).
+//   the build check pruefeRegeldaten() stops on a listed set without its product file or flag and on an unlisted set
+//   with the flag; the delivery note says only the parts that apply.
+// The page that shows the result: setfinder-seite.test.ts and tests/e2e/setfinder.spec.ts.
+import type { CollectionEntry } from 'astro:content';
+import { describe, expect, it } from 'vitest';
+import regeln from '../../src/data/set-regeln.json';
+import {
+  ALLE_AUSWAHLEN,
+  alleErgebnisse,
+  ALTERSGRUPPEN as MODUL_ALTERSGRUPPEN,
+  altersgruppeDaten,
+  finde,
+  finderSets,
+  pruefeRegeldaten,
+  STARTWAHL,
+  type Ergebnis,
+  type FinderSet,
+} from '../../src/lib/setfinder';
+import { lieferumfangText } from '../../src/lib/setfinder-texte';
+import type { Sprache } from '../../src/lib/sprache';
+import {
+  ALTER_WERTE,
+  ALTERSSTUFEN,
+  altersstufe,
+  erwartung,
+  HARTE_SETS,
+  KINDER_MIN_CM,
+  KOMBINATIONEN,
+  LINKSHAENDER_MIN_KANTEN,
+  NICHT_ANGEBOTEN,
+  OHNE_STRIKER_SETS,
+  rohSets,
+  START,
+  type Alter,
+  type Erwartung,
+  type Kombination,
+  type Wert,
+} from '../e2e/setfinder-erwartung';
+import { produkteAusDateien } from './produktquellen';
+
+const SPRACHEN: Sprache[] = ['de', 'en'];
+const ROH = rohSets();
+
+/** Id of the set never offered, from the files. */
+const NICHT_ANGEBOTEN_ID = ROH.find((s) => s.name.de === NICHT_ANGEBOTEN)!.id;
+
+/** The sets in the order of the module, all of them: the first three, then those after them (left out, still ranked). */
+function ganzeReihenfolge(sets: readonly FinderSet[], k: Kombination, sprache: Sprache): string[] {
+  const gesehen: string[] = [];
+  for (let runde = 0; runde < sets.length; runde++) {
+    const e = finde(sets, k, sprache, [NICHT_ANGEBOTEN_ID, ...gesehen]);
+    const ids = [e.passt?.id, ...e.alternativen.map((a) => a.id)].filter((x): x is string => x !== undefined);
+    if (ids.length === 0) break;
+    gesehen.push(...ids);
+  }
+  return gesehen;
+}
+
+/** The key of a result ("ab18|rechts|anfaenger"). */
+const schluesselVon = (e: Ergebnis) => `${e.auswahl.alter}|${e.auswahl.hand}|${e.auswahl.zweck}`;
+
+/** Compares the result of the module with the expectation for one combination. */
+function vergleiche(e: Ergebnis, soll: Erwartung, sprache: Sprache) {
+  const wo = `${soll.alter}|${soll.hand}|${soll.zweck} (${sprache})`;
+  const treffer = [e.passt, ...e.alternativen].filter((t) => t !== undefined);
+  expect(e.auswahl, wo).toEqual({ alter: soll.alter, hand: soll.hand, zweck: soll.zweck });
+  expect(e.anzahl, `${wo}: sets meeting the filters`).toBe(soll.anzahl);
+  expect(
+    treffer.map((t) => t.id),
+    `${wo}: best set and alternatives`,
+  ).toEqual(soll.treffer.map((t) => t.id));
+  expect(e.alternativen.length, `${wo}: alternatives`).toBe(Math.max(0, Math.min(soll.anzahl, 3) - 1));
+  for (const [i, t] of treffer.entries()) {
+    const s = soll.treffer[i];
+    const name = `${wo}, ${t.id}`;
+    expect(t.name, `${name}: name in the language`).toBe(s.name[sprache]);
+    expect(t.ohneSchnur, `${name}: note "no cord"`).toBe(s.ohneSchnur);
+    expect(t.ohneStriker, `${name}: note "striker not included"`).toBe(s.ohneStriker);
+    expect(t.harterFeuerstahl, `${name}: line "hard ferro rod (my assessment)"`).toBe(s.haerte);
+    expect(
+      t.vorteile.map((v) => v.platz),
+      `${name}: places of the advantages, best first (${JSON.stringify(s.kandidaten)})`,
+    ).toEqual(s.vorteilPlaetze);
+    for (const v of t.vorteile) {
+      expect(s.kandidaten, `${name}: advantage ${v.wert}`).toContainEqual({ wert: v.wert, platz: v.platz, von: v.von });
+      expect(v.ungeprueft, `${name}: ${v.wert} calculated, not checked in practice`).toBe(v.wert === 'puffer');
+    }
+    expect(new Set(t.vorteile.map((v) => v.wert)).size, `${name}: an advantage twice`).toBe(t.vorteile.length);
+  }
+}
+
+describe.each(SPRACHEN)('set finder with the real product files (%s)', (sprache) => {
+  const sets = finderSets(produkteAusDateien(), sprache);
+  const ergebnisse = alleErgebnisse(sets, sprache);
+
+  it('ranks all 13 measured sets, the one never offered included', () => {
+    expect(sets.map((s) => s.id).sort()).toEqual(ROH.map((s) => s.id));
+    expect(sets).toHaveLength(13);
+    expect(ROH.map((s) => s.name.de)).toContain(NICHT_ANGEBOTEN);
+  });
+
+  it.each(KOMBINATIONEN.map((k) => [`${k.alter}|${k.hand}|${k.zweck}`, k] as const))(
+    '%s: exactly one result, with filters, order, advantages and notes as the rules give them',
+    (_, k) => {
+      const e = ergebnisse.filter((x) => JSON.stringify(x.auswahl) === JSON.stringify(k));
+      expect(e, 'results of the combination').toHaveLength(1);
+      vergleiche(e[0], erwartung(ROH, k, sprache), sprache);
+    },
+  );
+
+  it.each(KOMBINATIONEN.map((k) => [`${k.alter}|${k.hand}|${k.zweck}`, k] as const))(
+    '%s: the whole order of the sets that meet the filters, ties included (round by round, as shown)',
+    (_, k) => {
+      expect(ganzeReihenfolge(sets, k, sprache)).toEqual(erwartung(ROH, k, sprache).runden);
+    },
+  );
+
+  it(`never offers "${NICHT_ANGEBOTEN}"`, () => {
+    for (const e of ergebnisse) {
+      expect(reihe(e), JSON.stringify(e.auswahl)).not.toContain(NICHT_ANGEBOTEN_ID);
+    }
+  });
+});
+
+// ---------- Synthetic sets ----------
+
+type Angaben = Partial<Record<Wert, number>> & {
+  name?: string;
+  bauart?: string;
+  kinder?: boolean;
+  links?: boolean;
+  hart?: boolean;
+  keineSchnur?: boolean;
+  ohneStriker?: boolean;
+};
+
+/** A set as finderSets() gives it, with only the values the finder reads. */
+function set(id: string, a: Angaben): FinderSet {
+  return {
+    id,
+    name: a.name ?? id,
+    m: {
+      freie_laenge_cm: a.schnur,
+      puffer_cm: a.puffer,
+      schnurmessung: a.keineSchnur ? 'keine-schnur' : 'ohne-vermerk',
+      striker_nicht_im_lieferumfang: a.ohneStriker,
+    },
+    stab: {
+      id: `stab-${id}`,
+      name: id,
+      m: {
+        gesamtlaenge_cm: a.gesamt,
+        nutzbare_stablaenge_cm: a.nutzbar,
+        durchmesser_mm: a.durchmesser,
+        nutzbare_grifflaenge_cm: a.grifflaenge,
+        bauart: a.bauart ?? 'blanker-stab',
+      },
+    },
+    striker: { id: `striker-${id}`, name: id, m: { nutzbarer_griff_cm: a.griff } },
+    kinderfreundlich: a.kinder ? 'ja' : 'ungeprueft',
+    linkshaender: a.links ? 'ja' : 'ungeprueft',
+    harterFeuerstahl: a.hart ? 'ja' : 'ungeprueft',
+  } as unknown as FinderSet;
+}
+
+/** Every value given: the same middle values for all, so that only what a test changes decides. */
+const MITTE = { gesamt: 12, nutzbar: 7, schnur: 10, durchmesser: 10, griff: 4, puffer: 0, grifflaenge: 5 };
+const auswahl = (
+  zweck: Kombination['zweck'],
+  alter: Kombination['alter'] = 'ab18',
+  hand: Kombination['hand'] = 'rechts',
+) => ({
+  alter,
+  hand,
+  zweck,
+});
+const reihe = (e: Ergebnis) => [e.passt?.id, ...e.alternativen.map((a) => a.id)].filter((x) => x !== undefined);
+
+describe('set finder: tie-breaks, in this order', () => {
+  // "griff" and "holz" equal to "besser" in every value of every purpose but the usable rod length, where "besser" is
+  // ahead: so "besser" has the better overall rank. Names chosen against the rule each time.
+  const sets = [
+    set('griff', { ...MITTE, name: 'Zulu', bauart: 'separater-griff', hart: true }),
+    set('besser', { ...MITTE, nutzbar: 9, name: 'Alpha', hart: true }),
+    set('holz', { ...MITTE, name: 'Yankee', bauart: 'buchenholzgriff', hart: true }),
+    set('metall', { ...MITTE, name: 'Xray', bauart: 'ganzer-metallstab', hart: true }),
+  ];
+
+  it.each(['handschuhe', 'fluchtrucksack'] as const)(
+    '%s: a rod with a handle of its own (separater-griff, buchenholzgriff) wins first, before the overall rank and the name',
+    (zweck) => {
+      const e = finde(sets, auswahl(zweck), 'de', []);
+      expect(e.anzahl).toBe(4);
+      // equal sums; own handle first (by overall rank, then name: Yankee before Zulu), then the better overall rank
+      expect(reihe(e)).toEqual(['holz', 'griff', 'besser']);
+    },
+  );
+
+  it.each(['anfaenger', 'camping'] as const)('%s: no handle rule, the better overall rank wins', (zweck) => {
+    expect(reihe(finde(sets, auswahl(zweck), 'de', []))[0]).toBe('besser');
+  });
+
+  it('the overall rank wins before the name, and the name last, alphabetically in German', () => {
+    const gleich = [
+      set('pfeil', { ...MITTE, name: 'Pfeil' }),
+      set('oedland', { ...MITTE, name: 'Ödland' }),
+      set('vorn', { ...MITTE, nutzbar: 8, name: 'Zebra' }),
+    ];
+    // "Zebra" has the better overall rank; "Ödland" comes before "Pfeil" in German (not by code point: Ö after P).
+    expect(reihe(finde(gleich, auswahl('anfaenger'), 'de', []))).toEqual(['vorn', 'oedland', 'pfeil']);
+  });
+
+  it('sorts the names alphabetically in English as well, not by code point (É after P there)', () => {
+    const en = [
+      set('a', { ...MITTE, name: 'Pike' }),
+      set('b', { ...MITTE, name: 'Carp' }),
+      set('c', { ...MITTE, name: 'Éclair' }),
+    ];
+    expect(reihe(finde(en, auswahl('handschuhe'), 'en', []))).toEqual(['b', 'c', 'a']);
+  });
+});
+
+describe('set finder: places and filters', () => {
+  it('counts a missing value as the last place (the number of sets), not as no value', () => {
+    // "ohne" is first in overall rod length and striker handle but has no cord buffer: 1 + 1 + 4 = 6 against 2 + 2 + 1.
+    const sets = [
+      set('ohne', { ...MITTE, gesamt: 30, griff: 9, puffer: undefined }),
+      set('mit', { ...MITTE, gesamt: 20, griff: 8, puffer: 5 }),
+      set('c', { ...MITTE }),
+      set('d', { ...MITTE }),
+    ];
+    const e = finde(sets, auswahl('anfaenger'), 'de', []);
+    expect(reihe(e).slice(0, 2)).toEqual(['mit', 'ohne']);
+    // "von n" counts only the sets with the value: the buffer of "mit" is place 1 of 3.
+    expect(e.passt!.vorteile).toContainEqual(expect.objectContaining({ wert: 'puffer', platz: 1, von: 3 }));
+  });
+
+  it('computes the places among all sets, the one never offered and those filtered out included, then filters', () => {
+    const sets = [
+      set('gross', { ...MITTE, gesamt: 30, griff: 9 }),
+      set('aus', { ...MITTE, gesamt: 25, griff: 8, links: true }),
+      set('links', { ...MITTE, gesamt: 20, griff: 7, links: true }),
+    ];
+    const e = finde(sets, auswahl('anfaenger', '5-8', 'links'), 'de', ['aus']);
+    expect(e.anzahl).toBe(1);
+    expect(e.passt!.id).toBe('links');
+    // Among the one set left it would be place 1 of 1 (or 2 of 2 without the one never offered).
+    expect(
+      e
+        .passt!.vorteile.filter((v) => v.wert !== 'puffer')
+        .map((v) => [v.wert, v.platz, v.von])
+        .sort(),
+    ).toEqual([
+      ['gesamt', 3, 3],
+      ['griff', 3, 3],
+    ]);
+  });
+
+  it.each([
+    ['age 5 to 8 (from 20 cm)', auswahl('anfaenger', '5-8'), ['alle', 'k']],
+    [
+      'age 12 to 14 (from 12 cm, exactly 12 cm included)',
+      auswahl('anfaenger', '12-14'),
+      ['alle', 'h', 'k', 'keins', 'l'],
+    ],
+    ['from age 18 (from 7.5 cm, shorter rods not)', auswahl('anfaenger'), ['alle', 'h', 'k', 'keins', 'l']],
+    ['left-handers', auswahl('anfaenger', 'ab18', 'links'), ['alle', 'l']],
+    ['the gas stove', auswahl('camping'), ['alle', 'h']],
+    ['age 5 to 8, left-handers and the gas stove', auswahl('camping', '5-8', 'links'), ['alle']],
+  ])('filters for %s by the rod length and the ratings of the sets', (_, a, soll) => {
+    const sets = [
+      set('k', { ...MITTE, gesamt: 20 }),
+      set('l', { ...MITTE, links: true }),
+      set('h', { ...MITTE, hart: true }),
+      set('alle', { ...MITTE, gesamt: 20, links: true, hart: true }),
+      set('keins', { ...MITTE }),
+      // shorter than every minimum length, with every rating
+      set('kurz', { ...MITTE, gesamt: 7, kinder: true, links: true, hart: true }),
+    ];
+    // every set the filters let through, round by round (only three are shown at a time)
+    expect(ganzeReihenfolge(sets, a, 'de').sort()).toEqual(soll);
+  });
+
+  it('the rating "for children" of a set (kinderfreundlich) does not filter any more, only the rod length does', () => {
+    const sets = [set('bewertet', { ...MITTE, gesamt: 12, kinder: true }), set('lang', { ...MITTE, gesamt: 20 })];
+    expect(ganzeReihenfolge(sets, auswahl('anfaenger', '5-8'), 'de')).toEqual(['lang']);
+  });
+
+  it.each(ALTER_WERTE)(
+    '%s: a rod exactly as long as the minimum length of the age group passes, 0.05 cm shorter does not (no rounding to mm)',
+    (alter) => {
+      // the boundary values of every age group, from src/data/rechner.json (19.95 and 20, 14.95 and 15, … 7.45 and 7.5)
+      const grenzen = ALTERSSTUFEN.flatMap((x) => [
+        { id: `${x.alter}-genau`, cm: x.mindestMm / 10 },
+        { id: `${x.alter}-knapp`, cm: Math.round(x.mindestMm * 10 - 5) / 100 },
+      ]);
+      expect(grenzen.map((g) => g.cm)).toContain(19.95);
+      const sets = grenzen.map((g) => set(g.id, { ...MITTE, gesamt: g.cm }));
+      const min = altersstufe(alter).mindestMm / 10;
+      expect(ganzeReihenfolge(sets, auswahl('anfaenger', alter), 'de').sort()).toEqual(
+        grenzen
+          .filter((g) => g.cm >= min)
+          .map((g) => g.id)
+          .sort(),
+      );
+    },
+  );
+});
+
+describe('set finder: the age groups are those of the age calculator (operator 18 December 2026)', () => {
+  it('five age groups from src/data/rechner.json, keyed as the dropdown values; the start value is "from 18"', () => {
+    expect(ALTERSSTUFEN.map((x) => x.alter)).toEqual([...ALTER_WERTE]);
+    expect([...MODUL_ALTERSGRUPPEN]).toEqual([...ALTER_WERTE]);
+    expect(ALTERSSTUFEN.map((x) => [x.von, x.bis, x.mindestMm])).toEqual([
+      [5, 8, 200],
+      [9, 11, 150],
+      [12, 14, 120],
+      [15, 17, 95],
+      [18, 80, 75],
+    ]);
+    for (const x of ALTERSSTUFEN)
+      expect(altersgruppeDaten(x.alter), x.alter).toEqual({ von: x.von, bis: x.bis, mindestlaengeMm: x.mindestMm });
+    expect(STARTWAHL).toEqual(START);
+    expect(START.alter).toBe('ab18');
+  });
+
+  it('40 combinations: 5 age groups x 2 hands x 4 purposes, in the module and in the expectation', () => {
+    expect(KOMBINATIONEN).toHaveLength(40);
+    expect(ALLE_AUSWAHLEN).toEqual(KOMBINATIONEN);
+  });
+
+  it('the number of sets per age group without the other filters (right-handers, beginners), as the data give it', () => {
+    // with the data of 18 December 2026: 3, 5, 9, 12 and 12 sets
+    const anzahl = (alter: Alter) =>
+      ROH.filter((s) => s.name.de !== NICHT_ANGEBOTEN && s.gesamtlaengeCm !== undefined).filter(
+        (s) => Math.round(s.gesamtlaengeCm! * 100) >= altersstufe(alter).mindestMm * 10,
+      ).length;
+    const soll = ALTER_WERTE.map(anzahl);
+    for (const sprache of SPRACHEN) {
+      const sets = finderSets(produkteAusDateien(), sprache);
+      expect(
+        ALTER_WERTE.map(
+          (alter) =>
+            alleErgebnisse(sets, sprache).find((e) => schluesselVon(e) === `${alter}|rechts|anfaenger`)!.anzahl,
+        ),
+        sprache,
+      ).toEqual(soll);
+    }
+    // the older the group, the shorter the minimum length, so never fewer sets
+    for (let i = 1; i < soll.length; i++) expect(soll[i]).toBeGreaterThanOrEqual(soll[i - 1]);
+    // control: the groups split the sets (otherwise the filter would show nothing)
+    expect(soll[0]).toBeGreaterThan(0);
+    expect(soll[0]).toBeLessThan(soll.at(-1)!);
+  });
+
+  it('the gas stove gives no set for an age group whose minimum length both hard sets miss (operator: leave it so)', () => {
+    const hart = ROH.filter((s) => HARTE_SETS.includes(s.name.de));
+    expect(hart).toHaveLength(2);
+    const ohne = ALTER_WERTE.filter((alter) =>
+      hart.every((s) => Math.round(s.gesamtlaengeCm! * 100) < altersstufe(alter).mindestMm * 10),
+    );
+    // with the data of 18 December 2026 (the hard sets 11 and 9.5 cm long): 5 to 8, 9 to 11 and 12 to 14
+    expect(ohne.length, 'age groups without a hard set').toBeGreaterThan(0);
+    for (const sprache of SPRACHEN) {
+      const sets = finderSets(produkteAusDateien(), sprache);
+      for (const alter of ALTER_WERTE)
+        for (const hand of ['rechts', 'links'] as const) {
+          const e = finde(sets, auswahl('camping', alter, hand), sprache);
+          if (ohne.includes(alter))
+            expect(e, `${alter}|${hand}|camping (${sprache})`).toEqual(
+              expect.objectContaining({ anzahl: 0, passt: undefined, alternativen: [] }),
+            );
+          else expect(e.anzahl, `${alter}|${hand}|camping (${sprache})`).toBeGreaterThan(0);
+        }
+    }
+  });
+});
+
+describe('set finder: advantages and the number of sets shown', () => {
+  it('shows at most three advantages for the best set and two per alternative, best place first', () => {
+    // Bug-out bag: overall rod length, striker handle, handle length on the rod, diameter.
+    const sets = [
+      set('erst', { ...MITTE, gesamt: 30, griff: 9, grifflaenge: 9, durchmesser: 15 }),
+      set('zweit', { ...MITTE, gesamt: 20, griff: 8, grifflaenge: 6, durchmesser: 14 }),
+      set('dritt', { ...MITTE, gesamt: 19, griff: 7, grifflaenge: 8, durchmesser: 13 }),
+      set('d', { ...MITTE, grifflaenge: 7 }),
+      set('e', { ...MITTE }),
+    ];
+    const e = finde(sets, auswahl('fluchtrucksack'), 'de', []);
+    expect(reihe(e)).toEqual(['erst', 'zweit', 'dritt']);
+    expect(e.passt!.vorteile.map((v) => v.platz)).toEqual([1, 1, 1]);
+    // "zweit": places 2, 2, 4, 2; "dritt": 3, 3, 2, 3 -> the two best, best first
+    expect(e.alternativen.map((a) => a.vorteile.map((v) => v.platz))).toEqual([
+      [2, 2],
+      [2, 3],
+    ]);
+    expect(e.alternativen[1].vorteile[0]).toEqual(expect.objectContaining({ wert: 'grifflaenge', platz: 2, von: 5 }));
+  });
+
+  it('shows the best place once when no value of the purpose is on place 1 to 3', () => {
+    // Gloves: striker handle, handle length on the rod, diameter. "a" to "c" take the places 1 to 3 everywhere.
+    const sets = [
+      ...['a', 'b', 'c'].map((id, i) => set(id, { ...MITTE, griff: 9 - i, grifflaenge: 9 - i, durchmesser: 19 - i })),
+      // places 4, 5, 5
+      set('hinten', { ...MITTE, griff: 5, grifflaenge: 2, durchmesser: 14 }),
+      // places 5, 4, 4
+      set('letzt', { ...MITTE, griff: 1, grifflaenge: 3, durchmesser: 15 }),
+    ];
+    const e = finde(sets, auswahl('handschuhe'), 'de', ['a', 'b', 'c']);
+    const treffer = [e.passt!, ...e.alternativen];
+    expect(treffer.map((t) => t.id).sort()).toEqual(['hinten', 'letzt']);
+    const von = (id: string) => treffer.find((t) => t.id === id)!.vorteile;
+    expect(von('hinten')).toEqual([expect.objectContaining({ wert: 'griff', platz: 4, von: 5 })]);
+    expect(von('letzt').map((v) => v.platz)).toEqual([4]);
+  });
+
+  it('shows fewer alternatives when fewer sets meet the filters, and none when no set does', () => {
+    const sets = [set('k1', { ...MITTE, gesamt: 20 }), set('k2', { ...MITTE, gesamt: 21 }), set('x', MITTE)];
+    const zwei = finde(sets, auswahl('handschuhe', '5-8'), 'de', []);
+    expect([zwei.anzahl, reihe(zwei).length, zwei.alternativen.length]).toEqual([2, 2, 1]);
+    const keins = finde(sets, auswahl('camping', '5-8'), 'de', []);
+    expect(keins).toEqual(expect.objectContaining({ anzahl: 0, passt: undefined, alternativen: [] }));
+  });
+});
+
+// ---------- Anchors: the operator's decisions, written out ----------
+
+describe('set finder: the operator assessments and rules, anchored apart from the module and set-regeln.json', () => {
+  const idVon = (name: string) => ROH.find((s) => s.name.de === name)?.id;
+
+  it('rates exactly the Wildo Fire-Flash Pro Large and the Light My Fire Army hard, in the product files and in set-regeln.json', () => {
+    expect(
+      ROH.filter((s) => s.harterFeuerstahl === 'ja')
+        .map((s) => s.name.de)
+        .sort(),
+    ).toEqual([...HARTE_SETS].sort());
+    expect([...regeln.harte_feuerstaehle].sort()).toEqual([...HARTE_SETS].sort());
+    expect(HARTE_SETS.map(idVon), 'both sets exist').not.toContain(undefined);
+  });
+
+  it.each(
+    SPRACHEN.flatMap((sprache) =>
+      (['rechts', 'links'] as const).map((hand) => [`ab18|${hand}|camping (${sprache})`, sprache, hand] as const),
+    ),
+  )('%s shows exactly the two sets rated hard', (_, sprache, hand) => {
+    const e = finde(finderSets(produkteAusDateien(), sprache), auswahl('camping', 'ab18', hand), sprache);
+    expect(reihe(e).sort()).toEqual(HARTE_SETS.map(idVon).sort());
+  });
+
+  it('has no striker in the delivery of exactly the Silent Bushcraft XXXL + Sharpal 129N, in the product files and in set-regeln.json', () => {
+    const roh = produkteAusDateien().filter((p) => p.data.messungen?.striker_nicht_im_lieferumfang !== undefined);
+    expect(roh.map((p) => [p.data.name, p.data.messungen?.striker_nicht_im_lieferumfang])).toEqual(
+      OHNE_STRIKER_SETS.map((n) => [n, true]),
+    );
+    expect(regeln.sets_ohne_striker_im_lieferumfang).toEqual(OHNE_STRIKER_SETS);
+  });
+
+  it('rates a set for children exactly when its rod is at least 20 cm long overall, for left-handers exactly when its striker has at least 2 sharp edges (the limits of set-regeln.json)', () => {
+    expect([regeln.kinder_min_gesamtlaenge_cm, regeln.linkshaender_min_kanten]).toEqual([
+      KINDER_MIN_CM,
+      LINKSHAENDER_MIN_KANTEN,
+    ]);
+    const ist = ROH.map((s) => [s.id, s.kinderfreundlich === 'ja', s.linkshaender === 'ja']);
+    const soll = ROH.map((s) => [
+      s.id,
+      s.gesamtlaengeCm !== undefined && s.gesamtlaengeCm >= regeln.kinder_min_gesamtlaenge_cm,
+      s.scharfeKanten !== undefined && s.scharfeKanten >= regeln.linkshaender_min_kanten,
+    ]);
+    expect(ist).toEqual(soll);
+    // Control: both rules split the sets (otherwise "exactly when" would hold for any limit beyond all values).
+    for (const i of [1, 2]) expect(new Set(soll.map((x) => x[i])), `rule ${i}`).toEqual(new Set([true, false]));
+  });
+});
+
+describe('set finder: the build check of the rule data (pruefeRegeldaten)', () => {
+  const SILENT = OHNE_STRIKER_SETS[0];
+  type Eintrag = CollectionEntry<'produkte'>;
+  const produkt = (name: string, d: { hart?: boolean; ohneStriker?: boolean; kategorie?: string } = {}): Eintrag =>
+    ({
+      id: name.toLowerCase().replace(/\W+/g, '-'),
+      collection: 'produkte',
+      data: {
+        name,
+        kategorie: d.kategorie ?? 'set',
+        herstellerangaben: {},
+        ...(d.hart ? { harter_feuerstahl: 'ja' } : {}),
+        messungen: { schnurmessung: 'ohne-vermerk', ...(d.ohneStriker ? { striker_nicht_im_lieferumfang: true } : {}) },
+      },
+    }) as unknown as Eintrag;
+  /** Every listed set with its flag and one more set: what set-regeln.json asks for. */
+  const richtig = () => [
+    ...HARTE_SETS.map((n) => produkt(n, { hart: true })),
+    produkt(SILENT, { ohneStriker: true }),
+    produkt('Anderes Set'),
+  ];
+
+  it('passes the product files and data as the lists ask', () => {
+    expect(() => pruefeRegeldaten(produkteAusDateien())).not.toThrow();
+    expect(() => pruefeRegeldaten(richtig())).not.toThrow();
+  });
+
+  it.each([
+    [
+      'a set rated hard renamed',
+      () => richtig().map((p) => (p.data.name === HARTE_SETS[0] ? produkt(`${HARTE_SETS[0]} II`, { hart: true }) : p)),
+      new RegExp(
+        `harter_feuerstahl: ja.*missing in the product files: ${HARTE_SETS[0]};.*not in the list: ${HARTE_SETS[0]} II`,
+      ),
+    ],
+    [
+      'a listed set without the rating',
+      () => richtig().map((p) => (p.data.name === HARTE_SETS[1] ? produkt(HARTE_SETS[1]) : p)),
+      new RegExp(`harter_feuerstahl: ja.*missing in the product files: ${HARTE_SETS[1]}\\.`),
+    ],
+    [
+      'an unlisted set rated hard',
+      () => [...richtig(), produkt('Weiches Set', { hart: true })],
+      /harter_feuerstahl: ja.*not in the list: Weiches Set\./,
+    ],
+    [
+      'the set without striker gone',
+      () => richtig().filter((p) => p.data.name !== SILENT),
+      new RegExp(
+        `striker_nicht_im_lieferumfang: true.*missing in the product files: ${SILENT.replace(/[+]/g, '\\+')}\\.`,
+      ),
+    ],
+    [
+      'an unlisted set without striker',
+      () => [...richtig(), produkt('Set ohne Striker', { ohneStriker: true })],
+      /striker_nicht_im_lieferumfang: true.*not in the list: Set ohne Striker\./,
+    ],
+  ])('stops the build on %s', (_, produkte, meldung) => {
+    expect(() => pruefeRegeldaten(produkte())).toThrow(meldung);
+  });
+});
+
+describe('set finder: the delivery note of a set', () => {
+  it('says "no cord" for a set without cord only, "striker not included" only where the data say so', () => {
+    const sets = [
+      set('schnurlos', { ...MITTE, gesamt: 30, keineSchnur: true }),
+      set('beides', { ...MITTE, gesamt: 29, keineSchnur: true, ohneStriker: true }),
+      set('normal', { ...MITTE, gesamt: 28 }),
+    ];
+    const e = finde(sets, auswahl('anfaenger'), 'de', []);
+    const treffer = [e.passt!, ...e.alternativen];
+    // "normal" ranks last but is the only one with cord and striker: the best set (decision of 14 December 2026).
+    expect(treffer.map((t) => [t.id, t.ohneSchnur, t.ohneStriker])).toEqual([
+      ['normal', false, false],
+      ['schnurlos', true, false],
+      ['beides', true, true],
+    ]);
+    expect(treffer.map((t) => [lieferumfangText(t, 'de'), lieferumfangText(t, 'en')])).toEqual([
+      ['', ''],
+      ['Ohne Schnur.', 'No cord.'],
+      ['Ohne Schnur, Striker nicht im Lieferumfang.', 'No cord, striker not included.'],
+    ]);
+  });
+});
+
+describe('set finder: a set without cord or without striker in the delivery is never the best set', () => {
+  // Bug-out bag: the larger values rank first; "o" sets are without cord, "s" sets without striker in the delivery.
+  const reihe5 = (angaben: Record<string, Angaben>) =>
+    finde(
+      Object.entries(angaben).map(([id, a], i) => set(id, { ...MITTE, gesamt: 30 - i, ...a })),
+      auswahl('fluchtrucksack'),
+      'de',
+      [],
+    );
+
+  it('makes the first other set the best one; the rest keep their order as at most two alternatives', () => {
+    const e = reihe5({ o: { keineSchnur: true }, a: {}, b: {}, c: {} });
+    expect(reihe(e)).toEqual(['a', 'o', 'b']);
+    // At most three advantages for the best set, two for the set moved down among the alternatives.
+    expect(e.passt!.vorteile.length).toBeLessThanOrEqual(3);
+    expect(e.alternativen.map((x) => x.vorteile.length <= 2)).toEqual([true, true]);
+  });
+
+  it('does the same for a set with cord whose striker is not part of the delivery, and for two such sets', () => {
+    expect(reihe(reihe5({ s: { ohneStriker: true }, a: {}, b: {} }))).toEqual(['a', 's', 'b']);
+    expect(reihe(reihe5({ o: { keineSchnur: true }, s: { ohneStriker: true }, a: {}, b: {} }))).toEqual([
+      'a',
+      'o',
+      's',
+    ]);
+  });
+
+  it('changes nothing when such a set is not first', () => {
+    expect(reihe(reihe5({ a: {}, o: { keineSchnur: true }, b: {} }))).toEqual(['a', 'o', 'b']);
+  });
+
+  it('shows the first one as the result anyway when every set that meets the filters is of that kind', () => {
+    const e = reihe5({ o: { keineSchnur: true }, s: { keineSchnur: true, ohneStriker: true } });
+    expect(reihe(e)).toEqual(['o', 's']);
+    expect([e.passt?.ohneSchnur, e.anzahl]).toEqual([true, 2]);
+  });
+});
+
+describe('set finder: the gas stove shows the hardness instead of places', () => {
+  it('gives each set the line "hard ferro rod (my assessment)" and no places; the other purposes keep their places', () => {
+    const sets = [
+      set('h1', { ...MITTE, hart: true, gesamt: 30 }),
+      set('h2', { ...MITTE, hart: true, gesamt: 8, griff: 1, grifflaenge: 1, durchmesser: 1 }),
+      set('w', { ...MITTE, gesamt: 20 }),
+    ];
+    const camping = finde(sets, auswahl('camping'), 'de', []);
+    expect([camping.passt!, ...camping.alternativen].map((t) => [t.id, t.harterFeuerstahl, t.vorteile])).toEqual([
+      ['h1', true, []],
+      ['h2', true, []],
+    ]);
+    const handschuhe = finde(sets, auswahl('handschuhe'), 'de', []);
+    const treffer = [handschuhe.passt!, ...handschuhe.alternativen];
+    expect(treffer.map((t) => t.harterFeuerstahl)).toEqual([false, false, false]);
+    // Places as for any other purpose ("h2": last of three everywhere, two of them as an alternative); the best-place
+    // fallback: "shows the best place once when no value of the purpose is on place 1 to 3".
+    expect(treffer.find((t) => t.id === 'h2')!.vorteile.map((v) => v.platz)).toEqual([3, 3]);
+  });
+});

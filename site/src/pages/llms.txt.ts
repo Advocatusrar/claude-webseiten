@@ -8,6 +8,7 @@ import { anteilAnnahmen, type RechnerDaten } from '../lib/rechner';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../lib/labels';
 import { absoluteUrl, pfade, pfadeEn } from '../lib/url';
 import { produkttexte } from '../lib/produktseiten';
+import { produkttabelle } from '../lib/messdaten';
 import { datumIso } from '../lib/format';
 import { artikelart } from '../lib/artikelart';
 import { UI } from '../lib/ui';
@@ -18,10 +19,10 @@ export const GET: APIRoute = async () => {
   const getestet = produkte.filter((p) => p.data.eigenerTest).length;
   const messungen = artikel.filter((a) => artikelart(a.data) === 'messungen').length;
   const r = daten as unknown as RechnerDaten;
-  const annahmen = anteilAnnahmen([
-    ...Object.values(r.lebensdauer.parameter),
-    ...r.stablaenge_nach_alter.altersgruppen,
-  ]);
+  // Only the parameters of the rod life can still be assumptions; the minimum lengths by age are the operator's rule.
+  const annahmen = anteilAnnahmen(Object.values(r.lebensdauer.parameter));
+  const kinder = r.stablaenge_nach_alter.regler.kinder;
+  const erwachsene = r.stablaenge_nach_alter.regler.erwachsene;
   const z: string[] = [];
 
   z.push(`# ${SITE.name}`, '');
@@ -34,17 +35,16 @@ export const GET: APIRoute = async () => {
     '',
   );
   // Current state, derived from the data at build time.
-  const stand = [
-    getestet === 0
-      ? 'noch keine eigenen Testergebnisse veröffentlicht'
-      : `eigene Testergebnisse zu ${getestet} ${getestet === 1 ? 'Produkt' : 'Produkten'} veröffentlicht`,
-  ];
+  // No sentence reports the status of the ignition tests while there are none (operator decision of 17.12.2026).
+  const stand: string[] = [];
+  if (getestet > 0)
+    stand.push(`eigene Testergebnisse zu ${getestet} ${getestet === 1 ? 'Produkt' : 'Produkten'} veröffentlicht`);
   // Measurements are not test results: name them separately while articles with measurements exist.
   if (messungen > 0)
     stand.push(
       `${messungen === 1 ? 'ein Artikel enthält' : `${messungen} Artikel enthalten`} meine Messungen („${UI.de.artikel.mitMessungen}“)`,
     );
-  z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
+  if (stand.length > 0) z.push(`Stand ${datumIso(new Date())}: ${stand.join('; ')}.`, '');
 
   z.push('## Seiten', '');
   const gemessen = produkte.filter((p) => p.data.messungen);
@@ -52,13 +52,15 @@ export const GET: APIRoute = async () => {
   z.push(
     `- [Start](${absoluteUrl(pfade.start)}): Startseite mit ${gemessen.length > 0 ? 'den Zahlen zu den gemessenen Produkten, ' : ''}den neuesten Artikeln und Einstiegen nach Zielgruppe`,
   );
+  // The general product table (products with a test of their own or without measurements) is announced only while it has entries.
+  const allgemeineTabelle = produkttabelle(produkte).length > 0;
   const anzahl = (kategorie: string) => gemessen.filter((p) => p.data.kategorie === kategorie).length;
   z.push(
     produkte.length === 0
-      ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode und Stand der Tests; noch keine Produkte erfasst`
-      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Kurzfassung der Testmethode, Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und Stand der Tests${
+      ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Stand der Tests; noch keine Produkte erfasst`
+      : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): ${allgemeineTabelle ? 'Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und ' : ''}Stand der Tests${
           gemessen.length > 0
-            ? `; Tabelle mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set aufklappbar (Zündtests noch nicht veröffentlicht; Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
+            ? `; Übersicht mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set eine Karte mit aufklappbaren Details (Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
             : ''
         }`,
   );
@@ -66,7 +68,10 @@ export const GET: APIRoute = async () => {
     `- [So teste ich](${absoluteUrl(pfade.testmethode)}): die ganze Testmethode mit Messgrößen, Bedingungen, Ablauf, Bewertungsstufen und Grenzen des Verfahrens`,
   );
   z.push(
-    `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls (Züge, Zündungen, Wochen) und ${annahmen === 'keine' ? 'Richtwerte' : 'vorläufige Richtwerte'} zur Stabgröße nach Alter, mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter derzeit ganz oder teilweise vorläufige Annahmen'}`,
+    `- [Rechner](${absoluteUrl(pfade.rechner)}): grobe Schätzung der Lebensdauer eines Feuerstahls als Spanne (Züge, Zündungen, Dauer) für einen eigenen oder einen gemessenen Stab und Mindestlänge des Stabs nach Alter ab ${erwachsene.min} Jahren (meine Regel; für ${kinder.min} bis ${kinder.max} Jahre auf der Seite „Nach dem Feuerkurs“), mit Formel und allen Parametern als Tabelle${annahmen === 'keine' ? '' : '; Parameter der Lebensdauer derzeit teils Annahmen'}`,
+  );
+  z.push(
+    `- [Set-Finder](${absoluteUrl(pfade.setFinder)}): Altersgruppe, Hand und Anwendungszweck wählen und das nach meinen Messwerten am besten passende gemessene Set mit bis zu zwei Alternativen sehen; aus Messwerten und meinen Regeln berechnet, keine Bewertung der Qualität (braucht JavaScript, ohne steht ein Link zur Vergleichsübersicht da)`,
   );
   z.push(`- [Blog](${absoluteUrl(pfade.blog)}): alle Artikel, neueste zuerst`);
   z.push(
@@ -76,7 +81,7 @@ export const GET: APIRoute = async () => {
     `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, was ich selbst teste und womit ich messe`,
   );
   z.push(
-    `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für Eltern, deren Kind einen Feuerkurs besucht hat, mit Sicherheitspunkten, Checkliste und Rechner zur Stabgröße nach Alter`,
+    `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für Eltern, deren Kind einen Feuerkurs besucht hat, mit Sicherheitspunkten, Checkliste und Rechner zur Mindestlänge des Stabs nach Alter (${kinder.min} bis ${kinder.max} Jahre)`,
   );
   z.push(`- [Kontakt](${absoluteUrl(pfade.kontakt)}): E-Mail für Fehlerhinweise, Produktvorschläge und Fragen`);
   z.push('');

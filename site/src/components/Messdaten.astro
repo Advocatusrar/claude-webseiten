@@ -1,18 +1,31 @@
 ---
-// The table of my own measurements on the comparison page (docs/spec-daten.md): one row per set with the main values
-// of its rod, striker and cord, and under "Alle Maße" / "All dimensions" every value of the rod, the striker and the
-// cord of that set. Every rod and every striker with measurements belongs to at least one set (a set may share its rod
-// with another one), so no rod or striker table is needed; a rod or striker without a set stops the build. German or
-// English. Measurements of dimensions only: no ignition tests (the block "Eignung" shows the operator's ratings for children and left-handers, with the rule behind a "ja"). Every calculated value says so, and so do
-// the two values that rest on something else: a diameter measured from a photo ("aus Foto") and a free cord length
-// that rests on an assumed striker extension ("Annahme", from the data of the set). The provenance of the file
-// (program and photo names) is never shown.
+// The cards of my own measurements on the comparison page (docs/spec-daten.md): one bordered card per set, sorted by the
+// overall rank, with the values that matter at a glance (rank, usable rod length with its share and bar,
+// sharp edges of the striker, the marks for children and left-handers) and, folded away under "Alle Maße" / "All
+// dimensions", every value of the rod, the striker and the cord of that set. Every rod and every striker with
+// measurements belongs to at least one set (a set may share its rod with another one), so no rod or striker list is
+// needed; a rod or striker without a set stops the build. The thumbnail of a card comes from src/lib/set-fotos.ts (one
+// place for all photos of sets). German or English. Measurements of dimensions only: no ignition tests (the block
+// "Eignung" shows the operator's ratings for children and left-handers, with the rule behind a "ja"). Every calculated
+// value says so, and so do the two values that rest on something else: a diameter measured from a photo (row "Herkunft
+// Durchmesser" of the block "Stab") and a free cord length that rests on an assumed striker extension ("Annahme" in the
+// block "Schnur", from the data of the set). The provenance of the file (program and photo names) is never shown.
 import type { CollectionEntry } from 'astro:content';
 import { datumText } from '../lib/format';
-import { anteilNutzbar, bereich, datenstaende, messdaten, zahlOder } from '../lib/messdaten';
+import {
+  anteilNutzbar,
+  bereich,
+  datenstaende,
+  messdaten,
+  mittlerePlatz,
+  PLATZ_HINWEIS,
+  zahlOder,
+} from '../lib/messdaten';
 import type { Messungen } from '../lib/messdaten';
+import { SET_FOTOS } from '../lib/set-fotos';
 import type { Sprache } from '../lib/sprache';
 import { pfade, pfadeEn, url } from '../lib/url';
+import Foto from './Foto.astro';
 
 interface Props {
   produkte: CollectionEntry<'produkte'>[];
@@ -30,12 +43,12 @@ for (const z of [...staebe, ...striker])
   if (!imSet.has(z.id)) throw new Error(`Product ${z.id}: rod or striker with measurements that is in no set`);
 
 // A rod or striker that was a row of its own in the former tables keeps its row id as an empty anchor on one set, so
-// that old links and bookmarks still land on the table; a product shared by several sets has its id only once, on the
+// that old links and bookmarks still land on the sets list; a product shared by several sets has its id only once, on the
 // set it belongs to by origin. Rule (from the data, no names): among the sets that use the product, first the set whose
 // id is the product id with "stab-" / "striker-" replaced by "set-" (a rod or striker that is the set's own, such as
 // "striker-wildo-fire-flash-pro-large" and "set-wildo-fire-flash-pro-large"), then the first set whose rod and striker
 // carry the same name (both "…-bushmen-hardy-xl": the original pair, not a rod or striker lent to another set), and
-// last the first set in the order of the table.
+// last the first set by name (`sets` is sorted by name, see src/lib/messdaten.ts).
 const heimat = (art: 'stab' | 'striker', produktId: string) => {
   const rest = (id: string) => id.replace(/^(?:stab|striker)-/, '');
   const nutzen = sets.filter((s) => s[art].id === produktId);
@@ -48,15 +61,22 @@ const heimat = (art: 'stab' | 'striker', produktId: string) => {
 const ersterStab = new Map(sets.map((s) => [s.stab.id, heimat('stab', s.stab.id)]));
 const ersterStriker = new Map(sets.map((s) => [s.striker.id, heimat('striker', s.striker.id)]));
 
+// The cards in the order of the overall rank (best first, the same calculation as on the product page);
+// sets with the same rank by name.
+const ort = de ? 'de' : 'en-GB';
+const karten = sets
+  .map((set) => ({ set, platz: mittlerePlatz(sets, set.id) }))
+  .sort((a, b) => a.platz.platz - b.platz.platz || a.set.name.localeCompare(b.set.name, ort));
+
 const T = de
   ? {
       leer: 'keine Angabe',
       berechnet: 'berechnet',
+      // Heard after the percentage on the card (visually hidden): "58 % der Gesamtlänge, berechnet".
+      anteilVon: 'der Gesamtlänge',
       berechnetUngeprueft: 'berechnet, nicht in der Praxis geprüft',
       einleitung:
-        'Die Tabelle zeigt meine eigenen Messungen: Maße, Griffe und Schnurlängen von Stäben, Strikern und Sets. Jedes Set steht in einer Zeile. Unter „Alle Maße“ stehen alle Werte seines Stabs, seines Strikers und seiner Schnur. Zündtests habe ich dazu noch nicht veröffentlicht, deshalb bewerte ich die Qualität der Sets hier nicht. Nur die Eignung für Kinder und Linkshänder, ebenfalls unter „Alle Maße“, stufe ich nach festen Regeln aus meinen Messwerten ein. Spalten und Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
-      messmittel: 'Womit ich messe und wie ich die Maße festlege, steht in der',
-      messmittelLink: 'Testmethode',
+        'Die Karten zeigen meine eigenen Messungen von Stäben, Strikern und Sets: Maße, Griffe und Schnurlängen. Auf jeder Karte stehen die wichtigsten Werte, alles Weitere steht unter „Alle Maße“. Die Eignung für Kinder und Linkshänder stufe ich nach festen Regeln aus meinen Messwerten ein. Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
       bauart: {
         'separater-griff': 'separater Griff',
         'ganzer-metallstab': 'ganzer Metallstab',
@@ -64,8 +84,7 @@ const T = de
         buchenholzgriff: 'Buchenholzgriff',
       },
       herkunft: { foto: 'aus einem Foto vermessen', 'eigene-messung': 'eigene Messung' },
-      // Marks in the cells of the table: the value rests on a photo or on an assumption.
-      foto: 'aus Foto',
+      // Mark in the block "Schnur": the free cord length rests on an assumed striker extension.
       annahme: 'Annahme',
       schnurmessung: {
         'ohne-vermerk': 'ohne Vermerk',
@@ -77,7 +96,17 @@ const T = de
       // The ids of the three tables this one replaced (links and bookmarks since the page had them).
       alteIds: ['staebe', 'striker'],
       titel: 'Sets',
-      caption: 'Maße der Sets mit Stab, Striker und Schnur',
+      sortiert: 'Sortiert nach der Gesamtplatzierung.',
+      // The values on the card of a set (visible labels) and its two marks (only for a "ja").
+      karte: {
+        platz: 'Gesamtplatzierung',
+        platzWert: (platz: number, von: number) => `${platz} von ${von}`,
+        platzBerechnet: 'berechnet',
+        nutzbar: 'Nutzbare Stablänge',
+        kanten: 'Scharfe Kanten am Striker',
+        kinder: 'Für Kinder geeignet',
+        links: 'Für Linkshänder geeignet',
+      },
       alleMasse: 'Alle Maße',
       alleMasseZu: 'zu',
       block: { stab: 'Stab', striker: 'Striker', schnur: 'Schnur', eignung: 'Eignung' },
@@ -86,30 +115,15 @@ const T = de
       eignung: {
         kinder: 'Kinderfreundlich',
         links: 'Linkshänder',
+        // A "ja" is the mark on the card; here only the rule behind it stands (no second "ja").
+        regel: { kinder: 'Für Kinder geeignet, weil', links: 'Für Linkshänder geeignet, weil' },
         ja: {
-          kinder: 'ja (ab 5 Jahren, Stab mindestens 20 cm)',
-          links: 'ja (Striker mit mindestens zwei scharfen Kanten)',
+          kinder: 'Gesamtlänge des Stabs mindestens 20 cm, ab 5 Jahren',
+          links: 'Striker mit mindestens zwei scharfen Kanten',
         },
         eingeschraenkt: 'eingeschränkt',
         nein: 'nein',
         ungeprueft: 'noch nicht geprüft',
-      },
-      // The short names the stacked view of small screens shows in front of the value; the unit follows the value
-      // there.
-      kurz: {
-        gesamt: 'Stab gesamt',
-        nutzbar: 'Nutzbar (Anteil berechnet)',
-        durchmesser: 'Durchmesser Stab',
-        griff: 'Griff Striker',
-        frei: 'Freie Schnur (berechnet)',
-      },
-      kopf: {
-        name: 'Set',
-        gesamt: 'Stab gesamt (cm)',
-        nutzbar: 'Nutzbare Stablänge (cm)',
-        durchmesser: 'Durchmesser Stab (mm)',
-        griff: 'Nutzbarer Griff Striker (cm)',
-        frei: 'Freie Schnurlänge (cm)',
       },
       stab: {
         bauart: 'Bauart',
@@ -149,11 +163,10 @@ const T = de
   : {
       leer: 'no data',
       berechnet: 'calculated',
+      anteilVon: 'of the overall length',
       berechnetUngeprueft: 'calculated, not yet checked in practice',
       einleitung:
-        'The table shows my own measurements: dimensions, handles and cord lengths of rods, strikers and sets. Each set has one row. Under ‘All dimensions’ you find every value of its rod, its striker and its cord. I have not yet published any ignition tests for them, so I do not rate the quality of the sets here. Only the suitability for children and left-handers, also under ‘All dimensions’, I classify by fixed rules from my measurements. Columns and values marked ‘calculated’ are worked out from my measurements, not measured myself.',
-      messmittel: 'What I measure with and how I define the dimensions is explained in the',
-      messmittelLink: 'test method',
+        'The cards show my own measurements of rods, strikers and sets: dimensions, handles and cord lengths. Each card shows the most important values; everything else is under ‘All dimensions’. I classify the suitability for children and left-handers by fixed rules from my measurements. Values marked ‘calculated’ are worked out from my measurements, not measured myself.',
       bauart: {
         'separater-griff': 'separate handle',
         'ganzer-metallstab': 'all-metal rod',
@@ -161,7 +174,6 @@ const T = de
         buchenholzgriff: 'beechwood handle',
       },
       herkunft: { foto: 'measured from a photo', 'eigene-messung': 'my own measurement' },
-      foto: 'from photo',
       annahme: 'assumption',
       schnurmessung: {
         'ohne-vermerk': 'no note',
@@ -172,35 +184,30 @@ const T = de
       id: 'sets',
       alteIds: ['rods', 'strikers'],
       titel: 'Sets',
-      caption: 'Dimensions of the sets with rod, striker and cord',
+      sortiert: 'Sorted by the overall rank.',
+      karte: {
+        platz: 'Overall rank',
+        platzWert: (platz: number, von: number) => `${platz} of ${von}`,
+        platzBerechnet: 'calculated',
+        nutzbar: 'Usable rod length',
+        kanten: 'Sharp edges on the striker',
+        kinder: 'Suitable for children',
+        links: 'Suitable for left-handed use',
+      },
       alleMasse: 'All dimensions',
       alleMasseZu: 'for',
       block: { stab: 'Rod', striker: 'Striker', schnur: 'Cord', eignung: 'Suitability' },
       eignung: {
         kinder: 'Child-friendly',
         links: 'Left-handers',
+        regel: { kinder: 'Suitable for children because', links: 'Suitable for left-handed use because' },
         ja: {
-          kinder: 'yes (from age 5, rod at least 20 cm overall)',
-          links: 'yes (striker with at least two sharp edges)',
+          kinder: 'overall length of the rod at least 20 cm, from age 5',
+          links: 'striker with at least two sharp edges',
         },
         eingeschraenkt: 'limited',
         nein: 'no',
         ungeprueft: 'not checked yet',
-      },
-      kurz: {
-        gesamt: 'Overall rod length',
-        nutzbar: 'Usable (share calculated)',
-        durchmesser: 'Rod diameter',
-        griff: 'Striker handle',
-        frei: 'Free cord (calculated)',
-      },
-      kopf: {
-        name: 'Set',
-        gesamt: 'Overall rod length (cm)',
-        nutzbar: 'Usable rod length (cm)',
-        durchmesser: 'Rod diameter (mm)',
-        griff: 'Striker usable handle (cm)',
-        frei: 'Free cord length (cm)',
       },
       stab: {
         bauart: 'Design',
@@ -239,6 +246,8 @@ const T = de
     };
 
 const n = (wert: number | undefined) => zahlOder(wert, sprache, T.leer);
+/** A value in cm for the card, or the note for a missing value (no unit). */
+const mitCm = (wert: number | undefined) => (wert === undefined ? T.leer : `${n(wert)} cm`);
 const spanne = (von: number | undefined, bis: number | undefined) => bereich(von, bis, sprache, T.leer);
 /** My note on a product in the language of the page; undefined if there is none (no line is shown then). */
 const notiz = (m: { notiz?: string; notiz_en?: string }) => (de ? m.notiz : m.notiz_en) || undefined;
@@ -269,7 +278,7 @@ const lochZeilen = [...staebe, ...striker].filter((z) => z.m.loch_mm !== undefin
 const lochFoto = lochZeilen.filter((z) => z.m.loch_herkunft === 'foto').length;
 const loch = lochFoto === 0 ? 'keine' : lochFoto === lochZeilen.length ? 'alle' : 'einige';
 
-// The sentences under the table, each starting with the group it is about. A clause without a date stays out (no
+// The sentences under the cards, each starting with the group it is about. A clause without a date stays out (no
 // "Kanten ."), a group without any clause has no sentence, and the counts say "1 Stab" / "1 rod".
 const stand = (kopf: string, klauseln: [string, string][]) => {
   const mit = klauseln.filter(([, daten]) => daten !== '');
@@ -285,35 +294,15 @@ const lochSatz =
         ? 'Einige Lochdurchmesser habe ich aus einem Foto vermessen.'
         : 'I measured some hole diameters from a photo.'
       : '';
-const mitDurchmesser = staebe.filter((s) => s.m.durchmesser_mm !== undefined);
-const nFoto = mitDurchmesser.filter((s) => s.m.durchmesser_herkunft === 'foto').length;
-const durchmesserSatz = (() => {
-  if (mitDurchmesser.length === 0) return '';
-  if (de) {
-    if (nFoto === 0) return 'Durchmesser: eigene Messung.';
-    if (nFoto === mitDurchmesser.length) return 'Durchmesser: aus einem Foto vermessen.';
-    return `Durchmesser: eigene Messung, bei ${nFoto} ${nFoto === 1 ? 'Stab' : 'Stäben'} aus einem Foto vermessen.`;
-  }
-  if (nFoto === 0) return 'Diameter: my own measurement.';
-  if (nFoto === mitDurchmesser.length) return 'Diameter: measured from a photo.';
-  return `Diameter: my own measurement, for ${nFoto} ${nFoto === 1 ? 'rod' : 'rods'} measured from a photo.`;
-})();
-const satz = (...teile: string[]) => teile.filter((t) => t !== '').join(' ');
 const standStab = de
-  ? satz(
-      stand('Datenstand Stäbe:', [
-        ['Längen, Griffe und Paracordverlängerungen', stabLaengen],
-        ['Durchmesser', stabDurchmesser],
-      ]),
-      durchmesserSatz,
-    )
-  : satz(
-      stand('Rod data as of:', [
-        ['lengths, handles and paracord extensions', stabLaengen],
-        ['diameters', stabDurchmesser],
-      ]),
-      durchmesserSatz,
-    );
+  ? stand('Datenstand Stäbe:', [
+      ['Längen, Griffe und Paracordverlängerungen', stabLaengen],
+      ['Durchmesser', stabDurchmesser],
+    ])
+  : stand('Rod data as of:', [
+      ['lengths, handles and paracord extensions', stabLaengen],
+      ['diameters', stabDurchmesser],
+    ]);
 const standStriker = de
   ? stand('Datenstand Striker:', [
       ['Griffe und Paracordverlängerungen', strikerGriffe],
@@ -325,26 +314,19 @@ const standStriker = de
     ]);
 const standSet = setSchnur === '' ? '' : de ? `Datenstand Schnur: ${setSchnur}.` : `Cord data as of: ${setSchnur}.`;
 
-const testmethode = url(de ? pfade.testmethode : pfadeEn.testmethode);
 const sp = T.stab;
 const ss = T.strikerSp;
 const sc = T.schnur;
-const kopf = T.kopf;
-
-/** The cord cell of the table: the free cord length, or the note of a set without a cord. */
-const freieSchnur = (m: Messungen) =>
-  m.freie_laenge_cm === undefined && m.schnurmessung === 'keine-schnur'
-    ? T.schnurmessung['keine-schnur']
-    : n(m.freie_laenge_cm);
 
 /**
- * One line of a block under "Alle Maße": label, the mark of a calculated value, the value; `kanten` is the
- * manufacturer sentence.
+ * One line of a block under "Alle Maße": label, the mark of a calculated value, the value, behind the value the mark of
+ * a value that rests on an assumption (`wertMarke`); `kanten` is the manufacturer sentence.
  */
 interface Reihe {
   label: string;
   mark?: string;
   wert: string;
+  wertMarke?: string;
   text?: boolean;
   kanten?: { material: string; quelle: string };
 }
@@ -379,24 +361,36 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
   { label: sc.schnur, wert: n(m.schnur_cm) },
   { label: sc.verlStriker, wert: n(strk.paracord_cm) },
   { label: sc.verlStab, wert: n(stab.paracord_max_cm) },
-  { label: sc.frei, mark: T.berechnet, wert: n(m.freie_laenge_cm) },
+  {
+    label: sc.frei,
+    mark: T.berechnet,
+    wert: n(m.freie_laenge_cm),
+    wertMarke: m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme ? T.annahme : undefined,
+  },
   { label: sc.gesamt, wert: n(stab.gesamtlaenge_cm) },
   { label: sc.puffer, mark: T.berechnetUngeprueft, wert: n(m.puffer_cm) },
   { label: sc.mindest, mark: T.berechnetUngeprueft, wert: n(m.mindestschnur_cm) },
   { label: sc.messung, wert: m.schnurmessung ? T.schnurmessung[m.schnurmessung] : T.leer },
   ...(notiz(m) ? [{ label: sc.hinweis, wert: notiz(m)!, text: true }] : []),
 ];
-/** The block "Eignung" of a set: its two ratings, a "ja" with the rule it rests on (from the product file, not by name). */
-const eignungReihen = (setId: string): Reihe[] => {
+/** The two ratings of a set from the product file (not by name); a missing one is "not checked yet". */
+const eignungStufen = (setId: string) => {
   const d = produkte.find((p) => p.id === setId)?.data;
-  const wert = (feld: 'kinderfreundlich' | 'linkshaender', art: 'kinder' | 'links') => {
-    const stufe = d?.[feld] ?? 'ungeprueft';
-    return stufe === 'ja' ? T.eignung.ja[art] : T.eignung[stufe];
+  return { kinder: d?.kinderfreundlich ?? 'ungeprueft', links: d?.linkshaender ?? 'ungeprueft' };
+};
+/**
+ * The block "Eignung" of a set: its two ratings. A "ja" is the mark on the card, so here only the rule behind it stands
+ * (the rule is derived from the data by the import script); the other levels stand as the level.
+ */
+const eignungReihen = (setId: string): Reihe[] => {
+  const stufen = eignungStufen(setId);
+  const reihe = (art: 'kinder' | 'links'): Reihe => {
+    const stufe = stufen[art];
+    return stufe === 'ja'
+      ? { label: T.eignung.regel[art], wert: T.eignung.ja[art], text: true }
+      : { label: T.eignung[art], wert: T.eignung[stufe], text: true };
   };
-  return [
-    { label: T.eignung.kinder, wert: wert('kinderfreundlich', 'kinder'), text: true },
-    { label: T.eignung.links, wert: wert('linkshaender', 'links'), text: true },
-  ];
+  return [reihe('kinder'), reihe('links')];
 };
 ---
 
@@ -404,9 +398,6 @@ const eignungReihen = (setId: string): Reihe[] => {
   <div class="messdaten">
     <div class="prose">
       <p>{T.einleitung}</p>
-      <p>
-        {T.messmittel} <a href={testmethode}>{T.messmittelLink}</a>.
-      </p>
     </div>
 
     <section class="messgruppe" aria-labelledby={T.id}>
@@ -419,193 +410,184 @@ const eignungReihen = (setId: string): Reihe[] => {
       <h3 id={T.id}>
         {T.titel} ({sets.length})
       </h3>
-      <div class="tabelle-scroll tabelle-stapel" tabindex="0" role="region" aria-labelledby={`${T.id}-caption`}>
-        <table class="tabelle-mess">
-          <caption id={`${T.id}-caption`}>
-            <span class="caption-text">{T.caption}</span>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{kopf.name}</th>
-              <th scope="col" class="zahl">
-                {kopf.gesamt}
-              </th>
-              <th scope="col" class="zahl">
-                {kopf.nutzbar}
-                <br />
-                <span class="klein">
-                  {sp.anteil}, {T.berechnet}
-                </span>
-              </th>
-              <th scope="col" class="zahl">
-                {kopf.durchmesser}
-              </th>
-              <th scope="col" class="zahl">
-                {kopf.griff}
-              </th>
-              <th scope="col" class="zahl">
-                {kopf.frei}
-                <br />
-                <span class="klein">{T.berechnet}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {sets.map(({ id, name, m, stab, striker: strk }) => {
-              const anteil = anteilNutzbar(stab.m);
-              return (
-                <>
-                  <tr id={id}>
-                    <th scope="row" id={`${id}-name`}>
-                      {ersterStab.get(stab.id) === id && <span id={stab.id} />}
-                      {ersterStriker.get(strk.id) === id && <span id={strk.id} />}
-                      {produktseiten[id] ? <a href={url(produktseiten[id])}>{name}</a> : name}
-                    </th>
-                    <td
-                      class="zahl"
-                      data-label={T.kurz.gesamt}
-                      data-einheit={stab.m.gesamtlaenge_cm === undefined ? undefined : 'cm'}
-                    >
-                      {n(stab.m.gesamtlaenge_cm)}
-                    </td>
-                    <td class="zahl mess-zelle" data-label={T.kurz.nutzbar}>
-                      <span
-                        class="mess-wert"
-                        data-einheit={stab.m.nutzbare_stablaenge_cm === undefined ? undefined : 'cm'}
-                      >
-                        {n(stab.m.nutzbare_stablaenge_cm)}
-                      </span>
-                      {anteil !== undefined && (
-                        <span class="mess-anteil">
-                          <svg
-                            class="balken"
-                            viewBox="0 0 100 8"
-                            preserveAspectRatio="none"
-                            aria-hidden="true"
-                            focusable="false"
-                          >
-                            <rect
-                              class="balken-gesamt"
-                              x="0"
-                              y="0"
-                              width={(100 * stab.m.gesamtlaenge_cm!) / laengsterStab}
-                              height="8"
-                            />
-                            <rect
-                              class="balken-nutzbar"
-                              x="0"
-                              y="0"
-                              width={(100 * stab.m.nutzbare_stablaenge_cm!) / laengsterStab}
-                              height="8"
-                            />
-                          </svg>
-                          <span class="mess-prozent">{`${anteil} %`}</span>
+      <span id={`${T.id}-caption`} />
+      <p class="set-sortierung">
+        {T.sortiert} {PLATZ_HINWEIS[sprache]}
+      </p>
+      {/* Once for the whole list, next to the marks "Für Kinder geeignet" (operator, 18 December 2026). */}
+      <p class="set-sortierung">
+        {de ? 'Für ältere Kinder passen auch kürzere Stäbe, siehe ' : 'For older children, shorter rods also fit, see '}
+        <a href={`${url((de ? pfade : pfadeEn).nachFeuerkurs)}#rechner-alter`}>
+          {de ? 'Stablänge nach Alter' : 'rod length by age'}
+        </a>
+        .
+      </p>
+      <ul class="set-karten">
+        {karten.map(({ set: { id, name, m, stab, striker: strk }, platz }) => {
+          const anteil = anteilNutzbar(stab.m);
+          const foto = SET_FOTOS[id];
+          const stufen = eignungStufen(id);
+          const marken = [
+            ...(stufen.kinder === 'ja' ? [T.karte.kinder] : []),
+            ...(stufen.links === 'ja' ? [T.karte.links] : []),
+          ];
+          return (
+            <li class="set-karte" id={id}>
+              {ersterStab.get(stab.id) === id && <span id={stab.id} />}
+              {ersterStriker.get(strk.id) === id && <span id={strk.id} />}
+              <div class={foto ? 'set-karte-kopf set-karte-kopf-bild' : 'set-karte-kopf'}>
+                {foto && (
+                  <Foto
+                    bild={foto.bild}
+                    alt={foto.alt[sprache]}
+                    sizes="80px"
+                    breiten={[160, 240]}
+                    class="set-karte-bild"
+                  />
+                )}
+                <h4 class="set-karte-name" id={`${id}-name`}>
+                  {produktseiten[id] ? <a href={url(produktseiten[id])}>{name}</a> : name}
+                </h4>
+                <dl class="set-karte-werte">
+                  <div class="set-wert">
+                    <dt>{T.karte.platz}</dt>
+                    <dd>
+                      <span class="set-zahl">{T.karte.platzWert(platz.platz, platz.von)}</span>
+                      <span class="set-komma">,</span> <span class="klein set-berechnet">{T.karte.platzBerechnet}</span>
+                    </dd>
+                  </div>
+                  <div class="set-wert set-wert-nutzbar">
+                    <dt>{T.karte.nutzbar}</dt>
+                    <dd>
+                      <span class="set-zahl">{mitCm(stab.m.nutzbare_stablaenge_cm)}</span>
+                    </dd>
+                    {anteil !== undefined && (
+                      <dd class="set-anteil">
+                        <span class="set-prozent">
+                          {`${anteil} %`} <span class="sr-only">{T.anteilVon},</span>{' '}
+                          <span class="klein">{T.berechnet}</span>
                         </span>
-                      )}
-                    </td>
-                    <td class="zahl mess-zelle" data-label={T.kurz.durchmesser}>
-                      <span class="mess-wert" data-einheit={stab.m.durchmesser_mm === undefined ? undefined : 'mm'}>
-                        {n(stab.m.durchmesser_mm)}
-                      </span>
-                      {stab.m.durchmesser_mm !== undefined && stab.m.durchmesser_herkunft === 'foto' && (
-                        <>
-                          {' '}
-                          <span class="klein mess-marke">{T.foto}</span>
-                        </>
-                      )}
-                    </td>
-                    <td
-                      class="zahl"
-                      data-label={T.kurz.griff}
-                      data-einheit={strk.m.nutzbarer_griff_cm === undefined ? undefined : 'cm'}
+                        <svg
+                          class="balken"
+                          viewBox="0 0 100 8"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <rect
+                            class="balken-gesamt"
+                            x="0"
+                            y="0"
+                            width={(100 * stab.m.gesamtlaenge_cm!) / laengsterStab}
+                            height="8"
+                          />
+                          <rect
+                            class="balken-nutzbar"
+                            x="0"
+                            y="0"
+                            width={(100 * stab.m.nutzbare_stablaenge_cm!) / laengsterStab}
+                            height="8"
+                          />
+                        </svg>
+                      </dd>
+                    )}
+                  </div>
+                  <div class="set-wert">
+                    <dt>{T.karte.kanten}</dt>
+                    <dd>
+                      <span class="set-zahl">{n(strk.m.scharfe_kanten)}</span>
+                    </dd>
+                  </div>
+                </dl>
+                {marken.length > 0 && (
+                  <ul class="set-marken">
+                    {marken.map((marke) => (
+                      <li>
+                        <svg class="set-marke-stern" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path
+                            fill="currentColor"
+                            d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"
+                          />
+                        </svg>
+                        <span>{marke}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <details class="mess-aufklapp set-details">
+                <summary>
+                  {T.alleMasse}
+                  <span class="sr-only">
+                    {' '}
+                    {T.alleMasseZu} {name}
+                  </span>
+                </summary>
+                <div class="set-bloecke">
+                  {[
+                    { art: 'stab', name: stab.name, reihen: stabReihen(stab.m) },
+                    { art: 'striker', name: strk.name, reihen: strikerReihen(strk.id, strk.m) },
+                    { art: 'schnur', name: '', reihen: schnurReihen(m, stab.m, strk.m) },
+                    { art: 'eignung', name: '', reihen: eignungReihen(id) },
+                  ].map((block) => (
+                    <div
+                      class={`mess-block mess-block-${block.art}`}
+                      role="group"
+                      aria-labelledby={`${id}-${block.art}`}
                     >
-                      {n(strk.m.nutzbarer_griff_cm)}
-                    </td>
-                    <td class="zahl mess-zelle" data-label={T.kurz.frei}>
-                      <span class="mess-wert" data-einheit={m.freie_laenge_cm === undefined ? undefined : 'cm'}>
-                        {freieSchnur(m)}
-                      </span>
-                      {m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme && (
-                        <>
-                          {' '}
-                          <span class="klein mess-marke">{T.annahme}</span>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                  <tr class="mess-details-zeile">
-                    <td colspan="6" headers={`${id}-name`}>
-                      <details class="mess-aufklapp">
-                        <summary>
-                          {T.alleMasse}
-                          <span class="sr-only">
-                            {' '}
-                            {T.alleMasseZu} {name}
-                          </span>
-                        </summary>
-                        <div class="mess-bloecke">
-                          {[
-                            { art: 'stab', name: stab.name, reihen: stabReihen(stab.m) },
-                            { art: 'striker', name: strk.name, reihen: strikerReihen(strk.id, strk.m) },
-                            { art: 'schnur', name: '', reihen: schnurReihen(m, stab.m, strk.m) },
-                            { art: 'eignung', name: '', reihen: eignungReihen(id) },
-                          ].map((block) => (
-                            <div
-                              class={`mess-block mess-block-${block.art}`}
-                              role="group"
-                              aria-labelledby={`${id}-${block.art}`}
-                            >
-                              <h4 class="mess-titel" id={`${id}-${block.art}`}>
-                                {T.block[block.art as 'stab' | 'striker' | 'schnur' | 'eignung']}
-                                {block.name && <>: {block.name}</>}
-                              </h4>
-                              <dl>
-                                {block.reihen.map((r) => (
-                                  <div class={r.text ? 'mess-reihe mess-text' : 'mess-reihe'}>
-                                    <dt>
-                                      {r.label}
-                                      {r.mark && (
-                                        <>
-                                          {' '}
-                                          <span class="klein">{r.mark}</span>
-                                        </>
-                                      )}
-                                    </dt>
-                                    <dd>
-                                      {r.kanten ? (
-                                        <>
-                                          {r.wert && <>{r.wert} </>}
-                                          {de ? (
-                                            <>
-                                              Kanten laut Hersteller aus {r.kanten.material} (
-                                              <a href={r.kanten.quelle}>Quelle</a>).
-                                            </>
-                                          ) : (
-                                            <>
-                                              Edges made of {r.kanten.material} according to the manufacturer (
-                                              <a href={r.kanten.quelle}>source</a>).
-                                            </>
-                                          )}
-                                        </>
-                                      ) : (
-                                        r.wert
-                                      )}
-                                    </dd>
-                                  </div>
-                                ))}
-                              </dl>
-                            </div>
-                          ))}
-                        </div>
-                      </details>
-                    </td>
-                  </tr>
-                </>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                      <h5 class="mess-titel" id={`${id}-${block.art}`}>
+                        {T.block[block.art as 'stab' | 'striker' | 'schnur' | 'eignung']}
+                        {block.name && <>: {block.name}</>}
+                      </h5>
+                      <dl>
+                        {block.reihen.map((r) => (
+                          <div class={r.text ? 'mess-reihe mess-text' : 'mess-reihe'}>
+                            <dt>
+                              {r.label}
+                              {r.mark && (
+                                <>
+                                  {' '}
+                                  <span class="klein">{r.mark}</span>
+                                </>
+                              )}
+                            </dt>
+                            <dd>
+                              {r.kanten ? (
+                                <>
+                                  {r.wert && <>{r.wert} </>}
+                                  {de ? (
+                                    <>
+                                      Kanten laut Hersteller aus {r.kanten.material} (
+                                      <a href={r.kanten.quelle}>Quelle</a>).
+                                    </>
+                                  ) : (
+                                    <>
+                                      Edges made of {r.kanten.material} according to the manufacturer (
+                                      <a href={r.kanten.quelle}>source</a>).
+                                    </>
+                                  )}
+                                </>
+                              ) : (
+                                r.wert
+                              )}
+                              {r.wertMarke && (
+                                <>
+                                  {' '}
+                                  <span class="klein mess-marke">{r.wertMarke}</span>
+                                </>
+                              )}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
       <div class="box box-hinweis">
         {de ? (
           <p>
@@ -630,7 +612,7 @@ const eignungReihen = (setId: string): Reihe[] => {
           {de ? (
             <ul>
               <li>
-                <strong>Nutzbare Stablänge:</strong> der Abschnitt des Stabs, der zum Schaben frei ist.
+                <strong>Nutzbare Stablänge:</strong> der Teil des Stabs, der zum Schaben übrig ist.
               </li>
               <li>
                 <strong>Nutzbare Grifflänge:</strong> gemessen ab Daumen bis zur Handmitte, also der Abschnitt, der als
@@ -678,15 +660,13 @@ const eignungReihen = (setId: string): Reihe[] => {
               </li>
               <li>
                 <strong>Puffer (berechnet, nicht in der Praxis geprüft):</strong> freie Schnurlänge minus Stab gesamt
-                minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze.
-                Negativ heißt: Die freie Schnur reicht rechnerisch nicht bis zur Spitze. Die seitliche Lage der
-                Strikerhand ist nicht berücksichtigt.
+                minus Stab-Verlängerung, also minus die Strecke vom Schnuraustritt an der Hand bis zur Stabspitze. Die
+                seitliche Lage der Strikerhand ist nicht berücksichtigt.
               </li>
               <li>
                 <strong>Mindestschnur (berechnet, nicht in der Praxis geprüft):</strong> Striker-Verlängerung plus
-                zweimal Stab-Verlängerung plus Stab gesamt. So lang muss die Schnur (einfach) rechnerisch mindestens
-                sein. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand, und die Schnur tritt erst am
-                Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.
+                zweimal Stab-Verlängerung plus Stab gesamt. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand,
+                und die Schnur tritt erst am Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.
               </li>
               <li>
                 <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge: ohne Vermerk, nachgemessen, extra Test oder
@@ -696,7 +676,7 @@ const eignungReihen = (setId: string): Reihe[] => {
           ) : (
             <ul>
               <li>
-                <strong>Usable rod length:</strong> the section of the rod that is free for scraping.
+                <strong>Usable rod length:</strong> the part of the rod that is left for scraping.
               </li>
               <li>
                 <strong>Usable handle length:</strong> measured from the thumb to the middle of the hand, that is, the
@@ -744,14 +724,12 @@ const eignungReihen = (setId: string): Reihe[] => {
               <li>
                 <strong>Buffer (calculated, not yet checked in practice):</strong> free cord length minus overall rod
                 length minus rod extension, that is, minus the distance from where the cord leaves at the hand to the
-                tip of the rod. Negative means that the free cord does not reach the tip on paper. The sideways position
-                of the striker hand is not taken into account.
+                tip of the rod. The sideways position of the striker hand is not taken into account.
               </li>
               <li>
                 <strong>Minimum cord length (calculated, not yet checked in practice):</strong> striker extension plus
-                twice the rod extension plus overall rod length. This is the minimum length the cord (single length)
-                must have, on paper. The rod extension counts twice: it lies in the hand, and the cord only leaves at
-                the little-finger end. The buffer is the cord minus the minimum cord length.
+                twice the rod extension plus overall rod length. The rod extension counts twice: it lies in the hand,
+                and the cord only leaves at the little-finger end. The buffer is the cord minus the minimum cord length.
               </li>
               <li>
                 <strong>Cord measurement:</strong> note on the cord length: no note, remeasured, separate trial or no

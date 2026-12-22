@@ -14,7 +14,9 @@
 //
 // The charts of a published English article are those of its German original, in the same order, with only their words
 // translated (docs/spec-englisch.md, item 8: "Messwerte, Quellen und Daten bleiben unverändert"): the same markup apart
-// from the words (bars, their lengths and places, colours, size), the same product names, and in every other text the
+// from the words (bars, their lengths and places, colours, size), the same product names (a product with `name_en` in
+// its data has that English name, produktnamen.ts: „Forest Fundamentals Beast 8 Zoll“ is "Forest Fundamentals Beast 8
+// (8 inch)", operator 22 December 2026; every other name as in the German chart), and in every other text the
 // same numbers (zahlen.ts: „9,0 cm“ is „9.0 cm“, „22.11.2026“ is „22 November 2026“), with no German left in the words
 // of the English chart (deutscheStellen, nichtBritischeDaten of tests/e2e/sprachen.ts; the product names are compared
 // with the German chart instead). The values of the English table follow from its chart (above); its other cells and
@@ -24,6 +26,7 @@ import { describe, expect, it } from 'vitest';
 import { quellartikel, veroeffentlichte } from '../e2e/artikelquellen';
 import type { Sprache } from '../e2e/hilfen';
 import { deutscheStellen, nichtBritischeDaten } from '../e2e/sprachen';
+import { ENGLISCHE_NAMEN, englischerName } from './produktnamen';
 import { zahlen } from './zahlen';
 
 const BILDER = new URL('../../src/assets/bilder/', import.meta.url);
@@ -266,10 +269,11 @@ const worte = (svg: string) =>
 
 /**
  * What differs between an English chart and the chart of its German original, empty if the English one is the German
- * chart with only its words translated: the same markup apart from the words, the same product names (text.name), the
- * same numbers in every other text, and no German in those (deutscheStellen, nichtBritischeDaten).
+ * chart with only its words translated: the same markup apart from the words, the same product names (text.name; the
+ * English name of `namen` where a product has one), the same numbers in every other text, and no German in those
+ * (deutscheStellen, nichtBritischeDaten).
  */
-function uebersetzungsFehler(en: string, de: string): string[] {
+function uebersetzungsFehler(en: string, de: string, namen: ReadonlyMap<string, string> = ENGLISCHE_NAMEN): string[] {
   const fehler: string[] = [];
   if (ohneWorte(en) !== ohneWorte(de)) fehler.push('Markup ohne Worte (Balken, Längen, Lagen, Farben) weicht ab');
   const [we, wd] = [worte(en), worte(de)];
@@ -282,7 +286,8 @@ function uebersetzungsFehler(en: string, de: string): string[] {
     const d = wd[i];
     const wo = `${w.klasse} ${i + 1}`;
     if (w.klasse.split(/\s+/).includes('name')) {
-      if (w.text !== d.text) fehler.push(`${wo}: Name „${w.text}“ statt „${d.text}“`);
+      const soll = englischerName(d.text, namen);
+      if (w.text !== soll) fehler.push(`${wo}: Name „${w.text}“ statt „${soll}“`);
       return;
     }
     const [ze, zd] = [zahlen(w.text, 'en'), zahlen(d.text, 'de')];
@@ -360,5 +365,18 @@ describe('an English chart against its German one, synthetic', () => {
     ],
   ])('fails for %s', (_, en, fehler) => {
     expect(uebersetzungsFehler(en, DE).join('\n')).toMatch(fehler);
+  });
+
+  it('takes the English name of a product with name_en from its data, and only that name', () => {
+    // the real data: the Beast 8 has an English name (docs/glossar.md), the Ödland XXL 20 cm none
+    expect(englischerName('Forest Fundamentals Beast 8 Zoll')).toBe('Forest Fundamentals Beast 8 (8 inch)');
+    expect(englischerName('Ödland XXL 20 cm')).toBe('Ödland XXL 20 cm');
+    const namen = new Map([['Ödland XXL 20 cm', 'Wasteland XXL 20 cm']]);
+    const englisch = (name: string) => EN.replace('>Ödland XXL 20 cm<', `>${name}<`);
+    expect(uebersetzungsFehler(englisch('Wasteland XXL 20 cm'), DE, namen)).toEqual([]);
+    for (const name of ['Ödland XXL 20 cm', 'Wasteland XXL 21 cm', 'Wasteland XXL'])
+      expect(uebersetzungsFehler(englisch(name), DE, namen).join('\n'), name).toMatch(
+        /name 4: Name „.*“ statt „Wasteland XXL 20 cm“/,
+      );
   });
 });

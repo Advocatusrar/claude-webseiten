@@ -11,10 +11,15 @@
 //   of product pages to those of articles and target groups, so Base.astro and the Markdown links know them.
 // - The real product texts: the English one keeps the numbers, dates, sources and ids of its German original (set,
 //   noindex, assessment, test sample, alternatives, further reading, source address and retrieval date, as many
-//   manufacturer claims); both released by the operator on 13 December 2026, written in both files (`noindex: false`;
+//   manufacturer claims, a classification on the same claims with the same article); both released by the operator on 13 December 2026, written in both files (`noindex: false`;
 //   the schema's default is noindex, tests/unit/produktseite-layout.test.ts); the English strengths and weaknesses have as many points as the German ones, each with the same numbers
 //   (decimal comma or point) and as many links; each is about a set with measurements, its alternatives are other
-//   measured sets, its assessment compares as many sets as are measured and its place is one of them.
+//   measured sets, its assessment compares as many sets as are measured and its place is one of them;
+//   the changes the operator released on 18 December 2026 stand in both texts of the Beast 8: no sentence on the
+//   striker in the intro, the strength on the striker „Stabiler Striker …“ / "Sturdy striker …" and the word
+//   „stabil“ / "sturdy" nowhere else in the text, „viele Stäbe“ / "many rods" at both places instead of „die meisten
+//   Stäbe“ / "most rods", `stand` 2026-12-18 (the classification of the strikes and further reading as rendered:
+//   tests/unit/produktseite-layout.test.ts).
 // The delivered pages: tests/e2e/produktseite.spec.ts; the language rules for the pairs: tests/e2e/sprachen.spec.ts.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Produkttext, ProdukttextEn } from '../../src/lib/produktseiten';
@@ -169,6 +174,8 @@ describe('the real product texts', () => {
         weiterfuehrend: t.data.weiterfuehrend,
         quelle: { url: t.data.hersteller.quelle.url, abgerufen: t.data.hersteller.quelle.abgerufen },
         angaben: t.data.hersteller.angaben.length,
+        // which claims carry a classification, and the German id of the article it links (the anchor is in the language)
+        einordnungen: t.data.hersteller.angaben.map((a) => a.einordnung?.artikel ?? null),
       });
       expect(fest(e), e.id).toEqual(fest(d!));
     }
@@ -211,5 +218,38 @@ describe('the real product texts', () => {
       expect(t.data.einschaetzung.von, `${t.id}: sets compared`).toBe(sets.length);
       expect(t.data.einschaetzung.platz, `${t.id}: place`).toBeLessThanOrEqual(sets.length);
     }
+  });
+
+  it.each([
+    [
+      'de',
+      de,
+      {
+        striker: /^Stabiler Striker mit zwei scharfen/,
+        stabil: /stabil/gi,
+        alt: 'die meisten Stäbe',
+        neu: 'viele Stäbe',
+      },
+    ],
+    ['en', en, { striker: /^Sturdy striker with two sharp/, stabil: /sturdy/gi, alt: 'most rods', neu: 'many rods' }],
+  ] as const)('the Beast 8 (%s): the changes the operator released on 18 December 2026', (_sprache, texte, w) => {
+    const t = texte.find((x) => x.data.produkt.id === 'set-forest-fundamentals-beast-8-zoll');
+    expect(t, 'the text of the Beast 8').toBeDefined();
+    const d = t!.data;
+    // Every text of the file a reader may see: the strings of the front matter and the body.
+    const strings = (x: unknown): string[] =>
+      typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : [];
+    const alles = [...strings(d), t!.body ?? ''].join('\n');
+    expect(d.einstieg, 'the intro without the sentence on the striker').not.toMatch(/striker/i);
+    expect(d.vorteile.filter((p) => w.striker.test(p)).length, 'the strength on the sturdy striker').toBe(1);
+    expect(alles.match(w.stabil), '„stabil“ / "sturdy" only in that strength').toHaveLength(1);
+    expect(alles.split(w.alt).length - 1, `"${w.alt}"`).toBe(0);
+    expect(alles.split(w.neu).length - 1, `"${w.neu}": the strength and the text under „Ausführlich“`).toBe(2);
+    expect(
+      d.vorteile.some((p) => p.includes(w.neu)),
+      `"${w.neu}" in a strength`,
+    ).toBe(true);
+    expect(t!.body, `"${w.neu}" in the text`).toContain(w.neu);
+    expect(d.stand.toISOString().slice(0, 10), 'stand').toBe('2026-12-18');
   });
 });

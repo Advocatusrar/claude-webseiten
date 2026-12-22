@@ -149,11 +149,12 @@ export const NAVIGATION = {
     { pfad: 'vergleichstest/', sprache: 'de', aktuell: { text: 'Vergleichstest', wert: 'page' } },
     { pfad: 'blog/feuerstahl-mit-kindern/', sprache: 'de', aktuell: { text: 'Blog', wert: 'true' } },
     { pfad: 'ueber-mich/', sprache: 'de', aktuell: { text: 'Über mich', wert: 'page' } },
-    { pfad: 'kontakt/', sprache: 'de', aktuell: { text: 'Kontakt', wert: 'page' } },
+    // The contact page is in the footer, not in the menu (operator, 14 December 2026): no entry is current there.
+    { pfad: 'kontakt/', sprache: 'de' },
     { pfad: STARTSEITEN.en, sprache: 'en', aktuell: { text: 'Home', wert: 'page' } },
     { pfad: 'en/comparison/', sprache: 'en', aktuell: { text: 'Comparison', wert: 'page' } },
     { pfad: 'en/about/', sprache: 'en', aktuell: { text: 'About me', wert: 'page' } },
-    { pfad: 'en/contact/', sprache: 'en', aktuell: { text: 'Contact', wert: 'page' } },
+    { pfad: 'en/contact/', sprache: 'en' },
     { pfad: 'en/privacy/', sprache: 'en' },
   ] as { pfad: string; sprache: Sprache; aktuell?: { text: string; wert: 'page' | 'true' } }[],
   breiten: [320, 360, 390, 640],
@@ -167,9 +168,9 @@ export const NAVIGATION = {
 
 /**
  * The calculator checks (rechner-schriftgroesse.spec.ts): the German calculators page with SCHRIFTEN at every width of
- * breiten, and both calculators pages with VERDOPPELUNGEN at every width of doppelt. On a wide screen (breit) the mark
- * of the current row in the age table also keeps to one line. The mark alone where those checks load no page:
- * MARKIERUNG. The stacked tables of every page: TABELLEN.
+ * breiten, and both calculators pages with VERDOPPELUNGEN at every width of doppelt. The calculators pages have no age
+ * table since 18 December 2026 (the age calculator there covers only ages from 18); the mark of the current row in the
+ * age table is checked on the pages that have it: MARKIERUNG. The stacked tables of every page: TABELLEN.
  */
 export const RECHNER = {
   seiten: { de: 'rechner/', en: 'en/calculators/' },
@@ -187,20 +188,44 @@ export const RECHNER = {
  */
 export const TABELLEN = { breiten: RECHNER.doppelt } as const;
 
+/**
+ * The cards of the sets on the comparison pages (ul.set-karten, Messdaten.astro), which replaced the stacked table of
+ * the sets on 18 December 2026, each with its "Alle Maße" open: checked in tabellen-schriftgroesse.spec.ts like the
+ * stacked tables and at their widths, with VERDOPPELUNGEN, in the page font and with BREITE_SCHRIFT forced (rahmen:
+ * every card a frame of seitenlage in ueberlauf.ts; anzahl: the cards of each page). schriftgroesse-alle-seiten.spec.ts
+ * checks against the crawler that these are exactly the pages the site delivers with such cards.
+ */
+export const KARTEN = {
+  seiten: ['vergleichstest/', 'en/comparison/'],
+  liste: 'ul.set-karten',
+  rahmen: 'ul.set-karten > li.set-karte',
+  anzahl: 13,
+  breiten: TABELLEN.breiten,
+} as const;
+
 /** A page loaded with one type size at some widths by the specs above. */
 export type Messfall = { pfad: string; schrift: Vergroesserung; breiten: number[] };
 
 /**
- * The checks of the mark of the current row alone (rechner-schriftgroesse.spec.ts), one per page and type size: the
- * English calculators page with SCHRIFTEN at every width of RECHNER.breiten, and both calculators pages with
- * VERDOPPELUNGEN on a wide screen (RECHNER.breit).
+ * The pages with the age table "Alle Altersgruppen" / "All age groups" and its mark of the current row: since
+ * 18 December 2026 only "Nach dem Feuerkurs" and its English page (ages 5 to 17, several groups); the calculators pages
+ * cover only ages from 18, one group, and have no table.
  */
-export const MARKIERUNG: Messfall[] = [
-  ...SCHRIFTEN.map((schrift) => ({ pfad: RECHNER.seiten.en, schrift, breiten: [...RECHNER.breiten] })),
-  ...Object.values(RECHNER.seiten).flatMap((pfad) =>
-    VERDOPPELUNGEN.map((schrift) => ({ pfad, schrift, breiten: [RECHNER.breit] })),
-  ),
-];
+export const ALTERSTABELLE = {
+  seiten: { de: 'nach-dem-feuerkurs/', en: 'en/after-the-fire-lighting-course/' },
+} as const;
+
+/**
+ * The checks of the mark of the current row alone (rechner-schriftgroesse.spec.ts), one per page and type size, on both
+ * pages with the age table (ALTERSTABELLE): with SCHRIFTEN at every width of RECHNER.breiten, and with VERDOPPELUNGEN
+ * at the widths of RECHNER.doppelt and on a wide screen (RECHNER.breit), where the mark keeps to one line. These are
+ * the type sizes and widths at which the calculator checks looked at the mark while the table stood on the calculators
+ * pages.
+ */
+export const MARKIERUNG: Messfall[] = Object.values(ALTERSTABELLE.seiten).flatMap((pfad) => [
+  ...SCHRIFTEN.map((schrift) => ({ pfad, schrift, breiten: [...RECHNER.breiten] })),
+  ...VERDOPPELUNGEN.map((schrift) => ({ pfad, schrift, breiten: [...RECHNER.doppelt, RECHNER.breit] })),
+]);
 
 /**
  * The head of a target group page with photo at twice the normal root size and 640 px (zielgruppen.spec.ts): the
@@ -261,6 +286,7 @@ export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readon
   for (const pfad of Object.values(RECHNER.seiten)) for (const v of VERDOPPELUNGEN) dazu(pfad, v, RECHNER.doppelt);
   for (const f of MARKIERUNG) dazu(f.pfad, f.schrift, f.breiten);
   for (const pfad of tabellenSeiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, TABELLEN.breiten);
+  for (const pfad of KARTEN.seiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, KARTEN.breiten);
   for (const pfad of STARTSEITEN_DOPPELT.seiten)
     for (const v of VERDOPPELUNGEN) dazu(pfad, v, STARTSEITEN_DOPPELT.breiten);
   dazu(ZIELGRUPPE_KOPF.pfad, ZIELGRUPPE_KOPF.schrift, [ZIELGRUPPE_KOPF.breite]);

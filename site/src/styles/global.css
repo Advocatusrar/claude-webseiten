@@ -15,6 +15,8 @@
   --link-hover: #163f26;
   --forest: #2b5a37;
   --on-forest: #ffffff;
+  /* Gold of the star on the marks of the set cards (decoration on --forest, no text). */
+  --star-gold: #f4c46a;
   /* Controls (slider, radio, active navigation): at least 3:1 against --surface and --bg. */
   --accent: #2b5a37;
   --earth: #6b4f31;
@@ -354,6 +356,13 @@ hr {
 
   .kopf-menue .site-nav ul {
     justify-content: flex-end;
+    /* Tighter than below 48rem so that the German navigation (seven items) stays in one row at 1280 px also in the widest
+       fallback font (DejaVu Sans, 14.5 px short before). The gap stays larger than the focus ring (3 px + 2 px offset). */
+    column-gap: calc(var(--space-2) - 2px);
+  }
+
+  .kopf-menue .site-nav a {
+    padding-inline: calc(var(--space-3) - 2px);
   }
 
   .menue-knopf {
@@ -849,6 +858,20 @@ a.tag:hover {
   margin-bottom: var(--space-2);
 }
 
+/* A long source list is collapsed (QuellenKlappe.astro). The room under it is that of a list. On paper there is
+   nothing to open, so print shows it. */
+.quellen > .aufklapp {
+  margin-bottom: var(--space-4);
+}
+
+/* The test method (/testmethode/) folds the details of its procedure the same way; print shows them as well. */
+@media print {
+  .quellen > .aufklapp::details-content,
+  .methode > .aufklapp::details-content {
+    content-visibility: visible;
+  }
+}
+
 /* Tables */
 /* Scroll shadows: a shadow at the edge shows that more columns follow. The covers
    (attachment local) move with the content and hide the shadow at the start and end. */
@@ -979,7 +1002,7 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 }
 
 /* Table "Plätze je Messwert" on the product page (Produktseite.astro): three narrow columns that stay a table on
-   small screens (no stacked blocks, no minimum width). The numbers are set in the text font like in .tabelle-mess:
+   small screens (no stacked blocks, no minimum width). The numbers are set in the text font like on the cards of the comparison page:
    the monospace of .zahl clashes with the proportional text of the page. A cell may wrap at large type sizes, so
    the table does not scroll sideways at 200 % text size. The ties stand in one line below the table. */
 .tabelle-plaetze {
@@ -1051,9 +1074,9 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   white-space: nowrap;
 }
 
-/* Decorative bar of the usable share in the table of sets: overall length of the rod on a scale common to all rods
-   (the outlined bar), its usable part on top (the filled accent bar). The numbers stand in the cells; the bar is
-   aria-hidden. Colours of the theme: the accent fill against the outlined bar and the outline against the table both
+/* Decorative bar of the usable share on the card of a set: overall length of the rod on a scale common to all rods
+   (the outlined bar), its usable part on top (the filled accent bar). The numbers stand next to it; the bar is
+   aria-hidden. Colours of the theme: the accent fill against the outlined bar and the outline against the card both
    have enough contrast. */
 .balken {
   display: inline-block;
@@ -1075,76 +1098,298 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   fill: var(--accent);
 }
 
-/* Table of the measurements on the comparison page (Messdaten.astro): one row per set, the numbers right-aligned, the
-   headings may wrap (six columns, not the one-line headings of the wide tables). Under each row a second row holds a
-   details element "Alle Maße" with the rod, striker and cord values of the set. Stacked on small screens like the other
-   tables, the details row then belongs to the block of the set above it. The numbers here are set in the text font:
-   the monospace of .zahl (the site's style for numbers, e.g. on the start page) clashes with the proportional text of
-   the details. */
-.tabelle-mess thead th {
-  white-space: normal;
-  vertical-align: bottom;
+/* Cards of the sets on the comparison page (Messdaten.astro): one bordered card per set in one column on every screen
+   width. The head has the thumbnail (only where src/lib/set-fotos.ts has a photo), the name as a heading and the
+   values that matter at a glance. On a narrow screen the thumbnail stands left of the name and the values below them,
+   across the card; from 48rem the values stand to the right of the name. "Alle Maße" opens under the head across the
+   whole width of the card. The numbers are set in the text font. */
+.set-sortierung {
+  margin: 0 0 var(--space-4);
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
-.tabelle-mess .zahl {
-  font-family: var(--font);
-  font-size: inherit;
-  letter-spacing: normal;
-  font-variant-numeric: tabular-nums;
+.set-karten {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.set-karten > li {
+  max-width: none;
+  margin: 0;
+}
+
+.set-karte {
+  min-width: 0;
+  padding: var(--space-3) 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.set-karte-kopf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'name'
+    'werte'
+    'marken';
+  column-gap: var(--space-4);
+  align-items: center;
+}
+
+.set-karte-kopf-bild {
+  grid-template-columns: 5rem minmax(0, 1fr);
+  grid-template-areas:
+    'bild name'
+    'werte werte'
+    'marken marken';
+}
+
+/* The thumbnail is 80 px wide, in rem like the rest of the page so that it grows with the text size; the file keeps
+   its proportions (width and height attributes reserve the space). The grid item is the <picture> that Foto.astro
+   writes (the <img> inside it carries the class); from 48rem it spans both rows of the head. */
+.set-karte-kopf > picture {
+  grid-area: bild;
+  display: block;
+  width: 5rem;
+  align-self: start;
+}
+
+.set-karte-bild {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius) / 2);
+  background: var(--surface-alt);
+}
+
+.set-karte-name {
+  grid-area: name;
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* The name is the link to the product page: a target of at least 44 px height. */
+.set-karte-name a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.set-karte-werte {
+  grid-area: werte;
+  margin: var(--space-3) 0 0;
+}
+
+/* One row per value with one continuous line above it: the label to the left, the value to the right; where the two do
+   not fit side by side (large text on a narrow screen) the value moves under its label. */
+.set-wert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-2);
+  padding-block: var(--space-1);
+  border-top: 1px solid var(--border);
+  line-height: 1.4;
+}
+
+.set-wert dt,
+.set-wert dd {
+  margin: 0;
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+
+.set-wert dt {
+  flex: 1 1 7rem;
+  color: var(--muted);
+}
+
+.set-wert dd {
+  flex: 0 1 auto;
+  margin-left: auto;
   text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.tabelle-mess thead .klein {
+.set-zahl {
+  white-space: nowrap;
+}
+
+/* "calculated" after a value stays small and light, as everywhere on the page. On a narrow card the rank reads
+   "2 von 13," with "berechnet" under it, so that the label gets as much width as possible (the label
+   "Gesamtplatzierung" / "Overall rank" stays on one line from 320 px screen width on at normal type size; with large
+   type it wraps beside its value, which is meant); from 40rem all of it stands on one line. */
+.set-wert dd .klein {
   font-weight: 400;
 }
 
-/* The share of the usable rod length under its number: the figure, then the bar (overall length on the common scale). */
-.mess-anteil {
+@media (max-width: 39.99rem) {
+  .set-wert dd .set-berechnet {
+    display: block;
+    line-height: 1.2;
+    padding-bottom: var(--space-1);
+  }
+}
+
+/* Usable rod length: the row has a second value, the share in percent with its bar (overall length of the rod on the
+   common scale), on a line of its own under the figure, across the row and to the right. The percentage and the bar
+   stand side by side on that line; only where they do not fit (very narrow screen, large text) the bar moves under
+   the percentage. The bar shrinks first. */
+.set-wert .set-anteil {
+  flex: 1 1 100%;
+  margin-left: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-1) var(--space-2);
   font-size: 0.875rem;
+  font-weight: 400;
   color: var(--muted);
-  white-space: nowrap;
 }
 
-.mess-anteil .balken {
+.set-wert .set-anteil .balken {
+  flex: 0 1 6rem;
+  min-width: 2.5rem;
   margin-left: 0;
 }
 
-.mess-prozent {
-  order: -1;
+.set-prozent {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
-.tabelle-mess tr.mess-details-zeile > td {
-  border-top: 0;
-  padding-top: 0;
+/* "berechnet" after the percentage is as large as the percentage (the line is already set small). */
+.set-wert .set-anteil .klein {
+  font-size: inherit;
+}
+
+/* The marks "Für Kinder geeignet" / "Für Linkshänder geeignet": a dark green ribbon with a notched end, a gold star
+   before the text (the star is decoration, aria-hidden; the text carries the meaning) and white bold type on
+   --forest (8.0:1 in the light and 6.4:1 in the dark scheme, WCAG AA). The marks may stand one below the other,
+   side by side only where there is room. The text may wrap inside the ribbon (min-width 0, wrapping anywhere), so
+   nothing overflows at 320 px or at 200 % type; the notch of the end sits at half the height of the ribbon and
+   reaches 0.7em into it, the right padding (1.3em) keeps the text clear of it, also on two lines. */
+.set-marken {
+  grid-area: marken;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set-marken > li {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 0.4rem 1.3em 0.4rem 0.6em;
+  border: 0;
+  border-radius: 3px 0 0 3px;
+  background: var(--forest);
+  color: var(--on-forest);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 50%, 100% 100%, 0 100%);
+}
+
+/* In forced-colors mode the background and clip-path are dropped, so the band
+   would vanish; a border keeps its outline, and clip-path: none keeps the notch
+   from cutting the border off. */
+@media (forced-colors: active) {
+  .set-marken > li {
+    border: 1px solid CanvasText;
+    clip-path: none;
+  }
+}
+
+.set-marke-stern {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--star-gold);
+}
+
+/* "Alle Maße" under the head of the card, across its whole width; the blocks side by side where there is room. */
+.set-details {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.set-bloecke {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4) var(--space-5);
+  padding-bottom: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .set-karte {
+    padding: var(--space-4);
+  }
+}
+
+@media (min-width: 48rem) {
+  .set-karte-kopf {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas:
+      'name werte'
+      'marken werte';
+    align-items: start;
+    align-content: start;
+  }
+
+  .set-karte-kopf-bild {
+    grid-template-columns: 5rem minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas:
+      'bild name werte'
+      'bild marken werte';
+  }
+
+  .set-karte-name {
+    align-self: center;
+  }
+
+  .set-karte-werte {
+    margin-top: 0;
+  }
+
+  .set-marken {
+    align-self: start;
+  }
 }
 
 /* The summary "Alle Maße" and "Begriffe erklärt" are the .aufklapp summaries (arrow, size of the target) without the
-   frame: the details sit in a table cell and under the table. */
+   frame: the details sit in a card and under the cards. */
 .messdaten .mess-aufklapp > summary {
   gap: var(--space-2);
   padding: 0;
 }
 
-/* Between about 41 and 46 rem the table is wider than its frame and scrolls sideways (not stacked yet): the summary of
-   a set then stays at the left edge of the visible part, as do the blocks below it. */
-.mess-details-zeile .mess-aufklapp > summary {
-  position: sticky;
-  left: var(--space-4);
-  width: fit-content;
-}
-
-/* The explanation of the terms under the table: a details element of the same look, closed at the start. */
+/* The explanation of the terms under the cards: a details element of the same look, closed at the start. */
 .mess-begriffe {
   margin: var(--space-4) 0;
 }
 
-/* Three blocks side by side where there is room; on a narrow screen one under the other. On a table that scrolls
-   sideways the blocks stay within the window (sticky left, as the caption of a scrolling table). */
+/* The blocks of the measurements on the product page (the set cards of the comparison page use .set-bloecke): three
+   blocks side by side where there is room; on a narrow screen one under the other. Sticky left and the maximum width
+   keep them within the window, as they did when they stood in a table that scrolls sideways. */
 .mess-bloecke {
   position: sticky;
   left: var(--space-4);
@@ -1230,60 +1475,15 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 }
 
 @media (max-width: 40rem) {
-  .tabelle-stapel tbody tr.mess-details-zeile {
-    border-top: 0;
-    padding-block: 0;
-  }
-
-  .tabelle-mess .zahl {
-    text-align: left;
-  }
-
-  /* The stacked view of a set row: the short name in a quiet colour, then the value in bold with its unit behind it. */
-  .tabelle-mess td.zahl {
-    font-weight: 600;
-  }
-
-  .tabelle-mess td.zahl::before {
-    font-weight: 400;
-    color: var(--muted);
-    font-family: var(--font);
-  }
-
-  .tabelle-mess [data-einheit]::after {
-    content: ' ' attr(data-einheit);
-    font-weight: 400;
-  }
-
   /* Behind the value, separated by the space of the text, so that a mark that moves to the next line starts at the
      left edge of the cell, like the label before the value. */
   .mess-marke {
     display: inline-block;
   }
 
-  /* The value and, behind it, the figure and bar of the share stay on one line while there is room (the cell itself
-     stays a block, as in every stacked table); the two move to the next line together. */
-  .mess-anteil {
-    display: inline-flex;
-    flex-wrap: wrap;
-    max-width: 100%;
-    justify-content: flex-start;
-    margin-left: 0.4em;
-    font-weight: 400;
-  }
-
-  .tabelle-scroll.tabelle-stapel > table.tabelle-mess {
-    min-width: 0;
-  }
-
-  .mess-details-zeile .mess-aufklapp > summary,
   .mess-bloecke {
     position: static;
     max-width: none;
-  }
-
-  .mess-details-zeile .mess-aufklapp > summary {
-    width: auto;
   }
 }
 
@@ -1460,6 +1660,24 @@ tr.aktiv th {
   overflow-wrap: anywhere;
 }
 
+.regler select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+/* Line below a label or a choice: how to measure, or the handle of the chosen rod. */
+.regler-tipp {
+  margin: var(--space-1) 0;
+}
+
 .regler-bereich {
   font-size: 0.9rem;
   color: var(--muted);
@@ -1527,7 +1745,7 @@ legend {
   font-size: 1.05rem;
 }
 
-/* Result tiles: two per row, each starting at (almost) half a row and growing to fill it. A tile never gets narrower
+/* Result tiles: two per row (ranges, .kacheln-spanne: one), each starting at (almost) half a row and growing to fill it. A tile never gets narrower
    than its label's longest word or the room for the longest result (min-width of dd), so with larger type
    (WCAG 1.4.4) the tiles move onto rows of their own instead of breaking numbers and words mid-way ("6./4/3/0").
    The room is fixed, not the current value, so the layout does not jump while a slider moves. */
@@ -1555,7 +1773,7 @@ legend {
   color: var(--muted);
 }
 
-/* 5.5ch: the longest result so far, "64.490": five tabular digits of 1ch each plus the narrow separator. */
+/* 5.5ch: room for the longest single number, "64.500": five tabular digits of 1ch each plus the narrow separator. */
 .kachel dd {
   min-width: 5.5ch;
   margin: 0;
@@ -1563,6 +1781,19 @@ legend {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+}
+
+/* The note inside the result box: like the rest of the calculator its spacing does not grow with larger type, else its
+   words break apart at 200 % on a 320 px screen. */
+.ergebnis .box {
+  margin: var(--space-4) 0 0;
+  padding: min(var(--space-3), 12px) min(var(--space-2), 8px);
+  hyphens: auto;
+}
+
+/* Ranges ("1.700 bis 4.200") take a row each. */
+.kacheln-spanne .kachel {
+  flex-basis: 100%;
 }
 
 .details {
@@ -1582,8 +1813,8 @@ legend {
   margin-bottom: var(--space-1);
 }
 
-/* Collapsible block (details/summary, closed at the start): formulas and parameters of a calculator. The summary is
-   the button, at least 44 px high; its arrow is drawn with borders (no icon file, no script). The content keeps the
+/* Collapsible block (details/summary, closed at the start): formulas and parameters of a calculator, details of a
+   product page or of the test method, a long source list. The summary is the button, at least 44 px high; its arrow is drawn with borders (no icon file, no script). The content keeps the
    page's own table scroll region and stacking. */
 .aufklapp {
   margin: var(--space-4) 0 0;
@@ -4494,4 +4725,133 @@ legend {
   .karte {
     flex: 1 1 13rem;
   }
+}
+
+/* ---------- Set finder (src/components/Setfinder.astro) ---------- */
+
+/* The dropdowns and the result need the script (the result of each combination is switched by it, src/lib/
+   setfinder-client.ts). Without it (no mark `mit-skript` on <html>, src/lib/mit-skript.js) only the link to the comparison
+   table is shown; with it the link is hidden. */
+:root:not(.mit-skript) .sf-mit-skript,
+.mit-skript .sf-ohne-skript {
+  display: none;
+}
+
+/* The three dropdowns one below the other on small screens (label above, field at least 44 px high), side by side from
+   48rem. The page is kept short on a phone (about 1500 px): tight line heights and spacing in the result. */
+.sf-auswahl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+@media (min-width: 48rem) {
+  .sf-auswahl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+.sf-feld label {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sf-feld select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+/* The result box (the set that fits best) and the alternatives, smaller. The headings are real headings (h2) so that the
+   heading navigation of a screen reader finds them; their size is set here, not by the element. */
+.sf-passt {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.sf-titel {
+  margin: 0 0 var(--space-1);
+  font-size: 1.05rem;
+}
+
+.sf-name {
+  margin: 0 0 var(--space-1);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sf-vorteile {
+  margin: 0 0 var(--space-1);
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.sf-vorteile li + li {
+  margin-top: 2px;
+}
+
+.sf-set-hinweis {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sf-alternativen {
+  margin: var(--space-3) 0;
+  font-size: 0.95rem;
+}
+
+.sf-alt-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sf-alt-liste > li {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.sf-alt-liste .sf-name {
+  font-size: 1.05rem;
+  margin-bottom: 2px;
+}
+
+.sf-alt-liste .sf-vorteile,
+.sf-alt-liste .sf-set-hinweis {
+  margin-bottom: 0;
+}
+
+.sf-weniger,
+.sf-regel {
+  margin: var(--space-2) 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.sf-regel {
+  color: var(--muted);
+}
+
+.sf-keines {
+  margin: var(--space-3) 0;
+}
+
+.sf-hinweis {
+  margin: var(--space-3) 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
