@@ -148,7 +148,10 @@ interface Eintrag {
   text: string;
 }
 
-/** The entries of the source list (section.quellen > ol > li), each with its link. */
+/**
+ * The entries of the source list (the li of section.quellen; with the six sources of QUELLEN the list stands in the
+ * closed details under the H2, quellen-klappe.test.ts), each with its link.
+ */
 function quellenliste(html: string): Eintrag[] {
   const abschnitte = [...html.matchAll(/<section class="quellen"[^>]*>([\s\S]*?)<\/section>/g)];
   expect(abschnitte, 'section.quellen').toHaveLength(1);

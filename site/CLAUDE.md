@@ -53,6 +53,11 @@ Abschnitt „Englische Fassung“.
   aber nicht verlassen.)
 - FAQ und Quellen stehen im Frontmatter und werden automatisch unter den Artikel
   gesetzt. Nicht zusätzlich im Text wiederholen.
+- Quellenlisten mit mehr als fünf Einträgen stehen eingeklappt unter der sichtbaren Überschrift, mit der
+  Anzahl im Aufklapper („Alle 23 Quellen“ / „All 23 sources“), in beiden Sprachen und für jeden Artikel
+  (Entscheidung des Betreibers vom 22.12.2026; `QuellenKlappe.astro`, Schwelle `QUELLEN_OFFEN_MAX` in
+  `src/lib/format.ts`). Die Markdown-Fassung enthält alle Quellen, der Druck in Browsern mit
+  `::details-content` (geprüft in Chromium) auch.
 
 ## Technik
 
@@ -341,9 +346,11 @@ Die Kennzeichnung „Für Kinder geeignet“ an den gemessenen Sets ist davon ge
 ab 5 Jahren (`kinder_min_gesamtlaenge_cm` in `src/data/set-regeln.json`, `eignung_set()` in `tools/messdaten-import.py`). Der Satz „Für
 ältere Kinder passen auch kürzere Stäbe, siehe Stablänge nach Alter.“ steht an der Stelle, die die Kennzeichnung erklärt, im Abschnitt
 „Eignung für Kinder“ der Testmethode (`src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`), mit Link auf
-`/nach-dem-feuerkurs/#rechner-alter`. Die Seiten, die sonst auf die Regel verweisen (die Kinderartikel, „Feuerstahl: worauf du achten
-solltest“ und seine Übersetzung), nennen die Längen der Altersgruppen und verlinken auf „Nach dem Feuerkurs“. Die Mess-Einstufung der
-Sets für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py` (`eignung_set()`).
+`/nach-dem-feuerkurs/#rechner-alter`. Die Kinderartikel, die sonst auf die Regel verweisen, nennen die Längen der Altersgruppen und
+verlinken auf „Nach dem Feuerkurs“. „Feuerstahl kaufen: Worauf du achten solltest“ und seine Übersetzung nennen die Längen der
+Altersgruppen seit dem 22.12.2026 nicht mehr: Die Kauftabelle nennt nur die 7,5 cm für Erwachsene („meine Regel“), für Kinder verlinken
+Tabelle und Sicherheitspunkte auf den Rechner auf „Nach dem Feuerkurs“. Die Mess-Einstufung der Sets für Kinder und Linkshänder kommt
+nicht aus dieser Datei, sondern aus `tools/messdaten-import.py` (`eignung_set()`).
 
 ## Set-Finder
 

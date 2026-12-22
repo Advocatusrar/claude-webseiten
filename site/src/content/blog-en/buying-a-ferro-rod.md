@@ -2,8 +2,8 @@
 title: "Buying a ferro rod: what to look for"
 description: "What matters is the rod’s size and hardness, a secure handle and a suitable striker, not strike counts or spark temperatures from advertising."
 pubDate: 2026-12-04
-stand: 2026-12-18
-updatedDate: 2026-12-18
+stand: 2026-12-22
+updatedDate: 2026-12-22
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
@@ -84,16 +84,12 @@ quellen:
     url: "https://landsurvival.com/07.htm"
     abgerufen: 2026-10-22
 faq:
-  - frage: "Is a ferro rod the same as a flint?"
-    antwort: "No. Natural flint is a siliceous rock made of silicon dioxide, whereas a ferro rod is an alloy of rare earth metals and iron. Confusingly, the Duden dictionary uses the same German word for the rock and for the lighter flint."
   - frage: "How hot are the sparks from a ferro rod?"
-    antwort: "Manufacturers advertise values of around 3000 °C: Light My Fire states 2980 °C, Morakniv 3000 °C. A laboratory study (ACS Omega 2022) arrived at a lower value for a single ferrocerium sample. The figures are hardly comparable, because the manufacturers’ rod, method and measuring conditions are unknown."
+    antwort: "Manufacturers advertise values of around 3000 °C: Light My Fire states 2980 °C, Morakniv 3000 °C. A laboratory study (ACS Omega 2022) arrived at a lower value for a single ferrocerium sample."
   - frage: "Do I have to prepare a new ferro rod before using it for the first time?"
-    antwort: "That depends on the manufacturer. Morakniv points out that the protective coating of a new fire starter must be scraped off before first use. Ideally, its instructions tell you whether that also applies to your rod."
+    antwort: "That depends on the manufacturer. Morakniv points out that the protective coating of a new fire starter must be scraped off before first use. Ideally, the instructions for your rod tell you whether this applies to it too."
   - frage: "Can I use the back of my knife instead of a striker?"
     antwort: "Morakniv recommends scraping with the back of the knife and not with the cutting edge, because this protects the blade. Whether the back of your knife has a suitable edge for this is best tried out at home."
-  - frage: "Which ferro rod is worth recommending?"
-    antwort: "None yet, because there are no results from my own tests yet. As soon as there are, they will be on the comparison page."
 titelbild:
   bild: ../../assets/bilder/funkenstreifen.jpg
   alt: "Glowing orange streaks of sparks run diagonally through the darkness."
@@ -108,22 +104,27 @@ titelbild:
 - The rod alone does not make a fire. You need a striker or another hard, sharp edge and dry tinder.
 - Spark temperatures of around 3000 °C are manufacturers’ advertising values and not a good buying criterion.
 
-## Checklist before buying
+## What should you look for when buying?
 
-- The description clearly says that it is a ferrocerium rod and not a magnesium block or striking steel.
-- Length and diameter are stated, and you know how much material you want to carry.
-- You have looked for information on hardness and read it as a manufacturer’s specification.
-- The handle sits firmly in your hand, even with gloves.
-- A striker with a sharp, clean edge is included, or you have a suitable one.
-- Rod and striker can be connected with a cord.
-- You know whether the rod needs to be prepared before first use.
-- You read strike counts and spark temperatures as manufacturer specifications, not as verified measurements.
-- You have planned for dry tinder and a dry place for storage.
-- You have tried out the rod and striker at home before you rely on them outdoors.
+The table summarises what you can check before buying.
+
+| Feature | What to look for | Why |
+| --- | --- | --- |
+| Type of product | Check in the description: ferro rod, magnesium block or striking steel? | The names are inconsistent, see ‘[Ferro rod, magnesium block or flint](#ferro-rod-magnesium-block-or-flint-what-are-you-buying)’. |
+| Diameter and length | Are length and diameter stated? Prefer more material if weight does not matter much to you. For adults, at least 7.5 cm overall length (my rule). Longer for children, see [rod length by age](../../after-the-fire-lighting-course/#rechner-alter). | The more material, the more you can scrape off. At the same length, a rod twice as thick contains four times as much material. |
+| Hardness | Read the manufacturer’s information, if there is any | According to a survival author, softer rods wear out faster. |
+| Handle | Firm, easy to grip and large enough for gloves | With cold hands, your grip is considerably clumsier. |
+| Striker | Is one with a sharp, clean edge included, or do you have a suitable one? | Without a hard, sharp edge you will not get any sparks from the rod. |
+| Tether | Cord or eyelet that keeps rod and striker together | A small part is quickly lost outdoors. |
+| Strike count | Do not use it as a comparison value | The figures are hardly comparable, see ‘[How long does a ferro rod last?](#how-long-does-a-ferro-rod-last)’. |
+| Spark temperature | Do not use it as a buying criterion | The manufacturers’ rod, method and measuring conditions are unknown. |
+| Wet conditions | Read ‘also works when wet’ as a manufacturer’s specification | I have not found any independent evidence. |
+
+Whether left-handers need a differently shaped rod or handle has not been shown so far. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/).
 
 ## What is meant by ‘fire steel’?
 
-In German shops, the word for ‘fire steel’ today mostly stands for a ferrocerium rod. Traditionally, however, it refers to the piece of steel in a strike-a-light, that is the striking steel that you strike against a stone. The term is ambiguous. The same applies to the German word for flint: Duden uses it for both the rock (flint) and the lighter flint made of a cerium-iron alloy in a lighter.
+In German shops, the word for ‘fire steel’ today mostly stands for a ferrocerium rod. Traditionally, however, it refers to the piece of steel in a strike-a-light, that is the striking steel that you strike against a stone. The term is ambiguous. The same applies to the German word for flint: the German dictionary Duden uses it for both the rock (flint) and the lighter flint made of a cerium-iron alloy in a lighter.
 
 English names are only of limited help. The Austrian manufacturer Treibacher, which makes lighter flints under the brand ‘auermetall’, calls its products flintstones, firesteels, firestarters or ferro rod depending on the use, according to its own information.
 
@@ -140,27 +141,9 @@ These four things are easily confused:
 | Flint and steel | Hard stone with a sharp edge and a piece of steel | Tiny, heated steel particles that the stone shaves off | Tinder that catches and holds a little heat, such as char cloth |
 | Lighter flint | Ferrocerium | Ferrocerium rubbed off on the rough steel wheel | A lighter |
 
-Natural flint is a siliceous rock made of silicon dioxide and is not chemically related to ferrocerium. The sparks from striking fire with flint and steel are short-lived, which is why this technique needs special tinder.
+Natural flint is a siliceous rock made of silicon dioxide and is not chemically related to ferrocerium.
 
 With a magnesium fire starter, you scrape a small heap of shavings onto the tinder in a place sheltered from the wind and ignite it with sparks from the rod. The magnesium burns very hot, but only briefly. So have your tinder and fuel ready beforehand. A ferro rod whose formulation contains magnesium is nevertheless not a magnesium block.
-
-## What should you look for when buying?
-
-The table summarises what you can check before buying. I do not have my own measurements yet.
-
-| Feature | What to look for | Why |
-| --- | --- | --- |
-| Type of product | Check in the description: ferro rod, magnesium block or striking steel? | The names are inconsistent. |
-| Diameter and length | Prefer more material if weight does not matter much to you | The more material, the more you can scrape off. At the same length, a rod twice as thick contains four times as much material. |
-| Hardness | Read the manufacturer’s information, if there is any | According to a survival author, softer rods wear out faster. |
-| Handle | Firm, easy to grip and large enough for gloves | With cold hands, your grip is considerably clumsier. |
-| Striker | Is one included, and does it have a sharp, clean edge? | Without a hard, sharp edge you will not get any sparks from the rod. |
-| Tether | Cord or eyelet that keeps rod and striker together | A small part is quickly lost outdoors. |
-| Strike count | Do not use it as a comparison value | The figures are hardly comparable, see the next section. |
-| Spark temperature | Do not use it as a buying criterion | The manufacturers’ rod, method and measuring conditions are unknown. |
-| Wet conditions | Read ‘also works when wet’ as a manufacturer’s specification | I have not found any independent evidence. |
-
-Whether left-handers need a differently shaped rod or handle has not been shown so far. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/).
 
 ## How long does a ferro rod last?
 
@@ -184,7 +167,7 @@ The [rod life calculator](../../calculators/#rechner-lebensdauer) estimates from
 
 I have not found any disclosed formulations of commercially available rods. A few relationships have been described nevertheless:
 
-- Magnesium is added to some formulations. According to a scientific study (ACS Omega 2022), it increases the heat of combustion and thus the spark temperature.
+- According to a scientific study (ACS Omega 2022), added magnesium increases the heat of combustion and thus the spark temperature.
 - According to the survival author John D. McCann, less iron and more magnesium make a softer rod. As he describes it, such rods throw larger particles that keep burning, and they wear out faster than harder ones. This is a description from practice, not a measurement.
 
 ## What applies in the cold, in wet conditions and in storage?
@@ -207,7 +190,7 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 
 ## What do you need besides the rod?
 
-- **Striker:** Without a hard, sharp edge there are no sparks. What to look for in a striker is in the article [Buying a striker: what to look for](../buying-a-striker/).
+- **Striker:** The article [Buying a striker: what to look for](../buying-a-striker/) explains what to look for in a striker.
 - **Tether:** A cord keeps rod and striker together. There is more on this in the article on the [tether with shock cord or cord](../buying-a-tether/).
 - **Tinder:** A ferro rod produces sparks, not a flame. You need dry, fine-fibred tinder. Tim MacWelch (Outdoor Life), for example, mentions dry lint from a wash of pure cotton items such as bath towels, as well as the seed fluff of bulrush and milkweed.
 - **Practice:** MacWelch advises holding the scraper still and pulling the rod back towards you. Scraping harder and more slowly removes more material and, according to him, produces stronger sparks. Try this out at home before you have to depend on it outdoors.
@@ -218,17 +201,8 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 - Sparks fly in the direction of the strike. Keep your face out of their path.
 - Sparks can ignite dry leaves, grass and paper. Only practise where no unintended fire can start, and have water ready to put it out.
 - Find out beforehand whether and where you are allowed to light a fire outdoors. There is more on this in the article [Lighting a fire: rules and safety](../lighting-a-fire-rules-and-safety/).
-- Children strike sparks only with an adult right beside them. How to approach this is in the article [Ferro rods with children](../ferro-rods-with-children/). The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) follows my rule (overall length of the rod): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14, 9.5 cm for age 15 to 17 and 7.5 cm from age 18. That does not replace supervision.
+- Children strike sparks only with an adult right beside them. The article [Ferro rods with children: what parents should look out for](../ferro-rods-with-children/) explains how to approach this. The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) shows the minimum length the rod should have. That does not replace supervision.
 
 ## What I test myself
 
-I test ferro rods myself. There are no results yet, which is why this article contains no rating of individual products. In my tests I want to check these points, among others:
-
-- **Dimensions and weight:** whether they match the manufacturer specifications
-- **Material removed:** how much material a rod loses per strike, measured via the weight loss with a precision scale
-- **Strikes to ignition:** how many strikes it takes until the tinder is burning
-- **Sparks:** how well the rod gives sparks with the same striker
-- **Handling and gloves:** how securely the rod sits in the hand, even with cold hands and gloves
-- **Wet conditions:** how the rod behaves after contact with water
-
-I publish the results on the [comparison](../../comparison/) page.
+How I test products in general is explained on the page [How I test](../../test-method/). I publish the results on the [comparison](../../comparison/) page.
