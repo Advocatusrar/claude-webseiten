@@ -5,7 +5,7 @@ Until I have tested a product, the [comparison](../comparison/) shows at most my
 - **Ferro rod:** the rod. I carry out the ignition tests with my reference striker.
 - **Striker:** I carry out the ignition tests on my reference rod. The material removed from the reference rod shows how much material a striker scrapes off.
 - **Tether:** cord, shock cord or chain between the rod and striker. I check its attachment, length and durability.
-- **Set:** rod, striker and tether as delivered. I test the rod with the supplied striker, that is, the way you use the set, and also with the reference striker, so that it can be compared with single rods. For the set, I use the values with the supplied striker; for the rod, those with the reference striker.
+- **Set:** rod, striker and tether as delivered. I test the rod first with the supplied striker, that is, the way you use the set, and then also with the reference striker, so that it can be compared with single rods. For the set, I use the values with the supplied striker; for the rod, those with the reference striker.
 
 To make results comparable, I use the same reference striker for all rods and the same reference rod for all strikers. I name the manufacturer and model of both in the results. The reference rod wears down, so I measure its diameter again before every striker test.
 

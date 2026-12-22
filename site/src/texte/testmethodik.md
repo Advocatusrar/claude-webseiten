@@ -5,7 +5,7 @@ Solange ich ein Produkt nicht getestet habe, zeigt der [Vergleichstest](../vergl
 - **Feuerstahl:** der Stab. Die Zündtests mache ich mit meinem Referenz-Striker.
 - **Striker:** Die Zündtests mache ich an meinem Referenz-Stab. Der Abtrag am Referenz-Stab zeigt, wie viel Material ein Striker abschabt.
 - **Verbindung:** Schnur, Shockcord oder Kette zwischen Stab und Striker. Ich prüfe Befestigung, Länge und Haltbarkeit.
-- **Set:** Stab, Striker und Verbindung wie geliefert. Ich teste den Stab mit dem mitgelieferten Striker, also so, wie du das Set benutzt, und zusätzlich mit dem Referenz-Striker, damit er mit einzelnen Stäben vergleichbar ist. Beim Set zählen die Werte mit dem mitgelieferten Striker, beim Stab die Werte mit dem Referenz-Striker.
+- **Set:** Stab, Striker und Verbindung wie geliefert. Ich teste den Stab zuerst mit dem mitgelieferten Striker, also so, wie du das Set benutzt, und danach zusätzlich mit dem Referenz-Striker, damit er mit einzelnen Stäben vergleichbar ist. Beim Set zählen die Werte mit dem mitgelieferten Striker, beim Stab die Werte mit dem Referenz-Striker.
 
 Damit Ergebnisse vergleichbar sind, nutze ich für alle Stäbe denselben Referenz-Striker und für alle Striker denselben Referenz-Stab. Hersteller und Modell beider Teile nenne ich bei den Ergebnissen. Der Referenz-Stab nutzt sich ab, deshalb messe ich seinen Durchmesser vor jedem Striker-Test neu.
 
