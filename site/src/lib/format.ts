@@ -1,4 +1,4 @@
-// German formatting for dates and numbers, plus the English date. Used on the server and in client scripts.
+// German formatting for dates and numbers, plus the English date, and limits for lists. Used on the server and in client scripts.
 import type { Sprache } from './sprache';
 
 const datumFormat = new Intl.DateTimeFormat('de-DE', {
@@ -77,3 +77,6 @@ export function mitEinheit(wert: number, einheit = ''): string {
 export function quellenHinweis(quelle: { hinweis?: string }): string {
   return quelle.hinweis ? ` (${quelle.hinweis})` : '';
 }
+
+/** A source list of an article with more entries than this is collapsed (QuellenKlappe.astro), in both languages. */
+export const QUELLEN_OFFEN_MAX = 5;

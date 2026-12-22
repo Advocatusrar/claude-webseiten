@@ -5,7 +5,9 @@ paths:
   - 'site/src/content.config.ts'
   - 'site/src/lib/{blog,labels,artikelart,verweise}.ts'
   - 'site/src/pages/blog/**'
-  - 'site/src/components/{ArtikelListe,ZielgruppenTags}.astro'
+  - 'site/src/components/{ArtikelListe,ZielgruppenTags,QuellenKlappe}.astro'
+  - 'site/src/pages/en/blog/**'
+  - 'site/src/lib/format.ts'
 ---
 
 # Artikel anlegen
@@ -42,6 +44,12 @@ immer als Person), `testbasiert` und `messungen` (Standard je `false`), `faq`
 (Liste aus `frage`/`antwort`), `titelbild` (`bild`, `alt`, optional `quelle` und
 `quelle_url`; Foto in `src/assets/bilder/`, Ablauf im Skill `neuer-blogartikel`), `draft`
 (`true` = wird nicht veröffentlicht; mit `npm run dev` als „Entwurf“ ansehbar).
+
+**Quellenlisten** mit mehr als fünf Einträgen stehen eingeklappt unter der sichtbaren Überschrift, mit der
+Anzahl im Aufklapper („Alle 23 Quellen“ / „All 23 sources“), in beiden Sprachen und für jeden Artikel
+(Entscheidung des Betreibers vom 22.12.2026; `QuellenKlappe.astro`, Schwelle `QUELLEN_OFFEN_MAX` in
+`src/lib/format.ts`). Die Markdown-Fassung enthält alle Quellen, der Druck in Browsern mit
+`::details-content` (geprüft in Chromium) auch.
 
 **Datumsanzeige:** `dateModified` im JSON-LD, `article:modified_time` und `lastmod` in der Sitemap sind das spätere
 Datum aus `updatedDate ?? stand` und `pubDate` (`zuletztGeaendert()` in `src/lib/blog.ts`), nie früher als

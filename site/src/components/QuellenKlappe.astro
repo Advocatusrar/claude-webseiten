@@ -1,0 +1,30 @@
+---
+// Wraps the source list of an article (slot) in a closed <details> when it has more than QUELLEN_OFFEN_MAX
+// entries; the summary names the number ("Alle 23 Quellen" / "All 23 sources"). The H2 "Quellen" stays outside, in
+// the page. Shorter lists are written unchanged. No script. Print shows the collapsed list (global.css).
+import { QUELLEN_OFFEN_MAX } from '../lib/format';
+import type { Sprache } from '../lib/sprache';
+import { UI } from '../lib/ui';
+
+interface Props {
+  /** Number of entries in the list. */
+  anzahl: number;
+  sprache: Sprache;
+}
+
+const { anzahl, sprache } = Astro.props;
+const { vor, nach } = UI[sprache].artikel.alleQuellen;
+---
+
+{anzahl > QUELLEN_OFFEN_MAX ? (
+  <details class="aufklapp">
+    <summary>
+      {vor} {anzahl} {nach}
+    </summary>
+    <div class="aufklapp-inhalt">
+      <slot />
+    </div>
+  </details>
+) : (
+  <slot />
+)}

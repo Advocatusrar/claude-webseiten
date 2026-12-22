@@ -1,24 +1,49 @@
-// Order of the buying guide, checked on the Markdown sources (sammlungen.ts), no build, no browser:
+// Order of the buying guide, checked on the Markdown sources (sammlungen.ts), no build, no browser. Operator's decision
+// of 22 December 2026 (outline of package 9): the table moves up, the checklist goes entirely.
 // - the buying guide (blog/feuerstahl-worauf-achten, and the English article that names it as `original`) has its
-//   checklist as the first ## section after the summary: the heading right after the one with the words "Kurz gesagt"
-//   ("In short") has the word "Checkliste" ("Checklist");
-// - it has one checklist section only (moved, not copied), and that section holds the list, not only the heading.
+//   buying table as the first ## section after the summary: the heading right after the one with the words „Kurz
+//   gesagt“ ("In short") has the word „Kauf“ ("buying"), and that section holds the table (header, delimiter and at
+//   least MINDESTENS rows), not only the heading;
+// - the table stands once (moved, not copied): no other section has a table with the same header;
+// - no checklist any more: no heading of any level has the word stem „Checklist“ (Checkliste, Checklisten,
+//   Kauf-Checkliste; Checklist, checklists);
+// - the row of the table that names adults („Erwachsene“, "adults") names their minimum rod length as
+//   src/data/rechner.json holds it: the age group with the youngest age of the adults' slider (`regler.erwachsene.min`,
+//   today 18; 75 mm, „7,5 cm“, "7.5 cm"), as the only length of that sentence, called the operator's rule („meine
+//   Regel“, "my rule") because the group has `laenge_status: "regel"`; for children the row links to the age
+//   calculator (`#rechner-alter` on „Nach dem Feuerkurs“ / "After the fire-lighting course"). That these links and the
+//   anchors of the table reach their targets: scripts/check-site.mjs (every internal link of the HTML pages with its
+//   anchor, same-page anchors in the Markdown versions).
 // The headings are the operator's wording, so the tests look for words, as whole words anywhere in a heading
-// ("Checkliste vor dem Kauf", "Kurze Checkliste", "Kauf-Checkliste"; not "Checklisten"), never for whole headings.
-// The same order in the parents' article: kinder-sicherheit.test.ts.
+// („Worauf solltest du beim Kauf achten?“, „Vor dem Kauf“; not „kaufst“), never for whole headings. The same order in
+// the parents' article: kinder-sicherheit.test.ts.
 import { describe, expect, it } from 'vitest';
+import rechnerDaten from '../../src/data/rechner.json';
 import type { Artikel, ArtikelEn } from '../../src/lib/blog';
-import { abschnitte, punkte } from './abschnitte';
+import type { RechnerDaten } from '../../src/lib/rechner';
+import { abschnitte } from './abschnitte';
 import { sammlungAusDateien } from './sammlungen';
 
-/** What the tests rely on in the buying guide: its German slug and the words of two ## headings. */
+/** What the tests rely on in the buying guide: its German slug, words of two ## headings and of the adults' sentence. */
 const KAUFBERATUNG = {
   original: 'feuerstahl-worauf-achten',
-  de: { kurz: 'Kurz gesagt', checkliste: 'Checkliste' },
-  en: { kurz: 'In short', checkliste: 'Checklist' },
+  de: {
+    kurz: 'Kurz gesagt',
+    kauf: 'Kauf',
+    erwachsene: 'Erwachsene',
+    regel: 'meine Regel',
+    rechner: 'nach-dem-feuerkurs/#rechner-alter',
+  },
+  en: {
+    kurz: 'In short',
+    kauf: 'buying',
+    erwachsene: 'adults',
+    regel: 'my rule',
+    rechner: 'after-the-fire-lighting-course/#rechner-alter',
+  },
 } as const;
 
-/** At least this many checklist items (today 10 in each language), so that a heading moved without its list fails. */
+/** At least this many rows in the table (today 9 in each language), so that a heading moved without it fails. */
 const MINDESTENS = 3;
 
 /** The buying guide in a language: the German article by its slug, the English one by its `original`. */
@@ -31,11 +56,83 @@ const ARTIKEL: Record<'de' | 'en', () => (Artikel | ArtikelEn)[]> = {
 const hatWorte = (titel: string, worte: string) =>
   new RegExp(`(?<![\\p{L}\\d])${worte.split(/\s+/).join('\\s+')}(?![\\p{L}\\d])`, 'iu').test(titel);
 
+interface Tabelle {
+  kopf: string[];
+  zeilen: string[][];
+}
+
+/** The cells of a table line: split at unescaped pipes, the outer ones dropped, trimmed. */
+const zellen = (zeile: string) =>
+  zeile
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/(?<!\\)\|$/, '')
+    .split(/(?<!\\)\|/)
+    .map((z) => z.trim());
+
+/** The Markdown tables of a text: a header line, a delimiter line (| --- | :-: |) and the rows after them. */
+function tabellen(text: string): Tabelle[] {
+  const zeilen = text.split('\n');
+  const ergebnis: Tabelle[] = [];
+  for (let i = 0; i + 1 < zeilen.length; i++) {
+    if (!/^\s*\|/.test(zeilen[i]) || !/^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/.test(zeilen[i + 1])) continue;
+    const tabelle: Tabelle = { kopf: zellen(zeilen[i]), zeilen: [] };
+    let j = i + 2;
+    for (; j < zeilen.length && /^\s*\|/.test(zeilen[j]); j++) tabelle.zeilen.push(zellen(zeilen[j]));
+    ergebnis.push(tabelle);
+    i = j - 1;
+  }
+  return ergebnis;
+}
+
+/** The sentences of a text: split after . ! ? followed by whitespace ("7.5 cm" and "7,5 cm" stay whole). */
+const saetze = (text: string) =>
+  text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+/** Lengths in cm a text names, as written: "7,5 cm", "7.5 cm", "20 cm". */
+const zentimeter = (text: string) => [...text.matchAll(/(?<![\d.,])(\d+(?:[.,]\d+)?)\s*cm\b/g)].map((m) => m[1]);
+
+/** All headings of a Markdown body, of any level, without the hashes. */
+const alleUeberschriften = (body: string) => [...body.matchAll(/^ {0,3}#{1,6}[ \t]+(.*)$/gm)].map((m) => m[1].trim());
+
+/** The minimum rod length of the adults by the operator's rule, from src/data/rechner.json. */
+const ALTER = (rechnerDaten as unknown as RechnerDaten).stablaenge_nach_alter;
+const ERWACHSENE_AB = ALTER.regler.erwachsene.min;
+const ERWACHSENE = ALTER.altersgruppen.find((g) => g.von <= ERWACHSENE_AB && ERWACHSENE_AB <= g.bis);
+
+/** A length in mm as the article writes it in cm: "7,5" in German, "7.5" in English (no thousands, no trailing 0). */
+const cmText = (mm: number, sprache: 'de' | 'en') => {
+  const text = String(mm / 10);
+  return sprache === 'de' ? text.replace('.', ',') : text;
+};
+
+describe('data: the adults’ group in src/data/rechner.json', () => {
+  it('is an age group by the operator’s rule with a minimum length', () => {
+    expect(ERWACHSENE, `group with age ${ERWACHSENE_AB}`).toBeDefined();
+    expect(ERWACHSENE!.laenge_status).toBe('regel');
+    expect(ERWACHSENE!.laenge_mm.min).toBeGreaterThan(0);
+  });
+
+  it('cmText writes mm as the articles write cm', () => {
+    expect(cmText(75, 'de')).toBe('7,5');
+    expect(cmText(75, 'en')).toBe('7.5');
+    expect(cmText(200, 'de')).toBe('20');
+    expect(cmText(95, 'en')).toBe('9.5');
+  });
+});
+
 describe.each(['de', 'en'] as const)('buying guide (%s)', (sprache) => {
   const namen = KAUFBERATUNG[sprache];
   const treffer = ARTIKEL[sprache]();
-  const teile = abschnitte(treffer[0]?.body ?? '');
+  const body = treffer[0]?.body ?? '';
+  const teile = abschnitte(body);
   const ueberschriften = `## headings: ${teile.map((a) => a.titel).join(' | ')}`;
+  const kurz = teile.findIndex((a) => hatWorte(a.titel, namen.kurz));
+  const kauf = teile[kurz + 1];
+  const tabelle = tabellen(kauf?.text ?? '')[0];
 
   it('exists once', () => {
     expect(
@@ -44,33 +141,114 @@ describe.each(['de', 'en'] as const)('buying guide (%s)', (sprache) => {
     ).toHaveLength(1);
   });
 
-  it(`has the section „${namen.checkliste}“ with its list right after „${namen.kurz}“, and only there`, () => {
-    const kurz = teile.findIndex((a) => hatWorte(a.titel, namen.kurz));
+  it(`has the section „${namen.kauf}“ with its table right after „${namen.kurz}“`, () => {
     expect(kurz, ueberschriften).toBeGreaterThanOrEqual(0);
-    expect(hatWorte(teile[kurz + 1]?.titel ?? '', namen.checkliste), ueberschriften).toBe(true);
-    const listen = teile.filter((a) => hatWorte(a.titel, namen.checkliste));
-    expect(listen, ueberschriften).toHaveLength(1);
-    expect(punkte(listen[0]!.text).length, `items of „${listen[0]!.titel}“`).toBeGreaterThanOrEqual(MINDESTENS);
+    expect(hatWorte(kauf?.titel ?? '', namen.kauf), ueberschriften).toBe(true);
+    expect(tabelle, `table in „${kauf?.titel}“`).toBeDefined();
+    expect(tabelle!.kopf.length, `columns of the table in „${kauf!.titel}“`).toBeGreaterThanOrEqual(2);
+    expect(tabelle!.zeilen.length, `rows of the table in „${kauf!.titel}“`).toBeGreaterThanOrEqual(MINDESTENS);
+  });
+
+  it('has that table once: no other section has a table with the same header', () => {
+    expect(tabelle, `table in „${kauf?.titel}“`).toBeDefined();
+    const kopf = tabelle!.kopf.join(' | ');
+    const auch = teile.flatMap((a, i) =>
+      tabellen(a.text).some((t) => t.kopf.join(' | ') === kopf) && i !== kurz + 1 ? [a.titel] : [],
+    );
+    const inKauf = tabellen(kauf!.text).filter((t) => t.kopf.join(' | ') === kopf);
+    expect(auch, `other sections with the table „${kopf}“`).toEqual([]);
+    expect(inKauf, `tables „${kopf}“ in „${kauf!.titel}“`).toHaveLength(1);
+  });
+
+  it('has no checklist any more: no heading with the word stem „Checklist“', () => {
+    const alle = alleUeberschriften(body);
+    // Control: the headings are read, those of the ## sections among them.
+    expect(alle, 'headings of the article').toEqual(expect.arrayContaining(teile.map((a) => a.titel)));
+    expect(alle.filter((t) => /checklist/i.test(t))).toEqual([]);
+  });
+
+  it(`names the adults’ minimum length from src/data/rechner.json in the table, as the operator’s rule, and links to the age calculator for children`, () => {
+    expect(tabelle, `table in „${kauf?.titel}“`).toBeDefined();
+    const zeilen = tabelle!.zeilen.filter((z) => z.some((zelle) => hatWorte(zelle, namen.erwachsene)));
+    expect(
+      zeilen.map((z) => z[0]),
+      `rows naming „${namen.erwachsene}“`,
+    ).toHaveLength(1);
+    const zeile = zeilen[0].join(' | ');
+    const satz = saetze(zeile).filter((s) => hatWorte(s, namen.erwachsene));
+    expect(satz, `sentences naming „${namen.erwachsene}“ in: ${zeile}`).toHaveLength(1);
+    expect(zentimeter(satz[0]), satz[0]).toEqual([cmText(ERWACHSENE!.laenge_mm.min!, sprache)]);
+    expect(hatWorte(satz[0], namen.regel), satz[0]).toBe(true);
+    const links = [...zeile.matchAll(/\]\(\s*<?([^)\s>]+)>?\s*\)/g)].map((m) => m[1]);
+    expect(
+      links.some((l) => l.endsWith(`/${namen.rechner}`)),
+      `links of the row: ${links.join(', ')}`,
+    ).toBe(true);
   });
 });
 
 describe('words in a heading', () => {
   it.each([
-    ['Checkliste vor dem Kauf', 'Checkliste', true],
-    ['Kurze Checkliste vor dem Kauf', 'Checkliste', true],
-    ['Die Kauf-Checkliste', 'Checkliste', true],
-    ['Checklisten im Vergleich', 'Checkliste', false],
-    ['Was ist mit „Feuerstahl“ gemeint?', 'Checkliste', false],
+    ['Worauf solltest du beim Kauf achten?', 'Kauf', true],
+    ['Vor dem Kauf', 'Kauf', true],
+    ['Ferro-Stab, Magnesiumblock oder Feuerstein: Was kaufst du da?', 'Kauf', false],
+    ['Feuerstahl kaufen', 'Kauf', false],
+    ['Kauf-Checkliste', 'Kauf', true],
     ['Kurz gesagt', 'Kurz gesagt', true],
     ['Kurz gesagt: das Wichtigste', 'Kurz gesagt', true],
     ['Kurz zusammengefasst', 'Kurz gesagt', false],
-    ['Checklist before buying', 'Checklist', true],
-    ['A short checklist before buying', 'Checklist', true],
-    ['Checklists compared', 'Checklist', false],
+    ['What should you look for when buying?', 'buying', true],
+    ['Before buying', 'buying', true],
+    ['Buy a rod', 'buying', false],
+    ['Buyings', 'buying', false],
     ['In short', 'In short', true],
     ['In shortened form', 'In short', false],
     ['Within short reach', 'In short', false],
+    ['Für Erwachsene mindestens 7,5 cm Gesamtlänge (meine Regel).', 'meine Regel', true],
+    ['Erwachsenen reicht ein kürzerer Stab.', 'Erwachsene', false],
+    ['For adults, at least 7.5 cm overall length (my rule).', 'my rule', true],
   ] as const)('„%s“ has „%s“: %s', (titel, worte, erwartet) => {
     expect(hatWorte(titel, worte)).toBe(erwartet);
+  });
+});
+
+describe('helpers', () => {
+  it('tabellen: header and rows of each table, a table needs its delimiter line', () => {
+    const text = [
+      'Text.',
+      '',
+      '| A | B |',
+      '| --- | :-: |',
+      '| a1 | b1 [x](../y/#z) |',
+      '| a2 | b2 \\| c |',
+      '',
+      '| kein | Kopf |',
+      '| ohne | Trennzeile |',
+      '',
+      'C | D',
+      '--- | ---',
+      '',
+    ].join('\n');
+    expect(tabellen(text)).toEqual([
+      {
+        kopf: ['A', 'B'],
+        zeilen: [
+          ['a1', 'b1 [x](../y/#z)'],
+          ['a2', 'b2 \\| c'],
+        ],
+      },
+    ]);
+  });
+
+  it('zentimeter: lengths in cm as written, not mm or other words', () => {
+    expect(zentimeter('mindestens 7,5 cm, sonst 20 cm oder 9.5cm')).toEqual(['7,5', '20', '9.5']);
+    expect(zentimeter('75 mm, 10 cms, 3 Zentimeter')).toEqual([]);
+  });
+
+  it('saetze: splits after . ! ? and keeps decimal numbers whole', () => {
+    expect(saetze('At least 7.5 cm (my rule). Longer for children, see [x](../y/).')).toEqual([
+      'At least 7.5 cm (my rule).',
+      'Longer for children, see [x](../y/).',
+    ]);
   });
 });

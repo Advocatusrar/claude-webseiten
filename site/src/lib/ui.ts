@@ -44,6 +44,8 @@ export interface UiTexte {
     grundlagen: string;
     faq: string;
     quellen: string;
+    /** Around the number in the button that opens a long source list: "Alle 23 Quellen". */
+    alleQuellen: { vor: string; nach: string };
     /** Between the title of a source and its date: "…, retrieved on 22 October 2026". */
     abgerufenAm: string;
     weiterlesen: string;
@@ -120,6 +122,7 @@ export const UI: Record<Sprache, UiTexte> = {
       grundlagen: 'Grundlagenartikel, enthält keine eigenen Testergebnisse',
       faq: 'Häufige Fragen',
       quellen: 'Quellen',
+      alleQuellen: { vor: 'Alle', nach: 'Quellen' },
       abgerufenAm: 'abgerufen am',
       weiterlesen: 'Weiterlesen',
       markdownFassung: 'Markdown-Fassung',
@@ -181,6 +184,7 @@ export const UI: Record<Sprache, UiTexte> = {
       grundlagen: 'Background article, contains no test results of my own',
       faq: 'Frequently asked questions',
       quellen: 'Sources',
+      alleQuellen: { vor: 'All', nach: 'sources' },
       abgerufenAm: 'retrieved on',
       weiterlesen: 'Further reading',
       markdownFassung: 'Markdown version',

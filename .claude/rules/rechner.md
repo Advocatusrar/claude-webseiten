@@ -7,8 +7,8 @@ paths:
   - 'site/src/pages/en/{calculators,after-the-fire-lighting-course}.astro'
   - 'site/src/pages/{index,vergleichstest}.astro'
   - 'site/src/pages/en/{index,comparison}.astro'
-  - 'site/src/content/blog/feuerstahl-mit-kindern.md'
-  - 'site/src/content/blog-en/ferro-rods-with-children.md'
+  - 'site/src/content/blog/{feuerstahl-mit-kindern,feuerstahl-worauf-achten}.md'
+  - 'site/src/content/blog-en/{ferro-rods-with-children,buying-a-ferro-rod}.md'
 ---
 
 # Rechner
@@ -82,6 +82,8 @@ Die Kennzeichnung „Für Kinder geeignet“ an den gemessenen Sets ist davon ge
 ab 5 Jahren (`kinder_min_gesamtlaenge_cm` in `src/data/set-regeln.json`, `eignung_set()` in `tools/messdaten-import.py`). Der Satz „Für
 ältere Kinder passen auch kürzere Stäbe, siehe Stablänge nach Alter.“ steht an der Stelle, die die Kennzeichnung erklärt, im Abschnitt
 „Eignung für Kinder“ der Testmethode (`src/texte/testmethodik.md`, englisch `src/texte/en/testmethodik.md`), mit Link auf
-`/nach-dem-feuerkurs/#rechner-alter`. Die Seiten, die sonst auf die Regel verweisen (die Kinderartikel, „Feuerstahl: worauf du achten
-solltest“ und seine Übersetzung), nennen die Längen der Altersgruppen und verlinken auf „Nach dem Feuerkurs“. Die Mess-Einstufung der
-Sets für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py` (`eignung_set()`).
+`/nach-dem-feuerkurs/#rechner-alter`. Die Kinderartikel, die sonst auf die Regel verweisen, nennen die Längen der Altersgruppen und
+verlinken auf „Nach dem Feuerkurs“. „Feuerstahl kaufen: Worauf du achten solltest“ und seine Übersetzung nennen sie nicht
+(Stand 22.12.2026): Die Kauftabelle nennt nur die 7,5 cm für Erwachsene („meine Regel“), für Kinder verlinken Tabelle und
+Sicherheitspunkte auf den Rechner auf „Nach dem Feuerkurs“. Die Mess-Einstufung der Sets
+für Kinder und Linkshänder kommt nicht aus dieser Datei, sondern aus `tools/messdaten-import.py` (`eignung_set()`).

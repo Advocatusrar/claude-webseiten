@@ -15,7 +15,7 @@ nicht schon geladen ist (etwa bei Änderungen per Shell-Befehl oder bei neuen Da
 
 | Bereich                                                                       | Datei               |
 | ----------------------------------------------------------------------------- | ------------------- |
-| Artikel anlegen, Frontmatter, Datumsanzeige, Zielgruppen                      | `artikel.md`        |
+| Artikel anlegen, Frontmatter, Quellenlisten, Datumsanzeige, Zielgruppen       | `artikel.md`        |
 | Englische Fassung, Englischen Artikel anlegen, Seitenpaare, Menü und Fußzeile | `englisch.md`       |
 | Produkt anlegen, Produktseiten, Messdaten-Import                              | `produkte.md`       |
 | Rechner, Rechner-Parameter, Stablänge nach Alter, Aufsichtssatz               | `rechner.md`        |
