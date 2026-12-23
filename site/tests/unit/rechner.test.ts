@@ -477,7 +477,8 @@ describe('rechner.json', () => {
 
   it('the operator rule of 18 December 2026, written out: groups, minimum lengths, the note for 15 to 17, the two ranges', () => {
     // Operator's decision of 18 December 2026 ("aktuelle Sichtweise"): the minimum overall length of the rod is his rule
-    // for every age group; from 15 a harder rod is allowed too; unchanged from 18 at least 7.5 cm.
+    // for every age group; from 15 a harder rod is allowed too, since 23 December 2026 marked as his assessment ("Nach
+    // meiner Einschätzung"), still only for 15 to 17; unchanged from 18 at least 7.5 cm.
     const { regler, altersgruppen, stand } = DATEN.stablaenge_nach_alter;
     expect(altersgruppen.map((g) => [g.von, g.bis, g.laenge_mm])).toEqual([
       [5, 8, { min: 200 }],
@@ -491,7 +492,7 @@ describe('rechner.json', () => {
       null,
       null,
       null,
-      'Ab diesem Alter darf es auch ein härterer Stab sein.',
+      'Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein.',
       null,
     ]);
     expect(stand).toBe('2026-12-18');
@@ -689,6 +690,7 @@ describe('Altersrechner', () => {
           `${satzOhneHinweis(alter, 'en')}${g.hinweis ? ` ${hinweisEn(g.hinweis)}` : ''}`,
         );
         expect(de.satz.includes('härterer Stab'), `${alter} Jahre: harder rod`).toBe(alter >= 15 && alter <= 17);
+        expect(en.satz.includes('harder rod'), `${alter} years: harder rod`).toBe(alter >= 15 && alter <= 17);
         expect(en.annahme || de.annahme, `${alter}: assumption`).toBe(false);
       }
   });

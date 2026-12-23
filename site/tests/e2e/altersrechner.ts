@@ -89,9 +89,13 @@ export function satzOhneHinweis(alter: number, sprache: Sprache): string {
     : `Guide value for ${alterText(alter, 'en')}: rod length ${laengeText(g, 'en')} (my rule).`;
 }
 
-/** The English wording of the notes of the data file, written out (src/lib/rechner-en.ts translates them for the page). */
+/**
+ * The English wording of the notes of the data file, written out (src/lib/rechner-en.ts translates them for the page).
+ * The note of 15 to 17 is the operator's assessment since 23 December 2026.
+ */
 const HINWEIS_EN: Record<string, string> = {
-  'Ab diesem Alter darf es auch ein härterer Stab sein.': 'From this age, a harder rod is also allowed.',
+  'Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein.':
+    'In my assessment, a harder rod is also allowed from this age.',
 };
 
 /** The note of a group as the result shows it after the sentence, or '' (no note). */

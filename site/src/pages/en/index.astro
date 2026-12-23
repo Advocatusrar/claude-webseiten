@@ -9,6 +9,7 @@ import ArtikelListe from '../../components/ArtikelListe.astro';
 import HeroFunken from '../../components/HeroFunken.astro';
 import Foto from '../../components/Foto.astro';
 import Datum from '../../components/Datum.astro';
+import DeinSet from '../../components/DeinSet.astro';
 import modelleUebersicht from '../../assets/bilder/modelle-uebersicht.jpg';
 import Verweis from '../../components/Verweis.astro';
 import { SITE_EN } from '../../site';
@@ -48,6 +49,7 @@ const jsonLd = {
 // translation of the German article "feuerstahl-benutzen"; it is left out while that article has no published
 // translation, so no German page is linked; the browser tests check the button against the published translations.
 const benutzen = englisch('feuerstahl-benutzen');
+const strikerArtikel = englisch('striker-worauf-achten');
 ---
 
 <Base title={`${SITE_EN.name} | ${SITE_EN.claim}`} description={description} jsonLd={jsonLd}>
@@ -66,8 +68,8 @@ const benutzen = englisch('feuerstahl-benutzen');
         </h1>
         <p class="hero-unter">Head outdoors prepared, with the set that suits your needs.</p>
         <p class="lead hero-lead">
-          I test ferro rods, strikers and the tether between them myself and keep manufacturer specifications separate
-          from my own measurements.
+          How much handle does the striker (scraper) give you? Does the cord reach the tip of the rod? I measure ferro
+          rods, strikers and cord myself. That way you can compare sets and improve your own.
         </p>
         <p class="hero-knoepfe">
           <a class="knopf" href={url(pfadeEn.vergleichstest)}>
@@ -138,15 +140,18 @@ const benutzen = englisch('feuerstahl-benutzen');
         )}
       </aside>
 
-      {/* The overview photo sits right below the proof strip and the safety note. It lies below the first screen at
+      {/* The overview photo (with "Your ferro rod set" beside it on wide screens) sits right below the proof strip and the safety note. It lies below the first screen at
           every width (the hero alone is about 900 px high at 1280 px), so it keeps the lazy loading of Foto. */}
-      <Foto
-        bild={modelleUebersicht}
-        alt="More than twenty ferro rods and strikers lie side by side on a weathered wooden board, with firewood and leaves beneath it."
-        sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
-        breiten={[480, 800, 1200, 1600, 2000]}
-        class="seitenbild"
-      />
+      <div class="set-uebersicht">
+        <Foto
+          bild={modelleUebersicht}
+          alt="More than twenty ferro rods and strikers lie side by side on a weathered wooden board, with firewood and leaves beneath it."
+          sizes="(min-width: 74rem) 660px, (min-width: 60rem) 58vw, calc(100vw - 32px)"
+          breiten={[480, 800, 1200, 1600, 2000]}
+          class="seitenbild"
+        />
+        <DeinSet sprache="en" strikerArtikel={strikerArtikel?.id} />
+      </div>
 
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
         <h2 id="rechner-hinweis">Calculators</h2>

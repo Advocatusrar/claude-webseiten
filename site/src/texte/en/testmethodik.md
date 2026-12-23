@@ -261,6 +261,6 @@ Provided samples go through the same procedure as purchased products. I list man
 
 ## Limits of the method
 
-- I measure by hand. I do not measure pressure or speed of a strike. Measurements made by the same person with the same reference parts are best suited for comparison. I name the tester for every result.
+- I measure by hand. I do not measure pressure or speed of a strike. Measurements made by the same person with the same reference parts are best suited for comparison.
 - If I test only one specimen of a product, the result does not show how much specimens of the same model differ. I state the number of specimens tested.
 - The short wet test does not establish whether moisture or storage damages a rod over time.

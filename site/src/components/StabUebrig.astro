@@ -1,0 +1,87 @@
+---
+// "Wie viel Stab bleibt übrig?" below the lifetime calculator (only there): one measured rod as an
+// example, how much of it is grip and how much is left for scraping. All numbers come from the
+// product data at build time (messungen of the rod), so they follow new measurements; the share is
+// computed from them. Graphic delivered by the operator, adapted for the site
+// (docs/bildnachweise.md): words and numbers as HTML, the drawing as inline SVG.
+// Without the rod, the date of its lengths or one of the three lengths nothing is rendered; the link to it from the start
+// page then has no target and the site check fails the build.
+import { getCollection } from 'astro:content';
+import Datum from './Datum.astro';
+import { einheitenSchuetzen } from '../lib/einheiten';
+import { zahlSprache } from '../lib/format';
+import type { Sprache } from '../lib/sprache';
+
+interface Props {
+  sprache?: Sprache;
+}
+const { sprache = 'de' } = Astro.props;
+const en = sprache === 'en';
+
+const stab = (await getCollection('produkte')).find((p) => p.id === 'stab-forest-fundamentals-beast-8-zoll');
+const m = stab?.data.messungen;
+const gesamt = m?.gesamtlaenge_cm;
+const stand = m?.stand.laengen;
+const griff = m?.nutzbare_grifflaenge_cm;
+const schaben = m?.nutzbare_stablaenge_cm;
+
+const cm = (wert: number) => einheitenSchuetzen(`${zahlSprache(wert, sprache)} cm`);
+// The drawing: the rod runs from x = 56 to 664; the dashed line is where the grip ends.
+const trenn = gesamt && griff ? Math.round(56 + (608 * griff) / gesamt) : 0;
+---
+
+{stab && stand && gesamt && griff && schaben && (
+  <div class="stab-uebrig">
+    <h3 id="stab-uebrig">{en ? 'How much of the rod is left?' : 'Wie viel Stab bleibt übrig?'}</h3>
+    <p class="stab-name">{einheitenSchuetzen(en ? (stab.data.name_en ?? stab.data.name) : stab.data.name)}</p>
+    <p class="stab-gesamt">
+      {cm(gesamt)} {en ? 'in total' : 'insgesamt'}
+    </p>
+    <svg class="stab-zeichnung" viewBox="50 258 620 172" width="620" height="172" aria-hidden="true">
+      <defs>
+        <linearGradient id="stab-metall" x2="0" y2="1">
+          <stop offset="0" stop-color="#4c5758" />
+          <stop offset=".25" stop-color="#adb5b1" />
+          <stop offset=".52" stop-color="#727c79" />
+          <stop offset="1" stop-color="#313a3a" />
+        </linearGradient>
+      </defs>
+      <g stroke-linecap="round" fill="none">
+        <path class="s-mass" d="M56 274H664M56 264v20M664 264v20" />
+        <rect class="s-kante" x="56" y="342" width="608" height="38" rx="5" fill="url(#stab-metall)" />
+        <circle cx="79" cy="361" r="8" fill="#1c2923" />
+        <circle class="z-loch" cx="79" cy="361" r="5" />
+        <path d={`M${trenn + 19} 350h245m-225 7h218m-198 7h191m-171 7h164`} stroke="#374444" stroke-width="1.3" />
+        <path
+          d={Array.from(
+            { length: Math.max(0, Math.floor((trenn - 118) / 13)) },
+            (_, i) => `M${102 + 13 * i} 375l10-28`,
+          ).join('')}
+          stroke="#e9eddf"
+          stroke-width="2"
+        />
+        <path class="s-trenn" d={`M${trenn} 305V423`} />
+        <path class="s-griff" d={`M56 420H${trenn}M56 410v20M${trenn} 410v20`} />
+        <path class="s-schaben" d={`M${trenn} 420H664M${trenn} 410v20M664 410v20`} />
+      </g>
+    </svg>
+    <p class="stab-teile">
+      <span class="stab-griff" data-teil="griff">
+        <strong>{cm(griff)}</strong> {en ? 'as a handle' : 'als Griff'}
+      </span>
+      <span class="stab-schaben" data-teil="schaben">
+        <strong>{cm(schaben)}</strong> {en ? 'for scraping' : 'zum Schaben'}
+      </span>
+    </p>
+    <p class="stab-anteil">
+      <strong class="stab-prozent">{einheitenSchuetzen(`${Math.round((100 * schaben) / gesamt)} %`)}</strong>
+      <span>
+        <strong>{en ? 'is left for me to scrape.' : 'bleiben mir zum Schaben.'}</strong>{' '}
+        {en ? 'Your grip may differ.' : 'Dein Griff kann abweichen.'}
+      </span>
+    </p>
+    <p class="stab-stand">
+      {en ? 'My own measurement, data as of' : 'Eigene Messung, Stand'} <Datum datum={stand} />
+    </p>
+  </div>
+)}

@@ -16,6 +16,7 @@ import { lebensdauerAnzeigeEn } from '../lib/rechner-en';
 import { rechnerStaebe } from '../lib/rechner-staebe';
 import { datumEnglisch } from '../lib/format';
 import Datum from './Datum.astro';
+import StabUebrig from './StabUebrig.astro';
 const d = daten as unknown as RechnerDaten;
 const parameter = d.lebensdauer.parameter;
 const regler = d.lebensdauer.regler;
@@ -172,6 +173,8 @@ for (const key of Object.keys(regler))
       </noscript>
     </div>
   </div>
+  <StabUebrig sprache="en" />
+
   <details class="aufklapp">
     <summary>
       <h3 class="aufklapp-titel">How the calculator works</h3>

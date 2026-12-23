@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="409" viewBox="0 0 340 348" role="img">
+  <!-- The five values are fixed in this file. With new measurements update them here, in the German file, in the alt text and in the table of both articles. A test compares them with the product data. -->
+  <title>How long is the handle?</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; fill: #1d2620; }
+    .flaeche { fill: #fffdf8; stroke: #d8d5c6; }
+    .titel { font-size: 21px; font-weight: 700; }
+    .unter, .fuss { font-size: 14.5px; fill: #49574d; }
+    .name { font-size: 14.5px; font-weight: 600; }
+    .wert { font-size: 15px; font-weight: 700; fill: #285838; text-anchor: end; }
+    .spur { fill: #e4ecdf; }
+    .balken { fill: #285838; }
+    .teil { stroke: #fffdf8; stroke-width: 1.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #f6f4ee; }
+      .flaeche { fill: #19211b; stroke: #46564a; }
+      .unter, .fuss { fill: #c3cdbf; }
+      .wert { fill: #a3d8ad; }
+      .spur { fill: #2c3a2f; }
+      .balken { fill: #a3d8ad; }
+      .teil { stroke: #19211b; }
+    }
+  </style>
+  <rect class="flaeche" x="0.5" y="0.5" width="339" height="347" rx="10"/>
+  <text class="titel" x="12" y="32">How long is the handle?</text>
+  <text class="unter" x="12" y="55">Usable striker handle without cord</text>
+  <text class="name" x="12" y="84">Light My Fire Army</text>
+  <text class="wert" x="328" y="84">3.0 cm</text>
+  <rect class="spur" x="12" y="91" width="316" height="11" rx="3"/>
+  <rect class="balken" x="12" y="91" width="94.8" height="11" rx="2.5"/>
+  <text class="name" x="12" y="128">Wildo Fire-Flash Pro Large</text>
+  <text class="wert" x="328" y="128">4.5 cm</text>
+  <rect class="spur" x="12" y="135" width="316" height="11" rx="3"/>
+  <rect class="balken" x="12" y="135" width="142.2" height="11" rx="2.5"/>
+  <text class="name" x="12" y="172">Exotac polySTRIKER XL</text>
+  <text class="wert" x="328" y="172">5.0 cm</text>
+  <rect class="spur" x="12" y="179" width="316" height="11" rx="3"/>
+  <rect class="balken" x="12" y="179" width="158" height="11" rx="2.5"/>
+  <text class="name" x="12" y="216">Lebe die Wildnis XXL</text>
+  <text class="wert" x="328" y="216">5.5 cm</text>
+  <rect class="spur" x="12" y="223" width="316" height="11" rx="3"/>
+  <rect class="balken" x="12" y="223" width="173.8" height="11" rx="2.5"/>
+  <text class="name" x="12" y="260">Sharpal 129N</text>
+  <text class="wert" x="328" y="260">9.0 cm</text>
+  <rect class="spur" x="12" y="267" width="316" height="11" rx="3"/>
+  <rect class="balken" x="12" y="267" width="284.4" height="11" rx="2.5"/>
+  <path class="teil" d="M43.6 91v11M75.2 91v11M106.8 91v11M138.4 91v11M170 91v11M201.6 91v11M233.2 91v11M264.8 91v11M296.4 91v11M43.6 135v11M75.2 135v11M106.8 135v11M138.4 135v11M170 135v11M201.6 135v11M233.2 135v11M264.8 135v11M296.4 135v11M43.6 179v11M75.2 179v11M106.8 179v11M138.4 179v11M170 179v11M201.6 179v11M233.2 179v11M264.8 179v11M296.4 179v11M43.6 223v11M75.2 223v11M106.8 223v11M138.4 223v11M170 223v11M201.6 223v11M233.2 223v11M264.8 223v11M296.4 223v11M43.6 267v11M75.2 267v11M106.8 267v11M138.4 267v11M170 267v11M201.6 267v11M233.2 267v11M264.8 267v11M296.4 267v11"/>
+  <text class="fuss" x="12" y="315"><tspan x="12" dy="0">My own measurements, data as of</tspan><tspan x="12" dy="19">22 November 2026. One segment = 1 cm.</tspan></text>
+</svg>

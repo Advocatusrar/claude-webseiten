@@ -1,0 +1,68 @@
+---
+// The operator's card on "Über mich": his own picture (name, logo, text, two numbers), rebuilt
+// in HTML and CSS instead of one image file, so there is a dark and an English version and the text
+// can be read, searched and read aloud. The logo is a CSS background (decoration only, the site
+// header names the site); its two files reach the styles as custom properties, so global.css names
+// no file. The drawing of the picture is left out: the page shows it as a band above. Decisions of the operator of
+// 23 December 2026.
+import logoHell from '../assets/logo-hell.svg';
+import logoDunkel from '../assets/logo-dunkel.svg';
+import { SITE, SITE_EN } from '../site';
+import type { Sprache } from '../lib/sprache';
+
+interface Props {
+  sprache?: Sprache;
+}
+const { sprache = 'de' } = Astro.props;
+// TEXT VOM BETREIBER (freigegeben am 2026-12-23): the German texts below; English: translation of them.
+const t =
+  sprache === 'en'
+    ? {
+        hinter: `Behind ${SITE_EN.name}`,
+        titel: 'Why I look more closely',
+        absatz:
+          'With the supplied striker, some teenagers on the course could barely get any sparks. That was when I realised how much my hand strength helps me. Since then, I have paid attention to how well the striker can be gripped.',
+        kurse: 'Fire-lighting courses from September to December 2026',
+        zahlen: [
+          { wert: 'Around 170', was: 'people supported' },
+          { wert: '5 to 45', was: 'years old' },
+        ],
+      }
+    : {
+        hinter: `Hinter ${SITE.name}`,
+        titel: 'Warum ich genauer hinsehe',
+        absatz:
+          'Mit dem mitgelieferten Striker bekamen manche Jugendliche im Kurs kaum Funken. Da wurde mir klar, wie sehr mir meine Handkraft hilft. Seitdem achte ich darauf, wie gut sich der Striker greifen lässt.',
+        kurse: 'Feuerkurse von September bis Dezember 2026',
+        zahlen: [
+          { wert: 'Rund 170', was: 'Menschen begleitet' },
+          { wert: '5 bis 45', was: 'Jahre alt' },
+        ],
+      };
+---
+
+<section class="steckbrief" aria-labelledby="steckbrief-titel">
+  <div class="steckbrief-kopf">
+    <p>
+      <span class="steckbrief-hinter">{t.hinter}</span>
+      <span class="steckbrief-name">{SITE.betreiber.name}</span>
+    </p>
+    <span
+      class="steckbrief-logo"
+      aria-hidden="true"
+      style={`--logo-hell: url("${logoHell.src}"); --logo-dunkel: url("${logoDunkel.src}")`}
+    ></span>
+  </div>
+  <div class="steckbrief-text">
+    <h2 id="steckbrief-titel">{t.titel}</h2>
+    <p>{t.absatz}</p>
+    <p class="steckbrief-kurse">{t.kurse}</p>
+    <ul class="steckbrief-zahlen">
+      {t.zahlen.map((z) => (
+        <li>
+          <strong>{z.wert}</strong> <span>{z.was}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

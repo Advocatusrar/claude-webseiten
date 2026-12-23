@@ -2,12 +2,13 @@
 title: "Buying a ferro rod: what to look for"
 description: "What matters is the rod’s size and hardness, a secure handle and a suitable striker, not strike counts or spark temperatures from advertising."
 pubDate: 2026-12-04
-stand: 2026-12-22
-updatedDate: 2026-12-22
+stand: 2026-12-23
+updatedDate: 2026-12-23
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
 testbasiert: false
+messungen: true
 original: "feuerstahl-worauf-achten"
 quellen:
   - titel: "DWDS: Feuerzeug"
@@ -191,6 +192,26 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 ## What do you need besides the rod?
 
 - **Striker:** The article [Buying a striker: what to look for](../buying-a-striker/) explains what to look for in a striker.
+
+  ![Bar chart: usable striker handle without cord, a selection of five strikers. Light My Fire Army 3.0 cm, Wildo Fire-Flash Pro Large 4.5 cm, Exotac polySTRIKER XL 5.0 cm, Lebe die Wildnis XXL 5.5 cm, Sharpal 129N 9.0 cm.](../../assets/bilder/striker-griff-auswahl-en.svg)
+
+  A selection from my measurements. All eleven strikers are in the table in the [striker article](../buying-a-striker/#what-do-my-measurements-of-eleven-strikers-show).
+
+  <details class="aufklapp">
+  <summary>The five values as a table</summary>
+
+  Table: Usable handle on five strikers, my own measurements (data as of 22 November 2026)
+
+  | Striker | Usable handle |
+  | --- | --- |
+  | Light My Fire Army | 3.0 cm |
+  | Wildo Fire-Flash Pro Large | 4.5 cm |
+  | Exotac polySTRIKER XL | 5.0 cm |
+  | Lebe die Wildnis XXL | 5.5 cm |
+  | Sharpal 129N | 9.0 cm |
+
+  </details>
+
 - **Tether:** A cord keeps rod and striker together. There is more on this in the article on the [tether with shock cord or cord](../buying-a-tether/).
 - **Tinder:** A ferro rod produces sparks, not a flame. You need dry, fine-fibred tinder. Tim MacWelch (Outdoor Life), for example, mentions dry lint from a wash of pure cotton items such as bath towels, as well as the seed fluff of bulrush and milkweed.
 - **Practice:** MacWelch advises holding the scraper still and pulling the rod back towards you. Scraping harder and more slowly removes more material and, according to him, produces stronger sparks. Try this out at home before you have to depend on it outdoors.

@@ -18,10 +18,15 @@
 //   with the reference striker, the values of the set with the first, those of the rod and of the calculator with the
 //   second. That print shows the folded text and a click opens it: tests/e2e/quellen-klappe.spec.ts.
 // - Measuring instruments: lengths with the folding rule of accuracy class II, diameters with the digital callipers,
-//   written out, the same on the test method page (instruments, table, procedure) and on "Über mich" / "About me"; no
-//   clause of either page pairs lengths with the callipers or diameters with the folding rule. Rounding to 0.01 mm
-//   (diameters) and whole millimetres (lengths): the sentence of the method, and the product files keep to it (at most
-//   two decimals in mm, one in cm).
+//   written out, on the test method page (instruments, table, procedure). "Über mich" / "About me" lists them no
+//   longer (operator's decision of 23 December 2026: the section "Womit ich messe" / "What I measure with" is gone) and
+//   names no instrument, but says in its section "Was ich teste" / "What I test" that the page "So teste ich" / "How I
+//   test" explains them, linked; no clause of either page pairs lengths with the callipers or diameters with the folding
+//   rule. Rounding to 0.01 mm (diameters) and whole millimetres (lengths): the sentence of the method, and the product
+//   files keep to it (at most two decimals in mm, one in cm).
+// - The wrong sentence „Den Tester nenne ich bei jedem Ergebnis.“ / "I name the tester for every result." is gone
+//   (operator's decision of 23 December 2026): the first item of "Grenzen des Verfahrens" / "Limits of the method" ends
+//   before it, written out, and no source of a page has it (the tester stays in the data and the JSON-LD).
 // - No source of a page calls the usable rod length "freie Länge" / "free length" (only the free cord length of a set
 //   keeps "frei"). The name in the lifetime calculator: tests/unit/rechner-seite.test.ts; its explanation in "Begriffe
 //   erklärt" of the comparison page, the same as in the method: tests/unit/messdaten.test.ts.
@@ -254,15 +259,17 @@ const AUFBAU: Record<
 
 /**
  * The measuring instruments (operator's decision 2 of 22 December 2026), written out: the items of the instruments on
- * the test method page and under "Womit ich messe" / "What I measure with" on the about page, the instrument at the
- * start of the rows "Länge" and "Durchmesser" of the table, and per page the pairs that would contradict them (a clause
- * naming the instrument and the other quantity; the word "Länge" alone, not "Stablänge" or "Gesamtlänge").
+ * the test method page, the instrument at the start of the rows "Länge" and "Durchmesser" of the table, and per page the
+ * pairs that would contradict them (a clause naming the instrument and the other quantity; the word "Länge" alone, not
+ * "Stablänge" or "Gesamtlänge"). On the about page since 23 December 2026: no heading of the instruments, no instrument
+ * (also not the precision scale it named before), and in "Was ich teste" the sentence that points to the test method
+ * page, its link text and target.
  */
 const MESSMITTEL: Record<
   Sprache,
   {
     methode: string[];
-    ueber: { h2: string; eintraege: string[] };
+    ueber: { abschnitt: string; satz: string; link: string; alteUeberschrift: string; geraete: RegExp };
     tabelle: [string, RegExp][];
     /** The rounding in "Maße und Gewicht" / "Dimensions and weight": 0.01 mm for diameters, whole millimetres for lengths. */
     rundung: string;
@@ -275,11 +282,11 @@ const MESSMITTEL: Record<
       'Durchmesser messe ich mit einem digitalen Messschieber.',
     ],
     ueber: {
-      h2: 'Womit ich messe',
-      eintraege: [
-        'Durchmesser: mit einem digitalen Messschieber',
-        'Längen: mit einem Gliedermaßstab der Genauigkeitsklasse II',
-      ],
+      abschnitt: 'Was ich teste',
+      satz: 'Womit ich messe und wie ich teste, steht auf der Seite So teste ich.',
+      link: 'So teste ich',
+      alteUeberschrift: 'Womit ich messe',
+      geraete: /Messschieber|Gliedermaßstab|Feinwaage|Waage/,
     },
     tabelle: [
       ['Länge', /^Gliedermaßstab der Genauigkeitsklasse II,/],
@@ -297,8 +304,11 @@ const MESSMITTEL: Record<
       'I measure diameters with digital callipers.',
     ],
     ueber: {
-      h2: 'What I measure with',
-      eintraege: ['Diameter: with digital callipers', 'Lengths: with a folding rule of accuracy class II'],
+      abschnitt: 'What I test',
+      satz: 'What I measure with and how I test is explained on the page How I test.',
+      link: 'How I test',
+      alteUeberschrift: 'What I measure with',
+      geraete: /callipers|folding rule|scale/i,
     },
     tabelle: [
       ['Length', /^Folding rule of accuracy class II,/],
@@ -629,7 +639,7 @@ describe.each(SPRACHEN)('measuring instruments on the test method and the about 
   const fall = FALL[sprache];
   const mm = MESSMITTEL[sprache];
 
-  it('measures lengths with the folding rule of accuracy class II and diameters with the digital callipers, the same on both pages, rounded to whole millimetres and 0.01 mm; no clause of either says otherwise', async () => {
+  it('measures lengths with the folding rule of accuracy class II and diameters with the digital callipers, rounded to whole millimetres and 0.01 mm; the about page points there for them and names none; no clause of either says otherwise', async () => {
     const methode = main(await rendern(fall.methode.seite, fall.methode.pfad));
     const ueber = main(await rendern(fall.ueber.seite, fall.ueber.pfad));
     const teile = h2Abschnitte(methode);
@@ -644,9 +654,26 @@ describe.each(SPRACHEN)('measuring instruments on the test method and the about 
     }
     // The rounding, in the block of "Maße und Gewicht" / "Dimensions and weight".
     expect(absaetze(teile.find((a) => a.text === AUFBAU[sprache].eingeklappt[1])?.html ?? '')).toContain(mm.rundung);
-    const womit = h2Abschnitte(ueber).find((a) => a.text === mm.ueber.h2);
-    expect(womit, `„${mm.ueber.h2}“ on the about page`).toBeDefined();
-    expect(absaetze(womit!.html), 'instruments on the about page').toEqual(expect.arrayContaining(mm.ueber.eintraege));
+    // The about page: no section of the instruments any more, no instrument named; its section "Was ich teste" says
+    // where they are, with the link to the test method page.
+    const teileUeber = h2Abschnitte(ueber);
+    expect(
+      ueberschriften(ueber).filter((u) => u.text === mm.ueber.alteUeberschrift),
+      `heading „${mm.ueber.alteUeberschrift}“ on the about page`,
+    ).toEqual([]);
+    expect(text(ueber).match(mm.ueber.geraete), 'an instrument named on the about page').toBeNull();
+    const wasIchTeste = teileUeber.find((a) => a.text === mm.ueber.abschnitt);
+    expect(wasIchTeste, `„${mm.ueber.abschnitt}“ on the about page`).toBeDefined();
+    expect(
+      absaetze(wasIchTeste!.html).flatMap((a) => a.replace(/ (?=[.,])/g, '').split(/(?<=[.!?“’])\s+(?=\p{Lu})/u)),
+      'the sentence that points to the test method page',
+    ).toContain(mm.ueber.satz);
+    expect(
+      [...wasIchTeste!.html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+        .filter(([, attr]) => links(`<a${attr}>`, fall.ueber.pfad)[0] === absoluteUrl(fall.methode.pfad))
+        .map(([, , inhalt]) => text(inhalt)),
+      'the link to the test method page in that section, by its text',
+    ).toEqual([mm.ueber.link]);
 
     // A clause: a piece of a paragraph, list item, cell or summary between sentence ends, commas and semicolons.
     const funde = (
@@ -685,6 +712,66 @@ describe('the usable rod length is not called „freie Länge“ / „free lengt
     expect('über die ganze freie\n  Länge des Stabs'.match(FREI)).toHaveLength(1);
     expect(text(await methodeDe())).toContain('Freie Schnurlänge:');
     expect(text(await methodeEn())).toContain('Free cord length:');
+  });
+});
+
+/**
+ * The first item of "Grenzen des Verfahrens" / "Limits of the method" without the sentence on naming the tester, written
+ * out (operator's decision of 23 December 2026), and that sentence in the words of both languages, also as it stood on
+ * the about page („Den Tester nenne ich bei jedem Ergebnis: …“ / "I name the tester for every result: …").
+ */
+const GRENZEN: Record<Sprache, { h2: string; erster: string }> = {
+  de: {
+    h2: 'Grenzen des Verfahrens',
+    erster:
+      'Ich messe von Hand. Druck und Tempo eines Zugs messe ich nicht. Am besten vergleichbar sind Werte, die dieselbe Person mit denselben Referenzteilen gemessen hat.',
+  },
+  en: {
+    h2: 'Limits of the method',
+    erster:
+      'I measure by hand. I do not measure pressure or speed of a strike. Measurements made by the same person with the same reference parts are best suited for comparison.',
+  },
+};
+const TESTER_SATZ = /Tester\s+nenne\s+ich\s+bei\s+jedem\s+Ergebnis|name\s+the\s+tester\s+for\s+every\s+result/iu;
+
+describe.each(SPRACHEN)(
+  'the sentence on naming the tester for every result is gone (%s, 23 December 2026)',
+  (sprache) => {
+    const fall = FALL[sprache];
+
+    it('the first limit of the method ends before it, in the Markdown and on the page; the about page has it no more', async () => {
+      const md = await fall.markdown();
+      const methode = main(await rendern(fall.methode.seite, fall.methode.pfad));
+      for (const [wo, html] of [
+        ['Markdown', md],
+        ['page', methode],
+      ] as const) {
+        const grenzen = h2Abschnitte(html).find((a) => a.text === GRENZEN[sprache].h2);
+        expect(grenzen, `${wo}: „${GRENZEN[sprache].h2}“`).toBeDefined();
+        expect(absaetze(grenzen!.html)[0], `${wo}: the first limit`).toBe(GRENZEN[sprache].erster);
+        expect(text(html).match(TESTER_SATZ), `${wo}: the sentence on the tester`).toBeNull();
+      }
+      expect(text(main(await rendern(fall.ueber.seite, fall.ueber.pfad))).match(TESTER_SATZ), 'about page').toBeNull();
+    });
+  },
+);
+
+describe('no source of a page says that the tester is named with every result (23 December 2026)', () => {
+  it('in no text, page, component, data or public file', () => {
+    const site = new URL('../../', import.meta.url);
+    const dateien = ['src/', 'public/'].flatMap((ordner) =>
+      readdirSync(new URL(ordner, site), { recursive: true, encoding: 'utf8' })
+        .filter((d) => /\.(?:md|mdx|astro|ts|js|mjs|json|txt|html|svg|xml|ya?ml)$/.test(d))
+        .map((d) => `${ordner}${d}`),
+    );
+    expect(dateien.length, 'source files').toBeGreaterThan(50);
+    const funde = dateien.filter((d) => TESTER_SATZ.test(readFileSync(new URL(d, site), 'utf8').replace(/\s+/g, ' ')));
+    expect(funde).toEqual([]);
+    // Controls: the pattern finds both former sentences, also across a line break. (The tester stays in the product
+    // files: tests/unit/messdaten.test.ts.)
+    expect('Den Tester nenne ich bei jedem Ergebnis: „Funken & Stahl“.').toMatch(TESTER_SATZ);
+    expect('I name the tester for every result.').toMatch(TESTER_SATZ);
+    expect('Den Tester nenne ich\n  bei jedem Ergebnis.'.replace(/\s+/g, ' ')).toMatch(TESTER_SATZ);
   });
 });
 

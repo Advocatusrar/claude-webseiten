@@ -1,6 +1,6 @@
 {
   "_hinweis": "Parameter fuer die Rechner auf den Seiten /rechner/ und /nach-dem-feuerkurs/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers. Lebensdauer: wert ist eine Zahl oder eine Spanne { min, max }; die nutzbare Stablaenge (cm) ist die Laenge, die zum Schaben uebrig ist, nicht die Gesamtlaenge; step ist der Schritt des Reglers, genau die Genauigkeit eingegebener und uebernommener Messwerte. Altersgruppen: laenge_mm ist die Mindestlaenge (Gesamtlaenge des Stabs, ohne max heisst 'ab'), laenge_status 'regel' = Regel des Betreibers (Stand siehe stablaenge_nach_alter.stand); der optionale hinweis steht im Ergebnis der Gruppe. Reglerbereiche: 'kinder' (Seite Nach dem Feuerkurs) und 'erwachsene' (Seite /rechner/). Messwerte nur aus eigenen Tests eintragen.",
-  "stand": "2026-12-22",
+  "stand": "2026-12-23",
   "lebensdauer": {
     "parameter": {
       "abtrag_mg_pro_zug": {
@@ -82,7 +82,7 @@
         "bis": 17,
         "laenge_mm": { "min": 95 },
         "laenge_status": "regel",
-        "hinweis": "Ab diesem Alter darf es auch ein härterer Stab sein."
+        "hinweis": "Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein."
       },
       { "von": 18, "bis": 80, "laenge_mm": { "min": 75 }, "laenge_status": "regel" }
     ]

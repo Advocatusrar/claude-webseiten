@@ -67,6 +67,17 @@
 //   of a local run does not show; at the same widths in that font the marks for children and left-handers as above
 //   (set-marken.ts). Where DejaVu Sans is not installed that part is noted as an annotation and not run.
 //   "aus Foto" is no mark on the cards any more (a line "Herkunft Durchmesser", tests/unit/messdaten.test.ts).
+// - The thumbnail above the name only where the room beside it is too narrow (operator's decision of 23 December 2026:
+//   very narrow phones or much enlarged type, so that no name breaks inside a word, as „inc|h“ of "Forest Fundamentals
+//   Beast 8 (8 inch)" did with type at 150 % up to 318 px), in the same page load before the marks in DejaVu Sans, in
+//   the page font, with the root font size at 100, 150 and 200 % and widths from 280 to 1280 px (VORSCHAU): each card
+//   with a thumbnail has it either beside the name or above it; beside it no word of the name breaks and the name has
+//   room for the widest word of all set names in DejaVu Sans (measured on a probe drawn in it; the threshold of the
+//   container query is set for that font); above it the name spans the head, the room beside the thumbnail would have
+//   been too narrow for that word (at most VORSCHAU_SPIELRAUM_REM to spare), and only a word wider than the whole head
+//   of the card breaks (the limit in .claude/rules/vergleichstest.md, noted as an annotation). At 390 px with the default size the
+//   thumbnail stands beside the name, as before. With the card no size container (as in a browser without container
+//   queries) the thumbnail stands beside the name at every size and width. Both layouts must be seen.
 // - The jump link under the lead ("Zu den gemessenen Sets" / "To the measured sets", without a count since
 //   17 December 2026), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
 //   "Übersichtlichkeit bei sichtbaren Änderungen"): right after loading, the page not scrolled, the link wholly inside
@@ -80,6 +91,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import { htmlSeiten, pfad, test } from './crawl';
+import { schriftenDesTexts } from './hero-funken';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 import { BREITE_SCHRIFT } from './schriftgroesse';
 import { markenLage, pruefeMarken, pruefeMarkenKontrast } from './set-marken';
@@ -858,6 +870,141 @@ function pruefeAnnahmen(marken: Annahmen, seite: Seite, breit: boolean, wann: st
     .toEqual([]);
 }
 
+/**
+ * Where the thumbnail is checked against the room beside it (operator's decision of 23 December 2026, .claude/rules/
+ * vergleichstest.md): the root font size the page sets (100, 150 and 200 %; the container queries in rem follow it, the
+ * media queries keep 16 px per rem, so from 768 px the values stand right of the name, where it has less room), each at
+ * the widths around the places where the layout changes in the measurements of that day: at the default size between
+ * 310 and 320 px, at 150 % between 414 and 640 px and between 800 and 900 px, at 200 % between 414 and 640 px and
+ * between 1152 and 1280 px; 390 px with the default size is the phone the layout must not change on.
+ */
+const VORSCHAU = [
+  { wurzel: 100, breiten: [280, 300, 310, 320, 360, 390, 768, 1280] },
+  { wurzel: 150, breiten: [300, 320, 390, 414, 640, 768, 800, 900, 1280] },
+  { wurzel: 200, breiten: [320, 360, 390, 414, 640, 768, 1100, 1152, 1280] },
+];
+/**
+ * How much more room than the longest word of the set names in BREITE_SCHRIFT the name may have beside the thumbnail
+ * where the thumbnail stands above it (the threshold leaves a little to spare; more would move it above for nothing).
+ */
+const VORSCHAU_SPIELRAUM_REM = 0.25;
+
+/**
+ * The head of each card with a thumbnail (ids), laid out as delivered and again with the card no size container (as in
+ * a browser without container queries; then restored): whether the thumbnail stands above the name (the name below it,
+ * across the head) or beside it, the width of the name, and every word of the name that breaks across lines with its
+ * width on one line in its own font (words split at normal spaces: a no-break space keeps a number and its unit
+ * together). With the root font size, the width of the viewport, whether the media query of wide screens holds, and the
+ * widest word of all set names in the font of the probe (#vorschau-probe, its spans set to the size and weight of the
+ * names). Runs in the page.
+ */
+function vorschauLage(ids: string[]) {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const ersterName = document.querySelector('ul.set-karten .set-karte-name a, ul.set-karten .set-karte-name')!;
+  const nameStil = getComputedStyle(ersterName);
+  let laengstes = { wort: '', breite: 0 };
+  for (const span of document.querySelectorAll<HTMLElement>('#vorschau-probe > span')) {
+    span.style.fontSize = nameStil.fontSize;
+    span.style.fontWeight = nameStil.fontWeight;
+    span.style.letterSpacing = nameStil.letterSpacing;
+    const breite = span.getBoundingClientRect().width;
+    if (breite > laengstes.breite) laengstes = { wort: span.textContent ?? '', breite };
+  }
+  const wortBreite = (wort: string, el: Element) => {
+    const probe = document.createElement('span');
+    probe.textContent = wort;
+    probe.style.cssText = 'position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap';
+    probe.style.font = getComputedStyle(el).font;
+    probe.style.letterSpacing = getComputedStyle(el).letterSpacing;
+    document.body.append(probe);
+    const breite = probe.getBoundingClientRect().width;
+    probe.remove();
+    return breite;
+  };
+  const lage = (li: HTMLElement) => {
+    const kopf = li.querySelector('.set-karte-kopf')!.getBoundingClientRect();
+    const p = li.querySelector('.set-karte-kopf > picture')!.getBoundingClientRect();
+    const nameEl = li.querySelector('.set-karte-name')!;
+    const n = nameEl.getBoundingClientRect();
+    const gebrochen: { wort: string; breite: number }[] = [];
+    const gang = document.createTreeWalker(nameEl, NodeFilter.SHOW_TEXT);
+    for (let t = gang.nextNode() as Text | null; t; t = gang.nextNode() as Text | null) {
+      for (const w of t.data.matchAll(/[^ \t\n\r\f]+/g)) {
+        const bereich = document.createRange();
+        bereich.setStart(t, w.index);
+        bereich.setEnd(t, w.index + w[0].length);
+        const zeilen = new Set([...bereich.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+        if (zeilen.size > 1) gebrochen.push({ wort: w[0], breite: wortBreite(w[0], t.parentElement!) });
+      }
+    }
+    return {
+      oben: p.bottom <= n.top + 0.5 && Math.abs(n.left - p.left) <= 0.5 && n.right >= kopf.right - 0.5,
+      neben: p.right <= n.left + 0.5 && p.top < n.bottom && n.top < p.bottom,
+      name: n.width,
+      kopf: kopf.width,
+      gebrochen,
+    };
+  };
+  const karten = ids.map((id) => {
+    const li = document.getElementById(id) as HTMLElement;
+    const mit = lage(li);
+    li.style.setProperty('container-type', 'normal');
+    const ohne = lage(li);
+    li.style.removeProperty('container-type');
+    return { id, karte: li.matches('ul.set-karten > li.set-karte'), mit, ohne };
+  });
+  return { rem, fenster: innerWidth, breit: matchMedia('(min-width: 48rem)').matches, laengstes, karten };
+}
+type Vorschaulage = ReturnType<typeof vorschauLage>;
+
+/**
+ * The thumbnail only where the room beside it is enough (operator's decision of 23 December 2026): each card with a
+ * thumbnail has it above or beside the name. Beside it no word of the name breaks, and (with `dejavu`, the probe drawn
+ * in BREITE_SCHRIFT) the name has room for the widest word of all set names in that font; above it the name spans the
+ * head, the room beside it would have been too narrow for that word (VORSCHAU_SPIELRAUM_REM to spare), and only a word
+ * wider than the whole head breaks (the limit; returned for the annotations). Without container queries the thumbnail
+ * stays beside the name, as before. Returns per card where the thumbnail stood and the words that broke by the limit.
+ */
+function pruefeVorschau(lage: Vorschaulage, dejavu: boolean, wann: string) {
+  const { laengstes, rem } = lage;
+  expect(lage.karten.length, `cards with a thumbnail ${wann}`).toBe(FOTO_IDS.length);
+  return lage.karten.map((k) => {
+    const was = `${k.id} ${wann}`;
+    expect.soft(k.karte, `${was}: a card of the list`).toBe(true);
+    expect
+      .soft([k.mit.oben, k.mit.neben], `${was}: the thumbnail either above or beside the name`)
+      .toContainEqual(true);
+    expect.soft(k.mit.oben && k.mit.neben, `${was}: the thumbnail either above or beside the name`).toBe(false);
+    expect.soft(k.ohne.neben, `${was}: without container queries the thumbnail beside the name`).toBe(true);
+    if (k.mit.neben) {
+      expect.soft(k.mit.gebrochen, `${was}: words of the name broken beside the thumbnail`).toEqual([]);
+      if (dejavu)
+        expect
+          .soft(
+            k.mit.name,
+            `${was}: room for „${laengstes.wort}“ (${laengstes.breite.toFixed(1)} px in ${BREITE_SCHRIFT})`,
+          )
+          .toBeGreaterThanOrEqual(laengstes.breite - 0.5);
+    }
+    if (k.mit.oben) {
+      if (dejavu)
+        expect
+          .soft(
+            k.ohne.name,
+            `${was}: thumbnail above the name although „${laengstes.wort}“ (${laengstes.breite.toFixed(1)} px in ${BREITE_SCHRIFT}) fits beside it`,
+          )
+          .toBeLessThan(laengstes.breite + VORSCHAU_SPIELRAUM_REM * rem);
+      expect
+        .soft(
+          k.mit.gebrochen.filter((w) => w.breite <= k.mit.kopf + 0.5),
+          `${was}: words of the name broken that fit the width of the head (${k.mit.kopf.toFixed(1)} px)`,
+        )
+        .toEqual([]);
+    }
+    return { id: k.id, oben: k.mit.oben, grenze: k.mit.gebrochen.map((w) => w.wort) };
+  });
+}
+
 /** A card in the accessibility tree: its images, headings with level, links, terms, definitions, marks, groups, and anything else. */
 type Baumkarte = {
   bilder: string[];
@@ -1279,6 +1426,69 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
         'marks without their outline in forced colours',
       ).toEqual([]);
       await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
+
+      // The thumbnail above the name where the room beside it is too narrow (operator's decision of 23 December 2026), in
+      // the page font of the run, at the sizes and widths of VORSCHAU (the root font size set and removed again). The
+      // room is measured against the widest word of all set names in BREITE_SCHRIFT, on a probe checked to be drawn in it;
+      // where it is not installed that comparison is noted and left out, the rest runs.
+      await test.step('the thumbnail above the name only where the room beside it is too narrow', async () => {
+        await page.evaluate((schrift) => {
+          const probe = document.createElement('div');
+          probe.id = 'vorschau-probe';
+          probe.style.cssText =
+            'position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: hidden; visibility: hidden';
+          const woerter = [...document.querySelectorAll('ul.set-karten .set-karte-name')].flatMap((h) =>
+            (h.textContent ?? '').trim().split(/[ \t\n\r\f]+/),
+          );
+          for (const wort of new Set(woerter)) {
+            const span = document.createElement('span');
+            span.textContent = wort;
+            span.style.cssText = 'display: block; width: max-content; white-space: nowrap';
+            span.style.setProperty('font-family', `'${schrift}'`, 'important');
+            probe.append(span);
+          }
+          document.body.append(probe);
+        }, BREITE_SCHRIFT);
+        const probeSchriften = await schriftenDesTexts(page, ['#vorschau-probe > span']);
+        const dejavu = probeSchriften.length > 0 && probeSchriften.every((n) => n.startsWith(`${BREITE_SCHRIFT} (`));
+        if (!dejavu)
+          test.info().annotations.push({
+            type: `thumbnail: room in ${BREITE_SCHRIFT} not checked`,
+            description: `${BREITE_SCHRIFT} is not installed: the probe is drawn with ${probeSchriften.join(', ') || 'nothing'}`,
+          });
+        const gesehen = { oben: 0, neben: 0 };
+        const grenze: string[] = [];
+        for (const { wurzel, breiten } of VORSCHAU) {
+          const stil = await page.addStyleTag({ content: `html { font-size: ${wurzel}% }` });
+          for (const breite of breiten) {
+            await page.setViewportSize({ width: breite, height: HANDY.height });
+            const lage = await page.evaluate(vorschauLage, FOTO_IDS);
+            const wann = `at ${breite} px, root font size ${wurzel} %`;
+            expect([lage.fenster, lage.rem], `viewport and root font size ${wann} (control)`).toEqual([
+              breite,
+              (16 * wurzel) / 100,
+            ]);
+            for (const k of pruefeVorschau(lage, dejavu, wann)) {
+              gesehen[k.oben ? 'oben' : 'neben'] += 1;
+              if (k.grenze.length) grenze.push(`${k.id} ${wann}: ${k.grenze.join(', ')}`);
+              if (wurzel === 100 && breite === HANDY.width)
+                expect(
+                  k.oben,
+                  `${k.id}: at ${HANDY.width} px with the default size the thumbnail beside the name`,
+                ).toBe(false);
+            }
+          }
+          await stil.evaluate((el) => (el as Element).remove());
+        }
+        await page.locator('#vorschau-probe').evaluate((el) => el.remove());
+        // Both layouts were seen, so neither check ran empty.
+        expect(gesehen.oben, 'states with the thumbnail above the name').toBeGreaterThan(0);
+        expect(gesehen.neben, 'states with the thumbnail beside the name').toBeGreaterThan(0);
+        test.info().annotations.push({
+          type: 'thumbnail: words wider than the whole head, broken (the limit)',
+          description: `/${seite.pfad}: ${grenze.join('; ') || 'none'}`,
+        });
+      });
 
       // The marks of the small screens in a wider font: in the font of the CI the marks of the former table broke
       // across two lines at 360 px, where the page font of a local run has room. BREITE_SCHRIFT forced as the page

@@ -1,0 +1,68 @@
+---
+// "Dein Feuerstahl-Set" on the start page, beside the overview photo: the drawing with numbers and
+// the three parts as a list, each a link to where the site answers its question.
+import SetZeichnung from './SetZeichnung.astro';
+import { pfade, pfadeEn, url } from '../lib/url';
+import type { Sprache } from '../lib/sprache';
+
+interface Props {
+  sprache?: Sprache;
+  /** Id of the striker article in the language of the page; without it the striker line is no link. */
+  strikerArtikel?: string;
+}
+const { sprache = 'de', strikerArtikel } = Astro.props;
+const en = sprache === 'en';
+const p = en ? pfadeEn : pfade;
+// The heading of the striker article below which it says what to look for in the grip.
+const griffAnker = en
+  ? 'what-should-you-look-for-when-choosing-your-striker'
+  : 'worauf-solltest-du-bei-der-auswahl-deines-strikers-achten';
+const t = en
+  ? {
+      id: 'your-set',
+      titel: 'Your ferro rod set',
+      zeichnung: 'Drawing of a ferro rod set: rod (1), striker (2) and cord (3).',
+    }
+  : {
+      id: 'dein-set',
+      titel: 'Dein Feuerstahl-Set',
+      zeichnung: 'Zeichnung eines Feuerstahl-Sets: Stab (1), Striker (2) und Schnur (3).',
+    };
+const teile = [
+  {
+    name: en ? 'Rod' : 'Stab',
+    frage: en ? 'How much room is left for scraping?' : 'Wie viel Platz bleibt zum Schaben?',
+    ziel: url(`${p.rechner}#stab-uebrig`),
+  },
+  {
+    name: 'Striker',
+    frage: en ? 'Does the striker sit well in your hand?' : 'Liegt der Striker gut in der Hand?',
+    ziel: strikerArtikel && url(`${p.artikel(strikerArtikel)}#${griffAnker}`),
+  },
+  {
+    name: en ? 'Cord' : 'Schnur',
+    frage: en ? 'Joins rod and striker.' : 'Verbindet Stab und Striker.',
+    ziel: url(`${p.vergleichstest}#sets`),
+  },
+];
+---
+
+<section class="dein-set" aria-labelledby={t.id}>
+  <h2 id={t.id}>{t.titel}</h2>
+  <SetZeichnung beschriftung={t.zeichnung} />
+  <ol class="set-teile">
+    {teile.map((teil) => (
+      <li>
+        {teil.ziel ? (
+          <a href={teil.ziel}>
+            <strong>{teil.name}:</strong> {teil.frage}
+          </a>
+        ) : (
+          <span>
+            <strong>{teil.name}:</strong> {teil.frage}
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+</section>

@@ -152,7 +152,8 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
 - **Neue Messgrößen:** welche Spalten die Excel-Datei enthält und wie sie gemessen
   wurden. Klärung in Schritt 2.
 - **Feuerkurs:** Angaben zum Feuerkurs (Name, Ort, Link) werden erst erfragt, wenn es 4
-  Rechner und mindestens 5 eigene Blogartikel des Betreibers gibt.
+  Rechner und mindestens 5 eigene Blogartikel des Betreibers gibt; Kurseinladungen und Kursanfragen kommen vorerst nicht auf
+  die Website (Entscheidung vom 23.12.2026).
 - **Search Console (eingerichtet am 01.12.2026):** Domain `funkenundstahl.de` per TXT-Eintrag bei Strato
   bestätigt, Sitemap `https://funkenundstahl.de/sitemap-index.xml` eingereicht. Der TXT-Eintrag bleibt dauerhaft.
   Neue Seiten kommen bei jedem Build automatisch in die Sitemap, nichts neu einreichen.

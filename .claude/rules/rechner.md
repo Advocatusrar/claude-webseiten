@@ -3,6 +3,7 @@ paths:
   - 'site/src/data/rechner.json'
   - 'site/src/lib/{rechner,rechner-en,rechner-staebe,regler}.ts'
   - 'site/src/components/Rechner*.astro'
+  - 'site/src/components/StabUebrig.astro'
   - 'site/src/pages/{rechner,nach-dem-feuerkurs}.astro'
   - 'site/src/pages/en/{calculators,after-the-fire-lighting-course}.astro'
   - 'site/src/pages/{index,vergleichstest}.astro'
@@ -25,7 +26,8 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
 - „So rechnet der Rechner“ und „Parameter“ sind aufklappbar (auf „Nach dem Feuerkurs“ dazu „Alle Altersgruppen“):
   `<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript. Der Titel steht als `<h3 class="aufklapp-titel">` in der
   `<summary>`, damit die Überschriftennavigation ihn erreicht.
-- Anker: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich. Die Vergleichsseite hat nur einen kurzen
+- Anker: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich, dazu `#stab-uebrig` (Ziel der Zeile „Stab“ in
+  „Dein Feuerstahl-Set“ auf der Startseite). Die Vergleichsseite hat nur einen kurzen
   Hinweisabschnitt mit Link; seine id `rechner` (englisch `calculators`) und die leeren `<span id="rechner-lebensdauer">` und
   `<span id="rechner-alter">` darin bleiben, sie fangen alte Links auf.
 
@@ -42,6 +44,9 @@ Gliederung und Festlegungen des Betreibers vom 22.12.2026:
 
 - Reihenfolge: H2 und genau ein Satz; Auswahl „Welcher Stab?“ (natives `<select>`); Eingaben; Ergebnis; „So rechnet der Rechner“ und
   „Parameter“ eingeklappt. Die Auswahl ist der erste Bedienschritt und bei 390 × 844 ohne Scrollen sichtbar.
+- Zwischen Ergebnis und „So rechnet der Rechner“ steht sichtbar „Wie viel Stab bleibt übrig?“ (`StabUebrig.astro`, `#stab-uebrig`,
+  Entscheidung vom 23.12.2026), nur hier: ein gemessener Stab (Beast 8) mit Gesamtlänge, Griff, Länge zum Schaben, Anteil und
+  „Eigene Messung, Stand <Datum>“. Alle Werte und das Datum kommen beim Bauen aus den Produktdaten (`messungen`).
 - Auswahl: „Eigener Stab“ (Standard: 6 cm nutzbare Stablänge, 10 mm Durchmesser) oder ein gemessener Stab aus
   `src/content/produkte/stab-*.json` (`src/lib/rechner-staebe.ts`). Er füllt beide Werte und zeigt eine Zeile zu Griff und
   Paracordverlängerung am Stab (ohne Schnurloch „kein Schnurloch“), alles aus den Produktdaten. Ändert der Leser einen der beiden
@@ -78,7 +83,8 @@ eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
 
 Altersrechner (`stablaenge_nach_alter`, Entscheidung des Betreibers vom 18.12.2026): Die Längen sind die
 Mindest-Gesamtlänge des Stabs und eine Regel des Betreibers: 5 bis 8 Jahre mindestens 20 cm, 9 bis 11 Jahre 15 cm, 12 bis 14 Jahre
-12 cm, 15 bis 17 Jahre 9,5 cm (ab diesem Alter darf es auch ein härterer Stab sein, ohne Markennamen), ab 18 Jahren 7,5 cm. Jede
+12 cm, 15 bis 17 Jahre 9,5 cm (Hinweis „Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein.“, als Einschätzung
+gekennzeichnet, Entscheidung vom 23.12.2026; ohne Markennamen), ab 18 Jahren 7,5 cm. Jede
 Gruppe hat `laenge_status: regel`; `laenge_mm` hat nur `min` („ab 200 mm“, `spanneText`), der optionale `hinweis` einer Gruppe steht
 in deren Ergebnis (Übersetzung in `hinweisEn()` in `src/lib/rechner-en.ts`; unbekannter Text bricht den Build ab). Der
 Altersrechner zeigt keinen Durchmesser, keine Aufsicht, keine Herkunft der Werte und keinen Kasten „Vorläufige Werte“. Im Ergebnis

@@ -62,11 +62,18 @@ describe('English calculator presentation', () => {
     expect(hinweisEn(undefined)).toBe('');
     expect(hinweisEn(null)).toBe('');
     expect(() => hinweisEn('Ein neuer Hinweis.')).toThrow(/Missing English translation/);
-    // the notes of the groups before 18 December 2026 are gone with them: their translations too
+    // The note of 15 to 17 is the operator's assessment since 23 December 2026, in English "In my assessment" as in the
+    // set finder ("Hard ferro rod (my assessment)"), written out.
+    expect(hinweisEn('Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein.')).toBe(
+      'In my assessment, a harder rod is also allowed from this age.',
+    );
+    // the notes of the groups before 18 December 2026 are gone with them: their translations too; and the note of
+    // 15 to 17 without "Nach meiner Einschätzung" (until 23 December 2026)
     for (const old of [
       'Platzhalter. Wird ersetzt, sobald ich eigene Erfahrungswerte habe.',
       'Stab mit mindestens 20 cm Gesamtlänge, geeignet für Kinder ab 5 Jahren.',
       'Stab mit mindestens 7,5 cm Gesamtlänge.',
+      'Ab diesem Alter darf es auch ein härterer Stab sein.',
     ])
       expect(() => hinweisEn(old), old).toThrow(/Missing English translation/);
   });

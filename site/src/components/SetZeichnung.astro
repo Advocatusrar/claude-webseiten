@@ -1,0 +1,92 @@
+---
+// Drawing of a ferro rod set with the numbers 1 to 3 (rod, striker, cord), without words: the
+// words stand next to it as HTML (DeinSet.astro). Inline SVG, so the colours follow the page in
+// the light and the dark scheme (classes in global.css). Delivered by the operator, adapted for
+// the site (docs/bildnachweise.md).
+interface Props {
+  beschriftung: string;
+}
+const { beschriftung } = Astro.props;
+---
+
+<svg class="set-zeichnung" viewBox="36 163 640 278" width="640" height="278" role="img" aria-label={beschriftung}>
+  <defs>
+    <linearGradient id="set-metall" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c5758" />
+      <stop offset=".25" stop-color="#adb5b1" />
+      <stop offset=".52" stop-color="#727c79" />
+      <stop offset="1" stop-color="#313a3a" />
+    </linearGradient>
+    <linearGradient id="set-griff" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#487854" />
+      <stop offset="1" stop-color="#204736" />
+    </linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(169 268) scale(0.82)">
+      <rect
+        class="z-kante"
+        x="236"
+        y="-29.7"
+        width="372"
+        height="59.4"
+        rx="5"
+        fill="url(#set-metall)"
+        stroke-width="3"
+      />
+      <path
+        d="M277-17l180-1M291-8l161-1M305 1l142-1M319 10l123-1M333 19l104-1"
+        stroke="#303b37"
+        stroke-width="1.6"
+        fill="none"
+      />
+      <path
+        class="z-kante"
+        d="M0 -21 Q0 -42 26 -47 L72 -54 Q110 -57 140 -46 L211 -37 Q231 -36 238 -45 L249.6 -45 V45 H238 Q228 36 211 37 L140 46 Q100 57 72 54 L26 47 Q0 42 0 21Z"
+        stroke-width="3"
+        fill="url(#set-griff)"
+      />
+      <path d="M15 -24 Q86 -58 160 -31" stroke="#88ab86" stroke-width="3" fill="none" />
+      <path
+        d="M103-22l-12 44M127-22l-12 44M151-22l-12 44M175-22l-12 44M199-22l-12 44"
+        stroke="#183b2c"
+        stroke-width="7"
+      />
+      <circle cx="40" cy="0" r="18" fill="#142d24" />
+      <circle class="z-loch" cx="40" cy="0" r="12" />
+    </g>
+    <g transform="translate(220 380) rotate(-90) scale(1.08)">
+      <path class="z-kante" d="M-42 97V-2Q-42 -38 0 -38Q42 -38 42 -2V97Z" stroke-width="3" fill="url(#set-griff)" />
+      <circle cx="0" cy="0" r="15" fill="#142d24" />
+      <circle class="z-loch" cx="0" cy="0" r="10" />
+      <path d="M-26 32h52M-26 49h52M-26 66h52" stroke="#152f21" stroke-width="6" />
+      <path class="z-kante" d="M-38 88H38L50 125V149H-50V125Z" stroke-width="3" fill="url(#set-metall)" />
+      <path d="M-44 142H44" stroke="#f4f4e3" stroke-width="3" />
+    </g>
+    <g fill="none">
+      <path d="M202 268C84 268 33 325 73 389S164 380 220 380" stroke="#602f17" stroke-width="14" />
+      <path d="M202 268C84 268 33 325 73 389S164 380 220 380" stroke="#fc9145" stroke-width="10" />
+      <path
+        d="M202 268C84 268 33 325 73 389S164 380 220 380"
+        stroke="#994016"
+        stroke-width="6"
+        stroke-dasharray="1 9"
+      />
+    </g>
+    <path class="z-zeiger" d="M545 215V243M422 380H385M65 254V305" stroke-width="3" />
+    <circle class="z-marke" cx="545" cy="191" r="23" />
+    <circle class="z-marke" cx="446" cy="380" r="23" />
+    <circle class="z-marke" cx="65" cy="231" r="23" />
+    <g class="z-zahl" text-anchor="middle" font-size="30" font-weight="700">
+      <text x="545" y="201.5">
+        1
+      </text>
+      <text x="446" y="390.5">
+        2
+      </text>
+      <text x="65" y="241.5">
+        3
+      </text>
+    </g>
+  </g>
+</svg>

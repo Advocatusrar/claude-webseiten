@@ -51,7 +51,7 @@ export interface Altersgruppe {
    */
   laenge_status?: Status;
   status?: Status;
-  /** Note on the group, shown in its result (for 15 to 17: "Ab diesem Alter darf es auch ein härterer Stab sein."). */
+  /** Note on the group, shown in its result (for 15 to 17: the operator's assessment that a harder rod is also allowed from this age). */
   hinweis?: string | null;
   begruendung?: string | null;
   quelle?: unknown;
