@@ -9,8 +9,8 @@
 //   section boundary; empty elements (br, img, hr, …) do not open one. No such second H2, or another first element:
 //   undefined (the page then does not split, Ueberschriften.astro). The two parts are the whole text, nothing lost or
 //   doubled.
-// The real articles: the four with a title photo that begin with "Kurz gesagt" / "In short" (operator's list), and
-// none of the others of either language. Pages rendered with the rule: titelbild-seite.test.ts; delivered pages:
+// The real articles: the six with a title photo that begin with "Kurz gesagt" / "In short" (operator's list of
+// 18 December 2026, and since 23 December 2026 the article on using a rod), and none of the others of either language. Pages rendered with the rule: titelbild-seite.test.ts; delivered pages:
 // tests/e2e/bilder.spec.ts.
 import { describe, expect, it } from 'vitest';
 import { beginntMitKurzGesagt, KURZ_GESAGT, teileNachKurzGesagt } from '../../src/lib/kurz-gesagt';
@@ -136,18 +136,19 @@ describe('teileNachKurzGesagt', () => {
 describe('the real articles', () => {
   /**
    * The published articles named in the outline of the change (18 December 2026): those whose title photo goes behind
-   * "Kurz gesagt" / "In short", and those that keep it in the header (the article on using a rod has its summary
-   * further down; the striker article has no title photo and "Kurz gesagt:" as a paragraph after a first sentence).
-   * A new article may follow either way; it is not listed here.
+   * "Kurz gesagt" / "In short" (since 23 December 2026 also the article on using a rod, which then got "Kurz gesagt" at
+   * the top: operator's approval, package 10 no. 14), and the one that does not begin with it (the striker article has
+   * no title photo and "Kurz gesagt:" as a paragraph after a first sentence). A new article may follow either way; it is
+   * not listed here.
    */
   const FAELLE = {
     de: {
-      mit: ['feuerstahl-mit-kindern', 'feuerstahl-worauf-achten'],
-      ohne: ['feuerstahl-benutzen', 'striker-worauf-achten'],
+      mit: ['feuerstahl-benutzen', 'feuerstahl-mit-kindern', 'feuerstahl-worauf-achten'],
+      ohne: ['striker-worauf-achten'],
     },
     en: {
-      mit: ['buying-a-ferro-rod', 'ferro-rods-with-children'],
-      ohne: ['how-to-use-a-ferro-rod', 'buying-a-striker'],
+      mit: ['buying-a-ferro-rod', 'ferro-rods-with-children', 'how-to-use-a-ferro-rod'],
+      ohne: ['buying-a-striker'],
     },
   };
   const artikel = {

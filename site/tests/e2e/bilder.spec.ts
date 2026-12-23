@@ -4,8 +4,10 @@
 //     div.prose), as <picture> with an AVIF source and a WebP img in several widths, with width and height in the
 //     proportions of the photo, loaded at once (eager, fetchpriority high, decoding sync), alt text as in the front
 //     matter. If its text begins with the H2 „Kurz gesagt“ / “In short” and has a second H2 (operator, 18 December
-//     2026; the four articles in FOTO_NACH_KURZ_GESAGT), the same picture stands instead directly between that section
-//     (first div.prose) and the rest of the text from the second H2 (second div.prose), with decoding async. Its og:image is a JPEG of
+//     2026; the articles in FOTO_NACH_KURZ_GESAGT, since 23 December 2026 also the article on using a rod), the
+//     same picture stands instead directly between that section (first div.prose) and the rest of the text from the
+//     second H2 (second div.prose), with decoding async. Since then no published article keeps its photo in the header:
+//     that case is checked in tests/unit/titelbild-seite.test.ts and here only for an article that has it. Its og:image is a JPEG of
 //     exactly 1200 × 630 on the own address (og:image:type image/jpeg), and BlogPosting.image names the same address.
 //     A product page of a set (produktquellen.ts) has the photo of the set it shows as og:image, a JPEG of exactly
 //     1200 × 630 as well. Every other page keeps og-bild.png; on every page the declared type and size of og:image are
@@ -230,12 +232,18 @@ const KURZ_GESAGT: Record<Sprache, RegExp> = {
   de: /^##[ \t]+Kurz gesagt(?![\p{L}\p{N}])/u,
   en: /^##[ \t]+In short(?![\p{L}\p{N}])/u,
 };
-/** Articles named in the outline of the change whose title photo stands behind „Kurz gesagt“ (control for the rule above). */
+/**
+ * Articles named in the outline of the change whose title photo stands behind „Kurz gesagt“ (control for the rule
+ * above): the four of 18 December 2026 and the article on using a rod, which begins with „Kurz gesagt“ since
+ * 23 December 2026 (operator's approval, package 10 no. 14).
+ */
 const FOTO_NACH_KURZ_GESAGT = [
+  'blog/feuerstahl-benutzen/',
   'blog/feuerstahl-mit-kindern/',
   'blog/feuerstahl-worauf-achten/',
   'en/blog/ferro-rods-with-children/',
   'en/blog/buying-a-ferro-rod/',
+  'en/blog/how-to-use-a-ferro-rod/',
 ];
 
 /** A scalar of YAML as the front matter writes it: "double", 'single' or plain (comment removed). */

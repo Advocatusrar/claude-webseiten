@@ -41,8 +41,8 @@ draft: false
 - Das Feuerstarter-Set aus Stab und Striker in die Hosentasche oder einen Beutel transportieren, nie um den Hals.
 - Der Untergrund ist frei von trockenem Gras und Laub.
 - Wasser oder Sand steht in Griffweite.
-- Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.
-- Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Zugrichtung.
+- Die Funken fliegen möglichst zielgerichtet ins Zundernest, nie auf das Kind selbst oder auf andere Menschen.
+- Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Flugrichtung der Funken.
 - Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.
 - Ein Telefon für den Notruf 112 ist dabei.
 - Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
@@ -58,7 +58,7 @@ Hilfreicher als die Zahl auf der Packung sind ein paar Fragen, die nur du für d
 - Hört dein Kind sofort auf, wenn du „Stopp“ sagst?
 - Kann es eine Weile ruhig an einer Stelle sitzen bleiben?
 - Versteht es, dass Funken und Glut heiß sind, auch wenn sie nicht mehr leuchten?
-- Hat es genug Kraft, den Stab fest auf den Untergrund zu drücken, ohne dass er wegrutscht?
+- Hat es genug Kraft, den Striker ruhig zu halten und gleichzeitig den Stab zurückzuziehen?
 - Will es das selbst, oder kommt der Wunsch eher von dir?
 
 Wenn du bei einer dieser Fragen zögerst: Warte noch, oder übe erst die Bewegung ohne Zunder.
@@ -75,7 +75,7 @@ Wie viel Selbstständigkeit später möglich ist, entscheidest du.
 
 Was vor dem ersten Funken bereitliegen muss, steht in der Checkliste oben.
 
-Funken fliegen in Zugrichtung. Sie können trockenes Gras, Laub, Haare oder Kleidung entzünden.
+Funken können trockenes Gras, Laub, Haare oder Kleidung entzünden.
 
 Feuer im und am Wald ist gesetzlich geregelt. Die Regeln habe ich noch nicht für die einzelnen Bundesländer recherchiert. Frag im Zweifel bei der Gemeinde oder beim zuständigen Forstamt nach. Mehr dazu findest du im Artikel über [Regeln und Sicherheit beim Feuermachen](../feuer-machen-regeln-sicherheit/).
 
@@ -84,12 +84,12 @@ Feuer im und am Wald ist gesetzlich geregelt. Die Regeln habe ich noch nicht fü
 Plane für die ersten Male kein Lagerfeuer ein. Das Ziel ist ein sauberer Funke, nicht eine große Flamme.
 
 1. **Zuschauen.** Du schlägst ein paar Funken und erklärst dabei, wie du den Stab hältst, wie der Striker aufliegt und wohin die Funken fliegen.
-2. **Ohne Zunder üben.** Das Kind übt die Bewegung erst einmal trocken. Die Spitze des Stabs steht dabei fest auf dem Boden oder auf einer nicht brennbaren Unterlage.
-3. **Striker ruhig halten.** Für den Anfang bietet es sich an, den Striker ruhig zu halten und den Stab zurückzuziehen. So bleibt die Hand mit dem Striker an einer Stelle und stößt nicht in den Zunder.
+2. **Ohne Zunder üben.** Das Kind übt die Bewegung erst einmal trocken, über einer nicht brennbaren Unterlage.
+3. **Striker ruhig halten.** Für den Anfang bietet es sich an, den Striker ruhig zu halten und den Stab zurückzuziehen. So bleibt die Hand mit dem Striker an einer Stelle und stößt nicht in den Zunder. Der Stab liegt nicht auf dem Boden auf, er hängt in der Luft. Dann lässt er sich besser zurückziehen.
 4. **Kleiner Zunder.** Erst wenn die Bewegung sitzt, kommt eine kleine Menge Zunder auf nicht brennbarem Untergrund dazu. Eine kleine Menge brennt schnell wieder ab.
 5. **Löschen gehört dazu.** Am Ende löscht das Kind selbst mit Wasser oder Sand. Danach kontrolliert ihr gemeinsam, dass nichts mehr glimmt.
 
-Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für das Kind sicher anfühlt. Achte nur darauf, dass die Zugrichtung trotzdem vom Körper weg zeigt. Mehr dazu steht im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
+Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für das Kind sicher anfühlt. Achte dann besonders darauf, wohin die Funken fliegen. Mehr dazu steht im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
 
 ## Welcher Feuerstahl passt zu einer Kinderhand?
 

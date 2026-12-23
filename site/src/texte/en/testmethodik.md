@@ -146,7 +146,7 @@ A ferro rod produces sparks, not a flame, and therefore needs dry, fine-fibred t
 **Specifications:**
 
 - **Standard tinder:** pure cotton medical wool, without additives such as petroleum jelly or wax. For each round, 0.5 g is weighed out and teased apart loosely. All rounds in a test series use the same packet, stored closed and dry.
-- **Set-up:** The tinder lies on a fireproof surface behind a windbreak. At the start of each strike the rod tip is directly against the tinder.
+- **Set-up:** The tinder lies on a fireproof surface behind a windbreak. At the start of each strike the rod tip is right at the tinder. The rod does not rest on anything; it hangs in the air.
 - **Counting:** Every strike counts, including one without sparks. Ignition means an open flame on the tinder; smouldering is not enough.
 - **Maximum:** 30 strikes per round. If the tinder is not burning by then, I record ‘no ignition’.
 - **Rounds:** five, each with fresh tinder.
@@ -204,7 +204,7 @@ Even ‘Yes’ means only with an adult directly beside the child. How to strike
 In my own tests I also pay attention to these points:
 
 - **Edges and burrs:** visual inspection and feeling with a fingertip, on handles, eyelets, clips and the striker away from its working edge.
-- **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the movement be made away from the body?
+- **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?
 - **Tether:** Does it hold the rod and striker together so that neither part is lost?
 
 Children only take part with their parents’ consent.

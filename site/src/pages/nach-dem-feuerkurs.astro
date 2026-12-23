@@ -1,16 +1,18 @@
 ---
 // "Nach dem Feuerkurs": page for parents whose child took part in the operator's fire-lighting course. Only statements
-// that exist elsewhere on the site and are sourced there: those of the article "Feuerstahl mit Kindern" (safety
-// points and checklist, each item verbatim, so no new claim comes in), the calculator for rod size by age (RechnerAlter,
-// as on /rechner/, here with `kinderSeite`: its introduction then adds the sentence that the values do not decide
-// whether a child may strike sparks) and the comparison page. Order: head, safety points, calculator, checklist, measured
-// sets. The supervision sentence stands twice on purpose (safety points and checklist; decision of the operator
-// 18.12.2026), the result of the calculator has no supervision row. The text about the course itself comes from the
-// operator and is not written yet: it belongs at the marked spot below, until then nothing is shown there. Not in the
-// main navigation; linked from the home page ("Sicherheit zuerst"), the article "Feuerstahl mit Kindern" ("Kurz gesagt"),
-// the target group page "Eltern und Kinder" and "Über mich". English translation:
+// that exist elsewhere on the site and are sourced there: those of the article "Feuerstahl mit Kindern" (safety points
+// and checklist, each item verbatim, so no new claim comes in), the calculator for rod size by age (RechnerAlter, as on
+// /rechner/, here with `kinderSeite`: its introduction then adds the sentence that the values do not decide whether a
+// child may strike sparks) and the comparison page. Order: head, safety points, calculator, checklist (with a pointer
+// to the article "Feuerstahl richtig benutzen" below it, for when hardly any sparks come), measured sets. The
+// supervision sentence stands twice on purpose (safety points and checklist; decision of the operator 18.12.2026), the
+// result of the calculator has no supervision row. The text about the course itself comes from the operator and is not
+// written yet: it belongs at the marked spot below, until then nothing is shown there. Not in the main navigation;
+// linked from the home page ("Sicherheit zuerst"), the article "Feuerstahl mit Kindern" ("Kurz gesagt"), the target
+// group page "Eltern und Kinder" and "Über mich". English translation:
 // src/pages/en/after-the-fire-lighting-course.astro.
-// The pointer to the calculator at the end of "Und die gemessenen Sets?" always stands, whatever the ratings of the sets.
+// The pointer to the calculator at the end of "Und die gemessenen Sets?" always stands, whatever the ratings of the
+// sets.
 // "einen Feuerkurs bei mir besucht": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
 // Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
 // gives the course. One statement depends on data and is computed: the suitability of the measured sets for children
@@ -28,7 +30,10 @@ import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { einheitenSchuetzen } from '../lib/einheiten';
 
-const kinderArtikel = (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
+const artikel = await alleArtikel();
+const kinderArtikel = artikel.find((a) => a.id === 'feuerstahl-mit-kindern');
+// The article on using a rod, linked after the checklist for when hardly any sparks come.
+const benutzenArtikel = artikel.find((a) => a.id === 'feuerstahl-benutzen');
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -90,7 +95,6 @@ const jsonLd = [
 
       <h2>Die wichtigsten Sicherheitspunkte</h2>
       <ul>
-        <li>Funken fliegen in Zugrichtung.</li>
         <li>
           Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort
           eingreifen kann.
@@ -123,14 +127,24 @@ const jsonLd = [
         </li>
         <li>Der Untergrund ist frei von trockenem Gras und Laub.</li>
         <li>Wasser oder Sand steht in Griffweite.</li>
-        <li>Die Zugrichtung zeigt vom Körper und von anderen Menschen weg.</li>
-        <li>Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Zugrichtung.</li>
+        <li>
+          Die Funken fliegen möglichst zielgerichtet ins Zundernest, nie auf das Kind selbst oder auf andere Menschen.
+        </li>
+        <li>
+          Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Flugrichtung der Funken.
+        </li>
         <li>Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.</li>
         <li>Ein Telefon für den Notruf 112 ist dabei.</li>
         <li>
           Nach der Übung ist alles gelöscht, und der Feuerstahl liegt wieder außerhalb der Reichweite von Kindern.
         </li>
       </ul>
+      {benutzenArtikel && (
+        <p>
+          Kommen beim Üben kaum Funken? Dann hilft der Artikel „
+          <a href={url(pfade.artikel(benutzenArtikel.id))}>{einheitenSchuetzen(benutzenArtikel.data.title)}</a>“.
+        </p>
+      )}
 
       <h2>Und die gemessenen Sets?</h2>
       <p>
