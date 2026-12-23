@@ -10,6 +10,16 @@
 //   product was bought or provided any more); "Nach dem Feuerkurs" and "So erreichst du mich" as before. The sections
 //   "Herstellerangaben und eigene Messwerte" and "Womit ich messe" are gone, and with them the list of the instruments
 //   and the sentence on naming the tester (the instruments: tests/unit/testmethode.test.ts).
+// - The operator's pictures (decisions of 23 December 2026): his drawing (zeichnung-berge.jpg) as a band between the
+//   lead and "Wie alles angefangen hat", with an alt text, and nowhere else on the page; and between "Unabhängig" and
+//   "Nach dem Feuerkurs" his card, rebuilt in HTML (Steckbrief.astro) without the drawing: a section labelled by its
+//   only heading, the H2 „Warum ich genauer hinsehe“ / "Why I look more closely"; in its head above that heading „Hinter
+//   Funken & Stahl“ / "Behind Sparks & Steel" and the operator's name, which is no heading anywhere on the page, the logo
+//   beside them as decoration only (aria-hidden, the light and the dark file); below the heading the operator's text as
+//   approved (TEXT VOM BETREIBER, freigegeben am 2026-12-23, marked in Steckbrief.astro; „manche“ instead of „viele“ and
+//   „Striker“ instead of „Schaber“ of his picture, in English "some" and "striker"), the courses and the two numbers,
+//   written out. The capitals of the line above the name and the line between head and text come from CSS
+//   (tests/e2e/betreiber-bilder.spec.ts).
 // - Contact: the section "Unabhängig" is gone; its sentence on deciding what to test stands, once, at the end of the
 //   item "Produktvorschläge", the same sentence as on the about page. The other items and sections stay.
 // - llms.txt describes the about page by the sections it has.
@@ -27,6 +37,7 @@ import Kontakt from '../../src/pages/kontakt.astro';
 import Contact from '../../src/pages/en/contact.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { entitaeten } from '../e2e/ich-form';
+import { tags } from '../e2e/sprachen';
 
 type Komponente = typeof UeberMich;
 
@@ -54,14 +65,19 @@ function inhalt(html: string): string {
   return main!.slice(h1);
 }
 
-/** The block elements of a piece of HTML in their order, as their tag names (with the class of a paragraph). */
+/** The block elements of a piece of HTML in their order, as their tag names (with the class of a paragraph or section). */
 const bloecke = (html: string) =>
-  [...html.matchAll(/<(h[1-6]|p|ul|ol|li|dl|table|details|figure|blockquote|section|aside)\b([^>]*)>/g)].map(
+  [...html.matchAll(/<(h[1-6]|p|ul|ol|li|dl|table|details|figure|picture|blockquote|section|aside)\b([^>]*)>/g)].map(
     ([, tag, attr]) => {
       const klasse = /\bclass="([^"]*)"/.exec(attr)?.[1];
-      return klasse && tag === 'p' ? `p.${klasse.split(/\s+/).join('.')}` : tag;
+      return klasse && (tag === 'p' || tag === 'section') ? `${tag}.${klasse.split(/\s+/).join('.')}` : tag;
     },
   );
+
+/** The operator's card (Steckbrief.astro): the whole section, and the page with the card emptied. */
+const KARTE = /<section class="steckbrief"[^>]*>[\s\S]*?<\/section>/;
+const karte = (html: string) => KARTE.exec(html)?.[0] ?? '';
+const ohneKarte = (html: string) => html.replace(KARTE, '<section class="steckbrief"></section>');
 
 /** Each H2 with the text of every paragraph and list item up to the next H2, and its links as [text, address]. */
 function abschnitte(html: string) {
@@ -98,6 +114,18 @@ const UEBER: Record<
     marke: RegExp;
     /** Headings and sentences that are gone. */
     entfallen: RegExp[];
+    /** The alt text of the drawing as a band below the lead. */
+    band: string;
+    /** The operator's card, its texts written out; `nicht`: words of his picture the card does not use. */
+    karte: {
+      hinter: string;
+      titel: string;
+      absatz: string;
+      kurse: string;
+      zahlen: [string, string][];
+      woerter: RegExp[];
+      nicht: RegExp;
+    };
   }
 > = {
   de: {
@@ -154,6 +182,20 @@ const UEBER: Record<
       /gekauft habe oder ob es gestellt wurde/,
       /Spalte „Eigene Messwerte“/,
     ],
+    band: 'Gezeichnete Landschaft: Ein Mensch mit orangefarbenem Rucksack steht auf einem Felsen und blickt über bewaldete Hügel auf Berggipfel. Links eine orangefarbene Sonne und orangefarbene Funken zwischen Tannen.',
+    karte: {
+      hinter: `Hinter ${SITE.name}`,
+      titel: 'Warum ich genauer hinsehe',
+      absatz:
+        'Mit dem mitgelieferten Striker bekamen manche Jugendliche im Kurs kaum Funken. Da wurde mir klar, wie sehr mir meine Handkraft hilft. Seitdem achte ich darauf, wie gut sich der Striker greifen lässt.',
+      kurse: 'Feuerkurse von September bis Dezember 2026',
+      zahlen: [
+        ['Rund 170', 'Menschen begleitet'],
+        ['5 bis 45', 'Jahre alt'],
+      ],
+      woerter: [/\bmanche\b/, /\bStriker\b/],
+      nicht: /\bviele\b|Schaber/i,
+    },
   },
   en: {
     seite: About,
@@ -212,6 +254,20 @@ const UEBER: Record<
       /purchased it or it was provided/,
       /‘My own measurements’ column/,
     ],
+    band: 'Drawn landscape: a person with an orange rucksack stands on a rock and looks across wooded hills towards mountain peaks. On the left an orange sun and orange sparks between fir trees.',
+    karte: {
+      hinter: `Behind ${SITE_EN.name}`,
+      titel: 'Why I look more closely',
+      absatz:
+        'With the supplied striker, some teenagers on the course could barely get any sparks. That was when I realised how much my hand strength helps me. Since then, I have paid attention to how well the striker can be gripped.',
+      kurse: 'Fire-lighting courses from September to December 2026',
+      zahlen: [
+        ['Around 170', 'people supported'],
+        ['5 to 45', 'years old'],
+      ],
+      woerter: [/\bsome\b/, /\bstriker\b/],
+      nicht: /\bmany\b|scraper/i,
+    },
   },
 };
 
@@ -251,19 +307,107 @@ const SPRACHEN: Sprache[] = ['de', 'en'];
 describe.each(SPRACHEN)('about page (%s, operator 23 December 2026)', (sprache) => {
   const soll = UEBER[sprache];
 
-  it('has the H1, the lead and the five sections in this order, each paragraph and link as written, nothing else', async () => {
+  it('has the H1, the lead, the band and the five sections in this order with the card before "Nach dem Feuerkurs", each paragraph and link as written, nothing else', async () => {
     const html = await rendern(soll.seite, soll.pfad);
-    const teil = inhalt(html);
-    expect(bloecke(teil), 'block elements of the main content').toEqual([
+    const teil = ohneKarte(inhalt(html));
+    const vorKarte = soll.abschnitte.findIndex((a) => a.h2 === UEBER[sprache].abschnitte[3].h2);
+    expect(bloecke(teil), 'block elements of the main content, the card emptied').toEqual([
       'h1',
       'p.lead',
-      ...soll.abschnitte.flatMap((a) => ['h2', ...a.absaetze.map(() => 'p')]),
+      'picture',
+      ...soll.abschnitte.flatMap((a, i) => [
+        ...(i === vorKarte ? ['section.steckbrief'] : []),
+        'h2',
+        ...a.absaetze.map(() => 'p'),
+      ]),
     ]);
+    expect(vorKarte, 'the section after the card').toBe(3);
     expect(text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(teil)![1])).toBe(soll.h1);
     expect(text(/<p class="lead">([\s\S]*?)<\/p>/.exec(teil)![1]), 'lead').toBe(soll.lead);
     expect(abschnitte(teil)).toEqual(soll.abschnitte);
     // The description of the page as before.
     expect(entitaeten(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '')).toBe(soll.beschreibung);
+  });
+
+  it('shows the drawing as a band below the lead, with its alt text, loaded at once (it is on the first screen)', async () => {
+    const teil = inhalt(await rendern(soll.seite, soll.pfad));
+    const band = /<p class="lead">[\s\S]*?<\/p>\s*<picture>([\s\S]*?)<\/picture>\s*<h2>/.exec(teil)?.[1];
+    expect(band, 'picture between the lead and the first H2').toBeDefined();
+    const img = tags(band!, 'img')[0];
+    expect(img.alt).toBe(soll.band);
+    // the address of the built file (/_astro/zeichnung-berge.<hash>.webp), in the container one of the image service
+    expect(decodeURIComponent(img.src)).toMatch(/\/zeichnung-berge\.(?:[^/]*\.webp$|jpg\b)/);
+    expect([img.width, img.height, img.loading]).toEqual(['1200', '400', 'eager']);
+  });
+
+  it("has the operator's card as approved: a section labelled by its H2, his name no heading, the logo decoration only, his text, the courses and the two numbers, no drawing (the band is its only place on the page)", async () => {
+    const html = await rendern(soll.seite, soll.pfad);
+    const k = karte(inhalt(html));
+    const w = soll.karte;
+    expect(inhalt(html).match(new RegExp(KARTE, 'g')), 'cards on the page').toHaveLength(1);
+    // the section and its only heading
+    const ueberschriften = [...k.matchAll(/<h([1-6])\b([^>]*)>([\s\S]*?)<\/h\1>/g)];
+    expect(
+      ueberschriften.map(([, e, , t]) => [e, text(t)]),
+      'headings in the card',
+    ).toEqual([['2', w.titel]]);
+    const id = /\bid="([^"]+)"/.exec(ueberschriften[0][2])?.[1];
+    expect(id, 'id of the heading').toBeDefined();
+    expect(/^<section class="steckbrief" aria-labelledby="([^"]*)">/.exec(k)?.[1], 'label of the card').toBe(id);
+    // the line above the name and the name: no heading anywhere on the page
+    expect(
+      [...k.matchAll(/<span class="steckbrief-(hinter|name)">([\s\S]*?)<\/span>/g)].map(([, was, t]) => [was, text(t)]),
+    ).toEqual([
+      ['hinter', w.hinter],
+      ['name', SITE.betreiber.name],
+    ]);
+    const alleUeberschriften = [...inhalt(html).matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/g)].map((m) =>
+      text(m[1]),
+    );
+    expect(
+      alleUeberschriften.filter((t) => t.includes(SITE.betreiber.name)),
+      'headings with the name',
+    ).toEqual([]);
+    // the logo: decoration only, the light and the dark file as custom properties of the styles
+    const logo = tags(k, 'span').find((s) => s.class === 'steckbrief-logo');
+    expect(logo?.['aria-hidden']).toBe('true');
+    expect(logo?.style).toMatch(
+      /^--logo-hell: url\("[^"]*\/logo-hell\.[^"]*svg[^"]*"\); --logo-dunkel: url\("[^"]*\/logo-dunkel\.[^"]*svg[^"]*"\)$/,
+    );
+    expect(/<span class="steckbrief-logo"[^>]*><\/span>/.test(k), 'the logo without content').toBe(true);
+    // no image in the card; the drawing stands on the whole page once: the band below the lead
+    expect(k.match(/<(?:img|picture|source|svg)\b/g), 'images in the card').toBeNull();
+    const band = /<p class="lead">[\s\S]*?(<picture>[\s\S]*?<\/picture>)/.exec(html)?.[1] ?? '';
+    expect(decodeURIComponent(band), 'the band').toMatch(/\/zeichnung-berge\./);
+    expect(decodeURIComponent(html.replace(band, '')), 'the drawing outside the band').not.toMatch(/zeichnung-berge/);
+    // the text below the heading: the operator's paragraph, the courses, the two numbers
+    const nachTitel = k.slice(k.indexOf('</h2>'));
+    expect([...nachTitel.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]))).toEqual([w.absatz, w.kurse]);
+    expect(nachTitel).toMatch(/<p class="steckbrief-kurse">/);
+    expect(
+      [...nachTitel.matchAll(/<li><strong>([\s\S]*?)<\/strong>\s*<span>([\s\S]*?)<\/span><\/li>/g)].map((m) => [
+        text(m[1]),
+        text(m[2]),
+      ]),
+      'the two numbers',
+    ).toEqual(w.zahlen);
+    for (const wort of w.woerter) expect(w.absatz, `${wort}`).toMatch(wort);
+    expect(text(k), 'words of the picture the card does not use').not.toMatch(w.nicht);
+    // top to bottom: the head with name and logo, then the text with heading, paragraph, courses, numbers
+    const reihe = [
+      '<div class="steckbrief-kopf">',
+      'steckbrief-name',
+      'steckbrief-logo',
+      '<div class="steckbrief-text">',
+      '<h2',
+      w.absatz.slice(0, 20),
+      'steckbrief-kurse',
+      'steckbrief-zahlen',
+    ].map((marke) => k.indexOf(marke));
+    expect(
+      reihe.every((stelle, i) => stelle >= 0 && (i === 0 || stelle > reihe[i - 1])),
+      `order ${reihe.join(', ')}`,
+    ).toBe(true);
   });
 
   it('has none of the removed sections and sentences', async () => {
@@ -276,6 +420,13 @@ describe.each(SPRACHEN)('about page (%s, operator 23 December 2026)', (sprache) 
     expect(quelle).toMatch(soll.marke);
     // One mark of the operator's text on the page, for this section only.
     expect(quelle.match(/TEXT VOM BETREIBER/g)).toHaveLength(1);
+  });
+
+  it('marks the text of the card as the operator’s in its component, with the date of the approval', () => {
+    const quelle = readFileSync(new URL('../../src/components/Steckbrief.astro', import.meta.url), 'utf8');
+    expect(quelle.match(/TEXT VOM BETREIBER \(freigegeben am 2026-12-23\)/g)).toHaveLength(1);
+    // the German text in the source is the one on the page
+    expect(quelle).toContain(UEBER.de.karte.absatz);
   });
 });
 

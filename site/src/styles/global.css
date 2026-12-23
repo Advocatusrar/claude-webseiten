@@ -4902,3 +4902,366 @@ legend {
   font-size: 0.9rem;
   line-height: 1.45;
 }
+
+/* ---------- The operator's pictures (23 December 2026) ---------- */
+
+/* "Dein Feuerstahl-Set" (DeinSet.astro, SetZeichnung.astro): below the overview photo, beside it on wide screens. */
+.set-uebersicht {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  margin-block: var(--space-4);
+}
+
+.set-uebersicht .seitenbild {
+  margin: 0;
+}
+
+@media (min-width: 60rem) {
+  .set-uebersicht {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.dein-set {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: min(var(--space-3), 12px) min(var(--space-4), 16px) var(--space-1);
+}
+
+.dein-set h2 {
+  margin: 0 0 var(--space-2);
+}
+
+.set-zeichnung {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.z-loch {
+  fill: var(--surface);
+}
+
+.z-kante {
+  stroke: #122f23;
+}
+
+@media (prefers-color-scheme: dark) {
+  .z-kante {
+    stroke: #9cb7a4;
+  }
+}
+
+.z-zeiger {
+  stroke: var(--accent);
+  fill: none;
+}
+
+.z-marke {
+  fill: var(--accent);
+}
+
+.z-zahl {
+  fill: var(--surface);
+}
+
+.set-teile {
+  font-size: 0.95rem;
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  counter-reset: set-teil;
+}
+
+.set-teile li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  border-top: 1px solid var(--border);
+  counter-increment: set-teil;
+}
+
+.set-teile li::before {
+  content: counter(set-teil);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+.set-teile li > * {
+  min-width: 0;
+  padding-block: var(--space-2);
+  line-height: 1.4;
+}
+
+/* A folded block that ends a list item (the table below the grip chart) keeps its distance from the next item. */
+.prose li > details:last-child {
+  margin-bottom: var(--space-4);
+}
+
+/* The grip chart stands in the list item of the striker (buying article): on narrow screens it takes the width of the
+   column, without the indent of the list, so its words stay readable. */
+@media (max-width: 39.99rem) {
+  .prose li img[src*='striker-griff-auswahl'] {
+    max-width: calc(100% + 1.4em);
+    margin-left: -1.4em;
+  }
+}
+
+/* "Wie viel Stab bleibt übrig?" (StabUebrig.astro), below the lifetime calculator. */
+.stab-uebrig {
+  max-width: 34rem;
+  margin-top: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: min(var(--space-4), 16px);
+}
+
+.stab-uebrig h3 {
+  margin: 0 0 var(--space-1);
+}
+
+.stab-name {
+  color: var(--muted);
+  margin: 0 0 var(--space-3);
+}
+
+.stab-gesamt {
+  margin: 0;
+  max-width: none;
+  text-align: center;
+  font-weight: 700;
+}
+
+.stab-zeichnung {
+  display: block;
+  width: 100%;
+}
+
+.s-mass {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.s-kante {
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+
+.s-griff {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.s-schaben {
+  stroke: var(--spark);
+  stroke-width: 3;
+}
+
+.s-trenn {
+  stroke: var(--spark);
+  stroke-width: 3;
+  stroke-dasharray: 7 7;
+}
+
+.stab-teile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: none;
+  margin: var(--space-1) 0 0;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.stab-teile > span {
+  flex: 1 1 6rem;
+}
+
+.stab-teile strong {
+  display: block;
+  font-size: 1.4rem;
+}
+
+.stab-griff strong {
+  color: var(--accent);
+}
+
+.stab-schaben strong {
+  color: var(--spark);
+}
+
+.stab-anteil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  max-width: none;
+  margin: var(--space-3) 0 0;
+  padding: min(var(--space-3), 12px) min(var(--space-4), 16px);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  line-height: 1.4;
+}
+
+.stab-prozent {
+  font-size: 1.75rem;
+  color: var(--accent);
+}
+
+.stab-anteil span {
+  flex: 1 1 9rem;
+}
+
+.stab-stand {
+  max-width: none;
+  margin: var(--space-2) 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The operator's card on "Über mich" (Steckbrief.astro). */
+.steckbrief {
+  margin-block: var(--space-6);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* With large type the logo moves below the name instead of squeezing it. */
+.steckbrief-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: min(var(--space-3), 12px);
+  padding: min(var(--space-2), 8px) min(var(--space-4), 16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.steckbrief-kopf p {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.steckbrief-hinter {
+  display: block;
+  font-size: clamp(0.75rem, 3.2vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: clamp(0.02em, 0.02em + (100vw - 20rem) * 0.011, 0.08em);
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--spark);
+}
+
+.steckbrief-name {
+  display: block;
+  font-size: clamp(1.375rem, 7.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* The logo as a background: decoration only, the site header names the site. */
+.steckbrief-logo {
+  flex: none;
+  width: clamp(44px, 15vw, 88px);
+  aspect-ratio: 329.524 / 295.657;
+  background: var(--logo-hell) center / contain no-repeat;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .steckbrief-logo {
+    background-image: var(--logo-dunkel);
+  }
+}
+
+@media print {
+  .steckbrief-logo {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+.steckbrief-text {
+  padding: min(var(--space-3), 12px) min(var(--space-4), 16px);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.steckbrief-text h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--accent);
+  font-size: clamp(1.25rem, 5.4vw, 1.75rem);
+}
+
+.steckbrief-text p {
+  margin-bottom: var(--space-2);
+}
+
+.steckbrief-text .steckbrief-kurse {
+  max-width: none;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+  margin-bottom: var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+@media (min-width: 48rem) {
+  .steckbrief-text {
+    padding: var(--space-4) var(--space-5);
+    font-size: 1.1rem;
+  }
+
+  .steckbrief-kopf {
+    padding-inline: var(--space-5);
+  }
+
+  .steckbrief-text .steckbrief-kurse {
+    font-size: 1rem;
+  }
+}
+
+/* The line between the two numbers shows only while they stand side by side: every number has it, moved left by its
+   indent, and the list cuts off what starts left of it (the number at the start of a row). Only the left side is cut,
+   so a long number at large type is never clipped. */
+.steckbrief-zahlen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.3;
+  clip-path: inset(0 -100vw 0 0);
+}
+
+.steckbrief-zahlen li {
+  flex: 1 1 6rem;
+  margin: 0 0 0 -17px;
+  border-left: 1px solid var(--border);
+  padding-left: 16px;
+}
+
+.steckbrief-zahlen strong {
+  display: block;
+  font-size: clamp(1.25rem, 6vw, 1.75rem);
+  white-space: nowrap;
+  color: var(--accent);
+}

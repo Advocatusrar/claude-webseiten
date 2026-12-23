@@ -2,12 +2,13 @@
 title: "Feuerstahl kaufen: Worauf du achten solltest"
 description: "Entscheidend sind Größe und Härte des Stabs, ein sicherer Griff und ein passender Striker, nicht Anschlagzahlen oder Funkentemperaturen aus der Werbung."
 pubDate: 2026-10-22
-stand: 2026-12-22
-updatedDate: 2026-12-22
+stand: 2026-12-23
+updatedDate: 2026-12-23
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
 testbasiert: false
+messungen: true
 quellen:
   - titel: "DWDS: Feuerzeug (Synonymgruppe mit Feuerstahl, Feuerschläger, Schlageisen)"
     url: "https://www.dwds.de/wb/Feuerzeug"
@@ -209,6 +210,26 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 ## Was brauchst du außer dem Stab?
 
 - **Striker:** Worauf du beim Striker achtest, steht im Artikel [Was gibt es beim Striker zu beachten?](../striker-worauf-achten/).
+
+  ![Balkendiagramm: nutzbarer Striker-Griff ohne Schnur, eine Auswahl von fünf Strikern. Light My Fire Army 3,0 cm, Wildo Fire-Flash Pro Large 4,5 cm, Exotac polySTRIKER XL 5,0 cm, Lebe die Wildnis XXL 5,5 cm, Sharpal 129N 9,0 cm.](../../assets/bilder/striker-griff-auswahl.svg)
+
+  Eine Auswahl aus meinen Messungen. Alle elf Striker stehen in der Tabelle im [Striker-Artikel](../striker-worauf-achten/#was-zeigen-meine-messungen-an-elf-strikern).
+
+  <details class="aufklapp">
+  <summary>Die fünf Werte als Tabelle</summary>
+
+  Tabelle: Nutzbarer Griff an fünf Strikern, eigene Messungen (Datenstand 22. November 2026)
+
+  | Striker | Nutzbarer Griff |
+  | --- | --- |
+  | Light My Fire Army | 3,0 cm |
+  | Wildo Fire-Flash Pro Large | 4,5 cm |
+  | Exotac polySTRIKER XL | 5,0 cm |
+  | Lebe die Wildnis XXL | 5,5 cm |
+  | Sharpal 129N | 9,0 cm |
+
+  </details>
+
 - **Verbindung:** Eine Schnur hält Stab und Striker zusammen. Mehr dazu im Artikel über die [Verbindung mit Shockcord oder Schnur](../verbindung-shockcord-worauf-achten/).
 - **Zunder:** Ein Ferro-Stab erzeugt Funken, keine Flamme. Du brauchst trockenen, feinfaserigen Zunder. Tim MacWelch (Outdoor Life) nennt zum Beispiel trockene Flusen aus einer reinen Baumwollwäsche wie Badetüchern sowie Samenwolle von Rohrkolben und Seidenpflanze.
 - **Übung:** MacWelch rät, den Schaber ruhig zu halten und den Stab zu sich zurückzuziehen. Kräftiger und langsamer zu schaben trägt mehr Material ab und ergibt laut ihm kräftigere Funken. Probier das zu Hause aus, bevor du draußen darauf angewiesen bist.

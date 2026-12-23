@@ -3,6 +3,9 @@
 // operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem Feuerkurs, ...").
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Foto from '../../components/Foto.astro';
+import Steckbrief from '../../components/Steckbrief.astro';
+import zeichnung from '../../assets/bilder/zeichnung-berge.jpg';
 import { SITE, SITE_EN } from '../../site';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
@@ -38,6 +41,15 @@ const jsonLd = [
       rods, strikers and shock cord.
     </p>
 
+    <Foto
+      bild={zeichnung}
+      alt="Drawn landscape: a person with an orange rucksack stands on a rock and looks across wooded hills towards mountain peaks. On the left an orange sun and orange sparks between fir trees."
+      sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
+      breiten={[480, 800, 1200]}
+      class="seitenbild"
+      oben
+    />
+
     <h2>How it all started</h2>
     {/* The two paragraphs of this section translate the operator's text (German original in ueber-mich.astro: TEXT VOM
         BETREIBER, freigegeben am 2026-12-23) */}
@@ -64,6 +76,8 @@ const jsonLd = [
     <h2>Independent</h2>
     <p>This site contains no advertising and no affiliate links. I decide for myself what I test and how I rate it.</p>
     <p>There is no tracking: no trackers, no cookies, no analytics services.</p>
+
+    <Steckbrief sprache="en" />
 
     <h2>After the fire-lighting course</h2>
     <p>

@@ -17,7 +17,9 @@
 //   policy, the start page and the 404 page link the page, articles link the lifetime calculator. Since 18 December 2026
 //   the texts link the age calculator for children and teenagers on "Nach dem Feuerkurs" (#rechner-alter there), in
 //   their own language: the test method and articles of each language do, and the link from the article for parents
-//   lands on it. That every anchor exists on its page is checked by check-site (npm test).
+//   lands on it. Since 23 December 2026 links may also go to #stab-uebrig, „Wie viel Stab bleibt übrig?“ in the lifetime
+//   calculator, which stands only on the calculators pages; the start page of each language links it (the line „Stab“
+//   of „Dein Feuerstahl-Set“). That every anchor exists on its page is checked by check-site (npm test).
 // The markup of the page (title, description, breadcrumbs, hreflang, headings, the blocks closed as delivered) is
 // checked in tests/unit/rechner-seite.test.ts, the calculators themselves in rechner.spec.ts and
 // comparison-rechner.spec.ts, the old anchor on the comparison page in vergleichstest.spec.ts. Blocks and links are the
@@ -34,6 +36,8 @@ import { allesAufklappen } from './tabellen';
 const SEITE: Record<Sprache, string> = { de: 'rechner/', en: 'en/calculators/' };
 /** The anchors of the calculators, the same in both languages. */
 const ANKER = ['#rechner-lebensdauer', '#rechner-alter'];
+/** „Wie viel Stab bleibt übrig?“ in the lifetime calculator, only on the calculators pages (since 23 December 2026). */
+const STAB_UEBRIG = '#stab-uebrig';
 /** The age calculator for children and teenagers on the page after the fire-lighting course, per language. */
 const ALTERSRECHNER_KINDER: Record<Sprache, string> = {
   de: 'nach-dem-feuerkurs/#rechner-alter',
@@ -121,6 +125,8 @@ test(
   async ({ page, request, baseURL }) => {
     const pfade = [...(await seitenAusSitemap(request)).map((p) => ohneBasisPfad(p, baseURL!)), UNBEKANNT];
     const funde: string[] = [];
+    /** The pages with „Wie viel Stab bleibt übrig?“ (its id). */
+    const mitStabUebrig: string[] = [];
     /**
      * Per page (path without base) the targets of the links to the calculators page in its main content (not those of
      * header and footer, which every page has): '' for the page, else the anchor.
@@ -133,6 +139,7 @@ test(
       expect(antwort.status(), `/${pfad}`).toBe(pfad === UNBEKANNT ? 404 : 200);
       const html = await antwort.text();
       const sprache = pfad === UNBEKANNT ? 'de' : spracheAusPfad(pfad);
+      if (html.includes(`id="${STAB_UEBRIG.slice(1)}"`)) mitStabUebrig.push(pfad);
       // A link with a wrong path below /blog/ silently turns into "(Artikel folgt)" text.
       for (const m of html.matchAll(/<span class="(?:[^"]* )?folgt(?: [^"]*)?">([^<]*)<\/span>/g)) {
         if (/rechner|calculator/i.test(m[1])) funde.push(`/${pfad}: "${m[1]}" is no link`);
@@ -155,7 +162,8 @@ test(
         if (kinder && imInhalt.has(a.href)) kinderZiele.set(pfad, [...(kinderZiele.get(pfad) ?? []), kinder]);
         if (!Object.values(SEITE).includes(ziel)) continue;
         if (ziel !== SEITE[sprache]) funde.push(`/${pfad}: link to the calculators of the other language ${a.href}`);
-        if (u.hash && !ANKER.includes(u.hash)) funde.push(`/${pfad}: link to an anchor of no calculator ${a.href}`);
+        if (u.hash && ![...ANKER, STAB_UEBRIG].includes(u.hash))
+          funde.push(`/${pfad}: link to an anchor of no calculator ${a.href}`);
         if (imInhalt.has(a.href)) ziele.set(pfad, [...(ziele.get(pfad) ?? []), u.hash]);
       }
     }
@@ -175,6 +183,9 @@ test(
     for (const pfad of ['datenschutz/', 'en/privacy/', '', 'en/', UNBEKANNT]) {
       expect(verlinkt(pfad), `/${pfad}`).toContain('');
     }
+    // „Wie viel Stab bleibt übrig?“ only on the calculators pages, linked from the start page of each language.
+    expect(mitStabUebrig.sort(), `pages with ${STAB_UEBRIG}`).toEqual(Object.values(SEITE).sort());
+    for (const pfad of ['', 'en/']) expect(verlinkt(pfad), `/${pfad}`).toContain(STAB_UEBRIG);
     const istArtikel = (p: string, sprache: Sprache) =>
       spracheAusPfad(p) === sprache && /^(?:en\/)?blog\/(?!zielgruppe\/|audience\/)[^/]+\/$/.test(p);
     for (const sprache of ['de', 'en'] as const) {

@@ -15,7 +15,8 @@
 // the heading, in the page font, and with WCAG AA contrast in both colour schemes. The title of each start page is the
 // site name and the wording of its heading (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay
 // as they were. Below the hero both start pages have their sections in this order: the proof strip, the safety note, the
-// photo, calculators, latest articles and the target groups. On both pages the safety note says what it says: since
+// photo with „Dein Feuerstahl-Set“ / "Your ferro rod set" (one block, div.set-uebersicht: the photo first, then that
+// section with its H2; since 23 December 2026), calculators, latest articles and the target groups. On both pages the safety note says what it says: since
 // 18 December 2026 the operator's fixed supervision sentence (aufsicht.ts) instead of "Kinder üben nur mit einem
 // Erwachsenen.", then the question about practising with a child and the link to the page after the fire-lighting course;
 // on the German page the target groups and the footer say what they say.
@@ -481,7 +482,9 @@ for (const f of FASSUNGEN) {
 
 /**
  * What follows the hero, in this order on both start pages: the proof strip (counts of the own measurements), the
- * safety note, the overview photo (a picture, no section), calculators, latest articles and the target groups as chips
+ * safety note, the overview photo with „Dein Feuerstahl-Set“ beside it on wide screens and below it on phones (one block
+ * div.set-uebersicht, no section itself: the photo, a picture, first, then the section of the set with its H2, operator's
+ * decision of 23 December 2026, `set`), calculators, latest articles and the target groups as chips
  * last (the section "Themen" / "Topics" with its cards is gone with the redesign of 11 December 2026). Per language the
  * element (aside, section or picture) and its heading, in the order of the children of the container right after the
  * hero, the calculators section (its text, since 18 December 2026 with the question for the minimum rod length by age,
@@ -494,6 +497,8 @@ const UNTER_DEM_HERO: Record<
   Sprache,
   {
     abschnitte: [string, string][];
+    /** The children of the block of the photo (div.set-uebersicht), as abschnitte. */
+    set: [string, string][];
     rechner: { text: string; knopf: string; ziel: string };
     sicherheit: { text: string; links: [string, string][] }[];
   }
@@ -502,10 +507,14 @@ const UNTER_DEM_HERO: Record<
     abschnitte: [
       ['section#nachweis-titel', 'Selbst gemessen'],
       ['aside#sicherheit-zuerst', 'Sicherheit zuerst'],
-      ['picture#', ''],
+      ['div.set-uebersicht#', ''],
       ['section#rechner-hinweis', 'Rechner'],
       ['section#neueste', 'Neueste Artikel'],
       ['section#zielgruppen', 'Einstieg nach Zielgruppe'],
+    ],
+    set: [
+      ['picture#', ''],
+      ['section.dein-set#dein-set', 'Dein Feuerstahl-Set'],
     ],
     rechner: {
       // the second question since 18 December 2026: a minimum length (the age calculator shows only that)
@@ -528,10 +537,14 @@ const UNTER_DEM_HERO: Record<
     abschnitte: [
       ['section#nachweis-titel', 'Measured by me'],
       ['aside#sicherheit-zuerst', 'Safety first'],
-      ['picture#', ''],
+      ['div.set-uebersicht#', ''],
       ['section#rechner-hinweis', 'Calculators'],
       ['section#neueste', 'Latest articles'],
       ['section#zielgruppen', 'Start by audience'],
+    ],
+    set: [
+      ['picture#', ''],
+      ['section.dein-set#your-set', 'Your ferro rod set'],
     ],
     rechner: {
       text: 'How long does a ferro rod last if you use it regularly? And what is the minimum rod length for your age?',
@@ -551,7 +564,10 @@ const UNTER_DEM_HERO: Record<
   },
 };
 
-/** The overview photo of each start page: the file, and it follows the safety note directly (no heading in between). */
+/**
+ * The overview photo of each start page: the file, and its block follows the safety note directly (no heading in
+ * between); in the block the photo comes first, on phones at its top, on wide screens beside the set.
+ */
 const FOTO_UNTER_DEM_HERO = 'modelle-uebersicht';
 
 /**
@@ -579,14 +595,21 @@ function unterDemHero(page: Page) {
     const kinder = [...(hero.nextElementSibling?.children ?? [])];
     const rechner = document.getElementById('rechner-hinweis')?.closest('section');
     const box = document.getElementById('sicherheit-zuerst')?.closest('aside');
-    const bild = box?.nextElementSibling?.localName === 'picture' ? box.nextElementSibling.querySelector('img') : null;
+    const block = box?.nextElementSibling?.matches('div.set-uebersicht') ? box.nextElementSibling : null;
+    const bild =
+      block?.firstElementChild?.localName === 'picture' ? block.firstElementChild.querySelector('img') : null;
+    const set = block?.querySelector(':scope > section.dein-set');
+    /** Element (with the class of a div or of the set), its label and its own H2, for the lists below. */
+    const eintrag = (el: Element) => [
+      `${el.localName}${el.matches('div, section.dein-set') ? `.${el.classList[0]}` : ''}#${el.getAttribute('aria-labelledby') ?? ''}`,
+      text(el.querySelector(':scope > h2')),
+    ];
     const fuss = document.querySelector('footer');
     return {
       // Every child of the container right after the hero: element, the id of its heading, and that heading.
-      abschnitte: kinder.map((el) => [
-        `${el.localName}#${el.getAttribute('aria-labelledby') ?? ''}`,
-        text(el.querySelector(':scope > h2')),
-      ]),
+      abschnitte: kinder.map(eintrag),
+      // The children of the block of the photo, as above.
+      set: [...(block?.children ?? [])].map(eintrag),
       // Every h2 after the hero in document order: none outside those children.
       h2: [...document.querySelectorAll('main h2')]
         .filter((h) => hero.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -596,12 +619,16 @@ function unterDemHero(page: Page) {
         knopf: text(rechner?.querySelector('a.knopf')),
         ziel: rechner?.querySelector('a.knopf')?.getAttribute('href') ?? null,
       },
-      // The file of the photo right after the safety note, and the gap from the bottom of the note to the top of the
-      // photo (px; laid out from its width and height, whether loaded or not).
+      // The file of the photo first in the block right after the safety note, the gap from the bottom of the note to the
+      // top of the block, and where the photo stands to the set: below it (top of the set minus bottom of the photo) or
+      // beside it (left of the set minus right of the photo); px, laid out from width and height, loaded or not.
       foto: {
         datei: bild?.getAttribute('src')?.split('/').at(-1)?.split('.')[0] ?? null,
-        luecke: box && bild ? bild.getBoundingClientRect().top - box.getBoundingClientRect().bottom : Number.NaN,
+        luecke: box && block ? block.getBoundingClientRect().top - box.getBoundingClientRect().bottom : Number.NaN,
         em: parseFloat(getComputedStyle(box ?? document.body).fontSize),
+        unter: bild && set ? set.getBoundingClientRect().top - bild.getBoundingClientRect().bottom : Number.NaN,
+        neben: bild && set ? set.getBoundingClientRect().left - bild.getBoundingClientRect().right : Number.NaN,
+        oben: bild && block ? bild.getBoundingClientRect().top - block.getBoundingClientRect().top : Number.NaN,
       },
       // Each paragraph of the safety note: its text and its links (text, href).
       sicherheit: [...(box?.querySelectorAll(':scope > p') ?? [])].map((p) => ({
@@ -634,14 +661,28 @@ test.describe('Start page: around the hero', () => {
         const unten = await unterDemHero(page);
         const soll = UNTER_DEM_HERO[f.sprache];
         expect(unten.abschnitte, 'children of the container after the hero, in order').toEqual(soll.abschnitte);
-        expect(unten.h2, 'every h2 after the hero').toEqual(soll.abschnitte.map(([, h]) => h).filter(Boolean));
+        expect(unten.set, 'children of the block of the photo, in order').toEqual(soll.set);
+        expect(unten.h2, 'every h2 after the hero').toEqual(
+          soll.abschnitte
+            .flatMap(([el, h]) => (el.startsWith('div.set-uebersicht') ? soll.set.map(([, s]) => s) : [h]))
+            .filter(Boolean),
+        );
         const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
         expect(unten.rechner).toEqual({ ...soll.rechner, ziel: `${basis}${soll.rechner.ziel}` });
-        // The photo follows the safety note directly (at most 3em below its bottom edge).
-        const { datei, luecke, em } = unten.foto;
+        // The block of the photo follows the safety note directly (at most 3em below its bottom edge), the photo first in
+        // it: in one column (the German page, 360 px) at its top with the set below, else (the English page, 1280 px)
+        // beside the set.
+        const { datei, luecke, em, unter, neben, oben } = unten.foto;
         expect(datei, 'the photo after the safety note').toBe(FOTO_UNTER_DEM_HERO);
-        expect(luecke, `gap from the safety note to the photo (px, em ${em} px)`).toBeGreaterThanOrEqual(0);
-        expect(luecke, `gap from the safety note to the photo (px, em ${em} px)`).toBeLessThanOrEqual(3 * em);
+        expect(luecke, `gap from the safety note to the photo block (px, em ${em} px)`).toBeGreaterThanOrEqual(0);
+        expect(luecke, `gap from the safety note to the photo block (px, em ${em} px)`).toBeLessThanOrEqual(3 * em);
+        const breit = (page.viewportSize()?.width ?? 0) >= 960;
+        if (breit) expect(neben, 'the set beside the photo (px)').toBeGreaterThanOrEqual(0);
+        else {
+          expect(Math.abs(oben), 'the photo at the top of its block (px)').toBeLessThanOrEqual(0.5);
+          expect(unter, 'the set below the photo (px)').toBeGreaterThanOrEqual(0);
+          expect(unter, 'the set below the photo (px)').toBeLessThanOrEqual(3 * em);
+        }
         // The numbers of the proof strip in the text colour; its links (to the comparison, to the test method) differ.
         const { zahlen, text: textfarbe, link } = unten.nachweis;
         expect(zahlen, 'colours of the numbers in the proof strip').toEqual([textfarbe, textfarbe, textfarbe]);

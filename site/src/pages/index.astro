@@ -4,6 +4,7 @@ import ArtikelListe from '../components/ArtikelListe.astro';
 import HeroFunken from '../components/HeroFunken.astro';
 import Foto from '../components/Foto.astro';
 import Datum from '../components/Datum.astro';
+import DeinSet from '../components/DeinSet.astro';
 import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
 import { SITE } from '../site';
 import { getCollection } from 'astro:content';
@@ -124,15 +125,18 @@ const jsonLd = {
         )}
       </aside>
 
-      {/* The overview photo sits right below the proof strip and the safety note. It lies below the first screen at
+      {/* The overview photo (with "Dein Feuerstahl-Set" beside it on wide screens) sits right below the proof strip and the safety note. It lies below the first screen at
           every width (the hero alone is about 900 px high at 1280 px), so it keeps the lazy loading of Foto. */}
-      <Foto
-        bild={modelleUebersicht}
-        alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
-        sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
-        breiten={[480, 800, 1200, 1600, 2000]}
-        class="seitenbild"
-      />
+      <div class="set-uebersicht">
+        <Foto
+          bild={modelleUebersicht}
+          alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
+          sizes="(min-width: 74rem) 660px, (min-width: 60rem) 58vw, calc(100vw - 32px)"
+          breiten={[480, 800, 1200, 1600, 2000]}
+          class="seitenbild"
+        />
+        <DeinSet strikerArtikel="striker-worauf-achten" />
+      </div>
 
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
         <h2 id="rechner-hinweis">Rechner</h2>

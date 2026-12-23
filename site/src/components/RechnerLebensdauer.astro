@@ -20,6 +20,7 @@ import { rechnerStaebe } from '../lib/rechner-staebe';
 import { mitEinheit, zahl, zahlEingabe, zahlFlexibel } from '../lib/format';
 import StatusMarke from './StatusMarke.astro';
 import Datum from './Datum.astro';
+import StabUebrig from './StabUebrig.astro';
 
 interface Props {
   sprache?: 'de' | 'en';
@@ -172,6 +173,8 @@ const pw = (key: string) => {
         </noscript>
       </div>
     </div>
+
+    <StabUebrig />
 
     <details class="aufklapp">
       <summary>

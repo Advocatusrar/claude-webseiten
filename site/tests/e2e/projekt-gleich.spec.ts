@@ -3,7 +3,8 @@
 // only through the colour scheme and the height of the viewport. So this checks, for both start pages at every width,
 // type size and motion preference those tests use (and with forced colours, with each forced font and without anchor
 // positioning where they use them): the hero laid out light in a viewport 800 px high is the same as dark in one 900 px high. Same boxes, same
-// computed styles (colours set aside: they are what the colour scheme is for), and the same sparks at the same points
+// computed styles (colours set aside: they are what the colour scheme is for; so is the choice between the light and the
+// dark file of the logo), and the same sparks at the same points
 // of their flight. If the colour scheme or the height ever changes the layout, this fails, and the tests in one project
 // would have to run in both again.
 //
@@ -94,6 +95,9 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
       document.body.getBoundingClientRect();
       await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
       const FARBE = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\((?:[^()]|\([^()]*\))*\)|#[\da-f]{3,8}\b/gi;
+      // The light and the dark file of the logo, which the colour scheme picks as a background (the card on „Über mich“,
+      // since 23 December 2026) like a colour: both have the same viewBox (tests/unit/bilddateien.test.ts).
+      const LOGO = /\/logo-(?:hell|dunkel)\.[^/"')\s]*\.svg/g;
       const wurzeln = [...document.querySelectorAll(wurzel)];
       if (wurzeln.length === 0) throw new Error(`nothing matches ${wurzel}`);
       // Every image that can move or resize what is compared (inside it or before it in the document) loaded with the
@@ -160,7 +164,9 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
         // Sorted: Chromium lists the custom properties in an order that changes from page to page, and equal layouts
         // have to give equal hashes.
         for (const p of Array.from(s).sort())
-          zeilen.push(`${namen[i]} ${p}: ${s.getPropertyValue(p).replace(FARBE, '<colour>')}`);
+          zeilen.push(
+            `${namen[i]} ${p}: ${s.getPropertyValue(p).replace(FARBE, '<colour>').replace(LOGO, '/logo-<scheme>.svg')}`,
+          );
       });
       const funken = elemente.filter((el) => el.closest('.hero-funken'));
       for (const anteil of zeitpunkte) {

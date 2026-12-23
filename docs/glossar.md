@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 22.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 23.12.2026.
 
 ## Schreibweise
 
@@ -311,6 +311,15 @@ Stab, Striker und Schnur.
 | Über mich                                                                                                                                   | About me                                                                                            | `/en/about/`                                                                                                                                                                                                                                                                                                                                                                                          |
 | Wie alles angefangen hat (Überschrift auf „Über mich“) | How it all started | 23.12.2026 |
 | Wildniskurs, Handkraft (Text auf „Über mich“) | wilderness course, hand strength | „mitgelieferter Striker“: „the supplied striker“ |
+| Hinter Funken & Stahl (Karte auf „Über mich“) | Behind Sparks & Steel | 23.12.2026 |
+| Warum ich genauer hinsehe (Überschrift der Karte) | Why I look more closely | 23.12.2026 |
+| Menschen begleitet (Zahl auf der Karte) | people supported | „Rund 170“: „Around 170“; „5 bis 45 Jahre alt“: „5 to 45 years old“ (23.12.2026) |
+| Wie viel Platz bleibt zum Schaben? / Liegt der Striker gut in der Hand? / Verbindet Stab und Striker. (Startseite, „Dein Feuerstahl-Set“) | How much room is left for scraping? / Does the striker sit well in your hand? / Joins rod and striker. | (23.12.2026) |
+| Nutzbarer Striker-Griff ohne Schnur; Ein Abschnitt entspricht 1 cm. (Grafik im Kauf-Artikel) | Usable striker handle without cord; One segment = 1 cm. | (23.12.2026) |
+| Dein Feuerstahl-Set (Überschrift der Startseite) | Your ferro rod set | 23.12.2026 |
+| Wie viel Stab bleibt übrig? (Rechnerseite) | How much of the rod is left? | „insgesamt“: „in total“; „als Griff“: „as a handle“; „zum Schaben“: „for scraping“ (23.12.2026) |
+| bleiben mir zum Schaben. Dein Griff kann abweichen. | is left for me to scrape. Your grip may differ. | Hier „grip“: die Griffhaltung, nicht der Griff als Teil („handle“). Anteil: „58 %“ (23.12.2026) |
+| Wie lang ist der Griff? (Grafik im Kauf-Artikel) | How long is the handle? | 23.12.2026 |
 | Menü (Knopf im Kopf)                                                                                                                        | Menu                                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Keine Werbung. Keine Tracker. Keine Cookies.                                                                                                | No advertising. No trackers. No cookies.                                                            |                                                                                                                                                                                                                                                                                                                                                                                                       |
 | unabhängig                                                                                                                                  | independent, independently                                                                          |                                                                                                                                                                                                                                                                                                                                                                                                       |
