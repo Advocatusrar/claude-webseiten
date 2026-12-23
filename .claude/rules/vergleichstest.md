@@ -38,7 +38,11 @@ die Blöcke unter „Alle Maße“.
   der Text darf im Band umbrechen (`min-width: 0`). Alles andere steht je Karte unter „Alle Maße“; im Block „Eignung“ steht bei `ja` nur die Regel dahinter, die
   Marke „Annahme“ der freien Schnurlänge im Block „Schnur“, „aus Foto“ nur als Zeile „Herkunft Durchmesser“.
 - **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat
-  (heute nur das Beast 8). Weiteres Foto: Datei nach `src/assets/bilder/`, dort importieren, unter der Produkt-id des Sets
+  (heute nur das Beast 8). Ist der Platz neben dem
+  Foto zu knapp (sehr schmales Handy oder stark vergrößerte Schrift), steht es über dem Namen, damit kein Name mitten im Wort
+  bricht (Entscheidung vom 23.12.2026; Container-Query in rem unter `.set-karte-kopf-bild` in `global.css`, Schwelle nach dem
+  längsten Wort aller Set-Namen in DejaVu Sans, bei neuen Set-Namen prüfen). Ist ein Wort breiter als die ganze Karte
+  (schmales Handy und Schrift ab etwa 150 %), bricht es weiterhin um, auch auf Karten ohne Foto. Weiteres Foto: Datei nach `src/assets/bilder/`, dort importieren, unter der Produkt-id des Sets
   eintragen (mit deutschem und englischem Alt-Text), in `docs/bildnachweise.md` aufnehmen. Eine Produkt-id, die kein gemessenes Set ist, bricht den Build
   ab (`pruefeSetFotos()`, aufgerufen von `vergleichstest.astro` und `en/comparison.astro`).
 - **Anker:** Die `id` des Sets, `#sets`, die leeren Anker der früheren Tabellen (`staebe`, `staebe-caption`, `striker`, `striker-caption`, `sets-caption`;

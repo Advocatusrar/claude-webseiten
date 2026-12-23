@@ -3,11 +3,13 @@
 # ist die Entscheidung des Betreibers vom 2026-12-13. Die Sets, auf die sie zutrifft, kommen aus den Produktdaten.
 # Die Mindestlängen nach Alter (5 bis 8 Jahre: 20 cm, 9 bis 11: 15 cm, 12 bis 14: 12 cm, 15 bis 17: 9,5 cm, ab 18: 7,5 cm) sind
 # die Entscheidung des Betreibers vom 2026-12-18 (src/data/rechner.json).
+# Der Satz „Nach meiner Einschätzung darf es ab 15 Jahren auch ein härterer Stab sein.“ ist der freigegebene Wortlaut des
+# Betreibers (2026-12-23).
 title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
-stand: 2026-12-22
-updatedDate: 2026-12-22
+stand: 2026-12-23
+updatedDate: 2026-12-23
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -93,7 +95,7 @@ Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für da
 
 Für Griffdicke, Stablänge oder Strikerform bei Kinderhänden habe ich keine Normen oder Studien gefunden. Was ich hier schreibe, sind deshalb meine Überlegungen, keine belegten Werte.
 
-Der [Rechner zur Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter) gibt für ein Alter die Mindestlänge des Stabs nach meiner Regel aus (Gesamtlänge): für 5 bis 8 Jahre mindestens 20 cm, für 9 bis 11 Jahre 15 cm, für 12 bis 14 Jahre 12 cm und für 15 bis 17 Jahre 9,5 cm. Ab 15 Jahren darf es auch ein härterer Stab sein. Auch bei passender Länge entscheidet die Aufsicht.
+Der [Rechner zur Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter) gibt für ein Alter die Mindestlänge des Stabs nach meiner Regel aus (Gesamtlänge): für 5 bis 8 Jahre mindestens 20 cm, für 9 bis 11 Jahre 15 cm, für 12 bis 14 Jahre 12 cm und für 15 bis 17 Jahre 9,5 cm. Nach meiner Einschätzung darf es ab 15 Jahren auch ein härterer Stab sein. Auch bei passender Länge entscheidet die Aufsicht.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |

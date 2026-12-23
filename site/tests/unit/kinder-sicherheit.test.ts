@@ -27,9 +27,12 @@
 // - the youngest age of a group as „(Kinder) ab 5 (Jahren)“ / "from age 5" / "from 5 years" when its own sentence names
 //   the length of that group ("mindestens 20 cm" / "at least 20 cm"), no other age, no range, no "unter", "bis", "+";
 //   a sentence that names several such rules names them in the same order as their lengths;
-// - the note of a group (15 to 17: „Ab diesem Alter darf es auch ein härterer Stab sein.“, English from hinweisEn() in
-//   src/lib/rechner-en.ts) as a sentence of its own with the youngest age of that group for „diesem Alter“ / "this age":
-//   „Ab 15 Jahren darf es auch ein härterer Stab sein.“ / "From age 15, a harder rod is also allowed.".
+// - the note of a group (15 to 17: „Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein.“, the
+//   operator's assessment since 23 December 2026, English from hinweisEn() in src/lib/rechner-en.ts) as a sentence of
+//   its own with the youngest age of that group for „diesem Alter“ / "this age": „Nach meiner Einschätzung darf es ab
+//   15 Jahren auch ein härterer Stab sein.“ / "In my assessment, a harder rod is also allowed from age 15.". The parents'
+//   article says it in exactly these words, once, and no other sentence of it names a harder rod; the note without its
+//   assessment (as before 23 December 2026) or in other words is an age like any other.
 // Any other age or bound in the same sentence (also the groups before 18 December 2026: „ab 16 Jahren mindestens 7,5 cm“,
 // „5 bis 15 Jahre“, „9 bis 12 Jahre“), a group with another length, these ages without their length, or another length
 // still count.
@@ -499,10 +502,13 @@ const GRUPPEN_MIT_LAENGE: Record<Sprache, RegExp[]> = {
   }),
 };
 
-/** How a note of the data file names its age, and how a sentence of an article names it instead. */
+/**
+ * How a note of the data file names its age (once, as whole words, inside the sentence since 23 December 2026), and how
+ * a sentence of an article names it instead.
+ */
 const HINWEIS_ALTER = {
-  de: { wort: /^Ab diesem Alter\b/, ersatz: (von: number) => `Ab ${von} Jahren` },
-  en: { wort: /^From this age\b/, ersatz: (von: number) => `From age ${von}` },
+  de: { wort: /(?<![\p{L}\d])ab diesem Alter(?![\p{L}\d])/u, ersatz: (von: number) => `ab ${von} Jahren` },
+  en: { wort: /(?<![\p{L}\d])from this age(?![\p{L}\d])/u, ersatz: (von: number) => `from age ${von}` },
 } as const;
 
 /**
@@ -660,9 +666,14 @@ describe('patterns for an age group as a rule', () => {
     'Für Kinder ab 15 Jahren 9,5 cm.',
     'Ab 18 Jahren genügen mindestens 9,5 cm.',
     // the note of a group only with its own age, word for word, as a sentence of its own
-    'Ab 12 Jahren darf es auch ein härterer Stab sein.',
-    'Ab 15 Jahren darf es auch ein weicher Stab sein.',
-    'Ab 15 Jahren darf es auch ein härterer Stab sein, ab 12 Jahren mit Hilfe.',
+    'Nach meiner Einschätzung darf es ab 12 Jahren auch ein härterer Stab sein.',
+    'Nach meiner Einschätzung darf es ab 15 Jahren auch ein weicher Stab sein.',
+    'Nach meiner Einschätzung darf es ab 15 Jahren auch ein härterer Stab sein, ab 12 Jahren mit Hilfe.',
+    'Nach meiner Einschätzung darf es ab 15 Jahren auch ein härterer Stab sein. Ab 15 Jahren darf es auch ein härterer Stab sein.',
+    // the note without the assessment (its wording until 23 December 2026) or as experience is no rule of the data
+    'Ab 15 Jahren darf es auch ein härterer Stab sein.',
+    'Nach meiner Erfahrung darf es ab 15 Jahren auch ein härterer Stab sein.',
+    'Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein, also ab 15 Jahren.',
     // the words of the practical test cover only themselves (operator 22 December 2026)
     'Für Kinder von 5 bis 10 Jahren geeignet.',
     'Mein Praxistest mit Kindern von 5 bis 10 Jahren zeigt: Kinder ab 3 Jahren schaffen das.',
@@ -732,9 +743,14 @@ describe('patterns for an age group as a rule', () => {
     '9.5 cm from age 15.',
     'At least 9.5 cm from age 18.',
     // the note of a group only with its own age, word for word, as a sentence of its own
-    'From age 12, a harder rod is also allowed.',
-    'From age 15, a softer rod is also allowed.',
-    'From age 15, a harder rod is also allowed, and from age 12 with help.',
+    'In my assessment, a harder rod is also allowed from age 12.',
+    'In my assessment, a softer rod is also allowed from age 15.',
+    'In my assessment, a harder rod is also allowed from age 15, and from age 12 with help.',
+    'In my assessment, a harder rod is also allowed from age 15. From age 15, a harder rod is also allowed.',
+    // the note without the assessment (its wording until 23 December 2026) or as experience is no rule of the data
+    'From age 15, a harder rod is also allowed.',
+    'In my experience, a harder rod is also allowed from age 15.',
+    'In my assessment, a harder rod is also allowed from this age, that is from age 15.',
     // the words of the practical test cover only themselves (operator 22 December 2026)
     'Suitable for children aged 5 to 10.',
     'My practical test with children aged 5 to 10 showed it: children aged 3 manage too.',
@@ -766,9 +782,9 @@ describe('patterns for an age group as a rule', () => {
     'Im Rechner folgt die Stablänge meiner Regel (mindestens 20 cm Gesamtlänge, ab 5 Jahren).',
     'Nach meiner Regel Sets, deren Stab mindestens 20 cm lang ist, ab fünf Jahren.',
     // the rules of 18 December 2026 as the articles list them: each group with its own length, the note on 15 to 17
-    'Die Mindestlängen folgen meiner Regel (Gesamtlänge des Stabs): für 5 bis 8 Jahre mindestens 20 cm, für 9 bis 11 Jahre 15 cm, für 12 bis 14 Jahre 12 cm, für 15 bis 17 Jahre 9,5 cm, ab 18 Jahren 7,5 cm. Ab 15 Jahren darf es auch ein härterer Stab sein.',
+    'Die Mindestlängen folgen meiner Regel (Gesamtlänge des Stabs): für 5 bis 8 Jahre mindestens 20 cm, für 9 bis 11 Jahre 15 cm, für 12 bis 14 Jahre 12 cm, für 15 bis 17 Jahre 9,5 cm, ab 18 Jahren 7,5 cm. Nach meiner Einschätzung darf es ab 15 Jahren auch ein härterer Stab sein.',
     'Der Rechner zur Stablänge nach Alter folgt meiner Regel (Gesamtlänge des Stabs): für 5 bis 8 Jahre mindestens 20 cm, für 9 bis 11 Jahre 15 cm, für 12 bis 14 Jahre 12 cm, für 15 bis 17 Jahre 9,5 cm und ab 18 Jahren 7,5 cm.',
-    'Ab 15 Jahren darf es auch ein härterer Stab sein.',
+    'Nach meiner Einschätzung darf es ab 15 Jahren auch ein härterer Stab sein.',
     // the youngest age of a group with its length in the same sentence
     'Ab 18 Jahren genügt ein Stab mit mindestens 7,5 cm.',
     'Ab achtzehn Jahren genügen mindestens 7,5 cm.',
@@ -803,8 +819,8 @@ describe('patterns for an age group as a rule', () => {
     'My rule: a rod at least 20 cm long overall suits children from five years.',
     'My rule: a rod at least 20 cm long overall is suitable for children from age 5.',
     // the rules of 18 December 2026 as the articles list them: each group with its own length, the note on 15 to 17
-    'The minimum lengths follow my rule (overall length of the rod): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14, 9.5 cm for age 15 to 17 and 7.5 cm from age 18. From age 15, a harder rod is also allowed.',
-    'From age 15, a harder rod is also allowed.',
+    'The minimum lengths follow my rule (overall length of the rod): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14, 9.5 cm for age 15 to 17 and 7.5 cm from age 18. In my assessment, a harder rod is also allowed from age 15.',
+    'In my assessment, a harder rod is also allowed from age 15.',
     // the youngest age of a group with its length in the same sentence
     'From age 18, a rod of at least 7.5 cm is enough.',
     'From age eighteen at least 7.5 cm is enough.',
@@ -861,15 +877,38 @@ describe('the rules allowed are the operator rules of the data', () => {
       expect(HINWEIS_SAETZE[sprache], sprache).toHaveLength(mitHinweis.length);
       mitHinweis.forEach((g, i) => {
         const hinweis = sprache === 'de' ? g.hinweis! : hinweisEn(g.hinweis);
-        // the age took the place of "diesem Alter" / "this age", and the rest of the note stays
-        expect(hinweis, `${sprache}: the note names its age`).toMatch(HINWEIS_ALTER[sprache].wort);
+        // the age took the place of "diesem Alter" / "this age" (named once), and the rest of the note stays
+        const wort = new RegExp(HINWEIS_ALTER[sprache].wort.source, 'gu');
+        expect(hinweis.match(wort), `${sprache}: the note names its age once`).toHaveLength(1);
         expect(HINWEIS_SAETZE[sprache][i], sprache).toBe(
           hinweis.replace(HINWEIS_ALTER[sprache].wort, HINWEIS_ALTER[sprache].ersatz(g.von)),
         );
         expect(HINWEIS_SAETZE[sprache][i], sprache).not.toBe(hinweis);
       });
     }
-    expect(HINWEIS_SAETZE.de).toEqual(['Ab 15 Jahren darf es auch ein härterer Stab sein.']);
+    // Written out: the operator's assessment of 23 December 2026 and its translation.
+    expect(HINWEIS_SAETZE.de).toEqual(['Nach meiner Einschätzung darf es ab 15 Jahren auch ein härterer Stab sein.']);
+    expect(HINWEIS_SAETZE.en).toEqual(['In my assessment, a harder rod is also allowed from age 15.']);
+  });
+});
+
+/** A harder rod as words: „härter…“ (härter, härteren …), "harder". */
+const HAERTER: Record<Sprache, RegExp> = {
+  de: /(?<![\p{L}])härter\p{L}*/giu,
+  en: /(?<![\p{L}])harder(?![\p{L}])/giu,
+};
+
+describe.each(['de', 'en'] as const)('the harder rod in the parents’ article (%s)', (sprache) => {
+  it('is named in one sentence only, the note of the data with its age: the operator’s assessment (23 December 2026)', () => {
+    const artikel = WARNUNG[sprache].artikel();
+    expect(artikel, `the ${sprache} parents’ article`).toBeDefined();
+    // Every sentence (title, description, FAQ, alt text, body) that names a harder rod.
+    const saetze = sichtbarerText(artikel!)
+      .split(/\n[ \t]*\n/)
+      .flatMap((block) =>
+        [...block.matchAll(HAERTER[sprache])].map((t) => satzUm(block, t.index, t.index + t[0].length).trim()),
+      );
+    expect(saetze).toEqual(HINWEIS_SAETZE[sprache]);
   });
 });
 

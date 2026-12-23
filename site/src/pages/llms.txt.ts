@@ -78,7 +78,7 @@ export const GET: APIRoute = async () => {
     `- [Unnützes Wissen für Nerds](${absoluteUrl(pfade.unnuetzesWissen)}): Kuriositäten rund um Feuerstahl und Striker, zum Beispiel wie der Striker im Handel heißt, mit Beispielen und Abrufdatum`,
   );
   z.push(
-    `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, was ich selbst teste und womit ich messe`,
+    `- [Über mich](${absoluteUrl(pfade.ueberMich)}): wer die Website betreibt, wie alles angefangen hat und was ich selbst teste`,
   );
   z.push(
     `- [Nach dem Feuerkurs](${absoluteUrl(pfade.nachFeuerkurs)}): Seite für Eltern, deren Kind einen Feuerkurs besucht hat, mit Sicherheitspunkten, Checkliste und Rechner zur Mindestlänge des Stabs nach Alter (${kinder.min} bis ${kinder.max} Jahre)`,

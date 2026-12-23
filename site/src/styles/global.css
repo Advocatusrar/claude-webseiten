@@ -1100,8 +1100,8 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
 /* Cards of the sets on the comparison page (Messdaten.astro): one bordered card per set in one column on every screen
    width. The head has the thumbnail (only where src/lib/set-fotos.ts has a photo), the name as a heading and the
-   values that matter at a glance. On a narrow screen the thumbnail stands left of the name and the values below them,
-   across the card; from 48rem the values stand to the right of the name. "Alle Maße" opens under the head across the
+   values that matter at a glance. On a narrow screen the thumbnail stands left of the name (above it where that room is
+   too narrow, see the container queries below) and the values below them, across the card; from 48rem the values stand to the right of the name. "Alle Maße" opens under the head across the
    whole width of the card. The numbers are set in the text font. */
 .set-sortierung {
   margin: 0 0 var(--space-4);
@@ -1123,6 +1123,8 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 }
 
 .set-karte {
+  /* The size container for the queries on the thumbnail below. */
+  container: set-karte / inline-size;
   min-width: 0;
   padding: var(--space-3) 0.5rem;
   border: 1px solid var(--border-strong);
@@ -1372,6 +1374,51 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 
   .set-marken {
     align-self: start;
+  }
+}
+
+/* Where the room beside the thumbnail is too narrow for the longest word of a set name (very narrow phone, much
+   enlarged type), the thumbnail stands above the name, so that no name breaks inside a word. Beside it there is the
+   card less 5rem and the column gap of 1rem; the longest word, "Fundamentals", is 10.4rem in DejaVu Sans, the widest
+   font measured, hence 16.5rem. Check this figure when a set with a longer word comes in. rem in the query follows the
+   type size. Limit: a word that is wider than the whole card (narrow phone with type at about 150 % or more) still
+   breaks, wherever the thumbnail stands. Without container queries the thumbnail stays beside the name. */
+@container set-karte (width < 16.5rem) {
+  .set-karte-kopf-bild {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'bild'
+      'name'
+      'werte'
+      'marken';
+  }
+
+  .set-karte-kopf-bild > picture {
+    margin-bottom: var(--space-2);
+  }
+}
+
+/* The same where the values stand to the right of the name: there the name has only two fifths of the room beside the
+   thumbnail, too little below 33.5rem (only with type enlarged past what the media query follows). The whole head then
+   stands in one column. */
+@media (min-width: 48rem) {
+  @container set-karte (width < 33.5rem) {
+    .set-karte-kopf-bild {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'bild'
+        'name'
+        'werte'
+        'marken';
+    }
+
+    .set-karte-kopf-bild > picture {
+      margin-bottom: var(--space-2);
+    }
+
+    .set-karte-kopf-bild .set-karte-werte {
+      margin-top: var(--space-3);
+    }
   }
 }
 

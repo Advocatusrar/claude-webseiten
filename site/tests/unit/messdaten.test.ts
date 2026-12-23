@@ -476,9 +476,10 @@ const FALL = {
     // The one sentence of the status box after its label (since 17 December 2026).
     status: 'Bisher habe ich die Maße von 12 Stäben, 11 Strikern und 13 Sets gemessen.',
     // The introduction of the cards (approved outline of 17 December 2026, revised after its review: what the cards
-    // show and that the rest is under "Alle Maße"; no table, row or column any more).
+    // show and that the rest is under "Alle Maße"; no table, row or column any more). Since 23 December 2026 with the
+    // reading aid approved by the operator: two examples of "Alle Maße", each with its block (LESEHILFE below).
     einleitung:
-      'Die Karten zeigen meine eigenen Messungen von Stäben, Strikern und Sets: Maße, Griffe und Schnurlängen. Auf jeder Karte stehen die wichtigsten Werte, alles Weitere steht unter „Alle Maße“. Die Eignung für Kinder und Linkshänder stufe ich nach festen Regeln aus meinen Messwerten ein. Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
+      'Die Karten zeigen meine eigenen Messungen von Stäben, Strikern und Sets: Maße, Griffe und Schnurlängen. Auf jeder Karte stehen die wichtigsten Werte. Unter „Alle Maße“ findest du alles Weitere, etwa den nutzbaren Griff (Block „Striker“) und den Puffer der Schnur (Block „Schnur“). Die Eignung für Kinder und Linkshänder stufe ich nach festen Regeln aus meinen Messwerten ein. Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
     // Words of the table the introduction must not use any more.
     tabellenwort: /Tabelle|Zeile|Spalte/,
     // Words on ignition tests and on a rating of quality, which neither the status box nor the introduction has.
@@ -506,11 +507,11 @@ const FALL = {
     produkteH2: 'Products compared',
     box: 'Status of the tests',
     status: 'So far I have measured the dimensions of 12 rods, 11 strikers and 13 sets.',
-    // The English wording may still change in the review of the translation: four sentences like the German, the first
-    // on the cards and my own measurements, the second on "All dimensions", one on the suitability for children and
-    // left-handers.
+    // The English wording may still change in the review of the translation: five sentences like the German, the first
+    // on the cards and my own measurements, the second on the values on each card, the third the reading aid on "All
+    // dimensions" (LESEHILFE below), one on the suitability for children and left-handers.
     einleitung:
-      /^The cards show my own measurements[^.]*\. [^.]*‘All dimensions’[^.]*\. [^.]*\bchildren and left-handers\b[^.]*\. [^.]+\.$/,
+      /^The cards show my own measurements[^.]*\. Each card [^.]*\. [^.]*‘All dimensions’[^.]*\. [^.]*\bchildren and left-handers\b[^.]*\. [^.]+\.$/,
     tabellenwort: /\btables?\b|\brows?\b|\bcolumns?\b/i,
     zuendtest: /ignition|quality/i,
     getestet: /\btested\b|\btest results?\b/i,
@@ -524,6 +525,30 @@ const FALL = {
   },
 } as const;
 const SPRACHEN: Sprache[] = ['de', 'en'];
+
+/**
+ * The reading aid in the introduction of the cards (operator's wording of 23 December 2026, English its translation):
+ * the sentence, and the two examples it names, each a line of a block under "Alle Maße" (the title of the block as the
+ * sentence quotes it, before the name of a rod or striker; the start of the label of the line).
+ */
+const LESEHILFE: Record<Sprache, { satz: string; beispiele: { block: string; zeile: RegExp }[]; zitat: RegExp }> = {
+  de: {
+    satz: 'Unter „Alle Maße“ findest du alles Weitere, etwa den nutzbaren Griff (Block „Striker“) und den Puffer der Schnur (Block „Schnur“).',
+    beispiele: [
+      { block: 'Striker', zeile: /^Nutzbarer Griff \(cm\)/ },
+      { block: 'Schnur', zeile: /^Puffer \(cm\)/ },
+    ],
+    zitat: /\(Block „([^“]+)“\)/g,
+  },
+  en: {
+    satz: 'Under ‘All dimensions’ you will find everything else, such as the usable handle (‘Striker’ block) and the buffer of the cord (‘Cord’ block).',
+    beispiele: [
+      { block: 'Striker', zeile: /^Usable handle \(cm\)/ },
+      { block: 'Cord', zeile: /^Buffer \(cm\)/ },
+    ],
+    zitat: /\(‘([^’]+)’ block\)/g,
+  },
+};
 
 /**
  * The sentence „Für ältere Kinder passen auch kürzere Stäbe, siehe Stablänge nach Alter.“ as the test method writes it
@@ -1978,6 +2003,30 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(text(box)).toContain(fall.hinweisPuffer);
     // The source of the cord notes is not named (also checked with the internal provenance).
     expect(text(html).match(/handschriftlich|handwritten/i)).toBeNull();
+  });
+
+  it('the reading aid of the introduction names two lines of "Alle Maße" by their blocks, and every card has both (23 December 2026)', async () => {
+    const teil = messteil(await rendern(sprache));
+    const prosa = element(teil, /<div\b[^>]*class="prose"[^>]*>/);
+    const einleitung = [...prosa.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
+    const { satz, beispiele, zitat } = LESEHILFE[sprache];
+    expect(
+      einleitung.flatMap((a) => a.split(/(?<=[.!?])\s+(?=\p{Lu})/u)),
+      'the reading aid, a sentence of the introduction',
+    ).toContain(satz);
+    // The blocks the sentence quotes, in its order, are those of the examples.
+    expect([...satz.matchAll(zitat)].map((m) => m[1])).toEqual(beispiele.map((b) => b.block));
+    const liste = karten(teil);
+    expect(liste.length, 'cards').toBeGreaterThan(0);
+    const fehlen = liste.flatMap((k) =>
+      beispiele
+        .filter(({ block, zeile }) => {
+          const b = k.alle.filter((x) => x.titel === block || x.titel.startsWith(`${block}: `));
+          return b.length !== 1 || b[0].reihen.filter((r) => zeile.test(r.label)).length !== 1;
+        })
+        .map(({ block, zeile }) => `${k.id}: block „${block}“ with a line ${zeile}`),
+    );
+    expect(fehlen, 'lines of the reading aid missing on a card').toEqual([]);
   });
 
   it('calls the measurements measurements, never tests: status box, no "tested" wording, no Product or Review', async () => {

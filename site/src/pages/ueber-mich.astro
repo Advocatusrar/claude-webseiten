@@ -1,9 +1,9 @@
 ---
 // About the operator. Only statements the site already makes (start page, "So teste ich" on /testmethode/ and its short version on the comparison page,
-// contact, legal notice, footer, src/site.ts) plus the operator's own details on his measuring tools and the tester
-// named in his results, and the pointer to /nach-dem-feuerkurs/ for parents after his fire-lighting course (the operator's
-// goal statement in docs/zieldefinition.md: "Eltern nach meinem Feuerkurs, die ein passendes Set für das weitere Üben
-// ihres Kindes unter Aufsicht suchen"). English translation: src/pages/en/about.astro.
+// contact, legal notice, footer, src/site.ts) plus the operator's own text on how it all started (marked below), and the
+// pointer to /nach-dem-feuerkurs/ for parents after his fire-lighting course (the operator's goal statement in
+// docs/zieldefinition.md: "Eltern nach meinem Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter
+// Aufsicht suchen"). English translation: src/pages/en/about.astro.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../site';
@@ -41,39 +41,32 @@ const jsonLd = [
       Feuerstahl, Striker und Shockcord.
     </p>
 
+    <h2>Wie alles angefangen hat</h2>
+    {/* TEXT VOM BETREIBER (freigegeben am 2026-12-23): the two paragraphs of this section */}
+    <p>
+      Bei meinem ersten Feuerstarter war ich froh, als überhaupt Funken kamen. Wie daraus ein Feuer werden sollte, war
+      mir ein Rätsel. Wie viel Zunder brauche ich? Was muss vorher bereitliegen? Und wie bereite ich den Untergrund vor?
+    </p>
+    <p>
+      Später stand ich in meinem ersten Wildniskurs mit Jugendlichen auf der anderen Seite. Was mir inzwischen
+      leichtfiel, kostete einige richtig Kraft. Mit dem mitgelieferten Striker bekamen manche kaum einen Funken hin. Da
+      wurde mir klar, wie sehr mir meine eigene Handkraft geholfen hatte. Seitdem schaue ich bei einem Feuerstahl auch
+      auf den Griff des Strikers und die Länge der Schnur.
+    </p>
+
     <h2>Was ich teste</h2>
     <p>
       Ich teste Feuerstähle, Striker, Verbindungen und Sets selbst, nach einem festen Protokoll. Solange ich ein Produkt
-      nicht getestet habe, steht im Vergleichstest „Noch nicht getestet“. Wie ich teste, steht auf der Seite{' '}
-      <a href={url(pfade.testmethode)}>So teste ich</a>.
+      nicht getestet habe, zeigt der Vergleichstest höchstens meine Maße dazu oder „Noch nicht getestet“.
+      Herstellerangaben und eigene Messwerte stehen getrennt. Womit ich messe und wie ich teste, steht auf der Seite{' '}
+      <a href={url(pfade.testmethode)}>So teste ich</a>. Welches Set zu dir passt, zeigt dir der{' '}
+      <a href={url(pfade.setFinder)}>Set-Finder</a>.
     </p>
-
-    <h2>Herstellerangaben und eigene Messwerte</h2>
-    <p>
-      Ich trenne Herstellerangaben von eigenen Messwerten. In der Spalte „Eigene Messwerte“ stehen nur Werte aus meinen
-      Messungen. Herstellerangaben stehen getrennt daneben, im Text kennzeichne ich sie mit „laut Hersteller“. Was ich
-      nicht gemessen habe, steht nicht als Messwert da.
-    </p>
-    <p>Den Tester nenne ich bei jedem Ergebnis: „{SITE.name}“.</p>
-
-    <h2>Womit ich messe</h2>
-    <ul>
-      <li>
-        <strong>Durchmesser:</strong> mit einem digitalen Messschieber
-      </li>
-      <li>
-        <strong>Längen:</strong> mit einem Gliedermaßstab der Genauigkeitsklasse II
-      </li>
-      <li>
-        <strong>Gewicht:</strong> auf einer Feinwaage mit einer Auflösung von 0,01&nbsp;g
-      </li>
-    </ul>
 
     <h2>Unabhängig</h2>
     <p>
-      Diese Seite enthält keine Werbung und keine Affiliate-Links. Links zu Herstellern, Händlern oder Quellen sind
-      normale Links ohne Provision. Was ich teste und wie ich bewerte, entscheide ich selbst. Bei jedem getesteten
-      Produkt gebe ich an, ob ich es gekauft habe oder ob es gestellt wurde.
+      Diese Seite enthält keine Werbung und keine Affiliate-Links. Was ich teste und wie ich bewerte, entscheide ich
+      selbst.
     </p>
     <p>Es gibt kein Tracking: keine Tracker, keine Cookies, keine Analyse-Dienste.</p>
 

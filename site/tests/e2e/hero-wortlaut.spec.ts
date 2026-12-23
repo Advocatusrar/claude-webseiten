@@ -1,10 +1,15 @@
 // The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
-// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph, the intro in one
-// sentence and the three buttons, "Gemessene Sets vergleichen" to the comparison, "Feuerstahl richtig benutzen" to
-// the how-to article and "Set finden" to the set finder. English (/en/), its translation: "Ferro rods: compare, choose,
-// improve" (only "improve" in the accent), the subheading and the intro, and the buttons of the German hero: the
-// comparison, the how-to article if it has a published English translation, leading to that translation, and the set
-// finder (hero-knoepfe.ts). The line above the heading ("Unabhängig. Ohne
+// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph, the intro as one
+// paragraph of four sentences, two questions first (operator's wording of 23 December 2026: „Wie viel Griff hat der
+// Striker (Schaber)? Reicht die Schnur bis zur Stabspitze? Ich messe Feuerstahl, Striker und Schnur selbst. So kannst
+// du Sets vergleichen und dein eigenes verbessern.“, in place of the sentence on testing myself and keeping
+// manufacturer specifications apart, which is gone) and the three buttons, "Gemessene Sets vergleichen" to the
+// comparison, "Feuerstahl richtig benutzen" to the how-to article and "Set finden" to the set finder. English (/en/),
+// its translation: "Ferro rods: compare, choose, improve" (only "improve" in the accent), the subheading and the intro,
+// and the buttons of the German hero: the comparison, the how-to article if it has a published English translation,
+// leading to that translation, and the set finder (hero-knoepfe.ts). On a phone (390 × 844, as loaded, not scrolled)
+// every button of the hero lies wholly in the first screen, in the page font of the run (Inter where installed, DejaVu
+// Sans in the CI; CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"). The line above the heading ("Unabhängig. Ohne
 // Werbung. Mit Quellen.", "Independent. No advertising. With sources.") is gone without a trace, and the heading
 // starts where the hero padding ends. The subheading reads as one: larger or bolder than the intro, far smaller than
 // the heading, in the page font, and with WCAG AA contrast in both colour schemes. The title of each start page is the
@@ -74,8 +79,13 @@ const DEUTSCH: Fassung = {
   akzent: 'verbessern',
   unterzeile: 'Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.',
   fliesstext:
-    'Ich teste Feuerstahl, Striker und ihre Verbindung selbst und trenne Herstellerangaben von eigenen Messwerten.',
-  alt: [/unabhängige,\s*deutschsprachige\s+Informationsquelle/i],
+    'Wie viel Griff hat der Striker (Schaber)? Reicht die Schnur bis zur Stabspitze? Ich messe Feuerstahl, Striker und Schnur selbst. So kannst du Sets vergleichen und dein eigenes verbessern.',
+  // The old intros: until 1 December 2026, and until 23 December 2026.
+  alt: [
+    /unabhängige,\s*deutschsprachige\s+Informationsquelle/i,
+    /trenne\s+Herstellerangaben/i,
+    /ihre\s+Verbindung\s+selbst/i,
+  ],
   kicker: /Unabhängig\.\s*Ohne\s+Werbung\.\s*Mit\s+Quellen\./i,
   breitestesWort: 'vergleichen,',
   kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
@@ -96,9 +106,16 @@ const ENGLISCH: Fassung = {
   akzent: 'improve',
   unterzeile: 'Head outdoors prepared, with the set that suits your needs.',
   fliesstext:
-    'I test ferro rods, strikers and the tether between them myself and keep manufacturer specifications separate from my own measurements.',
-  // The old heading ("Ferro rods, strikers and accessories: independently explained") and the old intro.
-  alt: [/independently\s+explained/i, /independent\s+source\s+of\s+information/i, /strikers\s+and\s+accessories/i],
+    'How much handle does the striker (scraper) give you? Does the cord reach the tip of the rod? I measure ferro rods, strikers and cord myself. That way you can compare sets and improve your own.',
+  // The old heading ("Ferro rods, strikers and accessories: independently explained") and the old intros (the second
+  // until 23 December 2026).
+  alt: [
+    /independently\s+explained/i,
+    /independent\s+source\s+of\s+information/i,
+    /strikers\s+and\s+accessories/i,
+    /keep\s+manufacturer\s+specifications\s+separate/i,
+    /the\s+tether\s+between\s+them\s+myself/i,
+  ],
   kicker: /Independent\.\s*No\s+advertising\.\s*With\s+sources\./i,
   breitestesWort: 'Ferro rods:',
   kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
@@ -319,11 +336,15 @@ for (const f of FASSUNGEN) {
       await expect(page.locator('section.hero').getByRole('heading')).toHaveCount(1);
     });
 
-    test('the intro is exactly the one approved sentence, and the old hero text is gone', async ({ page }) => {
+    test('the intro is exactly the approved text, in one paragraph without markup, and the old hero text is gone', async ({
+      page,
+    }) => {
       await startseite(page, f);
       const lead = page.locator('.hero .hero-unter + p.lead.hero-lead');
       await expect(lead).toHaveCount(1);
       expect(normal(await lead.textContent())).toBe(f.fliesstext);
+      expect(await lead.evaluate((p) => p.querySelector('*')?.localName ?? null), 'no markup inside').toBeNull();
+      await expect(page.locator('.hero p.lead'), 'one paragraph of the intro').toHaveCount(1);
       const text = await page.locator('body').textContent();
       for (const alt of f.alt) expect(text).not.toMatch(alt);
     });
@@ -387,19 +408,48 @@ for (const f of FASSUNGEN) {
 // from the source files, so the expectation follows when a translation is published or withdrawn;
 // tests/unit/startseite-knoepfe.test.ts covers the cases the real articles do not show. Each target answers with its
 // page, and its heading is the title of that article (for the comparison and the set finder the h1 written out in
-// hero-knoepfe.ts).
+// hero-knoepfe.ts). In the same page load, opened on a phone (390 × 844, CLAUDE.md, "Übersichtlichkeit bei sichtbaren
+// Änderungen"), every button lies wholly in the first screen, as loaded and not scrolled (since the intro of
+// 23 December 2026 with its two questions, the longest hero text so far), in the page font of the run, which goes
+// into the annotations.
+/** The first screen of a phone (CLAUDE.md), in which the buttons of the hero have to be. */
+const HANDY = { width: 390, height: 844 };
+
 for (const f of FASSUNGEN) {
-  // The buttons do not depend on the viewport or the colour scheme: each page in one project (projekte.ts).
+  // The buttons do not depend on the colour scheme, and the viewport is set: each page in one project (projekte.ts).
   test.describe(`${f.name} start page hero: buttons`, EIN_PROJEKT[f.sprache], () => {
     test(
       f.sprache === 'de'
-        ? 'three buttons, to the comparison, to "Feuerstahl richtig benutzen" and to the set finder, in this order'
-        : 'the comparison button, then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the set finder button',
+        ? 'three buttons, to the comparison, to "Feuerstahl richtig benutzen" and to the set finder, in this order, all in the first screen of a phone'
+        : 'the comparison button, then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the set finder button, all in the first screen of a phone',
       async ({ page, request, baseURL }) => {
         // For German every target is a published German article, or heroKnoepfe throws.
         const { da, fehlen } = heroKnoepfe(f.sprache);
         const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
+        await page.setViewportSize(HANDY);
         await startseite(page, f);
+        // As loaded: the first screen of a phone, nothing scrolled; every button wholly inside it.
+        const schirm = await page.locator('.hero a.knopf').evaluateAll((knoepfe) => ({
+          fenster: [innerWidth, innerHeight, scrollY],
+          knoepfe: knoepfe.map((k) => {
+            const r = k.getBoundingClientRect();
+            return { text: (k.textContent ?? '').replace(/\s+/g, ' ').trim(), oben: r.top, unten: r.bottom };
+          }),
+        }));
+        expect(schirm.fenster, 'viewport of a phone, not scrolled').toEqual([HANDY.width, HANDY.height, 0]);
+        expect(
+          schirm.knoepfe.map((k) => k.text),
+          'buttons measured',
+        ).toEqual(da.map((k) => k.text));
+        expect(
+          schirm.knoepfe.filter((k) => k.oben < 0 || k.unten > HANDY.height),
+          `buttons not wholly in the first screen (${HANDY.width} × ${HANDY.height})`,
+        ).toEqual([]);
+        const schriften = await schriftenVon(page, ['.hero-lead', '.hero a.knopf']);
+        test.info().annotations.push({
+          type: `hero buttons in the first screen (${HANDY.width} × ${HANDY.height})`,
+          description: `/${f.pfad}: lowest button ends at ${Math.max(...schirm.knoepfe.map((k) => k.unten)).toFixed(1)} px; intro in ${schriften['.hero-lead'].join(', ')}, buttons in ${schriften['.hero a.knopf'].join(', ')}`,
+        });
         const buttons = page.locator('.hero .hero-lead + p.hero-knoepfe > *');
         await expect(buttons, 'texts of the buttons in order').toHaveText(da.map((k) => k.text));
         for (const [i, k] of da.entries()) {

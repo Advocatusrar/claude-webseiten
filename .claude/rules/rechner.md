@@ -78,7 +78,8 @@ eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
 
 Altersrechner (`stablaenge_nach_alter`, Entscheidung des Betreibers vom 18.12.2026): Die Längen sind die
 Mindest-Gesamtlänge des Stabs und eine Regel des Betreibers: 5 bis 8 Jahre mindestens 20 cm, 9 bis 11 Jahre 15 cm, 12 bis 14 Jahre
-12 cm, 15 bis 17 Jahre 9,5 cm (ab diesem Alter darf es auch ein härterer Stab sein, ohne Markennamen), ab 18 Jahren 7,5 cm. Jede
+12 cm, 15 bis 17 Jahre 9,5 cm (Hinweis „Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein.“, als Einschätzung
+gekennzeichnet, Entscheidung vom 23.12.2026; ohne Markennamen), ab 18 Jahren 7,5 cm. Jede
 Gruppe hat `laenge_status: regel`; `laenge_mm` hat nur `min` („ab 200 mm“, `spanneText`), der optionale `hinweis` einer Gruppe steht
 in deren Ergebnis (Übersetzung in `hinweisEn()` in `src/lib/rechner-en.ts`; unbekannter Text bricht den Build ab). Der
 Altersrechner zeigt keinen Durchmesser, keine Aufsicht, keine Herkunft der Werte und keinen Kasten „Vorläufige Werte“. Im Ergebnis

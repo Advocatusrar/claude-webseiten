@@ -12,7 +12,9 @@
 // - the scripts the pages load, and every script they import: none uses a lookbehind ("(?<=", "(?<!"), which Safari
 //   before 16.4 cannot read (src/lib/einheiten.ts is loaded by the calculators in the browser).
 // Each check must see something: protected units on each page named in the decision (comparison with the measurements,
-//   calculators, set finder also in its templates, after the fire-lighting course, about) and on every product page,
+//   calculators, set finder also in its templates, after the fire-lighting course; for the about page, which lists the
+//   measuring instruments no more since 23 December 2026 and has no number with a unit, the test method page, where they
+//   are, "0,01 g" among them) and on every product page,
 //   entries of the calculators' dropdowns, units after a normal space in the head, the attributes, the Markdown versions
 //   and llms.txt, and the module with the list of units among the scripts.
 // The units: einheiten.ts (written out, not read from src/lib/einheiten.ts); the rule case by case:
@@ -68,7 +70,7 @@ const SEITEN: Record<
     markdown: ['testmethode/', 'datenschutz/', 'impressum/'],
     rechner: 'rechner/',
     setfinder: 'set-finder/',
-    mitEinheit: ['vergleichstest/', 'rechner/', 'set-finder/', 'nach-dem-feuerkurs/', 'ueber-mich/'],
+    mitEinheit: ['vergleichstest/', 'rechner/', 'set-finder/', 'nach-dem-feuerkurs/', 'testmethode/'],
   },
   en: {
     artikel: /^en\/blog\/(?!audience\/)[^/]+\/$/,
@@ -81,7 +83,7 @@ const SEITEN: Record<
       'en/calculators/',
       'en/set-finder/',
       'en/after-the-fire-lighting-course/',
-      'en/about/',
+      'en/test-method/',
     ],
   },
 };

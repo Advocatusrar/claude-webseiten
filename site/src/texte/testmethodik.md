@@ -261,6 +261,6 @@ Gestellte Muster durchlaufen dasselbe Protokoll wie gekaufte Produkte. Herstelle
 
 ## Grenzen des Verfahrens
 
-- Ich messe von Hand. Druck und Tempo eines Zugs messe ich nicht. Am besten vergleichbar sind Werte, die dieselbe Person mit denselben Referenzteilen gemessen hat. Den Tester nenne ich bei jedem Ergebnis.
+- Ich messe von Hand. Druck und Tempo eines Zugs messe ich nicht. Am besten vergleichbar sind Werte, die dieselbe Person mit denselben Referenzteilen gemessen hat.
 - Teste ich nur ein Exemplar eines Produkts, zeigt das Ergebnis nicht, wie stark Exemplare desselben Modells voneinander abweichen. Die Zahl der getesteten Exemplare gebe ich an.
 - Ob Nässe oder Lagerung einem Stab auf Dauer schaden, erfasst der Kurztest bei Nässe nicht.

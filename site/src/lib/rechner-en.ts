@@ -74,8 +74,8 @@ export function spanneTextEn(range: { min: number; max?: number } | undefined, u
 /** Notes of the age groups stored in German in the data file; unknown text must be translated before publication. */
 export function hinweisEn(value: string | null | undefined): string {
   if (!value) return '';
-  if (value === 'Ab diesem Alter darf es auch ein härterer Stab sein.')
-    return 'From this age, a harder rod is also allowed.';
+  if (value === 'Nach meiner Einschätzung darf es ab diesem Alter auch ein härterer Stab sein.')
+    return 'In my assessment, a harder rod is also allowed from this age.';
   throw new Error('Missing English translation for age group note');
 }
 

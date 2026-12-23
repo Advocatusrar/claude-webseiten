@@ -3,11 +3,13 @@
 # is the operator's decision of 2026-12-13. The sets it applies to come from the product data.
 # The minimum lengths by age (age 5 to 8: 20 cm, 9 to 11: 15 cm, 12 to 14: 12 cm, 15 to 17: 9.5 cm, 18 and over: 7.5 cm) are
 # the operator's decision of 2026-12-18 (src/data/rechner.json).
+# The sentence ‘In my assessment, a harder rod is also allowed from age 15.’ translates the wording the operator approved
+# on 2026-12-23.
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-22
-updatedDate: 2026-12-22
+stand: 2026-12-23
+updatedDate: 2026-12-23
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -95,7 +97,7 @@ If your child is left-handed, let them arrange their hands in whatever way feels
 
 I have not found any standards or studies on handle thickness, rod length or striker shape for children’s hands. What I write here is therefore my own reasoning, not values backed by evidence.
 
-The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) gives the minimum length of the rod for a given age according to my rule (overall length): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14 and 9.5 cm for age 15 to 17. From age 15, a harder rod is also allowed. Even with a suitable length, it is the supervising adult who decides.
+The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) gives the minimum length of the rod for a given age according to my rule (overall length): at least 20 cm for age 5 to 8, 15 cm for age 9 to 11, 12 cm for age 12 to 14 and 9.5 cm for age 15 to 17. In my assessment, a harder rod is also allowed from age 15. Even with a suitable length, it is the supervising adult who decides.
 
 | Feature | What to look for | Why |
 | --- | --- | --- |
