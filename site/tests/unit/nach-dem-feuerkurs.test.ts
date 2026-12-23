@@ -762,6 +762,83 @@ describe('without the article on children (or its translation)', () => {
   });
 });
 
+// --- pointer to the article on using a rod ---------------------------------------------------------------------------
+
+/**
+ * The article on using a rod per language, and the quotation marks of the language (site/CLAUDE.md, docs/spec-englisch.md),
+ * written out: right after the checklist the page points to it for when hardly any sparks come (operator's approval of
+ * 23 December 2026, package 10 no. 25; its wording is the operator's and not fixed here).
+ */
+const BENUTZEN = {
+  de: { id: 'feuerstahl-benutzen', sammlung: 'blog', pfad: 'blog/feuerstahl-benutzen/', auf: '„', zu: '“' },
+  en: {
+    id: 'how-to-use-a-ferro-rod',
+    sammlung: 'blog-en',
+    pfad: 'en/blog/how-to-use-a-ferro-rod/',
+    auf: '‘',
+    zu: '’',
+  },
+} as const;
+
+/** The HTML between the end of the list of the checklist and the next h2 of the page. */
+function nachCheckliste(main: string, sprache: Sprache): string {
+  const h2 = [...main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].find(
+    ([, t]) => text(t) === SEITE[sprache].listen.checkliste,
+  );
+  expect(h2, 'h2 of the checklist').toBeDefined();
+  const danach = main.slice(h2!.index + h2![0].length);
+  const ul = element(danach, /<ul\b[^>]*>/, 'ul');
+  expect(ul, 'the list of the checklist').toBeDefined();
+  const rest = danach.slice(danach.indexOf(ul!) + ul!.length);
+  const naechste = rest.search(/<h2\b/);
+  return naechste < 0 ? rest : rest.slice(0, naechste);
+}
+
+describe.each(SPRACHEN)('%s: pointer to the article on using a rod below the checklist', (sprache) => {
+  const ziel = BENUTZEN[sprache];
+  const titel = () => {
+    const a = sammlungAusDateien(ziel.sammlung).find((x) => x.id === ziel.id);
+    expect(a, `${ziel.sammlung}/${ziel.id}`).toBeDefined();
+    expect(a!.data.draft ?? false, `${ziel.id} published`).toBe(false);
+    return a!.data.title;
+  };
+
+  it('one paragraph right after the checklist links the article of the language under its title, in the quotation marks of the language; the only link to it on the page', async () => {
+    const main = hauptteil(await seite(sprache));
+    const zwischen = nachCheckliste(main, sprache).trim();
+    const absaetze = [...zwischen.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)];
+    expect(absaetze, 'paragraphs between the checklist and the next h2').toHaveLength(1);
+    expect(zwischen, 'nothing else between the checklist and the next h2').toBe(absaetze[0][0]);
+    const absatz = absaetze[0][1];
+    expect(
+      links(absatz).map((l) => [l.text, l.href]),
+      'the link of the paragraph',
+    ).toEqual([[titel(), url(ziel.pfad)]]);
+    // the title right inside the quotation marks of the language, no space between them and the link
+    expect(absatz, 'quotation marks around the link').toMatch(new RegExp(`${ziel.auf}<a\\b[^>]*>[^<]*</a>${ziel.zu}`));
+    expect(
+      links(main).filter((l) => l.href === url(ziel.pfad)),
+      'links to the article on the page',
+    ).toHaveLength(1);
+  });
+
+  it('without the article (a draft) no pointer: nothing between the checklist and the next h2, no link to it or to the German article', async () => {
+    const entwurf = sammlungAusDateien(ziel.sammlung).map((a) =>
+      a.id === ziel.id ? { ...a, data: { ...a.data, draft: true } } : a,
+    );
+    // a German draft has no published translation (artikelpaare.ts refuses one), so the English one goes too
+    stand.ersetzt =
+      sprache === 'de'
+        ? { blog: entwurf, 'blog-en': sammlungAusDateien('blog-en').filter((a) => a.id !== BENUTZEN.en.id) }
+        : { 'blog-en': entwurf };
+    const main = hauptteil(await seite(sprache));
+    expect(nachCheckliste(main, sprache).trim(), 'between the checklist and the next h2').toBe('');
+    const ziele = links(main).map((l) => l.href);
+    expect(ziele).not.toContain(url(ziel.pfad));
+    expect(ziele).not.toContain(url(BENUTZEN.de.pfad));
+  });
+});
+
 // --- sentences computed from the data -------------------------------------------------------------------------------
 
 /**

@@ -26,7 +26,9 @@
 // Articles whose text begins with the H2 „Kurz gesagt“ / “In short” (KURZ_GESAGT_SEITEN, from the source): in the same
 // page load at the default font size, the viewport then set to a phone screen of 390 × 844 px (as CLAUDE.md measures,
 // „Übersichtlichkeit bei sichtbaren Änderungen“), the first point of that summary ends on the first screen, as loaded,
-// not scrolled (operator, 18 December 2026: „Kurz gesagt“ before the title photo).
+// not scrolled (operator, 18 December 2026: „Kurz gesagt“ before the title photo). On the article on using a rod, German
+// and English (GANZ_IM_ERSTEN_BILDSCHIRM), the whole summary does, up to the next H2 (operator's approval of
+// 23 December 2026, package 10 no. 14: readers get the answer without scrolling).
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks every page at these widths and type sizes for the same layout in both.
@@ -168,8 +170,17 @@ const KURZ_GESAGT_SEITEN = new Set(
 );
 
 /**
+ * Articles whose whole „Kurz gesagt“ / “In short” ends on the first screen, not only its first point (path without
+ * base): the article on using a rod, which got the summary on 23 December 2026 (package 10 no. 14). Each must be one of
+ * KURZ_GESAGT_SEITEN (checked below).
+ */
+const GANZ_IM_ERSTEN_BILDSCHIRM = ['blog/feuerstahl-benutzen/', 'en/blog/how-to-use-a-ferro-rod/'];
+
+/**
  * The page as loaded, the viewport set to HANDY: the first point of „Kurz gesagt“ (the first item of the list right
- * after that H2, else the element after it) ends on the first screen. Positions in the page, so scrolling does not count.
+ * after that H2, else the element after it) ends on the first screen; on the pages of GANZ_IM_ERSTEN_BILDSCHIRM every
+ * element of the section does (from the H2 up to the next H2 or the end of its div.prose). Positions in the page, so
+ * scrolling does not count.
  */
 async function ersterPunktImErstenBildschirm(page: Page, pfad: string) {
   await page.setViewportSize(HANDY);
@@ -180,12 +191,25 @@ async function ersterPunktImErstenBildschirm(page: Page, pfad: string) {
     const danach = h2?.nextElementSibling;
     const punkt = danach?.matches('ul, ol') ? danach.querySelector(':scope > li') : danach;
     const r = punkt?.getBoundingClientRect();
+    // the whole section: its elements after the H2, up to the next H2
+    let abschnittUnten = NaN;
+    let elemente = 0;
+    for (let el = danach; el && el.tagName !== 'H2'; el = el.nextElementSibling) {
+      const b = el.getBoundingClientRect().bottom + scrollY;
+      abschnittUnten = Number.isNaN(abschnittUnten) ? b : Math.max(abschnittUnten, b);
+      elemente += 1;
+    }
     return {
       viewport: [innerWidth, innerHeight],
       ueberschrift: h2?.textContent?.trim() ?? '',
       punkt: punkt?.textContent?.trim().slice(0, 50) ?? '',
       oben: r ? r.top + scrollY : NaN,
       unten: r ? r.bottom + scrollY : NaN,
+      abschnittUnten,
+      elemente,
+      letzter: (danach?.matches('ul, ol') ? danach.querySelector(':scope > li:last-child') : danach)?.textContent
+        ?.trim()
+        .slice(0, 50),
     };
   });
   expect(m.viewport, `/${pfad}: viewport`).toEqual([HANDY.width, HANDY.height]);
@@ -195,16 +219,24 @@ async function ersterPunktImErstenBildschirm(page: Page, pfad: string) {
     m.unten,
     `/${pfad}: first point „${m.punkt}…“ from ${m.oben} to ${m.unten} px, the first screen ends at ${HANDY.height} px`,
   ).toBeLessThanOrEqual(HANDY.height);
+  if (!GANZ_IM_ERSTEN_BILDSCHIRM.includes(pfad)) return;
+  expect(m.elemente, `/${pfad}: elements of the section after its H2`).toBeGreaterThan(0);
+  expect(
+    m.abschnittUnten,
+    `/${pfad}: the whole „${m.ueberschrift}“ (last point „${m.letzter}…“) ends at ${m.abschnittUnten} px, the first screen at ${HANDY.height} px`,
+  ).toBeLessThanOrEqual(HANDY.height);
 }
 
 test('the articles that begin with „Kurz gesagt“ / “In short” are found in the source', SCHMAL_GROSS, () => {
-  // Control: the four articles of the change of 18 December 2026 are among them.
+  // Control: the four articles of the change of 18 December 2026 are among them, and the article on using a rod
+  // (23 December 2026), the pages whose whole summary is checked.
   expect([...KURZ_GESAGT_SEITEN]).toEqual(
     expect.arrayContaining([
       'blog/feuerstahl-mit-kindern/',
       'blog/feuerstahl-worauf-achten/',
       'en/blog/ferro-rods-with-children/',
       'en/blog/buying-a-ferro-rod/',
+      ...GANZ_IM_ERSTEN_BILDSCHIRM,
     ]),
   );
 });

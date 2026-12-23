@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13 und 2026-12-22): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22 und 2026-12-23): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Buying a striker: what to look for"
 description: "Check the striker’s edge first: harder than the rod, sharp, 2 to 6 cm long, and at least two of them, plus a long handle and a lanyard hole."
 pubDate: 2026-12-06
-stand: 2026-12-22
-updatedDate: 2026-12-22
+stand: 2026-12-23
+updatedDate: 2026-12-23
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -79,7 +79,7 @@ Three things stand out:
   - Beginners, young people and children find it easier to manage.
   - Left-handers can also operate the striker and use their dominant hand.
 - Many edges does not mean long edges. The Exotac polySTRIKER XL has four edges of 0.8 cm each, the Lebe die Wildnis XXL four of 9.0 cm each. Longer edges are easier to handle, for beginners as well as for children and young people.
-- The usable handle ranges from 3.0 cm to 9.0 cm. I measured all handle dimensions with the ruler. In addition, I laid the ferro rod in my hand to measure the handle extension. It becomes important in the article on the [tether made of paracord or cord](../buying-a-tether/). For models without a handle, I went by the boundary of the soot marks on the metal.
+- The usable handle ranges from 3.0 cm to 9.0 cm. I measured all handle dimensions with the ruler. In addition, I laid the ferro rod in my hand to measure the handle extension. It becomes important in the article on the [tether made of paracord or cord](../buying-a-tether/). For models without a handle, I went by the boundary of the soot marks on the metal. How much of your striker can you actually grip? Measure that part and compare it with the ‘Usable handle’ column in the table above.
 
 ![Bar chart: usable handle length on eleven strikers, from 3.0 cm on the Light My Fire Army to 9.0 cm on the Sharpal 129N. All values are in the table above.](../../assets/bilder/striker-griff-en.svg)
 

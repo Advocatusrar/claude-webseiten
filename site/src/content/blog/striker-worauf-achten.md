@@ -6,12 +6,12 @@
 # verbindung-shockcord-worauf-achten erscheinen als „(Artikel folgt)“, bis diese Artikel veröffentlicht sind.
 # Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
 # Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
-# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13 und 2026-12-22): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22 und 2026-12-23): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2026-12-04
-stand: 2026-12-22
-updatedDate: 2026-12-22
+stand: 2026-12-23
+updatedDate: 2026-12-23
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -86,7 +86,7 @@ Drei Dinge fallen auf:
   - Anfänger, Jugendliche und Kinder kommen leichter damit zurecht.
   - Auch Linkshänder können den Striker bedienen und ihre dominante Hand nutzen.
 - Viele Kanten heißt nicht lange Kanten. Der Exotac polySTRIKER XL hat vier Kanten mit je 0,8 cm, der Lebe die Wildnis XXL vier mit je 9,0 cm. Längere Kanten sind leichter in der Handhabung, für Anfänger genauso wie für Kinder und Jugendliche.
-- Der nutzbare Griff reicht von 3,0 cm bis 9,0 cm. Alle Griffmaße habe ich mit dem Maßstab gemessen. Zusätzlich habe ich den Feuerstab in meine Hand gelegt, um die Griffverlängerung zu messen. Sie wird im Artikel über die [Verbindung aus Paracord oder Schnur](../verbindung-shockcord-worauf-achten/) wichtig. Bei Modellen ohne Griff habe ich mich an der Grenze der Schmauchspuren auf dem Metall orientiert.
+- Der nutzbare Griff reicht von 3,0 cm bis 9,0 cm. Alle Griffmaße habe ich mit dem Maßstab gemessen. Zusätzlich habe ich den Feuerstab in meine Hand gelegt, um die Griffverlängerung zu messen. Sie wird im Artikel über die [Verbindung aus Paracord oder Schnur](../verbindung-shockcord-worauf-achten/) wichtig. Bei Modellen ohne Griff habe ich mich an der Grenze der Schmauchspuren auf dem Metall orientiert. Wie viel von deinem Striker kannst du tatsächlich greifen? Miss dieses Stück und vergleiche es mit der Spalte „Nutzbarer Griff“ in der Tabelle oben.
 
 ![Balkendiagramm: nutzbare Grifflänge an elf Strikern, von 3,0 cm beim Light My Fire Army bis 9,0 cm beim Sharpal 129N. Alle Werte stehen in der Tabelle weiter oben.](../../assets/bilder/striker-griff.svg)
 

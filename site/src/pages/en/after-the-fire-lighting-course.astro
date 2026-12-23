@@ -1,7 +1,7 @@
 ---
-// Translation of src/pages/nach-dem-feuerkurs.astro after docs/glossar.md (same order and same notes there). The text
-// about the course itself comes from the operator and is not written yet: it belongs at the marked spot below, until
-// then nothing is shown there.
+// Translation of src/pages/nach-dem-feuerkurs.astro after docs/glossar.md (same order and same notes there, including
+// the pointer to the article on using a ferro rod below the checklist). The text about the course itself comes from the
+// operator and is not written yet: it belongs at the marked spot below, until then nothing is shown there.
 // The pointer to the calculator at the end of "And the measured sets?" always stands, whatever the ratings of the sets.
 // "a fire-lighting course with me": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
 // Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
@@ -22,7 +22,10 @@ import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 import { einheitenSchuetzen } from '../../lib/einheiten';
 
 // The English translation of the German article "feuerstahl-mit-kindern", if it is published.
-const kinderArtikel = (await artikelpaare()).find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
+const paare = await artikelpaare();
+const kinderArtikel = paare.find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
+// The article on using a rod, linked after the checklist for when hardly any sparks come.
+const benutzenArtikel = paare.find((p) => p.de.id === 'feuerstahl-benutzen')?.en;
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -85,7 +88,6 @@ const jsonLd = [
 
       <h2>The key safety points</h2>
       <ul>
-        <li>Sparks fly in the direction of the strike.</li>
         <li>
           A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in
           immediately.
@@ -115,14 +117,25 @@ const jsonLd = [
         <li>Carry the fire-starter set of rod and striker in a trouser pocket or a pouch, never around the neck.</li>
         <li>The ground is clear of dry grass and leaves.</li>
         <li>Water or sand is within arm’s reach.</li>
-        <li>The direction of the strike points away from the body and from other people.</li>
         <li>
-          Only one child strikes sparks at a time; onlookers stand at a distance and not in the direction of the strike.
+          The sparks fly into the tinder nest as accurately as possible, never at the child themselves or at other
+          people.
+        </li>
+        <li>
+          Only one child strikes sparks at a time; onlookers stand at a distance and not in the flight path of the
+          sparks.
         </li>
         <li>It is not dry and not windy, and fires are allowed at the location.</li>
         <li>A phone for the emergency number 112 is at hand.</li>
         <li>After practice, everything has been put out, and the ferro rod is back out of children’s reach.</li>
       </ul>
+      {benutzenArtikel && (
+        <p>
+          Hardly any sparks while practising? Then the article ‘
+          <a href={url(pfadeEn.artikel(benutzenArtikel.id))}>{einheitenSchuetzen(benutzenArtikel.data.title)}</a>’ will
+          help.
+        </p>
+      )}
 
       <h2>And the measured sets?</h2>
       <p>

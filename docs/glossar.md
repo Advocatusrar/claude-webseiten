@@ -124,6 +124,9 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 23.12.2026.
 | Anschlag                                    | strike                                              | Wie „Zug“: ein Zug über den Stab, kein gelungenes Feuer         |
 | Anschlagzahl, Anschläge laut Hersteller     | strike count, strikes according to the manufacturer |                                                                 |
 | Zugrichtung                                 | direction of the strike                             |                                                                 |
+| Flugrichtung der Funken, Flugbahn           | flight path of the sparks                           |                                                                 |
+| Zundernest                                  | tinder nest                                         |                                                                 |
+| Geübte                                      | experienced users                                   | In der Anleitung: „Experienced users: …“                        |
 | Funkentemperatur                            | spark temperature                                   |                                                                 |
 | Verbrennungswärme                           | heat of combustion                                  |                                                                 |
 | Nässe (Eigenschaft, Überschrift)            | wet conditions                                      | „bei Nässe“ bleibt „when wet“                                   |

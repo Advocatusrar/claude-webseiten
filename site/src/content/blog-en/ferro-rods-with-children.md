@@ -43,8 +43,8 @@ titelbild:
 - Carry the fire-starter set of rod and striker in a trouser pocket or a pouch, never around the neck.
 - The ground is clear of dry grass and leaves.
 - Water or sand is within arm’s reach.
-- The direction of the strike points away from the body and from other people.
-- Only one child strikes sparks at a time; onlookers stand at a distance and not in the direction of the strike.
+- The sparks fly into the tinder nest as accurately as possible, never at the child themselves or at other people.
+- Only one child strikes sparks at a time; onlookers stand at a distance and not in the flight path of the sparks.
 - It is not dry and not windy, and fires are allowed at the location.
 - A phone for the emergency number 112 is at hand.
 - After practice, everything has been put out, and the ferro rod is back out of children’s reach.
@@ -60,7 +60,7 @@ More helpful than the number on the pack are a few questions that only you can a
 - Does your child stop immediately when you say ‘Stop’?
 - Can they sit still in one place for a while?
 - Do they understand that sparks and embers are hot, even when they no longer glow?
-- Do they have enough strength to press the rod firmly onto the ground without it slipping?
+- Do they have enough strength to hold the striker still and pull the rod back at the same time?
 - Do they want to do it themselves, or does the wish come more from you?
 
 If you hesitate over any of these questions: wait a little longer, or first practise the movement without tinder.
@@ -77,7 +77,7 @@ How much independence is possible later is your decision.
 
 What needs to be ready before the first spark is listed in the checklist above.
 
-Sparks fly in the direction of the strike. They can ignite dry grass, leaves, hair or clothing.
+Sparks can ignite dry grass, leaves, hair or clothing.
 
 Fires in and near woodland are regulated by law. I have not yet researched the rules for the individual German federal states. If in doubt, ask your local council or the relevant forestry office. There is more on this in the article on [rules and safety when lighting a fire](../lighting-a-fire-rules-and-safety/).
 
@@ -86,12 +86,12 @@ Fires in and near woodland are regulated by law. I have not yet researched the r
 Do not plan a campfire for the first few sessions. The goal is a clean spark, not a big flame.
 
 1. **Watching.** You strike a few sparks and explain as you go how you hold the rod, how the striker rests on it and where the sparks fly.
-2. **Practising without tinder.** The child first practises the movement dry. The tip of the rod rests firmly on the ground or on a non-flammable base.
-3. **Holding the striker still.** To begin with, it makes sense to hold the striker still and pull the rod back. That way the hand with the striker stays in one place and does not jab into the tinder.
+2. **Practising without tinder.** The child first practises the movement dry, over a non-flammable base.
+3. **Holding the striker still.** To begin with, it makes sense to hold the striker still and pull the rod back. That way the hand with the striker stays in one place and does not jab into the tinder. The rod does not rest on the ground; it hangs in the air. That makes it easier to pull back.
 4. **A little tinder.** Only once the movement is second nature is a small amount of tinder added, on non-flammable ground. A small amount burns out quickly.
 5. **Putting it out is part of it.** At the end, the child puts it out themselves with water or sand. Then you check together that nothing is still smouldering.
 
-If your child is left-handed, let them arrange their hands in whatever way feels safe to them. Just make sure that the direction of the strike still points away from the body. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/).
+If your child is left-handed, let them arrange their hands in whatever way feels safe to them. In that case, pay particular attention to where the sparks fly. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/).
 
 ## Which ferro rod suits a child’s hand?
 

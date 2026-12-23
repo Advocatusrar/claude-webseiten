@@ -113,7 +113,7 @@ The table summarises what you can check before buying.
 | --- | --- | --- |
 | Type of product | Check in the description: ferro rod, magnesium block or striking steel? | The names are inconsistent, see ‘[Ferro rod, magnesium block or flint](#ferro-rod-magnesium-block-or-flint-what-are-you-buying)’. |
 | Diameter and length | Are length and diameter stated? Prefer more material if weight does not matter much to you. For adults, at least 7.5 cm overall length (my rule). Longer for children, see [rod length by age](../../after-the-fire-lighting-course/#rechner-alter). | The more material, the more you can scrape off. At the same length, a rod twice as thick contains four times as much material. |
-| Hardness | Read the manufacturer’s information, if there is any | According to a survival author, softer rods wear out faster. |
+| Hardness | Read the manufacturer’s information, if there is any. My assessment of several rods is in the article on the [striker](../buying-a-striker/#does-every-striker-suit-every-rod). | According to a survival author, softer rods wear out faster. |
 | Handle | Firm, easy to grip and large enough for gloves | With cold hands, your grip is considerably clumsier. |
 | Striker | Is one with a sharp, clean edge included, or do you have a suitable one? | Without a hard, sharp edge you will not get any sparks from the rod. |
 | Tether | Cord or eyelet that keeps rod and striker together | A small part is quickly lost outdoors. |
@@ -219,7 +219,7 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 ## What do you need to watch out for regarding safety?
 
 - In its safety information, Morakniv lists: strike with controlled force so that your hands and fingers are not injured, and direct the sparks only at the intended tinder, never at yourself, other people or unintended targets.
-- Sparks fly in the direction of the strike. Keep your face out of their path.
+- Keep your face out of the flight path of the sparks.
 - Sparks can ignite dry leaves, grass and paper. Only practise where no unintended fire can start, and have water ready to put it out.
 - Find out beforehand whether and where you are allowed to light a fire outdoors. There is more on this in the article [Lighting a fire: rules and safety](../lighting-a-fire-rules-and-safety/).
 - Children strike sparks only with an adult right beside them. The article [Ferro rods with children: what parents should look out for](../ferro-rods-with-children/) explains how to approach this. The [calculator for rod length by age](../../after-the-fire-lighting-course/#rechner-alter) shows the minimum length the rod should have. That does not replace supervision.

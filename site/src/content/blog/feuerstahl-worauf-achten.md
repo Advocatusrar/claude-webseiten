@@ -131,7 +131,7 @@ Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst.
 | --- | --- | --- |
 | Produktart | In der Beschreibung prüfen: Ferro-Stab, Magnesiumblock oder Schlagstahl? | Die Bezeichnungen sind uneinheitlich, siehe „[Ferro-Stab, Magnesiumblock oder Feuerstein](#ferro-stab-magnesiumblock-oder-feuerstein-was-kaufst-du-da)“. |
 | Durchmesser und Länge | Sind Länge und Durchmesser angegeben? Lieber mehr Material, wenn das Gewicht für dich keine große Rolle spielt. Für Erwachsene mindestens 7,5 cm Gesamtlänge (meine Regel). Für Kinder länger, siehe [Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter). | Je mehr Material, desto mehr kannst du abschaben. Bei gleicher Länge enthält ein doppelt so dicker Stab viermal so viel Material. |
-| Härte | Angaben des Herstellers lesen, falls es welche gibt | Laut einem Survival-Autor verschleißen weichere Stäbe schneller. |
+| Härte | Angaben des Herstellers lesen, falls es welche gibt. Meine Einschätzung zu mehreren Stäben steht im Artikel zum [Striker](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab). | Laut einem Survival-Autor verschleißen weichere Stäbe schneller. |
 | Griff | Fest, griffig und groß genug für Handschuhe | Mit kalten Händen greifst du deutlich ungeschickter. |
 | Striker | Ist einer mit scharfer, sauberer Kante dabei, oder hast du einen passenden? | Ohne harte, scharfe Kante bekommst du keine Funken vom Stab. |
 | Verbindung | Schnur oder Öse, die Stab und Striker zusammenhält | Ein kleines Teil geht draußen schnell verloren. |
@@ -237,7 +237,7 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 ## Worauf musst du bei der Sicherheit achten?
 
 - Morakniv nennt in seinen Sicherheitshinweisen: mit kontrollierter Kraft anschlagen, damit Hände und Finger nicht verletzt werden, und die Funken nur auf den vorgesehenen Zunder richten, nie auf dich selbst, andere Menschen oder ungewollte Ziele.
-- Funken fliegen in Zugrichtung. Halte dein Gesicht aus der Flugbahn.
+- Halte dein Gesicht aus der Flugbahn der Funken.
 - Funken können trockenes Laub, Gras und Papier entzünden. Übe nur dort, wo kein ungewollter Brand entstehen kann, und halte Wasser zum Löschen bereit.
 - Ob und wo du draußen Feuer machen darfst, klärst du vorher. Mehr dazu im Artikel [Feuer machen: Regeln und Sicherheit](../feuer-machen-regeln-sicherheit/).
 - Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern: Worauf Eltern achten sollten](../feuerstahl-mit-kindern/). Wie lang der Stab mindestens sein sollte, zeigt der [Rechner zur Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter). Das ersetzt die Aufsicht nicht.
