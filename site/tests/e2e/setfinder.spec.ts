@@ -6,7 +6,10 @@
 // start of the result (its heading and the name of the best set) lie in the first screen, and the page is at most
 // about 1500 px high as loaded (nothing folded); the German page at most 1520 px since 18 December 2026 (operator's
 // decision: the rule sentence names the minimum rod length for adults from 18 too, also in the start state, which made
-// it 1514 px high in Inter). The height depends on the font: the page has no font of its own but
+// it 1514 px high in Inter). Since 23 December 2026 these bounds hold for the page without the band of the operator's
+// drawing above the footer (his decision; the band: bergzeichnung.spec.ts): the height measured is that of the page
+// less the height of the band, which has to be there (one band with the drawing, drawn and with a height), so that
+// leaving it out cannot pass unnoticed. The height depends on the font: the page has no font of its own but
 // the system font of the reader (--font in global.css), and the browser of the CI draws it in DejaVu Sans, which makes
 // the German page about 160 px higher than Inter (HOEHEN below). So the height and the first screen are measured
 // again with each font of HOEHEN forced as the page font where it is installed. Changing a dropdown shows the result
@@ -53,7 +56,8 @@ const HANDY = { width: 390, height: 844 };
 /**
  * The operator's bound for the page on a phone, per language: his rough estimate "at most about 1500 px high"
  * (14 December 2026), for the German page raised to 1520 px on 18 December 2026, because its rule sentence names the
- * minimum rod length for adults from 18 as well, also in the start state (1514 px in Inter, 1472 px before).
+ * minimum rod length for adults from 18 as well, also in the start state (1514 px in Inter, 1472 px before). Since
+ * 23 December 2026 (operator's decision) without the band of the drawing above the footer, the numbers unchanged.
  */
 const MAX_HOEHE: Record<Sprache, number> = { de: 1520, en: 1500 };
 /**
@@ -64,7 +68,8 @@ const MAX_HOEHE: Record<Sprache, number> = { de: 1520, en: 1500 };
  * German page was 1650 px in it against 1493 px in Inter and Liberation Sans, the English one 1518 px against 1475 px
  * (Inter) and 1454 px (Liberation Sans). For it a bound of its own, 50 px above the German page then. On
  * 18 December 2026, with the rule sentence for adults: German 1514 px (Inter), 1493 px (Liberation Sans) and 1692 px
- * (DejaVu Sans), English 1496 px, 1496 px and 1518 px.
+ * (DejaVu Sans), English 1496 px, 1496 px and 1518 px. Since 23 December 2026 this bound too holds without the band of
+ * the drawing (operator's decision), its number unchanged.
  */
 const HOEHEN = (sprache: Sprache) => [
   { schrift: 'Inter', max: MAX_HOEHE[sprache] },
@@ -122,9 +127,19 @@ function vermessen(page: Page, passt: string) {
     const finder = document.querySelector('[data-setfinder]')!;
     const live = finder.querySelector('[aria-live]');
     const titel = [...(live?.querySelectorAll('h2') ?? [])].find((h) => h.textContent?.trim() === passtText);
+    const baender = [...document.querySelectorAll('.bergband')];
+    const band = {
+      anzahl: baender.length,
+      sichtbar: baender[0]?.checkVisibility() ?? false,
+      zeichnung: [...(baender[0]?.querySelectorAll('img') ?? [])].some((i) => /\/zeichnung-berge\./.test(i.src)),
+      hoehe: baender[0]?.getBoundingClientRect().height ?? 0,
+    };
     return {
       scrollY: window.scrollY,
       hoehe: document.documentElement.scrollHeight,
+      band,
+      /** The bound of the operator holds for this one (since 23 December 2026). */
+      ohneBand: document.documentElement.scrollHeight - band.hoehe,
       seitlich: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       h1: box(document.querySelector('main h1')),
       auswahl: [...finder.querySelectorAll('select')].map((s) => ({
@@ -166,13 +181,14 @@ function ersterBildschirm(l: Awaited<ReturnType<typeof vermessen>>, sprache: Spr
 
 /**
  * The page as loaded with each font of HOEHEN forced as the page font, where it is installed (checked on the fonts the
- * browser really draws SCHRIFT_PROBEN with): the first screen as above and the height within the bound of the font.
+ * browser really draws SCHRIFT_PROBEN with): the first screen as above and the height without the band of the drawing
+ * (which has to be there) within the bound of the font.
  * At least one font with the operator's bound (MAX_HOEHE) has to be measured, so the check cannot pass by finding no
  * font.
  * The heights per font go into the annotations of the test.
  */
 async function hoeheJeSchrift(page: Page, sprache: Sprache) {
-  const gemessen: { schrift: string; max: number; hoehe: number }[] = [];
+  const gemessen: { schrift: string; max: number; hoehe: number; band: number }[] = [];
   const fehlt: string[] = [];
   for (const { schrift, max } of HOEHEN(sprache)) {
     const stil = await seitenschrift(page, schrift);
@@ -182,15 +198,23 @@ async function hoeheJeSchrift(page: Page, sprache: Sprache) {
       fehlt.push(`${schrift} (drawn with ${benutzt.join(', ')})`);
     } else {
       ersterBildschirm(l, sprache, schrift);
-      expect(l.hoehe, `height of the page as loaded in ${schrift}`).toBeLessThanOrEqual(max);
-      gemessen.push({ schrift, max, hoehe: l.hoehe });
+      // control: the band of the drawing is there, so the height without it leaves out something real
+      expect(
+        { ...l.band, hoehe: l.band.hoehe > 0 },
+        `band of the drawing above the footer in ${schrift}; ${JSON.stringify(l.band)}`,
+      ).toEqual({ anzahl: 1, sichtbar: true, zeichnung: true, hoehe: true });
+      expect(
+        l.ohneBand,
+        `height of the page as loaded in ${schrift} without the band (${l.hoehe} px less ${l.band.hoehe} px)`,
+      ).toBeLessThanOrEqual(max);
+      gemessen.push({ schrift, max, hoehe: l.ohneBand, band: l.band.hoehe });
     }
     await stil.evaluate((el) => (el as HTMLStyleElement).remove());
   }
   test.info().annotations.push({
-    type: 'height as loaded per font',
+    type: 'height as loaded per font, without the band of the drawing',
     description: [
-      ...gemessen.map((g) => `${g.schrift}: ${g.hoehe} px`),
+      ...gemessen.map((g) => `${g.schrift}: ${g.hoehe} px (band ${g.band} px)`),
       ...fehlt.map((f) => `not installed: ${f}`),
     ].join('; '),
   });
@@ -211,7 +235,7 @@ async function axe(page: Page, wo: string) {
 test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
   test.use({ viewport: HANDY });
 
-  test(`German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most ${MAX_HOEHE.de} px high (in DejaVu Sans 1700 px); each of the ${KOMBINATIONEN.length} combinations switches the live region; the state without any set passes axe`, async ({
+  test(`German: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most ${MAX_HOEHE.de} px high without the band of the drawing (in DejaVu Sans 1700 px); each of the ${KOMBINATIONEN.length} combinations switches the live region; the state without any set passes axe`, async ({
     page,
   }) => {
     const fehler: string[] = [];
@@ -277,7 +301,7 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     await zeigt(page, 'de', k);
   });
 
-  test(`English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about ${MAX_HOEHE.en} px high (in DejaVu Sans 1700 px); a dropdown switches the result`, async ({
+  test(`English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about ${MAX_HOEHE.en} px high without the band of the drawing (in DejaVu Sans 1700 px); a dropdown switches the result`, async ({
     page,
   }) => {
     await page.goto(PFAD.en);

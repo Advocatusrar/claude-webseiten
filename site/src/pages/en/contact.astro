@@ -1,6 +1,7 @@
 ---
 // Translation of src/pages/kontakt.astro.
 import Base from '../../layouts/Base.astro';
+import BergZeichnung from '../../components/BergZeichnung.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { istPlatzhalter, SITE, SITE_EN } from '../../site';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
@@ -26,7 +27,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title="Contact" description={description} jsonLd={jsonLd}>
+<Base title="Contact" description={description} jsonLd={jsonLd} zeichnungOben>
   <div class="container schmal">
     <Breadcrumbs krumen={krumen} />
     <h1>Contact</h1>
@@ -42,6 +43,8 @@ const jsonLd = [
         </p>
       </>
     )}
+
+    <BergZeichnung oben />
 
     <h2>What you can write to me about</h2>
     <ul>

@@ -10,7 +10,8 @@ import { Picture } from 'astro:assets';
 
 interface Props {
   bild: ImageMetadata;
-  /** What the photo shows, nothing more (never claims a ferro rod that is not in the picture). */
+  /** What the photo shows, nothing more (never claims a ferro rod that is not in the picture); empty for pure
+   *  decoration (BergZeichnung.astro). */
   alt: string;
   /** Rendered width in CSS pixels per screen width, as for the `sizes` attribute. */
   sizes: string;

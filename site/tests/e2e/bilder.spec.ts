@@ -39,9 +39,13 @@
 //     src/assets/bilder is shown somewhere, and the alt texts of the seven photos of the order name no ferro rod or
 //     striker: none is in them; neither does the og:image:alt of a preview image built from one of them (the photo of a
 //     product page shows the set, so its alt texts name rod and striker). The alt texts of the target group photos name neither tarp nor fireplace (Tarp, Kamin):
-//     the narrow 4:3 crop does not show them.
+//     the narrow 4:3 crop does not show them. The operator's drawing (zeichnung-berge, 23 December 2026) is one of the
+//     photos at the top of „Über mich“, Kontakt and the target group page Outdoor, German and English (ZEICHNUNG_OBEN);
+//     on every other page it is the band above the footer (div.bergband), which these checks leave out like the logo:
+//     bergzeichnung.spec.ts checks it on every page.
 // (6) Every image of every page comes from /_astro/ of the own address (the favicons and og-bild.png from public/),
-//     every photo has an alt text (only the logo in the header is decorative), every photo outside the article text is
+//     every photo has an alt text (only the logo in the header and the band of the drawing above the footer are
+//     decorative; bergzeichnung.spec.ts checks the empty alt of the band), every photo outside the article text is
 //     a <picture> with AVIF and WebP in several widths; every image file the site delivers (all srcset widths, icons,
 //     og:image, JSON-LD, Markdown) is of the format it is sent as and carries no EXIF or XMP (GPS positions); logo and
 //     charts are SVG documents (bilddateien.ts), sent as image/svg+xml, without script, references to other servers or
@@ -82,6 +86,20 @@ const ZIELGRUPPEN_MIT_FOTO_EN = ZIELGRUPPEN_MIT_FOTO.filter((z) => zielgruppenMi
 );
 /** Target group pages of both languages, path without base. */
 const ZIELGRUPPENSEITE = /^(?:blog\/zielgruppe|en\/blog\/audience)\/[^/]+\/$/;
+/** The operator's drawing (decision of 23 December 2026), by the name of its source file. */
+const ZEICHNUNG = 'zeichnung-berge';
+/**
+ * The pages with the drawing at the top, as one of their photos (path without base; Outdoor in English once it has a
+ * page). Every other page has it as the band above the footer, left out here (ohneBand; bergzeichnung.spec.ts).
+ */
+const ZEICHNUNG_OBEN = [
+  'ueber-mich/',
+  'en/about/',
+  'kontakt/',
+  'en/contact/',
+  zielgruppenPfad('outdoor', 'de'),
+  ...(zielgruppenMitEnglischerSeite().includes('outdoor') ? [zielgruppenPfad('outdoor', 'en')] : []),
+];
 /**
  * Where the order puts each photo: page (path without base) -> the photos outside the site header, in the order of the
  * page, by the name of their source file in src/assets/bilder. Pages not named here may have photos of their own later
@@ -101,6 +119,7 @@ const VERTEILUNG: Record<string, string[]> = {
   'blog/zielgruppe/survival/': ['feuer-vor-tarp'],
   'vergleichstest/': ['holz-tipi-rauch', 'modelle-uebersicht'],
   'en/comparison/': ['holz-tipi-rauch', 'modelle-uebersicht'],
+  ...Object.fromEntries(ZEICHNUNG_OBEN.map((p) => [p, [ZEICHNUNG]])),
 };
 /**
  * The thumbnails of the set cards on the comparison pages (src/lib/set-fotos.ts; approved by the operator on
@@ -377,6 +396,16 @@ function ohneProsa(html: string): string {
 /** The HTML without the site header. */
 const ohneKopf = (html: string) =>
   html.replace(/<header\b[^>]*class="[^"]*\bsite-header\b[^"]*"[\s\S]*?<\/header>/, '');
+/** The HTML without the band of the drawing above the footer (div.bergband, with what is in it). */
+function ohneBand(html: string): string {
+  let rest = '';
+  let bis = 0;
+  for (const band of elemente(html, 'div', /(?:^|\s)bergband(?:\s|$)/)) {
+    rest += html.slice(bis, band.start);
+    bis = band.ende;
+  }
+  return rest + html.slice(bis);
+}
 
 const metaWert = (html: string, eigenschaft: string) =>
   tags(html, ['meta'])
@@ -862,7 +891,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(funde).toEqual([]);
   });
 
-  test('photos where the order puts them: each photo on its pages, of the target groups only Bushcraft, Survival and Selbstversorger, on the start pages only the model overview in its section, the favourite strikers with a caption before the first H2', async ({
+  test('photos where the order puts them: each photo on its pages, of the target groups only Bushcraft, Survival and Selbstversorger (Outdoor the drawing), the band of the drawing left out, on the start pages only the model overview in its section, the favourite strikers with a caption before the first H2', async ({
     crawl,
     baseURL,
   }) => {
@@ -874,7 +903,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     const kartenFotos = new Map<string, Record<string, string[]>>();
     const html = new Map<string, string>();
     for (const seite of htmlSeiten(crawl)) {
-      const { ohne, karten } = setKarten(ohneKopf(seite.text ?? ''));
+      const { ohne, karten } = setKarten(ohneBand(ohneKopf(seite.text ?? '')));
       const namen = tags(ohne, ['img'])
         .filter((t) => !SVG.test(t.attr.src ?? ''))
         .map((t) => quellname(t.attr.src ?? ''));
@@ -883,7 +912,11 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       html.set(ohneBasisPfad(seite.url, baseURL!), seite.text ?? '');
     }
     const zielgruppen = [...fotos.keys()].filter((p) => ZIELGRUPPENSEITE.test(p));
-    const mitFoto = [...ZIELGRUPPEN_MIT_FOTO.map((z) => `blog/zielgruppe/${z}/`), ...ZIELGRUPPEN_MIT_FOTO_EN].sort();
+    const mitFoto = [
+      ...ZIELGRUPPEN_MIT_FOTO.map((z) => `blog/zielgruppe/${z}/`),
+      ...ZIELGRUPPEN_MIT_FOTO_EN,
+      ...ZEICHNUNG_OBEN.filter((p) => ZIELGRUPPENSEITE.test(p)),
+    ].sort();
     expect(zielgruppen, 'Zielgruppenseiten mit Foto im Crawl').toEqual(expect.arrayContaining(mitFoto));
     expect(zielgruppen.filter((p) => fotos.get(p)!.length > 0).sort(), 'Zielgruppenseiten mit Foto').toEqual(mitFoto);
     const verteilung = Object.fromEntries(Object.keys(VERTEILUNG).map((p) => [p, fotos.get(p)]));
@@ -947,14 +980,16 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     ).toBe(`<em>${unterschrift}</em>`);
   });
 
-  test('target group photos: the alt texts name neither tarp nor fireplace, which the narrow crop does not show', async ({
+  test('target group photos (not the drawing): the alt texts name neither tarp nor fireplace, which the narrow crop does not show', async ({
     crawl,
     baseURL,
   }) => {
     const alts = htmlSeiten(crawl)
       .filter((seite) => ZIELGRUPPENSEITE.test(ohneBasisPfad(seite.url, baseURL!)))
       .flatMap((seite) =>
-        tags(ohneKopf(seite.text ?? ''), ['img']).map((t) => `${ohneBasisPfad(seite.url, baseURL!)}: ${t.attr.alt}`),
+        tags(ohneBand(ohneKopf(seite.text ?? '')), ['img'])
+          .filter((t) => quellname(t.attr.src ?? '') !== ZEICHNUNG)
+          .map((t) => `${ohneBasisPfad(seite.url, baseURL!)}: ${t.attr.alt}`),
       );
     expect(alts, 'Fotos der Zielgruppenseiten').toHaveLength(
       ZIELGRUPPEN_MIT_FOTO.length + ZIELGRUPPEN_MIT_FOTO_EN.length,
@@ -1027,8 +1062,8 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
           else merke(u, p);
         }
       }
-      // every photo has an alt text (the logo in the header is decorative)
-      for (const t of tags(ohneLogo(html), ['img'])) {
+      // every photo has an alt text (the logo in the header and the band of the drawing are decorative)
+      for (const t of tags(ohneBand(ohneLogo(html)), ['img'])) {
         if (!(t.attr.alt ?? '').trim()) funde.push(`${p}: Foto ohne Alt-Text: ${t.attr.src}`);
       }
       // photos outside the article text: picture with AVIF and WebP in several widths (also the title photo of an

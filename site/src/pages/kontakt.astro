@@ -1,5 +1,7 @@
 ---
+// The operator's drawing stands after the address, so the address stays on the first screen of a phone.
 import Base from '../layouts/Base.astro';
+import BergZeichnung from '../components/BergZeichnung.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { istPlatzhalter, SITE } from '../site';
 import { absoluteUrl, pfade, url } from '../lib/url';
@@ -28,7 +30,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title="Kontakt" description={description} jsonLd={jsonLd}>
+<Base title="Kontakt" description={description} jsonLd={jsonLd} zeichnungOben>
   <div class="container schmal">
     <Breadcrumbs krumen={krumen} />
     <h1>Kontakt</h1>
@@ -44,6 +46,8 @@ const jsonLd = [
         </p>
       </>
     )}
+
+    <BergZeichnung oben />
 
     <h2>Wofür du mir schreiben kannst</h2>
     <ul>

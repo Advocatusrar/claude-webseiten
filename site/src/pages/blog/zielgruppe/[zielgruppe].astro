@@ -2,6 +2,7 @@
 import type { GetStaticPaths, ImageMetadata } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import ArtikelListe from '../../../components/ArtikelListe.astro';
+import BergZeichnung from '../../../components/BergZeichnung.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import Foto from '../../../components/Foto.astro';
 import feuerVorTarp from '../../../assets/bilder/feuer-vor-tarp.jpg';
@@ -47,6 +48,8 @@ const BILDER: Partial<Record<Zielgruppe, { bild: ImageMetadata; alt: string; unt
   },
 };
 const foto = BILDER[zielgruppe];
+// "Outdoor" shows the operator's drawing below the lead (instead of the band at the end of the page).
+const zeichnungOben = zielgruppe === 'outdoor' && !foto;
 
 const jsonLd = [
   {
@@ -66,7 +69,13 @@ const jsonLd = [
 ];
 ---
 
-<Base title={`Feuerstahl und Striker für ${info.name}`} description={description} jsonLd={jsonLd} noindex={leer}>
+<Base
+  title={`Feuerstahl und Striker für ${info.name}`}
+  description={description}
+  jsonLd={jsonLd}
+  noindex={leer}
+  zeichnungOben={zeichnungOben}
+>
   <div class="container schmal">
     <Breadcrumbs krumen={krumen} />
     {foto ? (
@@ -86,6 +95,7 @@ const jsonLd = [
       <>
         <h1>Zielgruppe: {info.name}</h1>
         <p class="lead">{info.text}</p>
+        {zeichnungOben && <BergZeichnung oben />}
       </>
     )}
     {/* "Feuerkurs bei mir": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem Feuerkurs, ...") */}

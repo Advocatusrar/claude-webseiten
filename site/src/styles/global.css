@@ -610,6 +610,45 @@ main:focus {
   color: var(--text);
 }
 
+/* The operator's drawing at the end of a page, above the footer (BergZeichnung.astro). On a phone the whole drawing at
+   the window width (3:1). From 900 px it is as wide as the content of the header and footer (`.container`), so its left
+   edge lines up with theirs (operator's decision of 23 December 2026), and its height stops at 300 px: the crop keeps
+   the summit, the person with the rucksack and the rock. Never wider than its file (1200 px), so a larger font size
+   does not blow it up. */
+.bergband picture,
+.bergband-bild {
+  display: block;
+}
+
+.bergband-bild {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  max-height: 300px;
+  margin-inline: auto;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+@media (min-width: 900px) {
+  .bergband {
+    max-width: var(--wide);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .bergband-bild {
+    max-width: 1200px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+}
+
+@media print {
+  .bergband {
+    display: none;
+  }
+}
+
 /* ---------- Breadcrumbs ---------- */
 
 .krumen {

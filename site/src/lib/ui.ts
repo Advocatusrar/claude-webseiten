@@ -15,6 +15,8 @@ export interface UiTexte {
   /** Names of the pages in navigation, footer and breadcrumbs. */
   seiten: Record<SeitenName, string>;
   versprechen: string;
+  /** Alt text of the operator's drawing where it stands at the top of a page (BergZeichnung.astro). */
+  zeichnungAlt: string;
   standDieserSeite: string;
   stand: string;
   /** Note for a link whose target does not exist yet, shown in brackets after the link text. */
@@ -99,6 +101,8 @@ export const UI: Record<Sprache, UiTexte> = {
       llms: 'llms.txt',
     },
     versprechen: 'Keine Werbung. Keine Tracker. Keine Cookies.',
+    zeichnungAlt:
+      'Gezeichnete Landschaft: Ein Mensch mit orangefarbenem Rucksack steht auf einem Felsen und blickt über bewaldete Hügel auf Berggipfel. Links eine orangefarbene Sonne und orangefarbene Funken zwischen Tannen.',
     standDieserSeite: 'Stand dieser Seite:',
     stand: 'Stand:',
     folgt: FOLGT,
@@ -161,6 +165,8 @@ export const UI: Record<Sprache, UiTexte> = {
       llms: 'llms.txt',
     },
     versprechen: 'No advertising. No trackers. No cookies.',
+    zeichnungAlt:
+      'Drawn landscape: a person with an orange rucksack stands on a rock and looks across wooded hills towards mountain peaks. On the left an orange sun and orange sparks between fir trees.',
     standDieserSeite: 'Page last checked:',
     stand: 'Last checked:',
     folgt: 'coming soon',
