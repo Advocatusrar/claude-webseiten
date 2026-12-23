@@ -204,7 +204,7 @@ Even ‘Yes’ means only with an adult directly beside the child. How to strike
 In my own tests I also pay attention to these points:
 
 - **Edges and burrs:** visual inspection and feeling with a fingertip, on handles, eyelets, clips and the striker away from its working edge.
-- **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?
+- **Striking path:** How long is the section the striker scrapes along, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?
 - **Tether:** Does it hold the rod and striker together so that neither part is lost?
 
 Children only take part with their parents’ consent.

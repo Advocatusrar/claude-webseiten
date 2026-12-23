@@ -142,7 +142,7 @@ const NEU: [Sprache, string][] = [
   ],
   [
     'de',
-    'Arbeitsweg: Wie lang ist die Strecke, über die der Striker fährt, und wie nah kommen die Finger der haltenden Hand daran? Lassen sich die Funken gezielt auf den Zunder richten?',
+    'Arbeitsweg: Wie lang ist die Strecke, an der der Striker schabt, und wie nah kommen die Finger der haltenden Hand daran? Lassen sich die Funken gezielt auf den Zunder richten?',
   ],
   ['de', 'Den Feuerstab möglichst nah am Zunder ansetzen.'],
   // German, unchanged and look-alikes
@@ -193,7 +193,7 @@ const NEU: [Sprache, string][] = [
   ],
   [
     'en',
-    'Striking path: How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?',
+    'Striking path: How long is the section the striker scrapes along, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?',
   ],
   // English, unchanged and look-alikes
   [

@@ -99,7 +99,7 @@ Der [Rechner zur Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter)
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |
-| Griff | Das Kind kann ihn fest umschließen. Die Finger bleiben weg von der Strecke, über die der Striker fährt. | Sonst schabt der Striker über die Finger. |
+| Griff | Das Kind kann ihn fest umschließen. Die Finger bleiben weg von der Strecke, an der der Striker schabt. | Sonst schabt der Striker über die Finger. |
 | Striker | Für den Anfang ein eigener Striker statt eines Messerrückens. | Dann muss das Kind nicht gleichzeitig auf eine Klinge achten. |
 | Verbindung | Eine Schnur zwischen Stab und Striker. | Kleine Teile gehen draußen schnell verloren. |
 

@@ -101,7 +101,7 @@ The [calculator for rod length by age](../../after-the-fire-lighting-course/#rec
 
 | Feature | What to look for | Why |
 | --- | --- | --- |
-| Handle | The child can grip it firmly. The fingers stay away from the section the striker runs along. | Otherwise the striker scrapes over the fingers. |
+| Handle | The child can grip it firmly. The fingers stay away from the section the striker scrapes along. | Otherwise the striker scrapes over the fingers. |
 | Striker | To begin with, a separate striker instead of the back of a knife. | Then the child does not have to watch out for a blade at the same time. |
 | Tether | A cord between rod and striker. | Small parts are quickly lost outdoors. |
 
