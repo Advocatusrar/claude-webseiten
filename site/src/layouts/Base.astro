@@ -12,12 +12,15 @@
 // there is any English article for the German blog overview).
 // The pair is then not mutual, but absent on both sides.
 // Extra <head> tags can be passed with slot="head".
+// Every page ends with the operator's drawing as a band between <main> and the footer (BergZeichnung.astro); a page that
+// shows the drawing near its top passes zeichnungOben, so each page has it exactly once.
 // Language, site name, og:locale and hreflang alternates follow from the path (src/lib/sprache.ts):
 // pages under /en/ are British English, all others German; alternates only for pages with a counterpart (named pages in
 // SEITEN, articles and target groups from the collections: src/lib/artikelpaare.ts).
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import '../styles/global.css';
+import BergZeichnung from '../components/BergZeichnung.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { absoluteUrl, ohneBasis, url } from '../lib/url';
@@ -53,6 +56,8 @@ interface Props {
   gegenstueckNoindex?: boolean;
   /** Preview image of this page (absolute URL); without it the default preview image. */
   vorschaubild?: Vorschau;
+  /** True if the page shows the operator's drawing itself (near its top): no band at its end. */
+  zeichnungOben?: boolean;
 }
 
 const {
@@ -66,6 +71,7 @@ const {
   noindex = false,
   gegenstueckNoindex = false,
   vorschaubild,
+  zeichnungOben = false,
 } = Astro.props;
 
 const pfad = Astro.url.pathname;
@@ -152,6 +158,7 @@ const vorschau: Vorschau = vorschaubild ?? {
     <main id="inhalt" tabindex="-1">
       <slot />
     </main>
+    {!zeichnungOben && <BergZeichnung />}
     <SiteFooter stand={stand} />
   </body>
 </html>

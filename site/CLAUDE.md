@@ -107,6 +107,12 @@ nicht schon geladen ist (etwa bei Änderungen per Shell-Befehl oder bei neuen Da
   `../docs/bildnachweise.md`. Diagramme dürfen dort als SVG liegen, werden als SVG ausgeliefert,
   haben einen Alt-Text und bekommen im Artikel dieselbe Tabelle als Text. Das Logo liegt als
   `src/assets/logo-hell.svg` und `src/assets/logo-dunkel.svg` vor (`Marke.astro`), Favicons und Vorschaubild in `public/`.
+- **Bergzeichnung** (Entscheidung des Betreibers vom 23.12.2026): `zeichnung-berge.jpg` steht auf jeder
+  Seite genau einmal, deutsch und englisch. Oben auf „Über mich“, Kontakt (nach der E-Mail-Adresse) und der
+  Zielgruppenseite Outdoor (`<BergZeichnung oben />`, die Seite übergibt `zeichnungOben` an `Base.astro`), auf allen
+  anderen Seiten am Seitenende über der Fußzeile (kommt von selbst aus `Base.astro`, schmückend mit leerem
+  Alt-Text, nicht im Druck). Am Desktop ist es so breit wie der Seitenrahmen. Die Höhengrenze des
+  Set-Finders gilt ohne dieses Bild.
 - Keine Tracker, keine Cookies, keine Analyse-Dienste, kein Kontaktformular.
 - Neue Pakete nur nach Rücksprache mit dem Betreiber.
 - **Lizenzen von Paketen:** Direkte Abhängigkeiten nur MIT, ISC, BSD-2-Clause, BSD-3-Clause oder

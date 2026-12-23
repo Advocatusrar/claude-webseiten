@@ -1,0 +1,34 @@
+---
+// The operator's drawing (zeichnung-berge.jpg), on every page exactly once (operator's decision of 23 December 2026,
+// docs/bildnachweise.md). `oben`: the picture near the top of a page (about, contact, target group "outdoor"), with its
+// alt text (UI[...].zeichnungAlt, src/lib/ui.ts) and loaded at once. Without it: the band at the end of every other
+// page, above the footer (Base.astro): decoration only (empty alt), loaded lazily. A page with `oben` tells the layout
+// so (`zeichnungOben`), so it does not show the drawing twice.
+import Foto from './Foto.astro';
+import zeichnung from '../assets/bilder/zeichnung-berge.jpg';
+import { spracheVonUrl } from '../lib/sprache';
+import { UI } from '../lib/ui';
+
+interface Props {
+  oben?: boolean;
+}
+
+const { oben = false } = Astro.props;
+const ui = UI[spracheVonUrl(Astro.url.pathname)];
+const breiten = [480, 800, 1200];
+---
+
+{oben ? (
+  <Foto
+    bild={zeichnung}
+    alt={ui.zeichnungAlt}
+    sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
+    breiten={breiten}
+    class="seitenbild"
+    oben
+  />
+) : (
+  <div class="bergband">
+    <Foto bild={zeichnung} alt="" sizes="(min-width: 75rem) 1120px, 100vw" breiten={breiten} class="bergband-bild" />
+  </div>
+)}

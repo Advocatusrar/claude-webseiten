@@ -1,7 +1,8 @@
 // The article page (src/pages/blog/[...slug].astro) with and without a title image, rendered with synthetic articles.
 // With a title image the page shows it at the top (in the article header, before the text, loaded at once) and makes a
 // 1200 × 630 JPEG of it the preview image: og:image with its type and size, and BlogPosting.image with the same address.
-// Without one the page keeps the site's default preview image public/og-bild.png in both places and shows no photo.
+// Without one the page keeps the site's default preview image public/og-bild.png in both places and shows no photo
+// (apart from the band of the operator's drawing above the footer, which every page has).
 // The built site has only articles with a title image so far, so the second case is checked here;
 // tests/e2e/bilder.spec.ts checks the delivered pages and files.
 //
@@ -133,9 +134,14 @@ describe('article page with and without a title image', () => {
     expect(meta(html, 'og:image:width')).toEqual(['1200']);
     expect(meta(html, 'og:image:height')).toEqual(['630']);
     expect(bildAdresse(blogPosting(html).image)).toBe(vorschau);
-    // the only image of the page is the logo in the site header
+    // the only images of the page are the logo in the site header and the band of the operator's drawing between
+    // <main> and the footer (Base.astro; on every page: tests/e2e/bergzeichnung.spec.ts)
     const ohneKopf = html.replace(/<header class="site-header"[\s\S]*?<\/header>/, '');
-    expect(ohneKopf).not.toMatch(/<(?:img|picture)\b/);
+    const band = /<\/main>\s*<div class="bergband">\s*<picture>[\s\S]*?<\/picture>\s*<\/div>\s*<footer\b/.exec(
+      ohneKopf,
+    );
+    expect(band, 'band of the drawing above the footer').not.toBeNull();
+    expect(ohneKopf.replace(band![0], '')).not.toMatch(/<(?:img|picture)\b/);
   });
 
   it('with a title image: picture at the top of the article, og:image a 1200 × 630 JPEG, BlogPosting.image the same address', async () => {

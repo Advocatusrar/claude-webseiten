@@ -3,9 +3,8 @@
 // operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem Feuerkurs, ...").
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Foto from '../../components/Foto.astro';
+import BergZeichnung from '../../components/BergZeichnung.astro';
 import Steckbrief from '../../components/Steckbrief.astro';
-import zeichnung from '../../assets/bilder/zeichnung-berge.jpg';
 import { SITE, SITE_EN } from '../../site';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
@@ -32,7 +31,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title="About me" description={description} jsonLd={jsonLd}>
+<Base title="About me" description={description} jsonLd={jsonLd} zeichnungOben>
   <div class="container schmal">
     <Breadcrumbs krumen={krumen} />
     <h1>About me</h1>
@@ -41,14 +40,7 @@ const jsonLd = [
       rods, strikers and shock cord.
     </p>
 
-    <Foto
-      bild={zeichnung}
-      alt="Drawn landscape: a person with an orange rucksack stands on a rock and looks across wooded hills towards mountain peaks. On the left an orange sun and orange sparks between fir trees."
-      sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
-      breiten={[480, 800, 1200]}
-      class="seitenbild"
-      oben
-    />
+    <BergZeichnung oben />
 
     <h2>How it all started</h2>
     {/* The two paragraphs of this section translate the operator's text (German original in ueber-mich.astro: TEXT VOM

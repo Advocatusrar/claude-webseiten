@@ -7,9 +7,8 @@
 // Aufsicht suchen"). English translation: src/pages/en/about.astro.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import Foto from '../components/Foto.astro';
+import BergZeichnung from '../components/BergZeichnung.astro';
 import Steckbrief from '../components/Steckbrief.astro';
-import zeichnung from '../assets/bilder/zeichnung-berge.jpg';
 import { SITE } from '../site';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
@@ -36,7 +35,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title="Über mich" description={description} jsonLd={jsonLd}>
+<Base title="Über mich" description={description} jsonLd={jsonLd} zeichnungOben>
   <div class="container schmal">
     <Breadcrumbs krumen={krumen} />
     <h1>Über mich</h1>
@@ -45,14 +44,7 @@ const jsonLd = [
       Feuerstahl, Striker und Shockcord.
     </p>
 
-    <Foto
-      bild={zeichnung}
-      alt="Gezeichnete Landschaft: Ein Mensch mit orangefarbenem Rucksack steht auf einem Felsen und blickt über bewaldete Hügel auf Berggipfel. Links eine orangefarbene Sonne und orangefarbene Funken zwischen Tannen."
-      sizes="(min-width: 49rem) 47rem, calc(100vw - 32px)"
-      breiten={[480, 800, 1200]}
-      class="seitenbild"
-      oben
-    />
+    <BergZeichnung oben />
 
     <h2>Wie alles angefangen hat</h2>
     {/* TEXT VOM BETREIBER (freigegeben am 2026-12-23): the two paragraphs of this section */}
