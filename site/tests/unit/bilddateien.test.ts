@@ -14,7 +14,12 @@
 //   for the charts, which are listed with their full path (site/src/assets/bilder/x.svg).
 // - The header logo is two SVG files (src/assets/logo-hell.svg, logo-dunkel.svg) and no raster file beside them: not
 //   empty, the same viewBox, no script and no reference to another server (the site loads nothing from elsewhere).
-//   public/og-bild.png is 1200 × 630, public/logo.png 512 × 512 with transparency.
+//   public/og-bild.png is 1200 × 630, public/logo.png 512 × 512 with transparency. The preview images of the start
+//   pages, public/og-start.jpg (German) and og-start-en.jpg (English), are JPEGs of 1200 × 630, two different files.
+// - Every image file of public/ is listed in docs/bildnachweise.md with its full path (site/public/x) and the size the
+//   file has, and every file of public/ it lists exists. The rows of the two start page preview images name the start
+//   page that uses each (`/`, `/en/`); their crop is a part of the photo it names (src/assets/bilder, of the size given
+//   there) and keeps its proportions when scaled to the width of 1200 px, leaving room for the band below it.
 // Nothing here depends on what an image shows or how big its file is, so logo and favicons can be exchanged as files
 // (as long as their format and pixel size stay).
 // tests/e2e/bilder.spec.ts checks the files the site delivers.
@@ -489,6 +494,8 @@ describe('image files in src/ and public/', () => {
         'public/icon-192.png',
         'public/apple-touch-icon.png',
         'public/og-bild.png',
+        'public/og-start.jpg',
+        'public/og-start-en.jpg',
         'public/logo.png',
       ]),
     );
@@ -505,6 +512,15 @@ describe('image files in src/ and public/', () => {
     expect(bildformat(logo)).toBe('png');
     expect(bildmasse(logo)).toEqual([{ breite: 512, hoehe: 512 }]);
     expect(pngDeckend(logo), 'transparent').toBe(false);
+  });
+
+  it('public/og-start.jpg and og-start-en.jpg (preview images of the start pages) are 1200 × 630 JPEGs, two different files', () => {
+    const [de, en] = ['public/og-start.jpg', 'public/og-start-en.jpg'].map((d) => readFileSync(join(SITE, d)));
+    for (const b of [de, en]) {
+      expect(bildformat(b)).toBe('jpeg');
+      expect(bildmasse(b)).toEqual([{ breite: 1200, hoehe: 630 }]);
+    }
+    expect(de.equals(en), 'ein Bild je Sprache').toBe(false);
   });
 
   it.each(DATEIEN)('%s: format as its name says, no EXIF or XMP', (datei) => {
@@ -600,5 +616,48 @@ describe('docs/bildnachweise.md', () => {
       ...new Set([...nachweise.matchAll(/`site\/(src\/assets\/bilder\/[^`]+\.svg)`/g)].map((m) => m[1])),
     ].sort();
     expect(grafiken).toEqual(DIAGRAMME);
+  });
+
+  /** Rows of the files of public/: `site/public/<name>` (size), with the rest of the row. */
+  const oeffentlich = [...nachweise.matchAll(/^\|\s*`site\/public\/([^`]+)`\s*\(([^)]*)\)(.*)$/gm)].map((m) => ({
+    name: m[1],
+    groesse: m[2],
+    rest: m[3],
+  }));
+  const zeile = (name: string) => oeffentlich.find((z) => z.name === name)?.rest ?? '';
+
+  it('lists every image file of public/ once, with its full path and the size of the file (W × H, an icon file its sizes), and every file of public/ it lists exists', () => {
+    const dateien = DATEIEN.filter((d) => d.startsWith('public/')).map((d) => d.slice('public/'.length));
+    expect(oeffentlich.map((z) => z.name).sort()).toEqual(dateien);
+    for (const { name, groesse } of oeffentlich) {
+      const masse = bildmasse(readFileSync(join(SITE, 'public', name)));
+      const soll =
+        masse.length > 1 && masse.every((m) => m.breite === m.hoehe)
+          ? `${masse.map((m) => m.breite).join(', ')} px`
+          : masse.map((m) => `${m.breite} × ${m.hoehe}`).join(', ');
+      expect(groesse, name).toBe(soll);
+    }
+  });
+
+  it('the preview images of the start pages: each row names the start page that uses it; the crop is a part of the photo it names, of the size given, and keeps its proportions above the band', () => {
+    expect(zeile('og-start.jpg'), 'og-start.jpg: deutsche Startseite').toContain('`/`');
+    expect(zeile('og-start.jpg'), 'og-start.jpg: nicht die englische').not.toContain('`/en/`');
+    expect(zeile('og-start-en.jpg'), 'og-start-en.jpg: englische Startseite').toContain('`/en/`');
+    expect(zeile('og-start-en.jpg'), 'og-start-en.jpg: nicht die deutsche').not.toContain('`/`');
+    // "- `og-start.jpg`, `og-start-en.jpg`: x/y/w/h aus `<photo>` (W × H), skaliert auf A × B, darunter ein Band …"
+    const zuschnitt =
+      /^- `og-start\.jpg`, `og-start-en\.jpg`: (\d+)\/(\d+)\/(\d+)\/(\d+) aus `([^`]+)` \((\d+) × (\d+)\), skaliert auf (\d+) × (\d+), darunter ein Band\b/m.exec(
+        nachweise,
+      );
+    expect(zuschnitt, 'Zuschnitt der Vorschaubilder der Startseiten').not.toBeNull();
+    const [links, oben, breite, hoehe, , W, H, A, B] = zuschnitt!.slice(1).map(Number);
+    const foto = zuschnitt![5];
+    expect(fotos, 'Foto aus src/assets/bilder').toContain(foto);
+    expect(bildmasse(readFileSync(join(SITE, 'src/assets/bilder', foto))), foto).toEqual([{ breite: W, hoehe: H }]);
+    expect(links + breite <= W && oben + hoehe <= H, `${links}/${oben}/${breite}/${hoehe} in ${W} × ${H}`).toBe(true);
+    const [{ breite: dateiBreite, hoehe: dateiHoehe }] = bildmasse(readFileSync(join(SITE, 'public/og-start.jpg')));
+    expect(A, 'skaliert auf die Breite der Datei').toBe(dateiBreite);
+    expect(B, 'Platz für das Band darunter').toBeLessThan(dateiHoehe);
+    expect(Math.abs(A / B / (breite / hoehe) - 1), 'Seitenverhältnis beim Skalieren').toBeLessThan(0.005);
   });
 });

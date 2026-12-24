@@ -19,7 +19,7 @@ import { artikelpaare } from '../../lib/artikelpaare';
 import { ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS } from '../../lib/labels';
 import { nachweis as messnachweis } from '../../lib/messdaten';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
-import { organisation } from '../../lib/jsonld';
+import { organisation, startVorschaubild } from '../../lib/jsonld';
 import { einheitenSchuetzen } from '../../lib/einheiten';
 
 const artikel = await alleArtikelEn();
@@ -52,7 +52,12 @@ const benutzen = englisch('feuerstahl-benutzen');
 const strikerArtikel = englisch('striker-worauf-achten');
 ---
 
-<Base title={`${SITE_EN.name} | ${SITE_EN.claim}`} description={description} jsonLd={jsonLd}>
+<Base
+  title={`${SITE_EN.name} | ${SITE_EN.claim}`}
+  description={description}
+  jsonLd={jsonLd}
+  vorschaubild={startVorschaubild('en')}
+>
   <div class="startseite">
     <section class="hero" aria-labelledby="titel">
       <div class="hero-flaeche" aria-hidden="true"></div>

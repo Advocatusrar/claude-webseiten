@@ -15,6 +15,7 @@ ausgeliefert, sie sind die Quelle für alles, was die Website zeigt.
 | Seitenkopf hell und Druck         | `site/src/assets/logo-hell.svg`                                       | Original, ohne `<title>` und Editor-Reste, mit svgo   |
 | Seitenkopf dunkel                 | `site/src/assets/logo-dunkel.svg`                                     | wie die helle Fassung, nur Farbwerte geändert (unten) |
 | Vorschaubild, strukturierte Daten | `site/public/og-bild.png` (1200 × 630), `site/public/logo.png` (512²) | aus `logo-hell.svg` gerendert                         |
+| Vorschaubild der Startseiten      | `site/public/og-start.jpg`, `site/public/og-start-en.jpg`             | Foto des Betreibers, Band darunter mit `logo-hell.svg` |
 | Favicon                           | `site/public/favicon.ico` (16, 32, 48 px), `site/public/icon-192.png` | das F mit Funken aus dem Logo, auf hellem Träger      |
 | iOS-Startbildschirm               | `site/public/apple-touch-icon.png` (180 × 180, deckend)               | das F mit Funken auf hellem Träger                    |
 
