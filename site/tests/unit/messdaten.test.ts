@@ -566,7 +566,12 @@ const KUERZERE_STAEBE = Object.fromEntries(
   (
     [
       ['de', '../../src/texte/testmethodik.md', /^Für ältere Kinder .*$/m, 'nach-dem-feuerkurs/'],
-      ['en', '../../src/texte/en/testmethodik.md', /^For older children.*$/m, 'en/after-the-fire-lighting-course/'],
+      [
+        'en',
+        '../../src/texte/en/testmethodik.md',
+        /^Shorter rods also suit older children.*$/m,
+        'en/after-the-fire-lighting-course/',
+      ],
     ] as const
   ).map(([sprache, datei, zeile, seite]) => {
     const quelle = readFileSync(new URL(datei, import.meta.url), 'utf8').match(zeile)?.[0];
@@ -1471,7 +1476,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     // The sentence on the order, then the sentence on the calculation of the rank, word for word as on the product page
     // (one source, PLATZ_HINWEIS), then that the rank is no rating of quality (24 December 2026); then the paragraph on
     // the origin of the sets and the set finder (24 December 2026); after it, once for the whole list, the sentence that
-    // shorter rods also fit older children (operator, 18 December 2026; the marks "Für Kinder geeignet" keep the rule of
+    // shorter rods also suit older children (operator, 18 December 2026; the marks "Für Kinder geeignet" keep the rule of
     // 20 cm from 5 years), in the wording of the test method, linked to the age calculator of "Nach dem Feuerkurs".
     // Between the heading and the list only these three paragraphs.
     const zwischen = abschnitt.slice(abschnitt.indexOf('</h3>'), abschnitt.indexOf(liste.html));

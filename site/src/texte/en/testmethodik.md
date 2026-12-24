@@ -197,9 +197,9 @@ Rating:
 
 - **Yes:** overall length of the rod at least 20 cm (for children from age 5).
 
-For older children, shorter rods also fit, see [rod length by age](../after-the-fire-lighting-course/#rechner-alter).
+Shorter rods also suit older children, see [rod length by age](../after-the-fire-lighting-course/#rechner-alter).
 
-Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
+Even ‘Yes’ means only with an adult right beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
 
 In my own tests I also pay attention to these points:
 

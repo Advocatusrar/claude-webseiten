@@ -1,5 +1,5 @@
 ---
-# The rule for children (rod at least 20 cm long overall, suitable from age 5, always with an adult directly beside the child)
+# The rule for children (rod at least 20 cm long overall, suitable from age 5, always with an adult right beside the child)
 # is the operator's decision of 2026-12-13. The sets it applies to come from the product data.
 # The minimum lengths by age (age 5 to 8: 20 cm, 9 to 11: 15 cm, 12 to 14: 12 cm, 15 to 17: 9.5 cm, 18 and over: 7.5 cm) are
 # the operator's decision of 2026-12-18 (src/data/rechner.json).
@@ -31,8 +31,8 @@ titelbild:
 
 - A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 - Before the first spark: tie hair back, protect the eyes, have water or sand ready, clear away anything flammable.
-- According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult directly beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
-- For older children, shorter rods also fit. Which rod length suits your child’s age, and how to keep practising after the course: [After the fire-lighting course](../../after-the-fire-lighting-course/).
+- According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult right beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
+- Shorter rods also suit older children. Which rod length suits your child’s age, and how to keep practising after the course: [After the fire-lighting course](../../after-the-fire-lighting-course/).
 
 ## Checklist before the first spark
 
@@ -51,7 +51,7 @@ titelbild:
 
 ## From what age can a child use a ferro rod?
 
-My rule for the sets applies from age 5, with a rod of at least 20 cm and always with an adult directly beside the child. Whether your child is ready is for you to decide. I am not aware of any legal age limit for ferro rods, as of 22 October 2026. I have not checked this conclusively. Please do not read this as either an approval or a ban.
+My rule for the sets applies from age 5, with a rod of at least 20 cm and always with an adult right beside the child. Whether your child is ready is for you to decide. I am not aware of any legal age limit for ferro rods, as of 22 October 2026. I have not checked this conclusively. Please do not read this as either an approval or a ban.
 
 Some packaging carries an age label. That is the manufacturer’s assessment, not a check by me and not a legal limit. I have not yet compared such labels systematically. If I mention them later, it will be as a manufacturer’s specification with source and date.
 

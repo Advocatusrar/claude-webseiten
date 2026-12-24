@@ -28,7 +28,8 @@
 // „Übersichtlichkeit bei sichtbaren Änderungen“), the first point of that summary ends on the first screen, as loaded,
 // not scrolled (operator, 18 December 2026: „Kurz gesagt“ before the title photo). On the article on using a rod, German
 // and English (GANZ_IM_ERSTEN_BILDSCHIRM), the whole summary does, up to the next H2 (operator's approval of
-// 23 December 2026, package 10 no. 14: readers get the answer without scrolling).
+// 23 December 2026, package 10 no. 14: readers get the answer without scrolling); in German it may reach 860 px
+// (operator, 24 December 2026), the first point not.
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks every page at these widths and type sizes for the same layout in both.
@@ -171,16 +172,23 @@ const KURZ_GESAGT_SEITEN = new Set(
 
 /**
  * Articles whose whole „Kurz gesagt“ / “In short” ends on the first screen, not only its first point (path without
- * base): the article on using a rod, which got the summary on 23 December 2026 (package 10 no. 14). Each must be one of
- * KURZ_GESAGT_SEITEN (checked below).
+ * base), each with the bottom edge in px the section may reach: the article on using a rod, which got the summary on
+ * 23 December 2026 (package 10 no. 14). The German one up to 860 px (operator, 24 December 2026, rule in
+ * .claude/rules/artikel.md): since that day both languages name four target groups (bushcraft added), and in German that
+ * pushes the end of the summary to 858.2 px with Inter and 859.03 px with DejaVu Sans (as in the CI), just below the
+ * screen. The English one stays at the height of the screen, and the first point stays on the screen on every page.
+ * Each must be one of KURZ_GESAGT_SEITEN (checked below).
  */
-const GANZ_IM_ERSTEN_BILDSCHIRM = ['blog/feuerstahl-benutzen/', 'en/blog/how-to-use-a-ferro-rod/'];
+const GANZ_IM_ERSTEN_BILDSCHIRM = new Map([
+  ['blog/feuerstahl-benutzen/', 860],
+  ['en/blog/how-to-use-a-ferro-rod/', HANDY.height],
+]);
 
 /**
  * The page as loaded, the viewport set to HANDY: the first point of „Kurz gesagt“ (the first item of the list right
  * after that H2, else the element after it) ends on the first screen; on the pages of GANZ_IM_ERSTEN_BILDSCHIRM every
- * element of the section does (from the H2 up to the next H2 or the end of its div.prose). Positions in the page, so
- * scrolling does not count.
+ * element of the section does (from the H2 up to the next H2 or the end of its div.prose), above the edge of that page.
+ * Positions in the page, so scrolling does not count.
  */
 async function ersterPunktImErstenBildschirm(page: Page, pfad: string) {
   await page.setViewportSize(HANDY);
@@ -219,12 +227,13 @@ async function ersterPunktImErstenBildschirm(page: Page, pfad: string) {
     m.unten,
     `/${pfad}: first point „${m.punkt}…“ from ${m.oben} to ${m.unten} px, the first screen ends at ${HANDY.height} px`,
   ).toBeLessThanOrEqual(HANDY.height);
-  if (!GANZ_IM_ERSTEN_BILDSCHIRM.includes(pfad)) return;
+  const grenze = GANZ_IM_ERSTEN_BILDSCHIRM.get(pfad);
+  if (grenze === undefined) return;
   expect(m.elemente, `/${pfad}: elements of the section after its H2`).toBeGreaterThan(0);
   expect(
     m.abschnittUnten,
-    `/${pfad}: the whole „${m.ueberschrift}“ (last point „${m.letzter}…“) ends at ${m.abschnittUnten} px, the first screen at ${HANDY.height} px`,
-  ).toBeLessThanOrEqual(HANDY.height);
+    `/${pfad}: the whole „${m.ueberschrift}“ (last point „${m.letzter}…“) ends at ${m.abschnittUnten} px, allowed up to ${grenze} px (the first screen ends at ${HANDY.height} px)`,
+  ).toBeLessThanOrEqual(grenze);
 }
 
 test('the articles that begin with „Kurz gesagt“ / “In short” are found in the source', SCHMAL_GROSS, () => {
@@ -236,7 +245,7 @@ test('the articles that begin with „Kurz gesagt“ / “In short” are found 
       'blog/feuerstahl-worauf-achten/',
       'en/blog/ferro-rods-with-children/',
       'en/blog/buying-a-ferro-rod/',
-      ...GANZ_IM_ERSTEN_BILDSCHIRM,
+      ...GANZ_IM_ERSTEN_BILDSCHIRM.keys(),
     ]),
   );
 });

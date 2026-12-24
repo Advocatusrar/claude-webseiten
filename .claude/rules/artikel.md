@@ -58,6 +58,10 @@ bedeutet „geprüft“, nicht „veröffentlicht“. Die Datumszeile unter der 
 vorhanden „Aktualisiert“ und, nur wenn `pubDate` nach `updatedDate ?? stand` liegt (zum Beispiel bei einer
 Übersetzung), zuletzt „Veröffentlicht“ („Published“). Das letzte `<time>` der Zeile ist dann `dateModified`.
 
+Beginnt ein Artikel mit „Kurz gesagt“, liegt bei 390 × 844 px der erste Punkt ganz im ersten Bildschirm (18.12.2026). Bei
+„Feuerstahl richtig benutzen“ endet dort der ganze Abschnitt (23.12.2026). Ausnahme nur auf Deutsch: Er darf bis 860 px
+reichen, weil die Tags der vier Zielgruppen über dem Text eine zweite Zeile brauchen (24.12.2026).
+
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei
 Zielgruppen mit englischer ID für die Adresse).

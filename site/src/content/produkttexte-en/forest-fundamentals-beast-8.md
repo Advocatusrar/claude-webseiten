@@ -5,13 +5,15 @@
 # Kennungen sind unverändert. Die Seite ist vom Betreiber am 2026-12-13
 # freigegeben (noindex: false, in beiden Dateien, deutsch und englisch). Die Änderungen vom 2026-12-18 (siehe die deutsche
 # Datei) sind vom Betreiber am 2026-12-18 freigegeben und am 2026-12-18 nach dem deutschen Original übersetzt. Die Übersetzung dieser Änderungen wurde am 2026-12-18 von einem zweiten Agenten gegen das deutsche Original geprüft und freigegeben.
+# Der Zusatz zur Kante für Linkshänder (siehe die deutsche Datei) ist am 2026-12-24 freigegeben, übersetzt
+# und von einem zweiten Agenten gegen das deutsche Original geprüft.
 original: "forest-fundamentals-beast-8-zoll"
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
 h1: "Forest Fundamentals Beast 8: the beast among fire starters"
 title: "Beast 8: the beast among fire starters"
 description: "Forest Fundamentals Beast 8: the all-rounder among fire-starter sets. Very well suited to beginners as well as to children."
-stand: 2026-12-18
+stand: 2026-12-24
 noindex: false
 # vorteile und nachteile: Übersetzung der Kurzfassung im deutschen Original, am 2026-12-13 von einem zweiten Agenten
 # gegen das Original geprüft.
@@ -20,7 +22,7 @@ vorteile:
   - "Very easy to use for beginners and children alike"
   - "Long handle: sits better in the hand, less force needed to hold it"
   - "Also easy to use with gloves"
-  - "Sturdy striker with two sharp, well-defined edges, for right-handers and left-handers"
+  - "Sturdy striker with two sharp, well-defined edges, for right-handers and left-handers (the shorter one is the edge for left-handers)"
 nachteile:
   - "Striker somewhat small and short, a longer handle would be better"
   - "Rather too large for the weight-conscious"

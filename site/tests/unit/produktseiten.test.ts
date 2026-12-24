@@ -18,8 +18,10 @@
 //   the changes the operator released on 18 December 2026 stand in both texts of the Beast 8: no sentence on the
 //   striker in the intro, the strength on the striker „Stabiler Striker …“ / "Sturdy striker …" and the word
 //   „stabil“ / "sturdy" nowhere else in the text, „viele Stäbe“ / "many rods" at both places instead of „die meisten
-//   Stäbe“ / "most rods", `stand` 2026-12-18 (the classification of the strikes and further reading as rendered:
-//   tests/unit/produktseite-layout.test.ts).
+//   Stäbe“ / "most rods" (the classification of the strikes and further reading as rendered:
+//   tests/unit/produktseite-layout.test.ts); the addition the operator released on 24 December 2026: the strength on
+//   the striker names the shorter edge as the one for left-handers, word for word, and no other strength or weakness
+//   names that edge; `stand` 2026-12-24, the day of that change.
 // The delivered pages: tests/e2e/produktseite.spec.ts; the language rules for the pairs: tests/e2e/sprachen.spec.ts.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Produkttext, ProdukttextEn } from '../../src/lib/produktseiten';
@@ -250,6 +252,32 @@ describe('the real product texts', () => {
       `"${w.neu}" in a strength`,
     ).toBe(true);
     expect(t!.body, `"${w.neu}" in the text`).toContain(w.neu);
-    expect(d.stand.toISOString().slice(0, 10), 'stand').toBe('2026-12-18');
   });
+
+  it.each([
+    [
+      'de',
+      de,
+      'Stabiler Striker mit zwei scharfen, gut ausgeprägten Kanten, für Rechts- und Linkshänder (die kürzere ist die Kante für Linkshänder)',
+      /Kante für Linkshänder/g,
+    ],
+    [
+      'en',
+      en,
+      'Sturdy striker with two sharp, well-defined edges, for right-handers and left-handers (the shorter one is the edge for left-handers)',
+      /edge for left-handers/g,
+    ],
+  ] as const)(
+    'the Beast 8 (%s): the strength on the striker names the edge for left-handers (operator, 24 December 2026); stand of that day',
+    (_sprache, texte, staerke, kante) => {
+      const t = texte.find((x) => x.data.produkt.id === 'set-forest-fundamentals-beast-8-zoll');
+      expect(t, 'the text of the Beast 8').toBeDefined();
+      const d = t!.data;
+      // The strength on the striker (the one of 18 December 2026, above) reads as released, in the visible list of
+      // strengths; the edge for left-handers stands in no other strength or weakness.
+      expect(d.vorteile, 'the strength on the striker').toContain(staerke);
+      expect([...d.vorteile, ...d.nachteile].join('\n').match(kante), 'the edge for left-handers').toHaveLength(1);
+      expect(d.stand.toISOString().slice(0, 10), 'stand').toBe('2026-12-24');
+    },
+  );
 });

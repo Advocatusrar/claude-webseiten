@@ -584,7 +584,7 @@ describe('release for search engines (noindex)', () => {
     const zeilen = abschnitt(await llms());
     const beschreibung = String(produkttexteAusQuellen('de')[0]!.daten.description);
     expect(zeilen).toEqual([
-      `${ZEILE_DE}${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: 2026-12-18.${ENGLISCH}`,
+      `${ZEILE_DE}${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: 2026-12-24.${ENGLISCH}`,
     ]);
     const { index } = await seite('de');
     expect(index).toEqual({
@@ -650,7 +650,7 @@ describe('release for search engines (noindex)', () => {
     expect((await seite('en')).index).toEqual(NICHT);
     const zeilen = abschnitt(await llms());
     expect(zeilen).toHaveLength(1);
-    expect(zeilen![0]).toMatch(new RegExp(`^${esc(ZEILE_DE)}.*Stand: 2026-12-18\\.$`));
+    expect(zeilen![0]).toMatch(new RegExp(`^${esc(ZEILE_DE)}.*Stand: 2026-12-24\\.$`));
   });
 });
 

@@ -30,8 +30,9 @@
 //   that page (sorted by the name shown); if some measured sets are still "ungeprueft": while the rod of every one of
 //   them is shorter than the threshold of the rating for children (`kinder_min_gesamtlaenge_cm` of
 //   src/data/set-regeln.json, a rod without overall length never counts as shorter), the sentence that their rods are
-//   shorter than that many cm and that the set finder (link) shows which of them are an option for older children
-//   (operator, 24 December 2026; with the real data the set finder shows one of them for an age group under 18), the
+//   shorter than that many cm and that the set finder (link) shows which sets suit older children best (operator,
+//   24 December 2026; with the real data the set finder shows a set for every age group under 18, for every hand and
+//   purpose for which a set meets the operator's filters), the
 //   number in the decimal notation of the language; otherwise that these are not checked; no
 //   sentence of the rule for the rod length and none on supervision (since 18 December 2026: the rule stands once, in
 //   the calculator); and always, last, the pointer to the calculator above („Welche Stablänge zum Alter
@@ -87,7 +88,17 @@ import { AUFSICHTSSATZ } from '../e2e/aufsicht';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
 import { abschnitte, anker, punkte } from './abschnitte';
-import { altersstufe, erwartung, KOMBINATIONEN as SETFINDER_KOMBINATIONEN, rohSets } from '../e2e/setfinder-erwartung';
+import {
+  ALTERSSTUFEN,
+  erwartung,
+  HARTE_SETS,
+  KOMBINATIONEN as SETFINDER_KOMBINATIONEN,
+  kombiSchluessel,
+  langGenug,
+  NICHT_ANGEBOTEN,
+  rohSets,
+  START as SETFINDER_START,
+} from '../e2e/setfinder-erwartung';
 import { produkteAusDateien, produkttexteAusDateien, type Produkt } from './produktquellen';
 import { sammlungAusDateien } from './sammlungen';
 
@@ -183,7 +194,7 @@ const SEITE = {
      * 2026), with the threshold as the page writes it; the link of its second sentence.
      */
     kuerzer: (cm: string) =>
-      `Die Stäbe der übrigen gemessenen Sets sind kürzer als ${cm} cm. Welche davon für ältere Kinder in Frage kommen, zeigt der Set-Finder.`,
+      `Die Stäbe der übrigen gemessenen Sets sind kürzer als ${cm} cm. Welche Sets für ältere Kinder am besten passen, zeigt der Set-Finder.`,
     zahl: (cm: number) => String(cm).replace('.', ','),
     setFinder: { link: 'Set-Finder', pfad: 'set-finder/' },
     /** The pointer to the calculator that always ends the paragraph on the sets, and the text of its link. */
@@ -240,7 +251,7 @@ const SEITE = {
     aufsicht: 'Children only ever strike sparks under supervision.',
     uebrige: 'For the other measured sets, this has not been checked yet.',
     kuerzer: (cm: string) =>
-      `The rods of the other measured sets are shorter than ${cm} cm. The set finder shows which of them are an option for older children.`,
+      `The rods of the other measured sets are shorter than ${cm} cm. The set finder shows which sets suit older children best.`,
     zahl: (cm: number) => String(cm),
     setFinder: { link: 'set finder', pfad: 'en/set-finder/' },
     verweis: { satz: 'The calculator above shows which rod length suits which age.', link: 'calculator above' },
@@ -626,23 +637,48 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
     expect(namen.filter((n) => inhalt.includes(n))).toEqual([]);
   });
 
-  it('real data: names the measured sets of each rating group the files have (the Beast 8 among those rated "ja"), each with a product page under the name of its text and linked to it, and no other product; no rule and no supervision sentence; the rods of the other sets shorter than the threshold, with the set finder, which shows one of them under 18; the pointer to the calculator last; recommends nothing in the positive', async () => {
+  it('real data: names the measured sets of each rating group the files have (the Beast 8 among those rated "ja"), each with a product page under the name of its text and linked to it, and no other product; no rule and no supervision sentence; the rods of the other sets shorter than the threshold, with the set finder, which shows a set for every age group under 18 as far as the rules allow; the pointer to the calculator last; recommends nothing in the positive', async () => {
     const echt = produkteAusDateien();
     const { erwartet, main } = await kinderPruefen(sprache, echt);
     // With the real data the rods of all the unchecked sets are shorter than the threshold (control of the branch), and
-    // the set finder shows at least one of them for an age group under 18, as „Welche davon …“ / "which of them" says.
+    // the set finder shows sets for every age group under 18, as „Welche Sets für ältere Kinder am besten passen …“ /
+    // "which sets suit older children best" says: a best set at its start values (only the age changed), and for every
+    // hand and purpose a set exactly when a measured set it offers meets the operator's filters there (rod length of
+    // the group, left-handers, gas stove; computed here from the raw files, without erwartung()). Whether the set finder
+    // itself shows what erwartung() expects: setfinder.test.ts, for all 40 combinations.
     expect(erwartet.setFinder, 'the sentence on the shorter rods of the other sets').toBe(true);
-    const offen = echt
-      .filter((p) => p.data.kategorie === 'set' && p.data.messungen && p.data.kinderfreundlich === 'ungeprueft')
-      .map((p) => p.id);
     const roh = rohSets();
-    const unter18 = SETFINDER_KOMBINATIONEN.filter((k) => altersstufe(k.alter).von < 18).flatMap((k) =>
-      erwartung(roh, k, sprache).treffer.map((t) => t.id),
+    const stufen = ALTERSSTUFEN.filter((s) => s.bis < 18);
+    expect(stufen.length, 'age groups under 18: every group but the one from 18').toBe(ALTERSSTUFEN.length - 1);
+    const moeglich = (k: (typeof SETFINDER_KOMBINATIONEN)[number]) =>
+      roh.some(
+        (s) =>
+          s.name.de !== NICHT_ANGEBOTEN &&
+          langGenug(s.gesamtlaengeCm, k.alter) &&
+          (k.hand !== 'links' || s.linkshaender === 'ja') &&
+          (k.zweck !== 'camping' || HARTE_SETS.includes(s.name.de)),
+      );
+    const gezeigt = (k: (typeof SETFINDER_KOMBINATIONEN)[number]) => erwartung(roh, k, sprache).treffer.length > 0;
+    const stufenErgebnis = stufen.map((s) => {
+      const kombis = SETFINDER_KOMBINATIONEN.filter((k) => k.alter === s.alter);
+      return {
+        alter: s.alter,
+        kombinationen: kombis.length,
+        start: gezeigt({ alter: s.alter, hand: SETFINDER_START.hand, zweck: SETFINDER_START.zweck }),
+        gezeigt: kombis.filter(gezeigt).map(kombiSchluessel),
+      };
+    });
+    expect(stufenErgebnis, 'what the set finder shows for each age group under 18').toEqual(
+      stufen.map((s) => {
+        const kombis = SETFINDER_KOMBINATIONEN.filter((k) => k.alter === s.alter);
+        return {
+          alter: s.alter,
+          kombinationen: 8,
+          start: true,
+          gezeigt: kombis.filter(moeglich).map(kombiSchluessel),
+        };
+      }),
     );
-    expect(
-      offen.filter((id) => unter18.includes(id)),
-      'unchecked sets the set finder shows under 18',
-    ).not.toEqual([]);
     expect(erwartet.gruppen.find((g) => g.wert === 'ja')?.sets.map((b) => [b.id, b.anzeige, b.pfad])).toContainEqual([
       'set-forest-fundamentals-beast-8-zoll',
       soll.beast.name,
