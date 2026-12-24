@@ -1,0 +1,126 @@
+---
+import './funkenhilfe.css';
+import Foto from '../Foto.astro';
+import schabspur from '../../assets/bilder/blanke-spur.webp';
+import treffpunkt from '../../assets/bilder/treffpunkt.svg?url&no-inline';
+import watte from '../../assets/bilder/watte.svg?url&no-inline';
+import anzuendholz from '../../assets/bilder/anzuendholz.svg?url&no-inline';
+---
+
+<section id="fehlersuche" class="fs-hilfe-praxis" lang="de" aria-label="Wo hakt es?">
+  <h2>Wo hakt es?</h2>
+  <p class="fs-hilfe-lead">Wähle aus, was du beobachtest.</p>
+  <details class="fs-hilfe-detail">
+    <summary>
+      <span class="fs-hilfe-zahl" aria-hidden="true">
+        1
+      </span>
+      <span>Keine oder kaum Funken</span>
+      <span class="fs-hilfe-zeichen" aria-hidden="true"></span>
+    </summary>
+    <div class="fs-hilfe-inhalt">
+      <div class="fs-hilfe-abb">
+        <Foto
+          bild={schabspur}
+          sizes="(min-width: 34rem) 30rem, calc(100vw - 64px)"
+          alt="Am selben Stab liegt links das helle Metall frei. Rechts ist die dunkle Beschichtung noch zu sehen."
+        />
+      </div>
+      <h3>Siehst du eine blanke Spur?</h3>
+      <p>
+        Ist dein Stab dort, wo du schabst, noch beschichtet? Entferne die Schicht an dieser Stelle nach Anleitung. Ist
+        die Spur schon blank, prüfe als Nächstes, ob die Schabkante am Stab anliegt.
+      </p>
+    </div>
+  </details>
+  <details class="fs-hilfe-detail">
+    <summary>
+      <span class="fs-hilfe-zahl" aria-hidden="true">
+        2
+      </span>
+      <span>Funken landen daneben</span>
+      <span class="fs-hilfe-zeichen" aria-hidden="true"></span>
+    </summary>
+    <div class="fs-hilfe-inhalt">
+      <div class="fs-hilfe-abb">
+        <img
+          src={treffpunkt}
+          alt="Links verfehlen die Funken das Zundernest. Rechts treffen sie die losen Fasern in der Mitte."
+          width="600"
+          height="174"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="fs-hilfe-paar" aria-hidden="true">
+          <span>Daneben</span>
+          <span>Treffer</span>
+        </div>
+      </div>
+      <h3>Wohin zeigt die Stabspitze?</h3>
+      <p>
+        Setz die Spitze dicht an den Rand des Zunders und richte sie auf die feinen Fasern. Halte den Striker ruhig und
+        zieh den Stab zurück.
+      </p>
+    </div>
+  </details>
+  <details class="fs-hilfe-detail">
+    <summary>
+      <span class="fs-hilfe-zahl" aria-hidden="true">
+        3
+      </span>
+      <span>Treffer, aber keine Flamme</span>
+      <span class="fs-hilfe-zeichen" aria-hidden="true"></span>
+    </summary>
+    <div class="fs-hilfe-inhalt">
+      <div class="fs-hilfe-abb">
+        <img
+          src={watte}
+          alt="Links ist die Watte kompakt. Rechts stehen aus der locker auseinandergezogenen Watte einzelne Fasern heraus."
+          width="600"
+          height="182"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="fs-hilfe-paar" aria-hidden="true">
+          <span>Kompakt</span>
+          <span>Aufgelockert</span>
+        </div>
+      </div>
+      <h3>Treffen die Funken lose Fasern?</h3>
+      <p>
+        Probier es mit trockener Baumwollwatte. Zieh sie auseinander, bis einzelne Fasern abstehen. Ziele beim nächsten
+        Versuch auf diese Fasern.
+      </p>
+    </div>
+  </details>
+  <details class="fs-hilfe-detail">
+    <summary>
+      <span class="fs-hilfe-zahl" aria-hidden="true">
+        4
+      </span>
+      <span>Die Flamme geht aus</span>
+      <span class="fs-hilfe-zeichen" aria-hidden="true"></span>
+    </summary>
+    <div class="fs-hilfe-inhalt">
+      <div class="fs-hilfe-abb">
+        <img
+          src={anzuendholz}
+          alt="Links liegen dicke Holzstücke dicht aufeinander. Rechts lassen dünne Späne und kleine Zweige Platz für Luft."
+          width="600"
+          height="186"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="fs-hilfe-paar" aria-hidden="true">
+          <span>Dicke Stücke</span>
+          <span>Späne &amp; Zweige</span>
+        </div>
+      </div>
+      <h3>Brennt nur der Zunder?</h3>
+      <p>
+        Leg beim nächsten Versuch wenige trockene, dünne Späne locker darüber. Lass Luft dazwischen. Sobald die Späne
+        selbst brennen, kannst du größere Stücke nachlegen.
+      </p>
+    </div>
+  </details>
+</section>

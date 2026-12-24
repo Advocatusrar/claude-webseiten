@@ -1,0 +1,29 @@
+---
+import hell from '../../assets/bilder/vorbereitung-hell.svg?url&no-inline';
+import dunkel from '../../assets/bilder/vorbereitung-dunkel.svg?url&no-inline';
+---
+
+<picture class="fs-vorbereitung" lang="de">
+  <source media="screen and (prefers-color-scheme: dark)" srcset={dunkel} />
+  <img
+    src={hell}
+    width="720"
+    height="700"
+    loading="lazy"
+    decoding="async"
+    alt="Vor dem ersten Funken prüfst du, ob Feuer erlaubt ist und das Wetter passt. Stell Löschwasser bereit. Lege trockenen, aufgelockerten Zunder, dünne Späne und Zweige sowie dickere Holzstücke getrennt bereit."
+  />
+</picture>
+<style>
+  .fs-vorbereitung {
+    display: block;
+    max-width: 32rem;
+    margin: 1rem auto;
+  }
+  .fs-vorbereitung img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+</style>
