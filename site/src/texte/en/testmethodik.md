@@ -51,7 +51,7 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 | Dimensions without ignition tests (rods, strikers, sets) | Folding rule of accuracy class II, digital callipers, photo | cm, mm |
 
-Only values from these measurements appear in the ‘My own measurements’ column and in the comparison overview.
+Only values from these measurements appear in the comparison overview.
 
 ## Conditions and procedure
 
@@ -197,14 +197,14 @@ Rating:
 
 - **Yes:** overall length of the rod at least 20 cm (for children from age 5).
 
-For older children, shorter rods also fit, see [rod length by age](../after-the-fire-lighting-course/#rechner-alter).
+Shorter rods also suit older children, see [rod length by age](../after-the-fire-lighting-course/#rechner-alter).
 
-Even ‘Yes’ means only with an adult directly beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
+Even ‘Yes’ means only with an adult right beside the child. How to strike sparks with children is explained in the article [Ferro rods with children](../blog/ferro-rods-with-children/).
 
 In my own tests I also pay attention to these points:
 
 - **Edges and burrs:** visual inspection and feeling with a fingertip, on handles, eyelets, clips and the striker away from its working edge.
-- **Striking path:** How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?
+- **Striking path:** How long is the section the striker scrapes along, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?
 - **Tether:** Does it hold the rod and striker together so that neither part is lost?
 
 Children only take part with their parents’ consent.

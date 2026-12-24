@@ -252,6 +252,19 @@ export function mittlerePlatz(sets: readonly SetZeile[], id: string): MittelPlat
 }
 
 /**
+ * Whether the rod of every set of `ids` is shorter than `cm` overall (compared in hundredths of a cm, as in
+ * eignung_set() of the import script). False if a length is missing or an id is no measured set, so that a page never
+ * claims it without data.
+ */
+export function alleStaebeKuerzer(produkte: readonly Produkt[], ids: readonly string[], cm: number): boolean {
+  const { sets } = messdaten(produkte, 'de');
+  return ids.every((id) => {
+    const gesamt = sets.find((s) => s.id === id)?.stab.m.gesamtlaenge_cm;
+    return gesamt !== undefined && Math.round(gesamt * 100) < Math.round(cm * 100);
+  });
+}
+
+/**
  * The measured sets grouped by their rating for children (`kinderfreundlich`), each group sorted by name in the language.
  * Pages that speak about "the measured sets" name every group that is not empty and call only the sets of `ungeprueft`
  * "not checked yet". `namen` holds the names a page shows instead of the product name (the name of a product page); the

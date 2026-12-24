@@ -8,8 +8,8 @@
 title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
-stand: 2026-12-23
-updatedDate: 2026-12-23
+stand: 2026-12-24
+updatedDate: 2026-12-24
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -30,7 +30,7 @@ draft: false
 - Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
 - Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares wegräumen.
 - Nach meiner Regel sind für Kinder ab 5 Jahren Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL + Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu.
-- Welche Stablänge zum Alter deines Kindes passt und wie ihr nach dem Kurs weiter übt: [Nach dem Feuerkurs](../../nach-dem-feuerkurs/).
+- Für ältere Kinder passen auch kürzere Stäbe. Welche Stablänge zum Alter deines Kindes passt und wie ihr nach dem Kurs weiter übt: [Nach dem Feuerkurs](../../nach-dem-feuerkurs/).
 
 ## Checkliste vor dem ersten Funken
 
@@ -99,7 +99,7 @@ Der [Rechner zur Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter)
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |
-| Griff | Das Kind kann ihn fest umschließen. Die Finger bleiben weg von der Strecke, über die der Striker fährt. | Sonst schabt der Striker über die Finger. |
+| Griff | Das Kind kann ihn fest umschließen. Die Finger bleiben weg von der Strecke, an der der Striker schabt. | Sonst schabt der Striker über die Finger. |
 | Striker | Für den Anfang ein eigener Striker statt eines Messerrückens. | Dann muss das Kind nicht gleichzeitig auf eine Klinge achten. |
 | Verbindung | Eine Schnur zwischen Stab und Striker. | Kleine Teile gehen draußen schnell verloren. |
 

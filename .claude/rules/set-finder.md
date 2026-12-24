@@ -38,5 +38,10 @@ beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
   Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.“, am Ende „Datenstand <Datum>.“ / „Data as of
   <date>.“. Das Datum kommt aus `nachweis()` in `src/lib/messdaten.ts`, nicht von Hand. Kein Satz zu den Zündtests (siehe
   `site/CLAUDE.md`, „Wahrheit vor Vollständigkeit“).
+- **Aufsichtssatz unter 18** (Entscheidung des Betreibers vom 24.12.2026): Bei allen Altersgruppen unter 18 steht im Regel-Satz direkt
+  hinter der Mindestlänge „Nur mit einem Erwachsenen direkt daneben.“ / „Only with an adult right beside them.“ Der Satz ist
+  der Link auf den Abschnitt zur Aufsicht im Kinder-Artikel (Anker in `setfinder-texte.ts`; wer dort die Überschrift ändert, zieht den
+  Anker mit), solange der Artikel ein Entwurf ist, steht er ohne Link. Bei „ab 18“ steht er nicht. Der gemeinsame Hinweis unter dem
+  Ergebnis bleibt.
 - **Link je Set:** die Produktseite, wenn sie freigegeben ist (`freigegebeneProduktseitenAdressen()`, `noindex: false`), sonst die Karte
   des Sets im Vergleichstest (`vergleichstest/#<Produkt-id>`).

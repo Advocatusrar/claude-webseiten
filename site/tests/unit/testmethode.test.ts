@@ -820,7 +820,8 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
     {
       abschnitt: 'Messgrößen auf einen Blick',
       saetze: [
-        'In der Spalte „Eigene Messwerte“ und in der Vergleichsübersicht stehen nur Werte aus diesen Messungen.',
+        // Since 24 December 2026 (operator) without the column „Eigene Messwerte“ of the former table.
+        'In der Vergleichsübersicht stehen nur Werte aus diesen Messungen.',
       ],
     },
     {
@@ -844,9 +845,7 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
   en: [
     {
       abschnitt: 'Measurements at a glance',
-      saetze: [
-        'Only values from these measurements appear in the ‘My own measurements’ column and in the comparison overview.',
-      ],
+      saetze: ['Only values from these measurements appear in the comparison overview.'],
     },
     {
       abschnitt: 'Measurements without ignition tests',

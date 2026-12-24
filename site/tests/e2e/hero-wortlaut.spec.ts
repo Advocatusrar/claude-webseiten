@@ -133,19 +133,20 @@ const FASSUNGEN = [DEUTSCH, ENGLISCH];
 /**
  * Claim and title of the German start page, decided by the operator on 1 Dec 2026: the claim is the wording of the
  * heading, the title the site name and the claim. That title has 62 characters, above the usual 60, which the operator
- * accepted. The description is unchanged by that decision.
+ * accepted. The description is unchanged by that decision; since 24 December 2026 it says „Schnur“ / "cord" instead of
+ * „Shockcord“ / "shock cord" (operator).
  */
 const CLAIM = DEUTSCH.ueberschrift;
 const TITEL = `${SEITENNAME} | ${CLAIM}`;
 const TITEL_HOECHSTENS = 62;
 const BESCHREIBUNG =
-  'Unabhängige Infos und eigener Vergleichstest zu Feuerstahl, Striker und Shockcord. Mit Rechnern zu Lebensdauer und Stabgröße. Ohne Werbung.';
+  'Unabhängige Infos und eigener Vergleichstest zu Feuerstahl, Striker und Schnur. Mit Rechnern zu Lebensdauer und Stabgröße. Ohne Werbung.';
 /** The same for the English start page, whose title stays within the usual 60 characters. */
 const CLAIM_EN = ENGLISCH.ueberschrift;
 const TITEL_EN = `${SEITENNAME_EN} | ${CLAIM_EN}`;
 const TITEL_HOECHSTENS_EN = 60;
 const BESCHREIBUNG_EN =
-  'Independent information and my own comparison of ferro rods, strikers and shock cord. With calculators for rod life and rod size. No advertising.';
+  'Independent information and my own comparison of ferro rods, strikers and cord. With calculators for rod life and rod size. No advertising.';
 
 const ALLE = [...MOBIL, ...DESKTOP];
 /** Fonts the heading falls back to on other systems (see the font list --font in global.css), measured where installed. */

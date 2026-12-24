@@ -6,7 +6,7 @@ stand: 2026-12-23
 updatedDate: 2026-12-23
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
-zielgruppen: ["einsteiger", "outdoor", "eltern-kinder"]
+zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
 testbasiert: false
 original: "feuerstahl-benutzen"
 quellen:

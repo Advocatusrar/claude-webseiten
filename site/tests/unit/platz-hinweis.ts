@@ -41,3 +41,27 @@ export const PLATZ_WERTE: Record<Sprache, [string, string][]> = {
     ['Striker handle', 'striker handle'],
   ],
 };
+
+/**
+ * The sentences the comparison pages add under "Sets (13)" since 24 December 2026 (operator; English the translation
+ * of docs/glossar.md), written out once for the tests: right after PLATZ_SATZ that the overall rank is no rating of
+ * quality, then in the paragraph after it the origin of the measured sets and the pointer to the set finder (the text
+ * and the page of its link). Only on the comparison pages, not in their head: the product page keeps PLATZ_SATZ alone
+ * (tests/unit/produktseite-layout.test.ts). The sentence on the origin holds only while no measured set was supplied by
+ * a manufacturer (.claude/rules/vergleichstest.md; tests/unit/messdaten.test.ts checks it against the product texts).
+ */
+export const SETS_SAETZE: Record<
+  Sprache,
+  { keineBewertung: string; herkunft: string; setFinder: { satz: string; link: string; pfad: string } }
+> = {
+  de: {
+    keineBewertung: 'Die Gesamtplatzierung ist keine Bewertung der Qualität.',
+    herkunft: 'Alle gemessenen Sets sind selbst gekauft, keins hat ein Hersteller gestellt.',
+    setFinder: { satz: 'Welches Set zu dir passt, zeigt der Set-Finder.', link: 'Set-Finder', pfad: 'set-finder/' },
+  },
+  en: {
+    keineBewertung: 'The overall rank is not a rating of quality.',
+    herkunft: 'I bought all the measured sets myself; no manufacturer supplied any of them.',
+    setFinder: { satz: 'The set finder shows which set suits you.', link: 'set finder', pfad: 'en/set-finder/' },
+  },
+};

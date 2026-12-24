@@ -5,21 +5,23 @@
 // The pointer to the calculator at the end of "And the measured sets?" always stands, whatever the ratings of the sets.
 // "a fire-lighting course with me": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
 // Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
-// gives the course. One statement depends on data and is computed, as on the German page: the suitability of the
-// measured sets for children.
+// gives the course. The statements that depend on data are computed, as on the German page: the suitability of the
+// measured sets for children and whether the rods of the other sets are shorter than the threshold of that rating.
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RechnerAlter from '../../components/RechnerAlter.astro';
 import { SITE_EN } from '../../site';
 import { getCollection } from 'astro:content';
 import { alleArtikelEn, fuerZielgruppe } from '../../lib/blog';
-import { kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../../lib/messdaten';
+import { alleStaebeKuerzer, kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../../lib/messdaten';
+import regeln from '../../data/set-regeln.json';
 import { produktseitenAdressen, produktseitenNamen } from '../../lib/produktseiten';
 import { artikelpaare } from '../../lib/artikelpaare';
 import { ZIELGRUPPEN_EN } from '../../lib/labels';
 import { absoluteUrl, pfadeEn, url } from '../../lib/url';
 import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 import { einheitenSchuetzen } from '../../lib/einheiten';
+import { zahlSprache } from '../../lib/format';
 
 // The English translation of the German article "feuerstahl-mit-kindern", if it is published.
 const paare = await artikelpaare();
@@ -41,6 +43,13 @@ const kinderGruppen = [
   { sets: eignung.nein, einzahl: 'is', mehrzahl: 'are', text: 'not suitable for children' },
 ].filter((g) => g.sets.length > 0);
 const ungeprueftSets = eignung.ungeprueft.length;
+// "The rods of the other sets are shorter than ..." only while that is true of every one of them; the threshold is the
+// one of the rating (src/data/set-regeln.json). Otherwise the page only says that they are not checked.
+const uebrigeKuerzer = alleStaebeKuerzer(
+  produkte,
+  eignung.ungeprueft.map((s) => s.id),
+  regeln.kinder_min_gesamtlaenge_cm,
+);
 // The English page of the target group exists once the group has a published English article.
 const elternSeite = fuerZielgruppe(await alleArtikelEn(), 'eltern-kinder').length > 0;
 
@@ -134,6 +143,18 @@ const jsonLd = [
           Hardly any sparks while practising? Then the article ‘
           <a href={url(pfadeEn.artikel(benutzenArtikel.id))}>{einheitenSchuetzen(benutzenArtikel.data.title)}</a>’ will
           help.
+          {kinderArtikel && (
+            <>
+              {' '}
+              How to practise step by step is explained in the section ‘
+              <a
+                href={url(`${pfadeEn.artikel(kinderArtikel.id)}#how-does-a-child-learn-to-strike-sparks-step-by-step`)}
+              >
+                How does a child learn to strike sparks step by step?
+              </a>
+              ’.
+            </>
+          )}
         </p>
       )}
 
@@ -159,7 +180,15 @@ const jsonLd = [
         ))}
         {kinderGruppen.length > 0 &&
           ungeprueftSets > 0 &&
-          'For the other measured sets, this has not been checked yet. '}
+          (uebrigeKuerzer ? (
+            <>
+              The rods of the other measured sets are shorter than{' '}
+              {zahlSprache(regeln.kinder_min_gesamtlaenge_cm, 'en')}&nbsp;cm. The{' '}
+              <a href={url(pfadeEn.setFinder)}>set finder</a> shows which sets suit older children best.{' '}
+            </>
+          ) : (
+            'For the other measured sets, this has not been checked yet. '
+          ))}
         The <a href="#rechner-alter">calculator above</a> shows which rod length suits which age.
       </p>
       {elternSeite && (

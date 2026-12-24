@@ -814,7 +814,7 @@ describe('patterns for an age group as a rule', () => {
     'The packaging says 8+ for children (manufacturer’s specification).',
     'My daughter struck her first spark aged 8.',
     // the operator's rule, in the words the articles use
-    'Sets whose rod is at least 20 cm long are suitable for children from 5 years, always with an adult directly beside the child.',
+    'Sets whose rod is at least 20 cm long are suitable for children from 5 years, always with an adult right beside the child.',
     'In the calculator, the rod length follows my rule (at least 20 cm overall, from 5 years).',
     'My rule: a rod at least 20 cm long overall suits children from five years.',
     'My rule: a rod at least 20 cm long overall is suitable for children from age 5.',

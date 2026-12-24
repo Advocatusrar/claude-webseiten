@@ -16,7 +16,12 @@
 //   usable share of a rod (usable rod length / overall length) in whole percent, an exact half up.
 // - Both comparison pages, rendered from the real product files (Astro container): under the h3 "Sets (13)" one
 //   sentence on the order of the cards followed word for word by the sentence on the calculation of the rank that the
-//   product page shows too (PLATZ_HINWEIS, tests/unit/platz-hinweis.ts), then one list (ul.set-karten) of 13 cards
+//   product page shows too (PLATZ_HINWEIS, tests/unit/platz-hinweis.ts) and, since 24 December 2026 (operator), by
+//   „Die Gesamtplatzierung ist keine Bewertung der Qualität.“; in the paragraph after it the origin of the sets („Alle
+//   gemessenen Sets sind selbst gekauft, keins hat ein Hersteller gestellt.“, only while every product text says
+//   `testmuster: selbst-gekauft` and the schema knows no other value) and „Welches Set zu dir passt, zeigt der
+//   Set-Finder.“ with its link; each of the three once on the page, not in the head or the meta description (SETS_SAETZE
+//   in tests/unit/platz-hinweis.ts); then the sentence on shorter rods; then one list (ul.set-karten) of 13 cards
 //   (li.set-karte, the id of the card the id of the set, nothing else in the list), sorted by the overall rank
 //   („Gesamtplatzierung“; worked out here from the product files, not with the helpers of the page: five values, larger is
 //   better, a missing value the last place, the mean of the places), the better rank first, sets of the same rank by
@@ -86,7 +91,9 @@ import Comparison from '../../src/pages/en/comparison.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
-import { PLATZ_SATZ } from './platz-hinweis';
+import { PLATZ_SATZ, SETS_SAETZE } from './platz-hinweis';
+import { produkttexteAusDateien } from './produktquellen';
+import { produkttexteAusQuellen } from '../e2e/produktquellen';
 
 type Produkt = CollectionEntry<'produkte'>;
 interface Schema {
@@ -559,7 +566,12 @@ const KUERZERE_STAEBE = Object.fromEntries(
   (
     [
       ['de', '../../src/texte/testmethodik.md', /^Für ältere Kinder .*$/m, 'nach-dem-feuerkurs/'],
-      ['en', '../../src/texte/en/testmethodik.md', /^For older children.*$/m, 'en/after-the-fire-lighting-course/'],
+      [
+        'en',
+        '../../src/texte/en/testmethodik.md',
+        /^Shorter rods also suit older children.*$/m,
+        'en/after-the-fire-lighting-course/',
+      ],
     ] as const
   ).map(([sprache, datei, zeile, seite]) => {
     const quelle = readFileSync(new URL(datei, import.meta.url), 'utf8').match(zeile)?.[0];
@@ -746,6 +758,14 @@ const SHARPAL_HINWEIS = {
 const HERSTELLER_SATZ = {
   de: `Kanten laut Hersteller aus Wolframkarbid (<a href="${SHARPAL_QUELLE}">Quelle</a>).`,
   en: `Edges made of tungsten carbide according to the manufacturer (<a href="${SHARPAL_QUELLE}">source</a>).`,
+};
+/**
+ * The sentence the operator added to the note of the Beast 8 striker on 24 December 2026 (not in his file; written by
+ * tools/messdaten-import.py, NOTIZEN): the one place outside the block "Eignung" that names left-handers.
+ */
+const BEAST_LINKS_NOTIZ: Record<Sprache, string> = {
+  de: 'Die kürzere ist die Kante für Linkshänder.',
+  en: 'The shorter one is the edge for left-handers.',
 };
 /** Materials that stood in notes of the file without a source (Exotac "Hartmetall") or moved to the manufacturer data. */
 const MATERIAL = /Hartmetall|carbide|Karbid|Wolfram|tungsten/i;
@@ -1454,27 +1474,42 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       'set-lebe-die-wildnis-xxl',
     ]);
     // The sentence on the order, then the sentence on the calculation of the rank, word for word as on the product page
-    // (one source, PLATZ_HINWEIS); after it, once for the whole list, the sentence that shorter rods also fit older
-    // children (operator, 18 December 2026; the marks "Für Kinder geeignet" keep the rule of 20 cm from 5 years), in the
-    // wording of the test method, linked to the age calculator of "Nach dem Feuerkurs". Between the heading and the
-    // list only these two paragraphs.
+    // (one source, PLATZ_HINWEIS), then that the rank is no rating of quality (24 December 2026); then the paragraph on
+    // the origin of the sets and the set finder (24 December 2026); after it, once for the whole list, the sentence that
+    // shorter rods also suit older children (operator, 18 December 2026; the marks "Für Kinder geeignet" keep the rule of
+    // 20 cm from 5 years), in the wording of the test method, linked to the age calculator of "Nach dem Feuerkurs".
+    // Between the heading and the list only these three paragraphs.
     const zwischen = abschnitt.slice(abschnitt.indexOf('</h3>'), abschnitt.indexOf(liste.html));
     const absaetze = [...zwischen.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)].map(([, a, t]) => [
       attribute(`<p${a}>`).class,
       text(t),
     ]);
     const kuerzer = KUERZERE_STAEBE[sprache];
+    const neu = SETS_SAETZE[sprache];
     expect(
       absaetze.map(([klasse]) => klasse),
-      'between the heading and the list: the sentence on the order and the one on shorter rods',
-    ).toEqual(['set-sortierung', 'set-sortierung']);
-    expect(absaetze[0][1], 'the sentence on the order').toBe(`${fall.sortiert} ${PLATZ_SATZ[sprache]}`);
+      'between the heading and the list: the sentence on the order, the one on origin and set finder, the one on shorter rods',
+    ).toEqual(['set-sortierung', 'set-sortierung', 'set-sortierung']);
+    expect(absaetze[0][1], 'the sentence on the order').toBe(
+      `${fall.sortiert} ${PLATZ_SATZ[sprache]} ${neu.keineBewertung}`,
+    );
     // Word for word, also around the link (no space before the full stop): tags removed without a space.
     const ohneTags = (h: string) =>
       entitaeten(h.replace(/<[^>]*>/g, ''))
         .replace(/\s+/g, ' ')
         .trim();
-    const kuerzerHtml = [...zwischen.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)][1]?.[1] ?? '';
+    const absatzHtml = [...zwischen.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([, h]) => h);
+    expect(ohneTags(absatzHtml[1] ?? ''), 'origin and set finder: wording').toBe(
+      `${neu.herkunft} ${neu.setFinder.satz}`,
+    );
+    expect(
+      [...(absatzHtml[1] ?? '').matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, a, t]) => [
+        attribute(`<a${a}>`).href,
+        text(t),
+      ]),
+      'origin and set finder: the link',
+    ).toEqual([[url(neu.setFinder.pfad), neu.setFinder.link]]);
+    const kuerzerHtml = absatzHtml[2] ?? '';
     expect(ohneTags(kuerzerHtml), 'shorter rods: wording').toBe(kuerzer.satz);
     expect(
       [...kuerzerHtml.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, a, t]) => [attribute(`<a${a}>`).href, text(t)]),
@@ -2113,10 +2148,44 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     // in the tables names a retailer or a maker.
     const teil = messteil(html);
     expect(teil.split(HERSTELLER_SATZ[sprache]).length - 1, 'the manufacturer sentence').toBe(1);
+    // Besides it only the sentence that no manufacturer supplied a set (24 December 2026), once, above the cards.
+    const herkunft = SETS_SAETZE[sprache].herkunft;
+    expect(teil.split(herkunft).length - 1, 'the sentence on the origin of the sets').toBe(1);
     expect(
-      text(teil.replace(HERSTELLER_SATZ[sprache], ' ')).match(/Händler|retailer|Hersteller|manufacturer/i),
-      'retailer or maker besides it',
+      text(teil.replace(HERSTELLER_SATZ[sprache], ' ').replace(herkunft, ' ')).match(
+        /Händler|retailer|Hersteller|manufacturer/i,
+      ),
+      'retailer or maker besides them',
     ).toBeNull();
+  });
+
+  it('says each of the three sentences of 24 December 2026 once, under "Sets (13)": not in the head, not in the meta description or the structured data', async () => {
+    const html = await rendern(sprache);
+    const neu = SETS_SAETZE[sprache];
+    const ohneTags = (h: string) =>
+      entitaeten(h.replace(/<[^>]*>/g, ''))
+        .replace(/\s+/g, ' ')
+        .trim();
+    const sichtbar = ohneTags(html.replace(/<(script|style|head)\b[\s\S]*?<\/\1>/g, ' '));
+    const abschnitt = ohneTags(element(messteil(html), /<section\b[^>]*aria-labelledby="sets"[^>]*>/));
+    for (const satz of [neu.keineBewertung, neu.herkunft, neu.setFinder.satz]) {
+      expect(sichtbar.split(satz).length - 1, `„${satz}“ on the page`).toBe(1);
+      expect(abschnitt, `„${satz}“ in the section of the sets`).toContain(satz);
+    }
+    // nothing of them before the section of the products (the head with lead and status box), nor in the head of the
+    // document (title, description, og) or the JSON-LD
+    const vorher = ohneTags(html.slice(0, html.search(/<h2\b[^>]*>\s*(?:Produkte im Vergleich|Products compared)/)));
+    expect(vorher.length, 'the part before the products (control)').toBeGreaterThan(100);
+    const kopf = html.match(/<head\b[\s\S]*?<\/head>/)?.[0] ?? '';
+    const ld = JSON.stringify(jsonLd(html));
+    for (const stueck of [
+      'Bewertung der Qualität',
+      'rating of quality',
+      'selbst gekauft',
+      'bought all',
+      neu.setFinder.satz,
+    ])
+      expect([vorher, kopf, ld].filter((x) => x.includes(stueck)).length, `„${stueck}“ above or in the head`).toBe(0);
   });
 
   it('shows the material of the Sharpal edges as manufacturer data with its source; no material for the Exotac; no reference striker', async () => {
@@ -2200,6 +2269,38 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     expect(tags(box, 'a').map((a) => [a.href, text(element(box, /<a\b[^>]*>/))])).toEqual([
       [url(sprache === 'de' ? 'testmethode/' : 'en/test-method/'), sprache === 'de' ? 'Testmethode' : 'test method'],
     ]);
+  });
+});
+
+describe('the sentence that all measured sets are bought myself (operator, 24 December 2026)', () => {
+  // „Alle gemessenen Sets sind selbst gekauft, keins hat ein Hersteller gestellt.“ is a fixed text of the comparison
+  // pages. It may stand only while no product is marked as supplied: every product text (the product pages of the sets)
+  // in both languages says `testmuster: selbst-gekauft`, and the schema knows no other origin. A new value of the field
+  // (a set supplied by a manufacturer) fails here, and the sentence has to go in both languages
+  // (.claude/rules/vergleichstest.md).
+  it('every product text says testmuster "selbst-gekauft", and the schema of both collections takes no other origin', () => {
+    const texte = (['produkttexte', 'produkttexte-en'] as const).flatMap((name) =>
+      produkttexteAusDateien(name).map((t) => [`${name}/${t.id}`, (t.data as { testmuster: string }).testmuster]),
+    );
+    expect(texte.length, 'product texts (control)').toBeGreaterThan(1);
+    expect(texte.filter(([, wert]) => wert !== 'selbst-gekauft')).toEqual([]);
+    for (const name of ['produkttexte', 'produkttexte-en'] as const) {
+      const schema = collections[name].schema as unknown as {
+        shape: { testmuster: { options?: readonly string[] } };
+        safeParse: (x: unknown) => { success: boolean };
+      };
+      expect(schema.shape.testmuster.options, `${name}: the values of testmuster`).toEqual(['selbst-gekauft']);
+      // control: a real text as written passes, the same text with another origin or without one does not
+      const roh = produkttexteAusQuellen(name === 'produkttexte' ? 'de' : 'en')[0].daten;
+      expect(schema.safeParse(roh).success, `${name}: a real text`).toBe(true);
+      for (const anders of ['vom-hersteller-gestellt', 'gestellt', undefined])
+        expect(schema.safeParse({ ...roh, testmuster: anders }).success, `${name}: testmuster ${anders}`).toBe(false);
+    }
+  });
+
+  it.each(SPRACHEN)('%s: the comparison page says it, as SETS_SAETZE has it', async (sprache) => {
+    const html = await rendern(sprache);
+    expect(text(html).split(SETS_SAETZE[sprache].herkunft).length - 1).toBe(1);
   });
 });
 
@@ -3012,8 +3113,14 @@ describe.each(SPRACHEN)('the block "Eignung" / "Suitability" and the marks with 
         kopfOhneMarken,
         ...karte.bloecke.flatMap((b) => [b.titel, ...b.reihen.map((r) => `${r.label} ${r.text}`)]),
       ].join(' ');
+      // The one exception: the operator's note on the Beast 8 striker names the edge for left-handers (24 December
+      // 2026), in its note line.
+      const ohneNotiz = ausserhalb.split(BEAST_LINKS_NOTIZ[sprache]).join(' ');
+      expect(ausserhalb.split(BEAST_LINKS_NOTIZ[sprache]).length - 1, `${karte.id}: the note on the edge`).toBe(
+        karte.id === 'set-forest-fundamentals-beast-8-zoll' ? 1 : 0,
+      );
       for (const wort of [mk.kinder, mk.links, e.kinder, e.links, e.regel.kinder[1], e.regel.links[1]])
-        expect(ausserhalb, `${karte.id}: ${wort}`).not.toContain(wort);
+        expect(ohneNotiz, `${karte.id}: ${wort}`).not.toContain(wort);
     }
     // In the head, the marks come after the values.
     const karte = karteVon(liste, 'set-light-my-fire-army');

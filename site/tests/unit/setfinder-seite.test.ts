@@ -25,9 +25,15 @@
 //   Kriterien." with the link "Alle gemessenen Sets in der Vergleichsübersicht" / "All measured sets in the comparison
 //   overview" with none (the gas stove for 5 to 14 years with today's data: both hard sets are shorter than 12 cm; the
 //   operator leaves it so); the rule sentence of the choice: the purpose, then the minimum rod length of its age group
-//   (every age group filters, the length from src/data/rechner.json; no other group's sentence), then the sentence on
+//   (every age group filters, the length from src/data/rechner.json; no other group's sentence), then for every age
+//   group under 18 the supervision sentence „Nur mit einem Erwachsenen direkt daneben.“ / "Only with an adult right
+//   beside them." (operator, 24 December 2026; never from 18), the sentence itself the one link of the rule sentence, to
+//   the section „Was bedeutet Aufsicht beim Funkenschlagen?“ / "What does supervision mean when striking sparks?" of
+//   the article on children (the id of that heading in the article source, the article published); while the article
+//   is a draft the sentence stands without a link; then the sentence on
 //   left-handers only where the choice filters, with the limit of src/data/set-regeln.json (its wording read from
-//   src/lib/setfinder-texte.ts), and nothing the filters guarantee in the boxes (apart from that line of the gas stove).
+//   src/lib/setfinder-texte.ts), one space between the sentences, also around the link (read without a space for a tag);
+//   and nothing the filters guarantee in the boxes (apart from that line of the gas stove).
 // - The note says nothing on ignition tests (operator's decision of 17 December 2026: no sentence on the site reports the
 //   state of the ignition tests), neither with the product files as they are nor with one test of its own added: the
 //   sentence "Zündtests habe ich noch nicht veröffentlicht." / "I have not published ignition tests yet." is gone.
@@ -48,6 +54,8 @@ import StartseiteEn from '../../src/pages/en/index.astro';
 import Comparison from '../../src/pages/en/comparison.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { SEITENNAMEN } from '../e2e/hilfen';
+import { anker, abschnitte } from './abschnitte';
+import { sammlungAusDateien } from './sammlungen';
 import { entitaeten } from '../e2e/ich-form';
 import {
   ALTER_WERTE,
@@ -72,6 +80,8 @@ const zustand = vi.hoisted(() => ({
   mitEigenemTest: undefined as string | undefined,
   /** A product whose length date is set to a newer day by one test (the data date must follow it). */
   neuerStand: undefined as { id: string; tag: string } | undefined,
+  /** Articles (ids in blog and blog-en) made drafts by one test. */
+  entwuerfe: [] as string[],
 }));
 
 /** getCollection() in vitest reads a stale or missing data store (sammlungen.ts): everything from the source files. */
@@ -83,7 +93,9 @@ vi.mock('astro:content', async (original) => {
     getCollection: async (name: string, filter?: (eintrag: unknown) => unknown) => {
       const eintraege: unknown[] =
         name === 'blog' || name === 'blog-en'
-          ? sammlungAusDateien(name)
+          ? sammlungAusDateien(name).map((a) =>
+              zustand.entwuerfe.includes(a.id) ? { ...a, data: { ...a.data, draft: true } } : a,
+            )
           : name === 'produkte'
             ? produkteAusDateien().map((p) =>
                 p.id === zustand.mitEigenemTest
@@ -204,6 +216,15 @@ const FALL: Record<
     hinweis: RegExp[];
     /** Without JavaScript: the sentence (its link included) and the text of its link (decision 2 of 18 December 2026). */
     ohneSkript: { satz: string; link: string };
+    /**
+     * The supervision sentence of every age group under 18 (operator, 24 December 2026), and the section it links to:
+     * the heading of the section on supervision in the article on children, and that article (collection, id, path).
+     */
+    aufsicht: {
+      satz: string;
+      ueberschrift: string;
+      artikel: { sammlung: 'blog' | 'blog-en'; id: string; pfad: string };
+    };
     /** The link under "no set meets these criteria". */
     zurUebersicht: string;
   }
@@ -262,6 +283,11 @@ const FALL: Record<
       link: 'Vergleichsübersicht',
     },
     zurUebersicht: 'Alle gemessenen Sets in der Vergleichsübersicht',
+    aufsicht: {
+      satz: 'Nur mit einem Erwachsenen direkt daneben.',
+      ueberschrift: 'Was bedeutet Aufsicht beim Funkenschlagen?',
+      artikel: { sammlung: 'blog', id: 'feuerstahl-mit-kindern', pfad: 'blog/feuerstahl-mit-kindern/' },
+    },
   },
   en: {
     seite: SetFinderEn,
@@ -318,6 +344,11 @@ const FALL: Record<
       link: 'comparison overview',
     },
     zurUebersicht: 'All measured sets in the comparison overview',
+    aufsicht: {
+      satz: 'Only with an adult right beside them.',
+      ueberschrift: 'What does supervision mean when striking sparks?',
+      artikel: { sammlung: 'blog-en', id: 'ferro-rods-with-children', pfad: 'en/blog/ferro-rods-with-children/' },
+    },
   },
 };
 
@@ -342,6 +373,11 @@ const text = (html: string) =>
   entitaeten(html.replace(/<[^>]*>/g, ' '))
     .replace(/\s+/g, ' ')
     .replace(/ ([.,:;])/g, '$1')
+    .trim();
+/** Text as shown: tags removed without a space, so a missing or a second space around a link stays visible. */
+const genau = (html: string) =>
+  entitaeten(html.replace(/<[^>]*>/g, ''))
+    .replace(/\s+/g, ' ')
     .trim();
 
 /** The part from the opening tag matched by `start` to its closing tag `</name>`, nested ones of the same name counted. */
@@ -447,8 +483,19 @@ function ergebnis(html: string, sprache: Sprache) {
     weniger: html.includes(f.weniger),
     keines: keines.map((k) => ({ text: text(k.inhalt), links: tags(k.inhalt, 'a').map((a) => a.href) })),
     regel: elemente(html, 'p', 'sf-regel').map((p) => text(p.inhalt)),
+    /** The rule sentence as shown, and its links [href, text]. */
+    regelGenau: elemente(html, 'p', 'sf-regel').map((p) => genau(p.inhalt)),
+    regelLinks: elemente(html, 'p', 'sf-regel').map((p) =>
+      elemente(p.inhalt, 'a').map((a) => [a.attribute.href, genau(a.inhalt)]),
+    ),
   };
 }
+
+/** Whether an age group is under 18 (from its ages in src/data/rechner.json, not from its key). */
+const unter18 = (alter: Alter) => altersstufe(alter).von < 18;
+/** The address the supervision sentence links to: the section on supervision of the article on children. */
+const aufsichtZiel = (sprache: Sprache) =>
+  `${url(FALL[sprache].aufsicht.artikel.pfad)}#${anker(FALL[sprache].aufsicht.ueberschrift)}`;
 
 /** The templates of the page: key -> content. */
 function vorlagen(html: string): Map<string, string> {
@@ -540,11 +587,18 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
   const linksSatz = SETFINDER_TEXTE[sprache].regel.links;
   expect(linksSatz, 'the sentence on left-handers names the limit').toContain(`${regeln.linkshaender_min_kanten} `);
   const zweckSatz = regel.slice(0, regel.indexOf(f.regel.alter(soll.alter)));
-  expect(regel, `${wo}: rule of the purpose, the age group, left-handers`).toBe(
-    [zweckSatz.trim(), f.regel.alter(soll.alter), ...(soll.hand === 'links' ? [linksSatz] : [])].join(' '),
+  const aufsicht = unter18(soll.alter) ? [f.aufsicht.satz] : [];
+  expect(regel, `${wo}: rule of the purpose, the age group, supervision under 18, left-handers`).toBe(
+    [zweckSatz.trim(), f.regel.alter(soll.alter), ...aufsicht, ...(soll.hand === 'links' ? [linksSatz] : [])].join(' '),
   );
+  // As shown: one space between the sentences, also before and after the link.
+  expect(e.regelGenau, `${wo}: the rule sentence as shown`).toEqual([regel]);
   for (const andere of ALTER_WERTE.filter((a) => a !== soll.alter))
     expect(regel, `${wo}: rule of the age group ${andere}`).not.toContain(f.regel.alter(andere));
+  // Under 18 the supervision sentence is the one link of the rule sentence (the article is published); from 18 none.
+  expect(e.regelLinks, `${wo}: links of the rule sentence`).toEqual([
+    unter18(soll.alter) ? [[aufsichtZiel(sprache), f.aufsicht.satz]] : [],
+  ]);
 }
 
 describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
@@ -851,6 +905,59 @@ describe('set finder in German and English', () => {
     expect(de.some((x) => x.sets.length > 0)).toBe(true);
     expect(struktur('en')).toEqual(de);
   });
+});
+
+describe('the supervision sentence under 18 and the article on children (operator, 24 December 2026)', () => {
+  it.each(SPRACHEN)(
+    '%s: links the heading of the section on supervision in the published article, by the id Astro gives it',
+    (sprache) => {
+      const { satz, ueberschrift, artikel } = FALL[sprache].aufsicht;
+      const a = sammlungAusDateien(artikel.sammlung).find((x) => x.id === artikel.id);
+      expect(a, `${artikel.sammlung}/${artikel.id}`).toBeDefined();
+      expect(a!.data.draft ?? false, `${artikel.id} published`).toBe(false);
+      const titel = abschnitte(a!.body ?? '').map((x) => x.titel);
+      expect(
+        titel.filter((t) => t === ueberschrift),
+        `the heading „${ueberschrift}“ in ${artikel.id}`,
+      ).toHaveLength(1);
+      // The id is the heading's own: no other heading of the article has it.
+      expect(titel.filter((t) => anker(t) === anker(ueberschrift))).toHaveLength(1);
+      // The page links exactly there, in every result under 18 (the anchor of src/lib/setfinder-texte.ts).
+      const inhalt = main(seiten.get(sprache)!);
+      const v = vorlagen(inhalt);
+      const ziele = new Set(
+        KOMBINATIONEN.filter((k) => unter18(k.alter)).flatMap((k) =>
+          ergebnis(v.get(schluessel(inhalt, sprache, k))!, sprache).regelLinks[0].map((l) => JSON.stringify(l)),
+        ),
+      );
+      expect([...ziele].map((l) => JSON.parse(l))).toEqual([[aufsichtZiel(sprache), satz]]);
+      expect(aufsichtZiel(sprache)).toMatch(/#[\p{Ll}\p{N}-]+$/u);
+    },
+  );
+
+  it.each(SPRACHEN)(
+    '%s: while the article on children is a draft, the sentence stands in every result under 18 without a link, from 18 not at all',
+    async (sprache) => {
+      const f = FALL[sprache];
+      // A German draft has no published translation (artikelpaare.ts refuses one), so the English one goes too.
+      zustand.entwuerfe =
+        sprache === 'de' ? [FALL.de.aufsicht.artikel.id, FALL.en.aufsicht.artikel.id] : [FALL.en.aufsicht.artikel.id];
+      try {
+        const inhalt = main(await container.renderToString(f.seite, { request: new Request(seitenUrl(f.pfad)) }));
+        const v = vorlagen(inhalt);
+        const zustaende = KOMBINATIONEN.map((k) => {
+          const e = ergebnis(v.get(schluessel(inhalt, sprache, k))!, sprache);
+          return [kombiText(k), e.regelGenau[0].includes(f.aufsicht.satz), e.regelLinks];
+        });
+        expect(zustaende).toEqual(KOMBINATIONEN.map((k) => [kombiText(k), unter18(k.alter), [[]]]));
+        expect(inhalt, 'a link to the article').not.toContain(url(f.aufsicht.artikel.pfad));
+        // the start result (from 18) has no supervision sentence either
+        expect(genau(inhaltVon(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'))).not.toContain(f.aufsicht.satz);
+      } finally {
+        zustand.entwuerfe = [];
+      }
+    },
+  );
 });
 
 describe('llms.txt', () => {

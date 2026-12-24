@@ -7,12 +7,13 @@
 # freigegeben (noindex: false, in beiden Dateien, deutsch und englisch). Die Änderungen vom 2026-12-18 (Striker-Satz im
 # Einstieg gestrichen, Stärken-Punkt zum Striker, „viele Stäbe“, Einordnung bei „Anschläge“ und Link zum Kinder-Artikel
 # unter „Weiterführend“ entfallen) sind vom Betreiber am 2026-12-18 freigegeben.
+# Der Zusatz zur Kante für Linkshänder im Stärken-Punkt zum Striker ist vom Betreiber am 2026-12-24 freigegeben.
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
 h1: "Forest Fundamentals Beast 8: das Beast unter den Feuerstartern"
 title: "Beast 8: das Beast unter den Feuerstartern"
 description: "Forest Fundamentals Beast 8: der Alleskönner unter den Feuerstarter-Sets. Für Anfänger wie für Kinder sehr gut geeignet."
-stand: 2026-12-18
+stand: 2026-12-24
 noindex: false
 # vorteile und nachteile: Kurzfassung des Textes darunter, vom Betreiber am 2026-12-13 freigegeben (die Markierung oben
 # gilt auch für sie); der ganze Text steht darunter unter „Ausführlich“.
@@ -21,7 +22,7 @@ vorteile:
   - "Für Anfänger wie für Kinder sehr gut zu bedienen"
   - "Langer Griff: liegt besser in der Hand, weniger Kraft zum Festhalten"
   - "Auch mit Handschuhen gut zu bedienen"
-  - "Stabiler Striker mit zwei scharfen, gut ausgeprägten Kanten, für Rechts- und Linkshänder"
+  - "Stabiler Striker mit zwei scharfen, gut ausgeprägten Kanten, für Rechts- und Linkshänder (die kürzere ist die Kante für Linkshänder)"
 nachteile:
   - "Striker etwas klein und kurz, mehr Grifflänge wäre besser"
   - "Für Gewichtsbewusste eher zu groß"

@@ -19,7 +19,9 @@
 // dark on the desktop (the start state: seiten.spec.ts, every page in both projects). Without JavaScript a link to the
 // comparison overview ("Vergleichsübersicht", the cards of the sets) stands instead of the dropdowns and the result.
 // Every set link of every combination leads to a page that exists, the card of the set in the comparison overview by
-// its id or a released product page. On both start pages the button to
+// its id or a released product page. The supervision sentence of the age groups under 18 (operator, 24 December 2026)
+// stands in exactly the results under 18 as the script shows them, and its one link leads to the heading of the
+// section on supervision in the delivered article on children. On both start pages the button to
 // the set finder lies in the first phone screen. What each result says: tests/unit/setfinder-seite.test.ts.
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
@@ -31,6 +33,7 @@ import { zahlUndEinheit } from './einheiten';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
 import {
+  altersstufe,
   AUSWAHL_TEXTE,
   erwartung,
   FELD_TEXTE,
@@ -79,6 +82,22 @@ const HOEHEN = (sprache: Sprache) => [
 /** Texts of the set finder whose font is checked: heading, labels of the dropdowns, headings of the result. */
 const SCHRIFT_PROBEN = ['main h1', '[data-setfinder] label', '[data-setfinder] [aria-live] h2'];
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+/**
+ * The supervision sentence of every age group under 18 (operator, 24 December 2026), written out, and the heading of
+ * the section of the article on children it links to.
+ */
+const AUFSICHT: Record<Sprache, { satz: string; ueberschrift: string; artikel: string }> = {
+  de: {
+    satz: 'Nur mit einem Erwachsenen direkt daneben.',
+    ueberschrift: 'Was bedeutet Aufsicht beim Funkenschlagen?',
+    artikel: 'blog/feuerstahl-mit-kindern/',
+  },
+  en: {
+    satz: 'Only with an adult right beside them.',
+    ueberschrift: 'What does supervision mean when striking sparks?',
+    artikel: 'en/blog/ferro-rods-with-children/',
+  },
+};
 
 const ROH = rohSets();
 /**
@@ -104,10 +123,13 @@ async function waehlen(page: Page, sprache: Sprache, k: Kombination, vorher?: Ko
   }
 }
 
-/** Waits until the region shows the sets of the combination, in order (the links are the names of the sets). */
+/**
+ * Waits until the region shows the sets of the combination, in order (the links of the names of the sets; the rule
+ * sentence below them has the supervision sentence as a link under 18 since 24 December 2026).
+ */
 async function zeigt(page: Page, sprache: Sprache, k: Kombination) {
   const soll = namen(k, sprache);
-  const links = region(page).getByRole('link');
+  const links = region(page).locator('.sf-name').getByRole('link');
   if (soll.length > 0) await expect(links, JSON.stringify(k)).toHaveText(soll);
   else
     await expect(region(page), JSON.stringify(k)).toContainText(
@@ -257,21 +279,32 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     // Every combination, one field changed at a time where possible. The text of each result the script shows: number
     // and unit joined by a no-break space (operator decision of 22 December 2026).
     let vorher: Kombination = START;
-    const ergebnisse: string[] = [];
+    const ergebnisse: [Kombination, string][] = [];
     for (const k of [...KOMBINATIONEN.filter((x) => JSON.stringify(x) !== JSON.stringify(START)), START]) {
       await waehlen(page, 'de', k, vorher);
       await zeigt(page, 'de', k);
-      ergebnisse.push((await region(page).textContent()) ?? '');
+      ergebnisse.push([k, (await region(page).textContent()) ?? '']);
       vorher = k;
     }
-    const einheiten = zahlUndEinheit(ergebnisse.join('|'));
+    // The supervision sentence in exactly the results under 18, as the script shows them.
+    expect(
+      ergebnisse
+        .filter(([k, t]) => t.includes(AUFSICHT.de.satz) !== altersstufe(k.alter).von < 18)
+        .map(([k]) => JSON.stringify(k)),
+      'results with the supervision sentence where it does not belong, or without it under 18',
+    ).toEqual([]);
+    const einheiten = zahlUndEinheit(ergebnisse.map(([, t]) => t).join('|'));
     expect(einheiten.offen, 'number and unit with a normal space in the results shown').toEqual([]);
     expect(einheiten.geschuetzt, 'protected units in the results shown (control)').toBeGreaterThan(0);
     await expect(region(page)).toHaveAttribute('aria-live', 'polite');
 
     await waehlen(page, 'de', OHNE_TREFFER, vorher);
     await zeigt(page, 'de', OHNE_TREFFER);
-    await expect(region(page).getByRole('link')).toHaveCount(1);
+    // no set link: the link to the overview in the box and, the combination being under 18, the supervision sentence
+    await expect(region(page).getByRole('link')).toHaveText([
+      'Alle gemessenen Sets in der Vergleichsübersicht',
+      AUFSICHT.de.satz,
+    ]);
     await axe(page, 'without any set (light)');
     expect(fehler).toEqual([]);
   });
@@ -382,7 +415,7 @@ test.describe('set finder dark', { tag: NUR_DESKTOP_DUNKEL }, () => {
 });
 
 test(
-  'every set link of every combination leads to a page that exists: the card of the set in the comparison overview by its id, or its released product page',
+  'every set link of every combination leads to a page that exists: the card of the set in the comparison overview by its id, or its released product page; the supervision sentence links the heading of its section in the article on children',
   { tag: NUR_MOBIL_HELL },
   async ({ request }) => {
     for (const sprache of ['de', 'en'] as const) {
@@ -413,6 +446,29 @@ test(
           [...hrefs].map((h) => h.replace(/^\//, '')).some((h) => h.endsWith(p)),
           `${sprache}: ${p}`,
         ).toBe(true);
+
+      // The links of the rule sentences: only the supervision sentence, to the heading of its section in the article.
+      const regelLinks = [...html.matchAll(/<p class="sf-regel">([\s\S]*?)<\/p>/g)].flatMap((m) =>
+        [...m[1].matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((a) => `${a[1]} ${a[2]}`),
+      );
+      const aufsicht = AUFSICHT[sprache];
+      expect(regelLinks.length, `${sprache}: links in the rule sentences (one per result under 18)`).toBe(
+        KOMBINATIONEN.filter((k) => altersstufe(k.alter).von < 18).length,
+      );
+      const ziele = [...new Set(regelLinks)];
+      expect(ziele, `${sprache}: one target and text`).toHaveLength(1);
+      const [href, text] = [ziele[0].slice(0, ziele[0].indexOf(' ')), ziele[0].slice(ziele[0].indexOf(' ') + 1)];
+      expect(text, sprache).toBe(aufsicht.satz);
+      const [pfad, anker] = href.split('#');
+      expect(pfad.endsWith(`/${aufsicht.artikel}`), `${sprache}: ${href}`).toBe(true);
+      const artikel = await request.get(pfad);
+      expect(artikel.status(), `${sprache}: ${pfad}`).toBe(200);
+      const ueberschriften = [
+        ...(await artikel.text()).matchAll(
+          new RegExp(`<(h[2-6])\\b[^>]*\\sid="${anker}"[^>]*>([\\s\\S]*?)</\\1>`, 'g'),
+        ),
+      ].map((m) => m[2].replace(/<[^>]*>/g, '').trim());
+      expect(ueberschriften, `${sprache}: the target of ${href}`).toEqual([aufsicht.ueberschrift]);
     }
   },
 );

@@ -22,6 +22,8 @@ import {
   ZWECKE,
 } from '../lib/setfinder';
 import { SETFINDER_TEXTE } from '../lib/setfinder-texte';
+import { artikelpaare } from '../lib/artikelpaare';
+import { alleArtikel } from '../lib/blog';
 import { nachweis } from '../lib/messdaten';
 import { freigegebeneProduktseitenAdressen } from '../lib/produktseiten';
 import type { Sprache } from '../lib/sprache';
@@ -50,6 +52,12 @@ const start = ergebnisse.find((e) => schluessel(e.auswahl) === schluessel(STARTW
 const seitenAdressen = await freigegebeneProduktseitenAdressen(sprache);
 const link = (id: string) => url(seitenAdressen[id] ?? `${seiten.vergleichstest}#${id}`);
 const tabelle = url(`${seiten.vergleichstest}#sets`);
+// The supervision sentence under 18 links to the article on children, only while that article is published.
+const kinderArtikel =
+  sprache === 'en'
+    ? (await artikelpaare()).find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en
+    : (await alleArtikel()).find((a) => a.id === 'feuerstahl-mit-kindern');
+const aufsichtAdresse = kinderArtikel && url(`${seiten.artikel(kinderArtikel.id)}#${t.regel.aufsicht.anker}`);
 
 const felder = [
   { feld: 'alter', id: 'sf-alter', ...t.auswahl.alter, werte: ALTERSGRUPPEN, start: STARTWAHL.alter },
@@ -80,12 +88,24 @@ const felder = [
     </div>
 
     <div class="sf-ergebnis" data-ergebnis data-aktuell={schluessel(STARTWAHL)} aria-live="polite" aria-atomic="true">
-      <SetfinderErgebnis ergebnis={start} sprache={sprache} link={link} tabelle={tabelle} />
+      <SetfinderErgebnis
+        ergebnis={start}
+        sprache={sprache}
+        link={link}
+        tabelle={tabelle}
+        aufsichtAdresse={aufsichtAdresse}
+      />
     </div>
 
     {ergebnisse.map((e) => (
       <template data-kombi={schluessel(e.auswahl)}>
-        <SetfinderErgebnis ergebnis={e} sprache={sprache} link={link} tabelle={tabelle} />
+        <SetfinderErgebnis
+          ergebnis={e}
+          sprache={sprache}
+          link={link}
+          tabelle={tabelle}
+          aufsichtAdresse={aufsichtAdresse}
+        />
       </template>
     ))}
 

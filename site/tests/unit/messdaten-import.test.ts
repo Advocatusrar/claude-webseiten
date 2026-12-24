@@ -821,6 +821,21 @@ print(json.dumps({
 }))
 `;
 
+/**
+ * Every note of NOTIZEN of the script, with what its notiz() gives for the note of the file, the way the import reads
+ * the column "Hinweis" (openpyxl replaced, main() not run); prints JSON.
+ */
+const NOTIZEN_AUFRUF = `
+import json, runpy, sys, types
+sys.modules["openpyxl"] = types.SimpleNamespace(load_workbook=None)
+m = runpy.run_path(sys.argv[1], run_name="messdaten_import")
+aus = []
+for (kategorie, name, original) in m["NOTIZEN"]:
+    de, en = m["notiz"](kategorie, name, original)
+    aus.append({"kategorie": kategorie, "name": name, "original": original, "de": de, "en": en})
+print(json.dumps(aus, ensure_ascii=False))
+`;
+
 type Lauf = { status: number | null; stdout: string; stderr: string; dateien: string[]; aus: string };
 
 /** Runs python3 with the arguments; resolves with exit status and output. */
@@ -1157,6 +1172,37 @@ describe(`tools/messdaten-import.py (${ECHT ? `real .xlsx files read with openpy
       )
       .map((d) => [lies(d).name, lies(d).kategorie, lies(d).messungen?.striker_nicht_im_lieferumfang]);
     expect(mit).toEqual([['Silent Bushcraft XXXL + Sharpal 129N', 'set', true]]);
+  });
+
+  it('the committed files carry every note of NOTIZEN as the script writes it, the addition to the Beast 8 striker included (24 December 2026)', () => {
+    // NOTIZEN of the script and what its notiz() gives for each note of the file (openpyxl replaced, main() not run).
+    const lauf = spawnSync('python3', ['-I', '-c', NOTIZEN_AUFRUF, SKRIPT], { encoding: 'utf8' });
+    expect(lauf.status, lauf.stderr).toBe(0);
+    const notizen: { kategorie: string; name: string; original: string; de: string | null; en: string | null }[] =
+      JSON.parse(lauf.stdout);
+    expect(notizen.length, 'notes in NOTIZEN (control)').toBeGreaterThan(10);
+    const dateien = readdirSync(PRODUKTE).filter((d) => d.endsWith('.json') && !d.startsWith('_'));
+    const lies = (datei: string) => JSON.parse(readFileSync(new URL(datei, PRODUKTE), 'utf8'));
+    const abweichungen = notizen.flatMap((n) => {
+      const treffer = dateien.filter((d) => lies(d).kategorie === n.kategorie && lies(d).name === n.name);
+      if (treffer.length !== 1) return [[n.kategorie, n.name, `${treffer.length} files`]];
+      const m = lies(treffer[0]).messungen ?? {};
+      const ist = [m.notiz ?? null, m.notiz_en ?? null];
+      return JSON.stringify(ist) === JSON.stringify([n.de, n.en]) ? [] : [[treffer[0], ist, [n.de, n.en]]];
+    });
+    expect(abweichungen, 'files whose note is not the one of NOTIZEN').toEqual([]);
+    // The addition of 24 December 2026, written out: a new import keeps it.
+    expect(
+      notizen
+        .filter((n) => n.kategorie === 'striker' && n.name === 'Forest Fundamentals Beast 8 Zoll')
+        .map((n) => [n.original, n.de, n.en]),
+    ).toEqual([
+      [
+        'Zweite Kante 3,1 cm lang.',
+        'Zweite Kante 3,1 cm lang. Die kürzere ist die Kante für Linkshänder.',
+        'Second edge 3.1 cm long. The shorter one is the edge for left-handers.',
+      ],
+    ]);
   });
 
   it.each(PERSONEN.map((p, i) => ({ ...p, name: `p${i}` })))(

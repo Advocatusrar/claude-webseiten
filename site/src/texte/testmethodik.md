@@ -51,7 +51,7 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
 | Maße ohne Zündtest (Stäbe, Striker, Sets) | Gliedermaßstab der Genauigkeitsklasse II, digitaler Messschieber, Foto | cm, mm |
 
-In der Spalte „Eigene Messwerte“ und in der Vergleichsübersicht stehen nur Werte aus diesen Messungen.
+In der Vergleichsübersicht stehen nur Werte aus diesen Messungen.
 
 ## Bedingungen und Ablauf
 
@@ -204,7 +204,7 @@ Auch ein „Ja“ heißt: nur mit einem Erwachsenen direkt daneben. Wie du mit K
 Bei eigenen Tests achte ich zusätzlich auf diese Punkte:
 
 - **Kanten und Grate:** Sichtprüfung und Abtasten mit der Fingerkuppe, an Griff, Ösen, Clips und am Striker abseits der Arbeitskante.
-- **Arbeitsweg:** Wie lang ist die Strecke, über die der Striker fährt, und wie nah kommen die Finger der haltenden Hand daran? Lassen sich die Funken gezielt auf den Zunder richten?
+- **Arbeitsweg:** Wie lang ist die Strecke, an der der Striker schabt, und wie nah kommen die Finger der haltenden Hand daran? Lassen sich die Funken gezielt auf den Zunder richten?
 - **Verbindung:** Hält sie Stab und Striker zusammen, sodass kein Teil verloren geht?
 
 Kinder probieren nur mit, wenn ihre Eltern einverstanden sind.

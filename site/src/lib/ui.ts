@@ -109,7 +109,7 @@ export const UI: Record<Sprache, UiTexte> = {
     feed: {
       link: 'RSS-Feed',
       beschreibung:
-        'Neue Artikel zu Feuerstahl, Striker und Shockcord: Grundlagen, Sicherheit und Tests, jeweils mit Quellen und Stand-Datum.',
+        'Neue Artikel zu Feuerstahl, Striker und Schnur: Grundlagen, Sicherheit und eigene Messungen, jeweils mit Quellen und Stand-Datum.',
     },
     tabelle: 'Tabelle',
     artikel: {
@@ -173,7 +173,7 @@ export const UI: Record<Sprache, UiTexte> = {
     feed: {
       link: 'RSS feed',
       beschreibung:
-        'New articles on ferro rods, strikers and shock cord: basics, safety and tests, each with sources and a last-checked date.',
+        'New articles on ferro rods, strikers and cord: basics, safety and my own measurements, each with sources and a last-checked date.',
     },
     tabelle: 'Table',
     artikel: {
