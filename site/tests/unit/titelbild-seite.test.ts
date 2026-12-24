@@ -1,7 +1,8 @@
 // The article page (src/pages/blog/[...slug].astro) with and without a title image, rendered with synthetic articles.
 // With a title image the page shows it at the top (in the article header, before the text, loaded at once) and makes a
 // 1200 × 630 JPEG of it the preview image: og:image with its type and size, and BlogPosting.image with the same address.
-// Without one the page keeps the site's default preview image public/og-bild.png in both places and shows no photo
+// Without one the page keeps the site's default preview image public/og-bild.png in both places, with its alt text
+// (the logo, not the photo of the start pages' preview image), and shows no photo
 // (apart from the band of the operator's drawing above the footer, which every page has).
 // The built site has only articles with a title image so far, so the second case is checked here;
 // tests/e2e/bilder.spec.ts checks the delivered pages and files.
@@ -29,7 +30,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { createComponent, markHTMLString, render as vorlage } from 'astro/runtime/server/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { VORSCHAUBILD } from '../../src/lib/jsonld';
+import { VORSCHAUBILD, vorschaubildAlt } from '../../src/lib/jsonld';
 import { absoluteUrl } from '../../src/lib/url';
 
 const SITE_URL = 'https://www.example.org';
@@ -133,6 +134,7 @@ describe('article page with and without a title image', () => {
     expect(meta(html, 'og:image:type')).toEqual(['image/png']);
     expect(meta(html, 'og:image:width')).toEqual(['1200']);
     expect(meta(html, 'og:image:height')).toEqual(['630']);
+    expect(meta(html, 'og:image:alt')).toEqual([vorschaubildAlt('de')]);
     expect(bildAdresse(blogPosting(html).image)).toBe(vorschau);
     // the only images of the page are the logo in the site header and the band of the operator's drawing between
     // <main> and the footer (Base.astro; on every page: tests/e2e/bergzeichnung.spec.ts)

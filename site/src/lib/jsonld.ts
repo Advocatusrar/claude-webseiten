@@ -1,4 +1,5 @@
 import { SITE } from '../site';
+import type { Vorschau } from './bilder';
 import { SPRACHEN, seitenPfad, type Sprache } from './sprache';
 import { absoluteUrl } from './url';
 
@@ -18,6 +19,23 @@ export function vorschaubildAlt(sprache: Sprache): string {
   return sprache === 'en'
     ? `Logo of ${SPRACHEN.en.seite.name}: a green F, an orange ampersand and a grey metal S, with sparks flying around the F`
     : VORSCHAUBILD.alt;
+}
+
+/**
+ * Preview image of the start pages (public/og-start.jpg and og-start-en.jpg, 1200 × 630): the operator's photo of many
+ * ferro rods and strikers on a board, with logo, site name and claim below it. One file per language.
+ */
+export function startVorschaubild(sprache: Sprache): Vorschau {
+  return {
+    url: absoluteUrl(sprache === 'en' ? 'og-start-en.jpg' : 'og-start.jpg'),
+    breite: 1200,
+    hoehe: 630,
+    typ: 'image/jpeg',
+    alt:
+      sprache === 'en'
+        ? `Many ferro rods and strikers side by side on a weathered wooden board. Below the photo are the logo and the name ${SPRACHEN.en.seite.name}`
+        : `Viele Feuerstähle und Striker nebeneinander auf einem verwitterten Holzbrett. Unter dem Foto stehen das Logo und der Name ${SITE.name}`,
+  };
 }
 
 /** The site as publisher, under its name in the given language and with that language's start page. */

@@ -12,7 +12,7 @@ import { alleArtikel, fuerZielgruppe } from '../lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS } from '../lib/labels';
 import { nachweis as messnachweis } from '../lib/messdaten';
 import { absoluteUrl, pfade, url } from '../lib/url';
-import { ORGANISATION } from '../lib/jsonld';
+import { ORGANISATION, startVorschaubild } from '../lib/jsonld';
 import { einheitenSchuetzen } from '../lib/einheiten';
 
 const artikel = await alleArtikel();
@@ -40,7 +40,12 @@ const jsonLd = {
 };
 ---
 
-<Base title={`${SITE.name} | ${SITE.claim}`} description={description} jsonLd={jsonLd}>
+<Base
+  title={`${SITE.name} | ${SITE.claim}`}
+  description={description}
+  jsonLd={jsonLd}
+  vorschaubild={startVorschaubild('de')}
+>
   <div class="startseite">
     <section class="hero" aria-labelledby="titel">
       <div class="hero-flaeche" aria-hidden="true"></div>

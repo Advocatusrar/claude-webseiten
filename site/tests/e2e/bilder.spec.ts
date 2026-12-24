@@ -10,8 +10,12 @@
 //     that case is checked in tests/unit/titelbild-seite.test.ts and here only for an article that has it. Its og:image is a JPEG of
 //     exactly 1200 × 630 on the own address (og:image:type image/jpeg), and BlogPosting.image names the same address.
 //     A product page of a set (produktquellen.ts) has the photo of the set it shows as og:image, a JPEG of exactly
-//     1200 × 630 as well. Every other page keeps og-bild.png; on every page the declared type and size of og:image are
-//     those of the file.
+//     1200 × 630 as well. Each start page has its own preview image (operator, 24 December 2026): og-start.jpg on /,
+//     og-start-en.jpg on /en/ (public/, his photo of many ferro rods and strikers on a board with logo, site name and
+//     claim below it), on the site address, declared as image/jpeg of 1200 × 630, with an og:image:alt in the language of
+//     the page that describes that picture and names no maker. Every other page keeps og-bild.png, all of them in one
+//     language with the same alt text, which is not that of the start page; on every page the declared type and size of
+//     og:image are those of the file.
 //     English articles (src/content/blog-en, /en/blog/<id>/) the same, with the alt text of their own front matter.
 //     The German article on using a rod shows the operator's set photo, with its own alt text, and keeps the preview
 //     from its front matter. Its troubleshooting and preparation images are checked separately from Markdown images.
@@ -47,7 +51,8 @@
 //     photos at the top of „Über mich“, Kontakt and the target group page Outdoor, German and English (ZEICHNUNG_OBEN);
 //     on every other page it is the band above the footer (div.bergband), which these checks leave out like the logo:
 //     bergzeichnung.spec.ts checks it on every page.
-// (6) Every image of every page comes from /_astro/ of the own address (the favicons and og-bild.png from public/),
+// (6) Every image of every page comes from /_astro/ of the own address (the favicons, og-bild.png and the preview
+//     images of the start pages from public/),
 //     every photo has an alt text (only the logo in the header and the band of the drawing above the footer are
 //     decorative; bergzeichnung.spec.ts checks the empty alt of the band), every photo outside the article text is
 //     a <picture> with AVIF and WebP in several widths; every image file the site delivers (all srcset widths, icons,
@@ -210,6 +215,56 @@ const WERKZEUG = /feuerst(?:ahl|ab|arter)|ferro|zündstab|magnesium|striker|scha
 const FOTO_ORDNER = new URL('../../src/assets/bilder/', import.meta.url);
 /** Size of the preview image of an article. */
 const OG = { breite: 1200, hoehe: 630 };
+/**
+ * The preview image of each start page (operator, 24 December 2026), path without base: a JPEG in public/ with his
+ * photo of many ferro rods and strikers on a board and, below it, logo, site name and claim of the language.
+ */
+const START_VORSCHAU: Record<Sprache, string> = { de: 'og-start.jpg', en: 'og-start-en.jpg' };
+/**
+ * What the og:image:alt of a start page says, in its language: logo, many ferro rods and strikers side by side on a
+ * weathered wooden board (the site name: seitenname.spec.ts). The other language's words must not be in it.
+ */
+const START_ALT: Record<Sprache, RegExp[]> = {
+  de: [/\bLogo\b/, /\bFeuerstähle\b/, /\bStriker\b/, /\bnebeneinander\b/, /\bverwittert/, /\bHolzbrett\b/],
+  en: [/\blogo\b/, /\bferro rods\b/, /\bstrikers\b/, /\bside by side\b/, /\bweathered\b/, /\bwooden board\b/],
+};
+/**
+ * Makers of the rods and strikers on the photo of the start pages (the names the product data begin with, and The Bear
+ * Essentials and Morakniv from the articles): the alt text of their preview image names none of them.
+ */
+const HERSTELLER = [
+  'Bushmen',
+  'Ember Rock',
+  'Exotac',
+  'Forest Fundamentals',
+  'Lebe die Wildnis',
+  'Light My Fire',
+  'Newaner',
+  'Ödland',
+  'Oedland',
+  'Ours',
+  'Outdoor Ninja',
+  'Sharpal',
+  'Silent Bushcraft',
+  'Wildo',
+  'The Bear Essentials',
+  'Morakniv',
+  'Mora',
+];
+const HERSTELLER_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${HERSTELLER.join('|')})(?![\\p{L}\\p{N}])`, 'iu');
+/** Names of the products in src/content/produkte (German and English): each begins with a maker of HERSTELLER. */
+const PRODUKTNAMEN = (() => {
+  const ordner = new URL('../../src/content/produkte/', import.meta.url);
+  return readdirSync(ordner)
+    .filter((n) => n.endsWith('.json') && !n.startsWith('_'))
+    .flatMap((n) => {
+      const { name, name_en } = JSON.parse(readFileSync(new URL(n, ordner), 'utf8')) as {
+        name: string;
+        name_en?: string;
+      };
+      return name_en ? [name, name_en] : [name];
+    });
+})();
 const DUNKEL = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/;
 /** Address of an SVG file. */
 const SVG = /\.svg(?:[?#]|$)/i;
@@ -604,7 +659,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     }
   });
 
-  test('og:image of every page: og-bild.png unless the article has a title image or the page is a product page (its own photo); type and size as declared', async ({
+  test('og:image of every page: on the start pages their own photo with logo, else og-bild.png unless the article has a title image or the page is a product page (its own photo); type and size as declared', async ({
     crawl,
     request,
     baseURL,
@@ -613,9 +668,22 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     const mitTitelbild = new Set([...ARTIKEL.filter((a) => a.titelbild).map((a) => a.pfad), ...PRODUKTSEITEN]);
     let produktseiten = 0;
     const funde: string[] = [];
+    /** og:image:alt of the start page and of the pages with og-bild.png, per language. */
+    const startAlt: Partial<Record<Sprache, string>> = {};
+    const logoAlt: Record<Sprache, Set<string>> = { de: new Set(), en: new Set() };
+    // every product name begins with a maker the alt text of the start pages is checked against
+    expect(PRODUKTNAMEN.length, 'Produkte').toBeGreaterThan(0);
+    expect(
+      PRODUKTNAMEN.filter((n) => !HERSTELLER.some((h) => n.startsWith(`${h} `))),
+      'Produktnamen ohne Hersteller in HERSTELLER',
+    ).toEqual([]);
     for (const seite of htmlSeiten(crawl)) {
       const html = seite.text ?? '';
-      const p = ohneBasisPfad(seite.url, baseURL!);
+      const pfadOhneBasis = ohneBasisPfad(seite.url, baseURL!);
+      const sprache = spracheAusPfad(pfadOhneBasis);
+      const istStart = pfadOhneBasis === STARTSEITEN[sprache];
+      /** The page in the findings ('/' for the German start page). */
+      const p = pfadOhneBasis || '/';
       const [ogBild, ...mehr] = metaWert(html, 'og:image');
       if (!ogBild || mehr.length > 0) {
         funde.push(`${p}: ${mehr.length + (ogBild ? 1 : 0)} og:image`);
@@ -627,10 +695,32 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         continue;
       }
       const ziel = ohneBasisPfad(adresse.href, baseURL!);
-      if (!mitTitelbild.has(p) && ziel !== 'og-bild.png') funde.push(`${p}: og:image ${ziel} statt og-bild.png`);
-      if (mitTitelbild.has(p) && ziel === 'og-bild.png') funde.push(`${p}: og:image og-bild.png trotz Titelbild`);
+      const alts = metaWert(html, 'og:image:alt');
+      if (alts.length !== 1) funde.push(`${p}: ${alts.length} og:image:alt`);
+      if (istStart) {
+        // the start page: its own JPEG of 1200 × 630 on the site address, with an alt text of its language that
+        // describes the picture and names no maker
+        startAlt[sprache] = alts[0];
+        if (ziel !== START_VORSCHAU[sprache]) funde.push(`${p}: og:image ${ziel} statt ${START_VORSCHAU[sprache]}`);
+        if (new URL(ogBild).origin !== site) funde.push(`${p}: og:image ${ogBild} nicht auf ${site}`);
+        const angaben = ['og:image:type', 'og:image:width', 'og:image:height'].map((e) => metaWert(html, e));
+        if (JSON.stringify(angaben) !== JSON.stringify([['image/jpeg'], [String(OG.breite)], [String(OG.hoehe)]]))
+          funde.push(`${p}: og:image angegeben als ${JSON.stringify(angaben)}`);
+        const alt = alts[0] ?? '';
+        const andere: Sprache = sprache === 'de' ? 'en' : 'de';
+        for (const wort of START_ALT[sprache]) if (!wort.test(alt)) funde.push(`${p}: og:image:alt ohne ${wort}`);
+        for (const wort of START_ALT[andere]) if (wort.test(alt)) funde.push(`${p}: og:image:alt mit ${wort}`);
+        const hersteller = HERSTELLER_RE.exec(alt);
+        if (hersteller) funde.push(`${p}: og:image:alt nennt den Hersteller ${hersteller[0]}`);
+      } else if (!mitTitelbild.has(pfadOhneBasis) && ziel !== 'og-bild.png')
+        funde.push(`${p}: og:image ${ziel} statt og-bild.png`);
+      if (mitTitelbild.has(pfadOhneBasis) && ziel === 'og-bild.png')
+        funde.push(`${p}: og:image og-bild.png trotz Titelbild`);
+      if (!istStart && Object.values(START_VORSCHAU).includes(ziel))
+        funde.push(`${p}: og:image ${ziel}, das Vorschaubild einer Startseite`);
+      if (ziel === 'og-bild.png') logoAlt[sprache].add(alts[0] ?? '');
       // a product page: a JPEG of exactly 1200 × 630 under /_astro/, built from the photo the page shows
-      if (PRODUKTSEITEN.includes(p)) {
+      if (PRODUKTSEITEN.includes(pfadOhneBasis)) {
         produktseiten += 1;
         const fotos = tags(ohneLogo(ohneKopf(html)), ['img']).map((t) => quellname(t.attr.src ?? ''));
         if (!/^_astro\/[^/]+\.jpe?g$/.test(ziel)) funde.push(`${p}: og:image ${ziel} ist kein JPEG unter /_astro/`);
@@ -659,6 +749,12 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     }
     expect(funde).toEqual([]);
     expect(produktseiten, 'Produktseiten im Crawl').toBe(PRODUKTSEITEN.length);
+    // both start pages were seen; the pages with og-bild.png share one alt text per language, not that of the start page
+    expect(Object.keys(startAlt).sort(), 'Startseiten im Crawl').toEqual(['de', 'en']);
+    for (const s of ['de', 'en'] as const) {
+      expect([...logoAlt[s]], `og:image:alt der Seiten mit og-bild.png (${s})`).toHaveLength(1);
+      expect([...logoAlt[s]][0], `og:image:alt mit og-bild.png (${s})`).not.toBe(startAlt[s]);
+    }
   });
 
   test('images in the article text: as in the Markdown source (none if it has none), lazy, width and height in the proportions of the photo or chart, a chart stays SVG and a photo becomes WebP; the Markdown version links to a built file of the same kind', async ({
