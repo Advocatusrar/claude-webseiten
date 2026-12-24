@@ -13,9 +13,12 @@
 // src/pages/en/after-the-fire-lighting-course.astro.
 // The pointer to the calculator at the end of "Und die gemessenen Sets?" always stands, whatever the ratings of the
 // sets.
+// Two hints in the text depend on more: after the checklist the sentence on the section of the children's article about
+// practising step by step (only while that article is published), and in "Und die gemessenen Sets?" the sentence that
+// the rods of the other sets are shorter than the threshold of the rating (only while the product data say so).
 // "einen Feuerkurs bei mir besucht": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
 // Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
-// gives the course. One statement depends on data and is computed: the suitability of the measured sets for children
+// gives the course. Computed from data: the suitability of the measured sets for children
 // (`kinderfreundlich` in the products).
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -23,12 +26,14 @@ import RechnerAlter from '../components/RechnerAlter.astro';
 import { SITE } from '../site';
 import { getCollection } from 'astro:content';
 import { alleArtikel } from '../lib/blog';
-import { kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../lib/messdaten';
+import { alleStaebeKuerzer, kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../lib/messdaten';
+import regeln from '../data/set-regeln.json';
 import { produktseitenAdressen, produktseitenNamen } from '../lib/produktseiten';
 import { ZIELGRUPPEN } from '../lib/labels';
 import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 import { einheitenSchuetzen } from '../lib/einheiten';
+import { zahlSprache } from '../lib/format';
 
 const artikel = await alleArtikel();
 const kinderArtikel = artikel.find((a) => a.id === 'feuerstahl-mit-kindern');
@@ -49,6 +54,13 @@ const kinderGruppen = [
   { sets: eignung.nein, einzahl: 'ist', mehrzahl: 'sind', text: 'nicht für Kinder geeignet' },
 ].filter((g) => g.sets.length > 0);
 const ungeprueftSets = eignung.ungeprueft.length;
+// "The rods of the other sets are shorter than ..." only while that is true of every one of them; the threshold is the
+// one of the rating (src/data/set-regeln.json). Otherwise the page only says that they are not checked.
+const uebrigeKuerzer = alleStaebeKuerzer(
+  produkte,
+  eignung.ungeprueft.map((s) => s.id),
+  regeln.kinder_min_gesamtlaenge_cm,
+);
 
 // Nothing rated among the measured sets: not checked, nothing recommended. Otherwise the rated sets are named (below),
 // and, if some are still unchecked, that these are not checked. A value in the product table: the column says it.
@@ -143,6 +155,20 @@ const jsonLd = [
         <p>
           Kommen beim Üben kaum Funken? Dann hilft der Artikel „
           <a href={url(pfade.artikel(benutzenArtikel.id))}>{einheitenSchuetzen(benutzenArtikel.data.title)}</a>“.
+          {kinderArtikel && (
+            <>
+              {' '}
+              Wie ihr Schritt für Schritt übt, steht im Abschnitt „
+              <a
+                href={url(
+                  `${pfade.artikel(kinderArtikel.id)}#wie-lernt-ein-kind-das-funkenschlagen-schritt-für-schritt`,
+                )}
+              >
+                Wie lernt ein Kind das Funkenschlagen Schritt für Schritt?
+              </a>
+              “.
+            </>
+          )}
         </p>
       )}
 
@@ -168,7 +194,15 @@ const jsonLd = [
         ))}
         {kinderGruppen.length > 0 &&
           ungeprueftSets > 0 &&
-          'Bei den übrigen gemessenen Sets ist das noch nicht geprüft. '}
+          (uebrigeKuerzer ? (
+            <>
+              Die Stäbe der übrigen gemessenen Sets sind kürzer als{' '}
+              {zahlSprache(regeln.kinder_min_gesamtlaenge_cm, 'de')}&nbsp;cm. Welche davon für ältere Kinder in Frage
+              kommen, zeigt der <a href={url(pfade.setFinder)}>Set-Finder</a>.{' '}
+            </>
+          ) : (
+            'Bei den übrigen gemessenen Sets ist das noch nicht geprüft. '
+          ))}
         Welche Stablänge zum Alter passt, zeigt der <a href="#rechner-alter">Rechner oben</a>.
       </p>
       <p>

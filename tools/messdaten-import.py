@@ -169,9 +169,10 @@ NOTIZEN = {
         "Nur eine Seite scharf.",
         "Only one side is sharp.",
     ),
+    # The second sentence is not in the file: an addition the operator approved on 24 December 2026.
     ("striker", "Forest Fundamentals Beast 8 Zoll", "Zweite Kante 3,1 cm lang."): (
-        "Zweite Kante 3,1 cm lang.",
-        "Second edge 3.1 cm long.",
+        "Zweite Kante 3,1 cm lang. Die kürzere ist die Kante für Linkshänder.",
+        "Second edge 3.1 cm long. The shorter one is the edge for left-handers.",
     ),
     ("striker", "Wildo Fire-Flash Pro Large", "Separater Griff. Auch am Ours Furtif XL verwendet."): (
         "Separater Griff. Auch am Ours Furtif XL verwendet.",

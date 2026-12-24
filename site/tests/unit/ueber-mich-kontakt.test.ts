@@ -4,8 +4,9 @@
 // supplied striker").
 // - About, top to bottom and nothing else in the main content after the breadcrumbs: the H1 and the lead as before; the
 //   new section "Wie alles angefangen hat" with exactly the two paragraphs of the operator, marked in the source with
-//   the comment TEXT VOM BETREIBER (freigegeben am 2026-12-23) right after its heading (the English page marks them as
-//   the translation of that text); "Was ich teste" as one paragraph, with the links to the test method page and the
+//   the comment TEXT VOM BETREIBER (freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24) right after its heading
+//   (the English page marks them as the translation of that text; the second paragraph cut to its first two sentences
+//   by the operator on 24 December 2026, and in the lead „Schnur“ / "cord" instead of „Shockcord“ / "shock cord"); "Was ich teste" as one paragraph, with the links to the test method page and the
 //   set finder; "Unabhängig" with two paragraphs (no sentence on links without commission, none on stating whether a
 //   product was bought or provided any more); "Nach dem Feuerkurs" and "So erreichst du mich" as before. The sections
 //   "Herstellerangaben und eigene Messwerte" and "Womit ich messe" are gone, and with them the list of the instruments
@@ -133,14 +134,14 @@ const UEBER: Record<
     pfad: 'ueber-mich/',
     quelle: '../../src/pages/ueber-mich.astro',
     h1: 'Über mich',
-    lead: `Ich bin ${SITE.betreiber.name} und betreibe ${SITE.name}. Hier findest du unabhängige Infos und einen eigenen Vergleichstest zu Feuerstahl, Striker und Shockcord.`,
+    lead: `Ich bin ${SITE.betreiber.name} und betreibe ${SITE.name}. Hier findest du unabhängige Infos und einen eigenen Vergleichstest zu Feuerstahl, Striker und Schnur.`,
     beschreibung: `Wer hinter ${SITE.name} steht: ${SITE.betreiber.name} testet Feuerstahl, Striker und Verbindung selbst. Ohne Werbung, ohne Affiliate-Links, ohne Tracking.`,
     abschnitte: [
       {
         h2: 'Wie alles angefangen hat',
         absaetze: [
           'Bei meinem ersten Feuerstarter war ich froh, als überhaupt Funken kamen. Wie daraus ein Feuer werden sollte, war mir ein Rätsel. Wie viel Zunder brauche ich? Was muss vorher bereitliegen? Und wie bereite ich den Untergrund vor?',
-          'Später stand ich in meinem ersten Wildniskurs mit Jugendlichen auf der anderen Seite. Was mir inzwischen leichtfiel, kostete einige richtig Kraft. Mit dem mitgelieferten Striker bekamen manche kaum einen Funken hin. Da wurde mir klar, wie sehr mir meine eigene Handkraft geholfen hatte. Seitdem schaue ich bei einem Feuerstahl auch auf den Griff des Strikers und die Länge der Schnur.',
+          'Später stand ich in meinem ersten Wildniskurs mit Jugendlichen auf der anderen Seite. Was mir inzwischen leichtfiel, kostete einige richtig Kraft.',
         ],
         links: [],
       },
@@ -173,7 +174,7 @@ const UEBER: Record<
       },
     ],
     marke:
-      /<h2>Wie alles angefangen hat<\/h2> \{\/\* TEXT VOM BETREIBER \(freigegeben am 2026-12-23\): [^*]*\*\/\} <p>/,
+      /<h2>Wie alles angefangen hat<\/h2> \{\/\* TEXT VOM BETREIBER \(freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24\): [^*]*\*\/\} <p>/,
     entfallen: [
       /Herstellerangaben und eigene Messwerte(?! stehen getrennt)/,
       /Womit ich messe(?! und wie ich teste)/,
@@ -202,14 +203,14 @@ const UEBER: Record<
     pfad: 'en/about/',
     quelle: '../../src/pages/en/about.astro',
     h1: 'About me',
-    lead: `I am ${SITE.betreiber.name} and I run ${SITE_EN.name}. Here you will find independent information and my own comparison of ferro rods, strikers and shock cord.`,
+    lead: `I am ${SITE.betreiber.name} and I run ${SITE_EN.name}. Here you will find independent information and my own comparison of ferro rods, strikers and cord.`,
     beschreibung: `Who is behind ${SITE_EN.name}: ${SITE.betreiber.name} tests ferro rods, strikers and tethers himself. No advertising, no affiliate links, no tracking.`,
     abschnitte: [
       {
         h2: 'How it all started',
         absaetze: [
           'With my first fire starter, I was happy to get any sparks at all. How they were supposed to turn into a fire was a mystery to me. How much tinder do I need? What has to be ready beforehand? And how do I prepare the ground?',
-          'Later, on my first wilderness course with teenagers, I found myself on the other side. What had become easy for me by then took some of them a lot of strength. With the supplied striker, some could barely get a spark. That was when I realised how much my own hand strength had helped me. Since then, when I look at a ferro rod, I also look at the handle of the striker and the length of the cord.',
+          'Later, on my first wilderness course with teenagers, I found myself on the other side. What had become easy for me by then took some of them a lot of strength.',
         ],
         links: [],
       },
@@ -245,7 +246,7 @@ const UEBER: Record<
     ],
     // The translation names its German original and the approval of the operator's text.
     marke:
-      /<h2>How it all started<\/h2> \{\/\* [^*]*\btranslate[^*]*ueber-mich\.astro[^*]*TEXT VOM BETREIBER, freigegeben am 2026-12-23[^*]*\*\/\} <p>/,
+      /<h2>How it all started<\/h2> \{\/\* [^*]*\btranslate[^*]*ueber-mich\.astro[^*]*TEXT VOM BETREIBER, freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24[^*]*\*\/\} <p>/,
     entfallen: [
       /Manufacturer specifications and my own measurements(?! are kept separate)/,
       /What I measure with(?! and how I test)/,

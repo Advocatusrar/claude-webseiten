@@ -27,6 +27,11 @@ die Blöcke unter „Alle Maße“.
   „Plätze je Messwert“ der Produktseite („Nutzbare Stablänge“, „Stab gesamt“, „Freie Schnur (berechnet)“, „Durchmesser Stab“,
   „Griff Striker“) nur dem Sinn nach, nicht Wort für Wort; wer eine dieser Zeilen oder den Satz ändert, prüft, dass beide
   denselben Wert meinen.
+- **Feste Sätze unter „Sets (13)“** (Entscheidung des Betreibers vom 24.12.2026, nur auf der Vergleichsseite, nicht im Seitenkopf und
+  nicht auf der Produktseite): direkt hinter `PLATZ_HINWEIS` „Die Gesamtplatzierung ist keine Bewertung der Qualität.“, im Absatz
+  danach „Alle gemessenen Sets sind selbst gekauft, keins hat ein Hersteller gestellt.“ und „Welches Set zu dir passt, zeigt der
+  Set-Finder.“ (Link). Der Satz zur Herkunft ist vom Betreiber bestätigt (einschließlich Sharpal 129N). Kommt je ein gestelltes Produkt
+  dazu, muss er weg, in beiden Sprachen.
 - **Wortwahl „Übersicht“:** Die Liste der Set-Karten heißt „Übersicht“ („Produktübersicht“ in der Meta-Beschreibung,
   „Vergleichsübersicht“ im Set-Finder), nicht „Tabelle“. „Tabelle“ bleibt für die Produkttabelle (Spalten „Linkshänder“,
   „Kinderfreundlich“) und die Tabellen der Produktseite.

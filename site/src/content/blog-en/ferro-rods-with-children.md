@@ -8,8 +8,8 @@
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-23
-updatedDate: 2026-12-23
+stand: 2026-12-24
+updatedDate: 2026-12-24
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -32,7 +32,7 @@ titelbild:
 - A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 - Before the first spark: tie hair back, protect the eyes, have water or sand ready, clear away anything flammable.
 - According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult directly beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
-- Which rod length suits your child’s age, and how to keep practising after the course: [After the fire-lighting course](../../after-the-fire-lighting-course/).
+- For older children, shorter rods also fit. Which rod length suits your child’s age, and how to keep practising after the course: [After the fire-lighting course](../../after-the-fire-lighting-course/).
 
 ## Checklist before the first spark
 

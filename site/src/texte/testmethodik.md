@@ -51,7 +51,7 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
 | Maße ohne Zündtest (Stäbe, Striker, Sets) | Gliedermaßstab der Genauigkeitsklasse II, digitaler Messschieber, Foto | cm, mm |
 
-In der Spalte „Eigene Messwerte“ und in der Vergleichsübersicht stehen nur Werte aus diesen Messungen.
+In der Vergleichsübersicht stehen nur Werte aus diesen Messungen.
 
 ## Bedingungen und Ablauf
 

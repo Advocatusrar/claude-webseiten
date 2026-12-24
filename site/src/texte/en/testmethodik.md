@@ -51,7 +51,7 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
 | Dimensions without ignition tests (rods, strikers, sets) | Folding rule of accuracy class II, digital callipers, photo | cm, mm |
 
-Only values from these measurements appear in the ‘My own measurements’ column and in the comparison overview.
+Only values from these measurements appear in the comparison overview.
 
 ## Conditions and procedure
 

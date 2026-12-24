@@ -60,6 +60,11 @@ interface Texte {
     /** The rule of the age group: only sets whose rod is at least this long overall (cm). */
     alter: (alter: Altersgruppe) => string;
     links: string;
+    /**
+     * The supervision sentence of every age group under 18 (operator, 24 December 2026), linked to the section on
+     * supervision of the article on children; `anker` is the id of that heading there.
+     */
+    aufsicht: { satz: string; anker: string };
   };
 }
 
@@ -168,6 +173,10 @@ const DE: Texte = {
       return `Für ${wer} zeige ich nur Sets, deren Stab insgesamt mindestens ${mindestlaengeCm(alter, 'de')} cm lang ist.`;
     },
     links: `Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${LINKSHAENDER_MIN_KANTEN} scharfe Kanten hat.`,
+    aufsicht: {
+      satz: 'Nur mit einem Erwachsenen direkt daneben.',
+      anker: 'was-bedeutet-aufsicht-beim-funkenschlagen',
+    },
   },
 };
 
@@ -243,6 +252,10 @@ const EN: Texte = {
       return `For ${who}, I show only sets whose rod is at least ${mindestlaengeCm(alter, 'en')} cm long overall.`;
     },
     links: `For left-handers, I show only sets whose striker has at least ${LINKSHAENDER_MIN_KANTEN} sharp edges.`,
+    aufsicht: {
+      satz: 'Only with an adult right beside them.',
+      anker: 'what-does-supervision-mean-when-striking-sparks',
+    },
   },
 };
 
@@ -272,10 +285,16 @@ export function lieferumfangText(t: Pick<Treffer, 'ohneSchnur' | 'ohneStriker'>,
 }
 
 /**
- * The rule sentence of a choice: the rule of the purpose, then the minimum rod length of the age group (every age group
- * filters) and, only for left-handers, the sentence on the striker edges. This is the only place that says what the filters guarantee (the boxes do not repeat it).
+ * The rule sentence of a choice in its parts, in this order: the rule of the purpose and the minimum rod length of the
+ * age group (every age group filters), then the supervision sentence (only under 18, the page links it) and, only for
+ * left-handers, the sentence on the striker edges. This is the only place that says what the filters guarantee (the
+ * boxes do not repeat it).
  */
-export function regelText(a: Auswahl, sprache: Sprache): string {
+export function regelTeile(a: Auswahl, sprache: Sprache): { filter: string; aufsicht?: string; links?: string } {
   const t = SETFINDER_TEXTE[sprache].regel;
-  return [t.zweck[a.zweck], t.alter(a.alter), ...(a.hand === 'links' ? [t.links] : [])].join(' ');
+  return {
+    filter: `${t.zweck[a.zweck]} ${t.alter(a.alter)}`,
+    aufsicht: a.alter === 'ab18' ? undefined : t.aufsicht.satz,
+    links: a.hand === 'links' ? t.links : undefined,
+  };
 }

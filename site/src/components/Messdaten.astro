@@ -98,6 +98,11 @@ const T = de
       alteIds: ['staebe', 'striker'],
       titel: 'Sets',
       sortiert: 'Sortiert nach der Gesamtplatzierung.',
+      keineBewertung: 'Die Gesamtplatzierung ist keine Bewertung der Qualität.',
+      // Operator's confirmation of 24 December 2026, the Sharpal 129N included. Must go as soon as a provided product is
+      // among the measured sets (.claude/rules/vergleichstest.md).
+      herkunftSets: 'Alle gemessenen Sets sind selbst gekauft, keins hat ein Hersteller gestellt.',
+      setFinder: { vor: 'Welches Set zu dir passt, zeigt der ', link: 'Set-Finder', nach: '.' },
       // The values on the card of a set (visible labels) and its two marks (only for a "ja").
       karte: {
         platz: 'Gesamtplatzierung',
@@ -186,6 +191,9 @@ const T = de
       alteIds: ['rods', 'strikers'],
       titel: 'Sets',
       sortiert: 'Sorted by the overall rank.',
+      keineBewertung: 'The overall rank is not a rating of quality.',
+      herkunftSets: 'I bought all the measured sets myself; no manufacturer supplied any of them.',
+      setFinder: { vor: 'The ', link: 'set finder', nach: ' shows which set suits you.' },
       karte: {
         platz: 'Overall rank',
         platzWert: (platz: number, von: number) => `${platz} of ${von}`,
@@ -413,7 +421,12 @@ const eignungReihen = (setId: string): Reihe[] => {
       </h3>
       <span id={`${T.id}-caption`} />
       <p class="set-sortierung">
-        {T.sortiert} {PLATZ_HINWEIS[sprache]}
+        {T.sortiert} {PLATZ_HINWEIS[sprache]} {T.keineBewertung}
+      </p>
+      <p class="set-sortierung">
+        {T.herkunftSets} {T.setFinder.vor}
+        <a href={url((de ? pfade : pfadeEn).setFinder)}>{T.setFinder.link}</a>
+        {T.setFinder.nach}
       </p>
       {/* Once for the whole list, next to the marks "Für Kinder geeignet" (operator, 18 December 2026). */}
       <p class="set-sortierung">

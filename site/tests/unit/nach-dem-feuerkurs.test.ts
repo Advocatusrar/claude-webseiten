@@ -4,7 +4,10 @@
 // - one H1; breadcrumbs (start page, the page) the same as the BreadcrumbList, and one WebPage in the JSON-LD; the
 //   hreflang pair and the language switcher to the other page; not in the main navigation;
 // - the sections in this order since 18 December 2026 (operator's decision): the safety points, the age calculator, the
-//   checklist, the measured sets (the h2 of the page in order, that of the calculator inside its section); the age
+//   checklist, the measured sets (the h2 of the page in order, that of the calculator inside its section); right after
+//   the list of the checklist one paragraph with the link to the article on using a rod and, while the article on
+//   children is published, the sentence on its section on practising step by step, linked to that heading (operator,
+//   24 December 2026; the id of the heading in the article source); the age
 //   calculator exactly once (no lifetime calculator), every id of the page unique;
 // - nothing about the calculator before it (the paragraph „Der Rechner darunter …“ / "The calculator below …" is gone);
 //   its introduction ends, on this page only, with the sentence that the values say nothing about whether a child should
@@ -24,7 +27,12 @@
 //   each ("… gilt / gelten als kinderfreundlich", "… ist / sind nur eingeschränkt für Kinder geeignet", "… ist / sind
 //   nicht für Kinder geeignet"; English likewise), the sets of a group in the order of their names in the language,
 //   joined with commas and "und" / "and", a set with a product page under the name of its product text and linked to
-//   that page (sorted by the name shown); if some measured sets are still "ungeprueft", that these are not checked; no
+//   that page (sorted by the name shown); if some measured sets are still "ungeprueft": while the rod of every one of
+//   them is shorter than the threshold of the rating for children (`kinder_min_gesamtlaenge_cm` of
+//   src/data/set-regeln.json, a rod without overall length never counts as shorter), the sentence that their rods are
+//   shorter than that many cm and that the set finder (link) shows which of them are an option for older children
+//   (operator, 24 December 2026; with the real data the set finder shows one of them for an age group under 18), the
+//   number in the decimal notation of the language; otherwise that these are not checked; no
 //   sentence of the rule for the rod length and none on supervision (since 18 December 2026: the rule stands once, in
 //   the calculator); and always, last, the pointer to the calculator above („Welche Stablänge zum Alter
 //   passt, zeigt der Rechner oben.“ / "The calculator above shows which rod length suits which age.", the link on
@@ -43,7 +51,8 @@
 // - nothing about the course (its content, ages): "Kurs" / "course" only in the trail, the H1 and the neutral first
 //   sentence, written out here; outside the calculator no age (in years, or "ab 8", "from 8", "from age 8") and no rod
 //   length of the operator's rules („mindestens 20 cm“, "at least 7.5 cm"; the rules from src/data/rechner.json): they
-//   stand once, in the calculator; checked with synthetic sentences too. The operator's text about the course is to come
+//   stand once, in the calculator; checked with synthetic sentences too. (The threshold of the rating in „kürzer als
+//   20 cm“ / "shorter than 20 cm" above is no such rule sentence.) The operator's text about the course is to come
 //   (marked spot in the source); when it does, this expectation changes;
 // - every item of the safety points and of the checklist is a statement of the article on children, verbatim (a whole
 //   list item or a whole sentence of its Markdown source), so that no new claim comes in; German against
@@ -58,6 +67,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import rechnerDaten from '../../src/data/rechner.json';
+import regeln from '../../src/data/set-regeln.json';
 import type { Altersgruppe } from '../../src/lib/rechner';
 import { absoluteUrl, url } from '../../src/lib/url';
 import ZielgruppeDe from '../../src/pages/blog/zielgruppe/[zielgruppe].astro';
@@ -76,7 +86,8 @@ import { gruppenImBereich, laengeText } from '../e2e/altersrechner';
 import { AUFSICHTSSATZ } from '../e2e/aufsicht';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
-import { abschnitte, punkte } from './abschnitte';
+import { abschnitte, anker, punkte } from './abschnitte';
+import { altersstufe, erwartung, KOMBINATIONEN as SETFINDER_KOMBINATIONEN, rohSets } from '../e2e/setfinder-erwartung';
 import { produkteAusDateien, produkttexteAusDateien, type Produkt } from './produktquellen';
 import { sammlungAusDateien } from './sammlungen';
 
@@ -110,9 +121,12 @@ vi.mock('astro:content', async (original) => {
   };
 });
 
+/** The threshold of the rating for children as the file has it; a test changes it in the module, restored after each. */
+const SCHWELLE_ECHT = regeln.kinder_min_gesamtlaenge_cm;
 afterEach(() => {
   stand.ersetzt = {};
   stand.produkte = undefined;
+  regeln.kinder_min_gesamtlaenge_cm = SCHWELLE_ECHT;
 });
 
 const SITE_URL = 'https://www.example.org';
@@ -164,6 +178,14 @@ const SEITE = {
     /** The old sentence on supervision of the paragraph on the sets (until 18 December 2026), never on the page. */
     aufsicht: 'Kinder schlagen Funken immer nur unter Aufsicht.',
     uebrige: 'Bei den übrigen gemessenen Sets ist das noch nicht geprüft.',
+    /**
+     * Instead of `uebrige` while the rods of all the other sets are shorter than the threshold (operator, 24 December
+     * 2026), with the threshold as the page writes it; the link of its second sentence.
+     */
+    kuerzer: (cm: string) =>
+      `Die Stäbe der übrigen gemessenen Sets sind kürzer als ${cm} cm. Welche davon für ältere Kinder in Frage kommen, zeigt der Set-Finder.`,
+    zahl: (cm: number) => String(cm).replace('.', ','),
+    setFinder: { link: 'Set-Finder', pfad: 'set-finder/' },
     /** The pointer to the calculator that always ends the paragraph on the sets, and the text of its link. */
     verweis: { satz: 'Welche Stablänge zum Alter passt, zeigt der Rechner oben.', link: 'Rechner oben' },
     /** A rule of src/data/rechner.json as a sentence names it: its rod length, and its age. */
@@ -217,6 +239,10 @@ const SEITE = {
     },
     aufsicht: 'Children only ever strike sparks under supervision.',
     uebrige: 'For the other measured sets, this has not been checked yet.',
+    kuerzer: (cm: string) =>
+      `The rods of the other measured sets are shorter than ${cm} cm. The set finder shows which of them are an option for older children.`,
+    zahl: (cm: number) => String(cm),
+    setFinder: { link: 'set finder', pfad: 'en/set-finder/' },
     verweis: { satz: 'The calculator above shows which rod length suits which age.', link: 'calculator above' },
     regelAlter: (r: Regel) => ({
       laenge: new RegExp(`at least ${String(r.cm).replace('.', '\\.')} cm`),
@@ -320,6 +346,15 @@ function kinderErwartet(sprache: Sprache, produkte: readonly Produkt[]) {
       .sort((x, y) => x.anzeige.localeCompare(y.anzeige, ort));
   const gruppen = BEWERTET.map((wert) => ({ wert, sets: gruppe(wert) })).filter((g) => g.sets.length > 0);
   const offen = gruppe('ungeprueft').length;
+  // The rods of the unchecked sets, each by the overall length of the rod the set names (from the products here).
+  const schwelle = regeln.kinder_min_gesamtlaenge_cm;
+  const staebe = gruppe('ungeprueft').map((x) => {
+    const set = produkte.find((p) => p.id === x.id)!;
+    const stab = produkte.find((p) => p.id === kennung(set.data.messungen?.stab));
+    return stab?.data.messungen?.gesamtlaenge_cm;
+  });
+  const kuerzer = staebe.length > 0 && staebe.every((cm) => cm !== undefined && cm < schwelle);
+  const setFinder = gruppen.length > 0 && offen > 0 && kuerzer;
   const saetze = [
     soll.einleitung,
     ...(gruppen.length === 0 ? [soll.ungeprueft, soll.bisDahin] : []),
@@ -332,11 +367,14 @@ function kinderErwartet(sprache: Sprache, produkte: readonly Produkt[]) {
         g.sets.length === 1,
       ),
     ),
-    ...(gruppen.length > 0 && offen > 0 ? [soll.uebrige] : []),
+    ...(gruppen.length > 0 && offen > 0 ? [kuerzer ? soll.kuerzer(soll.zahl(schwelle)) : soll.uebrige] : []),
     soll.verweis.satz,
   ];
-  return { absatz: saetze.join(' '), genannt: gruppen.flatMap((g) => g.sets), gruppen, offen };
+  return { absatz: saetze.join(' '), genannt: gruppen.flatMap((g) => g.sets), gruppen, offen, setFinder };
 }
+
+/** The id of a referenced product (a string in the file, { id } through the schema). */
+const kennung = (ref: unknown) => (typeof ref === 'string' ? ref : (ref as { id: string } | undefined)?.id);
 
 /** The paragraph on the measured sets (the one that starts with its first sentence): its text and its links. */
 function kinderAbsatz(main: string, sprache: Sprache) {
@@ -351,9 +389,10 @@ function kinderAbsatz(main: string, sprache: Sprache) {
  * The links the paragraph on the measured sets must have, in order: the comparison, each named set with a product page
  * (in the language of the page), the pointer to the calculator above.
  */
-const kinderLinks = (sprache: Sprache, genannt: { anzeige: string; pfad?: string }[]) => [
+const kinderLinks = (sprache: Sprache, genannt: { anzeige: string; pfad?: string }[], setFinder = false) => [
   [sprache === 'de' ? 'Vergleichstest' : 'comparison', url(SEITE[sprache].vergleich)],
   ...genannt.filter((b) => b.pfad).map((b) => [b.anzeige, url(b.pfad!)]),
+  ...(setFinder ? [[SEITE[sprache].setFinder.link, url(SEITE[sprache].setFinder.pfad)]] : []),
   [SEITE[sprache].verweis.link, '#rechner-alter'],
 ];
 
@@ -370,7 +409,7 @@ async function kinderPruefen(sprache: Sprache, produkte: readonly Produkt[]) {
   expect(
     absatz.links.map((l) => [l.text, l.href]),
     'links of the paragraph',
-  ).toEqual(kinderLinks(sprache, erwartet.genannt));
+  ).toEqual(kinderLinks(sprache, erwartet.genannt, erwartet.setFinder));
   rechnerOberhalb(main, sprache);
   return { erwartet, main };
 }
@@ -587,9 +626,23 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
     expect(namen.filter((n) => inhalt.includes(n))).toEqual([]);
   });
 
-  it('real data: names the measured sets of each rating group the files have (the Beast 8 among those rated "ja"), each with a product page under the name of its text and linked to it, and no other product; no rule and no supervision sentence; the other sets not checked; the pointer to the calculator last; recommends nothing in the positive', async () => {
+  it('real data: names the measured sets of each rating group the files have (the Beast 8 among those rated "ja"), each with a product page under the name of its text and linked to it, and no other product; no rule and no supervision sentence; the rods of the other sets shorter than the threshold, with the set finder, which shows one of them under 18; the pointer to the calculator last; recommends nothing in the positive', async () => {
     const echt = produkteAusDateien();
     const { erwartet, main } = await kinderPruefen(sprache, echt);
+    // With the real data the rods of all the unchecked sets are shorter than the threshold (control of the branch), and
+    // the set finder shows at least one of them for an age group under 18, as „Welche davon …“ / "which of them" says.
+    expect(erwartet.setFinder, 'the sentence on the shorter rods of the other sets').toBe(true);
+    const offen = echt
+      .filter((p) => p.data.kategorie === 'set' && p.data.messungen && p.data.kinderfreundlich === 'ungeprueft')
+      .map((p) => p.id);
+    const roh = rohSets();
+    const unter18 = SETFINDER_KOMBINATIONEN.filter((k) => altersstufe(k.alter).von < 18).flatMap((k) =>
+      erwartung(roh, k, sprache).treffer.map((t) => t.id),
+    );
+    expect(
+      offen.filter((id) => unter18.includes(id)),
+      'unchecked sets the set finder shows under 18',
+    ).not.toEqual([]);
     expect(erwartet.gruppen.find((g) => g.wert === 'ja')?.sets.map((b) => [b.id, b.anzeige, b.pfad])).toContainEqual([
       'set-forest-fundamentals-beast-8-zoll',
       soll.beast.name,
@@ -780,6 +833,28 @@ const BENUTZEN = {
   },
 } as const;
 
+/**
+ * The sentence after the pointer to that article, on the section on practising step by step of the article on children
+ * (operator, 24 December 2026), written out: the heading of that section, which is the text of the link, and the
+ * sentence around it; the article on children (only while it is published, in the language of the page).
+ */
+const SCHRITTE = {
+  de: {
+    ueberschrift: 'Wie lernt ein Kind das Funkenschlagen Schritt für Schritt?',
+    satz: (t: string) => `Wie ihr Schritt für Schritt übt, steht im Abschnitt „${t}“.`,
+    sammlung: 'blog',
+    id: 'feuerstahl-mit-kindern',
+    pfad: 'blog/feuerstahl-mit-kindern/',
+  },
+  en: {
+    ueberschrift: 'How does a child learn to strike sparks step by step?',
+    satz: (t: string) => `How to practise step by step is explained in the section ‘${t}’.`,
+    sammlung: 'blog-en',
+    id: 'ferro-rods-with-children',
+    pfad: 'en/blog/ferro-rods-with-children/',
+  },
+} as const;
+
 /** The HTML between the end of the list of the checklist and the next h2 of the page. */
 function nachCheckliste(main: string, sprache: Sprache): string {
   const h2 = [...main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].find(
@@ -803,7 +878,25 @@ describe.each(SPRACHEN)('%s: pointer to the article on using a rod below the che
     return a!.data.title;
   };
 
-  it('one paragraph right after the checklist links the article of the language under its title, in the quotation marks of the language; the only link to it on the page', async () => {
+  const schritte = SCHRITTE[sprache];
+  /** The address of the section on practising step by step: the id of its heading in the article source (published). */
+  const schritteZiel = () => {
+    const a = sammlungAusDateien(schritte.sammlung).find((x) => x.id === schritte.id);
+    expect(a, `${schritte.sammlung}/${schritte.id}`).toBeDefined();
+    expect(a!.data.draft ?? false, `${schritte.id} published`).toBe(false);
+    const titel = abschnitte(a!.body ?? '').map((x) => x.titel);
+    expect(
+      titel.filter((t) => t === schritte.ueberschrift),
+      `„${schritte.ueberschrift}“`,
+    ).toHaveLength(1);
+    expect(
+      titel.filter((t) => anker(t) === anker(schritte.ueberschrift)),
+      'its id once',
+    ).toHaveLength(1);
+    return `${url(schritte.pfad)}#${anker(schritte.ueberschrift)}`;
+  };
+
+  it('one paragraph right after the checklist links the article of the language under its title, then the section on practising step by step of the article on children under its heading, each in the quotation marks of the language; the only link to the first article on the page', async () => {
     const main = hauptteil(await seite(sprache));
     const zwischen = nachCheckliste(main, sprache).trim();
     const absaetze = [...zwischen.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)];
@@ -812,14 +905,47 @@ describe.each(SPRACHEN)('%s: pointer to the article on using a rod below the che
     const absatz = absaetze[0][1];
     expect(
       links(absatz).map((l) => [l.text, l.href]),
-      'the link of the paragraph',
-    ).toEqual([[titel(), url(ziel.pfad)]]);
-    // the title right inside the quotation marks of the language, no space between them and the link
-    expect(absatz, 'quotation marks around the link').toMatch(new RegExp(`${ziel.auf}<a\\b[^>]*>[^<]*</a>${ziel.zu}`));
+      'the links of the paragraph',
+    ).toEqual([
+      [titel(), url(ziel.pfad)],
+      [schritte.ueberschrift, schritteZiel()],
+    ]);
+    // the second sentence as shown, the last of the paragraph, one space before it
+    const satz = schritte.satz(schritte.ueberschrift);
+    expect(genau(absatz).slice(-satz.length - 2), 'the sentence on the section').toMatch(/^[.!?“’] /);
+    expect(genau(absatz).slice(-satz.length), 'the sentence on the section').toBe(satz);
+    // each title right inside the quotation marks of the language, no space between them and the link
+    expect(
+      [...absatz.matchAll(new RegExp(`${ziel.auf}<a\\b[^>]*>[^<]*</a>${ziel.zu}`, 'g'))],
+      'quotation marks around the links',
+    ).toHaveLength(2);
     expect(
       links(main).filter((l) => l.href === url(ziel.pfad)),
       'links to the article on the page',
     ).toHaveLength(1);
+  });
+
+  it('the article on children a draft: the pointer to the article on using a rod stays, without the sentence on the section and without its link', async () => {
+    const entwurf = sammlungAusDateien(schritte.sammlung).map((a) =>
+      a.id === schritte.id ? { ...a, data: { ...a.data, draft: true } } : a,
+    );
+    // a German draft has no published translation (artikelpaare.ts refuses one), so the English one goes too
+    stand.ersetzt =
+      sprache === 'de'
+        ? { blog: entwurf, 'blog-en': sammlungAusDateien('blog-en').filter((a) => a.id !== SCHRITTE.en.id) }
+        : { 'blog-en': entwurf };
+    const main = hauptteil(await seite(sprache));
+    const absaetze = [...nachCheckliste(main, sprache).matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)];
+    expect(absaetze, 'paragraphs between the checklist and the next h2').toHaveLength(1);
+    expect(
+      links(absaetze[0][1]).map((l) => [l.text, l.href]),
+      'the link of the paragraph',
+    ).toEqual([[titel(), url(ziel.pfad)]]);
+    expect(genau(absaetze[0][1])).not.toContain(schritte.satz('').slice(0, 20));
+    expect(
+      links(main).filter((l) => l.href?.startsWith(url(schritte.pfad))),
+      'links to the article',
+    ).toEqual([]);
   });
 
   it('without the article (a draft) no pointer: nothing between the checklist and the next h2, no link to it or to the German article', async () => {
@@ -1277,5 +1403,82 @@ describe('links to the page', () => {
     const zeilen = inhalt.split('\n').filter((z) => z.includes(`(${absoluteUrl(SEITE.de.pfad)})`));
     expect(zeilen).toHaveLength(1);
     expect(zeilen[0].startsWith(`- [Nach dem Feuerkurs](${absoluteUrl(SEITE.de.pfad)}): `), zeilen[0]).toBe(true);
+  });
+});
+
+// --- the sentence on the other measured sets follows the rods and the threshold -------------------------------------
+
+/** Text as shown: tags removed without a space, so a missing or a second space around a link stays visible. */
+const genau = (html: string) =>
+  entitaeten(html.replace(/<[^>]*>/g, ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** The rods of the measured sets still unchecked for children, in the real files: [set, its rod]. */
+function offeneStaebe(liste: readonly Produkt[]): [Produkt, Produkt][] {
+  return liste
+    .filter((p) => p.data.kategorie === 'set' && p.data.messungen && p.data.kinderfreundlich === 'ungeprueft')
+    .map((set) => [set, liste.find((p) => p.id === kennung(set.data.messungen?.stab))!]);
+}
+
+describe.each(SPRACHEN)('%s: the sentence on the other measured sets follows the data', (sprache) => {
+  const soll = SEITE[sprache];
+
+  /** Renders the page with `liste`, checks the paragraph against kinderErwartet() and against `sollSatz`, as shown. */
+  async function pruefen(liste: Produkt[], kuerzer: boolean) {
+    stand.produkte = liste;
+    const { erwartet, main } = await kinderPruefen(sprache, liste);
+    expect(erwartet.setFinder, 'the expectation chose the sentence on shorter rods').toBe(kuerzer);
+    const satz = kuerzer ? soll.kuerzer(soll.zahl(regeln.kinder_min_gesamtlaenge_cm)) : soll.uebrige;
+    const absatz = [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].find(([, t]) =>
+      text(t).startsWith(soll.einleitung),
+    )![1];
+    // As shown, with one space around the link to the set finder; the other sentence never beside it.
+    expect(genau(absatz)).toContain(` ${satz} ${soll.verweis.satz}`);
+    expect(genau(absatz)).not.toContain(kuerzer ? soll.uebrige : soll.kuerzer('').slice(0, 30));
+    expect(
+      links(absatz).filter((l) => l.href === url(soll.setFinder.pfad)),
+      'the link to the set finder',
+    ).toHaveLength(kuerzer ? 1 : 0);
+  }
+
+  it('the real files: every unchecked rod is shorter than the threshold (control)', () => {
+    const offen = offeneStaebe(produkteAusDateien());
+    expect(offen.length, 'unchecked sets').toBeGreaterThan(0);
+    for (const [set, stab] of offen)
+      expect(stab.data.messungen?.gesamtlaenge_cm, set.id).toBeLessThan(regeln.kinder_min_gesamtlaenge_cm);
+  });
+
+  it.each([
+    { fall: 'just below the threshold (0.1 cm shorter)', um: -0.1, kuerzer: true },
+    { fall: 'exactly as long as the threshold', um: 0, kuerzer: false },
+    { fall: 'longer than the threshold', um: 0.5, kuerzer: false },
+  ])('the longest unchecked rod $fall', async ({ um, kuerzer }) => {
+    const liste = produkteAusDateien();
+    const [, stab] = offeneStaebe(liste).sort(
+      (a, b) => b[1].data.messungen!.gesamtlaenge_cm! - a[1].data.messungen!.gesamtlaenge_cm!,
+    )[0];
+    stab.data.messungen!.gesamtlaenge_cm = Math.round((regeln.kinder_min_gesamtlaenge_cm + um) * 10) / 10;
+    await pruefen(liste, kuerzer);
+  });
+
+  it('an unchecked rod without overall length: never counted as shorter', async () => {
+    const liste = produkteAusDateien();
+    const [, stab] = offeneStaebe(liste)[0];
+    delete stab.data.messungen!.gesamtlaenge_cm;
+    await pruefen(liste, false);
+  });
+
+  it('the threshold comes from src/data/set-regeln.json: as long as the longest unchecked rod, then 1 cm more', async () => {
+    const laengste = Math.max(...offeneStaebe(produkteAusDateien()).map(([, s]) => s.data.messungen!.gesamtlaenge_cm!));
+    regeln.kinder_min_gesamtlaenge_cm = laengste;
+    await pruefen(produkteAusDateien(), false);
+    regeln.kinder_min_gesamtlaenge_cm = laengste + 1;
+    await pruefen(produkteAusDateien(), true);
+  });
+
+  it('a threshold with a decimal: written in the notation of the language (20,5 / 20.5)', async () => {
+    regeln.kinder_min_gesamtlaenge_cm = 20.5;
+    await pruefen(produkteAusDateien(), true);
   });
 });

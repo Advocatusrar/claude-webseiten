@@ -68,7 +68,7 @@ Diese Website setzt keine Cookies und nutzt auch keinen anderen Speicher in dein
 
 Schriften, Skripte, Stylesheets und Bilder kommen ausschließlich von dieser Website. Es werden keine Inhalte von fremden Servern nachgeladen: keine externen Schriften, keine Videos, keine Karten und keine Social-Media-Knöpfe.
 
-Die [Rechner](../rechner/) rechnen direkt in deinem Browser. Deine Eingaben werden weder übertragen noch gespeichert.
+Die [Rechner](../rechner/) und der [Set-Finder](../set-finder/) arbeiten direkt in deinem Browser. Deine Eingaben und deine Auswahl werden weder übertragen noch gespeichert.
 
 Artikel verlinken auf Quellen bei anderen Anbietern. Erst wenn du einen solchen Link anklickst, ruft dein Browser die fremde Seite auf. Dort gilt deren Datenschutzerklärung.
 
@@ -99,6 +99,6 @@ Du hast das Recht, dich bei einer Aufsichtsbehörde für den Datenschutz zu besc
 
 ## Stand
 
-Stand dieser Datenschutzerklärung: 4. Dezember 2026.
+Stand dieser Datenschutzerklärung: 24. Dezember 2026.
 
 Die Angaben zum Webserver und zur Absicherung des Servers beruhen auf meiner Server-Konfiguration. Die Konfiguration des Proxys von Hostinger liegt nicht im Repository; die Angaben dazu beruhen auf einer Prüfung auf dem Server am 29.11.2026.

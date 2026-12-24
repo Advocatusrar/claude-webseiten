@@ -18,6 +18,8 @@
 //   mittlerePlatz() computes them from the product files, also when the measurements change; no asterisk and no line on
 //   shared places, although the set shares places; the note on the method the only paragraph of the section, word for
 //   word the sentence of the comparison pages, its first sentence naming the five values of the rows in their order;
+//   the sentences the comparison pages add after it since 24 December 2026 (no rating of quality, origin, set finder)
+//   nowhere on the page;
 // - release for search engines (`noindex`, the operator released both texts on 13 December 2026): a text with
 //   `noindex: true`, and one without the line (the schema's default is true), gives a page with
 //   <meta name="robots" content="noindex"> (what keeps it out of the sitemap: the filter in astro.config.mjs and
@@ -49,7 +51,7 @@ import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { artikelPfad, veroeffentlichte } from '../e2e/artikelquellen';
 import { produkttexteAusQuellen } from '../e2e/produktquellen';
 import { entitaeten } from '../e2e/ich-form';
-import { PLATZ_EINLEITUNG, PLATZ_SATZ, PLATZ_WERTE } from './platz-hinweis';
+import { PLATZ_EINLEITUNG, PLATZ_SATZ, PLATZ_WERTE, SETS_SAETZE } from './platz-hinweis';
 import { produkteAusDateien, produkttexteAusDateien, type Produkttextsammlung } from './produktquellen';
 
 type Sprache = 'de' | 'en';
@@ -433,7 +435,7 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
       plaetze.filter((z) => z.gleichauf.length > 0).length,
       'places shared with other sets (control)',
     ).toBeGreaterThan(0);
-    const { rang } = await seite(sprache);
+    const { rang, main } = await seite(sprache);
     expect(rang.zeilen.length, 'a row per measurement and the mean').toBe(plaetze.length + 1);
     expect(
       rang.zeilen.slice(0, -1).map((z) => z[2]),
@@ -446,6 +448,17 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     expect(rang.absaetze[0]).toContain(s.methode);
     // Word for word the sentence the comparison pages say after the order of the cards (one source, PLATZ_HINWEIS).
     expect(rang.absaetze[0], 'the method, as on the comparison page').toBe(PLATZ_SATZ[sprache]);
+    // The sentences the comparison pages add under "Sets (13)" (24 December 2026) stand there only, not on this page.
+    const { keineBewertung, herkunft, setFinder } = SETS_SAETZE[sprache];
+    // the sentence with the link by its longest part outside the link (the text of the page has spaces for tags)
+    const ohneLink = setFinder.satz
+      .split(setFinder.link)
+      .map((t) => t.trim())
+      .sort((a, b) => b.length - a.length)[0];
+    expect(
+      [keineBewertung, herkunft, ohneLink].filter((satz) => main.includes(satz)),
+      'sentences of the comparison page',
+    ).toEqual([]);
     // Its first sentence says that the overall rank comes from the average of the ranks for five values and names them, in the
     // order of the rows above (operator's decision 5 of 18 December 2026, wording of change 1.4 of docs/spec-daten.md):
     // a row renamed or added has to change the sentence too (PLATZ_WERTE pairs each row with its words).

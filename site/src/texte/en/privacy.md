@@ -68,7 +68,7 @@ This website sets no cookies and uses no other storage in your browser either, s
 
 Fonts, scripts, stylesheets and images come exclusively from this website. No content is loaded from third-party servers: no external fonts, no videos, no maps and no social media buttons.
 
-The [calculators](../calculators/) do their calculations directly in your browser. Your inputs are neither transmitted nor stored.
+The [calculators](../calculators/) and the [set finder](../set-finder/) work directly in your browser. Your inputs and your choices are neither transmitted nor stored.
 
 Articles link to sources from other providers. Only when you click such a link does your browser open the third-party page. Its privacy policy applies there.
 
@@ -99,6 +99,6 @@ If the data processing on this website changes, I will update this privacy polic
 
 ## Last updated
 
-This privacy policy was last updated on 4 December 2026.
+This privacy policy was last updated on 24 December 2026.
 
 The information on the web server and on securing the server is based on my server configuration. The configuration of Hostinger’s proxy is not in the repository; the information on it is based on a check on the server on 29 November 2026.

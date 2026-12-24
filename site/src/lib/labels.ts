@@ -22,7 +22,7 @@ export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?
   },
   outdoor: {
     name: 'Outdoor',
-    text: 'Wandern, Paddeln, Zelten: Feuer machen unterwegs mit wenig Gewicht.',
+    text: 'Wandern, Paddeln, Zelten: Feuer machen unterwegs.',
   },
   bushcraft: {
     name: 'Bushcraft',
@@ -113,7 +113,7 @@ export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text
   outdoor: {
     id: 'outdoor',
     name: 'Outdoor',
-    text: 'Hiking, paddling, camping: lighting a fire on the move while travelling light.',
+    text: 'Hiking, paddling, camping: lighting a fire on the move.',
   },
   bushcraft: {
     id: 'bushcraft',
