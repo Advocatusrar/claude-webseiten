@@ -13,6 +13,8 @@
 //     1200 × 630 as well. Every other page keeps og-bild.png; on every page the declared type and size of og:image are
 //     those of the file.
 //     English articles (src/content/blog-en, /en/blog/<id>/) the same, with the alt text of their own front matter.
+//     The German article on using a rod shows the operator's set photo, with its own alt text, and keeps the preview
+//     from its front matter. Its troubleshooting and preparation images are checked separately from Markdown images.
 // (2) Images in the article text (Markdown), photos and charts (SVG in src/assets/bilder): lazy, width and height in the
 //     proportions of the source file, alt text as in the Markdown, every file built from that source (a chart stays SVG,
 //     a photo becomes WebP); the Markdown version (/blog/<id>.md) links each to a built file under /_astro/ of the same
@@ -102,6 +104,14 @@ const ZEICHNUNG_OBEN = [
   zielgruppenPfad('outdoor', 'de'),
   ...(zielgruppenMitEnglischerSeite().includes('outdoor') ? [zielgruppenPfad('outdoor', 'en')] : []),
 ];
+const FERRO_ROD_GUIDE = 'blog/feuerstahl-benutzen/';
+const FERRO_ROD_GUIDE_TITLE = {
+  bild: '../../assets/bilder/feuerstahl-set.webp',
+  alt: 'Der flache Striker liegt über dem Feuerstahl. Rechts am Stab sitzt der helle Holzgriff.',
+};
+const TROUBLESHOOTING_CLASS = /(?:^|\s)fs-hilfe-praxis(?:\s|$)/;
+const PREPARATION_CLASS = /(?:^|\s)fs-vorbereitung(?:\s|$)/;
+const TROUBLESHOOTING_IMAGES = ['blanke-spur.webp', 'treffpunkt.svg', 'watte.svg', 'anzuendholz.svg'];
 /**
  * Where the order puts each photo: page (path without base) -> the photos outside the site header, in the order of the
  * page, by the name of their source file in src/assets/bilder. Pages not named here may have photos of their own later
@@ -112,7 +122,7 @@ const VERTEILUNG: Record<string, string[]> = {
   [STARTSEITEN.en]: ['modelle-uebersicht'],
   'blog/': ['lagerfeuer-nacht'],
   'en/blog/': ['lagerfeuer-nacht'],
-  'blog/feuerstahl-benutzen/': ['funken-ueber-glut'],
+  [FERRO_ROD_GUIDE]: ['feuerstahl-set', 'blanke-spur'],
   'blog/feuerstahl-mit-kindern/': ['feuerschale'],
   'blog/feuerstahl-worauf-achten/': ['funkenstreifen'],
   'blog/striker-worauf-achten/': ['striker-favoriten'],
@@ -238,7 +248,7 @@ const KURZ_GESAGT: Record<Sprache, RegExp> = {
  * 23 December 2026 (operator's approval, package 10 no. 14).
  */
 const FOTO_NACH_KURZ_GESAGT = [
-  'blog/feuerstahl-benutzen/',
+  FERRO_ROD_GUIDE,
   'blog/feuerstahl-mit-kindern/',
   'blog/feuerstahl-worauf-achten/',
   'en/blog/ferro-rods-with-children/',
@@ -548,16 +558,14 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         const webp = kandidaten(img.srcset);
         expect(webp.length, 'WebP in mehreren Breiten').toBeGreaterThan(1);
         expect([img.src, ...webp.map((k) => k.url)].filter((u) => !/\.webp$/.test(u ?? ''))).toEqual([]);
-        expect(img.alt, 'Alt-Text wie im Frontmatter').toBe(a.titelbild.alt);
-        const quelldatei = a.titelbild.bild
-          .split('/')
-          .at(-1)!
-          .replace(/\.[^.]+$/, '');
+        const displayedTitle = a.pfad === FERRO_ROD_GUIDE ? FERRO_ROD_GUIDE_TITLE : a.titelbild;
+        expect(img.alt, 'Displayed title image alt text').toBe(displayedTitle.alt);
+        const sourceName = quellname(displayedTitle.bild);
         expect(
           [img.src, ...webp.map((k) => k.url), ...avifUrls.map((k) => k.url)].filter(
-            (u) => quellname(u) !== quelldatei,
+            (u) => quellname(u) !== sourceName,
           ),
-          `Dateien aus ${a.titelbild.bild}`,
+          `Files built from ${displayedTitle.bild}`,
         ).toEqual([]);
         expect(img.loading).toBe('eager');
         expect(img.fetchpriority).toBe('high');
@@ -568,7 +576,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         expect(img.width ?? '', 'width').toMatch(/^[1-9]\d*$/);
         expect(img.height ?? '', 'height').toMatch(/^[1-9]\d*$/);
         expect(Number(img.width) / Number(img.height), 'Seitenverhältnis von width/height wie das Foto').toBeCloseTo(
-          seitenverhaeltnis(a, a.titelbild.bild),
+          seitenverhaeltnis(a, displayedTitle.bild),
           2,
         );
 
@@ -580,6 +588,10 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         expect(new URL(ogBild).origin, 'og:image auf der Adresse der Website').toBe(site);
         const adresse = eigeneAdresse(ogBild, seite!, site)!;
         expect(ohneBasisPfad(adresse.href, baseURL!)).toMatch(/^_astro\/[^/]+\.jpe?g$/);
+        if (a.pfad === FERRO_ROD_GUIDE) {
+          expect(quellname(ogBild), 'The guide keeps its original preview photo').toBe('funken-ueber-glut');
+          expect(metaWert(html, 'og:image:alt')).toEqual([`Titelbild bei ${SEITENNAMEN.de}: ${a.titelbild.alt}`]);
+        }
         const datei = await holen(request, adresse.href);
         expect(datei.status, ogBild).toBe(200);
         expect(datei.typ, 'Content-Type').toMatch(/^image\/jpeg\b/);
@@ -665,7 +677,20 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         // the text in one div.prose, or in two when the title photo stands between „Kurz gesagt“ and the rest
         const prosa = elemente(seite?.text ?? '', 'div', /^prose$/);
         expect(prosa, 'div.prose').toHaveLength(a.fotoNachKurzGesagt ? 2 : 1);
-        const imgs = tags(prosa.map((p) => p.inhalt).join('\n'), ['img']).map((t) => t.attr);
+        const articleText = prosa.map((p) => p.inhalt).join('\n');
+        // Only these two HTML components are covered by the separate guide test.
+        const guideComponents =
+          a.pfad === FERRO_ROD_GUIDE
+            ? [
+                ...elemente(articleText, 'section', TROUBLESHOOTING_CLASS),
+                ...elemente(articleText, 'picture', PREPARATION_CLASS),
+              ]
+            : [];
+        const imgs = tags(articleText, ['img'])
+          .filter(
+            (img) => !guideComponents.some((component) => img.index >= component.start && img.index < component.ende),
+          )
+          .map((t) => t.attr);
         expect(
           imgs.map((i) => i.alt),
           'Bilder im Text mit dem Alt-Text aus dem Markdown',
@@ -719,6 +744,92 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
           ).toBe(true);
         }
       });
+    }
+  });
+
+  test('the German ferro rod guide shows the troubleshooting images and both preparation variants in HTML only', async ({
+    crawl,
+    baseURL,
+  }) => {
+    const guide = ARTIKEL.find((article) => article.pfad === FERRO_ROD_GUIDE)!;
+    const page = htmlSeiten(crawl).find((entry) => ohneBasisPfad(entry.url, baseURL!) === guide.pfad);
+    const html = page?.text ?? '';
+    const prose = elemente(html, 'div', /^prose$/);
+    expect(prose).toHaveLength(2);
+    const troubleshooting = elemente(html, 'section', TROUBLESHOOTING_CLASS);
+    const preparation = elemente(html, 'picture', PREPARATION_CLASS);
+    expect(troubleshooting).toHaveLength(1);
+    expect(preparation).toHaveLength(1);
+    for (const component of [troubleshooting[0], preparation[0]]) {
+      expect(component.start).toBeGreaterThan(prose[1].start);
+      expect(component.ende).toBeLessThan(prose[1].ende);
+    }
+
+    const checkImage = (image: Attribute, file: string) => {
+      expect(image.src, file).toMatch(gebautWie(file));
+      expect(quellname(image.src), file).toBe(quellname(file));
+      expect(image.alt?.trim(), file).toBeTruthy();
+      expect(image.loading, file).toBe('lazy');
+      expect(image.width, file).toMatch(GANZZAHL);
+      expect(image.height, file).toMatch(GANZZAHL);
+      expect(Number(image.width) / Number(image.height), file).toBeCloseTo(
+        seitenverhaeltnis(guide, `../../assets/bilder/${file}`),
+        2,
+      );
+      for (const url of adressen(image)) {
+        expect(quellname(url), url).toBe(quellname(file));
+        expect(url, file).toMatch(gebautWie(file));
+      }
+    };
+
+    const details = elemente(troubleshooting[0].inhalt, 'details');
+    expect(details).toHaveLength(TROUBLESHOOTING_IMAGES.length);
+    expect(tags(troubleshooting[0].inhalt, ['img'])).toHaveLength(TROUBLESHOOTING_IMAGES.length);
+    for (const [index, file] of TROUBLESHOOTING_IMAGES.entries()) {
+      const images = tags(details[index].inhalt, ['img']);
+      expect(images, file).toHaveLength(1);
+      checkImage(images[0].attr, file);
+    }
+    const spurPicture = elemente(details[0].inhalt, 'picture');
+    expect(spurPicture).toHaveLength(1);
+    const spurImages = tags(spurPicture[0].inhalt, ['img']);
+    expect(spurImages).toHaveLength(1);
+    expect(quellname(spurImages[0].attr.src)).toBe('blanke-spur');
+    expect(kandidaten(spurImages[0].attr.srcset).length).toBeGreaterThan(1);
+    const spurSources = tags(spurPicture[0].inhalt, ['source']);
+    expect(spurSources).toHaveLength(1);
+    expect(spurSources[0].attr.type).toBe('image/avif');
+    const avif = kandidaten(spurSources[0].attr.srcset);
+    expect(avif.length).toBeGreaterThan(1);
+    for (const { url, beschreibung } of avif) {
+      expect(quellname(url)).toBe('blanke-spur');
+      expect(url).toMatch(/\.avif$/);
+      expect(beschreibung).toMatch(/^\d+w$/);
+    }
+
+    const preparationImages = tags(preparation[0].inhalt, ['img']);
+    expect(preparationImages).toHaveLength(1);
+    checkImage(preparationImages[0].attr, 'vorbereitung-hell.svg');
+    const preparationSources = tags(preparation[0].inhalt, ['source']);
+    expect(preparationSources).toHaveLength(1);
+    expect(preparationSources[0].attr.media).toMatch(DUNKEL);
+    const darkUrls = kandidaten(preparationSources[0].attr.srcset);
+    expect(darkUrls).toHaveLength(1);
+    expect(quellname(darkUrls[0].url)).toBe('vorbereitung-dunkel');
+    expect(darkUrls[0].url).toMatch(SVG);
+
+    const markdown = crawl.abrufe.find((entry) => ohneBasisPfad(entry.url, baseURL!) === guide.md);
+    expect(markdown?.status).toBe(200);
+    expect(markdown?.text).not.toMatch(/\b(?:fs-hilfe-praxis|fs-vorbereitung)\b/);
+    for (const file of [
+      ...TROUBLESHOOTING_IMAGES,
+      'vorbereitung-hell.svg',
+      'vorbereitung-dunkel.svg',
+      'feuerstahl-set.webp',
+    ]) {
+      expect(markdown?.text).not.toMatch(
+        new RegExp(`\\b${quellname(file)}(?:\\.[\\w-]+){0,2}\\.(?:svg|webp|avif)\\b`, 'i'),
+      );
     }
   });
 
@@ -1303,6 +1414,12 @@ test.describe('Logo and photos keep their place while loading', () => {
       await page.waitForFunction(() =>
         [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((l) => l.sheet !== null),
       );
+      if (ziel === FERRO_ROD_GUIDE) {
+        // Open the troubleshooting details so their lazy images can be measured with the other article images.
+        await page.locator('.fs-hilfe-praxis details').evaluateAll((details: HTMLDetailsElement[]) => {
+          for (const detail of details) detail.open = true;
+        });
+      }
       // the images in the text load lazily: bring them near the viewport so they ask for their files (held back too)
       const imText = page.locator('.prose img');
       for (let n = 0; n < (await imText.count()); n++) await imText.nth(n).scrollIntoViewIfNeeded();

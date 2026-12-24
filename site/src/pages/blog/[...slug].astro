@@ -6,6 +6,8 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Datum from '../../components/Datum.astro';
 import ZielgruppenTags from '../../components/ZielgruppenTags.astro';
 import Ueberschriften from '../../components/Ueberschriften.astro';
+import Praxis from '../../components/feuerstahl/Praxis.astro';
+import setfoto from '../../assets/bilder/feuerstahl-set.webp';
 import Foto from '../../components/Foto.astro';
 import QuellenKlappe from '../../components/QuellenKlappe.astro';
 import { SITE } from '../../site';
@@ -58,7 +60,8 @@ const krumen: Krume[] = [
   { name: data.title, pfad: pfade.artikel(eintrag.id) },
 ];
 
-// The title image is also the preview image of the article; without one, the site's default.
+// Keep the full-width original for sharing. Cropping the annotated German photo would cut off labels.
+const mitPraxis = eintrag.id === 'feuerstahl-benutzen';
 const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), alt: data.titelbild.alt } : undefined;
 // With a title image, an article that begins with the H2 "Kurz gesagt" / "In short" shows that section
 // before the photo: the photo is not in the header then but goes into the text before its second H2
@@ -68,8 +71,10 @@ const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), 
 // text instead (slot ohne-teilung), where it decodes "sync" as in the header.
 const fotoNachKurzGesagt = titelbild !== undefined && beginntMitKurzGesagt(eintrag.body ?? '', 'de');
 const fotoEigenschaften = titelbild && {
-  bild: titelbild.bild,
-  alt: titelbild.alt,
+  bild: mitPraxis ? setfoto : titelbild.bild,
+  alt: mitPraxis
+    ? 'Der flache Striker liegt über dem Feuerstahl. Rechts am Stab sitzt der helle Holzgriff.'
+    : titelbild.alt,
   sizes: '(min-width: 49rem) 47rem, calc(100vw - 32px)',
   oben: true,
   class: 'titelbild',
@@ -133,6 +138,12 @@ jsonLd.push(breadcrumbLd(krumen));
     <article>
       <header class="artikel-kopf">
         <h1>{einheitenSchuetzen(data.title)}</h1>
+        {mitPraxis && (
+          <div class="praxis-links">
+            <a href="#checkliste-die-wichtigsten-grundlagen-für-erfolgreiche-zündversuche">Zur Checkliste</a>
+            <a href="#fehlersuche">Zur Fehlersuche</a>
+          </div>
+        )}
         <p class="meta">
           Stand: <Datum datum={data.stand} /> · Autor: {data.autor}
           {data.updatedDate && (
@@ -161,7 +172,13 @@ jsonLd.push(breadcrumbLd(krumen));
 
       {fotoEigenschaften && fotoNachKurzGesagt ? (
         <Ueberschriften ab={2} artikel={ids} klasse="prose">
-          <Content />
+          {mitPraxis ? (
+            <Praxis>
+              <Content />
+            </Praxis>
+          ) : (
+            <Content />
+          )}
           <Foto slot="nach-kurz-gesagt" {...fotoEigenschaften} decoding="async" />
           <Foto slot="ohne-teilung" {...fotoEigenschaften} />
         </Ueberschriften>
@@ -229,3 +246,19 @@ jsonLd.push(breadcrumbLd(krumen));
     )}
   </div>
 </Base>
+
+<style is:global>
+  .praxis-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-block: 0 0.35rem;
+    font-weight: 650;
+  }
+  .artikel-kopf:has(.praxis-links) .kennzeichnung {
+    margin-bottom: 0;
+  }
+  .artikel-kopf:has(.praxis-links) + .prose > h2:first-child {
+    margin-top: var(--space-3);
+  }
+</style>

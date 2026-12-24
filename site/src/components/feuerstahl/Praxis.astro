@@ -1,0 +1,22 @@
+---
+import Funkenhilfe from './Funkenhilfe.astro';
+import Vorbereitung from './Vorbereitung.astro';
+
+// Preserve Markdown heading IDs and the standalone text edition.
+const html = await Astro.slots.render('default');
+const intro = html.indexOf('<h2 id="der-erste-versuch-es-passiert-nichts"');
+const nachIntro = html.indexOf('<h2 ', intro + 1);
+const zunder = html.indexOf('<h2 id="den-zunder-vorbereiten"');
+const nachZunder = html.indexOf('</h2>', zunder) + 5;
+if (intro < 0 || nachIntro <= intro || zunder < nachIntro || nachZunder <= zunder) {
+  throw new Error(
+    'Article sections for the fire starter illustrations changed. Check the placement of both components.',
+  );
+}
+---
+
+<Fragment set:html={html.slice(0, nachIntro)} />
+<Funkenhilfe />
+<Fragment set:html={html.slice(nachIntro, nachZunder)} />
+<Vorbereitung />
+<Fragment set:html={html.slice(nachZunder)} />
