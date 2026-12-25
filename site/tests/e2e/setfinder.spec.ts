@@ -21,11 +21,15 @@
 // Every set link of every combination leads to a page that exists, the card of the set in the comparison overview by
 // its id or a released product page. The supervision sentence of the age groups under 18 (operator, 24 December 2026)
 // stands in exactly the results under 18 as the script shows them, and its one link leads to the heading of the
-// section on supervision in the delivered article on children. On both start pages the button to
+// section on supervision in the delivered article on children. The sentence on the striker edges for beginners and under
+// 18 (operator, 25 December 2026) stands in exactly the results of right-handers where that rule applies, as the script
+// shows them, and the sharp edges are named exactly once where a filter on them applies (for left-handers by their own
+// sentence), never elsewhere; in English for the start result and one result of left-handers. On both start pages the button to
 // the set finder lies in the first phone screen. What each result says: tests/unit/setfinder-seite.test.ts.
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { schriftenDesTexts } from './hero-funken';
 import type { Sprache } from './hilfen';
@@ -37,6 +41,7 @@ import {
   AUSWAHL_TEXTE,
   erwartung,
   FELD_TEXTE,
+  kantenRegel,
   KOMBINATIONEN,
   rohSets,
   setLinks,
@@ -98,6 +103,35 @@ const AUFSICHT: Record<Sprache, { satz: string; ueberschrift: string; artikel: s
     artikel: 'en/blog/ferro-rods-with-children/',
   },
 };
+
+/**
+ * The sentence on the striker edges of right-handers where the rule for beginners and under 18 applies (operator,
+ * 25 December 2026), written out, the number from src/data/set-regeln.json; and the words that name the sharp edges in
+ * any sentence (also in the one for left-handers).
+ */
+const KANTEN_ZAHL = (
+  JSON.parse(readFileSync(new URL('../../src/data/set-regeln.json', import.meta.url), 'utf8')) as {
+    anfaenger_und_unter_18_min_kanten: number;
+  }
+).anfaenger_und_unter_18_min_kanten;
+const KANTEN: Record<Sprache, { satz: string; wort: RegExp; links: string }> = {
+  de: {
+    satz: `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${KANTEN_ZAHL} scharfe Kanten hat.`,
+    wort: /scharfe Kanten/g,
+    links: 'Für Linkshänder zeige ich nur Sets',
+  },
+  en: {
+    satz: `For beginners and anyone under 18, I show only sets whose striker has at least ${KANTEN_ZAHL} sharp edges.`,
+    wort: /sharp edges/g,
+    links: 'For left-handers, I show only sets',
+  },
+};
+/** Where the sharp edges are named in the rule sentence: the edge sentence of right-handers, or that of left-handers. */
+const kantenSaetze = (k: Kombination, text: string, sprache: Sprache) => ({
+  satz: text.split(KANTEN[sprache].satz).length - 1,
+  genannt: (text.match(KANTEN[sprache].wort) ?? []).length,
+  soll: { satz: k.hand === 'rechts' && kantenRegel(k) ? 1 : 0, genannt: k.hand === 'links' || kantenRegel(k) ? 1 : 0 },
+});
 
 const ROH = rohSets();
 /**
@@ -293,6 +327,19 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
         .map(([k]) => JSON.stringify(k)),
       'results with the supervision sentence where it does not belong, or without it under 18',
     ).toEqual([]);
+    // The sentence on the striker edges once in exactly the results of right-handers where the rule applies; the edges
+    // named once wherever a filter on them applies, never elsewhere.
+    expect(
+      ergebnisse.flatMap(([k, t]) => {
+        const x = kantenSaetze(k, t, 'de');
+        return x.satz === x.soll.satz && x.genannt === x.soll.genannt
+          ? []
+          : [`${JSON.stringify(k)}: ${JSON.stringify(x)}`];
+      }),
+      'results with the sentence on the striker edges where it does not belong, without it, or twice',
+    ).toEqual([]);
+    // control: the sentence is shown at all (17 of the 40 results)
+    expect(ergebnisse.filter(([, t]) => t.includes(KANTEN.de.satz))).toHaveLength(17);
     const einheiten = zahlUndEinheit(ergebnisse.map(([, t]) => t).join('|'));
     expect(einheiten.offen, 'number and unit with a normal space in the results shown').toEqual([]);
     expect(einheiten.geschuetzt, 'protected units in the results shown (control)').toBeGreaterThan(0);
@@ -348,9 +395,26 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     ersterBildschirm(l, 'en');
     await hoeheJeSchrift(page, 'en');
     await zeigt(page, 'en', START);
+    // the start result (from 18, right-handers, beginners): the sentence on the striker edges once
+    const start = (await region(page).textContent()) ?? '';
+    expect(kantenSaetze(START, start, 'en'), 'start result').toEqual(expect.objectContaining({ satz: 1, genannt: 1 }));
     const k: Kombination = { ...START, hand: 'links', zweck: 'fluchtrucksack' };
     await waehlen(page, 'en', k, START);
     await zeigt(page, 'en', k);
+    // left-handers: only their own sentence names the edges, also where the rule for beginners applies
+    const links = (await region(page).textContent()) ?? '';
+    expect(kantenSaetze(k, links, 'en'), 'left-handers from 18, bug-out bag').toEqual(
+      expect.objectContaining({ satz: 0, genannt: 1 }),
+    );
+    expect(links).toContain(KANTEN.en.links);
+    const anfaenger: Kombination = { ...k, zweck: 'anfaenger' };
+    await waehlen(page, 'en', anfaenger, k);
+    await zeigt(page, 'en', anfaenger);
+    const linksAnfaenger = (await region(page).textContent()) ?? '';
+    expect(kantenSaetze(anfaenger, linksAnfaenger, 'en'), 'left-handers from 18, beginners').toEqual(
+      expect.objectContaining({ satz: 0, genannt: 1 }),
+    );
+    expect(linksAnfaenger).toContain(KANTEN.en.links);
   });
 
   test('on both start pages the button to the set finder lies in the first phone screen', async ({ page }) => {

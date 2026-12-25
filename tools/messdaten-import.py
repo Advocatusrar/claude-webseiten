@@ -34,8 +34,8 @@ What it does:
   children (`kinderfreundlich`) and for left-handers (`linkshaender`) are not in the file as such: they are derived
   from its data by two rules of the operator (KINDER_MIN_GESAMTLAENGE_CM, LINKSHAENDER_MIN_KANTEN); a set that meets no
   rule keeps the default "ungeprueft" (the operator did not rate it "nein"). The operator's assessment of the hardness of
-  a rod (`harter_feuerstahl`, HARTE_FEUERSTAEHLE) is no measurement and not in the file either: it is written from a list
-  in this script, so that the next import does not delete it.
+  a rod (`harter_feuerstahl`, HARTE_FEUERSTAEHLE) is no measurement and not in the file either: it is written from the list
+  in site/src/data/set-regeln.json, so that the next import does not delete it.
 - Keeps the internal provenance of the file (program names, photo names) in `herkunft_intern` for traceability. The
   site never shows it.
 
@@ -280,7 +280,9 @@ KINDER_MIN_GESAMTLAENGE_CM = REGELN["kinder_min_gesamtlaenge_cm"]
 # - Left-handers: a set whose striker has at least this many sharp edges (`scharfe_kanten`) suits left-handers:
 #   `linkshaender: "ja"`.
 LINKSHAENDER_MIN_KANTEN = REGELN["linkshaender_min_kanten"]
-# Both limits are in src/data/set-regeln.json: the set finder names them in its rule sentences from the same file.
+# Both limits are in src/data/set-regeln.json, which the site reads too: the set finder names the left-hander limit in
+# its rule sentence, the page "Nach dem Feuerkurs" the length for children. The minimum rod lengths of the set finder's
+# age groups are not this limit, they come from src/data/rechner.json.
 
 
 def eignung_set(stab, striker):

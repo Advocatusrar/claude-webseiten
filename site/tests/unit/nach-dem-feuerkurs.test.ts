@@ -92,11 +92,13 @@ import {
   ALTERSSTUFEN,
   erwartung,
   HARTE_SETS,
+  kantenRegel,
   KOMBINATIONEN as SETFINDER_KOMBINATIONEN,
   kombiSchluessel,
   langGenug,
   NICHT_ANGEBOTEN,
   rohSets,
+  scharfGenug,
   START as SETFINDER_START,
 } from '../e2e/setfinder-erwartung';
 import { produkteAusDateien, produkttexteAusDateien, type Produkt } from './produktquellen';
@@ -644,8 +646,9 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
     // the set finder shows sets for every age group under 18, as „Welche Sets für ältere Kinder am besten passen …“ /
     // "which sets suit older children best" says: a best set at its start values (only the age changed), and for every
     // hand and purpose a set exactly when a measured set it offers meets the operator's filters there (rod length of
-    // the group, left-handers, gas stove; computed here from the raw files, without erwartung()). Whether the set finder
-    // itself shows what erwartung() expects: setfinder.test.ts, for all 40 combinations.
+    // the group, left-handers, the striker edges for beginners and under 18, gas stove; computed here from the raw
+    // files, without erwartung()). Whether the set finder itself shows what erwartung() expects: setfinder.test.ts, for
+    // all 40 combinations.
     expect(erwartet.setFinder, 'the sentence on the shorter rods of the other sets').toBe(true);
     const roh = rohSets();
     const stufen = ALTERSSTUFEN.filter((s) => s.bis < 18);
@@ -656,6 +659,7 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
           s.name.de !== NICHT_ANGEBOTEN &&
           langGenug(s.gesamtlaengeCm, k.alter) &&
           (k.hand !== 'links' || s.linkshaender === 'ja') &&
+          (!kantenRegel(k) || scharfGenug(s.scharfeKanten)) &&
           (k.zweck !== 'camping' || HARTE_SETS.includes(s.name.de)),
       );
     const gezeigt = (k: (typeof SETFINDER_KOMBINATIONEN)[number]) => erwartung(roh, k, sprache).treffer.length > 0;

@@ -27,19 +27,32 @@
 //   for an age group whose minimum length both hard sets miss gives no set (operator: leave it so).
 //   the build check pruefeRegeldaten() stops on a listed set without its product file or flag and on an unlisted set
 //   with the flag; the delivery note says only the parts that apply.
+// - The striker edges and the values for beginners (operator's decisions of 25 December 2026): for the purpose
+//   "beginners" and for every age group under 18 (whatever the purpose) only sets whose striker has at least 2 measured
+//   sharp edges, for all 40 combinations with synthetic sets (0, 1, 2, 3 edges and none measured; a missing value does
+//   not pass; from 18 the other purposes keep every set), next to the filter for left-handers; the places still among
+//   all sets, those without enough edges included; the number from its own key in src/data/set-regeln.json (written
+//   out there as 2, and the module follows another number in that key, not the one for left-handers); with another
+//   number there the sentence for left-handers names the stricter of the two where the filter of beginners and under 18
+//   applies too (3 if that key says 3, their own 2 if it says 1), their own 2 elsewhere, and in all 40 combinations and
+//   both languages the sentence on the edges names exactly the fewest edges of a set the module shows; with the real
+//   files the number of sets per age group with the filter. Beginners rank the usable rod length (not the overall
+//   one), the striker handle and the cord buffer; the other purposes keep their values.
 // The page that shows the result: setfinder-seite.test.ts and tests/e2e/setfinder.spec.ts.
 import type { CollectionEntry } from 'astro:content';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import regeln from '../../src/data/set-regeln.json';
 import {
   ALLE_AUSWAHLEN,
   alleErgebnisse,
   ALTERSGRUPPEN as MODUL_ALTERSGRUPPEN,
   altersgruppeDaten,
+  ANFAENGER_UND_UNTER_18_MIN_KANTEN,
   finde,
   finderSets,
   pruefeRegeldaten,
   STARTWAHL,
+  ZWECK_WERTE as MODUL_ZWECK_WERTE,
   type Ergebnis,
   type FinderSet,
 } from '../../src/lib/setfinder';
@@ -51,13 +64,17 @@ import {
   altersstufe,
   erwartung,
   HARTE_SETS,
+  KANTEN_MIN,
+  kantenRegel,
   KINDER_MIN_CM,
   KOMBINATIONEN,
   LINKSHAENDER_MIN_KANTEN,
   NICHT_ANGEBOTEN,
   OHNE_STRIKER_SETS,
   rohSets,
+  scharfGenug,
   START,
+  ZWECK_WERTE,
   type Alter,
   type Erwartung,
   type Kombination,
@@ -71,11 +88,14 @@ const ROH = rohSets();
 /** Id of the set never offered, from the files. */
 const NICHT_ANGEBOTEN_ID = ROH.find((s) => s.name.de === NICHT_ANGEBOTEN)!.id;
 
-/** The sets in the order of the module, all of them: the first three, then those after them (left out, still ranked). */
-function ganzeReihenfolge(sets: readonly FinderSet[], k: Kombination, sprache: Sprache): string[] {
+/**
+ * The sets in the order of the module, all of them: the first three, then those after them (left out, still ranked).
+ * `f` is the module's finde(), or that of a module imported with other rule data.
+ */
+function ganzeReihenfolge(sets: readonly FinderSet[], k: Kombination, sprache: Sprache, f = finde): string[] {
   const gesehen: string[] = [];
   for (let runde = 0; runde < sets.length; runde++) {
-    const e = finde(sets, k, sprache, [NICHT_ANGEBOTEN_ID, ...gesehen]);
+    const e = f(sets, k, sprache, [NICHT_ANGEBOTEN_ID, ...gesehen]);
     const ids = [e.passt?.id, ...e.alternativen.map((a) => a.id)].filter((x): x is string => x !== undefined);
     if (ids.length === 0) break;
     gesehen.push(...ids);
@@ -159,6 +179,8 @@ type Angaben = Partial<Record<Wert, number>> & {
   hart?: boolean;
   keineSchnur?: boolean;
   ohneStriker?: boolean;
+  /** Sharp edges of the striker (scharfe_kanten); undefined: not measured. */
+  kanten?: number;
 };
 
 /** A set as finderSets() gives it, with only the values the finder reads. */
@@ -183,15 +205,27 @@ function set(id: string, a: Angaben): FinderSet {
         bauart: a.bauart ?? 'blanker-stab',
       },
     },
-    striker: { id: `striker-${id}`, name: id, m: { nutzbarer_griff_cm: a.griff } },
+    striker: { id: `striker-${id}`, name: id, m: { nutzbarer_griff_cm: a.griff, scharfe_kanten: a.kanten } },
     kinderfreundlich: a.kinder ? 'ja' : 'ungeprueft',
     linkshaender: a.links ? 'ja' : 'ungeprueft',
     harterFeuerstahl: a.hart ? 'ja' : 'ungeprueft',
   } as unknown as FinderSet;
 }
 
-/** Every value given: the same middle values for all, so that only what a test changes decides. */
-const MITTE = { gesamt: 12, nutzbar: 7, schnur: 10, durchmesser: 10, griff: 4, puffer: 0, grifflaenge: 5 };
+/**
+ * Every value given: the same middle values for all, so that only what a test changes decides; a striker with as many
+ * sharp edges as beginners and under 18 need (KANTEN_MIN), so that this filter decides only where a test changes it.
+ */
+const MITTE = {
+  gesamt: 12,
+  nutzbar: 7,
+  schnur: 10,
+  durchmesser: 10,
+  griff: 4,
+  puffer: 0,
+  grifflaenge: 5,
+  kanten: KANTEN_MIN,
+};
 const auswahl = (
   zweck: Kombination['zweck'],
   alter: Kombination['alter'] = 'ab18',
@@ -204,11 +238,12 @@ const auswahl = (
 const reihe = (e: Ergebnis) => [e.passt?.id, ...e.alternativen.map((a) => a.id)].filter((x) => x !== undefined);
 
 describe('set finder: tie-breaks, in this order', () => {
-  // "griff" and "holz" equal to "besser" in every value of every purpose but the usable rod length, where "besser" is
-  // ahead: so "besser" has the better overall rank. Names chosen against the rule each time.
+  // "griff" and "holz" equal to "besser" in every value of every purpose but the free cord length (a value of the overall
+  // rank only, no longer the usable rod length, which beginners rank since 25 December 2026), where "besser" is ahead:
+  // so "besser" has the better overall rank. Names chosen against the rule each time.
   const sets = [
     set('griff', { ...MITTE, name: 'Zulu', bauart: 'separater-griff', hart: true }),
-    set('besser', { ...MITTE, nutzbar: 9, name: 'Alpha', hart: true }),
+    set('besser', { ...MITTE, schnur: 12, name: 'Alpha', hart: true }),
     set('holz', { ...MITTE, name: 'Yankee', bauart: 'buchenholzgriff', hart: true }),
     set('metall', { ...MITTE, name: 'Xray', bauart: 'ganzer-metallstab', hart: true }),
   ];
@@ -227,11 +262,20 @@ describe('set finder: tie-breaks, in this order', () => {
     expect(reihe(finde(sets, auswahl(zweck), 'de', []))[0]).toBe('besser');
   });
 
+  it('beginners: equal sums of their values, so the overall rank decides there and not the sum (control)', () => {
+    // the free cord length is no value of the beginners: all four sets have the same sum, "besser" wins by the tie-break
+    expect(ZWECK_WERTE.anfaenger).not.toContain('schnur');
+    const e = finde(sets, auswahl('anfaenger'), 'de', []);
+    expect(e.anzahl).toBe(4);
+    // then the name, no handle rule: Xray before Yankee before Zulu
+    expect(reihe(e)).toEqual(['besser', 'metall', 'holz']);
+  });
+
   it('the overall rank wins before the name, and the name last, alphabetically in German', () => {
     const gleich = [
       set('pfeil', { ...MITTE, name: 'Pfeil' }),
       set('oedland', { ...MITTE, name: 'Ödland' }),
-      set('vorn', { ...MITTE, nutzbar: 8, name: 'Zebra' }),
+      set('vorn', { ...MITTE, schnur: 11, name: 'Zebra' }),
     ];
     // "Zebra" has the better overall rank; "Ödland" comes before "Pfeil" in German (not by code point: Ö after P).
     expect(reihe(finde(gleich, auswahl('anfaenger'), 'de', []))).toEqual(['vorn', 'oedland', 'pfeil']);
@@ -249,10 +293,10 @@ describe('set finder: tie-breaks, in this order', () => {
 
 describe('set finder: places and filters', () => {
   it('counts a missing value as the last place (the number of sets), not as no value', () => {
-    // "ohne" is first in overall rod length and striker handle but has no cord buffer: 1 + 1 + 4 = 6 against 2 + 2 + 1.
+    // "ohne" is first in usable rod length and striker handle but has no cord buffer: 1 + 1 + 4 = 6 against 2 + 2 + 1.
     const sets = [
-      set('ohne', { ...MITTE, gesamt: 30, griff: 9, puffer: undefined }),
-      set('mit', { ...MITTE, gesamt: 20, griff: 8, puffer: 5 }),
+      set('ohne', { ...MITTE, nutzbar: 11, griff: 9, puffer: undefined }),
+      set('mit', { ...MITTE, nutzbar: 10, griff: 8, puffer: 5 }),
       set('c', { ...MITTE }),
       set('d', { ...MITTE }),
     ];
@@ -264,9 +308,9 @@ describe('set finder: places and filters', () => {
 
   it('computes the places among all sets, the one never offered and those filtered out included, then filters', () => {
     const sets = [
-      set('gross', { ...MITTE, gesamt: 30, griff: 9 }),
-      set('aus', { ...MITTE, gesamt: 25, griff: 8, links: true }),
-      set('links', { ...MITTE, gesamt: 20, griff: 7, links: true }),
+      set('gross', { ...MITTE, gesamt: 30, nutzbar: 20, griff: 9 }),
+      set('aus', { ...MITTE, gesamt: 25, nutzbar: 15, griff: 8, links: true }),
+      set('links', { ...MITTE, gesamt: 20, nutzbar: 10, griff: 7, links: true }),
     ];
     const e = finde(sets, auswahl('anfaenger', '5-8', 'links'), 'de', ['aus']);
     expect(e.anzahl).toBe(1);
@@ -278,8 +322,8 @@ describe('set finder: places and filters', () => {
         .map((v) => [v.wert, v.platz, v.von])
         .sort(),
     ).toEqual([
-      ['gesamt', 3, 3],
       ['griff', 3, 3],
+      ['nutzbar', 3, 3],
     ]);
   });
 
@@ -357,12 +401,14 @@ describe('set finder: the age groups are those of the age calculator (operator 1
   });
 
   it('the number of sets per age group without the other filters (right-handers, beginners), as the data give it', () => {
-    // with the data of 18 December 2026: 3, 5, 9, 12 and 12 sets
-    const anzahl = (alter: Alter) =>
+    // with the data of 18 December 2026 by the length alone: 3, 5, 9, 12 and 12 sets; with the edges for beginners
+    // (25 December 2026): 2, 2, 5, 8 and 8
+    const langeSets = (alter: Alter) =>
       ROH.filter((s) => s.name.de !== NICHT_ANGEBOTEN && s.gesamtlaengeCm !== undefined).filter(
         (s) => Math.round(s.gesamtlaengeCm! * 100) >= altersstufe(alter).mindestMm * 10,
-      ).length;
-    const soll = ALTER_WERTE.map(anzahl);
+      );
+    const nurLaenge = ALTER_WERTE.map((alter) => langeSets(alter).length);
+    const soll = ALTER_WERTE.map((alter) => langeSets(alter).filter((s) => scharfGenug(s.scharfeKanten)).length);
     for (const sprache of SPRACHEN) {
       const sets = finderSets(produkteAusDateien(), sprache);
       expect(
@@ -378,6 +424,31 @@ describe('set finder: the age groups are those of the age calculator (operator 1
     // control: the groups split the sets (otherwise the filter would show nothing)
     expect(soll[0]).toBeGreaterThan(0);
     expect(soll[0]).toBeLessThan(soll.at(-1)!);
+    // control: the edges take sets away in the real data, in every age group
+    for (const [i, alter] of ALTER_WERTE.entries())
+      expect(soll[i], `${alter}: fewer sets with the edges`).toBeLessThan(nurLaenge[i]);
+  });
+
+  it('the number of sets per age group for the other purposes of right-handers: the edges under 18 only, from 18 the length alone', () => {
+    // with the data of 25 December 2026: gloves and bug-out bag 2, 2, 5, 8 and from 18 12 sets
+    const anzahl = (alter: Alter, mitKanten: boolean) =>
+      ROH.filter(
+        (s) =>
+          s.name.de !== NICHT_ANGEBOTEN &&
+          s.gesamtlaengeCm !== undefined &&
+          Math.round(s.gesamtlaengeCm * 100) >= altersstufe(alter).mindestMm * 10 &&
+          (!mitKanten || scharfGenug(s.scharfeKanten)),
+      ).length;
+    for (const sprache of SPRACHEN) {
+      const ergebnisse = alleErgebnisse(finderSets(produkteAusDateien(), sprache), sprache);
+      for (const zweck of ['fluchtrucksack', 'handschuhe'] as const)
+        expect(
+          ALTER_WERTE.map((alter) => ergebnisse.find((e) => schluesselVon(e) === `${alter}|rechts|${zweck}`)!.anzahl),
+          `${zweck} (${sprache})`,
+        ).toEqual(ALTER_WERTE.map((alter) => anzahl(alter, altersstufe(alter).von < 18)));
+    }
+    // control: from 18 the edges would take sets away, so "no filter from 18" is seen
+    expect(anzahl('ab18', true)).toBeLessThan(anzahl('ab18', false));
   });
 
   it('the gas stove gives no set for an age group whose minimum length both hard sets miss (operator: leave it so)', () => {
@@ -447,6 +518,183 @@ describe('set finder: advantages and the number of sets shown', () => {
     expect([zwei.anzahl, reihe(zwei).length, zwei.alternativen.length]).toEqual([2, 2, 1]);
     const keins = finde(sets, auswahl('camping', '5-8'), 'de', []);
     expect(keins).toEqual(expect.objectContaining({ anzahl: 0, passt: undefined, alternativen: [] }));
+  });
+});
+
+// ---------- The striker edges and the values for beginners (operator, 25 December 2026) ----------
+
+const kombi = (k: Kombination) => `${k.alter}|${k.hand}|${k.zweck}`;
+
+describe('set finder: the striker edges for beginners and under 18 (operator 25 December 2026)', () => {
+  // Strikers with 0, 1, 2 (the limit), 3 sharp edges and one without the measurement; every rod long enough for every age
+  // group, every set rated for left-handers and hard, so that only the edges decide.
+  const KANTEN = [0, 1, KANTEN_MIN, KANTEN_MIN + 1, undefined];
+  const idVon = (k: number | undefined) => `kanten-${k ?? 'ohne'}`;
+  const sets = KANTEN.map((k) => set(idVon(k), { ...MITTE, gesamt: 25, links: true, hart: true, kanten: k }));
+
+  it('applies to the purpose "beginners" and to every age group under 18, so not only to the three other purposes from 18 (6 of 40)', () => {
+    expect(KANTEN_MIN).toBe(2);
+    expect(KOMBINATIONEN.filter((k) => !kantenRegel(k)).map(kombi)).toEqual([
+      'ab18|rechts|fluchtrucksack',
+      'ab18|rechts|handschuhe',
+      'ab18|rechts|camping',
+      'ab18|links|fluchtrucksack',
+      'ab18|links|handschuhe',
+      'ab18|links|camping',
+    ]);
+  });
+
+  it.each(KOMBINATIONEN.map((k) => [kombi(k), k] as const))(
+    '%s: where the rule applies only strikers with at least 2 sharp edges (1 and none measured do not pass), elsewhere every set',
+    (_, k) => {
+      const soll = kantenRegel(k) ? [idVon(KANTEN_MIN), idVon(KANTEN_MIN + 1)] : KANTEN.map(idVon);
+      expect(ganzeReihenfolge(sets, k, 'de').sort()).toEqual([...soll].sort());
+    },
+  );
+
+  it('is a filter next to the one for left-handers, which still reads only the rating of the set', () => {
+    const paar = [
+      // enough edges, not rated for left-handers
+      set('scharf-rechts', { ...MITTE, kanten: 3 }),
+      // rated for left-handers, but only one edge measured (synthetic: the real ratings follow the edges)
+      set('links-stumpf', { ...MITTE, links: true, kanten: 1 }),
+      set('beides', { ...MITTE, links: true, kanten: 2 }),
+    ];
+    const zeigt = (zweck: Kombination['zweck'], alter: Alter, hand: Kombination['hand']) =>
+      ganzeReihenfolge(paar, auswahl(zweck, alter, hand), 'de').sort();
+    expect(zeigt('anfaenger', 'ab18', 'rechts')).toEqual(['beides', 'scharf-rechts']);
+    expect(zeigt('anfaenger', 'ab18', 'links')).toEqual(['beides']);
+    expect(zeigt('handschuhe', '15-17', 'links')).toEqual(['beides']);
+    // from 18 the other purposes: the left-hander filter alone, by the rating
+    expect(zeigt('handschuhe', 'ab18', 'links')).toEqual(['beides', 'links-stumpf']);
+    expect(zeigt('handschuhe', 'ab18', 'rechts')).toEqual(['beides', 'links-stumpf', 'scharf-rechts']);
+  });
+
+  it('computes the places among all sets, those with too few or no measured edges included, then filters', () => {
+    const drei = [
+      set('stumpf', { ...MITTE, nutzbar: 12, griff: 9, kanten: 1 }),
+      set('ohne', { ...MITTE, nutzbar: 11, griff: 8, kanten: undefined }),
+      set('scharf', { ...MITTE, nutzbar: 10, griff: 7, kanten: 2 }),
+    ];
+    const e = finde(drei, auswahl('anfaenger'), 'de', []);
+    expect([e.anzahl, reihe(e)]).toEqual([1, ['scharf']]);
+    // among the one set left it would be place 1 of 1 everywhere
+    expect(e.passt!.vorteile.map((v) => [v.wert, v.platz, v.von])).toEqual([
+      ['puffer', 1, 3],
+      ['nutzbar', 3, 3],
+      ['griff', 3, 3],
+    ]);
+  });
+});
+
+describe('set finder: the number of edges comes from its own key in src/data/set-regeln.json', () => {
+  const REGELN = '../../src/data/set-regeln.json';
+  afterEach(() => {
+    vi.doUnmock(REGELN);
+    vi.resetModules();
+  });
+
+  /** The module and its texts with another number of edges for beginners and under 18 in set-regeln.json. */
+  async function mitKanten(n: number) {
+    vi.resetModules();
+    vi.doMock(REGELN, () => ({ default: { ...regeln, anfaenger_und_unter_18_min_kanten: n } }));
+    return { modul: await import('../../src/lib/setfinder'), texte: await import('../../src/lib/setfinder-texte') };
+  }
+
+  it('is 2 there (the operator, written out), in its own key; the module and its sentence follow another number there', async () => {
+    expect(regeln.anfaenger_und_unter_18_min_kanten).toBe(KANTEN_MIN);
+    expect(ANFAENGER_UND_UNTER_18_MIN_KANTEN).toBe(KANTEN_MIN);
+    const { modul, texte } = await mitKanten(3);
+    expect(modul.ANFAENGER_UND_UNTER_18_MIN_KANTEN).toBe(3);
+    const sets = [1, 2, 3, 4].map((k) => set(`k${k}`, { ...MITTE, gesamt: 25, links: true, kanten: k }));
+    for (const a of [auswahl('anfaenger'), auswahl('handschuhe', '5-8'), auswahl('fluchtrucksack', '15-17', 'links')])
+      expect(reihe(modul.finde(sets, a, 'de', [])).sort(), JSON.stringify(a)).toEqual(['k3', 'k4']);
+    // from 18 the other purposes: no edge filter, whatever the number
+    expect(modul.finde(sets, auswahl('handschuhe'), 'de', []).anzahl).toBe(4);
+    const rechts = { alter: 'ab18', hand: 'rechts', zweck: 'anfaenger' } as const;
+    expect(texte.regelTeile(rechts, 'de').kanten).toBe(
+      'Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens 3 scharfe Kanten hat.',
+    );
+    expect(texte.regelTeile(rechts, 'en').kanten).toBe(
+      'For beginners and anyone under 18, I show only sets whose striker has at least 3 sharp edges.',
+    );
+  });
+
+  // The sentences on the edges as the operator worded them, with the number they name.
+  const LINKS_SATZ: Record<Sprache, (n: number) => string> = {
+    de: (n) => `Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${n} scharfe Kanten hat.`,
+    en: (n) => `For left-handers, I show only sets whose striker has at least ${n} sharp edges.`,
+  };
+  const KANTEN_SATZ: Record<Sprache, (n: number) => string> = {
+    de: (n) => `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${n} scharfe Kanten hat.`,
+    en: (n) => `For beginners and anyone under 18, I show only sets whose striker has at least ${n} sharp edges.`,
+  };
+
+  it.each([
+    [3, 3],
+    [1, LINKSHAENDER_MIN_KANTEN],
+  ])(
+    'that number %i: the sentence for left-handers names %i where that filter applies too (the stricter number), its own 2 elsewhere; every sentence on the edges names the fewest edges of a set shown',
+    async (n, strenger) => {
+      expect(regeln.linkshaender_min_kanten, 'the limit of the left-handers').toBe(LINKSHAENDER_MIN_KANTEN);
+      const { modul, texte } = await mitKanten(n);
+      const ist = KOMBINATIONEN.flatMap((k) =>
+        SPRACHEN.map((sprache) => {
+          const { links, kanten } = texte.regelTeile(k, sprache);
+          return [kombi(k), sprache, links, kanten];
+        }),
+      );
+      const soll = KOMBINATIONEN.flatMap((k) =>
+        SPRACHEN.map((sprache) => [
+          kombi(k),
+          sprache,
+          k.hand === 'links' ? LINKS_SATZ[sprache](kantenRegel(k) ? strenger : LINKSHAENDER_MIN_KANTEN) : undefined,
+          k.hand === 'rechts' && kantenRegel(k) ? KANTEN_SATZ[sprache](n) : undefined,
+        ]),
+      );
+      expect(ist).toEqual(soll);
+      // What the module shows says the same: strikers with 0 to 4 edges, rated for left-handers from 2 edges as the
+      // real ratings are, every rod long enough for every age group and hard; the sentence on the edges (where one
+      // stands) names exactly the fewest edges of a set shown, so never less than is filtered and never more.
+      const sets = [0, 1, 2, 3, 4].map((kanten) =>
+        set(`k${kanten}`, { ...MITTE, gesamt: 25, hart: true, links: kanten >= LINKSHAENDER_MIN_KANTEN, kanten }),
+      );
+      const genannt = KOMBINATIONEN.map((k) => {
+        const { links, kanten } = texte.regelTeile(k, 'de');
+        const satz = links ?? kanten;
+        return [kombi(k), satz === undefined ? undefined : Number(/mindestens (\d+) scharfe/.exec(satz)?.[1])];
+      });
+      const gezeigt = KOMBINATIONEN.map((k) => {
+        const wenigste = Math.min(...ganzeReihenfolge(sets, k, 'de', modul.finde).map((id) => Number(id.slice(1))));
+        return [kombi(k), k.hand === 'links' || kantenRegel(k) ? wenigste : undefined];
+      });
+      expect(genannt).toEqual(gezeigt);
+    },
+  );
+});
+
+describe('set finder: the values of each purpose (beginners since 25 December 2026)', () => {
+  it('beginners rank the usable rod length, the striker handle and the cord buffer; the other purposes keep their values', () => {
+    expect(MODUL_ZWECK_WERTE).toEqual(ZWECK_WERTE);
+    expect(ZWECK_WERTE).toEqual({
+      anfaenger: ['nutzbar', 'griff', 'puffer'],
+      fluchtrucksack: ['gesamt', 'griff', 'grifflaenge', 'durchmesser'],
+      handschuhe: ['griff', 'grifflaenge', 'durchmesser'],
+      camping: ['nutzbar', 'gesamt', 'schnur', 'durchmesser', 'griff'],
+    });
+  });
+
+  it('beginners: a longer usable rod wins over a longer rod overall; the bug-out bag still ranks the overall length', () => {
+    const sets = [
+      set('lang', { ...MITTE, gesamt: 30, nutzbar: 5 }),
+      set('nutzbar', { ...MITTE, gesamt: 15, nutzbar: 12 }),
+      set('mitte', { ...MITTE, gesamt: 20, nutzbar: 8 }),
+    ];
+    const anfaenger = finde(sets, auswahl('anfaenger'), 'de', []);
+    expect(reihe(anfaenger)).toEqual(['nutzbar', 'mitte', 'lang']);
+    expect(anfaenger.passt!.vorteile.map((v) => v.wert)).toContain('nutzbar');
+    expect(anfaenger.passt!.vorteile.map((v) => v.wert)).not.toContain('gesamt');
+    expect(reihe(finde(sets, auswahl('fluchtrucksack'), 'de', []))).toEqual(['lang', 'mitte', 'nutzbar']);
   });
 });
 

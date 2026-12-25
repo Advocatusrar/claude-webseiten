@@ -1,4 +1,5 @@
 ---
+# TEXT VOM BETREIBER (freigegeben am 2026-12-25): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Feuerstahl richtig benutzen: Grundlagen für Anfänger"
 description: "Glänzendes Metall freilegen, Striker flach anlegen und ruhig halten, Stab zurückziehen: So schlagen Anfänger die ersten Funken mit dem Feuerstahl."
 pubDate: 2026-12-02

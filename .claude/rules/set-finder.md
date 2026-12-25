@@ -15,9 +15,20 @@ Pfade wie `src/…` und `tests/…` gelten ab `site/`, `docs/…` und `tools/…
 `Setfinder.astro` und `SetfinderErgebnis.astro`). Drei Dropdowns (Altersgruppe, Standard ab 18; Hand; Anwendungszweck) zeigen das
 beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
 
-- **Rechenregeln des Betreibers** (freigegeben am 14.12.2026, Altersstufen am 18.12.2026): stehen vollständig im Kopfkommentar von
+- **Rechenregeln des Betreibers** (freigegeben am 14.12.2026, Altersstufen am 18.12.2026, Kanten und Werte für Anfänger am
+  25.12.2026): stehen vollständig im Kopfkommentar von
   `src/lib/setfinder.ts` (Plätze, Filter, Reihenfolge, Gleichstand, Ausnahmen). Der größte Messwert hat Platz 1, der kleinste Durchschnitt der Plätze gewinnt. Vor jeder Änderung dort lesen, Regeln nur mit
   Freigabe des Betreibers ändern und den Kommentar mitziehen.
+- **Scharfe Kanten** (Betreiber, 25.12.2026): Beim Zweck „Für Anfänger“ und bei jeder Altersgruppe unter 18 (bei jedem
+  Zweck) zeigt der Set-Finder nur Sets, deren Striker mindestens 2 gemessene scharfe Kanten hat; fehlt der Wert, fällt das
+  Set heraus. Die Zahl steht in `src/data/set-regeln.json` (`anfaenger_und_unter_18_min_kanten`), der Linkshänder-Filter
+  bleibt daneben. Die Plätze werden weiter unter allen 13 Sets berechnet. Rechtshänder lesen dazu im Regel-Satz „Für
+  Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens 2 scharfe Kanten hat.“, Linkshänder nur den
+  Linkshänder-Satz, sodass die Aussage genau einmal dasteht.
+- **Werte für Anfänger** (Betreiber, 25.12.2026): nutzbare Stablänge, nutzbarer Griff des Strikers und Puffer der Schnur.
+  Fluchtrucksack, Handschuhe, Camping und die Mindest-Gesamtlängen je Altersstufe rechnen mit ihren bisherigen Werten.
+- **Wirkung der Hand:** Mit den heutigen Daten ändert die Wahl der Hand die Sets nur ab 18 Jahren beim Fluchtrucksack und
+  bei den Handschuhen.
 - **Aufbau:** Texte in `src/lib/setfinder-texte.ts` (Deutsch und Englisch), Skript in `src/lib/setfinder-client.ts`, Platz-Helfer in
   `src/lib/messdaten.ts`. Alles wird beim Build aus den Produktdaten berechnet, nichts von Hand eingetragen. Die Seite enthält alle
   40 Kombinationen (5 × 2 × 4) als `<template>`. Ohne JavaScript steht statt des Ergebnisses ein Link auf die Set-Karten des

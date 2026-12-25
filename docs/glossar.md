@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 24.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 25.12.2026.
 
 ## Schreibweise
 
@@ -510,6 +510,8 @@ Tabelle: Begriffe des Set-Finders
 | Altersgruppe                                                  | age group                               | Auswahl seit 18.12.2026 „5 bis 8 Jahre“ bis „ab 18 Jahren“: „Age 5 to 8“, „Age 9 to 11“, „Age 12 to 14“, „Age 15 to 17“, „Age 18 and over“ („age“ vor der Zahl wie bei „from age 5“)           |
 | Für Kinder von 5 bis 8 Jahren zeige ich nur Sets, deren Stab insgesamt mindestens 20 cm lang ist. (Regel-Satz je Altersstufe; „Jugendliche“ bei 15 bis 17, „Erwachsene ab 18 Jahren“) | For children aged 5 to 8, I show only sets whose rod is at least 20 cm long overall. (teenagers aged 15 to 17; adults aged 18 and over) | Die Länge kommt aus `rechner.json`; „Kinder“: „children“, „Jugendliche“: „teenagers“ |
 | Nur mit einem Erwachsenen direkt daneben. (Satz hinter dem Regel-Satz je Altersstufe unter 18) | Only with an adult right beside them. | Seit 24.12.2026; „them“ passt zu „children“ und „teenagers“, „right beside them“ wie im festen Aufsichtssatz |
+| Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens 2 scharfe Kanten hat. (Regel-Satz für Rechtshänder, wo dieser Filter gilt) | For beginners and anyone under 18, I show only sets whose striker has at least 2 sharp edges. | Seit 25.12.2026; die Zahl kommt aus `set-regeln.json`; Linkshänder lesen nur ihren eigenen Satz |
+| Für Anfänger zählt nach meiner Regel: nutzbare Stablänge, nutzbarer Griff des Strikers und Puffer der Schnur (reicht die Schnur bis zur Stabspitze), gleich gewichtet. (Regel-Satz des Zwecks) | For beginners, what counts under my rule is: usable rod length, usable striker handle and cord buffer (does the cord reach the rod tip), weighted equally. | Seit 25.12.2026 „nutzbare Stablänge“ statt „Gesamtlänge des Stabs“ |
 | Anwendungszweck                                               | purpose                                 | Auswahlfeld                                                                                                                                                 |
 | Für Anfänger                                                  | For beginners                           | Auswahl                                                                                                                                                     |
 | Für Nutzung mit Handschuhen                                   | For use with gloves                     | Auswahl; im Satz „Für die Nutzung mit Handschuhen“: „For use with gloves“                                                                                   |

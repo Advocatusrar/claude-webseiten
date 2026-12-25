@@ -1,7 +1,7 @@
 ---
 // The set finder, German or English: three native dropdowns (age group, hand, purpose), the result region and the note.
 // Logic and data: src/lib/setfinder.ts (computed from src/content/produkte at build time, nothing entered by hand), texts:
-// src/lib/setfinder-texte.ts, one result: SetfinderErgebnis.astro. The page contains the result of each of the 16
+// src/lib/setfinder-texte.ts, one result: SetfinderErgebnis.astro. The page contains the result of each of the 40
 // combinations as a <template>; the script (src/lib/setfinder-client.ts, a file of the site itself: script-src 'self')
 // only switches which one is shown. The start combination is in the HTML already, so nothing jumps when the script runs.
 // Without JavaScript (no mark `mit-skript` on <html>, src/lib/mit-skript.js) the dropdowns and the result are not shown;
@@ -45,7 +45,7 @@ const stand = nachweis(produkte)?.stand;
 for (const id of AUSGENOMMEN)
   if (!sets.some((s) => s.id === id)) throw new Error(`Set finder: excluded set "${id}" is not a measured set`);
 const ergebnisse = alleErgebnisse(sets, sprache);
-// The start combination is one of the 16 (typed as `Auswahl`), so it has a result.
+// The start combination is one of the 40 (typed as `Auswahl`), so it has a result.
 const start = ergebnisse.find((e) => schluessel(e.auswahl) === schluessel(STARTWAHL))!;
 
 // Product page where the set has a released one, otherwise its card in the comparison overview (id of the card = product id).

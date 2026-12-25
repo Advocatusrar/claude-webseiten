@@ -1,30 +1,34 @@
 // The expected result of the set finder (/set-finder/, /en/set-finder/) for each of its 40 combinations, computed here
-// from the product files themselves (the JSON in src/content/produkte, read raw) by the operator's rules of
-// 14 December 2026 as approved (outline of the set finder with the clarifications after the double check, which win
-// over the first sections). Never through src/lib/messdaten.ts or src/lib/setfinder.ts, which are under test: a wrong
-// place, filter or order there must fail the tests, not become their expectation. Shared by the unit tests
-// (tests/unit/setfinder*.test.ts) and the browser test (setfinder.spec.ts). Pure functions only.
+// from the product files themselves (the JSON in src/content/produkte, read raw) by the operator's rules of 14 December
+// 2026 as approved (outline of the set finder with the clarifications after the double check, which win over the first
+// sections), with his changes of 18 and 25 December 2026. Never through src/lib/messdaten.ts or src/lib/setfinder.ts,
+// which are under test: a wrong place, filter or order there must fail the tests, not become their expectation. Shared
+// by the unit tests (tests/unit/setfinder*.test.ts) and the browser test (setfinder.spec.ts). Pure functions only.
 //
 // The rules, as the operator gave them:
 // - Places are computed among ALL measured sets (13, "Bushmen Hardy XL, ab Werk" included), the larger value takes the
 //   better place, equal values share it (1, 2, 2, 4); a set without the value has no place for it ("von n" counts only
 //   the sets with the value, so the free cord length and the buffer are "of 12"). Only then the filters apply.
 // - Order per purpose: the mean of the places of the values named for it, all equally weighted; a missing value counts
-//   as the last place (the number of measured sets), as for the overall rank. Beginners: overall rod length, usable
-//   striker handle, cord buffer. Gloves: usable striker handle, usable handle length on the rod, rod diameter. Bug-out
-//   bag: overall rod length plus the values of gloves. Gas stove: the overall rank (the five values of
-//   the product page: usable rod length, overall rod length, free cord length, rod diameter, usable striker handle).
+//   as the last place (the number of measured sets), as for the overall rank. Beginners (operator, 25 December 2026):
+//   usable rod length, usable striker handle, cord buffer (before, the overall rod length). Gloves: usable striker
+//   handle, usable handle length on the rod, rod diameter. Bug-out bag: overall rod length plus the values of gloves.
+//   Gas stove: the overall rank (the five values of the product page: usable rod length, overall rod length, free cord
+//   length, rod diameter, usable striker handle).
 // - Tie, in this order: (a) for gloves and the bug-out bag only, a rod with a handle of its own (design
 //   "separater-griff" or "buchenholzgriff") wins; (b) the better overall rank; (c) the name,
 //   alphabetically in the language.
 // - Filters (age groups since the operator's decision of 18 December 2026): each age group of the age calculator
 //   (src/data/rechner.json: 5 to 8, 9 to 11, 12 to 14, 15 to 17, from 18; read raw through altersrechner.ts) only sets
 //   whose rod is at least as long overall as the minimum length of that group (20, 15, 12, 9.5, 7.5 cm; compared in
-//   hundredths of a cm, so 19.95 cm is not 20 cm); left-handers only
-//   linkshaender "ja" (striker with at least two sharp edges); the gas stove only the sets the operator assessed as hard
-//   (14 December 2026: the Wildo Fire-Flash Pro Large and the Light My Fire Army, by name here, not read from the files,
-//   whose harter_feuerstahl tests/unit/setfinder.test.ts checks against this list). "Bushmen Hardy XL, ab Werk" is
-//   never offered.
+//   hundredths of a cm, so 19.95 cm is not 20 cm); left-handers only linkshaender "ja" (striker with at least two sharp
+//   edges); for the purpose "beginners" and for every age group under 18 (whatever the purpose; under 18 read from the
+//   ages of the group, not from its key) only sets whose striker has at least two sharp edges by its own measurement
+//   scharfe_kanten, a missing value does not pass (operator, 25 December 2026; the number written out here, KANTEN_MIN,
+//   tests/unit/setfinder.test.ts checks src/data/set-regeln.json against it); the gas stove only the sets the operator
+//   assessed as hard (14 December 2026: the Wildo Fire-Flash Pro Large and the Light My Fire Army, by name here, not
+//   read from the files, whose harter_feuerstahl tests/unit/setfinder.test.ts checks against this list). "Bushmen Hardy
+//   XL, ab Werk" is never offered.
 // - Shown: the best set and up to two alternatives. A set without cord or without a striker in the delivery is never
 //   the best set (operator's decision of 14 December 2026): the first other set in the order is, the rest keep their
 //   order as alternatives (such sets included), at most two; only if every set that meets the filters is of that kind,
@@ -58,7 +62,8 @@ export const GESAMTPLATZ_WERTE: readonly Wert[] = ['nutzbar', 'gesamt', 'schnur'
 
 /** The values of each purpose, written out from the approved outline. */
 export const ZWECK_WERTE: Record<Zweck, readonly Wert[]> = {
-  anfaenger: ['gesamt', 'griff', 'puffer'],
+  // operator, 25 December 2026: the usable rod length instead of the overall rod length
+  anfaenger: ['nutzbar', 'griff', 'puffer'],
   fluchtrucksack: ['gesamt', 'griff', 'grifflaenge', 'durchmesser'],
   handschuhe: ['griff', 'grifflaenge', 'durchmesser'],
   camping: GESAMTPLATZ_WERTE,
@@ -79,6 +84,11 @@ export const OHNE_STRIKER_SETS = ['Silent Bushcraft XXXL + Sharpal 129N'];
  */
 export const KINDER_MIN_CM = 20;
 export const LINKSHAENDER_MIN_KANTEN = 2;
+/**
+ * The sharp edges the striker needs for beginners and for every age group under 18, whatever the purpose (operator,
+ * 25 December 2026), written out.
+ */
+export const KANTEN_MIN = 2;
 
 export interface Altersstufe {
   alter: Alter;
@@ -110,6 +120,16 @@ export function altersstufe(alter: Alter): Altersstufe {
 /** Whether the rod of a set is long enough for an age stage: overall length in hundredths of a cm against the mm. */
 export const langGenug = (gesamtlaengeCm: number | undefined, alter: Alter): boolean =>
   gesamtlaengeCm !== undefined && Math.round(gesamtlaengeCm * 100) >= altersstufe(alter).mindestMm * 10;
+
+/**
+ * Whether the edge rule of 25 December 2026 applies to a combination: the purpose "beginners", or an age group under 18
+ * (by its ages in src/data/rechner.json).
+ */
+export const kantenRegel = (k: Kombination): boolean => k.zweck === 'anfaenger' || altersstufe(k.alter).von < 18;
+
+/** Whether a striker passes the edge rule: its measured number of sharp edges, a missing one does not pass. */
+export const scharfGenug = (scharfeKanten: number | undefined): boolean =>
+  scharfeKanten !== undefined && scharfeKanten >= KANTEN_MIN;
 
 /** The choices as the page names them (approved outline, "Dropdowns", and clarification 9), German and English. */
 export const AUSWAHL_TEXTE: Record<
@@ -300,6 +320,7 @@ export function erwartung(sets: readonly RohSet[], k: Kombination, sprache: Spra
       s.name.de !== NICHT_ANGEBOTEN &&
       langGenug(s.gesamtlaengeCm, k.alter) &&
       (k.hand !== 'links' || s.linkshaender === 'ja') &&
+      (!kantenRegel(k) || scharfGenug(s.scharfeKanten)) &&
       (k.zweck !== 'camping' || HARTE_SETS.includes(s.name.de)),
   );
   const geordnet = [...geeignet].sort(

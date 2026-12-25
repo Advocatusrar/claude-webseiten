@@ -5,18 +5,25 @@
 // the script only switches which one is shown (src/lib/setfinder-client.ts).
 //
 // The rules are the operator's, approved on 14 December 2026 (including the clarifications after the double check, which
-// win over the first outline). They are no test results; the page says "my rule" and "my assessment" and shows a note
-// that the result is calculated from measurements and rates no quality.
+// win over the first outline), the age groups on 18 December 2026, the striker edges for beginners and under 18 and the
+// values for beginners on 25 December 2026. They are no test results; the page says "my rule" and "my assessment" and
+// shows a note that the result is calculated from measurements and rates no quality.
 //
 // - Places are always computed among ALL measured sets (13), then the filters are applied (so "place 1 of 13" means the
 //   same as on the product page). A missing value counts as the last place, as for the overall rank.
 // - Filters: the age group only sets whose rod is at least as long overall as the minimum length of that group (the
 //   operator's rule of 18 December 2026, read from src/data/rechner.json, the one source with the age calculator: 20 cm for
 //   5 to 8 years, 15 cm for 9 to 11, 12 cm for 12 to 14, 9.5 cm for 15 to 17, 7.5 cm from 18); left-handers
-//   only `linkshaender: ja` (striker with at least two sharp edges); the purpose "gas stove while camping" only sets
-//   rated `harter_feuerstahl: ja`. The hardness is the operator's ASSESSMENT of 14 December 2026, no measurement
-//   (content.config.ts; the list of the sets is in src/data/set-regeln.json, written by tools/messdaten-import.py).
+//   only `linkshaender: ja` (striker with at least two sharp edges); for the purpose "beginners" and for every age group
+//   under 18 (whatever the purpose) only sets whose striker has at least two sharp edges (measured `scharfe_kanten`, a
+//   missing value does not pass; the number is `anfaenger_und_unter_18_min_kanten` in src/data/set-regeln.json,
+//   operator, 25 December 2026); the purpose "gas stove while camping" only sets rated `harter_feuerstahl: ja`. The
+//   hardness is the operator's ASSESSMENT of 14 December 2026, no measurement (content.config.ts; the list of the sets
+//   is in src/data/set-regeln.json, written into the product files by tools/messdaten-import.py).
 // - Order per purpose: the mean of the places of the values named for it, all equally weighted, larger is better.
+//   Beginners: USABLE rod length, usable striker handle, cord buffer (operator, 25 December 2026; before, the overall rod
+//   length). Bug-out bag: overall rod length plus the values of the gloves. Gloves: usable striker handle, usable handle
+//   length on the rod, rod diameter. Camping gas stove: the overall rank (the five values of the product page).
 //   Tie-break, in this order: (a) for gloves and bug-out bag only, a rod with a handle of its own (design
 //   `separater-griff` or `buchenholzgriff`) wins; (b) the better overall rank; (c) the name,
 //   alphabetically in the language of the page.
@@ -100,13 +107,22 @@ const FINDER_WERT: Record<FinderWert, { einheit: 'cm' | 'mm'; wert: (s: SetZeile
 
 /** The values each purpose ranks, in the order of the rule sentence. All count equally. */
 export const ZWECK_WERTE: Record<Zweck, readonly FinderWert[]> = {
-  anfaenger: ['gesamt', 'griff', 'puffer'],
+  anfaenger: ['nutzbar', 'griff', 'puffer'],
   // The overall rod length, plus the values of the gloves.
   fluchtrucksack: ['gesamt', 'griff', 'grifflaenge', 'durchmesser'],
   handschuhe: ['griff', 'grifflaenge', 'durchmesser'],
   // Overall rank: all five values of the product page.
   camping: ['nutzbar', 'gesamt', 'schnur', 'durchmesser', 'griff'],
 };
+
+/** The sharp edges a striker needs where `kantenFilter` applies (src/data/set-regeln.json, one source with the page). */
+export const ANFAENGER_UND_UNTER_18_MIN_KANTEN = regeln.anfaenger_und_unter_18_min_kanten;
+
+/**
+ * Whether only sets with a striker of at least `ANFAENGER_UND_UNTER_18_MIN_KANTEN` sharp edges are offered: for
+ * beginners and for every age group under 18, whatever the purpose (operator, 25 December 2026).
+ */
+export const kantenFilter = (a: Auswahl): boolean => a.zweck === 'anfaenger' || a.alter !== 'ab18';
 
 /** Purposes in which a rod with a handle of its own wins a tie (spec, clarification 2a). */
 const GRIFF_ENTSCHEIDET: ReadonlySet<Zweck> = new Set(['fluchtrucksack', 'handschuhe']);
@@ -206,6 +222,8 @@ function erfuellt(s: FinderSet, a: Auswahl): boolean {
   const gesamt = FINDER_WERT.gesamt.wert(s);
   if (gesamt === undefined || Math.round(gesamt * 100) < altersgruppeDaten(a.alter).mindestlaengeMm * 10) return false;
   if (a.hand === 'links' && s.linkshaender !== 'ja') return false;
+  // A striker without the measured number of edges does not pass.
+  if (kantenFilter(a) && !((s.striker.m.scharfe_kanten ?? 0) >= ANFAENGER_UND_UNTER_18_MIN_KANTEN)) return false;
   if (a.zweck === 'camping' && s.harterFeuerstahl !== 'ja') return false;
   return true;
 }

@@ -95,8 +95,15 @@ Personenangaben.
   Entscheidung des Betreibers am 18.12.2026: Die Kennzeichnung „für Kinder“ (`kinderfreundlich: ja`, mindestens 20 cm, ab 5 Jahren)
   bleibt unverändert. Der Set-Finder filtert die Altersstufe aber nicht mehr damit, sondern nach der Mindest-Gesamtlänge der
   Altersgruppe aus `site/src/data/rechner.json` (5 bis 8 Jahre 20 cm, 9 bis 11 Jahre 15 cm, 12 bis 14 Jahre 12 cm, 15 bis 17 Jahre
-  9,5 cm, ab 18 Jahren 7,5 cm; eine Quelle mit dem Altersrechner). Passende Sets je Stufe heute: 3, 5, 9, 12, 12 (ohne „Bushmen Hardy XL,
-  ab Werk“ und ohne die übrigen Filter). Für 5 bis 14 Jahre kann mit dem Gaskocher „kein passendes Set“ herauskommen (so gewollt).
+  9,5 cm, ab 18 Jahren 7,5 cm; eine Quelle mit dem Altersrechner). Passende Sets je Stufe heute nach der Länge: 3, 5, 9, 12, 12
+  (ohne „Bushmen Hardy XL, ab Werk“ und ohne die übrigen Filter). Für 5 bis 14 Jahre kann mit dem Gaskocher „kein passendes Set“ herauskommen (so gewollt).
+  Entscheidung des Betreibers am 25.12.2026: Beim Zweck „Für Anfänger“ und bei jeder Altersgruppe unter 18 (bei jedem Zweck)
+  zeigt der Set-Finder nur Sets, deren Striker mindestens zwei scharfe Kanten hat (`scharfe_kanten`; ein fehlender Wert
+  besteht nicht). Die Zahl steht in `set-regeln.json` unter `anfaenger_und_unter_18_min_kanten`; nur die Seite liest sie,
+  das Import-Skript nicht. Die Plätze werden weiter unter allen 13 Sets berechnet. Passende Sets je Stufe mit diesem
+  Filter (ohne „Bushmen Hardy XL, ab Werk“ und ohne die übrigen Filter): 2, 2, 5, 8 für die Stufen unter 18; ab 18 sind es
+  8 beim Zweck „Für Anfänger“ und 12 bei den anderen Zwecken. Außerdem zählt für Anfänger die nutzbare statt der
+  gesamten Stablänge (neben nutzbarem Griff des Strikers und Puffer der Schnur).
   Entscheidung des Betreibers am 14.12.2026: Einschätzung „harter Feuerstahl“ (`harter_feuerstahl: ja`) für genau zwei Sets,
   Wildo Fire-Flash Pro Large und Light My Fire Army. Das ist **keine Messung** und kein Testergebnis, sondern die
   Einschätzung des Betreibers (die Seiten sagen „nach meiner Einschätzung“). Sie steht nicht in der Excel-Datei; das Skript
