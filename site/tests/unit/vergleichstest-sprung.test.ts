@@ -195,14 +195,15 @@ function kopf(html: string) {
 const klassen = (attr: Record<string, string>) => (attr.class ?? '').split(/\s+/).filter(Boolean).sort();
 
 /** The products of the files with changes: a set fewer, a set more, no products, no measurements. */
-const ENTFERNT = 'set-bushmen-hardy-xl-optimiert';
+const ENTFERNT = 'set-bushmen-hardy-xl-ab-werk';
 const VORLAGE = 'set-ember-rock-xxl';
 /** The counts of the status box with the real product files. */
 const ZAHLEN: Zahlen = [STAEBE_IN_DATEIEN, STRIKER_IN_DATEIEN, SETS_IN_DATEIEN];
 const FAELLE: { name: string; produkte: () => Produkt[]; sets: number }[] = [
   {
-    // its rod and striker stay in the set "ab Werk", so the build does not stop for a rod or striker in no set; the
-    // status box keeps the counts of rods and strikers
+    // its rod and striker stay in the set "optimiert", so the build does not stop for a rod or striker in no set; the
+    // status box keeps the counts of rods and strikers ("optimiert" itself has a note in src/lib/set-hinweise.ts, and
+    // removing it would stop the build for that: tests/unit/messdaten.test.ts)
     name: `without ${ENTFERNT}`,
     produkte: () => produkteAusDateien().filter((p) => p.id !== ENTFERNT),
     sets: SETS_IN_DATEIEN - 1,

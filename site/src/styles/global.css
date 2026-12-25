@@ -1138,7 +1138,8 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
 }
 
 /* Cards of the sets on the comparison page (Messdaten.astro): one bordered card per set in one column on every screen
-   width. The head has the thumbnail (only where src/lib/set-fotos.ts has a photo), the name as a heading and the
+   width. The head has the thumbnail (only where src/lib/set-fotos.ts has a photo), the name as a heading (under it the
+   note of the set, if it has one) and the
    values that matter at a glance. On a narrow screen the thumbnail stands left of the name (above it where that room is
    too narrow, see the container queries below) and the values below them, across the card; from 48rem the values stand to the right of the name. "Alle Maße" opens under the head across the
    whole width of the card. The numbers are set in the text font. */
@@ -1208,8 +1209,21 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   background: var(--surface-alt);
 }
 
-.set-karte-name {
+/* The name and, under it, the note of the set (src/lib/set-hinweise.ts). */
+.set-karte-titel {
   grid-area: name;
+  min-width: 0;
+}
+
+.set-karte-hinweis {
+  max-width: none;
+  margin: var(--space-1) 0 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.set-karte-name {
   margin: 0;
   font-size: 1.3rem;
   line-height: 1.25;
@@ -1403,7 +1417,7 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
       'bild marken werte';
   }
 
-  .set-karte-name {
+  .set-karte-titel {
     align-self: center;
   }
 
@@ -1490,7 +1504,7 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   min-width: 0;
 }
 
-/* The ratings of the set (two short lines) take the whole row under the three blocks of values. */
+/* The ratings of the set (the child and left-handed lines, the age line may be a long sentence that wraps) take the whole row under the three blocks of values. */
 .mess-block-eignung {
   grid-column: 1 / -1;
 }

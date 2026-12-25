@@ -174,7 +174,7 @@ I rate four properties using whole-number levels from 1 to 5. Level 5 is the bes
 
 ## Suitability for left-handed use and for children
 
-I derive the rating of a set from its measurements. For measured sets it appears on the card of the set on the comparison page as the mark ‘Suitable for left-handed use’ or ‘Suitable for children’. The rule behind it is in the ‘Suitability’ block under ‘All dimensions’. For products with a test of my own, the rating also appears in the ‘Left-handed use’ or ‘Child-friendly’ column of the product table. Sets that do not meet the rule stay ‘Not checked yet’.
+I derive the rating of a set from its measurements. For measured sets it appears on the card of the set on the comparison page as the mark ‘Suitable for left-handed use’ or ‘Suitable for children’. The rule behind it is in the ‘Suitability’ block under ‘All dimensions’. Where a rule is not met, that block says instead from which age the rod is long enough under my rule, or that the striker has too few sharp edges. For products with a test of my own, the rating also appears in the ‘Left-handed use’ or ‘Child-friendly’ column of the product table.
 
 ### Suitability for left-handed use
 
