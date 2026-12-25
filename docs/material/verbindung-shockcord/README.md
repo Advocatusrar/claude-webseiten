@@ -2,9 +2,16 @@
 
 ## Zweck
 
-Fünf Diagramme aus eigenen Messungen des Auftraggebers (Stand 22.11.2026), geliefert am
+Vier Diagramme aus eigenen Messungen des Auftraggebers (Stand 22.11.2026), geliefert am
 4.12.2026 als Material für den geplanten Artikel `verbindung-shockcord-worauf-achten`.
 Die Diagramme werden auf der Website noch nicht verwendet.
+
+Entscheidung des Auftraggebers vom 25.12.2026: Die berechnete Mindestschnur entfällt, weil sich
+der Schnurbedarf nach dem Zurückziehen des Stabs richtet. `schnurlaenge-reicht.png` wurde
+deshalb neu gezeichnet, ohne Mindestschnur, mit den Werten `schnur_cm` und `puffer_cm` aus
+`site/src/content/produkte/set-*.json` (Stand 22.11.2026).
+Negative Puffer stehen dort schwarz statt rot, der Zusatz „Cultro in Silva“ entfällt.
+Schnurlänge und Puffer aller 12 Sets stimmen mit der alten Fassung überein.
 
 ## Dateien
 
@@ -13,8 +20,7 @@ Die Diagramme werden auf der Website noch nicht verwendet.
 | `lochdurchmesser.png` | Welche Schnur passt durch die Löcher? |
 | `striker-kanten.png` | Striker: Wie viele scharfe Kanten, wie lang? |
 | `stablaenge-nutzbar.png` | Wie viel vom Feuerstahl ist zum Schaben nutzbar? |
-| `mindestschnur-berechnung.png` | So wird die Mindestschnur berechnet |
-| `schnurlaenge-reicht.png` | Reicht die Schnur zwischen Striker und Feuerstahl? |
+| `schnurlaenge-reicht.png` | Reicht die Schnur bis zur Stabspitze? |
 
 ## Vor der Verwendung auf der Website
 
@@ -35,6 +41,6 @@ Die Diagramme werden auf der Website noch nicht verwendet.
 ## Geprüft am 4.12.2026
 
 - Die Prozentwerte in `stablaenge-nutzbar.png` sind korrekt.
-- Die Summe in `mindestschnur-berechnung.png` (5,0 + 6,5 + 6,5 + 10,0 = 28,0 cm) ist korrekt.
 - Die Bushmen-Zuschläge in `schnurlaenge-reicht.png` (+0,5 cm und −9,0 cm) sind korrekt.
-- Die übrigen Zuschläge lassen sich ohne Rohwerte nicht prüfen.
+- Die übrigen Zuschläge ließen sich damals ohne Rohwerte nicht prüfen. Am 25.12.2026 aus den Werten in
+  `site/src/content/produkte/` nachgerechnet: Alle 12 Puffer sind korrekt.
