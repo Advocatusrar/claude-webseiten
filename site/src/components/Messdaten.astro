@@ -8,12 +8,12 @@
 // needed; a rod or striker without a set stops the build. The thumbnail of a card comes from src/lib/set-fotos.ts (one
 // place for all photos of sets). German or English. Measurements of dimensions only: no ignition tests (the block
 // "Eignung" shows the operator's ratings for children and left-handers, with the rule behind a "ja"; for a set without a
-// rating it shows what the operator's rules give for its measured values: the age from which the rod is long enough (with
-// the edge rule of the set finder where the striker does not meet it), or that the striker has too few sharp edges; the
-// data stay "ungeprueft"). Every calculated
-// value says so, and so do the two values that rest on something else: a diameter measured from a photo (row "Herkunft
-// Durchmesser" of the block "Stab") and a free cord length that rests on an assumed striker extension ("Annahme" in the
-// block "Schnur", from the data of the set). The provenance of the file (program and photo names) is never shown.
+// rating it shows what the operator's rules give for its measured values: the age from which the rod is long enough, or
+// that the striker has too few sharp edges; the data stay "ungeprueft". Where the striker does not meet the edge rule of
+// the set finder, the children's line says so, also behind a "ja"). Every calculated value says so, and so do the values
+// that rest on something else: a diameter measured from a photo (row "Herkunft Durchmesser" of the block "Stab") and the
+// free cord length and buffer that rest on an assumed striker extension ("Annahme" in the block "Schnur" and on the card
+// at the buffer, from the data of the set). The provenance of the file (program and photo names) is never shown.
 import type { CollectionEntry } from 'astro:content';
 import { einheitenSchuetzen } from '../lib/einheiten';
 import { datumText } from '../lib/format';
@@ -97,7 +97,7 @@ const T = de
         buchenholzgriff: 'Buchenholzgriff',
       },
       herkunft: { foto: 'aus einem Foto vermessen', 'eigene-messung': 'eigene Messung' },
-      // Mark in the block "Schnur": the free cord length rests on an assumed striker extension.
+      // Mark of the free cord length and the buffer that rest on an assumed striker extension.
       annahme: 'Annahme',
       schnurmessung: {
         'ohne-vermerk': 'ohne Vermerk',
@@ -147,8 +147,8 @@ const T = de
         // Instead of "ungeprueft" where a measured value lets the operator's rules say more (operator, 25 December 2026).
         alterLabel: 'Stablänge nach Alter',
         abAlter: (alter: number) => `nach meiner Regel ab ${alter} Jahren lang genug`,
-        abAlterKanten: (alter: number) =>
-          `nach meiner Regel ab ${alter} Jahren lang genug, im Set-Finder verlange ich unter ${erwachsenAb} aber auch mindestens ${zahlwort(ANFAENGER_UND_UNTER_18_MIN_KANTEN)} scharfe Kanten`,
+        // Appended to the line on children where the striker has fewer edges than the set finder asks for under 18.
+        kantenZusatz: `, im Set-Finder verlange ich unter ${erwachsenAb} aber auch mindestens ${zahlwort(ANFAENGER_UND_UNTER_18_MIN_KANTEN)} scharfe Kanten`,
         zuWenigKanten: (kanten: number) =>
           `${kanten === 0 ? 'keine scharfe Kante' : kanten === 1 ? 'nur eine scharfe Kante' : `nur ${kanten} scharfe Kanten`} am Striker, nach meiner Regel sind mindestens ${zahlwort(LINKSHAENDER_MIN_KANTEN)} nötig`,
       },
@@ -242,8 +242,7 @@ const T = de
         ungeprueft: 'not checked yet',
         alterLabel: 'Rod length by age',
         abAlter: (alter: number) => `long enough from age ${alter} under my rule`,
-        abAlterKanten: (alter: number) =>
-          `long enough from age ${alter} under my rule, but in the set finder I also require at least ${zahlwort(ANFAENGER_UND_UNTER_18_MIN_KANTEN)} sharp edges for anyone under ${erwachsenAb}`,
+        kantenZusatz: `, but in the set finder I also require at least ${zahlwort(ANFAENGER_UND_UNTER_18_MIN_KANTEN)} sharp edges for anyone under ${erwachsenAb}`,
         zuWenigKanten: (kanten: number) =>
           `${kanten === 0 ? 'no sharp edge' : kanten === 1 ? 'only one sharp edge' : `only ${kanten} sharp edges`} on the striker, my rule requires at least ${zahlwort(LINKSHAENDER_MIN_KANTEN)}`,
       },
@@ -406,7 +405,12 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen, notizAufKa
     wertMarke: m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme ? T.annahme : undefined,
   },
   { label: sc.gesamt, wert: n(stab.gesamtlaenge_cm) },
-  { label: sc.puffer, mark: T.berechnetUngeprueft, wert: n(m.puffer_cm) },
+  {
+    label: sc.puffer,
+    mark: T.berechnetUngeprueft,
+    wert: n(m.puffer_cm),
+    wertMarke: m.puffer_cm !== undefined && m.striker_verlaengerung_annahme ? T.annahme : undefined,
+  },
   { label: sc.mindest, mark: T.berechnetUngeprueft, wert: n(m.mindestschnur_cm) },
   { label: sc.messung, wert: m.schnurmessung ? T.schnurmessung[m.schnurmessung] : T.leer },
   // A note that stands on the closed card is not repeated here.
@@ -427,7 +431,8 @@ const juengstesAlter = (gesamtCm: number | undefined) =>
     : ALTERSGRUPPEN.map(altersgruppeDaten).find((g) => Math.round(gesamtCm * 100) >= g.mindestlaengeMm * 10)?.von;
 /**
  * The block "Eignung" of a set: its two ratings. A "ja" is the mark on the card, so here only the rule behind it stands
- * (the rule is derived from the data by the import script). For "ungeprueft" the rules are applied to the measured
+ * (the rule is derived from the data by the import script; for children with the edge rule of the set finder behind it
+ * where the striker does not meet it). For "ungeprueft" the rules are applied to the measured
  * values (rod length by age, too few sharp edges); without the value it stays "not checked yet". Below the age of an
  * adult the rod length is not the only rule of the set finder, so a striker without enough sharp edges is named with the
  * age (a striker without the number does not pass there either). The other levels stand as the level.
@@ -435,14 +440,18 @@ const juengstesAlter = (gesamtCm: number | undefined) =>
 const eignungReihen = (setId: string, stab: Messungen, strk: Messungen): Reihe[] => {
   const stufen = eignungStufen(setId);
   const kanten = strk.scharfe_kanten;
+  const kantenZusatz = (kanten ?? 0) < ANFAENGER_UND_UNTER_18_MIN_KANTEN ? T.eignung.kantenZusatz : '';
   const reihe = (art: 'kinder' | 'links'): Reihe => {
     const stufe = stufen[art];
-    if (stufe === 'ja') return { label: T.eignung.regel[art], wert: T.eignung.ja[art], text: true };
+    if (stufe === 'ja') {
+      // A "ja" for children starts below 18, so the edge rule of the set finder is named with it.
+      const wert = art === 'kinder' ? `${T.eignung.ja.kinder}${kantenZusatz}` : T.eignung.ja.links;
+      return { label: T.eignung.regel[art], wert, text: true };
+    }
     if (stufe === 'ungeprueft' && art === 'kinder') {
       const alter = juengstesAlter(stab.gesamtlaenge_cm);
       if (alter !== undefined) {
-        const kantenFehlen = alter < erwachsenAb && (kanten ?? 0) < ANFAENGER_UND_UNTER_18_MIN_KANTEN;
-        const wert = kantenFehlen ? T.eignung.abAlterKanten(alter) : T.eignung.abAlter(alter);
+        const wert = `${T.eignung.abAlter(alter)}${alter < erwachsenAb ? kantenZusatz : ''}`;
         return { label: T.eignung.alterLabel, wert, text: true };
       }
     }
@@ -584,7 +593,9 @@ const eignungReihen = (setId: string, stab: Messungen, strk: Messungen): Reihe[]
                       {m.schnurmessung !== 'keine-schnur' && m.puffer_cm !== undefined && (
                         <>
                           {' '}
-                          <span class="klein">{T.berechnet}</span>
+                          <span class="klein">
+                            {m.striker_verlaengerung_annahme ? `${T.berechnet}, ${T.annahme}` : T.berechnet}
+                          </span>
                         </>
                       )}
                     </dt>

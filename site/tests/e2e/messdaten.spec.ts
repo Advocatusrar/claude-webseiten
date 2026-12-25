@@ -61,11 +61,13 @@
 //   (tabellen-schriftgroesse.spec.ts), page overflow and focusable scroll areas at 320 and 360 px
 //   (schriftgroesse-alle-seiten.spec.ts) and axe (seiten.spec.ts) the cards are checked with all other pages. The
 //   keyboard, not a click, opens the blocks (a click waits for the smooth scroll of the page).
-// - The mark "Annahme" / "assumption" of the free cord length of a set whose striker extension is an assumption
-//   (striker_verlaengerung_annahme), in the same page load: exactly in the block "Schnur" of the cards the product
-//   files say and in no other place of the cards; shown, inside its value cell, never broken (its text on exactly one
+// - The mark "Annahme" / "assumption" of the free cord length and of the buffer (since 25 December 2026) of a set whose
+//   striker extension is an assumption (striker_verlaengerung_annahme), in the same page load: exactly in those two
+//   lines of the block "Schnur" of the cards the product files say and in no other place of the cards; shown, inside its value cell, never broken (its text on exactly one
 //   line); at 390 px after the value with a gap on the same line (or as a whole below it), at 1280 px on a line of its
-//   own under the number, right-aligned with it; a screen reader gets "value mark" ("36 Annahme"). The marks of the
+//   own under the number, right-aligned with it; a screen reader gets "value mark" ("36 Annahme", "19,5 Annahme"). On the
+//   closed card the buffer of such a set says "berechnet, Annahme" after its label, and that row alone may take two lines
+//   at 390 px (checked with the cards above). The marks of the
 //   small screens again at the end of the same page load with DejaVu Sans forced as the page font (BREITE_SCHRIFT,
 //   breiteSchrift in tabellen.ts, checked to be drawn in the marks and their values) at 360 and 320 px: in the wider
 //   font of the CI the marks of the former table broke across two lines at 360 px (December 2026), which the page font
@@ -238,11 +240,19 @@ const BEGRIFFE = 15;
 const MARKEN = 'ul.set-karten .mess-marke';
 /** Widths at which the marks of the small screens are checked in BREITE_SCHRIFT (the default font size). */
 const MARKEN_BREITEN = [360, 320];
-/** The sets whose free cord length carries the mark "Annahme", from the product files (striker_verlaengerung_annahme). */
+/**
+ * The sets whose free cord length or buffer carries the mark "Annahme", from the product files
+ * (striker_verlaengerung_annahme; the buffer since 25 December 2026), and the lines of the block "Schnur" each of them
+ * marks: the free cord length and the buffer where the set has them (index in SEITEN[].annahmeZeilen).
+ */
 const ANNAHME_IDS = SET_IDS.filter((id) => {
   const m = DATEN[id].messungen as Record<string, unknown>;
-  return m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true;
+  return (m.freie_laenge_cm !== undefined || m.puffer_cm !== undefined) && m.striker_verlaengerung_annahme === true;
 });
+const annahmeZeilen = (id: string) => {
+  const m = DATEN[id].messungen as Record<string, unknown>;
+  return [m.freie_laenge_cm, m.puffer_cm].flatMap((wert, i) => (wert === undefined ? [] : [i]));
+};
 
 /**
  * The comparison pages with the wording of the jump link under the lead, the name of the status box, the locale of the
@@ -272,6 +282,7 @@ const SEITEN = [
     nutzbar: /^\d+(?:,\d+)? cm$/,
     puffer: /^−?\d+(?:,\d+)? cm$/,
     berechnet: 'berechnet',
+    pufferAnnahme: 'berechnet, Annahme',
     keineSchnur: 'keine Schnur',
     hinweise: {
       'set-silent-bushcraft-xxxl-sharpal-129n': 'Ohne Schnur, Striker nicht im Lieferumfang.',
@@ -288,6 +299,7 @@ const SEITEN = [
     bloecke: ['Stab: Silent Bushcraft XXXL', 'Striker: Sharpal 129N', 'Schnur', 'Eignung'],
     begriffe: 'Begriffe erklärt',
     annahme: 'Annahme',
+    annahmeZeilen: ['Freie Schnurlänge (cm)', 'Puffer (cm)'],
   },
   {
     pfad: 'en/comparison/',
@@ -301,6 +313,7 @@ const SEITEN = [
     nutzbar: /^\d+(?:\.\d+)? cm$/,
     puffer: /^−?\d+(?:\.\d+)? cm$/,
     berechnet: 'calculated',
+    pufferAnnahme: 'calculated, assumption',
     keineSchnur: 'no cord',
     hinweise: {
       'set-silent-bushcraft-xxxl-sharpal-129n': 'No cord, striker not included.',
@@ -315,6 +328,7 @@ const SEITEN = [
     bloecke: ['Rod: Silent Bushcraft XXXL', 'Striker: Sharpal 129N', 'Cord', 'Suitability'],
     begriffe: 'Terms explained',
     annahme: 'assumption',
+    annahmeZeilen: ['Free cord length (cm)', 'Buffer (cm)'],
   },
 ];
 type Seite = (typeof SEITEN)[number];
@@ -330,9 +344,17 @@ const pufferGezeigt = (id: string) => {
   const m = DATEN[id].messungen as Record<string, unknown>;
   return m.schnurmessung !== 'keine-schnur' && m.puffer_cm !== undefined;
 };
+/**
+ * The mark of a shown buffer on the card: "berechnet", or "berechnet, Annahme" where the buffer rests on an assumed
+ * striker extension (operator, 25 December 2026).
+ */
+const pufferMarke = (id: string, seite: Seite) =>
+  (DATEN[id].messungen as Record<string, unknown>).striker_verlaengerung_annahme === true
+    ? seite.pufferAnnahme
+    : seite.berechnet;
 /** The labels of the values of a card as read: the buffer with its mark where it is shown. */
 const labelsSoll = (id: string, seite: Seite) =>
-  seite.werte.map((l, i) => (i === PUFFER && pufferGezeigt(id) ? `${l} ${seite.berechnet}` : l));
+  seite.werte.map((l, i) => (i === PUFFER && pufferGezeigt(id) ? `${l} ${pufferMarke(id, seite)}` : l));
 /** The marks a card must show: for children and for left-handers, each only where the product file says "ja". */
 const markenSoll = (id: string, seite: Seite) =>
   [
@@ -634,15 +656,17 @@ function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
     )
     .toEqual(karten.map((k) => [k.id, labelsSoll(k.id, seite)]));
   // The usable handle and the buffer (operator, 25 December 2026): the mark of the buffer in its label, smaller than
-  // the label, none without cord and no other mark in a label; the buffer of the set without cord "keine Schnur". At
-  // the width of a phone both rows on one line each: label and value one line, side by side.
+  // the label ("berechnet, Annahme" on an assumed striker extension), none without cord and no other mark in a label;
+  // the buffer of the set without cord "keine Schnur". At the width of a phone both rows on one line each: label and
+  // value one line, side by side; only the buffer of a set with the assumption may take two lines (its label two at
+  // most, the value one line beside it).
   expect
     .soft(
       karten
         .filter((k) =>
           k.reihen.some((r, i) =>
             i === PUFFER && pufferGezeigt(k.id)
-              ? r.marke?.text !== seite.berechnet || !(r.marke.groesse < r.marke.label)
+              ? r.marke?.text !== pufferMarke(k.id, seite) || !(r.marke.groesse < r.marke.label)
               : r.marke !== null && i !== PUFFER,
           ),
         )
@@ -667,11 +691,18 @@ function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
         karten.flatMap((k) =>
           [GRIFF, PUFFER].flatMap((i) => {
             const r = k.reihen[i];
-            const ok = !!r && r.zeilen.every((z) => z === 1) && r.dds.length === 1 && gleicheZeile(r.dt!, r.dds[0]);
+            const dtZeilen = i === PUFFER && ANNAHME_IDS.includes(k.id) ? 2 : 1;
+            const ok =
+              !!r &&
+              r.zeilen[0] <= dtZeilen &&
+              r.zeilen.slice(1).every((z) => z === 1) &&
+              r.dds.length === 1 &&
+              gleicheZeile(r.dt!, r.dds[0]) &&
+              r.dds[0].links >= r.dt!.rechts;
             return ok ? [] : [zeigen(k, r)];
           }),
         ),
-        `usable handle or buffer not on one line ${wann}`,
+        `usable handle or buffer not on one line (the buffer with the assumption on two at most) ${wann}`,
       )
       .toEqual([]);
 
@@ -951,9 +982,12 @@ function annahmeLage() {
       wert.setStart(texte[0], texte[0].data.length - texte[0].data.trimStart().length);
       wert.setEnd(letzter!, letzter!.data.trimEnd().length);
     }
+    // The line: the label of its row, without the mark of the label.
+    const dt = dd.previousElementSibling;
     return {
       karte: marke.closest('li.set-karte')?.id ?? null,
       block: marke.closest('.mess-block')?.classList.contains('mess-block-schnur') ? 'schnur' : 'anderer',
+      zeile: dt?.tagName === 'DT' ? (dt.firstChild?.textContent ?? '').trim() : null,
       text: (marke.textContent ?? '').trim(),
       anzeige: getComputedStyle(marke).display,
       zeigt: marke.checkVisibility({ visibilityProperty: true }),
@@ -968,7 +1002,7 @@ type Annahmen = ReturnType<typeof annahmeLage>;
 
 /**
  * The marks "Annahme" (wann names width and font in messages): exactly in the block "Schnur" of the cards of
- * ANNAHME_IDS, with their word; shown, each its text on exactly one line, inside its value cell; on a small screen after
+ * ANNAHME_IDS, in the lines of the free cord length and the buffer, with their word; shown, each its text on exactly one line, inside its value cell; on a small screen after
  * the value with a gap on the same line or as a whole below it; on a wide screen on a line of its own under the number,
  * right-aligned with it. Soft checks, so that a failure shows every width and font.
  */
@@ -977,10 +1011,12 @@ function pruefeAnnahmen(marken: Annahmen, seite: Seite, breit: boolean, wann: st
     `${x.karte}: ${x.zeilen} line(s), ${x.anzeige} ${JSON.stringify([x.wert, x.marke, x.zelle])}`;
   expect
     .soft(
-      marken.map((x) => [x.karte, x.block, x.text]),
+      marken.map((x) => [x.karte, x.block, x.zeile, x.text]),
       `marks "${seite.annahme}" ${wann}`,
     )
-    .toEqual(ANNAHME_IDS.map((id) => [id, 'schnur', seite.annahme]));
+    .toEqual(
+      ANNAHME_IDS.flatMap((id) => annahmeZeilen(id).map((i) => [id, 'schnur', seite.annahmeZeilen[i], seite.annahme])),
+    );
   expect
     .soft(
       marken
@@ -1207,7 +1243,7 @@ function kartenBaum(baum: string): Baumkarte[] {
 
 test.describe('Cards of the measured sets on a small screen and a wide one', { tag: NUR_MOBIL_HELL }, () => {
   for (const seite of SEITEN) {
-    test(`/${seite.pfad}: the jump link to the sets in the first screen of a phone; one framed card per set in one column, by rank, nothing past its edge at 390 px; name, note, five values (handle and buffer on one line each), bar and marks shown and read; every "Alle Maße" closed until opened; the wide layout at 1280 px`, async ({
+    test(`/${seite.pfad}: the jump link to the sets in the first screen of a phone; one framed card per set in one column, by rank, nothing past its edge at 390 px; name, note, five values (handle and buffer on one line each, the buffer on an assumption on two at most), bar and marks shown and read; every "Alle Maße" closed until opened; the wide layout at 1280 px`, async ({
       page,
     }) => {
       // Loaded in the first screen of a phone, measured as loaded (fonts in place); the cards at the same width.
@@ -1457,11 +1493,12 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
       pruefeAnnahmen(await page.evaluate(annahmeLage), seite, false, `at ${HANDY.width} px in the page font`);
       for (const id of ANNAHME_IDS) {
         const schnur = definitionen(await page.locator(`li.set-karte[id="${id}"] .mess-block-schnur`).ariaSnapshot());
-        const frei = (DATEN[id].messungen as Record<string, number>).freie_laenge_cm;
+        const m = DATEN[id].messungen as Record<string, number>;
+        const werte = [m.freie_laenge_cm, m.puffer_cm];
         expect(
           schnur.filter((d) => d.endsWith(` ${seite.annahme}`)),
-          `${id}: the free cord length with its mark, as read`,
-        ).toEqual([`${zahlIn(frei, seite.sprache)} ${seite.annahme}`]);
+          `${id}: the free cord length and the buffer with their mark, as read`,
+        ).toEqual(annahmeZeilen(id).map((i) => `${zahlIn(werte[i], seite.sprache)} ${seite.annahme}`));
       }
 
       // "Begriffe erklärt": closed as delivered; the space key on its summary shows every term (no click: the page

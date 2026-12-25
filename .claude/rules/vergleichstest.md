@@ -39,12 +39,13 @@ die Blöcke unter „Alle Maße“.
   Zahl), nutzbare Stablänge mit Anteil („58 % berechnet“; unsichtbar für Screenreader „58 % der Gesamtlänge, berechnet“) und Balken auf einer Zeile nebeneinander, scharfe Kanten des
   Strikers, „Nutzbarer Griff am Striker“ in cm, „Puffer der Schnur“ in cm mit kleinem „berechnet“ hinter der
   Beschriftung, nicht hinter dem Wert, damit die Zeile bei 390 px einzeilig bleibt (negative Werte mit Vorzeichen; ohne Schnur
-  steht „keine Schnur“ ohne „berechnet“; beide Zeilen Entscheidung des Betreibers vom
-  25.12.2026), die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, als dunkelgrünes Band mit eingekerbtem Ende,
+  steht „keine Schnur“ ohne „berechnet“; ruht der Puffer auf einer angenommenen Striker-Verlängerung
+  (`striker_verlaengerung_annahme`, heute Ours Furtif), steht dort „berechnet, Annahme“; beide Zeilen Entscheidung des Betreibers
+  vom 25.12.2026), die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, als dunkelgrünes Band mit eingekerbtem Ende,
   goldenem Stern (Inline-SVG, `aria-hidden`, Farbe `--star-gold`) und weißer fetter Schrift in 1 rem (Variante C2, Entscheidung des
   Betreibers vom 18.12.2026). Die Marken stehen nebeneinander, wo Platz ist, sonst untereinander (auf dem Handy meist untereinander);
   der Text darf im Band umbrechen (`min-width: 0`). Alles andere steht je Karte unter „Alle Maße“; im Block „Eignung“ steht bei `ja` nur die Regel dahinter, die
-  Marke „Annahme“ der freien Schnurlänge im Block „Schnur“, „aus Foto“ nur als Zeile „Herkunft Durchmesser“.
+  Marke „Annahme“ der freien Schnurlänge und des Puffers im Block „Schnur“ (hinter dem Wert), „aus Foto“ nur als Zeile „Herkunft Durchmesser“.
 - **Hinweis unter dem Namen** (Entscheidung des Betreibers vom 25.12.2026): sichtbar auf der geschlossenen Karte, direkt unter
   dem Set-Namen (`src/lib/set-hinweise.ts`), was vom verkauften Set abweicht. Ohne Schnur oder Striker kommt er aus den Daten
   (`lieferumfangText()` des Set-Finders, heute Silent Bushcraft); fest eingetragen sind „Mit dem Wildo-Striker statt des
@@ -58,7 +59,11 @@ die Blöcke unter „Alle Maße“.
   als der Set-Finder dort verlangt (`ANFAENGER_UND_UNTER_18_MIN_KANTEN`), steht dahinter „, im Set-Finder verlange ich unter
   18 aber auch mindestens zwei scharfe Kanten“. Linkshänder: „nur eine scharfe Kante am Striker, nach meiner Regel sind
   mindestens zwei nötig“ (`LINKSHAENDER_MIN_KANTEN`). Fehlt der Messwert, bleibt „noch nicht geprüft“. `ja`, `eingeschraenkt`
-  und `nein` stehen wie in der Datei.
+  und `nein` stehen wie in der Datei. Steht die Stufe für Kinder auf `ja` und hat der Striker weniger scharfe Kanten, als der
+  Set-Finder unter 18 verlangt (heute nur Ödland), folgt auf die Regel derselbe Zusatz zum Set-Finder; die Marke „Für Kinder
+  geeignet“ bleibt.
+- **Einleitungssatz** (Entscheidung des Betreibers vom 25.12.2026): Als Beispiele für „Alle Maße“ nennt er den Durchmesser
+  (Block „Stab“) und die freie Schnurlänge (Block „Schnur“).
 - **Negativer Puffer:** Dass die freie Schnur dann rechnerisch nicht bis zur Stabspitze reicht, steht auf der Seite nur im
   Einleitungssatz vor den Karten, nicht noch einmal im Hinweiskasten darunter.
 - **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat

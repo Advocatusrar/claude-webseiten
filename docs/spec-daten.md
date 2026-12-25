@@ -46,7 +46,12 @@ Mindest-Gesamtlänge der Stufe aus dem Altersrechner (siehe unten, Abschnitt zur
   Gesamtlänge des Stabs erreicht, ohne Runden auf mm); unter 18 und mit weniger scharfen Kanten, als der Set-Finder dort
   verlangt, mit dem Zusatz „, im Set-Finder verlange ich unter 18 aber auch mindestens zwei scharfe Kanten“. Linkshänder:
   „nur eine scharfe Kante am Striker, nach meiner Regel sind mindestens zwei nötig“. Fehlt der Messwert, bleibt „noch nicht
-  geprüft“. „Ja“ bleibt: dort steht weiter nur die Regel.
+  geprüft“. „Ja“ bleibt: dort steht die Regel; bei Kindern mit demselben Zusatz zum Set-Finder, wenn der Striker weniger
+  scharfe Kanten hat, als dieser unter 18 verlangt (heute nur Ödland XXL 20 cm). Die Marke „Für Kinder geeignet“ bleibt.
+- **Annahme beim Puffer:** Ruht der Puffer auf einer angenommenen Striker-Verlängerung (`striker_verlaengerung_annahme`,
+  heute nur Ours Furtif XL), steht auf der Karte „Puffer der Schnur berechnet, Annahme“ („Cord buffer calculated,
+  assumption“) und im Block „Schnur“ die Marke „Annahme“ hinter dem Wert, wie bei der freien Schnurlänge.
+- **Einleitungssatz:** Als Beispiele für „Alle Maße“ nennt er den Durchmesser und die freie Schnurlänge.
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
 eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
@@ -163,7 +168,8 @@ Betreibers.
   zusammen mit dem Wildo-Striker. Ein Test steht nicht dahinter. Das Skript trägt den Satz in `NOTIZEN` ein
   (englisch: „I use the rod with the Wildo striker.“).
 - **Annahme:** Beim Set „Ours Furtif XL + Wildo-Striker“ ist die Striker-Verlängerung eine Annahme. Das steht in der
-  Notiz des Sets (Block „Schnur“ unter „Alle Maße“) und als Marke „Annahme“ hinter der freien Schnurlänge im Block „Schnur“. Die Marke kommt aus dem Feld `striker_verlaengerung_annahme` (`true`) in den Messungen des Sets; das Skript
+  Notiz des Sets (Block „Schnur“ unter „Alle Maße“) und als Marke „Annahme“ hinter der freien Schnurlänge und dem Puffer im
+  Block „Schnur“, seit 1.7 auch auf der Karte beim Puffer. Die Marke kommt aus dem Feld `striker_verlaengerung_annahme` (`true`) in den Messungen des Sets; das Skript
   setzt es, wenn die Notiz der Excel-Datei „Annahme für die Striker-Verlängerung“ enthält.
 - **Durchmesser aus Foto:** Jeder aus einem Foto vermessene Stabdurchmesser steht im Block „Stab“ unter „Alle Maße“
   mit der Zeile „Herkunft Durchmesser“: „aus einem Foto vermessen“ („measured from a photo“), aus `durchmesser_herkunft: foto`.

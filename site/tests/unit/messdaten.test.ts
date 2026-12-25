@@ -653,9 +653,17 @@ const GRIFF = 3;
 const PUFFER = 4;
 /** Whether the card shows a buffer, and so its mark: a set with a cord and a buffer in its data. */
 const pufferGezeigt = (m: Record<string, unknown>) => m.schnurmessung !== 'keine-schnur' && m.puffer_cm !== undefined;
+/** The word of a value that rests on an assumed striker extension (docs/glossar.md). */
+const A = { de: 'Annahme', en: 'assumption' } as const;
+/**
+ * The mark of a shown buffer on the card: "berechnet", and ", Annahme" after it where the buffer rests on an assumed
+ * striker extension (striker_verlaengerung_annahme true; operator, 25 December 2026).
+ */
+const pufferMarke = (sprache: Sprache, m: Record<string, unknown>) =>
+  m.striker_verlaengerung_annahme === true ? `${B[sprache]}, ${A[sprache]}` : B[sprache];
 /** The visible labels of the five values of the card of a set (with its `messungen`): the buffer with its mark where it is shown. */
 const kartenLabels = (sprache: Sprache, m: Record<string, unknown>) =>
-  KARTE[sprache].labels.map((l, j) => (j === PUFFER && pufferGezeigt(m) ? `${l} ${B[sprache]}` : l));
+  KARTE[sprache].labels.map((l, j) => (j === PUFFER && pufferGezeigt(m) ? `${l} ${pufferMarke(sprache, m)}` : l));
 /** HTML without its visually hidden parts (span.sr-only): what the page shows. */
 const gezeigt = (html: string) => html.replace(/<span class="sr-only">[\s\S]*?<\/span>/g, '');
 /**
@@ -778,9 +786,17 @@ function eignungSoll(
   const alter = kinder === 'ungeprueft' ? juengstesAlterSoll(gesamtCm) : undefined;
   const zuWenig = (min: number) => !((kanten ?? 0) >= min);
   if (links === 'ungeprueft' && kanten === 0) throw new Error('no wording of the operator for a striker without edges');
+  // A "ja" for children: the rule, and the edge rule of the set finder after it where the striker does not meet it (the
+  // rule starts below 18; operator, 25 December 2026). The mark stays.
+  const kinderJa = (): string[] => [
+    e.regel.kinder[0],
+    e.regel.kinder[1] + (zuWenig(REGELN.anfaenger_und_unter_18_min_kanten) ? e.kantenZusatz : ''),
+  ];
   return [
     alter === undefined
-      ? eignungZeile(sprache, 'kinder', kinder)
+      ? kinder === 'ja'
+        ? kinderJa()
+        : eignungZeile(sprache, 'kinder', kinder)
       : [
           e.alter,
           e.abAlter(alter) +
@@ -819,6 +835,17 @@ const ALTER_ECHT: Record<string, number> = {
   'set-light-my-fire-army': 15,
 };
 const KANTEN_ZUSATZ_ECHT = ['set-outdoor-ninja-the-legend-xxxl', 'set-ember-rock-xxl', 'set-newaner-xxl'];
+/**
+ * The sets rated "ja" for children in the real data (the others are in ALTER_ECHT), and the one among them whose striker
+ * has fewer sharp edges than the set finder asks for under 18, so its rule has the edge rule after it (operator,
+ * 25 December 2026; the Silent Bushcraft and the Beast 8 have two).
+ */
+const KINDER_JA_ECHT = [
+  'set-forest-fundamentals-beast-8-zoll',
+  'set-oedland-xxl-20-cm',
+  'set-silent-bushcraft-xxxl-sharpal-129n',
+];
+const KINDER_JA_ZUSATZ_ECHT = ['set-oedland-xxl-20-cm'];
 const EINE_KANTE_ECHT = [
   'set-outdoor-ninja-the-legend-xxxl',
   'set-oedland-xxl-20-cm',
@@ -1888,14 +1915,17 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     // On the card three values are calculated, each with its mark in a small span: the rank ("X von 13, berechnet", the
     // comma right after the number, no space before it; operator's decision 6 of 18 December 2026), the usable
     // share (its own definition: the percent with its mark, then the bar) and the buffer of the cord, its mark after
-    // the label, not after the value (25 December 2026; none for a set without cord). The other labels, the figure of
-    // the usable rod length, the sharp edges and the usable handle carry none.
+    // the label, not after the value (25 December 2026; none for a set without cord), "berechnet, Annahme" where the
+    // buffer rests on an assumed striker extension (the Ours Furtif; the word nowhere else on the card). The other
+    // labels, the figure of the usable rod length, the sharp edges and the usable handle carry none.
     const raum = (html: string) => html.replace(/\s+/g, ' ').trim();
     const ohneSchnur: string[] = [];
+    const mitAnnahme: string[] = [];
     for (const k of liste) {
       const m = roh(`${k.id}.json`).messungen as Record<string, unknown>;
       const puffer = pufferGezeigt(m);
       if (!puffer) ohneSchnur.push(k.id);
+      if (puffer && m.striker_verlaengerung_annahme === true) mitAnnahme.push(k.id);
       expect(
         k.werte.map((w) => w.label.includes(B[sprache])),
         `${k.id}: labels with the mark`,
@@ -1905,9 +1935,15 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       // space between them (src/lib/einheiten.ts), the minus sign U+2212; for a set without cord "keine Schnur".
       expect(pufferWert.dtHtml, `${k.id}: the label of the buffer`).toBe(
         puffer
-          ? `${KARTE[sprache].labels[PUFFER]} <span class="klein">${B[sprache]}</span>`
+          ? `${KARTE[sprache].labels[PUFFER]} <span class="klein">${pufferMarke(sprache, m)}</span>`
           : KARTE[sprache].labels[PUFFER],
       );
+      // "Annahme" on the closed card only in the mark of the buffer of such a set: in its head (name, note, values,
+      // marks) once or never.
+      expect(
+        [...k.kopf.matchAll(new RegExp(`\\b${A[sprache]}\\b`, 'gi'))].length,
+        `${k.id}: "${A[sprache]}" on the card`,
+      ).toBe(mitAnnahme.at(-1) === k.id ? 1 : 0);
       expect(pufferWert.dds[0].html, `${k.id}: the buffer without a mark`).toMatch(
         puffer
           ? /^<span class="set-zahl">−?\d+(?:[.,]\d+)?\u00a0cm<\/span>$/
@@ -1951,13 +1987,15 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       expect([...k.werteHtml.matchAll(/class="sr-only"/g)].length, `${k.id}: hidden text in the values`).toBe(1);
       expect(attribute(anteil.elemente[1]).class, `${k.id}: the bar after the share`).toBe('balken');
       expect(kanten.html, `${k.id}: the sharp edges without a mark`).not.toContain(B[sprache]);
-      expect([...k.werteHtml.matchAll(new RegExp(`>${B[sprache]}<`, 'g'))].length, `${k.id}: marks on the card`).toBe(
-        puffer ? 3 : 2,
-      );
+      expect(
+        [...k.werteHtml.matchAll(new RegExp(`>${B[sprache]}(?:, ${A[sprache]})?<`, 'g'))].length,
+        `${k.id}: marks on the card`,
+      ).toBe(puffer ? 3 : 2);
     }
     expect(ohneSchnur, 'cards without a buffer: the set without cord (control)').toEqual([
       'set-silent-bushcraft-xxxl-sharpal-129n',
     ]);
+    expect(mitAnnahme, 'cards with the buffer on an assumption (control)').toEqual(ANNAHME_ECHT);
     // The lines of the blocks: the seven calculated values of the spec, two of them not checked in practice.
     const ohneHinweis = (labels: string[]) => labels.filter((l) => l !== SPALTEN.sets.at(-1)![sprache]);
     const reihen = ohneHinweis(liste[0].bloecke.flatMap((b) => b.reihen.map((r) => r.label)));
@@ -2002,8 +2040,10 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
             stab: z.bloecke[0].titel.replace(/^[^:]*: /, ''),
             striker: z.bloecke[1].titel.replace(/^[^:]*: /, ''),
             ...cord,
-            // The free cord length of a set whose striker extension is an assumption carries the mark (checked below).
+            // The free cord length and the buffer of a set whose striker extension is an assumption carry the mark
+            // (checked below).
             frei: cord.frei?.replace(new RegExp(` ${WOERTER[sprache].annahme}$`), ''),
+            puffer: cord.puffer?.replace(new RegExp(` ${WOERTER[sprache].annahme}$`), ''),
           };
           expect(ist, `${t}: ${id}`).toMatchObject(sollwerte);
         } else {
@@ -3206,7 +3246,13 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
               : z(m.freie_laenge_cm),
           ],
           [L('sets', 'gesamt'), z(s.gesamtlaenge_cm)],
-          [L('sets', 'puffer'), z(m.puffer_cm)],
+          // So does the buffer (operator, 25 December 2026).
+          [
+            L('sets', 'puffer'),
+            m.puffer_cm !== undefined && m.striker_verlaengerung_annahme === true
+              ? `${z(m.puffer_cm)} ${w.annahme}`
+              : z(m.puffer_cm),
+          ],
           [L('sets', 'mindest'), z(m.mindestschnur_cm)],
           [L('sets', 'messung'), wort(w.schnurmessung, m.schnurmessung)],
           // The own note that stands under the name is not repeated here.
@@ -3500,6 +3546,10 @@ describe.each(SPRACHEN)(
       expect(ALTERSGRUPPEN_ROH.at(-1), 'the group from 18 (control)').toMatchObject({ von: ERWACHSEN });
       const liste = karten(messteil(await rendern(sprache)));
       expect(liste.map((k) => k.id).sort(), 'cards').toEqual([...IDS.sets]);
+      expect(
+        IDS.sets.filter((id) => !(id in ALTER_ECHT)),
+        'the sets rated "ja" for children (control)',
+      ).toEqual(KINDER_JA_ECHT);
       for (const { id } of liste) {
         const datei = roh(`${id}.json`);
         // The ratings of the file stay as they are: "ungeprueft" (or none) where the block says what the rules give.
@@ -3512,12 +3562,16 @@ describe.each(SPRACHEN)(
         const soll = [
           id in ALTER_ECHT
             ? [e.alter, e.abAlter(ALTER_ECHT[id]) + (KANTEN_ZUSATZ_ECHT.includes(id) ? e.kantenZusatz : '')]
-            : [...e.regel.kinder],
+            : [e.regel.kinder[0], e.regel.kinder[1] + (KINDER_JA_ZUSATZ_ECHT.includes(id) ? e.kantenZusatz : '')],
           EINE_KANTE_ECHT.includes(id) ? [e.links, e.eineKante] : [...e.regel.links],
         ];
         expect(zeilen(liste, id), id).toEqual(soll);
         // The operator's list is what the rules give from the data files (rechner.json, set-regeln.json, the products).
         expect(eignungAusDateien(sprache, id), `${id}: the list against the data files`).toEqual(soll);
+        // A "ja" keeps its mark on the card, with the edge rule behind the rule too.
+        expect(karteVon(liste, id).marken?.includes(KARTE[sprache].marken.kinder) ?? false, `${id}: the mark`).toBe(
+          KINDER_JA_ECHT.includes(id),
+        );
       }
     });
 
@@ -3531,9 +3585,14 @@ describe.each(SPRACHEN)(
       m('stab-ember-rock-xxl').gesamtlaenge_cm = 9; // from 18, its striker one sharp edge
       delete m('stab-newaner-xxl-ohne-holzgriff').gesamtlaenge_cm;
       delete m('striker-outdoor-ninja-the-legend-xxxl').scharfe_kanten;
+      // Behind a "ja" for children: one edge gives the edge rule, two do not, a missing number gives it.
+      m('striker-forest-fundamentals-beast-8-zoll').scharfe_kanten = 1;
+      m('striker-oedland-xxl-20-cm').scharfe_kanten = 2;
+      delete m('striker-sharpal-129n').scharfe_kanten;
       stand.produkte = produkte;
       const liste = karten(messteil(await rendern(sprache)));
       const alter = (n: number, zusatz = false) => [e.alter, e.abAlter(n) + (zusatz ? e.kantenZusatz : '')];
+      const ja = (zusatz = false) => [e.regel.kinder[0], e.regel.kinder[1] + (zusatz ? e.kantenZusatz : '')];
       const fall: [string, string[][]][] = [
         ['set-exotac-polystriker-xl', [alter(12), [...e.regel.links]]],
         ['set-lebe-die-wildnis-xxl', [alter(9), [...e.regel.links]]],
@@ -3551,6 +3610,11 @@ describe.each(SPRACHEN)(
         // Without the number of edges: "noch nicht geprüft" for left-handers; for children the edge rule of the set
         // finder, which does not offer it under 18 either (`(scharfe_kanten ?? 0) >= 2`).
         ['set-outdoor-ninja-the-legend-xxxl', [alter(9, true), [e.links, e.werte.ungeprueft]]],
+        // "ja" for children, the rule with or without the edge rule; for left-handers a "ja" stays the rule, and
+        // "ungeprueft" with two edges has nothing more to say.
+        ['set-forest-fundamentals-beast-8-zoll', [ja(true), [...e.regel.links]]],
+        ['set-oedland-xxl-20-cm', [ja(), [e.links, e.werte.ungeprueft]]],
+        ['set-silent-bushcraft-xxxl-sharpal-129n', [ja(true), [...e.regel.links]]],
       ];
       for (const [sid, soll] of fall) expect(zeilen(liste, sid), sid).toEqual(soll);
       // Every card in its place with these data, the other sets as before.
@@ -3806,11 +3870,13 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
 
 // --- The mark "Annahme", old anchors, headings, the sentences on the data (review of 11 December 2026, cards of 18 December 2026)
 //
-// - The mark of a value that rests on an assumption: "Annahme" / "assumption" after the free cord length in the block
-//   "Schnur" / "Cord" of a set whose striker extension is an assumption (striker_verlaengerung_annahme), nowhere else on
-//   the card or in the part of the cards; after the value, one space between, in a span of its own. In the real data:
-//   the Ours Furtif set (checked against the product files). With changed data: the flag false, absent, on another set,
-//   on a set without free cord length or without a cord. The former mark "aus Foto" / "from photo" of a diameter from a
+// - The mark of a value that rests on an assumption: "Annahme" / "assumption" after the free cord length and after the
+//   buffer (operator, 25 December 2026) in the block "Schnur" / "Cord" of a set whose striker extension is an assumption
+//   (striker_verlaengerung_annahme), each where the set has the value, nowhere else in the blocks or in the part of the
+//   cards; after the value, one space between, in a span of its own. On the closed card the buffer of such a set says
+//   "berechnet, Annahme" after its label (checked with the marks of the card above). In the real data: the Ours Furtif
+//   set (checked against the product files). With changed data: the flag false, absent, on another set, on a set
+//   without free cord length, without buffer or without a cord. The former mark "aus Foto" / "from photo" of a diameter from a
 //   photo is gone with the table (operator's decision of 18 December 2026): the line "Herkunft Durchmesser" of the block
 //   "Stab" says it (checked with every value in sollSatz), and the word stands nowhere in the part of the cards. The
 //   schema takes the flag for a set only, as true or false. In the browser: tests/e2e/messdaten.spec.ts.
@@ -3832,7 +3898,7 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
 //   of:" ...), none with a bare "Datenstand:" / "Data as of:"; the hole diameters of rods and strikers in one sentence,
 //   once on the page, the last one under the cards; with changed data too.
 
-/** The sets of the real data whose free cord length rests on an assumed striker extension (the mark "Annahme"). */
+/** The sets of the real data whose free cord length and buffer rest on an assumed striker extension (the mark "Annahme"). */
 const ANNAHME_ECHT = ['set-ours-furtif-xl-wildo-striker'];
 /** The marks of a piece of HTML, as the page writes them (class and text). */
 const MARKE = /<span\b[^>]*class="[^"]*\bmess-marke\b[^"]*"[^>]*>([\s\S]*?)<\/span>/g;
@@ -3855,15 +3921,23 @@ const marken = (html: string) =>
       ),
     ])
     .sort((a, b) => a[0].localeCompare(b[0]));
-/** Where the mark "Annahme" has to stand: the line of the free cord length in the block "Schnur". */
-const freiOrt = (sprache: Sprache) =>
+/** The lines the mark "Annahme" may stand in: the free cord length and the buffer, in the block "Schnur". */
+type AnnahmeZeile = 'frei' | 'puffer';
+/** Where the mark "Annahme" stands for a line: its label in the block "Schnur". */
+const annahmeOrt = (sprache: Sprache, key: AnnahmeZeile) =>
   `schnur: ${zeilenLabel(
-    SPALTEN.sets.find((x) => x.key === 'frei')!,
+    SPALTEN.sets.find((x) => x.key === key)!,
     sprache,
   )}`;
-/** The expected marks: the mark "Annahme" in the line of the free cord length of each set. */
-const annahmeMarken = (sets: string[], sprache: Sprache) =>
-  [...sets].sort().map((sid): [string, string, string] => [sid, freiOrt(sprache), WOERTER[sprache].annahme]);
+/** The expected marks: the mark "Annahme" in the given lines of each set (free cord length before buffer, as in the block). */
+const annahmeMarken = (soll: [string, AnnahmeZeile[]][], sprache: Sprache) =>
+  [...soll]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .flatMap(([sid, zeilen]) =>
+      zeilen.map((key): [string, string, string] => [sid, annahmeOrt(sprache, key), WOERTER[sprache].annahme]),
+    );
+/** The real data: both lines of each set of ANNAHME_ECHT. */
+const ANNAHME_ZEILEN_ECHT = ANNAHME_ECHT.map((sid): [string, AnnahmeZeile[]] => [sid, ['frei', 'puffer']]);
 
 describe('schema: the assumption of the striker extension', () => {
   it('takes it for a set as true or false, refuses it for a rod or a striker and as text', () => {
@@ -3882,13 +3956,18 @@ describe('schema: the assumption of the striker extension', () => {
 describe.each(SPRACHEN)('the mark "Annahme" in the block "Schnur" of the cards; no mark "aus Foto" (%s)', (sprache) => {
   const komponente = (liste: Produkt[]) => container.renderToString(Messdaten, { props: { produkte: liste, sprache } });
 
-  it('marks exactly the free cord length on an assumption, after the value, one space between; "aus Foto" nowhere', async () => {
-    // Control: the fixed list is what the product files say (the flag of a set with a free cord length).
+  it('marks exactly the free cord length and the buffer on an assumption, after the value, one space between; "aus Foto" nowhere', async () => {
+    // Control: the fixed list is what the product files say (the flag of a set with a free cord length or a buffer),
+    // and each of them has both.
     const ausDaten = IDS.sets.filter((sid) => {
       const m = roh(`${sid}.json`).messungen as Record<string, unknown>;
-      return m.freie_laenge_cm !== undefined && m.striker_verlaengerung_annahme === true;
+      return (m.freie_laenge_cm !== undefined || m.puffer_cm !== undefined) && m.striker_verlaengerung_annahme === true;
     });
     expect(ausDaten, 'the list against the product files').toEqual(ANNAHME_ECHT);
+    for (const sid of ANNAHME_ECHT) {
+      const m = roh(`${sid}.json`).messungen as Record<string, unknown>;
+      expect([m.freie_laenge_cm, m.puffer_cm].includes(undefined), `${sid}: free cord length and buffer`).toBe(false);
+    }
     // Control: there are rods with a diameter from a photo, whose mark is gone.
     expect(
       IDS.staebe.filter(
@@ -3898,32 +3977,42 @@ describe.each(SPRACHEN)('the mark "Annahme" in the block "Schnur" of the cards; 
     ).toBe(4);
 
     const teil = messteil(await rendern(sprache));
-    expect(marken(teil)).toEqual(annahmeMarken(ANNAHME_ECHT, sprache));
+    expect(marken(teil)).toEqual(annahmeMarken(ANNAHME_ZEILEN_ECHT, sprache));
     // No mark anywhere else in the part of the cards (head, other blocks, terms, sentences).
-    expect([...teil.matchAll(/\bmess-marke\b/g)], 'marks in the part of the cards').toHaveLength(ANNAHME_ECHT.length);
+    expect([...teil.matchAll(/\bmess-marke\b/g)], 'marks in the part of the cards').toHaveLength(
+      2 * ANNAHME_ECHT.length,
+    );
     // The former mark of a diameter from a photo: not as a word, nor as a mark.
     expect(text(teil), 'the mark "aus Foto"').not.toContain(WOERTER[sprache].foto);
-    // A marked line: the value, one space, the mark in its span, nothing else.
-    for (const sid of ANNAHME_ECHT) {
-      const zeile = karteVon(teil, sid).bloecke[2].reihen.find((r) => `schnur: ${r.label}` === freiOrt(sprache))!;
-      const m = /^([^<]*)( )<span class="klein mess-marke">([^<]*)<\/span>$/.exec(zeile.html);
-      expect(m, `${sid}: ${zeile.html}`).not.toBeNull();
-      expect(m![2], `${sid}: one space`).toBe(' ');
-      expect(FALL[sprache].zahl.test(m![1]), `${sid}: the value before the mark`).toBe(true);
-      expect(rein(zeile.html), sid).toBe(`${m![1]} ${WOERTER[sprache].annahme}`);
-    }
+    // A marked line: the value, one space, the mark in its span, nothing else; the buffer of the Ours Furtif 19.5 cm.
+    const werte: string[] = [];
+    for (const [sid, zeilen] of ANNAHME_ZEILEN_ECHT)
+      for (const key of zeilen) {
+        const ort = annahmeOrt(sprache, key);
+        const zeile = karteVon(teil, sid).bloecke[2].reihen.find((r) => `schnur: ${r.label}` === ort)!;
+        const m = /^([^<]*)( )<span class="klein mess-marke">([^<]*)<\/span>$/.exec(zeile.html);
+        expect(m, `${sid}, ${ort}: ${zeile.html}`).not.toBeNull();
+        expect(m![2], `${sid}, ${ort}: one space`).toBe(' ');
+        expect(FALL[sprache].zahl.test(m![1]), `${sid}, ${ort}: the value before the mark`).toBe(true);
+        expect(rein(zeile.html), `${sid}, ${ort}`).toBe(`${m![1]} ${WOERTER[sprache].annahme}`);
+        werte.push(m![1]);
+      }
+    expect(werte, 'the marked values of the real data').toEqual(sprache === 'de' ? ['36', '19,5'] : ['36', '19.5']);
   });
 
-  /** The free cord length of a set in its block, without its mark. */
-  type Kontrolle = [string, string, string];
+  /** A set and the text of its free cord length and of its buffer in its block (de, en), the mark included. */
+  type Kontrolle = [string, [string, string], [string, string]];
+  /** The label of the buffer on the closed card: with "berechnet, Annahme", with "berechnet", or the bare label. */
+  type PufferLabel = 'annahme' | 'berechnet' | 'ohne';
   const FAELLE: {
     fall: string;
     aendern: (m: (id: string) => Werte) => void;
-    soll: string[];
-    ohne: Kontrolle[];
+    soll: [string, AnnahmeZeile[]][];
+    zeilen: Kontrolle[];
+    karte: [string, PufferLabel][];
   }[] = [
     {
-      fall: 'the flag false, on another set, on a set without free cord length or without a cord; rods from a photo changed',
+      fall: 'the flag false, on another set, on a set without free cord length, without buffer or without a cord; rods from a photo changed',
       aendern: (m) => {
         m('stab-ember-rock-xxl').durchmesser_herkunft = 'eigene-messung';
         m('stab-bushmen-hardy-xl').durchmesser_herkunft = 'foto';
@@ -3931,13 +4020,27 @@ describe.each(SPRACHEN)('the mark "Annahme" in the block "Schnur" of the cards; 
         m('set-wildo-fire-flash-pro-large').striker_verlaengerung_annahme = true;
         m('set-lebe-die-wildnis-xxl').striker_verlaengerung_annahme = true;
         delete m('set-lebe-die-wildnis-xxl').freie_laenge_cm;
+        m('set-oedland-xxl-20-cm').striker_verlaengerung_annahme = true;
+        delete m('set-oedland-xxl-20-cm').puffer_cm;
         m('set-silent-bushcraft-xxxl-sharpal-129n').striker_verlaengerung_annahme = true;
       },
-      soll: ['set-wildo-fire-flash-pro-large'],
-      ohne: [
-        ['set-ours-furtif-xl-wildo-striker', '36', '36'],
-        ['set-lebe-die-wildnis-xxl', LEER.de, LEER.en],
-        ['set-silent-bushcraft-xxxl-sharpal-129n', LEER.de, LEER.en],
+      soll: [
+        ['set-wildo-fire-flash-pro-large', ['frei', 'puffer']],
+        ['set-lebe-die-wildnis-xxl', ['puffer']],
+        ['set-oedland-xxl-20-cm', ['frei']],
+      ],
+      zeilen: [
+        ['set-ours-furtif-xl-wildo-striker', ['36', '36'], ['19,5', '19.5']],
+        ['set-lebe-die-wildnis-xxl', [LEER.de, LEER.en], ['−3,7 Annahme', '−3.7 assumption']],
+        ['set-oedland-xxl-20-cm', ['22,5 Annahme', '22.5 assumption'], [LEER.de, LEER.en]],
+        ['set-silent-bushcraft-xxxl-sharpal-129n', [LEER.de, LEER.en], [LEER.de, LEER.en]],
+      ],
+      karte: [
+        ['set-ours-furtif-xl-wildo-striker', 'berechnet'],
+        ['set-wildo-fire-flash-pro-large', 'annahme'],
+        ['set-lebe-die-wildnis-xxl', 'annahme'],
+        ['set-oedland-xxl-20-cm', 'ohne'],
+        ['set-silent-bushcraft-xxxl-sharpal-129n', 'ohne'],
       ],
     },
     {
@@ -3946,21 +4049,33 @@ describe.each(SPRACHEN)('the mark "Annahme" in the block "Schnur" of the cards; 
         delete m('set-ours-furtif-xl-wildo-striker').striker_verlaengerung_annahme;
       },
       soll: [],
-      ohne: [['set-ours-furtif-xl-wildo-striker', '36', '36']],
+      zeilen: [['set-ours-furtif-xl-wildo-striker', ['36', '36'], ['19,5', '19.5']]],
+      karte: [['set-ours-furtif-xl-wildo-striker', 'berechnet']],
     },
   ];
 
-  it.each(FAELLE)('with changed data: $fall', async ({ aendern, soll, ohne }) => {
+  it.each(FAELLE)('with changed data: $fall', async ({ aendern, soll, zeilen, karte }) => {
     const liste = produkteAusDateien();
     aendern((id) => liste.find((x) => x.id === id)!.data.messungen as Werte);
     const html = await komponente(liste);
     expect(marken(html)).toEqual(annahmeMarken(soll, sprache));
     expect(text(html), 'the mark "aus Foto"').not.toContain(WOERTER[sprache].foto);
     // Controls: the changed lines show their value or the text for no value, and nothing else.
-    const frei = (sid: string) =>
-      karteVon(html, sid).bloecke[2].reihen.find((r) => `schnur: ${r.label}` === freiOrt(sprache))!.text;
-    expect(ohne.map(([sid]) => [sid, frei(sid)])).toEqual(
-      ohne.map(([sid, de, en]) => [sid, sprache === 'de' ? de : en]),
+    const zeile = (sid: string, key: AnnahmeZeile) =>
+      karteVon(html, sid).bloecke[2].reihen.find((r) => `schnur: ${r.label}` === annahmeOrt(sprache, key))!.text;
+    const j = sprache === 'de' ? 0 : 1;
+    expect(zeilen.map(([sid]) => [sid, zeile(sid, 'frei'), zeile(sid, 'puffer')])).toEqual(
+      zeilen.map(([sid, frei, puffer]) => [sid, frei[j], puffer[j]]),
+    );
+    // The label of the buffer on the closed card follows the flag where the card shows a buffer.
+    const label = KARTE[sprache].labels[PUFFER];
+    const pufferLabel: Record<PufferLabel, string> = {
+      annahme: `${label} ${B[sprache]}, ${A[sprache]}`,
+      berechnet: `${label} ${B[sprache]}`,
+      ohne: label,
+    };
+    expect(karte.map(([sid]) => [sid, karteVon(html, sid).werte[PUFFER].label])).toEqual(
+      karte.map(([sid, art]) => [sid, pufferLabel[art]]),
     );
   });
 });
