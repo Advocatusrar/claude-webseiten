@@ -5,11 +5,13 @@
 # the operator's decision of 2026-12-18 (src/data/rechner.json).
 # The sentence ‘In my assessment, a harder rod is also allowed from age 15.’ translates the wording the operator approved
 # on 2026-12-23.
+# The sentence ‘The Ödland’s striker has only one sharp edge; in my experience, children cope more easily with several.’
+# translates the wording the operator approved on 2026-12-25.
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-24
-updatedDate: 2026-12-24
+stand: 2026-12-25
+updatedDate: 2026-12-25
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -31,7 +33,7 @@ titelbild:
 
 - A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 - Before the first spark: tie hair back, protect the eyes, have water or sand ready, clear away anything flammable.
-- According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult right beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
+- According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult right beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n). The Ödland’s striker has only one sharp edge; in my experience, children cope more easily with several.
 - Shorter rods also suit older children. Which rod length suits your child’s age, and how to keep practising after the course: [After the fire-lighting course](../../after-the-fire-lighting-course/).
 
 ## Checklist before the first spark

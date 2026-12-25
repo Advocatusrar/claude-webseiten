@@ -14,9 +14,19 @@
 // The failure lists the names (with their link targets) that are missing from the article or too many in it.
 // That the anchors exist on the target page: scripts/check-site.mjs (npm test); the list on /nach-dem-feuerkurs/:
 // nach-dem-feuerkurs.test.ts.
+//
+// The operator's sentence on the striker of the Ödland (approved wording of 25 December 2026, English as the row of
+// docs/glossar.md pairs it), written out, since its words are fixed:
+// - it stands once in the article, in the item of „Kurz gesagt“ / "In short" that names the sets, directly after the
+//   sentence naming every child-friendly set, the Ödland XXL 20 cm among them;
+// - what it states holds in the product data: the striker of that set has exactly one sharp edge (`scharfe_kanten`);
+// - neither `stand` nor `updatedDate` of the article is earlier than the approval, and a comment of the front matter
+//   quotes the sentence with the date of the approval (as for the sentence on harder rods);
+// - one row of docs/glossar.md pairs the German sentence with the English one.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { markdownText } from '../e2e/ich-form';
-import { abschnitte } from './abschnitte';
+import { abschnitte, punkte } from './abschnitte';
 import { produkteAusDateien, produkttexteAusDateien } from './produktquellen';
 import { sammlungAusDateien } from './sammlungen';
 
@@ -130,4 +140,102 @@ describe.each(['de', 'en'] as const)('sets in the first section of the article o
     // each expected set once
     expect(imArtikel.length, imArtikel.join('; ')).toBe(erwartet.length);
   });
+});
+
+/** The approval of the sentence on the Ödland's striker, its set, and per language the sentence and its quote marks. */
+const FREIGABE = '2026-12-25';
+const OEDLAND = 'set-oedland-xxl-20-cm';
+const OEDLAND_SATZ = {
+  de: {
+    satz: 'Der Striker des Ödland hat nur eine scharfe Kante, mit mehreren kommen Kinder nach meiner Erfahrung leichter zurecht.',
+    zitat: ['„', '“'],
+  },
+  en: {
+    satz: 'The Ödland’s striker has only one sharp edge; in my experience, children cope more easily with several.',
+    zitat: ['‘', '’'],
+  },
+} as const;
+
+/** Plain text of Markdown: link targets dropped, only the link text kept, white space as single spaces. */
+const klartext = (md: string) =>
+  md
+    .replace(/\[([^\]\n]+)\]\([^)\n]*\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** How often `teil` occurs in `text`. */
+const anzahl = (text: string, teil: string) => text.split(teil).length - 1;
+
+describe.each(['de', 'en'] as const)(
+  'the sentence on the Ödland’s striker in the article on children (%s)',
+  (sprache) => {
+    const soll = SPRACHE[sprache];
+    const { satz, zitat } = OEDLAND_SATZ[sprache];
+
+    it(`stands once, in the item of „${soll.kurz}“ that names the sets, right after the sentence naming them, and the striker has one sharp edge`, () => {
+      const artikel = soll.artikel();
+      expect(artikel, `article ${ORIGINAL} (${sprache})`).toBeDefined();
+      expect(anzahl(klartext(artikel!.body ?? ''), satz), `${artikel!.filePath}: „${satz}“ in the text`).toBe(1);
+      const kurz = abschnitte(artikel!.body ?? '').filter((a) => a.titel === soll.kurz);
+      expect(kurz, `## ${soll.kurz}`).toHaveLength(1);
+      const mit = punkte(kurz[0]!.text)
+        .map(klartext)
+        .filter((p) => p.includes(satz));
+      expect(mit, `items of „${soll.kurz}“ with the sentence`).toHaveLength(1);
+
+      // the sentence right before it in the same item names every child-friendly set, the Ödland among them
+      const vor = mit[0]!.slice(0, mit[0]!.indexOf(satz)).trimEnd();
+      const davor = vor.split(/(?<=[.!?])\s+/).at(-1) ?? '';
+      const erwartet = gemesseneSets(sprache).filter((s) => s.kinderfreundlich);
+      expect(
+        erwartet.map((s) => s.id),
+        'child-friendly sets',
+      ).toContain(OEDLAND);
+      expect(
+        erwartet.filter((s) => !nennt(davor, s.name)).map((s) => s.name),
+        `sets not named in the sentence before it: „${davor}“`,
+      ).toEqual([]);
+
+      // what it states: the striker of the Ödland set has exactly one sharp edge
+      const produkte = produkteAusDateien();
+      const strikerId = produkte.find((p) => p.id === OEDLAND)?.data.messungen?.striker?.id;
+      expect(strikerId, `striker of ${OEDLAND}`).toBeDefined();
+      expect(
+        produkte.find((p) => p.id === strikerId)?.data.messungen?.scharfe_kanten,
+        `sharp edges of ${strikerId}`,
+      ).toBe(1);
+    });
+
+    it(`stand and updatedDate not before ${FREIGABE}; a front matter comment quotes the sentence with that date`, () => {
+      const artikel = soll.artikel()!;
+      const tag = (d: Date | undefined) => d?.toISOString().slice(0, 10) ?? '';
+      // ISO days compare as text; a missing updatedDate is '' and fails
+      expect(tag(artikel.data.stand) >= FREIGABE, `stand ${tag(artikel.data.stand)}`).toBe(true);
+      expect(tag(artikel.data.updatedDate) >= FREIGABE, `updatedDate ${tag(artikel.data.updatedDate)}`).toBe(true);
+      const roh = readFileSync(new URL(`../../${artikel.filePath}`, import.meta.url), 'utf8');
+      const kopf = /^---\r?\n([\s\S]*?)\r?\n---/.exec(roh)?.[1] ?? '';
+      const kommentar = kopf
+        .split(/\r?\n/)
+        .filter((z) => /^\s*#/.test(z))
+        .map((z) => z.replace(/^\s*#\s?/, ''))
+        .join(' ')
+        .replace(/\s+/g, ' ');
+      const zitiert = `${zitat[0]}${satz}${zitat[1]}`;
+      expect(kommentar, `${artikel.filePath}: comment of the front matter`).toContain(zitiert);
+      // the date of the approval in the same comment sentence as the quote, up to its full stop
+      const rest = kommentar.slice(kommentar.indexOf(zitiert) + zitiert.length);
+      expect(rest.slice(0, rest.search(/\.(?:\s|$)/)), 'the comment after the quote').toContain(FREIGABE);
+    });
+  },
+);
+
+it('one row of docs/glossar.md pairs the German sentence on the Ödland’s striker with the English one', () => {
+  const zeilen = readFileSync(new URL('../../../docs/glossar.md', import.meta.url), 'utf8')
+    .split(/\r?\n/)
+    .filter((z) => z.startsWith('|'));
+  const paar = zeilen.filter((z) => {
+    const [de, en] = z.split('|').slice(1, 3);
+    return de?.includes(OEDLAND_SATZ.de.satz) && en?.trim() === OEDLAND_SATZ.en.satz;
+  });
+  expect(paar, 'rows with the German sentence in the first column and the English one in the second').toHaveLength(1);
 });
