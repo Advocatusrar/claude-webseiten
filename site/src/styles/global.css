@@ -4824,7 +4824,7 @@ legend {
 }
 
 /* The three dropdowns one below the other on small screens (label above, field at least 44 px high), side by side from
-   48rem. The page is kept short on a phone (about 1500 px): tight line heights and spacing in the result. */
+   48rem. The page is kept short on a phone (at most about 1550 px): tight line heights and spacing in the result. */
 .sf-auswahl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

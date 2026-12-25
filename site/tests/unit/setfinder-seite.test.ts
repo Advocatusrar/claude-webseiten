@@ -32,7 +32,13 @@
 //   the article on children (the id of that heading in the article source, the article published); while the article
 //   is a draft the sentence stands without a link; then the sentence on
 //   left-handers only where the choice filters, with the limit of src/data/set-regeln.json (its wording read from
-//   src/lib/setfinder-texte.ts), one space between the sentences, also around the link (read without a space for a tag);
+//   src/lib/setfinder-texte.ts), or, for right-handers, where the edge rule of 25 December 2026 applies (beginners and
+//   every age group under 18), „Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens 2 scharfe
+//   Kanten hat.“ / "For beginners and anyone under 18, I show only sets whose striker has at least 2 sharp edges."
+//   (written out, the number from its key in src/data/set-regeln.json), so that the edges are named exactly once where
+//   a filter on them applies and never elsewhere (right-handers from 18 with the other purposes); the rule of the
+//   beginners written out (operator, 25 December 2026: the usable rod length); one space between the sentences, also
+//   around the link (read without a space for a tag);
 //   and nothing the filters guarantee in the boxes (apart from that line of the gas stove).
 // - The note says nothing on ignition tests (operator's decision of 17 December 2026: no sentence on the site reports the
 //   state of the ignition tests), neither with the product files as they are nor with one test of its own added: the
@@ -66,6 +72,7 @@ import {
   KOMBINATIONEN,
   OHNE_STRIKER_SETS,
   rohSets,
+  kantenRegel,
   setLinks,
   START,
   type Alter,
@@ -209,6 +216,14 @@ const FALL: Record<
      * minimum length from src/data/rechner.json.
      */
     regel: { andere: RegExp; camping: RegExp; alter: (alter: Alter) => string };
+    /**
+     * The rule of the beginners and the sentence on the striker edges for right-handers where that filter applies
+     * (operator, 25 December 2026), written out; the number of edges from src/data/set-regeln.json. `kantenWort` finds
+     * any sentence that names the sharp edges (this one and the one for left-handers).
+     */
+    anfaenger: string;
+    kanten: (anzahl: number) => string;
+    kantenWort: RegExp;
     /** Words of what the filters guarantee: only in the rule sentence, never in the boxes (clarification 7). */
     filterWorte: RegExp;
     /** The basis, said once in the note (clarification 6), and the rest of the note (outline item 6). */
@@ -274,6 +289,11 @@ const FALL: Record<
         return `Für ${wer} zeige ich nur Sets, deren Stab insgesamt mindestens ${String(mindestMm / 10).replace('.', ',')} cm lang ist.`;
       },
     },
+    anfaenger:
+      'Für Anfänger zählt nach meiner Regel: nutzbare Stablänge, nutzbarer Griff des Strikers und Puffer der Schnur (reicht die Schnur bis zur Stabspitze), gleich gewichtet.',
+    kanten: (anzahl) =>
+      `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${anzahl} scharfe Kanten hat.`,
+    kantenWort: /scharfe Kanten/g,
     // Whole words only: "hart" is not in "Hartmetall", nor "Kind" in a name.
     filterWorte: /\bLinkshänder|\bKind(?:er)?\b|\bJugendliche|\bErwachsene|\bhart(?:e[nrs]?)?\b|\bEinschätzung\b/i,
     grundlage: /Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine Einschätzung der Härte\./,
@@ -334,6 +354,11 @@ const FALL: Record<
         return `For ${wer}, I show only sets whose rod is at least ${mindestMm / 10} cm long overall.`;
       },
     },
+    anfaenger:
+      'For beginners, what counts under my rule is: usable rod length, usable striker handle and cord buffer (does the cord reach the rod tip), weighted equally.',
+    kanten: (anzahl) =>
+      `For beginners and anyone under 18, I show only sets whose striker has at least ${anzahl} sharp edges.`,
+    kantenWort: /sharp edges/g,
     // Whole words only: "hard" is not in "Bushmen Hardy XL".
     filterWorte: /\bleft-hand|\bchild(?:ren)?\b|\bteenagers?\b|\badults?\b|\bhard\b|\bassessment\b/i,
     grundlage:
@@ -588,9 +613,17 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
   expect(linksSatz, 'the sentence on left-handers names the limit').toContain(`${regeln.linkshaender_min_kanten} `);
   const zweckSatz = regel.slice(0, regel.indexOf(f.regel.alter(soll.alter)));
   const aufsicht = unter18(soll.alter) ? [f.aufsicht.satz] : [];
-  expect(regel, `${wo}: rule of the purpose, the age group, supervision under 18, left-handers`).toBe(
-    [zweckSatz.trim(), f.regel.alter(soll.alter), ...aufsicht, ...(soll.hand === 'links' ? [linksSatz] : [])].join(' '),
+  // the edges: for left-handers their sentence, for right-handers the one for beginners and under 18 where it applies
+  const kanten =
+    soll.hand === 'links' ? [linksSatz] : kantenRegel(soll) ? [f.kanten(regeln.anfaenger_und_unter_18_min_kanten)] : [];
+  expect(regel, `${wo}: rule of the purpose, the age group, supervision under 18, the edges`).toBe(
+    [zweckSatz.trim(), f.regel.alter(soll.alter), ...aufsicht, ...kanten].join(' '),
   );
+  expect(
+    regel.match(f.kantenWort) ?? [],
+    `${wo}: the sharp edges named once where a filter on them applies`,
+  ).toHaveLength(soll.hand === 'links' || kantenRegel(soll) ? 1 : 0);
+  if (soll.zweck === 'anfaenger') expect(zweckSatz.trim(), `${wo}: rule of the beginners`).toBe(f.anfaenger);
   // As shown: one space between the sentences, also before and after the link.
   expect(e.regelGenau, `${wo}: the rule sentence as shown`).toEqual([regel]);
   for (const andere of ALTER_WERTE.filter((a) => a !== soll.alter))
@@ -956,6 +989,30 @@ describe('the supervision sentence under 18 and the article on children (operato
       } finally {
         zustand.entwuerfe = [];
       }
+    },
+  );
+});
+
+describe('the sentence on the striker edges for beginners and under 18 (operator, 25 December 2026)', () => {
+  it.each(SPRACHEN)(
+    '%s: in exactly the results of right-handers where the rule applies, once each, and in none of the left-handers (theirs says it)',
+    (sprache) => {
+      const f = FALL[sprache];
+      const satz = f.kanten(regeln.anfaenger_und_unter_18_min_kanten);
+      const inhalt = main(seiten.get(sprache)!);
+      const v = vorlagen(inhalt);
+      const mit = KOMBINATIONEN.filter((k) => {
+        const regel = ergebnis(v.get(schluessel(inhalt, sprache, k))!, sprache).regel[0];
+        expect(regel.split(satz).length - 1, kombiText(k)).toBeLessThanOrEqual(1);
+        return regel.includes(satz);
+      }).map(kombiText);
+      expect(mit).toEqual(KOMBINATIONEN.filter((k) => k.hand === 'rechts' && kantenRegel(k)).map(kombiText));
+      // 17 of 40: right-handers for beginners at every age and under 18 for every purpose
+      expect(mit).toHaveLength(17);
+      // the start result (from 18, right-handers, beginners) has it
+      expect(genau(inhaltVon(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'))).toContain(satz);
+      // the number is that of the data, 2 (the operator, 25 December 2026; anchored in setfinder.test.ts)
+      expect(satz).toContain(` ${regeln.anfaenger_und_unter_18_min_kanten} `);
     },
   );
 });

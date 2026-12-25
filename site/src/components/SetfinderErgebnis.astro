@@ -85,4 +85,5 @@ const regel = regelTeile(ergebnis.auswahl, sprache);
   {regel.aufsicht && ' '}
   {regel.aufsicht && (aufsichtAdresse ? <a href={aufsichtAdresse}>{regel.aufsicht}</a> : regel.aufsicht)}
   {regel.links && ` ${einheitenSchuetzen(regel.links)}`}
+  {regel.kanten && ` ${einheitenSchuetzen(regel.kanten)}`}
 </p>

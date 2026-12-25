@@ -4,9 +4,11 @@
 // translation of the German one (docs/spec-englisch.md); the first person is the operator's.
 //
 // Nothing here is a result: places, values and the sets come from src/lib/setfinder.ts. The rule sentences only name the
-// rules of the operator of 14 December 2026 (see the head of setfinder.ts), the hardness of a rod as his ASSESSMENT.
+// rules of the operator (see the head of setfinder.ts), the hardness of a rod as his ASSESSMENT.
 import {
   altersgruppeDaten,
+  ANFAENGER_UND_UNTER_18_MIN_KANTEN,
+  kantenFilter,
   type Altersgruppe,
   type Auswahl,
   type FinderWert,
@@ -25,6 +27,18 @@ import regeln from '../data/set-regeln.json';
  * not here: they come from the age calculator (`altersgruppeDaten()` in src/lib/setfinder.ts, src/data/rechner.json).
  */
 export const LINKSHAENDER_MIN_KANTEN = regeln.linkshaender_min_kanten;
+
+/**
+ * The number a left-hander reads where the edge filter of beginners and under 18 applies too (`kantenFilter`): the
+ * stricter of the two limits, so that the page never states less than it filters.
+ */
+const LINKSHAENDER_MIT_KANTENFILTER = Math.max(LINKSHAENDER_MIN_KANTEN, ANFAENGER_UND_UNTER_18_MIN_KANTEN);
+
+/** The sentence on the striker edges for left-handers with the number it names. */
+const linksDe = (kanten: number): string =>
+  `Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${kanten} scharfe Kanten hat.`;
+const linksEn = (kanten: number): string =>
+  `For left-handers, I show only sets whose striker has at least ${kanten} sharp edges.`;
 
 interface Texte {
   h1: string;
@@ -60,6 +74,10 @@ interface Texte {
     /** The rule of the age group: only sets whose rod is at least this long overall (cm). */
     alter: (alter: Altersgruppe) => string;
     links: string;
+    /** `links` for a choice where the edge filter of beginners and under 18 applies too. */
+    linksMitKantenfilter: string;
+    /** The sharp edges of the striker for beginners and under 18 (right-handers; left-handers have `links`). */
+    kanten: string;
     /**
      * The supervision sentence of every age group under 18 (operator, 24 December 2026), linked to the section on
      * supervision of the article on children; `anker` is the id of that heading there.
@@ -156,7 +174,7 @@ const DE: Texte = {
   regel: {
     zweck: {
       anfaenger:
-        'Für Anfänger zählt nach meiner Regel: Gesamtlänge des Stabs, nutzbarer Griff des Strikers und Puffer der Schnur (reicht die Schnur bis zur Stabspitze), gleich gewichtet.',
+        'Für Anfänger zählt nach meiner Regel: nutzbare Stablänge, nutzbarer Griff des Strikers und Puffer der Schnur (reicht die Schnur bis zur Stabspitze), gleich gewichtet.',
       fluchtrucksack:
         'Für den Fluchtrucksack zählt nach meiner Regel: Gesamtlänge des Stabs plus die Werte für Handschuhe, gleich gewichtet; bei Gleichstand gewinnt ein Stab mit eigenem Griff.',
       handschuhe:
@@ -172,7 +190,9 @@ const DE: Texte = {
           : `${bis >= 15 ? 'Jugendliche' : 'Kinder'} von ${von} bis ${bis} Jahren`;
       return `Für ${wer} zeige ich nur Sets, deren Stab insgesamt mindestens ${mindestlaengeCm(alter, 'de')} cm lang ist.`;
     },
-    links: `Für Linkshänder zeige ich nur Sets, deren Striker mindestens ${LINKSHAENDER_MIN_KANTEN} scharfe Kanten hat.`,
+    links: linksDe(LINKSHAENDER_MIN_KANTEN),
+    linksMitKantenfilter: linksDe(LINKSHAENDER_MIT_KANTENFILTER),
+    kanten: `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} scharfe Kanten hat.`,
     aufsicht: {
       satz: 'Nur mit einem Erwachsenen direkt daneben.',
       anker: 'was-bedeutet-aufsicht-beim-funkenschlagen',
@@ -235,7 +255,7 @@ const EN: Texte = {
   regel: {
     zweck: {
       anfaenger:
-        'For beginners, what counts under my rule is: overall rod length, usable striker handle and cord buffer (does the cord reach the rod tip), weighted equally.',
+        'For beginners, what counts under my rule is: usable rod length, usable striker handle and cord buffer (does the cord reach the rod tip), weighted equally.',
       fluchtrucksack:
         'For the bug-out bag, what counts under my rule is: overall rod length plus the values for gloves, weighted equally; in a tie, a rod with a handle of its own wins.',
       handschuhe:
@@ -251,7 +271,9 @@ const EN: Texte = {
           : `${bis >= 15 ? 'teenagers' : 'children'} aged ${von} to ${bis}`;
       return `For ${who}, I show only sets whose rod is at least ${mindestlaengeCm(alter, 'en')} cm long overall.`;
     },
-    links: `For left-handers, I show only sets whose striker has at least ${LINKSHAENDER_MIN_KANTEN} sharp edges.`,
+    links: linksEn(LINKSHAENDER_MIN_KANTEN),
+    linksMitKantenfilter: linksEn(LINKSHAENDER_MIT_KANTENFILTER),
+    kanten: `For beginners and anyone under 18, I show only sets whose striker has at least ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} sharp edges.`,
     aufsicht: {
       satz: 'Only with an adult right beside them.',
       anker: 'what-does-supervision-mean-when-striking-sparks',
@@ -286,15 +308,21 @@ export function lieferumfangText(t: Pick<Treffer, 'ohneSchnur' | 'ohneStriker'>,
 
 /**
  * The rule sentence of a choice in its parts, in this order: the rule of the purpose and the minimum rod length of the
- * age group (every age group filters), then the supervision sentence (only under 18, the page links it) and, only for
- * left-handers, the sentence on the striker edges. This is the only place that says what the filters guarantee (the
- * boxes do not repeat it).
+ * age group (every age group filters), then the supervision sentence (only under 18, the page links it) and the
+ * sentence on the striker edges: for left-handers theirs (`links`, with the stricter number where the filter of
+ * beginners and under 18 applies too), for right-handers the one for beginners and under 18 where that filter applies
+ * (`kanten`), so the edges are named once. This is the only place that says what the filters guarantee (the boxes do
+ * not repeat it).
  */
-export function regelTeile(a: Auswahl, sprache: Sprache): { filter: string; aufsicht?: string; links?: string } {
+export function regelTeile(
+  a: Auswahl,
+  sprache: Sprache,
+): { filter: string; aufsicht?: string; links?: string; kanten?: string } {
   const t = SETFINDER_TEXTE[sprache].regel;
   return {
     filter: `${t.zweck[a.zweck]} ${t.alter(a.alter)}`,
     aufsicht: a.alter === 'ab18' ? undefined : t.aufsicht.satz,
-    links: a.hand === 'links' ? t.links : undefined,
+    links: a.hand === 'links' ? (kantenFilter(a) ? t.linksMitKantenfilter : t.links) : undefined,
+    kanten: a.hand === 'rechts' && kantenFilter(a) ? t.kanten : undefined,
   };
 }

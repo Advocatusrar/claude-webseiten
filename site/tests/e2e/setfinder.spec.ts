@@ -4,14 +4,14 @@
 // src/data/rechner.json),
 // "Rechtshänder", "Für Anfänger"; on a phone (390 × 844) the heading, the three dropdowns, one below the other, and the
 // start of the result (its heading and the name of the best set) lie in the first screen, and the page is at most
-// about 1500 px high as loaded (nothing folded); the German page at most 1520 px since 18 December 2026 (operator's
-// decision: the rule sentence names the minimum rod length for adults from 18 too, also in the start state, which made
-// it 1514 px high in Inter). Since 23 December 2026 these bounds hold for the page without the band of the operator's
-// drawing above the footer (his decision; the band: bergzeichnung.spec.ts): the height measured is that of the page
+// 1560 px (German) and 1540 px (English) high as loaded (nothing folded), since 25 December 2026 (operator's decision:
+// the rule text names the two sharp edges in the start state too; before 1520 and 1500 px, MAX_HOEHE below). Since
+// 23 December 2026 these bounds hold for the page without the band of the operator's drawing above the footer (his
+// decision; the band: bergzeichnung.spec.ts): the height measured is that of the page
 // less the height of the band, which has to be there (one band with the drawing, drawn and with a height), so that
 // leaving it out cannot pass unnoticed. The height depends on the font: the page has no font of its own but
 // the system font of the reader (--font in global.css), and the browser of the CI draws it in DejaVu Sans, which makes
-// the German page about 160 px higher than Inter (HOEHEN below). So the height and the first screen are measured
+// the German page about 135 px higher than Inter (HOEHEN below). So the height and the first screen are measured
 // again with each font of HOEHEN forced as the page font where it is installed. Changing a dropdown shows the result
 // of that combination in the live region, for each of the 40 combinations (sets in order, from
 // tests/e2e/setfinder-erwartung.ts, computed from the product files), also after going back to the page; the state
@@ -21,11 +21,15 @@
 // Every set link of every combination leads to a page that exists, the card of the set in the comparison overview by
 // its id or a released product page. The supervision sentence of the age groups under 18 (operator, 24 December 2026)
 // stands in exactly the results under 18 as the script shows them, and its one link leads to the heading of the
-// section on supervision in the delivered article on children. On both start pages the button to
+// section on supervision in the delivered article on children. The sentence on the striker edges for beginners and under
+// 18 (operator, 25 December 2026) stands in exactly the results of right-handers where that rule applies, as the script
+// shows them, and the sharp edges are named exactly once where a filter on them applies (for left-handers by their own
+// sentence), never elsewhere; in English for the start result and one result of left-handers. On both start pages the button to
 // the set finder lies in the first phone screen. What each result says: tests/unit/setfinder-seite.test.ts.
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { schriftenDesTexts } from './hero-funken';
 import type { Sprache } from './hilfen';
@@ -37,6 +41,7 @@ import {
   AUSWAHL_TEXTE,
   erwartung,
   FELD_TEXTE,
+  kantenRegel,
   KOMBINATIONEN,
   rohSets,
   setLinks,
@@ -57,22 +62,20 @@ const OHNE_SKRIPT: Record<Sprache, string> = {
 /** The first screen of a phone (CLAUDE.md, "Übersichtlichkeit") and the height the outline aims at. */
 const HANDY = { width: 390, height: 844 };
 /**
- * The operator's bound for the page on a phone, per language: his rough estimate "at most about 1500 px high"
- * (14 December 2026), for the German page raised to 1520 px on 18 December 2026, because its rule sentence names the
- * minimum rod length for adults from 18 as well, also in the start state (1514 px in Inter, 1472 px before). Since
- * 23 December 2026 (operator's decision) without the band of the drawing above the footer, the numbers unchanged.
+ * The operator's bound for the page on a phone, per language, without the band of the drawing above the footer (his
+ * decision of 23 December 2026). His estimate "at most about 1500 px high" (14 December 2026), for German 1520 px from
+ * 18 December 2026 (the rule sentence for adults); since 25 December 2026 German 1560 px and English 1540 px (his
+ * decision: the rule text names the two sharp edges in the start state too).
  */
-const MAX_HOEHE: Record<Sprache, number> = { de: 1520, en: 1500 };
+const MAX_HOEHE: Record<Sprache, number> = { de: 1560, en: 1540 };
 /**
  * The bound of the height as loaded per font, each forced as the page font where it is installed. The operator's
- * estimate holds in the fonts close to those of phones: Inter (system-ui on the machine these tests were written on)
+ * bound holds in the fonts close to those of phones: Inter (system-ui on the machine these tests were written on)
  * and Liberation Sans (the metrics of Arial, from the font list of the page; installed in the CI). DejaVu Sans
- * (BREITE_SCHRIFT, the system font of the CI and the widest fallback) draws the page higher: on 14 December 2026 the
- * German page was 1650 px in it against 1493 px in Inter and Liberation Sans, the English one 1518 px against 1475 px
- * (Inter) and 1454 px (Liberation Sans). For it a bound of its own, 50 px above the German page then. On
- * 18 December 2026, with the rule sentence for adults: German 1514 px (Inter), 1493 px (Liberation Sans) and 1692 px
- * (DejaVu Sans), English 1496 px, 1496 px and 1518 px. Since 23 December 2026 this bound too holds without the band of
- * the drawing (operator's decision), its number unchanged.
+ * (BREITE_SCHRIFT, the system font of the CI and the widest fallback) draws the page higher, so it has a bound of its
+ * own: 1700 px since 14 December 2026, without the band of the drawing since 23 December 2026, unchanged on
+ * 25 December 2026. Measured without the band on 25 December 2026, with the sentence on the two sharp edges: German
+ * 1556 px (Inter), 1513 px (Liberation Sans) and 1691 px (DejaVu Sans), English 1538 px, 1538 px and 1560 px.
  */
 const HOEHEN = (sprache: Sprache) => [
   { schrift: 'Inter', max: MAX_HOEHE[sprache] },
@@ -98,6 +101,35 @@ const AUFSICHT: Record<Sprache, { satz: string; ueberschrift: string; artikel: s
     artikel: 'en/blog/ferro-rods-with-children/',
   },
 };
+
+/**
+ * The sentence on the striker edges of right-handers where the rule for beginners and under 18 applies (operator,
+ * 25 December 2026), written out, the number from src/data/set-regeln.json; and the words that name the sharp edges in
+ * any sentence (also in the one for left-handers).
+ */
+const KANTEN_ZAHL = (
+  JSON.parse(readFileSync(new URL('../../src/data/set-regeln.json', import.meta.url), 'utf8')) as {
+    anfaenger_und_unter_18_min_kanten: number;
+  }
+).anfaenger_und_unter_18_min_kanten;
+const KANTEN: Record<Sprache, { satz: string; wort: RegExp; links: string }> = {
+  de: {
+    satz: `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${KANTEN_ZAHL} scharfe Kanten hat.`,
+    wort: /scharfe Kanten/g,
+    links: 'Für Linkshänder zeige ich nur Sets',
+  },
+  en: {
+    satz: `For beginners and anyone under 18, I show only sets whose striker has at least ${KANTEN_ZAHL} sharp edges.`,
+    wort: /sharp edges/g,
+    links: 'For left-handers, I show only sets',
+  },
+};
+/** Where the sharp edges are named in the rule sentence: the edge sentence of right-handers, or that of left-handers. */
+const kantenSaetze = (k: Kombination, text: string, sprache: Sprache) => ({
+  satz: text.split(KANTEN[sprache].satz).length - 1,
+  genannt: (text.match(KANTEN[sprache].wort) ?? []).length,
+  soll: { satz: k.hand === 'rechts' && kantenRegel(k) ? 1 : 0, genannt: k.hand === 'links' || kantenRegel(k) ? 1 : 0 },
+});
 
 const ROH = rohSets();
 /**
@@ -293,6 +325,19 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
         .map(([k]) => JSON.stringify(k)),
       'results with the supervision sentence where it does not belong, or without it under 18',
     ).toEqual([]);
+    // The sentence on the striker edges once in exactly the results of right-handers where the rule applies; the edges
+    // named once wherever a filter on them applies, never elsewhere.
+    expect(
+      ergebnisse.flatMap(([k, t]) => {
+        const x = kantenSaetze(k, t, 'de');
+        return x.satz === x.soll.satz && x.genannt === x.soll.genannt
+          ? []
+          : [`${JSON.stringify(k)}: ${JSON.stringify(x)}`];
+      }),
+      'results with the sentence on the striker edges where it does not belong, without it, or twice',
+    ).toEqual([]);
+    // control: the sentence is shown at all (17 of the 40 results)
+    expect(ergebnisse.filter(([, t]) => t.includes(KANTEN.de.satz))).toHaveLength(17);
     const einheiten = zahlUndEinheit(ergebnisse.map(([, t]) => t).join('|'));
     expect(einheiten.offen, 'number and unit with a normal space in the results shown').toEqual([]);
     expect(einheiten.geschuetzt, 'protected units in the results shown (control)').toBeGreaterThan(0);
@@ -334,7 +379,7 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     await zeigt(page, 'de', k);
   });
 
-  test(`English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most about ${MAX_HOEHE.en} px high without the band of the drawing (in DejaVu Sans 1700 px); a dropdown switches the result`, async ({
+  test(`English: as loaded the start values and their result, heading, dropdowns and the start of the result in the first screen, at most ${MAX_HOEHE.en} px high without the band of the drawing (in DejaVu Sans 1700 px); a dropdown switches the result`, async ({
     page,
   }) => {
     await page.goto(PFAD.en);
@@ -348,9 +393,26 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     ersterBildschirm(l, 'en');
     await hoeheJeSchrift(page, 'en');
     await zeigt(page, 'en', START);
+    // the start result (from 18, right-handers, beginners): the sentence on the striker edges once
+    const start = (await region(page).textContent()) ?? '';
+    expect(kantenSaetze(START, start, 'en'), 'start result').toEqual(expect.objectContaining({ satz: 1, genannt: 1 }));
     const k: Kombination = { ...START, hand: 'links', zweck: 'fluchtrucksack' };
     await waehlen(page, 'en', k, START);
     await zeigt(page, 'en', k);
+    // left-handers: only their own sentence names the edges, also where the rule for beginners applies
+    const links = (await region(page).textContent()) ?? '';
+    expect(kantenSaetze(k, links, 'en'), 'left-handers from 18, bug-out bag').toEqual(
+      expect.objectContaining({ satz: 0, genannt: 1 }),
+    );
+    expect(links).toContain(KANTEN.en.links);
+    const anfaenger: Kombination = { ...k, zweck: 'anfaenger' };
+    await waehlen(page, 'en', anfaenger, k);
+    await zeigt(page, 'en', anfaenger);
+    const linksAnfaenger = (await region(page).textContent()) ?? '';
+    expect(kantenSaetze(anfaenger, linksAnfaenger, 'en'), 'left-handers from 18, beginners').toEqual(
+      expect.objectContaining({ satz: 0, genannt: 1 }),
+    );
+    expect(linksAnfaenger).toContain(KANTEN.en.links);
   });
 
   test('on both start pages the button to the set finder lies in the first phone screen', async ({ page }) => {
