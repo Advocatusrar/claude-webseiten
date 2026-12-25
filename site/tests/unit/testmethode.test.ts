@@ -837,8 +837,10 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
       saetze: [
         'Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“ oder „Für Kinder geeignet“.',
         'Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“.',
+        // Since 25 December 2026 (operator) instead of „Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht
+        // geprüft“.“: the block says what the rules give from the measured values.
+        'Trifft eine Regel nicht zu, steht dort stattdessen, ab welchem Alter der Stab nach meiner Regel lang genug ist oder dass der Striker zu wenige scharfe Kanten hat.',
         'Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Linkshänder“ oder „Kinderfreundlich“ der Produkttabelle.',
-        'Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.',
       ],
     },
   ],
@@ -860,8 +862,8 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
       saetze: [
         'For measured sets it appears on the card of the set on the comparison page as the mark ‘Suitable for left-handed use’ or ‘Suitable for children’.',
         'The rule behind it is in the ‘Suitability’ block under ‘All dimensions’.',
+        'Where a rule is not met, that block says instead from which age the rod is long enough under my rule, or that the striker has too few sharp edges.',
         'For products with a test of my own, the rating also appears in the ‘Left-handed use’ or ‘Child-friendly’ column of the product table.',
-        'Sets that do not meet the rule stay ‘Not checked yet’.',
       ],
     },
   ],
@@ -898,6 +900,8 @@ describe.each(SPRACHEN)('test method page on the cards of the sets (%s)', (sprac
     }
     const ganz = lesbar(inhalt);
     expect(ganz.match(ALTE_TABELLE[sprache]), 'the former words on the table of the sets').toBeNull();
+    // The former sentence that sets without the rule stay "not checked yet" is gone (25 December 2026).
+    expect(ganz.match(/bleiben „Noch nicht geprüft“|stay ‘Not checked yet’/), 'the former sentence').toBeNull();
     // "Tabelle" / "table" only for the product table.
     const tabellen = [...ganz.matchAll(sprache === 'de' ? /\S*tabelle\S*/gi : /\S*\s?\btables?\b/gi)].map((m) => m[0]);
     expect(tabellen.length, 'the product table named (control)').toBeGreaterThan(0);

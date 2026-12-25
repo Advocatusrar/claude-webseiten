@@ -174,7 +174,7 @@ Vier Eigenschaften bewerte ich mit ganzen Stufen von 1 bis 5. Die 5 ist die best
 
 ## Eignung für Linkshänder und für Kinder
 
-Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“ oder „Für Kinder geeignet“. Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“. Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Linkshänder“ oder „Kinderfreundlich“ der Produkttabelle. Sets, auf die die Regel nicht zutrifft, bleiben „Noch nicht geprüft“.
+Die Einstufung eines Sets leite ich aus seinen Messdaten ab. Bei gemessenen Sets erscheint sie im Vergleichstest auf der Karte des Sets als Marke „Für Linkshänder geeignet“ oder „Für Kinder geeignet“. Die Regel dahinter steht im Block „Eignung“ unter „Alle Maße“. Trifft eine Regel nicht zu, steht dort stattdessen, ab welchem Alter der Stab nach meiner Regel lang genug ist oder dass der Striker zu wenige scharfe Kanten hat. Bei Produkten mit eigenem Test steht die Einstufung zusätzlich in der Spalte „Linkshänder“ oder „Kinderfreundlich“ der Produkttabelle.
 
 ### Eignung für Linkshänder
 

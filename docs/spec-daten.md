@@ -1,7 +1,7 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
 Status: freigegeben
-Version: 1.6
+Version: 1.7
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
 Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
 Set, nach der Gesamtplatzierung sortiert). Auf der Karte stehen sichtbar die Gesamtplatzierung, die nutzbare
@@ -30,6 +30,23 @@ Schrift in 1 rem (Variante C2); sie stehen auf dem Handy wie am Desktop nebenein
 Änderung 1.6, Entscheidung des Betreibers am 18.12.2026 („aktuelle Sichtweise“): Die Eignung für Kinder bleibt als Kennzeichnung (mindestens 20 cm,
 ab 5 Jahren). Der Set-Finder bietet fünf Altersstufen (5 bis 8, 9 bis 11, 12 bis 14, 15 bis 17, ab 18 Jahren) und filtert sie nach der
 Mindest-Gesamtlänge der Stufe aus dem Altersrechner (siehe unten, Abschnitt zur Eignung der Sets).
+Änderung 1.7, Entscheidung des Betreibers am 25.12.2026:
+- **Zwei weitere Werte auf der Karte**, nach den scharfen Kanten: „Nutzbarer Griff am Striker“ („Usable striker handle“) in cm
+  und „Puffer der Schnur“ („Cord buffer“) in cm mit kleinem „berechnet“ hinter der Beschriftung, negative Werte mit Vorzeichen;
+  ohne Schnur „keine Schnur“ ohne „berechnet“. Dass ein negativer Puffer heißt, dass die freie Schnur rechnerisch nicht bis zur
+  Stabspitze reicht, steht auf der Seite nur im Einleitungssatz vor den Karten, nicht im Hinweiskasten darunter.
+- **Lieferhinweis** auf der geschlossenen Karte direkt unter dem Set-Namen (`site/src/lib/set-hinweise.ts`): „Ohne Schnur,
+  Striker nicht im Lieferumfang.“ beim Silent Bushcraft XXXL (aus den Datenfeldern, in den Worten des Set-Finders), „Mit dem
+  Wildo-Striker statt des Originalstrikers.“ beim Ours Furtif XL und „Von mir verlängerte Schnur.“ beim Bushmen Hardy XL,
+  optimiert (die Notiz des Sets; sie steht dann nicht nochmals im Block „Schnur“). Die anderen Karten haben keinen Hinweis.
+  Eine fest eingetragene Set-id, die kein gemessenes Set ist, bricht den Build ab.
+- **Block „Eignung“:** Bei einem Set ohne Einstufung (`ungeprueft`) steht nicht mehr „noch nicht geprüft“, sondern das
+  Ergebnis der Regeln des Betreibers zu den Messwerten; die Daten bleiben `ungeprueft`. Kinder: „Stablänge nach Alter“ mit
+  „nach meiner Regel ab … Jahren lang genug“ (jüngste Altersgruppe aus `site/src/data/rechner.json`, deren Mindestlänge die
+  Gesamtlänge des Stabs erreicht, ohne Runden auf mm); unter 18 und mit weniger scharfen Kanten, als der Set-Finder dort
+  verlangt, mit dem Zusatz „, im Set-Finder verlange ich unter 18 aber auch mindestens zwei scharfe Kanten“. Linkshänder:
+  „nur eine scharfe Kante am Striker, nach meiner Regel sind mindestens zwei nötig“. Fehlt der Messwert, bleibt „noch nicht
+  geprüft“. „Ja“ bleibt: dort steht weiter nur die Regel.
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
 eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
@@ -60,7 +77,9 @@ Personenangaben.
 4. **Berechnete Werte** sind auf der Seite und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
    Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
    erscheinen einmal unter den Karten.
-5. **Puffer und Mindestschnur** werden angezeigt, mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
+5. **Puffer und Mindestschnur** werden angezeigt, unter „Alle Maße“ mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
+   Der Puffer steht seit 1.7 auch auf der Karte, dort mit „berechnet“; dass er nicht in der Praxis geprüft ist, sagt der Kasten
+   unter den Karten.
 6. **Testmethodik** im Vergleichstest um Messmittel und die Definitionen der Maße ergänzt (siehe unten).
 
 ## Nicht in diesem Schritt
@@ -197,7 +216,7 @@ Betreibers.
 - [ ] Berechnete Werte (Griffstrecke, Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
       auf der Karte und unter „Alle Maße“ („berechnet“ bei den Werten) und im Schema (Feldname und Kommentar in
       `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
-      Mindestschnur zusätzlich als „nicht in der Praxis geprüft“.
+      Mindestschnur unter „Alle Maße“ und im Kasten unter den Karten zusätzlich als „nicht in der Praxis geprüft“.
 - [ ] Kein Wert erscheint, der nicht in der Datei steht oder daraus berechnet ist (nur die Spalten mit „berechnet“); leere Felder bleiben leer; keine Händler- oder
       Herstellerangabe, außer dem Kantenmaterial des Sharpal 129N als eigener Satz „laut Hersteller“ mit Quelle.
 - [ ] Keine interne Herkunftsangabe (Programm, Foto- oder Dateiname) auf der Seite.

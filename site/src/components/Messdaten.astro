@@ -1,12 +1,16 @@
 ---
 // The cards of my own measurements on the comparison page (docs/spec-daten.md): one bordered card per set, sorted by the
 // overall rank, with the values that matter at a glance (rank, usable rod length with its share and bar,
-// sharp edges of the striker, the marks for children and left-handers) and, folded away under "Alle Maße" / "All
-// dimensions", every value of the rod, the striker and the cord of that set. Every rod and every striker with
+// sharp edges and usable handle of the striker, buffer of the cord, the marks for children and left-handers) and, folded
+// away under "Alle Maße" / "All dimensions", every value of the rod, the striker and the cord of that set. Directly under
+// the name stands the note of a set, if it has one (src/lib/set-hinweise.ts). Every rod and every striker with
 // measurements belongs to at least one set (a set may share its rod with another one), so no rod or striker list is
 // needed; a rod or striker without a set stops the build. The thumbnail of a card comes from src/lib/set-fotos.ts (one
 // place for all photos of sets). German or English. Measurements of dimensions only: no ignition tests (the block
-// "Eignung" shows the operator's ratings for children and left-handers, with the rule behind a "ja"). Every calculated
+// "Eignung" shows the operator's ratings for children and left-handers, with the rule behind a "ja"; for a set without a
+// rating it shows what the operator's rules give for its measured values: the age from which the rod is long enough (with
+// the edge rule of the set finder where the striker does not meet it), or that the striker has too few sharp edges; the
+// data stay "ungeprueft"). Every calculated
 // value says so, and so do the two values that rest on something else: a diameter measured from a photo (row "Herkunft
 // Durchmesser" of the block "Stab") and a free cord length that rests on an assumed striker extension ("Annahme" in the
 // block "Schnur", from the data of the set). The provenance of the file (program and photo names) is never shown.
@@ -24,6 +28,9 @@ import {
 } from '../lib/messdaten';
 import type { Messungen } from '../lib/messdaten';
 import { SET_FOTOS } from '../lib/set-fotos';
+import { setHinweis } from '../lib/set-hinweise';
+import { ALTERSGRUPPEN, altersgruppeDaten, ANFAENGER_UND_UNTER_18_MIN_KANTEN } from '../lib/setfinder';
+import { LINKSHAENDER_MIN_KANTEN } from '../lib/setfinder-texte';
 import type { Sprache } from '../lib/sprache';
 import { pfade, pfadeEn, url } from '../lib/url';
 import Foto from './Foto.astro';
@@ -65,6 +72,11 @@ const ersterStriker = new Map(sets.map((s) => [s.striker.id, heimat('striker', s
 // The cards in the order of the overall rank (best first, the same calculation as on the product page);
 // sets with the same rank by name.
 const ort = de ? 'de' : 'en-GB';
+// From this age on the set finder asks nothing more of the striker edges than of an adult (except for beginners).
+const erwachsenAb = altersgruppeDaten('ab18').von;
+// A number of sharp edges as a word, as far as the rules go.
+const zahlwort = (zahl: number) =>
+  (de ? ['null', 'eine', 'zwei', 'drei'] : ['zero', 'one', 'two', 'three'])[zahl] ?? String(zahl);
 const karten = sets
   .map((set) => ({ set, platz: mittlerePlatz(sets, set.id) }))
   .sort((a, b) => a.platz.platz - b.platz.platz || a.set.name.localeCompare(b.set.name, ort));
@@ -77,7 +89,7 @@ const T = de
       anteilVon: 'der Gesamtlänge',
       berechnetUngeprueft: 'berechnet, nicht in der Praxis geprüft',
       einleitung:
-        'Die Karten zeigen meine eigenen Messungen von Stäben, Strikern und Sets: Maße, Griffe und Schnurlängen. Auf jeder Karte stehen die wichtigsten Werte. Unter „Alle Maße“ findest du alles Weitere, etwa den nutzbaren Griff (Block „Striker“) und den Puffer der Schnur (Block „Schnur“). Die Eignung für Kinder und Linkshänder stufe ich nach festen Regeln aus meinen Messwerten ein. Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen.',
+        'Die Karten zeigen meine eigenen Messungen von Stäben, Strikern und Sets: Maße, Griffe und Schnurlängen. Auf jeder Karte stehen die wichtigsten Werte. Unter „Alle Maße“ findest du alles Weitere, etwa den Durchmesser (Block „Stab“) und die freie Schnurlänge (Block „Schnur“). Die Eignung für Kinder und Linkshänder stufe ich nach festen Regeln aus meinen Messwerten ein. Werte mit „berechnet“ sind Rechenwerte aus meinen Messungen, nicht selbst gemessen. Ein negativer Puffer der Schnur heißt: Die freie Schnur reicht rechnerisch nicht bis zur Stabspitze.',
       bauart: {
         'separater-griff': 'separater Griff',
         'ganzer-metallstab': 'ganzer Metallstab',
@@ -110,6 +122,8 @@ const T = de
         platzBerechnet: 'berechnet',
         nutzbar: 'Nutzbare Stablänge',
         kanten: 'Scharfe Kanten am Striker',
+        griff: 'Nutzbarer Griff am Striker',
+        puffer: 'Puffer der Schnur',
         kinder: 'Für Kinder geeignet',
         links: 'Für Linkshänder geeignet',
       },
@@ -130,6 +144,13 @@ const T = de
         eingeschraenkt: 'eingeschränkt',
         nein: 'nein',
         ungeprueft: 'noch nicht geprüft',
+        // Instead of "ungeprueft" where a measured value lets the operator's rules say more (operator, 25 December 2026).
+        alterLabel: 'Stablänge nach Alter',
+        abAlter: (alter: number) => `nach meiner Regel ab ${alter} Jahren lang genug`,
+        abAlterKanten: (alter: number) =>
+          `nach meiner Regel ab ${alter} Jahren lang genug, im Set-Finder verlange ich unter ${erwachsenAb} aber auch mindestens ${zahlwort(ANFAENGER_UND_UNTER_18_MIN_KANTEN)} scharfe Kanten`,
+        zuWenigKanten: (kanten: number) =>
+          `${kanten === 0 ? 'keine scharfe Kante' : kanten === 1 ? 'nur eine scharfe Kante' : `nur ${kanten} scharfe Kanten`} am Striker, nach meiner Regel sind mindestens ${zahlwort(LINKSHAENDER_MIN_KANTEN)} nötig`,
       },
       stab: {
         bauart: 'Bauart',
@@ -172,7 +193,7 @@ const T = de
       anteilVon: 'of the overall length',
       berechnetUngeprueft: 'calculated, not yet checked in practice',
       einleitung:
-        'The cards show my own measurements of rods, strikers and sets: dimensions, handles and cord lengths. Each card shows the most important values. Under ‘All dimensions’ you will find everything else, such as the usable handle (‘Striker’ block) and the buffer of the cord (‘Cord’ block). I classify the suitability for children and left-handers by fixed rules from my measurements. Values marked ‘calculated’ are worked out from my measurements, not measured myself.',
+        'The cards show my own measurements of rods, strikers and sets: dimensions, handles and cord lengths. Each card shows the most important values. Under ‘All dimensions’ you will find everything else, such as the diameter (‘Rod’ block) and the free cord length (‘Cord’ block). I classify the suitability for children and left-handers by fixed rules from my measurements. Values marked ‘calculated’ are worked out from my measurements, not measured myself. A negative cord buffer means that, on paper, the free cord does not reach the tip of the rod.',
       bauart: {
         'separater-griff': 'separate handle',
         'ganzer-metallstab': 'all-metal rod',
@@ -200,6 +221,8 @@ const T = de
         platzBerechnet: 'calculated',
         nutzbar: 'Usable rod length',
         kanten: 'Sharp edges on the striker',
+        griff: 'Usable striker handle',
+        puffer: 'Cord buffer',
         kinder: 'Suitable for children',
         links: 'Suitable for left-handed use',
       },
@@ -217,6 +240,12 @@ const T = de
         eingeschraenkt: 'limited',
         nein: 'no',
         ungeprueft: 'not checked yet',
+        alterLabel: 'Rod length by age',
+        abAlter: (alter: number) => `long enough from age ${alter} under my rule`,
+        abAlterKanten: (alter: number) =>
+          `long enough from age ${alter} under my rule, but in the set finder I also require at least ${zahlwort(ANFAENGER_UND_UNTER_18_MIN_KANTEN)} sharp edges for anyone under ${erwachsenAb}`,
+        zuWenigKanten: (kanten: number) =>
+          `${kanten === 0 ? 'no sharp edge' : kanten === 1 ? 'only one sharp edge' : `only ${kanten} sharp edges`} on the striker, my rule requires at least ${zahlwort(LINKSHAENDER_MIN_KANTEN)}`,
       },
       stab: {
         bauart: 'Design',
@@ -366,7 +395,7 @@ const strikerReihen = (id: string, m: Messungen): Reihe[] => {
     ...(notiz(m) || kanten ? [{ label: ss.hinweis, wert: notiz(m) ?? '', text: true, kanten }] : []),
   ];
 };
-const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] => [
+const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen, notizAufKarte: boolean): Reihe[] => [
   { label: sc.schnur, wert: n(m.schnur_cm) },
   { label: sc.verlStriker, wert: n(strk.paracord_cm) },
   { label: sc.verlStab, wert: n(stab.paracord_max_cm) },
@@ -380,7 +409,8 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen): Reihe[] =
   { label: sc.puffer, mark: T.berechnetUngeprueft, wert: n(m.puffer_cm) },
   { label: sc.mindest, mark: T.berechnetUngeprueft, wert: n(m.mindestschnur_cm) },
   { label: sc.messung, wert: m.schnurmessung ? T.schnurmessung[m.schnurmessung] : T.leer },
-  ...(notiz(m) ? [{ label: sc.hinweis, wert: notiz(m)!, text: true }] : []),
+  // A note that stands on the closed card is not repeated here.
+  ...(notiz(m) && !notizAufKarte ? [{ label: sc.hinweis, wert: notiz(m)!, text: true }] : []),
 ];
 /** The two ratings of a set from the product file (not by name); a missing one is "not checked yet". */
 const eignungStufen = (setId: string) => {
@@ -388,16 +418,37 @@ const eignungStufen = (setId: string) => {
   return { kinder: d?.kinderfreundlich ?? 'ungeprueft', links: d?.linkshaender ?? 'ungeprueft' };
 };
 /**
- * The block "Eignung" of a set: its two ratings. A "ja" is the mark on the card, so here only the rule behind it stands
- * (the rule is derived from the data by the import script); the other levels stand as the level.
+ * The youngest age of the age calculator whose minimum rod length the overall length of the rod reaches (compared as in
+ * the filter of the set finder: hundredths of a cm, no rounding to mm); undefined without the length or below every group.
  */
-const eignungReihen = (setId: string): Reihe[] => {
+const juengstesAlter = (gesamtCm: number | undefined) =>
+  gesamtCm === undefined
+    ? undefined
+    : ALTERSGRUPPEN.map(altersgruppeDaten).find((g) => Math.round(gesamtCm * 100) >= g.mindestlaengeMm * 10)?.von;
+/**
+ * The block "Eignung" of a set: its two ratings. A "ja" is the mark on the card, so here only the rule behind it stands
+ * (the rule is derived from the data by the import script). For "ungeprueft" the rules are applied to the measured
+ * values (rod length by age, too few sharp edges); without the value it stays "not checked yet". Below the age of an
+ * adult the rod length is not the only rule of the set finder, so a striker without enough sharp edges is named with the
+ * age (a striker without the number does not pass there either). The other levels stand as the level.
+ */
+const eignungReihen = (setId: string, stab: Messungen, strk: Messungen): Reihe[] => {
   const stufen = eignungStufen(setId);
+  const kanten = strk.scharfe_kanten;
   const reihe = (art: 'kinder' | 'links'): Reihe => {
     const stufe = stufen[art];
-    return stufe === 'ja'
-      ? { label: T.eignung.regel[art], wert: T.eignung.ja[art], text: true }
-      : { label: T.eignung[art], wert: T.eignung[stufe], text: true };
+    if (stufe === 'ja') return { label: T.eignung.regel[art], wert: T.eignung.ja[art], text: true };
+    if (stufe === 'ungeprueft' && art === 'kinder') {
+      const alter = juengstesAlter(stab.gesamtlaenge_cm);
+      if (alter !== undefined) {
+        const kantenFehlen = alter < erwachsenAb && (kanten ?? 0) < ANFAENGER_UND_UNTER_18_MIN_KANTEN;
+        const wert = kantenFehlen ? T.eignung.abAlterKanten(alter) : T.eignung.abAlter(alter);
+        return { label: T.eignung.alterLabel, wert, text: true };
+      }
+    }
+    if (stufe === 'ungeprueft' && art === 'links' && kanten !== undefined && kanten < LINKSHAENDER_MIN_KANTEN)
+      return { label: T.eignung.links, wert: T.eignung.zuWenigKanten(kanten), text: true };
+    return { label: T.eignung[art], wert: T.eignung[stufe], text: true };
   };
   return [reihe('kinder'), reihe('links')];
 };
@@ -440,6 +491,7 @@ const eignungReihen = (setId: string): Reihe[] => {
         {karten.map(({ set: { id, name, m, stab, striker: strk }, platz }) => {
           const anteil = anteilNutzbar(stab.m);
           const foto = SET_FOTOS[id];
+          const hinweis = setHinweis(id, m, sprache);
           const stufen = eignungStufen(id);
           const marken = [
             ...(stufen.kinder === 'ja' ? [T.karte.kinder] : []),
@@ -459,13 +511,16 @@ const eignungReihen = (setId: string): Reihe[] => {
                     class="set-karte-bild"
                   />
                 )}
-                <h4 class="set-karte-name" id={`${id}-name`}>
-                  {produktseiten[id] ? (
-                    <a href={url(produktseiten[id])}>{einheitenSchuetzen(name)}</a>
-                  ) : (
-                    einheitenSchuetzen(name)
-                  )}
-                </h4>
+                <div class="set-karte-titel">
+                  <h4 class="set-karte-name" id={`${id}-name`}>
+                    {produktseiten[id] ? (
+                      <a href={url(produktseiten[id])}>{einheitenSchuetzen(name)}</a>
+                    ) : (
+                      einheitenSchuetzen(name)
+                    )}
+                  </h4>
+                  {hinweis && <p class="set-karte-hinweis">{einheitenSchuetzen(hinweis.text)}</p>}
+                </div>
                 <dl class="set-karte-werte">
                   <div class="set-wert">
                     <dt>{T.karte.platz}</dt>
@@ -516,6 +571,29 @@ const eignungReihen = (setId: string): Reihe[] => {
                       <span class="set-zahl">{n(strk.m.scharfe_kanten)}</span>
                     </dd>
                   </div>
+                  <div class="set-wert">
+                    <dt>{T.karte.griff}</dt>
+                    <dd>
+                      <span class="set-zahl">{mitCm(strk.m.nutzbarer_griff_cm)}</span>
+                    </dd>
+                  </div>
+                  <div class="set-wert">
+                    {/* The mark stands behind the label (as in "Alle Maße"), so that the row stays on one line. */}
+                    <dt>
+                      {T.karte.puffer}
+                      {m.schnurmessung !== 'keine-schnur' && m.puffer_cm !== undefined && (
+                        <>
+                          {' '}
+                          <span class="klein">{T.berechnet}</span>
+                        </>
+                      )}
+                    </dt>
+                    <dd>
+                      <span class="set-zahl">
+                        {m.schnurmessung === 'keine-schnur' ? T.schnurmessung['keine-schnur'] : mitCm(m.puffer_cm)}
+                      </span>
+                    </dd>
+                  </div>
                 </dl>
                 {marken.length > 0 && (
                   <ul class="set-marken">
@@ -545,8 +623,8 @@ const eignungReihen = (setId: string): Reihe[] => {
                   {[
                     { art: 'stab', name: stab.name, reihen: stabReihen(stab.m) },
                     { art: 'striker', name: strk.name, reihen: strikerReihen(strk.id, strk.m) },
-                    { art: 'schnur', name: '', reihen: schnurReihen(m, stab.m, strk.m) },
-                    { art: 'eignung', name: '', reihen: eignungReihen(id) },
+                    { art: 'schnur', name: '', reihen: schnurReihen(m, stab.m, strk.m, hinweis?.ausNotiz ?? false) },
+                    { art: 'eignung', name: '', reihen: eignungReihen(id, stab.m, strk.m) },
                   ].map((block) => (
                     <div
                       class={`mess-block mess-block-${block.art}`}
@@ -610,15 +688,14 @@ const eignungReihen = (setId: string): Reihe[] => {
         {de ? (
           <p>
             <strong>Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.</strong> Der Puffer
-            sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Ist er negativ, reicht die freie Schnur
-            rechnerisch nicht bis zur Spitze. Die Mindestschnur ist die Länge, die die Schnur rechnerisch mindestens
-            haben muss.
+            sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Die Mindestschnur ist die Länge, die
+            die Schnur rechnerisch mindestens haben muss.
           </p>
         ) : (
           <p>
             <strong>Buffer and minimum cord length are calculated and have not yet been checked in practice.</strong>{' '}
-            The buffer shows how much cord is left beyond the tip of the rod, on paper. If it is negative, the free cord
-            does not reach the tip on paper. The minimum cord length is the minimum length the cord must have, on paper.
+            The buffer shows how much cord is left beyond the tip of the rod, on paper. The minimum cord length is the
+            minimum length the cord must have, on paper.
           </p>
         )}
       </div>

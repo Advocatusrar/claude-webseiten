@@ -2,7 +2,7 @@
 paths:
   - 'site/src/components/Messdaten.astro'
   - 'site/src/pages/**/{vergleichstest,comparison,testmethode,test-method}.astro'
-  - 'site/src/lib/{messdaten,set-fotos,methode}.ts'
+  - 'site/src/lib/{messdaten,set-fotos,set-hinweise,methode}.ts'
   - 'site/src/texte/**/testmethodik.md'
   - 'site/src/styles/global.css'
   - 'site/src/layouts/Produktseite.astro'
@@ -37,11 +37,30 @@ die Blöcke unter „Alle Maße“.
   „Kinderfreundlich“) und die Tabellen der Produktseite.
 - **Sichtbar auf der Karte:** Gesamtplatzierung („2 von 13, berechnet“; das „berechnet“ in kleiner Schrift, auf dem Handy unter der
   Zahl), nutzbare Stablänge mit Anteil („58 % berechnet“; unsichtbar für Screenreader „58 % der Gesamtlänge, berechnet“) und Balken auf einer Zeile nebeneinander, scharfe Kanten des
-  Strikers, die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, als dunkelgrünes Band mit eingekerbtem Ende,
+  Strikers, „Nutzbarer Griff am Striker“ in cm, „Puffer der Schnur“ in cm mit kleinem „berechnet“ hinter der
+  Beschriftung, nicht hinter dem Wert, damit die Zeile bei 390 px einzeilig bleibt (negative Werte mit Vorzeichen; ohne Schnur
+  steht „keine Schnur“ ohne „berechnet“; beide Zeilen Entscheidung des Betreibers vom
+  25.12.2026), die Marken „Für Kinder geeignet“ / „Für Linkshänder geeignet“ nur bei `ja`, als dunkelgrünes Band mit eingekerbtem Ende,
   goldenem Stern (Inline-SVG, `aria-hidden`, Farbe `--star-gold`) und weißer fetter Schrift in 1 rem (Variante C2, Entscheidung des
   Betreibers vom 18.12.2026). Die Marken stehen nebeneinander, wo Platz ist, sonst untereinander (auf dem Handy meist untereinander);
   der Text darf im Band umbrechen (`min-width: 0`). Alles andere steht je Karte unter „Alle Maße“; im Block „Eignung“ steht bei `ja` nur die Regel dahinter, die
   Marke „Annahme“ der freien Schnurlänge im Block „Schnur“, „aus Foto“ nur als Zeile „Herkunft Durchmesser“.
+- **Hinweis unter dem Namen** (Entscheidung des Betreibers vom 25.12.2026): sichtbar auf der geschlossenen Karte, direkt unter
+  dem Set-Namen (`src/lib/set-hinweise.ts`), was vom verkauften Set abweicht. Ohne Schnur oder Striker kommt er aus den Daten
+  (`lieferumfangText()` des Set-Finders, heute Silent Bushcraft); fest eingetragen sind „Mit dem Wildo-Striker statt des
+  Originalstrikers.“ (Ours Furtif) und die eigene Notiz „Von mir verlängerte Schnur.“ (Bushmen Hardy XL, optimiert), die
+  dann nicht nochmals im Block „Schnur“ steht. Die anderen Karten haben keinen Hinweis. Eine eingetragene Produkt-id, die kein
+  gemessenes Set ist, bricht den Build ab (`pruefeSetHinweise()`).
+- **Block „Eignung“** (Entscheidung des Betreibers vom 25.12.2026): Bei `ungeprueft` steht, was die Regeln des Betreibers aus
+  den Messwerten ergeben; die Daten bleiben `ungeprueft`. Kinder: „Stablänge nach Alter“, „nach meiner Regel ab … Jahren lang
+  genug“, mit dem jüngsten Alter aus `src/data/rechner.json`, dessen Mindestlänge die Gesamtlänge des Stabs erreicht
+  (Vergleich wie im Set-Finder, ohne Runden auf mm). Liegt dieses Alter unter 18 und hat der Striker weniger scharfe Kanten,
+  als der Set-Finder dort verlangt (`ANFAENGER_UND_UNTER_18_MIN_KANTEN`), steht dahinter „, im Set-Finder verlange ich unter
+  18 aber auch mindestens zwei scharfe Kanten“. Linkshänder: „nur eine scharfe Kante am Striker, nach meiner Regel sind
+  mindestens zwei nötig“ (`LINKSHAENDER_MIN_KANTEN`). Fehlt der Messwert, bleibt „noch nicht geprüft“. `ja`, `eingeschraenkt`
+  und `nein` stehen wie in der Datei.
+- **Negativer Puffer:** Dass die freie Schnur dann rechnerisch nicht bis zur Stabspitze reicht, steht auf der Seite nur im
+  Einleitungssatz vor den Karten, nicht noch einmal im Hinweiskasten darunter.
 - **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat
   (heute nur das Beast 8). Ist der Platz neben dem
   Foto zu knapp (sehr schmales Handy oder stark vergrößerte Schrift), steht es über dem Namen, damit kein Name mitten im Wort

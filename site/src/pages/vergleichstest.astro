@@ -16,6 +16,7 @@ import { produktseitenAdressen } from '../lib/produktseiten';
 import { einheitenSchuetzen } from '../lib/einheiten';
 import { messdaten, produkttabelle } from '../lib/messdaten';
 import { pruefeSetFotos } from '../lib/set-fotos';
+import { pruefeSetHinweise } from '../lib/set-hinweise';
 
 type Produkt = CollectionEntry<'produkte'>;
 
@@ -25,6 +26,7 @@ const getestet = produkte.filter((p) => p.data.eigenerTest);
 // the general table below lists the products with a test of their own and those without measurements.
 const { staebe, striker, sets } = messdaten(produkte, 'de');
 pruefeSetFotos(sets.map((s) => s.id));
+pruefeSetHinweise(sets.map((s) => s.id));
 const gemessen = staebe.length + striker.length + sets.length;
 const allgemein = produkttabelle(produkte);
 
