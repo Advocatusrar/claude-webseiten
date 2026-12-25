@@ -15,17 +15,26 @@
 // That the anchors exist on the target page: scripts/check-site.mjs (npm test); the list on /nach-dem-feuerkurs/:
 // nach-dem-feuerkurs.test.ts.
 //
-// The operator's sentence on the striker of the Ödland (approved wording of 25 December 2026, English as the row of
-// docs/glossar.md pairs it), written out, since its words are fixed:
-// - it stands once in the article, in the item of „Kurz gesagt“ / "In short" that names the sets, directly after the
-//   sentence naming every child-friendly set, the Ödland XXL 20 cm among them;
+// The operator's wording on the striker of the Ödland (approved on 25 December 2026), written out, since its words are
+// fixed: in German a sentence of its own, in English a bracket, as the row of docs/glossar.md pairs them. A sentence of
+// its own cannot stand in English: the bare name „Ödland“ fails the check for German running text (sprachen.spec.ts,
+// only the whole product name is exempt) and repeating the whole name repeats the number 20 (uebersetzung.test.ts).
+// - it stands once in the article, in one item of „Kurz gesagt“ / "In short", the item that names the sets;
+// - German: the sentence stands directly after the sentence naming every child-friendly set, the Ödland XXL 20 cm among
+//   them;
+// - English: the bracket stands inside the sentence naming every child-friendly set, directly after the link to the
+//   Ödland set (its shown name, its link target); that sentence as a whole passes the check for German running text
+//   on English pages (deutscheStellen), and what the bracket states („only one sharp edge“) stands once in the body, so
+//   no separate sentence repeats it;
 // - what it states holds in the product data: the striker of that set has exactly one sharp edge (`scharfe_kanten`);
 // - neither `stand` nor `updatedDate` of the article is earlier than the approval, and a comment of the front matter
-//   quotes the sentence with the date of the approval (as for the sentence on harder rods);
-// - one row of docs/glossar.md pairs the German sentence with the English one.
+//   quotes the wording with the date of the approval (as for the sentence on harder rods);
+// - one row of docs/glossar.md pairs the German sentence (first column) with the English bracket (second column, at
+//   its start).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { markdownText } from '../e2e/ich-form';
+import { deutscheStellen } from '../e2e/sprachen';
 import { abschnitte, punkte } from './abschnitte';
 import { produkteAusDateien, produkttexteAusDateien } from './produktquellen';
 import { sammlungAusDateien } from './sammlungen';
@@ -89,14 +98,15 @@ const regexText = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const nennt = (text: string, name: string) =>
   new RegExp(`(?<![\\p{L}\\d])${regexText(name)}(?![\\p{L}\\d])`, 'u').test(text);
 
-/** Inline links of a Markdown text: text and target resolved against the page (path and hash). */
+/** Inline links of a Markdown text: text and target resolved against the page (path and hash), and where they end. */
 const links = (md: string, seite: string) =>
-  [...md.matchAll(/\[([^\]\n]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)].map(([, text, href]) => {
-    const u = new URL(href!, `${BASIS}${seite}`);
+  [...md.matchAll(/\[([^\]\n]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)].map((m) => {
+    const u = new URL(m[2]!, `${BASIS}${seite}`);
     return {
-      text: markdownText(text!).replace(/\s+/g, ' ').trim(),
+      text: markdownText(m[1]!).replace(/\s+/g, ' ').trim(),
       ziel: `${u.pathname}${u.hash}`,
       extern: u.origin !== BASIS,
+      ende: m.index + m[0].length,
     };
   });
 
@@ -142,19 +152,22 @@ describe.each(['de', 'en'] as const)('sets in the first section of the article o
   });
 });
 
-/** The approval of the sentence on the Ödland's striker, its set, and per language the sentence and its quote marks. */
+/** The approval of the wording on the Ödland's striker, its set, and per language the wording and its quote marks. */
 const FREIGABE = '2026-12-25';
 const OEDLAND = 'set-oedland-xxl-20-cm';
-const OEDLAND_SATZ = {
+const OEDLAND_WORTLAUT = {
   de: {
-    satz: 'Der Striker des Ödland hat nur eine scharfe Kante, mit mehreren kommen Kinder nach meiner Erfahrung leichter zurecht.',
+    wortlaut:
+      'Der Striker des Ödland hat nur eine scharfe Kante, mit mehreren kommen Kinder nach meiner Erfahrung leichter zurecht.',
     zitat: ['„', '“'],
   },
   en: {
-    satz: 'The Ödland’s striker has only one sharp edge; in my experience, children cope more easily with several.',
+    wortlaut: '(its striker has only one sharp edge; in my experience, children cope more easily with several)',
     zitat: ['‘', '’'],
   },
 } as const;
+/** What the English bracket states, counted in the body: a separate sentence saying it again would be a second. */
+const AUSSAGE_EN = 'only one sharp edge';
 
 /** Plain text of Markdown: link targets dropped, only the link text kept, white space as single spaces. */
 const klartext = (md: string) =>
@@ -166,35 +179,45 @@ const klartext = (md: string) =>
 /** How often `teil` occurs in `text`. */
 const anzahl = (text: string, teil: string) => text.split(teil).length - 1;
 
+/** The sentences of a plain text (split after . ! ? and white space). */
+const saetze = (text: string) => text.split(/(?<=[.!?])\s+/);
+
+/** The article in the language, its one item of „Kurz gesagt“ / "In short" with the wording (Markdown), its plain text. */
+function punktMitWortlaut(sprache: Sprache) {
+  const soll = SPRACHE[sprache];
+  const { wortlaut } = OEDLAND_WORTLAUT[sprache];
+  const artikel = soll.artikel();
+  expect(artikel, `article ${ORIGINAL} (${sprache})`).toBeDefined();
+  const kurz = abschnitte(artikel!.body ?? '').filter((a) => a.titel === soll.kurz);
+  expect(kurz, `## ${soll.kurz}`).toHaveLength(1);
+  const mit = punkte(kurz[0]!.text).filter((p) => klartext(p).includes(wortlaut));
+  expect(mit, `items of „${soll.kurz}“ with „${wortlaut}“`).toHaveLength(1);
+  return { artikel: artikel!, md: mit[0]!, text: klartext(mit[0]!) };
+}
+
+/** The measured sets rated child-friendly in the language; the Ödland must be one of them. */
+function kinderSets(sprache: Sprache) {
+  const erwartet = gemesseneSets(sprache).filter((s) => s.kinderfreundlich);
+  expect(
+    erwartet.map((s) => s.id),
+    'child-friendly sets',
+  ).toContain(OEDLAND);
+  return erwartet;
+}
+
 describe.each(['de', 'en'] as const)(
-  'the sentence on the Ödland’s striker in the article on children (%s)',
+  'the operator’s wording on the Ödland’s striker in the article on children (%s)',
   (sprache) => {
     const soll = SPRACHE[sprache];
-    const { satz, zitat } = OEDLAND_SATZ[sprache];
+    const { wortlaut, zitat } = OEDLAND_WORTLAUT[sprache];
 
-    it(`stands once, in the item of „${soll.kurz}“ that names the sets, right after the sentence naming them, and the striker has one sharp edge`, () => {
+    it(`stands once, in one item of „${soll.kurz}“, and the striker has one sharp edge`, () => {
       const artikel = soll.artikel();
       expect(artikel, `article ${ORIGINAL} (${sprache})`).toBeDefined();
-      expect(anzahl(klartext(artikel!.body ?? ''), satz), `${artikel!.filePath}: „${satz}“ in the text`).toBe(1);
-      const kurz = abschnitte(artikel!.body ?? '').filter((a) => a.titel === soll.kurz);
-      expect(kurz, `## ${soll.kurz}`).toHaveLength(1);
-      const mit = punkte(kurz[0]!.text)
-        .map(klartext)
-        .filter((p) => p.includes(satz));
-      expect(mit, `items of „${soll.kurz}“ with the sentence`).toHaveLength(1);
-
-      // the sentence right before it in the same item names every child-friendly set, the Ödland among them
-      const vor = mit[0]!.slice(0, mit[0]!.indexOf(satz)).trimEnd();
-      const davor = vor.split(/(?<=[.!?])\s+/).at(-1) ?? '';
-      const erwartet = gemesseneSets(sprache).filter((s) => s.kinderfreundlich);
-      expect(
-        erwartet.map((s) => s.id),
-        'child-friendly sets',
-      ).toContain(OEDLAND);
-      expect(
-        erwartet.filter((s) => !nennt(davor, s.name)).map((s) => s.name),
-        `sets not named in the sentence before it: „${davor}“`,
-      ).toEqual([]);
+      expect(anzahl(klartext(artikel!.body ?? ''), wortlaut), `${artikel!.filePath}: „${wortlaut}“ in the text`).toBe(
+        1,
+      );
+      punktMitWortlaut(sprache);
 
       // what it states: the striker of the Ödland set has exactly one sharp edge
       const produkte = produkteAusDateien();
@@ -206,7 +229,7 @@ describe.each(['de', 'en'] as const)(
       ).toBe(1);
     });
 
-    it(`stand and updatedDate not before ${FREIGABE}; a front matter comment quotes the sentence with that date`, () => {
+    it(`stand and updatedDate not before ${FREIGABE}; a front matter comment quotes the wording with that date`, () => {
       const artikel = soll.artikel()!;
       const tag = (d: Date | undefined) => d?.toISOString().slice(0, 10) ?? '';
       // ISO days compare as text; a missing updatedDate is '' and fails
@@ -220,7 +243,7 @@ describe.each(['de', 'en'] as const)(
         .map((z) => z.replace(/^\s*#\s?/, ''))
         .join(' ')
         .replace(/\s+/g, ' ');
-      const zitiert = `${zitat[0]}${satz}${zitat[1]}`;
+      const zitiert = `${zitat[0]}${wortlaut}${zitat[1]}`;
       expect(kommentar, `${artikel.filePath}: comment of the front matter`).toContain(zitiert);
       // the date of the approval in the same comment sentence as the quote, up to its full stop
       const rest = kommentar.slice(kommentar.indexOf(zitiert) + zitiert.length);
@@ -229,13 +252,59 @@ describe.each(['de', 'en'] as const)(
   },
 );
 
-it('one row of docs/glossar.md pairs the German sentence on the Ödland’s striker with the English one', () => {
+it('German: the sentence on the Ödland’s striker stands right after the sentence naming every child-friendly set', () => {
+  const { wortlaut } = OEDLAND_WORTLAUT.de;
+  const { text } = punktMitWortlaut('de');
+  // the sentence right before it in the same item names every child-friendly set, the Ödland among them
+  const davor = saetze(text.slice(0, text.indexOf(wortlaut)).trimEnd()).at(-1) ?? '';
+  expect(
+    kinderSets('de')
+      .filter((s) => !nennt(davor, s.name))
+      .map((s) => s.name),
+    `sets not named in the sentence before it: „${davor}“`,
+  ).toEqual([]);
+});
+
+it('English: the bracket stands directly after the Ödland link, inside the sentence naming every child-friendly set, which has no German running text', () => {
+  const { wortlaut } = OEDLAND_WORTLAUT.en;
+  const { artikel, md, text } = punktMitWortlaut('en');
+  const erwartet = kinderSets('en');
+
+  // directly after the link to the Ödland set: its shown name and its link target, only white space in between
+  const oedland = erwartet.find((s) => s.id === OEDLAND)!;
+  const nach = links(md, SPRACHE.en.pfad(artikel.id))
+    .filter((l) => l.text === oedland.name && l.ziel === oedland.ziel)
+    .map((l) => md.slice(l.ende).replace(/\s+/g, ' ').trimStart());
+  expect(nach, `links „${eintrag(oedland.name, oedland.ziel)}“ in the item`).toHaveLength(1);
+  expect(nach[0]!.startsWith(wortlaut), `after the Ödland link: „${nach[0]!.slice(0, wortlaut.length + 20)}“`).toBe(
+    true,
+  );
+
+  // inside the sentence that names every child-friendly set
+  const satz = saetze(text).filter((s) => s.includes(wortlaut));
+  expect(satz, 'sentences of the item with the bracket').toHaveLength(1);
+  expect(
+    erwartet.filter((s) => !nennt(satz[0]!, s.name)).map((s) => s.name),
+    `sets not named in the sentence with the bracket: „${satz[0]}“`,
+  ).toEqual([]);
+
+  // the whole sentence passes the check of English pages: the whole product name is exempt there, „Ödland“ alone is not
+  expect(deutscheStellen(satz[0]!), `German running text in „${satz[0]}“`).toEqual([]);
+
+  // no separate sentence repeats what the bracket states
+  expect(anzahl(klartext(artikel.body ?? ''), AUSSAGE_EN), `„${AUSSAGE_EN}“ in ${artikel.filePath}`).toBe(1);
+});
+
+it('one row of docs/glossar.md pairs the German sentence on the Ödland’s striker with the English bracket', () => {
   const zeilen = readFileSync(new URL('../../../docs/glossar.md', import.meta.url), 'utf8')
     .split(/\r?\n/)
     .filter((z) => z.startsWith('|'));
   const paar = zeilen.filter((z) => {
     const [de, en] = z.split('|').slice(1, 3);
-    return de?.includes(OEDLAND_SATZ.de.satz) && en?.trim() === OEDLAND_SATZ.en.satz;
+    return de?.includes(OEDLAND_WORTLAUT.de.wortlaut) && en?.trim().startsWith(OEDLAND_WORTLAUT.en.wortlaut);
   });
-  expect(paar, 'rows with the German sentence in the first column and the English one in the second').toHaveLength(1);
+  expect(
+    paar,
+    'rows with the German sentence in the first column and the English bracket at the start of the second',
+  ).toHaveLength(1);
 });
