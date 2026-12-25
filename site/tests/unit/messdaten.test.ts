@@ -47,7 +47,9 @@
 //   operator's two ratings of the set: "Kinderfreundlich" / "Child-friendly" and "Linkshänder" / "Left-handers" with
 //   the level, a "ja" only as the rule behind the mark ("Für Kinder geeignet, weil" ...), written out here for ja,
 //   eingeschraenkt, nein and ungeprueft and checked with changed ratings too; the calculated values marked "berechnet" /
-//   "calculated" (buffer and minimum cord also "nicht in der Praxis geprüft" / "not yet checked in practice"), no other;
+//   "calculated" (the buffer also "nicht in der Praxis geprüft" / "not yet checked in practice"), no other; no minimum
+//   cord anywhere on the pages or in llms.txt (operator's decision of 25 December 2026: how much cord a set needs follows
+//   from pulling the rod back; `mindestschnur_cm` stays in the product files only, like the volume);
 //   a fixed checklist of values from the spec and the product files, edge cases included (negative values with U+2212,
 //   the range of the Newaner, the Silent Bushcraft set without cord and the rod without hole, zero); no volume anywhere
 //   on the pages (operator's decision of 11 December 2026: its basis is mixed, it stays in the product files only); the
@@ -62,8 +64,8 @@
 //   real data it is empty, checked with each kind added); the introduction is
 //   one paragraph on the cards (no "Tabelle", "Zeile", "Spalte" / "table", "row", "column" since the cards), without
 //   ignition tests or a rating of quality, and no line on what I measure with (the test method is linked once, in "So
-//   teste ich"); the hint box on buffer and minimum cord shows its four sentences, and "Begriffe erklärt" does not
-//   repeat two of them; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere; no schema.org
+//   teste ich"); the hint box on the buffer shows its three sentences (since 25 December 2026: what the buffer does not
+//   tell, how much cord pulling the rod back needs), and "Begriffe erklärt" does not repeat them; the pages say "getestet" / "Testergebnis" ("tested" / "test result") nowhere; no schema.org
 //   Product or Review for them, also beside a product with a test of its own; no internal provenance and no retailer
 //   value on the pages or in llms.txt; one manufacturer value only, the material of the Sharpal 129N edges, as a
 //   sentence of its own with a link to its source in the note line of its striker block (a material without English
@@ -251,12 +253,17 @@ const SPALTEN: Record<Tabelle, Spalte[]> = {
     { key: 'frei', de: 'Freie Schnurlänge (cm)', en: 'Free cord length (cm)', mark: B },
     { key: 'gesamt', de: 'Stab gesamt (cm)', en: 'Overall rod length (cm)' },
     { key: 'puffer', de: 'Puffer (cm)', en: 'Buffer (cm)', mark: BU },
-    { key: 'mindest', de: 'Mindestschnur (cm)', en: 'Minimum cord length (cm)', mark: BU },
     { key: 'messung', de: 'Schnurmessung', en: 'Cord measurement' },
     { key: 'hinweis', de: 'Hinweis', en: 'Note' },
   ],
 };
 
+/**
+ * The minimum cord, in any form, which no page and no llms.txt names since 25 December 2026 (operator): how much cord
+ * a set needs follows from pulling the rod back, not from this length. The product files keep it (MINDESTSCHNUR_DATEN).
+ */
+const MINDESTSCHNUR =
+  /Mindest-?schnur|Mindestlänge\s+(?:der\s+)?Schnur|minimum\s+(?:length\s+(?:of\s+)?(?:the\s+)?)?cord/i;
 /** A value in both languages; one argument: the same text in both. */
 const p = (de: string, en = de) => ({ de, en });
 const LEER = p('keine Angabe', 'no data');
@@ -266,7 +273,7 @@ const FOTO = p('aus einem Foto vermessen', 'measured from a photo');
  * The checklist: rows with the expected text of some of their cells, per table. The edge cases of the step: negative
  * values with the minus sign U+2212 (Light My Fire Army: free length −2.5, buffer −19; Ödland: buffer −0.8), the range
  * of the Newaner (6 to 7, rod extension of its set with the maximum 7), the Silent Bushcraft set without cord (no
- * free length, no buffer, but a minimum cord) and its rod without hole, zero as a value, the Ours Furtif set with the
+ * free length, no buffer) and its rod without hole, zero as a value, the Ours Furtif set with the
  * Wildo striker, the Wildo rod without the retailer's note, decimal comma and point.
  */
 const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en: string }>>> = {
@@ -397,7 +404,6 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       frei: p('−2,5', '−2.5'),
       gesamt: p('9,5', '9.5'),
       puffer: p('−19'),
-      mindest: p('31'),
       messung: p('nachgemessen', 'remeasured'),
       // The date of the note in the format of the language, as in the rest of the page.
       hinweis: p(
@@ -415,7 +421,6 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       frei: p('7'),
       gesamt: p('12,7', '12.7'),
       puffer: p('−12,7', '−12.7'),
-      mindest: p('33,7', '33.7'),
       messung: p('ohne Vermerk', 'no note'),
     },
     'set-silent-bushcraft-xxxl-sharpal-129n': {
@@ -428,7 +433,6 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       frei: LEER,
       gesamt: p('23,3', '23.3'),
       puffer: LEER,
-      mindest: p('25,3', '25.3'),
       messung: p('keine Schnur', 'no cord'),
       hinweis: p(
         'Kein Loch für Paracord, also keine Verbindung. Der Sharpal 129N ist der Ersatz-Striker.',
@@ -445,7 +449,6 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       frei: p('36'),
       gesamt: p('12'),
       puffer: p('19,5', '19.5'),
-      mindest: p('26,5', '26.5'),
       messung: p('extra Test', 'separate trial'),
       hinweis: p(
         'Schnur in einem extra Test definiert. Der Striker ist der Wildo-Striker; die Striker-Verlängerung ist eine Annahme.',
@@ -456,14 +459,12 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       schnur: p('32,5', '32.5'),
       frei: p('22,5', '22.5'),
       puffer: p('−0,8', '−0.8'),
-      mindest: p('33,3', '33.3'),
     },
     'set-bushmen-hardy-xl-ab-werk': {
       name: p('Bushmen Hardy XL, ab Werk', 'Bushmen Hardy XL, as delivered'),
       schnur: p('19'),
       frei: p('7,5', '7.5'),
       puffer: p('−9'),
-      mindest: p('28'),
       hinweis: p('Originalschnur.', 'Original cord.'),
     },
     'set-bushmen-hardy-xl-optimiert': {
@@ -474,8 +475,21 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       // 25 December 2026 (HINWEISE_ECHT), so no note line in the block.
       hinweis: p('kein Hinweis', 'none'),
     },
-    'set-forest-fundamentals-beast-8-zoll': { puffer: p('11,7', '11.7'), mindest: p('31,3', '31.3') },
+    'set-forest-fundamentals-beast-8-zoll': { puffer: p('11,7', '11.7') },
   },
+};
+/**
+ * The minimum cord of the checklist before 25 December 2026, which the product files keep but no page shows: the Silent
+ * Bushcraft set without cord has one too.
+ */
+const MINDESTSCHNUR_DATEN: Record<string, number> = {
+  'set-light-my-fire-army': 31,
+  'set-newaner-xxl': 33.7,
+  'set-silent-bushcraft-xxxl-sharpal-129n': 25.3,
+  'set-ours-furtif-xl-wildo-striker': 26.5,
+  'set-oedland-xxl-20-cm': 33.3,
+  'set-bushmen-hardy-xl-ab-werk': 28,
+  'set-forest-fundamentals-beast-8-zoll': 31.3,
 };
 
 /** Per language: page, path, id of the list (h3), heading, sentence on the order, status box and the words it must avoid. */
@@ -492,7 +506,7 @@ const FALL = {
       'Feuerstahl-Vergleich: Produktübersicht mit eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, mit Links zu Testmethode und Rechnern.',
     vergleichstabelle: /Vergleichstabelle|Tabelle mit meinen/i,
     alleMasse: 'Alle Maße',
-    hinweisPuffer: 'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
+    hinweisPuffer: 'Der Puffer ist berechnet und noch nicht in der Praxis geprüft.',
     produkteH2: 'Produkte im Vergleich',
     box: 'Stand der Tests',
     // The one sentence of the status box after its label (since 17 December 2026).
@@ -529,7 +543,7 @@ const FALL = {
       'Ferro rod comparison: product overview with my own dimensions of 12 rods, 11 strikers and 13 sets, with links to the test method and the calculators.',
     vergleichstabelle: /comparison table|table with my own/i,
     alleMasse: 'All dimensions',
-    hinweisPuffer: 'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
+    hinweisPuffer: 'The buffer is calculated and has not yet been checked in practice.',
     produkteH2: 'Products compared',
     box: 'Status of the tests',
     status: 'So far I have measured the dimensions of 12 rods, 11 strikers and 13 sets.',
@@ -1910,7 +1924,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     );
   });
 
-  it('marks exactly the calculated values, buffer and minimum cord as not checked in practice', async () => {
+  it('marks exactly the calculated values, the buffer as not checked in practice', async () => {
     const liste = karten(messteil(await rendern(sprache)));
     // On the card three values are calculated, each with its mark in a small span: the rank ("X von 13, berechnet", the
     // comma right after the number, no space before it; operator's decision 6 of 18 December 2026), the usable
@@ -1996,7 +2010,8 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       'set-silent-bushcraft-xxxl-sharpal-129n',
     ]);
     expect(mitAnnahme, 'cards with the buffer on an assumption (control)').toEqual(ANNAHME_ECHT);
-    // The lines of the blocks: the seven calculated values of the spec, two of them not checked in practice.
+    // The lines of the blocks: the six calculated values of the spec shown, one of them not checked in practice (the
+    // minimum cord is not shown since 25 December 2026).
     const ohneHinweis = (labels: string[]) => labels.filter((l) => l !== SPALTEN.sets.at(-1)![sprache]);
     const reihen = ohneHinweis(liste[0].bloecke.flatMap((b) => b.reihen.map((r) => r.label)));
     expect(reihen).toEqual(ohneHinweis(blockzeilen(liste[0].id, sprache).flat()));
@@ -2008,7 +2023,6 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       ['gesamt', false],
       ['frei', false],
       ['puffer', true],
-      ['mindest', true],
     ]);
   });
 
@@ -2357,7 +2371,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     ).toHaveLength(1);
   });
 
-  it('has no landmark inside a section: the hint on buffer and minimum cord is a plain box; nothing handwritten', async () => {
+  it('has no landmark inside a section: the hint on the buffer is a plain box; nothing handwritten', async () => {
     const html = await rendern(sprache);
     // Every section of the page (the labelled ones are regions): no aside or complementary role inside.
     const starts = [...html.matchAll(/<section\b[^>]*>/g)];
@@ -2661,7 +2675,7 @@ describe('llms.txt with the measurements', () => {
   };
   /** What the line says of the cards: the overview with the counts of the real data. */
   const UEBERSICHT =
-    'Stand der Tests; Übersicht mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, je Set eine Karte mit aufklappbaren Details (Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)';
+    'Stand der Tests; Übersicht mit meinen eigenen Maßen von 12 Stäben, 11 Strikern und 13 Sets, je Set eine Karte mit aufklappbaren Details (der Puffer ist berechnet und noch nicht in der Praxis geprüft)';
   /** The general product table as llms.txt announces it, while it has a product. */
   const PRODUKTTABELLE = 'Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und ';
 
@@ -2682,7 +2696,9 @@ describe('llms.txt with the measurements', () => {
     // Since 17 December 2026: no word on ignition tests and no summary of the test method (it has its own line).
     expect(zeile).not.toMatch(/Zündtest/);
     expect(zeile).not.toContain('Kurzfassung der Testmethode');
-    expect(zeile).toMatch(/\(Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft\)$/);
+    expect(zeile).toMatch(/\(der Puffer ist berechnet und noch nicht in der Praxis geprüft\)$/);
+    // No minimum cord anywhere in llms.txt (operator, 25 December 2026).
+    expect(inhalt.match(MINDESTSCHNUR), 'the minimum cord in llms.txt').toBeNull();
     expect(zeile).not.toMatch(/getestet|Testergebnis/);
     for (const muster of [...INTERN, ...HAENDLER]) expect(inhalt, `${muster}`).not.toMatch(muster);
   });
@@ -3056,13 +3072,15 @@ const GEZEIGT: Record<string, string[]> = {
     'freie_laenge_cm',
     'striker_verlaengerung_annahme',
     'puffer_cm',
-    'mindestschnur_cm',
     'notiz',
     'notiz_en',
   ],
 };
-/** Left out of the card and the blocks on purpose: shown in the sentences under the cards, or never (spec). */
-const NICHT_IN_BLOECKEN = ['tester', 'stand', 'loch_herkunft', 'volumen_cm3', 'herkunft_intern'];
+/**
+ * Left out of the card and the blocks on purpose: shown in the sentences under the cards, or never (spec; the minimum
+ * cord never since 25 December 2026).
+ */
+const NICHT_IN_BLOECKEN = ['tester', 'stand', 'loch_herkunft', 'volumen_cm3', 'herkunft_intern', 'mindestschnur_cm'];
 /**
  * Left out of the blocks because the note of the set, which the blocks show, says the same in the operator's words: the
  * striker of the set is only a stand-in, not part of the delivery ("Ersatz-Striker", docs/glossar.md: a striker that
@@ -3253,7 +3271,6 @@ function sollSatz(produkte: Produkt[], sid: string, sprache: Sprache) {
               ? `${z(m.puffer_cm)} ${w.annahme}`
               : z(m.puffer_cm),
           ],
-          [L('sets', 'mindest'), z(m.mindestschnur_cm)],
           [L('sets', 'messung'), wort(w.schnurmessung, m.schnurmessung)],
           // The own note that stands under the name is not repeated here.
           ...hinweis('sets', sid === NOTIZ_AUF_KARTE ? undefined : notiz(m)),
@@ -3668,10 +3685,10 @@ describe('a rod or striker with measurements that is in no set', () => {
 });
 
 /**
- * Buffer and minimum cord in "Begriffe erklärt" (approved outline of 17 December 2026, item 8): the German explanations
- * written out (formula, the sideways position of the striker hand, the rod extension counted twice, buffer = cord minus
- * minimum cord), and the two sentences the hint box below the table says, which "Begriffe erklärt" no longer repeats, in
- * both languages as they stood before (the English ones only to check they are gone).
+ * The buffer in "Begriffe erklärt" (approved outline of 17 December 2026, item 8): the German explanation written out
+ * (formula, the sideways position of the striker hand), and the sentence the hint box below the table says, which
+ * "Begriffe erklärt" no longer repeats, in both languages as it stood before (the English one only to check it is
+ * gone). The term of the minimum cord is gone with it since 25 December 2026 (operator).
  */
 const PUFFER_BEGRIFFE = {
   puffer: {
@@ -3681,21 +3698,16 @@ const PUFFER_BEGRIFFE = {
       en: 'Negative means that the free cord does not reach the tip on paper.',
     },
   },
-  mindest: {
-    de: 'Striker-Verlängerung plus zweimal Stab-Verlängerung plus Stab gesamt. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand, und die Schnur tritt erst am Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.',
-    weg: {
-      de: 'So lang muss die Schnur (einfach) rechnerisch mindestens sein.',
-      en: 'This is the minimum length the cord (single length) must have, on paper.',
-    },
-  },
 } as const;
 /**
- * The hint box on buffer and minimum cord below the cards, shown (outline item 7): its three sentences. Its former third
- * sentence on a negative buffer is the last sentence of the introduction since 25 December 2026 (FALL.negativ).
+ * The hint box on the buffer below the cards, shown (outline item 7): its three sentences, in the operator's words of
+ * 25 December 2026 (the buffer alone; the last sentence says what it does not tell: how much cord pulling the rod back
+ * needs). Its former sentence on a negative buffer is the last sentence of the introduction since the same day
+ * (FALL.negativ).
  */
 const PUFFER_KASTEN: Record<Sprache, string> = {
-  de: 'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft. Der Puffer sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Die Mindestschnur ist die Länge, die die Schnur rechnerisch mindestens haben muss.',
-  en: 'Buffer and minimum cord length are calculated and have not yet been checked in practice. The buffer shows how much cord is left beyond the tip of the rod, on paper. The minimum cord length is the minimum length the cord must have, on paper.',
+  de: 'Der Puffer ist berechnet und noch nicht in der Praxis geprüft. Er sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Wie viel Schnur du beim Zurückziehen des Stabs brauchst, sagt er nicht.',
+  en: 'The buffer is calculated and has not yet been checked in practice. It shows how much cord is left beyond the tip of the rod, on paper. It does not tell you how much cord you need when you pull the rod back.',
 };
 /** The sentences of a text (split after . ! ? before a space). */
 const saetze = (t: string) => t.split(/(?<=[.!?])\s+/);
@@ -3716,7 +3728,6 @@ const BEGRIFFE = {
     'Freie Schnurlänge (berechnet)',
     'Stab gesamt',
     'Puffer (berechnet, nicht in der Praxis geprüft)',
-    'Mindestschnur (berechnet, nicht in der Praxis geprüft)',
     'Schnurmessung',
   ],
   en: [
@@ -3733,7 +3744,6 @@ const BEGRIFFE = {
     'Free cord length (calculated)',
     'Overall rod length',
     'Buffer (calculated, not yet checked in practice)',
-    'Minimum cord length (calculated, not yet checked in practice)',
     'Cord measurement',
   ],
 } as const;
@@ -3784,7 +3794,7 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
     const berechnet = TABELLEN.flatMap((t) => SPALTEN[t].filter((s) => s.mark)).map(
       (s) => `${s[sprache].replace(/ \((?:cm|mm|%)\)$/, '')} (${s.mark![sprache]})`,
     );
-    expect(berechnet).toHaveLength(7);
+    expect(berechnet).toHaveLength(6);
     expect(berechnet.filter((b) => !eintraege.some((e) => e.begriff === b))).toEqual([]);
     // The usable rod length in the words of the test method.
     expect(eintraege.find((e) => e.begriff === BEGRIFFE[sprache][0])?.erklaerung, 'usable rod length').toBe(
@@ -3807,7 +3817,7 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
     const ausserhalb = text(teil.replace(/<details\b[\s\S]*?<\/details>/g, ' '));
     expect(ausserhalb).toContain(fall.hinweisPuffer);
     for (const satz of fall.datenstand) expect(ausserhalb).toContain(satz);
-    // The hint box on buffer and minimum cord: its three sentences, shown (outside every collapsible block).
+    // The hint box on the buffer: its three sentences, shown (outside every collapsible block).
     const kasten = text(element(teil, /<div\b[^>]*class="box box-hinweis"[^>]*>/));
     expect(kasten).toBe(PUFFER_KASTEN[sprache]);
     expect(saetze(kasten), 'sentences of the hint box').toHaveLength(3);
@@ -3819,12 +3829,19 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
     expect(einleitung.endsWith(fall.negativ), 'the sentence the last one of the introduction').toBe(true);
     expect(seite.match(fall.negativWort), 'words on a negative value on the page').toHaveLength(1);
     expect(kasten.match(fall.negativWort), 'a negative buffer in the box').toBeNull();
-    // Buffer and minimum cord in "Begriffe erklärt": the two sentences of the box are not repeated; the rest stays (in
-    // German written out; in English as many sentences as in German).
-    for (const [name, begriff] of [
-      ['puffer', BEGRIFFE[sprache][12]],
-      ['mindest', BEGRIFFE[sprache][13]],
-    ] as const) {
+    // No minimum cord on the page (operator, 25 December 2026): not in its text, attributes, head or scripts, opened or
+    // closed. The product files keep it (the values of the former checklist), and the buffer stays (controls).
+    expect(html.match(MINDESTSCHNUR), 'the minimum cord on the page').toBeNull();
+    const mitMindest = IDS.sets.filter((sid) => (roh(`${sid}.json`).messungen as Werte).mindestschnur_cm !== undefined);
+    expect(mitMindest, 'sets with a minimum cord in their file (control)').toEqual([...IDS.sets]);
+    expect(
+      Object.keys(MINDESTSCHNUR_DATEN).map((sid) => [sid, (roh(`${sid}.json`).messungen as Werte).mindestschnur_cm]),
+      'the minimum cord kept in the files (control)',
+    ).toEqual(Object.entries(MINDESTSCHNUR_DATEN));
+    expect(kasten.startsWith(fall.hinweisPuffer), 'the buffer in the box (control)').toBe(true);
+    // The buffer in "Begriffe erklärt": the sentence of the box is not repeated; the rest stays (in German written out;
+    // in English as many sentences as in German).
+    for (const [name, begriff] of [['puffer', BEGRIFFE[sprache][12]]] as const) {
       const erklaerung = eintraege.find((e) => e.begriff === begriff)!.erklaerung;
       const soll = PUFFER_BEGRIFFE[name];
       expect(erklaerung, `${begriff}: the sentence of the box`).not.toContain(soll.weg[sprache]);

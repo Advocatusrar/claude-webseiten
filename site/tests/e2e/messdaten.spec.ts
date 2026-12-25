@@ -11,7 +11,10 @@
 //   do not show: tests/e2e/zuendtest-stand.ts, tests/unit/zuendtest-stand.test.ts). Nor does any delivered text call
 //   the cards of the sets a table ("Vergleichstabelle" / "comparison table", "Tabelle mit meinen eigenen Maßen",
 //   "Produkttabelle mit eigenen Maßen" ...; operator's decision 2 of 18 December 2026), while the meta descriptions, the
-//   link of the set finder and llms.txt name the overview. Runs against the delivered site
+//   link of the set finder and llms.txt name the overview. Nor does any delivered text name the minimum cord
+//   ("Mindestschnur" / "minimum cord length"; operator's decision of 25 December 2026), while the hint box under the
+//   cards says in his words what the buffer does not tell, and the product files keep `mindestschnur_cm`. Runs against
+//   the delivered site
 //   (astro preview, in the CI the Docker image), because "npm test" runs the unit tests before the build. One project:
 //   what the server delivers does not depend on viewport or colour scheme.
 // - The cards of the sets of each comparison page (one framed card per measured set, Messdaten.astro), in one page load
@@ -132,6 +135,18 @@ const GETESTET = new Set(PRODUKTE.filter((x) => x.eigenerTest).map((x) => String
 /** Names of the products with measurements alone. */
 const NUR_GEMESSEN = PRODUKTE.filter((x) => x.messungen && !x.eigenerTest).map((x) => String(x.name));
 
+/**
+ * The minimum cord, in any form: no delivered text names it since 25 December 2026 (operator: how much cord a set needs
+ * follows from pulling the rod back); the product files keep `mindestschnur_cm`.
+ */
+const MINDESTSCHNUR =
+  /Mindest-?schnur|Mindestlänge\s+(?:der\s+)?Schnur|minimum\s+(?:length\s+(?:of\s+)?(?:the\s+)?)?cord/i;
+/** The hint box under the cards in the operator's words of 25 December 2026, as the text of the page reads it. */
+const PUFFER_KASTEN = {
+  de: 'Der Puffer ist berechnet und noch nicht in der Praxis geprüft. Er sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Wie viel Schnur du beim Zurückziehen des Stabs brauchst, sagt er nicht.',
+  en: 'The buffer is calculated and has not yet been checked in practice. It shows how much cord is left beyond the tip of the rod, on paper. It does not tell you how much cord you need when you pull the rod back.',
+};
+
 /** What called the cards of the sets a table before 18 December 2026. */
 const TABELLE_DER_SETS =
   /Vergleichstabelle|comparison table|Tabelle mit meinen eigenen Maßen|Produkttabelle mit eigenen Maßen|product table with my own dimensions|Maßtabelle|dimension table/gi;
@@ -190,6 +205,34 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
       .flatMap((a) => zuendtestStand(lesbar(a).replace(/\s+/g, ' ')).map((t) => `${pfad(a.url)}: ${t}`));
     expect(stand, 'a sentence that the ignition tests are not published yet').toEqual([]);
 
+    // No minimum cord in anything the built site delivers (operator, 25 December 2026): pages with their attributes,
+    // JSON-LD and scripts, Markdown versions, llms.txt, CSS, JS and SVG, German and English. Controls: the crawl has
+    // text files of each kind, the buffer stays (its hint box on both comparison pages, llms.txt), and the field stays
+    // in the product files.
+    const arten = [/^text\/html/, /^text\/markdown/, /^text\/plain/, /^text\/css/, /javascript/, /svg/];
+    expect(
+      arten.filter((art) => !texte.some((a) => art.test(a.typ))).map(String),
+      'kinds of delivered text in the crawl (control)',
+    ).toEqual([]);
+    const mindest = texte.flatMap((a) => {
+      const m = MINDESTSCHNUR.exec(a.text!);
+      return m ? [`${pfad(a.url)}: ${a.text!.slice(Math.max(0, m.index - 40), m.index + 40)}`] : [];
+    });
+    expect(mindest, 'the minimum cord in delivered texts').toEqual([]);
+    const gelesen = (p: string) => lesbar(texte.find((a) => pfad(a.url) === p)!).replace(/\s+/g, ' ');
+    expect(
+      [
+        gelesen('/vergleichstest/').includes(PUFFER_KASTEN.de),
+        gelesen('/en/comparison/').includes(PUFFER_KASTEN.en),
+        gelesen('/llms.txt').includes('(der Puffer ist berechnet und noch nicht in der Praxis geprüft)'),
+      ],
+      'the hint box on the buffer and the buffer in llms.txt (control)',
+    ).toEqual([true, true, true]);
+    expect(
+      SET_IDS.filter((id) => (DATEN[id].messungen as Record<string, unknown>).mindestschnur_cm === undefined),
+      'sets without the field in their product file (control)',
+    ).toEqual([]);
+
     // The cards of the sets are an overview, not a table (operator's decision 2 of 18 December 2026): no delivered text
     // (attributes such as the meta description and the JSON-LD included) calls them a "Vergleichstabelle" /
     // "comparison table" or the measurements a "Tabelle mit meinen eigenen Maßen" / "Produkttabelle mit eigenen Maßen";
@@ -234,8 +277,11 @@ const stabLaenge = (id: string) =>
   );
 /** The set with the longest rod, whose bar the overall length fills. */
 const LAENGSTER = SET_IDS.reduce((a, b) => (stabLaenge(b) > stabLaenge(a) ? b : a));
-/** How many terms "Begriffe erklärt" explains (which ones: tests/unit/messdaten.test.ts). */
-const BEGRIFFE = 15;
+/**
+ * How many terms "Begriffe erklärt" explains (which ones: tests/unit/messdaten.test.ts); 14 since the minimum cord left
+ * the website (operator, 25 December 2026).
+ */
+const BEGRIFFE = 14;
 /** The marks of a value that rests on an assumption, in the cards. */
 const MARKEN = 'ul.set-karten .mess-marke';
 /** Widths at which the marks of the small screens are checked in BREITE_SCHRIFT (the default font size). */

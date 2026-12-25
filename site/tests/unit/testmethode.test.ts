@@ -814,6 +814,10 @@ describe('published measurements follow the rounding of the method (operator’s
 // origin section says it). "Tabelle" / "table" stays only for the product table. Written out here, so a change of these
 // sentences is a decision.
 
+/** The minimum cord, in any form, which the website does not name since 25 December 2026 (operator). */
+const MINDESTSCHNUR =
+  /Mindest-?schnur|Mindestlänge\s+(?:der\s+)?Schnur|minimum\s+(?:length\s+(?:of\s+)?(?:the\s+)?)?cord/i;
+
 /** The sentences of the method text on the cards, per section (heading of the Markdown), written out. */
 const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> = {
   de: [
@@ -828,7 +832,8 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
       abschnitt: 'Messungen ohne Zündtest',
       saetze: [
         'Berechnet: Ein Wert, den ich aus gemessenen Werten ausrechne, statt ihn selbst zu messen.',
-        'Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.',
+        // Since 25 December 2026 (operator) the buffer alone: no minimum cord on the website.
+        'Der Puffer ist berechnet und noch nicht in der Praxis geprüft.',
         'Das ist bei den Werten unter „Alle Maße“ vermerkt.',
       ],
     },
@@ -853,7 +858,7 @@ const KARTEN_SAETZE: Record<Sprache, { abschnitt: string; saetze: string[] }[]> 
       abschnitt: 'Measurements without ignition tests',
       saetze: [
         'Calculated: a value that I work out from measured values instead of measuring it myself.',
-        'Buffer and minimum cord length are calculated and have not yet been checked in practice.',
+        'The buffer is calculated and has not yet been checked in practice.',
         'This is noted next to the values under ‘All dimensions’.',
       ],
     },
@@ -902,6 +907,12 @@ describe.each(SPRACHEN)('test method page on the cards of the sets (%s)', (sprac
     expect(ganz.match(ALTE_TABELLE[sprache]), 'the former words on the table of the sets').toBeNull();
     // The former sentence that sets without the rule stay "not checked yet" is gone (25 December 2026).
     expect(ganz.match(/bleiben „Noch nicht geprüft“|stay ‘Not checked yet’/), 'the former sentence').toBeNull();
+    // No minimum cord on the website (operator, 25 December 2026): not as a term, nor in a sentence; the buffer stays
+    // a term of its own (control).
+    expect(ganz.match(MINDESTSCHNUR), 'the minimum cord').toBeNull();
+    expect(ganz, 'the buffer as a term (control)').toContain(
+      sprache === 'de' ? 'Puffer: zeigt, ob' : 'Buffer: shows whether',
+    );
     // "Tabelle" / "table" only for the product table.
     const tabellen = [...ganz.matchAll(sprache === 'de' ? /\S*tabelle\S*/gi : /\S*\s?\btables?\b/gi)].map((m) => m[0]);
     expect(tabellen.length, 'the product table named (control)').toBeGreaterThan(0);

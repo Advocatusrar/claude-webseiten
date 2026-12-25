@@ -1,7 +1,7 @@
 # Spezifikation: Eigene Messdaten übernehmen (Schritt 2)
 
 Status: freigegeben
-Version: 1.7
+Version: 1.8
 Freigegeben vom Betreiber am 11.12.2026, mit den Änderungen unten gegenüber dem Entwurf 0.1 vom 02.12.2026.
 Änderung 1.2, Entscheidung des Betreibers am 18.12.2026: Die Set-Tabelle ist eine Liste von 13 Karten (eine Karte mit Rahmen je
 Set, nach der Gesamtplatzierung sortiert). Auf der Karte stehen sichtbar die Gesamtplatzierung, die nutzbare
@@ -52,6 +52,13 @@ Mindest-Gesamtlänge der Stufe aus dem Altersrechner (siehe unten, Abschnitt zur
   heute nur Ours Furtif XL), steht auf der Karte „Puffer der Schnur berechnet, Annahme“ („Cord buffer calculated,
   assumption“) und im Block „Schnur“ die Marke „Annahme“ hinter dem Wert, wie bei der freien Schnurlänge.
 - **Einleitungssatz:** Als Beispiele für „Alle Maße“ nennt er den Durchmesser und die freie Schnurlänge.
+Änderung 1.8, Entscheidung des Betreibers am 25.12.2026: Wie viel Schnur nötig ist, richtet sich nach dem Zurückziehen des Stabs
+(Pullback), nicht nach der „Mindestschnur“. Die Mindestschnur („minimum cord length“) steht deshalb nirgends mehr auf der Website:
+nicht im Block „Schnur“, nicht unter „Begriffe erklärt“, nicht in der Testmethodik und nicht in `llms.txt`. Daten, Schema und
+Import-Skript behalten `mindestschnur_cm`, wie beim Volumen. Der Puffer bleibt. Der Kasten unter den Karten lautet: „Der Puffer ist
+berechnet und noch nicht in der Praxis geprüft. Er sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Wie viel
+Schnur du beim Zurückziehen des Stabs brauchst, sagt er nicht.“ Pullback-Messungen liefert der Betreiber nach; die Website nennt
+dafür keinen Termin.
 Änderung 1.1, Entscheidung des Betreibers am 11.12.2026: Statt dreier Tabellen (Stäbe, Striker, Sets) zeigt der Vergleichstest
 eine kompakte Set-Tabelle mit 13 Zeilen (seit 1.2 Karten). Jeder Stab und jeder Striker gehört zu mindestens einem Set (der Sharpal 129N ist der
 Ersatz-Striker des Silent Bushcraft XXXL, die beiden Bushmen-Sets teilen sich einen Stab). Unter jeder Zeile (seit 1.2 je Karte) klappt „Alle Maße“
@@ -78,19 +85,21 @@ Personenangaben.
 2. **Striker** (11, Blatt „Striker“): nutzbarer Griff, Paracordverlängerung, Anzahl scharfer Kanten, Kantenlänge,
    Lochdurchmesser („Loch am Striker“), dazu berechnet Griff gesamt.
 3. **Sets** (13, Blatt „Übersicht“): welcher Stab, welcher Striker, Schnurlänge (einfache Strecke), Schnurmessung
-   (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Schnurlänge, Puffer und Mindestschnur.
+   (ohne Vermerk, nachgemessen, extra Test, keine Schnur), dazu berechnet freie Schnurlänge, Puffer und Mindestschnur
+   (die Mindestschnur seit 1.8 nur in den Daten).
 4. **Berechnete Werte** sind auf der Seite und in den Daten als „berechnet“ gekennzeichnet: Griffstrecke,
-   Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur. Die Definitionen stehen im Blatt „Legende“ und
-   erscheinen einmal unter den Karten.
-5. **Puffer und Mindestschnur** werden angezeigt, unter „Alle Maße“ mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
-   Der Puffer steht seit 1.7 auch auf der Karte, dort mit „berechnet“; dass er nicht in der Praxis geprüft ist, sagt der Kasten
-   unter den Karten.
+   Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur (diese nur in den Daten). Die Definitionen stehen im Blatt „Legende“ und
+   erscheinen einmal unter den Karten (die der Mindestschnur seit 1.8 nicht mehr).
+5. **Der Puffer** wird angezeigt, unter „Alle Maße“ mit dem Vermerk „berechnet, nicht in der Praxis geprüft“.
+   Er steht seit 1.7 auch auf der Karte, dort mit „berechnet“; dass er nicht in der Praxis geprüft ist, sagt der Kasten
+   unter den Karten. Die Mindestschnur wird seit 1.8 nicht mehr angezeigt.
 6. **Testmethodik** im Vergleichstest um Messmittel und die Definitionen der Maße ergänzt (siehe unten).
 
 ## Nicht in diesem Schritt
 
 - **Pullback:** Die Datei enthält keine Pullback-Messungen. Das Thema kommt später, sobald der Betreiber die Daten
-  nachliefert. Bis dahin steht Pullback weder in den Daten noch auf der Seite noch in der Testmethodik.
+  nachliefert. Bis dahin stehen keine Pullback-Werte in den Daten, auf der Seite oder in der Testmethodik; seit 1.8 sagt nur der
+  Kasten unter den Karten, dass der Puffer nichts darüber sagt, wie viel Schnur man beim Zurückziehen des Stabs braucht.
 - **Zündversuche und Bewertungen:** Sie sind nicht in der Datei (Blatt „Legende“, „Nicht enthalten“). Bedeutung von
   „Züge“, „Zunder“, „Hilfe“, Bewertungsskala und „Kordel frei“ ist offen. Damit auch die getrennte Auswertung für
   Linkshänder und Kinder.
@@ -153,7 +162,7 @@ Betreibers.
 - **Messmittel:** Längen mit Gliedermaßstab der Genauigkeitsklasse II, Durchmesser mit digitalem Messschieber. Einige
   Durchmesser und alle Lochdurchmesser sind aus einem Foto vermessen. Keine Angabe zu Toleranzen ohne Quelle.
 - **Berechnet:** Rechenwert aus gemessenen Werten, nicht selbst gemessen. Berechnet sind Griffstrecke,
-  Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur.
+  Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer und Mindestschnur (diese nur in den Daten).
 - **Volumen:** Die Datei hat ein berechnetes Volumen je Stab. Seine Grundlage ist uneinheitlich: bei sechs Stäben die
   Gesamtlänge, bei sechs die nutzbare Stablänge. Die Werte sind nicht vergleichbar. Entscheidung des Betreibers am
   11.12.2026: Das Volumen steht weiter in den JSON-Dateien (`volumen_cm3`), wird aber nicht angezeigt, weder als Spalte noch
@@ -161,8 +170,11 @@ Betreibers.
 - **Längen:** Auch die Längen von Ödland, Ember Rock, Newaner und Silent Bushcraft sind wie bei den anderen Stäben
   gemessen (Bestätigung des Betreibers am 11.12.2026), obwohl die Datei bei ihnen ein Foto als Quelle nennt. Die Seite
   nennt für Längen nie ein Foto.
-- **Puffer und Mindestschnur:** berechnet, nicht in der Praxis geprüft. Ein negativer Puffer heißt: Die freie Schnur
-  reicht rechnerisch nicht bis zur Stabspitze. Die seitliche Lage der Strikerhand ist dabei nicht berücksichtigt.
+- **Puffer:** berechnet, nicht in der Praxis geprüft. Ein negativer Puffer heißt: Die freie Schnur
+  reicht rechnerisch nicht bis zur Stabspitze. Die seitliche Lage der Strikerhand ist dabei nicht berücksichtigt. Wie viel
+  Schnur beim Zurückziehen des Stabs nötig ist, sagt der Puffer nicht.
+- **Mindestschnur:** berechnet, steht in den JSON-Dateien (`mindestschnur_cm`), wird aber seit 1.8 nicht angezeigt (Entscheidung
+  des Betreibers am 25.12.2026). Ein Kommentar am Feld im Schema sagt das auch.
 - **Hinweis zum Ours Furtif XL (Stab):** Der Betreiber hat am 11.12.2026 den Wortlaut „Ich nutze den Stab mit dem
   Wildo-Striker.“ ausdrücklich freigegeben (statt „Im Test läuft der Stab mit dem Wildo-Striker.“): Er nutzt diesen Stab
   zusammen mit dem Wildo-Striker. Ein Test steht nicht dahinter. Das Skript trägt den Satz in `NOTIZEN` ein
@@ -193,7 +205,7 @@ Betreibers.
   `rundungsrest_cm` und `volumen_cm3` (nicht angezeigt). Striker mit `nutzbarer_griff_cm`, `paracord_cm`, `scharfe_kanten`,
   `kantenlaenge_cm`, `loch_mm`, berechnet `griff_gesamt_cm`. Set (`set`) mit `stab` und `striker` (Verweise auf
   Produkte; eine unbekannte Kennung bricht den Build ab), `schnur_cm`, `schnurmessung`, berechnet `freie_laenge_cm`, optional `striker_verlaengerung_annahme`,
-  `puffer_cm`, `mindestschnur_cm`. Dazu je Produkt `tester`, `stand` (Datenstand je Gruppe), `notiz` und `notiz_en`.
+  `puffer_cm`, `mindestschnur_cm` (nicht angezeigt). Dazu je Produkt `tester`, `stand` (Datenstand je Gruppe), `notiz` und `notiz_en`.
 - Das Schema prüft, dass bei einem Bereich das Minimum nicht größer ist als das Maximum (`paracord_min_cm` und
   `paracord_max_cm`, `griffstrecke_min_cm` und `griffstrecke_max_cm`).
 - Was in der Datei leer ist, fehlt auch in den Daten (zum Beispiel das Loch des Silent Bushcraft XXXL oder die Schnur
@@ -219,10 +231,11 @@ Betreibers.
 
 - [ ] Alle 13 Sets erscheinen im Vergleichstest als Karten, deutsch und englisch, und alle 12 Stäbe und 11 Striker mit
       allen Werten unter „Alle Maße“ ihres Sets, mit den Werten aus der Datei; Zahlen stimmen mit der Datei überein (Test gegen eine Prüfliste).
-- [ ] Berechnete Werte (Griffstrecke, Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer, Mindestschnur) sind
+- [ ] Berechnete Werte (Griffstrecke, Rundungsrest, Anteil nutzbar, Griff gesamt, freie Schnurlänge, Puffer) sind
       auf der Karte und unter „Alle Maße“ („berechnet“ bei den Werten) und im Schema (Feldname und Kommentar in
-      `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; Puffer und
-      Mindestschnur unter „Alle Maße“ und im Kasten unter den Karten zusätzlich als „nicht in der Praxis geprüft“.
+      `site/src/content.config.ts`) als berechnet gekennzeichnet, nicht je Wert in den JSON-Dateien; der Puffer unter
+      „Alle Maße“ und im Kasten unter den Karten zusätzlich als „nicht in der Praxis geprüft“. Die Mindestschnur steht
+      nirgends auf der Website.
 - [ ] Kein Wert erscheint, der nicht in der Datei steht oder daraus berechnet ist (nur die Spalten mit „berechnet“); leere Felder bleiben leer; keine Händler- oder
       Herstellerangabe, außer dem Kantenmaterial des Sharpal 129N als eigener Satz „laut Hersteller“ mit Quelle.
 - [ ] Keine interne Herkunftsangabe (Programm, Foto- oder Dateiname) auf der Seite.
@@ -232,8 +245,8 @@ Betreibers.
       auf der ganzen Website steht kein Satz, der den Stand der Zündtests meldet. Nirgends steht „getestet“ oder
       „Testergebnisse“ für diese Daten. Es gibt kein schema.org-`Review` und kein `Product` für Produkte, die nur
       Messungen haben.
-- [ ] Testmethodik nennt Messmittel und die Definitionen von nutzbarer Länge, Griff, Schnur, freier Länge, Puffer und
-      Mindestschnur; sie beschreibt Pullback noch nicht.
+- [ ] Testmethodik nennt Messmittel und die Definitionen von nutzbarer Länge, Griff, Schnur, freier Länge und Puffer;
+      sie beschreibt Pullback noch nicht.
 - [ ] Englische Fassung von einem zweiten Agenten gegen die deutsche geprüft.
 - [ ] `npm test` und CI grün; SEO-Check für den Vergleichstest; Barrierefreiheit (Karten als Liste, Werte als Liste mit sichtbaren Beschriftungen, auf dem
       Handy lesbar, „Alle Maße“ je Karte mit Tastatur und Screenreader bedienbar).
