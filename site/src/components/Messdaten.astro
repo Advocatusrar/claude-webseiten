@@ -182,7 +182,6 @@ const T = de
         frei: 'Freie Schnurlänge (cm)',
         gesamt: 'Stab gesamt (cm)',
         puffer: 'Puffer (cm)',
-        mindest: 'Mindestschnur (cm)',
         messung: 'Schnurmessung',
         hinweis: 'Hinweis',
       },
@@ -276,7 +275,6 @@ const T = de
         frei: 'Free cord length (cm)',
         gesamt: 'Overall rod length (cm)',
         puffer: 'Buffer (cm)',
-        mindest: 'Minimum cord length (cm)',
         messung: 'Cord measurement',
         hinweis: 'Note',
       },
@@ -411,7 +409,6 @@ const schnurReihen = (m: Messungen, stab: Messungen, strk: Messungen, notizAufKa
     wert: n(m.puffer_cm),
     wertMarke: m.puffer_cm !== undefined && m.striker_verlaengerung_annahme ? T.annahme : undefined,
   },
-  { label: sc.mindest, mark: T.berechnetUngeprueft, wert: n(m.mindestschnur_cm) },
   { label: sc.messung, wert: m.schnurmessung ? T.schnurmessung[m.schnurmessung] : T.leer },
   // A note that stands on the closed card is not repeated here.
   ...(notiz(m) && !notizAufKarte ? [{ label: sc.hinweis, wert: notiz(m)!, text: true }] : []),
@@ -698,15 +695,15 @@ const eignungReihen = (setId: string, stab: Messungen, strk: Messungen): Reihe[]
       <div class="box box-hinweis">
         {de ? (
           <p>
-            <strong>Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft.</strong> Der Puffer
-            sagt, wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Die Mindestschnur ist die Länge, die
-            die Schnur rechnerisch mindestens haben muss.
+            <strong>Der Puffer ist berechnet und noch nicht in der Praxis geprüft.</strong> Er sagt, wie viel Schnur
+            rechnerisch über die Stabspitze hinaus bleibt. Wie viel Schnur du beim Zurückziehen des Stabs brauchst, sagt
+            er nicht.
           </p>
         ) : (
           <p>
-            <strong>Buffer and minimum cord length are calculated and have not yet been checked in practice.</strong>{' '}
-            The buffer shows how much cord is left beyond the tip of the rod, on paper. The minimum cord length is the
-            minimum length the cord must have, on paper.
+            <strong>The buffer is calculated and has not yet been checked in practice.</strong> It shows how much cord
+            is left beyond the tip of the rod, on paper. It does not tell you how much cord you need when you pull the
+            rod back.
           </p>
         )}
       </div>
@@ -770,11 +767,6 @@ const eignungReihen = (setId: string, stab: Messungen, strk: Messungen): Reihe[]
                 seitliche Lage der Strikerhand ist nicht berücksichtigt.
               </li>
               <li>
-                <strong>Mindestschnur (berechnet, nicht in der Praxis geprüft):</strong> Striker-Verlängerung plus
-                zweimal Stab-Verlängerung plus Stab gesamt. Die Stab-Verlängerung zählt doppelt: Sie liegt in der Hand,
-                und die Schnur tritt erst am Kleinfinger-Ende aus. Der Puffer ist Schnur minus Mindestschnur.
-              </li>
-              <li>
                 <strong>Schnurmessung:</strong> Vermerk zur Schnurlänge: ohne Vermerk, nachgemessen, extra Test oder
                 keine Schnur.
               </li>
@@ -831,11 +823,6 @@ const eignungReihen = (setId: string, stab: Messungen, strk: Messungen): Reihe[]
                 <strong>Buffer (calculated, not yet checked in practice):</strong> free cord length minus overall rod
                 length minus rod extension, that is, minus the distance from where the cord leaves at the hand to the
                 tip of the rod. The sideways position of the striker hand is not taken into account.
-              </li>
-              <li>
-                <strong>Minimum cord length (calculated, not yet checked in practice):</strong> striker extension plus
-                twice the rod extension plus overall rod length. The rod extension counts twice: it lies in the hand,
-                and the cord only leaves at the little-finger end. The buffer is the cord minus the minimum cord length.
               </li>
               <li>
                 <strong>Cord measurement:</strong> note on the cord length: no note, remeasured, separate trial or no

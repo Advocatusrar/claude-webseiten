@@ -148,7 +148,9 @@ const messungen = z
     // from src/data/set-regeln.json.
     striker_nicht_im_lieferumfang: z.boolean().optional(),
     puffer_cm: z.number().optional(), // calculated, not checked in practice
-    mindestschnur_cm: cm.optional(), // calculated, not checked in practice
+    // Calculated, not checked in practice. Kept as the source gives it, but NOT shown on the page: how much cord a set
+    // needs follows from pulling the rod back, not from this length (decision of the operator, 25 December 2026).
+    mindestschnur_cm: cm.optional(),
     // Note of the operator (German) and its English translation: both or neither (the English page checks it).
     notiz: z.string().trim().min(1).optional(),
     notiz_en: z.string().trim().min(1).optional(),

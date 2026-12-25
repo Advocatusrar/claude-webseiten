@@ -66,6 +66,11 @@ die Blöcke unter „Alle Maße“.
   (Block „Stab“) und die freie Schnurlänge (Block „Schnur“).
 - **Negativer Puffer:** Dass die freie Schnur dann rechnerisch nicht bis zur Stabspitze reicht, steht auf der Seite nur im
   Einleitungssatz vor den Karten, nicht noch einmal im Hinweiskasten darunter.
+- **Keine „Mindestschnur“** (Entscheidung des Betreibers vom 25.12.2026): Wie viel Schnur nötig ist, richtet sich nach dem
+  Zurückziehen des Stabs (Pullback). „Mindestschnur“ / „minimum cord length“ steht nirgends auf der Website; die Daten behalten
+  `mindestschnur_cm`. Der Kasten unter den Karten sagt: „Der Puffer ist berechnet und noch nicht in der Praxis geprüft. Er sagt,
+  wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Wie viel Schnur du beim Zurückziehen des Stabs brauchst, sagt er
+  nicht.“ Pullback-Messungen liefert der Betreiber: keine Zahlen dazu und auf der Website kein Termin.
 - **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat
   (heute nur das Beast 8). Ist der Platz neben dem
   Foto zu knapp (sehr schmales Handy oder stark vergrößerte Schrift), steht es über dem Namen, damit kein Name mitten im Wort

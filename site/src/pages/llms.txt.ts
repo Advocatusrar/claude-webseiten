@@ -60,7 +60,7 @@ export const GET: APIRoute = async () => {
       ? `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): Stand der Tests; noch keine Produkte erfasst`
       : `- [Vergleichstest](${absoluteUrl(pfade.vergleichstest)}): ${allgemeineTabelle ? 'Produkttabelle (Herstellerangaben getrennt von eigenen Messwerten) und ' : ''}Stand der Tests${
           gemessen.length > 0
-            ? `; Übersicht mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set eine Karte mit aufklappbaren Details (Puffer und Mindestschnur sind berechnet und noch nicht in der Praxis geprüft)`
+            ? `; Übersicht mit meinen eigenen Maßen von ${anzahl('feuerstahl')} Stäben, ${anzahl('striker')} Strikern und ${anzahl('set')} Sets, je Set eine Karte mit aufklappbaren Details (der Puffer ist berechnet und noch nicht in der Praxis geprüft)`
             : ''
         }`,
   );
