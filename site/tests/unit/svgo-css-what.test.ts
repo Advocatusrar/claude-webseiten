@@ -1,5 +1,5 @@
 // svgo with the css-what that site/package.json forces through "overrides" (8.1.0, while svgo
-// 4.1.0 and css-select 6.0.0 declare css-what ^7; see the css-what override in site/CLAUDE.md).
+// 4.1.0 declares css-what ^7 and css-select 7.0.0 ^8.0.0; see the css-what override in site/CLAUDE.md).
 // svgo reads selectors with css-what in two ways: directly (lib/style.js includesAttrSelector,
 // plugin removeDeprecatedAttrs) and through css-select (querySelectorAll, matches). The tests run
 // the plugins that evaluate selectors on small synthetic SVGs and check what they must do by the
@@ -9,37 +9,7 @@
 import { createRequire } from 'node:module';
 import { optimize, type Config } from 'svgo';
 import { describe, expect, it } from 'vitest';
-
-type Element = { name: string; attrs: Record<string, string> };
-
-/** Start tags of an svgo output with their attributes; svgo always writes double quotes. */
-function elements(svg: string): Element[] {
-  return [...svg.matchAll(/<([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"]*")*)\s*\/?>/g)].map(([, name, attrs]) => ({
-    name,
-    attrs: Object.fromEntries([...attrs.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value])),
-  }));
-}
-
-/** The element with data-t="marker"; fails if svgo dropped it or it is not unique. */
-function byMarker(svg: string, marker: string): Element {
-  const found = elements(svg).filter((el) => el.attrs['data-t'] === marker);
-  expect(found, `element data-t="${marker}" in ${svg}`).toHaveLength(1);
-  return found[0];
-}
-
-/** The declarations of a style attribute as a map, so their order does not matter. */
-function declarations(style: string | undefined): Record<string, string> {
-  if (style === undefined) return {};
-  return Object.fromEntries(
-    style
-      .split(';')
-      .filter((part) => part.trim() !== '')
-      .map((part) => {
-        const colon = part.indexOf(':');
-        return [part.slice(0, colon).trim(), part.slice(colon + 1).trim()];
-      }),
-  );
-}
+import { byMarker, declarations } from './svgo-ausgabe';
 
 /** Text of all <style> elements without whitespace, so the check does not depend on minifying. */
 const styleText = (svg: string): string =>
