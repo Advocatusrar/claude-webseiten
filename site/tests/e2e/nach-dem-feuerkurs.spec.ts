@@ -9,13 +9,15 @@
 // itself (H1, trail, JSON-LD, links, wording, the calculator once with unique ids, the table as delivered) is checked
 // in tests/unit/nach-dem-feuerkurs.test.ts and rechner-alter-seiten.test.ts; hreflang, switcher, sitemap, axe and "no
 // horizontal scrolling" for every page in sprachen.spec.ts and seiten.spec.ts. The table is closed as loaded and opens
-// by keyboard. Behaviour only, no layout: one project; axe with the table open in both (at the end).
+// by keyboard. Back on the page from another one, the calculator shows its defaults (zurueck.ts). Behaviour only, no
+// layout: one project; axe with the table open in both (at the end).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { ALTERSGRUPPEN, alleAlter, ergebnisSatz, gruppeFuer, gruppenImBereich, REGLER } from './altersrechner';
 import type { Sprache } from './hilfen';
 import { NUR_MOBIL_HELL } from './projekte';
 import { allesAufklappen } from './tabellen';
+import { alterStandard, alterVeraendern, wegUndZurueck } from './zurueck';
 
 const SEITEN: { pfad: string; sprache: Sprache; jahre: string }[] = [
   { pfad: 'nach-dem-feuerkurs/', sprache: 'de', jahre: 'Jahre' },
@@ -25,7 +27,7 @@ const SEITEN: { pfad: string; sprache: Sprache; jahre: string }[] = [
 const KINDER = REGLER.kinder;
 
 test(
-  'the age calculator on the page after the fire-lighting course answers the slider for every age from 5 to 17, German and English',
+  'the age calculator on the page after the fire-lighting course answers the slider for every age from 5 to 17, German and English, and shows its defaults after going back',
   { tag: NUR_MOBIL_HELL },
   async ({ page }) => {
     for (const { pfad, sprache, jahre } of SEITEN) {
@@ -86,6 +88,10 @@ test(
         await expect(rechner.locator('tbody tr.aktiv')).toBeVisible();
         await expect(rechner.locator('tbody tr.aktiv [data-markierung]')).toBeVisible();
         await expect(rechner).not.toContainText(/NaN|undefined|Infinity/);
+        // Back on the page from another one, the calculator shows its defaults, the hand included (zurueck.ts).
+        await alterVeraendern(rechner, 'kinder', sprache);
+        await wegUndZurueck(page);
+        await alterStandard(rechner, 'kinder', sprache, 'after going back');
         expect(fehler).toEqual([]);
       });
     }

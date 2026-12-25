@@ -14,6 +14,7 @@ import { ENTFALLEN, ergebnisSatz, REGLER } from './altersrechner';
 import { zahlUndEinheit } from './einheiten';
 import { NUR_MOBIL_HELL } from './projekte';
 import { lebensdauerSoll, zeigtErgebnis } from './rechner-zustaende';
+import { alterStandard, alterVeraendern, wegUndZurueck } from './zurueck';
 
 const ERWACHSENE = REGLER.erwachsene;
 
@@ -59,7 +60,7 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     await context.close();
   });
 
-  test('keyboard input updates the age result from 18 to the oldest age; no table, no supervision, no diameter, no assumption; the announcement is the sentence', async ({
+  test('keyboard input updates the age result from 18 to the oldest age; no table, no supervision, no diameter, no assumption; the announcement is the sentence; after going back the defaults', async ({
     page,
   }) => {
     const fehler: string[] = [];
@@ -97,6 +98,10 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
     ).toHaveCount(0);
     const ergebnis = (await age.locator('.ergebnis').textContent()) ?? '';
     for (const { wort, muster } of ENTFALLEN.en) expect(ergebnis, wort).not.toMatch(muster);
+    // Back on the page from another one, the age calculator shows its defaults, the hand included (zurueck.ts).
+    await alterVeraendern(age, 'erwachsene', 'en');
+    await wegUndZurueck(page);
+    await alterStandard(age, 'erwachsene', 'en', 'after going back');
     expect(fehler).toEqual([]);
   });
 

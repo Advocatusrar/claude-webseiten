@@ -83,9 +83,21 @@ const SEITEN = [
 const ZEITPUNKTE = [0, 0.2, 0.4, 0.6, 0.8];
 
 /**
+ * Boxes of the two sides count as equal when each of their numbers differs by less than this, in px; everything else
+ * is compared exactly. Chromium places SVG elements in single precision: far down a long page the same layout gave
+ * boxes up to 0.001 px apart, one or two steps of single precision (the graphic of StabUebrig.astro on /rechner/ with
+ * 200 % type, 5,500 to 7,400 px down; with six decimals 9 of 10 runs differed, 25 December 2026). Two steps stay below
+ * this up to 65,536 px down. Written with two decimals, such a pair now and then fell on both sides of a rounding edge
+ * (1 to 4 of 30 runs red). A difference of 0.01 px or more always shows in two decimals, so the comparison finds every
+ * such difference as before, and the smaller ones, found before only where they crossed a rounding edge, no longer.
+ */
+const TOLERANZ_PX = 0.01;
+
+/**
  * The layout of everything in the given roots (every element matching wurzel): per element its box and every computed
  * style with colours replaced by a placeholder, and per element of the spark graphic its box, transform and opacity at each of ZEITPUNKTE (every
- * animation of the page paused there). Kept in the page (window.__lage); returns its length and a hash.
+ * animation of the page paused there). Kept in the page (window.__lage, the boxes in the lines with two decimals, and
+ * unrounded in window.__kaesten by the index of the line); returns the number of lines and a hash.
  */
 function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: string }> {
   return page.evaluate(
@@ -136,12 +148,19 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
       // smoothly (scroll-behavior), and the browser keeps the focused element in view when the viewport is resized,
       // so the two sides need not stand at the same scroll position. (At the top of the page, as loaded, the same.) An
       // element without a box (display: none and the like) has none.
-      const kasten = (el: Element) => {
-        if (el.getClientRects().length === 0) return 'no box';
-        const r = el.getBoundingClientRect();
-        return [r.left + scrollX, r.top + scrollY, r.width, r.height].map((n) => n.toFixed(2)).join(' ');
-      };
       const zeilen: string[] = [`viewport ${innerWidth} wide, ${document.documentElement.scrollWidth} scroll width`];
+      const kaesten: Record<number, number[]> = {};
+      // Adds the line of an element with its box (kasten), keeping the numbers of the box unrounded for TOLERANZ_PX.
+      const mitKasten = (el: Element, zeile: (kasten: string) => string) => {
+        let kasten = 'no box';
+        if (el.getClientRects().length > 0) {
+          const r = el.getBoundingClientRect();
+          const werte = [r.left + scrollX, r.top + scrollY, r.width, r.height];
+          kaesten[zeilen.length] = werte;
+          kasten = werte.map((n) => n.toFixed(2)).join(' ');
+        }
+        zeilen.push(zeile(kasten));
+      };
       const animationen = document.getAnimations();
       const setzen = (anteil: number) => {
         for (const a of animationen) {
@@ -159,7 +178,7 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
         }),
       );
       elemente.forEach((el, i) => {
-        zeilen.push(`${namen[i]} box ${kasten(el)}`);
+        mitKasten(el, (kasten) => `${namen[i]} box ${kasten}`);
         const s = getComputedStyle(el);
         // Sorted: Chromium lists the custom properties in an order that changes from page to page, and equal layouts
         // have to give equal hashes.
@@ -174,11 +193,15 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
         for (const el of funken) {
           const s = getComputedStyle(el);
           const i = elemente.indexOf(el);
-          zeilen.push(`${namen[i]} at ${anteil}: box ${kasten(el)}, transform ${s.transform}, opacity ${s.opacity}`);
+          mitKasten(
+            el,
+            (kasten) => `${namen[i]} at ${anteil}: box ${kasten}, transform ${s.transform}, opacity ${s.opacity}`,
+          );
         }
       }
       setzen(0);
       (window as unknown as { __lage: string[] }).__lage = zeilen;
+      (window as unknown as { __kaesten: Record<number, number[]> }).__kaesten = kaesten;
       // Equal layouts give equal hashes; only on a mismatch the lines themselves are fetched. SHA-256 where the page is
       // a secure context (localhost), else FNV-1a.
       const text = zeilen.join('\n');
@@ -199,6 +222,50 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
 
 /** The lines kept by vermessen. */
 const gemerkt = (page: Page) => page.evaluate(() => (window as unknown as { __lage: string[] }).__lage);
+
+/** The numbers of a box in a line of vermessen, two decimals each. */
+const KASTEN = /\bbox (?:-?\d+\.\d\d ){3}-?\d+\.\d\d\b/;
+
+/**
+ * The lines only one side has, by side, after setting aside each pair of lines that differ in nothing but the numbers
+ * of a box, by less than TOLERANZ_PX each (unrounded, as kept by vermessen): the same element at the same moment, the
+ * same everything else.
+ */
+async function abweichungen(seiten: Page[], hell: string[], dunkel: string[]): Promise<[string[], string[]]> {
+  const [inHell, inDunkel] = [new Set(hell), new Set(dunkel)];
+  const nur = [
+    hell.flatMap((z, i) => (inDunkel.has(z) ? [] : [i])),
+    dunkel.flatMap((z, i) => (inHell.has(z) ? [] : [i])),
+  ];
+  const kaesten = await Promise.all(
+    seiten.map((page, s) =>
+      page.evaluate(
+        (indizes) => indizes.map((i) => (window as unknown as { __kaesten: Record<number, number[]> }).__kaesten[i]),
+        nur[s],
+      ),
+    ),
+  );
+  const ohneZahlen = (z: string) => z.replace(KASTEN, 'box <box>');
+  // The lines of the dark side with a box, by the line without its numbers (unique: it starts with the element).
+  const imDunkel = new Map(
+    nur[1].flatMap((i, k) => (KASTEN.test(dunkel[i]) && kaesten[1][k] ? [[ohneZahlen(dunkel[i]), k] as const] : [])),
+  );
+  const gleich = [new Set<number>(), new Set<number>()];
+  nur[0].forEach((i, k) => {
+    if (!KASTEN.test(hell[i]) || !kaesten[0][k]) return;
+    const d = imDunkel.get(ohneZahlen(hell[i]));
+    if (d === undefined) return;
+    const [a, b] = [kaesten[0][k], kaesten[1][d]];
+    if (a.length === b.length && a.every((n, j) => Math.abs(n - b[j]) < TOLERANZ_PX)) {
+      gleich[0].add(k);
+      gleich[1].add(d);
+    }
+  });
+  return [
+    nur[0].filter((_, k) => !gleich[0].has(k)).map((i) => hell[i]),
+    nur[1].filter((_, k) => !gleich[1].has(k)).map((i) => dunkel[i]),
+  ];
+}
 
 /** Waits until a change of viewport or style is laid out and painted. */
 async function ausgelegt(page: Page) {
@@ -299,9 +366,7 @@ async function vergleichen(browser: Browser, baseURL: string | undefined, fall: 
           expect(messung[0].laenge, `${wann}${breite} px: something measured`).toBeGreaterThan(100);
           if (messung[0].hash === messung[1].hash) return;
           const [hell, dunkel] = await Promise.all(seiten.map(gemerkt));
-          const [inHell, inDunkel] = [new Set(hell), new Set(dunkel)];
-          const nurHell = hell.filter((z) => !inDunkel.has(z));
-          const nurDunkel = dunkel.filter((z) => !inHell.has(z));
+          const [nurHell, nurDunkel] = await abweichungen(seiten, hell, dunkel);
           expect
             .soft(
               { hell: nurHell.slice(0, 10), dunkel: nurDunkel.slice(0, 10) },

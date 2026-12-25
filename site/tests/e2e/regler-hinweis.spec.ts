@@ -1,0 +1,592 @@
+// The hint next to a number field of the calculators (src/lib/regler.ts) while the reader types, as the operator approved
+// it on 25 December 2026. What may only be the start of a value (a number outside the range, such as "1" on the way to
+// "12" or "4" on the way to "45", an empty field, a lone decimal separator) is explained only after a short pause in
+// typing (about 0.8 s), so the hint neither flashes nor moves the page; until then the calculation goes on with the
+// value from before, as it always did. A valid value is calculated with at once and removes a waiting hint and a shown
+// one at once. Leaving the field explains the correction at once, as before, and no waiting hint turns up after it.
+// Invalid characters are explained at once, as before. The hint is a live region (aria-live="polite"): each hint is
+// set once, so a screen reader reads it once. German wording: „mit“ takes the dative, so a value without a short unit
+// reads „mit dem Wert 30“ (years, strokes, ignitions), while mm and cm stay „mit 10 mm“; „zurückgesetzt auf 30 Jahre“
+// and „Auf 80 Jahre begrenzt“ take the accusative and stay. English is unchanged, but for the step of a value with a
+// word for its unit: „(step 1)“, not „(step 1 years)“; mm and cm keep theirs („(step 0.01 mm)“).
+// A press of the mouse or a tap elsewhere leaves the field on "mousedown". The hint then waits until the press is over,
+// so it does not move what the reader is pressing before the release: the first tap on „Links“ right after an age
+// outside the range selects it, with no hint shown yet and with one shown. Field, slider and result are corrected at
+// once all the same, and no hint of a pause turns up while the press lasts. A press ends with the release, also outside
+// the window, with a drag, a cancelled pointer, a context menu, a key and the window losing focus; a press with
+// another button than the left one and a press on a <select> do not hold the hint back. Leaving by key (Tab, Enter)
+// corrects at once. The same correction again is set again as one new text node (one change of the live region, so a
+// screen reader reads it again, once); Enter and then Tab read it once.
+// The page runs on Playwright's clock, paused after loading: time passes only where the test lets the reader pause, so
+// nothing waits for a fixed time. The numbers of the ranges come from src/data/rechner.json, the wording is written
+// out. Behaviour on a phone, where the page moved: one project. The calculators as such: rechner.spec.ts,
+// comparison-rechner.spec.ts, nach-dem-feuerkurs.spec.ts.
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { ergebnisSatz, REGLER } from './altersrechner';
+import { NUR_MOBIL_HELL } from './projekte';
+import { DATEN } from './rechner-zustaende';
+
+/** Gap between two keys: a reader typing on, well below the pause before a hint. */
+const TASTE_MS = 300;
+/** Typing has paused, but not yet long enough for a hint. */
+const NOCH_NICHT_MS = 600;
+/** By then the hint of a pause is shown. */
+const PAUSE_MS = 1000;
+
+const L = DATEN.lebensdauer.regler;
+const de = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(n);
+const en = (n: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(n);
+/** Spaces as a reader sees them: the page joins number and unit with a no-break space. */
+const normal = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+type Fenster = Window & { __hinweise?: Record<string, string[]>; __arten?: Record<string, string[]> };
+
+/**
+ * Loads the page on a clock that stands still from then on, and records every change of every hint (its text after the
+ * change, by the id of the hint), as a screen reader would hear the live region, and the kind of each change.
+ */
+async function laden(page: Page, pfad: string): Promise<void> {
+  await page.clock.install();
+  await page.goto(pfad);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.evaluate(() => {
+    const protokoll: Record<string, string[]> = {};
+    const arten: Record<string, string[]> = {};
+    for (const h of document.querySelectorAll<HTMLElement>('[data-hinweis]')) {
+      const liste: string[] = (protokoll[h.id] = []);
+      const art: string[] = (arten[h.id] = []);
+      new MutationObserver((aenderungen) => {
+        for (const m of aenderungen) {
+          liste.push(h.textContent ?? '');
+          art.push(`${m.type} +${m.addedNodes.length} -${m.removedNodes.length}`);
+        }
+      }).observe(h, { childList: true, characterData: true, subtree: true });
+    }
+    (window as Fenster).__hinweise = protokoll;
+    (window as Fenster).__arten = arten;
+  });
+}
+
+/** The changes of a hint recorded so far, spaces normalised. */
+async function protokoll(page: Page, id: string): Promise<string[]> {
+  const liste = await page.evaluate((id) => (window as Fenster).__hinweise?.[id], id);
+  if (!liste) throw new Error(`no hint #${id} recorded`);
+  return liste.map(normal);
+}
+
+/** The kind of each change of a hint recorded so far, such as "childList +1 -1": one text node in, one out. */
+async function arten(page: Page, id: string): Promise<string[]> {
+  const liste = await page.evaluate((id) => (window as Fenster).__arten?.[id], id);
+  if (!liste) throw new Error(`no hint #${id} recorded`);
+  return liste;
+}
+
+/** Brings the element to the middle of the viewport at once (no smooth scrolling) and returns its box there. */
+async function inDerMitte(el: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  await el.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const box = await el.boundingBox();
+  if (!box) throw new Error('no box');
+  return box;
+}
+
+/** Presses the left mouse button on the middle of the element, as a reader does, and returns its box then. */
+async function druecke(page: Page, el: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await inDerMitte(el);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  return box;
+}
+
+/**
+ * Control: the hint written after the press moved the element by more than half its height, so a hint written during
+ * the press would have moved it away from under the pointer (the release, and so the click, would have missed it).
+ */
+async function hatVerschoben(el: Locator, vorher: { y: number; height: number }, was: string): Promise<void> {
+  const nachher = await el.boundingBox();
+  expect(Math.abs((nachher?.y ?? vorher.y) - vorher.y), `control: the hint moves ${was}`).toBeGreaterThan(
+    vorher.height / 2,
+  );
+}
+
+/** Height of the page and where each calculator ends, in px from the top of the page. */
+function lage(page: Page): Promise<number[]> {
+  return page.evaluate(() => [
+    document.documentElement.scrollHeight,
+    ...[...document.querySelectorAll('[data-rechner]')].map((r) => r.getBoundingClientRect().bottom + scrollY),
+  ]);
+}
+
+/**
+ * Types the keys into the field as a reader does: the field focused with its text selected, then key by key with a gap
+ * shorter than the pause after each. Returns where things stood after each key.
+ */
+async function tippe(page: Page, feld: Locator, tasten: string[]): Promise<number[][]> {
+  await feld.selectText();
+  const lagen: number[][] = [];
+  for (const taste of tasten) {
+    await page.keyboard.press(taste);
+    await page.clock.runFor(TASTE_MS);
+    lagen.push(await lage(page));
+  }
+  return lagen;
+}
+
+/** The hint now, read at once: the clock stands still, so nothing changes it while a test waits. */
+const jetzt = async (hinweis: Locator) => normal((await hinweis.textContent()) ?? '');
+
+test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL }, () => {
+  // No smooth scrolling (global.css has it only without this preference): a focus or Tab of the test starts it, it runs
+  // in real time while the clock of the page stands still, and it carried the page on by up to 30 px between reading
+  // where „Left“ was and pressing there (8 of 12 runs pressed the fieldset next to it, before any hint changed).
+  test.use({ reducedMotion: 'reduce' });
+
+  test('German calculators page: typing 45 shows no hint and keeps the page still; after a pause the hint, once; a valid value removes it at once; leaving the field corrects at once; the wording for every unit', async ({
+    page,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
+    await laden(page, 'rechner/');
+    const R = REGLER.erwachsene;
+    const alter = page.locator('[data-rechner="alter"]');
+    const feld = alter.locator('#alt-alter-zahl');
+    const regler = alter.locator('#alt-alter');
+    const hinweis = alter.locator('#alt-alter-hinweis');
+    const satz = alter.locator('[data-feld="satz"]');
+    const bereich = `Erlaubt sind ${de(R.min)} Jahre bis ${de(R.max)} Jahre.`;
+    const ausserhalb = (wert: number) =>
+      `Außerhalb des Bereichs. ${bereich} Gerechnet wird weiter mit dem Wert ${de(wert)}.`;
+    await expect(hinweis).toHaveAttribute('aria-live', 'polite');
+    await expect(regler).toHaveValue(String(R.default));
+    // Control: the first key alone is outside the range, both keys together inside it.
+    const imBereich = (n: number) => n >= R.min && n <= R.max;
+    expect([4, 9, 99, 45, 30].map(imBereich), 'in the range: 4, 9, 99, 45, 30').toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
+
+    await test.step('typing 45, then deleting it and typing 30 again: no hint at any moment, the page does not move', async () => {
+      const vorher = await lage(page);
+      const lagen = await tippe(page, feld, ['4', '5']);
+      await expect(regler).toHaveValue('45');
+      await expect(satz).toHaveText(ergebnisSatz(45, 'de'));
+      await feld.press('End');
+      for (const taste of ['Backspace', 'Backspace', '3', '0']) {
+        await page.keyboard.press(taste);
+        await page.clock.runFor(TASTE_MS);
+        lagen.push(await lage(page));
+      }
+      await page.clock.runFor(PAUSE_MS * 2);
+      lagen.push(await lage(page));
+      expect(await protokoll(page, 'alt-alter-hinweis'), 'changes of the hint').toEqual([]);
+      expect(lagen, 'height of the page and end of each calculator after every key').toEqual(lagen.map(() => vorher));
+      await expect(feld).not.toHaveAttribute('aria-invalid');
+      await expect(regler).toHaveValue('30');
+      await expect(satz).toHaveText(ergebnisSatz(30, 'de'));
+    });
+
+    await test.step('a pause after "4": the hint only then, set once, the value from before kept; "5" after it removes it at once and 45 is calculated with', async () => {
+      const vorher = await lage(page);
+      await tippe(page, feld, ['4']);
+      await page.clock.runFor(NOCH_NICHT_MS - TASTE_MS);
+      expect(await jetzt(hinweis), `hint ${NOCH_NICHT_MS} ms after the key`).toBe('');
+      expect(await lage(page)).toEqual(vorher);
+      await page.clock.runFor(PAUSE_MS - NOCH_NICHT_MS);
+      expect(await jetzt(hinweis), `hint ${PAUSE_MS} ms after the key`).toBe(ausserhalb(30));
+      await expect(feld).toHaveAttribute('aria-invalid', 'true');
+      await expect(regler).toHaveValue('30');
+      await expect(satz).toHaveText(ergebnisSatz(30, 'de'));
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect(await protokoll(page, 'alt-alter-hinweis'), 'changes of the hint').toEqual([ausserhalb(30)]);
+
+      await page.keyboard.press('5');
+      expect(await jetzt(hinweis), 'hint right after the key, before any time passed').toBe('');
+      await expect(feld).not.toHaveAttribute('aria-invalid');
+      await expect(regler).toHaveValue('45');
+      await expect(satz).toHaveText(ergebnisSatz(45, 'de'));
+      expect(await lage(page)).toEqual(vorher);
+    });
+
+    await test.step('typing on outside the range (9, then 99): the hint is set once; leaving the field limits the value and says so at once, and nothing older follows', async () => {
+      const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+      await tippe(page, feld, ['9']);
+      await page.clock.runFor(PAUSE_MS);
+      expect(await jetzt(hinweis)).toBe(ausserhalb(45));
+      await page.keyboard.press('9');
+      await page.clock.runFor(PAUSE_MS);
+      await expect(feld).toHaveValue('99');
+      expect(await jetzt(hinweis)).toBe(ausserhalb(45));
+      expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual([
+        ausserhalb(45),
+      ]);
+      await feld.blur();
+      const begrenzt = `Auf ${de(R.max)} Jahre begrenzt. ${bereich}`;
+      expect(await jetzt(hinweis), 'hint right after leaving the field').toBe(begrenzt);
+      await expect(feld).toHaveValue(String(R.max));
+      await expect(regler).toHaveValue(String(R.max));
+      await expect(satz).toHaveText(ergebnisSatz(R.max, 'de'));
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect(await jetzt(hinweis)).toBe(begrenzt);
+    });
+
+    await test.step('leaving the field before the pause: the correction at once, and the waiting hint never comes', async () => {
+      const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+      await tippe(page, feld, ['4']);
+      await feld.blur();
+      const begrenzt = `Auf ${de(R.min)} Jahre begrenzt. ${bereich}`;
+      expect(await jetzt(hinweis), 'hint right after leaving the field').toBe(begrenzt);
+      await expect(feld).toHaveValue(String(R.min));
+      await expect(regler).toHaveValue(String(R.min));
+      await expect(satz).toHaveText(ergebnisSatz(R.min, 'de'));
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual([begrenzt]);
+    });
+
+    await test.step('an invalid character: the hint at once, as before; leaving the field resets the number', async () => {
+      await feld.selectText();
+      await page.keyboard.press('x');
+      expect(await jetzt(hinweis), 'hint right after the key').toBe(
+        `Keine gültige Zahl. ${bereich} Gerechnet wird weiter mit dem Wert ${de(R.min)}.`,
+      );
+      await expect(feld).toHaveAttribute('aria-invalid', 'true');
+      await feld.blur();
+      expect(await jetzt(hinweis)).toBe(`Keine gültige Zahl, zurückgesetzt auf ${de(R.min)} Jahre.`);
+      await expect(feld).toHaveValue(String(R.min));
+    });
+
+    const begrenztOben = `Auf ${de(R.max)} Jahre begrenzt. ${bereich}`;
+
+    await test.step('leaving the field by Tab, twice with the same correction: the hint at once each time, each time as one new text node', async () => {
+      const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+      for (const runde of [1, 2]) {
+        await tippe(page, feld, ['9', '9']);
+        await page.keyboard.press('Tab');
+        expect(await jetzt(hinweis), `round ${runde}: hint right after Tab`).toBe(begrenztOben);
+        await expect(feld).toHaveValue(String(R.max));
+        await expect(satz).toHaveText(ergebnisSatz(R.max, 'de'));
+      }
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual([
+        begrenztOben,
+        begrenztOben,
+      ]);
+      expect((await arten(page, 'alt-alter-hinweis')).slice(schon), 'kind of each change').toEqual([
+        'childList +1 -1',
+        'childList +1 -1',
+      ]);
+    });
+
+    await test.step('a press on „Links“ right after typing 99, within the pause: while pressed field, slider and result show 80 and the hint waits, also past the pause; the release selects „Links“, then the correction follows, once', async () => {
+      const links = alter.locator('input[name="haendigkeit"][value="links"]');
+      await tippe(page, feld, ['4', '5']);
+      expect(await jetzt(hinweis), 'hint after 45').toBe('');
+      const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+      await tippe(page, feld, ['9', '9']);
+      const box = await druecke(page, links);
+      await expect(feld).toHaveValue(String(R.max));
+      await expect(regler).toHaveValue(String(R.max));
+      await expect(satz).toHaveText(ergebnisSatz(R.max, 'de'));
+      await expect(feld).not.toHaveAttribute('aria-invalid');
+      expect(await jetzt(hinweis), 'hint while pressed').toBe('');
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect(await jetzt(hinweis), `hint while pressed, ${PAUSE_MS * 2 + TASTE_MS} ms after the last key`).toBe('');
+      await page.mouse.up();
+      await expect(links, '„Links“ after the first press').toBeChecked();
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual([begrenztOben]);
+      await hatVerschoben(links, box, 'the radio button „Links“');
+    });
+
+    await test.step('lifetime calculator: a lone decimal separator waits for the pause as well, then the wording in cm', async () => {
+      const r = L.nutzbare_laenge_cm;
+      const laenge = page.locator('#ld-nutzbare_laenge_cm-zahl');
+      const laengeHinweis = page.locator('#ld-nutzbare_laenge_cm-hinweis');
+      await tippe(page, laenge, [',']);
+      await page.clock.runFor(NOCH_NICHT_MS - TASTE_MS);
+      expect(await jetzt(laengeHinweis), `hint ${NOCH_NICHT_MS} ms after the key`).toBe('');
+      await page.clock.runFor(PAUSE_MS - NOCH_NICHT_MS);
+      const keineZahl = `Keine gültige Zahl. Erlaubt sind ${de(r.min)} cm bis ${de(r.max)} cm. Gerechnet wird weiter mit ${de(r.default)} cm.`;
+      expect(await jetzt(laengeHinweis)).toBe(keineZahl);
+      expect(await protokoll(page, 'ld-nutzbare_laenge_cm-hinweis'), 'changes of the hint').toEqual([keineZahl]);
+      await laenge.blur();
+      expect(await jetzt(laengeHinweis)).toBe(`Keine gültige Zahl, zurückgesetzt auf ${de(r.default)} cm.`);
+    });
+
+    await test.step('lifetime calculator: outside the range in every field, after the pause, „mit dem Wert“ only where the unit is no short one', async () => {
+      const felder = Object.keys(L) as (keyof typeof L)[];
+      const soll: Record<string, string> = {
+        nutzbare_laenge_cm: `Erlaubt sind ${de(L.nutzbare_laenge_cm.min)} cm bis ${de(L.nutzbare_laenge_cm.max)} cm. Gerechnet wird weiter mit ${de(L.nutzbare_laenge_cm.default)} cm.`,
+        durchmesser_mm: `Erlaubt sind ${de(L.durchmesser_mm.min)} mm bis ${de(L.durchmesser_mm.max)} mm. Gerechnet wird weiter mit ${de(L.durchmesser_mm.default)} mm.`,
+        zuege_pro_zuendung: `Erlaubt sind ${de(L.zuege_pro_zuendung.min)} bis ${de(L.zuege_pro_zuendung.max)}. Gerechnet wird weiter mit dem Wert ${de(L.zuege_pro_zuendung.default)}.`,
+        zuendungen_pro_woche: `Erlaubt sind ${de(L.zuendungen_pro_woche.min)} bis ${de(L.zuendungen_pro_woche.max)}. Gerechnet wird weiter mit dem Wert ${de(L.zuendungen_pro_woche.default)}.`,
+      };
+      // Control: the units of the data are those the wording above is written for.
+      expect(felder.map((name) => [name, L[name].einheit])).toEqual([
+        ['nutzbare_laenge_cm', 'cm'],
+        ['durchmesser_mm', 'mm'],
+        ['zuege_pro_zuendung', ''],
+        ['zuendungen_pro_woche', ''],
+      ]);
+      // One field after the other: filling the next one leaves the one before, which then shows its correction.
+      for (const name of felder) {
+        const h = page.locator(`#ld-${name}-hinweis`);
+        await page.locator(`#ld-${name}-zahl`).fill(String(L[name].max * 10));
+        await page.clock.runFor(NOCH_NICHT_MS);
+        expect(await jetzt(h), `${name} before the pause`).not.toMatch(/Außerhalb/);
+        await page.clock.runFor(PAUSE_MS - NOCH_NICHT_MS);
+        expect(await jetzt(h), name).toBe(`Außerhalb des Bereichs. ${soll[name]}`);
+      }
+    });
+
+    await test.step('lifetime calculator: a value finer than the step is calculated with at once and said so, „mit dem Wert“ for strokes, „mit … mm“ for the diameter', async () => {
+      await page.locator('#ld-zuege_pro_zuendung-zahl').fill('5,5');
+      expect(await jetzt(page.locator('#ld-zuege_pro_zuendung-hinweis'))).toBe(
+        'Gerechnet wird mit dem Wert 6 (Schrittweite 1).',
+      );
+      await page.locator('#ld-durchmesser_mm-zahl').fill('7,556');
+      expect(await jetzt(page.locator('#ld-durchmesser_mm-hinweis'))).toBe(
+        'Gerechnet wird mit 7,56 mm (Schrittweite 0,01).',
+      );
+      await expect(page.locator('#ld-zuege_pro_zuendung')).toHaveValue('6');
+      await expect(page.locator('#ld-durchmesser_mm')).toHaveAttribute('aria-valuetext', '7,56 mm');
+    });
+
+    await test.step('a press ends without a release on the page, too: the hint follows the release outside the window, a key, a drag, a cancelled pointer, a context menu and the window losing focus, once', async () => {
+      // Pressed on the legend of the choice of the hand: text, nothing to click.
+      const legende = alter.locator('legend');
+      const ereignis = (art: string) => () =>
+        legende.evaluate((el, art) => el.dispatchEvent(new Event(art, { bubbles: true })), art);
+      const enden: [string, () => Promise<unknown>][] = [
+        [
+          'released outside the window',
+          async () => {
+            await page.mouse.move(-20, -20);
+            await page.mouse.up();
+          },
+        ],
+        ['a key', () => page.keyboard.press('Shift')],
+        ['a drag', ereignis('dragstart')],
+        ['a cancelled pointer', ereignis('pointercancel')],
+        ['a context menu', ereignis('contextmenu')],
+        ['the window losing focus', () => page.evaluate(() => window.dispatchEvent(new FocusEvent('blur')))],
+      ];
+      for (const [wie, ende] of enden) {
+        await feld.fill('99');
+        const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+        await druecke(page, legende);
+        await page.clock.runFor(PAUSE_MS * 2);
+        expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), `${wie}: changes while pressed`).toEqual([]);
+        await ende();
+        await page.clock.runFor(TASTE_MS);
+        expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), `${wie}: changes after it`).toEqual([
+          begrenztOben,
+        ]);
+        await page.mouse.up();
+        await page.clock.runFor(TASTE_MS);
+        expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), `${wie}: changes after the release`).toEqual([
+          begrenztOben,
+        ]);
+      }
+    });
+
+    await test.step('a press with the right button and a press on the choice of the rod hold nothing back: the hint at once', async () => {
+      await tippe(page, feld, ['9', '9']);
+      const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+      const box = await inDerMitte(alter.locator('legend'));
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down({ button: 'right' });
+      expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'right button: changes while pressed').toEqual([
+        begrenztOben,
+      ]);
+      await page.mouse.up({ button: 'right' });
+
+      const r = L.nutzbare_laenge_cm;
+      const laengeHinweis = page.locator('#ld-nutzbare_laenge_cm-hinweis');
+      const stab = page.locator('#ld-stab');
+      await tippe(page, page.locator('#ld-nutzbare_laenge_cm-zahl'), ['9', '9']);
+      const vorher = (await protokoll(page, 'ld-nutzbare_laenge_cm-hinweis')).length;
+      await druecke(page, stab);
+      expect(
+        (await protokoll(page, 'ld-nutzbare_laenge_cm-hinweis')).slice(vorher),
+        'choice of the rod: changes while pressed',
+      ).toEqual([`Auf ${de(r.max)} cm begrenzt. Erlaubt sind ${de(r.min)} cm bis ${de(r.max)} cm.`]);
+      await page.mouse.up();
+      await page.keyboard.press('Escape');
+      await expect(stab).toHaveValue('');
+      expect(await jetzt(laengeHinweis)).toBe(
+        `Auf ${de(r.max)} cm begrenzt. Erlaubt sind ${de(r.min)} cm bis ${de(r.max)} cm.`,
+      );
+    });
+    expect(fehler).toEqual([]);
+  });
+
+  // A touch screen, as on a phone: the finger sends "pointerup" before the "mousedown" that leaves the field.
+  test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true });
+
+    test('German page after the course: typing 12 shows no hint and keeps the page still; after a pause after "1" the hint, which "2" removes at once; the first tap on „Links“ right after 20 selects it, within the pause and with the hint shown', async ({
+      page,
+    }) => {
+      await laden(page, 'nach-dem-feuerkurs/');
+      const R = REGLER.kinder;
+      const alter = page.locator('[data-rechner="alter"]');
+      const feld = alter.locator('#alt-alter-zahl');
+      const hinweis = alter.locator('#alt-alter-hinweis');
+      const satz = alter.locator('[data-feld="satz"]');
+      expect(1 < R.min && 12 >= R.min && 12 <= R.max, 'control: "1" outside the range, "12" inside').toBe(true);
+
+      const vorher = await lage(page);
+      const lagen = await tippe(page, feld, ['1', '2']);
+      await page.clock.runFor(PAUSE_MS * 2);
+      lagen.push(await lage(page));
+      expect(await protokoll(page, 'alt-alter-hinweis'), 'changes of the hint').toEqual([]);
+      expect(lagen, 'height of the page and end of the calculator after every key').toEqual(lagen.map(() => vorher));
+      await expect(alter.locator('#alt-alter')).toHaveValue('12');
+      await expect(satz).toHaveText(ergebnisSatz(12, 'de'));
+
+      await tippe(page, feld, ['1']);
+      expect(await jetzt(hinweis), 'hint shortly after the key').toBe('');
+      await page.clock.runFor(PAUSE_MS);
+      const ausserhalb = `Außerhalb des Bereichs. Erlaubt sind ${de(R.min)} Jahre bis ${de(R.max)} Jahre. Gerechnet wird weiter mit dem Wert 12.`;
+      expect(await jetzt(hinweis)).toBe(ausserhalb);
+      await expect(satz).toHaveText(ergebnisSatz(12, 'de'));
+      await page.keyboard.press('2');
+      expect(await jetzt(hinweis), 'hint right after the key').toBe('');
+      expect(await protokoll(page, 'alt-alter-hinweis'), 'changes of the hint').toEqual([ausserhalb, '']);
+
+      const links = alter.locator('input[name="haendigkeit"][value="links"]');
+      const keineAngabe = alter.locator('input[name="haendigkeit"][value=""]');
+      const begrenzt = `Auf ${de(R.max)} Jahre begrenzt. Erlaubt sind ${de(R.min)} Jahre bis ${de(R.max)} Jahre.`;
+      const ausserhalb10 = `Außerhalb des Bereichs. Erlaubt sind ${de(R.min)} Jahre bis ${de(R.max)} Jahre. Gerechnet wird weiter mit dem Wert 10.`;
+      expect(2 < R.min && 20 > R.max && 10 >= R.min, 'control: "2" and "20" outside the range, "10" inside').toBe(true);
+      for (const [wann, pause] of [
+        ['within the pause', 0],
+        ['with the hint shown', PAUSE_MS],
+      ] as const) {
+        await test.step(`a tap on „Links“ right after typing 20, ${wann}: „Links“ selected, field, slider and result at ${R.max}, then the correction once`, async () => {
+          await tippe(page, feld, ['1', '0']);
+          expect(await jetzt(hinweis), 'hint after 10').toBe('');
+          const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+          await tippe(page, feld, ['2', '0']);
+          await page.clock.runFor(pause);
+          expect(await jetzt(hinweis), 'hint before the tap').toBe(pause ? ausserhalb10 : '');
+          const box = await inDerMitte(links);
+          await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+          await expect(links, '„Links“ after the first tap').toBeChecked();
+          await expect(feld).toHaveValue(String(R.max));
+          await expect(alter.locator('#alt-alter')).toHaveValue(String(R.max));
+          await expect(satz).toHaveText(ergebnisSatz(R.max, 'de'));
+          await page.clock.runFor(PAUSE_MS * 2);
+          expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual(
+            pause ? [ausserhalb10, begrenzt] : [begrenzt],
+          );
+          await hatVerschoben(links, box, 'the radio button „Links“');
+          // Back to no choice of the hand, for the next round.
+          const zurueck = await inDerMitte(keineAngabe);
+          await page.touchscreen.tap(zurueck.x + zurueck.width / 2, zurueck.y + zurueck.height / 2);
+          await expect(keineAngabe).toBeChecked();
+        });
+      }
+    });
+  });
+
+  test('English calculators page: typing 45 shows no hint; after a pause after "4" the English hint as before, which "5" removes at once; leaving the field limits as before; „(step 1)“ for years, „(step 0.01 mm)“ for the diameter; Enter, then Tab, says a correction once, the same again as a new text node; the first press on „Left“ with the hint shown selects it', async ({
+    page,
+  }) => {
+    await laden(page, 'en/calculators/');
+    const R = REGLER.erwachsene;
+    const alter = page.locator('[data-rechner="alter"]');
+    const feld = alter.locator('#alt-alter-zahl');
+    const hinweis = alter.locator('#alt-alter-hinweis');
+    const bereich = `Allowed range: ${en(R.min)} years to ${en(R.max)} years.`;
+
+    const vorher = await lage(page);
+    const lagen = await tippe(page, feld, ['4', '5']);
+    await page.clock.runFor(PAUSE_MS * 2);
+    lagen.push(await lage(page));
+    expect(await protokoll(page, 'alt-alter-hinweis'), 'changes of the hint').toEqual([]);
+    expect(lagen).toEqual(lagen.map(() => vorher));
+    await expect(alter.locator('[data-feld="satz"]')).toHaveText(ergebnisSatz(45, 'en'));
+
+    await tippe(page, feld, ['4']);
+    expect(await jetzt(hinweis), 'hint shortly after the key').toBe('');
+    await page.clock.runFor(PAUSE_MS);
+    expect(await jetzt(hinweis)).toBe(`Outside the range. ${bereich} Calculations continue with 45 years.`);
+    await page.keyboard.press('5');
+    expect(await jetzt(hinweis), 'hint right after the key').toBe('');
+
+    await tippe(page, feld, ['9', '9']);
+    await feld.blur();
+    expect(await jetzt(hinweis), 'hint right after leaving the field').toBe(
+      `Limited to ${en(R.max)} years. ${bereich}`,
+    );
+    await page.clock.runFor(PAUSE_MS * 2);
+    expect(await jetzt(hinweis)).toBe(`Limited to ${en(R.max)} years. ${bereich}`);
+
+    const begrenzt = `Limited to ${en(R.max)} years. ${bereich}`;
+    const regler = alter.locator('#alt-alter');
+    const satz = alter.locator('[data-feld="satz"]');
+
+    await test.step('a value between two steps: „(step 1)“ while typing and right after Tab', async () => {
+      await tippe(page, feld, ['4', '5', '.', '5']);
+      expect(await jetzt(hinweis), 'hint right after the last key').toBe('Calculating with 46 years (step 1).');
+      await page.keyboard.press('Tab');
+      expect(await jetzt(hinweis), 'hint right after Tab').toBe('Rounded to 46 years (step 1).');
+      await expect(feld).toHaveValue('46');
+    });
+
+    await test.step('leaving by Enter, then Tab, twice with the same correction: the hint at once, once per round, each time as one new text node', async () => {
+      const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+      for (const runde of [1, 2]) {
+        await tippe(page, feld, ['9', '9']);
+        await page.keyboard.press('Enter');
+        expect(await jetzt(hinweis), `round ${runde}: hint right after Enter`).toBe(begrenzt);
+        await expect(feld).toHaveValue(String(R.max));
+        await page.keyboard.press('Tab');
+      }
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual([
+        begrenzt,
+        begrenzt,
+      ]);
+      expect((await arten(page, 'alt-alter-hinweis')).slice(schon), 'kind of each change').toEqual([
+        'childList +1 -1',
+        'childList +1 -1',
+      ]);
+    });
+
+    await test.step('a press on „Left“ with the hint of a pause shown: while pressed field, slider and result show 80 and the hint stays; the release selects „Left“, then the correction follows, once', async () => {
+      const links = alter.locator('input[name="haendigkeit"][value="links"]');
+      await tippe(page, feld, ['4', '5']);
+      await tippe(page, feld, ['9', '9']);
+      await page.clock.runFor(PAUSE_MS);
+      const ausserhalb = `Outside the range. ${bereich} Calculations continue with 45 years.`;
+      expect(await jetzt(hinweis), 'hint before the press').toBe(ausserhalb);
+      const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+      const box = await druecke(page, links);
+      await expect(feld).toHaveValue(String(R.max));
+      await expect(regler).toHaveValue(String(R.max));
+      await expect(satz).toHaveText(ergebnisSatz(R.max, 'en'));
+      await expect(feld).not.toHaveAttribute('aria-invalid');
+      expect(await jetzt(hinweis), 'hint while pressed').toBe(ausserhalb);
+      await page.mouse.up();
+      await expect(links, '„Left“ after the first press').toBeChecked();
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual([begrenzt]);
+      await hatVerschoben(links, box, 'the radio button „Left“');
+    });
+
+    await test.step('the diameter keeps its unit in the step: „(step 0.01 mm)“ while typing and right after Tab', async () => {
+      const durchmesser = page.locator('#ld-durchmesser_mm-zahl');
+      const durchmesserHinweis = page.locator('#ld-durchmesser_mm-hinweis');
+      await durchmesser.fill('7.556');
+      expect(await jetzt(durchmesserHinweis), 'hint right after typing').toBe(
+        'Calculating with 7.56 mm (step 0.01 mm).',
+      );
+      await page.keyboard.press('Tab');
+      expect(await jetzt(durchmesserHinweis), 'hint right after Tab').toBe('Rounded to 7.56 mm (step 0.01 mm).');
+    });
+  });
+});

@@ -68,6 +68,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
             max={r.max}
             step={r.step}
             value={r.default}
+            autocomplete="off"
             data-regler="alter"
             data-einheit="years"
             aria-valuetext={`${r.default} years`}
@@ -196,9 +197,12 @@ const groupText = (g: (typeof gruppen)[number]) =>
     const ansage = erstelleAnsage(root);
     const wert = verbindeRegler(root, () => aktualisieren(true), 'en');
     const hinweis = root.querySelector<HTMLElement>('[data-linkshaender-hinweis]');
-    root
-      .querySelectorAll<HTMLInputElement>('input[name="haendigkeit"]')
-      .forEach((radio) => radio.addEventListener('change', () => aktualisieren(false)));
+    root.querySelectorAll<HTMLInputElement>('input[name="haendigkeit"]').forEach((radio) => {
+      // Set here because HTML does not allow the attribute on a radio button; the browser heeds it all the same:
+      // after "back" the choice starts with the default, like slider, number field and result.
+      radio.autocomplete = 'off';
+      radio.addEventListener('change', () => aktualisieren(false));
+    });
     function zeile(name: string, text: string) {
       setzeText(root, name, text);
       const el = root.querySelector<HTMLElement>(`[data-zeile="${name}"]`);
