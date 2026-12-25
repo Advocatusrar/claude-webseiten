@@ -10,7 +10,8 @@ Entscheidung des Auftraggebers vom 25.12.2026: Die berechnete Mindestschnur entf
 der Schnurbedarf nach dem Zurückziehen des Stabs richtet. `schnurlaenge-reicht.png` wurde
 deshalb neu gezeichnet, ohne Mindestschnur, mit den Werten `schnur_cm` und `puffer_cm` aus
 `site/src/content/produkte/set-*.json` (Stand 22.11.2026).
-Negative Puffer stehen dort schwarz statt rot, der Zusatz „Cultro in Silva“ entfällt.
+Negative Puffer stehen dort schwarz statt rot. Der Zusatz „Cultro in Silva“ entfällt in allen vier
+Diagrammen, sonst sind die drei anderen unverändert.
 Schnurlänge und Puffer aller 12 Sets stimmen mit der alten Fassung überein.
 
 ## Dateien
