@@ -125,8 +125,9 @@ nicht schon geladen ist (etwa bei Änderungen per Shell-Befehl oder bei neuen Da
   Rücksprache, wenn eine Lizenz dazukommt, die in `../docs/pakete.md` nicht für diesen Bereich steht
   (`site/` und `tools/lighthouse/` haben getrennte Listen), oder Code eines
   Pakets in die ausgelieferte Seite gelangt.
-- **Override für `css-what`** auf 8.1.0 in `package.json` (Sicherheitslücken in 7.0.0): nicht entfernen
-  und `experimental.svgOptimizer` nicht einschalten, ohne `../docs/pakete.md` zu lesen.
+- **Overrides für `css-what`** (8.1.0) und **`css-select`** (7.0.0, zieht das reparierte `domutils`) in
+  `package.json` wegen Sicherheitslücken in den älteren Fassungen: nicht entfernen und
+  `experimental.svgOptimizer` nicht einschalten, ohne `../docs/pakete.md` zu lesen.
 
 ## Prüfen
 
