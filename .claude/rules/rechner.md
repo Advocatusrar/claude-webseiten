@@ -38,6 +38,18 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
 | Alter (Kinder und Jugendliche) | `../nach-dem-feuerkurs/#rechner-alter`             | `../../nach-dem-feuerkurs/#rechner-alter`             |
 | Alter, englisch                | `../after-the-fire-lighting-course/#rechner-alter` | `../../after-the-fire-lighting-course/#rechner-alter` |
 
+## Eingaben
+
+Entscheidung vom 25.12.2026:
+
+- Der Hinweis „Außerhalb des Bereichs“ am Zahlenfeld erscheint erst nach etwa 0,8 s Tipppause, ebenso der Hinweis
+  bei leerem Feld oder einzelnem Komma. Andere ungültige Zeichen meldet das Feld sofort.
+- Beim Verlassen des Felds wird der Wert sofort korrigiert. Der Text dazu („Auf 80 Jahre begrenzt. …“) erscheint nach dem Klick oder
+  Tipp, der das Feld verlässt, sonst rutscht dessen Ziel weg.
+- Deutsche Hinweise sagen „mit dem Wert N“, wenn die Einheit ein Wort ist oder fehlt; „mm“ und „cm“ bleiben („mit 10 mm“).
+- Nach „Zurück“ passen Regler, Zahlenfeld, Händigkeit und Ergebnis zusammen: Lädt der Browser die Seite neu, steht alles auf den
+  Standardwerten; holt er sie aus seinem Zwischenspeicher, bleiben alle Eingaben.
+
 ## Lebensdauer-Rechner
 
 Gliederung und Festlegungen des Betreibers vom 22.12.2026:

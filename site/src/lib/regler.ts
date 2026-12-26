@@ -4,6 +4,50 @@
 import { einheitenSchuetzen } from './einheiten';
 import { mitEinheit, zahlEingabe, zahlFlexibel } from './format';
 
+/** How long typing has to pause before a hint about a value that may still be unfinished shows. */
+const TIPPPAUSE_MS = 800;
+
+// A tap or click elsewhere leaves a number field already on "mousedown". A hint that changes its height then moves the
+// target away before "mouseup", and the press is lost: hint texts wait until the press is over. The flag is set on
+// "mousedown", not on "pointerdown"/"pointerup": a finger sends "pointerup" before that "mousedown".
+let gedrueckt = false;
+const aufgeschoben = new Map<HTMLElement, () => void>();
+
+function nachDemDruck(element: HTMLElement, aendern: () => void): void {
+  if (gedrueckt) {
+    aufgeschoben.set(element, aendern);
+    return;
+  }
+  aufgeschoben.delete(element);
+  aendern();
+}
+
+function drueckt(e: MouseEvent): void {
+  // Not a <select>: its list may swallow the "mouseup". Nothing above it can move it.
+  if (e.button === 0 && !(e.target instanceof HTMLSelectElement)) gedrueckt = true;
+}
+
+function losgelassen(): void {
+  if (!gedrueckt) return;
+  gedrueckt = false;
+  // In a task of its own: the "click" follows "mouseup" within the same one.
+  setTimeout(() => {
+    if (gedrueckt) return;
+    aufgeschoben.forEach((aendern) => aendern());
+    aufgeschoben.clear();
+  });
+}
+
+/** Adding the same listener again has no effect, so every calculator may call this. */
+function beobachteDruck(): void {
+  window.addEventListener('mousedown', drueckt, true);
+  // A drag, a cancelled pointer and a context menu end a press without "mouseup"; a key ends it before it leaves a field.
+  for (const art of ['mouseup', 'pointercancel', 'dragstart', 'contextmenu', 'keydown'])
+    window.addEventListener(art, losgelassen, true);
+  // The window itself, no capture: the "blur" of a field must not count.
+  window.addEventListener('blur', losgelassen);
+}
+
 /** Reads "7,5" or "7.5" (spaces ignored). Returns NaN for anything else. */
 export function leseZahl(text: string): number {
   const t = text.replace(/\s+/g, '').replace(',', '.');
@@ -16,7 +60,10 @@ export function leseZahl(text: string): number {
  * comma) and calls beiAenderung on every change of the value used for calculating.
  * A hint element [data-hinweis="name"] next to the field says when a value is invalid,
  * limited to the allowed range or rounded to the step; the field gets aria-invalid
- * while its text is not used. Returns a getter for the current value of a slider, with `setze()` to fill it from code.
+ * while its text is not used. While typing, what may only be the start of a value (nothing yet, a lone decimal
+ * separator, a number outside the range such as "1" on the way to "12") is said after a short pause, so the hint does
+ * not flash and move the page. A press that leaves the field changes the hint only once it is over (see nachDemDruck).
+ * Returns a getter for the current value of a slider, with `setze()` to fill it from code.
  *
  * With data-genau (finer than the step) typed and filled values keep that precision, although the slider itself moves
  * in steps: the exact value is then held in data-exakt and calculated with, until the reader moves the slider.
@@ -28,6 +75,7 @@ export function verbindeRegler(
 ): ReglerZugriff {
   const regler = new Map<string, HTMLInputElement>();
   const setzer = new Map<string, (n: number) => void>();
+  beobachteDruck();
 
   root.querySelectorAll<HTMLInputElement>('input[type="range"][data-regler]').forEach((range) => {
     const name = range.dataset.regler ?? '';
@@ -40,12 +88,15 @@ export function verbindeRegler(
     const step = Number(range.step) || 1;
     const genau = Number(range.dataset.genau) || 0;
     const feineste = genau || step;
+    const zahlEn = (n: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(n);
     const text = (n: number) =>
-      sprache === 'en'
-        ? `${new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(n)}${einheit ? ` ${einheit}` : ''}`
-        : mitEinheit(n, einheit);
+      sprache === 'en' ? `${zahlEn(n)}${einheit ? ` ${einheit}` : ''}` : mitEinheit(n, einheit);
     const bereich =
       sprache === 'en' ? `Allowed range: ${text(min)} to ${text(max)}.` : `Erlaubt sind ${text(min)} bis ${text(max)}.`;
+    // Only the short units read right everywhere: "mit 30 Jahre" (German "mit" takes the dative) and "step 1 years" do not.
+    const kurz = einheit === 'mm' || einheit === 'cm';
+    const mitWert = (n: number) => (kurz ? text(n) : `dem Wert ${zahlFlexibel(n)}`);
+    const schrittEn = kurz ? text(feineste) : zahlEn(feineste);
 
     const aktuell = () => wertVon(range);
     const uebernehme = (n: number) => {
@@ -59,12 +110,25 @@ export function verbindeRegler(
     const feldText = () => (sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell()));
     const setzeValuetext = () => range.setAttribute('aria-valuetext', text(aktuell()));
 
-    function melde(rohtext: string, ungueltig: boolean): void {
+    let wartend: ReturnType<typeof setTimeout> | undefined;
+    // Every message replaces one that is still waiting for the typing pause or for the end of a press. With `erneut` the
+    // text node is replaced even if the words are the same: only a change of the DOM is announced again.
+    function melde(rohtext: string, ungueltig: boolean, erneut = false): void {
+      clearTimeout(wartend);
       const meldung = einheitenSchuetzen(rohtext);
-      if (hinweis && hinweis.textContent !== meldung) hinweis.textContent = meldung;
+      if (hinweis)
+        nachDemDruck(hinweis, () => {
+          if (erneut || hinweis.textContent !== meldung) hinweis.textContent = meldung;
+        });
       if (!zahlFeld) return;
       if (ungueltig) zahlFeld.setAttribute('aria-invalid', 'true');
       else zahlFeld.removeAttribute('aria-invalid');
+    }
+
+    // Until then the field and its hint stay as they are; a valid value or leaving the field cancels this.
+    function meldeNachPause(rohtext: string): void {
+      clearTimeout(wartend);
+      wartend = setTimeout(() => melde(rohtext, true), TIPPPAUSE_MS);
     }
 
     setzer.set(name, (n) => {
@@ -88,25 +152,25 @@ export function verbindeRegler(
     // While typing: use valid values at once (snapped to the step), explain the rest.
     zahlFeld.addEventListener('input', () => {
       if (zahlFeld.value.trim() === '') {
-        melde(sprache === 'en' ? `Please enter a number. ${bereich}` : `Bitte eine Zahl eingeben. ${bereich}`, true);
+        meldeNachPause(sprache === 'en' ? `Please enter a number. ${bereich}` : `Bitte eine Zahl eingeben. ${bereich}`);
         return;
       }
       const n = leseZahl(zahlFeld.value);
       if (!Number.isFinite(n)) {
-        melde(
+        const meldung =
           sprache === 'en'
             ? `Invalid number. ${bereich} Calculations continue with ${text(aktuell())}.`
-            : `Keine gültige Zahl. ${bereich} Gerechnet wird weiter mit ${text(aktuell())}.`,
-          true,
-        );
+            : `Keine gültige Zahl. ${bereich} Gerechnet wird weiter mit ${mitWert(aktuell())}.`;
+        // A lone separator is the start of ",5".
+        if (/^[,.]$/.test(zahlFeld.value.trim())) meldeNachPause(meldung);
+        else melde(meldung, true);
         return;
       }
       if (n < min || n > max) {
-        melde(
+        meldeNachPause(
           sprache === 'en'
             ? `Outside the range. ${bereich} Calculations continue with ${text(aktuell())}.`
-            : `Außerhalb des Bereichs. ${bereich} Gerechnet wird weiter mit ${text(aktuell())}.`,
-          true,
+            : `Außerhalb des Bereichs. ${bereich} Gerechnet wird weiter mit ${mitWert(aktuell())}.`,
         );
         return;
       }
@@ -115,8 +179,8 @@ export function verbindeRegler(
       melde(
         gerastet !== n
           ? sprache === 'en'
-            ? `Calculating with ${text(gerastet)} (step ${text(feineste)}).`
-            : `Gerechnet wird mit ${text(gerastet)} (Schrittweite ${zahlFlexibel(feineste)}).`
+            ? `Calculating with ${text(gerastet)} (step ${schrittEn}).`
+            : `Gerechnet wird mit ${mitWert(gerastet)} (Schrittweite ${zahlFlexibel(feineste)}).`
           : '',
         false,
       );
@@ -144,11 +208,12 @@ export function verbindeRegler(
         else if (aktuell() !== n)
           meldung =
             sprache === 'en'
-              ? `Rounded to ${text(aktuell())} (step ${text(feineste)}).`
+              ? `Rounded to ${text(aktuell())} (step ${schrittEn}).`
               : `Auf ${text(aktuell())} gerundet (Schrittweite ${zahlFlexibel(feineste)}).`;
       }
       zahlFeld.value = feldText();
-      melde(meldung, false);
+      // A correction is said again, also when the same one is still shown from the time before.
+      melde(meldung, false, meldung !== '');
       setzeValuetext();
       beiAenderung();
     });

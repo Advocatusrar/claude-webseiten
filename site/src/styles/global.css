@@ -2147,7 +2147,7 @@ legend {
 /* The graphic sits in the heading, inside the accent word and after it, but positioned against the hero (neither the
    heading nor .hero-inhalt is positioned), at the bottom of it. On small screens it is placed by a frame beside
    the last word of the heading instead, see below.
-   --reichweite scales how far the sparks fly (the --d and --sag of the keyframes): half of the drawing's height is
+   --reichweite scales how far the sparks fly (the --d of the keyframes): half of the drawing's height is
    enough here, so they stay in the lower part of the graphic, which is the room .hero-inhalt reserves below the
    buttons (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall drawing).
    The upper part of the graphic is empty and may lie over the text. This is what is left for the still picture of a
@@ -3348,7 +3348,6 @@ legend {
       animation-duration: 8s;
       animation-delay: var(--bv);
       animation-timing-function: linear;
-      animation-composite: replace;
       animation-iteration-count: infinite;
     }
 
@@ -3422,10 +3421,10 @@ legend {
    --wort there is no room beside the words: the float has no width and the graphic is off, see .hero-wortlaut and the
    queries on the graphic below.
    Per spark (b1 to b24 on its group): --x and --y place its head at the start, --a is the flight angle in degrees
-   above the horizontal, --len the flight and --fall the sideways bend of the heavy ones (all in drawing units), --s its
-   size, --dauer and --verzug its duration and phase (1.5 times those of the wide screens, so it flies slower). The
-   streaks are stretched 2.6 times along their length, and the animations work in that stretched frame: --d and --sag
-   convert the units. Reduced motion: no sparks here, the graphic is hidden. */
+   above the horizontal, --len the flight (both in drawing units), --s its size, --dauer and --verzug its duration and
+   phase (1.5 times those of the wide screens, so it flies slower). The streaks are stretched 2.6 times along their
+   length, and the animations work in that stretched frame: --d converts the units. Reduced motion: no sparks here,
+   the graphic is hidden. */
 @media (max-width: 40rem) {
   .hero {
     --hero-unten: 0px;
@@ -3628,7 +3627,6 @@ legend {
     transform-box: fill-box;
     transform-origin: 100% 50%;
     --d: calc(var(--len) / (var(--s) * 2.6) * 1px);
-    --sag: calc(var(--fall, 0) / var(--s) * 1px);
     animation-duration: var(--dauer);
     animation-delay: var(--verzug);
   }
@@ -3649,7 +3647,6 @@ legend {
     --a: 29;
     --len: 230;
     --s: 2.02;
-    --fall: 12;
     --dauer: 2.25s;
     --verzug: -1.5s;
   }
@@ -3660,7 +3657,6 @@ legend {
     --a: 30;
     --len: 306;
     --s: 2.02;
-    --fall: 8;
     --dauer: 3.3s;
     --verzug: -2.4s;
   }
@@ -3701,7 +3697,6 @@ legend {
     --a: 27;
     --len: 280;
     --s: 2.45;
-    --fall: 13;
     --dauer: 2.7s;
     --verzug: -0.15s;
   }
@@ -3712,7 +3707,6 @@ legend {
     --a: 33;
     --len: 250;
     --s: 2.74;
-    --fall: 9;
     --dauer: 3.15s;
     --verzug: -2.85s;
   }
@@ -3753,7 +3747,6 @@ legend {
     --a: 38;
     --len: 222;
     --s: 2.45;
-    --fall: 11;
     --dauer: 2.4s;
     --verzug: -0.3s;
   }
@@ -3794,7 +3787,6 @@ legend {
     --a: 36;
     --len: 250;
     --s: 2.02;
-    --fall: 9;
     --dauer: 3s;
     --verzug: -0.75s;
   }
@@ -3815,7 +3807,6 @@ legend {
     --a: 25;
     --len: 228;
     --s: 2.3;
-    --fall: 11;
     --dauer: 3.15s;
     --verzug: -0.45s;
   }
@@ -3846,7 +3837,6 @@ legend {
     --a: 32;
     --len: 231;
     --s: 2.16;
-    --fall: 9;
     --dauer: 2.4s;
     --verzug: -2.7s;
   }
@@ -4105,15 +4095,14 @@ legend {
   /* Sparks flying up and to the right from a striker at the lower left of the drawing. Each is a short
      streak (a tapered path with a fading tail), rotated along its flight direction by the wrapping <g>,
      so its local x axis is the direction of flight. The <g> also scales the streak (0.8 to 2.0), and --d
-     (flight distance) and --sag (sideways bend) are measured in that scaled system. Both are chosen so
-     that the spark has faded out before it reaches the edge of the drawing (viewBox 400x300). That scaling
-     is the one of the wide-screen picture: on small screens (max-width: 40rem) the group scales the streak
-     differently (2.6 times along its length, see above), so --d and --sag are set again there, from --len,
-     --fall and --s, and the values of .f1 to .f24 below do not apply. The durations and delays of .f1 to .f24 are
-     the ones of the wide screens only: on small screens --dauer and --verzug of the spark set them (slower).
+     (flight distance) is measured in that scaled system. It is chosen so that the spark has faded out
+     before it reaches the edge of the drawing (viewBox 400x300). That scaling is the one of the
+     wide-screen picture: on small screens (max-width: 40rem) the group scales the streak differently
+     (2.6 times along its length, see above), so --d is set again there, from --len and --s, and the values
+     of .f1 to .f24 below do not apply. The durations and delays of .f1 to .f24 are the ones of the wide
+     screens only: on small screens --dauer and --verzug of the spark set them (slower).
      Only transform and opacity change, in separate animations so that each has its own easing: the
-     flight is one pull (funkenflug or funkenspritzer), the fade is funkenblende, and a heavy spark adds
-     a gravity drop (funkenfall, animation-composite: add) so that its path bends. */
+     flight is one straight pull (funkenflug or funkenspritzer) and the fade is funkenblende. */
   .funke {
     transform-box: fill-box;
     transform-origin: 100% 50%;
@@ -4128,17 +4117,13 @@ legend {
   }
   .f2 {
     --d: 190px;
-    --sag: 28.6px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 1.5s;
     animation-delay: -1s;
   }
   .f3 {
     --d: 301px;
-    --sag: 45px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 2.2s;
     animation-delay: -1.6s;
   }
@@ -4162,17 +4147,13 @@ legend {
   }
   .f7 {
     --d: 291px;
-    --sag: 40px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 1.8s;
     animation-delay: -0.1s;
   }
   .f8 {
     --d: 260px;
-    --sag: 41.7px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 2.1s;
     animation-delay: -1.9s;
   }
@@ -4196,9 +4177,7 @@ legend {
   }
   .f12 {
     --d: 212px;
-    --sag: 32.1px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 1.6s;
     animation-delay: -0.2s;
   }
@@ -4222,9 +4201,7 @@ legend {
   }
   .f16 {
     --d: 269px;
-    --sag: 40px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 2s;
     animation-delay: -0.5s;
   }
@@ -4236,9 +4213,7 @@ legend {
   }
   .f18 {
     --d: 324px;
-    --sag: 38.9px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 2.1s;
     animation-delay: -0.3s;
   }
@@ -4256,9 +4231,7 @@ legend {
   }
   .f21 {
     --d: 145px;
-    --sag: 25px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 1.6s;
     animation-delay: -1.8s;
   }
@@ -4294,9 +4267,7 @@ legend {
   }
   .f27 {
     --d: 168px;
-    --sag: 23.5px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 2s;
     animation-delay: -0.2s;
   }
@@ -4308,9 +4279,7 @@ legend {
   }
   .f29 {
     --d: 313px;
-    --sag: 45.5px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 2.2s;
     animation-delay: -1.7s;
   }
@@ -4328,9 +4297,7 @@ legend {
   }
   .f32 {
     --d: 278px;
-    --sag: 35px;
-    animation-name: funkenfall, funkenflug, funkenblende;
-    animation-composite: replace, add, replace;
+    animation-name: funkenflug, funkenblende;
     animation-duration: 1.9s;
     animation-delay: -1.5s;
   }
@@ -4401,19 +4368,6 @@ legend {
 
   to {
     transform: translate(calc(var(--d) * var(--reichweite, 1)), 0) scale(0.3);
-  }
-}
-
-/* The gravity drop of a heavy spark, added to the flight (animation-composite: add): it falls slowly at first
-   and faster later while the flight slows down, so the path bends. Sideways in the spark's own frame. */
-@keyframes funkenfall {
-  from {
-    transform: translate(0, 0);
-    animation-timing-function: ease-in;
-  }
-
-  to {
-    transform: translate(0, calc(var(--sag) * var(--reichweite, 1)));
   }
 }
 

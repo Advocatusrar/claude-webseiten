@@ -1,5 +1,5 @@
 // Sparks in the start page hero. They are decoration: hidden from assistive technology and never in the way of a
-// click on the hero buttons, and only transform and opacity are animated.
+// click on the hero buttons, and only transform and opacity are animated, each property of an element by one animation.
 // The hero holds, top to bottom: the heading, the subheading (.hero-unter), the intro (.hero-lead) and the buttons.
 // Wide screens (above 40rem = 640 px) below 48rem (768 px): 36 sparks whose source sits at the horizontal centre of the
 // hero, the buttons one below the other; with prefers-reduced-motion: reduce they are a still picture. Moving or still,
@@ -210,21 +210,37 @@ test.describe('Hero sparks with prefers-reduced-motion: no-preference', () => {
     expect(still).toEqual([]);
   });
 
-  test('only transform and opacity are animated', async ({ page }) => {
+  // Also: no element runs two animations of the same property. The later one replaces the earlier, which is never
+  // seen but still costs a style recalculation in every frame (until 25 December 2026 eleven sparks below 48rem ran a
+  // gravity drop beside their flight; in the source: tests/unit/css-animationen.test.ts).
+  test('only transform and opacity are animated, each property of an element by one animation', async ({ page }) => {
     await startseite(page, 'no-preference');
     const fremd = await page.locator(GRAFIK).evaluate(
       (svg, [meta, erlaubt]) => {
         const fehler: string[] = [];
         const animationen = svg.getAnimations({ subtree: true });
         if (animationen.length === 0) fehler.push('no animation at all');
+        /** Element -> property -> the animation that animates it. */
+        const je = new Map<Element, Map<string, string>>();
         for (const a of animationen) {
           const name = a instanceof CSSAnimation ? a.animationName : a.constructor.name;
-          for (const keyframe of (a.effect as KeyframeEffect | null)?.getKeyframes() ?? []) {
+          const effekt = a.effect as KeyframeEffect | null;
+          const ziel = effekt?.target;
+          const belegt = ziel ? (je.get(ziel) ?? new Map<string, string>()) : new Map<string, string>();
+          if (ziel) je.set(ziel, belegt);
+          for (const keyframe of effekt?.getKeyframes() ?? []) {
             for (const eigenschaft of Object.keys(keyframe)) {
-              if (!meta.includes(eigenschaft) && !erlaubt.includes(eigenschaft)) fehler.push(`${name}: ${eigenschaft}`);
+              if (meta.includes(eigenschaft)) continue;
+              if (!erlaubt.includes(eigenschaft)) fehler.push(`${name}: ${eigenschaft}`);
+              const vorher = belegt.get(eigenschaft);
+              if (vorher && vorher !== name)
+                fehler.push(`${ziel?.getAttribute('class')}: ${vorher} and ${name} both animate ${eigenschaft}`);
+              else belegt.set(eigenschaft, name);
             }
           }
         }
+        // Control: the sparks are among the elements checked.
+        if (![...je.keys()].some((el) => el.classList.contains('funke'))) fehler.push('no spark among the animated');
         // SVG animation elements do not show up in getAnimations().
         for (const smil of svg.querySelectorAll('animate, animateMotion, animateTransform, set')) {
           const attribut = smil.getAttribute('attributeName') ?? '';

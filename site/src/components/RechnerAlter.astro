@@ -86,6 +86,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
               max={r.max}
               step={r.step}
               value={r.default}
+              autocomplete="off"
               data-regler="alter"
               data-einheit={r.einheit ?? ''}
               aria-valuetext={mitEinheit(r.default, r.einheit)}
@@ -223,9 +224,12 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
     const ansage = erstelleAnsage(root);
     const wert = verbindeRegler(root, () => aktualisieren(true));
     const hinweis = root.querySelector<HTMLElement>('[data-linkshaender-hinweis]');
-    root
-      .querySelectorAll<HTMLInputElement>('input[name="haendigkeit"]')
-      .forEach((radio) => radio.addEventListener('change', () => aktualisieren(false)));
+    root.querySelectorAll<HTMLInputElement>('input[name="haendigkeit"]').forEach((radio) => {
+      // Set here because HTML does not allow the attribute on a radio button; the browser heeds it all the same:
+      // after "back" the choice starts with the default, like slider, number field and result.
+      radio.autocomplete = 'off';
+      radio.addEventListener('change', () => aktualisieren(false));
+    });
 
     function zeile(name: string, text: string): void {
       setzeText(root, name, text);

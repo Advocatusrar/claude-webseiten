@@ -7,15 +7,17 @@
 // shows the line about handle and paracord extension; once the reader changes one of the two values the choice jumps
 // back to „Eigener Stab“ and the line says so, without moving the slider under the finger; „Eigener Stab“ brings back
 // the reader's own values. Choice and sliders work by keyboard (the arrow keys move the sliders by 0.1, not 0.01), the
-// announcement for screen readers reads the line before the result, after reloading the page shows the defaults again
-// (autocomplete="off"), and without JavaScript it shows the result for the defaults. Behaviour only, so in one
-// project; axe with a rod chosen: rechner-seite.spec.ts.
+// announcement for screen readers reads the line before the result, after reloading and after going back the page
+// shows the defaults again (autocomplete="off"; the age calculator too since 25 December 2026), and without JavaScript
+// it shows the result for the defaults. Behaviour only, so in one project; axe with a rod chosen: rechner-seite.spec.ts.
+// The hint next to a number field while typing: regler-hinweis.spec.ts.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ENTFALLEN, ergebnisSatz, REGLER } from './altersrechner';
 import { zahlUndEinheit } from './einheiten';
 import { EIN_PROJEKT } from './projekte';
 import { lebensdauerSoll, zeigtErgebnis } from './rechner-zustaende';
+import { alterStandard, alterVeraendern, wegUndZurueck } from './zurueck';
 
 const ERWACHSENE = REGLER.erwachsene;
 
@@ -245,20 +247,23 @@ test.describe('Lebensdauer-Rechner', () => {
   );
 
   test(
-    'after reloading and after going back to the page, the choice and every slider show the defaults again',
+    'after reloading and after going back to the page, the choice and every slider show the defaults again, and so does the age calculator',
     EIN_PROJEKT.de,
     async ({ page }) => {
       // Without autocomplete="off" on choice and sliders the browser would put back the values from before when the
       // reader comes back to the page (back button; in Chromium not on reloading), and the result would not match the
       // choice. Not when the browser keeps the whole page in its back/forward cache, where script and values stay
-      // together: that is checked as a precondition.
+      // together: that is checked as a precondition. The age calculator on the same page as well (zurueck.ts; its
+      // pages after the fire-lighting course: nach-dem-feuerkurs.spec.ts, the English one: comparison-rechner.spec.ts).
       const { r, wahl, regler, feld, werte } = lebensdauer(page);
+      const alter = page.locator('[data-rechner="alter"]');
       const veraendern = async () => {
         await wahl.selectOption('stab-ember-rock-xxl');
         await werte('8,9', '12,79');
         await tippe(feld('zuendungen_pro_woche'), '7');
         await regler('zuege_pro_zuendung').press('End');
         await expect(regler('zuege_pro_zuendung')).toHaveValue('30');
+        await alterVeraendern(alter, 'erwachsene', 'de');
       };
       const standard = async (wann: string) => {
         await expect(wahl, wann).toHaveValue('');
@@ -271,6 +276,7 @@ test.describe('Lebensdauer-Rechner', () => {
         ])
           await expect(regler(name), `${name} ${wann}`).toHaveValue(wert);
         await zeigtErgebnis(r, lebensdauerSoll({}), wann);
+        await alterStandard(alter, 'erwachsene', 'de', wann);
       };
       await page.goto('rechner/');
       await veraendern();
@@ -278,14 +284,8 @@ test.describe('Lebensdauer-Rechner', () => {
       await standard('after reloading');
 
       await veraendern();
-      await page.evaluate(() => Object.assign(window, { __vorher: true }));
-      await page.goto('kontakt/');
-      await page.goBack();
+      await wegUndZurueck(page);
       await expect(page).toHaveURL(/\/rechner\/$/);
-      expect(
-        await page.evaluate(() => '__vorher' in window),
-        'page restored from the back/forward cache, so the browser restored no form state',
-      ).toBe(false);
       await standard('after going back');
     },
   );
