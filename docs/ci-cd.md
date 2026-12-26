@@ -63,7 +63,7 @@ Datei: [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml).
 Git-Hooks (Lefthook, [`lefthook.yml`](../lefthook.yml)) richten sich bei `npm install`
 selbst ein:
 
-- **pre-commit:** Format der geänderten Dateien, Unit-Tests (wenige Sekunden).
+- **pre-commit:** Format der geänderten Dateien, Unit-Tests (rund 30 Sekunden).
 - **pre-push:** Typprüfung und `npm test`.
 
 Browsertests lokal brauchen einmal `npx playwright install chromium`. Lokal laufen nur die

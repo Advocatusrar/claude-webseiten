@@ -77,7 +77,7 @@ Testagenten, die den Code nicht geschrieben haben.
   wartet mit `sleep` auf lange Läufe: aufteilen oder im Hintergrund starten, das Ende abwarten
   und erst mit dem Ergebnis berichten.
 - Nach jedem CI-Lauf die Dauer der acht Browser-Shards ansehen. Richtwert: längster Shard
-  über 10 Minuten. Verschlechtert sie sich deutlich, schlägt der Orchestrator eine
+  über 7 Minuten (Entscheidung vom 26.12.2026). Verschlechtert sie sich deutlich, schlägt der Orchestrator eine
   Optimierung vor, bevor weitere Tests dazukommen.
 - Vor Änderungen an Server, DNS oder Kosten fragen und auf Ja warten.
 - Was der Auftraggeber selbst tun muss, als nummerierte Schritte mit genauem Ort.
