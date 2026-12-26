@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Stand-in for curl in tests/unit/pipeline.test.ts (step "Check the live site" of the deploy
-# job). It never opens a network connection. pipeline.test.ts copies it as "curl" into a
-# temporary directory at the front of PATH, next to a fake "sleep".
+# Stand-in for curl in tests/unit/pipeline-live-check*.test.ts (step "Check the live site" of the
+# deploy job). It never opens a network connection. pipeline-live-check.ts copies it as "curl" into
+# a temporary directory at the front of PATH, next to a fake "sleep".
 #
 # - Every call is appended to $STUB_LOG: "curl", then the arguments, separated by tabs.
 #   A refused call adds a second line "refused<TAB>reason".

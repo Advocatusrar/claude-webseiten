@@ -15,11 +15,17 @@ auf dem Feature-Zweig, den er nennt.
   und nur die Browsertests, die deine Änderung betrifft (`npx playwright test <specs>`
   oder `--grep`). Die ganze Browser-Suite läuft nur in der CI. Bei globalen Styles,
   Layout-Komponenten (`src/layouts/`, `SiteHeader`, `SiteFooter`), `playwright.config.ts`
-  oder sonstiger Seiten- oder Test-Konfiguration wählst du die Specs großzügig, mindestens
+  oder sonstiger Seiten- oder Test-Konfiguration ist die Auswahl großzügig, mindestens
   mit `seiten.spec.ts`. Bei Änderungen an Docker, nginx, Headern oder Caching prüft
   `server.spec.ts` lokal nur gegen ein gebautes Image (`--build-arg GIT_COMMIT=…`,
   `E2E_BASE_URL`, `E2E_COMMIT`, siehe `docs/ci-cd.md`); ohne Docker schreibst du im Bericht
   ausdrücklich „server.spec.ts nur in der CI“, statt es als gefahren zu melden.
+  Die Specs nennt der Orchestrator; fehlt eine betroffene, ergänzt du sie. Auch eine
+  großzügige Auswahl ist nie die ganze Suite und läuft lokal höchstens rund fünf Minuten;
+  was darüber hinausgeht, prüft die CI, und der Bericht sagt das ausdrücklich
+  (Entscheidung vom 26.12.2026).
+  Auf lange Läufe wartest du nicht mit `sleep`: Du teilst sie auf oder startest sie im
+  Hintergrund, wartest ihr Ende ab und berichtest erst mit dem Ergebnis.
   Nenn im Bericht, welche Specs du gefahren hast und warum. Zeig den echten
   Ausgabeauszug.
 - Du pushst nicht und öffnest keinen Pull Request. Das macht der Orchestrator.

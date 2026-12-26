@@ -1,6 +1,6 @@
 ---
 name: neuer-blogartikel
-description: Begleitet einen neuen Blogartikel für die Website in site/, von der Leitfrage über Quellen, Datei und Frontmatter bis zum grünen npm test, danach seo-check und tester. Den Text schreibt immer Andreas, Agenten kommentieren und prüfen. Aktivieren bei "neuer Artikel", "Artikel anlegen", "schreib einen Artikel über", "Blogbeitrag zu", "Artikel für die Seite". Nicht für Produkte im Vergleichstest.
+description: Begleitet einen neuen Blogartikel für die Website in site/, von der Leitfrage über Quellen, Datei und Frontmatter bis zum grünen npm test, danach Testagent, reviewer und seo-check. Den Text schreibt immer Andreas, Agenten kommentieren und prüfen. Aktivieren bei "neuer Artikel", "Artikel anlegen", "schreib einen Artikel über", "Blogbeitrag zu", "Artikel für die Seite". Nicht für Produkte im Vergleichstest.
 ---
 
 # Neuer Blogartikel
@@ -136,7 +136,8 @@ Beschreibung und FAQ im Frontmatter: Vorschläge vorlegen, Andreas entscheidet.
 cd site && npm run format:check && npm run typecheck && npm test
 ```
 
-Danach Skill `seo-check`, dann übernimmt der Agent `tester`.
+Danach weiter nach dem Skill `orchestrator` ab Schritt 4: Testagent und `reviewer`
+gleichzeitig, dann Skill `seo-check`.
 
 Der Pull Request nennt das Ergebnis von `seo-check` und `reviewer`. Links auf
 vorhandene Seiten gehören zur Veröffentlichung des Artikels und kommen nicht

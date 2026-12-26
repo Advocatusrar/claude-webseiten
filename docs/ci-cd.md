@@ -6,12 +6,12 @@
 │ commit        │   │ 1 Qualität                   │        │ dieselben Prüfungen, dann │
 │  └ Format,    │   │   Format, Typen, Unit-Tests, │        │ 5 Image veröffentlichen   │
 │    Unit-Tests │──►│   Build, Seitenprüfung, HTML │──────► │   (GHCR, sha-<commit>)    │
-│ push          │   │ 2 Docker-Image bauen (1×)    │ Merge  │   mit PUBLISH_ENABLED     │
-│  └ Typen,     │   │ 3 Browsertests gegen Image   │ nur    │   oder DEPLOY_ENABLED     │
-│    npm test   │   │   (4 Shards, ein Status)     │ grün   │ 6 Deploy auf den Server   │
-│               │   │ 4 Sicherheitsscan des Images │        │   nur mit DEPLOY_ENABLED  │
-│               │   │   und Lighthouse gegen Image │        │   (Freigabe, Rollback)    │
-│               │   │                              │        │ 7 Live-Prüfung            │
+│ push          │   │ 2 Docker-Image bauen (1×),   │ Merge  │   mit PUBLISH_ENABLED     │
+│  └ Typen,     │   │   gleichzeitig mit 1         │ nur    │   oder DEPLOY_ENABLED     │
+│    npm test   │   │ 3 Browsertests gegen Image   │ grün   │ 6 Deploy auf den Server   │
+│               │   │   (8 Shards, ein Status)     │        │   nur mit DEPLOY_ENABLED  │
+│               │   │ 4 Sicherheitsscan des Images │        │   (Freigabe, Rollback)    │
+│               │   │   und Lighthouse gegen Image │        │ 7 Live-Prüfung            │
 └───────────────┘   └──────────────────────────────┘        └───────────────────────────┘
    Frühwarnung           verbindliche Prüfung                  nur getestetes Image
 ```
@@ -68,7 +68,7 @@ selbst ein:
 
 Browsertests lokal brauchen einmal `npx playwright install chromium`. Lokal laufen nur die
 Specs, die eine Änderung betrifft (`npx playwright test tests/e2e/<datei>.spec.ts` oder
-`--grep`); die ganze Suite (Stand 2. Dezember 2026: 1080 Tests; die Zahl ändert sich mit
+`--grep`); die ganze Suite (Stand 26. Dezember 2026: 1415 Tests; die Zahl ändert sich mit
 jedem neuen Test) läuft in der CI. Welche Specs Worker und Testagenten wählen, regeln
 `.claude/agents/` und der Skill `orchestrator`.
 
@@ -84,45 +84,55 @@ Bericht sagt das ausdrücklich, statt es als gefahren zu melden.
 | Job                                   | Prüft                                                                                              |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Quality                               | Format, Typen, Unit-Tests, Build, Links/Anker, keine externen Ressourcen, JSON-LD, Entwürfe, HTML |
-| Build Docker image                    | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`. Die Build-Stufe kommt aus dem Cache, die nginx-Stufe (`runtime`) wird immer neu gebaut (`no-cache-filters`), damit `apk upgrade` die aktuellen Alpine-Fixes holt |
-| Browser tests against the image, shard 1/4 bis 4/4 | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching, `/version.txt` (genau der Commit des Images mit Zeilenumbruch, `text/plain`, `no-cache`, in keiner Sitemap; `server.spec.ts`). Vier Jobs parallel, jeder startet das Image selbst und fährt ein Viertel der Tests (`--shard`) |
-| Browser tests against the image       | fasst die vier Shards zusammen: grün nur, wenn alle grün sind; läuft immer, auch wenn ein Shard fehlschlägt, abgebrochen oder übersprungen wird, und ist dann rot. Führt die Berichte zu einem HTML-Bericht zusammen (Artefakt `playwright-report`, nur bei Fehlern). Der einzige Status der Browsertests für Ruleset und „Publish image“ |
+| Build Docker image                    | baut das Produktions-Image (nginx) einmal, mit dem Commit als `/version.txt`. Startet gleichzeitig mit „Quality“ (siehe unten). Die Build-Stufe kommt aus dem Cache, die nginx-Stufe (`runtime`) wird immer neu gebaut (`no-cache-filters`), damit `apk upgrade` die aktuellen Alpine-Fixes holt |
+| Browser tests against the image, shard 1/8 bis 8/8 | alle Seiten aus der Sitemap: Status, eine H1, kein Querscrollen, axe (WCAG 2.1 AA), Rechner, Security-Header, 404, Caching, `/version.txt` (genau der Commit des Images mit Zeilenumbruch, `text/plain`, `no-cache`, in keiner Sitemap; `server.spec.ts`). Acht Jobs parallel, jeder startet das Image selbst und fährt ein Achtel der Tests (`--shard`) |
+| Browser tests against the image       | fasst die acht Shards zusammen: grün nur, wenn alle grün sind; läuft immer, auch wenn ein Shard fehlschlägt, abgebrochen oder übersprungen wird, und ist dann rot. Führt die Berichte zu einem HTML-Bericht zusammen (Artefakt `playwright-report`, nur bei Fehlern). Der einzige Status der Browsertests für Ruleset und „Publish image“ |
 | Security scan of the image            | Trivy: bekannte kritische/hohe Lücken mit verfügbarem Fix                                          |
 | Lighthouse against the image          | Lighthouse CI gegen das Image: Barrierefreiheit, Best Practices und SEO mindestens 0,9 (sonst rot), Performance unter 0,9 nur Warnung; Berichte im Artefakt `lighthouse-report` (Abschnitt „Lighthouse“) |
-| Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`): Image nach `ghcr.io/<owner>/<repo>/website` |
+| Publish image                         | nur `main` + (`PUBLISH_ENABLED` oder `DEPLOY_ENABLED`) und erst, wenn alle Jobs darüber grün sind: Image nach `ghcr.io/<owner>/<repo>/website` |
 | Prune old image versions in GHCR      | nur nach „Publish image“ (läuft neben dem Deploy, wartet nicht auf die Freigabe): löscht alte Versionen des Images in GHCR, die neuesten 30 bleiben (Abschnitt „Aufräumen in GHCR“). Bleibt bei jedem Problem grün und meldet eine Warnung |
 | Deploy to production                  | nur `main` + `DEPLOY_ENABLED`: SSH auf den Server, `deploy.sh` mit dem Image-Digest, danach Live-Prüfung (`/healthz`, `/` und `/version.txt` mit genau dem deployten Commit, bis zu etwa 12 Minuten mit Wiederholungen) |
 
+„Build Docker image“ wartet nicht auf „Quality“, damit die Browsertests früher anfangen. Ungeprüft
+geht trotzdem nichts hinaus: „Publish image“ braucht „Quality“, alle Shards mit ihrem gemeinsamen
+Status, den Sicherheitsscan und Lighthouse, und der Deploy braucht „Publish image“. Bei einem Pull
+Request hält das Ruleset den Merge auf, solange „Quality“ nicht grün ist. Die Kehrseite: Ist
+„Quality“ rot, laufen die übrigen Jobs trotzdem zu Ende und belegen so lange Runner; auf `main`
+wartet der nächste Lauf entsprechend länger.
+
 ### Browsertests in Shards
 
-Die Browsertests laufen in vier Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
+Die Browsertests laufen in acht Shards auf normalen `ubuntu-latest`-Runnern (Matrix im Job
 `e2e`, `fail-fast: false`). Playwright teilt die Tests bei `fullyParallel: true` nach
-Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 260 Tests. Damit die Shards trotzdem
-ähnlich lang laufen, stehen die längsten Tests in eigenen Dateien. `ersatzschriften-funken.spec.ts`
-(Ersatzschriften) steht vorn, direkt hinter der kurzen `comparison-rechner.spec.ts`.
-`hero-zoom-de.spec.ts` und `zoom-funken-en.spec.ts` (größere Schrift auf breiten Bildschirmen)
-sowie `pixel-funken.spec.ts` (Pixelprüfung) stehen weiter hinter den kurzen Tests. Playwright
-gruppiert vor dem Dateinamen nach Worker-Fixture: Dateien mit eigener Worker-Fixture (`crawl.ts`:
-`email`, `ich-form`, `rss-feed`, `schriftgroesse-alle-seiten`, `seitenname`; danach `sprachen.spec.ts`)
-kommen in jedem Projekt zuletzt. Anleitung zum Neuschätzen steht als Kommentar in
-`site/playwright.config.ts`. Geschätzt aus lokalen Dauern mit der CI-Aufteilung und dem Mittel
-zweier CI-Läufe vom 2. Dezember 2026 ist der längste Shard rund 1,2-mal so lang wie der kürzeste
-(3,0 bis 3,6 min je Shard); ein einzelner Runner kann bis zu 1,5-mal langsamer sein, das gleicht
-keine Verteilung aus. Tests, die die Breite selbst setzen und nur Layout messen, laufen nur in
+Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 177 Tests. Welche das sind, folgt aus der
+Reihenfolge der Dateien; sie steht mit der Anleitung zum Neuschätzen als Kommentar in
+`site/playwright.config.ts`. Die langen Funkentests stehen deshalb in eigenen Dateien
+(`hero-funken`, `ersatzschriften-funken`, `pixel-funken`, `hero-zoom-de`, `zoom-funken-en`), damit
+sie sich auf mehrere Shards verteilen. Gemessen am 26. Dezember 2026 (Lauf 51925582756) dauerte der
+Testschritt je Shard 1,1 bis 2,7 min (2,1 / 2,0 / 1,1 / 2,2 / 1,3 / 2,5 / 2,7 / 2,5), der ganze Job
+1,9 bis 3,2 min und der ganze Lauf 4,5 min. Ein einzelner Runner kann deutlich langsamer sein, das
+gleicht keine Verteilung aus.
+Tests, die die Breite selbst setzen und nur Layout messen, laufen nur in
 einem Projekt (Tags in `site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
 `projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben, für die Startseiten und für jede Seite, Breite und Schriftgröße der Schriftgrößen-Specs (`messfaelle()` in `site/tests/e2e/schriftgroesse.ts`). `schriftgroesse-alle-seiten.spec.ts` bekommt seine Seiten beim Laden aus `src/` (`site/tests/e2e/seitenliste.ts`), je Seite und Schriftgröße ein eigener Test, damit sich die Arbeit mit jeder neuen Seite auf die Shards verteilt. Mit
 `--project=…` läuft lokal deshalb nur ein Teil der Starttests.
 In der CI zeichnet Playwright nur den ersten Wiederholungsversuch eines fehlgeschlagenen
 Tests als Trace auf. Das spart Arbeit bei erfolgreichen Tests; der ursprüngliche Fehler
 selbst hat dadurch keinen Trace. Lokal bleibt der Trace eines fehlgeschlagenen Tests erhalten.
-(Stand 2. Dezember 2026. Die Testzahlen sind gezählt, die Verteilung ist geschätzt. Sie ändern
+(Stand 26. Dezember 2026. Die Testzahlen sind gezählt, die Dauern stammen aus einem Lauf. Sie ändern
 sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit `npx playwright test --list`.)
+
+Ein Lauf belegt meist 10 Jobs gleichzeitig (8 Shards, Sicherheitsscan, Lighthouse), kurz 11,
+solange „Quality“ noch läuft. Im Free-Tarif laufen höchstens 20 Jobs zugleich; Standard-Runner sind
+für öffentliche Repositories kostenlos (GitHub Docs, abgerufen am 26. Dezember 2026). Bei zwei
+Läufen zugleich warten also höchstens kurz einzelne Jobs, ab drei warten mehr, und die betroffenen
+Läufe dauern länger.
 
 Jeder Shard schreibt einen Blob-Bericht
 (`--reporter=list,blob`), der Job „Browser tests against the image“ führt sie mit
 `npx playwright merge-reports` zusammen. Dabei gilt:
 
-- **Neustart eines Shards:** Die Blob-Artefakte heißen `blob-report-1` bis `-4` und werden
+- **Neustart eines Shards:** Die Blob-Artefakte heißen `blob-report-1` bis `-8` und werden
   bei jedem Versuch überschrieben (`overwrite: true`). Scheitert ein Shard vor den Tests
   (Image, `npm ci`, Playwright-Installation), schreibt Playwright keinen Bericht, und
   `upload-artifact` würde ohne Datei nichts hochladen: Das Artefakt des früheren Versuchs
@@ -141,14 +151,13 @@ Jeder Shard schreibt einen Blob-Bericht
   rot mit genau einer Fehlermeldung („No shard reports“). Ist ein Shard rot, nennt die eine
   Fehlermeldung dessen Ergebnis, die fehlenden Berichte bleiben dann bei der Warnung.
 - **Aufbewahrung:** Die Blob-Artefakte bleiben 3 Tage, wie das Image (`website-image`).
-  Wer nach einem Tag nur einen Shard neu startet, braucht die Berichte der anderen drei noch
+  Wer nach einem Tag nur einen Shard neu startet, braucht die Berichte der anderen noch
   für den Merge. Der HTML-Bericht (`playwright-report`, nur bei Fehlern) bleibt 7 Tage.
 - **Zeitlimits:** Jeder Shard bricht nach 30 Minuten ab, der zusammenfassende Job nach 10.
-  Das sind Sicherungen gegen hängende Browser oder Container. Gemessen (Stand 2. Dezember 2026)
-  dauert der Testschritt eines Shards 2,3 bis 6,5 min, der ganze Job 3 bis 8,2 min; das Limit hat
-  also reichlich Abstand. Ohne Limit stoppt GitHub einen Job erst nach 360 Minuten, und auf `main`
-  hielte das Veröffentlichen und Deployen auf. Steigt die Laufzeit deutlich, ist das Limit neu
-  festzulegen.
+  Das sind Sicherungen gegen hängende Browser oder Container. Gemessen am 26. Dezember 2026 dauerte
+  der längste Shard-Job 3,2 min, das Limit hat also reichlich Abstand. Ohne Limit stoppt GitHub einen
+  Job erst nach 360 Minuten, und auf `main` hielte das Veröffentlichen und Deployen auf.
+  Steigt die Laufzeit deutlich, ist das Limit neu festzulegen.
 - **Abgebrochene Läufe:** Bei Pull Requests bricht `cancel-in-progress` den laufenden Lauf ab,
   sobald ein neuer Commit kommt. Dann erscheint am alten Commit „Browser tests against the
   image“ rot (abgebrochen), nicht übersprungen. Das ist Absicht: Der Job hat `if: always()`
@@ -298,7 +307,7 @@ Settings → Rules → Rulesets → New ruleset → New branch ruleset:
 
   (Die Checks erscheinen in der Auswahl, sobald die Pipeline einmal gelaufen ist.
   `Browser tests against the image` ist der zusammenfassende Job; die einzelnen Shards
-  `Browser tests against the image, shard 1/4` bis `4/4` nicht eintragen, er deckt sie ab.)
+  `Browser tests against the image, shard 1/8` bis `8/8` nicht eintragen, er deckt sie ab.)
 
   Warum „up to date“ aus ist: An der Seite arbeiten oft mehrere Sessions parallel, und mit
   der Einstellung müsste jeder Pull Request vor dem Merge auf den neuesten `main` gebracht

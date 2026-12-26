@@ -27,12 +27,13 @@ export const EIN_PROJEKT = {
  * Where the specs for larger type on narrow screens run (nav-schriftgroesse, rechner-schriftgroesse and
  * schriftgroesse-alle-seiten, the pages of both languages) and their part of projekt-gleich.spec.ts: all in
  * desktop-dunkel, for an even split into the shards of the CI. The list of mobil-hell starts with the long German hero
- * tests; with these many light tests in desktop-dunkel the long English hero tests spread over the last two shards
- * instead of piling up in the fourth, as they did with these tests split by language (estimated with the method in
- * playwright.config.ts, 2 December 2026: 330 to 410 s of test time per shard, split by language up to about 500 s).
- * Estimated again on 7 December 2026, after the spark measurement got faster (vermessen in hero-funken.ts), as in
- * playwright.config.ts: 1.9 to 4.9 min per shard (test time halved for 2 workers) on a normal runner, the first the
- * longest, and that one about 6.4 min on a slow one (CI runs 47791510845 and 47791711336, scaled by local
- * measurements before and after).
+ * tests; with these many light tests in desktop-dunkel the long English hero tests spread over several shards
+ * instead of piling up in the last, as they did with these tests split by language (4 shards then; estimated with the
+ * method in playwright.config.ts, 2 December 2026: 330 to 410 s of test time per shard, split by language up to about
+ * 500 s). Estimated again on 7 December 2026, still with 4 shards, after the spark measurement got faster (vermessen
+ * in hero-funken.ts), as in playwright.config.ts: 1.9 to 4.9 min per shard (test time halved for 2 workers) on a
+ * normal runner, the first the longest, and that one about 6.4 min on a slow one (CI runs 47791510845 and
+ * 47791711336, scaled by local measurements before and after). The measured times for 8 shards are in
+ * playwright.config.ts.
  */
 export const SCHMAL_GROSS = { tag: NUR_DESKTOP_DUNKEL } as const;
