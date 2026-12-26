@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stand-in for docker in tests/unit/pipeline.test.ts (push step of the publish job).
-# It never talks to a Docker daemon or a registry. pipeline.test.ts copies it as "docker"
+# Stand-in for docker in tests/unit/pipeline-publish.test.ts (push step of the publish job).
+# It never talks to a Docker daemon or a registry. pipeline-publish.test.ts copies it as "docker"
 # into a temporary directory at the front of PATH.
 #
 # - Every call is appended to $STUB_LOG: one line per call, arguments separated by tabs.

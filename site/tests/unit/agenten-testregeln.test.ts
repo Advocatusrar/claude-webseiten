@@ -2,8 +2,11 @@
 // orchestrator), unified in 073f6b1: for global styles, layout components, playwright.config.ts
 // or other page or test configuration the specs are chosen generously, at least with
 // seiten.spec.ts; server.spec.ts runs locally only against a built image, otherwise the report
-// says „server.spec.ts nur in der CI“. The files are prose, so the test checks the pieces every
-// file must name and that what they name exists, not the sentences around them.
+// says „server.spec.ts nur in der CI“. Since 26.12.2026 the orchestrator names the specs, and even
+// a generous choice is never the whole suite and runs locally for about five minutes at most; the
+// CI checks the rest, the report says so, and nobody waits for long runs with sleep. The files are
+// prose, so the test checks the pieces every file must name and that what they name exists, not
+// the sentences around them.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,6 +61,23 @@ const SERVER = [
   '„server.spec.ts nur in der CI“',
 ];
 
+/** How far the local browser tests go, and who checks the rest (decision of 26.12.2026). */
+const LOCAL_LIMIT = [
+  'nie die ganze Suite',
+  'lokal höchstens rund fünf Minuten',
+  'was darüber hinausgeht, prüft die CI',
+  'der Bericht sagt das ausdrücklich',
+  '(Entscheidung vom 26.12.2026)',
+  'lange Läufe',
+  'mit `sleep`',
+];
+
+/** Who names the specs: the agents are told so, the orchestrator is told to do it. */
+const SPECS_FROM_ORCHESTRATOR: Record<string, string> = {
+  agent: 'Die Specs nennt der Orchestrator; fehlt eine betroffene, ergänzt du sie.',
+  skill: 'Der Orchestrator nennt Worker und Testagent die Specs.',
+};
+
 const files = runnersOfBrowserTests();
 
 describe('browser test rules of the agents (073f6b1)', () => {
@@ -73,6 +93,19 @@ describe('browser test rules of the agents (073f6b1)', () => {
   it.each(files)('%s: server.spec.ts only against a built image, otherwise „server.spec.ts nur in der CI“', (path) => {
     const content = flat(path);
     expect(SERVER.filter((piece) => !content.includes(piece))).toEqual([]);
+  });
+
+  it.each(files)(
+    '%s: never the whole suite, about five minutes locally at most, the CI checks the rest (26.12.2026)',
+    (path) => {
+      const content = flat(path);
+      expect(LOCAL_LIMIT.filter((piece) => !content.includes(piece))).toEqual([]);
+    },
+  );
+
+  it.each(files)('%s: the orchestrator names the specs (26.12.2026)', (path) => {
+    const kind = path.startsWith('.claude/agents/') ? 'agent' : 'skill';
+    expect(flat(path)).toContain(SPECS_FROM_ORCHESTRATOR[kind]);
   });
 
   it('what the rules name exists: the specs, the layout components and playwright.config.ts', () => {

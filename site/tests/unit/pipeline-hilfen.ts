@@ -1,4 +1,5 @@
-// Test helpers for tests/unit/pipeline.test.ts: a small YAML reader for the subset used in
+// Test helpers for the pipeline tests (tests/unit/pipeline*.test.ts, most of them through
+// pipeline-workflow.ts) and tests/unit/lighthouse.test.ts: a small YAML reader for the subset used in
 // .github/workflows/ci-cd.yml and an evaluator for the subset of GitHub Actions expressions
 // used in its conditions. Both fail loudly on anything outside that subset, so a change to
 // the workflow can never be skipped silently; extend the helpers instead. At the end, the

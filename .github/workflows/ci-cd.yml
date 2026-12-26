@@ -1,8 +1,9 @@
 # CI/CD for the website in site/.
 #
-#   Pull request:  quality -> image (built once) -> browser tests against the image (4 shards,
-#                  merged into one status) + security scan + Lighthouse against the image
-#   Push to main:  the same, then publish the tested image to GHCR and deploy it to the server
+#   Pull request:  quality, and in parallel image (built once) -> browser tests against the image
+#                  (8 shards, merged into one status) + security scan + Lighthouse against the image
+#   Push to main:  the same; only when all of them (quality included) are green, publish the
+#                  tested image to GHCR and deploy it to the server
 #
 # Only main is published or deployed, and main only accepts pull requests with green
 # checks (branch ruleset, see docs/ci-cd.md). Both stay off by default:
@@ -65,9 +66,11 @@ jobs:
       # placeholders), html-validate
       - run: npm test
 
+  # Starts right away, without waiting for quality: that shortens every run. Nothing unchecked
+  # gets out, because publish needs quality as well as e2e, e2e-result, scan and lighthouse, and
+  # deploy needs publish. Until then the image is only an artifact of this run.
   image:
     name: Build Docker image
-    needs: quality
     runs-on: ubuntu-latest
     steps:
       # A release image with the fallback address would carry wrong canonical URLs.
@@ -104,23 +107,24 @@ jobs:
           path: ${{ env.IMAGE_TAR }}
           retention-days: 3
 
-  # The browser tests run in 4 shards in parallel, each against its own copy of the image.
+  # The browser tests run in 8 shards in parallel, each against its own copy of the image.
   # Playwright splits the tests by count (fullyParallel). Each shard writes a blob report;
   # the job e2e-result merges them and is the single status for the ruleset and for publish.
   e2e:
-    name: Browser tests against the image, shard ${{ matrix.shard }}/4
+    name: Browser tests against the image, shard ${{ matrix.shard }}/8
     needs: image
     runs-on: ubuntu-latest
     # Safety net against a hanging browser or container: without it GitHub stops a job only
-    # after 360 minutes, and on main that blocks publish and deploy. Measured shard jobs take
-    # 3 to 8.2 minutes, so 30 minutes leaves plenty of room (docs/ci-cd.md).
+    # after 360 minutes, and on main that blocks publish and deploy. With 4 shards the
+    # jobs took 3 to 8.2 minutes, with 8 they should be shorter (estimated, not measured yet),
+    # so 30 minutes leaves plenty of room (docs/ci-cd.md).
     timeout-minutes: 30
     strategy:
       # Every shard runs to the end, so one run shows all failures.
       fail-fast: false
       matrix:
         # Keep in sync with the total in --shard below.
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     defaults:
       run:
         working-directory: site
@@ -136,7 +140,7 @@ jobs:
       - name: Mark this attempt in the blob report directory
         run: |
           mkdir -p blob-report
-          echo "Placeholder of shard ${{ matrix.shard }}/4: the tests of this attempt did not write a report." > "blob-report/placeholder-shard-${{ matrix.shard }}.txt"
+          echo "Placeholder of shard ${{ matrix.shard }}/8: the tests of this attempt did not write a report." > "blob-report/placeholder-shard-${{ matrix.shard }}.txt"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: site/.nvmrc
@@ -196,7 +200,7 @@ jobs:
           fi
       # The command line reporters replace the ones in playwright.config.ts: list for the log,
       # blob (one zip per shard in site/blob-report) for the merged report.
-      - run: npx playwright test --shard=${{ matrix.shard }}/4 --reporter=list,blob
+      - run: npx playwright test --shard=${{ matrix.shard }}/8 --reporter=list,blob
         env:
           E2E_BASE_URL: http://127.0.0.1:8080
       - if: ${{ !cancelled() }}
@@ -287,7 +291,7 @@ jobs:
             exit 1
           fi
           if [ "$NO_REPORTS" = "true" ]; then
-            echo "::error title=No shard reports::Every shard of the browser tests passed, but no blob report (.zip) arrived, so the merge did not run. Check the download step and the artifacts of the shards (blob-report-1 to blob-report-4)."
+            echo "::error title=No shard reports::Every shard of the browser tests passed, but no blob report (.zip) arrived, so the merge did not run. Check the download step and the artifacts of the shards (blob-report-1 to blob-report-8)."
             exit 1
           fi
           echo "All shards of the browser tests passed."

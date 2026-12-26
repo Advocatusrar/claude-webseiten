@@ -80,11 +80,14 @@ nur der erste und der letzte Stand.
 - Keine Secrets in Repo, Logs oder Chat.
 - Vor Änderungen an Server, DNS oder Kosten fragen.
 - Was der Auftraggeber selbst tun muss, als nummerierte Schritte mit genauem Ort.
-- Tests laufen schnell. Die ganze Browser-Suite läuft in der CI (4 Shards, siehe
+- Tests laufen schnell. Die ganze Browser-Suite läuft in der CI (8 Shards, siehe
   `docs/ci-cd.md`). Neue Tests messen keine Kombination doppelt (etwa dasselbe in beiden Playwright-Projekten), bündeln Messungen pro Seitenaufruf und
   warten auf Bedingungen statt auf feste Zeiten. Wer Tests hinzufügt, nennt ihre Laufzeit
   im Bericht. Steigt die CI-Dauer der Browsertests deutlich (Richtwert: längster Shard über
   10 Minuten), ist Optimieren Teil der Aufgabe.
+- Lokal laufen nur die betroffenen Browsertests, höchstens rund fünf Minuten; den Rest prüft die CI.
+  Testagent und `reviewer` starten gleichzeitig, sobald der Worker fertig ist (Entscheidungen vom
+  26.12.2026, Einzelheiten im Skill `orchestrator`).
 - CI-Fehler ohne Bezug zum Code (etwa apt-Fehler auf dem Runner, SSH-Timeout beim Deploy):
   einmal `gh api -X POST repos/Advocatusrar/claude-webseiten/actions/runs/<id>/rerun-failed-jobs`,
   beim zweiten Fehlschlag melden statt wiederholen.
@@ -102,7 +105,8 @@ nur der erste und der letzte Stand.
 - Die CI rendert mit DejaVu Sans, breiter als das lokale Inter: Layout- und Funkentests lokal mit
   DejaVu per fontconfig nachstellen.
 - In der Cloud-Umgebung: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`, `--workers=2 --trace off`,
-  nie `playwright install`.
+  nie `playwright install`. Nicht mehr Worker: 4 sind dort auf 4 Kernen langsamer als 2 (gemessen
+  am 26.12.2026).
 - GitHub dort nur per `gh api` (REST), `gh pr` geht nicht. Checks über
   `commits/<sha>/check-runs`, Merge mit `pulls/<n>/merge` und `-f sha=`.
 - Bricht eine Codeänderung Unit-Tests, blockiert der pre-commit-Hook den Commit: Der Bauagent staged
