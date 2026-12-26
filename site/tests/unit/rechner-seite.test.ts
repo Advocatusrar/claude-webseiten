@@ -1,8 +1,11 @@
 // The calculators on a page of their own, /rechner/ and /en/calculators/ (docs/spec-englisch.md, change 1.4), rendered
 // with the Astro container in German and English.
-// - The page: one H1, a title and a description of its own (not those of the comparison page), canonical, breadcrumbs
-//   Start › Rechner / Home › Calculators with the matching BreadcrumbList, a WebPage in JSON-LD, hreflang de, en and
-//   x-default and the language switcher. Which entry of the main navigation is current is checked in kopf-fuss.test.ts.
+// - The page: one H1 and a title as the operator approved them on 26 December 2026 (written out in
+//   tests/e2e/seitenkoepfe.ts: „Feuerstahl-Rechner“ / "Ferro rod calculators", the H1 also the name of the WebPage in
+//   JSON-LD), a description of its own (title and description not those of the comparison page), canonical,
+//   breadcrumbs Start › Rechner / Home › Calculators (the short name of the menu, not the H1) with the matching
+//   BreadcrumbList, hreflang de, en and x-default and the language switcher. The entries of the main navigation and
+//   which of them is current are checked in kopf-fuss.test.ts.
 // - Both calculators, each a section labelled by its H2 with the id rechner-lebensdauer or rechner-alter, the same in
 //   both languages (texts link to them), and the headings below the only H1 without a skipped level.
 // - "So rechnet der Rechner" and "Parameter" (English "How the calculator works", "Parameters") are collapsible blocks
@@ -24,6 +27,9 @@
 //   density and rest diameter assumed, no handle length) collapsed. Nothing of the former calculator: no box
 //   „Vorläufige Werte“, no handle length, no tiles of weeks and years. A measured rod outside the range of a slider stops
 //   the build.
+// - The comparison page keeps its title („Vergleichstest Feuerstahl und Striker“ / "Ferro rod and striker comparison")
+//   and its breadcrumbs Start › Vergleichstest / Home › Comparison; its H1 and the name of its WebPage are
+//   „Feuerstahl-Vergleichstest“ / "Ferro rod comparison" since 26 December 2026 (seitenkoepfe.ts).
 // - The comparison page keeps the section #rechner / #calculators with its H2 as a short pointer with a link to the new
 //   page, and the old anchors rechner-lebensdauer and rechner-alter as one empty span each at its start, before the
 //   H2; it has no calculator any more. The age calculator for children on "Nach dem Feuerkurs" it links above the set
@@ -53,6 +59,7 @@ import NichtGefunden from '../../src/pages/404.astro';
 import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { SEITENNAMEN } from '../e2e/hilfen';
 import { entitaeten } from '../e2e/ich-form';
+import { SEITENKOPF } from '../e2e/seitenkoepfe';
 import { tags } from '../e2e/sprachen';
 import { produkteAusDateien } from './produktquellen';
 
@@ -89,8 +96,19 @@ const FALL: Record<
   {
     seite: Komponente;
     pfad: string;
-    /** The comparison page; `altersrechner`: the age calculator for children and teenagers it links once. */
-    vergleich: { seite: Komponente; pfad: string; anker: string; titel: string; altersrechner: string };
+    /**
+     * The comparison page; `titel`: the H2 of its section #rechner / #calculators; `altersrechner`: the age calculator for
+     * children and teenagers it links once; `krumen`: its breadcrumbs (the short name of the menu, not its H1).
+     */
+    vergleich: {
+      seite: Komponente;
+      pfad: string;
+      anker: string;
+      titel: string;
+      altersrechner: string;
+      krumen: [string, string][];
+    };
+    /** Breadcrumbs of the calculators page: the short name of the menu, not its H1 (seitenkoepfe.ts). */
     krumen: [string, string][];
     lang: string;
     rechner: { id: string; daten: string; titel: string }[];
@@ -106,6 +124,10 @@ const FALL: Record<
       anker: 'rechner',
       titel: 'Rechner',
       altersrechner: 'nach-dem-feuerkurs/#rechner-alter',
+      krumen: [
+        ['Start', ''],
+        ['Vergleichstest', 'vergleichstest/'],
+      ],
     },
     krumen: [
       ['Start', ''],
@@ -127,6 +149,10 @@ const FALL: Record<
       anker: 'calculators',
       titel: 'Calculators',
       altersrechner: 'en/after-the-fire-lighting-course/#rechner-alter',
+      krumen: [
+        ['Home', 'en/'],
+        ['Comparison', 'en/comparison/'],
+      ],
     },
     krumen: [
       ['Home', 'en/'],
@@ -206,6 +232,52 @@ const titel = (h: string) => text(teil(h, /<title>/, 'title'));
 const beschreibung = (h: string) => tags(h, 'meta').find((m) => m.name === 'description')?.content ?? '';
 const woertlich = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/**
+ * The head of a page as written out in tests/e2e/seitenkoepfe.ts (operator's decision of 26 December 2026): `lang` of
+ * the page, the title with the site name after " | " (at most 60 characters), og:title without it, the only H1, the
+ * WebPage of the JSON-LD named as the H1 (with address, language and meta description of the page), and the breadcrumbs
+ * `krumen` ([name, path], the last the page itself, not linked and current), visible and as the only BreadcrumbList.
+ */
+type SollKopf = { pfad: string; lang: string; kopf: { titel: string; h1: string }; krumen: [string, string][] };
+function kopfPruefen(html: string, sprache: Sprache, { pfad, lang, kopf, krumen }: SollKopf) {
+  expect(tags(html, 'html')[0].lang, 'lang').toBe(lang);
+  expect(titel(html), 'title').toBe(`${kopf.titel} | ${SEITENNAMEN[sprache]}`);
+  expect([...titel(html)].length, 'length of the title').toBeLessThanOrEqual(60);
+  expect(
+    tags(html, 'meta')
+      .filter((m) => m.property === 'og:title')
+      .map((m) => m.content),
+    'og:title',
+  ).toEqual([kopf.titel]);
+
+  const nav = teil(html, /<nav\b[^>]*class="krumen"[^>]*>/, 'nav');
+  const eintraege = [...nav.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)].map(([, attrs, inhalt]) => [
+    text(inhalt),
+    tags(inhalt, 'a')[0]?.href ?? null,
+    /aria-current="page"/.test(attrs),
+  ]);
+  expect(eintraege, 'visible breadcrumbs').toEqual(
+    krumen.map(([name, p], i) => (i < krumen.length - 1 ? [name, url(p), false] : [name, null, true])),
+  );
+
+  const h1 = elemente(html, 'h1').map((h) => text(h.inhalt));
+  expect(h1, 'H1 of the page').toEqual([kopf.h1]);
+  const ld = jsonLd(html);
+  expect(ld.filter((x) => x['@type'] === 'WebPage')).toEqual([
+    expect.objectContaining({
+      name: kopf.h1,
+      url: absoluteUrl(pfad),
+      inLanguage: lang,
+      description: beschreibung(html),
+    }),
+  ]);
+  const liste = ld.filter((x) => x['@type'] === 'BreadcrumbList');
+  expect(liste).toHaveLength(1);
+  expect(liste[0].itemListElement, 'BreadcrumbList').toEqual(
+    krumen.map(([name, p], i) => expect.objectContaining({ position: i + 1, name, item: absoluteUrl(p) })),
+  );
+}
+
 // --- The page of its own ---------------------------------------------------------------------------------------------
 
 describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
@@ -216,9 +288,6 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     const html = await rendern(fall.seite, pfad);
     const vergleich = await rendern(fall.vergleich.seite, fall.vergleich.pfad);
 
-    expect(tags(html, 'html')[0].lang).toBe(fall.lang);
-    expect(titel(html)).toMatch(new RegExp(`^\\S.* \\| ${woertlich(SEITENNAMEN[sprache])}$`));
-    expect([...titel(html)].length, 'title').toBeLessThanOrEqual(60);
     expect(titel(html)).not.toBe(titel(vergleich));
     const description = beschreibung(html);
     expect([...description].length, 'description').toBeGreaterThanOrEqual(50);
@@ -227,29 +296,8 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     expect(tags(html, 'link').filter((l) => l.rel === 'canonical')).toEqual([
       expect.objectContaining({ href: absoluteUrl(pfad) }),
     ]);
-
-    const krumen = teil(html, /<nav\b[^>]*class="krumen"[^>]*>/, 'nav');
-    const eintraege = [...krumen.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)].map(([, attrs, inhalt]) => [
-      text(inhalt),
-      tags(inhalt, 'a')[0]?.href ?? null,
-      /aria-current="page"/.test(attrs),
-    ]);
-    expect(eintraege).toEqual(
-      fall.krumen.map(([name, p], i) => (i < fall.krumen.length - 1 ? [name, url(p), false] : [name, null, true])),
-    );
-
-    const h1 = elemente(html, 'h1');
-    expect(h1, 'H1 of the page').toHaveLength(1);
-    expect(text(h1[0].inhalt)).toBe(fall.krumen.at(-1)![0]);
-    const ld = jsonLd(html);
-    expect(ld.filter((x) => x['@type'] === 'WebPage')).toEqual([
-      expect.objectContaining({ name: text(h1[0].inhalt), url: absoluteUrl(pfad), inLanguage: fall.lang, description }),
-    ]);
-    const liste = ld.filter((x) => x['@type'] === 'BreadcrumbList');
-    expect(liste).toHaveLength(1);
-    expect(liste[0].itemListElement).toEqual(
-      fall.krumen.map(([name, p], i) => expect.objectContaining({ position: i + 1, name, item: absoluteUrl(p) })),
-    );
+    // Title and H1 since 26 December 2026; the breadcrumbs keep the short name of the menu.
+    kopfPruefen(html, sprache, { pfad, lang: fall.lang, kopf: SEITENKOPF.rechner[sprache], krumen: fall.krumen });
   });
 
   it('names both versions per hreflang (x-default German) and links them in the language switcher', async () => {
@@ -286,7 +334,7 @@ describe.each(SPRACHEN)('calculators page (%s)', (sprache) => {
     );
 
     const alle = ueberschriften(inhalt);
-    expect(alle[0], 'first heading of <main>').toEqual({ ebene: 1, text: fall.krumen.at(-1)![0] });
+    expect(alle[0], 'first heading of <main>').toEqual({ ebene: 1, text: SEITENKOPF.rechner[sprache].h1 });
     expect(alle.filter((u) => u.ebene === 1)).toHaveLength(1);
     expect(alle.filter((u) => u.ebene === 2).map((u) => u.id)).toEqual(fall.rechner.map((r) => r.id));
     const sprung = alle.flatMap((u, i) =>
@@ -639,6 +687,16 @@ describe.each(SPRACHEN)('comparison page (%s)', (sprache) => {
   });
   afterEach(() => {
     PRODUKTE.geaendert = undefined;
+  });
+
+  it('keeps its title and its breadcrumbs with the name of the menu; its only H1 and the WebPage name the subject (26 December 2026)', async () => {
+    const html = await rendern(fall.vergleich.seite, pfad);
+    kopfPruefen(html, sprache, {
+      pfad,
+      lang: fall.lang,
+      kopf: SEITENKOPF.vergleichstest[sprache],
+      krumen: fall.vergleich.krumen,
+    });
   });
 
   it(`keeps the section of the old anchor with its H2 as a short pointer to the calculators page, the old anchors of the calculators as empty spans at its start, and has no calculator any more`, async () => {

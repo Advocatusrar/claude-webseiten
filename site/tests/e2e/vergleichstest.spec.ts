@@ -9,6 +9,7 @@
 // rechner-seite.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { NUR_MOBIL_HELL } from './projekte';
+import { SEITENKOPF } from './seitenkoepfe';
 
 // "So teste ich": the site speaks in the first person of the operator (decision 4 in docs/zieldefinition.md).
 /** The blocks of the page after the breadcrumbs: the head (title, lead, jump button, status box, photo), then the sections. */
@@ -139,7 +140,7 @@ test.describe('Vergleichstest', () => {
 
       await page.locator('#rechner').getByRole('link', { name: 'Zu den Rechnern' }).click();
       await expect(page).toHaveURL(/\/rechner\/$/);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rechner');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(SEITENKOPF.rechner.de.h1);
     },
   );
 
