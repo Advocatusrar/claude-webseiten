@@ -24,8 +24,8 @@ export default defineConfig({
   // To estimate the run time: take the logs of all shard jobs (gh api repos/<owner>/<repo>/actions/jobs/<id>/logs; the
   // list reporter prints every test with its duration), assign the durations to the new order of the tests, sum each
   // block of an eighth of the tests and halve it (2 workers). The runners differ in speed, so average two runs if you
-  // can. Estimated that way on 26 December 2026 from run 51914408692 (still 4 shards; the same sums for that split
-  // matched its measured test steps within 0.2 min): 2.5, 2.2, 0.9, 1.7, 1.5, 2.4, 3.3 and 1.9 min for shards 1 to 8.
+  // can. Measured on 26 December 2026 (run 51925582756): 2.1, 2.0, 1.1, 2.2, 1.3, 2.5, 2.7 and 2.5 min for shards 1 to
+  // 8. The estimate from the 4 shards of run 51914408692 was off by up to 0.6 min per shard.
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

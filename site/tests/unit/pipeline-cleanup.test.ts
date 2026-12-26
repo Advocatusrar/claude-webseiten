@@ -1,9 +1,9 @@
 // Retention of the image in GHCR: the job "cleanup" of .github/workflows/ci-cd.yml (decisions in
 // docs/ci-cd.md, "Aufräumen in GHCR"). The structure of the job is read with the YAML reader
-// from pipeline-hilfen.ts. The step "Prune" runs in bash with a stubbed gh
-// (pipeline-gh-stub.sh), a fake timeout that records the limit of every call and a fake sleep,
-// so nothing reaches GitHub and nothing waits. The versions are synthetic: ids that do not
-// follow the creation time, several pages, shuffled, so only the creation time can order them.
+// from pipeline-hilfen.ts (helpers in pipeline-workflow.ts). The step "Prune" runs in bash with
+// a stubbed gh (pipeline-gh-stub.sh), a fake timeout that records the limit of every call and a
+// fake sleep, so nothing reaches GitHub and nothing waits. The versions are synthetic: ids that do
+// not follow the creation time, several pages, shuffled, so only the creation time can order them.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,39 +11,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { parseYaml, type YamlValue } from './pipeline-hilfen';
+import { job, jobs, map, needs, steps, text, workflow, type YamlMap } from './pipeline-workflow';
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-
-type YamlMap = { [key: string]: YamlValue };
-
-function map(value: YamlValue | undefined, where: string): YamlMap {
-  if (value === null || value === undefined || typeof value === 'string' || Array.isArray(value)) {
-    throw new Error(`${where} is not a mapping`);
-  }
-  return value;
-}
-
-function text(value: YamlValue | undefined, where: string): string {
-  if (typeof value !== 'string') throw new Error(`${where} is not a text value`);
-  return value;
-}
-
-const workflow = map(parseYaml(readFileSync(join(ROOT, '.github/workflows/ci-cd.yml'), 'utf8')), 'workflow');
-const jobs = map(workflow.jobs, 'jobs');
-const cleanup = (): YamlMap => map(jobs.cleanup, 'jobs.cleanup');
-const cleanupSteps = (): YamlMap[] => {
-  const value = cleanup().steps;
-  if (!Array.isArray(value)) throw new Error('jobs.cleanup.steps is not a list');
-  return value.map((step, i) => map(step, `jobs.cleanup.steps[${i}]`));
-};
-const needsOf = (job: YamlMap): string[] => {
-  const value = job.needs;
-  if (value === undefined || value === null) return [];
-  if (typeof value === 'string') return [value];
-  if (!Array.isArray(value)) throw new Error('needs is neither text nor a list');
-  return value.map((n) => text(n, 'needs'));
-};
+const cleanup = (): YamlMap => job('cleanup');
+const cleanupSteps = (): YamlMap[] => steps('cleanup');
 
 /** The one run step that talks to the package API. */
 function pruneStep(): YamlMap {
@@ -56,14 +27,14 @@ const stepEnv = (): YamlMap => map(pruneStep().env, 'prune step env');
 
 describe('cleanup job: structure', () => {
   it('runs after publish and only after publish succeeded: needs publish, no if: on the job or its steps', () => {
-    expect(needsOf(cleanup())).toEqual(['publish']);
+    expect(needs('cleanup')).toEqual(['publish']);
     // Without if: GitHub applies success(): skipped when publish failed, was cancelled or skipped.
     expect(cleanup().if).toBeUndefined();
     expect(cleanupSteps().map((s) => s.if)).toEqual(cleanupSteps().map(() => undefined));
   });
 
   it('nothing waits for it, so it can never hold back or fail deploy', () => {
-    const waiting = Object.keys(jobs).filter((name) => needsOf(map(jobs[name], `jobs.${name}`)).includes('cleanup'));
+    const waiting = Object.keys(jobs).filter((name) => needs(name).includes('cleanup'));
     expect(waiting).toEqual([]);
   });
 
@@ -73,9 +44,9 @@ describe('cleanup job: structure', () => {
 
   it('uses no action and has no continue-on-error, on the job or a step', () => {
     expect(cleanup()['continue-on-error']).toBeUndefined();
-    const steps = cleanupSteps();
-    expect(steps.length).toBeGreaterThan(0);
-    for (const step of steps) {
+    const all = cleanupSteps();
+    expect(all.length).toBeGreaterThan(0);
+    for (const step of all) {
       expect(step.uses).toBeUndefined();
       expect(step['continue-on-error']).toBeUndefined();
       expect(typeof step.run).toBe('string');

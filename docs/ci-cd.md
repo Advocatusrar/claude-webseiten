@@ -108,10 +108,10 @@ Anzahl, nicht nach Laufzeit: Jeder Shard bekommt rund 177 Tests. Welche das sind
 Reihenfolge der Dateien; sie steht mit der Anleitung zum Neuschätzen als Kommentar in
 `site/playwright.config.ts`. Die langen Funkentests stehen deshalb in eigenen Dateien
 (`hero-funken`, `ersatzschriften-funken`, `pixel-funken`, `hero-zoom-de`, `zoom-funken-en`), damit
-sie sich auf mehrere Shards verteilen. Geschätzt aus den Testdauern des Laufs 51914408692 dauert der
-Testschritt je Shard 0,9 bis 3,3 min (2,5 / 2,2 / 0,9 / 1,7 / 1,5 / 2,4 / 3,3 / 1,9), dazu kommen
-rund 80 Sekunden für Start, Installation und Laden des Images. Ein einzelner Runner kann deutlich
-langsamer sein, das gleicht keine Verteilung aus.
+sie sich auf mehrere Shards verteilen. Gemessen am 26. Dezember 2026 (Lauf 51925582756) dauerte der
+Testschritt je Shard 1,1 bis 2,7 min (2,1 / 2,0 / 1,1 / 2,2 / 1,3 / 2,5 / 2,7 / 2,5), der ganze Job
+1,9 bis 3,2 min und der ganze Lauf 4,5 min. Ein einzelner Runner kann deutlich langsamer sein, das
+gleicht keine Verteilung aus.
 Tests, die die Breite selbst setzen und nur Layout messen, laufen nur in
 einem Projekt (Tags in `site/tests/e2e/projekte.ts`, `grepInvert` in `site/playwright.config.ts`); die Wache
 `projekt-gleich.spec.ts` prüft, dass beide Projekte dort dasselbe Layout ergeben, für die Startseiten und für jede Seite, Breite und Schriftgröße der Schriftgrößen-Specs (`messfaelle()` in `site/tests/e2e/schriftgroesse.ts`). `schriftgroesse-alle-seiten.spec.ts` bekommt seine Seiten beim Laden aus `src/` (`site/tests/e2e/seitenliste.ts`), je Seite und Schriftgröße ein eigener Test, damit sich die Arbeit mit jeder neuen Seite auf die Shards verteilt. Mit
@@ -119,7 +119,7 @@ einem Projekt (Tags in `site/tests/e2e/projekte.ts`, `grepInvert` in `site/playw
 In der CI zeichnet Playwright nur den ersten Wiederholungsversuch eines fehlgeschlagenen
 Tests als Trace auf. Das spart Arbeit bei erfolgreichen Tests; der ursprüngliche Fehler
 selbst hat dadurch keinen Trace. Lokal bleibt der Trace eines fehlgeschlagenen Tests erhalten.
-(Stand 26. Dezember 2026. Die Testzahlen sind gezählt, die Verteilung ist geschätzt. Sie ändern
+(Stand 26. Dezember 2026. Die Testzahlen sind gezählt, die Dauern stammen aus einem Lauf. Sie ändern
 sich mit jedem neuen Test; bei Bedarf neu zählen, etwa mit `npx playwright test --list`.)
 
 Ein Lauf belegt meist 10 Jobs gleichzeitig (8 Shards, Sicherheitsscan, Lighthouse), kurz 11,
@@ -154,11 +154,9 @@ Jeder Shard schreibt einen Blob-Bericht
   Wer nach einem Tag nur einen Shard neu startet, braucht die Berichte der anderen noch
   für den Merge. Der HTML-Bericht (`playwright-report`, nur bei Fehlern) bleibt 7 Tage.
 - **Zeitlimits:** Jeder Shard bricht nach 30 Minuten ab, der zusammenfassende Job nach 10.
-  Das sind Sicherungen gegen hängende Browser oder Container. Gemessen mit 4 Shards
-  (Stand 2. Dezember 2026) dauerte der Testschritt eines Shards 2,3 bis 6,5 min, der ganze Job 3 bis
-  8,2 min; mit 8 Shards sollte beides kürzer sein (geschätzt, noch nicht gemessen). Das Limit hat
-  also reichlich Abstand. Ohne Limit stoppt
-  GitHub einen Job erst nach 360 Minuten, und auf `main` hielte das Veröffentlichen und Deployen auf.
+  Das sind Sicherungen gegen hängende Browser oder Container. Gemessen am 26. Dezember 2026 dauerte
+  der längste Shard-Job 3,2 min, das Limit hat also reichlich Abstand. Ohne Limit stoppt GitHub einen
+  Job erst nach 360 Minuten, und auf `main` hielte das Veröffentlichen und Deployen auf.
   Steigt die Laufzeit deutlich, ist das Limit neu festzulegen.
 - **Abgebrochene Läufe:** Bei Pull Requests bricht `cancel-in-progress` den laufenden Lauf ab,
   sobald ein neuer Commit kommt. Dann erscheint am alten Commit „Browser tests against the

@@ -115,9 +115,9 @@ jobs:
     needs: image
     runs-on: ubuntu-latest
     # Safety net against a hanging browser or container: without it GitHub stops a job only
-    # after 360 minutes, and on main that blocks publish and deploy. With 4 shards the
-    # jobs took 3 to 8.2 minutes, with 8 they should be shorter (estimated, not measured yet),
-    # so 30 minutes leaves plenty of room (docs/ci-cd.md).
+    # after 360 minutes, and on main that blocks publish and deploy. Measured
+    # on 26 December 2026 the longest shard job took 3.2 minutes, so 30 minutes leaves plenty of
+    # room (docs/ci-cd.md).
     timeout-minutes: 30
     strategy:
       # Every shard runs to the end, so one run shows all failures.

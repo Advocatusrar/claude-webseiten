@@ -1,6 +1,6 @@
 // Both start pages: the hero sparks as painted while they fly, a pixel check (see hero-funken.spec.ts for the sparks
 // and why they are checked). It compares painted colours, which projekt-gleich.spec.ts sets aside, so it runs in both
-// projects. It has its own file, sorted after nav-schriftgroesse.spec.ts, because of the shards: Playwright splits the browser tests into the four shards of the CI by their number, not their duration, and in
+// projects. It has its own file, sorted after nav-schriftgroesse.spec.ts, because of the shards: Playwright splits the browser tests into the shards of the CI by their number, not their duration, and in
 // the order of the files (docs/ci-cd.md); where these long checks sit decides how long each shard runs. Before moving
 // or renaming tests, estimate the shards again (playwright.config.ts says how).
 // From 48rem the sparks start at the end of the first part of the heading, behind it, where their frame begins

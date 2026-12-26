@@ -609,7 +609,7 @@ const ONE_STEP_LIMIT = { timeout: spawnBudget(1, STEP_TIMEOUT) };
 describe('docs/ci-cd.md on the hardened shards (073f6b1)', ONE_STEP_LIMIT, () => {
   const docs = (): string => read('docs/ci-cd.md').replace(/\s+/g, ' ');
   const DATE =
-    /\bStand \d{1,2}\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) \d{4}\b/;
+    /\b(?:Stand|Gemessen am) \d{1,2}\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) \d{4}\b/;
 
   it('explains why e2e-result has if: always() and not !cancelled(): a cancelled pull request run shows it red', () => {
     const condition = jobIf('e2e-result') ?? '';
@@ -628,13 +628,19 @@ describe('docs/ci-cd.md on the hardened shards (073f6b1)', ONE_STEP_LIMIT, () =>
     expect(content).toContain('Ein übersprungener Check zählt im Ruleset als bestanden');
   });
 
-  it('every figure on the number of tests and the length of the shards carries its date (Stand <day>. <month> <year>)', () => {
-    const paragraphs = read('docs/ci-cd.md')
+  it('every figure on the number of tests and the length of the shards carries its date (Stand or Gemessen am <day>. <month> <year>)', () => {
+    // Paragraphs, and each list item on its own: the date of one item does not cover another.
+    const blocks = read('docs/ci-cd.md')
       .split(/\n\s*\n/)
-      .map((p) => p.replace(/\s+/g, ' '));
-    const figures = paragraphs.filter((p) => /\b\d+ Tests\b|\b\d+,\d+-mal\b/.test(p));
-    expect(figures.length).toBeGreaterThanOrEqual(2);
-    for (const paragraph of figures) expect(paragraph).toMatch(DATE);
+      .flatMap((block) => block.split(/\n(?=[ \t]*(?:[-*+]|\d+\.) )/))
+      .map((block) => block.replace(/\s+/g, ' '));
+    // "1415 Tests", "rund 177 Tests"; lengths as "1,1 bis 2,7 min" or "3,2 min".
+    const figures = { tests: /\b\d+ Tests\b/, length: /\b\d+(?:,\d+)? min\b/ };
+    for (const [what, figure] of Object.entries(figures)) {
+      const found = blocks.filter((block) => figure.test(block));
+      expect(found.length, `no ${what} figure in docs/ci-cd.md`).toBeGreaterThan(0);
+      for (const block of found) expect(block, `${what} figure without a date`).toMatch(DATE);
+    }
   });
 
   it('says how the job ends without reports: red through the shard result, or with exactly one error when every shard passed', () => {

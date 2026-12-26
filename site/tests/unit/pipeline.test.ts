@@ -346,10 +346,6 @@ describe('deploy job', () => {
     expect(publishRuns(scenario)).toBe(true);
     expect(deployRuns(scenario)).toBe(false);
   });
-
-  it('does not run when publish failed', () => {
-    expect(runs(jobIf('deploy'), jobContext(BASE, FAILED))).toBe(false);
-  });
 });
 
 describe('case-sensitive guard in publish and deploy', () => {
@@ -493,8 +489,7 @@ describe('permissions and order of the jobs', () => {
     expect(workflow.permissions).toEqual({ contents: 'read' });
   });
 
-  it('publish needs quality, e2e and scan and does not run when one of them failed', () => {
-    expect(needs('publish')).toEqual(expect.arrayContaining(['quality', 'e2e', 'scan']));
+  it('publish does not run when one of its needs failed or was skipped', () => {
     expect(publishRuns(BASE, SUCCEEDED)).toBe(true);
     expect(publishRuns(BASE, FAILED)).toBe(false);
     expect(publishRuns(BASE, SKIPPED)).toBe(false);
@@ -556,7 +551,7 @@ describe('the image is built next to quality, publish and everything after it st
     expect(needs('publish')).toEqual(expect.arrayContaining(CHECKS));
   });
 
-  it('every job that can write packages, uses an environment or reads a secret or the token waits for all of these checks', () => {
+  it('every job that can write packages, uses an environment or reads a secret or the token waits for all of these checks, with no always(), cancelled() or failure() in its if:', () => {
     const releasing = Object.keys(jobs).filter((name) => {
       const permissions = job(name).permissions;
       const writes =
@@ -569,10 +564,16 @@ describe('the image is built next to quality, publish and everything after it st
       return writes || job(name).environment !== undefined || secret;
     });
     expect(releasing).toEqual(expect.arrayContaining(['cleanup', 'deploy', 'publish']));
+    // always(), cancelled() or failure() in the if: would let the job run after a failed need.
+    const statusFunctions = ['always', 'cancelled', 'failure'];
     for (const name of releasing) {
       expect(
         CHECKS.filter((check) => !allNeeds(name).includes(check)),
         `jobs.${name} does not wait for`,
+      ).toEqual([]);
+      expect(
+        calledFunctions(jobIf(name) ?? 'success()').filter((f) => statusFunctions.includes(f.toLowerCase())),
+        `the if: of jobs.${name} calls`,
       ).toEqual([]);
     }
   });
@@ -701,14 +702,6 @@ describe('actions', () => {
 });
 
 describe('publish and deploy wait for the browser tests', () => {
-  it('publish needs e2e and e2e-result next to quality and scan', () => {
-    expect(needs('publish')).toEqual(expect.arrayContaining(['quality', 'e2e', 'e2e-result', 'scan']));
-  });
-
-  it('deploy still needs publish', () => {
-    expect(needs('deploy')).toContain('publish');
-  });
-
   it.each(['publish', 'deploy'])(
     'the if: of %s has no always(), cancelled() or failure() that would let it run after a failed need',
     (name) => {
