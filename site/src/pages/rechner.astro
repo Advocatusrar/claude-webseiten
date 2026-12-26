@@ -19,7 +19,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Rechner',
+    name: 'Feuerstahl-Rechner',
     url: absoluteUrl(pfade.rechner),
     inLanguage: SITE.sprache,
     description,
@@ -29,10 +29,10 @@ const jsonLd = [
 ];
 ---
 
-<Base title="Rechner: Lebensdauer und Stabgröße" description={description} jsonLd={jsonLd}>
+<Base title="Feuerstahl-Rechner: Lebensdauer und Länge" description={description} jsonLd={jsonLd}>
   <div class="container">
     <Breadcrumbs krumen={krumen} />
-    <h1>Rechner</h1>
+    <h1>Feuerstahl-Rechner</h1>
     <RechnerLebensdauer />
     <RechnerAlter />
   </div>

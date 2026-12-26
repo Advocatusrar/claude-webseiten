@@ -15,11 +15,12 @@
 // hero-funken.spec.ts, ersatzschriften-funken.spec.ts and zoom-funken-en.spec.ts.
 import { artikelPfad, paareAusSammlungen, veroeffentlichte } from './artikelquellen';
 import type { Sprache } from './hilfen';
+import { SEITENKOPF } from './seitenkoepfe';
 
-/** The comparison button: text per language, path without base and the h1 of its page. */
+/** The comparison button: text per language, path without base and the h1 of its page (from seitenkoepfe.ts). */
 export const VERGLEICH_KNOPF: Record<Sprache, { text: string; pfad: string; h1: string }> = {
-  de: { text: 'Gemessene Sets vergleichen', pfad: 'vergleichstest/', h1: 'Vergleichstest' },
-  en: { text: 'Compare measured sets', pfad: 'en/comparison/', h1: 'Comparison' },
+  de: { text: 'Gemessene Sets vergleichen', pfad: 'vergleichstest/', h1: SEITENKOPF.vergleichstest.de.h1 },
+  en: { text: 'Compare measured sets', pfad: 'en/comparison/', h1: SEITENKOPF.vergleichstest.en.h1 },
 };
 
 /**

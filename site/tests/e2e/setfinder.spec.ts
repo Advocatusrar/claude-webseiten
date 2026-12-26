@@ -36,6 +36,7 @@ import type { Sprache } from './hilfen';
 import { zahlUndEinheit } from './einheiten';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
+import { SEITENKOPF } from './seitenkoepfe';
 import {
   altersstufe,
   AUSWAHL_TEXTE,
@@ -461,7 +462,7 @@ test.describe('set finder without JavaScript', { tag: NUR_MOBIL_HELL }, () => {
     await expect(link).toHaveAccessibleName('Vergleichsübersicht');
     await link.click();
     await expect(page).toHaveURL(/\/vergleichstest\/(?:#[\w-]+)?$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vergleichstest');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SEITENKOPF.vergleichstest.de.h1);
     const anker = new URL(page.url()).hash.slice(1);
     if (anker) await expect(page.locator(`[id="${anker}"]`)).toHaveCount(1);
   });

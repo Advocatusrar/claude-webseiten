@@ -409,11 +409,11 @@ for (const f of FASSUNGEN) {
 // link to their German article in the hero); the set finder button last in both. Which articles are translated is read
 // from the source files, so the expectation follows when a translation is published or withdrawn;
 // tests/unit/startseite-knoepfe.test.ts covers the cases the real articles do not show. Each target answers with its
-// page, and its heading is the title of that article (for the comparison and the set finder the h1 written out in
-// hero-knoepfe.ts). In the same page load, opened on a phone (390 × 844, CLAUDE.md, "Übersichtlichkeit bei sichtbaren
-// Änderungen"), every button lies wholly in the first screen, as loaded and not scrolled (since the intro of
-// 23 December 2026 with its two questions, the longest hero text so far), in the page font of the run, which goes
-// into the annotations.
+// page, and its heading is the title of that article (for the comparison and the set finder the h1 in hero-knoepfe.ts,
+// that of the comparison from seitenkoepfe.ts). In the same page load, opened on a phone (390 × 844, CLAUDE.md,
+// "Übersichtlichkeit bei sichtbaren Änderungen"), every button lies wholly in the first screen, as loaded and not
+// scrolled (since the intro of 23 December 2026 with its two questions, the longest hero text so far), in the page font
+// of the run, which goes into the annotations.
 /** The first screen of a phone (CLAUDE.md), in which the buttons of the hero have to be. */
 const HANDY = { width: 390, height: 844 };
 

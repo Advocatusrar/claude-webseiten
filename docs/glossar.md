@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 25.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 26.12.2026.
 
 ## Schreibweise
 
@@ -320,6 +320,8 @@ Stab, Striker und Schnur.
 | Wie viel Platz bleibt zum Schaben? / Liegt der Striker gut in der Hand? / Verbindet Stab und Striker. (Startseite, „Dein Feuerstahl-Set“) | How much room is left for scraping? / Does the striker sit well in your hand? / Joins rod and striker. | (23.12.2026) |
 | Nutzbarer Striker-Griff ohne Schnur; Ein Abschnitt entspricht 1 cm. (Grafik im Kauf-Artikel) | Usable striker handle without cord; One segment = 1 cm. | (23.12.2026) |
 | Dein Feuerstahl-Set (Überschrift der Startseite) | Your ferro rod set | 23.12.2026 |
+| Feuerstahl-Rechner (H1 der Rechnerseite) | Ferro rod calculators | Titel: „Feuerstahl-Rechner: Lebensdauer und Länge“ und “Ferro rod calculators: rod life and length”; Menü und Brotkrumen bleiben „Rechner“ / „Calculators“ (26.12.2026) |
+| Feuerstahl-Vergleichstest (H1 der Vergleichsseite) | Ferro rod comparison | Menü und Brotkrumen bleiben „Vergleichstest“ / „Comparison“ (26.12.2026) |
 | Wie viel Stab bleibt übrig? (Rechnerseite) | How much of the rod is left? | „insgesamt“: „in total“; „als Griff“: „as a handle“; „zum Schaben“: „for scraping“ (23.12.2026) |
 | bleiben mir zum Schaben. Dein Griff kann abweichen. | is left for me to scrape. Your grip may differ. | Hier „grip“: die Griffhaltung, nicht der Griff als Teil („handle“). Anteil: „58 %“ (23.12.2026) |
 | Wie lang ist der Griff? (Grafik im Kauf-Artikel) | How long is the handle? | 23.12.2026 |

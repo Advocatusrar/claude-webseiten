@@ -22,6 +22,7 @@ import { DEUTSCHE_EINTRAEGE } from './hauptnavigation';
 import { RUECKFALL, schriftenDesTexts } from './hero-funken';
 import { NUR_MOBIL_HELL } from './projekte';
 import { KOPF, seitenschrift } from './schriftgroesse';
+import { SEITENKOPF } from './seitenkoepfe';
 import { reihen } from './umbruch';
 
 const KNOPF = '.site-header button.menue-knopf';
@@ -269,7 +270,7 @@ test.describe('site header below 48rem', { tag: NUR_MOBIL_HELL }, () => {
     await knopf.click();
     await rechner.click();
     await expect(page).toHaveURL(/\/rechner\/$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rechner');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SEITENKOPF.rechner.de.h1);
     await expect(knopf).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator(NAV)).toBeHidden();
     // Opened on the calculators page: only the calculators are current, the comparison no longer.
