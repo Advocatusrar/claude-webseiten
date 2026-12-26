@@ -551,7 +551,22 @@ describe('the image is built next to quality, publish and everything after it st
     expect(needs('publish')).toEqual(expect.arrayContaining(CHECKS));
   });
 
-  it('every job that can write packages, uses an environment or reads a secret or the token waits for all of these checks, with no always(), cancelled() or failure() in its if:', () => {
+  /** Expressions in a YAML value: every ${{ }} and every if:, which needs no ${{ }}. Not prose in run:. */
+  function expressions(value: YamlValue | undefined, key = ''): string[] {
+    if (value === undefined || value === null) return [];
+    if (typeof value === 'string') {
+      return key === 'if' ? [value] : [...value.matchAll(/\$\{\{([\s\S]*?)\}\}/g)].map((m) => m[1]);
+    }
+    if (Array.isArray(value)) return value.flatMap((item) => expressions(item));
+    return Object.entries(value).flatMap(([k, v]) => expressions(v, k));
+  }
+
+  // Contexts are case-insensitive: secrets.X, secrets['X'], toJSON(secrets), github.token, github['token'].
+  const SECRET_OR_TOKEN = /\bsecrets\b|\bgithub\s*(?:\.\s*token\b|\[\s*['"]token['"]\s*\])/i;
+  const secretsIn = (value: YamlValue | undefined): string[] =>
+    expressions(value).filter((expression) => SECRET_OR_TOKEN.test(expression));
+
+  it('every job that has any write permission, uses an environment or reads a secret or the token waits for all of these checks and does not run after a failed, cancelled or skipped need: its if: calls no function at all, so GitHub puts success() && in front', () => {
     const releasing = Object.keys(jobs).filter((name) => {
       const permissions = job(name).permissions;
       const writes =
@@ -560,22 +575,28 @@ describe('the image is built next to quality, publish and everything after it st
           : permissions !== undefined &&
             permissions !== null &&
             Object.values(map(permissions, `jobs.${name}.permissions`)).includes('write');
-      const secret = /\bsecrets\.|\bgithub\.token\b/.test(JSON.stringify(job(name)));
+      // A secrets: key passes secrets to a called workflow, also as secrets: inherit.
+      const secret =
+        secretsIn(job(name)).length > 0 || Object.keys(job(name)).some((key) => key.toLowerCase() === 'secrets');
       return writes || job(name).environment !== undefined || secret;
     });
     expect(releasing).toEqual(expect.arrayContaining(['cleanup', 'deploy', 'publish']));
-    // always(), cancelled() or failure() in the if: would let the job run after a failed need.
-    const statusFunctions = ['always', 'cancelled', 'failure'];
     for (const name of releasing) {
       expect(
         CHECKS.filter((check) => !allNeeds(name).includes(check)),
         `jobs.${name} does not wait for`,
       ).toEqual([]);
-      expect(
-        calledFunctions(jobIf(name) ?? 'success()').filter((f) => statusFunctions.includes(f.toLowerCase())),
-        `the if: of jobs.${name} calls`,
-      ).toEqual([]);
+      // GitHub puts success() && in front as long as the if: has no status function (success,
+      // failure, cancelled, always). Banning every function is deliberately stricter: always(),
+      // cancelled(), failure() or success() || <something> (for example a manual start) would let
+      // the job run after a failed need. With no status function, runs() is false for every need
+      // status without success, so a cross-check with FAILED, CANCELLED and SKIPPED adds nothing.
+      expect(calledFunctions(jobIf(name) ?? 'true'), `the if: of jobs.${name} calls`).toEqual([]);
     }
+  });
+
+  it('the env of the workflow, which every job gets, holds no secret and no token', () => {
+    expect(secretsIn(workflow.env)).toEqual([]);
   });
 
   it('docs/ci-cd.md says that the image no longer waits for quality and that publish still needs it', () => {
@@ -701,15 +722,9 @@ describe('actions', () => {
   });
 });
 
+// That the if: of publish and deploy calls no function at all is checked with every job that can
+// release, in "the image is built next to quality ...".
 describe('publish and deploy wait for the browser tests', () => {
-  it.each(['publish', 'deploy'])(
-    'the if: of %s has no always(), cancelled() or failure() that would let it run after a failed need',
-    (name) => {
-      const condition = jobIf(name) ?? 'success()';
-      expect(calledFunctions(condition).filter((f) => f !== 'success')).toEqual([]);
-    },
-  );
-
   /**
    * Whether publish, deploy and cleanup run in a release when the needs of publish ended so.
    * deploy and cleanup see publish as succeeded or, when it did not run, as skipped; any other

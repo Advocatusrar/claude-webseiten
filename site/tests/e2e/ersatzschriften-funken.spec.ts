@@ -6,9 +6,9 @@
 // 47791711336) scaled by those measurements: about 47 s moving, up to about 64 s on a slow runner, 5 to 6 s still.
 // The German check on mobile widths is in hero-funken.spec.ts.
 // They have their own file because of the shards in the CI: Playwright cuts the list of tests into shards by count,
-// in the order of the files within each project (details in playwright.config.ts). The name sorts this file right
-// after the few comparison-* tests, at the front of each project (in desktop-dunkel behind the crawl tests): in
-// mobil-hell its tests fall into the first shard, in desktop-dunkel into the fourth (8 shards, 26 December 2026).
+// in the order of the files within each project (details in playwright.config.ts). In mobil-hell only a few short
+// files come before this one (the last is einheiten.spec.ts), so its tests fall into the first shard; in
+// desktop-dunkel it comes behind the crawl tests and falls into the fourth shard (8 shards, 26 December 2026).
 // Under its former name, schriften-funken.spec.ts, the English checks sat in the last of the then four shards next to
 // zoom-funken-en.spec.ts, projekt-gleich.spec.ts and pixel-funken.spec.ts, which made that shard the longest by far
 // (6.5 min against 2.4 to 3.5 min, CI run of 2 December 2026). hero-zoom-de.spec.ts, pixel-funken.spec.ts and

@@ -84,7 +84,7 @@ nur der erste und der letzte Stand.
   `docs/ci-cd.md`). Neue Tests messen keine Kombination doppelt (etwa dasselbe in beiden Playwright-Projekten), bündeln Messungen pro Seitenaufruf und
   warten auf Bedingungen statt auf feste Zeiten. Wer Tests hinzufügt, nennt ihre Laufzeit
   im Bericht. Steigt die CI-Dauer der Browsertests deutlich (Richtwert: längster Shard über
-  10 Minuten), ist Optimieren Teil der Aufgabe.
+  7 Minuten, Entscheidung vom 26.12.2026), ist Optimieren Teil der Aufgabe.
 - Lokal laufen nur die betroffenen Browsertests, höchstens rund fünf Minuten; den Rest prüft die CI.
   Testagent und `reviewer` starten gleichzeitig, sobald der Worker fertig ist (Entscheidungen vom
   26.12.2026, Einzelheiten im Skill `orchestrator`).

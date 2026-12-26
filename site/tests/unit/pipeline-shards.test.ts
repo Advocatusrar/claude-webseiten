@@ -608,8 +608,8 @@ const ONE_STEP_LIMIT = { timeout: spawnBudget(1, STEP_TIMEOUT) };
 
 describe('docs/ci-cd.md on the hardened shards (073f6b1)', ONE_STEP_LIMIT, () => {
   const docs = (): string => read('docs/ci-cd.md').replace(/\s+/g, ' ');
-  const DATE =
-    /\b(?:Stand|Gemessen am) \d{1,2}\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) \d{4}\b/;
+  const MONTHS = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember';
+  const DATE = new RegExp(`\\b(?:Stand|Gemessen am) \\d{1,2}\\. (?:${MONTHS}) \\d{4}\\b`);
 
   it('explains why e2e-result has if: always() and not !cancelled(): a cancelled pull request run shows it red', () => {
     const condition = jobIf('e2e-result') ?? '';
@@ -630,9 +630,11 @@ describe('docs/ci-cd.md on the hardened shards (073f6b1)', ONE_STEP_LIMIT, () =>
 
   it('every figure on the number of tests and the length of the shards carries its date (Stand or Gemessen am <day>. <month> <year>)', () => {
     // Paragraphs, and each list item on its own: the date of one item does not cover another.
+    // A wrapped line that starts with a date ("26. Dezember 2026 ...") is no numbered item.
+    const item = new RegExp(`\\n(?=[ \\t]*(?:[-*+]|\\d+\\.(?! (?:${MONTHS})\\b)) )`);
     const blocks = read('docs/ci-cd.md')
       .split(/\n\s*\n/)
-      .flatMap((block) => block.split(/\n(?=[ \t]*(?:[-*+]|\d+\.) )/))
+      .flatMap((block) => block.split(item))
       .map((block) => block.replace(/\s+/g, ' '));
     // "1415 Tests", "rund 177 Tests"; lengths as "1,1 bis 2,7 min" or "3,2 min".
     const figures = { tests: /\b\d+ Tests\b/, length: /\b\d+(?:,\d+)? min\b/ };
