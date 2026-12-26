@@ -3,7 +3,9 @@
 // 7 December 2026). The word "Basecamp" appears nowhere on the page, neither in the text nor in the title, the
 // description or other meta data. That the page lists the calculators page is checked in rechner-seite.test.ts. The
 // comparison page is described by its measured sets, no longer with the test method (which left that page for a link
-// on 17 December 2026): "Vergleichstest: gemessene Sets", and the page names no test method.
+// on 17 December 2026): "Vergleichstest: gemessene Sets", and the page names no test method. The calculators page is
+// described by what it calculates: "Rechner: Lebensdauer und Länge" (changed 26 December 2026, before "Lebensdauer und
+// Stabgröße").
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, it } from 'vitest';
 import NichtGefunden from '../../src/pages/404.astro';
@@ -41,14 +43,25 @@ it('links the start page as "Start" and never says "Basecamp"', async () => {
   expect(entitaeten(html)).not.toMatch(/basecamp/i);
 });
 
-it('describes the comparison page by its measured sets, without the test method', async () => {
-  const { inhalt } = await seite();
-  const punkte = [...inhalt.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({
+/** The list entries in <main>: the targets of their links and their text, without the space before a colon. */
+const punkteVon = (inhalt: string) =>
+  [...inhalt.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({
     hrefs: tags(m[1], 'a').map((a) => a.href),
     text: text(m[1]).replace(/ :/g, ':'),
   }));
+
+it('describes the comparison page by its measured sets, without the test method', async () => {
+  const { inhalt } = await seite();
+  const punkte = punkteVon(inhalt);
   expect(punkte.filter((p) => p.hrefs.includes(url('vergleichstest/')))).toEqual([
     { hrefs: [url('vergleichstest/')], text: 'Vergleichstest: gemessene Sets' },
   ]);
   expect(text(inhalt)).not.toMatch(/Testmethode/);
+});
+
+it('describes the calculators page as "Rechner: Lebensdauer und Länge"', async () => {
+  const { inhalt } = await seite();
+  expect(punkteVon(inhalt).filter((p) => p.hrefs.includes(url('rechner/')))).toEqual([
+    { hrefs: [url('rechner/')], text: 'Rechner: Lebensdauer und Länge' },
+  ]);
 });
