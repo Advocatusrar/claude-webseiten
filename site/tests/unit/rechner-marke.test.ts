@@ -15,10 +15,11 @@ import {
   SCHNUR_ANKER,
   teileAnSchnurMarke,
 } from '../../src/lib/rechner-marke';
+import { absoluteUrl } from '../../src/lib/url';
 
 const MARKE = '<!-- rechner-schnur -->';
-const SATZ =
-  'Wie lang du die Schnur zuschneidest, rechnest du auf der Artikelseite aus: [Rechner „Wie lang muss die Schnur sein?“](https://www.example.org/blog/synthetischer-artikel/#rechner-schnur).';
+// The address of the site depends on the environment (the CI builds with the real one), so it comes from absoluteUrl.
+const SATZ = `Wie lang du die Schnur zuschneidest, rechnest du auf der Artikelseite aus: [Rechner „Wie lang muss die Schnur sein?“](${absoluteUrl('blog/synthetischer-artikel/')}#rechner-schnur).`;
 
 describe('the mark', () => {
   it('is the comment rechner-schnur, with or without spaces; anything else is no mark', () => {
