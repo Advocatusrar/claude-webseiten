@@ -12,6 +12,8 @@ const TIPPPAUSE_MS = 800;
 // "mousedown", not on "pointerdown"/"pointerup": a finger sends "pointerup" before that "mousedown". The same goes for
 // any other line that appears or disappears when a field is left.
 let gedrueckt = false;
+// Set while a number field reports its value on being left, to tell that change from one by a slider.
+let feldVerlassen = false;
 const aufgeschoben = new Map<HTMLElement, () => void>();
 
 export function nachDemDruck(element: HTMLElement, aendern: () => void): void {
@@ -66,6 +68,8 @@ export function leseZahl(text: string): number {
  * not flash and move the page. A press that leaves the field changes the hint only once it is over (see nachDemDruck).
  * Returns a getter for the current value of a slider, with `setze()` to fill it from code.
  *
+ * A number field with data-leer may be empty: its value is then NaN, without a hint.
+ *
  * With data-genau (finer than the step) typed and filled values keep that precision, although the slider itself moves
  * in steps: the exact value is then held in data-exakt and calculated with, until the reader moves the slider.
  */
@@ -93,6 +97,7 @@ export function verbindeRegler(
     const max = Number(range.max);
     const step = Number(range.step) || 1;
     const genau = Number(range.dataset.genau) || 0;
+    const leerErlaubt = range.dataset.leer !== undefined;
     const feineste = genau || step;
     const zahlEn = (n: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(n);
     const text = (n: number) =>
@@ -107,13 +112,28 @@ export function verbindeRegler(
     const aktuell = () => wertVon(range);
     const uebernehme = (n: number) => {
       delete range.dataset.exakt;
+      // A slider cannot be empty: the missing value of an optional field is held beside it.
+      if (leerErlaubt && Number.isNaN(n)) {
+        range.dataset.exakt = 'NaN';
+        return;
+      }
       range.value = String(n);
       if (!genau) return;
       // Rounded to the precision; toFixed(9) removes floating point residue.
       const exakt = Number((Math.round(n / genau) * genau).toFixed(9));
       if (exakt >= min && exakt <= max && exakt !== Number(range.value)) range.dataset.exakt = String(exakt);
     };
-    const feldText = () => (sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell()));
+    const feldText = () => {
+      if (Number.isNaN(aktuell())) return '';
+      return sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell());
+    };
+    // "Calculations continue with …" after a value that is not used; nothing to say for an empty optional field.
+    const weiter = () => {
+      if (Number.isNaN(aktuell())) return '';
+      return sprache === 'en'
+        ? ` Calculations continue with ${text(aktuell())}.`
+        : ` Gerechnet wird weiter mit ${mitWert(aktuell())}.`;
+    };
     const setzeValuetext = () => range.setAttribute('aria-valuetext', text(aktuell()));
 
     let wartend: ReturnType<typeof setTimeout> | undefined;
@@ -158,15 +178,19 @@ export function verbindeRegler(
     // While typing: use valid values at once (snapped to the step), explain the rest.
     zahlFeld.addEventListener('input', () => {
       if (zahlFeld.value.trim() === '') {
+        if (leerErlaubt) {
+          uebernehme(Number.NaN);
+          melde('', false);
+          beiAenderung();
+          return;
+        }
         meldeNachPause(sprache === 'en' ? `Please enter a number. ${bereich}` : `Bitte eine Zahl eingeben. ${bereich}`);
         return;
       }
       const n = leseZahl(zahlFeld.value);
       if (!Number.isFinite(n)) {
         const meldung =
-          sprache === 'en'
-            ? `Invalid number. ${bereich} Calculations continue with ${text(aktuell())}.`
-            : `Keine gültige Zahl. ${bereich} Gerechnet wird weiter mit ${mitWert(aktuell())}.`;
+          sprache === 'en' ? `Invalid number. ${bereich}${weiter()}` : `Keine gültige Zahl. ${bereich}${weiter()}`;
         // A lone separator is the start of ",5".
         if (/^[,.]$/.test(zahlFeld.value.trim())) meldeNachPause(meldung);
         else melde(meldung, true);
@@ -175,8 +199,8 @@ export function verbindeRegler(
       if (n < min || n > max) {
         meldeNachPause(
           sprache === 'en'
-            ? `Outside the range. ${bereich} Calculations continue with ${text(aktuell())}.`
-            : `Außerhalb des Bereichs. ${bereich} Gerechnet wird weiter mit ${mitWert(aktuell())}.`,
+            ? `Outside the range. ${bereich}${weiter()}`
+            : `Außerhalb des Bereichs. ${bereich}${weiter()}`,
         );
         return;
       }
@@ -198,11 +222,15 @@ export function verbindeRegler(
     zahlFeld.addEventListener('change', () => {
       const n = leseZahl(zahlFeld.value);
       let meldung = '';
-      if (!Number.isFinite(n)) {
-        meldung =
-          sprache === 'en'
-            ? `Invalid number, reset to ${text(aktuell())}.`
-            : `Keine gültige Zahl, zurückgesetzt auf ${text(aktuell())}.`;
+      if (leerErlaubt && zahlFeld.value.trim() === '') {
+        uebernehme(Number.NaN);
+      } else if (!Number.isFinite(n)) {
+        if (Number.isNaN(aktuell())) meldung = sprache === 'en' ? 'Invalid number.' : 'Keine gültige Zahl.';
+        else
+          meldung =
+            sprache === 'en'
+              ? `Invalid number, reset to ${text(aktuell())}.`
+              : `Keine gültige Zahl, zurückgesetzt auf ${text(aktuell())}.`;
       } else {
         const begrenzt = Math.min(max, Math.max(min, n));
         uebernehme(begrenzt);
@@ -221,7 +249,12 @@ export function verbindeRegler(
       // A correction is said again, also when the same one is still shown from the time before.
       melde(meldung, false, meldung !== '');
       setzeValuetext();
-      beiAenderung();
+      feldVerlassen = true;
+      try {
+        beiAenderung();
+      } finally {
+        feldVerlassen = false;
+      }
     });
 
     // Keep both fields equal if the browser restored form state (back button).
@@ -242,6 +275,10 @@ function ohneSchieber(feld: HTMLInputElement): HTMLInputElement {
   range.max = feld.dataset.max ?? '';
   range.step = feld.dataset.step ?? '';
   range.value = String(leseZahl(feld.defaultValue));
+  if (feld.dataset.leer !== undefined) {
+    range.dataset.leer = '';
+    if (!feld.defaultValue) range.dataset.exakt = 'NaN';
+  }
   range.dataset.regler = feld.dataset.zahl;
   range.dataset.einheit = feld.dataset.einheit;
   return range;
@@ -277,9 +314,10 @@ const STAB: Teil = {
  * with the sliders of the usable rod length and the diameter. Choosing a rod fills both and shows its line about the
  * handle ([data-stab-info]); choosing the own rod brings back the reader's own values. `abgleichen()` must be called
  * after every change by the reader: once one of the two values differs from the chosen rod, the choice jumps back to
- * the own rod and the line says so (its text is in data-geaendert). A line that is shown changes at once and does not
- * shrink then, so the slider under the reader's finger does not move up (words that wrap to more lines still move it
- * down). A hidden line appears only once a press that leaves a number field is over (see nachDemDruck). `info()` is the
+ * the own rod and the line says so (its text is in data-geaendert). A line that is shown changes at once while a slider
+ * is dragged or a value is typed, and does not shrink then, so the slider under the reader's finger does not move up
+ * (words that wrap to more lines still move it down). When a press leaves a number field, and always for a hidden line,
+ * the line changes only once the press is over (see nachDemDruck), else the target of the press moves. `info()` is the
  * text of the line, to be announced with the result, also while the line still waits.
  * Without `teil` it is the rod of the lifetime calculator; the cord calculator passes its rod and its striker.
  */
@@ -327,7 +365,7 @@ export function verbindeStabAuswahl(
           info.textContent = geaendert;
           info.hidden = false;
         };
-        if (info.hidden) nachDemDruck(info, schreibe);
+        if (info.hidden || feldVerlassen) nachDemDruck(info, schreibe);
         else {
           // A change still waiting for this line must not overwrite this one later.
           aufgeschoben.delete(info);

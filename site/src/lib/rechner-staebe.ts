@@ -65,13 +65,17 @@ export interface SchnurStriker {
 /**
  * The parts the cord calculator offers: rods with a cord hole and measured overall length and extension, strikers with
  * a measured extension, both sorted by name, and the names of the rods left out because they have no hole. The striker
- * of a rod comes from the sets; sets that give one rod different strikers stop the build.
+ * of a rod comes from the sets; sets that give one rod different strikers stop the build. `loecher` holds the measured
+ * diameter of the cord hole by the id of the rod or striker.
  */
 export function schnurTeile(
   produkte: readonly CollectionEntry<'produkte'>[],
   sprache: Sprache,
-): { staebe: SchnurStab[]; striker: SchnurStriker[]; ohneLoch: string[] } {
+): { staebe: SchnurStab[]; striker: SchnurStriker[]; ohneLoch: string[]; loecher: Record<string, number> } {
   const daten = messdaten(produkte, sprache);
+  const loecher = Object.fromEntries(
+    [...daten.staebe, ...daten.striker].flatMap(({ id, m }) => (m.loch_mm === undefined ? [] : [[id, m.loch_mm]])),
+  );
   const striker = daten.striker.flatMap(({ id, name, m }) =>
     m.paracord_cm === undefined ? [] : [{ id, name, striker_cm: m.paracord_cm }],
   );
@@ -87,5 +91,5 @@ export function schnurTeile(
     const passend = striker.some((s) => s.id === ids[0]) ? ids[0] : '';
     return [{ id, name, gesamtlaenge_cm: m.gesamtlaenge_cm, stab_cm: m.paracord_max_cm, striker: passend }];
   });
-  return { staebe, striker, ohneLoch };
+  return { staebe, striker, ohneLoch, loecher };
 }

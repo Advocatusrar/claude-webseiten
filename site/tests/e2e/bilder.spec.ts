@@ -286,6 +286,12 @@ interface Artikelquelle {
    * begins with the H2 „Kurz gesagt“ / “In short” (KURZ_GESAGT) and has a second H2 (operator, 18 December 2026).
    */
   fotoNachKurzGesagt: boolean;
+  /**
+   * Whether the text has the mark of the cord calculator, <!-- rechner-schnur --> as a paragraph of its own (outside
+   * code): the page splits the text there into two div.prose with the calculator between them (rechner-marke.ts,
+   * 27 December 2026). Written out here, not taken from src/lib.
+   */
+  rechnerMarke: boolean;
 }
 
 /**
@@ -360,12 +366,22 @@ function artikelquellen(sprache: Sprache): Artikelquelle[] {
         KURZ_GESAGT[sprache].test(textzeilen[erste]) &&
         textzeilen.slice(erste + 1).some((z) => /^##[ \t]/.test(z));
       const id = name.replace(/\.md$/, '');
-      return [{ id, pfad: `${vor}${id}/`, md: `${vor}${id}.md`, datei, titelbild, bilder, fotoNachKurzGesagt }];
+      // a line of its own with the mark, not inside a fenced code block
+      let imCode = false;
+      const rechnerMarke = textzeilen.some((z) => {
+        if (/^\s*(```|~~~)/.test(z)) imCode = !imCode;
+        return !imCode && /^<!--[ \t]*rechner-schnur[ \t]*-->\s*$/.test(z);
+      });
+      return [
+        { id, pfad: `${vor}${id}/`, md: `${vor}${id}.md`, datei, titelbild, bilder, fotoNachKurzGesagt, rechnerMarke },
+      ];
     });
 }
 
 /** The published articles, German and English. */
 const ARTIKEL = [...artikelquellen('de'), ...artikelquellen('en')];
+/** The div.prose of the text of an article: one, one more for the title photo after „Kurz gesagt“ and for the mark. */
+const prosaAnzahl = (a: Artikelquelle) => 1 + (a.fotoNachKurzGesagt ? 1 : 0) + (a.rechnerMarke ? 1 : 0);
 /** The product pages of sets, both languages (path without base): their preview image is the photo of the set. */
 const PRODUKTSEITEN = [...produkttexteAusQuellen('de'), ...produkttexteAusQuellen('en')].map((t) => t.pfad);
 
@@ -566,7 +582,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
 
         if (!a.titelbild) {
           expect(imKopf, 'kein Foto im Artikelkopf').toHaveLength(0);
-          expect(prosa, 'ein div.prose').toHaveLength(1);
+          expect(prosa, 'ein div.prose (zwei mit dem Schnur-Rechner)').toHaveLength(prosaAnzahl(a));
           expect(ohneBasisPfad(ogBild, baseURL!), 'og:image').toBe('og-bild.png');
           expect(metaWert(html, 'og:image:type')).toEqual(['image/png']);
           return;
@@ -578,7 +594,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         let bild: (typeof imKopf)[number];
         if (a.fotoNachKurzGesagt) {
           expect(imKopf, 'kein Foto im Artikelkopf').toHaveLength(0);
-          expect(prosa, 'zwei div.prose: „Kurz gesagt“ und der Rest').toHaveLength(2);
+          expect(prosa, 'zwei div.prose: „Kurz gesagt“ und der Rest').toHaveLength(prosaAnzahl(a));
           expect(kopf[0].ende, 'Artikelkopf vor dem Text').toBeLessThanOrEqual(prosa[0].start);
           const zwischen = html.slice(prosa[0].ende, prosa[1].start);
           const dazwischen = elemente(zwischen, 'picture');
@@ -597,7 +613,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
           bild = dazwischen[0];
         } else {
           expect(imKopf, 'Foto im Artikelkopf').toHaveLength(1);
-          expect(prosa, 'ein div.prose').toHaveLength(1);
+          expect(prosa, 'ein div.prose').toHaveLength(prosaAnzahl(a));
           expect(kopf[0].ende, 'Artikelkopf vor dem Text').toBeLessThanOrEqual(prosa[0].start);
           bild = imKopf[0];
         }
@@ -767,12 +783,18 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     // 4 December 2026 the published striker-worauf-achten has two charts (SVG) in its text, which get the checks of
     // each image, the other articles have none
     expect(ARTIKEL.length, 'Artikel').toBeGreaterThan(0);
+    // control: the article with the cord calculator (27 December 2026) is found as one
+    expect(
+      ARTIKEL.filter((a) => a.rechnerMarke).map((a) => a.pfad),
+      'Artikel mit dem Schnur-Rechner',
+    ).toContain('blog/verbindung-shockcord-worauf-achten/');
     for (const a of ARTIKEL) {
       await test.step(a.pfad, async () => {
         const seite = crawl.abrufe.find((s) => ohneBasisPfad(s.url, baseURL!) === a.pfad);
-        // the text in one div.prose, or in two when the title photo stands between „Kurz gesagt“ and the rest
+        // the text in one div.prose, one more when the title photo stands between „Kurz gesagt“ and the rest and one
+        // more where the cord calculator splits it
         const prosa = elemente(seite?.text ?? '', 'div', /^prose$/);
-        expect(prosa, 'div.prose').toHaveLength(a.fotoNachKurzGesagt ? 2 : 1);
+        expect(prosa, 'div.prose').toHaveLength(prosaAnzahl(a));
         const articleText = prosa.map((p) => p.inhalt).join('\n');
         // Only these two HTML components are covered by the separate guide test.
         const guideComponents =

@@ -16,7 +16,12 @@ import RechnerSchnurFeld from './RechnerSchnurFeld.astro';
 const d = daten.schnur as SchnurDaten;
 const t = SCHNUR_TEXTE.de;
 const { regler } = d;
-const { staebe, striker, ohneLoch } = schnurTeile(await getCollection('produkte'), 'de');
+const { staebe, striker, ohneLoch, loecher } = schnurTeile(await getCollection('produkte'), 'de');
+const felder = { ...regler, loch_mm: d.loch.regler };
+// The note on the preset striker of this rod stays true only as long as its set brings the Wildo striker.
+const oursMitWildo = staebe.some(
+  (s) => s.id === 'stab-ours-furtif-xl' && s.striker === 'striker-wildo-fire-flash-pro-large',
+);
 // A measured part outside the range of its field or finer than its step would be changed silently: stop the build
 // instead.
 for (const [id, feld, wert] of [
@@ -25,8 +30,11 @@ for (const [id, feld, wert] of [
     [s.id, 'stab_cm', s.stab_cm] as const,
   ]),
   ...striker.map((s) => [s.id, 'striker_cm', s.striker_cm] as const),
+  ...[...staebe, ...striker].flatMap((s) =>
+    loecher[s.id] === undefined ? [] : [[s.id, 'loch_mm', loecher[s.id]] as const],
+  ),
 ]) {
-  const { min, max, step } = regler[feld];
+  const { min, max, step } = felder[feld];
   if (wert < min || wert > max)
     throw new Error(`Cord calculator: ${feld} of "${id}" is outside the range of src/data/rechner.json`);
   const schritte = (wert - min) / step;
@@ -38,6 +46,7 @@ const bereich = (name: keyof typeof regler) => {
   const r = regler[name];
   return t.bereich(r.min, r.max, r.einheit ?? '', r.default);
 };
+const lochBereich = t.bereich(d.loch.regler.min, d.loch.regler.max, d.loch.regler.einheit ?? '');
 
 const start = berechneSchnur(
   {
@@ -59,7 +68,13 @@ const start = berechneSchnur(
     <select id="sr-stab" data-stab autocomplete="off" aria-describedby="sr-stab-info">
       <option value="">{t.eigenerStab}</option>
       {staebe.map((s) => (
-        <option value={s.id} data-gesamtlaenge_cm={s.gesamtlaenge_cm} data-stab_cm={s.stab_cm} data-striker={s.striker}>
+        <option
+          value={s.id}
+          data-gesamtlaenge_cm={s.gesamtlaenge_cm}
+          data-stab_cm={s.stab_cm}
+          data-striker={s.striker}
+          data-loch_mm={loecher[s.id]}
+        >
           {s.name}
         </option>
       ))}
@@ -73,7 +88,7 @@ const start = berechneSchnur(
     <select id="sr-striker" data-striker autocomplete="off" aria-describedby="sr-striker-info">
       <option value="">{t.eigenerStriker}</option>
       {striker.map((s) => (
-        <option value={s.id} data-striker_cm={s.striker_cm}>
+        <option value={s.id} data-striker_cm={s.striker_cm} data-loch_mm={loecher[s.id]}>
           {s.name}
         </option>
       ))}
@@ -84,8 +99,10 @@ const start = berechneSchnur(
   <p class="klein" id="sr-messen">
     {t.messen}
   </p>
-  <RechnerSchnurFeld name="stab_cm" regler={regler.stab_cm} bereich={bereich('stab_cm')} tipp="sr-messen" />
-  <RechnerSchnurFeld name="striker_cm" regler={regler.striker_cm} bereich={bereich('striker_cm')} tipp="sr-messen" />
+  <div class="regler-paar">
+    <RechnerSchnurFeld name="stab_cm" regler={regler.stab_cm} bereich={bereich('stab_cm')} tipp="sr-messen" />
+    <RechnerSchnurFeld name="striker_cm" regler={regler.striker_cm} bereich={bereich('striker_cm')} tipp="sr-messen" />
+  </div>
 
   <fieldset>
     <legend>{t.schnurFrage}</legend>
@@ -99,12 +116,17 @@ const start = berechneSchnur(
     </div>
   </fieldset>
 
+  <div data-loch hidden>
+    <RechnerSchnurFeld name="loch_mm" regler={d.loch.regler} bereich={lochBereich} />
+  </div>
+
   <div class="ergebnis">
     <h3 class="sr-only">{t.ergebnis}</h3>
     <p class="ergebnis-satz ergebnis-gross" data-feld="satz">
       {einheitenSchuetzen(t.satz(start, 'shockcord'))}
     </p>
     <p data-feld="schlaufe">{einheitenSchuetzen(t.schlaufe(start))}</p>
+    <p data-loch-satz hidden></p>
     <p class="klein" data-ungemessen hidden={start.gemessen}>
       {einheitenSchuetzen(t.ungemessen(d))}
     </p>
@@ -129,7 +151,9 @@ const start = berechneSchnur(
       </ol>
       <p>{einheitenSchuetzen(t.herleitung)}</p>
       <p>{einheitenSchuetzen(t.regel(d))}</p>
+      {oursMitWildo && <p>{t.oursStriker}</p>}
       {ohneLoch.length > 0 && <p>{t.ohneLoch(ohneLoch)}</p>}
+      <p>{t.lochHerkunft}</p>
     </div>
   </details>
 </section>
@@ -137,7 +161,7 @@ const start = berechneSchnur(
 <script>
   import daten from '../data/rechner.json';
   import { einheitenSchuetzen } from '../lib/einheiten';
-  import { berechneSchnur, type SchnurArt, type SchnurDaten } from '../lib/rechner';
+  import { berechneSchnur, passendesParacord, type SchnurArt, type SchnurDaten } from '../lib/rechner';
   import { SCHNUR_TEXTE } from '../lib/rechner-schnur-texte';
   import { erstelleAnsage, nachDemDruck, setzeText, verbindeRegler, verbindeStabAuswahl } from '../lib/regler';
 
@@ -148,6 +172,13 @@ const start = berechneSchnur(
     const stabWahl = root.querySelector<HTMLSelectElement>('select[data-stab]')!;
     const strikerWahl = root.querySelector<HTMLSelectElement>('select[data-striker]')!;
     const ungemessen = root.querySelector<HTMLElement>('[data-ungemessen]')!;
+    const lochFeld = root.querySelector<HTMLElement>('[data-loch]')!;
+    const lochSatz = root.querySelector<HTMLElement>('[data-loch-satz]')!;
+    // The hole the reader typed for a part of their own (NaN: none), the one typed since two measured parts last
+    // filled the field (undefined: nothing typed), and the two parts it was filled for.
+    let eigenesLoch = Number.NaN;
+    let getippt: number | undefined;
+    let teile = '|';
     const ansage = erstelleAnsage(root);
     const wert = verbindeRegler(root, () => {
       // Both choices are checked: a change may concern either part.
@@ -174,6 +205,44 @@ const start = berechneSchnur(
       },
       { wahl: 'select[data-stab]', info: '[data-stab-info]', felder: ['gesamtlaenge_cm', 'stab_cm'] },
     );
+    // Runs after the listeners of verbindeRegler, so the value is already taken over.
+    const lochEingabe = root.querySelector<HTMLInputElement>('input[data-zahl="loch_mm"]')!;
+    for (const art of ['input', 'change'])
+      lochEingabe.addEventListener(art, () => {
+        getippt = wert('loch_mm');
+        if (!stabWahl.value || !strikerWahl.value) eigenesLoch = getippt;
+      });
+
+    /** The measured hole of the chosen part; NaN for a part of the reader's own. */
+    const lochVon = (wahl: HTMLSelectElement) => Number(wahl.selectedOptions[0]?.dataset.loch_mm ?? Number.NaN);
+
+    /**
+     * Fills the field for the hole whenever another combination of parts is chosen: the smaller hole of two measured
+     * parts. With a part of the reader's own, a value they typed stays; otherwise it is the one typed for such a part
+     * before, and empty as long as there is none.
+     */
+    function fuelleLoch(): void {
+      const paar = `${stabWahl.value}|${strikerWahl.value}`;
+      if (paar === teile) return;
+      teile = paar;
+      if (stabWahl.value && strikerWahl.value) {
+        getippt = undefined;
+        wert.setze('loch_mm', Math.min(lochVon(stabWahl), lochVon(strikerWahl)));
+      } else wert.setze('loch_mm', getippt ?? eigenesLoch);
+    }
+
+    /**
+     * The hole the line of the result is about. With exactly one measured part, it is the smaller of the field and the
+     * known hole of that part: the field keeps what the reader typed. Otherwise it is what the field says.
+     */
+    function kleinstesLoch(): number {
+      const eingabe = wert('loch_mm');
+      const gemessen = [stabWahl, strikerWahl].filter((wahl) => wahl.value);
+      if (gemessen.length !== 1) return eingabe;
+      // Math.min keeps NaN: an empty field stays empty.
+      return Math.min(eingabe, ...gemessen.map(lochVon).filter(Number.isFinite));
+    }
+
     root.querySelectorAll<HTMLInputElement>('input[name="sr-art"]').forEach((radio) => {
       // "Back" shall not restore the kind of cord while the fields start at their defaults (HTML does not allow the
       // attribute on a radio button, so the script sets it, as in RechnerAlter.astro).
@@ -188,6 +257,16 @@ const start = berechneSchnur(
         { gesamtlaenge_cm: wert('gesamtlaenge_cm'), stab_cm: wert('stab_cm'), striker_cm: wert('striker_cm'), art },
         d,
       );
+      fuelleLoch();
+      const paracord = art === 'paracord';
+      lochFeld.hidden = !paracord;
+      const loch = kleinstesLoch();
+      const lochText = paracord ? t.loch(loch, passendesParacord(loch, d.loch.paracords), d.loch.paracords) : '';
+      // The line may wrap to another number of lines: not before a press that leaves a field is over.
+      nachDemDruck(lochSatz, () => {
+        lochSatz.textContent = einheitenSchuetzen(lochText);
+        lochSatz.hidden = !paracord;
+      });
       const satz = t.satz(e, art);
       const schlaufe = t.schlaufe(e);
       setzeText(root, 'satz', satz);
@@ -197,7 +276,7 @@ const start = berechneSchnur(
         ungemessen.hidden = e.gemessen;
       });
       if (vorweg === undefined) return;
-      const rest = e.gemessen ? '' : ` ${t.ungemessen(d)}`;
+      const rest = `${lochText ? ` ${lochText}` : ''}${e.gemessen ? '' : ` ${t.ungemessen(d)}`}`;
       ansage(einheitenSchuetzen(`${satz} ${schlaufe}.${rest}`), vorweg);
     }
 

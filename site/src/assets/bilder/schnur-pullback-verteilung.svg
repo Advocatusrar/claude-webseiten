@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="390" viewBox="0 0 420 390" role="img">
+  <title>Wie lang ist der Pullback?</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; fill: #1d2620; }
+    .flaeche { fill: #fffdf8; stroke: #d3ccbc; }
+    .titel { font-size: 20px; font-weight: 700; }
+    .unter, .wert { font-size: 14px; }
+    .name { font-size: 15px; font-weight: 700; }
+    .achse { stroke: #7f7866; stroke-width: 1; }
+    .median { stroke: #1d2620; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .band { fill: #e3ecdf; }
+    .f1 { fill: #2b5a37; }
+    .f2 { fill: #7f7866; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ebe8de; }
+      .flaeche { fill: #19211b; stroke: #364238; }
+      .achse { stroke: #84927f; }
+      .median { stroke: #ebe8de; }
+      .band { fill: #26352a; }
+      .f1 { fill: #7fc48f; }
+      .f2 { fill: #9aa596; }
+    }
+  </style>
+  <rect class="flaeche" x="0.5" y="0.5" width="419" height="389" rx="9.5"/>
+  <text class="titel" x="16" y="30">Wie lang ist der Pullback?</text>
+  <text class="unter" x="16" y="52"><tspan x="16" dy="0">Jeder Punkt steht für einen Zug ohne Schnur,</tspan><tspan x="16" dy="18">gemessen von Handende zu Handende.</tspan><tspan x="16" dy="18">Datenstand 23.11.2026</tspan></text>
+  <rect class="band" x="123.9" y="142" width="155.4" height="120" rx="4"/>
+  <text class="name" x="216.4" y="124" text-anchor="middle">Median 36 cm</text>
+  <line class="median" x1="216.4" y1="130" x2="216.4" y2="202.8"/>
+  <circle class="f2" cx="24.0" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="53.6" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="53.6" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="53.6" cy="240.8" r="3.3"/>
+  <circle class="f2" cx="53.6" cy="233.2" r="3.3"/>
+  <circle class="f2" cx="53.6" cy="225.6" r="3.3"/>
+  <circle class="f2" cx="68.4" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="68.4" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="68.4" cy="240.8" r="3.3"/>
+  <circle class="f2" cx="83.2" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="83.2" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="83.2" cy="240.8" r="3.3"/>
+  <circle class="f2" cx="98.0" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="98.0" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="98.0" cy="240.8" r="3.3"/>
+  <circle class="f2" cx="98.0" cy="233.2" r="3.3"/>
+  <circle class="f2" cx="98.0" cy="225.6" r="3.3"/>
+  <circle class="f2" cx="98.0" cy="218.0" r="3.3"/>
+  <circle class="f2" cx="105.4" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="112.8" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="112.8" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="112.8" cy="240.8" r="3.3"/>
+  <circle class="f2" cx="112.8" cy="233.2" r="3.3"/>
+  <circle class="f2" cx="112.8" cy="225.6" r="3.3"/>
+  <circle class="f2" cx="112.8" cy="218.0" r="3.3"/>
+  <circle class="f1" cx="127.6" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="127.6" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="127.6" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="127.6" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="127.6" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="127.6" cy="218.0" r="3.3"/>
+  <circle class="f1" cx="135.0" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="142.4" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="142.4" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="142.4" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="149.8" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="149.8" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="157.2" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="157.2" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="157.2" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="157.2" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="157.2" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="164.6" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="164.6" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="172.0" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="172.0" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="172.0" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="172.0" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="179.4" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="179.4" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="179.4" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="179.4" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="186.8" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="186.8" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="186.8" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="186.8" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="186.8" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="186.8" cy="218.0" r="3.3"/>
+  <circle class="f1" cx="186.8" cy="210.4" r="3.3"/>
+  <circle class="f1" cx="194.2" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="194.2" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="218.0" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="210.4" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="202.8" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="195.2" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="187.6" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="180.0" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="172.4" r="3.3"/>
+  <circle class="f1" cx="201.6" cy="164.8" r="3.3"/>
+  <circle class="f1" cx="209.0" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="209.0" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="216.4" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="216.4" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="216.4" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="216.4" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="216.4" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="216.4" cy="218.0" r="3.3"/>
+  <circle class="f1" cx="216.4" cy="210.4" r="3.3"/>
+  <circle class="f1" cx="223.8" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="223.8" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="223.8" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="223.8" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="223.8" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="218.0" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="210.4" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="202.8" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="195.2" r="3.3"/>
+  <circle class="f1" cx="231.2" cy="187.6" r="3.3"/>
+  <circle class="f1" cx="238.6" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="238.6" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="218.0" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="210.4" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="202.8" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="195.2" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="187.6" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="180.0" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="172.4" r="3.3"/>
+  <circle class="f1" cx="246.0" cy="164.8" r="3.3"/>
+  <circle class="f1" cx="253.4" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="260.8" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="260.8" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="260.8" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="260.8" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="260.8" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="260.8" cy="218.0" r="3.3"/>
+  <circle class="f1" cx="260.8" cy="210.4" r="3.3"/>
+  <circle class="f1" cx="260.8" cy="202.8" r="3.3"/>
+  <circle class="f1" cx="268.2" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="268.2" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="275.6" cy="256.0" r="3.3"/>
+  <circle class="f1" cx="275.6" cy="248.4" r="3.3"/>
+  <circle class="f1" cx="275.6" cy="240.8" r="3.3"/>
+  <circle class="f1" cx="275.6" cy="233.2" r="3.3"/>
+  <circle class="f1" cx="275.6" cy="225.6" r="3.3"/>
+  <circle class="f1" cx="275.6" cy="218.0" r="3.3"/>
+  <circle class="f2" cx="283.0" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="240.8" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="233.2" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="225.6" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="218.0" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="210.4" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="202.8" r="3.3"/>
+  <circle class="f2" cx="290.4" cy="195.2" r="3.3"/>
+  <circle class="f2" cx="305.2" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="305.2" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="305.2" cy="240.8" r="3.3"/>
+  <circle class="f2" cx="305.2" cy="233.2" r="3.3"/>
+  <circle class="f2" cx="312.6" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="312.6" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="320.0" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="320.0" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="334.8" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="334.8" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="349.6" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="349.6" cy="248.4" r="3.3"/>
+  <circle class="f2" cx="349.6" cy="240.8" r="3.3"/>
+  <circle class="f2" cx="379.2" cy="256.0" r="3.3"/>
+  <circle class="f2" cx="394.0" cy="256.0" r="3.3"/>
+  <line class="achse" x1="16" y1="262" x2="404" y2="262"/>
+  <line class="achse" x1="24.0" y1="262" x2="24.0" y2="268"/>
+  <text class="wert" x="24.0" y="284" text-anchor="middle">23</text>
+  <line class="achse" x1="127.6" y1="262" x2="127.6" y2="268"/>
+  <text class="wert" x="127.6" y="284" text-anchor="middle">30</text>
+  <line class="achse" x1="201.6" y1="262" x2="201.6" y2="268"/>
+  <text class="wert" x="201.6" y="284" text-anchor="middle">35</text>
+  <line class="achse" x1="275.6" y1="262" x2="275.6" y2="268"/>
+  <text class="wert" x="275.6" y="284" text-anchor="middle">40</text>
+  <line class="achse" x1="394.0" y1="262" x2="394.0" y2="268"/>
+  <text class="wert" x="394.0" y="284" text-anchor="middle">48</text>
+  <text class="wert" x="210" y="306" text-anchor="middle">Länge in cm</text>
+  <text class="name" x="16" y="338">105 von 155 Zügen lagen bei 30 bis 40 cm.</text>
+  <text class="unter" x="16" y="358"><tspan x="16" dy="0">25 Züge waren kürzer, 25 waren länger.</tspan><tspan x="16" dy="18">31 Kombinationen aus Stab und Striker, je 5 Züge</tspan></text>
+</svg>

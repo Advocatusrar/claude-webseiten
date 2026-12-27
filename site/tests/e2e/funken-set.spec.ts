@@ -35,7 +35,9 @@
 // (3) Without JavaScript: drawing and links as delivered, nothing glowing, the three links the only things to operate
 //     in the set (the controls „Bisher“ and „Kräftiger“ belong to the preview of the package only), each opens its
 //     target.
-// (4) On a touch screen: each link opens its target in the same tab at the first tap, and by keyboard (Enter).
+// (4) On a touch screen: each link opens its target in the same tab at the first tap, and by keyboard (Enter), the
+//     element of its anchor in view; a link without an anchor (the cord link leads to its article since it is
+//     published, 27 December 2026) opens the top of the page, its H1 in view.
 // (5) The English start page has the same drawing, script and styles; it differs in its words and questions (and so in
 //     where they lie: the rule that keeps the long German second word above the third link applies to German only)
 //     and in its targets. So only that, (1) to (4) are not repeated: one page load at 320 × 800, later 360 and 1024 px
@@ -795,10 +797,20 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page on a touch scr
           await page.keyboard.press('Enter');
         }
         await expect(page, `${wie} on link ${i + 1}`).toHaveURL(ziel);
-        await expect(page.locator(`[id="${anker}"]`), `${wie} on link ${i + 1}: #${anker} in view`).toBeInViewport();
+        if (anker)
+          await expect(page.locator(`[id="${anker}"]`), `${wie} on link ${i + 1}: #${anker} in view`).toBeInViewport();
+        else {
+          await expect(
+            page.locator('h1'),
+            `${wie} on link ${i + 1}: the top of the page, its H1 in view`,
+          ).toBeInViewport();
+          expect(await page.evaluate(() => window.scrollY), `${wie} on link ${i + 1}: not scrolled`).toBe(0);
+        }
         expect(page.context().pages(), `${wie} on link ${i + 1}: tabs`).toHaveLength(1);
       }
     }
+    // control: both kinds of link were tapped, the cord link to its article without an anchor, the striker link with one
+    expect([new URL(ziele[1]).hash, new URL(ziele[2]).hash !== '']).toEqual(['', true]);
     expect(fehler, 'errors').toEqual([]);
   });
 });

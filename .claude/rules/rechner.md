@@ -46,7 +46,8 @@ Entscheidung vom 25.12.2026:
   bei leerem Feld oder einzelnem Komma. Andere ungültige Zeichen meldet das Feld sofort.
 - Beim Verlassen des Felds wird der Wert sofort korrigiert. Der Text dazu („Auf 80 Jahre begrenzt. …“) erscheint nach dem Klick oder
   Tipp, der das Feld verlässt, sonst rutscht dessen Ziel weg. Ebenso die Zeile zur Auswahl („Wert geändert: …“) und der
-  Hinweis zum gemessenen Bereich (`nachDemDruck` in `src/lib/regler.ts`).
+  Hinweis zum gemessenen Bereich (`nachDemDruck` in `src/lib/regler.ts`). Beim Ziehen eines Schiebers ändert sich eine
+  sichtbare Zeile zur Auswahl sofort (Entscheidung vom 27.12.2026).
 - Deutsche Hinweise sagen „mit dem Wert N“, wenn die Einheit ein Wort ist oder fehlt; „mm“ und „cm“ bleiben („mit 10 mm“).
 - Nach „Zurück“ passen Regler, Zahlenfeld, Händigkeit und Ergebnis zusammen: Lädt der Browser die Seite neu, steht alles auf den
   Standardwerten; holt er sie aus seinem Zwischenspeicher, bleiben alle Eingaben.
@@ -83,7 +84,8 @@ Gliederung und Festlegungen des Betreibers vom 22.12.2026:
 „Wie lang muss die Schnur sein?“ (`RechnerSchnur.astro`, Anker `#rechner-schnur`, nur deutsch, Entscheidung vom 27.12.2026):
 
 - Er steht nur in Artikeln, an der Marke `<!-- rechner-schnur -->` als eigenem Absatz, nicht in Liste oder Zitat. Markdown-Fassung:
-  statt der Marke ein Satz mit Link; RSS enthält keinen Artikeltext.
+  statt der Marke ein Satz mit Link; RSS enthält keinen Artikeltext. Die Marke steht in
+  `verbindung-shockcord-worauf-achten.md` am Ende von „Paracord oder Shockcord?“.
 - Zuglänge = 23,62 + 0,786 × Gesamtlänge des Stabs (cm), berechnet aus eigenen Messungen (nicht `gemessen`). Schlaufe =
   Zuglänge + beide Griffverlängerungen + Reserve (Paracord 5, Shockcord 0). Zuschnitt = 2 × (Schlaufe + 5 für den Knoten),
   auf ganze cm aufgerundet. Reserve und Knoten sind `regel`. Alles im Block `schnur` von `src/data/rechner.json` mit eigenem
@@ -94,7 +96,17 @@ Gliederung und Festlegungen des Betreibers vom 22.12.2026:
 - Sichtbar heißt die Länge „Zuglänge“, nicht „Zug“. Der Rechner hat keinen Satz zum Tragen um den Hals, der steht nur im
   Kinderartikel.
 - Auf der Seite heißt es „Griffverlängerung“ (einmal mit „Paracordverlängerung“ in Klammern). Zahlenfelder ohne Regler, Verhalten wie
-  unter „Eingaben“.
+  unter „Eingaben“. Die beiden Griffverlängerungen stehen nebeneinander (`.regler-paar`, ohne Platz untereinander). Der Bereich
+  unter den Feldern ist nur für Bildschirmleser da.
+- Lochprüfung, nur bei Paracord: Feld „Kleinstes Loch an Stab und Striker“ (1 bis 15 mm, zwei Nachkommastellen, darf leer sein,
+  `data-leer`), bei gemessenem Stab und Striker mit dem kleineren `loch_mm` der Produktdateien gefüllt, mit eigenem Teil leer (ein
+  vom Leser getippter Wert bleibt im Feld). Ist genau eines der beiden Teile gemessen, rechnet die Ergebniszeile (sichtbar und in
+  der Ansage) mit dem kleineren Wert aus Eingabe und Loch des gemessenen Teils, sonst mit der Eingabe (Betreiber, 27.12.2026).
+  Eine Ergebniszeile nennt das
+  dickste Paracord, das dünner als das Loch ist. Ausnahme (Betreiber, 27.12.2026, selbst ausprobiert): 425er (3 mm) ist weich
+  genug und geht auch durch das 2,74-mm-Loch des Wildo-Strikers (`weich.ab_mm`, `regel`); von 2,74 bis 3 mm heißt die Zeile
+  „…, weil es weich genug ist.“ Nicht auf andere Schnüre oder kleinere Löcher hochrechnen. Schnurdicken in
+  `schnur.loch.paracords` (`quelle`); die Quellen stehen auf der Seite in der Quellenliste des Artikels.
 
 ## Parameter
 

@@ -15,9 +15,30 @@
 // length and the longest measured extension at the rod (paracord_max_cm), each with the striker of its set (Ours Furtif:
 // the Wildo striker, its own is not measured), and the 11 measured strikers with their extension (paracord_cm), Sharpal
 // 129N among them; all sorted by name, all from the product files. The page that uses them: rechner-schnur-seite.test.ts.
+//
+// The check of the holes, for paracord only (operator, 27 December 2026, part A 3 of the order and its second addendum):
+// the field „Kleinstes Loch an Stab und Striker“ in mm (1 to 15 mm, step 0.01, no default: it may be empty), filled with
+// the smaller hole diameter (loch_mm of the product files) of a measured rod and striker. A cord goes through a hole
+// wider than it is: 550er 4 mm and 425er 3 mm (Paracord Planet), 275er 2.4 mm (Atwood Rope), status quelle, their
+// sources in the article. One exception, the operator's statement on the Wildo striker: the 425er is soft enough to go
+// through from 2.74 mm (its own constant, status regel); the 550er and the 275er are not soft, and the 425er is not
+// soft below 2.74 mm. The line of the result: „Durch das kleinste Loch (4,05 mm) passt rechnerisch Paracord bis 4 mm
+// (550er).“ (the same for 3 mm (425er) and 2,4 mm (275er)), from 2.74 up to 3 mm „Durch das kleinste Loch (2,74 mm)
+// passt Paracord bis 3 mm (425er), weil es weich genug ist.“, below „Durch das kleinste Loch (2,30 mm) passt keins der
+// drei Paracords (2,4, 3 und 4 mm).“, empty „Miss das kleinste Loch, dann sagt dir der Rechner, welches Paracord
+// passt.“ The operator's check values: Ours Furtif and the Wildo set with the Wildo striker 2.74 mm, 425er; 2.73 mm
+// 275er; Light My Fire 4.05 mm, 550er; Lebe die Wildnis 3.24 mm, 425er.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import daten from '../../src/data/rechner.json';
-import { berechneSchnur, type SchnurArt, type SchnurDaten, type SchnurErgebnis } from '../../src/lib/rechner';
+import {
+  berechneSchnur,
+  passendesParacord,
+  type Paracord,
+  type SchnurArt,
+  type SchnurDaten,
+  type SchnurErgebnis,
+} from '../../src/lib/rechner';
 import { SCHNUR_NAMEN, SCHNUR_TEXTE } from '../../src/lib/rechner-schnur-texte';
 import { schnurTeile } from '../../src/lib/rechner-staebe';
 import { produkteAusDateien, type Produkt } from './produktquellen';
@@ -28,6 +49,11 @@ const ARTEN: SchnurArt[] = ['shockcord', 'paracord'];
 
 const rechne = (gesamtlaenge_cm: number, stab_cm: number, striker_cm: number, art: SchnurArt, d = D) =>
   berechneSchnur({ gesamtlaenge_cm, stab_cm, striker_cm, art }, d);
+
+/** The paracord for a hole and the line of the result, as the calculator puts them together. */
+const passt = (loch_mm: number, paracords: readonly Paracord[] = D.loch.paracords) =>
+  passendesParacord(loch_mm, paracords)?.typ;
+const lochText = (loch_mm: number) => t.loch(loch_mm, passendesParacord(loch_mm, D.loch.paracords), D.loch.paracords);
 
 /** 2 × (loop + knot) before rounding up, for the check values given before rounding. */
 const vorAufrunden = (e: SchnurErgebnis) => 2 * (e.schlaufe_cm + D.knoten.cm);
@@ -218,6 +244,9 @@ function alleTexte(): Record<keyof typeof t, string[]> {
     regel: [t.regel(D)],
     ohneLoch: [t.ohneLoch(['Silent Bushcraft XXXL'])],
     markdown: [t.markdown('https://www.example.org/blog/x/#rechner-schnur')],
+    loch: [4.05, 3.24, 2.74, 2.41, 2.3, Number.NaN].map(lochText),
+    oursStriker: [t.oursStriker],
+    lochHerkunft: [t.lochHerkunft],
   };
 }
 
@@ -464,5 +493,254 @@ describe('schnurTeile: the measured parts of the cord calculator', () => {
         'de',
       ),
     ).toThrow(/stab-bushmen-hardy-xl/);
+  });
+});
+
+/** The article the calculator stands in; its sources hold those of the cord thicknesses. */
+const ARTIKEL = readFileSync(
+  new URL('../../src/content/blog/verbindung-shockcord-worauf-achten.md', import.meta.url),
+  'utf8',
+);
+
+/** Every object in a value of the JSON, nested ones included. */
+const objekte = (x: unknown): Record<string, unknown>[] =>
+  x && typeof x === 'object'
+    ? [...(Array.isArray(x) ? [] : [x as Record<string, unknown>]), ...Object.values(x).flatMap(objekte)]
+    : [];
+
+describe('rechner.json, block schnur.loch: the field for the hole and the cords', () => {
+  it('the field: „Kleinstes Loch an Stab und Striker“, 1 to 15 mm, two decimals, no default (it may be empty)', () => {
+    const r = D.loch.regler;
+    expect([r.label, r.einheit, r.min, r.max, r.step]).toEqual([
+      'Kleinstes Loch an Stab und Striker',
+      'mm',
+      1,
+      15,
+      0.01,
+    ]);
+    expect('default' in r, 'no default').toBe(false);
+  });
+
+  it('the three cords: 550er 4 mm and 425er 3 mm (Paracord Planet), 275er 2.4 mm (Atwood Rope), each a source', () => {
+    expect(
+      D.loch.paracords.map((p) => {
+        const q = (p as Paracord & { quelle?: { url: string; abgerufen: string } }).quelle;
+        return [p.typ, p.mm, p.status, q?.url, q?.abgerufen];
+      }),
+    ).toEqual([
+      ['550er', 4, 'quelle', 'https://www.paracordplanet.com/cord-comparison-chart/', '2026-12-27'],
+      ['425er', 3, 'quelle', 'https://www.paracordplanet.com/cord-comparison-chart/', '2026-12-27'],
+      ['275er', 2.4, 'quelle', 'https://atwoodrope.com/products/3-32-tactical-woodland', '2026-12-27'],
+    ]);
+  });
+
+  it('the sources of the thicknesses are in the source list of the article, opened the same day', () => {
+    const frontmatter = ARTIKEL.split(/^---$/m)[1];
+    const quellen = [...frontmatter.matchAll(/url:\s*"([^"]+)"\s*\n(?:\s+\w+:.*\n)*?\s+abgerufen:\s*(\S+)/g)].map(
+      (m) => [m[1], m[2]],
+    );
+    expect(quellen.length, 'sources of the article (control)').toBeGreaterThan(0);
+    for (const p of D.loch.paracords) {
+      const q = (p as Paracord & { quelle: { url: string; abgerufen: string } }).quelle;
+      expect(quellen, p.typ).toContainEqual([q.url, q.abgerufen]);
+    }
+  });
+
+  it('the operator’s statement: the 425er goes through from 2.74 mm, a constant of its own with status regel', () => {
+    const mit = objekte(daten.schnur.loch).filter((o) => Object.values(o).includes(2.74));
+    expect(mit.length, 'an entry with 2.74 in schnur.loch').toBeGreaterThan(0);
+    expect(
+      mit.some((o) => Object.values(o).includes('regel')),
+      'the entry with 2.74 is the operator’s rule',
+    ).toBe(true);
+    // the comment names the Wildo striker
+    expect(JSON.stringify(daten.schnur)).toMatch(/Wildo/);
+  });
+
+  it('only the 425er is soft: from 2.74 mm, the operator’s rule, tried out by him on 27 December 2026', () => {
+    const roh = daten.schnur.loch.paracords as (Paracord & { weich?: { kommentar?: string } })[];
+    expect(roh.filter((p) => p.weich).map((p) => [p.typ, p.weich?.ab_mm, p.weich?.status])).toEqual([
+      ['425er', 2.74, 'regel'],
+    ]);
+    const kommentar = roh.find((p) => p.weich)?.weich?.kommentar ?? '';
+    expect(kommentar).toMatch(/Wildo-Striker/);
+    expect(kommentar).toMatch(/vom Betreiber ausprobiert, 27\.12\.2026/i);
+  });
+});
+
+describe('passendesParacord: the thickest paracord through the smallest hole', () => {
+  it('the operator’s check values: 4.05 mm 550er, 3.24 mm 425er, 2.74 mm 425er (soft enough), 2.73 mm 275er', () => {
+    expect([4.05, 3.24, 2.74, 2.73].map((mm) => passt(mm))).toEqual(['550er', '425er', '425er', '275er']);
+  });
+
+  it('a hole wider than the cord lets it through, one as wide does not; the 425er from 2.74 mm, by its softness', () => {
+    for (const [mm, soll] of [
+      [15, '550er'],
+      [4.01, '550er'],
+      // as wide as the 550er: the 425er
+      [4, '425er'],
+      [3.01, '425er'],
+      // as wide as the 425er or narrower down to 2.74 mm: still the 425er, soft enough
+      [3, '425er'],
+      [2.75, '425er'],
+      [2.74, '425er'],
+      // below: the 275er, which is not soft, down to its own thickness
+      [2.73, '275er'],
+      [2.41, '275er'],
+      [2.4, undefined],
+      [2.3, undefined],
+      [1, undefined],
+    ] as const)
+      expect(passt(mm), `${mm} mm`).toBe(soll);
+  });
+
+  it('an empty field (NaN) gives no cord', () => {
+    expect(passendesParacord(Number.NaN, D.loch.paracords)).toBeUndefined();
+  });
+
+  it('takes the thicknesses from the data, in any order; the softness of the 425er is not carried over to other cords', () => {
+    const anders: Paracord[] = [
+      { typ: 'dünn', mm: 1.5, status: 'quelle' },
+      { typ: 'dick', mm: 5, status: 'quelle' },
+    ];
+    expect([5.01, 5, 1.6, 1.5].map((mm) => passt(mm, anders))).toEqual(['dick', 'dünn', 'dünn', undefined]);
+    expect([5.01, 5, 1.6, 1.5].map((mm) => passt(mm, [...anders].reverse()))).toEqual([
+      'dick',
+      'dünn',
+      'dünn',
+      undefined,
+    ]);
+    // the cords of the data, reversed: the same result
+    expect([4.05, 3.24, 2.73].map((mm) => passt(mm, [...D.loch.paracords].reverse()))).toEqual([
+      '550er',
+      '425er',
+      '275er',
+    ]);
+  });
+
+  it('the softness comes from the data: another limit moves the border, a soft cord of other data goes through as well', () => {
+    const spaeter = D.loch.paracords.map((p) => (p.weich ? { ...p, weich: { ...p.weich, ab_mm: 2.8 } } : p));
+    expect([2.8, 2.79, 2.74].map((mm) => passt(mm, spaeter))).toEqual(['425er', '275er', '275er']);
+    const ohne: Paracord[] = D.loch.paracords.map((p) => ({ typ: p.typ, mm: p.mm, status: p.status }));
+    expect([3.01, 3, 2.74].map((mm) => passt(mm, ohne))).toEqual(['425er', '275er', '275er']);
+    const anders: Paracord[] = [
+      { typ: 'dünn', mm: 1.5, status: 'quelle', weich: { ab_mm: 1.3, status: 'regel' } },
+      { typ: 'dick', mm: 5, status: 'quelle' },
+    ];
+    expect([5.01, 5, 1.5, 1.3, 1.29].map((mm) => passt(mm, anders))).toEqual([
+      'dick',
+      'dünn',
+      'dünn',
+      'dünn',
+      undefined,
+    ]);
+    expect(t.loch(1.3, passendesParacord(1.3, anders), anders)).toBe(
+      'Durch das kleinste Loch (1,30 mm) passt Paracord bis 1,5 mm (dünn), weil es weich genug ist.',
+    );
+    expect(t.loch(1.51, passendesParacord(1.51, anders), anders)).toBe(
+      'Durch das kleinste Loch (1,51 mm) passt rechnerisch Paracord bis 1,5 mm (dünn).',
+    );
+  });
+});
+
+describe('the line on the hole', () => {
+  it('rechnerisch for a hole wider than the cord, with the diameter to two decimals', () => {
+    expect(lochText(4.05)).toBe('Durch das kleinste Loch (4,05 mm) passt rechnerisch Paracord bis 4 mm (550er).');
+    expect(lochText(3.24)).toBe('Durch das kleinste Loch (3,24 mm) passt rechnerisch Paracord bis 3 mm (425er).');
+    expect(lochText(4)).toBe('Durch das kleinste Loch (4,00 mm) passt rechnerisch Paracord bis 3 mm (425er).');
+    expect(lochText(2.41)).toBe('Durch das kleinste Loch (2,41 mm) passt rechnerisch Paracord bis 2,4 mm (275er).');
+    expect(lochText(15)).toBe('Durch das kleinste Loch (15,00 mm) passt rechnerisch Paracord bis 4 mm (550er).');
+  });
+
+  it('from 2.74 up to 3 mm: the 425er, because it is soft enough (second addendum of 27 December 2026)', () => {
+    for (const mm of [2.74, 2.9, 3])
+      expect(lochText(mm), `${mm} mm`).toBe(
+        `Durch das kleinste Loch (${String(mm.toFixed(2)).replace('.', ',')} mm) passt Paracord bis 3 mm (425er), weil es weich genug ist.`,
+      );
+    expect(lochText(3.01)).toBe('Durch das kleinste Loch (3,01 mm) passt rechnerisch Paracord bis 3 mm (425er).');
+  });
+
+  it('none of the three, with their thicknesses from the data; an empty field asks the reader to measure', () => {
+    expect(lochText(2.3)).toBe('Durch das kleinste Loch (2,30 mm) passt keins der drei Paracords (2,4, 3 und 4 mm).');
+    expect(lochText(2.4)).toBe('Durch das kleinste Loch (2,40 mm) passt keins der drei Paracords (2,4, 3 und 4 mm).');
+    expect(lochText(Number.NaN)).toBe('Miss das kleinste Loch, dann sagt dir der Rechner, welches Paracord passt.');
+    const anders = D.loch.paracords.map((p) => (p.typ === '275er' ? { ...p, mm: 2.2 } : p));
+    expect(t.loch(2, passendesParacord(2, anders), anders)).toBe(
+      'Durch das kleinste Loch (2,00 mm) passt keins der drei Paracords (2,2, 3 und 4 mm).',
+    );
+  });
+
+  it('how many cords none of fits through comes from the data, as a word', () => {
+    const keins = (paracords: Paracord[]) => t.loch(1, passendesParacord(1, paracords), paracords);
+    const zwei = D.loch.paracords.filter((p) => p.typ !== '275er');
+    expect(keins(zwei)).toBe('Durch das kleinste Loch (1,00 mm) passt keins der zwei Paracords (3 und 4 mm).');
+    const vier = [...D.loch.paracords, { typ: '95er', mm: 1.6, status: 'quelle' } as Paracord];
+    expect(keins(vier)).toBe(
+      'Durch das kleinste Loch (1,00 mm) passt keins der vier Paracords (1,6, 2,4, 3 und 4 mm).',
+    );
+  });
+
+  it('the two folded sentences: the preset Wildo striker of the Ours Furtif XL, the holes measured from a photo', () => {
+    expect(t.oursStriker).toBe(
+      'Beim Ours Furtif XL ist der Wildo-Striker voreingestellt, die Griffverlängerung am Originalstriker habe ich nicht gemessen.',
+    );
+    expect(t.lochHerkunft).toBe('Die Lochdurchmesser meiner Sets sind aus einem Foto vermessen.');
+  });
+
+  it('the range of a field without a default names no default', () => {
+    expect(t.bereich(1, 15, 'mm')).toBe('1 bis 15 mm');
+    expect(t.bereich(0, 20, 'cm', 5)).toBe('0 bis 20 cm, Standard 5');
+  });
+});
+
+describe('schnurTeile: the holes of the measured parts', () => {
+  const teile = schnurTeile(produkteAusDateien(), 'de');
+
+  it('every rod and striker offered has its hole (loch_mm of its product file), nothing else is listed', () => {
+    const alle = produkteAusDateien();
+    const angeboten = [...teile.staebe, ...teile.striker].map((s) => s.id);
+    expect(Object.keys(teile.loecher).sort()).toEqual([...angeboten].sort());
+    for (const id of angeboten) expect(teile.loecher[id], id).toBe(messungen(alle, id).loch_mm);
+    // control: the values of the operator's check
+    expect(teile.loecher['stab-ours-furtif-xl']).toBe(5.71);
+    expect(teile.loecher['striker-wildo-fire-flash-pro-large']).toBe(2.74);
+    expect(teile.loecher['striker-light-my-fire-army']).toBe(4.05);
+  });
+
+  it('every hole lies inside the field (1 to 15 mm) and on its step (0.01 mm)', () => {
+    const r = D.loch.regler;
+    for (const [id, mm] of Object.entries(teile.loecher)) {
+      expect(mm, id).toBeGreaterThanOrEqual(r.min);
+      expect(mm, id).toBeLessThanOrEqual(r.max);
+      expect(Math.abs((mm - r.min) / r.step - Math.round((mm - r.min) / r.step)), `${id}: ${mm}`).toBeLessThan(1e-9);
+    }
+  });
+
+  it('the operator’s check: each rod with the striker of its set, the smaller hole and the cord through it', () => {
+    const paare = Object.fromEntries(
+      teile.staebe.map((s) => {
+        const mm = Math.min(teile.loecher[s.id], teile.loecher[s.striker]);
+        return [s.id, [mm, passt(mm)]];
+      }),
+    );
+    expect(paare['stab-ours-furtif-xl']).toEqual([2.74, '425er']);
+    expect(paare['stab-wildo-fire-flash-pro-large']).toEqual([2.74, '425er']);
+    expect(paare['stab-light-my-fire-army']).toEqual([4.05, '550er']);
+    expect(paare['stab-lebe-die-wildnis-xxl']).toEqual([3.24, '425er']);
+  });
+
+  it('takes the holes from the product data: a changed hole changes the list, a part without one has none', () => {
+    const neu = schnurTeile(
+      produkte((alle) => {
+        messungen(alle, 'striker-sharpal-129n').loch_mm = 3.33;
+        delete messungen(alle, 'striker-ember-rock-xxl').loch_mm;
+        return alle;
+      }),
+      'de',
+    );
+    expect(neu.loecher['striker-sharpal-129n']).toBe(3.33);
+    expect('striker-ember-rock-xxl' in neu.loecher).toBe(false);
+    // the striker stays in the choice: its extension is measured
+    expect(neu.striker.map((s) => s.id)).toContain('striker-ember-rock-xxl');
   });
 });

@@ -17,10 +17,14 @@
 // another button than the left one and a press on a <select> do not hold the hint back. Leaving by key (Tab, Enter)
 // corrects at once. The same correction again is set again as one new text node (one change of the live region, so a
 // screen reader reads it again, once); Enter and then Tab read it once. The line under the choice of a measured rod in
-// the lifetime calculator is shown while a rod is chosen, so it does not wait for the end of a press (27 December 2026;
-// only a hidden line waits, see nachDemDruck): when a press leaves a number field or the mouse drags a slider, the
-// choice jumps to „Eigener Stab“ and the line says „Wert geändert: …“ together, while the button is held, and the
-// announcement leads with it; a change of the line still waiting for the release does not overwrite it afterwards.
+// the lifetime calculator is shown while a rod is chosen (operator, 27 December 2026, part A 4 of the order): when the
+// mouse drags a slider, the choice jumps to „Eigener Stab“ and the line says „Wert geändert: …“ together, while the
+// button is held, and a change of the line still waiting for the release does not overwrite it afterwards; when a
+// press leaves a number field, the choice jumps at once and the announcement leads with „Wert geändert: …“, but the
+// line keeps its text until the press is over (it may wrap to another number of lines and move the target, as with
+// the Silent Bushcraft XXXL at 390 px), then says „Wert geändert: …“. An error while the result is written on leaving a
+// field does not leave the page in that state: a slider dragged afterwards still changes the line while the button is
+// held (try/finally in verbindeRegler).
 // The page runs on Playwright's clock, paused after loading: time passes only where the test lets the reader pause, so
 // nothing waits for a fixed time. The numbers of the ranges come from src/data/rechner.json, the wording is written
 // out. Behaviour on a phone, where the page moved: one project. The calculators as such: rechner.spec.ts,
@@ -430,7 +434,7 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
     const geaendert = normal((await info.getAttribute('data-geaendert')) ?? '');
     expect(geaendert).toBe('Wert geändert: Die Auswahl steht jetzt auf „Eigener Stab“.');
 
-    await test.step('lifetime calculator, a measured rod, 0 typed and a press elsewhere: the line of the rod is shown, so it says „Wert geändert“ at once with the jump of the choice, before the release; the announcement leads with it; the release changes nothing more', async () => {
+    await test.step('lifetime calculator, a measured rod, 0 typed and a press elsewhere: the choice jumps at once and the announcement leads with „Wert geändert“, the line of the rod keeps its text until the release, then says „Wert geändert“', async () => {
       const ansage = lebensdauer.locator('[data-ansage]');
       const zeile = normal(await stabMitLaengsterZeile(page));
       await expect(info, 'control: the line of the rod is shown before the press').toBeVisible();
@@ -441,14 +445,15 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
       await expect(wahl, 'the choice before the press').toHaveValue(gewaehlt);
       expect(await jetzt(info), 'line before the press').toBe(zeile);
       await druecke(page, alter.locator('legend'));
-      // read at once, no time has passed on the page: choice and line together
-      expect([await wahl.inputValue(), await jetzt(info)], 'choice and line on the press').toEqual(['', geaendert]);
+      // read at once, no time has passed on the page: the choice jumped, the line still says what it said
+      expect([await wahl.inputValue(), await jetzt(info)], 'choice and line on the press').toEqual(['', zeile]);
       await expect(info).toBeVisible();
-      // the announcement waits 400 ms for a pause, the press goes on
+      // the announcement waits 400 ms for a pause, the press goes on: it leads with the jump all the same
       await page.clock.runFor(PAUSE_MS);
       expect(normal((await ansage.textContent()) ?? ''), 'announcement while pressed').toMatch(
         new RegExp(`^${geaendert.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\S`),
       );
+      expect(await jetzt(info), 'line while pressed').toBe(zeile);
       await page.mouse.up();
       await page.clock.runFor(TASTE_MS);
       expect([await wahl.inputValue(), await jetzt(info)], 'choice and line after the release').toEqual([
@@ -523,6 +528,64 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
       await expect(info).toBeVisible();
     });
     expect(fehler).toEqual([]);
+  });
+
+  test('lifetime calculator: an error while the result is written on leaving a field does not hold back the line of the rod afterwards; a drag of a slider still changes it while the button is held', async ({
+    page,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
+    await laden(page, 'rechner/');
+    const lebensdauer = page.locator('[data-rechner="lebensdauer"]');
+    const wahl = lebensdauer.locator('#ld-stab');
+    const info = lebensdauer.locator('#ld-stab-info');
+    const feld = lebensdauer.locator('#ld-nutzbare_laenge_cm-zahl');
+    const laenge = lebensdauer.locator('#ld-nutzbare_laenge_cm');
+    const geaendert = normal((await info.getAttribute('data-geaendert')) ?? '');
+    const zeile = normal(await stabMitLaengsterZeile(page));
+    const stab = await wahl.inputValue();
+    const stabLaenge = Number(await wahl.locator('option:checked').getAttribute('data-nutzbare_laenge_cm'));
+
+    // Once, inside the "change" of leaving a field: writing the result throws (a capturing listener of the calculator
+    // arms it, so typing before is not affected).
+    await lebensdauer.evaluate((root) => {
+      const echt = Element.prototype.querySelectorAll;
+      let scharf = false;
+      root.addEventListener('change', () => (scharf = true), { capture: true, once: true });
+      Object.defineProperty(root, 'querySelectorAll', {
+        configurable: true,
+        value(this: Element, auswahl: string) {
+          if (scharf && auswahl === '[data-feld="satz"]') {
+            scharf = false;
+            throw new Error('Testfehler beim Verlassen des Felds');
+          }
+          return echt.call(this, auswahl);
+        },
+      });
+    });
+    const wert = stabLaenge === L.nutzbare_laenge_cm.min ? L.nutzbare_laenge_cm.max : L.nutzbare_laenge_cm.min;
+    await feld.fill(de(wert));
+    await expect(wahl, 'control: typing made the choice jump').toHaveValue('');
+    await page.keyboard.press('Tab');
+    await expect
+      .poll(() => fehler, 'control: leaving the field threw')
+      .toEqual(['Testfehler beim Verlassen des Felds']);
+
+    await wahl.selectOption(stab);
+    await expect(info).toHaveText(zeile);
+    const box = await inDerMitte(laenge);
+    await page.mouse.move(box.x + box.width * 0.15, box.y + box.height / 2);
+    await page.mouse.down();
+    expect(Number(await laenge.inputValue()), 'control: the press moved the slider off the rod').not.toBe(stabLaenge);
+    // read at once, the button still held and the clock standing still
+    expect([await wahl.inputValue(), await jetzt(info)], 'choice and line while the button is held').toEqual([
+      '',
+      geaendert,
+    ]);
+    await page.mouse.up();
+    await page.clock.runFor(TASTE_MS);
+    expect([await wahl.inputValue(), await jetzt(info)], 'choice and line after the release').toEqual(['', geaendert]);
+    expect(fehler, 'no other error').toEqual(['Testfehler beim Verlassen des Felds']);
   });
 
   // A touch screen, as on a phone: the finger sends "pointerup" before the "mousedown" that leaves the field.

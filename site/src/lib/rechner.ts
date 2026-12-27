@@ -505,6 +505,17 @@ export interface SchnurDaten {
   knoten: { cm: number; status: Status };
   reserve: Record<SchnurArt, { cm: number; status: Status }>;
   regler: Record<'gesamtlaenge_cm' | 'stab_cm' | 'striker_cm', Regler>;
+  /** The check for paracord: the field for the smallest hole (empty as delivered) and the thickness of the cords. */
+  loch: { regler: Omit<Regler, 'default'>; paracords: Paracord[] };
+}
+
+export interface Paracord {
+  typ: string;
+  /** Thickness of the cord. */
+  mm: number;
+  status: Status;
+  /** Soft enough to go through a hole from this diameter on, even one not wider than the cord. */
+  weich?: { ab_mm: number; status: Status };
 }
 
 export interface SchnurEingabe {
@@ -542,4 +553,14 @@ export function berechneSchnur(e: SchnurEingabe, d: SchnurDaten): SchnurErgebnis
     zuschnitt_cm: Math.ceil(Number((2 * (schlaufe + d.knoten.cm)).toFixed(6))),
     gemessen: e.gesamtlaenge_cm >= bereich.min && e.gesamtlaenge_cm <= bereich.max,
   };
+}
+
+/**
+ * The thickest paracord that goes through a hole of this diameter: a hole wider than the cord lets it through, and a
+ * soft cord (`weich`) also goes through from its own smallest hole on.
+ */
+export function passendesParacord(loch_mm: number, paracords: readonly Paracord[]): Paracord | undefined {
+  return paracords
+    .filter((p) => p.mm < loch_mm || (p.weich !== undefined && loch_mm >= p.weich.ab_mm))
+    .sort((a, b) => b.mm - a.mm)[0];
 }

@@ -4,15 +4,20 @@
 // The calculator (RechnerSchnur.astro), as delivered, so without JavaScript: the H2 with the anchor rechner-schnur and
 // one sentence; „Welcher Stab?“ (native select: „Eigener Stab“ first and chosen, then the 11 measured rods with a cord
 // hole, their values as data attributes from the product files); the overall length; „Welcher Striker?“ (the same with
-// the 11 measured strikers); the sentence on how to measure; both handle extensions; the kind of cord (Shockcord
-// chosen, Paracord); the result for the start values (15 / 5 / 7, shockcord): „Schneide 105 cm Shockcord ab.“ and the
+// the 11 measured strikers); the sentence on how to measure; both handle extensions, side by side in div.regler-paar,
+// the range below each field for screen readers only (part A 1 of 27 December 2026); the kind of cord (Shockcord
+// chosen, Paracord); the field „Kleinstes Loch an Stab und Striker“ (mm, 1 to 15, step 0.01, empty, may stay empty) in
+// a hidden block, shown by the script only with paracord, and its line of the result, hidden and empty (part A 3; every
+// rod and striker offered carries its hole loch_mm from the product files); the result for the start values (15 / 5 / 7,
+// shockcord): „Schneide 105 cm Shockcord ab.“ and the
 // loop 47,4 cm, number and unit kept together, as large as a tile value by a class (no inline style); the visible hint
 // (rough guide from own measurements, thread through both holes first, figure-eight knot, try a pull; nothing on wearing
 // the set round the neck, operator's addendum of 27 December 2026); „So rechnet der Rechner“ closed, with the formula
-// („Zuglänge“, not „Zug“), the twelve rods, reserve and knot, the mean length of a pull, and the rod without a hole
-// (only there). Each statement once; „Griffverlängerung“ with „Paracordverlängerung“ in brackets once. Each choice is
+// („Zuglänge“, not „Zug“), the twelve rods, reserve and knot, the mean length of a pull, the preset Wildo striker of
+// the Ours Furtif XL (only while its set brings that striker), the rod without a hole (only there) and the holes measured
+// from a photo. Each statement once; „Griffverlängerung“ with „Paracordverlängerung“ in brackets once. Each choice is
 // described by the line below it. A measured part outside the range of its field or finer than its step stops the
-// build. The logic and the parts themselves: rechner-schnur.test.ts; the behaviour in the browser: the spec
+// build, its hole too. The logic and the parts themselves: rechner-schnur.test.ts; the behaviour in the browser: the spec
 // that comes with the article.
 //
 // The mark <!-- rechner-schnur -->, a paragraph of its own in the Markdown (Ueberschriften.astro, src/lib/rechner-marke.ts):
@@ -280,8 +285,10 @@ describe('the calculator as delivered (without JavaScript)', () => {
       '<legend>Schnur</legend>',
       'value="shockcord"',
       'value="paracord"',
+      '<label for="sr-loch_mm"',
       'data-feld="satz"',
       'data-feld="schlaufe"',
+      'data-loch-satz',
       'role="note"',
       '<details class="aufklapp">',
     ];
@@ -318,10 +325,16 @@ describe('the calculator as delivered (without JavaScript)', () => {
     expect(klassen(alle.find((e) => attr(e, 'data-feld') === 'satz')!)).toEqual(['ergebnis-satz', 'ergebnis-gross']);
     expect(alle.filter((e) => hatAttr(e, 'style')).map((e) => `<${e.name}${e.attrs}>`)).toEqual([]);
     const css = readFileSync(new URL('../../src/styles/global.css', import.meta.url), 'utf8');
-    const regeln = [...css.matchAll(/(^|\})\s*([^{}]*)\{([^{}]*)\}/g)].filter((m) => /\.ergebnis-gross\b/.test(m[2]));
-    expect(regeln.map((m) => m[2].replace(/\/\*[\s\S]*?\*\//g, '').trim())).toEqual(['.ergebnis-gross']);
-    expect(regeln[0][3]).toMatch(/font-size:\s*1\.5rem;/);
-    expect(regeln[0][3]).toMatch(/font-weight:\s*700;/);
+    // Every rule: the lookbehind leaves the closing brace of the rule before for the next match (without it, a match
+    // that consumes it skips the rule right after, so only every other rule would be seen).
+    const alleRegeln = [...css.matchAll(/(?<=^|\})\s*([^{}]*)\{([^{}]*)\}/g)];
+    const regeln = alleRegeln.filter((m) => /\.ergebnis-gross\b/.test(m[1]));
+    expect(regeln.map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim())).toEqual(['.ergebnis-gross']);
+    expect(regeln[0][2]).toMatch(/font-size:\s*1\.5rem;/);
+    expect(regeln[0][2]).toMatch(/font-weight:\s*700;/);
+    // control: two rules right after each other are both found
+    const paar = alleRegeln.map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim());
+    expect(paar).toEqual(expect.arrayContaining(['.regler-paar', '.regler-paar > .regler', '.regler-paar label']));
     // the hint outside the measured range is there for the script, hidden at the start values
     const ungemessen = alle.find((e) => hatAttr(e, 'data-ungemessen'))!;
     expect(hatAttr(ungemessen, 'hidden')).toBe(true);
@@ -332,9 +345,9 @@ describe('the calculator as delivered (without JavaScript)', () => {
     const werte = Object.fromEntries(
       alle
         .filter((e) => e.name === 'input' && attr(e, 'data-zahl'))
-        .map((e) => [attr(e, 'data-zahl'), attr(e, 'value')]),
+        .map((e) => [attr(e, 'data-zahl'), attr(e, 'value') ?? (hatAttr(e, 'value') ? '' : undefined)]),
     );
-    expect(werte).toEqual({ gesamtlaenge_cm: '15', stab_cm: '5', striker_cm: '7' });
+    expect(werte).toEqual({ gesamtlaenge_cm: '15', stab_cm: '5', striker_cm: '7', loch_mm: '' });
     for (const id of ['sr-stab', 'sr-striker']) {
       const wahl = alle.find((e) => e.name === 'select' && attr(e, 'id') === id)!;
       const optionen = alle.filter((e) => e.name === 'option' && e.eltern === wahl);
@@ -403,28 +416,39 @@ describe('the calculator as delivered (without JavaScript)', () => {
         striker_cm: Number(attr(o, 'data-striker_cm')),
       })),
     ).toEqual(striker);
+    // every part offered carries the diameter of its hole, as in its product file (the script fills the field with it)
+    const loecher = Object.fromEntries(
+      produkteAusDateien().flatMap((p) =>
+        p.data.messungen?.loch_mm === undefined ? [] : [[p.id, p.data.messungen.loch_mm]],
+      ),
+    );
+    for (const o of [...optionen('sr-stab'), ...optionen('sr-striker')])
+      expect(attr(o, 'data-loch_mm'), attr(o, 'value')).toBe(String(loecher[attr(o, 'value')!]));
+    // the own parts carry none
+    expect(html).not.toMatch(/<option value=""[^>]*data-loch_mm/);
     // the striker a rod brings is one of the choice
     const strikerIds = optionen('sr-striker').map((o) => attr(o, 'value'));
     for (const o of optionen('sr-stab')) expect(strikerIds, attr(o, 'value')).toContain(attr(o, 'data-striker'));
     expect(text(html)).not.toMatch(/Silent Bushcraft[\s\S]*Silent Bushcraft/);
   });
 
-  it('the number fields: range, step and unit of rechner.json, the range below each, every control labelled', async () => {
+  it('the number fields: range, step and unit of rechner.json, the range below each for screen readers only, every control labelled', async () => {
     const html = await rechner();
     const alle = elemente(html);
     const ids = new Set(alle.map((e) => attr(e, 'id')).filter(Boolean));
-    const r = daten.schnur.regler;
-    for (const [name, bereich] of [
-      ['gesamtlaenge_cm', `5 bis 30${NB}cm, Standard 15`],
-      ['stab_cm', `0 bis 20${NB}cm, Standard 5`],
-      ['striker_cm', `0 bis 20${NB}cm, Standard 7`],
+    const r = { ...daten.schnur.regler, loch_mm: daten.schnur.loch.regler };
+    for (const [name, bereich, einheit] of [
+      ['gesamtlaenge_cm', `5 bis 30${NB}cm, Standard 15`, 'cm'],
+      ['stab_cm', `0 bis 20${NB}cm, Standard 5`, 'cm'],
+      ['striker_cm', `0 bis 20${NB}cm, Standard 7`, 'cm'],
+      ['loch_mm', `1 bis 15${NB}mm`, 'mm'],
     ] as const) {
       const feld = alle.find((e) => e.name === 'input' && attr(e, 'data-zahl') === name)!;
       expect(feld, name).toBeDefined();
       expect(
         [attr(feld, 'data-min'), attr(feld, 'data-max'), attr(feld, 'data-step'), attr(feld, 'data-einheit')],
         name,
-      ).toEqual([String(r[name].min), String(r[name].max), String(r[name].step), 'cm']);
+      ).toEqual([String(r[name].min), String(r[name].max), String(r[name].step), einheit]);
       expect([attr(feld, 'type'), attr(feld, 'inputmode'), attr(feld, 'autocomplete')], name).toEqual([
         'text',
         'decimal',
@@ -437,12 +461,20 @@ describe('the calculator as delivered (without JavaScript)', () => {
         expect(ids.has(id), `${name}: #${id}`).toBe(true);
       const bereichEl = alle.find((e) => attr(e, 'id') === `sr-${name}-bereich`)!;
       expect(text(innen(html, bereichEl)), name).toBe(bereich);
+      // not visible: read by screen readers as the description of the field (part A 1 of 27 December 2026)
+      expect(klassen(bereichEl), name).toEqual(['sr-only']);
+      expect(beschrieben, name).toContain(`sr-${name}-bereich`);
       // the label and the unit name the field
       const label = alle.find((e) => e.name === 'label' && attr(e, 'for') === `sr-${name}`)!;
       expect(text(innen(html, label)), name).toBe(r[name].label);
-      // the sentence on measuring describes both extensions, not the overall length
-      expect(beschrieben.includes('sr-messen'), name).toBe(name !== 'gesamtlaenge_cm');
+      // the sentence on measuring describes both extensions, not the overall length or the hole
+      expect(beschrieben.includes('sr-messen'), name).toBe(name === 'stab_cm' || name === 'striker_cm');
     }
+    // nothing visible says the range or a default any more
+    expect(alle.filter((e) => klassen(e).includes('regler-bereich'))).toEqual([]);
+    const sichtbar = text(html.replace(/<p class="sr-only"[^>]*>[\s\S]*?<\/p>/g, ''));
+    expect(sichtbar, 'visible text').not.toMatch(/Standard \d/);
+    for (const b of [`5 bis 30${NB}cm`, `0 bis 20${NB}cm`, `1 bis 15${NB}mm`]) expect(sichtbar, b).not.toContain(b);
     for (const e of alle.filter((x) => x.name === 'select' || (x.name === 'input' && attr(x, 'type') !== 'radio'))) {
       const id = attr(e, 'id')!;
       expect(
@@ -471,7 +503,8 @@ describe('the calculator as delivered (without JavaScript)', () => {
       'Grobe Orientierung aus meinen eigenen Messungen. Fädle die Schnur erst durch beide Löcher, knote sie dann mit einem Sackstich und probiere einen Zug.',
     );
     expect(vorfahren(hinweis)).not.toContain(details);
-    // folded: formula, twelve rods, mean pull, stretch of shockcord, reserve and knot as the operator's rule, no hole
+    // folded: formula, twelve rods, mean pull, stretch of shockcord, reserve and knot as the operator's rule, the preset
+    // striker of the Ours Furtif XL, no hole, the holes measured from a photo
     expect(eingeklappt).toBe(
       [
         'So rechnet der Rechner',
@@ -480,7 +513,9 @@ describe('the calculator as delivered (without JavaScript)', () => {
         `Zuschnitt = 2 × (Schlaufe + 5${NB}cm für den Knoten), auf ganze cm aufgerundet.`,
         'Die Formel für die Zuglänge ist aus zwölf Stäben berechnet. Sie ergibt eine mittlere Zuglänge, einzelne Züge waren länger. Bei Shockcord gleicht die Dehnung das aus.',
         `Reserve: bei Paracord 5${NB}cm, bei Shockcord keine. Reserve und Knoten sind meine Regel.`,
+        'Beim Ours Furtif XL ist der Wildo-Striker voreingestellt, die Griffverlängerung am Originalstriker habe ich nicht gemessen.',
         'Zur Auswahl fehlt Silent Bushcraft XXXL: kein Schnurloch.',
+        'Die Lochdurchmesser meiner Sets sind aus einem Foto vermessen.',
       ].join(' '),
     );
     const ganz = text(html);
@@ -497,6 +532,10 @@ describe('the calculator as delivered (without JavaScript)', () => {
       ['Silent Bushcraft', eingeklappt],
       ['kein Schnurloch', eingeklappt],
       ['23,62', eingeklappt],
+      ['Originalstriker', eingeklappt],
+      ['voreingestellt', eingeklappt],
+      ['Foto', eingeklappt],
+      ['Lochdurchmesser', eingeklappt],
     ] as const) {
       expect(zaehle(ganz, aussage), aussage).toBe(1);
       expect(wo, aussage).toContain(aussage);
@@ -512,6 +551,121 @@ describe('the calculator as delivered (without JavaScript)', () => {
     expect(ganz).not.toMatch(/[–—]/);
     expect(ganz).not.toMatch(/\b(wir|uns|unser\w*)\b/i);
     expect(ganz).not.toMatch(/"/);
+  });
+
+  it('the two extensions side by side: one div.regler-paar with their two fields in order, nothing else in it', async () => {
+    const html = await rechner();
+    const alle = elemente(html);
+    const paare = alle.filter((e) => klassen(e).includes('regler-paar'));
+    expect(paare, 'div.regler-paar').toHaveLength(1);
+    const kinder = alle.filter((e) => e.eltern === paare[0]);
+    expect(kinder.map((e) => `${e.name}.${klassen(e).join('.')}`)).toEqual(['div.regler', 'div.regler']);
+    expect(
+      kinder.map((k) =>
+        attr(
+          alle.find((e) => e.name === 'input' && vorfahren(e).includes(k))!,
+          'data-zahl',
+        ),
+      ),
+    ).toEqual(['stab_cm', 'striker_cm']);
+    // the sentence on measuring stands right before the pair
+    expect(alle[alle.indexOf(paare[0]) - 1].attrs).toContain('id="sr-messen"');
+  });
+
+  it('the field for the hole: in a hidden block after the kind of cord, empty and allowed to stay empty, its line hidden and empty', async () => {
+    const html = await rechner();
+    const alle = elemente(html);
+    const feld = alle.find((e) => e.name === 'input' && attr(e, 'data-zahl') === 'loch_mm')!;
+    expect(attr(feld, 'value') ?? '', 'empty as delivered').toBe('');
+    expect(hatAttr(feld, 'data-leer'), 'may stay empty').toBe(true);
+    expect([attr(feld, 'type'), attr(feld, 'inputmode'), attr(feld, 'autocomplete')]).toEqual([
+      'text',
+      'decimal',
+      'off',
+    ]);
+    // hidden as delivered (shockcord): the block with the field, shown by the script only with paracord
+    const block = vorfahren(feld).find((e) => hatAttr(e, 'data-loch'))!;
+    expect(block, 'div[data-loch]').toBeDefined();
+    expect([block.name, hatAttr(block, 'hidden')]).toEqual(['div', true]);
+    const fieldset = alle.find((e) => e.name === 'fieldset')!;
+    expect(block.start, 'after the kind of cord').toBeGreaterThanOrEqual(fieldset.ende);
+    const satz = alle.find((e) => attr(e, 'data-feld') === 'satz')!;
+    expect(block.ende, 'before the result').toBeLessThan(satz.start);
+    // the only fields that may be empty
+    expect(alle.filter((e) => hatAttr(e, 'data-leer')).map((e) => attr(e, 'data-zahl'))).toEqual(['loch_mm']);
+    // its label and unit
+    const label = alle.find((e) => e.name === 'label' && attr(e, 'for') === 'sr-loch_mm')!;
+    expect(text(innen(html, label))).toBe('Kleinstes Loch an Stab und Striker');
+    expect(
+      text(
+        innen(
+          html,
+          alle.find((e) => attr(e, 'id') === 'sr-loch_mm-einheit')!,
+        ),
+      ),
+    ).toBe('mm');
+    // the line of the result: a paragraph in the result, after the loop, hidden and empty
+    const zeilen = alle.filter((e) => hatAttr(e, 'data-loch-satz'));
+    expect(zeilen).toHaveLength(1);
+    expect([zeilen[0].name, hatAttr(zeilen[0], 'hidden'), innen(html, zeilen[0])]).toEqual(['p', true, '']);
+    const schlaufe = alle.find((e) => attr(e, 'data-feld') === 'schlaufe')!;
+    expect(zeilen[0].eltern).toBe(schlaufe.eltern);
+    expect(alle.indexOf(zeilen[0])).toBe(alle.indexOf(schlaufe) + 1);
+    // nothing of the check as delivered
+    expect(text(html)).not.toMatch(/passt rechnerisch|Paracords|Miss das kleinste Loch/);
+  });
+
+  it('the sentence on the Ours Furtif XL only while its set brings the Wildo striker', async () => {
+    const mitStriker = (striker: string) => () =>
+      produkteAusDateien().map((p) => {
+        if (p.id === 'set-ours-furtif-xl-wildo-striker')
+          Object.assign(p.data.messungen!, { striker: { id: striker, collection: 'produkte' } });
+        return p;
+      });
+    const satz = 'Beim Ours Furtif XL ist der Wildo-Striker voreingestellt';
+    expect(text(await rechner())).toContain(satz);
+    const ohne = await rechner(mitStriker('striker-sharpal-129n'));
+    expect(ohne, 'control: the rod brings the Sharpal now').toMatch(
+      /value="stab-ours-furtif-xl"[^>]*data-striker="striker-sharpal-129n"/,
+    );
+    expect(text(ohne)).not.toContain(satz);
+  });
+
+  it('a measured hole outside the field (1 to 15 mm) or finer than its step (0.01 mm) stops the build', async () => {
+    const mit = (id: string, wert: number) => () =>
+      produkteAusDateien().map((p) => {
+        if (p.id === id) Object.assign(p.data.messungen!, { loch_mm: wert });
+        return p;
+      });
+    for (const [id, wert] of [
+      ['stab-ember-rock-xxl', 0.99],
+      ['stab-ember-rock-xxl', 15.01],
+      ['striker-sharpal-129n', 0.5],
+    ] as const)
+      await expect(rechner(mit(id, wert)), `${id} ${wert}`).rejects.toThrow(
+        `Cord calculator: loch_mm of "${id}" is outside the range`,
+      );
+    await expect(rechner(mit('striker-sharpal-129n', 4.845))).rejects.toThrow(
+      'Cord calculator: loch_mm of "striker-sharpal-129n" is finer than the step of its field',
+    );
+    // the ends and values on the step, also where floating point leaves a residue ((4.35 - 1) / 0.01 = 334.99999999999994)
+    expect((4.35 - 1) / 0.01).not.toBe(335);
+    const html = await rechner(() => {
+      const alle = mit('stab-ember-rock-xxl', 1)();
+      return alle.map((p) =>
+        p.id === 'striker-sharpal-129n'
+          ? (Object.assign(p.data.messungen!, { loch_mm: 15 }), p)
+          : p.id === 'stab-bushmen-hardy-xl'
+            ? (Object.assign(p.data.messungen!, { loch_mm: 4.35 }), p)
+            : p,
+      );
+    });
+    for (const stelle of [
+      /value="stab-ember-rock-xxl"[^>]*data-loch_mm="1"/,
+      /value="striker-sharpal-129n"[^>]*data-loch_mm="15"/,
+      /value="stab-bushmen-hardy-xl"[^>]*data-loch_mm="4.35"/,
+    ])
+      expect(html).toMatch(stelle);
   });
 
   it('a measured part outside the range of its field stops the build, inside it does not', async () => {

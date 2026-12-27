@@ -464,7 +464,7 @@ veröffentlicht ist; die Übersetzung bekommt genau diesen Slug.
 | `striker-worauf-achten`              | `buying-a-striker`                 | veröffentlicht                                                                                                             |
 | `feuerstahl-fuer-linkshaender`       | `ferro-rods-for-left-handers`      | geplant (deutsches Original ist Entwurf); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`, `ferro-rods-with-children` |
 | `feuerstahl-stablaenge`              | `ferro-rod-length`                 | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-striker`                                            |
-| `verbindung-shockcord-worauf-achten` | `buying-a-tether`                  | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`                      |
+| `verbindung-shockcord-worauf-achten` | `buying-a-tether`                  | geplant (deutsches Original veröffentlicht); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`                           |
 | `feuer-machen-regeln-sicherheit`     | `lighting-a-fire-rules-and-safety` | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `ferro-rods-with-children`              |
 
 ## Produktseiten und ihre englischen Adressen

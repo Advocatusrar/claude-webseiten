@@ -4,8 +4,11 @@
 //   seen by screen readers, and the results of the set finder in their <template>s, which its script copies into the
 //   page), no number is followed by a normal space or line break and a unit, also not with inline markup (bold, a link
 //   …) between them. Code is left out. The one exception: the entries (<option>) of the dropdowns of the calculators
-//   pages ("Welcher Stab?" / "Which rod?"). The texts the scripts of the calculators and the set finder write after a
-//   change: rechner.spec.ts, comparison-rechner.spec.ts, setfinder.spec.ts.
+//   ("Welcher Stab?" / "Which rod?"), on the calculators pages and wherever a calculator stands (section.rechner
+//   [data-rechner], the cord calculator in its article since 27 December 2026: „Forest Fundamentals Beast 8 Zoll“);
+//   the dropdowns of other components (the set finder) are not excepted. The texts the scripts of the calculators and
+//   the set finder write after a change: rechner.spec.ts, comparison-rechner.spec.ts, setfinder.spec.ts,
+//   rechner-schnur.spec.ts.
 // - unchanged: the head (title, meta tags, JSON-LD), the attributes of every tag in the body (alt, aria-label,
 //   data-label, data-zeile, href, id …), the Markdown versions of the articles and llms.txt have no no-break space
 //   between a number and a unit.
@@ -111,6 +114,8 @@ for (const sprache of ['de', 'en'] as const) {
 
       const fehler: string[] = [];
       const gesehen = { kopf: 0, attribute: 0, markdown: 0, llms: 0, vorlagen: 0, optionen: 0 };
+      /** Pages other than the calculators page with a calculator and its dropdown (the exception there too). */
+      const optionenWoanders = new Set<string>();
       /** Protected units in the visible text, per page. */
       const geschuetzt = new Map<string, number>();
       const markdownPfade = new Set<string>();
@@ -131,11 +136,13 @@ for (const sprache of ['de', 'en'] as const) {
         expect(body, `${pfad}: <body>`).toBeTruthy();
         unveraendert(`${pfad} (Attribute)`, attribute(body!), 'attribute');
         let text = body!;
-        if (pfad === s.rechner) {
-          const optionen = /<option\b[^>]*>[\s\S]*?<\/option>/g;
-          gesehen.optionen += (text.match(optionen) ?? []).length;
-          text = text.replace(optionen, '|');
-        }
+        // the entries of the dropdowns inside a calculator (it holds no section of its own)
+        text = text.replace(/<section\b[^>]*\sdata-rechner="[^"]*"[^>]*>[\s\S]*?<\/section>/g, (rechner) => {
+          const optionen = rechner.match(/<option\b[^>]*>[\s\S]*?<\/option>/g) ?? [];
+          gesehen.optionen += optionen.length;
+          if (pfad !== s.rechner) optionenWoanders.add(pfad);
+          return rechner.replace(/<option\b[^>]*>[\s\S]*?<\/option>/g, '|');
+        });
         const sichtbar = sichtbarerText(text);
         for (const t of treffer(sichtbar, OFFEN)) fehler.push(`${pfad}: normales Leerzeichen in ${t}`);
         geschuetzt.set(pfad, treffer(sichtbar, GESCHUETZT).length);
@@ -181,6 +188,11 @@ for (const sprache of ['de', 'en'] as const) {
       expect(markdownPfade.size, 'Markdown-Fassungen').toBe(artikel);
       expect(gesehen.vorlagen, 'geschützte Einheiten in den Vorlagen des Set-Finders').toBeGreaterThan(0);
       expect(gesehen.optionen, 'Einträge der Auswahl im Rechner (die Ausnahme)').toBeGreaterThan(0);
+      // control: the cord calculator in its article (German only) is excepted too
+      if (sprache === 'de')
+        expect([...optionenWoanders], 'Seiten mit Rechner außerhalb der Rechnerseite').toContain(
+          'blog/verbindung-shockcord-worauf-achten/',
+        );
       expect(gesehen.kopf, 'Einheiten nach normalem Leerzeichen im Kopf').toBeGreaterThan(0);
       expect(gesehen.attribute, 'Einheiten nach normalem Leerzeichen in Attributen').toBeGreaterThan(0);
       expect(gesehen.markdown, 'Einheiten nach normalem Leerzeichen in den Markdown-Fassungen').toBeGreaterThan(0);
