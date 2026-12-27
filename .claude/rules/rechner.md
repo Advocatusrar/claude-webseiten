@@ -46,9 +46,11 @@ Entscheidung vom 25.12.2026:
 - Der Hinweis „Außerhalb des Bereichs“ am Zahlenfeld erscheint erst nach etwa 0,8 s Tipppause, ebenso der Hinweis
   bei leerem Feld oder einzelnem Komma. Andere ungültige Zeichen meldet das Feld sofort.
 - Beim Verlassen des Felds wird der Wert sofort korrigiert. Der Text dazu („Auf 80 Jahre begrenzt. …“) erscheint nach dem Klick oder
-  Tipp, der das Feld verlässt, sonst rutscht dessen Ziel weg. Ebenso die Zeile zur Auswahl („Wert geändert: …“) und der
-  Hinweis zum gemessenen Bereich (`nachDemDruck` in `src/lib/regler.ts`). Beim Ziehen eines Schiebers ändert sich eine
-  sichtbare Zeile zur Auswahl sofort (Entscheidung vom 27.12.2026).
+  Tipp, der das Feld verlässt, sonst rutscht dessen Ziel weg. Ebenso die Zeile zur Auswahl („Wert geändert: …“), der
+  Hinweis zum gemessenen Bereich und das Ergebnis (`nachDemDruck` in `src/lib/regler.ts`): Bis nach dem Loslassen ändert
+  nichts Sichtbares seine Höhe. Auswahl und Ansage für Bildschirmleser folgen sofort. Sichtbares, das eine Rechnung
+  ändert, läuft deshalb über `setzeText` oder `zeigeAn`, nicht direkt ins DOM. Mit Tastatur (Tab, Enter) und beim Ziehen
+  eines Schiebers ändern sich Ergebnis und eine sichtbare Zeile zur Auswahl sofort (Entscheidung vom 27.12.2026).
 - Deutsche Hinweise sagen „mit dem Wert N“, wenn die Einheit ein Wort ist oder fehlt; „mm“ und „cm“ bleiben („mit 10 mm“).
 - Nach „Zurück“ passen Regler, Zahlenfeld, Händigkeit und Ergebnis zusammen: Lädt der Browser die Seite neu, steht alles auf den
   Standardwerten; holt er sie aus seinem Zwischenspeicher, bleiben alle Eingaben.

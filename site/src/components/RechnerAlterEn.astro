@@ -191,7 +191,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
   import daten from '../data/rechner.json';
   import { type RechnerDaten } from '../lib/rechner';
   import { altersAnzeigeEn } from '../lib/rechner-en';
-  import { erstelleAnsage, setzeText, verbindeRegler } from '../lib/regler';
+  import { erstelleAnsage, setzeText, verbindeRegler, zeigeAn } from '../lib/regler';
   const gruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
   document.querySelectorAll<HTMLElement>('[data-rechner="alter"][data-sprache="en"]').forEach((root) => {
     const ansage = erstelleAnsage(root);
@@ -206,7 +206,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
     function zeile(name: string, text: string) {
       setzeText(root, name, text);
       const el = root.querySelector<HTMLElement>(`[data-zeile="${name}"]`);
-      if (el) el.hidden = !text;
+      if (el) zeigeAn(el, () => (el.hidden = !text));
     }
     function aktualisieren(announce: boolean) {
       const a = altersAnzeigeEn(wert('alter'), gruppen);
@@ -215,9 +215,11 @@ const groupText = (g: (typeof gruppen)[number]) =>
       zeile('handmasse', a.handmasse);
       root.querySelectorAll<HTMLTableRowElement>('tr[data-gruppe]').forEach((tr) => {
         const aktiv = Number(tr.dataset.gruppe) === a.gruppeIndex;
-        tr.classList.toggle('aktiv', aktiv);
-        const mark = tr.querySelector<HTMLElement>('[data-markierung]');
-        if (mark) mark.hidden = !aktiv;
+        zeigeAn(tr, () => {
+          tr.classList.toggle('aktiv', aktiv);
+          const mark = tr.querySelector<HTMLElement>('[data-markierung]');
+          if (mark) mark.hidden = !aktiv;
+        });
       });
       if (hinweis)
         hinweis.hidden = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value !== 'links';

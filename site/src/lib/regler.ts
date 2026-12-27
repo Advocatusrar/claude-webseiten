@@ -10,7 +10,7 @@ const TIPPPAUSE_MS = 800;
 // A tap or click elsewhere leaves a number field already on "mousedown". A hint that changes its height then moves the
 // target away before "mouseup", and the press is lost: hint texts wait until the press is over. The flag is set on
 // "mousedown", not on "pointerdown"/"pointerup": a finger sends "pointerup" before that "mousedown". The same goes for
-// any other line that appears or disappears when a field is left.
+// everything else that may change its height when a field is left: other lines and the result (see zeigeAn).
 let gedrueckt = false;
 // Set while a number field reports its value on being left, to tell that change from one by a slider.
 let feldVerlassen = false;
@@ -19,6 +19,20 @@ const aufgeschoben = new Map<HTMLElement, () => void>();
 export function nachDemDruck(element: HTMLElement, aendern: () => void): void {
   if (gedrueckt) {
     aufgeschoben.set(element, aendern);
+    return;
+  }
+  aufgeschoben.delete(element);
+  aendern();
+}
+
+/**
+ * A visible change that a recalculation brings: after the press if one has just left a number field, since a corrected
+ * value may make the result shorter or longer. Else at once, so a dragged slider shows its result while it moves; a
+ * change still waiting for the element is dropped then, so it cannot overwrite the newer one.
+ */
+export function zeigeAn(element: HTMLElement, aendern: () => void): void {
+  if (feldVerlassen) {
+    nachDemDruck(element, aendern);
     return;
   }
   aufgeschoben.delete(element);
@@ -66,6 +80,8 @@ export function leseZahl(text: string): number {
  * while its text is not used. While typing, what may only be the start of a value (nothing yet, a lone decimal
  * separator, a number outside the range such as "1" on the way to "12") is said after a short pause, so the hint does
  * not flash and move the page. A press that leaves the field changes the hint only once it is over (see nachDemDruck).
+ * The field is corrected and beiAenderung is called at once all the same: what it shows goes through setzeText or
+ * zeigeAn, which wait for the end of that press.
  * Returns a getter for the current value of a slider, with `setze()` to fill it from code.
  *
  * A number field with data-leer may be empty: its value is then NaN, without a hint.
@@ -317,7 +333,7 @@ const STAB: Teil = {
  * the own rod and the line says so (its text is in data-geaendert). A line that is shown changes at once while a slider
  * is dragged or a value is typed, and does not shrink then, so the slider under the reader's finger does not move up
  * (words that wrap to more lines still move it down). When a press leaves a number field, and always for a hidden line,
- * the line changes only once the press is over (see nachDemDruck), else the target of the press moves. `info()` is the
+ * the line changes only once the press is over (see zeigeAn), else the target of the press moves. `info()` is the
  * text of the line, to be announced with the result, also while the line still waits.
  * Without `teil` it is the rod of the lifetime calculator; the cord calculator passes its rod and its striker.
  */
@@ -365,12 +381,8 @@ export function verbindeStabAuswahl(
           info.textContent = geaendert;
           info.hidden = false;
         };
-        if (info.hidden || feldVerlassen) nachDemDruck(info, schreibe);
-        else {
-          // A change still waiting for this line must not overwrite this one later.
-          aufgeschoben.delete(info);
-          schreibe();
-        }
+        if (info.hidden) nachDemDruck(info, schreibe);
+        else zeigeAn(info, schreibe);
         wahl.value = '';
       }
       if (!wahl.value) for (const name of teil.felder) eigene.set(name, regler(name));
@@ -383,7 +395,9 @@ export function verbindeStabAuswahl(
 export function setzeText(root: HTMLElement, feld: string, rohtext: string): void {
   const text = einheitenSchuetzen(rohtext);
   root.querySelectorAll<HTMLElement>(`[data-feld="${feld}"]`).forEach((el) => {
-    if (el.textContent !== text) el.textContent = text;
+    zeigeAn(el, () => {
+      if (el.textContent !== text) el.textContent = text;
+    });
   });
 }
 
