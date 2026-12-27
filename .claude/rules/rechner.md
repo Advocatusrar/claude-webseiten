@@ -26,8 +26,8 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
 - „So rechnet der Rechner“ und „Parameter“ sind aufklappbar (auf „Nach dem Feuerkurs“ dazu „Alle Altersgruppen“):
   `<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript. Der Titel steht als `<h3 class="aufklapp-titel">` in der
   `<summary>`, damit die Überschriftennavigation ihn erreicht.
-- Anker: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich, dazu `#stab-uebrig` (Ziel der Zeile “Rod” in
-  “Your ferro rod set” auf der englischen Startseite; die deutsche verlinkt dort seit 27.12.2026 Artikel). Die Vergleichsseite hat nur einen kurzen
+- Anker: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich, dazu `#stab-uebrig` (die Startseiten
+  verlinken ihn seit 27.12.2026 nicht mehr, „Dein Feuerstahl-Set“ führt dort zu Artikeln). Die Vergleichsseite hat nur einen kurzen
   Hinweisabschnitt mit Link; seine id `rechner` (englisch `calculators`) und die leeren `<span id="rechner-lebensdauer">` und
   `<span id="rechner-alter">` darin bleiben, sie fangen alte Links auf.
 

@@ -212,7 +212,7 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 
   </details>
 
-- **Tether:** A cord keeps rod and striker together. There is more on this in the article on the [tether with shock cord or cord](../buying-a-tether/).
+- <span id="tether"></span>**Tether:** A cord keeps rod and striker together. There is more on this in the article on the [tether with shock cord or cord](../buying-a-tether/).
 - **Tinder:** A ferro rod produces sparks, not a flame. You need dry, fine-fibred tinder. Tim MacWelch (Outdoor Life), for example, mentions dry lint from a wash of pure cotton items such as bath towels, as well as the seed fluff of bulrush and milkweed.
 - **Practice:** MacWelch advises holding the scraper still and pulling the rod back towards you. Scraping harder and more slowly removes more material and, according to him, produces stronger sparks. Try this out at home before you have to depend on it outdoors.
 

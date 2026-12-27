@@ -1,9 +1,13 @@
 // The operator's pictures of 23 December 2026 in the browser, where the other specs do not look:
-// (1) „Dein Feuerstahl-Set“ links to the buying guide until the individual articles on rod and cord are published: the
-//     rod to its section on buying, the cord to the point „Verbindung:“ in the list of what you need besides the rod
-//     (an empty span with the anchor at the start of that point, the only element with that id). The striker leads to
-//     the section on choosing it. "Your ferro rod set" links to the calculator, the published English striker article
-//     (if available) and the set cards. Read from the delivered HTML.
+// (1) „Dein Feuerstahl-Set“ and "Your ferro rod set" (both FunkenSet.astro since 27 December 2026): heading, then the
+//     lines rod, cord, striker in this order, each its word, its question and its target. Rod and cord lead to the
+//     buying guide of the language until their articles of their own are published (German feuerstahl-stablaenge and
+//     verbindung-shockcord-worauf-achten, English ferro-rod-length and buying-a-tether, the translations of those two;
+//     then to that article, its h1 its title): the rod to the section on buying, the cord to the point „Verbindung:“ /
+//     "Tether:" in the list of what you need besides the rod (an empty span with the anchor at the start of that point,
+//     the only element with that id). The striker leads to the section on choosing it in the striker article of the
+//     language, to the point on the handle there. Read from the delivered HTML; that the set switches to an article once
+//     it is published: tests/unit/funken-set.test.ts.
 // (2) The three boxes, the card on „Über mich“ / "About me" (section.steckbrief), the set on the start pages
 //     (section.dein-set) and „Wie viel Stab bleibt übrig?“ on the calculators pages (div.stab-uebrig), at 320 px with
 //     larger type (browser font size 24 px, and 32 px as with 200 % text zoom): nothing inside a box reaches past its
@@ -29,7 +33,7 @@
 //     CI.
 // Values, dates and texts of the boxes against the data: tests/unit/betreiber-grafiken.test.ts and
 // ueber-mich-kontakt.test.ts; the order around the photo on the start pages: hero-wortlaut.spec.ts; the animation of
-// the German set and its links by tap, by keyboard and without JavaScript: funken-set.spec.ts.
+// the set and its links by tap, by keyboard and without JavaScript: funken-set.spec.ts.
 // (2), (3) and (4) set the viewport and measure layout only, so they run in one project (projekte.ts); (1) loads no page.
 import { expect, test, type Page } from '@playwright/test';
 import { artikelPfad, veroeffentlichte } from './artikelquellen';
@@ -55,24 +59,33 @@ const text = (html: string) =>
 
 // --- (1) The links of „Dein Feuerstahl-Set“ ---------------------------------------------------------------------------
 
-/** The striker article of a language: the German one, or its published English translation (none: undefined). */
-const strikerArtikel = (sprache: Sprache) =>
-  sprache === 'de'
-    ? 'blog/striker-worauf-achten/'
-    : (() => {
-        const en = veroeffentlichte('en').find((a) => a.daten.original === 'striker-worauf-achten');
-        return en && artikelPfad(en);
-      })();
+/**
+ * Where the set answers a line by an article of its own once that is published, and until then in the buying guide of
+ * its language: a section (the h2 with the anchor and this heading), or a point of a list in a section (the anchor on
+ * an empty span at the start of the point, its bold word this, in the section with that heading).
+ */
+type Thema = {
+  /** Id of the article of its own: the German slug, or the slug FunkenSet.astro links for the English translation. */
+  slug: string;
+  /** English only: the German article that translation translates (its `original`). */
+  original?: string;
+  anker: string;
+  ueberschrift: string;
+  punkt?: string;
+};
 
 const SET: Record<
   Sprache,
   {
     titel: string;
+    /** Word and question of each line, in order: rod, cord, striker. */
     zeilen: [string, string][];
-    rechner: string;
-    stab: string;
-    griff: { anker: string; ueberschrift: string; punkt: string };
-    vergleich: string;
+    /** The buying guide of the language. */
+    ratgeber: string;
+    /** Rod and cord. */
+    themen: [Thema, Thema];
+    /** The striker article (published in both languages) and the point on the handle in the section on choosing. */
+    striker: { original: string; anker: string; ueberschrift: string; punkt: string };
   }
 > = {
   de: {
@@ -82,52 +95,74 @@ const SET: Record<
       ['Verbindungs\u00adschnur', 'Wozu dient die Schnur?'],
       ['Striker', 'Welcher Schaber passt zu dir?'],
     ],
-    rechner: 'rechner/',
-    stab: 'Wie viel Stab bleibt übrig?',
-    griff: {
+    ratgeber: 'blog/feuerstahl-worauf-achten/',
+    themen: [
+      {
+        slug: 'feuerstahl-stablaenge',
+        anker: 'worauf-solltest-du-beim-kauf-achten',
+        ueberschrift: 'Worauf solltest du beim Kauf achten?',
+      },
+      {
+        slug: 'verbindung-shockcord-worauf-achten',
+        anker: 'verbindung',
+        ueberschrift: 'Was brauchst du außer dem Stab?',
+        punkt: 'Verbindung:',
+      },
+    ],
+    striker: {
+      original: 'striker-worauf-achten',
       anker: 'worauf-solltest-du-bei-der-auswahl-deines-strikers-achten',
       ueberschrift: 'Worauf solltest du bei der Auswahl deines Strikers achten?',
       punkt: 'Grifflänge.',
     },
-    vergleich: 'vergleichstest/',
   },
   en: {
     titel: 'Your ferro rod set',
     zeilen: [
-      ['Rod:', 'How much room is left for scraping?'],
-      ['Striker:', 'Does the striker sit well in your hand?'],
-      ['Cord:', 'Joins rod and striker.'],
+      ['Rod', 'How much do length and thickness matter?'],
+      ['Cord', 'What is the cord for?'],
+      ['Striker', 'Which scraper suits you?'],
     ],
-    rechner: 'en/calculators/',
-    stab: 'How much of the rod is left?',
-    griff: {
+    ratgeber: 'en/blog/buying-a-ferro-rod/',
+    themen: [
+      {
+        slug: 'ferro-rod-length',
+        original: 'feuerstahl-stablaenge',
+        anker: 'what-should-you-look-for-when-buying',
+        ueberschrift: 'What should you look for when buying?',
+      },
+      {
+        slug: 'buying-a-tether',
+        original: 'verbindung-shockcord-worauf-achten',
+        anker: 'tether',
+        ueberschrift: 'What do you need besides the rod?',
+        punkt: 'Tether:',
+      },
+    ],
+    striker: {
+      original: 'striker-worauf-achten',
       anker: 'what-should-you-look-for-when-choosing-your-striker',
       ueberschrift: 'What should you look for when choosing your striker?',
       punkt: 'Handle length.',
     },
-    vergleich: 'en/comparison/',
   },
 };
 
-const RATGEBER = 'blog/feuerstahl-worauf-achten/';
-/**
- * Where the buying guide answers a line until its article is published: a section (the h2 with the anchor and this
- * heading), or a point of a list in a section (the anchor on an empty span at the start of the point, its bold word
- * this, in the section with that heading).
- */
-const RATGEBER_ZIELE: { slug: string; anker: string; ueberschrift: string; punkt?: string }[] = [
-  {
-    slug: 'feuerstahl-stablaenge',
-    anker: 'worauf-solltest-du-beim-kauf-achten',
-    ueberschrift: 'Worauf solltest du beim Kauf achten?',
-  },
-  {
-    slug: 'verbindung-shockcord-worauf-achten',
-    anker: 'verbindung',
-    ueberschrift: 'Was brauchst du außer dem Stab?',
-    punkt: 'Verbindung:',
-  },
-];
+/** The published article of its own of a line in the language, if any (German by its slug, English by `original`). */
+function eigenerArtikel(sprache: Sprache, { slug, original }: Thema) {
+  const beitrag =
+    sprache === 'de'
+      ? veroeffentlichte('de').find(({ id }) => id === slug)
+      : veroeffentlichte('en').find((a) => a.id === slug || a.daten.original === original);
+  // The set finds the English article by its slug: a translation published under another one, or another article
+  // under that slug, would not be linked as its line promises.
+  if (beitrag && sprache === 'en')
+    expect([beitrag.id, beitrag.daten.original], `the English article of ${slug}: slug and original`).toEqual([
+      slug,
+      original,
+    ]);
+  return beitrag;
+}
 
 test.describe(
   '„Dein Feuerstahl-Set“: the three lines lead where the site answers them',
@@ -145,30 +180,26 @@ test.describe(
           frage: text(li.replace(/<strong\b[^>]*>[\s\S]*?<\/strong>/, '')),
           ziel: /<a\b[^>]*\shref="([^"]*)"/.exec(li)?.[1],
         }));
-        const artikel = strikerArtikel(sprache);
-        const griff = artikel && `${artikel}#${soll.griff.anker}`;
-        const themen =
-          sprache === 'de'
-            ? RATGEBER_ZIELE.map(({ slug, anker, ueberschrift, punkt }) => {
-                const beitrag = veroeffentlichte('de').find(({ id }) => id === slug);
-                return beitrag
-                  ? {
-                      pfad: artikelPfad(beitrag),
-                      anker: undefined,
-                      ueberschrift: beitrag.daten.title,
-                      punkt: undefined,
-                    }
-                  : { pfad: RATGEBER, anker, ueberschrift, punkt };
-              })
-            : [];
-        const ziele =
-          sprache === 'de'
-            ? [...themen.map(({ pfad, anker }) => pfad + (anker ? '#' + anker : '')), griff]
-            : [`${soll.rechner}#stab-uebrig`, griff, `${soll.vergleich}#sets`];
+        // The striker article of the language: the German one, or its published translation.
+        const strikerArtikel = veroeffentlichte(sprache).find((a) =>
+          sprache === 'de' ? a.id === soll.striker.original : a.daten.original === soll.striker.original,
+        );
+        expect(strikerArtikel, `the published striker article (${sprache})`).toBeDefined();
+        const artikel = artikelPfad(strikerArtikel!);
+        const themen = soll.themen.map((thema) => {
+          const beitrag = eigenerArtikel(sprache, thema);
+          return beitrag
+            ? { pfad: artikelPfad(beitrag), anker: undefined, ueberschrift: beitrag.daten.title, punkt: undefined }
+            : { pfad: soll.ratgeber, anker: thema.anker, ueberschrift: thema.ueberschrift, punkt: thema.punkt };
+        });
+        const ziele = [
+          ...themen.map(({ pfad, anker }) => pfad + (anker ? '#' + anker : '')),
+          `${artikel}#${soll.striker.anker}`,
+        ];
         const basis = baseURL!.replace(/\/?$/, '/');
         expect(
           zeilen.map(({ teil, frage, ziel }) => [teil, frage, ziel && new URL(ziel, startseite.url()).href]),
-        ).toEqual(soll.zeilen.map(([teil, frage], i) => [teil, frage, ziele[i] && new URL(ziele[i], basis).href]));
+        ).toEqual(soll.zeilen.map(([teil, frage], i) => [teil, frage, new URL(ziele[i], basis).href]));
 
         // Each target: the page answers, and the element of the anchor is what the line promises.
         const seite = async (pfad: string) => {
@@ -203,25 +234,15 @@ test.describe(
             `${pfad}#${anker}: the section it is in, and the point it starts`,
           ).toEqual([{ abschnitt: ueberschrift, punkt }]);
         }
-        const rechner = await seite(soll.rechner);
-        expect(text(/<h3 id="stab-uebrig">([\s\S]*?)<\/h3>/.exec(rechner)?.[1] ?? ''), 'h3#stab-uebrig').toBe(
-          soll.stab,
-        );
-        if (artikel) {
-          const a = await seite(artikel);
-          const h2 = new RegExp(`<h2 id="${soll.griff.anker}">([\\s\\S]*?)</h2>([\\s\\S]*?)<h2\\b`).exec(a);
-          expect(text(h2?.[1] ?? ''), 'heading of the striker article').toBe(soll.griff.ueberschrift);
-          expect(
-            [...(h2?.[2] ?? '').matchAll(/<li>([\s\S]*?)<\/li>/g)]
-              .map((m) => text(m[1]))
-              .filter((p) => p.startsWith(soll.griff.punkt)),
-            'the point on the handle in that section',
-          ).toHaveLength(1);
-        }
-        const vergleich = await seite(soll.vergleich);
-        const sets = /<h3 id="sets">([\s\S]*?)<\/h3>([\s\S]*?)(?:<h[23]\b|$)/.exec(vergleich);
-        expect(text(sets?.[1] ?? ''), 'h3#sets').toMatch(/^Sets \(\d+\)$/);
-        expect(sets?.[2] ?? '', 'the set cards below it').toMatch(/<ul class="set-karten">\s*<li class="set-karte"/);
+        const a = await seite(artikel);
+        const h2 = new RegExp(`<h2 id="${soll.striker.anker}">([\\s\\S]*?)</h2>([\\s\\S]*?)<h2\\b`).exec(a);
+        expect(text(h2?.[1] ?? ''), 'heading of the striker article').toBe(soll.striker.ueberschrift);
+        expect(
+          [...(h2?.[2] ?? '').matchAll(/<li>([\s\S]*?)<\/li>/g)]
+            .map((m) => text(m[1]))
+            .filter((p) => p.startsWith(soll.striker.punkt)),
+          'the point on the handle in that section',
+        ).toHaveLength(1);
       });
     }
   },

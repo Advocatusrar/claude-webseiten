@@ -1,5 +1,6 @@
-// „Dein Feuerstahl-Set“ on the German start page since 27 December 2026 (FunkenSet.astro, the operator's package
-// „Funkenflug V2“, variant „Kräftiger“): a drawing of rod, cord and striker and below it three links, each with an arrow.
+// „Dein Feuerstahl-Set“ on the German start page since 27 December 2026, and "Your ferro rod set" on the English one
+// since the same day (FunkenSet.astro, the operator's package „Funkenflug V2“, variant „Kräftiger“): a drawing of rod,
+// cord and striker and below it three links, each with an arrow.
 // When at least three quarters of the set first come into view, a light runs once along the set from left to right; as
 // it passes each arrow, 32 sparks fly up there and the word of that link glows; then all is still. The three words are
 // underlined, 1 px at rest and 2 px while hovered, focused or glowing. Keyboard focus and the mouse replay the part of
@@ -35,6 +36,17 @@
 //     in the set (the controls „Bisher“ and „Kräftiger“ belong to the preview of the package only), each opens its
 //     target.
 // (4) On a touch screen: each link opens its target in the same tab at the first tap, and by keyboard (Enter).
+// (5) The English start page has the same drawing, script and styles; it differs in its words and questions (and so in
+//     where they lie: the rule that keeps the long German second word above the third link applies to German only)
+//     and in its targets. So only that, (1) to (4) are not repeated: one page load at 320 × 800, later 360 and 1024 px
+//     wide at the same height, with the clock of the page paused: centred, the intro runs once from left to right over
+//     the three arrows and ends still (laufPruefen, as in (1): no sideways scrolling and no spark outside its room in
+//     any frame), and there are no more frames, neither then nor when scrolled out of view and back, nor after
+//     resizing. At each width the thirds of the drawing and every point of each word and question open their own link,
+//     nothing in the section reaches past its inner edge and the page does not scroll sideways; no uncaught error, no
+//     error on the console. On a touch screen each link opens its target in the same tab at the first tap, the element
+//     of its anchor in view. In the project of the checks of the English start page (projekte.ts);
+//     projekt-gleich.spec.ts compares that page light and dark at 800 px height at 320 and 360 px, not at 1024 px.
 //
 // The animation is drawn by a script from the time and the path in the drawing, not from the colour scheme or the
 // height of the viewport, so all of this runs in one project; (1) sets its widths at the height of the specs for larger
@@ -43,7 +55,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { cspAusNginx } from './csp';
 import { STARTSEITEN } from './hilfen';
-import { NUR_MOBIL_HELL } from './projekte';
+import { EIN_PROJEKT, NUR_MOBIL_HELL } from './projekte';
 import { HOEHE } from './schriftgroesse';
 import { seitenlage } from './ueberlauf';
 
@@ -786,6 +798,116 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page on a touch scr
         await expect(page.locator(`[id="${anker}"]`), `${wie} on link ${i + 1}: #${anker} in view`).toBeInViewport();
         expect(page.context().pages(), `${wie} on link ${i + 1}: tabs`).toHaveLength(1);
       }
+    }
+    expect(fehler, 'errors').toEqual([]);
+  });
+});
+
+// --- (5) The English start page ---------------------------------------------------------------------------------------
+
+const START_EN = STARTSEITEN.en;
+/** A finding of seitenlage on a group of sparks of an arrow, or on one of its lines. */
+const FUNKEN_GRUPPE = /^<(?:g class="sparks"|line)[ >]/;
+
+/** The errors of a page: uncaught ones and those on the console, from now on. */
+function fehlerAufzeichnen(page: Page): string[] {
+  const fehler: string[] = [];
+  page.on('pageerror', (e) => fehler.push(`uncaught: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error') fehler.push(`console: ${m.text()}`);
+  });
+  return fehler;
+}
+
+test.describe(
+  '"Your ferro rod set" on the English start page: what differs from the German one',
+  EIN_PROJEKT.en,
+  () => {
+    test('the intro runs once and ends still; at 320, 360 and 1024 px drawing, words and questions open their own link and nothing reaches past the set', async ({
+      page,
+    }) => {
+      const fehler = fehlerAufzeichnen(page);
+      const zeit = new Date('2026-12-27T08:00:00Z').getTime();
+      await page.clock.install({ time: zeit });
+      await page.clock.pauseAt(zeit + 1000);
+      await page.setViewportSize({ width: 320, height: HOEHE });
+      await page.goto(START_EN);
+      await page.evaluate(aufnehmen);
+      expect(zustand(await jetzt(page)), 'as loaded').toEqual(STILL);
+
+      const mitten = await pfeile(page);
+      const anteil = await zeigen(page);
+      expect(anteil, 'share of the set in view, centred at 320 px').toBeGreaterThanOrEqual(AB);
+      await page.clock.runFor(5000);
+      const intro = await bilder(page);
+      laufPruefen(intro, [0, 1, 2], mitten, `intro at 320 px, ${anteil.toFixed(3)} of the set in view`);
+      expect(intro[0].stern, 'the light starts left of the first arrow').toBeLessThan(mitten[0]);
+      await page.clock.runFor(1000);
+      expect(await bilder(page), 'frames after the intro').toEqual([]);
+      // Out of view and in view again: the intro does not run again.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await imBlick(page, false);
+      await page.locator(SET).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await imBlick(page, true);
+      await page.clock.runFor(1000);
+      expect(await bilder(page), 'frames when the set comes into view again').toEqual([]);
+
+      const funde: Record<number, unknown> = {};
+      for (const breite of [320, 360, 1024]) {
+        await page.setViewportSize({ width: breite, height: HOEHE });
+        // textTreffer brings the set to the middle of the viewport first, so the thirds are measured in view after it.
+        const { punkte, fremd } = await textTreffer(page);
+        const drittel = await treffer(page);
+        const lage = await page.evaluate(seitenlage, { rahmen: 'section.dein-set' });
+        funde[breite] = {
+          gemessen: punkte.flat().map((n) => n >= 60),
+          fremd,
+          drittel,
+          // The groups of sparks keep their lines where the last frame left them, at opacity 0 (seitenlage does not
+          // look at opacity): left out here, laufPruefen checks every spark that shows in every frame.
+          ueberRand: lage.rahmen.map((r) => r.ueberRand.filter((f) => !FUNKEN_GRUPPE.test(f))),
+          seitlich: lage.scrollWidth - lage.viewport,
+        };
+      }
+      expect(
+        funde,
+        'per width: points measured on word and question of each link (at least 60 each), those opening another link or none, the link in each third of the drawing, what reaches past the inner edge of the section, sideways scrolling (px)',
+      ).toEqual(
+        Object.fromEntries(
+          [320, 360, 1024].map((b) => [
+            b,
+            {
+              gemessen: Array(6).fill(true),
+              fremd: [],
+              drittel: [0, 1, 2].map((i) => Array(9).fill(i)),
+              ueberRand: [[]],
+              seitlich: 0,
+            },
+          ]),
+        ),
+      );
+      await page.clock.runFor(2000);
+      expect(await bilder(page), 'frames after resizing and scrolling the set into view again').toEqual([]);
+      expect(fehler, 'errors').toEqual([]);
+    });
+  },
+);
+
+test.describe('"Your ferro rod set" on the English start page on a touch screen', EIN_PROJEKT.en, () => {
+  test.use({ hasTouch: true });
+
+  test('each link opens its target in the same tab at the first tap', async ({ page, baseURL }) => {
+    const fehler = fehlerAufzeichnen(page);
+    await page.goto(START_EN);
+    const ziele = await page.locator(LINKS).evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+    expect(ziele, 'targets').toHaveLength(3);
+    for (const [i, ziel] of ziele.entries()) {
+      if (page.url() !== new URL(START_EN, baseURL).href) await page.goto(START_EN);
+      await page.locator(LINKS).nth(i).tap({ timeout: 10_000 });
+      await expect(page, `tap on link ${i + 1}`).toHaveURL(ziel);
+      const anker = decodeURIComponent(new URL(ziel).hash.slice(1));
+      await expect(page.locator(`[id="${anker}"]`), `tap on link ${i + 1}: #${anker} in view`).toBeInViewport();
+      expect(page.context().pages(), `tap on link ${i + 1}: tabs`).toHaveLength(1);
     }
     expect(fehler, 'errors').toEqual([]);
   });

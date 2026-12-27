@@ -9,7 +9,7 @@ import ArtikelListe from '../../components/ArtikelListe.astro';
 import HeroFunken from '../../components/HeroFunken.astro';
 import Foto from '../../components/Foto.astro';
 import Datum from '../../components/Datum.astro';
-import DeinSet from '../../components/DeinSet.astro';
+import FunkenSet from '../../components/FunkenSet.astro';
 import modelleUebersicht from '../../assets/bilder/modelle-uebersicht.jpg';
 import Verweis from '../../components/Verweis.astro';
 import { SITE_EN } from '../../site';
@@ -49,7 +49,6 @@ const jsonLd = {
 // translation of the German article "feuerstahl-benutzen"; it is left out while that article has no published
 // translation, so no German page is linked; the browser tests check the button against the published translations.
 const benutzen = englisch('feuerstahl-benutzen');
-const strikerArtikel = englisch('striker-worauf-achten');
 ---
 
 <Base
@@ -155,7 +154,7 @@ const strikerArtikel = englisch('striker-worauf-achten');
           breiten={[480, 800, 1200, 1600, 2000]}
           class="seitenbild"
         />
-        <DeinSet sprache="en" strikerArtikel={strikerArtikel?.id} />
+        <FunkenSet sprache="en" artikel={artikel} />
       </div>
 
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">

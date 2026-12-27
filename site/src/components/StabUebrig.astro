@@ -4,8 +4,8 @@
 // product data at build time (messungen of the rod), so they follow new measurements; the share is
 // computed from them. Graphic delivered by the operator, adapted for the site
 // (docs/bildnachweise.md): words and numbers as HTML, the drawing as inline SVG.
-// Without the rod, the date of its lengths or one of the three lengths nothing is rendered; the link to it from the start
-// page then has no target and the site check fails the build.
+// Without the rod, the date of its lengths or one of the three lengths nothing is rendered; rechner-seite.spec.ts
+// then fails, because the anchor is missing.
 import { getCollection } from 'astro:content';
 import Datum from './Datum.astro';
 import { einheitenSchuetzen } from '../lib/einheiten';
