@@ -26,8 +26,8 @@
 //   15 mm on leaving it and may stay empty; the hole changes no choice. A word typed over the hole filled from two
 //   measured parts is reset and counts as nothing typed: „Eigener Stab“ empties the field, the line asks to measure.
 // - Keyboard (mobil-hell): rod and striker by the arrow keys, Tab through the fields, the cord by the arrow keys.
-// - A press that leaves a field (mobil-hell, without scroll anchoring, as in Safari): field, choice, result and
-//   announcement change at once, the announcement led by „Wert geändert“; what would move the target (the line under
+// - A press that leaves a field (mobil-hell, without scroll anchoring, as in Safari): field, choice and announcement
+//   change at once, the announcement led by „Wert geändert“; what would move the target (the result, the line under
 //   the choice, the hint outside the measured range, the hint at the field) waits until the press is over, so the first
 //   press or tap works: „So rechnet der Rechner“ opens with the mouse, „Paracord“ is selected by a finger. The line
 //   waits because it is hidden while a measured part is chosen (a measured part of this calculator has no line; a
@@ -679,7 +679,7 @@ test.describe('Schnur-Rechner', () => {
     const ours = messung('stab-ours-furtif-xl');
     const wildo = messung('striker-wildo-fire-flash-pro-large');
 
-    test('with the mouse: Ours Furtif, 40 cm overall length, a press on „So rechnet der Rechner“: choice, field, result and announcement at once, the lines after the release, which opens the folded part', async ({
+    test('with the mouse: Ours Furtif, 40 cm overall length, a press on „So rechnet der Rechner“: choice, field and announcement at once, the result and the lines after the release, which opens the folded part', async ({
       page,
     }) => {
       await ladenOhneAnker(page);
@@ -688,6 +688,8 @@ test.describe('Schnur-Rechner', () => {
       const summary = details.locator('summary');
       const feldHinweis = s.r.locator('[data-hinweis="gesamtlaenge_cm"]');
       await s.stab.selectOption('stab-ours-furtif-xl');
+      const vorher = soll(ours.gesamtlaenge_cm, ours.paracord_max_cm, wildo.paracord_cm);
+      await s.ergebnis(vorher);
       // 40 lies outside the field: nothing is calculated with it while typing, the choice jumps only on leaving the field
       await s.feld('gesamtlaenge_cm').fill('40');
       await expect(s.feld('gesamtlaenge_cm')).toBeFocused();
@@ -697,16 +699,17 @@ test.describe('Schnur-Rechner', () => {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();
 
-      // left on the press: limited to 30 cm, the choice back at the own rod, the result and its announcement at once
+      // left on the press: limited to 30 cm, the choice back at the own rod and the announcement at once
       await expect(s.feld('gesamtlaenge_cm')).toHaveValue('30');
       await expect(s.stab).toHaveValue('');
       await expect(s.striker).toHaveValue('striker-wildo-fire-flash-pro-large');
       const e = soll(30, ours.paracord_max_cm, wildo.paracord_cm);
-      await s.ergebnis(e);
+      expect(e.satz, 'control: the corrected value changes the result').not.toBe(vorher.satz);
       // the announcement comes after a pause of 400 ms, still within the press (as would a hint of a typing pause)
       await page.clock.runFor(1000);
       await expect(s.ansage).toHaveText(`${STAB_GEAENDERT} ${e.satz} ${e.schlaufe}. ${UNGEMESSEN}`);
-      // what would move the target waits for the release
+      // what would move the target waits for the release: the result too (it may wrap to another number of lines)
+      await s.ergebnis(vorher);
       await expect(s.stabInfo).toBeHidden();
       await expect(s.ungemessen).toBeHidden();
       await expect(feldHinweis).toHaveText('');
@@ -716,6 +719,7 @@ test.describe('Schnur-Rechner', () => {
       await page.mouse.up();
       await page.clock.runFor(100);
       await expect(details, 'open after the first press').toHaveAttribute('open', '');
+      await s.ergebnis(e);
       await expect(s.stabInfo).toBeVisible();
       await expect(s.stabInfo).toHaveText(STAB_GEAENDERT);
       await expect(s.ungemessen).toBeVisible();
