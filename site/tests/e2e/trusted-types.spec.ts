@@ -7,8 +7,9 @@
 // puts the policy of docker/nginx.conf on the response of its page (against the image it replaces the same value),
 // records every securitypolicyviolation and uncaught error while the scripts load and while the menu button and the
 // calculator fields and the dropdowns of the set finder are used, and last proves the policy is in force: an innerHTML assignment of a string throws, and
-// its violation arriving also means every earlier one has (they are queued in order). That the image sends this
-// policy: server.spec.ts. The scripts do not depend on the viewport or the colour scheme, so one project, mobil-hell,
+// its violation arriving also means every earlier one has (they are queued in order). The script of „Dein
+// Feuerstahl-Set“ on the German start page (it runs only once the set is in view) is run under the same policy in
+// funken-set.spec.ts. That the image sends this policy: server.spec.ts. The scripts do not depend on the viewport or the colour scheme, so one project, mobil-hell,
 // where the menu button shows (below 48rem).
 import { expect, test, type Page } from '@playwright/test';
 import { ergebnisSatz, REGLER } from './altersrechner';

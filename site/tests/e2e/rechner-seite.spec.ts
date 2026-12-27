@@ -18,8 +18,9 @@
 //   the texts link the age calculator for children and teenagers on "Nach dem Feuerkurs" (#rechner-alter there), in
 //   their own language: the test method and articles of each language do, and the link from the article for parents
 //   lands on it. Since 23 December 2026 links may also go to #stab-uebrig, „Wie viel Stab bleibt übrig?“ in the lifetime
-//   calculator, which stands only on the calculators pages; the start page of each language links it (the line „Stab“
-//   of „Dein Feuerstahl-Set“). That every anchor exists on its page is checked by check-site (npm test).
+//   calculator, which stands only on the calculators pages; the English start page links it (the line "Rod" of "Your
+//   ferro rod set"; the German one leads its line „Stab“ to the buying guide since 27 December 2026, checked in
+//   betreiber-bilder.spec.ts). That every anchor exists on its page is checked by check-site (npm test).
 // The markup of the page (title, description, breadcrumbs, hreflang, headings, the blocks closed as delivered) is
 // checked in tests/unit/rechner-seite.test.ts, the calculators themselves in rechner.spec.ts and
 // comparison-rechner.spec.ts, the old anchor on the comparison page in vergleichstest.spec.ts. Blocks and links are the
@@ -183,9 +184,10 @@ test(
     for (const pfad of ['datenschutz/', 'en/privacy/', '', 'en/', UNBEKANNT]) {
       expect(verlinkt(pfad), `/${pfad}`).toContain('');
     }
-    // „Wie viel Stab bleibt übrig?“ only on the calculators pages, linked from the start page of each language.
+    // „Wie viel Stab bleibt übrig?“ only on the calculators pages, linked from the English start page (the German one
+    // links articles from its set since 27 December 2026).
     expect(mitStabUebrig.sort(), `pages with ${STAB_UEBRIG}`).toEqual(Object.values(SEITE).sort());
-    for (const pfad of ['', 'en/']) expect(verlinkt(pfad), `/${pfad}`).toContain(STAB_UEBRIG);
+    expect(verlinkt('en/'), '/en/').toContain(STAB_UEBRIG);
     const istArtikel = (p: string, sprache: Sprache) =>
       spracheAusPfad(p) === sprache && /^(?:en\/)?blog\/(?!zielgruppe\/|audience\/)[^/]+\/$/.test(p);
     for (const sprache of ['de', 'en'] as const) {

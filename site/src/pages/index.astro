@@ -4,7 +4,7 @@ import ArtikelListe from '../components/ArtikelListe.astro';
 import HeroFunken from '../components/HeroFunken.astro';
 import Foto from '../components/Foto.astro';
 import Datum from '../components/Datum.astro';
-import DeinSet from '../components/DeinSet.astro';
+import FunkenSet from '../components/FunkenSet.astro';
 import modelleUebersicht from '../assets/bilder/modelle-uebersicht.jpg';
 import { SITE } from '../site';
 import { getCollection } from 'astro:content';
@@ -140,7 +140,7 @@ const jsonLd = {
           breiten={[480, 800, 1200, 1600, 2000]}
           class="seitenbild"
         />
-        <DeinSet strikerArtikel="striker-worauf-achten" />
+        <FunkenSet artikel={artikel} />
       </div>
 
       <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">

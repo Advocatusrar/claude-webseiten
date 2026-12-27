@@ -1,0 +1,431 @@
+---
+import { pfade, url } from '../lib/url';
+
+// The German homepage passes its list of published articles. Keep the two guide
+// sections as fallbacks until the respective in-depth articles go live.
+interface Props {
+  artikel: ReadonlyArray<{ id: string }>;
+}
+const { artikel } = Astro.props;
+const ratgeber = pfade.artikel('feuerstahl-worauf-achten');
+function thema(id: string, anker: string) {
+  return url(artikel.some((a) => a.id === id) ? pfade.artikel(id) : ratgeber + '#' + anker);
+}
+
+const teile = [
+  {
+    name: 'Stab',
+    frage: 'Wie wichtig sind Länge und Dicke?',
+    ziel: thema('feuerstahl-stablaenge', 'worauf-solltest-du-beim-kauf-achten'),
+  },
+  {
+    name: 'Verbindungs\u00adschnur',
+    frage: 'Wozu dient die Schnur?',
+    ziel: thema('verbindung-shockcord-worauf-achten', 'was-brauchst-du-außer-dem-stab'),
+  },
+  {
+    name: 'Striker',
+    frage: 'Welcher Schaber passt zu dir?',
+    ziel: url(pfade.artikel('striker-worauf-achten') + '#worauf-solltest-du-bei-der-auswahl-deines-strikers-achten'),
+  },
+];
+---
+
+<section class="dein-set" aria-labelledby="dein-set">
+  <h2 id="dein-set">Dein Feuerstahl-Set</h2>
+  <div class="fs-funken">
+    <svg
+      class="fs-zeichnung"
+      width="900"
+      height="246"
+      viewBox="0 -18 900 246"
+      role="img"
+      aria-label="Ein Feuerstahl mit Holzgriff, eine orange Verbindungsschnur und ein Striker."
+    >
+      <defs>
+        <linearGradient id="fs-metal" x2="0" y2="1">
+          <stop stop-color="#1b2530" />
+          <stop offset=".24" stop-color="#536577" />
+          <stop offset=".43" stop-color="#8696a0" />
+          <stop offset=".51" stop-color="#3d4b58" />
+          <stop offset="1" stop-color="#111820" />
+        </linearGradient>
+        <linearGradient id="fs-wood" x2="0" y2="1">
+          <stop stop-color="#a26432" />
+          <stop offset=".28" stop-color="#f2d3a2" />
+          <stop offset=".62" stop-color="#deb277" />
+          <stop offset="1" stop-color="#91532b" />
+        </linearGradient>
+        <linearGradient id="fs-plate" x2=".35" y2="1">
+          <stop stop-color="#596b78" />
+          <stop offset="1" stop-color="#222f3a" />
+        </linearGradient>
+        <path
+          id="fs-rope"
+          d="M288 123C333 113 340 30 412 39S519 165 582 148Q606 144 621 119C587 114 560 76 514 85S442 173 388 164S344 98 288 123"
+        />
+        <pattern width="24" height="14" id="fs-ticks" patternUnits="userSpaceOnUse">
+          <path d="M0 0V13M6 0V6M12 0V8M18 0V6" stroke="#e0e5e6" stroke-width="2" />
+        </pattern>
+
+        <path
+          id="fs-travel"
+          d="M29 147L203 129L288 123C333 113 340 30 412 39S519 165 582 148Q606 144 621 119L857 148"
+        />
+        <radialGradient id="fs-ignition">
+          <stop stop-color="#fffdd5" />
+          <stop offset=".18" stop-color="#ffdd4f" />
+          <stop offset=".43" stop-color="#ff8016" stop-opacity=".76" />
+          <stop offset="1" stop-color="#ff6112" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="fs-glow">
+          <stop stop-color="#fffad7" />
+          <stop offset=".23" stop-color="#ffbf52" stop-opacity=".95" />
+          <stop offset="1" stop-color="#ff7f00" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g id="fs-kit">
+        <g id="fs-rod">
+          <g transform="rotate(-6 165 134)">
+            <rect x="22" y="115" width="211" height="36" rx="5" fill="url(#fs-metal)" stroke="#71808b" />
+            <path d="M25 131L193 126 145 131 180 132 25 139Z" fill="#c6d1d6" opacity=".8" />
+            <path
+              d="M213 102Q260 98 307 105Q321 133 307 161Q260 168 213 164Q202 135 213 102"
+              fill="url(#fs-wood)"
+              stroke="#83502b"
+              stroke-width="2"
+            />
+            <path
+              d="M216 112Q253 107 296 114M219 117Q241 113 254 117T299 119M216 150Q232 141 264 149T308 150M214 155Q239 150 259 155T294 157"
+              stroke="#976137"
+              stroke-width="2"
+              opacity=".6"
+              fill="none"
+            />
+            <circle cx="288" cy="136" r="11" fill="#39291b" stroke="#fddeae" stroke-width="2" />
+          </g>
+        </g>
+        <g id="fs-striker">
+          <g transform="rotate(7 621 119)">
+            <path
+              d="M621 84H870L865 92 872 98 865 104 872 110 865 116 872 122 865 128 872 134 865 140 872 146 868 154H621A35 35 0 0 1 621 84"
+              fill="url(#fs-plate)"
+              stroke="#7d8a91"
+              stroke-width="2"
+            />
+            <path d="M638 151H864" stroke="#c3cdd0" stroke-width="3" />
+            <path d="M672 100H842V114H672Z" fill="url(#fs-ticks)" transform="translate(0 -14)" />
+            <circle cx="621" cy="119" r="12" fill="#101c25" stroke="#bac5c9" stroke-width="2" />
+          </g>
+        </g>
+        <g id="fs-cord">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <use href="#fs-rope" stroke="#893808" stroke-width="14" />
+            <use href="#fs-rope" stroke="#eb6317" stroke-width="11" />
+            <use href="#fs-rope" stroke="#ffac59" stroke-width="6" stroke-dasharray="1 7" />
+            <path d="M468 94q-15 17 2 23l24-15q4-18-15-19l-16 13 14 17 18-11" stroke="#9e3b09" stroke-width="14" />
+            <path d="M468 94q-15 17 2 23l24-15q4-18-15-19l-16 13 14 17 18-11" stroke="#f47a24" stroke-width="9" />
+          </g>
+        </g>
+      </g>
+      <g id="fs-shine" opacity="0">
+        <use href="#fs-travel" fill="none" stroke="#f5971c" stroke-width="14" opacity=".48" stroke-linecap="round" />
+        <use href="#fs-travel" fill="none" stroke="#fff4b1" stroke-width="5" stroke-linecap="round" />
+        <g id="fs-star" transform="translate(450 100)">
+          <circle r="43" fill="url(#fs-glow)" />
+          <path d="M0 -29L4 -5 19 0 4 5 0 29 -4 5 -19 0 -4 -5Z" fill="#ffffec" />
+        </g>
+      </g>
+    </svg>
+    <ul>
+      {teile.map(({ name, frage, ziel }) => (
+        <li>
+          <a href={ziel}>
+            <svg
+              class="fs-pfeil"
+              width="36"
+              height="48"
+              aria-hidden="true"
+              viewBox="0 0 36 48"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="3.3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M18 3V43" />
+              <path d="M4 29L18 43 32 29" />
+              <circle class="ember" cx="18" cy="43" r="23" fill="url(#fs-ignition)" stroke="none" opacity="0" />
+              <g class="sparks" opacity="0"></g>
+            </svg>
+            <strong>{name}</strong> <span>{frage}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <script>
+    const clamp = (n: number) => Math.max(0, Math.min(n, 1));
+    function ease(n: number) {
+      const t = clamp(n);
+      return t * t * (3 - 2 * t);
+    }
+
+    // Distances on the illustrated path, not physical measurements of the equipment.
+    function distanceAtX(path: SVGPathElement, x: number) {
+      let left = 0,
+        right = path.getTotalLength();
+      for (let i = 0; i < 15; i++) {
+        const mid = (left + right) / 2;
+        if (path.getPointAtLength(mid).x < x) left = mid;
+        else right = mid;
+      }
+      return (left + right) / 2;
+    }
+
+    function makeFlecks(group: SVGGElement, index: number) {
+      return Array.from({ length: 32 }, (_, i) => {
+        const fine = i >= 16;
+        const seed = i + index * 37;
+        const angle = (i % 2 ? 1 : -1) * (0.21 + (1.36 * ((seed * 17 + 3) % 31)) / 30);
+        const reach = (fine ? 42 : 77) + ((seed * 19 + 5) % 32);
+        const color = ['hot', 'warm', 'bright', 'warm', 'hot', 'bright', 'warm'][seed % 7];
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('stroke', 'var(--' + color + ')');
+        line.setAttribute('stroke-width', String((fine ? 2.05 : 2.95) + (seed % 4) * 0.39));
+        group.append(line);
+        return {
+          line,
+          vx: Math.sin(angle) * reach,
+          vy: -Math.cos(angle) * reach * 0.8,
+          delay: (fine ? 0.105 : 0) + ((seed * 7) % 13) * 0.008,
+          life: 0.59 + ((seed * 3) % 10) * 0.024,
+        };
+      });
+    }
+
+    function initSet(root: HTMLElement) {
+      const path = root.querySelector<SVGPathElement>('#fs-travel')!;
+      const shine = root.querySelector<SVGGElement>('#fs-shine')!;
+      const star = root.querySelector<SVGGElement>('#fs-star')!;
+      const trails = shine.querySelectorAll('use');
+      const arrow = root.querySelector<SVGSVGElement>('.fs-pfeil')!;
+      const lengthOfPath = path.getTotalLength();
+      const ends = [0, distanceAtX(path, 288), distanceAtX(path, 621), lengthOfPath];
+      const parts = Array.from(root.querySelectorAll('a'), (link, index) => ({
+        link,
+        group: link.querySelector<SVGGElement>('.sparks')!,
+        ember: link.querySelector<SVGCircleElement>('.ember')!,
+        distance: distanceAtX(path, 150 + index * 300),
+        flecks: [] as ReturnType<typeof makeFlecks>,
+      }));
+
+      function burst(index: number, t: number) {
+        const part = parts[index];
+        const active = t >= 0 && t < 1.06;
+        part.link.classList.toggle('lit', t >= -0.06 && t < 0.87);
+        part.ember.setAttribute('opacity', String(ease((t + 0.1) / 0.11) * ease(1 - t / 0.48)));
+        part.group.setAttribute('opacity', active ? '1' : '0');
+        if (!active) return;
+        if (!part.flecks.length) part.flecks = makeFlecks(part.group, index);
+        for (const { line, vx, vy, delay, life } of part.flecks) {
+          const u = clamp((t - delay) / life);
+          const tail = Math.max(0, u - 0.192 * (1 - u));
+          const x = (f: number) => 18 + vx * f * (1.76 - 0.95 * f);
+          const y = (f: number) => 43 + vy * f * (1.8 - 0.87 * f) + 21 * f * f;
+          line.setAttribute('x1', String(x(tail)));
+          line.setAttribute('x2', String(x(u)));
+          line.setAttribute('y1', String(y(tail)));
+          line.setAttribute('y2', String(y(u)));
+          line.setAttribute('opacity', String(ease(u * 12) * ease((1 - u) * 2.45)));
+        }
+      }
+
+      function draw(time: number, selected?: number) {
+        const from = selected === undefined ? 0 : ends[selected];
+        const to = selected === undefined ? lengthOfPath : ends[selected + 1];
+        const delay = selected === undefined ? 0.24 : 0;
+        const duration = selected === undefined ? 3.48 : 0.94;
+        const progress = clamp((time - delay) / duration);
+        const position = from + (to - from) * progress;
+        const point = path.getPointAtLength(position);
+        const tail = Math.min(85, position - from);
+        star.setAttribute('transform', `translate(${point.x} ${point.y}) scale(${Math.min(1, point.x / 43)})`);
+        shine.setAttribute('opacity', String(ease(progress * 9) * ease((1 - progress) * 8)));
+        for (const trail of trails) {
+          trail.setAttribute('stroke-dasharray', `${tail} ${lengthOfPath + 50}`);
+          trail.setAttribute('stroke-dashoffset', String(tail - position));
+        }
+        parts.forEach((part, i) => {
+          const hit = delay + (duration * (part.distance - from)) / (to - from);
+          burst(i, selected !== undefined && selected !== i ? -1 : time - hit);
+        });
+      }
+
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let frame = 0;
+      let shown = false;
+      function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        draw(5);
+      }
+      function play(selected?: number) {
+        if (reduced.matches || arrow.getClientRects().length === 0) return;
+        cancelAnimationFrame(frame);
+        shown = true;
+        const start = performance.now();
+        function tick(now: number) {
+          const elapsed = (now - start) / 1000;
+          draw(elapsed, selected);
+          if (elapsed < (selected === undefined ? 4.42 : 1.82)) frame = requestAnimationFrame(tick);
+          else frame = 0;
+        }
+        tick(start);
+      }
+      // The set can be several screens below the hero on a phone.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (!shown && entry.intersectionRatio >= 0.5) play();
+          if (!entry.isIntersecting && frame) stop();
+        },
+        { threshold: [0, 0.5] },
+      );
+      observer.observe(root);
+      parts.forEach(({ link }, index) => {
+        link.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse' && !frame) play(index);
+        });
+        link.addEventListener('focus', () => {
+          if (link.matches(':focus-visible')) play(index);
+        });
+      });
+      reduced.addEventListener('change', stop);
+    }
+
+    const root = document.querySelector<HTMLElement>('.fs-funken');
+    if (root && 'IntersectionObserver' in window) initSet(root);
+  </script>
+</section>
+<style>
+  #dein-set {
+    text-align: center;
+    letter-spacing: -0.03em;
+  }
+  .fs-funken {
+    container-type: inline-size;
+    isolation: isolate;
+    --hot: #b73805;
+    --warm: #ec5900;
+    --bright: #ee9606;
+  }
+  @media (prefers-color-scheme: dark) {
+    .fs-funken {
+      --hot: #ff762c;
+      --warm: #ffb146;
+      --bright: #ffe599;
+    }
+  }
+  .fs-zeichnung {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .fs-funken ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.75rem;
+  }
+  .fs-funken li {
+    margin: 0;
+    min-width: 0;
+  }
+  .fs-funken a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    color: var(--link);
+    text-decoration: none;
+    padding-inline: 1%;
+    touch-action: manipulation;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  /* Each link also covers its third of the 900 × 246 illustration. */
+  .fs-funken a::before {
+    content: '';
+    position: absolute;
+    inset: -27.3333cqw 0 100%;
+  }
+  .fs-funken a:is(:hover, :focus-visible, :active, .lit) strong {
+    color: var(--spark);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+  .fs-pfeil {
+    display: block;
+    width: clamp(22px, 4.55cqw, 36px);
+    height: auto;
+    color: var(--spark);
+    overflow: visible;
+    pointer-events: none;
+    margin: 0 auto clamp(12px, 2.3cqw, 24px);
+  }
+  .fs-funken strong {
+    font-size: clamp(0.875rem, 2.83cqw, 1.5rem);
+    letter-spacing: -0.026em;
+    line-height: 1.15;
+    min-height: 2.3em;
+    display: flex;
+    align-items: center;
+    text-wrap: balance;
+  }
+  .fs-funken span {
+    max-width: 22ch;
+    margin-top: 0.53em;
+    color: var(--muted);
+    font-size: clamp(0.8125rem, 2.05cqw, 1.0625rem);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  @container (15rem < width < 24rem) {
+    .fs-funken li:nth-child(2) strong {
+      width: 136%;
+      justify-content: center;
+      /* The word overhangs its column: keep it above the third link, or its end opens the striker article. */
+      position: relative;
+      z-index: 1;
+    }
+  }
+  @container (min-width:39rem) {
+    .fs-funken strong {
+      min-height: 1.2em;
+    }
+  }
+  @container (max-width:15rem) {
+    .fs-funken ul {
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+    .fs-funken a {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .fs-funken strong {
+      min-height: auto;
+    }
+    .fs-funken span {
+      margin-top: 0.25em;
+      max-width: none;
+    }
+    .fs-funken a::before,
+    .fs-pfeil {
+      display: none;
+    }
+  }
+</style>
