@@ -1,8 +1,9 @@
 ---
 import { pfade, url } from '../lib/url';
 
-// The German homepage passes its list of published articles. Keep the two guide
-// sections as fallbacks until the respective in-depth articles go live.
+// The German homepage passes its list of published articles. Keep the two places
+// in the buying guide as fallbacks until the respective in-depth articles go live.
+// #verbindung is an empty span set by hand in that article.
 interface Props {
   artikel: ReadonlyArray<{ id: string }>;
 }
@@ -21,7 +22,7 @@ const teile = [
   {
     name: 'Verbindungs\u00adschnur',
     frage: 'Wozu dient die Schnur?',
-    ziel: thema('verbindung-shockcord-worauf-achten', 'was-brauchst-du-außer-dem-stab'),
+    ziel: thema('verbindung-shockcord-worauf-achten', 'verbindung'),
   },
   {
     name: 'Striker',
@@ -273,7 +274,8 @@ const teile = [
       function play(selected?: number) {
         if (reduced.matches || arrow.getClientRects().length === 0) return;
         cancelAnimationFrame(frame);
-        shown = true;
+        // A single part, e.g. under a resting mouse, does not use up the full run.
+        if (selected === undefined) shown = true;
         const start = performance.now();
         function tick(now: number) {
           const elapsed = (now - start) / 1000;
@@ -287,10 +289,10 @@ const teile = [
       const observer = new IntersectionObserver(
         (entries) => {
           const entry = entries[entries.length - 1];
-          if (!shown && entry.intersectionRatio >= 0.5) play();
+          if (!shown && entry.intersectionRatio >= 0.75) play();
           if (!entry.isIntersecting && frame) stop();
         },
-        { threshold: [0, 0.5] },
+        { threshold: [0, 0.75] },
       );
       observer.observe(root);
       parts.forEach(({ link }, index) => {
@@ -364,8 +366,7 @@ const teile = [
   }
   .fs-funken a:is(:hover, :focus-visible, :active, .lit) strong {
     color: var(--spark);
-    text-decoration: underline;
-    text-underline-offset: 0.16em;
+    text-decoration-thickness: 2px;
   }
   .fs-pfeil {
     display: block;
@@ -377,6 +378,10 @@ const teile = [
     margin: 0 auto clamp(12px, 2.3cqw, 24px);
   }
   .fs-funken strong {
+    /* Longhands: Safari drops a shorthand with a thickness. */
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
     font-size: clamp(0.875rem, 2.83cqw, 1.5rem);
     letter-spacing: -0.026em;
     line-height: 1.15;

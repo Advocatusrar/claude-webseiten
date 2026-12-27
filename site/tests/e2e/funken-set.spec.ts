@@ -1,27 +1,36 @@
 // „Dein Feuerstahl-Set“ on the German start page since 27 December 2026 (FunkenSet.astro, the operator's package
 // „Funkenflug V2“, variant „Kräftiger“): a drawing of rod, cord and striker and below it three links, each with an arrow.
-// When the set first comes into view, a light runs once along the set from left to right; as it passes each arrow,
-// 32 sparks fly up there and the word of that link glows; then all is still. Keyboard focus and the mouse replay the
-// part of one link only; a tap opens the target at once. What the links say and where they lead:
-// betreiber-bilder.spec.ts (1); the set at 320 px with larger type (the links in one column, no arrows, no animation):
-// betreiber-bilder.spec.ts (2) and schriftgroesse-alle-seiten.spec.ts.
+// When at least three quarters of the set first come into view, a light runs once along the set from left to right; as
+// it passes each arrow, 32 sparks fly up there and the word of that link glows; then all is still. The three words are
+// underlined, 1 px at rest and 2 px while hovered, focused or glowing. Keyboard focus and the mouse replay the part of
+// one link only; a tap opens the target at once. What the links say and where they lead: betreiber-bilder.spec.ts (1);
+// the set at 320 px with larger type (the links in one column, no arrows, no animation): betreiber-bilder.spec.ts (2)
+// and schriftgroesse-alle-seiten.spec.ts.
 //
 // (1) One page load at 320 × 800, later 360, 390, 430, 1024 and 1280 px wide at the same height, under the
 //     Content-Security-Policy of the web server (put on the response as in trusted-types.spec.ts, and proved in force
 //     at the end) with the clock of the page paused (page.clock): the frames of the animation come one by one when the
-//     test moves the time on, and a MutationObserver in the page records each of them. Nothing is drawn before the set
-//     is in view; in view, the intro runs once and ends still; scrolled away and back it does not run again, nor on
-//     resizing. The third of the drawing above each link belongs to that link (what a tap or click there hits), and so
-//     does every point of its word and its question at each of those widths: while the set is 240 to 384 px wide, the
-//     second word is wider than its column, so its ends lie over the first and the third link (on two lines at 320 to
-//     390 px, on one at 430 and 1024 px; with DejaVu Sans, the font of the CI, a tap on its end opens the third link at
-//     320, 360, 430 and 1024 px unless the word lies above that link). The text of each link keeps word and question
-//     apart (textContent, as copied or read out without the layout). Tab reaches the three links in order and each
-//     focus replays only its own part; the mouse does the same; scrolled out of view or switched to reduced motion
-//     while it runs, it stops at once in the still state, and with reduced motion nothing moves any more. Every frame:
-//     the page does not scroll sideways and no spark that shows reaches past the viewport or an ancestor that clips. No
-//     violation of the policy, no uncaught error and no error on the console.
-// (2) With reduced motion from the start: nothing moves, neither in view nor on focus or hover, and the links work.
+//     test moves the time on, and a MutationObserver in the page records each of them. As loaded, the words are
+//     underlined 1 px, and the delivered CSS of the set sets no text-decoration shorthand with a thickness (Safari
+//     drops such a declaration as a whole, so the words would not be underlined there; Chromium takes it). Nothing is
+//     drawn before the set is in view, nor with just under three quarters of it in view (72 %, the rest below the
+//     screen); there the mouse coming to rest over the first third of the drawing replays the part of the first link
+//     only, and that does not use the intro up: with just over three quarters (78 %) the intro runs once and ends
+//     still; scrolled away and back it does not run again, nor on resizing. On small phones held sideways (667 × 375,
+//     568 × 320, 844 × 390, in the same page load) at least three quarters of the set fit into view and its arrows show,
+//     the two conditions of its script for the intro. In every frame a word is underlined 2 px while its link glows,
+//     is focused or hovered, and 1 px otherwise. The third of the drawing above each link belongs to that link (what a
+//     tap or click there hits), and so does every point of its word and its question at each of those widths: while
+//     the set is 240 to 384 px wide, the second word is wider than its column, so its ends lie over the first and the
+//     third link (on two lines at 320 to 390 px, on one at 430 and 1024 px; with DejaVu Sans, the font of the CI, a tap
+//     on its end opens the third link at 320, 360, 430 and 1024 px unless the word lies above that link). The text of
+//     each link keeps word and question apart (textContent, as copied or read out without the layout). Tab reaches the
+//     three links in order and each focus replays only its own part; the mouse does the same; scrolled out of view or
+//     switched to reduced motion while it runs, it stops at once in the still state, and with reduced motion nothing
+//     moves any more. Every frame: the page does not scroll sideways and no spark that shows reaches past the viewport
+//     or an ancestor that clips. No violation of the policy, no uncaught error and no error on the console.
+// (2) With reduced motion from the start: nothing moves, neither in view nor on focus or hover, and the links work. The
+//     word of a focused link and of a hovered one is underlined 2 px, the others 1 px.
 // (3) Without JavaScript: drawing and links as delivered, nothing glowing, the three links the only things to operate
 //     in the set (the controls „Bisher“ and „Kräftiger“ belong to the preview of the package only), each opens its
 //     target.
@@ -30,7 +39,7 @@
 // The animation is drawn by a script from the time and the path in the drawing, not from the colour scheme or the
 // height of the viewport, so all of this runs in one project; (1) sets its widths at the height of the specs for larger
 // type (HOEHE), which projekt-gleich.spec.ts compares with the default type at 320, 360, 1024 and 1280 px (of the
-// widths here not at 390 and 430 px).
+// widths here not at 390 and 430 px, nor the sizes held sideways, which set their own heights).
 import { expect, test, type Page } from '@playwright/test';
 import { cspAusNginx } from './csp';
 import { STARTSEITEN } from './hilfen';
@@ -54,6 +63,9 @@ type Teil = {
   sichtbar: number;
   /** Computed colour of its word. */
   farbe: string;
+  /** Computed underline of its word (line, style, thickness), and whether its link is hovered or focused (visibly). */
+  strich: string;
+  aktiv: boolean;
 };
 
 /** The set in one frame of the animation (or as it stands, outside one). */
@@ -131,13 +143,16 @@ function aufnehmen(): void {
               `${raum.oben.toFixed(1)} to ${raum.unten.toFixed(1)} px high`,
           );
       }
+      const wort = getComputedStyle(a.querySelector('strong')!);
       return {
         lit: a.classList.contains('lit'),
         funken,
         glut: Number(a.querySelector('.ember')!.getAttribute('opacity')),
         linien: linien.length,
         sichtbar: gezeigt.length,
-        farbe: getComputedStyle(a.querySelector('strong')!).color,
+        farbe: wort.color,
+        strich: `${wort.textDecorationLine} ${wort.textDecorationStyle} ${wort.textDecorationThickness}`,
+        aktiv: a.matches(':hover, :focus-visible'),
       };
     });
     return {
@@ -166,34 +181,135 @@ const zustand = (b: Bild) => ({
 const STILL = zustand({
   stern: 0,
   schein: 0,
-  teile: Array.from({ length: 3 }, () => ({ lit: false, funken: 0, glut: 0, linien: 0, sichtbar: 0, farbe: '' })),
+  teile: Array.from({ length: 3 }, () => ({
+    lit: false,
+    funken: 0,
+    glut: 0,
+    linien: 0,
+    sichtbar: 0,
+    farbe: '',
+    strich: '',
+    aktiv: false,
+  })),
   ueberstand: 0,
   draussen: [],
 });
+/** The underline of a word at rest, and while its link glows, is focused or hovered. */
+const STRICH = { ruhe: 'underline solid 1px', aktiv: 'underline solid 2px' };
 
 /**
- * Waits until the set is in view as its script asks for it (at least half of it) or out of view (not at all), seen by
- * an observer of its own on the same element: observers of an element report in the same task, so by the next command
- * of the test the script has had its report too.
+ * A value of text-decoration-thickness: a number with or without a unit, a percentage, auto, from-font or a math
+ * function.
+ */
+const DICKE =
+  /^(?:[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?(?:[a-z]+|%)?|auto|from-font|(?:calc|clamp|min|max)\(.*\))$/i;
+
+/** The parts of a CSS value at its top level (separated by spaces outside brackets). */
+function wertTeile(wert: string): string[] {
+  const teile: string[] = [];
+  let tiefe = 0;
+  let teil = '';
+  for (const z of wert) {
+    if (z === '(') tiefe++;
+    if (z === ')') tiefe--;
+    if (tiefe === 0 && /\s/.test(z)) {
+      if (teil) teile.push(teil);
+      teil = '';
+    } else teil += z;
+  }
+  return teil ? [...teile, teil] : teile;
+}
+
+/**
+ * The CSS of the page as delivered (its style elements and its linked stylesheets, fetched again outside the page),
+ * read as text rather than through the browser, which expands a shorthand: in the rules whose selector names the set
+ * (.fs-funken, or its section: .dein-set, #dein-set), how many there are, the declarations that underline
+ * (text-decoration-line or the shorthand), and the text-decoration shorthands with a thickness among their parts.
+ */
+async function setCss(page: Page): Promise<{ regeln: number; unterstrichen: string[]; mitDicke: string[] }> {
+  const { stile, verweise } = await page.evaluate(() => ({
+    stile: [...document.querySelectorAll('style')].map((s) => s.textContent ?? ''),
+    verweise: [...document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"]')].map((l) => l.href),
+  }));
+  const geholt = await Promise.all(
+    verweise.map(async (href) => {
+      const antwort = await page.request.get(href);
+      expect(antwort.status(), `stylesheet ${href}`).toBe(200);
+      return antwort.text();
+    }),
+  );
+  const css = [...stile, ...geholt].join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const ergebnis = { regeln: 0, unterstrichen: [] as string[], mitDicke: [] as string[] };
+  // The innermost blocks: rules, also those inside @media and @container.
+  for (const [, selektor, inhalt] of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+    if (!/fs-funken|dein-set/.test(selektor)) continue;
+    ergebnis.regeln++;
+    for (const deklaration of inhalt.split(';')) {
+      const m = /^\s*(text-decoration(?:-line)?)\s*:([\s\S]*)$/i.exec(deklaration);
+      if (!m) continue;
+      const teile = wertTeile(m[2].replace(/!\s*important\s*$/i, '').trim());
+      const text = `${selektor.trim()} { ${deklaration.trim()} }`;
+      if (teile.some((t) => t.toLowerCase() === 'underline')) ergebnis.unterstrichen.push(text);
+      if (m[1].toLowerCase() === 'text-decoration' && teile.some((t) => DICKE.test(t))) ergebnis.mitDicke.push(text);
+    }
+  }
+  return ergebnis;
+}
+
+/** The share of the set in view from which its script runs the intro. */
+const AB = 0.75;
+
+/**
+ * Waits until the set is in view as its script asks for it (at least three quarters of it) or out of view (not at
+ * all), seen by an observer of its own on the same element: observers of an element report in the same task, so by the
+ * next command of the test the script has had its report too.
  */
 function imBlick(page: Page, soll: boolean): Promise<void> {
   return page.evaluate(
-    (soll) =>
+    ({ soll, AB }) =>
       new Promise<void>((fertig) => {
         const io = new IntersectionObserver(
           ([e]) => {
-            if (soll ? e.intersectionRatio >= 0.5 : !e.isIntersecting) {
+            if (soll ? e.intersectionRatio >= AB : !e.isIntersecting) {
               io.disconnect();
               fertig();
             }
           },
-          { threshold: [0, 0.5, 1] },
+          { threshold: [0, AB, 1] },
         );
         io.observe(document.querySelector('.fs-funken')!);
       }),
-    soll,
+    { soll, AB },
   );
 }
+
+/**
+ * Scrolls the page at once so that the share `anteil` of the height of the set is in view, its top part, the rest below
+ * the viewport (without `anteil`: the set to the middle of the viewport), and returns the share an observer of its own
+ * then reports (intersectionRatio), in the same task as the report to the observer of the script (see imBlick).
+ */
+const zeigen = (page: Page, anteil?: number) =>
+  page.locator(SET).evaluate(
+    (el, anteil) =>
+      new Promise<number>((fertig) => {
+        const k = el.getBoundingClientRect();
+        if (anteil === undefined) el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        else window.scrollBy({ top: k.top - (window.innerHeight - k.height * anteil), behavior: 'instant' });
+        const io = new IntersectionObserver(([e]) => {
+          io.disconnect();
+          fertig(e.intersectionRatio);
+        });
+        io.observe(el);
+      }),
+    anteil,
+  );
+
+/** Small phones held sideways (viewport width × height in px). */
+const QUER = [
+  [667, 375],
+  [568, 320],
+  [844, 390],
+] as const;
 
 /** x of each arrow in units of the drawing (its viewBox), from where the arrows are laid out below it. */
 const pfeile = (page: Page) =>
@@ -282,8 +398,8 @@ async function tabBis(page: Page, index: number, hoechstens = 80): Promise<void>
  * Checks a run of frames: which parts burst (in this order), each with its word lit (in another colour than a word not
  * lit) and 32 sparks showing at once while the light passes its arrow (the star within 50 units of the drawing of it
  * when the word lights up), the others not at all; the light moves only to the right, over the arrows of the parts that
- * burst and not over the others; no frame scrolls the page sideways or shows a spark outside its room; the last frame
- * is still.
+ * burst and not over the others; no frame scrolls the page sideways or shows a spark outside its room; in every frame
+ * each word is underlined 2 px while its link glows, is focused or hovered, and 1 px otherwise; the last frame is still.
  */
 function laufPruefen(lauf: Bild[], teile: number[], mitten: number[], was: string): void {
   expect(lauf.length, `${was}: frames drawn`).toBeGreaterThan(20);
@@ -330,6 +446,20 @@ function laufPruefen(lauf: Bild[], teile: number[], mitten: number[], was: strin
     lauf.flatMap((b) => [...(b.ueberstand > 0 ? [`page ${b.ueberstand} px wider`] : []), ...b.draussen]).slice(0, 5),
     `${was}: sideways scrolling or sparks outside their room`,
   ).toEqual([]);
+  expect(
+    lauf
+      .flatMap((b, k) =>
+        b.teile.flatMap((t, i) =>
+          t.strich === (t.lit || t.aktiv ? STRICH.aktiv : STRICH.ruhe)
+            ? []
+            : [
+                `frame ${k + 1}, word ${i + 1}${t.lit ? ' glowing' : ''}${t.aktiv ? ' focused or hovered' : ''}: ${t.strich}`,
+              ],
+        ),
+      )
+      .slice(0, 5),
+    `${was}: underlines other than ${STRICH.aktiv} while glowing, focused or hovered and ${STRICH.ruhe} else`,
+  ).toEqual([]);
   expect(zustand(lauf.at(-1)!), `${was}: still at the end`).toEqual(STILL);
 }
 
@@ -373,9 +503,20 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
     expect(mitRichtlinie, `the policy was not put on ${adresse}`).toBe(1);
     await page.evaluate(aufnehmen);
 
-    // As loaded, the set far below the first screen: still, and nothing drawn. Nothing in it past its inner edge.
+    // As loaded, the set far below the first screen: still, the words underlined 1 px, and nothing drawn. Nothing in it
+    // past its inner edge.
     await imBlick(page, false);
-    expect(zustand(await jetzt(page)), 'as loaded').toEqual(STILL);
+    const geladen = await jetzt(page);
+    expect(zustand(geladen), 'as loaded').toEqual(STILL);
+    expect(
+      geladen.teile.map(({ strich, aktiv }) => ({ strich, aktiv })),
+      'underline of the words as loaded',
+    ).toEqual(Array(3).fill({ strich: STRICH.ruhe, aktiv: false }));
+    const css = await setCss(page);
+    expect(
+      { regeln: css.regeln > 0, unterstrichen: css.unterstrichen.length > 0, mitDicke: css.mitDicke },
+      `CSS of the set as delivered: rules found (${css.regeln}), underlines found (${css.unterstrichen.join(' | ')}), text-decoration shorthands with a thickness (none: Safari drops them)`,
+    ).toEqual({ regeln: true, unterstrichen: true, mitDicke: [] });
     const lage = await page.evaluate(seitenlage, { rahmen: 'section.dein-set' });
     expect(
       lage.rahmen.map((r) => r.ueberRand),
@@ -384,13 +525,27 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
     await page.clock.runFor(1000);
     expect(await bilder(page), 'frames before the set is in view').toEqual([]);
 
-    // In view: the intro, once, from left to right over all three arrows, then still and no more frames.
+    // Just under three quarters of the set in view (its top part, the rest below the screen): nothing drawn. Just over:
+    // the intro, once, from left to right over all three arrows, then still and no more frames.
     const mitten = await pfeile(page);
-    await page.locator(SET).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-    await imBlick(page, true);
+    const knapp = await zeigen(page, 0.72);
+    expect(knapp, 'share of the set in view, just under three quarters').toBeGreaterThan(0.7);
+    expect(knapp, 'share of the set in view, just under three quarters').toBeLessThan(AB);
+    await page.clock.runFor(1000);
+    expect(await bilder(page), `frames with ${knapp.toFixed(3)} of the set in view`).toEqual([]);
+    // There the mouse comes to rest over the first third of the drawing (which belongs to the first link): the part of
+    // that link only, and that does not use the intro up. Then the mouse away, outside the set.
+    const zeichnung = (await page.locator(`${SET} .fs-zeichnung`).boundingBox())!;
+    await page.mouse.move(zeichnung.x + zeichnung.width / 6, zeichnung.y + zeichnung.height / 2);
+    await page.clock.runFor(2000);
+    laufPruefen(await bilder(page), [0], mitten, `mouse on link 1 with ${knapp.toFixed(3)} of the set in view`);
+    await page.mouse.move(1, 1);
+    const genug = await zeigen(page, 0.78);
+    expect(genug, 'share of the set in view, just over three quarters').toBeGreaterThanOrEqual(AB);
+    expect(genug, 'share of the set in view, just over three quarters').toBeLessThan(0.8);
     await page.clock.runFor(5000);
     const intro = await bilder(page);
-    laufPruefen(intro, [0, 1, 2], mitten, 'intro at 320 px');
+    laufPruefen(intro, [0, 1, 2], mitten, `intro at 320 px, ${genug.toFixed(3)} of the set in view`);
     expect(intro[0].stern, 'the light starts left of the first arrow').toBeLessThan(mitten[0]);
     await page.clock.runFor(1000);
     expect(await bilder(page), 'frames after the intro').toEqual([]);
@@ -436,6 +591,22 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
       await page.setViewportSize({ width: breite, height: HOEHE });
       await textPruefen(breite);
     }
+
+    // On small phones held sideways, centred: at least three quarters of the set in view, and its arrows show (the
+    // script runs the intro only then, nor while its arrows are hidden as in the one column of larger type).
+    const quer: { groesse: string; anteil: number; pfeileSichtbar: number }[] = [];
+    for (const [breite, hoehe] of QUER) {
+      await page.setViewportSize({ width: breite, height: hoehe });
+      const anteil = await zeigen(page);
+      const pfeileSichtbar = await page
+        .locator(`${SET} .fs-pfeil`)
+        .evaluateAll((ps) => ps.filter((p) => p.getClientRects().length > 0).length);
+      quer.push({ groesse: `${breite} × ${hoehe}`, anteil, pfeileSichtbar });
+    }
+    expect(
+      quer.filter(({ anteil, pfeileSichtbar }) => anteil < AB || pfeileSichtbar !== 3),
+      'small phones held sideways where the intro would not run (share of the set in view when centred, arrows shown)',
+    ).toEqual([]);
 
     // On a wide screen: the drawing beside the photo; Tab reaches the links in order, each replays its own part only.
     await page.setViewportSize({ width: 1280, height: HOEHE });
@@ -526,8 +697,19 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
     await page.locator(SET).evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await imBlick(page, true);
     await tabBis(page, 0);
+    const fokus = await jetzt(page);
     await page.keyboard.press('Tab');
     await page.locator(LINKS).nth(2).hover();
+    const maus = await jetzt(page);
+    expect(
+      [fokus, maus].map((b) =>
+        b.teile.map((t) => `${t.lit ? 'glowing, ' : ''}${t.aktiv ? 'active' : 'rest'}: ${t.strich}`),
+      ),
+      'underline of the words: link 1 focused; then link 2 focused and link 3 hovered',
+    ).toEqual([
+      [`active: ${STRICH.aktiv}`, `rest: ${STRICH.ruhe}`, `rest: ${STRICH.ruhe}`],
+      [`rest: ${STRICH.ruhe}`, `active: ${STRICH.aktiv}`, `active: ${STRICH.aktiv}`],
+    ]);
     expect(await bilder(page), 'frames').toEqual([]);
     expect(zustand(await jetzt(page)), 'the set').toEqual(STILL);
     expect(

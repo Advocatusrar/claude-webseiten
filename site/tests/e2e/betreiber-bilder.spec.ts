@@ -1,7 +1,9 @@
 // The operator's pictures of 23 December 2026 in the browser, where the other specs do not look:
-// (1) „Dein Feuerstahl-Set“ links to the buying guide sections for the rod and cord until their individual articles
-//     are published. The striker leads to the section on choosing it. "Your ferro rod set" links to the calculator,
-//     the published English striker article (if available) and the set cards. Read from the delivered HTML.
+// (1) „Dein Feuerstahl-Set“ links to the buying guide until the individual articles on rod and cord are published: the
+//     rod to its section on buying, the cord to the point „Verbindung:“ in the list of what you need besides the rod
+//     (an empty span with the anchor at the start of that point, the only element with that id). The striker leads to
+//     the section on choosing it. "Your ferro rod set" links to the calculator, the published English striker article
+//     (if available) and the set cards. Read from the delivered HTML.
 // (2) The three boxes, the card on „Über mich“ / "About me" (section.steckbrief), the set on the start pages
 //     (section.dein-set) and „Wie viel Stab bleibt übrig?“ on the calculators pages (div.stab-uebrig), at 320 px with
 //     larger type (browser font size 24 px, and 32 px as with 200 % text zoom): nothing inside a box reaches past its
@@ -108,7 +110,12 @@ const SET: Record<
 };
 
 const RATGEBER = 'blog/feuerstahl-worauf-achten/';
-const RATGEBER_ZIELE = [
+/**
+ * Where the buying guide answers a line until its article is published: a section (the h2 with the anchor and this
+ * heading), or a point of a list in a section (the anchor on an empty span at the start of the point, its bold word
+ * this, in the section with that heading).
+ */
+const RATGEBER_ZIELE: { slug: string; anker: string; ueberschrift: string; punkt?: string }[] = [
   {
     slug: 'feuerstahl-stablaenge',
     anker: 'worauf-solltest-du-beim-kauf-achten',
@@ -116,8 +123,9 @@ const RATGEBER_ZIELE = [
   },
   {
     slug: 'verbindung-shockcord-worauf-achten',
-    anker: 'was-brauchst-du-außer-dem-stab',
+    anker: 'verbindung',
     ueberschrift: 'Was brauchst du außer dem Stab?',
+    punkt: 'Verbindung:',
   },
 ];
 
@@ -141,11 +149,16 @@ test.describe(
         const griff = artikel && `${artikel}#${soll.griff.anker}`;
         const themen =
           sprache === 'de'
-            ? RATGEBER_ZIELE.map(({ slug, anker, ueberschrift }) => {
+            ? RATGEBER_ZIELE.map(({ slug, anker, ueberschrift, punkt }) => {
                 const beitrag = veroeffentlichte('de').find(({ id }) => id === slug);
                 return beitrag
-                  ? { pfad: artikelPfad(beitrag), anker: undefined, ueberschrift: beitrag.daten.title }
-                  : { pfad: RATGEBER, anker, ueberschrift };
+                  ? {
+                      pfad: artikelPfad(beitrag),
+                      anker: undefined,
+                      ueberschrift: beitrag.daten.title,
+                      punkt: undefined,
+                    }
+                  : { pfad: RATGEBER, anker, ueberschrift, punkt };
               })
             : [];
         const ziele =
@@ -163,12 +176,32 @@ test.describe(
           expect(antwort.status(), `/${pfad}`).toBe(200);
           return antwort.text();
         };
-        for (const { pfad, anker, ueberschrift } of themen) {
+        for (const { pfad, anker, ueberschrift, punkt } of themen) {
           const html = await seite(pfad);
-          const ueberschriftHtml = anker
-            ? new RegExp(`<h2\\b[^>]*\\sid="${anker}"[^>]*>([\\s\\S]*?)</h2>`).exec(html)?.[1]
-            : /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1];
-          expect(text(ueberschriftHtml ?? ''), anker ? `${pfad}#${anker}` : pfad).toBe(ueberschrift);
+          if (!anker) {
+            expect(text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? ''), pfad).toBe(ueberschrift);
+            continue;
+          }
+          expect(
+            html.match(new RegExp(`\\sid="${anker}"`, 'g')) ?? [],
+            `elements with the id ${anker} on /${pfad}`,
+          ).toHaveLength(1);
+          if (!punkt) {
+            const ueberschriftHtml = new RegExp(`<h2\\b[^>]*\\sid="${anker}"[^>]*>([\\s\\S]*?)</h2>`).exec(html)?.[1];
+            expect(text(ueberschriftHtml ?? ''), `${pfad}#${anker}`).toBe(ueberschrift);
+            continue;
+          }
+          // The point: the anchor on an empty span at its very start, then its bold word; in the section of the heading.
+          const anfang = new RegExp(
+            `<li\\b[^>]*>\\s*(?:<p>\\s*)?<span id="${anker}"></span>\\s*<strong>([\\s\\S]*?)</strong>`,
+          );
+          const abschnitte = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2\b|$)/g)];
+          expect(
+            abschnitte
+              .filter(([, , inhalt]) => new RegExp(`\\sid="${anker}"`).test(inhalt))
+              .map(([, kopf, inhalt]) => ({ abschnitt: text(kopf), punkt: text(anfang.exec(inhalt)?.[1] ?? '') })),
+            `${pfad}#${anker}: the section it is in, and the point it starts`,
+          ).toEqual([{ abschnitt: ueberschrift, punkt }]);
         }
         const rechner = await seite(soll.rechner);
         expect(text(/<h3 id="stab-uebrig">([\s\S]*?)<\/h3>/.exec(rechner)?.[1] ?? ''), 'h3#stab-uebrig').toBe(
