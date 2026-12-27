@@ -90,7 +90,8 @@ nur der erste und der letzte Stand.
   26.12.2026, Einzelheiten im Skill `orchestrator`).
 - CI-Fehler ohne Bezug zum Code (etwa apt-Fehler auf dem Runner, SSH-Timeout beim Deploy):
   einmal `gh api -X POST repos/Advocatusrar/claude-webseiten/actions/runs/<id>/rerun-failed-jobs`,
-  beim zweiten Fehlschlag melden statt wiederholen.
+  beim zweiten Fehlschlag melden statt wiederholen. Ein neu gestarteter Deploy braucht die Freigabe des
+  Auftraggebers erneut.
 - Dauerhafte Entscheidungen des Auftraggebers kommen per Pull Request in die passende Regeldatei
   (`CLAUDE.md`, `site/CLAUDE.md` oder `.claude/rules/`), nicht nur ins automatische Gedächtnis. Dort
   steht nur, was gilt, mit Datum der Entscheidung. Was früher galt, steht in Git.
@@ -103,7 +104,10 @@ nur der erste und der letzte Stand.
   `evaluateAll`) geben keinen bloßen String an `innerHTML` oder `DOMParser`, sondern nutzen
   DOM-Methoden oder eine eigens benannte Policy nur für diesen Aufruf, nie `default`.
 - Die CI rendert mit DejaVu Sans, breiter als das lokale Inter: Layout- und Funkentests lokal mit
-  DejaVu per fontconfig nachstellen.
+  DejaVu per fontconfig nachstellen. `hero-funken.spec.ts` („deep sparks“, 1340 px) ist mit Inter immer
+  rot und zählt nur mit DejaVu.
+- Nach jeder Änderung an englischem Text lokal `sprachen.spec.ts` und `npm test` fahren: Sie melden
+  deutsche Wörter und Zahlen, die vom deutschen Original abweichen.
 - In der Cloud-Umgebung: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`, `--workers=2 --trace off`,
   nie `playwright install`. Nicht mehr Worker: 4 sind dort auf 4 Kernen langsamer als 2 (gemessen
   am 26.12.2026).

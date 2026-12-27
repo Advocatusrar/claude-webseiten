@@ -27,8 +27,8 @@ Schnurlänge und Puffer aller 12 Sets stimmen mit der alten Fassung überein.
 
 - Diagramme als SVG in `site/src/assets/bilder/` neu zeichnen, mit einer Tabelle aller
   Werte, wie beim Striker-Artikel.
-- Die Rohwerte des Auftraggebers als Tabelle nachreichen: Striker- und Stabverlängerung je
-  Set, Schnurlänge je Set, Lochdurchmesser.
+- Die Rohwerte (Verlängerungen, Schnurlängen, Lochdurchmesser) stehen in `site/src/content/produkte/`.
+  Es fehlt noch: Welche Sets haben Shockcord, welche normale Schnur?
 - Der Artikeltext kommt vom Auftraggeber.
 
 ## Offene Punkte
