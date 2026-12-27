@@ -22,7 +22,8 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
 
 - Beide Rechner stehen auf `/rechner/` und `/en/calculators/` (`src/pages/rechner.astro`, `src/pages/en/calculators.astro`;
   Komponenten `RechnerLebensdauer*`, `RechnerAlter*`). Der Altersrechner gilt dort ab 18 Jahren, für 5 bis 17 Jahre steht er auf
-  „Nach dem Feuerkurs“.
+  „Nach dem Feuerkurs“. Unter beiden verlinkt
+  `/rechner/` den Schnur-Rechner im Artikel (`#rechner-schnur`; die englische Seite folgt mit der Übersetzung).
 - „So rechnet der Rechner“ und „Parameter“ sind aufklappbar (auf „Nach dem Feuerkurs“ dazu „Alle Altersgruppen“):
   `<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript. Der Titel steht als `<h3 class="aufklapp-titel">` in der
   `<summary>`, damit die Überschriftennavigation ihn erreicht.

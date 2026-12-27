@@ -124,7 +124,7 @@ export const EINTRAEGE: Eintrag[] = [
           zellen: ['Wildo Fire-Flash Pro Large', 'Paracord', 'Hersteller, Katalog 2023'],
           url: 'https://www.wildo.se/wp-content/uploads/2023/01/Wildo_Catalog_2023.pdf',
         },
-        { zellen: ['Light My Fire Army', 'keine Angabe gefunden', 'Hersteller'] },
+        { zellen: ['Light My Fire Army', 'Paracord', 'mein eigenes Set'] },
         {
           zellen: ['Ours Furtif XL', 'keine Angabe zur Schnur', 'Hersteller'],
           url: 'https://oursfurtif.com/produit/pierre-a-feu-xl/',

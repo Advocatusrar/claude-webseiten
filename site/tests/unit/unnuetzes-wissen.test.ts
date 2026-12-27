@@ -20,8 +20,9 @@
 //   headings. The FireCord table names each of the twelve measured sets once (src/content/produkte), and what its
 //   paragraphs say follows from its rows (one set with FireCord, the Exotac; three more with extras).
 // The wording of the frame (meta description, title, the lead-in of the examples) is left to the page: the texts of the
-// entries are compared with the data, not written out here. That no English page or file mentions the page:
-// tests/e2e/sprachen.spec.ts; that it is in the sitemap, accessible and does not scroll sideways: seiten.spec.ts; the
+// entries are compared with the data, not written out here. Only the length of the meta description is checked (50 to
+// 155 characters, as for the other pages with a description of their own; og:description the same). That no English
+// page or file mentions the page: tests/e2e/sprachen.spec.ts; that it is in the sitemap, accessible and does not scroll sideways: seiten.spec.ts; the
 // German date format of every <time>: sprachen.spec.ts; no external resource (script, stylesheet, image ...): check-site
 // (b) for every page in dist/ (npm test).
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -252,6 +253,15 @@ describe('the page /unnuetzes-wissen/', () => {
     const alle = ids(await seite());
     expect(alle.length, 'ids on the page').toBeGreaterThan(EINTRAEGE.length);
     expect(alle.filter((id, i) => alle.indexOf(id) !== i)).toEqual([]);
+  });
+
+  it('one meta description of 50 to 155 characters, og:description the same', async () => {
+    const meta = tags(await seite(), 'meta');
+    const beschreibungen = meta.filter((m) => m.name === 'description').map((m) => m.content ?? '');
+    expect(beschreibungen, 'meta descriptions').toHaveLength(1);
+    expect([...beschreibungen[0]].length, beschreibungen[0]).toBeGreaterThanOrEqual(50);
+    expect([...beschreibungen[0]].length, beschreibungen[0]).toBeLessThanOrEqual(155);
+    expect(meta.filter((m) => m.property === 'og:description').map((m) => m.content)).toEqual(beschreibungen);
   });
 });
 

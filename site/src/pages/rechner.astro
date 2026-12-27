@@ -4,7 +4,10 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RechnerLebensdauer from '../components/RechnerLebensdauer.astro';
 import RechnerAlter from '../components/RechnerAlter.astro';
 import { SITE } from '../site';
-import { absoluteUrl, pfade } from '../lib/url';
+import { alleArtikel } from '../lib/blog';
+import { einheitenSchuetzen } from '../lib/einheiten';
+import { SCHNUR_ANKER } from '../lib/rechner-marke';
+import { absoluteUrl, pfade, url } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 
 // The calculators are a page of their own in the main navigation, so the trail is Start > Rechner.
@@ -12,6 +15,10 @@ const krumen: Krume[] = [
   { name: 'Start', pfad: pfade.start },
   { name: 'Rechner', pfad: pfade.rechner },
 ];
+// The cord calculator stands in an article only (mark <!-- rechner-schnur -->), so this page links there. German only until
+// the article is translated; without the published article there is no paragraph.
+const schnurArtikel = (await alleArtikel()).find((a) => a.id === 'verbindung-shockcord-worauf-achten');
+
 const description =
   'Zwei Rechner zum Feuerstahl: Wie lange hält ein Stab, und wie lang sollte er ab 18 Jahren mindestens sein? Alle Werte mit Herkunft, beim ersten die Formel.';
 
@@ -35,5 +42,14 @@ const jsonLd = [
     <h1>Feuerstahl-Rechner</h1>
     <RechnerLebensdauer />
     <RechnerAlter />
+    {schnurArtikel && (
+      <p>
+        Wie lang muss die Schnur sein? Das sagt dir der{' '}
+        <a href={`${url(pfade.artikel(schnurArtikel.id))}#${SCHNUR_ANKER}`}>
+          Schnur-Rechner im Artikel „{einheitenSchuetzen(schnurArtikel.data.title)}“
+        </a>
+        .
+      </p>
+    )}
   </div>
 </Base>
