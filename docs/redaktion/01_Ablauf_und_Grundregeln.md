@@ -8,6 +8,10 @@ Der Ablauf liefert fachlich zuverlässige, persönlich geschriebene und auffindb
 - Der Ablauf gilt ohne eigenen Verkauf. Verkaufst du selbst, kommt der Zusatzblock „Eigener Verkauf“ aus `02_Checklisten_je_Artikel.md` dazu.
 - Fachliche Richtigkeit und Sicherheit haben Vorrang vor SEO.
 
+## Vorrang (Entscheidung vom 26.12.2026)
+
+Zuerst entstehen die angekündigten Artikel, danach folgen weitere SEO-Optimierungen. Den Anfang macht `verbindung-shockcord-worauf-achten`. Die Zahlen der Search Console liefert Andreas nach dem ersten Monat.
+
 ## Ablauf in zehn Schritten
 
 Zehn Schritte, zwei KI-Runden, die KI überschreibt nie den Text.
