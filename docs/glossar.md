@@ -317,7 +317,7 @@ Stab, Striker und Schnur.
 | Hinter Funken & Stahl (Karte auf „Über mich“) | Behind Sparks & Steel | 23.12.2026 |
 | Warum ich genauer hinsehe (Überschrift der Karte) | Why I look more closely | 23.12.2026 |
 | Menschen begleitet (Zahl auf der Karte) | people supported | „Rund 170“: „Around 170“; „5 bis 45 Jahre alt“: „5 to 45 years old“ (23.12.2026) |
-| Wie viel Platz bleibt zum Schaben? / Liegt der Striker gut in der Hand? / Verbindet Stab und Striker. (Deutsche Startseite bis 27.12.2026, „Dein Feuerstahl-Set“; die englische zeigt sie weiter) | How much room is left for scraping? / Does the striker sit well in your hand? / Joins rod and striker. | (23.12.2026) |
+| Wie wichtig sind Länge und Dicke? / Wozu dient die Schnur? / Welcher Schaber passt zu dir? (Startseite, „Dein Feuerstahl-Set“) | How much do length and thickness matter? / What is the cord for? / Which scraper suits you? | „Verbindungsschnur“ unter der Zeichnung: “Cord” (27.12.2026) |
 | Nutzbarer Striker-Griff ohne Schnur; Ein Abschnitt entspricht 1 cm. (Grafik im Kauf-Artikel) | Usable striker handle without cord; One segment = 1 cm. | (23.12.2026) |
 | Dein Feuerstahl-Set (Überschrift der Startseite) | Your ferro rod set | 23.12.2026 |
 | Feuerstahl-Rechner (H1 der Rechnerseite) | Ferro rod calculators | Titel: „Feuerstahl-Rechner: Lebensdauer und Länge“ und “Ferro rod calculators: rod life and length”; Menü und Brotkrumen bleiben „Rechner“ / „Calculators“ (26.12.2026) |

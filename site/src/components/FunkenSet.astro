@@ -1,48 +1,70 @@
 ---
-import { pfade, url } from '../lib/url';
+import { pfade, pfadeEn, url } from '../lib/url';
+import type { Sprache } from '../lib/sprache';
 
-// The German homepage passes its list of published articles. Keep the two places
-// in the buying guide as fallbacks until the respective in-depth articles go live.
-// #verbindung is an empty span set by hand in that article.
+// "Dein Feuerstahl-Set" / "Your ferro rod set" on the start pages, beside the overview photo. Each start page passes
+// its list of published articles. Keep the two places in the buying guide as fallbacks until the respective in-depth
+// articles go live. #verbindung and #tether are empty spans set by hand in the buying guides.
 interface Props {
+  sprache?: Sprache;
   artikel: ReadonlyArray<{ id: string }>;
 }
-const { artikel } = Astro.props;
-const ratgeber = pfade.artikel('feuerstahl-worauf-achten');
+const { sprache = 'de', artikel } = Astro.props;
+const en = sprache === 'en';
+const artikelPfad = (en ? pfadeEn : pfade).artikel;
+const ratgeber = artikelPfad(en ? 'buying-a-ferro-rod' : 'feuerstahl-worauf-achten');
 function thema(id: string, anker: string) {
-  return url(artikel.some((a) => a.id === id) ? pfade.artikel(id) : ratgeber + '#' + anker);
+  return url(artikel.some((a) => a.id === id) ? artikelPfad(id) : ratgeber + '#' + anker);
 }
 
-const teile = [
-  {
-    name: 'Stab',
-    frage: 'Wie wichtig sind Länge und Dicke?',
-    ziel: thema('feuerstahl-stablaenge', 'worauf-solltest-du-beim-kauf-achten'),
-  },
-  {
-    name: 'Verbindungs\u00adschnur',
-    frage: 'Wozu dient die Schnur?',
-    ziel: thema('verbindung-shockcord-worauf-achten', 'verbindung'),
-  },
-  {
-    name: 'Striker',
-    frage: 'Welcher Schaber passt zu dir?',
-    ziel: url(pfade.artikel('striker-worauf-achten') + '#worauf-solltest-du-bei-der-auswahl-deines-strikers-achten'),
-  },
-];
+const t = en
+  ? {
+      id: 'your-set',
+      titel: 'Your ferro rod set',
+      zeichnung: 'A ferro rod with a wooden handle, joined to a striker by an orange cord.',
+    }
+  : {
+      id: 'dein-set',
+      titel: 'Dein Feuerstahl-Set',
+      zeichnung: 'Ein Feuerstahl mit Holzgriff, eine orange Verbindungsschnur und ein Striker.',
+    };
+const teile = en
+  ? [
+      {
+        name: 'Rod',
+        frage: 'How much do length and thickness matter?',
+        ziel: thema('ferro-rod-length', 'what-should-you-look-for-when-buying'),
+      },
+      { name: 'Cord', frage: 'What is the cord for?', ziel: thema('buying-a-tether', 'tether') },
+      {
+        name: 'Striker',
+        frage: 'Which scraper suits you?',
+        ziel: url(artikelPfad('buying-a-striker') + '#what-should-you-look-for-when-choosing-your-striker'),
+      },
+    ]
+  : [
+      {
+        name: 'Stab',
+        frage: 'Wie wichtig sind Länge und Dicke?',
+        ziel: thema('feuerstahl-stablaenge', 'worauf-solltest-du-beim-kauf-achten'),
+      },
+      {
+        name: 'Verbindungs\u00adschnur',
+        frage: 'Wozu dient die Schnur?',
+        ziel: thema('verbindung-shockcord-worauf-achten', 'verbindung'),
+      },
+      {
+        name: 'Striker',
+        frage: 'Welcher Schaber passt zu dir?',
+        ziel: url(artikelPfad('striker-worauf-achten') + '#worauf-solltest-du-bei-der-auswahl-deines-strikers-achten'),
+      },
+    ];
 ---
 
-<section class="dein-set" aria-labelledby="dein-set">
-  <h2 id="dein-set">Dein Feuerstahl-Set</h2>
+<section class="dein-set" aria-labelledby={t.id}>
+  <h2 id={t.id}>{t.titel}</h2>
   <div class="fs-funken">
-    <svg
-      class="fs-zeichnung"
-      width="900"
-      height="246"
-      viewBox="0 -18 900 246"
-      role="img"
-      aria-label="Ein Feuerstahl mit Holzgriff, eine orange Verbindungsschnur und ein Striker."
-    >
+    <svg class="fs-zeichnung" width="900" height="246" viewBox="0 -18 900 246" role="img" aria-label={t.zeichnung}>
       <defs>
         <linearGradient id="fs-metal" x2="0" y2="1">
           <stop stop-color="#1b2530" />
@@ -311,7 +333,7 @@ const teile = [
   </script>
 </section>
 <style>
-  #dein-set {
+  .dein-set h2 {
     text-align: center;
     letter-spacing: -0.03em;
   }
@@ -399,7 +421,7 @@ const teile = [
     text-wrap: balance;
   }
   @container (15rem < width < 24rem) {
-    .fs-funken li:nth-child(2) strong {
+    .fs-funken li:nth-child(2) strong:lang(de) {
       width: 136%;
       justify-content: center;
       /* The word overhangs its column: keep it above the third link, or its end opens the striker article. */

@@ -4912,7 +4912,7 @@ legend {
 
 /* ---------- The operator's pictures (23 December 2026) ---------- */
 
-/* "Dein Feuerstahl-Set" (DeinSet.astro, SetZeichnung.astro): below the overview photo, beside it on wide screens. */
+/* "Dein Feuerstahl-Set" (FunkenSet.astro): below the overview photo, beside it on wide screens. */
 .set-uebersicht {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -4942,74 +4942,9 @@ legend {
   margin: 0 0 var(--space-2);
 }
 
-.set-zeichnung {
-  display: block;
-  width: 100%;
-  max-width: 28rem;
-  margin-inline: auto;
-}
-
+/* The cord hole in the drawing of StabUebrig.astro. */
 .z-loch {
   fill: var(--surface);
-}
-
-.z-kante {
-  stroke: #122f23;
-}
-
-@media (prefers-color-scheme: dark) {
-  .z-kante {
-    stroke: #9cb7a4;
-  }
-}
-
-.z-zeiger {
-  stroke: var(--accent);
-  fill: none;
-}
-
-.z-marke {
-  fill: var(--accent);
-}
-
-.z-zahl {
-  fill: var(--surface);
-}
-
-.set-teile {
-  font-size: 0.95rem;
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  counter-reset: set-teil;
-}
-
-.set-teile li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  border-top: 1px solid var(--border);
-  counter-increment: set-teil;
-}
-
-.set-teile li::before {
-  content: counter(set-teil);
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--surface);
-  font-weight: 700;
-}
-
-.set-teile li > * {
-  min-width: 0;
-  padding-block: var(--space-2);
-  line-height: 1.4;
 }
 
 /* A folded block that ends a list item (the table below the grip chart) keeps its distance from the next item. */
