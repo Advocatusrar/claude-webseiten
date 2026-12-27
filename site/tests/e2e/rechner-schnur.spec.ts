@@ -23,7 +23,8 @@
 //   than the hole (550er 4 mm, 425er 3 mm, 275er 2,4 mm), the 425er also from 2,74 mm up to 3 mm, because it is soft
 //   enough, and none below; the operator's check values: Ours Furtif and the Wildo set with the Wildo striker 2,74 mm
 //   425er, 2,73 mm 275er, Light My Fire 4,05 mm 550er, Lebe die Wildnis 3,24 mm 425er. The field is limited to 1 to
-//   15 mm on leaving it and may stay empty; the hole changes no choice.
+//   15 mm on leaving it and may stay empty; the hole changes no choice. A word typed over the hole filled from two
+//   measured parts is reset and counts as nothing typed: „Eigener Stab“ empties the field, the line asks to measure.
 // - Keyboard (mobil-hell): rod and striker by the arrow keys, Tab through the fields, the cord by the arrow keys.
 // - A press that leaves a field (mobil-hell, without scroll anchoring, as in Safari): field, choice, result and
 //   announcement change at once, the announcement led by „Wert geändert“; what would move the target (the line under
@@ -460,6 +461,19 @@ test.describe('Schnur-Rechner', () => {
         await expect(s.lochHinweis).toHaveText('Keine gültige Zahl.');
         await expect(s.lochSatz).toHaveText(MISS);
         await expect(s.r).not.toContainText(/NaN|undefined|Infinity/);
+      });
+
+      await test.step('two measured parts, a word typed over the filled hole: reset, not typed; „Eigener Stab“ empties the field', async () => {
+        await s.stab.selectOption('stab-light-my-fire-army');
+        await expect(s.striker).toHaveValue('striker-light-my-fire-army');
+        await expect(s.loch).toHaveValue('4,05');
+        await tippe(s.loch, 'x');
+        await expect(s.loch).toHaveValue('4,05');
+        await expect(s.lochHinweis).toHaveText(`Keine gültige Zahl, zurückgesetzt auf 4,05${NB}mm.`);
+        await s.stab.selectOption('');
+        await expect(s.striker).toHaveValue('striker-light-my-fire-army');
+        await expect(s.loch).toHaveValue('');
+        await expect(s.lochSatz).toHaveText(MISS);
       });
 
       await test.step('a measured part changed: with nothing typed the field empties, a hole the reader typed stays', async () => {

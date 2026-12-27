@@ -163,7 +163,14 @@ const start = berechneSchnur(
   import { einheitenSchuetzen } from '../lib/einheiten';
   import { berechneSchnur, passendesParacord, type SchnurArt, type SchnurDaten } from '../lib/rechner';
   import { SCHNUR_TEXTE } from '../lib/rechner-schnur-texte';
-  import { erstelleAnsage, nachDemDruck, setzeText, verbindeRegler, verbindeStabAuswahl } from '../lib/regler';
+  import {
+    erstelleAnsage,
+    leseZahl,
+    nachDemDruck,
+    setzeText,
+    verbindeRegler,
+    verbindeStabAuswahl,
+  } from '../lib/regler';
 
   const d = daten.schnur as SchnurDaten;
   const t = SCHNUR_TEXTE.de;
@@ -207,8 +214,15 @@ const start = berechneSchnur(
     );
     // Runs after the listeners of verbindeRegler, so the value is already taken over.
     const lochEingabe = root.querySelector<HTMLInputElement>('input[data-zahl="loch_mm"]')!;
+    // The text as typed: on leaving the field, a text that is no number has already been replaced by the old value.
+    let roh = '';
     for (const art of ['input', 'change'])
       lochEingabe.addEventListener(art, () => {
+        if (art === 'input') roh = lochEingabe.value.trim();
+        const n = leseZahl(roh);
+        // No number: nothing typed. Outside the range: typed only once leaving the field has limited it.
+        const { min, max } = d.loch.regler;
+        if (roh && (!Number.isFinite(n) || (art === 'input' && (n < min || n > max)))) return;
         getippt = wert('loch_mm');
         if (!stabWahl.value || !strikerWahl.value) eigenesLoch = getippt;
       });
