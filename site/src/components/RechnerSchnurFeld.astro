@@ -1,0 +1,47 @@
+---
+// One number field of the cord calculator (RechnerSchnur.astro): label, field with unit, allowed range and the line
+// for hints. No slider: verbindeRegler (lib/regler.ts) takes range and step from the data attributes.
+import { einheitenSchuetzen } from '../lib/einheiten';
+import { zahlEingabe } from '../lib/format';
+import type { Regler } from '../lib/rechner';
+
+interface Props {
+  name: string;
+  regler: Regler;
+  /** Allowed range and default, as read below the field. */
+  bereich: string;
+  /** Id of a text above that describes this field too. */
+  tipp?: string;
+}
+const { name, regler, bereich, tipp } = Astro.props;
+---
+
+<div class="regler">
+  <label for={`sr-${name}`} id={`sr-${name}-label`}>
+    {regler.label}
+  </label>
+  <span class="regler-wert">
+    <input
+      type="text"
+      id={`sr-${name}`}
+      value={zahlEingabe(regler.default)}
+      inputmode="decimal"
+      autocomplete="off"
+      spellcheck="false"
+      data-zahl={name}
+      data-min={regler.min}
+      data-max={regler.max}
+      data-step={regler.step}
+      data-einheit={regler.einheit}
+      aria-labelledby={`sr-${name}-label sr-${name}-einheit`}
+      aria-describedby={`${tipp ? `${tipp} ` : ''}sr-${name}-bereich sr-${name}-hinweis`}
+    />
+    <span class="einheit" id={`sr-${name}-einheit`}>
+      {regler.einheit}
+    </span>
+  </span>
+  <p class="regler-bereich" id={`sr-${name}-bereich`}>
+    {einheitenSchuetzen(bereich)}
+  </p>
+  <p class="regler-hinweis" id={`sr-${name}-hinweis`} data-hinweis={name} aria-live="polite"></p>
+</div>

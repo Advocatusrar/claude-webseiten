@@ -9,11 +9,12 @@ const TIPPPAUSE_MS = 800;
 
 // A tap or click elsewhere leaves a number field already on "mousedown". A hint that changes its height then moves the
 // target away before "mouseup", and the press is lost: hint texts wait until the press is over. The flag is set on
-// "mousedown", not on "pointerdown"/"pointerup": a finger sends "pointerup" before that "mousedown".
+// "mousedown", not on "pointerdown"/"pointerup": a finger sends "pointerup" before that "mousedown". The same goes for
+// any other line that appears or disappears when a field is left.
 let gedrueckt = false;
 const aufgeschoben = new Map<HTMLElement, () => void>();
 
-function nachDemDruck(element: HTMLElement, aendern: () => void): void {
+export function nachDemDruck(element: HTMLElement, aendern: () => void): void {
   if (gedrueckt) {
     aufgeschoben.set(element, aendern);
     return;
@@ -23,7 +24,7 @@ function nachDemDruck(element: HTMLElement, aendern: () => void): void {
 }
 
 function drueckt(e: MouseEvent): void {
-  // Not a <select>: its list may swallow the "mouseup". Nothing above it can move it.
+  // Not a <select>: it opens on the press, and its list may swallow the "mouseup".
   if (e.button === 0 && !(e.target instanceof HTMLSelectElement)) gedrueckt = true;
 }
 
@@ -77,7 +78,12 @@ export function verbindeRegler(
   const setzer = new Map<string, (n: number) => void>();
   beobachteDruck();
 
-  root.querySelectorAll<HTMLInputElement>('input[type="range"][data-regler]').forEach((range) => {
+  // A number field without a slider (input[data-zahl][data-min]) gets a slider that is not in the page: it holds
+  // range, step and value, so both kinds of field behave alike.
+  [
+    ...root.querySelectorAll<HTMLInputElement>('input[type="range"][data-regler]'),
+    ...Array.from(root.querySelectorAll<HTMLInputElement>('input[data-zahl][data-min]'), ohneSchieber),
+  ].forEach((range) => {
     const name = range.dataset.regler ?? '';
     regler.set(name, range);
     const zahlFeld = root.querySelector<HTMLInputElement>(`input[data-zahl="${name}"]`);
@@ -229,6 +235,18 @@ export function verbindeRegler(
   return Object.assign(wert, { setze: (name: string, n: number) => setzer.get(name)?.(n) });
 }
 
+function ohneSchieber(feld: HTMLInputElement): HTMLInputElement {
+  const range = document.createElement('input');
+  range.type = 'range';
+  range.min = feld.dataset.min ?? '';
+  range.max = feld.dataset.max ?? '';
+  range.step = feld.dataset.step ?? '';
+  range.value = String(leseZahl(feld.defaultValue));
+  range.dataset.regler = feld.dataset.zahl;
+  range.dataset.einheit = feld.dataset.einheit;
+  return range;
+}
+
 /** The value a slider stands for: the exact one, if it holds one, else its own. */
 function wertVon(range: HTMLInputElement): number {
   return Number(range.dataset.exakt ?? range.value);
@@ -240,38 +258,59 @@ export interface ReglerZugriff {
   setze(name: string, wert: number): void;
 }
 
-/** The two values a measured rod fills in; also the data attributes of its option (data-<name>). */
-const STAB_FELDER = ['nutzbare_laenge_cm', 'durchmesser_mm'] as const;
+/** A choice of a measured part: its <select>, the line below it and the fields it fills (data-<name> of its options). */
+export interface Teil {
+  wahl: string;
+  info: string;
+  felder: readonly string[];
+}
+
+/** The rod of the lifetime calculator. */
+const STAB: Teil = {
+  wahl: 'select[data-stab]',
+  info: '[data-stab-info]',
+  felder: ['nutzbare_laenge_cm', 'durchmesser_mm'],
+};
 
 /**
  * Connects the choice of a measured rod (<select data-stab>, the first option with value "" is the reader's own rod)
  * with the sliders of the usable rod length and the diameter. Choosing a rod fills both and shows its line about the
  * handle ([data-stab-info]); choosing the own rod brings back the reader's own values. `abgleichen()` must be called
  * after every change by the reader: once one of the two values differs from the chosen rod, the choice jumps back to
- * the own rod and the line says so (its text is in data-geaendert). The line keeps its height then, so the slider
- * under the reader's finger does not move. `info()` is the text of the line, to be announced with the result.
+ * the own rod and the line says so (its text is in data-geaendert). A line that is shown changes at once and does not
+ * shrink then, so the slider under the reader's finger does not move up (words that wrap to more lines still move it
+ * down). A hidden line appears only once a press that leaves a number field is over (see nachDemDruck). `info()` is the
+ * text of the line, to be announced with the result, also while the line still waits.
+ * Without `teil` it is the rod of the lifetime calculator; the cord calculator passes its rod and its striker.
  */
 export function verbindeStabAuswahl(
   root: HTMLElement,
   regler: ReglerZugriff,
   beiAuswahl: () => void,
+  teil: Teil = STAB,
 ): { abgleichen: () => boolean; info: () => string } {
-  const wahl = root.querySelector<HTMLSelectElement>('select[data-stab]');
-  const info = root.querySelector<HTMLElement>('[data-stab-info]');
+  const wahl = root.querySelector<HTMLSelectElement>(teil.wahl);
+  const info = root.querySelector<HTMLElement>(teil.info);
   if (!wahl || !info) return { abgleichen: () => false, info: () => '' };
 
   const stab = () => (wahl.value ? wahl.selectedOptions[0] : undefined);
   const stabWert = (option: HTMLOptionElement, name: string) => Number(option.getAttribute(`data-${name}`));
   // Choice and sliders have autocomplete="off", so the page starts with the own rod and the default values.
-  const eigene = new Map<string, number>(STAB_FELDER.map((name) => [name, regler(name)]));
+  const eigene = new Map<string, number>(teil.felder.map((name) => [name, regler(name)]));
+
+  // The text of the line; the element itself may be changed later (see nachDemDruck).
+  let text = '';
 
   wahl.addEventListener('change', () => {
     const option = stab();
-    for (const name of STAB_FELDER) regler.setze(name, option ? stabWert(option, name) : eigene.get(name)!);
+    for (const name of teil.felder) regler.setze(name, option ? stabWert(option, name) : eigene.get(name)!);
     const zeile = einheitenSchuetzen(option?.dataset.zeile ?? '');
-    info.style.minHeight = '';
-    info.textContent = zeile;
-    info.hidden = !zeile;
+    text = zeile;
+    nachDemDruck(info, () => {
+      info.style.minHeight = '';
+      info.textContent = zeile;
+      info.hidden = !zeile;
+    });
     beiAuswahl();
   });
 
@@ -279,17 +318,27 @@ export function verbindeStabAuswahl(
     /** True when this change made the choice jump back to the own rod. */
     abgleichen: () => {
       const option = stab();
-      const springt = !!option && STAB_FELDER.some((name) => regler(name) !== stabWert(option, name));
+      const springt = !!option && teil.felder.some((name) => regler(name) !== stabWert(option, name));
       if (springt) {
-        info.style.minHeight = `${info.offsetHeight}px`;
-        info.textContent = info.dataset.geaendert ?? '';
-        info.hidden = false;
+        const geaendert = info.dataset.geaendert ?? '';
+        text = geaendert;
+        const schreibe = () => {
+          info.style.minHeight = `${info.offsetHeight}px`;
+          info.textContent = geaendert;
+          info.hidden = false;
+        };
+        if (info.hidden) nachDemDruck(info, schreibe);
+        else {
+          // A change still waiting for this line must not overwrite this one later.
+          aufgeschoben.delete(info);
+          schreibe();
+        }
         wahl.value = '';
       }
-      if (!wahl.value) for (const name of STAB_FELDER) eigene.set(name, regler(name));
+      if (!wahl.value) for (const name of teil.felder) eigene.set(name, regler(name));
       return springt;
     },
-    info: () => info.textContent ?? '',
+    info: () => text,
   };
 }
 

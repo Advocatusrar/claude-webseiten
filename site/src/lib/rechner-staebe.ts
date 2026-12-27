@@ -1,5 +1,5 @@
-// The measured rods the lifetime calculator offers under „Welcher Stab?“ / "Which rod?", from the product data
-// (collection `produkte`, block `messungen`). Server only: the page carries the values as data attributes of the
+// The measured rods the lifetime calculator offers under „Welcher Stab?“ / "Which rod?", and the measured rods and
+// strikers of the cord calculator, from the product data (collection `produkte`, block `messungen`). Server only: the page carries the values as data attributes of the
 // options, so the script holds no product data of its own.
 import type { CollectionEntry } from 'astro:content';
 import { zahlSprache } from './format';
@@ -44,4 +44,48 @@ export function rechnerStaebe(produkte: readonly CollectionEntry<'produkte'>[], 
       },
     ];
   });
+}
+
+export interface SchnurStab {
+  id: string;
+  name: string;
+  gesamtlaenge_cm: number;
+  /** Longest measured extension at the rod. */
+  stab_cm: number;
+  /** Id of the striker of the rod's set, preset when the reader chooses the rod; "" without a set. */
+  striker: string;
+}
+
+export interface SchnurStriker {
+  id: string;
+  name: string;
+  striker_cm: number;
+}
+
+/**
+ * The parts the cord calculator offers: rods with a cord hole and measured overall length and extension, strikers with
+ * a measured extension, both sorted by name, and the names of the rods left out because they have no hole. The striker
+ * of a rod comes from the sets; sets that give one rod different strikers stop the build.
+ */
+export function schnurTeile(
+  produkte: readonly CollectionEntry<'produkte'>[],
+  sprache: Sprache,
+): { staebe: SchnurStab[]; striker: SchnurStriker[]; ohneLoch: string[] } {
+  const daten = messdaten(produkte, sprache);
+  const striker = daten.striker.flatMap(({ id, name, m }) =>
+    m.paracord_cm === undefined ? [] : [{ id, name, striker_cm: m.paracord_cm }],
+  );
+  const ohneLoch: string[] = [];
+  const staebe = daten.staebe.flatMap(({ id, name, m }) => {
+    if (m.paracord_max_cm === 0 && m.loch_mm === undefined) {
+      ohneLoch.push(name);
+      return [];
+    }
+    if (m.gesamtlaenge_cm === undefined || m.paracord_max_cm === undefined) return [];
+    const ids = [...new Set(daten.sets.filter((s) => s.stab.id === id).map((s) => s.striker.id))];
+    if (ids.length > 1) throw new Error(`Cord calculator: rod "${id}" has sets with different strikers`);
+    const passend = striker.some((s) => s.id === ids[0]) ? ids[0] : '';
+    return [{ id, name, gesamtlaenge_cm: m.gesamtlaenge_cm, stab_cm: m.paracord_max_cm, striker: passend }];
+  });
+  return { staebe, striker, ohneLoch };
 }

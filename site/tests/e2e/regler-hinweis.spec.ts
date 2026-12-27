@@ -16,7 +16,11 @@
 // the window, with a drag, a cancelled pointer, a context menu, a key and the window losing focus; a press with
 // another button than the left one and a press on a <select> do not hold the hint back. Leaving by key (Tab, Enter)
 // corrects at once. The same correction again is set again as one new text node (one change of the live region, so a
-// screen reader reads it again, once); Enter and then Tab read it once.
+// screen reader reads it again, once); Enter and then Tab read it once. The line under the choice of a measured rod in
+// the lifetime calculator is shown while a rod is chosen, so it does not wait for the end of a press (27 December 2026;
+// only a hidden line waits, see nachDemDruck): when a press leaves a number field or the mouse drags a slider, the
+// choice jumps to „Eigener Stab“ and the line says „Wert geändert: …“ together, while the button is held, and the
+// announcement leads with it; a change of the line still waiting for the release does not overwrite it afterwards.
 // The page runs on Playwright's clock, paused after loading: time passes only where the test lets the reader pause, so
 // nothing waits for a fixed time. The numbers of the ranges come from src/data/rechner.json, the wording is written
 // out. Behaviour on a phone, where the page moved: one project. The calculators as such: rechner.spec.ts,
@@ -24,7 +28,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ergebnisSatz, REGLER } from './altersrechner';
 import { NUR_MOBIL_HELL } from './projekte';
-import { DATEN } from './rechner-zustaende';
+import { DATEN, stabMitLaengsterZeile } from './rechner-zustaende';
 
 /** Gap between two keys: a reader typing on, well below the pause before a hint. */
 const TASTE_MS = 300;
@@ -418,6 +422,105 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
       expect(await jetzt(laengeHinweis)).toBe(
         `Auf ${de(r.max)} cm begrenzt. Erlaubt sind ${de(r.min)} cm bis ${de(r.max)} cm.`,
       );
+    });
+
+    const lebensdauer = page.locator('[data-rechner="lebensdauer"]');
+    const wahl = lebensdauer.locator('#ld-stab');
+    const info = lebensdauer.locator('#ld-stab-info');
+    const geaendert = normal((await info.getAttribute('data-geaendert')) ?? '');
+    expect(geaendert).toBe('Wert geändert: Die Auswahl steht jetzt auf „Eigener Stab“.');
+
+    await test.step('lifetime calculator, a measured rod, 0 typed and a press elsewhere: the line of the rod is shown, so it says „Wert geändert“ at once with the jump of the choice, before the release; the announcement leads with it; the release changes nothing more', async () => {
+      const ansage = lebensdauer.locator('[data-ansage]');
+      const zeile = normal(await stabMitLaengsterZeile(page));
+      await expect(info, 'control: the line of the rod is shown before the press').toBeVisible();
+      const gewaehlt = await wahl.inputValue();
+      // "0" lies outside the range: nothing is calculated with it while typing, the choice jumps only on leaving the field
+      expect(L.nutzbare_laenge_cm.min, 'control: 0 outside the range').toBeGreaterThan(0);
+      await tippe(page, lebensdauer.locator('#ld-nutzbare_laenge_cm-zahl'), ['0']);
+      await expect(wahl, 'the choice before the press').toHaveValue(gewaehlt);
+      expect(await jetzt(info), 'line before the press').toBe(zeile);
+      await druecke(page, alter.locator('legend'));
+      // read at once, no time has passed on the page: choice and line together
+      expect([await wahl.inputValue(), await jetzt(info)], 'choice and line on the press').toEqual(['', geaendert]);
+      await expect(info).toBeVisible();
+      // the announcement waits 400 ms for a pause, the press goes on
+      await page.clock.runFor(PAUSE_MS);
+      expect(normal((await ansage.textContent()) ?? ''), 'announcement while pressed').toMatch(
+        new RegExp(`^${geaendert.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\S`),
+      );
+      await page.mouse.up();
+      await page.clock.runFor(TASTE_MS);
+      expect([await wahl.inputValue(), await jetzt(info)], 'choice and line after the release').toEqual([
+        '',
+        geaendert,
+      ]);
+      await expect(info).toBeVisible();
+    });
+
+    await test.step('lifetime calculator, a measured rod, its slider of the usable length dragged with the mouse: after every move the choice is at „Eigener Stab“ and the line says so, both while the button is held; a change of the choice still waiting for the release does not overwrite the line', async () => {
+      const laenge = lebensdauer.locator('#ld-nutzbare_laenge_cm');
+      await stabMitLaengsterZeile(page);
+      await expect(info, 'control: the line of the rod is shown before the press').toBeVisible();
+      const stabLaenge = Number(await wahl.locator('option:checked').getAttribute('data-nutzbare_laenge_cm'));
+      // Another rod, for a change of the choice that waits for the release: one whose line differs, so that writing it
+      // after the release would show.
+      const [anderer, andereZeile, andereLaenge] = await wahl.evaluate((s: HTMLSelectElement) => {
+        const o = [...s.options].find(
+          (o) => o.value && o.dataset.zeile && o.dataset.zeile !== s.selectedOptions[0].dataset.zeile,
+        );
+        return [o?.value ?? '', o?.dataset.zeile ?? '', o?.dataset.nutzbare_laenge_cm ?? ''];
+      });
+      expect(anderer, 'control: a rod with another line').not.toBe('');
+      expect(normal(andereZeile), 'control: its line differs from the line after the jump').not.toBe(geaendert);
+      // What choice and line are right after each move of the slider has been handled (this listener comes after the
+      // one of the calculator).
+      await laenge.evaluate((range) => {
+        const r = range.closest<HTMLElement>('[data-rechner]')!;
+        const liste: string[][] = [];
+        (window as Fenster & { __zuege?: string[][] }).__zuege = liste;
+        range.addEventListener('input', () =>
+          liste.push([
+            r.querySelector<HTMLSelectElement>('#ld-stab')!.value,
+            (r.querySelector('#ld-stab-info')!.textContent ?? '').replace(/\s+/g, ' ').trim(),
+          ]),
+        );
+      });
+      const zuege = () => page.evaluate(() => (window as Fenster & { __zuege?: string[][] }).__zuege ?? []);
+      const box = await inDerMitte(laenge);
+      const y = box.y + box.height / 2;
+      await page.mouse.move(box.x + box.width * 0.15, y);
+      await page.mouse.down();
+      const nachDruck = await zuege();
+      expect(nachDruck.length, 'control: the press moves the slider').toBeGreaterThan(0);
+      expect(Number(await laenge.inputValue()), 'control: the slider left the value of the rod').not.toBe(stabLaenge);
+      expect(nachDruck, 'choice and line after the press on the slider').toEqual(nachDruck.map(() => ['', geaendert]));
+      await expect(info).toBeVisible();
+
+      // While the button is held the choice changes to another rod (by the script, as no reader can): its line waits for
+      // the release, and the next move of the slider makes the choice jump again.
+      await wahl.evaluate((s: HTMLSelectElement, wert) => {
+        s.value = wert;
+        s.dispatchEvent(new Event('change'));
+      }, anderer);
+      expect(
+        [await wahl.inputValue(), await jetzt(info)],
+        'control: the other rod chosen, its line waits for the release',
+      ).toEqual([anderer, geaendert]);
+      await page.mouse.move(box.x + box.width * 0.85, y, { steps: 4 });
+      const nachZug = (await zuege()).slice(nachDruck.length);
+      expect(nachZug.length, 'control: the drag moves the slider').toBeGreaterThan(0);
+      expect(Number(await laenge.inputValue()), 'control: the slider left the value of the other rod').not.toBe(
+        Number(andereLaenge),
+      );
+      expect(nachZug, 'choice and line after every move of the drag').toEqual(nachZug.map(() => ['', geaendert]));
+      await page.mouse.up();
+      await page.clock.runFor(TASTE_MS);
+      expect([await wahl.inputValue(), await jetzt(info)], 'choice and line after the release').toEqual([
+        '',
+        geaendert,
+      ]);
+      await expect(info).toBeVisible();
     });
     expect(fehler).toEqual([]);
   });

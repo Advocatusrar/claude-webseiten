@@ -100,6 +100,9 @@ Personenangaben.
 - **Pullback:** Die Datei enthält keine Pullback-Messungen. Das Thema kommt später, sobald der Betreiber die Daten
   nachliefert. Bis dahin stehen keine Pullback-Werte in den Daten, auf der Seite oder in der Testmethodik; seit 1.8 sagt nur der
   Kasten unter den Karten, dass der Puffer nichts darüber sagt, wie viel Schnur man beim Zurückziehen des Stabs braucht.
+  Ausnahme seit dem 27.12.2026 (Entscheidung des Betreibers): Der Schnur-Rechner in Artikeln rechnet mit einer Formel für die
+  Zuglänge, die aus den Pullback-Messungen des Betreibers berechnet ist (Block `schnur` in `site/src/data/rechner.json`,
+  Regeln in `.claude/rules/rechner.md`). Einzelne Messwerte stehen weiter nicht in den Daten.
 - **Zündversuche und Bewertungen:** Sie sind nicht in der Datei (Blatt „Legende“, „Nicht enthalten“). Bedeutung von
   „Züge“, „Zunder“, „Hilfe“, Bewertungsskala und „Kordel frei“ ist offen. Damit auch die getrennte Auswertung für
   Linkshänder und Kinder.

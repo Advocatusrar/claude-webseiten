@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Parameter fuer die Rechner auf den Seiten /rechner/ und /nach-dem-feuerkurs/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers. Lebensdauer: wert ist eine Zahl oder eine Spanne { min, max }; die nutzbare Stablaenge (cm) ist die Laenge, die zum Schaben uebrig ist, nicht die Gesamtlaenge; step ist der Schritt des Reglers, genau die Genauigkeit eingegebener und uebernommener Messwerte. Altersgruppen: laenge_mm ist die Mindestlaenge (Gesamtlaenge des Stabs, ohne max heisst 'ab'), laenge_status 'regel' = Regel des Betreibers (Stand siehe stablaenge_nach_alter.stand); der optionale hinweis steht im Ergebnis der Gruppe. Reglerbereiche: 'kinder' (Seite Nach dem Feuerkurs) und 'erwachsene' (Seite /rechner/). Messwerte nur aus eigenen Tests eintragen.",
+  "_hinweis": "Parameter fuer die Rechner auf den Seiten /rechner/ und /nach-dem-feuerkurs/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers. Lebensdauer: wert ist eine Zahl oder eine Spanne { min, max }; die nutzbare Stablaenge (cm) ist die Laenge, die zum Schaben uebrig ist, nicht die Gesamtlaenge; step ist der Schritt des Reglers, genau die Genauigkeit eingegebener und uebernommener Messwerte. Altersgruppen: laenge_mm ist die Mindestlaenge (Gesamtlaenge des Stabs, ohne max heisst 'ab'), laenge_status 'regel' = Regel des Betreibers (Stand siehe stablaenge_nach_alter.stand); der optionale hinweis steht im Ergebnis der Gruppe. Reglerbereiche: 'kinder' (Seite Nach dem Feuerkurs) und 'erwachsene' (Seite /rechner/). Block schnur (Schnur-Rechner in Artikeln, eigener stand): Zug in cm = basis_cm + je_cm_gesamtlaenge x Gesamtlaenge des Stabs, berechnet aus eigenen Messungen; knoten und reserve sind die Regel des Betreibers; gemessener_bereich_cm sind die Gesamtlaengen, fuer die gemessen wurde. Messwerte nur aus eigenen Tests eintragen.",
   "stand": "2026-12-23",
   "lebensdauer": {
     "parameter": {
@@ -86,5 +86,44 @@
       },
       { "von": 18, "bis": 80, "laenge_mm": { "min": 75 }, "laenge_status": "regel" }
     ]
+  },
+  "schnur": {
+    "stand": "2026-12-27",
+    "zug": {
+      "basis_cm": 23.62,
+      "je_cm_gesamtlaenge": 0.786,
+      "gemessener_bereich_cm": { "min": 9.5, "max": 23.3 }
+    },
+    "knoten": { "cm": 5, "status": "regel" },
+    "reserve": {
+      "shockcord": { "cm": 0, "status": "regel" },
+      "paracord": { "cm": 5, "status": "regel" }
+    },
+    "regler": {
+      "gesamtlaenge_cm": {
+        "label": "Gesamtlänge des Stabs",
+        "einheit": "cm",
+        "min": 5,
+        "max": 30,
+        "step": 0.1,
+        "default": 15
+      },
+      "stab_cm": {
+        "label": "Griffverlängerung am Stab",
+        "einheit": "cm",
+        "min": 0,
+        "max": 20,
+        "step": 0.1,
+        "default": 5
+      },
+      "striker_cm": {
+        "label": "Griffverlängerung am Striker",
+        "einheit": "cm",
+        "min": 0,
+        "max": 20,
+        "step": 0.1,
+        "default": 7
+      }
+    }
   }
 }

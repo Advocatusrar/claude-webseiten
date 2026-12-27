@@ -1,0 +1,206 @@
+---
+// Calculator 3: how long to cut the cord. It stands in an article at the mark <!-- rechner-schnur --> (lib/rechner-marke.ts).
+// Server-rendered with the default values of the reader's own parts (works without JavaScript); the script below
+// recalculates on input and fills in measured parts. Formula in src/lib/rechner.ts, constants in src/data/rechner.json,
+// texts in src/lib/rechner-schnur-texte.ts, the measured parts from the product data (src/lib/rechner-staebe.ts).
+// German only so far. It uses the classes of the other calculators, plus .ergebnis-gross (styles/global.css).
+import { getCollection } from 'astro:content';
+import daten from '../data/rechner.json';
+import { einheitenSchuetzen } from '../lib/einheiten';
+import { berechneSchnur, type SchnurDaten } from '../lib/rechner';
+import { SCHNUR_ANKER } from '../lib/rechner-marke';
+import { SCHNUR_NAMEN, SCHNUR_TEXTE } from '../lib/rechner-schnur-texte';
+import { schnurTeile } from '../lib/rechner-staebe';
+import RechnerSchnurFeld from './RechnerSchnurFeld.astro';
+
+const d = daten.schnur as SchnurDaten;
+const t = SCHNUR_TEXTE.de;
+const { regler } = d;
+const { staebe, striker, ohneLoch } = schnurTeile(await getCollection('produkte'), 'de');
+// A measured part outside the range of its field or finer than its step would be changed silently: stop the build
+// instead.
+for (const [id, feld, wert] of [
+  ...staebe.flatMap((s) => [
+    [s.id, 'gesamtlaenge_cm', s.gesamtlaenge_cm] as const,
+    [s.id, 'stab_cm', s.stab_cm] as const,
+  ]),
+  ...striker.map((s) => [s.id, 'striker_cm', s.striker_cm] as const),
+]) {
+  const { min, max, step } = regler[feld];
+  if (wert < min || wert > max)
+    throw new Error(`Cord calculator: ${feld} of "${id}" is outside the range of src/data/rechner.json`);
+  const schritte = (wert - min) / step;
+  if (Math.abs(schritte - Math.round(schritte)) > 1e-6)
+    throw new Error(`Cord calculator: ${feld} of "${id}" is finer than the step of its field in src/data/rechner.json`);
+}
+
+const bereich = (name: keyof typeof regler) => {
+  const r = regler[name];
+  return t.bereich(r.min, r.max, r.einheit ?? '', r.default);
+};
+
+const start = berechneSchnur(
+  {
+    gesamtlaenge_cm: regler.gesamtlaenge_cm.default,
+    stab_cm: regler.stab_cm.default,
+    striker_cm: regler.striker_cm.default,
+    art: 'shockcord',
+  },
+  d,
+);
+---
+
+<section class="rechner" data-rechner="schnur" aria-labelledby={SCHNUR_ANKER}>
+  <h2 id={SCHNUR_ANKER}>{t.titel}</h2>
+  <p>{t.einleitung}</p>
+
+  <div class="regler">
+    <label for="sr-stab">{t.stabFrage}</label>
+    <select id="sr-stab" data-stab autocomplete="off" aria-describedby="sr-stab-info">
+      <option value="">{t.eigenerStab}</option>
+      {staebe.map((s) => (
+        <option value={s.id} data-gesamtlaenge_cm={s.gesamtlaenge_cm} data-stab_cm={s.stab_cm} data-striker={s.striker}>
+          {s.name}
+        </option>
+      ))}
+    </select>
+    <p class="klein regler-tipp" id="sr-stab-info" data-stab-info data-geaendert={t.stabGeaendert} hidden />
+  </div>
+  <RechnerSchnurFeld name="gesamtlaenge_cm" regler={regler.gesamtlaenge_cm} bereich={bereich('gesamtlaenge_cm')} />
+
+  <div class="regler">
+    <label for="sr-striker">{t.strikerFrage}</label>
+    <select id="sr-striker" data-striker autocomplete="off" aria-describedby="sr-striker-info">
+      <option value="">{t.eigenerStriker}</option>
+      {striker.map((s) => (
+        <option value={s.id} data-striker_cm={s.striker_cm}>
+          {s.name}
+        </option>
+      ))}
+    </select>
+    <p class="klein regler-tipp" id="sr-striker-info" data-striker-info data-geaendert={t.strikerGeaendert} hidden />
+  </div>
+
+  <p class="klein" id="sr-messen">
+    {t.messen}
+  </p>
+  <RechnerSchnurFeld name="stab_cm" regler={regler.stab_cm} bereich={bereich('stab_cm')} tipp="sr-messen" />
+  <RechnerSchnurFeld name="striker_cm" regler={regler.striker_cm} bereich={bereich('striker_cm')} tipp="sr-messen" />
+
+  <fieldset>
+    <legend>{t.schnurFrage}</legend>
+    <div class="optionen">
+      {Object.entries(SCHNUR_NAMEN).map(([art, name]) => (
+        <label>
+          <input type="radio" name="sr-art" value={art} checked={art === 'shockcord'} />
+          {name}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="ergebnis">
+    <h3 class="sr-only">{t.ergebnis}</h3>
+    <p class="ergebnis-satz ergebnis-gross" data-feld="satz">
+      {einheitenSchuetzen(t.satz(start, 'shockcord'))}
+    </p>
+    <p data-feld="schlaufe">{einheitenSchuetzen(t.schlaufe(start))}</p>
+    <p class="klein" data-ungemessen hidden={start.gemessen}>
+      {einheitenSchuetzen(t.ungemessen(d))}
+    </p>
+    <p class="sr-only" role="status" data-ansage />
+    <p class="box box-hinweis klein" role="note">
+      <strong>{t.hinweisTitel}</strong> {t.hinweis}
+    </p>
+    <noscript>
+      <p class="klein">{t.ohneSkript}</p>
+    </noscript>
+  </div>
+
+  <details class="aufklapp">
+    <summary>
+      <h3 class="aufklapp-titel">{t.soRechnet}</h3>
+    </summary>
+    <div class="aufklapp-inhalt">
+      <ol class="formel">
+        {t.formel(d).map((zeile) => (
+          <li>{einheitenSchuetzen(zeile)}</li>
+        ))}
+      </ol>
+      <p>{einheitenSchuetzen(t.herleitung)}</p>
+      <p>{einheitenSchuetzen(t.regel(d))}</p>
+      {ohneLoch.length > 0 && <p>{t.ohneLoch(ohneLoch)}</p>}
+    </div>
+  </details>
+</section>
+
+<script>
+  import daten from '../data/rechner.json';
+  import { einheitenSchuetzen } from '../lib/einheiten';
+  import { berechneSchnur, type SchnurArt, type SchnurDaten } from '../lib/rechner';
+  import { SCHNUR_TEXTE } from '../lib/rechner-schnur-texte';
+  import { erstelleAnsage, nachDemDruck, setzeText, verbindeRegler, verbindeStabAuswahl } from '../lib/regler';
+
+  const d = daten.schnur as SchnurDaten;
+  const t = SCHNUR_TEXTE.de;
+
+  document.querySelectorAll<HTMLElement>('[data-rechner="schnur"]').forEach((root) => {
+    const stabWahl = root.querySelector<HTMLSelectElement>('select[data-stab]')!;
+    const strikerWahl = root.querySelector<HTMLSelectElement>('select[data-striker]')!;
+    const ungemessen = root.querySelector<HTMLElement>('[data-ungemessen]')!;
+    const ansage = erstelleAnsage(root);
+    const wert = verbindeRegler(root, () => {
+      // Both choices are checked: a change may concern either part.
+      const stabWeg = stab.abgleichen();
+      const strikerWeg = striker.abgleichen();
+      aktualisieren([stabWeg ? stab.info() : '', strikerWeg ? striker.info() : ''].join(' ').trim());
+    });
+    const striker = verbindeStabAuswahl(root, wert, () => aktualisieren(''), {
+      wahl: 'select[data-striker]',
+      info: '[data-striker-info]',
+      felder: ['striker_cm'],
+    });
+    const stab = verbindeStabAuswahl(
+      root,
+      wert,
+      () => {
+        // A chosen rod brings the striker of its set; the reader may change it afterwards.
+        const vorschlag = stabWahl.selectedOptions[0]?.dataset.striker;
+        if (vorschlag) {
+          strikerWahl.value = vorschlag;
+          strikerWahl.dispatchEvent(new Event('change'));
+        }
+        aktualisieren('');
+      },
+      { wahl: 'select[data-stab]', info: '[data-stab-info]', felder: ['gesamtlaenge_cm', 'stab_cm'] },
+    );
+    root.querySelectorAll<HTMLInputElement>('input[name="sr-art"]').forEach((radio) => {
+      // "Back" shall not restore the kind of cord while the fields start at their defaults (HTML does not allow the
+      // attribute on a radio button, so the script sets it, as in RechnerAlter.astro).
+      radio.setAttribute('autocomplete', 'off');
+      radio.addEventListener('change', () => aktualisieren(''));
+    });
+
+    /** `vorweg`: read out before the result; undefined announces nothing. */
+    function aktualisieren(vorweg?: string): void {
+      const art = root.querySelector<HTMLInputElement>('input[name="sr-art"]:checked')!.value as SchnurArt;
+      const e = berechneSchnur(
+        { gesamtlaenge_cm: wert('gesamtlaenge_cm'), stab_cm: wert('stab_cm'), striker_cm: wert('striker_cm'), art },
+        d,
+      );
+      const satz = t.satz(e, art);
+      const schlaufe = t.schlaufe(e);
+      setzeText(root, 'satz', satz);
+      setzeText(root, 'schlaufe', schlaufe);
+      // The hint moves what is below it: not before a press that leaves a field is over.
+      nachDemDruck(ungemessen, () => {
+        ungemessen.hidden = e.gemessen;
+      });
+      if (vorweg === undefined) return;
+      const rest = e.gemessen ? '' : ` ${t.ungemessen(d)}`;
+      ansage(einheitenSchuetzen(`${satz} ${schlaufe}.${rest}`), vorweg);
+    }
+
+    aktualisieren();
+  });
+</script>
