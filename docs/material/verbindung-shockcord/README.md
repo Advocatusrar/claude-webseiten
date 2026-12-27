@@ -3,8 +3,9 @@
 ## Zweck
 
 Vier Diagramme aus eigenen Messungen des Auftraggebers (Stand 22.11.2026), geliefert am
-4.12.2026 als Material für den geplanten Artikel `verbindung-shockcord-worauf-achten`.
-Die Diagramme werden auf der Website noch nicht verwendet.
+4.12.2026 als Material für den Artikel `verbindung-shockcord-worauf-achten`.
+Die vier PNG werden auf der Website nicht verwendet. Der Artikel (veröffentlicht am 27.12.2026) hat eigene
+SVG-Diagramme `site/src/assets/bilder/schnur-*.svg` mit je einer Tabelle (Züge ohne Schnur, Datenstand 23.11.2026).
 
 Entscheidung des Auftraggebers vom 25.12.2026: Die berechnete Mindestschnur entfällt, weil sich
 der Schnurbedarf nach dem Zurückziehen des Stabs richtet. `schnurlaenge-reicht.png` wurde
@@ -23,21 +24,11 @@ Schnurlänge und Puffer aller 12 Sets stimmen mit der alten Fassung überein.
 | `stablaenge-nutzbar.png` | Wie viel vom Feuerstahl ist zum Schaben nutzbar? |
 | `schnurlaenge-reicht.png` | Reicht die Schnur bis zur Stabspitze? |
 
-## Vor der Verwendung auf der Website
-
-- Diagramme als SVG in `site/src/assets/bilder/` neu zeichnen, mit einer Tabelle aller
-  Werte, wie beim Striker-Artikel.
-- Die Rohwerte (Verlängerungen, Schnurlängen, Lochdurchmesser) stehen in `site/src/content/produkte/`.
-  Es fehlt noch: Welche Sets haben Shockcord, welche normale Schnur?
-- Der Artikeltext kommt vom Auftraggeber.
-
 ## Offene Punkte
 
-- (a) `striker-kanten.png`, Fußzeile: „Sharpal 129N: Wolframkarbid“ ist eine Herstelleraussage,
-  keine Messung. Vorschlag: „laut Hersteller Wolframkarbid“, Quelle wie im Striker-Artikel
-  (Produktseite von Sharpal).
-- (b) `lochdurchmesser.png`: „ca. 4 mm: 550er Paracord (Annahme)“ braucht eine Quelle oder
-  eine eigene Messung des Auftraggebers.
+- Fotos zum Artikel liefert der Betreiber nach.
+- Die englische Fassung (`buying-a-tether`, Feld `original`) folgt später. Bis dahin hat der Artikel keinen
+  Sprachumschalter, und der englische Ratgeber zeigt weiter seinen Punkt „Tether“.
 
 ## Geprüft am 4.12.2026
 

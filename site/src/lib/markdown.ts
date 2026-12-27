@@ -4,6 +4,8 @@ import { artikelart } from './artikelart';
 import { markdownBilderErsetzen } from './bildtext';
 import { datumText, quellenHinweis } from './format';
 import { THEMEN, THEMEN_EN, ZIELGRUPPEN, ZIELGRUPPEN_EN } from './labels';
+import { markdownMitErsatzFuerSchnurMarke, SCHNUR_ANKER } from './rechner-marke';
+import { SCHNUR_TEXTE } from './rechner-schnur-texte';
 import { KEINE_WEITEREN, STANDARDSPRACHE, type Sprache, type WeitereSeiten } from './sprache';
 import { UI } from './ui';
 import { absoluteUrl, pfade, pfadeEn } from './url';
@@ -102,7 +104,11 @@ export function artikelAlsMarkdown(
   const text = en
     ? markdownOhneFehlendeSeiten(rohtext, seitenUrl, UI[sprache].folgt, weitere)
     : markdownOhneFehlendeArtikel(rohtext, seitenUrl, veroeffentlicht);
-  zeilen.push(ueberschriftenAb2(linksAbsolut(text, seitenUrl)), '');
+  // The cord calculator runs on the article page only: a sentence with a link stands at its mark.
+  const ohneMarke = en
+    ? text
+    : markdownMitErsatzFuerSchnurMarke(text, SCHNUR_TEXTE.de.markdown(`${seitenUrl}#${SCHNUR_ANKER}`));
+  zeilen.push(ueberschriftenAb2(linksAbsolut(ohneMarke, seitenUrl)), '');
 
   if (d.faq.length > 0) {
     zeilen.push(`## ${ui.faq}`, '');

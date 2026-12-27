@@ -70,7 +70,9 @@ die Blöcke unter „Alle Maße“.
   Zurückziehen des Stabs (Pullback). „Mindestschnur“ / „minimum cord length“ steht nirgends auf der Website; die Daten behalten
   `mindestschnur_cm`. Der Kasten unter den Karten sagt: „Der Puffer ist berechnet und noch nicht in der Praxis geprüft. Er sagt,
   wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Wie viel Schnur du beim Zurückziehen des Stabs brauchst, sagt er
-  nicht.“ Pullback-Messungen liefert der Betreiber: keine Zahlen dazu und auf der Website kein Termin.
+  nicht.“ Pullback-Messungen liefert der Betreiber: keine Zahlen dazu und auf der Website kein Termin. Ausnahme
+  (Entscheidung vom 27.12.2026): Der Schnur-Rechner in Artikeln rechnet mit einer Formel für die Zuglänge, die aus diesen
+  Messungen berechnet ist (`rechner.md`).
 - **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat
   (heute nur das Beast 8). Ist der Platz neben dem
   Foto zu knapp (sehr schmales Handy oder stark vergrößerte Schrift), steht es über dem Namen, damit kein Name mitten im Wort

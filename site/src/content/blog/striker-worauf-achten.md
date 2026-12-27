@@ -2,8 +2,8 @@
 # Der Wildo-Katalog wurde am 2026-12-03 geöffnet und steht unter quellen. Die Herstellerseite von Sharpal
 # hat der Betreiber am 2026-12-04 geliefert, sie steht ebenfalls unter quellen. Forest Fundamentals ist
 # weiterhin keine Quelle.
-# Der Platzhalter „(Verlinkung)“ am Ende ist aufgelöst: Die Links auf feuerstahl-stablaenge und
-# verbindung-shockcord-worauf-achten erscheinen als „(Artikel folgt)“, bis diese Artikel veröffentlicht sind.
+# Der Platzhalter „(Verlinkung)“ am Ende ist aufgelöst: Der Link auf feuerstahl-stablaenge erscheint als
+# „(Artikel folgt)“, bis dieser Artikel veröffentlicht ist.
 # Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
 # Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
 # TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22 und 2026-12-23): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.

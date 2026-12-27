@@ -16,7 +16,15 @@
 // the window, with a drag, a cancelled pointer, a context menu, a key and the window losing focus; a press with
 // another button than the left one and a press on a <select> do not hold the hint back. Leaving by key (Tab, Enter)
 // corrects at once. The same correction again is set again as one new text node (one change of the live region, so a
-// screen reader reads it again, once); Enter and then Tab read it once.
+// screen reader reads it again, once); Enter and then Tab read it once. The line under the choice of a measured rod in
+// the lifetime calculator is shown while a rod is chosen (operator, 27 December 2026, part A 4 of the order): when the
+// mouse drags a slider, the choice jumps to „Eigener Stab“ and the line says „Wert geändert: …“ together, while the
+// button is held, and a change of the line still waiting for the release does not overwrite it afterwards; when a
+// press leaves a number field, the choice jumps at once and the announcement leads with „Wert geändert: …“, but the
+// line keeps its text until the press is over (it may wrap to another number of lines and move the target, as with
+// the Silent Bushcraft XXXL at 390 px), then says „Wert geändert: …“. An error while the result is written on leaving a
+// field does not leave the page in that state: a slider dragged afterwards still changes the line while the button is
+// held (try/finally in verbindeRegler).
 // The page runs on Playwright's clock, paused after loading: time passes only where the test lets the reader pause, so
 // nothing waits for a fixed time. The numbers of the ranges come from src/data/rechner.json, the wording is written
 // out. Behaviour on a phone, where the page moved: one project. The calculators as such: rechner.spec.ts,
@@ -24,7 +32,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ergebnisSatz, REGLER } from './altersrechner';
 import { NUR_MOBIL_HELL } from './projekte';
-import { DATEN } from './rechner-zustaende';
+import { DATEN, stabMitLaengsterZeile } from './rechner-zustaende';
 
 /** Gap between two keys: a reader typing on, well below the pause before a hint. */
 const TASTE_MS = 300;
@@ -419,7 +427,165 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
         `Auf ${de(r.max)} cm begrenzt. Erlaubt sind ${de(r.min)} cm bis ${de(r.max)} cm.`,
       );
     });
+
+    const lebensdauer = page.locator('[data-rechner="lebensdauer"]');
+    const wahl = lebensdauer.locator('#ld-stab');
+    const info = lebensdauer.locator('#ld-stab-info');
+    const geaendert = normal((await info.getAttribute('data-geaendert')) ?? '');
+    expect(geaendert).toBe('Wert geändert: Die Auswahl steht jetzt auf „Eigener Stab“.');
+
+    await test.step('lifetime calculator, a measured rod, 0 typed and a press elsewhere: the choice jumps at once and the announcement leads with „Wert geändert“, the line of the rod keeps its text until the release, then says „Wert geändert“', async () => {
+      const ansage = lebensdauer.locator('[data-ansage]');
+      const zeile = normal(await stabMitLaengsterZeile(page));
+      await expect(info, 'control: the line of the rod is shown before the press').toBeVisible();
+      const gewaehlt = await wahl.inputValue();
+      // "0" lies outside the range: nothing is calculated with it while typing, the choice jumps only on leaving the field
+      expect(L.nutzbare_laenge_cm.min, 'control: 0 outside the range').toBeGreaterThan(0);
+      await tippe(page, lebensdauer.locator('#ld-nutzbare_laenge_cm-zahl'), ['0']);
+      await expect(wahl, 'the choice before the press').toHaveValue(gewaehlt);
+      expect(await jetzt(info), 'line before the press').toBe(zeile);
+      await druecke(page, alter.locator('legend'));
+      // read at once, no time has passed on the page: the choice jumped, the line still says what it said
+      expect([await wahl.inputValue(), await jetzt(info)], 'choice and line on the press').toEqual(['', zeile]);
+      await expect(info).toBeVisible();
+      // the announcement waits 400 ms for a pause, the press goes on: it leads with the jump all the same
+      await page.clock.runFor(PAUSE_MS);
+      expect(normal((await ansage.textContent()) ?? ''), 'announcement while pressed').toMatch(
+        new RegExp(`^${geaendert.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\S`),
+      );
+      expect(await jetzt(info), 'line while pressed').toBe(zeile);
+      await page.mouse.up();
+      await page.clock.runFor(TASTE_MS);
+      expect([await wahl.inputValue(), await jetzt(info)], 'choice and line after the release').toEqual([
+        '',
+        geaendert,
+      ]);
+      await expect(info).toBeVisible();
+    });
+
+    await test.step('lifetime calculator, a measured rod, its slider of the usable length dragged with the mouse: after every move the choice is at „Eigener Stab“ and the line says so, both while the button is held; a change of the choice still waiting for the release does not overwrite the line', async () => {
+      const laenge = lebensdauer.locator('#ld-nutzbare_laenge_cm');
+      await stabMitLaengsterZeile(page);
+      await expect(info, 'control: the line of the rod is shown before the press').toBeVisible();
+      const stabLaenge = Number(await wahl.locator('option:checked').getAttribute('data-nutzbare_laenge_cm'));
+      // Another rod, for a change of the choice that waits for the release: one whose line differs, so that writing it
+      // after the release would show.
+      const [anderer, andereZeile, andereLaenge] = await wahl.evaluate((s: HTMLSelectElement) => {
+        const o = [...s.options].find(
+          (o) => o.value && o.dataset.zeile && o.dataset.zeile !== s.selectedOptions[0].dataset.zeile,
+        );
+        return [o?.value ?? '', o?.dataset.zeile ?? '', o?.dataset.nutzbare_laenge_cm ?? ''];
+      });
+      expect(anderer, 'control: a rod with another line').not.toBe('');
+      expect(normal(andereZeile), 'control: its line differs from the line after the jump').not.toBe(geaendert);
+      // What choice and line are right after each move of the slider has been handled (this listener comes after the
+      // one of the calculator).
+      await laenge.evaluate((range) => {
+        const r = range.closest<HTMLElement>('[data-rechner]')!;
+        const liste: string[][] = [];
+        (window as Fenster & { __zuege?: string[][] }).__zuege = liste;
+        range.addEventListener('input', () =>
+          liste.push([
+            r.querySelector<HTMLSelectElement>('#ld-stab')!.value,
+            (r.querySelector('#ld-stab-info')!.textContent ?? '').replace(/\s+/g, ' ').trim(),
+          ]),
+        );
+      });
+      const zuege = () => page.evaluate(() => (window as Fenster & { __zuege?: string[][] }).__zuege ?? []);
+      const box = await inDerMitte(laenge);
+      const y = box.y + box.height / 2;
+      await page.mouse.move(box.x + box.width * 0.15, y);
+      await page.mouse.down();
+      const nachDruck = await zuege();
+      expect(nachDruck.length, 'control: the press moves the slider').toBeGreaterThan(0);
+      expect(Number(await laenge.inputValue()), 'control: the slider left the value of the rod').not.toBe(stabLaenge);
+      expect(nachDruck, 'choice and line after the press on the slider').toEqual(nachDruck.map(() => ['', geaendert]));
+      await expect(info).toBeVisible();
+
+      // While the button is held the choice changes to another rod (by the script, as no reader can): its line waits for
+      // the release, and the next move of the slider makes the choice jump again.
+      await wahl.evaluate((s: HTMLSelectElement, wert) => {
+        s.value = wert;
+        s.dispatchEvent(new Event('change'));
+      }, anderer);
+      expect(
+        [await wahl.inputValue(), await jetzt(info)],
+        'control: the other rod chosen, its line waits for the release',
+      ).toEqual([anderer, geaendert]);
+      await page.mouse.move(box.x + box.width * 0.85, y, { steps: 4 });
+      const nachZug = (await zuege()).slice(nachDruck.length);
+      expect(nachZug.length, 'control: the drag moves the slider').toBeGreaterThan(0);
+      expect(Number(await laenge.inputValue()), 'control: the slider left the value of the other rod').not.toBe(
+        Number(andereLaenge),
+      );
+      expect(nachZug, 'choice and line after every move of the drag').toEqual(nachZug.map(() => ['', geaendert]));
+      await page.mouse.up();
+      await page.clock.runFor(TASTE_MS);
+      expect([await wahl.inputValue(), await jetzt(info)], 'choice and line after the release').toEqual([
+        '',
+        geaendert,
+      ]);
+      await expect(info).toBeVisible();
+    });
     expect(fehler).toEqual([]);
+  });
+
+  test('lifetime calculator: an error while the result is written on leaving a field does not hold back the line of the rod afterwards; a drag of a slider still changes it while the button is held', async ({
+    page,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
+    await laden(page, 'rechner/');
+    const lebensdauer = page.locator('[data-rechner="lebensdauer"]');
+    const wahl = lebensdauer.locator('#ld-stab');
+    const info = lebensdauer.locator('#ld-stab-info');
+    const feld = lebensdauer.locator('#ld-nutzbare_laenge_cm-zahl');
+    const laenge = lebensdauer.locator('#ld-nutzbare_laenge_cm');
+    const geaendert = normal((await info.getAttribute('data-geaendert')) ?? '');
+    const zeile = normal(await stabMitLaengsterZeile(page));
+    const stab = await wahl.inputValue();
+    const stabLaenge = Number(await wahl.locator('option:checked').getAttribute('data-nutzbare_laenge_cm'));
+
+    // Once, inside the "change" of leaving a field: writing the result throws (a capturing listener of the calculator
+    // arms it, so typing before is not affected).
+    await lebensdauer.evaluate((root) => {
+      const echt = Element.prototype.querySelectorAll;
+      let scharf = false;
+      root.addEventListener('change', () => (scharf = true), { capture: true, once: true });
+      Object.defineProperty(root, 'querySelectorAll', {
+        configurable: true,
+        value(this: Element, auswahl: string) {
+          if (scharf && auswahl === '[data-feld="satz"]') {
+            scharf = false;
+            throw new Error('Testfehler beim Verlassen des Felds');
+          }
+          return echt.call(this, auswahl);
+        },
+      });
+    });
+    const wert = stabLaenge === L.nutzbare_laenge_cm.min ? L.nutzbare_laenge_cm.max : L.nutzbare_laenge_cm.min;
+    await feld.fill(de(wert));
+    await expect(wahl, 'control: typing made the choice jump').toHaveValue('');
+    await page.keyboard.press('Tab');
+    await expect
+      .poll(() => fehler, 'control: leaving the field threw')
+      .toEqual(['Testfehler beim Verlassen des Felds']);
+
+    await wahl.selectOption(stab);
+    await expect(info).toHaveText(zeile);
+    const box = await inDerMitte(laenge);
+    await page.mouse.move(box.x + box.width * 0.15, box.y + box.height / 2);
+    await page.mouse.down();
+    expect(Number(await laenge.inputValue()), 'control: the press moved the slider off the rod').not.toBe(stabLaenge);
+    // read at once, the button still held and the clock standing still
+    expect([await wahl.inputValue(), await jetzt(info)], 'choice and line while the button is held').toEqual([
+      '',
+      geaendert,
+    ]);
+    await page.mouse.up();
+    await page.clock.runFor(TASTE_MS);
+    expect([await wahl.inputValue(), await jetzt(info)], 'choice and line after the release').toEqual(['', geaendert]);
+    expect(fehler, 'no other error').toEqual(['Testfehler beim Verlassen des Felds']);
   });
 
   // A touch screen, as on a phone: the finger sends "pointerup" before the "mousedown" that leaves the field.

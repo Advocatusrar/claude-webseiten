@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Parameter fuer die Rechner auf den Seiten /rechner/ und /nach-dem-feuerkurs/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers. Lebensdauer: wert ist eine Zahl oder eine Spanne { min, max }; die nutzbare Stablaenge (cm) ist die Laenge, die zum Schaben uebrig ist, nicht die Gesamtlaenge; step ist der Schritt des Reglers, genau die Genauigkeit eingegebener und uebernommener Messwerte. Altersgruppen: laenge_mm ist die Mindestlaenge (Gesamtlaenge des Stabs, ohne max heisst 'ab'), laenge_status 'regel' = Regel des Betreibers (Stand siehe stablaenge_nach_alter.stand); der optionale hinweis steht im Ergebnis der Gruppe. Reglerbereiche: 'kinder' (Seite Nach dem Feuerkurs) und 'erwachsene' (Seite /rechner/). Messwerte nur aus eigenen Tests eintragen.",
+  "_hinweis": "Parameter fuer die Rechner auf den Seiten /rechner/ und /nach-dem-feuerkurs/. status: 'gemessen' = eigene Messung, 'quelle' = belegter Literaturwert, 'annahme' = Platzhalter, noch zu pruefen, 'regel' = Regel des Betreibers. Lebensdauer: wert ist eine Zahl oder eine Spanne { min, max }; die nutzbare Stablaenge (cm) ist die Laenge, die zum Schaben uebrig ist, nicht die Gesamtlaenge; step ist der Schritt des Reglers, genau die Genauigkeit eingegebener und uebernommener Messwerte. Altersgruppen: laenge_mm ist die Mindestlaenge (Gesamtlaenge des Stabs, ohne max heisst 'ab'), laenge_status 'regel' = Regel des Betreibers (Stand siehe stablaenge_nach_alter.stand); der optionale hinweis steht im Ergebnis der Gruppe. Reglerbereiche: 'kinder' (Seite Nach dem Feuerkurs) und 'erwachsene' (Seite /rechner/). Block schnur (Schnur-Rechner in Artikeln, eigener stand): Zug in cm = basis_cm + je_cm_gesamtlaenge x Gesamtlaenge des Stabs, berechnet aus eigenen Messungen; knoten und reserve sind die Regel des Betreibers; gemessener_bereich_cm sind die Gesamtlaengen, fuer die gemessen wurde; loch ist die Pruefung fuer Paracord: Grenzen des Felds fuer das kleinste Loch und die Schnurdicken (Haendler- und Herstellerangaben). Messwerte nur aus eigenen Tests eintragen.",
   "stand": "2026-12-23",
   "lebensdauer": {
     "parameter": {
@@ -86,5 +86,84 @@
       },
       { "von": 18, "bis": 80, "laenge_mm": { "min": 75 }, "laenge_status": "regel" }
     ]
+  },
+  "schnur": {
+    "stand": "2026-12-27",
+    "zug": {
+      "basis_cm": 23.62,
+      "je_cm_gesamtlaenge": 0.786,
+      "gemessener_bereich_cm": { "min": 9.5, "max": 23.3 }
+    },
+    "knoten": { "cm": 5, "status": "regel" },
+    "reserve": {
+      "shockcord": { "cm": 0, "status": "regel" },
+      "paracord": { "cm": 5, "status": "regel" }
+    },
+    "regler": {
+      "gesamtlaenge_cm": {
+        "label": "Gesamtlänge des Stabs",
+        "einheit": "cm",
+        "min": 5,
+        "max": 30,
+        "step": 0.1,
+        "default": 15
+      },
+      "stab_cm": {
+        "label": "Griffverlängerung am Stab",
+        "einheit": "cm",
+        "min": 0,
+        "max": 20,
+        "step": 0.1,
+        "default": 5
+      },
+      "striker_cm": {
+        "label": "Griffverlängerung am Striker",
+        "einheit": "cm",
+        "min": 0,
+        "max": 20,
+        "step": 0.1,
+        "default": 7
+      }
+    },
+    "loch": {
+      "regler": { "label": "Kleinstes Loch an Stab und Striker", "einheit": "mm", "min": 1, "max": 15, "step": 0.01 },
+      "paracords": [
+        {
+          "typ": "550er",
+          "mm": 4,
+          "status": "quelle",
+          "quelle": {
+            "titel": "Cord Comparison Chart - Paracord Sizes | Paracord Planet",
+            "url": "https://www.paracordplanet.com/cord-comparison-chart/",
+            "abgerufen": "2026-12-27"
+          }
+        },
+        {
+          "typ": "425er",
+          "mm": 3,
+          "status": "quelle",
+          "weich": {
+            "ab_mm": 2.74,
+            "status": "regel",
+            "kommentar": "Angabe des Betreibers zum Wildo-Striker: 3 mm sind weich genug für das 2,74-mm-Loch. Vom Betreiber ausprobiert, 27.12.2026."
+          },
+          "quelle": {
+            "titel": "Cord Comparison Chart - Paracord Sizes | Paracord Planet",
+            "url": "https://www.paracordplanet.com/cord-comparison-chart/",
+            "abgerufen": "2026-12-27"
+          }
+        },
+        {
+          "typ": "275er",
+          "mm": 2.4,
+          "status": "quelle",
+          "quelle": {
+            "titel": "275 Cord 3/32 Tactical - Woodland Camo – Atwood Rope MFG",
+            "url": "https://atwoodrope.com/products/3-32-tactical-woodland",
+            "abgerufen": "2026-12-27"
+          }
+        }
+      ]
+    }
   }
 }

@@ -9,11 +9,14 @@ const TIPPPAUSE_MS = 800;
 
 // A tap or click elsewhere leaves a number field already on "mousedown". A hint that changes its height then moves the
 // target away before "mouseup", and the press is lost: hint texts wait until the press is over. The flag is set on
-// "mousedown", not on "pointerdown"/"pointerup": a finger sends "pointerup" before that "mousedown".
+// "mousedown", not on "pointerdown"/"pointerup": a finger sends "pointerup" before that "mousedown". The same goes for
+// any other line that appears or disappears when a field is left.
 let gedrueckt = false;
+// Set while a number field reports its value on being left, to tell that change from one by a slider.
+let feldVerlassen = false;
 const aufgeschoben = new Map<HTMLElement, () => void>();
 
-function nachDemDruck(element: HTMLElement, aendern: () => void): void {
+export function nachDemDruck(element: HTMLElement, aendern: () => void): void {
   if (gedrueckt) {
     aufgeschoben.set(element, aendern);
     return;
@@ -23,7 +26,7 @@ function nachDemDruck(element: HTMLElement, aendern: () => void): void {
 }
 
 function drueckt(e: MouseEvent): void {
-  // Not a <select>: its list may swallow the "mouseup". Nothing above it can move it.
+  // Not a <select>: it opens on the press, and its list may swallow the "mouseup".
   if (e.button === 0 && !(e.target instanceof HTMLSelectElement)) gedrueckt = true;
 }
 
@@ -65,6 +68,8 @@ export function leseZahl(text: string): number {
  * not flash and move the page. A press that leaves the field changes the hint only once it is over (see nachDemDruck).
  * Returns a getter for the current value of a slider, with `setze()` to fill it from code.
  *
+ * A number field with data-leer may be empty: its value is then NaN, without a hint.
+ *
  * With data-genau (finer than the step) typed and filled values keep that precision, although the slider itself moves
  * in steps: the exact value is then held in data-exakt and calculated with, until the reader moves the slider.
  */
@@ -77,7 +82,12 @@ export function verbindeRegler(
   const setzer = new Map<string, (n: number) => void>();
   beobachteDruck();
 
-  root.querySelectorAll<HTMLInputElement>('input[type="range"][data-regler]').forEach((range) => {
+  // A number field without a slider (input[data-zahl][data-min]) gets a slider that is not in the page: it holds
+  // range, step and value, so both kinds of field behave alike.
+  [
+    ...root.querySelectorAll<HTMLInputElement>('input[type="range"][data-regler]'),
+    ...Array.from(root.querySelectorAll<HTMLInputElement>('input[data-zahl][data-min]'), ohneSchieber),
+  ].forEach((range) => {
     const name = range.dataset.regler ?? '';
     regler.set(name, range);
     const zahlFeld = root.querySelector<HTMLInputElement>(`input[data-zahl="${name}"]`);
@@ -87,6 +97,7 @@ export function verbindeRegler(
     const max = Number(range.max);
     const step = Number(range.step) || 1;
     const genau = Number(range.dataset.genau) || 0;
+    const leerErlaubt = range.dataset.leer !== undefined;
     const feineste = genau || step;
     const zahlEn = (n: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(n);
     const text = (n: number) =>
@@ -101,13 +112,28 @@ export function verbindeRegler(
     const aktuell = () => wertVon(range);
     const uebernehme = (n: number) => {
       delete range.dataset.exakt;
+      // A slider cannot be empty: the missing value of an optional field is held beside it.
+      if (leerErlaubt && Number.isNaN(n)) {
+        range.dataset.exakt = 'NaN';
+        return;
+      }
       range.value = String(n);
       if (!genau) return;
       // Rounded to the precision; toFixed(9) removes floating point residue.
       const exakt = Number((Math.round(n / genau) * genau).toFixed(9));
       if (exakt >= min && exakt <= max && exakt !== Number(range.value)) range.dataset.exakt = String(exakt);
     };
-    const feldText = () => (sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell()));
+    const feldText = () => {
+      if (Number.isNaN(aktuell())) return '';
+      return sprache === 'en' ? String(aktuell()) : zahlEingabe(aktuell());
+    };
+    // "Calculations continue with …" after a value that is not used; nothing to say for an empty optional field.
+    const weiter = () => {
+      if (Number.isNaN(aktuell())) return '';
+      return sprache === 'en'
+        ? ` Calculations continue with ${text(aktuell())}.`
+        : ` Gerechnet wird weiter mit ${mitWert(aktuell())}.`;
+    };
     const setzeValuetext = () => range.setAttribute('aria-valuetext', text(aktuell()));
 
     let wartend: ReturnType<typeof setTimeout> | undefined;
@@ -152,15 +178,19 @@ export function verbindeRegler(
     // While typing: use valid values at once (snapped to the step), explain the rest.
     zahlFeld.addEventListener('input', () => {
       if (zahlFeld.value.trim() === '') {
+        if (leerErlaubt) {
+          uebernehme(Number.NaN);
+          melde('', false);
+          beiAenderung();
+          return;
+        }
         meldeNachPause(sprache === 'en' ? `Please enter a number. ${bereich}` : `Bitte eine Zahl eingeben. ${bereich}`);
         return;
       }
       const n = leseZahl(zahlFeld.value);
       if (!Number.isFinite(n)) {
         const meldung =
-          sprache === 'en'
-            ? `Invalid number. ${bereich} Calculations continue with ${text(aktuell())}.`
-            : `Keine gültige Zahl. ${bereich} Gerechnet wird weiter mit ${mitWert(aktuell())}.`;
+          sprache === 'en' ? `Invalid number. ${bereich}${weiter()}` : `Keine gültige Zahl. ${bereich}${weiter()}`;
         // A lone separator is the start of ",5".
         if (/^[,.]$/.test(zahlFeld.value.trim())) meldeNachPause(meldung);
         else melde(meldung, true);
@@ -169,8 +199,8 @@ export function verbindeRegler(
       if (n < min || n > max) {
         meldeNachPause(
           sprache === 'en'
-            ? `Outside the range. ${bereich} Calculations continue with ${text(aktuell())}.`
-            : `Außerhalb des Bereichs. ${bereich} Gerechnet wird weiter mit ${mitWert(aktuell())}.`,
+            ? `Outside the range. ${bereich}${weiter()}`
+            : `Außerhalb des Bereichs. ${bereich}${weiter()}`,
         );
         return;
       }
@@ -192,11 +222,15 @@ export function verbindeRegler(
     zahlFeld.addEventListener('change', () => {
       const n = leseZahl(zahlFeld.value);
       let meldung = '';
-      if (!Number.isFinite(n)) {
-        meldung =
-          sprache === 'en'
-            ? `Invalid number, reset to ${text(aktuell())}.`
-            : `Keine gültige Zahl, zurückgesetzt auf ${text(aktuell())}.`;
+      if (leerErlaubt && zahlFeld.value.trim() === '') {
+        uebernehme(Number.NaN);
+      } else if (!Number.isFinite(n)) {
+        if (Number.isNaN(aktuell())) meldung = sprache === 'en' ? 'Invalid number.' : 'Keine gültige Zahl.';
+        else
+          meldung =
+            sprache === 'en'
+              ? `Invalid number, reset to ${text(aktuell())}.`
+              : `Keine gültige Zahl, zurückgesetzt auf ${text(aktuell())}.`;
       } else {
         const begrenzt = Math.min(max, Math.max(min, n));
         uebernehme(begrenzt);
@@ -215,7 +249,12 @@ export function verbindeRegler(
       // A correction is said again, also when the same one is still shown from the time before.
       melde(meldung, false, meldung !== '');
       setzeValuetext();
-      beiAenderung();
+      feldVerlassen = true;
+      try {
+        beiAenderung();
+      } finally {
+        feldVerlassen = false;
+      }
     });
 
     // Keep both fields equal if the browser restored form state (back button).
@@ -229,6 +268,22 @@ export function verbindeRegler(
   return Object.assign(wert, { setze: (name: string, n: number) => setzer.get(name)?.(n) });
 }
 
+function ohneSchieber(feld: HTMLInputElement): HTMLInputElement {
+  const range = document.createElement('input');
+  range.type = 'range';
+  range.min = feld.dataset.min ?? '';
+  range.max = feld.dataset.max ?? '';
+  range.step = feld.dataset.step ?? '';
+  range.value = String(leseZahl(feld.defaultValue));
+  if (feld.dataset.leer !== undefined) {
+    range.dataset.leer = '';
+    if (!feld.defaultValue) range.dataset.exakt = 'NaN';
+  }
+  range.dataset.regler = feld.dataset.zahl;
+  range.dataset.einheit = feld.dataset.einheit;
+  return range;
+}
+
 /** The value a slider stands for: the exact one, if it holds one, else its own. */
 function wertVon(range: HTMLInputElement): number {
   return Number(range.dataset.exakt ?? range.value);
@@ -240,38 +295,60 @@ export interface ReglerZugriff {
   setze(name: string, wert: number): void;
 }
 
-/** The two values a measured rod fills in; also the data attributes of its option (data-<name>). */
-const STAB_FELDER = ['nutzbare_laenge_cm', 'durchmesser_mm'] as const;
+/** A choice of a measured part: its <select>, the line below it and the fields it fills (data-<name> of its options). */
+export interface Teil {
+  wahl: string;
+  info: string;
+  felder: readonly string[];
+}
+
+/** The rod of the lifetime calculator. */
+const STAB: Teil = {
+  wahl: 'select[data-stab]',
+  info: '[data-stab-info]',
+  felder: ['nutzbare_laenge_cm', 'durchmesser_mm'],
+};
 
 /**
  * Connects the choice of a measured rod (<select data-stab>, the first option with value "" is the reader's own rod)
  * with the sliders of the usable rod length and the diameter. Choosing a rod fills both and shows its line about the
  * handle ([data-stab-info]); choosing the own rod brings back the reader's own values. `abgleichen()` must be called
  * after every change by the reader: once one of the two values differs from the chosen rod, the choice jumps back to
- * the own rod and the line says so (its text is in data-geaendert). The line keeps its height then, so the slider
- * under the reader's finger does not move. `info()` is the text of the line, to be announced with the result.
+ * the own rod and the line says so (its text is in data-geaendert). A line that is shown changes at once while a slider
+ * is dragged or a value is typed, and does not shrink then, so the slider under the reader's finger does not move up
+ * (words that wrap to more lines still move it down). When a press leaves a number field, and always for a hidden line,
+ * the line changes only once the press is over (see nachDemDruck), else the target of the press moves. `info()` is the
+ * text of the line, to be announced with the result, also while the line still waits.
+ * Without `teil` it is the rod of the lifetime calculator; the cord calculator passes its rod and its striker.
  */
 export function verbindeStabAuswahl(
   root: HTMLElement,
   regler: ReglerZugriff,
   beiAuswahl: () => void,
+  teil: Teil = STAB,
 ): { abgleichen: () => boolean; info: () => string } {
-  const wahl = root.querySelector<HTMLSelectElement>('select[data-stab]');
-  const info = root.querySelector<HTMLElement>('[data-stab-info]');
+  const wahl = root.querySelector<HTMLSelectElement>(teil.wahl);
+  const info = root.querySelector<HTMLElement>(teil.info);
   if (!wahl || !info) return { abgleichen: () => false, info: () => '' };
 
   const stab = () => (wahl.value ? wahl.selectedOptions[0] : undefined);
   const stabWert = (option: HTMLOptionElement, name: string) => Number(option.getAttribute(`data-${name}`));
   // Choice and sliders have autocomplete="off", so the page starts with the own rod and the default values.
-  const eigene = new Map<string, number>(STAB_FELDER.map((name) => [name, regler(name)]));
+  const eigene = new Map<string, number>(teil.felder.map((name) => [name, regler(name)]));
+
+  // The text of the line; the element itself may be changed later (see nachDemDruck).
+  let text = '';
 
   wahl.addEventListener('change', () => {
     const option = stab();
-    for (const name of STAB_FELDER) regler.setze(name, option ? stabWert(option, name) : eigene.get(name)!);
+    for (const name of teil.felder) regler.setze(name, option ? stabWert(option, name) : eigene.get(name)!);
     const zeile = einheitenSchuetzen(option?.dataset.zeile ?? '');
-    info.style.minHeight = '';
-    info.textContent = zeile;
-    info.hidden = !zeile;
+    text = zeile;
+    nachDemDruck(info, () => {
+      info.style.minHeight = '';
+      info.textContent = zeile;
+      info.hidden = !zeile;
+    });
     beiAuswahl();
   });
 
@@ -279,17 +356,27 @@ export function verbindeStabAuswahl(
     /** True when this change made the choice jump back to the own rod. */
     abgleichen: () => {
       const option = stab();
-      const springt = !!option && STAB_FELDER.some((name) => regler(name) !== stabWert(option, name));
+      const springt = !!option && teil.felder.some((name) => regler(name) !== stabWert(option, name));
       if (springt) {
-        info.style.minHeight = `${info.offsetHeight}px`;
-        info.textContent = info.dataset.geaendert ?? '';
-        info.hidden = false;
+        const geaendert = info.dataset.geaendert ?? '';
+        text = geaendert;
+        const schreibe = () => {
+          info.style.minHeight = `${info.offsetHeight}px`;
+          info.textContent = geaendert;
+          info.hidden = false;
+        };
+        if (info.hidden || feldVerlassen) nachDemDruck(info, schreibe);
+        else {
+          // A change still waiting for this line must not overwrite this one later.
+          aufgeschoben.delete(info);
+          schreibe();
+        }
         wahl.value = '';
       }
-      if (!wahl.value) for (const name of STAB_FELDER) eigene.set(name, regler(name));
+      if (!wahl.value) for (const name of teil.felder) eigene.set(name, regler(name));
       return springt;
     },
-    info: () => info.textContent ?? '',
+    info: () => text,
   };
 }
 

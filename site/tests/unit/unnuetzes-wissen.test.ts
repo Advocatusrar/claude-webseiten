@@ -11,9 +11,18 @@
 // - German only: SEITEN has the German path only, the page has no hreflang alternate and no language switcher, the
 //   German navigation lists it (marked current on the page), the English navigation does not, under no name;
 // - llms.txt lists it once, under the name of its H1.
+// - an entry with a table (since 27 December 2026, „Welches Feuerstahl-Set hat FireCord?“): after its paragraphs a table
+//   in the scroll region of the site (tabelle-scroll tabelle-stapel, focusable, a region named „Tabelle: “ and the H2),
+//   its head as column headers, the first cell of each row as the row header, every other cell with the heading of
+//   its column as data-label (the stacked view on small screens), number and unit kept together; the source of a row,
+//   if it has one, a link on the text of its last cell, an https address of another host, a proof and never a shop
+//   search, an affiliate address or Amazon; then the sentence after the table. The data: as many cells per row as
+//   headings. The FireCord table names each of the twelve measured sets once (src/content/produkte), and what its
+//   paragraphs say follows from its rows (one set with FireCord, the Exotac; three more with extras).
 // The wording of the frame (meta description, title, the lead-in of the examples) is left to the page: the texts of the
-// entries are compared with the data, not written out here. That no English page or file mentions the page:
-// tests/e2e/sprachen.spec.ts; that it is in the sitemap, accessible and does not scroll sideways: seiten.spec.ts; the
+// entries are compared with the data, not written out here. Only the length of the meta description is checked (50 to
+// 155 characters, as for the other pages with a description of their own; og:description the same). That no English
+// page or file mentions the page: tests/e2e/sprachen.spec.ts; that it is in the sitemap, accessible and does not scroll sideways: seiten.spec.ts; the
 // German date format of every <time>: sprachen.spec.ts; no external resource (script, stylesheet, image ...): check-site
 // (b) for every page in dist/ (npm test).
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -131,6 +140,8 @@ const deutschesDatum = (iso: string) =>
 const heute = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
 
 const BEISPIELE = EINTRAEGE.flatMap((e) => (e.beispiele?.liste ?? []).map((b) => ({ eintrag: e.id, ...b })));
+const MIT_TABELLE = EINTRAEGE.filter((e) => e.tabelle);
+const NB = '\u00a0';
 
 describe('the data of the page (src/data/unnuetzes-wissen.ts)', () => {
   it('has entries, each with a title and paragraphs; the ids are unique, lower case words joined by hyphens', () => {
@@ -243,6 +254,15 @@ describe('the page /unnuetzes-wissen/', () => {
     expect(alle.length, 'ids on the page').toBeGreaterThan(EINTRAEGE.length);
     expect(alle.filter((id, i) => alle.indexOf(id) !== i)).toEqual([]);
   });
+
+  it('one meta description of 50 to 155 characters, og:description the same', async () => {
+    const meta = tags(await seite(), 'meta');
+    const beschreibungen = meta.filter((m) => m.name === 'description').map((m) => m.content ?? '');
+    expect(beschreibungen, 'meta descriptions').toHaveLength(1);
+    expect([...beschreibungen[0]].length, beschreibungen[0]).toBeGreaterThanOrEqual(50);
+    expect([...beschreibungen[0]].length, beschreibungen[0]).toBeLessThanOrEqual(155);
+    expect(meta.filter((m) => m.property === 'og:description').map((m) => m.content)).toEqual(beschreibungen);
+  });
 });
 
 describe('German only', () => {
@@ -290,5 +310,130 @@ describe('llms.txt', () => {
     const zeilen = inhalt.split('\n').filter((z) => z.includes(`(${ziel})`));
     expect(zeilen).toHaveLength(1);
     expect(zeilen[0].startsWith(`- [${H1}](${ziel})`), zeilen[0]).toBe(true);
+  });
+});
+
+describe('an entry with a table', () => {
+  it('the data: at least one entry has a table, each row as many cells as headings, every source a proof elsewhere', () => {
+    expect(
+      MIT_TABELLE.map((e) => e.id),
+      'entries with a table',
+    ).toContain('firecord-im-feuerstahl-set');
+    for (const e of MIT_TABELLE) {
+      const { kopf, zeilen } = e.tabelle!;
+      expect(kopf.length, e.id).toBeGreaterThan(1);
+      expect(zeilen.length, e.id).toBeGreaterThan(0);
+      for (const z of zeilen) {
+        expect(z.zellen, `${e.id}: ${z.zellen[0]}`).toHaveLength(kopf.length);
+        expect(
+          z.zellen.filter((c) => c.trim() === ''),
+          `${e.id}: ${z.zellen[0]}`,
+        ).toEqual([]);
+        if (!z.url) continue;
+        const u = new URL(z.url);
+        expect(u.protocol, z.url).toBe('https:');
+        expect(EIGENE_HOSTS, z.url).not.toContain(u.hostname);
+        // a proof, no shop search, no affiliate address, no Amazon (site/CLAUDE.md; order of 27 December 2026)
+        expect(u.hostname, z.url).not.toMatch(/(^|\.)amazon\.|(^|\.)amzn\./);
+        expect(u.search, z.url).not.toMatch(/[?&](tag|ref|aff\w*|affiliate\w*|utm_\w+|partner\w*)=/i);
+      }
+      // a row that names Amazon as its source has no link
+      for (const z of zeilen.filter((x) => /Amazon/.test(x.zellen.at(-1)!)))
+        expect(z.url, `${e.id}: ${z.zellen[0]}`).toBeUndefined();
+    }
+  });
+
+  it('the FireCord table names each of the twelve measured sets once; its paragraphs follow from its rows', async () => {
+    const { produkteAusDateien } = await import('./produktquellen');
+    const e = EINTRAEGE.find((x) => x.id === 'firecord-im-feuerstahl-set')!;
+    const zeilen = e.tabelle!.zeilen.map((z) => z.zellen);
+    const sets = produkteAusDateien().filter((p) => p.data.kategorie === 'set');
+    // each row: the set of that name (a set with another striker: „… + …“; Bushmen: the one as delivered)
+    const gefunden = zeilen.map((z) =>
+      sets
+        .filter(
+          (p) =>
+            p.data.name === z[0] || p.data.name.startsWith(`${z[0]}, ab Werk`) || p.data.name.startsWith(`${z[0]} +`),
+        )
+        .map((p) => p.data.messungen!.stab!.id),
+    );
+    expect(
+      gefunden.map((g, i) => [zeilen[i][0], g.length]),
+      'one set per row',
+    ).toEqual(zeilen.map((z) => [z[0], 1]));
+    const staebe = new Set(sets.map((p) => p.data.messungen!.stab!.id));
+    expect(staebe.size, 'measured rods (control)').toBe(12);
+    expect(new Set(gefunden.flat())).toEqual(staebe);
+    expect(e.absaetze[0]).toMatch(/^Von meinen zwölf Sets/);
+    // „nur eines mit FireCord: der Exotac polySTRIKER XL“
+    expect(zeilen.filter((z) => /firecord/i.test(z[1])).map((z) => z[0])).toEqual(['Exotac polySTRIKER XL']);
+    expect(e.absaetze[0]).toContain('nur eines mit FireCord: der Exotac polySTRIKER XL');
+    // „Drei weitere Sets haben eine Schnur mit Extras“: Beast, Bushmen and Ödland
+    const extras = zeilen.filter((z) => !/firecord/i.test(z[1]) && /Angelschnur/.test(z[1])).map((z) => z[0]);
+    expect(extras).toEqual(['Forest Fundamentals Beast 8 Zoll', 'Bushmen Hardy XL', 'Ödland XXL 20 cm']);
+    expect(e.absaetze[1]).toMatch(/^Drei weitere Sets/);
+  });
+
+  it('on the page: after the paragraphs a table region named after the H2, headers for columns and rows, labels for stacking, then the sentence after it', async () => {
+    const teile = abschnitte(hauptteil(await seite()));
+    for (const e of MIT_TABELLE) {
+      const rumpf = teile[EINTRAEGE.indexOf(e)].rumpf;
+      const wo = `„${e.titel}“`;
+      const bereiche = tags(rumpf, 'div').filter((d) => /\btabelle-scroll\b/.test(d.class ?? ''));
+      expect(bereiche, `${wo}: table region`).toHaveLength(1);
+      expect(bereiche[0]).toMatchObject({
+        class: 'tabelle-scroll tabelle-stapel',
+        tabindex: '0',
+        role: 'region',
+        'aria-label': `Tabelle: ${e.titel}`,
+      });
+      const tabelle = element(rumpf, /<table\b[^>]*>/, 'table');
+      // after the paragraphs, before the sentence after it
+      const absaetze = inhalte(rumpf, 'p').map(text);
+      const vor = rumpf.indexOf(tabelle);
+      for (const a of e.absaetze)
+        expect(text(rumpf.slice(0, vor)), `${wo}: paragraph before the table`).toContain(text(a));
+      if (e.nachsatz) {
+        expect(text(rumpf.slice(vor + tabelle.length)), `${wo}: sentence after the table`).toContain(text(e.nachsatz));
+        expect(
+          absaetze.map((a) => a.replace(/\s+/g, ' ')),
+          wo,
+        ).toContain(text(e.nachsatz));
+      }
+      const kopf = element(tabelle, /<thead\b[^>]*>/, 'thead');
+      expect(tags(kopf, 'th').map((t) => t.scope)).toEqual(e.tabelle!.kopf.map(() => 'col'));
+      expect(inhalte(kopf, 'th').map(text)).toEqual(e.tabelle!.kopf);
+      const reihen = inhalte(element(tabelle, /<tbody\b[^>]*>/, 'tbody'), 'tr');
+      expect(reihen, `${wo}: rows`).toHaveLength(e.tabelle!.zeilen.length);
+      for (const [i, z] of e.tabelle!.zeilen.entries()) {
+        const reihe = reihen[i];
+        const zeile = `${wo}, row ${i + 1}`;
+        expect(
+          tags(reihe, 'th').map((t) => t.scope),
+          zeile,
+        ).toEqual(['row']);
+        expect(inhalte(reihe, 'th').map(text), zeile).toEqual([text(z.zellen[0])]);
+        expect(
+          tags(reihe, 'td').map((t) => t['data-label']),
+          `${zeile}: labels`,
+        ).toEqual(e.tabelle!.kopf.slice(1));
+        expect(inhalte(reihe, 'td').map(text), zeile).toEqual(z.zellen.slice(1).map(text));
+        // the source: a link on the text of the last cell, nothing else linked
+        expect(
+          links(reihe).map((l) => [l.href, l.text]),
+          `${zeile}: link`,
+        ).toEqual(z.url ? [[z.url, z.zellen.at(-1)]] : []);
+        if (z.url) expect(inhalte(reihe, 'td').at(-1), zeile).toMatch(/^<a\b[^>]*>[^<]*<\/a>$/);
+      }
+    }
+  });
+
+  it('number and unit stay together in the table and its text (no-break space), also in the row headers', async () => {
+    const teile = abschnitte(hauptteil(await seite()));
+    const e = EINTRAEGE.find((x) => x.id === 'firecord-im-feuerstahl-set')!;
+    const rumpf = entitaeten(teile[EINTRAEGE.indexOf(e)].rumpf);
+    for (const stelle of [`Ödland XXL 20${NB}cm`, `Beast 8${NB}Zoll`, `27.12.2026`])
+      expect(rumpf, stelle).toContain(stelle);
+    expect(rumpf).not.toMatch(/\d (?:cm|mm|Zoll)\b/);
   });
 });

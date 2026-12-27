@@ -10,7 +10,9 @@
 // articles (src/content/blog-en, since buying-a-striker, 6 December 2026). Drafts are included: their charts must match
 // before they are published. Only the source files are read; nothing depends on the bars' lengths or on the values
 // themselves. The choice of the table is checked with synthetic articles too, so a chart without its table fails
-// whatever the real articles hold.
+// whatever the real articles hold. Charts of another form (a stacked bar, a dot plot, several values per bar) are named
+// in EIGENE_FORM (schnur-grafiken.ts) with their article and checked in schnur-grafiken.test.ts instead, each in its
+// own way; only those are left out here, and only in that article.
 //
 // The charts of a published English article are those of its German original, in the same order, with only their words
 // translated (docs/spec-englisch.md, item 8: "Messwerte, Quellen und Daten bleiben unverändert"): the same markup apart
@@ -27,6 +29,7 @@ import { quellartikel, veroeffentlichte } from '../e2e/artikelquellen';
 import type { Sprache } from '../e2e/hilfen';
 import { deutscheStellen, nichtBritischeDaten } from '../e2e/sprachen';
 import { ENGLISCHE_NAMEN, englischerName } from './produktnamen';
+import { EIGENE_FORM, SCHNUR_ARTIKEL } from './schnur-grafiken';
 import { zahlen } from './zahlen';
 
 const BILDER = new URL('../../src/assets/bilder/', import.meta.url);
@@ -153,15 +156,18 @@ const svgLesen = (datei: string) => readFileSync(new URL(datei, BILDER), 'utf8')
 const ORDNER: Record<Sprache, string> = { de: 'blog', en: 'blog-en' };
 
 /** Every chart of src/assets/bilder in an article of either language, drafts included, with its table. */
-const FAELLE = (['de', 'en'] as const).flatMap((sprache) =>
+const ALLE_FAELLE = (['de', 'en'] as const).flatMap((sprache) =>
   quellartikel(sprache).flatMap((a) =>
     diagramme(readFileSync(a.url, 'utf8'), svgLesen).map((d) => ({
       ...d,
       sprache,
+      eigeneForm: sprache === 'de' && a.datei === SCHNUR_ARTIKEL && d.datei in EIGENE_FORM,
       fall: `${ORDNER[sprache]}/${a.datei}: ${d.datei}`,
     })),
   ),
 );
+/** The charts checked here: all but those of another form (schnur-grafiken.test.ts). */
+const FAELLE = ALLE_FAELLE.filter((f) => !f.eigeneForm);
 
 describe('charts in articles: every bar label as in the table of the chart in the same article', () => {
   it('finds the charts of the articles (the striker article has two, 3 December 2026, its English version two, 6 December 2026)', () => {
@@ -174,6 +180,16 @@ describe('charts in articles: every bar label as in the table of the chart in th
         'blog-en/buying-a-striker.md: striker-griff-en.svg',
       ]),
     );
+  });
+
+  it('leaves out only the charts of another form, each of them in the article on the connection', () => {
+    expect(
+      ALLE_FAELLE.filter((f) => f.eigeneForm)
+        .map((f) => f.datei)
+        .sort(),
+    ).toEqual(Object.keys(EIGENE_FORM).sort());
+    // control: the other chart of that article is checked here
+    expect(FAELLE.map((f) => f.fall)).toContain(`blog/${SCHNUR_ARTIKEL}: schnur-abdeckung.svg`);
   });
 
   // one test per chart, named in full (it.each would cut the name at 40 characters)

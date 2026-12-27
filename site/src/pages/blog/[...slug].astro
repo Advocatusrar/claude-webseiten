@@ -10,6 +10,7 @@ import Praxis from '../../components/feuerstahl/Praxis.astro';
 import setfoto from '../../assets/bilder/feuerstahl-set.webp';
 import Foto from '../../components/Foto.astro';
 import QuellenKlappe from '../../components/QuellenKlappe.astro';
+import RechnerSchnur from '../../components/RechnerSchnur.astro';
 import { SITE } from '../../site';
 import {
   alleArtikel,
@@ -28,6 +29,7 @@ import { einheitenSchuetzen } from '../../lib/einheiten';
 import { artikelart } from '../../lib/artikelart';
 import { UI } from '../../lib/ui';
 import { beginntMitKurzGesagt } from '../../lib/kurz-gesagt';
+import { hatSchnurMarke } from '../../lib/rechner-marke';
 import { artikelVorschau, fotoAusArtikel } from '../../lib/bilder';
 
 // Published articles; in `astro dev` also drafts (see artikelSeiten). Links, related
@@ -70,6 +72,8 @@ const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), 
 // If the rendered text does not split there (no second top-level H2), Ueberschriften puts the photo before the
 // text instead (slot ohne-teilung), where it decodes "sync" as in the header.
 const fotoNachKurzGesagt = titelbild !== undefined && beginntMitKurzGesagt(eintrag.body ?? '', 'de');
+// The mark <!-- rechner-schnur --> puts the cord calculator there; Ueberschriften then writes the .prose wrappers.
+const mitRechner = hatSchnurMarke(eintrag.body ?? '');
 const fotoEigenschaften = titelbild && {
   bild: mitPraxis ? setfoto : titelbild.bild,
   alt: mitPraxis
@@ -181,6 +185,18 @@ jsonLd.push(breadcrumbLd(krumen));
           )}
           <Foto slot="nach-kurz-gesagt" {...fotoEigenschaften} decoding="async" />
           <Foto slot="ohne-teilung" {...fotoEigenschaften} />
+          {mitRechner && <RechnerSchnur slot="rechner-schnur" />}
+        </Ueberschriften>
+      ) : mitRechner ? (
+        <Ueberschriften ab={2} artikel={ids} klasse="prose">
+          {mitPraxis ? (
+            <Praxis>
+              <Content />
+            </Praxis>
+          ) : (
+            <Content />
+          )}
+          <RechnerSchnur slot="rechner-schnur" />
         </Ueberschriften>
       ) : (
         <div class="prose">

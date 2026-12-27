@@ -14,6 +14,10 @@
 // On pages of another language than German, links to pages that are not translated yet
 // (e.g. ../contact/ on an English page, or an English article that does not exist) become plain text with
 // "(coming soon)" (src/lib/sprache.ts; articles and target groups from src/lib/artikelpaare.ts).
+// Named slot `rechner-schnur` (article pages; `klasse` is then required): its content replaces the mark
+// <!-- rechner-schnur --> in the text (src/lib/rechner-marke.ts), outside the `.prose` wrapper(s). Without a mark
+// nothing changes; a mark on a page that gives no such slot stops the build. Works together with the slot
+// `nach-kurz-gesagt`.
 // Images get width, height and `sizes` of their shown size (src/lib/bildtext.ts).
 // A number and its unit are kept on one line (src/lib/einheiten.ts).
 // Named slot `nach-kurz-gesagt` (article pages with a title photo; `klasse` is then required): its content is
@@ -31,6 +35,7 @@ import { spracheVonUrl, STANDARDSPRACHE } from '../lib/sprache';
 import { UI } from '../lib/ui';
 import { weitereSeiten } from '../lib/artikelpaare';
 import { teileNachKurzGesagt } from '../lib/kurz-gesagt';
+import { hatSchnurMarke, teileAnSchnurMarke } from '../lib/rechner-marke';
 import { htmlOhneFehlendeArtikel, htmlOhneFehlendeSeiten, htmlOhneMailtoLinks } from '../lib/verweise';
 
 interface Props {
@@ -127,9 +132,47 @@ if (mitSlot && !klasse) {
 const teile = mitSlot ? teileNachKurzGesagt(ergebnis, sprache) : undefined;
 const ersatz = !teile && Astro.slots.has('ohne-teilung');
 const zwischen = mitSlot ? await Astro.slots.render(ersatz ? 'ohne-teilung' : 'nach-kurz-gesagt') : '';
+
+// The calculator: the text parts are split at its mark, what goes between them stays outside the wrapper.
+let mitRechner: { text: boolean; html: string }[] | undefined;
+const marke = hatSchnurMarke(ergebnis);
+// A page that gives the slot gets its wrapper from here, also if the mark only stands in code (nothing to split then).
+if (marke || (!mitSlot && Astro.slots.has('rechner-schnur'))) {
+  if (!Astro.slots.has('rechner-schnur') || !klasse) {
+    throw new Error(`${Astro.url.pathname}: the mark <!-- rechner-schnur --> works on German article pages only`);
+  }
+  // Once, on the whole text: a second mark or a nested one stops the build.
+  if (marke) teileAnSchnurMarke(ergebnis);
+  const rechner = marke ? await Astro.slots.render('rechner-schnur') : '';
+  const texte = (html: string) => {
+    const getrennt = teileAnSchnurMarke(html);
+    if (!getrennt) return [{ text: true, html }];
+    return [
+      ...(getrennt[0].trim() ? [{ text: true, html: getrennt[0] }] : []),
+      { text: false, html: rechner },
+      ...(getrennt[1].trim() ? [{ text: true, html: getrennt[1] }] : []),
+    ];
+  };
+  const einschub = { text: false, html: zwischen };
+  mitRechner = !mitSlot
+    ? texte(ergebnis)
+    : teile
+      ? [...texte(teile[0]), einschub, ...texte(teile[1])]
+      : [einschub, ...texte(ergebnis)];
+}
 ---
 
-{mitSlot ? (
+{mitRechner ? (
+  mitRechner.map((block) =>
+    block.text ? (
+      <div class={klasse}>
+        <Fragment set:html={block.html} />
+      </div>
+    ) : (
+      <Fragment set:html={block.html} />
+    ),
+  )
+) : mitSlot ? (
   <>
     {teile ? (
       <>

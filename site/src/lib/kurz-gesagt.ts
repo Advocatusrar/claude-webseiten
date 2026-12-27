@@ -20,7 +20,7 @@ export function beginntMitKurzGesagt(markdown: string, sprache: Sprache): boolea
 }
 
 // Elements without a closing tag; they do not change the nesting depth.
-const LEERE_ELEMENTE = new Set([
+export const LEERE_ELEMENTE = new Set([
   'area',
   'base',
   'br',

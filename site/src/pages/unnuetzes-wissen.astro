@@ -9,6 +9,8 @@ import Datum from '../components/Datum.astro';
 import { SITE } from '../site';
 import { EINTRAEGE } from '../data/unnuetzes-wissen';
 import { absoluteUrl, pfade } from '../lib/url';
+import { einheitenSchuetzen } from '../lib/einheiten';
+import { UI } from '../lib/ui';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 
 const krumen: Krume[] = [
@@ -16,7 +18,7 @@ const krumen: Krume[] = [
   { name: 'Unnützes Wissen', pfad: pfade.unnuetzesWissen },
 ];
 const description =
-  'Kuriose Fundstücke rund um Feuerstahl und Striker, etwa wie der Striker im Handel heißt: meistens Schaber, oft Multifunktionsschaber.';
+  'Kuriose Fundstücke rund um Feuerstahl und Striker: wie der Striker im Handel heißt und in welchem von zwölf Feuerstahl-Sets FireCord steckt.';
 
 const jsonLd = [
   {
@@ -38,13 +40,44 @@ const jsonLd = [
     <div class="prose">
       <h1>Unnützes Wissen für Nerds</h1>
 
-      {/* TEXT VOM BETREIBER (Titel und Absätze, freigegeben am 2026-12-13, Absatz 1 geändert am 2026-12-14); die Beispiele hat ein Agent ausgewählt und geprüft. Texte in src/data/unnuetzes-wissen.ts */}
+      {/* TEXT VOM BETREIBER (Titel und Absätze, freigegeben am 2026-12-13, Absatz 1 geändert am 2026-12-14, weiterer Eintrag am 2026-12-27); die Beispiele hat ein Agent ausgewählt und geprüft. Texte in src/data/unnuetzes-wissen.ts */}
       {EINTRAEGE.map((e) => (
         <section>
           <h2 id={e.id}>{e.titel}</h2>
           {e.absaetze.map((a) => (
-            <p>{a}</p>
+            <p>{einheitenSchuetzen(a)}</p>
           ))}
+          {e.tabelle && (
+            <div
+              class="tabelle-scroll tabelle-stapel"
+              tabindex="0"
+              role="region"
+              aria-label={`${UI.de.tabelle}: ${e.titel}`}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    {e.tabelle.kopf.map((k) => (
+                      <th scope="col">{k}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {e.tabelle.zeilen.map(({ zellen, url }) => (
+                    <tr>
+                      <th scope="row">{einheitenSchuetzen(zellen[0])}</th>
+                      {zellen.slice(1).map((zelle, i) => (
+                        <td data-label={e.tabelle!.kopf[i + 1]}>
+                          {url && i === zellen.length - 2 ? <a href={url}>{zelle}</a> : einheitenSchuetzen(zelle)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {e.nachsatz && <p>{einheitenSchuetzen(e.nachsatz)}</p>}
           {e.beispiele && (
             <>
               <p id={`${e.id}-beispiele`}>{e.beispiele.einleitung}</p>

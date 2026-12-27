@@ -1689,6 +1689,29 @@ tr.aktiv th {
   margin-bottom: var(--space-4);
 }
 
+/* Two number fields side by side; where one would get narrower than 8.5rem (small screen, large type), they stack. The
+   subgrid rows (label, field, hint) keep both fields level when one label wraps to more lines than the other. */
+.regler-paar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+  column-gap: var(--space-3);
+}
+
+.regler-paar > .regler {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+}
+
+.regler-paar label {
+  align-self: end;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
 .regler label,
 .regler .regler-label {
   display: block;
@@ -1843,6 +1866,14 @@ legend {
 .ergebnis-satz {
   margin: 0 0 var(--space-4);
   font-size: 1.05rem;
+}
+
+/* The result of the cord calculator, one sentence to act on: as large as a tile value. */
+.ergebnis-gross {
+  margin-bottom: var(--space-2);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 /* Result tiles: two per row (ranges, .kacheln-spanne: one), each starting at (almost) half a row and growing to fill it. A tile never gets narrower
@@ -4959,6 +4990,23 @@ legend {
     max-width: calc(100% + 1.4em);
     margin-left: -1.4em;
   }
+}
+
+/* The charts of the cord article (schnur-*.svg, drawn 420 px wide) are up to 893 units high. The 576 px height limit
+   of images in the text would shrink their words to 9 px, so they keep their drawn width or the width of the column.
+   The folded table below a chart keeps its distance from the text after it. */
+.prose img[src*='/schnur-'] {
+  width: 420px;
+  height: auto;
+}
+
+.prose > p:has(> img) + .aufklapp {
+  margin-bottom: var(--space-4);
+}
+
+/* Its table stands inside the block, so it cannot grow past the text column: the column headings may wrap. */
+.prose > p:has(> img) + .aufklapp thead th {
+  white-space: normal;
 }
 
 /* "Wie viel Stab bleibt übrig?" (StabUebrig.astro), below the lifetime calculator. */

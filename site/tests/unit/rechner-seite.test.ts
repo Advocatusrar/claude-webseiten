@@ -35,6 +35,12 @@
 //   H2; it has no calculator any more. The age calculator for children on "Nach dem Feuerkurs" it links above the set
 //   cards (since 18 December 2026, messdaten.test.ts), not in that section.
 // - The 404 page lists the calculators page; llms.txt names it and no longer the anchor on the comparison page.
+// - Below both calculators the German page links the cord calculator in its article (since 27 December 2026,
+//   .claude/rules/rechner.md): one paragraph after the last calculator, one link to
+//   blog/verbindung-shockcord-worauf-achten/#rechner-schnur, its text with the title of the article as in its front
+//   matter; the article is published and has the mark of the calculator (whose heading is the anchor,
+//   rechner-schnur-seite.test.ts; that the anchor exists in dist/: check-site). Is the article a draft, the paragraph
+//   goes and nothing links it. The English page has no such link until the article is translated.
 // The addresses are those of docs/spec-englisch.md, item 2, written out. The delivered pages (layout, axe, sitemap,
 // hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -62,14 +68,18 @@ import { entitaeten } from '../e2e/ich-form';
 import { SEITENKOPF } from '../e2e/seitenkoepfe';
 import { tags } from '../e2e/sprachen';
 import { produkteAusDateien } from './produktquellen';
+import { sammlungAusDateien } from './sammlungen';
 
 /** Products for getCollection('produkte'): those of the source files, or changed ones a test sets (reset after it). */
 const PRODUKTE = vi.hoisted(() => ({ geaendert: undefined as unknown[] | undefined }));
+/** Ids of German articles a test turns into drafts (reset after it). */
+const ENTWURF = vi.hoisted(() => ({ ids: [] as string[] }));
 
 /**
  * getCollection() in vitest reads a stale or missing data store (tests/unit/sammlungen.ts): the articles come from their
- * source files (the age calculator links an article for left-handers if one is published), the products too (the
- * lifetime calculator offers the measured rods), nothing else.
+ * source files (the age calculator links an article for left-handers if one is published, the German page the article
+ * with the cord calculator), those of ENTWURF as drafts, the products too (the lifetime calculator offers the measured
+ * rods), nothing else.
  */
 vi.mock('astro:content', async (original) => {
   const { sammlungAusDateien } = await import('./sammlungen');
@@ -79,7 +89,9 @@ vi.mock('astro:content', async (original) => {
     getCollection: async (name: string, filter?: (eintrag: unknown) => unknown) => {
       const eintraege: unknown[] =
         name === 'blog' || name === 'blog-en'
-          ? sammlungAusDateien(name)
+          ? sammlungAusDateien(name).map((a) =>
+              name === 'blog' && ENTWURF.ids.includes(a.id) ? { ...a, data: { ...a.data, draft: true } } : a,
+            )
           : name === 'produkte'
             ? (PRODUKTE.geaendert ?? produkteAusDateien())
             : [];
@@ -672,6 +684,64 @@ describe.each(SPRACHEN)('lifetime calculator as laid out on 22 December 2026 (%s
       return p;
     });
     expect(await rendern(fall.seite, fall.pfad)).toContain('data-durchmesser_mm="20"');
+  });
+});
+
+// --- The link to the cord calculator ---------------------------------------------------------------------------------
+
+/** The article with the cord calculator and the anchor of its heading, written out (.claude/rules/rechner.md). */
+const SCHNUR_ARTIKEL = 'verbindung-shockcord-worauf-achten';
+const SCHNUR_ZIEL = `${seitenUrl(`blog/${SCHNUR_ARTIKEL}/`)}#rechner-schnur`;
+
+describe('calculators page: link to the cord calculator in its article', () => {
+  afterEach(() => {
+    ENTWURF.ids = [];
+  });
+
+  it('German: one paragraph after both calculators links the cord calculator, its text with the title of the published article, which has the calculator', async () => {
+    const artikel = sammlungAusDateien('blog').find((a) => a.id === SCHNUR_ARTIKEL);
+    expect(artikel, SCHNUR_ARTIKEL).toBeDefined();
+    expect(artikel!.data.draft, 'the article is published').toBe(false);
+    // the mark as a paragraph of its own: there the article page sets the calculator with its heading #rechner-schnur
+    expect(artikel!.body, 'mark of the cord calculator').toMatch(/^<!--[ \t]*rechner-schnur[ \t]*-->[ \t]*$/m);
+
+    const inhalt = main(await rendern(Rechner, FALL.de.pfad));
+    const zumArtikel = links(inhalt, FALL.de.pfad).filter((h) => h.split('#')[0] === SCHNUR_ZIEL.split('#')[0]);
+    expect(zumArtikel, 'links to the article').toEqual([SCHNUR_ZIEL]);
+    const absatz = elemente(inhalt, 'p').filter((p) => links(p.inhalt, FALL.de.pfad).includes(SCHNUR_ZIEL));
+    expect(absatz, 'paragraph with the link').toHaveLength(1);
+    const link = elemente(absatz[0].inhalt, 'a');
+    expect(link, 'links in the paragraph').toHaveLength(1);
+    expect(text(link[0].inhalt), 'text of the link').toContain(`„${artikel!.data.title}“`);
+    // below both calculators: after the end of the last calculator section, outside every section
+    const nachRechnern = inhalt.slice(inhalt.lastIndexOf('</section>'));
+    expect(nachRechnern, 'after the calculators').toContain(absatz[0].inhalt);
+  });
+
+  it('German: is the article a draft, there is no paragraph and no link to it', async () => {
+    ENTWURF.ids = [SCHNUR_ARTIKEL];
+    const inhalt = main(await rendern(Rechner, FALL.de.pfad));
+    expect(inhalt, 'link to the article').not.toContain(SCHNUR_ARTIKEL);
+    expect(inhalt, 'anchor of the cord calculator').not.toContain('rechner-schnur');
+    const titelDesArtikels = sammlungAusDateien('blog').find((a) => a.id === SCHNUR_ARTIKEL)!.data.title;
+    expect(text(inhalt), 'title of the article').not.toContain(titelDesArtikels);
+    // no paragraph left after the calculators, not even an empty one
+    expect(elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p'), 'paragraphs after the calculators').toEqual(
+      [],
+    );
+  });
+
+  it('English: no link to the cord calculator and none to a German article (until the article is translated)', async () => {
+    const inhalt = main(await rendern(Calculators, FALL.en.pfad));
+    const hrefs = links(inhalt, FALL.en.pfad);
+    expect(
+      hrefs.filter((h) => h.includes('#rechner-schnur')),
+      'links to #rechner-schnur',
+    ).toEqual([]);
+    expect(
+      hrefs.filter((h) => new URL(h).pathname.startsWith(url('blog/'))),
+      'links to German articles',
+    ).toEqual([]);
   });
 });
 

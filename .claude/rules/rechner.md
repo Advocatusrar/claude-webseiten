@@ -1,14 +1,14 @@
 ---
 paths:
   - 'site/src/data/rechner.json'
-  - 'site/src/lib/{rechner,rechner-en,rechner-staebe,regler}.ts'
+  - 'site/src/lib/{rechner,rechner-en,rechner-marke,rechner-schnur-texte,rechner-staebe,regler}.ts'
   - 'site/src/components/Rechner*.astro'
   - 'site/src/components/StabUebrig.astro'
   - 'site/src/pages/{rechner,nach-dem-feuerkurs}.astro'
   - 'site/src/pages/en/{calculators,after-the-fire-lighting-course}.astro'
   - 'site/src/pages/{index,vergleichstest}.astro'
   - 'site/src/pages/en/{index,comparison}.astro'
-  - 'site/src/content/blog/{feuerstahl-mit-kindern,feuerstahl-worauf-achten}.md'
+  - 'site/src/content/blog/{feuerstahl-mit-kindern,feuerstahl-worauf-achten,verbindung-shockcord-worauf-achten}.md'
   - 'site/src/content/blog-en/{ferro-rods-with-children,buying-a-ferro-rod}.md'
 ---
 
@@ -22,7 +22,8 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
 
 - Beide Rechner stehen auf `/rechner/` und `/en/calculators/` (`src/pages/rechner.astro`, `src/pages/en/calculators.astro`;
   Komponenten `RechnerLebensdauer*`, `RechnerAlter*`). Der Altersrechner gilt dort ab 18 Jahren, für 5 bis 17 Jahre steht er auf
-  „Nach dem Feuerkurs“.
+  „Nach dem Feuerkurs“. Unter beiden verlinkt
+  `/rechner/` den Schnur-Rechner im Artikel (`#rechner-schnur`; die englische Seite folgt mit der Übersetzung).
 - „So rechnet der Rechner“ und „Parameter“ sind aufklappbar (auf „Nach dem Feuerkurs“ dazu „Alle Altersgruppen“):
   `<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript. Der Titel steht als `<h3 class="aufklapp-titel">` in der
   `<summary>`, damit die Überschriftennavigation ihn erreicht.
@@ -45,7 +46,9 @@ Entscheidung vom 25.12.2026:
 - Der Hinweis „Außerhalb des Bereichs“ am Zahlenfeld erscheint erst nach etwa 0,8 s Tipppause, ebenso der Hinweis
   bei leerem Feld oder einzelnem Komma. Andere ungültige Zeichen meldet das Feld sofort.
 - Beim Verlassen des Felds wird der Wert sofort korrigiert. Der Text dazu („Auf 80 Jahre begrenzt. …“) erscheint nach dem Klick oder
-  Tipp, der das Feld verlässt, sonst rutscht dessen Ziel weg.
+  Tipp, der das Feld verlässt, sonst rutscht dessen Ziel weg. Ebenso die Zeile zur Auswahl („Wert geändert: …“) und der
+  Hinweis zum gemessenen Bereich (`nachDemDruck` in `src/lib/regler.ts`). Beim Ziehen eines Schiebers ändert sich eine
+  sichtbare Zeile zur Auswahl sofort (Entscheidung vom 27.12.2026).
 - Deutsche Hinweise sagen „mit dem Wert N“, wenn die Einheit ein Wort ist oder fehlt; „mm“ und „cm“ bleiben („mit 10 mm“).
 - Nach „Zurück“ passen Regler, Zahlenfeld, Händigkeit und Ergebnis zusammen: Lädt der Browser die Seite neu, steht alles auf den
   Standardwerten; holt er sie aus seinem Zwischenspeicher, bleiben alle Eingaben.
@@ -77,6 +80,35 @@ Gliederung und Festlegungen des Betreibers vom 22.12.2026:
 - Blanke Stäbe werden nicht umgedreht (kein eigener Fall). Abtrag und Dichte misst der Betreiber später selbst; die Website nennt
   dafür keinen Termin.
 
+## Schnur-Rechner
+
+„Wie lang muss die Schnur sein?“ (`RechnerSchnur.astro`, Anker `#rechner-schnur`, nur deutsch, Entscheidung vom 27.12.2026):
+
+- Er steht nur in Artikeln, an der Marke `<!-- rechner-schnur -->` als eigenem Absatz, nicht in Liste oder Zitat. Markdown-Fassung:
+  statt der Marke ein Satz mit Link; RSS enthält keinen Artikeltext. Die Marke steht in
+  `verbindung-shockcord-worauf-achten.md` am Ende von „Paracord oder Shockcord?“.
+- Zuglänge = 23,62 + 0,786 × Gesamtlänge des Stabs (cm), berechnet aus eigenen Messungen (nicht `gemessen`). Schlaufe =
+  Zuglänge + beide Griffverlängerungen + Reserve (Paracord 5, Shockcord 0). Zuschnitt = 2 × (Schlaufe + 5 für den Knoten),
+  auf ganze cm aufgerundet. Reserve und Knoten sind `regel`. Alles im Block `schnur` von `src/data/rechner.json` mit eigenem
+  `stand`; das `stand` oben in der Datei steht auf `/rechner/` beim Lebensdauer-Rechner und bleibt bei Änderungen an diesem
+  Block.
+- Stäbe (mit Schnurloch) und Striker kommen aus den Produktdaten (`schnurTeile()`), ein gewählter Stab stellt den Striker seines Sets
+  ein. Grenzen: Gesamtlänge 5 bis 30 cm, Griffverlängerung 0 bis 20 cm; außerhalb von 9,5 bis 23,3 cm Gesamtlänge ein Hinweis.
+- Sichtbar heißt die Länge „Zuglänge“, nicht „Zug“. Der Rechner hat keinen Satz zum Tragen um den Hals, der steht nur im
+  Kinderartikel.
+- Auf der Seite heißt es „Griffverlängerung“ (einmal mit „Paracordverlängerung“ in Klammern). Zahlenfelder ohne Regler, Verhalten wie
+  unter „Eingaben“. Die beiden Griffverlängerungen stehen nebeneinander (`.regler-paar`, ohne Platz untereinander). Der Bereich
+  unter den Feldern ist nur für Bildschirmleser da.
+- Lochprüfung, nur bei Paracord: Feld „Kleinstes Loch an Stab und Striker“ (1 bis 15 mm, zwei Nachkommastellen, darf leer sein,
+  `data-leer`), bei gemessenem Stab und Striker mit dem kleineren `loch_mm` der Produktdateien gefüllt, mit eigenem Teil leer (ein
+  vom Leser getippter Wert bleibt im Feld). Ist genau eines der beiden Teile gemessen, rechnet die Ergebniszeile (sichtbar und in
+  der Ansage) mit dem kleineren Wert aus Eingabe und Loch des gemessenen Teils, sonst mit der Eingabe (Betreiber, 27.12.2026).
+  Eine Ergebniszeile nennt das
+  dickste Paracord, das dünner als das Loch ist. Ausnahme (Betreiber, 27.12.2026, selbst ausprobiert): 425er (3 mm) ist weich
+  genug und geht auch durch das 2,74-mm-Loch des Wildo-Strikers (`weich.ab_mm`, `regel`); von 2,74 bis 3 mm heißt die Zeile
+  „…, weil es weich genug ist.“ Nicht auf andere Schnüre oder kleinere Löcher hochrechnen. Schnurdicken in
+  `schnur.loch.paracords` (`quelle`); die Quellen stehen auf der Seite in der Quellenliste des Artikels.
+
 ## Parameter
 
 Die Werte stehen in `src/data/rechner.json`. Jeder Parameter des Lebensdauer-Rechners hat einen
@@ -87,11 +119,11 @@ Die Werte stehen in `src/data/rechner.json`. Jeder Parameter des Lebensdauer-Rec
 | `annahme`  | Platzhalter, noch nicht belegt | „Annahme“; im Lebensdauer-Rechner nennt der sichtbare Hinweis „Grobe Schätzung“ die angenommenen Werte; im Altersrechner Ergebnis als „vorläufiger Richtwert“, nie als Empfehlung |
 | `quelle`   | belegter Literaturwert         | „Quelle“ mit Link; `quelle` als URL oder `{ "titel", "url", "abgerufen" }`                                                                                                        |
 | `gemessen` | eigene Messung des Betreibers  | „Eigene Messung“                                                                                                                                                                  |
-| `regel`    | Regel des Betreibers           | „Meine Regel“ (nur als `laenge_status` einer Altersgruppe, siehe unten)                                                                                                           |
+| `regel`    | Regel des Betreibers           | „Meine Regel“ (als `laenge_status` einer Altersgruppe, siehe unten, und als `status` von Knoten und Reserve im Block `schnur`)                                                    |
 
 Optionale Felder wie `begruendung`, `hinweis`, `quelle`/`quellen` und `handmasse`
 werden angezeigt, wenn sie vorhanden sind. `gemessen` setzen nur Menschen nach einer
-eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen.
+eigenen Messung. `stand` oben in der Datei bei jeder Änderung anpassen (Ausnahme: Block `schnur`, siehe oben).
 
 Altersrechner (`stablaenge_nach_alter`, Entscheidung des Betreibers vom 18.12.2026): Die Längen sind die
 Mindest-Gesamtlänge des Stabs und eine Regel des Betreibers: 5 bis 8 Jahre mindestens 20 cm, 9 bis 11 Jahre 15 cm, 12 bis 14 Jahre

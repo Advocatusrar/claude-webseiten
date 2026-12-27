@@ -491,3 +491,76 @@ export function altersAnzeige(alter: number, gruppen: Altersgruppe[]): AltersAnz
     gruppeIndex: gruppen.indexOf(gruppe),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Calculator 3: how long to cut the cord (articles with the mark <!-- rechner-schnur -->)
+// ---------------------------------------------------------------------------
+
+export type SchnurArt = 'shockcord' | 'paracord';
+
+/** Block `schnur` of src/data/rechner.json. */
+export interface SchnurDaten {
+  stand: string;
+  zug: { basis_cm: number; je_cm_gesamtlaenge: number; gemessener_bereich_cm: { min: number; max: number } };
+  knoten: { cm: number; status: Status };
+  reserve: Record<SchnurArt, { cm: number; status: Status }>;
+  regler: Record<'gesamtlaenge_cm' | 'stab_cm' | 'striker_cm', Regler>;
+  /** The check for paracord: the field for the smallest hole (empty as delivered) and the thickness of the cords. */
+  loch: { regler: Omit<Regler, 'default'>; paracords: Paracord[] };
+}
+
+export interface Paracord {
+  typ: string;
+  /** Thickness of the cord. */
+  mm: number;
+  status: Status;
+  /** Soft enough to go through a hole from this diameter on, even one not wider than the cord. */
+  weich?: { ab_mm: number; status: Status };
+}
+
+export interface SchnurEingabe {
+  /** Overall length of the rod. */
+  gesamtlaenge_cm: number;
+  /** Handle extension at the rod and at the striker: from the centre of the hole to where the cord leaves the hand. */
+  stab_cm: number;
+  striker_cm: number;
+  art: SchnurArt;
+}
+
+export interface SchnurErgebnis {
+  zug_cm: number;
+  /** Finished loop from hole to hole. */
+  schlaufe_cm: number;
+  /** Length to cut: twice the loop plus the knot, rounded up to whole cm. */
+  zuschnitt_cm: number;
+  /** False outside the overall lengths that were measured. */
+  gemessen: boolean;
+}
+
+/**
+ * pull = base + factor * overall length of the rod (from the operator's own measurements)
+ * loop = pull + extension at the rod + extension at the striker + reserve (paracord only, it does not stretch)
+ * cut = 2 * (loop + knot), rounded up to whole cm
+ */
+export function berechneSchnur(e: SchnurEingabe, d: SchnurDaten): SchnurErgebnis {
+  const zug = d.zug.basis_cm + d.zug.je_cm_gesamtlaenge * e.gesamtlaenge_cm;
+  const schlaufe = zug + e.stab_cm + e.striker_cm + d.reserve[e.art].cm;
+  const bereich = d.zug.gemessener_bereich_cm;
+  return {
+    zug_cm: zug,
+    schlaufe_cm: schlaufe,
+    // toFixed(6) removes floating point residue, so an exact whole number is not rounded up to the next one.
+    zuschnitt_cm: Math.ceil(Number((2 * (schlaufe + d.knoten.cm)).toFixed(6))),
+    gemessen: e.gesamtlaenge_cm >= bereich.min && e.gesamtlaenge_cm <= bereich.max,
+  };
+}
+
+/**
+ * The thickest paracord that goes through a hole of this diameter: a hole wider than the cord lets it through, and a
+ * soft cord (`weich`) also goes through from its own smallest hole on.
+ */
+export function passendesParacord(loch_mm: number, paracords: readonly Paracord[]): Paracord | undefined {
+  return paracords
+    .filter((p) => p.mm < loch_mm || (p.weich !== undefined && loch_mm >= p.weich.ab_mm))
+    .sort((a, b) => b.mm - a.mm)[0];
+}
