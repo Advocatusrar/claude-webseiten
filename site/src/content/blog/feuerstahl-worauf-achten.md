@@ -230,7 +230,7 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 
   </details>
 
-- **Verbindung:** Eine Schnur hält Stab und Striker zusammen. Mehr dazu im Artikel über die [Verbindung mit Shockcord oder Schnur](../verbindung-shockcord-worauf-achten/).
+- <span id="verbindung"></span>**Verbindung:** Eine Schnur hält Stab und Striker zusammen. Mehr dazu im Artikel über die [Verbindung mit Shockcord oder Schnur](../verbindung-shockcord-worauf-achten/).
 - **Zunder:** Ein Ferro-Stab erzeugt Funken, keine Flamme. Du brauchst trockenen, feinfaserigen Zunder. Tim MacWelch (Outdoor Life) nennt zum Beispiel trockene Flusen aus einer reinen Baumwollwäsche wie Badetüchern sowie Samenwolle von Rohrkolben und Seidenpflanze.
 - **Übung:** MacWelch rät, den Schaber ruhig zu halten und den Stab zu sich zurückzuziehen. Kräftiger und langsamer zu schaben trägt mehr Material ab und ergibt laut ihm kräftigere Funken. Probier das zu Hause aus, bevor du draußen darauf angewiesen bist.
 

@@ -1,9 +1,9 @@
 // The operator's pictures of 23 December 2026 in the browser, where the other specs do not look:
-// (1) „Dein Feuerstahl-Set“ / "Your ferro rod set" on both start pages: its three lines say what was decided and lead
-//     where the site answers them: „Stab“ to „Wie viel Stab bleibt übrig?“ on the calculators page of the language
-//     (h3#stab-uebrig), „Striker“ to the heading of the striker article above its points on the handle (in English
-//     only while that article has a published translation, else the line is no link), „Schnur“ to the set cards of
-//     the comparison (the heading „Sets“ with the cards below it). Read from the delivered HTML, no page loaded.
+// (1) „Dein Feuerstahl-Set“ links to the buying guide until the individual articles on rod and cord are published: the
+//     rod to its section on buying, the cord to the point „Verbindung:“ in the list of what you need besides the rod
+//     (an empty span with the anchor at the start of that point, the only element with that id). The striker leads to
+//     the section on choosing it. "Your ferro rod set" links to the calculator, the published English striker article
+//     (if available) and the set cards. Read from the delivered HTML.
 // (2) The three boxes, the card on „Über mich“ / "About me" (section.steckbrief), the set on the start pages
 //     (section.dein-set) and „Wie viel Stab bleibt übrig?“ on the calculators pages (div.stab-uebrig), at 320 px with
 //     larger type (browser font size 24 px, and 32 px as with 200 % text zoom): nothing inside a box reaches past its
@@ -28,12 +28,13 @@
 //     <img> cannot load the page font). With FONTCONFIG_FILE pointing to DejaVu Sans as system-ui this is the font of the
 //     CI.
 // Values, dates and texts of the boxes against the data: tests/unit/betreiber-grafiken.test.ts and
-// ueber-mich-kontakt.test.ts; the order around the photo on the start pages: hero-wortlaut.spec.ts.
+// ueber-mich-kontakt.test.ts; the order around the photo on the start pages: hero-wortlaut.spec.ts; the animation of
+// the German set and its links by tap, by keyboard and without JavaScript: funken-set.spec.ts.
 // (2), (3) and (4) set the viewport and measure layout only, so they run in one project (projekte.ts); (1) loads no page.
 import { expect, test, type Page } from '@playwright/test';
 import { artikelPfad, veroeffentlichte } from './artikelquellen';
 import { WORTLAUT_SCHRIFTEN } from './hero-funken';
-import { ohneBasisPfad, STARTSEITEN, type Sprache } from './hilfen';
+import { STARTSEITEN, type Sprache } from './hilfen';
 import { NUR_MOBIL_HELL, SCHMAL_GROSS } from './projekte';
 import { browserSchrift, GROSSE_WURZEL, DOPPELTE_WURZEL, laden } from './schriftgroesse';
 import { seitenlage } from './ueberlauf';
@@ -77,9 +78,9 @@ const SET: Record<
   de: {
     titel: 'Dein Feuerstahl-Set',
     zeilen: [
-      ['Stab:', 'Wie viel Platz bleibt zum Schaben?'],
-      ['Striker:', 'Liegt der Striker gut in der Hand?'],
-      ['Schnur:', 'Verbindet Stab und Striker.'],
+      ['Stab', 'Wie wichtig sind Länge und Dicke?'],
+      ['Verbindungs\u00adschnur', 'Wozu dient die Schnur?'],
+      ['Striker', 'Welcher Schaber passt zu dir?'],
     ],
     rechner: 'rechner/',
     stab: 'Wie viel Stab bleibt übrig?',
@@ -108,37 +109,66 @@ const SET: Record<
   },
 };
 
+const RATGEBER = 'blog/feuerstahl-worauf-achten/';
+/**
+ * Where the buying guide answers a line until its article is published: a section (the h2 with the anchor and this
+ * heading), or a point of a list in a section (the anchor on an empty span at the start of the point, its bold word
+ * this, in the section with that heading).
+ */
+const RATGEBER_ZIELE: { slug: string; anker: string; ueberschrift: string; punkt?: string }[] = [
+  {
+    slug: 'feuerstahl-stablaenge',
+    anker: 'worauf-solltest-du-beim-kauf-achten',
+    ueberschrift: 'Worauf solltest du beim Kauf achten?',
+  },
+  {
+    slug: 'verbindung-shockcord-worauf-achten',
+    anker: 'verbindung',
+    ueberschrift: 'Was brauchst du außer dem Stab?',
+    punkt: 'Verbindung:',
+  },
+];
+
 test.describe(
   '„Dein Feuerstahl-Set“: the three lines lead where the site answers them',
   { tag: NUR_MOBIL_HELL },
   () => {
     for (const sprache of SPRACHEN) {
-      test(`${sprache}: rod to „Wie viel Stab bleibt übrig?“, striker to the points on its handle, cord to the set cards`, async ({
-        request,
-        baseURL,
-      }) => {
+      test(`${sprache}: set links and their destination headings`, async ({ request, baseURL }) => {
         const soll = SET[sprache];
-        const html = await (await request.get(STARTSEITEN[sprache])).text();
+        const startseite = await request.get(STARTSEITEN[sprache]);
+        const html = await startseite.text();
         const set = /<section class="dein-set"[^>]*>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
         expect(text(/<h2\b[^>]*>([\s\S]*?)<\/h2>/.exec(set)?.[1] ?? ''), 'heading').toBe(soll.titel);
-        const zeilen = [...set.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, li]) => ({
-          teil: text(/<strong>([\s\S]*?)<\/strong>/.exec(li)?.[1] ?? ''),
-          frage: text(li.replace(/<strong>[\s\S]*?<\/strong>/, '')),
-          ziel: /<a href="([^"]*)"/.exec(li)?.[1],
+        const zeilen = [...set.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, li]) => ({
+          teil: text(/<strong\b[^>]*>([\s\S]*?)<\/strong>/.exec(li)?.[1] ?? ''),
+          frage: text(li.replace(/<strong\b[^>]*>[\s\S]*?<\/strong>/, '')),
+          ziel: /<a\b[^>]*\shref="([^"]*)"/.exec(li)?.[1],
         }));
         const artikel = strikerArtikel(sprache);
-        const ziele = [
-          `${soll.rechner}#stab-uebrig`,
-          artikel && `${artikel}#${soll.griff.anker}`,
-          `${soll.vergleich}#sets`,
-        ];
+        const griff = artikel && `${artikel}#${soll.griff.anker}`;
+        const themen =
+          sprache === 'de'
+            ? RATGEBER_ZIELE.map(({ slug, anker, ueberschrift, punkt }) => {
+                const beitrag = veroeffentlichte('de').find(({ id }) => id === slug);
+                return beitrag
+                  ? {
+                      pfad: artikelPfad(beitrag),
+                      anker: undefined,
+                      ueberschrift: beitrag.daten.title,
+                      punkt: undefined,
+                    }
+                  : { pfad: RATGEBER, anker, ueberschrift, punkt };
+              })
+            : [];
+        const ziele =
+          sprache === 'de'
+            ? [...themen.map(({ pfad, anker }) => pfad + (anker ? '#' + anker : '')), griff]
+            : [`${soll.rechner}#stab-uebrig`, griff, `${soll.vergleich}#sets`];
+        const basis = baseURL!.replace(/\/?$/, '/');
         expect(
-          zeilen.map((z) => [
-            z.teil,
-            z.frage,
-            z.ziel && ohneBasisPfad(z.ziel, baseURL!) + new URL(z.ziel, baseURL).hash,
-          ]),
-        ).toEqual(soll.zeilen.map(([teil, frage], i) => [teil, frage, ziele[i]]));
+          zeilen.map(({ teil, frage, ziel }) => [teil, frage, ziel && new URL(ziel, startseite.url()).href]),
+        ).toEqual(soll.zeilen.map(([teil, frage], i) => [teil, frage, ziele[i] && new URL(ziele[i], basis).href]));
 
         // Each target: the page answers, and the element of the anchor is what the line promises.
         const seite = async (pfad: string) => {
@@ -146,6 +176,33 @@ test.describe(
           expect(antwort.status(), `/${pfad}`).toBe(200);
           return antwort.text();
         };
+        for (const { pfad, anker, ueberschrift, punkt } of themen) {
+          const html = await seite(pfad);
+          if (!anker) {
+            expect(text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? ''), pfad).toBe(ueberschrift);
+            continue;
+          }
+          expect(
+            html.match(new RegExp(`\\sid="${anker}"`, 'g')) ?? [],
+            `elements with the id ${anker} on /${pfad}`,
+          ).toHaveLength(1);
+          if (!punkt) {
+            const ueberschriftHtml = new RegExp(`<h2\\b[^>]*\\sid="${anker}"[^>]*>([\\s\\S]*?)</h2>`).exec(html)?.[1];
+            expect(text(ueberschriftHtml ?? ''), `${pfad}#${anker}`).toBe(ueberschrift);
+            continue;
+          }
+          // The point: the anchor on an empty span at its very start, then its bold word; in the section of the heading.
+          const anfang = new RegExp(
+            `<li\\b[^>]*>\\s*(?:<p>\\s*)?<span id="${anker}"></span>\\s*<strong>([\\s\\S]*?)</strong>`,
+          );
+          const abschnitte = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2\b|$)/g)];
+          expect(
+            abschnitte
+              .filter(([, , inhalt]) => new RegExp(`\\sid="${anker}"`).test(inhalt))
+              .map(([, kopf, inhalt]) => ({ abschnitt: text(kopf), punkt: text(anfang.exec(inhalt)?.[1] ?? '') })),
+            `${pfad}#${anker}: the section it is in, and the point it starts`,
+          ).toEqual([{ abschnitt: ueberschrift, punkt }]);
+        }
         const rechner = await seite(soll.rechner);
         expect(text(/<h3 id="stab-uebrig">([\s\S]*?)<\/h3>/.exec(rechner)?.[1] ?? ''), 'h3#stab-uebrig').toBe(
           soll.stab,
