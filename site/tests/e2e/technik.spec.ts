@@ -2,8 +2,9 @@
 // "Stil", for all texts in both languages): children and beginners hold the striker still and pull the rod back, the
 // rod hangs in the air; only experienced users push. So no page (HTML text, text attributes and JSON-LD), no Markdown
 // version of an article, no llms.txt and no feed names the direction of the strike („Zugrichtung“ / "direction of the
-// strike"), pushing the striker or a movement away from the body, or the rod on the ground, except for experienced users
-// (patterns and exceptions in technik.ts, checked with synthetic sentences in tests/unit/technik.test.ts). Each page in
+// strike"), pushing the striker or a movement away from the body (also the tinder pushed away with the striker, decision
+// of 28 December 2026), or the rod on the ground, except for experienced users (patterns and exceptions in technik.ts,
+// checked with synthetic sentences in tests/unit/technik.test.ts). Each page in
 // the patterns of its language (English under /en/). Words, not the wording: the texts are the operator's.
 // Control: the check reaches the text of the two articles for beginners and children in both languages (using a rod,
 // ferro rods with children), which name the technique of the decision: pulling the rod back, the rod in the air. A

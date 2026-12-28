@@ -114,13 +114,13 @@ const BELEGE = {
 const STAND_FIRECORD = '2026-12-27';
 
 export const EINTRAEGE: Eintrag[] = [
-  // TEXT VOM BETREIBER (freigegeben am 2026-12-13, Absatz 1 geändert am 2026-12-14): titel und absaetze.
+  // TEXT VOM BETREIBER (freigegeben am 2026-12-13, Absatz 1 geändert am 2026-12-14, Absatz 1 geändert am 2026-12-28): titel und absaetze.
   // Die Beispiele hat ein Agent ausgewählt und geprüft (abgerufen am 2026-12-13).
   {
     id: 'striker-im-handel',
     titel: 'Wie heißt der Striker im Handel?',
     absaetze: [
-      'Wer so ein Set sucht, findet den Striker im Handel meistens unter einem Wort mit „Schaber“, oft als „Multifunktionsschaber“ und seltener als „Multitool-Striker“.',
+      'Wer ein Feuerstahl-Set sucht, findet den Striker im Handel meistens unter einem Wort mit „Schaber“, oft als „Multifunktionsschaber“ und seltener als „Multitool-Striker“.',
       'In meiner Stichprobe von 35 Feuerstahl-Sets aus deutschsprachigen Shops (Stand Dezember 2026) hieß das Teil in 11 Sets „Multifunktionsschaber“, in 5 „Multitool-Schaber“ und in 8 schlicht „Schaber“. „Multitool-Striker“ stand nur in 4 Sets, „Multifunktions-Striker“ in 3. Selbst die Schreibweise schwankt, mal mit, mal ohne Bindestrich.',
     ],
     beispiele: {
@@ -192,7 +192,7 @@ export const EINTRAEGE_EN: Eintrag[] = [
     id: 'striker-im-handel',
     titel: 'What do German-language shops call the striker?',
     absaetze: [
-      'If you are looking for a set like this, you will usually find the striker in German-language shops under a word containing ‘Schaber’ (scraper), often as ‘Multifunktionsschaber’ (multifunction scraper) and less often as ‘Multitool-Striker’ (multi-tool striker).',
+      'If you are looking for a ferro rod set, you will usually find the striker in German-language shops under a word containing ‘Schaber’ (scraper), often as ‘Multifunktionsschaber’ (multifunction scraper) and less often as ‘Multitool-Striker’ (multi-tool striker).',
       'In my sample of 35 ferro rod sets from German-language shops (as of December 2026), the part was called ‘Multifunktionsschaber’ in 11 sets, ‘Multitool-Schaber’ (multi-tool scraper) in 5 and simply ‘Schaber’ in 8. ‘Multitool-Striker’ appeared in only 4 sets, ‘Multifunktions-Striker’ (multifunction striker) in 3. Even the spelling varies, sometimes with a hyphen, sometimes without.',
     ],
     deutscheBegriffe: [

@@ -8,8 +8,10 @@
 // src/lib/sprache.ts, which the header asks (seitenPfad): if the table and the list disagree for an entry, in either
 // direction, it throws. So a page that gets its English path there, or loses it, fails these tests until its English
 // name and path are written here (or removed): nothing is added to or dropped from a navigation silently.
-// "Unnützes Wissen" (/unnuetzes-wissen/, since 14 December 2026) has its English version "Useless knowledge"
-// (/en/useless-knowledge/) since 28 December 2026. The set finder stands right after the comparison (14 December 2026).
+// "Unnützes Wissen" (/unnuetzes-wissen/, since 14 December 2026) has its English version "Useless knowledge for nerds"
+// (/en/useless-knowledge/) since 28 December 2026; its English entry, in the menu and in the breadcrumbs, is "Trivia"
+// (operator's decision of 28 December 2026, docs/glossar.md). The set finder stands right after the comparison
+// (14 December 2026).
 // "Kontakt" / "Contact" is no entry since the operator's decision of 14 December 2026: the footer links it
 // (tests/unit/kopf-fuss.test.ts, every built page: sprachen.spec.ts).
 import type { Sprache } from './hilfen';
@@ -39,7 +41,7 @@ export const HAUPTNAVIGATION: readonly NavEintrag[] = [
   { seite: 'blog', text: { de: 'Blog', en: 'Blog' }, pfad: { de: 'blog/', en: 'en/blog/' } },
   {
     seite: 'unnuetzesWissen',
-    text: { de: 'Unnützes Wissen', en: 'Useless knowledge' },
+    text: { de: 'Unnützes Wissen', en: 'Trivia' },
     pfad: { de: 'unnuetzes-wissen/', en: 'en/useless-knowledge/' },
   },
   { seite: 'ueberMich', text: { de: 'Über mich', en: 'About me' }, pfad: { de: 'ueber-mich/', en: 'en/about/' } },

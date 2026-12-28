@@ -61,6 +61,7 @@ nicht schon geladen ist (etwa bei Änderungen per Shell-Befehl oder bei neuen Da
   Kinder bis Anfänger halten den Striker ruhig und ziehen den Stab zurück, eher schnell als langsam. Der Stab hängt
   dabei in der Luft, die Funken fliegen möglichst zielgerichtet ins Zundernest. Geübte schieben den Striker am Stab
   entlang, vom Körper weg. Den Linkshänder-Artikel schreibt der Betreiber neu.
+  Kein Text spricht vom Wegschieben des Zunders mit dem Striker (Entscheidung vom 28.12.2026).
 - Anrede: **du** (englisch: „you“).
 - Antwort zuerst: Die ersten Sätze beantworten die Frage aus dem Titel. Klare
   Zwischenüberschriften, Fakten in Tabellen, Quellen mit Datum. So können Menschen

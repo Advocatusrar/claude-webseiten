@@ -4,9 +4,10 @@
 // docs/glossar.md) push the striker along the rod, away from the body. So no text names
 // - the direction of the strike („Zugrichtung“ / "direction of the strike"): pulling back moves the rod towards the body,
 //   and "sparks fly in the direction of the strike" could be read as "towards you";
-// - pushing the striker or rod (schieben, entlanggeschoben, Schieben; push, pushed) or a movement away from the body
-//   („vom Körper … weg“, "away from the body"), in a text block that names the rod or the striker, unless it is for
-//   experienced users;
+// - pushing the striker or rod (schieben, entlanggeschoben, Schieben, also the infinitive with „zu“: wegzuschieben,
+//   entlangzuschieben; push, pushed, shove, shoving) or a movement away from the body („vom Körper … weg“, "away from
+//   the body"), in a text block that names the rod or the striker, unless it is for experienced users; so also no text
+//   speaks of pushing the tinder away with the striker (operator's decision of 28 December 2026, site/CLAUDE.md);
 // - the rod in contact with the ground (Boden, Untergrund; ground): a sentence that names the ground and the rod, or the
 //   ground and a word of contact (steht, liegt, Kontakt, drücken; rests, contact, press) in a block that names the rod,
 //   unless it says the opposite (a negation right before the ground: „liegt nicht auf dem Boden“, "does not rest on the
@@ -16,7 +17,8 @@
 // here fixes how a page says it. A block is a paragraph, a list item, a table cell, a heading, a text attribute or a
 // string of the JSON-LD (htmlBloecke), or a line of a Markdown file (markdownBloecke).
 // The patterns are checked with synthetic sentences in tests/unit/technik.test.ts, among them every sentence the operator
-// replaced on 23 December 2026 (package 10), and tests/e2e/technik.spec.ts checks every delivered page.
+// replaced on 23 December 2026 (package 10) and on 28 December 2026, and tests/e2e/technik.spec.ts checks every
+// delivered page.
 import { ADRESSE } from './crawl';
 import type { Sprache } from './hilfen';
 import { entitaeten } from './ich-form';
@@ -57,6 +59,7 @@ const MUSTER: Record<Sprache, Muster> = {
     zugrichtung: muster('zugrichtung'),
     schieben: muster(
       `${V}(?:entlang|weg|vor|hin|nach|ab|an)?(?:schieb(?:en|e|st|t|end)?|geschoben|schob(?:en|st|t)?)${N}` +
+        `|${V}(?:entlang|weg|vor|hin|nach|ab|an)zuschieben${N}` +
         `|${V}vom\\s+Körper${N}[^.!?;]{0,40}?${V}weg${N}`,
     ),
     werkzeug: muster(`${V}\\p{L}*(?:stab|stäb)(?!il)\\p{L}*|${V}striker\\p{L}*|feuerstahl|zündstahl|ferro`),
@@ -79,7 +82,10 @@ const MUSTER: Record<Sprache, Muster> = {
       `${V}directions?\\s+of\\s+(?:the\\s+|each\\s+|your\\s+)?(?:strikes?|pull|stroke)${N}` +
         `|${V}(?:strike|striking|pull|pulling)\\s+direction${N}`,
     ),
-    schieben: muster(`${V}push(?:es|ed|ing)?${N}|${V}away\\s+from\\s+(?:the\\s+|your\\s+|their\\s+)?bod(?:y|ies)${N}`),
+    schieben: muster(
+      `${V}push(?:es|ed|ing)?${N}|${V}shov(?:e|es|ed|ing)${N}` +
+        `|${V}away\\s+from\\s+(?:the\\s+|your\\s+|their\\s+)?bod(?:y|ies)${N}`,
+    ),
     werkzeug: muster(`${V}(?:rods?|strikers?|ferro\\p{L}*|firesteels?|scrapers?)${N}`),
     stab: muster(`${V}(?:rods?|ferro\\p{L}*|firesteels?)${N}`),
     boden: muster(`${V}ground${N}`),

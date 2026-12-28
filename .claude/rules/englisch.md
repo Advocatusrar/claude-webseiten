@@ -43,7 +43,9 @@ Grundlage: `docs/spec-englisch.md` (freigegeben) und die Begriffsliste `docs/glo
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
   **Hauptmenü und Fußzeile:** Das Hauptmenü (`SiteHeader.astro`, Liste `namen`) führt Start, Vergleichstest, Set-Finder,
-  Rechner, Blog, Unnützes Wissen und Über mich. „Kontakt“ steht nicht im Menü, sondern in der Fußzeile (Entscheidung
+  Rechner, Blog, Unnützes Wissen und Über mich. Im englischen Menü und in der Brotkrume heißt „Unnützes
+  Wissen“ „Trivia“ (Entscheidung vom 28.12.2026); H1, Titel, Adresse `/en/useless-knowledge/` und Verweise auf die
+  Seite im Text bleiben bei „Useless knowledge“. „Kontakt“ steht nicht im Menü, sondern in der Fußzeile (Entscheidung
   des Betreibers vom 14.12.2026; `SiteFooter.astro`: Rechner, So teste ich, Über mich, Kontakt, Impressum, Datenschutz), in beiden
   Sprachen. „So teste ich“ trägt auf der Testmethode-Seite selbst `aria-current="page"`. Die Kontaktseite behält Adresse, Sprachpaar und ihren Platz in
   Sitemap und `llms.txt`. Ein neuer Menüpunkt kommt in dieselbe Liste und braucht Platz in einer Zeile (siehe die Tests des Kopfes).

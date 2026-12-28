@@ -9,8 +9,8 @@
 // out in hauptnavigation.ts and held against SEITEN in src/lib/sprache.ts, read in seitentabelle.ts, as SiteHeader.astro
 // asks it): German pages all seven ("Start", "Vergleichstest", "Set-Finder", "Rechner", "Blog", "Unnützes Wissen" and
 // "Über mich"), English pages those translated (all seven since 28 December 2026: "Home", "Comparison", "Set finder",
-// "Calculators", "Blog", "Useless knowledge", "About me"); "Kontakt" / "Contact" is in the footer since 14 December 2026
-// (operator's decision);
+// "Calculators", "Blog", "Trivia" (operator's decision of 28 December 2026, before "Useless knowledge"), "About me");
+// "Kontakt" / "Contact" is in the footer since 14 December 2026 (operator's decision);
 // the pages include an entry marked aria-current="page" (filled, with a ring) and one marked aria-current="true" (an
 // article inside the blog). Two ways to get larger type, see schriftgroesse.ts;
 // pages and widths are in NAVIGATION there. Below 48rem the navigation is folded behind the menu button

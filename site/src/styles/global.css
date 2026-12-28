@@ -357,8 +357,8 @@ hr {
   .kopf-menue .site-nav ul {
     justify-content: flex-end;
     /* Tighter than below 48rem so that the navigation (seven items in both languages) stays in one row at 1280 px also in
-       the widest fallback font (DejaVu Sans: 25 px to spare in German, 5 px in English). The gap stays larger than the
-       focus ring (3 px + 2 px offset). */
+       the widest fallback font (DejaVu Sans: 25 px to spare in German, 122 px in English since its menu says "Trivia",
+       28 December 2026). The gap stays larger than the focus ring (3 px + 2 px offset). */
     column-gap: calc(var(--space-2) - 2px);
   }
 
