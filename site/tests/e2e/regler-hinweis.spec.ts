@@ -40,6 +40,17 @@
 // after 10 and a tap on „Alle Altersgruppen“ / „All age groups“ opens it (the corrected sentence of 17 is longer), then
 // the sentence of 17 and the mark in its row only, in German and English (their scripts differ). Each case controls
 // that the corrected result alone would have moved the target by more than half its height.
+// Since 28 December 2026: a press held on a slider right after leaving the field, without moving it, shows the result
+// below the slider at once (it cannot move the slider, and the press may last), the slider stays in its place, and the
+// line of the choice above it changes with the first move of the slider (as in any drag) or after the release. Leaving
+// a field calculates only if that changes the value used: a value typed and used already is not announced a second time
+// on Tab or a press elsewhere, nor is the result after an invalid character, which only the hint reports. Two changes of
+// the choice of the rod by key before the announcement (to a rod, then back to the own rod) read no line of the rod
+// passed on the way, in German and English (their scripts differ). Unit test of the announcement: regler-ansage.test.ts.
+// A finger (touch screen, through Chromium's own touch input, reported on 28 December 2026) presses from touching the
+// page: a hint falling due while it rests on „Links“ waits, „Links“ keeps its place and that one tap selects it; after
+// a drag of the slider (no "mousedown" follows) the hint is updated within 0.4 s of the lift, while the result has
+// followed the finger at once.
 // The page runs on Playwright's clock, paused after loading: time passes only where the test lets the reader pause, so
 // nothing waits for a fixed time. The numbers of the ranges come from src/data/rechner.json, the wording is written
 // out. Behaviour on a phone, where the page moved: one project. The calculators as such: rechner.spec.ts,
@@ -58,6 +69,8 @@ const TASTE_MS = 300;
 const NOCH_NICHT_MS = 600;
 /** By then the hint of a pause is shown. */
 const PAUSE_MS = 1000;
+/** By then a finger lifted without a "mousedown" following (after a drag) has ended its press: 0.4 s and a margin. */
+const NACH_DEM_FINGER_MS = 500;
 
 const L = DATEN.lebensdauer.regler;
 const de = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(n);
@@ -113,6 +126,26 @@ async function inDerMitte(el: Locator): Promise<{ x: number; y: number; width: n
   const box = await el.boundingBox();
   if (!box) throw new Error('no box');
   return box;
+}
+
+/**
+ * One finger on the touch screen, through Chromium's own touch input (CDP), so it may rest between touching and lifting
+ * (page.touchscreen only taps). As on a phone, it sends "pointerdown" on touching; a tap brings "mousedown", "mouseup"
+ * and "click" only after the lift, a drag none of them.
+ */
+async function finger(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  const sende = (type: 'touchStart' | 'touchMove' | 'touchEnd', punkte: { x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: punkte });
+  return {
+    auf: (x: number, y: number) => sende('touchStart', [{ x, y }]),
+    /** Moves the finger in two steps, as a drag does. */
+    ziehe: async (x: number, y: number) => {
+      await sende('touchMove', [{ x: x + 20, y }]);
+      await sende('touchMove', [{ x, y }]);
+    },
+    weg: () => sende('touchEnd', []),
+  };
 }
 
 /** Presses the left mouse button on the middle of the element, as a reader does, and returns its box then. */
@@ -206,6 +239,30 @@ async function ansagenAufzeichnen(root: Locator): Promise<void> {
 }
 
 const ansagen = (page: Page) => page.evaluate(() => (window as MitAnsagen).__ansagen ?? []);
+
+/**
+ * The choice of the rod in the lifetime calculator changed twice by key before the announcement (28 December 2026): down
+ * to the first measured rod, which has a line, then Home back to the reader's own rod, which has none. Announced once,
+ * the result alone, not the line of the rod passed on the way.
+ */
+async function zweimalGewaehlt(page: Page): Promise<void> {
+  const r = page.locator('[data-rechner="lebensdauer"]');
+  const wahl = r.locator('#ld-stab');
+  // whatever was still to be announced, before the recording starts
+  await page.clock.runFor(PAUSE_MS * 2);
+  await ansagenAufzeichnen(r);
+  await wahl.focus();
+  await expect(wahl, 'control: the own rod before the keys').toHaveValue('');
+  await page.keyboard.press('ArrowDown');
+  const zeile = (await wahl.locator('option:checked').getAttribute('data-zeile')) ?? '';
+  expect([await wahl.inputValue(), zeile], 'control: a measured rod with a line chosen').not.toContainEqual('');
+  await page.keyboard.press('Home');
+  await expect(wahl).toHaveValue('');
+  await page.clock.runFor(PAUSE_MS);
+  expect(await ansagen(page), 'announcements').toEqual([
+    normal((await r.locator('[data-feld="satz"]').textContent()) ?? ''),
+  ]);
+}
 
 /**
  * Loads a page at SCHMAL px with BREITE_SCHRIFT as its font (the font of the CI, so the lines wrap the same everywhere),
@@ -388,6 +445,39 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
       await feld.blur();
       expect(await jetzt(hinweis)).toBe(`Keine gültige Zahl, zurückgesetzt auf ${de(R.min)} Jahre.`);
       await expect(feld).toHaveValue(String(R.min));
+    });
+
+    await test.step('leaving the field with the value typed already used, by Tab and by a press elsewhere: its result is not announced a second time; „x“ and Tab: only the hint says the number was reset', async () => {
+      // what the age calculator announces from now on
+      await ansagenAufzeichnen(alter);
+      for (const [tasten, wie] of [
+        [['4', '5'], 'Tab'],
+        [['5', '0'], 'a press'],
+      ] as const) {
+        const n = Number(tasten.join(''));
+        const schon = (await ansagen(page)).length;
+        await tippe(page, feld, [...tasten]);
+        await page.clock.runFor(PAUSE_MS);
+        const einmal = [normal(ergebnisSatz(n, 'de'))];
+        expect((await ansagen(page)).slice(schon), `${n} typed: announced`).toEqual(einmal);
+        if (wie === 'Tab') await page.keyboard.press('Tab');
+        else {
+          await druecke(page, alter.locator('legend'));
+          await page.mouse.up();
+        }
+        await expect(feld, `control: ${wie} left the field`).not.toBeFocused();
+        await page.clock.runFor(PAUSE_MS * 2);
+        expect((await ansagen(page)).slice(schon), `${n} typed, then ${wie}: announced once`).toEqual(einmal);
+        expect(await jetzt(hinweis), `${n}, then ${wie}: no hint`).toBe('');
+      }
+      const schon = (await ansagen(page)).length;
+      await feld.selectText();
+      await page.keyboard.press('x');
+      await page.keyboard.press('Tab');
+      await page.clock.runFor(PAUSE_MS * 2);
+      expect(await jetzt(hinweis)).toBe('Keine gültige Zahl, zurückgesetzt auf 50 Jahre.');
+      await expect(feld).toHaveValue('50');
+      expect((await ansagen(page)).slice(schon), '„x“, then Tab: announcements').toEqual([]);
     });
 
     const begrenztOben = `Auf ${de(R.max)} Jahre begrenzt. ${bereich}`;
@@ -656,6 +746,10 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
       ]);
       await expect(info).toBeVisible();
     });
+
+    await test.step('lifetime calculator, the choice changed twice by key before the announcement, to a rod and back to „Eigener Stab“: announced once, without the line of that rod', async () => {
+      await zweimalGewaehlt(page);
+    });
     expect(fehler).toEqual([]);
   });
 
@@ -692,13 +786,18 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
         },
       });
     });
-    const wert = stabLaenge === L.nutzbare_laenge_cm.min ? L.nutzbare_laenge_cm.max : L.nutzbare_laenge_cm.min;
-    await feld.fill(de(wert));
-    await expect(wahl, 'control: typing made the choice jump').toHaveValue('');
+    // Outside the range, so the value is used only on leaving the field, limited to an end of the range: since
+    // 28 December 2026 leaving a field calculates only if that changes the value used.
+    const r = L.nutzbare_laenge_cm;
+    const wert = stabLaenge === r.min ? r.max : r.min;
+    await feld.fill(de(wert === r.min ? r.min - 1 : r.max + 1));
+    await expect(wahl, 'control: typing outside the range keeps the choice').toHaveValue(stab);
     await page.keyboard.press('Tab');
     await expect
       .poll(() => fehler, 'control: leaving the field threw')
       .toEqual(['Testfehler beim Verlassen des Felds']);
+    await expect(feld, 'control: limited on leaving the field').toHaveValue(de(wert));
+    await expect(wahl, 'control: leaving the field made the choice jump').toHaveValue('');
 
     await wahl.selectOption(stab);
     await expect(info).toHaveText(zeile);
@@ -721,7 +820,7 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
   test.describe('on a touch screen', () => {
     test.use({ hasTouch: true });
 
-    test('German page after the course: typing 12 shows no hint and keeps the page still; after a pause after "1" the hint, which "2" removes at once; the first tap on „Links“ right after 20 selects it, within the pause and with the hint shown', async ({
+    test('German page after the course: typing 12 shows no hint and keeps the page still; after a pause after "1" the hint, which "2" removes at once; the first tap on „Links“ right after 20 selects it, within the pause, with the hint shown and with the finger resting while the hint falls due; after a finger drags the slider, the hint follows the lift', async ({
       page,
     }) => {
       await laden(page, 'nach-dem-feuerkurs/');
@@ -784,6 +883,55 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
           await expect(keineAngabe).toBeChecked();
         });
       }
+
+      // Reported on 28 December 2026: a finger sends "mousedown" only once it lifts, so a hint falling due while it rested
+      // on „Links“ moved the radio button away, and the tap was lost.
+      const f = await finger(page);
+      await test.step('a finger resting on „Links“ while the hint after 20 falls due, then lifted: no hint and „Links“ in its place while it rests, „Links“ selected by that tap, then the correction once', async () => {
+        await tippe(page, feld, ['1', '0']);
+        expect(await jetzt(hinweis), 'hint after 10').toBe('');
+        const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+        await tippe(page, feld, ['2', '0']);
+        const box = await inDerMitte(links);
+        await f.auf(box.x + box.width / 2, box.y + box.height / 2);
+        // the pause after "0" passes while the finger rests
+        await page.clock.runFor(PAUSE_MS);
+        expect(await jetzt(hinweis), 'hint while the finger rests, past the pause').toBe('');
+        expect(Math.abs((await links.boundingBox())!.y - box.y), '„Links“ while the finger rests').toBeLessThan(1);
+        await f.weg();
+        await expect(links, '„Links“ after that one tap').toBeChecked();
+        await expect(feld).toHaveValue(String(R.max));
+        await page.clock.runFor(PAUSE_MS * 2);
+        expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual([begrenzt]);
+        await hatVerschoben(links, box, 'the radio button „Links“');
+      });
+
+      await test.step('a finger dragging the slider after 20, then lifted (no "mousedown" follows a drag): the result follows at once, the hint waits while the finger rests and drags, and is updated within 0.4 s of the lift', async () => {
+        const regler = alter.locator('#alt-alter');
+        expect(await jetzt(hinweis), 'control: the correction of the step before shown').toBe(begrenzt);
+        const schon = (await protokoll(page, 'alt-alter-hinweis')).length;
+        await tippe(page, feld, ['2', '0']);
+        const wert = Number(await regler.inputValue());
+        // on the middle of the thumb, which is 16 px wide in Chromium
+        const box = await inDerMitte(regler);
+        const x = box.x + 8 + (box.width - 16) * ((wert - R.min) / (R.max - R.min));
+        const y = box.y + box.height / 2;
+        await f.auf(x, y);
+        await page.clock.runFor(PAUSE_MS);
+        expect(await jetzt(hinweis), 'hint while the finger rests on the slider, past the pause').toBe(begrenzt);
+        await f.ziehe(x - box.width / 2, y);
+        const gezogen = Number(await regler.inputValue());
+        expect(gezogen, 'control: the finger dragged the slider').toBeLessThan(wert);
+        expect(
+          [await feld.inputValue(), normal((await satz.textContent()) ?? '')],
+          'field and result while dragging',
+        ).toEqual([String(gezogen), normal(ergebnisSatz(gezogen, 'de'))]);
+        expect(await jetzt(hinweis), 'hint while the finger drags').toBe(begrenzt);
+        await f.weg();
+        await page.clock.runFor(NACH_DEM_FINGER_MS);
+        expect(await jetzt(hinweis), 'hint after the lift').toBe('');
+        expect((await protokoll(page, 'alt-alter-hinweis')).slice(schon), 'changes of the hint').toEqual(['']);
+      });
     });
   });
 
@@ -884,6 +1032,11 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
       );
       await page.keyboard.press('Tab');
       expect(await jetzt(durchmesserHinweis), 'hint right after Tab').toBe('Rounded to 7.56 mm (step 0.01 mm).');
+    });
+
+    // The English lifetime calculator has a script of its own.
+    await test.step('lifetime calculator, the choice changed twice by key before the announcement, to a rod and back to „Your own rod“: announced once, without the line of that rod', async () => {
+      await zweimalGewaehlt(page);
     });
   });
 
@@ -1001,6 +1154,59 @@ test.describe('hint next to a number field while typing', { tag: NUR_MOBIL_HELL 
         await page.clock.runFor(PAUSE_MS * 2);
         expect(await ergebnisJetzt(t.r), 'result after the release').toEqual(soll);
         expect((await ansagen(page)).slice(schon), 'announcements').toEqual([angesagt]);
+      });
+
+      // Last: it moves the strikes per ignition away from their default, which vorbereiten() expects.
+      await test.step('a press held on the slider of the strikes per ignition right after „0“, without moving it (reported 28 December 2026): the result below it that of the corrected value at once, the slider in its place, the line above it unchanged until it moves; the first move shows „Wert geändert“', async () => {
+        const { vorher, schon } = await vorbereiten(page, t, 'de');
+        const zeile = await jetzt(t.info);
+        expect(zeile, 'control: the line of the rod, not the line after the jump').not.toBe(geaendert);
+        const zuege = t.r.locator('#ld-zuege_pro_zuendung');
+        const Z = L.zuege_pro_zuendung;
+        const wert = Number(await zuege.inputValue());
+        expect(wert, 'control: strikes per ignition at the default').toBe(Z.default);
+        await zuege.evaluate((range) => {
+          const w = window as Window & { __bewegt?: number };
+          w.__bewegt = 0;
+          range.addEventListener('input', () => (w.__bewegt = (w.__bewegt ?? 0) + 1));
+        });
+        const bewegt = () => page.evaluate(() => (window as Window & { __bewegt?: number }).__bewegt);
+        // on the middle of the thumb, which is 16 px wide in Chromium
+        const box = await inDerMitte(zuege);
+        const x = box.x + 8 + (box.width - 16) * ((wert - Z.min) / (Z.max - Z.min));
+        const y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        // read at once: the clock stands still and the button is held
+        expect([await zuege.inputValue(), await bewegt()], 'control: the press does not move the slider').toEqual([
+          String(wert),
+          0,
+        ]);
+        expect([await t.feld.inputValue(), await t.wahl.inputValue()], 'field and choice on the press').toEqual([
+          de(L.nutzbare_laenge_cm.min),
+          '',
+        ]);
+        expect(soll, 'control: the corrected value changes the result').not.toEqual(vorher);
+        expect(await ergebnisJetzt(t.r), 'result on the press').toEqual(soll);
+        expect(await jetzt(t.info), 'line on the press').toBe(zeile);
+        await page.clock.runFor(PAUSE_MS);
+        expect((await ansagen(page)).slice(schon), 'announcement while held').toEqual([angesagt]);
+        expect(await ergebnisJetzt(t.r), 'result while held, past the pause').toEqual(soll);
+        expect(await jetzt(t.info), 'line while held, past the pause').toBe(zeile);
+        expect(Math.abs((await zuege.boundingBox())!.y - box.y), 'the slider while held').toBeLessThan(1);
+
+        await page.mouse.move(x + box.width * 0.3, y, { steps: 2 });
+        const gezogen = Number(await zuege.inputValue());
+        expect(gezogen, 'control: the move drags the slider').toBeGreaterThan(wert);
+        expect(await jetzt(t.info), 'line after the first move, the button held').toBe(geaendert);
+        const neu = ergebnisSoll({ ...KORRIGIERT, zuege_pro_zuendung: gezogen }, 'de');
+        expect(await ergebnisJetzt(t.r), 'result after the move, the button held').toEqual(neu);
+        await page.mouse.up();
+        await page.clock.runFor(PAUSE_MS * 2);
+        expect(
+          [await t.wahl.inputValue(), await jetzt(t.info), ...(await ergebnisJetzt(t.r))],
+          'choice, line and result after the release',
+        ).toEqual(['', geaendert, ...neu]);
       });
       expect(fehler).toEqual([]);
     });

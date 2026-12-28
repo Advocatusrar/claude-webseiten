@@ -26,6 +26,10 @@
 //   15 mm on leaving it and may stay empty; the hole changes no choice. A word typed over the hole filled from two
 //   measured parts is reset and counts as nothing typed: „Eigener Stab“ empties the field, the line asks to measure.
 // - Keyboard (mobil-hell): rod and striker by the arrow keys, Tab through the fields, the cord by the arrow keys.
+// - Before the announcement (mobil-hell, on a paused clock; reported on 28 December 2026): a value typed that makes the
+//   choice jump, then at once a rod chosen again by key (Shift+Tab, arrow down): announced without „Wert geändert“;
+//   both extensions typed one after the other (Tab between them), so rod and striker jump: both lines said, the rod
+//   first; the same, then the striker chosen again by key: the line of the rod alone.
 // - A press that leaves a field (mobil-hell, without scroll anchoring, as in Safari): field, choice and announcement
 //   change at once, the announcement led by „Wert geändert“; what would move the target (the result, the line under
 //   the choice, the hint outside the measured range, the hint at the field) waits until the press is over, so the first
@@ -716,6 +720,88 @@ test.describe('Schnur-Rechner', () => {
       // the script still works after coming back
       await s.art('Paracord').check();
       await s.ergebnis(soll(15, 5, 7, 'Paracord'));
+    },
+  );
+
+  // Reported on 28 December 2026: the announcement still said „Wert geändert“ after a rod had been chosen again, and
+  // of rod and striker jumping one after the other only the striker was said.
+  test(
+    'before the announcement: a typed value makes the choice jump, a rod is chosen again by key: announced without „Wert geändert“; rod and striker jump one after the other: both said; then the striker chosen again by key: the rod alone',
+    { tag: NUR_MOBIL_HELL },
+    async ({ page }) => {
+      await ladenOhneAnker(page);
+      const s = schnur(page);
+      await s.stab.selectOption('stab-ours-furtif-xl');
+      await page.clock.runFor(1000);
+      const strikerId = await s.striker.inputValue();
+      expect(strikerId, 'control: the striker of the set chosen').not.toBe('');
+      await test.step('the rod jumps, then a rod chosen again by key', async () => {
+        await s.feld('gesamtlaenge_cm').fill(zahl(messung('stab-ours-furtif-xl').gesamtlaenge_cm + 1));
+        await expect(s.stab, 'control: the choice jumped').toHaveValue('');
+        await expect(s.stabInfo).toHaveText(STAB_GEAENDERT);
+        // back to the choice, the field it leaves keeps its value
+        await page.keyboard.press('Shift+Tab');
+        await expect(s.stab).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        const id = await s.stab.inputValue();
+        expect(id, 'control: a measured rod chosen').not.toBe('');
+        const stab = messung(id);
+        const striker = messung(await s.striker.inputValue());
+        await page.clock.runFor(1000);
+        const e = soll(stab.gesamtlaenge_cm, stab.paracord_max_cm, striker.paracord_cm);
+        await s.ergebnis(e);
+        await expect(s.stabInfo).toBeHidden();
+        await expect(s.ansage).toHaveText(`${e.satz} ${e.schlaufe}.`);
+      });
+
+      /**
+       * Rod and striker measured: types a new extension for each, one after the other by keys (Tab between them), with
+       * no time passing, so both jump before the announcement. Returns the rod and the two extensions typed.
+       */
+      const beideSpringen = async () => {
+        const ids = [await s.stab.inputValue(), await s.striker.inputValue()];
+        expect(ids, 'control: rod and striker measured').not.toContainEqual('');
+        const [stab, striker] = ids.map(messung);
+        const stabCm = stab.paracord_max_cm + 1;
+        const strikerCm = striker.paracord_cm + 1;
+        await s.feld('stab_cm').selectText();
+        await page.keyboard.type(zahl(stabCm));
+        await expect(s.stab, 'control: the rod jumped').toHaveValue('');
+        await page.keyboard.press('Tab');
+        await expect(s.feld('striker_cm')).toBeFocused();
+        await s.feld('striker_cm').selectText();
+        await page.keyboard.type(zahl(strikerCm));
+        await expect(s.striker, 'control: the striker jumped').toHaveValue('');
+        await expect(s.strikerInfo).toHaveText(STRIKER_GEAENDERT);
+        return { stab, stabCm, strikerCm };
+      };
+
+      await test.step('rod and striker jump one after the other: both said, the rod first', async () => {
+        const { stab, stabCm, strikerCm } = await beideSpringen();
+        await page.clock.runFor(1000);
+        const e = soll(stab.gesamtlaenge_cm, stabCm, strikerCm);
+        await s.ergebnis(e);
+        await expect(s.ansage).toHaveText(`${STAB_GEAENDERT} ${STRIKER_GEAENDERT} ${e.satz} ${e.schlaufe}.`);
+      });
+
+      await test.step('rod and striker jump, then the striker chosen again by key: the rod said alone', async () => {
+        await s.stab.selectOption('stab-ours-furtif-xl');
+        await expect(s.striker).toHaveValue(strikerId);
+        await page.clock.runFor(1000);
+        const { stab, stabCm } = await beideSpringen();
+        // back to the choice of the striker, the fields it leaves keep their values
+        await page.keyboard.press('Shift+Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(s.striker).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        const id = await s.striker.inputValue();
+        expect(id, 'control: a measured striker chosen').not.toBe('');
+        await page.clock.runFor(1000);
+        const e = soll(stab.gesamtlaenge_cm, stabCm, messung(id).paracord_cm);
+        await s.ergebnis(e);
+        await expect(s.strikerInfo).toBeHidden();
+        await expect(s.ansage).toHaveText(`${STAB_GEAENDERT} ${e.satz} ${e.schlaufe}.`);
+      });
     },
   );
 

@@ -25,6 +25,11 @@
 //   BreadcrumbList, and one WebPage in the JSON-LD in its language; which navigation entry is marked current:
 //   kopf-fuss.test.ts;
 // - llms.txt lists the German page once, under the name of its H1 (llms.txt stays German only).
+// - the trade name „Multifunktionsschaber“ (order of 28 December 2026: at 390 px the browser hyphenated it
+//   „Multifunkti-onsschaber“): wherever a page shows it, it has a soft hyphen (U+00AD) after „Multifunktions“, and the
+//   main content has no other one; the data, the head (title, descriptions) and the JSON-LD have none. The texts are
+//   compared without soft hyphens, as a reader sees them on one line. Where the browser then breaks the word:
+//   tests/e2e/sprachen.spec.ts.
 // - an entry with a table (since 27 December 2026, „Welches Feuerstahl-Set hat FireCord?“): after its paragraphs a table
 //   in the scroll region of the site (tabelle-scroll tabelle-stapel, focusable, a region named „Tabelle: “ / "Table: "
 //   and the H2), its head as column headers, the first cell of each row as the row header, every other cell with the
@@ -115,9 +120,15 @@ const rahmen = (pfad: string) =>
     slots: { default: '<h1>Titel</h1>' },
   });
 
-/** Text of a piece of HTML: no tags, entities decoded, white space collapsed. */
+/** A soft hyphen (U+00AD): the browser draws it only at a line break. */
+const SHY = '\u00ad';
+/** A soft hyphen as the HTML may write it: the character or a character reference. */
+const SHY_IM_HTML = /\u00ad|&shy;|&#0*173;|&#x0*ad;/i;
+
+/** Text of a piece of HTML as a reader sees it in one line: no tags, entities decoded, no soft hyphens, white space collapsed. */
 const text = (html: string) =>
   entitaeten(html.replace(/<[^>]*>/g, ' '))
+    .replaceAll(SHY, '')
     .replace(/\s+/g, ' ')
     .replace(/\s+([.,:;)])/g, '$1')
     .replace(/([(„])\s+/g, '$1')
@@ -363,7 +374,7 @@ describe.each(SPRACHEN)('the %s page', (sprache) => {
         if (sprache === 'en') {
           // the term is a German word, the title of a German product as well, inside its link
           expect(
-            [...punkt.matchAll(/<q\b([^>]*)>([^<]*)<\/q>/g)].map(([, a, t]) => [a.trim(), t]),
+            [...punkt.matchAll(/<q\b([^>]*)>([^<]*)<\/q>/g)].map(([, a, t]) => [a.trim(), t.replaceAll(SHY, '')]),
             `${wo}: the term as <q lang="de">`,
           ).toEqual([['lang="de"', b.begriff]]);
           const link = inhalte(punkt, 'a')[0];
@@ -474,7 +485,10 @@ describe('language markup of the English page', () => {
         const wo = `„${EINTRAEGE_EN[i].titel}“, paragraph ${j + 1}`;
         const soll = zitierteBegriffe(a);
         expect(
-          [...absaetze[j].matchAll(/<q\b([^>]*)>([^<]*)<\/q>/g)].map(([, attr, t]) => [attr.trim(), t]),
+          [...absaetze[j].matchAll(/<q\b([^>]*)>([^<]*)<\/q>/g)].map(([, attr, t]) => [
+            attr.trim(),
+            t.replaceAll(SHY, ''),
+          ]),
           wo,
         ).toEqual(soll.map((t) => ['lang="de"', t]));
         begriffe += soll.length;
@@ -497,6 +511,44 @@ describe('language markup of the English page', () => {
     );
     expect(inhalte(main, 'cite').map(text), 'the German product titles').toEqual(DEUTSCHE_TITEL);
   });
+});
+
+/** The trade name, and as the pages write it, with the soft hyphen between its two words. */
+const WORT = 'Multifunktionsschaber';
+const GETRENNT = `Multifunktions${SHY}schaber`;
+const anzahl = (s: string, teil: string) => s.split(teil).length - 1;
+
+describe('the trade name „Multifunktionsschaber“', () => {
+  it('the data have no soft hyphen', () => {
+    expect(JSON.stringify([EINTRAEGE, EINTRAEGE_EN])).not.toMatch(SHY_IM_HTML);
+  });
+
+  it.each(SPRACHEN)(
+    'the %s page: wherever it shows the word, a soft hyphen after „Multifunktions“, no other in the main content; none in the head or the JSON-LD',
+    async (sprache) => {
+      // how often the page shows the word: in the paragraphs and as the term of an example
+      const soll = anzahl(
+        SEITE[sprache].eintraege
+          .flatMap((e) => [...e.absaetze, ...(e.beispiele?.liste ?? []).map((b) => b.begriff)])
+          .join('\n'),
+        WORT,
+      );
+      expect(soll, 'control: the data have the word').toBeGreaterThan(0);
+      const html = await seite(sprache);
+      const main = entitaeten(hauptteil(html));
+      expect(
+        {
+          getrennt: anzahl(main, GETRENNT),
+          gezeigt: anzahl(main.replaceAll(SHY, ''), WORT),
+          trennstriche: anzahl(main, SHY),
+        },
+        'the word with the soft hyphen, the word as shown, soft hyphens in the main content',
+      ).toEqual({ getrennt: soll, gezeigt: soll, trennstriche: soll });
+      const kopf = element(html, /<head\b[^>]*>/, 'head');
+      expect(kopf, 'control: the JSON-LD stands in the head').toMatch(/<script\b[^>]*application\/ld\+json/);
+      expect(kopf, 'head (title, descriptions, JSON-LD)').not.toMatch(SHY_IM_HTML);
+    },
+  );
 });
 
 describe('llms.txt', () => {

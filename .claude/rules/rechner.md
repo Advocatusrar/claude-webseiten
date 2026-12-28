@@ -50,7 +50,9 @@ Entscheidung vom 25.12.2026:
   Hinweis zum gemessenen Bereich und das Ergebnis (`nachDemDruck` in `src/lib/regler.ts`): Bis nach dem Loslassen ändert
   nichts Sichtbares seine Höhe. Auswahl und Ansage für Bildschirmleser folgen sofort. Sichtbares, das eine Rechnung
   ändert, läuft deshalb über `setzeText` oder `zeigeAn`, nicht direkt ins DOM. Mit Tastatur (Tab, Enter) und beim Ziehen
-  eines Schiebers ändern sich Ergebnis und eine sichtbare Zeile zur Auswahl sofort (Entscheidung vom 27.12.2026).
+  eines Schiebers ändern sich Ergebnis und eine sichtbare Zeile zur Auswahl sofort (Entscheidung vom 27.12.2026), auch wenn
+  derselbe Druck gerade ein Zahlenfeld verlassen hat. Hält er den Schieber nur, folgt das Ergebnis darunter sofort, die Zeile
+  darüber erst nach dem Loslassen.
 - Deutsche Hinweise sagen „mit dem Wert N“, wenn die Einheit ein Wort ist oder fehlt; „mm“ und „cm“ bleiben („mit 10 mm“).
 - Nach „Zurück“ passen Regler, Zahlenfeld, Händigkeit und Ergebnis zusammen: Lädt der Browser die Seite neu, steht alles auf den
   Standardwerten; holt er sie aus seinem Zwischenspeicher, bleiben alle Eingaben.
