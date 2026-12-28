@@ -36,6 +36,7 @@ const SPEZ_ADRESSEN: Record<string, string> = {
   'blog/': 'en/blog/',
   'ueber-mich/': 'en/about/',
   'nach-dem-feuerkurs/': 'en/after-the-fire-lighting-course/',
+  'unnuetzes-wissen/': 'en/useless-knowledge/',
   'kontakt/': 'en/contact/',
   'impressum/': 'en/legal-notice/',
   'datenschutz/': 'en/privacy/',
@@ -526,14 +527,19 @@ describe('check for German text on English pages', () => {
   });
 
   // product names of buying-a-striker (6 December 2026): of them only "Ödland XXL 20 cm" has a character the
-  // check finds
-  it('allows the product name „Ödland XXL 20 cm“ as a whole only, and the other German product names without an entry', () => {
-    expect(AUSNAHMEN.filter((a) => /^Ödland/.test(a.text)).map((a) => a.text)).toEqual(['Ödland XXL 20 cm']);
+  // check finds; since 28 December 2026 its short name "Ödland XXL" as well, as the originals of useless-knowledge and
+  // paracord-or-shock-cord write it
+  it('allows the product name „Ödland XXL“, in full and as the short name, and the other German product names without an entry', () => {
+    expect(AUSNAHMEN.filter((a) => /Ödland/.test(a.text)).map((a) => a.text)).toEqual(['Ödland XXL']);
     expect(deutscheStellen('| Ödland XXL 20 cm | 1 | 4.0 cm | 3.5 cm |')).toEqual([]);
+    expect(deutscheStellen('The Ödland XXL with the Wildo striker needs the longest cord.')).toEqual([]);
+    expect(deutscheStellen('on the Ödland XXL, a waxed wick, fishing line and a cotton thread')).toEqual([]);
     expect(deutscheStellen('Lebe die Wildnis XXL, Forest Fundamentals Beast 8 Zoll')).toEqual([]);
+    // only the name: "Ödland" alone, in another name or in other words stays checked, and so does the text around it
     expect(woerter('Ödland')).toEqual(['Ö']);
-    expect(woerter('the Ödland XXL')).toEqual(['Ö']);
-    expect(woerter('Ödland XXL 30 cm')).toEqual(['Ö']);
+    expect(woerter('the Ödland set')).toEqual(['Ö']);
+    expect(woerter('Ödland XL')).toEqual(['Ö']);
+    expect(woerter('Ödland-XXL')).toEqual(['Ö']);
     expect(woerter('Ödland XXL 20 cm für alle')).toEqual(['alle', 'ü']);
   });
 

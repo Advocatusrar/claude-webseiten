@@ -92,7 +92,7 @@ const SEITEN: Record<
     produkte: /^en\/comparison\/[^/]+\/$/,
     markdown: ['en/test-method/', 'en/privacy/', 'en/legal-notice/'],
     rechner: 'en/calculators/',
-    schnur: { pfad: 'en/blog/buying-a-tether/', eintrag: 'Forest Fundamentals Beast 8 (8 inch)' },
+    schnur: { pfad: 'en/blog/paracord-or-shock-cord/', eintrag: 'Forest Fundamentals Beast 8 (8 inch)' },
     setfinder: 'en/set-finder/',
     mitEinheit: [
       'en/comparison/',

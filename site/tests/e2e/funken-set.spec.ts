@@ -928,7 +928,7 @@ test.describe('"Your ferro rod set" on the English start page on a touch screen'
       expect(page.context().pages(), `tap on link ${i + 1}: tabs`).toHaveLength(1);
     }
     // control: the cord link to its article without an anchor, the striker link with one
-    expect([new URL(ziele[1]).pathname.endsWith('/en/blog/buying-a-tether/'), new URL(ziele[1]).hash]).toEqual([
+    expect([new URL(ziele[1]).pathname.endsWith('/en/blog/paracord-or-shock-cord/'), new URL(ziele[1]).hash]).toEqual([
       true,
       '',
     ]);

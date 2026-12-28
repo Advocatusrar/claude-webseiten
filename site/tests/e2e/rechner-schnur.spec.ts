@@ -47,7 +47,7 @@
 //   by side at 390 px with the default font size in both fonts (part A 1: the calculator is shorter on a phone). The
 //   article page with these widths and sizes is in messfaelle() of schriftgroesse.ts (SCHNUR_RECHNER), so that
 //   projekt-gleich.spec.ts guards the case.
-// - In English (since 28 December 2026, en/blog/buying-a-tether/): the same component and script, so only what differs
+// - In English (since 28 December 2026, en/blog/paracord-or-shock-cord/): the same component and script, so only what differs
 //   in words and numbers, in one page load (desktop-dunkel; the German use runs in mobil-hell): as loaded 15 / 5 / 7 and
 //   „Cut 105 cm of shock cord.“; the Wildo set fills 11 / 6.5 / 5.5 (decimal point) and with paracord the hole 2.74 of
 //   the Wildo striker, the line „Paracord up to 3 mm (425) … because it is soft enough.“, shown and announced; „9.5“

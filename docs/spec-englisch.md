@@ -1,7 +1,7 @@
 # Spezifikation: Englische Fassung „Sparks & Steel“
 
 Status: freigegeben
-Version: 1.5
+Version: 1.6
 Freigegeben vom Betreiber am 30.11.2026 (britisches Englisch, englische Adressen unter `/en/`).
 Grundlage: `docs/zieldefinition.md`, Entscheidungen 2 und 3.
 Änderung 1.1 vom Betreiber am 30.11.2026 freigegeben: kein Umschalter und kein `hreflang`, wenn eine Seite des Paares
@@ -14,6 +14,8 @@ sind auf englischen Seiten als `lang="de"` ausgezeichnet und gelten nicht als de
 Alter), `/rechner/` und `/en/calculators/`. Die Rechner ziehen von der Vergleichsseite auf diese Seite.
 Änderung 1.5, vom Betreiber am 14.12.2026 freigegeben: neue Seite „Set-Finder“ (Auswahl von Altersgruppe, Hand und Zweck), `/set-finder/`
 und `/en/set-finder/`.
+Änderung 1.6, vom Betreiber am 28.12.2026 beauftragt: englische Fassung der Seite „Unnützes Wissen für Nerds“,
+`/unnuetzes-wissen/` und `/en/useless-knowledge/`.
 
 ## Ziel
 
@@ -38,6 +40,7 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
    | `/blog/zielgruppe/<id>/` | `/en/blog/audience/<id-en>/`  |
    | `/ueber-mich/`           | `/en/about/`                  |
    | `/nach-dem-feuerkurs/`   | `/en/after-the-fire-lighting-course/` |
+   | `/unnuetzes-wissen/`     | `/en/useless-knowledge/`      |
    | `/kontakt/`              | `/en/contact/`                |
    | `/impressum/`            | `/en/legal-notice/`           |
    | `/datenschutz/`          | `/en/privacy/`                |

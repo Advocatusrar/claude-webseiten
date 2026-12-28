@@ -13,7 +13,7 @@
 // whatever the real articles hold. Charts of another form (a stacked bar, a dot plot, several values per bar) are named
 // in EIGENE_FORM (schnur-grafiken.ts) with their article and checked in schnur-grafiken.test.ts instead, each in its
 // own way; only those are left out here, only in that article and, as <name>-en.svg, in its English translation
-// (buying-a-tether, 28 December 2026), whose charts are checked as translations of those below.
+// (paracord-or-shock-cord, 28 December 2026), whose charts are checked as translations of those below.
 //
 // The charts of a published English article are those of its German original, in the same order, with only their words
 // translated (docs/spec-englisch.md, item 8: "Messwerte, Quellen und Daten bleiben unverändert"): the same markup apart
@@ -205,14 +205,14 @@ describe('charts in articles: every bar label as in the table of the chart in th
     ).toEqual(
       [
         ...namen.map((n) => `blog/${SCHNUR_ARTIKEL}: ${n}`),
-        ...namen.map((n) => `blog-en/buying-a-tether.md: ${n.replace(/\.svg$/, '-en.svg')}`),
+        ...namen.map((n) => `blog-en/paracord-or-shock-cord.md: ${n.replace(/\.svg$/, '-en.svg')}`),
       ].sort(),
     );
     // control: the other chart of that article and of its translation is checked here
     expect(FAELLE.map((f) => f.fall)).toEqual(
       expect.arrayContaining([
         `blog/${SCHNUR_ARTIKEL}: schnur-abdeckung.svg`,
-        'blog-en/buying-a-tether.md: schnur-abdeckung-en.svg',
+        'blog-en/paracord-or-shock-cord.md: schnur-abdeckung-en.svg',
       ]),
     );
   });

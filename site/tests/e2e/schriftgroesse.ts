@@ -214,7 +214,7 @@ export const SCHNUR_RECHNER = {
   schriften: [SCHRIFTEN[0], VERDOPPELUNGEN[0]],
   breiten: [320, 390],
   en: {
-    seite: 'en/blog/buying-a-tether/',
+    seite: 'en/blog/paracord-or-shock-cord/',
     faelle: [
       { schrift: VERDOPPELUNGEN[0], breite: 320 },
       { schrift: SCHRIFTEN[0], breite: 390 },

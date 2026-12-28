@@ -22,6 +22,7 @@ test('the sitemap lists the main pages', async ({ request }) => {
     '/nach-dem-feuerkurs/',
     '/en/after-the-fire-lighting-course/',
     '/unnuetzes-wissen/',
+    '/en/useless-knowledge/',
     '/kontakt/',
     '/impressum/',
     '/datenschutz/',

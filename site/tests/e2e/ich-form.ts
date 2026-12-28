@@ -57,13 +57,18 @@ export const NICHT_ICH_FORM_EN = new RegExp(
 );
 
 /**
- * Product names that contain a word of the English rule as part of the name, not as the operator speaking: names stay
- * as they are written (site/CLAUDE.md). Each is exempt only as the whole name, in exactly this spelling and as whole
- * words; the same word anywhere else, also "Ours" alone or before another name, stays checked. Anything else needs a
- * new entry with its reason.
+ * Product names and source titles that contain a word of the English rule as part of the name, not as the operator
+ * speaking: names and titles of sources stay as they are written (site/CLAUDE.md). Each is exempt only as the whole
+ * name or title, in exactly this spelling and as whole words; the same word anywhere else, also "Ours" alone, before
+ * another name or with only part of the title, stays checked. Anything else needs a new entry with its reason.
  */
 export const NAMEN_EN: readonly { text: string; grund: string }[] = [
   { text: 'Ours Furtif XL', grund: 'Produktname eines Feuerstahls (buying-a-striker, 6. Dezember 2026)' },
+  {
+    text: 'Ours Furtif, Feuerstahl-XL-Set mit Juteleine',
+    grund:
+      'Deutscher Produkttitel des Herstellers Ours Furtif, Quelle eines Beispiels auf useless-knowledge (src/data/unnuetzes-wissen.ts, 28. Dezember 2026)',
+  },
 ];
 
 const regexText = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

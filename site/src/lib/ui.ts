@@ -157,7 +157,6 @@ export const UI: Record<Sprache, UiTexte> = {
       blog: 'Blog',
       ueberMich: 'About me',
       nachFeuerkurs: 'After the fire-lighting course',
-      // Never shown: the page has no English version yet (SEITEN), so no English page lists or links it.
       unnuetzesWissen: 'Useless knowledge',
       kontakt: 'Contact',
       impressum: 'Legal notice',

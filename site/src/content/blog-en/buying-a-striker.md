@@ -53,7 +53,7 @@ Besides the edge, what matters is how well you can hold the striker. When choosi
 
 The edge length determines how precisely and with how much control you have to guide the striker: the shorter the edge, the more precisely you have to hit. For beginners, everything is new. In my experience, a longer sharp edge helps them to get a sense of achievement sooner.
 
-A longer handle also helps you to put more force onto the ferrocerium rod. The less strength you have, the longer the handle should be, in my judgement, so that the force is transmitted better.
+A longer handle also helps you to put more force onto the ferrocerium rod. The less strength you have, the longer the handle should be, in my assessment, so that the force is transmitted better.
 
 ![Bar chart: number and length of the sharp edges on eleven strikers. Seven have two or four edges, four only one. Lebe die Wildnis XXL has four edges of 9.0 cm each, Exotac polySTRIKER XL four of 0.8 cm each. All values are in the table below the chart.](../../assets/bilder/striker-kanten-en.svg)
 
@@ -79,7 +79,7 @@ Three things stand out:
   - Beginners, young people and children find it easier to manage.
   - Left-handers can also operate the striker and use their dominant hand.
 - Many edges does not mean long edges. The Exotac polySTRIKER XL has four edges of 0.8 cm each, the Lebe die Wildnis XXL four of 9.0 cm each. Longer edges are easier to handle, for beginners as well as for children and young people.
-- The usable handle ranges from 3.0 cm to 9.0 cm. I measured all handle dimensions with the ruler. In addition, I laid the ferro rod in my hand to measure the handle extension. It becomes important in the article on the [tether made of paracord or cord](../buying-a-tether/). For models without a handle, I went by the boundary of the soot marks on the metal. How much of your striker can you actually grip? Measure that part and compare it with the ‘Usable handle’ column in the table above.
+- The usable handle ranges from 3.0 cm to 9.0 cm. I measured all handle dimensions with the ruler. In addition, I laid the ferro rod in my hand to measure the handle extension. It becomes important in the article on the [tether made of paracord or cord](../paracord-or-shock-cord/). For models without a handle, I went by the boundary of the soot marks on the metal. How much of your striker can you actually grip? Measure that part and compare it with the ‘Usable handle’ column in the table above.
 
 ![Bar chart: usable handle length on eleven strikers, from 3.0 cm on the Light My Fire Army to 9.0 cm on the Sharpal 129N. All values are in the table above.](../../assets/bilder/striker-griff-en.svg)
 
@@ -113,7 +113,7 @@ I particularly like it for scraping tinder. Its long, straight surface is expose
 
 The cheap multi-tool striker has one advantage too. Its long edge without a handle is well suited to roughening tinder such as birch bark and fatwood.
 
-When it comes to producing sparks, it shows why the odd bushcrafter probably reaches for a lighter again with a model like this. In my judgement, the sheet metal is too soft and cannot be hardened. The only sharp edge protrudes only slightly and quickly goes blunt. On top of that, in my view, there are too many notches and unnecessary extra functions.
+When it comes to producing sparks, it shows why the odd bushcrafter probably reaches for a lighter again with a model like this. In my assessment, the sheet metal is too soft and cannot be hardened. The only sharp edge protrudes only slightly and quickly goes blunt. On top of that, in my view, there are too many notches and unnecessary extra functions.
 
 I find this model unusable for beginners. You have to hold the only sharp edge at a shallow angle, while the short gripping surface offers little hold. If the edge then also goes blunt, you need considerably more force.
 

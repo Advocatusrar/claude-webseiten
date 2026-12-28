@@ -29,7 +29,7 @@ For me, shock cord makes a far better tether than paracord because it stretches 
 
 Fire-starter sets are usually held together with paracord. The paracord joins the mischmetal rod to the striker as a loop, secured with a flat overhand knot.
 
-If the manufacturer goes to a bit more trouble, the set is even tied with FireCord. Of my twelve sets, only the Exotac polySTRIKER XL is advertised with FireCord.
+If the manufacturer goes to a bit more trouble, the set is even tied with FireCord. You can see which manufacturers use FireCord under ‘[Useless knowledge](../../useless-knowledge/#firecord-im-feuerstahl-set)’.
 
 FireCord is an enhanced paracord from the manufacturer Live Fire Gear, with a waxed red strand inside. This strand catches light easily and serves as tinder in an emergency. Here, too, the length of the tether cord matters. If it is already too short, the whole survival idea behind a ferro rod and staying warm falls flat.
 
@@ -41,11 +41,11 @@ How important the tether is only becomes clear on closer inspection. You should 
 - With the striker, too, the length of the handle is decisive. The way you hold it determines the handle extension.
 - As a basic rule, the more handle there is, the less extra paracord you need for the total length.
 - The overall length of the ferro rod is another factor to take into account for the total length of paracord. There is more on this in the article on [rod length](../ferro-rod-length/).
-- Another point is the scraping technique (an article on scraping techniques will follow). With the [pull-back technique](../how-to-use-a-ferro-rod/), for example, you need more paracord for the movement, but the risk of pushing the tinder away with the striker is lower.
+- Another point is the scraping technique (an article on scraping techniques will follow). With the [pull-back technique](../how-to-use-a-ferro-rod/), for example, you need more paracord for the movement, but the risk of shoving the tinder away with the striker is lower.
 
 ## How the pull-back technique works
 
-I rest the hand that guides the striker on the ground as a fixed point, just beside the tinder. With the other hand, I pull the ferro rod along the sharp edge, backwards past the side of my body. The striker does not move while I do this. I make sure I have as much freedom of movement as possible. Here, I clearly recommend a kneeling position.
+I put the hand that guides the striker down on the ground as a fixed point, just beside the tinder. With the other hand, I pull the ferro rod along the sharp edge, backwards past the side of my body. The striker does not move while I do this. I make sure I have as much freedom of movement as possible. Here, I clearly recommend a kneeling position.
 
 ## What I measured
 
@@ -75,7 +75,7 @@ That gives my rule of thumb. For rods I have not tested, it is only a rough guid
 
 ## How much cord your set needs
 
-The set in the example below needs the longest cord, with the Wildo striker: with both handle extensions, it comes to a single loop length of 55.5 cm.
+The Ödland XXL with the Wildo striker needs the longest cord: with both handle extensions, it comes to a single loop length of 55.5 cm.
 
 The single loop length is the distance from the hole in the rod to the hole in the striker. The loop runs double, so for 50 cm you need a good metre of cord. For the knot, I add another 5 cm to the loop length, which is 10 cm of cord.
 

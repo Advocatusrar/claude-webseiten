@@ -3,6 +3,8 @@ paths:
   - 'site/src/**/en/**'
   - 'site/src/content/*-en/**'
   - 'site/src/components/*En.astro'
+  - 'site/src/components/UnnuetzesWissen.astro'
+  - 'site/src/data/unnuetzes-wissen.ts'
   - 'site/src/components/{SiteHeader,SiteFooter,Sprachwahl,Verweis,Ueberschriften,Uebersetzungshinweis}.astro'
   - 'site/src/layouts/Base.astro'
   - 'site/src/lib/{sprache,ui,url,labels,artikelpaare}.ts'
@@ -28,18 +30,20 @@ Grundlage: `docs/spec-englisch.md` (freigegeben) und die Begriffsliste `docs/glo
   Paragrafen und Artikel nach britischem Gebrauch: „Art. 6(1)(f) GDPR“, „Articles 15 to 21 GDPR“.
   Deutsche Eigennamen (Behörden) bleiben im englischen Text unausgezeichnet: Eigennamen sind von der
   Sprachauszeichnung ausgenommen (WCAG 3.1.2), und der Test erlaubt `lang="de"` in englischen Seiten
-  nur für Umschalter, Rechtshinweis, Zitate und Titel deutscher Quellen in der Quellenliste (Feld `sprache`).
+  nur für Umschalter, Rechtshinweis, Zitate (auch zitierte Handelsbezeichnungen als `<q lang="de">`), Titel deutscher
+  Quellen in der Quellenliste (Feld `sprache`) und deutsche Produkttitel der Beispiele auf „Useless knowledge“
+  (`<cite lang="de">`).
 - **Prüfung durch einen zweiten Agenten**, der den Text nicht geschrieben hat: gegen das
   deutsche Original auf Vollständigkeit, keine neuen Aussagen, Begriffsliste und britische
   Schreibweise. Eine englische Seite geht erst online, wenn sie übersetzt und geprüft ist.
 - **Seitenpaare zentral:** Welche deutsche Seite zu welcher englischen gehört, steht für die
-  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Set-Finder, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Unnützes Wissen (nur deutsch), Kontakt, Impressum,
+  benannten Seiten (Start, Vergleichstest, Testmethode, Rechner, Set-Finder, Blog-Übersicht, Über mich, Nach dem Feuerkurs, Unnützes Wissen, Kontakt, Impressum,
   Datenschutz, `llms.txt`) in `SEITEN` in `src/lib/sprache.ts` (englische Pfade in `pfadeEn`, `src/lib/url.ts`).
   Erst mit dem Eintrag dort bekommt eine Seite Sprachumschalter und `hreflang`, und Links auf sie
   werden auf englischen Seiten zu echten Links. Vorher erscheinen sie als Text mit „(coming soon)“
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
   **Hauptmenü und Fußzeile:** Das Hauptmenü (`SiteHeader.astro`, Liste `namen`) führt Start, Vergleichstest, Set-Finder,
-  Rechner, Blog, Unnützes Wissen (nur deutsch) und Über mich. „Kontakt“ steht nicht im Menü, sondern in der Fußzeile (Entscheidung
+  Rechner, Blog, Unnützes Wissen und Über mich. „Kontakt“ steht nicht im Menü, sondern in der Fußzeile (Entscheidung
   des Betreibers vom 14.12.2026; `SiteFooter.astro`: Rechner, So teste ich, Über mich, Kontakt, Impressum, Datenschutz), in beiden
   Sprachen. „So teste ich“ trägt auf der Testmethode-Seite selbst `aria-current="page"`. Die Kontaktseite behält Adresse, Sprachpaar und ihren Platz in
   Sitemap und `llms.txt`. Ein neuer Menüpunkt kommt in dieselbe Liste und braucht Platz in einer Zeile (siehe die Tests des Kopfes).
@@ -56,9 +60,9 @@ Grundlage: `docs/spec-englisch.md` (freigegeben) und die Begriffsliste `docs/glo
   Artikel für dasselbe Original brechen den Build ab. Die englische Blog-Übersicht `/en/blog/` ist `noindex`,
   solange es keinen englischen Artikel gibt (dann trägt auch die deutsche Übersicht keinen Umschalter);
   sie hat wie die deutsche einen RSS-Feed (`/en/rss.xml`, `FEED_SPRACHEN`).
-- **Nur deutsche Seite:** Eintrag in `SEITEN` nur mit `de` (z. B. `unnuetzesWissen: { de: pfade.unnuetzesWissen }`):
-  kein englischer Menüpunkt, kein `hreflang` und kein Umschalter auf Englisch. Den Eintrag in
-  `HAUPTNAVIGATION` (`tests/e2e/hauptnavigation.ts`) ebenfalls nur mit `de` anlegen.
+- **Nur deutsche Seite:** Eintrag in `SEITEN` nur mit `de` (so zurzeit nur `llms: { de: 'llms.txt' }`):
+  kein englischer Menüpunkt, kein `hreflang` und kein Umschalter auf Englisch. Steht eine solche Seite im Hauptmenü,
+  den Eintrag in `HAUPTNAVIGATION` (`tests/e2e/hauptnavigation.ts`) ebenfalls nur mit `de` anlegen.
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).

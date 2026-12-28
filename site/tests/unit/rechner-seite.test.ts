@@ -41,7 +41,7 @@
 //   matter; the article is published and has the mark of the calculator (whose heading is the anchor,
 //   rechner-schnur-seite.test.ts; that the anchor exists in dist/: check-site). Is the article a draft, the paragraph
 //   goes and nothing links it. The English page does the same with the translation (since 28 December 2026):
-//   en/blog/buying-a-tether/#rechner-schnur, its text with the English title, no link to a German article; is the
+//   en/blog/paracord-or-shock-cord/#rechner-schnur, its text with the English title, no link to a German article; is the
 //   translation a draft (as it must be with its original), the paragraph goes.
 // The addresses are those of docs/spec-englisch.md, item 2, written out. The delivered pages (layout, axe, sitemap,
 // hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
@@ -699,7 +699,7 @@ describe.each(SPRACHEN)('lifetime calculator as laid out on 22 December 2026 (%s
 const SCHNUR_ARTIKEL = 'verbindung-shockcord-worauf-achten';
 const SCHNUR_ZIEL = `${seitenUrl(`blog/${SCHNUR_ARTIKEL}/`)}#rechner-schnur`;
 /** Its English translation (docs/glossar.md), with the same anchor. */
-const SCHNUR_ARTIKEL_EN = 'buying-a-tether';
+const SCHNUR_ARTIKEL_EN = 'paracord-or-shock-cord';
 const SCHNUR_ZIEL_EN = `${seitenUrl(`en/blog/${SCHNUR_ARTIKEL_EN}/`)}#rechner-schnur`;
 
 describe('calculators page: link to the cord calculator in its article', () => {

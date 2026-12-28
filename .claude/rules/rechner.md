@@ -9,7 +9,7 @@ paths:
   - 'site/src/pages/{index,vergleichstest}.astro'
   - 'site/src/pages/en/{index,comparison}.astro'
   - 'site/src/content/blog/{feuerstahl-mit-kindern,feuerstahl-worauf-achten,verbindung-shockcord-worauf-achten}.md'
-  - 'site/src/content/blog-en/{ferro-rods-with-children,buying-a-ferro-rod,buying-a-tether}.md'
+  - 'site/src/content/blog-en/{ferro-rods-with-children,buying-a-ferro-rod,paracord-or-shock-cord}.md'
 ---
 
 # Rechner
@@ -90,7 +90,7 @@ Gliederung und Festlegungen des Betreibers vom 22.12.2026:
 - Er steht nur in Artikeln, an der Marke `<!-- rechner-schnur -->` als eigenem Absatz, nicht in Liste oder Zitat. Markdown-Fassung:
   statt der Marke ein Satz mit Link; RSS enthält keinen Artikeltext. Die Marke steht in
   `verbindung-shockcord-worauf-achten.md` am Ende von „Paracord oder Shockcord?“ und in der Übersetzung
-  `blog-en/buying-a-tether.md` an derselben Stelle.
+  `blog-en/paracord-or-shock-cord.md` an derselben Stelle.
 - Beide Sprachen nutzen dieselbe Komponente (`sprache="en"`, `data-sprache="en"` am `<section>`), Skript und Rechnung.
   Texte in beiden Sprachen und die englischen Feldnamen stehen in `src/lib/rechner-schnur-texte.ts`, die deutschen Feldnamen
   in `rechner.json`. Englisch mit Dezimalpunkt und den Begriffen aus `docs/glossar.md`; die Schnursorte heißt dort „550“

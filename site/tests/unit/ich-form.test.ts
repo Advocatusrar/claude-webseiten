@@ -135,9 +135,10 @@ describe('pattern for we, us, our… and editorial team on English pages', () =>
     expect(fundstellenEn(text)).toEqual([]);
   });
 
-  // product names that contain one of the words (NAMEN_EN, since 6 December 2026: the rod "Ours Furtif XL")
+  // product names and source titles that contain one of the words (NAMEN_EN, since 6 December 2026: the rod "Ours
+  // Furtif XL"; since 28 December 2026: the German product title of an example on useless-knowledge)
   it('leaves exactly the product names of NAMEN_EN alone, each with a reason, and nothing around them', () => {
-    expect(NAMEN_EN.map((n) => n.text)).toEqual(['Ours Furtif XL']);
+    expect(NAMEN_EN.map((n) => n.text)).toEqual(['Ours Furtif XL', 'Ours Furtif, Feuerstahl-XL-Set mit Juteleine']);
     for (const n of NAMEN_EN) {
       expect(n.grund.trim(), n.text).not.toBe('');
       expect(fundstellenEn(`I noted it for the ${n.text}, the Exotac polySTRIKER XL.`), n.text).toEqual([]);
@@ -152,6 +153,9 @@ describe('pattern for we, us, our… and editorial team on English pages', () =>
     ['in another spelling', 'ours furtif XL, OURS FURTIF XL', ['ours', 'OURS']],
     ['inside a longer word', 'Ours Furtif XLR', ['Ours']],
     ['before the name', 'Ours: Ours Furtif XL', ['Ours']],
+    ['with only part of the title', 'Ours Furtif, Feuerstahl-XL-Set and Ours Furtif, a set', ['Ours', 'Ours']],
+    ['in a longer title', 'Ours Furtif, Feuerstahl-XL-Set mit Juteleinen', ['Ours']],
+    ['before the title', 'ours: Ours Furtif, Feuerstahl-XL-Set\nmit Juteleine', ['ours']],
   ])('still finds "Ours" %s', (_, text, erwartet) => {
     expect(woerterEn(text)).toEqual(erwartet);
   });
