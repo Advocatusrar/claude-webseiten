@@ -1,22 +1,38 @@
 ---
 import Funkenhilfe from './Funkenhilfe.astro';
 import Vorbereitung from './Vorbereitung.astro';
+import type { Sprache } from '../../lib/sprache';
+
+interface Props {
+  sprache?: Sprache;
+}
+const { sprache = 'de' } = Astro.props;
+
+// The headings the components are placed at: the troubleshooting after the introduction, the preparation graphic
+// behind the stage line, which is the first line of the section on tinder.
+const ANKER = {
+  de: { intro: 'der-erste-versuch-es-passiert-nichts', zunder: 'den-zunder-vorbereiten' },
+  en: { intro: 'the-first-attempt-nothing-happens', zunder: 'preparing-the-tinder' },
+};
 
 // Preserve Markdown heading IDs and the standalone text edition.
 const html = await Astro.slots.render('default');
-const intro = html.indexOf('<h2 id="der-erste-versuch-es-passiert-nichts"');
+const intro = html.indexOf(`<h2 id="${ANKER[sprache].intro}"`);
 const nachIntro = html.indexOf('<h2 ', intro + 1);
-const zunder = html.indexOf('<h2 id="den-zunder-vorbereiten"');
-const nachZunder = html.indexOf('</h2>', zunder) + 5;
-if (intro < 0 || nachIntro <= intro || zunder < nachIntro || nachZunder <= zunder) {
+const zunder = html.indexOf(`<h2 id="${ANKER[sprache].zunder}"`);
+const nachUeberschrift = html.indexOf('</h2>', zunder) + 5;
+// The stage line: a paragraph that starts in bold, directly under the heading.
+const etappe = /^\s*<p><strong>[\s\S]*?<\/p>/.exec(html.slice(nachUeberschrift));
+if (intro < 0 || nachIntro <= intro || zunder < nachIntro || nachUeberschrift <= zunder || !etappe) {
   throw new Error(
     'Article sections for the fire starter illustrations changed. Check the placement of both components.',
   );
 }
+const nachEtappe = nachUeberschrift + etappe[0].length;
 ---
 
 <Fragment set:html={html.slice(0, nachIntro)} />
-<Funkenhilfe />
-<Fragment set:html={html.slice(nachIntro, nachZunder)} />
-<Vorbereitung />
-<Fragment set:html={html.slice(nachZunder)} />
+<Funkenhilfe sprache={sprache} />
+<Fragment set:html={html.slice(nachIntro, nachEtappe)} />
+<Vorbereitung sprache={sprache} />
+<Fragment set:html={html.slice(nachEtappe)} />

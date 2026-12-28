@@ -62,16 +62,26 @@ Beginnt ein Artikel mit „Kurz gesagt“, liegt bei 390 × 844 px der erste Pun
 „Feuerstahl richtig benutzen“ endet dort der ganze Abschnitt (23.12.2026). Ausnahme nur auf Deutsch: Er darf bis 860 px
 reichen, weil die Tags der vier Zielgruppen über dem Text eine zweite Zeile brauchen (24.12.2026).
 
+„Feuerstahl richtig benutzen“ und seine englische Fassung (28.12.2026): Erlaubnis, Brandgefahr, Löschmittel und Aufsicht
+stehen im Abschnitt „Sicherheitscheck vor dem ersten Funken“ (kurz auch in der Vorbereitungsgrafik), andere Stellen verlinken ihn. Fehlersuche,
+Vorbereitungsgrafik, beschriftetes Foto und Sprunglinks kommen aus `src/components/feuerstahl/`. Wer dort im Artikel
+die H2 des ersten Abschnitts, zum Zunder, zum Sicherheitscheck oder zur Checkliste ändert, zieht die Anker in
+`Praxis.astro`, `Funkenhilfe.astro` und `PraxisLinks.astro` mit; unter der H2 zum Zunder muss die fette Etappenzeile
+die erste Zeile bleiben. Sprungziele, die nur diese Bausteine haben (Fehlersuche, Vorbereitungsgrafik), verlinkt der
+Artikeltext nicht, weil die Markdown-Fassung sie nicht enthält.
+
 Warnhinweise zum Tragen um den Hals stehen nur im Kinderartikel. Einen Hinweis, dass der Stab bei gedehnter Schnur
 abrutschen kann, gibt es nicht (Entscheidung vom 27.12.2026).
 
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei
 Zielgruppen mit englischer ID für die Adresse).
-Die Zielgruppenseiten sortieren nach Datum (neueste zuerst). Soll ein Artikel auf der Seite einer Zielgruppe
-vorn stehen, trägt `ZIELGRUPPEN` in `src/lib/labels.ts` sein deutsches Slug als `zuerst` (heute: Einsteiger →
-`feuerstahl-benutzen`); die englische Seite zeigt dann die Übersetzung mit diesem `original` zuerst. Alle anderen
-Artikel behalten ihre Reihenfolge, Blogübersicht, Startseite und RSS bleiben unberührt (`zielgruppenArtikel()` in
-`src/lib/blog.ts`). Auf den Zielgruppenseiten lassen die Artikelkarten den Tag der eigenen Zielgruppe der Seite weg (`ohne` in
+Die Zielgruppenseiten sortieren nach Datum (neueste zuerst). Sollen Artikel auf der Seite einer Zielgruppe
+vorn stehen, führt `ZIELGRUPPEN` in `src/lib/labels.ts` unter `zuerst` ihre deutschen Slugs in der gewünschten
+Reihenfolge, je mit einem Orientierungssatz in beiden Sprachen, den die Karte zwischen Titel und Beschreibung zeigt
+(Entscheidung vom 28.12.2026; heute Einsteiger: `feuerstahl-benutzen`, `feuerstahl-worauf-achten`,
+`striker-worauf-achten`, `verbindung-shockcord-worauf-achten`). Die englische Seite zeigt die Übersetzungen mit
+diesem `original`. Die übrigen Artikel folgen ohne Satz nach Datum; Blogübersicht, Startseite und RSS bleiben unberührt
+(`zielgruppenArtikel()` und `zielgruppenSatz()` in `src/lib/blog.ts`). Auf den Zielgruppenseiten lassen die Artikelkarten den Tag der eigenen Zielgruppe der Seite weg (`ohne` in
 `ArtikelListe` und `ZielgruppenTags`); Blogübersicht und Artikelseiten zeigen alle Tags.
 Kurztexte der Zielgruppen ohne Abkürzungen mit Punkt (z. B. „z. B.“) schreiben, weil die Meta-Description nur ganze Sätze übernimmt und jeder Punkt als Satzende gilt.

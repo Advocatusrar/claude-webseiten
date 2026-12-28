@@ -16,8 +16,9 @@
 // English (site/CLAUDE.md, "Englische Fassung"): /en/blog/audience/<id-en>/ exists exactly for the groups with at
 // least one published English article (src/content/blog-en, read by artikelquellen.ts), is indexable, in the sitemap,
 // names the group in English (title in sentence case with the name lowercased, h1 and breadcrumb capitalised) and lists
-// exactly its published English articles; for the other groups the address answers 404. Those checks run in one
-// project (EIN_PROJEKT.en).
+// exactly its published English articles; for the other groups the address answers 404. On the beginners page the four
+// sentences of orientation (since 28 December 2026) have the weight 650, the description after each 400. Those checks
+// run in one project (EIN_PROJEKT.en).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -405,6 +406,21 @@ test.describe('English target groups', EIN_PROJEKT.en, () => {
           `${pfad}: breadcrumb`,
         ).toHaveText(name);
         expect(await verlinkteArtikel(page, 'en'), `${pfad}: verlinkte Artikel`).toEqual(englischFuer(id));
+        // The sentences of orientation of the beginners page (their text and cards: tests/unit/zielgruppen-reihenfolge):
+        // set off from the description after them by weight (global.css, 28 December 2026); the same stylesheet in
+        // both languages, so measured here once.
+        if (id === 'einsteiger')
+          expect(
+            await page.locator('main .artikel-liste > li > p.orientierung').evaluateAll((saetze) =>
+              saetze.map((p) => ({
+                satz: getComputedStyle(p).fontWeight,
+                beschreibung: p.nextElementSibling?.matches('p:not([class])')
+                  ? getComputedStyle(p.nextElementSibling).fontWeight
+                  : null,
+              })),
+            ),
+            `${pfad}: weight of each sentence of orientation and of the description after it`,
+          ).toEqual(Array.from({ length: 4 }, () => ({ satz: '650', beschreibung: '400' })));
         for (const entwurf of QUELLEN_EN.filter((q) => q.entwurf && zielgruppenVon(q).includes(id)))
           await expect(page.locator('main')).not.toContainText(String(entwurf.daten.title ?? entwurf.id));
       });

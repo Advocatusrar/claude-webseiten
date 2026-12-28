@@ -12,7 +12,7 @@ import Foto from '../../../../components/Foto.astro';
 import feuerVorTarp from '../../../../assets/bilder/feuer-vor-tarp.jpg';
 import kaminfeuer from '../../../../assets/bilder/kaminfeuer.jpg';
 import { SITE_EN } from '../../../../site';
-import { alleArtikel, alleArtikelEn, fuerZielgruppe, zielgruppenArtikel } from '../../../../lib/blog';
+import { alleArtikel, alleArtikelEn, fuerZielgruppe, zielgruppenArtikel, zielgruppenSatz } from '../../../../lib/blog';
 import {
   ZIELGRUPPEN_EN,
   ZIELGRUPPEN_IDS,
@@ -123,7 +123,7 @@ const jsonLd = [
         </p>
       </div>
     )}
-    <ArtikelListe artikel={artikel} ebene={2} ohne={zielgruppe} />
+    <ArtikelListe artikel={artikel} ebene={2} ohne={zielgruppe} satz={(a) => zielgruppenSatz(a, zielgruppe, 'en')} />
     {weitere.length > 0 && (
       <>
         <h2>More audiences</h2>

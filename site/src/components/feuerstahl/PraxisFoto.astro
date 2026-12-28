@@ -1,0 +1,48 @@
+---
+// The title photo of the article on using a ferro rod (German and English article page): the labelled set, with a
+// caption that leads to the preparation graphic further down (Vorbereitung.astro), because the tinder is not in the
+// photo. Takes the props of Foto and the language. The caption is part of the page only: its target does not exist in
+// the Markdown version.
+import type { ComponentProps } from 'astro/types';
+import Foto from '../Foto.astro';
+import type { Sprache } from '../../lib/sprache';
+
+type Props = ComponentProps<typeof Foto> & { sprache?: Sprache };
+const { sprache = 'de', ...foto } = Astro.props;
+
+const HINWEIS = {
+  de: {
+    vor: 'Zum Feuermachen fehlt hier noch der Zunder. Ihn zeigt die',
+    link: 'Grafik zur Vorbereitung',
+    anker: 'vorbereitung',
+    nach: '.',
+  },
+  en: {
+    vor: 'The tinder you need to make a fire is still missing here. The',
+    link: 'preparation graphic',
+    anker: 'preparation',
+    nach: ' shows it.',
+  },
+};
+const t = HINWEIS[sprache];
+---
+
+<figure class="fs-praxis-foto">
+  <Foto {...foto} />
+  <figcaption>
+    {t.vor} <a href={`#${t.anker}`}>{t.link}</a>
+    {t.nach}
+  </figcaption>
+</figure>
+
+<style>
+  .fs-praxis-foto {
+    margin: 0;
+  }
+  .fs-praxis-foto figcaption {
+    margin-top: var(--space-2);
+    font-size: 0.95rem;
+    text-align: center;
+    color: var(--muted);
+  }
+</style>

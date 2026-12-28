@@ -23,7 +23,7 @@ interface Props {
 const { ergebnis, sprache, link, tabelle, aufsichtAdresse } = Astro.props;
 const t = SETFINDER_TEXTE[sprache];
 const { passt, alternativen } = ergebnis;
-const regel = regelTeile(ergebnis.auswahl, sprache);
+const regel = regelTeile(ergebnis.auswahl, sprache, ergebnis.anzahl);
 ---
 
 {passt ? (

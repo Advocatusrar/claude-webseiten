@@ -1,6 +1,7 @@
 // Display names for schema values. Typed against the content schema, so a new
 // value in src/content.config.ts without a label shows up as a type error.
 import type { CollectionEntry } from 'astro:content';
+import type { Sprache } from './sprache';
 
 export type Zielgruppe = CollectionEntry<'blog'>['data']['zielgruppen'][number];
 export type Thema = CollectionEntry<'blog'>['data']['themen'][number];
@@ -11,14 +12,44 @@ type Produkt = CollectionEntry<'produkte'>['data'];
 // come last because they are not looking for buying advice.
 // `leer` replaces the first sentence(s) of the generic hint on a target group page
 // without a published article.
-// `zuerst` is the slug of the German article that stands first on the page of the target group
-// (the English page shows its translation, found via `original`); the other articles keep
-// their order (newest first). Without `zuerst` the page is sorted by date only (zielgruppenArtikel in blog.ts).
-export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?: string; zuerst?: string }> = {
+// `zuerst` lists the German articles that stand first on the page of the target group, in this order, each with
+// the sentence its card shows there (between title and description, per language). The English page shows their
+// translations, found via `original`. The other articles keep their order (newest first) and have no sentence.
+// Without `zuerst` the page is sorted by date only (zielgruppenArtikel in blog.ts).
+export interface Zuerst {
+  /** Slug of the German article. */
+  slug: string;
+  satz: Record<Sprache, string>;
+}
+
+export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; leer?: string; zuerst?: Zuerst[] }> = {
   einsteiger: {
     name: 'Einsteiger',
     text: 'Dein erster Feuerstahl: was du außer dem Stab brauchst und worauf du beim Kauf achtest.',
-    zuerst: 'feuerstahl-benutzen',
+    zuerst: [
+      {
+        slug: 'feuerstahl-benutzen',
+        satz: { de: 'Fang hier an, wenn du schon ein Set hast.', en: 'Start here if you already have a set.' },
+      },
+      {
+        slug: 'feuerstahl-worauf-achten',
+        satz: { de: 'Bevor du einen Stab kaufst.', en: 'Before you buy a rod.' },
+      },
+      {
+        slug: 'striker-worauf-achten',
+        satz: {
+          de: 'Wenn du den passenden Schaber (Striker) suchst.',
+          en: 'If you are looking for the right scraper (striker).',
+        },
+      },
+      {
+        slug: 'verbindung-shockcord-worauf-achten',
+        satz: {
+          de: 'Wenn du Stab und Schaber verbinden willst.',
+          en: 'If you want to join the rod and scraper with a cord.',
+        },
+      },
+    ],
   },
   outdoor: {
     name: 'Outdoor',

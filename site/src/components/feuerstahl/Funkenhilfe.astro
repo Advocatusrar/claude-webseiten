@@ -5,32 +5,110 @@ import schabspur from '../../assets/bilder/blanke-spur.webp';
 import treffpunkt from '../../assets/bilder/treffpunkt.svg?url&no-inline';
 import watte from '../../assets/bilder/watte.svg?url&no-inline';
 import anzuendholz from '../../assets/bilder/anzuendholz.svg?url&no-inline';
+import type { Sprache } from '../../lib/sprache';
+
+interface Props {
+  sprache?: Sprache;
+}
+const { sprache = 'de' } = Astro.props;
+
+// The English texts are a translation of the German ones (docs/glossar.md). `sicherheit.anker` is the id of the
+// heading of the safety check in the article of that language.
+const TEXTE = {
+  de: {
+    id: 'fehlersuche',
+    titel: 'Wo hakt es?',
+    einleitung: 'Wähle aus, was du beobachtest. Vor jedem neuen Versuch gilt der',
+    sicherheit: { wort: 'Sicherheitscheck', anker: 'sicherheitscheck-vor-dem-ersten-funken', nach: '.' },
+    funken: {
+      fall: 'Keine oder kaum Funken',
+      alt: 'Am selben Stab liegt links das helle Metall frei. Rechts ist die dunkle Beschichtung noch zu sehen.',
+      frage: 'Siehst du eine blanke Spur?',
+      text: 'Ist dein Stab dort, wo du schabst, noch beschichtet? Entferne die Schicht an dieser Stelle nach Anleitung. Ist die Spur schon blank, prüfe als Nächstes, ob die Schabkante am Stab anliegt.',
+    },
+    daneben: {
+      fall: 'Funken landen daneben',
+      alt: 'Links verfehlen die Funken das Zundernest. Rechts treffen sie die losen Fasern in der Mitte.',
+      paar: ['Daneben', 'Treffer'],
+      frage: 'Wohin zeigt die Stabspitze?',
+      text: 'Setz die Spitze dicht an den Rand des Zunders und richte sie auf die feinen Fasern. Halte den Striker ruhig und zieh den Stab zurück.',
+    },
+    flamme: {
+      fall: 'Treffer, aber keine Flamme',
+      alt: 'Links ist die Watte kompakt. Rechts stehen aus der locker auseinandergezogenen Watte einzelne Fasern heraus.',
+      paar: ['Kompakt', 'Aufgelockert'],
+      frage: 'Treffen die Funken lose Fasern?',
+      text: 'Probier es mit trockener Baumwollwatte. Zieh sie auseinander, bis einzelne Fasern abstehen. Ziele beim nächsten Versuch auf diese Fasern.',
+    },
+    aus: {
+      fall: 'Die Flamme geht aus',
+      alt: 'Links liegen dicke Holzstücke dicht aufeinander. Rechts lassen dünne Späne und kleine Zweige Platz für Luft.',
+      paar: ['Dicke Stücke', 'Späne & Zweige'],
+      frage: 'Brennt nur der Zunder?',
+      text: 'Leg beim nächsten Versuch wenige trockene, dünne Späne locker darüber. Lass Luft dazwischen. Sobald die Späne selbst brennen, kannst du größere Stücke nachlegen.',
+    },
+  },
+  en: {
+    id: 'troubleshooting',
+    titel: 'Where is it going wrong?',
+    einleitung: 'Choose what you see. The',
+    sicherheit: {
+      wort: 'safety check',
+      anker: 'safety-check-before-the-first-spark',
+      nach: ' applies before every new attempt.',
+    },
+    funken: {
+      fall: 'No sparks or hardly any',
+      alt: 'On the same rod, the bright metal is exposed on the left. On the right, the dark coating can still be seen.',
+      frage: 'Can you see a bare streak?',
+      text: 'Is your rod still coated where you scrape? Remove the coating at that spot following the instructions. If the streak is already bare, check next whether the scraping edge is in contact with the rod.',
+    },
+    daneben: {
+      fall: 'Sparks land beside the tinder',
+      alt: 'On the left, the sparks miss the tinder nest. On the right, they hit the loose fibres in the middle.',
+      paar: ['Miss', 'Hit'],
+      frage: 'Where is the tip of the rod pointing?',
+      text: 'Set the tip close to the edge of the tinder and point it at the fine fibres. Hold the striker still and pull the rod back.',
+    },
+    flamme: {
+      fall: 'A hit, but no flame',
+      alt: 'On the left, the cotton wool is compact. On the right, individual fibres stick out of the cotton wool that has been loosely pulled apart.',
+      paar: ['Compact', 'Loosened'],
+      frage: 'Are the sparks hitting loose fibres?',
+      text: 'Try it with dry cotton wool. Pull it apart until individual fibres stick out. Aim at these fibres on your next attempt.',
+    },
+    aus: {
+      fall: 'The flame goes out',
+      alt: 'On the left, thick pieces of wood lie packed on top of one another. On the right, thin shavings and small twigs leave room for air.',
+      paar: ['Thick pieces', 'Shavings & twigs'],
+      frage: 'Is only the tinder burning?',
+      text: 'On your next attempt, lay a few dry, thin shavings loosely over it. Leave air between them. Once the shavings themselves are burning, you can add larger pieces.',
+    },
+  },
+};
+const t = TEXTE[sprache];
 ---
 
-<section id="fehlersuche" class="fs-hilfe-praxis" lang="de" aria-label="Wo hakt es?">
-  <h2>Wo hakt es?</h2>
-  <p class="fs-hilfe-lead">Wähle aus, was du beobachtest.</p>
+<section id={t.id} class="fs-hilfe-praxis" lang={sprache} aria-label={t.titel}>
+  <h2>{t.titel}</h2>
+  <p class="fs-hilfe-lead">
+    {t.einleitung} <a href={`#${t.sicherheit.anker}`}>{t.sicherheit.wort}</a>
+    {t.sicherheit.nach}
+  </p>
   <details class="fs-hilfe-detail">
     <summary>
       <span class="fs-hilfe-zahl" aria-hidden="true">
         1
       </span>
-      <span>Keine oder kaum Funken</span>
+      <span>{t.funken.fall}</span>
       <span class="fs-hilfe-zeichen" aria-hidden="true"></span>
     </summary>
     <div class="fs-hilfe-inhalt">
       <div class="fs-hilfe-abb">
-        <Foto
-          bild={schabspur}
-          sizes="(min-width: 34rem) 30rem, calc(100vw - 64px)"
-          alt="Am selben Stab liegt links das helle Metall frei. Rechts ist die dunkle Beschichtung noch zu sehen."
-        />
+        <Foto bild={schabspur} sizes="(min-width: 34rem) 30rem, calc(100vw - 64px)" alt={t.funken.alt} />
       </div>
-      <h3>Siehst du eine blanke Spur?</h3>
-      <p>
-        Ist dein Stab dort, wo du schabst, noch beschichtet? Entferne die Schicht an dieser Stelle nach Anleitung. Ist
-        die Spur schon blank, prüfe als Nächstes, ob die Schabkante am Stab anliegt.
-      </p>
+      <h3>{t.funken.frage}</h3>
+      <p>{t.funken.text}</p>
     </div>
   </details>
   <details class="fs-hilfe-detail">
@@ -38,29 +116,19 @@ import anzuendholz from '../../assets/bilder/anzuendholz.svg?url&no-inline';
       <span class="fs-hilfe-zahl" aria-hidden="true">
         2
       </span>
-      <span>Funken landen daneben</span>
+      <span>{t.daneben.fall}</span>
       <span class="fs-hilfe-zeichen" aria-hidden="true"></span>
     </summary>
     <div class="fs-hilfe-inhalt">
       <div class="fs-hilfe-abb">
-        <img
-          src={treffpunkt}
-          alt="Links verfehlen die Funken das Zundernest. Rechts treffen sie die losen Fasern in der Mitte."
-          width="600"
-          height="174"
-          loading="lazy"
-          decoding="async"
-        />
+        <img src={treffpunkt} alt={t.daneben.alt} width="600" height="174" loading="lazy" decoding="async" />
         <div class="fs-hilfe-paar" aria-hidden="true">
-          <span>Daneben</span>
-          <span>Treffer</span>
+          <span>{t.daneben.paar[0]}</span>
+          <span>{t.daneben.paar[1]}</span>
         </div>
       </div>
-      <h3>Wohin zeigt die Stabspitze?</h3>
-      <p>
-        Setz die Spitze dicht an den Rand des Zunders und richte sie auf die feinen Fasern. Halte den Striker ruhig und
-        zieh den Stab zurück.
-      </p>
+      <h3>{t.daneben.frage}</h3>
+      <p>{t.daneben.text}</p>
     </div>
   </details>
   <details class="fs-hilfe-detail">
@@ -68,29 +136,19 @@ import anzuendholz from '../../assets/bilder/anzuendholz.svg?url&no-inline';
       <span class="fs-hilfe-zahl" aria-hidden="true">
         3
       </span>
-      <span>Treffer, aber keine Flamme</span>
+      <span>{t.flamme.fall}</span>
       <span class="fs-hilfe-zeichen" aria-hidden="true"></span>
     </summary>
     <div class="fs-hilfe-inhalt">
       <div class="fs-hilfe-abb">
-        <img
-          src={watte}
-          alt="Links ist die Watte kompakt. Rechts stehen aus der locker auseinandergezogenen Watte einzelne Fasern heraus."
-          width="600"
-          height="182"
-          loading="lazy"
-          decoding="async"
-        />
+        <img src={watte} alt={t.flamme.alt} width="600" height="182" loading="lazy" decoding="async" />
         <div class="fs-hilfe-paar" aria-hidden="true">
-          <span>Kompakt</span>
-          <span>Aufgelockert</span>
+          <span>{t.flamme.paar[0]}</span>
+          <span>{t.flamme.paar[1]}</span>
         </div>
       </div>
-      <h3>Treffen die Funken lose Fasern?</h3>
-      <p>
-        Probier es mit trockener Baumwollwatte. Zieh sie auseinander, bis einzelne Fasern abstehen. Ziele beim nächsten
-        Versuch auf diese Fasern.
-      </p>
+      <h3>{t.flamme.frage}</h3>
+      <p>{t.flamme.text}</p>
     </div>
   </details>
   <details class="fs-hilfe-detail">
@@ -98,29 +156,19 @@ import anzuendholz from '../../assets/bilder/anzuendholz.svg?url&no-inline';
       <span class="fs-hilfe-zahl" aria-hidden="true">
         4
       </span>
-      <span>Die Flamme geht aus</span>
+      <span>{t.aus.fall}</span>
       <span class="fs-hilfe-zeichen" aria-hidden="true"></span>
     </summary>
     <div class="fs-hilfe-inhalt">
       <div class="fs-hilfe-abb">
-        <img
-          src={anzuendholz}
-          alt="Links liegen dicke Holzstücke dicht aufeinander. Rechts lassen dünne Späne und kleine Zweige Platz für Luft."
-          width="600"
-          height="186"
-          loading="lazy"
-          decoding="async"
-        />
+        <img src={anzuendholz} alt={t.aus.alt} width="600" height="186" loading="lazy" decoding="async" />
         <div class="fs-hilfe-paar" aria-hidden="true">
-          <span>Dicke Stücke</span>
-          <span>Späne &amp; Zweige</span>
+          <span>{t.aus.paar[0]}</span>
+          <span>{t.aus.paar[1]}</span>
         </div>
       </div>
-      <h3>Brennt nur der Zunder?</h3>
-      <p>
-        Leg beim nächsten Versuch wenige trockene, dünne Späne locker darüber. Lass Luft dazwischen. Sobald die Späne
-        selbst brennen, kannst du größere Stücke nachlegen.
-      </p>
+      <h3>{t.aus.frage}</h3>
+      <p>{t.aus.text}</p>
     </div>
   </details>
 </section>

@@ -7,6 +7,8 @@ import Datum from '../../components/Datum.astro';
 import ZielgruppenTags from '../../components/ZielgruppenTags.astro';
 import Ueberschriften from '../../components/Ueberschriften.astro';
 import Praxis from '../../components/feuerstahl/Praxis.astro';
+import PraxisFoto from '../../components/feuerstahl/PraxisFoto.astro';
+import PraxisLinks from '../../components/feuerstahl/PraxisLinks.astro';
 import setfoto from '../../assets/bilder/feuerstahl-set.webp';
 import Foto from '../../components/Foto.astro';
 import QuellenKlappe from '../../components/QuellenKlappe.astro';
@@ -77,12 +79,13 @@ const mitRechner = hatSchnurMarke(eintrag.body ?? '');
 const fotoEigenschaften = titelbild && {
   bild: mitPraxis ? setfoto : titelbild.bild,
   alt: mitPraxis
-    ? 'Der flache Striker liegt über dem Feuerstahl. Rechts am Stab sitzt der helle Holzgriff.'
+    ? 'Beschriftetes Feuerstahl-Set auf einer Baumscheibe: oben der flache Striker, darunter der Stab mit hellem Holzgriff, beide mit einer Schnur verbunden.'
     : titelbild.alt,
   sizes: '(min-width: 49rem) 47rem, calc(100vw - 32px)',
   oben: true,
   class: 'titelbild',
 };
+const Titelfoto = mitPraxis ? PraxisFoto : Foto;
 const vorschau = titelbild ? await artikelVorschau(titelbild.bild, titelbild.alt, Astro.site) : undefined;
 
 const jsonLd: Record<string, unknown>[] = [
@@ -142,12 +145,7 @@ jsonLd.push(breadcrumbLd(krumen));
     <article>
       <header class="artikel-kopf">
         <h1>{einheitenSchuetzen(data.title)}</h1>
-        {mitPraxis && (
-          <div class="praxis-links">
-            <a href="#checkliste-die-wichtigsten-grundlagen-für-erfolgreiche-zündversuche">Zur Checkliste</a>
-            <a href="#fehlersuche">Zur Fehlersuche</a>
-          </div>
-        )}
+        {mitPraxis && <PraxisLinks />}
         <p class="meta">
           Stand: <Datum datum={data.stand} /> · Autor: {data.autor}
           {data.updatedDate && (
@@ -171,7 +169,7 @@ jsonLd.push(breadcrumbLd(krumen));
         ) : (
           <p class="kennzeichnung">{UI.de.artikel.grundlagen}</p>
         )}
-        {fotoEigenschaften && !fotoNachKurzGesagt && <Foto {...fotoEigenschaften} />}
+        {fotoEigenschaften && !fotoNachKurzGesagt && <Titelfoto {...fotoEigenschaften} />}
       </header>
 
       {fotoEigenschaften && fotoNachKurzGesagt ? (
@@ -183,8 +181,8 @@ jsonLd.push(breadcrumbLd(krumen));
           ) : (
             <Content />
           )}
-          <Foto slot="nach-kurz-gesagt" {...fotoEigenschaften} decoding="async" />
-          <Foto slot="ohne-teilung" {...fotoEigenschaften} />
+          <Titelfoto slot="nach-kurz-gesagt" {...fotoEigenschaften} decoding="async" />
+          <Titelfoto slot="ohne-teilung" {...fotoEigenschaften} />
           {mitRechner && <RechnerSchnur slot="rechner-schnur" />}
         </Ueberschriften>
       ) : mitRechner ? (
@@ -262,22 +260,3 @@ jsonLd.push(breadcrumbLd(krumen));
     )}
   </div>
 </Base>
-
-<style is:global>
-  .praxis-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin-block: 0 0.35rem;
-    font-weight: 650;
-  }
-  .artikel-kopf:has(.praxis-links) {
-    margin-bottom: 0;
-  }
-  .artikel-kopf:has(.praxis-links) .kennzeichnung {
-    margin-bottom: 0;
-  }
-  .artikel-kopf:has(.praxis-links) + .prose > h2:first-child {
-    margin-top: var(--space-3);
-  }
-</style>

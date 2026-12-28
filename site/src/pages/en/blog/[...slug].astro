@@ -10,6 +10,10 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import Datum from '../../../components/Datum.astro';
 import ZielgruppenTags from '../../../components/ZielgruppenTags.astro';
 import Ueberschriften from '../../../components/Ueberschriften.astro';
+import Praxis from '../../../components/feuerstahl/Praxis.astro';
+import PraxisFoto from '../../../components/feuerstahl/PraxisFoto.astro';
+import PraxisLinks from '../../../components/feuerstahl/PraxisLinks.astro';
+import setfoto from '../../../assets/bilder/feuerstahl-set-en.webp';
 import Foto from '../../../components/Foto.astro';
 import QuellenKlappe from '../../../components/QuellenKlappe.astro';
 import RechnerSchnur from '../../../components/RechnerSchnur.astro';
@@ -67,6 +71,9 @@ const krumen: Krume[] = [
 ];
 
 // The title image is also the preview image of the article; without one, the site's default.
+// The article on using a ferro rod shows the labelled set on the page instead (and keeps its title image for
+// sharing, as the German page does), with the direct links and the components of components/feuerstahl/.
+const mitPraxis = data.original === 'feuerstahl-benutzen';
 const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), alt: data.titelbild.alt } : undefined;
 // With a title image, an article that begins with the H2 "Kurz gesagt" / "In short" shows that section
 // before the photo: the photo is not in the header then but goes into the text before its second H2
@@ -78,12 +85,15 @@ const fotoNachKurzGesagt = titelbild !== undefined && beginntMitKurzGesagt(eintr
 // The mark <!-- rechner-schnur --> puts the cord calculator there; Ueberschriften then writes the .prose wrappers.
 const mitRechner = hatSchnurMarke(eintrag.body ?? '');
 const fotoEigenschaften = titelbild && {
-  bild: titelbild.bild,
-  alt: titelbild.alt,
+  bild: mitPraxis ? setfoto : titelbild.bild,
+  alt: mitPraxis
+    ? 'Labelled ferro rod set on a log slice: the flat striker at the top, below it the rod with a light-coloured wooden handle, both joined by a cord.'
+    : titelbild.alt,
   sizes: '(min-width: 49rem) 47rem, calc(100vw - 32px)',
   oben: true,
   class: 'titelbild',
 };
+const Titelfoto = mitPraxis ? PraxisFoto : Foto;
 const vorschau = titelbild ? await artikelVorschau(titelbild.bild, titelbild.alt, Astro.site, 'en') : undefined;
 
 const jsonLd: Record<string, unknown>[] = [
@@ -142,6 +152,7 @@ jsonLd.push(breadcrumbLd(krumen));
     <article>
       <header class="artikel-kopf">
         <h1>{einheitenSchuetzen(data.title)}</h1>
+        {mitPraxis && <PraxisLinks sprache="en" />}
         <p class="meta">
           {ui.stand}: <Datum datum={data.stand} /> · {ui.autor}: {data.autor}
           {data.updatedDate && (
@@ -165,14 +176,20 @@ jsonLd.push(breadcrumbLd(krumen));
         ) : (
           <p class="kennzeichnung">{ui.grundlagen}</p>
         )}
-        {fotoEigenschaften && !fotoNachKurzGesagt && <Foto {...fotoEigenschaften} />}
+        {fotoEigenschaften && !fotoNachKurzGesagt && <Titelfoto {...fotoEigenschaften} sprache="en" />}
       </header>
 
       {fotoEigenschaften && fotoNachKurzGesagt ? (
         <Ueberschriften ab={2} klasse="prose">
-          <Content />
-          <Foto slot="nach-kurz-gesagt" {...fotoEigenschaften} decoding="async" />
-          <Foto slot="ohne-teilung" {...fotoEigenschaften} />
+          {mitPraxis ? (
+            <Praxis sprache="en">
+              <Content />
+            </Praxis>
+          ) : (
+            <Content />
+          )}
+          <Titelfoto slot="nach-kurz-gesagt" {...fotoEigenschaften} sprache="en" decoding="async" />
+          <Titelfoto slot="ohne-teilung" {...fotoEigenschaften} sprache="en" />
           {mitRechner && <RechnerSchnur slot="rechner-schnur" sprache="en" />}
         </Ueberschriften>
       ) : mitRechner ? (

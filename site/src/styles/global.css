@@ -787,6 +787,10 @@ a.tag:hover {
   font-size: 1.2rem;
 }
 
+.artikel-liste .orientierung {
+  font-weight: 650;
+}
+
 .artikel-liste p {
   margin-bottom: var(--space-2);
 }
@@ -3960,6 +3964,14 @@ legend {
   font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
 }
 
+/* Phones: less air above the heading. With the explanation below the heading (since 28 December 2026) the third button
+   would otherwise end below the first screen at 390 × 844 px (858 px in DejaVu Sans, the widest font measured). */
+@media (max-width: 29.99rem) {
+  .hero {
+    padding-top: var(--space-6);
+  }
+}
+
 /* The buttons stand one below the other, and side by side only where the sparks spray from the heading (wide screens
    from 48rem with anchor positioning, see "Wide screens from 48rem" above): there no spark comes near them. Everywhere
    else the sparks are placed against the right end of the buttons (see .hero-funken above), and side by side the
@@ -4950,6 +4962,27 @@ legend {
   padding: var(--space-3) var(--space-4);
   font-size: 0.9rem;
   line-height: 1.45;
+}
+
+/* Phones: tighter spacing in the set finder. With the two sentences on both hands (since 28 December 2026) the page as
+   loaded would otherwise be higher than the operator's bound at 390 px (1597 px in Inter, bound 1560 px). */
+@media (max-width: 29.99rem) {
+  .sf-auswahl {
+    gap: var(--space-1);
+  }
+
+  .sf-passt,
+  .sf-hinweis {
+    padding-block: var(--space-2);
+  }
+
+  .sf-alt-liste > li {
+    padding-block: var(--space-1);
+  }
+
+  .sf-regel {
+    line-height: 1.35;
+  }
 }
 
 /* ---------- The operator's pictures (23 December 2026) ---------- */

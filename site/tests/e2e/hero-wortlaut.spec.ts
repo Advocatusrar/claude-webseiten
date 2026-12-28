@@ -1,9 +1,11 @@
 // The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
-// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph, the intro as one
-// paragraph of four sentences, two questions first (operator's wording of 23 December 2026: „Wie viel Griff hat der
-// Striker (Schaber)? Reicht die Schnur bis zur Stabspitze? Ich messe Feuerstahl, Striker und Schnur selbst. So kannst
-// du Sets vergleichen und dein eigenes verbessern.“, in place of the sentence on testing myself and keeping
-// manufacturer specifications apart, which is gone) and the three buttons, "Gemessene Sets vergleichen" to the
+// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph that explains the
+// ferro rod (operator's order of 28 December 2026: „Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens
+// Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“, in place of „Geh
+// raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.“, which is gone), the intro as one paragraph of
+// two sentences („Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen und dein
+// eigenes verbessern.“; the two questions of 23 December 2026 before them are gone, as is the sentence on testing
+// myself and keeping manufacturer specifications apart) and the three buttons, "Gemessene Sets vergleichen" to the
 // comparison, "Feuerstahl richtig benutzen" to the how-to article and "Set finden" to the set finder. English (/en/),
 // its translation: "Ferro rods: compare, choose, improve" (only "improve" in the accent), the subheading and the intro,
 // and the buttons of the German hero: the comparison, the how-to article if it has a published English translation,
@@ -78,14 +80,19 @@ const DEUTSCH: Fassung = {
   lang: /^de(?:-|$)/,
   ueberschrift: 'Feuerstahl vergleichen, auswählen, verbessern',
   akzent: 'verbessern',
-  unterzeile: 'Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.',
+  unterzeile:
+    'Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.',
   fliesstext:
-    'Wie viel Griff hat der Striker (Schaber)? Reicht die Schnur bis zur Stabspitze? Ich messe Feuerstahl, Striker und Schnur selbst. So kannst du Sets vergleichen und dein eigenes verbessern.',
-  // The old intros: until 1 December 2026, and until 23 December 2026.
+    'Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen und dein eigenes verbessern.',
+  // The old intros: until 1 December 2026, until 23 December 2026 and until 28 December 2026 (with the subheading).
   alt: [
     /unabhängige,\s*deutschsprachige\s+Informationsquelle/i,
     /trenne\s+Herstellerangaben/i,
     /ihre\s+Verbindung\s+selbst/i,
+    /Geh\s+raus\s+und\s+sei\s+vorbereitet/i,
+    /zu\s+deinem\s+Einsatz\s+passt/i,
+    /Wie\s+viel\s+Griff\s+hat\s+der\s+Striker/i,
+    /Reicht\s+die\s+Schnur\s+bis\s+zur\s+Stabspitze\?/i,
   ],
   kicker: /Unabhängig\.\s*Ohne\s+Werbung\.\s*Mit\s+Quellen\./i,
   breitestesWort: 'vergleichen,',
@@ -94,7 +101,7 @@ const DEUTSCH: Fassung = {
   stimme: {
     fremd: /(?<![\p{L}])(?:Sie|Ihnen|Ihr|Ihre[mnrs]?)(?![\p{L}])/u,
     ich: /(?<![\p{L}])Ich(?![\p{L}])/u,
-    leser: /(?<![\p{L}])deinem(?![\p{L}])/u,
+    leser: /(?<![\p{L}])(?:du|dein|deine[mnrs]?)(?![\p{L}])/u,
   },
 };
 
@@ -105,17 +112,22 @@ const ENGLISCH: Fassung = {
   lang: /^en(?:-|$)/,
   ueberschrift: 'Ferro rods: compare, choose, improve',
   akzent: 'improve',
-  unterzeile: 'Head outdoors prepared, with the set that suits your needs.',
+  unterzeile:
+    'A modern ferro rod is a rod made of a metal alloy called ferrocerium. Scraping it creates sparks that can ignite tinder such as loose cotton wool.',
   fliesstext:
-    'How much handle does the striker (scraper) give you? Does the cord reach the tip of the rod? I measure ferro rods, strikers and cord myself. That way you can compare sets and improve your own.',
+    'I measure ferro rods, strikers (scrapers) and cord myself. That way you can compare sets and improve your own.',
   // The old heading ("Ferro rods, strikers and accessories: independently explained") and the old intros (the second
-  // until 23 December 2026).
+  // until 23 December 2026, the third with the subheading until 28 December 2026).
   alt: [
     /independently\s+explained/i,
     /independent\s+source\s+of\s+information/i,
     /strikers\s+and\s+accessories/i,
     /keep\s+manufacturer\s+specifications\s+separate/i,
     /the\s+tether\s+between\s+them\s+myself/i,
+    /Head\s+outdoors\s+prepared/i,
+    /the\s+set\s+that\s+suits\s+your\s+needs/i,
+    /How\s+much\s+handle\s+does\s+the\s+striker/i,
+    /Does\s+the\s+cord\s+reach\s+the\s+tip\s+of\s+the\s+rod\?/i,
   ],
   kicker: /Independent\.\s*No\s+advertising\.\s*With\s+sources\./i,
   breitestesWort: 'Ferro rods:',
@@ -412,8 +424,8 @@ for (const f of FASSUNGEN) {
 // page, and its heading is the title of that article (for the comparison and the set finder the h1 in hero-knoepfe.ts,
 // that of the comparison from seitenkoepfe.ts). In the same page load, opened on a phone (390 × 844, CLAUDE.md,
 // "Übersichtlichkeit bei sichtbaren Änderungen"), every button lies wholly in the first screen, as loaded and not
-// scrolled (since the intro of 23 December 2026 with its two questions, the longest hero text so far), in the page font
-// of the run, which goes into the annotations.
+// scrolled (since the explanation of the ferro rod in the subheading of 28 December 2026, the longest hero text so far),
+// in the page font of the run, which goes into the annotations.
 /** The first screen of a phone (CLAUDE.md), in which the buttons of the hero have to be. */
 const HANDY = { width: 390, height: 844 };
 

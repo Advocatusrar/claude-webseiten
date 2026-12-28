@@ -74,10 +74,14 @@ interface Texte {
     /** The rule of the age group: only sets whose rod is at least this long overall (cm). */
     alter: (alter: Altersgruppe) => string;
     links: string;
-    /** `links` for a choice where the edge filter of beginners and under 18 applies too. */
+    /** `links` for a choice where the edge filter of beginners and under 18 applies too, if that limit is stricter. */
     linksMitKantenfilter: string;
-    /** The sharp edges of the striker for beginners and under 18 (right-handers; left-handers have `links`). */
+    /** The sharp edges of the striker for beginners and under 18 (right-handers), if the limit for left-handers is stricter. */
     kanten: string;
+    /** `kanten` and `linksMitKantenfilter` as one sentence, where both name the same number (both hands read it). */
+    kantenBeideHaende: string;
+    /** Follows `kantenBeideHaende` if at least one set meets the criteria. */
+    gleicheEmpfehlung: string;
     /**
      * The supervision sentence of every age group under 18 (operator, 24 December 2026), linked to the section on
      * supervision of the article on children; `anker` is the id of that heading there.
@@ -193,6 +197,8 @@ const DE: Texte = {
     links: linksDe(LINKSHAENDER_MIN_KANTEN),
     linksMitKantenfilter: linksDe(LINKSHAENDER_MIT_KANTENFILTER),
     kanten: `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} scharfe Kanten hat.`,
+    kantenBeideHaende: `Für Anfänger und alle unter 18 zeige ich für beide Hände nur Sets, deren Striker mindestens ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} scharfe Kanten hat.`,
+    gleicheEmpfehlung: 'Deshalb kann die Empfehlung gleich bleiben, wenn du die Hand wechselst.',
     aufsicht: {
       satz: 'Nur mit einem Erwachsenen direkt daneben.',
       anker: 'was-bedeutet-aufsicht-beim-funkenschlagen',
@@ -274,6 +280,8 @@ const EN: Texte = {
     links: linksEn(LINKSHAENDER_MIN_KANTEN),
     linksMitKantenfilter: linksEn(LINKSHAENDER_MIT_KANTENFILTER),
     kanten: `For beginners and anyone under 18, I show only sets whose striker has at least ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} sharp edges.`,
+    kantenBeideHaende: `For beginners and anyone under 18, I show only sets whose striker has at least ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} sharp edges, for either hand.`,
+    gleicheEmpfehlung: 'That is why the recommendation can stay the same if you switch hands.',
     aufsicht: {
       satz: 'Only with an adult right beside them.',
       anker: 'what-does-supervision-mean-when-striking-sparks',
@@ -311,18 +319,27 @@ export function lieferumfangText(t: Pick<Treffer, 'ohneSchnur' | 'ohneStriker'>,
  * age group (every age group filters), then the supervision sentence (only under 18, the page links it) and the
  * sentence on the striker edges: for left-handers theirs (`links`, with the stricter number where the filter of
  * beginners and under 18 applies too), for right-handers the one for beginners and under 18 where that filter applies
- * (`kanten`), so the edges are named once. This is the only place that says what the filters guarantee (the boxes do
- * not repeat it).
+ * (`kanten`), so the edges are named once. Where that filter applies and its number is the one left-handers get too,
+ * both hands read the same sentence in `kanten`, followed, if `treffer` (number of sets that meet the criteria) is
+ * not 0, by the note that the recommendation can stay the same with the other hand. This is the only place that says
+ * what the filters guarantee (the boxes do not repeat it).
  */
 export function regelTeile(
   a: Auswahl,
   sprache: Sprache,
+  treffer = 0,
 ): { filter: string; aufsicht?: string; links?: string; kanten?: string } {
   const t = SETFINDER_TEXTE[sprache].regel;
+  const beideHaende = kantenFilter(a) && LINKSHAENDER_MIT_KANTENFILTER === ANFAENGER_UND_UNTER_18_MIN_KANTEN;
+  const kanten = beideHaende
+    ? [t.kantenBeideHaende, ...(treffer > 0 ? [t.gleicheEmpfehlung] : [])].join(' ')
+    : a.hand === 'rechts' && kantenFilter(a)
+      ? t.kanten
+      : undefined;
   return {
     filter: `${t.zweck[a.zweck]} ${t.alter(a.alter)}`,
     aufsicht: a.alter === 'ab18' ? undefined : t.aufsicht.satz,
-    links: a.hand === 'links' ? (kantenFilter(a) ? t.linksMitKantenfilter : t.links) : undefined,
-    kanten: a.hand === 'rechts' && kantenFilter(a) ? t.kanten : undefined,
+    links: a.hand === 'links' && !beideHaende ? (kantenFilter(a) ? t.linksMitKantenfilter : t.links) : undefined,
+    kanten,
   };
 }

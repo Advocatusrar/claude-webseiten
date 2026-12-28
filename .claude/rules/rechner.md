@@ -158,7 +158,7 @@ entscheidet die Aufsicht.“ steht in der Einleitung des Rechners nur auf „Nac
 Aufsicht (Entscheidung vom 18.12.2026): Das Ergebnis des Altersrechners hat keine Zeile zur Aufsicht (auch nicht in der
 Ansage für Bildschirmleser) und die Tabelle keine Spalte dazu. Der feste Aufsichtssatz („Ein Kind schlägt Funken nur, wenn ein
 Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.“) steht voll in den Sicherheitspunkten von „Nach dem
-Feuerkurs“, auf der Startseite („Sicherheit zuerst“) und im Kinderartikel („Kurz gesagt“). Die Checkliste (auf „Nach dem Feuerkurs“ und
+Feuerkurs“, auf der Startseite („Sicherheit zuerst“), im Kinderartikel („Kurz gesagt“) und im Sicherheitscheck von „Feuerstahl richtig benutzen“. Die Checkliste (auf „Nach dem Feuerkurs“ und
 im Kinderartikel) hat nur die Kurzform „Ein Erwachsener sitzt direkt daneben und ist nicht abgelenkt.“; die Aufsicht steht auf „Nach dem
 Feuerkurs“ damit bewusst zweimal sichtbar (Sicherheitspunkte und Checkliste; die Checkliste bleibt eine vollständige Liste zum Abhaken).
 
