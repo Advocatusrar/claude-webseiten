@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="670" viewBox="0 0 420 670" role="img">
+  <title>How far short is the original cord?</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; fill: #1d2620; }
+    .titel { font-size: 20px; font-weight: 700; }
+    .unter, .wert { font-size: 14px; }
+    .name { font-size: 15px; font-weight: 700; }
+    .flaeche { fill: #fffdf8; stroke: #d3ccbc; }
+    .achse { stroke: #7f7866; stroke-width: 1; }
+    .marke { stroke: #1d2620; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .f1 { fill: #2b5a37; }
+    .zone { fill: #e3ecdf; stroke: #1d2620; stroke-width: 1.5; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ebe8de; }
+      .flaeche { fill: #19211b; stroke: #364238; }
+      .achse { stroke: #84927f; }
+      .marke { stroke: #ebe8de; }
+      .f1 { fill: #7fc48f; }
+      .zone { fill: #26352a; stroke: #ebe8de; }
+    }
+  </style>
+  <rect class="flaeche" x="0.5" y="0.5" width="419" height="669" rx="9.5"/>
+  <text class="titel" x="16" y="30">How far short is</text>
+  <text class="titel" x="16" y="54">the original cord?</text>
+  <text class="unter" x="16" y="76"><tspan x="16" dy="0">Single length in cm. Needed: pull length plus</tspan><tspan x="16" dy="18">both handle extensions, from the shortest</tspan><tspan x="16" dy="18">to the longest of five strikes (original striker).</tspan><tspan x="16" dy="18">Data as of 23 November 2026</tspan></text>
+  <rect class="f1" x="16" y="150" width="14" height="14" rx="1"/>
+  <text class="unter" x="38" y="162">Original cord</text>
+  <rect class="zone" x="166" y="150" width="14" height="14" rx="1"/>
+  <text class="unter" x="188" y="162">cord length needed</text>
+  <text class="unter" x="404" y="190" text-anchor="end">short by</text>
+  <text class="name" x="16" y="212">Forest Fundamentals Beast 8 (8 inch)</text>
+  <text class="wert" x="404" y="212" text-anchor="end">2.5 to 9.0</text>
+  <rect class="f1" x="16" y="219" width="297.9" height="14" rx="1"/>
+  <line class="marke" x1="313.9" y1="226" x2="331.2" y2="226"/>
+  <rect class="zone" x="331.2" y="219" width="45" height="14" rx="1"/>
+  <text class="name" x="16" y="258">Outdoor Ninja The Legend XXXL</text>
+  <text class="wert" x="404" y="258" text-anchor="end">6.5 to 14.0</text>
+  <rect class="f1" x="16" y="265" width="242.5" height="14" rx="1"/>
+  <line class="marke" x1="258.5" y1="272" x2="303.5" y2="272"/>
+  <rect class="zone" x="303.5" y="265" width="52" height="14" rx="1"/>
+  <text class="name" x="16" y="304">Ödland XXL 20 cm</text>
+  <text class="wert" x="404" y="304" text-anchor="end">14.5 to 19.5</text>
+  <rect class="f1" x="16" y="311" width="225.2" height="14" rx="1"/>
+  <line class="marke" x1="241.2" y1="318" x2="341.6" y2="318"/>
+  <rect class="zone" x="341.6" y="311" width="34.6" height="14" rx="1"/>
+  <text class="name" x="16" y="350">Lebe die Wildnis XXL</text>
+  <text class="wert" x="404" y="350" text-anchor="end">15.0 to 22.0</text>
+  <rect class="f1" x="16" y="357" width="180.1" height="14" rx="1"/>
+  <line class="marke" x1="196.1" y1="364" x2="300.1" y2="364"/>
+  <rect class="zone" x="300.1" y="357" width="48.5" height="14" rx="1"/>
+  <text class="name" x="16" y="396">Wildo Fire-Flash Pro Large</text>
+  <text class="wert" x="404" y="396" text-anchor="end">19.0 to 29.0</text>
+  <rect class="f1" x="16" y="403" width="152.4" height="14" rx="1"/>
+  <line class="marke" x1="168.4" y1="410" x2="300.1" y2="410"/>
+  <rect class="zone" x="300.1" y="403" width="69.3" height="14" rx="1"/>
+  <text class="name" x="16" y="442">Bushmen Hardy XL</text>
+  <text class="wert" x="404" y="442" text-anchor="end">20.5 to 30.5</text>
+  <rect class="f1" x="16" y="449" width="131.6" height="14" rx="1"/>
+  <line class="marke" x1="147.6" y1="456" x2="289.7" y2="456"/>
+  <rect class="zone" x="289.7" y="449" width="69.3" height="14" rx="1"/>
+  <text class="name" x="16" y="488">Ember Rock XXL</text>
+  <text class="wert" x="404" y="488" text-anchor="end">21.0 to 27.0</text>
+  <rect class="f1" x="16" y="495" width="180.1" height="14" rx="1"/>
+  <line class="marke" x1="196.1" y1="502" x2="341.6" y2="502"/>
+  <rect class="zone" x="341.6" y="495" width="41.6" height="14" rx="1"/>
+  <text class="name" x="16" y="534">Light My Fire Army</text>
+  <text class="wert" x="404" y="534" text-anchor="end">25.5 to 33.5</text>
+  <rect class="f1" x="16" y="541" width="83.1" height="14" rx="1"/>
+  <line class="marke" x1="99.1" y1="548" x2="275.8" y2="548"/>
+  <rect class="zone" x="275.8" y="541" width="55.4" height="14" rx="1"/>
+  <line class="achse" x1="16" y1="564" x2="404" y2="564"/>
+  <line class="achse" x1="16" y1="564" x2="16" y2="570"/>
+  <text class="wert" x="18" y="585" text-anchor="middle">0</text>
+  <line class="achse" x1="85.3" y1="564" x2="85.3" y2="570"/>
+  <text class="wert" x="85.3" y="585" text-anchor="middle">10</text>
+  <line class="achse" x1="154.6" y1="564" x2="154.6" y2="570"/>
+  <text class="wert" x="154.6" y="585" text-anchor="middle">20</text>
+  <line class="achse" x1="223.9" y1="564" x2="223.9" y2="570"/>
+  <text class="wert" x="223.9" y="585" text-anchor="middle">30</text>
+  <line class="achse" x1="293.1" y1="564" x2="293.1" y2="570"/>
+  <text class="wert" x="293.1" y="585" text-anchor="middle">40</text>
+  <line class="achse" x1="362.4" y1="564" x2="362.4" y2="570"/>
+  <text class="wert" x="362.4" y="585" text-anchor="middle">50</text>
+  <text class="wert" x="210" y="604" text-anchor="middle">Length in cm</text>
+  <text class="name" x="16" y="632">None of the 40 strikes is covered.</text>
+  <text class="unter" x="16" y="652"><tspan x="16" dy="0">Eight sets, calculated for non-stretch cord</tspan></text>
+</svg>

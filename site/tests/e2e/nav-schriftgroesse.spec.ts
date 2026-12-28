@@ -7,16 +7,17 @@
 // hyphens: auto). So a word split after such a hyphen passes; the requirement was that no word is split without one,
 // not that no word is ever split. A page lists the entries of the header whose page exists in its language (written
 // out in hauptnavigation.ts and held against SEITEN in src/lib/sprache.ts, read in seitentabelle.ts, as SiteHeader.astro
-// asks it): German pages all seven ("Start", "Vergleichstest", "Set-Finder", "Rechner", "Blog", "Unnützes Wissen", German
-// only, and "Über mich"), English pages those translated (six: "Home", "Comparison", "Set finder", "Calculators",
-// "Blog", "About me"); "Kontakt" / "Contact" is in the footer since 14 December 2026 (operator's decision);
+// asks it): German pages all seven ("Start", "Vergleichstest", "Set-Finder", "Rechner", "Blog", "Unnützes Wissen" and
+// "Über mich"), English pages those translated (all seven since 28 December 2026: "Home", "Comparison", "Set finder",
+// "Calculators", "Blog", "Useless knowledge", "About me"); "Kontakt" / "Contact" is in the footer since 14 December 2026
+// (operator's decision);
 // the pages include an entry marked aria-current="page" (filled, with a ring) and one marked aria-current="true" (an
 // article inside the blog). Two ways to get larger type, see schriftgroesse.ts;
 // pages and widths are in NAVIGATION there. Below 48rem the navigation is folded behind the menu button
 // (kopf-menue.spec.ts), so it is opened first and measured open. At the default font size: on narrow screens two
 // entries of equal width per row that fill the row together with the gap, and an odd last entry, if a language has an
 // odd number of entries, spans the whole row (global.css, "Small screens"): German four rows, the last ("Über mich")
-// alone across the row, English three rows of two; on wide screens one row.
+// alone across the row, English the same ("About me" alone); on wide screens one row.
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks these pages, widths and type sizes for the same layout in both.
@@ -169,9 +170,9 @@ test.describe('main navigation at the default font size', () => {
         `${sprache === 'de' ? 'German' : 'English'} pages: two entries per row that fill it, and an odd last entry across the whole row, at ${breite} px width`,
         SCHMAL_GROSS,
         async ({ page }) => {
-          // As many rows as the entries of the language need (eintraege): German seven, so three rows of two and
-          // "Über mich" alone across the fourth; English six, three rows of two. The full-width final row exists only
-          // while a language has an odd number of entries.
+          // As many rows as the entries of the language need (eintraege): seven in both languages, so three rows of
+          // two and "Über mich" / "About me" alone across the fourth. The full-width final row exists only while a
+          // language has an odd number of entries.
           const texte = await eintraege(sprache);
           const soll = rasterReihen(texte);
           const paare = soll.flatMap((reihe, i) => (reihe.length === 2 ? [[2 * i, 2 * i + 1]] : []));

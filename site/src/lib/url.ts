@@ -79,6 +79,7 @@ export const pfadeEn = {
   kontakt: 'en/contact/',
   ueberMich: 'en/about/',
   nachFeuerkurs: 'en/after-the-fire-lighting-course/',
+  unnuetzesWissen: 'en/useless-knowledge/',
   impressum: 'en/legal-notice/',
   datenschutz: 'en/privacy/',
   artikel: (id: string) => `en/blog/${id}/`,

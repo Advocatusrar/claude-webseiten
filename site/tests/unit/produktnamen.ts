@@ -8,14 +8,21 @@ import { fileURLToPath } from 'node:url';
 
 const ORDNER = new URL('../../src/content/produkte/', import.meta.url);
 
+/** Every product file with its file name, German name and English name, if any. */
+const DATEIEN = readdirSync(fileURLToPath(ORDNER))
+  .filter((f) => f.endsWith('.json') && !f.startsWith('_'))
+  .map((datei) => ({
+    datei,
+    ...(JSON.parse(readFileSync(new URL(datei, ORDNER), 'utf8')) as { name: string; name_en?: string }),
+  }));
+
+/** The German name of every product (rod, striker, set), as its file gives it. */
+export const PRODUKTNAMEN: ReadonlySet<string> = new Set(DATEIEN.map((d) => d.name));
+
 /** German name -> English name of every product with `name_en`; throws if one German name has two English ones. */
 export const ENGLISCHE_NAMEN: ReadonlyMap<string, string> = (() => {
   const namen = new Map<string, string>();
-  for (const datei of readdirSync(fileURLToPath(ORDNER)).filter((f) => f.endsWith('.json') && !f.startsWith('_'))) {
-    const { name, name_en } = JSON.parse(readFileSync(new URL(datei, ORDNER), 'utf8')) as {
-      name: string;
-      name_en?: string;
-    };
+  for (const { datei, name, name_en } of DATEIEN) {
     if (name_en === undefined) continue;
     if (namen.has(name) && namen.get(name) !== name_en)
       throw new Error(`src/content/produkte/${datei}: „${name}“ hat zwei englische Namen`);

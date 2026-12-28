@@ -2,7 +2,7 @@
 // with the Astro container: where its three lines lead, depending on the published articles the start page passes.
 // Rod and cord lead to the buying guide of the language (the rod to its section on buying, the cord to the empty span
 // at its point on the cord) until their article of their own is in that list, then to that article: German
-// feuerstahl-stablaenge and verbindung-shockcord-worauf-achten, English ferro-rod-length and buying-a-tether. The
+// feuerstahl-stablaenge and verbindung-shockcord-worauf-achten, English ferro-rod-length and paracord-or-shock-cord. The
 // striker always leads to the section on choosing in the striker article of the language. Any other article, also one
 // whose slug differs from those by a letter, changes nothing. Heading, words and questions as delivered, the targets
 // and what they say: tests/e2e/betreiber-bilder.spec.ts (1).
@@ -23,7 +23,7 @@ const ZIELE: Record<Sprache, { eigene: [string, string]; ohne: [string, string, 
     ],
   },
   en: {
-    eigene: ['ferro-rod-length', 'buying-a-tether'],
+    eigene: ['ferro-rod-length', 'paracord-or-shock-cord'],
     ohne: [
       'en/blog/buying-a-ferro-rod/#what-should-you-look-for-when-buying',
       'en/blog/buying-a-ferro-rod/#tether',

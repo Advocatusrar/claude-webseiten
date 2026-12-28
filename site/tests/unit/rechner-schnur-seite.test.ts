@@ -25,13 +25,20 @@
 // empty div.prose, and it works together with the title photo after „Kurz gesagt“ (slot nach-kurz-gesagt, its fallback
 // ohne-teilung, the photo in the header). Heading levels stay gap-free, ids unique. A mark only in code is text and
 // changes nothing; without a mark the page has no calculator and loads none of its script. A mark inside a list, a
-// quote or a paragraph, two marks, and a mark on the English article page stop the build.
+// quote or a paragraph, and two marks stop the build.
+//
+// In English (since 28 December 2026): the same component with sprache="en" (data-sprache="en" on the section, one
+// script for both), every text in English with a decimal point (labels, ranges, result, the folded part), the English
+// names of the products (schnurTeile in English: „Forest Fundamentals Beast 8 (8 inch)“), nothing German; a default
+// with decimals stands in the field with a decimal point. The English article page puts it at the mark as the German
+// one does, with the title photo after „In short“ and without a title photo; a mark only in code changes nothing.
 import { readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { createComponent, markHTMLString, render as vorlage } from 'astro/runtime/server/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import daten from '../../src/data/rechner.json';
 import { schnurTeile } from '../../src/lib/rechner-staebe';
+import { deutscheStellen } from '../e2e/sprachen';
 import { produkteAusDateien, type Produkt } from './produktquellen';
 
 const SITE_URL = 'https://www.example.org';
@@ -104,12 +111,17 @@ async function seite(eintrag: ReturnType<typeof artikel>, html: string): Promise
   });
 }
 
-/** The calculator alone, as an article page renders it, with the given products. */
-async function rechner(produkte: () => Produkt[] = produkteAusDateien): Promise<string> {
+/** The calculator alone, as an article page of the language renders it, with the given products. */
+async function rechner(produkte: () => Produkt[] = produkteAusDateien, sprache: Sprache = 'de'): Promise<string> {
   sammlungen('', produkte);
   const container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
   const { default: RechnerSchnur } = await import('../../src/components/RechnerSchnur.astro');
-  return container.renderToString(RechnerSchnur, { request: new Request(`${SITE_URL}/blog/synthetischer-artikel/`) });
+  return container.renderToString(RechnerSchnur, {
+    props: sprache === 'en' ? { sprache } : {},
+    request: new Request(
+      sprache === 'en' ? `${SITE_URL}/en/blog/synthetic-article/` : `${SITE_URL}/blog/synthetischer-artikel/`,
+    ),
+  });
 }
 
 // --- the elements of the HTML ---------------------------------------------------------------------------------------
@@ -878,10 +890,138 @@ describe('the mark <!-- rechner-schnur --> on the article page', () => {
       }
     }
   });
+});
 
-  it('the English article page has no calculator: a mark there stops the build', async () => {
-    await expect(seite(artikel('en', { body: `Text.\n\n${MARKE}\n` }), `<p>Text.</p>\n${MARKE}\n`)).rejects.toThrow(
-      /rechner-schnur/,
+// --- in English -------------------------------------------------------------------------------------------------------
+
+describe('the calculator in English (28 December 2026)', () => {
+  it('the same calculator with data-sprache="en": texts, ranges and results with a decimal point, English names, nothing German', async () => {
+    const html = await rechner(produkteAusDateien, 'en');
+    const alle = elemente(html);
+    expect([alle[0].name, attr(alle[0], 'data-sprache')]).toEqual(['section', 'en']);
+    // control: the German one carries none
+    expect(hatAttr(elemente(await rechner())[0], 'data-sprache')).toBe(false);
+    const von = (wo: (e: Element) => boolean) => text(innen(html, alle.find(wo)!));
+    expect(von((e) => e.name === 'h2')).toBe('How long does the cord need to be?');
+    const label = (id: string) => von((e) => e.name === 'label' && attr(e, 'for') === id);
+    expect(['sr-stab', 'sr-striker'].map(label)).toEqual(['Which rod?', 'Which striker?']);
+    for (const [name, beschriftung, bereich, wert] of [
+      ['gesamtlaenge_cm', 'Overall length of the rod', `5 to 30${NB}cm, default 15`, '15'],
+      ['stab_cm', 'Handle extension at the rod', `0 to 20${NB}cm, default 5`, '5'],
+      ['striker_cm', 'Handle extension at the striker', `0 to 20${NB}cm, default 7`, '7'],
+      ['loch_mm', 'Smallest hole in the rod and striker', `1 to 15${NB}mm`, ''],
+    ] as const) {
+      expect(label(`sr-${name}`), name).toBe(beschriftung);
+      expect(
+        von((e) => attr(e, 'id') === `sr-${name}-bereich`),
+        name,
+      ).toBe(bereich);
+      expect(
+        attr(
+          alle.find((e) => e.name === 'input' && attr(e, 'data-zahl') === name)!,
+          'value',
+        ) ?? '',
+        name,
+      ).toBe(wert);
+    }
+    expect(von((e) => attr(e, 'data-feld') === 'satz')).toBe(`Cut 105${NB}cm of shock cord.`);
+    expect(von((e) => attr(e, 'data-feld') === 'schlaufe')).toBe(`Finished loop from hole to hole: 47.4${NB}cm`);
+    expect(von((e) => hatAttr(e, 'data-ungemessen'))).toBe(
+      `I have not measured overall lengths outside 9.5 to 23.3${NB}cm.`,
     );
+    expect(
+      alle.filter((e) => e.name === 'input' && attr(e, 'type') === 'radio').map((r) => text(innen(html, r.eltern!))),
+    ).toEqual(['Shock cord', 'Paracord']);
+    // the parts by their English names: the same parts and values as in German
+    const optionen = (id: string) => {
+      const wahl = alle.find((e) => e.name === 'select' && attr(e, 'id') === id)!;
+      return alle.filter((e) => e.name === 'option' && e.eltern === wahl).map((o) => text(innen(html, o)));
+    };
+    const teile = schnurTeile(produkteAusDateien(), 'en');
+    expect(optionen('sr-stab')).toEqual(['Your own rod', ...teile.staebe.map((x) => x.name)]);
+    expect(optionen('sr-striker')).toEqual(['Your own striker', ...teile.striker.map((x) => x.name)]);
+    expect(optionen('sr-stab'), 'control: the English name of the Beast 8').toContain(
+      'Forest Fundamentals Beast 8 (8 inch)',
+    );
+    expect(teile.staebe.map((x) => x.id)).toEqual(schnurTeile(produkteAusDateien(), 'de').staebe.map((x) => x.id));
+    expect(von((e) => attr(e, 'role') === 'note')).toBe(
+      'Rough guide from my own measurements. First thread the cord through both holes, then tie it with an overhand knot and try a strike.',
+    );
+    expect(von((e) => e.name === 'details')).toBe(
+      [
+        'How the calculator works',
+        'Pull length in cm = 23.62 + 0.786 × overall length of the rod in cm.',
+        'Loop = pull length + handle extension at the rod + handle extension at the striker + reserve.',
+        `Cut length = 2 × (loop + 5${NB}cm for the knot), rounded up to whole cm.`,
+        'The formula for the pull length is calculated from twelve rods. It gives an average pull length; individual strikes were longer. With shock cord, the stretch makes up for this.',
+        `Reserve: 5${NB}cm with paracord, none with shock cord. The reserve and the knot allowance are my rule.`,
+        'For the Ours Furtif XL, the Wildo striker is preset. I have not measured the handle extension on the original striker.',
+        'Not offered as a choice: Silent Bushcraft XXXL (no cord hole).',
+        'The hole diameters of my sets were measured from a photo.',
+      ].join(' '),
+    );
+    expect(html).toMatch(
+      /<noscript>\s*<p class="klein">Without JavaScript the calculator shows the result for the default values\.<\/p>\s*<\/noscript>/,
+    );
+    const ganz = text(html);
+    expect(deutscheStellen(ganz)).toEqual([]);
+    expect(ganz).not.toMatch(/NaN|undefined|Infinity|[–—"]/);
+    expect(html).not.toMatch(/\d,\d/);
+  });
+
+  it('a default with decimals stands in its field with a decimal point in English, with a comma in German', async () => {
+    const container = await AstroContainer.create({ astroConfig: { site: SITE_URL } });
+    const { default: Feld } = await import('../../src/components/RechnerSchnurFeld.astro');
+    const regler = { label: 'Probe', einheit: 'cm', min: 0, max: 20, step: 0.1, default: 12.5 };
+    for (const [sprache, wert] of [
+      ['en', '12.5'],
+      ['de', '12,5'],
+    ] as const) {
+      const html = await container.renderToString(Feld, { props: { name: 'probe', regler, bereich: 'x', sprache } });
+      expect(
+        attr(
+          elemente(html).find((e) => e.name === 'input')!,
+          'value',
+        ),
+        sprache,
+      ).toBe(wert);
+    }
+  });
+
+  it('the English article page: the calculator at the mark, the photo after „In short“, the script once', async () => {
+    const body = `## In short\n\nSample one.\n\n## Second section\n\nSample two.\n\n${MARKE}\n\nSample three.\n\n## Third section\n\nSample four.\n`;
+    const gerendert = `<h2 id="in-short">In short</h2>\n<p>Sample one.</p>\n<h2 id="second-section">Second section</h2>\n<p>Sample two.</p>\n${MARKE}\n<p>Sample three.</p>\n<h2 id="third-section">Third section</h2>\n<p>Sample four.</p>\n`;
+    const html = await seite(artikel('en', { body, titelbild: FOTO }), gerendert);
+    pruefeSeite(html);
+    const b = bloecke(html);
+    expect(folge(b)).toEqual([
+      'prose: In short Sample one.',
+      'foto',
+      'prose: Second section Sample two.',
+      'rechner',
+      'prose: Sample three. Third section Sample four.',
+    ]);
+    expect(attr(elemente(html).find(istRechner)!, 'data-sprache')).toBe('en');
+    const r = b.find((x) => x.art === 'rechner')!;
+    expect(r.text).toMatch(/^How long does the cord need to be\? /);
+    expect(deutscheStellen(r.text)).toEqual([]);
+    expect(html.match(SKRIPT), 'script file').toHaveLength(1);
+  });
+
+  it('the English article page without a title photo: text, calculator, text; a mark only in code changes nothing', async () => {
+    const html = await seite(
+      artikel('en', { body: `Sample one.\n\n${MARKE}\n\nSample two.\n` }),
+      `<p>Sample one.</p>\n${MARKE}\n<p>Sample two.</p>\n`,
+    );
+    pruefeSeite(html);
+    expect(folge(bloecke(html))).toEqual(['prose: Sample one.', 'rechner', 'prose: Sample two.']);
+    expect(attr(elemente(html).find(istRechner)!, 'data-sprache')).toBe('en');
+    const code = await seite(
+      artikel('en', { body: 'The mark: `<!-- rechner-schnur -->`\n' }),
+      '<p>The mark: <code>&lt;!-- rechner-schnur --&gt;</code></p>\n',
+    );
+    expect(code).not.toContain('data-rechner="schnur"');
+    expect(code.match(SKRIPT)).toBeNull();
+    expect(folge(bloecke(code))).toEqual(['prose: The mark: <!-- rechner-schnur -->']);
   });
 });

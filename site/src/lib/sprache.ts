@@ -89,9 +89,9 @@ export const SEITEN: Record<SeitenName, SeitenPfade> = {
   kontakt: { de: pfade.kontakt, en: pfadeEn.kontakt },
   impressum: { de: pfade.impressum, en: pfadeEn.impressum },
   datenschutz: { de: pfade.datenschutz, en: pfadeEn.datenschutz },
-  // German only for now: no English path, so no switcher, hreflang or English navigation entry; links from English
-  // pages would show "(coming soon)" (like llms.txt).
-  unnuetzesWissen: { de: pfade.unnuetzesWissen },
+  unnuetzesWissen: { de: pfade.unnuetzesWissen, en: pfadeEn.unnuetzesWissen },
+  // German only for now: no English path, so no switcher or hreflang; links from English pages would show
+  // "(coming soon)".
   llms: { de: 'llms.txt' },
 };
 

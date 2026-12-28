@@ -2,7 +2,7 @@
 // (1) „Dein Feuerstahl-Set“ and "Your ferro rod set" (both FunkenSet.astro since 27 December 2026): heading, then the
 //     lines rod, cord, striker in this order, each its word, its question and its target. Rod and cord lead to the
 //     buying guide of the language until their articles of their own are published (German feuerstahl-stablaenge and
-//     verbindung-shockcord-worauf-achten, English ferro-rod-length and buying-a-tether, the translations of those two;
+//     verbindung-shockcord-worauf-achten, English ferro-rod-length and paracord-or-shock-cord, the translations of those two;
 //     then to that article, its h1 its title): the rod to the section on buying, the cord to the point „Verbindung:“ /
 //     "Tether:" in the list of what you need besides the rod (an empty span with the anchor at the start of that point,
 //     the only element with that id). The striker leads to the section on choosing it in the striker article of the
@@ -132,7 +132,7 @@ const SET: Record<
         ueberschrift: 'What should you look for when buying?',
       },
       {
-        slug: 'buying-a-tether',
+        slug: 'paracord-or-shock-cord',
         original: 'verbindung-shockcord-worauf-achten',
         anker: 'tether',
         ueberschrift: 'What do you need besides the rod?',

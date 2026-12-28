@@ -9,7 +9,7 @@ paths:
   - 'site/src/pages/{index,vergleichstest}.astro'
   - 'site/src/pages/en/{index,comparison}.astro'
   - 'site/src/content/blog/{feuerstahl-mit-kindern,feuerstahl-worauf-achten,verbindung-shockcord-worauf-achten}.md'
-  - 'site/src/content/blog-en/{ferro-rods-with-children,buying-a-ferro-rod}.md'
+  - 'site/src/content/blog-en/{ferro-rods-with-children,buying-a-ferro-rod,paracord-or-shock-cord}.md'
 ---
 
 # Rechner
@@ -22,8 +22,8 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
 
 - Beide Rechner stehen auf `/rechner/` und `/en/calculators/` (`src/pages/rechner.astro`, `src/pages/en/calculators.astro`;
   Komponenten `RechnerLebensdauer*`, `RechnerAlter*`). Der Altersrechner gilt dort ab 18 Jahren, für 5 bis 17 Jahre steht er auf
-  „Nach dem Feuerkurs“. Unter beiden verlinkt
-  `/rechner/` den Schnur-Rechner im Artikel (`#rechner-schnur`; die englische Seite folgt mit der Übersetzung).
+  „Nach dem Feuerkurs“. Unter beiden verlinken
+  `/rechner/` und `/en/calculators/` den Schnur-Rechner im Artikel ihrer Sprache (`#rechner-schnur`).
 - „So rechnet der Rechner“ und „Parameter“ sind aufklappbar (auf „Nach dem Feuerkurs“ dazu „Alle Altersgruppen“):
   `<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript. Der Titel steht als `<h3 class="aufklapp-titel">` in der
   `<summary>`, damit die Überschriftennavigation ihn erreicht.
@@ -84,11 +84,17 @@ Gliederung und Festlegungen des Betreibers vom 22.12.2026:
 
 ## Schnur-Rechner
 
-„Wie lang muss die Schnur sein?“ (`RechnerSchnur.astro`, Anker `#rechner-schnur`, nur deutsch, Entscheidung vom 27.12.2026):
+„Wie lang muss die Schnur sein?“ (`RechnerSchnur.astro`, Anker `#rechner-schnur` in beiden Sprachen, Entscheidung vom 27.12.2026, englisch seit
+28.12.2026):
 
 - Er steht nur in Artikeln, an der Marke `<!-- rechner-schnur -->` als eigenem Absatz, nicht in Liste oder Zitat. Markdown-Fassung:
   statt der Marke ein Satz mit Link; RSS enthält keinen Artikeltext. Die Marke steht in
-  `verbindung-shockcord-worauf-achten.md` am Ende von „Paracord oder Shockcord?“.
+  `verbindung-shockcord-worauf-achten.md` am Ende von „Paracord oder Shockcord?“ und in der Übersetzung
+  `blog-en/paracord-or-shock-cord.md` an derselben Stelle.
+- Beide Sprachen nutzen dieselbe Komponente (`sprache="en"`, `data-sprache="en"` am `<section>`), Skript und Rechnung.
+  Texte in beiden Sprachen und die englischen Feldnamen stehen in `src/lib/rechner-schnur-texte.ts`, die deutschen Feldnamen
+  in `rechner.json`. Englisch mit Dezimalpunkt und den Begriffen aus `docs/glossar.md`; die Schnursorte heißt dort „550“
+  statt „550er“.
 - Zuglänge = 23,62 + 0,786 × Gesamtlänge des Stabs (cm), berechnet aus eigenen Messungen (nicht `gemessen`). Schlaufe =
   Zuglänge + beide Griffverlängerungen + Reserve (Paracord 5, Shockcord 0). Zuschnitt = 2 × (Schlaufe + 5 für den Knoten),
   auf ganze cm aufgerundet. Reserve und Knoten sind `regel`. Alles im Block `schnur` von `src/data/rechner.json` mit eigenem

@@ -47,7 +47,8 @@
 //     resizing. At each width the thirds of the drawing and every point of each word and question open their own link,
 //     nothing in the section reaches past its inner edge and the page does not scroll sideways; no uncaught error, no
 //     error on the console. On a touch screen each link opens its target in the same tab at the first tap, the element
-//     of its anchor in view. In the project of the checks of the English start page (projekte.ts);
+//     of its anchor in view; the cord link leads to its article since it is published (28 December 2026) and opens the
+//     top of the page, its H1 in view. In the project of the checks of the English start page (projekte.ts);
 //     projekt-gleich.spec.ts compares that page light and dark at 800 px height at 320 and 360 px, not at 1024 px.
 //
 // The animation is drawn by a script from the time and the path in the drawing, not from the colour scheme or the
@@ -918,9 +919,20 @@ test.describe('"Your ferro rod set" on the English start page on a touch screen'
       await page.locator(LINKS).nth(i).tap({ timeout: 10_000 });
       await expect(page, `tap on link ${i + 1}`).toHaveURL(ziel);
       const anker = decodeURIComponent(new URL(ziel).hash.slice(1));
-      await expect(page.locator(`[id="${anker}"]`), `tap on link ${i + 1}: #${anker} in view`).toBeInViewport();
+      if (anker)
+        await expect(page.locator(`[id="${anker}"]`), `tap on link ${i + 1}: #${anker} in view`).toBeInViewport();
+      else {
+        await expect(page.locator('h1'), `tap on link ${i + 1}: the top of the page, its H1 in view`).toBeInViewport();
+        expect(await page.evaluate(() => window.scrollY), `tap on link ${i + 1}: not scrolled`).toBe(0);
+      }
       expect(page.context().pages(), `tap on link ${i + 1}: tabs`).toHaveLength(1);
     }
+    // control: the cord link to its article without an anchor, the striker link with one
+    expect([new URL(ziele[1]).pathname.endsWith('/en/blog/paracord-or-shock-cord/'), new URL(ziele[1]).hash]).toEqual([
+      true,
+      '',
+    ]);
+    expect(new URL(ziele[2]).hash).not.toBe('');
     expect(fehler, 'errors').toEqual([]);
   });
 });

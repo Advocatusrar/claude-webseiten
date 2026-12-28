@@ -3,7 +3,8 @@
 // running text (except, since change 1.2 of 4 December 2026, the titles of sources with `sprache: de` in the
 // source list of an English article, read from its file, and the German headwords their labels quote,
 // HINWEIS_AUSNAHMEN in sprachen.ts; since 22 December 2026 a list of more than five sources stands in a closed details
-// under its H2, QUELLENEINTRAG) and no links to German pages on English pages,
+// under its H2, QUELLENEINTRAG; since 28 December 2026 the German product titles of the examples on "Useless knowledge",
+// BEISPIEL) and no links to German pages on English pages,
 // "(coming soon)" for pages that are not translated yet, the English legal texts, the site name, the
 // sitemap, dates, the start page at the root of every breadcrumb trail under the name of its menu entry
 // ("Start", "Home"; "Basecamp" until 7 December 2026), no redirect by language and no cookies.
@@ -24,6 +25,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { createViteServer } from 'vitest/node';
+import { EINTRAEGE_EN } from '../../src/data/unnuetzes-wissen';
 import type * as SpracheModul from '../../src/lib/sprache';
 import {
   artikelPfad,
@@ -201,6 +203,8 @@ interface LinkInfo {
   inHinweis: boolean;
   /** For an element inside the link of an entry of the article's source list: the href of that link, as written. */
   quellenLink: string | null;
+  /** For an element inside the link of an example on "Useless knowledge" (BEISPIEL): the href of that link, as written. */
+  beispielLink: string | null;
 }
 
 /**
@@ -212,10 +216,21 @@ const QUELLENEINTRAG = [
   'main article section.quellen > details.aufklapp > .aufklapp-inhalt > ol > li > a',
 ].join(', ');
 
-/** Elements of the open page matching `selektor`, with where they stand (switcher, legal note, source list). */
+/** The link of each example of German trade names on "Useless knowledge" (UnnuetzesWissen.astro). */
+const BEISPIEL = 'main ul.handelsbeispiele > li > a';
+
+/**
+ * The German product titles of those examples (field `deutsch`, src/data/unnuetzes-wissen.ts), each with the address
+ * of its link: on the English page they stand as <cite lang="de"> in that link (operator's order of 28 December 2026).
+ */
+const DEUTSCHE_PRODUKTTITEL = EINTRAEGE_EN.flatMap((e) => e.beispiele?.liste ?? [])
+  .filter((b) => b.deutsch)
+  .map((b) => ({ url: b.url, titel: b.produkt }));
+
+/** Elements of the open page matching `selektor`, with where they stand (switcher, legal note, source list, example). */
 function elemente(page: Page, selektor: string): Promise<LinkInfo[]> {
   return page.evaluate(
-    ([sel, wahl, hinweis, eintrag]) =>
+    ([sel, wahl, hinweis, eintrag, beispiel]) =>
       [...document.querySelectorAll(sel)].map((e) => ({
         tag: e.tagName.toLowerCase(),
         lang: e.getAttribute('lang'),
@@ -225,8 +240,9 @@ function elemente(page: Page, selektor: string): Promise<LinkInfo[]> {
         inSprachwahl: e.closest(`header nav[aria-label="${wahl}"]`) !== null,
         inHinweis: (e.closest('main p, main aside, main div')?.textContent ?? '').includes(hinweis),
         quellenLink: e.parentElement?.closest(eintrag)?.getAttribute('href') ?? null,
+        beispielLink: e.parentElement?.closest(beispiel)?.getAttribute('href') ?? null,
       })),
-    [selektor, SPRACHWAHL.en, HINWEIS, QUELLENEINTRAG] as const,
+    [selektor, SPRACHWAHL.en, HINWEIS, QUELLENEINTRAG, BEISPIEL] as const,
   );
 }
 
@@ -471,7 +487,7 @@ test.describe('Sprachen', () => {
     expect(funde).toEqual([]);
   });
 
-  test('English pages contain no German running text, except names, the address, quotes, the titles of German sources in the source list with the headwords their labels quote, and the link to the binding German version', async ({
+  test('English pages contain no German running text, except names, the address, quotes, the titles of German sources in the source list with the headwords their labels quote, the German product titles on "Useless knowledge", and the link to the binding German version', async ({
     page,
     crawl,
     baseURL,
@@ -496,25 +512,30 @@ test.describe('Sprachen', () => {
       const relativ = ohneBasisPfad(seite.url, baseURL!);
       const deutsch = paarVon(paare, relativ)?.de;
       const quellen = deutscheQuellen.get(relativ) ?? [];
+      const produkttitel = relativ === seiten.unnuetzesWissen.en ? DEUTSCHE_PRODUKTTITEL : [];
       const markiert = new Set<Quelle>();
       await page.goto(seite.url);
-      // text marked as German is allowed only for the switcher, the legal note's link, quotes, and on an English article
-      // page for the title of a source with sprache: de, as <cite> in the link of its entry in the source list
+      // text marked as German is allowed only for the switcher, the legal note's link, quotes, on an English article
+      // page for the title of a source with sprache: de, as <cite> in the link of its entry in the source list, and on
+      // "Useless knowledge" for the German product title of an example, as <cite> in the link of that example
       for (const m of await elemente(page, 'body [lang]')) {
         if (!/^de(?:-|$)/i.test(m.lang ?? '')) continue;
         const ziel = m.href === null ? undefined : ohneBasisPfad(m.href, baseURL!);
         const quelle =
           m.tag === 'cite' ? quellen.find((q) => q.url === m.quellenLink && norm(q.titel) === m.text) : undefined;
         if (quelle) markiert.add(quelle);
+        const titel =
+          m.tag === 'cite' && produkttitel.some((b) => b.url === m.beispielLink && norm(b.titel) === m.text);
         const erlaubt =
           (m.tag === 'a' && m.inSprachwahl && ziel === deutsch) ||
           (m.tag === 'a' && m.inHinweis && m.hreflang === 'de' && ziel === deutsch) ||
           m.tag === 'blockquote' ||
           m.tag === 'q' ||
-          quelle !== undefined;
+          quelle !== undefined ||
+          titel;
         if (!erlaubt)
           funde.push(
-            `${pfad(seite.url)}: als Deutsch markiert, aber weder Umschalter noch Rechtshinweis noch Zitat noch Titel einer deutschen Quelle (sprache: de) in der Quellenliste: <${m.tag}> „${m.text}“`,
+            `${pfad(seite.url)}: als Deutsch markiert, aber weder Umschalter noch Rechtshinweis noch Zitat noch Titel einer deutschen Quelle (sprache: de) in der Quellenliste noch deutscher Produkttitel eines Beispiels: <${m.tag}> „${m.text}“`,
           );
       }
       // and every such title is marked: a short one ("Duden: Feuerstein") has no word the check below would notice
@@ -1098,40 +1119,32 @@ test.describe('Sprachen', () => {
     expect(funde).toEqual([]);
   });
 
-  // Content only, no layout: one project is enough. The page has no English path in SEITEN (checked in
-  // tests/unit/unnuetzes-wissen.test.ts); here the delivered English site is searched for any trace of it.
+  // Style only, no layout: one project is enough. Which elements are marked lang="de" there, and that the page writes no
+  // quotation marks of its own around them: tests/unit/unnuetzes-wissen.test.ts.
   test(
-    'the German-only page "Unnützes Wissen für Nerds" leaves no trace in the English site: no English page, Markdown version or feed links it or names it',
+    'on "Useless knowledge" the German trade names are drawn in English single quotation marks, and the German product titles stand upright',
     { tag: NUR_MOBIL_HELL },
-    async ({ crawl, baseURL }) => {
-      /** Its path (unnuetzes-wissen/) and German name in any spelling, and the English name src/lib/ui.ts holds for it. */
-      const SPUR = /unn(?:ü|ue|u|&uuml;|&#252;|&#x0*fc;)tz|useless knowledge/i;
-      const englisch = crawl.abrufe.filter(
-        (a) => a.status === 200 && /^en(?:\/|$)/.test(ohneBasisPfad(a.url, baseURL!)),
+    async ({ page, seiten }) => {
+      const englisch = seiten.unnuetzesWissen.en;
+      if (englisch === undefined) throw new Error('SEITEN has no English path for "unnuetzesWissen"');
+      await page.goto(englisch);
+      const { zitate, titel } = await page.evaluate(() => {
+        const stil = (e: Element, pseudo?: string) => getComputedStyle(e, pseudo);
+        return {
+          zitate: [...document.querySelectorAll('main q[lang="de"]')].map((q) => [
+            stil(q).quotes,
+            stil(q, '::before').content,
+            stil(q, '::after').content,
+          ]),
+          titel: [...document.querySelectorAll('main cite[lang="de"]')].map((c) => stil(c).fontStyle),
+        };
+      });
+      // control: the page has both (how many, and where: the unit test)
+      expect([zitate.length > 0, titel.length > 0], 'German trade names, German product titles').toEqual([true, true]);
+      expect(zitate, 'German trade names: quotes, ::before, ::after').toEqual(
+        zitate.map(() => ['"‘" "’" "“" "”"', 'open-quote', 'close-quote']),
       );
-      const art = (a: Abruf) =>
-        a.typ.startsWith('text/html')
-          ? 'html'
-          : /\.md$/.test(pfad(a.url))
-            ? 'md'
-            : /\/rss\.xml$/.test(pfad(a.url))
-              ? 'rss'
-              : 'andere';
-      const anzahl = { html: 0, md: 0, rss: 0, andere: 0 };
-      for (const a of englisch) anzahl[art(a)] += 1;
-      // Control: every kind of English text was fetched and read.
-      expect(anzahl.html, `englische Seiten ${JSON.stringify(anzahl)}`).toBeGreaterThan(5);
-      expect(anzahl.md, `Markdown-Fassungen ${JSON.stringify(anzahl)}`).toBeGreaterThan(0);
-      expect(anzahl.rss, `englischer Feed ${JSON.stringify(anzahl)}`).toBe(1);
-      expect(
-        englisch.filter((a) => a.text === null && art(a) !== 'andere').map((a) => pfad(a.url)),
-        'als Text gelesen',
-      ).toEqual([]);
-      expect(
-        englisch.flatMap((a) =>
-          [...(a.text ?? '').matchAll(new RegExp(SPUR.source, 'gi'))].map((m) => `${pfad(a.url)}: ${m[0]}`),
-        ),
-      ).toEqual([]);
+      expect(titel, 'German product titles: font-style').toEqual(titel.map(() => 'normal'));
     },
   );
 });

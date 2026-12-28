@@ -1,0 +1,142 @@
+---
+// "Unnützes Wissen für Nerds" / "Useless knowledge for nerds": curiosities about ferro rods and strikers, one H2 section
+// per entry (src/data/unnuetzes-wissen.ts, new entries are appended there). The whole page of both languages
+// (src/pages/unnuetzes-wissen.astro, src/pages/en/useless-knowledge.astro). The German text of the entries is the
+// operator's (see the data file for the approval dates), the English one its translation; this component adds nothing
+// but the frame. On the English page German trade names and product titles are marked lang="de" (global.css gives
+// their <q> English quotation marks).
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Datum from './Datum.astro';
+import { SITE, SITE_EN } from '../site';
+import { EINTRAEGE, EINTRAEGE_EN } from '../data/unnuetzes-wissen';
+import { absoluteUrl, pfade, pfadeEn } from '../lib/url';
+import { einheitenSchuetzen } from '../lib/einheiten';
+import type { Sprache } from '../lib/sprache';
+import { UI } from '../lib/ui';
+import { breadcrumbLd, organisation, type Krume } from '../lib/jsonld';
+
+interface Props {
+  sprache: Sprache;
+}
+const { sprache } = Astro.props;
+const ui = UI[sprache];
+
+const { titel, description, eintraege, pfad, start, inLanguage } = {
+  de: {
+    titel: 'Unnützes Wissen für Nerds',
+    description:
+      'Kuriose Fundstücke rund um Feuerstahl und Striker: wie der Striker im Handel heißt und in welchem von zwölf Feuerstahl-Sets FireCord steckt.',
+    eintraege: EINTRAEGE,
+    pfad: pfade.unnuetzesWissen,
+    start: pfade.start,
+    inLanguage: SITE.sprache,
+  },
+  en: {
+    titel: 'Useless knowledge for nerds',
+    description:
+      'Curious finds about ferro rods and strikers: what German-language shops call the striker, and which of twelve ferro rod sets has FireCord.',
+    eintraege: EINTRAEGE_EN,
+    pfad: pfadeEn.unnuetzesWissen,
+    start: pfadeEn.start,
+    inLanguage: SITE_EN.sprache,
+  },
+}[sprache];
+
+const krumen: Krume[] = [
+  { name: ui.seiten.start, pfad: start },
+  { name: ui.seiten.unnuetzesWissen, pfad },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: titel,
+    url: absoluteUrl(pfad),
+    inLanguage,
+    description,
+    publisher: organisation(sprache),
+  },
+  breadcrumbLd(krumen),
+];
+
+/** A paragraph in pieces: every odd piece is one of the German trade names it quotes in ‘…’. */
+const stuecke = (absatz: string, begriffe?: string[]) =>
+  begriffe ? absatz.split(new RegExp(`‘(${begriffe.join('|')})’`)) : [absatz];
+---
+
+<Base title={titel} description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <Breadcrumbs krumen={krumen} />
+    <div class="prose">
+      <h1>{titel}</h1>
+
+      {/* TEXT VOM BETREIBER (Titel und Absätze, freigegeben am 2026-12-13, Absatz 1 geändert am 2026-12-14, weiterer Eintrag am 2026-12-27); die Beispiele hat ein Agent ausgewählt und geprüft. Texte in src/data/unnuetzes-wissen.ts */}
+      {eintraege.map((e) => (
+        <section>
+          <h2 id={e.id}>{e.titel}</h2>
+          {e.absaetze.map((a) => (
+            <p>
+              {stuecke(a, e.deutscheBegriffe).map((t, i) => (i % 2 ? <q lang="de">{t}</q> : einheitenSchuetzen(t)))}
+            </p>
+          ))}
+          {e.tabelle && (
+            <div
+              class="tabelle-scroll tabelle-stapel"
+              tabindex="0"
+              role="region"
+              aria-label={`${ui.tabelle}: ${e.titel}`}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    {e.tabelle.kopf.map((k) => (
+                      <th scope="col">{k}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {e.tabelle.zeilen.map(({ zellen, url }) => (
+                    <tr>
+                      <th scope="row">{einheitenSchuetzen(zellen[0])}</th>
+                      {zellen.slice(1).map((zelle, i) => (
+                        <td data-label={e.tabelle!.kopf[i + 1]}>
+                          {url && i === zellen.length - 2 ? <a href={url}>{zelle}</a> : einheitenSchuetzen(zelle)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {e.nachsatz && <p>{einheitenSchuetzen(e.nachsatz)}</p>}
+          {e.beispiele && (
+            <>
+              <p id={`${e.id}-beispiele`}>{e.beispiele.einleitung}</p>
+              <ul class="quellen handelsbeispiele" aria-labelledby={`${e.id}-beispiele`}>
+                {e.beispiele.liste.map((b) =>
+                  sprache === 'de' ? (
+                    <li>
+                      „{b.begriff}“: <a href={b.url}>{b.titel}</a>, abgerufen am <Datum datum={b.abgerufen} />
+                    </li>
+                  ) : (
+                    <li>
+                      <q lang="de">{b.begriff}</q>:{' '}
+                      <a href={b.url}>
+                        {b.deutsch ? <cite lang="de">{b.produkt}</cite> : b.produkt}
+                        {b.shop && ` at ${b.shop}`}
+                      </a>
+                      , retrieved on <Datum datum={b.abgerufen} />
+                    </li>
+                  ),
+                )}
+              </ul>
+            </>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>

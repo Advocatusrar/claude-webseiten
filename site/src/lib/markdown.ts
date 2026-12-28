@@ -105,9 +105,10 @@ export function artikelAlsMarkdown(
     ? markdownOhneFehlendeSeiten(rohtext, seitenUrl, UI[sprache].folgt, weitere)
     : markdownOhneFehlendeArtikel(rohtext, seitenUrl, veroeffentlicht);
   // The cord calculator runs on the article page only: a sentence with a link stands at its mark.
-  const ohneMarke = en
-    ? text
-    : markdownMitErsatzFuerSchnurMarke(text, SCHNUR_TEXTE.de.markdown(`${seitenUrl}#${SCHNUR_ANKER}`));
+  const ohneMarke = markdownMitErsatzFuerSchnurMarke(
+    text,
+    SCHNUR_TEXTE[sprache].markdown(`${seitenUrl}#${SCHNUR_ANKER}`),
+  );
   zeilen.push(ueberschriftenAb2(linksAbsolut(ohneMarke, seitenUrl)), '');
 
   if (d.faq.length > 0) {

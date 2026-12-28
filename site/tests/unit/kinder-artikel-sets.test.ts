@@ -18,7 +18,8 @@
 // The operator's wording on the striker of the Ödland (approved on 25 December 2026), written out, since its words are
 // fixed: in German a sentence of its own, in English a bracket, as the row of docs/glossar.md pairs them. A sentence of
 // its own cannot stand in English: the bare name „Ödland“ fails the check for German running text (sprachen.spec.ts,
-// only the whole product name is exempt) and repeating the whole name repeats the number 20 (uebersetzung.test.ts).
+// only the product name „Ödland XXL“ is exempt) and repeating the whole name repeats the number 20
+// (uebersetzung.test.ts).
 // - it stands once in the article, in one item of „Kurz gesagt“ / "In short", the item that names the sets;
 // - German: the sentence stands directly after the sentence naming every child-friendly set, the Ödland XXL 20 cm among
 //   them;
@@ -288,7 +289,7 @@ it('English: the bracket stands directly after the Ödland link, inside the sent
     `sets not named in the sentence with the bracket: „${satz[0]}“`,
   ).toEqual([]);
 
-  // the whole sentence passes the check of English pages: the whole product name is exempt there, „Ödland“ alone is not
+  // the whole sentence passes the check of English pages: the product name is exempt there, „Ödland“ alone is not
   expect(deutscheStellen(satz[0]!), `German running text in „${satz[0]}“`).toEqual([]);
 
   // no separate sentence repeats what the bracket states

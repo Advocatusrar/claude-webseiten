@@ -356,8 +356,9 @@ hr {
 
   .kopf-menue .site-nav ul {
     justify-content: flex-end;
-    /* Tighter than below 48rem so that the German navigation (seven items) stays in one row at 1280 px also in the widest
-       fallback font (DejaVu Sans, 14.5 px short before). The gap stays larger than the focus ring (3 px + 2 px offset). */
+    /* Tighter than below 48rem so that the navigation (seven items in both languages) stays in one row at 1280 px also in
+       the widest fallback font (DejaVu Sans: 25 px to spare in German, 5 px in English). The gap stays larger than the
+       focus ring (3 px + 2 px offset). */
     column-gap: calc(var(--space-2) - 2px);
   }
 
@@ -891,6 +892,16 @@ a.tag:hover {
 .faq h3 {
   margin-top: var(--space-5);
   margin-bottom: var(--space-2);
+}
+
+/* German trade names and product titles on the English "Useless knowledge" page (UnnuetzesWissen.astro): marked
+   lang="de" for screen readers, with English quotation marks, and the titles upright like the English one. */
+html:lang(en) q[lang='de'] {
+  quotes: '‘' '’' '“' '”';
+}
+
+.handelsbeispiele cite {
+  font-style: normal;
 }
 
 .quellen li {

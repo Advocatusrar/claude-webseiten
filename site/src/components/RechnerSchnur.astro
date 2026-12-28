@@ -3,20 +3,25 @@
 // Server-rendered with the default values of the reader's own parts (works without JavaScript); the script below
 // recalculates on input and fills in measured parts. Formula in src/lib/rechner.ts, constants in src/data/rechner.json,
 // texts in src/lib/rechner-schnur-texte.ts, the measured parts from the product data (src/lib/rechner-staebe.ts).
-// German only so far. It uses the classes of the other calculators, plus .ergebnis-gross (styles/global.css).
+// German and, with `sprache="en"`, English: the same markup and script, the section carries data-sprache. It uses the classes of the other calculators, plus .ergebnis-gross (styles/global.css).
 import { getCollection } from 'astro:content';
 import daten from '../data/rechner.json';
 import { einheitenSchuetzen } from '../lib/einheiten';
 import { berechneSchnur, type SchnurDaten } from '../lib/rechner';
 import { SCHNUR_ANKER } from '../lib/rechner-marke';
-import { SCHNUR_NAMEN, SCHNUR_TEXTE } from '../lib/rechner-schnur-texte';
+import { SCHNUR_LABELS_EN, SCHNUR_NAMEN, SCHNUR_TEXTE } from '../lib/rechner-schnur-texte';
 import { schnurTeile } from '../lib/rechner-staebe';
 import RechnerSchnurFeld from './RechnerSchnurFeld.astro';
+import type { Sprache } from '../lib/sprache';
 
+interface Props {
+  sprache?: Sprache;
+}
+const { sprache = 'de' } = Astro.props;
 const d = daten.schnur as SchnurDaten;
-const t = SCHNUR_TEXTE.de;
+const t = SCHNUR_TEXTE[sprache];
 const { regler } = d;
-const { staebe, striker, ohneLoch, loecher } = schnurTeile(await getCollection('produkte'), 'de');
+const { staebe, striker, ohneLoch, loecher } = schnurTeile(await getCollection('produkte'), sprache);
 const felder = { ...regler, loch_mm: d.loch.regler };
 // The note on the preset striker of this rod stays true only as long as its set brings the Wildo striker.
 const oursMitWildo = staebe.some(
@@ -47,6 +52,9 @@ const bereich = (name: keyof typeof regler) => {
   return t.bereich(r.min, r.max, r.einheit ?? '', r.default);
 };
 const lochBereich = t.bereich(d.loch.regler.min, d.loch.regler.max, d.loch.regler.einheit ?? '');
+/** A field of rechner.json with its label in the language of the page. */
+const inSprache = <R extends { label: string }>(name: keyof typeof SCHNUR_LABELS_EN, r: R): R =>
+  sprache === 'en' ? { ...r, label: SCHNUR_LABELS_EN[name] } : r;
 
 const start = berechneSchnur(
   {
@@ -59,7 +67,12 @@ const start = berechneSchnur(
 );
 ---
 
-<section class="rechner" data-rechner="schnur" aria-labelledby={SCHNUR_ANKER}>
+<section
+  class="rechner"
+  data-rechner="schnur"
+  data-sprache={sprache === 'en' ? 'en' : undefined}
+  aria-labelledby={SCHNUR_ANKER}
+>
   <h2 id={SCHNUR_ANKER}>{t.titel}</h2>
   <p>{t.einleitung}</p>
 
@@ -81,7 +94,12 @@ const start = berechneSchnur(
     </select>
     <p class="klein regler-tipp" id="sr-stab-info" data-stab-info data-geaendert={t.stabGeaendert} hidden />
   </div>
-  <RechnerSchnurFeld name="gesamtlaenge_cm" regler={regler.gesamtlaenge_cm} bereich={bereich('gesamtlaenge_cm')} />
+  <RechnerSchnurFeld
+    name="gesamtlaenge_cm"
+    regler={inSprache('gesamtlaenge_cm', regler.gesamtlaenge_cm)}
+    bereich={bereich('gesamtlaenge_cm')}
+    sprache={sprache}
+  />
 
   <div class="regler">
     <label for="sr-striker">{t.strikerFrage}</label>
@@ -100,14 +118,26 @@ const start = berechneSchnur(
     {t.messen}
   </p>
   <div class="regler-paar">
-    <RechnerSchnurFeld name="stab_cm" regler={regler.stab_cm} bereich={bereich('stab_cm')} tipp="sr-messen" />
-    <RechnerSchnurFeld name="striker_cm" regler={regler.striker_cm} bereich={bereich('striker_cm')} tipp="sr-messen" />
+    <RechnerSchnurFeld
+      name="stab_cm"
+      regler={inSprache('stab_cm', regler.stab_cm)}
+      bereich={bereich('stab_cm')}
+      tipp="sr-messen"
+      sprache={sprache}
+    />
+    <RechnerSchnurFeld
+      name="striker_cm"
+      regler={inSprache('striker_cm', regler.striker_cm)}
+      bereich={bereich('striker_cm')}
+      tipp="sr-messen"
+      sprache={sprache}
+    />
   </div>
 
   <fieldset>
     <legend>{t.schnurFrage}</legend>
     <div class="optionen">
-      {Object.entries(SCHNUR_NAMEN).map(([art, name]) => (
+      {Object.entries(SCHNUR_NAMEN[sprache]).map(([art, name]) => (
         <label>
           <input type="radio" name="sr-art" value={art} checked={art === 'shockcord'} />
           {name}
@@ -117,7 +147,12 @@ const start = berechneSchnur(
   </fieldset>
 
   <div data-loch hidden>
-    <RechnerSchnurFeld name="loch_mm" regler={d.loch.regler} bereich={lochBereich} />
+    <RechnerSchnurFeld
+      name="loch_mm"
+      regler={inSprache('loch_mm', d.loch.regler)}
+      bereich={lochBereich}
+      sprache={sprache}
+    />
   </div>
 
   <div class="ergebnis">
@@ -173,9 +208,10 @@ const start = berechneSchnur(
   } from '../lib/regler';
 
   const d = daten.schnur as SchnurDaten;
-  const t = SCHNUR_TEXTE.de;
 
   document.querySelectorAll<HTMLElement>('[data-rechner="schnur"]').forEach((root) => {
+    const sprache = root.dataset.sprache === 'en' ? 'en' : 'de';
+    const t = SCHNUR_TEXTE[sprache];
     const stabWahl = root.querySelector<HTMLSelectElement>('select[data-stab]')!;
     const strikerWahl = root.querySelector<HTMLSelectElement>('select[data-striker]')!;
     const ungemessen = root.querySelector<HTMLElement>('[data-ungemessen]')!;
@@ -187,12 +223,16 @@ const start = berechneSchnur(
     let getippt: number | undefined;
     let teile = '|';
     const ansage = erstelleAnsage(root);
-    const wert = verbindeRegler(root, () => {
-      // Both choices are checked: a change may concern either part.
-      const stabWeg = stab.abgleichen();
-      const strikerWeg = striker.abgleichen();
-      aktualisieren([stabWeg ? stab.info() : '', strikerWeg ? striker.info() : ''].join(' ').trim());
-    });
+    const wert = verbindeRegler(
+      root,
+      () => {
+        // Both choices are checked: a change may concern either part.
+        const stabWeg = stab.abgleichen();
+        const strikerWeg = striker.abgleichen();
+        aktualisieren([stabWeg ? stab.info() : '', strikerWeg ? striker.info() : ''].join(' ').trim());
+      },
+      sprache,
+    );
     const striker = verbindeStabAuswahl(root, wert, () => aktualisieren(''), {
       wahl: 'select[data-striker]',
       info: '[data-striker-info]',

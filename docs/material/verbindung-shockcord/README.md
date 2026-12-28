@@ -27,8 +27,8 @@ Schnurlänge und Puffer aller 12 Sets stimmen mit der alten Fassung überein.
 ## Offene Punkte
 
 - Fotos zum Artikel liefert der Betreiber nach.
-- Die englische Fassung (`buying-a-tether`, Feld `original`) folgt später. Bis dahin hat der Artikel keinen
-  Sprachumschalter, und der englische Ratgeber zeigt weiter seinen Punkt „Tether“.
+- Die englische Fassung (`site/src/content/blog-en/paracord-or-shock-cord.md`, Feld `original`, angelegt am 28.12.2026)
+  hat eigene Diagramme `schnur-*-en.svg` und denselben Schnur-Rechner auf Englisch.
 
 ## Geprüft am 4.12.2026
 

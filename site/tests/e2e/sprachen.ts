@@ -162,17 +162,22 @@ export const NICHT_BRITISCHES_DATUM = new RegExp(
  * - Düsseldorf: place name, location of the data centre (privacy policy);
  * - "Bayerisches Landesamt für Datenschutzaufsicht": official German name of the supervisory
  *   authority, given in brackets after its English name, so readers can find the authority;
- * - "Ödland XXL 20 cm": product name of a striker in the measurement table of buying-a-striker, written as the
- *   product is sold, as in the German original (6 December 2026). Only the whole name is exempt: "Ödland" alone or in
- *   another name stays checked. The other German product names there ("Lebe die Wildnis XXL", "Forest Fundamentals
- *   Beast 8 Zoll") have no word or character the check finds, so they need no entry.
+ * - "Ödland XXL": product name of a set, written as the product is sold, as in the German original: in full ("Ödland
+ *   XXL 20 cm") in the measurement tables (buying-a-striker, 6 December 2026; paracord-or-shock-cord, the FireCord table
+ *   of useless-knowledge), and since 28 December 2026 also as the short name without "20 cm" where the original uses it
+ *   (the paragraph on cords with extras on useless-knowledge, the sentence on the longest cord in
+ *   paracord-or-shock-cord). Only this name is exempt: "Ödland" alone or in another name stays checked. The other
+ *   German product names there ("Lebe die Wildnis XXL", "Forest Fundamentals Beast 8 Zoll") have no word or character
+ *   the check finds, so they need no entry.
  *
  * The link to the German legal version and the German entry of the language switcher are no
  * exceptions here: they are marked lang="de-DE" and handled as elements by the browser test, as are
- * German quotes marked lang="de" (blockquote, q) and the titles of German sources in the source list
- * of an English article (<cite lang="de">, field `sprache`, change 1.2 of the spec; in the Markdown
- * version unmarked, see ohneQuellentitel). German headwords that the label of such a source quotes are
- * exempt only there (HINWEIS_AUSNAHMEN). Anything else needs a new entry with its reason.
+ * German quotes marked lang="de" (blockquote, q, also the German trade names quoted on useless-knowledge), the titles
+ * of German sources in the source list of an English article (<cite lang="de">, field `sprache`, change 1.2 of the
+ * spec; in the Markdown version unmarked, see ohneQuellentitel) and the German product titles of the examples on
+ * useless-knowledge (<cite lang="de"> in the link of the example, field `deutsch`, 28 December 2026). German headwords
+ * that the label of such a source quotes are exempt only there (HINWEIS_AUSNAHMEN). Anything else needs a new entry
+ * with its reason.
  */
 export const AUSNAHMEN: readonly { text: string; grund: string }[] = [
   { text: SITE.betreiber.name, grund: 'Name des Betreibers (Anschrift)' },
@@ -183,7 +188,11 @@ export const AUSNAHMEN: readonly { text: string; grund: string }[] = [
     text: 'Bayerisches Landesamt für Datenschutzaufsicht',
     grund: 'amtlicher Name der Aufsichtsbehörde, in Klammern nach dem englischen Namen',
   },
-  { text: 'Ödland XXL 20 cm', grund: 'Produktname eines Strikers (Messtabelle in buying-a-striker)' },
+  {
+    text: 'Ödland XXL',
+    grund:
+      'Produktname eines Sets, ganz („Ödland XXL 20 cm“, Messtabellen) oder als Kurzname wie im Original (useless-knowledge, paracord-or-shock-cord)',
+  },
 ];
 
 /** Soft hyphen and zero-width characters: they hide a word from the pattern, not from readers. */

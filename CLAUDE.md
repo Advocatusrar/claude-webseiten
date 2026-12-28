@@ -56,6 +56,10 @@ Jede Änderung auf einem eigenen Feature-Zweig → Pull Request nach `main`. `ma
 nimmt nur Pull Requests mit grünen Checks an (`docs/ci-cd.md`). Sobald Staging steht:
 Feature-Zweig → Pull Request nach `staging` → Pull Request nach `main`.
 
+Gemergt wird nur nach ausdrücklichem Ja des Auftraggebers zu diesem Pull Request. Danach wartet der Lauf
+auf `main` (Status `waiting`) auf seine Freigabe: ihm den Link und die Schritte schicken („Review
+deployments“ → `production` → „Approve and deploy“), nach dem Deploy Skill `deploy-check`.
+
 Jeder Merge nach `main` deployt, dabei antwortet die Live-Seite einige Sekunden mit 404
 (`docs/server.md`). Mehrere fertige Pull Requests deshalb direkt nacheinander mergen (Entscheidung vom
 22.12.2026): Solange ein Lauf auf `main` läuft, ersetzt jeder weitere Merge den wartenden, es deployen
@@ -116,6 +120,11 @@ nur der erste und der letzte Stand.
 - Bricht eine Codeänderung Unit-Tests, blockiert der pre-commit-Hook den Commit: Der Bauagent staged
   nur, `tester` passt die Tests an, danach kommt beides in einen Commit. Agenten nutzen nie
   `--no-verify`.
+- Die CI baut mit der echten Adresse, lokal gilt der Platzhalter `www.example.org`. Tests bilden Adressen
+  mit `absoluteUrl()`. Vor dem Push bei neuen Seiten oder Links: `SITE_URL=https://funkenundstahl.de npm test`.
+- Neuer Artikel oder neuer Baustein im Artikel: lokal auch `email.spec.ts` fahren, er vergleicht die Links
+  der Markdown-Fassung mit der Seite. Playwright-Specs importieren nichts aus `src/`, das
+  `import.meta.env` liest (etwa `src/lib/url.ts`).
 
 ## Übersichtlichkeit bei sichtbaren Änderungen
 

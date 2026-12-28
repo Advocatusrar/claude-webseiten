@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 27.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 28.12.2026.
 
 ## Schreibweise
 
@@ -255,6 +255,39 @@ Stab, Striker und Schnur.
 | Hinweis (Spaltenkopf)                                 | note                                    | „Note“; in der Spalte bleibt ohne Hinweis „none“ („kein Hinweis“)                                                                                                                              |
 | keine Angabe                                          | no data                                 | Ein Begriff für leere Felder, überall („No information“ nicht verwenden)                                                                                                                       |
 
+## Schnur-Artikel und Schnur-Rechner
+
+Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffverlängerung“, „Stab-Verlängerung“,
+„Striker-Verlängerung“, „rechnerisch“ und „Shockcord“ stehen in den Tabellen oben und gelten hier genauso
+(„Griffverlängerung am Stab“: „handle extension at the rod“).
+
+| Deutsch | Englisch | Hinweis |
+| --- | --- | --- |
+| Pullback-Technik, Pullback | pull-back technique, pull-back | Stab zurückziehen, Striker hält still; mit Bindestrich |
+| Zuglänge | pull length | Weg eines Zugs ohne Schnur, von Handende zu Handende („from the end of one hand to the other“). Ein gezählter Zug bleibt „strike“ („155 strikes“); im Satz auch „the pull“ |
+| Schlaufenlänge, einfache Schlaufenlänge | loop length, single loop length | Vom Loch am Stab bis zum Loch am Striker; die Schlaufe läuft doppelt („the loop runs double“) |
+| Schlaufe von Loch zu Loch | loop from hole to hole | Im Rechner „Finished loop from hole to hole“ |
+| Sackstich | overhand knot |  |
+| Sackstich in Tropfenform | flat overhand knot | Verbindet die beiden Enden der Schlaufe (fachlich „offset overhand bend“) |
+| Werksschnur, mitgelieferte Schnur | original cord, supplied cord | „Werksschnur“ wie „Schnur ab Werk“: „original cord“; „mitgelieferte Schnur“: „supplied cord“ |
+| Verbindungsschnur | tether cord | Wo das Wort allein unter einer Zeichnung steht: „Cord“ (siehe Startseite) |
+| Zuschnitt, Schnur zuschneiden | cut length, cut the cord |  |
+| Reserve (Schnur) | reserve | Zugabe nur bei Paracord |
+| Zugabe für den Knoten | allowance for the knot |  |
+| undehnbare Schnur | non-stretch cord |  |
+| Dehnung (Shockcord), Gummikern | stretch, rubber core |  |
+| 275er, 425er, 550er (Paracord) | 275, 425, 550 (cord) | In Klammern hinter der Dicke nur die Zahl: „3 mm (425)“; im Satz auch „425 cord“ |
+| Typ II | Type II |  |
+| Strikergriff, Originalstriker | striker handle, original striker |  |
+| abgedeckte Züge, Modellrechnung | strikes covered, model calculation |  |
+| Profitipps | Pro tips |  |
+| FireCord | FireCord | Produktname von Live Fire Gear |
+| „Wie lang muss die Schnur sein?“ (Titel des Schnur-Rechners) | „How long does the cord need to be?“ | Anker in beiden Sprachen `#rechner-schnur` |
+| Schnur-Rechner | cord calculator |  |
+| Welcher Striker?, Eigener Striker | Which striker?, Your own striker | Wie „Welcher Stab?“ und „Eigener Stab“ |
+| Kleinstes Loch an Stab und Striker | Smallest hole in the rod and striker | Feld des Schnur-Rechners |
+| Grobe Orientierung | Rough guide | Hinweis im Schnur-Rechner; „Grobe Schätzung“ bleibt „Rough estimate“ |
+
 ## Rechner
 
 | Deutsch                                       | Englisch                                    |
@@ -422,6 +455,30 @@ Stab, Striker und Schnur.
 | Hilfsorganisation                                                                                                                           | first aid organisation                                                                              | „bei einer Hilfsorganisation nachlesen“: „read up on it from a first aid organisation“                                                                                                                                                                                                                                                                                                                |
 | Verweis für Leser, Inhalt von mir noch nicht geprüft                                                                                        | reference for readers, content not yet checked by me                                                | Klammerzusatz an Quellentiteln                                                                                                                                                                                                                                                                                                                                                                        |
 
+## Unnützes Wissen
+
+| Deutsch                                                      | Englisch                                           | Hinweis                                                                                          |
+| ------------------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Unnützes Wissen (Menü, Brotkrume); Unnützes Wissen für Nerds (H1, Titel) | Useless knowledge; Useless knowledge for nerds     | `/en/useless-knowledge/`                                                                         |
+| Kuriose Fundstücke, Kuriositäten                             | curious finds, curiosities                         | Beschreibung der Seite „Unnützes Wissen“                                                         |
+| im Handel (Bezeichnungen des Strikers)                       | in German-language shops                           | Wo es um deutsche Handelsbezeichnungen geht; „deutschsprachige Shops“: „German-language shops“   |
+| „Schaber“, „Multifunktionsschaber“, „Multitool-Schaber“, „Multitool-Striker“, „Multifunktions-Striker“ (als zitierte Handelsbezeichnung) | bleiben deutsch, beim ersten Vorkommen mit (scraper), (multifunction scraper), (multi-tool scraper), (multi-tool striker), (multifunction striker) | Nur auf „Useless knowledge“, dort als `<q lang="de">`; im übrigen Text gilt „multi-tool striker“ |
+| Stichprobe                                                   | sample                                             |                                                                                                  |
+| Stand (einer Stichprobe, einer Quelle)                       | as of                                              | „Stand Dezember 2026“: „as of December 2026“; nicht „last checked“                               |
+| Anbieter, laut Anbieter                                      | seller, according to the seller                    | Oberbegriff für Hersteller und Händler; „laut Hersteller“ bleibt „according to the manufacturer“ |
+| Hersteller-Shop                                              | manufacturer’s shop                                |                                                                                                  |
+| Produkttitel (bei Amazon)                                    | product title (on Amazon)                          |                                                                                                  |
+| Katalog                                                      | catalogue                                          | Britisch; im Quellentitel „Wildo Catalog 2023“ bleibt die Schreibung der Quelle                  |
+| bei <Shop> (Zusatz am Produkttitel)                          | at <shop>                                          | Eigener Zusatz der Website, wird übersetzt                                                       |
+| roter Faden (in FireCord)                                    | red strand                                         | Wie im Artikel `paracord-or-shock-cord`                                                          |
+| Baumwollfaden                                                | cotton thread                                      |                                                                                                  |
+| gewachster Docht                                             | waxed wick                                         |                                                                                                  |
+| gewachste Jute                                               | waxed jute                                         | Wie auf der Produktseite des Beast 8                                                             |
+| Angelschnur                                                  | fishing line                                       | Wie auf der Produktseite des Beast 8                                                             |
+| Draht, Kupferdraht                                           | wire, copper wire                                  |                                                                                                  |
+| Reflektorstreifen                                            | reflective strips                                  |                                                                                                  |
+| Mantel (der Schnur)                                          | sheath                                             |                                                                                                  |
+
 ## Themen
 
 | ID           | Deutsch    | Englisch  |
@@ -463,8 +520,8 @@ veröffentlicht ist; die Übersetzung bekommt genau diesen Slug.
 | `feuerstahl-worauf-achten`           | `buying-a-ferro-rod`               | veröffentlicht                                                                                                             |
 | `striker-worauf-achten`              | `buying-a-striker`                 | veröffentlicht                                                                                                             |
 | `feuerstahl-fuer-linkshaender`       | `ferro-rods-for-left-handers`      | geplant (deutsches Original ist Entwurf); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`, `ferro-rods-with-children` |
-| `feuerstahl-stablaenge`              | `ferro-rod-length`                 | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-striker`                                            |
-| `verbindung-shockcord-worauf-achten` | `buying-a-tether`                  | geplant (deutsches Original veröffentlicht); verlinkt in `buying-a-ferro-rod`, `buying-a-striker`                           |
+| `feuerstahl-stablaenge`              | `ferro-rod-length`                 | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-striker`, `paracord-or-shock-cord`                         |
+| `verbindung-shockcord-worauf-achten` | `paracord-or-shock-cord`           | veröffentlicht; verlinkt in `buying-a-ferro-rod`, `buying-a-striker`                                                        |
 | `feuer-machen-regeln-sicherheit`     | `lighting-a-fire-rules-and-safety` | geplant (deutscher Artikel noch nicht angelegt); verlinkt in `buying-a-ferro-rod`, `ferro-rods-with-children`              |
 
 ## Produktseiten und ihre englischen Adressen
