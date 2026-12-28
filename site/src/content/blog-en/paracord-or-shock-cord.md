@@ -1,9 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-27): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Paracord or shock cord on a fire starter?"
 description: "Shock cord stretches as you pull back. With paracord, a loop length of about 50 cm plus the knot is usually enough, measured on twelve ferro rods."
 pubDate: 2026-12-28
-stand: 2026-12-27
+stand: 2026-12-28
+updatedDate: 2026-12-28
 autor: "Andreas Bauer"
 themen: ["verbindung", "feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
@@ -41,7 +42,7 @@ How important the tether is only becomes clear on closer inspection. You should 
 - With the striker, too, the length of the handle is decisive. The way you hold it determines the handle extension.
 - As a basic rule, the more handle there is, the less extra paracord you need for the total length.
 - The overall length of the ferro rod is another factor to take into account for the total length of paracord. There is more on this in the article on [rod length](../ferro-rod-length/).
-- Another point is the scraping technique (an article on scraping techniques will follow). With the [pull-back technique](../how-to-use-a-ferro-rod/), for example, you need more paracord for the movement, but the risk of shoving the tinder away with the striker is lower.
+- Another point is the scraping technique (an article on scraping techniques will follow). With the [pull-back technique](../how-to-use-a-ferro-rod/), for example, you hold the striker still and pull the rod back. You need more paracord for the movement, but the tinder is more likely to stay in place.
 
 ## How the pull-back technique works
 

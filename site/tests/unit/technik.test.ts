@@ -2,9 +2,11 @@
 // "Stil": children and beginners hold the striker still and pull the rod back, the rod hangs in the air; experienced
 // users push). Runs in "npm test"; tests/e2e/technik.spec.ts checks every delivered page.
 // Found must be every sentence the operator replaced on 23 December 2026 (package 10, German and English, written out
-// below as they stood) and a few more of the same kind; not found the sentences that replaced them, sentences for
-// experienced users, negations („liegt nicht auf dem Boden“) and words that only look alike (Messschieber, stabil,
-// "on grounds relating to", non-flammable ground under the tinder).
+// below as they stood), the sentence replaced on 28 December 2026 (the tinder pushed away with the striker,
+// „wegzuschieben“ / "shoving", in the article on paracord and shock cord; site/CLAUDE.md: no text speaks of it) and a few
+// more of the same kind (the infinitive with „zu“, every form of "shove"); not found the sentences that replaced them,
+// sentences for experienced users, negations („liegt nicht auf dem Boden“) and words that only look alike (Messschieber,
+// stabil, aufzuschieben, shovel, "on grounds relating to", non-flammable ground under the tinder).
 import { describe, expect, it } from 'vitest';
 import { htmlBloecke, markdownBloecke, technikFunde, type Art } from '../e2e/technik';
 
@@ -53,7 +55,17 @@ const ALT: [Sprache, string, Art[]][] = [
     'Arbeitsweg: Wie lang ist die Strecke, über die der Striker fährt, und wie nah kommen die Finger der haltenden Hand daran? Lässt sich die Bewegung vom Körper weg ausführen?',
     ['schieben'],
   ],
+  // German, as it stood before 28 December 2026 (verbindung-shockcord-worauf-achten, the link text without its target)
+  [
+    'de',
+    'Ein weiterer Punkt ist die Schabtechnik (Artikel zu den Schabtechniken folgt). Bei der Pullback-Technik wird zum Beispiel zwar mehr Paracord für die Bewegung benötigt, dafür ist die Gefahr niedriger, den Zunder mit dem Striker wegzuschieben.',
+    ['schieben'],
+  ],
   // German, more of the same kind
+  ['de', 'Achte darauf, den Zunder nicht mit dem Striker wegzuschieben.', ['schieben']],
+  ['de', 'Es braucht Übung, den Striker am Stab entlangzuschieben.', ['schieben']],
+  ['de', 'Versuche, den Striker vom Körper wegzuschieben.', ['schieben']],
+  ['de', 'Am Anfang fällt es leichter, den Striker am Feuerstahl nach vorn vorzuschieben.', ['schieben']],
   ['de', 'Halte den Striker in der rechten Hand. Zieh vom Körper weg.', ['schieben']],
   ['de', 'Setz den Striker oben an und schieb ihn am Stab nach unten.', ['schieben']],
   ['de', 'Stell den Feuerstab auf einen nicht brennbaren Boden.', ['boden']],
@@ -97,7 +109,16 @@ const ALT: [Sprache, string, Art[]][] = [
     'Striking path: How long is the distance over which the striker moves, and how close do the fingers of the holding hand come to it? Can the movement be made away from the body?',
     ['schieben'],
   ],
+  // English, as it stood before 28 December 2026 (paracord-or-shock-cord, the link text without its target)
+  [
+    'en',
+    'Another point is the scraping technique (an article on scraping techniques will follow). With the pull-back technique, for example, you need more paracord for the movement, but the risk of shoving the tinder away with the striker is lower.',
+    ['schieben'],
+  ],
   // English, more of the same kind
+  ['en', 'Shove the striker down the rod.', ['schieben']],
+  ['en', 'Take care that the striker never shoves the tinder off its base.', ['schieben']],
+  ['en', 'Shoved along the ferro rod, the striker throws sparks.', ['schieben']],
   ['en', 'Place the rod on non-flammable ground.', ['boden']],
   ['en', 'Pull the rod back. It rests on the ground while you do so.', ['boden']],
   ['en', 'Inexperienced users push the striker along the rod.', ['schieben']],
@@ -145,6 +166,16 @@ const NEU: [Sprache, string][] = [
     'Arbeitsweg: Wie lang ist die Strecke, an der der Striker schabt, und wie nah kommen die Finger der haltenden Hand daran? Lassen sich die Funken gezielt auf den Zunder richten?',
   ],
   ['de', 'Den Feuerstab möglichst nah am Zunder ansetzen.'],
+  // German, as approved on 28 December 2026
+  [
+    'de',
+    'Ein weiterer Punkt ist die Schabtechnik (Artikel zu den Schabtechniken folgt). Bei der Pullback-Technik hältst du zum Beispiel den Striker starr und ziehst den Stab zurück. Dafür wird zwar mehr Paracord für die Bewegung benötigt, aber der Zunder bleibt eher an seinem Platz.',
+  ],
+  // German, for experienced users, without the rod or the striker in the block, look-alikes of „zuschieben“
+  ['de', 'Geübte: Es braucht Übung, den Striker am Stab entlangzuschieben.'],
+  ['de', 'Für Geübte ist es leichter, den Striker vom Körper wegzuschieben.'],
+  ['de', 'Ein Windstoß reicht, um ein loses Zundernest wegzuschieben.'],
+  ['de', 'Den Kauf eines Feuerstahls aufzuschieben lohnt sich nicht.'],
   // German, unchanged and look-alikes
   [
     'de',
@@ -195,6 +226,15 @@ const NEU: [Sprache, string][] = [
     'en',
     'Striking path: How long is the section the striker scrapes along, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?',
   ],
+  // English, as approved on 28 December 2026
+  [
+    'en',
+    'Another point is the scraping technique (an article on scraping techniques will follow). With the pull-back technique, for example, you hold the striker still and pull the rod back. You need more paracord for the movement, but the tinder is more likely to stay in place.',
+  ],
+  // English, for experienced users, without the rod or the striker in the block, look-alikes of "shove"
+  ['en', 'Experienced users: shove the striker along the rod, away from your body.'],
+  ['en', 'A gust of wind is enough to shove a loose tinder nest aside.'],
+  ['en', 'Clear the snow with a shovel before you use the ferro rod.'],
   // English, unchanged and look-alikes
   [
     'en',

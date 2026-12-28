@@ -1,9 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-27): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Paracord oder Shockcord am Feuerstarter?"
 description: "Shockcord dehnt sich beim Zurückziehen mit. Bei Paracord reichen meist rund 50 cm Schlaufenlänge plus Knoten, gemessen an zwölf Feuerstählen."
 pubDate: 2026-12-27
-stand: 2026-12-27
+stand: 2026-12-28
+updatedDate: 2026-12-28
 autor: "Andreas Bauer"
 themen: ["verbindung", "feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
@@ -48,7 +49,7 @@ Wie wichtig die Verbindung ist, kommt erst bei genauerer Betrachtung ans Tagesli
 - Auch beim Striker ist die Länge des Griffs entscheidend. Die Handhaltung bedingt die Griffverlängerung.
 - Grundsätzlich gilt: Je mehr Griff vorhanden ist, desto weniger zusätzliches Paracord wird für die Gesamtlänge benötigt.
 - Die gesamte Stablänge des Feuerstahls ist ein zusätzlicher Faktor, der bei der Gesamtlänge des Paracords berücksichtigt werden sollte. Mehr dazu steht im Artikel zur [Stablänge](../feuerstahl-stablaenge/).
-- Ein weiterer Punkt ist die Schabtechnik (Artikel zu den Schabtechniken folgt). Bei der [Pullback-Technik](../feuerstahl-benutzen/) wird zum Beispiel zwar mehr Paracord für die Bewegung benötigt, dafür ist die Gefahr niedriger, den Zunder mit dem Striker wegzuschieben.
+- Ein weiterer Punkt ist die Schabtechnik (Artikel zu den Schabtechniken folgt). Bei der [Pullback-Technik](../feuerstahl-benutzen/) hältst du zum Beispiel den Striker starr und ziehst den Stab zurück. Dafür wird zwar mehr Paracord für die Bewegung benötigt, aber der Zunder bleibt eher an seinem Platz.
 
 ## So funktioniert die Pullback-Technik
 

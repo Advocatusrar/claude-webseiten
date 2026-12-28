@@ -1,6 +1,6 @@
 // Site header and footer as Base.astro renders them (Astro container), German and English: the entries of the main
-// navigation in their order (Start / Home, comparison, set finder, calculators, blog, "Unnützes Wissen" / "Useless
-// knowledge", about me; written out in tests/e2e/hauptnavigation.ts and held against SEITEN there), which of them is marked
+// navigation in their order (Start / Home, comparison, set finder, calculators, blog, "Unnützes Wissen" / "Trivia" (since
+// 28 December 2026), about me; written out in tests/e2e/hauptnavigation.ts and held against SEITEN there), which of them is marked
 // current (the calculators on their own page, /rechner/ and /en/calculators/, the set finder on /set-finder/ and
 // /en/set-finder/; none on the contact page, which left the menu for the footer by the operator's decision of
 // 14 December 2026, nor on the legal pages), the menu button for small screens with the navigation it controls, the
@@ -108,7 +108,7 @@ describe('main navigation', () => {
     ['en/blog/', 'en', 'Blog', 'page'],
     ['en/blog/how-to-use-a-ferro-rod/', 'en', 'Blog', 'true'],
     ['en/blog/audience/beginners/', 'en', 'Blog', 'true'],
-    ['en/useless-knowledge/', 'en', 'Useless knowledge', 'page'],
+    ['en/useless-knowledge/', 'en', 'Trivia', 'page'],
     ['en/about/', 'en', 'About me', 'page'],
     ['en/contact/', 'en', undefined, undefined],
     ['en/privacy/', 'en', undefined, undefined],

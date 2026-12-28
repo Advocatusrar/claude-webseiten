@@ -86,7 +86,8 @@ const SEITE = {
     komponente: UnnuetzesWissenEn,
     pfad: 'en/useless-knowledge/',
     h1: 'Useless knowledge for nerds',
-    menuename: 'Useless knowledge',
+    // the menu name since 28 December 2026 (operator's decision); H1, title and address stay
+    menuename: 'Trivia',
     start: 'Home',
     lang: 'en-GB',
     tabelle: 'Table',
