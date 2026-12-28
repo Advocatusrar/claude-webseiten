@@ -5,7 +5,8 @@
 //   page), no number is followed by a normal space or line break and a unit, also not with inline markup (bold, a link
 //   …) between them. Code is left out. The one exception: the entries (<option>) of the dropdowns of the calculators
 //   ("Welcher Stab?" / "Which rod?"), on the calculators pages and wherever a calculator stands (section.rechner
-//   [data-rechner], the cord calculator in its article since 27 December 2026: „Forest Fundamentals Beast 8 Zoll“);
+//   [data-rechner], the cord calculator in its article since 27 December 2026: „Forest Fundamentals Beast 8 Zoll“, and
+//   in its English translation since 28 December 2026: „Forest Fundamentals Beast 8 (8 inch)“);
 //   the dropdowns of other components (the set finder) are not excepted. The texts the scripts of the calculators and
 //   the set finder write after a change: rechner.spec.ts, comparison-rechner.spec.ts, setfinder.spec.ts,
 //   rechner-schnur.spec.ts.
@@ -18,8 +19,9 @@
 //   calculators, set finder also in its templates, after the fire-lighting course; for the about page, which lists the
 //   measuring instruments no more since 23 December 2026 and has no number with a unit, the test method page, where they
 //   are, "0,01 g" among them) and on every product page,
-//   entries of the calculators' dropdowns, units after a normal space in the head, the attributes, the Markdown versions
-//   and llms.txt, and the module with the list of units among the scripts.
+//   entries of the calculators' dropdowns (in each language also those of the cord calculator in its article, with a
+//   number and its unit among them), units after a normal space in the head, the attributes, the Markdown versions and
+//   llms.txt, and the module with the list of units among the scripts.
 // The units: einheiten.ts (written out, not read from src/lib/einheiten.ts); the rule case by case:
 // tests/unit/einheiten.test.ts. The tests only fetch files (no browser page) and run in one project per language.
 import { expect, test, type APIRequestContext } from '@playwright/test';
@@ -65,13 +67,23 @@ const attribute = (html: string) =>
 /** Pages per language, paths without base. */
 const SEITEN: Record<
   Sprache,
-  { artikel: RegExp; produkte: RegExp; markdown: string[]; rechner: string; setfinder: string; mitEinheit: string[] }
+  {
+    artikel: RegExp;
+    produkte: RegExp;
+    markdown: string[];
+    rechner: string;
+    /** The article with the cord calculator and a dropdown entry of it with a number and its unit. */
+    schnur: { pfad: string; eintrag: string };
+    setfinder: string;
+    mitEinheit: string[];
+  }
 > = {
   de: {
     artikel: /^blog\/(?!zielgruppe\/)[^/]+\/$/,
     produkte: /^vergleichstest\/[^/]+\/$/,
     markdown: ['testmethode/', 'datenschutz/', 'impressum/'],
     rechner: 'rechner/',
+    schnur: { pfad: 'blog/verbindung-shockcord-worauf-achten/', eintrag: 'Forest Fundamentals Beast 8 Zoll' },
     setfinder: 'set-finder/',
     mitEinheit: ['vergleichstest/', 'rechner/', 'set-finder/', 'nach-dem-feuerkurs/', 'testmethode/'],
   },
@@ -80,6 +92,7 @@ const SEITEN: Record<
     produkte: /^en\/comparison\/[^/]+\/$/,
     markdown: ['en/test-method/', 'en/privacy/', 'en/legal-notice/'],
     rechner: 'en/calculators/',
+    schnur: { pfad: 'en/blog/buying-a-tether/', eintrag: 'Forest Fundamentals Beast 8 (8 inch)' },
     setfinder: 'en/set-finder/',
     mitEinheit: [
       'en/comparison/',
@@ -116,6 +129,8 @@ for (const sprache of ['de', 'en'] as const) {
       const gesehen = { kopf: 0, attribute: 0, markdown: 0, llms: 0, vorlagen: 0, optionen: 0 };
       /** Pages other than the calculators page with a calculator and its dropdown (the exception there too). */
       const optionenWoanders = new Set<string>();
+      /** The dropdown entries of the calculators, per page. */
+      const optionenJeSeite = new Map<string, string[]>();
       /** Protected units in the visible text, per page. */
       const geschuetzt = new Map<string, number>();
       const markdownPfade = new Set<string>();
@@ -140,6 +155,10 @@ for (const sprache of ['de', 'en'] as const) {
         text = text.replace(/<section\b[^>]*\sdata-rechner="[^"]*"[^>]*>[\s\S]*?<\/section>/g, (rechner) => {
           const optionen = rechner.match(/<option\b[^>]*>[\s\S]*?<\/option>/g) ?? [];
           gesehen.optionen += optionen.length;
+          optionenJeSeite.set(pfad, [
+            ...(optionenJeSeite.get(pfad) ?? []),
+            ...optionen.map((o) => o.replace(/<[^>]*>/g, '').trim()),
+          ]);
           if (pfad !== s.rechner) optionenWoanders.add(pfad);
           return rechner.replace(/<option\b[^>]*>[\s\S]*?<\/option>/g, '|');
         });
@@ -188,11 +207,15 @@ for (const sprache of ['de', 'en'] as const) {
       expect(markdownPfade.size, 'Markdown-Fassungen').toBe(artikel);
       expect(gesehen.vorlagen, 'geschützte Einheiten in den Vorlagen des Set-Finders').toBeGreaterThan(0);
       expect(gesehen.optionen, 'Einträge der Auswahl im Rechner (die Ausnahme)').toBeGreaterThan(0);
-      // control: the cord calculator in its article (German only) is excepted too
-      if (sprache === 'de')
-        expect([...optionenWoanders], 'Seiten mit Rechner außerhalb der Rechnerseite').toContain(
-          'blog/verbindung-shockcord-worauf-achten/',
-        );
+      // control: the cord calculator in its article is excepted too, in each language (English since 28 December 2026),
+      // with an entry where a normal space stands between a number and its unit
+      expect([...optionenWoanders], 'Seiten mit Rechner außerhalb der Rechnerseite').toContain(s.schnur.pfad);
+      const eintraege = optionenJeSeite.get(s.schnur.pfad) ?? [];
+      expect(eintraege, `${s.schnur.pfad}: Einträge der Auswahl`).toContain(s.schnur.eintrag);
+      expect(
+        treffer(mitNb(s.schnur.eintrag), OFFEN),
+        `${s.schnur.eintrag}: Zahl und Einheit mit normalem Leerzeichen`,
+      ).not.toEqual([]);
       expect(gesehen.kopf, 'Einheiten nach normalem Leerzeichen im Kopf').toBeGreaterThan(0);
       expect(gesehen.attribute, 'Einheiten nach normalem Leerzeichen in Attributen').toBeGreaterThan(0);
       expect(gesehen.markdown, 'Einheiten nach normalem Leerzeichen in den Markdown-Fassungen').toBeGreaterThan(0);

@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="893" viewBox="0 0 420 893" role="img">
+  <title>Which cord fits through the holes?</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; fill: #1d2620; }
+    .titel { font-size: 20px; font-weight: 700; }
+    .unter, .wert { font-size: 14px; }
+    .name { font-size: 15px; font-weight: 700; }
+    .flaeche { fill: #fffdf8; stroke: #d3ccbc; }
+    .achse { stroke: #7f7866; stroke-width: 1; }
+    .marke { stroke: #1d2620; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .f1 { fill: #2b5a37; }
+    .hohl { fill: #fffdf8; stroke: #1d2620; stroke-width: 2; }
+    .verb { stroke: #8f8773; stroke-width: 3; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ebe8de; }
+      .flaeche { fill: #19211b; stroke: #364238; }
+      .achse { stroke: #84927f; }
+      .marke { stroke: #ebe8de; }
+      .f1 { fill: #7fc48f; }
+      .hohl { fill: #19211b; stroke: #ebe8de; }
+      .verb { stroke: #728070; }
+    }
+  </style>
+  <rect class="flaeche" x="0.5" y="0.5" width="419" height="892" rx="9.5"/>
+  <text class="titel" x="16" y="30">Which cord fits</text>
+  <text class="titel" x="16" y="54">through the holes?</text>
+  <text class="unter" x="16" y="76"><tspan x="16" dy="0">Hole diameter in mm, on the right: rod / striker.</tspan><tspan x="16" dy="18">Measured from a photo.</tspan></text>
+  <circle class="f1" cx="23" cy="121" r="5"/>
+  <text class="unter" x="38" y="126">Hole in the rod</text>
+  <rect class="hohl" x="166" y="114" width="14" height="14" rx="1"/>
+  <text class="unter" x="188" y="126">Hole in the striker</text>
+  <line class="marke" x1="23" y1="138" x2="23" y2="152"/>
+  <text class="unter" x="38" y="150">Cord at 2.4 mm (275), 3 mm (425)</text>
+  <text class="unter" x="38" y="168">and 4 mm (550)</text>
+  <text class="name" x="48" y="194" text-anchor="middle">2.4</text>
+  <text class="name" x="90" y="194" text-anchor="middle">3</text>
+  <text class="name" x="160" y="194" text-anchor="middle">4</text>
+  <text class="name" x="16" y="219">Exotac polySTRIKER XL</text>
+  <text class="wert" x="404" y="219" text-anchor="end">7.30/7.30</text>
+  <line class="marke" x1="48" y1="225" x2="48" y2="245"/>
+  <line class="marke" x1="90" y1="225" x2="90" y2="245"/>
+  <line class="marke" x1="160" y1="225" x2="160" y2="245"/>
+  <rect class="hohl" x="384" y="228" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="391" cy="235" r="5"/>
+  <text class="name" x="16" y="263">Ours Furtif XL</text>
+  <text class="wert" x="404" y="263" text-anchor="end">5.71/6.01</text>
+  <line class="marke" x1="48" y1="269" x2="48" y2="289"/>
+  <line class="marke" x1="90" y1="269" x2="90" y2="289"/>
+  <line class="marke" x1="160" y1="269" x2="160" y2="289"/>
+  <line class="verb" x1="279.7" y1="279" x2="300.7" y2="279"/>
+  <rect class="hohl" x="293.7" y="272" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="279.7" cy="279" r="5"/>
+  <text class="name" x="16" y="307">Outdoor Ninja The Legend XXXL</text>
+  <text class="wert" x="404" y="307" text-anchor="end">5.45/5.91</text>
+  <line class="marke" x1="48" y1="313" x2="48" y2="333"/>
+  <line class="marke" x1="90" y1="313" x2="90" y2="333"/>
+  <line class="marke" x1="160" y1="313" x2="160" y2="333"/>
+  <line class="verb" x1="261.5" y1="323" x2="293.7" y2="323"/>
+  <rect class="hohl" x="286.7" y="316" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="261.5" cy="323" r="5"/>
+  <text class="name" x="16" y="351">Bushmen Hardy XL</text>
+  <text class="wert" x="404" y="351" text-anchor="end">4.37/5.02</text>
+  <line class="marke" x1="48" y1="357" x2="48" y2="377"/>
+  <line class="marke" x1="90" y1="357" x2="90" y2="377"/>
+  <line class="marke" x1="160" y1="357" x2="160" y2="377"/>
+  <line class="verb" x1="185.9" y1="367" x2="231.4" y2="367"/>
+  <rect class="hohl" x="224.4" y="360" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="185.9" cy="367" r="5"/>
+  <text class="name" x="16" y="395">Forest Fundamentals Beast 8 (8 inch)</text>
+  <text class="wert" x="404" y="395" text-anchor="end">4.27/5.92</text>
+  <line class="marke" x1="48" y1="401" x2="48" y2="421"/>
+  <line class="marke" x1="90" y1="401" x2="90" y2="421"/>
+  <line class="marke" x1="160" y1="401" x2="160" y2="421"/>
+  <line class="verb" x1="178.9" y1="411" x2="294.4" y2="411"/>
+  <rect class="hohl" x="287.4" y="404" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="178.9" cy="411" r="5"/>
+  <text class="name" x="16" y="439">Ödland XXL 20 cm</text>
+  <text class="wert" x="404" y="439" text-anchor="end">4.07/6.51</text>
+  <line class="marke" x1="48" y1="445" x2="48" y2="465"/>
+  <line class="marke" x1="90" y1="445" x2="90" y2="465"/>
+  <line class="marke" x1="160" y1="445" x2="160" y2="465"/>
+  <line class="verb" x1="164.9" y1="455" x2="335.7" y2="455"/>
+  <rect class="hohl" x="328.7" y="448" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="164.9" cy="455" r="5"/>
+  <text class="name" x="16" y="483">Light My Fire Army</text>
+  <text class="wert" x="404" y="483" text-anchor="end">4.38/4.05</text>
+  <line class="marke" x1="48" y1="489" x2="48" y2="509"/>
+  <line class="marke" x1="90" y1="489" x2="90" y2="509"/>
+  <line class="marke" x1="160" y1="489" x2="160" y2="509"/>
+  <line class="verb" x1="186.6" y1="499" x2="163.5" y2="499"/>
+  <rect class="hohl" x="156.5" y="492" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="186.6" cy="499" r="5"/>
+  <text class="name" x="16" y="527">Ember Rock XXL</text>
+  <text class="wert" x="404" y="527" text-anchor="end">3.94/6.74</text>
+  <line class="marke" x1="48" y1="533" x2="48" y2="553"/>
+  <line class="marke" x1="90" y1="533" x2="90" y2="553"/>
+  <line class="marke" x1="160" y1="533" x2="160" y2="553"/>
+  <line class="verb" x1="155.8" y1="543" x2="351.8" y2="543"/>
+  <rect class="hohl" x="344.8" y="536" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="155.8" cy="543" r="5"/>
+  <text class="name" x="16" y="571">Newaner XXL</text>
+  <text class="wert" x="404" y="571" text-anchor="end">3.84/6.42</text>
+  <line class="marke" x1="48" y1="577" x2="48" y2="597"/>
+  <line class="marke" x1="90" y1="577" x2="90" y2="597"/>
+  <line class="marke" x1="160" y1="577" x2="160" y2="597"/>
+  <line class="verb" x1="148.8" y1="587" x2="329.4" y2="587"/>
+  <rect class="hohl" x="322.4" y="580" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="148.8" cy="587" r="5"/>
+  <text class="name" x="16" y="615">Lebe die Wildnis XXL</text>
+  <text class="wert" x="404" y="615" text-anchor="end">3.24/4.76</text>
+  <line class="marke" x1="48" y1="621" x2="48" y2="641"/>
+  <line class="marke" x1="90" y1="621" x2="90" y2="641"/>
+  <line class="marke" x1="160" y1="621" x2="160" y2="641"/>
+  <line class="verb" x1="106.8" y1="631" x2="213.2" y2="631"/>
+  <rect class="hohl" x="206.2" y="624" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="106.8" cy="631" r="5"/>
+  <text class="name" x="16" y="659">Wildo Fire-Flash Pro Large</text>
+  <text class="wert" x="404" y="659" text-anchor="end">3.08/2.74</text>
+  <line class="marke" x1="48" y1="665" x2="48" y2="685"/>
+  <line class="marke" x1="90" y1="665" x2="90" y2="685"/>
+  <line class="marke" x1="160" y1="665" x2="160" y2="685"/>
+  <line class="verb" x1="95.6" y1="675" x2="71.8" y2="675"/>
+  <rect class="hohl" x="64.8" y="668" width="14" height="14" rx="1"/>
+  <circle class="f1" cx="95.6" cy="675" r="5"/>
+  <text class="name" x="16" y="703">Sharpal 129N (striker only)</text>
+  <text class="wert" x="404" y="703" text-anchor="end">4.84</text>
+  <line class="marke" x1="48" y1="709" x2="48" y2="729"/>
+  <line class="marke" x1="90" y1="709" x2="90" y2="729"/>
+  <line class="marke" x1="160" y1="709" x2="160" y2="729"/>
+  <rect class="hohl" x="211.8" y="712" width="14" height="14" rx="1"/>
+  <line class="achse" x1="16" y1="733" x2="404" y2="733"/>
+  <line class="achse" x1="20" y1="733" x2="20" y2="739"/>
+  <text class="wert" x="20" y="754" text-anchor="middle">2</text>
+  <line class="achse" x1="90" y1="733" x2="90" y2="739"/>
+  <text class="wert" x="90" y="754" text-anchor="middle">3</text>
+  <line class="achse" x1="160" y1="733" x2="160" y2="739"/>
+  <text class="wert" x="160" y="754" text-anchor="middle">4</text>
+  <line class="achse" x1="230" y1="733" x2="230" y2="739"/>
+  <text class="wert" x="230" y="754" text-anchor="middle">5</text>
+  <line class="achse" x1="300" y1="733" x2="300" y2="739"/>
+  <text class="wert" x="300" y="754" text-anchor="middle">6</text>
+  <line class="achse" x1="370" y1="733" x2="370" y2="739"/>
+  <text class="wert" x="370" y="754" text-anchor="middle">7</text>
+  <text class="name" x="16" y="783">3 mm fits all 11 sets, 4 mm fits 7.</text>
+  <text class="unter" x="16" y="803"><tspan x="16" dy="0">On the Wildo striker (2.74 mm), the soft 425</tspan><tspan x="16" dy="18">cord still goes through. Otherwise calculated</tspan><tspan x="16" dy="18">for non-stretch cord. For the Ours Furtif XL, the</tspan><tspan x="16" dy="18">original striker’s hole counts. Silent Bushcraft</tspan><tspan x="16" dy="18">XXXL is left out: it has no hole.</tspan></text>
+</svg>

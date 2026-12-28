@@ -47,21 +47,35 @@
 //   by side at 390 px with the default font size in both fonts (part A 1: the calculator is shorter on a phone). The
 //   article page with these widths and sizes is in messfaelle() of schriftgroesse.ts (SCHNUR_RECHNER), so that
 //   projekt-gleich.spec.ts guards the case.
+// - In English (since 28 December 2026, en/blog/buying-a-tether/): the same component and script, so only what differs
+//   in words and numbers, in one page load (desktop-dunkel; the German use runs in mobil-hell): as loaded 15 / 5 / 7 and
+//   „Cut 105 cm of shock cord.“; the Wildo set fills 11 / 6.5 / 5.5 (decimal point) and with paracord the hole 2.74 of
+//   the Wildo striker, the line „Paracord up to 3 mm (425) … because it is soft enough.“, shown and announced; „9.5“
+//   typed is read, the choice jumps to „Your own rod“, said first in the announcement, and the line asks to measure; a
+//   hole below the field is limited with an English hint, the line „None of the three paracords …“; the hint outside the
+//   measured range; axe with all of that shown and „How the calculator works“ open, and nothing German in the
+//   calculator (sprachen.ts). Layout (SCHMAL_GROSS) as above at 320 px with twice the normal size, and at 390 px with
+//   the default size, where both extensions stand side by side although their labels take different numbers of lines.
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { cspAusNginx } from './csp';
-import { NUR_MOBIL_HELL, SCHMAL_GROSS } from './projekte';
-import { BREITE_SCHRIFT, laden, SCHNUR_RECHNER, seitenschrift } from './schriftgroesse';
+import type { Sprache } from './hilfen';
+import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL, SCHMAL_GROSS } from './projekte';
+import { BREITE_SCHRIFT, laden, SCHNUR_RECHNER, seitenschrift, type Vergroesserung } from './schriftgroesse';
+import { deutscheStellen } from './sprachen';
 import { seitenlage } from './ueberlauf';
 import { wegUndZurueck } from './zurueck';
 
 const SEITE = SCHNUR_RECHNER.seite;
+const SEITE_EN = SCHNUR_RECHNER.en.seite;
 const NB = '\u00a0';
 const STAB_GEAENDERT = 'Wert geändert: Die Auswahl steht jetzt auf „Eigener Stab“.';
 const STRIKER_GEAENDERT = 'Wert geändert: Die Auswahl steht jetzt auf „Eigener Striker“.';
 const UNGEMESSEN = `Außerhalb von 9,5 bis 23,3${NB}cm Gesamtlänge habe ich nicht gemessen.`;
 const MISS = 'Miss das kleinste Loch, dann sagt dir der Rechner, welches Paracord passt.';
+const STAB_GEAENDERT_EN = 'Value changed: the choice is now ‘Your own rod’.';
+const MISS_EN = 'Measure the smallest hole and the calculator will tell you which paracord fits.';
 
 /**
  * The line on the hole, written out from the operator's wording (not from src/lib): the thickest cord thinner than the
@@ -74,6 +88,16 @@ function lochSoll(mm: number): string {
   if (mm >= 2.74) return `${durch} Paracord bis 3${NB}mm (425er), weil es weich genug ist.`;
   if (mm > 2.4) return `${durch} rechnerisch Paracord bis 2,4${NB}mm (275er).`;
   return `${durch} keins der drei Paracords (2,4, 3 und 4${NB}mm).`;
+}
+
+/** The same line in English, from the English wording of 28 December 2026: „on paper“, the cord by its number alone. */
+function lochSollEn(mm: number): string {
+  const durch = `fits through the smallest hole (${mm.toFixed(2)}${NB}mm)`;
+  if (mm > 4) return `On paper, paracord up to 4${NB}mm (550) ${durch}.`;
+  if (mm > 3) return `On paper, paracord up to 3${NB}mm (425) ${durch}.`;
+  if (mm >= 2.74) return `Paracord up to 3${NB}mm (425) ${durch} because it is soft enough.`;
+  if (mm > 2.4) return `On paper, paracord up to 2.4${NB}mm (275) ${durch}.`;
+  return `None of the three paracords (2.4, 3 and 4${NB}mm) ${durch}.`;
 }
 
 /**
@@ -89,13 +113,18 @@ type Art = 'Shockcord' | 'Paracord';
  * The operator's formula (27 December 2026) in 1/10,000 cm, not read from rechner.json: pull 23.62 + 0.786 × overall
  * length, loop pull + both extensions + reserve (paracord 5), cut 2 × (loop + 5) rounded up. Sentence and loop as shown.
  */
-function soll(gesamt: number, stab: number, striker: number, art: Art = 'Shockcord') {
+function soll(gesamt: number, stab: number, striker: number, art: Art = 'Shockcord', sprache: Sprache = 'de') {
   const schlaufe = Math.round(236_200 + 7_860 * gesamt + 10_000 * (stab + striker) + (art === 'Paracord' ? 50_000 : 0));
   const zuschnitt = Math.floor((2 * (schlaufe + 50_000) + 9_999) / 10_000);
-  const cm = String(Math.floor((schlaufe + 500) / 1_000) / 10).replace('.', ',');
+  const cm = String(Math.floor((schlaufe + 500) / 1_000) / 10);
+  if (sprache === 'en')
+    return {
+      satz: `Cut ${zuschnitt}${NB}cm of ${art === 'Paracord' ? 'paracord' : 'shock cord'}.`,
+      schlaufe: `Finished loop from hole to hole: ${cm}${NB}cm`,
+    };
   return {
     satz: `Schneide ${zuschnitt}${NB}cm ${art} ab.`,
-    schlaufe: `Fertige Schlaufe von Loch zu Loch: ${cm}${NB}cm`,
+    schlaufe: `Fertige Schlaufe von Loch zu Loch: ${cm.replace('.', ',')}${NB}cm`,
   };
 }
 
@@ -105,23 +134,40 @@ const messung = (id: string): Record<string, number> =>
 
 const zahl = (n: number) => String(n).replace('.', ',');
 
-/** The parts of the calculator. */
-function schnur(page: Page) {
+/** The accessible names of the controls per language. */
+const NAMEN = {
+  de: {
+    stab: 'Welcher Stab?',
+    striker: 'Welcher Striker?',
+    loch: 'Kleinstes Loch an Stab und Striker',
+    art: { Shockcord: 'Shockcord', Paracord: 'Paracord' },
+  },
+  en: {
+    stab: 'Which rod?',
+    striker: 'Which striker?',
+    loch: 'Smallest hole in the rod and striker',
+    art: { Shockcord: 'Shock cord', Paracord: 'Paracord' },
+  },
+} as const;
+
+/** The parts of the calculator, found by their names in the language of the page. */
+function schnur(page: Page, sprache: Sprache = 'de') {
+  const n = NAMEN[sprache];
   const r = page.locator('[data-rechner="schnur"]');
   const feld = (name: string) => r.locator(`#sr-${name}`);
   return {
     r,
-    stab: r.getByRole('combobox', { name: 'Welcher Stab?' }),
-    striker: r.getByRole('combobox', { name: 'Welcher Striker?' }),
+    stab: r.getByRole('combobox', { name: n.stab }),
+    striker: r.getByRole('combobox', { name: n.striker }),
     stabInfo: r.locator('[data-stab-info]'),
     strikerInfo: r.locator('[data-striker-info]'),
     ungemessen: r.locator('[data-ungemessen]'),
     ansage: r.locator('[data-ansage]'),
-    loch: r.getByRole('textbox', { name: 'Kleinstes Loch an Stab und Striker' }),
+    loch: r.getByRole('textbox', { name: n.loch }),
     lochSatz: r.locator('[data-loch-satz]'),
     lochHinweis: r.locator('[data-hinweis="loch_mm"]'),
     feld,
-    art: (art: Art) => r.getByRole('radio', { name: art }),
+    art: (art: Art) => r.getByRole('radio', { name: n.art[art] }),
     /** The three number fields. */
     werte: async (gesamt: string, stab: string, striker: string) => {
       await expect(feld('gesamtlaenge_cm')).toHaveValue(gesamt);
@@ -819,86 +865,194 @@ test.describe('Schnur-Rechner', () => {
     expect(axe.violations.map((v) => `${v.id} (${v.nodes.length}x): ${v.help}`)).toEqual([]);
   });
 
+  test(
+    'in English: decimal points, the Wildo set, the line on the hole, the announcement, the hints; axe and nothing German',
+    { tag: NUR_DESKTOP_DUNKEL },
+    async ({ page }) => {
+      const fehler: string[] = [];
+      page.on('pageerror', (e) => fehler.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error') fehler.push(m.text());
+      });
+      await page.goto(SEITE_EN);
+      const s = schnur(page, 'en');
+      const stab = messung('stab-wildo-fire-flash-pro-large');
+      const striker = messung('striker-wildo-fire-flash-pro-large');
+
+      await test.step('as loaded: 15 / 5 / 7, 105 cm shock cord', async () => {
+        await expect(s.r).toHaveAttribute('data-sprache', 'en');
+        await s.werte('15', '5', '7');
+        await expect(s.art('Shockcord')).toBeChecked();
+        await s.ergebnis(soll(15, 5, 7, 'Shockcord', 'en'));
+      });
+
+      await test.step('the Wildo set: 11 / 6.5 / 5.5, with paracord the hole of the Wildo striker and the 425, announced', async () => {
+        expect([stab.gesamtlaenge_cm, stab.paracord_max_cm, striker.paracord_cm]).toEqual([11, 6.5, 5.5]);
+        expect(Math.min(stab.loch_mm, striker.loch_mm)).toBe(2.74);
+        await s.stab.selectOption('stab-wildo-fire-flash-pro-large');
+        await expect(s.striker).toHaveValue('striker-wildo-fire-flash-pro-large');
+        await s.werte('11', '6.5', '5.5');
+        await s.art('Paracord').check();
+        const e = soll(11, 6.5, 5.5, 'Paracord', 'en');
+        await s.ergebnis(e);
+        await expect(s.loch).toHaveValue('2.74');
+        await expect(s.lochSatz).toHaveText(lochSollEn(2.74));
+        await angesagt(s.ansage, `${e.satz} ${e.schlaufe}. ${lochSollEn(2.74)}`);
+      });
+
+      await test.step('9.5 typed: „Your own rod“, said first in the announcement; the field for the hole empty, the line asks to measure', async () => {
+        await tippe(s.feld('gesamtlaenge_cm'), '9.5');
+        await expect(s.stab).toHaveValue('');
+        await expect(s.stabInfo).toHaveText(STAB_GEAENDERT_EN);
+        await expect(s.stab).toHaveAccessibleDescription(STAB_GEAENDERT_EN);
+        const e = soll(9.5, 6.5, 5.5, 'Paracord', 'en');
+        await s.ergebnis(e);
+        await expect(s.loch).toHaveValue('');
+        await expect(s.lochSatz).toHaveText(MISS_EN);
+        await angesagt(s.ansage, `${STAB_GEAENDERT_EN} ${e.satz} ${e.schlaufe}. ${MISS_EN}`);
+      });
+
+      await test.step('a hole below the field and an overall length outside the measured range: English hints; axe, nothing German', async () => {
+        await tippe(s.loch, '0.5');
+        await expect(s.loch).toHaveValue('1');
+        await expect(s.lochHinweis).toHaveText(`Limited to 1${NB}mm. Allowed range: 1${NB}mm to 15${NB}mm.`);
+        await expect(s.lochSatz).toHaveText(lochSollEn(1));
+        await tippe(s.feld('gesamtlaenge_cm'), '25');
+        await expect(s.ungemessen).toHaveText(`I have not measured overall lengths outside 9.5 to 23.3${NB}cm.`);
+        await s.ergebnis(soll(25, 6.5, 5.5, 'Paracord', 'en'));
+        await s.r.locator('details summary').click();
+        await expect(s.r.locator('details')).toHaveAttribute('open', '');
+        const axe = await new AxeBuilder({ page })
+          .include('[data-rechner="schnur"]')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+        expect(axe.violations.map((v) => `${v.id} (${v.nodes.length}x): ${v.help}`)).toEqual([]);
+        const text = await s.r.innerText();
+        expect(deutscheStellen(text)).toEqual([]);
+        expect(text).not.toMatch(/NaN|undefined|Infinity|\d,\d/);
+      });
+
+      expect(fehler, 'errors').toEqual([]);
+    },
+  );
+
   test.describe('layout on narrow screens', SCHMAL_GROSS, () => {
-    const RAHMEN = '[data-rechner="schnur"]';
     for (const schrift of SCHNUR_RECHNER.schriften)
       for (const breite of SCHNUR_RECHNER.breiten)
         test(`${breite} px, ${schrift.name}: nothing reaches past the calculator or the viewport`, async ({ page }) => {
-          await laden(page, schrift, { pfad: SEITE, breite });
-          const s = schnur(page);
-          /** The page and the calculator in both fonts: that of the machine, then DejaVu Sans (the CI). */
-          const pruefe = async (zustand: string) => {
-            for (const font of ['', BREITE_SCHRIFT]) {
-              const stil = font ? await seitenschrift(page, font) : undefined;
-              const lage = await page.evaluate(seitenlage, { rahmen: RAHMEN });
-              const wo = `${zustand}${font ? `, ${font}` : ''}`;
-              expect(lage.rahmen, wo).toHaveLength(1);
-              expect(
-                lage.rahmen[0].scrollbereiche.filter((b) => b.ueberstand > 0),
-                wo,
-              ).toEqual([]);
-              expect(
-                {
-                  scrollWidth: lage.scrollWidth,
-                  ueberRand: lage.rahmen[0].ueberRand,
-                  ausserhalb: lage.ausserhalb,
-                  abgeschnitten: lage.abgeschnitten,
-                },
-                wo,
-              ).toEqual({
-                scrollWidth: lage.viewport,
-                ueberRand: [],
-                ausserhalb: [],
-                abgeschnitten: [],
-              });
-              await stil?.evaluate((el) => (el as HTMLStyleElement).remove());
-            }
-          };
-          await pruefe('as loaded');
-
-          // the two extensions side by side at 390 px with the default font size, in both fonts (part A 1)
-          if (breite === 390 && schrift === SCHNUR_RECHNER.schriften[0])
-            for (const font of ['', BREITE_SCHRIFT]) {
-              const stil = font ? await seitenschrift(page, font) : undefined;
-              const [a, b] = await Promise.all(
-                ['stab_cm', 'striker_cm'].map((name) =>
-                  s
-                    .feld(name)
-                    .boundingBox()
-                    .then((x) => x!),
-                ),
-              );
-              expect(Math.abs(a.y - b.y), `${font || 'page font'}: both fields in one row`).toBeLessThan(1);
-              expect(a.x + a.width, `${font || 'page font'}: the striker field right of the rod field`).toBeLessThan(
-                b.x,
-              );
-              await stil?.evaluate((el) => (el as HTMLStyleElement).remove());
-            }
-
-          // the longest texts: the rod with the longest name, both lines after a jump, a hint at every field, the hint
-          // outside the measured range, the folded part open
-          const namen = await s.stab
-            .locator('option')
-            .evaluateAll((o) => o.map((x) => [(x as HTMLOptionElement).value, x.textContent ?? ''] as const));
-          const laengster = namen.reduce((a, b) => (b[1].length > a[1].length ? b : a));
-          await s.stab.selectOption(laengster[0]);
-          await tippe(s.feld('gesamtlaenge_cm'), '29,9');
-          await tippe(s.feld('striker_cm'), '19,9');
-          await expect(s.stabInfo).toBeVisible();
-          await expect(s.strikerInfo).toBeVisible();
-          await expect(s.ungemessen).toBeVisible();
-          // paracord: the field for the hole, limited (its hint), and its longest line („keins der drei Paracords …“)
-          await s.art('Paracord').check();
-          await tippe(s.loch, '0,5');
-          await expect(s.lochSatz).toHaveText(lochSoll(1));
-          for (const name of ['gesamtlaenge_cm', 'stab_cm', 'striker_cm']) await s.feld(name).fill('999');
-          await expect(s.r.locator('[data-hinweis="striker_cm"]')).toContainText('Außerhalb des Bereichs');
-          await s.r.locator('details summary').click();
-          await expect(s.r.locator('details')).toHaveAttribute('open', '');
-          // limited on leaving each field, the range said with it
-          for (const name of ['gesamtlaenge_cm', 'stab_cm', 'striker_cm', 'loch_mm'])
-            await expect(s.r.locator(`[data-hinweis="${name}"]`)).toContainText('begrenzt. Erlaubt sind');
-          await pruefe('longest texts');
+          await layoutPruefen(page, 'de', schrift, breite);
         });
+    for (const { schrift, breite } of SCHNUR_RECHNER.en.faelle)
+      test(`English, ${breite} px, ${schrift.name}: nothing reaches past the calculator or the viewport`, async ({
+        page,
+      }) => {
+        await layoutPruefen(page, 'en', schrift, breite);
+      });
   });
 });
+
+/** What the layout check types and expects, per language. */
+const LAYOUT = {
+  de: {
+    seite: SEITE,
+    gesamt: '29,9',
+    striker: '19,9',
+    loch: '0,5',
+    lochSatz: lochSoll(1),
+    ausserhalb: 'Außerhalb des Bereichs',
+    begrenzt: 'begrenzt. Erlaubt sind',
+  },
+  en: {
+    seite: SEITE_EN,
+    gesamt: '29.9',
+    striker: '19.9',
+    loch: '0.5',
+    lochSatz: lochSollEn(1),
+    ausserhalb: 'Outside the range',
+    begrenzt: 'Limited to ',
+  },
+} as const;
+
+/**
+ * The layout of the calculator at a width and type size, in both fonts: as loaded, the two extensions side by side at
+ * 390 px with the default font size, and with the longest texts.
+ */
+async function layoutPruefen(page: Page, sprache: Sprache, schrift: Vergroesserung, breite: number): Promise<void> {
+  const RAHMEN = '[data-rechner="schnur"]';
+  const l = LAYOUT[sprache];
+  await laden(page, schrift, { pfad: l.seite, breite });
+  const s = schnur(page, sprache);
+  /** The page and the calculator in both fonts: that of the machine, then DejaVu Sans (the CI). */
+  const pruefe = async (zustand: string) => {
+    for (const font of ['', BREITE_SCHRIFT]) {
+      const stil = font ? await seitenschrift(page, font) : undefined;
+      const lage = await page.evaluate(seitenlage, { rahmen: RAHMEN });
+      const wo = `${zustand}${font ? `, ${font}` : ''}`;
+      expect(lage.rahmen, wo).toHaveLength(1);
+      expect(
+        lage.rahmen[0].scrollbereiche.filter((b) => b.ueberstand > 0),
+        wo,
+      ).toEqual([]);
+      expect(
+        {
+          scrollWidth: lage.scrollWidth,
+          ueberRand: lage.rahmen[0].ueberRand,
+          ausserhalb: lage.ausserhalb,
+          abgeschnitten: lage.abgeschnitten,
+        },
+        wo,
+      ).toEqual({
+        scrollWidth: lage.viewport,
+        ueberRand: [],
+        ausserhalb: [],
+        abgeschnitten: [],
+      });
+      await stil?.evaluate((el) => (el as HTMLStyleElement).remove());
+    }
+  };
+  await pruefe('as loaded');
+
+  // the two extensions side by side at 390 px with the default font size, in both fonts (part A 1)
+  if (breite === 390 && schrift === SCHNUR_RECHNER.schriften[0])
+    for (const font of ['', BREITE_SCHRIFT]) {
+      const stil = font ? await seitenschrift(page, font) : undefined;
+      const [a, b] = await Promise.all(
+        ['stab_cm', 'striker_cm'].map((name) =>
+          s
+            .feld(name)
+            .boundingBox()
+            .then((x) => x!),
+        ),
+      );
+      expect(Math.abs(a.y - b.y), `${font || 'page font'}: both fields in one row`).toBeLessThan(1);
+      expect(a.x + a.width, `${font || 'page font'}: the striker field right of the rod field`).toBeLessThan(b.x);
+      await stil?.evaluate((el) => (el as HTMLStyleElement).remove());
+    }
+  // English at 390 px: only as loaded and side by side, the longest texts at 320 px with twice the size
+  if (sprache === 'en' && breite === 390) return;
+
+  // the longest texts: the rod with the longest name, both lines after a jump, a hint at every field, the hint
+  // outside the measured range, the folded part open
+  const namen = await s.stab
+    .locator('option')
+    .evaluateAll((o) => o.map((x) => [(x as HTMLOptionElement).value, x.textContent ?? ''] as const));
+  const laengster = namen.reduce((a, b) => (b[1].length > a[1].length ? b : a));
+  await s.stab.selectOption(laengster[0]);
+  await tippe(s.feld('gesamtlaenge_cm'), l.gesamt);
+  await tippe(s.feld('striker_cm'), l.striker);
+  await expect(s.stabInfo).toBeVisible();
+  await expect(s.strikerInfo).toBeVisible();
+  await expect(s.ungemessen).toBeVisible();
+  // paracord: the field for the hole, limited (its hint), and its longest line („keins der drei Paracords …“)
+  await s.art('Paracord').check();
+  await tippe(s.loch, l.loch);
+  await expect(s.lochSatz).toHaveText(l.lochSatz);
+  for (const name of ['gesamtlaenge_cm', 'stab_cm', 'striker_cm']) await s.feld(name).fill('999');
+  await expect(s.r.locator('[data-hinweis="striker_cm"]')).toContainText(l.ausserhalb);
+  await s.r.locator('details summary').click();
+  await expect(s.r.locator('details')).toHaveAttribute('open', '');
+  // limited on leaving each field, the range said with it
+  for (const name of ['gesamtlaenge_cm', 'stab_cm', 'striker_cm', 'loch_mm'])
+    await expect(s.r.locator(`[data-hinweis="${name}"]`)).toContainText(l.begrenzt);
+  await pruefe('longest texts');
+}

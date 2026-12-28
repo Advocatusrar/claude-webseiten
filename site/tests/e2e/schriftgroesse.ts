@@ -205,12 +205,21 @@ export const KARTEN = {
 
 /**
  * The cord calculator in its article (rechner-schnur.spec.ts, layout on narrow screens): at 320 and 390 px with the
- * default font size and twice the normal size (browser font size 32 px), in the page font and with BREITE_SCHRIFT.
+ * default font size and twice the normal size (browser font size 32 px), in the page font and with BREITE_SCHRIFT. In
+ * the English article (since 28 December 2026) at 320 px with twice the normal size, and at 390 px with the default
+ * size, where its labels of the two extensions take different numbers of lines.
  */
 export const SCHNUR_RECHNER = {
   seite: 'blog/verbindung-shockcord-worauf-achten/',
   schriften: [SCHRIFTEN[0], VERDOPPELUNGEN[0]],
   breiten: [320, 390],
+  en: {
+    seite: 'en/blog/buying-a-tether/',
+    faelle: [
+      { schrift: VERDOPPELUNGEN[0], breite: 320 },
+      { schrift: SCHRIFTEN[0], breite: 390 },
+    ],
+  },
 } as const;
 
 /** A page loaded with one type size at some widths by the specs above. */
@@ -294,6 +303,7 @@ export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readon
   for (const pfad of [NAVIGATION.breit.de, NAVIGATION.breit.en]) dazu(pfad, SCHRIFTEN[0], [NAVIGATION.breit.breite]);
   for (const s of SCHRIFTEN) dazu(RECHNER.seiten.de, s, RECHNER.breiten);
   for (const s of SCHNUR_RECHNER.schriften) dazu(SCHNUR_RECHNER.seite, s, SCHNUR_RECHNER.breiten);
+  for (const f of SCHNUR_RECHNER.en.faelle) dazu(SCHNUR_RECHNER.en.seite, f.schrift, [f.breite]);
   for (const pfad of Object.values(RECHNER.seiten)) for (const v of VERDOPPELUNGEN) dazu(pfad, v, RECHNER.doppelt);
   for (const f of MARKIERUNG) dazu(f.pfad, f.schrift, f.breiten);
   for (const pfad of tabellenSeiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, TABELLEN.breiten);

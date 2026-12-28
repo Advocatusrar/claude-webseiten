@@ -15,8 +15,8 @@ const krumen: Krume[] = [
   { name: 'Start', pfad: pfade.start },
   { name: 'Rechner', pfad: pfade.rechner },
 ];
-// The cord calculator stands in an article only (mark <!-- rechner-schnur -->), so this page links there. German only until
-// the article is translated; without the published article there is no paragraph.
+// The cord calculator stands in an article only (mark <!-- rechner-schnur -->), so this page links there; without the
+// published article there is no paragraph.
 const schnurArtikel = (await alleArtikel()).find((a) => a.id === 'verbindung-shockcord-worauf-achten');
 
 const description =

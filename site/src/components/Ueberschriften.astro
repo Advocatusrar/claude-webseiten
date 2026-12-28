@@ -139,7 +139,7 @@ const marke = hatSchnurMarke(ergebnis);
 // A page that gives the slot gets its wrapper from here, also if the mark only stands in code (nothing to split then).
 if (marke || (!mitSlot && Astro.slots.has('rechner-schnur'))) {
   if (!Astro.slots.has('rechner-schnur') || !klasse) {
-    throw new Error(`${Astro.url.pathname}: the mark <!-- rechner-schnur --> works on German article pages only`);
+    throw new Error(`${Astro.url.pathname}: the mark <!-- rechner-schnur --> works on article pages only`);
   }
   // Once, on the whole text: a second mark or a nested one stops the build.
   if (marke) teileAnSchnurMarke(ergebnis);

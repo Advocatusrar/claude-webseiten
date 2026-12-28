@@ -5,6 +5,7 @@
 import { einheitenSchuetzen } from '../lib/einheiten';
 import { zahlEingabe } from '../lib/format';
 import type { Regler } from '../lib/rechner';
+import type { Sprache } from '../lib/sprache';
 
 interface Props {
   name: string;
@@ -13,8 +14,11 @@ interface Props {
   bereich: string;
   /** Id of a text above that describes this field too. */
   tipp?: string;
+  /** Sets the decimal separator of the default value. */
+  sprache: Sprache;
 }
-const { name, regler, bereich, tipp } = Astro.props;
+const { name, regler, bereich, tipp, sprache } = Astro.props;
+const schreibe = (wert: number) => (sprache === 'en' ? String(wert) : zahlEingabe(wert));
 ---
 
 <div class="regler">
@@ -25,7 +29,7 @@ const { name, regler, bereich, tipp } = Astro.props;
     <input
       type="text"
       id={`sr-${name}`}
-      value={regler.default === undefined ? '' : zahlEingabe(regler.default)}
+      value={regler.default === undefined ? '' : schreibe(regler.default)}
       data-leer={regler.default === undefined ? '' : undefined}
       inputmode="decimal"
       autocomplete="off"

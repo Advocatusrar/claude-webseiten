@@ -40,7 +40,9 @@
 //   blog/verbindung-shockcord-worauf-achten/#rechner-schnur, its text with the title of the article as in its front
 //   matter; the article is published and has the mark of the calculator (whose heading is the anchor,
 //   rechner-schnur-seite.test.ts; that the anchor exists in dist/: check-site). Is the article a draft, the paragraph
-//   goes and nothing links it. The English page has no such link until the article is translated.
+//   goes and nothing links it. The English page does the same with the translation (since 28 December 2026):
+//   en/blog/buying-a-tether/#rechner-schnur, its text with the English title, no link to a German article; is the
+//   translation a draft (as it must be with its original), the paragraph goes.
 // The addresses are those of docs/spec-englisch.md, item 2, written out. The delivered pages (layout, axe, sitemap,
 // hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -72,7 +74,10 @@ import { sammlungAusDateien } from './sammlungen';
 
 /** Products for getCollection('produkte'): those of the source files, or changed ones a test sets (reset after it). */
 const PRODUKTE = vi.hoisted(() => ({ geaendert: undefined as unknown[] | undefined }));
-/** Ids of German articles a test turns into drafts (reset after it). */
+/**
+ * Ids of German articles a test turns into drafts, together with their English translations (an English article goes
+ * online only with its original, src/lib/artikelpaare.ts); reset after it.
+ */
 const ENTWURF = vi.hoisted(() => ({ ids: [] as string[] }));
 
 /**
@@ -89,9 +94,10 @@ vi.mock('astro:content', async (original) => {
     getCollection: async (name: string, filter?: (eintrag: unknown) => unknown) => {
       const eintraege: unknown[] =
         name === 'blog' || name === 'blog-en'
-          ? sammlungAusDateien(name).map((a) =>
-              name === 'blog' && ENTWURF.ids.includes(a.id) ? { ...a, data: { ...a.data, draft: true } } : a,
-            )
+          ? sammlungAusDateien(name).map((a) => {
+              const original = name === 'blog' ? a.id : String((a.data as { original?: string }).original);
+              return ENTWURF.ids.includes(original) ? { ...a, data: { ...a.data, draft: true } } : a;
+            })
           : name === 'produkte'
             ? (PRODUKTE.geaendert ?? produkteAusDateien())
             : [];
@@ -692,6 +698,9 @@ describe.each(SPRACHEN)('lifetime calculator as laid out on 22 December 2026 (%s
 /** The article with the cord calculator and the anchor of its heading, written out (.claude/rules/rechner.md). */
 const SCHNUR_ARTIKEL = 'verbindung-shockcord-worauf-achten';
 const SCHNUR_ZIEL = `${seitenUrl(`blog/${SCHNUR_ARTIKEL}/`)}#rechner-schnur`;
+/** Its English translation (docs/glossar.md), with the same anchor. */
+const SCHNUR_ARTIKEL_EN = 'buying-a-tether';
+const SCHNUR_ZIEL_EN = `${seitenUrl(`en/blog/${SCHNUR_ARTIKEL_EN}/`)}#rechner-schnur`;
 
 describe('calculators page: link to the cord calculator in its article', () => {
   afterEach(() => {
@@ -731,17 +740,41 @@ describe('calculators page: link to the cord calculator in its article', () => {
     );
   });
 
-  it('English: no link to the cord calculator and none to a German article (until the article is translated)', async () => {
+  it('English: one paragraph after both calculators links the cord calculator in the translation, its text with the English title; no German article', async () => {
+    const artikel = sammlungAusDateien('blog-en').find((a) => a.id === SCHNUR_ARTIKEL_EN)!;
+    expect(artikel, SCHNUR_ARTIKEL_EN).toBeDefined();
+    expect([artikel.data.draft, (artikel.data as { original?: string }).original]).toEqual([false, SCHNUR_ARTIKEL]);
+    expect(artikel.body, 'mark of the cord calculator').toMatch(/^<!--[ \t]*rechner-schnur[ \t]*-->[ \t]*$/m);
+
     const inhalt = main(await rendern(Calculators, FALL.en.pfad));
     const hrefs = links(inhalt, FALL.en.pfad);
     expect(
       hrefs.filter((h) => h.includes('#rechner-schnur')),
       'links to #rechner-schnur',
-    ).toEqual([]);
+    ).toEqual([SCHNUR_ZIEL_EN]);
     expect(
       hrefs.filter((h) => new URL(h).pathname.startsWith(url('blog/'))),
       'links to German articles',
     ).toEqual([]);
+    const absatz = elemente(inhalt, 'p').filter((p) => links(p.inhalt, FALL.en.pfad).includes(SCHNUR_ZIEL_EN));
+    expect(absatz, 'paragraph with the link').toHaveLength(1);
+    const link = elemente(absatz[0].inhalt, 'a');
+    expect(link, 'links in the paragraph').toHaveLength(1);
+    expect(text(link[0].inhalt), 'text of the link').toBe(`cord calculator in the article ‘${artikel.data.title}’`);
+    expect(text(absatz[0].inhalt)).toBe(
+      `How long does the cord need to be? The cord calculator in the article ‘${artikel.data.title}’ will tell you.`,
+    );
+    expect(inhalt.slice(inhalt.lastIndexOf('</section>')), 'after the calculators').toContain(absatz[0].inhalt);
+  });
+
+  it('English: is the translation a draft (with its original), there is no paragraph and no link to it', async () => {
+    ENTWURF.ids = [SCHNUR_ARTIKEL];
+    const inhalt = main(await rendern(Calculators, FALL.en.pfad));
+    expect(inhalt, 'link to the article').not.toContain(SCHNUR_ARTIKEL_EN);
+    expect(inhalt, 'anchor of the cord calculator').not.toContain('rechner-schnur');
+    expect(elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p'), 'paragraphs after the calculators').toEqual(
+      [],
+    );
   });
 });
 

@@ -28,6 +28,12 @@
 // drei Paracords (2,4, 3 und 4 mm).“, empty „Miss das kleinste Loch, dann sagt dir der Rechner, welches Paracord
 // passt.“ The operator's check values: Ours Furtif and the Wildo set with the Wildo striker 2.74 mm, 425er; 2.73 mm
 // 275er; Light My Fire 4.05 mm, 550er; Lebe die Wildnis 3.24 mm, 425er.
+//
+// The English texts (SCHNUR_TEXTE.en, since 28 December 2026, docs/glossar.md): the same fields, every one with the
+// numbers of its German text and nothing German, written with a decimal point („Cut 105 cm of shock cord.“, „47.4 cm“,
+// „9.5 to 23.3 cm“, „23.62 + 0.786 ×“, the hole „(2.74 mm)“); the cord by its number alone („(425)“ for „(425er)“), „on
+// paper“ for „rechnerisch“, „Shock cord“ in the choice and lower case in the sentence; the English labels of the four
+// fields (SCHNUR_LABELS_EN). The same calculation and rounding as in German (one check value here).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import daten from '../../src/data/rechner.json';
@@ -39,9 +45,11 @@ import {
   type SchnurDaten,
   type SchnurErgebnis,
 } from '../../src/lib/rechner';
-import { SCHNUR_NAMEN, SCHNUR_TEXTE } from '../../src/lib/rechner-schnur-texte';
+import { SCHNUR_LABELS_EN, SCHNUR_NAMEN, SCHNUR_TEXTE } from '../../src/lib/rechner-schnur-texte';
 import { schnurTeile } from '../../src/lib/rechner-staebe';
+import { deutscheStellen } from '../e2e/sprachen';
 import { produkteAusDateien, type Produkt } from './produktquellen';
+import { zahlen } from './zahlen';
 
 const D = daten.schnur as SchnurDaten;
 const t = SCHNUR_TEXTE.de;
@@ -214,10 +222,11 @@ describe('rechner.json, block schnur', () => {
 });
 
 /**
- * Every text of the cord calculator by its field in SCHNUR_TEXTE.de, those with values for the start values (15 / 5 / 7,
- * shockcord). The type makes a new field of the texts fail the type check until it is added here.
+ * Every text of the cord calculator by its field in SCHNUR_TEXTE.de (or the English ones), those with values for the
+ * start values (15 / 5 / 7, shockcord). The type makes a new field of the texts fail the type check until it is added
+ * here.
  */
-function alleTexte(): Record<keyof typeof t, string[]> {
+function alleTexte(t: typeof SCHNUR_TEXTE.de = SCHNUR_TEXTE.de): Record<keyof typeof t, string[]> {
   const e = rechne(15, 5, 7, 'shockcord');
   return {
     titel: [t.titel],
@@ -244,7 +253,9 @@ function alleTexte(): Record<keyof typeof t, string[]> {
     regel: [t.regel(D)],
     ohneLoch: [t.ohneLoch(['Silent Bushcraft XXXL'])],
     markdown: [t.markdown('https://www.example.org/blog/x/#rechner-schnur')],
-    loch: [4.05, 3.24, 2.74, 2.41, 2.3, Number.NaN].map(lochText),
+    loch: [4.05, 3.24, 2.74, 2.41, 2.3, Number.NaN].map((mm) =>
+      t.loch(mm, passendesParacord(mm, D.loch.paracords), D.loch.paracords),
+    ),
     oursStriker: [t.oursStriker],
     lochHerkunft: [t.lochHerkunft],
   };
@@ -294,7 +305,10 @@ describe('texts of the cord calculator', () => {
     }
     expect(t.bereich(5, 30, 'cm', 15)).toBe('5 bis 30 cm, Standard 15');
     expect(t.ohneLoch(['Silent Bushcraft XXXL'])).toBe('Zur Auswahl fehlt Silent Bushcraft XXXL: kein Schnurloch.');
-    expect(SCHNUR_NAMEN).toEqual({ shockcord: 'Shockcord', paracord: 'Paracord' });
+    expect(SCHNUR_NAMEN).toEqual({
+      de: { shockcord: 'Shockcord', paracord: 'Paracord' },
+      en: { shockcord: 'Shock cord', paracord: 'Paracord' },
+    });
   });
 
   it('the length is „Zuglänge“, „Zug“ only for trying one; no sentence on wearing the set round the neck (27 December 2026)', () => {
@@ -311,6 +325,103 @@ describe('texts of the cord calculator', () => {
     // „Züge“ as a number of pulls stays
     expect(texte.herleitung[0]).toContain('einzelne Züge waren länger');
     for (const s of alle) expect(s, s).not.toMatch(/\bHals\b|\bTrag\b/);
+  });
+});
+
+const en = SCHNUR_TEXTE.en;
+const lochTextEn = (loch_mm: number, paracords: readonly Paracord[] = D.loch.paracords) =>
+  en.loch(loch_mm, passendesParacord(loch_mm, paracords), paracords);
+
+describe('the English texts of the cord calculator (28 December 2026)', () => {
+  it('the result with a decimal point: cut and loop for the start values and the check value 9.5 / 7 / 7.5', () => {
+    expect(en.satz(rechne(15, 5, 7, 'shockcord'), 'shockcord')).toBe('Cut 105 cm of shock cord.');
+    expect(en.satz(rechne(15, 5, 7, 'paracord'), 'paracord')).toBe('Cut 115 cm of paracord.');
+    expect(en.schlaufe(rechne(15, 5, 7, 'shockcord'))).toBe('Finished loop from hole to hole: 47.4 cm');
+    // the operator's check value: 111.2 before rounding up, loop 50.6 cm; a whole loop without ".0" (42.98 cm)
+    expect(en.satz(rechne(9.5, 7, 7.5, 'paracord'), 'paracord')).toBe('Cut 112 cm of paracord.');
+    expect(en.schlaufe(rechne(9.5, 7, 7.5, 'paracord'))).toBe('Finished loop from hole to hole: 50.6 cm');
+    expect(en.schlaufe(rechne(10, 6.5, 5, 'shockcord'))).toBe('Finished loop from hole to hole: 43 cm');
+  });
+
+  it('ranges, the hint outside the measured range and the formula with a decimal point, from the data', () => {
+    expect(en.bereich(5, 30, 'cm', 15)).toBe('5 to 30 cm, default 15');
+    expect(en.bereich(0.5, 20.5, 'cm', 7.5)).toBe('0.5 to 20.5 cm, default 7.5');
+    expect(en.bereich(1, 15, 'mm')).toBe('1 to 15 mm');
+    expect(en.ungemessen(D)).toBe('I have not measured overall lengths outside 9.5 to 23.3 cm.');
+    expect(en.formel(D)).toEqual([
+      'Pull length in cm = 23.62 + 0.786 × overall length of the rod in cm.',
+      'Loop = pull length + handle extension at the rod + handle extension at the striker + reserve.',
+      'Cut length = 2 × (loop + 5 cm for the knot), rounded up to whole cm.',
+    ]);
+    expect(en.regel(D)).toBe(
+      'Reserve: 5 cm with paracord, none with shock cord. The reserve and the knot allowance are my rule.',
+    );
+    const anders: SchnurDaten = {
+      ...D,
+      zug: { ...D.zug, basis_cm: 22.5, gemessener_bereich_cm: { min: 8, max: 25.5 } },
+      reserve: { ...D.reserve, shockcord: { cm: 1.5, status: 'regel' } },
+    };
+    expect(en.ungemessen(anders)).toBe('I have not measured overall lengths outside 8 to 25.5 cm.');
+    expect(en.formel(anders)[0]).toBe('Pull length in cm = 22.5 + 0.786 × overall length of the rod in cm.');
+    expect(en.regel(anders)).toContain('1.5 cm with shock cord.');
+  });
+
+  it('the line on the hole: „on paper“, the 425 through the Wildo striker (2.74 mm) because it is soft enough, none, measure', () => {
+    expect(lochTextEn(4.05)).toBe('On paper, paracord up to 4 mm (550) fits through the smallest hole (4.05 mm).');
+    expect(lochTextEn(3.24)).toBe('On paper, paracord up to 3 mm (425) fits through the smallest hole (3.24 mm).');
+    expect(lochTextEn(2.73)).toBe('On paper, paracord up to 2.4 mm (275) fits through the smallest hole (2.73 mm).');
+    for (const mm of [2.74, 3])
+      expect(lochTextEn(mm), `${mm} mm`).toBe(
+        `Paracord up to 3 mm (425) fits through the smallest hole (${mm.toFixed(2)} mm) because it is soft enough.`,
+      );
+    expect(lochTextEn(2.3)).toBe(
+      'None of the three paracords (2.4, 3 and 4 mm) fits through the smallest hole (2.30 mm).',
+    );
+    expect(lochTextEn(Number.NaN)).toBe(
+      'Measure the smallest hole and the calculator will tell you which paracord fits.',
+    );
+    // the count and the thicknesses from the data
+    const vier = [...D.loch.paracords, { typ: '95er', mm: 1.6, status: 'quelle' } as Paracord];
+    expect(lochTextEn(1, vier)).toBe(
+      'None of the four paracords (1.6, 2.4, 3 and 4 mm) fits through the smallest hole (1.00 mm).',
+    );
+  });
+
+  it('every text has the numbers of its German one and nothing German; no dashes, straight quotes, „we“ or neck', () => {
+    const deutsch = alleTexte(SCHNUR_TEXTE.de);
+    const englisch = alleTexte(en);
+    const sortiert = (texte: string[], sprache: 'de' | 'en') => texte.flatMap((x) => zahlen(x, sprache)).sort();
+    for (const feld of Object.keys(deutsch) as (keyof typeof deutsch)[]) {
+      expect(englisch[feld], feld).toHaveLength(deutsch[feld].length);
+      expect(sortiert(englisch[feld], 'en'), feld).toEqual(sortiert(deutsch[feld], 'de'));
+    }
+    const alle = [
+      ...Object.values(englisch).flat(),
+      ...Object.values(SCHNUR_LABELS_EN),
+      ...Object.values(SCHNUR_NAMEN.en),
+    ];
+    for (const text of alle) {
+      // the anchor of the link is the same in both languages (rechner-schnur)
+      expect(deutscheStellen(text.replace(/\]\([^)]*\)/g, ']')), text).toEqual([]);
+      expect(text, text).not.toMatch(/[–—"“”]/);
+      // „Ours Furtif XL“ is a name
+      expect(text.replace(/Ours Furtif/g, ''), text).not.toMatch(/\b(we|us|our|ours)\b|\bneck\b/i);
+    }
+    expect(en.stabGeaendert).toBe('Value changed: the choice is now ‘Your own rod’.');
+    expect(en.strikerGeaendert).toBe('Value changed: the choice is now ‘Your own striker’.');
+    expect(en.markdown('https://www.example.org/en/blog/x/#rechner-schnur')).toBe(
+      'You can work out how long to cut the cord on the article page: [calculator ‘How long does the cord need to be?’](https://www.example.org/en/blog/x/#rechner-schnur).',
+    );
+  });
+
+  it('the labels of the four fields, one for every field of the block schnur', () => {
+    expect(SCHNUR_LABELS_EN).toEqual({
+      gesamtlaenge_cm: 'Overall length of the rod',
+      stab_cm: 'Handle extension at the rod',
+      striker_cm: 'Handle extension at the striker',
+      loch_mm: 'Smallest hole in the rod and striker',
+    });
+    expect(Object.keys(SCHNUR_LABELS_EN).sort()).toEqual([...Object.keys(D.regler), 'loch_mm'].sort());
   });
 });
 

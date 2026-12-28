@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="540" viewBox="0 0 420 540" role="img">
+  <title>How many strikes does the cord cover?</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; fill: #1d2620; }
+    .titel { font-size: 20px; font-weight: 700; }
+    .unter, .wert, .zweit { font-size: 14px; }
+    .name, .fazit { font-size: 15px; font-weight: 700; }
+    .flaeche { fill: #fffdf8; stroke: #d3ccbc; }
+    .achse { stroke: #7f7866; stroke-width: 1; }
+    .spur { fill: #ebe6da; }
+    .f1 { fill: #2b5a37; }
+    .f2 { fill: #8f8773; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #ebe8de; }
+      .flaeche { fill: #19211b; stroke: #364238; }
+      .achse { stroke: #84927f; }
+      .spur { fill: #2a342c; }
+      .f1 { fill: #7fc48f; }
+      .f2 { fill: #728070; }
+    }
+  </style>
+  <rect class="flaeche" x="0.5" y="0.5" width="419" height="539" rx="9.5"/>
+  <text class="titel" x="16" y="30">How many strikes does</text>
+  <text class="titel" x="16" y="54">the cord cover?</text>
+  <text class="unter" x="16" y="76"><tspan x="16" dy="0">Single length of the knotted loop. Calculated:</tspan><tspan x="16" dy="18">pull length plus both handle extensions.</tspan><tspan x="16" dy="18">Data as of 23 November 2026</tspan></text>
+  <rect class="f1" x="16" y="134" width="14" height="14" rx="1"/>
+  <text class="unter" x="38" y="146">individual strikes</text>
+  <rect class="f2" x="16" y="156" width="14" height="14" rx="1"/>
+  <text class="unter" x="38" y="168">combinations where all 5 strikes fit</text>
+  <text class="name" x="16" y="211">35 cm</text>
+  <rect class="spur" x="90" y="192" width="212" height="12" rx="1"/>
+  <rect class="f1" x="90" y="192" width="8.2" height="12" rx="1"/>
+  <text class="wert" x="404" y="203" text-anchor="end">6 of 155</text>
+  <rect class="spur" x="90" y="210" width="212" height="12" rx="1"/>
+  <text class="zweit" x="404" y="221" text-anchor="end">0 of 31</text>
+  <text class="name" x="16" y="257">40 cm</text>
+  <rect class="spur" x="90" y="238" width="212" height="12" rx="1"/>
+  <rect class="f1" x="90" y="238" width="41" height="12" rx="1"/>
+  <text class="wert" x="404" y="249" text-anchor="end">30 of 155</text>
+  <rect class="spur" x="90" y="256" width="212" height="12" rx="1"/>
+  <rect class="f2" x="90" y="256" width="13.7" height="12" rx="1"/>
+  <text class="zweit" x="404" y="267" text-anchor="end">2 of 31</text>
+  <text class="name" x="16" y="303">45 cm</text>
+  <rect class="spur" x="90" y="284" width="212" height="12" rx="1"/>
+  <rect class="f1" x="90" y="284" width="120.4" height="12" rx="1"/>
+  <text class="wert" x="404" y="295" text-anchor="end">88 of 155</text>
+  <rect class="spur" x="90" y="302" width="212" height="12" rx="1"/>
+  <rect class="f2" x="90" y="302" width="54.7" height="12" rx="1"/>
+  <text class="zweit" x="404" y="313" text-anchor="end">8 of 31</text>
+  <text class="name" x="16" y="349">50 cm</text>
+  <rect class="spur" x="90" y="330" width="212" height="12" rx="1"/>
+  <rect class="f1" x="90" y="330" width="191.5" height="12" rx="1"/>
+  <text class="wert" x="404" y="341" text-anchor="end">140 of 155</text>
+  <rect class="spur" x="90" y="348" width="212" height="12" rx="1"/>
+  <rect class="f2" x="90" y="348" width="164.1" height="12" rx="1"/>
+  <text class="zweit" x="404" y="359" text-anchor="end">24 of 31</text>
+  <text class="name" x="16" y="395">55 cm</text>
+  <rect class="spur" x="90" y="376" width="212" height="12" rx="1"/>
+  <rect class="f1" x="90" y="376" width="210.6" height="12" rx="1"/>
+  <text class="wert" x="404" y="387" text-anchor="end">154 of 155</text>
+  <rect class="spur" x="90" y="394" width="212" height="12" rx="1"/>
+  <rect class="f2" x="90" y="394" width="205.2" height="12" rx="1"/>
+  <text class="zweit" x="404" y="405" text-anchor="end">30 of 31</text>
+  <text class="name" x="16" y="441">55.5 cm</text>
+  <rect class="spur" x="90" y="422" width="212" height="12" rx="1"/>
+  <rect class="f1" x="90" y="422" width="212" height="12" rx="1"/>
+  <text class="wert" x="404" y="433" text-anchor="end">155 of 155</text>
+  <rect class="spur" x="90" y="440" width="212" height="12" rx="1"/>
+  <rect class="f2" x="90" y="440" width="212" height="12" rx="1"/>
+  <text class="zweit" x="404" y="451" text-anchor="end">31 of 31</text>
+  <line class="achse" x1="90" y1="188" x2="90" y2="456"/>
+  <text class="fazit" x="16" y="484">With 50 cm: 140 of 155 strikes covered</text>
+  <text class="unter" x="16" y="504"><tspan x="16" dy="0">For 24 of 31 rod and striker combinations,</tspan><tspan x="16" dy="18">all five would fit. For non-stretch cord.</tspan></text>
+</svg>

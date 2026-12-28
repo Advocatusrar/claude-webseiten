@@ -12,7 +12,8 @@
 // themselves. The choice of the table is checked with synthetic articles too, so a chart without its table fails
 // whatever the real articles hold. Charts of another form (a stacked bar, a dot plot, several values per bar) are named
 // in EIGENE_FORM (schnur-grafiken.ts) with their article and checked in schnur-grafiken.test.ts instead, each in its
-// own way; only those are left out here, and only in that article.
+// own way; only those are left out here, only in that article and, as <name>-en.svg, in its English translation
+// (buying-a-tether, 28 December 2026), whose charts are checked as translations of those below.
 //
 // The charts of a published English article are those of its German original, in the same order, with only their words
 // translated (docs/spec-englisch.md, item 8: "Messwerte, Quellen und Daten bleiben unverändert"): the same markup apart
@@ -21,14 +22,16 @@
 // (8 inch)", operator 22 December 2026; every other name as in the German chart), and in every other text the
 // same numbers (zahlen.ts: „9,0 cm“ is „9.0 cm“, „22.11.2026“ is „22 November 2026“), with no German left in the words
 // of the English chart (deutscheStellen, nichtBritischeDaten of tests/e2e/sprachen.ts; the product names are compared
-// with the German chart instead). The values of the English table follow from its chart (above); its other cells and
+// with the German chart instead). A text.name that names no product (a value such as „55,5 cm“, a legend such as
+// „Schlaufe von Loch zu Loch“, in the charts of the article on the connection) stays as it is where it reads the same
+// in English („35 cm“, „Wildo“), else it is compared as every other text. The values of the English table follow from its chart (above); its other cells and
 // its text: uebersetzung.test.ts.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quellartikel, veroeffentlichte } from '../e2e/artikelquellen';
 import type { Sprache } from '../e2e/hilfen';
 import { deutscheStellen, nichtBritischeDaten } from '../e2e/sprachen';
-import { ENGLISCHE_NAMEN, englischerName } from './produktnamen';
+import { ENGLISCHE_NAMEN, englischerName, PRODUKTNAMEN } from './produktnamen';
 import { EIGENE_FORM, SCHNUR_ARTIKEL } from './schnur-grafiken';
 import { zahlen } from './zahlen';
 
@@ -155,13 +158,24 @@ const svgLesen = (datei: string) => readFileSync(new URL(datei, BILDER), 'utf8')
 /** Folder of the articles of a language, for the names of the cases. */
 const ORDNER: Record<Sprache, string> = { de: 'blog', en: 'blog-en' };
 
+/**
+ * Whether a chart of an article is one of the charts of another form: in the article on the connection, or as
+ * <name>-en.svg in its English translation.
+ */
+const vonEigenerForm = (sprache: Sprache, a: { datei: string; daten: Record<string, unknown> }, datei: string) =>
+  sprache === 'de'
+    ? a.datei === SCHNUR_ARTIKEL && datei in EIGENE_FORM
+    : String(a.daten.original ?? '') === SCHNUR_ARTIKEL.replace(/\.md$/, '') &&
+      datei.endsWith('-en.svg') &&
+      datei.replace(/-en\.svg$/, '.svg') in EIGENE_FORM;
+
 /** Every chart of src/assets/bilder in an article of either language, drafts included, with its table. */
 const ALLE_FAELLE = (['de', 'en'] as const).flatMap((sprache) =>
   quellartikel(sprache).flatMap((a) =>
     diagramme(readFileSync(a.url, 'utf8'), svgLesen).map((d) => ({
       ...d,
       sprache,
-      eigeneForm: sprache === 'de' && a.datei === SCHNUR_ARTIKEL && d.datei in EIGENE_FORM,
+      eigeneForm: vonEigenerForm(sprache, a, d.datei),
       fall: `${ORDNER[sprache]}/${a.datei}: ${d.datei}`,
     })),
   ),
@@ -182,14 +196,25 @@ describe('charts in articles: every bar label as in the table of the chart in th
     );
   });
 
-  it('leaves out only the charts of another form, each of them in the article on the connection', () => {
+  it('leaves out only the charts of another form, each of them in the article on the connection and its translation', () => {
+    const namen = Object.keys(EIGENE_FORM);
     expect(
       ALLE_FAELLE.filter((f) => f.eigeneForm)
-        .map((f) => f.datei)
+        .map((f) => f.fall)
         .sort(),
-    ).toEqual(Object.keys(EIGENE_FORM).sort());
-    // control: the other chart of that article is checked here
-    expect(FAELLE.map((f) => f.fall)).toContain(`blog/${SCHNUR_ARTIKEL}: schnur-abdeckung.svg`);
+    ).toEqual(
+      [
+        ...namen.map((n) => `blog/${SCHNUR_ARTIKEL}: ${n}`),
+        ...namen.map((n) => `blog-en/buying-a-tether.md: ${n.replace(/\.svg$/, '-en.svg')}`),
+      ].sort(),
+    );
+    // control: the other chart of that article and of its translation is checked here
+    expect(FAELLE.map((f) => f.fall)).toEqual(
+      expect.arrayContaining([
+        `blog/${SCHNUR_ARTIKEL}: schnur-abdeckung.svg`,
+        'blog-en/buying-a-tether.md: schnur-abdeckung-en.svg',
+      ]),
+    );
   });
 
   // one test per chart, named in full (it.each would cut the name at 40 characters)
@@ -289,7 +314,12 @@ const worte = (svg: string) =>
  * English name of `namen` where a product has one), the same numbers in every other text, and no German in those
  * (deutscheStellen, nichtBritischeDaten).
  */
-function uebersetzungsFehler(en: string, de: string, namen: ReadonlyMap<string, string> = ENGLISCHE_NAMEN): string[] {
+function uebersetzungsFehler(
+  en: string,
+  de: string,
+  namen: ReadonlyMap<string, string> = ENGLISCHE_NAMEN,
+  produkte: ReadonlySet<string> = PRODUKTNAMEN,
+): string[] {
   const fehler: string[] = [];
   if (ohneWorte(en) !== ohneWorte(de)) fehler.push('Markup ohne Worte (Balken, Längen, Lagen, Farben) weicht ab');
   const [we, wd] = [worte(en), worte(de)];
@@ -301,7 +331,14 @@ function uebersetzungsFehler(en: string, de: string, namen: ReadonlyMap<string, 
   we.forEach((w, i) => {
     const d = wd[i];
     const wo = `${w.klasse} ${i + 1}`;
-    if (w.klasse.split(/\s+/).includes('name')) {
+    // A product by its name; any other text.name as it is where it reads the same in English (no German, the numbers
+    // written alike), else as the other texts below.
+    const bleibt =
+      produkte.has(d.text) ||
+      namen.has(d.text) ||
+      (deutscheStellen(d.text).length === 0 &&
+        JSON.stringify(zahlen(d.text, 'de')) === JSON.stringify(zahlen(d.text, 'en')));
+    if (w.klasse.split(/\s+/).includes('name') && bleibt) {
       const soll = englischerName(d.text, namen);
       if (w.text !== soll) fehler.push(`${wo}: Name „${w.text}“ statt „${soll}“`);
       return;
@@ -334,8 +371,9 @@ describe('the charts of an English article: those of its German original, only t
         en.map((d) => d.datei),
         `charts of ${artikel} and of ${original}: ${de.map((d) => d.datei).join(', ')}`,
       ).toHaveLength(de.length);
-      for (const [i, d] of en.entries())
-        expect(uebersetzungsFehler(d.svg, de[i].svg), `${d.datei} gegen ${de[i].datei}`).toEqual([]);
+      expect(
+        en.flatMap((d, i) => uebersetzungsFehler(d.svg, de[i].svg).map((f) => `${d.datei} gegen ${de[i].datei}: ${f}`)),
+      ).toEqual([]);
     });
 });
 
@@ -381,6 +419,29 @@ describe('an English chart against its German one, synthetic', () => {
     ],
   ])('fails for %s', (_, en, fehler) => {
     expect(uebersetzungsFehler(en, DE).join('\n')).toMatch(fehler);
+  });
+
+  it('a text.name that names no product: as it is where it reads the same in English, else translated with its numbers', () => {
+    const name = (text: string) => `<svg><text class="name" x="1" y="1">${text}</text></svg>`;
+    const fehler = (en: string, de: string) => uebersetzungsFehler(name(en), name(de)).join('\n');
+    for (const [en, de] of [
+      ['55.5 cm single loop length', '55,5 cm einfache Schlaufenlänge'],
+      ['Loop from hole to hole', 'Schlaufe von Loch zu Loch'],
+      ['Sharpal 129N (striker only)', 'Sharpal 129N (nur Striker)'],
+      ['35 cm', '35 cm'],
+      ['Wildo', 'Wildo'],
+    ])
+      expect(fehler(en, de), en).toBe('');
+    for (const [en, de, soll] of [
+      ['55,5 cm single loop length', '55,5 cm einfache Schlaufenlänge', /name 1: Zahlen/],
+      ['55.6 cm single loop length', '55,5 cm einfache Schlaufenlänge', /name 1: Zahlen/],
+      ['55.5 cm einfache Schlaufenlänge', '55,5 cm einfache Schlaufenlänge', /name 1: Zeichen „ä“/],
+      ['36 cm', '35 cm', /name 1: Name „36 cm“ statt „35 cm“/],
+      ['Wasteland', 'Wildo', /name 1: Name „Wasteland“ statt „Wildo“/],
+    ] as const)
+      expect(fehler(en, de), en).toMatch(soll);
+    // a product stays a product: its name is compared, not its numbers
+    expect(fehler('Wasteland XXL 20 cm', 'Ödland XXL 20 cm')).toMatch(/name 1: Name/);
   });
 
   it('takes the English name of a product with name_en from its data, and only that name', () => {

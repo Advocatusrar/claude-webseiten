@@ -4,7 +4,8 @@
 // there and the mark goes; a mark inside another element (list, quote, paragraph, details, table) or a second one stops
 // the build, a comment or a void element before it does not count as open. A mark escaped in code is no mark.
 // The Markdown version of the article (/blog/<id>.md, artikelAlsMarkdown) has a sentence with a link to the calculator
-// on the article page (#rechner-schnur) in its place, not inside code; the text around it stays as written. The RSS
+// on the article page (#rechner-schnur) in its place, not inside code; the text around it stays as written; the English
+// version (/en/blog/<id>.md, since 28 December 2026) has the English sentence with the English page. The RSS
 // feed has no article text, so no mark either. Where the page puts the calculator: rechner-schnur-seite.test.ts.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Artikel } from '../../src/lib/blog';
@@ -20,6 +21,7 @@ import { absoluteUrl } from '../../src/lib/url';
 const MARKE = '<!-- rechner-schnur -->';
 // The address of the site depends on the environment (the CI builds with the real one), so it comes from absoluteUrl.
 const SATZ = `Wie lang du die Schnur zuschneidest, rechnest du auf der Artikelseite aus: [Rechner „Wie lang muss die Schnur sein?“](${absoluteUrl('blog/synthetischer-artikel/')}#rechner-schnur).`;
+const SATZ_EN = `You can work out how long to cut the cord on the article page: [calculator ‘How long does the cord need to be?’](${absoluteUrl('en/blog/synthetic-article/')}#rechner-schnur).`;
 
 describe('the mark', () => {
   it('is the comment rechner-schnur, with or without spaces; anything else is no mark', () => {
@@ -144,6 +146,17 @@ describe('Markdown version of the article', () => {
   it('without a mark the text stays exactly as written', () => {
     const body = '## Abschnitt\n\nProbetext mit [Link](https://www.example.org/x/) und <!-- anderer Kommentar -->.\n';
     expect(textteil(artikelAlsMarkdown(artikel(body), ['synthetischer-artikel']))).toBe(body.trim());
+  });
+
+  it('in English: the English sentence with the English article page instead of the mark, the text around it unchanged', () => {
+    const a = artikel(`## Section\n\nSample before.\n\n${MARKE}\n\nSample after.\n`);
+    const en = { ...a, id: 'synthetic-article', collection: 'blog-en' } as unknown as Artikel;
+    const md = artikelAlsMarkdown(en, [], {}, 'en');
+    expect(md.slice(md.indexOf('## Section'), md.indexOf('Sample after.') + 'Sample after.'.length)).toBe(
+      `## Section\n\nSample before.\n\n${SATZ_EN}\n\nSample after.`,
+    );
+    expect(md).not.toContain('<!--');
+    expect(md.split('#rechner-schnur').length - 1).toBe(1);
   });
 
   it('inserts the sentence literally ($ patterns of String.replace have no effect)', () => {
