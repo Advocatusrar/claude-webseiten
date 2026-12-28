@@ -255,18 +255,18 @@ const pw = (key: string) => {
 <script>
   import daten from '../data/rechner.json';
   import { berechneLebensdauer, lebensdauerAnzeige, lebensdauerParameter, type RechnerDaten } from '../lib/rechner';
-  import { erstelleAnsage, setzeText, verbindeRegler, verbindeStabAuswahl } from '../lib/regler';
+  import { erstelleAnsage, setzeText, verbindeRegler, verbindeStabAuswahl, type Vorweg } from '../lib/regler';
 
   const d = daten as unknown as RechnerDaten;
   const p = lebensdauerParameter(d);
 
   document.querySelectorAll<HTMLElement>('[data-rechner="lebensdauer"]:not([data-sprache="en"])').forEach((root) => {
     const ansage = erstelleAnsage(root);
-    const wert = verbindeRegler(root, () => aktualisieren(auswahl.abgleichen() ? auswahl.info() : ''));
-    const auswahl = verbindeStabAuswahl(root, wert, () => aktualisieren(auswahl.info()));
+    const wert = verbindeRegler(root, () => aktualisieren(auswahl.abgleichen() ? auswahl.info : ''));
+    const auswahl = verbindeStabAuswahl(root, wert, () => aktualisieren(auswahl.info));
 
     /** `vorweg`: read out before the result; undefined announces nothing. */
-    function aktualisieren(vorweg?: string): void {
+    function aktualisieren(vorweg?: Vorweg): void {
       const e = {
         nutzbare_laenge_cm: wert('nutzbare_laenge_cm'),
         durchmesser_mm: wert('durchmesser_mm'),

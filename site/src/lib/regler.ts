@@ -6,14 +6,20 @@ import { mitEinheit, zahlEingabe, zahlFlexibel } from './format';
 
 /** How long typing has to pause before a hint about a value that may still be unfinished shows. */
 const TIPPPAUSE_MS = 800;
+/** After a finger has lifted, its "mousedown" follows within this time or not at all. */
+const NACH_DEM_FINGER_MS = 400;
 
 // A tap or click elsewhere leaves a number field already on "mousedown". A hint that changes its height then moves the
-// target away before "mouseup", and the press is lost: hint texts wait until the press is over. The flag is set on
-// "mousedown", not on "pointerdown"/"pointerup": a finger sends "pointerup" before that "mousedown". The same goes for
+// target away before "mouseup", and the press is lost: hint texts wait until the press is over. The same goes for
 // everything else that may change its height when a field is left: other lines and the result (see zeigeAn).
+// A finger sends "mousedown" and "mouseup" only once it has lifted, but its press starts when it touches the page: a
+// hint due while it rests there (see meldeNachPause) would move the target as well.
 let gedrueckt = false;
+let fingerWeg: ReturnType<typeof setTimeout> | undefined;
 // Set while a number field reports its value on being left, to tell that change from one by a slider.
 let feldVerlassen = false;
+// The slider under the present press, if any.
+let gedrueckterSchieber: HTMLInputElement | undefined;
 const aufgeschoben = new Map<HTMLElement, () => void>();
 
 export function nachDemDruck(element: HTMLElement, aendern: () => void): void {
@@ -28,10 +34,13 @@ export function nachDemDruck(element: HTMLElement, aendern: () => void): void {
 /**
  * A visible change that a recalculation brings: after the press if one has just left a number field, since a corrected
  * value may make the result shorter or longer. Else at once, so a dragged slider shows its result while it moves; a
- * change still waiting for the element is dropped then, so it cannot overwrite the newer one.
+ * change still waiting for the element is dropped then, so it cannot overwrite the newer one. At once also if the press
+ * holds a slider and the element comes after it: it does not push the slider down, and that press may last.
  */
 export function zeigeAn(element: HTMLElement, aendern: () => void): void {
-  if (feldVerlassen) {
+  const dahinter =
+    gedrueckterSchieber && gedrueckterSchieber.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING;
+  if (feldVerlassen && !dahinter) {
     nachDemDruck(element, aendern);
     return;
   }
@@ -39,14 +48,25 @@ export function zeigeAn(element: HTMLElement, aendern: () => void): void {
   aendern();
 }
 
+function finger(e: PointerEvent): void {
+  if (e.pointerType === 'mouse') return;
+  clearTimeout(fingerWeg);
+  if (e.type === 'pointerdown') gedrueckt = true;
+  else fingerWeg = setTimeout(losgelassen, NACH_DEM_FINGER_MS);
+}
+
 function drueckt(e: MouseEvent): void {
   // Not a <select>: it opens on the press, and its list may swallow the "mouseup".
-  if (e.button === 0 && !(e.target instanceof HTMLSelectElement)) gedrueckt = true;
+  if (e.button !== 0 || e.target instanceof HTMLSelectElement) return;
+  clearTimeout(fingerWeg);
+  gedrueckt = true;
+  gedrueckterSchieber = e.target instanceof HTMLInputElement && e.target.type === 'range' ? e.target : undefined;
 }
 
 function losgelassen(): void {
   if (!gedrueckt) return;
   gedrueckt = false;
+  gedrueckterSchieber = undefined;
   // In a task of its own: the "click" follows "mouseup" within the same one.
   setTimeout(() => {
     if (gedrueckt) return;
@@ -57,6 +77,8 @@ function losgelassen(): void {
 
 /** Adding the same listener again has no effect, so every calculator may call this. */
 function beobachteDruck(): void {
+  window.addEventListener('pointerdown', finger, true);
+  window.addEventListener('pointerup', finger, true);
   window.addEventListener('mousedown', drueckt, true);
   // A drag, a cancelled pointer and a context menu end a press without "mouseup"; a key ends it before it leaves a field.
   for (const art of ['mouseup', 'pointercancel', 'dragstart', 'contextmenu', 'keydown'])
@@ -80,8 +102,8 @@ export function leseZahl(text: string): number {
  * while its text is not used. While typing, what may only be the start of a value (nothing yet, a lone decimal
  * separator, a number outside the range such as "1" on the way to "12") is said after a short pause, so the hint does
  * not flash and move the page. A press that leaves the field changes the hint only once it is over (see nachDemDruck).
- * The field is corrected and beiAenderung is called at once all the same: what it shows goes through setzeText or
- * zeigeAn, which wait for the end of that press.
+ * The field is corrected and, if that changes the value used, beiAenderung is called at once all the same: what it shows
+ * goes through setzeText or zeigeAn, which wait for the end of that press.
  * Returns a getter for the current value of a slider, with `setze()` to fill it from code.
  *
  * A number field with data-leer may be empty: its value is then NaN, without a hint.
@@ -236,6 +258,7 @@ export function verbindeRegler(
 
     // On leaving the field: limit to the range, snap to the step and say so.
     zahlFeld.addEventListener('change', () => {
+      const vorher = aktuell();
       const n = leseZahl(zahlFeld.value);
       let meldung = '';
       if (leerErlaubt && zahlFeld.value.trim() === '') {
@@ -265,6 +288,8 @@ export function verbindeRegler(
       // A correction is said again, also when the same one is still shown from the time before.
       melde(meldung, false, meldung !== '');
       setzeValuetext();
+      // Typing has already shown and announced a value that stays the same. Object.is: NaN is an empty field.
+      if (Object.is(aktuell(), vorher)) return;
       feldVerlassen = true;
       try {
         beiAenderung();
@@ -333,8 +358,9 @@ const STAB: Teil = {
  * the own rod and the line says so (its text is in data-geaendert). A line that is shown changes at once while a slider
  * is dragged or a value is typed, and does not shrink then, so the slider under the reader's finger does not move up
  * (words that wrap to more lines still move it down). When a press leaves a number field, and always for a hidden line,
- * the line changes only once the press is over (see zeigeAn), else the target of the press moves. `info()` is the
- * text of the line, to be announced with the result, also while the line still waits.
+ * the line changes only once the press is over (see zeigeAn), else the target of the press moves; if that press goes on
+ * to drag a slider, a visible line changes with the first move, as in any drag. `info()` is the text of the line, to be
+ * announced with the result, also while the line still waits.
  * Without `teil` it is the rod of the lifetime calculator; the cord calculator passes its rod and its striker.
  */
 export function verbindeStabAuswahl(
@@ -374,16 +400,19 @@ export function verbindeStabAuswahl(
       const option = stab();
       const springt = !!option && teil.felder.some((name) => regler(name) !== stabWert(option, name));
       if (springt) {
-        const geaendert = info.dataset.geaendert ?? '';
-        text = geaendert;
+        text = info.dataset.geaendert ?? '';
+        wahl.value = '';
+      }
+      // Also a line still waiting since the press left a number field: a slider dragged in that press shows it.
+      if (springt || aufgeschoben.has(info)) {
+        const zeile = text;
         const schreibe = () => {
           info.style.minHeight = `${info.offsetHeight}px`;
-          info.textContent = geaendert;
-          info.hidden = false;
+          info.textContent = zeile;
+          info.hidden = !zeile;
         };
         if (info.hidden) nachDemDruck(info, schreibe);
         else zeigeAn(info, schreibe);
-        wahl.value = '';
       }
       if (!wahl.value) for (const name of teil.felder) eigene.set(name, regler(name));
       return springt;
@@ -401,27 +430,32 @@ export function setzeText(root: HTMLElement, feld: string, rohtext: string): voi
   });
 }
 
+/** What is read before a result: a text, or a function that gives it when it is read. */
+export type Vorweg = string | (() => string);
+
 /**
  * Screen reader announcement via the visually hidden role="status" element
  * [data-ansage] inside root. Only announces once the input has paused for 400 ms,
  * so holding an arrow key does not queue up long sentences. The visible result
  * updates immediately elsewhere; the announcement is cleared again after a while
- * so it is not read twice when browsing the page.
+ * so it is not read twice when browsing the page. `vorweg` is read before the text. Given as a function, it is asked
+ * only then: a choice made in the meantime may have overtaken it.
  */
-export function erstelleAnsage(root: HTMLElement, verzoegerung = 400): (text: string, vorweg?: string) => void {
+export function erstelleAnsage(root: HTMLElement, verzoegerung = 400): (text: string, vorweg?: Vorweg) => void {
   const region = root.querySelector<HTMLElement>('[data-ansage]');
   let warten: ReturnType<typeof setTimeout> | undefined;
   let leeren: ReturnType<typeof setTimeout> | undefined;
   // Kept while further changes (dragging a slider) replace the waiting text, so it is not lost.
-  let vorspann = '';
-  return (text: string, vorweg = '') => {
+  let vorspann: Vorweg = '';
+  return (text: string, vorweg: Vorweg = '') => {
     if (!region) return;
-    if (vorweg) vorspann = /[.!?]$/.test(vorweg) ? vorweg : `${vorweg}.`;
+    if (vorweg) vorspann = vorweg;
     clearTimeout(warten);
     clearTimeout(leeren);
     warten = setTimeout(() => {
-      region.textContent = vorspann ? `${vorspann} ${text}` : text;
+      const zuerst = typeof vorspann === 'function' ? vorspann() : vorspann;
       vorspann = '';
+      region.textContent = zuerst ? `${zuerst}${/[.!?]$/.test(zuerst) ? '' : '.'} ${text}` : text;
       leeren = setTimeout(() => {
         region.textContent = '';
       }, 7000);

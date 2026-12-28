@@ -21,6 +21,8 @@
 // files of their texts (produktquellen.ts, not src/lib/produktseiten.ts): a noindex product page is online and may be
 // linked, but neither it nor its counterpart has a switcher or hreflang, and it is not in the sitemap. The language of a
 // page follows from its path (spracheAusPfad in hilfen.ts, the rule of the spec).
+// Since 28 December 2026 also where the German trade name „Multifunktionsschaber“ breaks on "Useless knowledge" in both
+// languages (German hyphenation, also inside the <q lang="de"> of the English page): only between its two words.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
@@ -41,6 +43,7 @@ import { ohneBasisPfad, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache }
 import { htmlTextstellen, markdownText } from './ich-form';
 import { produktPaareAusQuellen, produkttexteAusQuellen } from './produktquellen';
 import { EIN_PROJEKT, NUR_MOBIL_HELL } from './projekte';
+import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
 import {
   DEUTSCHES_DATUM,
   datumErwartet,
@@ -51,6 +54,7 @@ import {
   ohneQuellentitel,
   tags,
 } from './sprachen';
+import { umbrueche } from './umbruch';
 
 type Seiten = (typeof SpracheModul)['SEITEN'];
 type SeitenName = SpracheModul.SeitenName;
@@ -1145,6 +1149,37 @@ test.describe('Sprachen', () => {
         zitate.map(() => ['"‘" "’" "“" "”"', 'open-quote', 'close-quote']),
       );
       expect(titel, 'German product titles: font-style').toEqual(titel.map(() => 'normal'));
+    },
+  );
+
+  // Reported on 28 December 2026: at 390 px the browser hyphenated the word „Multifunkti-onsschaber“. Layout of one
+  // word, the viewport set here: one project, in the font of the CI (BREITE_SCHRIFT). That the pages write a soft
+  // hyphen after „Multifunktions“ and no other in the word: tests/unit/unnuetzes-wissen.test.ts.
+  test(
+    'on "Useless knowledge", German and English, the trade name „Multifunktionsschaber“ breaks only between its two words, at 320 to 430 px',
+    { tag: NUR_MOBIL_HELL },
+    async ({ page, seiten }) => {
+      const woanders: string[] = [];
+      let getrennt = 0;
+      for (const pfad of Object.values(seiten.unnuetzesWissen)) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(pfad);
+        await seitenschrift(page, BREITE_SCHRIFT);
+        const stellen = page.locator('main p, main li').filter({ hasText: /Multifunktions\u00ad?schaber/ });
+        expect(await stellen.count(), `control: ${pfad} shows the word`).toBeGreaterThan(0);
+        for (let breite = 320; breite <= 430; breite += 10) {
+          await page.setViewportSize({ width: breite, height: 844 });
+          for (const { brueche } of await stellen.evaluateAll(umbrueche))
+            for (const { wort, vorn } of brueche) {
+              if (!wort.replaceAll('\u00ad', '').includes('Multifunktionsschaber')) continue;
+              // the soft hyphen at the break is drawn, so it ends what stands before the break
+              if (vorn.replace(/^[„‘]/, '').replaceAll('\u00ad', '') === 'Multifunktions') getrennt += 1;
+              else woanders.push(`${pfad} at ${breite} px: ${vorn}-`);
+            }
+        }
+      }
+      expect(woanders, 'breaks elsewhere in the word').toEqual([]);
+      expect(getrennt, 'control: at some width the word breaks after „Multifunktions“').toBeGreaterThan(0);
     },
   );
 });

@@ -64,6 +64,9 @@ const jsonLd = [
 /** A paragraph in pieces: every odd piece is one of the German trade names it quotes in ‘…’. */
 const stuecke = (absatz: string, begriffe?: string[]) =>
   begriffe ? absatz.split(new RegExp(`‘(${begriffe.join('|')})’`)) : [absatz];
+
+/** Where a line ends inside this trade name, it breaks between its two words (not „Multifunkti-onsschaber“). */
+const trennbar = (text: string) => text.replaceAll('Multifunktionsschaber', 'Multifunktions\u00adschaber');
 ---
 
 <Base title={titel} description={description} jsonLd={jsonLd}>
@@ -78,7 +81,9 @@ const stuecke = (absatz: string, begriffe?: string[]) =>
           <h2 id={e.id}>{e.titel}</h2>
           {e.absaetze.map((a) => (
             <p>
-              {stuecke(a, e.deutscheBegriffe).map((t, i) => (i % 2 ? <q lang="de">{t}</q> : einheitenSchuetzen(t)))}
+              {stuecke(a, e.deutscheBegriffe).map((t, i) =>
+                i % 2 ? <q lang="de">{trennbar(t)}</q> : trennbar(einheitenSchuetzen(t)),
+              )}
             </p>
           ))}
           {e.tabelle && (
@@ -119,11 +124,11 @@ const stuecke = (absatz: string, begriffe?: string[]) =>
                 {e.beispiele.liste.map((b) =>
                   sprache === 'de' ? (
                     <li>
-                      „{b.begriff}“: <a href={b.url}>{b.titel}</a>, abgerufen am <Datum datum={b.abgerufen} />
+                      „{trennbar(b.begriff)}“: <a href={b.url}>{b.titel}</a>, abgerufen am <Datum datum={b.abgerufen} />
                     </li>
                   ) : (
                     <li>
-                      <q lang="de">{b.begriff}</q>:{' '}
+                      <q lang="de">{trennbar(b.begriff)}</q>:{' '}
                       <a href={b.url}>
                         {b.deutsch ? <cite lang="de">{b.produkt}</cite> : b.produkt}
                         {b.shop && ` at ${b.shop}`}

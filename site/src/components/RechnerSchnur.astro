@@ -205,6 +205,7 @@ const start = berechneSchnur(
     setzeText,
     verbindeRegler,
     verbindeStabAuswahl,
+    type Vorweg,
   } from '../lib/regler';
 
   const d = daten.schnur as SchnurDaten;
@@ -223,13 +224,20 @@ const start = berechneSchnur(
     let getippt: number | undefined;
     let teile = '|';
     const ansage = erstelleAnsage(root);
+    // The parts whose choice jumped back since the last announcement. Both may jump before it is read; a part chosen
+    // again since then has no line.
+    const gesprungen = new Set<{ info: () => string }>();
+    const gesprungeneZeilen = () => {
+      const zeilen = [...gesprungen].map((teil) => teil.info());
+      gesprungen.clear();
+      return zeilen.filter(Boolean).join(' ');
+    };
     const wert = verbindeRegler(
       root,
       () => {
         // Both choices are checked: a change may concern either part.
-        const stabWeg = stab.abgleichen();
-        const strikerWeg = striker.abgleichen();
-        aktualisieren([stabWeg ? stab.info() : '', strikerWeg ? striker.info() : ''].join(' ').trim());
+        for (const teil of [stab, striker]) if (teil.abgleichen()) gesprungen.add(teil);
+        aktualisieren(gesprungeneZeilen);
       },
       sprache,
     );
@@ -305,7 +313,7 @@ const start = berechneSchnur(
     });
 
     /** `vorweg`: read out before the result; undefined announces nothing. */
-    function aktualisieren(vorweg?: string): void {
+    function aktualisieren(vorweg?: Vorweg): void {
       const art = root.querySelector<HTMLInputElement>('input[name="sr-art"]:checked')!.value as SchnurArt;
       const e = berechneSchnur(
         { gesamtlaenge_cm: wert('gesamtlaenge_cm'), stab_cm: wert('stab_cm'), striker_cm: wert('striker_cm'), art },

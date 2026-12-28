@@ -4,6 +4,9 @@
 // jumped back to „Eigener Stab“): it ends with a full stop and is not lost when further changes follow quickly (dragging
 // a slider), but read once, before the result that is announced at last. The age calculator calls it with the sentence
 // alone, and its announcement is the sentence, word for word, as before. In the browser: tests/e2e/rechner.spec.ts.
+// Since 28 December 2026 the text before the result may be a function, asked only when the announcement is read: a
+// choice made in the meantime (another rod quickly chosen with the arrow keys, or „Eigener Stab“, which has no line)
+// overtakes the line of the rod chosen before, which is then not read. In the browser: tests/e2e/regler-hinweis.spec.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { erstelleAnsage } from '../../src/lib/regler';
 
@@ -82,6 +85,47 @@ describe('announcement of the calculators', () => {
     ansage('Ergebnis 6.', 'Zeile B');
     vi.advanceTimersByTime(400);
     expect(region.textContent).toBe('Zeile B. Ergebnis 6.');
+  });
+
+  it('a text before the result given as a function is asked once, when the announcement is read: what it says then is read', () => {
+    const { region, ansage } = box();
+    let zeile = 'Nutzbare Grifflänge 6,4 cm, Paracordverlängerung am Stab 5 cm';
+    let gefragt = 0;
+    const info = () => {
+      gefragt += 1;
+      return zeile;
+    };
+    ansage('Ergebnis 1.', info);
+    vi.advanceTimersByTime(100);
+    // „Eigener Stab“ chosen at once after: it has no line
+    zeile = '';
+    ansage('Ergebnis 2.', info);
+    vi.advanceTimersByTime(399);
+    expect([region.textContent, gefragt], 'nothing read yet, the function not asked').toEqual(['', 0]);
+    vi.advanceTimersByTime(1);
+    expect([region.textContent, gefragt], 'the result alone, the function asked once').toEqual(['Ergebnis 2.', 1]);
+    // another rod chosen at once after one: its line, with a full stop added
+    zeile = 'Nutzbare Grifflänge 4 cm';
+    ansage('Ergebnis 3.', info);
+    zeile = 'Nutzbare Grifflänge 8,6 cm, Paracordverlängerung am Stab 2 cm';
+    ansage('Ergebnis 4.', info);
+    vi.advanceTimersByTime(400);
+    expect(region.textContent).toBe('Nutzbare Grifflänge 8,6 cm, Paracordverlängerung am Stab 2 cm. Ergebnis 4.');
+    expect(gefragt, 'asked once more').toBe(2);
+  });
+
+  it('a function before the result is kept while quick changes without one follow (a dragged slider), and read once', () => {
+    const { region, ansage } = box();
+    ansage('Ergebnis 1.', () => 'Wert geändert: Die Auswahl steht jetzt auf „Eigener Stab“.');
+    vi.advanceTimersByTime(100);
+    ansage('Ergebnis 2.', '');
+    vi.advanceTimersByTime(100);
+    ansage('Ergebnis 3.');
+    vi.advanceTimersByTime(400);
+    expect(region.textContent).toBe('Wert geändert: Die Auswahl steht jetzt auf „Eigener Stab“. Ergebnis 3.');
+    ansage('Ergebnis 4.', '');
+    vi.advanceTimersByTime(400);
+    expect(region.textContent).toBe('Ergebnis 4.');
   });
 
   it('a box without a live region announces nothing and does not fail', () => {

@@ -269,14 +269,14 @@ for (const key of Object.keys(regler))
   import daten from '../data/rechner.json';
   import { berechneLebensdauer, lebensdauerParameter, type RechnerDaten } from '../lib/rechner';
   import { lebensdauerAnzeigeEn } from '../lib/rechner-en';
-  import { erstelleAnsage, setzeText, verbindeRegler, verbindeStabAuswahl } from '../lib/regler';
+  import { erstelleAnsage, setzeText, verbindeRegler, verbindeStabAuswahl, type Vorweg } from '../lib/regler';
   const d = daten as unknown as RechnerDaten;
   const p = lebensdauerParameter(d);
   document.querySelectorAll<HTMLElement>('[data-rechner="lebensdauer"][data-sprache="en"]').forEach((root) => {
     const ansage = erstelleAnsage(root);
-    const wert = verbindeRegler(root, () => aktualisieren(auswahl.abgleichen() ? auswahl.info() : ''), 'en');
-    const auswahl = verbindeStabAuswahl(root, wert, () => aktualisieren(auswahl.info()));
-    function aktualisieren(before?: string) {
+    const wert = verbindeRegler(root, () => aktualisieren(auswahl.abgleichen() ? auswahl.info : ''), 'en');
+    const auswahl = verbindeStabAuswahl(root, wert, () => aktualisieren(auswahl.info));
+    function aktualisieren(before?: Vorweg) {
       const e = {
         nutzbare_laenge_cm: wert('nutzbare_laenge_cm'),
         durchmesser_mm: wert('durchmesser_mm'),
