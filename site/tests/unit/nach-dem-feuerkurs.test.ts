@@ -62,9 +62,10 @@
 //   page names no sand and offers neither as the alternative to the other (operator, 29 December 2026: „Wasser oder
 //   Sand“ became „Wasser und Erde“; the same in the articles: loeschmittel.test.ts);
 // - linked from the target group page "Eltern und Kinder" / "Parents and children" (and from no other), from "Über
-//   mich" / "About me", from the start page of its language (once, in the safety note; its wording in
-//   tests/e2e/hero-wortlaut.spec.ts) and from „Kurz gesagt“ / "In short" of the article on children (one item, the link
-//   text the H1 of the page; every item of that list ends with a full stop), and listed in llms.txt.
+//   mich" / "About me", from the start page of its language (once, in the safety note, since 29 December 2026 the whole
+//   question of its paragraph as the link, naming the H1; its wording in tests/e2e/hero-wortlaut.spec.ts) and from
+//   „Kurz gesagt“ / "In short" of the article on children (one item, the link text the H1 of the page; every item of
+//   that list ends with a full stop), and listed in llms.txt.
 // Hreflang targets, the switcher in the browser, the sitemap and "no horizontal scrolling at 360 px" are checked for
 // every page pair and page in tests/e2e/sprachen.spec.ts and tests/e2e/seiten.spec.ts; the calculator working on the
 // page in tests/e2e/nach-dem-feuerkurs.spec.ts.
@@ -1410,17 +1411,27 @@ describe('links to the page', () => {
     { sprache: 'de' as const, komponente: StartDe, pfad: '' },
     { sprache: 'en' as const, komponente: StartEn, pfad: 'en/' },
   ])(
-    'the $sprache start page links the page of its language once, in the safety note, under its H1',
+    'the $sprache start page links the page of its language once, in the safety note, the whole question of its paragraph naming the H1',
     async ({ sprache, komponente, pfad }) => {
       const html = await rendern(komponente, pfad);
       const anderer = sprache === 'de' ? SEITE.en.pfad : SEITE.de.pfad;
-      expect(linksAuf(html, SEITE[sprache].pfad).map((l) => l.text)).toEqual([SEITE[sprache].h1]);
+      const aufSeite = linksAuf(html, SEITE[sprache].pfad);
+      expect(aufSeite, 'links to the page').toHaveLength(1);
       expect(linksAuf(html, anderer), 'the page of the other language').toEqual([]);
       const box = element(html, /<aside\b[^>]*\baria-labelledby="sicherheit-zuerst"[^>]*>/, 'aside') ?? '';
       expect(
         links(box).filter((l) => l.href === url(SEITE[sprache].pfad)),
         'the link in the safety note',
       ).toHaveLength(1);
+      // Since 29 December 2026 (operator) the whole question of its paragraph is the link, and it names the page by its
+      // H1 (in the English sentence in lower case); its wording: hero-wortlaut.spec.ts.
+      const absatz = [...box.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].find((m) =>
+        links(m[1]).some((l) => l.href === url(SEITE[sprache].pfad)),
+      );
+      expect(text(absatz?.[1]), 'the link is the whole paragraph').toBe(aufSeite[0].text);
+      expect(aufSeite[0].text.toLowerCase(), 'the link names the H1 of the page').toContain(
+        SEITE[sprache].h1.toLowerCase(),
+      );
       // the fixed supervision sentence stands in the safety note as well (its whole wording: hero-wortlaut.spec.ts)
       expect(text(box)).toContain(AUFSICHTSSATZ[sprache]);
     },

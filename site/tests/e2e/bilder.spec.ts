@@ -18,9 +18,11 @@
 //     og:image are those of the file.
 //     English articles (src/content/blog-en, /en/blog/<id>/) the same, with the alt text of their own front matter.
 //     The article on using a rod, German and since 28 December 2026 English, shows the operator's labelled set photo
-//     (English: feuerstahl-set-en, labelled in English), with its own alt text, in a figure with a caption that links
-//     the preparation graphic further down (nothing else between the two div.prose), and keeps the preview from its
-//     front matter (funken-ueber-glut, which no page shows any more). Its troubleshooting and preparation images, German
+//     (English: feuerstahl-set-en, labelled in English), with its own alt text, in a figure with a caption of two
+//     paragraphs (since 29 December 2026: first the names of the rod with a bold lead, then the pointer that links the
+//     preparation graphic further down; neither in the Markdown version), nothing else between the two div.prose, and
+//     keeps the preview from its front matter (funken-ueber-glut, which no page shows any more). Its troubleshooting and
+//     preparation images, German
 //     and English, are checked separately from Markdown images.
 // (2) Images in the article text (Markdown), photos and charts (SVG in src/assets/bilder): lazy, width and height in the
 //     proportions of the source file, alt text as in the Markdown, every file built from that source (a chart stays SVG,
@@ -116,8 +118,9 @@ const FERRO_ROD_GUIDE = 'blog/feuerstahl-benutzen/';
 const FERRO_ROD_GUIDE_EN = 'en/blog/how-to-use-a-ferro-rod/';
 /**
  * The article on using a rod in both languages (since 28 December 2026 the English one too): the photo the page shows
- * instead of the title image of the front matter, its caption with the link to the preparation graphic, and the files
- * of that graphic and of the photo.
+ * instead of the title image of the front matter, its caption, and the files of the preparation graphic and of the
+ * photo. The caption has two paragraphs since 29 December 2026 (operator): first the names of the rod, beginning with a
+ * bold lead (`fett`), then the pointer to the tinder with the link to the preparation graphic.
  */
 const FERRO_ROD_GUIDES: Record<
   string,
@@ -125,7 +128,11 @@ const FERRO_ROD_GUIDES: Record<
     sprache: Sprache;
     bild: string;
     alt: string;
-    unterschrift: string;
+    /** The paragraphs of the caption, in order. */
+    unterschrift: [string, string];
+    /** The bold start of the first paragraph. */
+    fett: string;
+    /** The one link of the caption, in its second paragraph. */
     link: { text: string; ziel: string };
     vorbereitung: { hell: string; dunkel: string };
     vorschauAlt: string;
@@ -135,7 +142,11 @@ const FERRO_ROD_GUIDES: Record<
     sprache: 'de',
     bild: '../../assets/bilder/feuerstahl-set.webp',
     alt: 'Beschriftetes Feuerstahl-Set auf einer Baumscheibe: oben der flache Striker, darunter der Stab mit hellem Holzgriff, beide mit einer Schnur verbunden.',
-    unterschrift: 'Zum Feuermachen fehlt hier noch der Zunder. Ihn zeigt die Grafik zur Vorbereitung.',
+    unterschrift: [
+      'Ein Teil, viele Namen: Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab meinen in diesem Artikel denselben Stab.',
+      'Zum Feuermachen fehlt hier noch der Zunder. Ihn zeigt die Grafik zur Vorbereitung.',
+    ],
+    fett: 'Ein Teil, viele Namen:',
     link: { text: 'Grafik zur Vorbereitung', ziel: 'vorbereitung' },
     vorbereitung: { hell: 'vorbereitung-hell.svg', dunkel: 'vorbereitung-dunkel.svg' },
     vorschauAlt: 'Titelbild bei Funken & Stahl: ',
@@ -144,7 +155,11 @@ const FERRO_ROD_GUIDES: Record<
     sprache: 'en',
     bild: '../../assets/bilder/feuerstahl-set-en.webp',
     alt: 'Labelled ferro rod set on a log slice: the flat striker at the top, below it the rod with a light-coloured wooden handle, both joined by a cord.',
-    unterschrift: 'The tinder you need to make a fire is still missing here. The preparation graphic shows it.',
+    unterschrift: [
+      'One part, many names: ferro rod, mischmetal rod and ferrocerium rod all mean the same rod in this article.',
+      'The tinder you need to make a fire is still missing here. The preparation graphic shows it.',
+    ],
+    fett: 'One part, many names:',
     link: { text: 'preparation graphic', ziel: 'preparation' },
     vorbereitung: { hell: 'vorbereitung-hell-en.svg', dunkel: 'vorbereitung-dunkel-en.svg' },
     vorschauAlt: 'Title image at Sparks & Steel: ',
@@ -652,7 +667,24 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
             expect(figur[0].inhalt.indexOf('<figcaption'), 'die Bildunterschrift nach dem Foto').toBeGreaterThan(
               figur[0].inhalt.indexOf('</picture>'),
             );
-            expect(text(unterschrift[0].inhalt), 'Bildunterschrift').toBe(guide.unterschrift);
+            // two paragraphs in this order and nothing beside them, the first beginning with its bold lead; the one
+            // link (below) is then in the second
+            const absaetze = elemente(unterschrift[0].inhalt, 'p');
+            expect(
+              absaetze.map((p) => text(p.inhalt)),
+              'Absätze der Bildunterschrift, in dieser Reihenfolge',
+            ).toEqual(guide.unterschrift);
+            expect(
+              absaetze
+                .reduceRight((rest, p) => rest.slice(0, p.start) + rest.slice(p.ende), unterschrift[0].inhalt)
+                .trim(),
+              'nichts neben den Absätzen',
+            ).toBe('');
+            const fett = elemente(absaetze[0].inhalt, 'strong');
+            expect(
+              fett.map((s) => [text(s.inhalt), s.start === absaetze[0].inhalt.search(/\S/)]),
+              'fetter Anfang des ersten Absatzes',
+            ).toEqual([[guide.fett, true]]);
             const links = tags(unterschrift[0].inhalt, ['a']);
             expect(
               links.map((l) => [l.attr.href, text(elemente(unterschrift[0].inhalt, 'a')[0]?.inhalt ?? '')]),
@@ -1025,7 +1057,8 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
           );
         }
         // nor the caption of the photo, nor a link to a target only the page has (troubleshooting, preparation graphic)
-        expect(markdown?.text).not.toContain(soll.unterschrift);
+        for (const teil of [soll.fett, soll.unterschrift[0].slice(soll.fett.length).trim(), soll.unterschrift[1]])
+          expect(markdown?.text, 'Bildunterschrift').not.toContain(teil);
         for (const ziel of [troubleshooting[0].attr.id, preparation[0].attr.id]) {
           expect(ziel, 'id').toBeTruthy();
           expect(markdown?.text, `link to #${ziel}`).not.toMatch(new RegExp(`\\(#${ziel}\\)|href="#${ziel}"`));
