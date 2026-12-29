@@ -6,12 +6,12 @@
 # „(Artikel folgt)“, bis dieser Artikel veröffentlicht ist.
 # Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
 # Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
-# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22 und 2026-12-23): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23 und 2026-12-29): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2026-12-04
-stand: 2026-12-23
-updatedDate: 2026-12-23
+stand: 2026-12-29
+updatedDate: 2026-12-29
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -35,7 +35,7 @@ Die Macht des Strikers möge mit dir sein =)
 
 Kurz gesagt: Achte beim Striker zuerst auf die Kante. Sie muss härter sein als der Stab, scharf und idealerweise 2 bis 6 cm lang. Mindestens zwei Kanten sollten es sein, damit Links- und Rechtshänder ihn nutzen können. Dazu kommen ein langer Griff und ein Lanyard-Loch.
 
-Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem meiner Feuerkurse gesehen. An zwei Tagen waren insgesamt 160 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
+Was ich mich schon mit Strikern für Feuerstähle herumgeärgert habe! Wie wichtig der Schaber ist, habe ich bei einem Feuerkurs gesehen, den ich mit angeleitet habe. An zwei Tagen waren insgesamt 160 Jugendliche dabei. Beim Funkenschaben war der Striker der Engpass. Einige Jugendliche mussten viel Kraft aufbringen, um mit diesem Schaber Funken zu erzeugen.
 
 Im Bushcraft-Alltag höre ich meistens Striker statt Schaber. Nach meiner Erfahrung ist das auch im deutschsprachigen Raum der gängige Fachbegriff.
 
