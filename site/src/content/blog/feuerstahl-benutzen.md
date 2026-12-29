@@ -3,8 +3,8 @@
 title: "Feuerstahl richtig benutzen: Grundlagen für Anfänger"
 description: "Glänzendes Metall freilegen, Striker flach anlegen und ruhig halten, Stab zurückziehen: So schlagen Anfänger die ersten Funken mit dem Feuerstahl."
 pubDate: 2026-12-02
-stand: 2026-12-28
-updatedDate: 2026-12-28
+stand: 2026-12-29
+updatedDate: 2026-12-29
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
@@ -56,16 +56,9 @@ titelbild:
 
 ## Kurz gesagt
 
-- **Zuerst:** der [Sicherheitscheck](#sicherheitscheck-vor-dem-ersten-funken).
+- **Zuerst:** der [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten).
 - **So kommen Funken:** Glänzendes Metall freilegen, scharfe Kante flach anlegen. Anfänger: Striker (Schaber) ruhig halten, Stab zurückziehen.
 - **Funken, aber keine Flamme?** Zunder (leicht Entzündliches wie Watte) [treffen](#funken-kontrolliert-platzieren) und [vorbereiten](#den-zunder-vorbereiten).
-
-## Sicherheitscheck vor dem ersten Funken
-
-- **Erlaubnis:** Kläre, ob Feuer an diesem Ort erlaubt ist.
-- **Brandgefahr:** Achte auf die aktuelle Waldbrandgefahr. Für Deutschland zeigt sie der [Waldbrandgefahrenindex](https://www.dwd.de/DE/leistungen/waldbrandgef/waldbrandgef.html) des Deutschen Wetterdienstes.
-- **Löschmittel:** Halte Wasser zum Löschen bereit.
-- **Kinder:** Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
 
 ## Der erste Versuch: Es passiert nichts
 
@@ -143,18 +136,14 @@ Hierfür sind folgende Punkte hilfreich:
 
 Zunder, der länger brennt, enthält meist mehr ätherische Öle, wie beispielsweise Kienspan oder Birkenrinde. Dies sind die natürlichen Klassiker aus dem Wald, die jedoch deutlich mehr Vorbereitung benötigen als Watte.
 
-## Feuer vollständig löschen
-
-Smokey Bear, eine Aufklärungskampagne aus den USA gegen Waldbrände, nennt diese Schritte:
-
-1. Gieß viel Wasser auf das Feuer, bis das Zischen aufhört. Erde oder Sand allein reichen nicht.
-2. Rühr das Wasser mit einer Schaufel in die Glut. Kratz Stöcke und Holzstücke ab, bis nichts mehr glimmt. Achte auch auf Glut, die nicht mehr rot leuchtet.
-3. Gieß weiter Wasser nach, bis alles kalt ist.
-4. Halte den Handrücken über die Asche, ohne sie zu berühren, und prüfe, ob die Glut kalt ist. Geh erst, wenn das Feuer ganz aus ist.
-
-Auch das Umweltbundesamt rät, Glut nicht unbeaufsichtigt zu lassen und sie mit Wasser abzulöschen, bevor du den Platz verlässt.
-
 ## Worauf musst du bei der Sicherheit achten?
+
+**Sicherheitscheck vor dem ersten Funken**
+
+- **Erlaubnis:** Kläre, ob Feuer an diesem Ort erlaubt ist.
+- **Brandgefahr:** Achte auf die aktuelle Waldbrandgefahr. Für Deutschland zeigt sie der [Waldbrandgefahrenindex](https://www.dwd.de/DE/leistungen/waldbrandgef/waldbrandgef.html) des Deutschen Wetterdienstes. Bei erhöhter Waldbrandgefahr machst du kein Feuer.
+- **Löschmittel:** Halte Wasser zum Löschen bereit.
+- **Kinder:** Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
 
 Morakniv nennt in seinen Sicherheitshinweisen für Feuerstarter diese Punkte:
 
@@ -163,11 +152,20 @@ Morakniv nennt in seinen Sicherheitshinweisen für Feuerstarter diese Punkte:
 - Halte Brennbares fern. Funken können es entzünden.
 - Übe an einem sicheren Platz, bevor du dich draußen auf den Feuerstahl verlässt.
 
-Erlaubnis, Brandgefahr, Löschmittel und Aufsicht stehen im [Sicherheitscheck](#sicherheitscheck-vor-dem-ersten-funken).
+## Feuer vollständig löschen
+
+Smokey Bear, eine Aufklärungskampagne aus den USA gegen Waldbrände, nennt diese Schritte:
+
+1. Gieß viel Wasser auf das Feuer, bis das Zischen aufhört. Erde allein reicht nicht.
+2. Rühr das Wasser mit einer Schaufel in die Glut. Kratz Stöcke und Holzstücke ab, bis nichts mehr glimmt. Achte auch auf Glut, die nicht mehr rot leuchtet.
+3. Gieß weiter Wasser nach und misch Erde darunter, bis alles kalt ist.
+4. Halte den Handrücken über die Asche, ohne sie zu berühren, und prüfe, ob die Glut kalt ist. Geh erst, wenn das Feuer ganz aus ist.
+
+Auch das Umweltbundesamt rät, Glut nicht unbeaufsichtigt zu lassen und sie mit Wasser abzulöschen, bevor du den Platz verlässt.
 
 ## Checkliste: Die wichtigsten Grundlagen für erfolgreiche Zündversuche
 
-Vor dem Üben: [Sicherheitscheck](#sicherheitscheck-vor-dem-ersten-funken).
+Vor dem Üben: [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten).
 
 Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, dass die Teilnehmer bei meinen Kursen mit Jugendlichen Spaß bei ihren ersten Zündversuchen hatten.
 

@@ -3,8 +3,8 @@
 title: "Using a ferro rod properly: beginner basics"
 description: "Expose the shiny metal, set the striker flat and hold it still, pull the rod back: how beginners strike their first sparks with a ferro rod."
 pubDate: 2026-12-04
-stand: 2026-12-28
-updatedDate: 2026-12-28
+stand: 2026-12-29
+updatedDate: 2026-12-29
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
@@ -48,16 +48,9 @@ titelbild:
 
 ## In short
 
-- **First:** the [safety check](#safety-check-before-the-first-spark).
+- **First:** the [safety check](#what-do-you-need-to-watch-out-for-regarding-safety).
 - **How to get sparks:** Expose the shiny metal and set the sharp edge flat against the rod. Beginners: hold the striker (scraper) still, pull the rod back.
 - **Sparks, but no flame?** [Hit the tinder](#placing-sparks-with-control) (easily ignited material such as cotton wool) and [prepare it](#preparing-the-tinder).
-
-## Safety check before the first spark
-
-- **Permission:** Check whether fires are allowed at that spot.
-- **Fire risk:** Keep an eye on the current wildfire risk. For Germany, the [wildfire risk index](https://www.dwd.de/DE/leistungen/waldbrandgef/waldbrandgef.html) of the German Meteorological Service shows it.
-- **Extinguishing materials:** Have water ready to put the fire out.
-- **Children:** A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 
 ## The first attempt: nothing happens
 
@@ -135,18 +128,14 @@ The following points help here:
 
 Tinder that burns longer usually contains more essential oils, such as fatwood or birch bark. These are the natural classics from the forest, but they need considerably more preparation than cotton wool.
 
-## Putting the fire out completely
-
-Smokey Bear, a wildfire prevention campaign from the USA, lists these steps:
-
-1. Pour plenty of water on the fire until the hissing stops. Soil or sand alone is not enough.
-2. Stir the water into the embers with a shovel. Scrape sticks and pieces of wood until nothing is smouldering any more. Look out for embers that no longer glow red, too.
-3. Keep pouring on water until everything is cold.
-4. Hold the back of your hand over the ashes without touching them and check whether the embers are cold. Leave only when the fire is completely out.
-
-The German Environment Agency also advises not leaving embers unattended and putting them out with water before you leave the spot.
-
 ## What do you need to watch out for regarding safety?
+
+**Safety check before the first spark**
+
+- **Permission:** Check whether fires are allowed at that spot.
+- **Fire risk:** Keep an eye on the current wildfire risk. For Germany, the [wildfire risk index](https://www.dwd.de/DE/leistungen/waldbrandgef/waldbrandgef.html) of the German Meteorological Service shows it. When the wildfire risk is raised, do not light a fire.
+- **Extinguishing materials:** Have water ready to put the fire out.
+- **Children:** A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 
 In its safety information for fire starters, Morakniv lists these points:
 
@@ -155,11 +144,20 @@ In its safety information for fire starters, Morakniv lists these points:
 - Keep flammable materials away. Sparks can ignite them.
 - Practise in a safe place before you rely on the ferro rod outdoors.
 
-Permission, fire risk, extinguishing materials and supervision are covered in the [safety check](#safety-check-before-the-first-spark).
+## Putting the fire out completely
+
+Smokey Bear, a wildfire prevention campaign from the USA, lists these steps:
+
+1. Pour plenty of water on the fire until the hissing stops. Soil alone is not enough.
+2. Stir the water into the embers with a shovel. Scrape sticks and pieces of wood until nothing is smouldering any more. Look out for embers that no longer glow red, too.
+3. Keep pouring on water and mix in soil until everything is cold.
+4. Hold the back of your hand over the ashes without touching them and check whether the embers are cold. Leave only when the fire is completely out.
+
+The German Environment Agency also advises not leaving embers unattended and putting them out with water before you leave the spot.
 
 ## Checklist: the key basics for successful ignition attempts
 
-Before practising: [safety check](#safety-check-before-the-first-spark).
+Before practising: [safety check](#what-do-you-need-to-watch-out-for-regarding-safety).
 
 Here I have briefly summarised which basics helped the participants in my courses with young people enjoy their first ignition attempts.
 

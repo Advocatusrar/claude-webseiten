@@ -1,18 +1,24 @@
 // The article on using a ferro rod in the browser, German (/blog/feuerstahl-benutzen/) and English
-// (/en/blog/how-to-use-a-ferro-rod/), after the operator's order of 28 December 2026 (.claude/rules/artikel.md):
+// (/en/blog/how-to-use-a-ferro-rod/), after the operator's orders of 28 and 29 December 2026 (.claude/rules/artikel.md):
 // - Where everything lies: „Kurz gesagt“ / "In short" is the first H2, its first point leads to the safety check, its
 //   second has no link, its third leads to the H2 of stage 2 and that of stage 3 (since 28 December 2026); the
 //   labelled photo with its caption (link to the preparation graphic) stands between that section and the second H2,
-//   which is the safety check „Sicherheitscheck vor dem ersten Funken“ / "Safety check before the first spark" with its
-//   four visible points (permission, fire risk, extinguishing materials, children), before the first instruction on the
-//   movement and before the troubleshooting; then the introduction („Der erste Versuch: Es passiert nichts“), directly
-//   after it the troubleshooting („Wo hakt es?“ / "Where is it going wrong?", section#fehlersuche / #troubleshooting)
-//   with its four cases; the three stage lines, each the first line under its H2 and in the order 1, 2, 3; the
-//   preparation graphic (picture#vorbereitung / #preparation) directly behind the line of stage 3. The safety check is
-//   linked from exactly four places: „Kurz gesagt“, the troubleshooting, the section on safety and the checklist.
+//   which is the introduction („Der erste Versuch: Es passiert nichts“); directly after it the troubleshooting („Wo hakt
+//   es?“ / "Where is it going wrong?", section#fehlersuche / #troubleshooting) with its four cases; the three stage
+//   lines, each the first line under its H2 and in the order 1, 2, 3; the preparation graphic (picture#vorbereitung /
+//   #preparation) directly behind the line of stage 3. Since 29 December 2026 the safety check is no section of its own
+//   at the top any more (no element has its old id): it is the bold first line „Sicherheitscheck vor dem ersten Funken“
+//   / "Safety check before the first spark" (once in the text, as no heading) of the section „Worauf musst du bei der
+//   Sicherheit achten?“ / "What do you need to watch out for regarding safety?", directly followed by its four visible
+//   points (permission, fire risk, extinguishing materials, children); that section comes after the troubleshooting
+//   and the stages, and the next H2 is „Feuer vollständig löschen“ / "Putting the fire out completely". Every link to
+//   the safety check leads to the H2 of that section, from exactly three places: „Kurz gesagt“, the troubleshooting and
+//   the checklist (none from inside the section). The wording of its points and of the steps on putting the fire out:
+//   tests/unit/loeschmittel.test.ts.
 // - Jump targets: every in-page link of the page (main) leads to exactly one element, the one written out here for its
 //   address (no other in-page link); activated from the keyboard (Enter), each brings its target into the viewport and
-//   sets the address. After the direct link to the troubleshooting, the next Tab stays in that section.
+//   sets the address; the jump to the section on safety brings the whole safety check, its line and its four points,
+//   into view. After the direct link to the troubleshooting, the next Tab stays in that section.
 // - The four troubleshooting cases by keyboard: Tab reaches each summary in turn, with a visible focus outline; Enter
 //   or Space opens it (its question and its image visible, the image loaded) and closes it again.
 // Each language in one project only (projekte.ts), one page load each; what the delivered HTML holds (images, Markdown
@@ -26,14 +32,18 @@ type Ziel = { tag: 'h2' | 'section' | 'picture'; ueberschrift?: string };
 
 interface Fassung {
   pfad: string;
-  /** The ids of the first three H2 of the text, in order: „Kurz gesagt“, the safety check, the introduction. */
-  ersteH2: [string, string, string];
+  /** The ids of the first two H2 of the text, in order: „Kurz gesagt“ and the introduction. */
+  ersteH2: [string, string];
   /** The first point of „Kurz gesagt“ begins with this and links the safety check. */
   zuerst: string;
-  /** The four points of the safety check, each the bold start of its list item. */
-  punkte: string[];
-  /** The id of the H2 of the section on safety, and that of the checklist. */
-  sicherheitAbschnitt: string;
+  /**
+   * The section on safety: the id of its H2 (every link to the safety check leads there), the bold line of the safety
+   * check right below it, the four points of the check (each the bold start of its list item) and the id of the next H2.
+   */
+  sicherheit: { h2: string; zeile: string; punkte: string[]; danach: string };
+  /** The id of the safety check as a section of its own until 29 December 2026: no element has it any more. */
+  alterAnker: string;
+  /** The id of the H2 of the checklist. */
   checkliste: string;
   /** The H2 of each stage (id) and the stage line under it, in order. */
   etappen: [string, string][];
@@ -50,10 +60,15 @@ interface Fassung {
 const FASSUNGEN: Record<Sprache, Fassung> = {
   de: {
     pfad: 'blog/feuerstahl-benutzen/',
-    ersteH2: ['kurz-gesagt', 'sicherheitscheck-vor-dem-ersten-funken', 'der-erste-versuch-es-passiert-nichts'],
+    ersteH2: ['kurz-gesagt', 'der-erste-versuch-es-passiert-nichts'],
     zuerst: 'Zuerst:',
-    punkte: ['Erlaubnis:', 'Brandgefahr:', 'Löschmittel:', 'Kinder:'],
-    sicherheitAbschnitt: 'worauf-musst-du-bei-der-sicherheit-achten',
+    sicherheit: {
+      h2: 'worauf-musst-du-bei-der-sicherheit-achten',
+      zeile: 'Sicherheitscheck vor dem ersten Funken',
+      punkte: ['Erlaubnis:', 'Brandgefahr:', 'Löschmittel:', 'Kinder:'],
+      danach: 'feuer-vollständig-löschen',
+    },
+    alterAnker: 'sicherheitscheck-vor-dem-ersten-funken',
     checkliste: 'checkliste-die-wichtigsten-grundlagen-für-erfolgreiche-zündversuche',
     etappen: [
       ['was-ist-grundsätzlich-beim-benutzen-eines-feuerstahls-zu-beachten', 'Etappe 1: Funken erzeugen'],
@@ -78,7 +93,10 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
         ueberschrift: 'Checkliste: Die wichtigsten Grundlagen für erfolgreiche Zündversuche',
       },
       fehlersuche: { tag: 'section', ueberschrift: 'Wo hakt es?' },
-      'sicherheitscheck-vor-dem-ersten-funken': { tag: 'h2', ueberschrift: 'Sicherheitscheck vor dem ersten Funken' },
+      'worauf-musst-du-bei-der-sicherheit-achten': {
+        tag: 'h2',
+        ueberschrift: 'Worauf musst du bei der Sicherheit achten?',
+      },
       'funken-kontrolliert-platzieren': { tag: 'h2', ueberschrift: 'Funken kontrolliert platzieren' },
       'den-zunder-vorbereiten': { tag: 'h2', ueberschrift: 'Den Zunder vorbereiten' },
       vorbereitung: { tag: 'picture' },
@@ -86,10 +104,15 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
   },
   en: {
     pfad: 'en/blog/how-to-use-a-ferro-rod/',
-    ersteH2: ['in-short', 'safety-check-before-the-first-spark', 'the-first-attempt-nothing-happens'],
+    ersteH2: ['in-short', 'the-first-attempt-nothing-happens'],
     zuerst: 'First:',
-    punkte: ['Permission:', 'Fire risk:', 'Extinguishing materials:', 'Children:'],
-    sicherheitAbschnitt: 'what-do-you-need-to-watch-out-for-regarding-safety',
+    sicherheit: {
+      h2: 'what-do-you-need-to-watch-out-for-regarding-safety',
+      zeile: 'Safety check before the first spark',
+      punkte: ['Permission:', 'Fire risk:', 'Extinguishing materials:', 'Children:'],
+      danach: 'putting-the-fire-out-completely',
+    },
+    alterAnker: 'safety-check-before-the-first-spark',
     checkliste: 'checklist-the-key-basics-for-successful-ignition-attempts',
     etappen: [
       ['what-do-you-generally-need-to-bear-in-mind-when-using-a-ferro-rod', 'Stage 1: making sparks'],
@@ -114,7 +137,10 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
         ueberschrift: 'Checklist: the key basics for successful ignition attempts',
       },
       troubleshooting: { tag: 'section', ueberschrift: 'Where is it going wrong?' },
-      'safety-check-before-the-first-spark': { tag: 'h2', ueberschrift: 'Safety check before the first spark' },
+      'what-do-you-need-to-watch-out-for-regarding-safety': {
+        tag: 'h2',
+        ueberschrift: 'What do you need to watch out for regarding safety?',
+      },
       'placing-sparks-with-control': { tag: 'h2', ueberschrift: 'Placing sparks with control' },
       'preparing-the-tinder': { tag: 'h2', ueberschrift: 'Preparing the tinder' },
       preparation: { tag: 'picture' },
@@ -129,7 +155,8 @@ async function aufbau(page: Page, f: Fassung) {
     const vor = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
     const id = (x: string) => document.getElementById(x);
     const h2 = [...main.querySelectorAll('.prose > h2')];
-    const sicherheit = id(f.ersteH2[1])!;
+    const sicherheit = id(f.sicherheit.h2)!;
+    const einleitung = id(f.ersteH2[1])!;
     const fehlersuche = id(f.fehlersuche);
     const foto = main.querySelector('figure.fs-praxis-foto');
     /** The H2 of the text a node comes after. */
@@ -146,12 +173,13 @@ async function aufbau(page: Page, f: Fassung) {
       };
     });
     const vorbereitung = id(f.vorbereitung);
-    const liste = sicherheit.nextElementSibling;
+    const zeile = sicherheit.nextElementSibling;
+    const liste = zeile?.nextElementSibling;
     const kurzListe = id(f.ersteH2[0])?.nextElementSibling;
     const ersterPunkt = kurzListe?.querySelector(':scope > li');
     const checkliste = id(f.checkliste);
     return {
-      ersteH2: h2.slice(0, 3).map((h) => h.id),
+      ersteH2: h2.slice(0, 2).map((h) => h.id),
       zuerst: {
         text: text(ersterPunkt).startsWith(f.zuerst),
         links: [...(ersterPunkt?.querySelectorAll('a') ?? [])].map((a) => a.getAttribute('href')),
@@ -160,15 +188,36 @@ async function aufbau(page: Page, f: Fassung) {
       kurzPunkte: [...(kurzListe?.querySelectorAll(':scope > li') ?? [])].map((li) =>
         [...li.querySelectorAll('a')].map((a) => decodeURIComponent(a.getAttribute('href') ?? '')),
       ),
-      // the photo between „Kurz gesagt“ and the safety check, outside the text, its caption linking the graphic
+      // the photo between „Kurz gesagt“ and the introduction, outside the text, its caption linking the graphic
       foto: foto
         ? {
             nachKurz: vor(id(f.ersteH2[0])!, foto),
-            vorSicherheit: vor(foto, sicherheit),
+            vorEinleitung: vor(foto, einleitung),
             imText: foto.closest('.prose') !== null,
             links: [...foto.querySelectorAll('figcaption a')].map((a) => a.getAttribute('href')),
           }
         : null,
+      // the bold line of the safety check, the first element under the H2 of the section on safety; the text of the
+      // line once in the main content and in no heading; no element with the old id of the safety check
+      zeile: {
+        text: text(zeile),
+        nurFett:
+          zeile?.localName === 'p' &&
+          zeile.children.length === 1 &&
+          zeile.firstElementChild?.localName === 'strong' &&
+          text(zeile.firstElementChild) === text(zeile),
+        mal: text(main).split(f.sicherheit.zeile).length - 1,
+        alsUeberschrift: [...main.querySelectorAll('h1, h2, h3, h4, h5, h6, summary')].filter((h) =>
+          text(h).includes(f.sicherheit.zeile),
+        ).length,
+        alterAnker: id(f.alterAnker) !== null,
+      },
+      // where the section on safety stands: after the troubleshooting and the stages, and the H2 right after it
+      sicherheitLage: {
+        nachFehlersuche: fehlersuche ? vor(fehlersuche, sicherheit) : false,
+        nachEtappe3: vor(id(f.etappen[2][0])!, sicherheit),
+        danach: h2[h2.indexOf(sicherheit) + 1]?.id ?? null,
+      },
       punkte: {
         liste: liste?.localName ?? null,
         fett: [...(liste?.querySelectorAll(':scope > li') ?? [])].map((li) =>
@@ -176,11 +225,6 @@ async function aufbau(page: Page, f: Fassung) {
         ),
         zu: liste?.closest('details:not([open])') !== null,
         sichtbar: liste?.checkVisibility() ?? false,
-      },
-      // the safety check before the first instruction on the movement (stage 1) and before the troubleshooting
-      sicherheitVor: {
-        etappe1: vor(sicherheit, id(f.etappen[0][0])!),
-        fehlersuche: fehlersuche ? vor(sicherheit, fehlersuche) : false,
       },
       fehlersuche: fehlersuche
         ? {
@@ -197,18 +241,16 @@ async function aufbau(page: Page, f: Fassung) {
             direktNachEtappe3: vorbereitung.previousElementSibling === id(f.etappen[2][0])?.nextElementSibling,
           }
         : null,
-      // every link to the safety check: in „Kurz gesagt“, in the troubleshooting, in the section on safety, in the
-      // first paragraph under the checklist
-      sicherheitLinks: [...main.querySelectorAll(`a[href="#${f.ersteH2[1]}"]`)].map((a) =>
+      // every link to the safety check: in „Kurz gesagt“, in the troubleshooting, in the first paragraph under the
+      // checklist; any other (also one inside the section on safety) as where it stands
+      sicherheitLinks: [...main.querySelectorAll(`a[href="#${f.sicherheit.h2}"]`)].map((a) =>
         a.closest(`#${f.fehlersuche}`)
           ? 'fehlersuche'
           : a.closest('li') && a.closest('ul') === kurzListe
             ? 'kurz'
             : a.closest('p') && a.closest('p') === checkliste?.nextElementSibling
               ? 'checkliste'
-              : unter(a) === f.sicherheitAbschnitt
-                ? 'sicherheit'
-                : `anderswo (unter ${unter(a)})`,
+              : `anderswo (unter ${unter(a)})`,
       ),
       direkt: [...main.querySelectorAll('.artikel-kopf .praxis-links a')].map((a) => [
         text(a),
@@ -239,7 +281,7 @@ const imBild = (page: Page, ziel: string) =>
 for (const sprache of ['de', 'en'] as const) {
   const f = FASSUNGEN[sprache];
   test(
-    `${f.pfad}: the safety check first, troubleshooting, stages and graphic where they belong; every jump target exists once and comes into view; the four cases by keyboard`,
+    `${f.pfad}: „Kurz gesagt“ first links the safety check, which stands in the section on safety; troubleshooting, stages and graphic where they belong; every jump target exists once and comes into view; the four cases by keyboard`,
     EIN_PROJEKT[sprache],
     async ({ page }) => {
       // without smooth scrolling (global.css scrolls smoothly only without a preference): each jump lands at once, so
@@ -250,32 +292,40 @@ for (const sprache of ['de', 'en'] as const) {
 
       await test.step('where everything lies', async () => {
         const a = await aufbau(page, f);
-        expect(a.ersteH2, 'the first three H2: „Kurz gesagt“, the safety check, the introduction').toEqual(f.ersteH2);
-        expect(a.zuerst, 'the first point of „Kurz gesagt“').toEqual({ text: true, links: [`#${f.ersteH2[1]}`] });
+        expect(a.ersteH2, 'the first two H2: „Kurz gesagt“, the introduction').toEqual(f.ersteH2);
+        expect(a.zuerst, 'the first point of „Kurz gesagt“').toEqual({ text: true, links: [`#${f.sicherheit.h2}`] });
         // since 28 December 2026: the second point without a link, the third to the H2 of stage 2 and that of stage 3
         expect(a.kurzPunkte, 'the links of the three points of „Kurz gesagt“').toEqual([
-          [`#${f.ersteH2[1]}`],
+          [`#${f.sicherheit.h2}`],
           [],
           [`#${f.etappen[1][0]}`, `#${f.etappen[2][0]}`],
         ]);
         expect(a.foto, 'the photo with its caption').toEqual({
           nachKurz: true,
-          vorSicherheit: true,
+          vorEinleitung: true,
           imText: false,
           links: [`#${f.vorbereitung}`],
         });
-        expect(a.punkte, 'the four points of the safety check, visible').toEqual({
+        // since 29 December 2026: the safety check is the bold first line of the section on safety, no section of its own
+        expect(a.zeile, 'the line of the safety check, first under the H2 of the section on safety').toEqual({
+          text: f.sicherheit.zeile,
+          nurFett: true,
+          mal: 1,
+          alsUeberschrift: 0,
+          alterAnker: false,
+        });
+        expect(a.punkte, 'the four points of the safety check, right after its line, visible').toEqual({
           liste: 'ul',
-          fett: f.punkte,
+          fett: f.sicherheit.punkte,
           zu: false,
           sichtbar: true,
         });
-        expect(a.sicherheitVor, 'the safety check before stage 1 and the troubleshooting').toEqual({
-          etappe1: true,
-          fehlersuche: true,
-        });
+        expect(
+          a.sicherheitLage,
+          'the section on safety after the troubleshooting and the stages, before „löschen“',
+        ).toEqual({ nachFehlersuche: true, nachEtappe3: true, danach: f.sicherheit.danach });
         expect(a.fehlersuche, 'the troubleshooting right after the introduction').toEqual({
-          unter: f.ersteH2[2],
+          unter: f.ersteH2[1],
           vorEtappe1: true,
           faelle: 4,
         });
@@ -291,7 +341,6 @@ for (const sprache of ['de', 'en'] as const) {
         expect(a.sicherheitLinks, 'where the safety check is linked from').toEqual([
           'kurz',
           'fehlersuche',
-          'sicherheit',
           'checkliste',
         ]);
         expect(a.direkt, 'direct links in the article header').toEqual(f.direkt);
@@ -340,6 +389,15 @@ for (const sprache of ['de', 'en'] as const) {
             .poll(() => page.evaluate(() => decodeURIComponent(location.hash)), `#${ziele[i].ziel}: address`)
             .toBe(`#${ziele[i].ziel}`);
           await expect.poll(() => imBild(page, ziele[i].ziel), `#${ziele[i].ziel} in the viewport`).toBe(true);
+          // the section on safety: its line and the four points of the safety check below the heading, all in view
+          if (ziele[i].ziel === f.sicherheit.h2) {
+            const check = page.locator(`[id="${f.sicherheit.h2}"] + p`);
+            await expect(check, 'the line of the safety check after the jump').toBeInViewport({ ratio: 1 });
+            await expect(
+              page.locator(`[id="${f.sicherheit.h2}"] + p + ul > li`).last(),
+              'the last point of the safety check after the jump',
+            ).toBeInViewport({ ratio: 1 });
+          }
         }
         // the last jump was the direct link to the troubleshooting: the next Tab stays in that section
         await page.keyboard.press('Tab');

@@ -11,8 +11,8 @@
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-25
-updatedDate: 2026-12-25
+stand: 2026-12-29
+updatedDate: 2026-12-29
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -33,7 +33,7 @@ titelbild:
 ## In short
 
 - A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
-- Before the first spark: tie hair back, protect the eyes, have water or sand ready, clear away anything flammable.
+- Before the first spark: tie hair back, protect the eyes, have water and soil ready, clear away anything flammable.
 - According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult right beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) (its striker has only one sharp edge; in my experience, children cope more easily with several) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
 - Shorter rods also suit older children. Which rod length suits your child’s age, and how to keep practising after the course: [After the fire-lighting course](../../after-the-fire-lighting-course/).
 
@@ -45,7 +45,7 @@ titelbild:
 - The safety glasses are on.
 - Carry the fire-starter set of rod and striker in a trouser pocket or a pouch, never around the neck.
 - The ground is clear of dry grass and leaves.
-- Water or sand is within arm’s reach.
+- Water and soil are within arm’s reach.
 - The sparks fly into the tinder nest as accurately as possible, never at the child themselves or at other people.
 - Only one child strikes sparks at a time; onlookers stand at a distance and not in the flight path of the sparks.
 - It is not dry and not windy, and fires are allowed at the location.
@@ -92,7 +92,7 @@ Do not plan a campfire for the first few sessions. The goal is a clean spark, no
 2. **Practising without tinder.** The child first practises the movement dry, over a non-flammable base.
 3. **Holding the striker still.** To begin with, it makes sense to hold the striker still and pull the rod back. That way the hand with the striker stays in one place and does not jab into the tinder. The rod does not rest on the ground; it hangs in the air. That makes it easier to pull back.
 4. **A little tinder.** Only once the movement is second nature is a small amount of tinder added, on non-flammable ground. A small amount burns out quickly.
-5. **Putting it out is part of it.** At the end, the child puts it out themselves with water or sand. Then you check together that nothing is still smouldering.
+5. **Putting it out is part of it.** At the end, the child puts it out themselves with water and soil. Then you check together that nothing is still smouldering.
 
 If your child is left-handed, let them arrange their hands in whatever way feels safe to them. In that case, pay particular attention to where the sparks fly. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/).
 

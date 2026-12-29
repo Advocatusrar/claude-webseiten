@@ -62,10 +62,10 @@ Beginnt ein Artikel mit „Kurz gesagt“, liegt bei 390 × 844 px der erste Pun
 „Feuerstahl richtig benutzen“ endet dort der ganze Abschnitt (23.12.2026). Ausnahme nur auf Deutsch: Er darf bis 860 px
 reichen, weil die Tags der vier Zielgruppen über dem Text eine zweite Zeile brauchen (24.12.2026).
 
-„Feuerstahl richtig benutzen“ und seine englische Fassung (28.12.2026): Erlaubnis, Brandgefahr, Löschmittel und Aufsicht
-stehen im Abschnitt „Sicherheitscheck vor dem ersten Funken“ (kurz auch in der Vorbereitungsgrafik), andere Stellen verlinken ihn. Fehlersuche,
+„Feuerstahl richtig benutzen“ und seine englische Fassung (28. und 29.12.2026): Erlaubnis, Brandgefahr, Löschmittel und Aufsicht
+stehen als Sicherheitscheck im Abschnitt „Worauf musst du bei der Sicherheit achten?“, nicht weiter oben (kurz auch in der Vorbereitungsgrafik), andere Stellen verlinken ihn. Fehlersuche,
 Vorbereitungsgrafik, beschriftetes Foto und Sprunglinks kommen aus `src/components/feuerstahl/`. Wer dort im Artikel
-die H2 des ersten Abschnitts, zum Zunder, zum Sicherheitscheck oder zur Checkliste ändert, zieht die Anker in
+die H2 des ersten Abschnitts, zum Zunder, zur Sicherheit oder zur Checkliste ändert, zieht die Anker in
 `Praxis.astro`, `Funkenhilfe.astro` und `PraxisLinks.astro` mit; unter der H2 zum Zunder muss die fette Etappenzeile
 die erste Zeile bleiben. Sprungziele, die nur diese Bausteine haben (Fehlersuche, Vorbereitungsgrafik), verlinkt der
 Artikeltext nicht, weil die Markdown-Fassung sie nicht enthält.

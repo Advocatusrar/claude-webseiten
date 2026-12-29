@@ -2,10 +2,11 @@
 // vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph that explains the
 // ferro rod (operator's order of 28 December 2026: „Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens
 // Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“, in place of „Geh
-// raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.“, which is gone), the intro as one paragraph of
-// two sentences („Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen und dein
-// eigenes verbessern.“; the two questions of 23 December 2026 before them are gone, as is the sentence on testing
-// myself and keeping manufacturer specifications apart) and the three buttons, "Gemessene Sets vergleichen" to the
+// raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.“, which has left the hero), the intro as one
+// paragraph of two sentences („Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen
+// und dein eigenes verbessern.“; the two questions of 23 December 2026 before them have left the hero, and the sentence
+// on testing myself and keeping manufacturer specifications apart is gone from the page) and the three buttons,
+// "Gemessene Sets vergleichen" to the
 // comparison, "Feuerstahl richtig benutzen" to the how-to article and "Set finden" to the set finder. English (/en/),
 // its translation: "Ferro rods: compare, choose, improve" (only "improve" in the accent), the subheading and the intro,
 // and the buttons of the German hero: the comparison, the how-to article if it has a published English translation,
@@ -18,7 +19,12 @@
 // site name and the wording of its heading (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay
 // as they were. Below the hero both start pages have their sections in this order: the proof strip, the safety note, the
 // photo with „Dein Feuerstahl-Set“ / "Your ferro rod set" (one block, div.set-uebersicht: the photo first, then that
-// section with its H2; since 23 December 2026), calculators, latest articles and the target groups. On both pages the safety note says what it says: since
+// section with its H2; since 23 December 2026), calculators, latest articles and the target groups. The operator's words
+// that left the hero stand on the page again since 29 December 2026 (his order), word for word, each once and visible:
+// the two questions as the paragraph right below the heading of the proof strip („Selbst gemessen“ / "Measured by me",
+// p.nachweis-fragen; above the numbers on phones, beside them from 40rem, above the note), the sentence as the paragraph
+// right below the heading „Dein Feuerstahl-Set“ / "Your ferro rod set" (p.funken-set-satz, above the drawing); the
+// hero has none of them. On both pages the safety note says what it says: since
 // 18 December 2026 the operator's fixed supervision sentence (aufsicht.ts) instead of "Kinder üben nur mit einem
 // Erwachsenen.", then the question about practising with a child and the link to the page after the fire-lighting course;
 // on the German page the target groups and the footer say what they say.
@@ -56,8 +62,13 @@ type Fassung = {
   akzent: string;
   unterzeile: string;
   fliesstext: string;
-  /** Pieces of the old hero text that are gone. */
+  /** Pieces of the old hero text that are gone from the page. */
   alt: RegExp[];
+  /**
+   * Pieces of the old hero text that the operator wanted back on the page (29 December 2026): gone from the hero only;
+   * where they stand now: UNTER_DEM_HERO.
+   */
+  umgezogen: RegExp[];
   /** The removed line above the heading. */
   kicker: RegExp;
   /**
@@ -89,6 +100,9 @@ const DEUTSCH: Fassung = {
     /unabhängige,\s*deutschsprachige\s+Informationsquelle/i,
     /trenne\s+Herstellerangaben/i,
     /ihre\s+Verbindung\s+selbst/i,
+  ],
+  // The old subheading and the two questions before the intro, until 28 December 2026.
+  umgezogen: [
     /Geh\s+raus\s+und\s+sei\s+vorbereitet/i,
     /zu\s+deinem\s+Einsatz\s+passt/i,
     /Wie\s+viel\s+Griff\s+hat\s+der\s+Striker/i,
@@ -124,6 +138,8 @@ const ENGLISCH: Fassung = {
     /strikers\s+and\s+accessories/i,
     /keep\s+manufacturer\s+specifications\s+separate/i,
     /the\s+tether\s+between\s+them\s+myself/i,
+  ],
+  umgezogen: [
     /Head\s+outdoors\s+prepared/i,
     /the\s+set\s+that\s+suits\s+your\s+needs/i,
     /How\s+much\s+handle\s+does\s+the\s+striker/i,
@@ -350,7 +366,7 @@ for (const f of FASSUNGEN) {
       await expect(page.locator('section.hero').getByRole('heading')).toHaveCount(1);
     });
 
-    test('the intro is exactly the approved text, in one paragraph without markup, and the old hero text is gone', async ({
+    test('the intro is exactly the approved text, in one paragraph without markup, and the old hero text is gone from the hero', async ({
       page,
     }) => {
       await startseite(page, f);
@@ -361,6 +377,9 @@ for (const f of FASSUNGEN) {
       await expect(page.locator('.hero p.lead'), 'one paragraph of the intro').toHaveCount(1);
       const text = await page.locator('body').textContent();
       for (const alt of f.alt) expect(text).not.toMatch(alt);
+      // the operator's sentence and questions of the old hero stand elsewhere on the page since 29 December 2026
+      const hero = await page.locator('section.hero').textContent();
+      for (const weg of f.umgezogen) expect(hero, 'the hero').not.toMatch(weg);
     });
 
     test('the line above the heading is gone: no element, no text, no style rule', async ({ page, request }) => {
@@ -514,6 +533,11 @@ const UNTER_DEM_HERO: Record<
     set: [string, string][];
     rechner: { text: string; knopf: string; ziel: string };
     sicherheit: { text: string; links: [string, string][] }[];
+    /**
+     * The operator's words from the old hero, back on the page since 29 December 2026 (his order), word for word: his two
+     * questions below the heading of the proof strip, his sentence below the heading of the set.
+     */
+    betreiber: { fragen: string; satz: string };
   }
 > = {
   de: {
@@ -545,6 +569,10 @@ const UNTER_DEM_HERO: Record<
         links: [['Nach dem Feuerkurs', 'nach-dem-feuerkurs/']],
       },
     ],
+    betreiber: {
+      fragen: 'Wie viel Griff hat der Striker (Schaber)? Reicht die Schnur bis zur Stabspitze?',
+      satz: 'Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.',
+    },
   },
   en: {
     abschnitte: [
@@ -574,6 +602,10 @@ const UNTER_DEM_HERO: Record<
         links: [['After the fire-lighting course', 'en/after-the-fire-lighting-course/']],
       },
     ],
+    betreiber: {
+      fragen: 'How much handle does the striker (scraper) give you? Does the cord reach the tip of the rod?',
+      satz: 'Head outdoors prepared, with the set that suits your needs.',
+    },
   },
 };
 
@@ -602,8 +634,8 @@ const UNTER_DEM_HERO_DE = {
  * The page below the hero as rendered: its sections in order, the calculators, the photo after the safety note, the
  * safety note, the colours of the proof strip, the target group chips, the footer.
  */
-function unterDemHero(page: Page) {
-  return page.locator('section.hero').evaluate((hero) => {
+function unterDemHero(page: Page, betreiber: { fragen: string; satz: string }) {
+  return page.locator('section.hero').evaluate((hero, betreiber) => {
     const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
     const kinder = [...(hero.nextElementSibling?.children ?? [])];
     const rechner = document.getElementById('rechner-hinweis')?.closest('section');
@@ -618,6 +650,24 @@ function unterDemHero(page: Page) {
       text(el.querySelector(':scope > h2')),
     ];
     const fuss = document.querySelector('footer');
+    /** Where an element lies, in px of the page. */
+    const kasten = (el: Element | null | undefined) => {
+      const r = el?.getBoundingClientRect();
+      return r ? { oben: r.top, unten: r.bottom, links: r.left, rechts: r.right } : null;
+    };
+    /** The tag and first class of each child of an element, in order. */
+    const kinderVon = (el: Element | null | undefined) =>
+      [...(el?.children ?? [])].map((k) => `${k.localName}${k.classList[0] ? `.${k.classList[0]}` : ''}`);
+    /** How often a text stands in the page (body), white space joined. */
+    const mal = (t: string) => text(document.body).split(t).length - 1;
+    /** A paragraph of the operator's words: its text, whether it has markup inside, whether it shows, where it lies. */
+    const absatz = (p: Element | null | undefined) => ({
+      text: text(p),
+      markup: p?.querySelector('*')?.localName ?? null,
+      sichtbar: p?.checkVisibility() ?? false,
+      lage: kasten(p),
+    });
+    const streifen = document.querySelector('section.nachweis');
     return {
       // Every child of the container right after the hero: element, the id of its heading, and that heading.
       abschnitte: kinder.map(eintrag),
@@ -659,20 +709,36 @@ function unterDemHero(page: Page) {
       ].map(text),
       fuss: text(fuss),
       fusslinks: [...(fuss?.querySelectorAll('a') ?? [])].map(text),
+      // The operator's words from the old hero: the children of the proof strip and of the set in order, his
+      // questions and his sentence with the boxes of what lies around them, how often each stands on the page.
+      betreiber: {
+        streifen: kinderVon(streifen),
+        fragen: absatz(streifen?.querySelector(':scope > h2 + p.nachweis-fragen')),
+        titel: kasten(streifen?.querySelector(':scope > h2')),
+        zahlen: kasten(streifen?.querySelector(':scope > dl')),
+        notiz: kasten(streifen?.querySelector(':scope > p.nachweis-text')),
+        set: kinderVon(set).slice(0, 3),
+        satz: absatz(set?.querySelector(':scope > h2 + p.funken-set-satz')),
+        setTitel: kasten(set?.querySelector(':scope > h2')),
+        zeichnung: kasten(set?.querySelector(':scope > .fs-funken')),
+        mal: { fragen: mal(betreiber.fragen), satz: mal(betreiber.satz) },
+        // whether the strip is laid out for wide screens (from 40rem of the viewport, global.css)
+        breit: matchMedia('(min-width: 40rem)').matches,
+      },
     };
-  });
+  }, betreiber);
 }
 
 test.describe('Start page: around the hero', () => {
   // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
   for (const f of FASSUNGEN) {
     test(
-      `${f.name}: below the hero the proof strip comes first, then the safety note with the overview photo right below it, the target groups last, the numbers of the proof strip in the text colour, and the calculators section is as it was`,
+      `${f.name}: below the hero the proof strip comes first, then the safety note with the overview photo right below it, the target groups last, the numbers of the proof strip in the text colour, the calculators section is as it was, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the set`,
       EIN_PROJEKT[f.sprache],
       async ({ page, baseURL }) => {
         await startseite(page, f);
-        const unten = await unterDemHero(page);
         const soll = UNTER_DEM_HERO[f.sprache];
+        const unten = await unterDemHero(page, soll.betreiber);
         expect(unten.abschnitte, 'children of the container after the hero, in order').toEqual(soll.abschnitte);
         expect(unten.set, 'children of the block of the photo, in order').toEqual(soll.set);
         expect(unten.h2, 'every h2 after the hero').toEqual(
@@ -705,6 +771,43 @@ test.describe('Start page: around the hero', () => {
         expect(unten.sicherheit.slice(0, 2), 'paragraphs of the safety note').toEqual(
           soll.sicherheit.map((a) => ({ ...a, links: a.links.map(([t, ziel]) => [t, `${basis}${ziel}`]) })),
         );
+        // The operator's words from the old hero (29 December 2026): word for word, without markup, visible, once each
+        // on the page; the questions right below the heading of the proof strip and before its note, above the numbers
+        // in one column (the German page, 360 px), beside them from 40rem (the English page, 1280 px); the sentence right
+        // below the heading of the set and above its drawing.
+        const b = unten.betreiber;
+        expect(b.streifen, 'children of the proof strip').toEqual([
+          'h2.nachweis-titel',
+          'p.nachweis-fragen',
+          'p.nachweis-text',
+          'dl.nachweis-zahlen',
+        ]);
+        expect(b.set, 'first children of the set').toEqual(['h2', 'p.funken-set-satz', 'div.fs-funken']);
+        expect(
+          [b.fragen, b.satz].map(({ text, markup, sichtbar }) => ({ text, markup, sichtbar })),
+          'the questions and the sentence',
+        ).toEqual([
+          { text: soll.betreiber.fragen, markup: null, sichtbar: true },
+          { text: soll.betreiber.satz, markup: null, sichtbar: true },
+        ]);
+        expect(b.mal, 'how often each stands on the page').toEqual({ fragen: 1, satz: 1 });
+        const { fragen, titel, notiz, satz, setTitel, zeichnung } = b;
+        const lage = JSON.stringify(b);
+        expect(fragen.lage!.oben, `questions below the heading of the strip; ${lage}`).toBeGreaterThanOrEqual(
+          titel!.unten - 0.5,
+        );
+        expect(fragen.lage!.unten, `questions above the note; ${lage}`).toBeLessThanOrEqual(notiz!.oben + 0.5);
+        expect(b.breit, 'the strip for wide screens on the English page (1280 px) only').toBe(f.sprache === 'en');
+        if (b.breit)
+          expect(fragen.lage!.rechts, `questions beside the numbers; ${lage}`).toBeLessThanOrEqual(
+            b.zahlen!.links + 0.5,
+          );
+        else
+          expect(fragen.lage!.unten, `questions above the numbers; ${lage}`).toBeLessThanOrEqual(b.zahlen!.oben + 0.5);
+        expect(satz.lage!.oben, `sentence below the heading of the set; ${lage}`).toBeGreaterThanOrEqual(
+          setTitel!.unten - 0.5,
+        );
+        expect(satz.lage!.unten, `sentence above the drawing; ${lage}`).toBeLessThanOrEqual(zeichnung!.oben + 0.5);
         if (f.sprache === 'de') {
           expect(unten.zielgruppen).toEqual(CHIPS_DE);
           expect(unten.fuss).toContain(UNTER_DEM_HERO_DE.fussnote);

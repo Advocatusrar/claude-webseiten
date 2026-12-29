@@ -4,8 +4,12 @@
 // at its point on the cord) until their article of their own is in that list, then to that article: German
 // feuerstahl-stablaenge and verbindung-shockcord-worauf-achten, English ferro-rod-length and paracord-or-shock-cord. The
 // striker always leads to the section on choosing in the striker article of the language. Any other article, also one
-// whose slug differs from those by a letter, changes nothing. Heading, words and questions as delivered, the targets
-// and what they say: tests/e2e/betreiber-bilder.spec.ts (1).
+// whose slug differs from those by a letter, changes nothing. Right after its heading stands the operator's sentence
+// from the old hero (his order of 29 December 2026), word for word, as a paragraph of its own without markup and once in
+// the set, whatever articles are published: „Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.“ /
+// "Head outdoors prepared, with the set that suits your needs." (where it lies on the start page:
+// tests/e2e/hero-wortlaut.spec.ts). Heading, words and questions as delivered, the targets and what they say:
+// tests/e2e/betreiber-bilder.spec.ts (1).
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import FunkenSet from '../../src/components/FunkenSet.astro';
@@ -45,6 +49,34 @@ async function ziele(sprache: Sprache, artikel: string[]): Promise<string[]> {
   const liste = /<ul\b[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? '';
   return [...liste.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
 }
+
+/** The operator's sentence below the heading, per language. */
+const SATZ: Record<Sprache, string> = {
+  de: 'Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.',
+  en: 'Head outdoors prepared, with the set that suits your needs.',
+};
+
+describe('FunkenSet.astro: the operator’s sentence right after the heading', () => {
+  for (const sprache of ['de', 'en'] as const) {
+    it(`${sprache}: one paragraph right after the h2, word for word, no markup inside, with or without articles`, async () => {
+      for (const artikel of [[], ZIELE[sprache].eigene]) {
+        const html = await container.renderToString(FunkenSet, {
+          props: { sprache, artikel: artikel.map((id) => ({ id })) },
+        });
+        const absaetze = [...html.matchAll(/<p\b[^>]*\bclass="funken-set-satz"[^>]*>([\s\S]*?)<\/p>/g)];
+        expect(
+          {
+            anzahl: absaetze.length,
+            nachTitel: /<\/h2>\s*<p\b[^>]*\bclass="funken-set-satz"/.test(html),
+            text: absaetze[0]?.[1].replace(/\s+/g, ' ').trim(),
+            markup: /</.test(absaetze[0]?.[1] ?? ''),
+          },
+          `articles: ${artikel.join(', ') || 'none'}`,
+        ).toEqual({ anzahl: 1, nachTitel: true, text: SATZ[sprache], markup: false });
+      }
+    });
+  }
+});
 
 describe('FunkenSet.astro: the targets of its lines follow the published articles', () => {
   for (const sprache of ['de', 'en'] as const) {

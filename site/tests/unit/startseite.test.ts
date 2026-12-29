@@ -4,7 +4,10 @@
 // - nachweis() (src/lib/messdaten.ts): the products with own measurements (block `messungen`) per kind and the newest
 //   date of their data (`messungen.stand`, every kind of date, every category); undefined without measured products.
 //   A product with only manufacturer data or only a test of its own (`eigenerTest`) is not counted.
-// - The proof strip below the hero: heading, the three numbers (12 rods, 11 strikers, 13 sets with the real files), the
+// - The proof strip below the hero: heading, right after it the operator's two questions from the old hero as a paragraph
+//   of their own without markup (his order of 29 December 2026: „Wie viel Griff hat der Striker (Schaber)? Reicht die
+//   Schnur bis zur Stabspitze?“ / "How much handle does the striker (scraper) give you? Does the cord reach the tip of
+//   the rod?", whatever the data say), the three numbers (12 rods, 11 strikers, 13 sets with the real files), the
 //   newest date (22 November 2026), then the operator's sentence (approved 16 December 2026) as the whole rest of the
 //   paragraph, written out: „Welche Feuerstarter ich verglichen habe, findest du hier, wie ich gemessen habe, findest du
 //   da.“ with a link on „Welche Feuerstarter ich verglichen habe“ to the comparison and on „wie ich gemessen habe“ to
@@ -248,6 +251,8 @@ const STREIFEN: Record<
   Sprache,
   {
     titel: string;
+    /** The operator's two questions, right after the heading (since 29 December 2026). */
+    fragen: string;
     zahlen: [string, string][];
     datum: string;
     datumssatz: string;
@@ -259,6 +264,7 @@ const STREIFEN: Record<
 > = {
   de: {
     titel: 'Selbst gemessen',
+    fragen: 'Wie viel Griff hat der Striker (Schaber)? Reicht die Schnur bis zur Stabspitze?',
     zahlen: [
       ['Stäbe', '12'],
       ['Striker', '11'],
@@ -275,6 +281,7 @@ const STREIFEN: Record<
   },
   en: {
     titel: 'Measured by me',
+    fragen: 'How much handle does the striker (scraper) give you? Does the cord reach the tip of the rod?',
     zahlen: [
       ['Rods', '12'],
       ['Strikers', '11'],
@@ -301,6 +308,7 @@ function streifen(html: string) {
   const [kopf] = tags(teil, 'section');
   const h2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/.exec(teil);
   const absatz = element(teil, /<p\b[^>]*\bclass="nachweis-text"[^>]*>/, 'p') ?? '';
+  const fragen = elemente(teil, /<p\b[^>]*\bclass="nachweis-fragen"[^>]*>/, 'p');
   return {
     anzahl: alle.length,
     beschriftet:
@@ -311,6 +319,13 @@ function streifen(html: string) {
       text(dd),
     ]),
     absatz: text(absatz),
+    /** The paragraphs of the questions: how many, whether one follows the heading directly, its text, markup inside. */
+    fragen: {
+      anzahl: fragen.length,
+      nachTitel: /<\/h2>\s*<p\b[^>]*\bclass="nachweis-fragen"/.test(teil),
+      text: text(fragen[0]),
+      markup: /^<p\b[^>]*>[^<]*<\/p>$/.test(fragen[0] ?? '') ? null : (fragen[0] ?? ''),
+    },
     zeiten: tags(teil, 'time').map((t) => t.datetime),
     /** The links of the paragraph, and those of the whole strip (no other link may stand outside the paragraph). */
     absatzLinks: links(absatz),
@@ -323,11 +338,14 @@ describe('proof strip below the hero', () => {
   describe.each(SPRACHEN)('%s', (sprache) => {
     const soll = STREIFEN[sprache];
 
-    it('with the real product files: heading, 12 rods, 11 strikers, 13 sets, the newest date, then the sentence with the links to the comparison and to the test method, nothing else', async () => {
+    it('with the real product files: heading, the operator’s two questions, 12 rods, 11 strikers, 13 sets, the newest date, then the sentence with the links to the comparison and to the test method, nothing else', async () => {
       const s = streifen(await startseite(sprache));
       expect(s.anzahl, 'one proof strip').toBe(1);
       expect(s.beschriftet, 'section named by its heading').toBe(true);
       expect(s.titel).toBe(soll.titel);
+      // the operator's questions from the old hero (29 December 2026): one paragraph right after the heading, word for
+      // word, no markup inside
+      expect(s.fragen, 'the questions').toEqual({ anzahl: 1, nachTitel: true, text: soll.fragen, markup: null });
       expect(s.zahlen).toEqual(soll.zahlen);
       expect(s.zeiten).toEqual(['2026-11-22']);
       // the whole paragraph: the date sentence, then the operator's sentence and nothing else (no ignition test note)
@@ -337,6 +355,8 @@ describe('proof strip below the hero', () => {
       expect(s.absatzLinks).toEqual(soll.links);
       expect(s.links).toEqual(soll.links);
       expect(s.text).not.toMatch(soll.verboten);
+      // nothing else in the strip: its heading, the questions, the paragraph and the numbers, in this order
+      expect(s.text, 'the whole strip').toBe([soll.titel, soll.fragen, s.absatz, ...soll.zahlen.flat()].join(' '));
     });
 
     it('the numbers and the date follow the product collection: one set fewer, a newer date of the striker edges', async () => {
@@ -361,6 +381,12 @@ describe('proof strip below the hero', () => {
       expect(s.absatz).toBe(soll.satz);
       expect(s.absatzLinks).toEqual(soll.links);
       expect(s.links).toEqual(soll.links);
+      expect(s.fragen, 'the questions, without any date as with it').toEqual({
+        anzahl: 1,
+        nachTitel: true,
+        text: soll.fragen,
+        markup: null,
+      });
     });
 
     it.each([

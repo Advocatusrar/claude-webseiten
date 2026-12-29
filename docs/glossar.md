@@ -133,11 +133,11 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 28.12.2026.
 | Fingerfertigkeit, manuelle Geschicklichkeit | dexterity, manual dexterity                         |                                                                 |
 | Funkenflug                                  | path of the sparks                                  | „im Funkenflug stehen“: „stand in the path of the sparks“       |
 | nicht brennbare Unterlage                   | non-flammable base                                  | „nicht brennbarer Untergrund“: „non-flammable ground“           |
-| Löschmittel                                 | extinguishing materials                             | Tabellenzeile; im Fließtext konkret „water or sand“             |
+| Löschmittel                                 | extinguishing materials                             | Tabellenzeile; im Fließtext konkret „water and soil“            |
 | Löschwasser                                 | water for putting out fires                         |                                                                 |
 | Griffweite (in Griffweite)                  | within arm’s reach                                  |                                                                 |
 | aufrauen (Birkenrinde, Zunder)              | roughen                                             |                                                                 |
-| Sicherheitscheck vor dem ersten Funken | safety check before the first spark | Abschnitt im Artikel „Feuerstahl richtig benutzen“; Sprungziel |
+| Sicherheitscheck vor dem ersten Funken | safety check before the first spark | Fette Zeile im Abschnitt zur Sicherheit im Artikel „Feuerstahl richtig benutzen“ |
 | Erlaubnis, Brandgefahr, Kinder (Punkte im Sicherheitscheck; „Löschmittel“ siehe oben) | permission, fire risk, children | Seit 28.12.2026 |
 | Erde (zum Löschen) | soil | Nicht „dirt“ (amerikanisch) |
 | Etappe (im Lernweg) | stage | „Dein Weg hat drei Etappen“: „Your path has three stages“; „Etappe 1“: „Stage 1“ |
