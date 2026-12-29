@@ -1,15 +1,17 @@
 // The buttons of the start page heroes (src/pages/index.astro, src/pages/en/index.astro), rendered with synthetic
-// collections, so that the rule of the English hero is checked in the cases the real articles do not show: the first
-// button is always the primary one (class "knopf") and leads to the comparison ("Gemessene Sets vergleichen" /
-// "Compare measured sets"); the second one, a secondary one ("knopf knopf-zweit"), leads to the how-to article
-// ("feuerstahl-benutzen"). The English hero has that button only if the article has a published English translation
-// (found by `original`, not by its own slug), leading to that translation, and leaves it out otherwise. It never links
-// the German article instead. The last button, a secondary one too, leads to the set finder ("Set finden" /
-// "Find a set", set-finder/ and en/set-finder/; operator's decision of 14 December 2026), in both languages and
-// whatever the collections hold, and the hero has no link but these buttons. The German hero has all three, the second
-// to the German article, whatever the collections hold: it does not look the article up (that it exists is the site
-// check's job after the build, scripts/check-site.mjs, internal links). The browser tests (hero-wortlaut.spec.ts,
-// hero-knoepfe.ts) check the buttons of the real pages against the real articles.
+// collections, so that the rule of the English hero is checked in the cases the real articles do not show. Since the
+// operator's decision of 29 December 2026 the first button is the primary one (class "knopf") and leads to the set
+// finder ("Set finden" / "Find a set", set-finder/ and en/set-finder/), in both languages and whatever the collections
+// hold; the second one, a secondary one ("knopf knopf-zweit"), leads to the how-to article ("feuerstahl-benutzen"). The
+// English hero has that button only if the article has a published English translation (found by `original`, not by
+// its own slug), leading to that translation, and leaves it out otherwise. It never links the German article instead.
+// The last button, a secondary one too, leads to the comparison ("Gemessene Sets vergleichen" / "Compare measured
+// sets"), in both languages and always. Since the same day the card „Dein Feuerstahl-Set“ / "Your ferro rod set"
+// (section.dein-set, FunkenSet.astro) stands in the hero with its three links; outside it the hero has no link but these
+// buttons. The German hero has all three, the second to the German article, whatever the collections hold: it does not
+// look the article up (that it exists is the site check's job after the build, scripts/check-site.mjs, internal links).
+// The browser tests (hero-wortlaut.spec.ts, hero-knoepfe.ts) check the buttons of the real pages against the real
+// articles; what the links of the card say and where they lead: betreiber-bilder.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { collections } from '../../src/content.config';
@@ -84,7 +86,22 @@ beforeAll(async () => {
 
 type Komponente = Parameters<AstroContainer['renderToString']>[0];
 
-/** The links in the hero of a start page rendered with these collections, and its paragraph of buttons. */
+/** The element that starts at `von` (an opening tag of `name`), up to its own closing tag (nested ones counted). */
+function element(html: string, von: number, name: string): string {
+  const re = new RegExp(`<(/?)${name}\\b[^>]*>`, 'g');
+  re.lastIndex = von;
+  let tiefe = 0;
+  for (let t = re.exec(html); t; t = re.exec(html)) {
+    tiefe += t[1] ? -1 : 1;
+    if (tiefe === 0) return html.slice(von, t.index + t[0].length);
+  }
+  throw new Error(`<${name}> from ${von} is not closed`);
+}
+
+/**
+ * The links in the hero of a start page rendered with these collections: its paragraph of buttons, every link of the
+ * hero outside the card „Dein Feuerstahl-Set“, and the number of links in the card (which stands in the hero once).
+ */
 async function hero(sprache: 'de' | 'en', blog: readonly unknown[], blogEn: readonly unknown[]) {
   stand.sammlungen = { blog, 'blog-en': blogEn };
   const html = await container.renderToString((sprache === 'en' ? StartEn : StartDe) as Komponente, {
@@ -92,7 +109,10 @@ async function hero(sprache: 'de' | 'en', blog: readonly unknown[], blogEn: read
   });
   const von = html.search(/<section\b[^>]*\bclass="hero"/);
   expect(von, 'hero section').toBeGreaterThanOrEqual(0);
-  const teil = html.slice(von, html.indexOf('</section>', von));
+  const teil = element(html, von, 'section');
+  const karten = [...teil.matchAll(/<section\b[^>]*\bclass="dein-set"/g)].map((m) => element(teil, m.index, 'section'));
+  expect(karten, 'the card in the hero').toHaveLength(1);
+  const ohneKarte = teil.replace(karten[0], '');
   const absatz = /<p\b[^>]*\bclass="hero-knoepfe"[^>]*>([\s\S]*?)<\/p>/.exec(teil);
   const text = (s: string) =>
     s
@@ -105,60 +125,68 @@ async function hero(sprache: 'de' | 'en', blog: readonly unknown[], blogEn: read
       href: /\bhref="([^"]*)"/.exec(attribute)?.[1] ?? null,
       text: text(inhalt),
     }));
-  return { absatz: absatz !== null, knoepfe: absatz ? links(absatz[1]) : [], alleLinks: links(teil) };
+  return {
+    absatz: absatz !== null,
+    knoepfe: absatz ? links(absatz[1]) : [],
+    alleLinks: links(ohneKarte),
+    kartenLinks: links(karten[0]).length,
+  };
 }
 
 /**
- * The first button is always the primary one (class "knopf") and leads to the comparison; the second one, a secondary
+ * The first button is always the primary one (class "knopf") and leads to the set finder; the second one, a secondary
  * one ("knopf knopf-zweit"), leads to the how-to article and is left out in English while that article has no published
- * translation; the last one, secondary as well, leads to the set finder in both languages, always.
+ * translation; the last one, secondary as well, leads to the comparison in both languages, always.
  */
 const ERSTER = 'knopf';
 const ZWEITER = 'knopf knopf-zweit';
-const VERGLEICH_EN = { text: 'Compare measured sets', klasse: ERSTER, href: url('en/comparison/') };
+const SETFINDER_EN = { text: 'Find a set', klasse: ERSTER, href: url('en/set-finder/') };
 const BENUTZEN = { text: 'Using a ferro rod properly' };
-const SETFINDER_EN = { text: 'Find a set', klasse: ZWEITER, href: url('en/set-finder/') };
-const SETFINDER_DE = { klasse: ZWEITER, text: 'Set finden', href: url('set-finder/') };
+const VERGLEICH_EN = { text: 'Compare measured sets', klasse: ZWEITER, href: url('en/comparison/') };
+const SETFINDER_DE = { klasse: ERSTER, text: 'Set finden', href: url('set-finder/') };
 
-describe('English start page hero: the comparison button, one for the how-to article if it has a published translation, and the set finder button last', () => {
-  it('translated: the comparison button, then the button to the translation (by original, not slug or date), then the set finder', async () => {
+describe('English start page hero: the set finder button first, one for the how-to article if it has a published translation, and the comparison button last', () => {
+  it('translated: the set finder button, then the button to the translation (by original, not slug or date), then the comparison', async () => {
     const h = await hero('en', DEUTSCH, [STRIKER_EN, BENUTZEN_EN]);
-    const erwartet = [VERGLEICH_EN, { ...BENUTZEN, klasse: ZWEITER, href: url('en/blog/using-it/') }, SETFINDER_EN];
+    const erwartet = [SETFINDER_EN, { ...BENUTZEN, klasse: ZWEITER, href: url('en/blog/using-it/') }, VERGLEICH_EN];
     expect(h.knoepfe).toEqual(erwartet);
-    expect(h.alleLinks, 'every link in the hero').toEqual(erwartet);
+    expect(h.alleLinks, 'every link in the hero outside the card').toEqual(erwartet);
+    expect(h.kartenLinks, 'links in the card').toBe(3);
   });
 
   // The striker guide has no button any more: its translation changes nothing. Without the translation of the how-to
-  // article (none, or only a draft) only the comparison and the set finder buttons stand, and no link to a German page
+  // article (none, or only a draft) only the set finder and the comparison buttons stand, and no link to a German page
   // comes in with them.
   it.each([
     [
       'only the how-to article',
       [BENUTZEN_EN],
-      [VERGLEICH_EN, { ...BENUTZEN, klasse: ZWEITER, href: url('en/blog/using-it/') }, SETFINDER_EN],
+      [SETFINDER_EN, { ...BENUTZEN, klasse: ZWEITER, href: url('en/blog/using-it/') }, VERGLEICH_EN],
     ],
-    ['only the striker guide', [STRIKER_EN], [VERGLEICH_EN, SETFINDER_EN]],
+    ['only the striker guide', [STRIKER_EN], [SETFINDER_EN, VERGLEICH_EN]],
     [
       'the how-to article only as a draft',
       [
         eintrag('blog-en', 'using-it', { pubDate: '2026-12-01', original: 'feuerstahl-benutzen', draft: true }),
         STRIKER_EN,
       ],
-      [VERGLEICH_EN, SETFINDER_EN],
+      [SETFINDER_EN, VERGLEICH_EN],
     ],
   ])('%s translated: as described', async (_, englisch, erwartet) => {
     const h = await hero('en', DEUTSCH, englisch);
     expect(h.knoepfe).toEqual(erwartet);
-    expect(h.alleLinks, 'every link in the hero').toEqual(erwartet);
+    expect(h.alleLinks, 'every link in the hero outside the card').toEqual(erwartet);
+    expect(h.kartenLinks, 'links in the card').toBe(3);
   });
 
-  it('none translated: the comparison and the set finder buttons only, and the hero links neither the German article nor an English slug that only looks like it', async () => {
+  it('none translated: the set finder and the comparison buttons only, and the hero links neither the German article nor an English slug that only looks like it', async () => {
     // An English article whose own slug is that of the German how-to article, but which translates another article.
     const tarnung = eintrag('blog-en', 'feuerstahl-benutzen', { pubDate: '2026-12-02', original: 'anderer-artikel' });
     for (const englisch of [[], [tarnung]]) {
       const h = await hero('en', DEUTSCH, englisch);
-      expect(h.knoepfe).toEqual([VERGLEICH_EN, SETFINDER_EN]);
-      expect(h.alleLinks, 'links in the hero').toEqual([VERGLEICH_EN, SETFINDER_EN]);
+      expect(h.knoepfe).toEqual([SETFINDER_EN, VERGLEICH_EN]);
+      expect(h.alleLinks, 'links in the hero outside the card').toEqual([SETFINDER_EN, VERGLEICH_EN]);
+      expect(h.kartenLinks, 'links in the card').toBe(3);
     }
   });
 });
@@ -174,10 +202,11 @@ describe('German start page hero: all three buttons, whatever the collections ho
   ])('%s', async (_, blog, englisch) => {
     const h = await hero('de', blog, englisch);
     expect(h.knoepfe).toEqual([
-      { klasse: ERSTER, text: 'Gemessene Sets vergleichen', href: url('vergleichstest/') },
-      { klasse: ZWEITER, text: 'Feuerstahl richtig benutzen', href: url('blog/feuerstahl-benutzen/') },
       SETFINDER_DE,
+      { klasse: ZWEITER, text: 'Feuerstahl richtig benutzen', href: url('blog/feuerstahl-benutzen/') },
+      { klasse: ZWEITER, text: 'Gemessene Sets vergleichen', href: url('vergleichstest/') },
     ]);
-    expect(h.alleLinks, 'every link in the hero').toEqual(h.knoepfe);
+    expect(h.alleLinks, 'every link in the hero outside the card').toEqual(h.knoepfe);
+    expect(h.kartenLinks, 'links in the card').toBe(3);
   });
 });

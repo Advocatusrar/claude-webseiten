@@ -17,10 +17,11 @@ const RUNDEN = 5;
 const PIXEL_TOLERANZ = 16;
 /**
  * Viewport height of the check: the hero text has to fit in the viewport to be compared, which is only a precondition.
- * In DejaVu Sans (the system font of the CI) the page head takes two rows at 320 and 360 px and the hero text ends
- * at 805 px; in Inter at 750 px. 1000 px leaves room for the wider fonts; the hero has no height in viewport units.
+ * Since 29 December 2026 the card „Dein Feuerstahl-Set“ stands between the subheading and the intro below 60rem: the
+ * hero text ends at up to 1352 px in DejaVu Sans (the system font of the CI, German, 860 px wide) and 1266 px in Inter.
+ * 1600 px leaves room for the wider fonts; the hero has no height in viewport units.
  */
-const HOEHE = 1000;
+const HOEHE = 1600;
 
 /**
  * Start pages for the pixel check: the prefix of the test titles, the path and the number of buttons of the hero

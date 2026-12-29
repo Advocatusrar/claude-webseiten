@@ -1,11 +1,11 @@
-// The buttons of the start page heroes, by the rule of src/pages/index.astro and src/pages/en/index.astro: the first
-// button is the primary one (class "knopf") and leads to the comparison ("Gemessene Sets vergleichen" /
-// "Compare measured sets", vergleichstest/ and en/comparison/), in both languages and always; the second is a
-// secondary one ("knopf knopf-zweit") and leads to the how-to article ("Feuerstahl richtig benutzen",
-// blog/feuerstahl-benutzen/). The English hero has that button only if the article has a published English
-// translation, leading to that translation, and leaves it out otherwise (it never links the German article instead).
-// The last button, secondary as well, leads to the set finder ("Set finden" / "Find a set", set-finder/ and
-// en/set-finder/, operator's decision of 14 December 2026), in both languages and always.
+// The buttons of the start page heroes, by the rule of src/pages/index.astro and src/pages/en/index.astro (operator's
+// decision of 29 December 2026): the first button is the primary one (class "knopf") and leads to the set finder ("Set
+// finden" / "Find a set", set-finder/ and en/set-finder/), in both languages and always; the second is a secondary one
+// ("knopf knopf-zweit") and leads to the how-to article ("Feuerstahl richtig benutzen", blog/feuerstahl-benutzen/).
+// The English hero has that button only if the article has a published English translation, leading to that
+// translation, and leaves it out otherwise (it never links the German article instead). The last button, secondary as
+// well, leads to the comparison ("Gemessene Sets vergleichen" / "Compare measured sets", vergleichstest/ and
+// en/comparison/), in both languages and always.
 // Which articles are translated is read from the source files of the content collections (paareAusSammlungen in
 // artikelquellen.ts: an English article names its German original in `original`), not from src/lib/artikelpaare.ts,
 // which the page uses, so that a wrong pairing there fails; the expectation follows by itself when a translation is
@@ -53,13 +53,14 @@ export type HeroKnopf = { artikel: string | undefined; text: string; klasse: str
  * The buttons the hero of a language has to show (`da`, in order), and the one it has to leave out because its article
  * has no published translation in that language (`fehlen`, with the path of the German article, the only page it has).
  * The German hero shows all three; its article has to be a published German article (otherwise its link would have no
- * target, which the site check after the build catches as well). The set finder button comes last in both languages.
+ * target, which the site check after the build catches as well). The set finder button comes first in both languages,
+ * the comparison button last.
  */
 export function heroKnoepfe(sprache: Sprache): { da: HeroKnopf[]; fehlen: Omit<HeroKnopf, 'klasse'>[] } {
   const deutsch = veroeffentlichte('de');
   const paare = paareAusSammlungen(deutsch, veroeffentlichte('en'));
-  const v = VERGLEICH_KNOPF[sprache];
-  const da: HeroKnopf[] = [{ artikel: undefined, text: v.text, klasse: knopfKlasse(0), pfad: v.pfad, h1: v.h1 }];
+  const f = SETFINDER_KNOPF[sprache];
+  const da: HeroKnopf[] = [{ artikel: undefined, text: f.text, klasse: knopfKlasse(0), pfad: f.pfad, h1: f.h1 }];
   const fehlen: Omit<HeroKnopf, 'klasse'>[] = [];
   const { artikel, text } = HERO_ZIEL;
   const original = deutsch.find((a) => a.id === artikel);
@@ -68,7 +69,7 @@ export function heroKnoepfe(sprache: Sprache): { da: HeroKnopf[]; fehlen: Omit<H
   const pfad = sprache === 'de' ? pfadDe : paare.find((p) => p.de === pfadDe)?.en;
   if (pfad === undefined) fehlen.push({ artikel, text: text[sprache], pfad: pfadDe });
   else da.push({ artikel, text: text[sprache], klasse: knopfKlasse(da.length), pfad });
-  const f = SETFINDER_KNOPF[sprache];
-  da.push({ artikel: undefined, text: f.text, klasse: knopfKlasse(da.length), pfad: f.pfad, h1: f.h1 });
+  const v = VERGLEICH_KNOPF[sprache];
+  da.push({ artikel: undefined, text: v.text, klasse: knopfKlasse(da.length), pfad: v.pfad, h1: v.h1 });
   return { da, fehlen };
 }

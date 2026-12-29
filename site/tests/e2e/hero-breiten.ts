@@ -91,37 +91,37 @@ export const DESKTOP_SCHRIFT = [641, 767, 768, 860, 1024, 1280, 1920];
 
 /**
  * Wide screens for the layout check of hero-wortlaut.spec.ts: DESKTOP plus both sides of 48rem (767 and 768 px), where
- * the heading, the graphic and the buttons are laid out anew (see global.css).
+ * the heading, the graphic and the buttons are laid out anew, and both sides of a hero 60rem wide (959 and 960 px), where
+ * the card „Dein Feuerstahl-Set“ moves beside the intro and the buttons (see global.css).
  */
-export const DESKTOP_LAYOUT = [641, 767, 768, 1024, 1280];
+export const DESKTOP_LAYOUT = [641, 767, 768, 959, 960, 1024, 1280];
 /** Widths of the contrast check of hero-wortlaut.spec.ts: the narrowest, the top of the mobile layout and a desktop. */
 export const KONTRAST = [320, 640, 1280];
 
 /**
  * Widths of the checks without anchor positioning (hero-ohne-anker.spec.ts), per start page, each with the motion
- * preferences measured there (one page load each, as in projekt-gleich.spec.ts) and the side of the hero being 56em
- * wide it lies on (ab56em; the test checks it on the page). Without anchor positioning the hero keeps the placements
- * below 48rem at every wide width (global.css). German: 768 px, where the jet would take over (the narrowest case: its
- * text wraps most); 951 and 952 px, the two sides of the hero being 56em wide (17 px type), where the placement of
- * "Hero 56em wide or more", which only these browsers use, takes over, moving and still (both switch there); and
- * 1920 px. English: its own placement (room below its text, global.css) at every wide width; 768 px and 952 px, where
- * the English rules have to win over those of a hero 56em wide, moving and still. On 55d7bb7 the narrowest gaps found,
- * from 768 to 1920 px in Inter, DejaVu Sans and Liberation Sans and with larger type up to 1920 px: 58.1 px from a spark
- * to the text below the heading (German, DejaVu Sans, 952 px, still), 94.9 px on the English page (root font size
- * 150 %, 768 px). projekt-gleich.spec.ts compares both projects at these widths in that state (ohneAnkerBreiten);
- * ALLE_BREITEN, the widths it compares as loaded, does not take them in from here (768 and 1920 px are in it through
- * DESKTOP_FLUG, 951 and 952 px are not).
+ * preferences measured there (one page load each, as in projekt-gleich.spec.ts) and the side of the hero being 60rem
+ * wide it lies on (ab60rem; the test checks it on the page). Without anchor positioning the hero keeps the placements
+ * below 48rem at every wide width (global.css): up to a hero below 60rem the sparks rise beside the buttons; from 60rem,
+ * where the card „Dein Feuerstahl-Set“ stands right of the intro and the buttons (since 29 December 2026; the rule of
+ * a hero 56em wide that used that room is gone), they stay in the room below both. German: 768 px, where the jet would
+ * take over (the narrowest case: its text wraps most); 959 and 960 px, the two sides of the hero being 60rem wide, where
+ * the card moves beside the intro and the placement switches, moving and still; and 1920 px. English: its own placement
+ * (room below its text, global.css) at every wide width; 768 px and 960 px, where the English rules have to win over
+ * those of a hero 60rem wide, moving and still. projekt-gleich.spec.ts compares both projects in that state at these
+ * widths (ohneAnkerBreiten); ALLE_BREITEN, the widths it compares as loaded, does not take them in from here (768, 960
+ * and 1920 px are in it through DESKTOP_FLUG, 959 px is not).
  */
-export const OHNE_ANKER: Record<Sprache, { breite: number; bewegungen: Bewegung[]; ab56em: boolean }[]> = {
+export const OHNE_ANKER: Record<Sprache, { breite: number; bewegungen: Bewegung[]; ab60rem: boolean }[]> = {
   de: [
-    { breite: 768, bewegungen: ['no-preference'], ab56em: false },
-    { breite: 951, bewegungen: ['no-preference', 'reduce'], ab56em: false },
-    { breite: 952, bewegungen: ['no-preference', 'reduce'], ab56em: true },
-    { breite: 1920, bewegungen: ['no-preference'], ab56em: true },
+    { breite: 768, bewegungen: ['no-preference'], ab60rem: false },
+    { breite: 959, bewegungen: ['no-preference', 'reduce'], ab60rem: false },
+    { breite: 960, bewegungen: ['no-preference', 'reduce'], ab60rem: true },
+    { breite: 1920, bewegungen: ['no-preference'], ab60rem: true },
   ],
   en: [
-    { breite: 768, bewegungen: ['no-preference'], ab56em: false },
-    { breite: 952, bewegungen: ['no-preference', 'reduce'], ab56em: true },
+    { breite: 768, bewegungen: ['no-preference'], ab60rem: false },
+    { breite: 960, bewegungen: ['no-preference', 'reduce'], ab60rem: true },
   ],
 };
 

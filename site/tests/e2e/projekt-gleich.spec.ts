@@ -6,7 +6,11 @@
 // computed styles (colours set aside: they are what the colour scheme is for; so is the choice between the light and the
 // dark file of the logo), and the same sparks at the same points
 // of their flight. If the colour scheme or the height ever changes the layout, this fails, and the tests in one project
-// would have to run in both again.
+// would have to run in both again. Set aside like the colours: what the script of the card „Dein Feuerstahl-Set“ (in
+// the hero since 29 December 2026) draws inside its graphics. It plays its run once three quarters of the card are in
+// view, so by the height of the viewport, and on purpose (funken-set.spec.ts checks it at heights of its own): the
+// attributes it sets and the sparks it adds inside the svg elements of the card. Their boxes, and everything else of
+// the card, are compared; a run in progress is waited out, so that no link is lit on one side only.
 //
 // The specs for larger type on narrow screens (navigation, calculators, stacked tables, every page; their cases in
 // schriftgroesse.ts) set the height too (HOEHE), so in both projects they see the same viewport and differ only in the
@@ -142,7 +146,22 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
         await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
         offen = bilder().filter((img) => !img.complete);
       }
-      const elemente = wurzeln.flatMap((root) => [root, ...root.querySelectorAll('*')]);
+      // A run of the card „Dein Feuerstahl-Set“ in progress (its script sets attributes in every frame, at most 4.42 s
+      // from its start) waited out: until two frames pass without a change in the card.
+      const karte = document.querySelector('.dein-set');
+      for (let laeuft = karte !== null; laeuft;) {
+        let geaendert = false;
+        const aenderungen = new MutationObserver(() => (geaendert = true));
+        aenderungen.observe(karte!, { attributes: true, childList: true, subtree: true });
+        await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+        laeuft = geaendert || aenderungen.takeRecords().length > 0;
+        aenderungen.disconnect();
+      }
+      // What the script of the card draws inside its graphics is set aside (see the top of this file); the svg
+      // elements themselves stay.
+      const elemente = wurzeln
+        .flatMap((root) => [root, ...root.querySelectorAll('*')])
+        .filter((el) => !el.matches('.dein-set svg *'));
       const namen = elemente.map((el, i) => `${i} ${el.localName}.${el.getAttribute('class') ?? ''}`);
       // Boxes in the document, not in the viewport: an action such as a key press scrolls its element into view,
       // smoothly (scroll-behavior), and the browser keeps the focused element in view when the viewport is resized,

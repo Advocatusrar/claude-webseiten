@@ -32,10 +32,14 @@
 //   sharp edges, for all 40 combinations with synthetic sets (0, 1, 2, 3 edges and none measured; a missing value does
 //   not pass; from 18 the other purposes keep every set), next to the filter for left-handers; the places still among
 //   all sets, those without enough edges included; the number from its own key in src/data/set-regeln.json (written
-//   out there as 2, and the module follows another number in that key, not the one for left-handers); with another
-//   number there the sentence for left-handers names the stricter of the two where the filter of beginners and under 18
-//   applies too (3 if that key says 3, their own 2 if it says 1), their own 2 elsewhere, and in all 40 combinations and
-//   both languages the sentence on the edges names exactly the fewest edges of a set the module shows; with the real
+//   out there as 2, and the module follows another number in that key, not the one for left-handers); where the filter
+//   of beginners and under 18 applies and the limit of the left-handers is not stricter (that key 2 or 3), both hands
+//   read one sentence with that number („für beide Hände“ / "for either hand"), followed by „Deshalb kann die
+//   Empfehlung gleich bleiben, wenn du die Hand wechselst.“ / "That is why the recommendation can stay the same if you
+//   switch hands." only with at least one set, and the other hand then gets the same sets (operator, 28 December 2026);
+//   if it says 1, the sentence for left-handers names their stricter 2 and right-handers read the sentence with 1; their
+//   own 2 elsewhere, and in all 40 combinations and both languages the sentence on the edges names exactly the fewest
+//   edges of a set the module shows; with the real
 //   files the number of sets per age group with the filter. Beginners rank the usable rod length (not the overall
 //   one), the striker handle and the cord buffer; the other purposes keep their values.
 // The page that shows the result: setfinder-seite.test.ts and tests/e2e/setfinder.spec.ts.
@@ -611,13 +615,16 @@ describe('set finder: the number of edges comes from its own key in src/data/set
       expect(reihe(modul.finde(sets, a, 'de', [])).sort(), JSON.stringify(a)).toEqual(['k3', 'k4']);
     // from 18 the other purposes: no edge filter, whatever the number
     expect(modul.finde(sets, auswahl('handschuhe'), 'de', []).anzahl).toBe(4);
-    const rechts = { alter: 'ab18', hand: 'rechts', zweck: 'anfaenger' } as const;
-    expect(texte.regelTeile(rechts, 'de').kanten).toBe(
-      'Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens 3 scharfe Kanten hat.',
-    );
-    expect(texte.regelTeile(rechts, 'en').kanten).toBe(
-      'For beginners and anyone under 18, I show only sets whose striker has at least 3 sharp edges.',
-    );
+    // 3 is stricter than the 2 of the left-handers: both hands read the one sentence, with 3 (since 28 December 2026)
+    for (const hand of ['rechts', 'links'] as const) {
+      const a = { alter: 'ab18', hand, zweck: 'anfaenger' } as const;
+      expect(texte.regelTeile(a, 'de').kanten, hand).toBe(
+        'Für Anfänger und alle unter 18 zeige ich für beide Hände nur Sets, deren Striker mindestens 3 scharfe Kanten hat.',
+      );
+      expect(texte.regelTeile(a, 'en').kanten, hand).toBe(
+        'For beginners and anyone under 18, I show only sets whose striker has at least 3 sharp edges, for either hand.',
+      );
+    }
   });
 
   // The sentences on the edges as the operator worded them, with the number they name.
@@ -629,30 +636,63 @@ describe('set finder: the number of edges comes from its own key in src/data/set
     de: (n) => `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${n} scharfe Kanten hat.`,
     en: (n) => `For beginners and anyone under 18, I show only sets whose striker has at least ${n} sharp edges.`,
   };
+  /**
+   * The sentence both hands read where that filter applies and the limit of the left-handers is not stricter, and the
+   * sentence behind it where at least one set meets the criteria (operator, 28 December 2026).
+   */
+  const BEIDE_SATZ: Record<Sprache, (n: number) => string> = {
+    de: (n) =>
+      `Für Anfänger und alle unter 18 zeige ich für beide Hände nur Sets, deren Striker mindestens ${n} scharfe Kanten hat.`,
+    en: (n) =>
+      `For beginners and anyone under 18, I show only sets whose striker has at least ${n} sharp edges, for either hand.`,
+  };
+  const GLEICH_SATZ: Record<Sprache, string> = {
+    de: 'Deshalb kann die Empfehlung gleich bleiben, wenn du die Hand wechselst.',
+    en: 'That is why the recommendation can stay the same if you switch hands.',
+  };
 
   it.each([
-    [3, 3],
-    [1, LINKSHAENDER_MIN_KANTEN],
-  ])(
-    'that number %i: the sentence for left-handers names %i where that filter applies too (the stricter number), its own 2 elsewhere; every sentence on the edges names the fewest edges of a set shown',
-    async (n, strenger) => {
+    [3, 'beide'],
+    [2, 'beide'],
+    [1, 'links strenger'],
+  ] as const)(
+    'that number %i (%s): where that filter applies, both hands read one sentence with that number if the limit of the left-handers (2) is not stricter, the note on the same recommendation behind it only with at least one set; else the sentence for left-handers names their stricter number and right-handers read theirs; from 18 without that filter left-handers read their own 2; every sentence on the edges names the fewest edges of a set shown',
+    async (n, fall) => {
       expect(regeln.linkshaender_min_kanten, 'the limit of the left-handers').toBe(LINKSHAENDER_MIN_KANTEN);
+      expect(LINKSHAENDER_MIN_KANTEN, 'the cases above assume 2').toBe(2);
       const { modul, texte } = await mitKanten(n);
-      const ist = KOMBINATIONEN.flatMap((k) =>
-        SPRACHEN.map((sprache) => {
-          const { links, kanten } = texte.regelTeile(k, sprache);
-          return [kombi(k), sprache, links, kanten];
-        }),
-      );
-      const soll = KOMBINATIONEN.flatMap((k) =>
-        SPRACHEN.map((sprache) => [
-          kombi(k),
-          sprache,
-          k.hand === 'links' ? LINKS_SATZ[sprache](kantenRegel(k) ? strenger : LINKSHAENDER_MIN_KANTEN) : undefined,
-          k.hand === 'rechts' && kantenRegel(k) ? KANTEN_SATZ[sprache](n) : undefined,
-        ]),
-      );
-      expect(ist).toEqual(soll);
+      const beide = fall === 'beide';
+      for (const treffer of [0, 1, 3]) {
+        const ist = KOMBINATIONEN.flatMap((k) =>
+          SPRACHEN.map((sprache) => {
+            const { links, kanten } = texte.regelTeile(k, sprache, treffer);
+            return [kombi(k), sprache, treffer, links, kanten];
+          }),
+        );
+        const soll = KOMBINATIONEN.flatMap((k) =>
+          SPRACHEN.map((sprache) => {
+            const filter = kantenRegel(k);
+            // left-handers their own sentence, with the stricter number where that filter applies too, unless both
+            // hands read the one sentence
+            const links =
+              k.hand === 'links' && !(filter && beide)
+                ? LINKS_SATZ[sprache](filter ? Math.max(LINKSHAENDER_MIN_KANTEN, n) : LINKSHAENDER_MIN_KANTEN)
+                : undefined;
+            const kanten =
+              filter && beide
+                ? [BEIDE_SATZ[sprache](n), ...(treffer > 0 ? [GLEICH_SATZ[sprache]] : [])].join(' ')
+                : filter && k.hand === 'rechts'
+                  ? KANTEN_SATZ[sprache](n)
+                  : undefined;
+            return [kombi(k), sprache, treffer, links, kanten];
+          }),
+        );
+        expect(ist).toEqual(soll);
+      }
+      // without the number of sets, as for no set: no note on the same recommendation
+      for (const k of KOMBINATIONEN)
+        for (const sprache of SPRACHEN)
+          expect(texte.regelTeile(k, sprache).kanten ?? '', kombi(k)).not.toContain(GLEICH_SATZ[sprache]);
       // What the module shows says the same: strikers with 0 to 4 edges, rated for left-handers from 2 edges as the
       // real ratings are, every rod long enough for every age group and hard; the sentence on the edges (where one
       // stands) names exactly the fewest edges of a set shown, so never less than is filtered and never more.
@@ -660,7 +700,7 @@ describe('set finder: the number of edges comes from its own key in src/data/set
         set(`k${kanten}`, { ...MITTE, gesamt: 25, hart: true, links: kanten >= LINKSHAENDER_MIN_KANTEN, kanten }),
       );
       const genannt = KOMBINATIONEN.map((k) => {
-        const { links, kanten } = texte.regelTeile(k, 'de');
+        const { links, kanten } = texte.regelTeile(k, 'de', 1);
         const satz = links ?? kanten;
         return [kombi(k), satz === undefined ? undefined : Number(/mindestens (\d+) scharfe/.exec(satz)?.[1])];
       });
@@ -669,6 +709,12 @@ describe('set finder: the number of edges comes from its own key in src/data/set
         return [kombi(k), k.hand === 'links' || kantenRegel(k) ? wenigste : undefined];
       });
       expect(genannt).toEqual(gezeigt);
+      // Where both hands read the one sentence, the other hand gets the same sets in the same order (what the note on
+      // the same recommendation says).
+      for (const k of KOMBINATIONEN.filter((x) => beide && kantenRegel(x) && x.hand === 'rechts'))
+        expect(ganzeReihenfolge(sets, { ...k, hand: 'links' }, 'de', modul.finde), kombi(k)).toEqual(
+          ganzeReihenfolge(sets, k, 'de', modul.finde),
+        );
     },
   );
 });

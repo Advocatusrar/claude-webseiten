@@ -2,7 +2,8 @@
 import { pfade, pfadeEn, url } from '../lib/url';
 import type { Sprache } from '../lib/sprache';
 
-// "Dein Feuerstahl-Set" / "Your ferro rod set" on the start pages, beside the overview photo. Each start page passes
+// "Dein Feuerstahl-Set" / "Your ferro rod set" in the hero of the start pages, below the subheading and from 60rem
+// beside the intro and the buttons (global.css). The sentence under the heading is the operator's. Each start page passes
 // its list of published articles. Keep the two places in the buying guide as fallbacks until the respective in-depth
 // articles go live. #verbindung and #tether are empty spans set by hand in the buying guides.
 interface Props {
@@ -21,11 +22,13 @@ const t = en
   ? {
       id: 'your-set',
       titel: 'Your ferro rod set',
+      satz: 'Head outdoors prepared, with the set that suits your needs.',
       zeichnung: 'A ferro rod with a wooden handle, joined to a striker by an orange cord.',
     }
   : {
       id: 'dein-set',
       titel: 'Dein Feuerstahl-Set',
+      satz: 'Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.',
       zeichnung: 'Ein Feuerstahl mit Holzgriff, eine orange Verbindungsschnur und ein Striker.',
     };
 const teile = en
@@ -63,6 +66,7 @@ const teile = en
 
 <section class="dein-set" aria-labelledby={t.id}>
   <h2 id={t.id}>{t.titel}</h2>
+  <p class="funken-set-satz">{t.satz}</p>
   <div class="fs-funken">
     <svg class="fs-zeichnung" width="900" height="246" viewBox="0 -18 900 246" role="img" aria-label={t.zeichnung}>
       <defs>
@@ -307,7 +311,7 @@ const teile = en
         }
         tick(start);
       }
-      // The set can be several screens below the hero on a phone.
+      // On a phone, or with large type, the set can start below the first screen.
       const observer = new IntersectionObserver(
         (entries) => {
           const entry = entries[entries.length - 1];
@@ -336,6 +340,12 @@ const teile = en
   .dein-set h2 {
     text-align: center;
     letter-spacing: -0.03em;
+  }
+  .funken-set-satz {
+    text-align: center;
+    margin: 0 0 var(--space-2);
+    max-width: none;
+    text-wrap: balance;
   }
   .fs-funken {
     container-type: inline-size;

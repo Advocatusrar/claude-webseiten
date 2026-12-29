@@ -1,0 +1,46 @@
+---
+// The direct links above the text of the article on using a ferro rod, to its checklist and its troubleshooting
+// (German and English article page).
+import type { Sprache } from '../../lib/sprache';
+
+interface Props {
+  sprache?: Sprache;
+}
+const { sprache = 'de' } = Astro.props;
+
+const LINKS = {
+  de: [
+    { anker: 'checkliste-die-wichtigsten-grundlagen-für-erfolgreiche-zündversuche', text: 'Zur Checkliste' },
+    { anker: 'fehlersuche', text: 'Zur Fehlersuche' },
+  ],
+  en: [
+    { anker: 'checklist-the-key-basics-for-successful-ignition-attempts', text: 'To the checklist' },
+    { anker: 'troubleshooting', text: 'To troubleshooting' },
+  ],
+};
+---
+
+<div class="praxis-links">
+  {LINKS[sprache].map((l) => (
+    <a href={`#${l.anker}`}>{l.text}</a>
+  ))}
+</div>
+
+<style is:global>
+  .praxis-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-block: 0 0.35rem;
+    font-weight: 650;
+  }
+  .artikel-kopf:has(.praxis-links) {
+    margin-bottom: 0;
+  }
+  .artikel-kopf:has(.praxis-links) .kennzeichnung {
+    margin-bottom: 0;
+  }
+  .artikel-kopf:has(.praxis-links) + .prose > h2:first-child {
+    margin-top: var(--space-3);
+  }
+</style>

@@ -21,17 +21,25 @@
 // Every set link of every combination leads to a page that exists, the card of the set in the comparison overview by
 // its id or a released product page. The supervision sentence of the age groups under 18 (operator, 24 December 2026)
 // stands in exactly the results under 18 as the script shows them, and its one link leads to the heading of the
-// section on supervision in the delivered article on children. The sentence on the striker edges for beginners and under
-// 18 (operator, 25 December 2026) stands in exactly the results of right-handers where that rule applies, as the script
-// shows them, and the sharp edges are named exactly once where a filter on them applies (for left-handers by their own
-// sentence), never elsewhere; in English for the start result and one result of left-handers. On both start pages the button to
-// the set finder lies in the first phone screen. What each result says: tests/unit/setfinder-seite.test.ts.
+// section on supervision in the delivered article on children. The sentence on the striker edges for beginners and
+// under 18 (operator, 25 December 2026): since 28 December 2026 both hands read one sentence where that rule applies
+// and the limit of the left-handers is not stricter, as with today's data („Für Anfänger und alle unter 18 zeige ich
+// für beide Hände nur Sets, deren Striker mindestens 2 scharfe Kanten hat.“, the number from src/data/set-regeln.json),
+// and directly behind it, only with at least one set, „Deshalb kann die Empfehlung gleich bleiben, wenn du die Hand
+// wechselst.“. Both stand in exactly those results as the script shows them; the sentence of right-handers alone
+// (without „für beide Hände“) stands in none, that of left-handers only where that rule does not apply (from 18 without
+// it), so the sharp edges are named exactly once where a filter on them applies, never elsewhere; in English for the
+// start result and two results of left-handers from 18 (bug-out bag, beginners). On both start pages on a phone the
+// button to the set finder is the first of the hero buttons and lies within the second screen (since 29 December 2026
+// below the first, the card „Dein Feuerstahl-Set“ standing before the buttons). What each result says:
+// tests/unit/setfinder-seite.test.ts.
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { schriftenDesTexts } from './hero-funken';
+import { SETFINDER_KNOPF } from './hero-knoepfe';
 import type { Sprache } from './hilfen';
 import { zahlUndEinheit } from './einheiten';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
@@ -105,34 +113,63 @@ const AUFSICHT: Record<Sprache, { satz: string; ueberschrift: string; artikel: s
 
 /**
  * The sentence on the striker edges of right-handers where the rule for beginners and under 18 applies (operator,
- * 25 December 2026), written out, the number from src/data/set-regeln.json; and the words that name the sharp edges in
- * any sentence (also in the one for left-handers).
+ * 25 December 2026), written out, the number from src/data/set-regeln.json, which no result shows since the limit of
+ * the left-handers is not stricter; the sentence both hands read there instead and the note behind it with at least
+ * one set (operator, 28 December 2026); and the words that name the sharp edges in any sentence (also in the one for
+ * left-handers).
  */
 const KANTEN_ZAHL = (
   JSON.parse(readFileSync(new URL('../../src/data/set-regeln.json', import.meta.url), 'utf8')) as {
     anfaenger_und_unter_18_min_kanten: number;
   }
 ).anfaenger_und_unter_18_min_kanten;
-const KANTEN: Record<Sprache, { satz: string; wort: RegExp; links: string }> = {
+const KANTEN: Record<Sprache, { satz: string; beide: string; gleich: string; wort: RegExp; links: string }> = {
   de: {
     satz: `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${KANTEN_ZAHL} scharfe Kanten hat.`,
+    beide: `Für Anfänger und alle unter 18 zeige ich für beide Hände nur Sets, deren Striker mindestens ${KANTEN_ZAHL} scharfe Kanten hat.`,
+    gleich: 'Deshalb kann die Empfehlung gleich bleiben, wenn du die Hand wechselst.',
     wort: /scharfe Kanten/g,
     links: 'Für Linkshänder zeige ich nur Sets',
   },
   en: {
     satz: `For beginners and anyone under 18, I show only sets whose striker has at least ${KANTEN_ZAHL} sharp edges.`,
+    beide: `For beginners and anyone under 18, I show only sets whose striker has at least ${KANTEN_ZAHL} sharp edges, for either hand.`,
+    gleich: 'That is why the recommendation can stay the same if you switch hands.',
     wort: /sharp edges/g,
     links: 'For left-handers, I show only sets',
   },
 };
-/** Where the sharp edges are named in the rule sentence: the edge sentence of right-handers, or that of left-handers. */
-const kantenSaetze = (k: Kombination, text: string, sprache: Sprache) => ({
-  satz: text.split(KANTEN[sprache].satz).length - 1,
-  genannt: (text.match(KANTEN[sprache].wort) ?? []).length,
-  soll: { satz: k.hand === 'rechts' && kantenRegel(k) ? 1 : 0, genannt: k.hand === 'links' || kantenRegel(k) ? 1 : 0 },
-});
 
 const ROH = rohSets();
+/**
+ * Where the sharp edges are named in the rule sentence: the sentence of right-handers only (nowhere), the sentence of
+ * both hands where the rule applies, the note behind it where at least one set meets the criteria, the sentence of
+ * left-handers where the rule does not apply.
+ */
+const kantenSaetze = (k: Kombination, text: string, sprache: Sprache) => {
+  const t = KANTEN[sprache];
+  const zaehlen = (satz: string) => text.split(satz).length - 1;
+  const mitSet = erwartung(ROH, k, sprache).anzahl > 0;
+  return {
+    satz: zaehlen(t.satz),
+    beide: zaehlen(t.beide),
+    gleich: zaehlen(t.gleich),
+    direkt: zaehlen(`${t.beide} ${t.gleich}`),
+    links: zaehlen(t.links),
+    genannt: (text.match(t.wort) ?? []).length,
+    soll: {
+      satz: 0,
+      beide: kantenRegel(k) ? 1 : 0,
+      gleich: kantenRegel(k) && mitSet ? 1 : 0,
+      direkt: kantenRegel(k) && mitSet ? 1 : 0,
+      links: k.hand === 'links' && !kantenRegel(k) ? 1 : 0,
+      genannt: k.hand === 'links' || kantenRegel(k) ? 1 : 0,
+    },
+  };
+};
+/** Whether the edges are named in a result as the rules say (kantenSaetze). */
+const kantenWieSoll = (x: ReturnType<typeof kantenSaetze>) =>
+  (Object.keys(x.soll) as (keyof typeof x.soll)[]).every((n) => x[n] === x.soll[n]);
 /**
  * A combination without any set, from the expectation: the youngest age stage with the gas stove (both hard rods are
  * shorter than its minimum length; the operator leaves it so, 18 December 2026).
@@ -326,19 +363,21 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
         .map(([k]) => JSON.stringify(k)),
       'results with the supervision sentence where it does not belong, or without it under 18',
     ).toEqual([]);
-    // The sentence on the striker edges once in exactly the results of right-handers where the rule applies; the edges
-    // named once wherever a filter on them applies, never elsewhere.
+    // The sentence on the striker edges for both hands once in exactly the results where the rule applies, the note on
+    // the same recommendation directly behind it where at least one set meets the criteria; the edges named once
+    // wherever a filter on them applies, never elsewhere.
     expect(
       ergebnisse.flatMap(([k, t]) => {
         const x = kantenSaetze(k, t, 'de');
-        return x.satz === x.soll.satz && x.genannt === x.soll.genannt
-          ? []
-          : [`${JSON.stringify(k)}: ${JSON.stringify(x)}`];
+        return kantenWieSoll(x) ? [] : [`${JSON.stringify(k)}: ${JSON.stringify(x)}`];
       }),
       'results with the sentence on the striker edges where it does not belong, without it, or twice',
     ).toEqual([]);
-    // control: the sentence is shown at all (17 of the 40 results)
-    expect(ergebnisse.filter(([, t]) => t.includes(KANTEN.de.satz))).toHaveLength(17);
+    // control: the sentences are shown at all (for both hands 34 of the 40 results), the note not in all of them
+    expect(ergebnisse.filter(([, t]) => t.includes(KANTEN.de.beide))).toHaveLength(34);
+    const mitHinweis = ergebnisse.filter(([, t]) => t.includes(KANTEN.de.gleich)).length;
+    expect(mitHinweis, 'results with the note on the same recommendation').toBeGreaterThan(0);
+    expect(mitHinweis, 'results with the note on the same recommendation').toBeLessThan(34);
     const einheiten = zahlUndEinheit(ergebnisse.map(([, t]) => t).join('|'));
     expect(einheiten.offen, 'number and unit with a normal space in the results shown').toEqual([]);
     expect(einheiten.geschuetzt, 'protected units in the results shown (control)').toBeGreaterThan(0);
@@ -394,54 +433,80 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     ersterBildschirm(l, 'en');
     await hoeheJeSchrift(page, 'en');
     await zeigt(page, 'en', START);
-    // the start result (from 18, right-handers, beginners): the sentence on the striker edges once
+    // the start result (from 18, right-handers, beginners): the sentence on the striker edges for both hands once,
+    // with the note behind it
     const start = (await region(page).textContent()) ?? '';
-    expect(kantenSaetze(START, start, 'en'), 'start result').toEqual(expect.objectContaining({ satz: 1, genannt: 1 }));
+    expect(kantenSaetze(START, start, 'en'), 'start result').toEqual(
+      expect.objectContaining({ satz: 0, beide: 1, direkt: 1, genannt: 1 }),
+    );
     const k: Kombination = { ...START, hand: 'links', zweck: 'fluchtrucksack' };
     await waehlen(page, 'en', k, START);
     await zeigt(page, 'en', k);
-    // left-handers: only their own sentence names the edges, also where the rule for beginners applies
+    // left-handers from 18 without the rule for beginners: only their own sentence names the edges
     const links = (await region(page).textContent()) ?? '';
-    expect(kantenSaetze(k, links, 'en'), 'left-handers from 18, bug-out bag').toEqual(
-      expect.objectContaining({ satz: 0, genannt: 1 }),
-    );
+    const x = kantenSaetze(k, links, 'en');
+    expect(x, 'left-handers from 18, bug-out bag').toEqual(expect.objectContaining({ satz: 0, beide: 0, genannt: 1 }));
+    expect(kantenWieSoll(x), JSON.stringify(x)).toBe(true);
     expect(links).toContain(KANTEN.en.links);
+    // left-handers where the rule for beginners applies: the sentence for both hands, not their own
     const anfaenger: Kombination = { ...k, zweck: 'anfaenger' };
     await waehlen(page, 'en', anfaenger, k);
     await zeigt(page, 'en', anfaenger);
     const linksAnfaenger = (await region(page).textContent()) ?? '';
-    expect(kantenSaetze(anfaenger, linksAnfaenger, 'en'), 'left-handers from 18, beginners').toEqual(
-      expect.objectContaining({ satz: 0, genannt: 1 }),
+    const y = kantenSaetze(anfaenger, linksAnfaenger, 'en');
+    expect(y, 'left-handers from 18, beginners').toEqual(
+      expect.objectContaining({ satz: 0, beide: 1, direkt: 1, links: 0, genannt: 1 }),
     );
-    expect(linksAnfaenger).toContain(KANTEN.en.links);
+    expect(kantenWieSoll(y), JSON.stringify(y)).toBe(true);
   });
 
-  test('on both start pages the button to the set finder lies in the first phone screen', async ({ page }) => {
-    for (const [pfad, text, ziel] of [
-      ['', 'Set finden', PFAD.de],
-      ['en/', 'Find a set', PFAD.en],
+  // Since 29 December 2026 (operator's choice, variant A, .claude/rules/startseite.md) the card „Dein Feuerstahl-Set“
+  // stands in the hero, not made smaller, before the buttons, so on a phone they lie below the first screen on purpose.
+  // What holds there instead: the set finder button is visible, the first of the hero buttons as laid out (none above
+  // it, none beside it further left), not cut off at either side and wholly within the second screen (top and bottom
+  // above 2 × 844 px), as loaded and not scrolled. Text, order in the document, class and target of the buttons, their
+  // first screen at 1280 × 850 and that of the heading and the subheading on a phone: hero-wortlaut.spec.ts, so not
+  // here once more.
+  test(`on both start pages on a phone, as loaded: the set finder button is visible, the first of the hero buttons, not cut off at the sides and wholly within the second screen (above ${2 * HANDY.height} px)`, async ({
+    page,
+  }) => {
+    for (const [pfad, sprache] of [
+      ['', 'de'],
+      ['en/', 'en'],
     ] as const) {
       await page.goto(pfad);
-      const knopf = page.locator('.hero').getByRole('link', { name: text, exact: true });
-      await expect(knopf).toBeVisible();
-      const b = await knopf.evaluate(async (a) => {
+      const text = SETFINDER_KNOPF[sprache].text;
+      await expect(page.locator('.hero a.knopf').filter({ hasText: text }), `/${pfad}: "${text}"`).toBeVisible();
+      const m = await page.locator('.hero a.knopf').evaluateAll(async (knoepfe) => {
         await document.fonts.ready;
-        const r = a.getBoundingClientRect();
         return {
-          oben: r.top,
-          unten: r.bottom,
-          links: r.left,
-          rechts: r.right,
-          scrollY: window.scrollY,
-          ziel: (a as HTMLAnchorElement).pathname,
+          fenster: [innerWidth, innerHeight, scrollY],
+          knoepfe: knoepfe.map((k) => {
+            const r = k.getBoundingClientRect();
+            const text = (k.textContent ?? '').replace(/\s+/g, ' ').trim();
+            return { text, oben: r.top, unten: r.bottom, links: r.left, rechts: r.right };
+          }),
         };
       });
-      expect(b.scrollY).toBe(0);
+      const wo = `/${pfad}: ${JSON.stringify(m)}`;
+      expect(m.fenster, `/${pfad}: viewport of a phone, not scrolled`).toEqual([HANDY.width, HANDY.height, 0]);
+      const b = m.knoepfe.filter((k) => k.text === text);
+      expect(b, `/${pfad}: one hero button "${text}"`).toHaveLength(1);
+      const [s] = b;
+      // Control: the other buttons are measured too, so "the first" compares with something.
+      expect(m.knoepfe.length, `/${pfad}: hero buttons`).toBeGreaterThan(1);
       expect(
-        b.oben >= 0 && b.unten <= HANDY.height && b.links >= 0 && b.rechts <= HANDY.width,
-        `/${pfad}: ${JSON.stringify(b)}`,
+        m.knoepfe.filter((k) => k !== s && (k.unten <= s.oben || (k.oben < s.unten && k.links < s.links))),
+        `/${pfad}: buttons before "${text}" (above it, or beside it further left); ${wo}`,
+      ).toEqual([]);
+      expect(
+        s.oben >= 0 && s.unten < 2 * HANDY.height && s.links >= 0 && s.rechts <= HANDY.width,
+        `/${pfad}: "${text}" wholly within the second screen and not cut off at the sides; ${wo}`,
       ).toBe(true);
-      expect(b.ziel.endsWith(`/${ziel}`), b.ziel).toBe(true);
+      test.info().annotations.push({
+        type: `set finder button on a phone (${HANDY.width} × ${HANDY.height})`,
+        description: `/${pfad}: from ${s.oben.toFixed(1)} to ${s.unten.toFixed(1)} px`,
+      });
     }
   });
 });

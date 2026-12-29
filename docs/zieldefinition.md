@@ -178,3 +178,22 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
   - **`security.txt`, Permissions-Policy aufräumen, `Cross-Origin-Resource-Policy`:** Vorgeschlagen, vom Betreiber
     vorerst nicht gewollt.
   - **Prüfwerkzeuge:** `api.ssllabs.com` und `observatory-api.mdn.mozilla.net` sind in der Agentenumgebung freigegeben.
+- **Leitfaden auf der Startseite, zurückgestellt am 29.12.2026:** Übersichtsgrafik „Dein Weg zum ersten Feuer“ („Steig dort
+  ein, wo du gerade stehst.“), geplant direkt unter dem Kopf, auf Deutsch und Englisch. Jede Station nennt, wo der Leser steht,
+  was danach das Ergebnis ist und den Link zum nächsten Schritt. Der Betreiber hat die Idee gewünscht, Aufbau und Texte sind
+  noch nicht freigegeben. Entwurf:
+  1. **Set auswählen:** „Ich habe noch kein Set.“ Ergebnis: Du kennst ein gemessenes Set, das zu dir passt. Ziel: Set-Finder.
+  2. **Vorbereiten:** „Mein Set liegt noch unbenutzt da.“ Ergebnis: Platz, Wasser, Zunder und Holz sind bereit. Ziel:
+     Sicherheitscheck in „Feuerstahl richtig benutzen“.
+  3. **Funken erzeugen:** „Es kommen keine oder kaum Funken.“ Ergebnis: Aus deinem Stab kommen Funken. Ziel: Etappe 1.
+  4. **Zunder entzünden:** „Funken kommen, aber keine Flamme.“ Ergebnis: Dein Zunder brennt, und du weißt, wie du das Feuer
+     löschst. Ziel: Etappen 2 und 3.
+  5. **Set verbessern:** „Es klappt, ich will es leichter haben.“ Ergebnis: Du weißt, was du an Striker oder Schnur ändern
+     kannst. Ziel: Vergleichstest.
+
+  Offen: „Set finden“ und „Gemessene Sets vergleichen“ stünden dann auch im Kopf (doppelt), und der Entwurf ist auf dem
+  Handy rund 960 px hoch.
+- **Vorbereitungsgrafik in „Feuerstahl richtig benutzen“, zurückgestellt am 29.12.2026:** Sie fragt wie der Sicherheitscheck
+  nach Erlaubnis, Wetter und Löschwasser. In einer eigenen Runde prüfen, ob das so bleibt.
+- **Clip der Handbewegung (29.12.2026):** Der Betreiber filmt ihn selbst (seine Sicht, Schabkante, ruhender Striker, frei
+  zurückgezogener Stab). Danach in „Feuerstahl richtig benutzen“ einbauen.

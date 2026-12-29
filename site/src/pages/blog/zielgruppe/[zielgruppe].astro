@@ -8,7 +8,7 @@ import Foto from '../../../components/Foto.astro';
 import feuerVorTarp from '../../../assets/bilder/feuer-vor-tarp.jpg';
 import kaminfeuer from '../../../assets/bilder/kaminfeuer.jpg';
 import { SITE } from '../../../site';
-import { alleArtikel, zielgruppenArtikel } from '../../../lib/blog';
+import { alleArtikel, zielgruppenArtikel, zielgruppenSatz } from '../../../lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS, zielgruppenBeschreibung, type Zielgruppe } from '../../../lib/labels';
 import { absoluteUrl, pfade, url } from '../../../lib/url';
 import { breadcrumbLd, type Krume } from '../../../lib/jsonld';
@@ -109,7 +109,7 @@ const jsonLd = [
       </div>
     )}
     {!leer ? (
-      <ArtikelListe artikel={artikel} ebene={2} ohne={zielgruppe} />
+      <ArtikelListe artikel={artikel} ebene={2} ohne={zielgruppe} satz={(a) => zielgruppenSatz(a, zielgruppe, 'de')} />
     ) : (
       <div class="box box-info">
         <p>

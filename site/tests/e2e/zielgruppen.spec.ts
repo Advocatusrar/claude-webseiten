@@ -1,5 +1,6 @@
 // Target groups: besides the six original ones there are "Einsteiger" and "Hersteller". The home
-// page shows one chip per group under "Einstieg nach Zielgruppe", beginners first and
+// page shows one chip per group under the H3 "Einstieg nach Zielgruppe" in the section "Was suchst du?" (operator's
+// decision of 29 December 2026; before, a section of its own with that H2), beginners first and
 // manufacturers last: a link to the group page if the group has published articles, otherwise
 // plain text "<name> (noch keine Artikel)" and no link. A group page without published articles stays reachable, but is noindex
 // and missing from the sitemap and llms.txt; for manufacturers it says „Inhalte für Hersteller folgen.“
@@ -16,8 +17,9 @@
 // English (site/CLAUDE.md, "Englische Fassung"): /en/blog/audience/<id-en>/ exists exactly for the groups with at
 // least one published English article (src/content/blog-en, read by artikelquellen.ts), is indexable, in the sitemap,
 // names the group in English (title in sentence case with the name lowercased, h1 and breadcrumb capitalised) and lists
-// exactly its published English articles; for the other groups the address answers 404. Those checks run in one
-// project (EIN_PROJEKT.en).
+// exactly its published English articles; for the other groups the address answers 404. On the beginners page the four
+// sentences of orientation (since 28 December 2026) have the weight 650, the description after each 400. Those checks
+// run in one project (EIN_PROJEKT.en).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -228,11 +230,13 @@ test.describe('Zielgruppen', () => {
     request,
   }) => {
     await page.goto('');
-    const abschnitt = page.locator('section').filter({
-      has: page.getByRole('heading', { level: 2, name: 'Einstieg nach Zielgruppe', exact: true }),
-    });
+    const abschnitt = page.getByRole('region', { name: 'Was suchst du?', exact: true });
     await expect(abschnitt).toHaveCount(1);
-    const chips = abschnitt.getByRole('listitem');
+    const titel = abschnitt.getByRole('heading', { level: 3, name: 'Einstieg nach Zielgruppe', exact: true });
+    await expect(titel).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Einstieg nach Zielgruppe', exact: true })).toHaveCount(1);
+    // the list right after that heading
+    const chips = titel.locator('xpath=following-sibling::*[1][self::ul]').getByRole('listitem');
     await expect(chips).toHaveCount(IDS.length);
 
     // Per chip its text and its links (path and text).
@@ -405,6 +409,21 @@ test.describe('English target groups', EIN_PROJEKT.en, () => {
           `${pfad}: breadcrumb`,
         ).toHaveText(name);
         expect(await verlinkteArtikel(page, 'en'), `${pfad}: verlinkte Artikel`).toEqual(englischFuer(id));
+        // The sentences of orientation of the beginners page (their text and cards: tests/unit/zielgruppen-reihenfolge):
+        // set off from the description after them by weight (global.css, 28 December 2026); the same stylesheet in
+        // both languages, so measured here once.
+        if (id === 'einsteiger')
+          expect(
+            await page.locator('main .artikel-liste > li > p.orientierung').evaluateAll((saetze) =>
+              saetze.map((p) => ({
+                satz: getComputedStyle(p).fontWeight,
+                beschreibung: p.nextElementSibling?.matches('p:not([class])')
+                  ? getComputedStyle(p.nextElementSibling).fontWeight
+                  : null,
+              })),
+            ),
+            `${pfad}: weight of each sentence of orientation and of the description after it`,
+          ).toEqual(Array.from({ length: 4 }, () => ({ satz: '650', beschreibung: '400' })));
         for (const entwurf of QUELLEN_EN.filter((q) => q.entwurf && zielgruppenVon(q).includes(id)))
           await expect(page.locator('main')).not.toContainText(String(entwurf.daten.title ?? entwurf.id));
       });

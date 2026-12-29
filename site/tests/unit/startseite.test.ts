@@ -4,7 +4,10 @@
 // - nachweis() (src/lib/messdaten.ts): the products with own measurements (block `messungen`) per kind and the newest
 //   date of their data (`messungen.stand`, every kind of date, every category); undefined without measured products.
 //   A product with only manufacturer data or only a test of its own (`eigenerTest`) is not counted.
-// - The proof strip below the hero: heading, the three numbers (12 rods, 11 strikers, 13 sets with the real files), the
+// - The proof strip below the hero: heading, right after it the operator's two questions from the old hero as a paragraph
+//   of their own without markup (his order of 29 December 2026: „Wie viel Griff hat der Striker (Schaber)? Reicht die
+//   Schnur bis zur Stabspitze?“ / "How much handle does the striker (scraper) give you? Does the cord reach the tip of
+//   the rod?", whatever the data say), the three numbers (12 rods, 11 strikers, 13 sets with the real files), the
 //   newest date (22 November 2026), then the operator's sentence (approved 16 December 2026) as the whole rest of the
 //   paragraph, written out: „Welche Feuerstarter ich verglichen habe, findest du hier, wie ich gemessen habe, findest du
 //   da.“ with a link on „Welche Feuerstarter ich verglichen habe“ to the comparison and on „wie ich gemessen habe“ to
@@ -21,7 +24,21 @@
 // - One row of target group chips: German, a link to the page of each group with a published article, plain text
 //   "(noch keine Artikel)" for the others; English, a link to the English page of each group that has a published
 //   English article, plain text "(no articles yet)" for the others (no link, never to the German page). No other links
-//   to target group pages in the main content.
+//   to target group pages in the main content but the one of „Ich bin Linkshänder“ below.
+// - „Was suchst du?“ / "What are you looking for?" (operator's decision of 29 December 2026), the section after the
+//   overview photo in place of the calculators box (which is gone, with its button „Zu den Rechnern“ / "See the
+//   calculators"): its H2, then a list (ul.wege) of three links, „Ich will mit meinem Kind üben“ to the article on
+//   children (feuerstahl-mit-kindern), „Ich bin Linkshänder“ to the article for left-handers
+//   (feuerstahl-fuer-linkshaender) and „Wie lange hält mein Stab?“ to the lifetime calculator (rechner/
+//   #rechner-lebensdauer), then the H3 „Einstieg nach Zielgruppe“ (id zielgruppen, the old H2 of the section at the end
+//   of the page, which is gone) and the chips, and no other text (no sentence like „Ich suche nach meiner
+//   Zielgruppe“, which the operator rejected). While the article for left-handers is a draft its link leads to the
+//   page of that target group, and it is left out while that group has no published article. The German link to the
+//   article on children stands whatever the collections hold (the page does not look it up; that it exists is the site
+//   check's job, as for the hero buttons). English: "I want to practise with my child" to the published translation of
+//   that article (found by `original`) and "I’m left-handed" to that of the article for left-handers, else to the English
+//   page of the group while it has one; each left out otherwise, never a German page; "How long will my rod last?" to
+//   en/calculators/#rechner-lebensdauer, always.
 // The order of the parts below the hero, the photo right after the safety note and the hero buttons are checked in the
 // browser (tests/e2e/hero-wortlaut.spec.ts) and in tests/unit/startseite-knoepfe.test.ts; the German chips in the
 // browser also in tests/e2e/zielgruppen.spec.ts.
@@ -248,6 +265,8 @@ const STREIFEN: Record<
   Sprache,
   {
     titel: string;
+    /** The operator's two questions, right after the heading (since 29 December 2026). */
+    fragen: string;
     zahlen: [string, string][];
     datum: string;
     datumssatz: string;
@@ -259,6 +278,7 @@ const STREIFEN: Record<
 > = {
   de: {
     titel: 'Selbst gemessen',
+    fragen: 'Wie viel Griff hat der Striker (Schaber)? Reicht die Schnur bis zur Stabspitze?',
     zahlen: [
       ['Stäbe', '12'],
       ['Striker', '11'],
@@ -275,6 +295,7 @@ const STREIFEN: Record<
   },
   en: {
     titel: 'Measured by me',
+    fragen: 'How much handle does the striker (scraper) give you? Does the cord reach the tip of the rod?',
     zahlen: [
       ['Rods', '12'],
       ['Strikers', '11'],
@@ -301,6 +322,7 @@ function streifen(html: string) {
   const [kopf] = tags(teil, 'section');
   const h2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/.exec(teil);
   const absatz = element(teil, /<p\b[^>]*\bclass="nachweis-text"[^>]*>/, 'p') ?? '';
+  const fragen = elemente(teil, /<p\b[^>]*\bclass="nachweis-fragen"[^>]*>/, 'p');
   return {
     anzahl: alle.length,
     beschriftet:
@@ -311,6 +333,13 @@ function streifen(html: string) {
       text(dd),
     ]),
     absatz: text(absatz),
+    /** The paragraphs of the questions: how many, whether one follows the heading directly, its text, markup inside. */
+    fragen: {
+      anzahl: fragen.length,
+      nachTitel: /<\/h2>\s*<p\b[^>]*\bclass="nachweis-fragen"/.test(teil),
+      text: text(fragen[0]),
+      markup: /^<p\b[^>]*>[^<]*<\/p>$/.test(fragen[0] ?? '') ? null : (fragen[0] ?? ''),
+    },
     zeiten: tags(teil, 'time').map((t) => t.datetime),
     /** The links of the paragraph, and those of the whole strip (no other link may stand outside the paragraph). */
     absatzLinks: links(absatz),
@@ -323,11 +352,14 @@ describe('proof strip below the hero', () => {
   describe.each(SPRACHEN)('%s', (sprache) => {
     const soll = STREIFEN[sprache];
 
-    it('with the real product files: heading, 12 rods, 11 strikers, 13 sets, the newest date, then the sentence with the links to the comparison and to the test method, nothing else', async () => {
+    it('with the real product files: heading, the operator’s two questions, 12 rods, 11 strikers, 13 sets, the newest date, then the sentence with the links to the comparison and to the test method, nothing else', async () => {
       const s = streifen(await startseite(sprache));
       expect(s.anzahl, 'one proof strip').toBe(1);
       expect(s.beschriftet, 'section named by its heading').toBe(true);
       expect(s.titel).toBe(soll.titel);
+      // the operator's questions from the old hero (29 December 2026): one paragraph right after the heading, word for
+      // word, no markup inside
+      expect(s.fragen, 'the questions').toEqual({ anzahl: 1, nachTitel: true, text: soll.fragen, markup: null });
       expect(s.zahlen).toEqual(soll.zahlen);
       expect(s.zeiten).toEqual(['2026-11-22']);
       // the whole paragraph: the date sentence, then the operator's sentence and nothing else (no ignition test note)
@@ -337,6 +369,8 @@ describe('proof strip below the hero', () => {
       expect(s.absatzLinks).toEqual(soll.links);
       expect(s.links).toEqual(soll.links);
       expect(s.text).not.toMatch(soll.verboten);
+      // nothing else in the strip: its heading, the questions, the paragraph and the numbers, in this order
+      expect(s.text, 'the whole strip').toBe([soll.titel, soll.fragen, s.absatz, ...soll.zahlen.flat()].join(' '));
     });
 
     it('the numbers and the date follow the product collection: one set fewer, a newer date of the striker edges', async () => {
@@ -361,6 +395,12 @@ describe('proof strip below the hero', () => {
       expect(s.absatz).toBe(soll.satz);
       expect(s.absatzLinks).toEqual(soll.links);
       expect(s.links).toEqual(soll.links);
+      expect(s.fragen, 'the questions, without any date as with it').toEqual({
+        anzahl: 1,
+        nachTitel: true,
+        text: soll.fragen,
+        markup: null,
+      });
     });
 
     it.each([
@@ -592,6 +632,53 @@ function andereZielgruppenLinks(html: string): string[] {
     .filter((h) => ZIELGRUPPENSEITE.test(h));
 }
 
+/**
+ * The links of „Was suchst du?“ / "What are you looking for?" that the real articles ask for, path without base and
+ * text, in order (written out; which articles are published is read from the source files, artikelquellen.ts).
+ */
+const WEGE = {
+  de: {
+    id: 'was-suchst-du',
+    titel: 'Was suchst du?',
+    kinder: 'Ich will mit meinem Kind üben',
+    links: 'Ich bin Linkshänder',
+    rechner: ['Wie lange hält mein Stab?', 'rechner/#rechner-lebensdauer'],
+    zielgruppen: 'Einstieg nach Zielgruppe',
+  },
+  en: {
+    id: 'what-are-you-looking-for',
+    titel: 'What are you looking for?',
+    kinder: 'I want to practise with my child',
+    links: 'I’m left-handed',
+    rechner: ['How long will my rod last?', 'en/calculators/#rechner-lebensdauer'],
+    zielgruppen: 'Start by audience',
+  },
+} as const;
+const KINDER_ARTIKEL = 'feuerstahl-mit-kindern';
+const LINKSHAENDER_ARTIKEL = 'feuerstahl-fuer-linkshaender';
+
+/**
+ * Where the link „Ich bin Linkshänder“ / "I’m left-handed" leads with the real articles: path without base, or
+ * undefined while it is left out.
+ */
+function linkshaenderZiel(sprache: Sprache): string | undefined {
+  const artikel = veroeffentlichte(sprache).find((a) =>
+    sprache === 'de' ? a.id === LINKSHAENDER_ARTIKEL : a.daten.original === LINKSHAENDER_ARTIKEL,
+  );
+  if (artikel) return artikelPfad(artikel);
+  const gruppe = sprache === 'de' ? mitDeutschemArtikel() : zielgruppenMitEnglischerSeite();
+  return gruppe.includes('linkshaender')
+    ? sprache === 'de'
+      ? 'blog/zielgruppe/linkshaender/'
+      : 'en/blog/audience/left-handers/'
+    : undefined;
+}
+/** The link „Ich bin Linkshänder“ as a link to a target group page (the only one outside the chips), if it is one. */
+const linkshaenderZiele = (sprache: Sprache) => {
+  const ziel = linkshaenderZiel(sprache);
+  return ziel !== undefined && ZIELGRUPPENSEITE.test(url(ziel)) ? [url(ziel)] : [];
+};
+
 describe('one row of target group chips', () => {
   it('German, real articles: in the order of the groups a link to the page of each group with a published article, plain text "(noch keine Artikel)" for the others, and no other link to a group page', async () => {
     const mitArtikel = mitDeutschemArtikel();
@@ -604,7 +691,7 @@ describe('one row of target group chips', () => {
         mitArtikel.includes(id) ? alsLink(`blog/zielgruppe/${id}/`, name) : alsText(name, 'de'),
       ),
     );
-    expect(andereZielgruppenLinks(html)).toEqual([]);
+    expect(andereZielgruppenLinks(html)).toEqual(linkshaenderZiele('de'));
   });
 
   it('German, synthetic: only the groups of published articles are links, a draft makes none', async () => {
@@ -644,7 +731,7 @@ describe('one row of target group chips', () => {
         mitSeite.includes(id) ? alsLink(`en/blog/audience/${idEn}/`, name) : alsText(name),
       ),
     );
-    expect(andereZielgruppenLinks(html)).toEqual([]);
+    expect(andereZielgruppenLinks(html)).toEqual(linkshaenderZiele('en'));
   });
 
   it('English, synthetic: only the groups of published English articles are links, a draft makes none, never a German page', async () => {
@@ -684,5 +771,197 @@ describe('one row of target group chips', () => {
     expect(text(element(html, /<section\b[^>]*aria-labelledby="neueste"[^>]*>/, 'section'))).toBe(
       'Latest articles The first articles are in the works. Check back soon.',
     );
+  });
+});
+
+// --- "Was suchst du?" -------------------------------------------------------------------------------------------------
+
+/** The top-level children of an element (its own tag stripped): tag and first class. */
+function kinderVon(el: string): string[] {
+  const innen = el.replace(/^<[^>]+>/, '').replace(/<\/[a-z][a-z0-9]*>\s*$/i, '');
+  const leer = /^(?:area|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+  const liste: string[] = [];
+  let tiefe = 0;
+  for (const [, zu, name, attrs] of innen.matchAll(/<(\/?)([a-z][a-z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)) {
+    if (zu) {
+      tiefe--;
+      continue;
+    }
+    const klasse = tags(`<${name}${attrs}>`, name)[0].class?.split(/\s+/)[0];
+    if (tiefe === 0) liste.push(klasse ? `${name}.${klasse}` : name);
+    if (!leer.test(name) && !attrs.endsWith('/')) tiefe++;
+  }
+  return liste;
+}
+
+/** The section „Was suchst du?“ of a start page: its children, heading, links, sub heading with its id, whole text. */
+function wege(html: string, sprache: Sprache) {
+  const soll = WEGE[sprache];
+  const main = hauptteil(html);
+  const abschnitte = elemente(main, new RegExp(`<section\\b[^>]*aria-labelledby="${soll.id}"[^>]*>`), 'section');
+  expect(abschnitte, `section labelled by #${soll.id}`).toHaveLength(1);
+  const abschnitt = abschnitte[0];
+  const liste = element(abschnitt, /<ul\b[^>]*\bclass="wege"[^>]*>/, 'ul') ?? '';
+  const h3 = /<h3\b([^>]*)>([\s\S]*?)<\/h3>/.exec(abschnitt);
+  return {
+    kinder: kinderVon(abschnitt),
+    titel: text(new RegExp(`<h2\\b[^>]*\\bid="${soll.id}"[^>]*>([\\s\\S]*?)</h2>`).exec(abschnitt)?.[1]),
+    // each item of the list holds one link and nothing else
+    eintraege: elemente(liste, /<li\b[^>]*>/, 'li').map((li) => ({
+      links: links(li),
+      rest: text(li.replace(/<a\b[\s\S]*?<\/a>/g, '')),
+    })),
+    unterTitel: h3 ? { id: tags(`<h3${h3[1]}>`, 'h3')[0].id, text: text(h3[2]) } : undefined,
+    text: text(abschnitt),
+    chips: chips(abschnitt).chips.map((c) => c.text),
+  };
+}
+
+/** What „Was suchst du?“ has to hold: the links (text and path without base), in order. */
+function wegeSoll(sprache: Sprache, kinder: string | undefined, linkshaender: string | undefined) {
+  const soll = WEGE[sprache];
+  return [
+    ...(kinder !== undefined ? [{ href: url(kinder), text: soll.kinder }] : []),
+    ...(linkshaender !== undefined ? [{ href: url(linkshaender), text: soll.links }] : []),
+    { href: url(soll.rechner[1]), text: soll.rechner[0] },
+  ];
+}
+
+/** Checks the section against the links it has to hold: the order of its parts and that it says nothing else. */
+function wegePruefen(html: string, sprache: Sprache, erwartet: { href: string; text: string }[]) {
+  const w = wege(html, sprache);
+  const soll = WEGE[sprache];
+  expect(w.kinder, 'children of the section').toEqual(['h2', 'ul.wege', 'h3', 'ul.tags']);
+  expect(w.titel, 'its heading').toBe(soll.titel);
+  expect(
+    w.eintraege.map((e) => e.links),
+    'one link per item, in order',
+  ).toEqual(erwartet.map((l) => [l]));
+  expect(
+    w.eintraege.map((e) => e.rest),
+    'nothing in an item beside its link',
+  ).toEqual(erwartet.map(() => ''));
+  expect(w.unterTitel, 'the heading of the chips').toEqual({ id: 'zielgruppen', text: soll.zielgruppen });
+  expect(w.chips.length, 'chips').toBe(GRUPPEN.length);
+  // Heading, links, heading of the chips and the chips: nothing else (no sentence like „Ich suche nach meiner
+  // Zielgruppe“).
+  expect(w.text, 'the whole text of the section').toBe(
+    [soll.titel, ...erwartet.map((l) => l.text), soll.zielgruppen, ...w.chips].join(' '),
+  );
+}
+
+/** The calculators box and the old section of the target groups: gone from the page. */
+function nichtMehrDa(html: string, sprache: Sprache) {
+  const main = hauptteil(html);
+  expect(main, 'the calculators box').not.toMatch(/rechner-hinweis/);
+  expect(text(main), 'the button of the calculators box').not.toContain(
+    sprache === 'de' ? 'Zu den Rechnern' : 'See the calculators',
+  );
+  expect(
+    [...main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map(([, h]) => text(h)),
+    'no H2 for the target groups any more',
+  ).not.toContain(WEGE[sprache].zielgruppen);
+  expect(main.match(/\bid="zielgruppen"/g), 'the id of the chips once').toHaveLength(1);
+}
+
+describe('„Was suchst du?“: three links, then the target groups, in place of the calculators box', () => {
+  it.each(SPRACHEN)(
+    '%s, real articles: the links the published articles ask for, the H3 and the chips, nothing else; the calculators box and the old section are gone',
+    async (sprache) => {
+      const kinder = veroeffentlichte(sprache).find((a) =>
+        sprache === 'de' ? a.id === KINDER_ARTIKEL : a.daten.original === KINDER_ARTIKEL,
+      );
+      // control: with the real articles the German page links all three (the article for left-handers is a draft,
+      // its link leads to the page of the group), the English one too
+      expect(kinder, `the article on children (${sprache})`).toBeDefined();
+      expect(linkshaenderZiel(sprache), `the target of the link for left-handers (${sprache})`).toBeDefined();
+      const html = await startseite(sprache);
+      wegePruefen(html, sprache, wegeSoll(sprache, artikelPfad(kinder!), linkshaenderZiel(sprache)));
+      nichtMehrDa(html, sprache);
+    },
+  );
+
+  it.each([
+    [
+      'the article for left-handers published: its link to the article',
+      [
+        eintrag('blog', LINKSHAENDER_ARTIKEL, { pubDate: '2026-11-03', zielgruppen: ['linkshaender'] }),
+        eintrag('blog', KINDER_ARTIKEL, { pubDate: '2026-11-02', zielgruppen: ['eltern-kinder'] }),
+      ],
+      `blog/${LINKSHAENDER_ARTIKEL}/`,
+    ],
+    [
+      'the article for left-handers a draft, another article for left-handers published: its link to the page of the group',
+      [
+        eintrag('blog', LINKSHAENDER_ARTIKEL, { pubDate: '2026-11-03', zielgruppen: ['linkshaender'], draft: true }),
+        eintrag('blog', 'anderer', { pubDate: '2026-11-02', zielgruppen: ['linkshaender', 'outdoor'] }),
+      ],
+      'blog/zielgruppe/linkshaender/',
+    ],
+    [
+      'the article for left-handers a draft and no other one for left-handers: no link for left-handers',
+      [
+        eintrag('blog', LINKSHAENDER_ARTIKEL, { pubDate: '2026-11-03', zielgruppen: ['linkshaender'], draft: true }),
+        eintrag('blog', 'anderer', { pubDate: '2026-11-02', zielgruppen: ['outdoor'] }),
+      ],
+      undefined,
+    ],
+    ['no article at all: the link to the article on children all the same', [], undefined],
+  ])('German, synthetic, %s', async (_, blog, linkshaender) => {
+    stand.ersetzt = { blog, 'blog-en': [] };
+    const html = await startseite('de');
+    wegePruefen(html, 'de', wegeSoll('de', `blog/${KINDER_ARTIKEL}/`, linkshaender));
+    nichtMehrDa(html, 'de');
+  });
+
+  const DEUTSCH = [
+    eintrag('blog', KINDER_ARTIKEL, { pubDate: '2026-11-01', zielgruppen: ['eltern-kinder'] }),
+    eintrag('blog', LINKSHAENDER_ARTIKEL, { pubDate: '2026-11-02', zielgruppen: ['linkshaender'] }),
+    eintrag('blog', 'anderer', { pubDate: '2026-11-03', zielgruppen: ['linkshaender'] }),
+  ];
+  it.each([
+    [
+      'both translated, with slugs of their own: their translations',
+      [
+        eintrag('blog-en', 'with-children', { pubDate: '2026-12-01', original: KINDER_ARTIKEL }),
+        eintrag('blog-en', 'left-handed', { pubDate: '2026-12-02', original: LINKSHAENDER_ARTIKEL }),
+      ],
+      'en/blog/with-children/',
+      'en/blog/left-handed/',
+    ],
+    [
+      'the article for left-handers only as a draft, another English article for left-handers: the English page of the group',
+      [
+        eintrag('blog-en', 'with-children', { pubDate: '2026-12-01', original: KINDER_ARTIKEL }),
+        eintrag('blog-en', 'left-handed', {
+          pubDate: '2026-12-02',
+          original: LINKSHAENDER_ARTIKEL,
+          zielgruppen: ['linkshaender'],
+          draft: true,
+        }),
+        eintrag('blog-en', 'other', { pubDate: '2026-12-03', original: 'anderer', zielgruppen: ['linkshaender'] }),
+      ],
+      'en/blog/with-children/',
+      'en/blog/audience/left-handers/',
+    ],
+    [
+      // English articles whose own slugs are those of the German articles, but which translate another one.
+      'none translated, slugs that only look like them: the calculator only, no German page',
+      [eintrag('blog-en', KINDER_ARTIKEL, { pubDate: '2026-12-01', original: 'anderer', zielgruppen: ['outdoor'] })],
+      undefined,
+      undefined,
+    ],
+    ['no English article: the calculator only', [], undefined, undefined],
+  ])('English, synthetic, %s', async (_, englisch, kinder, linkshaender) => {
+    stand.ersetzt = { blog: DEUTSCH, 'blog-en': englisch };
+    const html = await startseite('en');
+    wegePruefen(html, 'en', wegeSoll('en', kinder, linkshaender));
+    nichtMehrDa(html, 'en');
+    expect(
+      links(hauptteil(html))
+        .map((l) => l.href ?? '')
+        .filter((h) => !h.startsWith(url('en/')) && h.startsWith('/')),
+      'links to German pages in the main content',
+    ).toEqual([]);
   });
 });

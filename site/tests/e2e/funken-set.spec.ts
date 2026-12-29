@@ -14,7 +14,8 @@
 //     test moves the time on, and a MutationObserver in the page records each of them. As loaded, the words are
 //     underlined 1 px, and the delivered CSS of the set sets no text-decoration shorthand with a thickness (Safari
 //     drops such a declaration as a whole, so the words would not be underlined there; Chromium takes it). Nothing is
-//     drawn before the set is in view, nor with just under three quarters of it in view (72 %, the rest below the
+//     drawn as loaded, where the set (in the hero since 29 December 2026) is less than three quarters in view, nor
+//     scrolled out of view, nor with just under three quarters of it in view (72 %, the rest below the
 //     screen); there the mouse coming to rest over the first third of the drawing replays the part of the first link
 //     only, and that does not use the intro up: with just over three quarters (78 %) the intro runs once and ends
 //     still; scrolled away and back it does not run again, nor on resizing. On small phones held sideways (667 × 375,
@@ -319,6 +320,28 @@ const zeigen = (page: Page, anteil?: number) =>
     anteil,
   );
 
+/** The share of the set in view as it stands (intersectionRatio of an observer of its own), without scrolling. */
+const anteilJetzt = (page: Page) =>
+  page.locator(SET).evaluate(
+    (el) =>
+      new Promise<number>((fertig) => {
+        const io = new IntersectionObserver(([e]) => {
+          io.disconnect();
+          fertig(e.intersectionRatio);
+        });
+        io.observe(el);
+      }),
+  );
+
+/**
+ * Scrolls the page at once so that the set lies wholly above the viewport (out of view). Since 29 December 2026 the set
+ * stands in the hero, so the top of the page is no longer out of view on every screen.
+ */
+const wegScrollen = (page: Page) =>
+  page
+    .locator(SET)
+    .evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().bottom + 1, behavior: 'instant' }));
+
 /** Small phones held sideways (viewport width × height in px). */
 const QUER = [
   [667, 375],
@@ -518,9 +541,10 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
     expect(mitRichtlinie, `the policy was not put on ${adresse}`).toBe(1);
     await page.evaluate(aufnehmen);
 
-    // As loaded, the set far below the first screen: still, the words underlined 1 px, and nothing drawn. Nothing in it
-    // past its inner edge.
-    await imBlick(page, false);
+    // As loaded, less than three quarters of the set in view (it stands in the hero, below the heading and the
+    // subheading): still, the words underlined 1 px, and nothing drawn. Nothing in it past its inner edge.
+    const beimLaden = await anteilJetzt(page);
+    expect(beimLaden, 'share of the set in view as loaded at 320 px').toBeLessThan(AB);
     const geladen = await jetzt(page);
     expect(zustand(geladen), 'as loaded').toEqual(STILL);
     expect(
@@ -538,7 +562,12 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
       'past the inner edge of section.dein-set at 320 px',
     ).toEqual([[]]);
     await page.clock.runFor(1000);
-    expect(await bilder(page), 'frames before the set is in view').toEqual([]);
+    expect(await bilder(page), `frames as loaded, ${beimLaden.toFixed(3)} of the set in view`).toEqual([]);
+    // Scrolled out of view: nothing drawn either.
+    await wegScrollen(page);
+    await imBlick(page, false);
+    await page.clock.runFor(1000);
+    expect(await bilder(page), 'frames with the set out of view').toEqual([]);
 
     // Just under three quarters of the set in view (its top part, the rest below the screen): nothing drawn. Just over:
     // the intro, once, from left to right over all three arrows, then still and no more frames.
@@ -571,7 +600,7 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
     );
 
     // Out of view and in view again: the intro does not run again.
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await wegScrollen(page);
     await imBlick(page, false);
     await page.locator(SET).evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await imBlick(page, true);
@@ -623,7 +652,8 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
       'small phones held sideways where the intro would not run (share of the set in view when centred, arrows shown)',
     ).toEqual([]);
 
-    // On a wide screen: the drawing beside the photo; Tab reaches the links in order, each replays its own part only.
+    // On a wide screen: the card beside the intro and the buttons of the hero; Tab reaches the links in order, each
+    // replays its own part only.
     await page.setViewportSize({ width: 1280, height: HOEHE });
     await page.locator(SET).evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await imBlick(page, true);
@@ -651,7 +681,7 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
     await page.locator(LINKS).nth(1).hover();
     await page.clock.runFor(600);
     expect(zustand(await jetzt(page)), 'while the mouse replays link 2').not.toEqual(STILL);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await wegScrollen(page);
     await imBlick(page, false);
     const weg = await bilder(page);
     expect(
@@ -858,7 +888,7 @@ test.describe(
       await page.clock.runFor(1000);
       expect(await bilder(page), 'frames after the intro').toEqual([]);
       // Out of view and in view again: the intro does not run again.
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await wegScrollen(page);
       await imBlick(page, false);
       await page.locator(SET).evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await imBlick(page, true);

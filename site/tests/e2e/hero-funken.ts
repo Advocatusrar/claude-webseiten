@@ -79,19 +79,31 @@ export type Kasten = { links: number; oben: number; rechts: number; unten: numbe
  */
 export type Ziel = { name: string; selector: string; art: 'absatz' | 'zeilen' | 'element' };
 
+/**
+ * The card „Dein Feuerstahl-Set“ / "Your ferro rod set" (FunkenSet.astro), in the hero since 29 December 2026: below
+ * the subheading, from a hero of 60rem on right of the intro and the buttons (global.css, "The card in the hero"). It is
+ * a filled box with a border, so its whole box counts at every width: no spark may run over it.
+ */
+export const KARTE: Ziel = { name: 'the set', selector: '.dein-set', art: 'element' };
+
 /** Mobile widths: the graphic sits in the heading, so everything below it is kept clear as a whole box. */
 export const ZIELE_MOBIL: Ziel[] = [
   { name: 'the subheading', selector: '.hero-unter', art: 'absatz' },
+  KARTE,
   { name: 'the intro', selector: '.hero-lead', art: 'absatz' },
   { name: 'the buttons', selector: '.hero-knoepfe', art: 'absatz' },
 ];
 
-/** Wide screens: the graphic sits beside and behind the text block, so the text lines and the buttons count. */
+/** Wide screens: the graphic sits beside and behind the text block, so the text lines, the card and the buttons count. */
 export const ZIELE_DESKTOP: Ziel[] = [
   { name: 'the subheading', selector: '.hero-unter', art: 'zeilen' },
+  KARTE,
   { name: 'the intro', selector: '.hero-lead', art: 'zeilen' },
   { name: 'a button', selector: 'a.knopf', art: 'element' },
 ];
+
+/** The lowest edge of the card in the hero (see KARTE), in viewport pixels. */
+export const karteUnten = (flug: Flug) => Math.max(...flug.ziele[KARTE.name].map((k) => k.unten));
 
 /** One period of every spark, measured against the heading, the text below it, the graphic and the hero as rendered. */
 export type Flug = {

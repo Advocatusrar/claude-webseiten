@@ -738,7 +738,9 @@ test.describe('Hero sparks on wide screens, every spark stepped through its whol
 });
 
 // Room for the sparks below the buttons only makes sense where sparks are shown. Without them the hero ends below
-// the buttons with its own padding (--space-7 and the slant), no empty band in between.
+// the buttons with its own padding (--space-7 and the slant), no empty band in between; from a hero of 60rem, where the
+// card „Dein Feuerstahl-Set“ stands beside the intro and the buttons (since 29 December 2026), below the lower of the
+// buttons and the card.
 test.describe('Hero without sparks keeps no room for them below the buttons', DE_PROJEKT, () => {
   const faelle: { name: string; breite: number; bewegung: Bewegung; farben?: 'active' }[] = [
     ...MOBIL_KURZ.flatMap((breite) =>
@@ -778,6 +780,7 @@ test.describe('Hero without sparks keeps no room for them below the buttons', DE
           // On small screens the graphic is in the heading; it only needs room below the buttons on wide screens.
           schmal: matchMedia('(max-width: 40rem)').matches,
           knopfUnten: Math.max(...[...hero.querySelectorAll('a.knopf')].map((k) => k.getBoundingClientRect().bottom)),
+          karteUnten: hero.querySelector('.dein-set')!.getBoundingClientRect().bottom,
           inhaltUnten: hero.querySelector('.hero-inhalt')!.getBoundingClientRect().bottom,
           heroUnten: hero.getBoundingClientRect().bottom,
           polsterUnten: parseFloat(s.paddingBottom),
@@ -787,11 +790,13 @@ test.describe('Hero without sparks keeps no room for them below the buttons', DE
       expect(lage.farben, 'forced colours').toBe(fall.farben === 'active');
       // Control: the case is one without sparks below the buttons.
       expect(lage.schmal || !lage.funken, `no sparks below the buttons; ${text}`).toBe(true);
+      // The lowest of the text block: the buttons, or the card beside them where it reaches lower.
+      const unten = Math.max(lage.knopfUnten, lage.karteUnten);
       expect(
-        lage.inhaltUnten - lage.knopfUnten,
-        `room below the buttons in the text block; ${text}`,
+        lage.inhaltUnten - unten,
+        `room below the buttons and the card in the text block; ${text}`,
       ).toBeLessThanOrEqual(0.5);
-      expect(lage.heroUnten - lage.knopfUnten, `buttons to the bottom of the hero; ${text}`).toBeCloseTo(
+      expect(lage.heroUnten - unten, `buttons and card to the bottom of the hero; ${text}`).toBeCloseTo(
         lage.polsterUnten,
         0,
       );

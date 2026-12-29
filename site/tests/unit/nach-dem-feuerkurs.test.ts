@@ -57,7 +57,10 @@
 //   (marked spot in the source); when it does, this expectation changes;
 // - every item of the safety points and of the checklist is a statement of the article on children, verbatim (a whole
 //   list item or a whole sentence of its Markdown source), so that no new claim comes in; German against
-//   feuerstahl-mit-kindern.md, English against ferro-rods-with-children.md; both languages have as many items;
+//   feuerstahl-mit-kindern.md, English against ferro-rods-with-children.md; both languages have as many items; one item
+//   of the safety points and one of the checklist name water and soil (whole words: Wasser, Erde; water, soil), and the
+//   page names no sand and offers neither as the alternative to the other (operator, 29 December 2026: „Wasser oder
+//   Sand“ became „Wasser und Erde“; the same in the articles: loeschmittel.test.ts);
 // - linked from the target group page "Eltern und Kinder" / "Parents and children" (and from no other), from "Über
 //   mich" / "About me", from the start page of its language (once, in the safety note; its wording in
 //   tests/e2e/hero-wortlaut.spec.ts) and from „Kurz gesagt“ / "In short" of the article on children (one item, the link
@@ -816,6 +819,30 @@ describe('the safety points and the checklist are statements of the article on c
       expect(en.length).toBe(de.length);
     },
   );
+});
+
+describe.each(SPRACHEN)('%s: water and soil, never sand (operator, 29 December 2026)', (sprache) => {
+  const W = '(?<![\\p{L}\\d])';
+  const E = '(?![\\p{L}\\d])';
+  const [wasser, erde, sand] = (sprache === 'de' ? ['Wasser', 'Erde', 'Sand'] : ['water', 'soil', 'sand']).map(
+    (w) => new RegExp(`${W}${w}${E}`, 'iu'),
+  );
+  const oder =
+    sprache === 'de'
+      ? new RegExp(`${W}(?:Wasser\\s+oder\\s+Erde|Erde\\s+oder\\s+Wasser)${E}`, 'iu')
+      : new RegExp(`${W}(?:water\\s+or\\s+soil|soil\\s+or\\s+water)${E}`, 'iu');
+
+  it('an item of the safety points and one of the checklist name water and soil; the page names no sand and no soil instead of water', async () => {
+    const html = await seite(sprache);
+    const listen = (['sicherheit', 'checkliste'] as const).map((welche) => liste(html, SEITE[sprache].listen[welche]));
+    expect(
+      listen.map((l) => l.filter((p) => wasser.test(p) && erde.test(p)).length > 0),
+      `items:\n${listen.map((l) => l.join('\n')).join('\n---\n')}`,
+    ).toEqual([true, true]);
+    const inhalt = text(hauptteil(html));
+    expect(inhalt.match(sand), 'sand on the page').toBeNull();
+    expect(inhalt.match(oder), 'water or soil on the page').toBeNull();
+  });
 });
 
 // --- without the article on children --------------------------------------------------------------------------------

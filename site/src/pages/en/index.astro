@@ -45,10 +45,17 @@ const jsonLd = {
   publisher: organisation('en'),
 };
 
-// The first hero button leads to the comparison (always published in English). The second leads to the English
-// translation of the German article "feuerstahl-benutzen"; it is left out while that article has no published
-// translation, so no German page is linked; the browser tests check the button against the published translations.
+// The first hero button leads to the set finder, the last one to the comparison (both always published in English). The
+// second leads to the English translation of the German article "feuerstahl-benutzen"; it is left out while that article
+// has no published translation, so no German page is linked; the browser tests check the button against the published
+// translations. The links of "What are you looking for?" follow the same rule; as on the German page, the one for
+// left-handers leads to the articles of that target group until its article is published.
 const benutzen = englisch('feuerstahl-benutzen');
+const kinder = englisch('feuerstahl-mit-kindern');
+const linkshaenderArtikel = englisch('feuerstahl-fuer-linkshaender');
+const linkshaender = linkshaenderArtikel
+  ? pfadeEn.artikel(linkshaenderArtikel.id)
+  : fuerZielgruppe(artikel, 'linkshaender').length > 0 && pfadeEn.zielgruppe(ZIELGRUPPEN_EN.linkshaender.id);
 ---
 
 <Base
@@ -70,22 +77,25 @@ const benutzen = englisch('feuerstahl-benutzen');
             </span>
           </span>
         </h1>
-        <p class="hero-unter">Head outdoors prepared, with the set that suits your needs.</p>
+        <p class="hero-unter">
+          A modern ferro rod is a rod made of a metal alloy called ferrocerium. Scraping it creates sparks that can
+          ignite tinder such as loose cotton wool.
+        </p>
+        <FunkenSet sprache="en" artikel={artikel} />
         <p class="lead hero-lead">
-          How much handle does the striker (scraper) give you? Does the cord reach the tip of the rod? I measure ferro
-          rods, strikers and cord myself. That way you can compare sets and improve your own.
+          I measure ferro rods, strikers (scrapers) and cord myself. That way you can compare sets and improve your own.
         </p>
         <p class="hero-knoepfe">
-          <a class="knopf" href={url(pfadeEn.vergleichstest)}>
-            Compare measured sets
+          <a class="knopf" href={url(pfadeEn.setFinder)}>
+            Find a set
           </a>
           {benutzen && (
             <a class="knopf knopf-zweit" href={url(pfadeEn.artikel(benutzen.id))}>
               Using a ferro rod properly
             </a>
           )}
-          <a class="knopf knopf-zweit" href={url(pfadeEn.setFinder)}>
-            Find a set
+          <a class="knopf knopf-zweit" href={url(pfadeEn.vergleichstest)}>
+            Compare measured sets
           </a>
         </p>
       </div>
@@ -97,6 +107,10 @@ const benutzen = englisch('feuerstahl-benutzen');
           <h2 id="nachweis-titel" class="nachweis-titel">
             Measured by me
           </h2>
+          {/* The operator's questions, moved here from the hero on 2026-12-29 at his request */}
+          <p class="nachweis-fragen">
+            How much handle does the striker (scraper) give you? Does the cord reach the tip of the rod?
+          </p>
           <p class="nachweis-text">
             {nachweis.stand && (
               <>
@@ -144,31 +158,49 @@ const benutzen = englisch('feuerstahl-benutzen');
         )}
       </aside>
 
-      {/* The overview photo (with "Your ferro rod set" beside it on wide screens) sits right below the proof strip and the safety note. It lies below the first screen at
-          every width (the hero alone is about 900 px high at 1280 px), so it keeps the lazy loading of Foto. */}
+      {/* The overview photo sits right below the proof strip and the safety note. It lies below the first screen at every
+          width, so it keeps the lazy loading of Foto. */}
       <div class="set-uebersicht">
         <Foto
           bild={modelleUebersicht}
           alt="More than twenty ferro rods and strikers lie side by side on a weathered wooden board, with firewood and leaves beneath it."
-          sizes="(min-width: 74rem) 660px, (min-width: 60rem) 58vw, calc(100vw - 32px)"
+          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
           breiten={[480, 800, 1200, 1600, 2000]}
           class="seitenbild"
         />
-        <FunkenSet sprache="en" artikel={artikel} />
       </div>
 
-      <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
-        <h2 id="rechner-hinweis">Calculators</h2>
-        <div class="box box-info rechner-hinweis">
-          <p>
-            How long does a ferro rod last if you use it regularly? And what is the minimum rod length for your age?
-          </p>
-          <p>
-            <Verweis seite="rechner" class="knopf">
-              See the calculators
-            </Verweis>
-          </p>
-        </div>
+      <section class="abschnitt einblenden" aria-labelledby="what-are-you-looking-for">
+        <h2 id="what-are-you-looking-for">What are you looking for?</h2>
+        <ul class="wege">
+          {kinder && (
+            <li>
+              <a href={url(pfadeEn.artikel(kinder.id))}>I want to practise with my child</a>
+            </li>
+          )}
+          {linkshaender && (
+            <li>
+              <a href={url(linkshaender)}>I’m left-handed</a>
+            </li>
+          )}
+          <li>
+            <a href={url(`${pfadeEn.rechner}#rechner-lebensdauer`)}>How long will my rod last?</a>
+          </li>
+        </ul>
+        <h3 id="zielgruppen">Start by audience</h3>
+        <ul class="tags tags-start">
+          {ZIELGRUPPEN_IDS.map((z) => (
+            <li>
+              {fuerZielgruppe(artikel, z).length > 0 ? (
+                <a class="tag" href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id))}>
+                  {ZIELGRUPPEN_EN[z].name}
+                </a>
+              ) : (
+                <span class="tag tag-leer">{ZIELGRUPPEN_EN[z].name} (no articles yet)</span>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section class="abschnitt einblenden" aria-labelledby="neueste">
@@ -183,23 +215,6 @@ const benutzen = englisch('feuerstahl-benutzen');
         ) : (
           <p>The first articles are in the works. Check back soon.</p>
         )}
-      </section>
-
-      <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
-        <h2 id="zielgruppen">Start by audience</h2>
-        <ul class="tags tags-start">
-          {ZIELGRUPPEN_IDS.map((z) => (
-            <li>
-              {fuerZielgruppe(artikel, z).length > 0 ? (
-                <a class="tag" href={url(pfadeEn.zielgruppe(ZIELGRUPPEN_EN[z].id))}>
-                  {ZIELGRUPPEN_EN[z].name}
-                </a>
-              ) : (
-                <span class="tag tag-leer">{ZIELGRUPPEN_EN[z].name} (no articles yet)</span>
-              )}
-            </li>
-          ))}
-        </ul>
       </section>
     </div>
   </div>

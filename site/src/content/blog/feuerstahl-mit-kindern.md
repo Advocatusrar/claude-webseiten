@@ -10,8 +10,8 @@
 title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
-stand: 2026-12-25
-updatedDate: 2026-12-25
+stand: 2026-12-29
+updatedDate: 2026-12-29
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -30,7 +30,7 @@ draft: false
 ## Kurz gesagt
 
 - Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
-- Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser oder Sand bereitstellen, Brennbares wegräumen.
+- Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser und Erde bereitstellen, Brennbares wegräumen.
 - Nach meiner Regel sind für Kinder ab 5 Jahren Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL + Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu. Der Striker des Ödland hat nur eine scharfe Kante, mit mehreren kommen Kinder nach meiner Erfahrung leichter zurecht.
 - Für ältere Kinder passen auch kürzere Stäbe. Welche Stablänge zum Alter deines Kindes passt und wie ihr nach dem Kurs weiter übt: [Nach dem Feuerkurs](../../nach-dem-feuerkurs/).
 
@@ -42,7 +42,7 @@ draft: false
 - Die Schutzbrille sitzt.
 - Das Feuerstarter-Set aus Stab und Striker in die Hosentasche oder einen Beutel transportieren, nie um den Hals.
 - Der Untergrund ist frei von trockenem Gras und Laub.
-- Wasser oder Sand steht in Griffweite.
+- Wasser und Erde sind in Griffweite.
 - Die Funken fliegen möglichst zielgerichtet ins Zundernest, nie auf das Kind selbst oder auf andere Menschen.
 - Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Flugrichtung der Funken.
 - Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.
@@ -89,7 +89,7 @@ Plane für die ersten Male kein Lagerfeuer ein. Das Ziel ist ein sauberer Funke,
 2. **Ohne Zunder üben.** Das Kind übt die Bewegung erst einmal trocken, über einer nicht brennbaren Unterlage.
 3. **Striker ruhig halten.** Für den Anfang bietet es sich an, den Striker ruhig zu halten und den Stab zurückzuziehen. So bleibt die Hand mit dem Striker an einer Stelle und stößt nicht in den Zunder. Der Stab liegt nicht auf dem Boden auf, er hängt in der Luft. Dann lässt er sich besser zurückziehen.
 4. **Kleiner Zunder.** Erst wenn die Bewegung sitzt, kommt eine kleine Menge Zunder auf nicht brennbarem Untergrund dazu. Eine kleine Menge brennt schnell wieder ab.
-5. **Löschen gehört dazu.** Am Ende löscht das Kind selbst mit Wasser oder Sand. Danach kontrolliert ihr gemeinsam, dass nichts mehr glimmt.
+5. **Löschen gehört dazu.** Am Ende löscht das Kind selbst mit Wasser und Erde. Danach kontrolliert ihr gemeinsam, dass nichts mehr glimmt.
 
 Ist dein Kind Linkshänder, lass es die Hände so verteilen, wie es sich für das Kind sicher anfühlt. Achte dann besonders darauf, wohin die Funken fliegen. Mehr dazu steht im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
 

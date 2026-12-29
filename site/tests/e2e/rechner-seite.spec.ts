@@ -14,7 +14,9 @@
 //   of a calculator (#rechner-lebensdauer, #rechner-alter) or without; no link goes to an old anchor on the comparison
 //   page (#rechner, #calculators, and those of the calculators, which stay there as empty spans so that check-site lets
 //   such links pass), none turns into "(Artikel folgt)". The test method links the lifetime calculator, the privacy
-//   policy, the start page and the 404 page link the page, articles link the lifetime calculator. Since 18 December 2026
+//   policy and the 404 page link the page, articles link the lifetime calculator, and since 29 December 2026 the start
+//   pages link the lifetime calculator („Wie lange hält mein Stab?“ / "How long will my rod last?" in „Was suchst du?“,
+//   in place of the button „Zu den Rechnern“ to the page). Since 18 December 2026
 //   the texts link the age calculator for children and teenagers on "Nach dem Feuerkurs" (#rechner-alter there), in
 //   their own language: the test method and articles of each language do, and the link from the article for parents
 //   lands on it. Since 23 December 2026 links may also go to #stab-uebrig, „Wie viel Stab bleibt übrig?“ in the lifetime
@@ -171,8 +173,8 @@ test(
     expect(funde).toEqual([]);
 
     // Control, from the texts: the test method links the lifetime calculator and the age calculator for children on
-    // "Nach dem Feuerkurs", the privacy policy, the start page and the 404 page link the page, and in each language
-    // articles link the lifetime calculator and the age calculator for children.
+    // "Nach dem Feuerkurs", the privacy policy and the 404 page link the page, the start pages the lifetime calculator,
+    // and in each language articles link the lifetime calculator and the age calculator for children.
     const verlinkt = (pfad: string) => [...new Set(ziele.get(pfad) ?? [])].sort();
     for (const [pfad, sprache] of [
       ['testmethode/', 'de'],
@@ -181,9 +183,10 @@ test(
       expect(verlinkt(pfad), `/${pfad}`).toContain('#rechner-lebensdauer');
       expect(kinderZiele.get(pfad), `/${pfad}: age calculator for children`).toContain(sprache);
     }
-    for (const pfad of ['datenschutz/', 'en/privacy/', '', 'en/', UNBEKANNT]) {
+    for (const pfad of ['datenschutz/', 'en/privacy/', UNBEKANNT]) {
       expect(verlinkt(pfad), `/${pfad}`).toContain('');
     }
+    for (const pfad of ['', 'en/']) expect(verlinkt(pfad), `/${pfad}`).toEqual(['#rechner-lebensdauer']);
     // „Wie viel Stab bleibt übrig?“ only on the calculators pages (the sets of the start pages link articles since
     // 27 December 2026).
     expect(mitStabUebrig.sort(), `pages with ${STAB_UEBRIG}`).toEqual(Object.values(SEITE).sort());

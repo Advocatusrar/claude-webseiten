@@ -22,9 +22,13 @@ beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
 - **Scharfe Kanten** (Betreiber, 25.12.2026): Beim Zweck „Für Anfänger“ und bei jeder Altersgruppe unter 18 (bei jedem
   Zweck) zeigt der Set-Finder nur Sets, deren Striker mindestens 2 gemessene scharfe Kanten hat; fehlt der Wert, fällt das
   Set heraus. Die Zahl steht in `src/data/set-regeln.json` (`anfaenger_und_unter_18_min_kanten`), der Linkshänder-Filter
-  bleibt daneben. Die Plätze werden weiter unter allen 13 Sets berechnet. Rechtshänder lesen dazu im Regel-Satz „Für
-  Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens 2 scharfe Kanten hat.“, Linkshänder nur den
-  Linkshänder-Satz, sodass die Aussage genau einmal dasteht.
+  bleibt daneben. Die Plätze werden weiter unter allen 13 Sets berechnet. Wo dieser Filter gilt und der Linkshänder-Grenzwert
+  nicht strenger ist, lesen beide Hände denselben Satz (Entscheidung vom 28.12.2026): „Für Anfänger und alle unter 18 zeige
+  ich für beide Hände nur Sets, deren Striker mindestens 2 scharfe Kanten hat.“, bei mindestens einem Treffer dahinter
+  „Deshalb kann die Empfehlung gleich bleiben, wenn du die Hand wechselst.“ Ist der Linkshänder-Grenzwert strenger, lesen
+  Rechtshänder „Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens 2 scharfe Kanten hat.“ und
+  Linkshänder nur den Linkshänder-Satz. Linkshänder ab 18 ohne diesen Filter lesen den Linkshänder-Satz. Die Aussage zu
+  den Kanten steht immer genau einmal da.
 - **Werte für Anfänger** (Betreiber, 25.12.2026): nutzbare Stablänge, nutzbarer Griff des Strikers und Puffer der Schnur.
   Fluchtrucksack, Handschuhe, Camping und die Mindest-Gesamtlängen je Altersstufe rechnen mit ihren bisherigen Werten.
 - **Wirkung der Hand:** Mit den heutigen Daten ändert die Wahl der Hand die Sets nur ab 18 Jahren beim Fluchtrucksack und

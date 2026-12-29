@@ -17,8 +17,11 @@
 //     language with the same alt text, which is not that of the start page; on every page the declared type and size of
 //     og:image are those of the file.
 //     English articles (src/content/blog-en, /en/blog/<id>/) the same, with the alt text of their own front matter.
-//     The German article on using a rod shows the operator's set photo, with its own alt text, and keeps the preview
-//     from its front matter. Its troubleshooting and preparation images are checked separately from Markdown images.
+//     The article on using a rod, German and since 28 December 2026 English, shows the operator's labelled set photo
+//     (English: feuerstahl-set-en, labelled in English), with its own alt text, in a figure with a caption that links
+//     the preparation graphic further down (nothing else between the two div.prose), and keeps the preview from its
+//     front matter (funken-ueber-glut, which no page shows any more). Its troubleshooting and preparation images, German
+//     and English, are checked separately from Markdown images.
 // (2) Images in the article text (Markdown), photos and charts (SVG in src/assets/bilder): lazy, width and height in the
 //     proportions of the source file, alt text as in the Markdown, every file built from that source (a chart stays SVG,
 //     a photo becomes WebP); the Markdown version (/blog/<id>.md) links each to a built file under /_astro/ of the same
@@ -110,10 +113,45 @@ const ZEICHNUNG_OBEN = [
   ...(zielgruppenMitEnglischerSeite().includes('outdoor') ? [zielgruppenPfad('outdoor', 'en')] : []),
 ];
 const FERRO_ROD_GUIDE = 'blog/feuerstahl-benutzen/';
-const FERRO_ROD_GUIDE_TITLE = {
-  bild: '../../assets/bilder/feuerstahl-set.webp',
-  alt: 'Der flache Striker liegt über dem Feuerstahl. Rechts am Stab sitzt der helle Holzgriff.',
+const FERRO_ROD_GUIDE_EN = 'en/blog/how-to-use-a-ferro-rod/';
+/**
+ * The article on using a rod in both languages (since 28 December 2026 the English one too): the photo the page shows
+ * instead of the title image of the front matter, its caption with the link to the preparation graphic, and the files
+ * of that graphic and of the photo.
+ */
+const FERRO_ROD_GUIDES: Record<
+  string,
+  {
+    sprache: Sprache;
+    bild: string;
+    alt: string;
+    unterschrift: string;
+    link: { text: string; ziel: string };
+    vorbereitung: { hell: string; dunkel: string };
+    vorschauAlt: string;
+  }
+> = {
+  [FERRO_ROD_GUIDE]: {
+    sprache: 'de',
+    bild: '../../assets/bilder/feuerstahl-set.webp',
+    alt: 'Beschriftetes Feuerstahl-Set auf einer Baumscheibe: oben der flache Striker, darunter der Stab mit hellem Holzgriff, beide mit einer Schnur verbunden.',
+    unterschrift: 'Zum Feuermachen fehlt hier noch der Zunder. Ihn zeigt die Grafik zur Vorbereitung.',
+    link: { text: 'Grafik zur Vorbereitung', ziel: 'vorbereitung' },
+    vorbereitung: { hell: 'vorbereitung-hell.svg', dunkel: 'vorbereitung-dunkel.svg' },
+    vorschauAlt: 'Titelbild bei Funken & Stahl: ',
+  },
+  [FERRO_ROD_GUIDE_EN]: {
+    sprache: 'en',
+    bild: '../../assets/bilder/feuerstahl-set-en.webp',
+    alt: 'Labelled ferro rod set on a log slice: the flat striker at the top, below it the rod with a light-coloured wooden handle, both joined by a cord.',
+    unterschrift: 'The tinder you need to make a fire is still missing here. The preparation graphic shows it.',
+    link: { text: 'preparation graphic', ziel: 'preparation' },
+    vorbereitung: { hell: 'vorbereitung-hell-en.svg', dunkel: 'vorbereitung-dunkel-en.svg' },
+    vorschauAlt: 'Title image at Sparks & Steel: ',
+  },
 };
+/** The photo that is only the preview image (og:image) of both articles on using a rod, shown on no page. */
+const NUR_VORSCHAU = 'funken-ueber-glut';
 const TROUBLESHOOTING_CLASS = /(?:^|\s)fs-hilfe-praxis(?:\s|$)/;
 const PREPARATION_CLASS = /(?:^|\s)fs-vorbereitung(?:\s|$)/;
 const TROUBLESHOOTING_IMAGES = ['blanke-spur.webp', 'treffpunkt.svg', 'watte.svg', 'anzuendholz.svg'];
@@ -128,6 +166,7 @@ const VERTEILUNG: Record<string, string[]> = {
   'blog/': ['lagerfeuer-nacht'],
   'en/blog/': ['lagerfeuer-nacht'],
   [FERRO_ROD_GUIDE]: ['feuerstahl-set', 'blanke-spur'],
+  [FERRO_ROD_GUIDE_EN]: ['feuerstahl-set-en', 'blanke-spur'],
   'blog/feuerstahl-mit-kindern/': ['feuerschale'],
   'blog/feuerstahl-worauf-achten/': ['funkenstreifen'],
   'blog/striker-worauf-achten/': ['striker-favoriten'],
@@ -599,10 +638,39 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
           const zwischen = html.slice(prosa[0].ende, prosa[1].start);
           const dazwischen = elemente(zwischen, 'picture');
           expect(dazwischen, 'Foto zwischen den beiden Teilen').toHaveLength(1);
-          expect(
-            (zwischen.slice(0, dazwischen[0].start) + zwischen.slice(dazwischen[0].ende)).trim(),
-            'sonst nichts zwischen den Teilen',
-          ).toBe('');
+          const guide = FERRO_ROD_GUIDES[a.pfad];
+          if (guide) {
+            // the article on using a rod: the photo in a figure with its caption, and nothing else between the parts
+            const figur = elemente(zwischen, 'figure', /(?:^|\s)fs-praxis-foto(?:\s|$)/);
+            expect(figur, 'figure mit dem Foto').toHaveLength(1);
+            expect(
+              zwischen.slice(0, figur[0].start).trim() + zwischen.slice(figur[0].ende).trim(),
+              'sonst nichts',
+            ).toBe('');
+            const unterschrift = elemente(figur[0].inhalt, 'figcaption');
+            expect(unterschrift, 'figcaption').toHaveLength(1);
+            expect(figur[0].inhalt.indexOf('<figcaption'), 'die Bildunterschrift nach dem Foto').toBeGreaterThan(
+              figur[0].inhalt.indexOf('</picture>'),
+            );
+            expect(text(unterschrift[0].inhalt), 'Bildunterschrift').toBe(guide.unterschrift);
+            const links = tags(unterschrift[0].inhalt, ['a']);
+            expect(
+              links.map((l) => [l.attr.href, text(elemente(unterschrift[0].inhalt, 'a')[0]?.inhalt ?? '')]),
+              'Link der Bildunterschrift',
+            ).toEqual([[`#${guide.link.ziel}`, guide.link.text]]);
+            // its target: the preparation graphic, once on the page, behind the photo
+            const ziel = [...html.matchAll(new RegExp(`\\bid="${guide.link.ziel}"`, 'g'))];
+            expect(ziel, `id="${guide.link.ziel}"`).toHaveLength(1);
+            expect(ziel[0].index, 'das Ziel hinter dem Foto').toBeGreaterThan(prosa[1].start);
+            expect(
+              elemente(html, 'picture', PREPARATION_CLASS).map((b) => b.attr.id),
+              'das Ziel ist die Grafik zur Vorbereitung',
+            ).toEqual([guide.link.ziel]);
+          } else
+            expect(
+              (zwischen.slice(0, dazwischen[0].start) + zwischen.slice(dazwischen[0].ende)).trim(),
+              'sonst nichts zwischen den Teilen',
+            ).toBe('');
           const h2 = (teil: string) => [...teil.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
           const sprache = spracheAusPfad(a.pfad);
           expect(prosa[0].inhalt.trimStart(), 'Teil 1 beginnt mit der H2').toMatch(/^<h2\b/);
@@ -629,7 +697,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         const webp = kandidaten(img.srcset);
         expect(webp.length, 'WebP in mehreren Breiten').toBeGreaterThan(1);
         expect([img.src, ...webp.map((k) => k.url)].filter((u) => !/\.webp$/.test(u ?? ''))).toEqual([]);
-        const displayedTitle = a.pfad === FERRO_ROD_GUIDE ? FERRO_ROD_GUIDE_TITLE : a.titelbild;
+        const displayedTitle = FERRO_ROD_GUIDES[a.pfad] ?? a.titelbild;
         expect(img.alt, 'Displayed title image alt text').toBe(displayedTitle.alt);
         const sourceName = quellname(displayedTitle.bild);
         expect(
@@ -659,9 +727,11 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         expect(new URL(ogBild).origin, 'og:image auf der Adresse der Website').toBe(site);
         const adresse = eigeneAdresse(ogBild, seite!, site)!;
         expect(ohneBasisPfad(adresse.href, baseURL!)).toMatch(/^_astro\/[^/]+\.jpe?g$/);
-        if (a.pfad === FERRO_ROD_GUIDE) {
-          expect(quellname(ogBild), 'The guide keeps its original preview photo').toBe('funken-ueber-glut');
-          expect(metaWert(html, 'og:image:alt')).toEqual([`Titelbild bei ${SEITENNAMEN.de}: ${a.titelbild.alt}`]);
+        if (FERRO_ROD_GUIDES[a.pfad]) {
+          expect(quellname(ogBild), 'The guide keeps its original preview photo').toBe(NUR_VORSCHAU);
+          expect(quellname(a.titelbild.bild), 'the title image of its front matter').toBe(NUR_VORSCHAU);
+          expect(metaWert(html, 'og:image:alt')).toEqual([`${FERRO_ROD_GUIDES[a.pfad].vorschauAlt}${a.titelbild.alt}`]);
+          expect(FERRO_ROD_GUIDES[a.pfad].vorschauAlt).toContain(SEITENNAMEN[FERRO_ROD_GUIDES[a.pfad].sprache]);
         }
         const datei = await holen(request, adresse.href);
         expect(datei.status, ogBild).toBe(200);
@@ -798,7 +868,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         const articleText = prosa.map((p) => p.inhalt).join('\n');
         // Only these two HTML components are covered by the separate guide test.
         const guideComponents =
-          a.pfad === FERRO_ROD_GUIDE
+          FERRO_ROD_GUIDES[a.pfad] !== undefined
             ? [
                 ...elemente(articleText, 'section', TROUBLESHOOTING_CLASS),
                 ...elemente(articleText, 'picture', PREPARATION_CLASS),
@@ -865,90 +935,102 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     }
   });
 
-  test('the German ferro rod guide shows the troubleshooting images and both preparation variants in HTML only', async ({
+  test('the ferro rod guide, German and English, shows the troubleshooting images and both preparation variants in HTML only', async ({
     crawl,
     baseURL,
   }) => {
-    const guide = ARTIKEL.find((article) => article.pfad === FERRO_ROD_GUIDE)!;
-    const page = htmlSeiten(crawl).find((entry) => ohneBasisPfad(entry.url, baseURL!) === guide.pfad);
-    const html = page?.text ?? '';
-    const prose = elemente(html, 'div', /^prose$/);
-    expect(prose).toHaveLength(2);
-    const troubleshooting = elemente(html, 'section', TROUBLESHOOTING_CLASS);
-    const preparation = elemente(html, 'picture', PREPARATION_CLASS);
-    expect(troubleshooting).toHaveLength(1);
-    expect(preparation).toHaveLength(1);
-    for (const component of [troubleshooting[0], preparation[0]]) {
-      expect(component.start).toBeGreaterThan(prose[1].start);
-      expect(component.ende).toBeLessThan(prose[1].ende);
-    }
+    for (const [pfad, soll] of Object.entries(FERRO_ROD_GUIDES))
+      await test.step(pfad, async () => {
+        const guide = ARTIKEL.find((article) => article.pfad === pfad)!;
+        expect(guide, `published article ${pfad}`).toBeDefined();
+        const page = htmlSeiten(crawl).find((entry) => ohneBasisPfad(entry.url, baseURL!) === guide.pfad);
+        const html = page?.text ?? '';
+        const prose = elemente(html, 'div', /^prose$/);
+        expect(prose).toHaveLength(2);
+        const troubleshooting = elemente(html, 'section', TROUBLESHOOTING_CLASS);
+        const preparation = elemente(html, 'picture', PREPARATION_CLASS);
+        expect(troubleshooting).toHaveLength(1);
+        expect(preparation).toHaveLength(1);
+        for (const component of [troubleshooting[0], preparation[0]]) {
+          expect(component.start).toBeGreaterThan(prose[1].start);
+          expect(component.ende).toBeLessThan(prose[1].ende);
+          // in the language of the page
+          expect(component.attr.lang, 'lang').toBe(soll.sprache);
+        }
 
-    const checkImage = (image: Attribute, file: string) => {
-      expect(image.src, file).toMatch(gebautWie(file));
-      expect(quellname(image.src), file).toBe(quellname(file));
-      expect(image.alt?.trim(), file).toBeTruthy();
-      expect(image.loading, file).toBe('lazy');
-      expect(image.width, file).toMatch(GANZZAHL);
-      expect(image.height, file).toMatch(GANZZAHL);
-      expect(Number(image.width) / Number(image.height), file).toBeCloseTo(
-        seitenverhaeltnis(guide, `../../assets/bilder/${file}`),
-        2,
-      );
-      for (const url of adressen(image)) {
-        expect(quellname(url), url).toBe(quellname(file));
-        expect(url, file).toMatch(gebautWie(file));
-      }
-    };
+        const checkImage = (image: Attribute, file: string) => {
+          expect(image.src, file).toMatch(gebautWie(file));
+          expect(quellname(image.src), file).toBe(quellname(file));
+          expect(image.alt?.trim(), file).toBeTruthy();
+          expect(image.loading, file).toBe('lazy');
+          expect(image.width, file).toMatch(GANZZAHL);
+          expect(image.height, file).toMatch(GANZZAHL);
+          expect(Number(image.width) / Number(image.height), file).toBeCloseTo(
+            seitenverhaeltnis(guide, `../../assets/bilder/${file}`),
+            2,
+          );
+          for (const url of adressen(image)) {
+            expect(quellname(url), url).toBe(quellname(file));
+            expect(url, file).toMatch(gebautWie(file));
+          }
+        };
 
-    const details = elemente(troubleshooting[0].inhalt, 'details');
-    expect(details).toHaveLength(TROUBLESHOOTING_IMAGES.length);
-    expect(tags(troubleshooting[0].inhalt, ['img'])).toHaveLength(TROUBLESHOOTING_IMAGES.length);
-    for (const [index, file] of TROUBLESHOOTING_IMAGES.entries()) {
-      const images = tags(details[index].inhalt, ['img']);
-      expect(images, file).toHaveLength(1);
-      checkImage(images[0].attr, file);
-    }
-    const spurPicture = elemente(details[0].inhalt, 'picture');
-    expect(spurPicture).toHaveLength(1);
-    const spurImages = tags(spurPicture[0].inhalt, ['img']);
-    expect(spurImages).toHaveLength(1);
-    expect(quellname(spurImages[0].attr.src)).toBe('blanke-spur');
-    expect(kandidaten(spurImages[0].attr.srcset).length).toBeGreaterThan(1);
-    const spurSources = tags(spurPicture[0].inhalt, ['source']);
-    expect(spurSources).toHaveLength(1);
-    expect(spurSources[0].attr.type).toBe('image/avif');
-    const avif = kandidaten(spurSources[0].attr.srcset);
-    expect(avif.length).toBeGreaterThan(1);
-    for (const { url, beschreibung } of avif) {
-      expect(quellname(url)).toBe('blanke-spur');
-      expect(url).toMatch(/\.avif$/);
-      expect(beschreibung).toMatch(/^\d+w$/);
-    }
+        const details = elemente(troubleshooting[0].inhalt, 'details');
+        expect(details).toHaveLength(TROUBLESHOOTING_IMAGES.length);
+        expect(tags(troubleshooting[0].inhalt, ['img'])).toHaveLength(TROUBLESHOOTING_IMAGES.length);
+        for (const [index, file] of TROUBLESHOOTING_IMAGES.entries()) {
+          const images = tags(details[index].inhalt, ['img']);
+          expect(images, file).toHaveLength(1);
+          checkImage(images[0].attr, file);
+        }
+        const spurPicture = elemente(details[0].inhalt, 'picture');
+        expect(spurPicture).toHaveLength(1);
+        const spurImages = tags(spurPicture[0].inhalt, ['img']);
+        expect(spurImages).toHaveLength(1);
+        expect(quellname(spurImages[0].attr.src)).toBe('blanke-spur');
+        expect(kandidaten(spurImages[0].attr.srcset).length).toBeGreaterThan(1);
+        const spurSources = tags(spurPicture[0].inhalt, ['source']);
+        expect(spurSources).toHaveLength(1);
+        expect(spurSources[0].attr.type).toBe('image/avif');
+        const avif = kandidaten(spurSources[0].attr.srcset);
+        expect(avif.length).toBeGreaterThan(1);
+        for (const { url, beschreibung } of avif) {
+          expect(quellname(url)).toBe('blanke-spur');
+          expect(url).toMatch(/\.avif$/);
+          expect(beschreibung).toMatch(/^\d+w$/);
+        }
 
-    const preparationImages = tags(preparation[0].inhalt, ['img']);
-    expect(preparationImages).toHaveLength(1);
-    checkImage(preparationImages[0].attr, 'vorbereitung-hell.svg');
-    const preparationSources = tags(preparation[0].inhalt, ['source']);
-    expect(preparationSources).toHaveLength(1);
-    expect(preparationSources[0].attr.media).toMatch(DUNKEL);
-    const darkUrls = kandidaten(preparationSources[0].attr.srcset);
-    expect(darkUrls).toHaveLength(1);
-    expect(quellname(darkUrls[0].url)).toBe('vorbereitung-dunkel');
-    expect(darkUrls[0].url).toMatch(SVG);
+        const preparationImages = tags(preparation[0].inhalt, ['img']);
+        expect(preparationImages).toHaveLength(1);
+        checkImage(preparationImages[0].attr, soll.vorbereitung.hell);
+        const preparationSources = tags(preparation[0].inhalt, ['source']);
+        expect(preparationSources).toHaveLength(1);
+        expect(preparationSources[0].attr.media).toMatch(DUNKEL);
+        const darkUrls = kandidaten(preparationSources[0].attr.srcset);
+        expect(darkUrls).toHaveLength(1);
+        expect(quellname(darkUrls[0].url)).toBe(quellname(soll.vorbereitung.dunkel));
+        expect(darkUrls[0].url).toMatch(SVG);
 
-    const markdown = crawl.abrufe.find((entry) => ohneBasisPfad(entry.url, baseURL!) === guide.md);
-    expect(markdown?.status).toBe(200);
-    expect(markdown?.text).not.toMatch(/\b(?:fs-hilfe-praxis|fs-vorbereitung)\b/);
-    for (const file of [
-      ...TROUBLESHOOTING_IMAGES,
-      'vorbereitung-hell.svg',
-      'vorbereitung-dunkel.svg',
-      'feuerstahl-set.webp',
-    ]) {
-      expect(markdown?.text).not.toMatch(
-        new RegExp(`\\b${quellname(file)}(?:\\.[\\w-]+){0,2}\\.(?:svg|webp|avif)\\b`, 'i'),
-      );
-    }
+        const markdown = crawl.abrufe.find((entry) => ohneBasisPfad(entry.url, baseURL!) === guide.md);
+        expect(markdown?.status).toBe(200);
+        expect(markdown?.text).not.toMatch(/\b(?:fs-hilfe-praxis|fs-vorbereitung)\b/);
+        for (const file of [
+          ...TROUBLESHOOTING_IMAGES,
+          soll.vorbereitung.hell,
+          soll.vorbereitung.dunkel,
+          soll.bild.split('/').at(-1)!,
+        ]) {
+          expect(markdown?.text).not.toMatch(
+            new RegExp(`\\b${quellname(file)}(?:\\.[\\w-]+){0,2}\\.(?:svg|webp|avif)\\b`, 'i'),
+          );
+        }
+        // nor the caption of the photo, nor a link to a target only the page has (troubleshooting, preparation graphic)
+        expect(markdown?.text).not.toContain(soll.unterschrift);
+        for (const ziel of [troubleshooting[0].attr.id, preparation[0].attr.id]) {
+          expect(ziel, 'id').toBeTruthy();
+          expect(markdown?.text, `link to #${ziel}`).not.toMatch(new RegExp(`\\(#${ziel}\\)|href="#${ziel}"`));
+        }
+      });
   });
 
   test('site header on every page, German and English: logo as picture with a dark SVG source and a light SVG img (alt="", width and height), a light print logo, link named exactly like the site', async ({
@@ -1261,10 +1343,12 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(fotos, 'die sieben Fotos des Auftrags liegen in src/assets/bilder').toEqual(
       expect.arrayContaining(FOTOS_OHNE_FEUERSTAHL),
     );
+    // since 28 December 2026 one photo is only the preview image of the articles on using a rod (docs/bildnachweise.md)
     expect(
       fotos.filter((f) => !alts.has(f)),
       'Fotos, die auf keiner Seite stehen',
-    ).toEqual([]);
+    ).toEqual([NUR_VORSCHAU]);
+    expect(vorschau.has(NUR_VORSCHAU), `${NUR_VORSCHAU} ist ein Vorschaubild`).toBe(true);
     const werkzeug = FOTOS_OHNE_FEUERSTAHL.flatMap((f) => [
       ...[...(alts.get(f) ?? [])].filter((alt) => WERKZEUG.test(alt)).map((alt) => `${f}: ${alt}`),
       ...[...(vorschau.get(f) ?? [])].filter((alt) => WERKZEUG.test(alt)).map((alt) => `${f} og:image:alt: ${alt}`),
@@ -1532,7 +1616,7 @@ test.describe('Logo and photos keep their place while loading', () => {
       await page.waitForFunction(() =>
         [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every((l) => l.sheet !== null),
       );
-      if (ziel === FERRO_ROD_GUIDE) {
+      if (FERRO_ROD_GUIDES[ziel]) {
         // Open the troubleshooting details so their lazy images can be measured with the other article images.
         await page.locator('.fs-hilfe-praxis details').evaluateAll((details: HTMLDetailsElement[]) => {
           for (const detail of details) detail.open = true;

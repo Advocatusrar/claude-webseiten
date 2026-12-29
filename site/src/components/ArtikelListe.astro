@@ -21,8 +21,10 @@ interface Props {
   ohne?: Zielgruppe;
   /** Names the topics of each article in its date line (the start page, which has no topic cards). */
   themen?: boolean;
+  /** A sentence of orientation between title and description (target group pages, zielgruppenSatz in blog.ts). */
+  satz?: (artikel: ArtikelAlle) => string | undefined;
 }
-const { artikel, ebene = 2, tags = true, themen = false, ohne } = Astro.props;
+const { artikel, ebene = 2, tags = true, themen = false, ohne, satz } = Astro.props;
 const Ueberschrift = ebene === 2 ? 'h2' : 'h3';
 const sprache = spracheVonUrl(Astro.url.pathname);
 const ui = UI[sprache].artikel;
@@ -36,6 +38,7 @@ const themenNamen = sprache === 'en' ? THEMEN_EN : THEMEN;
       <Ueberschrift>
         <a href={url(pfad(a.id))}>{einheitenSchuetzen(a.data.title)}</a>
       </Ueberschrift>
+      {satz?.(a) && <p class="orientierung">{einheitenSchuetzen(satz(a)!)}</p>}
       <p>{einheitenSchuetzen(a.data.description)}</p>
       <p class="meta">
         {ui.stand}: <Datum datum={a.data.stand} />

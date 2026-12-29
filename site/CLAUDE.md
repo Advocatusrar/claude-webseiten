@@ -21,6 +21,7 @@ nicht schon geladen ist (etwa bei Änderungen per Shell-Befehl oder bei neuen Da
 | Rechner, Rechner-Parameter, Stablänge nach Alter, Aufsichtssatz               | `rechner.md`        |
 | Set-Finder                                                                    | `set-finder.md`     |
 | Vergleichstest: Set-Karten, Testmethode                                       | `vergleichstest.md` |
+| Startseite: Aufbau des Kopfs, „Was suchst du?“, Sätze des Betreibers          | `startseite.md`     |
 
 ## Wahrheit vor Vollständigkeit
 

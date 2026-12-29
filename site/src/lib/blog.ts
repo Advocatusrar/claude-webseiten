@@ -52,18 +52,28 @@ export function fuerZielgruppe<T extends ArtikelAlle>(artikel: T[], zielgruppe: 
   return artikel.filter((a) => a.data.zielgruppen.includes(zielgruppe));
 }
 
+/** The slug of the German article an article is or translates (`original`). */
+const slugDeutsch = (a: ArtikelAlle): string => ('original' in a.data ? a.data.original : a.id);
+
 /**
- * The articles of a target group page: those of `fuerZielgruppe` in the given order, but the article named
- * by `zuerst` in ZIELGRUPPEN (labels.ts) first, if it is in the list. An English article counts as that
- * article if it translates it (`original`). All others keep their order. It is only for the target group
+ * The articles of a target group page: those of `fuerZielgruppe`, but the articles named by `zuerst` in
+ * ZIELGRUPPEN (labels.ts) first, in the order of that list, as far as they are in it. An English article counts
+ * as the article it translates (`original`). All others keep their order. It is only for the target group
  * pages; counts and other lists use `fuerZielgruppe`.
  */
 export function zielgruppenArtikel<T extends ArtikelAlle>(artikel: T[], zielgruppe: Zielgruppe): T[] {
-  const liste = fuerZielgruppe(artikel, zielgruppe);
-  const zuerst = ZIELGRUPPEN[zielgruppe].zuerst;
-  if (!zuerst) return liste;
-  const istZuerst = (a: ArtikelAlle) => ('original' in a.data ? a.data.original : a.id) === zuerst;
-  return [...liste.filter(istZuerst), ...liste.filter((a) => !istZuerst(a))];
+  const zuerst = ZIELGRUPPEN[zielgruppe].zuerst ?? [];
+  const platz = (a: ArtikelAlle) => {
+    const i = zuerst.findIndex((z) => z.slug === slugDeutsch(a));
+    return i === -1 ? zuerst.length : i;
+  };
+  // the sort is stable: articles without a place of their own stay newest first
+  return [...fuerZielgruppe(artikel, zielgruppe)].sort((a, b) => platz(a) - platz(b));
+}
+
+/** The sentence on the card of an article on a target group page (`zuerst` in ZIELGRUPPEN), if it has one. */
+export function zielgruppenSatz(a: ArtikelAlle, zielgruppe: Zielgruppe, sprache: Sprache): string | undefined {
+  return ZIELGRUPPEN[zielgruppe].zuerst?.find((z) => z.slug === slugDeutsch(a))?.satz[sprache];
 }
 
 /**
