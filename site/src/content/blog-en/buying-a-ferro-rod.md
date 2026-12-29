@@ -99,7 +99,7 @@ titelbild:
 
 ## In short
 
-- Look at the striker first. The ferro rod alone does not make a fire: you need a striker or another hard, sharp edge and dry tinder. The size and number of sparks depend on the striker’s sharp edges. So look for edge stability, 90° edges and a hard material.
+- Look at the striker first. The ferro rod alone does not make a fire: you need a striker or another hard, sharp edge and dry tinder. In my experience, the size and number of sparks depend mainly on the striker’s sharp edges. So look for edge stability, 90° edges and a hard material.
 - In German shops, the word for ‘fire steel’ usually means a rod made of ferrocerium. Traditionally, though, it also names the piece of steel used for striking fire. So read carefully what you are buying.
 - How long a rod lasts depends mainly on how much material it has and how hard it is. Manufacturers’ strike counts can hardly be compared.
 - The handle must sit securely in your hand even with cold hands and with gloves. In the cold, dexterity drops sharply.
