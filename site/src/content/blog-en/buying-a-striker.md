@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22 und 2026-12-23): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23 und 2026-12-29): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Buying a striker: what to look for"
 description: "Check the striker’s edge first: harder than the rod, sharp, 2 to 6 cm long, and at least two of them, plus a long handle and a lanyard hole."
 pubDate: 2026-12-06
-stand: 2026-12-23
-updatedDate: 2026-12-23
+stand: 2026-12-29
+updatedDate: 2026-12-29
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -28,7 +28,7 @@ May the Force of the striker be with you =)
 
 In short: when choosing a striker, look at the edge first. It must be harder than the rod, sharp and ideally 2 to 6 cm long. There should be at least two edges, so that left-handers and right-handers can both use it. On top of that, look for a long handle and a lanyard hole.
 
-The trouble I have had with strikers for ferro rods! I saw how important the scraper is at one of my fire-lighting courses. Over two days, a total of 160 young people took part. When it came to scraping sparks, the striker was the bottleneck. Some of the young people had to use a lot of force to produce sparks with this scraper.
+The trouble I have had with strikers for ferro rods! I saw how important the scraper is at a fire-lighting course I helped to run. Over two days, a total of 160 young people took part. When it came to scraping sparks, the striker was the bottleneck. Some of the young people had to use a lot of force to produce sparks with this scraper.
 
 In everyday bushcraft, I mostly hear ‘striker’ rather than ‘scraper’. In my experience, that is also the usual technical term in German-speaking countries.
 

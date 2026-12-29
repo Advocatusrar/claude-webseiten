@@ -1,5 +1,5 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-25): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzung freigegeben am 2026-12-29): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Feuerstahl richtig benutzen: Grundlagen für Anfänger"
 description: "Glänzendes Metall freilegen, Striker flach anlegen und ruhig halten, Stab zurückziehen: So schlagen Anfänger die ersten Funken mit dem Feuerstahl."
 pubDate: 2026-12-02
@@ -167,7 +167,7 @@ Auch das Umweltbundesamt rät, Glut nicht unbeaufsichtigt zu lassen und sie mit 
 
 Vor dem Üben: [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten).
 
-Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, dass die Teilnehmer bei meinen Kursen mit Jugendlichen Spaß bei ihren ersten Zündversuchen hatten.
+Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, dass die Teilnehmer bei einem Kurs mit Jugendlichen, den ich mit angeleitet habe, Spaß bei ihren ersten Zündversuchen hatten.
 
 - Am Ferroceriumstab ist das glänzende Metall zu sehen.
 - Die scharfe Kante ist nach unten zum Stab gerichtet.
