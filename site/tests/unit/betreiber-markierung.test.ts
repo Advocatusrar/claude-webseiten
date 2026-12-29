@@ -1,8 +1,9 @@
 // The marker "TEXT VOM BETREIBER" (site/CLAUDE.md, "Texte vom Betreiber") on the article „Feuerstahl richtig benutzen“
-// and its English version (operator's approval of 25 December 2026: his own text), in the form the articles on the
-// striker have it (striker-worauf-achten.md, buying-a-striker.md): one YAML comment line in the front matter, with the
-// date of the approval and the same wording after it; in the front matter only, once per file, and the front matter
-// still read as before (the comment changes no field). The English article is the translation of the German one.
+// and its English version (operator's approval of 25 December 2026: his own text; his supplement approved on
+// 29 December 2026), in the form the articles on the striker have it (striker-worauf-achten.md, buying-a-striker.md):
+// one YAML comment line in the front matter, with the date of the first approval, then the date of the supplement, and
+// the same wording after it; in the front matter only, once per file, and the front matter still read as before (the
+// comment changes no field). The English article is the translation of the German one.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sammlungAusDateien } from './sammlungen';
@@ -20,14 +21,14 @@ const markierungen = (k: string) => k.split(/\r?\n/).filter((z) => /TEXT VOM BET
 
 /** What follows the date in the marker of the articles on the striker, read from them. */
 const WORTLAUT = ': Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.';
-const MARKIERUNG = `# TEXT VOM BETREIBER (freigegeben am 2026-12-25)${WORTLAUT}`;
+const MARKIERUNG = `# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzung freigegeben am 2026-12-29)${WORTLAUT}`;
 
 const ARTIKEL = [
   { sammlung: 'blog', id: 'feuerstahl-benutzen', titel: 'Feuerstahl richtig benutzen: Grundlagen für Anfänger' },
   { sammlung: 'blog-en', id: 'how-to-use-a-ferro-rod', titel: 'Using a ferro rod properly: beginner basics' },
 ] as const;
 
-describe('the marker of the operator on „Feuerstahl richtig benutzen“ and its English version (25 December 2026)', () => {
+describe('the marker of the operator on „Feuerstahl richtig benutzen“ and its English version (25 and 29 December 2026)', () => {
   it('the articles on the striker have the wording it follows (control)', () => {
     for (const datei of ['blog/striker-worauf-achten.md', 'blog-en/buying-a-striker.md']) {
       const z = markierungen(kopf(quelle(datei)).kopf);
@@ -37,7 +38,7 @@ describe('the marker of the operator on „Feuerstahl richtig benutzen“ and it
     }
   });
 
-  it.each(ARTIKEL)('$sammlung/$id: one comment line in the front matter, with the date of the approval', (a) => {
+  it.each(ARTIKEL)('$sammlung/$id: one comment line in the front matter, with the dates of the approvals', (a) => {
     const text = quelle(`${a.sammlung}/${a.id}.md`);
     const { kopf: k, rumpf } = kopf(text);
     expect(markierungen(k)).toEqual([MARKIERUNG]);
