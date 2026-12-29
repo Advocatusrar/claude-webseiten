@@ -92,7 +92,8 @@ export const DESKTOP_SCHRIFT = [641, 767, 768, 860, 1024, 1280, 1920];
 /**
  * Wide screens for the layout check of hero-wortlaut.spec.ts: DESKTOP plus both sides of 48rem (767 and 768 px), where
  * the heading, the graphic and the buttons are laid out anew, and both sides of a hero 60rem wide (959 and 960 px), where
- * the card „Dein Feuerstahl-Set“ moves beside the intro and the buttons (see global.css).
+ * the card „Dein Feuerstahl-Set“ moves from between the subheading and the intro to centred below the buttons (see
+ * global.css).
  */
 export const DESKTOP_LAYOUT = [641, 767, 768, 959, 960, 1024, 1280];
 /** Widths of the contrast check of hero-wortlaut.spec.ts: the narrowest, the top of the mobile layout and a desktop. */
@@ -103,10 +104,10 @@ export const KONTRAST = [320, 640, 1280];
  * preferences measured there (one page load each, as in projekt-gleich.spec.ts) and the side of the hero being 60rem
  * wide it lies on (ab60rem; the test checks it on the page). Without anchor positioning the hero keeps the placements
  * below 48rem at every wide width (global.css): up to a hero below 60rem the sparks rise beside the buttons; from 60rem,
- * where the card „Dein Feuerstahl-Set“ stands right of the intro and the buttons (since 29 December 2026; the rule of
- * a hero 56em wide that used that room is gone), they stay in the room below both. German: 768 px, where the jet would
- * take over (the narrowest case: its text wraps most); 959 and 960 px, the two sides of the hero being 60rem wide, where
- * the card moves beside the intro and the placement switches, moving and still; and 1920 px. English: its own placement
+ * where the card „Dein Feuerstahl-Set“ stands centred below the buttons (since 29 December 2026; the rule of a hero 56em
+ * wide that used that room is gone), they stay in the room below the card. German: 768 px, where the jet would take
+ * over (the narrowest case: its text wraps most); 959 and 960 px, the two sides of the hero being 60rem wide, where the
+ * card moves below the buttons and the placement switches, moving and still; and 1920 px. English: its own placement
  * (room below its text, global.css) at every wide width; 768 px and 960 px, where the English rules have to win over
  * those of a hero 60rem wide, moving and still. projekt-gleich.spec.ts compares both projects in that state at these
  * widths (ohneAnkerBreiten); ALLE_BREITEN, the widths it compares as loaded, does not take them in from here (768, 960

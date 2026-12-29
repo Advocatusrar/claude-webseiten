@@ -2,10 +2,11 @@
 import { pfade, pfadeEn, url } from '../lib/url';
 import type { Sprache } from '../lib/sprache';
 
-// "Dein Feuerstahl-Set" / "Your ferro rod set" in the hero of the start pages, below the subheading and from 60rem
-// beside the intro and the buttons (global.css). The sentence under the heading is the operator's. Each start page passes
-// its list of published articles. Keep the two places in the buying guide as fallbacks until the respective in-depth
-// articles go live. #verbindung and #tether are empty spans set by hand in the buying guides.
+// "Dein Feuerstahl-Set" / "Your ferro rod set" in the hero of the start pages, the last block of the hero in the document:
+// centred below the buttons from 60rem, below the subheading on narrower screens (global.css, "The card in the hero").
+// The sentence under the heading is the operator's. Drawing and links go from left to right: striker, cord, rod. Each
+// start page passes its list of published articles. Keep the two places in the buying guide as fallbacks until the
+// respective in-depth articles go live. #verbindung and #tether are empty spans set by hand in the buying guides.
 interface Props {
   sprache?: Sprache;
   artikel: ReadonlyArray<{ id: string }>;
@@ -23,43 +24,43 @@ const t = en
       id: 'your-set',
       titel: 'Your ferro rod set',
       satz: 'Head outdoors prepared, with the set that suits your needs.',
-      zeichnung: 'A ferro rod with a wooden handle, joined to a striker by an orange cord.',
+      zeichnung: 'A striker, joined by an orange cord to a ferro rod with a wooden handle.',
     }
   : {
       id: 'dein-set',
       titel: 'Dein Feuerstahl-Set',
       satz: 'Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.',
-      zeichnung: 'Ein Feuerstahl mit Holzgriff, eine orange Verbindungsschnur und ein Striker.',
+      zeichnung: 'Ein Striker, eine orange Schnur und ein Feuerstahl mit Holzgriff.',
     };
 const teile = en
   ? [
-      {
-        name: 'Rod',
-        frage: 'How much do length and thickness matter?',
-        ziel: thema('ferro-rod-length', 'what-should-you-look-for-when-buying'),
-      },
-      { name: 'Cord', frage: 'What is the cord for?', ziel: thema('paracord-or-shock-cord', 'tether') },
       {
         name: 'Striker',
         frage: 'Which scraper suits you?',
         ziel: url(artikelPfad('buying-a-striker') + '#what-should-you-look-for-when-choosing-your-striker'),
       },
+      { name: 'Cord', frage: 'What is the cord for?', ziel: thema('paracord-or-shock-cord', 'tether') },
+      {
+        name: 'Rod',
+        frage: 'How much do length and thickness matter?',
+        ziel: thema('ferro-rod-length', 'what-should-you-look-for-when-buying'),
+      },
     ]
   : [
-      {
-        name: 'Stab',
-        frage: 'Wie wichtig sind Länge und Dicke?',
-        ziel: thema('feuerstahl-stablaenge', 'worauf-solltest-du-beim-kauf-achten'),
-      },
-      {
-        name: 'Verbindungs\u00adschnur',
-        frage: 'Wozu dient die Schnur?',
-        ziel: thema('verbindung-shockcord-worauf-achten', 'verbindung'),
-      },
       {
         name: 'Striker',
         frage: 'Welcher Schaber passt zu dir?',
         ziel: url(artikelPfad('striker-worauf-achten') + '#worauf-solltest-du-bei-der-auswahl-deines-strikers-achten'),
+      },
+      {
+        name: 'Schnur',
+        frage: 'Wozu dient die Schnur?',
+        ziel: thema('verbindung-shockcord-worauf-achten', 'verbindung'),
+      },
+      {
+        name: 'Stab',
+        frage: 'Wie wichtig sind Länge und Dicke?',
+        ziel: thema('feuerstahl-stablaenge', 'worauf-solltest-du-beim-kauf-achten'),
       },
     ];
 ---
@@ -68,7 +69,7 @@ const teile = en
   <h2 id={t.id}>{t.titel}</h2>
   <p class="funken-set-satz">{t.satz}</p>
   <div class="fs-funken">
-    <svg class="fs-zeichnung" width="900" height="246" viewBox="0 -18 900 246" role="img" aria-label={t.zeichnung}>
+    <svg class="fs-zeichnung" width="760" height="186" viewBox="0 10 760 186" role="img" aria-label={t.zeichnung}>
       <defs>
         <linearGradient id="fs-metal" x2="0" y2="1">
           <stop stop-color="#1b2530" />
@@ -83,21 +84,23 @@ const teile = en
           <stop offset=".62" stop-color="#deb277" />
           <stop offset="1" stop-color="#91532b" />
         </linearGradient>
-        <linearGradient id="fs-plate" x2=".35" y2="1">
+        <!-- Runs to the upper right here, as the striker that uses it is mirrored below. -->
+        <linearGradient id="fs-plate" x1=".35" x2="0" y2="1">
           <stop stop-color="#596b78" />
           <stop offset="1" stop-color="#222f3a" />
         </linearGradient>
         <path
           id="fs-rope"
-          d="M288 123C333 113 340 30 412 39S519 165 582 148Q606 144 621 119C587 114 560 76 514 85S442 173 388 164S344 98 288 123"
+          d="M486.5 123C455.8 114 451 40.9 401.8 48.8S328.7 159.7 285.6 144.8Q269.2 141.2 259 119C282.2 114.8 300.7 81.4 332.1 89.3S381.3 166.8 418.2 158.8S448.2 100.8 486.5 123"
         />
         <pattern width="24" height="14" id="fs-ticks" patternUnits="userSpaceOnUse">
           <path d="M0 0V13M6 0V6M12 0V8M18 0V6" stroke="#e0e5e6" stroke-width="2" />
         </pattern>
 
+        <!-- From the far end of the striker along the upper strand of the cord to the tip of the rod. -->
         <path
           id="fs-travel"
-          d="M29 147L203 129L288 123C333 113 340 30 412 39S519 165 582 148Q606 144 621 119L857 148"
+          d="M23 148L259 119Q269.2 141.2 285.6 144.8C328.7 159.7 352.6 56.8 401.8 48.8S455.8 114 486.5 123L571 129L745 147"
         />
         <radialGradient id="fs-ignition">
           <stop stop-color="#fffdd5" />
@@ -111,45 +114,46 @@ const teile = en
           <stop offset="1" stop-color="#ff7f00" stop-opacity="0" />
         </radialGradient>
       </defs>
-      <g id="fs-kit">
-        <g id="fs-rod">
-          <g transform="rotate(-6 165 134)">
-            <rect x="22" y="115" width="211" height="36" rx="5" fill="url(#fs-metal)" stroke="#71808b" />
-            <path d="M25 131L193 126 145 131 180 132 25 139Z" fill="#c6d1d6" opacity=".8" />
-            <path
-              d="M213 102Q260 98 307 105Q321 133 307 161Q260 168 213 164Q202 135 213 102"
-              fill="url(#fs-wood)"
-              stroke="#83502b"
-              stroke-width="2"
-            />
-            <path
-              d="M216 112Q253 107 296 114M219 117Q241 113 254 117T299 119M216 150Q232 141 264 149T308 150M214 155Q239 150 259 155T294 157"
-              stroke="#976137"
-              stroke-width="2"
-              opacity=".6"
-              fill="none"
-            />
-            <circle cx="288" cy="136" r="11" fill="#39291b" stroke="#fddeae" stroke-width="2" />
-          </g>
+      <!-- Striker and rod are drawn pointing the other way round and mirrored here, so the light stays on top. -->
+      <g id="fs-striker" transform="translate(880 0) scale(-1 1)">
+        <g transform="rotate(7 621 119)">
+          <path
+            d="M621 84H870L865 92 872 98 865 104 872 110 865 116 872 122 865 128 872 134 865 140 872 146 868 154H621A35 35 0 0 1 621 84"
+            fill="url(#fs-plate)"
+            stroke="#7d8a91"
+            stroke-width="2"
+          />
+          <path d="M638 151H864" stroke="#c3cdd0" stroke-width="3" />
+          <path d="M672 100H842V114H672Z" fill="url(#fs-ticks)" transform="translate(0 -14)" />
+          <circle cx="621" cy="119" r="12" fill="#101c25" stroke="#bac5c9" stroke-width="2" />
         </g>
-        <g id="fs-striker">
-          <g transform="rotate(7 621 119)">
-            <path
-              d="M621 84H870L865 92 872 98 865 104 872 110 865 116 872 122 865 128 872 134 865 140 872 146 868 154H621A35 35 0 0 1 621 84"
-              fill="url(#fs-plate)"
-              stroke="#7d8a91"
-              stroke-width="2"
-            />
-            <path d="M638 151H864" stroke="#c3cdd0" stroke-width="3" />
-            <path d="M672 100H842V114H672Z" fill="url(#fs-ticks)" transform="translate(0 -14)" />
-            <circle cx="621" cy="119" r="12" fill="#101c25" stroke="#bac5c9" stroke-width="2" />
-          </g>
+      </g>
+      <g id="fs-rod" transform="translate(774 0) scale(-1 1)">
+        <g transform="rotate(-6 165 134)">
+          <rect x="22" y="115" width="211" height="36" rx="5" fill="url(#fs-metal)" stroke="#71808b" />
+          <path d="M25 131L193 126 145 131 180 132 25 139Z" fill="#c6d1d6" opacity=".8" />
+          <path
+            d="M213 102Q260 98 307 105Q321 133 307 161Q260 168 213 164Q202 135 213 102"
+            fill="url(#fs-wood)"
+            stroke="#83502b"
+            stroke-width="2"
+          />
+          <path
+            d="M216 112Q253 107 296 114M219 117Q241 113 254 117T299 119M216 150Q232 141 264 149T308 150M214 155Q239 150 259 155T294 157"
+            stroke="#976137"
+            stroke-width="2"
+            opacity=".6"
+            fill="none"
+          />
+          <circle cx="288" cy="136" r="11" fill="#39291b" stroke="#fddeae" stroke-width="2" />
         </g>
-        <g id="fs-cord">
-          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <use href="#fs-rope" stroke="#893808" stroke-width="14" />
-            <use href="#fs-rope" stroke="#eb6317" stroke-width="11" />
-            <use href="#fs-rope" stroke="#ffac59" stroke-width="6" stroke-dasharray="1 7" />
+      </g>
+      <g id="fs-cord">
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <use href="#fs-rope" stroke="#893808" stroke-width="14" />
+          <use href="#fs-rope" stroke="#eb6317" stroke-width="11" />
+          <use href="#fs-rope" stroke="#ffac59" stroke-width="6" stroke-dasharray="1 7" />
+          <g transform="translate(835 2.5) scale(-1 1)">
             <path d="M468 94q-15 17 2 23l24-15q4-18-15-19l-16 13 14 17 18-11" stroke="#9e3b09" stroke-width="14" />
             <path d="M468 94q-15 17 2 23l24-15q4-18-15-19l-16 13 14 17 18-11" stroke="#f47a24" stroke-width="9" />
           </g>
@@ -158,7 +162,7 @@ const teile = en
       <g id="fs-shine" opacity="0">
         <use href="#fs-travel" fill="none" stroke="#f5971c" stroke-width="14" opacity=".48" stroke-linecap="round" />
         <use href="#fs-travel" fill="none" stroke="#fff4b1" stroke-width="5" stroke-linecap="round" />
-        <g id="fs-star" transform="translate(450 100)">
+        <g id="fs-star" transform="translate(380 100)">
           <circle r="43" fill="url(#fs-glow)" />
           <path d="M0 -29L4 -5 19 0 4 5 0 29 -4 5 -19 0 -4 -5Z" fill="#ffffec" />
         </g>
@@ -210,22 +214,42 @@ const teile = en
       return (left + right) / 2;
     }
 
+    // Striker, cord, rod: the light ends at the rod, which throws by far the most and the highest sparks. The flight is
+    // measured in arrow widths: reach stretches it sideways, rise upwards. On a phone the highest spark of striker and
+    // cord flies about 2 arrows high, that of the rod about 3.4 (higher on a wide card); the two small parts need their
+    // own rise for that, as their random angles differ.
+    const STRENGTH = [
+      { count: 14, reach: 1.2, rise: 1.6, width: 1.2, glow: 24 },
+      { count: 14, reach: 1.2, rise: 1.23, width: 1.2, glow: 24 },
+      { count: 64, reach: 1.82, rise: 1.95, width: 1.5, glow: 34 },
+    ];
+    // Flight and glow keep their size against the drawing on a wide card, where the arrows grow less than the drawing:
+    // 22 px is the arrow on a phone of 390 px, 356 px its drawing. Below that share both are scaled up. The strokes are
+    // not: on every card the thickest is about 3.5 to 5 px, so a spark stays a slim streak.
+    const PHONE_ARROW = 22 / 356;
+
     function makeFlecks(group: SVGGElement, index: number) {
-      return Array.from({ length: 32 }, (_, i) => {
-        const fine = i >= 16;
+      const { count, width } = STRENGTH[index];
+      return Array.from({ length: count }, (_, i) => {
+        const fine = i >= count / 2;
+        // The rod throws a second, later wave.
+        const late = count > 32 && i % 4 === 3;
         const seed = i + index * 37;
         const angle = (i % 2 ? 1 : -1) * (0.21 + (1.36 * ((seed * 17 + 3) % 31)) / 30);
         const reach = (fine ? 42 : 77) + ((seed * 19 + 5) % 32);
         const color = ['hot', 'warm', 'bright', 'warm', 'hot', 'bright', 'warm'][seed % 7];
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('stroke', 'var(--' + color + ')');
-        line.setAttribute('stroke-width', String((fine ? 2.05 : 2.95) + (seed % 4) * 0.39));
+        const thickness = ((fine ? 1.7 : 2.7) + (seed % 4) * 0.5) * width;
         group.append(line);
         return {
           line,
+          thickness,
+          // Share of the flight that the streak trails behind its head: of uneven length, so the sparks look alive.
+          trail: 0.15 + (seed % 5) * 0.035,
           vx: Math.sin(angle) * reach,
           vy: -Math.cos(angle) * reach * 0.8,
-          delay: (fine ? 0.105 : 0) + ((seed * 7) % 13) * 0.008,
+          delay: (fine ? 0.105 : 0) + (late ? 0.2 : 0) + ((seed * 7) % 13) * 0.008,
           life: 0.59 + ((seed * 3) % 10) * 0.024,
         };
       });
@@ -237,29 +261,69 @@ const teile = en
       const star = root.querySelector<SVGGElement>('#fs-star')!;
       const trails = shine.querySelectorAll('use');
       const arrow = root.querySelector<SVGSVGElement>('.fs-pfeil')!;
+      const drawing = root.querySelector<SVGSVGElement>('.fs-zeichnung')!;
+      const view = drawing.viewBox.baseVal;
       const lengthOfPath = path.getTotalLength();
-      const ends = [0, distanceAtX(path, 288), distanceAtX(path, 621), lengthOfPath];
+      // The two holes of the cord divide the path into the three parts.
+      const ends = [0, distanceAtX(path, 259), distanceAtX(path, 486.5), lengthOfPath];
       const parts = Array.from(root.querySelectorAll('a'), (link, index) => ({
         link,
         group: link.querySelector<SVGGElement>('.sparks')!,
+        arrow: link.querySelector<SVGSVGElement>('.fs-pfeil')!,
         ember: link.querySelector<SVGCircleElement>('.ember')!,
-        distance: distanceAtX(path, 150 + index * 300),
+        // Above each link: the middle of its third of the drawing.
+        distance: distanceAtX(path, view.x + (view.width * (index + 0.5)) / 3),
         flecks: [] as ReturnType<typeof makeFlecks>,
+        zoom: 1,
+        left: 1,
+        right: 1,
       }));
+
+      // The card around the set: its inner edge limits the sparks, and it decides when the next full run is due.
+      const card = root.closest<HTMLElement>('.dein-set')!;
+
+      // A wide drawing gets longer flights, and no spark leaves the card: each side of the fan is narrowed to the room
+      // it has.
+      function fit(index: number) {
+        const part = parts[index];
+        const box = part.arrow.getBoundingClientRect();
+        const unit = box.width / 36;
+        const scale = (drawing.getBoundingClientRect().width * PHONE_ARROW) / box.width;
+        part.zoom = Math.max(1, scale);
+        // Scale of the strokes: at most 3.5 px on a phone (arrow of 22 px), 5.25 px on a wide card (36 px).
+        const size = Math.min(30 / box.width, 0.9);
+        if (!part.flecks.length) part.flecks = makeFlecks(part.group, index);
+        const widest = Math.max(...part.flecks.map((f) => Math.abs(f.vx)));
+        // 0.815 is the farthest point of the flight below, per unit of vx.
+        const far = widest * 0.815 * STRENGTH[index].reach * part.zoom * unit;
+        const middle = box.left + box.width / 2;
+        const inner = card.getBoundingClientRect().left + card.clientLeft;
+        // 4 px stay free at the edge of the card, more than the round end of the thickest streak.
+        const side = (room: number) => Math.max(0, Math.min(1, (room - 4) / far));
+        part.left = side(middle - inner);
+        part.right = side(inner + card.clientWidth - middle);
+        part.ember.setAttribute('r', String(STRENGTH[index].glow * part.zoom));
+        for (const { line, thickness } of part.flecks) line.setAttribute('stroke-width', String(thickness * size));
+      }
 
       function burst(index: number, t: number) {
         const part = parts[index];
-        const active = t >= 0 && t < 1.06;
+        const active = t >= 0 && t < 1.3;
         part.link.classList.toggle('lit', t >= -0.06 && t < 0.87);
         part.ember.setAttribute('opacity', String(ease((t + 0.1) / 0.11) * ease(1 - t / 0.48)));
         part.group.setAttribute('opacity', active ? '1' : '0');
         if (!active) return;
-        if (!part.flecks.length) part.flecks = makeFlecks(part.group, index);
-        for (const { line, vx, vy, delay, life } of part.flecks) {
+        const { reach, rise } = STRENGTH[index];
+        for (const { line, vx, vy, delay, life, trail } of part.flecks) {
           const u = clamp((t - delay) / life);
-          const tail = Math.max(0, u - 0.192 * (1 - u));
-          const x = (f: number) => 18 + vx * f * (1.76 - 0.95 * f);
-          const y = (f: number) => 43 + vy * f * (1.8 - 0.87 * f) + 21 * f * f;
+          // Longer on a wide card; the tail closes in on the head late, so a spark stays a streak while it fades. On a
+          // phone (zoom up to 1.12; 1.19 and more from a card of about 420 px) it always trails at least 0.26 of the
+          // flight, or it would end as a dot there.
+          const share = trail * part.zoom ** 2 * (1 - u * u);
+          const tail = Math.max(0, u - Math.max(share, part.zoom < 1.15 ? 0.26 : 0));
+          const side = vx < 0 ? part.left : part.right;
+          const x = (f: number) => 18 + part.zoom * (vx * reach * side * f * (1.76 - 0.95 * f));
+          const y = (f: number) => 43 + part.zoom * (vy * rise * f * (1.8 - 0.87 * f) + 21 * f * f);
           line.setAttribute('x1', String(x(tail)));
           line.setAttribute('x2', String(x(u)));
           line.setAttribute('y1', String(y(tail)));
@@ -272,12 +336,14 @@ const teile = en
         const from = selected === undefined ? 0 : ends[selected];
         const to = selected === undefined ? lengthOfPath : ends[selected + 1];
         const delay = selected === undefined ? 0.24 : 0;
-        const duration = selected === undefined ? 3.48 : 0.94;
+        const duration = selected === undefined ? 3.2 : 0.94;
         const progress = clamp((time - delay) / duration);
         const position = from + (to - from) * progress;
         const point = path.getPointAtLength(position);
         const tail = Math.min(85, position - from);
-        star.setAttribute('transform', `translate(${point.x} ${point.y}) scale(${Math.min(1, point.x / 43)})`);
+        // Smaller near the edges, so the glow is not cut off there.
+        const size = Math.min(1, point.x / 43, (view.width - point.x) / 43);
+        star.setAttribute('transform', `translate(${point.x} ${point.y}) scale(${size})`);
         shine.setAttribute('opacity', String(ease(progress * 9) * ease((1 - progress) * 8)));
         for (const trail of trails) {
           trail.setAttribute('stroke-dasharray', `${tail} ${lengthOfPath + 50}`);
@@ -291,7 +357,8 @@ const teile = en
 
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
       let frame = 0;
-      let shown = false;
+      // The next full run is due: at first, and again once the whole card, with heading and sentence, has left the screen.
+      let armed = true;
       function stop() {
         cancelAnimationFrame(frame);
         frame = 0;
@@ -300,27 +367,40 @@ const teile = en
       function play(selected?: number) {
         if (reduced.matches || arrow.getClientRects().length === 0) return;
         cancelAnimationFrame(frame);
-        // A single part, e.g. under a resting mouse, does not use up the full run.
-        if (selected === undefined) shown = true;
+        if (selected === undefined) parts.forEach((_, i) => fit(i));
+        else fit(selected);
         const start = performance.now();
         function tick(now: number) {
           const elapsed = (now - start) / 1000;
           draw(elapsed, selected);
-          if (elapsed < (selected === undefined ? 4.42 : 1.82)) frame = requestAnimationFrame(tick);
+          if (elapsed < (selected === undefined ? 4.5 : 2)) frame = requestAnimationFrame(tick);
           else frame = 0;
         }
         tick(start);
       }
-      // On a phone, or with large type, the set can start below the first screen.
+      // The set can start below the first screen: on a phone or with large type, and on a wide screen, where it stands
+      // below the buttons. The full run starts once the drawing and the arrows below it are in view; the questions under
+      // them may still be below the screen. A run stops as soon as drawing and links have left the screen.
+      const seen = new Map<Element, number>();
       const observer = new IntersectionObserver(
         (entries) => {
-          const entry = entries[entries.length - 1];
-          if (!shown && entry.intersectionRatio >= 0.75) play();
-          if (!entry.isIntersecting && frame) stop();
+          for (const entry of entries) {
+            seen.set(entry.target, entry.intersectionRatio);
+            if (entry.isIntersecting) continue;
+            if (entry.target === card) armed = true;
+            if (entry.target === root && frame) stop();
+          }
+          const inView = (seen.get(drawing) ?? 0) >= 0.75 && (seen.get(arrow) ?? 0) >= 0.95;
+          if (!armed || !inView) return;
+          // Due and in view, the run is used up, also when it does not start: keyboard focus on a link keeps the run of
+          // its own part, and with reduced motion nothing moves (play). A single part, e.g. under a resting mouse, does
+          // not use it up.
+          armed = false;
+          if (!root.querySelector('a:focus-visible')) play();
         },
-        { threshold: [0, 0.75] },
+        { threshold: [0, 0.75, 0.95] },
       );
-      observer.observe(root);
+      for (const target of [card, root, drawing, arrow]) observer.observe(target);
       parts.forEach(({ link }, index) => {
         link.addEventListener('pointerenter', (e) => {
           if (e.pointerType === 'mouse' && !frame) play(index);
@@ -385,16 +465,19 @@ const teile = en
     position: relative;
     color: var(--link);
     text-decoration: none;
-    padding-inline: 1%;
+    padding-inline: 5px;
     touch-action: manipulation;
     overflow-wrap: anywhere;
     hyphens: auto;
   }
-  /* Each link also covers its third of the 900 × 246 illustration. */
+  .fs-funken li:is(:first-child, :last-child) a {
+    padding-inline: 0;
+  }
+  /* Each link also covers its third of the 760 × 186 illustration. */
   .fs-funken a::before {
     content: '';
     position: absolute;
-    inset: -27.3333cqw 0 100%;
+    inset: -24.4737cqw 0 100%;
   }
   .fs-funken a:is(:hover, :focus-visible, :active, .lit) strong {
     color: var(--spark);
@@ -402,12 +485,14 @@ const teile = en
   }
   .fs-pfeil {
     display: block;
-    width: clamp(22px, 4.55cqw, 36px);
+    width: clamp(22px, 5.2cqw, 36px);
     height: auto;
     color: var(--spark);
     overflow: visible;
     pointer-events: none;
-    margin: 0 auto clamp(12px, 2.3cqw, 24px);
+    /* Room for the flecks that fall below the arrow (at least about 8 px to the word): it follows the drawing, as
+       their flight does. */
+    margin: 0 auto max(20px, 4.5cqw + 4px);
   }
   .fs-funken strong {
     /* Longhands: Safari drops a shorthand with a thickness. */
@@ -417,44 +502,35 @@ const teile = en
     font-size: clamp(0.875rem, 2.83cqw, 1.5rem);
     letter-spacing: -0.026em;
     line-height: 1.15;
-    min-height: 2.3em;
-    display: flex;
-    align-items: center;
-    text-wrap: balance;
   }
   .fs-funken span {
     max-width: 22ch;
     margin-top: 0.53em;
     color: var(--muted);
     font-size: clamp(0.8125rem, 2.05cqw, 1.0625rem);
+    letter-spacing: -0.015em;
     line-height: 1.35;
     text-wrap: balance;
   }
-  @container (15rem < width < 24rem) {
-    .fs-funken li:nth-child(2) strong:lang(de) {
-      width: 136%;
-      justify-content: center;
-      /* The word overhangs its column: keep it above the third link, or its end opens the striker article. */
-      position: relative;
-      z-index: 1;
+  /* The questions of the outer columns keep 12 px to the edge of the card; the thirds stay as they are. From 36rem
+     their width (22ch at most) leaves that room by itself, so they are centred under their arrow. */
+  @container (15rem < width < 36rem) {
+    .fs-funken li:first-child span {
+      padding-left: 12px;
     }
-  }
-  @container (min-width:39rem) {
-    .fs-funken strong {
-      min-height: 1.2em;
+    .fs-funken li:last-child span {
+      padding-right: 12px;
     }
   }
   @container (max-width:15rem) {
     .fs-funken ul {
       grid-template-columns: 1fr;
       gap: 0.8rem;
+      padding-inline: var(--karte-rand);
     }
     .fs-funken a {
       align-items: flex-start;
       text-align: left;
-    }
-    .fs-funken strong {
-      min-height: auto;
     }
     .fs-funken span {
       margin-top: 0.25em;

@@ -1,9 +1,9 @@
 ---
 title: "Buying a ferro rod: what to look for"
-description: "What matters is the rod’s size and hardness, a secure handle and a suitable striker, not strike counts or spark temperatures from advertising."
+description: "What matters is a suitable striker, the rod’s size and hardness, and a secure handle, not strike counts or spark temperatures from advertising."
 pubDate: 2026-12-04
-stand: 2026-12-23
-updatedDate: 2026-12-23
+stand: 2026-12-29
+updatedDate: 2026-12-29
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
@@ -99,10 +99,11 @@ titelbild:
 
 ## In short
 
+- Look at the striker first. The ferro rod alone does not make a fire: you need a striker or another hard, sharp edge and dry tinder.
+- In my experience, the size and number of sparks depend mainly on the striker’s sharp edges. So look for edge stability, 90° edges and a hard material.
 - In German shops, the word for ‘fire steel’ usually means a rod made of ferrocerium. Traditionally, though, it also names the piece of steel used for striking fire. So read carefully what you are buying.
 - How long a rod lasts depends mainly on how much material it has and how hard it is. Manufacturers’ strike counts can hardly be compared.
 - The handle must sit securely in your hand even with cold hands and with gloves. In the cold, dexterity drops sharply.
-- The rod alone does not make a fire. You need a striker or another hard, sharp edge and dry tinder.
 - Spark temperatures of around 3000 °C are manufacturers’ advertising values and not a good buying criterion.
 
 ## What should you look for when buying?
@@ -112,10 +113,10 @@ The table summarises what you can check before buying.
 | Feature | What to look for | Why |
 | --- | --- | --- |
 | Type of product | Check in the description: ferro rod, magnesium block or striking steel? | The names are inconsistent, see ‘[Ferro rod, magnesium block or flint](#ferro-rod-magnesium-block-or-flint-what-are-you-buying)’. |
+| Striker | Is one with a sharp, clean edge included, or do you have a suitable one? | Without a hard, sharp edge you will not get any sparks from the rod. |
 | Diameter and length | Are length and diameter stated? Prefer more material if weight does not matter much to you. For adults, at least 7.5 cm overall length (my rule). Longer for children, see [rod length by age](../../after-the-fire-lighting-course/#rechner-alter). | The more material, the more you can scrape off. At the same length, a rod twice as thick contains four times as much material. |
 | Hardness | Read the manufacturer’s information, if there is any. My assessment of several rods is in the article on the [striker](../buying-a-striker/#does-every-striker-suit-every-rod). | According to a survival author, softer rods wear out faster. |
 | Handle | Firm, easy to grip and large enough for gloves | With cold hands, your grip is considerably clumsier. |
-| Striker | Is one with a sharp, clean edge included, or do you have a suitable one? | Without a hard, sharp edge you will not get any sparks from the rod. |
 | Tether | Cord or eyelet that keeps rod and striker together | A small part is quickly lost outdoors. |
 | Strike count | Do not use it as a comparison value | The figures are hardly comparable, see ‘[How long does a ferro rod last?](#how-long-does-a-ferro-rod-last)’. |
 | Spark temperature | Do not use it as a buying criterion | The manufacturers’ rod, method and measuring conditions are unknown. |

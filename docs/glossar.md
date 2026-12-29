@@ -93,6 +93,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 29.12.2026.
 | Feuerschale                      | fire bowl                        | Bildbeschreibung                                                                                                                                         |
 | Lanyard-Loch                     | lanyard hole                     |                                                                                                                                                          |
 | Schabkante                       | scraping edge                    |                                                                                                                                                          |
+| Kantenstabilität                 | edge stability                   |                                                                                                                                                          |
 | Hartmetall                       | cemented carbide                 | Nicht „hard metal“                                                                                                                                       |
 | Wolframkarbid                    | tungsten carbide                 |                                                                                                                                                          |
 | Metallplättchen                  | small metal plate                | Blech (dünn, weich): „sheet metal“                                                                                                                       |
@@ -282,7 +283,7 @@ Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffve
 | Sackstich | overhand knot |  |
 | Sackstich in Tropfenform | flat overhand knot | Verbindet die beiden Enden der Schlaufe (fachlich „offset overhand bend“) |
 | Werksschnur, mitgelieferte Schnur | original cord, supplied cord | „Werksschnur“ wie „Schnur ab Werk“: „original cord“; „mitgelieferte Schnur“: „supplied cord“ |
-| Verbindungsschnur | tether cord | Wo das Wort allein unter einer Zeichnung steht: „Cord“ (siehe Startseite) |
+| Verbindungsschnur | tether cord | Unter der Zeichnung auf der Startseite steht „Schnur“, englisch „Cord“ (29.12.2026) |
 | Zuschnitt, Schnur zuschneiden | cut length, cut the cord |  |
 | Reserve (Schnur) | reserve | Zugabe nur bei Paracord |
 | Zugabe für den Knoten | allowance for the knot |  |
@@ -362,7 +363,7 @@ Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffve
 | Hinter Funken & Stahl (Karte auf „Über mich“) | Behind Sparks & Steel | 23.12.2026 |
 | Warum ich genauer hinsehe (Überschrift der Karte) | Why I look more closely | 23.12.2026 |
 | Menschen begleitet (Zahl auf der Karte) | people supported | „Rund 170“: „Around 170“; „5 bis 45 Jahre alt“: „5 to 45 years old“ (23.12.2026) |
-| Wie wichtig sind Länge und Dicke? / Wozu dient die Schnur? / Welcher Schaber passt zu dir? (Startseite, „Dein Feuerstahl-Set“) | How much do length and thickness matter? / What is the cord for? / Which scraper suits you? | „Verbindungsschnur“ unter der Zeichnung: “Cord” (27.12.2026) |
+| Welcher Schaber passt zu dir? / Wozu dient die Schnur? / Wie wichtig sind Länge und Dicke? (Startseite, „Dein Feuerstahl-Set“) | Which scraper suits you? / What is the cord for? / How much do length and thickness matter? | „Schnur“ unter der Zeichnung (29.12.2026): “Cord” |
 | Nutzbarer Striker-Griff ohne Schnur; Ein Abschnitt entspricht 1 cm. (Grafik im Kauf-Artikel) | Usable striker handle without cord; One segment = 1 cm. | (23.12.2026) |
 | Dein Feuerstahl-Set (Überschrift der Startseite) | Your ferro rod set | 23.12.2026 |
 | Was suchst du? (Startseite, Überschrift des Abschnitts mit den Direktlinks) | What are you looking for? | 29.12.2026 |

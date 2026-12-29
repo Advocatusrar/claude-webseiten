@@ -7,10 +7,13 @@
 // dark file of the logo), and the same sparks at the same points
 // of their flight. If the colour scheme or the height ever changes the layout, this fails, and the tests in one project
 // would have to run in both again. Set aside like the colours: what the script of the card „Dein Feuerstahl-Set“ (in
-// the hero since 29 December 2026) draws inside its graphics. It plays its run once three quarters of the card are in
-// view, so by the height of the viewport, and on purpose (funken-set.spec.ts checks it at heights of its own): the
+// the hero since 29 December 2026) draws inside its graphics. Its full run starts once the drawing and the arrows below
+// it are in view, lasts 4.5 s, and starts again only after the whole card has left the screen (FunkenSet.astro), so it
+// runs by the height of the viewport, and on purpose (funken-set.spec.ts checks it at heights of its own): the
 // attributes it sets and the sparks it adds inside the svg elements of the card. Their boxes, and everything else of
-// the card, are compared; a run in progress is waited out, so that no link is lit on one side only.
+// the card, are compared. A run in progress is ended before that, so that no link is lit on one side only: drawing and
+// links scrolled out of view for a moment, the lower edge of the card staying in view, stop it at once in its still
+// state, and it does not start again when the page scrolls back to where it stood (vermessen).
 //
 // The specs for larger type on narrow screens (navigation, calculators, stacked tables, every page; their cases in
 // schriftgroesse.ts) set the height too (HOEHE), so in both projects they see the same viewport and differ only in the
@@ -146,16 +149,37 @@ function vermessen(page: Page, wurzel: string): Promise<{ laenge: number; hash: 
         await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
         offen = bilder().filter((img) => !img.complete);
       }
-      // A run of the card „Dein Feuerstahl-Set“ in progress (its script sets attributes in every frame, at most 4.42 s
-      // from its start) waited out: until two frames pass without a change in the card.
+      // A run of the card „Dein Feuerstahl-Set“ in progress (its script sets attributes in every frame, for 4.5 s from
+      // its start) is ended, not waited out: the set (drawing and links, .fs-funken) scrolled at once to 1 px above the
+      // viewport, the lower edge of the card (its padding and border) still in view. Its script stops the run then and
+      // draws its still state; as the card has not left the screen, the run is not due again when the page scrolls back
+      // to where it stood (FunkenSet.astro since 29 December 2026). Still means: two frames without a change in the card.
       const karte = document.querySelector('.dein-set');
-      for (let laeuft = karte !== null; laeuft;) {
+      const ruhig = async () => {
         let geaendert = false;
         const aenderungen = new MutationObserver(() => (geaendert = true));
         aenderungen.observe(karte!, { attributes: true, childList: true, subtree: true });
         await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
-        laeuft = geaendert || aenderungen.takeRecords().length > 0;
+        const still = !geaendert && aenderungen.takeRecords().length === 0;
         aenderungen.disconnect();
+        return still;
+      };
+      if (karte && !(await ruhig())) {
+        const set = karte.querySelector('.fs-funken')!;
+        const [x, y] = [scrollX, scrollY];
+        scrollTo({ left: x, top: y + set.getBoundingClientRect().bottom + 1, behavior: 'instant' });
+        const lage = `set bottom ${set.getBoundingClientRect().bottom} px, card bottom ${karte.getBoundingClientRect().bottom} px`;
+        if (set.getBoundingClientRect().bottom >= 0 || karte.getBoundingClientRect().bottom <= 0)
+          throw new Error(
+            `a run of the card in progress: set not just above the viewport with the card in view (${lage})`,
+          );
+        for (let n = 0; !(await ruhig()); n++)
+          if (n === 10) throw new Error(`the card does not come to rest with its set out of view (${lage})`);
+        scrollTo({ left: x, top: y, behavior: 'instant' });
+        if (!(await ruhig()))
+          throw new Error(
+            'the run of the card started again when the page scrolled back with the card in view all the while',
+          );
       }
       // What the script of the card draws inside its graphics is set aside (see the top of this file); the svg
       // elements themselves stay.

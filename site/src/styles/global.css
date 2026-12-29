@@ -2123,6 +2123,9 @@ legend {
    All motion stays off with prefers-reduced-motion. */
 
 .startseite {
+  /* As wide as .hero: for the one rule that styles .hero itself by that width (a container cannot style itself), see
+     "Wide screens from 48rem". */
+  container: start / inline-size;
   --hero-schraege: clamp(2rem, 6vw, 5rem);
   --schatten: 0 1px 2px rgb(29 38 32 / 0.06), 0 4px 12px rgb(29 38 32 / 0.06);
 }
@@ -2134,11 +2137,12 @@ legend {
 }
 
 /* Wide screens (above 40rem): the spark graphic sits at the bottom of the hero, and .hero-inhalt keeps room for it
-   under the buttons (--hero-unten). --funken-breite is the width of the graphic (a percentage of the hero, which is as
-   wide as the page). Small screens do not need that room: the sparks fly up from the end of the last word of the heading (see
-   further down). Below 60rem the rules below the graphic let the sparks rise beside the buttons instead; the room below the
-   buttons alone is left for a hero from 60rem on, where the card "Dein Feuerstahl-Set" stands right of the buttons, and
-   for the still picture of a hero narrower than 37.5em (large type). */
+   at the end of the text block (--hero-unten): under the buttons, from a hero of 60rem under the card, which stands
+   below them there. --funken-breite is the width of the graphic (a percentage of the hero, which is as wide as the
+   page). Small screens do not need that room: the sparks fly up from the end of the last word of the heading (see
+   further down). Below 60rem the rules below the graphic let the sparks rise beside the buttons instead; the room at the
+   end of the text block is left for a hero from 60rem on and for the still picture of a hero narrower than 37.5em
+   (large type). */
 .hero {
   --funken-breite: min(50%, 30rem);
   --hero-unten: calc(var(--funken-breite) * 0.45 + var(--space-5) - var(--space-7));
@@ -2152,10 +2156,11 @@ legend {
   container: hero / inline-size;
 }
 
-/* The room under the buttons that holds the sparks on wide screens: the height of the sparks (see .hero-funken) plus
-   the gap of --space-5 above them, less the --space-7 of hero padding that lies under it anyway. So no spark is
-   beside or behind a line of text, whatever the height of the text above it. It lies in the padding of the text
-   block and not in the padding of the hero, which stays the slant plus --space-7. */
+/* The room at the end of the text block (under the buttons; from a hero of 60rem under the card) that holds the sparks
+   on wide screens: the height of the sparks (see .hero-funken) plus the gap of --space-5 above them, less the --space-7
+   of hero padding that lies under it anyway. So no spark is beside or behind a line of text, whatever the height of the
+   text above it. It lies in the padding of the text block and not in the padding of the hero, which stays the slant plus
+   --space-7. */
 .hero-inhalt {
   padding-bottom: var(--hero-unten);
 }
@@ -2195,11 +2200,12 @@ legend {
    heading nor .hero-inhalt is positioned), at the bottom of it. On small screens it is placed by a frame beside
    the last word of the heading instead, see below.
    --reichweite scales how far the sparks fly (the --d of the keyframes): half of the drawing's height is
-   enough here, so they stay in the lower part of the graphic, which is the room .hero-inhalt reserves below the
-   buttons (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall drawing).
-   The upper part of the graphic is empty and may lie over the text. This is what is left for a hero from 60rem on and
-   for the still picture of a hero narrower than 37.5em (large type, e.g. a root font size of 150 % at 641 px);
-   otherwise the sparks rise beside the buttons, see below. */
+   enough here, so they stay in the lower part of the graphic, which is the room .hero-inhalt reserves at the end of
+   the text block (0.45 of the width is the height of the sparks, which fly up to 0.59 of the 0.75 times as tall
+   drawing).
+   The upper part of the graphic is empty and may lie over the text. This is what is left for a hero from 60rem on (there
+   the room below the card, the last of the text block) and for the still picture of a hero narrower than 37.5em (large
+   type, e.g. a root font size of 150 % at 641 px); otherwise the sparks rise beside the buttons, see below. */
 /* The frame around the graphic does nothing on wide screens: its box is gone, so the graphic is positioned against the
    hero as if it stood in the heading alone. On small screens it positions the graphic, see below. */
 .hero-funken-rahmen {
@@ -2228,8 +2234,8 @@ legend {
    the left sparks start below the buttons and have to fly past their right end before they rise above their lower
    edge. That end is 23rem from the left edge of the text at most (the buttons, one below the other here, end 18.6em
    from it in DejaVu Sans, the widest font measured; 16.2em in Inter, 16.0em in Liberation Sans, see .hero-knoepfe).
-   From 60rem on the card "Dein Feuerstahl-Set" stands right of the buttons, where these sparks would fly (see "The card
-   in the hero" below), so there the rules above keep them in the room below both.
+   From 60rem on the card "Dein Feuerstahl-Set" stands below the buttons, where these sparks would fly behind it (see
+   "The card in the hero" below), so there the rules above keep them in the room below the card.
    - Moving: the graphic is wider (60 % of the hero, at most 30rem), the sparks fly their whole way (--reichweite 1)
      and the room below the buttons is 0.45 of the graphic width. Then the right sparks rise up to 60 px (at 641 px)
      to 87 px (from 860 px) above the lower edge of the buttons, beside them, and stay below the last line of the
@@ -2312,9 +2318,9 @@ legend {
   }
 }
 
-/* English hero on wide screens: its text wraps differently from the German one, so the sparks need the room below the
-   buttons as well. It keeps the room below its text of the first rules (.hero, .hero-inhalt, .hero-funken) at every
-   wide width, moving and as a still picture. Browsers without :has() place it like the German hero. */
+/* English hero on wide screens: its text wraps differently from the German one, so the sparks need the room at the end
+   of the text block as well. It keeps the room below its text of the first rules (.hero, .hero-inhalt, .hero-funken)
+   at every wide width, moving and as a still picture. Browsers without :has() place it like the German hero. */
 @media (width > 40rem) {
   .hero-inhalt:lang(en):has(.hero-knoepfe) {
     --funken-breite: min(50%, 30rem);
@@ -2349,7 +2355,7 @@ legend {
      that line, 5.35em tall, so it ends 4.8em below
      the top of that line: at the height of the subheading (4.35 to 4.96em, and 0.24em lower from a hero of 60rem on,
      see "The card in the hero" below), above what follows it (4.97em at the
-     least; since 29 December 2026 the card "Dein Feuerstahl-Set", which starts lower than the intro did).
+     least).
      Only the deep sparks b57 to b72 go that low, and only right of the subheading text (see below). It
      reaches to the gutter at the right edge of the hero, at most 12.5em wide: so the arcs take all the free width,
      up to far into the right half of the page, and nothing sticks out (no sideways scrolling). It clips the sparks.
@@ -2418,6 +2424,18 @@ legend {
 
 @media (min-width: 48rem) {
   @supports (top: anchor(--hero-funken-quelle top)) {
+    /* From a hero of 60rem (the width at which the card moves below the buttons) no padding above the hero, so that at
+       1280 × 850 px all buttons are in the first screen (also in German in DejaVu Sans) and the card starts there, its
+       heading readable in Inter. Only here, where the heading has its own padding-top: that leaves room above the
+       letters, and the sparks beside it stay 20 px or more below the top of the hero (measured at 960 to 1920 px in
+       Inter and DejaVu Sans). Without anchor positioning the hero keeps its padding, and the buttons, one below the
+       other, may end below the first screen. */
+    @container start (width >= 60rem) {
+      .hero {
+        padding-top: 0;
+      }
+    }
+
     .hero-titel {
       padding-top: 0.45em;
       /* The tails of the sparks just after the start reach back from the start by up to 16.8 px (measured in DejaVu Sans
@@ -3959,9 +3977,8 @@ legend {
    16.20em in Inter, 16.00em in Liberation Sans and 14.51em in Roboto and Noto Sans; the English ones were narrower.
    The buttons since 29 December 2026 ("Set finden", "Feuerstahl richtig benutzen", "Gemessene Sets vergleichen", the
    last the widest; English "Find a set", "Using a ferro rod properly", the widest, "Compare measured sets") stay within
-   those limits: 18.1em in DejaVu Sans and 15.9em in Inter in German, 16.6em and 14.3em in English. Side by side in the
-   column left of the card (from 60rem) they stand in one row at 1280 px, except in German in DejaVu Sans, where the
-   third one wraps. */
+   those limits: 18.1em in DejaVu Sans and 15.9em in Inter in German, 16.6em and 14.3em in English. Where they stand
+   side by side (with anchor positioning), they are in one row from 60rem on, in both languages, also in DejaVu Sans. */
 .hero-knoepfe {
   display: flex;
   flex-direction: column;
@@ -3979,13 +3996,13 @@ legend {
   }
 }
 
-/* The card in the hero: "Dein Feuerstahl-Set" (FunkenSet.astro, .dein-set) follows the subheading, over the full width.
-   From a hero of 60rem on it stands right of the intro and the buttons, so the buttons stay in the first screen at
-   1280 × 850 px. It starts below the subheading, not beside it: the deep sparks of the jet fly there. The query is on
-   the hero and not on the screen, so with a larger root font size the two columns come later. The order in the
-   document stays that of small screens: subheading, card, intro, buttons. */
+/* The card in the hero: "Dein Feuerstahl-Set" (FunkenSet.astro, .dein-set). The document order is that of wide screens:
+   heading, subheading, intro, buttons, card. So from a hero of 60rem on, where the card stands centred below the buttons,
+   Tab follows what is seen. Below 60rem the card is moved up, between subheading and intro (order): there Tab and screen
+   readers still go to intro and buttons first and then to the card above them. All links are reached, and none depends
+   on that order for its meaning. The queries are on the hero and not on the screen, so with a larger root font size the
+   wide layout comes later. */
 .hero .dein-set {
-  margin-block: var(--space-5);
   box-shadow: var(--schatten);
 }
 
@@ -3993,43 +4010,41 @@ legend {
   margin-block: 0;
 }
 
-@container hero (width >= 60rem) {
+@container hero (width < 60rem) {
   .hero-inhalt {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 24rem;
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas:
-      'titel titel'
-      'unter unter'
-      'lead set'
-      'knoepfe set';
-    column-gap: var(--space-6);
+    display: flex;
+    flex-direction: column;
   }
 
-  .hero .hero-titel {
-    grid-area: titel;
-  }
-
-  /* A little lower than on narrower screens: with the text of 28 December 2026 a deep spark (b70) otherwise touches the
-     end of its first line ("Beim") from 1240 to 1280 px in Inter; 16 px are enough, measured with 6 px to spare. */
-  .hero .hero-unter {
-    grid-area: unter;
-    margin-top: 1.25rem;
-  }
-
-  .hero .hero-lead {
-    grid-area: lead;
-  }
-
+  .hero .hero-lead,
   .hero .hero-knoepfe {
-    grid-area: knoepfe;
-    align-content: flex-start;
+    order: 1;
   }
 
+  /* Margins of flex items do not collapse: with that of the subheading the room above the card is --space-5. */
   .hero .dein-set {
-    grid-area: set;
-    align-self: start;
-    margin-block: 0;
+    margin-block: calc(var(--space-5) - var(--space-4)) var(--space-5);
+  }
+}
+
+@container hero (width >= 60rem) {
+  /* A little lower than on narrower screens (2.25rem below the heading instead of --space-4, the margins collapse
+     here): with the text of 28 December 2026 a deep spark (b70) otherwise touches the end of its first line ("Beim")
+     from 1240 to 1280 px in Inter; it passes 6 px above it. */
+  .hero .hero-unter {
+    margin-top: 2.25rem;
+  }
+
+  /* One row also in DejaVu Sans, where the three German buttons are wider than the line of text (--text-width). */
+  .hero .hero-knoepfe {
+    max-width: none;
+  }
+
+  /* Close below the buttons, so that the heading of the card is readable in the first screen at 1280 × 850 px (in
+     Inter, with anchor positioning). */
+  .hero .dein-set {
+    max-width: 44rem;
+    margin: var(--space-4) auto 0;
   }
 }
 
@@ -5063,10 +5078,16 @@ legend {
 
 /* "Dein Feuerstahl-Set" (FunkenSet.astro) in the hero of the start page; its place there: "The card in the hero". */
 .dein-set {
+  /* Side room of the text. The drawing takes the full width of the card (FunkenSet.astro). */
+  --karte-rand: min(var(--space-4), 16px);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: min(var(--space-3), 12px) min(var(--space-4), 16px) var(--space-1);
+  padding: min(var(--space-3), 12px) 0 var(--space-1);
+}
+
+.dein-set > :is(h2, p) {
+  padding-inline: var(--karte-rand);
 }
 
 .dein-set h2 {

@@ -81,7 +81,7 @@ export type Ziel = { name: string; selector: string; art: 'absatz' | 'zeilen' | 
 
 /**
  * The card „Dein Feuerstahl-Set“ / "Your ferro rod set" (FunkenSet.astro), in the hero since 29 December 2026: below
- * the subheading, from a hero of 60rem on right of the intro and the buttons (global.css, "The card in the hero"). It is
+ * the subheading, from a hero of 60rem on centred below the buttons (global.css, "The card in the hero"). It is
  * a filled box with a border, so its whole box counts at every width: no spark may run over it.
  */
 export const KARTE: Ziel = { name: 'the set', selector: '.dein-set', art: 'element' };
