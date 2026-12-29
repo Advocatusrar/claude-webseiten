@@ -4,11 +4,15 @@
 // supplied striker").
 // - About, top to bottom and nothing else in the main content after the breadcrumbs: the H1 and the lead as before; the
 //   new section "Wie alles angefangen hat" with exactly the two paragraphs of the operator, marked in the source with
-//   the comment TEXT VOM BETREIBER (freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24) right after its heading
-//   (the English page marks them as the translation of that text; the second paragraph cut to its first two sentences
-//   by the operator on 24 December 2026, and in the lead „Schnur“ / "cord" instead of „Shockcord“ / "shock cord"); "Was ich teste" as one paragraph, with the links to the test method page and the
-//   set finder; "Unabhängig" with two paragraphs (no sentence on links without commission, none on stating whether a
-//   product was bought or provided any more); "Nach dem Feuerkurs" and "So erreichst du mich" as before. The sections
+//   the comment TEXT VOM BETREIBER (freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24, Absatz 2 Satz 2
+//   korrigiert am 2026-12-29) right after its heading (the English page marks them as the translation of that text,
+//   with the same three dates; the second paragraph cut to its first two sentences by the operator on 24 December
+//   2026, its second sentence „Was mir inzwischen leichtfiel, kostete einigen richtig viel Kraft.“ as he corrected it
+//   on 29 December 2026, the wording before, „kostete einige richtig Kraft“, gone; the English one unchanged, "took
+//   some of them a lot of strength", and in the lead „Schnur“ / "cord" instead of „Shockcord“ / "shock cord"); "Was
+//   ich teste" as one paragraph, with the links to the test method page and the set finder; "Unabhängig" with two
+//   paragraphs (no sentence on links without commission, none on stating whether a product was bought or provided any
+//   more); "Nach dem Feuerkurs" and "So erreichst du mich" as before. The sections
 //   "Herstellerangaben und eigene Messwerte" and "Womit ich messe" are gone, and with them the list of the instruments
 //   and the sentence on naming the tester (the instruments: tests/unit/testmethode.test.ts).
 // - The operator's pictures (decisions of 23 December 2026): his drawing (zeichnung-berge.jpg) as a band between the
@@ -141,7 +145,7 @@ const UEBER: Record<
         h2: 'Wie alles angefangen hat',
         absaetze: [
           'Bei meinem ersten Feuerstarter war ich froh, als überhaupt Funken kamen. Wie daraus ein Feuer werden sollte, war mir ein Rätsel. Wie viel Zunder brauche ich? Was muss vorher bereitliegen? Und wie bereite ich den Untergrund vor?',
-          'Später stand ich in meinem ersten Wildniskurs mit Jugendlichen auf der anderen Seite. Was mir inzwischen leichtfiel, kostete einige richtig Kraft.',
+          'Später stand ich in meinem ersten Wildniskurs mit Jugendlichen auf der anderen Seite. Was mir inzwischen leichtfiel, kostete einigen richtig viel Kraft.',
         ],
         links: [],
       },
@@ -174,7 +178,7 @@ const UEBER: Record<
       },
     ],
     marke:
-      /<h2>Wie alles angefangen hat<\/h2> \{\/\* TEXT VOM BETREIBER \(freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24\): [^*]*\*\/\} <p>/,
+      /<h2>Wie alles angefangen hat<\/h2> \{\/\* TEXT VOM BETREIBER \(freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24, Absatz 2 Satz 2 korrigiert am 2026-12-29\): [^*]*\*\/\} <p>/,
     entfallen: [
       /Herstellerangaben und eigene Messwerte(?! stehen getrennt)/,
       /Womit ich messe(?! und wie ich teste)/,
@@ -182,6 +186,9 @@ const UEBER: Record<
       /ohne Provision/,
       /gekauft habe oder ob es gestellt wurde/,
       /Spalte „Eigene Messwerte“/,
+      // the second sentence of the operator's second paragraph before his correction of 29 December 2026
+      /kostete einige\b/,
+      /richtig Kraft/,
     ],
     band: 'Gezeichnete Landschaft: Ein Mensch mit orangefarbenem Rucksack steht auf einem Felsen und blickt über bewaldete Hügel auf Berggipfel. Links eine orangefarbene Sonne und orangefarbene Funken zwischen Tannen.',
     karte: {
@@ -244,9 +251,10 @@ const UEBER: Record<
         links: [ziel('Contact', 'en/contact/'), ziel('legal notice', 'en/legal-notice/')],
       },
     ],
-    // The translation names its German original and the approval of the operator's text.
+    // The translation names its German original and the approval of the operator's text with its dates, the correction
+    // of 29 December 2026 too (which leaves the English wording as it was).
     marke:
-      /<h2>How it all started<\/h2> \{\/\* [^*]*\btranslate[^*]*ueber-mich\.astro[^*]*TEXT VOM BETREIBER, freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24[^*]*\*\/\} <p>/,
+      /<h2>How it all started<\/h2> \{\/\* [^*]*\btranslate[^*]*ueber-mich\.astro[^*]*TEXT VOM BETREIBER, freigegeben am 2026-12-23, Absatz 2 gekürzt am 2026-12-24, Absatz 2 Satz 2 korrigiert am 2026-12-29\)[^*]*\*\/\} <p>/,
     entfallen: [
       /Manufacturer specifications and my own measurements(?! are kept separate)/,
       /What I measure with(?! and how I test)/,

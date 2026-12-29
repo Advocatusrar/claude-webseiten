@@ -1,9 +1,9 @@
 ---
 title: "Feuerstahl kaufen: Worauf du achten solltest"
-description: "Entscheidend sind Größe und Härte des Stabs, ein sicherer Griff und ein passender Striker, nicht Anschlagzahlen oder Funkentemperaturen aus der Werbung."
+description: "Entscheidend sind ein passender Striker, Größe und Härte des Stabs und ein sicherer Griff, nicht Anschlagzahlen oder Funkentemperaturen aus der Werbung."
 pubDate: 2026-10-22
-stand: 2026-12-23
-updatedDate: 2026-12-23
+stand: 2026-12-29
+updatedDate: 2026-12-29
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
@@ -117,10 +117,10 @@ draft: false
 
 ## Kurz gesagt
 
+- Achte zuerst auf den Striker. Der Feuerstahl allein macht kein Feuer: Du brauchst einen Striker oder eine andere harte, scharfe Kante und trockenen Zunder. Die Größe und Anzahl der Funken sind abhängig von den scharfen Kanten des Strikers. Also achte auf Kantenstabilität, 90°-Kanten und hartes Material.
 - „Feuerstahl“ meint im Handel meist einen Stab aus Ferrocerium. Traditionell heißt aber auch das Stahlstück zum Feuerschlagen so. Lies also genau, was du kaufst.
 - Wie lange ein Stab hält, hängt vor allem davon ab, wie viel Material er hat und wie hart er ist. Anschlagzahlen der Hersteller lassen sich kaum vergleichen.
 - Der Griff muss auch mit kalten Händen und mit Handschuhen sicher sitzen. Bei Kälte lässt die Fingerfertigkeit stark nach.
-- Der Stab allein macht kein Feuer. Du brauchst einen Striker oder eine andere harte, scharfe Kante und trockenen Zunder.
 - Funkentemperaturen um 3000 °C sind Werbewerte der Hersteller und kein gutes Kaufkriterium.
 
 ## Worauf solltest du beim Kauf achten?
@@ -130,10 +130,10 @@ Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst.
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |
 | Produktart | In der Beschreibung prüfen: Ferro-Stab, Magnesiumblock oder Schlagstahl? | Die Bezeichnungen sind uneinheitlich, siehe „[Ferro-Stab, Magnesiumblock oder Feuerstein](#ferro-stab-magnesiumblock-oder-feuerstein-was-kaufst-du-da)“. |
+| Striker | Ist einer mit scharfer, sauberer Kante dabei, oder hast du einen passenden? | Ohne harte, scharfe Kante bekommst du keine Funken vom Stab. |
 | Durchmesser und Länge | Sind Länge und Durchmesser angegeben? Lieber mehr Material, wenn das Gewicht für dich keine große Rolle spielt. Für Erwachsene mindestens 7,5 cm Gesamtlänge (meine Regel). Für Kinder länger, siehe [Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter). | Je mehr Material, desto mehr kannst du abschaben. Bei gleicher Länge enthält ein doppelt so dicker Stab viermal so viel Material. |
 | Härte | Angaben des Herstellers lesen, falls es welche gibt. Meine Einschätzung zu mehreren Stäben steht im Artikel zum [Striker](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab). | Laut einem Survival-Autor verschleißen weichere Stäbe schneller. |
 | Griff | Fest, griffig und groß genug für Handschuhe | Mit kalten Händen greifst du deutlich ungeschickter. |
-| Striker | Ist einer mit scharfer, sauberer Kante dabei, oder hast du einen passenden? | Ohne harte, scharfe Kante bekommst du keine Funken vom Stab. |
 | Verbindung | Schnur oder Öse, die Stab und Striker zusammenhält | Ein kleines Teil geht draußen schnell verloren. |
 | Anschlagzahl | Nicht als Vergleichswert nehmen | Die Zahlen sind kaum vergleichbar, siehe „[Wie lange hält ein Feuerstahl?](#wie-lange-hält-ein-feuerstahl)“. |
 | Funkentemperatur | Nicht als Kaufkriterium nehmen | Stab, Methode und Messbedingungen der Hersteller sind unbekannt. |

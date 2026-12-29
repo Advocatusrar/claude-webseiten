@@ -14,6 +14,11 @@
 //   calculator (`#rechner-alter` on „Nach dem Feuerkurs“ / "After the fire-lighting course"). That these links and the
 //   anchors of the table reach their targets: scripts/check-site.mjs (every internal link of the HTML pages with its
 //   anchor, same-page anchors in the Markdown versions).
+// - the striker first (operator's order of 29 December 2026): of the three things the description names as what
+//   matters (striker, rod, handle: „Striker“, „Stab“, „Griff“ / "striker", "rod", "handle"), the striker comes first;
+//   the first item of „Kurz gesagt“ ("In short") names the striker, and no other item does (the point that the rod
+//   alone makes no fire moved there, not copied); in the table the striker has the second row, right after the row on
+//   the type of product, and no other row.
 // The headings are the operator's wording, so the tests look for words, as whole words anywhere in a heading
 // („Worauf solltest du beim Kauf achten?“, „Vor dem Kauf“; not „kaufst“), never for whole headings. The same order in
 // the parents' article: kinder-sicherheit.test.ts.
@@ -21,7 +26,7 @@ import { describe, expect, it } from 'vitest';
 import rechnerDaten from '../../src/data/rechner.json';
 import type { Artikel, ArtikelEn } from '../../src/lib/blog';
 import type { RechnerDaten } from '../../src/lib/rechner';
-import { abschnitte } from './abschnitte';
+import { abschnitte, punkte } from './abschnitte';
 import { sammlungAusDateien } from './sammlungen';
 
 /** What the tests rely on in the buying guide: its German slug, words of two ## headings and of the adults' sentence. */
@@ -33,6 +38,9 @@ const KAUFBERATUNG = {
     erwachsene: 'Erwachsene',
     regel: 'meine Regel',
     rechner: 'nach-dem-feuerkurs/#rechner-alter',
+    striker: 'Striker',
+    wasZaehlt: ['Striker', 'Stab', 'Griff'],
+    produktart: 'Produktart',
   },
   en: {
     kurz: 'In short',
@@ -40,6 +48,9 @@ const KAUFBERATUNG = {
     erwachsene: 'adults',
     regel: 'my rule',
     rechner: 'after-the-fire-lighting-course/#rechner-alter',
+    striker: 'striker',
+    wasZaehlt: ['striker', 'rod', 'handle'],
+    produktart: 'Type of product',
   },
 } as const;
 
@@ -184,6 +195,43 @@ describe.each(['de', 'en'] as const)('buying guide (%s)', (sprache) => {
       links.some((l) => l.endsWith(`/${namen.rechner}`)),
       `links of the row: ${links.join(', ')}`,
     ).toBe(true);
+  });
+});
+
+describe.each(['de', 'en'] as const)('buying guide (%s): the striker first (operator 29 December 2026)', (sprache) => {
+  const namen = KAUFBERATUNG[sprache];
+  const artikel = ARTIKEL[sprache]()[0];
+  const teile = abschnitte(artikel?.body ?? '');
+  const kurz = teile.findIndex((a) => hatWorte(a.titel, namen.kurz));
+  const tabelle = tabellen(teile[kurz + 1]?.text ?? '')[0];
+  const striker = (text: string) => hatWorte(text, namen.striker);
+
+  it('names the striker first in the description, before the rod and the handle', () => {
+    const beschreibung = artikel?.data.description ?? '';
+    // At the start of a word, so that „des Stabs“ and "the rod’s" count.
+    const stellen = namen.wasZaehlt.map((wort) => beschreibung.search(new RegExp(`(?<![\\p{L}\\d])${wort}`, 'iu')));
+    expect(
+      { alleGenannt: stellen.every((i) => i >= 0), strikerZuerst: stellen[0] < Math.min(...stellen.slice(1)) },
+      `${namen.wasZaehlt.join(', ')} at ${stellen.join(', ')} in: ${beschreibung}`,
+    ).toEqual({ alleGenannt: true, strikerZuerst: true });
+  });
+
+  it(`names the striker in the first item of „${namen.kurz}“ and in no other`, () => {
+    const liste = punkte(teile[kurz]?.text ?? '');
+    expect(liste.length, `items of „${namen.kurz}“`).toBeGreaterThanOrEqual(3);
+    expect(
+      liste.flatMap((punkt, i) => (striker(punkt) ? [i + 1] : [])),
+      `items naming the striker: ${liste.join(' | ')}`,
+    ).toEqual([1]);
+  });
+
+  it('has the striker in the second row of the table, after the type of product, and in no other', () => {
+    expect(tabelle, `table in „${teile[kurz + 1]?.titel}“`).toBeDefined();
+    const erste = tabelle!.zeilen.map((z) => z[0]);
+    expect(
+      { produktart: erste[0], striker: erste.flatMap((zelle, i) => (striker(zelle) ? [i + 1] : [])) },
+      `first cells of the rows: ${erste.join(' | ')}`,
+    ).toEqual({ produktart: namen.produktart, striker: [2] });
   });
 });
 

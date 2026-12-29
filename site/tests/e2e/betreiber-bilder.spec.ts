@@ -1,13 +1,15 @@
 // The operator's pictures of 23 December 2026 in the browser, where the other specs do not look:
 // (1) „Dein Feuerstahl-Set“ and "Your ferro rod set" (both FunkenSet.astro since 27 December 2026): heading, then the
-//     lines rod, cord, striker in this order, each its word, its question and its target. Rod and cord lead to the
-//     buying guide of the language until their articles of their own are published (German feuerstahl-stablaenge and
-//     verbindung-shockcord-worauf-achten, English ferro-rod-length and paracord-or-shock-cord, the translations of those two;
-//     then to that article, its h1 its title): the rod to the section on buying, the cord to the point „Verbindung:“ /
-//     "Tether:" in the list of what you need besides the rod (an empty span with the anchor at the start of that point,
-//     the only element with that id). The striker leads to the section on choosing it in the striker article of the
-//     language, to the point on the handle there. Read from the delivered HTML; that the set switches to an article once
-//     it is published: tests/unit/funken-set.test.ts.
+//     lines striker, cord, rod in this order (the operator's order of 29 December 2026, before rod, cord, striker),
+//     each its word, its question and its target as before. The striker leads to the section on choosing it in the
+//     striker article of the language, to the point on the handle there. Cord and rod lead to the buying guide of the
+//     language until their articles of their own are published (German verbindung-shockcord-worauf-achten and
+//     feuerstahl-stablaenge, English paracord-or-shock-cord and ferro-rod-length, the translations of those two; then to
+//     that article, its h1 its title): the cord to the point „Verbindung:“ / "Tether:" in the list of what you need
+//     besides the rod (an empty span with the anchor at the start of that point, the only element with that id), the rod
+//     to the section on buying. Read from the delivered HTML; that the set switches to an article once it is published,
+//     and the label of its drawing: tests/unit/funken-set.test.ts; where the three parts lie in the drawing:
+//     funken-set.spec.ts.
 // (2) The three boxes, the card on „Über mich“ / "About me" (section.steckbrief), the set on the start pages
 //     (section.dein-set) and „Wie viel Stab bleibt übrig?“ on the calculators pages (div.stab-uebrig), at 320 px with
 //     larger type (browser font size 24 px, and 32 px as with 200 % text zoom): nothing inside a box reaches past its
@@ -78,11 +80,11 @@ const SET: Record<
   Sprache,
   {
     titel: string;
-    /** Word and question of each line, in order: rod, cord, striker. */
+    /** Word and question of each line, in order: striker, cord, rod. */
     zeilen: [string, string][];
     /** The buying guide of the language. */
     ratgeber: string;
-    /** Rod and cord. */
+    /** Cord and rod. */
     themen: [Thema, Thema];
     /** The striker article (published in both languages) and the point on the handle in the section on choosing. */
     striker: { original: string; anker: string; ueberschrift: string; punkt: string };
@@ -91,22 +93,22 @@ const SET: Record<
   de: {
     titel: 'Dein Feuerstahl-Set',
     zeilen: [
-      ['Stab', 'Wie wichtig sind Länge und Dicke?'],
-      ['Verbindungs\u00adschnur', 'Wozu dient die Schnur?'],
       ['Striker', 'Welcher Schaber passt zu dir?'],
+      ['Schnur', 'Wozu dient die Schnur?'],
+      ['Stab', 'Wie wichtig sind Länge und Dicke?'],
     ],
     ratgeber: 'blog/feuerstahl-worauf-achten/',
     themen: [
-      {
-        slug: 'feuerstahl-stablaenge',
-        anker: 'worauf-solltest-du-beim-kauf-achten',
-        ueberschrift: 'Worauf solltest du beim Kauf achten?',
-      },
       {
         slug: 'verbindung-shockcord-worauf-achten',
         anker: 'verbindung',
         ueberschrift: 'Was brauchst du außer dem Stab?',
         punkt: 'Verbindung:',
+      },
+      {
+        slug: 'feuerstahl-stablaenge',
+        anker: 'worauf-solltest-du-beim-kauf-achten',
+        ueberschrift: 'Worauf solltest du beim Kauf achten?',
       },
     ],
     striker: {
@@ -119,24 +121,24 @@ const SET: Record<
   en: {
     titel: 'Your ferro rod set',
     zeilen: [
-      ['Rod', 'How much do length and thickness matter?'],
-      ['Cord', 'What is the cord for?'],
       ['Striker', 'Which scraper suits you?'],
+      ['Cord', 'What is the cord for?'],
+      ['Rod', 'How much do length and thickness matter?'],
     ],
     ratgeber: 'en/blog/buying-a-ferro-rod/',
     themen: [
-      {
-        slug: 'ferro-rod-length',
-        original: 'feuerstahl-stablaenge',
-        anker: 'what-should-you-look-for-when-buying',
-        ueberschrift: 'What should you look for when buying?',
-      },
       {
         slug: 'paracord-or-shock-cord',
         original: 'verbindung-shockcord-worauf-achten',
         anker: 'tether',
         ueberschrift: 'What do you need besides the rod?',
         punkt: 'Tether:',
+      },
+      {
+        slug: 'ferro-rod-length',
+        original: 'feuerstahl-stablaenge',
+        anker: 'what-should-you-look-for-when-buying',
+        ueberschrift: 'What should you look for when buying?',
       },
     ],
     striker: {
@@ -192,9 +194,10 @@ test.describe(
             ? { pfad: artikelPfad(beitrag), anker: undefined, ueberschrift: beitrag.daten.title, punkt: undefined }
             : { pfad: soll.ratgeber, anker: thema.anker, ueberschrift: thema.ueberschrift, punkt: thema.punkt };
         });
+        // In the order of the lines: the striker, then cord and rod.
         const ziele = [
-          ...themen.map(({ pfad, anker }) => pfad + (anker ? '#' + anker : '')),
           `${artikel}#${soll.striker.anker}`,
+          ...themen.map(({ pfad, anker }) => pfad + (anker ? '#' + anker : '')),
         ];
         const basis = baseURL!.replace(/\/?$/, '/');
         expect(

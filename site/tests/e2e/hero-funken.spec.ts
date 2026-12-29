@@ -739,8 +739,7 @@ test.describe('Hero sparks on wide screens, every spark stepped through its whol
 
 // Room for the sparks below the buttons only makes sense where sparks are shown. Without them the hero ends below
 // the buttons with its own padding (--space-7 and the slant), no empty band in between; from a hero of 60rem, where the
-// card „Dein Feuerstahl-Set“ stands beside the intro and the buttons (since 29 December 2026), below the lower of the
-// buttons and the card.
+// card „Dein Feuerstahl-Set“ stands centred below the buttons (since 29 December 2026), below the card.
 test.describe('Hero without sparks keeps no room for them below the buttons', DE_PROJEKT, () => {
   const faelle: { name: string; breite: number; bewegung: Bewegung; farben?: 'active' }[] = [
     ...MOBIL_KURZ.flatMap((breite) =>
@@ -790,7 +789,7 @@ test.describe('Hero without sparks keeps no room for them below the buttons', DE
       expect(lage.farben, 'forced colours').toBe(fall.farben === 'active');
       // Control: the case is one without sparks below the buttons.
       expect(lage.schmal || !lage.funken, `no sparks below the buttons; ${text}`).toBe(true);
-      // The lowest of the text block: the buttons, or the card beside them where it reaches lower.
+      // The lowest of the text block: the buttons, or the card where it stands below them (from a hero of 60rem).
       const unten = Math.max(lage.knopfUnten, lage.karteUnten);
       expect(
         lage.inhaltUnten - unten,
@@ -936,7 +935,8 @@ test.describe(
 );
 
 // As on the German page: where no spark is shown, the hero ends below its text with its own padding (--space-7 and
-// the slant), no empty band where the sparks would be. The text ends with the paragraph of the buttons.
+// the slant), no empty band where the sparks would be. The text ends with its lowest child: the paragraph of the buttons
+// below a hero of 60rem, from 60rem the card centred below them (since 29 December 2026).
 test.describe('English start page: hero without sparks keeps no room for them below the intro', EN_PROJEKT, () => {
   const faelle: { name: string; breite: number; bewegung: Bewegung; farben?: 'active' }[] = [
     ...MOBIL_KURZ.flatMap((breite) =>
@@ -970,18 +970,19 @@ test.describe('English start page: hero without sparks keeps no room for them be
       const lage = await page.locator('.hero').evaluate((hero) => {
         const svg = hero.querySelector('.hero-funken')!;
         const s = getComputedStyle(hero);
+        const ende = [...hero.querySelectorAll('.hero-inhalt > *')].reduce((a, b) =>
+          b.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? b : a,
+        );
         return {
           farben: matchMedia('(forced-colors: active)').matches,
           funken: svg.getBoundingClientRect().height > 0 && getComputedStyle(svg).display !== 'none',
           // On small screens the graphic is in the heading; it only needs room below the text on wide screens.
           schmal: matchMedia('(max-width: 40rem)').matches,
-          // The paragraph of the buttons ends the text block (the intro, if no target of them exists in English); its
-          // own margin as a paragraph is not room for sparks.
-          textUnten: (hero.querySelector('.hero-knoepfe') ?? hero.querySelector('.hero-lead'))!.getBoundingClientRect()
-            .bottom,
-          textRand: parseFloat(
-            getComputedStyle((hero.querySelector('.hero-knoepfe') ?? hero.querySelector('.hero-lead'))!).marginBottom,
-          ),
+          // The lowest child of the text block ends it (the paragraph of the buttons, or the card below them from a hero
+          // of 60rem); its own margin is not room for sparks.
+          ende: ende.className,
+          textUnten: ende.getBoundingClientRect().bottom,
+          textRand: parseFloat(getComputedStyle(ende).marginBottom),
           // The room for the sparks lies in the padding of the text block (--hero-unten, see global.css).
           raum: parseFloat(getComputedStyle(hero.querySelector('.hero-inhalt')!).paddingBottom),
           heroUnten: hero.getBoundingClientRect().bottom,

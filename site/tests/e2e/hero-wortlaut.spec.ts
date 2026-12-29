@@ -1,4 +1,4 @@
-// The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
+// The hero of both start pages, as approved by the operator. German (/), top to bottom on a phone: the heading "Feuerstahl
 // vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph that explains the
 // ferro rod (operator's order of 28 December 2026: „Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens
 // Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“), since
@@ -13,13 +13,21 @@
 // card "Your ferro rod set", the intro and the buttons of the German hero: the set finder, the how-to article if it has
 // a published English translation, leading to that translation, and the comparison (hero-knoepfe.ts). The card is not
 // made smaller or shorter, so on a phone the buttons lie below the first screen (the operator's choice); there the
-// heading and the subheading, the main message, lie wholly in the first screen (390 × 844, as loaded, not scrolled;
-// CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"). From a hero of 60rem the card stands right of the intro
-// and the buttons, so that at 1280 × 850 every button lies wholly in the first screen, in the page font of the run
-// (Inter where installed, DejaVu Sans in the CI), with one exception: German in DejaVu Sans, where the lowest button
-// ends below it and only by a limit just above its measured end (ENDE_DE_DEJAVU, 29 December 2026); the order in the
-// document stays the same, and the card keeps room from what lies around it. The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.", "Independent. No
-// advertising. With sources.") is gone without a trace, and the heading starts where the hero padding ends. The
+// heading and the subheading, the main message, lie wholly in the first screen (390 × 844, at the top of the page;
+// CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"). From a hero of 60rem the card stands centred below the
+// buttons, 40 to 44rem wide (the operator's decision of 29 December 2026, from a draft with a card 44rem wide), and
+// the hero has no padding above the heading (in browsers with anchor positioning, where the heading has room above
+// its letters of its own; it goes exactly where the card moves below the buttons, also with a classic scrollbar or
+// larger type; without anchor positioning it stays: hero-ohne-anker.spec.ts), so that at 1280 × 850 every button lies
+// wholly in the first screen and the top of the card in it, in the page font of the run (Inter where installed, DejaVu
+// Sans in the CI), German in DejaVu Sans too (the exception for it went with that padding, 29 December 2026). In the
+// document the card follows the buttons (KINDER), the order of wide screens; below 60rem CSS shows it between the
+// subheading and the intro (KINDER_SCHMAL), and the card keeps room from what lies around it. Tab and Shift+Tab follow the order of the
+// document at every width, the buttons and then the links of the card, below 60rem too, where the card is shown above
+// the buttons (global.css "The card in the hero"; reading-flow, which let Chromium skip the buttons on a page loaded at
+// a narrow width, is gone). The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.", "Independent. No
+// advertising. With sources.") is gone without a trace, and the heading starts where the hero padding ends, from 60rem
+// at the top of the hero. The
 // subheading reads as one: larger or bolder than the intro, far smaller than the heading, in the page font, and with
 // WCAG AA contrast in both colour schemes. The title of each start page is the site name and the wording of its heading
 // (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay as they were. Below the hero both start
@@ -58,10 +66,10 @@ import {
   zielgruppenPfad,
   zielgruppenVon,
 } from './artikelquellen';
-import { heroKnoepfe, SETFINDER_KNOPF } from './hero-knoepfe';
+import { heroKnoepfe } from './hero-knoepfe';
 import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
-import { VERGROESSERUNGEN } from './schriftgroesse';
+import { laden, SCHRIFTEN as SCHRIFTGROESSEN, VERGROESSERUNGEN } from './schriftgroesse';
 
 /** One start page and what its hero has to say. */
 type Fassung = {
@@ -90,8 +98,6 @@ type Fassung = {
    * language is measured for.
    */
   breitestesWort: string;
-  /** The children of the hero text block, in the order of the document. */
-  kinder: string[];
   /** The heading of the card „Dein Feuerstahl-Set“ in the hero (its H2). */
   karte: string;
   /** The words of the heading per line, at every width: one part per line. */
@@ -126,7 +132,6 @@ const DEUTSCH: Fassung = {
   ],
   kicker: /Unabhängig\.\s*Ohne\s+Werbung\.\s*Mit\s+Quellen\./i,
   breitestesWort: 'vergleichen,',
-  kinder: ['h1.hero-titel', 'p.hero-unter', 'section.dein-set', 'p.lead.hero-lead', 'p.hero-knoepfe'],
   karte: 'Dein Feuerstahl-Set',
   teile: [['Feuerstahl'], ['vergleichen,'], ['auswählen,'], ['verbessern']],
   stimme: {
@@ -164,7 +169,6 @@ const ENGLISCH: Fassung = {
   ],
   kicker: /Independent\.\s*No\s+advertising\.\s*With\s+sources\./i,
   breitestesWort: 'Ferro rods:',
-  kinder: ['h1.hero-titel', 'p.hero-unter', 'section.dein-set', 'p.lead.hero-lead', 'p.hero-knoepfe'],
   karte: 'Your ferro rod set',
   teile: [['Ferro', 'rods:'], ['compare,'], ['choose,'], ['improve']],
   stimme: {
@@ -175,6 +179,54 @@ const ENGLISCH: Fassung = {
 };
 
 const FASSUNGEN = [DEUTSCH, ENGLISCH];
+
+/** The children of the hero text block, the same on both pages. */
+const TEIL = {
+  titel: 'h1.hero-titel',
+  unter: 'p.hero-unter',
+  lead: 'p.lead.hero-lead',
+  knoepfe: 'p.hero-knoepfe',
+  karte: 'section.dein-set',
+} as const;
+/**
+ * Their order in the document, which is the order on the screen from a hero of 60rem: since 29 December 2026 the card
+ * last, centred below the buttons (so Tab follows what is seen there in every browser).
+ */
+const KINDER = [TEIL.titel, TEIL.unter, TEIL.lead, TEIL.knoepfe, TEIL.karte];
+/** Their order on the screen, top to bottom, in a hero narrower than 60rem: the card between subheading and intro. */
+const KINDER_SCHMAL = [TEIL.titel, TEIL.unter, TEIL.karte, TEIL.lead, TEIL.knoepfe];
+/**
+ * Width of the card from a hero of 60rem, in rem: at least 40 at 1280 px and wherever that layout applies (the operator
+ * wanted it larger there), at most 44 (his draft of 29 December 2026, .claude/rules/startseite.md).
+ */
+const KARTE_BREIT = { min: 40, max: 44 };
+
+/**
+ * Where the room above the heading could part from the place of the card. The card moves below the buttons at a hero
+ * of 60rem (global.css, "The card in the hero": a container query against the hero, in the rem of the root), and with
+ * anchor positioning the padding above the hero goes at the same width ("Wide screens from 48rem": a container query
+ * against .startseite, as wide as the hero). A media query on 60rem took the viewport instead, in 16 px per rem unless
+ * the browser font size is set, and parted from the card where the hero is narrower than 60rem while the viewport is
+ * not: with a classic scrollbar (15 px in Chromium on Linux and Windows, at 960 px), and with a root font size of 150 %
+ * (60rem 1440 px for the hero, 960 px for a media query). Per type size of SCHRIFTEN in schriftgroesse.ts
+ * (SCHRIFTGROESSEN here) the viewport widths, with the width of the scrollbar added (balken) or not, and whether the
+ * hero is 60rem wide or more there (ab60). At each, a media query on 60rem would take the screen as wide.
+ */
+const RAUM_UND_KARTE: Record<string, { breite: number; balken: boolean; ab60: boolean }[]> = {
+  'the default font size': [
+    { breite: 960, balken: false, ab60: false },
+    { breite: 960, balken: true, ab60: true },
+  ],
+  'browser font size 24 px': [
+    { breite: 1440, balken: false, ab60: false },
+    { breite: 1440, balken: true, ab60: true },
+  ],
+  'root font size 150 %': [
+    { breite: 1280, balken: false, ab60: false },
+    { breite: 1440, balken: false, ab60: false },
+    { breite: 1440, balken: true, ab60: true },
+  ],
+};
 
 /**
  * Claim and title of the German start page, decided by the operator on 1 Dec 2026: the claim is the wording of the
@@ -348,7 +400,7 @@ for (const f of FASSUNGEN) {
       expect(normal(await page.locator('.hero h1 .hero-wortlaut').textContent())).toBe(f.ueberschrift);
     });
 
-    test('the hero holds the heading, the subheading, the card, the intro and the buttons, in this order and nothing else; on the screen one below the other with room around the card, from a hero of 60rem the card right of the intro and the buttons', async ({
+    test('the hero holds the heading, the subheading, the intro, the buttons and the card, in this order in the document and nothing else; on the screen one below the other, below a hero of 60rem the card between the subheading and the intro, from 60rem centred below the buttons and 40 to 44rem wide, with room around it', async ({
       page,
     }) => {
       await startseite(page, f);
@@ -357,57 +409,64 @@ for (const f of FASSUNGEN) {
         .evaluate((inhalt) =>
           [...inhalt.children].map((el) => `${el.localName}${[...el.classList].map((c) => `.${c}`).join('')}`),
         );
-      expect(kinder).toEqual(f.kinder);
-      // Also on the screen, without overlap: below 60rem top to bottom; from 60rem heading and subheading, then the
-      // intro with the buttons below it and the card beside them, starting at the top of the intro.
-      const lage = await page.locator('.hero').evaluate((hero) => {
+      expect(kinder, 'children of the text block in the document').toEqual(KINDER);
+      // Also on the screen, without overlap: below 60rem top to bottom in the order of KINDER_SCHMAL, each at the left
+      // edge of the text block; from 60rem in the order of the document, the card centred in the text block.
+      const lage = await page.locator('.hero').evaluate((hero, kinder) => {
         const s = getComputedStyle(hero);
         const breite = hero.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const inhalt = hero.querySelector('.hero-inhalt')!;
+        const is = getComputedStyle(inhalt);
+        const ib = inhalt.getBoundingClientRect();
         return {
           ab60rem: breite >= 60 * rem,
           rem,
-          kaesten: [...hero.querySelectorAll('.hero-inhalt > *')].map((el) => {
-            const r = el.getBoundingClientRect();
-            return { oben: r.top, unten: r.bottom, links: r.left, rechts: r.right };
-          }),
+          // the content box of the text block, in which the card is centred
+          block: { links: ib.left + parseFloat(is.paddingLeft), rechts: ib.right - parseFloat(is.paddingRight) },
+          kaesten: Object.fromEntries(
+            kinder.map((sel) => {
+              const r = inhalt.querySelector(`:scope > ${sel}`)!.getBoundingClientRect();
+              return [sel, { oben: r.top, unten: r.bottom, links: r.left, rechts: r.right }];
+            }),
+          ),
         };
-      });
+      }, KINDER);
       const k = lage.kaesten;
-      expect(k).toHaveLength(f.kinder.length);
-      const [h1, unter, karte, lead, knoepfe] = k;
+      const [titel, unter, lead, knoepfe, karte] = KINDER.map((sel) => k[sel]);
       const text = JSON.stringify(lage);
       // the project widths: 360 px below, 1280 px from 60rem
       expect(lage.ab60rem, `hero of 60rem or more; ${text}`).toBe((page.viewportSize()?.width ?? 0) >= 960);
-      expect(unter.oben, `the subheading below the heading; ${text}`).toBeGreaterThanOrEqual(h1.unten);
-      expect(knoepfe.oben, `the buttons below the intro; ${text}`).toBeGreaterThanOrEqual(lead.unten);
+      const reihe = lage.ab60rem ? KINDER : KINDER_SCHMAL;
+      for (const [i, sel] of reihe.entries())
+        if (i > 0)
+          expect(k[sel].oben, `${sel} below ${reihe[i - 1]} on the screen; ${text}`).toBeGreaterThanOrEqual(
+            k[reihe[i - 1]].unten,
+          );
       // Room between the card and what lies around it (in the preview the paragraph below it touched it).
       const luft = lage.rem;
-      expect(karte.oben - unter.unten, `room between the subheading and the card; ${text}`).toBeGreaterThanOrEqual(
-        luft,
-      );
       if (lage.ab60rem) {
         expect(lead.oben - unter.unten, `room between the subheading and the intro; ${text}`).toBeGreaterThanOrEqual(
           luft,
         );
+        expect(karte.oben - knoepfe.unten, `room between the buttons and the card; ${text}`).toBeGreaterThanOrEqual(
+          luft,
+        );
+        for (const sel of [TEIL.unter, TEIL.lead, TEIL.knoepfe])
+          expect(k[sel].links, `${sel} at the left edge; ${text}`).toBeCloseTo(titel.links, 0);
         expect(
-          Math.abs(karte.oben - lead.oben),
-          `the card starts at the top of the intro; ${text}`,
-        ).toBeLessThanOrEqual(0.5);
-        expect(
-          karte.links - Math.max(lead.rechts, knoepfe.rechts),
-          `room between the intro and the buttons and the card beside them; ${text}`,
-        ).toBeGreaterThanOrEqual(luft);
+          (karte.links + karte.rechts) / 2 - (lage.block.links + lage.block.rechts) / 2,
+          `middle of the card off the middle of the text block; ${text}`,
+        ).toBeCloseTo(0, 0);
         const breiteRem = (karte.rechts - karte.links) / lage.rem;
-        expect(breiteRem, `width of the card in rem; ${text}`).toBeGreaterThanOrEqual(24);
-        expect(breiteRem, `width of the card in rem; ${text}`).toBeLessThanOrEqual(28);
+        expect(breiteRem, `width of the card in rem; ${text}`).toBeGreaterThanOrEqual(KARTE_BREIT.min);
+        expect(breiteRem, `width of the card in rem; ${text}`).toBeLessThanOrEqual(KARTE_BREIT.max);
       } else {
+        expect(karte.oben - unter.unten, `room between the subheading and the card; ${text}`).toBeGreaterThanOrEqual(
+          luft,
+        );
         expect(lead.oben - karte.unten, `room between the card and the intro; ${text}`).toBeGreaterThanOrEqual(luft);
-        for (const [i, e] of k.entries()) {
-          expect(e.links, `element ${i + 1} at the left edge; ${text}`).toBeCloseTo(h1.links, 0);
-          if (i > 0)
-            expect(e.oben, `element ${i + 1} below element ${i}; ${text}`).toBeGreaterThanOrEqual(k[i - 1].unten);
-        }
+        for (const sel of KINDER) expect(k[sel].links, `${sel} at the left edge; ${text}`).toBeCloseTo(titel.links, 0);
       }
     });
 
@@ -441,11 +500,13 @@ for (const f of FASSUNGEN) {
       ).toBeVisible();
     });
 
-    test('the intro is exactly the approved text, in one paragraph without markup right after the card, and the old hero text is gone from the hero but for the sentence of the card', async ({
+    test('the intro is exactly the approved text, in one paragraph without markup right after the subheading in the document, and the old hero text is gone from the hero but for the sentence of the card', async ({
       page,
     }) => {
       await startseite(page, f);
-      const lead = page.locator('.hero .hero-unter + section.dein-set + p.lead.hero-lead');
+      // In the document right after the subheading since 29 December 2026 (the card follows the buttons); on narrow
+      // screens it is shown below the card (KINDER_SCHMAL).
+      const lead = page.locator('.hero .hero-unter + p.lead.hero-lead');
       await expect(lead).toHaveCount(1);
       expect(normal(await lead.textContent())).toBe(f.fliesstext);
       expect(await lead.evaluate((p) => p.querySelector('*')?.localName ?? null), 'no markup inside').toBeNull();
@@ -525,54 +586,202 @@ for (const f of FASSUNGEN) {
 // last in both. Which articles are translated is read from the source files, so the expectation follows when a
 // translation is published or withdrawn; tests/unit/startseite-knoepfe.test.ts covers the cases the real articles do
 // not show. Each target answers with its page, and its heading is the title of that article (for the comparison and the
-// set finder the h1 in hero-knoepfe.ts, that of the comparison from seitenkoepfe.ts). In the same page load, opened at
-// 1280 × 850 (the card beside the intro and the buttons, operator's decision of 29 December 2026), every button lies
-// wholly in the first screen, as loaded and not scrolled, in the page font of the run, which goes into the
-// annotations, except in German in DejaVu Sans (ENDE_DE_DEJAVU); then on a phone (390 × 844, CLAUDE.md,
-// "Übersichtlichkeit bei sichtbaren Änderungen") the heading and the subheading, the main message, lie wholly in the
-// first screen (the buttons below it there, the operator's choice: where they end goes into the annotations).
-/** The first screen of a desktop, in which the buttons of the hero have to be (operator, 29 December 2026). */
-const DESKTOP_SCHIRM = { width: 1280, height: 850 };
+// set finder the h1 in hero-knoepfe.ts, that of the comparison from seitenkoepfe.ts). One page load with normal motion,
+// opened at 959 × 850 (TAB_GELADEN, the card shown above intro and buttons): at once, nothing resized before, the
+// keyboard (heroTabfolge): Tab goes through the controls of the hero in the order of the document, the buttons and then
+// the three links of the card, and on out of the hero; Shift+Tab from there goes back the same way. A page freshly
+// loaded below 60rem is where reading-flow (in the text block there until 29 December 2026) had Chromium skip the
+// buttons. Then on a phone (390 × 844, CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"), at the top of the
+// page, the heading and the subheading, the main message, lie wholly in the first screen (the buttons below it there,
+// the operator's choice: where they end goes into the annotations), and the keyboard goes the same way. Then at
+// 1280 × 850 (the card centred below the buttons, operator's decision of 29 December 2026), at the top of the page,
+// every button lies wholly in the first screen and the top of the card in it, in the page font of the run, which goes
+// into the annotations, German in DejaVu Sans too (since 29 December 2026 the hero has no padding above the heading
+// from 60rem: in German in DejaVu Sans the buttons end at about 824 px there, before at 872 px, an exception that is
+// gone); last the keyboard there, the same order.
 /**
- * The one exception to the first screen at 1280 × 850, as narrow as it goes: German, with the intro and the buttons
- * rendered in DejaVu Sans alone (the widest fallback font and the font of the CI). There the three buttons do not fit
- * in one row beside the card, the third wraps (comment on .hero-knoepfe in global.css), and the lowest ends below the
- * first screen. Measured on 29 December 2026: "Set finden" and "Feuerstahl richtig benutzen" from 826.53 to 872.28 px,
- * "Gemessene Sets vergleichen" from 884.28 to 930.03 px (in Inter all three end at 839 px, in English at 839 px in
- * DejaVu Sans as well); before the card moved into the hero the last button ended there at 910 px. The layout stays as
- * it is, an exception told to the operator before he ordered the merge (.claude/rules/startseite.md, 29 December
- * 2026). So in that case only, the lowest button may end by `unten`, just above the 930.03 px measured, so that one more
- * row of buttons (57.75 px) or a larger gap or margin above them fails, and the top of the set finder button, the
- * primary one, has to lie in the first screen still. Every other font in German and every font in English keep the
- * first screen as the limit.
+ * The first screen of a desktop, in which the buttons of the hero and the top of the card have to be (operator, 29
+ * December 2026).
  */
-const ENDE_DE_DEJAVU = { sprache: 'de', schrift: 'DejaVu Sans', unten: 931 } as const;
+const DESKTOP_SCHIRM = { width: 1280, height: 850 };
 /** The first screen of a phone (CLAUDE.md), in which the main message of the hero has to be. */
 const HANDY = { width: 390, height: 844 };
+/**
+ * The width the keyboard check loads the page at: the widest hero below 60rem at the default type size (the card shown
+ * above intro and buttons, the buttons in a row). Freshly loaded at 768 or 959 px reading-flow had Chromium skip the
+ * buttons with Tab every time, at 390 px only a second or more after loading (measured on 29 December 2026). Then the
+ * keyboard on the phone of HANDY and on the desktop of DESKTOP_SCHIRM, resized (960 px, the other side of 60rem, is
+ * left out for speed).
+ */
+const TAB_GELADEN = 959;
+
+/** The control of the hero that has the focus (a button by its text, a link of the card by its word), '' outside. */
+const heroFokus = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement;
+    if (!el?.closest('section.hero')) return '';
+    const text = (el.matches('a.knopf') ? el : (el.querySelector('strong') ?? el)).textContent ?? '';
+    return text.replace(/\s+/g, ' ').trim();
+  });
+
+/**
+ * The keyboard in the hero as laid out now: the controls of the hero by their names (a.knopf by its text, a link of the
+ * card by its word; everything focusable in the hero has to be one of them), the names Tab reaches in the hero coming
+ * from above (from the last control shown before the hero, the language switch of the header, focused by script:
+ * outside the hero, as for a reader coming from the top), up to the first control after the hero, and those Shift+Tab
+ * reaches from there back out of the hero.
+ */
+async function heroTabfolge(page: Page) {
+  const kontrolle = await page.evaluate(() => {
+    const hero = document.querySelector('section.hero')!;
+    const name = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const fokussierbar = [
+      ...hero.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'),
+    ];
+    const davor = [
+      ...document.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter(
+      (el) =>
+        hero.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING &&
+        el.checkVisibility({ visibilityProperty: true }),
+    );
+    const start = davor.at(-1)!;
+    start.focus();
+    return {
+      knoepfe: [...hero.querySelectorAll('a.knopf')].map(name),
+      set: [...hero.querySelectorAll('.fs-funken a strong')].map(name),
+      andere: fokussierbar.filter((el) => !el.matches('a.knopf, .fs-funken a')).map((el) => el.outerHTML.slice(0, 80)),
+      start: { imHero: hero.contains(start), fokus: document.activeElement === start },
+    };
+  });
+  const vor: string[] = [];
+  for (let n = 0; n < 60; n++) {
+    await page.keyboard.press('Tab');
+    const name = await heroFokus(page);
+    if (name) vor.push(name);
+    else if (vor.length > 0) break;
+  }
+  const zurueck: string[] = [];
+  for (let n = 0; n < 20; n++) {
+    await page.keyboard.press('Shift+Tab');
+    const name = await heroFokus(page);
+    if (!name) break;
+    zurueck.push(name);
+  }
+  return { ...kontrolle, vor, zurueck };
+}
 
 for (const f of FASSUNGEN) {
   // The buttons do not depend on the colour scheme, and the viewport is set: each page in one project (projekte.ts).
   test.describe(`${f.name} start page hero: buttons`, EIN_PROJEKT[f.sprache], () => {
     test(
       f.sprache === 'de'
-        ? `three buttons, to the set finder (primary), to "Feuerstahl richtig benutzen" and to the comparison, in this order, all in the first screen at 1280 × 850, except in DejaVu Sans: there the set finder button starts in it and the lowest ends by ${ENDE_DE_DEJAVU.unten} px; the heading and the subheading in the first screen of a phone`
-        : 'the set finder button (primary), then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the comparison button, all in the first screen at 1280 × 850; the heading and the subheading in the first screen of a phone',
+        ? 'three buttons, to the set finder (primary), to "Feuerstahl richtig benutzen" and to the comparison, in this order, all and the top of the card in the first screen at 1280 × 850; the heading and the subheading in the first screen of a phone; Tab and Shift+Tab go through the buttons and then the card in the order of the document, also on a page loaded below 60rem'
+        : 'the set finder button (primary), then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the comparison button, all and the top of the card in the first screen at 1280 × 850; the heading and the subheading in the first screen of a phone; Tab and Shift+Tab go through the buttons and then the card in the order of the document, also on a page loaded below 60rem',
       async ({ page, request, baseURL }) => {
         // For German every target is a published German article, or heroKnoepfe throws.
         const { da, fehlen } = heroKnoepfe(f.sprache);
         const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
-        await page.setViewportSize(DESKTOP_SCHIRM);
+        // Loaded at TAB_GELADEN × 850 with normal motion (the sparks of the heading and of the card may play): the
+        // widest hero below 60rem, the card shown above intro and buttons.
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.setViewportSize({ width: TAB_GELADEN, height: DESKTOP_SCHIRM.height });
         await startseite(page, f);
-        // As loaded: the first screen at 1280 × 850, nothing scrolled; every button wholly inside it (exception:
-        // ENDE_DE_DEJAVU).
+        expect(
+          await page.evaluate(() => matchMedia('(prefers-reduced-motion: no-preference)').matches),
+          'normal motion',
+        ).toBe(true);
+        const unten = (liste: { unten: number }[]) => Math.max(...liste.map((k) => k.unten)).toFixed(1);
+        // The buttons and the top of the card as they lie in the viewport.
         const knoepfeMessen = () =>
-          page.locator('.hero a.knopf').evaluateAll((knoepfe) => ({
+          page.locator('.hero').evaluate((hero) => ({
             fenster: [innerWidth, innerHeight, scrollY],
-            knoepfe: knoepfe.map((k) => {
+            knoepfe: [...hero.querySelectorAll('a.knopf')].map((k) => {
               const r = k.getBoundingClientRect();
               return { text: (k.textContent ?? '').replace(/\s+/g, ' ').trim(), oben: r.top, unten: r.bottom };
             }),
+            karte: hero.querySelector('section.dein-set')!.getBoundingClientRect().top,
           }));
+        // Resized, back at the top of the page, laid out. Tab scrolls the page, smoothly with normal motion: first that
+        // scroll has ended (the page still for three frames), or it would go on after the scroll to the top.
+        const neuesFenster = async (groesse: { width: number; height: number }) => {
+          await page.evaluate(
+            () =>
+              new Promise<void>((fertig) => {
+                let y = scrollY;
+                let still = 0;
+                let frames = 0;
+                const schritt = () => {
+                  still = scrollY === y ? still + 1 : 0;
+                  y = scrollY;
+                  if (still >= 3 || ++frames > 600) fertig();
+                  else requestAnimationFrame(schritt);
+                };
+                requestAnimationFrame(schritt);
+              }),
+          );
+          await page.setViewportSize(groesse);
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+          await ausgelegt(page);
+        };
+
+        // The keyboard (heroTabfolge): in the order of the document, both ways, the buttons and then the links of the
+        // card, at every width. First on the page as loaded, nothing resized before (where reading-flow had Chromium
+        // skip the buttons), then on a phone and on the desktop, resized.
+        const tasten: Record<number, unknown> = {};
+        const soll: Record<number, unknown> = {};
+        const tastatur = async (breite: number) => {
+          const ab60rem = await page
+            .locator('.hero')
+            .evaluate(
+              (hero, rem60) =>
+                hero.clientWidth -
+                  parseFloat(getComputedStyle(hero).paddingLeft) -
+                  parseFloat(getComputedStyle(hero).paddingRight) >=
+                rem60 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+              60,
+            );
+          const { knoepfe, set, andere, start, vor, zurueck } = await heroTabfolge(page);
+          const reihe = [...knoepfe, ...set];
+          tasten[breite] = { ab60rem, andere, start, knoepfe: knoepfe.length, set: set.length, vor, zurueck };
+          soll[breite] = {
+            ab60rem: breite >= 960,
+            andere: [],
+            start: { imHero: false, fokus: true },
+            knoepfe: da.length,
+            set: 3,
+            vor: reihe,
+            zurueck: [...reihe].reverse(),
+          };
+        };
+        await tastatur(TAB_GELADEN);
+
+        // On a phone, at the top of the page: the heading and the subheading wholly in the first screen.
+        await neuesFenster(HANDY);
+        const handy = await page.locator('.hero').evaluate((hero) => ({
+          fenster: [innerWidth, innerHeight, scrollY],
+          botschaft: ['h1', '.hero-unter'].map((sel) => {
+            const r = hero.querySelector(sel)!.getBoundingClientRect();
+            return { sel, oben: r.top, unten: r.bottom };
+          }),
+        }));
+        const knoepfeHandy = await knoepfeMessen();
+        test.info().annotations.push({
+          type: `hero on a phone (${HANDY.width} × ${HANDY.height})`,
+          description: `/${f.pfad}: subheading ends at ${unten(handy.botschaft)} px, lowest button at ${unten(knoepfeHandy.knoepfe)} px (below the first screen by the operator's choice)`,
+        });
+        expect(handy.fenster, 'viewport of a phone, not scrolled').toEqual([HANDY.width, HANDY.height, 0]);
+        expect(
+          handy.botschaft.filter((k) => k.oben < 0 || k.unten > HANDY.height),
+          `heading and subheading not wholly in the first screen (${HANDY.width} × ${HANDY.height})`,
+        ).toEqual([]);
+        await tastatur(HANDY.width);
+
+        // The first screen at 1280 × 850, at the top of the page: every button wholly inside it and the top of the card
+        // in it, whatever the font.
+        await neuesFenster(DESKTOP_SCHIRM);
         const schirm = await knoepfeMessen();
         expect(schirm.fenster, 'viewport of 1280 × 850, not scrolled').toEqual([
           DESKTOP_SCHIRM.width,
@@ -583,29 +792,18 @@ for (const f of FASSUNGEN) {
           schirm.knoepfe.map((k) => k.text),
           'buttons measured',
         ).toEqual(da.map((k) => k.text));
-        const schriften = await schriftenVon(page, ['.hero-lead', '.hero a.knopf']);
-        const unten = (liste: { unten: number }[]) => Math.max(...liste.map((k) => k.unten)).toFixed(1);
-        // The exception (ENDE_DE_DEJAVU) by the fonts really rendered: German, intro and buttons in DejaVu Sans alone.
-        const ausnahme =
-          f.sprache === ENDE_DE_DEJAVU.sprache &&
-          schriften['.hero a.knopf'].length > 0 &&
-          [...schriften['.hero-lead'], ...schriften['.hero a.knopf']].every((s) => s === ENDE_DE_DEJAVU.schrift);
-        const grenze = ausnahme ? ENDE_DE_DEJAVU.unten : DESKTOP_SCHIRM.height;
+        const schriften = await schriftenVon(page, ['.hero-lead', '.hero a.knopf', '.dein-set h2']);
         test.info().annotations.push({
-          type: `hero buttons in the first screen (${DESKTOP_SCHIRM.width} × ${DESKTOP_SCHIRM.height})`,
-          description: `/${f.pfad}: lowest button ends at ${unten(schirm.knoepfe)} px (limit ${grenze} px${ausnahme ? `, the exception for German in ${ENDE_DE_DEJAVU.schrift}` : ''}); intro in ${schriften['.hero-lead'].join(', ')}, buttons in ${schriften['.hero a.knopf'].join(', ')}`,
+          type: `hero buttons and card in the first screen (${DESKTOP_SCHIRM.width} × ${DESKTOP_SCHIRM.height})`,
+          description: `/${f.pfad}: lowest button ends at ${unten(schirm.knoepfe)} px, the card starts at ${schirm.karte.toFixed(1)} px; intro in ${schriften['.hero-lead'].join(', ')}, buttons in ${schriften['.hero a.knopf'].join(', ')}, heading of the card in ${schriften['.dein-set h2'].join(', ')}`,
         });
         expect(
-          schirm.knoepfe.filter((k) => k.oben < 0 || k.unten > grenze),
-          ausnahme
-            ? `buttons above the screen or ending below ${grenze} px (German in ${ENDE_DE_DEJAVU.schrift}, ${DESKTOP_SCHIRM.width} × ${DESKTOP_SCHIRM.height})`
-            : `buttons not wholly in the first screen (${DESKTOP_SCHIRM.width} × ${DESKTOP_SCHIRM.height}); fonts ${schriften['.hero a.knopf'].join(', ')}`,
-        ).toEqual([]);
-        const setfinder = schirm.knoepfe.find((k) => k.text === SETFINDER_KNOPF[f.sprache].text);
-        expect(
-          setfinder?.oben,
-          `top of the set finder button in the first screen (${DESKTOP_SCHIRM.height} px)`,
-        ).toBeLessThan(DESKTOP_SCHIRM.height);
+          {
+            knoepfe: schirm.knoepfe.filter((k) => k.oben < 0 || k.unten > DESKTOP_SCHIRM.height),
+            karte: schirm.karte >= 0 && schirm.karte < DESKTOP_SCHIRM.height,
+          },
+          `buttons not wholly in the first screen (${DESKTOP_SCHIRM.width} × ${DESKTOP_SCHIRM.height}), the top of the card in it (at ${schirm.karte.toFixed(1)} px); fonts ${schriften['.hero a.knopf'].join(', ')}`,
+        ).toEqual({ knoepfe: [], karte: true });
         const buttons = page.locator('.hero .hero-lead + p.hero-knoepfe > *');
         await expect(buttons, 'texts of the buttons in order').toHaveText(da.map((k) => k.text));
         for (const [i, k] of da.entries()) {
@@ -631,26 +829,12 @@ for (const f of FASSUNGEN) {
           await expect(page.locator(`.hero a[href="${basis}${k.pfad}"]`), `${k.artikel}: link`).toHaveCount(0);
         }
 
-        // On a phone, still not scrolled: the heading and the subheading wholly in the first screen.
-        await page.setViewportSize(HANDY);
-        await ausgelegt(page);
-        const handy = await page.locator('.hero').evaluate((hero) => ({
-          fenster: [innerWidth, innerHeight, scrollY],
-          botschaft: ['h1', '.hero-unter'].map((sel) => {
-            const r = hero.querySelector(sel)!.getBoundingClientRect();
-            return { sel, oben: r.top, unten: r.bottom };
-          }),
-        }));
-        const knoepfeHandy = await knoepfeMessen();
-        test.info().annotations.push({
-          type: `hero on a phone (${HANDY.width} × ${HANDY.height})`,
-          description: `/${f.pfad}: subheading ends at ${unten(handy.botschaft)} px, lowest button at ${unten(knoepfeHandy.knoepfe)} px (below the first screen by the operator's choice)`,
-        });
-        expect(handy.fenster, 'viewport of a phone, not scrolled').toEqual([HANDY.width, HANDY.height, 0]);
+        // The keyboard on the desktop, last.
+        await tastatur(DESKTOP_SCHIRM.width);
         expect(
-          handy.botschaft.filter((k) => k.oben < 0 || k.unten > HANDY.height),
-          `heading and subheading not wholly in the first screen (${HANDY.width} × ${HANDY.height})`,
-        ).toEqual([]);
+          tasten,
+          `per width (${TAB_GELADEN} px as loaded): hero of 60rem or more, other controls in the hero, the start of Tab (outside the hero, focused), the buttons and the links of the card, what Tab reaches in the hero from the top and Shift+Tab from after it`,
+        ).toEqual(soll);
       },
     );
   });
@@ -1127,24 +1311,110 @@ for (const f of FASSUNGEN) {
   const ein = EIN_PROJEKT[f.sprache];
   test.describe(`${f.name} start page hero: spacing above the heading`, ein, () => {
     for (const breite of ALLE) {
-      test(`the heading starts where the hero padding ends, with room above it, at ${breite} px width`, async ({
+      test(`the heading starts where the hero padding ends, ${breite >= 960 ? 'at the top of the hero (no padding above it from a hero of 60rem)' : 'with room above it'}, at ${breite} px width`, async ({
         page,
       }) => {
         await startseite(page, f, breite);
         const lage = await page.locator('.hero').evaluate((hero) => {
           const h1 = hero.querySelector('h1')!;
           const s = getComputedStyle(hero);
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
           return {
             abstand: h1.getBoundingClientRect().top - hero.getBoundingClientRect().top,
             polster: parseFloat(s.paddingTop),
-            rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+            rem,
+            ab60rem: hero.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) >= 60 * rem,
           };
         });
-        // Nothing left over from the removed line (no margin, no empty element) and not glued to the top edge.
+        // Nothing left over from the removed line (no margin, no empty element).
         expect(lage.abstand, `gap above the heading; hero padding ${lage.polster} px`).toBeCloseTo(lage.polster, 0);
-        expect(lage.abstand).toBeGreaterThanOrEqual(2 * lage.rem);
+        // the widths of the projects: from 960 px a hero of 60rem
+        expect(lage.ab60rem, 'hero of 60rem or more').toBe(breite >= 960);
+        // Below 60rem not glued to the top edge. From 60rem no padding above the heading (operator, 29 December 2026;
+        // with anchor positioning, which Chromium has), so that the buttons and the top of the card lie in the first
+        // screen at 1280 × 850; the padding of the heading there leaves room above its letters (no word cut off at the
+        // top: hero-funken.spec.ts).
+        if (lage.ab60rem) expect(lage.polster, 'hero padding above the heading').toBe(0);
+        else expect(lage.abstand, 'gap above the heading').toBeGreaterThanOrEqual(2 * lage.rem);
       });
     }
+  });
+
+  // With a classic scrollbar (Chromium in Playwright hides it unless told otherwise, so these checks start a browser of
+  // their own that shows it) and at each type size of SCHRIFTGROESSEN, one page load each, resized to the widths of
+  // RAUM_UND_KARTE. They take their own browser and context, so the project does not enter.
+  test.describe(`${f.name} start page hero: the room above the heading goes with the place of the card`, ein, () => {
+    test('with a classic scrollbar and with larger type: no padding above the hero exactly where the card stands below the buttons, and above the intro the heading keeps its room', async ({
+      playwright,
+      browserName,
+      launchOptions,
+      baseURL,
+    }) => {
+      const browser = await playwright[browserName].launch({
+        ...launchOptions,
+        ignoreDefaultArgs: ['--hide-scrollbars'],
+      });
+      try {
+        const faelle: { fall: string; lage: Record<string, unknown> }[] = [];
+        const soll: { fall: string; lage: Record<string, unknown> }[] = [];
+        for (const schrift of SCHRIFTGROESSEN) {
+          const breiten = RAUM_UND_KARTE[schrift.name];
+          expect(breiten, `widths for ${schrift.name}`).toBeDefined();
+          const page = await (await browser.newContext({ baseURL })).newPage();
+          await laden(page, schrift, { pfad: f.pfad, breite: breiten[0].breite });
+          const balken = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+          // Control: the scrollbar takes room.
+          expect(balken, `${schrift.name}: width of the scrollbar, px`).toBeGreaterThan(0);
+          for (const { breite, balken: mit, ab60 } of breiten) {
+            const viewport = breite + (mit ? balken : 0);
+            await page.setViewportSize({ width: viewport, height: page.viewportSize()!.height });
+            await ausgelegt(page);
+            const lage = await page.locator('.hero').evaluate((hero) => {
+              const s = getComputedStyle(hero);
+              const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+              const kasten = (sel: string) => hero.querySelector(sel)!.getBoundingClientRect();
+              const [karte, knoepfe, lead, h1] = ['section.dein-set', '.hero-knoepfe', '.hero-lead', 'h1'].map(kasten);
+              const polster = parseFloat(s.paddingTop);
+              const oben = h1.top - hero.getBoundingClientRect().top;
+              return {
+                media60: matchMedia('(width >= 60rem)').matches,
+                ab60: hero.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) >= 60 * rem,
+                karte:
+                  karte.top >= knoepfe.bottom
+                    ? 'below the buttons'
+                    : karte.bottom <= lead.top
+                      ? 'above the intro'
+                      : `elsewhere (top ${karte.top})`,
+                ohnePolster: polster === 0,
+                // As below 60rem (the spacing above): 2rem or more, all of it padding of the hero.
+                raumOben: oben >= 2 * rem && Math.abs(oben - polster) < 0.5,
+                text: `hero ${hero.clientWidth} px in a viewport of ${innerWidth} px, ${rem} px per rem; padding ${polster} px, heading ${oben.toFixed(1)} px below the top of the hero`,
+              };
+            });
+            const fall = `${schrift.name}, ${breite} px${mit ? ` and the scrollbar (${viewport} px)` : ` (scrollbar ${balken} px)`}`;
+            faelle.push({ fall, lage });
+            soll.push({
+              fall,
+              lage: {
+                media60: true,
+                ab60,
+                karte: ab60 ? 'below the buttons' : 'above the intro',
+                ohnePolster: ab60,
+                raumOben: !ab60,
+                text: expect.any(String),
+              },
+            });
+          }
+          await page.context().close();
+        }
+        expect(
+          faelle,
+          `per case: a media query on 60rem would take it as wide, the hero 60rem wide or more, where the card stands, no padding above the hero, room above the heading; ${faelle.map(({ fall, lage }) => `${fall}: ${lage.text}`).join('; ')}`,
+        ).toEqual(soll);
+      } finally {
+        await browser.close();
+      }
+    });
   });
 
   test.describe(`${f.name} start page hero: the subheading reads as one`, ein, () => {
@@ -1869,8 +2139,8 @@ for (const f of FASSUNGEN) {
 // Wide screens for the layout check: DESKTOP_LAYOUT (hero-breiten.ts), also as a still picture: with reduced motion a
 // hero below 60rem moves the graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must
 // not let the page scroll. From a hero of 60rem (959 and 960 px are the two sides at the default type size) the card
-// stands right of the intro and the buttons, starting at the top of the intro; below, it stands between the subheading
-// and the intro over the full width. The frame of the sparks (from 48rem) ends above the card.
+// stands centred below the buttons, 40 to 44rem wide (KARTE_BREIT); below, it stands between the subheading and the
+// intro over the full width (KINDER_SCHMAL). The frame of the sparks (from 48rem) ends above the card and the intro.
 
 for (const f of FASSUNGEN) {
   // These checks set the width themselves and run in one project (projekte.ts).
@@ -1884,7 +2154,7 @@ for (const f of FASSUNGEN) {
       // From 48rem (768 px) the sparks start at the end of the first part of the heading; the heading stands one part
       // per line at every width.
       const neu = ab48(breite);
-      test(`the heading stands one part per line, ${neu ? 'at its usual size, the frame of the sparks starts at the end of the first part and reaches the subheading, not the card or the intro, and the text block sits as before' : 'text block and graphic sit as before'}, the card ${breite >= 960 ? 'beside the intro and the buttons' : 'below the subheading'} at ${name}`, async ({
+      test(`the heading stands one part per line, ${neu ? 'at its usual size, the frame of the sparks starts at the end of the first part and reaches the subheading, not the card or the intro, and the text block sits as before' : 'text block and graphic sit as before'}, the card ${breite >= 960 ? 'centred below the buttons' : 'below the subheading'} at ${name}`, async ({
         page,
       }) => {
         await page.emulateMedia({ reducedMotion: bewegung });
@@ -1892,59 +2162,78 @@ for (const f of FASSUNGEN) {
         expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(
           bewegung === 'reduce',
         );
-        const lage = await page.locator('.hero').evaluate((hero, ab48Abfrage) => {
-          const h = hero.getBoundingClientRect();
-          const schraege =
-            parseFloat(getComputedStyle(hero).paddingBottom) - parseFloat(getComputedStyle(hero).paddingTop);
-          const svg = hero.querySelector('.hero-funken')!;
-          const sv = getComputedStyle(svg);
-          const inhalt = [...hero.querySelectorAll('.hero-inhalt > *')].map(
-            (el) => el.getBoundingClientRect().toJSON() as DOMRect,
-          );
-          // Words of the heading per line (glyph boxes, grouped by their top).
-          const h1 = hero.querySelector('h1')!;
-          const woerter: { wort: string; oben: number }[] = [];
-          const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
-          for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
-            for (const wort of knoten.data.matchAll(/\S+/g)) {
-              const bereich = document.createRange();
-              bereich.setStart(knoten, wort.index);
-              bereich.setEnd(knoten, wort.index + wort[0].length);
-              const r = bereich.getBoundingClientRect();
-              if (r.width > 0) woerter.push({ wort: wort[0], oben: r.top });
+        const lage = await page.locator('.hero').evaluate(
+          (hero, [ab48Abfrage, kinder]) => {
+            const h = hero.getBoundingClientRect();
+            // The slant of the lower edge (--hero-schraege) as laid out, measured by a probe of that height in the hero
+            // (from 60rem the hero has no padding above the heading, so the paddings no longer give it).
+            const probe = document.createElement('div');
+            probe.style.position = 'absolute';
+            probe.style.height = 'var(--hero-schraege)';
+            hero.append(probe);
+            const schraege = probe.getBoundingClientRect().height;
+            probe.remove();
+            const svg = hero.querySelector('.hero-funken')!;
+            const sv = getComputedStyle(svg);
+            const block = hero.querySelector('.hero-inhalt')!;
+            const bs = getComputedStyle(block);
+            const bk = block.getBoundingClientRect();
+            // The children of the text block by their selectors (KINDER), and the content box of the block.
+            const inhalt = Object.fromEntries(
+              kinder.map((sel) => [
+                sel,
+                block.querySelector(`:scope > ${sel}`)!.getBoundingClientRect().toJSON() as DOMRect,
+              ]),
+            );
+            const kinderZahl = block.children.length;
+            // Words of the heading per line (glyph boxes, grouped by their top).
+            const h1 = hero.querySelector('h1')!;
+            const woerter: { wort: string; oben: number }[] = [];
+            const gang = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+            for (let knoten = gang.nextNode() as Text | null; knoten; knoten = gang.nextNode() as Text | null) {
+              for (const wort of knoten.data.matchAll(/\S+/g)) {
+                const bereich = document.createRange();
+                bereich.setStart(knoten, wort.index);
+                bereich.setEnd(knoten, wort.index + wort[0].length);
+                const r = bereich.getBoundingClientRect();
+                if (r.width > 0) woerter.push({ wort: wort[0], oben: r.top });
+              }
             }
-          }
-          const zeilen: { oben: number; woerter: string[] }[] = [];
-          for (const w of woerter) {
-            const z = zeilen.find((z) => Math.abs(z.oben - w.oben) < 2);
-            if (z) z.woerter.push(w.wort);
-            else zeilen.push({ oben: w.oben, woerter: [w.wort] });
-          }
-          const rahmen = svg.closest('.hero-funken-rahmen') ?? svg;
-          const hs = getComputedStyle(hero);
-          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-          return {
-            ab60rem: hero.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight) >= 60 * rem,
-            rem,
-            ab48: matchMedia(ab48Abfrage).matches,
-            viewport: window.innerWidth,
-            schrift: parseFloat(getComputedStyle(h1).fontSize),
-            zeilen: zeilen.sort((a, b) => a.oben - b.oben).map((z) => z.woerter),
-            quelle: (h1.querySelector('.hero-funken-quelle')?.getBoundingClientRect().toJSON() ?? null) as DOMRect,
-            rahmen: rahmen.getBoundingClientRect().toJSON() as DOMRect,
-            rahmenPosition: getComputedStyle(rahmen).position,
-            hero: h.toJSON() as DOMRect,
-            schraege,
-            grafik: {
-              box: svg.getBoundingClientRect().toJSON() as DOMRect,
-              position: sv.position,
-              z: sv.zIndex,
-              float: sv.float,
-            },
-            inhalt,
-            ueberlauf: document.documentElement.scrollWidth - window.innerWidth,
-          };
-        }, AB48);
+            const zeilen: { oben: number; woerter: string[] }[] = [];
+            for (const w of woerter) {
+              const z = zeilen.find((z) => Math.abs(z.oben - w.oben) < 2);
+              if (z) z.woerter.push(w.wort);
+              else zeilen.push({ oben: w.oben, woerter: [w.wort] });
+            }
+            const rahmen = svg.closest('.hero-funken-rahmen') ?? svg;
+            const hs = getComputedStyle(hero);
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            return {
+              ab60rem: hero.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight) >= 60 * rem,
+              rem,
+              ab48: matchMedia(ab48Abfrage).matches,
+              viewport: window.innerWidth,
+              schrift: parseFloat(getComputedStyle(h1).fontSize),
+              zeilen: zeilen.sort((a, b) => a.oben - b.oben).map((z) => z.woerter),
+              quelle: (h1.querySelector('.hero-funken-quelle')?.getBoundingClientRect().toJSON() ?? null) as DOMRect,
+              rahmen: rahmen.getBoundingClientRect().toJSON() as DOMRect,
+              rahmenPosition: getComputedStyle(rahmen).position,
+              hero: h.toJSON() as DOMRect,
+              schraege,
+              grafik: {
+                box: svg.getBoundingClientRect().toJSON() as DOMRect,
+                position: sv.position,
+                z: sv.zIndex,
+                float: sv.float,
+              },
+              inhalt,
+              kinderZahl,
+              block: { links: bk.left + parseFloat(bs.paddingLeft), rechts: bk.right - parseFloat(bs.paddingRight) },
+              ueberlauf: document.documentElement.scrollWidth - window.innerWidth,
+            };
+          },
+          [AB48, KINDER] as const,
+        );
         const text = JSON.stringify(lage);
         expect(lage.ueberlauf, 'horizontal scrolling').toBeLessThanOrEqual(0);
         // The graphic is a picture behind the text, not in the text flow (on small screens it sits beside the last word).
@@ -1970,39 +2259,48 @@ for (const f of FASSUNGEN) {
           // 5.35em tall: it reaches down to the height of the subheading (the deep sparks fall there, right of its
           // text), and ends above the card and the intro.
           expect(r.height, `frame 5.35em tall; ${text}`).toBeCloseTo(5.35 * lage.schrift, 0);
-          expect(r.bottom, `frame reaches the subheading; ${text}`).toBeGreaterThan(lage.inhalt[1].top);
-          expect(r.bottom, `frame above the card; ${text}`).toBeLessThanOrEqual(lage.inhalt[2].top);
-          expect(r.bottom, `frame above the intro; ${text}`).toBeLessThanOrEqual(lage.inhalt[3].top);
+          expect(r.bottom, `frame reaches the subheading; ${text}`).toBeGreaterThan(lage.inhalt[TEIL.unter].top);
+          expect(r.bottom, `frame above the card; ${text}`).toBeLessThanOrEqual(lage.inhalt[TEIL.karte].top);
+          expect(r.bottom, `frame above the intro; ${text}`).toBeLessThanOrEqual(lage.inhalt[TEIL.lead].top);
           expect(r.right, `frame inside the hero; ${text}`).toBeLessThanOrEqual(lage.hero.right);
           expect(r.width, `frame of the sparks; ${text}`).toBeGreaterThan(0);
         } else {
-          // Its bottom sits on the slanted edge of the hero (padding-bottom minus padding-top is the slant).
+          // Its bottom sits on the slanted edge of the hero.
           expect(lage.grafik.box.bottom, text).toBeCloseTo(lage.hero.bottom - lage.schraege, 0);
         }
-        // The text block keeps its order and stays inside the hero, above the slant, from the same left edge; from a hero
-        // of 60rem the card (the third child) beside the intro and the buttons instead, from the top of the intro.
-        expect(lage.inhalt, text).toHaveLength(f.kinder.length);
+        // The text block stays inside the hero, above the slant, one below the other in the order seen (KINDER_SCHMAL
+        // below a hero of 60rem, KINDER from 60rem), from the same left edge; from 60rem the card centred in the text
+        // block below the buttons instead, KARTE_BREIT wide.
+        expect(lage.kinderZahl, `children of the text block; ${text}`).toBe(KINDER.length);
         expect(lage.ab60rem, `hero of 60rem or more; ${text}`).toBe(breite >= 960);
-        const [, unter, karte, lead, knoepfe] = lage.inhalt;
-        for (const [i, k] of lage.inhalt.entries()) {
-          const nebenan = lage.ab60rem && i === 2;
-          if (!nebenan) expect(k.left, `element ${i + 1}; ${text}`).toBeCloseTo(lage.inhalt[0].left, 0);
-          expect(k.right, `element ${i + 1}; ${text}`).toBeLessThanOrEqual(lage.hero.right);
-          expect(k.bottom, `element ${i + 1}; ${text}`).toBeLessThanOrEqual(lage.hero.bottom - lage.schraege);
-          const davor = lage.ab60rem && i === 3 ? unter : lage.inhalt[i - 1];
-          if (i > 0) expect(k.top, `element ${i + 1}; ${text}`).toBeGreaterThanOrEqual(davor.bottom);
+        const { [TEIL.titel]: titel, [TEIL.unter]: unter, [TEIL.knoepfe]: knoepfe, [TEIL.karte]: karte } = lage.inhalt;
+        const reihe = lage.ab60rem ? KINDER : KINDER_SCHMAL;
+        for (const [i, sel] of reihe.entries()) {
+          const k = lage.inhalt[sel];
+          if (!(lage.ab60rem && sel === TEIL.karte)) expect(k.left, `${sel}; ${text}`).toBeCloseTo(titel.left, 0);
+          expect(k.right, `${sel}; ${text}`).toBeLessThanOrEqual(lage.hero.right);
+          expect(k.bottom, `${sel}; ${text}`).toBeLessThanOrEqual(lage.hero.bottom - lage.schraege);
+          if (i > 0)
+            expect(k.top, `${sel} below ${reihe[i - 1]}; ${text}`).toBeGreaterThanOrEqual(
+              lage.inhalt[reihe[i - 1]].bottom,
+            );
         }
         if (lage.ab60rem) {
-          expect(karte.top, `the card from the top of the intro; ${text}`).toBeCloseTo(lead.top, 0);
-          expect(karte.left, `the card right of the intro and the buttons; ${text}`).toBeGreaterThanOrEqual(
-            Math.max(lead.right, knoepfe.right) + lage.rem,
+          expect(karte.top - knoepfe.bottom, `room between the buttons and the card; ${text}`).toBeGreaterThanOrEqual(
+            lage.rem,
           );
-          expect(karte.width / lage.rem, `width of the card in rem; ${text}`).toBeGreaterThanOrEqual(24);
-          expect(karte.width / lage.rem, `width of the card in rem; ${text}`).toBeLessThanOrEqual(28);
+          expect(
+            (karte.left + karte.right) / 2 - (lage.block.links + lage.block.rechts) / 2,
+            `middle of the card off the middle of the text block; ${text}`,
+          ).toBeCloseTo(0, 0);
+          expect(karte.width / lage.rem, `width of the card in rem; ${text}`).toBeGreaterThanOrEqual(KARTE_BREIT.min);
+          expect(karte.width / lage.rem, `width of the card in rem; ${text}`).toBeLessThanOrEqual(KARTE_BREIT.max);
         } else {
           expect(karte.right, `the card over the full width; ${text}`).toBeCloseTo(unter.right, 0);
         }
-        expect(lage.inhalt[0].top, text).toBeGreaterThan(lage.hero.top);
+        // The heading inside the hero, from 60rem at its top (no padding above it there).
+        expect(titel.top, `top of the heading inside the hero; ${text}`).toBeGreaterThanOrEqual(lage.hero.top - 0.5);
+        expect(lage.schraege, `slant of the hero; ${text}`).toBeGreaterThan(0);
       });
     }
   });
