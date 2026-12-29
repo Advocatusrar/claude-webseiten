@@ -42,7 +42,7 @@ draft: false
 - Die Schutzbrille sitzt.
 - Das Feuerstarter-Set aus Stab und Striker in die Hosentasche oder einen Beutel transportieren, nie um den Hals.
 - Der Untergrund ist frei von trockenem Gras und Laub.
-- Wasser und Erde stehen in Griffweite.
+- Wasser und Erde sind in Griffweite.
 - Die Funken fliegen möglichst zielgerichtet ins Zundernest, nie auf das Kind selbst oder auf andere Menschen.
 - Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Flugrichtung der Funken.
 - Es ist nicht trocken und nicht windig, und am Ort ist Feuer erlaubt.

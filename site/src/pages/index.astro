@@ -18,10 +18,15 @@ import { einheitenSchuetzen } from '../lib/einheiten';
 const artikel = await alleArtikel();
 const sicherheit = artikel.find((a) => a.id === 'feuer-machen-regeln-sicherheit');
 const neueste = artikel.slice(0, 4);
-// The second hero button leads to this article by its slug (the first one to the comparison). If it is missing or a
-// draft, the link has no target and the site check after the build (scripts/check-site.mjs, internal links) fails.
+// The second hero button and the first link of "Was suchst du?" lead to these articles by their slug. If one is missing
+// or a draft, its link has no target and the site check after the build (scripts/check-site.mjs, internal links) fails.
 // No lookup here, so the page also renders with other article collections (unit tests).
-const HERO_ARTIKEL = { benutzen: 'feuerstahl-benutzen' } as const;
+const ARTIKEL = { benutzen: 'feuerstahl-benutzen', kinder: 'feuerstahl-mit-kindern' } as const;
+// The article for left-handers is still a draft: until it is published, the link leads to the articles of that target
+// group, and without any it is left out.
+const linkshaender = artikel.some((a) => a.id === 'feuerstahl-fuer-linkshaender')
+  ? pfade.artikel('feuerstahl-fuer-linkshaender')
+  : fuerZielgruppe(artikel, 'linkshaender').length > 0 && pfade.zielgruppe('linkshaender');
 // The proof strip: counts and newest date of the own measurements, computed from the product collection at build
 // time. Undefined without measured products, then there is no strip.
 const nachweis = messnachweis(await getCollection('produkte'));
@@ -63,19 +68,20 @@ const jsonLd = {
           Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens Ferrocerium. Beim Schaben entstehen
           Funken, die Zunder wie lockere Baumwollwatte entzünden können.
         </p>
+        <FunkenSet artikel={artikel} />
         <p class="lead hero-lead">
           Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen und dein eigenes
           verbessern.
         </p>
         <p class="hero-knoepfe">
-          <a class="knopf" href={url(pfade.vergleichstest)}>
-            Gemessene Sets vergleichen
+          <a class="knopf" href={url(pfade.setFinder)}>
+            Set finden
           </a>
-          <a class="knopf knopf-zweit" href={url(pfade.artikel(HERO_ARTIKEL.benutzen))}>
+          <a class="knopf knopf-zweit" href={url(pfade.artikel(ARTIKEL.benutzen))}>
             Feuerstahl richtig benutzen
           </a>
-          <a class="knopf knopf-zweit" href={url(pfade.setFinder)}>
-            Set finden
+          <a class="knopf knopf-zweit" href={url(pfade.vergleichstest)}>
+            Gemessene Sets vergleichen
           </a>
         </p>
       </div>
@@ -135,32 +141,47 @@ const jsonLd = {
         )}
       </aside>
 
-      {/* The overview photo (with "Dein Feuerstahl-Set" beside it on wide screens) sits right below the proof strip and the safety note. It lies below the first screen at
-          every width (the hero alone is about 900 px high at 1280 px), so it keeps the lazy loading of Foto. */}
+      {/* The overview photo sits right below the proof strip and the safety note. It lies below the first screen at every
+          width, so it keeps the lazy loading of Foto. */}
       <div class="set-uebersicht">
         <Foto
           bild={modelleUebersicht}
           alt="Gut zwanzig Feuerstähle und Striker liegen nebeneinander auf einem verwitterten Holzbrett, darunter liegen Brennholz und Laub."
-          sizes="(min-width: 74rem) 660px, (min-width: 60rem) 58vw, calc(100vw - 32px)"
+          sizes="(min-width: 74rem) 1120px, calc(100vw - 32px)"
           breiten={[480, 800, 1200, 1600, 2000]}
           class="seitenbild"
         />
-        <FunkenSet artikel={artikel} />
       </div>
 
-      <section class="abschnitt einblenden" aria-labelledby="rechner-hinweis">
-        <h2 id="rechner-hinweis">Rechner</h2>
-        <div class="box box-info rechner-hinweis">
-          <p>
-            Wie lange hält ein Feuerstahl, wenn du ihn regelmäßig nutzt? Und wie lang sollte der Stab für dein Alter
-            mindestens sein?
-          </p>
-          <p>
-            <a class="knopf" href={url(pfade.rechner)}>
-              Zu den Rechnern
-            </a>
-          </p>
-        </div>
+      <section class="abschnitt einblenden" aria-labelledby="was-suchst-du">
+        <h2 id="was-suchst-du">Was suchst du?</h2>
+        <ul class="wege">
+          <li>
+            <a href={url(pfade.artikel(ARTIKEL.kinder))}>Ich will mit meinem Kind üben</a>
+          </li>
+          {linkshaender && (
+            <li>
+              <a href={url(linkshaender)}>Ich bin Linkshänder</a>
+            </li>
+          )}
+          <li>
+            <a href={url(`${pfade.rechner}#rechner-lebensdauer`)}>Wie lange hält mein Stab?</a>
+          </li>
+        </ul>
+        <h3 id="zielgruppen">Einstieg nach Zielgruppe</h3>
+        <ul class="tags tags-start">
+          {ZIELGRUPPEN_IDS.map((z) => (
+            <li>
+              {fuerZielgruppe(artikel, z).length > 0 ? (
+                <a class="tag" href={url(pfade.zielgruppe(z))}>
+                  {ZIELGRUPPEN[z].name}
+                </a>
+              ) : (
+                <span class="tag tag-leer">{ZIELGRUPPEN[z].name} (noch keine Artikel)</span>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section class="abschnitt einblenden" aria-labelledby="neueste">
@@ -175,23 +196,6 @@ const jsonLd = {
         ) : (
           <p>Die ersten Artikel sind in Arbeit. Schau bald wieder vorbei.</p>
         )}
-      </section>
-
-      <section class="abschnitt einblenden" aria-labelledby="zielgruppen">
-        <h2 id="zielgruppen">Einstieg nach Zielgruppe</h2>
-        <ul class="tags tags-start">
-          {ZIELGRUPPEN_IDS.map((z) => (
-            <li>
-              {fuerZielgruppe(artikel, z).length > 0 ? (
-                <a class="tag" href={url(pfade.zielgruppe(z))}>
-                  {ZIELGRUPPEN[z].name}
-                </a>
-              ) : (
-                <span class="tag tag-leer">{ZIELGRUPPEN[z].name} (noch keine Artikel)</span>
-              )}
-            </li>
-          ))}
-        </ul>
       </section>
     </div>
   </div>

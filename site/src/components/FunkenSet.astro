@@ -2,8 +2,8 @@
 import { pfade, pfadeEn, url } from '../lib/url';
 import type { Sprache } from '../lib/sprache';
 
-// "Dein Feuerstahl-Set" / "Your ferro rod set" on the start pages, beside the overview photo. The sentence under
-// the heading is the operator's, moved here from the hero on 2026-12-29. Each start page passes
+// "Dein Feuerstahl-Set" / "Your ferro rod set" in the hero of the start pages, below the subheading and from 60rem
+// beside the intro and the buttons (global.css). The sentence under the heading is the operator's. Each start page passes
 // its list of published articles. Keep the two places in the buying guide as fallbacks until the respective in-depth
 // articles go live. #verbindung and #tether are empty spans set by hand in the buying guides.
 interface Props {
@@ -311,7 +311,7 @@ const teile = en
         }
         tick(start);
       }
-      // The set can be several screens below the hero on a phone.
+      // On a phone, or with large type, the set can start below the first screen.
       const observer = new IntersectionObserver(
         (entries) => {
           const entry = entries[entries.length - 1];
@@ -344,6 +344,8 @@ const teile = en
   .funken-set-satz {
     text-align: center;
     margin: 0 0 var(--space-2);
+    max-width: none;
+    text-wrap: balance;
   }
   .fs-funken {
     container-type: inline-size;

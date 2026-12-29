@@ -133,7 +133,7 @@ Tinder that burns longer usually contains more essential oils, such as fatwood o
 **Safety check before the first spark**
 
 - **Permission:** Check whether fires are allowed at that spot.
-- **Fire risk:** Keep an eye on the current wildfire risk. For Germany, the [wildfire risk index](https://www.dwd.de/DE/leistungen/waldbrandgef/waldbrandgef.html) of the German Meteorological Service shows it. When the wildfire risk is raised, do not light a fire.
+- **Fire risk:** Keep an eye on the current wildfire risk. For Germany, the [wildfire risk index](https://www.dwd.de/DE/leistungen/waldbrandgef/waldbrandgef.html) of the German Meteorological Service shows it. When the wildfire risk is elevated, do not light a fire.
 - **Extinguishing materials:** Have water ready to put the fire out.
 - **Children:** A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 

@@ -1,18 +1,20 @@
 // Start page hero in browsers without CSS anchor positioning (OHNE_ANKER_BROWSER in hero-funken.ts). The jet of sparks
 // from the first part of the heading and the buttons side by side ("Wide screens from 48rem" in global.css) are inside
 // @supports (top: anchor(...)), so these browsers keep the placements below 48rem at every wide width: 36 sparks placed
-// against the bottom of the hero, the buttons one below the other, and from a hero 56em wide on the placement of "Hero
-// 56em wide or more", which no browser with anchor positioning uses. Chromium has it, so ohneAnker (hero-funken.ts)
+// against the bottom of the hero and the buttons one below the other. Up to a hero below 60rem the German sparks rise
+// beside the buttons; from 60rem, where the card „Dein Feuerstahl-Set“ stands right of the intro and the buttons (since
+// 29 December 2026), they keep to the room below both. Chromium has anchor positioning, so ohneAnker (hero-funken.ts)
 // first deletes from the page what such a browser skips, and checks that it deleted exactly what is expected.
 // Checked, moving and still (at OHNE_ANKER in hero-breiten.ts, one page load per width and motion preference, loaded
 // with that preference as projekt-gleich.spec.ts does): the page is laid out as without anchor positioning (the frame
 // of the sparks has no box, nor has the span around the graphic in it, which is no query container either, so the
 // sparks query the hero, funkenContainer in hero-funken.ts; the buttons stand one below the other, 36 sparks are
-// rendered), the hero lies on the side of 56em given for the width, with the reach of the sparks of that side (and on
+// rendered), the hero lies on the side of 60rem given for the width, with the reach of the sparks of that side (and on
 // the English page its own), nothing scrolls sideways, every spark is seen, and no visible spark, tail included,
-// crosses a text line of the heading, of the subheading or of the intro, or a button, and none is cut off by the edge
-// of the graphic or of the hero. On the German start page the sparks sit beside the text block (some above the lower
-// edge of the buttons), on the English one below its text (global.css keeps the room below its button for them).
+// crosses a text line of the heading, of the subheading or of the intro, a button or the card, and none is cut off by
+// the edge of the graphic or of the hero. On the German start page below 60rem the sparks sit beside the text block
+// (some above the lower edge of the buttons); from 60rem, and on the English page at every width, below the buttons
+// and the card (global.css keeps the room below them).
 // The checks set the width themselves and measure only layout, so they run in one project (projekte.ts, guarded by
 // projekt-gleich.spec.ts, which compares both projects in this state at these widths).
 import { expect, test } from '@playwright/test';
@@ -26,6 +28,7 @@ import {
   funkenContainer,
   funkenContainerPruefen,
   GRAFIK,
+  karteUnten,
   knopfUnten,
   ohneAnker,
   startseite,
@@ -36,15 +39,16 @@ import { EIN_PROJEKT } from './projekte';
 const NAME = { de: 'German', en: 'English' } as const;
 
 /**
- * --reichweite (global.css) on the graphic: 1 for a hero from 37.5em to below 56em wide, 0.3 from 56em. The sparks
- * take it over, except on the English page with buttons, which sets 0.5 on them on either side.
+ * --reichweite (global.css) on the graphic: 1 for a hero from 37.5em to below 60rem wide, 0.5 from 60rem (that of
+ * .hero-funken). The sparks take it over, except on the English page with buttons, which sets 0.5 on them on either
+ * side.
  */
-const REICHWEITE = { unter56em: 1, ab56em: 0.3, englisch: 0.5 };
+const REICHWEITE = { unter60rem: 1, ab60rem: 0.5, englisch: 0.5 };
 
 for (const sprache of ['de', 'en'] as const) {
   test.describe(`${NAME[sprache]} start page hero without anchor positioning`, EIN_PROJEKT[sprache], () => {
-    for (const { breite, bewegungen, ab56em } of OHNE_ANKER[sprache]) {
-      test(`the sparks keep the placement below 48rem, cross no text or button and are not cut off, and nothing scrolls sideways, at ${breite} px width (${bewegungen.join(', ')})`, async ({
+    for (const { breite, bewegungen, ab60rem } of OHNE_ANKER[sprache]) {
+      test(`the sparks keep the placement below 48rem, cross no text, button or card and are not cut off, and nothing scrolls sideways, at ${breite} px width (${bewegungen.join(', ')})`, async ({
         page,
       }, info) => {
         for (const bewegung of bewegungen) {
@@ -57,15 +61,17 @@ for (const sprache of ['de', 'en'] as const) {
             const lage = await page.locator(GRAFIK).evaluate((svg, ab48Abfrage) => {
               const hero = svg.closest('.hero')!;
               const funke = svg.querySelector('.funke.f1')!;
-              // The em of the container query "hero" is that of the hero.
-              const heroEm = hero.getBoundingClientRect().width / parseFloat(getComputedStyle(hero).fontSize);
+              // The rem of the container query "hero" is that of the root; it queries the content box of the hero.
+              const s = getComputedStyle(hero);
+              const breite = hero.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+              const heroRem = breite / parseFloat(getComputedStyle(document.documentElement).fontSize);
               return {
                 ab48: matchMedia(ab48Abfrage).matches,
                 still: matchMedia('(prefers-reduced-motion: reduce)').matches,
                 rahmen: getComputedStyle(svg.closest('.hero-funken-rahmen')!).display,
                 knoepfe: getComputedStyle(document.querySelector('.hero-knoepfe')!).flexDirection,
-                heroEm: Math.round(heroEm * 100) / 100,
-                ab56em: heroEm >= 56,
+                heroRem: Math.round(heroRem * 100) / 100,
+                ab60rem: heroRem >= 60,
                 reichweite: parseFloat(getComputedStyle(svg).getPropertyValue('--reichweite')),
                 reichweiteFunke: parseFloat(getComputedStyle(funke).getPropertyValue('--reichweite')),
                 animationen: svg.getAnimations({ subtree: true }).length,
@@ -73,16 +79,16 @@ for (const sprache of ['de', 'en'] as const) {
               };
             }, AB48);
             // Control: a viewport where browsers with anchor positioning show the jet, laid out without it, on the
-            // side of 56em given in OHNE_ANKER (the hero width in em, and the rule that applies, by its --reichweite).
+            // side of 60rem given in OHNE_ANKER (the hero width in rem, and the rule that applies, by its --reichweite).
             // Still, nothing in the graphic runs (vermessen in hero-funken.ts measures the still picture in one step).
-            const reichweite = ab56em ? REICHWEITE.ab56em : REICHWEITE.unter56em;
-            expect(lage, `${vorsatz}: layout without anchor positioning, hero ${lage.heroEm}em wide`).toEqual({
+            const reichweite = ab60rem ? REICHWEITE.ab60rem : REICHWEITE.unter60rem;
+            expect(lage, `${vorsatz}: layout without anchor positioning, hero ${lage.heroRem}rem wide`).toEqual({
               ab48: true,
               still: bewegung === 'reduce',
               rahmen: 'contents',
               knoepfe: 'column',
-              heroEm: expect.any(Number),
-              ab56em,
+              heroRem: expect.any(Number),
+              ab60rem,
               reichweite,
               reichweiteFunke: sprache === 'en' ? REICHWEITE.englisch : reichweite,
               animationen: bewegung === 'reduce' ? 0 : expect.any(Number),
@@ -99,15 +105,15 @@ for (const sprache of ['de', 'en'] as const) {
             expect.soft(flug.imText, `${text}; text below ${JSON.stringify(flug.ziele)}`).toEqual([]);
             expect.soft(flug.ausserhalb, `${text}: cut off by the graphic`).toEqual([]);
             expect.soft(flug.ausserhalbHero, `${text}: cut off by the hero`).toEqual([]);
-            const hoechste = `highest visible spark ${flug.hoechste.wo}; buttons end at ${knopfUnten(flug).toFixed(1)} px`;
-            if (sprache === 'de') {
+            const hoechste = `highest visible spark ${flug.hoechste.wo}; buttons end at ${knopfUnten(flug).toFixed(1)} px, the card at ${karteUnten(flug).toFixed(1)} px`;
+            if (sprache === 'de' && !ab60rem) {
               expect
                 .soft(flug.hoechste.oben, `${text}: beside the text block; ${hoechste}`)
                 .toBeLessThan(knopfUnten(flug));
             } else {
               expect
-                .soft(flug.hoechste.oben, `${text}: below the text; ${hoechste}`)
-                .toBeGreaterThanOrEqual(knopfUnten(flug));
+                .soft(flug.hoechste.oben, `${text}: below the buttons and the card; ${hoechste}`)
+                .toBeGreaterThanOrEqual(Math.max(knopfUnten(flug), karteUnten(flug)));
             }
           });
         }

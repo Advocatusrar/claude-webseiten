@@ -13,8 +13,8 @@
 // - The wildfire risk: in the article on using a rod the point „Brandgefahr:“ / "Fire risk:" of the safety check, in the
 //   section „Worauf musst du bei der Sicherheit achten?“ / "What do you need to watch out for regarding safety?", ends
 //   with the sentence added on 29 December 2026, „Bei erhöhter Waldbrandgefahr machst du kein Feuer.“ / "When the
-//   wildfire risk is raised, do not light a fire."; its source, the page of the Umweltbundesamt on campfires, is in the
-//   `quellen` of the article.
+//   wildfire risk is elevated, do not light a fire." (not "raised", operator's decision of 29 December 2026,
+//   docs/glossar.md); its source, the page of the Umweltbundesamt on campfires, is in the `quellen` of the article.
 // Apart from that sentence the tests look for words, not for whole sentences: the wording is the operator's. Where the
 // section on safety and its check stand in the delivered page: tests/e2e/feuerstahl-praxis.spec.ts; the same words on
 // the page after the fire-lighting course: tests/unit/nach-dem-feuerkurs.test.ts.
@@ -94,7 +94,7 @@ const BENUTZEN = {
     sicherheit: 'What do you need to watch out for regarding safety?',
     loeschen: 'Putting the fire out completely',
     brandgefahr: '**Fire risk:**',
-    satz: 'When the wildfire risk is raised, do not light a fire.',
+    satz: 'When the wildfire risk is elevated, do not light a fire.',
   },
 } as const;
 
@@ -183,7 +183,7 @@ describe.each(SPRACHEN)('%s: the wildfire risk in the safety check', (sprache) =
   const soll = BENUTZEN[sprache];
   const benutzen = artikel(sprache, BENUTZEN.original);
 
-  it('the point on the fire risk in the section on safety ends with the sentence on a raised wildfire risk', () => {
+  it('the point on the fire risk in the section on safety ends with the sentence on an elevated wildfire risk', () => {
     const punkt = items(abschnitt(benutzen?.body ?? '', soll.sicherheit).text).filter((p) =>
       p.replace(/^[-*+][ \t]+/, '').startsWith(soll.brandgefahr),
     );

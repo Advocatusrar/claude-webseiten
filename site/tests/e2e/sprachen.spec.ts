@@ -740,7 +740,9 @@ test.describe('Sprachen', () => {
   // Links in the current English texts to other named pages (contact, test method, privacy,
   // calculators). The expectation follows SEITEN: once the target has its English path there, the
   // text must be a link to it, before that it shows "(coming soon)". If a text is reworded, adjust
-  // its entry here. Since 9bcc147 every target below has its English path, so the "(coming soon)"
+  // its entry here. The start page has no such link since 29 December 2026 (its calculators box with
+  // "See the calculators" is gone; its link to the calculators in "What are you looking for?" is checked in
+  // hero-wortlaut.spec.ts). Since 9bcc147 every target below has its English path, so the "(coming soon)"
   // branch has no case on the delivered site; it applies again to an entry for a page that is not
   // translated yet. That form of Verweis is checked with a synthetic untranslated target in
   // tests/unit/komponenten-sprache.test.ts ("Verweis: link or (coming soon)"), its button style
@@ -750,7 +752,6 @@ test.describe('Sprachen', () => {
     { seite: 'impressum', text: 'How I test', ziel: 'testmethode' },
     { seite: 'impressum', text: 'privacy policy', ziel: 'datenschutz' },
     { seite: 'datenschutz', text: 'calculators', ziel: 'rechner' },
-    { seite: 'start', text: 'See the calculators', ziel: 'rechner' },
   ];
 
   test('links in the English texts become links once the target is published in English, "(coming soon)" before', async ({
@@ -824,16 +825,17 @@ test.describe('Sprachen', () => {
   // A button (Verweis with class "knopf") whose target has no English path is <span class="folgt knopf"> "text (coming
   // soon)", no link (tests/unit/komponenten-sprache.test.ts, with a synthetic untranslated target); global.css draws it
   // with a dashed outline, no fill and no hover effect. Since 9bcc147 the target of every button on the English pages
-  // has its English path, so that form is put next to the working calculators button of the English start page and
-  // measured with the styles of the page; while the calculators have no English path the button on the page is that
-  // form, and a working one is put next to it. The checks are relative (transparent or not, colour under the mouse
-  // equals colour without), so they hold in both colour schemes and one project is enough.
+  // has its English path, so that form is put next to the working set finder button of the English start page (the
+  // first button of the hero, always there; until 29 December 2026 the calculators button, which is gone) and measured
+  // with the styles of the page; were that button ever that form, a working one would be put next to it. The checks are
+  // relative (transparent or not, colour under the mouse equals colour without), so they hold in both colour schemes and
+  // one project is enough.
   test(
     'a button for a page that is not translated yet has a dashed outline, no fill and no hover effect, unlike a working one',
     EIN_PROJEKT.en,
     async ({ page }) => {
       await page.goto(STARTSEITEN.en);
-      const knopf = page.getByRole('main').locator('.knopf', { hasText: 'See the calculators' });
+      const knopf = page.getByRole('main').locator('.knopf', { hasText: 'Find a set' });
       await expect(knopf).toHaveCount(1);
       const [mitZiel, ohneZiel] = await knopf.evaluate((echt, marke) => {
         const text = (echt.textContent ?? '').replace(/\s+/g, ' ').replace(marke, '').trim();

@@ -63,12 +63,16 @@ Beginnt ein Artikel mit „Kurz gesagt“, liegt bei 390 × 844 px der erste Pun
 reichen, weil die Tags der vier Zielgruppen über dem Text eine zweite Zeile brauchen (24.12.2026).
 
 „Feuerstahl richtig benutzen“ und seine englische Fassung (28. und 29.12.2026): Erlaubnis, Brandgefahr, Löschmittel und Aufsicht
-stehen als Sicherheitscheck im Abschnitt „Worauf musst du bei der Sicherheit achten?“, nicht weiter oben (kurz auch in der Vorbereitungsgrafik), andere Stellen verlinken ihn. Fehlersuche,
+stehen als Sicherheitscheck im Abschnitt „Worauf musst du bei der Sicherheit achten?“, nicht als eigener Abschnitt weiter
+oben; die Vorbereitungsgrafik nennt sie kurz, andere Stellen verlinken den Sicherheitscheck. Fehlersuche,
 Vorbereitungsgrafik, beschriftetes Foto und Sprunglinks kommen aus `src/components/feuerstahl/`. Wer dort im Artikel
 die H2 des ersten Abschnitts, zum Zunder, zur Sicherheit oder zur Checkliste ändert, zieht die Anker in
 `Praxis.astro`, `Funkenhilfe.astro` und `PraxisLinks.astro` mit; unter der H2 zum Zunder muss die fette Etappenzeile
 die erste Zeile bleiben. Sprungziele, die nur diese Bausteine haben (Fehlersuche, Vorbereitungsgrafik), verlinkt der
 Artikeltext nicht, weil die Markdown-Fassung sie nicht enthält.
+
+**Löschen:** Feuer und Glut löscht man in allen Texten mit Wasser und Erde, nicht mit Sand (Entscheidung des Betreibers vom
+29.12.2026; englisch „water and soil“).
 
 Warnhinweise zum Tragen um den Hals stehen nur im Kinderartikel. Einen Hinweis, dass der Stab bei gedehnter Schnur
 abrutschen kann, gibt es nicht (Entscheidung vom 27.12.2026).

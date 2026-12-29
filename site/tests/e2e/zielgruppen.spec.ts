@@ -1,5 +1,6 @@
 // Target groups: besides the six original ones there are "Einsteiger" and "Hersteller". The home
-// page shows one chip per group under "Einstieg nach Zielgruppe", beginners first and
+// page shows one chip per group under the H3 "Einstieg nach Zielgruppe" in the section "Was suchst du?" (operator's
+// decision of 29 December 2026; before, a section of its own with that H2), beginners first and
 // manufacturers last: a link to the group page if the group has published articles, otherwise
 // plain text "<name> (noch keine Artikel)" and no link. A group page without published articles stays reachable, but is noindex
 // and missing from the sitemap and llms.txt; for manufacturers it says „Inhalte für Hersteller folgen.“
@@ -229,11 +230,13 @@ test.describe('Zielgruppen', () => {
     request,
   }) => {
     await page.goto('');
-    const abschnitt = page.locator('section').filter({
-      has: page.getByRole('heading', { level: 2, name: 'Einstieg nach Zielgruppe', exact: true }),
-    });
+    const abschnitt = page.getByRole('region', { name: 'Was suchst du?', exact: true });
     await expect(abschnitt).toHaveCount(1);
-    const chips = abschnitt.getByRole('listitem');
+    const titel = abschnitt.getByRole('heading', { level: 3, name: 'Einstieg nach Zielgruppe', exact: true });
+    await expect(titel).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Einstieg nach Zielgruppe', exact: true })).toHaveCount(1);
+    // the list right after that heading
+    const chips = titel.locator('xpath=following-sibling::*[1][self::ul]').getByRole('listitem');
     await expect(chips).toHaveCount(IDS.length);
 
     // Per chip its text and its links (path and text).

@@ -1,41 +1,48 @@
 // The hero of both start pages, as approved by the operator. German (/): top to bottom the heading "Feuerstahl
 // vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph that explains the
 // ferro rod (operator's order of 28 December 2026: „Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens
-// Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“, in place of „Geh
-// raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt.“, which has left the hero), the intro as one
-// paragraph of two sentences („Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen
-// und dein eigenes verbessern.“; the two questions of 23 December 2026 before them have left the hero, and the sentence
-// on testing myself and keeping manufacturer specifications apart is gone from the page) and the three buttons,
-// "Gemessene Sets vergleichen" to the
-// comparison, "Feuerstahl richtig benutzen" to the how-to article and "Set finden" to the set finder. English (/en/),
-// its translation: "Ferro rods: compare, choose, improve" (only "improve" in the accent), the subheading and the intro,
-// and the buttons of the German hero: the comparison, the how-to article if it has a published English translation,
-// leading to that translation, and the set finder (hero-knoepfe.ts). On a phone (390 × 844, as loaded, not scrolled)
-// every button of the hero lies wholly in the first screen, in the page font of the run (Inter where installed, DejaVu
-// Sans in the CI; CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"). The line above the heading ("Unabhängig. Ohne
-// Werbung. Mit Quellen.", "Independent. No advertising. With sources.") is gone without a trace, and the heading
-// starts where the hero padding ends. The subheading reads as one: larger or bolder than the intro, far smaller than
-// the heading, in the page font, and with WCAG AA contrast in both colour schemes. The title of each start page is the
-// site name and the wording of its heading (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay
-// as they were. Below the hero both start pages have their sections in this order: the proof strip, the safety note, the
-// photo with „Dein Feuerstahl-Set“ / "Your ferro rod set" (one block, div.set-uebersicht: the photo first, then that
-// section with its H2; since 23 December 2026), calculators, latest articles and the target groups. The operator's words
-// that left the hero stand on the page again since 29 December 2026 (his order), word for word, each once and visible:
-// the two questions as the paragraph right below the heading of the proof strip („Selbst gemessen“ / "Measured by me",
-// p.nachweis-fragen; above the numbers on phones, beside them from 40rem, above the note), the sentence as the paragraph
-// right below the heading „Dein Feuerstahl-Set“ / "Your ferro rod set" (p.funken-set-satz, above the drawing); the
-// hero has none of them. On both pages the safety note says what it says: since
-// 18 December 2026 the operator's fixed supervision sentence (aufsicht.ts) instead of "Kinder üben nur mit einem
-// Erwachsenen.", then the question about practising with a child and the link to the page after the fire-lighting course;
-// on the German page the target groups and the footer say what they say.
+// Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“), since
+// 29 December 2026 (operator's decision, the same in both languages) the card „Dein Feuerstahl-Set“ (section.dein-set,
+// FunkenSet.astro: its H2, the operator's sentence „Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz
+// passt.“, the drawing and its three links), the intro as one paragraph of two sentences („Ich messe Feuerstahl,
+// Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen und dein eigenes verbessern.“; the two questions of
+// 23 December 2026 have left the hero for the proof strip, and the sentence on testing myself and keeping manufacturer
+// specifications apart is gone from the page) and the three buttons, "Set finden" to the set finder (the primary one),
+// "Feuerstahl richtig benutzen" to the how-to article and "Gemessene Sets vergleichen" to the comparison. English
+// (/en/), its translation: "Ferro rods: compare, choose, improve" (only "improve" in the accent), the subheading, the
+// card "Your ferro rod set", the intro and the buttons of the German hero: the set finder, the how-to article if it has
+// a published English translation, leading to that translation, and the comparison (hero-knoepfe.ts). The card is not
+// made smaller or shorter, so on a phone the buttons lie below the first screen (the operator's choice); there the
+// heading and the subheading, the main message, lie wholly in the first screen (390 × 844, as loaded, not scrolled;
+// CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"). From a hero of 60rem the card stands right of the intro
+// and the buttons, so that at 1280 × 850 every button lies wholly in the first screen, in the page font of the run
+// (Inter where installed, DejaVu Sans in the CI), with one exception: German in DejaVu Sans, where the lowest button
+// ends below it and only by a limit just above its measured end (ENDE_DE_DEJAVU, 29 December 2026); the order in the
+// document stays the same, and the card keeps room from what lies around it. The line above the heading ("Unabhängig. Ohne Werbung. Mit Quellen.", "Independent. No
+// advertising. With sources.") is gone without a trace, and the heading starts where the hero padding ends. The
+// subheading reads as one: larger or bolder than the intro, far smaller than the heading, in the page font, and with
+// WCAG AA contrast in both colour schemes. The title of each start page is the site name and the wording of its heading
+// (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay as they were. Below the hero both start
+// pages have their sections in this order: the proof strip, the safety note, the overview photo alone over the full
+// width (div.set-uebersicht), „Was suchst du?“ / "What are you looking for?" in place of the calculators box (three
+// links that can be tapped well, then the target groups under the H3 „Einstieg nach Zielgruppe“, the old section at the
+// end of the page being gone) and the latest articles. The operator's words that left the hero stand on the page again
+// since 29 December 2026 (his order), word for word, each once and visible: the two questions as the paragraph right
+// below the heading of the proof strip („Selbst gemessen“ / "Measured by me", p.nachweis-fragen; above the numbers on
+// phones, beside them from 40rem, above the note), the sentence as the paragraph right below the heading of the card
+// (p.funken-set-satz, above the drawing); outside the card the hero has none of them. On both pages the safety note
+// says what it says: since 18 December 2026 the operator's fixed supervision sentence (aufsicht.ts) instead of "Kinder
+// üben nur mit einem Erwachsenen.", then the question about practising with a child and the link to the page after the
+// fire-lighting course; on the German page the target groups and the footer say what they say.
 // The heading has four lines at every width, one part per line ("Feuerstahl / vergleichen, / auswählen, / verbessern",
 // "Ferro rods: / compare, / choose, / improve"), in the page font and in each installed fallback font, with no word cut
 // off or broken. On small screens a float beside the upper lines of the heading keeps them narrow, so that the sparks
 // can fan out from the end of the last word into the room beside them; the room left for the text is enough for the
 // widest part, German "vergleichen,", English "Ferro rods:" (which must not break): each language has its own --wort
-// and its own container query, that holds in every font the heading falls back to, and the subheading and the intro
-// run across the full width below the heading and its spark graphic. On wide screens below 48rem the hero is laid out
-// as before, moving and as a still picture; from 48rem the frame of the sparks starts at the end of the first part.
+// and its own container query, that holds in every font the heading falls back to, and the subheading, the card and
+// the intro run across the full width below the heading and its spark graphic. On wide screens below 48rem the hero is
+// laid out as before, moving and as a still picture; from 48rem the frame of the sparks starts at the end of the first
+// part and ends above the card.
 // The numbers of the proof strip are in the text colour, not the link colour (they are no links), in both schemes.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
@@ -44,8 +51,14 @@ import { SITE, SITE_EN } from '../../src/site';
 import { AUFSICHTSSATZ } from './aufsicht';
 import { DESKTOP, DESKTOP_LAYOUT, DESKTOP_SCHRIFT, KONTRAST, MOBIL_KURZ as MOBIL } from './hero-breiten';
 import { AB48, ab48, aufHeroText, aufUeberschrift, WORTLAUT_SCHRIFTEN } from './hero-funken';
-import { artikelPfad, veroeffentlichte, zielgruppenVon } from './artikelquellen';
-import { heroKnoepfe } from './hero-knoepfe';
+import {
+  artikelPfad,
+  veroeffentlichte,
+  zielgruppenMitEnglischerSeite,
+  zielgruppenPfad,
+  zielgruppenVon,
+} from './artikelquellen';
+import { heroKnoepfe, SETFINDER_KNOPF } from './hero-knoepfe';
 import { SEITENNAME, SEITENNAME_EN, STARTSEITEN, type Sprache } from './hilfen';
 import { EIN_PROJEKT } from './projekte';
 import { VERGROESSERUNGEN } from './schriftgroesse';
@@ -65,8 +78,9 @@ type Fassung = {
   /** Pieces of the old hero text that are gone from the page. */
   alt: RegExp[];
   /**
-   * Pieces of the old hero text that the operator wanted back on the page (29 December 2026): gone from the hero only;
-   * where they stand now: UNTER_DEM_HERO.
+   * Pieces of the old hero text that the operator wanted back on the page (29 December 2026): the sentence (the first
+   * two) in the card, which stands in the hero, the questions below it; outside the card none in the hero. Where they
+   * stand now: UNTER_DEM_HERO.
    */
   umgezogen: RegExp[];
   /** The removed line above the heading. */
@@ -76,8 +90,10 @@ type Fassung = {
    * language is measured for.
    */
   breitestesWort: string;
-  /** The children of the hero text block, top to bottom. */
+  /** The children of the hero text block, in the order of the document. */
   kinder: string[];
+  /** The heading of the card „Dein Feuerstahl-Set“ in the hero (its H2). */
+  karte: string;
   /** The words of the heading per line, at every width: one part per line. */
   teile: string[][];
   /** Voice of the hero text: no polite or plural address, the operator speaks as I, the reader is addressed. */
@@ -101,7 +117,7 @@ const DEUTSCH: Fassung = {
     /trenne\s+Herstellerangaben/i,
     /ihre\s+Verbindung\s+selbst/i,
   ],
-  // The old subheading and the two questions before the intro, until 28 December 2026.
+  // The old subheading (now the sentence of the card) and the two questions before the intro, until 28 December 2026.
   umgezogen: [
     /Geh\s+raus\s+und\s+sei\s+vorbereitet/i,
     /zu\s+deinem\s+Einsatz\s+passt/i,
@@ -110,7 +126,8 @@ const DEUTSCH: Fassung = {
   ],
   kicker: /Unabhängig\.\s*Ohne\s+Werbung\.\s*Mit\s+Quellen\./i,
   breitestesWort: 'vergleichen,',
-  kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
+  kinder: ['h1.hero-titel', 'p.hero-unter', 'section.dein-set', 'p.lead.hero-lead', 'p.hero-knoepfe'],
+  karte: 'Dein Feuerstahl-Set',
   teile: [['Feuerstahl'], ['vergleichen,'], ['auswählen,'], ['verbessern']],
   stimme: {
     fremd: /(?<![\p{L}])(?:Sie|Ihnen|Ihr|Ihre[mnrs]?)(?![\p{L}])/u,
@@ -147,7 +164,8 @@ const ENGLISCH: Fassung = {
   ],
   kicker: /Independent\.\s*No\s+advertising\.\s*With\s+sources\./i,
   breitestesWort: 'Ferro rods:',
-  kinder: ['h1.hero-titel', 'p.hero-unter', 'p.lead.hero-lead', 'p.hero-knoepfe'],
+  kinder: ['h1.hero-titel', 'p.hero-unter', 'section.dein-set', 'p.lead.hero-lead', 'p.hero-knoepfe'],
+  karte: 'Your ferro rod set',
   teile: [['Ferro', 'rods:'], ['compare,'], ['choose,'], ['improve']],
   stimme: {
     fremd: /(?<![\p{L}])(?:we|us|our|ours|ourselves)(?![\p{L}])/iu,
@@ -330,7 +348,7 @@ for (const f of FASSUNGEN) {
       expect(normal(await page.locator('.hero h1 .hero-wortlaut').textContent())).toBe(f.ueberschrift);
     });
 
-    test(`the hero holds ${f.kinder.length === 4 ? 'the heading, the subheading, the intro and the buttons' : 'the heading, the subheading and the intro'}, in this order and nothing else`, async ({
+    test('the hero holds the heading, the subheading, the card, the intro and the buttons, in this order and nothing else; on the screen one below the other with room around the card, from a hero of 60rem the card right of the intro and the buttons', async ({
       page,
     }) => {
       await startseite(page, f);
@@ -340,21 +358,62 @@ for (const f of FASSUNGEN) {
           [...inhalt.children].map((el) => `${el.localName}${[...el.classList].map((c) => `.${c}`).join('')}`),
         );
       expect(kinder).toEqual(f.kinder);
-      // Also on the screen, top to bottom, without overlap.
-      const kaesten = await page
-        .locator('.hero > .hero-inhalt > *')
-        .evaluateAll((els) =>
-          els.map((el) => el.getBoundingClientRect()).map((r) => ({ oben: r.top, unten: r.bottom })),
+      // Also on the screen, without overlap: below 60rem top to bottom; from 60rem heading and subheading, then the
+      // intro with the buttons below it and the card beside them, starting at the top of the intro.
+      const lage = await page.locator('.hero').evaluate((hero) => {
+        const s = getComputedStyle(hero);
+        const breite = hero.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return {
+          ab60rem: breite >= 60 * rem,
+          rem,
+          kaesten: [...hero.querySelectorAll('.hero-inhalt > *')].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { oben: r.top, unten: r.bottom, links: r.left, rechts: r.right };
+          }),
+        };
+      });
+      const k = lage.kaesten;
+      expect(k).toHaveLength(f.kinder.length);
+      const [h1, unter, karte, lead, knoepfe] = k;
+      const text = JSON.stringify(lage);
+      // the project widths: 360 px below, 1280 px from 60rem
+      expect(lage.ab60rem, `hero of 60rem or more; ${text}`).toBe((page.viewportSize()?.width ?? 0) >= 960);
+      expect(unter.oben, `the subheading below the heading; ${text}`).toBeGreaterThanOrEqual(h1.unten);
+      expect(knoepfe.oben, `the buttons below the intro; ${text}`).toBeGreaterThanOrEqual(lead.unten);
+      // Room between the card and what lies around it (in the preview the paragraph below it touched it).
+      const luft = lage.rem;
+      expect(karte.oben - unter.unten, `room between the subheading and the card; ${text}`).toBeGreaterThanOrEqual(
+        luft,
+      );
+      if (lage.ab60rem) {
+        expect(lead.oben - unter.unten, `room between the subheading and the intro; ${text}`).toBeGreaterThanOrEqual(
+          luft,
         );
-      expect(kaesten).toHaveLength(f.kinder.length);
-      for (let i = 1; i < kaesten.length; i++) {
-        expect(kaesten[i].oben, `element ${i + 1} starts below element ${i}`).toBeGreaterThanOrEqual(
-          kaesten[i - 1].unten,
-        );
+        expect(
+          Math.abs(karte.oben - lead.oben),
+          `the card starts at the top of the intro; ${text}`,
+        ).toBeLessThanOrEqual(0.5);
+        expect(
+          karte.links - Math.max(lead.rechts, knoepfe.rechts),
+          `room between the intro and the buttons and the card beside them; ${text}`,
+        ).toBeGreaterThanOrEqual(luft);
+        const breiteRem = (karte.rechts - karte.links) / lage.rem;
+        expect(breiteRem, `width of the card in rem; ${text}`).toBeGreaterThanOrEqual(24);
+        expect(breiteRem, `width of the card in rem; ${text}`).toBeLessThanOrEqual(28);
+      } else {
+        expect(lead.oben - karte.unten, `room between the card and the intro; ${text}`).toBeGreaterThanOrEqual(luft);
+        for (const [i, e] of k.entries()) {
+          expect(e.links, `element ${i + 1} at the left edge; ${text}`).toBeCloseTo(h1.links, 0);
+          if (i > 0)
+            expect(e.oben, `element ${i + 1} below element ${i}; ${text}`).toBeGreaterThanOrEqual(k[i - 1].unten);
+        }
       }
     });
 
-    test('the subheading is a paragraph, not a heading, with exactly the approved wording', async ({ page }) => {
+    test('the subheading is a paragraph, not a heading, with exactly the approved wording; the headings of the hero are the h1 and the H2 of the card', async ({
+      page,
+    }) => {
       await startseite(page, f);
       const unter = page.locator('.hero h1 + p.hero-unter');
       await expect(unter).toHaveCount(1);
@@ -362,24 +421,49 @@ for (const f of FASSUNGEN) {
       expect(normal(await unter.textContent())).toBe(f.unterzeile);
       expect(await unter.evaluate((p) => [p.getAttribute('role'), p.getAttribute('aria-level')])).toEqual([null, null]);
       expect(await unter.evaluate((p) => p.querySelector('*')?.localName ?? null), 'no markup inside').toBeNull();
-      // The heading stays the only heading of the hero.
-      await expect(page.locator('section.hero').getByRole('heading')).toHaveCount(1);
+      // The heading of the page and that of the card are the only headings of the hero.
+      const ueberschriften = await page
+        .locator('section.hero')
+        .getByRole('heading')
+        .evaluateAll((hs) =>
+          hs.map((h) => [
+            h.localName,
+            h.closest('section.dein-set') !== null,
+            (h.textContent ?? '').replace(/\s+/g, ' ').trim(),
+          ]),
+        );
+      expect(ueberschriften, 'headings of the hero: element, in the card, text').toEqual([
+        ['h1', false, f.ueberschrift],
+        ['h2', true, f.karte],
+      ]);
+      await expect(
+        page.locator('section.hero').getByRole('heading', { level: 2, name: f.karte, exact: true }),
+      ).toBeVisible();
     });
 
-    test('the intro is exactly the approved text, in one paragraph without markup, and the old hero text is gone from the hero', async ({
+    test('the intro is exactly the approved text, in one paragraph without markup right after the card, and the old hero text is gone from the hero but for the sentence of the card', async ({
       page,
     }) => {
       await startseite(page, f);
-      const lead = page.locator('.hero .hero-unter + p.lead.hero-lead');
+      const lead = page.locator('.hero .hero-unter + section.dein-set + p.lead.hero-lead');
       await expect(lead).toHaveCount(1);
       expect(normal(await lead.textContent())).toBe(f.fliesstext);
       expect(await lead.evaluate((p) => p.querySelector('*')?.localName ?? null), 'no markup inside').toBeNull();
       await expect(page.locator('.hero p.lead'), 'one paragraph of the intro').toHaveCount(1);
       const text = await page.locator('body').textContent();
       for (const alt of f.alt) expect(text).not.toMatch(alt);
-      // the operator's sentence and questions of the old hero stand elsewhere on the page since 29 December 2026
-      const hero = await page.locator('section.hero').textContent();
-      for (const weg of f.umgezogen) expect(hero, 'the hero').not.toMatch(weg);
+      // The operator's sentence and questions of the old hero stand elsewhere since 29 December 2026: the sentence in
+      // the card (in the hero), the questions in the proof strip; outside the card the hero has none of them.
+      const { ohneKarte, karte } = await page.locator('section.hero').evaluate((hero) => {
+        const kopie = hero.cloneNode(true) as Element;
+        kopie.querySelector('section.dein-set')?.remove();
+        return { ohneKarte: kopie.textContent ?? '', karte: hero.querySelector('section.dein-set')?.textContent ?? '' };
+      });
+      for (const weg of f.umgezogen) expect(ohneKarte, 'the hero outside the card').not.toMatch(weg);
+      expect(
+        f.umgezogen.map((weg) => weg.test(karte)),
+        'in the card: the sentence (its two pieces), not the questions',
+      ).toEqual([true, true, false, false]);
     });
 
     test('the line above the heading is gone: no element, no text, no style rule', async ({ page, request }) => {
@@ -437,15 +521,33 @@ for (const f of FASSUNGEN) {
 // Both heroes: the buttons of hero-knoepfe.ts, in their order, with their text, class and target, and nothing else in
 // the paragraph of the buttons. German: all three, the second to the German article. English: one for each article
 // with a published English translation, to that translation, and none for the others (no button with their text and no
-// link to their German article in the hero); the set finder button last in both. Which articles are translated is read
-// from the source files, so the expectation follows when a translation is published or withdrawn;
-// tests/unit/startseite-knoepfe.test.ts covers the cases the real articles do not show. Each target answers with its
-// page, and its heading is the title of that article (for the comparison and the set finder the h1 in hero-knoepfe.ts,
-// that of the comparison from seitenkoepfe.ts). In the same page load, opened on a phone (390 × 844, CLAUDE.md,
-// "Übersichtlichkeit bei sichtbaren Änderungen"), every button lies wholly in the first screen, as loaded and not
-// scrolled (since the explanation of the ferro rod in the subheading of 28 December 2026, the longest hero text so far),
-// in the page font of the run, which goes into the annotations.
-/** The first screen of a phone (CLAUDE.md), in which the buttons of the hero have to be. */
+// link to their German article in the hero); the set finder button first (the primary one) and the comparison button
+// last in both. Which articles are translated is read from the source files, so the expectation follows when a
+// translation is published or withdrawn; tests/unit/startseite-knoepfe.test.ts covers the cases the real articles do
+// not show. Each target answers with its page, and its heading is the title of that article (for the comparison and the
+// set finder the h1 in hero-knoepfe.ts, that of the comparison from seitenkoepfe.ts). In the same page load, opened at
+// 1280 × 850 (the card beside the intro and the buttons, operator's decision of 29 December 2026), every button lies
+// wholly in the first screen, as loaded and not scrolled, in the page font of the run, which goes into the
+// annotations, except in German in DejaVu Sans (ENDE_DE_DEJAVU); then on a phone (390 × 844, CLAUDE.md,
+// "Übersichtlichkeit bei sichtbaren Änderungen") the heading and the subheading, the main message, lie wholly in the
+// first screen (the buttons below it there, the operator's choice: where they end goes into the annotations).
+/** The first screen of a desktop, in which the buttons of the hero have to be (operator, 29 December 2026). */
+const DESKTOP_SCHIRM = { width: 1280, height: 850 };
+/**
+ * The one exception to the first screen at 1280 × 850, as narrow as it goes: German, with the intro and the buttons
+ * rendered in DejaVu Sans alone (the widest fallback font and the font of the CI). There the three buttons do not fit
+ * in one row beside the card, the third wraps (comment on .hero-knoepfe in global.css), and the lowest ends below the
+ * first screen. Measured on 29 December 2026: "Set finden" and "Feuerstahl richtig benutzen" from 826.53 to 872.28 px,
+ * "Gemessene Sets vergleichen" from 884.28 to 930.03 px (in Inter all three end at 839 px, in English at 839 px in
+ * DejaVu Sans as well); before the card moved into the hero the last button ended there at 910 px. The layout stays as
+ * it is, an exception told to the operator before he ordered the merge (.claude/rules/startseite.md, 29 December
+ * 2026). So in that case only, the lowest button may end by `unten`, just above the 930.03 px measured, so that one more
+ * row of buttons (57.75 px) or a larger gap or margin above them fails, and the top of the set finder button, the
+ * primary one, has to lie in the first screen still. Every other font in German and every font in English keep the
+ * first screen as the limit.
+ */
+const ENDE_DE_DEJAVU = { sprache: 'de', schrift: 'DejaVu Sans', unten: 931 } as const;
+/** The first screen of a phone (CLAUDE.md), in which the main message of the hero has to be. */
 const HANDY = { width: 390, height: 844 };
 
 for (const f of FASSUNGEN) {
@@ -453,36 +555,57 @@ for (const f of FASSUNGEN) {
   test.describe(`${f.name} start page hero: buttons`, EIN_PROJEKT[f.sprache], () => {
     test(
       f.sprache === 'de'
-        ? 'three buttons, to the comparison, to "Feuerstahl richtig benutzen" and to the set finder, in this order, all in the first screen of a phone'
-        : 'the comparison button, then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the set finder button, all in the first screen of a phone',
+        ? `three buttons, to the set finder (primary), to "Feuerstahl richtig benutzen" and to the comparison, in this order, all in the first screen at 1280 × 850, except in DejaVu Sans: there the set finder button starts in it and the lowest ends by ${ENDE_DE_DEJAVU.unten} px; the heading and the subheading in the first screen of a phone`
+        : 'the set finder button (primary), then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the comparison button, all in the first screen at 1280 × 850; the heading and the subheading in the first screen of a phone',
       async ({ page, request, baseURL }) => {
         // For German every target is a published German article, or heroKnoepfe throws.
         const { da, fehlen } = heroKnoepfe(f.sprache);
         const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
-        await page.setViewportSize(HANDY);
+        await page.setViewportSize(DESKTOP_SCHIRM);
         await startseite(page, f);
-        // As loaded: the first screen of a phone, nothing scrolled; every button wholly inside it.
-        const schirm = await page.locator('.hero a.knopf').evaluateAll((knoepfe) => ({
-          fenster: [innerWidth, innerHeight, scrollY],
-          knoepfe: knoepfe.map((k) => {
-            const r = k.getBoundingClientRect();
-            return { text: (k.textContent ?? '').replace(/\s+/g, ' ').trim(), oben: r.top, unten: r.bottom };
-          }),
-        }));
-        expect(schirm.fenster, 'viewport of a phone, not scrolled').toEqual([HANDY.width, HANDY.height, 0]);
+        // As loaded: the first screen at 1280 × 850, nothing scrolled; every button wholly inside it (exception:
+        // ENDE_DE_DEJAVU).
+        const knoepfeMessen = () =>
+          page.locator('.hero a.knopf').evaluateAll((knoepfe) => ({
+            fenster: [innerWidth, innerHeight, scrollY],
+            knoepfe: knoepfe.map((k) => {
+              const r = k.getBoundingClientRect();
+              return { text: (k.textContent ?? '').replace(/\s+/g, ' ').trim(), oben: r.top, unten: r.bottom };
+            }),
+          }));
+        const schirm = await knoepfeMessen();
+        expect(schirm.fenster, 'viewport of 1280 × 850, not scrolled').toEqual([
+          DESKTOP_SCHIRM.width,
+          DESKTOP_SCHIRM.height,
+          0,
+        ]);
         expect(
           schirm.knoepfe.map((k) => k.text),
           'buttons measured',
         ).toEqual(da.map((k) => k.text));
-        expect(
-          schirm.knoepfe.filter((k) => k.oben < 0 || k.unten > HANDY.height),
-          `buttons not wholly in the first screen (${HANDY.width} × ${HANDY.height})`,
-        ).toEqual([]);
         const schriften = await schriftenVon(page, ['.hero-lead', '.hero a.knopf']);
+        const unten = (liste: { unten: number }[]) => Math.max(...liste.map((k) => k.unten)).toFixed(1);
+        // The exception (ENDE_DE_DEJAVU) by the fonts really rendered: German, intro and buttons in DejaVu Sans alone.
+        const ausnahme =
+          f.sprache === ENDE_DE_DEJAVU.sprache &&
+          schriften['.hero a.knopf'].length > 0 &&
+          [...schriften['.hero-lead'], ...schriften['.hero a.knopf']].every((s) => s === ENDE_DE_DEJAVU.schrift);
+        const grenze = ausnahme ? ENDE_DE_DEJAVU.unten : DESKTOP_SCHIRM.height;
         test.info().annotations.push({
-          type: `hero buttons in the first screen (${HANDY.width} × ${HANDY.height})`,
-          description: `/${f.pfad}: lowest button ends at ${Math.max(...schirm.knoepfe.map((k) => k.unten)).toFixed(1)} px; intro in ${schriften['.hero-lead'].join(', ')}, buttons in ${schriften['.hero a.knopf'].join(', ')}`,
+          type: `hero buttons in the first screen (${DESKTOP_SCHIRM.width} × ${DESKTOP_SCHIRM.height})`,
+          description: `/${f.pfad}: lowest button ends at ${unten(schirm.knoepfe)} px (limit ${grenze} px${ausnahme ? `, the exception for German in ${ENDE_DE_DEJAVU.schrift}` : ''}); intro in ${schriften['.hero-lead'].join(', ')}, buttons in ${schriften['.hero a.knopf'].join(', ')}`,
         });
+        expect(
+          schirm.knoepfe.filter((k) => k.oben < 0 || k.unten > grenze),
+          ausnahme
+            ? `buttons above the screen or ending below ${grenze} px (German in ${ENDE_DE_DEJAVU.schrift}, ${DESKTOP_SCHIRM.width} × ${DESKTOP_SCHIRM.height})`
+            : `buttons not wholly in the first screen (${DESKTOP_SCHIRM.width} × ${DESKTOP_SCHIRM.height}); fonts ${schriften['.hero a.knopf'].join(', ')}`,
+        ).toEqual([]);
+        const setfinder = schirm.knoepfe.find((k) => k.text === SETFINDER_KNOPF[f.sprache].text);
+        expect(
+          setfinder?.oben,
+          `top of the set finder button in the first screen (${DESKTOP_SCHIRM.height} px)`,
+        ).toBeLessThan(DESKTOP_SCHIRM.height);
         const buttons = page.locator('.hero .hero-lead + p.hero-knoepfe > *');
         await expect(buttons, 'texts of the buttons in order').toHaveText(da.map((k) => k.text));
         for (const [i, k] of da.entries()) {
@@ -507,6 +630,27 @@ for (const f of FASSUNGEN) {
           await expect(page.locator('.hero a').filter({ hasText: k.text }), `${k.artikel}: button`).toHaveCount(0);
           await expect(page.locator(`.hero a[href="${basis}${k.pfad}"]`), `${k.artikel}: link`).toHaveCount(0);
         }
+
+        // On a phone, still not scrolled: the heading and the subheading wholly in the first screen.
+        await page.setViewportSize(HANDY);
+        await ausgelegt(page);
+        const handy = await page.locator('.hero').evaluate((hero) => ({
+          fenster: [innerWidth, innerHeight, scrollY],
+          botschaft: ['h1', '.hero-unter'].map((sel) => {
+            const r = hero.querySelector(sel)!.getBoundingClientRect();
+            return { sel, oben: r.top, unten: r.bottom };
+          }),
+        }));
+        const knoepfeHandy = await knoepfeMessen();
+        test.info().annotations.push({
+          type: `hero on a phone (${HANDY.width} × ${HANDY.height})`,
+          description: `/${f.pfad}: subheading ends at ${unten(handy.botschaft)} px, lowest button at ${unten(knoepfeHandy.knoepfe)} px (below the first screen by the operator's choice)`,
+        });
+        expect(handy.fenster, 'viewport of a phone, not scrolled').toEqual([HANDY.width, HANDY.height, 0]);
+        expect(
+          handy.botschaft.filter((k) => k.oben < 0 || k.unten > HANDY.height),
+          `heading and subheading not wholly in the first screen (${HANDY.width} × ${HANDY.height})`,
+        ).toEqual([]);
       },
     );
   });
@@ -514,16 +658,15 @@ for (const f of FASSUNGEN) {
 
 /**
  * What follows the hero, in this order on both start pages: the proof strip (counts of the own measurements), the
- * safety note, the overview photo with „Dein Feuerstahl-Set“ beside it on wide screens and below it on phones (one block
- * div.set-uebersicht, no section itself: the photo, a picture, first, then the section of the set with its H2, operator's
- * decision of 23 December 2026, `set`), calculators, latest articles and the target groups as chips
- * last (the section "Themen" / "Topics" with its cards is gone with the redesign of 11 December 2026). Per language the
- * element (aside, section or picture) and its heading, in the order of the children of the container right after the
- * hero, the calculators section (its text, since 18 December 2026 with the question for the minimum rod length by age,
- * and its button), and the first two paragraphs of the safety note:
- * the rules before striking sparks ending with the fixed supervision sentence, then the question about practising with
- * a child with the link to the page after the fire-lighting course (decision of 18 December 2026; a third paragraph,
- * the safety article, follows when it is published).
+ * safety note, the overview photo alone over the full width (block div.set-uebersicht, no section itself; since
+ * 29 December 2026 the card „Dein Feuerstahl-Set“ stands in the hero), „Was suchst du?“ / "What are you looking for?"
+ * in place of the calculators box (operator's decision of 29 December 2026) and the latest articles (the section
+ * "Themen" / "Topics" with its cards is gone with the redesign of 11 December 2026, the section of the target groups at
+ * the end with that of 29 December 2026). Per language the element (aside, section or picture) and its heading, in the
+ * order of the children of the container right after the hero; the section „Was suchst du?“ (WEGE); and the first two
+ * paragraphs of the safety note: the rules before striking sparks ending with the fixed supervision sentence, then the
+ * question about practising with a child with the link to the page after the fire-lighting course (decision of
+ * 18 December 2026; a third paragraph, the safety article, follows when it is published).
  */
 const UNTER_DEM_HERO: Record<
   Sprache,
@@ -531,11 +674,10 @@ const UNTER_DEM_HERO: Record<
     abschnitte: [string, string][];
     /** The children of the block of the photo (div.set-uebersicht), as abschnitte. */
     set: [string, string][];
-    rechner: { text: string; knopf: string; ziel: string };
     sicherheit: { text: string; links: [string, string][] }[];
     /**
      * The operator's words from the old hero, back on the page since 29 December 2026 (his order), word for word: his two
-     * questions below the heading of the proof strip, his sentence below the heading of the set.
+     * questions below the heading of the proof strip, his sentence below the heading of the card in the hero.
      */
     betreiber: { fragen: string; satz: string };
   }
@@ -545,20 +687,10 @@ const UNTER_DEM_HERO: Record<
       ['section#nachweis-titel', 'Selbst gemessen'],
       ['aside#sicherheit-zuerst', 'Sicherheit zuerst'],
       ['div.set-uebersicht#', ''],
-      ['section#rechner-hinweis', 'Rechner'],
+      ['section#was-suchst-du', 'Was suchst du?'],
       ['section#neueste', 'Neueste Artikel'],
-      ['section#zielgruppen', 'Einstieg nach Zielgruppe'],
     ],
-    set: [
-      ['picture#', ''],
-      ['section.dein-set#dein-set', 'Dein Feuerstahl-Set'],
-    ],
-    rechner: {
-      // the second question since 18 December 2026: a minimum length (the age calculator shows only that)
-      text: 'Wie lange hält ein Feuerstahl, wenn du ihn regelmäßig nutzt? Und wie lang sollte der Stab für dein Alter mindestens sein?',
-      knopf: 'Zu den Rechnern',
-      ziel: 'rechner/',
-    },
+    set: [['picture#', '']],
     sicherheit: [
       {
         text: `Bevor du Funken schlägst: Kläre, ob Feuer an diesem Ort erlaubt ist, achte auf die aktuelle Waldbrandgefahr und halte Wasser zum Löschen bereit. ${AUFSICHTSSATZ.de}`,
@@ -579,19 +711,10 @@ const UNTER_DEM_HERO: Record<
       ['section#nachweis-titel', 'Measured by me'],
       ['aside#sicherheit-zuerst', 'Safety first'],
       ['div.set-uebersicht#', ''],
-      ['section#rechner-hinweis', 'Calculators'],
+      ['section#what-are-you-looking-for', 'What are you looking for?'],
       ['section#neueste', 'Latest articles'],
-      ['section#zielgruppen', 'Start by audience'],
     ],
-    set: [
-      ['picture#', ''],
-      ['section.dein-set#your-set', 'Your ferro rod set'],
-    ],
-    rechner: {
-      text: 'How long does a ferro rod last if you use it regularly? And what is the minimum rod length for your age?',
-      knopf: 'See the calculators',
-      ziel: 'en/calculators/',
-    },
+    set: [['picture#', '']],
     sicherheit: [
       {
         text: `Before you strike sparks: check whether fires are allowed at that spot, keep an eye on the current wildfire risk and have water ready to put the fire out. ${AUFSICHTSSATZ.en}`,
@@ -610,8 +733,68 @@ const UNTER_DEM_HERO: Record<
 };
 
 /**
+ * „Was suchst du?“ / "What are you looking for?" (operator's decision of 29 December 2026): the id of its H2, the texts
+ * of its three links, the article each of the first two stands for (German slug; English: its translation, found by
+ * `original`), the target group the second one leads to while its article has no published page in the language, the
+ * path of the third one (the lifetime calculator) and the heading of the chips (an H3, id zielgruppen). Written out
+ * here; which articles are published is read from the source files.
+ */
+const WEGE: Record<
+  Sprache,
+  {
+    id: string;
+    kinder: string;
+    linkshaender: string;
+    rechner: [string, string];
+    zielgruppen: string;
+  }
+> = {
+  de: {
+    id: 'was-suchst-du',
+    kinder: 'Ich will mit meinem Kind üben',
+    linkshaender: 'Ich bin Linkshänder',
+    rechner: ['Wie lange hält mein Stab?', 'rechner/#rechner-lebensdauer'],
+    zielgruppen: 'Einstieg nach Zielgruppe',
+  },
+  en: {
+    id: 'what-are-you-looking-for',
+    kinder: 'I want to practise with my child',
+    linkshaender: 'I’m left-handed',
+    rechner: ['How long will my rod last?', 'en/calculators/#rechner-lebensdauer'],
+    zielgruppen: 'Start by audience',
+  },
+};
+const WEGE_ARTIKEL = { kinder: 'feuerstahl-mit-kindern', linkshaender: 'feuerstahl-fuer-linkshaender' } as const;
+/** The kind of sentence the operator rejected for „Was suchst du?“ („Ich suche nach meiner Zielgruppe“), either language. */
+const ABGELEHNT = /Ich\s+suche\s+nach\s+meiner\s+Zielgruppe|I(?:’|')m\s+looking\s+for\s+my\s+audience/i;
+
+/** The published page of a German article in a language (English: its translation), path without base, if any. */
+function seiteVon(sprache: Sprache, original: string): string | undefined {
+  const a = veroeffentlichte(sprache).find((x) => (sprache === 'de' ? x.id : x.daten.original) === original);
+  return a ? artikelPfad(a) : undefined;
+}
+
+/** The links „Was suchst du?“ has to show with the real articles, in order: text and path without base. */
+function wegeSoll(sprache: Sprache): [string, string][] {
+  const w = WEGE[sprache];
+  // The German page links the article on children by its slug (the site check after the build makes sure it exists).
+  const kinder = sprache === 'de' ? `blog/${WEGE_ARTIKEL.kinder}/` : seiteVon('en', WEGE_ARTIKEL.kinder);
+  const gruppe =
+    sprache === 'de'
+      ? veroeffentlichte('de').some((a) => zielgruppenVon(a).includes('linkshaender'))
+      : zielgruppenMitEnglischerSeite().includes('linkshaender');
+  const linkshaender =
+    seiteVon(sprache, WEGE_ARTIKEL.linkshaender) ?? (gruppe ? zielgruppenPfad('linkshaender', sprache) : undefined);
+  return [
+    ...(kinder ? [[w.kinder, kinder] as [string, string]] : []),
+    ...(linkshaender ? [[w.linkshaender, linkshaender] as [string, string]] : []),
+    w.rechner,
+  ];
+}
+
+/**
  * The overview photo of each start page: the file, and its block follows the safety note directly (no heading in
- * between); in the block the photo comes first, on phones at its top, on wide screens beside the set.
+ * between); in the block the photo stands alone, as wide as the column of the page.
  */
 const FOTO_UNTER_DEM_HERO = 'modelle-uebersicht';
 
@@ -631,114 +814,157 @@ const UNTER_DEM_HERO_DE = {
 };
 
 /**
- * The page below the hero as rendered: its sections in order, the calculators, the photo after the safety note, the
+ * The page below the hero as rendered: its sections in order, the photo after the safety note, „Was suchst du?“, the
  * safety note, the colours of the proof strip, the target group chips, the footer.
  */
-function unterDemHero(page: Page, betreiber: { fragen: string; satz: string }) {
-  return page.locator('section.hero').evaluate((hero, betreiber) => {
-    const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-    const kinder = [...(hero.nextElementSibling?.children ?? [])];
-    const rechner = document.getElementById('rechner-hinweis')?.closest('section');
-    const box = document.getElementById('sicherheit-zuerst')?.closest('aside');
-    const block = box?.nextElementSibling?.matches('div.set-uebersicht') ? box.nextElementSibling : null;
-    const bild =
-      block?.firstElementChild?.localName === 'picture' ? block.firstElementChild.querySelector('img') : null;
-    const set = block?.querySelector(':scope > section.dein-set');
-    /** Element (with the class of a div or of the set), its label and its own H2, for the lists below. */
-    const eintrag = (el: Element) => [
-      `${el.localName}${el.matches('div, section.dein-set') ? `.${el.classList[0]}` : ''}#${el.getAttribute('aria-labelledby') ?? ''}`,
-      text(el.querySelector(':scope > h2')),
-    ];
-    const fuss = document.querySelector('footer');
-    /** Where an element lies, in px of the page. */
-    const kasten = (el: Element | null | undefined) => {
-      const r = el?.getBoundingClientRect();
-      return r ? { oben: r.top, unten: r.bottom, links: r.left, rechts: r.right } : null;
-    };
-    /** The tag and first class of each child of an element, in order. */
-    const kinderVon = (el: Element | null | undefined) =>
-      [...(el?.children ?? [])].map((k) => `${k.localName}${k.classList[0] ? `.${k.classList[0]}` : ''}`);
-    /** How often a text stands in the page (body), white space joined. */
-    const mal = (t: string) => text(document.body).split(t).length - 1;
-    /** A paragraph of the operator's words: its text, whether it has markup inside, whether it shows, where it lies. */
-    const absatz = (p: Element | null | undefined) => ({
-      text: text(p),
-      markup: p?.querySelector('*')?.localName ?? null,
-      sichtbar: p?.checkVisibility() ?? false,
-      lage: kasten(p),
-    });
-    const streifen = document.querySelector('section.nachweis');
-    return {
-      // Every child of the container right after the hero: element, the id of its heading, and that heading.
-      abschnitte: kinder.map(eintrag),
-      // The children of the block of the photo, as above.
-      set: [...(block?.children ?? [])].map(eintrag),
-      // Every h2 after the hero in document order: none outside those children.
-      h2: [...document.querySelectorAll('main h2')]
-        .filter((h) => hero.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)
-        .map(text),
-      rechner: {
-        text: text(rechner?.querySelector('.box p')),
-        knopf: text(rechner?.querySelector('a.knopf')),
-        ziel: rechner?.querySelector('a.knopf')?.getAttribute('href') ?? null,
-      },
-      // The file of the photo first in the block right after the safety note, the gap from the bottom of the note to the
-      // top of the block, and where the photo stands to the set: below it (top of the set minus bottom of the photo) or
-      // beside it (left of the set minus right of the photo); px, laid out from width and height, loaded or not.
-      foto: {
-        datei: bild?.getAttribute('src')?.split('/').at(-1)?.split('.')[0] ?? null,
-        luecke: box && block ? block.getBoundingClientRect().top - box.getBoundingClientRect().bottom : Number.NaN,
-        em: parseFloat(getComputedStyle(box ?? document.body).fontSize),
-        unter: bild && set ? set.getBoundingClientRect().top - bild.getBoundingClientRect().bottom : Number.NaN,
-        neben: bild && set ? set.getBoundingClientRect().left - bild.getBoundingClientRect().right : Number.NaN,
-        oben: bild && block ? bild.getBoundingClientRect().top - block.getBoundingClientRect().top : Number.NaN,
-      },
-      // Each paragraph of the safety note: its text and its links (text, href).
-      sicherheit: [...(box?.querySelectorAll(':scope > p') ?? [])].map((p) => ({
+function unterDemHero(page: Page, betreiber: { fragen: string; satz: string }, wegeId: string) {
+  return page.locator('section.hero').evaluate(
+    (hero, [betreiber, wegeId]) => {
+      const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const kinder = [...(hero.nextElementSibling?.children ?? [])];
+      const box = document.getElementById('sicherheit-zuerst')?.closest('aside');
+      const block = box?.nextElementSibling?.matches('div.set-uebersicht') ? box.nextElementSibling : null;
+      const bild =
+        block?.firstElementChild?.localName === 'picture' ? block.firstElementChild.querySelector('img') : null;
+      const set = hero.querySelector('section.dein-set');
+      /** Element (with the class of a div), its label and its own H2, for the lists below. */
+      const eintrag = (el: Element) => [
+        `${el.localName}${el.matches('div') ? `.${el.classList[0]}` : ''}#${el.getAttribute('aria-labelledby') ?? ''}`,
+        text(el.querySelector(':scope > h2')),
+      ];
+      const fuss = document.querySelector('footer');
+      /** Where an element lies, in px of the page. */
+      const kasten = (el: Element | null | undefined) => {
+        const r = el?.getBoundingClientRect();
+        return r ? { oben: r.top, unten: r.bottom, links: r.left, rechts: r.right } : null;
+      };
+      /** The tag and first class of each child of an element, in order. */
+      const kinderVon = (el: Element | null | undefined) =>
+        [...(el?.children ?? [])].map((k) => `${k.localName}${k.classList[0] ? `.${k.classList[0]}` : ''}`);
+      /** How often a text stands in the page (body), white space joined. */
+      const mal = (t: string) => text(document.body).split(t).length - 1;
+      /** A paragraph of the operator's words: its text, whether it has markup inside, whether it shows, where it lies. */
+      const absatz = (p: Element | null | undefined) => ({
         text: text(p),
-        links: [...p.querySelectorAll('a')].map((a) => [text(a), a.getAttribute('href') ?? '']),
-      })),
-      // Computed colours: each number of the proof strip, the text of the page and a link of the strip.
-      nachweis: {
-        zahlen: [...document.querySelectorAll('section.nachweis dd')].map((dd) => getComputedStyle(dd).color),
-        text: getComputedStyle(document.body).color,
-        link: [...document.querySelectorAll('section.nachweis a')].map((a) => getComputedStyle(a).color),
-      },
-      zielgruppen: [
-        ...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('.tag') ?? []),
-      ].map(text),
-      fuss: text(fuss),
-      fusslinks: [...(fuss?.querySelectorAll('a') ?? [])].map(text),
-      // The operator's words from the old hero: the children of the proof strip and of the set in order, his
-      // questions and his sentence with the boxes of what lies around them, how often each stands on the page.
-      betreiber: {
-        streifen: kinderVon(streifen),
-        fragen: absatz(streifen?.querySelector(':scope > h2 + p.nachweis-fragen')),
-        titel: kasten(streifen?.querySelector(':scope > h2')),
-        zahlen: kasten(streifen?.querySelector(':scope > dl')),
-        notiz: kasten(streifen?.querySelector(':scope > p.nachweis-text')),
-        set: kinderVon(set).slice(0, 3),
-        satz: absatz(set?.querySelector(':scope > h2 + p.funken-set-satz')),
-        setTitel: kasten(set?.querySelector(':scope > h2')),
-        zeichnung: kasten(set?.querySelector(':scope > .fs-funken')),
-        mal: { fragen: mal(betreiber.fragen), satz: mal(betreiber.satz) },
-        // whether the strip is laid out for wide screens (from 40rem of the viewport, global.css)
-        breit: matchMedia('(min-width: 40rem)').matches,
-      },
-    };
-  }, betreiber);
+        markup: p?.querySelector('*')?.localName ?? null,
+        sichtbar: p?.checkVisibility() ?? false,
+        lage: kasten(p),
+      });
+      /** The width a `sizes` attribute gives at this viewport: the length of its first matching entry, in px. */
+      const sizesBreite = (sizes: string) => {
+        for (const teil of sizes.split(',').map((t) => t.trim())) {
+          const m = /^(\(.*\))\s+(.+)$/.exec(teil);
+          if (m && !matchMedia(m[1]).matches) continue;
+          const probe = document.createElement('div');
+          probe.style.cssText = `position: absolute; visibility: hidden; height: 0; width: ${m ? m[2] : teil}`;
+          document.body.append(probe);
+          const breite = probe.getBoundingClientRect().width;
+          probe.remove();
+          return breite;
+        }
+        return Number.NaN;
+      };
+      const streifen = document.querySelector('section.nachweis');
+      const wege = document.getElementById(wegeId)?.closest('section');
+      const spalte = block?.parentElement;
+      const spalteStil = spalte ? getComputedStyle(spalte) : null;
+      return {
+        // Every child of the container right after the hero: element, the id of its heading, and that heading.
+        abschnitte: kinder.map(eintrag),
+        // The children of the block of the photo, as above.
+        set: [...(block?.children ?? [])].map(eintrag),
+        // Every h2 after the hero in document order (not those in it, as the one of the card): none outside those
+        // children.
+        h2: [...document.querySelectorAll('main h2')]
+          .filter((h) => !hero.contains(h) && hero.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)
+          .map(text),
+        // The calculators box and its heading: gone.
+        rechnerKasten: document.querySelectorAll('#rechner-hinweis, .rechner-hinweis').length,
+        // „Was suchst du?“: its children, its heading, its links (text, href, box, the box of their item), the heading of
+        // the chips and the whole text.
+        wege: {
+          kinder: kinderVon(wege),
+          titel: text(wege?.querySelector(':scope > h2')),
+          links: [...(wege?.querySelectorAll(':scope > ul.wege > li') ?? [])].map((li) => ({
+            anzahl: li.querySelectorAll('a').length,
+            text: text(li.querySelector('a')),
+            rest: text(li)
+              .replace(text(li.querySelector('a')), '')
+              .trim(),
+            href: li.querySelector('a')?.getAttribute('href') ?? null,
+            kasten: kasten(li.querySelector('a')),
+            eintrag: kasten(li),
+          })),
+          unter: { text: text(wege?.querySelector(':scope > h3')), id: wege?.querySelector(':scope > h3')?.id ?? null },
+          chipsNachH3: wege?.querySelector(':scope > h3 + ul.tags-start') !== null,
+          // as rendered: the parts on lines of their own, white space joined
+          text: ((wege as HTMLElement | null | undefined)?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        },
+        // The file of the photo first in the block right after the safety note, the gap from the bottom of the note to
+        // the top of the block, the width of the photo against the block and the inner width of the column, and the
+        // width its `sizes` gives at this viewport (px, laid out from width and height, loaded or not).
+        foto: {
+          datei: bild?.getAttribute('src')?.split('/').at(-1)?.split('.')[0] ?? null,
+          luecke: box && block ? block.getBoundingClientRect().top - box.getBoundingClientRect().bottom : Number.NaN,
+          em: parseFloat(getComputedStyle(box ?? document.body).fontSize),
+          breite: bild?.getBoundingClientRect().width ?? Number.NaN,
+          block: block?.getBoundingClientRect().width ?? Number.NaN,
+          spalte:
+            spalte && spalteStil
+              ? spalte.clientWidth - parseFloat(spalteStil.paddingLeft) - parseFloat(spalteStil.paddingRight)
+              : Number.NaN,
+          sizes: bild ? sizesBreite(bild.sizes) : Number.NaN,
+          sizesText: bild?.sizes ?? '',
+        },
+        // Each paragraph of the safety note: its text and its links (text, href).
+        sicherheit: [...(box?.querySelectorAll(':scope > p') ?? [])].map((p) => ({
+          text: text(p),
+          links: [...p.querySelectorAll('a')].map((a) => [text(a), a.getAttribute('href') ?? '']),
+        })),
+        // Computed colours: each number of the proof strip, the text of the page and a link of the strip.
+        nachweis: {
+          zahlen: [...document.querySelectorAll('section.nachweis dd')].map((dd) => getComputedStyle(dd).color),
+          text: getComputedStyle(document.body).color,
+          link: [...document.querySelectorAll('section.nachweis a')].map((a) => getComputedStyle(a).color),
+        },
+        zielgruppen: [
+          ...(document.getElementById('zielgruppen')?.closest('section')?.querySelectorAll('.tag') ?? []),
+        ].map(text),
+        fuss: text(fuss),
+        fusslinks: [...(fuss?.querySelectorAll('a') ?? [])].map(text),
+        // The operator's words from the old hero: the children of the proof strip and of the card in order, his
+        // questions and his sentence with the boxes of what lies around them, how often each stands on the page.
+        betreiber: {
+          streifen: kinderVon(streifen),
+          fragen: absatz(streifen?.querySelector(':scope > h2 + p.nachweis-fragen')),
+          titel: kasten(streifen?.querySelector(':scope > h2')),
+          zahlen: kasten(streifen?.querySelector(':scope > dl')),
+          notiz: kasten(streifen?.querySelector(':scope > p.nachweis-text')),
+          set: kinderVon(set).slice(0, 3),
+          satz: absatz(set?.querySelector(':scope > h2 + p.funken-set-satz')),
+          setTitel: kasten(set?.querySelector(':scope > h2')),
+          zeichnung: kasten(set?.querySelector(':scope > .fs-funken')),
+          mal: { fragen: mal(betreiber.fragen), satz: mal(betreiber.satz) },
+          // whether the strip is laid out for wide screens (from 40rem of the viewport, global.css)
+          breit: matchMedia('(min-width: 40rem)').matches,
+        },
+      };
+    },
+    [betreiber, wegeId] as const,
+  );
 }
 
 test.describe('Start page: around the hero', () => {
   // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
   for (const f of FASSUNGEN) {
     test(
-      `${f.name}: below the hero the proof strip comes first, then the safety note with the overview photo right below it, the target groups last, the numbers of the proof strip in the text colour, the calculators section is as it was, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the set`,
+      `${f.name}: below the hero the proof strip comes first, then the safety note with the overview photo alone right below it, "Was suchst du?" with its three links and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
       EIN_PROJEKT[f.sprache],
-      async ({ page, baseURL }) => {
+      async ({ page, baseURL, request }) => {
         await startseite(page, f);
         const soll = UNTER_DEM_HERO[f.sprache];
-        const unten = await unterDemHero(page, soll.betreiber);
+        const w = WEGE[f.sprache];
+        const unten = await unterDemHero(page, soll.betreiber, w.id);
         expect(unten.abschnitte, 'children of the container after the hero, in order').toEqual(soll.abschnitte);
         expect(unten.set, 'children of the block of the photo, in order').toEqual(soll.set);
         expect(unten.h2, 'every h2 after the hero').toEqual(
@@ -746,22 +972,64 @@ test.describe('Start page: around the hero', () => {
             .flatMap(([el, h]) => (el.startsWith('div.set-uebersicht') ? soll.set.map(([, s]) => s) : [h]))
             .filter(Boolean),
         );
+        expect(unten.rechnerKasten, 'the calculators box').toBe(0);
         const basis = new URL((baseURL ?? 'http://127.0.0.1/').replace(/\/?$/, '/')).pathname;
-        expect(unten.rechner).toEqual({ ...soll.rechner, ziel: `${basis}${soll.rechner.ziel}` });
-        // The block of the photo follows the safety note directly (at most 3em below its bottom edge), the photo first in
-        // it: in one column (the German page, 360 px) at its top with the set below, else (the English page, 1280 px)
-        // beside the set.
-        const { datei, luecke, em, unter, neben, oben } = unten.foto;
+
+        // „Was suchst du?“: H2, the list of links, the H3 of the chips and the chips, nothing else; each item one link
+        // and nothing beside it, in order, each to its target; the links can be tapped well (at least 44 px high, as
+        // wide as their item, none on another).
+        const wege = unten.wege;
+        const lage = JSON.stringify(wege);
+        expect(wege.kinder, 'children of "Was suchst du?"').toEqual(['h2', 'ul.wege', 'h3', 'ul.tags']);
+        expect(wege.titel).toBe(soll.abschnitte[3][1]);
+        const links = wegeSoll(f.sprache);
+        expect(
+          wege.links.map((l) => [l.anzahl, l.text, l.rest, l.href]),
+          'the items: one link, its text, nothing beside it, its target',
+        ).toEqual(links.map(([text, ziel]) => [1, text, '', `${basis}${ziel}`]));
+        expect(wege.unter, 'the heading of the chips').toEqual({ text: w.zielgruppen, id: 'zielgruppen' });
+        expect(wege.chipsNachH3, 'the chips right after it').toBe(true);
+        expect(wege.text, 'the whole text of "Was suchst du?"').toBe(
+          [soll.abschnitte[3][1], ...links.map(([t]) => t), w.zielgruppen, ...unten.zielgruppen].join(' '),
+        );
+        expect(wege.text).not.toMatch(ABGELEHNT);
+        for (const [i, l] of wege.links.entries()) {
+          const k = l.kasten!;
+          expect(k.unten - k.oben, `height of link ${i + 1} (px); ${lage}`).toBeGreaterThanOrEqual(44);
+          for (const seite of ['links', 'rechts', 'oben', 'unten'] as const)
+            expect(
+              Math.abs(k[seite] - l.eintrag![seite]),
+              `link ${i + 1} fills its item (${seite}); ${lage}`,
+            ).toBeLessThanOrEqual(0.5);
+          for (const anderer of wege.links.slice(i + 1)) {
+            const a = anderer.kasten!;
+            const ueber =
+              Math.min(k.rechts, a.rechts) > Math.max(k.links, a.links) &&
+              Math.min(k.unten, a.unten) > Math.max(k.oben, a.oben);
+            expect(ueber, `link ${i + 1} on another; ${lage}`).toBe(false);
+          }
+        }
+        // Each target answers in this language, the calculator with its anchor on the page.
+        for (const [text, ziel] of links) {
+          const antwort = await request.get(`${basis}${ziel}`);
+          expect(antwort.status(), `${text}: ${basis}${ziel}`).toBe(200);
+          const html = await antwort.text();
+          expect(/<html[^>]*\blang="([^"]+)"/.exec(html)?.[1], `${text}: lang of the target`).toMatch(f.lang);
+          const anker = ziel.split('#')[1];
+          if (anker) expect(html, `${text}: #${anker} on the target`).toMatch(new RegExp(`\\bid="${anker}"`));
+        }
+
+        // The block of the photo follows the safety note directly (at most 3em below its bottom edge), the photo alone in
+        // it, as wide as the column of the page, and its `sizes` gives that width (at most 32 px more, never less).
+        const { datei, luecke, em, breite, block, spalte, sizes, sizesText } = unten.foto;
         expect(datei, 'the photo after the safety note').toBe(FOTO_UNTER_DEM_HERO);
         expect(luecke, `gap from the safety note to the photo block (px, em ${em} px)`).toBeGreaterThanOrEqual(0);
         expect(luecke, `gap from the safety note to the photo block (px, em ${em} px)`).toBeLessThanOrEqual(3 * em);
-        const breit = (page.viewportSize()?.width ?? 0) >= 960;
-        if (breit) expect(neben, 'the set beside the photo (px)').toBeGreaterThanOrEqual(0);
-        else {
-          expect(Math.abs(oben), 'the photo at the top of its block (px)').toBeLessThanOrEqual(0.5);
-          expect(unter, 'the set below the photo (px)').toBeGreaterThanOrEqual(0);
-          expect(unter, 'the set below the photo (px)').toBeLessThanOrEqual(3 * em);
-        }
+        const foto = JSON.stringify(unten.foto);
+        expect(Math.abs(breite - spalte), `the photo as wide as the column; ${foto}`).toBeLessThanOrEqual(0.5);
+        expect(Math.abs(block - spalte), `its block as wide as the column; ${foto}`).toBeLessThanOrEqual(0.5);
+        expect(sizes, `width by sizes="${sizesText}" against the photo; ${foto}`).toBeGreaterThanOrEqual(breite - 0.5);
+        expect(sizes, `width by sizes="${sizesText}" against the photo; ${foto}`).toBeLessThanOrEqual(breite + 32);
         // The numbers of the proof strip in the text colour; its links (to the comparison, to the test method) differ.
         const { zahlen, text: textfarbe, link } = unten.nachweis;
         expect(zahlen, 'colours of the numbers in the proof strip').toEqual([textfarbe, textfarbe, textfarbe]);
@@ -774,7 +1042,7 @@ test.describe('Start page: around the hero', () => {
         // The operator's words from the old hero (29 December 2026): word for word, without markup, visible, once each
         // on the page; the questions right below the heading of the proof strip and before its note, above the numbers
         // in one column (the German page, 360 px), beside them from 40rem (the English page, 1280 px); the sentence right
-        // below the heading of the set and above its drawing.
+        // below the heading of the card and above its drawing.
         const b = unten.betreiber;
         expect(b.streifen, 'children of the proof strip').toEqual([
           'h2.nachweis-titel',
@@ -782,7 +1050,7 @@ test.describe('Start page: around the hero', () => {
           'p.nachweis-text',
           'dl.nachweis-zahlen',
         ]);
-        expect(b.set, 'first children of the set').toEqual(['h2', 'p.funken-set-satz', 'div.fs-funken']);
+        expect(b.set, 'first children of the card').toEqual(['h2', 'p.funken-set-satz', 'div.fs-funken']);
         expect(
           [b.fragen, b.satz].map(({ text, markup, sichtbar }) => ({ text, markup, sichtbar })),
           'the questions and the sentence',
@@ -792,22 +1060,26 @@ test.describe('Start page: around the hero', () => {
         ]);
         expect(b.mal, 'how often each stands on the page').toEqual({ fragen: 1, satz: 1 });
         const { fragen, titel, notiz, satz, setTitel, zeichnung } = b;
-        const lage = JSON.stringify(b);
-        expect(fragen.lage!.oben, `questions below the heading of the strip; ${lage}`).toBeGreaterThanOrEqual(
+        const betreiberLage = JSON.stringify(b);
+        expect(fragen.lage!.oben, `questions below the heading of the strip; ${betreiberLage}`).toBeGreaterThanOrEqual(
           titel!.unten - 0.5,
         );
-        expect(fragen.lage!.unten, `questions above the note; ${lage}`).toBeLessThanOrEqual(notiz!.oben + 0.5);
+        expect(fragen.lage!.unten, `questions above the note; ${betreiberLage}`).toBeLessThanOrEqual(notiz!.oben + 0.5);
         expect(b.breit, 'the strip for wide screens on the English page (1280 px) only').toBe(f.sprache === 'en');
         if (b.breit)
-          expect(fragen.lage!.rechts, `questions beside the numbers; ${lage}`).toBeLessThanOrEqual(
+          expect(fragen.lage!.rechts, `questions beside the numbers; ${betreiberLage}`).toBeLessThanOrEqual(
             b.zahlen!.links + 0.5,
           );
         else
-          expect(fragen.lage!.unten, `questions above the numbers; ${lage}`).toBeLessThanOrEqual(b.zahlen!.oben + 0.5);
-        expect(satz.lage!.oben, `sentence below the heading of the set; ${lage}`).toBeGreaterThanOrEqual(
+          expect(fragen.lage!.unten, `questions above the numbers; ${betreiberLage}`).toBeLessThanOrEqual(
+            b.zahlen!.oben + 0.5,
+          );
+        expect(satz.lage!.oben, `sentence below the heading of the card; ${betreiberLage}`).toBeGreaterThanOrEqual(
           setTitel!.unten - 0.5,
         );
-        expect(satz.lage!.unten, `sentence above the drawing; ${lage}`).toBeLessThanOrEqual(zeichnung!.oben + 0.5);
+        expect(satz.lage!.unten, `sentence above the drawing; ${betreiberLage}`).toBeLessThanOrEqual(
+          zeichnung!.oben + 0.5,
+        );
         if (f.sprache === 'de') {
           expect(unten.zielgruppen).toEqual(CHIPS_DE);
           expect(unten.fuss).toContain(UNTER_DEM_HERO_DE.fussnote);
@@ -960,7 +1232,9 @@ const KONTRAST_TEXTE = [
 
 for (const f of FASSUNGEN) {
   // These checks set the width and both colour schemes themselves and run in one project (projekte.ts), in a viewport
-  // as high as the taller one of the two projects (900 px), so the screenshot covers at least what either covered.
+  // as high as the taller one of the two projects (900 px), so the screenshot covers at least what either covered, or as
+  // high as the texts measured where they end lower (since the card stands above the intro, on narrow screens; nothing
+  // of the hero depends on the height of the viewport, projekt-gleich.spec.ts).
   const ein = EIN_PROJEKT[f.sprache];
   test.describe(`${f.name} start page hero: contrast of the text against the painted background`, ein, () => {
     for (const schema of ['light', 'dark'] as const) {
@@ -975,6 +1249,17 @@ for (const f of FASSUNGEN) {
           await page.emulateMedia({ colorScheme: schema, reducedMotion: 'no-preference' });
           await page.setViewportSize({ width: breite, height: 900 });
           await startseite(page, f, breite);
+          const textUnten = await page
+            .locator('.hero')
+            .evaluate(
+              (hero, liste) =>
+                Math.max(...liste.map(({ selektor }) => hero.querySelector(selektor)!.getBoundingClientRect().bottom)),
+              KONTRAST_TEXTE,
+            );
+          if (textUnten > 900) {
+            await page.setViewportSize({ width: breite, height: Math.ceil(textUnten) });
+            await ausgelegt(page);
+          }
           const texte = await page.locator('.hero').evaluate((hero, liste) => {
             return liste.map(({ name, selektor }) => {
               const el = hero.querySelector(selektor)!;
@@ -1503,7 +1788,7 @@ for (const f of FASSUNGEN) {
       });
 
       for (const breite of MOBIL) {
-        test(`the subheading and the intro run across the full width below the spark graphic at ${breite} px width`, async ({
+        test(`the subheading, the card and the intro run across the full width below the spark graphic at ${breite} px width`, async ({
           page,
         }) => {
           await startseite(page, f, breite);
@@ -1524,6 +1809,7 @@ for (const f of FASSUNGEN) {
               svg: { unten: svg.bottom, breite: svg.width },
               h1unten: h1.bottom,
               unter: kasten('.hero-unter'),
+              karte: kasten('.dein-set'),
               lead: kasten('.hero-lead'),
             };
           });
@@ -1534,6 +1820,7 @@ for (const f of FASSUNGEN) {
           );
           for (const [name, k] of [
             ['subheading', lage.unter],
+            ['card', lage.karte],
             ['intro', lage.lead],
           ] as const) {
             expect(k.oben, `${name} starts below the spark graphic; ${text}`).toBeGreaterThanOrEqual(
@@ -1574,8 +1861,10 @@ for (const f of FASSUNGEN) {
 }
 
 // Wide screens for the layout check: DESKTOP_LAYOUT (hero-breiten.ts), also as a still picture: with reduced motion a
-// hero below 56em moves the graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must
-// not let the page scroll.
+// hero below 60rem moves the graphic right of the buttons, so far that it reaches out of the hero at 641 px, which must
+// not let the page scroll. From a hero of 60rem (959 and 960 px are the two sides at the default type size) the card
+// stands right of the intro and the buttons, starting at the top of the intro; below, it stands between the subheading
+// and the intro over the full width. The frame of the sparks (from 48rem) ends above the card.
 
 for (const f of FASSUNGEN) {
   // These checks set the width themselves and run in one project (projekte.ts).
@@ -1589,7 +1878,7 @@ for (const f of FASSUNGEN) {
       // From 48rem (768 px) the sparks start at the end of the first part of the heading; the heading stands one part
       // per line at every width.
       const neu = ab48(breite);
-      test(`the heading stands one part per line, ${neu ? 'at its usual size, the frame of the sparks starts at the end of the first part and reaches the subheading, not the intro, and the text block sits as before' : 'text block and graphic sit as before'} at ${name}`, async ({
+      test(`the heading stands one part per line, ${neu ? 'at its usual size, the frame of the sparks starts at the end of the first part and reaches the subheading, not the card or the intro, and the text block sits as before' : 'text block and graphic sit as before'}, the card ${breite >= 960 ? 'beside the intro and the buttons' : 'below the subheading'} at ${name}`, async ({
         page,
       }) => {
         await page.emulateMedia({ reducedMotion: bewegung });
@@ -1626,7 +1915,11 @@ for (const f of FASSUNGEN) {
             else zeilen.push({ oben: w.oben, woerter: [w.wort] });
           }
           const rahmen = svg.closest('.hero-funken-rahmen') ?? svg;
+          const hs = getComputedStyle(hero);
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
           return {
+            ab60rem: hero.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight) >= 60 * rem,
+            rem,
             ab48: matchMedia(ab48Abfrage).matches,
             viewport: window.innerWidth,
             schrift: parseFloat(getComputedStyle(h1).fontSize),
@@ -1669,23 +1962,39 @@ for (const f of FASSUNGEN) {
           );
           expect(r.left, `frame starts at the end of the first part; ${text}`).toBeLessThanOrEqual(lage.quelle.right);
           // 5.35em tall: it reaches down to the height of the subheading (the deep sparks fall there, right of its
-          // text), and ends above the intro.
+          // text), and ends above the card and the intro.
           expect(r.height, `frame 5.35em tall; ${text}`).toBeCloseTo(5.35 * lage.schrift, 0);
           expect(r.bottom, `frame reaches the subheading; ${text}`).toBeGreaterThan(lage.inhalt[1].top);
-          expect(r.bottom, `frame above the intro; ${text}`).toBeLessThanOrEqual(lage.inhalt[2].top);
+          expect(r.bottom, `frame above the card; ${text}`).toBeLessThanOrEqual(lage.inhalt[2].top);
+          expect(r.bottom, `frame above the intro; ${text}`).toBeLessThanOrEqual(lage.inhalt[3].top);
           expect(r.right, `frame inside the hero; ${text}`).toBeLessThanOrEqual(lage.hero.right);
           expect(r.width, `frame of the sparks; ${text}`).toBeGreaterThan(0);
         } else {
           // Its bottom sits on the slanted edge of the hero (padding-bottom minus padding-top is the slant).
           expect(lage.grafik.box.bottom, text).toBeCloseTo(lage.hero.bottom - lage.schraege, 0);
         }
-        // The text block keeps its order and stays inside the hero, above the slant, from the same left edge.
+        // The text block keeps its order and stays inside the hero, above the slant, from the same left edge; from a hero
+        // of 60rem the card (the third child) beside the intro and the buttons instead, from the top of the intro.
         expect(lage.inhalt, text).toHaveLength(f.kinder.length);
+        expect(lage.ab60rem, `hero of 60rem or more; ${text}`).toBe(breite >= 960);
+        const [, unter, karte, lead, knoepfe] = lage.inhalt;
         for (const [i, k] of lage.inhalt.entries()) {
-          expect(k.left, `element ${i + 1}; ${text}`).toBeCloseTo(lage.inhalt[0].left, 0);
+          const nebenan = lage.ab60rem && i === 2;
+          if (!nebenan) expect(k.left, `element ${i + 1}; ${text}`).toBeCloseTo(lage.inhalt[0].left, 0);
           expect(k.right, `element ${i + 1}; ${text}`).toBeLessThanOrEqual(lage.hero.right);
           expect(k.bottom, `element ${i + 1}; ${text}`).toBeLessThanOrEqual(lage.hero.bottom - lage.schraege);
-          if (i > 0) expect(k.top, `element ${i + 1}; ${text}`).toBeGreaterThanOrEqual(lage.inhalt[i - 1].bottom);
+          const davor = lage.ab60rem && i === 3 ? unter : lage.inhalt[i - 1];
+          if (i > 0) expect(k.top, `element ${i + 1}; ${text}`).toBeGreaterThanOrEqual(davor.bottom);
+        }
+        if (lage.ab60rem) {
+          expect(karte.top, `the card from the top of the intro; ${text}`).toBeCloseTo(lead.top, 0);
+          expect(karte.left, `the card right of the intro and the buttons; ${text}`).toBeGreaterThanOrEqual(
+            Math.max(lead.right, knoepfe.right) + lage.rem,
+          );
+          expect(karte.width / lage.rem, `width of the card in rem; ${text}`).toBeGreaterThanOrEqual(24);
+          expect(karte.width / lage.rem, `width of the card in rem; ${text}`).toBeLessThanOrEqual(28);
+        } else {
+          expect(karte.right, `the card over the full width; ${text}`).toBeCloseTo(unter.right, 0);
         }
         expect(lage.inhalt[0].top, text).toBeGreaterThan(lage.hero.top);
       });
