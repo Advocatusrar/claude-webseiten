@@ -16,9 +16,13 @@
 //   anchor, same-page anchors in the Markdown versions).
 // - the striker first (operator's order of 29 December 2026): of the three things the description names as what
 //   matters (striker, rod, handle: „Striker“, „Stab“, „Griff“ / "striker", "rod", "handle"), the striker comes first;
-//   the first item of „Kurz gesagt“ ("In short") names the striker, and no other item does (the point that the rod
-//   alone makes no fire moved there, not copied); in the table the striker has the second row, right after the row on
-//   the type of product, and no other row.
+//   the first two items of „Kurz gesagt“ ("In short") name the striker, and no later item does (the first: look at the
+//   striker first, with the point that the rod alone makes no fire, moved there, not copied; the second: the sparks
+//   depend on its sharp edges, split off the first on 29 December 2026 so that the first item ends on the first phone
+//   screen, schriftgroesse-alle-seiten.spec.ts); in the table the striker has the second row, right after the row on
+//   the type of product, and no other row. The striker counts at the start of a word in any case, so that the German
+//   genitive „des Strikers“ counts as "the striker’s" does (and „Strikern“, "strikers"), not inside a word
+//   ("polySTRIKER").
 // The headings are the operator's wording, so the tests look for words, as whole words anywhere in a heading
 // („Worauf solltest du beim Kauf achten?“, „Vor dem Kauf“; not „kaufst“), never for whole headings. The same order in
 // the parents' article: kinder-sicherheit.test.ts.
@@ -66,6 +70,9 @@ const ARTIKEL: Record<'de' | 'en', () => (Artikel | ArtikelEn)[]> = {
 /** True if `titel` has the word(s) `worte` as whole words, in any case: "Kurze Checkliste …", not "Checklisten". */
 const hatWorte = (titel: string, worte: string) =>
   new RegExp(`(?<![\\p{L}\\d])${worte.split(/\s+/).join('\\s+')}(?![\\p{L}\\d])`, 'iu').test(titel);
+
+/** A word that begins with `wort`, in any case: „des Strikers“, "the striker’s", "strikers"; not "polySTRIKER". */
+const wortAnfang = (wort: string) => new RegExp(`(?<![\\p{L}\\d])${wort}`, 'iu');
 
 interface Tabelle {
   kopf: string[];
@@ -204,25 +211,25 @@ describe.each(['de', 'en'] as const)('buying guide (%s): the striker first (oper
   const teile = abschnitte(artikel?.body ?? '');
   const kurz = teile.findIndex((a) => hatWorte(a.titel, namen.kurz));
   const tabelle = tabellen(teile[kurz + 1]?.text ?? '')[0];
-  const striker = (text: string) => hatWorte(text, namen.striker);
+  const striker = (text: string) => wortAnfang(namen.striker).test(text);
 
   it('names the striker first in the description, before the rod and the handle', () => {
     const beschreibung = artikel?.data.description ?? '';
     // At the start of a word, so that „des Stabs“ and "the rod’s" count.
-    const stellen = namen.wasZaehlt.map((wort) => beschreibung.search(new RegExp(`(?<![\\p{L}\\d])${wort}`, 'iu')));
+    const stellen = namen.wasZaehlt.map((wort) => beschreibung.search(wortAnfang(wort)));
     expect(
       { alleGenannt: stellen.every((i) => i >= 0), strikerZuerst: stellen[0] < Math.min(...stellen.slice(1)) },
       `${namen.wasZaehlt.join(', ')} at ${stellen.join(', ')} in: ${beschreibung}`,
     ).toEqual({ alleGenannt: true, strikerZuerst: true });
   });
 
-  it(`names the striker in the first item of „${namen.kurz}“ and in no other`, () => {
+  it(`names the striker in the first two items of „${namen.kurz}“ and in no later one`, () => {
     const liste = punkte(teile[kurz]?.text ?? '');
     expect(liste.length, `items of „${namen.kurz}“`).toBeGreaterThanOrEqual(3);
     expect(
       liste.flatMap((punkt, i) => (striker(punkt) ? [i + 1] : [])),
       `items naming the striker: ${liste.join(' | ')}`,
-    ).toEqual([1]);
+    ).toEqual([1, 2]);
   });
 
   it('has the striker in the second row of the table, after the type of product, and in no other', () => {
@@ -257,6 +264,23 @@ describe('words in a heading', () => {
     ['For adults, at least 7.5 cm overall length (my rule).', 'my rule', true],
   ] as const)('„%s“ has „%s“: %s', (titel, worte, erwartet) => {
     expect(hatWorte(titel, worte)).toBe(erwartet);
+  });
+});
+
+describe('the striker at the start of a word', () => {
+  it.each([
+    ['Achte zuerst auf den Striker.', 'Striker', true],
+    ['Größe und Anzahl der Funken hängen von den scharfen Kanten des Strikers ab.', 'Striker', true],
+    ['Messungen an elf Strikern', 'Striker', true],
+    ['nutzbarer Striker-Griff', 'Striker', true],
+    ['Look at the striker first.', 'striker', true],
+    ['The sparks depend mainly on the striker’s sharp edges.', 'striker', true],
+    ['All eleven strikers', 'striker', true],
+    ['Exotac polySTRIKER XL', 'Striker', false],
+    ['Strike count', 'striker', false],
+    ['Der Griff muss sicher sitzen.', 'Striker', false],
+  ] as const)('„%s“ has a word beginning with „%s“: %s', (text, wort, erwartet) => {
+    expect(wortAnfang(wort).test(text)).toBe(erwartet);
   });
 });
 

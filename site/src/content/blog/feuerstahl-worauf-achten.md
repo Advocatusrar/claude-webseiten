@@ -117,7 +117,8 @@ draft: false
 
 ## Kurz gesagt
 
-- Achte zuerst auf den Striker. Der Feuerstahl allein macht kein Feuer: Du brauchst einen Striker oder eine andere harte, scharfe Kante und trockenen Zunder. Nach meiner Erfahrung hängen Größe und Anzahl der Funken vor allem von den scharfen Kanten des Strikers ab. Also achte auf Kantenstabilität, 90°-Kanten und hartes Material.
+- Achte zuerst auf den Striker. Der Feuerstahl allein macht kein Feuer: Du brauchst einen Striker oder eine andere harte, scharfe Kante und trockenen Zunder.
+- Nach meiner Erfahrung hängen Größe und Anzahl der Funken vor allem von den scharfen Kanten des Strikers ab. Also achte auf Kantenstabilität, 90°-Kanten und hartes Material.
 - „Feuerstahl“ meint im Handel meist einen Stab aus Ferrocerium. Traditionell heißt aber auch das Stahlstück zum Feuerschlagen so. Lies also genau, was du kaufst.
 - Wie lange ein Stab hält, hängt vor allem davon ab, wie viel Material er hat und wie hart er ist. Anschlagzahlen der Hersteller lassen sich kaum vergleichen.
 - Der Griff muss auch mit kalten Händen und mit Handschuhen sicher sitzen. Bei Kälte lässt die Fingerfertigkeit stark nach.
