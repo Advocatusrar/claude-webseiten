@@ -29,14 +29,17 @@
 // wechselst.“. Both stand in exactly those results as the script shows them; the sentence of right-handers alone
 // (without „für beide Hände“) stands in none, that of left-handers only where that rule does not apply (from 18 without
 // it), so the sharp edges are named exactly once where a filter on them applies, never elsewhere; in English for the
-// start result and two results of left-handers from 18 (bug-out bag, beginners). On both start pages the button to the
-// set finder lies in the first phone screen. What each result says: tests/unit/setfinder-seite.test.ts.
+// start result and two results of left-handers from 18 (bug-out bag, beginners). On both start pages on a phone the
+// button to the set finder is the first of the hero buttons and lies within the second screen (since 29 December 2026
+// below the first, the card „Dein Feuerstahl-Set“ standing before the buttons). What each result says:
+// tests/unit/setfinder-seite.test.ts.
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { schriftenDesTexts } from './hero-funken';
+import { SETFINDER_KNOPF } from './hero-knoepfe';
 import type { Sprache } from './hilfen';
 import { zahlUndEinheit } from './einheiten';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
@@ -457,32 +460,53 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     expect(kantenWieSoll(y), JSON.stringify(y)).toBe(true);
   });
 
-  test('on both start pages the button to the set finder lies in the first phone screen', async ({ page }) => {
-    for (const [pfad, text, ziel] of [
-      ['', 'Set finden', PFAD.de],
-      ['en/', 'Find a set', PFAD.en],
+  // Since 29 December 2026 (operator's choice, variant A, .claude/rules/startseite.md) the card „Dein Feuerstahl-Set“
+  // stands in the hero, not made smaller, before the buttons, so on a phone they lie below the first screen on purpose.
+  // What holds there instead: the set finder button is visible, the first of the hero buttons as laid out (none above
+  // it, none beside it further left), not cut off at either side and wholly within the second screen (top and bottom
+  // above 2 × 844 px), as loaded and not scrolled. Text, order in the document, class and target of the buttons, their
+  // first screen at 1280 × 850 and that of the heading and the subheading on a phone: hero-wortlaut.spec.ts, so not
+  // here once more.
+  test(`on both start pages on a phone, as loaded: the set finder button is visible, the first of the hero buttons, not cut off at the sides and wholly within the second screen (above ${2 * HANDY.height} px)`, async ({
+    page,
+  }) => {
+    for (const [pfad, sprache] of [
+      ['', 'de'],
+      ['en/', 'en'],
     ] as const) {
       await page.goto(pfad);
-      const knopf = page.locator('.hero').getByRole('link', { name: text, exact: true });
-      await expect(knopf).toBeVisible();
-      const b = await knopf.evaluate(async (a) => {
+      const text = SETFINDER_KNOPF[sprache].text;
+      await expect(page.locator('.hero a.knopf').filter({ hasText: text }), `/${pfad}: "${text}"`).toBeVisible();
+      const m = await page.locator('.hero a.knopf').evaluateAll(async (knoepfe) => {
         await document.fonts.ready;
-        const r = a.getBoundingClientRect();
         return {
-          oben: r.top,
-          unten: r.bottom,
-          links: r.left,
-          rechts: r.right,
-          scrollY: window.scrollY,
-          ziel: (a as HTMLAnchorElement).pathname,
+          fenster: [innerWidth, innerHeight, scrollY],
+          knoepfe: knoepfe.map((k) => {
+            const r = k.getBoundingClientRect();
+            const text = (k.textContent ?? '').replace(/\s+/g, ' ').trim();
+            return { text, oben: r.top, unten: r.bottom, links: r.left, rechts: r.right };
+          }),
         };
       });
-      expect(b.scrollY).toBe(0);
+      const wo = `/${pfad}: ${JSON.stringify(m)}`;
+      expect(m.fenster, `/${pfad}: viewport of a phone, not scrolled`).toEqual([HANDY.width, HANDY.height, 0]);
+      const b = m.knoepfe.filter((k) => k.text === text);
+      expect(b, `/${pfad}: one hero button "${text}"`).toHaveLength(1);
+      const [s] = b;
+      // Control: the other buttons are measured too, so "the first" compares with something.
+      expect(m.knoepfe.length, `/${pfad}: hero buttons`).toBeGreaterThan(1);
       expect(
-        b.oben >= 0 && b.unten <= HANDY.height && b.links >= 0 && b.rechts <= HANDY.width,
-        `/${pfad}: ${JSON.stringify(b)}`,
+        m.knoepfe.filter((k) => k !== s && (k.unten <= s.oben || (k.oben < s.unten && k.links < s.links))),
+        `/${pfad}: buttons before "${text}" (above it, or beside it further left); ${wo}`,
+      ).toEqual([]);
+      expect(
+        s.oben >= 0 && s.unten < 2 * HANDY.height && s.links >= 0 && s.rechts <= HANDY.width,
+        `/${pfad}: "${text}" wholly within the second screen and not cut off at the sides; ${wo}`,
       ).toBe(true);
-      expect(b.ziel.endsWith(`/${ziel}`), b.ziel).toBe(true);
+      test.info().annotations.push({
+        type: `set finder button on a phone (${HANDY.width} × ${HANDY.height})`,
+        description: `/${pfad}: from ${s.oben.toFixed(1)} to ${s.unten.toFixed(1)} px`,
+      });
     }
   });
 });
