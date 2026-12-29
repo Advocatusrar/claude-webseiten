@@ -143,7 +143,7 @@ const FERRO_ROD_GUIDES: Record<
     bild: '../../assets/bilder/feuerstahl-set.webp',
     alt: 'Beschriftetes Feuerstahl-Set auf einer Baumscheibe: oben der flache Striker, darunter der Stab mit hellem Holzgriff, beide mit einer Schnur verbunden.',
     unterschrift: [
-      'Ein Teil, viele Namen: Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab meinen hier denselben Stab.',
+      'Ein Teil, viele Namen: Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab meinen in diesem Artikel denselben Stab.',
       'Zum Feuermachen fehlt hier noch der Zunder. Ihn zeigt die Grafik zur Vorbereitung.',
     ],
     fett: 'Ein Teil, viele Namen:',
@@ -156,7 +156,7 @@ const FERRO_ROD_GUIDES: Record<
     bild: '../../assets/bilder/feuerstahl-set-en.webp',
     alt: 'Labelled ferro rod set on a log slice: the flat striker at the top, below it the rod with a light-coloured wooden handle, both joined by a cord.',
     unterschrift: [
-      'One part, many names: ferro rod, mischmetal rod and ferrocerium rod all mean the same rod here.',
+      'One part, many names: ferro rod, mischmetal rod and ferrocerium rod all mean the same rod in this article.',
       'The tinder you need to make a fire is still missing here. The preparation graphic shows it.',
     ],
     fett: 'One part, many names:',
