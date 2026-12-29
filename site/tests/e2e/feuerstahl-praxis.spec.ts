@@ -2,9 +2,12 @@
 // (/en/blog/how-to-use-a-ferro-rod/), after the operator's orders of 28 and 29 December 2026 (.claude/rules/artikel.md):
 // - Where everything lies: „Kurz gesagt“ / "In short" is the first H2, its first point leads to the safety check, its
 //   second has no link, its third leads to the H2 of stage 2 and that of stage 3 (since 28 December 2026); the
-//   labelled photo with its caption (link to the preparation graphic) stands between that section and the second H2,
-//   which is the introduction („Der erste Versuch: Es passiert nichts“); directly after it the troubleshooting („Wo hakt
-//   es?“ / "Where is it going wrong?", section#fehlersuche / #troubleshooting) with its four cases; the three stage
+//   labelled photo with its caption (link to the preparation graphic) stands between that section and the second H2;
+//   the caption as rendered (since 29 December 2026 two paragraphs): in the visible text a space after the bold lead
+//   „Ein Teil, viele Namen:“ / "One part, many names:", every line centred under the photo, also on the desktop (the
+//   English page at 1280 px). The second H2 is the introduction („Der erste Versuch: Es passiert nichts“); directly
+//   after it the troubleshooting („Wo hakt es?“ / "Where is it going wrong?", section#fehlersuche / #troubleshooting)
+//   with its four cases; the three stage
 //   lines, each the first line under its H2 and in the order 1, 2, 3; the preparation graphic (picture#vorbereitung /
 //   #preparation) directly behind the line of stage 3. Since 29 December 2026 the safety check is no section of its own
 //   at the top any more (no element has its old id): it is the bold first line „Sicherheitscheck vor dem ersten Funken“
@@ -159,6 +162,24 @@ async function aufbau(page: Page, f: Fassung) {
     const einleitung = id(f.ersteH2[1])!;
     const fehlersuche = id(f.fehlersuche);
     const foto = main.querySelector('figure.fs-praxis-foto');
+    const fotoBild = foto?.querySelector('img')?.getBoundingClientRect();
+    const fotoUnterschrift = foto?.querySelector('figcaption');
+    /** The lines of an element as rendered: left and right end of the boxes of its content in each line. */
+    const zeilen = (el: Element) => {
+      const bereich = document.createRange();
+      bereich.selectNodeContents(el);
+      const z: { mitte: number; links: number; rechts: number }[] = [];
+      for (const k of bereich.getClientRects()) {
+        if (k.width === 0) continue;
+        const mitte = k.top + k.height / 2;
+        const zeile = z.find((x) => Math.abs(x.mitte - mitte) < 4);
+        if (zeile) {
+          zeile.links = Math.min(zeile.links, k.left);
+          zeile.rechts = Math.max(zeile.rechts, k.right);
+        } else z.push({ mitte, links: k.left, rechts: k.right });
+      }
+      return z;
+    };
     /** The H2 of the text a node comes after. */
     const unter = (n: Node) => h2.filter((h) => vor(h, n)).at(-1)?.id ?? null;
     const etappen = f.etappen.map(([h, zeile]) => {
@@ -197,6 +218,27 @@ async function aufbau(page: Page, f: Fassung) {
             links: [...foto.querySelectorAll('figcaption a')].map((a) => a.getAttribute('href')),
           }
         : null,
+      // the caption as rendered (its wording: bilder.spec.ts): in the visible text of its first paragraph a space right
+      // after the bold lead; every line of both paragraphs centred under the photo (to 1 px), the caption below it
+      unterschrift:
+        fotoBild && fotoUnterschrift
+          ? (() => {
+              const absaetze = [...fotoUnterschrift.querySelectorAll(':scope > p')] as HTMLElement[];
+              const fett = absaetze[0]?.querySelector(':scope > strong') as HTMLElement | null;
+              const sichtbar = absaetze[0]?.innerText ?? '';
+              const fotoMitte = (fotoBild.left + fotoBild.right) / 2;
+              const versatz = absaetze.flatMap((p) => zeilen(p).map((z) => (z.links + z.rechts) / 2 - fotoMitte));
+              return {
+                absaetze: absaetze.length,
+                fettVorn: fett !== null && sichtbar.startsWith(fett.innerText),
+                nachFett: fett ? sichtbar.charAt(fett.innerText.length) : null,
+                zeilen: versatz.length,
+                mittig: versatz.every((v) => Math.abs(v) <= 1),
+                versatz: versatz.map((v) => Math.round(v * 10) / 10),
+                unterDemFoto: fotoUnterschrift.getBoundingClientRect().top >= fotoBild.bottom - 0.5,
+              };
+            })()
+          : null,
       // the bold line of the safety check, the first element under the H2 of the section on safety; the text of the
       // line once in the main content and in no heading; no element with the old id of the safety check
       zeile: {
@@ -305,6 +347,20 @@ for (const sprache of ['de', 'en'] as const) {
           vorEinleitung: true,
           imText: false,
           links: [`#${f.vorbereitung}`],
+        });
+        // since 29 December 2026 two paragraphs, the first with a bold lead (wording: bilder.spec.ts); German at 360 px,
+        // English at 1280 px (desktop), where the photo is wider than a paragraph of text may be
+        const { versatz, zeilen, ...unterschrift } = a.unterschrift ?? { versatz: [], zeilen: 0 };
+        expect(
+          { ...unterschrift, zeilen: zeilen >= 2 },
+          `the caption as rendered; its lines off the middle of the photo by ${versatz.join(', ')} px`,
+        ).toEqual({
+          absaetze: 2,
+          fettVorn: true,
+          nachFett: ' ',
+          zeilen: true,
+          mittig: true,
+          unterDemFoto: true,
         });
         // since 29 December 2026: the safety check is the bold first line of the section on safety, no section of its own
         expect(a.zeile, 'the line of the safety check, first under the H2 of the section on safety').toEqual({

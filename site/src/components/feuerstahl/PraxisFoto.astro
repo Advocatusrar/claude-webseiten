@@ -1,8 +1,9 @@
 ---
 // The title photo of the article on using a ferro rod (German and English article page): the labelled set, with a
-// caption that leads to the preparation graphic further down (Vorbereitung.astro), because the tinder is not in the
-// photo. Takes the props of Foto and the language. The caption is part of the page only: its target does not exist in
-// the Markdown version.
+// caption. It first explains that the different names of the rod in the text mean the same part (the names stay varied
+// on purpose, operator's decision of 29 December 2026), then leads to the preparation graphic further down
+// (Vorbereitung.astro), because the tinder is not in the photo. Takes the props of Foto and the language. The caption is
+// part of the page only: the target of its link does not exist in the Markdown version.
 import type { ComponentProps } from 'astro/types';
 import Foto from '../Foto.astro';
 import type { Sprache } from '../../lib/sprache';
@@ -12,12 +13,16 @@ const { sprache = 'de', ...foto } = Astro.props;
 
 const HINWEIS = {
   de: {
+    namenTitel: 'Ein Teil, viele Namen:',
+    namen: 'Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab meinen hier denselben Stab.',
     vor: 'Zum Feuermachen fehlt hier noch der Zunder. Ihn zeigt die',
     link: 'Grafik zur Vorbereitung',
     anker: 'vorbereitung',
     nach: '.',
   },
   en: {
+    namenTitel: 'One part, many names:',
+    namen: 'ferro rod, mischmetal rod and ferrocerium rod all mean the same rod here.',
     vor: 'The tinder you need to make a fire is still missing here. The',
     link: 'preparation graphic',
     anker: 'preparation',
@@ -30,8 +35,13 @@ const t = HINWEIS[sprache];
 <figure class="fs-praxis-foto">
   <Foto {...foto} />
   <figcaption>
-    {t.vor} <a href={`#${t.anker}`}>{t.link}</a>
-    {t.nach}
+    <p>
+      <strong>{t.namenTitel}</strong> {t.namen}
+    </p>
+    <p>
+      {t.vor} <a href={`#${t.anker}`}>{t.link}</a>
+      {t.nach}
+    </p>
   </figcaption>
 </figure>
 
@@ -44,5 +54,13 @@ const t = HINWEIS[sprache];
     font-size: 0.95rem;
     text-align: center;
     color: var(--muted);
+  }
+  .fs-praxis-foto figcaption p {
+    /* As wide as the photo, so the lines are centred under it. */
+    max-width: none;
+    margin: 0;
+  }
+  .fs-praxis-foto figcaption p + p {
+    margin-top: var(--space-1);
   }
 </style>

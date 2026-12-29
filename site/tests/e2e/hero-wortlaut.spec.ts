@@ -665,8 +665,9 @@ for (const f of FASSUNGEN) {
  * the end with that of 29 December 2026). Per language the element (aside, section or picture) and its heading, in the
  * order of the children of the container right after the hero; the section „Was suchst du?“ (WEGE); and the first two
  * paragraphs of the safety note: the rules before striking sparks ending with the fixed supervision sentence, then the
- * question about practising with a child with the link to the page after the fire-lighting course (decision of
- * 18 December 2026; a third paragraph, the safety article, follows when it is published).
+ * question about practising with a child after the fire-lighting course, the whole question the link to that page
+ * (decision of 18 December 2026; the whole sentence as the link since the operator's decision of 29 December 2026; a
+ * third paragraph, the safety article, follows when it is published).
  */
 const UNTER_DEM_HERO: Record<
   Sprache,
@@ -697,8 +698,8 @@ const UNTER_DEM_HERO: Record<
         links: [],
       },
       {
-        text: 'Mit deinem Kind weiter üben? Nach dem Feuerkurs',
-        links: [['Nach dem Feuerkurs', 'nach-dem-feuerkurs/']],
+        text: 'Nach dem Feuerkurs mit deinem Kind weiter üben?',
+        links: [['Nach dem Feuerkurs mit deinem Kind weiter üben?', 'nach-dem-feuerkurs/']],
       },
     ],
     betreiber: {
@@ -721,8 +722,13 @@ const UNTER_DEM_HERO: Record<
         links: [],
       },
       {
-        text: 'Want to keep practising with your child? After the fire-lighting course',
-        links: [['After the fire-lighting course', 'en/after-the-fire-lighting-course/']],
+        text: 'Want to keep practising with your child after the fire-lighting course?',
+        links: [
+          [
+            'Want to keep practising with your child after the fire-lighting course?',
+            'en/after-the-fire-lighting-course/',
+          ],
+        ],
       },
     ],
     betreiber: {
