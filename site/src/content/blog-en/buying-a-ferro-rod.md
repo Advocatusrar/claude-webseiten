@@ -2,8 +2,8 @@
 title: "Buying a ferro rod: what to look for"
 description: "What matters is a suitable striker, the rod’s size and hardness, and a secure handle, not strike counts or spark temperatures from advertising."
 pubDate: 2026-12-04
-stand: 2026-12-29
-updatedDate: 2026-12-29
+stand: 2026-12-30
+updatedDate: 2026-12-30
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
@@ -84,6 +84,17 @@ quellen:
   - titel: "US Army FM 21-76 Survival Manual (1992, since superseded), Ch. 7 Firecraft (mirror copy)"
     url: "https://landsurvival.com/07.htm"
     abgerufen: 2026-10-22
+  - titel: "Wikipedia: Ferrocerium"
+    url: "https://en.wikipedia.org/wiki/Ferrocerium"
+    abgerufen: 2026-12-30
+  - titel: "RECOIL OFFGRID, Patrick McCarthy: Understanding Ferrocerium: What It Is & How it Works"
+    url: "https://www.offgridweb.com/preparation/understanding-ferrocerium-what-it-is-how-it-works/"
+    abgerufen: 2026-12-30
+  - titel: "Benchmade Exotac Feuerstab - Ferro Rod | Messerworld"
+    hinweis: "retailer page, cited only as evidence for the names Feuerstab, Ferro Rod and Ferro-Stab, not a purchase link"
+    url: "https://www.messerworld.de/benchmade/exotac-feuerstab-blau.html"
+    sprache: de
+    abgerufen: 2026-12-30
 faq:
   - frage: "How hot are the sparks from a ferro rod?"
     antwort: "Manufacturers advertise values of around 3000 °C: Light My Fire states 2980 °C, Morakniv 3000 °C. A laboratory study (ACS Omega 2022) arrived at a lower value for a single ferrocerium sample."
@@ -129,6 +140,24 @@ Whether left-handers need a differently shaped rod or handle has not been shown 
 In German shops, the word for ‘fire steel’ today mostly stands for a ferrocerium rod. Traditionally, however, it refers to the piece of steel in a strike-a-light, that is the striking steel that you strike against a stone. The term is ambiguous. The same applies to the German word for flint: the German dictionary Duden uses it for both the rock (flint) and the lighter flint made of a cerium-iron alloy in a lighter.
 
 English names are only of limited help. The Austrian manufacturer Treibacher, which makes lighter flints under the brand ‘auermetall’, calls its products flintstones, firesteels, firestarters or ferro rod depending on the use, according to its own information.
+
+![Spoke diagram: names for the modern ferro rod. Ferro rod is the main name; ferrocerium rod, mischmetal rod, spark rod and metal match mean the same; firesteel is ambiguous.](../../assets/bilder/feuerstahl-namen-en.svg)
+
+<details class="aufklapp">
+<summary>The six names as a table</summary>
+
+Table: Names for the modern ferro rod
+
+| Name | Meaning | Note |
+| --- | --- | --- |
+| ferro rod | main name | short for ferrocerium rod |
+| ferrocerium rod | means the same | the full name |
+| mischmetal rod | means the same | after the raw material mischmetal; according to Gun Digest, some use it only for softer rods |
+| spark rod | means the same | after the sparks it throws |
+| metal match | means the same | a metal rod, not a match |
+| firesteel | ambiguous | traditionally the striking steel used with flint |
+
+</details>
 
 On this website, ‘ferro rod’ always means the ferrocerium rod. Ferrocerium is a pyrophoric alloy of rare earth metals, typically mischmetal, and iron. The main component of mischmetal is cerium. According to a US patent, other metals such as magnesium can be added to the alloy. When you draw a hard, sharp edge over the rod, you scrape off ferrocerium. It is exactly these particles that are the sparks, not the steel of the striker.
 

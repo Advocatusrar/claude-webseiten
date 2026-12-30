@@ -26,11 +26,19 @@
 // „Schlaufe von Loch zu Loch“, in the charts of the article on the connection) stays as it is where it reads the same
 // in English („35 cm“, „Wildo“), else it is compared as every other text. The values of the English table follow from its chart (above); its other cells and
 // its text: uebersetzung.test.ts.
+//
+// One English chart shows English names of their own, not translations: the names chart of the buying article
+// (EIGENE_NAMEN in namen-grafik.ts, operator 29 December 2026). For that pair of files in that pair of articles only,
+// each text.name and text.wert of the English chart is exactly the English word given there for the German one in the
+// same place, with no German in it; everything else is checked as above. Its own describe below checks the names of
+// both charts in their order, the box of each name by its label, the tables and the alt texts, and that every other
+// English chart, the other chart of the same article too, is still checked as a translation.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quellartikel, veroeffentlichte } from '../e2e/artikelquellen';
 import type { Sprache } from '../e2e/hilfen';
 import { deutscheStellen, nichtBritischeDaten } from '../e2e/sprachen';
+import { EIGENE_NAMEN } from './namen-grafik';
 import { ENGLISCHE_NAMEN, englischerName, PRODUKTNAMEN } from './produktnamen';
 import { EIGENE_FORM, SCHNUR_ARTIKEL } from './schnur-grafiken';
 import { zahlen } from './zahlen';
@@ -308,17 +316,40 @@ const worte = (svg: string) =>
     text: sichtbar(inhalt),
   }));
 
+/** Fixed English words of a chart: each German text.name and text.wert with the English one in its place. */
+type FesteWorte = { namen: ReadonlyMap<string, string>; werte: ReadonlyMap<string, string> };
+
+/** The fixed words of the names chart (EIGENE_NAMEN). */
+const NAMEN_WORTE: FesteWorte = {
+  namen: new Map(EIGENE_NAMEN.namen.map(([de, en]) => [de, en])),
+  werte: new Map(EIGENE_NAMEN.einordnungen.map(([de, en]) => [de, en])),
+};
+
+/**
+ * The fixed words for an English chart against a German one: those of the names chart for exactly that pair of files
+ * in exactly that pair of articles, else none (the chart is checked as a translation).
+ */
+const festeWorte = (artikel: string, original: string | undefined, en: string, de: string) =>
+  artikel === `blog-en/${EIGENE_NAMEN.en.artikel}` &&
+  original === `blog/${EIGENE_NAMEN.de.artikel}` &&
+  en === EIGENE_NAMEN.en.datei &&
+  de === EIGENE_NAMEN.de.datei
+    ? NAMEN_WORTE
+    : undefined;
+
 /**
  * What differs between an English chart and the chart of its German original, empty if the English one is the German
  * chart with only its words translated: the same markup apart from the words, the same product names (text.name; the
  * English name of `namen` where a product has one), the same numbers in every other text, and no German in those
- * (deutscheStellen, nichtBritischeDaten).
+ * (deutscheStellen, nichtBritischeDaten). With `feste`, every text.name and text.wert is exactly the fixed English word
+ * for the German one in its place, with no German in it; a German one without a fixed word fails.
  */
 function uebersetzungsFehler(
   en: string,
   de: string,
   namen: ReadonlyMap<string, string> = ENGLISCHE_NAMEN,
   produkte: ReadonlySet<string> = PRODUKTNAMEN,
+  feste?: FesteWorte,
 ): string[] {
   const fehler: string[] = [];
   if (ohneWorte(en) !== ohneWorte(de)) fehler.push('Markup ohne Worte (Balken, Längen, Lagen, Farben) weicht ab');
@@ -331,6 +362,15 @@ function uebersetzungsFehler(
   we.forEach((w, i) => {
     const d = wd[i];
     const wo = `${w.klasse} ${i + 1}`;
+    const klassen = w.klasse.split(/\s+/);
+    const fest = klassen.includes('name') ? feste?.namen : klassen.includes('wert') ? feste?.werte : undefined;
+    if (fest) {
+      const soll = fest.get(d.text);
+      if (soll === undefined) fehler.push(`${wo}: kein festes englisches Wort für „${d.text}“`);
+      else if (w.text !== soll) fehler.push(`${wo}: festes Wort „${w.text}“ statt „${soll}“`);
+      for (const f of [...deutscheStellen(w.text), ...nichtBritischeDaten(w.text)]) fehler.push(`${wo}: ${f}`);
+      return;
+    }
     // A product by its name; any other text.name as it is where it reads the same in English (no German, the numbers
     // written alike), else as the other texts below.
     const bleibt =
@@ -358,23 +398,36 @@ const PAARE = veroeffentlichte('en').flatMap((e) => {
   const [en, de] = [liste(e.url), original ? liste(original.url) : []];
   return [{ artikel: `blog-en/${e.datei}`, original: original && `blog/${original.datei}`, en, de }];
 });
+type Paar = (typeof PAARE)[number];
+
+/** What differs between the charts of an English article and those of its original, paired in their order. */
+const paarFehler = ({ artikel, original, en, de }: Paar) =>
+  en.flatMap((d, i) =>
+    uebersetzungsFehler(
+      d.svg,
+      de[i].svg,
+      ENGLISCHE_NAMEN,
+      PRODUKTNAMEN,
+      festeWorte(artikel, original, d.datei, de[i].datei),
+    ).map((f) => `${d.datei} gegen ${de[i].datei}: ${f}`),
+  );
 
 describe('the charts of an English article: those of its German original, only their words translated', () => {
   it('finds the published English articles with charts (buying-a-striker has two, 6 December 2026)', () => {
     expect(PAARE.filter((p) => p.en.length > 0).map((p) => p.artikel)).toContain('blog-en/buying-a-striker.md');
   });
 
-  for (const { artikel, original, en, de } of PAARE)
+  for (const paar of PAARE) {
+    const { artikel, original, en, de } = paar;
     it(`${artikel}: as many charts as ${original ?? 'its original'}, each its translation`, () => {
       expect(original, `${artikel}: German original`).toBeDefined();
       expect(
         en.map((d) => d.datei),
         `charts of ${artikel} and of ${original}: ${de.map((d) => d.datei).join(', ')}`,
       ).toHaveLength(de.length);
-      expect(
-        en.flatMap((d, i) => uebersetzungsFehler(d.svg, de[i].svg).map((f) => `${d.datei} gegen ${de[i].datei}: ${f}`)),
-      ).toEqual([]);
+      expect(paarFehler(paar)).toEqual([]);
     });
+  }
 });
 
 describe('an English chart against its German one, synthetic', () => {
@@ -455,5 +508,187 @@ describe('an English chart against its German one, synthetic', () => {
       expect(uebersetzungsFehler(englisch(name), DE, namen).join('\n'), name).toMatch(
         /name 4: Name „.*“ statt „Wasteland XXL 20 cm“/,
       );
+  });
+});
+
+describe('the names chart of the buying article: English names of their own (EIGENE_NAMEN, namen-grafik.ts)', () => {
+  const { de: DE_ORT, en: EN_ORT } = EIGENE_NAMEN;
+  const ORT = { de: DE_ORT, en: EN_ORT } as const;
+  const [DE, EN] = [svgLesen(DE_ORT.datei), svgLesen(EN_ORT.datei)];
+  const ARTIKEL = `blog-en/${EN_ORT.artikel}`;
+  const ORIGINAL = `blog/${DE_ORT.artikel}`;
+  /** The English label of a German one and the class of its box. */
+  const EINORDNUNG = new Map(EIGENE_NAMEN.einordnungen.map(([de, en, klasse]) => [de, { en, klasse }]));
+  /** The boxes of a chart in their order: the class of the g, its text.name and its text.wert. */
+  const kaesten = (svg: string) =>
+    [...svg.matchAll(/<g\b[^>]*\bclass="([^"]*)"[^>]*>([\s\S]*?)<\/g>/g)].map(([, klasse, inhalt]) => {
+      const b = balken(inhalt);
+      expect(b, `box ${klasse}: one text.name with one text.wert`).toHaveLength(1);
+      return [klasse, b[0].name, b[0].werte.join(' / ')];
+    });
+  /** The source text of the article of a language. */
+  const artikelText = (sprache: Sprache) => {
+    const a = quellartikel(sprache).find((q) => q.datei === ORT[sprache].artikel);
+    expect(a, ORT[sprache].artikel).toBeDefined();
+    return readFileSync(a!.url, 'utf8');
+  };
+  /** Whether a text names a word as a whole word, in any case. */
+  const nennt = (text: string, wort: string) =>
+    new RegExp(`(?<![\\p{L}\\p{N}])${wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+
+  it('takes the fixed words for that pair of files in that pair of articles only, every other chart as a translation', () => {
+    const faelle = PAARE.flatMap((p) =>
+      p.en.map((d, i) => ({
+        fall: `${p.artikel}: ${d.datei} gegen ${p.de[i]?.datei}`,
+        fest: festeWorte(p.artikel, p.original, d.datei, p.de[i]?.datei ?? '') !== undefined,
+      })),
+    );
+    expect(faelle.filter((f) => f.fest).map((f) => f.fall)).toEqual([
+      `${ARTIKEL}: ${EN_ORT.datei} gegen ${DE_ORT.datei}`,
+    ]);
+    // control: the other chart of the same article and the charts of the striker article, as translations
+    expect(faelle.filter((f) => !f.fest).map((f) => f.fall)).toEqual(
+      expect.arrayContaining([
+        `${ARTIKEL}: striker-griff-auswahl-en.svg gegen striker-griff-auswahl.svg`,
+        'blog-en/buying-a-striker.md: striker-kanten-en.svg gegen striker-kanten.svg',
+      ]),
+    );
+    // another article, another original, another file, the files swapped: no fixed words
+    for (const [artikel, original, en, de] of [
+      ['blog-en/buying-a-striker.md', ORIGINAL, EN_ORT.datei, DE_ORT.datei],
+      [ARTIKEL, 'blog/striker-worauf-achten.md', EN_ORT.datei, DE_ORT.datei],
+      [ARTIKEL, ORIGINAL, 'striker-griff-auswahl-en.svg', DE_ORT.datei],
+      [ARTIKEL, ORIGINAL, EN_ORT.datei, 'striker-griff-auswahl.svg'],
+      [ARTIKEL, ORIGINAL, DE_ORT.datei, EN_ORT.datei],
+    ])
+      expect(festeWorte(artikel, original, en, de), `${artikel} ${original} ${en} ${de}`).toBeUndefined();
+  });
+
+  it('control: without the fixed words, the English names fail as translations; with them, another chart still does', () => {
+    expect(uebersetzungsFehler(EN, DE)).toEqual([
+      'name 6: Name „ferrocerium rod“ statt „Ferroceriumstab“',
+      'name 8: Name „mischmetal rod“ statt „Mischmetallstab“',
+      'name 10: Name „spark rod“ statt „Feuerstab“',
+      'name 12: Name „metal match“ statt „Ferro Rod“',
+    ]);
+    const paar = PAARE.find((p) => p.artikel === ARTIKEL)!;
+    expect(paarFehler(paar), 'the real pair').toEqual([]);
+    // the names chart in another article is checked as a translation and fails
+    expect(paarFehler({ ...paar, artikel: 'blog-en/buying-a-striker.md' }).join('\n')).toMatch(
+      /feuerstahl-namen-en\.svg gegen feuerstahl-namen\.svg: name 10: Name „spark rod“ statt „Feuerstab“/,
+    );
+    // a changed product name in the other chart of the same article fails
+    const anders = paar.en.map((d) =>
+      d.datei === 'striker-griff-auswahl-en.svg'
+        ? { ...d, svg: d.svg.replace(/(class="name"[^>]*>)[^<]+/, '$1Probe') }
+        : d,
+    );
+    expect(anders.find((d) => d.datei === 'striker-griff-auswahl-en.svg')!.svg).toContain('>Probe<');
+    expect(paarFehler({ ...paar, en: anders }).join('\n')).toMatch(
+      /striker-griff-auswahl-en\.svg gegen striker-griff-auswahl\.svg: name \d+: Name „Probe“/,
+    );
+  });
+
+  it.each([
+    [
+      'another English name',
+      EN.replace('>spark rod<', '>fire rod<'),
+      /name 10: festes Wort „fire rod“ statt „spark rod“/,
+    ],
+    [
+      'two names swapped',
+      EN.replace('>spark rod<', '>@<').replace('>metal match<', '>spark rod<').replace('>@<', '>metal match<'),
+      /name 10: festes Wort „metal match“ statt „spark rod“/,
+    ],
+    ['a German name left', EN.replace('>spark rod<', '>Feuerstab<'), /name 10: festes Wort „Feuerstab“/],
+    ['an umlaut in a name', EN.replace('>firesteel<', '>Zündstahl<'), /name 14: .*Zeichen „ü“/],
+    [
+      'two labels swapped',
+      EN.replace('>ambiguous<', '>@<').replace('>means the same<', '>ambiguous<').replace('>@<', '>means the same<'),
+      /wert 7: festes Wort „ambiguous“ statt „means the same“/,
+    ],
+    ['a German label left', EN.replace('>ambiguous<', '>doppeldeutig<'), /wert 15: festes Wort „doppeldeutig“/],
+    [
+      'an untranslated subtitle',
+      EN.replace('>Names for the modern ferro rod<', '>Namen für den modernen Feuerstahl<'),
+      /unter 3: Zeichen „ü“/,
+    ],
+    ['a box moved', EN.replace('x="94" y="266"', 'x="95" y="266"'), /Markup ohne Worte/],
+    ['a box of another kind', EN.replace('class="gleich doppelt"', 'class="gleich"'), /Markup ohne Worte/],
+    [
+      'a name with another class',
+      EN.replace('class="name" x="170" y="285.7"', 'class="wert" x="170" y="285.7"'),
+      /Markup ohne Worte|Textelemente/,
+    ],
+  ])('with the fixed words, fails for %s', (_, en, fehler) => {
+    expect(uebersetzungsFehler(EN, DE, ENGLISCHE_NAMEN, PRODUKTNAMEN, NAMEN_WORTE)).toEqual([]);
+    expect(uebersetzungsFehler(en, DE, ENGLISCHE_NAMEN, PRODUKTNAMEN, NAMEN_WORTE).join('\n')).toMatch(fehler);
+  });
+
+  it('with the fixed words, fails for a German name or label without a fixed English one', () => {
+    const fehler = (de: string) => uebersetzungsFehler(EN, de, ENGLISCHE_NAMEN, PRODUKTNAMEN, NAMEN_WORTE).join('\n');
+    expect(fehler(DE.replace('>Feuerstab<', '>Funkenstab<'))).toMatch(
+      /name 10: kein festes englisches Wort für „Funkenstab“/,
+    );
+    expect(fehler(DE.replace('>doppeldeutig<', '>mehrdeutig<'))).toMatch(
+      /wert 15: kein festes englisches Wort für „mehrdeutig“/,
+    );
+  });
+
+  it('each chart: exactly its six names in their order, each with its label, in the box of that label', () => {
+    expect(kaesten(DE)).toEqual(EIGENE_NAMEN.namen.map(([de, , e]) => [EINORDNUNG.get(e)!.klasse, de, e]));
+    expect(kaesten(EN)).toEqual(
+      EIGENE_NAMEN.namen.map(([, en, e]) => [EINORDNUNG.get(e)!.klasse, en, EINORDNUNG.get(e)!.en]),
+    );
+    // nothing else is a name or a label
+    expect(balken(DE).map((b) => b.name)).toEqual(EIGENE_NAMEN.namen.map(([de]) => de));
+    expect(balken(EN).map((b) => b.name)).toEqual(EIGENE_NAMEN.namen.map(([, en]) => en));
+  });
+
+  it('no German in the English chart: no German word, and no German name or label of the German chart', () => {
+    const englisch = new Set(EIGENE_NAMEN.namen.map(([, en]) => en.toLowerCase()));
+    // „Ferro Rod“ in the German chart is English: the English chart has it as its main name
+    const deutsch = [...EIGENE_NAMEN.namen.map(([de]) => de), ...EIGENE_NAMEN.einordnungen.map(([de]) => de)].filter(
+      (w) => !englisch.has(w.toLowerCase()),
+    );
+    expect(deutsch).toHaveLength(8);
+    const texte = worte(EN).map((w) => w.text);
+    expect(texte).toHaveLength(15);
+    for (const t of texte) {
+      expect([...deutscheStellen(t), ...nichtBritischeDaten(t)], t).toEqual([]);
+      for (const w of deutsch) expect(nennt(t, w), `„${w}“ in „${t}“`).toBe(false);
+    }
+  });
+
+  it('the table of each article: the rows of its chart in its order, the English one with the fixed words', () => {
+    const tabelle = (sprache: Sprache) => {
+      const d = diagramme(artikelText(sprache), svgLesen).find((x) => x.datei === ORT[sprache].datei);
+      expect(d?.tabelle, ORT[sprache].datei).toBeDefined();
+      return d!.tabelle!;
+    };
+    const [de, en] = [tabelle('de'), tabelle('en')];
+    expect(de.kopf.slice(0, 2)).toEqual(['Name', 'Einordnung']);
+    expect(en.kopf.slice(0, 2)).toEqual(['Name', 'Meaning']);
+    expect(de.zeilen.map((z) => z.slice(0, 2))).toEqual(kaesten(DE).map(([, name, wert]) => [name, wert]));
+    expect(en.zeilen.map((z) => z.slice(0, 2))).toEqual(kaesten(EN).map(([, name, wert]) => [name, wert]));
+    expect(en.zeilen.map((z) => z.length)).toEqual(de.zeilen.map((z) => z.length));
+    // both charts are checked against their tables above
+    expect(FAELLE.map((f) => f.fall)).toEqual(
+      expect.arrayContaining([`${ORIGINAL}: ${DE_ORT.datei}`, `${ARTIKEL}: ${EN_ORT.datei}`]),
+    );
+  });
+
+  it('the alt text of each chart names all six names and the three labels, the English one without German', () => {
+    const LABELS = { de: ['Hauptname', 'dasselbe', 'doppeldeutig'], en: ['main name', 'the same', 'ambiguous'] };
+    for (const sprache of ['de', 'en'] as const) {
+      const zeile = artikelText(sprache)
+        .split(/\r?\n/)
+        .filter((z) => z.includes(`assets/bilder/${ORT[sprache].datei})`));
+      expect(zeile, `${ORT[sprache].datei} once in ${ORT[sprache].artikel}`).toHaveLength(1);
+      const alt = /!\[([^\]]*)\]\(/.exec(zeile[0])![1];
+      const namen = EIGENE_NAMEN.namen.map(([de, en]) => (sprache === 'de' ? de : en));
+      for (const w of [...namen, ...LABELS[sprache]]) expect(nennt(alt, w), `„${w}“ in „${alt}“`).toBe(true);
+      if (sprache === 'en') expect([...deutscheStellen(alt), ...nichtBritischeDaten(alt)]).toEqual([]);
+    }
   });
 });

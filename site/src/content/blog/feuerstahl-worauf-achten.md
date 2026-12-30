@@ -2,8 +2,8 @@
 title: "Feuerstahl kaufen: Worauf du achten solltest"
 description: "Entscheidend sind ein passender Striker, Größe und Härte des Stabs und ein sicherer Griff, nicht Anschlagzahlen oder Funkentemperaturen aus der Werbung."
 pubDate: 2026-10-22
-stand: 2026-12-29
-updatedDate: 2026-12-29
+stand: 2026-12-30
+updatedDate: 2026-12-30
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
@@ -101,6 +101,18 @@ quellen:
   - titel: "US Army FM 21-76 Survival Manual (1992, inzwischen ersetzt), Kap. 7 Firecraft (Spiegelkopie)"
     url: "https://landsurvival.com/07.htm"
     abgerufen: 2026-10-22
+  - titel: "Wikipedia: Ferrocerium"
+    url: "https://en.wikipedia.org/wiki/Ferrocerium"
+    sprache: en
+    abgerufen: 2026-12-30
+  - titel: "RECOIL OFFGRID, Patrick McCarthy: Understanding Ferrocerium: What It Is & How it Works"
+    url: "https://www.offgridweb.com/preparation/understanding-ferrocerium-what-it-is-how-it-works/"
+    sprache: en
+    abgerufen: 2026-12-30
+  - titel: "Benchmade Exotac Feuerstab - Ferro Rod | Messerworld"
+    hinweis: "Händlerseite, nur als Beleg für die Namen Feuerstab, Ferro Rod und Ferro-Stab, kein Kauflink"
+    url: "https://www.messerworld.de/benchmade/exotac-feuerstab-blau.html"
+    abgerufen: 2026-12-30
 faq:
   - frage: "Wie heiß sind die Funken eines Feuerstahls?"
     antwort: "Hersteller werben mit Werten um 3000 °C: Light My Fire nennt 2980 °C, Morakniv 3000 °C. Eine Laborstudie (ACS Omega 2022) kam für eine einzelne Ferrocerium-Probe auf einen niedrigeren Wert."
@@ -147,6 +159,24 @@ Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nich
 Im Handel steht „Feuerstahl“ heute meist für einen Ferrocerium-Stab. Traditionell bezeichnet das Wort aber das Stahlstück des Schlagfeuerzeugs, also den Feuerschläger, den man gegen einen Stein schlägt. Der Begriff ist doppeldeutig. Das gilt auch für „Feuerstein“: Der Duden meint damit sowohl das Gestein (Flint) als auch den Zündstein aus einer Cer-Eisen-Legierung im Feuerzeug.
 
 Englische Namen helfen nur bedingt weiter. Der österreichische Hersteller Treibacher, der Zündsteine unter der Marke „auermetall“ herstellt, nennt seine Produkte laut eigener Angabe je nach Einsatz flintstones, firesteels, firestarters oder ferro rod.
+
+![Speichendiagramm: Namen für den modernen Feuerstahl. Feuerstahl ist der Hauptname, Ferroceriumstab, Mischmetallstab, Feuerstab und Ferro Rod meinen dasselbe, Zündstahl ist doppeldeutig.](../../assets/bilder/feuerstahl-namen.svg)
+
+<details class="aufklapp">
+<summary>Die sechs Namen als Tabelle</summary>
+
+Tabelle: Namen für den modernen Feuerstahl
+
+| Name | Einordnung | Hinweis |
+| --- | --- | --- |
+| Feuerstahl | Hauptname | traditionell auch das Stahlstück zum Feuerschlagen |
+| Ferroceriumstab | meint dasselbe | auch Ferrocerium-Stab geschrieben |
+| Mischmetallstab | meint dasselbe | nach dem Rohstoff Mischmetall; laut Gun Digest meinen manche damit nur weichere Stäbe |
+| Feuerstab | meint dasselbe | steht auch in Produktnamen |
+| Ferro Rod | meint dasselbe | englisch, auch Ferro-Stab |
+| Zündstahl | doppeldeutig | im Handel auch der Schaber |
+
+</details>
 
 Auf dieser Website meint „Feuerstahl“ immer den Ferrocerium-Stab. Ferrocerium ist eine pyrophore Legierung aus Seltenerdmetallen, typisch Mischmetall, und Eisen. Hauptbestandteil des Mischmetalls ist Cer. Laut einem US-Patent können weitere Metalle wie Magnesium zulegiert werden. Ziehst du eine harte, scharfe Kante über den Stab, schabst du Ferrocerium ab. Genau diese Teilchen sind die Funken, nicht der Stahl des Strikers.
 

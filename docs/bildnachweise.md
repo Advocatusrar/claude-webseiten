@@ -5,7 +5,7 @@ Pexels-Lizenz verlangt keine Namensnennung. Diese Liste hält fest, woher jedes 
 wo es eingebaut ist. Jedes neue Bild kommt hier dazu (Skill `neuer-blogartikel`, Abschnitt
 Titelbild).
 
-Stand: 28. Dezember 2026
+Stand: 29. Dezember 2026
 
 ## Fotos
 
@@ -73,6 +73,8 @@ Tabelle: Logo und Grafiken
 | `site/src/assets/bilder/striker-griff-en.svg`  | Balkendiagramm: nutzbare Grifflänge je Striker (englische Beschriftung)| wie `striker-griff.svg`, englisch beschriftet (Dezimalpunkt, Datenstand 22.11.2026); Werte unverändert                                               | Artikel `buying-a-striker`, nach den drei Auffälligkeiten unter der Tabelle                         |
 | `site/src/assets/bilder/striker-griff-auswahl.svg` | Balkendiagramm: nutzbarer Striker-Griff, Auswahl von fünf Strikern | vom Betreiber geliefert, nach seinen Messwerten (Datenstand 22.11.2026), für die Website angepasst. Die Werte stehen fest in der Datei und ziehen bei neuen Messungen mit, ebenso Alt-Text und Tabelle im Artikel | Artikel `feuerstahl-worauf-achten`, Abschnitt „Was brauchst du außer dem Stab?“ |
 | `site/src/assets/bilder/striker-griff-auswahl-en.svg` | dasselbe Diagramm, englisch beschriftet | wie `striker-griff-auswahl.svg`; Werte unverändert | Artikel `buying-a-ferro-rod`, Abschnitt „What do you need besides the rod?“ |
+| `site/src/assets/bilder/feuerstahl-namen.svg` | Speichendiagramm: Namen für den modernen Feuerstahl | vom Betreiber geliefert, für die Website geteilt und angepasst, Dezember 2026 | Artikel `feuerstahl-worauf-achten`, Abschnitt „Was ist mit ‚Feuerstahl‘ gemeint?“ |
+| `site/src/assets/bilder/feuerstahl-namen-en.svg` | dasselbe Diagramm mit englischen Namen, keine Übersetzung der deutschen | wie `feuerstahl-namen.svg`, vom Betreiber geliefert, für die Website geteilt und angepasst, Dezember 2026 | Artikel `buying-a-ferro-rod`, Abschnitt „What is meant by ‘fire steel’?“ |
 | `site/src/assets/bilder/schnur-pullback-laenge.svg` | Balken: Zuglänge plus zwei Griffverlängerungen ergeben die Schlaufenlänge | eigene Grafik, erstellt für „Funken & Stahl“ aus den Messdaten des Betreibers (Züge: Datenstand 23.11.2026, Maße und Löcher: Produktdaten, Datenstand 22.11.2026), Dezember 2026 | Artikel `verbindung-shockcord-worauf-achten`, nach „Die einfache Schlaufenlänge ist …“ |
 | `site/src/assets/bilder/schnur-loecher.svg` | Punktdiagramm: Lochdurchmesser an Stab und Striker gegen drei Schnurdicken | eigene Grafik, erstellt für „Funken & Stahl“ aus den Messdaten des Betreibers (Züge: Datenstand 23.11.2026, Maße und Löcher: Produktdaten, Datenstand 22.11.2026), Dezember 2026 | Artikel `verbindung-shockcord-worauf-achten`, Abschnitt „Passt die Schnur durch die Löcher?“ |
 | `site/src/assets/bilder/schnur-pullback-verteilung.svg` | Punktdiagramm: Zuglänge ohne Schnur in 155 Zügen | eigene Grafik, erstellt für „Funken & Stahl“ aus den Messdaten des Betreibers (Züge: Datenstand 23.11.2026, Maße und Löcher: Produktdaten, Datenstand 22.11.2026), Dezember 2026 | Artikel `verbindung-shockcord-worauf-achten`, „Messwerte im Detail“, erste Frage |
