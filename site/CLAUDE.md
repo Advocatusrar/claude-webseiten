@@ -111,7 +111,9 @@ nicht schon geladen ist (etwa bei Änderungen per Shell-Befehl oder bei neuen Da
   Metadaten) und werden über `astro:assets` als AVIF und WebP gebaut (`Foto.astro`). Alt-Text
   beschreibt nur, was zu sehen ist. Jedes Foto steht mit Quelle und Einbauort in
   `../docs/bildnachweise.md`. Diagramme dürfen dort als SVG liegen, werden als SVG ausgeliefert,
-  haben einen Alt-Text und bekommen im Artikel dieselbe Tabelle als Text. Das Logo liegt als
+  haben einen Alt-Text und bekommen im Artikel dieselbe Tabelle als Text. Ausnahme: nur das Namensdiagramm
+  `feuerstahl-namen.svg` (und `feuerstahl-namen-en.svg`) hat keine Tabelle, weil sein Alt-Text alle sechs Namen
+  mit Einordnung nennt (Entscheidung des Betreibers vom 30.12.2026). Diagramme mit Werten behalten ihre Tabelle. Das Logo liegt als
   `src/assets/logo-hell.svg` und `src/assets/logo-dunkel.svg` vor (`Marke.astro`), Favicons und Vorschaubild in `public/`.
 - **Bergzeichnung** (Entscheidung des Betreibers vom 23.12.2026): `zeichnung-berge.jpg` steht auf jeder
   Seite genau einmal, deutsch und englisch. Oben auf „Über mich“, Kontakt (nach der E-Mail-Adresse) und der
