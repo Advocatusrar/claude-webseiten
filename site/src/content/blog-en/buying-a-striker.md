@@ -93,7 +93,7 @@ A bad striker combines several drawbacks. It has only one usable edge, it quickl
 
 ## My three best strikers compared with a cheap multi-tool striker
 
-For me, the ideal striker unfortunately does not exist yet. My selection is based mainly on the sparks the strikers produce. Ideally, a striker not only makes good sparks but, with two or more edges, is versatile too: you can also use it to roughen birch bark and scrape fatwood.
+For me, the ideal striker unfortunately does not exist yet. My selection is based mainly on the sparks the strikers produce. The three are not equally well suited to roughening birch bark.
 
 ### Wildo striker as an all-rounder
 

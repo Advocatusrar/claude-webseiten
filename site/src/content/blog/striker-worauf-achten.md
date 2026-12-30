@@ -100,7 +100,7 @@ Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine 
 
 ## Meine drei besten Striker im Vergleich mit einem günstigen Multitool-Striker
 
-Den idealen Striker gibt es für mich leider noch nicht. Meine Auswahl bezieht sich hauptsächlich auf das Funkenbild. Im Idealfall macht ein Striker nicht nur gute Funken, sondern ist mit zwei oder mehr Kanten auch vielseitig: Du kannst damit auch Birkenrinde aufrauen und Kienspan abschaben.
+Den idealen Striker gibt es für mich leider noch nicht. Meine Auswahl bezieht sich hauptsächlich auf das Funkenbild. Zum Aufrauen von Birkenrinde eignen sich die drei unterschiedlich gut.
 
 ### Wildo Striker als Allroundtalent
 
