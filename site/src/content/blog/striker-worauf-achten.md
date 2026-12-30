@@ -1,17 +1,17 @@
 ---
 # Der Wildo-Katalog wurde am 2026-12-03 geöffnet und steht unter quellen. Die Herstellerseite von Sharpal
 # hat der Betreiber am 2026-12-04 geliefert, sie steht ebenfalls unter quellen. Forest Fundamentals ist
-# weiterhin keine Quelle.
+# seit dem 2026-12-30 Quelle, nur dafür, dass es den Striker einzeln gibt und er dem Beast beiliegt.
 # Der Platzhalter „(Verlinkung)“ am Ende ist aufgelöst: Der Link auf feuerstahl-stablaenge erscheint als
 # „(Artikel folgt)“, bis dieser Artikel veröffentlicht ist.
 # Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
 # Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
-# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23 und 2026-12-29): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2026-12-04
-stand: 2026-12-29
-updatedDate: 2026-12-29
+stand: 2026-12-30
+updatedDate: 2026-12-30
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -26,6 +26,16 @@ quellen:
     url: "https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool"
     sprache: en
     abgerufen: 2026-12-04
+  - titel: "Forest Fundamentals: Stealth Fire Strikers™"
+    hinweis: "Herstellerseite, Striker einzeln erhältlich"
+    url: "https://forestfundamentals.com/products/stealth-fire-strikers%E2%84%A2"
+    sprache: en
+    abgerufen: 2026-12-30
+  - titel: "Forest Fundamentals: Beast Fire Starter™"
+    hinweis: "Herstellerseite, nennt denselben Striker als Teil des Sets"
+    url: "https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2"
+    sprache: en
+    abgerufen: 2026-12-30
 faq:
   - frage: "Brauchen Linkshänder einen besonderen Striker?"
     antwort: "Achte vor allem auf die Kanten. Ein Striker mit zwei oder vier scharfen Kanten lässt sich nach meiner Auswertung mit beiden Händen nutzen, das gilt für sieben von elf Strikern, die ich gemessen habe."
@@ -100,6 +110,8 @@ Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine 
 
 ## Meine drei besten Striker im Vergleich mit einem günstigen Multitool-Striker
 
+Den idealen Striker gibt es für mich leider noch nicht. Meine Auswahl bezieht sich hauptsächlich auf das Funkenbild, beim Forest Fundamentals vor allem auf das Schaben von Zunder. Zum Aufrauen von Birkenrinde eignen sich die drei unterschiedlich gut.
+
 ### Wildo Striker als Allroundtalent
 
 Der Wildo hat zwei lange, scharfe Kanten mit ausreichend Überstand. Damit eignet er sich für Links- und Rechtshänder. Seine Kanten sind weniger hart als die des Sharpal, die laut Hersteller aus Wolframkarbid sind. In meinen Vergleichen war der Wildo auch bei sehr weichen Feuerstählen praktisch.
@@ -115,6 +127,8 @@ Der Sharpal hat deutlich kürzere, sehr stabile und scharfe 90°-Kanten aus Wolf
 Der Forest Fundamentals ist deutlich stabiler als die üblichen Multitool-Striker. Er hat zwei unterschiedlich lange Kanten, 3,1 cm und 1,6 cm. Die kürzere ist die Kante für Linkshänder. So können Links- und Rechtshänder den Striker nutzen.
 
 Zum Schaben von Zunder gefällt er mir besonders gut. Seine lange, gerade Fläche liegt frei. Beim Aufrauen von Birkenrinde kommt mir dadurch kein überstehender Griff in die Quere.
+
+Ein weiterer Vorteil: Den Striker gibt es beim Hersteller auch einzeln zum Nachkaufen (Stand: 30. Dezember 2026). Sein Funkenbild ist in Ordnung, geht aber noch besser.
 
 ### Der günstige Multitool-Striker
 

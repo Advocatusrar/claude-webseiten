@@ -482,6 +482,7 @@ Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffve
 | Der Striker ist der Hauptakteur (Startseite, Abschnitt unter dem Kopf) | The striker plays the leading role | Seit 30.12.2026; Linktext darunter ist der Titel des englischen Artikels (`buying-a-striker`) |
 | Für Funken, die auch zünden, kommt es nach meiner Erfahrung vor allem auf ihn an. Achte auf: (Satz vor der Liste) | In my experience, the striker matters most if you want sparks that actually light something. Look for: | 30.12.2026 |
 | mindestens zwei scharfe Kanten, damit Links- und Rechtshänder ihn nutzen können / einen ausreichend langen Griff, damit du genug Druck aufbauen kannst / einen Griff, der schmaler ist als die Schabkanten, damit du mit der längeren Fläche auch Zunder aufrauen kannst | at least two sharp edges, so both left- and right-handers can use it / a handle that is long enough, so you can apply enough pressure / a handle that is narrower than the scraping edges, so you can also use the longer surface to roughen tinder | „Druck aufbauen“: „apply pressure“; „längere Fläche“: „longer surface“ (30.12.2026) |
+| Funkenbild (Auswahl der drei besten Striker, Striker-Artikel) | the sparks the strikers produce | Umschreibung, nicht „spark pattern“ (30.12.2026) |
 
 ## Unnützes Wissen
 
