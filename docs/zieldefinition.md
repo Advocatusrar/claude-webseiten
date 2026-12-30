@@ -197,11 +197,10 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
   nach Erlaubnis, Wetter und Löschwasser. In einer eigenen Runde prüfen, ob das so bleibt.
 - **Clip der Handbewegung (29.12.2026):** Der Betreiber filmt ihn selbst (seine Sicht, Schabkante, ruhender Striker, frei
   zurückgezogener Stab). Danach in „Feuerstahl richtig benutzen“ einbauen.
-- **Drei Diagramme für einen eigenen Artikel, zurückgestellt am 30.12.2026:** Sie warten auf den Artikel, den der Betreiber
+- **Vier Diagramme für einen eigenen Artikel, zurückgestellt am 30.12.2026:** Sie warten auf den Artikel, den der Betreiber
   selbst schreibt (Arbeitstitel „Was ist ein Feuerstahl?“, frei änderbar). Die Entwürfe (SVG, Alt-Texte, Quellenliste) hat der
-  Betreiber in seiner Datei `Neu_feuerstahl-diagramme-einbau.md`, im Repository liegen sie nicht. Alle drei brauchen eine
+  Betreiber in seiner Datei `Neu_feuerstahl-diagramme-einbau.md`, im Repository liegen sie nicht. Alle vier brauchen eine
   englische Fassung und eine direkte Prüfung ihrer Quellen. Das Namensdiagramm aus derselben Datei ist seit #202 im Kauf-Artikel.
-  Das Set-Diagramm entfällt nach Empfehlung, weil Startseite und beschriftetes Foto die Teile schon zeigen.
   - **Zündmittel im Überblick** (Funken, Reibung, chemisch, optisch, Kompression, elektrisch): Für die Einteilung fehlt eine
     Quelle. Der Teil „Funken“ überschneidet sich mit der Tabelle im Kauf-Artikel.
   - **Woraus der Stab besteht** (von den Seltenerdmetallen bis zum Ferrocerium-Stab): Den Kern sagt der Kauf-Artikel schon
@@ -211,3 +210,6 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
     Zündsteine aus Treibach: 1907 laut Quellenliste des Betreibers, 1903 laut chemie.de („Treibacher Industrie AG“). Alle
     drei Seiten sind bisher nur aus Suchauszügen vom 29. und 30.12.2026 bekannt.
     1980, 1995 und 1997 sind Angaben des Herstellers Light My Fire.
+  - **Was zum Set gehört** (Stab, Striker, optional Griff, Kordel, Pfeife): Der Betreiber will es aufheben (30.12.2026). Startseite
+    und beschriftetes Foto zeigen die Teile schon. Die Kordel steht dort unter „optional“, im Glossar gehört die
+    Verbindung zum Set.
