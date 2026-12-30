@@ -18,10 +18,14 @@ import { einheitenSchuetzen } from '../lib/einheiten';
 const artikel = await alleArtikel();
 const sicherheit = artikel.find((a) => a.id === 'feuer-machen-regeln-sicherheit');
 const neueste = artikel.slice(0, 4);
-// The second hero button and the first link of "Was suchst du?" lead to these articles by their slug. If one is missing
-// or a draft, its link has no target and the site check after the build (scripts/check-site.mjs, internal links) fails.
-// No lookup here, so the page also renders with other article collections (unit tests).
-const ARTIKEL = { benutzen: 'feuerstahl-benutzen', kinder: 'feuerstahl-mit-kindern' } as const;
+// The second hero button, the link of the striker section and the first link of "Was suchst du?" lead to these
+// articles by their slug. If one is missing or a draft, its link has no target and the site check after the build
+// (scripts/check-site.mjs, internal links) fails. No lookup here, so the page also renders with other article collections (unit tests).
+const ARTIKEL = {
+  benutzen: 'feuerstahl-benutzen',
+  kinder: 'feuerstahl-mit-kindern',
+  striker: 'striker-worauf-achten',
+} as const;
 // The article for left-handers is still a draft: until it is published, the link leads to the articles of that target
 // group, and without any it is left out.
 const linkshaender = artikel.some((a) => a.id === 'feuerstahl-fuer-linkshaender')
@@ -88,6 +92,31 @@ const jsonLd = {
     </section>
 
     <div class="container">
+      {/* TEXT VOM BETREIBER (freigegeben am 2026-12-30): heading, paragraph, list and link text of this section */}
+      <section class="box box-info hauptakteur" aria-labelledby="striker-hauptakteur">
+        <h2 id="striker-hauptakteur" class="box-titel">
+          Der Striker ist der Hauptakteur
+        </h2>
+        <p>Für Funken, die auch zünden, kommt es nach meiner Erfahrung vor allem auf ihn an. Achte auf:</p>
+        <ul>
+          <li>
+            <strong>mindestens zwei scharfe Kanten,</strong> damit Links- und Rechtshänder ihn nutzen können
+          </li>
+          <li>
+            <strong>einen ausreichend langen Griff,</strong> damit du genug Druck aufbauen kannst
+          </li>
+          <li>
+            <strong>einen Griff, der schmaler ist als die Schabkanten,</strong> damit du mit der längeren Fläche auch
+            Zunder aufrauen kannst
+          </li>
+        </ul>
+        <p>
+          <a class="knopf knopf-zweit" href={url(pfade.artikel(ARTIKEL.striker))}>
+            Was gibt es beim Striker zu beachten?
+          </a>
+        </p>
+      </section>
+
       {nachweis && (
         <section class="nachweis" aria-labelledby="nachweis-titel">
           <h2 id="nachweis-titel" class="nachweis-titel">

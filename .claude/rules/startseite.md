@@ -35,6 +35,11 @@ Betreibers vom 29.12.2026).
   Wort der H1, zwischen 40 und 48rem und in Browsern ohne CSS-Ankerpositionierung auch darüber hängt er am unteren Rand
   des Kopfs, sonst sprüht er neben der H1; die Kommentare in `src/styles/global.css`
   erklären sie.
+- **„Der Striker ist der Hauptakteur“** (Entscheidung des Betreibers vom 30.12.2026): kurzer Abschnitt
+  (`section.hauptakteur`, Info-Kasten `.box.box-info`) direkt unter dem Kopf und vor „Selbst gemessen“, nicht
+  eingeklappt, mit H2, einem Satz, drei Punkten und dem Knopf `.knopf-zweit` zum Striker-Artikel (englisch „The
+  striker plays the leading role“, Link nur zur veröffentlichten Übersetzung, Linktext ist ihr Titel). Der Text gehört
+  dem Betreiber.
 - **Übersichtsfoto (`.set-uebersicht`):** steht allein in voller Breite unter „Sicherheit zuerst“.
 - **„Was suchst du?“** steht darunter: drei Links (mit dem Kind üben, Linkshänder, Lebensdauer-Rechner
   `#rechner-lebensdauer`), darunter die Zielgruppen mit der Überschrift „Einstieg nach Zielgruppe“ als H3. Kein Satz wie
