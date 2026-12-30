@@ -12,9 +12,9 @@ import ZielgruppenTags from '../../../components/ZielgruppenTags.astro';
 import Ueberschriften from '../../../components/Ueberschriften.astro';
 import Praxis from '../../../components/feuerstahl/Praxis.astro';
 import PraxisFoto from '../../../components/feuerstahl/PraxisFoto.astro';
-import PraxisLinks from '../../../components/feuerstahl/PraxisLinks.astro';
 import setfoto from '../../../assets/bilder/feuerstahl-set-en.webp';
 import Foto from '../../../components/Foto.astro';
+import Sprungknoepfe from '../../../components/Sprungknoepfe.astro';
 import QuellenKlappe from '../../../components/QuellenKlappe.astro';
 import RechnerSchnur from '../../../components/RechnerSchnur.astro';
 import { SITE_EN } from '../../../site';
@@ -72,7 +72,7 @@ const krumen: Krume[] = [
 
 // The title image is also the preview image of the article; without one, the site's default.
 // The article on using a ferro rod shows the labelled set on the page instead (and keeps its title image for
-// sharing, as the German page does), with the direct links and the components of components/feuerstahl/.
+// sharing, as the German page does), with the components of components/feuerstahl/.
 const mitPraxis = data.original === 'feuerstahl-benutzen';
 const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), alt: data.titelbild.alt } : undefined;
 // With a title image, an article that begins with the H2 "Kurz gesagt" / "In short" shows that section
@@ -152,7 +152,7 @@ jsonLd.push(breadcrumbLd(krumen));
     <article>
       <header class="artikel-kopf">
         <h1>{einheitenSchuetzen(data.title)}</h1>
-        {mitPraxis && <PraxisLinks sprache="en" />}
+        <Sprungknoepfe id={data.original} sprache="en" />
         <p class="meta">
           {ui.stand}: <Datum datum={data.stand} /> · {ui.autor}: {data.autor}
           {data.updatedDate && (

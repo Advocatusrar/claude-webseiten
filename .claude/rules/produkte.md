@@ -47,6 +47,10 @@ unter „Herstellerangaben“ (`hersteller.angaben`, mit Quelle und Abrufdatum),
 `einordnung` (Text plus Link auf den erklärenden Artikelabschnitt). Texte des Betreibers sind mit
 `# TEXT VOM BETREIBER (freigegeben am …)` markiert; Agenten ändern sie nicht ohne Freigabe.
 
+**Eigenes Urteil** (Entscheidung des Betreibers vom 30.12.2026): Der Kasten unter dem Seitenkopf heißt „Mein persönliches
+Urteil: Platz x von y gemessenen Sets“ (englisch „My personal verdict: …“). Darunter steht der Link zu den
+berechneten Plätzen je Messwert. Einen Satz zum besseren Set gibt es erst, wenn der Betreiber den Grund dafür liefert. Beast 8: Platz 2.
+
 **Regel für neue Produkttexte** (Entscheidung des Betreibers vom 18.12.2026; gilt für neue Texte, das Beast 8 bleibt wie
 freigegeben):
 

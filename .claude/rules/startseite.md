@@ -30,6 +30,8 @@ Betreibers vom 29.12.2026).
   die ganze Karte (mit Überschrift und Satz) aus dem Bild war und zurückkommt. Unterbleibt er wegen Tastaturfokus auf
   einem Link oder reduzierter Bewegung, gilt er als gelaufen (29.12.2026). Er dauert je unter 5 Sekunden, ohne
   Endlosschleife (WCAG 2.2.2).
+- **Frage unter „Striker“** (Entscheidung des Betreibers vom 30.12.2026): „Warum ist der Schaber so wichtig?“ (englisch
+  „Why does the scraper matter so much?“), der Link führt auf den Anfang des Striker-Artikels, ohne Anker.
 - **Knöpfe:** „Set finden“ (grün, primär), „Feuerstahl richtig benutzen“, „Gemessene Sets vergleichen“.
 - **Funkenregen (`HeroFunken.astro`):** Er läuft an keiner Breite über Karte, Text oder Knöpfe. Bis 40rem startet er am letzten
   Wort der H1, zwischen 40 und 48rem und in Browsern ohne CSS-Ankerpositionierung auch darüber hängt er am unteren Rand

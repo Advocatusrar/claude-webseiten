@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzung freigegeben am 2026-12-29): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Using a ferro rod properly: beginner basics"
 description: "Expose the shiny metal, set the striker flat and hold it still, pull the rod back: how beginners strike their first sparks with a ferro rod."
 pubDate: 2026-12-04
-stand: 2026-12-29
-updatedDate: 2026-12-29
+stand: 2026-12-30
+updatedDate: 2026-12-30
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
@@ -79,8 +79,7 @@ The following points have emerged from my measurements so far and from using var
 - Some new mischmetal rods have a black coating. You first have to remove it with the striker. Many product descriptions say so too.
 - The usable rod length is decisive. Since most ferrocerium rods are made without a separate handle, part of the overall length is already lost as a handle.
 - Most ferro rods come with a striker. Success in producing sparks depends largely on it.
-
-**Open question:** Does a longer usable rod help if you have little hand strength?
+- In my experience, a longer rod helps if you have little hand strength: it sits better in the hand, and you need less force to hold it.
 
 **Selection rule for children:** My minimum rod length depends on age. What parents should bear in mind with children is covered in the article [Ferro rods with children: what parents should look out for](../ferro-rods-with-children/).
 

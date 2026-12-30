@@ -8,9 +8,9 @@ import ZielgruppenTags from '../../components/ZielgruppenTags.astro';
 import Ueberschriften from '../../components/Ueberschriften.astro';
 import Praxis from '../../components/feuerstahl/Praxis.astro';
 import PraxisFoto from '../../components/feuerstahl/PraxisFoto.astro';
-import PraxisLinks from '../../components/feuerstahl/PraxisLinks.astro';
 import setfoto from '../../assets/bilder/feuerstahl-set.webp';
 import Foto from '../../components/Foto.astro';
+import Sprungknoepfe from '../../components/Sprungknoepfe.astro';
 import QuellenKlappe from '../../components/QuellenKlappe.astro';
 import RechnerSchnur from '../../components/RechnerSchnur.astro';
 import { SITE } from '../../site';
@@ -32,6 +32,7 @@ import { artikelart } from '../../lib/artikelart';
 import { UI } from '../../lib/ui';
 import { beginntMitKurzGesagt } from '../../lib/kurz-gesagt';
 import { hatSchnurMarke } from '../../lib/rechner-marke';
+import { pruefeSprungknoepfe } from '../../lib/sprungknoepfe';
 import { artikelVorschau, fotoAusArtikel } from '../../lib/bilder';
 
 // Published articles; in `astro dev` also drafts (see artikelSeiten). Links, related
@@ -39,6 +40,7 @@ import { artikelVorschau, fotoAusArtikel } from '../../lib/bilder';
 export const getStaticPaths = (async () => {
   const artikel = await alleArtikel();
   const ids = artikel.map((a) => a.id);
+  pruefeSprungknoepfe(ids);
   return (await artikelSeiten()).map((eintrag) => ({
     params: { slug: eintrag.id },
     props: { eintrag, verwandte: verwandteArtikel(eintrag, artikel), ids },
@@ -145,7 +147,7 @@ jsonLd.push(breadcrumbLd(krumen));
     <article>
       <header class="artikel-kopf">
         <h1>{einheitenSchuetzen(data.title)}</h1>
-        {mitPraxis && <PraxisLinks />}
+        <Sprungknoepfe id={eintrag.id} />
         <p class="meta">
           Stand: <Datum datum={data.stand} /> · Autor: {data.autor}
           {data.updatedDate && (

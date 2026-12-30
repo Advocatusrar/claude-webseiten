@@ -14,8 +14,11 @@
 // a published English translation, leading to that translation, and the comparison (hero-knoepfe.ts). The card is not
 // made smaller or shorter, so on a phone the buttons lie below the first screen (the operator's choice); there the
 // heading and the subheading, the main message, lie wholly in the first screen (390 × 844, at the top of the page;
-// CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"). From a hero of 60rem the card stands centred below the
-// buttons, 40 to 44rem wide (the operator's decision of 29 December 2026, from a draft with a card 44rem wide), and
+// CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"), and in Inter as the page font the three links of the card
+// with their questions too (since 30 December 2026; in other fonts, DejaVu Sans in the CI, where they end goes into the
+// annotations), the room between the subheading and the card being that between the heading and the subheading, in
+// every font. From a hero of 60rem the card stands centred below the buttons, 40 to 44rem wide (the operator's decision
+// of 29 December 2026, from a draft with a card 44rem wide), and
 // the hero has no padding above the heading (in browsers with anchor positioning, where the heading has room above
 // its letters of its own; it goes exactly where the card moves below the buttons, also with a classic scrollbar or
 // larger type; without anchor positioning it stays: hero-ohne-anker.spec.ts), so that at 1280 × 850 every button lies
@@ -595,8 +598,11 @@ for (const f of FASSUNGEN) {
 // loaded below 60rem is where reading-flow (in the text block there until 29 December 2026) had Chromium skip the
 // buttons. Then on a phone (390 × 844, CLAUDE.md, "Übersichtlichkeit bei sichtbaren Änderungen"), at the top of the
 // page, the heading and the subheading, the main message, lie wholly in the first screen (the buttons below it there,
-// the operator's choice: where they end goes into the annotations), and the keyboard goes the same way. Then at
-// 1280 × 850 (the card centred below the buttons, operator's decision of 29 December 2026), at the top of the page,
+// the operator's choice: where they end goes into the annotations), with as much room between the subheading and the
+// card as between the heading and the subheading (in every font), and in Inter as the page font the three links of the
+// card with their questions end in it (30 December 2026; in other fonts that goes into the annotations only); the
+// keyboard goes the same way. Then at 1280 × 850 (the card centred below the buttons, operator's decision of
+// 29 December 2026), at the top of the page,
 // every button lies wholly in the first screen and the top of the card in it, in the page font of the run, which goes
 // into the annotations, German in DejaVu Sans too (since 29 December 2026 the hero has no padding above the heading
 // from 60rem: in German in DejaVu Sans the buttons end at about 824 px there, before at 872 px, an exception that is
@@ -680,8 +686,8 @@ for (const f of FASSUNGEN) {
   test.describe(`${f.name} start page hero: buttons`, EIN_PROJEKT[f.sprache], () => {
     test(
       f.sprache === 'de'
-        ? 'three buttons, to the set finder (primary), to "Feuerstahl richtig benutzen" and to the comparison, in this order, all and the top of the card in the first screen at 1280 × 850; the heading and the subheading in the first screen of a phone; Tab and Shift+Tab go through the buttons and then the card in the order of the document, also on a page loaded below 60rem'
-        : 'the set finder button (primary), then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the comparison button, all and the top of the card in the first screen at 1280 × 850; the heading and the subheading in the first screen of a phone; Tab and Shift+Tab go through the buttons and then the card in the order of the document, also on a page loaded below 60rem',
+        ? 'three buttons, to the set finder (primary), to "Feuerstahl richtig benutzen" and to the comparison, in this order, all and the top of the card in the first screen at 1280 × 850; the heading and the subheading in the first screen of a phone, the subheading as far from the card as from the heading, and in Inter the links of the card in it too; Tab and Shift+Tab go through the buttons and then the card in the order of the document, also on a page loaded below 60rem'
+        : 'the set finder button (primary), then the button to the how-to article if it has a published translation (to that translation), and none otherwise, then the comparison button, all and the top of the card in the first screen at 1280 × 850; the heading and the subheading in the first screen of a phone, the subheading as far from the card as from the heading, and in Inter the links of the card in it too; Tab and Shift+Tab go through the buttons and then the card in the order of the document, also on a page loaded below 60rem',
       async ({ page, request, baseURL }) => {
         // For German every target is a published German article, or heroKnoepfe throws.
         const { da, fehlen } = heroKnoepfe(f.sprache);
@@ -760,25 +766,55 @@ for (const f of FASSUNGEN) {
         };
         await tastatur(TAB_GELADEN);
 
-        // On a phone, at the top of the page: the heading and the subheading wholly in the first screen.
+        // On a phone, at the top of the page: the heading and the subheading wholly in the first screen. The room
+        // between the subheading and the card is that between the heading and the subheading, in every font. In Inter
+        // as the font of the page the three links of the card with their questions end in the first screen
+        // (30 December 2026: with the room of --space-5 above the card the German links ended at 848.7 px); in other
+        // fonts (DejaVu Sans in the CI) where they end goes into the annotations only.
         await neuesFenster(HANDY);
-        const handy = await page.locator('.hero').evaluate((hero) => ({
-          fenster: [innerWidth, innerHeight, scrollY],
-          botschaft: ['h1', '.hero-unter'].map((sel) => {
-            const r = hero.querySelector(sel)!.getBoundingClientRect();
-            return { sel, oben: r.top, unten: r.bottom };
-          }),
-        }));
+        const handy = await page.locator('.hero').evaluate((hero) => {
+          const kasten = (el: Element) => {
+            const r = el.getBoundingClientRect();
+            return { oben: r.top, unten: r.bottom };
+          };
+          const [titel, unter, karte] = ['h1', '.hero-unter', 'section.dein-set'].map((sel) =>
+            kasten(hero.querySelector(sel)!),
+          );
+          return {
+            fenster: [innerWidth, innerHeight, scrollY],
+            botschaft: ['h1', '.hero-unter'].map((sel) => ({ sel, ...kasten(hero.querySelector(sel)!) })),
+            abstand: { ueberschriftErklaerung: unter.oben - titel.unten, erklaerungKarte: karte.oben - unter.unten },
+            links: [...hero.querySelectorAll('section.dein-set .fs-funken a')].map((a) => ({
+              text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(),
+              ...kasten(a),
+            })),
+          };
+        });
         const knoepfeHandy = await knoepfeMessen();
+        const linkSchriften = await schriftenVon(page, ['.hero .fs-funken a > strong', '.hero .fs-funken a > span']);
+        const schriftenDerLinks = [...new Set(Object.values(linkSchriften).flat())];
+        const inInter =
+          Object.values(linkSchriften).every((namen) => namen.length > 0) &&
+          schriftenDerLinks.every((name) => name === 'Inter');
         test.info().annotations.push({
           type: `hero on a phone (${HANDY.width} × ${HANDY.height})`,
-          description: `/${f.pfad}: subheading ends at ${unten(handy.botschaft)} px, lowest button at ${unten(knoepfeHandy.knoepfe)} px (below the first screen by the operator's choice)`,
+          description: `/${f.pfad}: subheading ends at ${unten(handy.botschaft)} px, the links of the card at ${unten(handy.links)} px in ${schriftenDerLinks.join(', ')}${inInter ? '' : ' (checked in Inter only)'}, lowest button at ${unten(knoepfeHandy.knoepfe)} px (below the first screen by the operator's choice); room heading to subheading ${handy.abstand.ueberschriftErklaerung.toFixed(1)} px, subheading to card ${handy.abstand.erklaerungKarte.toFixed(1)} px`,
         });
         expect(handy.fenster, 'viewport of a phone, not scrolled').toEqual([HANDY.width, HANDY.height, 0]);
         expect(
           handy.botschaft.filter((k) => k.oben < 0 || k.unten > HANDY.height),
           `heading and subheading not wholly in the first screen (${HANDY.width} × ${HANDY.height})`,
         ).toEqual([]);
+        expect(
+          handy.abstand.erklaerungKarte,
+          `room between the subheading and the card as between the heading and the subheading; ${JSON.stringify(handy.abstand)}`,
+        ).toBeCloseTo(handy.abstand.ueberschriftErklaerung, 1);
+        expect(handy.links.length, 'links of the card measured').toBe(3);
+        if (inInter)
+          expect(
+            handy.links.filter((k) => k.oben < 0 || k.unten > HANDY.height),
+            `links of the card not wholly in the first screen (${HANDY.width} × ${HANDY.height}) in Inter`,
+          ).toEqual([]);
         await tastatur(HANDY.width);
 
         // The first screen at 1280 × 850, at the top of the page: every button wholly inside it and the top of the card

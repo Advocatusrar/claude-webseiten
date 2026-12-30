@@ -1,4 +1,5 @@
 ---
+# Der Absatz nach der ersten Tabelle („Choose the age group …“) übersetzt den vom Betreiber freigegebenen Wortlaut (2026-12-30).
 title: "Buying a ferro rod: what to look for"
 description: "What matters is a suitable striker, the rod’s size and hardness, and a secure handle, not strike counts or spark temperatures from advertising."
 pubDate: 2026-12-04
@@ -137,6 +138,8 @@ The table summarises what you can check before buying.
 | Strike count | Do not use it as a comparison value | The figures are hardly comparable, see ‘[How long does a ferro rod last?](#how-long-does-a-ferro-rod-last)’. |
 | Spark temperature | Do not use it as a buying criterion | The manufacturers’ rod, method and measuring conditions are unknown. |
 | Wet conditions | Read ‘also works when wet’ as a manufacturer’s specification | I have not found any independent evidence. |
+
+Choose the age group, hand and purpose in the [set finder](../../set-finder/) and see which of my measured ferro rod sets fits best.
 
 Whether left-handers need a differently shaped rod or handle has not been shown so far. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/).
 

@@ -10,7 +10,8 @@
 //   article, with my measurements of eleven strikers, is published with a label of its own measurements;
 // - the label on the article page, in the article list and in the Markdown version, German and English, for each kind
 //   (synthetic articles, so every kind is checked whatever the real articles are);
-// - llms.txt: explains the background label (neither measurements nor test results of my own) and the label of
+// - llms.txt: explains the background label (neither measured values nor test results of my own, „Messwerte“ since
+//   30 December 2026: „Feuerstahl richtig benutzen“ relies on measurements but names no values) and the label of
 //   measurements (my measurements, not called test results); its state line agrees with the data: while no product has
 //   a test of its own it says nothing of test results, neither that there are none (operator's decision of 17 December
 //   2026: no sentence on the site reports the state of the ignition tests) nor that there are some, and no published
@@ -81,14 +82,10 @@ const STRIKER = 'striker-worauf-achten';
 /** The word the German background label begins with, as llms.txt quotes it. */
 const GRUNDLAGEN = 'Grundlagenartikel';
 
-/** The labels decided for this step (and the background label, by its first words only). */
+/** The labels decided for this step; the background label the word alone since 30 December 2026 (operator). */
 const LABEL = {
-  de: {
-    tests: 'Mit eigenen Testergebnissen',
-    messungen: 'Mit eigenen Messungen',
-    grundlagen: new RegExp(`^${GRUNDLAGEN}\\b`),
-  },
-  en: { tests: 'With my own test results', messungen: 'With my own measurements', grundlagen: /^Background article\b/ },
+  de: { tests: 'Mit eigenen Testergebnissen', messungen: 'Mit eigenen Messungen', grundlagen: GRUNDLAGEN },
+  en: { tests: 'With my own test results', messungen: 'With my own measurements', grundlagen: 'Background article' },
 } as const;
 
 /** Field values and the kind they must give; both fields set: the test label. */
@@ -290,7 +287,7 @@ describe('llms.txt', () => {
   /** The clauses of the state line that speak of measurements. */
   const messklauseln = (s: string) => s.split(';').filter((k) => /Messungen/.test(k));
 
-  it('explains the labels: a background article has neither measurements nor test results of my own, one with measurements my measurements, not test results', async () => {
+  it('explains the labels: a background article has neither measured values nor test results of my own, one with measurements my measurements, not test results', async () => {
     // the sentences outside the state line (which names the label of measurements too, while such articles exist)
     const saetze = (await llms()).zeilen
       .filter((z) => !z.startsWith('Stand '))
@@ -300,7 +297,9 @@ describe('llms.txt', () => {
     expect(grundlagen.length, `a sentence explains „${GRUNDLAGEN}“`).toBeGreaterThan(0);
     for (const s of grundlagen) {
       expect(s).toMatch(/\b(weder|keine)\b/);
-      expect(s).toMatch(/Messungen/);
+      // measured values, not measurements: the background article on using a rod relies on measurements (30 December 2026)
+      expect(s).toMatch(/\bMesswerte\b/);
+      expect(s).not.toMatch(/Messungen/);
       expect(s).toMatch(/Testergebnisse/);
     }
     const messungen = ueber(LABEL.de.messungen);

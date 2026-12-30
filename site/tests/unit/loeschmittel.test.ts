@@ -15,6 +15,13 @@
 //   with the sentence added on 29 December 2026, „Bei erhöhter Waldbrandgefahr machst du kein Feuer.“ / "When the
 //   wildfire risk is elevated, do not light a fire." (not "raised", operator's decision of 29 December 2026,
 //   docs/glossar.md); its source, the page of the Umweltbundesamt on campfires, is in the `quellen` of the article.
+// - Who names the steps for putting the fire out (operator, 30 December 2026): the German article says only „Eine
+//   Aufklärungskampagne gegen Waldbrände nennt diese Schritte:“, its four steps and the sentence on the Umweltbundesamt
+//   after them; the name of the campaign (Smokey Bear) and the USA stand nowhere in it, not in the title of its source
+//   either („How to Put Out a Campfire“, with the note „Aufklärungskampagne gegen Waldbrände“), only in the address. The
+//   English article keeps both, on purpose: "Smokey Bear, a wildfire prevention campaign from the USA, lists these
+//   steps:", its source titled "Smokey Bear: How to Put Out a Campfire". Both lists of sources keep the page with its
+//   address and the date of retrieval. The delivered page and its Markdown version: tests/e2e/feuerstahl-praxis.spec.ts.
 // Apart from that sentence the tests look for words, not for whole sentences: the wording is the operator's. Where the
 // section on safety and its check stand in the delivered page: tests/e2e/feuerstahl-praxis.spec.ts; the same words on
 // the page after the fire-lighting course: tests/unit/nach-dem-feuerkurs.test.ts.
@@ -199,5 +206,62 @@ describe.each(SPRACHEN)('%s: the wildfire risk in the safety check', (sprache) =
       quellen.filter((url) => UMWELTBUNDESAMT.test(url)),
       quellen.join('\n'),
     ).toHaveLength(1);
+  });
+});
+
+describe('who names the steps for putting the fire out: unnamed in German, Smokey Bear in English (operator, 30 December 2026)', () => {
+  const ADRESSE = 'https://smokeybear.com/campfire-safety';
+  const SOLL = {
+    de: {
+      einleitung: 'Eine Aufklärungskampagne gegen Waldbrände nennt diese Schritte:',
+      quelle: { titel: 'How to Put Out a Campfire', hinweis: 'Aufklärungskampagne gegen Waldbrände', sprache: 'en' },
+      danach: 'Auch das Umweltbundesamt rät,',
+    },
+    en: {
+      einleitung: 'Smokey Bear, a wildfire prevention campaign from the USA, lists these steps:',
+      quelle: { titel: 'Smokey Bear: How to Put Out a Campfire' },
+      danach: 'The German Environment Agency also advises',
+    },
+  } as const;
+  /** The name of the campaign and the country, as whole words (also „US-“, „Vereinigte Staaten“, „amerikanisch“). */
+  const NAME_LAND = new RegExp(`${W}(?:Smokey|USA|US|Vereinigten?\\s+Staaten|amerikanisch\\w*|US-\\w+)${E}`, 'iu');
+
+  it.each(SPRACHEN)(
+    '%s: the paragraph before the four steps, then the four steps, then the Umweltbundesamt',
+    (sprache) => {
+      const a = artikel(sprache, BENUTZEN.original);
+      const teil = abschnitt(a?.body ?? '', BENUTZEN[sprache].loeschen).text.trim();
+      const absaetze = teil.split(/\n[ \t]*\n/).map((x) => x.trim());
+      expect(absaetze[0], 'the paragraph before the steps').toBe(SOLL[sprache].einleitung);
+      expect(items(teil, true), 'numbered steps').toHaveLength(4);
+      expect(absaetze.at(-1)!.startsWith(SOLL[sprache].danach), `after the steps: ${absaetze.at(-1)}`).toBe(true);
+    },
+  );
+
+  it.each(SPRACHEN)(
+    '%s: the page of the campaign in `quellen`, with its address and the date of retrieval',
+    (sprache) => {
+      const quellen = (artikel(sprache, BENUTZEN.original)?.data.quellen ?? []).filter((q) => q.url === ADRESSE);
+      expect(quellen).toHaveLength(1);
+      expect(quellen[0]).toMatchObject(SOLL[sprache].quelle);
+      expect(quellen[0]!.abgerufen.toISOString().slice(0, 10), 'retrieved').toBe('2026-12-28');
+    },
+  );
+
+  it('German: neither the name of the campaign nor the USA, in the text, the description, the FAQ or a source (but its address)', () => {
+    const a = artikel('de', BENUTZEN.original)!;
+    const teile = [
+      a.data.title,
+      a.data.description,
+      ...(a.body ?? '').split(/\n+/),
+      ...(a.data.faq ?? []).flatMap((f) => [f.frage, f.antwort]),
+      ...a.data.quellen.flatMap((q) => [q.titel, q.hinweis ?? '']),
+    ];
+    expect(teile.filter((t) => NAME_LAND.test(t))).toEqual([]);
+  });
+
+  it('English: name and country stay, once, in the paragraph before the steps (control of the words)', () => {
+    const body = artikel('en', BENUTZEN.original)?.body ?? '';
+    expect(body.split(/\n+/).filter((z) => NAME_LAND.test(z))).toEqual([SOLL.en.einleitung]);
   });
 });

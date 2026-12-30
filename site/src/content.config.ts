@@ -331,9 +331,9 @@ const produkttextFelder = {
   // line is not indexed. Every product text says `noindex: true` explicitly; release = `noindex: false` in BOTH files
   // (German and English).
   noindex: z.boolean().default(true),
-  // The operator's own overall assessment ("Meine Gesamteinschätzung: Platz 3 von 13 gemessenen Sets"). `von` is the
-  // number of measured sets at the time of the assessment; the build stops when it differs from the number of
-  // measured sets now, so a new set cannot silently make the assessment wrong.
+  // The operator's own verdict ("Mein persönliches Urteil: Platz 2 von 13 gemessenen Sets"). `von` is the number of
+  // measured sets at the time of the verdict; the build stops when it differs from the number of measured sets now, so
+  // a new set cannot silently make the verdict wrong.
   einschaetzung: z.object({ platz: z.number().int().positive(), von: z.number().int().positive() }),
   einstieg: z.string().trim().min(1),
   // The strengths and weaknesses of the product as short points (the block "Eigenschaften und Einschränkungen"), a link

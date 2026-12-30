@@ -24,10 +24,15 @@
 //   into view. After the direct link to the troubleshooting, the next Tab stays in that section.
 // - The four troubleshooting cases by keyboard: Tab reaches each summary in turn, with a visible focus outline; Enter
 //   or Space opens it (its question and its image visible, the image loaded) and closes it again.
+// - Putting the fire out (operator, 30 December 2026), in the delivered HTML and Markdown version (requests): the German
+//   page names neither the campaign (Smokey Bear) nor the USA anywhere but in the address of its source, which stays in
+//   its list of sources; the English page keeps both, on purpose, its source with the address too. The wording in the
+//   sources: tests/unit/loeschmittel.test.ts.
 // Each language in one project only (projekte.ts), one page load each; what the delivered HTML holds (images, Markdown
 // version): bilder.spec.ts; the sentences of orientation on the target group pages: tests/unit/zielgruppen-reihenfolge.
 import { expect, test, type Page } from '@playwright/test';
 import type { Sprache } from './hilfen';
+import { entitaeten } from './ich-form';
 import { EIN_PROJEKT } from './projekte';
 
 /** A jump target: the element its id is on, and for a heading or section the text of its heading. */
@@ -52,7 +57,7 @@ interface Fassung {
   etappen: [string, string][];
   fehlersuche: string;
   vorbereitung: string;
-  /** The direct links in the article header: text and target. */
+  /** The two buttons in the article header (Sprungknoepfe.astro since 30 December 2026): text and target. */
   direkt: [string, string][];
   /** The four cases: the text of each summary and the question of its content. */
   faelle: [string, string][];
@@ -294,7 +299,7 @@ async function aufbau(page: Page, f: Fassung) {
               ? 'checkliste'
               : `anderswo (unter ${unter(a)})`,
       ),
-      direkt: [...main.querySelectorAll('.artikel-kopf .praxis-links a')].map((a) => [
+      direkt: [...main.querySelectorAll('.artikel-kopf .sprungknoepfe a')].map((a) => [
         text(a),
         decodeURIComponent((a.getAttribute('href') ?? '').replace(/^#/, '')),
       ]),
@@ -399,7 +404,7 @@ for (const sprache of ['de', 'en'] as const) {
           'fehlersuche',
           'checkliste',
         ]);
-        expect(a.direkt, 'direct links in the article header').toEqual(f.direkt);
+        expect(a.direkt, 'the buttons in the article header').toEqual(f.direkt);
       });
 
       await test.step('every jump target exists once, as written out, and comes into view from the keyboard', async () => {
@@ -430,8 +435,8 @@ for (const sprache of ['de', 'en'] as const) {
           (i, j) => Number(ziele[i].ziel === f.fehlersuche) - Number(ziele[j].ziel === f.fehlersuche),
         );
         expect(
-          await links.nth(reihe.at(-1)!).evaluate((a) => a.closest('.praxis-links') !== null),
-          'the troubleshooting is linked from the direct links',
+          await links.nth(reihe.at(-1)!).evaluate((a) => a.closest('.sprungknoepfe') !== null),
+          'the troubleshooting is linked from the buttons under the title',
         ).toBe(true);
         for (const i of reihe) {
           const link = links.nth(i);
@@ -502,3 +507,38 @@ for (const sprache of ['de', 'en'] as const) {
     },
   );
 }
+
+test(
+  'putting the fire out: the German page and its Markdown version without Smokey Bear and the USA but in the address; the English ones keep both',
+  EIN_PROJEKT.de,
+  async ({ request }) => {
+    const ADRESSE = 'https://smokeybear.com/campfire-safety';
+    /** The name of the campaign and the country as whole words, also „Vereinigte Staaten“ and „amerikanisch“. */
+    const NAME_LAND = /(?<![\p{L}\d])(?:Smokey|USA|US|Vereinigten?\s+Staaten|amerikanisch\w*)(?![\p{L}\d])/giu;
+    const holen = async (pfad: string) => {
+      const antwort = await request.get(pfad);
+      expect(antwort.status(), pfad).toBe(200);
+      return antwort.text();
+    };
+    /** What a reader or a machine reads, the address of the source taken out: tags, attributes and JSON-LD as text. */
+    const ohneAdresse = (text: string) => entitaeten(text).split(ADRESSE).join(' ');
+    for (const [sprache, html, md] of [
+      ['de', FASSUNGEN.de.pfad, 'blog/feuerstahl-benutzen.md'],
+      ['en', FASSUNGEN.en.pfad, 'en/blog/how-to-use-a-ferro-rod.md'],
+    ] as const) {
+      const seite = await holen(html);
+      const markdown = await holen(md);
+      // the source with its address in both
+      expect(seite.includes(`href="${ADRESSE}"`), `${html}: the link to the source`).toBe(true);
+      expect(markdown.includes(`](${ADRESSE})`), `${md}: the link to the source`).toBe(true);
+      const funde = [...ohneAdresse(seite).matchAll(NAME_LAND), ...ohneAdresse(markdown).matchAll(NAME_LAND)].map(
+        (m) => m[0],
+      );
+      if (sprache === 'de') expect(funde, `${html} and ${md}: name or country`).toEqual([]);
+      else {
+        expect(funde, `${html} and ${md}: the name kept`).toContain('Smokey');
+        expect(funde, `${html} and ${md}: the country kept`).toContain('USA');
+      }
+    }
+  },
+);

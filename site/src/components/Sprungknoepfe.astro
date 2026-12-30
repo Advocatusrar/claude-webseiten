@@ -1,0 +1,64 @@
+---
+// The two buttons under the title of an article (German and English article page), from src/lib/sprungknoepfe.ts; an
+// article without an entry there shows nothing. They are not part of the Markdown version.
+import { SPRUNGKNOEPFE } from '../lib/sprungknoepfe';
+import type { Sprache } from '../lib/sprache';
+import { url } from '../lib/url';
+
+interface Props {
+  /** Id of the German article (on the English page: `original`). */
+  id: string;
+  sprache?: Sprache;
+}
+const { id, sprache = 'de' } = Astro.props;
+const eintrag = SPRUNGKNOEPFE[id];
+---
+
+{eintrag && (
+  <div class:list={['sprungknoepfe', { 'sprungknoepfe-eng': eintrag.eng }]}>
+    {eintrag[sprache].map((knopf, i) => (
+      <a
+        class:list={['knopf', { 'knopf-zweit': i === 1 }]}
+        href={knopf.ziel.startsWith('#') ? knopf.ziel : url(knopf.ziel)}
+      >
+        {knopf.text}
+      </a>
+    ))}
+  </div>
+)}
+
+<style is:global>
+  .sprungknoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 0 0.6rem;
+  }
+  /* As wide as its text, side by side where there is room; never wider than the row: the upper bound is max-content, the
+     lower one 0, so a button shrinks and breaks its words (.knopf) instead of pushing the page sideways. The padding
+     above and below is small so that the first section of the cord article still begins high enough on a phone (also in
+     DejaVu Sans); the height of 44px comes from min-height. */
+  .sprungknoepfe > .knopf {
+    flex: 1 1 8rem;
+    min-width: 0;
+    max-width: max-content;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .artikel-kopf:has(.sprungknoepfe-eng) {
+    margin-bottom: 0;
+  }
+  .artikel-kopf:has(.sprungknoepfe-eng) .kennzeichnung {
+    margin-bottom: 0;
+  }
+  .artikel-kopf:has(.sprungknoepfe-eng) + .prose > h2:first-child {
+    margin-top: var(--space-3);
+  }
+</style>

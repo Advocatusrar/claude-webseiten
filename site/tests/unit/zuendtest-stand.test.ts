@@ -119,12 +119,15 @@ describe('no sentence on the state of the ignition tests', () => {
       'Einen Artikel für Linkshänder habe ich noch nicht veröffentlicht.',
       'I have not yet published an article for left-handed people.',
       'Ich messe Maße, Gewicht und Abtrag und mache die Zündtests mit meinem Referenz-Striker.',
-      // the label of a background article, also followed by the date line of the article page (tags as spaces)
+      // the label of a background article, also followed by the date line of the article page (tags as spaces): since
+      // 30 December 2026 the word alone (operator), before that with its clause
+      'Grundlagenartikel Stand 1 Veröffentlicht 3',
+      'Background article Last checked 1 December 2026 Published 3 December 2026',
       'Grundlagenartikel, enthält keine eigenen Testergebnisse Stand 1 Veröffentlicht 3',
       'Background article, contains no test results of my own Last checked 1 December 2026 Published 3 December 2026',
       // llms.txt: the labels, and the state line with tested products (operator's decision of 17 December 2026)
       'Messwerte und Testergebnisse stammen ausschließlich aus eigenen Messungen und Tests; Herstellerangaben sind als solche gekennzeichnet.',
-      'Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten weder eigene Messungen noch eigene Testergebnisse.',
+      'Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten weder eigene Messwerte noch eigene Testergebnisse.',
       'Stand 2026-12-17: eigene Testergebnisse zu 1 Produkt veröffentlicht; ein Artikel enthält meine Messungen („Mit eigenen Messungen“).',
       // the status box with tested products, and the articles
       'Stand der Tests: 1 von 37 Produkten habe ich selbst getestet. Von weiteren habe ich nur Maße gemessen. Wie, steht in der Testmethode.',

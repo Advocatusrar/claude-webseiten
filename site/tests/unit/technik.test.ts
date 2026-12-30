@@ -3,10 +3,20 @@
 // users push). Runs in "npm test"; tests/e2e/technik.spec.ts checks every delivered page.
 // Found must be every sentence the operator replaced on 23 December 2026 (package 10, German and English, written out
 // below as they stood), the sentence replaced on 28 December 2026 (the tinder pushed away with the striker,
-// „wegzuschieben“ / "shoving", in the article on paracord and shock cord; site/CLAUDE.md: no text speaks of it) and a few
-// more of the same kind (the infinitive with „zu“, every form of "shove"); not found the sentences that replaced them,
-// sentences for experienced users, negations („liegt nicht auf dem Boden“) and words that only look alike (Messschieber,
-// stabil, aufzuschieben, shovel, "on grounds relating to", non-flammable ground under the tinder).
+// „wegzuschieben“ / "shoving", in the article on paracord and shock cord; site/CLAUDE.md: no text speaks of it), the
+// set-up of the ignition tests replaced on 30 December 2026 (the tip of the rod right at the tinder at the start;
+// .claude/rules/artikel.md: the hand with the striker lies there) and a few more of the same kind (the infinitive with
+// „zu“, every form of "shove"); not found the sentences that replaced them, sentences for experienced users, negations
+// („liegt nicht auf dem Boden“, „nicht die Stabspitze“), the tip aimed at the tinder and words that only look alike
+// (Messschieber, stabil, aufzuschieben, shovel, "on grounds relating to", non-flammable ground under the tinder).
+// The closeness to the tinder counts for the tip only where it belongs to the tip (decision of 30 December 2026): not
+// found a sentence in which the hand with the striker lies right beside the tinder and the tip only aims, in either
+// order; found the tip right at the tinder in front of or after the closeness, the tip named together with the striker,
+// a second closeness that belongs to the tip, and a hand that only holds the tip. Also found: the accusative, the tinder
+// nest and the edge of the tinder („ans Zundernest“, „neben das Zundernest“, „an den Rand des Zunders“, "to the edge of
+// the tinder") and the troubleshooting case replaced on 30 December 2026, whose tip alone is the tip of the rod because
+// its block names the rod; not found a negation right before the closeness, the tip alone in a block without the rod
+// and the advice "Tip:".
 import { describe, expect, it } from 'vitest';
 import { htmlBloecke, markdownBloecke, technikFunde, type Art } from '../e2e/technik';
 
@@ -123,6 +133,61 @@ const ALT: [Sprache, string, Art[]][] = [
   ['en', 'Pull the rod back. It rests on the ground while you do so.', ['boden']],
   ['en', 'Inexperienced users push the striker along the rod.', ['schieben']],
   ['en', 'Watch the strike direction of your child.', ['zugrichtung']],
+  // The set-up of the ignition tests as it stood before 30 December 2026 (src/texte/testmethodik.md, German and English)
+  [
+    'de',
+    'Aufbau: Der Zunder liegt auf der feuerfesten Unterlage hinter einem Windschutz. Zu Beginn jedes Zugs ist die Stabspitze direkt am Zunder. Der Stab liegt nicht auf, er hängt in der Luft.',
+    ['stabspitze'],
+  ],
+  [
+    'en',
+    'Set-up: The tinder lies on a fireproof surface behind a windbreak. At the start of each strike the rod tip is right at the tinder. The rod does not rest on anything; it hangs in the air.',
+    ['stabspitze'],
+  ],
+  // The tip of the rod right at the tinder, more of the same kind
+  ['de', 'Halte die Spitze des Feuerstahls dicht an den Zunder und zieh den Stab zurück.', ['stabspitze']],
+  ['de', 'Setz die Stabspitze knapp neben dem Zundernest an.', ['stabspitze']],
+  ['de', 'Die Spitze des Stabs liegt zu Beginn nah am trockenen Zunder.', ['stabspitze']],
+  ['en', 'Hold the tip of the ferro rod close to the tinder and pull the rod back.', ['stabspitze']],
+  ['en', 'Start with the rod tip just above the tinder nest.', ['stabspitze']],
+  // The closeness belongs to the tip (decision of 30 December 2026): before or after it, named together with the
+  // striker, a second closeness after the hand's, a hand that only holds
+  ['de', 'Die Stabspitze liegt direkt am Zunder.', ['stabspitze']],
+  ['de', 'Direkt am Zunder liegt die Stabspitze.', ['stabspitze']],
+  ['de', 'Die Stabspitze und der Striker liegen dicht am Zunder.', ['stabspitze']],
+  [
+    'de',
+    'Leg die Hand mit dem Striker dicht neben den Zunder und halte die Stabspitze direkt am Zunder.',
+    ['stabspitze'],
+  ],
+  ['de', 'Halte die Stabspitze mit der rechten Hand dicht an den Zunder.', ['stabspitze']],
+  ['en', 'The rod tip lies right at the tinder.', ['stabspitze']],
+  ['en', 'Right at the tinder is the rod tip.', ['stabspitze']],
+  ['en', 'The rod tip and the striker are right beside the tinder.', ['stabspitze']],
+  ['en', 'The tip of the rod and the striker are right beside the tinder.', ['stabspitze']],
+  [
+    'en',
+    'Put the hand holding the striker right beside the tinder and hold the rod tip right at the tinder.',
+    ['stabspitze'],
+  ],
+  ['en', 'Hold the rod tip with your right hand close to the tinder.', ['stabspitze']],
+  // The closeness also with the accusative, the tinder nest and the edge of the tinder (30 December 2026)
+  ['de', 'Halte die Stabspitze dicht ans Zundernest.', ['stabspitze']],
+  ['de', 'Leg die Stabspitze dicht neben das Zundernest.', ['stabspitze']],
+  ['de', 'Setz die Stabspitze dicht an den Rand des Zunders.', ['stabspitze']],
+  ['en', 'Hold the rod tip close to the edge of the tinder.', ['stabspitze']],
+  // The troubleshooting case „Funken landen daneben“ as it stood before 30 December 2026 (Funkenhilfe.astro): the tip
+  // alone is the tip of the rod, because the block names the rod
+  [
+    'de',
+    'Setz die Spitze dicht an den Rand des Zunders und richte sie auf die feinen Fasern. Halte den Striker ruhig und zieh den Stab zurück.',
+    ['stabspitze'],
+  ],
+  [
+    'en',
+    'Set the tip close to the edge of the tinder and point it at the fine fibres. Hold the striker still and pull the rod back.',
+    ['stabspitze'],
+  ],
 ];
 
 const NEU: [Sprache, string][] = [
@@ -157,15 +222,32 @@ const NEU: [Sprache, string][] = [
   ],
   ['de', 'Es schlägt immer nur ein Kind Funken, Zuschauer stehen mit Abstand und nicht in Flugrichtung der Funken.'],
   ['de', 'Halte dein Gesicht aus der Flugbahn der Funken.'],
+  // German, as approved on 30 December 2026 (the hand with the striker right at the tinder at the start)
   [
     'de',
-    'Aufbau: Der Zunder liegt auf der feuerfesten Unterlage hinter einem Windschutz. Zu Beginn jedes Zugs ist die Stabspitze direkt am Zunder. Der Stab liegt nicht auf, er hängt in der Luft.',
+    'Aufbau: Der Zunder liegt auf der feuerfesten Unterlage hinter einem Windschutz. Zu Beginn jedes Zugs liegt die Hand mit dem Striker dicht am Zunder. Der Stab liegt nicht auf, er hängt in der Luft.',
+  ],
+  [
+    'de',
+    'Leg die Hand mit dem Striker dicht neben den Zunder und halte sie ruhig. Richte die Stabspitze auf die feinen Fasern und zieh den Stab zurück.',
   ],
   [
     'de',
     'Arbeitsweg: Wie lang ist die Strecke, an der der Striker schabt, und wie nah kommen die Finger der haltenden Hand daran? Lassen sich die Funken gezielt auf den Zunder richten?',
   ],
   ['de', 'Den Feuerstab möglichst nah am Zunder ansetzen.'],
+  // German, the tip of the rod: aimed at the tinder, negated, for experienced users (30 December 2026)
+  ['de', 'Dicht am Zunder liegt die Hand mit dem Striker, nicht die Stabspitze.'],
+  ['de', 'Richte die Stabspitze auf den Zunder und zieh den Stab zurück.'],
+  ['de', 'Wohin zeigt die Stabspitze?'],
+  ['de', 'Geübte: Setz die Stabspitze direkt am Zunder auf und schieb den Striker am Stab entlang.'],
+  // German, the hand with the striker beside the tinder, the tip only aimed, in one sentence (30 December 2026)
+  ['de', 'Leg die Hand mit dem Striker dicht neben den Zunder und richte die Stabspitze auf die feinen Fasern.'],
+  ['de', 'Richte die Stabspitze auf die feinen Fasern und leg die Hand mit dem Striker dicht neben den Zunder.'],
+  ['de', 'Am Anfang liegt die Striker-Hand dicht am Zunder, die Stabspitze zeigt auf die Fasern.'],
+  // German, the closeness negated; the tip alone in a block without the rod (30 December 2026)
+  ['de', 'Die Stabspitze liegt nicht direkt am Zunder.'],
+  ['de', 'Setz die Spitze dicht an den Rand des Zunders.'],
   // German, as approved on 28 December 2026
   [
     'de',
@@ -218,14 +300,33 @@ const NEU: [Sprache, string][] = [
     'Only one child strikes sparks at a time; onlookers stand at a distance and not in the flight path of the sparks.',
   ],
   ['en', 'Keep your face out of the flight path of the sparks.'],
+  // English, as approved on 30 December 2026
   [
     'en',
-    'Set-up: The tinder lies on a fireproof surface behind a windbreak. At the start of each strike the rod tip is right at the tinder. The rod does not rest on anything; it hangs in the air.',
+    'Set-up: The tinder lies on a fireproof surface behind a windbreak. At the start of each strike the hand holding the striker is right beside the tinder. The rod does not rest on anything; it hangs in the air.',
+  ],
+  [
+    'en',
+    'Put the hand holding the striker right beside the tinder and keep it still. Point the tip of the rod at the fine fibres and pull the rod back.',
   ],
   [
     'en',
     'Striking path: How long is the section the striker scrapes along, and how close do the fingers of the holding hand come to it? Can the sparks be aimed precisely at the tinder?',
   ],
+  ['en', 'Place the rod as close to the tinder as possible.'],
+  // English, the tip of the rod: aimed at the tinder, negated, for experienced users (30 December 2026)
+  ['en', 'Right beside the tinder is the hand holding the striker, not the rod tip.'],
+  ['en', 'Point the tip of the rod at the tinder and pull the rod back.'],
+  ['en', 'Where is the tip of the rod pointing?'],
+  ['en', 'Experienced users: set the rod tip right at the tinder and push the striker down the rod.'],
+  // English, the hand with the striker beside the tinder, the tip only aimed, in one sentence (30 December 2026)
+  ['en', 'Put the hand holding the striker right beside the tinder and point the tip of the rod at the fine fibres.'],
+  ['en', 'Point the tip of the rod at the fine fibres and put the hand holding the striker right beside the tinder.'],
+  ['en', 'At the start the striker is close to the tinder and the rod tip points at the fibres.'],
+  // English, the closeness negated; the tip alone in a block without the rod; "Tip:" is advice, not the tip of the rod
+  ['en', 'The rod tip is not right at the tinder.'],
+  ['en', 'Set the tip close to the edge of the tinder.'],
+  ['en', 'Tip: hold the rod close to the tinder.'],
   // English, as approved on 28 December 2026
   [
     'en',

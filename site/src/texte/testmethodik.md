@@ -145,7 +145,7 @@ Ein Ferro-Stab erzeugt Funken, keine Flamme, und braucht deshalb trockenen, fein
 **Festlegungen:**
 
 - **Standardzunder:** Verbandwatte aus reiner Baumwolle, ohne Zusätze wie Vaseline oder Wachs. Je Durchgang 0,5 g, abgewogen und locker aufgezupft. Alle Durchgänge einer Testreihe stammen aus derselben Packung, die verschlossen und trocken lagert.
-- **Aufbau:** Der Zunder liegt auf der feuerfesten Unterlage hinter einem Windschutz. Zu Beginn jedes Zugs ist die Stabspitze direkt am Zunder. Der Stab liegt nicht auf, er hängt in der Luft.
+- **Aufbau:** Der Zunder liegt auf der feuerfesten Unterlage hinter einem Windschutz. Zu Beginn jedes Zugs liegt die Hand mit dem Striker dicht am Zunder. Der Stab liegt nicht auf, er hängt in der Luft.
 - **Zählen:** Jeder Zug zählt, auch einer ohne Funken. Als Zündung gilt eine offene Flamme am Zunder, Glimmen reicht nicht.
 - **Höchstzahl:** 30 Züge je Durchgang. Brennt der Zunder dann nicht, notiere ich „keine Zündung“.
 - **Durchgänge:** fünf, jeweils mit frischem Zunder.

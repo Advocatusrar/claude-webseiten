@@ -7,7 +7,7 @@
 // Where what comes from (the page never mixes them):
 // - Computed at build time from the product files, never entered by hand: the places per value, the mean of the places
 //   and its rank (src/lib/messdaten.ts: plaetzeJeMesswert, mittlerePlatz), the measurements.
-// - The operator's texts and his own judgement (`einschaetzung`, "Meine Gesamteinschätzung"): the product text.
+// - The operator's texts and his own judgement (`einschaetzung`, "Mein persönliches Urteil"): the product text.
 // - Manufacturer claims, always with source and retrieval date: `hersteller` in the product text, shown as cards
 //   (strikes, cord, striker). The manufacturer's length and diameter of the rod (`herstellerangaben` of the rod,
 //   tools/messdaten-import.py) are not shown here; only their source address is checked against the source of the text.
@@ -137,12 +137,9 @@ const t = de
       krumeStart: 'Start',
       krumeVergleich: 'Vergleichstest',
       einschaetzung: (platz: number, von: number) =>
-        `Meine Gesamteinschätzung: Platz ${platz} von ${von} gemessenen Sets`,
+        `Mein persönliches Urteil: Platz ${platz} von ${von} gemessenen Sets`,
       kinder: { vor: 'Mehr zu Kindern im Artikel', nach: '.' },
-      einschaetzungHinweis: {
-        text: 'Das ist mein eigenes Urteil.',
-        link: 'Die berechneten Plätze je Messwert stehen weiter unten.',
-      },
+      plaetzeLink: 'Die berechneten Plätze je Messwert stehen weiter unten.',
       plaetze: 'Plätze je Messwert',
       plaetzeCaption: 'Platz des Sets je Messwert unter den gemessenen Sets',
       kopf: { messwert: 'Messwert', wert: 'Wert', platz: 'Platz' },
@@ -199,12 +196,9 @@ const t = de
       krumeStart: 'Home',
       krumeVergleich: 'Comparison',
       einschaetzung: (platz: number, von: number) =>
-        `My overall assessment: ${ordinal(platz)} place out of ${von} measured sets`,
+        `My personal verdict: ${ordinal(platz)} place out of ${von} measured sets`,
       kinder: { vor: 'More on children in the article', nach: '.' },
-      einschaetzungHinweis: {
-        text: 'This is my own judgement.',
-        link: 'The calculated ranks by measurement are further down.',
-      },
+      plaetzeLink: 'The calculated ranks by measurement are further down.',
       plaetze: 'Ranks by measurement',
       plaetzeCaption: 'Rank of the set by measurement among the measured sets',
       kopf: { messwert: 'Measurement', wert: 'Value', platz: 'Rank' },
@@ -374,7 +368,7 @@ const karten = [
         >
           <p class="box-titel">{t.einschaetzung(d.einschaetzung.platz, d.einschaetzung.von)}</p>
           <p class="klein">
-            {t.einschaetzungHinweis.text} <a href="#plaetze">{t.einschaetzungHinweis.link}</a>
+            <a href="#plaetze">{t.plaetzeLink}</a>
           </p>
         </aside>
         <Foto

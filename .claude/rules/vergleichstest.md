@@ -52,6 +52,12 @@ die Blöcke unter „Alle Maße“.
   Originalstrikers.“ (Ours Furtif) und die eigene Notiz „Von mir verlängerte Schnur.“ (Bushmen Hardy XL, optimiert), die
   dann nicht nochmals im Block „Schnur“ steht. Die anderen Karten haben keinen Hinweis. Eine eingetragene Produkt-id, die kein
   gemessenes Set ist, bricht den Build ab (`pruefeSetHinweise()`).
+- **Hinweis unter der Marke** (Entscheidung des Betreibers vom 30.12.2026): sichtbar auf der geschlossenen Karte, direkt
+  unter den Marken, heute nur beim Ödland XXL 20 cm (`MARKEN_HINWEISE` in `src/lib/set-hinweise.ts`): „‚Für Kinder
+  geeignet‘ bezieht sich auf die Stablänge. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.“, mit
+  Links auf den Striker-Artikel und den Schnur-Rechner. Das Zitat ist wörtlich die Marke der Karte und steht deshalb nur
+  dort, wo die Marke steht; die Marke bleibt. Eine eingetragene Produkt-id, die kein gemessenes Set ist, bricht den Build
+  ab (`pruefeSetHinweise()`).
 - **Block „Eignung“** (Entscheidung des Betreibers vom 25.12.2026): Bei `ungeprueft` steht, was die Regeln des Betreibers aus
   den Messwerten ergeben; die Daten bleiben `ungeprueft`. Kinder: „Stablänge nach Alter“, „nach meiner Regel ab … Jahren lang
   genug“, mit dem jüngsten Alter aus `src/data/rechner.json`, dessen Mindestlänge die Gesamtlänge des Stabs erreicht

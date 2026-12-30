@@ -82,6 +82,10 @@
 //   edge rule of the set finder under 18; one sharp edge for left-handers), written out for the real data as the
 //   operator listed them and worked out from the data files for changed data; the meaning of a negative buffer once on
 //   the page, in the introduction.
+// - Since 30 December 2026 (operator): under the marks of the Ödland XXL 20 cm, in the head of its card (not under „Alle
+//   Maße“), the note on what its mark for children refers to, quoting that mark, with a link to the three best strikers
+//   and one to the cord calculator; on no other card, and not without that mark; a key of MARKEN_HINWEISE that is no
+//   measured set stops pruefeSetHinweise() and both pages. The marks and the note in the browser: messdaten.spec.ts.
 //
 // The checklist is written from docs/spec-daten.md and the product files as committed on 11 December 2026; a new import
 // with other values has to update it, and so the fixed order of the cards (ORDNUNG, 18 December 2026). The delivered site
@@ -97,7 +101,7 @@ import { collections } from '../../src/content.config';
 import { zahlSprache } from '../../src/lib/format';
 import { anteilNutzbar, bereich, datenstaende, messdaten, PLATZ_HINWEIS, zahlOder } from '../../src/lib/messdaten';
 import { pruefeSetFotos, SET_FOTOS, type SetFoto } from '../../src/lib/set-fotos';
-import { pruefeSetHinweise, SET_HINWEISE } from '../../src/lib/set-hinweise';
+import { MARKEN_HINWEISE, pruefeSetHinweise, SET_HINWEISE } from '../../src/lib/set-hinweise';
 import type { Sprache } from '../../src/lib/sprache';
 import { absoluteUrl, url } from '../../src/lib/url';
 import Messdaten from '../../src/components/Messdaten.astro';
@@ -1086,7 +1090,8 @@ type Kartenwert = { klasse: string; label: string; dtHtml: string; text: string;
 /**
  * The card of a set (li.set-karte): its attributes and id, the ids of the empty anchors at its start, its head
  * (div.set-karte-kopf) with the name (h4), the note under it (p.set-karte-hinweis: its HTML and text, null if there is
- * none), the images, the values (dl.set-karte-werte) and the marks (ul.set-marken, null if there is none), its details
+ * none), the images, the values (dl.set-karte-werte), the marks (ul.set-marken, null if there is none) and the note
+ * under them (p.set-marken-hinweis: its HTML, text and links, null if there is none), its details
  * element "Alle Maße" with summary and blocks (`bloecke` the three blocks of
  * measurements, `eignung` the block of the ratings, `alle` every block in the order of the page), and what else is in
  * it (`rest`, the card without anchors, head and details: should be nothing).
@@ -1104,6 +1109,7 @@ type Karte = {
   werte: Kartenwert[];
   werteHtml: string;
   marken: string[] | null;
+  markenHinweis: { html: string; text: string; links: [string, string][] } | null;
   details: string;
   alle: Block[];
   bloecke: Block[];
@@ -1143,6 +1149,9 @@ function kartenliste(html: string) {
     const dl = element(kopf, /<dl\b[^>]*class="set-karte-werte"[^>]*>/);
     const ul = /<ul\b[^>]*class="set-marken"/.test(kopf) ? element(kopf, /<ul\b[^>]*class="set-marken"[^>]*>/) : null;
     const hinweis = /\bset-karte-hinweis\b/.test(li) ? element(li, /<[a-z]+\b[^>]*\bset-karte-hinweis\b[^>]*>/) : null;
+    const markenHinweis = /\bset-marken-hinweis\b/.test(li)
+      ? element(li, /<[a-z]+\b[^>]*\bset-marken-hinweis\b[^>]*>/)
+      : null;
     const details = /<details\b/.test(li) ? element(li, /<details\b[^>]*>/) : '';
     const alle = bloecke(details);
     const ankerHtml = /^<li\b[^>]*>((?:<span id="[^"]*"><\/span>)*)/.exec(li)![1];
@@ -1181,6 +1190,16 @@ function kartenliste(html: string) {
       }),
       werteHtml: dl,
       marken: ul === null ? null : kinder(ul).elemente.map((x) => text(x)),
+      markenHinweis:
+        markenHinweis === null
+          ? null
+          : {
+              html: markenHinweis,
+              text: text(markenHinweis).replace(/ (?=[.,])/g, ''),
+              links: [...markenHinweis.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(
+                ([tag, , innen]): [string, string] => [text(innen), attribute(tag).href],
+              ),
+            },
       details,
       alle,
       bloecke: alle.filter((b) => b.art !== 'eignung'),
@@ -1541,6 +1560,122 @@ describe('the note under the name of a set (src/lib/set-hinweise.ts, operator 25
       await expect(rendern(sprache)).rejects.toThrow('"set-ours-furtif-xl"');
     },
   );
+});
+
+describe('the note under the marks of the Ödland XXL 20 cm (src/lib/set-hinweise.ts, MARKEN_HINWEISE, operator 30 December 2026)', () => {
+  // Only on this card, under its marks in the head (not in „Alle Maße“), and only while it has the mark for children,
+  // which it quotes word for word as the card shows it. MARKEN_HINWEISE is changed in place for a test and restored
+  // after it; pruefeSetHinweise() checks its keys as those of SET_HINWEISE.
+  const OEDLAND = 'set-oedland-xxl-20-cm';
+  const SOLL: Record<Sprache, { text: string; links: [string, string][] }> = {
+    de: {
+      text: '„Für Kinder geeignet“ bezieht sich auf die Stablänge. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
+      links: [
+        [
+          'Striker zu ersetzen',
+          url(
+            'blog/striker-worauf-achten/#meine-drei-besten-striker-im-vergleich-mit-einem-günstigen-multitool-striker',
+          ),
+        ],
+        ['Schnur zu verlängern', url('blog/verbindung-shockcord-worauf-achten/#rechner-schnur')],
+      ],
+    },
+    en: {
+      text: '‘Suitable for children’ refers to the rod length. I recommend replacing the striker and lengthening the cord.',
+      links: [
+        [
+          'replacing the striker',
+          url('en/blog/buying-a-striker/#my-three-best-strikers-compared-with-a-cheap-multi-tool-striker'),
+        ],
+        ['lengthening the cord', url('en/blog/paracord-or-shock-cord/#rechner-schnur')],
+      ],
+    },
+  };
+  const markenHinweise = MARKEN_HINWEISE as Record<string, (typeof MARKEN_HINWEISE)[string]>;
+  const echt = { ...MARKEN_HINWEISE };
+  afterEach(() => {
+    for (const id of Object.keys(markenHinweise)) if (!(id in echt)) delete markenHinweise[id];
+    Object.assign(markenHinweise, echt);
+  });
+  /** The block of the marks in the head of a card: its tag, class and children (tag and class), null without one. */
+  const block = (k: Karte) =>
+    /\bset-marken-block\b/.test(k.kopf)
+      ? kinder(element(k.kopf, /<div\b[^>]*class="set-marken-block"[^>]*>/)).elemente.map((e) => {
+          const a = attribute(e);
+          return `${/^<([a-z0-9]+)/i.exec(e)![1]}.${a.class}`;
+        })
+      : null;
+
+  it.each(SPRACHEN)(
+    'real data (%s): on the Ödland card only, right under its marks in the head, quoting its mark, with its two links',
+    async (sprache) => {
+      const liste = karten(messteil(await rendern(sprache)));
+      const k = karteVon(liste, OEDLAND);
+      expect(k.marken, 'the marks of the Ödland (control: "ja" for children)').toEqual([KARTE[sprache].marken.kinder]);
+      expect(k.markenHinweis?.text, 'the note').toBe(SOLL[sprache].text);
+      expect(k.markenHinweis?.links, 'its links: text and target').toEqual(SOLL[sprache].links);
+      // the mark it quotes is the mark of the card, from the same source
+      const [auf, zu] = sprache === 'de' ? ['„', '“'] : ['‘', '’'];
+      expect(k.markenHinweis!.text.startsWith(`${auf}${k.marken![0]}${zu} `), 'quotes the mark of the card').toBe(true);
+      // in the head, in the block of the marks right after their list; not folded away under „Alle Maße“
+      expect(block(k), 'the block of the marks').toEqual(['ul.set-marken', 'p.set-marken-hinweis']);
+      expect(k.kopf.includes(k.markenHinweis!.html), 'in the head').toBe(true);
+      expect(k.details, 'not in the details').not.toContain('set-marken-hinweis');
+      // no other card has it, and every other card with marks has only its list in the block
+      expect(
+        liste.filter((x) => x.markenHinweis).map((x) => x.id),
+        'cards with a note under the marks',
+      ).toEqual([OEDLAND]);
+      for (const x of liste.filter((y) => y.id !== OEDLAND))
+        expect(block(x), x.id).toEqual(x.marken === null ? null : ['ul.set-marken']);
+      expect(
+        liste.filter((x) => x.id !== OEDLAND && x.marken?.includes(KARTE[sprache].marken.kinder)).length,
+        'other cards with the mark for children (control)',
+      ).toBeGreaterThan(0);
+    },
+  );
+
+  it.each(SPRACHEN)(
+    'changed ratings (%s): without the mark for children no note, with both marks the note once, after both',
+    async (sprache) => {
+      const mk = KARTE[sprache].marken;
+      const mitStufen = (kinderfreundlich: string, linkshaender: string) =>
+        produkteAusDateien().map((p) =>
+          p.id === OEDLAND ? ({ ...p, data: { ...p.data, kinderfreundlich, linkshaender } } as Produkt) : p,
+        );
+      const faelle: [string, string, string[] | null, boolean][] = [
+        ['eingeschraenkt', 'ungeprueft', null, false],
+        ['nein', 'ja', [mk.links], false],
+        ['ungeprueft', 'nein', null, false],
+        ['ja', 'ja', [mk.kinder, mk.links], true],
+      ];
+      for (const [kinderfreundlich, linkshaender, marken, mitHinweis] of faelle) {
+        stand.produkte = mitStufen(kinderfreundlich, linkshaender);
+        const k = karteVon(karten(messteil(await rendern(sprache))), OEDLAND);
+        const fall = `children ${kinderfreundlich}, left-handers ${linkshaender}`;
+        expect(k.marken, `${fall}: marks`).toEqual(marken);
+        expect(k.markenHinweis?.text ?? null, `${fall}: note`).toBe(mitHinweis ? SOLL[sprache].text : null);
+        expect(block(k), `${fall}: block of the marks`).toEqual(
+          marken === null ? null : mitHinweis ? ['ul.set-marken', 'p.set-marken-hinweis'] : ['ul.set-marken'],
+        );
+      }
+    },
+  );
+
+  it('pruefeSetHinweise() checks the keys of MARKEN_HINWEISE too: the Ödland no longer measured, or a key with a typo, throws and names it', () => {
+    expect(Object.keys(MARKEN_HINWEISE), 'keys (control)').toEqual([OEDLAND]);
+    expect(() => pruefeSetHinweise(IDS.sets)).not.toThrow();
+    expect(() => pruefeSetHinweise(IDS.sets.filter((id) => id !== OEDLAND))).toThrow(`"${OEDLAND}"`);
+    markenHinweise['set-oedland-xxl-20'] = echt[OEDLAND];
+    expect(() => pruefeSetHinweise(IDS.sets)).toThrow('"set-oedland-xxl-20"');
+    expect(() => pruefeSetHinweise(IDS.sets)).not.toThrow(`"${OEDLAND}"`);
+  });
+
+  it.each(SPRACHEN)('a key of MARKEN_HINWEISE with a typo stops the comparison page (%s)', async (sprache) => {
+    await expect(rendern(sprache), 'control').resolves.toContain('class="set-marken-hinweis"');
+    markenHinweise['stab-oedland-xxl-20-cm'] = echt[OEDLAND];
+    await expect(rendern(sprache)).rejects.toThrow('"stab-oedland-xxl-20-cm"');
+  });
 });
 
 describe('schema of the measurements', () => {
@@ -2147,9 +2282,16 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const teil = messteil(await rendern(sprache));
     const liste = karten(teil);
     // Nothing links inside the cards but the manufacturer source (the product pages are not in the collections of the
-    // unit tests; the link of a name with a product page: its own test below).
-    const links = liste.flatMap((k) => tags(k.html, 'a').map((a) => a.href));
+    // unit tests; the link of a name with a product page: its own test below) and the note under the marks of the
+    // Ödland (its links: the tests of that note).
+    const links = liste.flatMap((k) =>
+      tags(k.markenHinweis ? k.html.replace(k.markenHinweis.html, '') : k.html, 'a').map((a) => a.href),
+    );
     expect(links).toEqual([SHARPAL_QUELLE]);
+    expect(
+      liste.filter((k) => k.markenHinweis).map((k) => [k.id, k.markenHinweis!.links.length]),
+      'cards with a note under the marks, and its links',
+    ).toEqual([['set-oedland-xxl-20-cm', 2]]);
     for (const { id, bloecke: bl } of liste) {
       expect(bl[0].titel, `${id}: rod`).toBe(`${BLOCKTITEL[sprache].stab}: ${SETS[id].stabName[sprache]}`);
       expect(bl[1].titel, `${id}: striker`).toBe(`${BLOCKTITEL[sprache].striker}: ${SETS[id].strikerName[sprache]}`);
@@ -3510,14 +3652,19 @@ describe.each(SPRACHEN)('the block "Eignung" / "Suitability" and the marks with 
         karte.eignung!.reihen.map((r) => r.text).filter((t) => /^(?:ja|yes)\b/i.test(t)),
         karte.id,
       ).toEqual([]);
-    // No rating text outside its place: the marks only in the list of marks of the head, the labels and rules of the
-    // block only in the block "Eignung"; nothing of them in the name, the values or the other blocks.
+    // No rating text outside its place: the marks only in the list of marks of the head (and quoted in the note right
+    // under them, the Ödland's only: its own test), the labels and rules of the block only in the block "Eignung";
+    // nothing of them in the name, the values or the other blocks.
+    expect(
+      liste.filter((k) => k.markenHinweis).map((k) => k.id),
+      'cards with a note under the marks (the Ödland keeps its "ja")',
+    ).toEqual(['set-oedland-xxl-20-cm']);
     for (const karte of liste) {
-      const kopfOhneMarken = text(
+      const ohneListe =
         karte.marken === null
           ? karte.kopf
-          : karte.kopf.replace(element(karte.kopf, /<ul\b[^>]*class="set-marken"/), ' '),
-      );
+          : karte.kopf.replace(element(karte.kopf, /<ul\b[^>]*class="set-marken"/), ' ');
+      const kopfOhneMarken = text(karte.markenHinweis ? ohneListe.replace(karte.markenHinweis.html, ' ') : ohneListe);
       const ausserhalb = [
         kopfOhneMarken,
         ...karte.bloecke.flatMap((b) => [b.titel, ...b.reihen.map((r) => `${r.label} ${r.text}`)]),

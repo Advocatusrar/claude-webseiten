@@ -1,4 +1,5 @@
 ---
+# Der Absatz nach der ersten Tabelle („Wähle im Set-Finder …“) ist der freigegebene Wortlaut des Betreibers (2026-12-30).
 title: "Feuerstahl kaufen: Worauf du achten solltest"
 description: "Entscheidend sind ein passender Striker, Größe und Härte des Stabs und ein sicherer Griff, nicht Anschlagzahlen oder Funkentemperaturen aus der Werbung."
 pubDate: 2026-10-22
@@ -155,6 +156,8 @@ Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst.
 | Anschlagzahl | Nicht als Vergleichswert nehmen | Die Zahlen sind kaum vergleichbar, siehe „[Wie lange hält ein Feuerstahl?](#wie-lange-hält-ein-feuerstahl)“. |
 | Funkentemperatur | Nicht als Kaufkriterium nehmen | Stab, Methode und Messbedingungen der Hersteller sind unbekannt. |
 | Nässe | „Funktioniert auch nass“ als Herstellerangabe lesen | Unabhängige Belege habe ich nicht gefunden. |
+
+Wähle im [Set-Finder](../../set-finder/) Altersgruppe, Hand und Zweck, dann siehst du, welches meiner gemessenen Feuerstahl-Sets am besten passt.
 
 Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nicht belegt. Mehr dazu im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
 
