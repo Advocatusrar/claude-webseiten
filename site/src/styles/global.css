@@ -4065,7 +4065,13 @@ legend {
   margin: var(--space-3) 0 0;
 }
 
-/* Proof strip right below the hero: counts and date of the own measurements (src/lib/messdaten.ts, nachweis()).
+/* The striker section right below the hero (an info box): asks the browser to avoid a single word on the last line of
+   its paragraph and list items; no effect without support. */
+.hauptakteur :is(p, li) {
+  text-wrap: pretty;
+}
+
+/* Proof strip below the striker section: counts and date of the own measurements (src/lib/messdaten.ts, nachweis()).
    Small screens: heading, the two questions, the three numbers in one row, then the note. From 40rem the numbers stand
    on the right; heading, questions and note stay one below the other on the left. The numbers are mono type like .zahl,
    larger; the list is a dl, so a screen reader hears "Stäbe 12". */

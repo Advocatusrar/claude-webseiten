@@ -31,7 +31,9 @@
 // subheading reads as one: larger or bolder than the intro, far smaller than the heading, in the page font, and with
 // WCAG AA contrast in both colour schemes. The title of each start page is the site name and the wording of its heading
 // (decision of the operator, 1 Dec 2026); meta description and JSON-LD stay as they were. Below the hero both start
-// pages have their sections in this order: the proof strip, the safety note, the overview photo alone over the full
+// pages have their sections in this order: the striker section „Der Striker ist der Hauptakteur“ / "The striker plays
+// the leading role" (operator's decision of 30 December 2026; its content: tests/unit/startseite-hauptakteur.test.ts and
+// startseite-hauptakteur.spec.ts), the proof strip, the safety note, the overview photo alone over the full
 // width (div.set-uebersicht), „Was suchst du?“ / "What are you looking for?" in place of the calculators box (three
 // links that can be tapped well, then the target groups under the H3 „Einstieg nach Zielgruppe“, the old section at the
 // end of the page being gone) and the latest articles. The operator's words that left the hero stand on the page again
@@ -841,9 +843,10 @@ for (const f of FASSUNGEN) {
 }
 
 /**
- * What follows the hero, in this order on both start pages: the proof strip (counts of the own measurements), the
- * safety note, the overview photo alone over the full width (block div.set-uebersicht, no section itself; since
- * 29 December 2026 the card „Dein Feuerstahl-Set“ stands in the hero), „Was suchst du?“ / "What are you looking for?"
+ * What follows the hero, in this order on both start pages: the striker section (since 30 December 2026, the
+ * operator's decision), the proof strip (counts of the own measurements), the safety note, the overview photo alone over
+ * the full width (block div.set-uebersicht, no section itself; since 29 December 2026 the card „Dein Feuerstahl-Set“
+ * stands in the hero), „Was suchst du?“ / "What are you looking for?"
  * in place of the calculators box (operator's decision of 29 December 2026) and the latest articles (the section
  * "Themen" / "Topics" with its cards is gone with the redesign of 11 December 2026, the section of the target groups at
  * the end with that of 29 December 2026). Per language the element (aside, section or picture) and its heading, in the
@@ -869,6 +872,7 @@ const UNTER_DEM_HERO: Record<
 > = {
   de: {
     abschnitte: [
+      ['section#striker-hauptakteur', 'Der Striker ist der Hauptakteur'],
       ['section#nachweis-titel', 'Selbst gemessen'],
       ['aside#sicherheit-zuerst', 'Sicherheit zuerst'],
       ['div.set-uebersicht#', ''],
@@ -893,6 +897,7 @@ const UNTER_DEM_HERO: Record<
   },
   en: {
     abschnitte: [
+      ['section#striker-leading-role', 'The striker plays the leading role'],
       ['section#nachweis-titel', 'Measured by me'],
       ['aside#sicherheit-zuerst', 'Safety first'],
       ['div.set-uebersicht#', ''],
@@ -1148,7 +1153,7 @@ test.describe('Start page: around the hero', () => {
   // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
   for (const f of FASSUNGEN) {
     test(
-      `${f.name}: below the hero the proof strip comes first, then the safety note with the overview photo alone right below it, "Was suchst du?" with its three links and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
+      `${f.name}: below the hero the striker section comes first, then the proof strip, the safety note with the overview photo alone right below it, "Was suchst du?" with its three links and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
       EIN_PROJEKT[f.sprache],
       async ({ page, baseURL, request }) => {
         await startseite(page, f);
@@ -1171,7 +1176,9 @@ test.describe('Start page: around the hero', () => {
         const wege = unten.wege;
         const lage = JSON.stringify(wege);
         expect(wege.kinder, 'children of "Was suchst du?"').toEqual(['h2', 'ul.wege', 'h3', 'ul.tags']);
-        expect(wege.titel).toBe(soll.abschnitte[3][1]);
+        const wegeTitel = soll.abschnitte.find(([el]) => el === `section#${w.id}`)?.[1];
+        expect(wegeTitel, 'the heading of "Was suchst du?" in the list').toBeDefined();
+        expect(wege.titel).toBe(wegeTitel);
         const links = wegeSoll(f.sprache);
         expect(
           wege.links.map((l) => [l.anzahl, l.text, l.rest, l.href]),
@@ -1180,7 +1187,7 @@ test.describe('Start page: around the hero', () => {
         expect(wege.unter, 'the heading of the chips').toEqual({ text: w.zielgruppen, id: 'zielgruppen' });
         expect(wege.chipsNachH3, 'the chips right after it').toBe(true);
         expect(wege.text, 'the whole text of "Was suchst du?"').toBe(
-          [soll.abschnitte[3][1], ...links.map(([t]) => t), w.zielgruppen, ...unten.zielgruppen].join(' '),
+          [wegeTitel, ...links.map(([t]) => t), w.zielgruppen, ...unten.zielgruppen].join(' '),
         );
         expect(wege.text).not.toMatch(ABGELEHNT);
         for (const [i, l] of wege.links.entries()) {

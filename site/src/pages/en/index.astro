@@ -52,6 +52,8 @@ const jsonLd = {
 // left-handers leads to the articles of that target group until its article is published.
 const benutzen = englisch('feuerstahl-benutzen');
 const kinder = englisch('feuerstahl-mit-kindern');
+// The link of the striker section, under the same rule as the buttons: only to a published translation.
+const striker = englisch('striker-worauf-achten');
 const linkshaenderArtikel = englisch('feuerstahl-fuer-linkshaender');
 const linkshaender = linkshaenderArtikel
   ? pfadeEn.artikel(linkshaenderArtikel.id)
@@ -102,6 +104,33 @@ const linkshaender = linkshaenderArtikel
     </section>
 
     <div class="container">
+      {/* English translation of the operator's section (German original: TEXT VOM BETREIBER, freigegeben am 2026-12-30) */}
+      <section class="box box-info hauptakteur" aria-labelledby="striker-leading-role">
+        <h2 id="striker-leading-role" class="box-titel">
+          The striker plays the leading role
+        </h2>
+        <p>In my experience, the striker matters most if you want sparks that actually light something. Look for:</p>
+        <ul>
+          <li>
+            <strong>a handle that is long enough,</strong> so you can apply enough pressure
+          </li>
+          <li>
+            <strong>at least two sharp edges,</strong> so both left- and right-handers can use it
+          </li>
+          <li>
+            <strong>a handle that is narrower than the scraping edges,</strong> so you can also use the longer surface
+            to roughen tinder
+          </li>
+        </ul>
+        {striker && (
+          <p>
+            <a class="knopf knopf-zweit" href={url(pfadeEn.artikel(striker.id))}>
+              {einheitenSchuetzen(striker.data.title)}
+            </a>
+          </p>
+        )}
+      </section>
+
       {nachweis && (
         <section class="nachweis" aria-labelledby="nachweis-titel">
           <h2 id="nachweis-titel" class="nachweis-titel">

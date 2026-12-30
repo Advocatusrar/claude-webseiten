@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 29.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 30.12.2026.
 
 ## Schreibweise
 
@@ -476,6 +476,9 @@ Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffve
 | Verweis für Leser, Inhalt von mir noch nicht geprüft                                                                                        | reference for readers, content not yet checked by me                                                | Klammerzusatz an Quellentiteln                                                                                                                                                                                                                                                                                                                                                                        |
 | Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können. (Startseite, unter der H1) | A modern ferro rod is a rod made of a metal alloy called ferrocerium. Scraping it creates sparks that can ignite tinder such as loose cotton wool. | Seit 28.12.2026 |
 | Fang hier an, wenn du schon ein Set hast. / Bevor du einen Stab kaufst. / Wenn du den passenden Schaber (Striker) suchst. / Wenn du Stab und Schaber verbinden willst. (Karten auf der Einsteigerseite) | Start here if you already have a set. / Before you buy a rod. / If you are looking for the right scraper (striker). / If you want to join the rod and scraper with a cord. | Seit 28.12.2026; Texte in `ZIELGRUPPEN` (`site/src/lib/labels.ts`) |
+| Der Striker ist der Hauptakteur (Startseite, Abschnitt unter dem Kopf) | The striker plays the leading role | Seit 30.12.2026; Linktext darunter ist der Titel des englischen Artikels (`buying-a-striker`) |
+| Für Funken, die auch zünden, kommt es nach meiner Erfahrung vor allem auf ihn an. Achte auf: (Satz vor der Liste) | In my experience, the striker matters most if you want sparks that actually light something. Look for: | 30.12.2026 |
+| einen ausreichend langen Griff, damit du genug Druck aufbauen kannst / mindestens zwei scharfe Kanten, damit Links- und Rechtshänder ihn nutzen können / einen Griff, der schmaler ist als die Schabkanten, damit du mit der längeren Fläche auch Zunder aufrauen kannst | a handle that is long enough, so you can apply enough pressure / at least two sharp edges, so both left- and right-handers can use it / a handle that is narrower than the scraping edges, so you can also use the longer surface to roughen tinder | „Druck aufbauen“: „apply pressure“; „längere Fläche“: „longer surface“ (30.12.2026) |
 
 ## Unnützes Wissen
 
