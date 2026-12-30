@@ -89,7 +89,10 @@ function startseite(sprache: Sprache): Promise<string> {
   });
 }
 
-/** The section as written out here: the operator's German text and its English translation. */
+/**
+ * The section as written out here: the operator's German text and its English translation. The points in the order the
+ * operator set on 30 December 2026: the sharp edges first, then the long handle, then the narrow handle.
+ */
 const SOLL: Record<
   Sprache,
   { id: string; titel: string; satz: string; punkte: [string, string][]; link: { text: string; href: string } }
@@ -99,8 +102,8 @@ const SOLL: Record<
     titel: 'Der Striker ist der Hauptakteur',
     satz: 'Für Funken, die auch zünden, kommt es nach meiner Erfahrung vor allem auf ihn an. Achte auf:',
     punkte: [
-      ['einen ausreichend langen Griff,', 'damit du genug Druck aufbauen kannst'],
       ['mindestens zwei scharfe Kanten,', 'damit Links- und Rechtshänder ihn nutzen können'],
+      ['einen ausreichend langen Griff,', 'damit du genug Druck aufbauen kannst'],
       [
         'einen Griff, der schmaler ist als die Schabkanten,',
         'damit du mit der längeren Fläche auch Zunder aufrauen kannst',
@@ -113,8 +116,8 @@ const SOLL: Record<
     titel: 'The striker plays the leading role',
     satz: 'In my experience, the striker matters most if you want sparks that actually light something. Look for:',
     punkte: [
-      ['a handle that is long enough,', 'so you can apply enough pressure'],
       ['at least two sharp edges,', 'so both left- and right-handers can use it'],
+      ['a handle that is long enough,', 'so you can apply enough pressure'],
       [
         'a handle that is narrower than the scraping edges,',
         'so you can also use the longer surface to roughen tinder',
