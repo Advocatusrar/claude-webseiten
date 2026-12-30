@@ -72,9 +72,11 @@ die erste Zeile bleiben. Sprungziele, die nur diese Bausteine haben (Fehlersuche
 Artikeltext nicht, weil die Markdown-Fassung sie nicht enthält.
 
 **Namen des Stabs:** Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab wechseln in den Texten mit Absicht, für die
-Google-Suche; nicht vereinheitlichen. Dass die vier Namen dasselbe meinen, steht einmal, in der Bildunterschrift des
-beschrifteten Fotos in „Feuerstahl richtig benutzen“ (`PraxisFoto.astro`, Entscheidung des Betreibers vom 29.12.2026). Die
-Begriffserklärung im Kauf-Artikel `feuerstahl-worauf-achten` bleibt daneben stehen.
+Google-Suche; nicht vereinheitlichen. Dass die vier Namen dasselbe meinen, steht in der Bildunterschrift des
+beschrifteten Fotos in „Feuerstahl richtig benutzen“ (`PraxisFoto.astro`) und zusätzlich im Diagramm
+`feuerstahl-namen.svg` (englisch `feuerstahl-namen-en.svg`) im Kauf-Artikel `feuerstahl-worauf-achten`, sonst nirgends
+(Entscheidung des Betreibers vom 29.12.2026). Die englische Fassung zeigt eigene englische Namen, keine Übersetzung der
+deutschen. Die Begriffserklärung im Kauf-Artikel bleibt daneben stehen.
 
 **Löschen:** Feuer und Glut löscht man in allen Texten mit Wasser und Erde, nicht mit Sand (Entscheidung des Betreibers vom
 29.12.2026; englisch „water and soil“).
