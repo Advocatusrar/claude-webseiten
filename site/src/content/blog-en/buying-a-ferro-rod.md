@@ -95,6 +95,11 @@ quellen:
     url: "https://www.messerworld.de/benchmade/exotac-feuerstab-blau.html"
     sprache: de
     abgerufen: 2026-12-30
+  - titel: "Globetrotter: Light My Fire, Swedish FireSteel Scout 2in1"
+    hinweis: "retailer page, cited only as evidence for a German name of the scraper, not a purchase link"
+    url: "https://www.globetrotter.de/light-my-fire-feuerstarter-swedish-firesteel-scout-2in1-cocoshell-1210539/"
+    sprache: de
+    abgerufen: 2026-12-30
 faq:
   - frage: "How hot are the sparks from a ferro rod?"
     antwort: "Manufacturers advertise values of around 3000 °C: Light My Fire states 2980 °C, Morakniv 3000 °C. A laboratory study (ACS Omega 2022) arrived at a lower value for a single ferrocerium sample."
@@ -142,22 +147,6 @@ In German shops, the word for ‘fire steel’ today mostly stands for a ferroce
 English names are only of limited help. The Austrian manufacturer Treibacher, which makes lighter flints under the brand ‘auermetall’, calls its products flintstones, firesteels, firestarters or ferro rod depending on the use, according to its own information.
 
 ![Spoke diagram: names for the modern ferro rod. Ferro rod is the main name; ferrocerium rod, mischmetal rod, spark rod and metal match mean the same; firesteel is ambiguous.](../../assets/bilder/feuerstahl-namen-en.svg)
-
-<details class="aufklapp">
-<summary>The six names as a table</summary>
-
-Table: Names for the modern ferro rod
-
-| Name | Meaning | Note |
-| --- | --- | --- |
-| ferro rod | main name | short for ferrocerium rod |
-| ferrocerium rod | means the same | the full name |
-| mischmetal rod | means the same | after the raw material mischmetal; according to Gun Digest, some use it only for softer rods |
-| spark rod | means the same | after the sparks it throws |
-| metal match | means the same | a metal rod, not a match |
-| firesteel | ambiguous | traditionally the striking steel used with flint |
-
-</details>
 
 On this website, ‘ferro rod’ always means the ferrocerium rod. Ferrocerium is a pyrophoric alloy of rare earth metals, typically mischmetal, and iron. The main component of mischmetal is cerium. According to a US patent, other metals such as magnesium can be added to the alloy. When you draw a hard, sharp edge over the rod, you scrape off ferrocerium. It is exactly these particles that are the sparks, not the steel of the striker.
 

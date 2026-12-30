@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="384" viewBox="0 0 340 326" role="img">
-  <!-- The terms follow the research of 29 December 2026. When a term changes, change it in this file (feuerstahl-namen.svg), in feuerstahl-namen-en.svg, and in the alt text and the table of the articles feuerstahl-worauf-achten and buying-a-ferro-rod. The test site/tests/unit/namen-grafik.ts lists the names too. Each text.name is followed by exactly one text.wert. -->
+  <!-- The terms follow the research of 29 December 2026. When a term changes, change it in this file (feuerstahl-namen.svg), in feuerstahl-namen-en.svg, and in the alt text of the articles feuerstahl-worauf-achten and buying-a-ferro-rod. The test site/tests/unit/namen-grafik.ts lists the names too. Each text.name is followed by exactly one text.wert. -->
   <title>Ein Stab, viele Namen</title>
   <style>
     text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; fill: #1d2620; }

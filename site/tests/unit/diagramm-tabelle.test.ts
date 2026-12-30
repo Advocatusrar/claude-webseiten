@@ -14,6 +14,10 @@
 // in EIGENE_FORM (schnur-grafiken.ts) with their article and checked in schnur-grafiken.test.ts instead, each in its
 // own way; only those are left out here, only in that article and, as <name>-en.svg, in its English translation
 // (paracord-or-shock-cord, 28 December 2026), whose charts are checked as translations of those below.
+// One chart has no table: the names chart of the buying article (EIGENE_NAMEN in namen-grafik.ts, operator 30 December
+// 2026, site/CLAUDE.md, „Fotos“), as its alt text names every word of the chart. Only that file in that German article
+// and its English file in that English article are left out of the check against a table; every other chart without its
+// table still fails, the other chart of the same articles too. Its own describe below checks its alt text instead.
 //
 // The charts of a published English article are those of its German original, in the same order, with only their words
 // translated (docs/spec-englisch.md, item 8: "Messwerte, Quellen und Daten bleiben unverändert"): the same markup apart
@@ -31,8 +35,10 @@
 // (EIGENE_NAMEN in namen-grafik.ts, operator 29 December 2026). For that pair of files in that pair of articles only,
 // each text.name and text.wert of the English chart is exactly the English word given there for the German one in the
 // same place, with no German in it; everything else is checked as above. Its own describe below checks the names of
-// both charts in their order, the box of each name by its label, the tables and the alt texts, and that every other
-// English chart, the other chart of the same article too, is still checked as a translation.
+// both charts in their order, the box of each name by its label, that each alt text names each of the six names once
+// with its label (swapped labels fail), that neither article has a table of the names any more and that the chart
+// stands as a paragraph of its own, and that every other English chart, the other chart of the same article too, is
+// still checked as a translation.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { quellartikel, veroeffentlichte } from '../e2e/artikelquellen';
@@ -177,6 +183,13 @@ const vonEigenerForm = (sprache: Sprache, a: { datei: string; daten: Record<stri
       datei.endsWith('-en.svg') &&
       datei.replace(/-en\.svg$/, '.svg') in EIGENE_FORM;
 
+/**
+ * Whether a chart of an article is the names chart without a table (EIGENE_NAMEN): its German file in its German
+ * article, or its English file in its English article, nothing else.
+ */
+const ohneTabelle = (sprache: Sprache, artikel: string, datei: string) =>
+  artikel === EIGENE_NAMEN[sprache].artikel && datei === EIGENE_NAMEN[sprache].datei;
+
 /** Every chart of src/assets/bilder in an article of either language, drafts included, with its table. */
 const ALLE_FAELLE = (['de', 'en'] as const).flatMap((sprache) =>
   quellartikel(sprache).flatMap((a) =>
@@ -184,12 +197,13 @@ const ALLE_FAELLE = (['de', 'en'] as const).flatMap((sprache) =>
       ...d,
       sprache,
       eigeneForm: vonEigenerForm(sprache, a, d.datei),
+      ohneTabelle: ohneTabelle(sprache, a.datei, d.datei),
       fall: `${ORDNER[sprache]}/${a.datei}: ${d.datei}`,
     })),
   ),
 );
-/** The charts checked here: all but those of another form (schnur-grafiken.test.ts). */
-const FAELLE = ALLE_FAELLE.filter((f) => !f.eigeneForm);
+/** The charts checked here: all but those of another form (schnur-grafiken.test.ts) and the names chart (below). */
+const FAELLE = ALLE_FAELLE.filter((f) => !f.eigeneForm && !f.ohneTabelle);
 
 describe('charts in articles: every bar label as in the table of the chart in the same article', () => {
   it('finds the charts of the articles (the striker article has two, 3 December 2026, its English version two, 6 December 2026)', () => {
@@ -223,6 +237,39 @@ describe('charts in articles: every bar label as in the table of the chart in th
         'blog-en/paracord-or-shock-cord.md: schnur-abdeckung-en.svg',
       ]),
     );
+  });
+
+  it('leaves out only the names chart without a table, in its two articles; every other chart without its table fails', () => {
+    const { de, en } = EIGENE_NAMEN;
+    expect(ALLE_FAELLE.filter((f) => f.ohneTabelle).map((f) => f.fall)).toEqual([
+      `blog/${de.artikel}: ${de.datei}`,
+      `blog-en/${en.artikel}: ${en.datei}`,
+    ]);
+    // control: the other chart of both articles is checked against its table
+    expect(FAELLE.map((f) => f.fall)).toEqual(
+      expect.arrayContaining([
+        `blog/${de.artikel}: striker-griff-auswahl.svg`,
+        `blog-en/${en.artikel}: striker-griff-auswahl-en.svg`,
+      ]),
+    );
+    // another article, the other language, another file, the files swapped: checked against a table
+    for (const [sprache, artikel, datei] of [
+      ['de', 'striker-worauf-achten.md', de.datei],
+      ['en', 'buying-a-striker.md', en.datei],
+      ['de', en.artikel, en.datei],
+      ['en', de.artikel, de.datei],
+      ['de', de.artikel, en.datei],
+      ['en', en.artikel, de.datei],
+      ['de', de.artikel, 'striker-griff-auswahl.svg'],
+      ['en', en.artikel, 'striker-griff-auswahl-en.svg'],
+    ] as const)
+      expect(ohneTabelle(sprache, artikel, datei), `${sprache} ${artikel} ${datei}`).toBe(false);
+    // and checked against a table, the names chart fails: in its own articles, and in an article without any table
+    for (const f of ALLE_FAELLE.filter((x) => x.ohneTabelle))
+      expect(() => pruefen(f.svg, f.tabelle, f.sprache), f.fall).toThrow(/Namen im Diagramm|Tabelle im selben Artikel/);
+    const allein = diagramme(`Text.\n\n![Namen](../../assets/bilder/${de.datei})\n\nText.`, svgLesen);
+    expect(allein.map((d) => d.datei)).toEqual([de.datei]);
+    expect(() => pruefen(allein[0].svg, allein[0].tabelle)).toThrow(/Tabelle im selben Artikel/);
   });
 
   // one test per chart, named in full (it.each would cut the name at 40 characters)
@@ -511,7 +558,7 @@ describe('an English chart against its German one, synthetic', () => {
   });
 });
 
-describe('the names chart of the buying article: English names of their own (EIGENE_NAMEN, namen-grafik.ts)', () => {
+describe('the names chart of the buying article: English names of their own, no table (EIGENE_NAMEN, namen-grafik.ts)', () => {
   const { de: DE_ORT, en: EN_ORT } = EIGENE_NAMEN;
   const ORT = { de: DE_ORT, en: EN_ORT } as const;
   const [DE, EN] = [svgLesen(DE_ORT.datei), svgLesen(EN_ORT.datei)];
@@ -532,9 +579,66 @@ describe('the names chart of the buying article: English names of their own (EIG
     expect(a, ORT[sprache].artikel).toBeDefined();
     return readFileSync(a!.url, 'utf8');
   };
+  /** A word as a whole word, in any case. */
+  const ganzesWort = (wort: string, flags = 'iu') =>
+    new RegExp(`(?<![\\p{L}\\p{N}])${wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, flags);
   /** Whether a text names a word as a whole word, in any case. */
-  const nennt = (text: string, wort: string) =>
-    new RegExp(`(?<![\\p{L}\\p{N}])${wort.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+  const nennt = (text: string, wort: string) => ganzesWort(wort).test(text);
+  /** The six names in a language. */
+  const namenIn = (sprache: Sprache) => EIGENE_NAMEN.namen.map(([de, en]) => (sprache === 'de' ? de : en));
+  /** Each name in a language with its German label, sorted by name. */
+  const sollZuordnung = (sprache: Sprache) =>
+    EIGENE_NAMEN.namen.map(([de, en, e]) => [sprache === 'de' ? de : en, e]).sort(([a], [b]) => a.localeCompare(b));
+  /**
+   * The names an alt text of a language gives with the label of each, sorted by name: after its first sentence (which
+   * names the chart), each name takes the next label after it, as the alt text writes it (imAltText); a name without a
+   * label after it has none. A name given twice is there twice.
+   */
+  const zuordnung = (alt: string, sprache: Sprache) => {
+    const rest = alt.replace(/^[^.]*\.\s*/, '');
+    const woerter: { wort: string; label?: string }[] = [
+      ...namenIn(sprache).map((wort) => ({ wort })),
+      ...Object.entries(EIGENE_NAMEN.imAltText[sprache]).map(([label, wort]) => ({ wort, label })),
+    ];
+    const treffer = woerter
+      .flatMap((w) => [...rest.matchAll(ganzesWort(w.wort, 'giu'))].map((m) => ({ ...w, stelle: m.index })))
+      .sort((a, b) => a.stelle - b.stelle);
+    const liste: [string, string | undefined][] = [];
+    let offen: string[] = [];
+    for (const t of treffer) {
+      if (t.label === undefined) offen.push(t.wort);
+      else {
+        for (const n of offen) liste.push([n, t.label]);
+        offen = [];
+      }
+    }
+    for (const n of offen) liste.push([n, undefined]);
+    return liste.sort(([a], [b]) => a.localeCompare(b));
+  };
+  /** The line of the chart in the source text of the article of a language (it stands there once). */
+  const bildZeile = (sprache: Sprache, zeilen: string[]) => {
+    const treffer = zeilen.flatMap((z, i) => (z.includes(`assets/bilder/${ORT[sprache].datei})`) ? [i] : []));
+    expect(treffer, `${ORT[sprache].datei} once in ${ORT[sprache].artikel}`).toHaveLength(1);
+    return treffer[0];
+  };
+  /**
+   * What is left of a table of the names in the text of an article of a language: a table, a folded block or a table
+   * title between the chart and the next heading, and any table with two or more of the six names as a cell.
+   */
+  const namenTabellen = (text: string, sprache: Sprache) => {
+    const zeilen = text.split(/\r?\n/);
+    const bild = bildZeile(sprache, zeilen);
+    const ende = zeilen.findIndex((z, i) => i > bild && /^#{1,6}\s/.test(z));
+    const danach = zeilen
+      .slice(bild + 1, ende < 0 ? undefined : ende)
+      .filter((z) => /^\s*\||<details|<table|^\s*(Tabelle|Table):/i.test(z))
+      .map((z) => `after the chart: ${z.trim()}`);
+    const namen = new Set(namenIn(sprache).map((n) => n.toLowerCase()));
+    const mitNamen = tabellen(zeilen)
+      .filter((t) => new Set([t.kopf, ...t.zeilen].flat().filter((z) => namen.has(z.toLowerCase()))).size >= 2)
+      .map((t) => `table with the names: ${zeilen[t.von].trim()}`);
+    return [...danach, ...mitNamen];
+  };
 
   it('takes the fixed words for that pair of files in that pair of articles only, every other chart as a translation', () => {
     const faelle = PAARE.flatMap((p) =>
@@ -660,35 +764,104 @@ describe('the names chart of the buying article: English names of their own (EIG
     }
   });
 
-  it('the table of each article: the rows of its chart in its order, the English one with the fixed words', () => {
-    const tabelle = (sprache: Sprache) => {
-      const d = diagramme(artikelText(sprache), svgLesen).find((x) => x.datei === ORT[sprache].datei);
-      expect(d?.tabelle, ORT[sprache].datei).toBeDefined();
-      return d!.tabelle!;
-    };
-    const [de, en] = [tabelle('de'), tabelle('en')];
-    expect(de.kopf.slice(0, 2)).toEqual(['Name', 'Einordnung']);
-    expect(en.kopf.slice(0, 2)).toEqual(['Name', 'Meaning']);
-    expect(de.zeilen.map((z) => z.slice(0, 2))).toEqual(kaesten(DE).map(([, name, wert]) => [name, wert]));
-    expect(en.zeilen.map((z) => z.slice(0, 2))).toEqual(kaesten(EN).map(([, name, wert]) => [name, wert]));
-    expect(en.zeilen.map((z) => z.length)).toEqual(de.zeilen.map((z) => z.length));
-    // both charts are checked against their tables above
-    expect(FAELLE.map((f) => f.fall)).toEqual(
-      expect.arrayContaining([`${ORIGINAL}: ${DE_ORT.datei}`, `${ARTIKEL}: ${EN_ORT.datei}`]),
-    );
+  /** The alt text of the chart in the article of a language. */
+  const altText = (sprache: Sprache) => {
+    const zeilen = artikelText(sprache).split(/\r?\n/);
+    return /!\[([^\]]*)\]\(/.exec(zeilen[bildZeile(sprache, zeilen)])![1];
+  };
+
+  it('neither article has a table of the names: none after the chart up to the next heading, none with two names', () => {
+    for (const sprache of ['de', 'en'] as const) expect(namenTabellen(artikelText(sprache), sprache)).toEqual([]);
   });
 
-  it('the alt text of each chart names all six names and the three labels, the English one without German', () => {
-    const LABELS = { de: ['Hauptname', 'dasselbe', 'doppeldeutig'], en: ['main name', 'the same', 'ambiguous'] };
+  it.each(['de', 'en'] as const)(
+    '%s: a table of the names, back under the chart or elsewhere in the article, fails',
+    (sprache) => {
+      const zeilen = artikelText(sprache).split(/\r?\n/);
+      const bild = bildZeile(sprache, zeilen);
+      const kopf = sprache === 'de' ? '| Name | Einordnung |' : '| Name | Meaning |';
+      const reihen = EIGENE_NAMEN.namen.map(([de, en, e]) =>
+        sprache === 'de' ? `| ${de} | ${e} |` : `| ${en} | ${e} |`,
+      );
+      const block = [
+        '',
+        '<details class="aufklapp">',
+        '<summary>Tabelle</summary>',
+        '',
+        kopf,
+        '| --- | --- |',
+        ...reihen,
+      ];
+      const mit = (stelle: number, teile: string[]) =>
+        [...zeilen.slice(0, stelle), ...teile, ...zeilen.slice(stelle)].join('\n');
+      expect(namenTabellen(mit(bild + 1, [...block, '', '</details>', '']), sprache).join('\n')).toMatch(
+        /after the chart: <details[\s\S]*after the chart: \| Name[\s\S]*table with the names: \| Name/,
+      );
+      // only a table, at the end of the article: two of the names are a table of the names, one is not
+      expect(namenTabellen(mit(zeilen.length, ['', kopf, '| --- | --- |', ...reihen.slice(4)]), sprache)).toEqual([
+        `table with the names: ${kopf}`,
+      ]);
+      expect(namenTabellen(mit(zeilen.length, ['', kopf, '| --- | --- |', reihen[5]]), sprache)).toEqual([]);
+      // a table title or a table right under the chart, without any of the names
+      const titel = sprache === 'de' ? 'Tabelle: Probe' : 'Table: Sample';
+      expect(namenTabellen(mit(bild + 1, ['', titel, '']), sprache)).toEqual([`after the chart: ${titel}`]);
+    },
+  );
+
+  it('each chart stands as a paragraph of its own in its article: a blank line before and after it', () => {
     for (const sprache of ['de', 'en'] as const) {
-      const zeile = artikelText(sprache)
-        .split(/\r?\n/)
-        .filter((z) => z.includes(`assets/bilder/${ORT[sprache].datei})`));
-      expect(zeile, `${ORT[sprache].datei} once in ${ORT[sprache].artikel}`).toHaveLength(1);
-      const alt = /!\[([^\]]*)\]\(/.exec(zeile[0])![1];
-      const namen = EIGENE_NAMEN.namen.map(([de, en]) => (sprache === 'de' ? de : en));
-      for (const w of [...namen, ...LABELS[sprache]]) expect(nennt(alt, w), `„${w}“ in „${alt}“`).toBe(true);
+      const zeilen = artikelText(sprache).split(/\r?\n/);
+      const bild = bildZeile(sprache, zeilen);
+      expect([zeilen[bild - 1], zeilen[bild + 1]], `${ORT[sprache].artikel}: lines around the chart`).toEqual(['', '']);
+    }
+  });
+
+  it('the alt text of each chart: after its first sentence each of the six names once, with its label, no German in English', () => {
+    for (const sprache of ['de', 'en'] as const) {
+      const alt = altText(sprache);
+      expect(zuordnung(alt, sprache), alt).toEqual(sollZuordnung(sprache));
       if (sprache === 'en') expect([...deutscheStellen(alt), ...nichtBritischeDaten(alt)]).toEqual([]);
     }
+  });
+
+  it.each([
+    [
+      'de',
+      'two names swapped',
+      (a: string) =>
+        a
+          .replace('Feuerstahl ist', '@ ist')
+          .replace('Zündstahl ist', 'Feuerstahl ist')
+          .replace('@ ist', 'Zündstahl ist'),
+    ],
+    [
+      'de',
+      'a name under another label',
+      (a: string) =>
+        a.replace(' und Ferro Rod meinen', ' meinen').replace('Zündstahl ist', 'Ferro Rod und Zündstahl sind'),
+    ],
+    [
+      'de',
+      'two labels swapped',
+      (a: string) => a.replace('Hauptname', '@').replace('doppeldeutig', 'Hauptname').replace('@', 'doppeldeutig'),
+    ],
+    ['de', 'a name left out', (a: string) => a.replace('Mischmetallstab, ', '')],
+    ['de', 'a name twice', (a: string) => a.replace('Zündstahl ist', 'Zündstahl und Feuerstab sind')],
+    ['de', 'a name without a label after it', (a: string) => a.replace(' ist doppeldeutig.', ' auch.')],
+    [
+      'en',
+      'two names swapped',
+      (a: string) => a.replace('spark rod', '@').replace('firesteel', 'spark rod').replace('@', 'firesteel'),
+    ],
+    [
+      'en',
+      'two labels swapped',
+      (a: string) => a.replace('main name', '@').replace('ambiguous', 'main name').replace('@', 'ambiguous'),
+    ],
+    ['en', 'a name left out', (a: string) => a.replace('mischmetal rod, ', '')],
+  ] as const)('the alt text: %s, %s, fails', (sprache, _, aendern) => {
+    const alt = altText(sprache);
+    expect(aendern(alt), 'changed').not.toBe(alt);
+    expect(zuordnung(aendern(alt), sprache)).not.toEqual(sollZuordnung(sprache));
   });
 });
