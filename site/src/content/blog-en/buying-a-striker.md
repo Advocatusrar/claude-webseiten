@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23 und 2026-12-29): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Buying a striker: what to look for"
 description: "Check the striker’s edge first: harder than the rod, sharp, 2 to 6 cm long, and at least two of them, plus a long handle and a lanyard hole."
 pubDate: 2026-12-06
-stand: 2026-12-29
-updatedDate: 2026-12-29
+stand: 2026-12-30
+updatedDate: 2026-12-30
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -92,6 +92,8 @@ The difference shows most clearly when roughening birch bark. For that I need a 
 A bad striker combines several drawbacks. It has only one usable edge, it quickly goes blunt, and the gripping surface is short. I noticed this with many multi-tool strikers. There are exceptions, but for these reasons most of them have not convinced me much. In my experience, bad strikers are thrown in with most fire-starter sets. Too many functions make them worse, and the sheet metal is often too thin for sturdy, hardened and sharp edges.
 
 ## My three best strikers compared with a cheap multi-tool striker
+
+For me, the ideal striker unfortunately does not exist yet. My selection is based mainly on the sparks the strikers produce. Ideally, a striker not only makes good sparks but, with two or more edges, is versatile too: you can also use it to roughen birch bark and scrape fatwood.
 
 ### Wildo striker as an all-rounder
 

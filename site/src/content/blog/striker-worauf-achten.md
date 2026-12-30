@@ -6,12 +6,12 @@
 # „(Artikel folgt)“, bis dieser Artikel veröffentlicht ist.
 # Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
 # Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
-# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23 und 2026-12-29): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2026-12-04
-stand: 2026-12-29
-updatedDate: 2026-12-29
+stand: 2026-12-30
+updatedDate: 2026-12-30
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -99,6 +99,8 @@ Beim Aufrauen der Birkenrinde zeigt sich der Unterschied besonders deutlich. Daf
 Bei einem schlechten Striker kommen mehrere Nachteile zusammen. Er hat nur eine nutzbare Kante, sie wird schnell stumpf, und die Grifffläche ist kurz. Das ist mir bei vielen Multitool-Strikern aufgefallen. Es gibt Ausnahmen, aber die meisten haben mich aus diesen Gründen wenig überzeugt. Nach meiner Erfahrung werden dir schlechte Striker bei den meisten Feuerstarter-Sets hinterhergeworfen. Zu viele Funktionen machen sie schlechter, und oft ist das Blech zu dünn für stabile, gehärtete und scharfe Kanten.
 
 ## Meine drei besten Striker im Vergleich mit einem günstigen Multitool-Striker
+
+Den idealen Striker gibt es für mich leider noch nicht. Meine Auswahl bezieht sich hauptsächlich auf das Funkenbild. Im Idealfall macht ein Striker nicht nur gute Funken, sondern ist mit zwei oder mehr Kanten auch vielseitig: Du kannst damit auch Birkenrinde aufrauen und Kienspan abschaben.
 
 ### Wildo Striker als Allroundtalent
 
