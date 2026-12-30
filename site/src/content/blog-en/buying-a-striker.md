@@ -18,6 +18,12 @@ quellen:
   - titel: "Sharpal 129N METALKUTTER Multipurpose Sharpening Tool (manufacturer page, gives tungsten carbide and ceramic as abrasives)"
     url: "https://sharpal.com/products/sharpal-129n-metalkutter-multipurpose-sharpening-tool"
     abgerufen: 2026-12-04
+  - titel: "Forest Fundamentals: Stealth Fire Strikers™ (manufacturer page, striker sold separately)"
+    url: "https://forestfundamentals.com/products/stealth-fire-strikers%E2%84%A2"
+    abgerufen: 2026-12-30
+  - titel: "Forest Fundamentals: Beast Fire Starter™ (manufacturer page, names the same striker as part of the set)"
+    url: "https://forestfundamentals.com/products/beast-fire-starter%E2%84%A2"
+    abgerufen: 2026-12-30
 faq:
   - frage: "Do left-handers need a special striker?"
     antwort: "Pay attention to the edges above all. According to my evaluation, a striker with two or four sharp edges can be used with either hand. This applies to seven of the eleven strikers I measured."
@@ -93,7 +99,7 @@ A bad striker combines several drawbacks. It has only one usable edge, it quickl
 
 ## My three best strikers compared with a cheap multi-tool striker
 
-For me, the ideal striker unfortunately does not exist yet. My selection is based mainly on the sparks the strikers produce. The three are not equally well suited to roughening birch bark.
+For me, the ideal striker unfortunately does not exist yet. My selection is based mainly on the sparks the strikers produce and, for the Forest Fundamentals, above all on scraping tinder. The three are not equally well suited to roughening birch bark.
 
 ### Wildo striker as an all-rounder
 
@@ -110,6 +116,8 @@ The Sharpal has much shorter, very sturdy and sharp 90° edges made of tungsten 
 The Forest Fundamentals is much sturdier than the usual multi-tool strikers. It has two edges of different lengths, 3.1 cm and 1.6 cm. The shorter one is the edge for left-handers. That way, left-handers and right-handers can use the striker.
 
 I particularly like it for scraping tinder. Its long, straight surface is exposed. When roughening birch bark, there is no protruding handle to get in my way.
+
+Another advantage: the manufacturer also sells the striker separately, so you can buy another one later (as of 30 December 2026). The sparks it produces are fine, but there is room for improvement.
 
 ### The cheap multi-tool striker
 
