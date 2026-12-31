@@ -21,7 +21,8 @@
 //   Stäbe“ / "most rods" (the classification of the strikes and further reading as rendered:
 //   tests/unit/produktseite-layout.test.ts); the addition the operator released on 24 December 2026: the strength on
 //   the striker names the shorter edge as the one for left-handers, word for word, and no other strength or weakness
-//   names that edge; `stand` 2026-12-24, the day of that change.
+//   names that edge; since the operator's verdict of 30 December 2026 (rank 2 of 13 in both texts) `stand` 2026-12-30,
+//   the day of that change.
 // The delivered pages: tests/e2e/produktseite.spec.ts; the language rules for the pairs: tests/e2e/sprachen.spec.ts.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Produkttext, ProdukttextEn } from '../../src/lib/produktseiten';
@@ -268,7 +269,7 @@ describe('the real product texts', () => {
       /edge for left-handers/g,
     ],
   ] as const)(
-    'the Beast 8 (%s): the strength on the striker names the edge for left-handers (operator, 24 December 2026); stand of that day',
+    'the Beast 8 (%s): the strength on the striker names the edge for left-handers (operator, 24 December 2026); rank 2 of 13 and stand of 30 December 2026',
     (_sprache, texte, staerke, kante) => {
       const t = texte.find((x) => x.data.produkt.id === 'set-forest-fundamentals-beast-8-zoll');
       expect(t, 'the text of the Beast 8').toBeDefined();
@@ -277,7 +278,9 @@ describe('the real product texts', () => {
       // strengths; the edge for left-handers stands in no other strength or weakness.
       expect(d.vorteile, 'the strength on the striker').toContain(staerke);
       expect([...d.vorteile, ...d.nachteile].join('\n').match(kante), 'the edge for left-handers').toHaveLength(1);
-      expect(d.stand.toISOString().slice(0, 10), 'stand').toBe('2026-12-24');
+      // The operator's verdict of 30 December 2026, and the stand of that day.
+      expect(d.einschaetzung, 'the verdict').toEqual({ platz: 2, von: 13 });
+      expect(d.stand.toISOString().slice(0, 10), 'stand').toBe('2026-12-30');
     },
   );
 });

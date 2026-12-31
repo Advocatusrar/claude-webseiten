@@ -8,10 +8,11 @@
 //   nothing else, no Product, Review or article anywhere in it;
 // - the label "Mit eigenen Messungen" / "With my own measurements" and never the label of test results; the main
 //   content says nothing about ignition tests (Zündtest, ignition);
-// - the operator's assessment in a box of its own, named by it ("Meine Gesamteinschätzung: Platz 3 von 13 gemessenen
-//   Sets"), marked as his own judgement, its sentence on the calculated ranks a link to them ("Die berechneten Plätze je
-//   Messwert stehen weiter unten." / "The calculated ranks by measurement are further down.", #plaetze; operator's
-//   release of 18 December 2026): followed at the end, the heading of the ranks is in view;
+// - the operator's verdict in a box of its own, named by it ("Mein persönliches Urteil: Platz 2 von 13 gemessenen
+//   Sets" / "My personal verdict: 2nd place out of 13 measured sets", operator, 30 December 2026), under its title only
+//   the sentence on the calculated ranks, a link to them ("Die berechneten Plätze je Messwert stehen weiter unten." /
+//   "The calculated ranks by measurement are further down.", #plaetze; operator's release of 18 December 2026), no
+//   sentence of reasons: followed at the end, the heading of the ranks is in view;
 // - the ranks by measurement as computed from the product files on 13 December 2026: 1 of 13, 2 of 13, 2 of 12, 6 of
 //   13, 8 of 13 with the values 11,7 cm, 20,3 cm, 34 cm, 12,7 mm, 3,5 cm, then as the last row of the table (a row
 //   header, in its body) "Gesamtplatzierung (berechnet)" / "Overall rank (calculated)" (names of the release of
@@ -54,6 +55,10 @@
 //   Beast 8 Zoll", English its name_en "Forest Fundamentals Beast 8 (8 inch)", number and unit joined by a no-break
 //   space, operator decision of 22 December 2026) to the product page in its language, and no other card (no other set
 //   has a product page), and the link leads there.
+// - every link of an article text (both languages) to a product page is a link to it in the Markdown version of the
+//   article as well, never its text with „(Artikel folgt)“ / "(coming soon)" (English Markdown versions without the
+//   product pages until 30 December 2026: "Forest Fundamentals Beast 8 (coming soon)" in ferro-rods-with-children.md);
+//   requests, one project.
 // Released, the product pages are in the sitemap, so the specs that go through it (seiten.spec.ts and the crawl) reach
 // them as well; the pairs, switcher, hreflang and links between the languages for all pages: sprachen.spec.ts; the
 // og:image: bilder.spec.ts; the computed numbers: tests/unit/messdaten-plaetze.test.ts; strengths and weaknesses
@@ -64,6 +69,7 @@
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { artikelPfad, markdownPfad, veroeffentlichte } from './artikelquellen';
 import { ohneBasisPfad, seitenAusSitemap, SEITENNAMEN, type Sprache } from './hilfen';
 import { produktPaareAusQuellen, produkttexteAusQuellen, type Produkttextquelle } from './produktquellen';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
@@ -86,9 +92,8 @@ const SOLL = {
     krumen: ['Start', 'Vergleichstest', 'Forest Fundamentals Beast 8'],
     label: 'Mit eigenen Messungen',
     labelTests: 'Mit eigenen Testergebnissen',
-    einschaetzung: 'Meine Gesamteinschätzung: Platz 3 von 13 gemessenen Sets',
-    eigenesUrteil: 'Das ist mein eigenes Urteil.',
-    // the second sentence of the box, a link to the ranks
+    einschaetzung: 'Mein persönliches Urteil: Platz 2 von 13 gemessenen Sets',
+    // the only sentence under the title of the box, a link to the ranks
     zuDenPlaetzen: 'Die berechneten Plätze je Messwert stehen weiter unten.',
     plaetze: 'Plätze je Messwert',
     kopf: ['Messwert', 'Wert', 'Platz'],
@@ -128,8 +133,7 @@ const SOLL = {
     krumen: ['Home', 'Comparison', 'Forest Fundamentals Beast 8'],
     label: 'With my own measurements',
     labelTests: 'With my own test results',
-    einschaetzung: 'My overall assessment: 3rd place out of 13 measured sets',
-    eigenesUrteil: 'This is my own judgement.',
+    einschaetzung: 'My personal verdict: 2nd place out of 13 measured sets',
     zuDenPlaetzen: 'The calculated ranks by measurement are further down.',
     plaetze: 'Ranks by measurement',
     kopf: ['Measurement', 'Value', 'Rank'],
@@ -329,10 +333,12 @@ for (const sprache of SPRACHEN) {
         expect(inhalt.match(/zünd|ignition/gi), 'ignition tests').toBeNull();
       });
 
-      await test.step('the assessment box: the operator’s own judgement, the sentence on the ranks a link to them', async () => {
+      await test.step('the box: the operator’s verdict as its title, under it only the sentence on the ranks, a link to them', async () => {
         const box = page.getByRole('complementary', { name: soll.einschaetzung });
-        await expect(box).toContainText(soll.einschaetzung);
-        await expect(box).toContainText(`${soll.eigenesUrteil} ${soll.zuDenPlaetzen}`);
+        await expect(box.locator('p'), 'the title and the one paragraph under it').toHaveText([
+          soll.einschaetzung,
+          soll.zuDenPlaetzen,
+        ]);
         const link = box.getByRole('link');
         await expect(link, 'the only link in the box').toHaveCount(1);
         await expect(link).toHaveAccessibleName(soll.zuDenPlaetzen);
@@ -733,3 +739,64 @@ for (const sprache of SPRACHEN) {
     },
   );
 }
+
+test(
+  'links of the article texts to a product page are links to it in the Markdown versions too, never „(Artikel folgt)“ or "(coming soon)"',
+  { tag: NUR_MOBIL_HELL },
+  async ({ request, baseURL }) => {
+    const basis = baseURL!.replace(/\/?$/, '/');
+    const produktseiten = new Set(
+      SPRACHEN.flatMap((s) => produkttexteAusQuellen(s).filter((t) => !t.noindex)).map((t) => t.pfad),
+    );
+    expect(produktseiten.size, 'released product pages (control)').toBeGreaterThan(0);
+    const holen = async (pfad: string) => {
+      const antwort = await request.get(pfad);
+      expect(antwort.status(), pfad).toBe(200);
+      return antwort.text();
+    };
+    const nurText = (html: string) =>
+      html
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;|&#160;/g, '\u00a0')
+        .replace(/&amp;/g, '&')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const funde: string[] = [];
+    const geprueft: string[] = [];
+    for (const a of SPRACHEN.flatMap((s) => veroeffentlichte(s))) {
+      const md = markdownPfad(a);
+      if (!md) continue;
+      const seite = artikelPfad(a);
+      const html = await holen(seite);
+      const prosa = html.slice(html.search(/<div class="prose">/), html.search(/<section class="quellen"/));
+      expect(prosa.length, `/${seite}: article text`).toBeGreaterThan(0);
+      const links = [...prosa.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)]
+        .map(([, href, inhalt]) => ({
+          ziel: ohneBasisPfad(new URL(href.replace(/&amp;/g, '&'), new URL(seite, basis)).href, baseURL!),
+          text: nurText(inhalt),
+        }))
+        .filter((l) => produktseiten.has(l.ziel));
+      if (links.length === 0) continue;
+      const markdown = (await holen(md)).replace(/\u00a0/g, ' ');
+      for (const { ziel, text } of links) {
+        const name = text.replace(/\u00a0/g, ' ');
+        geprueft.push(`/${seite} → /${ziel}`);
+        const alsLink = [...markdown.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)].filter(
+          ([, t, z]) => t === name && ohneBasisPfad(z, baseURL!) === ziel,
+        );
+        if (alsLink.length === 0) funde.push(`${md}: „${name}“ is no link to /${ziel}`);
+        for (const folgt of ['(Artikel folgt)', '(coming soon)'])
+          if (markdown.includes(`${name} ${folgt}`)) funde.push(`${md}: „${name} ${folgt}“`);
+      }
+    }
+    expect(funde, `checked: ${geprueft.join(', ')}`).toEqual([]);
+    // today the parents' article in both languages links the Beast 8 (control that the test finds links); the
+    // address in the Markdown version is absolute with the configured SITE_URL, only its path counts
+    expect(geprueft, 'links of article texts to product pages').toEqual(
+      expect.arrayContaining([
+        '/blog/feuerstahl-mit-kindern/ → /vergleichstest/forest-fundamentals-beast-8-zoll/',
+        '/en/blog/ferro-rods-with-children/ → /en/comparison/forest-fundamentals-beast-8/',
+      ]),
+    );
+  },
+);

@@ -20,18 +20,21 @@
 // its own cannot stand in English: the bare name „Ödland“ fails the check for German running text (sprachen.spec.ts,
 // only the product name „Ödland XXL“ is exempt) and repeating the whole name repeats the number 20
 // (uebersetzung.test.ts).
-// - it stands once in the article, in one item of „Kurz gesagt“ / "In short", the item that names the sets;
+// Its addition, approved on 30 December 2026: „Ich empfehle dort einen anderen Striker und eine längere Schnur.“, in
+// German the sentence right after it, in English the end of the same bracket („; for this set I recommend a different
+// striker and a longer cord“).
+// - both stand once in the article, together, in one item of „Kurz gesagt“ / "In short", the item that names the sets;
 // - German: the sentence stands directly after the sentence naming every child-friendly set, the Ödland XXL 20 cm among
-//   them;
-// - English: the bracket stands inside the sentence naming every child-friendly set, directly after the link to the
-//   Ödland set (its shown name, its link target); that sentence as a whole passes the check for German running text
-//   on English pages (deutscheStellen), and what the bracket states („only one sharp edge“) stands once in the body, so
-//   no separate sentence repeats it;
+//   them, the addition directly after it;
+// - English: the bracket with its end stands inside the sentence naming every child-friendly set, directly after the
+//   link to the Ödland set (its shown name, its link target); that sentence as a whole passes the check for German
+//   running text on English pages (deutscheStellen), and what the bracket states („only one sharp edge“) stands once in
+//   the body, so no separate sentence repeats it;
 // - what it states holds in the product data: the striker of that set has exactly one sharp edge (`scharfe_kanten`);
-// - neither `stand` nor `updatedDate` of the article is earlier than the approval, and a comment of the front matter
-//   quotes the wording with the date of the approval (as for the sentence on harder rods);
+// - neither `stand` nor `updatedDate` of the article is earlier than the later approval, and a comment of the front
+//   matter quotes each wording with the date of its approval (as for the sentence on harder rods);
 // - one row of docs/glossar.md pairs the German sentence (first column) with the English bracket (second column, at
-//   its start).
+//   its start), one row the German addition with the English end of the bracket.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { markdownText } from '../e2e/ich-form';
@@ -153,18 +156,29 @@ describe.each(['de', 'en'] as const)('sets in the first section of the article o
   });
 });
 
-/** The approval of the wording on the Ödland's striker, its set, and per language the wording and its quote marks. */
+/**
+ * The approvals of the wording on the Ödland's striker and of its addition, its set, and per language: the wording
+ * (25 December 2026) and the addition (30 December 2026) as the front matter quotes them, its quote marks, and both
+ * together as they stand in the text.
+ */
 const FREIGABE = '2026-12-25';
+const FREIGABE_ZUSATZ = '2026-12-30';
 const OEDLAND = 'set-oedland-xxl-20-cm';
 const OEDLAND_WORTLAUT = {
   de: {
     wortlaut:
       'Der Striker des Ödland hat nur eine scharfe Kante, mit mehreren kommen Kinder nach meiner Erfahrung leichter zurecht.',
+    zusatz: 'Ich empfehle dort einen anderen Striker und eine längere Schnur.',
     zitat: ['„', '“'],
+    imText:
+      'Der Striker des Ödland hat nur eine scharfe Kante, mit mehreren kommen Kinder nach meiner Erfahrung leichter zurecht. Ich empfehle dort einen anderen Striker und eine längere Schnur.',
   },
   en: {
     wortlaut: '(its striker has only one sharp edge; in my experience, children cope more easily with several)',
+    zusatz: 'for this set I recommend a different striker and a longer cord',
     zitat: ['‘', '’'],
+    imText:
+      '(its striker has only one sharp edge; in my experience, children cope more easily with several; for this set I recommend a different striker and a longer cord)',
   },
 } as const;
 /** What the English bracket states, counted in the body: a separate sentence saying it again would be a second. */
@@ -186,13 +200,13 @@ const saetze = (text: string) => text.split(/(?<=[.!?])\s+/);
 /** The article in the language, its one item of „Kurz gesagt“ / "In short" with the wording (Markdown), its plain text. */
 function punktMitWortlaut(sprache: Sprache) {
   const soll = SPRACHE[sprache];
-  const { wortlaut } = OEDLAND_WORTLAUT[sprache];
+  const { imText } = OEDLAND_WORTLAUT[sprache];
   const artikel = soll.artikel();
   expect(artikel, `article ${ORIGINAL} (${sprache})`).toBeDefined();
   const kurz = abschnitte(artikel!.body ?? '').filter((a) => a.titel === soll.kurz);
   expect(kurz, `## ${soll.kurz}`).toHaveLength(1);
-  const mit = punkte(kurz[0]!.text).filter((p) => klartext(p).includes(wortlaut));
-  expect(mit, `items of „${soll.kurz}“ with „${wortlaut}“`).toHaveLength(1);
+  const mit = punkte(kurz[0]!.text).filter((p) => klartext(p).includes(imText));
+  expect(mit, `items of „${soll.kurz}“ with „${imText}“`).toHaveLength(1);
   return { artikel: artikel!, md: mit[0]!, text: klartext(mit[0]!) };
 }
 
@@ -210,14 +224,15 @@ describe.each(['de', 'en'] as const)(
   'the operator’s wording on the Ödland’s striker in the article on children (%s)',
   (sprache) => {
     const soll = SPRACHE[sprache];
-    const { wortlaut, zitat } = OEDLAND_WORTLAUT[sprache];
+    const { wortlaut, zusatz, zitat, imText } = OEDLAND_WORTLAUT[sprache];
 
-    it(`stands once, in one item of „${soll.kurz}“, and the striker has one sharp edge`, () => {
+    it(`stands once with its addition, in one item of „${soll.kurz}“, and the striker has one sharp edge`, () => {
       const artikel = soll.artikel();
       expect(artikel, `article ${ORIGINAL} (${sprache})`).toBeDefined();
-      expect(anzahl(klartext(artikel!.body ?? ''), wortlaut), `${artikel!.filePath}: „${wortlaut}“ in the text`).toBe(
-        1,
-      );
+      const rumpf = klartext(artikel!.body ?? '');
+      // the wording without its brackets, and the addition, each once: neither stands a second time elsewhere
+      for (const teil of [imText, wortlaut.replace(/^\(|\)$/g, ''), zusatz])
+        expect(anzahl(rumpf, teil), `${artikel!.filePath}: „${teil}“ in the text`).toBe(1);
       punktMitWortlaut(sprache);
 
       // what it states: the striker of the Ödland set has exactly one sharp edge
@@ -230,12 +245,14 @@ describe.each(['de', 'en'] as const)(
       ).toBe(1);
     });
 
-    it(`stand and updatedDate not before ${FREIGABE}; a front matter comment quotes the wording with that date`, () => {
+    it(`stand and updatedDate not before ${FREIGABE_ZUSATZ}; a front matter comment quotes each wording with its date`, () => {
       const artikel = soll.artikel()!;
       const tag = (d: Date | undefined) => d?.toISOString().slice(0, 10) ?? '';
       // ISO days compare as text; a missing updatedDate is '' and fails
-      expect(tag(artikel.data.stand) >= FREIGABE, `stand ${tag(artikel.data.stand)}`).toBe(true);
-      expect(tag(artikel.data.updatedDate) >= FREIGABE, `updatedDate ${tag(artikel.data.updatedDate)}`).toBe(true);
+      expect(tag(artikel.data.stand) >= FREIGABE_ZUSATZ, `stand ${tag(artikel.data.stand)}`).toBe(true);
+      expect(tag(artikel.data.updatedDate) >= FREIGABE_ZUSATZ, `updatedDate ${tag(artikel.data.updatedDate)}`).toBe(
+        true,
+      );
       const roh = readFileSync(new URL(`../../${artikel.filePath}`, import.meta.url), 'utf8');
       const kopf = /^---\r?\n([\s\S]*?)\r?\n---/.exec(roh)?.[1] ?? '';
       const kommentar = kopf
@@ -244,16 +261,21 @@ describe.each(['de', 'en'] as const)(
         .map((z) => z.replace(/^\s*#\s?/, ''))
         .join(' ')
         .replace(/\s+/g, ' ');
-      const zitiert = `${zitat[0]}${wortlaut}${zitat[1]}`;
-      expect(kommentar, `${artikel.filePath}: comment of the front matter`).toContain(zitiert);
-      // the date of the approval in the same comment sentence as the quote, up to its full stop
-      const rest = kommentar.slice(kommentar.indexOf(zitiert) + zitiert.length);
-      expect(rest.slice(0, rest.search(/\.(?:\s|$)/)), 'the comment after the quote').toContain(FREIGABE);
+      for (const [text, datum] of [
+        [wortlaut, FREIGABE],
+        [zusatz, FREIGABE_ZUSATZ],
+      ]) {
+        const zitiert = `${zitat[0]}${text}${zitat[1]}`;
+        expect(kommentar, `${artikel.filePath}: comment of the front matter`).toContain(zitiert);
+        // the date of the approval in the same comment sentence as the quote, up to its full stop
+        const rest = kommentar.slice(kommentar.indexOf(zitiert) + zitiert.length);
+        expect(rest.slice(0, rest.search(/\.(?:\s|$)/)), `the comment after the quote ${zitiert}`).toContain(datum);
+      }
     });
   },
 );
 
-it('German: the sentence on the Ödland’s striker stands right after the sentence naming every child-friendly set', () => {
+it('German: the sentence on the Ödland’s striker stands right after the sentence naming every child-friendly set, its addition right after it', () => {
   const { wortlaut } = OEDLAND_WORTLAUT.de;
   const { text } = punktMitWortlaut('de');
   // the sentence right before it in the same item names every child-friendly set, the Ödland among them
@@ -266,8 +288,8 @@ it('German: the sentence on the Ödland’s striker stands right after the sente
   ).toEqual([]);
 });
 
-it('English: the bracket stands directly after the Ödland link, inside the sentence naming every child-friendly set, which has no German running text', () => {
-  const { wortlaut } = OEDLAND_WORTLAUT.en;
+it('English: the bracket with its end stands directly after the Ödland link, inside the sentence naming every child-friendly set, which has no German running text', () => {
+  const { imText: wortlaut } = OEDLAND_WORTLAUT.en;
   const { artikel, md, text } = punktMitWortlaut('en');
   const erwartet = kinderSets('en');
 
@@ -296,7 +318,7 @@ it('English: the bracket stands directly after the Ödland link, inside the sent
   expect(anzahl(klartext(artikel.body ?? ''), AUSSAGE_EN), `„${AUSSAGE_EN}“ in ${artikel.filePath}`).toBe(1);
 });
 
-it('one row of docs/glossar.md pairs the German sentence on the Ödland’s striker with the English bracket', () => {
+it('one row of docs/glossar.md pairs the German sentence on the Ödland’s striker with the English bracket, one its addition with the end of the bracket', () => {
   const zeilen = readFileSync(new URL('../../../docs/glossar.md', import.meta.url), 'utf8')
     .split(/\r?\n/)
     .filter((z) => z.startsWith('|'));
@@ -307,5 +329,13 @@ it('one row of docs/glossar.md pairs the German sentence on the Ödland’s stri
   expect(
     paar,
     'rows with the German sentence in the first column and the English bracket at the start of the second',
+  ).toHaveLength(1);
+  const zusatz = zeilen.filter((z) => {
+    const [de, en] = z.split('|').slice(1, 3);
+    return de?.includes(OEDLAND_WORTLAUT.de.zusatz) && en?.trim().startsWith(OEDLAND_WORTLAUT.en.zusatz);
+  });
+  expect(
+    zusatz,
+    'rows with the German addition in the first column and the English end of the bracket at the start of the second',
   ).toHaveLength(1);
 });

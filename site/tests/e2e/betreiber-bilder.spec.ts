@@ -1,8 +1,9 @@
 // The operator's pictures of 23 December 2026 in the browser, where the other specs do not look:
 // (1) „Dein Feuerstahl-Set“ and "Your ferro rod set" (both FunkenSet.astro since 27 December 2026): heading, then the
 //     lines striker, cord, rod in this order (the operator's order of 29 December 2026, before rod, cord, striker),
-//     each its word, its question and its target as before. The striker leads to the section on choosing it in the
-//     striker article of the language, to the point on the handle there. Cord and rod lead to the buying guide of the
+//     each its word, its question and its target as before. The striker leads to the start of the striker article of
+//     the language, without an anchor, its h1 its title (question „Warum ist der Schaber so wichtig?“ / "Why does the
+//     scraper matter so much?", operator, 30 December 2026). Cord and rod lead to the buying guide of the
 //     language until their articles of their own are published (German verbindung-shockcord-worauf-achten and
 //     feuerstahl-stablaenge, English paracord-or-shock-cord and ferro-rod-length, the translations of those two; then to
 //     that article, its h1 its title): the cord to the point „Verbindung:“ / "Tether:" in the list of what you need
@@ -86,14 +87,14 @@ const SET: Record<
     ratgeber: string;
     /** Cord and rod. */
     themen: [Thema, Thema];
-    /** The striker article (published in both languages) and the point on the handle in the section on choosing. */
-    striker: { original: string; anker: string; ueberschrift: string; punkt: string };
+    /** The German id of the striker article (published in both languages); the line leads to its start. */
+    striker: string;
   }
 > = {
   de: {
     titel: 'Dein Feuerstahl-Set',
     zeilen: [
-      ['Striker', 'Welcher Schaber passt zu dir?'],
+      ['Striker', 'Warum ist der Schaber so wichtig?'],
       ['Schnur', 'Wozu dient die Schnur?'],
       ['Stab', 'Wie wichtig sind Länge und Dicke?'],
     ],
@@ -111,17 +112,12 @@ const SET: Record<
         ueberschrift: 'Worauf solltest du beim Kauf achten?',
       },
     ],
-    striker: {
-      original: 'striker-worauf-achten',
-      anker: 'worauf-solltest-du-bei-der-auswahl-deines-strikers-achten',
-      ueberschrift: 'Worauf solltest du bei der Auswahl deines Strikers achten?',
-      punkt: 'Grifflänge.',
-    },
+    striker: 'striker-worauf-achten',
   },
   en: {
     titel: 'Your ferro rod set',
     zeilen: [
-      ['Striker', 'Which scraper suits you?'],
+      ['Striker', 'Why does the scraper matter so much?'],
       ['Cord', 'What is the cord for?'],
       ['Rod', 'How much do length and thickness matter?'],
     ],
@@ -141,12 +137,7 @@ const SET: Record<
         ueberschrift: 'What should you look for when buying?',
       },
     ],
-    striker: {
-      original: 'striker-worauf-achten',
-      anker: 'what-should-you-look-for-when-choosing-your-striker',
-      ueberschrift: 'What should you look for when choosing your striker?',
-      punkt: 'Handle length.',
-    },
+    striker: 'striker-worauf-achten',
   },
 };
 
@@ -184,7 +175,7 @@ test.describe(
         }));
         // The striker article of the language: the German one, or its published translation.
         const strikerArtikel = veroeffentlichte(sprache).find((a) =>
-          sprache === 'de' ? a.id === soll.striker.original : a.daten.original === soll.striker.original,
+          sprache === 'de' ? a.id === soll.striker : a.daten.original === soll.striker,
         );
         expect(strikerArtikel, `the published striker article (${sprache})`).toBeDefined();
         const artikel = artikelPfad(strikerArtikel!);
@@ -194,11 +185,8 @@ test.describe(
             ? { pfad: artikelPfad(beitrag), anker: undefined, ueberschrift: beitrag.daten.title, punkt: undefined }
             : { pfad: soll.ratgeber, anker: thema.anker, ueberschrift: thema.ueberschrift, punkt: thema.punkt };
         });
-        // In the order of the lines: the striker, then cord and rod.
-        const ziele = [
-          `${artikel}#${soll.striker.anker}`,
-          ...themen.map(({ pfad, anker }) => pfad + (anker ? '#' + anker : '')),
-        ];
+        // In the order of the lines: the striker (the start of its article, no anchor), then cord and rod.
+        const ziele = [artikel, ...themen.map(({ pfad, anker }) => pfad + (anker ? '#' + anker : ''))];
         const basis = baseURL!.replace(/\/?$/, '/');
         expect(
           zeilen.map(({ teil, frage, ziel }) => [teil, frage, ziel && new URL(ziel, startseite.url()).href]),
@@ -238,14 +226,9 @@ test.describe(
           ).toEqual([{ abschnitt: ueberschrift, punkt }]);
         }
         const a = await seite(artikel);
-        const h2 = new RegExp(`<h2 id="${soll.striker.anker}">([\\s\\S]*?)</h2>([\\s\\S]*?)<h2\\b`).exec(a);
-        expect(text(h2?.[1] ?? ''), 'heading of the striker article').toBe(soll.striker.ueberschrift);
-        expect(
-          [...(h2?.[2] ?? '').matchAll(/<li>([\s\S]*?)<\/li>/g)]
-            .map((m) => text(m[1]))
-            .filter((p) => p.startsWith(soll.striker.punkt)),
-          'the point on the handle in that section',
-        ).toHaveLength(1);
+        expect(text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(a)?.[1] ?? ''), 'h1 of the striker article').toBe(
+          strikerArtikel!.daten.title,
+        );
       });
     }
   },

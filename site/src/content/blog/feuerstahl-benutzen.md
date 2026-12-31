@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzung freigegeben am 2026-12-29): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Feuerstahl richtig benutzen: Grundlagen für Anfänger"
 description: "Glänzendes Metall freilegen, Striker flach anlegen und ruhig halten, Stab zurückziehen: So schlagen Anfänger die ersten Funken mit dem Feuerstahl."
 pubDate: 2026-12-02
-stand: 2026-12-29
-updatedDate: 2026-12-29
+stand: 2026-12-30
+updatedDate: 2026-12-30
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
@@ -38,7 +38,8 @@ quellen:
     url: "https://morakniv.se/en/product/fire-starter/"
     sprache: en
     abgerufen: 2026-10-22
-  - titel: "Smokey Bear: How to Put Out a Campfire"
+  - titel: "How to Put Out a Campfire"
+    hinweis: "Aufklärungskampagne gegen Waldbrände"
     url: "https://smokeybear.com/campfire-safety"
     sprache: en
     abgerufen: 2026-12-28
@@ -87,8 +88,7 @@ Folgende Punkte haben sich bei meinen bisherigen Messungen und bei der Benutzung
 - Auf manchen neuen Mischmetallstäben ist eine schwarze Schicht. Diese muss mit dem Striker erst entfernt werden. Dies lässt sich auch vielen Produktbeschreibungen entnehmen.
 - Die nutzbare Stablänge ist entscheidend. Da die meisten Ferroceriumstäbe ohne extra Griff produziert werden, geht schon ein Teil der Gesamtlänge als Griff verloren.
 - Zu den meisten Feuerstählen gibt es einen Striker. Von diesem hängt der Erfolg bei der Funkenerzeugung maßgeblich ab.
-
-**Offene Frage:** Hilft ein längerer nutzbarer Stab bei geringer Handkraft?
+- Bei geringer Handkraft hilft nach meiner Erfahrung ein längerer Stab: Er liegt besser in der Hand, und du brauchst weniger Kraft zum Festhalten.
 
 **Auswahlregel für Kinder:** Meine Mindestlänge für den Stab richtet sich nach dem Alter. Was Eltern bei Kindern beachten sollten, steht im Artikel [Feuerstahl mit Kindern: Worauf Eltern achten sollten](../feuerstahl-mit-kindern/).
 
@@ -154,7 +154,7 @@ Morakniv nennt in seinen Sicherheitshinweisen für Feuerstarter diese Punkte:
 
 ## Feuer vollständig löschen
 
-Smokey Bear, eine Aufklärungskampagne aus den USA gegen Waldbrände, nennt diese Schritte:
+Eine Aufklärungskampagne gegen Waldbrände nennt diese Schritte:
 
 1. Gieß viel Wasser auf das Feuer, bis das Zischen aufhört. Erde allein reicht nicht.
 2. Rühr das Wasser mit einer Schaufel in die Glut. Kratz Stöcke und Holzstücke ab, bis nichts mehr glimmt. Achte auch auf Glut, die nicht mehr rot leuchtet.

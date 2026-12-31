@@ -3,8 +3,8 @@
 // English, and "Testergebnisse" / "test results" never labels content without ignition tests.
 // - Every published article page carries one label: "Mit eigenen Testergebnissen" / "With my own test results" with
 //   testbasiert: true, "Mit eigenen Messungen" / "With my own measurements" with messungen: true (and no testbasiert),
-//   otherwise the background label; its entry in the blog overview of its language and its Markdown version say the
-//   same.
+//   otherwise the background label, the word alone since 30 December 2026 (operator: "Grundlagenartikel" /
+//   "Background article"); its entry in the blog overview of its language and its Markdown version say the same.
 // - While no product has a test of its own (eigenerTest), no article carries the test label and the state line of
 //   llms.txt says nothing of test results, neither that there are none (operator's decision of 17 December 2026: no
 //   sentence on the site reports the state of the ignition tests) nor that there are some; with tested products it
@@ -25,8 +25,8 @@ import { tags } from './sprachen';
 type Art = 'tests' | 'messungen' | 'grundlagen';
 
 const LABEL: Record<Sprache, Record<Art, string | RegExp>> = {
-  de: { tests: 'Mit eigenen Testergebnissen', messungen: 'Mit eigenen Messungen', grundlagen: /^Grundlagenartikel\b/ },
-  en: { tests: 'With my own test results', messungen: 'With my own measurements', grundlagen: /^Background article\b/ },
+  de: { tests: 'Mit eigenen Testergebnissen', messungen: 'Mit eigenen Messungen', grundlagen: 'Grundlagenartikel' },
+  en: { tests: 'With my own test results', messungen: 'With my own measurements', grundlagen: 'Background article' },
 };
 const ART_ZEILE: Record<Sprache, string> = { de: 'Art', en: 'Type' };
 

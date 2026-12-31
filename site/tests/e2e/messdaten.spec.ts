@@ -52,9 +52,12 @@
 //   values below name and thumbnail and the marks below the values, and nothing of a card past its inner edge, past
 //   the viewport or cut off (seitenlage in ueberlauf.ts), with every "Alle Maße" closed as delivered and again with all
 //   open; at 1280 px the values right of the name, the marks under the name, the thumbnail left of both, and the block
-//   "Eignung" of an open "Alle Maße" in a row of its own below the three blocks of values, across the whole grid. A
+//   "Eignung" of an open "Alle Maße" in a row of its own below the three blocks of values, across the whole grid. Since
+//   30 December 2026 (operator) the note under the marks of the Ödland XXL 20 cm, on that card alone: shown on the
+//   closed card (outside "Alle Maße"), below its marks and aligned with them, in the card, clear of the values at
+//   1280 px, its two links to the three best strikers and to the cord calculator in the language. A
 //   screen reader gets per card the thumbnail by its alt text and no bar, the name as a heading of level 4 (a link only
-//   with the name), its note as a paragraph, the five values as term and definitions (the usable rod length two: the
+//   with the name), its note as a paragraph, the note under the marks as a paragraph with its two links, the five values as term and definitions (the usable rod length two: the
 //   number and its share), read as shown, the share with its hidden words ("1 von 13, berechnet", "11,7 cm", "50 % der
 //   Gesamtlänge, berechnet", "2", "9 cm", "keine Schnur"), the marks as a list, each list item its words and nothing else (the star of the ribbon not in the tree),
 //   "Alle Maße" as a group
@@ -335,6 +338,19 @@ const SEITEN = [
       'set-ours-furtif-xl-wildo-striker': 'Mit dem Wildo-Striker statt des Originalstrikers.',
       'set-bushmen-hardy-xl-optimiert': 'Von mir verlängerte Schnur.',
     } as Record<string, string>,
+    // The note under the marks (operator, 30 December 2026): its text as read, its links (text, target without base).
+    markenHinweise: {
+      'set-oedland-xxl-20-cm': {
+        text: '„Für Kinder geeignet“ bezieht sich auf die Stablänge. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
+        links: [
+          [
+            'Striker zu ersetzen',
+            'blog/striker-worauf-achten/#meine-drei-besten-striker-im-vergleich-mit-einem-günstigen-multitool-striker',
+          ],
+          ['Schnur zu verlängern', 'blog/verbindung-shockcord-worauf-achten/#rechner-schnur'],
+        ],
+      },
+    } as Record<string, { text: string; links: string[][] }>,
     // The share as a screen reader reads it and as it is shown: the words after the percentage are visually hidden
     // (docs/spec-daten.md change 1.4).
     anteil: /^(\d+) % der Gesamtlänge, berechnet$/,
@@ -366,6 +382,18 @@ const SEITEN = [
       'set-ours-furtif-xl-wildo-striker': 'With the Wildo striker instead of the original striker.',
       'set-bushmen-hardy-xl-optimiert': 'Cord extended by me.',
     } as Record<string, string>,
+    markenHinweise: {
+      'set-oedland-xxl-20-cm': {
+        text: '‘Suitable for children’ refers to the rod length. I recommend replacing the striker and lengthening the cord.',
+        links: [
+          [
+            'replacing the striker',
+            'en/blog/buying-a-striker/#my-three-best-strikers-compared-with-a-cheap-multi-tool-striker',
+          ],
+          ['lengthening the cord', 'en/blog/paracord-or-shock-cord/#rechner-schnur'],
+        ],
+      },
+    } as Record<string, { text: string; links: string[][] }>,
     anteil: /^(\d+) % of the overall length, calculated$/,
     anteilGezeigt: /^(\d+) % calculated$/,
     anteilVersteckt: 'of the overall length,',
@@ -602,6 +630,20 @@ function kartenLage() {
           kasten: kasten(m)!,
         })),
         markenListe: kasten(li.querySelector('.set-marken')),
+        // The note under the marks: its text, whether shown, its box, whether inside "Alle Maße", its links (text and
+        // address).
+        markenHinweis: (() => {
+          const el = li.querySelector<HTMLElement>('.set-marken-hinweis');
+          return el
+            ? {
+                text: gelesen(el),
+                zeigt: zeigt(el),
+                kasten: kasten(el)!,
+                inDetails: el.closest('details') !== null,
+                links: [...el.querySelectorAll('a')].map((a) => [gelesen(a), a.href]),
+              }
+            : null;
+        })(),
         details: kasten(details),
         offen: details?.open ?? null,
       };
@@ -778,6 +820,60 @@ function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
     .soft(
       karten.filter((k) => k.hinweis && !inKarte(k.hinweis.kasten, k)).map((k) => zeigen(k, k.hinweis)),
       `notes not in their card ${wann}`,
+    )
+    .toEqual([]);
+
+  // The note under the marks (operator, 30 December 2026): on the Ödland card alone, its text and links; shown with
+  // "Alle Maße" as it is (closed as delivered), not inside it and above it, below the marks and aligned with them, in
+  // the card, and not over the values.
+  // the target of a link: its path without the base path of the run, with its anchor, decoded
+  const basis = new URL(String(test.info().project.use.baseURL).replace(/\/?$/, '/')).pathname;
+  const ziel = (href: string) => {
+    const u = new URL(href);
+    return decodeURIComponent((u.pathname.startsWith(basis) ? u.pathname.slice(basis.length) : u.pathname) + u.hash);
+  };
+  expect
+    .soft(
+      karten.map((k) => [
+        k.id,
+        k.markenHinweis ? [k.markenHinweis.text, k.markenHinweis.links.map(([t, h]) => [t, ziel(h)])] : null,
+      ]),
+      `notes under the marks ${wann}`,
+    )
+    .toEqual(
+      karten.map((k) => {
+        const soll = seite.markenHinweise[k.id];
+        return [k.id, soll ? [soll.text, soll.links] : null];
+      }),
+    );
+  expect
+    .soft(
+      karten
+        .filter(({ markenHinweis: h, markenListe: m, werte: w, details: d }) => {
+          if (!h) return false;
+          const ueberWerten =
+            Math.min(h.kasten.rechts, w!.rechts) - Math.max(h.kasten.links, w!.links) > 0.5 &&
+            Math.min(h.kasten.unten, w!.unten) - Math.max(h.kasten.oben, w!.oben) > 0.5;
+          return (
+            !h.zeigt ||
+            h.inDetails ||
+            m === null ||
+            h.kasten.oben < m.unten - 0.5 ||
+            Math.abs(h.kasten.links - m.links) > 0.5 ||
+            (d !== null && h.kasten.unten > d.oben + 0.5) ||
+            ueberWerten
+          );
+        })
+        .map((k) => zeigen(k, { hinweis: k.markenHinweis, marken: k.markenListe, werte: k.werte, details: k.details })),
+      `notes under the marks not shown below the marks, outside and above „Alle Maße“, clear of the values ${wann}`,
+    )
+    .toEqual([]);
+  expect
+    .soft(
+      karten
+        .filter((k) => k.markenHinweis && !inKarte(k.markenHinweis.kasten, k))
+        .map((k) => zeigen(k, k.markenHinweis)),
+      `notes under the marks not in their card ${wann}`,
     )
     .toEqual([]);
 
@@ -1261,7 +1357,23 @@ function kartenBaum(baum: string): Baumkarte[] {
     [/^ {6}- listitem: (.*)$/, 'marken'],
     [/^ {4}- group: (.*)$/, 'gruppen'],
   ];
+  // A paragraph with links (the note under the marks): its pieces of text and the names of its links, read in order.
+  let absatz: string[] | null = null;
   for (const zeile of baum.split('\n')) {
+    if (absatz) {
+      const teil = /^ {6,}- (?:text: (.*)|link "(.*)":?)$/.exec(zeile);
+      if (teil || /^ {8,}- \/url: /.test(zeile)) {
+        if (teil) absatz.push(ausBaum(teil[1] ?? teil[2]));
+        if (teil?.[2] !== undefined) karten.at(-1)!.links.push(ausBaum(teil[2]));
+        continue;
+      }
+      karten.at(-1)!.absaetze.push(absatz.join(' ').replace(/ (?=[.,])/g, ''));
+      absatz = null;
+    }
+    if (/^ {4}- paragraph:$/.test(zeile) && karten.length > 0) {
+      absatz = [];
+      continue;
+    }
     if (/^- list:?$/.test(zeile)) continue;
     if (/^ {2}- listitem:$/.test(zeile)) {
       karten.push({
@@ -1470,8 +1582,11 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
           id: x.id,
           bilder: x.bild ? [x.bild.alt] : [],
           ueberschriften: [`heading "${x.name}" [level=4]`],
-          absaetze: x.id in seite.hinweise ? [seite.hinweise[x.id]] : [],
-          links: [],
+          absaetze: [
+            ...(x.id in seite.hinweise ? [seite.hinweise[x.id]] : []),
+            ...(x.id in seite.markenHinweise ? [seite.markenHinweise[x.id].text] : []),
+          ],
+          links: (seite.markenHinweise[x.id]?.links ?? []).map(([t]) => t),
           begriffe: labelsSoll(x.id, seite),
           definitionen: x.reihen.flatMap((r) => r.werte),
           marken: markenSoll(x.id, seite),

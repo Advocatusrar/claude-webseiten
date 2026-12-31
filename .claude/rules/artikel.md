@@ -3,9 +3,10 @@ paths:
   - 'site/src/content/blog/**'
   - 'site/src/content/blog-en/**'
   - 'site/src/content.config.ts'
-  - 'site/src/lib/{blog,labels,artikelart,verweise}.ts'
+  - 'site/src/lib/{blog,labels,artikelart,verweise,sprungknoepfe}.ts'
   - 'site/src/pages/blog/**'
-  - 'site/src/components/{ArtikelListe,ZielgruppenTags,QuellenKlappe}.astro'
+  - 'site/src/components/{ArtikelListe,ZielgruppenTags,QuellenKlappe,Sprungknoepfe}.astro'
+  - 'site/src/components/feuerstahl/**'
   - 'site/src/pages/en/blog/**'
   - 'site/src/lib/format.ts'
 ---
@@ -65,11 +66,31 @@ reichen, weil die Tags der vier Zielgruppen über dem Text eine zweite Zeile bra
 „Feuerstahl richtig benutzen“ und seine englische Fassung (28. und 29.12.2026): Erlaubnis, Brandgefahr, Löschmittel und Aufsicht
 stehen als Sicherheitscheck im Abschnitt „Worauf musst du bei der Sicherheit achten?“, nicht als eigener Abschnitt weiter
 oben; die Vorbereitungsgrafik nennt sie kurz, andere Stellen verlinken den Sicherheitscheck. Fehlersuche,
-Vorbereitungsgrafik, beschriftetes Foto und Sprunglinks kommen aus `src/components/feuerstahl/`. Wer dort im Artikel
+Vorbereitungsgrafik und beschriftetes Foto kommen aus `src/components/feuerstahl/`. Wer dort im Artikel
 die H2 des ersten Abschnitts, zum Zunder, zur Sicherheit oder zur Checkliste ändert, zieht die Anker in
-`Praxis.astro`, `Funkenhilfe.astro` und `PraxisLinks.astro` mit; unter der H2 zum Zunder muss die fette Etappenzeile
+`Praxis.astro`, `Funkenhilfe.astro` und `src/lib/sprungknoepfe.ts` mit; unter der H2 zum Zunder muss die fette Etappenzeile
 die erste Zeile bleiben. Sprungziele, die nur diese Bausteine haben (Fehlersuche, Vorbereitungsgrafik), verlinkt der
 Artikeltext nicht, weil die Markdown-Fassung sie nicht enthält.
+Beim Löschen nennt die deutsche Fassung weder den Namen der Kampagne (Smokey Bear), auch nicht im Titel der Quelle, noch
+die USA; die englische behält beides (Entscheidung vom 30.12.2026). Startstellung beim Zurückziehen: Dicht am Zunder
+liegt die Hand mit dem Striker, nicht die Stabspitze (Entscheidung vom 30.12.2026). So steht es in der Fehlersuche, im
+Schnur-Artikel und im Testprotokoll in `src/texte/testmethodik.md`. Der Punkt „Den Feuerstab möglichst nah am Zunder
+ansetzen.“ in „Feuerstahl richtig benutzen“ ist Text des Betreibers und bleibt: Er nennt den Stab, nicht die Spitze.
+
+**Knöpfe unter dem Titel** (Entscheidung des Betreibers vom 30.12.2026): Vier Artikel zeigen direkt unter der H1 zwei
+Knöpfe nebeneinander, den ersten gefüllt, den zweiten als Zweitknopf, in beiden Sprachen (`Sprungknoepfe.astro`, Tabelle
+in `src/lib/sprungknoepfe.ts`, Schlüssel ist die deutsche id). Sie stehen nicht in der Markdown-Fassung.
+
+| Artikel | 1. Knopf | 2. Knopf |
+| --- | --- | --- |
+| `feuerstahl-benutzen` | Zur Checkliste | Zur Fehlersuche |
+| `feuerstahl-worauf-achten` | Zum Set-Finder (Seite des Set-Finders) | Zur Lebensdauer (H2 „Wie lange hält ein Feuerstahl?“) |
+| `striker-worauf-achten` | Zu den Messwerten (H2 zu den elf Strikern) | Zu meinen drei besten Strikern (H2 zum Vergleich) |
+| `verbindung-shockcord-worauf-achten` | Zum Schnur-Rechner (`#rechner-schnur`) | Zu den Messwerten (H2 „Messwerte im Detail“) |
+
+Wer eine dieser Überschriften ändert, zieht den Anker in der Tabelle mit; `npm test` meldet fehlende Anker. Ein Eintrag
+für eine id, die kein veröffentlichter Artikel ist, bricht den Build ab (`pruefeSprungknoepfe()`). Die engen Abstände
+zwischen Titel und Text (`eng`) gelten nur für „Feuerstahl richtig benutzen“.
 
 **Namen des Stabs:** Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab wechseln in den Texten mit Absicht, für die
 Google-Suche; nicht vereinheitlichen. Dass die vier Namen dasselbe meinen, steht in der Bildunterschrift des

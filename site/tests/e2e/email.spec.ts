@@ -458,9 +458,12 @@ test.describe('E-Mail ohne Link', () => {
         // no bare addresses: the Markdown version names the original page as text, not as a link
         const { fehlend, anzahl } = await fehlendeLinks(page, markdownZiele(md.text ?? '', false), seite, o);
         expect(anzahl).toBeGreaterThan(0);
-        // Where the page has the cord calculator, the Markdown version links to it: the page has the calculator itself.
+        // Where the page has the cord calculator, the Markdown version links to it: the page has the calculator itself,
+        // and a link to it only in the button under the title, where the article has one (Sprungknoepfe.astro, since
+        // 30 December 2026; the buttons are not in the Markdown version).
         const rechner = (await page.locator('main [data-rechner] #rechner-schnur').count()) === 1;
-        const erlaubt = rechner ? [`${seite}#rechner-schnur (1× im Markdown, 0× als Link)`] : [];
+        const knopf = (await page.locator('main .artikel-kopf .sprungknoepfe a[href="#rechner-schnur"]').count()) > 0;
+        const erlaubt = rechner && !knopf ? [`${seite}#rechner-schnur (1× im Markdown, 0× als Link)`] : [];
         expect(fehlend, 'Linkziele aus der Markdown-Fassung ohne Link auf der Seite').toEqual(erlaubt);
       });
     }

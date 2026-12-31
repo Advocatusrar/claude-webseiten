@@ -1,7 +1,8 @@
 // „Dein Feuerstahl-Set“ / "Your ferro rod set" (FunkenSet.astro, on both start pages since 27 December 2026), rendered
 // with the Astro container: where its three lines lead, depending on the published articles the start page passes.
 // Since the operator's order of 29 December 2026 drawing and lines go from left to right: striker, cord, rod. The
-// striker always leads to the section on choosing in the striker article of the language. Cord and rod lead to the
+// striker always leads to the start of the striker article of the language, without an anchor (its question „Warum ist
+// der Schaber so wichtig?“ / "Why does the scraper matter so much?", operator, 30 December 2026). Cord and rod lead to the
 // buying guide of the language (the cord to the empty span at its point on the cord, the rod to its section on buying)
 // until their article of their own is in that list, then to that article: German verbindung-shockcord-worauf-achten and
 // feuerstahl-stablaenge, English paracord-or-shock-cord and ferro-rod-length. Any other article, also one whose slug
@@ -28,7 +29,7 @@ const ZIELE: Record<Sprache, { eigene: [string, string]; ohne: [string, string, 
   de: {
     eigene: ['verbindung-shockcord-worauf-achten', 'feuerstahl-stablaenge'],
     ohne: [
-      'blog/striker-worauf-achten/#worauf-solltest-du-bei-der-auswahl-deines-strikers-achten',
+      'blog/striker-worauf-achten/',
       'blog/feuerstahl-worauf-achten/#verbindung',
       'blog/feuerstahl-worauf-achten/#worauf-solltest-du-beim-kauf-achten',
     ],
@@ -36,7 +37,7 @@ const ZIELE: Record<Sprache, { eigene: [string, string]; ohne: [string, string, 
   en: {
     eigene: ['paracord-or-shock-cord', 'ferro-rod-length'],
     ohne: [
-      'en/blog/buying-a-striker/#what-should-you-look-for-when-choosing-your-striker',
+      'en/blog/buying-a-striker/',
       'en/blog/buying-a-ferro-rod/#tether',
       'en/blog/buying-a-ferro-rod/#what-should-you-look-for-when-buying',
     ],

@@ -31,7 +31,7 @@ export const GET: APIRoute = async () => {
     '',
   );
   z.push(
-    `Ich, ${SITE.betreiber.name}, betreibe die Website und teste Produkte selbst. Messwerte und Testergebnisse stammen ausschließlich aus eigenen Messungen und Tests; Herstellerangaben sind als solche gekennzeichnet. Jeder Artikel nennt seine Quellen mit Abrufdatum und ein Stand-Datum. Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten weder eigene Messungen noch eigene Testergebnisse. Artikel mit der Kennzeichnung „${UI.de.artikel.mitMessungen}“ enthalten meine Messungen. Sprache: Deutsch.`,
+    `Ich, ${SITE.betreiber.name}, betreibe die Website und teste Produkte selbst. Messwerte und Testergebnisse stammen ausschließlich aus eigenen Messungen und Tests; Herstellerangaben sind als solche gekennzeichnet. Jeder Artikel nennt seine Quellen mit Abrufdatum und ein Stand-Datum. Artikel mit der Kennzeichnung „Grundlagenartikel“ enthalten weder eigene Messwerte noch eigene Testergebnisse. Artikel mit der Kennzeichnung „${UI.de.artikel.mitMessungen}“ enthalten meine Messungen. Sprache: Deutsch.`,
     '',
   );
   // Current state, derived from the data at build time.

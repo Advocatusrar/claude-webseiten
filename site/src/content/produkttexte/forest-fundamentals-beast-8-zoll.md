@@ -1,6 +1,6 @@
 ---
 # TEXT VOM BETREIBER (freigegeben am 2026-12-13, Änderungen freigegeben am 2026-12-18): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
-# Das Produkt, die Maße und die Plätze kommen aus den Produktdateien (src/content/produkte), nie von Hand. Die Gesamteinschätzung
+# Das Produkt, die Maße und die Plätze kommen aus den Produktdateien (src/content/produkte), nie von Hand. Das Urteil
 # (einschaetzung) ist das eigene Urteil des Betreibers, keine Rechnung. Die Herstellerangaben unten (hersteller) sind
 # Aussagen des Herstellers mit Quelle und Abrufdatum (als Karten angezeigt); Länge und Durchmesser des Herstellers stehen
 # nur im Stab (herstellerangaben, Importskript tools/messdaten-import.py) und erscheinen nicht auf dieser Seite. Die Seite ist vom Betreiber am 2026-12-13
@@ -8,12 +8,14 @@
 # Einstieg gestrichen, Stärken-Punkt zum Striker, „viele Stäbe“, Einordnung bei „Anschläge“ und Link zum Kinder-Artikel
 # unter „Weiterführend“ entfallen) sind vom Betreiber am 2026-12-18 freigegeben.
 # Der Zusatz zur Kante für Linkshänder im Stärken-Punkt zum Striker ist vom Betreiber am 2026-12-24 freigegeben.
+# Platz 2 ist das Urteil des Betreibers vom 2026-12-30; der Titel des Kastens („Mein persönliches Urteil: …“) ist
+# freigegeben am 2026-12-30.
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
 h1: "Forest Fundamentals Beast 8: das Beast unter den Feuerstartern"
 title: "Beast 8: das Beast unter den Feuerstartern"
 description: "Forest Fundamentals Beast 8: der Alleskönner unter den Feuerstarter-Sets. Für Anfänger wie für Kinder sehr gut geeignet."
-stand: 2026-12-24
+stand: 2026-12-30
 noindex: false
 # vorteile und nachteile: Kurzfassung des Textes darunter, vom Betreiber am 2026-12-13 freigegeben (die Markierung oben
 # gilt auch für sie); der ganze Text steht darunter unter „Ausführlich“.
@@ -27,7 +29,7 @@ nachteile:
   - "Striker etwas klein und kurz, mehr Grifflänge wäre besser"
   - "Für Gewichtsbewusste eher zu groß"
 einschaetzung:
-  platz: 3
+  platz: 2
   von: 13
 einstieg: "Das Forest Fundamentals Beast 8 ist ein 20 cm langer Feuerstahl mit überraschend gutem Funkenregen. Der Hersteller hat sich gute Gedanken zu seinem Produkt gemacht und an der richtigen Stelle optimiert."
 fazit: "Das Beast 8 ist in der deutschen Szene leider nicht so bekannt. Für mich ist es um Welten vielseitiger einsetzbar als sehr kleine, kompakte Feuerstarter."

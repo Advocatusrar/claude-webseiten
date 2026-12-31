@@ -10,9 +10,12 @@
 //   although the rod file has them (my own measurements give them), none of their values in the manufacturer block, no
 //   note on the width "(W)" anywhere; my own measurement of the diameter stays, without a note; the product texts no
 //   longer carry the field `durchmesser_hinweis` (operator decision of 13 December 2026), and the schema drops it;
-// - the assessment box: the operator's own judgement, its second sentence ("Die berechneten Plätze je Messwert stehen
-//   weiter unten." / "The calculated ranks by measurement are further down.") a link to #plaetze, the id of the heading
-//   of the ranks, once on the page (operator's release of 18 December 2026);
+// - the assessment box: the operator's own judgement as its title („Mein persönliches Urteil: Platz 2 von 13 gemessenen
+//   Sets“ / "My personal verdict: 2nd place out of 13 measured sets", operator, 30 December 2026; the rank from the text,
+//   also when it changes), under it only the sentence on the ranks ("Die berechneten Plätze je Messwert stehen weiter
+//   unten." / "The calculated ranks by measurement are further down."), a link to #plaetze, the id of the heading of the
+//   ranks, once on the page (operator's release of 18 December 2026); the former „Das ist mein eigenes Urteil.“ and
+//   „Meine Gesamteinschätzung“ nowhere, nor a set ahead of it or a word on an ideal set;
 // - the ranks table: a row per measurement, then as the last row (a row header) "Gesamtplatzierung (berechnet)" /
 //   "Overall rank (calculated)" (names of the release of 18 December 2026) with the mean of the places ("Ø 3,8" / "avg. 3.8", one decimal) and its rank as
 //   mittlerePlatz() computes them from the product files, also when the measurements change; no asterisk and no line on
@@ -117,9 +120,10 @@ const SEITE = {
     staerken: 'Stärken',
     schwaechen: 'Schwächen',
     ausfuehrlich: 'Ausführlich',
-    // the assessment box: its sentences, the second one the link to the ranks
-    urteil: 'Das ist mein eigenes Urteil.',
+    // the assessment box: its title (the rank of the text), the sentence under it the link to the ranks, the old words
+    titel: (platz: number) => `Mein persönliches Urteil: Platz ${platz} von 13 gemessenen Sets`,
     zuDenPlaetzen: 'Die berechneten Plätze je Messwert stehen weiter unten.',
+    nichtMehr: ['Das ist mein eigenes Urteil', 'Gesamteinschätzung', 'Davor liegt', 'Ideal'],
     plaetze: 'Plätze je Messwert',
     // the claim whose classification the operator removed on 18 December 2026, and a classification for a changed text
     anschlaege: 'Anschläge',
@@ -146,8 +150,10 @@ const SEITE = {
     staerken: 'Strengths',
     schwaechen: 'Weaknesses',
     ausfuehrlich: 'In detail',
-    urteil: 'This is my own judgement.',
+    titel: (platz: number) =>
+      `My personal verdict: ${({ 1: '1st', 2: '2nd', 3: '3rd' } as Record<number, string>)[platz]} place out of 13 measured sets`,
     zuDenPlaetzen: 'The calculated ranks by measurement are further down.',
+    nichtMehr: ['This is my own judgement', 'overall assessment', 'is ahead of it', 'ideal'],
     plaetze: 'Ranks by measurement',
     anschlaege: 'Strikes',
     einordnung: { text: 'A classification for the test.', anker: 'how-long-does-a-ferro-rod-last' },
@@ -493,15 +499,36 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
 describe.each(['de', 'en'] as const)('assessment box and further reading (%s)', (sprache) => {
   const s = SEITE[sprache];
 
-  it('the box: the assessment, then "my own judgement" and as a link the sentence on the ranks, to #plaetze, the heading of the ranks, once', async () => {
-    const { einschaetzung: e, plaetzeIds } = await seite(sprache);
-    expect(e.absaetze.map((p) => [p.klasse, p.text]).slice(1), 'the paragraph under the title of the box').toEqual([
-      ['klein', `${s.urteil} ${s.zuDenPlaetzen}`],
+  it('the box: "my personal verdict" with the rank as its title, under it only the sentence on the ranks as a link to #plaetze, the heading of the ranks, once', async () => {
+    const daten = produkttexteAusDateien(s.sammlung as Produkttextsammlung).find((x) => x.id === s.text)!
+      .data as unknown as { einschaetzung: Record<string, number> };
+    // the operator's verdict of 30 December 2026, in both files
+    expect(daten.einschaetzung, 'the verdict of the text').toEqual({ platz: 2, von: 13 });
+    const { einschaetzung: e, plaetzeIds, main } = await seite(sprache);
+    expect(
+      e.absaetze.map((p) => [p.klasse, p.text]),
+      'the title of the box and the paragraph under it',
+    ).toEqual([
+      ['box-titel', s.titel(2)],
+      ['klein', s.zuDenPlaetzen],
     ]);
-    expect(e.absaetze[1]?.rein, 'a space between the sentence and the link').toBe(`${s.urteil} ${s.zuDenPlaetzen}`);
+    expect(e.absaetze[1]?.rein, 'nothing but the link under the title').toBe(s.zuDenPlaetzen);
     expect(e.links, 'the link in the box').toEqual([['#plaetze', s.zuDenPlaetzen]]);
     // The target: the heading of the section of the ranks, the only element with that id.
     expect(plaetzeIds, 'the elements with the id "plaetze"').toEqual([['h2', s.plaetze]]);
+    // The former words, a set ahead of it, an ideal set: nowhere on the page.
+    expect(s.nichtMehr.filter((w) => main.includes(w))).toEqual([]);
+  });
+
+  it('the box: the rank in its title is the one of the text, also when it changes', async () => {
+    const texte = produkttexteAusDateien(s.sammlung as Produkttextsammlung);
+    const t = texte.find((x) => x.id === s.text)! as unknown as { data: { einschaetzung: { platz: number } } };
+    for (const platz of [1, 3]) {
+      t.data.einschaetzung.platz = platz;
+      stand.texte[s.sammlung] = texte;
+      const { einschaetzung: e } = await seite(sprache);
+      expect(e.absaetze[0], `rank ${platz}`).toMatchObject({ klasse: 'box-titel', text: s.titel(platz) });
+    }
   });
 
   it('further reading: the articles of the text in order, then the comparison; the article on children once on the page, under the strengths', async () => {
@@ -584,7 +611,7 @@ describe('release for search engines (noindex)', () => {
     const zeilen = abschnitt(await llms());
     const beschreibung = String(produkttexteAusQuellen('de')[0]!.daten.description);
     expect(zeilen).toEqual([
-      `${ZEILE_DE}${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: 2026-12-24.${ENGLISCH}`,
+      `${ZEILE_DE}${beschreibung} Mit meinen eigenen Messungen, Plätzen je Messwert und getrennt davon den Herstellerangaben. Stand: 2026-12-30.${ENGLISCH}`,
     ]);
     const { index } = await seite('de');
     expect(index).toEqual({
@@ -650,7 +677,7 @@ describe('release for search engines (noindex)', () => {
     expect((await seite('en')).index).toEqual(NICHT);
     const zeilen = abschnitt(await llms());
     expect(zeilen).toHaveLength(1);
-    expect(zeilen![0]).toMatch(new RegExp(`^${esc(ZEILE_DE)}.*Stand: 2026-12-24\\.$`));
+    expect(zeilen![0]).toMatch(new RegExp(`^${esc(ZEILE_DE)}.*Stand: 2026-12-30\\.$`));
   });
 });
 

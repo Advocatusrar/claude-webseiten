@@ -10,8 +10,9 @@
 //   Hersteller page), in German or English, within one sentence (no full stop, question or exclamation mark, semicolon
 //   or bracket between the words). Not found, and allowed: that something is no test result
 //   ("Es sind keine Testergebnisse.", "They are not test results.", "nicht als Testergebnis"), the label of a background
-//   article ("enthält keine eigenen Testergebnisse", "contains no test results of my own", "weder eigene Messungen noch
-//   eigene Testergebnisse"), and the state line of llms.txt with tested products ("eigene Testergebnisse zu 1 Produkt
+//   article (until 30 December 2026 "enthält keine eigenen Testergebnisse", "contains no test results of my own"), the
+//   sentence of llms.txt on that label ("weder eigene Messwerte noch eigene Testergebnisse", since 30 December 2026,
+//   before with "Messungen"), and the state line of llms.txt with tested products ("eigene Testergebnisse zu 1 Produkt
 //   veröffentlicht"). "veröffentlicht" / "published" only in lower case, so that the date line of an article
 //   ("Veröffentlicht", "Published") after a label does not count.
 // - OHNE_ZUENDTESTS: "ohne Zündtests" / "without ignition tests" as a status of the measurements; only for the comparison

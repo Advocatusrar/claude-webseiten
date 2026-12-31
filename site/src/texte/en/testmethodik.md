@@ -145,7 +145,7 @@ A ferro rod produces sparks, not a flame, and therefore needs dry, fine-fibred t
 **Specifications:**
 
 - **Standard tinder:** pure cotton medical wool, without additives such as petroleum jelly or wax. For each round, 0.5 g is weighed out and teased apart loosely. All rounds in a test series use the same packet, stored closed and dry.
-- **Set-up:** The tinder lies on a fireproof surface behind a windbreak. At the start of each strike the rod tip is right at the tinder. The rod does not rest on anything; it hangs in the air.
+- **Set-up:** The tinder lies on a fireproof surface behind a windbreak. At the start of each strike the hand holding the striker is right beside the tinder. The rod does not rest on anything; it hangs in the air.
 - **Counting:** Every strike counts, including one without sparks. Ignition means an open flame on the tinder; smouldering is not enough.
 - **Maximum:** 30 strikes per round. If the tinder is not burning by then, I record ‘no ignition’.
 - **Rounds:** five, each with fresh tinder.
@@ -236,7 +236,7 @@ I do not discard unusual values without an identifiable cause. They remain in th
 
 - A round is invalid only if there is an external disturbance, such as a gust blowing away the tinder or tinder falling off the surface. I repeat that round. The invalid round stays in the test record with the reason.
 - If one block in the material removed test is markedly out of line, I first check the scale and procedure, then measure an additional block. The unusual block remains in the calculation.
-- If I change the procedure, I record the change with the date. I do not compare results from different versions without a note.
+- I do not compare results from different versions of the procedure without a note.
 
 </div>
 </details>

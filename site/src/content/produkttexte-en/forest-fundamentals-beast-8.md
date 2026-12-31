@@ -7,13 +7,14 @@
 # Datei) sind vom Betreiber am 2026-12-18 freigegeben und am 2026-12-18 nach dem deutschen Original übersetzt. Die Übersetzung dieser Änderungen wurde am 2026-12-18 von einem zweiten Agenten gegen das deutsche Original geprüft und freigegeben.
 # Der Zusatz zur Kante für Linkshänder (siehe die deutsche Datei) ist am 2026-12-24 freigegeben, übersetzt
 # und von einem zweiten Agenten gegen das deutsche Original geprüft.
+# Platz 2 (siehe die deutsche Datei) ist das Urteil des Betreibers vom 2026-12-30.
 original: "forest-fundamentals-beast-8-zoll"
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
 h1: "Forest Fundamentals Beast 8: the beast among fire starters"
 title: "Beast 8: the beast among fire starters"
 description: "Forest Fundamentals Beast 8: the all-rounder among fire-starter sets. Very well suited to beginners as well as to children."
-stand: 2026-12-24
+stand: 2026-12-30
 noindex: false
 # vorteile und nachteile: Übersetzung der Kurzfassung im deutschen Original, am 2026-12-13 von einem zweiten Agenten
 # gegen das Original geprüft.
@@ -27,7 +28,7 @@ nachteile:
   - "Striker somewhat small and short, a longer handle would be better"
   - "Rather too large for the weight-conscious"
 einschaetzung:
-  platz: 3
+  platz: 2
   von: 13
 einstieg: "The Forest Fundamentals Beast 8 is a 20 cm ferro rod with a surprisingly good shower of sparks. The manufacturer has put good thought into its product and optimised in the right place."
 fazit: "Unfortunately, the Beast 8 is not so well known in the German scene. For me it is far more versatile than very small, compact fire starters."

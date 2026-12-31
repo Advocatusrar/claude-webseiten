@@ -19,7 +19,8 @@
 // target at once. The set at 320 px with larger type (the links in one column, no arrows, no animation):
 // betreiber-bilder.spec.ts (2) and schriftgroesse-alle-seiten.spec.ts.
 //
-// (1) One page load at 320 × 800, later 360, 390, 430, 1024 and 1280 px wide at the same height and 360 × 640, under
+// (1) One page load at 320 px width, at the height where the arrows of the set end just below the screen
+//     (GELADEN_DARUNTER), later 360, 390, 430, 1024 and 1280 px wide at 800 px and 360 × 640, under
 //     the Content-Security-Policy of the web server (put on the response as in trusted-types.spec.ts, and proved in
 //     force at the end) with the clock of the page paused (page.clock): the frames of the animation come one by one
 //     when the test moves the time on, and a MutationObserver in the page records each of them with the time of the
@@ -108,7 +109,8 @@
 // The animation is drawn by a script from the time and the path in the drawing, not from the colour scheme or the
 // height of the viewport, so all of this runs in one project; (1) sets its widths at the height of the specs for larger
 // type (HOEHE), which projekt-gleich.spec.ts compares with the default type at 320, 360, 1024 and 1280 px (of the
-// widths here not at 390, 430 and 959 px, nor at 360 × 640 or the sizes held sideways, which set their own heights).
+// widths here not at 390, 430 and 959 px, nor at 360 × 640 or the sizes held sideways, which set their own heights),
+// but for the load at 320 px, whose height follows the layout of the hero (GELADEN_DARUNTER).
 import { expect, test, type Page } from '@playwright/test';
 import { cspAusNginx } from './csp';
 import { STARTSEITEN } from './hilfen';
@@ -119,6 +121,14 @@ import { seitenlage } from './ueberlauf';
 const SET = '.fs-funken';
 const LINKS = `${SET} a`;
 const START = STARTSEITEN.de;
+/**
+ * How far the lower ends of the arrows of the set lie below the screen when (1) loads the German start page at 320 px,
+ * in px: the drawing in view, the arrows nearly. The height of that load is measured for it on a page of its own at
+ * 320 × HOEHE, so the case follows the text above the card in every font. At 800 px they ended 3 px below the screen
+ * until 30 December 2026, when the room above the card shrank from --space-5 to --space-4 and they came wholly into
+ * view there.
+ */
+const GELADEN_DARUNTER = 3;
 
 /** One part of a frame: one link with its arrow. */
 type Teil = {
@@ -998,10 +1008,22 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
     page.on('console', (m) => {
       if (m.type() === 'error') fehler.push(`console: ${m.text()}`);
     });
+    // The height to load at (GELADEN_DARUNTER), measured on a page of its own before the clock is installed.
+    const vorab = await page.context().newPage();
+    await vorab.setViewportSize({ width: 320, height: HOEHE });
+    await vorab.goto(START);
+    const pfeileEnden = await vorab.evaluate(async () => {
+      await document.fonts.ready;
+      return Math.max(
+        ...[...document.querySelectorAll('.dein-set .fs-pfeil')].map((p) => p.getBoundingClientRect().bottom + scrollY),
+      );
+    });
+    await vorab.close();
+    const geladenHoehe = Math.floor(pfeileEnden - GELADEN_DARUNTER);
     const zeit = new Date('2026-12-27T08:00:00Z').getTime();
     await page.clock.install({ time: zeit });
     await page.clock.pauseAt(zeit + 1000);
-    await page.setViewportSize({ width: 320, height: HOEHE });
+    await page.setViewportSize({ width: 320, height: geladenHoehe });
     await page.goto(START);
     expect(mitRichtlinie, `the policy was not put on ${adresse}`).toBe(1);
     await page.evaluate(aufnehmen);
@@ -1013,7 +1035,7 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page: the animation
     const beimLaden = await anteile(page);
     expect(
       { zeichnung: beimLaden.zeichnung, pfeileUnterDemRand: beimLaden.pfeile < 1 },
-      `shares in view as loaded at 320 px (${anteilText(beimLaden)})`,
+      `shares in view as loaded at 320 × ${geladenHoehe} px, the arrows ending at ${pfeileEnden.toFixed(1)} px (${anteilText(beimLaden)})`,
     ).toEqual({ zeichnung: 1, pfeileUnterDemRand: true });
     const geladen = await jetzt(page);
     expect(zustand(geladen), 'as loaded').toEqual(STILL);
@@ -1566,8 +1588,9 @@ test.describe('„Dein Feuerstahl-Set“ on the German start page on a touch scr
         expect(page.context().pages(), `${wie} on link ${i + 1}: tabs`).toHaveLength(1);
       }
     }
-    // control: both kinds of link were tapped, the cord link to its article without an anchor, the striker link with one
-    expect([new URL(ziele[1]).hash, new URL(ziele[0]).hash !== '']).toEqual(['', true]);
+    // control: both kinds of link were tapped: the striker link to the start of its article (operator, 30 December
+    // 2026) and the cord link to its article without an anchor, the rod link to the buying guide with one
+    expect([new URL(ziele[0]).hash, new URL(ziele[1]).hash, new URL(ziele[2]).hash !== '']).toEqual(['', '', true]);
     expect(fehler, 'errors').toEqual([]);
   });
 });
@@ -1687,12 +1710,15 @@ test.describe('"Your ferro rod set" on the English start page on a touch screen'
       }
       expect(page.context().pages(), `tap on link ${i + 1}: tabs`).toHaveLength(1);
     }
-    // control: the cord link to its article without an anchor, the striker link with one
-    expect([new URL(ziele[1]).pathname.endsWith('/en/blog/paracord-or-shock-cord/'), new URL(ziele[1]).hash]).toEqual([
-      true,
-      '',
+    // control: the striker link to the start of its article (operator, 30 December 2026), the cord link to its article,
+    // both without an anchor; the rod link with one
+    expect(
+      [ziele[0], ziele[1]].map((z) => [new URL(z).pathname.replace(/^.*\/en\/blog\//, ''), new URL(z).hash]),
+    ).toEqual([
+      ['buying-a-striker/', ''],
+      ['paracord-or-shock-cord/', ''],
     ]);
-    expect(new URL(ziele[0]).hash).not.toBe('');
+    expect(new URL(ziele[2]).hash).not.toBe('');
     expect(fehler, 'errors').toEqual([]);
   });
 });

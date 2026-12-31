@@ -1344,6 +1344,20 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   font-size: inherit;
 }
 
+/* The marks with the note under them (src/lib/set-hinweise.ts, MARKEN_HINWEISE), one cell of the head. */
+.set-marken-block {
+  grid-area: marken;
+  min-width: 0;
+}
+
+.set-marken-hinweis {
+  max-width: none;
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 /* The marks "Für Kinder geeignet" / "Für Linkshänder geeignet": a dark green ribbon with a notched end, a gold star
    before the text (the star is decoration, aria-hidden; the text carries the meaning) and white bold type on
    --forest (8.0:1 in the light and 6.4:1 in the dark scheme, WCAG AA). The marks may stand one below the other,
@@ -1351,7 +1365,6 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
    nothing overflows at 320 px or at 200 % type; the notch of the end sits at half the height of the ribbon and
    reaches 0.7em into it, the right padding (1.3em) keeps the text clear of it, also on two lines. */
 .set-marken {
-  grid-area: marken;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 0.6rem;
@@ -1440,7 +1453,7 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
     margin-top: 0;
   }
 
-  .set-marken {
+  .set-marken-block {
     align-self: start;
   }
 }
@@ -4021,9 +4034,11 @@ legend {
     order: 1;
   }
 
-  /* Margins of flex items do not collapse: with that of the subheading the room above the card is --space-5. */
+  /* Margins of flex items do not collapse: the room above the card is the margin of the subheading, --space-4 as between
+     heading and subheading. So the three links of the card with their questions end in the first screen of a phone
+     (390 × 844 px, in Inter), also with three lines below "Striker" in German. */
   .hero .dein-set {
-    margin-block: calc(var(--space-5) - var(--space-4)) var(--space-5);
+    margin-block: 0 var(--space-5);
   }
 }
 
