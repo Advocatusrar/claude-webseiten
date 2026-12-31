@@ -82,7 +82,7 @@ const produktLd = getestet.map((p) => ({
   category: kategorien[p.data.kategorie],
   review: {
     '@type': 'Review',
-    author: autorLd(p.data.eigenerTest!.tester),
+    author: autorLd(p.data.eigenerTest!.tester, 'en'),
     publisher: organisation('en'),
     datePublished: datumIso(p.data.eigenerTest!.getestet_am),
     ...(p.data.eigenerTest!.notizen_en?.trim() ? { reviewBody: p.data.eigenerTest!.notizen_en } : {}),

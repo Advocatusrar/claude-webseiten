@@ -19,17 +19,24 @@ export interface Vorschau {
 const OG = { breite: 1200, hoehe: 630 } as const;
 
 /**
- * Preview image of an article from its title image: 1200 × 630 JPEG (link previews do not all
- * show AVIF or WebP), cut from the middle. The alt text names the site (in the language of the
- * article), like the default preview image does.
+ * Preview image of an article or product page from its photo: 1200 × 630 JPEG (link previews do not all
+ * show AVIF or WebP), cut from the middle. The photo is the title image of the page, or, with
+ * `art: 'vorschaubild'`, one that only serves as preview (the page does not show it as title image).
+ * The alt text names which of the two it is and the site (in the language of the page), like the
+ * default preview image does.
  */
 export async function artikelVorschau(
   bild: ImageMetadata,
   alt: string,
   site: URL | undefined,
   sprache: Sprache = 'de',
+  art: 'titelbild' | 'vorschaubild' = 'titelbild',
 ): Promise<Vorschau> {
-  if (bild.width < OG.breite) throw new Error(`Titelbild ${bild.src}: mindestens ${OG.breite} px breit nötig`);
+  const nurVorschau = art === 'vorschaubild';
+  if (bild.width < OG.breite)
+    throw new Error(
+      `${nurVorschau ? 'Vorschaubild' : 'Titelbild'} ${bild.src}: mindestens ${OG.breite} px breit nötig`,
+    );
   const bildDaten = await getImage({
     src: bild,
     width: OG.breite,
@@ -44,7 +51,10 @@ export async function artikelVorschau(
     breite: OG.breite,
     hoehe: OG.hoehe,
     typ: 'image/jpeg',
-    alt: sprache === 'en' ? `Title image at ${SITE_EN.name}: ${alt}` : `Titelbild bei ${SITE.name}: ${alt}`,
+    alt:
+      sprache === 'en'
+        ? `${nurVorschau ? 'Preview' : 'Title'} image at ${SITE_EN.name}: ${alt}`
+        : `${nurVorschau ? 'Vorschaubild' : 'Titelbild'} bei ${SITE.name}: ${alt}`,
   };
 }
 

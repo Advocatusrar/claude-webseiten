@@ -27,16 +27,31 @@ export async function alleArtikelEn(): Promise<ArtikelEn[]> {
 }
 
 /**
+ * An article has a title image or a preview-only image, not both: the preview-only one would silently take the place of
+ * the title image in the link previews. Checked here and not in the schema, which stays a plain object.
+ */
+function mitEinemFoto<T extends ArtikelAlle>(artikel: T[]): T[] {
+  for (const { collection, id, data } of artikel)
+    if (data.titelbild && data.vorschaubild)
+      throw new Error(
+        `${collection}/${id}: „titelbild“ und „vorschaubild“ schließen sich aus. Ein Titelbild ist schon das Vorschaubild, also „vorschaubild“ entfernen.`,
+      );
+  return artikel;
+}
+
+/**
  * Articles that get an HTML page: in `astro dev` also drafts (so authors can
  * preview them, marked as draft and noindex), in the build only published ones.
  */
 export async function artikelSeiten(): Promise<Artikel[]> {
-  return import.meta.env.DEV ? neuesteZuerst(await getCollection('blog')) : alleArtikel();
+  return mitEinemFoto(import.meta.env.DEV ? neuesteZuerst(await getCollection('blog')) : await alleArtikel());
 }
 
 /** Same for English articles: drafts only in `astro dev`. */
 export async function artikelSeitenEn(): Promise<ArtikelEn[]> {
-  return import.meta.env.DEV ? neuesteZuerst(await getCollection('blog-en'), 'en') : alleArtikelEn();
+  return mitEinemFoto(
+    import.meta.env.DEV ? neuesteZuerst(await getCollection('blog-en'), 'en') : await alleArtikelEn(),
+  );
 }
 
 /** The articles of one language: German or English. */

@@ -91,7 +91,17 @@ const fotoEigenschaften = titelbild && {
   class: 'titelbild',
 };
 const Titelfoto = mitPraxis ? PraxisFoto : Foto;
-const vorschau = titelbild ? await artikelVorschau(titelbild.bild, titelbild.alt, Astro.site) : undefined;
+// Preview image for sharing and structured data: `vorschaubild` (not shown as a title image), otherwise the title image.
+const vorschaufoto = data.vorschaubild ?? data.titelbild;
+const vorschau = vorschaufoto
+  ? await artikelVorschau(
+      fotoAusArtikel(vorschaufoto.bild),
+      vorschaufoto.alt,
+      Astro.site,
+      'de',
+      data.vorschaubild ? 'vorschaubild' : 'titelbild',
+    )
+  : undefined;
 
 const jsonLd: Record<string, unknown>[] = [
   {

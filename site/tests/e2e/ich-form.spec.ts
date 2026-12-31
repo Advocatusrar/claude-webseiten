@@ -6,7 +6,8 @@
 // the name from SITE.betreiber.name; the publisher stays the site, in the language of the article
 // ("Sparks & Steel" for English articles, as the English start page names it). Since 31 December 2026 (M44) the name
 // in the author line of every article links the operator's page in the language of the article (/ueber-mich/,
-// /en/about/), checked for every published article, German and English. The English pages under /en/
+// /en/about/), checked for every published article, German and English, and the person in the JSON-LD names that page
+// as `url` (M45), exactly as the page names itself in its canonical link. The English pages under /en/
 // follow the same rule in English (docs/spec-englisch.md, item 9): no "we", "us", "our…" or
 // "editorial team" (patterns in ich-form.ts; "US" in capitals, the country, stays allowed).
 //
@@ -132,6 +133,16 @@ test.describe('Ich-Form', () => {
       );
     }
 
+    // the operator's page in each language, as it names itself (absolute, with the address of the site)
+    const autorAdresse = {} as Record<Sprache, string>;
+    for (const sprache of ['de', 'en'] as const) {
+      const abruf = crawl.abrufe.find((a) => ohneBasisPfad(a.url, baseURL!) === AUTOR_SEITE[sprache]);
+      const canonical = /<link rel="canonical" href="([^"]+)"/.exec(abruf?.text ?? '')?.[1];
+      expect(canonical, `canonical von /${AUTOR_SEITE[sprache]}`).toMatch(/^https?:\/\/[^/]+\//);
+      expect(canonical!.endsWith(`/${AUTOR_SEITE[sprache]}`), canonical).toBe(true);
+      autorAdresse[sprache] = canonical!;
+    }
+
     for (const p of artikel) {
       await test.step(p, async () => {
         const sprache = spracheAusPfad(ohneBasisPfad(p, baseURL!));
@@ -139,7 +150,7 @@ test.describe('Ich-Form', () => {
         const abruf = crawl.abrufe.find((a) => pfad(a.url) === p);
         const posting = jsonLd(abruf).filter((k) => k['@type'] === 'BlogPosting');
         expect(posting).toHaveLength(1);
-        expect(posting[0].author).toEqual({ '@type': 'Person', name: AUTOR });
+        expect(posting[0].author).toEqual({ '@type': 'Person', name: AUTOR, url: autorAdresse[sprache] });
         expect(posting[0].publisher).toEqual(website[sprache]);
 
         const md = crawl.abrufe.find((a) => pfad(a.url) === p.replace(/\/$/, '.md'));

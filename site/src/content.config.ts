@@ -29,6 +29,9 @@ const quelle = z.object({
   hinweis: z.string().trim().min(1).optional(),
 });
 
+// Path of a photo in src/assets/bilder relative to the article.
+const fotoPfad = z.string().regex(/^\.\.\/\.\.\/assets\/bilder\/[a-z0-9-]+\.(?:jpe?g|png|webp)$/);
+
 // Fields of an article, shared by the German collection `blog` and the English collection
 // `blog-en`: an English article has the same fields (texts in English) and one more, `original`.
 const artikelFelder = {
@@ -59,12 +62,17 @@ const artikelFelder = {
   // credits list is docs/bildnachweise.md).
   titelbild: z
     .object({
-      bild: z.string().regex(/^\.\.\/\.\.\/assets\/bilder\/[a-z0-9-]+\.(?:jpe?g|png|webp)$/),
+      bild: fotoPfad,
       alt: z.string().trim().min(10).max(250),
       quelle: z.string().trim().min(1).optional(),
       quelle_url: z.url().optional(),
     })
     .optional(),
+  // Preview image only (og:image and BlogPosting.image), for an article without a title image whose photo already
+  // stands in the text: the page does not show it again. At least 1200 px wide, cut to 1200 × 630 from the middle.
+  // `alt` is word for word the one of the photo in the text, hence the higher limit.
+  // Not together with `titelbild`: the build stops (src/lib/blog.ts).
+  vorschaubild: z.object({ bild: fotoPfad, alt: z.string().trim().min(10).max(300) }).optional(),
   draft: z.boolean().default(false),
 };
 

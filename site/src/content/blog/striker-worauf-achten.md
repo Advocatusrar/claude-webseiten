@@ -39,6 +39,9 @@ quellen:
 faq:
   - frage: "Brauchen Linkshänder einen besonderen Striker?"
     antwort: "Achte vor allem auf die Kanten. Ein Striker mit zwei oder vier scharfen Kanten lässt sich nach meiner Auswertung mit beiden Händen nutzen, das gilt für sieben von elf Strikern, die ich gemessen habe."
+vorschaubild:
+  bild: "../../assets/bilder/striker-favoriten.jpg"
+  alt: "Drei Striker liegen auf einer Baumscheibe. Oben liegt einer mit schwarzem Griff und der Aufschrift „The Bear Essentials“, darunter einer mit grauem Griff und der Aufschrift „wildo“. Unten liegt einer mit schwarzem Griff, daneben eine orangefarbene Kappe."
 ---
 
 Die Macht des Strikers möge mit dir sein =)

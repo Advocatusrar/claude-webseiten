@@ -1,11 +1,13 @@
 import { SITE } from '../site';
+import { autorPfad } from './autor';
 import type { Vorschau } from './bilder';
 import { SPRACHEN, seitenPfad, type Sprache } from './sprache';
 import { absoluteUrl } from './url';
 
 /**
  * Default preview image for link previews and structured data (public/og-bild.png, 1200 × 630):
- * the logo on the page background. Articles with a title image use that instead (src/lib/bilder.ts).
+ * the logo on the page background. Articles with a title image or a `vorschaubild` use that photo instead
+ * (src/lib/bilder.ts).
  */
 export const VORSCHAUBILD = {
   pfad: 'og-bild.png',
@@ -51,9 +53,13 @@ export function organisation(sprache: Sprache) {
 
 export const ORGANISATION = organisation('de');
 
-/** Author for BlogPosting JSON-LD, matching the visible "Autor" line: always a person. */
-export function autorLd(autor: string) {
-  return { '@type': 'Person', name: autor.trim() };
+/**
+ * Author for BlogPosting JSON-LD, matching the visible "Autor" line: always a person. The operator with the address of
+ * his page in the given language, like the link in that line (src/lib/autor.ts).
+ */
+export function autorLd(autor: string, sprache: Sprache = 'de') {
+  const pfad = autorPfad(autor, sprache);
+  return { '@type': 'Person', name: autor.trim(), ...(pfad !== undefined && { url: absoluteUrl(pfad) }) };
 }
 
 export interface Krume {

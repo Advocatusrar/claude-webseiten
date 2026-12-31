@@ -89,10 +89,10 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
    Markdown-Fassung `/en/blog/<englischer-slug>.md`. Er muss nicht dem deutschen Slug entsprechen; steht für den
    Artikel aber schon ein Slug in `docs/glossar.md` („Artikel und ihre englischen Adressen“), genau den nehmen, weil bestehende Links schon dorthin zeigen.
 2. `original:` auf den Slug des deutschen Artikels setzen (Dateiname in `src/content/blog/` ohne `.md`).
-3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`. `pubDate` ist das
+3. Frontmatter vom Original übernehmen und übersetzen: `title`, `description`, `faq`, `titelbild.alt`, `vorschaubild.alt`. `pubDate` ist das
    Veröffentlichungsdatum der englischen Fassung (nicht das des Originals, nicht nach heute). Unverändert
    bleiben `stand` und `updatedDate` (aus dem Original), `autor`, `testbasiert`, `messungen`, `themen` und `zielgruppen`
-   (die deutschen IDs; die englischen Namen kommen aus `src/lib/labels.ts`), `quellen` (URL und Abrufdatum wie im Original) und `titelbild.bild`.
+   (die deutschen IDs; die englischen Namen kommen aus `src/lib/labels.ts`), `quellen` (URL und Abrufdatum wie im Original), `titelbild.bild` und `vorschaubild.bild`.
    **Quellentitel bleiben, wie das Original sie schreibt** (auch ein deutscher Titel wird nicht übersetzt). Die
    Klammerzusätze der Website an Quellentiteln („(Herstellerseite)“, „(Spiegelkopie)“, „(Synonymgruppe mit …)“) sind
    keine Titel, sondern eigene Hinweise der Website: Sie werden übersetzt, nach `docs/glossar.md`

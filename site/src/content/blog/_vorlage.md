@@ -28,6 +28,11 @@ faq:
 #   alt: "[Was auf dem Foto zu sehen ist]"
 #   quelle: "[Quelle und Lizenz, z. B. Pexels, Pexels-Lizenz]"
 #   quelle_url: "[Adresse der Seite des Fotos]"
+# Vorschaubild (optional): nur ohne Titelbild, wenn ein Foto aus dem Text beim Teilen und in den strukturierten Daten
+# stehen soll. Die Seite zeigt es dafür nicht noch einmal. Alt-Text wörtlich wie im Text, Foto mindestens 1200 px breit.
+# vorschaubild:
+#   bild: ../../assets/bilder/[name].jpg
+#   alt: "[Alt-Text des Fotos im Text]"
 draft: true                  # auf false setzen (oder Zeile löschen), wenn der Artikel fertig ist
 ---
 

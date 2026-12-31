@@ -73,8 +73,8 @@ const krumen: Krume[] = [
   { name: data.title, pfad: pfadeEn.artikel(eintrag.id) },
 ];
 
-// The title image is also the preview image of the article; without one, the site's default.
-// The article on using a ferro rod shows the labelled set on the page instead (and keeps its title image for
+// The title image is also the preview image of the article; without one, `vorschaubild` or else the site's default
+// (see below). The article on using a ferro rod shows the labelled set on the page instead (and keeps its title image for
 // sharing, as the German page does), with the components of components/feuerstahl/.
 const mitPraxis = data.original === 'feuerstahl-benutzen';
 const titelbild = data.titelbild ? { bild: fotoAusArtikel(data.titelbild.bild), alt: data.titelbild.alt } : undefined;
@@ -97,7 +97,17 @@ const fotoEigenschaften = titelbild && {
   class: 'titelbild',
 };
 const Titelfoto = mitPraxis ? PraxisFoto : Foto;
-const vorschau = titelbild ? await artikelVorschau(titelbild.bild, titelbild.alt, Astro.site, 'en') : undefined;
+// Preview image for sharing and structured data: `vorschaubild` (not shown as a title image), otherwise the title image.
+const vorschaufoto = data.vorschaubild ?? data.titelbild;
+const vorschau = vorschaufoto
+  ? await artikelVorschau(
+      fotoAusArtikel(vorschaufoto.bild),
+      vorschaufoto.alt,
+      Astro.site,
+      'en',
+      data.vorschaubild ? 'vorschaubild' : 'titelbild',
+    )
+  : undefined;
 
 const jsonLd: Record<string, unknown>[] = [
   {
@@ -107,7 +117,7 @@ const jsonLd: Record<string, unknown>[] = [
     description: data.description,
     datePublished: datumIso(data.pubDate),
     dateModified: datumIso(zuletztGeaendert(eintrag)),
-    author: autorLd(data.autor),
+    author: autorLd(data.autor, 'en'),
     publisher: organisation('en'),
     image: vorschau
       ? { '@type': 'ImageObject', url: vorschau.url, width: vorschau.breite, height: vorschau.hoehe }

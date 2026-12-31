@@ -43,11 +43,18 @@ Optional: `updatedDate`, `autor` (Standard „Andreas Bauer“, kommt aus
 `SITE.betreiber.name` in `src/site.ts`; in den strukturierten Daten steht der Autor
 immer als Person), `testbasiert` und `messungen` (Standard je `false`), `faq`
 (Liste aus `frage`/`antwort`), `titelbild` (`bild`, `alt`, optional `quelle` und
-`quelle_url`; Foto in `src/assets/bilder/`, Ablauf im Skill `neuer-blogartikel`), `draft`
+`quelle_url`; Foto in `src/assets/bilder/`, Ablauf im Skill `neuer-blogartikel`), `vorschaubild` (`bild`, `alt`; siehe
+unten), `draft`
 (`true` = wird nicht veröffentlicht; mit `npm run dev` als „Entwurf“ ansehbar).
 
 **Autorname** (Entscheidung vom 31.12.2026): Unter der Überschrift verlinkt der Name auf „Über mich“ (englisch „About me“),
 aber nur, wenn `autor` der Betreiber ist (`autorPfad()` in `src/lib/autor.ts`). Andere Namen stehen ohne Link da.
+Unter derselben Bedingung nennt der Autor in den strukturierten Daten diese Seite als `url` (`autorLd()`).
+
+**Vorschaubild ohne Titelbild** (Entscheidung vom 31.12.2026): Steht das Foto eines Artikels ohne `titelbild` schon im Text,
+nennt `vorschaubild` es nur für `og:image` und die strukturierten Daten, die Seite zeigt es nicht noch einmal. Der Alt-Text ist
+wörtlich der des Fotos im Text. Heute nur der Striker-Artikel, in beiden Sprachen; der Schnur-Artikel bleibt beim Logo, bis
+es ein Foto gibt. Ohne beide Felder gilt `public/og-bild.png`.
 
 **Quellenlisten** mit mehr als fünf Einträgen stehen eingeklappt unter der sichtbaren Überschrift, mit der
 Anzahl im Aufklapper („Alle 23 Quellen“ / „All 23 sources“), in beiden Sprachen und für jeden Artikel

@@ -104,7 +104,9 @@ Beginnt der Artikeltext mit der H2 „Kurz gesagt“ (englisch „In short“), 
 direkt hinter diesem ersten Abschnitt, vor der zweiten H2 (`site/src/lib/kurz-gesagt.ts`,
 `site/src/components/Ueberschriften.astro`); die H1 bleibt im Kopf, am Text ändert sich nichts. Gibt es
 keine zweite H2 auf oberster Ebene, steht das Foto vor dem Text. Die Seite nutzt es als Vorschaubild
-(`og:image`, 1200 × 630) und für `BlogPosting.image`. Ohne Titelbild nimmt sie das Vorschaubild der Seite mit dem Logo.
+(`og:image`, 1200 × 630) und für `BlogPosting.image`. Ohne Titelbild nimmt sie dafür das Foto aus `vorschaubild`
+(nur wenn es schon im Text steht, siehe `.claude/rules/artikel.md`; `titelbild` und `vorschaubild` zugleich brechen den
+Build ab), sonst das Vorschaubild der Seite mit dem Logo.
 
 Weitere Fotos im Text stehen als Markdown-Bild an der passenden Stelle, mit Pfad relativ zum
 Artikel: `![Alt-Text](../../assets/bilder/<name>.jpg)`. Sie werden höchstens 576 px hoch und
