@@ -6,14 +6,21 @@
 // "a fire-lighting course with me": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
 // Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
 // gives the course. The statements that depend on data are computed, as on the German page: the suitability of the
-// measured sets for children and whether the rods of the other sets are shorter than the threshold of that rating.
+// measured sets for children, the sentence restricting it for the Ödland XXL 20 cm and whether the rods of the other sets
+// are shorter than the threshold of that rating. The link to the set finder takes the choice of the calculator, as on the
+// German page.
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RechnerAlter from '../../components/RechnerAlter.astro';
 import { SITE_EN } from '../../site';
 import { getCollection } from 'astro:content';
 import { alleArtikelEn, fuerZielgruppe } from '../../lib/blog';
-import { alleStaebeKuerzer, kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../../lib/messdaten';
+import {
+  alleStaebeKuerzer,
+  kinderEignungGemessenerInTabelle,
+  kinderEignungGemessenerSets,
+  messdaten,
+} from '../../lib/messdaten';
 import regeln from '../../data/set-regeln.json';
 import { produktseitenAdressen, produktseitenNamen } from '../../lib/produktseiten';
 import { artikelpaare } from '../../lib/artikelpaare';
@@ -42,6 +49,11 @@ const kinderGruppen = [
   { sets: eignung.eingeschraenkt, einzahl: 'is', mehrzahl: 'are', text: 'of only limited suitability for children' },
   { sets: eignung.nein, einzahl: 'is', mehrzahl: 'are', text: 'not suitable for children' },
 ].filter((g) => g.sets.length > 0);
+// Translation of the German page: the restriction on the Ödland, under the same condition.
+const oedland = 'set-oedland-xxl-20-cm';
+const oedlandEinschraenken =
+  eignung.ja.some((s) => s.id === oedland) &&
+  messdaten(produkte, 'en').sets.find((s) => s.id === oedland)?.striker.m.scharfe_kanten === 1;
 const ungeprueftSets = eignung.ungeprueft.length;
 // "The rods of the other sets are shorter than ..." only while that is true of every one of them; the threshold is the
 // one of the rating (src/data/set-regeln.json). Otherwise the page only says that they are not checked.
@@ -176,6 +188,9 @@ const jsonLd = [
               </>
             ))}{' '}
             {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}
+            {oedlandEinschraenken &&
+              g.sets === eignung.ja &&
+              'For the Ödland XXL, this applies only to the rod length: its striker has only one sharp edge. For this set I recommend a different striker and a longer cord. '}
           </>
         ))}
         {kinderGruppen.length > 0 &&
@@ -184,7 +199,10 @@ const jsonLd = [
             <>
               The rods of the other measured sets are shorter than{' '}
               {zahlSprache(regeln.kinder_min_gesamtlaenge_cm, 'en')}&nbsp;cm. The{' '}
-              <a href={url(pfadeEn.setFinder)}>set finder</a> shows which sets suit older children best.{' '}
+              <a href={url(pfadeEn.setFinder)} data-finder-link>
+                set finder
+              </a>{' '}
+              shows which sets suit older children best.{' '}
             </>
           ) : (
             'For the other measured sets, this has not been checked yet. '

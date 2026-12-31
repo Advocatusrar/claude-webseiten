@@ -4804,7 +4804,9 @@ legend {
 }
 
 .karte-eig {
-  padding: var(--space-3) var(--space-4);
+  /* At the sides never more than a share of the viewport: with large type on a narrow phone the words need the room. At
+     the default size this is --space-4 from 320 px on. */
+  padding: var(--space-3) min(var(--space-4), 5vw);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -4821,11 +4823,19 @@ legend {
   list-style: none;
 }
 
+/* A text whose longest word does not fit beside the icon (large type on a narrow screen) goes below it and takes the
+   whole width, so the page does not scroll sideways (WCAG 1.4.10); max-width lets a word still longer than that break. */
 .karte-eig li {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   align-items: flex-start;
   padding-block: var(--space-1);
+}
+
+.karte-eig li > span {
+  flex: 1 1 0;
+  max-width: 100%;
 }
 
 .eig-icon {

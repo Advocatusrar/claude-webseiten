@@ -13,6 +13,7 @@ import daten from '../../src/data/rechner.json';
 import { parseFrontmatter } from 'astro/markdown';
 import {
   altersAnzeige,
+  altersgruppeId,
   altersgruppeText,
   anteilAnnahmen,
   berechneLebensdauer,
@@ -730,6 +731,18 @@ describe('Altersrechner', () => {
     expect(altersgruppeText(gruppen.at(-1)!, hoechstes)).toBe('ab 18 Jahren');
     expect(highestAge(gruppen)).toBe(hoechstes);
     expect(hoechstesAlter([])).toBe(0);
+  });
+
+  it('gives each group the id of the set finder (also in the fragment of its address, 31 December 2026): "von-bis", the group reaching the highest age "ab" and its youngest age', () => {
+    // written out: the values of the age dropdown of the set finder (tests/e2e/setfinder-erwartung.ts)
+    expect(gruppen.map((g) => altersgruppeId(g, gruppen))).toEqual(['5-8', '9-11', '12-14', '15-17', 'ab18']);
+    const andere: Altersgruppe[] = [
+      { von: 3, bis: 6, laenge_mm: { min: 1 } },
+      { von: 7, bis: 99, laenge_mm: { min: 2 } },
+    ];
+    expect(andere.map((g) => altersgruppeId(g, andere))).toEqual(['3-6', 'ab7']);
+    // measured against the list it is given: alone, the first group reaches the highest age
+    expect(altersgruppeId(andere[0], [andere[0]])).toBe('ab3');
   });
 });
 

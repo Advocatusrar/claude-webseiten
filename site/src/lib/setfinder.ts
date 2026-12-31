@@ -39,7 +39,7 @@ import { messdaten, mittlerePlatz, PLATZ_WERT, platzeFuerWert, type PlatzMesswer
 import type { Sprache } from './sprache';
 import regeln from '../data/set-regeln.json';
 import rechner from '../data/rechner.json';
-import { hoechstesAlter, type RechnerDaten } from './rechner';
+import { altersgruppeId, type RechnerDaten } from './rechner';
 
 /**
  * The three choices of the page. The age groups are those of the age calculator (src/data/rechner.json), the start value
@@ -60,7 +60,7 @@ export type Zweck = (typeof ZWECKE)[number];
 export function altersgruppeDaten(alter: Altersgruppe): { von: number; bis: number; mindestlaengeMm: number } {
   const gruppen = (rechner as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
   const gruppe = gruppen[ALTERSGRUPPEN.indexOf(alter)];
-  const id = gruppe && (gruppe.bis >= hoechstesAlter(gruppen) ? `ab${gruppe.von}` : `${gruppe.von}-${gruppe.bis}`);
+  const id = gruppe && altersgruppeId(gruppe, gruppen);
   if (gruppen.length !== ALTERSGRUPPEN.length || id !== alter || gruppe.laenge_mm.min === undefined)
     throw new Error(
       `Set finder: the age groups of src/data/rechner.json do not match the choices ${ALTERSGRUPPEN.join(', ')}`,

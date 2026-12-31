@@ -41,7 +41,15 @@
 //   paragraph with all its links in order for every combination of groups (one set each with the rest unchecked, or
 //   every set rated), for no set rated, for one to three sets "ja", for a set "nein" or "eingeschraenkt" beside a rod
 //   and striker rated "ja" (never named), and with the real data (expectations derived from the files, so a new rating
-//   or import does not break it; the Beast 8 among the sets "ja"); it still recommends nothing in the positive;
+//   or import does not break it; the Beast 8 among the sets "ja"); it still recommends nothing in the positive, but for
+//   the operator's restriction on the Ödland (31 December 2026, written out): right after the sentence of the sets
+//   rated "ja" „Beim Ödland gilt das nur für die Stablänge: Der Striker hat nur eine scharfe Kante. Ich empfehle dort
+//   einen anderen Striker und eine längere Schnur.“ (English as in docs/glossar.md), only while the measured set Ödland
+//   XXL 20 cm is rated "ja" and the striker it names has exactly one measured sharp edge (read from the products here):
+//   not with the set rated otherwise, with its striker at 0 or 2 edges or without the value, nor for another set rated
+//   "ja" with one edge; its last sentence the one positive recommendation, of no product;
+// - as delivered, the link to the set finder in that paragraph has no fragment and is the one link marked
+//   data-finder-link (the script of the calculator adds the choice: tests/e2e/nach-dem-feuerkurs.spec.ts);
 // - the paragraph on the sets adds the pointer to the column "Kinderfreundlich" / "Child-friendly" of the product table
 //   once a product in that table that has measurements (a measured product with a test of its own) has a value there
 //   other than "ungeprueft" (the product table of the comparison then shows it); a product without measurements and one
@@ -192,6 +200,13 @@ const SEITE = {
         `${namen} ${eins ? 'ist' : 'sind'} nur eingeschränkt für Kinder geeignet.`,
       nein: (namen: string, eins: boolean) => `${namen} ${eins ? 'ist' : 'sind'} nicht für Kinder geeignet.`,
     },
+    /**
+     * The operator's restriction on the Ödland (31 December 2026, his wording), right after the sentence of the sets
+     * rated "ja", and its last sentence: the one sentence on recommending that is no negation, and it names no product.
+     */
+    oedland:
+      'Beim Ödland gilt das nur für die Stablänge: Der Striker hat nur eine scharfe Kante. Ich empfehle dort einen anderen Striker und eine längere Schnur.',
+    oedlandEmpfehlung: 'Ich empfehle dort einen anderen Striker und eine längere Schnur.',
     /** The old sentence on supervision of the paragraph on the sets (until 18 December 2026), never on the page. */
     aufsicht: 'Kinder schlagen Funken immer nur unter Aufsicht.',
     uebrige: 'Bei den übrigen gemessenen Sets ist das noch nicht geprüft.',
@@ -254,6 +269,11 @@ const SEITE = {
         `${namen} ${eins ? 'is' : 'are'} of only limited suitability for children.`,
       nein: (namen: string, eins: boolean) => `${namen} ${eins ? 'is' : 'are'} not suitable for children.`,
     },
+    // docs/glossar.md, the translation of 31 December 2026: the product name „Ödland XXL“, since the bare „Ödland“ cannot
+    // stand on an English page (sprachen.spec.ts; docs/glossar.md on the Ödland in the article on children)
+    oedland:
+      'For the Ödland XXL, this applies only to the rod length: its striker has only one sharp edge. For this set I recommend a different striker and a longer cord.',
+    oedlandEmpfehlung: 'For this set I recommend a different striker and a longer cord.',
     aufsicht: 'Children only ever strike sparks under supervision.',
     uebrige: 'For the other measured sets, this has not been checked yet.',
     kuerzer: (cm: string) =>
@@ -372,10 +392,11 @@ function kinderErwartet(sprache: Sprache, produkte: readonly Produkt[]) {
   });
   const kuerzer = staebe.length > 0 && staebe.every((cm) => cm !== undefined && cm < schwelle);
   const setFinder = gruppen.length > 0 && offen > 0 && kuerzer;
+  const oedland = oedlandEingeschraenkt(produkte);
   const saetze = [
     soll.einleitung,
     ...(gruppen.length === 0 ? [soll.ungeprueft, soll.bisDahin] : []),
-    ...gruppen.map((g) =>
+    ...gruppen.flatMap((g) => [
       soll.gruppen[g.wert](
         verbinden(
           sprache,
@@ -383,15 +404,32 @@ function kinderErwartet(sprache: Sprache, produkte: readonly Produkt[]) {
         ),
         g.sets.length === 1,
       ),
-    ),
+      // right after the sentence of the sets rated "ja"
+      ...(g.wert === 'ja' && oedland ? [soll.oedland] : []),
+    ]),
     ...(gruppen.length > 0 && offen > 0 ? [kuerzer ? soll.kuerzer(soll.zahl(schwelle)) : soll.uebrige] : []),
     soll.verweis.satz,
   ];
-  return { absatz: saetze.join(' '), genannt: gruppen.flatMap((g) => g.sets), gruppen, offen, setFinder };
+  return { absatz: saetze.join(' '), genannt: gruppen.flatMap((g) => g.sets), gruppen, offen, setFinder, oedland };
 }
 
 /** The id of a referenced product (a string in the file, { id } through the schema). */
 const kennung = (ref: unknown) => (typeof ref === 'string' ? ref : (ref as { id: string } | undefined)?.id);
+
+/** The measured set the operator's restriction of 31 December 2026 names, by its id. */
+const OEDLAND = 'set-oedland-xxl-20-cm';
+
+/**
+ * Whether the page restricts the rating of the Ödland (operator, 31 December 2026): only while the measured set Ödland
+ * XXL 20 cm is rated "ja" and the striker it names has exactly one measured sharp edge (read from the products here).
+ */
+function oedlandEingeschraenkt(produkte: readonly Produkt[]): boolean {
+  const set = produkte.find((p) => p.id === OEDLAND);
+  const messungen = set?.data.messungen;
+  if (!set || set.data.kategorie !== 'set' || !messungen || set.data.kinderfreundlich !== 'ja') return false;
+  const striker = produkte.find((p) => p.id === kennung(messungen.striker));
+  return striker?.data.messungen?.scharfe_kanten === 1;
+}
 
 /** The paragraph on the measured sets (the one that starts with its first sentence): its text and its links. */
 function kinderAbsatz(main: string, sprache: Sprache) {
@@ -700,9 +738,23 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
     // no other product named (a set shares its name with its rod and striker, or names its striker: "… + Sharpal 129N")
     const erlaubt = new Set(erwartet.genannt.flatMap((b) => [b.eigenerName, b.anzeige]));
     expect(produktnamen().filter((n) => inhalt.includes(n) && ![...erlaubt].some((e) => e.includes(n)))).toEqual([]);
-    // every sentence on recommending is still a negation
+    // every sentence on recommending is still a negation, but the last sentence of the restriction on the Ödland
+    // (operator, 31 December 2026), which recommends another striker and a longer cord, no product; with the real data
+    // it stands (control)
+    expect(erwartet.oedland, 'the restriction on the Ödland with the real data').toBe(true);
     const empfehlungen = inhalt.split(/(?<=[.!?])\s+/).filter((s) => soll.empfehlen.test(s));
-    expect(empfehlungen.filter((s) => !soll.verneint.test(s))).toEqual([]);
+    expect(empfehlungen.filter((s) => !soll.verneint.test(s))).toEqual([soll.oedlandEmpfehlung]);
+  });
+
+  it('as delivered, the link to the set finder has no fragment (the script of the calculator adds the choice) and is the one link marked for that script', async () => {
+    const html = await seite(sprache);
+    // data-finder-link: the mark setzeFinderLink() looks for (src/lib/finder-fragment.ts)
+    const markiert = links(html).filter((l) => l['data-finder-link'] !== undefined);
+    expect(
+      markiert.map((l) => [l.text, l.href]),
+      'links marked for the script',
+    ).toEqual([[soll.setFinder.link, url(soll.setFinder.pfad)]]);
+    expect(html, 'a fragment of the set finder in the delivered page').not.toMatch(/#(?:alter|hand|zweck)=/);
   });
 
   it('says nothing about the course: the word only in the trail, the H1 and the neutral first sentence; no age and no rod length of a rule outside the calculator', async () => {
@@ -1558,5 +1610,79 @@ describe.each(SPRACHEN)('%s: the sentence on the other measured sets follows the
   it('a threshold with a decimal: written in the notation of the language (20,5 / 20.5)', async () => {
     regeln.kinder_min_gesamtlaenge_cm = 20.5;
     await pruefen(produkteAusDateien(), true);
+  });
+});
+
+// --- the restriction on the Ödland follows the data -----------------------------------------------------------------
+
+describe.each(SPRACHEN)('%s: the restriction on the Ödland follows the data', (sprache) => {
+  const soll = SEITE[sprache];
+
+  /** The striker the Ödland set names, in a list of products. */
+  const oedlandStriker = (liste: Produkt[]) => {
+    const set = liste.find((p) => p.id === OEDLAND);
+    expect(set?.data.messungen, `${OEDLAND}: measured`).toBeDefined();
+    const striker = liste.find((p) => p.id === kennung(set!.data.messungen!.striker));
+    expect(striker?.data.messungen, 'the striker of the Ödland set: measured').toBeDefined();
+    return striker!;
+  };
+
+  /** Renders the page with `liste`: the paragraph as kinderErwartet() reads it, and how often the restriction stands. */
+  async function pruefen(liste: Produkt[], steht: boolean) {
+    stand.produkte = liste;
+    const { erwartet, main } = await kinderPruefen(sprache, liste);
+    expect(erwartet.oedland, 'the expectation chose the restriction').toBe(steht);
+    expect(text(main).split(soll.oedland).length - 1, 'the restriction on the page').toBe(steht ? 1 : 0);
+    // nor a part of it
+    expect(text(main).includes(soll.oedlandEmpfehlung), 'its last sentence on the page').toBe(steht);
+    return kinderAbsatz(main, sprache).text;
+  }
+
+  it('the real files: the Ödland set rated "ja", its striker with exactly one sharp edge, so the restriction stands right after the sentence of the sets rated "ja" (control of the data)', async () => {
+    const liste = produkteAusDateien();
+    expect(liste.find((p) => p.id === OEDLAND)?.data.kinderfreundlich).toBe('ja');
+    expect(oedlandStriker(liste).data.messungen?.scharfe_kanten).toBe(1);
+    const absatz = await pruefen(liste, true);
+    const ja = soll.gruppen.ja('', false).trim();
+    expect(absatz, 'right after the sentence of the sets rated "ja"').toContain(`${ja} ${soll.oedland} `);
+  });
+
+  it('the Ödland the only set rated "ja": right after its sentence', async () => {
+    const liste = ungeprueftAusDateien();
+    Object.assign(liste.find((p) => p.id === OEDLAND)!.data, { kinderfreundlich: 'ja' });
+    const absatz = await pruefen(liste, true);
+    expect(absatz).toContain(`${soll.gruppen.ja('Ödland XXL 20 cm', true)} ${soll.oedland} `);
+  });
+
+  it.each(['eingeschraenkt', 'nein', 'ungeprueft'])(
+    'the Ödland set rated "%s", its striker still with one sharp edge: no restriction, after no group',
+    async (wert) => {
+      const liste = produkteAusDateien();
+      Object.assign(liste.find((p) => p.id === OEDLAND)!.data, { kinderfreundlich: wert });
+      expect(oedlandStriker(liste).data.messungen?.scharfe_kanten, 'control').toBe(1);
+      await pruefen(liste, false);
+    },
+  );
+
+  it.each([
+    { fall: 'two sharp edges', kanten: 2 },
+    { fall: 'no sharp edge', kanten: 0 },
+    { fall: 'no measured number of sharp edges', kanten: undefined },
+  ])('the Ödland set rated "ja", its striker with $fall: no restriction', async ({ kanten }) => {
+    const liste = produkteAusDateien();
+    const m = oedlandStriker(liste).data.messungen!;
+    if (kanten === undefined) delete m.scharfe_kanten;
+    else m.scharfe_kanten = kanten;
+    await pruefen(liste, false);
+  });
+
+  it('another set rated "ja" whose striker has one sharp edge, the Ödland unchecked: no restriction', async () => {
+    const liste = ungeprueftAusDateien();
+    const set = liste.find((p) => p.id === 'set-light-my-fire-army')!;
+    Object.assign(set.data, { kinderfreundlich: 'ja' });
+    const striker = liste.find((p) => p.id === kennung(set.data.messungen?.striker));
+    expect(striker?.data.messungen, 'its striker: measured').toBeDefined();
+    striker!.data.messungen!.scharfe_kanten = 1;
+    await pruefen(liste, false);
   });
 });

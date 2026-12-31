@@ -2,7 +2,7 @@
 paths:
   - 'site/src/pages/**/set-finder.astro'
   - 'site/src/components/Setfinder*.astro'
-  - 'site/src/lib/setfinder*.ts'
+  - 'site/src/lib/{setfinder*,finder-fragment}.ts'
   - 'site/src/data/{set-regeln,rechner}.json'
   - 'tools/messdaten-import.py'
 ---
@@ -33,6 +33,12 @@ beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
   Fluchtrucksack, Handschuhe, Camping und die Mindest-Gesamtlängen je Altersstufe rechnen mit ihren bisherigen Werten.
 - **Wirkung der Hand:** Mit den heutigen Daten ändert die Wahl der Hand die Sets nur ab 18 Jahren beim Fluchtrucksack und
   bei den Handschuhen.
+- **Auswahl im Fragment** (Entscheidung vom 31.12.2026): `#alter=9-11&hand=links&zweck=anfaenger` setzt die Dropdowns, beim
+  Laden und bei `hashchange`; übernommen werden nur Werte, die ein Dropdown als Option hat, sonst bleibt es wie ohne Fragment.
+  Kein Query-String: Das Fragment geht nicht an den Server (Datenschutzerklärung). Kam eine gültige Auswahl im Fragment, zieht
+  `history.replaceState` es bei jeder Änderung nach, sonst bleibt die Adresse, wie sie ist. Dann gilt die letzte Wahl auch
+  nach dem Sprunglink „Zum Inhalt“, Neuladen und „Zurück“; nur ein neues gültiges Fragment ersetzt sie. „Nach dem
+  Feuerkurs“ verlinkt so mit `alter` und `hand` aus dem Altersrechner (`src/lib/finder-fragment.ts`).
 - **Aufbau:** Texte in `src/lib/setfinder-texte.ts` (Deutsch und Englisch), Skript in `src/lib/setfinder-client.ts`, Platz-Helfer in
   `src/lib/messdaten.ts`. Alles wird beim Build aus den Produktdaten berechnet, nichts von Hand eingetragen. Die Seite enthält alle
   40 Kombinationen (5 × 2 × 4) als `<template>`. Ohne JavaScript steht statt des Ergebnisses ein Link auf die Set-Karten des

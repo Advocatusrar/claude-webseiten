@@ -13,20 +13,28 @@
 // src/pages/en/after-the-fire-lighting-course.astro.
 // The pointer to the calculator at the end of "Und die gemessenen Sets?" always stands, whatever the ratings of the
 // sets.
+// The script of the calculator gives the link to the set finder in that section the chosen age group and hand
+// (src/lib/finder-fragment.ts); as delivered it has no fragment.
 // Two hints in the text depend on more: after the checklist the sentence on the section of the children's article about
 // practising step by step (only while that article is published), and in "Und die gemessenen Sets?" the sentence that
 // the rods of the other sets are shorter than the threshold of the rating (only while the product data say so).
 // "einen Feuerkurs bei mir besucht": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
 // Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
 // gives the course. Computed from data: the suitability of the measured sets for children
-// (`kinderfreundlich` in the products).
+// (`kinderfreundlich` in the products), and whether the sentence restricting that for the Ödland XXL 20 cm stands (operator,
+// 31 December 2026).
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RechnerAlter from '../components/RechnerAlter.astro';
 import { SITE } from '../site';
 import { getCollection } from 'astro:content';
 import { alleArtikel } from '../lib/blog';
-import { alleStaebeKuerzer, kinderEignungGemessenerInTabelle, kinderEignungGemessenerSets } from '../lib/messdaten';
+import {
+  alleStaebeKuerzer,
+  kinderEignungGemessenerInTabelle,
+  kinderEignungGemessenerSets,
+  messdaten,
+} from '../lib/messdaten';
 import regeln from '../data/set-regeln.json';
 import { produktseitenAdressen, produktseitenNamen } from '../lib/produktseiten';
 import { ZIELGRUPPEN } from '../lib/labels';
@@ -53,6 +61,12 @@ const kinderGruppen = [
   { sets: eignung.eingeschraenkt, einzahl: 'ist', mehrzahl: 'sind', text: 'nur eingeschränkt für Kinder geeignet' },
   { sets: eignung.nein, einzahl: 'ist', mehrzahl: 'sind', text: 'nicht für Kinder geeignet' },
 ].filter((g) => g.sets.length > 0);
+// The operator's restriction on the Ödland (31 December 2026), directly behind the sentence that names it as
+// child-friendly; only while it is rated so and its striker has exactly one measured sharp edge.
+const oedland = 'set-oedland-xxl-20-cm';
+const oedlandEinschraenken =
+  eignung.ja.some((s) => s.id === oedland) &&
+  messdaten(produkte, 'de').sets.find((s) => s.id === oedland)?.striker.m.scharfe_kanten === 1;
 const ungeprueftSets = eignung.ungeprueft.length;
 // "The rods of the other sets are shorter than ..." only while that is true of every one of them; the threshold is the
 // one of the rating (src/data/set-regeln.json). Otherwise the page only says that they are not checked.
@@ -190,6 +204,9 @@ const jsonLd = [
               </>
             ))}{' '}
             {g.sets.length === 1 ? g.einzahl : g.mehrzahl} {g.text}.{' '}
+            {oedlandEinschraenken &&
+              g.sets === eignung.ja &&
+              'Beim Ödland gilt das nur für die Stablänge: Der Striker hat nur eine scharfe Kante. Ich empfehle dort einen anderen Striker und eine längere Schnur. '}
           </>
         ))}
         {kinderGruppen.length > 0 &&
@@ -198,7 +215,11 @@ const jsonLd = [
             <>
               Die Stäbe der übrigen gemessenen Sets sind kürzer als{' '}
               {zahlSprache(regeln.kinder_min_gesamtlaenge_cm, 'de')}&nbsp;cm. Welche Sets für ältere Kinder am besten
-              passen, zeigt der <a href={url(pfade.setFinder)}>Set-Finder</a>.{' '}
+              passen, zeigt der{' '}
+              <a href={url(pfade.setFinder)} data-finder-link>
+                Set-Finder
+              </a>
+              .{' '}
             </>
           ) : (
             'Bei den übrigen gemessenen Sets ist das noch nicht geprüft. '

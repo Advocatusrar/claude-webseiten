@@ -5,6 +5,8 @@
 // 18 to 80 years with the one group from 18 and points to "Nach dem Feuerkurs" for children. The data (all groups, the
 // slider ranges) stay in src/data/rechner.json. The lengths are the operator's rule, so there is no box with provisional
 // values, no column "Herkunft" and no diameter; the line "Stand: ..." gives the date of the rule (the result says "meine Regel").
+// On "Nach dem Feuerkurs" the script also gives the page's link to the set finder (`data-finder-link`) the chosen age
+// group and hand as a URL fragment (src/lib/finder-fragment.ts, operator, 31 December 2026).
 import En from './RechnerAlterEn.astro';
 import daten from '../data/rechner.json';
 import { einheitenSchuetzen } from '../lib/einheiten';
@@ -216,6 +218,7 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
 <script>
   import daten from '../data/rechner.json';
   import { altersAnzeige, type RechnerDaten } from '../lib/rechner';
+  import { setzeFinderLink } from '../lib/finder-fragment';
   import { erstelleAnsage, setzeText, verbindeRegler, zeigeAn } from '../lib/regler';
 
   const gruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
@@ -254,6 +257,8 @@ const lhEn = lhPaar ? { href: url(pfadeEn.artikel(lhPaar.en.id)), title: lhPaar.
 
       const haendigkeit = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value;
       if (hinweis) hinweis.hidden = haendigkeit !== 'links';
+      // At once, not after a press: the address of a link changes no height.
+      setzeFinderLink(wert('alter'), haendigkeit, gruppen);
       if (ansagen) ansage(a.satz);
     }
 

@@ -61,6 +61,7 @@ import {
 import {
   ALTERSTABELLE,
   BREITE_SCHRIFT,
+  DOPPELT_GEMELDET,
   HOEHE,
   KARTEN,
   messfaelle,
@@ -613,7 +614,8 @@ for (const f of FASSUNGEN) {
  * (TABELLEN_SEITEN) with VERDOPPELUNGEN, the page as loaded, its blocks open, with BREITE_SCHRIFT as the page font
  * (tabellen-schriftgroesse.spec.ts, on page loads of its own), in which the stacked tables (STAPEL) are compared at
  * TABELLEN.breiten, then the page font as it was; the same for the cards of the sets on the comparison pages (KARTEN,
- * the list of cards compared at KARTEN.breiten). The states rechner-schriftgroesse.spec.ts checks the calculators in:
+ * the list of cards compared at KARTEN.breiten) and for the main content of the pages of DOPPELT_GEMELDET
+ * (schriftgroesse-alle-seiten.spec.ts, compared at DOPPELT_GEMELDET.breiten). The states rechner-schriftgroesse.spec.ts checks the calculators in:
  * with SCHRIFTEN on the German calculators page the long unit (then the units as they were), the states of the result
  * tiles (KACHEL_ZUSTAENDE: the sliders at the ends for the longest and for the shortest results, then each with a value
  * typed for the longest texts), the measured rod with the longest line and the longest texts, at RECHNER.breiten; with
@@ -634,6 +636,13 @@ function zustaendeDerSeite(fall: Messfall): Pick<Fall, 'zustaende' | 'zustandBre
     const mitSchrift: [boolean, string, string, readonly number[]][] = [
       [TABELLEN_SEITEN.includes(fall.pfad), STAPEL, 'the stacked tables', TABELLEN.breiten],
       [(KARTEN.seiten as readonly string[]).includes(fall.pfad), KARTEN.liste, 'the cards of the sets', KARTEN.breiten],
+      // the pages of DOPPELT_GEMELDET, as schriftgroesse-alle-seiten.spec.ts checks them: the main content
+      [
+        (DOPPELT_GEMELDET.seiten as readonly string[]).includes(fall.pfad),
+        'main',
+        'the main content',
+        DOPPELT_GEMELDET.breiten,
+      ],
     ];
     for (const [dabei, wurzel, was, breiten] of mitSchrift) {
       if (!dabei) continue;
