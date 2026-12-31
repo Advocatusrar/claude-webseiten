@@ -20,6 +20,8 @@ ARG BASE_PATH=/
 ARG CHECK_LIVE=0
 ENV SITE_URL=$SITE_URL BASE_PATH=$BASE_PATH CHECK_LIVE=$CHECK_LIVE
 RUN npx astro build
+# Canonical addresses of the Markdown versions for nginx (docker/nginx.conf), outside dist/ so it is not served.
+RUN node scripts/nginx-canonical.mjs > canonical.map
 # Full Git commit of the image (the CI passes github.sha), served as /version.txt. Declared
 # after the build so a new commit does not invalidate the cached build layer. Without it
 # there is no version.txt; check-site rejects a malformed value and, with CHECK_LIVE=1,
@@ -44,6 +46,7 @@ RUN apk upgrade --no-cache --ignore nginx \
  && sed -i '/^http {/a\    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;' /etc/nginx/nginx.conf
 USER 101
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/canonical.map /etc/nginx/canonical.map
 # Check the whole nginx configuration (the package nginx.conf after the sed patches above plus our
 # default.conf) as the user that runs it, so a broken configuration fails the image build instead of
 # the container start in the browser tests.
