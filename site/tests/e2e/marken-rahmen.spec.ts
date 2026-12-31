@@ -12,6 +12,9 @@
 // (every border width 0), and on the start pages span.tag-leer stands on one line with the tag links beside it: at
 // ZEILE px, where it shares its row with links (in Inter and in DejaVu Sans), its box and its text begin as high as
 // theirs and the box is as high (before, its text sat 1 px higher, the links being 2 px taller with their frame).
+// Since later that day span.tag-leer has no padding at the sides either: at SCHMAL and at ZEILE px its text
+// begins at the left edge of its box and of its list item and ends at the right edge of its box; at SCHMAL px, where
+// it begins a row of its own, its text stands flush with the left edge of the list (before, 0.8rem further in).
 //
 // Colours are what is checked, so the test switches the scheme itself and runs in one project (projekte.ts).
 import { expect, test, type Page } from '@playwright/test';
@@ -36,6 +39,8 @@ const SEITEN: [string, { links: number; ohne: number; zeile?: true }][] = [
 const MINDESTKONTRAST = 3;
 /** A width at which span.tag-leer of the start pages shares its row with tag links (measured on 31 December 2026). */
 const ZEILE = 768;
+/** A phone width at which span.tag-leer of the start pages begins a row of its own (measured on 31 December 2026). */
+const SCHMAL = 360;
 /** What may be left between two lengths that are equal in the layout (rounding of subpixel positions), in px. */
 const GLEICH = 0.25;
 
@@ -101,9 +106,54 @@ const marken = (page: Page) =>
     });
   });
 
+/**
+ * The tags of the target groups of a start page laid out at a width (set here, in the same page load): text, kind, the
+ * top of its row and of its box, its height, and the edges of its box, of its text (the boxes of its characters) and
+ * of its list item and the list, in px.
+ */
+async function startTags(page: Page, breite: number) {
+  await page.setViewportSize({ width: breite, height: 900 });
+  await page.waitForFunction((b) => document.documentElement.clientWidth === b, breite);
+  return page.evaluate(() =>
+    [...document.querySelectorAll('main .tags-start .tag')].map((el) => {
+      const bereich = document.createRange();
+      bereich.selectNodeContents(el);
+      const text = [...bereich.getClientRects()];
+      const box = el.getBoundingClientRect();
+      const li = el.closest('li')!.getBoundingClientRect();
+      return {
+        text: (el.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        link: el.matches('a[href]'),
+        leer: el.matches('span.tag-leer'),
+        reihe: li.top,
+        oben: box.top,
+        hoehe: box.height,
+        links: box.left,
+        rechts: box.right,
+        liLinks: li.left,
+        listeLinks: el.closest('ul')!.getBoundingClientRect().left,
+        textOben: text[0]?.top ?? NaN,
+        textLinks: Math.min(...text.map((r) => r.left)),
+        textRechts: Math.max(...text.map((r) => r.right)),
+        textZeilen: new Set(text.map((r) => Math.round(r.top))).size,
+      };
+    }),
+  );
+}
+
+/** What span.tag-leer has beside its text on the left and on the right (inside its box), and left of its box in its li. */
+const seitlich = (m: Awaited<ReturnType<typeof startTags>>[number]) => ({
+  text: m.text,
+  links: +(m.textLinks - m.links).toFixed(2),
+  rechts: +(m.rechts - m.textRechts).toFixed(2),
+  imLi: +(m.links - m.liLinks).toFixed(2),
+});
+const buendig = (m: ReturnType<typeof seitlich>) =>
+  Math.abs(m.links) <= GLEICH && Math.abs(m.rechts) <= GLEICH && Math.abs(m.imLi) <= GLEICH;
+
 test.describe('Tags and labels: a frame only where they can be clicked', { tag: NUR_MOBIL_HELL }, () => {
   for (const [pfad, soll] of SEITEN) {
-    test(`/${pfad}: framed tags are links and unframed ones not, the frame at least ${MINDESTKONTRAST}:1, light and dark${soll.zeile ? `; span.tag-leer on one line with the links at ${ZEILE} px` : ''}`, async ({
+    test(`/${pfad}: framed tags are links and unframed ones not, the frame at least ${MINDESTKONTRAST}:1, light and dark${soll.zeile ? `; span.tag-leer on one line with the links at ${ZEILE} px, flush left without padding at the sides at ${SCHMAL} and ${ZEILE} px` : ''}`, async ({
       page,
     }) => {
       const antwort = await page.goto(pfad);
@@ -141,27 +191,21 @@ test.describe('Tags and labels: a frame only where they can be clicked', { tag: 
         ).toEqual([]);
       }
       if (soll.zeile) {
+        // span.tag-leer flush left at a phone width, where it begins a row of its own, in the same page load
+        const schmal = (await startTags(page, SCHMAL)).filter((m) => m.leer);
+        expect(schmal.length, `/${pfad}: span.tag-leer at ${SCHMAL} px (control)`).toBeGreaterThan(0);
+        expect(
+          schmal.filter((m) => Math.abs(m.liLinks - m.listeLinks) > GLEICH).map((m) => m.text),
+          `/${pfad} at ${SCHMAL} px: span.tag-leer begins a row of its own (control)`,
+        ).toEqual([]);
+        expect(
+          schmal
+            .filter((m) => Math.abs(m.textLinks - m.listeLinks) > GLEICH || !buendig(seitlich(m)))
+            .map((m) => ({ ...seitlich(m), zurListe: +(m.textLinks - m.listeLinks).toFixed(2) })),
+          `/${pfad} at ${SCHMAL} px: span.tag-leer, text flush with the left edge of the list, no padding at the sides (room left and right of its text in its box, left of its box in its li, left of its text in the list, px)`,
+        ).toEqual([]);
         // the tag without a page on one line with the links beside it, in the same page load
-        await page.setViewportSize({ width: ZEILE, height: 900 });
-        await page.waitForFunction((breite) => document.documentElement.clientWidth === breite, ZEILE);
-        const zeile = await page.evaluate(() =>
-          [...document.querySelectorAll('main .tags-start .tag')].map((el) => {
-            const bereich = document.createRange();
-            bereich.selectNodeContents(el);
-            const text = [...bereich.getClientRects()];
-            const box = el.getBoundingClientRect();
-            return {
-              text: (el.textContent ?? '').replace(/\s+/g, ' ').trim(),
-              link: el.matches('a[href]'),
-              leer: el.matches('span.tag-leer'),
-              reihe: el.closest('li')!.getBoundingClientRect().top,
-              oben: box.top,
-              hoehe: box.height,
-              textOben: text[0]?.top ?? NaN,
-              textZeilen: new Set(text.map((r) => Math.round(r.top))).size,
-            };
-          }),
-        );
+        const zeile = await startTags(page, ZEILE);
         const leere = zeile.filter((m) => m.leer);
         expect(leere.length, `/${pfad}: span.tag-leer (control)`).toBeGreaterThan(0);
         for (const leer of leere) {
@@ -187,6 +231,10 @@ test.describe('Tags and labels: a frame only where they can be clicked', { tag: 
                 hoehe: +(leer.hoehe - n.hoehe).toFixed(2),
               })),
             `${wo}: text, top and height as those of the links beside it (difference of span.tag-leer, px)`,
+          ).toEqual([]);
+          expect(
+            [seitlich(leer)].filter((m) => !buendig(m)),
+            `${wo}: no padding at the sides (room left and right of its text in its box, left of its box in its li, px)`,
           ).toEqual([]);
         }
       }

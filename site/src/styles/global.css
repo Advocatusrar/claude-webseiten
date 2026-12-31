@@ -4240,9 +4240,10 @@ legend {
 }
 
 /* The frame makes a tag link 1 px taller at the top and at the bottom: the same as padding here, so that the text of
-   both stands on one line. */
+   both stands on one line. No padding at the sides: without frame and fill the text starts flush at the left edge. */
 .tags-start .tag-leer {
   padding-block: calc(0.35rem + 1px);
+  padding-inline: 0;
 }
 
 .zahl {
