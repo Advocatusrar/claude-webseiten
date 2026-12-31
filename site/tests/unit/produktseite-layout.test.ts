@@ -1,12 +1,17 @@
 // The product page as rendered (src/layouts/Produktseite.astro, commit a0328d3 and the redesign after it), with the
 // real product files and texts and with changed fixtures (astro:content mocked with the source files; the Markdown
 // body of the text as a stub paragraph):
-// - the manufacturer's claims of the product text (`hersteller.angaben`) as cards, in order, one per claim and nothing
-//   else in them: a definition list with the label as term (dt) and the value as its definition (dd), white space
-//   between the parts, so that they stay apart without styles too; the real texts classify no claim any more (the
-//   classification of "Anschläge 20.000" / "Strikes 20,000" and its link are gone, operator's release of 18 December
-//   2026), so a classification is checked with a changed text: as a second dd ("<text> Mehr dazu: <article>.") with
-//   the only link of the card, to the section of the article in the language of the page; no card for the manufacturer's length or diameter of the rod,
+// - the manufacturer's claims of the product text (`hersteller.angaben`) as a list like my own measurements above them
+//   (M24 of package 2, 31 December 2026, in place of the cards that scrolled sideways): one definition list
+//   (dl.hersteller-angaben) and in it nothing but one row per claim, in order (div.mess-reihe.mess-text), with the
+//   label as term (dt) and the value as its definition (dd), white space between the parts, so that they stay apart
+//   without styles too; the real texts classify no claim any more (the classification of "Anschläge 20.000" /
+//   "Strikes 20,000" and its link are gone, operator's release of 18 December 2026), so a classification, which the
+//   list still supports, is checked with a changed text: in the dd after the value, as span.klein.mess-einordnung
+//   ("<text> Mehr dazu: <article>.") with the only link of the row, to the section of the article in the language of
+//   the page; the source line stays below the list; none of the classes of the former cards (karten-scroll, karten,
+//   karte, karte-label, karte-wert, karte-notiz, karten-quelle) on the page, in the layout or in global.css, whose
+//   rules for them are gone; no row for the manufacturer's length or diameter of the rod,
 //   although the rod file has them (my own measurements give them), none of their values in the manufacturer block, no
 //   note on the width "(W)" anywhere; my own measurement of the diameter stays, without a note; the product texts no
 //   longer carry the field `durchmesser_hinweis` (operator decision of 13 December 2026), and the schema drops it;
@@ -112,7 +117,7 @@ const SEITE = {
     mittelVor: 'Ø ',
     von: 'von',
     methode: 'Bei jedem Wert bekommt der größte Wert Platz 1',
-    // the row of my own measurement of the diameter; the manufacturer's length and diameter have no card
+    // the row of my own measurement of the diameter; the manufacturer's length and diameter have no row in his list
     durchmesser: 'Durchmesser',
     wert: '12,7 mm',
     ohneKarte: ['Länge', 'Durchmesser'],
@@ -179,8 +184,21 @@ const rein = (fragment: string) =>
 
 type Komponente = Parameters<AstroContainer['renderToString']>[0];
 
-/** The page as rendered: the manufacturer block and its cards, the rows of the definition lists, the source line, the
- * whole text, the section of strengths and weaknesses. */
+/** The classes of the former cards of the manufacturer claims (until M24 of package 2, 31 December 2026). */
+const KARTEN_KLASSEN = [
+  'karten-scroll',
+  'karten',
+  'karte',
+  'karte-label',
+  'karte-wert',
+  'karte-notiz',
+  'karten-quelle',
+];
+/** A class attribute that holds one of them (other classes such as karte-eig do not count). */
+const KARTEN_KLASSE = new RegExp(`\\bclass="(?:[^"]*\\s)?(?:${KARTEN_KLASSEN.join('|')})(?:\\s[^"]*)?"`);
+
+/** The page as rendered: the manufacturer block and the rows of its list, the rows of the definition lists, the source
+ * line, the whole text, the section of strengths and weaknesses. */
 async function seite(sprache: Sprache) {
   const s = SEITE[sprache];
   const html = await container.renderToString(s.komponente as Komponente, {
@@ -188,16 +206,44 @@ async function seite(sprache: Sprache) {
   });
   // the manufacturer block: from its heading to the end of its section
   const block = html.match(new RegExp(`<h3\\b[^>]*>${s.hersteller}</h3>([\\s\\S]*?)</section>`))?.[1] ?? '';
-  const karten = [...block.matchAll(/<li\b[^>]*\bclass="karte"[^>]*>([\s\S]*?)<\/li>/g)].map(([, li]) => ({
-    // the card holds one definition list and nothing else; its elements in order: tag, class, text
-    teile: [
-      ...(li.match(/^\s*<dl\b[^>]*>([\s\S]*)<\/dl>\s*$/)?.[1] ?? '').matchAll(/<(dt|dd)\b([^>]*)>([\s\S]*?)<\/\1>/g),
-    ].map(([, tag, attr, inhalt]) => [tag, attr!.match(/\bclass="([^"]*)"/)?.[1] ?? '', rein(inhalt)]),
-    // its text with the tags removed without a space: the parts stay apart only by the white space of the page
-    rein: rein(li),
-    links: (li.match(/<a\b/g) ?? []).length,
-    hrefs: [...li.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(([, h]) => entitaeten(h)),
-  }));
+  // the definition lists of the block (their class attributes) and what the first one holds
+  const listen = [...block.matchAll(/<dl\b([^>]*)>([\s\S]*?)<\/dl>/g)];
+  const liste = listen[0]?.[2] ?? '';
+  const zeilenMuster = /<div\b([^>]*)>([\s\S]*?)<\/div>/g;
+  const zeilen = [...liste.matchAll(zeilenMuster)].map(([, attr, zeile]) => {
+    // the classification, if any: a span in the dd after the value
+    const span = zeile.match(/<span\b([^>]*)>([\s\S]*?)<\/span>\s*<\/dd>/);
+    return {
+      klasse: attr.match(/\bclass="([^"]*)"/)?.[1] ?? '',
+      // the row holds a dt and a dd and nothing else; tag, class and text of each, the dd without its classification
+      teile: [...zeile.matchAll(/<(dt|dd)\b([^>]*)>([\s\S]*?)<\/\1>/g)].map(([, tag, a, inhalt]) => [
+        tag,
+        a!.match(/\bclass="([^"]*)"/)?.[1] ?? '',
+        rein(inhalt.replace(/<span\b[\s\S]*<\/span>/, '')),
+      ]),
+      sonst: rein(zeile.replace(/<(dt|dd)\b[^>]*>[\s\S]*?<\/\1>/g, '')),
+      einordnung: span ? { klasse: span[1].match(/\bclass="([^"]*)"/)?.[1] ?? '', text: rein(span[2]) } : null,
+      // its text with the tags removed without a space: the parts stay apart only by the white space of the page
+      rein: rein(zeile),
+      links: (zeile.match(/<a\b/g) ?? []).length,
+      // the links of the row, and those inside its classification
+      hrefs: [...zeile.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(([, h]) => entitaeten(h)),
+      hrefsEinordnung: [...(span?.[2] ?? '').matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(([, h]) => entitaeten(h)),
+    };
+  });
+  const angabenListe = {
+    klassen: listen.map(([, attr]) => attr.match(/\bclass="([^"]*)"/)?.[1] ?? ''),
+    zeilen,
+    // what the list holds besides its rows (only white space)
+    sonst: liste.replace(zeilenMuster, '').trim(),
+    // the paragraphs after the list: the source line comes last
+    danach: [...block.slice(block.indexOf('</dl>')).matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)].map(([, a, p]) => ({
+      klasse: a.match(/\bclass="([^"]*)"/)?.[1] ?? '',
+      text: text(p),
+    })),
+    // classes of the former cards anywhere on the page
+    kartenKlassen: html.match(new RegExp(KARTEN_KLASSE.source, 'g')) ?? [],
+  };
   // the box of the operator's assessment: its paragraphs (text, and without spaces from tags), its links
   const box = html.match(/<aside\b[^>]*\bclass="[^"]*\beinschaetzung\b[^"]*"[^>]*>([\s\S]*?)<\/aside>/)?.[1] ?? '';
   const einschaetzung = {
@@ -280,7 +326,7 @@ async function seite(sprache: Sprache) {
     index,
     rang,
     block: text(block),
-    karten,
+    angabenListe,
     reihen,
     quellzeile: absaetze.filter((p) => /^(?:Quelle|Source):/.test(p)),
     main,
@@ -329,10 +375,10 @@ function mitPunkten(sprache: Sprache, vorteile: string[] | undefined, nachteile:
   stand.texte = { [s.sammlung]: texte };
 }
 
-describe.each(['de', 'en'] as const)('manufacturer cards (%s)', (sprache) => {
+describe.each(['de', 'en'] as const)('manufacturer claims as a list (%s)', (sprache) => {
   const s = SEITE[sprache];
 
-  it('the real text: a card per claim, in order, a dt with its dd and nothing else, spaces between; no classification, no link', async () => {
+  it('the real text: one list, a row per claim in order, a dt with its dd and nothing else, spaces between; no classification, no link; the source line below; no class of the former cards', async () => {
     const angaben = angabenVon(produkttexteAusDateien(s.sammlung as Produkttextsammlung), sprache);
     expect(angaben.length, 'claims (control)').toBeGreaterThan(1);
     // The claim of the strikes stays, without the classification it had until 18 December 2026 (operator's release).
@@ -340,61 +386,85 @@ describe.each(['de', 'en'] as const)('manufacturer cards (%s)', (sprache) => {
       angaben.filter((a) => a.merkmal === s.anschlaege).map((a) => a.einordnung ?? null),
       `"${s.anschlaege}": once, without a classification`,
     ).toEqual([null]);
-    const { karten } = await seite(sprache);
-    expect(karten.map((k) => k.teile)).toEqual(
-      angaben.map((a) => [
-        ['dt', 'karte-label', a.merkmal],
-        ['dd', 'karte-wert', a.wert],
-        ...(a.einordnung ? [['dd', 'karte-notiz', expect.any(String)]] : []),
-      ]),
+    const { angabenListe: l, quellzeile } = await seite(sprache);
+    expect(l.klassen, 'the definition lists of the manufacturer block').toEqual(['hersteller-angaben']);
+    expect(l.sonst, 'what the list holds besides its rows').toBe('');
+    expect(
+      l.zeilen.map((z) => ({ klasse: z.klasse, teile: z.teile, sonst: z.sonst, einordnung: z.einordnung })),
+    ).toEqual(
+      angaben.map((a) => ({
+        klasse: 'mess-reihe mess-text',
+        teile: [
+          ['dt', '', a.merkmal],
+          ['dd', '', a.wert],
+        ],
+        sonst: '',
+        einordnung: null,
+      })),
     );
     expect(
-      karten.map((k) => k.rein),
+      l.zeilen.map((z) => z.rein),
       'the parts apart by white space',
-    ).toEqual(karten.map((k) => k.teile.map(([, , t]) => t).join(' ')));
+    ).toEqual(angaben.map((a) => `${a.merkmal} ${a.wert}`));
     expect(
-      karten.map((k) => k.links),
-      'a link in the classification only',
-    ).toEqual(angaben.map((a) => (a.einordnung ? 1 : 0)));
-    expect(karten.find((k) => k.teile[0]?.[2] === s.anschlaege)?.teile.length, 'the card of the strikes').toBe(2);
+      l.zeilen.map((z) => z.links),
+      'links in the rows',
+    ).toEqual(angaben.map(() => 0));
+    // the source line, with its date, is the last paragraph of the block, after the list
+    expect(quellzeile, 'the source line (control)').toHaveLength(1);
+    expect(l.danach.at(-1), 'the source line after the list').toEqual({
+      klasse: 'klein hersteller-quelle',
+      text: quellzeile[0],
+    });
+    expect(l.kartenKlassen, 'classes of the former cards on the page').toEqual([]);
   });
 
-  it('a claim with a classification (changed text): a second dd "<text> Mehr dazu: <article>.", its only link to the section of the article', async () => {
+  it('a claim with a classification (changed text): in the dd after the value a span "<text> Mehr dazu: <article>.", the only link of the row, to the section of the article', async () => {
     const texte = produkttexteAusDateien(s.sammlung as Produkttextsammlung);
     const angaben = angabenVon(texte, sprache);
     expect(angaben.length, 'claims (control)').toBeGreaterThan(2);
-    // The second claim, so that the order of the cards shows; the German id of the article, as the text names it.
+    // The second claim, so that the order of the rows shows; the German id of the article, as the text names it.
     const einordnung = { text: s.einordnung.text, artikel: 'feuerstahl-worauf-achten', anker: s.einordnung.anker };
     angaben[1] = { ...angaben[1]!, einordnung };
     stand.texte = { [s.sammlung]: texte };
     const ziel = artikelIn(sprache, einordnung.artikel);
-    const { karten } = await seite(sprache);
-    expect(karten.map((k) => k.teile)).toEqual(
-      angaben.map((a, i) => [
-        ['dt', 'karte-label', a.merkmal],
-        ['dd', 'karte-wert', a.wert],
-        ...(i === 1 ? [['dd', 'karte-notiz', `${einordnung.text} ${s.mehr} ${ziel.titel}.`]] : []),
-      ]),
+    const notiz = `${einordnung.text} ${s.mehr} ${ziel.titel}.`;
+    const { angabenListe: l } = await seite(sprache);
+    expect(l.sonst, 'what the list holds besides its rows').toBe('');
+    expect(
+      l.zeilen.map((z) => ({ klasse: z.klasse, teile: z.teile, sonst: z.sonst, einordnung: z.einordnung })),
+    ).toEqual(
+      angaben.map((a, i) => ({
+        klasse: 'mess-reihe mess-text',
+        teile: [
+          ['dt', '', a.merkmal],
+          ['dd', '', a.wert],
+        ],
+        sonst: '',
+        einordnung: i === 1 ? { klasse: 'klein mess-einordnung', text: notiz } : null,
+      })),
     );
     expect(
-      karten.map((k) => k.rein),
+      l.zeilen.map((z) => z.rein),
       'the parts apart by white space',
-    ).toEqual(karten.map((k) => k.teile.map(([, , t]) => t).join(' ')));
+    ).toEqual(angaben.map((a, i) => `${a.merkmal} ${a.wert}${i === 1 ? ` ${notiz}` : ''}`));
+    const link = [`${url(ziel.pfad)}#${einordnung.anker}`];
     expect(
-      karten.map((k) => k.hrefs),
-      'the link of the classification, to the section of the article in the language of the page',
-    ).toEqual(angaben.map((_, i) => (i === 1 ? [`${url(ziel.pfad)}#${einordnung.anker}`] : [])));
+      l.zeilen.map((z) => [z.hrefs, z.hrefsEinordnung]),
+      'the link of the classification, to the section of the article in the language of the page, inside it',
+    ).toEqual(angaben.map((_, i) => (i === 1 ? [link, link] : [[], []])));
   });
 
-  it("no card for the manufacturer's length or diameter of the rod, none of their values, the width note nowhere", async () => {
+  it("no row for the manufacturer's length or diameter of the rod, none of their values, the width note nowhere", async () => {
     const stab = produkteAusDateien().find((p) => p.id === ROD)!;
     expect(
       [stab.data.herstellerangaben.laenge_mm, stab.data.herstellerangaben.durchmesser_mm],
       'the rod has them (control)',
     ).toEqual([203.2, 12.7]);
-    const { block, karten, reihen, quellzeile, main } = await seite(sprache);
+    const { block, angabenListe, reihen, quellzeile, main } = await seite(sprache);
     expect(block, 'the manufacturer block (control)').toContain(quellzeile[0]);
-    expect(karten.map((k) => k.teile[0]?.[2]).filter((l) => s.ohneKarte.includes(l as never))).toEqual([]);
+    expect(angabenListe.zeilen.length, 'rows of the manufacturer claims (control)').toBeGreaterThan(0);
+    expect(angabenListe.zeilen.map((z) => z.teile[0]?.[2]).filter((l) => s.ohneKarte.includes(l as never))).toEqual([]);
     expect(s.herstellerMasse.filter((m) => block.includes(m))).toEqual([]);
     expect(main.match(/\(W\)/g), 'the note on the width').toBeNull();
     expect(
@@ -402,6 +472,20 @@ describe.each(['de', 'en'] as const)('manufacturer cards (%s)', (sprache) => {
       'my measurement of the diameter, without a note',
     ).toEqual([[s.durchmesser, s.wert]]);
   });
+});
+
+it('the rules of the former cards are gone from global.css, and the layout no longer uses their classes', () => {
+  const css = readFileSync(new URL('../../src/styles/global.css', import.meta.url), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  // a selector with one of the classes (other classes that start alike, such as .karte-eig, do not count)
+  const selektor = new RegExp(`\\.(?:${KARTEN_KLASSEN.join('|')})(?![\\w-])`, 'g');
+  expect(css.match(selektor), 'selectors of the former cards in global.css').toBeNull();
+  expect(css, 'the list of the manufacturer claims has its rules (control)').toMatch(/\.hersteller-angaben\b/);
+  const layout = readFileSync(new URL('../../src/layouts/Produktseite.astro', import.meta.url), 'utf8');
+  expect(layout.match(new RegExp(KARTEN_KLASSE.source, 'g')), 'classes of the former cards in the layout').toBeNull();
+  expect(layout, 'the layout renders the list (control)').toMatch(/class="hersteller-angaben"/);
 });
 
 it('the product texts carry no durchmesser_hinweis any more, and the schema drops it', () => {

@@ -7,7 +7,9 @@
 // (a normal noun on this topic, also in compounds and source addresses); only the old domain form
 // funkenschlag.de must appear nowhere.
 // The author in the JSON-LD is never the site: the site speaks in the first person of the operator
-// (decision 4 in docs/zieldefinition.md), so the author is always a person, for articles the operator.
+// (decision 4 in docs/zieldefinition.md), so the author is always a person, for articles the operator, since
+// 31 December 2026 (M45) with the address of his page in the language of the article as `url` (/ueber-mich/,
+// /en/about/), exactly as that page names itself in its canonical link.
 import { expect, type Page } from '@playwright/test';
 import { SITE } from '../../src/site';
 import { ohneBasisPfad, SEITENNAME, SEITENNAMEN, spracheAusPfad, STARTSEITEN, type Sprache } from './hilfen';
@@ -137,6 +139,17 @@ test.describe('Seitenname', () => {
       artikel.length === 0,
       'Noch keine Artikel veröffentlicht: es gibt noch kein BlogPosting-JSON-LD zu prüfen.',
     );
+    // the operator's page in each language, as it names itself (absolute, with the address of the site)
+    const ueberMich = {} as Record<Sprache, string>;
+    for (const [sprache, seite] of [
+      ['de', 'ueber-mich/'],
+      ['en', 'en/about/'],
+    ] as const) {
+      const abruf = crawl.abrufe.find((a) => ohneBasisPfad(a.url, baseURL!) === seite);
+      const canonical = /<link rel="canonical" href="([^"]+)"/.exec(abruf?.text ?? '')?.[1];
+      expect(canonical, `canonical von /${seite}`).toMatch(new RegExp(`^https?://[^/]+/(?:.*/)?${regexText(seite)}$`));
+      ueberMich[sprache] = canonical!;
+    }
     for (const p of artikel) {
       await test.step(p, async () => {
         await page.goto(p);
@@ -147,7 +160,7 @@ test.describe('Seitenname', () => {
         const sprache = spracheAusPfad(ohneBasisPfad(p, baseURL!));
         expect((posting[0].publisher as Record<string, unknown>)?.name).toBe(SEITENNAMEN[sprache]);
         expect(posting[0].inLanguage).toBe(sprache === 'en' ? 'en-GB' : 'de-DE');
-        expect(posting[0].author).toEqual({ '@type': 'Person', name: SITE.betreiber.name });
+        expect(posting[0].author).toEqual({ '@type': 'Person', name: SITE.betreiber.name, url: ueberMich[sprache] });
         expect(texte(ld).filter((t) => ENTITAET.test(t))).toEqual([]);
       });
     }

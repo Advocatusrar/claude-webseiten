@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { pfade, url } from '../lib/url';
+import { pfade, pfadeEn, url } from '../lib/url';
 ---
 
 <Base
@@ -28,5 +28,12 @@ import { pfade, url } from '../lib/url';
         <a href={url(pfade.kontakt)}>Kontakt</a>: wenn du einen kaputten Link gefunden hast
       </li>
     </ul>
+    <p lang="en">
+      This page does not exist.{' '}
+      <a href={url(pfadeEn.start)} hreflang="en">
+        Go to the English start page
+      </a>
+      .
+    </p>
   </div>
 </Base>

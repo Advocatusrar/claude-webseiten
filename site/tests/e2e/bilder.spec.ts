@@ -17,6 +17,13 @@
 //     language with the same alt text, which is not that of the start page; on every page the declared type and size of
 //     og:image are those of the file.
 //     English articles (src/content/blog-en, /en/blog/<id>/) the same, with the alt text of their own front matter.
+//     An article without a title image may name a photo of its text as `vorschaubild` (decision of 31 December 2026,
+//     M45; the striker article, German and English, with the same photo; never together with a title image): its
+//     og:image is then the 1200 × 630 JPEG of that photo with its alt text, BlogPosting.image the same, and the page
+//     shows the photo only once, in the text, with word for word that alt text. Its og:image:alt begins „Vorschaubild
+//     bei Funken & Stahl: “ / "Preview image at Sparks & Steel: ", that of a title image „Titelbild bei Funken & Stahl: “
+//     / "Title image at Sparks & Steel: " (round 2 of 31 December 2026). Every other article without a title
+//     image keeps og-bild.png (the cord article, German and English, among them).
 //     The article on using a rod, German and since 28 December 2026 English, shows the operator's labelled set photo
 //     (English: feuerstahl-set-en, labelled in English), with its own alt text, in a figure with a caption of two
 //     paragraphs (since 29 December 2026: first the names of the rod with a bold lead, then the pointer that links the
@@ -167,6 +174,14 @@ const FERRO_ROD_GUIDES: Record<
 };
 /** The photo that is only the preview image (og:image) of both articles on using a rod, shown on no page. */
 const NUR_VORSCHAU = 'funken-ueber-glut';
+/**
+ * The start of og:image:alt of an article before the alt text of its photo, per language: a title image, or a photo of
+ * the text named as preview image only (`vorschaubild`, since round 2 of 31 December 2026). Written out.
+ */
+const VORSCHAU_ALT: Record<Sprache, { titelbild: string; vorschaubild: string }> = {
+  de: { titelbild: 'Titelbild bei Funken & Stahl: ', vorschaubild: 'Vorschaubild bei Funken & Stahl: ' },
+  en: { titelbild: 'Title image at Sparks & Steel: ', vorschaubild: 'Preview image at Sparks & Steel: ' },
+};
 const TROUBLESHOOTING_CLASS = /(?:^|\s)fs-hilfe-praxis(?:\s|$)/;
 const PREPARATION_CLASS = /(?:^|\s)fs-vorbereitung(?:\s|$)/;
 const TROUBLESHOOTING_IMAGES = ['blanke-spur.webp', 'treffpunkt.svg', 'watte.svg', 'anzuendholz.svg'];
@@ -333,6 +348,8 @@ interface Artikelquelle {
   md: string;
   datei: URL;
   titelbild?: { bild: string; alt: string };
+  /** A photo of the text named for the preview only (`vorschaubild`, M45). */
+  vorschaubild?: { bild: string; alt: string };
   /** Local images in the text: alt text and path as written. */
   bilder: { alt: string; pfad: string }[];
   /**
@@ -396,17 +413,20 @@ function artikelquellen(sprache: Sprache): Artikelquelle[] {
       const m = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
       if (!m) throw new Error(`${name}: kein Frontmatter`);
       const zeilen = m[1].split(/\r?\n/);
-      let titelbild: Artikelquelle['titelbild'];
-      const start = zeilen.findIndex((z) => /^titelbild:\s*(?:#.*)?$/.test(z));
-      if (start >= 0) {
+      /** A block of the front matter with `bild` and `alt` (titelbild, vorschaubild), undefined without it. */
+      const bildBlock = (name: string): { bild: string; alt: string } | undefined => {
+        const start = zeilen.findIndex((z) => new RegExp(`^${name}:\\s*(?:#.*)?$`).test(z));
+        if (start < 0) return undefined;
         const werte: Record<string, string> = {};
         for (const z of zeilen.slice(start + 1)) {
           const feld = /^\s+([a-z_]+):\s*(.*)$/.exec(z);
           if (feld) werte[feld[1]] = yamlWert(feld[2]);
           else if (!/^\s*(?:#.*)?$/.test(z)) break;
         }
-        titelbild = { bild: werte.bild, alt: werte.alt };
-      }
+        return { bild: werte.bild, alt: werte.alt };
+      };
+      const titelbild = bildBlock('titelbild');
+      const vorschaubild = bildBlock('vorschaubild');
       const rumpf = text.slice(m[0].length);
       const bilder = [...rumpf.matchAll(/!\[([^\]]*)\]\(\s*<?(\.\.?\/[^)\s>]+)/g)].map((b) => ({
         alt: b[1],
@@ -427,7 +447,17 @@ function artikelquellen(sprache: Sprache): Artikelquelle[] {
         return !imCode && /^<!--[ \t]*rechner-schnur[ \t]*-->\s*$/.test(z);
       });
       return [
-        { id, pfad: `${vor}${id}/`, md: `${vor}${id}.md`, datei, titelbild, bilder, fotoNachKurzGesagt, rechnerMarke },
+        {
+          id,
+          pfad: `${vor}${id}/`,
+          md: `${vor}${id}.md`,
+          datei,
+          titelbild,
+          vorschaubild,
+          bilder,
+          fotoNachKurzGesagt,
+          rechnerMarke,
+        },
       ];
     });
 }
@@ -619,6 +649,22 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
       ARTIKEL.filter((a) => a.fotoNachKurzGesagt).map((a) => a.pfad),
       'Artikel mit dem Foto hinter „Kurz gesagt“',
     ).toEqual(expect.arrayContaining(FOTO_NACH_KURZ_GESAGT));
+    // the preview image without a title image: today the striker article in both languages, with the same photo; never
+    // beside a title image; the cord article keeps the logo
+    const mitVorschau = ARTIKEL.filter((a) => a.vorschaubild);
+    expect(
+      mitVorschau.map((a) => a.pfad),
+      'Artikel mit Vorschaubild',
+    ).toEqual(['blog/striker-worauf-achten/', 'en/blog/buying-a-striker/']);
+    expect(new Set(mitVorschau.map((a) => a.vorschaubild!.bild)).size, 'dasselbe Foto in beiden Sprachen').toBe(1);
+    expect(
+      ARTIKEL.filter((a) => a.vorschaubild && a.titelbild).map((a) => a.pfad),
+      'Vorschaubild neben einem Titelbild',
+    ).toEqual([]);
+    expect(
+      ARTIKEL.filter((a) => !a.titelbild && !a.vorschaubild).map((a) => a.pfad),
+      'Artikel mit dem Logo als Vorschau',
+    ).toEqual(expect.arrayContaining(['blog/verbindung-shockcord-worauf-achten/', 'en/blog/paracord-or-shock-cord/']));
     const seiten = htmlSeiten(crawl);
     for (const a of ARTIKEL) {
       await test.step(a.pfad, async () => {
@@ -637,8 +683,47 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
         if (!a.titelbild) {
           expect(imKopf, 'kein Foto im Artikelkopf').toHaveLength(0);
           expect(prosa, 'ein div.prose (zwei mit dem Schnur-Rechner)').toHaveLength(prosaAnzahl(a));
-          expect(ohneBasisPfad(ogBild, baseURL!), 'og:image').toBe('og-bild.png');
-          expect(metaWert(html, 'og:image:type')).toEqual(['image/png']);
+          if (!a.vorschaubild) {
+            expect(ohneBasisPfad(ogBild, baseURL!), 'og:image').toBe('og-bild.png');
+            expect(metaWert(html, 'og:image:type')).toEqual(['image/png']);
+            return;
+          }
+          // a preview image only: a photo of the text, word for word with its alt text there, shown once on the page
+          // (in the text, not a second time as a title image), and its 1200 × 630 JPEG in og:image and BlogPosting
+          const vorschau = a.vorschaubild;
+          const name = quellname(vorschau.bild);
+          expect(
+            a.bilder.filter((b) => quellname(b.pfad) === name).map((b) => b.alt),
+            'das Foto im Text der Quelle, mit diesem Alt-Text',
+          ).toEqual([vorschau.alt]);
+          const aufDerSeite = tags(ohneLogo(ohneKopf(html)), ['img']).filter(
+            (t) => quellname(t.attr.src ?? '') === name,
+          );
+          expect(
+            aufDerSeite.map((t) => t.attr.alt),
+            'das Foto einmal auf der Seite, im Text',
+          ).toEqual([vorschau.alt]);
+          expect(
+            prosa.some((p) => tags(p.inhalt, ['img']).some((t) => quellname(t.attr.src ?? '') === name)),
+            'das Foto im Text',
+          ).toBe(true);
+          expect(metaWert(html, 'og:image'), 'ein og:image').toHaveLength(1);
+          expect(quellname(ogBild), 'og:image aus dem Foto').toBe(name);
+          expect(metaWert(html, 'og:image:type')).toEqual(['image/jpeg']);
+          expect(metaWert(html, 'og:image:width')).toEqual([String(OG.breite)]);
+          expect(metaWert(html, 'og:image:height')).toEqual([String(OG.hoehe)]);
+          expect(metaWert(html, 'og:image:alt'), 'og:image:alt: „Vorschaubild …“ und der Alt-Text des Fotos').toEqual([
+            `${VORSCHAU_ALT[spracheAusPfad(a.pfad)].vorschaubild}${vorschau.alt}`,
+          ]);
+          expect(new URL(ogBild).origin, 'og:image auf der Adresse der Website').toBe(site);
+          const ziel = eigeneAdresse(ogBild, seite!, site)!;
+          expect(ohneBasisPfad(ziel.href, baseURL!)).toMatch(/^_astro\/[^/]+\.jpe?g$/);
+          const datei = await holen(request, ziel.href);
+          expect(datei.status, ogBild).toBe(200);
+          expect(datei.typ, 'Content-Type').toMatch(/^image\/jpeg\b/);
+          expect(bildformat(datei.bytes), 'Format').toBe('jpeg');
+          expect(bildmasse(datei.bytes), 'Größe').toEqual([OG]);
+          expect(posting[0].image, 'BlogPosting.image').toMatchObject({ width: OG.breite, height: OG.hoehe });
           return;
         }
 
@@ -751,8 +836,11 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
           2,
         );
 
-        // og:image: a JPEG of exactly 1200 × 630 on the own address
+        // og:image: a JPEG of exactly 1200 × 630 on the own address, its alt text „Titelbild …“ and that of the title image
         expect(metaWert(html, 'og:image'), 'ein og:image').toHaveLength(1);
+        expect(metaWert(html, 'og:image:alt'), 'og:image:alt: „Titelbild …“ und der Alt-Text des Titelbilds').toEqual([
+          `${VORSCHAU_ALT[spracheAusPfad(a.pfad)].titelbild}${a.titelbild.alt}`,
+        ]);
         expect(metaWert(html, 'og:image:type')).toEqual(['image/jpeg']);
         expect(metaWert(html, 'og:image:width')).toEqual([String(OG.breite)]);
         expect(metaWert(html, 'og:image:height')).toEqual([String(OG.hoehe)]);
@@ -783,7 +871,11 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     baseURL,
   }) => {
     const site = siteAdresse(crawl);
-    const mitTitelbild = new Set([...ARTIKEL.filter((a) => a.titelbild).map((a) => a.pfad), ...PRODUKTSEITEN]);
+    // pages with a photo of their own as preview: articles with a title image or a preview image (M45), product pages
+    const mitTitelbild = new Set([
+      ...ARTIKEL.filter((a) => a.titelbild || a.vorschaubild).map((a) => a.pfad),
+      ...PRODUKTSEITEN,
+    ]);
     let produktseiten = 0;
     const funde: string[] = [];
     /** og:image:alt of the start page and of the pages with og-bild.png, per language. */

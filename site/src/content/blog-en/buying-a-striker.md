@@ -27,6 +27,9 @@ quellen:
 faq:
   - frage: "Do left-handers need a special striker?"
     antwort: "Pay attention to the edges above all. According to my evaluation, a striker with two or four sharp edges can be used with either hand. This applies to seven of the eleven strikers I measured."
+vorschaubild:
+  bild: "../../assets/bilder/striker-favoriten.jpg"
+  alt: "Three strikers lie on a log slice. At the top is one with a black handle and the lettering ‘The Bear Essentials’, below it one with a grey handle and the lettering ‘wildo’. At the bottom is one with a black handle, next to it an orange cap."
 draft: false
 ---
 

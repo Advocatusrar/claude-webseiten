@@ -5,11 +5,14 @@
 // comparison page is described by its measured sets, no longer with the test method (which left that page for a link
 // on 17 December 2026): "Vergleichstest: gemessene Sets", and the page names no test method. The calculators page is
 // described by what it calculates: "Rechner: Lebensdauer und Länge" (changed 26 December 2026, before "Lebensdauer und
-// Stabgröße").
+// Stabgröße"). Since 31 December 2026 (M42) a wrong address under /en/ also gets a way to the English start page: below
+// the list one paragraph in English (lang="en"), „This page does not exist. Go to the English start page.“, whose one
+// link is its second sentence and leads to /en/ with hreflang="en" (round 2 of 31 December 2026), the full stop right
+// behind it; nothing else on the page is marked English. In the browser: tests/e2e/sprachen.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, it } from 'vitest';
 import NichtGefunden from '../../src/pages/404.astro';
-import { url } from '../../src/lib/url';
+import { pfadeEn, url } from '../../src/lib/url';
 import { entitaeten } from '../e2e/ich-form';
 import { tags } from '../e2e/sprachen';
 
@@ -64,4 +67,30 @@ it('describes the calculators page as "Rechner: Lebensdauer und Länge"', async 
   expect(punkteVon(inhalt).filter((p) => p.hrefs.includes(url('rechner/')))).toEqual([
     { hrefs: [url('rechner/')], text: 'Rechner: Lebensdauer und Länge' },
   ]);
+});
+
+it('below the list one English line, lang="en", whose one link leads to the English start page', async () => {
+  const { html, inhalt } = await seite();
+  const englisch = [...html.matchAll(/<(\w+)\b[^>]*\slang="([^"]*)"[^>]*>/g)].filter(([, name]) => name !== 'html');
+  expect(
+    englisch.map(([, name, lang]) => [name, lang]),
+    'elements with a lang of their own',
+  ).toEqual([['p', 'en']]);
+  const absatz = /<p\b[^>]*\slang="en"[^>]*>([\s\S]*?)<\/p>/.exec(inhalt);
+  expect(absatz, '<p lang="en"> in <main>').not.toBeNull();
+  expect(text(absatz![1]).replace(/ \./g, '.')).toBe('This page does not exist. Go to the English start page.');
+  const links = [...absatz![1].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, t]) => ({
+    href: tags(`<a${attrs}>`, 'a')[0].href,
+    hreflang: tags(`<a${attrs}>`, 'a')[0].hreflang,
+    text: text(t),
+  }));
+  // hreflang="en" like every other link into the other language (Sprachwahl.astro, Uebersetzungshinweis.astro)
+  expect(links).toEqual([{ href: url(pfadeEn.start), hreflang: 'en', text: 'Go to the English start page' }]);
+  // the full stop right behind the link, no space before it (the link and the stop stand on lines of their own in the
+  // source)
+  expect(absatz![1], 'full stop right after the link').toMatch(/<\/a>\.\s*$/);
+  expect(url(pfadeEn.start), 'the English start page').toBe(url('en/'));
+  // below the list of ways on, the last thing of the page's text
+  expect(absatz!.index, 'after the list').toBeGreaterThan(inhalt.lastIndexOf('</ul>'));
+  expect(text(inhalt.slice(absatz!.index + absatz![0].length)), 'nothing after it').toBe('');
 });

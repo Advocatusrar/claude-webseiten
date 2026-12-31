@@ -20,7 +20,11 @@
 //   in order with their names (the Silent Bushcraft set, without cord and striker, never as the best set), each linked
 //   to its released product page or else to its card in the comparison overview; for the gas stove no places, only the line
 //   "Harter Feuerstahl (meine Einschätzung)" / "Hard ferro rod (my assessment)" in each box; otherwise their advantages ("Platz x von n bei …", best place first, at most three and two, the buffer with "rechnerisch,
-//   nicht in der Praxis geprüft"); the note "Ohne Schnur, Striker nicht im Lieferumfang." on the Silent Bushcraft set
+//   nicht in der Praxis geprüft", or, where the buffer of the set rests on an assumed striker extension
+//   (`striker_verlaengerung_annahme`, read raw), with „berechnet, Annahme“ / "calculated, assumption" as on its card
+//   (operator, 31 December 2026; today the Ours Furtif XL + Wildo-Striker, in exactly the six combinations for
+//   beginners from 12 years, both hands, in each language; the second alternative from 18 for right-handers, the case
+//   of the finding)); the note "Ohne Schnur, Striker nicht im Lieferumfang." on the Silent Bushcraft set
 //   only, in every result where it appears (by its name); "Mehr Sets erfüllen diese Kriterien nicht." with one or two sets; "Kein gemessenes Set erfüllt diese
 //   Kriterien." with the link "Alle gemessenen Sets in der Vergleichsübersicht" / "All measured sets in the comparison
 //   overview" with none (the gas stove for 5 to 14 years with today's data: both hard sets are shorter than 12 cm; the
@@ -213,6 +217,8 @@ const FALL: Record<
     datum: (iso: string) => string;
     platz: RegExp;
     puffer: string;
+    /** The addition to the buffer instead of `puffer` where it rests on an assumed striker extension (31 December 2026). */
+    pufferAnnahme: string;
     /** The values of the advantage texts, each by a part of its wording. */
     werte: Record<Wert, RegExp>;
     /**
@@ -278,6 +284,7 @@ const FALL: Record<
     datum: (iso) => `${Number(iso.slice(8, 10))}. ${MONATE.de[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`,
     platz: /^Platz (\d+) von (\d+) (.+)$/,
     puffer: ', rechnerisch, nicht in der Praxis geprüft',
+    pufferAnnahme: ', berechnet, Annahme',
     werte: {
       gesamt: /Gesamtlänge/,
       nutzbar: /nutzbaren? Stablänge/,
@@ -346,6 +353,7 @@ const FALL: Record<
     datum: (iso) => `${Number(iso.slice(8, 10))} ${MONATE.en[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`,
     platz: /^Rank (\d+) of (\d+) (.+)$/,
     puffer: ', calculated, not yet checked in practice',
+    pufferAnnahme: ', calculated, assumption',
     werte: {
       gesamt: /overall rod length/,
       nutzbar: /usable rod length/,
@@ -548,16 +556,23 @@ function vorlagen(html: string): Map<string, string> {
   );
 }
 
-/** The advantage texts parsed: value (by its wording), place, n, and whether it carries the buffer addition. */
+/** Which addition an advantage text carries: the usual one of the buffer, the one of an assumption, or none. */
+type Zusatz = 'ungeprueft' | 'annahme' | undefined;
+
+/** The advantage texts parsed: value (by its wording), place, n, and which addition it carries. */
 function vorteile(texte: string[], sprache: Sprache) {
   const f = FALL[sprache];
   return texte.map((t) => {
-    const ohneZusatz = t.endsWith(f.puffer) ? t.slice(0, -f.puffer.length) : t;
+    const zusatz: Zusatz = t.endsWith(f.puffer) ? 'ungeprueft' : t.endsWith(f.pufferAnnahme) ? 'annahme' : undefined;
+    const ohneZusatz = t.slice(
+      0,
+      t.length - (zusatz === 'ungeprueft' ? f.puffer : zusatz ? f.pufferAnnahme : '').length,
+    );
     const m = f.platz.exec(ohneZusatz);
     expect(m, `advantage "${t}"`).not.toBeNull();
     const werte = (Object.keys(f.werte) as Wert[]).filter((w) => f.werte[w].test(m![3]));
     expect(werte, `the value of "${t}"`).toHaveLength(1);
-    return { wert: werte[0], platz: Number(m![1]), von: Number(m![2]), zusatz: ohneZusatz !== t };
+    return { wert: werte[0], platz: Number(m![1]), von: Number(m![2]), zusatz };
   });
 }
 
@@ -596,7 +611,9 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
         platz: x.platz,
         von: x.von,
       });
-      expect(x.zusatz, `${name}: "${f.puffer}" on ${x.wert}`).toBe(x.wert === 'puffer');
+      expect(x.zusatz, `${name}: addition on ${x.wert}`).toBe(
+        x.wert !== 'puffer' ? undefined : t.pufferAnnahme ? 'annahme' : 'ungeprueft',
+      );
     }
     expect(t.ohneStriker && !t.ohneSchnur, `${name}: without striker but with cord, not in the outline`).toBe(false);
     expect(s.hinweise, `${name}: note of the set`).toEqual(
@@ -795,6 +812,49 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
       pruefe(vorlagen(inhalt).get(schluessel(inhalt, sprache, k))!, erwartung(ROH, k, sprache), sprache);
     },
   );
+
+  it('the buffer of the set on an assumed striker extension says „berechnet, Annahme“ / "calculated, assumption" in exactly the six combinations of the finding, the other 34 keep the usual addition', () => {
+    const inhalt = main(html());
+    const v = vorlagen(inhalt);
+    const mitAnnahme = ROH.filter((s) => s.pufferAnnahme);
+    // with the data of 31 December 2026: one set, the Ours Furtif XL with the Wildo striker
+    expect(
+      mitAnnahme.map((s) => s.id),
+      'sets with the flag',
+    ).toEqual(['set-ours-furtif-xl-wildo-striker']);
+    const name = mitAnnahme[0].name[sprache];
+    /** Per combination: the sets with the assumption on their buffer, and the number of buffers with the usual addition. */
+    const befund = KOMBINATIONEN.map((k) => {
+      const e = ergebnis(v.get(schluessel(inhalt, sprache, k))!, sprache);
+      const alle = e.sets.map((s) => ({
+        name: s.name,
+        zusatz: vorteile(
+          s.vorteile.filter((x) => x !== f.haerte),
+          sprache,
+        ).map((x) => x.zusatz),
+      }));
+      return {
+        k: kombiText(k),
+        annahme: alle.filter((s) => s.zusatz.includes('annahme')).map((s) => s.name),
+        ungeprueft: alle.flatMap((s) => s.zusatz).filter((z) => z === 'ungeprueft').length,
+        platz: alle.findIndex((s) => s.zusatz.includes('annahme')),
+      };
+    });
+    expect(
+      befund.filter((b) => b.annahme.length > 0).map((b) => [b.k, b.annahme]),
+      'combinations with the assumption',
+    ).toEqual(
+      ['12-14', '15-17', 'ab18'].flatMap((alter) =>
+        ['rechts', 'links'].map((hand) => [`${alter}|${hand}|anfaenger`, [name]]),
+      ),
+    );
+    // the case of the finding: from 18, right-handers, beginners, the second alternative
+    expect(befund.find((b) => b.k === 'ab18|rechts|anfaenger')?.platz, 'place in the result').toBe(2);
+    // the other combinations keep the usual addition wherever a buffer is shown (control: in some of them)
+    expect(befund.filter((b) => b.annahme.length === 0)).toHaveLength(34);
+    expect(befund.filter((b) => b.annahme.length === 0 && b.ungeprueft > 0).length).toBeGreaterThan(0);
+    expect(v.size).toBe(40);
+  });
 
   it('the Silent Bushcraft XXXL + Sharpal 129N carries the note on cord and striker in every result where it appears, no other set a note', () => {
     const inhalt = main(html());

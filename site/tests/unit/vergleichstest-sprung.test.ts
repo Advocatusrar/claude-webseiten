@@ -1,6 +1,7 @@
 // The jump link under the lead of the comparison pages (src/pages/vergleichstest.astro, src/pages/en/comparison.astro):
 // "Zu den gemessenen Sets" / "To the measured sets", without a count since the operator's decision of 17 December 2026
-// (the status box right below it names the counts), a secondary button (class "knopf knopf-zweit") in a paragraph of its
+// (the status box right below it names the counts), a filled button (class "knopf", since M38 of package 2,
+// 31 December 2026; until then the secondary "knopf knopf-zweit") in a paragraph of its
 // own (class "kopf-sprung") right after the lead, before the photo of the head. It leads to the heading of the table of
 // the sets (#sets, the h3 "Sets (13)" of Messdaten.astro, which keeps the count). With changed data (a set fewer, a set
 // more) the link keeps its wording and the heading says the new count; without a set with measurements (no products, or
@@ -11,6 +12,10 @@
 // of its own it says one sentence, the counts of rods, strikers and sets read from the files: "Stand der Tests: Bisher
 // habe ich die Maße von 12 Stäben, 11 Strikern und 13 Sets gemessen." (the English page the same counts in the same
 // order, one sentence), no link and nothing on ignition tests. Without measurements the box stays in that place.
+//
+// The pointer to the calculators (the section "Rechner" / "Calculators", ids rechner / calculators) stands since M38
+// right after "Produkte im Vergleich" / "Products compared", before "So teste ich" / "How I test", in both languages,
+// and the old anchors of the calculators (empty spans rechner-lebensdauer, rechner-alter) moved with it, at its start.
 //
 // Rendered with the Astro container from the real product files (read through the schema, as getCollection gives them;
 // tests/unit/sammlungen.ts says why getCollection cannot read them in vitest) and from changed copies of them. The
@@ -108,6 +113,11 @@ const SEITEN: Record<
     // A label with a colon, then one sentence (no other full stop) with the three counts in order and no other number.
     status: ([r, s, n]) => new RegExp(`^[^.\\d:]+: [^.\\d]*\\b${r}\\b[^.\\d]+\\b${s}\\b[^.\\d]+\\b${n}\\b[^.\\d]*\\.$`),
   },
+};
+/** Per language: the H2 of the products, of the calculators (with the id of its section) and of the test method. */
+const ABSCHNITTE: Record<Sprache, [string, { titel: string; id: string }, string]> = {
+  de: ['Produkte im Vergleich', { titel: 'Rechner', id: 'rechner' }, 'So teste ich'],
+  en: ['Products compared', { titel: 'Calculators', id: 'calculators' }, 'How I test'],
 };
 /** A text against a wording that is written out (string) or a pattern. */
 const wie = (soll: string | RegExp) => (typeof soll === 'string' ? soll : expect.stringMatching(soll));
@@ -272,7 +282,7 @@ describe('jump link to the measured sets under the lead of the comparison page',
     const status = (z: Zahlen) => wie(SEITEN[sprache].status(z));
     const label = sprache === 'de' ? 'Stand der Tests' : 'Status of the tests';
 
-    it('with the real product files: one secondary button after the lead, before the photo, without a count, to #sets, the h3 of the table', async () => {
+    it('with the real product files: one filled button after the lead, before the photo, without a count, to #sets, the h3 of the table', async () => {
       const k = kopf(await rendern(sprache));
       expect(k.absaetze).toEqual([
         {
@@ -282,7 +292,7 @@ describe('jump link to the measured sets under the lead of the comparison page',
         },
       ]);
       expect(k.absaetze[0].text, 'no number in the button').not.toMatch(/\d/);
-      expect(klassen(k.absaetze[0].links[0].attr), 'classes of the link').toEqual(['knopf', 'knopf-zweit']);
+      expect(klassen(k.absaetze[0].links[0].attr), 'classes of the link: a filled button').toEqual(['knopf']);
       expect(k.nachSets, 'links to #sets on the page').toBe(1);
       expect(k.ziele, 'the target #sets: once, the heading of the table with the same count').toEqual([
         { tag: 'h3', text: `Sets (${SETS_IN_DATEIEN})` },
@@ -290,6 +300,41 @@ describe('jump link to the measured sets under the lead of the comparison page',
       expect(k.lage.lead, 'lead in the head').toBeGreaterThanOrEqual(0);
       expect(k.lage.sprung, 'jump paragraph after the lead').toBeGreaterThan(k.lage.lead);
       expect(k.lage.foto, 'photo after the jump paragraph').toBeGreaterThan(k.lage.sprung);
+    });
+
+    it('the section of the calculators right after the products, before the test method, the old anchors at its start', async () => {
+      const main = element(await rendern(sprache), /<main\b[^>]*>/);
+      // the sections of <main> that are not inside another one: id and the text of their H2
+      const abschnitte: { id: string; titel: string; html: string }[] = [];
+      let bis = -1;
+      for (const m of main.matchAll(/<section\b[^>]*>/g)) {
+        if (m.index < bis) continue;
+        const html = element(main.slice(m.index), /^<section\b[^>]*>/);
+        bis = m.index + html.length;
+        abschnitte.push({
+          id: tags(m[0], 'section')[0].id ?? '',
+          titel: text(element(html, /<h2\b[^>]*>/)),
+          html,
+        });
+      }
+      const [produkte, rechner, methode] = ABSCHNITTE[sprache];
+      const titel = abschnitte.map((a) => a.titel);
+      const i = titel.indexOf(rechner.titel);
+      expect(i, `"${rechner.titel}" among ${titel.join(', ')}`).toBeGreaterThan(0);
+      expect(titel.slice(i - 1, i + 2), 'products, calculators, test method in a row').toEqual([
+        produkte,
+        rechner.titel,
+        methode,
+      ]);
+      expect(abschnitte[i]!.id, 'the id of the section').toBe(rechner.id);
+      expect(
+        abschnitte[i]!.html,
+        'the old anchors of the calculators, empty, at the start of the section, before its heading',
+      ).toMatch(
+        /^<section\b[^>]*>\s*(?:<!--[\s\S]*?-->\s*)?<span id="rechner-lebensdauer"><\/span>\s*<span id="rechner-alter"><\/span>\s*<h2\b/,
+      );
+      for (const id of ['rechner-lebensdauer', 'rechner-alter', rechner.id])
+        expect(main.match(new RegExp(`\\sid="${id}"`, 'g')), `#${id} on the page`).toHaveLength(1);
     });
 
     it('with the real product files: the status box in the text block of the head after the button, before the photo; one sentence with the counts from the files, no link', async () => {

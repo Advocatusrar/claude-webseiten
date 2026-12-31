@@ -15,6 +15,10 @@
 //   group of the range as default age; the line „Stand: 18. Dezember 2026“ / "As of 18 December 2026" (date from
 //   `stablaenge_nach_alter.stand`); the advice to try the rod in the hand, with „bei
 //   Kindern gemeinsam mit ihnen“ / "together with children when it is for them" only with `kinderSeite`;
+// - without JavaScript (decision of 31 December 2026, M43): one <noscript> in the calculator, under the result, with the
+//   sentence „Ohne JavaScript zeigt der Rechner das Ergebnis für den Standardwert.“ / "Without JavaScript the calculator
+//   shows the result for the default value." (singular: one default value), in both languages and on all four pages;
+//   the small print above it stays as it is;
 // - the table "Alle Altersgruppen" / "All age groups" only with `kinderSeite` (on /rechner/ there is only one group):
 //   in a closed details block, the columns Alter and Mindestlänge / Age and Minimum length and no other, one row per
 //   group of the range in the order of the data („5 bis 8 Jahre“ … „15 bis 17 Jahre“, never „ab 15 Jahren“; English
@@ -97,6 +101,7 @@ const SOLL: Record<
     klein: Record<Bereich, string>;
     tabelle: { titel: string; spalten: string[]; auswahl: string };
     jahre: string;
+    ohneSkript: string;
   }
 > = {
   de: {
@@ -114,6 +119,7 @@ const SOLL: Record<
     },
     tabelle: { titel: 'Alle Altersgruppen', spalten: ['Alter', 'Mindestlänge'], auswahl: 'Deine Auswahl' },
     jahre: 'Jahre',
+    ohneSkript: 'Ohne JavaScript zeigt der Rechner das Ergebnis für den Standardwert.',
   },
   en: {
     einleitung:
@@ -130,6 +136,7 @@ const SOLL: Record<
     },
     tabelle: { titel: 'All age groups', spalten: ['Age', 'Minimum length'], auswahl: 'Your selection' },
     jahre: 'years',
+    ohneSkript: 'Without JavaScript the calculator shows the result for the default value.',
   },
 };
 
@@ -163,7 +170,8 @@ const absatz = (html: string, attribut: RegExp) =>
 /**
  * The age calculators of a piece of HTML, and for the first one, measured in one go: its introduction (the paragraph
  * right after its heading) and the paragraph after that, the links of that paragraph, the slider (min, max, value, the
- * number field and the line under it), the sentence of the result, the small print under the result, the boxes, every
+ * number field and the line under it), the sentence of the result, the small print under the result (outside
+ * <noscript>), the text of each <noscript> in the calculator and whether it stands in the result, the boxes, every
  * row, field or label of something that is gone, its text without the sentence on the values, and the table: block,
  * title, open, columns, rows (index, name, length, marked).
  */
@@ -175,6 +183,7 @@ function vermessen(html: string, sprache: Sprache) {
   const [regler] = tags(r, 'input').filter((i) => i.type === 'range');
   const [zahl] = tags(r, 'input').filter((i) => i['data-zahl'] === 'alter');
   const ergebnis = element(r, /<div\b[^>]*\bclass="ergebnis"[^>]*>/, 'div') ?? '';
+  const NOSCRIPT = /<noscript\b[^>]*>([\s\S]*?)<\/noscript>/g;
   const block = element(r, /<details\b[^>]*>/, 'details');
   const zeilen = [...(block ?? '').matchAll(/<tr\b([^>]*\bdata-gruppe="(\d+)"[^>]*)>([\s\S]*?)<\/tr>/g)].map((m) => {
     const markierung = /<span\b[^>]*\bdata-markierung\b[^>]*>([\s\S]*?)<\/span>/.exec(m[3]);
@@ -196,7 +205,11 @@ function vermessen(html: string, sprache: Sprache) {
     zahl: zahl?.value,
     bereich: absatz(r, /\bclass="regler-bereich"/),
     satz: absatz(r, /\bdata-feld="satz"/),
-    klein: [...ergebnis.matchAll(/<p\b[^>]*\bclass="klein"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])),
+    klein: [...ergebnis.replace(NOSCRIPT, '').matchAll(/<p\b[^>]*\bclass="klein"[^>]*>([\s\S]*?)<\/p>/g)].map((m) =>
+      text(m[1]),
+    ),
+    ohneSkript: [...r.matchAll(NOSCRIPT)].map((m) => text(m[1])),
+    ohneSkriptImErgebnis: [...ergebnis.matchAll(NOSCRIPT)].length,
     boxen: [...r.matchAll(/<p\b[^>]*\brole="note"/g)].length,
     entfallenMarkup: [...r.matchAll(/\bdata-(?:zeile|feld)="(?:status|aufsicht[^"]*|durchmesser[^"]*)"/g)].map(
       (m) => m[0],
@@ -236,6 +249,8 @@ function erwartet(sprache: Sprache, bereich: Bereich, alter: number) {
     bereich: soll.bereich(r),
     satz: `${satzOhneHinweis(alter, sprache)}${hinweis}`,
     klein: [regelZeile(sprache), soll.klein[bereich]],
+    ohneSkript: [soll.ohneSkript],
+    ohneSkriptImErgebnis: 1,
     boxen: 0,
     entfallenMarkup: [],
     tabelle: kinder

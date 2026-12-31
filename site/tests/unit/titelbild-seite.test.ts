@@ -27,11 +27,25 @@
 // FAQ (front matter `faq`, both pages): without entries no section.faq, no heading "Häufige Fragen" / "Frequently asked
 // questions" and no FAQPage in the JSON-LD (the article on children has none since 22 December 2026); with entries the
 // section with that heading and an FAQPage with one Question per entry.
+// The author line under the H1 (decision of 31 December 2026, M44): the operator's name (`autor` as in SITE.betreiber)
+// links his page in the language of the article, „Über mich“ (/ueber-mich/) or "About me" (/en/about/), and nothing
+// else in that line is a link; any other author stands as plain text, without a link. The built articles: ich-form.spec.ts.
+// In BlogPosting.author the operator names the same page as `url`, absolute (M45); another author has none.
+// A preview image without a title image (M45, `vorschaubild`: a photo that already stands in the text): og:image and
+// BlogPosting.image are the 1200 × 630 JPEG of that photo, the same file a title image of that photo gives, with its alt
+// text; the page shows no photo for it (the photo in the text is part of the Markdown, not rendered here). Since
+// round 2 of 31 December 2026 its og:image:alt says what it is, „Vorschaubild bei Funken & Stahl: …“ / "Preview image
+// at Sparks & Steel: …"; a title image keeps „Titelbild bei Funken & Stahl: …“ / "Title image at Sparks & Steel: …".
+// An article with both `titelbild` and `vorschaubild` stops the build: getStaticPaths of its page throws with a message
+// that names the article and both fields (checked with the real articles, the striker article given a title image too).
+// The real article (the striker article, German and English): tests/e2e/bilder.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { createComponent, markHTMLString, render as vorlage } from 'astro/runtime/server/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VORSCHAUBILD, vorschaubildAlt } from '../../src/lib/jsonld';
-import { absoluteUrl } from '../../src/lib/url';
+import { absoluteUrl, url } from '../../src/lib/url';
+import { SITE } from '../../src/site';
+import { sammlungAusDateien } from './sammlungen';
 
 const SITE_URL = 'https://www.example.org';
 type Sprache = 'de' | 'en';
@@ -44,13 +58,27 @@ const FOTO = {
   alt: 'Ein Funkenregen steigt aus glühender Kohle in die Dunkelheit auf.',
 };
 
+/** The start of og:image:alt before the alt text of the photo, per language and kind of photo, written out. */
+const VORSCHAU_ALT = {
+  de: { titelbild: 'Titelbild bei Funken & Stahl: ', vorschaubild: 'Vorschaubild bei Funken & Stahl: ' },
+  en: { titelbild: 'Title image at Sparks & Steel: ', vorschaubild: 'Preview image at Sparks & Steel: ' },
+} as const;
+
 function artikel(
   sprache: Sprache,
   {
     titelbild,
     body = 'Ein Absatz im Artikel.',
     faq = [],
-  }: { titelbild?: { bild: string; alt: string }; body?: string; faq?: { frage: string; antwort: string }[] } = {},
+    autor = 'Andreas Bauer',
+    vorschaubild,
+  }: {
+    titelbild?: { bild: string; alt: string };
+    vorschaubild?: { bild: string; alt: string };
+    body?: string;
+    faq?: { frage: string; antwort: string }[];
+    autor?: string;
+  } = {},
 ) {
   return {
     id: sprache === 'de' ? 'synthetischer-artikel' : 'synthetic-article',
@@ -61,7 +89,7 @@ function artikel(
       description: 'Eine Beschreibung mit genug Zeichen für das Schema, damit die Seite sie zeigt.',
       pubDate: new Date('2026-11-30T00:00:00Z'),
       stand: new Date('2026-12-01T00:00:00Z'),
-      autor: 'Andreas Bauer',
+      autor,
       themen: ['feuerstahl'],
       zielgruppen: ['outdoor'],
       testbasiert: false,
@@ -70,6 +98,7 @@ function artikel(
       draft: false,
       ...(sprache === 'en' ? { original: 'synthetischer-artikel' } : {}),
       ...(titelbild ? { titelbild } : {}),
+      ...(vorschaubild ? { vorschaubild } : {}),
     },
   };
 }
@@ -145,6 +174,37 @@ describe('article page with and without a title image', () => {
     expect(band, 'band of the drawing above the footer').not.toBeNull();
     expect(ohneKopf.replace(band![0], '')).not.toMatch(/<(?:img|picture)\b/);
   });
+
+  it.each(['de', 'en'] as const)(
+    'with a preview image only (%s): og:image and BlogPosting.image the 1200 × 630 JPEG of that photo, as for a title image of it; no photo on the page',
+    async (sprache) => {
+      const html = await seite(artikel(sprache, { vorschaubild: FOTO }));
+      const [ogBild, ...mehr] = meta(html, 'og:image');
+      expect(mehr, 'one og:image').toEqual([]);
+      expect(ogBild).not.toMatch(/og-bild\.png$/);
+      expect(ogBild.startsWith(`${SITE_URL}/`), ogBild).toBe(true);
+      expect(meta(html, 'og:image:type')).toEqual(['image/jpeg']);
+      expect(meta(html, 'og:image:width')).toEqual(['1200']);
+      expect(meta(html, 'og:image:height')).toEqual(['630']);
+      // the alt text says it is a preview image, not the title image of the page (round 2 of 31 December 2026)
+      expect(meta(html, 'og:image:alt')).toEqual([`${VORSCHAU_ALT[sprache].vorschaubild}${FOTO.alt}`]);
+      const bild = blogPosting(html).image;
+      expect(bildAdresse(bild)).toBe(ogBild);
+      expect(bild).toMatchObject({ width: 1200, height: 630 });
+      // the same preview file as a title image of that photo gives; its alt text unchanged, „Titelbild …“
+      const mitTitelbild = await seite(artikel(sprache, { titelbild: FOTO }));
+      expect(meta(mitTitelbild, 'og:image')).toEqual([ogBild]);
+      expect(meta(mitTitelbild, 'og:image:alt')).toEqual([`${VORSCHAU_ALT[sprache].titelbild}${FOTO.alt}`]);
+      // not shown: no photo in the header nor anywhere else but the band of the drawing above the footer
+      expect(artikelKopf(html), 'kein Foto im Artikelkopf').not.toMatch(/<(?:img|picture)\b/);
+      const ohneKopf = html.replace(/<header class="site-header"[\s\S]*?<\/header>/, '');
+      const band = /<\/main>\s*<div class="bergband">\s*<picture>[\s\S]*?<\/picture>\s*<\/div>\s*<footer\b/.exec(
+        ohneKopf,
+      );
+      expect(band, 'band of the drawing above the footer').not.toBeNull();
+      expect(ohneKopf.replace(band![0], '')).not.toMatch(/<(?:img|picture)\b/);
+    },
+  );
 
   it('with a title image: picture at the top of the article, og:image a 1200 × 630 JPEG, BlogPosting.image the same address', async () => {
     const { alt } = FOTO;
@@ -482,5 +542,102 @@ describe.each(['de', 'en'] as const)('FAQ of the article page (%s)', (sprache) =
     const faq = faqSeiten(mit);
     expect(faq, 'FAQPage').toHaveLength(1);
     expect(faq[0].mainEntity).toMatchObject([{ '@type': 'Question', name: eintrag.frage }]);
+  });
+});
+
+describe.each(['de', 'en'] as const)('author line of the article page (%s)', (sprache) => {
+  const LABEL = { de: 'Autor', en: 'Author' }[sprache];
+  const SEITE = { de: 'ueber-mich/', en: 'en/about/' }[sprache];
+
+  /** The paragraph p.meta of the article header: its text and its links (target, text). */
+  function metaZeile(html: string) {
+    const zeilen = [...artikelKopf(html).matchAll(/<p class="meta">([\s\S]*?)<\/p>/g)];
+    expect(zeilen, 'p.meta im Artikelkopf').toHaveLength(1);
+    const inhalt = zeilen[0][1];
+    return {
+      text: inhalt
+        .replace(/<[^>]*>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+      links: [...inhalt.matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], m[2].trim()]),
+    };
+  }
+
+  it(`the operator: his name links „${SEITE}“ in the language of the article, the only link of the line`, async () => {
+    const zeile = metaZeile(await seite(artikel(sprache)));
+    expect(zeile.links).toEqual([[url(SEITE), SITE.betreiber.name]]);
+    expect(zeile.text).toMatch(new RegExp(`(?:^|· )${LABEL}: ${SITE.betreiber.name}(?: ·|$)`));
+  });
+
+  it('another author: the name as plain text, no link in the line', async () => {
+    const zeile = metaZeile(await seite(artikel(sprache, { autor: 'Erika Musterfrau' })));
+    expect(zeile.links).toEqual([]);
+    expect(zeile.text).toMatch(new RegExp(`(?:^|· )${LABEL}: Erika Musterfrau(?: ·|$)`));
+  });
+
+  it(`BlogPosting.author: the operator with the address of „${SEITE}“, absolute; another author without one`, async () => {
+    expect(blogPosting(await seite(artikel(sprache))).author).toEqual({
+      '@type': 'Person',
+      name: SITE.betreiber.name,
+      url: absoluteUrl(SEITE),
+    });
+    expect(blogPosting(await seite(artikel(sprache, { autor: 'Erika Musterfrau' }))).author).toEqual({
+      '@type': 'Person',
+      name: 'Erika Musterfrau',
+    });
+  });
+});
+
+// --- title image and preview image together --------------------------------------------------------------------------
+
+/** The striker article, the one with `vorschaubild`, per language. */
+const STRIKER = { de: 'striker-worauf-achten', en: 'buying-a-striker' } as const;
+
+describe.each(['de', 'en'] as const)('„titelbild“ and „vorschaubild“ together stop the build (%s)', (sprache) => {
+  afterEach(() => {
+    vi.doUnmock('astro:content');
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  /**
+   * getStaticPaths of a fresh article page of the language, in the build (DEV false), with the articles of the source
+   * files; the striker article with a title image beside its preview image if `beide`.
+   */
+  async function pfade(beide: boolean) {
+    const sammlung = sprache === 'de' ? 'blog' : 'blog-en';
+    vi.resetModules();
+    vi.stubEnv('DEV', false);
+    vi.doMock('astro:content', async (original) => ({
+      ...(await original<typeof import('astro:content')>()),
+      getCollection: async (name: string, filter?: (e: unknown) => unknown) =>
+        (name === 'blog' || name === 'blog-en' ? sammlungAusDateien(name) : [])
+          .map((e) =>
+            beide && name === sammlung && e.id === STRIKER[sprache]
+              ? { ...e, data: { ...e.data, titelbild: FOTO } }
+              : e,
+          )
+          .filter((e) => !filter || filter(e)),
+    }));
+    const seite =
+      sprache === 'de'
+        ? await import('../../src/pages/blog/[...slug].astro')
+        : await import('../../src/pages/en/blog/[...slug].astro');
+    return seite.getStaticPaths();
+  }
+
+  it('the real articles: built, the striker article with its preview image among them (control)', async () => {
+    const eintraege = await pfade(false);
+    const striker = eintraege.find((p) => p.params.slug === STRIKER[sprache]);
+    expect(striker, STRIKER[sprache]).toBeDefined();
+    expect(striker!.props.eintrag.data.vorschaubild, 'vorschaubild').toBeDefined();
+    expect(striker!.props.eintrag.data.titelbild, 'titelbild').toBeUndefined();
+  });
+
+  it('a title image beside the preview image: getStaticPaths throws, the message names the article and both fields', async () => {
+    const sammlung = sprache === 'de' ? 'blog' : 'blog-en';
+    await expect(pfade(true)).rejects.toThrow(
+      new RegExp(`^${sammlung}/${STRIKER[sprache]}: „titelbild“ und „vorschaubild“ schließen sich aus\\.`),
+    );
   });
 });

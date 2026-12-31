@@ -67,6 +67,8 @@ interface Texte {
     platz: (platz: number, von: number) => string;
     bei: Record<FinderWert, string>;
     ungeprueft: string;
+    /** Instead of `ungeprueft` where the value rests on an assumption, as on the card of the set (Messdaten.astro). */
+    annahme: string;
   };
   regel: {
     /** The rule sentence of the purpose. */
@@ -174,6 +176,7 @@ const DE: Texte = {
       puffer: 'beim Puffer der Schnur',
     },
     ungeprueft: 'rechnerisch, nicht in der Praxis geprüft',
+    annahme: 'berechnet, Annahme',
   },
   regel: {
     zweck: {
@@ -257,6 +260,7 @@ const EN: Texte = {
       puffer: 'for cord buffer',
     },
     ungeprueft: 'calculated, not yet checked in practice',
+    annahme: 'calculated, assumption',
   },
   regel: {
     zweck: {
@@ -293,13 +297,15 @@ export const SETFINDER_TEXTE: Record<Sprache, Texte> = { de: DE, en: EN };
 
 /**
  * The text of one advantage: "Platz 1 von 13 bei der Gesamtlänge des Stabs"; for the buffer, which is calculated and not
- * checked in practice, with that added after a comma. The value itself is not repeated (the page stays short on a phone;
+ * checked in practice, with that added after a comma, or, if it rests on an assumption, with "berechnet, Annahme" as on
+ * the card of the set (operator, 31 December 2026). The value itself is not repeated (the page stays short on a phone;
  * it stands in the comparison overview), `Vorteil.messwert` keeps it.
  */
 export function vorteilText(v: Vorteil, sprache: Sprache): string {
   const t = SETFINDER_TEXTE[sprache].vorteil;
   const grundtext = `${t.platz(v.platz, v.von)} ${t.bei[v.wert]}`;
-  return v.ungeprueft ? `${grundtext}, ${t.ungeprueft}` : grundtext;
+  const zusatz = v.annahme ? t.annahme : v.ungeprueft ? t.ungeprueft : undefined;
+  return zusatz ? `${grundtext}, ${zusatz}` : grundtext;
 }
 
 /**

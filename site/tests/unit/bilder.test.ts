@@ -1,10 +1,12 @@
 // Photos for articles (src/lib/bilder.ts): the path of a photo relative to the article leads to the file in
 // src/assets/bilder or stops the build with a clear error; a title image needs at least 1200 px width for its
-// 1200 × 630 preview image; the images of the article text get the addresses of built files for the Markdown version
-// (/blog/<id>.md), each path once, absolute on the site address, and an image outside src/assets/bilder stops the build
-// instead of shipping a dead link. Charts (SVG in src/assets/bilder) are found like photos, with the size of their file,
-// and stay SVG in the Markdown version while a photo becomes WebP. This checks every chart, also one that is not yet in
-// a published article (since 4 December 2026 the charts of striker-worauf-achten are published).
+// 1200 × 630 preview image (so does a photo that is only the preview image, `vorschaubild`: its alt text and its error
+// call it „Vorschaubild“ / "Preview image", since 31 December 2026); the images of the article text get the addresses
+// of built files for the Markdown version (/blog/<id>.md), each path once, absolute on the site address, and an image
+// outside src/assets/bilder stops the build instead of shipping a dead link. Charts (SVG in src/assets/bilder) are
+// found like photos, with the size of their file, and stay SVG in the Markdown version while a photo becomes WebP.
+// This checks every chart, also one that is not yet in a published article (since 4 December 2026 the charts of
+// striker-worauf-achten are published).
 // tests/e2e/bilder.spec.ts checks the built pages and files.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -60,6 +62,35 @@ describe('artikelVorschau', () => {
     expect(vorschau.url.startsWith(SITE_URL.href), vorschau.url).toBe(true);
     expect(vorschau.alt).toContain(alt);
     expect(vorschau.alt).toContain('Funken & Stahl');
+  });
+
+  // Round 2 of 31 December 2026 (M45): a photo that is only the preview image (`vorschaubild`) is called so in the alt
+  // text and in the error, a title image keeps its words; the file is the same for both.
+  it.each([
+    ['de', 'titelbild', 'Titelbild bei Funken & Stahl: '],
+    ['de', 'vorschaubild', 'Vorschaubild bei Funken & Stahl: '],
+    ['en', 'titelbild', 'Title image at Sparks & Steel: '],
+    ['en', 'vorschaubild', 'Preview image at Sparks & Steel: '],
+  ] as const)(
+    '%s, %s: the alt text begins „%s“, then that of the photo; the same file',
+    async (sprache, art, anfang) => {
+      const foto = fotoAusArtikel('../../assets/bilder/funken-ueber-glut.jpg');
+      const alt = 'Ein Funkenregen steigt aus glühender Kohle auf.';
+      const vorschau = await artikelVorschau(foto, alt, SITE_URL, sprache, art);
+      expect(vorschau.alt).toBe(`${anfang}${alt}`);
+      expect(vorschau).toMatchObject({ breite: 1200, hoehe: 630, typ: 'image/jpeg' });
+      expect(vorschau.url, 'the same file as without art (title image)').toBe(
+        (await artikelVorschau(foto, alt, SITE_URL, sprache)).url,
+      );
+    },
+  );
+
+  it.each([
+    ['titelbild', /^Titelbild \S+: mindestens 1200 px breit nötig$/],
+    ['vorschaubild', /^Vorschaubild \S+: mindestens 1200 px breit nötig$/],
+  ] as const)('a %s narrower than 1200 px: the error calls it so', async (art, meldung) => {
+    const schmal = { ...fotoAusArtikel('../../assets/bilder/funken-ueber-glut.jpg'), width: 1199 };
+    await expect(artikelVorschau(schmal, 'Ein Foto mit Funken.', SITE_URL, 'de', art)).rejects.toThrow(meldung);
   });
 });
 

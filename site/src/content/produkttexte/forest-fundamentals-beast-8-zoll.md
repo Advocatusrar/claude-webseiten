@@ -2,7 +2,7 @@
 # TEXT VOM BETREIBER (freigegeben am 2026-12-13, Änderungen freigegeben am 2026-12-18): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 # Das Produkt, die Maße und die Plätze kommen aus den Produktdateien (src/content/produkte), nie von Hand. Das Urteil
 # (einschaetzung) ist das eigene Urteil des Betreibers, keine Rechnung. Die Herstellerangaben unten (hersteller) sind
-# Aussagen des Herstellers mit Quelle und Abrufdatum (als Karten angezeigt); Länge und Durchmesser des Herstellers stehen
+# Aussagen des Herstellers mit Quelle und Abrufdatum (als Liste angezeigt); Länge und Durchmesser des Herstellers stehen
 # nur im Stab (herstellerangaben, Importskript tools/messdaten-import.py) und erscheinen nicht auf dieser Seite. Die Seite ist vom Betreiber am 2026-12-13
 # freigegeben (noindex: false, in beiden Dateien, deutsch und englisch). Die Änderungen vom 2026-12-18 (Striker-Satz im
 # Einstieg gestrichen, Stärken-Punkt zum Striker, „viele Stäbe“, Einordnung bei „Anschläge“ und Link zum Kinder-Artikel

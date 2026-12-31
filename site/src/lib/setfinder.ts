@@ -176,6 +176,8 @@ export interface Vorteil {
   von: number;
   /** Calculated and not checked in practice (the buffer): the page adds that to the advantage. */
   ungeprueft: boolean;
+  /** The buffer rests on an assumed striker extension (`striker_verlaengerung_annahme`): the page says that instead. */
+  annahme: boolean;
 }
 
 /** A set in the result: its advantages, best place first, and the note of the set without cord. */
@@ -311,6 +313,7 @@ function vorteile(
         platz: platz.platz,
         von: platz.von,
         ungeprueft: w === 'puffer',
+        annahme: w === 'puffer' && s.m.striker_verlaengerung_annahme === true,
       },
     ];
   });

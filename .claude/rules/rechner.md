@@ -24,12 +24,16 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
   Komponenten `RechnerLebensdauer*`, `RechnerAlter*`). Der Altersrechner gilt dort ab 18 Jahren, für 5 bis 17 Jahre steht er auf
   „Nach dem Feuerkurs“. Unter beiden verlinken
   `/rechner/` und `/en/calculators/` den Schnur-Rechner im Artikel ihrer Sprache (`#rechner-schnur`).
+- Unter der H1 von `/rechner/` und `/en/calculators/` stehen zwei Zweitknöpfe (`.kopf-sprung`), „Lebensdauer“ und „Stablänge nach
+  Alter“ (englisch „Rod life“ und „Rod length by age“). Sie springen zu `#rechner-lebensdauer` und `#rechner-alter`. Bei 390 × 844
+  stehen beide und die Auswahl „Welcher Stab?“ im ersten Bildschirm (Entscheidung vom 31.12.2026).
 - „So rechnet der Rechner“ und „Parameter“ sind aufklappbar (auf „Nach dem Feuerkurs“ dazu „Alle Altersgruppen“):
   `<details class="aufklapp">`, zu Beginn zugeklappt, ohne Skript. Der Titel steht als `<h3 class="aufklapp-titel">` in der
   `<summary>`, damit die Überschriftennavigation ihn erreicht.
 - Anker: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich, dazu `#stab-uebrig` (die Startseiten
   verlinken ihn seit 27.12.2026 nicht mehr, „Dein Feuerstahl-Set“ führt dort zu Artikeln). Die Vergleichsseite hat nur einen kurzen
-  Hinweisabschnitt mit Link; seine id `rechner` (englisch `calculators`) und die leeren `<span id="rechner-lebensdauer">` und
+  Hinweisabschnitt mit Link. Er steht seit 31.12.2026 unter den Set-Karten, direkt vor „So teste ich“, damit oben der grün gefüllte Knopf
+  „Zu den gemessenen Sets“ als einziger gefüllter Knopf auffällt. Seine id `rechner` (englisch `calculators`) und die leeren `<span id="rechner-lebensdauer">` und
   `<span id="rechner-alter">` darin bleiben, sie fangen alte Links auf.
 
 | Link auf                       | aus `src/texte/`                                   | aus Artikeln                                          |
@@ -62,7 +66,7 @@ Entscheidung vom 25.12.2026:
 Gliederung und Festlegungen des Betreibers vom 22.12.2026:
 
 - Reihenfolge: H2 und genau ein Satz; Auswahl „Welcher Stab?“ (natives `<select>`); Eingaben; Ergebnis; „So rechnet der Rechner“ und
-  „Parameter“ eingeklappt. Die Auswahl ist der erste Bedienschritt und bei 390 × 844 ohne Scrollen sichtbar.
+  „Parameter“ eingeklappt. Die Auswahl ist der erste Bedienschritt im Rechner und bei 390 × 844 ohne Scrollen sichtbar.
 - Zwischen Ergebnis und „So rechnet der Rechner“ steht sichtbar „Wie viel Stab bleibt übrig?“ (`StabUebrig.astro`, `#stab-uebrig`,
   Entscheidung vom 23.12.2026), nur hier: ein gemessener Stab (Beast 8) mit Gesamtlänge, Griff, Länge zum Schaben, Anteil und
   „Eigene Messung, Stand <Datum>“. Alle Werte und das Datum kommen beim Bauen aus den Produktdaten (`messungen`).

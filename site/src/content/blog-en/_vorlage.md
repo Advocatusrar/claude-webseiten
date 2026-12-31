@@ -33,6 +33,9 @@ faq:
 # titelbild:
 #   bild: ../../assets/bilder/[name].jpg   # the same photo as the original
 #   alt: "[What the photo shows, in English]"
+# vorschaubild:                            # only if the original has it
+#   bild: ../../assets/bilder/[name].jpg   # the same photo as the original
+#   alt: "[Alt text of that photo in the English text]"
 draft: true                  # set to false (or delete the line) once the translation is complete and checked
 ---
 

@@ -44,7 +44,8 @@ function stueckAm(b: Bruch): string {
 /**
  * Every stacked table area of the page (STAPEL: those of the calculators and those of the text) as laid out: its name
  * (caption or aria-label), how many body cells it has, whether it has a caption, whether it is stacked (caption and
- * every body cell are blocks, as on small screens) and how far it scrolls sideways. For the caption of each its text,
+ * every body cell are blocks, as on small screens; a body cell without content is not shown there at all since M36 of
+ * package 2, 31 December 2026, so it counts as stacked when it is not shown) and how far it scrolls sideways. For the caption of each its text,
  * the room of a line (the content box of the caption: what the caption text gets when nothing makes it narrower), its
  * breaks inside words and its characters outside its box or the viewport (umbruch.ts), and for every break without a
  * hyphen the piece of the word it falls in (stueckAm) with its width on one line in the font of the caption. With the
@@ -62,12 +63,15 @@ export async function tabellenLage(page: Page) {
       tabellen: [...document.querySelectorAll<HTMLElement>(stapel)].map((bereich) => {
         const caption = bereich.querySelector('caption');
         const zellen = [...bereich.querySelectorAll('tbody th, tbody td')];
+        const leer = (z: Element) => (z.textContent ?? '').trim() === '' && z.children.length === 0;
         return {
           name: kurz(caption?.textContent ?? bereich.getAttribute('aria-label')),
           zellen: zellen.length,
           caption: caption !== null,
           gestapelt:
-            zellen.every((z) => getComputedStyle(z).display === 'block') &&
+            zellen.every(
+              (z) => getComputedStyle(z).display === 'block' || (leer(z) && getComputedStyle(z).display === 'none'),
+            ) &&
             (!caption || getComputedStyle(caption).display === 'block'),
           ueberstand: bereich.scrollWidth - bereich.clientWidth,
         };
