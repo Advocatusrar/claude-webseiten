@@ -4076,8 +4076,12 @@ legend {
   filter: none;
 }
 
-/* The jump link under the lead of the comparison page (to the cards of the measured sets). */
+/* The jump links at the top of a page: under the lead of the comparison page (to the cards of the measured sets) and
+   under the title of the calculators (to each of the two). Side by side where there is room. */
 .kopf-sprung {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin: var(--space-3) 0 0;
 }
 

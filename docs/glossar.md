@@ -386,6 +386,7 @@ Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffve
 | erhöhte Waldbrandgefahr | elevated wildfire risk | „Bei erhöhter Waldbrandgefahr …“: „When the wildfire risk is elevated, …“, nicht „raised“ (29.12.2026) |
 | Feuer vollständig löschen; Waldbrandgefahrenindex; Umweltbundesamt; Deutscher Wetterdienst | putting the fire out completely; wildfire risk index; German Environment Agency; German Meteorological Service | (28.12.2026) |
 | Feuerstahl-Rechner (H1 der Rechnerseite) | Ferro rod calculators | Titel: „Feuerstahl-Rechner: Lebensdauer und Länge“ und “Ferro rod calculators: rod life and length”; Menü und Brotkrumen bleiben „Rechner“ / „Calculators“ (26.12.2026) |
+| Lebensdauer, Stablänge nach Alter (zwei Knöpfe unter der H1 der Rechnerseite) | Rod life, Rod length by age | Anfänge der beiden H2 der Rechner; seit 31.12.2026 |
 | Feuerstahl-Vergleichstest (H1 der Vergleichsseite) | Ferro rod comparison | Menü und Brotkrumen bleiben „Vergleichstest“ / „Comparison“ (26.12.2026) |
 | Wie viel Stab bleibt übrig? (Rechnerseite) | How much of the rod is left? | „insgesamt“: „in total“; „als Griff“: „as a handle“; „zum Schaben“: „for scraping“ (23.12.2026) |
 | bleiben mir zum Schaben. Dein Griff kann abweichen. | is left for me to scrape. Your grip may differ. | Hier „grip“: die Griffhaltung, nicht der Griff als Teil („handle“). Anteil: „58 %“ (23.12.2026) |

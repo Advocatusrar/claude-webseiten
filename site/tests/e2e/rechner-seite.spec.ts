@@ -8,8 +8,14 @@
 //   22 December 2026), axe finds no WCAG 2.1 A/AA violation (seiten.spec.ts checks the page as loaded, the blocks
 //   closed). In both projects: the contrast of what the blocks and the line show depends on the colour scheme.
 // - On a phone (390 × 844, as loaded, nothing scrolled) the heading of the lifetime calculator, its one sentence and the
-//   choice „Welcher Stab?“ / "Which rod?", the first step for the reader, are in view (operator's decision of
-//   22 December 2026), in both languages.
+//   choice „Welcher Stab?“ / "Which rod?", the first step in the calculator, are in view (operator's decision of
+//   22 December 2026), in both languages. Since M49 of package 2 (31 December 2026) right under the H1 two secondary
+//   buttons (p.kopf-sprung, "knopf knopf-zweit"), „Lebensdauer“ and „Stablänge nach Alter“ / "Rod life" and "Rod
+//   length by age", the starts of the H2 of the two calculators, to #rechner-lebensdauer and #rechner-alter: they come
+//   before the calculators, so the choice is the first step in the calculator, no longer the first of the page. Both
+//   buttons are wholly in the first screen too, so that both purposes of the page are seen without scrolling; at 320 px
+//   they do not touch each other (side by side or one under the other, apart by at least GAP px) and stay in the
+//   viewport; one click on the second brings the H2 of the age calculator into view, as the target of the page.
 // - Every page links the calculators in its own language and directly: /rechner/ or /en/calculators/, with the anchor
 //   of a calculator (#rechner-lebensdauer, #rechner-alter) or without; no link goes to an old anchor on the comparison
 //   page (#rechner, #calculators, and those of the calculators, which stay there as empty spans so that check-site lets
@@ -216,17 +222,56 @@ test(
   },
 );
 
+/** The two jump buttons under the H1 of the calculators page (M49), per language, in order. */
+const SPRUENGE: Record<Sprache, [string, string][]> = {
+  de: [
+    ['Lebensdauer', '#rechner-lebensdauer'],
+    ['Stablänge nach Alter', '#rechner-alter'],
+  ],
+  en: [
+    ['Rod life', '#rechner-lebensdauer'],
+    ['Rod length by age', '#rechner-alter'],
+  ],
+};
+/** The least room between the two jump buttons, in px, at 320 px. */
+const GAP = 4;
+
 test.describe('calculators page on a phone', { tag: NUR_MOBIL_HELL }, () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('the heading of the lifetime calculator, its sentence and the choice of the rod are in the first screen, in both languages', async ({
+  test('the two jump buttons under the H1, the heading of the lifetime calculator, its sentence and the choice of the rod are in the first screen; the buttons apart at 320 px; the second leads to the age calculator; in both languages', async ({
     page,
   }) => {
     for (const [sprache, auswahl] of [
       ['de', 'Welcher Stab?'],
       ['en', 'Which rod?'],
     ] as const) {
+      await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(SEITE[sprache]);
+      // M49: the jump paragraph right after the H1, its two secondary buttons, each named like the start of the H2 it
+      // leads to
+      const spruenge = page.locator('main h1 + p.kopf-sprung').getByRole('link');
+      expect(
+        await spruenge.evaluateAll((as) =>
+          as.map((a) => {
+            const ziel = document.getElementById(decodeURIComponent((a.getAttribute('href') ?? '').slice(1)));
+            return {
+              text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(),
+              href: a.getAttribute('href'),
+              klasse: a.className,
+              ziel: ziel ? `${ziel.tagName} ${(ziel.textContent ?? '').trim().split(':')[0]}` : null,
+            };
+          }),
+        ),
+        `${sprache}: the jump buttons under the H1`,
+      ).toEqual(
+        SPRUENGE[sprache].map(([text, href]) => ({ text, href, klasse: 'knopf knopf-zweit', ziel: `H2 ${text}` })),
+      );
+      for (const [text] of SPRUENGE[sprache])
+        await expect(
+          page.getByRole('link', { name: text, exact: true }),
+          `${sprache}: the button „${text}“ in the first screen`,
+        ).toBeInViewport({ ratio: 1 });
       const rechner = page.locator('[data-rechner="lebensdauer"]');
       const teile = {
         heading: rechner.getByRole('heading', { level: 2 }),
@@ -237,6 +282,35 @@ test.describe('calculators page on a phone', { tag: NUR_MOBIL_HELL }, () => {
       expect(await page.evaluate(() => [innerWidth, innerHeight, scrollY])).toEqual([390, 844, 0]);
       for (const [name, teil] of Object.entries(teile))
         await expect(teil, `${sprache}: ${name}`).toBeInViewport({ ratio: 1 });
+
+      // 320 px: the two buttons apart, side by side or one under the other, both in the viewport
+      await page.setViewportSize({ width: 320, height: 844 });
+      await page.waitForFunction(() => document.documentElement.clientWidth === 320);
+      const [a, b] = await spruenge.evaluateAll((as) =>
+        as.map((x) => {
+          const r = x.getBoundingClientRect();
+          return { links: r.left, rechts: r.right, oben: r.top, unten: r.bottom };
+        }),
+      );
+      const abstand = Math.max(b!.links - a!.rechts, b!.oben - a!.unten);
+      expect(
+        abstand,
+        `${sprache}: room between the two buttons at 320 px; ${JSON.stringify([a, b])}`,
+      ).toBeGreaterThanOrEqual(GAP);
+      expect(
+        [a!.links >= 0, b!.links >= 0, a!.rechts <= 320, b!.rechts <= 320],
+        `${sprache}: both buttons in the viewport at 320 px`,
+      ).toEqual([true, true, true, true]);
+
+      // one click on the second button: the H2 of the age calculator is the target and in view
+      await page.setViewportSize({ width: 390, height: 844 });
+      const [alter, anker] = SPRUENGE[sprache][1]!;
+      const h2 = page.locator(`h2${anker}`);
+      await expect(h2, `${sprache}: the H2 of the age calculator out of view before (control)`).not.toBeInViewport();
+      await page.getByRole('link', { name: alter, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`${anker}$`));
+      await expect(page.locator(':target'), `${sprache}: the target`).toHaveId(anker.slice(1));
+      await expect(h2, `${sprache}: the H2 of the age calculator in view`).toBeInViewport();
     }
   });
 });
