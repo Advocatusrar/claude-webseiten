@@ -29,7 +29,8 @@ Rechenlogik nur in `src/lib/rechner.ts` ändern (wird von Server und Browser gem
   `<summary>`, damit die Überschriftennavigation ihn erreicht.
 - Anker: `#rechner-lebensdauer` und `#rechner-alter`, in beiden Sprachen gleich, dazu `#stab-uebrig` (die Startseiten
   verlinken ihn seit 27.12.2026 nicht mehr, „Dein Feuerstahl-Set“ führt dort zu Artikeln). Die Vergleichsseite hat nur einen kurzen
-  Hinweisabschnitt mit Link; seine id `rechner` (englisch `calculators`) und die leeren `<span id="rechner-lebensdauer">` und
+  Hinweisabschnitt mit Link. Er steht seit 31.12.2026 unter den Set-Karten, direkt vor „So teste ich“, damit oben der grün gefüllte Knopf
+  „Zu den gemessenen Sets“ als einziger gefüllter Knopf auffällt. Seine id `rechner` (englisch `calculators`) und die leeren `<span id="rechner-lebensdauer">` und
   `<span id="rechner-alter">` darin bleiben, sie fangen alte Links auf.
 
 | Link auf                       | aus `src/texte/`                                   | aus Artikeln                                          |

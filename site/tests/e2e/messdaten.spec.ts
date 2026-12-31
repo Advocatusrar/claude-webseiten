@@ -94,15 +94,17 @@
 // - The jump link under the lead ("Zu den gemessenen Sets" / "To the measured sets", without a count since
 //   17 December 2026), in the same page load, which starts in the first screen of a phone (390 × 844, light; CLAUDE.md,
 //   "Übersichtlichkeit bei sichtbaren Änderungen"): right after loading, the page not scrolled, the link wholly inside
-//   the screen and on top at its centre and at the middle of each edge (nothing covers it), before the photo of the
-//   head in the document and above it on the screen; its target #sets exactly once, the heading of the sets with their
-//   count, shown. In the same measurement the status box "Stand der Tests" / "Status of the tests" (approved outline of
+//   the screen and on top at its centre and at the middle of each edge (nothing covers it), a filled button (class
+//   "knopf", M38 of package 2, 31 December 2026) and the only filled control in the first screen (gefuellte-knoepfe.ts),
+//   before the photo of the head in the document and above it on the screen; its target #sets exactly once, the
+//   heading of the sets with their count, shown. In the same measurement the status box "Stand der Tests" / "Status of the tests" (approved outline of
 //   17 December 2026): shown, after the link in the document and below it on the screen, before the photo and above it
 //   (whether it ends inside the first screen is noted as an annotation, not required). Their wording with changed data
 //   and without sets: tests/unit/vergleichstest-sprung.test.ts.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
+import { gefuellteImBild } from './gefuellte-knoepfe';
 import { htmlSeiten, pfad, test } from './crawl';
 import { schriftenDesTexts } from './hero-funken';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
@@ -1463,10 +1465,18 @@ test.describe('Cards of the measured sets on a small screen and a wide one', { t
         hoehe: HANDY.height,
         scrollY: 0,
       });
+      // A filled button since M38 of package 2 (31 December 2026), and the only filled control in the first screen.
       expect([sprung.href, sprung.klassen, sprung.sichtbar], 'target, classes, shown').toEqual([
         '#sets',
-        ['knopf', 'knopf-zweit'],
+        ['knopf'],
         true,
+      ]);
+      expect(await page.evaluate(gefuellteImBild, 'body'), 'filled controls in the first screen of a phone').toEqual([
+        {
+          text: typeof seite.sprung === 'string' ? seite.sprung : expect.stringMatching(seite.sprung),
+          href: '#sets',
+          tag: 'A',
+        },
       ]);
       const k = sprung.kasten;
       expect(

@@ -4081,7 +4081,7 @@ legend {
   filter: none;
 }
 
-/* The jump link under the lead of the comparison page (to the table of the measured sets): the secondary button. */
+/* The jump link under the lead of the comparison page (to the cards of the measured sets). */
 .kopf-sprung {
   margin: var(--space-3) 0 0;
 }

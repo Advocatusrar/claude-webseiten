@@ -108,7 +108,7 @@ const jsonLd = [
         </p>
         {sets.length > 0 && (
           <p class="kopf-sprung">
-            <a class="knopf knopf-zweit" href="#sets">
+            <a class="knopf" href="#sets">
               Zu den gemessenen Sets
             </a>
           </p>
@@ -143,18 +143,6 @@ const jsonLd = [
         class="seitenbild bild-unten"
       />
     </div>
-
-    <section class="abschnitt" id="rechner" aria-labelledby="rechner-titel">
-      <!-- Old anchors of the calculators, which used to be on this page: bookmarks land at this note. -->
-      <span id="rechner-lebensdauer"></span>
-      <span id="rechner-alter"></span>
-      <h2 id="rechner-titel">Rechner</h2>
-      <div class="prose">
-        <p>
-          <a href={url(pfade.rechner)}>Zu den Rechnern</a>
-        </p>
-      </div>
-    </section>
 
     <section class="abschnitt" aria-labelledby="produkte">
       <h2 id="produkte">Produkte im Vergleich</h2>
@@ -226,6 +214,18 @@ const jsonLd = [
           </table>
         </div>
       )}
+    </section>
+
+    <section class="abschnitt" id="rechner" aria-labelledby="rechner-titel">
+      <!-- Old anchors of the calculators, which used to be on this page: bookmarks land at this note. -->
+      <span id="rechner-lebensdauer"></span>
+      <span id="rechner-alter"></span>
+      <h2 id="rechner-titel">Rechner</h2>
+      <div class="prose">
+        <p>
+          <a href={url(pfade.rechner)}>Zu den Rechnern</a>
+        </p>
+      </div>
     </section>
 
     <section class="abschnitt" aria-labelledby="so-testen-wir">
