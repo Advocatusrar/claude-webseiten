@@ -742,7 +742,11 @@ main:focus {
   color: var(--earth);
   font-size: 0.9rem;
   text-decoration: none;
-  border: 1px solid transparent;
+}
+
+/* Only a tag that is a link has a frame, like a button (at least 3:1 against page and fill, light and dark). */
+a.tag {
+  border: 1px solid var(--border-strong);
 }
 
 a.tag:hover {
@@ -750,19 +754,10 @@ a.tag:hover {
   color: var(--earth);
 }
 
+/* The kind of the article or product page ("Mit eigenen Messungen"): plain text without frame and fill, it is no link. */
 .kennzeichnung {
   display: inline-block;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius);
   font-size: 0.95rem;
-  background: var(--info-bg);
-  border: 1px solid var(--info-border);
-}
-
-.kennzeichnung.getestet,
-.kennzeichnung.messungen {
-  background: var(--note-bg);
-  border-color: var(--note-border);
 }
 
 /* Article lists */
@@ -4223,8 +4218,8 @@ legend {
   background: var(--surface-alt);
 }
 
-/* Target group chips on the start page: one compact row. A group without a page (English, no article yet) is no link
-   and is drawn dashed. */
+/* Target group chips on the start page: one compact row. A group without a page (no article yet) is no link
+   and has neither frame nor fill. */
 .tags-start {
   gap: var(--space-2) var(--space-3);
 }
@@ -4238,7 +4233,12 @@ legend {
 .tag-leer {
   background: transparent;
   color: var(--muted);
-  border: 1px dashed var(--border-strong);
+}
+
+/* The frame makes a tag link 1 px taller at the top and at the bottom: the same as padding here, so that the text of
+   both stands on one line. */
+.tags-start .tag-leer {
+  padding-block: calc(0.35rem + 1px);
 }
 
 .zahl {
