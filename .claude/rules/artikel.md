@@ -3,7 +3,7 @@ paths:
   - 'site/src/content/blog/**'
   - 'site/src/content/blog-en/**'
   - 'site/src/content.config.ts'
-  - 'site/src/lib/{blog,labels,artikelart,verweise,sprungknoepfe}.ts'
+  - 'site/src/lib/{blog,labels,artikelart,autor,verweise,sprungknoepfe}.ts'
   - 'site/src/pages/blog/**'
   - 'site/src/components/{ArtikelListe,ZielgruppenTags,QuellenKlappe,Sprungknoepfe}.astro'
   - 'site/src/components/feuerstahl/**'
@@ -45,6 +45,9 @@ immer als Person), `testbasiert` und `messungen` (Standard je `false`), `faq`
 (Liste aus `frage`/`antwort`), `titelbild` (`bild`, `alt`, optional `quelle` und
 `quelle_url`; Foto in `src/assets/bilder/`, Ablauf im Skill `neuer-blogartikel`), `draft`
 (`true` = wird nicht veröffentlicht; mit `npm run dev` als „Entwurf“ ansehbar).
+
+**Autorname** (Entscheidung vom 31.12.2026): Unter der Überschrift verlinkt der Name auf „Über mich“ (englisch „About me“),
+aber nur, wenn `autor` der Betreiber ist (`autorPfad()` in `src/lib/autor.ts`). Andere Namen stehen ohne Link da.
 
 **Quellenlisten** mit mehr als fünf Einträgen stehen eingeklappt unter der sichtbaren Überschrift, mit der
 Anzahl im Aufklapper („Alle 23 Quellen“ / „All 23 sources“), in beiden Sprachen und für jeden Artikel

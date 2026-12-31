@@ -27,11 +27,15 @@
 // FAQ (front matter `faq`, both pages): without entries no section.faq, no heading "Häufige Fragen" / "Frequently asked
 // questions" and no FAQPage in the JSON-LD (the article on children has none since 22 December 2026); with entries the
 // section with that heading and an FAQPage with one Question per entry.
+// The author line under the H1 (decision of 31 December 2026, M44): the operator's name (`autor` as in SITE.betreiber)
+// links his page in the language of the article, „Über mich“ (/ueber-mich/) or "About me" (/en/about/), and nothing
+// else in that line is a link; any other author stands as plain text, without a link. The built articles: ich-form.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { createComponent, markHTMLString, render as vorlage } from 'astro/runtime/server/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VORSCHAUBILD, vorschaubildAlt } from '../../src/lib/jsonld';
-import { absoluteUrl } from '../../src/lib/url';
+import { absoluteUrl, url } from '../../src/lib/url';
+import { SITE } from '../../src/site';
 
 const SITE_URL = 'https://www.example.org';
 type Sprache = 'de' | 'en';
@@ -50,7 +54,13 @@ function artikel(
     titelbild,
     body = 'Ein Absatz im Artikel.',
     faq = [],
-  }: { titelbild?: { bild: string; alt: string }; body?: string; faq?: { frage: string; antwort: string }[] } = {},
+    autor = 'Andreas Bauer',
+  }: {
+    titelbild?: { bild: string; alt: string };
+    body?: string;
+    faq?: { frage: string; antwort: string }[];
+    autor?: string;
+  } = {},
 ) {
   return {
     id: sprache === 'de' ? 'synthetischer-artikel' : 'synthetic-article',
@@ -61,7 +71,7 @@ function artikel(
       description: 'Eine Beschreibung mit genug Zeichen für das Schema, damit die Seite sie zeigt.',
       pubDate: new Date('2026-11-30T00:00:00Z'),
       stand: new Date('2026-12-01T00:00:00Z'),
-      autor: 'Andreas Bauer',
+      autor,
       themen: ['feuerstahl'],
       zielgruppen: ['outdoor'],
       testbasiert: false,
@@ -482,5 +492,36 @@ describe.each(['de', 'en'] as const)('FAQ of the article page (%s)', (sprache) =
     const faq = faqSeiten(mit);
     expect(faq, 'FAQPage').toHaveLength(1);
     expect(faq[0].mainEntity).toMatchObject([{ '@type': 'Question', name: eintrag.frage }]);
+  });
+});
+
+describe.each(['de', 'en'] as const)('author line of the article page (%s)', (sprache) => {
+  const LABEL = { de: 'Autor', en: 'Author' }[sprache];
+  const SEITE = { de: 'ueber-mich/', en: 'en/about/' }[sprache];
+
+  /** The paragraph p.meta of the article header: its text and its links (target, text). */
+  function metaZeile(html: string) {
+    const zeilen = [...artikelKopf(html).matchAll(/<p class="meta">([\s\S]*?)<\/p>/g)];
+    expect(zeilen, 'p.meta im Artikelkopf').toHaveLength(1);
+    const inhalt = zeilen[0][1];
+    return {
+      text: inhalt
+        .replace(/<[^>]*>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+      links: [...inhalt.matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], m[2].trim()]),
+    };
+  }
+
+  it(`the operator: his name links „${SEITE}“ in the language of the article, the only link of the line`, async () => {
+    const zeile = metaZeile(await seite(artikel(sprache)));
+    expect(zeile.links).toEqual([[url(SEITE), SITE.betreiber.name]]);
+    expect(zeile.text).toMatch(new RegExp(`(?:^|· )${LABEL}: ${SITE.betreiber.name}(?: ·|$)`));
+  });
+
+  it('another author: the name as plain text, no link in the line', async () => {
+    const zeile = metaZeile(await seite(artikel(sprache, { autor: 'Erika Musterfrau' })));
+    expect(zeile.links).toEqual([]);
+    expect(zeile.text).toMatch(new RegExp(`(?:^|· )${LABEL}: Erika Musterfrau(?: ·|$)`));
   });
 });

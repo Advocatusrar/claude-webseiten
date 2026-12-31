@@ -6,6 +6,7 @@
 // - every pattern of every head still matches a file (braces expanded, each alternative on its own), so a renamed or
 //   deleted file does not quietly stop a rule from loading;
 // - those files load the article rule, and the other files changed in that step load the rule for their area.
+// - since 31 December 2026 also src/lib/autor.ts (the link of the author's name, M44) loads the article rule.
 // Whether a rule's text names a file is not checked: shortening a rule would break that for no good reason (decision of
 // 30 December 2026).
 import { globSync, readdirSync, readFileSync } from 'node:fs';
@@ -64,6 +65,8 @@ const ANDERE: [file: string, rule: string][] = [
   ['site/src/layouts/Produktseite.astro', 'produkte.md'],
   ['site/src/components/FunkenSet.astro', 'startseite.md'],
   ['site/src/lib/ui.ts', 'englisch.md'],
+  // added on 31 December 2026 (M44 of package 2): who links the author's name in the article header
+  ['site/src/lib/autor.ts', 'artikel.md'],
 ];
 
 describe('heads of the rule files (.claude/rules)', () => {

@@ -29,6 +29,7 @@ import { autorLd, breadcrumbLd, ORGANISATION, VORSCHAUBILD, type Krume } from '.
 import { datumIso, quellenHinweis } from '../../lib/format';
 import { einheitenSchuetzen } from '../../lib/einheiten';
 import { artikelart } from '../../lib/artikelart';
+import { autorPfad } from '../../lib/autor';
 import { UI } from '../../lib/ui';
 import { beginntMitKurzGesagt } from '../../lib/kurz-gesagt';
 import { hatSchnurMarke } from '../../lib/rechner-marke';
@@ -58,6 +59,8 @@ const { data } = eintrag;
 const { Content } = await render(eintrag);
 
 const seitenUrl = absoluteUrl(pfade.artikel(eintrag.id));
+// The operator's name links his page; another author has none (src/lib/autor.ts).
+const autorSeite = autorPfad(data.autor, 'de');
 const entwurf = data.draft;
 const markdown = hatMarkdownFassung(eintrag) && !entwurf ? url(pfade.artikelMarkdown(eintrag.id)) : null;
 const krumen: Krume[] = [
@@ -149,7 +152,8 @@ jsonLd.push(breadcrumbLd(krumen));
         <h1>{einheitenSchuetzen(data.title)}</h1>
         <Sprungknoepfe id={eintrag.id} />
         <p class="meta">
-          Stand: <Datum datum={data.stand} /> · Autor: {data.autor}
+          Stand: <Datum datum={data.stand} /> · Autor:{' '}
+          {autorSeite ? <a href={url(autorSeite)}>{data.autor}</a> : data.autor}
           {data.updatedDate && (
             <>
               {' '}

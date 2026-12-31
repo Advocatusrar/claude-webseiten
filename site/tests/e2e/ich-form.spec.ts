@@ -4,7 +4,9 @@
 // attributes stay out of the check, so the anchor #so-testen-wir may remain. The author of every
 // article is the operator: on the page, in the Markdown version and in the JSON-LD as a person with
 // the name from SITE.betreiber.name; the publisher stays the site, in the language of the article
-// ("Sparks & Steel" for English articles, as the English start page names it). The English pages under /en/
+// ("Sparks & Steel" for English articles, as the English start page names it). Since 31 December 2026 (M44) the name
+// in the author line of every article links the operator's page in the language of the article (/ueber-mich/,
+// /en/about/), checked for every published article, German and English. The English pages under /en/
 // follow the same rule in English (docs/spec-englisch.md, item 9): no "we", "us", "our…" or
 // "editorial team" (patterns in ich-form.ts; "US" in capitals, the country, stays allowed).
 //
@@ -31,6 +33,8 @@ const LD = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S
 const AUTOR: string = SITE.betreiber.name;
 /** The label of the author in the meta line of the page and in the Markdown version, per language. */
 const AUTOR_LABEL: Record<Sprache, string> = { de: 'Autor', en: 'Author' };
+/** The page the operator's name links in the author line, path without base (written out, not from src/lib). */
+const AUTOR_SEITE: Record<Sprache, string> = { de: 'ueber-mich/', en: 'en/about/' };
 
 type Knoten = Record<string, unknown>;
 
@@ -146,11 +150,23 @@ test.describe('Ich-Form', () => {
         await page.goto(p);
         const meta = await sichtbar(page, 'main article header .meta');
         expect(meta.match(new RegExp(`(?:^|· )${label}: (.+?)(?= · |$)`))?.[1], meta).toBe(AUTOR);
+        // the name is the one link to the operator's page in the line, in the language of the article
+        const links = await page
+          .locator('main article header .meta a')
+          .evaluateAll((alle) => alle.map((a) => [(a as HTMLAnchorElement).href, (a.textContent ?? '').trim()]));
+        expect(
+          links.map(([href, text]) => [ohneBasisPfad(href, baseURL!), text]),
+          'Link des Autornamens',
+        ).toEqual([[AUTOR_SEITE[sprache], AUTOR]]);
       });
     }
     expect(
       artikel.filter((p) => spracheAusPfad(ohneBasisPfad(p, baseURL!)) === 'en').length,
       'englische Artikel geprüft',
     ).toBe(veroeffentlichte('en').length);
+    expect(
+      artikel.filter((p) => spracheAusPfad(ohneBasisPfad(p, baseURL!)) === 'de').length,
+      'deutsche Artikel geprüft',
+    ).toBe(veroeffentlichte('de').length);
   });
 });
