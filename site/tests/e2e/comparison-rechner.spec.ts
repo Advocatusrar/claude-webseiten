@@ -8,7 +8,8 @@
 // The lifetime calculator since 22 December 2026: ranges, the tiles Strikes, Ignitions, Duration; the note "Rough
 // estimate"; the choice "Which rod?" fills the exact values of a measured rod with its line in English, and a changed
 // value jumps back to "Your own rod" with the English line, announced before the result (the German choice in all
-// detail: rechner.spec.ts).
+// detail: rechner.spec.ts). Without JavaScript both default results; since 31 December 2026 the age calculator says
+// „Without JavaScript the calculator shows the result for the default value.“ (singular, one default value).
 import { expect, test } from '@playwright/test';
 import { ENTFALLEN, ergebnisSatz, REGLER } from './altersrechner';
 import { zahlUndEinheit } from './einheiten';
@@ -155,6 +156,12 @@ test.describe('English calculators', { tag: NUR_MOBIL_HELL }, () => {
       await expect(life.getByRole('note')).toContainText('Rough estimate.');
       await expect(age.locator('[data-feld="satz"]')).toHaveText(ergebnisSatz(ERWACHSENE.default, 'en'));
       await expect(age.locator('table, [data-markierung]')).toHaveCount(0);
+      // The age calculator says what it shows without JavaScript, for its one default value (31 December 2026), once,
+      // under its result. The browser of the tests parses <noscript> as with scripting, so its text is checked.
+      await expect(age.locator('noscript')).toHaveCount(1);
+      expect(await age.locator('.ergebnis noscript').textContent()).toContain(
+        'Without JavaScript the calculator shows the result for the default value.',
+      );
     });
   });
 });

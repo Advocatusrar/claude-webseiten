@@ -9,7 +9,10 @@
 // the reader's own values. Choice and sliders work by keyboard (the arrow keys move the sliders by 0.1, not 0.01), the
 // announcement for screen readers reads the line before the result, after reloading and after going back the page
 // shows the defaults again (autocomplete="off"; the age calculator too since 25 December 2026), and without JavaScript
-// it shows the result for the defaults. Behaviour only, so in one project; axe with a rod chosen: rechner-seite.spec.ts.
+// it shows the result for the defaults; since 31 December 2026 the age calculator says so too, for its one default value
+// („Ohne JavaScript zeigt der Rechner das Ergebnis für den Standardwert.“; English: comparison-rechner.spec.ts, all four
+// pages: tests/unit/rechner-alter-seiten.test.ts). Behaviour only, so in one project; axe with a rod chosen:
+// rechner-seite.spec.ts.
 // The hint next to a number field while typing: regler-hinweis.spec.ts.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -357,5 +360,10 @@ test.describe('ohne JavaScript', () => {
     const alter = page.locator('[data-rechner="alter"]');
     await expect(alter.locator('[data-feld="satz"]')).toHaveText(ergebnisSatz(ERWACHSENE.default, 'de'));
     await expect(alter.locator('table, [data-markierung]')).toHaveCount(0);
+    // The age calculator says so too, for its one default value (31 December 2026), once, under its result.
+    await expect(alter.locator('noscript')).toHaveCount(1);
+    expect(await alter.locator('.ergebnis noscript').textContent()).toContain(
+      'Ohne JavaScript zeigt der Rechner das Ergebnis für den Standardwert.',
+    );
   });
 });
