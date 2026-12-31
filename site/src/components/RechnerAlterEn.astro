@@ -1,5 +1,6 @@
 ---
-// English counterpart of RechnerAlter.astro (same data, same two age ranges; see the head of that file).
+// English counterpart of RechnerAlter.astro (same data, same two age ranges, same link to the set finder; see the head of
+// that file).
 import daten from '../data/rechner.json';
 import { einheitenSchuetzen } from '../lib/einheiten';
 import { gruppenImBereich, type RechnerDaten } from '../lib/rechner';
@@ -191,6 +192,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
   import daten from '../data/rechner.json';
   import { type RechnerDaten } from '../lib/rechner';
   import { altersAnzeigeEn } from '../lib/rechner-en';
+  import { setzeFinderLink } from '../lib/finder-fragment';
   import { erstelleAnsage, setzeText, verbindeRegler, zeigeAn } from '../lib/regler';
   const gruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
   document.querySelectorAll<HTMLElement>('[data-rechner="alter"][data-sprache="en"]').forEach((root) => {
@@ -221,8 +223,10 @@ const groupText = (g: (typeof gruppen)[number]) =>
           if (mark) mark.hidden = !aktiv;
         });
       });
-      if (hinweis)
-        hinweis.hidden = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value !== 'links';
+      const hand = root.querySelector<HTMLInputElement>('input[name="haendigkeit"]:checked')?.value;
+      if (hinweis) hinweis.hidden = hand !== 'links';
+      // At once, not after a press: the address of a link changes no height.
+      setzeFinderLink(wert('alter'), hand, gruppen);
       if (announce) ansage(a.satz);
     }
     aktualisieren(false);

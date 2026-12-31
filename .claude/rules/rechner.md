@@ -1,7 +1,7 @@
 ---
 paths:
   - 'site/src/data/rechner.json'
-  - 'site/src/lib/{rechner,rechner-en,rechner-marke,rechner-schnur-texte,rechner-staebe,regler}.ts'
+  - 'site/src/lib/{rechner,rechner-en,rechner-marke,rechner-schnur-texte,rechner-staebe,regler,finder-fragment}.ts'
   - 'site/src/components/Rechner*.astro'
   - 'site/src/components/StabUebrig.astro'
   - 'site/src/pages/{rechner,nach-dem-feuerkurs}.astro'
@@ -154,6 +154,15 @@ höchste Altersangabe der Daten), die letzte Kindergruppe „15 bis 17 Jahre“.
 Jugendliche von 5 bis 17 Jahren: Stablänge nach Alter auf der Seite Nach dem Feuerkurs.“ mit Link auf `/nach-dem-feuerkurs/#rechner-alter`
 (die Zahlen kommen aus `regler.kinder`). Der Satz „Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das
 entscheidet die Aufsicht.“ steht in der Einleitung des Rechners nur auf „Nach dem Feuerkurs“.
+
+„Nach dem Feuerkurs“, Abschnitt zu den gemessenen Sets (Entscheidungen vom 31.12.2026):
+
+- Der Link zum Set-Finder trägt per Skript die Altersgruppe und die gewählte Hand des Altersrechners als Fragment
+  (`#alter=9-11&hand=links`, „Keine Angabe“ ohne `hand`, `src/lib/finder-fragment.ts`), schon beim Laden und nach jeder
+  Änderung. Im ausgelieferten HTML steht er ohne Fragment.
+- Direkt hinter „… gelten als kinderfreundlich.“ steht „Beim Ödland gilt das nur für die Stablänge: Der Striker hat nur eine
+  scharfe Kante. Ich empfehle dort einen anderen Striker und eine längere Schnur.“ (wörtlich freigegeben), nur solange der
+  Ödland XXL 20 cm als kinderfreundlich gilt und genau eine gemessene scharfe Kante hat.
 
 Aufsicht (Entscheidung vom 18.12.2026): Das Ergebnis des Altersrechners hat keine Zeile zur Aufsicht (auch nicht in der
 Ansage für Bildschirmleser) und die Tabelle keine Spalte dazu. Der feste Aufsichtssatz („Ein Kind schlägt Funken nur, wenn ein

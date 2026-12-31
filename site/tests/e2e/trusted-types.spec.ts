@@ -3,7 +3,10 @@
 // insertAdjacentHTML, document.write, the src of a script, eval ...) and the script that does it breaks. The pages
 // with scripts must run and work under that policy: the German start page (mark in <head>, menu button, hero), the
 // calculators on /rechner/, the English calculators with the menu and the German set finder (its script copies the
-// result of the chosen combination from a <template>). astro preview sends no headers, so each test
+// result of the chosen combination from a <template>), also loaded with a choice in the fragment of its address (with
+// markup as one value), which it takes over, writes back after a change and reads again when the fragment changes, and
+// the German page after the fire-lighting course, whose age calculator gives the link to the set finder its choice as
+// the fragment (operator, 31 December 2026). astro preview sends no headers, so each test
 // puts the policy of docker/nginx.conf on the response of its page (against the image it replaces the same value),
 // records every securitypolicyviolation and uncaught error while the scripts load and while the menu button and the
 // calculator fields and the dropdowns of the set finder are used, and last proves the policy is in force: an innerHTML assignment of a string throws, and
@@ -86,12 +89,42 @@ const SEITEN: { pfad: string; name: string; bedienen: (page: Page) => Promise<vo
       await expect(region).toContainText('Kein gemessenes Set erfüllt diese Kriterien.');
     },
   },
+  {
+    pfad: 'set-finder/#alter=9-11&hand=links&zweck=%3Cimg%20src%3Dx%3E',
+    name: 'German set finder with a choice in the fragment',
+    bedienen: async (page) => {
+      // As loaded: the values of the fragment that are options, not the markup; a change writes the whole choice
+      // into the fragment (replaceState), a new fragment sets the dropdowns again (hashchange).
+      const region = page.locator('[data-setfinder] [data-ergebnis]');
+      await expect(region).toHaveAttribute('data-aktuell', '9-11|links|anfaenger');
+      await page.locator('#sf-zweck').selectOption('camping');
+      await expect(region).toHaveAttribute('data-aktuell', '9-11|links|camping');
+      await expect(page).toHaveURL(/\/set-finder\/#alter=9-11&hand=links&zweck=camping$/);
+      await page.evaluate(() => (location.hash = '#alter=15-17'));
+      await expect(region).toHaveAttribute('data-aktuell', '15-17|links|camping');
+    },
+  },
+  {
+    pfad: 'nach-dem-feuerkurs/',
+    name: 'German page after the fire-lighting course',
+    bedienen: async (page) => {
+      // The age calculator: slider to its start, the left hand; the link to the set finder gets that choice.
+      await page.locator(`${ALTER} #alt-alter`).press('Home');
+      await page.locator(ALTER).getByRole('radio', { name: 'Links', exact: true }).press('Space');
+      await expect(page.locator(`${ALTER} [data-feld="satz"]`)).toHaveText(ergebnisSatz(REGLER.kinder.min, 'de'));
+      await expect(page.getByRole('main').getByRole('link', { name: 'Set-Finder', exact: true })).toHaveAttribute(
+        'href',
+        /\/set-finder\/#alter=5-8&hand=links$/,
+      );
+    },
+  },
 ];
 
 test.describe('Trusted Types under the policy of the web server', { tag: NUR_MOBIL_HELL }, () => {
   for (const s of SEITEN) {
     test(`${s.name}: the scripts run and are used without a violation`, async ({ page, baseURL }) => {
-      const adresse = new URL(s.pfad, baseURL).href;
+      // the address the browser requests: without the fragment, which it does not send
+      const adresse = new URL(s.pfad.replace(/#.*$/, ''), baseURL).href;
       let mitRichtlinie = 0;
       await page.route(
         (url) => url.href === adresse,

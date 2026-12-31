@@ -29,7 +29,9 @@
 //   with the points of the product text (`vorteile`, `nachteile`) in order, a link written as [text](address) shown as
 //   that text and leading where the address leads on the page (to the comparison of the same language), one icon per
 //   point, hidden from assistive technology; the operator's whole text (the body of the product text, paragraph by
-//   paragraph) under "Ausführlich" / "In detail" in a details element that is closed as loaded;
+//   paragraph) under "Ausführlich" / "In detail" in a details element that is closed as loaded; at the default font size
+//   the text of every point beside its icon, at 390 and 320 px and on the desktop (at twice the size it may go below
+//   it: schriftgroesse-alle-seiten.spec.ts);
 // - the manufacturer specifications under a heading of their own, outside the own measurements (which name no
 //   manufacturer and none of his values), as cards, one per claim of the product text (`hersteller.angaben`) and
 //   nothing else: each a definition list (li > dl > dt + dd, the classification a second dd), the label a term and
@@ -202,6 +204,24 @@ function fehlerSammeln(page: Page): string[] {
 }
 
 const ueberlauf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+/**
+ * The points of the cards of strengths and weaknesses, and those whose text does not stand beside its icon (right of
+ * it, its first line beside it). At the default font size every one does, also at 320 px; a text goes below its icon
+ * only with large type on a narrow screen (global.css, 31 December 2026; schriftgroesse-alle-seiten.spec.ts).
+ */
+const nebenIcon = (page: Page) =>
+  page.locator('.karte-eig li').evaluateAll((punkte) => ({
+    punkte: punkte.length,
+    daneben: punkte.flatMap((li) => {
+      const icon = li.querySelector('svg')?.getBoundingClientRect();
+      const text = li.querySelector(':scope > span')?.getBoundingClientRect();
+      if (icon && text && text.left >= icon.right && text.top < icon.bottom) return [];
+      return [
+        `${(li.textContent ?? '').trim().slice(0, 40)}: icon ${JSON.stringify(icon)}, text ${JSON.stringify(text)}`,
+      ];
+    }),
+  }));
 
 /** Opens a closed details element by the title in its summary and waits until it is open. */
 async function oeffnen(page: Page, titel: string) {
@@ -469,6 +489,10 @@ for (const sprache of SPRACHEN) {
         expect(eig.details).toEqual([
           { offen: false, titel: soll.ausfuehrlich, absaetze: absaetzeVon(sprache), sichtbar: false },
         ]);
+        // at the default font size each text beside its icon
+        const n = await nebenIcon(page);
+        expect(n.punkte, 'points (control)').toBe(vorteile.length + nachteile.length);
+        expect(n.daneben, 'points whose text is not beside its icon at 390 px').toEqual([]);
       });
 
       await test.step('manufacturer data as cards under a heading of their own, with source and date, apart from my measurements', async () => {
@@ -625,6 +649,13 @@ for (const sprache of SPRACHEN) {
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       });
 
+      await test.step('320 px: each point of strengths and weaknesses beside its icon at the default font size', async () => {
+        await page.setViewportSize({ width: 320, height: 800 });
+        const n = await nebenIcon(page);
+        expect(n.punkte, 'points (control)').toBeGreaterThan(0);
+        expect(n.daneben, 'points whose text is not beside its icon at 320 px').toEqual([]);
+      });
+
       await test.step('360 px: no horizontal scrolling; axe light with my measurements and the operator text opened', async () => {
         await page.setViewportSize({ width: 360, height: 800 });
         expect(await ueberlauf(page), 'horizontal scrolling at 360 px').toBeLessThanOrEqual(0);
@@ -691,6 +722,9 @@ for (const sprache of SPRACHEN) {
       expect(mass.draussen, 'cards outside the row').toBe(0);
       expect(mass.voll, 'cards whose content overflows').toBe(0);
       expect(mass.reihen, 'rows of cards').toBeGreaterThanOrEqual(1);
+      const n = await nebenIcon(page);
+      expect(n.punkte, 'points of strengths and weaknesses (control)').toBeGreaterThan(0);
+      expect(n.daneben, 'points whose text is not beside its icon at 1280 px').toEqual([]);
       expect
         .soft(mass.oben, 'the top edges of the cards of each row in line (px below the first of the row)')
         .toEqual(mass.oben.map((reihe) => reihe.map(() => 0)));

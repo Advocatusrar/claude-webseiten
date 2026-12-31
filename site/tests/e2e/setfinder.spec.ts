@@ -33,6 +33,27 @@
 // button to the set finder is the first of the hero buttons and lies within the second screen (since 29 December 2026
 // below the first, the card „Dein Feuerstahl-Set“ standing before the buttons). What each result says:
 // tests/unit/setfinder-seite.test.ts.
+// A choice in the fragment of the address (operator, 31 December 2026; „Nach dem Feuerkurs“ links so,
+// nach-dem-feuerkurs.spec.ts): „#alter=9-11&hand=links&zweck=handschuhe“ sets the dropdowns as loaded and on
+// `hashchange`, each key by itself (one alone, one beside unknown keys or values, percent-encoded), and the result
+// region shows the template of that combination; a value no dropdown offers as an option (another case, the text of an
+// option, empty, markup, a selector, a broken escape) and a key in another case is ignored, without an error and
+// without anything of it in the page. Came a value in, a change of a dropdown writes the whole choice into the
+// fragment, without a new history entry, and so does a later fragment without a valid value (the dropdowns stay); else
+// (no fragment, or none of its values taken) the address stays as it is, also after the skip link „Zum Inhalt“. With a
+// choice in the fragment the skip link puts the focus on the main content and keeps the choice (operator, 31 December
+// 2026): reloading after it shows the choice brought in; after it, a change and "back", the dropdowns, the result and
+// the address show the last choice, also after reloading, never the one brought in. In English the same for one
+// fragment as loaded.
+// The language link of the header (operator, 31 December 2026): the link to the set finder in the other language
+// carries the whole choice („#alter=…&hand=…&zweck=…“, all three dropdowns) as its fragment once a value came in with
+// the fragment (as loaded or on `hashchange`) or the visitor has changed a dropdown, and after reloading and "back" it
+// matches the dropdowns as the browser shows them again. Delivered, as loaded without a valid value in the fragment, and
+// after the skip link or a fragment without a valid value it stays without a fragment. Followed, the set finder of the
+// other language shows that choice, in both directions; there the link back carries it. Only that link: the link to the
+// page itself (switcher and main navigation) and the hreflang alternates keep their address. Every link to the other
+// set finder in the page is checked, found by its target, never by its text; on a phone (mobil-hell), where the
+// switcher sits beside the name; the desktop has the same element.
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
@@ -52,11 +73,13 @@ import {
   FELD_TEXTE,
   kantenRegel,
   KOMBINATIONEN,
+  kombiSchluessel,
   rohSets,
   setLinks,
   START,
   type Kombination,
 } from './setfinder-erwartung';
+import { wegUndZurueck } from './zurueck';
 
 const PFAD: Record<Sprache, string> = { de: 'set-finder/', en: 'en/set-finder/' };
 const H1: Record<Sprache, string> = {
@@ -508,6 +531,375 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
         description: `/${pfad}: from ${s.oben.toFixed(1)} to ${s.unten.toFixed(1)} px`,
       });
     }
+  });
+});
+
+/** The texts of the chosen options of the three dropdowns, in the order age, hand, purpose. */
+const gewaehlt = (page: Page) =>
+  page
+    .locator('[data-setfinder] select')
+    .evaluateAll((s) => s.map((x) => (x as HTMLSelectElement).selectedOptions[0]?.textContent?.trim()));
+
+/**
+ * The dropdowns show the combination, and the result region the result of it: its sets in order and the text of its
+ * template (two combinations may show the same sets). Waits for both.
+ */
+async function zeigtWahl(page: Page, sprache: Sprache, k: Kombination, wann: string) {
+  const t = AUSWAHL_TEXTE[sprache];
+  await expect
+    .poll(() => gewaehlt(page), `dropdowns ${wann}`)
+    .toEqual([t.alter[k.alter], t.hand[k.hand], t.zweck[k.zweck]]);
+  await zeigt(page, sprache, k);
+  const vorlage = await page
+    .locator(`[data-setfinder] template[data-kombi="${kombiSchluessel(k)}"]`)
+    .evaluate((v) => (v as HTMLTemplateElement).content.textContent ?? '');
+  expect(vorlage.trim().length, `template of ${kombiSchluessel(k)} (control)`).toBeGreaterThan(20);
+  await expect(region(page), `result ${wann}`).toHaveText(vorlage.replace(/\s+/g, ' ').trim());
+}
+
+/** The whole choice as the fragment of the address, in the order age, hand, purpose. */
+const fragmentVon = (k: Kombination) => `#alter=${k.alter}&hand=${k.hand}&zweck=${k.zweck}`;
+
+/** Loads the set finder of a language with a fragment as a new document (not as a change of the fragment). */
+async function mitFragment(page: Page, sprache: Sprache, hash: string) {
+  await page.goto('about:blank');
+  await page.goto(`${PFAD[sprache]}${hash}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(H1[sprache]);
+}
+
+/**
+ * Sets the fragment in the page and waits until the page has handled its hashchange (a listener added now runs after
+ * the one of the script).
+ */
+const fragmentSetzen = (page: Page, hash: string) =>
+  page.evaluate(
+    (h) =>
+      new Promise<void>((fertig) => {
+        addEventListener('hashchange', () => setTimeout(fertig), { once: true });
+        location.hash = h;
+      }),
+    hash,
+  );
+
+/**
+ * Does `schritt` and waits until the page has handled the hashchange it causes (a listener added before it runs after
+ * the one of the script); the page stays the same document.
+ */
+async function mitHashchange(page: Page, schritt: () => Promise<unknown>) {
+  await page.evaluate(() => {
+    const w = window as typeof window & { hashchangeFertig?: Promise<void> };
+    w.hashchangeFertig = new Promise((fertig) =>
+      addEventListener('hashchange', () => setTimeout(fertig), { once: true }),
+    );
+  });
+  await schritt();
+  const gleich = await page.evaluate(() => {
+    const fertig = (window as typeof window & { hashchangeFertig?: Promise<void> }).hashchangeFertig;
+    return fertig ? fertig.then(() => true) : false;
+  });
+  expect(gleich, 'the same document after the hashchange').toBe(true);
+}
+
+/**
+ * Follows the skip link „Zum Inhalt“ (Base.astro, href="#inhalt") by keyboard: it adds an entry to the history, and the
+ * focus is on the main content once the page has handled the hashchange.
+ */
+async function sprunglink(page: Page, wann: string) {
+  const link = page.getByRole('link', { name: 'Zum Inhalt', exact: true });
+  const eintraege = await page.evaluate(() => history.length);
+  await link.focus();
+  await mitHashchange(page, () => link.press('Enter'));
+  await expect(page.locator('main#inhalt'), `the focus after the skip link ${wann}`).toBeFocused();
+  expect(await page.evaluate(() => history.length), `an entry of the skip link ${wann} (control)`).toBe(eintraege + 1);
+}
+
+/** The other language. */
+const ANDERE: Record<Sprache, Sprache> = { de: 'en', en: 'de' };
+/** The switcher by its name on a page of each language, and its link to each language (Sprachwahl.astro, src/lib/ui.ts). */
+const SPRACHWAHL: Record<Sprache, string> = { de: 'Sprache', en: 'Language' };
+const SPRACHLINK: Record<Sprache, string> = { de: 'DE (Deutsch)', en: 'EN (English)' };
+
+/**
+ * The fragments of the links and alternates of the page, by their target (path), each fragment once: of the links to
+ * the set finder in the other language, of those to this set finder (own language link, main navigation; the skip link
+ * „#inhalt“ aside) and of the hreflang alternates of both. `anderer` counts the links to the other set finder.
+ */
+function finderVerweise(page: Page, sprache: Sprache, baseURL: string | undefined) {
+  const pfad = (s: Sprache) => new URL(PFAD[s], baseURL!.replace(/\/?$/, '/')).pathname;
+  return page.evaluate(
+    ([eigen, ander]) => {
+      const ziele = [...document.querySelectorAll<HTMLAnchorElement | HTMLLinkElement>('a[href], link[hreflang][href]')]
+        .filter((a) => !a.getAttribute('href')!.startsWith('#'))
+        .map((a) => ({ art: a.localName, url: new URL(a.href) }));
+      const fragmente = (art: string, pfade: string[]) => [
+        ...new Set(ziele.filter((z) => z.art === art && pfade.includes(z.url.pathname)).map((z) => z.url.hash)),
+      ];
+      return {
+        anderer: ziele.filter((z) => z.art === 'a' && z.url.pathname === ander).length,
+        ander: fragmente('a', [ander]),
+        eigen: fragmente('a', [eigen]),
+        alternate: fragmente('link', [eigen, ander]),
+      };
+    },
+    [pfad(sprache), pfad(ANDERE[sprache])],
+  );
+}
+
+/**
+ * Every link to the set finder in the other language carries this fragment ("" for none), and the links to this page
+ * and the alternates none (waits for it).
+ */
+async function sprachlinkIst(page: Page, sprache: Sprache, baseURL: string | undefined, hash: string, wann: string) {
+  await expect
+    .poll(async () => {
+      const v = await finderVerweise(page, sprache, baseURL);
+      return { ...v, anderer: v.anderer > 0 };
+    }, `links to the set finders ${wann}`)
+    .toEqual({ anderer: true, ander: [hash], eigen: [''], alternate: [''] });
+}
+
+/** What a fragment as loaded gives: the combination shown, and whether any of its values came in. */
+const FRAGMENTE: { fall: string; hash: string; k: Kombination; uebernommen: boolean }[] = [
+  {
+    fall: 'age and hand, as the page after the fire-lighting course links',
+    hash: '#alter=9-11&hand=links',
+    k: { alter: '9-11', hand: 'links', zweck: START.zweck },
+    uebernommen: true,
+  },
+  {
+    fall: 'all three',
+    hash: '#alter=5-8&hand=links&zweck=handschuhe',
+    k: { alter: '5-8', hand: 'links', zweck: 'handschuhe' },
+    uebernommen: true,
+  },
+  { fall: 'the hand alone', hash: '#hand=links', k: { ...START, hand: 'links' }, uebernommen: true },
+  {
+    fall: 'a valid age beside a hand and a purpose no dropdown offers',
+    hash: '#alter=12-14&hand=mitte&zweck=x',
+    k: { ...START, alter: '12-14' },
+    uebernommen: true,
+  },
+  {
+    fall: 'a valid purpose after an unknown key',
+    hash: '#farbe=rot&zweck=camping',
+    k: { ...START, zweck: 'camping' },
+    uebernommen: true,
+  },
+  { fall: 'a percent-encoded age', hash: '#alter=15%2D17', k: { ...START, alter: '15-17' }, uebernommen: true },
+  {
+    fall: 'values no dropdown offers: a number, the text of an option, an empty one',
+    hash: '#alter=99&hand=Linksh%C3%A4nder&zweck=',
+    k: START,
+    uebernommen: false,
+  },
+  {
+    fall: 'markup, a selector and a broken escape as values',
+    hash: '#alter=%3Cimg%20src%3Dx%20onerror%3D%22window.__fragment%3D1%22%3E&hand=%22%5D%2C*&zweck=%',
+    k: START,
+    uebernommen: false,
+  },
+  { fall: 'the keys in another case', hash: '#ALTER=9-11&Hand=links', k: START, uebernommen: false },
+];
+
+test.describe('set finder: a choice in the fragment of the address', { tag: NUR_MOBIL_HELL }, () => {
+  test('German: as loaded, the dropdowns take each value of the fragment that is an option and show its result; anything else is ignored; a change writes the whole choice into the fragment only if a value came in, without a new history entry; the language link carries the whole choice if a value came in, and after the change', async ({
+    page,
+    baseURL,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
+    page.on('dialog', (d) => {
+      fehler.push(`dialog: ${d.message()}`);
+      void d.dismiss();
+    });
+    for (const f of FRAGMENTE) {
+      await test.step(f.fall, async () => {
+        await mitFragment(page, 'de', f.hash);
+        await zeigtWahl(page, 'de', f.k, `with ${f.hash}`);
+        await sprachlinkIst(page, 'de', baseURL, f.uebernommen ? fragmentVon(f.k) : '', `as loaded with ${f.hash}`);
+        // nothing of a value in the page: no element made from it, no script run
+        expect(
+          await page.evaluate(() => ({
+            bild: document.querySelectorAll('img[src="x"]').length,
+            skript: '__fragment' in window,
+          })),
+          `markup of ${f.hash}`,
+        ).toEqual({ bild: 0, skript: false });
+        // a change: the age to another group, so the result changes too
+        const adresse = page.url();
+        const eintraege = await page.evaluate(() => history.length);
+        const danach: Kombination = { ...f.k, alter: f.k.alter === '15-17' ? '5-8' : '15-17' };
+        await waehlen(page, 'de', danach, f.k);
+        await zeigtWahl(page, 'de', danach, `after a change with ${f.hash}`);
+        await sprachlinkIst(page, 'de', baseURL, fragmentVon(danach), `after a change with ${f.hash}`);
+        if (f.uebernommen) await expect(page).toHaveURL(`${adresse.split('#')[0]}${fragmentVon(danach)}`);
+        else expect(page.url(), 'the address with a fragment none of whose values came in').toBe(adresse);
+        expect(await page.evaluate(() => history.length), 'entries in the history').toBe(eintraege);
+      });
+    }
+    expect(fehler).toEqual([]);
+  });
+
+  test('German: without a fragment the address stays as it is, also after the skip link; a fragment set later sets the dropdowns (only what it names, only valid values) and from then on follows the choice, also after a fragment without a valid value; the language link follows the dropdowns', async ({
+    page,
+    baseURL,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
+    await page.goto(PFAD.de);
+    const adresse = page.url();
+    expect(new URL(adresse).hash, 'no fragment (control)').toBe('');
+    const eintraege = await page.evaluate(() => history.length);
+    const k: Kombination = { ...START, hand: 'links', zweck: 'fluchtrucksack' };
+    await waehlen(page, 'de', k, START);
+    await zeigtWahl(page, 'de', k, 'after a change without a fragment');
+    expect(page.url(), 'the address without a fragment after a change').toBe(adresse);
+    expect(await page.evaluate(() => history.length), 'entries in the history').toBe(eintraege);
+    // nor after the skip link: its fragment stays, the dropdowns too
+    await sprunglink(page, 'without a fragment');
+    expect(page.url(), 'the address after the skip link without a fragment').toBe(`${adresse}#inhalt`);
+    await zeigtWahl(page, 'de', k, 'after the skip link without a fragment');
+
+    // A fragment set in the page: its values are taken over, the other dropdowns stay as they are.
+    await fragmentSetzen(page, '#alter=5-8&zweck=camping');
+    const k2: Kombination = { ...k, alter: '5-8', zweck: 'camping' };
+    await zeigtWahl(page, 'de', k2, 'after the fragment changed');
+    await sprachlinkIst(page, 'de', baseURL, fragmentVon(k2), 'after the fragment changed');
+    await fragmentSetzen(page, '#hand=rechts');
+    const k3: Kombination = { ...k2, hand: 'rechts' };
+    await zeigtWahl(page, 'de', k3, 'after the fragment named only the hand');
+    // values no dropdown offers change no dropdown; since a choice came in, the address shows the choice of the
+    // dropdowns instead (so reloading shows it)
+    await fragmentSetzen(page, '#alter=xyz&hand=quer');
+    await zeigtWahl(page, 'de', k3, 'after a fragment without a valid value');
+    await sprachlinkIst(page, 'de', baseURL, fragmentVon(k3), 'after a fragment without a valid value');
+    await expect(page, 'the address after a fragment without a valid value').toHaveURL(`${adresse}${fragmentVon(k3)}`);
+    // since a fragment came in, a change writes the whole choice into it
+    const k4: Kombination = { ...k3, zweck: 'anfaenger' };
+    await waehlen(page, 'de', k4, k3);
+    await zeigtWahl(page, 'de', k4, 'after a change');
+    await expect(page).toHaveURL(`${adresse}${fragmentVon(k4)}`);
+    expect(fehler).toEqual([]);
+  });
+
+  test('German: with a choice in the fragment, the skip link puts the focus on the main content and keeps the choice: reloading then shows the choice brought in (B); after a change, "back" and reloading show the last choice, never the one brought in (A); the language link carries what the dropdowns show', async ({
+    page,
+    baseURL,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
+    // as the page after the fire-lighting course links
+    const hash = '#alter=9-11&hand=links';
+    const k: Kombination = { alter: '9-11', hand: 'links', zweck: START.zweck };
+
+    await test.step('B: the skip link, then reloading', async () => {
+      await mitFragment(page, 'de', hash);
+      await zeigtWahl(page, 'de', k, `with ${hash}`);
+      await sprunglink(page, '(B)');
+      await zeigtWahl(page, 'de', k, 'after the skip link');
+      await page.reload();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(H1.de);
+      await zeigtWahl(page, 'de', k, 'after the skip link and reloading');
+      await sprachlinkIst(page, 'de', baseURL, fragmentVon(k), '(B) after the skip link and reloading');
+    });
+
+    await test.step('A: the skip link, a change, then "back"', async () => {
+      await mitFragment(page, 'de', hash);
+      const geladen = page.url();
+      await zeigtWahl(page, 'de', k, `with ${hash}`);
+      await sprunglink(page, '(A)');
+      const k2: Kombination = { ...k, alter: '15-17' };
+      await waehlen(page, 'de', k2, k);
+      await zeigtWahl(page, 'de', k2, 'after a change');
+      await mitHashchange(page, () => page.goBack());
+      await zeigtWahl(page, 'de', k2, 'after the change and "back"');
+      await sprachlinkIst(page, 'de', baseURL, fragmentVon(k2), '(A) after the change and "back"');
+      // the address shows the last choice too
+      await expect(page, 'the address after "back"').toHaveURL(`${geladen.split('#')[0]}${fragmentVon(k2)}`);
+      await page.reload();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(H1.de);
+      await zeigtWahl(page, 'de', k2, 'after "back" and reloading');
+      await sprachlinkIst(page, 'de', baseURL, fragmentVon(k2), '(A) after "back" and reloading');
+      // control: "back" led to the entry the page was loaded with, the one before it is not the set finder
+      await page.goBack();
+      await expect(page, 'the entry before the page as loaded').toHaveURL('about:blank');
+    });
+    expect(fehler).toEqual([]);
+  });
+
+  test('the language link: delivered and untouched without a fragment, also after the skip link and a fragment without a valid value; after a change, reloading and "back" the choice of the dropdowns; followed, the other language shows that choice, and its link back carries it, in both directions', async ({
+    page,
+    baseURL,
+  }) => {
+    const fehler: string[] = [];
+    page.on('pageerror', (e) => fehler.push(e.message));
+    // Delivered: every link to a set finder without a fragment, the switcher with the pair of pages.
+    const basis = new URL(baseURL!.replace(/\/?$/, '/')).pathname;
+    for (const sprache of ['de', 'en'] as const) {
+      const html = await (await page.request.get(PFAD[sprache])).text();
+      const nav = /<nav class="sprachwahl"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+      expect(
+        [...nav.matchAll(/\shref="([^"]*)"/g)].map((m) => m[1]),
+        `${sprache}: the switcher as delivered`,
+      ).toEqual([`${basis}${PFAD.de}`, `${basis}${PFAD.en}`]);
+      expect(
+        [...html.matchAll(/\shref="([^"]*set-finder\/[^"]*)"/g)].map((m) => m[1]).filter((h) => h.includes('#')),
+        `${sprache}: links to a set finder with a fragment as delivered`,
+      ).toEqual([]);
+    }
+
+    await page.goto(PFAD.de);
+    await zeigtWahl(page, 'de', START, 'as loaded');
+    await sprachlinkIst(page, 'de', baseURL, '', 'as loaded');
+    await sprunglink(page, 'without a fragment');
+    await sprachlinkIst(page, 'de', baseURL, '', 'after the skip link');
+    await fragmentSetzen(page, '#alter=99&hand=quer');
+    await zeigtWahl(page, 'de', START, 'after a fragment without a valid value');
+    await sprachlinkIst(page, 'de', baseURL, '', 'after a fragment without a valid value');
+
+    // A change: the whole choice, also the dropdown left at its start value.
+    const k: Kombination = { alter: '12-14', hand: 'links', zweck: START.zweck };
+    await waehlen(page, 'de', k, START);
+    await zeigtWahl(page, 'de', k, 'after a change');
+    await sprachlinkIst(page, 'de', baseURL, fragmentVon(k), 'after a change');
+    // Reloading: Chromium restores no dropdown then (control: the start values), so the link is as delivered again.
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(H1.de);
+    await zeigtWahl(page, 'de', START, 'after reloading');
+    await sprachlinkIst(page, 'de', baseURL, '', 'after reloading');
+    // "Back" from another page: the browser shows the dropdowns again, without a change event (control), and the link
+    // follows them.
+    await waehlen(page, 'de', k, START);
+    await zeigtWahl(page, 'de', k, 'after a change after reloading');
+    await wegUndZurueck(page);
+    await zeigtWahl(page, 'de', k, 'back from another page');
+    await sprachlinkIst(page, 'de', baseURL, fragmentVon(k), 'back from another page');
+
+    // Followed on the phone: the English set finder shows the choice, its link back carries it.
+    const sprachlink = (sprache: Sprache) =>
+      page
+        .getByRole('navigation', { name: SPRACHWAHL[sprache], exact: true })
+        .getByRole('link', { name: SPRACHLINK[ANDERE[sprache]], exact: true });
+    await sprachlink('de').click();
+    await expect(page).toHaveURL(new URL(`${PFAD.en}${fragmentVon(k)}`, baseURL!.replace(/\/?$/, '/')).href);
+    await zeigtWahl(page, 'en', k, 'in English after the language link');
+    await sprachlinkIst(page, 'en', baseURL, fragmentVon(k), 'in English as loaded');
+    // A change there, then back to German by the link: the last choice.
+    const k2: Kombination = { ...k, alter: '5-8', zweck: 'camping' };
+    await waehlen(page, 'en', k2, k);
+    await zeigtWahl(page, 'en', k2, 'in English after a change');
+    await sprachlinkIst(page, 'en', baseURL, fragmentVon(k2), 'in English after a change');
+    await sprachlink('en').click();
+    await expect(page).toHaveURL(new URL(`${PFAD.de}${fragmentVon(k2)}`, baseURL!.replace(/\/?$/, '/')).href);
+    await zeigtWahl(page, 'de', k2, 'in German after the language link');
+    await sprachlinkIst(page, 'de', baseURL, fragmentVon(k2), 'in German after the language link');
+    expect(fehler).toEqual([]);
+  });
+
+  test('English: as loaded, the dropdowns take the values of the fragment and show their result', async ({ page }) => {
+    const k: Kombination = { alter: '9-11', hand: 'links', zweck: 'handschuhe' };
+    await mitFragment(page, 'en', fragmentVon(k));
+    await zeigtWahl(page, 'en', k, `with ${fragmentVon(k)}`);
   });
 });
 

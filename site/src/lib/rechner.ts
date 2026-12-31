@@ -441,6 +441,11 @@ export function hoechstesAlter(gruppen: Altersgruppe[]): number {
   return Math.max(0, ...gruppen.map((g) => g.bis));
 }
 
+/** Id of an age group as the set finder offers it: "9-11", for the last group "ab18". */
+export function altersgruppeId(g: Altersgruppe, gruppen: Altersgruppe[]): string {
+  return g.bis >= hoechstesAlter(gruppen) ? `ab${g.von}` : `${g.von}-${g.bis}`;
+}
+
 /**
  * The groups an age range shows: the ones that overlap the slider range (`kinder`: 5 to 17, `erwachsene`: from 18).
  * `gruppeIndex` of the result of `altersAnzeige()` counts in the full list of the data.

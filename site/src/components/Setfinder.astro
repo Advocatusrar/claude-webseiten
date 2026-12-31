@@ -3,10 +3,14 @@
 // Logic and data: src/lib/setfinder.ts (computed from src/content/produkte at build time, nothing entered by hand), texts:
 // src/lib/setfinder-texte.ts, one result: SetfinderErgebnis.astro. The page contains the result of each of the 40
 // combinations as a <template>; the script (src/lib/setfinder-client.ts, a file of the site itself: script-src 'self')
-// only switches which one is shown. The start combination is in the HTML already, so nothing jumps when the script runs.
+// only switches which one is shown. The start combination is in the HTML already, so without a choice in the address
+// nothing jumps when the script runs.
 // Without JavaScript (no mark `mit-skript` on <html>, src/lib/mit-skript.js) the dropdowns and the result are not shown;
 // a link to the comparison overview stands instead (operator's rule), and the page claims no result it cannot switch.
-// The result region is aria-live="polite": a change of a dropdown is announced. Nothing is stored or sent.
+// The result region is aria-live="polite": a change of a dropdown is announced. A choice can come in the fragment of the
+// address (src/lib/finder-fragment.ts): at load it sets the dropdowns, then the start result is replaced once. The choice
+// can stand in the address; nothing else is stored, and nothing is sent to the server. The script also gives the header's
+// link to the other language the choice.
 import { getCollection } from 'astro:content';
 import Datum from './Datum.astro';
 import SetfinderErgebnis from './SetfinderErgebnis.astro';

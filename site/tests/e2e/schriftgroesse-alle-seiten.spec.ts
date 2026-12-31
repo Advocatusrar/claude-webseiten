@@ -23,6 +23,12 @@
 // Artikel)"). Kept as a guard against a reported bug in the target group cards that the redesign of 11 December 2026
 // removed: "Noch keine Artikel" did not wrap and the page scrolled sideways.
 //
+// The same at twice the normal size on the pages of DOPPELT_GEMELDET (320 px): the product pages with the cards of
+// strengths and weaknesses (EIGENSCHAFTEN, checked against the crawler in the second test) and the article on using a
+// rod, each in one page load as loaded, with every collapsible block open and then with BREITE_SCHRIFT (DejaVu Sans, the
+// font of the CI) forced, checked to be the font drawn. Reported bug of 31 December 2026: at 320 px and 200 % the points
+// of the German page of the Beast 8 pushed it sideways, by 5 px in Inter and 21 px in DejaVu Sans.
+//
 // Articles whose text begins with the H2 „Kurz gesagt“ / “In short” (KURZ_GESAGT_SEITEN, from the source): in the same
 // page load at the default font size, the viewport then set to a phone screen of 390 × 844 px (as CLAUDE.md measures,
 // „Übersichtlichkeit bei sichtbaren Änderungen“), the first point of that summary ends on the first screen, as loaded,
@@ -40,7 +46,10 @@ import { htmlSeiten, test } from './crawl';
 import { ohneBasisPfad, spracheAusPfad, type Sprache } from './hilfen';
 import { SCHMAL_GROSS } from './projekte';
 import {
+  BREITE_SCHRIFT,
   BREITEN_ALLE_SEITEN,
+  DOPPELT_GEMELDET,
+  EIGENSCHAFTEN,
   KARTEN,
   laden,
   NORMALE_WURZEL,
@@ -50,7 +59,8 @@ import {
   type Vergroesserung,
 } from './schriftgroesse';
 import { ALLE_SEITEN, TABELLEN_SEITEN } from './seitenliste';
-import { seitenlage } from './ueberlauf';
+import { allesAufklappen, breiteSchrift } from './tabellen';
+import { seitenlage, type Seitenlage } from './ueberlauf';
 
 const nachPfad = <T extends { pfad: string }>(a: T, b: T) => (a.pfad < b.pfad ? -1 : a.pfad > b.pfad ? 1 : 0);
 
@@ -110,6 +120,16 @@ test(
     expect([...KARTEN.seiten].sort(), 'pages with the cards of the sets in KARTEN and from the crawler').toEqual(
       mitKarten,
     );
+    // The same for the cards of strengths and weaknesses of the product pages (EIGENSCHAFTEN), which this spec checks
+    // at twice the size.
+    const mitEigenschaften = htmlSeiten(crawl)
+      .filter((a) => /<div\b[^>]*\sclass="karte-eig[\s"]/.test(a.text ?? ''))
+      .map((a) => ohneBasisPfad(a.url, baseURL!))
+      .sort();
+    expect(
+      [...EIGENSCHAFTEN.seiten].sort(),
+      'pages with the cards of strengths and weaknesses in EIGENSCHAFTEN and from the crawler',
+    ).toEqual(mitEigenschaften);
   },
 );
 
@@ -124,25 +144,64 @@ async function pruefen(
     const wo = `/${seite.pfad} at ${breite} px with ${schrift.name}`;
     await test.step(`${breite} px width`, async () => {
       await laden(page, schrift, { pfad: seite.pfad, breite, status: seite.status });
-      const l = await page.evaluate(seitenlage, {});
+      pruefeLage(await page.evaluate(seitenlage, {}), wo, breite, schrift);
+    });
+  }
+}
 
-      // Control: the viewport has the width and the type the size of this case, and the walk reached the page.
-      expect(l.viewport, `${wo}: viewport width`).toBe(breite);
-      expect(l.wurzel, `${wo}: root font size`).toBe(schrift.wurzel);
-      expect(l.elemente, `${wo}: visible elements measured`).toBeGreaterThan(20);
-      expect(l.texte, `${wo}: text nodes measured`).toBeGreaterThan(10);
+/** The checks of every page on one measurement of it (seitenlage), after a control of width, type size and the walk. */
+function pruefeLage(l: Seitenlage, wo: string, breite: number, schrift: Vergroesserung) {
+  // Control: the viewport has the width and the type the size of this case, and the walk reached the page.
+  expect(l.viewport, `${wo}: viewport width`).toBe(breite);
+  expect(l.wurzel, `${wo}: root font size`).toBe(schrift.wurzel);
+  expect(l.elemente, `${wo}: visible elements measured`).toBeGreaterThan(20);
+  expect(l.texte, `${wo}: text nodes measured`).toBeGreaterThan(10);
 
-      expect.soft(l.scrollWidth - l.viewport, `${wo}: horizontal overflow of the page in px`).toBe(0);
-      expect.soft(l.ausserhalb, `${wo}: visible elements and characters outside the viewport`).toEqual([]);
-      expect.soft(l.abgeschnitten, `${wo}: text cut off by an ancestor with overflow hidden or clip`).toEqual([]);
-      expect
-        .soft(
-          l.scrollbereiche
-            .filter((s) => s.ueberstand > 0 && !s.fokussierbar)
-            .map((s) => `${s.name}: scrolls ${s.ueberstand} px`),
-          `${wo}: horizontal scroll areas that scroll but take no keyboard focus`,
-        )
-        .toEqual([]);
+  expect.soft(l.scrollWidth - l.viewport, `${wo}: horizontal overflow of the page in px`).toBe(0);
+  expect.soft(l.ausserhalb, `${wo}: visible elements and characters outside the viewport`).toEqual([]);
+  expect.soft(l.abgeschnitten, `${wo}: text cut off by an ancestor with overflow hidden or clip`).toEqual([]);
+  expect
+    .soft(
+      l.scrollbereiche
+        .filter((s) => s.ueberstand > 0 && !s.fokussierbar)
+        .map((s) => `${s.name}: scrolls ${s.ueberstand} px`),
+      `${wo}: horizontal scroll areas that scroll but take no keyboard focus`,
+    )
+    .toEqual([]);
+}
+
+/**
+ * A page of DOPPELT_GEMELDET in one load per width: the checks of every page as loaded, with every collapsible block
+ * open, and with BREITE_SCHRIFT forced (where it is installed and drawn: the H1, and the points of the cards of
+ * strengths and weaknesses where the page has them). Without the font the test notes it and checks no more.
+ */
+async function pruefenDoppelt(page: Page, seite: { pfad: string; status: number }, schrift: Vergroesserung) {
+  for (const breite of DOPPELT_GEMELDET.breiten) {
+    const wo = `/${seite.pfad} at ${breite} px with ${schrift.name}`;
+    await test.step(`${breite} px width`, async () => {
+      await laden(page, schrift, { pfad: seite.pfad, breite, status: seite.status });
+      const punkte = await page.locator(EIGENSCHAFTEN.punkte).count();
+      // Control: the points of the cards are there on exactly the pages listed with them.
+      expect(punkte > 0, `${wo}: points of the cards of strengths and weaknesses`).toBe(
+        (EIGENSCHAFTEN.seiten as readonly string[]).includes(seite.pfad),
+      );
+      pruefeLage(await page.evaluate(seitenlage, {}), `${wo}, as loaded`, breite, schrift);
+      await allesAufklappen(page);
+      pruefeLage(await page.evaluate(seitenlage, {}), `${wo}, every block open`, breite, schrift);
+      // Probed in the H1 and the points: the box „Wo hakt es?“ of the article names Inter before the system font
+      // (funkenhilfe.css), so forcing the page font does not reach it where Inter is installed.
+      const { installiert, probe } = await breiteSchrift(page, [
+        'main h1',
+        ...(punkte > 0 ? [EIGENSCHAFTEN.punkte] : []),
+      ]);
+      if (!installiert) {
+        test.info().annotations.push({
+          type: `${BREITE_SCHRIFT} not installed`,
+          description: `a text set in it is drawn with ${probe.join(', ') || 'nothing'}; not checked in it`,
+        });
+        return;
+      }
+      pruefeLage(await page.evaluate(seitenlage, {}), `${wo}, every block open, in ${BREITE_SCHRIFT}`, breite, schrift);
     });
   }
 }
@@ -263,6 +322,14 @@ for (const seite of ALLE_SEITEN) {
             ersterPunktImErstenBildschirm(page, seite.pfad));
       });
     }
+    if ((DOPPELT_GEMELDET.seiten as readonly string[]).includes(seite.pfad))
+      for (const schrift of VERDOPPELUNGEN) {
+        test(`with ${schrift.name}: no sideways scrolling, nothing outside the viewport, no text cut off at ${DOPPELT_GEMELDET.breiten.join(' and ')} px width, as loaded, with every block open and in ${BREITE_SCHRIFT}`, async ({
+          page,
+        }) => {
+          await pruefenDoppelt(page, seite, schrift);
+        });
+      }
     if (!(STARTSEITEN_DOPPELT.seiten as readonly string[]).includes(seite.pfad)) return;
     for (const schrift of VERDOPPELUNGEN) {
       test(`with ${schrift.name}: no sideways scrolling, nothing outside the viewport, no text cut off at ${STARTSEITEN_DOPPELT.breiten.join(' and ')} px width`, async ({

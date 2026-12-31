@@ -268,6 +268,29 @@ export const ZIELGRUPPE_KOPF = {
 export const STARTSEITEN_DOPPELT = { seiten: [STARTSEITEN.de, STARTSEITEN.en], breiten: [320] } as const;
 
 /**
+ * The cards of strengths and weaknesses of the product pages (Produktseite.astro), one point beside its icon each: the
+ * pages the site delivers with them (schriftgroesse-alle-seiten.spec.ts checks the list against the crawler).
+ */
+export const EIGENSCHAFTEN = {
+  seiten: ['vergleichstest/forest-fundamentals-beast-8-zoll/', 'en/comparison/forest-fundamentals-beast-8/'],
+  punkte: '.karte-eig li > span',
+} as const;
+
+/**
+ * More pages at twice the normal size (schriftgroesse-alle-seiten.spec.ts), with VERDOPPELUNGEN at the narrowest width,
+ * each in one page load as loaded, with every collapsible block open, and then with BREITE_SCHRIFT forced as the page
+ * font: the pages with the cards of strengths and weaknesses (EIGENSCHAFTEN) and the article on using a rod. Reported
+ * bug (31 December 2026): at 320 px and 200 % the German page of the Beast 8 scrolled sideways, by 5 px in Inter and by
+ * 21 px in DejaVu Sans, the points „Auch mit Handschuhen gut zu bedienen“ and „Stabiler Striker mit zwei scharfen, gut
+ * ausgeprägten Kanten“ wider than the room beside their icons; an external check reported the same for the article,
+ * which neither font showed then.
+ */
+export const DOPPELT_GEMELDET = {
+  seiten: [...EIGENSCHAFTEN.seiten, 'blog/feuerstahl-benutzen/'],
+  breiten: [320],
+} as const;
+
+/**
  * The checks of the site header (kopf-menue.spec.ts), at the default font size: the German start page at a narrow width
  * (schmal), on both sides of 48rem (grenze - 1 and grenze) and at widths from there to a wide screen (breit: where the
  * navigation with its seven German entries wraps between name and switcher, at 768 to 1024 px in two rows, and where
@@ -310,6 +333,7 @@ export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readon
   for (const pfad of KARTEN.seiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, KARTEN.breiten);
   for (const pfad of STARTSEITEN_DOPPELT.seiten)
     for (const v of VERDOPPELUNGEN) dazu(pfad, v, STARTSEITEN_DOPPELT.breiten);
+  for (const pfad of DOPPELT_GEMELDET.seiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, DOPPELT_GEMELDET.breiten);
   dazu(ZIELGRUPPE_KOPF.pfad, ZIELGRUPPE_KOPF.schrift, [ZIELGRUPPE_KOPF.breite]);
   dazu(KOPF.seite, SCHRIFTEN[0], [KOPF.schmal, KOPF.grenze - 1, ...KOPF.breit]);
   dazu(KOPF.vergleich, SCHRIFTEN[0], [KOPF.schmal]);
