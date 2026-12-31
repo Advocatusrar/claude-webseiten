@@ -23,6 +23,8 @@
 // page follows from its path (spracheAusPfad in hilfen.ts, the rule of the spec).
 // Since 28 December 2026 also where the German trade name „Multifunktionsschaber“ breaks on "Useless knowledge" in both
 // languages (German hyphenation, also inside the <q lang="de"> of the English page): only between its two words.
+// Since 31 December 2026 (M42) a wrong address under /en/ leads to the English start page with one click: the 404 page
+// (German) carries the line „This page does not exist. Go to the English start page.“ in lang="en", its link to /en/.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
@@ -1182,6 +1184,23 @@ test.describe('Sprachen', () => {
       }
       expect(woanders, 'breaks elsewhere in the word').toEqual([]);
       expect(getrennt, 'control: at some width the word breaks after „Multifunktions“').toBeGreaterThan(0);
+    },
+  );
+
+  test(
+    'a wrong address under /en/ leads to the English start page with one click, from an English line on the 404 page',
+    { tag: NUR_MOBIL_HELL },
+    async ({ page, baseURL }) => {
+      const antwort = await page.goto('en/gibt-es-nicht/');
+      expect(antwort?.status(), '/en/gibt-es-nicht/').toBe(404);
+      const zeile = page.locator('main p[lang="en"]');
+      await expect(zeile).toHaveCount(1);
+      await expect(zeile).toBeVisible();
+      await expect(zeile).toHaveText('This page does not exist. Go to the English start page.');
+      await zeile.getByRole('link', { name: 'Go to the English start page', exact: true }).click();
+      await expect.poll(() => ohneBasisPfad(page.url(), baseURL!), 'after the click').toBe(STARTSEITEN.en);
+      await expect(page.locator('html')).toHaveAttribute('lang', LANG.en);
+      await expect(page.locator('h1')).toBeVisible();
     },
   );
 });
