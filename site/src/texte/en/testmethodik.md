@@ -236,7 +236,7 @@ I do not discard unusual values without an identifiable cause. They remain in th
 
 - A round is invalid only if there is an external disturbance, such as a gust blowing away the tinder or tinder falling off the surface. I repeat that round. The invalid round stays in the test record with the reason.
 - If one block in the material removed test is markedly out of line, I first check the scale and procedure, then measure an additional block. The unusual block remains in the calculation.
-- If I change the procedure, I record the change with the date. I do not compare results from different versions without a note.
+- I do not compare results from different versions of the procedure without a note.
 
 </div>
 </details>

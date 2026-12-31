@@ -236,7 +236,7 @@ Auffällige Werte ohne erkennbare Ursache streiche ich nicht. Sie bleiben im Pro
 
 - Ungültig ist ein Durchgang nur bei einer Störung von außen, etwa einem Windstoß, der den Zunder verweht, oder Zunder, der von der Unterlage fällt. Diesen Durchgang wiederhole ich. Der ungültige Durchgang bleibt mit Grund im Protokoll.
 - Fällt beim Abtrag ein Block deutlich aus der Reihe, prüfe ich zuerst Waage und Ablauf und messe dann einen zusätzlichen Block. Der auffällige Block bleibt in der Rechnung.
-- Ändere ich das Protokoll, vermerke ich die Änderung mit Datum. Ergebnisse aus unterschiedlichen Fassungen vergleiche ich nicht ohne Hinweis.
+- Ergebnisse aus unterschiedlichen Fassungen des Protokolls vergleiche ich nicht ohne Hinweis.
 
 </div>
 </details>
