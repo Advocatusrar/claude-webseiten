@@ -953,10 +953,11 @@ table {
   font-size: 0.95rem;
 }
 
+/* At the sides the same padding as the cells, so that a long title does not touch the frame of the table. */
 caption {
   text-align: left;
   font-weight: 700;
-  padding: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
   caption-side: top;
 }
 
