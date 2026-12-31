@@ -9,7 +9,8 @@
 // load and on `hashchange`: at load the fragment sets the dropdowns, then the shown result is replaced once. Only values
 // that a dropdown offers are taken over. The choice can stand in the address; nothing else is stored, and nothing is
 // sent to the server (a fragment is not part of the request).
-import { FINDER_FELDER as FELDER, finderFragment, leseFinderFragment } from './finder-fragment';
+// The link of the header to the page in the other language (Sprachwahl.astro) takes the choice along as that fragment.
+import { FINDER_FELDER as FELDER, finderFragment, leseFinderFragment, setzeFragment } from './finder-fragment';
 
 /** Key of the combination of the three dropdowns, as `data-kombi` of the templates: "ab18|rechts|anfaenger". */
 export function kombination(wurzel: ParentNode): string {
@@ -28,6 +29,10 @@ export function kombination(wurzel: ParentNode): string {
  * fragment this script has read or written carries a mark in its state (it survives a reload). A `hashchange` to a
  * marked entry ("back", "forward"), or one without a value for a dropdown, keeps the dropdowns and writes their choice
  * into the address; a new entry with a valid fragment is taken over. The focus stays where the browser has put it.
+ *
+ * The link to the other language (the link of the switcher that is not the current page) gets the whole choice as its
+ * fragment once a choice came in the fragment or the visitor has changed a dropdown, also one the browser has restored
+ * ("back", reload). Until then it stays as delivered, without a fragment.
  */
 export function setfinderVerbinden(wurzel: Document | HTMLElement): void {
   for (const finder of wurzel.querySelectorAll<HTMLElement>('[data-setfinder]')) {
@@ -48,7 +53,17 @@ export function setfinderVerbinden(wurzel: Document | HTMLElement): void {
     const fenster = finder.ownerDocument.defaultView;
     const dropdowns = [...finder.querySelectorAll<HTMLSelectElement>('select[data-feld]')];
 
+    const sprachlinks = finder.ownerDocument.querySelectorAll<HTMLAnchorElement>(
+      '.sprachwahl a[hreflang]:not([aria-current])',
+    );
+
     let ausFragment = false;
+    let geaendert = false;
+    const verlinken = () => {
+      // restored by the browser: no change event, but not the option the page was delivered with
+      const wiederhergestellt = dropdowns.some((s) => !s.selectedOptions[0]?.defaultSelected);
+      if (ausFragment || geaendert || wiederhergestellt) setzeFragment(sprachlinks, finderFragment(dropdowns));
+    };
     // Marks the current entry of the history; without an address it stays as it is.
     const merken = (adresse?: string) =>
       fenster?.history.replaceState({ ...fenster.history.state, setfinder: true }, '', adresse);
@@ -62,17 +77,24 @@ export function setfinderVerbinden(wurzel: Document | HTMLElement): void {
       if (ausFragment) merken(finderFragment(dropdowns));
     };
 
+    // The result and the language link follow the dropdowns.
+    const folgen = () => {
+      anzeigen();
+      verlinken();
+    };
+
     for (const s of dropdowns)
       s.addEventListener('change', () => {
-        anzeigen();
+        geaendert = true;
+        folgen();
         nachziehen();
       });
     uebernehmen();
-    anzeigen();
+    folgen();
     fenster?.addEventListener('hashchange', () => {
-      if (!fenster.history.state?.setfinder && uebernehmen()) anzeigen();
+      if (!fenster.history.state?.setfinder && uebernehmen()) folgen();
       else nachziehen();
     });
-    fenster?.addEventListener('pageshow', anzeigen);
+    fenster?.addEventListener('pageshow', folgen);
   }
 }

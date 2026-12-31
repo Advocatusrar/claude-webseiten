@@ -21,9 +21,12 @@
 // choice: „10 Jahre, links“ gives „9 bis 11 Jahre“, „Linkshänder“, „Für Anfänger“ with the sets of that combination
 // (with today's data the Beast 8 and the Silent Bushcraft set, the operator's acceptance) and the supervision link;
 // 12 and 16 years, in English, the list of adults for beginners, with the supervision link all the same. A change in
-// the set finder then replaces the fragment (no new history entry): reload, "back" to the set finder from another page
-// and "back" to this page show the last choice, never the one before. The link gets its fragment also in a browser
-// without `URLSearchParams.size` (older browsers). How the set finder reads a fragment: setfinder.spec.ts.
+// the set finder then replaces the fragment (no new history entry): reload and "back" to the set finder from another
+// page show the last choice, never the one before; "back" to this page shows the defaults of the calculator (the page
+// is loaded again, zurueck.ts) and the link with them, not the last choice, and "forward" the last choice in the set
+// finder again. The link gets its fragment also in a browser without `URLSearchParams.size` (older browsers). How the
+// set finder reads a fragment and carries it on its language link: setfinder.spec.ts. This page's own language link
+// stays as delivered, without a fragment, whatever the calculator shows.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { ALTERSGRUPPEN, alleAlter, ergebnisSatz, gruppeFuer, gruppenImBereich, REGLER } from './altersrechner';
@@ -241,7 +244,7 @@ async function waehle<F extends keyof Kombination>(page: Page, sprache: Sprache,
 }
 
 test(
-  'German: „10 Jahre, links“ through the link: the set finder shows 9 to 11 years, left-handers, beginners, the sets of that combination (the Beast 8 and the Silent Bushcraft set) and the supervision link; a change there replaces the fragment without a new history entry, and reload, "back" to the set finder and "back" to this page show the last choice',
+  'German: „10 Jahre, links“ through the link: the set finder shows 9 to 11 years, left-handers, beginners, the sets of that combination (the Beast 8 and the Silent Bushcraft set) and the supervision link; a change there replaces the fragment without a new history entry, reload and "back" to the set finder show the last choice; "back" to this page shows the defaults of the calculator, not the last choice',
   { tag: NUR_MOBIL_HELL },
   async ({ page, baseURL }) => {
     const basis = basisPfad(baseURL);
@@ -254,6 +257,11 @@ test(
     await expect(rechner.locator('#alt-alter')).toHaveValue('10');
     await rechner.getByRole('radio', { name: HAND.de.links, exact: true }).press('Space');
     await finderLinkIst(page, 'de', { basis, alter: 10, hand: 'links' }, 'with 10 years and "Links"');
+    // Only the set finder gives its language link the choice: this page's link to English stays as delivered.
+    await expect(
+      page.getByRole('navigation', { name: 'Sprache', exact: true }).getByRole('link', { name: 'EN (English)' }),
+      'the language link of this page with 10 years and "Links"',
+    ).toHaveAttribute('href', `${basis}en/after-the-fire-lighting-course/`);
     await finderLink(page, 'de').click();
     await expect(page).toHaveURL(finderAdresse(baseURL, 'de', '#alter=9-11&hand=links'));
 

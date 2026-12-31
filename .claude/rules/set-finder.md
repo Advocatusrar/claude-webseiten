@@ -39,6 +39,11 @@ beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
   `history.replaceState` es bei jeder Änderung nach, sonst bleibt die Adresse, wie sie ist. Dann gilt die letzte Wahl auch
   nach dem Sprunglink „Zum Inhalt“, Neuladen und „Zurück“; nur ein neues gültiges Fragment ersetzt sie. „Nach dem
   Feuerkurs“ verlinkt so mit `alter` und `hand` aus dem Altersrechner (`src/lib/finder-fragment.ts`).
+- **Sprachlink** (Entscheidung vom 31.12.2026): Der Link im Kopf zur anderen Sprache trägt die Auswahl aller drei Dropdowns
+  als Fragment, in beide Richtungen, sobald eine Auswahl im Fragment mitkam oder der Besucher etwas geändert hat, auch mit
+  nach „Zurück“ oder Neuladen wiederhergestellten Werten. Unangetastet und ausgeliefert steht er ohne Fragment. Der Link auf
+  die eigene Sprache und andere Seiten bleiben unverändert. Das Skript findet ihn über `.sprachwahl` und `aria-current`, nie
+  über den Text. Die Datenschutzerklärung nennt das Fragment.
 - **Aufbau:** Texte in `src/lib/setfinder-texte.ts` (Deutsch und Englisch), Skript in `src/lib/setfinder-client.ts`, Platz-Helfer in
   `src/lib/messdaten.ts`. Alles wird beim Build aus den Produktdaten berechnet, nichts von Hand eingetragen. Die Seite enthält alle
   40 Kombinationen (5 × 2 × 4) als `<template>`. Ohne JavaScript steht statt des Ergebnisses ein Link auf die Set-Karten des

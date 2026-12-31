@@ -1,8 +1,8 @@
 // The choice of the set finder as the fragment of an address, "#alter=9-11&hand=links" (operator, 31 December 2026): the
-// age calculator on "Nach dem Feuerkurs" puts it on the page's link to the set finder, the set finder reads it
-// (src/lib/setfinder-client.ts). A fragment, not a query: it is not sent to the server, so the choice never reaches it and
-// the site stores nothing of it. The choice can stand in the address (and so in the history of the browser); the privacy
-// notice („weder übertragen noch gespeichert“) holds for what is sent to the server and what the site stores.
+// age calculator on "Nach dem Feuerkurs" puts it on the page's link to the set finder, the set finder reads it and puts
+// it on its language link (src/lib/setfinder-client.ts). A fragment, not a query: it is not sent to the server, and the
+// site stores nothing of it. The choice then stands in the address of the page and can stand in the history of the
+// browser; the privacy notice says both (src/texte/datenschutz.md, src/texte/en/privacy.md).
 import { altersgruppeId, findeAltersgruppe, type Altersgruppe } from './rechner';
 
 /** The choices of the set finder, in the order of its key; each the `data-feld` of a dropdown. */
@@ -19,9 +19,12 @@ export function setzeFinderLink(alter: number, hand: string | undefined, gruppen
   if (hand) auswahl.set('hand', hand);
   // the text, not `auswahl.size`: older browsers lack `size`
   const text = auswahl.toString();
-  const fragment = text ? `#${text}` : '';
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-finder-link]'))
-    link.setAttribute('href', `${(link.getAttribute('href') ?? '').split('#')[0]}${fragment}`);
+  setzeFragment(document.querySelectorAll<HTMLAnchorElement>('a[data-finder-link]'), text ? `#${text}` : '');
+}
+
+/** Gives every one of these links this fragment ("#…", "" for none) in place of the one it has. */
+export function setzeFragment(links: Iterable<HTMLAnchorElement>, fragment: string): void {
+  for (const link of links) link.setAttribute('href', `${(link.getAttribute('href') ?? '').split('#')[0]}${fragment}`);
 }
 
 /** The fragment with the values of all dropdowns of the set finder. */

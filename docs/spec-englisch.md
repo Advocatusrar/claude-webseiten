@@ -48,7 +48,7 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
 
 3. **Sprachumschalter:** im Kopf jeder Seite, die ein Gegenstück in der anderen Sprache hat
    (DE | EN), mit Link auf genau dieses Gegenstück. Ohne Gegenstück kein Umschalter auf dieser
-   Seite. Ist eine der beiden Seiten `noindex`, erscheint auf beiden kein Umschalter. Keine automatische Weiterleitung nach Browsersprache, keine Cookies, kein Skript.
+   Seite. Ist eine der beiden Seiten `noindex`, erscheint auf beiden kein Umschalter. Keine automatische Weiterleitung nach Browsersprache, keine Cookies, kein Skript. Ausnahme: Auf dem Set-Finder gibt das Skript die Auswahl als Fragment an den Link weiter (Entscheidung vom 31.12.2026).
 4. **Suchmaschinen:** `<html lang="en-GB">` auf englischen Seiten, `de-DE` auf deutschen.
    Jede Seite mit Gegenstück nennt beide Fassungen per `<link rel="alternate" hreflang>`,
    dazu `x-default` auf die deutsche Fassung. Ist eine der beiden Seiten `noindex`, entfallen

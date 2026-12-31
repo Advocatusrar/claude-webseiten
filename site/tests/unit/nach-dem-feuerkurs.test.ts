@@ -30,8 +30,8 @@
 //   that page (sorted by the name shown); if some measured sets are still "ungeprueft": while the rod of every one of
 //   them is shorter than the threshold of the rating for children (`kinder_min_gesamtlaenge_cm` of
 //   src/data/set-regeln.json, a rod without overall length never counts as shorter), the sentence that their rods are
-//   shorter than that many cm and that the set finder (link) shows which sets suit older children best (operator,
-//   24 December 2026; with the real data the set finder shows a set for every age group under 18, for every hand and
+//   shorter than that many cm and that the set finder (link) shows which sets suit the child's age best (operator,
+//   24 December 2026, wording of 31 December 2026; with the real data the set finder shows a set for every age group under 18, for every hand and
 //   purpose for which a set meets the operator's filters), the
 //   number in the decimal notation of the language; otherwise that these are not checked; no
 //   sentence of the rule for the rod length and none on supervision (since 18 December 2026: the rule stands once, in
@@ -215,7 +215,7 @@ const SEITE = {
      * 2026), with the threshold as the page writes it; the link of its second sentence.
      */
     kuerzer: (cm: string) =>
-      `Die Stäbe der übrigen gemessenen Sets sind kürzer als ${cm} cm. Welche Sets für ältere Kinder am besten passen, zeigt der Set-Finder.`,
+      `Die Stäbe der übrigen gemessenen Sets sind kürzer als ${cm} cm. Welche Sets zum Alter deines Kindes am besten passen, zeigt der Set-Finder.`,
     zahl: (cm: number) => String(cm).replace('.', ','),
     setFinder: { link: 'Set-Finder', pfad: 'set-finder/' },
     /** The pointer to the calculator that always ends the paragraph on the sets, and the text of its link. */
@@ -277,7 +277,7 @@ const SEITE = {
     aufsicht: 'Children only ever strike sparks under supervision.',
     uebrige: 'For the other measured sets, this has not been checked yet.',
     kuerzer: (cm: string) =>
-      `The rods of the other measured sets are shorter than ${cm} cm. The set finder shows which sets suit older children best.`,
+      `The rods of the other measured sets are shorter than ${cm} cm. The set finder shows which sets suit your child’s age best.`,
     zahl: (cm: number) => String(cm),
     setFinder: { link: 'set finder', pfad: 'en/set-finder/' },
     verweis: { satz: 'The calculator above shows which rod length suits which age.', link: 'calculator above' },
@@ -685,8 +685,8 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
     const echt = produkteAusDateien();
     const { erwartet, main } = await kinderPruefen(sprache, echt);
     // With the real data the rods of all the unchecked sets are shorter than the threshold (control of the branch), and
-    // the set finder shows sets for every age group under 18, as „Welche Sets für ältere Kinder am besten passen …“ /
-    // "which sets suit older children best" says: a best set at its start values (only the age changed), and for every
+    // the set finder shows sets for every age group under 18, as „Welche Sets zum Alter deines Kindes am besten passen …“ /
+    // "which sets suit your child’s age best" says: a best set at its start values (only the age changed), and for every
     // hand and purpose a set exactly when a measured set it offers meets the operator's filters there (rod length of
     // the group, left-handers, the striker edges for beginners and under 18, gas stove; computed here from the raw
     // files, without erwartung()). Whether the set finder itself shows what erwartung() expects: setfinder.test.ts, for
