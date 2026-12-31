@@ -52,6 +52,10 @@ beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
   Build ab.
 - **Vorteile** sind die Werte des gewählten Zwecks auf Platz 1 bis 3, sonst der beste Platz. Was die Filter garantieren, steht nur
   im Regel-Satz.
+- **Zusatz beim Puffer:** „rechnerisch, nicht in der Praxis geprüft“ / „calculated, not yet checked in practice“. Ruht der
+  Puffer auf einer angenommenen Striker-Verlängerung (`striker_verlaengerung_annahme`, heute Ours Furtif), steht dort
+  stattdessen „berechnet, Annahme“ / „calculated, assumption“ wie auf der Karte im Vergleichstest (Entscheidung vom
+  31.12.2026). Ohne das Feld kommt der allgemeine Zusatz von selbst zurück.
 - **Härte ist eine Einschätzung, keine Messung** (Betreiber, 14.12.2026). Die Liste der harten Sets steht in `harte_feuerstaehle` in
   `src/data/set-regeln.json`. `tools/messdaten-import.py` liest sie und schreibt `harter_feuerstahl: ja` in die Produktdateien; dort
   nicht von Hand eintragen, der nächste Import löscht es. Die Seite sagt „nach meiner Einschätzung“, nie „gemessen“. Siehe auch

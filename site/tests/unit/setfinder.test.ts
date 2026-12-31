@@ -42,6 +42,12 @@
 //   edges of a set the module shows; with the real
 //   files the number of sets per age group with the filter. Beginners rank the usable rod length (not the overall
 //   one), the striker handle and the cord buffer; the other purposes keep their values.
+// - The addition to the buffer (operator, 31 December 2026): every advantage on the cord buffer is calculated and not
+//   checked in practice; where the set's buffer rests on an assumed striker extension (`striker_verlaengerung_annahme`
+//   true in its measurements) it is marked as resting on that assumption instead, on the buffer only, read from the flag
+//   (with the real files, for every combination and language, and with synthetic sets: true, false, missing). Its text:
+//   „…, berechnet, Annahme“ / "…, calculated, assumption" as on the card of the set, else „…, rechnerisch, nicht in der
+//   Praxis geprüft“ / "…, calculated, not yet checked in practice", nothing on the other values.
 // The page that shows the result: setfinder-seite.test.ts and tests/e2e/setfinder.spec.ts.
 import type { CollectionEntry } from 'astro:content';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -59,8 +65,9 @@ import {
   ZWECK_WERTE as MODUL_ZWECK_WERTE,
   type Ergebnis,
   type FinderSet,
+  type Vorteil,
 } from '../../src/lib/setfinder';
-import { lieferumfangText } from '../../src/lib/setfinder-texte';
+import { lieferumfangText, vorteilText } from '../../src/lib/setfinder-texte';
 import type { Sprache } from '../../src/lib/sprache';
 import {
   ALTER_WERTE,
@@ -135,6 +142,9 @@ function vergleiche(e: Ergebnis, soll: Erwartung, sprache: Sprache) {
     for (const v of t.vorteile) {
       expect(s.kandidaten, `${name}: advantage ${v.wert}`).toContainEqual({ wert: v.wert, platz: v.platz, von: v.von });
       expect(v.ungeprueft, `${name}: ${v.wert} calculated, not checked in practice`).toBe(v.wert === 'puffer');
+      expect(v.annahme, `${name}: ${v.wert} on an assumed striker extension`).toBe(
+        v.wert === 'puffer' && s.pufferAnnahme,
+      );
     }
     expect(new Set(t.vorteile.map((v) => v.wert)).size, `${name}: an advantage twice`).toBe(t.vorteile.length);
   }
@@ -185,6 +195,8 @@ type Angaben = Partial<Record<Wert, number>> & {
   ohneStriker?: boolean;
   /** Sharp edges of the striker (scharfe_kanten); undefined: not measured. */
   kanten?: number;
+  /** striker_verlaengerung_annahme of the set; undefined: not given. */
+  annahme?: boolean;
 };
 
 /** A set as finderSets() gives it, with only the values the finder reads. */
@@ -197,6 +209,7 @@ function set(id: string, a: Angaben): FinderSet {
       puffer_cm: a.puffer,
       schnurmessung: a.keineSchnur ? 'keine-schnur' : 'ohne-vermerk',
       striker_nicht_im_lieferumfang: a.ohneStriker,
+      ...(a.annahme === undefined ? {} : { striker_verlaengerung_annahme: a.annahme }),
     },
     stab: {
       id: `stab-${id}`,
@@ -852,6 +865,99 @@ describe('set finder: the build check of the rule data (pruefeRegeldaten)', () =
     ],
   ])('stops the build on %s', (_, produkte, meldung) => {
     expect(() => pruefeRegeldaten(produkte())).toThrow(meldung);
+  });
+});
+
+describe('set finder: the buffer on an assumed striker extension (operator 31 December 2026)', () => {
+  it('marks the advantage on the buffer of a set with the flag true, nothing else, no other set', () => {
+    // Beginners: usable rod length, striker handle, buffer; every set on place 1 to 3 in each value.
+    const sets = [
+      set('angenommen', { ...MITTE, nutzbar: 9, griff: 9, puffer: 9, annahme: true }),
+      set('gemessen', { ...MITTE, nutzbar: 8, griff: 8, puffer: 8, annahme: false }),
+      set('ohne', { ...MITTE, nutzbar: 7, griff: 7, puffer: 7 }),
+    ];
+    const e = finde(sets, auswahl('anfaenger'), 'de', []);
+    const treffer = [e.passt!, ...e.alternativen];
+    expect(treffer.map((t) => t.id)).toEqual(['angenommen', 'gemessen', 'ohne']);
+    expect(
+      treffer.map((t) => [t.id, t.vorteile.map((v) => [v.wert, v.ungeprueft, v.annahme])]),
+      'value, calculated, assumption',
+    ).toEqual([
+      [
+        'angenommen',
+        [
+          ['nutzbar', false, false],
+          ['griff', false, false],
+          ['puffer', true, true],
+        ],
+      ],
+      [
+        'gemessen',
+        [
+          ['nutzbar', false, false],
+          ['griff', false, false],
+        ],
+      ],
+      [
+        'ohne',
+        [
+          ['nutzbar', false, false],
+          ['griff', false, false],
+        ],
+      ],
+    ]);
+    // the buffer as the one advantage of each (three sets ahead in the other values, left out but ranked): the usual mark
+    // on the sets without the flag, the assumption on the one with it, whatever its place
+    const vorn = ['f1', 'f2', 'f3'].map((id, i) => set(id, { ...MITTE, nutzbar: 20 - i, griff: 20 - i }));
+    const nurPuffer = finde(
+      [
+        ...vorn,
+        set('gemessen', { ...MITTE, puffer: 9, annahme: false }),
+        set('ohne', { ...MITTE, puffer: 8 }),
+        set('angenommen', { ...MITTE, puffer: 7, annahme: true }),
+      ],
+      auswahl('anfaenger'),
+      'de',
+      ['f1', 'f2', 'f3'],
+    );
+    expect(
+      [nurPuffer.passt!, ...nurPuffer.alternativen].map((t) => [
+        t.id,
+        t.vorteile.map((v) => [v.wert, v.platz, v.ungeprueft, v.annahme]),
+      ]),
+    ).toEqual([
+      ['gemessen', [['puffer', 1, true, false]]],
+      ['ohne', [['puffer', 2, true, false]]],
+      ['angenommen', [['puffer', 3, true, true]]],
+    ]);
+  });
+
+  it('the text: „berechnet, Annahme“ / "calculated, assumption" on that buffer, else the usual addition, nothing on other values', () => {
+    const v = (wert: 'puffer' | 'griff', ungeprueft: boolean, annahme: boolean): Vorteil => ({
+      wert,
+      messwert: 1,
+      einheit: 'cm',
+      platz: 2,
+      von: 12,
+      ungeprueft,
+      annahme,
+    });
+    expect(
+      [v('puffer', true, true), v('puffer', true, false), v('griff', false, false)].map((x) => [
+        vorteilText(x, 'de'),
+        vorteilText(x, 'en'),
+      ]),
+    ).toEqual([
+      [
+        'Platz 2 von 12 beim Puffer der Schnur, berechnet, Annahme',
+        'Rank 2 of 12 for cord buffer, calculated, assumption',
+      ],
+      [
+        'Platz 2 von 12 beim Puffer der Schnur, rechnerisch, nicht in der Praxis geprüft',
+        'Rank 2 of 12 for cord buffer, calculated, not yet checked in practice',
+      ],
+      ['Platz 2 von 12 beim nutzbaren Griff des Strikers', 'Rank 2 of 12 for usable striker handle'],
+    ]);
   });
 });
 

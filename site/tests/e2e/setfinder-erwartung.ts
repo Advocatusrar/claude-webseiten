@@ -38,6 +38,10 @@
 //   A set without cord (cord measurement "keine-schnur") carries the note "no cord", a set whose striker is
 //   not part of the delivery (operator's decision of 11 December 2026, by name here: the Silent Bushcraft XXXL with the
 //   stand-in Sharpal 129N) "striker not included"; the Silent Bushcraft set has both.
+// - The addition to the cord buffer (always calculated, never checked in practice): "calculated, not yet checked in
+//   practice"; where the buffer of the set rests on an assumed striker extension (`striker_verlaengerung_annahme: true`
+//   in the set's measurements, today the Ours Furtif XL with the Wildo striker) instead "calculated, assumption", as on
+//   the card of the set (operator, 31 December 2026; read from the flag, not from the name of the set).
 // - Link: the product page where the operator has released it in the language (noindex: false), otherwise the row of
 //   the set in the comparison table.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -212,6 +216,8 @@ export interface RohSet {
   ohneSchnur: boolean;
   /** The striker is not part of the delivery (by name, OHNE_STRIKER_SETS). */
   ohneStriker: boolean;
+  /** The buffer rests on an assumed striker extension (`striker_verlaengerung_annahme: true` in the measurements). */
+  pufferAnnahme: boolean;
 }
 
 type Json = Record<string, unknown>;
@@ -250,6 +256,7 @@ export function rohSets(ordner: URL = ORDNER): RohSet[] {
         scharfeKanten: zahl(striker.scharfe_kanten),
         ohneSchnur: m.schnurmessung === 'keine-schnur',
         ohneStriker: OHNE_STRIKER_SETS.includes(String(p.name)),
+        pufferAnnahme: m.striker_verlaengerung_annahme === true,
       };
     });
 }
@@ -285,6 +292,8 @@ export interface ErwarteterTreffer {
   haerte: boolean;
   ohneSchnur: boolean;
   ohneStriker: boolean;
+  /** Its buffer rests on an assumed striker extension: "calculated, assumption" instead of the usual addition. */
+  pufferAnnahme: boolean;
 }
 
 export interface Erwartung extends Kombination {
@@ -354,6 +363,7 @@ export function erwartung(sets: readonly RohSet[], k: Kombination, sprache: Spra
       haerte: k.zweck === 'camping' && HARTE_SETS.includes(s.name.de),
       ohneSchnur: s.ohneSchnur,
       ohneStriker: s.ohneStriker,
+      pufferAnnahme: s.pufferAnnahme,
     };
   });
   const runden: string[] = [];

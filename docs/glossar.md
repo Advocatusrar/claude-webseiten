@@ -641,6 +641,7 @@ Tabelle: Begriffe des Set-Finders
 | bei Gleichstand                                               | in a tie                                |                                                                                                                                                             |
 | gleich gewichtet                                              | weighted equally                        |                                                                                                                                                             |
 | rechnerisch, nicht in der Praxis geprüft (Zusatz beim Puffer) | calculated, not yet checked in practice | Wie „berechnet, nicht in der Praxis geprüft“ (Puffer); „rechnerisch“ steht hier für „berechnet“ und wird hier nicht mit „on paper“ übersetzt |
+| berechnet, Annahme (Zusatz beim Puffer, Set-Finder) | calculated, assumption | Bei angenommener Striker-Verlängerung statt des Zusatzes darüber; Wortlaut wie auf der Karte des Sets; seit 31.12.2026 |
 
 ## Recht und Datenschutz
 
