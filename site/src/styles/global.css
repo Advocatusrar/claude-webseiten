@@ -1050,6 +1050,11 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
     font-weight: 600;
   }
 
+  /* An empty cell would show its column name with nothing behind it. */
+  .tabelle-stapel td:empty {
+    display: none;
+  }
+
   .tabelle-stapel .zahl {
     white-space: normal;
   }
