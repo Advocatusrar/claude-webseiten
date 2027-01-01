@@ -119,7 +119,10 @@ const felder = [
         {stand && (
           <>
             {' '}
-            {t.hinweis.stand} <Datum datum={stand} />.
+            {t.hinweis.stand}{' '}
+            <span class="zusammen mit-zeichen">
+              <Datum datum={stand} />.
+            </span>
           </>
         )}
       </p>

@@ -165,14 +165,22 @@ jsonLd.push(breadcrumbLd(krumen));
         <h1>{einheitenSchuetzen(data.title)}</h1>
         <Sprungknoepfe id={eintrag.id} />
         <p class="meta">
-          {ui.veroeffentlicht}: <Datum datum={data.pubDate} />
+          <span class="zusammen">
+            {ui.veroeffentlicht}: <Datum datum={data.pubDate} />
+          </span>
           {aktualisiert && (
             <>
               {' '}
-              · {ui.aktualisiert}: <Datum datum={aktualisiert} />
+              ·{' '}
+              <span class="zusammen">
+                {ui.aktualisiert}: <Datum datum={aktualisiert} />
+              </span>
             </>
           )}{' '}
-          · {ui.autor}: {autorSeite ? <a href={url(autorSeite)}>{data.autor}</a> : data.autor}
+          ·{' '}
+          <span class="zusammen">
+            {ui.autor}: {autorSeite ? <a href={url(autorSeite)}>{data.autor}</a> : data.autor}
+          </span>
         </p>
         <ZielgruppenTags zielgruppen={data.zielgruppen} />
         {artikelart(data) === 'tests' ? (

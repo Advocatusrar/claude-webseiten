@@ -74,6 +74,12 @@ Artikel“, Blog-Übersicht, Zielgruppenseiten) zeigen „Veröffentlicht“ mit
 Eintrag nur sein letztes Datum, also „Aktualisiert“ mit `dateModified`, ohne spätere Aktualisierung „Veröffentlicht“ mit
 `pubDate` (`letztesDatum` in `ArtikelListe.astro`). Englisch „Published“, „Updated“, „Author“.
 
+Ein Datum aus der Komponente `Datum` (`<time>`) bricht nicht in sich um, in beiden Sprachen; Daten als bloßer Text
+(Fließtext, Tabellentitel, `data-label`) und Angaben nur aus Monat und Jahr sind nicht gemeint (Entscheidung vom
+01.01.2027). Ist die Zeile schmaler als das Datum (große Schrift), darf es umbrechen. In der Datumszeile des Artikels
+bleiben Wort und Wert zusammen (`.zusammen`), ein Umbruch am „·“ ist erlaubt. Ein Satzzeichen direkt am `<time>` steht
+mit ihm in `.zusammen.mit-zeichen`.
+
 Beginnt ein Artikel mit „Kurz gesagt“, liegt bei 390 × 844 px der erste Punkt ganz im ersten Bildschirm (18.12.2026). Bei
 „Feuerstahl richtig benutzen“ endet dort der ganze Abschnitt (23.12.2026). Ausnahme nur auf Deutsch: Er darf bis 860 px
 reichen, weil die Tags der vier Zielgruppen über dem Text eine zweite Zeile brauchen (24.12.2026).

@@ -127,7 +127,10 @@ const jsonLd = {
           <p class="nachweis-text">
             {nachweis.stand && (
               <>
-                Datenstand <Datum datum={nachweis.stand} />.{' '}
+                Datenstand{' '}
+                <span class="zusammen mit-zeichen">
+                  <Datum datum={nachweis.stand} />.
+                </span>{' '}
               </>
             )}
             {/* TEXT VOM BETREIBER (freigegeben am 2026-12-16): the sentence after the data date */}

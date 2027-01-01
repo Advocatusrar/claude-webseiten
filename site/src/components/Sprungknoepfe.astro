@@ -62,19 +62,25 @@ const eintrag = SPRUNGKNOEPFE[id];
     margin-top: var(--space-3);
   }
   /* Phones: closer spacing above the text, so that the whole summary of that article stays on the first screen
-     (limit in schriftgroesse-alle-seiten.spec.ts, also in DejaVu Sans). */
+     (limit in schriftgroesse-alle-seiten.spec.ts), also with the date line on three lines and with text that runs a
+     little wider, as in DejaVu Sans. */
   @media (max-width: 40rem) {
     .artikel-kopf:has(.sprungknoepfe-eng) h1 {
-      margin-block: var(--space-4) var(--space-2);
+      margin-block: var(--space-2);
     }
     .artikel-kopf:has(.sprungknoepfe-eng) .sprungknoepfe {
-      margin-bottom: var(--space-2);
+      margin-bottom: var(--space-1);
+    }
+    .artikel-kopf:has(.sprungknoepfe-eng) .meta {
+      margin-bottom: 0;
+      line-height: 1.45;
     }
     .artikel-kopf:has(.sprungknoepfe-eng) .meta + ul {
-      margin-top: var(--space-1);
+      margin-block: var(--space-1);
+      row-gap: var(--space-1);
     }
     .artikel-kopf:has(.sprungknoepfe-eng) + .prose > h2:first-child {
-      margin-bottom: var(--space-2);
+      margin-bottom: var(--space-1);
     }
   }
 </style>

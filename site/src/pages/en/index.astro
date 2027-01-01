@@ -143,7 +143,10 @@ const linkshaender = linkshaenderArtikel
           <p class="nachweis-text">
             {nachweis.stand && (
               <>
-                Data as of <Datum datum={nachweis.stand} />.{' '}
+                Data as of{' '}
+                <span class="zusammen mit-zeichen">
+                  <Datum datum={nachweis.stand} />.
+                </span>{' '}
               </>
             )}
             {/* English translation of the operator's sentence (German original: TEXT VOM BETREIBER, freigegeben am 2026-12-16); translation reviewed by a second agent */}

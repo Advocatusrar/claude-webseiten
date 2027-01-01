@@ -488,7 +488,9 @@ const mitLinks = (punkt: string) =>
             )}
           </a>
           {quelle.hinweis ? ` (${einheitenSchuetzen(quelle.hinweis)})` : ''}, {t.abgerufen}{' '}
-          <Datum datum={quelle.abgerufen} />.
+          <span class="zusammen mit-zeichen">
+            <Datum datum={quelle.abgerufen} />.
+          </span>
         </p>
       </section>
 

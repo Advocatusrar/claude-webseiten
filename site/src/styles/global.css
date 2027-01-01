@@ -795,6 +795,19 @@ a.tag:hover {
   font-size: 0.95rem;
 }
 
+/* A date shown as <time> never breaks within itself, and a label (.zusammen) stays with its value (operator,
+   1 January 2027). As an inline block it moves to the next line as a whole and still wraps where it alone is wider
+   than the line (large text on a narrow screen), so nothing runs out sideways. */
+time,
+.zusammen {
+  display: inline-block;
+}
+
+/* A sign that touches a date stands with it in one box; the date is plain text there, so the sign stays with it. */
+.zusammen.mit-zeichen > time {
+  display: inline;
+}
+
 /* Article page */
 .artikel-kopf {
   margin-bottom: var(--space-5);
