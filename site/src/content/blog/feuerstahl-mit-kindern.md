@@ -9,6 +9,8 @@
 # zurecht.“ ist der freigegebene Wortlaut des Betreibers (2026-12-25).
 # Der Satz „Ich empfehle dort einen anderen Striker und eine längere Schnur.“ ist der freigegebene Wortlaut des
 # Betreibers (2026-12-30).
+# Der Satz „Der Stab ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“ ist der
+# freigegebene Wortlaut des Betreibers (2027-01-01).
 title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
@@ -33,7 +35,7 @@ draft: false
 
 - Ein Kind schlägt Funken nur, wenn ein Erwachsener direkt daneben sitzt, nicht abgelenkt ist und sofort eingreifen kann.
 - Vor dem ersten Funken: Haare zusammenbinden, Augen schützen, Wasser und Erde bereitstellen, Brennbares wegräumen.
-- Nach meiner Regel sind für Kinder ab 5 Jahren Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL + Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu. Der Striker des Ödland hat nur eine scharfe Kante, mit mehreren kommen Kinder nach meiner Erfahrung leichter zurecht. Ich empfehle dort einen anderen Striker und eine längere Schnur.
+- Nach meiner Regel sind für Kinder ab 5 Jahren Sets geeignet, deren Stab mindestens 20 cm lang ist, immer mit einem Erwachsenen direkt daneben. Das trifft derzeit auf das [Forest Fundamentals Beast 8](../../vergleichstest/forest-fundamentals-beast-8-zoll/), den [Ödland XXL 20 cm](../../vergleichstest/#set-oedland-xxl-20-cm) und den [Silent Bushcraft XXXL + Sharpal 129N](../../vergleichstest/#set-silent-bushcraft-xxxl-sharpal-129n) zu. Der Stab ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set [trotzdem](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab). Der Striker des Ödland hat nur eine scharfe Kante, mit mehreren kommen Kinder nach meiner Erfahrung leichter zurecht. Ich empfehle dort einen anderen Striker und eine längere Schnur.
 - Für ältere Kinder passen auch kürzere Stäbe. Welche Stablänge zum Alter deines Kindes passt und wie ihr nach dem Kurs weiter übt: [Nach dem Feuerkurs](../../nach-dem-feuerkurs/).
 
 ## Checkliste vor dem ersten Funken

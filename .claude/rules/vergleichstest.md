@@ -58,6 +58,14 @@ die Blöcke unter „Alle Maße“.
   Links auf den Striker-Artikel und den Schnur-Rechner. Das Zitat ist wörtlich die Marke der Karte und steht deshalb nur
   dort, wo die Marke steht; die Marke bleibt. Eine eingetragene Produkt-id, die kein gemessenes Set ist, bricht den Build
   ab (`pruefeSetHinweise()`).
+- **Hinweis zum Striker** (Entscheidung vom 01.01.2027): sichtbar auf der geschlossenen Karte an derselben Stelle, auf einer
+  Karte ohne Marken allein (`STRIKER_HINWEISE` in `src/lib/set-hinweise.ts`, auch für den Set-Finder). Silent Bushcraft XXXL +
+  Sharpal 129N: „Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche
+  bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker.“ Outdoor Ninja: „Der Striker hat nur eine scharfe Kante
+  und wenig Griff. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.“ Das Ödland behält auf der Karte seinen
+  Hinweis unter der Marke. Wo der Kinder-Artikel das Set mit dem Sharpal nennt, steht dazu: „Der Stab ist für den Sharpal
+  eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“, auf „Nach dem Feuerkurs“: „Beim Silent Bushcraft XXXL ist
+  der Stab für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“
 - **Block „Eignung“** (Entscheidung des Betreibers vom 25.12.2026): Bei `ungeprueft` steht, was die Regeln des Betreibers aus
   den Messwerten ergeben; die Daten bleiben `ungeprueft`. Kinder: „Stablänge nach Alter“, „nach meiner Regel ab … Jahren lang
   genug“, mit dem jüngsten Alter aus `src/data/rechner.json`, dessen Mindestlänge die Gesamtlänge des Stabs erreicht
@@ -78,7 +86,8 @@ die Blöcke unter „Alle Maße“.
   wie viel Schnur rechnerisch über die Stabspitze hinaus bleibt. Wie viel Schnur du beim Zurückziehen des Stabs brauchst, sagt er
   nicht.“ Pullback-Messungen liefert der Betreiber: keine Zahlen dazu und auf der Website kein Termin. Ausnahme
   (Entscheidung vom 27.12.2026): Der Schnur-Rechner in Artikeln rechnet mit einer Formel für die Zuglänge, die aus diesen
-  Messungen berechnet ist (`rechner.md`).
+  Messungen berechnet ist (`rechner.md`). Zweite Ausnahme (Entscheidung vom 01.01.2027): Unter den Schwächen des Beast 8 steht,
+  dass der Werksschnur zum ganzen Zurückziehen „2,5 bis 9 cm“ fehlen, Zahlen aus dem Schnur-Artikel, mit Link auf den Rechner.
 - **Vorschaubild:** Es steht links neben dem Namen (80 px breit), nur wenn das Set in `src/lib/set-fotos.ts` einen Eintrag hat
   (heute nur das Beast 8). Ist der Platz neben dem
   Foto zu knapp (sehr schmales Handy oder stark vergrößerte Schrift), steht es über dem Namen, damit kein Name mitten im Wort

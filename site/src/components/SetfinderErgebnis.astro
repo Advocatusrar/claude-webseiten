@@ -1,14 +1,16 @@
 ---
 // The result of one combination of the set finder (German or English): the set that fits best with its advantages, up to
-// two alternatives, the note that fewer than three sets meet the criteria or that none does, and the rule sentence. The
+// two alternatives, the notes on a set (src/lib/set-hinweise.ts), the note that fewer than three sets meet the criteria or that none does, and the rule sentence. The
 // page renders it once visibly (the start combination) and once per combination inside a <template>, from which the
 // script copies the chosen one (src/lib/setfinder-client.ts). Everything comes from `ergebnis` (src/lib/setfinder.ts,
 // computed from the product data) and the fixed texts (src/lib/setfinder-texte.ts); nothing is written by hand here.
 // No ids: the fragment exists several times in the page.
 import { MAX_TREFFER, type Ergebnis, type Treffer } from '../lib/setfinder';
 import { lieferumfangText, regelTeile, SETFINDER_TEXTE, vorteilText } from '../lib/setfinder-texte';
+import { STRIKER_HINWEISE } from '../lib/set-hinweise';
 import { einheitenSchuetzen } from '../lib/einheiten';
 import type { Sprache } from '../lib/sprache';
+import Textteile from './Textteile.astro';
 
 interface Props {
   ergebnis: Ergebnis;
@@ -24,6 +26,8 @@ const { ergebnis, sprache, link, tabelle, aufsichtAdresse } = Astro.props;
 const t = SETFINDER_TEXTE[sprache];
 const { passt, alternativen } = ergebnis;
 const regel = regelTeile(ergebnis.auswahl, sprache, ergebnis.anzahl);
+/** The note on the striker of a set; none where the set is shown with another striker. */
+const strikerHinweis = (s: Treffer) => (s.andererStriker ? undefined : STRIKER_HINWEISE[s.id]?.finder[sprache]);
 ---
 
 {passt ? (
@@ -43,6 +47,11 @@ const regel = regelTeile(ergebnis.auswahl, sprache, ergebnis.anzahl);
       )}
       {lieferumfangText(passt, sprache) && (
         <p class="sf-set-hinweis">{einheitenSchuetzen(lieferumfangText(passt, sprache)!)}</p>
+      )}
+      {strikerHinweis(passt) && (
+        <p class="sf-striker-hinweis">
+          <Textteile teile={strikerHinweis(passt)!} />
+        </p>
       )}
     </div>
     {alternativen.length > 0 && (
@@ -65,6 +74,11 @@ const regel = regelTeile(ergebnis.auswahl, sprache, ergebnis.anzahl);
               {lieferumfangText(a, sprache) && (
                 <p class="sf-set-hinweis">{einheitenSchuetzen(lieferumfangText(a, sprache)!)}</p>
               )}
+              {strikerHinweis(a) && (
+                <p class="sf-striker-hinweis">
+                  <Textteile teile={strikerHinweis(a)!} />
+                </p>
+              )}
             </li>
           ))}
         </ul>
@@ -86,4 +100,5 @@ const regel = regelTeile(ergebnis.auswahl, sprache, ergebnis.anzahl);
   {regel.aufsicht && (aufsichtAdresse ? <a href={aufsichtAdresse}>{regel.aufsicht}</a> : regel.aufsicht)}
   {regel.links && ` ${einheitenSchuetzen(regel.links)}`}
   {regel.kanten && ` ${einheitenSchuetzen(regel.kanten)}`}
+  {ergebnis.nurAlternative && ` ${t.regel.nurAlternative}`}
 </p>

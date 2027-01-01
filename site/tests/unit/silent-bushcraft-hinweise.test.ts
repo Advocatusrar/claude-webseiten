@@ -77,7 +77,7 @@ const SCHNUR: Record<Sprache, Schnur> = {
     link: { text: 'Ausnahme', ziel: '../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab' },
     adresse: /^\/blog\/([^/]+)\/$/,
     zielH2: 'Passt jeder Striker zu jedem Stab?',
-    kinder: 'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem',
+    kinder: 'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 14 Jahre trotzdem',
   },
   en: {
     sammlung: 'blog-en',
@@ -94,7 +94,7 @@ const SCHNUR: Record<Sprache, Schnur> = {
     link: { text: 'exception', ziel: '../buying-a-striker/#does-every-striker-suit-every-rod' },
     adresse: /^\/en\/blog\/([^/]+)\/$/,
     zielH2: 'Does every striker suit every rod?',
-    kinder: 'I still recommend the Silent Bushcraft XXXL with the Sharpal for children',
+    kinder: 'I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 14',
   },
 };
 

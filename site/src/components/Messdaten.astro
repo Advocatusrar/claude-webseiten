@@ -3,7 +3,8 @@
 // overall rank, with the values that matter at a glance (rank, usable rod length with its share and bar,
 // sharp edges and usable handle of the striker, buffer of the cord, the marks for children and left-handers) and, folded
 // away under "Alle Maße" / "All dimensions", every value of the rod, the striker and the cord of that set. Directly under
-// the name stands the note of a set, if it has one, and under the marks the note on them (both src/lib/set-hinweise.ts). Every rod and every striker with
+// the name stands the note of a set, if it has one, and under the marks the note on them or on the striker (all
+// src/lib/set-hinweise.ts). Every rod and every striker with
 // measurements belongs to at least one set (a set may share its rod with another one), so no rod or striker list is
 // needed; a rod or striker without a set stops the build. The thumbnail of a card comes from src/lib/set-fotos.ts (one
 // place for all photos of sets). German or English. Measurements of dimensions only: no ignition tests (the block
@@ -28,12 +29,13 @@ import {
 } from '../lib/messdaten';
 import type { Messungen } from '../lib/messdaten';
 import { SET_FOTOS } from '../lib/set-fotos';
-import { MARKEN_HINWEISE, setHinweis } from '../lib/set-hinweise';
+import { MARKEN_HINWEISE, setHinweis, STRIKER_HINWEISE } from '../lib/set-hinweise';
 import { ALTERSGRUPPEN, altersgruppeDaten, ANFAENGER_UND_UNTER_18_MIN_KANTEN } from '../lib/setfinder';
 import { LINKSHAENDER_MIN_KANTEN } from '../lib/setfinder-texte';
 import type { Sprache } from '../lib/sprache';
 import { pfade, pfadeEn, url } from '../lib/url';
 import Foto from './Foto.astro';
+import Textteile from './Textteile.astro';
 
 interface Props {
   produkte: CollectionEntry<'produkte'>[];
@@ -505,6 +507,7 @@ const eignungReihen = (setId: string, stab: Messungen, strk: Messungen): Reihe[]
           ];
           // The note under the marks quotes the mark for children, so it stands only where that mark is.
           const markenHinweis = stufen.kinder === 'ja' ? MARKEN_HINWEISE[id]?.[sprache](T.karte.kinder) : undefined;
+          const hinweisUnten = markenHinweis ?? STRIKER_HINWEISE[id]?.karte?.[sprache];
           return (
             <li class="set-karte" id={id}>
               {ersterStab.get(stab.id) === id && <span id={stab.id} />}
@@ -605,24 +608,26 @@ const eignungReihen = (setId: string, stab: Messungen, strk: Messungen): Reihe[]
                     </dd>
                   </div>
                 </dl>
-                {marken.length > 0 && (
+                {(marken.length > 0 || hinweisUnten) && (
                   <div class="set-marken-block">
-                    <ul class="set-marken">
-                      {marken.map((marke) => (
-                        <li>
-                          <svg class="set-marke-stern" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path
-                              fill="currentColor"
-                              d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"
-                            />
-                          </svg>
-                          <span>{marke}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {markenHinweis && (
+                    {marken.length > 0 && (
+                      <ul class="set-marken">
+                        {marken.map((marke) => (
+                          <li>
+                            <svg class="set-marke-stern" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                              <path
+                                fill="currentColor"
+                                d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"
+                              />
+                            </svg>
+                            <span>{marke}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {hinweisUnten && (
                       <p class="set-marken-hinweis">
-                        {markenHinweis.map((x) => (x.pfad ? <a href={url(x.pfad)}>{x.text}</a> : x.text))}
+                        <Textteile teile={hinweisUnten} />
                       </p>
                     )}
                   </div>

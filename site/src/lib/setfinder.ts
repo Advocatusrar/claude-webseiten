@@ -6,11 +6,18 @@
 //
 // The rules are the operator's, approved on 14 December 2026 (including the clarifications after the double check, which
 // win over the first outline), the age groups on 18 December 2026, the striker edges for beginners and under 18 and the
-// values for beginners on 25 December 2026. They are no test results; the page says "my rule" and "my assessment" and
-// shows a note that the result is calculated from measurements and rates no quality.
+// values for beginners on 25 December 2026, the other striker from 15 and the sentence on the sets that are only an
+// alternative on 1 January 2027. They are no test results; the page says "my rule" and "my assessment" and shows a note
+// that the result is calculated from measurements and rates no quality.
 //
 // - Places are always computed among ALL measured sets (13), then the filters are applied (so "place 1 of 13" means the
-//   same as on the product page). A missing value counts as the last place, as for the overall rank.
+//   same as on the product page, but for the exception from 15 below). A missing value counts as the last place, as for
+//   the overall rank.
+// - Another striker from 15 (operator, 1 January 2027; `anderer_striker_ab_15` in src/data/set-regeln.json): the Silent
+//   Bushcraft XXXL is too soft for the Sharpal 129N, so from 15 it is calculated and named with the Wildo
+//   striker, up to 14 with the Sharpal as measured. It stays the same one of the 13 sets: only its striker, with the values
+//   measured for that striker, is exchanged before the places are computed. So from 15 the place for the striker handle
+//   (and the overall rank that decides a tie) can differ from the comparison page, which keeps the Sharpal.
 // - Filters: the age group only sets whose rod is at least as long overall as the minimum length of that group (the
 //   operator's rule of 18 December 2026, read from src/data/rechner.json, the one source with the age calculator: 20 cm for
 //   5 to 8 years, 15 cm for 9 to 11, 12 cm for 12 to 14, 9.5 cm for 15 to 17, 7.5 cm from 18); left-handers
@@ -32,7 +39,8 @@
 //   note "no cord, striker not included": "no cord" follows from its cord measurement (`ohneSchnur`), "striker not
 //   included" from `striker_nicht_im_lieferumfang` in its data (`ohneStriker`), nothing is read from the note text. Such a
 //   set is never "best fit" (operator, 14 December 2026), only an alternative, in its place of the order. If every set that
-//   meets the filters is of that kind, the first one is the result anyway (does not happen with today's data).
+//   meets the filters is of that kind, the first one is the result anyway (does not happen with today's data). Where such
+//   a set would be first by the order, the rule text says so (`nurAlternative`, operator, 1 January 2027).
 // - Camping gas stove: the boxes say "hard ferro rod (my assessment)" instead of places (`harterFeuerstahl`).
 import type { CollectionEntry } from 'astro:content';
 import { messdaten, mittlerePlatz, PLATZ_WERT, platzeFuerWert, type PlatzMesswert, type SetZeile } from './messdaten';
@@ -95,6 +103,8 @@ export interface FinderSet extends SetZeile {
   linkshaender: Stufe;
   /** The operator's assessment of 14 December 2026 (no measurement): the rod of this set is hard. */
   harterFeuerstahl: Stufe;
+  /** What replaces the values of the set from 15 (`anderer_striker_ab_15` in src/data/set-regeln.json). */
+  ab15?: Pick<FinderSet, 'name' | 'striker' | 'linkshaender'>;
 }
 
 const FINDER_WERT: Record<FinderWert, { einheit: 'cm' | 'mm'; wert: (s: SetZeile) => number | undefined }> = {
@@ -135,7 +145,8 @@ const EIGENER_GRIFF: ReadonlySet<string> = new Set(['separater-griff', 'buchenho
 export const AUSGENOMMEN: readonly string[] = ['set-bushmen-hardy-xl-ab-werk'];
 
 /**
- * Stops the build if the product files do not match the rules in src/data/set-regeln.json. The import writes
+ * Stops the build if the product files do not match the rules in src/data/set-regeln.json (`anderer_striker_ab_15`: the
+ * set must exist; `finderSets()` checks its striker). The import writes
  * `harter_feuerstahl: ja` and `striker_nicht_im_lieferumfang: true` only for the sets of those lists and only prints a
  * note if a name is not in its Excel file; a renamed set would silently leave the purpose "camping gas stove" with
  * fewer results (or none), or lose its note. So here exactly the listed sets must carry the fields.
@@ -163,6 +174,9 @@ export function pruefeRegeldaten(produkte: readonly CollectionEntry<'produkte'>[
     regeln.sets_ohne_striker_im_lieferumfang,
     sets.filter((p) => p.data.messungen?.striker_nicht_im_lieferumfang === true).map((p) => p.data.name),
   );
+  for (const { set } of regeln.anderer_striker_ab_15)
+    if (!sets.some((p) => p.data.name === set))
+      throw new Error(`Set finder: anderer_striker_ab_15 in src/data/set-regeln.json names an unknown set: ${set}`);
 }
 
 /** An advantage of a set: a value with its place among all measured sets. */
@@ -189,6 +203,8 @@ export interface Treffer {
   ohneSchnur: boolean;
   /** The striker of the set is only a stand-in that is not part of the delivery (`striker_nicht_im_lieferumfang`). */
   ohneStriker: boolean;
+  /** The set is shown with another striker than in its product file (from 15, `ab15` of the set). */
+  andererStriker?: true;
   /**
    * Purpose "camping gas stove": the box says "hard ferro rod (my assessment)" instead of places (the places are those
    * of the overall rank, which only order the sets and say nothing about hardness). `vorteile` is empty then.
@@ -204,6 +220,8 @@ export interface Ergebnis {
   passt: Treffer | undefined;
   /** Up to two further sets, in order. */
   alternativen: Treffer[];
+  /** A set without cord or striker would be first by the order, but is only an alternative: the rule text says so. */
+  nurAlternative: boolean;
 }
 
 /** At most this many advantages in the result box and in an alternative. */
@@ -231,16 +249,19 @@ function erfuellt(s: FinderSet, a: Auswahl): boolean {
 }
 
 /**
- * The result for one choice. `sets` are ALL measured sets (the places are computed among them, then the filters apply);
+ * The result for one choice. `gemessen` are ALL measured sets (the places are computed among them, then the filters apply);
  * `ausgenommen` are the ids that are not offered (they still count for the places). `sprache` only decides how names
  * are sorted in the last tie-break.
  */
 export function finde(
-  sets: readonly FinderSet[],
+  gemessen: readonly FinderSet[],
   auswahl: Auswahl,
   sprache: Sprache = 'de',
   ausgenommen: readonly string[] = AUSGENOMMEN,
 ): Ergebnis {
+  // From 15 a set can have another striker; it stays the same row of the sets.
+  const ab15 = altersgruppeDaten(auswahl.alter).von >= 15;
+  const sets = ab15 ? gemessen.map((s) => ({ ...s, ...s.ab15 })) : gemessen;
   const werte = ZWECK_WERTE[auswahl.zweck];
   const plaetze = Object.fromEntries(werte.map((w) => [w, platzeFuerWert(sets, FINDER_WERT[w].wert)])) as Record<
     FinderWert,
@@ -277,6 +298,7 @@ export function finde(
     harterFeuerstahl: auswahl.zweck === 'camping' && s.harterFeuerstahl === 'ja',
     ohneSchnur: s.m.schnurmessung === 'keine-schnur',
     ohneStriker: s.m.striker_nicht_im_lieferumfang === true,
+    ...(ab15 && s.ab15 && { andererStriker: true }),
   });
   // A set without cord or without a striker of its own is never the best fit, only an alternative (operator, 14 December
   // 2026). The best-ranked of the others is the result; the sets that cannot be the result keep their place in the order
@@ -288,6 +310,7 @@ export function finde(
     anzahl: geordnet.length,
     passt: erster && treffer(erster, MAX_VORTEILE.passt),
     alternativen: weitere.map((s) => treffer(s, MAX_VORTEILE.alternative)),
+    nurAlternative: erster !== geordnet[0],
   };
 }
 
@@ -334,16 +357,22 @@ export function alleErgebnisse(
 
 /**
  * The measured sets (names in the language) with the ratings of their product files, for the filters. Throws, so that
- * the build stops, if a set is missing a product file or the ratings.
+ * the build stops, if a set is missing a product file or the ratings, or if the striker it gets from 15 has no
+ * measurements.
  */
 export function finderSets(produkte: readonly CollectionEntry<'produkte'>[], sprache: Sprache): FinderSet[] {
-  return messdaten(produkte, sprache).sets.map((s) => {
+  const { sets, striker } = messdaten(produkte, sprache);
+  return sets.map((s) => {
     const d = produkte.find((p) => p.id === s.id)?.data;
     if (!d) throw new Error(`Set ${s.id} has no product file for the set finder`);
-    return {
-      ...s,
-      linkshaender: d.linkshaender,
-      harterFeuerstahl: d.harter_feuerstahl,
-    };
+    const set: FinderSet = { ...s, linkshaender: d.linkshaender, harterFeuerstahl: d.harter_feuerstahl };
+    const tausch = regeln.anderer_striker_ab_15.find((t) => t.set === d.name);
+    if (!tausch) return set;
+    const neu = striker.find((x) => x.id === tausch.striker);
+    if (!neu) throw new Error(`Set ${s.id}: striker "${tausch.striker}" from 15 has no measurements`);
+    // The rating for left-handers follows from the striker, by the rule of the import (eignung_set()).
+    const links = (neu.m.scharfe_kanten ?? 0) >= regeln.linkshaender_min_kanten ? 'ja' : 'ungeprueft';
+    set.ab15 = { name: sprache === 'en' ? tausch.name_en : tausch.name, striker: neu, linkshaender: links };
+    return set;
   });
 }

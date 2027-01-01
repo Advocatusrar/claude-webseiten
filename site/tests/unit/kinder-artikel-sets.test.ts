@@ -35,6 +35,16 @@
 //   matter quotes each wording with the date of its approval (as for the sentence on harder rods);
 // - one row of docs/glossar.md pairs the German sentence (first column) with the English bracket (second column, at
 //   its start), one row the German addition with the English end of the bracket.
+// The operator's sentence on the Silent Bushcraft XXXL + Sharpal 129N (approved on 1 January 2027), written out: „Der
+// Stab ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“ / "The rod is actually too
+// soft for the Sharpal, but I still recommend the set for children.", the word „trotzdem“ / "still" the one link, to
+// the section „Passt jeder Striker zu jedem Stab?“ of the striker article (#passt-jeder-striker-zu-jedem-stab /
+// #does-every-striker-suit-every-rod):
+// - once in the article, in the item of „Kurz gesagt“ / "In short" that names the sets, directly after the sentence
+//   naming every child-friendly set (the Silent Bushcraft set among them); in German the sentence on the Ödland's striker
+//   follows it, so between the sentence naming the sets and that one only this sentence stands;
+// - a comment of the front matter quotes it with the date of its approval, `stand` and `updatedDate` not earlier; one
+//   row of docs/glossar.md pairs it with its English version.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { markdownText } from '../e2e/ich-form';
@@ -275,11 +285,16 @@ describe.each(['de', 'en'] as const)(
   },
 );
 
-it('German: the sentence on the Ödland’s striker stands right after the sentence naming every child-friendly set, its addition right after it', () => {
-  const { wortlaut } = OEDLAND_WORTLAUT.de;
+it('German: the sentence on the Ödland’s striker stands right after the sentence naming every child-friendly set (only the sentence on the Silent Bushcraft between them, 1 January 2027), its addition right after it', () => {
+  const { wortlaut, zusatz } = OEDLAND_WORTLAUT.de;
   const { text } = punktMitWortlaut('de');
-  // the sentence right before it in the same item names every child-friendly set, the Ödland among them
-  const davor = saetze(text.slice(0, text.indexOf(wortlaut)).trimEnd()).at(-1) ?? '';
+  expect(text.indexOf(`${wortlaut} ${zusatz}`), 'the addition right after it').toBeGreaterThan(-1);
+  // the sentence right before it in the same item names every child-friendly set, the Ödland among them; the one
+  // sentence that may stand between them is the one on the Silent Bushcraft
+  const vorher = saetze(text.slice(0, text.indexOf(wortlaut)).trimEnd());
+  const zwischen = vorher.at(-1) === SILENT_WORTLAUT.de.satz ? [vorher.pop()] : [];
+  expect(zwischen.length, 'the sentence on the Silent Bushcraft between them (with today’s text)').toBe(1);
+  const davor = vorher.at(-1) ?? '';
   expect(
     kinderSets('de')
       .filter((s) => !nennt(davor, s.name))
@@ -316,6 +331,91 @@ it('English: the bracket with its end stands directly after the Ödland link, in
 
   // no separate sentence repeats what the bracket states
   expect(anzahl(klartext(artikel.body ?? ''), AUSSAGE_EN), `„${AUSSAGE_EN}“ in ${artikel.filePath}`).toBe(1);
+});
+
+/** The operator's sentence on the Silent Bushcraft set (1 January 2027): per language as it reads, its link, quote marks. */
+const FREIGABE_SILENT = '2027-01-01';
+const SILENT = 'set-silent-bushcraft-xxxl-sharpal-129n';
+const SILENT_WORTLAUT = {
+  de: {
+    satz: 'Der Stab ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.',
+    link: { text: 'trotzdem', ziel: '/blog/striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab' },
+    zitat: ['„', '“'],
+  },
+  en: {
+    satz: 'The rod is actually too soft for the Sharpal, but I still recommend the set for children.',
+    link: { text: 'still', ziel: '/en/blog/buying-a-striker/#does-every-striker-suit-every-rod' },
+    zitat: ['‘', '’'],
+  },
+} as const;
+
+describe.each(['de', 'en'] as const)(
+  'the operator’s sentence on the Silent Bushcraft in the article on children (%s)',
+  (sprache) => {
+    const soll = SPRACHE[sprache];
+    const w = SILENT_WORTLAUT[sprache];
+
+    it('stands once, directly after the sentence naming every child-friendly set (the Silent Bushcraft among them), in the same item; its one link to the section on soft rods of the striker article', () => {
+      const artikel = soll.artikel()!;
+      expect(anzahl(klartext(artikel.body ?? ''), w.satz), `${artikel.filePath}: „${w.satz}“`).toBe(1);
+      const { md, text } = punktMitWortlaut(sprache);
+      const saetzeDesPunkts = saetze(text);
+      const i = saetzeDesPunkts.indexOf(w.satz);
+      expect(i, `„${w.satz}“ in the item that names the sets`).toBeGreaterThan(0);
+      const davor = saetzeDesPunkts[i - 1];
+      const silent = kinderSets(sprache).find((s) => s.id === SILENT);
+      expect(silent, 'the Silent Bushcraft set rated child-friendly (control)').toBeDefined();
+      expect(
+        kinderSets(sprache)
+          .filter((s) => !nennt(davor, s.name))
+          .map((s) => s.name),
+        `sets not named in the sentence before it: „${davor}“`,
+      ).toEqual([]);
+      // what it says holds: the set names the Sharpal 129N as its striker
+      expect(silent!.name).toContain('Sharpal');
+      // the one link of the sentence: on the word, to the section of the striker article
+      const start = md.indexOf(w.satz.slice(0, 20));
+      const imSatz = links(md, soll.pfad(artikel.id)).filter(
+        (l) => l.ende > start && l.ende <= start + w.satz.length + 120,
+      );
+      expect(
+        imSatz.map((l) => [l.text, l.ziel]),
+        'links of the sentence',
+      ).toEqual([[w.link.text, w.link.ziel]]);
+    });
+
+    it(`a front matter comment quotes it with ${FREIGABE_SILENT}; stand and updatedDate not earlier`, () => {
+      const artikel = soll.artikel()!;
+      const tag = (d: Date | undefined) => d?.toISOString().slice(0, 10) ?? '';
+      expect(tag(artikel.data.stand) >= FREIGABE_SILENT, `stand ${tag(artikel.data.stand)}`).toBe(true);
+      expect(tag(artikel.data.updatedDate) >= FREIGABE_SILENT, `updatedDate ${tag(artikel.data.updatedDate)}`).toBe(
+        true,
+      );
+      const roh = readFileSync(new URL(`../../${artikel.filePath}`, import.meta.url), 'utf8');
+      const kommentar = (/^---\r?\n([\s\S]*?)\r?\n---/.exec(roh)?.[1] ?? '')
+        .split(/\r?\n/)
+        .filter((z) => /^\s*#/.test(z))
+        .map((z) => z.replace(/^\s*#\s?/, ''))
+        .join(' ')
+        .replace(/\s+/g, ' ');
+      const zitiert = `${w.zitat[0]}${w.satz}${w.zitat[1]}`;
+      expect(kommentar, `${artikel.filePath}: comment of the front matter`).toContain(zitiert);
+      const rest = kommentar.slice(kommentar.indexOf(zitiert) + zitiert.length);
+      expect(rest.slice(0, rest.search(/\.(?:\s|$)/)), `the comment after ${zitiert}`).toContain(FREIGABE_SILENT);
+    });
+  },
+);
+
+it('one row of docs/glossar.md pairs the German sentence on the Silent Bushcraft with the English one', () => {
+  const zeilen = readFileSync(new URL('../../../docs/glossar.md', import.meta.url), 'utf8')
+    .split(/\r?\n/)
+    .filter((z) => z.startsWith('|'));
+  expect(
+    zeilen.filter((z) => {
+      const [de, en] = z.split('|').slice(1, 3);
+      return de?.includes(SILENT_WORTLAUT.de.satz) && en?.trim().startsWith(SILENT_WORTLAUT.en.satz);
+    }),
+  ).toHaveLength(1);
 });
 
 it('one row of docs/glossar.md pairs the German sentence on the Ödland’s striker with the English bracket, one its addition with the end of the bracket', () => {

@@ -56,6 +56,10 @@ berechneten Plätzen je Messwert. Einen Satz zum besseren Set gibt es erst, wenn
 Feld `description`.
 Beim Beast 8 wiederholt die `description` die H1, deshalb steht dort sichtbar die `einleitung`.
 
+**Eindruck statt Messung** (Entscheidung vom 01.01.2027): Beim Beast 8 stehen Handschuhe und Funkenregen als eigener Eindruck
+(„Nach meinem Eindruck …“, „… mich positiv überrascht hat“), nicht als Testergebnis. Die zu kurze Werksschnur steht unter den
+Schwächen (Zahlen: `vergleichstest.md`, „Keine ‚Mindestschnur‘“).
+
 **Regel für neue Produkttexte** (Entscheidung des Betreibers vom 18.12.2026; gilt für neue Texte, das Beast 8 bleibt wie
 freigegeben):
 
