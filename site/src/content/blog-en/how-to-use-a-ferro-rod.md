@@ -67,7 +67,7 @@ Generally, a backup for your lighter is a sensible idea. The ferro rod, made of 
 
 ## How to use a ferro rod: step by step
 
-**Before the first spark:** [safety check](#what-do-you-need-to-watch-out-for-regarding-safety).
+**Before the first spark:** [safety check](#what-do-you-need-to-watch-out-for-regarding-safety). **With children:** practise without tinder first, as in the article [Ferro rods with children](../ferro-rods-with-children/#how-does-a-child-learn-to-strike-sparks-step-by-step).
 
 Here I have briefly summarised which basics contributed to the participants enjoying their first ignition attempts on a course with young people that I helped to run.
 

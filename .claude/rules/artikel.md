@@ -90,10 +90,12 @@ oben; die Vorbereitungsgrafik nennt sie kurz, andere Stellen verlinken den Siche
 Vorbereitungsgrafik und beschriftetes Foto kommen aus `src/components/feuerstahl/`. Nach dem ersten Abschnitt steht die
 nummerierte Anleitung „Feuerstahl benutzen: Schritt für Schritt“ („How to use a ferro rod: step by step“), alles sichtbar,
 direkt dahinter die Fehlersuche „Wo hakt es?“, dann „Was ist grundsätzlich …“; eine Checkliste gibt es in diesem Artikel
-nicht (01.01.2027). Die Fehlersuche verlinkt „Schritt 1“ der Anleitung. Wer dort im Artikel die H2 des ersten Abschnitts,
-zur Anleitung, zu den Grundlagen, zum Zunder oder zur Sicherheit ändert, zieht die Anker in `Praxis.astro`,
-`Funkenhilfe.astro`, `src/lib/sprungknoepfe.ts` und `src/styles/global.css` (Abstand der Schritte, gilt nur mit genau
-zwei Absätzen zwischen H2 und Liste) mit; unter der H2 zum Zunder muss die fette Etappenzeile die erste Zeile bleiben. Sprungziele, die nur diese Bausteine haben (Fehlersuche, Vorbereitungsgrafik), verlinkt der
+nicht (01.01.2027). Die Fehlersuche verlinkt „Schritt 1“ der Anleitung. Über den Schritten steht neben dem
+Sicherheitscheck, dass Kinder zuerst ohne Zunder üben, mit Link auf den Ablauf im Kinderartikel (01.01.2027).
+Wer in „Feuerstahl richtig benutzen“ die H2 des ersten Abschnitts, zur Anleitung, zu den Grundlagen, zum Zunder oder zur
+Sicherheit ändert, zieht die Anker in `Praxis.astro`, `Funkenhilfe.astro`, `src/lib/sprungknoepfe.ts` und
+`src/styles/global.css` (Abstand der Schritte, gilt nur mit genau zwei Absätzen zwischen H2 und Liste) mit;
+unter der H2 zum Zunder muss die fette Etappenzeile die erste Zeile bleiben. Sprungziele, die nur diese Bausteine haben (Fehlersuche, Vorbereitungsgrafik), verlinkt der
 Artikeltext nicht, weil die Markdown-Fassung sie nicht enthält.
 Beim Löschen nennt die deutsche Fassung weder den Namen der Kampagne (Smokey Bear), auch nicht im Titel der Quelle, noch
 die USA; die englische behält beides (Entscheidung vom 30.12.2026). Startstellung beim Zurückziehen: Dicht am Zunder

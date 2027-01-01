@@ -76,7 +76,7 @@ Grundsätzlich ist ein Backup zum Feuerzeug eine sinnvolle Idee. Der Feuerstahl 
 
 ## Feuerstahl benutzen: Schritt für Schritt
 
-**Vor dem ersten Funken:** [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten).
+**Vor dem ersten Funken:** [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten). **Mit Kindern:** erst ohne Zunder üben, wie im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/#wie-lernt-ein-kind-das-funkenschlagen-schritt-für-schritt).
 
 Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, dass die Teilnehmer bei einem Kurs mit Jugendlichen, den ich mit angeleitet habe, Spaß bei ihren ersten Zündversuchen hatten.
 

@@ -8,10 +8,17 @@
 //     first the line „Vor dem ersten Funken:“ / "Before the first spark:" with its link to the safety check, before step
 //     1, then the operator's sentence on the course, the seven steps, the two tips; all visible (no HTML block, nothing
 //     folded);
+// (2a) the note on children in that line, behind the safety check (operator, 1 January 2027): „Mit Kindern:“ / "With
+//     children:", once in the file; as read the sentence of its row in docs/glossar.md; its only other link, with the
+//     first part of the title of the children's article of that language (blog/feuerstahl-mit-kindern, blog-en/
+//     ferro-rods-with-children, published, the English one naming the German one as `original`) as its words, to the H2
+//     of its learning steps, whose numbered list has the step on practising without tinder; that H2 at the same place
+//     of both children's articles;
 // (3) exactly seven numbered steps, numbered 1 to 7 in one list, each starting with its bold keyword; the keywords those
 //     of the row of docs/glossar.md, German and English paired in their order; the heading of the steps in its row too;
 // (4) both languages the same number of steps, and each step and the line on safety link the same headings (the heading
-//     at the same place of the two articles, whose headings pair one to one), each target a heading of its article;
+//     at the same place of the two articles, whose headings pair one to one), each target a heading of its article (but
+//     the link of the note on children, (2a));
 // (5) what moved or was replaced: the introduction ends with the sentence on ferrocerium („Der Feuerstahl aus
 //     Ferrocerium …“ / "The ferro rod, made of ferrocerium …"), right before the steps; the line of the three stages the
 //     first under the general points, right before „Etappe 1“ / "Stage 1", once; the list of stage 1 starts with the two
@@ -64,6 +71,17 @@ interface Fassung {
   weg: string[];
   /** The troubleshooting: the answer of the first case as read, its link and the words it replaced. */
   funken: { text: string; link: string; ersetzt: string };
+  /**
+   * The note on children behind the safety check: its bold lead, its text as read, the children's article it links,
+   * the H2 there the link leads to and the bold start of the learning step there that it names.
+   */
+  kinder: {
+    fett: string;
+    text: string;
+    artikel: { sammlung: 'blog' | 'blog-en'; id: string };
+    h2: string;
+    schritt: string;
+  };
 }
 
 const FASSUNGEN: Record<Sprache, Fassung> = {
@@ -77,7 +95,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       'Was ist grundsätzlich beim Benutzen eines Feuerstahls zu beachten?',
     ],
     abschnitt: [
-      '**Vor dem ersten Funken:** [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten).',
+      '**Vor dem ersten Funken:** [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten). **Mit Kindern:** erst ohne Zunder üben, wie im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/#wie-lernt-ein-kind-das-funkenschlagen-schritt-für-schritt).',
       'Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, dass die Teilnehmer bei einem Kurs mit Jugendlichen, den ich mit angeleitet habe, Spaß bei ihren ersten Zündversuchen hatten.',
       '1. **Stab blank machen:** Am Feuerstahl ist das glänzende Metall zu sehen. Auf manchen neuen Stäben ist eine schwarze Schicht. Diese muss mit dem Striker erst entfernt werden. Dies lässt sich auch vielen Produktbeschreibungen entnehmen. Abseits von Zunder und Holz arbeiten, weil dabei schon Funken fliegen.',
       '2. **Zunder und Holz bereitlegen:** Trockene Watte auseinanderziehen, bis einzelne Fasern abstehen. Dünne Späne und größere Holzstücke getrennt bereitlegen. Mehr dazu steht unter [Den Zunder vorbereiten](#den-zunder-vorbereiten).',
@@ -142,6 +160,13 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       link: 'Schritt 1',
       ersetzt: 'an dieser Stelle nach Anleitung',
     },
+    kinder: {
+      fett: 'Mit Kindern:',
+      text: 'Mit Kindern: erst ohne Zunder üben, wie im Artikel Feuerstahl mit Kindern.',
+      artikel: { sammlung: 'blog', id: 'feuerstahl-mit-kindern' },
+      h2: 'Wie lernt ein Kind das Funkenschlagen Schritt für Schritt?',
+      schritt: '**Ohne Zunder üben.**',
+    },
   },
   en: {
     sammlung: 'blog-en',
@@ -153,7 +178,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       'What do you generally need to bear in mind when using a ferro rod?',
     ],
     abschnitt: [
-      '**Before the first spark:** [safety check](#what-do-you-need-to-watch-out-for-regarding-safety).',
+      '**Before the first spark:** [safety check](#what-do-you-need-to-watch-out-for-regarding-safety). **With children:** practise without tinder first, as in the article [Ferro rods with children](../ferro-rods-with-children/#how-does-a-child-learn-to-strike-sparks-step-by-step).',
       'Here I have briefly summarised which basics contributed to the participants enjoying their first ignition attempts on a course with young people that I helped to run.',
       '1. **Expose the metal:** The shiny metal is visible on the ferro rod. Some new rods have a black coating. You first have to remove it with the striker. Many product descriptions say so too. Do this well away from the tinder and wood, because it already makes sparks fly.',
       '2. **Get the tinder and wood ready:** Pull dry cotton wool apart until individual fibres stick out. Have thin shavings and larger pieces of wood ready, kept separate. There is more on this under [Preparing the tinder](#preparing-the-tinder).',
@@ -221,6 +246,13 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       link: 'step 1',
       ersetzt: 'at that spot following the instructions',
     },
+    kinder: {
+      fett: 'With children:',
+      text: 'With children: practise without tinder first, as in the article Ferro rods with children.',
+      artikel: { sammlung: 'blog-en', id: 'ferro-rods-with-children' },
+      h2: 'How does a child learn to strike sparks step by step?',
+      schritt: '**Practising without tinder.**',
+    },
   },
 };
 
@@ -246,6 +278,25 @@ function abschnitt(zeilen: string[], h2: string): string[] {
   expect(start, `## ${h2}`).toBeGreaterThanOrEqual(0);
   const ende = zeilen.findIndex((z, i) => i > start && /^##\s/.test(z));
   return zeilen.slice(start + 1, ende < 0 ? undefined : ende);
+}
+
+/** The target of the link of the note on children: the H2 of the learning steps in the children's article. */
+const kinderZiel = (f: Fassung) => `../${f.kinder.artikel.id}/#${anker(f.kinder.h2)}`;
+
+/** The children's article the note links: its entry and its headings, as quelle() gives them. */
+function kinderArtikel(f: Fassung) {
+  const { sammlung, id } = f.kinder.artikel;
+  const eintrag = sammlungAusDateien(sammlung).find((e) => e.id === id);
+  if (!eintrag) throw new Error(`src/content/${sammlung}/${id}.md: not in the collection`);
+  const zeilen = (eintrag.body ?? '')
+    .split(/\r?\n/)
+    .map((z) => z.trimEnd())
+    .filter((z) => z.trim() !== '');
+  const ueberschriften = zeilen
+    .map((z) => /^(#{2,6})\s+(.+)$/.exec(z))
+    .filter((m) => m !== null)
+    .map((m) => ({ ebene: m![1].length, text: m![2], id: anker(m![2]) }));
+  return { eintrag, zeilen, ueberschriften };
 }
 
 /** Targets of the Markdown links of a line. */
@@ -285,6 +336,72 @@ describe.each(['de', 'en'] as const)('the numbered steps in the article on using
       'HTML in the section (a folded block, for instance)',
     ).toEqual([]);
     expect(teil, 'the lines of the section').toEqual(f.abschnitt);
+  });
+
+  it('the note on children behind the safety check: as in docs/glossar.md, once; its link to the learning steps of the children’s article, which practise without tinder', () => {
+    const k = f.kinder;
+    const zeile = schritte()[0];
+    const vorn = zeile.indexOf(`**${k.fett}**`);
+    expect(
+      [...zeile.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1]),
+      'the bold leads of the line on safety',
+    ).toEqual([zeile.slice(2, zeile.indexOf('**', 2)), k.fett]);
+    expect(vorn, 'the note behind the link to the safety check').toBeGreaterThan(zeile.indexOf('](#'));
+    expect(q.roh.split(`**${k.fett}**`).length - 1, `„${k.fett}“ in the file`).toBe(1);
+    const gelesen = zeile
+      .slice(vorn)
+      .replace(/\*\*/g, '')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+    expect(gelesen, 'the note as read').toBe(k.text);
+
+    // its only link out of the article: to the H2 of the learning steps of the children's article of that language
+    const links = [...zeile.slice(vorn).matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)].map((m) => ({
+      text: m[1],
+      ziel: m[2],
+    }));
+    const kq = kinderArtikel(f);
+    expect(links, 'the links of the note').toEqual([
+      { text: kq.eintrag.data.title.split(':')[0], ziel: kinderZiel(f) },
+    ]);
+    expect(
+      ziele(zeile).filter((z) => !z.startsWith('#')),
+      'links of the line on safety out of the article',
+    ).toEqual([kinderZiel(f)]);
+    expect(kq.eintrag.data.draft, `${k.artikel.id}: published`).toBe(false);
+    if (sprache === 'en')
+      expect('original' in kq.eintrag.data ? kq.eintrag.data.original : null, `${k.artikel.id}: its original`).toBe(
+        FASSUNGEN.de.kinder.artikel.id,
+      );
+    expect(
+      kq.ueberschriften.filter((u) => u.ebene === 2 && u.text === k.h2),
+      `${k.artikel.id}: „${k.h2}“, an H2 once`,
+    ).toHaveLength(1);
+    expect(
+      kq.ueberschriften.filter((u) => u.id === anker(k.h2)),
+      `${k.artikel.id}: its id once`,
+    ).toHaveLength(1);
+    const lernen = abschnitt(kq.zeilen, k.h2).filter((z) => /^\d+\.\s/.test(z));
+    expect(
+      lernen.filter((z) => z.replace(/^\d+\.\s+/, '').startsWith(`${k.schritt} `)),
+      `${k.artikel.id}: the learning step „${k.schritt}“`,
+    ).toHaveLength(1);
+
+    const glossar = readFileSync(new URL('glossar.md', DOCS), 'utf8')
+      .split('\n')
+      .filter((z) => z.startsWith('|'))
+      .map((z) =>
+        z
+          .split('|')
+          .slice(1, -1)
+          .map((c) => c.trim()),
+      );
+    expect(
+      glossar.filter(
+        (z) =>
+          z[0] === FASSUNGEN.de.kinder.text && z[1] === FASSUNGEN.en.kinder.text && /\b01\.01\.2027\b/.test(z[2] ?? ''),
+      ),
+      'the row of the note in docs/glossar.md',
+    ).toHaveLength(1);
   });
 
   it('seven numbered steps, 1 to 7 in one list, each with its bold keyword; keywords and heading in docs/glossar.md', () => {
@@ -371,18 +488,36 @@ describe('the steps of both languages', () => {
     ).toEqual(de.ueberschriften.map((u) => u.ebene));
   });
 
+  it('the note on children links the H2 at the same place of both children’s articles', () => {
+    const platz = (f: Fassung) => {
+      const k = kinderArtikel(f);
+      return {
+        ebenen: k.ueberschriften.map((u) => u.ebene),
+        platz: k.ueberschriften.findIndex((u) => u.text === f.kinder.h2),
+      };
+    };
+    const kde = platz(FASSUNGEN.de);
+    const ken = platz(FASSUNGEN.en);
+    expect(ken.ebenen, 'levels of the headings of the children’s articles (control)').toEqual(kde.ebenen);
+    expect(kde.platz, FASSUNGEN.de.kinder.h2).toBeGreaterThanOrEqual(0);
+    expect(ken.platz, 'the place of the linked H2, English as German').toBe(kde.platz);
+  });
+
   it('the same number of steps; each step and the line on safety link the headings at the same place of both articles, each once in its article', () => {
     /** The lines of the section that link: the line on safety and the steps, each with the places of its targets. */
     const links = (q: ReturnType<typeof quelle>, f: Fassung) => {
       const teil = abschnitt(q.zeilen, f.h2[2]);
       const zeilen = [teil[0], ...teil.filter((z) => SCHRITT.test(z))];
-      return zeilen.map((z) =>
-        ziele(z).map((ziel) => {
-          expect(ziel, `${f.id}: an anchor of the article`).toMatch(/^#/);
-          const treffer = q.ueberschriften.filter((u) => u.id === ziel.slice(1));
-          expect(treffer, `${f.id}: ${ziel}, a heading once`).toHaveLength(1);
-          return q.ueberschriften.indexOf(treffer[0]);
-        }),
+      return zeilen.map((z, i) =>
+        ziele(z)
+          // the link of the note on children, in the line on safety only (its own test above)
+          .filter((ziel) => !(i === 0 && ziel === kinderZiel(f)))
+          .map((ziel) => {
+            expect(ziel, `${f.id}: an anchor of the article`).toMatch(/^#/);
+            const treffer = q.ueberschriften.filter((u) => u.id === ziel.slice(1));
+            expect(treffer, `${f.id}: ${ziel}, a heading once`).toHaveLength(1);
+            return q.ueberschriften.indexOf(treffer[0]);
+          }),
       );
     };
     const deLinks = links(de, FASSUNGEN.de);

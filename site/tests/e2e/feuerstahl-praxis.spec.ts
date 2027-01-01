@@ -11,7 +11,9 @@
 //   the numbered steps („Feuerstahl benutzen: Schritt für Schritt“ / "How to use a ferro rod: step by step", operator's
 //   outline of 1 January 2027), the fourth the general points („Was ist grundsätzlich …“ / "What do you generally …");
 //   the steps as rendered: first the line „Vor dem ersten Funken:“ / "Before the first spark:" with the link to the
-//   safety check, then the operator's sentence, then one ol of exactly seven items, numbered 1 to 7 (decimal markers),
+//   safety check and behind it (operator, 1 January 2027) the note „Mit Kindern:“ / "With children:", visible, its
+//   link to the H2 of the learning steps of the children's article of that language (as address and as resolved
+//   from the page), then the operator's sentence, then one ol of exactly seven items, numbered 1 to 7 (decimal markers),
 //   each starting with its bold keyword, each with the links written out here (tinder, angle, putting the fire out),
 //   all visible, nothing folded; the gap between two steps --space-3, wider than between the two tips after the list
 //   (--space-1, control: the rule of global.css applies to the steps only); directly after the tips the troubleshooting
@@ -65,6 +67,11 @@ interface Fassung {
    * each step (ids, in order).
    */
   schritte: { vorher: string; stichwoerter: string[]; links: string[][] };
+  /**
+   * The note on children in the line before the steps: its bold lead, the text of the whole line as read, the path of
+   * the children's article and the id of the H2 of its learning steps, the target of its link.
+   */
+  kinder: { fett: string; zeile: string; pfad: string; ziel: string };
   /** The words of the only link in the first case of the troubleshooting, to the H2 of the steps. */
   schritt1: string;
   /** Other names of the rod than the main name and „Stab“ / "rod" (the chart of the names, the rule of 1 January 2027). */
@@ -127,6 +134,13 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
         [],
         ['#feuer-vollständig-löschen'],
       ],
+    },
+    kinder: {
+      fett: 'Mit Kindern:',
+      zeile:
+        'Vor dem ersten Funken: Sicherheitscheck. Mit Kindern: erst ohne Zunder üben, wie im Artikel Feuerstahl mit Kindern.',
+      pfad: 'blog/feuerstahl-mit-kindern/',
+      ziel: 'wie-lernt-ein-kind-das-funkenschlagen-schritt-für-schritt',
     },
     schritt1: 'Schritt 1',
     namen: '(?<!\\p{L})(?:Feuerst[aä]b|Mischmetallst[aä]b|Ferroceriumst[aä]b|Ferro-St[aä]b|Ferro\\s+Rod|Zündstahl)',
@@ -207,6 +221,13 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
         [],
         ['#putting-the-fire-out-completely'],
       ],
+    },
+    kinder: {
+      fett: 'With children:',
+      zeile:
+        'Before the first spark: safety check. With children: practise without tinder first, as in the article Ferro rods with children.',
+      pfad: 'en/blog/ferro-rods-with-children/',
+      ziel: 'how-does-a-child-learn-to-strike-sparks-step-by-step',
     },
     schritt1: 'step 1',
     namen: '\\b(?:spark\\s+rods?|mischmetal\\s+rods?|ferrocerium\\s+rods?|metal\\s+match(?:es)?|fire\\s?steels?)\\b',
@@ -335,11 +356,18 @@ async function aufbau(page: Page, f: Fassung) {
       .flatMap((el) => ['alt', 'title', 'aria-label'].map((a) => el.getAttribute(a) ?? ''));
     return {
       ersteH2: h2.slice(0, 4).map((h) => h.id),
-      // the line on safety before step 1: its bold start and its links
+      // the line on safety before step 1: its bold start, all its bold leads, its text, its links (as written and as
+      // resolved from the page), visible
       vorSchritten: {
         tag: vorSchritten?.localName ?? null,
         fett: text(vorSchritten?.querySelector(':scope > strong:first-child')),
-        links: [...(vorSchritten?.querySelectorAll('a') ?? [])].map((a) => a.getAttribute('href')),
+        fettAlle: [...(vorSchritten?.querySelectorAll(':scope > strong') ?? [])].map((b) => text(b)),
+        text: text(vorSchritten),
+        links: [...(vorSchritten?.querySelectorAll('a') ?? [])].map((a) =>
+          decodeURIComponent(a.getAttribute('href') ?? ''),
+        ),
+        aufgeloest: [...(vorSchritten?.querySelectorAll('a') ?? [])].map((a) => decodeURIComponent(a.href)),
+        sichtbar: vorSchritten?.checkVisibility() ?? false,
       },
       schritte: {
         tag: schritte?.localName ?? null,
@@ -514,12 +542,23 @@ for (const sprache of ['de', 'en'] as const) {
         expect(a.ersteH2, 'the first four H2: „Kurz gesagt“, the introduction, the steps, the general points').toEqual(
           f.ersteH2,
         );
-        // since 1 January 2027: the numbered steps, the line on safety before step 1, nothing folded
-        expect(a.vorSchritten, 'the line before the steps: the safety check').toEqual({
+        // since 1 January 2027: the numbered steps, the line on safety before step 1, nothing folded; behind the safety
+        // check the note on children with its link to the learning steps of the children's article
+        expect(page.url().endsWith(f.pfad), `${page.url()}: the page (control of the base)`).toBe(true);
+        const basis = page.url().slice(0, -f.pfad.length);
+        const { aufgeloest, ...vorSchritten } = a.vorSchritten;
+        expect(vorSchritten, 'the line before the steps: the safety check, then the note on children').toEqual({
           tag: 'p',
           fett: f.schritte.vorher,
-          links: [`#${f.sicherheit.h2}`],
+          fettAlle: [f.schritte.vorher, f.kinder.fett],
+          text: f.kinder.zeile,
+          links: [`#${f.sicherheit.h2}`, `../${f.kinder.pfad.split('/').at(-2)}/#${f.kinder.ziel}`],
+          sichtbar: true,
         });
+        expect(aufgeloest, 'the links of that line, resolved').toEqual([
+          `${page.url()}#${f.sicherheit.h2}`,
+          `${basis}${f.kinder.pfad}#${f.kinder.ziel}`,
+        ]);
         const { abstand, tippAbstand, space3, space1, ...schritte } = a.schritte;
         expect(
           schritte,
