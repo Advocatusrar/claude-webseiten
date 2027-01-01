@@ -1,0 +1,174 @@
+// The operator's sentence on children in the striker article (blog/striker-worauf-achten) and its English version
+// (blog-en/buying-a-striker), approved on 1 January 2027 word for word; English as translated with docs/glossar.md:
+// - each a paragraph of its own, once in its file and only in the text, in the section „Passt jeder Striker zu jedem
+//   Stab?“ / "Does every striker suit every rod?", directly after the paragraph that begins „Das ist meine Einschätzung
+//   beim Benutzen“ / "This is my assessment while using them" and before the paragraph on the single shaving;
+// - one row of docs/glossar.md pairs the German sentence with the English one;
+// - the marker of the operator in each file names the approval (dates of the supplements „…, 2026-12-30 und
+//   2027-01-01“), once in the front matter; stand and updatedDate 1 January 2027;
+// - what it states holds in the product data (src/content/produkte): the set of the two is rated child-friendly, the rod
+//   has the longest usable handle of the measured rods and the Sharpal 129N that of the measured strikers („großer
+//   Griff“ / "large handle"), and the rod is one the paragraph before it calls too soft for the Sharpal („der weiche
+//   Stab“ / "the soft rod").
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { Sprache } from '../e2e/hilfen';
+import { sammlungAusDateien } from './sammlungen';
+
+const INHALT = new URL('../../src/content/', import.meta.url);
+const PRODUKTE = new URL('produkte/', INHALT);
+const DOCS = new URL('../../../docs/', import.meta.url);
+
+/** What follows the dates in every marker of the operator on the articles. */
+const WORTLAUT = ': Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.';
+const ERGAENZUNGEN =
+  'Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29, 2026-12-30 und 2027-01-01';
+
+interface Fassung {
+  sammlung: 'blog' | 'blog-en';
+  id: string;
+  satz: string;
+  /** The H2 of the section. */
+  abschnitt: string;
+  /** The start of the paragraph right before it and of the one right after it. */
+  davor: string;
+  danach: string;
+  /** The sentence of the paragraph before it that names the rods too soft for the Sharpal. */
+  zuWeich: RegExp;
+  markierung: string;
+}
+
+const FASSUNGEN: Record<Sprache, Fassung> = {
+  de: {
+    sammlung: 'blog',
+    id: 'striker-worauf-achten',
+    satz: 'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.',
+    abschnitt: '## Passt jeder Striker zu jedem Stab?',
+    davor: 'Das ist meine Einschätzung beim Benutzen',
+    danach: 'Bei manchen Versuchen mit dem Sharpal',
+    zuWeich: /Die Stäbe von ([^.:]+) waren mir für ihn zu weich/u,
+    markierung: `# TEXT VOM BETREIBER (freigegeben am 2026-12-03, ${ERGAENZUNGEN})${WORTLAUT}`,
+  },
+  en: {
+    sammlung: 'blog-en',
+    id: 'buying-a-striker',
+    satz: 'I still recommend the Silent Bushcraft XXXL with the Sharpal for children: both have a large handle, which helps when hand strength is limited. Children press less hard, so the soft rod matters less for them.',
+    abschnitt: '## Does every striker suit every rod?',
+    davor: 'This is my assessment while using them',
+    danach: 'In some trials with the Sharpal',
+    zuWeich: /The rods from ([^.:]+) were too soft for it/u,
+    markierung: `# TEXT VOM BETREIBER (freigegeben am 2026-12-06, ${ERGAENZUNGEN})${WORTLAUT}`,
+  },
+};
+
+/** Raw text, front matter and body of an article, the non-empty lines of the body, its entry of the collection. */
+function quelle(f: Fassung) {
+  const roh = readFileSync(new URL(`${f.sammlung}/${f.id}.md`, INHALT), 'utf8');
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(roh);
+  if (!m) throw new Error(`${f.sammlung}/${f.id}.md: no front matter`);
+  const zeilen = roh
+    .slice(m[0].length)
+    .split(/\r?\n/)
+    .map((z) => z.trim())
+    .filter((z) => z !== '');
+  const eintrag = sammlungAusDateien(f.sammlung).find((e) => e.id === f.id);
+  if (!eintrag) throw new Error(`${f.sammlung}/${f.id}.md: not in the collection`);
+  return { roh, kopf: m[1], zeilen, daten: eintrag.data as unknown as Record<string, unknown> };
+}
+
+/** How often a text stands in another, white space counted as one space. */
+const anzahl = (text: string, teil: string) => text.replace(/\s+/g, ' ').split(teil).length - 1;
+
+describe.each(['de', 'en'] as const)(
+  'the sentence on children with the Silent Bushcraft XXXL and the Sharpal, %s',
+  (sprache) => {
+    const f = FASSUNGEN[sprache];
+    const q = quelle(f);
+
+    it('word for word, once in the file, a paragraph of its own in its section, right after „Das ist meine Einschätzung …“ / "This is my assessment …"', () => {
+      expect(anzahl(q.roh, f.satz), 'once in the file').toBe(1);
+      expect(anzahl(q.kopf, f.satz), 'not in the front matter').toBe(0);
+      const i = q.zeilen.indexOf(f.satz);
+      expect(i, 'a paragraph of its own').toBeGreaterThan(0);
+      expect(q.zeilen[i - 1].startsWith(f.davor), `before it: „${q.zeilen[i - 1]}“`).toBe(true);
+      expect(q.zeilen[i + 1]?.startsWith(f.danach), `after it: „${q.zeilen[i + 1]}“`).toBe(true);
+      const h2 = q.zeilen.slice(0, i).filter((z) => /^##\s/.test(z));
+      expect(h2.at(-1), 'its section').toBe(f.abschnitt);
+      expect(
+        q.zeilen.filter((z) => z === f.abschnitt),
+        'the section once',
+      ).toHaveLength(1);
+    });
+
+    it('the marker of the operator names the approval of 1 January 2027; stand and updatedDate 1 January 2027', () => {
+      expect(
+        q.kopf.split(/\r?\n/).filter((z) => /TEXT VOM BETREIBER/.test(z)),
+        'the marker',
+      ).toEqual([f.markierung]);
+      const tag = (d: unknown) => (d instanceof Date ? d.toISOString().slice(0, 10) : d);
+      expect([tag(q.daten.stand), tag(q.daten.updatedDate)]).toEqual(['2027-01-01', '2027-01-01']);
+    });
+
+    it('the rod is one the paragraph before it calls too soft for the Sharpal', () => {
+      const i = q.zeilen.indexOf(f.satz);
+      const absatz = q.zeilen
+        .slice(0, i)
+        .reverse()
+        .find((z) => f.zuWeich.test(z));
+      expect(absatz, 'the sentence on the rods too soft for the Sharpal, in the section').toBeDefined();
+      expect(q.zeilen.indexOf(absatz!), 'in the section').toBeGreaterThan(q.zeilen.indexOf(f.abschnitt));
+      expect(f.zuWeich.exec(absatz!)![1], 'rods too soft').toContain('Silent Bushcraft XXXL');
+    });
+  },
+);
+
+describe('the sentence on children: the glossary, the translation and the product data', () => {
+  it('one row of docs/glossar.md pairs the German sentence with the English one', () => {
+    const zeilen = readFileSync(new URL('glossar.md', DOCS), 'utf8')
+      .split('\n')
+      .filter((z) => z.startsWith('|'))
+      .map((z) =>
+        z
+          .split('|')
+          .slice(1, -1)
+          .map((c) => c.trim()),
+      );
+    expect(zeilen.filter((z) => z[0] === FASSUNGEN.de.satz && z[1] === FASSUNGEN.en.satz)).toHaveLength(1);
+  });
+
+  it('the English article is the translation of the German one', () => {
+    const en = sammlungAusDateien('blog-en').find((x) => x.id === FASSUNGEN.en.id);
+    expect((en?.data as { original?: string } | undefined)?.original).toBe(FASSUNGEN.de.id);
+  });
+
+  it('the set is rated child-friendly; rod and striker have the longest usable handle of their kind', () => {
+    const produkte = readdirSync(PRODUKTE)
+      .filter((n) => n.endsWith('.json'))
+      .map(
+        (n) =>
+          JSON.parse(readFileSync(new URL(n, PRODUKTE), 'utf8')) as {
+            name: string;
+            kategorie: string;
+            kinderfreundlich?: string;
+            messungen?: { nutzbare_grifflaenge_cm?: number; nutzbarer_griff_cm?: number };
+          },
+      );
+    const set = produkte.filter((p) => p.kategorie === 'set' && p.name === 'Silent Bushcraft XXXL + Sharpal 129N');
+    expect(
+      set.map((p) => p.kinderfreundlich),
+      'the set, rated child-friendly',
+    ).toEqual(['ja']);
+    const laengster = (kategorie: string, feld: 'nutzbare_grifflaenge_cm' | 'nutzbarer_griff_cm') => {
+      const mit = produkte.filter((p) => p.kategorie === kategorie && typeof p.messungen?.[feld] === 'number');
+      expect(mit.length, `${kategorie}: measured (control)`).toBeGreaterThan(5);
+      const max = Math.max(...mit.map((p) => p.messungen![feld]!));
+      return mit.filter((p) => p.messungen![feld] === max).map((p) => p.name);
+    };
+    expect(laengster('feuerstahl', 'nutzbare_grifflaenge_cm'), 'the longest usable handle of the rods').toEqual([
+      'Silent Bushcraft XXXL',
+    ]);
+    expect(laengster('striker', 'nutzbarer_griff_cm'), 'the longest usable handle of the strikers').toEqual([
+      'Sharpal 129N',
+    ]);
+  });
+});

@@ -6,7 +6,10 @@
 // „wegzuschieben“ / "shoving", in the article on paracord and shock cord; site/CLAUDE.md: no text speaks of it), the
 // set-up of the ignition tests replaced on 30 December 2026 (the tip of the rod right at the tinder at the start;
 // .claude/rules/artikel.md: the hand with the striker lies there) and a few more of the same kind (the infinitive with
-// „zu“, every form of "shove"); not found the sentences that replaced them, sentences for experienced users, negations
+// „zu“, every form of "shove"); not found the sentences that replaced them, the section on the angle of the striker
+// approved on 1 January 2027 (with „Stabspitze“ / "tip of the rod" and „aufsitzt“, no tinder and no ground; as corrected
+// the same day), the sentence on children in the striker article of that day (rod and „drücken“ / "press", no ground),
+// sentences for experienced users, negations
 // („liegt nicht auf dem Boden“, „nicht die Stabspitze“), the tip aimed at the tinder and words that only look alike
 // (Messschieber, stabil, aufzuschieben, shovel, "on grounds relating to", non-flammable ground under the tinder).
 // The closeness to the tinder counts for the tip only where it belongs to the tip (decision of 30 December 2026): not
@@ -191,7 +194,7 @@ const ALT: [Sprache, string, Art[]][] = [
 ];
 
 const NEU: [Sprache, string][] = [
-  // German, as approved on 23 December 2026
+  // German, as approved on 23 December 2026 (the first and the fifth replaced on 1 January 2027, see below)
   [
     'de',
     'Die scharfe Kante flach zum Stab halten, in einem Winkel zwischen 10° und 30°. Mit ausreichend Geschwindigkeit und kontrolliertem Druck schaben.',
@@ -248,6 +251,42 @@ const NEU: [Sprache, string][] = [
   // German, the closeness negated; the tip alone in a block without the rod (30 December 2026)
   ['de', 'Die Stabspitze liegt nicht direkt am Zunder.'],
   ['de', 'Setz die Spitze dicht an den Rand des Zunders.'],
+  // German, as approved on 1 January 2027 (the angle of the striker, „Feuerstahl richtig benutzen“), with the alt texts
+  // of its two photos
+  [
+    'de',
+    'Glänzendes Metall freilegen, Striker im passenden Winkel ruhig halten, Stab zurückziehen: So schlagen Anfänger die ersten Funken mit dem Feuerstahl.',
+  ],
+  [
+    'de',
+    'So kommen Funken: Glänzendes Metall freilegen, scharfe Kante im passenden Winkel anlegen. Anfänger: Striker (Schaber) ruhig halten, Stab zurückziehen.',
+  ],
+  ['de', 'Gemeint ist der Winkel zwischen Striker und Stab, auf der Seite zur Stabspitze.'],
+  [
+    'de',
+    'Der Winkel richtet sich nach dem Striker, siehe die beiden Fotos unten. Mit ausreichend Geschwindigkeit und kontrolliertem Druck schaben.',
+  ],
+  [
+    'de',
+    'Flacher Striker mit ausgeprägtem Grat: Halte den Striker flach zum Stab, zwischen 10° und 30°. Auf dem Foto sind es etwa 21°.',
+  ],
+  ['de', 'Striker mit 90°-Kante, hier der Sharpal 129N: Halte ihn steiler. Auf dem Foto sind es etwa 64°.'],
+  ['de', 'Beide Winkel sind am Foto abgelesen.'],
+  ['de', 'Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler.'],
+  [
+    'de',
+    'Zwei Hände halten einen dunklen Stab mit hellem Holzgriff und einen flachen Striker, dessen Kante am oberen Ende des Stabs anliegt. Eingezeichnet ist der Winkel zwischen Striker und Stab: etwa 21°.',
+  ],
+  [
+    'de',
+    'Ein dunkler Stab mit Holzgriff über einer Baumscheibe. Eine Hand hält von hinten einen Striker mit orangefarbenem Ende, der nahe am Griff auf dem Stab aufsitzt. Eingezeichnet ist der Winkel zwischen Striker und Stab: etwa 64°.',
+  ],
+  // German, as approved on 1 January 2027 (the striker article, „Passt jeder Striker zu jedem Stab?“): rod and „drücken“,
+  // but no ground
+  [
+    'de',
+    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.',
+  ],
   // German, as approved on 28 December 2026
   [
     'de',
@@ -269,7 +308,7 @@ const NEU: [Sprache, string][] = [
   ['de', 'Anfänger ziehen den Stab zurück, Geübte schieben den Striker am Stab entlang.'],
   ['de', 'Lege den Stab nach dem Üben nicht auf den Boden, sondern in die Tasche.'],
   ['de', 'Und wie bereite ich den Untergrund vor? Den Feuerstahl hatte ich schon.'],
-  // English, as approved on 23 December 2026
+  // English, as approved on 23 December 2026 (the first replaced on 1 January 2027, see below)
   [
     'en',
     'Hold the sharp edge flat to the rod, at an angle between 10° and 30°. Scrape with enough speed and controlled pressure.',
@@ -327,6 +366,42 @@ const NEU: [Sprache, string][] = [
   ['en', 'The rod tip is not right at the tinder.'],
   ['en', 'Set the tip close to the edge of the tinder.'],
   ['en', 'Tip: hold the rod close to the tinder.'],
+  // English, as approved on 1 January 2027 (the angle of the striker, "Using a ferro rod properly"), with the alt texts of
+  // its two photos
+  [
+    'en',
+    'Expose the shiny metal, hold the striker still at a suitable angle, pull the rod back: how beginners strike their first sparks with a ferro rod.',
+  ],
+  [
+    'en',
+    'How to get sparks: Expose the shiny metal and set the sharp edge at a suitable angle. Beginners: hold the striker (scraper) still, pull the rod back.',
+  ],
+  ['en', 'This means the angle between striker and rod, on the side facing the tip of the rod.'],
+  [
+    'en',
+    'The angle depends on the striker (see the two photos below). Scrape with enough speed and controlled pressure.',
+  ],
+  [
+    'en',
+    'Flat striker with a pronounced burr: Hold the striker flat to the rod, at an angle between 10° and 30°. In the photo it is about 21°.',
+  ],
+  ['en', 'Striker with a 90° edge, here the Sharpal 129N: Hold it more steeply. In the photo it is about 64°.'],
+  ['en', 'Both angles were read off the photos.'],
+  ['en', 'The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply.'],
+  [
+    'en',
+    'Two hands hold a dark rod with a light-coloured wooden handle and a flat striker whose edge rests against the upper end of the rod. The angle between striker and rod is marked: about 21°.',
+  ],
+  [
+    'en',
+    'A dark rod with a wooden handle above a log slice. A hand behind it holds a striker with an orange end, which sits on the rod close to the handle. The angle between striker and rod is marked: about 64°.',
+  ],
+  // English, as approved on 1 January 2027 (the striker article, "Does every striker suit every rod?"): rod and "press",
+  // but no ground
+  [
+    'en',
+    'I still recommend the Silent Bushcraft XXXL with the Sharpal for children: both have a large handle, which helps when hand strength is limited. Children press less hard, so the soft rod matters less for them.',
+  ],
   // English, as approved on 28 December 2026
   [
     'en',

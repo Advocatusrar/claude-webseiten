@@ -6,12 +6,12 @@
 # „(Artikel folgt)“, bis dieser Artikel veröffentlicht ist.
 # Das Material der Sharpal-Kanten (Wolframkarbid) ist eine Herstellerangabe und hat jetzt eine Quelle, die
 # Herstellerseite. Die Angabe „Hartmetall“ zum Exotac steht nicht mehr im Artikel.
-# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-03, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29, 2026-12-30 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Was gibt es beim Striker zu beachten?"
 description: "Achte beim Striker zuerst auf die Kante: härter als der Stab, scharf, 2 bis 6 cm lang, mindestens zwei davon. Dazu ein langer Griff und ein Lanyard-Loch."
 pubDate: 2026-12-04
-stand: 2026-12-30
-updatedDate: 2026-12-30
+stand: 2027-01-01
+updatedDate: 2027-01-01
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -146,6 +146,8 @@ Für Anfänger finde ich dieses Modell unbrauchbar. Man muss die einzige scharfe
 Nicht unbedingt. In meiner Messreihe vom 23. November 2026 habe ich den Sharpal 129N, einen Striker mit Kanten aus Wolframkarbid, an zwölf Stäben benutzt und notiert, wie Stab und Striker zusammenpassen. Die Stäbe von Light My Fire Army und Wildo Fire-Flash Pro Large waren hart genug für ihn. Die Stäbe von Ours Furtif XL, Exotac polySTRIKER XL und Silent Bushcraft XXXL waren mir für ihn zu weich: Es gab große Späne, viel Abtrag und wenige Funken. Die Stäbe von Lebe die Wildnis XXL und Newaner XXL waren weich, ließen sich mit ihm aber nutzen.
 
 Das ist meine Einschätzung beim Benutzen, keine Härtemessung mit einem Messgerät, und den Abtrag habe ich nicht gewogen. Für dich heißt das: Kaufst du einen sehr harten Striker einzeln dazu, probier ihn mit deinem Stab aus, bevor du dich draußen darauf verlässt.
+
+Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.
 
 Bei manchen Versuchen mit dem Sharpal löste sich nur ein einzelner länglicher Span, der glühte. Bei welchem Stab das jeweils passiert ist, habe ich in meiner Messreihe nicht festgehalten.
 

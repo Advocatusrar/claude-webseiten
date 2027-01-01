@@ -5,7 +5,7 @@ Pexels-Lizenz verlangt keine Namensnennung. Diese Liste hält fest, woher jedes 
 wo es eingebaut ist. Jedes neue Bild kommt hier dazu (Skill `neuer-blogartikel`, Abschnitt
 Titelbild).
 
-Stand: 29. Dezember 2026
+Stand: 1. Januar 2027
 
 ## Fotos
 
@@ -30,6 +30,8 @@ Tabelle: Fotos auf der Website
 | `bilder/feuerstahl-set.webp` (IMG_1135) | Beschriftetes Set mit Stab, Holzgriff und Striker | eigenes Foto, Andreas Bauer, Dezember 2026 („Funken & Stahl“) | deutscher Artikel `/blog/feuerstahl-benutzen/`, nach „Kurz gesagt“ |
 | `bilder/feuerstahl-set-en.webp` | dasselbe Foto, Beschriftung englisch („Striker“, „Rod“, „Wooden handle“) | aus `feuerstahl-set.webp`; neu gezeichnet sind nur die Beschriftungskästen „Rod“ und „Wooden handle“ | englischer Artikel `/en/blog/how-to-use-a-ferro-rod/`, nach „In short“ |
 | `bilder/blanke-spur.webp` (IMG_1124) | blanke Schabspur am Feuerstahl | eigenes Foto, Andreas Bauer, Dezember 2026 („Funken & Stahl“) | deutscher Artikel `/blog/feuerstahl-benutzen/`, Fehlersuche „Wo hakt es?“; englischer Artikel `/en/blog/how-to-use-a-ferro-rod/`, „Where is it going wrong?“ |
+| `bilder/winkel-flacher-striker.jpg` | Zwei Hände mit Stab (Holzgriff) und flachem Striker, eingezeichneter Winkel „≈ 21°“ | eigenes Foto, Andreas Bauer, Januar 2027 („Funken & Stahl“) | deutscher Artikel `/blog/feuerstahl-benutzen/` und englischer Artikel `/en/blog/how-to-use-a-ferro-rod/`, Abschnitt „Welcher Winkel passt zu deinem Striker?“ („Which angle suits your striker?“), auch in den Markdown-Fassungen |
+| `bilder/winkel-90-grad-kante.jpg` | Stab (Holzgriff) und Striker mit 90°-Kante (Sharpal 129N) über einer Baumscheibe, eingezeichneter Winkel „≈ 64°“ | eigenes Foto, Andreas Bauer, Januar 2027 („Funken & Stahl“) | deutscher Artikel `/blog/feuerstahl-benutzen/` und englischer Artikel `/en/blog/how-to-use-a-ferro-rod/`, Abschnitt „Welcher Winkel passt zu deinem Striker?“ („Which angle suits your striker?“), auch in den Markdown-Fassungen |
 | `bilder/zeichnung-berge.jpg` | Gezeichnete Berglandschaft mit Wald, Sonne und einem Menschen mit orangefarbenem Rucksack auf einem Felsen | mit ChatGPT erstellt, vom Betreiber geliefert (23. Dezember 2026); Ausschnitt aus seinem Bild | Auf jeder Seite genau einmal (`BergZeichnung.astro`). Oben, mit Alt-Text (`zeichnungAlt` in `src/lib/ui.ts`): „Über mich“ (`/ueber-mich/`, `/en/about/`, vor „Wie alles angefangen hat“), Kontakt (`/kontakt/`, `/en/contact/`, nach der E-Mail-Adresse), Zielgruppenseite Outdoor (`/blog/zielgruppe/outdoor/`, `/en/blog/audience/outdoor/`, unter der Einleitung). Auf allen anderen Seiten als schmückendes Band ohne Alt-Text am Seitenende über der Fußzeile (`Base.astro`), nicht im Druck. Der übrige Teil seines Bildes ist die Karte „Warum ich genauer hinsehe“ (`Steckbrief.astro`, in HTML und CSS nachgebaut) |
 
 Zuschnitte (Ausschnitt aus dem Original in Pixeln, links/oben/Breite/Höhe, dann Zielgröße):
@@ -45,6 +47,8 @@ Zuschnitte (Ausschnitt aus dem Original in Pixeln, links/oben/Breite/Höhe, dann
 - `modelle-uebersicht.jpg`: 0/590/2016/864 aus 2016 × 1512 (nach Drehung um 180° laut EXIF-Ausrichtung), 7:3, 2000 × 857
 - `striker-favoriten.jpg`: ganzes Bild aus 2016 × 1512 (nach Drehung um 180° laut EXIF-Ausrichtung), 4:3, 2000 × 1500
 - `beast-8-set.jpg`: ganzes Bild aus 2000 × 1500 (Foto des Betreibers, ohne EXIF), 4:3, 2000 × 1500, als JPEG (Qualität 80) neu gespeichert, ohne Farbprofil (das Original trug nur das Standardprofil sRGB)
+- `winkel-flacher-striker.jpg`: 300/360/1000/750 aus 1536 × 1152, 4:3, 1000 × 750, ohne Metadaten; Beschriftung „≈ 21°“ größer neu gezeichnet
+- `winkel-90-grad-kante.jpg`: 110/90/1200/900 aus 1536 × 1152, 4:3, 1200 × 900, ohne Metadaten; Beschriftung „≈ 64°“ größer neu gezeichnet
 - `og-start.jpg`, `og-start-en.jpg`: 120/5/1760/657 aus `modelle-uebersicht.jpg` (2000 × 857), skaliert auf 1200 × 448, darunter ein Band mit `logo-hell.svg`, Seitenname und Claim; 1200 × 630, als JPEG (Qualität 86) gespeichert, ohne Metadaten
 
 Auf schmalen Bildschirmen zeigen die Zielgruppenseiten ihr Hochformat-Foto im Format 4:3

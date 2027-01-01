@@ -1,6 +1,8 @@
 // The marker "TEXT VOM BETREIBER" (site/CLAUDE.md, "Texte vom Betreiber") on the article „Feuerstahl richtig benutzen“
 // and its English version (operator's approval of 25 December 2026: his own text; his supplements approved on
-// 29 and 30 December 2026), in the form the articles on the striker have it (striker-worauf-achten.md, buying-a-striker.md):
+// 29 and 30 December 2026 and 1 January 2027, the last the section on the angle of the striker, winkel-striker.test.ts),
+// in the form the articles on the striker have it (striker-worauf-achten.md, buying-a-striker.md; their dates, with the
+// supplement of 1 January 2027: striker-kinder.test.ts):
 // one YAML comment line in the front matter, with the date of the first approval, then the dates of the supplements, and
 // the same wording after it; in the front matter only, once per file, and the front matter still read as before (the
 // comment changes no field). The English article is the translation of the German one.
@@ -29,14 +31,14 @@ const markierungen = (k: string) => k.split(/\r?\n/).filter((z) => /TEXT VOM BET
 
 /** What follows the date in the marker of the articles on the striker, read from them. */
 const WORTLAUT = ': Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.';
-const MARKIERUNG = `# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29 und 2026-12-30)${WORTLAUT}`;
+const MARKIERUNG = `# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29, 2026-12-30 und 2027-01-01)${WORTLAUT}`;
 
 const ARTIKEL = [
   { sammlung: 'blog', id: 'feuerstahl-benutzen', titel: 'Feuerstahl richtig benutzen: Grundlagen für Anfänger' },
   { sammlung: 'blog-en', id: 'how-to-use-a-ferro-rod', titel: 'Using a ferro rod properly: beginner basics' },
 ] as const;
 
-describe('the marker of the operator on „Feuerstahl richtig benutzen“ and its English version (25, 29 and 30 December 2026)', () => {
+describe('the marker of the operator on „Feuerstahl richtig benutzen“ and its English version (25, 29 and 30 December 2026, 1 January 2027)', () => {
   it('the articles on the striker have the wording it follows (control)', () => {
     for (const datei of ['blog/striker-worauf-achten.md', 'blog-en/buying-a-striker.md']) {
       const z = markierungen(kopf(quelle(datei)).kopf);

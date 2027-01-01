@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29, 2026-12-30 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Buying a striker: what to look for"
 description: "Check the striker’s edge first: harder than the rod, sharp, 2 to 6 cm long, and at least two of them, plus a long handle and a lanyard hole."
 pubDate: 2026-12-06
-stand: 2026-12-30
-updatedDate: 2026-12-30
+stand: 2027-01-01
+updatedDate: 2027-01-01
 autor: "Andreas Bauer"
 themen: ["striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival", "linkshaender"]
@@ -135,6 +135,8 @@ I find this model unusable for beginners. You have to hold the only sharp edge a
 Not necessarily. In my series of measurements of 23 November 2026, I used the Sharpal 129N, a striker with tungsten carbide edges, on twelve rods and noted how rod and striker go together. The rods from Light My Fire Army and Wildo Fire-Flash Pro Large were hard enough for it. The rods from Ours Furtif XL, Exotac polySTRIKER XL and Silent Bushcraft XXXL were too soft for it, to my mind: there were large shavings, a lot of material removed and few sparks. The rods from Lebe die Wildnis XXL and Newaner XXL were soft but could be used with it.
 
 This is my assessment while using them, not a hardness measurement with a measuring instrument, and I did not weigh the material removed. For you, this means: if you buy a very hard striker separately, try it out with your rod before you rely on it outdoors.
+
+I still recommend the Silent Bushcraft XXXL with the Sharpal for children: both have a large handle, which helps when hand strength is limited. Children press less hard, so the soft rod matters less for them.
 
 In some trials with the Sharpal, only a single elongated shaving came off, and it glowed. Which rod this happened with each time, I did not record in my series of measurements.
 

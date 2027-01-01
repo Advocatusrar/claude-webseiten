@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 30.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 01.01.2027.
 
 ## Schreibweise
 
@@ -157,6 +157,16 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.12.2026.
 | Leg die Hand mit dem Striker dicht neben den Zunder und halte sie ruhig. Richte die Stabspitze auf die feinen Fasern und zieh den Stab zurück. | Put the hand holding the striker right beside the tinder and keep it still. Point the tip of the rod at the fine fibres and pull the rod back. | Fehlersuche, Fall „Funken landen daneben“ (30.12.2026) |
 | Zu Beginn jedes Zugs liegt die Hand mit dem Striker dicht am Zunder. | At the start of each strike the hand holding the striker is right beside the tinder. | „So teste ich“, Aufbau der Zündtests (30.12.2026) |
 | Holzgriff | wooden handle | Auch als Beschriftung im Foto `feuerstahl-set-en.webp`, mit „Rod“ („Stab“) und „Striker“ |
+| Winkel (Striker zum Stab) | angle | „Der Winkel richtet sich nach dem Striker“: „The angle depends on the striker“ (01.01.2027) |
+| im passenden Winkel | at a suitable angle | Nicht „at the right angle“: klingt nach rechtem Winkel (01.01.2027) |
+| Welcher Winkel passt zu deinem Striker? (Zwischenüberschrift) | Which angle suits your striker? | Artikel „Feuerstahl richtig benutzen“ (01.01.2027) |
+| Flacher Striker mit ausgeprägtem Grat | flat striker with a pronounced burr | „Grat“ wie oben: „burr“ |
+| Striker mit 90°-Kante | striker with a 90° edge | „Halte ihn steiler“: „Hold it more steeply“ |
+| Gemeint ist der Winkel zwischen Striker und Stab, auf der Seite zur Stabspitze. | This means the angle between striker and rod, on the side facing the tip of the rod. | Unter der Zwischenüberschrift zum Winkel (01.01.2027) |
+| Halte den Striker flach zum Stab, zwischen 10° und 30°. | Hold the striker flat to the rod, at an angle between 10° and 30°. | Flacher Striker mit ausgeprägtem Grat (01.01.2027) |
+| Beide Winkel sind am Foto abgelesen. | Both angles were read off the photos. | „Auf dem Foto sind es etwa 21°.“: „In the photo it is about 21°.“ (01.01.2027) |
+| Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler. | The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply. | Checkliste (01.01.2027) |
+| Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht. | I still recommend the Silent Bushcraft XXXL with the Sharpal for children: both have a large handle, which helps when hand strength is limited. Children press less hard, so the soft rod matters less for them. | Artikel „Was gibt es beim Striker zu beachten?“, „Passt jeder Striker zu jedem Stab?“ (01.01.2027) |
 
 ## Test und Messung
 
