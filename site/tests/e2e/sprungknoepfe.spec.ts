@@ -1,7 +1,8 @@
 // The two buttons under the title of four articles, German and English (operator, 30 December 2026: „größer“;
 // src/components/Sprungknoepfe.astro, src/lib/sprungknoepfe.ts), as delivered:
 // (1) On a phone (390 × 844, as loaded, not scrolled; each language in one project, so the German page light and the
-//     English one dark): directly under the H1 one row with exactly the two links of the operator's order, in order,
+//     English one dark): directly under the H1 one row with exactly the two links of the operator's order (on
+//     „Feuerstahl richtig benutzen“ since 1 January 2027 „Zur Anleitung“ / "To the steps" first), in order,
 //     each its text and its target written out here (an anchor of the article, the heading there; the set finder of the
 //     language, its H1); the first a filled button (a background of its own, not the page's), the second the secondary
 //     one (no background, an outline drawn as an inset shadow); each at least 44 px high and wide, side by side, inside
@@ -43,10 +44,11 @@ const ARTIKEL: Artikel[] = [
     pfad: 'blog/feuerstahl-benutzen/',
     eng: true,
     knoepfe: [
+      // since 1 January 2027 the numbered steps instead of the checklist
       {
-        text: 'Zur Checkliste',
-        ziel: '#checkliste-die-wichtigsten-grundlagen-für-erfolgreiche-zündversuche',
-        ueberschrift: 'Checkliste: Die wichtigsten Grundlagen für erfolgreiche Zündversuche',
+        text: 'Zur Anleitung',
+        ziel: '#feuerstahl-benutzen-schritt-für-schritt',
+        ueberschrift: 'Feuerstahl benutzen: Schritt für Schritt',
       },
       { text: 'Zur Fehlersuche', ziel: '#fehlersuche', ueberschrift: 'Wo hakt es?' },
     ],
@@ -96,9 +98,9 @@ const ARTIKEL: Artikel[] = [
     eng: true,
     knoepfe: [
       {
-        text: 'To the checklist',
-        ziel: '#checklist-the-key-basics-for-successful-ignition-attempts',
-        ueberschrift: 'Checklist: the key basics for successful ignition attempts',
+        text: 'To the steps',
+        ziel: '#how-to-use-a-ferro-rod-step-by-step',
+        ueberschrift: 'How to use a ferro rod: step by step',
       },
       { text: 'To troubleshooting', ziel: '#troubleshooting', ueberschrift: 'Where is it going wrong?' },
     ],

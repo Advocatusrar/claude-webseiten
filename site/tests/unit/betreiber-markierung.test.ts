@@ -1,6 +1,7 @@
 // The marker "TEXT VOM BETREIBER" (site/CLAUDE.md, "Texte vom Betreiber") on the article „Feuerstahl richtig benutzen“
 // and its English version (operator's approval of 25 December 2026: his own text; his supplements approved on
-// 29 and 30 December 2026 and 1 January 2027, the last the section on the angle of the striker, winkel-striker.test.ts),
+// 29 and 30 December 2026 and 1 January 2027, the last the section on the angle of the striker, winkel-striker.test.ts,
+// and the numbered steps, anleitung-feuerstahl.test.ts),
 // in the form the articles on the striker have it (striker-worauf-achten.md, buying-a-striker.md; their dates, with the
 // supplement of 1 January 2027: striker-kinder.test.ts):
 // one YAML comment line in the front matter, with the date of the first approval, then the dates of the supplements, and

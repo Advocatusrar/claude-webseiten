@@ -13,7 +13,7 @@ interface Props {
 const { sprache = 'de' } = Astro.props;
 
 // The English texts are a translation of the German ones (docs/glossar.md). `sicherheit.anker` is the id of the
-// heading of the safety check in the article of that language.
+// heading of the safety check in the article of that language, `funken.schritt.anker` that of the numbered steps.
 const TEXTE = {
   de: {
     id: 'fehlersuche',
@@ -24,7 +24,9 @@ const TEXTE = {
       fall: 'Keine oder kaum Funken',
       alt: 'Am selben Stab liegt links das helle Metall frei. Rechts ist die dunkle Beschichtung noch zu sehen.',
       frage: 'Siehst du eine blanke Spur?',
-      text: 'Ist dein Stab dort, wo du schabst, noch beschichtet? Entferne die Schicht an dieser Stelle nach Anleitung. Ist die Spur schon blank, prüfe als Nächstes, ob die Schabkante am Stab anliegt.',
+      text: 'Ist dein Stab dort, wo du schabst, noch beschichtet? Entferne die Schicht an dieser Stelle wie in ',
+      schritt: { wort: 'Schritt 1', anker: 'feuerstahl-benutzen-schritt-für-schritt' },
+      nach: ' der Anleitung oben. Ist die Spur schon blank, prüfe als Nächstes, ob die Schabkante am Stab anliegt.',
     },
     daneben: {
       fall: 'Funken landen daneben',
@@ -61,7 +63,9 @@ const TEXTE = {
       fall: 'No sparks or hardly any',
       alt: 'On the same rod, the bright metal is exposed on the left. On the right, the dark coating can still be seen.',
       frage: 'Can you see a bare streak?',
-      text: 'Is your rod still coated where you scrape? Remove the coating at that spot following the instructions. If the streak is already bare, check next whether the scraping edge is in contact with the rod.',
+      text: 'Is your rod still coated where you scrape? Remove the coating at that spot as in ',
+      schritt: { wort: 'step 1', anker: 'how-to-use-a-ferro-rod-step-by-step' },
+      nach: ' of the instructions above. If the streak is already bare, check next whether the scraping edge is in contact with the rod.',
     },
     daneben: {
       fall: 'Sparks land beside the tinder',
@@ -108,7 +112,11 @@ const t = TEXTE[sprache];
         <Foto bild={schabspur} sizes="(min-width: 34rem) 30rem, calc(100vw - 64px)" alt={t.funken.alt} />
       </div>
       <h3>{t.funken.frage}</h3>
-      <p>{t.funken.text}</p>
+      <p>
+        {t.funken.text}
+        <a href={`#${t.funken.schritt.anker}`}>{t.funken.schritt.wort}</a>
+        {t.funken.nach}
+      </p>
     </div>
   </details>
   <details class="fs-hilfe-detail">

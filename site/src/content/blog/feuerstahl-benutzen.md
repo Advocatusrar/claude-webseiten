@@ -72,21 +72,37 @@ Jetzt wird eines dieser Modelle zum ersten Mal benutzt. Der erste Strike wird ge
 - „Warum geht das so schwer?“
 - „Muss ich fester drücken?“
 
-Grundsätzlich ist ein Backup zum Feuerzeug eine sinnvolle Idee. Der Mischmetallstab aus Ferrocerium, einer Metallmischung, die beim Schaben Funken bildet, ist genau die richtige Alternative zum Feuermachen.
+Grundsätzlich ist ein Backup zum Feuerzeug eine sinnvolle Idee. Der Feuerstahl aus Ferrocerium, einer Metallmischung, die beim Schaben Funken bildet, ist genau die richtige Alternative zum Feuermachen.
 
-Hier findest du die ersten Grundlagen, um ein Feuer mit einem Feuerstahl zu machen:
+## Feuerstahl benutzen: Schritt für Schritt
 
-Dein Weg hat drei Etappen: **Funken erzeugen**, **Zunder treffen** und **Zunder entzünden**. Zunder und Holz legst du [vor dem ersten Funken bereit](#den-zunder-vorbereiten).
+**Vor dem ersten Funken:** [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten). **Mit Kindern:** erst ohne Zunder üben, wie im Artikel [Feuerstahl mit Kindern](../feuerstahl-mit-kindern/#wie-lernt-ein-kind-das-funkenschlagen-schritt-für-schritt).
+
+Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, dass die Teilnehmer bei einem Kurs mit Jugendlichen, den ich mit angeleitet habe, Spaß bei ihren ersten Zündversuchen hatten.
+
+1. **Stab blank machen:** Am Feuerstahl ist das glänzende Metall zu sehen. Auf manchen neuen Stäben ist eine schwarze Schicht. Diese muss mit dem Striker erst entfernt werden. Dies lässt sich auch vielen Produktbeschreibungen entnehmen. Abseits von Zunder und Holz arbeiten, weil dabei schon Funken fliegen.
+2. **Zunder und Holz bereitlegen:** Trockene Watte auseinanderziehen, bis einzelne Fasern abstehen. Dünne Späne und größere Holzstücke getrennt bereitlegen. Mehr dazu steht unter [Den Zunder vorbereiten](#den-zunder-vorbereiten).
+3. **Hinknien:** Vor dem Zunder knien, um eine möglichst gute Position zu haben, und nah genug herangehen, damit der Funke auch ankommt. Die Hand mit dem Striker liegt dicht neben dem Zunder, die Stabspitze zeigt auf die feinen Fasern. Der Stab liegt nicht auf dem Boden auf, sondern hängt in der Luft, damit er sich besser zurückziehen lässt.
+4. **Striker ansetzen:** Die scharfe Kante ist nach unten zum Stab gerichtet. Den Striker möglichst weit oben am Stab ansetzen, nahe am Griff. Der [Winkel](#welcher-winkel-passt-zu-deinem-striker) passt zum Striker: mit ausgeprägtem Grat flach halten, zwischen 20° und 30°, mit 90°-Kante steiler, zwischen 60° und 70°.
+5. **Stab zurückziehen:** Kinder und Anfänger halten den Striker ruhig, so stößt diese Hand nicht in den Zunder. Den Stab mit Geschwindigkeit und kontrollierter Kraft zurückziehen. Wiederholen, bis der Zunder brennt.
+6. **Nachlegen:** Erst wenige trockene, dünne Späne locker darüberlegen. Sobald die Späne selbst brennen, größere Stücke nachlegen.
+7. **Löschen:** Das [Feuer vollständig löschen](#feuer-vollständig-löschen), auch wenn nur der Zunder geglimmt hat.
+
+Zwei Tipps für den Anfang:
+
+- Wenn zu wenige oder keine Funken kommen, das Ganze noch einmal im Stehen und ohne Zunder wiederholen, um es mit mehr Bewegungsfreiheit zu testen. Dafür ein Stück von Zunder und Holz weggehen.
+- Öfter probieren und nicht gleich beim zweiten Versuch aufhören.
 
 ## Was ist grundsätzlich beim Benutzen eines Feuerstahls zu beachten?
+
+Dein Weg hat drei Etappen: **Funken erzeugen**, **Zunder treffen** und **Zunder entzünden**.
 
 **Etappe 1: Funken erzeugen**
 
 Folgende Punkte haben sich bei meinen bisherigen Messungen und bei der Benutzung verschiedener Feuerstahl-Sets herausgestellt:
 
-- Es gibt härtere und weichere Mischmetallstäbe.
-- Auf manchen neuen Mischmetallstäben ist eine schwarze Schicht. Diese muss mit dem Striker erst entfernt werden. Dies lässt sich auch vielen Produktbeschreibungen entnehmen.
-- Die nutzbare Stablänge ist entscheidend. Da die meisten Ferroceriumstäbe ohne extra Griff produziert werden, geht schon ein Teil der Gesamtlänge als Griff verloren.
+- Bei Feuerstählen gibt es härtere und weichere Stäbe.
+- Die nutzbare Stablänge ist entscheidend. Da die meisten Stäbe ohne extra Griff produziert werden, geht schon ein Teil der Gesamtlänge als Griff verloren.
 - Zu den meisten Feuerstählen gibt es einen Striker. Von diesem hängt der Erfolg bei der Funkenerzeugung maßgeblich ab.
 - Bei geringer Handkraft hilft nach meiner Erfahrung ein längerer Stab: Er liegt besser in der Hand, und du brauchst weniger Kraft zum Festhalten.
 
@@ -96,8 +112,6 @@ Was beim Striker zu beachten ist, macht den Umgang später deutlich leichter:
 
 - Die richtige Seite benutzen. Manche Striker haben nur eine scharfe Kante. Diese lässt sich vorsichtig mit dem Finger erfühlen.
 - Es wird oft von scharfen 90°-Kanten gesprochen. Damit ist nicht gemeint, dass der Striker im 90°-Winkel zum Stab gehalten werden soll.
-- Der Winkel richtet sich nach dem Striker, siehe die beiden Fotos unten. Mit ausreichend Geschwindigkeit und kontrolliertem Druck schaben.
-- Kinder und Anfänger: Den Striker ruhig halten, so stößt diese Hand nicht in den Zunder. Den Stab zurückziehen. Er liegt dabei nicht auf dem Boden auf, sondern hängt in der Luft, damit er sich besser zurückziehen lässt.
 - Geübte: Den Striker am Stab entlangschieben, vom Körper weg.
 
 Selbst wenn diese ersten Punkte beachtet werden, ist der Erfolg beim Entfachen eines Feuers noch nicht garantiert.
@@ -176,22 +190,6 @@ Eine Aufklärungskampagne gegen Waldbrände nennt diese Schritte:
 4. Halte den Handrücken über die Asche, ohne sie zu berühren, und prüfe, ob die Glut kalt ist. Geh erst, wenn das Feuer ganz aus ist.
 
 Auch das Umweltbundesamt rät, Glut nicht unbeaufsichtigt zu lassen und sie mit Wasser abzulöschen, bevor du den Platz verlässt.
-
-## Checkliste: Die wichtigsten Grundlagen für erfolgreiche Zündversuche
-
-Vor dem Üben: [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten).
-
-Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, dass die Teilnehmer bei einem Kurs mit Jugendlichen, den ich mit angeleitet habe, Spaß bei ihren ersten Zündversuchen hatten.
-
-- Am Ferroceriumstab ist das glänzende Metall zu sehen.
-- Die scharfe Kante ist nach unten zum Stab gerichtet.
-- Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler.
-- Den Striker möglichst weit oben am Stab ansetzen.
-- Den Striker ruhig halten und den Stab mit Kraft und Geschwindigkeit zurückziehen.
-- Vor dem Zunder knien, um eine möglichst gute Position zu haben.
-- Wenn zu wenige oder keine Funken kommen, das Ganze noch einmal im Stehen und ohne Zunder wiederholen, um es mit mehr Bewegungsfreiheit zu testen.
-- Um die erste Flamme zu entzünden, nah genug an den Zunder herangehen, damit der Funke auch ankommt.
-- Öfter probieren und nicht gleich beim zweiten Versuch aufhören.
 
 ## Welche Vorteile hat es, den Umgang mit dem Feuerstahl zu üben?
 

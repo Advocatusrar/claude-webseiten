@@ -8,22 +8,37 @@ interface Props {
 }
 const { sprache = 'de' } = Astro.props;
 
-// The headings the components are placed at: the troubleshooting after the introduction, the preparation graphic
-// behind the stage line, which is the first line of the section on tinder.
+// The headings the components are placed at. The article starts with the introduction, the numbered steps and the
+// general points, in this order; the troubleshooting goes between the steps and the general points. The preparation
+// graphic goes behind the stage line, which is the first line of the section on tinder.
 const ANKER = {
-  de: { intro: 'der-erste-versuch-es-passiert-nichts', zunder: 'den-zunder-vorbereiten' },
-  en: { intro: 'the-first-attempt-nothing-happens', zunder: 'preparing-the-tinder' },
+  de: {
+    intro: 'der-erste-versuch-es-passiert-nichts',
+    anleitung: 'feuerstahl-benutzen-schritt-für-schritt',
+    grundlagen: 'was-ist-grundsätzlich-beim-benutzen-eines-feuerstahls-zu-beachten',
+    zunder: 'den-zunder-vorbereiten',
+  },
+  en: {
+    intro: 'the-first-attempt-nothing-happens',
+    anleitung: 'how-to-use-a-ferro-rod-step-by-step',
+    grundlagen: 'what-do-you-generally-need-to-bear-in-mind-when-using-a-ferro-rod',
+    zunder: 'preparing-the-tinder',
+  },
 };
 
 // Preserve Markdown heading IDs and the standalone text edition.
 const html = await Astro.slots.render('default');
 const intro = html.indexOf(`<h2 id="${ANKER[sprache].intro}"`);
-const nachIntro = html.indexOf('<h2 ', intro + 1);
+const anleitung = html.indexOf(`<h2 id="${ANKER[sprache].anleitung}"`);
+const grundlagen = html.indexOf(`<h2 id="${ANKER[sprache].grundlagen}"`);
+// Each of the three headings is the next H2 after the one before.
+const folgt = (vorher: number, danach: number) =>
+  vorher >= 0 && danach >= 0 && html.indexOf('<h2 ', vorher + 1) === danach;
 const zunder = html.indexOf(`<h2 id="${ANKER[sprache].zunder}"`);
 const nachUeberschrift = html.indexOf('</h2>', zunder) + 5;
 // The stage line: a paragraph that starts in bold, directly under the heading.
 const etappe = /^\s*<p><strong>[\s\S]*?<\/p>/.exec(html.slice(nachUeberschrift));
-if (intro < 0 || nachIntro <= intro || zunder < nachIntro || nachUeberschrift <= zunder || !etappe) {
+if (!folgt(intro, anleitung) || !folgt(anleitung, grundlagen) || zunder <= grundlagen || !etappe) {
   throw new Error(
     'Article sections for the fire starter illustrations changed. Check the placement of both components.',
   );
@@ -31,8 +46,8 @@ if (intro < 0 || nachIntro <= intro || zunder < nachIntro || nachUeberschrift <=
 const nachEtappe = nachUeberschrift + etappe[0].length;
 ---
 
-<Fragment set:html={html.slice(0, nachIntro)} />
+<Fragment set:html={html.slice(0, grundlagen)} />
 <Funkenhilfe sprache={sprache} />
-<Fragment set:html={html.slice(nachIntro, nachEtappe)} />
+<Fragment set:html={html.slice(grundlagen, nachEtappe)} />
 <Vorbereitung sprache={sprache} />
 <Fragment set:html={html.slice(nachEtappe)} />

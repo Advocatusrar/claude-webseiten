@@ -19,11 +19,11 @@ export const SPRUNGKNOEPFE: Readonly<Record<string, Sprungknoepfe>> = {
   'feuerstahl-benutzen': {
     eng: true,
     de: [
-      { text: 'Zur Checkliste', ziel: '#checkliste-die-wichtigsten-grundlagen-für-erfolgreiche-zündversuche' },
+      { text: 'Zur Anleitung', ziel: '#feuerstahl-benutzen-schritt-für-schritt' },
       { text: 'Zur Fehlersuche', ziel: '#fehlersuche' },
     ],
     en: [
-      { text: 'To the checklist', ziel: '#checklist-the-key-basics-for-successful-ignition-attempts' },
+      { text: 'To the steps', ziel: '#how-to-use-a-ferro-rod-step-by-step' },
       { text: 'To troubleshooting', ziel: '#troubleshooting' },
     ],
   },
