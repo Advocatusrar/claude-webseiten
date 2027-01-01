@@ -147,7 +147,7 @@ Nicht unbedingt. In meiner Messreihe vom 23. November 2026 habe ich den Sharpal 
 
 Das ist meine Einschätzung beim Benutzen, keine Härtemessung mit einem Messgerät, und den Abtrag habe ich nicht gewogen. Für dich heißt das: Kaufst du einen sehr harten Striker einzeln dazu, probier ihn mit deinem Stab aus, bevor du dich draußen darauf verlässt.
 
-Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 14 Jahre trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Sie drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.
+Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 14 Jahre trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder und Jugendliche drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.
 
 Bei manchen Versuchen mit dem Sharpal löste sich nur ein einzelner länglicher Span, der glühte. Bei welchem Stab das jeweils passiert ist, habe ich in meiner Messreihe nicht festgehalten.
 

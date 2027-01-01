@@ -136,7 +136,7 @@ Not necessarily. In my series of measurements of 23 November 2026, I used the Sh
 
 This is my assessment while using them, not a hardness measurement with a measuring instrument, and I did not weigh the material removed. For you, this means: if you buy a very hard striker separately, try it out with your rod before you rely on it outdoors.
 
-I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 14: both have a large handle, which helps when hand strength is limited. They press less hard, so the soft rod matters less for them.
+I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 14: both have a large handle, which helps when hand strength is limited. Children and teenagers press less hard, so the soft rod matters less for them.
 
 In some trials with the Sharpal, only a single elongated shaving came off, and it glowed. Which rod this happened with each time, I did not record in my series of measurements.
 

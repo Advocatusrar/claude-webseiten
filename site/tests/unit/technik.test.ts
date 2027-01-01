@@ -290,7 +290,7 @@ const NEU: [Sprache, string][] = [
   // but no ground
   [
     'de',
-    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.',
+    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 14 Jahre trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder und Jugendliche drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.',
   ],
   // German, as approved on 1 January 2027 (the articles on paracord, „Profitipps“, the whole item with the link text
   // without its target, and on children, the cell of the row „Verbindung“): rod, striker and cord, no ground, no pushing
@@ -418,7 +418,7 @@ const NEU: [Sprache, string][] = [
   // but no ground
   [
     'en',
-    'I still recommend the Silent Bushcraft XXXL with the Sharpal for children: both have a large handle, which helps when hand strength is limited. Children press less hard, so the soft rod matters less for them.',
+    'I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 14: both have a large handle, which helps when hand strength is limited. Children and teenagers press less hard, so the soft rod matters less for them.',
   ],
   // English, as approved on 1 January 2027 (the articles on paracord, "Pro tips", and on children, the row "Tether")
   [
