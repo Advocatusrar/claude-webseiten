@@ -107,9 +107,9 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
    `<cite lang="de">` in der Quellenliste (auf deutschen Seiten entsprechend `sprache: en` als `<cite lang="en">`) und
    den `hinweis` in der Sprache der Seite in Klammern dahinter, außerhalb von `<cite>`: `<cite lang="de">Titel</cite> (Hinweis)`.
    Die Markdown-Fassung kennt keine Sprachauszeichnung und zeigt `[Titel (Hinweis)](URL)`.
-   Weil die englische Fassung meist später erscheint als das Datum von `stand` oder `updatedDate`, endet ihre
-   Datumszeile in der Regel mit „Published: …“, nämlich genau dann, wenn `pubDate` nach `updatedDate ?? stand` liegt
-   (siehe „Datumsanzeige“ unter „Artikel anlegen“, `artikel.md`).
+   Erscheint die englische Fassung erst am Datum von `updatedDate ?? stand` oder danach, zeigt ihre
+   Datumszeile kein „Updated: …“, nur „Published: …“ und den Autor (siehe „Datumsanzeige“ unter „Artikel anlegen“,
+   `artikel.md`).
    Schema: `src/content.config.ts` (Collection `blog-en`: dieselben Felder wie `blog`, dazu `original`).
 4. Text übersetzen: Tabellentitel mit `Table:`, interne Links relativ auf **englische** Seiten
    (`../../comparison/`, `../anderer-englischer-slug/`), nie auf deutsche. Ein Link auf einen englischen Artikel,

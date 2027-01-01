@@ -19,7 +19,7 @@ import {
   artikelSeiten,
   hatMarkdownFassung,
   verwandteArtikel,
-  spaeterVeroeffentlicht,
+  aktualisiertAm,
   zuletztGeaendert,
   type Artikel,
 } from '../../lib/blog';
@@ -57,6 +57,9 @@ interface Props {
 const { eintrag, verwandte, ids } = Astro.props;
 const { data } = eintrag;
 const { Content } = await render(eintrag);
+
+const ui = UI.de.artikel;
+const aktualisiert = aktualisiertAm(eintrag);
 
 const seitenUrl = absoluteUrl(pfade.artikel(eintrag.id));
 // The operator's name links his page; another author has none (src/lib/autor.ts).
@@ -162,20 +165,14 @@ jsonLd.push(breadcrumbLd(krumen));
         <h1>{einheitenSchuetzen(data.title)}</h1>
         <Sprungknoepfe id={eintrag.id} />
         <p class="meta">
-          Stand: <Datum datum={data.stand} /> · Autor:{' '}
-          {autorSeite ? <a href={url(autorSeite)}>{data.autor}</a> : data.autor}
-          {data.updatedDate && (
+          {ui.veroeffentlicht}: <Datum datum={data.pubDate} />
+          {aktualisiert && (
             <>
               {' '}
-              · Aktualisiert: <Datum datum={data.updatedDate} />
+              · {ui.aktualisiert}: <Datum datum={aktualisiert} />
             </>
-          )}
-          {spaeterVeroeffentlicht(eintrag) && (
-            <>
-              {' '}
-              · {UI.de.artikel.veroeffentlicht}: <Datum datum={data.pubDate} />
-            </>
-          )}
+          )}{' '}
+          · {ui.autor}: {autorSeite ? <a href={url(autorSeite)}>{data.autor}</a> : data.autor}
         </p>
         <ZielgruppenTags zielgruppen={data.zielgruppen} />
         {artikelart(data) === 'tests' ? (

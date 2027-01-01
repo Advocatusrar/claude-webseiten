@@ -39,7 +39,8 @@ const artikelFelder = {
   description: z.string().min(50).max(160),
   pubDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
-  // Date the facts in this article were last checked; shown as "Stand" on the page.
+  // Date the facts in this article were last checked; shown in the footer as "Stand dieser Seite"
+  // (unless `updatedDate` is set), in the Markdown version and in llms.txt.
   stand: z.coerce.date(),
   autor: z.string().default(SITE.betreiber.name),
   themen: z.array(themen).min(1),
