@@ -1,7 +1,9 @@
 // The article on using a ferro rod in the browser, German (/blog/feuerstahl-benutzen/) and English
 // (/en/blog/how-to-use-a-ferro-rod/), after the operator's orders of 28 and 29 December 2026 (.claude/rules/artikel.md):
 // - Where everything lies: „Kurz gesagt“ / "In short" is the first H2, its first point leads to the safety check, its
-//   second has no link, its third leads to the H2 of stage 2 and that of stage 3 (since 28 December 2026); the
+//   second (since 1 January 2027, operator) to the H3 on the angle of the striker („Welcher Winkel passt zu deinem
+//   Striker?“ / "Which angle suits your striker?"; before that it had no link), its third leads to the H2 of stage 2
+//   and that of stage 3 (since 28 December 2026); the
 //   labelled photo with its caption (link to the preparation graphic) stands between that section and the second H2;
 //   the caption as rendered (since 29 December 2026 two paragraphs): in the visible text a space after the bold lead
 //   „Ein Teil, viele Namen:“ / "One part, many names:", every line centred under the photo, also on the desktop (the
@@ -36,7 +38,7 @@ import { entitaeten } from './ich-form';
 import { EIN_PROJEKT } from './projekte';
 
 /** A jump target: the element its id is on, and for a heading or section the text of its heading. */
-type Ziel = { tag: 'h2' | 'section' | 'picture'; ueberschrift?: string };
+type Ziel = { tag: 'h2' | 'h3' | 'section' | 'picture'; ueberschrift?: string };
 
 interface Fassung {
   pfad: string;
@@ -57,6 +59,8 @@ interface Fassung {
   etappen: [string, string][];
   fehlersuche: string;
   vorbereitung: string;
+  /** The id of the H3 on the angle of the striker, the target of the second point of „Kurz gesagt“ (1 January 2027). */
+  winkel: string;
   /** The two buttons in the article header (Sprungknoepfe.astro since 30 December 2026): text and target. */
   direkt: [string, string][];
   /** The four cases: the text of each summary and the question of its content. */
@@ -85,6 +89,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
     ],
     fehlersuche: 'fehlersuche',
     vorbereitung: 'vorbereitung',
+    winkel: 'welcher-winkel-passt-zu-deinem-striker',
     direkt: [
       ['Zur Checkliste', 'checkliste-die-wichtigsten-grundlagen-für-erfolgreiche-zündversuche'],
       ['Zur Fehlersuche', 'fehlersuche'],
@@ -108,6 +113,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       'funken-kontrolliert-platzieren': { tag: 'h2', ueberschrift: 'Funken kontrolliert platzieren' },
       'den-zunder-vorbereiten': { tag: 'h2', ueberschrift: 'Den Zunder vorbereiten' },
       vorbereitung: { tag: 'picture' },
+      'welcher-winkel-passt-zu-deinem-striker': { tag: 'h3', ueberschrift: 'Welcher Winkel passt zu deinem Striker?' },
     },
   },
   en: {
@@ -129,6 +135,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
     ],
     fehlersuche: 'troubleshooting',
     vorbereitung: 'preparation',
+    winkel: 'which-angle-suits-your-striker',
     direkt: [
       ['To the checklist', 'checklist-the-key-basics-for-successful-ignition-attempts'],
       ['To troubleshooting', 'troubleshooting'],
@@ -152,6 +159,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       'placing-sparks-with-control': { tag: 'h2', ueberschrift: 'Placing sparks with control' },
       'preparing-the-tinder': { tag: 'h2', ueberschrift: 'Preparing the tinder' },
       preparation: { tag: 'picture' },
+      'which-angle-suits-your-striker': { tag: 'h3', ueberschrift: 'Which angle suits your striker?' },
     },
   },
 };
@@ -341,10 +349,11 @@ for (const sprache of ['de', 'en'] as const) {
         const a = await aufbau(page, f);
         expect(a.ersteH2, 'the first two H2: „Kurz gesagt“, the introduction').toEqual(f.ersteH2);
         expect(a.zuerst, 'the first point of „Kurz gesagt“').toEqual({ text: true, links: [`#${f.sicherheit.h2}`] });
-        // since 28 December 2026: the second point without a link, the third to the H2 of stage 2 and that of stage 3
+        // since 1 January 2027 the second point to the H3 on the angle (before that without a link); since 28 December
+        // 2026 the third to the H2 of stage 2 and that of stage 3
         expect(a.kurzPunkte, 'the links of the three points of „Kurz gesagt“').toEqual([
           [`#${f.sicherheit.h2}`],
-          [],
+          [`#${f.winkel}`],
           [`#${f.etappen[1][0]}`, `#${f.etappen[2][0]}`],
         ]);
         expect(a.foto, 'the photo with its caption').toEqual({

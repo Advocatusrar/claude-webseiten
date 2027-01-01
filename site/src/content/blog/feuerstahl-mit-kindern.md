@@ -12,8 +12,8 @@
 title: "Feuerstahl mit Kindern: Worauf Eltern achten sollten"
 description: "Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wichtiger als Alter oder Stablänge sind Aufsicht, freier Platz und Löschwasser."
 pubDate: 2026-10-22
-stand: 2026-12-30
-updatedDate: 2026-12-30
+stand: 2027-01-01
+updatedDate: 2027-01-01
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -105,7 +105,7 @@ Der [Rechner zur Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter)
 | --- | --- | --- |
 | Griff | Das Kind kann ihn fest umschließen. Die Finger bleiben weg von der Strecke, an der der Striker schabt. | Sonst schabt der Striker über die Finger. |
 | Striker | Für den Anfang ein eigener Striker statt eines Messerrückens. | Dann muss das Kind nicht gleichzeitig auf eine Klinge achten. |
-| Verbindung | Eine Schnur zwischen Stab und Striker. | Kleine Teile gehen draußen schnell verloren. |
+| Verbindung | Eine Schnur zwischen Stab und Striker. Beim Silent Bushcraft XXXL geht das nicht, der Stab hat kein Loch dafür. | Kleine Teile gehen draußen schnell verloren. |
 
 Worauf du bei den einzelnen Teilen allgemein achten kannst, steht im Artikel [Feuerstahl kaufen: Worauf du achten solltest](../feuerstahl-worauf-achten/).
 

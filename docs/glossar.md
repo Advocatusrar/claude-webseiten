@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 30.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 01.01.2027.
 
 ## Schreibweise
 
@@ -24,7 +24,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.12.2026.
 | -------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Feuerstahl                       | ferro rod                        | Plural „ferro rods“. Nicht „fire steel“, nicht „flint“.                                                                                                  |
 | Ferrocerium-Stab                 | ferrocerium rod                  | Erklärende Langform, wie im Deutschen in Klammern                                                                                                        |
-| Feuerstab; Mischmetallstab; Ferroceriumstab (andere Namen für den Feuerstahl) | ferro rod (kurz: rod); mischmetal rod; ferrocerium rod | Die Namen wechseln im Text mit Absicht (29.12.2026). Im Namensdiagramm steht an der Stelle von „Feuerstab“ ein eigener englischer Name: „spark rod“      |
+| Feuerstab; Mischmetallstab; Ferroceriumstab (andere Namen für den Feuerstahl) | ferro rod (kurz: rod); mischmetal rod; ferrocerium rod | Im Text in der Regel „Feuerstahl“ oder „Stab“, die anderen Namen werden nach und nach ersetzt (01.01.2027). Im Namensdiagramm steht an der Stelle von „Feuerstab“ ein eigener englischer Name: „spark rod“      |
 | Stab (kurz für Feuerstahl)       | rod                              |                                                                                                                                                          |
 | Striker                          | striker                          |                                                                                                                                                          |
 | Schaber                          | scraper                          | Erklärende Form von „Striker“                                                                                                                            |
@@ -157,6 +157,18 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.12.2026.
 | Leg die Hand mit dem Striker dicht neben den Zunder und halte sie ruhig. Richte die Stabspitze auf die feinen Fasern und zieh den Stab zurück. | Put the hand holding the striker right beside the tinder and keep it still. Point the tip of the rod at the fine fibres and pull the rod back. | Fehlersuche, Fall „Funken landen daneben“ (30.12.2026) |
 | Zu Beginn jedes Zugs liegt die Hand mit dem Striker dicht am Zunder. | At the start of each strike the hand holding the striker is right beside the tinder. | „So teste ich“, Aufbau der Zündtests (30.12.2026) |
 | Holzgriff | wooden handle | Auch als Beschriftung im Foto `feuerstahl-set-en.webp`, mit „Rod“ („Stab“) und „Striker“ |
+| Winkel (Striker zum Stab) | angle | „Der Winkel richtet sich nach dem Striker“: „The angle depends on the striker“ (01.01.2027) |
+| im passenden Winkel | at a suitable angle | Nicht „at the right angle“: klingt nach rechtem Winkel (01.01.2027) |
+| Welcher Winkel passt zu deinem Striker? (Zwischenüberschrift) | Which angle suits your striker? | Artikel „Feuerstahl richtig benutzen“ (01.01.2027) |
+| Flacher Striker mit ausgeprägtem Grat | flat striker with a pronounced burr | „Grat“ wie oben: „burr“ |
+| Striker mit 90°-Kante | striker with a 90° edge | „Halte ihn steiler, zwischen 60° und 70°.“: „Hold it more steeply, at an angle between 60° and 70°.“ (01.01.2027) |
+| Gemeint ist der Winkel zwischen Striker und Stab, auf der Seite zur Stabspitze. | This means the angle between striker and rod, on the side facing the tip of the rod. | Unter der Zwischenüberschrift zum Winkel (01.01.2027) |
+| Halte den Striker flach zum Stab, zwischen 20° und 30°. | Hold the striker flat to the rod, at an angle between 20° and 30°. | Flacher Striker mit ausgeprägtem Grat (01.01.2027) |
+| Beide Winkel sind am Foto abgelesen. | Both angles were read off the photos. | „Auf dem Foto sind es etwa 21°.“: „In the photo it is about 21°.“ (01.01.2027) |
+| Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler. | The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply. | Checkliste (01.01.2027) |
+| Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht. | I still recommend the Silent Bushcraft XXXL with the Sharpal for children: both have a large handle, which helps when hand strength is limited. Children press less hard, so the soft rod matters less for them. | Artikel „Was gibt es beim Striker zu beachten?“, „Passt jeder Striker zu jedem Stab?“ (01.01.2027) |
+| Beim Silent Bushcraft XXXL mache ich für Kinder eine Ausnahme. | For children, I make an exception with the Silent Bushcraft XXXL. | Schnur-Artikel, „Profitipps“; Link „Ausnahme“ / „exception“ auf „Passt jeder Striker zu jedem Stab?“ (01.01.2027) |
+| Beim Silent Bushcraft XXXL geht das nicht, der Stab hat kein Loch dafür. | This is not possible with the Silent Bushcraft XXXL, because its rod has no hole for it. | Kinder-Artikel, Tabelle, Zeile „Verbindung“ / „Tether“ (01.01.2027) |
 
 ## Test und Messung
 
@@ -382,7 +394,7 @@ Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffve
 | Ich will mit meinem Kind üben / Ich bin Linkshänder / Wie lange hält mein Stab? (Startseite, „Was suchst du?“) | I want to practise with my child / I’m left-handed / How long will my rod last? | Britisch „practise“ (Verb); 29.12.2026 |
 | Einstieg nach Zielgruppe (Startseite, Zwischenüberschrift unter „Was suchst du?“) | Start by audience | 29.12.2026 |
 | Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz passt. (Karte „Dein Feuerstahl-Set“) | Head outdoors prepared, with the set that suits your needs. | Satz des Betreibers, bleibt (29.12.2026) |
-| Ein Teil, viele Namen: Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab meinen in diesem Artikel denselben Stab. (Bildunterschrift im Artikel „Feuerstahl richtig benutzen“) | One part, many names: ferro rod, mischmetal rod and ferrocerium rod all mean the same rod in this article. | Die Namen wechseln im Text mit Absicht (29.12.2026) |
+| Ein Teil, viele Namen: Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab meinen in diesem Artikel denselben Stab. (Bildunterschrift im Artikel „Feuerstahl richtig benutzen“) | One part, many names: ferro rod, mischmetal rod and ferrocerium rod all mean the same rod in this article. | Hier werden die Namen erklärt, sie bleiben stehen (01.01.2027) |
 | erhöhte Waldbrandgefahr | elevated wildfire risk | „Bei erhöhter Waldbrandgefahr …“: „When the wildfire risk is elevated, …“, nicht „raised“ (29.12.2026) |
 | Feuer vollständig löschen; Waldbrandgefahrenindex; Umweltbundesamt; Deutscher Wetterdienst | putting the fire out completely; wildfire risk index; German Environment Agency; German Meteorological Service | (28.12.2026) |
 | Feuerstahl-Rechner (H1 der Rechnerseite) | Ferro rod calculators | Titel: „Feuerstahl-Rechner: Lebensdauer und Länge“ und “Ferro rod calculators: rod life and length”; Menü und Brotkrumen bleiben „Rechner“ / „Calculators“ (26.12.2026) |

@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29, 2026-12-30 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Using a ferro rod properly: beginner basics"
-description: "Expose the shiny metal, set the striker flat and hold it still, pull the rod back: how beginners strike their first sparks with a ferro rod."
+description: "Expose the shiny metal, hold the striker still at a suitable angle, pull the rod back: how beginners strike their first sparks with a ferro rod."
 pubDate: 2026-12-04
-stand: 2026-12-30
-updatedDate: 2026-12-30
+stand: 2027-01-01
+updatedDate: 2027-01-01
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
@@ -49,7 +49,7 @@ titelbild:
 ## In short
 
 - **First:** the [safety check](#what-do-you-need-to-watch-out-for-regarding-safety).
-- **How to get sparks:** Expose the shiny metal and set the sharp edge flat against the rod. Beginners: hold the striker (scraper) still, pull the rod back.
+- **How to get sparks:** Expose the shiny metal and set the sharp edge at a [suitable angle](#which-angle-suits-your-striker). Beginners: hold the striker (scraper) still, pull the rod back.
 - **Sparks, but no flame?** [Hit the tinder](#placing-sparks-with-control) (easily ignited material such as cotton wool) and [prepare it](#preparing-the-tinder).
 
 ## The first attempt: nothing happens
@@ -87,11 +87,25 @@ Knowing what to look out for with the striker makes handling it much easier late
 
 - Use the right side. Some strikers have only one sharp edge. You can carefully feel it with your finger.
 - People often talk about sharp 90° edges. That does not mean the striker should be held at a 90° angle to the rod.
-- Hold the sharp edge flat to the rod, at an angle between 10° and 30°. Scrape with enough speed and controlled pressure.
+- The angle depends on the striker (see the two photos below). Scrape with enough speed and controlled pressure.
 - Children and beginners: hold the striker still, so that this hand does not jab into the tinder. Pull the rod back. It does not rest on the ground while you do so but hangs in the air, which makes it easier to pull back.
 - Experienced users: push the striker along the rod, away from your body.
 
 Even if you follow these first points, success in lighting a fire is not yet guaranteed.
+
+### Which angle suits your striker?
+
+This means the angle between striker and rod, on the side facing the tip of the rod.
+
+**Flat striker with a pronounced burr:** Hold the striker flat to the rod, at an angle between 20° and 30°. In the photo it is about 21°.
+
+![Two hands hold a dark rod with a light-coloured wooden handle and a flat striker whose edge rests against the upper end of the rod. The angle between striker and rod is marked: about 21°.](../../assets/bilder/winkel-flacher-striker.jpg)
+
+**Striker with a 90° edge, here the Sharpal 129N:** Hold it more steeply, at an angle between 60° and 70°. In the photo it is about 64°.
+
+![A dark rod with a wooden handle above a log slice. A hand behind it holds a striker with an orange end, which sits on the rod close to the handle. The angle between striker and rod is marked: about 64°.](../../assets/bilder/winkel-90-grad-kante.jpg)
+
+Both angles were read off the photos.
 
 ## Not every spark is the same
 
@@ -162,7 +176,7 @@ Here I have briefly summarised which basics contributed to the participants enjo
 
 - The shiny metal is visible on the ferrocerium rod.
 - The sharp edge faces down towards the rod.
-- The striker is held flat.
+- The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply.
 - Place the striker as high up the rod as possible.
 - Hold the striker still and pull the rod back with force and speed.
 - Kneel in front of the tinder to get the best possible position.
