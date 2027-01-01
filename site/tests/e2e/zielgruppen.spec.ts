@@ -5,8 +5,13 @@
 // plain text "<name> (noch keine Artikel)" and no link. A group page without published articles stays reachable, but is noindex
 // and missing from the sitemap and llms.txt; for manufacturers it says „Inhalte für Hersteller folgen.“
 // and nothing about test results (operator's decision of 17 December 2026: no sentence reports the
-// state of the ignition tests). A group with published articles is indexable, in the sitemap and lists
-// exactly its published articles, no drafts.
+// state of the ignition tests). A group with published articles lists exactly its published articles, no drafts; it is
+// indexable and in the sitemap only if it stays in search (operator's decision of 1 January 2027: Einsteiger and
+// Linkshänder, ZIELGRUPPEN_IN_SUCHE in artikelquellen.ts), otherwise noindex without canonical and not in the sitemap.
+// Every page keeps its title „Feuerstahl und Striker für <Name>“; the H1 of a group in search is that title, the others
+// keep „Zielgruppe: <Name>“. The blog overview still links every group page as its filter, in both languages (the
+// English one every group with an English page). Their switcher without hreflang: sprachen.spec.ts; axe on the pages
+// out of search: seiten.spec.ts.
 // The generic hint of the other empty groups is checked together with noindex on pages rendered from synthetic articles
 // (tests/unit/zielgruppen-leer.test.ts), whatever the real articles are: since the striker article was published
 // (1fbdf1f) no group but Hersteller is empty, so a browser test of it here would never run.
@@ -15,9 +20,11 @@
 // publishing or withdrawing an article changes which group is empty, not the expected behaviour.
 // The test "the article sources match the sitemap" guards that reading.
 // English (site/CLAUDE.md, "Englische Fassung"): /en/blog/audience/<id-en>/ exists exactly for the groups with at
-// least one published English article (src/content/blog-en, read by artikelquellen.ts), is indexable, in the sitemap,
-// names the group in English (title in sentence case with the name lowercased, h1 and breadcrumb capitalised) and lists
-// exactly its published English articles; for the other groups the address answers 404. On the beginners page the four
+// least one published English article (src/content/blog-en, read by artikelquellen.ts), is indexable and in the sitemap
+// only for the groups in search (otherwise noindex, not in the sitemap), names the group in English (title in sentence
+// case with the name lowercased, which is the h1 for the groups in search; the other h1s „Audience: <Name>“ and the
+// breadcrumb capitalised) and lists exactly its published English articles; for the other groups the address answers
+// 404. On the beginners page the four
 // sentences of orientation (since 28 December 2026) have the weight 650, the description after each 400. Those checks
 // run in one project (EIN_PROJEKT.en).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -26,9 +33,17 @@ import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIResponse, type Page, type Response } from '@playwright/test';
 import { frontmatterVon, istEntwurf } from '../../entwurf.mjs';
-import { veroeffentlichte, quellartikel, zielgruppenPfad, zielgruppenVon } from './artikelquellen';
-import { seitenAusSitemap } from './hilfen';
+import {
+  veroeffentlichte,
+  quellartikel,
+  ZIELGRUPPEN_IN_SUCHE,
+  zielgruppenMitEnglischerSeite,
+  zielgruppenPfad,
+  zielgruppenVon,
+} from './artikelquellen';
+import { ohneBasisPfad, seitenAusSitemap } from './hilfen';
 import { EIN_PROJEKT, SCHMAL_GROSS } from './projekte';
+import { tags } from './sprachen';
 import { laden, ZIELGRUPPE_KOPF } from './schriftgroesse';
 
 /** All target groups with their display names, as ordered (id = last segment of /blog/zielgruppe/<id>/). */
@@ -45,6 +60,10 @@ const ZIELGRUPPEN = {
 type Id = keyof typeof ZIELGRUPPEN;
 const IDS = Object.keys(ZIELGRUPPEN) as Id[];
 const istId = (z: string): z is Id => Object.hasOwn(ZIELGRUPPEN, z);
+/** The groups whose pages stay in search (decision of 1 January 2027). */
+const inSuche = (id: Id) => ZIELGRUPPEN_IN_SUCHE.includes(id);
+/** The title of a group page without the site name, the H1 of a group in search. */
+const TITEL = (id: Id) => `Feuerstahl und Striker für ${ZIELGRUPPEN[id]}`;
 
 /** Start of the generic hint on an empty group page (tests/unit/zielgruppen-leer.test.ts checks it in full). */
 const ALLGEMEIN_ANFANG = 'Für diese Zielgruppe gibt es noch keine Artikel.';
@@ -220,7 +239,8 @@ test.describe('Zielgruppen', () => {
         const antwort = await page.goto(seite(id));
         expect(antwort?.status(), id).toBe(200);
         await expect(page.locator('h1'), id).toHaveCount(1);
-        await expect(page.locator('h1'), id).toContainText(ZIELGRUPPEN[id]);
+        await expect(page.locator('h1'), id).toHaveText(inSuche(id) ? TITEL(id) : `Zielgruppe: ${ZIELGRUPPEN[id]}`);
+        await expect(page, id).toHaveTitle(`${TITEL(id)} | Funken & Stahl`);
       });
     }
   });
@@ -340,24 +360,35 @@ test.describe('Zielgruppen', () => {
     await expect(inhalt).not.toContainText(/Testergebnis/i);
   });
 
-  test('a target group with published articles is indexable, in the sitemap and lists exactly its articles', async ({
+  test('a target group with published articles lists exactly its articles; indexable and in the sitemap only if it stays in search', async ({
     page,
     request,
   }) => {
     test.skip(MIT_ARTIKELN.length === 0, 'Noch keine Artikel veröffentlicht.');
     const sitemap = await seitenAusSitemap(request);
+    // both kinds occur: the groups in search have articles (since 1fbdf1f), and so have groups out of it
+    expect(
+      MIT_ARTIKELN.filter((id) => inSuche(id)),
+      'Zielgruppen mit Artikeln in der Suche',
+    ).toEqual(ZIELGRUPPEN_IN_SUCHE);
+    expect(
+      MIT_ARTIKELN.filter((id) => !inSuche(id)).length,
+      'Zielgruppen mit Artikeln außerhalb der Suche',
+    ).toBeGreaterThan(0);
 
     for (const id of MIT_ARTIKELN) {
       await test.step(id, async () => {
         const antwort = await page.goto(seite(id));
         expect(antwort?.status(), id).toBe(200);
-        expect(await hatNoindex(page, antwort), `${id}: noindex`).toBe(false);
-        for (const href of await page
+        expect(await hatNoindex(page, antwort), `${id}: noindex`).toBe(!inSuche(id));
+        const kanonisch = await page
           .locator('link[rel="canonical"]')
-          .evaluateAll((ls) => ls.map((l) => (l as HTMLLinkElement).href))) {
-          expect(new URL(href).pathname, `${id}: canonical`).toMatch(new RegExp(`/blog/zielgruppe/${id}/$`));
-        }
-        expect(inSitemap(sitemap, id), `${id}: in der Sitemap`).toBe(true);
+          .evaluateAll((ls) => ls.map((l) => new URL((l as HTMLLinkElement).href).pathname));
+        if (inSuche(id)) {
+          expect(kanonisch, `${id}: canonical`).toHaveLength(1);
+          expect(kanonisch[0], `${id}: canonical`).toMatch(new RegExp(`/blog/zielgruppe/${id}/$`));
+        } else expect(kanonisch, `${id}: canonical`).toEqual([]);
+        expect(inSitemap(sitemap, id), `${id}: in der Sitemap`).toBe(inSuche(id));
 
         expect(await verlinkteArtikel(page), `${id}: verlinkte Artikel`).toEqual(artikelFuer(id));
         for (const entwurf of entwuerfeFuer(id)) {
@@ -368,6 +399,37 @@ test.describe('Zielgruppen', () => {
   });
 });
 
+test(
+  'the blog overview keeps every target group page as its filter, in search or not, and each answers 200; the English one every group with an English page',
+  EIN_PROJEKT.de,
+  async ({ request, baseURL }) => {
+    // Only HTML, no layout: one project. The filter of the blog overview (nav "Zielgruppen" / "Audiences"), in its order.
+    const filter = async (pfad: string, name: string) => {
+      const antwort = await request.get(pfad);
+      expect(antwort.status(), pfad).toBe(200);
+      const html = await antwort.text();
+      const nav = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)].filter(
+        (m) => tags(`<nav${m[1]}>`, 'nav')[0]['aria-label'] === name,
+      );
+      expect(nav, `/${pfad}: nav "${name}"`).toHaveLength(1);
+      return tags(nav[0][2], 'a').map((a) => ohneBasisPfad(new URL(a.href, antwort.url()).href, baseURL!));
+    };
+    const de = await filter('blog/', 'Zielgruppen');
+    expect(de, 'Filter der Blog-Übersicht').toEqual(IDS.map(seite));
+    const en = await filter('en/blog/', 'Audiences');
+    const mitEnglisch = zielgruppenMitEnglischerSeite();
+    expect(en, 'Filter der englischen Blog-Übersicht').toEqual(
+      IDS.filter((id) => mitEnglisch.includes(id)).map((id) => zielgruppenPfad(id, 'en')),
+    );
+    // the pages out of search are among them, and every target answers itself
+    expect(
+      IDS.filter((id) => !inSuche(id) && mitEnglisch.includes(id)).length,
+      'Zielgruppen außerhalb der Suche im englischen Filter',
+    ).toBeGreaterThan(0);
+    for (const p of [...de, ...en]) expect((await request.get(p, { maxRedirects: 0 })).status(), `/${p}`).toBe(200);
+  },
+);
+
 test.describe('English target groups', EIN_PROJEKT.en, () => {
   const englisch = veroeffentlichte('en');
   const englischFuer = (id: Id) =>
@@ -376,7 +438,7 @@ test.describe('English target groups', EIN_PROJEKT.en, () => {
       .map((a) => a.id)
       .sort();
 
-  test('an English target group page exists exactly for the groups with a published English article: indexable, in the sitemap, the English name in the h1, exactly its English articles; the others answer 404', async ({
+  test('an English target group page exists exactly for the groups with a published English article: indexable and in the sitemap only in search, the title as h1 there and the English name in the others, exactly its English articles; the others answer 404', async ({
     page,
     request,
   }) => {
@@ -394,8 +456,12 @@ test.describe('English target groups', EIN_PROJEKT.en, () => {
         }
         const antwort = await page.goto(pfad);
         expect(antwort?.status(), pfad).toBe(200);
-        expect(await hatNoindex(page, antwort), `${pfad}: noindex`).toBe(false);
-        expect(inSitemapEn(id), `/${pfad} in der Sitemap`).toBe(true);
+        expect(await hatNoindex(page, antwort), `${pfad}: noindex`).toBe(!inSuche(id));
+        const kanonisch = await page
+          .locator('link[rel="canonical"]')
+          .evaluateAll((ls) => ls.map((l) => new URL((l as HTMLLinkElement).href).pathname));
+        expect(kanonisch, `${pfad}: canonical`).toEqual(inSuche(id) ? [new URL(page.url()).pathname] : []);
+        expect(inSitemapEn(id), `/${pfad} in der Sitemap`).toBe(inSuche(id));
         // Title in British sentence case, the group name lowercased; h1 and breadcrumb keep the capitalised name
         // (toContainText and toHaveText compare case-sensitively).
         const name = ZIELGRUPPEN_EN[id];
@@ -403,7 +469,9 @@ test.describe('English target groups', EIN_PROJEKT.en, () => {
           `Ferro rods and strikers for ${name.toLowerCase()} | Sparks & Steel`,
         );
         await expect(page.locator('h1')).toHaveCount(1);
-        await expect(page.locator('h1'), `${pfad}: h1`).toContainText(name);
+        await expect(page.locator('h1'), `${pfad}: h1`).toHaveText(
+          inSuche(id) ? `Ferro rods and strikers for ${name.toLowerCase()}` : `Audience: ${name}`,
+        );
         await expect(
           page.getByRole('navigation', { name: 'Breadcrumb', exact: true }).locator('li[aria-current="page"]'),
           `${pfad}: breadcrumb`,

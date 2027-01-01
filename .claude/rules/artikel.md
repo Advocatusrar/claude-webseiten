@@ -115,6 +115,12 @@ deutschen. Die Begriffserklärung im Kauf-Artikel bleibt daneben stehen.
 Warnhinweise zum Tragen um den Hals stehen nur im Kinderartikel. Einen Hinweis, dass der Stab bei gedehnter Schnur
 abrutschen kann, gibt es nicht (Entscheidung vom 27.12.2026).
 
+**Zielgruppenseiten in der Suche** (Entscheidung vom 01.01.2027): Nur Einsteiger und Linkshänder bleiben in der Suche
+(`inSuche` in `ZIELGRUPPEN`), ihre H1 ist der Seitentitel („Feuerstahl und Striker für Einsteiger“). Alle anderen
+Zielgruppenseiten sind in beiden Sprachen `noindex` und damit nicht in der Sitemap; Filter, Tags und Links bleiben,
+Umschalter und `hreflang` siehe `englisch.md`. Eine Zielgruppe bekommt `inSuche` erst mit eigenem Inhalt;
+die Linkshänder-Seite hat es vorab, ihr Inhalt folgt (M21 im Umsetzungsauftrag vom 31.12.2026).
+
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei
 Zielgruppen mit englischer ID für die Adresse).

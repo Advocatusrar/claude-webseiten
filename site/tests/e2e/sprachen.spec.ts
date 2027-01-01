@@ -19,15 +19,18 @@
 // not from src/lib/artikelpaare.ts, which is under test (tests/unit/artikelpaare.test.ts). So a new
 // English article is covered here as soon as it is published. Product pages of sets pair the same way, from the source
 // files of their texts (produktquellen.ts, not src/lib/produktseiten.ts): a noindex product page is online and may be
-// linked, but neither it nor its counterpart has a switcher or hreflang, and it is not in the sitemap. The language of a
-// page follows from its path (spracheAusPfad in hilfen.ts, the rule of the spec).
+// linked, but neither it nor its counterpart has a switcher or hreflang, and it is not in the sitemap. The one exception
+// (operator's decision of 1 January 2027, spec item 3): the target group pages out of search with articles in both
+// languages (zielgruppenAusDerSuche in artikelquellen.ts) are noindex on both sides and keep the switcher in both
+// directions, still without hreflang and og:locale:alternate. The language of a page follows from its path
+// (spracheAusPfad in hilfen.ts, the rule of the spec).
 // Since 28 December 2026 also where the German trade name „Multifunktionsschaber“ breaks on "Useless knowledge" in both
 // languages (German hyphenation, also inside the <q lang="de"> of the English page): only between its two words.
 // Since 31 December 2026 (M42) a wrong address under /en/ leads to the English start page with one click: the 404 page
 // (German) carries the line „This page does not exist. Go to the English start page.“ in lang="en", its link to /en/.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import { createViteServer } from 'vitest/node';
 import { EINTRAEGE_EN } from '../../src/data/unnuetzes-wissen';
 import type * as SpracheModul from '../../src/lib/sprache';
@@ -37,6 +40,8 @@ import {
   paareAusSammlungen,
   quellenInSprache,
   veroeffentlichte,
+  zielgruppenAusDerSuche,
+  zielgruppenPfad,
   type Quellartikel,
   type Quelle,
 } from './artikelquellen';
@@ -190,6 +195,19 @@ async function paarSeitenLaden(
 const wirksam = (paar: Paar, seiten: Map<string, PaarSeite>) =>
   SPRACHEN.every((s) => seiten.get(paar[s])?.status === 200 && !seiten.get(paar[s])!.noindex);
 
+/**
+ * The pairs of target group pages out of search with published articles in both languages (decision of 1 January 2027,
+ * read from the sources): both pages noindex, no hreflang, no og:locale:alternate, but the switcher in both directions.
+ */
+const AUS_DER_SUCHE: Paar[] = zielgruppenAusDerSuche().map((z) => ({
+  de: zielgruppenPfad(z, 'de'),
+  en: zielgruppenPfad(z, 'en'),
+}));
+const ausDerSuche = (paar: Paar) => AUS_DER_SUCHE.some((p) => p.de === paar.de && p.en === paar.en);
+/** A pair whose pages show the switcher: an effective one, or one out of search whose pages both answer 200. */
+const mitUmschalter = (paar: Paar, seiten: Map<string, PaarSeite>) =>
+  wirksam(paar, seiten) || (ausDerSuche(paar) && SPRACHEN.every((s) => seiten.get(paar[s])?.status === 200));
+
 /** The HTML pages of the crawl plus the pages of a pair the crawl did not reach. */
 function mitPaarSeiten(html: Abruf[], paarSeiten: Map<string, PaarSeite>, baseURL: string) {
   const gecrawlt = new Set(html.map((a) => ohneBasisPfad(a.url, baseURL)));
@@ -250,6 +268,39 @@ function elemente(page: Page, selektor: string): Promise<LinkInfo[]> {
       })),
     [selektor, SPRACHWAHL.en, HINWEIS, QUELLENEINTRAG, BEISPIEL] as const,
   );
+}
+
+/**
+ * With JavaScript off: on each page of each pair the switcher link to the other language, a click on it, and there the
+ * page of that language with its own language marked in the switcher.
+ */
+async function umschaltenOhneSkript(browser: Browser, baseURL: string, paare: Paar[]) {
+  const kontext = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  try {
+    const page = await kontext.newPage();
+    for (const paar of paare) {
+      for (const von of SPRACHEN) {
+        const nach = andere(von);
+        await page.goto(paar[von]);
+        const link = page
+          .getByRole('banner')
+          .getByRole('navigation', { name: SPRACHWAHL[von], exact: true })
+          .getByRole('link', { name: new RegExp(`^${KURZ[nach]}(?![A-Z])`) });
+        await expect(link, `/${paar[von]}: ${KURZ[nach]}-Link im Sprachumschalter`).toHaveCount(1);
+        await link.click();
+        await expect(page, `/${paar[von]} → ${KURZ[nach]}`).toHaveURL(absolut(paar[nach], baseURL));
+        await expect(page.locator('html')).toHaveAttribute('lang', LANG[nach]);
+        await expect(
+          page
+            .getByRole('banner')
+            .getByRole('navigation', { name: SPRACHWAHL[nach], exact: true })
+            .locator('a[aria-current="page"]'),
+        ).toHaveAttribute('hreflang', nach);
+      }
+    }
+  } finally {
+    await kontext.close();
+  }
 }
 
 test.describe('Sprachen', () => {
@@ -337,15 +388,23 @@ test.describe('Sprachen', () => {
           funde.push(`${pfad(seite.url)}: ${paar[s]} nennt andere Fassungen: ${JSON.stringify(gegenseitig)}`);
       }
     }
+    // the target group pages out of search are noindex on both sides, so the loop above found them without hreflang
+    expect(AUS_DER_SUCHE.length, 'Zielgruppenpaare außerhalb der Suche').toBeGreaterThan(0);
+    for (const paar of AUS_DER_SUCHE)
+      for (const s of SPRACHEN) {
+        const ziel = paarSeiten.get(paar[s]);
+        if (ziel?.status !== 200 || !ziel.noindex)
+          funde.push(`/${paar[s]}: Zielgruppenseite außerhalb der Suche (${ziel?.status}) ohne noindex`);
+      }
     expect(funde).toEqual([]);
     // every page of every pair was looked at, and the noindex rule ran on real pages (target groups
-    // without articles)
+    // without articles, and out of search)
     expect(mitPaar, 'Seiten mit Gegenstück').toBe(2 * paare.filter((p) => istHtmlSeite(p.de)).length);
     expect(mitPaar, 'Seiten mit Gegenstück').toBeGreaterThan(0);
     expect(noindex, 'noindex-Seiten').toBeGreaterThan(0);
   });
 
-  test('the language switcher appears exactly on pages with a counterpart (neither of them noindex), links both versions and marks the current one, without script', async ({
+  test('the language switcher appears exactly on pages with a counterpart (neither of them noindex, or both target group pages out of search), links both versions and marks the current one, without script', async ({
     page,
     crawl,
     baseURL,
@@ -355,12 +414,13 @@ test.describe('Sprachen', () => {
     test.setTimeout(120_000);
     const paare = seitenpaare(seiten);
     const paarSeiten = await paarSeitenLaden(paare, request, baseURL!);
-    const anzahl = { mit: 0, ohne: 0 };
+    const anzahl = { mit: 0, ohne: 0, ausDerSuche: 0 };
     for (const seite of mitPaarSeiten(htmlSeiten(crawl), paarSeiten, baseURL!)) {
       const relativ = ohneBasisPfad(seite.url, baseURL!);
       const sprache = spracheAusPfad(relativ);
       const gefunden = seite.url === crawl.unbekannt ? undefined : paarVon(paare, relativ);
-      const paar = gefunden && wirksam(gefunden, paarSeiten) ? gefunden : undefined;
+      const paar = gefunden && mitUmschalter(gefunden, paarSeiten) ? gefunden : undefined;
+      if (paar && ausDerSuche(paar)) anzahl.ausDerSuche += 1;
       await test.step(`${pfad(seite.url)} (${paar ? 'mit' : 'ohne'} Umschalter)`, async () => {
         await page.goto(seite.url);
         const kopf = page.getByRole('banner');
@@ -407,6 +467,9 @@ test.describe('Sprachen', () => {
     }
     expect(anzahl.mit, 'Seiten mit Sprachumschalter').toBeGreaterThan(0);
     expect(anzahl.ohne, 'Seiten ohne Sprachumschalter').toBeGreaterThan(0);
+    // both pages of every target group pair out of search, with the switcher
+    expect(anzahl.ausDerSuche, 'Zielgruppenseiten außerhalb der Suche mit Umschalter').toBe(2 * AUS_DER_SUCHE.length);
+    expect(anzahl.ausDerSuche, 'Zielgruppenseiten außerhalb der Suche mit Umschalter').toBeGreaterThan(0);
   });
 
   test('the switcher leads to the counterpart and back, also without JavaScript', async ({
@@ -419,33 +482,18 @@ test.describe('Sprachen', () => {
     const paarSeiten = await paarSeitenLaden(alle, request, baseURL!);
     const paare = alle.filter((p) => wirksam(p, paarSeiten));
     expect(paare.length).toBeGreaterThan(0);
-    const kontext = await browser.newContext({ baseURL, javaScriptEnabled: false });
-    try {
-      const page = await kontext.newPage();
-      for (const paar of paare) {
-        for (const von of SPRACHEN) {
-          const nach = andere(von);
-          await page.goto(paar[von]);
-          const link = page
-            .getByRole('banner')
-            .getByRole('navigation', { name: SPRACHWAHL[von], exact: true })
-            .getByRole('link', { name: new RegExp(`^${KURZ[nach]}(?![A-Z])`) });
-          await expect(link, `/${paar[von]}: ${KURZ[nach]}-Link im Sprachumschalter`).toHaveCount(1);
-          await link.click();
-          await expect(page, `/${paar[von]} → ${KURZ[nach]}`).toHaveURL(absolut(paar[nach], baseURL!));
-          await expect(page.locator('html')).toHaveAttribute('lang', LANG[nach]);
-          await expect(
-            page
-              .getByRole('banner')
-              .getByRole('navigation', { name: SPRACHWAHL[nach], exact: true })
-              .locator('a[aria-current="page"]'),
-          ).toHaveAttribute('hreflang', nach);
-        }
-      }
-    } finally {
-      await kontext.close();
-    }
+    await umschaltenOhneSkript(browser, baseURL!, paare);
   });
+
+  test(
+    'the switcher of the target group pages out of search leads to the counterpart and back, also without JavaScript',
+    EIN_PROJEKT.en,
+    async ({ browser, baseURL }) => {
+      // both directions of every pair (decision of 1 January 2027); the same HTML in both projects, so one of them
+      expect(AUS_DER_SUCHE.length, 'Zielgruppenpaare außerhalb der Suche').toBeGreaterThan(0);
+      await umschaltenOhneSkript(browser, baseURL!, AUS_DER_SUCHE);
+    },
+  );
 
   test('no page redirects by browser language, and no page sets cookies or uses browser storage', async ({
     browser,

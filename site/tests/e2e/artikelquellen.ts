@@ -12,7 +12,11 @@
 //   blog/<original>/ <-> en/blog/<id>/;
 // - a target group has an English page for every target group with at least one published English article; the pair is
 //   blog/zielgruppe/<id>/ <-> en/blog/audience/<english id>/ (English ids from docs/glossar.md, written out below);
-// - a source (`quellen`) whose title is not in the language of the article names that language in `sprache`.
+// - a source (`quellen`) whose title is not in the language of the article names that language in `sprache`;
+// - only the target groups of ZIELGRUPPEN_IN_SUCHE stay in search (operator's decision of 1 January 2027, written out
+//   here, not read from `inSuche` in src/lib/labels.ts); every other target group page is noindex in both languages.
+//   Those with published articles in both languages keep the language switcher, without hreflang
+//   (zielgruppenAusDerSuche).
 // Pure functions only: vitest may import this file as well.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -154,6 +158,22 @@ export function zielgruppenMitEnglischerSeite(en: readonly Quellartikel[] = vero
 }
 
 export type Paar = Record<Sprache, string>;
+
+/** The target groups whose pages stay in search (decision of 1 January 2027): Einsteiger and Linkshänder. */
+export const ZIELGRUPPEN_IN_SUCHE: readonly string[] = ['einsteiger', 'linkshaender'];
+
+/**
+ * The target groups out of search whose pages have published articles in both languages (German ids): both pages are
+ * online and noindex, and keep the language switcher in both directions without hreflang (.claude/rules/englisch.md).
+ */
+export function zielgruppenAusDerSuche(
+  de: readonly Quellartikel[] = veroeffentlichte('de'),
+  en: readonly Quellartikel[] = veroeffentlichte('en'),
+): string[] {
+  return zielgruppenMitEnglischerSeite(en).filter(
+    (z) => !ZIELGRUPPEN_IN_SUCHE.includes(z) && de.some((a) => zielgruppenVon(a).includes(z)),
+  );
+}
 
 /**
  * The page pairs that come from the collections: each published English article with its German original, and each

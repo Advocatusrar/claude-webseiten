@@ -1,7 +1,7 @@
 # Spezifikation: Englische Fassung „Sparks & Steel“
 
 Status: freigegeben
-Version: 1.6
+Version: 1.7
 Freigegeben vom Betreiber am 30.11.2026 (britisches Englisch, englische Adressen unter `/en/`).
 Grundlage: `docs/zieldefinition.md`, Entscheidungen 2 und 3.
 Änderung 1.1 vom Betreiber am 30.11.2026 freigegeben: kein Umschalter und kein `hreflang`, wenn eine Seite des Paares
@@ -16,6 +16,8 @@ Alter), `/rechner/` und `/en/calculators/`. Die Rechner ziehen von der Vergleich
 und `/en/set-finder/`.
 Änderung 1.6, vom Betreiber am 28.12.2026 beauftragt: englische Fassung der Seite „Unnützes Wissen für Nerds“,
 `/unnuetzes-wissen/` und `/en/useless-knowledge/`.
+Änderung 1.7, vom Betreiber am 1.1.2027 beauftragt: Zielgruppenseiten ohne eigenen Inhalt sind `noindex` und
+behalten den Sprachumschalter (Punkte 3 und 4).
 
 ## Ziel
 
@@ -48,12 +50,14 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
 
 3. **Sprachumschalter:** im Kopf jeder Seite, die ein Gegenstück in der anderen Sprache hat
    (DE | EN), mit Link auf genau dieses Gegenstück. Ohne Gegenstück kein Umschalter auf dieser
-   Seite. Ist eine der beiden Seiten `noindex`, erscheint auf beiden kein Umschalter. Keine automatische Weiterleitung nach Browsersprache, keine Cookies, kein Skript. Ausnahme: Auf dem Set-Finder gibt das Skript die Auswahl als Fragment an den Link weiter (Entscheidung vom 31.12.2026).
+   Seite. Ist eine der beiden Seiten `noindex`, erscheint auf beiden kein Umschalter. Ausnahme (Entscheidung vom
+   1.1.2027): Zielgruppenseiten mit Artikeln, die nur aus der Suche genommen sind (alle außer Einsteiger und
+   Linkshänder), sind in beiden Sprachen `noindex` und behalten den Umschalter in beiden Richtungen. Keine automatische Weiterleitung nach Browsersprache, keine Cookies, kein Skript. Ausnahme: Auf dem Set-Finder gibt das Skript die Auswahl als Fragment an den Link weiter (Entscheidung vom 31.12.2026).
 4. **Suchmaschinen:** `<html lang="en-GB">` auf englischen Seiten, `de-DE` auf deutschen.
    Jede Seite mit Gegenstück nennt beide Fassungen per `<link rel="alternate" hreflang>`,
    dazu `x-default` auf die deutsche Fassung. Ist eine der beiden Seiten `noindex`, entfallen
-   `hreflang` und `og:locale:alternate` auf beiden. `og:locale` und `og:locale:alternate` passend.
-   Englische Seiten stehen in der Sitemap.
+   `hreflang` und `og:locale:alternate` auf beiden, auch dort, wo nach Punkt 3 der Umschalter bleibt.
+   `og:locale` und `og:locale:alternate` passend. Englische Seiten ohne `noindex` stehen in der Sitemap.
 5. **Name:** „Sparks & Steel“ in Titel, Kopf, Fußzeile und strukturierten Daten der englischen
    Seiten. Die Domain bleibt `funkenundstahl.de`.
 6. **Rechtstexte:** Englische Fassungen von Impressum und Datenschutz als Übersetzung mit dem
@@ -78,11 +82,11 @@ Englisch liegt unter `/en/`. Auf den englischen Seiten heißt die Website „Spa
 - [ ] Jede Seite mit Gegenstück (keine der beiden `noindex`) hat `hreflang`-Links auf `de`, `en` und `x-default`, und die
       Ziele antworten mit 200.
 - [ ] Der Sprachumschalter erscheint genau auf Seiten mit Gegenstück, bei dem keine der beiden Seiten `noindex` ist,
-      und führt auf dieses.
+      und auf den Zielgruppenseiten nach der Ausnahme in Punkt 3, und führt auf dieses.
 - [ ] Englische Seiten enthalten keinen deutschen Fließtext, außer Eigennamen, Zitaten, Titeln deutscher Quellen in der
       Quellenliste (Feld `sprache`, als `<cite lang="de">` ausgezeichnet) und dem Link auf die maßgebliche deutsche Rechtsfassung.
 - [ ] Auf englischen Seiten heißt die Website „Sparks & Steel“, auf deutschen „Funken & Stahl“.
-- [ ] Englische Seiten stehen in der Sitemap, alle internen Links funktionieren.
+- [ ] Englische Seiten ohne `noindex` stehen in der Sitemap, alle internen Links funktionieren.
 - [ ] Die englischen Rechtstexte nennen die deutsche Fassung als maßgeblich und verlinken sie.
 - [ ] Es gibt keine automatische Weiterleitung nach Sprache, keine Cookies, keine externen
       Ressourcen.

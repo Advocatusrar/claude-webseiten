@@ -68,6 +68,10 @@ Grundlage: `docs/spec-englisch.md` (freigegeben) und die Begriffsliste `docs/glo
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
+  **Ausnahme für den Umschalter** (Entscheidung vom 01.01.2027): Zielgruppenseiten mit Artikeln, die nur aus der
+  Suche genommen sind (ohne `inSuche` in `ZIELGRUPPEN`, `src/lib/labels.ts`), sind in beiden Sprachen `noindex` und
+  behalten den Sprachumschalter in beiden Richtungen (`sprachwahlTrotzNoindex` in `Base.astro`). `hreflang` und
+  `og:locale:alternate` entfallen auf beiden Seiten. Andere `noindex`-Seiten haben weiter keinen Umschalter.
 - **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
   `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
   (`src/lib/labels.ts`). Sprache, Seitenname, `og:locale` und `hreflang` setzt `Base.astro`
