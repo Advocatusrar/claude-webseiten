@@ -43,6 +43,10 @@
 // - further reading: the articles the text names (`weiterfuehrend`), in order, then the comparison; the article on
 //   children is linked once on the page, under the strengths (the set is rated for children), and no longer under
 //   further reading (operator's release of 18 December 2026).
+// - the page title (operator's approval of 1 January 2027, M28b), written out: „Beast 8: Feuerstahl-Set mit Messwerten“ /
+//   "Beast 8: ferro rod set with measurements" in both product texts (`title`), so in <title> with the site name after
+//   " | " (at most 60 characters) and in og:title without it; the H1 (`h1`, „… das Beast unter den Feuerstartern“ /
+//   "… the beast among fire starters") and the name of the WebPage stay as they were.
 // The delivered page (real texts, layout, keyboard, axe): tests/e2e/produktseite.spec.ts.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -875,4 +879,58 @@ describe('strengths and weaknesses', () => {
     expect(schema.safeParse({ ...quelle.daten, vorteile: ['Gut', '  '] }).success, 'an empty strength').toBe(false);
     expect(schema.safeParse({ ...quelle.daten, nachteile: [''] }).success, 'an empty weakness').toBe(false);
   });
+});
+
+describe('page title of the Beast 8 pages (M28b, 1 January 2027)', () => {
+  /** The approved title and the H1 that stays, per language, written out. */
+  const SOLL = {
+    de: {
+      title: 'Beast 8: Feuerstahl-Set mit Messwerten',
+      h1: 'Forest Fundamentals Beast 8: das Beast unter den Feuerstartern',
+      seitenname: 'Funken & Stahl',
+    },
+    en: {
+      title: 'Beast 8: ferro rod set with measurements',
+      h1: 'Forest Fundamentals Beast 8: the beast among fire starters',
+      seitenname: 'Sparks & Steel',
+    },
+  } as const;
+
+  it.each(['de', 'en'] as const)('%s: the product text has the approved title and its H1', (sprache) => {
+    const quelle = produkttexteAusQuellen(sprache).find((t) => t.id === SEITE[sprache].text);
+    expect(quelle, SEITE[sprache].text).toBeDefined();
+    expect({ title: quelle!.daten.title, h1: quelle!.daten.h1 }).toEqual({
+      title: SOLL[sprache].title,
+      h1: SOLL[sprache].h1,
+    });
+  });
+
+  it.each(['de', 'en'] as const)(
+    '%s: <title> with the site name (at most 60 characters) and og:title the new title; the H1 and the WebPage keep the H1',
+    async (sprache) => {
+      const html = await container.renderToString(SEITE[sprache].komponente as Komponente, {
+        request: new Request(new URL(url(SEITE[sprache].pfad), SITE_URL)),
+      });
+      const kopf = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
+      const titel = [...kopf.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => text(m[1]));
+      expect(titel).toEqual([`${SOLL[sprache].title} | ${SOLL[sprache].seitenname}`]);
+      expect([...titel[0]].length, titel[0]).toBeLessThanOrEqual(60);
+      const og = [...kopf.matchAll(/<meta\b[^>]*property="og:title"[^>]*>/g)].map((m) =>
+        entitaeten(m[0].match(/\bcontent="([^"]*)"/)?.[1] ?? ''),
+      );
+      expect(og, 'og:title').toEqual([SOLL[sprache].title]);
+      const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? '';
+      expect(
+        [...main.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => text(m[1])),
+        'H1',
+      ).toEqual([SOLL[sprache].h1]);
+      const webseiten = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+        .flatMap((m) => [JSON.parse(m[1]) as Record<string, unknown>].flat())
+        .filter((k) => k['@type'] === 'WebPage');
+      expect(
+        webseiten.map((k) => k.name),
+        'WebPage',
+      ).toEqual([SOLL[sprache].h1]);
+    },
+  );
 });
