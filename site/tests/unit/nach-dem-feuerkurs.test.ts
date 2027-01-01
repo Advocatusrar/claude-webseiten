@@ -47,7 +47,11 @@
 //   einen anderen Striker und eine längere Schnur.“ (English as in docs/glossar.md), only while the measured set Ödland
 //   XXL 20 cm is rated "ja" and the striker it names has exactly one measured sharp edge (read from the products here):
 //   not with the set rated otherwise, with its striker at 0 or 2 edges or without the value, nor for another set rated
-//   "ja" with one edge; its last sentence the one positive recommendation, of no product;
+//   "ja" with one edge; its last sentence the one positive recommendation, of no product; and, since 1 January 2027, the
+//   operator's sentence on the Silent Bushcraft XXXL + Sharpal 129N behind it while that set is rated "ja" (written out:
+//   „Der Stab ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“ / "The rod is actually
+//   too soft for the Sharpal, but I still recommend the set for children."), „trotzdem“ / "still" linked to the section
+//   on soft rods of the striker article while that is published, else plain text; it recommends that set for children;
 // - as delivered, the link to the set finder in that paragraph has no fragment and is the one link marked
 //   data-finder-link (the script of the calculator adds the choice: tests/e2e/nach-dem-feuerkurs.spec.ts);
 // - the paragraph on the sets adds the pointer to the column "Kinderfreundlich" / "Child-friendly" of the product table
@@ -207,6 +211,14 @@ const SEITE = {
     oedland:
       'Beim Ödland gilt das nur für die Stablänge: Der Striker hat nur eine scharfe Kante. Ich empfehle dort einen anderen Striker und eine längere Schnur.',
     oedlandEmpfehlung: 'Ich empfehle dort einen anderen Striker und eine längere Schnur.',
+    /** The operator's sentence on the Silent Bushcraft set (1 January 2027), its link and the article it links to. */
+    silent: 'Der Stab ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.',
+    silentLink: {
+      text: 'trotzdem',
+      pfad: 'blog/striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab',
+      sammlung: 'blog',
+      id: 'striker-worauf-achten',
+    },
     /** The old sentence on supervision of the paragraph on the sets (until 18 December 2026), never on the page. */
     aufsicht: 'Kinder schlagen Funken immer nur unter Aufsicht.',
     uebrige: 'Bei den übrigen gemessenen Sets ist das noch nicht geprüft.',
@@ -274,6 +286,13 @@ const SEITE = {
     oedland:
       'For the Ödland XXL, this applies only to the rod length: its striker has only one sharp edge. For this set I recommend a different striker and a longer cord.',
     oedlandEmpfehlung: 'For this set I recommend a different striker and a longer cord.',
+    silent: 'The rod is actually too soft for the Sharpal, but I still recommend the set for children.',
+    silentLink: {
+      text: 'still',
+      pfad: 'en/blog/buying-a-striker/#does-every-striker-suit-every-rod',
+      sammlung: 'blog-en',
+      id: 'buying-a-striker',
+    },
     aufsicht: 'Children only ever strike sparks under supervision.',
     uebrige: 'For the other measured sets, this has not been checked yet.',
     kuerzer: (cm: string) =>
@@ -393,6 +412,7 @@ function kinderErwartet(sprache: Sprache, produkte: readonly Produkt[]) {
   const kuerzer = staebe.length > 0 && staebe.every((cm) => cm !== undefined && cm < schwelle);
   const setFinder = gruppen.length > 0 && offen > 0 && kuerzer;
   const oedland = oedlandEingeschraenkt(produkte);
+  const silent = gruppen.some((g) => g.wert === 'ja' && g.sets.some((x) => x.id === SILENT));
   const saetze = [
     soll.einleitung,
     ...(gruppen.length === 0 ? [soll.ungeprueft, soll.bisDahin] : []),
@@ -406,11 +426,21 @@ function kinderErwartet(sprache: Sprache, produkte: readonly Produkt[]) {
       ),
       // right after the sentence of the sets rated "ja"
       ...(g.wert === 'ja' && oedland ? [soll.oedland] : []),
+      // then the one on the Silent Bushcraft set, while it is rated "ja" (1 January 2027)
+      ...(g.wert === 'ja' && silent ? [soll.silent] : []),
     ]),
     ...(gruppen.length > 0 && offen > 0 ? [kuerzer ? soll.kuerzer(soll.zahl(schwelle)) : soll.uebrige] : []),
     soll.verweis.satz,
   ];
-  return { absatz: saetze.join(' '), genannt: gruppen.flatMap((g) => g.sets), gruppen, offen, setFinder, oedland };
+  return {
+    absatz: saetze.join(' '),
+    genannt: gruppen.flatMap((g) => g.sets),
+    gruppen,
+    offen,
+    setFinder,
+    oedland,
+    silent,
+  };
 }
 
 /** The id of a referenced product (a string in the file, { id } through the schema). */
@@ -418,6 +448,8 @@ const kennung = (ref: unknown) => (typeof ref === 'string' ? ref : (ref as { id:
 
 /** The measured set the operator's restriction of 31 December 2026 names, by its id. */
 const OEDLAND = 'set-oedland-xxl-20-cm';
+/** The measured set the operator's sentence of 1 January 2027 is about, by its id. */
+const SILENT = 'set-silent-bushcraft-xxxl-sharpal-129n';
 
 /**
  * Whether the page restricts the rating of the Ödland (operator, 31 December 2026): only while the measured set Ödland
@@ -444,9 +476,15 @@ function kinderAbsatz(main: string, sprache: Sprache) {
  * The links the paragraph on the measured sets must have, in order: the comparison, each named set with a product page
  * (in the language of the page), the pointer to the calculator above.
  */
-const kinderLinks = (sprache: Sprache, genannt: { anzeige: string; pfad?: string }[], setFinder = false) => [
+const kinderLinks = (
+  sprache: Sprache,
+  genannt: { anzeige: string; pfad?: string }[],
+  setFinder = false,
+  silent = false,
+) => [
   [sprache === 'de' ? 'Vergleichstest' : 'comparison', url(SEITE[sprache].vergleich)],
   ...genannt.filter((b) => b.pfad).map((b) => [b.anzeige, url(b.pfad!)]),
+  ...(silent ? [[SEITE[sprache].silentLink.text, url(SEITE[sprache].silentLink.pfad)]] : []),
   ...(setFinder ? [[SEITE[sprache].setFinder.link, url(SEITE[sprache].setFinder.pfad)]] : []),
   [SEITE[sprache].verweis.link, '#rechner-alter'],
 ];
@@ -464,7 +502,7 @@ async function kinderPruefen(sprache: Sprache, produkte: readonly Produkt[]) {
   expect(
     absatz.links.map((l) => [l.text, l.href]),
     'links of the paragraph',
-  ).toEqual(kinderLinks(sprache, erwartet.genannt, erwartet.setFinder));
+  ).toEqual(kinderLinks(sprache, erwartet.genannt, erwartet.setFinder, erwartet.silent));
   rechnerOberhalb(main, sprache);
   return { erwartet, main };
 }
@@ -742,8 +780,10 @@ describe.each(SPRACHEN)('%s page after the fire-lighting course', (sprache) => {
     // (operator, 31 December 2026), which recommends another striker and a longer cord, no product; with the real data
     // it stands (control)
     expect(erwartet.oedland, 'the restriction on the Ödland with the real data').toBe(true);
+    // and the operator's sentence on the Silent Bushcraft set (1 January 2027), which recommends that set for children
+    expect(erwartet.silent, 'the sentence on the Silent Bushcraft with the real data').toBe(true);
     const empfehlungen = inhalt.split(/(?<=[.!?])\s+/).filter((s) => soll.empfehlen.test(s));
-    expect(empfehlungen.filter((s) => !soll.verneint.test(s))).toEqual([soll.oedlandEmpfehlung]);
+    expect(empfehlungen.filter((s) => !soll.verneint.test(s))).toEqual([soll.oedlandEmpfehlung, soll.silent]);
   });
 
   it('as delivered, the link to the set finder has no fragment (the script of the calculator adds the choice) and is the one link marked for that script', async () => {
@@ -1686,3 +1726,56 @@ describe.each(SPRACHEN)('%s: the restriction on the Ödland follows the data', (
     await pruefen(liste, false);
   });
 });
+
+describe.each(SPRACHEN)(
+  '%s: the sentence on the Silent Bushcraft set follows the data (operator, 1 January 2027)',
+  (sprache) => {
+    const soll = SEITE[sprache];
+
+    it.each(['eingeschraenkt', 'nein', 'ungeprueft'] as const)(
+      'the set rated "%s": not in the group of the sets rated "ja", no sentence and no link on it',
+      async (wert) => {
+        const liste = produkteAusDateien();
+        Object.assign(liste.find((p) => p.id === SILENT)!.data, { kinderfreundlich: wert });
+        stand.produkte = liste;
+        const { erwartet, main } = await kinderPruefen(sprache, liste);
+        expect(erwartet.silent).toBe(false);
+        expect(text(main)).not.toContain(soll.silent);
+        expect(links(main).map((l) => l.href)).not.toContain(url(soll.silentLink.pfad));
+      },
+    );
+
+    it('the real data: the sentence directly after the restriction on the Ödland, once, „trotzdem“ / "still" its one link, to the section of the published striker article (control of the data)', async () => {
+      const { erwartet, main } = await kinderPruefen(sprache, produkteAusDateien());
+      expect([erwartet.oedland, erwartet.silent]).toEqual([true, true]);
+      const absatz = kinderAbsatz(main, sprache);
+      expect(absatz.text.split(soll.silent).length - 1, 'the sentence once').toBe(1);
+      expect(absatz.text).toContain(`${soll.oedland} ${soll.silent}`);
+      expect(absatz.links.filter((l) => l.text === soll.silentLink.text).map((l) => l.href)).toEqual([
+        url(soll.silentLink.pfad),
+      ]);
+      const artikel = sammlungAusDateien(soll.silentLink.sammlung).find((a) => a.id === soll.silentLink.id);
+      expect(artikel?.data.draft ?? true, `${soll.silentLink.id} published`).toBe(false);
+      const titel = abschnitte(artikel!.body ?? '').map((a) => a.titel);
+      expect(
+        titel.map((t) => anker(t)),
+        'the heading of the section in the striker article',
+      ).toContain(soll.silentLink.pfad.split('#')[1]);
+    });
+
+    it('while the striker article is a draft, the sentence stands without the link', async () => {
+      // a German draft has no published translation, so the English one goes too
+      const entwurf = (name: 'blog' | 'blog-en', id: string) =>
+        sammlungAusDateien(name).map((a) => (a.id === id ? { ...a, data: { ...a.data, draft: true } } : a));
+      stand.ersetzt =
+        sprache === 'de'
+          ? { blog: entwurf('blog', 'striker-worauf-achten'), 'blog-en': entwurf('blog-en', 'buying-a-striker') }
+          : { 'blog-en': entwurf('blog-en', 'buying-a-striker') };
+      const main = hauptteil(await seite(sprache));
+      const absatz = kinderAbsatz(main, sprache);
+      expect(absatz.text).toContain(soll.silent);
+      expect(absatz.links.map((l) => l.href)).not.toContain(url(soll.silentLink.pfad));
+      expect(absatz.links.map((l) => l.text)).not.toContain(soll.silentLink.text);
+    });
+  },
+);

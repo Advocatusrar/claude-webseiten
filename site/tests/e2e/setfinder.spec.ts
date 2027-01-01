@@ -54,6 +54,11 @@
 // page itself (switcher and main navigation) and the hreflang alternates keep their address. Every link to the other
 // set finder in the page is checked, found by its target, never by its text; on a phone (mobil-hell), where the
 // switcher sits beside the name; the desktop has the same element.
+// The decisions of 1 January 2027 as the script shows the 40 results (German, in the same run through them): the
+// sentence „Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.“ in exactly the results
+// where such a set would be first by the order (erwartung().nurAlternative), and the notes on the striker of a set
+// (the Silent Bushcraft under 18 „zu weich“, the Outdoor Ninja and the Ödland one sharp edge) as often as the result
+// shows those sets; the note in normal text, its links too, with a small space (at most 0.5 rem above and below).
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
@@ -78,6 +83,7 @@ import {
   setLinks,
   START,
   type Kombination,
+  type StrikerHinweis,
 } from './setfinder-erwartung';
 import { wegUndZurueck } from './zurueck';
 
@@ -90,6 +96,16 @@ const PASST: Record<Sprache, string> = { de: 'Passt am besten', en: 'Best fit' }
 const OHNE_SKRIPT: Record<Sprache, string> = {
   de: 'Der Set-Finder braucht JavaScript',
   en: 'The set finder needs JavaScript',
+};
+/**
+ * The decisions of 1 January 2027, German, as the text of the result reads them: the last sentence of the rule where a
+ * set without cord or striker would be first, and the notes on the striker.
+ */
+const NUR_ALTERNATIVE = 'Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.';
+const STRIKER_HINWEIS: Record<StrikerHinweis, string> = {
+  zuWeich: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche trotzdem empfohlen.',
+  eineKante:
+    'Der Striker hat nur eine scharfe Kante und wenig Griff. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
 };
 /** The first screen of a phone (CLAUDE.md, "Übersichtlichkeit") and the height the outline aims at. */
 const HANDY = { width: 390, height: 844 };
@@ -373,12 +389,63 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
     // and unit joined by a no-break space (operator decision of 22 December 2026).
     let vorher: Kombination = START;
     const ergebnisse: [Kombination, string][] = [];
+    // the look of a note on the striker, in the first result that shows one
+    let hinweisStil: { gewichte: number[]; abstand: number[]; groesse: number; sichtbar: boolean } | undefined;
     for (const k of [...KOMBINATIONEN.filter((x) => JSON.stringify(x) !== JSON.stringify(START)), START]) {
       await waehlen(page, 'de', k, vorher);
       await zeigt(page, 'de', k);
       ergebnisse.push([k, (await region(page).textContent()) ?? '']);
+      if (!hinweisStil && erwartung(ROH, k, 'de').treffer.some((t) => t.strikerHinweis))
+        hinweisStil = await region(page)
+          .locator('.sf-striker-hinweis')
+          .first()
+          .evaluate((p) => {
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const st = getComputedStyle(p);
+            return {
+              gewichte: [p, ...p.querySelectorAll('a')].map((x) => Number(getComputedStyle(x).fontWeight)),
+              abstand: [st.marginTop, st.marginBottom].map((m) => parseFloat(m) / rem),
+              groesse: parseFloat(st.fontSize) / parseFloat(getComputedStyle(p.closest('li, .sf-passt')!).fontSize),
+              sichtbar: p.checkVisibility(),
+            };
+          });
       vorher = k;
     }
+    // The decisions of 1 January 2027: the sentence on the sets shown only as an alternative in exactly the results of
+    // the expectation (20 of 40), the notes on the striker as often as the result shows their sets.
+    const zaehlen = (t: string, satz: string) => t.split(satz).length - 1;
+    expect(
+      ergebnisse.map(([k, t]) => {
+        const e = erwartung(ROH, k, 'de');
+        const anzahl = (h: StrikerHinweis) => e.treffer.filter((x) => x.strikerHinweis === h).length;
+        return [
+          kombiSchluessel(k),
+          zaehlen(t, NUR_ALTERNATIVE) === (e.nurAlternative ? 1 : 0),
+          zaehlen(t, STRIKER_HINWEIS.zuWeich) === anzahl('zuWeich'),
+          zaehlen(t, STRIKER_HINWEIS.eineKante) === anzahl('eineKante'),
+        ];
+      }),
+      'results with the sentence on the alternatives or the notes on the striker where they do not belong, or without them',
+    ).toEqual(ergebnisse.map(([k]) => [kombiSchluessel(k), true, true, true]));
+    expect(
+      ergebnisse.filter(([, t]) => t.includes(NUR_ALTERNATIVE)),
+      'results with the sentence (control)',
+    ).toHaveLength(20);
+    for (const h of Object.values(STRIKER_HINWEIS))
+      expect(
+        ergebnisse.some(([, t]) => t.includes(h)),
+        `a result with „${h}“ (control)`,
+      ).toBe(true);
+    expect(hinweisStil, 'a note on the striker measured').toBeDefined();
+    expect(
+      {
+        ...hinweisStil!,
+        gewichte: hinweisStil!.gewichte.every((g) => g <= 400),
+        abstand: hinweisStil!.abstand.every((a) => a <= 0.5 + 1e-3),
+        groesse: hinweisStil!.groesse <= 1 + 1e-3,
+      },
+      `the note on the striker: normal text, small space, not larger than the text of its set (${JSON.stringify(hinweisStil)})`,
+    ).toEqual({ gewichte: true, abstand: true, groesse: true, sichtbar: true });
     // The supervision sentence in exactly the results under 18, as the script shows them.
     expect(
       ergebnisse

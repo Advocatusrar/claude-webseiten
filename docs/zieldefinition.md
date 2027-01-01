@@ -193,6 +193,27 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
 
   Offen: „Set finden“ und „Gemessene Sets vergleichen“ stünden dann auch im Kopf (doppelt), und der Entwurf ist auf dem
   Handy rund 960 px hoch.
+- **Set-Finder erweitern, geplant (Aussagen des Betreibers vom 01.01.2027):** Noch nichts davon ist gebaut, Gliederung und
+  Texte legt ein Agent vorher zur Freigabe vor.
+  - **Stablänge nach Anwendung:**
+
+    | Anwendung | Stablänge | Worauf es ankommt |
+    | --- | --- | --- |
+    | Kurse (Anfänger, Kinder, Jugendliche) | 15 bis 20,5 cm | Mehr Griff ist hier wichtiger. Die nutzbare Länge gleicht einen ungenauen Schabweg aus. |
+    | Lagerfeuer | 15 bis 25 cm | Gewicht zählt kaum, soll lange halten und für alle nutzbar sein |
+    | Trekking | 10 bis 13 cm | kürzer und leicht |
+    | Fluchtrucksack, Notfall | 12 bis 18 cm | zuverlässig bei Regen, Kälte und mit Handschuhen, extra Griff, eventuell Zunderfach; vor allem zählt der Preis |
+    | Camping mit Gaskocher oder Feuerschale | 10 bis 13 cm | Die Härte des Mischmetalls zählt mehr als die Länge; kurze, heiße Funken reichen |
+
+  - **Handschuhe:** Ein langer Stab ist griffiger, lässt genug Stab zum Schaben und bringt mehr Abstand, wenn sich
+    austretendes Gas entzündet.
+  - **Obergrenze:** Ab 24 bis 30 cm wird ein Stab unnötig lang, schwerer und unhandlicher.
+  - **Outdoor Ninja und Beast 8** sind für den Notfall unnötig lang. Bei gutem Preis-Leistungs-Verhältnis noch einmal mit dem
+    Betreiber besprechen, die Preisrecherche ist freigegeben.
+  - **Rangliste unter dem Set-Finder:** alle Modelle, auch Wunschmodelle mit Traummaßen, die es noch nicht gibt (klar als
+    solche gekennzeichnet). Die Höhengrenze der Seite darf dafür steigen.
+  - **Kupilka 8:** dritter harter Stab, kommt bald zu den Tests.
+  - **Eigener Artikel** des Betreibers zu Stablänge, Metallmischung, Anwendungsbereich und Geschichte.
 - **Vorbereitungsgrafik in „Feuerstahl richtig benutzen“, zurückgestellt am 29.12.2026:** Sie fragt wie der Sicherheitscheck
   nach Erlaubnis, Wetter und Löschwasser. In einer eigenen Runde prüfen, ob das so bleibt.
 - **Clip der Handbewegung (29.12.2026):** Der Betreiber filmt ihn selbst (seine Sicht, Schabkante, ruhender Striker, frei

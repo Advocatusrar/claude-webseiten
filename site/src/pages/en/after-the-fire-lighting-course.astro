@@ -35,6 +35,8 @@ const paare = await artikelpaare();
 const kinderArtikel = paare.find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
 // The article on using a rod, linked after the checklist for when hardly any sparks come.
 const benutzenArtikel = paare.find((p) => p.de.id === 'feuerstahl-benutzen')?.en;
+// The article with my reason for recommending the Silent Bushcraft set for children all the same.
+const strikerArtikel = paare.find((p) => p.de.id === 'striker-worauf-achten')?.en;
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -49,11 +51,13 @@ const kinderGruppen = [
   { sets: eignung.eingeschraenkt, einzahl: 'is', mehrzahl: 'are', text: 'of only limited suitability for children' },
   { sets: eignung.nein, einzahl: 'is', mehrzahl: 'are', text: 'not suitable for children' },
 ].filter((g) => g.sets.length > 0);
-// Translation of the German page: the restriction on the Ödland, under the same condition.
+// Translation of the German page: the restriction on the Ödland and the sentence on the Silent Bushcraft set, under the
+// same conditions.
 const oedland = 'set-oedland-xxl-20-cm';
 const oedlandEinschraenken =
   eignung.ja.some((s) => s.id === oedland) &&
   messdaten(produkte, 'en').sets.find((s) => s.id === oedland)?.striker.m.scharfe_kanten === 1;
+const silentMitSharpal = eignung.ja.some((s) => s.id === 'set-silent-bushcraft-xxxl-sharpal-129n');
 const ungeprueftSets = eignung.ungeprueft.length;
 // "The rods of the other sets are shorter than ..." only while that is true of every one of them; the threshold is the
 // one of the rating (src/data/set-regeln.json). Otherwise the page only says that they are not checked.
@@ -191,6 +195,17 @@ const jsonLd = [
             {oedlandEinschraenken &&
               g.sets === eignung.ja &&
               'For the Ödland XXL, this applies only to the rod length: its striker has only one sharp edge. For this set I recommend a different striker and a longer cord. '}
+            {silentMitSharpal && g.sets === eignung.ja && (
+              <>
+                The rod is actually too soft for the Sharpal, but I{' '}
+                {strikerArtikel ? (
+                  <a href={url(`${pfadeEn.artikel(strikerArtikel.id)}#does-every-striker-suit-every-rod`)}>still</a>
+                ) : (
+                  'still'
+                )}{' '}
+                recommend the set for children.{' '}
+              </>
+            )}
           </>
         ))}
         {kinderGruppen.length > 0 &&

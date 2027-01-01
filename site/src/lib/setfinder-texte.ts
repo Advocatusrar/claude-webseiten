@@ -84,6 +84,8 @@ interface Texte {
     kantenBeideHaende: string;
     /** Follows `kantenBeideHaende` if at least one set meets the criteria. */
     gleicheEmpfehlung: string;
+    /** Last sentence, only where such a set would be first by the order (`Ergebnis.nurAlternative`; 1 January 2027). */
+    nurAlternative: string;
     /**
      * The supervision sentence of every age group under 18 (operator, 24 December 2026), linked to the section on
      * supervision of the article on children; `anker` is the id of that heading there.
@@ -202,6 +204,7 @@ const DE: Texte = {
     kanten: `Für Anfänger und alle unter 18 zeige ich nur Sets, deren Striker mindestens ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} scharfe Kanten hat.`,
     kantenBeideHaende: `Für Anfänger und alle unter 18 zeige ich für beide Hände nur Sets, deren Striker mindestens ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} scharfe Kanten hat.`,
     gleicheEmpfehlung: 'Deshalb kann die Empfehlung gleich bleiben, wenn du die Hand wechselst.',
+    nurAlternative: 'Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.',
     aufsicht: {
       satz: 'Nur mit einem Erwachsenen direkt daneben.',
       anker: 'was-bedeutet-aufsicht-beim-funkenschlagen',
@@ -286,6 +289,7 @@ const EN: Texte = {
     kanten: `For beginners and anyone under 18, I show only sets whose striker has at least ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} sharp edges.`,
     kantenBeideHaende: `For beginners and anyone under 18, I show only sets whose striker has at least ${ANFAENGER_UND_UNTER_18_MIN_KANTEN} sharp edges, for either hand.`,
     gleicheEmpfehlung: 'That is why the recommendation can stay the same if you switch hands.',
+    nurAlternative: 'I show sets without a cord or without an included striker only as an alternative.',
     aufsicht: {
       satz: 'Only with an adult right beside them.',
       anker: 'what-does-supervision-mean-when-striking-sparks',

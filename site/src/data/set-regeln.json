@@ -1,8 +1,16 @@
 {
-  "_hinweis": "Rules of the operator for the sets, read by tools/messdaten-import.py (what it writes into the product files) and by the site (what the set finder says and checks). One source, so that the page cannot say something other than what was filtered. Changing a list here needs a new import. anfaenger_und_unter_18_min_kanten is read by the site only, the import does not use it.",
+  "_hinweis": "Rules of the operator for the sets, read by tools/messdaten-import.py (what it writes into the product files) and by the site (what the set finder says and checks). One source, so that the page cannot say something other than what was filtered. Changing a list here needs a new import. anfaenger_und_unter_18_min_kanten and anderer_striker_ab_18 are read by the site only, the import does not use them. anderer_striker_ab_18: the sets the set finder offers with another striker from 18 (set: name of the set, striker: id of the product file of the striker; name and name_en: what the set finder calls the set then).",
   "kinder_min_gesamtlaenge_cm": 20,
   "linkshaender_min_kanten": 2,
   "anfaenger_und_unter_18_min_kanten": 2,
   "harte_feuerstaehle": ["Wildo Fire-Flash Pro Large", "Light My Fire Army"],
-  "sets_ohne_striker_im_lieferumfang": ["Silent Bushcraft XXXL + Sharpal 129N"]
+  "sets_ohne_striker_im_lieferumfang": ["Silent Bushcraft XXXL + Sharpal 129N"],
+  "anderer_striker_ab_18": [
+    {
+      "set": "Silent Bushcraft XXXL + Sharpal 129N",
+      "striker": "striker-wildo-fire-flash-pro-large",
+      "name": "Silent Bushcraft XXXL + Wildo-Striker",
+      "name_en": "Silent Bushcraft XXXL + Wildo striker"
+    }
+  ]
 }

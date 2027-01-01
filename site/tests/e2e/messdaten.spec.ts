@@ -13,7 +13,9 @@
 //   "Produkttabelle mit eigenen Maßen" ...; operator's decision 2 of 18 December 2026), while the meta descriptions, the
 //   link of the set finder and llms.txt name the overview. Nor does any delivered text name the minimum cord
 //   ("Mindestschnur" / "minimum cord length"; operator's decision of 25 December 2026), while the hint box under the
-//   cards says in his words what the buffer does not tell, and the product files keep `mindestschnur_cm`. Runs against
+//   cards says in his words what the buffer does not tell, and the product files keep `mindestschnur_cm`. Nor does any
+//   page, Markdown version or llms.txt name the Silent Bushcraft XXXL + Sharpal 129N without „zu weich“ / "too soft" in
+//   the same list item, table row, box of the set finder or paragraph (operator, 1 January 2027). Runs against
 //   the delivered site
 //   (astro preview, in the CI the Docker image), because "npm test" runs the unit tests before the build. One project:
 //   what the server delivers does not depend on viewport or colour scheme.
@@ -256,7 +258,102 @@ test.describe('Measurements on the delivered site', { tag: NUR_DESKTOP_DUNKEL },
       'the overview named (control)',
     ).toEqual([true, true, true, true, true]);
   });
+
+  test('no delivered text names the Silent Bushcraft XXXL + Sharpal 129N without „zu weich“ / "too soft" in the same place (operator, 1 January 2027)', async ({
+    crawl,
+  }) => {
+    const texte = crawl.abrufe.filter(
+      (a) => a.text !== null && a.status === 200 && /^text\/(?:html|markdown|plain)/.test(a.typ),
+    );
+    const befund = texte.flatMap((a) => {
+      const einheiten = a.typ.startsWith('text/html')
+        ? einheitenMit(a.text!, SILENT_SHARPAL)
+        : a.text!.split(/\r?\n/).filter((z) => z.includes(SILENT_SHARPAL));
+      const weich = pfad(a.url).startsWith('/en/') ? 'too soft' : 'zu weich';
+      return einheiten.map((e) => ({ seite: pfad(a.url), ok: e.includes(weich), e: e.slice(0, 160) }));
+    });
+    expect(
+      befund.filter((b) => !b.ok).map((b) => `${b.seite}: ${b.e}`),
+      'places naming the set without its note',
+    ).toEqual([]);
+    // Control: the places the set is named today, German and English, among them (the set finder in every result it
+    // shows the set in)
+    expect([...new Set(befund.map((b) => b.seite))]).toEqual(
+      expect.arrayContaining([
+        '/blog/feuerstahl-mit-kindern/',
+        '/blog/feuerstahl-mit-kindern.md',
+        '/en/after-the-fire-lighting-course/',
+        '/en/blog/ferro-rods-with-children/',
+        '/en/blog/ferro-rods-with-children.md',
+        '/en/comparison/',
+        '/en/set-finder/',
+        '/nach-dem-feuerkurs/',
+        '/set-finder/',
+        '/vergleichstest/',
+      ]),
+    );
+    expect(
+      befund.filter((b) => b.seite === '/set-finder/').length,
+      'results of the set finder with it',
+    ).toBeGreaterThan(10);
+  });
 });
+
+/** The full name of the set whose rod is too soft for its striker (src/content/produkte). */
+const SILENT_SHARPAL = 'Silent Bushcraft XXXL + Sharpal 129N';
+const LEER = new Set([
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr',
+]);
+/**
+ * The places of an HTML page that name `name` in its text (scripts, styles, comments and attributes left out), each as
+ * read: the innermost list item, table row or box of the best set (set finder) around it, else the innermost paragraph,
+ * else the innermost heading or block.
+ */
+function einheitenMit(html: string, name: string): string[] {
+  const h = html
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, (m) => ' '.repeat(m.length))
+    .replace(/<!--[\s\S]*?-->/g, (m) => ' '.repeat(m.length));
+  const elemente: { tag: string; klasse: string; start: number; ende: number }[] = [];
+  const offen: { tag: string; klasse: string; start: number }[] = [];
+  for (const m of h.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b([^>]*)>/g)) {
+    const tag = m[2].toLowerCase();
+    if (m[1]) {
+      const i = offen.map((e) => e.tag).lastIndexOf(tag);
+      if (i >= 0) elemente.push({ ...offen.splice(i)[0], ende: m.index + m[0].length });
+    } else if (!LEER.has(tag) && !m[3].endsWith('/'))
+      offen.push({ tag, klasse: /class="([^"]*)"/.exec(m[3])?.[1] ?? '', start: m.index });
+  }
+  const nurText = h.replace(/<[^>]*>/g, (m) => '\u0000'.repeat(m.length));
+  const lesen = (e: { start: number; ende: number }) =>
+    h
+      .slice(e.start, e.ende)
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const funde: string[] = [];
+  for (let i = nurText.indexOf(name); i !== -1; i = nurText.indexOf(name, i + 1)) {
+    const um = (passt: (e: (typeof elemente)[number]) => boolean) =>
+      elemente.filter((e) => e.start < i && e.ende > i && passt(e)).sort((a, b) => b.start - a.start)[0];
+    const e =
+      um((x) => x.tag === 'li' || x.tag === 'tr' || /\bsf-passt\b/.test(x.klasse)) ??
+      um((x) => x.tag === 'p') ??
+      um(() => true);
+    funde.push(e ? lesen(e) : '');
+  }
+  return funde;
+}
 
 /** The ids of the sets with measurements in the product files: one card each. */
 const SET_IDS = Object.keys(DATEN).filter((id) => DATEN[id].kategorie === 'set' && DATEN[id].messungen);
@@ -340,8 +437,23 @@ const SEITEN = [
       'set-ours-furtif-xl-wildo-striker': 'Mit dem Wildo-Striker statt des Originalstrikers.',
       'set-bushmen-hardy-xl-optimiert': 'Von mir verlängerte Schnur.',
     } as Record<string, string>,
-    // The note under the marks (operator, 30 December 2026): its text as read, its links (text, target without base).
+    // The note under the marks (operator, 30 December 2026): its text as read, its links (text, target without base);
+    // at the same place the notes on the striker (operator, 1 January 2027), on the Outdoor Ninja without marks.
     markenHinweise: {
+      'set-silent-bushcraft-xxxl-sharpal-129n': {
+        text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche empfehle ich das Set trotzdem, für Erwachsene mit dem Wildo-Striker.',
+        links: [['trotzdem', 'blog/striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab']],
+      },
+      'set-outdoor-ninja-the-legend-xxxl': {
+        text: 'Der Striker hat nur eine scharfe Kante und wenig Griff. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
+        links: [
+          [
+            'Striker zu ersetzen',
+            'blog/striker-worauf-achten/#meine-drei-besten-striker-im-vergleich-mit-einem-günstigen-multitool-striker',
+          ],
+          ['Schnur zu verlängern', 'blog/verbindung-shockcord-worauf-achten/#rechner-schnur'],
+        ],
+      },
       'set-oedland-xxl-20-cm': {
         text: '„Für Kinder geeignet“ bezieht sich auf die Stablänge. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
         links: [
@@ -385,6 +497,20 @@ const SEITEN = [
       'set-bushmen-hardy-xl-optimiert': 'Cord extended by me.',
     } as Record<string, string>,
     markenHinweise: {
+      'set-silent-bushcraft-xxxl-sharpal-129n': {
+        text: 'The rod is actually too soft for this striker: large shavings, few sparks. I still recommend the set for children and teenagers, and for adults with the Wildo striker.',
+        links: [['still', 'en/blog/buying-a-striker/#does-every-striker-suit-every-rod']],
+      },
+      'set-outdoor-ninja-the-legend-xxxl': {
+        text: 'The striker has only one sharp edge and not much handle. I recommend replacing the striker and lengthening the cord.',
+        links: [
+          [
+            'replacing the striker',
+            'en/blog/buying-a-striker/#my-three-best-strikers-compared-with-a-cheap-multi-tool-striker',
+          ],
+          ['lengthening the cord', 'en/blog/paracord-or-shock-cord/#rechner-schnur'],
+        ],
+      },
       'set-oedland-xxl-20-cm': {
         text: '‘Suitable for children’ refers to the rod length. I recommend replacing the striker and lengthening the cord.',
         links: [
@@ -643,6 +769,11 @@ function kartenLage() {
                 kasten: kasten(el)!,
                 inDetails: el.closest('details') !== null,
                 links: [...el.querySelectorAll('a')].map((a) => [gelesen(a), a.href]),
+                // its weight and that of its links, its space above in rem (normal text, small space: 1 January 2027)
+                gewichte: [el, ...el.querySelectorAll('a')].map((x) => getComputedStyle(x).fontWeight),
+                abstand:
+                  parseFloat(getComputedStyle(el).marginTop) /
+                  parseFloat(getComputedStyle(document.documentElement).fontSize),
               }
             : null;
         })(),
@@ -851,23 +982,44 @@ function pruefeKarten(lage: Kartenlage, seite: Seite, wann: string) {
   expect
     .soft(
       karten
-        .filter(({ markenHinweis: h, markenListe: m, werte: w, details: d }) => {
+        .filter(({ markenHinweis: h, markenListe: m, werte: w, details: d, nameKasten: n, hinweis: nh }) => {
           if (!h) return false;
           const ueberWerten =
             Math.min(h.kasten.rechts, w!.rechts) - Math.max(h.kasten.links, w!.links) > 0.5 &&
             Math.min(h.kasten.unten, w!.unten) - Math.max(h.kasten.oben, w!.oben) > 0.5;
-          return (
-            !h.zeigt ||
-            h.inDetails ||
-            m === null ||
-            h.kasten.oben < m.unten - 0.5 ||
-            Math.abs(h.kasten.links - m.links) > 0.5 ||
-            (d !== null && h.kasten.unten > d.oben + 0.5) ||
-            ueberWerten
-          );
+          // below the marks and aligned with them; on a card without marks (the Outdoor Ninja, 1 January 2027) where
+          // the marks would stand: on a small screen below the values, on a wide one below the name (and its note),
+          // aligned with it, left of the values
+          const ort =
+            m !== null
+              ? h.kasten.oben >= m.unten - 0.5 && Math.abs(h.kasten.links - m.links) <= 0.5
+              : lage.schmal
+                ? h.kasten.oben >= w!.unten - 0.5 && Math.abs(h.kasten.links - w!.links) <= 0.5
+                : h.kasten.oben >= (nh?.kasten.unten ?? n!.unten) - 0.5 &&
+                  Math.abs(h.kasten.links - n!.links) <= 0.5 &&
+                  h.kasten.rechts <= w!.links + 0.5;
+          return !h.zeigt || h.inDetails || !ort || (d !== null && h.kasten.unten > d.oben + 0.5) || ueberWerten;
         })
-        .map((k) => zeigen(k, { hinweis: k.markenHinweis, marken: k.markenListe, werte: k.werte, details: k.details })),
-      `notes under the marks not shown below the marks, outside and above „Alle Maße“, clear of the values ${wann}`,
+        .map((k) =>
+          zeigen(k, {
+            hinweis: k.markenHinweis,
+            marken: k.markenListe,
+            name: k.nameKasten,
+            werte: k.werte,
+            details: k.details,
+          }),
+        ),
+      `notes under the marks not shown below the marks (or in their place), outside and above „Alle Maße“, clear of the values ${wann}`,
+    )
+    .toEqual([]);
+  // in normal text, the links too, with a small space above (operator, 1 January 2027)
+  expect
+    .soft(
+      karten
+        .filter((k) => k.markenHinweis)
+        .filter((k) => k.markenHinweis!.gewichte.some((g) => Number(g) > 400) || k.markenHinweis!.abstand > 0.5 + 1e-3)
+        .map((k) => `${k.id}: ${k.markenHinweis!.gewichte.join(', ')}; ${k.markenHinweis!.abstand} rem`),
+      `notes under the marks in bold or far from the marks ${wann}`,
     )
     .toEqual([]);
   expect
