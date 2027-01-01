@@ -1,8 +1,10 @@
 // Articles as delivered.
 // (1) Structured data: every article page carries exactly one BlogPosting node (not the more general Article) with
 //     headline, datePublished and dateModified, matching what the page shows: the H1, article:published_time and
-//     article:modified_time, and the last date of the meta line (the "Stand", the "Aktualisiert" if set, or, if pubDate
-//     is later than both, the "Veröffentlicht"/"Published", as in an English translation). Author and
+//     article:modified_time, and the dates of the meta line (operator's decision of 1 January 2027, .claude/rules/
+//     artikel.md "Datumsanzeige"): „Veröffentlicht: <datePublished>“, „Aktualisiert: <dateModified>“ only if that is
+//     later, then „Autor: …“ (English "Published", "Updated", "Author"), so each date once and the last one
+//     dateModified; no "Stand" in it any more. Author and
 //     publisher of that node are checked in seitenname.spec.ts and ich-form.spec.ts. The blog overview lists the
 //     articles in blogPost and the target group pages in hasPart, both as BlogPosting with the values of the article
 //     page. No page carries an Article node any more. English articles, the English blog overview and the English
@@ -10,6 +12,12 @@
 //     The sitemap gives every article page its dateModified as lastmod (article:modified_time of the page, the later of
 //     updatedDate ?? stand and pubDate, zuletztGeaendert in src/lib/blog.ts) and no other page a lastmod. Which dates
 //     the meta line, the footer and dateModified take from the front matter: tests/unit/artikel-datum.test.ts.
+//     Every article list (ul.artikel-liste: „Neueste Artikel“ on the start pages, the blog overviews, the target group
+//     pages, both languages) dates each entry „Veröffentlicht: <datePublished of its article>“ ("Published: …") and by
+//     nothing else; on the start pages and the blog overviews the dates grow older from top to bottom. Exception
+//     (operator's decision of 1 January 2027): on the target group pages with a fixed reading order (`zuerst`, today
+//     only the beginners, LETZTES_DATUM) each entry shows only its last date, „Aktualisiert: <dateModified>“
+//     ("Updated: …") if that is later than datePublished, otherwise „Veröffentlicht: <datePublished>“.
 // (2) Internal links: every published article links in its text (div.prose; two of them when the title photo stands
 //     between „Kurz gesagt“ and the rest, both counted) to at least two other pages of the site
 //     that exist (rule of the skill neuer-blogartikel, section 5: "Mindestens zwei interne Links auf verwandte Artikel
@@ -33,6 +41,41 @@ const LD = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 
 type Knoten = Record<string, unknown>;
+
+/** The labels of the meta line and of the date in the article lists, per language, written out. */
+const WOERTER = {
+  de: { veroeffentlicht: 'Veröffentlicht', aktualisiert: 'Aktualisiert', autor: 'Autor' },
+  en: { veroeffentlicht: 'Published', aktualisiert: 'Updated', autor: 'Author' },
+} as const;
+/**
+ * Target group pages with a fixed reading order (`zuerst` in ZIELGRUPPEN, written out; that only the beginners have one:
+ * tests/unit/zielgruppen-reihenfolge.test.ts): each entry shows only its last date.
+ */
+const LETZTES_DATUM = ['/blog/zielgruppe/einsteiger/', '/en/blog/audience/beginners/'];
+/** Pages whose article list is sorted newest first: the start pages („Neueste Artikel“) and the blog overviews. */
+const NEUESTE_ZUERST = /^\/(?:en\/)?(?:blog\/)?$/;
+
+/** The elements of a name whose opening tag matches `start`, each up to its own closing tag (not nested in each other). */
+function elemente(html: string, start: RegExp, name: string): string[] {
+  const funde: string[] = [];
+  const auf = new RegExp(start.source, 'g');
+  for (let m = auf.exec(html); m; m = auf.exec(html)) {
+    const tags = new RegExp(`<(/?)${name}\\b[^>]*>`, 'g');
+    tags.lastIndex = m.index;
+    let tiefe = 0;
+    let ende = html.length;
+    for (let t = tags.exec(html); t; t = tags.exec(html)) {
+      tiefe += t[1] ? -1 : 1;
+      if (tiefe === 0) {
+        ende = t.index + t[0].length;
+        break;
+      }
+    }
+    funde.push(html.slice(m.index, ende));
+    auf.lastIndex = ende;
+  }
+  return funde;
+}
 
 /** All objects in a JSON-LD value, also nested ones. */
 function knoten(wert: unknown): Knoten[] {
@@ -106,6 +149,17 @@ test.describe('Articles', { tag: NUR_DESKTOP_DUNKEL }, () => {
         html.match(new RegExp(`<meta\\b[^>]*property="article:${name}"[^>]*content="([^"]*)"`))?.[1];
       const zeile = html.match(/<p class="meta">([\s\S]*?)<\/p>/)?.[1] ?? '';
       const daten = [...zeile.matchAll(/<time\b[^>]*datetime="([^"]+)"/g)].map((m) => m[1]);
+      // the meta line: published, updated only if later, author; each date once, in this order
+      const l = WOERTER[ENGLISCH.test(p) ? 'en' : 'de'];
+      const aktualisiert = typeof dateModified === 'string' && dateModified > String(datePublished);
+      expect(daten, `${p}: Daten der Meta-Zeile`).toEqual(
+        aktualisiert ? [datePublished, dateModified] : [datePublished],
+      );
+      expect(text(zeile), `${p}: Meta-Zeile`).toMatch(
+        new RegExp(
+          `^${l.veroeffentlicht}: [^·]+ ${aktualisiert ? `· ${l.aktualisiert}: [^·]+ ` : ''}· ${l.autor}: [^·]+$`,
+        ),
+      );
       expect(
         { headline, datePublished, dateModified, url: typeof url === 'string' ? pfad(url) : url },
         `${p}: BlogPosting passt zur Seite`,
@@ -177,6 +231,79 @@ test.describe('Articles', { tag: NUR_DESKTOP_DUNKEL }, () => {
         .map((k) => `${pfad(s.url)}: ${JSON.stringify(k).slice(0, 80)}`),
     );
     expect(funde, 'Article-Knoten').toEqual([]);
+  });
+
+  test('every article list dates each entry by the publication date of its article alone, the pages with a fixed reading order by its last date; newest first on the start pages and the blog overviews', async ({
+    crawl,
+  }) => {
+    const seiten = htmlSeiten(crawl).filter((a) => a.status === 200);
+    const meta = (html: string, name: string) =>
+      html.match(new RegExp(`<meta\\b[^>]*property="article:${name}"[^>]*content="([^"]*)"`))?.[1];
+    // the publication and the modification date of each article page, by path
+    const artikelDaten = new Map(
+      seiten
+        .filter((a) => ARTIKEL.test(pfad(a.url)))
+        .map((a) => [
+          pfad(a.url),
+          { veroeffentlicht: meta(a.text ?? '', 'published_time'), geaendert: meta(a.text ?? '', 'modified_time') },
+        ]),
+    );
+    test.skip(artikelDaten.size === 0, 'Noch keine Artikel veröffentlicht.');
+    const funde: string[] = [];
+    const mitListe: string[] = [];
+    for (const seite of seiten) {
+      const p = pfad(seite.url);
+      const listen = elemente(seite.text ?? '', /<ul\b[^>]*\bclass="artikel-liste"[^>]*>/, 'ul');
+      if (listen.length === 0) continue;
+      mitListe.push(p);
+      const l = WOERTER[/^\/en\//.test(p) ? 'en' : 'de'];
+      const letztes = LETZTES_DATUM.includes(p);
+      for (const liste of listen) {
+        const daten: string[] = [];
+        // each entry: the link of its title and its date line (the target group tags after it are lists of their own)
+        for (const li of elemente(liste.slice(liste.indexOf('>') + 1), /<li\b[^>]*>/, 'li')) {
+          const ziel = li.match(/<h[23]\b[^>]*>\s*<a\b[^>]*href="([^"]*)"/)?.[1];
+          const zeile = elemente(li, /<p\b[^>]*\bclass="meta"[^>]*>/, 'p')[0] ?? '';
+          const zeiten = [...zeile.matchAll(/<time\b[^>]*datetime="([^"]+)"/g)].map((m) => m[1]);
+          const artikel = ziel === undefined ? undefined : artikelDaten.get(new URL(ziel, seite.url).pathname);
+          if (artikel?.veroeffentlicht === undefined || (letztes && artikel.geaendert === undefined)) {
+            funde.push(`${p}: Eintrag ${ziel} ohne Artikelseite mit article:published_time und modified_time`);
+            continue;
+          }
+          // the last date: dateModified (article:modified_time) if it is later than the publication
+          const spaeter = letztes && artikel.geaendert! > artikel.veroeffentlicht;
+          const erwartet = spaeter ? artikel.geaendert! : artikel.veroeffentlicht;
+          const wort = spaeter ? l.aktualisiert : l.veroeffentlicht;
+          if (JSON.stringify(zeiten) !== JSON.stringify([erwartet]))
+            funde.push(`${p}: ${ziel}: Daten ${JSON.stringify(zeiten)} statt [${erwartet}]`);
+          if (
+            !text(zeile).startsWith(`${wort}: `) ||
+            text(zeile).includes(spaeter ? l.veroeffentlicht : l.aktualisiert) ||
+            /Stand|Last checked/.test(text(zeile))
+          )
+            funde.push(`${p}: ${ziel}: Datumszeile „${text(zeile)}“`);
+          daten.push(zeiten[0]);
+        }
+        if (daten.length === 0) funde.push(`${p}: Artikelliste ohne Einträge`);
+        if (NEUESTE_ZUERST.test(p) && JSON.stringify(daten) !== JSON.stringify([...daten].sort().reverse()))
+          funde.push(`${p}: Daten nicht von oben nach unten älter: ${daten.join(', ')}`);
+      }
+    }
+    expect(funde).toEqual([]);
+    expect(
+      LETZTES_DATUM.filter((x) => mitListe.includes(x)),
+      'Zielgruppenseiten mit fester Lesereihenfolge',
+    ).toEqual(LETZTES_DATUM);
+    // the lists were found: both start pages, both blog overviews and target group pages of both languages
+    for (const [was, muster] of [
+      ['Startseiten', /^\/(?:en\/)?$/],
+      ['Blog-Übersichten', /^\/(?:en\/)?blog\/$/],
+      ['deutsche Zielgruppenseiten', /^\/blog\/zielgruppe\//],
+      ['englische Zielgruppenseiten', /^\/en\/blog\/audience\//],
+    ] as const)
+      expect(mitListe.filter((p) => muster.test(p)).length, `Artikellisten auf ${was}`).toBeGreaterThan(
+        was.startsWith('Start') || was.startsWith('Blog') ? 1 : 0,
+      );
   });
 
   test('the sitemap gives each article page its dateModified as lastmod, and no other page a lastmod', async ({

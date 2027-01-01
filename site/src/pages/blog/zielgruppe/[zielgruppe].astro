@@ -24,6 +24,10 @@ const artikel = zielgruppenArtikel(await alleArtikel(), zielgruppe);
 // engines: noindex here, which also keeps it out of the sitemap (astro.config.mjs)
 // and out of llms.txt.
 const leer = artikel.length === 0;
+// A page with articles but without content of its own (no `inSuche`, src/lib/labels.ts) is noindex too; it
+// keeps the language switcher and is left out of llms.txt as well.
+const titel = `Feuerstahl und Striker für ${info.name}`;
+const ueberschrift = info.inSuche ? titel : `Zielgruppe: ${info.name}`;
 
 const krumen: Krume[] = [
   { name: 'Start', pfad: pfade.start },
@@ -70,17 +74,18 @@ const jsonLd = [
 ---
 
 <Base
-  title={`Feuerstahl und Striker für ${info.name}`}
+  title={titel}
   description={description}
   jsonLd={jsonLd}
-  noindex={leer}
+  noindex={leer || !info.inSuche}
+  sprachwahlTrotzNoindex={!leer}
   zeichnungOben={zeichnungOben}
 >
   <div class="container schmal">
     <Breadcrumbs krumen={krumen} />
     {foto ? (
       <div class="seiten-kopf-bild">
-        <h1>Zielgruppe: {info.name}</h1>
+        <h1>{ueberschrift}</h1>
         <p class="lead">{info.text}</p>
         <Foto
           bild={foto.bild}
@@ -93,7 +98,7 @@ const jsonLd = [
       </div>
     ) : (
       <>
-        <h1>Zielgruppe: {info.name}</h1>
+        <h1>{ueberschrift}</h1>
         <p class="lead">{info.text}</p>
         {zeichnungOben && <BergZeichnung oben />}
       </>
@@ -109,7 +114,13 @@ const jsonLd = [
       </div>
     )}
     {!leer ? (
-      <ArtikelListe artikel={artikel} ebene={2} ohne={zielgruppe} satz={(a) => zielgruppenSatz(a, zielgruppe, 'de')} />
+      <ArtikelListe
+        artikel={artikel}
+        ebene={2}
+        ohne={zielgruppe}
+        satz={(a) => zielgruppenSatz(a, zielgruppe, 'de')}
+        letztesDatum={!!ZIELGRUPPEN[zielgruppe].zuerst}
+      />
     ) : (
       <div class="box box-info">
         <p>

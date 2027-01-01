@@ -2,9 +2,30 @@
 // scrolling, and no WCAG 2.1 A/AA violations found by axe. A caption of a photo in an article text (an em right after
 // the img in the same paragraph, .prose img + em) is visible below the photo; that it exists is checked by
 // bilder.spec.ts. Measured in both projects: the narrow and the wide layout differ.
+// Besides, the target group pages with articles that are out of search (operator's decision of 1 January 2027): online,
+// linked from the blog filter, but noindex and so no longer in the sitemap; they get the same checks as before.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import {
+  veroeffentlichte,
+  ZIELGRUPPE_EN,
+  ZIELGRUPPEN_IN_SUCHE,
+  zielgruppenMitEnglischerSeite,
+  zielgruppenPfad,
+  zielgruppenVon,
+} from './artikelquellen';
 import { seitenAusSitemap } from './hilfen';
+
+/** Target group pages out of search with published articles, German and English (path without base). */
+const AUSSERHALB_DER_SUCHE = [
+  ...Object.keys(ZIELGRUPPE_EN)
+    .filter((z) => !ZIELGRUPPEN_IN_SUCHE.includes(z))
+    .filter((z) => veroeffentlichte('de').some((a) => zielgruppenVon(a).includes(z)))
+    .map((z) => zielgruppenPfad(z, 'de')),
+  ...zielgruppenMitEnglischerSeite()
+    .filter((z) => !ZIELGRUPPEN_IN_SUCHE.includes(z))
+    .map((z) => zielgruppenPfad(z, 'en')),
+];
 
 test('the sitemap lists the main pages', async ({ request }) => {
   const seiten = await seitenAusSitemap(request);
@@ -36,8 +57,10 @@ test('the sitemap lists the main pages', async ({ request }) => {
 
 test('all pages are accessible and intact', async ({ page, request }) => {
   test.setTimeout(120_000);
-  const seiten = await seitenAusSitemap(request);
-  expect(seiten.length).toBeGreaterThan(5);
+  const sitemap = await seitenAusSitemap(request);
+  expect(sitemap.length).toBeGreaterThan(5);
+  expect(AUSSERHALB_DER_SUCHE.length, 'Zielgruppenseiten außerhalb der Suche').toBeGreaterThan(0);
+  const seiten = [...sitemap, ...AUSSERHALB_DER_SUCHE.filter((p) => !sitemap.some((s) => s.endsWith(`/${p}`)))];
 
   for (const pfad of seiten) {
     await test.step(pfad, async () => {

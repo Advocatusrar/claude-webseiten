@@ -65,9 +65,20 @@ Anzahl im Aufklapper („Alle 23 Quellen“ / „All 23 sources“), in beiden S
 **Datumsanzeige:** `dateModified` im JSON-LD, `article:modified_time` und `lastmod` in der Sitemap sind das spätere
 Datum aus `updatedDate ?? stand` und `pubDate` (`zuletztGeaendert()` in `src/lib/blog.ts`), nie früher als
 `datePublished`. Die Fußzeile „Stand dieser Seite“ / „Page last checked“ bleibt bei `updatedDate ?? stand`, sie
-bedeutet „geprüft“, nicht „veröffentlicht“. Die Datumszeile unter der Überschrift zeigt „Stand“, „Autor“, falls
-vorhanden „Aktualisiert“ und, nur wenn `pubDate` nach `updatedDate ?? stand` liegt (zum Beispiel bei einer
-Übersetzung), zuletzt „Veröffentlicht“ („Published“). Das letzte `<time>` der Zeile ist dann `dateModified`.
+bedeutet „geprüft“, nicht „veröffentlicht“. Die Datumszeile unter der Überschrift zeigt (Entscheidung vom
+01.01.2027) in dieser Reihenfolge „Veröffentlicht“ (`pubDate`), „Aktualisiert“ und „Autor“. „Aktualisiert“ steht nur
+da, wenn `dateModified` später ist als `pubDate`, und nennt genau dieses Datum (`aktualisiertAm()` in `src/lib/blog.ts`;
+ohne `updatedDate` also `stand`). Das letzte `<time>` der Zeile ist so immer `dateModified`. Artikellisten („Neueste
+Artikel“, Blog-Übersicht, Zielgruppenseiten) zeigen „Veröffentlicht“ mit `pubDate`. Ausnahme (Entscheidung vom
+01.01.2027): Auf Zielgruppenseiten mit fester Lesereihenfolge (`zuerst` in `ZIELGRUPPEN`, heute Einsteiger) zeigt jeder
+Eintrag nur sein letztes Datum, also „Aktualisiert“ mit `dateModified`, ohne spätere Aktualisierung „Veröffentlicht“ mit
+`pubDate` (`letztesDatum` in `ArtikelListe.astro`). Englisch „Published“, „Updated“, „Author“.
+
+Ein Datum aus der Komponente `Datum` (`<time>`) bricht nicht in sich um, in beiden Sprachen; Daten als bloßer Text
+(Fließtext, Tabellentitel, `data-label`) und Angaben nur aus Monat und Jahr sind nicht gemeint (Entscheidung vom
+01.01.2027). Ist die Zeile schmaler als das Datum (große Schrift), darf es umbrechen. In der Datumszeile des Artikels
+bleiben Wort und Wert zusammen (`.zusammen`), ein Umbruch am „·“ ist erlaubt. Ein Satzzeichen direkt am `<time>` steht
+mit ihm in `.zusammen.mit-zeichen`.
 
 Beginnt ein Artikel mit „Kurz gesagt“, liegt bei 390 × 844 px der erste Punkt ganz im ersten Bildschirm (18.12.2026). Bei
 „Feuerstahl richtig benutzen“ endet dort der ganze Abschnitt (23.12.2026). Ausnahme nur auf Deutsch: Er darf bis 860 px
@@ -115,6 +126,13 @@ deutschen.
 
 Warnhinweise zum Tragen um den Hals stehen nur im Kinderartikel. Einen Hinweis, dass der Stab bei gedehnter Schnur
 abrutschen kann, gibt es nicht (Entscheidung vom 27.12.2026).
+
+**Zielgruppenseiten in der Suche** (Entscheidung vom 01.01.2027): Nur Einsteiger und Linkshänder bleiben in der Suche
+(`inSuche` in `ZIELGRUPPEN`), ihre H1 ist der Seitentitel („Feuerstahl und Striker für Einsteiger“). Alle anderen
+Zielgruppenseiten sind in beiden Sprachen `noindex` und damit nicht in der Sitemap; Filter, Tags und Links bleiben,
+Umschalter und `hreflang` siehe `englisch.md`. Auch `llms.txt` nennt unter „Zielgruppen“ nur die Seiten in der Suche.
+Eine Zielgruppe bekommt `inSuche` erst mit eigenem Inhalt;
+die Linkshänder-Seite hat es vorab, ihr Inhalt folgt (M21 im Umsetzungsauftrag vom 31.12.2026).
 
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei

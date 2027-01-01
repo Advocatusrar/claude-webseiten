@@ -39,7 +39,8 @@ const artikelFelder = {
   description: z.string().min(50).max(160),
   pubDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
-  // Date the facts in this article were last checked; shown as "Stand" on the page.
+  // Date the facts in this article were last checked; shown in the footer as "Stand dieser Seite"
+  // (unless `updatedDate` is set), in the Markdown version and in llms.txt.
   stand: z.coerce.date(),
   autor: z.string().default(SITE.betreiber.name),
   themen: z.array(themen).min(1),
@@ -333,6 +334,8 @@ const produkttextFelder = {
   h1: z.string().trim().min(1),
   title: z.string().max(70),
   description: z.string().min(50).max(160),
+  // The visible sentence under the H1; without it the page shows `description`.
+  einleitung: z.string().trim().min(1).optional(),
   // Date the facts of the page were last checked ("Stand" in the footer).
   stand: z.coerce.date(),
   // The page stays out of search engines until the operator releases it. Safe default: a product text without the

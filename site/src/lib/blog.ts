@@ -102,9 +102,14 @@ export function zuletztGeaendert(a: ArtikelAlle): Date {
   return geaendert.getTime() < a.data.pubDate.getTime() ? a.data.pubDate : geaendert;
 }
 
-/** True if the article was published after its last check or update; its meta line then ends with the publication date. */
-export function spaeterVeroeffentlicht(a: ArtikelAlle): boolean {
-  return a.data.pubDate.getTime() > (a.data.updatedDate ?? a.data.stand).getTime();
+/**
+ * The date behind "Updated" in the meta line of an article: `zuletztGeaendert()` if it is later than the publication
+ * date, otherwise none (the publication date is then the date of the last change). So the last date of the line is
+ * always dateModified.
+ */
+export function aktualisiertAm(a: ArtikelAlle): Date | undefined {
+  const geaendert = zuletztGeaendert(a);
+  return geaendert.getTime() > a.data.pubDate.getTime() ? geaendert : undefined;
 }
 
 /**

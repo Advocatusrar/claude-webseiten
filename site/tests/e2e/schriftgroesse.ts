@@ -306,6 +306,41 @@ export const KOPF = {
 } as const;
 
 /**
+ * The check of the dates the site shows as <time> (datum-zeile.spec.ts; operator, 1 January 2027: such a date never
+ * breaks within itself): one page per kind of place, the languages taking turns where both share the markup: an article
+ * of each language (date line, sources, footer; the page of the test method has no other date than that footer), each
+ * start page (lists of articles, data line), the calculators, the set finder, a product page and the page of useless
+ * knowledge (the dates of its examples of shops). Each at breiten with the default font size, and at doppelt.breiten
+ * with root font size 200 % (set after loading, so in the same page load) on doppelt.seiten: the pages
+ * projekt-gleich.spec.ts compares at that size anyway (messfaelle), to add no case there.
+ */
+export const DATUMSZEILEN = {
+  seiten: [
+    'blog/feuerstahl-benutzen/',
+    'en/blog/how-to-use-a-ferro-rod/',
+    STARTSEITEN.de,
+    STARTSEITEN.en,
+    'rechner/',
+    'en/set-finder/',
+    'vergleichstest/forest-fundamentals-beast-8-zoll/',
+    'en/useless-knowledge/',
+  ],
+  breiten: BREITEN_ALLE_SEITEN,
+  doppelt: {
+    schrift: VERDOPPELUNGEN[1],
+    breiten: [320],
+    seiten: [
+      'blog/feuerstahl-benutzen/',
+      STARTSEITEN.de,
+      STARTSEITEN.en,
+      'rechner/',
+      'vergleichstest/forest-fundamentals-beast-8-zoll/',
+      'en/useless-knowledge/',
+    ],
+  },
+} as const;
+
+/**
  * Every page, type size and width the specs above load, one entry per page and type size with all its widths in
  * ascending order. alleSeiten are the pages of the check of every page, tabellenSeiten those with stacked tables
  * (both from seitenliste.ts).
@@ -335,6 +370,9 @@ export function messfaelle(alleSeiten: readonly string[], tabellenSeiten: readon
     for (const v of VERDOPPELUNGEN) dazu(pfad, v, STARTSEITEN_DOPPELT.breiten);
   for (const pfad of DOPPELT_GEMELDET.seiten) for (const v of VERDOPPELUNGEN) dazu(pfad, v, DOPPELT_GEMELDET.breiten);
   dazu(ZIELGRUPPE_KOPF.pfad, ZIELGRUPPE_KOPF.schrift, [ZIELGRUPPE_KOPF.breite]);
+  for (const pfad of DATUMSZEILEN.seiten) dazu(pfad, SCHRIFTEN[0], DATUMSZEILEN.breiten);
+  for (const pfad of DATUMSZEILEN.doppelt.seiten)
+    dazu(pfad, DATUMSZEILEN.doppelt.schrift, DATUMSZEILEN.doppelt.breiten);
   dazu(KOPF.seite, SCHRIFTEN[0], [KOPF.schmal, KOPF.grenze - 1, ...KOPF.breit]);
   dazu(KOPF.vergleich, SCHRIFTEN[0], [KOPF.schmal]);
   return [...faelle.values()];

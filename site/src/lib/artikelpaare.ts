@@ -15,7 +15,8 @@
 // - The English page of a target group exists for every target group with at least one published
 //   English article (src/pages/en/blog/audience/[audience].astro), under its English id from
 //   ZIELGRUPPEN_EN. The German page exists for every target group (it is noindex while empty, which
-//   the pages handle with gegenstueckNoindex).
+//   the pages handle with gegenstueckNoindex). A group without `inSuche` (labels.ts) is noindex in both languages and
+//   keeps the switcher (sprachwahlTrotzNoindex in Base.astro).
 import { alleArtikel, alleArtikelEn, fuerZielgruppe, type Artikel, type ArtikelEn } from './blog';
 import { ZIELGRUPPEN_EN, ZIELGRUPPEN_IDS } from './labels';
 import { produktseitenPfade } from './produktseiten';

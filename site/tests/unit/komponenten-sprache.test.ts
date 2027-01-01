@@ -1,7 +1,9 @@
 // Components that behave per language, rendered with the Astro container at a German or an English
 // address (docs/spec-englisch.md and site/CLAUDE.md, "Englische Fassung"):
 // - Base.astro: hreflang alternates, og:locale:alternate and language switcher only for a page pair
-//   where neither page is noindex (noindex, gegenstueckNoindex); pairs are the named pages of SEITEN and the
+//   where neither page is noindex (noindex, gegenstueckNoindex); with sprachwahlTrotzNoindex (the target group pages
+//   kept out of search, operator's decision of 1 January 2027) such a pair keeps the switcher alone, still without
+//   hreflang and og:locale:alternate, and a page without counterpart gets none; pairs are the named pages of SEITEN and the
 //   articles and target groups of the content collections (src/lib/artikelpaare.ts), read here from the files
 //   (tests/e2e/artikelquellen.ts), so a German article without English version has neither (checked with a synthetic
 //   published German article added to the collection: since 1fdd7b5 every published German article is translated);
@@ -122,6 +124,63 @@ describe('Base: hreflang and language switcher', () => {
     expect(alternates(html)).toEqual([]);
     expect(altLocale(html)).toEqual([]);
     expect(sprachwahl(html)).toEqual([]);
+  });
+
+  describe('sprachwahlTrotzNoindex: the switcher of a pair kept out of search', () => {
+    /** The links of the switcher as "hreflang href", the current one marked. */
+    const umschalter = (html: string) =>
+      [...html.matchAll(/<nav\b[^>]*class="sprachwahl"[^>]*>([\s\S]*?)<\/nav>/g)].map((m) =>
+        tags(m[1], 'a').map((a) => `${a.hreflang} ${a.href}${a['aria-current'] === 'page' ? ' current' : ''}`),
+      );
+    const kanonisch = (html: string) => tags(html, 'link').filter((l) => l.rel === 'canonical');
+    const robots = (html: string) => tags(html, 'meta').filter((m) => m.name === 'robots');
+    const PAAR = { de: 'blog/zielgruppe/outdoor/', en: 'en/blog/audience/outdoor/' };
+
+    it('with noindex: the switcher to both versions, but noindex, no canonical, no hreflang and no other locale', async () => {
+      for (const pfad of [PAAR.de, PAAR.en]) {
+        const html = await seite(pfad, { noindex: true, sprachwahlTrotzNoindex: true });
+        expect(robots(html), pfad).toEqual([{ name: 'robots', content: 'noindex' }]);
+        expect(kanonisch(html), pfad).toEqual([]);
+        expect(alternates(html), pfad).toEqual([]);
+        expect(altLocale(html), pfad).toEqual([]);
+        expect(umschalter(html), pfad).toEqual([
+          [
+            `de ${url(PAAR.de)}${pfad === PAAR.de ? ' current' : ''}`,
+            `en ${url(PAAR.en)}${pfad === PAAR.en ? ' current' : ''}`,
+          ],
+        ]);
+      }
+    });
+
+    it('with gegenstueckNoindex: the switcher, the canonical address, no hreflang and no other locale', async () => {
+      const html = await seite(PAAR.en, { gegenstueckNoindex: true, sprachwahlTrotzNoindex: true });
+      expect(robots(html)).toEqual([]);
+      expect(kanonisch(html)).toHaveLength(1);
+      expect(alternates(html)).toEqual([]);
+      expect(altLocale(html)).toEqual([]);
+      expect(umschalter(html)).toEqual([[`de ${url(PAAR.de)}`, `en ${url(PAAR.en)} current`]]);
+    });
+
+    it('on an indexable pair it changes nothing: hreflang, the other locale and the switcher as without it', async () => {
+      for (const pfad of [PAAR.de, 'impressum/']) {
+        const mit = await seite(pfad, { sprachwahlTrotzNoindex: true });
+        const ohne = await seite(pfad);
+        expect(alternates(mit), pfad).toHaveLength(3);
+        expect(alternates(mit), pfad).toEqual(alternates(ohne));
+        expect(altLocale(mit), pfad).toEqual(altLocale(ohne));
+        expect(umschalter(mit), pfad).toEqual(umschalter(ohne));
+        expect(umschalter(mit), pfad).toHaveLength(1);
+      }
+    });
+
+    it('on a page without counterpart it adds no switcher', async () => {
+      for (const pfad of ['gibt-es-nicht/', 'en/gibt-es-nicht/', 'blog/zielgruppe/hersteller/']) {
+        const html = await seite(pfad, { noindex: true, sprachwahlTrotzNoindex: true });
+        expect(umschalter(html), pfad).toEqual([]);
+        expect(alternates(html), pfad).toEqual([]);
+        expect(altLocale(html), pfad).toEqual([]);
+      }
+    });
   });
 
   it('names both versions and the other locale on both pages of every article and target group pair of the collections, with the switcher', async () => {

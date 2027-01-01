@@ -1,8 +1,9 @@
 ---
 // English target group page (/en/blog/audience/<id-en>/), translation of
 // src/pages/blog/zielgruppe/[zielgruppe].astro. It exists only for audiences with at least one
-// published English article, so it is never empty and always indexable; its German counterpart can be
-// empty (noindex), then the pair is dropped on both sides (gegenstueckNoindex).
+// published English article, so it is never empty. It is indexable only for the target groups with content of
+// their own (`inSuche` in ZIELGRUPPEN, src/lib/labels.ts); the others are noindex and keep the language switcher.
+// The German counterpart can be empty (noindex), then the pair is dropped on both sides (gegenstueckNoindex).
 import type { GetStaticPaths, ImageMetadata } from 'astro';
 import Base from '../../../../layouts/Base.astro';
 import ArtikelListe from '../../../../components/ArtikelListe.astro';
@@ -14,6 +15,7 @@ import kaminfeuer from '../../../../assets/bilder/kaminfeuer.jpg';
 import { SITE_EN } from '../../../../site';
 import { alleArtikel, alleArtikelEn, fuerZielgruppe, zielgruppenArtikel, zielgruppenSatz } from '../../../../lib/blog';
 import {
+  ZIELGRUPPEN,
   ZIELGRUPPEN_EN,
   ZIELGRUPPEN_IDS,
   zielgruppenBeschreibung,
@@ -39,6 +41,9 @@ const artikel = zielgruppenArtikel(alle, zielgruppe);
 const weitere = ZIELGRUPPEN_IDS.filter((z) => z !== zielgruppe && fuerZielgruppe(alle, z).length > 0);
 // The German page of this target group is noindex while it has no German article.
 const deLeer = fuerZielgruppe(await alleArtikel(), zielgruppe).length === 0;
+const inSuche = ZIELGRUPPEN[zielgruppe].inSuche;
+const titel = `Ferro rods and strikers for ${info.name.toLowerCase()}`;
+const ueberschrift = inSuche ? titel : `Audience: ${info.name}`;
 
 const krumen: Krume[] = [
   { name: UI.en.seiten.start, pfad: pfadeEn.start },
@@ -85,17 +90,19 @@ const jsonLd = [
 ---
 
 <Base
-  title={`Ferro rods and strikers for ${info.name.toLowerCase()}`}
+  title={titel}
   description={description}
   jsonLd={jsonLd}
+  noindex={!inSuche}
   gegenstueckNoindex={deLeer}
+  sprachwahlTrotzNoindex={!deLeer}
   zeichnungOben={zeichnungOben}
 >
   <div class="container schmal">
     <Breadcrumbs krumen={krumen} />
     {foto ? (
       <div class="seiten-kopf-bild">
-        <h1>Audience: {info.name}</h1>
+        <h1>{ueberschrift}</h1>
         <p class="lead">{info.text}</p>
         <Foto
           bild={foto.bild}
@@ -108,7 +115,7 @@ const jsonLd = [
       </div>
     ) : (
       <>
-        <h1>Audience: {info.name}</h1>
+        <h1>{ueberschrift}</h1>
         <p class="lead">{info.text}</p>
         {zeichnungOben && <BergZeichnung oben />}
       </>
@@ -123,7 +130,13 @@ const jsonLd = [
         </p>
       </div>
     )}
-    <ArtikelListe artikel={artikel} ebene={2} ohne={zielgruppe} satz={(a) => zielgruppenSatz(a, zielgruppe, 'en')} />
+    <ArtikelListe
+      artikel={artikel}
+      ebene={2}
+      ohne={zielgruppe}
+      satz={(a) => zielgruppenSatz(a, zielgruppe, 'en')}
+      letztesDatum={!!ZIELGRUPPEN[zielgruppe].zuerst}
+    />
     {weitere.length > 0 && (
       <>
         <h2>More audiences</h2>

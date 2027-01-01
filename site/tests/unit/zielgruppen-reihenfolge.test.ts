@@ -21,6 +21,13 @@
 // - the pages rendered with synthetic collections, so the zuerst article is never the newest: the target group pages of
 //   both languages, a `zuerst` that is a draft or missing, and the blog overview, home page and RSS feeds unchanged and
 //   without a sentence.
+// - the date on the cards (operator's decision of 1 January 2027, .claude/rules/artikel.md „Datumsanzeige“): on the page
+//   of a group with a `zuerst` (a fixed reading order) every card, in the zuerst part and after it, shows only its last
+//   date, „Aktualisiert: <dateModified>“ / "Updated: …" when it was changed after its publication (aktualisiertAm in
+//   src/lib/blog.ts: updatedDate, or without it a later `stand`), otherwise „Veröffentlicht: <pubDate>“ / "Published: …";
+//   one <time> per card, written in the language of the page. A translation published after the check date of its
+//   original shows its own publication. The pages of groups without `zuerst`, the blog overviews and the home pages show
+//   „Veröffentlicht“ with pubDate on every card, also for changed articles. The real pages: tests/e2e/artikel.spec.ts.
 // The browser tests in tests/e2e/zielgruppen.spec.ts compare the linked articles as a sorted set (no order).
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -112,7 +119,15 @@ afterEach(() => {
 function eintrag<S extends Name>(
   name: S,
   id: string,
-  daten: { pubDate: string; zielgruppen: Zielgruppe[]; title?: string; draft?: boolean; original?: string },
+  daten: {
+    pubDate: string;
+    zielgruppen: Zielgruppe[];
+    title?: string;
+    draft?: boolean;
+    original?: string;
+    stand?: string;
+    updatedDate?: string;
+  },
 ): S extends 'blog' ? Artikel : ArtikelEn {
   const schema = collections[name].schema as unknown as { parse: (wert: unknown) => unknown };
   return {
@@ -623,4 +638,188 @@ describe('pages with synthetic collections (the zuerst article is never the newe
     }
     expect(funde).toEqual(erwartet);
   });
+});
+
+// --- the date on the cards (1 January 2027) --------------------------------------------------------------------------
+
+describe('the date on the cards: only the last one on the pages of groups with zuerst', () => {
+  // all for beginners and outdoor; per article its dates and the last date its card shows on the beginners page, as
+  // label, day and the day as the page writes it (written out)
+  const FAELLE = {
+    de: [
+      // published, never changed
+      {
+        id: 'frisch',
+        pubDate: '2026-11-30',
+        stand: '2026-11-30',
+        letztes: ['Veröffentlicht', '2026-11-30', '30. November 2026'],
+      },
+      // checked later, no updatedDate: the check date
+      {
+        id: 'geprueft',
+        pubDate: '2026-11-20',
+        stand: '2026-12-05',
+        letztes: ['Aktualisiert', '2026-12-05', '5. Dezember 2026'],
+      },
+      // updatedDate counts instead of a later stand
+      {
+        id: 'ueberarbeitet',
+        pubDate: '2026-11-10',
+        stand: '2026-12-10',
+        updatedDate: '2026-12-01',
+        letztes: ['Aktualisiert', '2026-12-01', '1. Dezember 2026'],
+      },
+      // a stand before the publication changes nothing
+      {
+        id: 'frueher',
+        pubDate: '2026-11-05',
+        stand: '2026-11-01',
+        letztes: ['Veröffentlicht', '2026-11-05', '5. November 2026'],
+      },
+    ],
+    en: [
+      // translated after the check date of its original: its own publication
+      {
+        id: 'fresh',
+        original: 'frisch',
+        pubDate: '2026-12-03',
+        stand: '2026-11-30',
+        letztes: ['Published', '2026-12-03', '3 December 2026'],
+      },
+      {
+        id: 'checked',
+        original: 'geprueft',
+        pubDate: '2026-12-02',
+        stand: '2026-12-20',
+        letztes: ['Updated', '2026-12-20', '20 December 2026'],
+      },
+      {
+        id: 'revised',
+        original: 'ueberarbeitet',
+        pubDate: '2026-12-01',
+        stand: '2026-12-01',
+        updatedDate: '2026-12-15',
+        letztes: ['Updated', '2026-12-15', '15 December 2026'],
+      },
+      {
+        id: 'earlier',
+        original: 'frueher',
+        pubDate: '2026-11-28',
+        stand: '2026-11-28',
+        letztes: ['Published', '2026-11-28', '28 November 2026'],
+      },
+    ],
+  } as const;
+  const VEROEFFENTLICHT = { de: 'Veröffentlicht', en: 'Published' } as const;
+  /** The day as the page writes it, for the publication dates of the cases, written out. */
+  const TAG: Record<string, string> = {
+    '2026-11-30': '30. November 2026',
+    '2026-11-20': '20. November 2026',
+    '2026-11-10': '10. November 2026',
+    '2026-11-05': '5. November 2026',
+    '2026-12-03': '3 December 2026',
+    '2026-12-02': '2 December 2026',
+    '2026-12-01': '1 December 2026',
+    '2026-11-28': '28 November 2026',
+  };
+
+  function aufbauen() {
+    stand.ersetzt = {
+      blog: FAELLE.de.map(({ id, letztes: _, ...d }) =>
+        eintrag('blog', id, { ...d, zielgruppen: ['einsteiger', 'outdoor'] }),
+      ),
+      'blog-en': FAELLE.en.map(({ id, letztes: _, ...d }) =>
+        eintrag('blog-en', id, { ...d, zielgruppen: ['einsteiger', 'outdoor'] }),
+      ),
+    };
+    // a fixed reading order for beginners only: the oldest article first
+    konfiguration({ einsteiger: 'frueher' });
+  }
+
+  /** Per card of the first article list after `ab`: its link, the label before the date, the days and the date text. */
+  function kartenDaten(html: string, ab: string) {
+    const liste = listenHtml(html, ab);
+    expect(liste, `article list after „${ab}“`).not.toBe('');
+    return [
+      ...liste.matchAll(/<li\b[^>]*>\s*<h[23]\b[^>]*>\s*(<a\b[^>]*>)[\s\S]*?<p class="meta">([\s\S]*?)<\/p>/g),
+    ].map((m) => ({
+      link: tags(m[1], 'a')[0].href,
+      zeiten: tags(m[2], 'time').map((t) => t.datetime),
+      zeile: text(m[2].replace(/<span\b[\s\S]*$/, '')),
+    }));
+  }
+
+  const letzteDaten = (sprache: Sprache, reihenfolge: readonly string[]) =>
+    reihenfolge.map((id) => {
+      const [label, tag, datum] = FAELLE[sprache].find((f) => f.id === id)!.letztes;
+      return { link: url(artikelPfad(sprache, id)), zeiten: [tag], zeile: `${label}: ${datum}` };
+    });
+  const veroeffentlicht = (sprache: Sprache, reihenfolge: readonly string[]) =>
+    reihenfolge.map((id) => {
+      const { pubDate } = FAELLE[sprache].find((f) => f.id === id)!;
+      return {
+        link: url(artikelPfad(sprache, id)),
+        zeiten: [pubDate],
+        zeile: `${VEROEFFENTLICHT[sprache]}: ${TAG[pubDate]}`,
+      };
+    });
+  const ORDNUNG = {
+    einsteiger: {
+      de: ['frueher', 'frisch', 'geprueft', 'ueberarbeitet'],
+      en: ['earlier', 'fresh', 'checked', 'revised'],
+    },
+    neuesteZuerst: {
+      de: ['frisch', 'geprueft', 'ueberarbeitet', 'frueher'],
+      en: ['fresh', 'checked', 'revised', 'earlier'],
+    },
+  } as const;
+
+  it('test data: both kinds of card occur in both languages, in the zuerst part and after it', () => {
+    for (const sprache of ['de', 'en'] as const) {
+      const labels = FAELLE[sprache].map((f) => f.letztes[0]);
+      expect(labels.filter((l) => l === VEROEFFENTLICHT[sprache]).length, sprache).toBe(2);
+      expect(new Set(labels).size, sprache).toBe(2);
+      // the zuerst article is not the newest, so the order of the page is not the date order
+      expect(ORDNUNG.einsteiger[sprache][0], sprache).not.toBe(ORDNUNG.neuesteZuerst[sprache][0]);
+      // every card after the first: one of each kind on the beginners page after the zuerst part
+      const danach = ORDNUNG.einsteiger[sprache]
+        .slice(1)
+        .map((id) => FAELLE[sprache].find((f) => f.id === id)!.letztes[0]);
+      expect(new Set(danach).size, sprache).toBe(2);
+    }
+  });
+
+  it.each(['de', 'en'] as const)(
+    '%s: the beginners page (zuerst) shows on every card only its last date, „Aktualisiert“ or „Veröffentlicht“',
+    async (sprache) => {
+      aufbauen();
+      const html =
+        sprache === 'en'
+          ? await rendern(ZielgruppeEn, seitenPfad('en', 'einsteiger'), { audience: ZIELGRUPPEN_EN.einsteiger.id })
+          : await rendern(ZielgruppeDe, seitenPfad('de', 'einsteiger'), { zielgruppe: 'einsteiger' });
+      expect(kartenDaten(html, '<main')).toEqual(letzteDaten(sprache, ORDNUNG.einsteiger[sprache]));
+    },
+  );
+
+  it.each(['de', 'en'] as const)(
+    '%s: the outdoor page (no zuerst), the blog overview and the home page show „Veröffentlicht“ with pubDate on every card',
+    async (sprache) => {
+      aufbauen();
+      const outdoor =
+        sprache === 'en'
+          ? await rendern(ZielgruppeEn, seitenPfad('en', 'outdoor'), { audience: ZIELGRUPPEN_EN.outdoor.id })
+          : await rendern(ZielgruppeDe, seitenPfad('de', 'outdoor'), { zielgruppe: 'outdoor' });
+      const blog = await rendern(sprache === 'en' ? BlogEn : BlogDe, sprache === 'en' ? pfadeEn.blog : pfade.blog);
+      const start = await rendern(sprache === 'en' ? StartEn : StartDe, sprache === 'en' ? pfadeEn.start : pfade.start);
+      const erwartet = veroeffentlicht(sprache, ORDNUNG.neuesteZuerst[sprache]);
+      // the home page shows the newest few („Neueste Artikel“), at least the two newest of them changed ones
+      const neueste = kartenDaten(start, 'aria-labelledby="neueste"');
+      expect(neueste.length, 'cards on the home page').toBeGreaterThanOrEqual(3);
+      expect({
+        outdoor: kartenDaten(outdoor, '<main'),
+        blog: kartenDaten(blog, '<main'),
+        start: neueste,
+      }).toEqual({ outdoor: erwartet, blog: erwartet, start: erwartet.slice(0, neueste.length) });
+    },
+  );
 });

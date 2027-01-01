@@ -69,7 +69,7 @@ Diese Fragen will ich mit Quellen und eigenen Tests klären. Bis dahin sind sie 
 Solange es keine geprüften Aussagen gibt, ist dein eigener Versuch der beste Anhaltspunkt, den du hast. Im Laden kannst du Griff und Größe prüfen, wenn du das Produkt in die Hand nehmen darfst. Funken schlägst du erst zu Hause, draußen und an einem sicheren Platz.
 
 1. **Hände verteilen.** Probier beide Varianten: Striker links und Stab rechts, dann umgekehrt. Nimm die Verteilung, bei der du ruhig und kontrolliert ziehen kannst.
-2. **Beide Haltungen testen.** Du kannst den Striker über den ruhig gehaltenen Stab ziehen, vom Körper weg. Oder du hältst den Striker ruhig über dem Zunder und ziehst den Stab an ihm entlang zurück. Mehr zu den Haltungen steht im Artikel [Striker kaufen: Worauf du achten solltest](../striker-worauf-achten/).
+2. **Beide Haltungen testen.** Du kannst den Striker über den ruhig gehaltenen Stab ziehen, vom Körper weg. Oder du hältst den Striker ruhig über dem Zunder und ziehst den Stab an ihm entlang zurück. Mehr zu den Haltungen steht im Artikel [Striker für Feuerstahl: worauf achten?](../striker-worauf-achten/).
 3. **Griff prüfen.** Hat der Griff Mulden, eine Daumenauflage oder einen Haken, prüf, ob sie in deiner Hand an der richtigen Stelle liegen und beim kräftigen Zug nicht drücken.
 4. **Kante finden.** Es muss klar sein, welche Kante des Strikers zum Funken gedacht ist. Prüf, ob du genau diese Kante auch in deiner Hand sauber auf den Stab setzen kannst.
 5. **Mit Handschuhen.** Wiederhol den Versuch mit den Handschuhen, die du draußen trägst.

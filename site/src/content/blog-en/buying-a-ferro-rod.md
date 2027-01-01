@@ -213,7 +213,7 @@ A US patent for a survival tool describes ignition rods as highly susceptible to
 
 ## What do you need besides the rod?
 
-- **Striker:** The article [Buying a striker: what to look for](../buying-a-striker/) explains what to look for in a striker.
+- **Striker:** The article [Ferro rod striker: what to look for](../buying-a-striker/) explains what to look for in a striker.
 
   ![Bar chart: usable striker handle without cord, a selection of five strikers. Light My Fire Army 3.0 cm, Wildo Fire-Flash Pro Large 4.5 cm, Exotac polySTRIKER XL 5.0 cm, Lebe die Wildnis XXL 5.5 cm, Sharpal 129N 9.0 cm.](../../assets/bilder/striker-griff-auswahl-en.svg)
 

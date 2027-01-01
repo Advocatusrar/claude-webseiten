@@ -9,7 +9,10 @@
 //   Testergebnissen.“), and is noindex as well. Its English text (ZIELGRUPPEN_EN, „Content for manufacturers will
 //   follow.“) is not rendered by any page, as the English page has no empty branch; both texts are checked as they stand
 //   in src/lib/labels.ts.
-// - A group with a published article lists it, is indexable and shows no hint.
+// - A group with a published article lists it and shows no hint. It is indexable only if it stays in search
+//   (Einsteiger, Linkshänder: `inSuche`, operator's decision of 1 January 2027); any other is noindex without canonical
+//   (the whole matrix of search, switcher and hreflang: zielgruppen-suche.test.ts). A group in search without a
+//   published article (Linkshänder with its draft here) is noindex all the same.
 // English: /en/blog/audience/<id-en>/ exists only for groups with a published English article (getStaticPaths of
 // src/pages/en/blog/audience/[audience].astro, the page has no empty branch), so it has no empty case; checked here
 // with the same synthetic collections, as the real ones may at some point cover every group.
@@ -62,8 +65,9 @@ function eintrag<S extends 'blog' | 'blog-en'>(
   } as unknown as S extends 'blog' ? Artikel : ArtikelEn;
 }
 
-/** The one group with a published article; Linkshänder has a draft only. */
+/** The groups with a published article, one out of search and one in it; Linkshänder (in search) has a draft only. */
 const MIT_ARTIKEL: Zielgruppe = 'outdoor';
+const IN_SUCHE_MIT_ARTIKEL: Zielgruppe = 'einsteiger';
 const VEROEFFENTLICHT = { id: 'synthetisch-veroeffentlicht', title: 'Ein veröffentlichter Artikel für draußen' };
 const ENTWURF = { id: 'synthetisch-entwurf', title: 'Ein Entwurf nur für Linkshänder' };
 
@@ -80,7 +84,10 @@ const SITE_URL = 'https://www.example.org';
 let container: AstroContainer;
 beforeAll(async () => {
   sammlung.blog = [
-    eintrag('blog', VEROEFFENTLICHT.id, { title: VEROEFFENTLICHT.title, zielgruppen: [MIT_ARTIKEL] }),
+    eintrag('blog', VEROEFFENTLICHT.id, {
+      title: VEROEFFENTLICHT.title,
+      zielgruppen: [MIT_ARTIKEL, IN_SUCHE_MIT_ARTIKEL],
+    }),
     eintrag('blog', ENTWURF.id, { title: ENTWURF.title, zielgruppen: ['linkshaender'], draft: true }),
   ];
   sammlung['blog-en'] = [
@@ -134,7 +141,9 @@ async function seite(zielgruppe: Zielgruppe) {
   };
 }
 
-const LEER_AUSSER_HERSTELLER = ZIELGRUPPEN_IDS.filter((z) => z !== 'hersteller' && z !== MIT_ARTIKEL);
+const LEER_AUSSER_HERSTELLER = ZIELGRUPPEN_IDS.filter(
+  (z) => z !== 'hersteller' && z !== MIT_ARTIKEL && z !== IN_SUCHE_MIT_ARTIKEL,
+);
 
 describe('German target group page without a published article', () => {
   it('test data: the pages see only the published article, Linkshänder has a draft only', async () => {
@@ -144,6 +153,10 @@ describe('German target group page without a published article', () => {
       ['linkshaender'],
     ]);
     expect(LEER_AUSSER_HERSTELLER).toContain('linkshaender');
+    // an empty group that stays in search, and a group with an article in search and out of it
+    expect(ZIELGRUPPEN.linkshaender.inSuche, 'linkshaender in search').toBe(true);
+    expect(ZIELGRUPPEN[IN_SUCHE_MIT_ARTIKEL].inSuche, `${IN_SUCHE_MIT_ARTIKEL} in search`).toBe(true);
+    expect(ZIELGRUPPEN[MIT_ARTIKEL].inSuche, `${MIT_ARTIKEL} in search`).toBeUndefined();
   });
 
   it.each(LEER_AUSSER_HERSTELLER)(
@@ -180,16 +193,26 @@ describe('German target group page without a published article', () => {
     expect(istNoindex(s.html), 'noindex').toBe(true);
   });
 
-  it(`${MIT_ARTIKEL} (with a published article): lists it, no hint, indexable with canonical`, async () => {
-    const s = await seite(MIT_ARTIKEL);
+  it(`${IN_SUCHE_MIT_ARTIKEL} (in search, with a published article): lists it, no hint, indexable with canonical`, async () => {
+    const s = await seite(IN_SUCHE_MIT_ARTIKEL);
     expect(s.links).toContain(url(pfade.artikel(VEROEFFENTLICHT.id)));
     expect(s.text).toContain(VEROEFFENTLICHT.title);
     expect(s.hinweis, 'Hinweis').toBeUndefined();
     expect(s.text).not.toContain(ALLGEMEIN_ANFANG);
     expect(istNoindex(s.html), 'noindex').toBe(false);
     expect(tags(s.html, 'link').filter((l) => l.rel === 'canonical')).toEqual([
-      { rel: 'canonical', href: new URL(url(pfade.zielgruppe(MIT_ARTIKEL)), SITE_URL).href },
+      { rel: 'canonical', href: new URL(url(pfade.zielgruppe(IN_SUCHE_MIT_ARTIKEL)), SITE_URL).href },
     ]);
+  });
+
+  it(`${MIT_ARTIKEL} (out of search, with a published article): lists it, no hint, but noindex without canonical`, async () => {
+    const s = await seite(MIT_ARTIKEL);
+    expect(s.links).toContain(url(pfade.artikel(VEROEFFENTLICHT.id)));
+    expect(s.text).toContain(VEROEFFENTLICHT.title);
+    expect(s.hinweis, 'Hinweis').toBeUndefined();
+    expect(s.text).not.toContain(ALLGEMEIN_ANFANG);
+    expect(istNoindex(s.html), 'noindex').toBe(true);
+    expect(tags(s.html, 'link').filter((l) => l.rel === 'canonical')).toEqual([]);
   });
 });
 
