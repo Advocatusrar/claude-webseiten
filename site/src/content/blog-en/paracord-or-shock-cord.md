@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Paracord or shock cord on a fire starter?"
 description: "Shock cord stretches as you pull back. With paracord, a loop length of about 50 cm plus the knot is usually enough, measured on twelve ferro rods."
 pubDate: 2026-12-28
-stand: 2026-12-28
-updatedDate: 2026-12-28
+stand: 2027-01-01
+updatedDate: 2027-01-01
 autor: "Andreas Bauer"
 themen: ["verbindung", "feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
@@ -143,7 +143,7 @@ Table: Hole diameter and the thickest cord that fits, calculated for non-stretch
 ## Pro tips
 
 - Personally, I recommend the pull-back technique for lighting a fire.
-- A long striker handle saves cord. With the Sharpal 129N, a loop length of 50 cm was enough on paper for all 60 strikes. In my assessment, however, the Sharpal does not suit very soft rods. In my case, these are the Ours Furtif XL, Exotac polySTRIKER XL and Silent Bushcraft XXXL.
+- A long striker handle saves cord. With the Sharpal 129N, a loop length of 50 cm was enough on paper for all 60 strikes. In my assessment, however, the Sharpal does not suit very soft rods. In my case, these are the Ours Furtif XL, Exotac polySTRIKER XL and Silent Bushcraft XXXL. For children, I make an [exception](../buying-a-striker/#does-every-striker-suit-every-rod) with the Silent Bushcraft XXXL.
 - An alternative to shock cord: if you use paracord, go for 425 (Type II) at 3 mm.
   According to my hole measurements, it fits 10 of 11 sets, while the usual 550 at 4 mm fits only 7. On the Wildo striker, the hole is slightly smaller at 2.74 mm, but 425 cord is soft enough and still goes through.
 

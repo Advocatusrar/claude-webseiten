@@ -50,7 +50,9 @@
 //     hero-wortlaut.spec.ts checks that it follows the note directly; the hero stays as it was), and on
 //     both comparison pages at the top of "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German
 //     striker article, in the text before its first H2, with a caption as an em right after the img in the same
-//     paragraph. The thumbnails of the set cards (src/lib/set-fotos.ts, approved 18 December 2026; read from its source,
+//     paragraph; his two photos of the angle of the striker (1 January 2027) in both articles on using a rod, after the
+//     troubleshooting, the same files in both languages. The thumbnails of the set cards (src/lib/set-fotos.ts, approved
+//     18 December 2026; read from its source,
 //     so a new photo there needs no change here): only on the two comparison pages, each on the card of its set, as the
 //     only photo of that card, and no other card with a photo; the photos of the order on those pages are counted
 //     without the cards. On a start page the photo loads lazily when it is below the first screen, eagerly with high fetch
@@ -73,7 +75,9 @@
 //     files (svgFunde) or a metadata block. og:image and the favicons are never SVG.
 // (7) In the browser: header, logo, title image and the photo in the text keep their place and size while the images
 //     load (their files are held back until everything is measured once), and so does what follows the title image (the
-//     text after the header, or the rest of the text behind „Kurz gesagt“: ARTIKEL_KURZ_GESAGT, in mobil-hell only). The logo is 64 px high with the site name
+//     text after the header, or the rest of the text behind „Kurz gesagt“: ARTIKEL_KURZ_GESAGT, in mobil-hell only).
+//     The charts (SVG) in the text too: if the article of this check has none, the first article with a title image and
+//     a chart (ARTIKEL_MIT_GRAFIK, since 1 January 2027 feuerstahl-worauf-achten), in mobil-hell only. The logo is 64 px high with the site name
 //     beside it in the same line; from 48rem (768 px) 96 px with the name below it, centred to the logo; its width in
 //     the proportions of the width and height of its version.
 // (8) Print on a dark device: on screen the picture shows the dark SVG and the print logo is hidden but already loaded;
@@ -186,6 +190,13 @@ const TROUBLESHOOTING_CLASS = /(?:^|\s)fs-hilfe-praxis(?:\s|$)/;
 const PREPARATION_CLASS = /(?:^|\s)fs-vorbereitung(?:\s|$)/;
 const TROUBLESHOOTING_IMAGES = ['blanke-spur.webp', 'treffpunkt.svg', 'watte.svg', 'anzuendholz.svg'];
 /**
+ * The operator's photos of the angle of the striker (1 January 2027) in the text of both articles on using a rod, under
+ * the H3 „Welcher Winkel passt zu deinem Striker?“ / "Which angle suits your striker?", in this order: the flat striker,
+ * the striker with a 90° edge. As Markdown images they get the checks of (2); their place on a phone:
+ * winkel-striker.spec.ts.
+ */
+const WINKEL_FOTOS = ['winkel-flacher-striker', 'winkel-90-grad-kante'];
+/**
  * Where the order puts each photo: page (path without base) -> the photos outside the site header, in the order of the
  * page, by the name of their source file in src/assets/bilder. Pages not named here may have photos of their own later
  * (a new article with a title image); the start pages are checked to have none.
@@ -195,8 +206,9 @@ const VERTEILUNG: Record<string, string[]> = {
   [STARTSEITEN.en]: ['modelle-uebersicht'],
   'blog/': ['lagerfeuer-nacht'],
   'en/blog/': ['lagerfeuer-nacht'],
-  [FERRO_ROD_GUIDE]: ['feuerstahl-set', 'blanke-spur'],
-  [FERRO_ROD_GUIDE_EN]: ['feuerstahl-set-en', 'blanke-spur'],
+  // since 1 January 2027 with the operator's two photos of the angle of the striker, in both languages the same files
+  [FERRO_ROD_GUIDE]: ['feuerstahl-set', 'blanke-spur', ...WINKEL_FOTOS],
+  [FERRO_ROD_GUIDE_EN]: ['feuerstahl-set-en', 'blanke-spur', ...WINKEL_FOTOS],
   'blog/feuerstahl-mit-kindern/': ['feuerschale'],
   'blog/feuerstahl-worauf-achten/': ['funkenstreifen'],
   'blog/striker-worauf-achten/': ['striker-favoriten'],
@@ -1724,11 +1736,23 @@ const ARTIKEL_IM_BROWSER =
  * other article, so it runs in one project, the narrow one, where the photo is part of the text column.
  */
 const ARTIKEL_KURZ_GESAGT = ARTIKEL.find((a) => a.fotoNachKurzGesagt);
+/** The charts (SVG) among the images in the text of an article. */
+const grafiken = (a: Artikelquelle) => a.bilder.filter((b) => SVG.test(b.pfad));
+/**
+ * An article with a title image and a chart (SVG) in its text, if ARTIKEL_IM_BROWSER has none (since 1 January 2027 that
+ * is the article on using a rod, with photos in its text; the first with a chart is feuerstahl-worauf-achten, its two
+ * charts): a chart must keep its place too. The same logo again, so one project, the narrow one, like the article above.
+ */
+const ARTIKEL_MIT_GRAFIK =
+  ARTIKEL_IM_BROWSER && grafiken(ARTIKEL_IM_BROWSER).length > 0
+    ? undefined
+    : ARTIKEL.find((a) => a.titelbild && grafiken(a).length > 0);
 const IM_BROWSER: { ziel: string; details: { tag?: string } }[] = [
   ...(ARTIKEL_IM_BROWSER ? [{ ziel: ARTIKEL_IM_BROWSER.pfad, details: {} }] : []),
-  ...(ARTIKEL_KURZ_GESAGT && ARTIKEL_KURZ_GESAGT !== ARTIKEL_IM_BROWSER
-    ? [{ ziel: ARTIKEL_KURZ_GESAGT.pfad, details: EIN_PROJEKT.de }]
-    : []),
+  // each further article once, in the narrow project, unless it is already above
+  ...[ARTIKEL_KURZ_GESAGT, ARTIKEL_MIT_GRAFIK]
+    .filter((a, n, alle): a is Artikelquelle => a !== undefined && a !== ARTIKEL_IM_BROWSER && alle.indexOf(a) === n)
+    .map((a) => ({ ziel: a.pfad, details: EIN_PROJEKT.de })),
   { ziel: STARTSEITEN.en, details: EIN_PROJEKT.en },
 ];
 
@@ -1757,6 +1781,17 @@ test.describe('Logo and photos keep their place while loading', () => {
 
       const vorher = await vermessen(page);
       expect(vorher.geladen, 'vor der Freigabe ist kein Bild geladen').toEqual([]);
+      if (ARTIKEL_MIT_GRAFIK && ziel === ARTIKEL_MIT_GRAFIK.pfad) {
+        // control: its charts are among the images of the text that are measured
+        const svg = await page
+          .locator('.prose img')
+          .evaluateAll((imgs) => imgs.filter((i) => /\.svg(?:[?#]|$)/i.test(i.getAttribute('src') ?? '')).length);
+        expect(svg, 'Diagramme im Text').toBe(grafiken(ARTIKEL_MIT_GRAFIK).length);
+        expect(
+          Object.keys(vorher.boxen).filter((k) => / im Text$/.test(k)).length,
+          'Bilder im Text vermessen',
+        ).toBeGreaterThanOrEqual(svg);
+      }
       expect(Object.keys(vorher.boxen)).toEqual(expect.arrayContaining(['Kopfzeile', 'Seitenname', 'Logo']));
       if (ziel !== STARTSEITEN.en)
         expect(Object.keys(vorher.boxen)).toEqual(expect.arrayContaining(['Titelbild', 'Titelbild, danach']));

@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29, 2026-12-30 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Feuerstahl richtig benutzen: Grundlagen für Anfänger"
-description: "Glänzendes Metall freilegen, Striker flach anlegen und ruhig halten, Stab zurückziehen: So schlagen Anfänger die ersten Funken mit dem Feuerstahl."
+description: "Glänzendes Metall freilegen, Striker im passenden Winkel ruhig halten, Stab zurückziehen: So schlagen Anfänger die ersten Funken mit dem Feuerstahl."
 pubDate: 2026-12-02
-stand: 2026-12-30
-updatedDate: 2026-12-30
+stand: 2027-01-01
+updatedDate: 2027-01-01
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
@@ -58,7 +58,7 @@ titelbild:
 ## Kurz gesagt
 
 - **Zuerst:** der [Sicherheitscheck](#worauf-musst-du-bei-der-sicherheit-achten).
-- **So kommen Funken:** Glänzendes Metall freilegen, scharfe Kante flach anlegen. Anfänger: Striker (Schaber) ruhig halten, Stab zurückziehen.
+- **So kommen Funken:** Glänzendes Metall freilegen, scharfe Kante im [passenden Winkel](#welcher-winkel-passt-zu-deinem-striker) anlegen. Anfänger: Striker (Schaber) ruhig halten, Stab zurückziehen.
 - **Funken, aber keine Flamme?** Zunder (leicht Entzündliches wie Watte) [treffen](#funken-kontrolliert-platzieren) und [vorbereiten](#den-zunder-vorbereiten).
 
 ## Der erste Versuch: Es passiert nichts
@@ -96,11 +96,25 @@ Was beim Striker zu beachten ist, macht den Umgang später deutlich leichter:
 
 - Die richtige Seite benutzen. Manche Striker haben nur eine scharfe Kante. Diese lässt sich vorsichtig mit dem Finger erfühlen.
 - Es wird oft von scharfen 90°-Kanten gesprochen. Damit ist nicht gemeint, dass der Striker im 90°-Winkel zum Stab gehalten werden soll.
-- Die scharfe Kante flach zum Stab halten, in einem Winkel zwischen 10° und 30°. Mit ausreichend Geschwindigkeit und kontrolliertem Druck schaben.
+- Der Winkel richtet sich nach dem Striker, siehe die beiden Fotos unten. Mit ausreichend Geschwindigkeit und kontrolliertem Druck schaben.
 - Kinder und Anfänger: Den Striker ruhig halten, so stößt diese Hand nicht in den Zunder. Den Stab zurückziehen. Er liegt dabei nicht auf dem Boden auf, sondern hängt in der Luft, damit er sich besser zurückziehen lässt.
 - Geübte: Den Striker am Stab entlangschieben, vom Körper weg.
 
 Selbst wenn diese ersten Punkte beachtet werden, ist der Erfolg beim Entfachen eines Feuers noch nicht garantiert.
+
+### Welcher Winkel passt zu deinem Striker?
+
+Gemeint ist der Winkel zwischen Striker und Stab, auf der Seite zur Stabspitze.
+
+**Flacher Striker mit ausgeprägtem Grat:** Halte den Striker flach zum Stab, zwischen 20° und 30°. Auf dem Foto sind es etwa 21°.
+
+![Zwei Hände halten einen dunklen Stab mit hellem Holzgriff und einen flachen Striker, dessen Kante am oberen Ende des Stabs anliegt. Eingezeichnet ist der Winkel zwischen Striker und Stab: etwa 21°.](../../assets/bilder/winkel-flacher-striker.jpg)
+
+**Striker mit 90°-Kante, hier der Sharpal 129N:** Halte ihn steiler, zwischen 60° und 70°. Auf dem Foto sind es etwa 64°.
+
+![Ein dunkler Stab mit Holzgriff über einer Baumscheibe. Eine Hand hält von hinten einen Striker mit orangefarbenem Ende, der nahe am Griff auf dem Stab aufsitzt. Eingezeichnet ist der Winkel zwischen Striker und Stab: etwa 64°.](../../assets/bilder/winkel-90-grad-kante.jpg)
+
+Beide Winkel sind am Foto abgelesen.
 
 ## Funke ist eben nicht gleich Funke
 
@@ -171,7 +185,7 @@ Hier habe ich kurz zusammengefasst, welche Grundlagen dazu beigetragen haben, da
 
 - Am Ferroceriumstab ist das glänzende Metall zu sehen.
 - Die scharfe Kante ist nach unten zum Stab gerichtet.
-- Der Striker ist flach gehalten.
+- Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler.
 - Den Striker möglichst weit oben am Stab ansetzen.
 - Den Striker ruhig halten und den Stab mit Kraft und Geschwindigkeit zurückziehen.
 - Vor dem Zunder knien, um eine möglichst gute Position zu haben.

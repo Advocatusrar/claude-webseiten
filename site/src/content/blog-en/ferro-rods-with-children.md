@@ -13,8 +13,8 @@
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
-stand: 2026-12-30
-updatedDate: 2026-12-30
+stand: 2027-01-01
+updatedDate: 2027-01-01
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "sicherheit"]
 zielgruppen: ["eltern-kinder", "outdoor"]
@@ -108,7 +108,7 @@ The [calculator for rod length by age](../../after-the-fire-lighting-course/#rec
 | --- | --- | --- |
 | Handle | The child can grip it firmly. The fingers stay away from the section the striker scrapes along. | Otherwise the striker scrapes over the fingers. |
 | Striker | To begin with, a separate striker instead of the back of a knife. | Then the child does not have to watch out for a blade at the same time. |
-| Tether | A cord between rod and striker. | Small parts are quickly lost outdoors. |
+| Tether | A cord between rod and striker. This is not possible with the Silent Bushcraft XXXL, because its rod has no hole for it. | Small parts are quickly lost outdoors. |
 
 What you can generally look for in the individual parts is covered in the article [Buying a ferro rod: what to look for](../buying-a-ferro-rod/).
 

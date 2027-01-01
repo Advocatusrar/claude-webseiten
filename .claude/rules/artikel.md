@@ -107,12 +107,13 @@ Wer eine dieser Überschriften ändert, zieht den Anker in der Tabelle mit; `npm
 für eine id, die kein veröffentlichter Artikel ist, bricht den Build ab (`pruefeSprungknoepfe()`). Die engen Abstände
 zwischen Titel und Text (`eng`) gelten nur für „Feuerstahl richtig benutzen“.
 
-**Namen des Stabs:** Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab wechseln in den Texten mit Absicht, für die
-Google-Suche; nicht vereinheitlichen. Dass die vier Namen dasselbe meinen, steht in der Bildunterschrift des
-beschrifteten Fotos in „Feuerstahl richtig benutzen“ (`PraxisFoto.astro`) und zusätzlich im Diagramm
-`feuerstahl-namen.svg` (englisch `feuerstahl-namen-en.svg`) im Kauf-Artikel `feuerstahl-worauf-achten`, sonst nirgends
-(Entscheidung des Betreibers vom 29.12.2026). Die englische Fassung zeigt eigene englische Namen, keine Übersetzung der
-deutschen. Die Begriffserklärung im Kauf-Artikel bleibt daneben stehen.
+**Namen des Stabs** (Entscheidung des Betreibers vom 01.01.2027): In den Texten steht in der Regel „Feuerstahl“ oder
+„Stab“. Mischmetallstab, Ferroceriumstab und Ferro-Stab werden nach und nach ersetzt, jeweils wenn ein Artikel sowieso
+überarbeitet wird, in beiden Sprachen. Jede Stelle wird dem Betreiber vorher gezeigt. Stehen bleiben die Namen, wo sie
+erklärt werden: in der Bildunterschrift des beschrifteten Fotos in „Feuerstahl richtig benutzen“ (`PraxisFoto.astro`), im
+Diagramm `feuerstahl-namen.svg` (englisch `feuerstahl-namen-en.svg`) und in der Begriffserklärung im Kauf-Artikel
+`feuerstahl-worauf-achten`, sonst nirgends. Die englische Fassung zeigt eigene englische Namen, keine Übersetzung der
+deutschen.
 
 **Löschen:** Feuer und Glut löscht man in allen Texten mit Wasser und Erde, nicht mit Sand (Entscheidung des Betreibers vom
 29.12.2026; englisch „water and soil“).
