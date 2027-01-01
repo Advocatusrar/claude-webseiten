@@ -20,8 +20,9 @@
 // (2) The delivered texts (requests, loads no page, one project): the page (text, text attributes, JSON-LD) and the
 //     Markdown version of both articles. No block tells readers to hold every striker flat: each that says „flach“ /
 //     "flat" names the flat striker or its pronounced burr, and a range of angles stands only in the paragraph on the flat
-//     striker. The Markdown version has the operator's paragraph and the section in the order of the page, each photo as
-//     an absolute link to its WebP file of /_astro/.
+//     striker (20° to 30°) and in the one on the 90° edge (60° to 70°, operator's answer of 1 January 2027), one range
+//     each, in that order. The Markdown version has the operator's paragraph and the section in the order of the page,
+//     each photo as an absolute link to its WebP file of /_astro/.
 // What the source holds word for word: tests/unit/winkel-striker.test.ts; the first phone screen with „Kurz gesagt“:
 // schriftgroesse-alle-seiten.spec.ts; every image of the text and its files: bilder.spec.ts; the links of the Markdown
 // version against the page: email.spec.ts.
@@ -281,7 +282,7 @@ async function holen(request: APIRequestContext, pfad: string) {
 }
 
 test(
-  'the delivered page and Markdown version of both articles: every „flach“ / "flat" names the flat striker or its burr, a range of angles only in its paragraph; the Markdown version has the operator’s paragraph and the section with both photos',
+  'the delivered page and Markdown version of both articles: every „flach“ / "flat" names the flat striker or its burr, a range of angles only in the paragraphs on the flat striker and on the 90° edge; the Markdown version has the operator’s paragraph and the section with both photos',
   { tag: NUR_DESKTOP_DUNKEL },
   async ({ request }) => {
     for (const f of Object.values(FASSUNGEN)) {
@@ -297,12 +298,20 @@ test(
           flach.filter((b) => !f.flacherStriker.test(b)),
           `${wo}: „flach“ / "flat" without the flat striker`,
         ).toEqual([]);
-        const spannen = bloecke.filter((b) => f.spanne.test(b));
-        expect(spannen.length, `${wo}: a range of angles (control)`).toBeGreaterThan(0);
+        // each block with a range: which lead it starts with (-1: neither) and the ranges it gives
+        const spannen = bloecke
+          .filter((b) => f.spanne.test(b))
+          .map((b) => ({
+            absatz: f.fett.findIndex((l) => b.startsWith(l)),
+            spannen: [...b.matchAll(new RegExp(f.spanne.source, 'gu'))].map((m) => m[0].match(/\d+/g)!.map(Number)),
+          }));
         expect(
-          spannen.filter((b) => !b.startsWith(f.fett[0])),
-          `${wo}: a range of angles outside the paragraph on the flat striker`,
-        ).toEqual([]);
+          spannen,
+          `${wo}: a range of angles only in the paragraphs on the flat striker and on the 90° edge, one each`,
+        ).toEqual([
+          { absatz: 0, spannen: [[20, 30]] },
+          { absatz: 1, spannen: [[60, 70]] },
+        ]);
       }
       // the Markdown version: the operator's paragraph and the section in the order of the page, the photos as links to
       // their WebP files

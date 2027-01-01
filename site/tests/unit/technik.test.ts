@@ -8,8 +8,10 @@
 // .claude/rules/artikel.md: the hand with the striker lies there) and a few more of the same kind (the infinitive with
 // „zu“, every form of "shove"); not found the sentences that replaced them, the section on the angle of the striker
 // approved on 1 January 2027 (with „Stabspitze“ / "tip of the rod" and „aufsitzt“, no tinder and no ground; as corrected
-// the same day), the sentence on children in the striker article of that day (rod and „drücken“ / "press", no ground),
-// sentences for experienced users, negations
+// the same day; the ranges of both strikers as the operator gave them that day), the sentence on children in the striker
+// article of that day (rod and „drücken“ / "press", no ground), the two sentences of that day on the Silent Bushcraft
+// XXXL in the articles on paracord and on children (rod, striker and cord, no ground), sentences for experienced users,
+// negations
 // („liegt nicht auf dem Boden“, „nicht die Stabspitze“), the tip aimed at the tinder and words that only look alike
 // (Messschieber, stabil, aufzuschieben, shovel, "on grounds relating to", non-flammable ground under the tinder).
 // The closeness to the tinder counts for the tip only where it belongs to the tip (decision of 30 December 2026): not
@@ -268,9 +270,12 @@ const NEU: [Sprache, string][] = [
   ],
   [
     'de',
-    'Flacher Striker mit ausgeprägtem Grat: Halte den Striker flach zum Stab, zwischen 10° und 30°. Auf dem Foto sind es etwa 21°.',
+    'Flacher Striker mit ausgeprägtem Grat: Halte den Striker flach zum Stab, zwischen 20° und 30°. Auf dem Foto sind es etwa 21°.',
   ],
-  ['de', 'Striker mit 90°-Kante, hier der Sharpal 129N: Halte ihn steiler. Auf dem Foto sind es etwa 64°.'],
+  [
+    'de',
+    'Striker mit 90°-Kante, hier der Sharpal 129N: Halte ihn steiler, zwischen 60° und 70°. Auf dem Foto sind es etwa 64°.',
+  ],
   ['de', 'Beide Winkel sind am Foto abgelesen.'],
   ['de', 'Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler.'],
   [
@@ -286,6 +291,16 @@ const NEU: [Sprache, string][] = [
   [
     'de',
     'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.',
+  ],
+  // German, as approved on 1 January 2027 (the articles on paracord, „Profitipps“, the whole item with the link text
+  // without its target, and on children, the cell of the row „Verbindung“): rod, striker and cord, no ground, no pushing
+  [
+    'de',
+    'Ein langer Strikergriff spart Schnur. Mit dem Sharpal 129N reichten 50 cm Schlaufenlänge rechnerisch bei allen 60 Zügen. Für sehr weiche Stäbe passt er nach meiner Einschätzung aber nicht. Bei mir sind das Ours Furtif XL, Exotac polySTRIKER XL und Silent Bushcraft XXXL. Beim Silent Bushcraft XXXL mache ich für Kinder eine Ausnahme.',
+  ],
+  [
+    'de',
+    'Eine Schnur zwischen Stab und Striker. Beim Silent Bushcraft XXXL geht das nicht, der Stab hat kein Loch dafür.',
   ],
   // German, as approved on 28 December 2026
   [
@@ -383,9 +398,12 @@ const NEU: [Sprache, string][] = [
   ],
   [
     'en',
-    'Flat striker with a pronounced burr: Hold the striker flat to the rod, at an angle between 10° and 30°. In the photo it is about 21°.',
+    'Flat striker with a pronounced burr: Hold the striker flat to the rod, at an angle between 20° and 30°. In the photo it is about 21°.',
   ],
-  ['en', 'Striker with a 90° edge, here the Sharpal 129N: Hold it more steeply. In the photo it is about 64°.'],
+  [
+    'en',
+    'Striker with a 90° edge, here the Sharpal 129N: Hold it more steeply, at an angle between 60° and 70°. In the photo it is about 64°.',
+  ],
   ['en', 'Both angles were read off the photos.'],
   ['en', 'The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply.'],
   [
@@ -401,6 +419,15 @@ const NEU: [Sprache, string][] = [
   [
     'en',
     'I still recommend the Silent Bushcraft XXXL with the Sharpal for children: both have a large handle, which helps when hand strength is limited. Children press less hard, so the soft rod matters less for them.',
+  ],
+  // English, as approved on 1 January 2027 (the articles on paracord, "Pro tips", and on children, the row "Tether")
+  [
+    'en',
+    'A long striker handle saves cord. With the Sharpal 129N, a loop length of 50 cm was enough on paper for all 60 strikes. In my assessment, however, the Sharpal does not suit very soft rods. In my case, these are the Ours Furtif XL, Exotac polySTRIKER XL and Silent Bushcraft XXXL. For children, I make an exception with the Silent Bushcraft XXXL.',
+  ],
+  [
+    'en',
+    'A cord between rod and striker. This is not possible with the Silent Bushcraft XXXL, because its rod has no hole for it.',
   ],
   // English, as approved on 28 December 2026
   [

@@ -14,15 +14,19 @@
 //     were read, then the next H2, nothing else between them; the H3 once in the article;
 // (3) the photos: the same two files in both languages, in this order, each a line of its own, with its alt text word
 //     for word, which describes what is seen (striker and rod, the angle marked in the photo as its paragraph names it)
-//     and gives no instruction; the angle of the flat striker within the range its paragraph gives, that of the 90° edge
-//     steeper than that range; the same numbers in both languages;
+//     and gives no instruction; each paragraph before a photo gives the range of its striker (operator's answer of
+//     1 January 2027: flat striker 20° to 30°, striker with a 90° edge 60° to 70°), the angle of its photo within it
+//     (21°, 64°), the range of the 90° edge steeper than that of the flat striker, no overlap; the same numbers in both
+//     languages;
 // (4) no text of either article (every string of the front matter, the description and the FAQ among them, and every
 //     line of the body) still tells readers to hold every striker flat: each with „flach“ / "flat" names the flat
 //     striker or its pronounced burr („ausgeprägtem Grat“ / "pronounced burr"), and a range of angles stands only in the
-//     paragraph on the flat striker;
+//     two paragraphs before the photos, one range each;
 // (5) stand and updatedDate 1 January 2027; in docs/bildnachweise.md both photos with the operator as author and the
 //     crops he gave (from 1536 × 1152, 4:3, the size of the file in the repository); the new wording in docs/glossar.md
-//     and in the articles (links and bold marks of the Markdown left out), the row it replaced gone.
+//     and in the articles (links and bold marks of the Markdown left out), the range of the 90° edge in the remark of
+//     the row „Striker mit 90°-Kante“, the rows and remarks they replaced gone (10° to 30°, „Halte ihn steiler“ without
+//     a range).
 // The delivered pages on a phone and the Markdown versions: tests/e2e/winkel-striker.spec.ts; the marker of the operator
 // with the date of this approval: betreiber-markierung.test.ts.
 import { readFileSync } from 'node:fs';
@@ -44,6 +48,11 @@ interface Foto {
 const FOTOS: readonly [Foto, Foto] = [
   { datei: 'winkel-flacher-striker.jpg', winkel: 21 },
   { datei: 'winkel-90-grad-kante.jpg', winkel: 64 },
+];
+/** The range the operator gave for each striker (1 January 2027), in the order of FOTOS: flat striker, 90° edge. */
+const SPANNEN: readonly [[number, number], [number, number]] = [
+  [20, 30],
+  [60, 70],
 ];
 /** A photo line of the Markdown source: alt text and path. */
 const FOTOZEILE = /^!\[([^\]]+)\]\(\.\.\/\.\.\/assets\/bilder\/([^)\s]+)\)$/;
@@ -120,6 +129,10 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       'jeweils zur Stabspitze hin',
       'einen flachen Striker flach halten',
       'dessen Kante oben am Stab anliegt',
+      // the ranges as they stood before the operator's answer of 1 January 2027 (flat striker 20° to 30°, 90° edge
+      // 60° to 70°)
+      'zwischen 10° und 30°',
+      'Halte ihn steiler. Auf dem Foto',
     ],
     listenende: '- Geübte: Den Striker am Stab entlangschieben, vom Körper weg.',
     davor:
@@ -127,9 +140,9 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
     abschnitt: [
       '### Welcher Winkel passt zu deinem Striker?',
       'Gemeint ist der Winkel zwischen Striker und Stab, auf der Seite zur Stabspitze.',
-      '**Flacher Striker mit ausgeprägtem Grat:** Halte den Striker flach zum Stab, zwischen 10° und 30°. Auf dem Foto sind es etwa 21°.',
+      '**Flacher Striker mit ausgeprägtem Grat:** Halte den Striker flach zum Stab, zwischen 20° und 30°. Auf dem Foto sind es etwa 21°.',
       FOTOS[0],
-      '**Striker mit 90°-Kante, hier der Sharpal 129N:** Halte ihn steiler. Auf dem Foto sind es etwa 64°.',
+      '**Striker mit 90°-Kante, hier der Sharpal 129N:** Halte ihn steiler, zwischen 60° und 70°. Auf dem Foto sind es etwa 64°.',
       FOTOS[1],
       'Beide Winkel sind am Foto abgelesen.',
     ],
@@ -189,15 +202,18 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       'hold a flat striker flat',
       'rests against the top of the rod',
       'depends on the striker, see the two photos below',
+      // the ranges as they stood before the operator's answer of 1 January 2027
+      'between 10° and 30°',
+      'Hold it more steeply. In the photo',
     ],
     listenende: '- Experienced users: push the striker along the rod, away from your body.',
     davor: 'Even if you follow these first points, success in lighting a fire is not yet guaranteed.',
     abschnitt: [
       '### Which angle suits your striker?',
       'This means the angle between striker and rod, on the side facing the tip of the rod.',
-      '**Flat striker with a pronounced burr:** Hold the striker flat to the rod, at an angle between 10° and 30°. In the photo it is about 21°.',
+      '**Flat striker with a pronounced burr:** Hold the striker flat to the rod, at an angle between 20° and 30°. In the photo it is about 21°.',
       FOTOS[0],
-      '**Striker with a 90° edge, here the Sharpal 129N:** Hold it more steeply. In the photo it is about 64°.',
+      '**Striker with a 90° edge, here the Sharpal 129N:** Hold it more steeply, at an angle between 60° and 70°. In the photo it is about 64°.',
       FOTOS[1],
       'Both angles were read off the photos.',
     ],
@@ -311,7 +327,7 @@ describe.each(['de', 'en'] as const)('the angle of the striker, %s', (sprache) =
     ).toHaveLength(1);
   });
 
-  it('the photos: the same files in both languages, each with its alt text word for word, which describes striker, rod and the angle of its paragraph and gives no instruction; the angles fit the range', () => {
+  it('the photos: the same files in both languages, each with its alt text word for word, which describes striker, rod and the angle of its paragraph and gives no instruction; each angle within the range of its striker (20° to 30°, 60° to 70°)', () => {
     const fotos = q.zeilen.map((z) => FOTOZEILE.exec(z)).filter((m) => m !== null && m[2].startsWith('winkel-'));
     expect(
       fotos.map((m) => m![2]),
@@ -338,17 +354,25 @@ describe.each(['de', 'en'] as const)('the angle of the striker, %s', (sprache) =
       expect(imAbsatz, `${m![2]}: the paragraph before it („${absatz}“)`).toBe(imAlt);
       winkel.push(imAbsatz);
     }
-    // the range in the paragraph before the photo of the flat striker (its numbers word for word: the lines of the
-    // section above): the angle of the flat striker within it, that of the 90° edge steeper
-    const absatz = absatzVor(q.zeilen, FOTOS[0].datei);
-    const spanne = f.muster.spanne.exec(absatz ?? '');
-    expect(spanne, `the range in the paragraph on the flat striker („${absatz}“)`).not.toBeNull();
-    const [von, bis] = [Number(spanne![1]), Number(spanne![2])];
-    expect(winkel[0] >= von && winkel[0] <= bis, `flat striker: ${winkel[0]}° within ${von}° to ${bis}°`).toBe(true);
-    expect(winkel[1], `90° edge: ${winkel[1]}° steeper than ${bis}°`).toBeGreaterThan(bis);
+    // the range in the paragraph before each photo, read from the article (its numbers word for word: the lines of the
+    // section above): the one the operator gave for its striker, the angle of its photo within it
+    const spannen = FOTOS.map((b) => {
+      const absatz = absatzVor(q.zeilen, b.datei);
+      const treffer = [...(absatz ?? '').matchAll(new RegExp(f.muster.spanne.source, 'gu'))];
+      expect(treffer, `${b.datei}: one range in its paragraph („${absatz}“)`).toHaveLength(1);
+      return [Number(treffer[0]![1]), Number(treffer[0]![2])] as [number, number];
+    });
+    expect(spannen, 'the ranges: flat striker, 90° edge').toEqual(SPANNEN);
+    for (const [n, [von, bis]] of spannen.entries())
+      expect(winkel[n] >= von && winkel[n] <= bis, `${FOTOS[n].datei}: ${winkel[n]}° within ${von}° to ${bis}°`).toBe(
+        true,
+      );
+    // the 90° edge is held more steeply: its whole range above that of the flat striker, its photo too
+    expect(spannen[1][0], `90° edge from ${spannen[1][0]}°, above ${spannen[0][1]}°`).toBeGreaterThan(spannen[0][1]);
+    expect(winkel[1], `90° edge: ${winkel[1]}° steeper than ${spannen[0][1]}°`).toBeGreaterThan(spannen[0][1]);
   });
 
-  it('no text of the article tells readers to hold every striker flat: each with „flach“ / "flat" names the flat striker or its pronounced burr, a range of angles only in its paragraph', () => {
+  it('no text of the article tells readers to hold every striker flat: each with „flach“ / "flat" names the flat striker or its pronounced burr, a range of angles only in the two paragraphs before the photos', () => {
     const alle = [...texte(q.daten), ...q.zeilen];
     const flach = alle.filter((t) => f.muster.flach.test(t));
     expect(flach.length, 'texts with „flach“ / "flat" (control)').toBeGreaterThanOrEqual(2);
@@ -357,9 +381,9 @@ describe.each(['de', 'en'] as const)('the angle of the striker, %s', (sprache) =
       'flat without the flat striker',
     ).toEqual([]);
     const spannen = alle.filter((t) => new RegExp(f.muster.spanne.source, 'u').test(t));
-    expect(spannen, 'a range of angles: only in the paragraph before the photo of the flat striker').toEqual([
-      absatzVor(q.zeilen, FOTOS[0].datei),
-    ]);
+    expect(spannen, 'a range of angles: only in the paragraphs before the photos, flat striker and 90° edge').toEqual(
+      FOTOS.map((b) => absatzVor(q.zeilen, b.datei)),
+    );
   });
 
   it('stand and updatedDate 1 January 2027', () => {
@@ -412,8 +436,8 @@ describe('the photos of the angle in docs/bildnachweise.md and the new wording i
       'This means the angle between striker and rod, on the side facing the tip of the rod.',
     ],
     [
-      'Halte den Striker flach zum Stab, zwischen 10° und 30°.',
-      'Hold the striker flat to the rod, at an angle between 10° and 30°.',
+      'Halte den Striker flach zum Stab, zwischen 20° und 30°.',
+      'Hold the striker flat to the rod, at an angle between 20° and 30°.',
     ],
     ['Beide Winkel sind am Foto abgelesen.', 'Both angles were read off the photos.'],
     [
@@ -421,10 +445,19 @@ describe('the photos of the angle in docs/bildnachweise.md and the new wording i
       'The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply.',
     ],
   ];
-  /** The row of the first wording, replaced the same day. */
+  /** The row of the first wording, replaced the same day; the ranges and the remark before the operator's answer. */
   const GLOSSAR_ERSETZT = [
     'Winkel am Foto abgelesen, zur Stabspitze hin',
     'angle read off the photo, towards the tip of the rod',
+    'zwischen 10° und 30°',
+    'between 10° and 30°',
+    '„Halte ihn steiler“',
+    '„Hold it more steeply“',
+  ];
+  /** The sentence on the 90° edge, German and English: in the remark of the row „Striker mit 90°-Kante“. */
+  const STEILER: [string, string] = [
+    'Halte ihn steiler, zwischen 60° und 70°.',
+    'Hold it more steeply, at an angle between 60° and 70°.',
   ];
   const zeilen = readFileSync(new URL('glossar.md', DOCS), 'utf8')
     .split('\n')
@@ -456,8 +489,17 @@ describe('the photos of the angle in docs/bildnachweise.md and the new wording i
     expect(en, 'English article').toContain(englisch.toLowerCase());
   });
 
-  it('the row of the first wording („zur Stabspitze hin“ / "towards the tip of the rod") gone from the glossary', () => {
+  it('the row of the first wording („zur Stabspitze hin“ / "towards the tip of the rod") and the old ranges gone from the glossary', () => {
     const glossar = readFileSync(new URL('glossar.md', DOCS), 'utf8');
     for (const alt of GLOSSAR_ERSETZT) expect(glossar).not.toContain(alt);
+  });
+
+  it('the sentence on the 90° edge with its range: in the remark of the row „Striker mit 90°-Kante“, German and English paired, each in its article', () => {
+    const [deutsch, englisch] = STEILER;
+    const zeile = zeilen.filter((z) => z[0] === 'Striker mit 90°-Kante' && z[1] === 'striker with a 90° edge');
+    expect(zeile, 'its row').toHaveLength(1);
+    expect(zeile[0][2], 'its remark').toContain(`„${deutsch}“: „${englisch}“`);
+    expect(de, 'German article').toContain(deutsch.toLowerCase());
+    expect(en, 'English article').toContain(englisch.toLowerCase());
   });
 });

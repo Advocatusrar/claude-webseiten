@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Paracord oder Shockcord am Feuerstarter?"
 description: "Shockcord dehnt sich beim Zurückziehen mit. Bei Paracord reichen meist rund 50 cm Schlaufenlänge plus Knoten, gemessen an zwölf Feuerstählen."
 pubDate: 2026-12-27
-stand: 2026-12-28
-updatedDate: 2026-12-28
+stand: 2027-01-01
+updatedDate: 2027-01-01
 autor: "Andreas Bauer"
 themen: ["verbindung", "feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
@@ -150,7 +150,7 @@ Tabelle: Lochdurchmesser und dickste passende Schnur, gerechnet für undehnbare 
 ## Profitipps
 
 - Ich persönlich empfehle die Pullback-Technik zum Anzünden.
-- Ein langer Strikergriff spart Schnur. Mit dem Sharpal 129N reichten 50 cm Schlaufenlänge rechnerisch bei allen 60 Zügen. Für sehr weiche Stäbe passt er nach meiner Einschätzung aber nicht. Bei mir sind das Ours Furtif XL, Exotac polySTRIKER XL und Silent Bushcraft XXXL.
+- Ein langer Strikergriff spart Schnur. Mit dem Sharpal 129N reichten 50 cm Schlaufenlänge rechnerisch bei allen 60 Zügen. Für sehr weiche Stäbe passt er nach meiner Einschätzung aber nicht. Bei mir sind das Ours Furtif XL, Exotac polySTRIKER XL und Silent Bushcraft XXXL. Beim Silent Bushcraft XXXL mache ich für Kinder eine [Ausnahme](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab).
 - Alternative zu Shockcord: Wenn du Paracord nimmst, dann 425er (Typ II) mit 3 mm.
   Nach meinen Lochmaßen passt es bei 10 von 11 Sets, das übliche 550er mit 4 mm nur bei 7. Beim Wildo-Striker ist das Loch mit 2,74 mm etwas kleiner, das 425er ist aber weich genug und geht trotzdem durch.
 

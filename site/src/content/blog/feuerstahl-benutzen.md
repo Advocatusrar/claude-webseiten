@@ -106,11 +106,11 @@ Selbst wenn diese ersten Punkte beachtet werden, ist der Erfolg beim Entfachen e
 
 Gemeint ist der Winkel zwischen Striker und Stab, auf der Seite zur Stabspitze.
 
-**Flacher Striker mit ausgeprägtem Grat:** Halte den Striker flach zum Stab, zwischen 10° und 30°. Auf dem Foto sind es etwa 21°.
+**Flacher Striker mit ausgeprägtem Grat:** Halte den Striker flach zum Stab, zwischen 20° und 30°. Auf dem Foto sind es etwa 21°.
 
 ![Zwei Hände halten einen dunklen Stab mit hellem Holzgriff und einen flachen Striker, dessen Kante am oberen Ende des Stabs anliegt. Eingezeichnet ist der Winkel zwischen Striker und Stab: etwa 21°.](../../assets/bilder/winkel-flacher-striker.jpg)
 
-**Striker mit 90°-Kante, hier der Sharpal 129N:** Halte ihn steiler. Auf dem Foto sind es etwa 64°.
+**Striker mit 90°-Kante, hier der Sharpal 129N:** Halte ihn steiler, zwischen 60° und 70°. Auf dem Foto sind es etwa 64°.
 
 ![Ein dunkler Stab mit Holzgriff über einer Baumscheibe. Eine Hand hält von hinten einen Striker mit orangefarbenem Ende, der nahe am Griff auf dem Stab aufsitzt. Eingezeichnet ist der Winkel zwischen Striker und Stab: etwa 64°.](../../assets/bilder/winkel-90-grad-kante.jpg)
 

@@ -97,11 +97,11 @@ Even if you follow these first points, success in lighting a fire is not yet gua
 
 This means the angle between striker and rod, on the side facing the tip of the rod.
 
-**Flat striker with a pronounced burr:** Hold the striker flat to the rod, at an angle between 10° and 30°. In the photo it is about 21°.
+**Flat striker with a pronounced burr:** Hold the striker flat to the rod, at an angle between 20° and 30°. In the photo it is about 21°.
 
 ![Two hands hold a dark rod with a light-coloured wooden handle and a flat striker whose edge rests against the upper end of the rod. The angle between striker and rod is marked: about 21°.](../../assets/bilder/winkel-flacher-striker.jpg)
 
-**Striker with a 90° edge, here the Sharpal 129N:** Hold it more steeply. In the photo it is about 64°.
+**Striker with a 90° edge, here the Sharpal 129N:** Hold it more steeply, at an angle between 60° and 70°. In the photo it is about 64°.
 
 ![A dark rod with a wooden handle above a log slice. A hand behind it holds a striker with an orange end, which sits on the rod close to the handle. The angle between striker and rod is marked: about 64°.](../../assets/bilder/winkel-90-grad-kante.jpg)
 
