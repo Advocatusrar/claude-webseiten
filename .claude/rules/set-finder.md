@@ -16,7 +16,7 @@ Pfade wie `src/…` und `tests/…` gelten ab `site/`, `docs/…` und `tools/…
 beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
 
 - **Rechenregeln des Betreibers** (freigegeben am 14.12.2026, Altersstufen am 18.12.2026, Kanten und Werte für Anfänger am
-  25.12.2026, anderer Striker ab 18 am 01.01.2027): stehen vollständig im Kopfkommentar von
+  25.12.2026, anderer Striker ab 15 am 01.01.2027): stehen vollständig im Kopfkommentar von
   `src/lib/setfinder.ts` (Plätze, Filter, Reihenfolge, Gleichstand, Ausnahmen). Der größte Messwert hat Platz 1, der kleinste Durchschnitt der Plätze gewinnt. Vor jeder Änderung dort lesen, Regeln nur mit
   Freigabe des Betreibers ändern und den Kommentar mitziehen.
 - **Scharfe Kanten** (Betreiber, 25.12.2026): Beim Zweck „Für Anfänger“ und bei jeder Altersgruppe unter 18 (bei jedem
@@ -31,18 +31,18 @@ beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
   den Kanten steht immer genau einmal da.
 - **Werte für Anfänger** (Betreiber, 25.12.2026): nutzbare Stablänge, nutzbarer Griff des Strikers und Puffer der Schnur.
   Fluchtrucksack, Handschuhe, Camping und die Mindest-Gesamtlängen je Altersstufe rechnen mit ihren bisherigen Werten.
-- **Silent Bushcraft XXXL** (Entscheidung vom 01.01.2027): Unter 18 steht das Set mit dem Sharpal 129N da, ab 18 als „Silent
+- **Silent Bushcraft XXXL** (Entscheidung vom 01.01.2027): Bis 14 Jahre steht das Set mit dem Sharpal 129N da, ab 15 als „Silent
   Bushcraft XXXL + Wildo-Striker“ und wird mit den gemessenen Werten des Wildo-Strikers gerechnet, als dieselbe eine der 13
-  Zeilen. Quelle ist `anderer_striker_ab_18` in `src/data/set-regeln.json`; die Produktdateien bleiben. Name, Messwerte und
-  Plätze auf der Vergleichsseite ändern sich nicht, deshalb kann der Platz beim Griff des Strikers ab 18 von dort abweichen. „Ohne
+  Zeilen. Quelle ist `anderer_striker_ab_15` in `src/data/set-regeln.json`; die Produktdateien bleiben. Name, Messwerte und
+  Plätze auf der Vergleichsseite ändern sich nicht, deshalb kann der Platz beim Griff des Strikers ab 15 von dort abweichen. „Ohne
   Schnur, Striker nicht im Lieferumfang.“ bleibt in beiden Fällen.
 - **Nur als Alternative** (Entscheidung vom 01.01.2027): Sets ohne Schnur oder ohne mitgelieferten Striker stehen nie vorn. Wo
   so ein Set nach der Reihenfolge vorn stünde (`nurAlternative`, aus der Rechnung), endet der Regel-Satz mit „Sets ohne Schnur oder
   ohne mitgelieferten Striker zeige ich nur als Alternative.“, sonst nicht.
 - **Hinweis zum Striker** (Entscheidung vom 01.01.2027): in normaler Schrift unter dem Set, aus `STRIKER_HINWEISE` in
-  `src/lib/set-hinweise.ts` (eine Quelle mit den Set-Karten, `vergleichstest.md`): beim Silent Bushcraft unter 18 „Stab eigentlich
-  zu weich für diesen Striker, für Kinder und Jugendliche trotzdem empfohlen.“, beim Outdoor Ninja und beim Ödland die
-  Empfehlung, den Striker zu ersetzen und die Schnur zu verlängern. Mit dem Wildo-Striker (ab 18) steht beim Silent Bushcraft keiner.
+  `src/lib/set-hinweise.ts` (eine Quelle mit den Set-Karten, `vergleichstest.md`): beim Silent Bushcraft bis 14 „Stab eigentlich
+  zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre trotzdem empfohlen.“, beim Outdoor Ninja und beim Ödland die
+  Empfehlung, den Striker zu ersetzen und die Schnur zu verlängern. Mit dem Wildo-Striker (ab 15) steht beim Silent Bushcraft keiner.
 - **Wirkung der Hand:** Mit den heutigen Daten ändert die Wahl der Hand die Sets nur ab 18 Jahren beim Fluchtrucksack und
   bei den Handschuhen.
 - **Auswahl im Fragment** (Entscheidung vom 31.12.2026): `#alter=9-11&hand=links&zweck=anfaenger` setzt die Dropdowns, beim

@@ -21,8 +21,9 @@
 // choice: „10 Jahre, links“ gives „9 bis 11 Jahre“, „Linkshänder“, „Für Anfänger“ with the sets of that combination
 // (with today's data the Beast 8 and the Silent Bushcraft set, the operator's acceptance) and the supervision link;
 // 12 and 16 years, in English, the list of adults for beginners, with the supervision link all the same (since
-// 1 January 2027 the list adults would get with the Silent Bushcraft set's own striker: from 18 the set finder computes
-// that set with the Wildo striker, under 18 with the Sharpal, the operator's decision). A change in
+// 1 January 2027 the set finder computes the Silent Bushcraft set from 15 with the Wildo striker and up to 14 with the
+// Sharpal, the operator's decision: at 16 the list of adults as it is, at 12 the list adults would get with that set's
+// own striker). A change in
 // the set finder then replaces the fragment (no new history entry): reload and "back" to the set finder from another
 // page show the last choice, never the one before; "back" to this page shows the defaults of the calculator (the page
 // is loaded again, zurueck.ts) and the link with them, not the last choice, and "forward" the last choice in the set
@@ -35,6 +36,7 @@ import { ALTERSGRUPPEN, alleAlter, ergebnisSatz, gruppeFuer, gruppenImBereich, R
 import type { Sprache } from './hilfen';
 import { NUR_MOBIL_HELL } from './projekte';
 import {
+  ab15,
   ALTERSSTUFEN,
   AUSWAHL_TEXTE,
   erwartung,
@@ -321,12 +323,15 @@ test(
       const k: Kombination = { ...START, alter: stufeFuer(alter) };
       const region = await finderZeigt(page, 'en', k, `at ${alter} years`);
       // the operator's acceptance of 31 December 2026: the same sets as for adults, the supervision link all the same;
-      // since 1 January 2027 adults get the Silent Bushcraft set with the Wildo striker (ANDERER_STRIKER_AB_18), under 18
-      // it keeps the Sharpal: the list of adults without that exchange
-      const mitSharpal = ROH.map((s) => ({ ...s, ab18: undefined }));
-      expect(namen(k, 'en'), `the sets at ${alter} years and from 18 with the Sharpal`).toEqual(
-        erwartung(mitSharpal, START, 'en').treffer.map((t) => t.name.en),
-      );
+      // since 1 January 2027 the Silent Bushcraft set has the Wildo striker from 15 (ANDERER_STRIKER_AB_15), as for
+      // adults, and keeps the Sharpal up to 14: at 12 the list of adults without that exchange
+      const mitSharpal = ROH.map((s) => ({ ...s, ab15: undefined }));
+      expect(
+        namen(k, 'en'),
+        ab15(k.alter)
+          ? `the sets at ${alter} years and from 18`
+          : `the sets at ${alter} years and from 18 with the Sharpal`,
+      ).toEqual(erwartung(ab15(k.alter) ? ROH : mitSharpal, START, 'en').treffer.map((t) => t.name.en));
       await expect(region.getByRole('link', { name: FINDER.en.aufsicht, exact: true })).toBeVisible();
     }
   },

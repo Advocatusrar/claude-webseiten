@@ -1,9 +1,11 @@
-// The operator's sentence on children in the striker article (blog/striker-worauf-achten) and its English version
-// (blog-en/buying-a-striker), approved on 1 January 2027 word for word; English as translated with docs/glossar.md:
+// The operator's sentence on children and teenagers up to 14 in the striker article (blog/striker-worauf-achten) and its
+// English version (blog-en/buying-a-striker), approved on 1 January 2027 word for word (the age as the set finder and
+// the card of the set have it, from 15 the Wildo striker); English as translated with docs/glossar.md:
 // - each a paragraph of its own, once in its file and only in the text, in the section „Passt jeder Striker zu jedem
 //   Stab?“ / "Does every striker suit every rod?", directly after the paragraph that begins „Das ist meine Einschätzung
 //   beim Benutzen“ / "This is my assessment while using them" and before the paragraph on the single shaving;
-// - one row of docs/glossar.md pairs the German sentence with the English one;
+// - one row of docs/glossar.md pairs the German sentence with the English one, and one row each the texts of the same
+//   decision on the card of the set, in the set finder up to 14 and on the page after the fire-lighting course;
 // - the marker of the operator in each file names the approval (dates of the supplements „…, 2026-12-30 und
 //   2027-01-01“), once in the front matter; stand and updatedDate 1 January 2027;
 // - what it states holds in the product data (src/content/produkte): the set of the two is rated child-friendly, the rod
@@ -42,7 +44,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
   de: {
     sammlung: 'blog',
     id: 'striker-worauf-achten',
-    satz: 'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Kinder drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.',
+    satz: 'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 14 Jahre trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft. Sie drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.',
     abschnitt: '## Passt jeder Striker zu jedem Stab?',
     davor: 'Das ist meine Einschätzung beim Benutzen',
     danach: 'Bei manchen Versuchen mit dem Sharpal',
@@ -52,7 +54,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
   en: {
     sammlung: 'blog-en',
     id: 'buying-a-striker',
-    satz: 'I still recommend the Silent Bushcraft XXXL with the Sharpal for children: both have a large handle, which helps when hand strength is limited. Children press less hard, so the soft rod matters less for them.',
+    satz: 'I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 14: both have a large handle, which helps when hand strength is limited. They press less hard, so the soft rod matters less for them.',
     abschnitt: '## Does every striker suit every rod?',
     davor: 'This is my assessment while using them',
     danach: 'In some trials with the Sharpal',
@@ -134,6 +136,40 @@ describe('the sentence on children: the glossary, the translation and the produc
           .map((c) => c.trim()),
       );
     expect(zeilen.filter((z) => z[0] === FASSUNGEN.de.satz && z[1] === FASSUNGEN.en.satz)).toHaveLength(1);
+  });
+
+  // The other texts of the same decision (operator, 1 January 2027: the Sharpal up to 14, the Wildo from 15), written
+  // out as the pages have them (messdaten.test.ts, setfinder-seite.test.ts, nach-dem-feuerkurs.test.ts); the glossary
+  // names the place in brackets after the German text.
+  it.each([
+    [
+      'the card of the set',
+      'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker.',
+      'The rod is actually too soft for this striker: large shavings, few sparks. I still recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker.',
+    ],
+    [
+      'the note in the set finder up to 14',
+      'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre trotzdem empfohlen.',
+      'Rod actually too soft for this striker, still recommended for children and teenagers up to age 14.',
+    ],
+    [
+      'the page after the fire-lighting course',
+      'Beim Silent Bushcraft XXXL ist der Stab für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.',
+      'With the Silent Bushcraft XXXL, the rod is actually too soft for the Sharpal, but I still recommend the set for children.',
+    ],
+  ])('one row of docs/glossar.md pairs the German text of %s with the English one', (_, de, en) => {
+    const zeilen = readFileSync(new URL('glossar.md', DOCS), 'utf8')
+      .split('\n')
+      .filter((z) => z.startsWith('|'))
+      .map((z) =>
+        z
+          .split('|')
+          .slice(1, -1)
+          .map((c) => c.trim()),
+      );
+    expect(
+      zeilen.filter((z) => /^ \(.+\)$/.test(z[0]!.slice(de.length)) && z[0]!.startsWith(de) && z[1] === en),
+    ).toHaveLength(1);
   });
 
   it('the English article is the translation of the German one', () => {

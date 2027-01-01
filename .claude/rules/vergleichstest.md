@@ -61,10 +61,11 @@ die Blöcke unter „Alle Maße“.
 - **Hinweis zum Striker** (Entscheidung vom 01.01.2027): sichtbar auf der geschlossenen Karte an derselben Stelle, auf einer
   Karte ohne Marken allein (`STRIKER_HINWEISE` in `src/lib/set-hinweise.ts`, auch für den Set-Finder). Silent Bushcraft XXXL +
   Sharpal 129N: „Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche
-  empfehle ich das Set trotzdem, für Erwachsene mit dem Wildo-Striker.“ Outdoor Ninja: „Der Striker hat nur eine scharfe Kante
+  bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker.“ Outdoor Ninja: „Der Striker hat nur eine scharfe Kante
   und wenig Griff. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.“ Das Ödland behält auf der Karte seinen
-  Hinweis unter der Marke. Wo der Kinder-Artikel und „Nach dem Feuerkurs“ das Set mit dem Sharpal nennen, steht dazu: „Der Stab
-  ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“
+  Hinweis unter der Marke. Wo der Kinder-Artikel das Set mit dem Sharpal nennt, steht dazu: „Der Stab ist für den Sharpal
+  eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“, auf „Nach dem Feuerkurs“: „Beim Silent Bushcraft XXXL ist
+  der Stab für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“
 - **Block „Eignung“** (Entscheidung des Betreibers vom 25.12.2026): Bei `ungeprueft` steht, was die Regeln des Betreibers aus
   den Messwerten ergeben; die Daten bleiben `ungeprueft`. Kinder: „Stablänge nach Alter“, „nach meiner Regel ab … Jahren lang
   genug“, mit dem jüngsten Alter aus `src/data/rechner.json`, dessen Mindestlänge die Gesamtlänge des Stabs erreicht

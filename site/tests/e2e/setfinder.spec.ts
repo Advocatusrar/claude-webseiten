@@ -57,7 +57,7 @@
 // The decisions of 1 January 2027 as the script shows the 40 results (German, in the same run through them): the
 // sentence „Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.“ in exactly the results
 // where such a set would be first by the order (erwartung().nurAlternative), and the notes on the striker of a set
-// (the Silent Bushcraft under 18 „zu weich“, the Outdoor Ninja and the Ödland one sharp edge) as often as the result
+// (the Silent Bushcraft up to 14 „zu weich“, the Outdoor Ninja and the Ödland one sharp edge) as often as the result
 // shows those sets; the note in normal text, its links too, with a small space (at most 0.5 rem above and below).
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
@@ -103,7 +103,7 @@ const OHNE_SKRIPT: Record<Sprache, string> = {
  */
 const NUR_ALTERNATIVE = 'Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.';
 const STRIKER_HINWEIS: Record<StrikerHinweis, string> = {
-  zuWeich: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche trotzdem empfohlen.',
+  zuWeich: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre trotzdem empfohlen.',
   eineKante:
     'Der Striker hat nur eine scharfe Kante und wenig Griff. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
 };
@@ -122,8 +122,9 @@ const MAX_HOEHE: Record<Sprache, number> = { de: 1560, en: 1540 };
  * and Liberation Sans (the metrics of Arial, from the font list of the page; installed in the CI). DejaVu Sans
  * (BREITE_SCHRIFT, the system font of the CI and the widest fallback) draws the page higher, so it has a bound of its
  * own: 1700 px since 14 December 2026, without the band of the drawing since 23 December 2026, unchanged on
- * 25 December 2026. Measured without the band on 25 December 2026, with the sentence on the two sharp edges: German
- * 1556 px (Inter), 1513 px (Liberation Sans) and 1691 px (DejaVu Sans), English 1538 px, 1538 px and 1560 px.
+ * 25 December 2026. Measured without the band on 1 January 2027, with the sentence on the two sharp edges and the
+ * Silent Bushcraft set with the Wildo striker from 15: German 1498 px (Inter), 1456 px (Liberation Sans) and 1590 px
+ * (DejaVu Sans), English 1481 px, 1462 px and 1481 px.
  */
 const HOEHEN = (sprache: Sprache) => [
   { schrift: 'Inter', max: MAX_HOEHE[sprache] },

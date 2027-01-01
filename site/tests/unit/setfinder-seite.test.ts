@@ -81,8 +81,8 @@ import {
   OHNE_STRIKER_SETS,
   rohSets,
   kantenRegel,
-  ab18,
-  ANDERER_STRIKER_AB_18,
+  ab15,
+  ANDERER_STRIKER_AB_15,
   STRIKER_HINWEIS_SETS,
   setLinks,
   START,
@@ -336,7 +336,7 @@ const FALL: Record<
     nurAlternative: 'Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.',
     strikerHinweise: {
       zuWeich: {
-        text: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche trotzdem empfohlen.',
+        text: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre trotzdem empfohlen.',
         links: [['trotzdem empfohlen', url('blog/striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab')]],
       },
       eineKante: {
@@ -425,7 +425,7 @@ const FALL: Record<
     nurAlternative: 'I show sets without a cord or without an included striker only as an alternative.',
     strikerHinweise: {
       zuWeich: {
-        text: 'Rod actually too soft for this striker, still recommended for children and teenagers.',
+        text: 'Rod actually too soft for this striker, still recommended for children and teenagers up to age 14.',
         links: [['still recommended', url('en/blog/buying-a-striker/#does-every-striker-suit-every-rod')]],
       },
       eineKante: {
@@ -920,7 +920,7 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
       ),
     );
     // the case of the finding: from 18, right-handers, beginners; the second alternative when it was found, since the
-    // Silent Bushcraft set counts with the Wildo striker from 18 (operator, 1 January 2027) the first one
+    // Silent Bushcraft set counts with the Wildo striker from 15 (operator, 1 January 2027) the first one
     expect(befund.find((b) => b.k === 'ab18|rechts|anfaenger')?.platz, 'place in the result').toBe(1);
     // the other combinations keep the usual addition wherever a buffer is shown (control: in some of them)
     expect(befund.filter((b) => b.annahme.length === 0)).toHaveLength(34);
@@ -932,7 +932,7 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
     const inhalt = main(html());
     const silent = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!;
     const karte = url(setLinks(sprache, ROH)[silent.id]);
-    const namen = [silent.name[sprache], ANDERER_STRIKER_AB_18.name[sprache]];
+    const namen = [silent.name[sprache], ANDERER_STRIKER_AB_15.name[sprache]];
     const alle = [inhaltVon(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'), ...vorlagen(inhalt).values()];
     const gesehen = new Set<string>();
     for (const e of alle)
@@ -1044,8 +1044,8 @@ describe.each(SPRACHEN)('set finder page, the decisions of 1 January 2027 (%s)',
     expect(genau(inhaltVon(inhalt(), /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'))).not.toContain(f.nurAlternative);
   });
 
-  it('M2: the Silent Bushcraft XXXL under 18 with the Sharpal and its note „zu weich“, from 18 with the Wildo striker and no note on the striker, the same card of the 13 sets; places never of more than 13', () => {
-    const silent = ROH.find((s) => s.name.de === ANDERER_STRIKER_AB_18.set)!;
+  it('M2: the Silent Bushcraft XXXL up to 14 with the Sharpal and its note „zu weich“, from 15 with the Wildo striker and no note on the striker, the same card of the 13 sets; places never of more than 13', () => {
+    const silent = ROH.find((s) => s.name.de === ANDERER_STRIKER_AB_15.set)!;
     const karte = url(setLinks(sprache, ROH)[silent.id]);
     const befund = KOMBINATIONEN.flatMap((k) =>
       ergebnisVon(k)
@@ -1055,13 +1055,18 @@ describe.each(SPRACHEN)('set finder page, the decisions of 1 January 2027 (%s)',
     expect(befund).toEqual(
       KOMBINATIONEN.filter((k) => erwartung(ROH, k, sprache).treffer.some((t) => t.id === silent.id)).map((k) => [
         kombiText(k),
-        ab18(k.alter) ? ANDERER_STRIKER_AB_18.name[sprache] : silent.name[sprache],
-        ab18(k.alter) ? [] : [f.strikerHinweise.zuWeich.text],
+        ab15(k.alter) ? ANDERER_STRIKER_AB_15.name[sprache] : silent.name[sprache],
+        ab15(k.alter) ? [] : [f.strikerHinweise.zuWeich.text],
       ]),
     );
-    // control: under 18 and from 18 both shown
+    // control: up to 14 and from 15 both shown, on both sides of the boundary (12 to 14 and 15 to 17)
     const gezeigt = KOMBINATIONEN.filter((k) => ergebnisVon(k).sets.some((s) => s.links[0] === karte));
-    expect(new Set(gezeigt.map((k) => ab18(k.alter)))).toEqual(new Set([true, false]));
+    expect(new Set(gezeigt.map((k) => ab15(k.alter)))).toEqual(new Set([true, false]));
+    for (const alter of ['12-14', '15-17'] as const)
+      expect(
+        gezeigt.some((k) => k.alter === alter),
+        `${alter}: the set shown`,
+      ).toBe(true);
     // every place "von 13" at most, and the number of sets with the value: 13 or, for the cord values, 12
     const von = KOMBINATIONEN.flatMap((k) =>
       ergebnisVon(k).sets.flatMap((s) =>
@@ -1081,7 +1086,7 @@ describe.each(SPRACHEN)('set finder page, the decisions of 1 January 2027 (%s)',
     ).toBe(true);
   });
 
-  it('M2, M3: the notes on the striker in normal text, as worded, with their links, in exactly the results where the Outdoor Ninja, the Ödland or the Silent Bushcraft under 18 appear, and nowhere else on the page', () => {
+  it('M2, M3: the notes on the striker in normal text, as worded, with their links, in exactly the results where the Outdoor Ninja, the Ödland or the Silent Bushcraft up to 14 appear, and nowhere else on the page', () => {
     const ids = STRIKER_HINWEIS_SETS.map((n) => ROH.find((s) => s.name.de === n)!.id);
     let gesehen = 0;
     for (const k of KOMBINATIONEN) {
@@ -1090,7 +1095,7 @@ describe.each(SPRACHEN)('set finder page, the decisions of 1 January 2027 (%s)',
         const id = idVon(s.links[0])!;
         const soll = ids.includes(id)
           ? [f.strikerHinweise.eineKante.text]
-          : id === ROH.find((x) => x.name.de === ANDERER_STRIKER_AB_18.set)!.id && !ab18(k.alter)
+          : id === ROH.find((x) => x.name.de === ANDERER_STRIKER_AB_15.set)!.id && !ab15(k.alter)
             ? [f.strikerHinweise.zuWeich.text]
             : [];
         if (ids.includes(id)) gesehen++;

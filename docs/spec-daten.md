@@ -155,8 +155,8 @@ Personenangaben.
   Notizen heißen „Ersatz-Striker“ / „stand-in striker“ (Glossar). Dass der Striker nicht zum Lieferumfang gehört, steht als
   Feld `striker_nicht_im_lieferumfang: true` in den Messdaten des Sets (das Skript schreibt es für die Sets der Liste in
   `set-regeln.json`); der Set-Finder liest es, nicht den Notiztext.
-  Entscheidung des Betreibers am 01.01.2027: Für Erwachsene (ab 18) rechnet und nennt der Set-Finder das Set mit dem
-  Wildo-Striker (`anderer_striker_ab_18` in `set-regeln.json`, nur die Seite liest es). Die Produktdateien und das
+  Entscheidung des Betreibers am 01.01.2027: Ab 15 Jahren rechnet und nennt der Set-Finder das Set mit dem
+  Wildo-Striker (`anderer_striker_ab_15` in `set-regeln.json`, nur die Seite liest es). Die Produktdateien und das
   Import-Skript bleiben unverändert, neue Messwerte gibt es dafür nicht.
 - **Rangliste und Rechner** zu Einsatzzwecken: Schritt 3.
 

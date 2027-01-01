@@ -73,7 +73,8 @@ import {
   ALTER_WERTE,
   ALTERSSTUFEN,
   altersstufe,
-  ANDERER_STRIKER_AB_18,
+  ANDERER_STRIKER_AB_15,
+  ANDERER_STRIKER_AB_ALTER,
   erwartung,
   HARTE_SETS,
   KANTEN_MIN,
@@ -1048,51 +1049,56 @@ describe('set finder: the gas stove shows the hardness instead of places', () =>
   });
 });
 
-// ---------- Another striker from 18, and the sets that are only an alternative (operator, 1 January 2027) ----------
+// ---------- Another striker from 15, and the sets that are only an alternative (operator, 1 January 2027) ----------
 
-describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 18 (operator 1 January 2027)', () => {
-  const SILENT_ID = ROH.find((s) => s.name.de === ANDERER_STRIKER_AB_18.set)!.id;
+describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 15 (operator 1 January 2027)', () => {
+  const SILENT_ID = ROH.find((s) => s.name.de === ANDERER_STRIKER_AB_15.set)!.id;
 
-  it('set-regeln.json names the set, the striker and the names as the operator decided, written out; nothing else', () => {
-    expect(regeln.anderer_striker_ab_18).toEqual([
+  it('set-regeln.json names the set, the striker and the names as the operator decided, written out, under the key of the age from 15; nothing else', () => {
+    expect(ANDERER_STRIKER_AB_ALTER).toBe(15);
+    // the key names the age of the decision; no key of another age is left
+    expect(Object.keys(regeln).filter((k) => k.startsWith('anderer_striker_'))).toEqual([
+      `anderer_striker_ab_${ANDERER_STRIKER_AB_ALTER}`,
+    ]);
+    expect(regeln.anderer_striker_ab_15).toEqual([
       {
-        set: ANDERER_STRIKER_AB_18.set,
-        striker: ANDERER_STRIKER_AB_18.striker,
-        name: ANDERER_STRIKER_AB_18.name.de,
-        name_en: ANDERER_STRIKER_AB_18.name.en,
+        set: ANDERER_STRIKER_AB_15.set,
+        striker: ANDERER_STRIKER_AB_15.striker,
+        name: ANDERER_STRIKER_AB_15.name.de,
+        name_en: ANDERER_STRIKER_AB_15.name.en,
       },
     ]);
     // the striker is a measured product file, not one of the 13 sets: no new set, no new measurements
     expect(ROH).toHaveLength(13);
-    expect(ROH.map((s) => s.id)).not.toContain(ANDERER_STRIKER_AB_18.striker);
+    expect(ROH.map((s) => s.id)).not.toContain(ANDERER_STRIKER_AB_15.striker);
   });
 
   it.each(SPRACHEN)(
-    '%s: finderSets() gives exactly that set the measured Wildo striker from 18, with its name and the rating for left-handers of its edges; its own striker stays',
+    '%s: finderSets() gives exactly that set the measured Wildo striker from 15, with its name and the rating for left-handers of its edges; its own striker stays',
     (sprache) => {
       const sets = finderSets(produkteAusDateien(), sprache);
-      const mit = sets.filter((s) => s.ab18);
+      const mit = sets.filter((s) => s.ab15);
       expect(mit.map((s) => s.id)).toEqual([SILENT_ID]);
       const silent = mit[0];
-      const wildo = produkteAusDateien().find((p) => p.id === ANDERER_STRIKER_AB_18.striker)!;
-      expect(silent.ab18!.name).toBe(ANDERER_STRIKER_AB_18.name[sprache]);
-      expect(silent.ab18!.striker.id).toBe(ANDERER_STRIKER_AB_18.striker);
+      const wildo = produkteAusDateien().find((p) => p.id === ANDERER_STRIKER_AB_15.striker)!;
+      expect(silent.ab15!.name).toBe(ANDERER_STRIKER_AB_15.name[sprache]);
+      expect(silent.ab15!.striker.id).toBe(ANDERER_STRIKER_AB_15.striker);
       // the values of the striker as measured, nothing of its own
-      expect(silent.ab18!.striker.m.nutzbarer_griff_cm).toBe(wildo.data.messungen?.nutzbarer_griff_cm);
-      expect(silent.ab18!.striker.m.scharfe_kanten).toBe(wildo.data.messungen?.scharfe_kanten);
-      expect(silent.ab18!.linkshaender).toBe(
+      expect(silent.ab15!.striker.m.nutzbarer_griff_cm).toBe(wildo.data.messungen?.nutzbarer_griff_cm);
+      expect(silent.ab15!.striker.m.scharfe_kanten).toBe(wildo.data.messungen?.scharfe_kanten);
+      expect(silent.ab15!.linkshaender).toBe(
         (wildo.data.messungen?.scharfe_kanten ?? 0) >= LINKSHAENDER_MIN_KANTEN ? 'ja' : 'ungeprueft',
       );
       // under its own name with the Sharpal otherwise: the comparison page keeps it
       expect(silent.name).toBe(ROH.find((s) => s.id === SILENT_ID)!.name[sprache]);
       expect(silent.striker.id).toBe('striker-sharpal-129n');
       // control: the exchange changes a value the finder ranks (the handle of the Sharpal is not that of the Wildo)
-      expect(silent.ab18!.striker.m.nutzbarer_griff_cm).not.toBe(silent.striker.m.nutzbarer_griff_cm);
+      expect(silent.ab15!.striker.m.nutzbarer_griff_cm).not.toBe(silent.striker.m.nutzbarer_griff_cm);
     },
   );
 
   it.each(SPRACHEN)(
-    '%s: in every result the set stands with the Sharpal under 18 and with the Wildo from 18, as one of the same 13 sets (places "von 13" at most)',
+    '%s: in every result the set stands with the Sharpal up to 14 and with the Wildo from 15, as one of the same 13 sets (places "von 13" at most)',
     (sprache) => {
       const ergebnisse = alleErgebnisse(finderSets(produkteAusDateien(), sprache), sprache);
       const namen = ergebnisse.flatMap((e) =>
@@ -1104,17 +1110,22 @@ describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 18 (
         [e.passt, ...e.alternativen]
           .filter((t) => t?.id === SILENT_ID)
           .map(() => {
-            const gross = altersstufe(e.auswahl.alter).von >= 18;
+            const gross = altersstufe(e.auswahl.alter).von >= ANDERER_STRIKER_AB_ALTER;
             return [
               schluesselVon(e),
-              gross ? ANDERER_STRIKER_AB_18.name[sprache] : ROH.find((s) => s.id === SILENT_ID)!.name[sprache],
+              gross ? ANDERER_STRIKER_AB_15.name[sprache] : ROH.find((s) => s.id === SILENT_ID)!.name[sprache],
               gross,
             ];
           }),
       );
       expect(namen).toEqual(soll);
-      // control: both names are shown
+      // control: both names are shown, on both sides of the boundary (12 to 14 with the Sharpal, 15 to 17 with the Wildo)
       expect(new Set(namen.map((n) => n[2])), 'with the Sharpal and with the Wildo').toEqual(new Set([true, false]));
+      const gruppe = (alter: Alter) => namen.filter((n) => String(n[0]).startsWith(`${alter}|`)).map((n) => n[2]);
+      expect(gruppe('12-14'), '12 to 14').toContain(false);
+      expect(gruppe('12-14'), '12 to 14').not.toContain(true);
+      expect(gruppe('15-17'), '15 to 17').toContain(true);
+      expect(gruppe('15-17'), '15 to 17').not.toContain(false);
       // never more than 13 sets ranked
       const von = ergebnisse.flatMap((e) =>
         [e.passt, ...e.alternativen].flatMap((t) => t?.vorteile ?? []).map((v) => v.von),
@@ -1127,10 +1138,10 @@ describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 18 (
     },
   );
 
-  // Synthetic: "tausch" has the best striker handle of its own and the worst with its striker from 18.
+  // Synthetic: "tausch" has the best striker handle of its own and the worst with its striker from 15.
   const mitTausch = (angaben: Angaben, tausch: { griff?: number; kanten?: number; links?: boolean }) => {
     const s = set('tausch', { ...MITTE, name: 'Tausch', ...angaben });
-    s.ab18 = {
+    s.ab15 = {
       name: 'Tausch + Anderer',
       striker: {
         id: 'striker-anderer',
@@ -1138,7 +1149,7 @@ describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 18 (
         m: { nutzbarer_griff_cm: tausch.griff, scharfe_kanten: tausch.kanten },
       },
       linkshaender: tausch.links ? 'ja' : 'ungeprueft',
-    } as FinderSet['ab18'];
+    } as FinderSet['ab15'];
     return s;
   };
   const andere = () => [
@@ -1147,7 +1158,7 @@ describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 18 (
     set('c', { ...MITTE, griff: 3 }),
   ];
 
-  it('computes the places with the other striker from 18 only: its handle, the places of the others, "von n" unchanged; the name and the mark of the other striker from 18 only', () => {
+  it('computes the places with the other striker from 15 only: its handle, the places of the others, "von n" unchanged; the name and the mark of the other striker from 15 only', () => {
     // x, y, z (never offered) are ahead in the other values of gloves, so the handle is the one advantage shown
     const vorn = ['x', 'y', 'z'].map((id) => set(id, { ...MITTE, griff: 0.5, grifflaenge: 20, durchmesser: 20 }));
     const sets = [mitTausch({ griff: 9 }, { griff: 1, kanten: KANTEN_MIN }), ...andere(), ...vorn];
@@ -1159,14 +1170,18 @@ describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 18 (
           t.vorteile.filter((v) => v.wert === 'griff').map((v) => [v.platz, v.von]),
         ]),
       );
-    const unter = finde(sets, auswahl('handschuhe', '15-17'), 'de', aus);
+    // up to 14 (the group 12 to 14, the last one before the boundary): its own striker
+    const unter = finde(sets, auswahl('handschuhe', '12-14'), 'de', aus);
     expect(reihe(unter)).toEqual(['tausch', 'a', 'b']);
     expect(unter.passt).toEqual(expect.objectContaining({ name: 'Tausch' }));
     expect(unter.passt!.andererStriker).toBeUndefined();
     expect(griff(unter)).toEqual({ tausch: [[1, 7]], a: [[2, 7]], b: [[3, 7]] });
-    const ab = finde(sets, auswahl('handschuhe'), 'de', aus);
-    expect(reihe(ab)).toEqual(['a', 'b', 'c']);
-    expect(griff(ab)).toEqual({ a: [[1, 7]], b: [[2, 7]], c: [[3, 7]] });
+    // from 15: the group 15 to 17 (the first one from the boundary, still under 18) as the group from 18
+    for (const alter of ['15-17', 'ab18'] as const) {
+      const ab = finde(sets, auswahl('handschuhe', alter), 'de', aus);
+      expect(reihe(ab), alter).toEqual(['a', 'b', 'c']);
+      expect(griff(ab), alter).toEqual({ a: [[1, 7]], b: [[2, 7]], c: [[3, 7]] });
+    }
     // the four sets offered, the one exchanged last, under the other name and with its mark
     expect(ganzeReihenfolge(sets, auswahl('handschuhe'), 'de').filter((id) => !aus.includes(id))).toEqual([
       'a',
@@ -1181,21 +1196,27 @@ describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 18 (
     expect(letzte.passt!.vorteile).toEqual([expect.objectContaining({ wert: 'griff', platz: 4, von: 7 })]);
   });
 
-  it('filters by the edges and the rating for left-handers of the other striker from 18, by its own under 18', () => {
+  it('filters by the edges and the rating for left-handers of the other striker from 15 (15 to 17: the edges rule under 18 with the other striker), by its own up to 14', () => {
     // its own striker: one edge, not for left-handers; the other: two edges, for left-handers
     const sets = [mitTausch({ kanten: 1, links: false }, { griff: 4, kanten: KANTEN_MIN, links: true }), ...andere()];
     const zeigt = (k: Kombination) => ganzeReihenfolge(sets, k, 'de').includes('tausch');
     expect(zeigt(auswahl('anfaenger')), 'from 18, beginners (edges)').toBe(true);
     expect(zeigt(auswahl('handschuhe', 'ab18', 'links')), 'from 18, left-handers').toBe(true);
-    expect(zeigt(auswahl('anfaenger', '15-17')), '15 to 17, beginners').toBe(false);
-    expect(zeigt(auswahl('handschuhe', '15-17', 'rechts')), '15 to 17, the edges under 18').toBe(false);
-    // and the other way round: a worse striker from 18 takes the set out there only
+    expect(zeigt(auswahl('anfaenger', '15-17')), '15 to 17, beginners (edges)').toBe(true);
+    expect(zeigt(auswahl('handschuhe', '15-17', 'rechts')), '15 to 17, the edges under 18').toBe(true);
+    expect(zeigt(auswahl('handschuhe', '15-17', 'links')), '15 to 17, left-handers').toBe(true);
+    expect(zeigt(auswahl('anfaenger', '12-14')), '12 to 14, beginners').toBe(false);
+    expect(zeigt(auswahl('handschuhe', '12-14', 'rechts')), '12 to 14, the edges under 18').toBe(false);
+    // and the other way round: a worse striker from 15 takes the set out there only
     const umgekehrt = [mitTausch({ kanten: 3, links: true }, { griff: 4, kanten: 1, links: false }), ...andere()];
-    expect(ganzeReihenfolge(umgekehrt, auswahl('anfaenger'), 'de')).not.toContain('tausch');
-    expect(ganzeReihenfolge(umgekehrt, auswahl('anfaenger', '15-17'), 'de')).toContain('tausch');
+    const zeigtUmgekehrt = (k: Kombination) => ganzeReihenfolge(umgekehrt, k, 'de').includes('tausch');
+    expect(zeigtUmgekehrt(auswahl('anfaenger')), 'from 18').toBe(false);
+    expect(zeigtUmgekehrt(auswahl('handschuhe', '15-17')), '15 to 17').toBe(false);
+    expect(zeigtUmgekehrt(auswahl('handschuhe', '12-14')), '12 to 14').toBe(true);
+    expect(zeigtUmgekehrt(auswahl('handschuhe', '12-14', 'links')), '12 to 14, left-handers').toBe(true);
   });
 
-  it('keeps the notes of the set from 18: without cord and without striker in the delivery it is still never the best set', () => {
+  it('keeps the notes of the set from 15: without cord and without striker in the delivery it is still never the best set', () => {
     const sets = [
       mitTausch({ griff: 1, keineSchnur: true, ohneStriker: true }, { griff: 9, kanten: KANTEN_MIN }),
       ...andere(),
@@ -1216,18 +1237,18 @@ describe('set finder: the Silent Bushcraft XXXL with the Wildo striker from 18 (
     });
     const mitTauschRegel = async (eintrag: Record<string, string>) => {
       vi.resetModules();
-      vi.doMock(REGELN, () => ({ default: { ...regeln, anderer_striker_ab_18: [eintrag] } }));
+      vi.doMock(REGELN, () => ({ default: { ...regeln, anderer_striker_ab_15: [eintrag] } }));
       return import('../../src/lib/setfinder');
     };
 
-    it('finderSets() on a striker from 18 without measurements, naming the striker', async () => {
-      const modul = await mitTauschRegel({ ...regeln.anderer_striker_ab_18[0], striker: 'striker-gibt-es-nicht' });
+    it('finderSets() on a striker from 15 without measurements, naming the striker', async () => {
+      const modul = await mitTauschRegel({ ...regeln.anderer_striker_ab_15[0], striker: 'striker-gibt-es-nicht' });
       expect(() => modul.finderSets(produkteAusDateien(), 'de')).toThrow('"striker-gibt-es-nicht"');
     });
 
-    it('pruefeRegeldaten() on a set from 18 that is not measured, naming it', async () => {
+    it('pruefeRegeldaten() on a set from 15 that is not measured, naming it', async () => {
       const modul = await mitTauschRegel({
-        ...regeln.anderer_striker_ab_18[0],
+        ...regeln.anderer_striker_ab_15[0],
         set: 'Silent Bushcraft XXL + Sharpal 129N',
       });
       expect(() => modul.pruefeRegeldaten(produkteAusDateien())).toThrow('Silent Bushcraft XXL + Sharpal 129N');

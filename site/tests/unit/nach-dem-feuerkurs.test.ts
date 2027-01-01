@@ -49,8 +49,9 @@
 //   not with the set rated otherwise, with its striker at 0 or 2 edges or without the value, nor for another set rated
 //   "ja" with one edge; its last sentence the one positive recommendation, of no product; and, since 1 January 2027, the
 //   operator's sentence on the Silent Bushcraft XXXL + Sharpal 129N behind it while that set is rated "ja" (written out:
-//   „Der Stab ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.“ / "The rod is actually
-//   too soft for the Sharpal, but I still recommend the set for children."), „trotzdem“ / "still" linked to the section
+//   „Beim Silent Bushcraft XXXL ist der Stab für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set
+//   trotzdem.“ / "With the Silent Bushcraft XXXL, the rod is actually too soft for the Sharpal, but I still recommend
+//   the set for children."), „trotzdem“ / "still" linked to the section
 //   on soft rods of the striker article while that is published, else plain text; it recommends that set for children;
 // - as delivered, the link to the set finder in that paragraph has no fragment and is the one link marked
 //   data-finder-link (the script of the calculator adds the choice: tests/e2e/nach-dem-feuerkurs.spec.ts);
@@ -212,7 +213,8 @@ const SEITE = {
       'Beim Ödland gilt das nur für die Stablänge: Der Striker hat nur eine scharfe Kante. Ich empfehle dort einen anderen Striker und eine längere Schnur.',
     oedlandEmpfehlung: 'Ich empfehle dort einen anderen Striker und eine längere Schnur.',
     /** The operator's sentence on the Silent Bushcraft set (1 January 2027), its link and the article it links to. */
-    silent: 'Der Stab ist für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.',
+    silent:
+      'Beim Silent Bushcraft XXXL ist der Stab für den Sharpal eigentlich zu weich, für Kinder empfehle ich das Set trotzdem.',
     silentLink: {
       text: 'trotzdem',
       pfad: 'blog/striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab',
@@ -286,7 +288,8 @@ const SEITE = {
     oedland:
       'For the Ödland XXL, this applies only to the rod length: its striker has only one sharp edge. For this set I recommend a different striker and a longer cord.',
     oedlandEmpfehlung: 'For this set I recommend a different striker and a longer cord.',
-    silent: 'The rod is actually too soft for the Sharpal, but I still recommend the set for children.',
+    silent:
+      'With the Silent Bushcraft XXXL, the rod is actually too soft for the Sharpal, but I still recommend the set for children.',
     silentLink: {
       text: 'still',
       pfad: 'en/blog/buying-a-striker/#does-every-striker-suit-every-rod',

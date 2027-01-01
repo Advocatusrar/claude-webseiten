@@ -44,20 +44,22 @@
 //   the card of the set (operator, 31 December 2026; read from the flag, not from the name of the set).
 // - Link: the product page where the operator has released it in the language (noindex: false), otherwise the row of
 //   the set in the comparison table.
-// - Another striker from 18 (operator, 1 January 2027; ANDERER_STRIKER_AB_18 below, written out): the Silent Bushcraft
-//   XXXL set is too soft for the Sharpal 129N, so for adults (age groups from 18, read from their ages) it is named
+// - Another striker from 15 (operator, 1 January 2027; ANDERER_STRIKER_AB_15 and ANDERER_STRIKER_AB_ALTER below,
+//   written out): the Silent Bushcraft XXXL set is too soft for the Sharpal 129N, so from 15 (age groups whose youngest
+//   age is 15 or more, read from their ages: today 15 to 17 and from 18) it is named
 //   „Silent Bushcraft XXXL + Wildo-Striker“ / "Silent Bushcraft XXXL + Wildo striker" and computed with the measured
 //   values of the Wildo striker (its usable handle and its sharp edges, read raw from that striker's file; the rating
 //   for left-handers then follows those edges by the limit above). It stays the same one of the 13 sets: its id, its
 //   link, its rod, its cord (none) and its note "no cord, striker not included" stay; the places of all sets are
-//   computed with it exchanged, so "von 13" stays. Under 18 it stays as measured, with the Sharpal.
+//   computed with it exchanged, so "von 13" stays. Up to 14 it stays as measured, with the Sharpal. From 15 to 17 the
+//   edges rule of the groups under 18 reads the edges of the Wildo striker.
 // - "Only as an alternative" (operator, 1 January 2027): the rule sentence ends with „Sets ohne Schnur oder ohne
 //   mitgelieferten Striker zeige ich nur als Alternative.“ exactly where a set without cord or without a striker in the
 //   delivery would be first by the order but is not the best set (`nurAlternative`), never elsewhere.
 // - The notes on the striker (operator, 1 January 2027, the wording in the tests of the page): the Silent Bushcraft set
-//   under 18 (with the Sharpal) the note that its rod is actually too soft for this striker, still recommended for
-//   children and teenagers; from 18 (with the Wildo) none; the Outdoor Ninja The Legend XXXL and the Ödland XXL 20 cm
-//   the note on their striker with one sharp edge (by name here, STRIKER_HINWEIS_SETS); no other set.
+//   up to 14 (with the Sharpal) the note that its rod is actually too soft for this striker, still recommended for
+//   children and teenagers up to 14; from 15 (with the Wildo) none; the Outdoor Ninja The Legend XXXL and the Ödland
+//   XXL 20 cm the note on their striker with one sharp edge (by name here, STRIKER_HINWEIS_SETS); no other set.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ALTERSGRUPPEN, HOECHSTES_ALTER } from './altersrechner';
@@ -110,10 +112,10 @@ export const KANTEN_MIN = 2;
 
 /**
  * The operator's decision of 1 January 2027, written out (tests/unit/setfinder.test.ts checks
- * `anderer_striker_ab_18` of src/data/set-regeln.json against it): from 18 this set (by its name in the product file)
- * gets the striker of this product file, and this name.
+ * `anderer_striker_ab_15` of src/data/set-regeln.json against it): from 15 (ANDERER_STRIKER_AB_ALTER) this set (by its
+ * name in the product file) gets the striker of this product file, and this name.
  */
-export const ANDERER_STRIKER_AB_18 = {
+export const ANDERER_STRIKER_AB_15 = {
   set: 'Silent Bushcraft XXXL + Sharpal 129N',
   striker: 'striker-wildo-fire-flash-pro-large',
   name: { de: 'Silent Bushcraft XXXL + Wildo-Striker', en: 'Silent Bushcraft XXXL + Wildo striker' },
@@ -124,8 +126,13 @@ export type StrikerHinweis = 'zuWeich' | 'eineKante';
 /** The sets with the note on their striker with one sharp edge in the set finder, by name (operator, 1 January 2027). */
 export const STRIKER_HINWEIS_SETS = ['Outdoor Ninja The Legend XXXL', 'Ödland XXL 20 cm'];
 
-/** Whether an age group is from 18 (by its ages in src/data/rechner.json, not by its key). */
-export const ab18 = (alter: Alter): boolean => altersstufe(alter).von >= 18;
+/**
+ * The youngest age with the other striker (operator, 1 January 2027: the Wildo striker from 15, the Sharpal 129N up to
+ * 14), written out.
+ */
+export const ANDERER_STRIKER_AB_ALTER = 15;
+/** Whether an age group gets the other striker: its youngest age (src/data/rechner.json, not its key) from 15. */
+export const ab15 = (alter: Alter): boolean => altersstufe(alter).von >= ANDERER_STRIKER_AB_ALTER;
 
 export interface Altersstufe {
   alter: Alter;
@@ -252,10 +259,10 @@ export interface RohSet {
   /** The buffer rests on an assumed striker extension (`striker_verlaengerung_annahme: true` in the measurements). */
   pufferAnnahme: boolean;
   /**
-   * What replaces its values from 18 (ANDERER_STRIKER_AB_18, only that set): the name, the usable handle and the sharp
+   * What replaces its values from 15 (ANDERER_STRIKER_AB_15, only that set): the name, the usable handle and the sharp
    * edges of the other striker (read raw from its file), the rating for left-handers they give.
    */
-  ab18?: {
+  ab15?: {
     name: Record<Sprache, string>;
     griff: number | undefined;
     scharfeKanten: number | undefined;
@@ -280,15 +287,15 @@ export function rohSets(ordner: URL = ORDNER): RohSet[] {
       const stab = lies(String(m.stab)).messungen as Json;
       const striker = lies(String(m.striker)).messungen as Json;
       const anderer =
-        p.name === ANDERER_STRIKER_AB_18.set
-          ? (lies(ANDERER_STRIKER_AB_18.striker).messungen as Json | undefined)
+        p.name === ANDERER_STRIKER_AB_15.set
+          ? (lies(ANDERER_STRIKER_AB_15.striker).messungen as Json | undefined)
           : undefined;
-      if (p.name === ANDERER_STRIKER_AB_18.set && !anderer)
-        throw new Error(`${ANDERER_STRIKER_AB_18.striker}: no measurements for the striker from 18`);
+      if (p.name === ANDERER_STRIKER_AB_15.set && !anderer)
+        throw new Error(`${ANDERER_STRIKER_AB_15.striker}: no measurements for the striker from 15`);
       return {
         ...(anderer && {
-          ab18: {
-            name: { ...ANDERER_STRIKER_AB_18.name },
+          ab15: {
+            name: { ...ANDERER_STRIKER_AB_15.name },
             griff: zahl(anderer.nutzbarer_griff_cm),
             scharfeKanten: zahl(anderer.scharfe_kanten),
             linkshaender: (zahl(anderer.scharfe_kanten) ?? 0) >= LINKSHAENDER_MIN_KANTEN ? 'ja' : 'ungeprueft',
@@ -319,19 +326,19 @@ export function rohSets(ordner: URL = ORDNER): RohSet[] {
 }
 
 /**
- * The sets as the set finder computes them for an age group: from 18 a set with `ab18` carries the name, handle, edges
- * and rating for left-handers of its other striker (the same row: id, rod, cord and notes stay); under 18 as measured.
+ * The sets as the set finder computes them for an age group: from 15 a set with `ab15` carries the name, handle, edges
+ * and rating for left-handers of its other striker (the same row: id, rod, cord and notes stay); up to 14 as measured.
  */
 export function fuerAlter(sets: readonly RohSet[], alter: Alter): RohSet[] {
-  if (!ab18(alter)) return [...sets];
+  if (!ab15(alter)) return [...sets];
   return sets.map((s) =>
-    s.ab18
+    s.ab15
       ? {
           ...s,
-          name: s.ab18.name,
-          werte: { ...s.werte, griff: s.ab18.griff },
-          scharfeKanten: s.ab18.scharfeKanten,
-          linkshaender: s.ab18.linkshaender,
+          name: s.ab15.name,
+          werte: { ...s.werte, griff: s.ab15.griff },
+          scharfeKanten: s.ab15.scharfeKanten,
+          linkshaender: s.ab15.linkshaender,
         }
       : s,
   );
@@ -370,7 +377,7 @@ export interface ErwarteterTreffer {
   ohneStriker: boolean;
   /** Its buffer rests on an assumed striker extension: "calculated, assumption" instead of the usual addition. */
   pufferAnnahme: boolean;
-  /** Shown with another striker than in its product file (from 18, ANDERER_STRIKER_AB_18). */
+  /** Shown with another striker than in its product file (from 15, ANDERER_STRIKER_AB_15). */
   andererStriker: boolean;
   /** The note on its striker, if it has one here (operator, 1 January 2027). */
   strikerHinweis: StrikerHinweis | undefined;
@@ -397,7 +404,7 @@ export interface Erwartung extends Kombination {
 
 /** The expected result of one combination in a language (the language only matters for the last tie-break). */
 export function erwartung(gemessen: readonly RohSet[], k: Kombination, sprache: Sprache): Erwartung {
-  // from 18 the other striker of a set, before the places (the same 13 rows)
+  // from 15 the other striker of a set, before the places (the same 13 rows)
   const sets = fuerAlter(gemessen, k.alter);
   const letzter = sets.length;
   const alleWerte: Wert[] = ['gesamt', 'nutzbar', 'schnur', 'durchmesser', 'griff', 'puffer', 'grifflaenge'];
@@ -451,9 +458,9 @@ export function erwartung(gemessen: readonly RohSet[], k: Kombination, sprache: 
       ohneSchnur: s.ohneSchnur,
       ohneStriker: s.ohneStriker,
       pufferAnnahme: s.pufferAnnahme,
-      andererStriker: ab18(k.alter) && s.ab18 !== undefined,
+      andererStriker: ab15(k.alter) && s.ab15 !== undefined,
       strikerHinweis:
-        s.name.de === ANDERER_STRIKER_AB_18.set
+        s.name.de === ANDERER_STRIKER_AB_15.set
           ? 'zuWeich'
           : STRIKER_HINWEIS_SETS.includes(s.name.de)
             ? 'eineKante'

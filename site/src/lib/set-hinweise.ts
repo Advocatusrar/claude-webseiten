@@ -79,7 +79,7 @@ const ZU_WEICH: Record<Sprache, string> = {
 /**
  * The notes on the striker by product id. `karte`: on the card of the comparison page (the Ödland has its note in
  * MARKEN_HINWEISE there). `finder`: in the result of the set finder, not where it shows the set with another striker
- * (from 18, `andererStriker`).
+ * (from 15, `andererStriker`).
  */
 export const STRIKER_HINWEISE: Readonly<
   Record<string, { karte?: Record<Sprache, Textteil[]>; finder: Record<Sprache, Textteil[]> }>
@@ -88,27 +88,29 @@ export const STRIKER_HINWEISE: Readonly<
     karte: {
       de: [
         {
-          text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche empfehle ich das Set ',
+          text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set ',
         },
         { text: 'trotzdem', pfad: ZU_WEICH.de },
-        { text: ', für Erwachsene mit dem Wildo-Striker.' },
+        { text: ', ab 15 Jahren mit dem Wildo-Striker.' },
       ],
       en: [
         { text: 'The rod is actually too soft for this striker: large shavings, few sparks. I ' },
         { text: 'still', pfad: ZU_WEICH.en },
-        { text: ' recommend the set for children and teenagers, and for adults with the Wildo striker.' },
+        {
+          text: ' recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker.',
+        },
       ],
     },
     finder: {
       de: [
-        { text: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche ' },
+        { text: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre ' },
         { text: 'trotzdem empfohlen', pfad: ZU_WEICH.de },
         { text: '.' },
       ],
       en: [
         { text: 'Rod actually too soft for this striker, ' },
         { text: 'still recommended', pfad: ZU_WEICH.en },
-        { text: ' for children and teenagers.' },
+        { text: ' for children and teenagers up to age 14.' },
       ],
     },
   },

@@ -88,7 +88,7 @@
 //   measured set stops pruefeSetHinweise() and both pages. The marks and the note in the browser: messdaten.spec.ts.
 // - Since 1 January 2027 (operator): at the same place, in normal text, the note on the striker of two more cards
 //   (STRIKER_HINWEISE): the Silent Bushcraft XXXL + Sharpal 129N after its marks (the rod actually too soft for this
-//   striker, still recommended for children and teenagers, for adults with the Wildo striker; one link), the Outdoor
+//   striker, still recommended for children and teenagers up to 14, from 15 with the Wildo striker; one link), the Outdoor
 //   Ninja The Legend XXXL alone in the block, as it has no marks (one sharp edge, little handle; the two links of the
 //   Ödland); name, values and places of the Silent Bushcraft card unchanged (with the Sharpal); the Ödland keeps its
 //   note; a key of STRIKER_HINWEISE that is no measured set stops pruefeSetHinweise() and both pages.
@@ -1702,7 +1702,7 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
   const SOLL: Record<Sprache, Record<string, { text: string; links: [string, string][] }>> = {
     de: {
       [SILENT]: {
-        text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche empfehle ich das Set trotzdem, für Erwachsene mit dem Wildo-Striker.',
+        text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker.',
         links: [ZU_WEICH.de],
       },
       [NINJA]: {
@@ -1720,7 +1720,7 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
     },
     en: {
       [SILENT]: {
-        text: 'The rod is actually too soft for this striker: large shavings, few sparks. I still recommend the set for children and teenagers, and for adults with the Wildo striker.',
+        text: 'The rod is actually too soft for this striker: large shavings, few sparks. I still recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker.',
         links: [ZU_WEICH.en],
       },
       [NINJA]: {
@@ -1779,7 +1779,7 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
   );
 
   it.each(SPRACHEN)(
-    'real data (%s): the card of the Silent Bushcraft keeps its name, its striker and its values with the Sharpal (the Wildo only in the set finder from 18)',
+    'real data (%s): the card of the Silent Bushcraft keeps its name, its striker and its values with the Sharpal (the Wildo only in the set finder from 15)',
     async (sprache) => {
       const k = karteVon(karten(messteil(await rendern(sprache))), SILENT);
       expect(k.name.text).toBe('Silent Bushcraft XXXL + Sharpal 129N');
