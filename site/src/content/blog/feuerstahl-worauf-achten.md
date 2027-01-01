@@ -231,7 +231,7 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 
 ## Was brauchst du außer dem Stab?
 
-- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Was gibt es beim Striker zu beachten?](../striker-worauf-achten/).
+- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: worauf achten?](../striker-worauf-achten/).
 
   ![Balkendiagramm: nutzbarer Striker-Griff ohne Schnur, eine Auswahl von fünf Strikern. Light My Fire Army 3,0 cm, Wildo Fire-Flash Pro Large 4,5 cm, Exotac polySTRIKER XL 5,0 cm, Lebe die Wildnis XXL 5,5 cm, Sharpal 129N 9,0 cm.](../../assets/bilder/striker-griff-auswahl.svg)
 

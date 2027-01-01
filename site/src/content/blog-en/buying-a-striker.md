@@ -1,6 +1,6 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29 und 2026-12-30): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
-title: "Buying a striker: what to look for"
+# TEXT VOM BETREIBER (freigegeben am 2026-12-06, Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29, 2026-12-30 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+title: "Ferro rod striker: what to look for"
 description: "Check the striker’s edge first: harder than the rod, sharp, 2 to 6 cm long, and at least two of them, plus a long handle and a lanyard hole."
 pubDate: 2026-12-06
 stand: 2026-12-30

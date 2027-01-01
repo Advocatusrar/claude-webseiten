@@ -6,6 +6,10 @@
 //   table "Messgrößen auf einen Blick" / "Measurements at a glance" under its heading with every row of the Markdown;
 //   one H1, a title and a description of their own, breadcrumbs Start / Home › comparison › test method with the
 //   matching BreadcrumbList, a WebPage in JSON-LD, canonical, hreflang de, en and x-default and the language switcher.
+//   The H1 (operator's approval of 1 January 2027, M28 28d) is the title without the site name, „So teste ich
+//   Feuerstahl und Striker“ / "How I test ferro rods and strikers", written out; the breadcrumb and the name of the
+//   WebPage keep the short name „So teste ich“ / "How I test", as do the menu and the footer (ui.ts,
+//   kopf-fuss.test.ts) and the section on the comparison page (vergleichstest-sprung.test.ts).
 //   The section "Messungen ohne Zündtest" / "Measurements without ignition tests" says the dimensions are my own
 //   measurements without ignition tests, no test results, and nothing says that ignition tests are not published yet
 //   (operator's decision of 17 December 2026).
@@ -100,6 +104,8 @@ const FALL: Record<
     ueber: { seite: Komponente; pfad: string };
     markdown: () => Promise<string>;
     tabelle: string;
+    /** The H1 since 1 January 2027 (M28 28d), written out; the breadcrumb keeps the short name. */
+    h1: string;
     krumen: [string, string][];
     lang: string;
     folgt: string;
@@ -116,6 +122,7 @@ const FALL: Record<
     ueber: { seite: UeberMich, pfad: 'ueber-mich/' },
     markdown: methodeDe,
     tabelle: 'Messgrößen auf einen Blick',
+    h1: 'So teste ich Feuerstahl und Striker',
     krumen: [
       ['Start', ''],
       ['Vergleichstest', 'vergleichstest/'],
@@ -138,6 +145,7 @@ const FALL: Record<
     ueber: { seite: About, pfad: 'en/about/' },
     markdown: methodeEn,
     tabelle: 'Measurements at a glance',
+    h1: 'How I test ferro rods and strikers',
     krumen: [
       ['Home', 'en/'],
       ['Comparison', 'en/comparison/'],
@@ -514,11 +522,18 @@ describe.each(SPRACHEN)('test method page (%s)', (sprache) => {
       fall.krumen.map(([name, p], i) => (i < fall.krumen.length - 1 ? [name, url(p), false] : [name, null, true])),
     );
 
+    // one H1, the title of the page without the site name (also og:title); the breadcrumb and the WebPage keep the
+    // short name (M28 28d: only the H1 changed)
+    expect(html.match(/<h1\b/g), 'H1').toHaveLength(1);
     const h1 = text(teil(html, /<h1\b[^>]*>/, 'h1'));
-    expect(h1).toBe(fall.krumen.at(-1)![0]);
+    expect(h1).toBe(fall.h1);
+    expect(titel(html)).toBe(`${fall.h1} | ${SEITENNAMEN[sprache]}`);
+    expect(tags(html, 'meta').find((m) => m.property === 'og:title')?.content, 'og:title').toBe(fall.h1);
+    const kurz = fall.krumen.at(-1)![0];
+    expect(kurz).toBe(sprache === 'de' ? 'So teste ich' : 'How I test');
     const ld = jsonLd(html);
     expect(ld.filter((x) => x['@type'] === 'WebPage')).toEqual([
-      expect.objectContaining({ name: h1, url: absoluteUrl(pfad), inLanguage: fall.lang, description }),
+      expect.objectContaining({ name: kurz, url: absoluteUrl(pfad), inLanguage: fall.lang, description }),
     ]);
     const liste = ld.filter((x) => x['@type'] === 'BreadcrumbList');
     expect(liste).toHaveLength(1);

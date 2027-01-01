@@ -2,7 +2,7 @@
 
 Verbindlich für jede Übersetzung der Website (`docs/spec-englisch.md`, Festlegung 7). Wer
 übersetzt oder prüft, nimmt den englischen Begriff aus dieser Liste. Fehlt ein Begriff, wird er
-hier ergänzt, bevor er auf der Seite steht. Stand: 30.12.2026.
+hier ergänzt, bevor er auf der Seite steht. Stand: 01.01.2027.
 
 ## Schreibweise
 
@@ -164,6 +164,7 @@ hier ergänzt, bevor er auf der Seite steht. Stand: 30.12.2026.
 | ---------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Vergleichstest                                 | comparison                               | Seite `/en/comparison/`, Navigation „Comparison“                                                                                                                       |
 | Testmethodik                                   | test method                              | Seite „So teste ich“: „How I test“; auch Linktext in der Fußzeile und Name des Abschnitts auf dem Vergleichstest                                                       |
+| So teste ich Feuerstahl und Striker (H1 und Titel) | How I test ferro rods and strikers       | Seit 01.01.2027                                                                                                                                                        |
 | Protokoll                                      | test record                              |                                                                                                                                                                        |
 | Messwert                                       | measurement                              | „eigene Messwerte“: „my own measurements“                                                                                                                              |
 | Testergebnis                                   | test result                              |                                                                                                                                                                        |
@@ -492,6 +493,7 @@ Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffve
 | Fang hier an, wenn du schon ein Set hast. / Bevor du einen Stab kaufst. / Wenn du den passenden Schaber (Striker) suchst. / Wenn du Stab und Schaber verbinden willst. (Karten auf der Einsteigerseite) | Start here if you already have a set. / Before you buy a rod. / If you are looking for the right scraper (striker). / If you want to join the rod and scraper with a cord. | Seit 28.12.2026; Texte in `ZIELGRUPPEN` (`site/src/lib/labels.ts`) |
 | Der Striker ist der Hauptakteur (Startseite, Abschnitt unter dem Kopf) | The striker plays the leading role | Seit 30.12.2026; Linktext darunter ist der Titel des englischen Artikels (`buying-a-striker`) |
 | Für Funken, die auch zünden, kommt es nach meiner Erfahrung vor allem auf ihn an. Achte auf: (Satz vor der Liste) | In my experience, the striker matters most if you want sparks that actually light something. Look for: | 30.12.2026 |
+| Striker für Feuerstahl: worauf achten? (Artikeltitel) | Ferro rod striker: what to look for | 01.01.2027 |
 | mindestens zwei scharfe Kanten, damit Links- und Rechtshänder ihn nutzen können / einen ausreichend langen Griff, damit du genug Druck aufbauen kannst / einen Griff, der schmaler ist als die Schabkanten, damit du mit der längeren Fläche auch Zunder aufrauen kannst | at least two sharp edges, so both left- and right-handers can use it / a handle that is long enough, so you can apply enough pressure / a handle that is narrower than the scraping edges, so you can also use the longer surface to roughen tinder | „Druck aufbauen“: „apply pressure“; „längere Fläche“: „longer surface“ (30.12.2026) |
 | Funkenbild (Auswahl der drei besten Striker, Striker-Artikel) | the sparks the strikers produce | Umschreibung, nicht „spark pattern“ (30.12.2026) |
 
@@ -500,7 +502,8 @@ Begriffe aus `verbindung-shockcord-worauf-achten` und seinem Rechner. „Griffve
 | Deutsch                                                      | Englisch                                           | Hinweis                                                                                          |
 | ------------------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Unnützes Wissen (Menü, Brotkrume)                            | Trivia                                             | Seit 28.12.2026 (vorher „Useless knowledge“)                                                     |
-| Unnützes Wissen für Nerds (H1, Titel)                        | Useless knowledge for nerds                        | `/en/useless-knowledge/`; Verweise im Text: „Useless knowledge“                                  |
+| Unnützes Wissen für Nerds (H1)                               | Useless knowledge for nerds                        | `/en/useless-knowledge/`; Verweise im Text: „Useless knowledge“                                  |
+| Unnützes Wissen zu Feuerstahl und Striker (Seitentitel)      | Useless knowledge: ferro rods and strikers         | Seit 01.01.2027; H1 bleibt                                                                       |
 | Kuriose Fundstücke, Kuriositäten                             | curious finds, curiosities                         | Beschreibung der Seite „Unnützes Wissen“                                                         |
 | im Handel (Bezeichnungen des Strikers)                       | in German-language shops                           | Wo es um deutsche Handelsbezeichnungen geht; „deutschsprachige Shops“: „German-language shops“   |
 | „Schaber“, „Multifunktionsschaber“, „Multitool-Schaber“, „Multitool-Striker“, „Multifunktions-Striker“ (als zitierte Handelsbezeichnung) | bleiben deutsch, beim ersten Vorkommen mit (scraper), (multifunction scraper), (multi-tool scraper), (multi-tool striker), (multifunction striker) | Nur auf „Useless knowledge“, dort als `<q lang="de">`; im übrigen Text gilt „multi-tool striker“ |

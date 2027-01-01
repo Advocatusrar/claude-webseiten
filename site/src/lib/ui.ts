@@ -157,7 +157,7 @@ export const UI: Record<Sprache, UiTexte> = {
       blog: 'Blog',
       ueberMich: 'About me',
       nachFeuerkurs: 'After the fire-lighting course',
-      // Menu and breadcrumb only (operator, 28 December 2026); H1, title and address stay "Useless knowledge".
+      // Menu and breadcrumb only (operator, 28 December 2026); H1 and address stay "Useless knowledge".
       unnuetzesWissen: 'Trivia',
       kontakt: 'Contact',
       impressum: 'Legal notice',

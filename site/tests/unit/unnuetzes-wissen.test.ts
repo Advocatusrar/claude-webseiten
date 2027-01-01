@@ -38,8 +38,11 @@
 //   shop search, an affiliate address or Amazon; then the sentence after the table. The data: as many cells per row as
 //   headings. The FireCord table names each of the twelve measured sets once (src/content/produkte), and what its
 //   paragraphs say follows from its rows (one set with FireCord, the Exotac; three more with extras).
-// The wording of the frame (meta description, title, the lead-in of the examples) is left to the page: the texts of the
-// entries are compared with the data, not written out here. Only the length of the meta description is checked (50 to
+// - the page title (operator's approval of 1 January 2027, M28 28c), written out: „Unnützes Wissen zu Feuerstahl und
+//   Striker“ / "Useless knowledge: ferro rods and strikers" in <title> (with the site name after " | ", at most 60
+//   characters) and og:title (without it); the H1, the WebPage, the menu name and llms.txt keep theirs.
+// The rest of the wording of the frame (meta description, the lead-in of the examples) is left to the page: the texts of
+// the entries are compared with the data, not written out here. Only the length of the meta description is checked (50 to
 // 155 characters, as for the other pages with a description of their own; og:description the same). That the English
 // page has no German running text outside its marked elements (and the product name „Ödland XXL“, AUSNAHMEN in
 // sprachen.ts), the switcher and hreflang of the delivered pair, and the date format of every <time>:
@@ -81,6 +84,8 @@ const SEITE = {
     komponente: UnnuetzesWissen,
     pfad: PFAD,
     h1: H1,
+    seitentitel: 'Unnützes Wissen zu Feuerstahl und Striker',
+    seitenname: 'Funken & Stahl',
     menuename: 'Unnützes Wissen',
     start: 'Start',
     lang: 'de-DE',
@@ -91,7 +96,10 @@ const SEITE = {
     komponente: UnnuetzesWissenEn,
     pfad: 'en/useless-knowledge/',
     h1: 'Useless knowledge for nerds',
-    // the menu name since 28 December 2026 (operator's decision); H1, title and address stay
+    // since 1 January 2027 (operator's approval, M28 28c); the H1 stays
+    seitentitel: 'Useless knowledge: ferro rods and strikers',
+    seitenname: 'Sparks & Steel',
+    // the menu name since 28 December 2026 (operator's decision); H1 and address stay
     menuename: 'Trivia',
     start: 'Home',
     lang: 'en-GB',
@@ -387,6 +395,21 @@ describe.each(SPRACHEN)('the %s page', (sprache) => {
       }
     }
     expect(gezeigt, 'examples shown').toBe(BEISPIELE.length);
+  });
+
+  it('the page title of 1 January 2027 in <title> (with the site name, at most 60 characters) and og:title, the H1 unchanged', async () => {
+    const html = await seite(sprache);
+    const titel = inhalte(html, 'title').map(text);
+    expect(titel).toEqual([`${soll.seitentitel} | ${soll.seitenname}`]);
+    expect([...titel[0]].length, titel[0]).toBeLessThanOrEqual(60);
+    expect(
+      tags(html, 'meta')
+        .filter((m) => m.property === 'og:title')
+        .map((m) => m.content),
+      'og:title',
+    ).toEqual([soll.seitentitel]);
+    expect(inhalte(html, 'h1').map(text), 'H1').toEqual([soll.h1]);
+    expect(soll.seitentitel).not.toBe(soll.h1);
   });
 
   it('every id of the page is unique', async () => {

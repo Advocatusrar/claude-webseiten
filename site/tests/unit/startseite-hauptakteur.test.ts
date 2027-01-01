@@ -12,9 +12,12 @@
 //   the link a secondary button ("knopf knopf-zweit") like the hero buttons. Nothing else in the section, and its H2
 //   the only heading in it. The headings of the page never skip a level, the H2 of the section comes right after the
 //   headings of the hero.
-// - Wording, written out here: German, the operator's text, the link „Was gibt es beim Striker zu beachten?“ to
-//   blog/striker-worauf-achten/, whatever the collections hold (the page does not look the article up; that it exists is
-//   the site check's job after the build, scripts/check-site.mjs, as for the hero buttons). English, the same structure
+// - Wording, written out here: German, the operator's text, the link „Striker für Feuerstahl: worauf achten?“ (the
+//   title of the striker article since the operator's approval of 1 January 2027, M28 28a; before „Was gibt es beim
+//   Striker zu beachten?“) to blog/striker-worauf-achten/, whatever the collections hold (the page does not look the
+//   article up; that it exists is the site check's job after the build, scripts/check-site.mjs, as for the hero
+//   buttons), and that link text is the title in the source file of the article, so a new title cannot leave the old
+//   one on the button. English, the same structure
 //   with its translation (docs/glossar.md, 30 December 2026); the link only to the published translation of that
 //   article, found by `original` (not by slug or date), its title as the link text with numbers and units kept together
 //   (einheitenSchuetzen), and left out otherwise, never a link to a German page. Heading and first sentence stand once on
@@ -109,7 +112,7 @@ const SOLL: Record<
         'damit du mit der längeren Fläche auch Zunder aufrauen kannst',
       ],
     ],
-    link: { text: 'Was gibt es beim Striker zu beachten?', href: url('blog/striker-worauf-achten/') },
+    link: { text: 'Striker für Feuerstahl: worauf achten?', href: url('blog/striker-worauf-achten/') },
   },
   en: {
     id: 'striker-leading-role',
@@ -123,7 +126,7 @@ const SOLL: Record<
         'so you can also use the longer surface to roughen tinder',
       ],
     ],
-    link: { text: 'Buying a striker: what to look for', href: url('en/blog/buying-a-striker/') },
+    link: { text: 'Ferro rod striker: what to look for', href: url('en/blog/buying-a-striker/') },
   },
 };
 /** The German article the link stands for (English: its translation). */
@@ -388,6 +391,12 @@ describe('„Der Striker ist der Hauptakteur“: right below the hero, before th
       expect(l.nachHero.slice(0, 2)).toEqual([`section#${SOLL[sprache].id}`, 'aside#sicherheit-zuerst']);
     },
   );
+
+  it('German, real collections: the link text is the title of the striker article (read from its file), and the link leads to it', () => {
+    const artikel = sammlungAusDateien('blog').find((a) => a.id === STRIKER_ARTIKEL);
+    expect(artikel, 'the German striker article').toBeDefined();
+    expect({ text: artikel!.data.title, href: url(`blog/${artikel!.id}/`) }).toEqual(SOLL.de.link);
+  });
 
   it('German: the link to the striker article stands whatever the collections hold (the page does not look it up)', async () => {
     stand.ersetzt = { blog: [], 'blog-en': [] };
