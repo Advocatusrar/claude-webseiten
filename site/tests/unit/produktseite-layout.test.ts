@@ -46,7 +46,17 @@
 // - the page title (operator's approval of 1 January 2027, M28b), written out: „Beast 8: Feuerstahl-Set mit Messwerten“ /
 //   "Beast 8: ferro rod set with measurements" in both product texts (`title`), so in <title> with the site name after
 //   " | " (at most 60 characters) and in og:title without it; the H1 (`h1`, „… das Beast unter den Feuerstartern“ /
-//   "… the beast among fire starters") and the name of the WebPage stay as they were.
+//   "… the beast among fire starters") and the name of the WebPage stay as they were; the description approved with it
+//   („Forest Fundamentals Beast 8: das Beast unter den Feuerstartern. Ein Alleskönner, für Anfänger wie für Kinder sehr
+//   gut geeignet.“ / "Forest Fundamentals Beast 8: the beast among fire starters. An all-rounder, very well suited to
+//   beginners as well as to children."), written out, in both product texts (`description`) and word for word, once
+//   each, in the meta description, og:description and the description of the WebPage, for search results and sharing
+//   only (decision of 1 January 2027): it repeats the H1, so it is nowhere in the main content; the lead under the H1
+//   stays word for word the sentence it was before („Forest Fundamentals Beast 8: der Alleskönner unter den
+//   Feuerstarter-Sets. Für Anfänger wie für Kinder sehr gut geeignet.“ / "Forest Fundamentals Beast 8: the all-rounder
+//   among fire-starter sets. Very well suited to beginners as well as to children."), written out, the optional field
+//   `einleitung` of both product texts; a text without that field shows its `description` as the lead, the head
+//   unchanged; the schema of both collections takes a text without it and refuses an empty one.
 // The delivered page (real texts, layout, keyboard, axe): tests/e2e/produktseite.spec.ts.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -881,56 +891,140 @@ describe('strengths and weaknesses', () => {
   });
 });
 
-describe('page title of the Beast 8 pages (M28b, 1 January 2027)', () => {
-  /** The approved title and the H1 that stays, per language, written out. */
+describe('page title, description and lead of the Beast 8 pages (M28b, 1 January 2027)', () => {
+  /**
+   * The approved title and description, the H1 that stays and the lead that stays (the former description, now
+   * `einleitung`), per language, written out.
+   */
   const SOLL = {
     de: {
       title: 'Beast 8: Feuerstahl-Set mit Messwerten',
+      description:
+        'Forest Fundamentals Beast 8: das Beast unter den Feuerstartern. Ein Alleskönner, für Anfänger wie für Kinder sehr gut geeignet.',
+      einleitung:
+        'Forest Fundamentals Beast 8: der Alleskönner unter den Feuerstarter-Sets. Für Anfänger wie für Kinder sehr gut geeignet.',
       h1: 'Forest Fundamentals Beast 8: das Beast unter den Feuerstartern',
       seitenname: 'Funken & Stahl',
     },
     en: {
       title: 'Beast 8: ferro rod set with measurements',
+      description:
+        'Forest Fundamentals Beast 8: the beast among fire starters. An all-rounder, very well suited to beginners as well as to children.',
+      einleitung:
+        'Forest Fundamentals Beast 8: the all-rounder among fire-starter sets. Very well suited to beginners as well as to children.',
       h1: 'Forest Fundamentals Beast 8: the beast among fire starters',
       seitenname: 'Sparks & Steel',
     },
   } as const;
 
-  it.each(['de', 'en'] as const)('%s: the product text has the approved title and its H1', (sprache) => {
-    const quelle = produkttexteAusQuellen(sprache).find((t) => t.id === SEITE[sprache].text);
-    expect(quelle, SEITE[sprache].text).toBeDefined();
-    expect({ title: quelle!.daten.title, h1: quelle!.daten.h1 }).toEqual({
-      title: SOLL[sprache].title,
-      h1: SOLL[sprache].h1,
+  /** The page as rendered: its head and main content, and the WebPage objects of its JSON-LD. */
+  async function gerendert(sprache: Sprache) {
+    const html = await container.renderToString(SEITE[sprache].komponente as Komponente, {
+      request: new Request(new URL(url(SEITE[sprache].pfad), SITE_URL)),
     });
-  });
+    const kopf = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
+    const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? '';
+    // word for word: only character references decoded, white space not collapsed
+    const inhalt = (muster: RegExp) =>
+      [...kopf.matchAll(muster)].map((m) => entitaeten(m[0].match(/\bcontent="([^"]*)"/)?.[1] ?? ''));
+    return {
+      kopf,
+      main,
+      description: inhalt(/<meta\b[^>]*name="description"[^>]*>/g),
+      ogDescription: inhalt(/<meta\b[^>]*property="og:description"[^>]*>/g),
+      ogTitle: inhalt(/<meta\b[^>]*property="og:title"[^>]*>/g),
+      // every paragraph with the class lead in the main content, word for word (it holds no tags)
+      lead: [...main.matchAll(/<p\b[^>]*\bclass="lead"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => entitaeten(m[1])),
+      webseiten: [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+        .flatMap((m) => [JSON.parse(m[1]) as Record<string, unknown>].flat())
+        .filter((k) => k['@type'] === 'WebPage'),
+    };
+  }
 
   it.each(['de', 'en'] as const)(
-    '%s: <title> with the site name (at most 60 characters) and og:title the new title; the H1 and the WebPage keep the H1',
-    async (sprache) => {
-      const html = await container.renderToString(SEITE[sprache].komponente as Komponente, {
-        request: new Request(new URL(url(SEITE[sprache].pfad), SITE_URL)),
+    '%s: the product text has the approved title and description, its H1 and the former sentence as einleitung',
+    (sprache) => {
+      const quelle = produkttexteAusQuellen(sprache).find((t) => t.id === SEITE[sprache].text);
+      expect(quelle, SEITE[sprache].text).toBeDefined();
+      const d = quelle!.daten;
+      expect({ title: d.title, description: d.description, einleitung: d.einleitung, h1: d.h1 }).toEqual({
+        title: SOLL[sprache].title,
+        description: SOLL[sprache].description,
+        einleitung: SOLL[sprache].einleitung,
+        h1: SOLL[sprache].h1,
       });
-      const kopf = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
-      const titel = [...kopf.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => text(m[1]));
+    },
+  );
+
+  it.each(['de', 'en'] as const)(
+    '%s: <title> with the site name (at most 60 characters) and og:title the new title; meta description, og:description and WebPage the approved description, nowhere in the main content; the lead the former sentence; the H1 and the WebPage keep the H1',
+    async (sprache) => {
+      const g = await gerendert(sprache);
+      const titel = [...g.kopf.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => text(m[1]));
       expect(titel).toEqual([`${SOLL[sprache].title} | ${SOLL[sprache].seitenname}`]);
       expect([...titel[0]].length, titel[0]).toBeLessThanOrEqual(60);
-      const og = [...kopf.matchAll(/<meta\b[^>]*property="og:title"[^>]*>/g)].map((m) =>
-        entitaeten(m[0].match(/\bcontent="([^"]*)"/)?.[1] ?? ''),
-      );
-      expect(og, 'og:title').toEqual([SOLL[sprache].title]);
-      const main = html.match(/<main\b[\s\S]*<\/main>/)?.[0] ?? '';
+      expect(g.ogTitle, 'og:title').toEqual([SOLL[sprache].title]);
       expect(
-        [...main.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => text(m[1])),
+        { description: g.description, ogDescription: g.ogDescription },
+        'meta description and og:description, once each',
+      ).toEqual({ description: [SOLL[sprache].description], ogDescription: [SOLL[sprache].description] });
+      expect(
+        [...g.main.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => text(m[1])),
         'H1',
       ).toEqual([SOLL[sprache].h1]);
-      const webseiten = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
-        .flatMap((m) => [JSON.parse(m[1]) as Record<string, unknown>].flat())
-        .filter((k) => k['@type'] === 'WebPage');
+      expect(g.lead, 'lead under the H1, word for word the former sentence').toEqual([SOLL[sprache].einleitung]);
+      // the description only for search results and sharing: nowhere in the main content
+      expect(anzahl(text(g.main), SOLL[sprache].description), 'the description in the main content').toBe(0);
       expect(
-        webseiten.map((k) => k.name),
+        g.webseiten.map((k) => ({ name: k.name, description: k.description })),
         'WebPage',
-      ).toEqual([SOLL[sprache].h1]);
+      ).toEqual([{ name: SOLL[sprache].h1, description: SOLL[sprache].description }]);
+    },
+  );
+
+  it.each(['de', 'en'] as const)(
+    '%s: a text without einleitung shows its description as the lead; head and JSON-LD unchanged',
+    async (sprache) => {
+      const s = SEITE[sprache];
+      const texte = produkttexteAusDateien(s.sammlung as Produkttextsammlung);
+      const t = texte.find((x) => x.id === s.text)! as unknown as { data: Record<string, unknown> };
+      expect(t.data.einleitung, 'the real text has einleitung (control)').toBe(SOLL[sprache].einleitung);
+      delete t.data.einleitung;
+      stand.texte = { [s.sammlung]: texte };
+      const g = await gerendert(sprache);
+      expect({
+        lead: g.lead,
+        description: g.description,
+        ogDescription: g.ogDescription,
+        webPage: g.webseiten.map((k) => k.description),
+      }).toEqual({
+        lead: [SOLL[sprache].description],
+        description: [SOLL[sprache].description],
+        ogDescription: [SOLL[sprache].description],
+        webPage: [SOLL[sprache].description],
+      });
+      expect(anzahl(g.main, SOLL[sprache].einleitung), 'the former sentence in the main content').toBe(0);
+    },
+  );
+
+  it.each(['produkttexte', 'produkttexte-en'] as const)(
+    '%s, the schema: einleitung optional, trimmed, an empty one refused',
+    (name) => {
+      const schema = collections[name].schema as unknown as {
+        safeParse: (w: unknown) => { success: boolean; data?: { einleitung?: string } };
+      };
+      const sprache = name === 'produkttexte-en' ? 'en' : 'de';
+      const quelle = produkttexteAusQuellen(sprache).find((t) => t.id === SEITE[sprache].text)!;
+      const ohne = { ...quelle.daten };
+      delete ohne.einleitung;
+      const ergebnis = schema.safeParse(ohne);
+      expect(ergebnis.success, 'without einleitung').toBe(true);
+      expect('einleitung' in ergebnis.data!, 'einleitung without a default').toBe(false);
+      expect(schema.safeParse({ ...quelle.daten, einleitung: '  Ein Satz.  ' }).data?.einleitung, 'trimmed').toBe(
+        'Ein Satz.',
+      );
+      expect(schema.safeParse({ ...quelle.daten, einleitung: '   ' }).success, 'an empty einleitung').toBe(false);
+      expect(schema.safeParse({ ...quelle.daten, einleitung: '' }).success, 'an empty einleitung').toBe(false);
     },
   );
 });

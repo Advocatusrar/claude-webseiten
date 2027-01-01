@@ -334,6 +334,8 @@ const produkttextFelder = {
   h1: z.string().trim().min(1),
   title: z.string().max(70),
   description: z.string().min(50).max(160),
+  // The visible sentence under the H1; without it the page shows `description`.
+  einleitung: z.string().trim().min(1).optional(),
   // Date the facts of the page were last checked ("Stand" in the footer).
   stand: z.coerce.date(),
   // The page stays out of search engines until the operator releases it. Safe default: a product text without the

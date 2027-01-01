@@ -350,7 +350,7 @@ const mitLinks = (punkt: string) =>
       <header class="artikel-kopf">
         <h1>{einheitenSchuetzen(d.h1)}</h1>
         <p class="kennzeichnung messungen">{ui.artikel.mitMessungen}</p>
-        <p class="lead">{einheitenSchuetzen(d.description)}</p>
+        <p class="lead">{einheitenSchuetzen(d.einleitung ?? d.description)}</p>
         <aside
           class="box box-hinweis einschaetzung"
           aria-label={t.einschaetzung(d.einschaetzung.platz, d.einschaetzung.von)}

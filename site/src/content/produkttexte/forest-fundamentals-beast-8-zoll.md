@@ -10,12 +10,14 @@
 # Der Zusatz zur Kante für Linkshänder im Stärken-Punkt zum Striker ist vom Betreiber am 2026-12-24 freigegeben.
 # Platz 2 ist das Urteil des Betreibers vom 2026-12-30; der Titel des Kastens („Mein persönliches Urteil: …“) ist
 # freigegeben am 2026-12-30.
-# Seitentitel (title) und Beschreibung (description) sind freigegeben am 2027-01-01.
+# Seitentitel (title) und Beschreibung (description) sind freigegeben am 2027-01-01, die Beschreibung nur für Trefferliste
+# und Teilen. Sichtbar unter der H1 steht weiter der bisherige Satz (einleitung).
 produkt: "set-forest-fundamentals-beast-8-zoll"
 name: "Forest Fundamentals Beast 8"
 h1: "Forest Fundamentals Beast 8: das Beast unter den Feuerstartern"
 title: "Beast 8: Feuerstahl-Set mit Messwerten"
 description: "Forest Fundamentals Beast 8: das Beast unter den Feuerstartern. Ein Alleskönner, für Anfänger wie für Kinder sehr gut geeignet."
+einleitung: "Forest Fundamentals Beast 8: der Alleskönner unter den Feuerstarter-Sets. Für Anfänger wie für Kinder sehr gut geeignet."
 stand: 2026-12-30
 noindex: false
 # vorteile und nachteile: Kurzfassung des Textes darunter, vom Betreiber am 2026-12-13 freigegeben (die Markierung oben
