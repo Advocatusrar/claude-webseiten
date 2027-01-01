@@ -1,12 +1,15 @@
 // The angle of the striker in „Feuerstahl richtig benutzen“ and its English version (operator's order of 1 January 2027:
 // his two photos of the angle in the article now, the text adapted so that both variants are explained and it is clear
 // that the angle has to be matched to the striker; corrected the same day: the words „passenden Winkel“ link to the
-// section, the operator's paragraph „Selbst wenn …“ before it, a line on which angle is meant), in the source files.
+// section, the operator's paragraph „Selbst wenn …“ before it, a line on which angle is meant; the same day the outline
+// of the numbered steps: the point on the angle in the list on the striker and the checklist gone, step 4 names the
+// angle with both ranges and links the section), in the source files.
 // German word for word as the operator ordered it, English as translated with docs/glossar.md:
 // (1) the description, the point on sparks in „Kurz gesagt“ / "In short" (its words „passenden Winkel“ / "suitable
-//     angle" the only link to the section, to the id of its H3), the point on the angle in the list on the striker and
-//     the point of the checklist, each once in the file and between its unchanged neighbours; the wording they
-//     replaced gone from the file;
+//     angle" link to the section, to the id of its H3) and step 4 of the numbered steps („Striker ansetzen“ / "Place the
+//     striker", its word „Winkel“ / "angle" the other link to the section; no other link to it), each once in the file
+//     and between its unchanged neighbours; the wording they replaced gone from the file, the point on the angle in the
+//     list on the striker and the point of the checklist among it;
 // (2) directly after the list on the striker the operator's unchanged paragraph „Selbst wenn …“ / "Even if …" (it
 //     refers to that list), then the H3 „Welcher Winkel passt zu deinem Striker?“ / "Which angle suits your striker?",
 //     the line on which angle is meant (between striker and rod, on the side of the tip of the rod), the lead of the
@@ -20,13 +23,14 @@
 //     languages;
 // (4) no text of either article (every string of the front matter, the description and the FAQ among them, and every
 //     line of the body) still tells readers to hold every striker flat: each with „flach“ / "flat" names the flat
-//     striker or its pronounced burr („ausgeprägtem Grat“ / "pronounced burr"), and a range of angles stands only in the
-//     two paragraphs before the photos, one range each;
+//     striker or its pronounced burr („ausgeprägtem Grat“ / "pronounced burr"), and a range of angles stands only in
+//     step 4 (both ranges, flat striker first) and in the two paragraphs before the photos (one range each); the
+//     ranges of step 4 are those of the two paragraphs, in the order of the photos;
 // (5) stand and updatedDate 1 January 2027; in docs/bildnachweise.md both photos with the operator as author and the
 //     crops he gave (from 1536 × 1152, 4:3, the size of the file in the repository); the new wording in docs/glossar.md
 //     and in the articles (links and bold marks of the Markdown left out), the range of the 90° edge in the remark of
 //     the row „Striker mit 90°-Kante“, the rows and remarks they replaced gone (10° to 30°, „Halte ihn steiler“ without
-//     a range).
+//     a range, the point of the checklist and „Der Winkel richtet sich nach dem Striker“).
 // The delivered pages on a phone and the Markdown versions: tests/e2e/winkel-striker.spec.ts; the marker of the operator
 // with the date of this approval: betreiber-markierung.test.ts.
 import { readFileSync } from 'node:fs';
@@ -63,8 +67,8 @@ interface Fassung {
   description: string;
   /** Points of a list, each a whole line of the body, with the lines right before and after it. */
   punkte: { davor: string; punkt: string; danach: string }[];
-  /** The words of the point on sparks (the first of `punkte`) that link to the section. */
-  linktext: string;
+  /** The words of the point on sparks and of step 4 (the first two of `punkte`) that link to the section. */
+  linktext: [string, string];
   /** Wording the order replaced, gone from the whole file. */
   ersetzt: string[];
   /** The last point of the list on the striker: the operator's paragraph follows it directly, then the section. */
@@ -105,20 +109,20 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       },
       {
         davor:
-          '- Es wird oft von scharfen 90°-Kanten gesprochen. Damit ist nicht gemeint, dass der Striker im 90°-Winkel zum Stab gehalten werden soll.',
+          '3. **Hinknien:** Vor dem Zunder knien, um eine möglichst gute Position zu haben, und nah genug herangehen, damit der Funke auch ankommt. Die Hand mit dem Striker liegt dicht neben dem Zunder, die Stabspitze zeigt auf die feinen Fasern. Der Stab liegt nicht auf dem Boden auf, sondern hängt in der Luft, damit er sich besser zurückziehen lässt.',
         punkt:
-          '- Der Winkel richtet sich nach dem Striker, siehe die beiden Fotos unten. Mit ausreichend Geschwindigkeit und kontrolliertem Druck schaben.',
+          '4. **Striker ansetzen:** Die scharfe Kante ist nach unten zum Stab gerichtet. Den Striker möglichst weit oben am Stab ansetzen, nahe am Griff. Der [Winkel](#welcher-winkel-passt-zu-deinem-striker) passt zum Striker: mit ausgeprägtem Grat flach halten, zwischen 20° und 30°, mit 90°-Kante steiler, zwischen 60° und 70°.',
         danach:
-          '- Kinder und Anfänger: Den Striker ruhig halten, so stößt diese Hand nicht in den Zunder. Den Stab zurückziehen. Er liegt dabei nicht auf dem Boden auf, sondern hängt in der Luft, damit er sich besser zurückziehen lässt.',
-      },
-      {
-        davor: '- Die scharfe Kante ist nach unten zum Stab gerichtet.',
-        punkt: '- Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler.',
-        danach: '- Den Striker möglichst weit oben am Stab ansetzen.',
+          '5. **Stab zurückziehen:** Kinder und Anfänger halten den Striker ruhig, so stößt diese Hand nicht in den Zunder. Den Stab mit Geschwindigkeit und kontrollierter Kraft zurückziehen. Wiederholen, bis der Zunder brennt.',
       },
     ],
-    linktext: 'passenden Winkel',
+    linktext: ['passenden Winkel', 'Winkel'],
     ersetzt: [
+      // the point on the angle in the list on the striker and the point of the checklist, both of 1 January 2027, gone
+      // with the numbered steps the same day
+      'Der Winkel richtet sich nach dem Striker',
+      'siehe die beiden Fotos unten',
+      'Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler.',
       'Striker flach anlegen und ruhig halten',
       'scharfe Kante flach anlegen',
       'Die scharfe Kante flach zum Stab halten, in einem Winkel zwischen 10° und 30°.',
@@ -176,20 +180,20 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       },
       {
         davor:
-          '- People often talk about sharp 90° edges. That does not mean the striker should be held at a 90° angle to the rod.',
+          '3. **Kneel down:** Kneel in front of the tinder to get the best possible position, and get close enough for the spark to reach it. The hand holding the striker is right beside the tinder, and the tip of the rod points at the fine fibres. The rod does not rest on the ground but hangs in the air, which makes it easier to pull back.',
         punkt:
-          '- The angle depends on the striker (see the two photos below). Scrape with enough speed and controlled pressure.',
+          '4. **Place the striker:** The sharp edge faces down towards the rod. Place the striker as high up the rod as possible, close to the handle. The [angle](#which-angle-suits-your-striker) suits the striker: hold one with a pronounced burr flat, between 20° and 30°, and one with a 90° edge more steeply, between 60° and 70°.',
         danach:
-          '- Children and beginners: hold the striker still, so that this hand does not jab into the tinder. Pull the rod back. It does not rest on the ground while you do so but hangs in the air, which makes it easier to pull back.',
-      },
-      {
-        davor: '- The sharp edge faces down towards the rod.',
-        punkt: '- The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply.',
-        danach: '- Place the striker as high up the rod as possible.',
+          '5. **Pull the rod back:** Children and beginners hold the striker still, so that this hand does not jab into the tinder. Pull the rod back with speed and controlled force. Repeat until the tinder is burning.',
       },
     ],
-    linktext: 'suitable angle',
+    linktext: ['suitable angle', 'angle'],
     ersetzt: [
+      // the point on the angle in the list on the striker and the point of the checklist, both of 1 January 2027, gone
+      // with the numbered steps the same day
+      'The angle depends on the striker',
+      'see the two photos below',
+      'The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply.',
       'set the striker flat',
       'set the sharp edge flat against the rod',
       'Hold the sharp edge flat to the rod, at an angle between 10° and 30°.',
@@ -270,7 +274,7 @@ describe.each(['de', 'en'] as const)('the angle of the striker, %s', (sprache) =
   const f = FASSUNGEN[sprache];
   const q = quelle(f);
 
-  it('the description, the point in „Kurz gesagt“, the point in the list on the striker and that of the checklist, each once and in its place; the replaced wording gone', () => {
+  it('the description, the point in „Kurz gesagt“ and step 4, each once and in its place; the replaced wording gone, the point on the angle in the list on the striker and that of the checklist among it', () => {
     expect(q.daten.description, 'description').toBe(f.description);
     for (const { davor, punkt, danach } of f.punkte) {
       const i = q.zeilen.indexOf(punkt);
@@ -284,20 +288,22 @@ describe.each(['de', 'en'] as const)('the angle of the striker, %s', (sprache) =
     for (const alt of f.ersetzt) expect(q.roh, 'replaced').not.toContain(alt);
   });
 
-  it('the words „passenden Winkel“ / "suitable angle" of „Kurz gesagt“ link to the H3 of the section, the only link to it; the id of no other heading', () => {
+  it('the words „passenden Winkel“ / "suitable angle" of „Kurz gesagt“ and „Winkel“ / "angle" of step 4 link to the H3 of the section, the only links to it; the id of no other heading', () => {
     const h3 = (f.abschnitt[0] as string).replace(/^###\s+/, '');
     const ziel = `#${anker(h3)}`;
-    // the point on sparks as it stands in the article: the line after its neighbour before it
-    const vorher = q.zeilen.indexOf(f.punkte[0].davor);
-    expect(vorher, `„${f.punkte[0].davor}“`).toBeGreaterThan(0);
-    expect(
-      links(q.zeilen[vorher + 1]).filter((l) => l.ziel === ziel),
-      `the link in the point on sparks („${q.zeilen[vorher + 1]}“)`,
-    ).toEqual([{ text: f.linktext, ziel }]);
+    // the point on sparks and step 4 as they stand in the article: the line after the neighbour before each
+    for (const [n, punkt] of f.punkte.entries()) {
+      const vorher = q.zeilen.indexOf(punkt.davor);
+      expect(vorher, `„${punkt.davor}“`).toBeGreaterThan(0);
+      expect(
+        links(q.zeilen[vorher + 1]).filter((l) => l.ziel === ziel),
+        `the link in „${q.zeilen[vorher + 1]}“`,
+      ).toEqual([{ text: f.linktext[n], ziel }]);
+    }
     expect(
       q.zeilen.flatMap(links).filter((l) => l.ziel === ziel || l.ziel.endsWith(ziel)),
-      'every link to the section',
-    ).toEqual([{ text: f.linktext, ziel }]);
+      'every link to the section: „Kurz gesagt“, then step 4',
+    ).toEqual(f.linktext.map((text) => ({ text, ziel })));
     const ueberschriften = q.zeilen.filter((z) => /^#{2,6}\s/.test(z)).map((z) => anker(z.replace(/^#+\s+/, '')));
     expect(
       ueberschriften.filter((a) => a === anker(h3)),
@@ -372,7 +378,7 @@ describe.each(['de', 'en'] as const)('the angle of the striker, %s', (sprache) =
     expect(winkel[1], `90° edge: ${winkel[1]}° steeper than ${spannen[0][1]}°`).toBeGreaterThan(spannen[0][1]);
   });
 
-  it('no text of the article tells readers to hold every striker flat: each with „flach“ / "flat" names the flat striker or its pronounced burr, a range of angles only in the two paragraphs before the photos', () => {
+  it('no text of the article tells readers to hold every striker flat: each with „flach“ / "flat" names the flat striker or its pronounced burr, a range of angles only in step 4 and in the two paragraphs before the photos, step 4 with the ranges of both', () => {
     const alle = [...texte(q.daten), ...q.zeilen];
     const flach = alle.filter((t) => f.muster.flach.test(t));
     expect(flach.length, 'texts with „flach“ / "flat" (control)').toBeGreaterThanOrEqual(2);
@@ -381,9 +387,17 @@ describe.each(['de', 'en'] as const)('the angle of the striker, %s', (sprache) =
       'flat without the flat striker',
     ).toEqual([]);
     const spannen = alle.filter((t) => new RegExp(f.muster.spanne.source, 'u').test(t));
-    expect(spannen, 'a range of angles: only in the paragraphs before the photos, flat striker and 90° edge').toEqual(
-      FOTOS.map((b) => absatzVor(q.zeilen, b.datei)),
+    expect(
+      spannen,
+      'a range of angles: only in step 4 and in the paragraphs before the photos, flat striker and 90° edge',
+    ).toEqual([f.punkte[1].punkt, ...FOTOS.map((b) => absatzVor(q.zeilen, b.datei))]);
+    /** The ranges of a text, in order. */
+    const bereiche = (t: string | null) =>
+      [...(t ?? '').matchAll(new RegExp(f.muster.spanne.source, 'gu'))].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(bereiche(f.punkte[1].punkt), 'step 4: the ranges of the flat striker and of the 90° edge').toEqual(
+      FOTOS.flatMap((b) => bereiche(absatzVor(q.zeilen, b.datei))),
     );
+    expect(bereiche(f.punkte[1].punkt), 'step 4: the ranges the operator gave').toEqual(SPANNEN);
   });
 
   it('stand and updatedDate 1 January 2027', () => {
@@ -440,13 +454,22 @@ describe('the photos of the angle in docs/bildnachweise.md and the new wording i
       'Hold the striker flat to the rod, at an angle between 20° and 30°.',
     ],
     ['Beide Winkel sind am Foto abgelesen.', 'Both angles were read off the photos.'],
+    // step 4 of the numbered steps (1 January 2027), with both ranges
     [
-      'Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler.',
-      'The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply.',
+      'Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, zwischen 20° und 30°, mit 90°-Kante steiler, zwischen 60° und 70°.',
+      'The angle suits the striker: hold one with a pronounced burr flat, between 20° and 30°, and one with a 90° edge more steeply, between 60° and 70°.',
     ],
   ];
-  /** The row of the first wording, replaced the same day; the ranges and the remark before the operator's answer. */
+  /**
+   * The row of the first wording, replaced the same day; the ranges and the remark before the operator's answer; the
+   * point of the checklist without the ranges and the point on the angle in the list on the striker, both gone with the
+   * numbered steps the same day.
+   */
   const GLOSSAR_ERSETZT = [
+    'mit ausgeprägtem Grat flach halten, mit 90°-Kante steiler.',
+    'hold one with a pronounced burr flat, one with a 90° edge more steeply.',
+    'Der Winkel richtet sich nach dem Striker',
+    'The angle depends on the striker',
     'Winkel am Foto abgelesen, zur Stabspitze hin',
     'angle read off the photo, towards the tip of the rod',
     'zwischen 10° und 30°',
@@ -489,7 +512,7 @@ describe('the photos of the angle in docs/bildnachweise.md and the new wording i
     expect(en, 'English article').toContain(englisch.toLowerCase());
   });
 
-  it('the row of the first wording („zur Stabspitze hin“ / "towards the tip of the rod") and the old ranges gone from the glossary', () => {
+  it('the row of the first wording („zur Stabspitze hin“ / "towards the tip of the rod"), the old ranges, the point of the checklist and the point on the angle in the list on the striker gone from the glossary', () => {
     const glossar = readFileSync(new URL('glossar.md', DOCS), 'utf8');
     for (const alt of GLOSSAR_ERSETZT) expect(glossar).not.toContain(alt);
   });

@@ -8,7 +8,9 @@
 // .claude/rules/artikel.md: the hand with the striker lies there) and a few more of the same kind (the infinitive with
 // „zu“, every form of "shove"); not found the sentences that replaced them, the section on the angle of the striker
 // approved on 1 January 2027 (with „Stabspitze“ / "tip of the rod" and „aufsitzt“, no tinder and no ground; as corrected
-// the same day; the ranges of both strikers as the operator gave them that day), the sentence on children in the striker
+// the same day; the ranges of both strikers as the operator gave them that day), the numbered steps of that day in the
+// same article (the hand with the striker right beside the tinder and the tip only aimed, the rod in the air, children
+// and beginners holding the striker still; step 4 with the ranges), the sentence on children in the striker
 // article of that day (rod and „drücken“ / "press", no ground), the two sentences of that day on the Silent Bushcraft
 // XXXL in the articles on paracord and on children (rod, striker and cord, no ground), sentences for experienced users,
 // negations
@@ -286,6 +288,25 @@ const NEU: [Sprache, string][] = [
     'de',
     'Ein dunkler Stab mit Holzgriff über einer Baumscheibe. Eine Hand hält von hinten einen Striker mit orangefarbenem Ende, der nahe am Griff auf dem Stab aufsitzt. Eingezeichnet ist der Winkel zwischen Striker und Stab: etwa 64°.',
   ],
+  // German, as approved on 1 January 2027 (the numbered steps in „Feuerstahl richtig benutzen“, steps 3 to 5 and the
+  // first tip, bold keywords without their marks): the hand with the striker beside the tinder, the tip only aimed, the
+  // rod in the air; the striker held still
+  [
+    'de',
+    'Hinknien: Vor dem Zunder knien, um eine möglichst gute Position zu haben, und nah genug herangehen, damit der Funke auch ankommt. Die Hand mit dem Striker liegt dicht neben dem Zunder, die Stabspitze zeigt auf die feinen Fasern. Der Stab liegt nicht auf dem Boden auf, sondern hängt in der Luft, damit er sich besser zurückziehen lässt.',
+  ],
+  [
+    'de',
+    'Striker ansetzen: Die scharfe Kante ist nach unten zum Stab gerichtet. Den Striker möglichst weit oben am Stab ansetzen, nahe am Griff. Der Winkel passt zum Striker: mit ausgeprägtem Grat flach halten, zwischen 20° und 30°, mit 90°-Kante steiler, zwischen 60° und 70°.',
+  ],
+  [
+    'de',
+    'Stab zurückziehen: Kinder und Anfänger halten den Striker ruhig, so stößt diese Hand nicht in den Zunder. Den Stab mit Geschwindigkeit und kontrollierter Kraft zurückziehen. Wiederholen, bis der Zunder brennt.',
+  ],
+  [
+    'de',
+    'Wenn zu wenige oder keine Funken kommen, das Ganze noch einmal im Stehen und ohne Zunder wiederholen, um es mit mehr Bewegungsfreiheit zu testen. Dafür ein Stück von Zunder und Holz weggehen.',
+  ],
   // German, as approved on 1 January 2027 (the striker article, „Passt jeder Striker zu jedem Stab?“): rod and „drücken“,
   // but no ground
   [
@@ -413,6 +434,24 @@ const NEU: [Sprache, string][] = [
   [
     'en',
     'A dark rod with a wooden handle above a log slice. A hand behind it holds a striker with an orange end, which sits on the rod close to the handle. The angle between striker and rod is marked: about 64°.',
+  ],
+  // English, as approved on 1 January 2027 (the numbered steps in "Using a ferro rod properly", steps 3 to 5 and the
+  // first tip, bold keywords without their marks)
+  [
+    'en',
+    'Kneel down: Kneel in front of the tinder to get the best possible position, and get close enough for the spark to reach it. The hand holding the striker is right beside the tinder, and the tip of the rod points at the fine fibres. The rod does not rest on the ground but hangs in the air, which makes it easier to pull back.',
+  ],
+  [
+    'en',
+    'Place the striker: The sharp edge faces down towards the rod. Place the striker as high up the rod as possible, close to the handle. The angle suits the striker: hold one with a pronounced burr flat, between 20° and 30°, and one with a 90° edge more steeply, between 60° and 70°.',
+  ],
+  [
+    'en',
+    'Pull the rod back: Children and beginners hold the striker still, so that this hand does not jab into the tinder. Pull the rod back with speed and controlled force. Repeat until the tinder is burning.',
+  ],
+  [
+    'en',
+    'If too few sparks or none at all come, repeat the whole thing standing up and without tinder, to try it with more freedom of movement. Move a little way away from the tinder and wood to do this.',
   ],
   // English, as approved on 1 January 2027 (the striker article, "Does every striker suit every rod?"): rod and "press",
   // but no ground

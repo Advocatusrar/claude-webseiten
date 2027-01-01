@@ -3,11 +3,13 @@
 // variants explained, the angle matched to the striker), as delivered:
 // (1) On a phone, 390 × 844 (CLAUDE.md, „Übersichtlichkeit bei sichtbaren Änderungen“), as loaded, then each photo
 //     scrolled to: the H3 „Welcher Winkel passt zu deinem Striker?“ / "Which angle suits your striker?" once, right after
-//     the operator's unchanged paragraph „Selbst wenn …“ / "Even if …", which follows the list on the striker with its
-//     point on the angle (corrected on 1 January 2027: the paragraph refers to that list); after the H3 the line on
+//     the operator's unchanged paragraph „Selbst wenn …“ / "Even if …", which follows the list on the striker (corrected
+//     on 1 January 2027: the paragraph refers to that list; since the numbered steps of the same day its last point the
+//     one for experienced users, the point on the angle gone); after the H3 the line on
 //     which angle is meant, the lead of the flat striker, its photo, the lead of the striker with a 90° edge, its photo,
 //     the sentence on how the angles were read, then the next H2. The words „passenden Winkel“ / "suitable angle" in
-//     „Kurz gesagt“ / "In short" the only link to the H3, to its id. Each photo the only content of its paragraph, a
+//     „Kurz gesagt“ / "In short" and „Winkel“ / "angle" in step 4 of the numbered steps the only links to the H3, to its
+//     id, in this order. Each photo the only content of its paragraph, a
 //     lazy img that loads once scrolled to, a WebP file of
 //     /_astro/ built from its source (no AVIF: an image of the Markdown text, bilder.spec.ts (2)), shown across the whole
 //     text column in its own proportions (4:3) and inside the viewport; with both loaded the page does not scroll
@@ -19,9 +21,10 @@
 //     Markdown rendering. Each language in one project (projekte.ts), the viewport set by the test.
 // (2) The delivered texts (requests, loads no page, one project): the page (text, text attributes, JSON-LD) and the
 //     Markdown version of both articles. No block tells readers to hold every striker flat: each that says „flach“ /
-//     "flat" names the flat striker or its pronounced burr, and a range of angles stands only in the paragraph on the flat
-//     striker (20° to 30°) and in the one on the 90° edge (60° to 70°, operator's answer of 1 January 2027), one range
-//     each, in that order. The Markdown version has the operator's paragraph and the section in the order of the page,
+//     "flat" names the flat striker or its pronounced burr, and a range of angles stands only in step 4 of the numbered
+//     steps (both ranges, the flat striker first), in the paragraph on the flat striker (20° to 30°) and in the one on
+//     the 90° edge (60° to 70°, operator's answer of 1 January 2027), one range each, in that order. The Markdown
+//     version has the operator's paragraph and the section in the order of the page,
 //     each photo as an absolute link to its WebP file of /_astro/.
 // What the source holds word for word: tests/unit/winkel-striker.test.ts; the first phone screen with „Kurz gesagt“:
 // schriftgroesse-alle-seiten.spec.ts; every image of the text and its files: bilder.spec.ts; the links of the Markdown
@@ -42,8 +45,10 @@ interface Fassung {
   pfad: string;
   md: string;
   h3: string;
-  /** The start of the point on the angle in the list on the striker. */
-  listenpunkt: string;
+  /** The last point of the list on the striker (since 1 January 2027 without a point on the angle). */
+  listenende: string;
+  /** The bold keyword of step 4 of the numbered steps, which names the angle with both ranges. */
+  schritt4: string;
   /** The bold leads of the flat striker and of the 90° edge. */
   fett: [string, string];
   /** The line right under the H3 on which angle is meant. */
@@ -52,8 +57,8 @@ interface Fassung {
   abgelesen: string;
   davor: string;
   folgt: string;
-  /** The words of „Kurz gesagt“ / "In short" that link to the H3, and the id of that H2. */
-  linktext: string;
+  /** The words of „Kurz gesagt“ / "In short" and of step 4 that link to the H3; the id of the H2 „Kurz gesagt“. */
+  linktext: [string, string];
   kurz: string;
   /** The article with the photo of favourite strikers in its text, to compare the look with (German only). */
   vergleich?: string;
@@ -68,13 +73,14 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
     pfad: 'blog/feuerstahl-benutzen/',
     md: 'blog/feuerstahl-benutzen.md',
     h3: 'Welcher Winkel passt zu deinem Striker?',
-    listenpunkt: 'Der Winkel richtet sich nach dem Striker, siehe die beiden Fotos unten.',
+    listenende: 'Geübte: Den Striker am Stab entlangschieben, vom Körper weg.',
+    schritt4: 'Striker ansetzen:',
     fett: ['Flacher Striker mit ausgeprägtem Grat:', 'Striker mit 90°-Kante, hier der Sharpal 129N:'],
     gemeint: 'Gemeint ist der Winkel zwischen Striker und Stab, auf der Seite zur Stabspitze.',
     abgelesen: 'Beide Winkel sind am Foto abgelesen.',
     davor: 'Selbst wenn diese ersten Punkte beachtet werden',
     folgt: 'Funke ist eben nicht gleich Funke',
-    linktext: 'passenden Winkel',
+    linktext: ['passenden Winkel', 'Winkel'],
     kurz: 'kurz-gesagt',
     vergleich: 'blog/striker-worauf-achten/',
     flach: /(?<!\p{L})flach/iu,
@@ -85,13 +91,14 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
     pfad: 'en/blog/how-to-use-a-ferro-rod/',
     md: 'en/blog/how-to-use-a-ferro-rod.md',
     h3: 'Which angle suits your striker?',
-    listenpunkt: 'The angle depends on the striker (see the two photos below).',
+    listenende: 'Experienced users: push the striker along the rod, away from your body.',
+    schritt4: 'Place the striker:',
     fett: ['Flat striker with a pronounced burr:', 'Striker with a 90° edge, here the Sharpal 129N:'],
     gemeint: 'This means the angle between striker and rod, on the side facing the tip of the rod.',
     abgelesen: 'Both angles were read off the photos.',
     davor: 'Even if you follow these first points',
     folgt: 'Not every spark is the same',
-    linktext: 'suitable angle',
+    linktext: ['suitable angle', 'angle'],
     kurz: 'in-short',
     flach: /\bflat/i,
     flacherStriker: /\b(?:flat\s+striker|pronounced\s+burr)\b/i,
@@ -142,7 +149,7 @@ async function ladenBis(page: Page, auswahl: string, anzahl: number) {
 for (const sprache of ['de', 'en'] as const) {
   const f = FASSUNGEN[sprache];
   test(
-    `${f.pfad}: on a phone the section on the angle right after the operator’s paragraph on the list on the striker, linked from „Kurz gesagt“, both photos loaded across the text column in their own proportions, nothing sideways${f.vergleich ? '; the look of the photo in the text of the striker article' : ''}`,
+    `${f.pfad}: on a phone the section on the angle right after the operator’s paragraph on the list on the striker, linked from „Kurz gesagt“ and step 4, both photos loaded across the text column in their own proportions, nothing sideways${f.vergleich ? '; the look of the photo in the text of the striker article' : ''}`,
     EIN_PROJEKT[sprache],
     async ({ page }) => {
       await page.setViewportSize(HANDY);
@@ -161,11 +168,17 @@ for (const sprache of ['de', 'en'] as const) {
           const id = h3[0]?.id ?? '';
           const verweise = [...main.querySelectorAll<HTMLAnchorElement>('a[href*="#"]')]
             .filter((a) => id !== '' && new URL(a.href).hash === `#${encodeURIComponent(id)}`)
-            .map((a) => ({
-              text: text(a),
-              kurzGesagt: a.closest('.prose')?.querySelector(':scope > h2:first-child')?.id === f.kurz,
-              href: a.getAttribute('href'),
-            }));
+            .map((a) => {
+              // the number of the step it stands in, if it stands in the numbered steps
+              const li = a.closest('li');
+              const ol = li?.parentElement?.localName === 'ol' ? li.parentElement : null;
+              return {
+                text: text(a),
+                kurzGesagt: a.closest('.prose')?.querySelector(':scope > h2:first-child')?.id === f.kurz,
+                schritt: ol && li ? [...ol.children].indexOf(li) + 1 : null,
+                href: a.getAttribute('href'),
+              };
+            });
           const folge: { tag: string; fett: string | null; foto: string | null; nurFoto: boolean; text: string }[] = [];
           for (let el = h3[0]?.nextElementSibling; el && folge.length < 7; el = el.nextElementSibling) {
             const img = el.querySelector(':scope > img');
@@ -199,25 +212,26 @@ for (const sprache of ['de', 'en'] as const) {
             verweise,
             davor: davor?.localName === 'p' ? text(davor) : null,
             liste: liste?.localName ?? null,
-            listenpunkt: [...(liste?.querySelectorAll(':scope > li') ?? [])].some((li) =>
-              text(li).startsWith(f.listenpunkt),
-            ),
+            listenende: text(liste?.querySelector(':scope > li:last-child')),
             folge,
             fotos,
             viewport: [innerWidth, innerHeight],
           };
         },
-        { h3: f.h3, listenpunkt: f.listenpunkt, kurz: f.kurz },
+        { h3: f.h3, kurz: f.kurz },
       );
       expect(m.viewport, 'viewport').toEqual([HANDY.width, HANDY.height]);
       expect(
-        { h3: m.h3, davor: m.davor?.startsWith(f.davor) ?? m.davor, liste: m.liste, listenpunkt: m.listenpunkt },
-        `the H3 once, right after the operator’s paragraph („${m.davor}“), which follows the list on the striker with its point on the angle`,
-      ).toEqual({ h3: 1, davor: true, liste: 'ul', listenpunkt: true });
+        { h3: m.h3, davor: m.davor?.startsWith(f.davor) ?? m.davor, liste: m.liste, listenende: m.listenende },
+        `the H3 once, right after the operator’s paragraph („${m.davor}“), which follows the list on the striker`,
+      ).toEqual({ h3: 1, davor: true, liste: 'ul', listenende: f.listenende });
       expect(
         m.verweise,
-        `the links to the H3 (#${m.id}): the words „${f.linktext}“ in „Kurz gesagt“ / "In short" alone`,
-      ).toEqual([{ text: f.linktext, kurzGesagt: true, href: `#${m.id}` }]);
+        `the links to the H3 (#${m.id}): the words „${f.linktext[0]}“ in „Kurz gesagt“ / "In short" and „${f.linktext[1]}“ in step 4 alone`,
+      ).toEqual([
+        { text: f.linktext[0], kurzGesagt: true, schritt: null, href: `#${m.id}` },
+        { text: f.linktext[1], kurzGesagt: false, schritt: 4, href: `#${m.id}` },
+      ]);
       expect(
         m.folge.map(({ tag, fett, foto, nurFoto }) => ({ tag, fett, foto, nurFoto })),
         'after the H3: which angle is meant, flat striker, its photo, 90° edge, its photo, how the angles were read, the next H2',
@@ -282,7 +296,7 @@ async function holen(request: APIRequestContext, pfad: string) {
 }
 
 test(
-  'the delivered page and Markdown version of both articles: every „flach“ / "flat" names the flat striker or its burr, a range of angles only in the paragraphs on the flat striker and on the 90° edge; the Markdown version has the operator’s paragraph and the section with both photos',
+  'the delivered page and Markdown version of both articles: every „flach“ / "flat" names the flat striker or its burr, a range of angles only in step 4 and in the paragraphs on the flat striker and on the 90° edge; the Markdown version has the operator’s paragraph and the section with both photos',
   { tag: NUR_DESKTOP_DUNKEL },
   async ({ request }) => {
     for (const f of Object.values(FASSUNGEN)) {
@@ -298,19 +312,27 @@ test(
           flach.filter((b) => !f.flacherStriker.test(b)),
           `${wo}: „flach“ / "flat" without the flat striker`,
         ).toEqual([]);
-        // each block with a range: which lead it starts with (-1: neither) and the ranges it gives
+        // each block with a range: which lead it starts with (0: step 4, 1: flat striker, 2: 90° edge, -1: none of
+        // them) and the ranges it gives
         const spannen = bloecke
           .filter((b) => f.spanne.test(b))
           .map((b) => ({
-            absatz: f.fett.findIndex((l) => b.startsWith(l)),
+            absatz: [f.schritt4, ...f.fett].findIndex((l) => b.startsWith(l)),
             spannen: [...b.matchAll(new RegExp(f.spanne.source, 'gu'))].map((m) => m[0].match(/\d+/g)!.map(Number)),
           }));
         expect(
           spannen,
-          `${wo}: a range of angles only in the paragraphs on the flat striker and on the 90° edge, one each`,
+          `${wo}: a range of angles only in step 4 (both) and in the paragraphs on the flat striker and on the 90° edge (one each)`,
         ).toEqual([
-          { absatz: 0, spannen: [[20, 30]] },
-          { absatz: 1, spannen: [[60, 70]] },
+          {
+            absatz: 0,
+            spannen: [
+              [20, 30],
+              [60, 70],
+            ],
+          },
+          { absatz: 1, spannen: [[20, 30]] },
+          { absatz: 2, spannen: [[60, 70]] },
         ]);
       }
       // the Markdown version: the operator's paragraph and the section in the order of the page, the photos as links to

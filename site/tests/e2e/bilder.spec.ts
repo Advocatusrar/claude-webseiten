@@ -131,7 +131,8 @@ const FERRO_ROD_GUIDE_EN = 'en/blog/how-to-use-a-ferro-rod/';
  * The article on using a rod in both languages (since 28 December 2026 the English one too): the photo the page shows
  * instead of the title image of the front matter, its caption, and the files of the preparation graphic and of the
  * photo. The caption has two paragraphs since 29 December 2026 (operator): first the names of the rod, beginning with a
- * bold lead (`fett`), then the pointer to the tinder with the link to the preparation graphic.
+ * bold lead (`fett`; since 1 January 2027 the other names of the modern ferro rod, the text itself says „Feuerstahl“ or
+ * „Stab“), then the pointer to the tinder with the link to the preparation graphic.
  */
 const FERRO_ROD_GUIDES: Record<
   string,
@@ -154,7 +155,7 @@ const FERRO_ROD_GUIDES: Record<
     bild: '../../assets/bilder/feuerstahl-set.webp',
     alt: 'Beschriftetes Feuerstahl-Set auf einer Baumscheibe: oben der flache Striker, darunter der Stab mit hellem Holzgriff, beide mit einer Schnur verbunden.',
     unterschrift: [
-      'Ein Teil, viele Namen: Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab meinen in diesem Artikel denselben Stab.',
+      'Ein Teil, viele Namen: Der moderne Feuerstahl heißt auch Feuerstab, Mischmetallstab oder Ferroceriumstab.',
       'Zum Feuermachen fehlt hier noch der Zunder. Ihn zeigt die Grafik zur Vorbereitung.',
     ],
     fett: 'Ein Teil, viele Namen:',
@@ -167,7 +168,7 @@ const FERRO_ROD_GUIDES: Record<
     bild: '../../assets/bilder/feuerstahl-set-en.webp',
     alt: 'Labelled ferro rod set on a log slice: the flat striker at the top, below it the rod with a light-coloured wooden handle, both joined by a cord.',
     unterschrift: [
-      'One part, many names: ferro rod, mischmetal rod and ferrocerium rod all mean the same rod in this article.',
+      'One part, many names: the modern ferro rod is also called a spark rod, mischmetal rod or ferrocerium rod.',
       'The tinder you need to make a fire is still missing here. The preparation graphic shows it.',
     ],
     fett: 'One part, many names:',

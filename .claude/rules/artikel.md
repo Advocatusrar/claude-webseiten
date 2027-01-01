@@ -76,14 +76,18 @@ reichen, weil die Tags der vier Zielgruppen über dem Text eine zweite Zeile bra
 „Feuerstahl richtig benutzen“ und seine englische Fassung (28. und 29.12.2026): Erlaubnis, Brandgefahr, Löschmittel und Aufsicht
 stehen als Sicherheitscheck im Abschnitt „Worauf musst du bei der Sicherheit achten?“, nicht als eigener Abschnitt weiter
 oben; die Vorbereitungsgrafik nennt sie kurz, andere Stellen verlinken den Sicherheitscheck. Fehlersuche,
-Vorbereitungsgrafik und beschriftetes Foto kommen aus `src/components/feuerstahl/`. Wer dort im Artikel
-die H2 des ersten Abschnitts, zum Zunder, zur Sicherheit oder zur Checkliste ändert, zieht die Anker in
-`Praxis.astro`, `Funkenhilfe.astro` und `src/lib/sprungknoepfe.ts` mit; unter der H2 zum Zunder muss die fette Etappenzeile
+Vorbereitungsgrafik und beschriftetes Foto kommen aus `src/components/feuerstahl/`. Nach dem ersten Abschnitt steht die
+nummerierte Anleitung „Feuerstahl benutzen: Schritt für Schritt“ („How to use a ferro rod: step by step“), alles sichtbar,
+direkt dahinter die Fehlersuche „Wo hakt es?“, dann „Was ist grundsätzlich …“; eine Checkliste gibt es in diesem Artikel
+nicht (01.01.2027). Die Fehlersuche verlinkt „Schritt 1“ der Anleitung. Wer dort im Artikel die H2 des ersten Abschnitts,
+zur Anleitung, zu den Grundlagen, zum Zunder oder zur Sicherheit ändert, zieht die Anker in `Praxis.astro`,
+`Funkenhilfe.astro` und `src/lib/sprungknoepfe.ts` mit; unter der H2 zum Zunder muss die fette Etappenzeile
 die erste Zeile bleiben. Sprungziele, die nur diese Bausteine haben (Fehlersuche, Vorbereitungsgrafik), verlinkt der
 Artikeltext nicht, weil die Markdown-Fassung sie nicht enthält.
 Beim Löschen nennt die deutsche Fassung weder den Namen der Kampagne (Smokey Bear), auch nicht im Titel der Quelle, noch
 die USA; die englische behält beides (Entscheidung vom 30.12.2026). Startstellung beim Zurückziehen: Dicht am Zunder
-liegt die Hand mit dem Striker, nicht die Stabspitze (Entscheidung vom 30.12.2026). So steht es in der Fehlersuche, im
+liegt die Hand mit dem Striker, nicht die Stabspitze (Entscheidung vom 30.12.2026). So steht es in der Anleitung
+(Schritt 3), in der Fehlersuche, im
 Schnur-Artikel und im Testprotokoll in `src/texte/testmethodik.md`. Der Punkt „Den Feuerstab möglichst nah am Zunder
 ansetzen.“ in „Feuerstahl richtig benutzen“ ist Text des Betreibers und bleibt: Er nennt den Stab, nicht die Spitze.
 
@@ -93,7 +97,7 @@ in `src/lib/sprungknoepfe.ts`, Schlüssel ist die deutsche id). Sie stehen nicht
 
 | Artikel | 1. Knopf | 2. Knopf |
 | --- | --- | --- |
-| `feuerstahl-benutzen` | Zur Checkliste | Zur Fehlersuche |
+| `feuerstahl-benutzen` | Zur Anleitung | Zur Fehlersuche |
 | `feuerstahl-worauf-achten` | Zum Set-Finder (Seite des Set-Finders) | Zur Lebensdauer (H2 „Wie lange hält ein Feuerstahl?“) |
 | `striker-worauf-achten` | Zu den Messwerten (H2 zu den elf Strikern) | Zu meinen drei besten Strikern (H2 zum Vergleich) |
 | `verbindung-shockcord-worauf-achten` | Zum Schnur-Rechner (`#rechner-schnur`) | Zu den Messwerten (H2 „Messwerte im Detail“) |

@@ -1,7 +1,7 @@
 ---
 // The title photo of the article on using a ferro rod (German and English article page): the labelled set, with a
-// caption. It first explains that the different names of the rod in the text mean the same part (the names stay varied
-// on purpose, operator's decision of 29 December 2026), then leads to the preparation graphic further down
+// caption. It first gives the other names of the ferro rod (the text itself says "Feuerstahl" or "Stab" as a rule;
+// operator's decision of 1 January 2027), then leads to the preparation graphic further down
 // (Vorbereitung.astro), because the tinder is not in the photo. Takes the props of Foto and the language. The caption is
 // part of the page only: the target of its link does not exist in the Markdown version.
 import type { ComponentProps } from 'astro/types';
@@ -14,7 +14,7 @@ const { sprache = 'de', ...foto } = Astro.props;
 const HINWEIS = {
   de: {
     namenTitel: 'Ein Teil, viele Namen:',
-    namen: 'Feuerstahl, Feuerstab, Mischmetallstab und Ferroceriumstab meinen in diesem Artikel denselben Stab.',
+    namen: 'Der moderne Feuerstahl heißt auch Feuerstab, Mischmetallstab oder Ferroceriumstab.',
     vor: 'Zum Feuermachen fehlt hier noch der Zunder. Ihn zeigt die',
     link: 'Grafik zur Vorbereitung',
     anker: 'vorbereitung',
@@ -22,7 +22,7 @@ const HINWEIS = {
   },
   en: {
     namenTitel: 'One part, many names:',
-    namen: 'ferro rod, mischmetal rod and ferrocerium rod all mean the same rod in this article.',
+    namen: 'the modern ferro rod is also called a spark rod, mischmetal rod or ferrocerium rod.',
     vor: 'The tinder you need to make a fire is still missing here. The',
     link: 'preparation graphic',
     anker: 'preparation',

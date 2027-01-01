@@ -63,21 +63,37 @@ Now one of these models is used for the first time. The first strike is made and
 - ‘Why is this so hard?’
 - ‘Do I need to press harder?’
 
-Generally, a backup for your lighter is a sensible idea. The mischmetal rod made of ferrocerium, a metal alloy that produces sparks when scraped, is exactly the right alternative for making fire.
+Generally, a backup for your lighter is a sensible idea. The ferro rod, made of ferrocerium, a metal alloy that produces sparks when scraped, is exactly the right alternative for making fire.
 
-Here you will find the first basics for making a fire with a ferro rod:
+## How to use a ferro rod: step by step
 
-Your path has three stages: **making sparks**, **hitting the tinder** and **lighting the tinder**. You get the tinder and wood [ready before the first spark](#preparing-the-tinder).
+**Before the first spark:** [safety check](#what-do-you-need-to-watch-out-for-regarding-safety).
+
+Here I have briefly summarised which basics contributed to the participants enjoying their first ignition attempts on a course with young people that I helped to run.
+
+1. **Expose the metal:** The shiny metal is visible on the ferro rod. Some new rods have a black coating. You first have to remove it with the striker. Many product descriptions say so too. Work away from the tinder and wood, because this already makes sparks fly.
+2. **Get the tinder and wood ready:** Pull dry cotton wool apart until individual fibres stick out. Have thin shavings and larger pieces of wood ready, kept separate. There is more on this under [Preparing the tinder](#preparing-the-tinder).
+3. **Kneel down:** Kneel in front of the tinder to get the best possible position, and get close enough for the spark to reach it. The hand holding the striker is right beside the tinder, and the tip of the rod points at the fine fibres. The rod does not rest on the ground but hangs in the air, which makes it easier to pull back.
+4. **Place the striker:** The sharp edge faces down towards the rod. Place the striker as high up the rod as possible, close to the handle. The [angle](#which-angle-suits-your-striker) suits the striker: hold one with a pronounced burr flat, between 20° and 30°, and one with a 90° edge more steeply, between 60° and 70°.
+5. **Pull the rod back:** Children and beginners hold the striker still, so that this hand does not jab into the tinder. Pull the rod back with speed and controlled force. Repeat until the tinder is burning.
+6. **Add more wood:** First lay a few dry, thin shavings loosely over it. Once the shavings themselves are burning, add larger pieces.
+7. **Put it out:** [Put the fire out completely](#putting-the-fire-out-completely), even if only the tinder has been smouldering.
+
+Two tips for getting started:
+
+- If too few sparks or none at all come, repeat the whole thing standing up and without tinder, to try it with more freedom of movement. Move a little way away from the tinder and wood to do this.
+- Keep trying and do not give up as early as the second attempt.
 
 ## What do you generally need to bear in mind when using a ferro rod?
+
+Your path has three stages: **making sparks**, **hitting the tinder** and **lighting the tinder**.
 
 **Stage 1: making sparks**
 
 The following points have emerged from my measurements so far and from using various ferro rod sets:
 
-- There are harder and softer mischmetal rods.
-- Some new mischmetal rods have a black coating. You first have to remove it with the striker. Many product descriptions say so too.
-- The usable rod length is decisive. Since most ferrocerium rods are made without a separate handle, part of the overall length is already lost as a handle.
+- There are harder and softer ferro rods.
+- The usable rod length is decisive. Since most rods are made without a separate handle, part of the overall length is already lost as a handle.
 - Most ferro rods come with a striker. Success in producing sparks depends largely on it.
 - In my experience, a longer rod helps if you have little hand strength: it sits better in the hand, and you need less force to hold it.
 
@@ -87,8 +103,6 @@ Knowing what to look out for with the striker makes handling it much easier late
 
 - Use the right side. Some strikers have only one sharp edge. You can carefully feel it with your finger.
 - People often talk about sharp 90° edges. That does not mean the striker should be held at a 90° angle to the rod.
-- The angle depends on the striker (see the two photos below). Scrape with enough speed and controlled pressure.
-- Children and beginners: hold the striker still, so that this hand does not jab into the tinder. Pull the rod back. It does not rest on the ground while you do so but hangs in the air, which makes it easier to pull back.
 - Experienced users: push the striker along the rod, away from your body.
 
 Even if you follow these first points, success in lighting a fire is not yet guaranteed.
@@ -167,22 +181,6 @@ Smokey Bear, a wildfire prevention campaign from the USA, lists these steps:
 4. Hold the back of your hand over the ashes without touching them and check whether the embers are cold. Leave only when the fire is completely out.
 
 The German Environment Agency also advises not leaving embers unattended and putting them out with water before you leave the spot.
-
-## Checklist: the key basics for successful ignition attempts
-
-Before practising: [safety check](#what-do-you-need-to-watch-out-for-regarding-safety).
-
-Here I have briefly summarised which basics contributed to the participants enjoying their first ignition attempts on a course with young people that I helped to run.
-
-- The shiny metal is visible on the ferrocerium rod.
-- The sharp edge faces down towards the rod.
-- The angle suits the striker: hold one with a pronounced burr flat, one with a 90° edge more steeply.
-- Place the striker as high up the rod as possible.
-- Hold the striker still and pull the rod back with force and speed.
-- Kneel in front of the tinder to get the best possible position.
-- If too few sparks or none at all come, repeat the whole thing standing up and without tinder, to try it with more freedom of movement.
-- To light the first flame, get close enough to the tinder for the spark to reach it.
-- Keep trying and do not give up as early as the second attempt.
 
 ## What are the benefits of practising with a ferro rod?
 

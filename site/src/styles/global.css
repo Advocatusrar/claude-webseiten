@@ -5085,6 +5085,18 @@ legend {
   fill: var(--surface);
 }
 
+/* The numbered steps in "Feuerstahl richtig benutzen" and its English version: the items are long, so a wider gap shows
+   where the next step starts when skimming on a phone. */
+.prose
+  :is([id='feuerstahl-benutzen-schritt-für-schritt'], [id='how-to-use-a-ferro-rod-step-by-step'])
+  + p
+  + p
+  + ol
+  > li
+  + li {
+  margin-top: var(--space-3);
+}
+
 /* A folded block that ends a list item (the table below the grip chart) keeps its distance from the next item. */
 .prose li > details:last-child {
   margin-bottom: var(--space-4);
