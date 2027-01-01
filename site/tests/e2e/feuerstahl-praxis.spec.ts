@@ -195,7 +195,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
         'Kneel down:',
         'Place the striker:',
         'Pull the rod back:',
-        'Add more wood:',
+        'Add wood:',
         'Put it out:',
       ],
       links: [

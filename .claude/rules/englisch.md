@@ -44,8 +44,10 @@ Grundlage: `docs/spec-englisch.md` (freigegeben) und die Begriffsliste `docs/glo
   (`Verweis.astro`, in Markdown automatisch über `Ueberschriften.astro`).
   **Hauptmenü und Fußzeile:** Das Hauptmenü (`SiteHeader.astro`, Liste `namen`) führt Start, Vergleichstest, Set-Finder,
   Rechner, Blog, Unnützes Wissen und Über mich. Im englischen Menü und in der Brotkrume heißt „Unnützes
-  Wissen“ „Trivia“ (Entscheidung vom 28.12.2026); H1, Titel, Adresse `/en/useless-knowledge/` und Verweise auf die
-  Seite im Text bleiben bei „Useless knowledge“. „Kontakt“ steht nicht im Menü, sondern in der Fußzeile (Entscheidung
+  Wissen“ „Trivia“ (Entscheidung vom 28.12.2026); H1, Adresse `/en/useless-knowledge/` und Verweise auf die
+  Seite im Text bleiben bei „Useless knowledge“. Seit 01.01.2027 lautet der Seitentitel (`title`, `og:title`) „Unnützes
+  Wissen zu Feuerstahl und Striker“ / „Useless knowledge: ferro rods and strikers“, die H1 bleibt „Unnützes Wissen für
+  Nerds“ / „Useless knowledge for nerds“. „Kontakt“ steht nicht im Menü, sondern in der Fußzeile (Entscheidung
   des Betreibers vom 14.12.2026; `SiteFooter.astro`: Rechner, So teste ich, Über mich, Kontakt, Impressum, Datenschutz), in beiden
   Sprachen. „So teste ich“ trägt auf der Testmethode-Seite selbst `aria-current="page"`. Die Kontaktseite behält Adresse, Sprachpaar und ihren Platz in
   Sitemap und `llms.txt`. Ein neuer Menüpunkt kommt in dieselbe Liste und braucht Platz in einer Zeile (siehe die Tests des Kopfes).
@@ -68,6 +70,10 @@ Grundlage: `docs/spec-englisch.md` (freigegeben) und die Begriffsliste `docs/glo
 - **Kein Umschalter und kein `hreflang` auf `noindex`-Seiten.** Ist eine Seite eines Paares
   `noindex`, setzt auch ihr Gegenstück keinen `hreflang` und keinen Umschalter auf sie: die Seite
   übergibt dann `gegenstueckNoindex` an `Base.astro` (das Paar ist auf beiden Seiten unverlinkt).
+  **Ausnahme für den Umschalter** (Entscheidung vom 01.01.2027): Zielgruppenseiten mit Artikeln, die nur aus der
+  Suche genommen sind (ohne `inSuche` in `ZIELGRUPPEN`, `src/lib/labels.ts`), sind in beiden Sprachen `noindex` und
+  behalten den Sprachumschalter in beiden Richtungen (`sprachwahlTrotzNoindex` in `Base.astro`). `hreflang` und
+  `og:locale:alternate` entfallen auf beiden Seiten. Andere `noindex`-Seiten haben weiter keinen Umschalter.
 - **Oberflächentexte** (Kopf, Fuß, Navigation, Brotkrumen, „Stand“) stehen je Sprache in
   `src/lib/ui.ts`, Namen von Zielgruppen und Themen in `ZIELGRUPPEN_EN` und `THEMEN_EN`
   (`src/lib/labels.ts`). Sprache, Seitenname, `og:locale` und `hreflang` setzt `Base.astro`
@@ -103,9 +109,9 @@ Nur für einen **veröffentlichten** deutschen Artikel (`draft` fehlt oder ist `
    `<cite lang="de">` in der Quellenliste (auf deutschen Seiten entsprechend `sprache: en` als `<cite lang="en">`) und
    den `hinweis` in der Sprache der Seite in Klammern dahinter, außerhalb von `<cite>`: `<cite lang="de">Titel</cite> (Hinweis)`.
    Die Markdown-Fassung kennt keine Sprachauszeichnung und zeigt `[Titel (Hinweis)](URL)`.
-   Weil die englische Fassung meist später erscheint als das Datum von `stand` oder `updatedDate`, endet ihre
-   Datumszeile in der Regel mit „Published: …“, nämlich genau dann, wenn `pubDate` nach `updatedDate ?? stand` liegt
-   (siehe „Datumsanzeige“ unter „Artikel anlegen“, `artikel.md`).
+   Erscheint die englische Fassung erst am Datum von `updatedDate ?? stand` oder danach, zeigt ihre
+   Datumszeile kein „Updated: …“, nur „Published: …“ und den Autor (siehe „Datumsanzeige“ unter „Artikel anlegen“,
+   `artikel.md`).
    Schema: `src/content.config.ts` (Collection `blog-en`: dieselben Felder wie `blog`, dazu `original`).
 4. Text übersetzen: Tabellentitel mit `Table:`, interne Links relativ auf **englische** Seiten
    (`../../comparison/`, `../anderer-englischer-slug/`), nie auf deutsche. Ein Link auf einen englischen Artikel,

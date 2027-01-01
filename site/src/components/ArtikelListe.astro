@@ -1,7 +1,8 @@
 ---
-// List of articles (title, description, "Stand", tags) in the language of the page; the articles
+// List of articles (title, description, publication date, tags) in the language of the page; the articles
 // are those of that language (German: collection blog, English: blog-en), the links go to their pages.
-import type { ArtikelAlle } from '../lib/blog';
+// With `letztesDatum` the date line shows the date of the last change instead ("Updated"), if there is a later one.
+import { aktualisiertAm, type ArtikelAlle } from '../lib/blog';
 import type { Zielgruppe } from '../lib/labels';
 import { spracheVonUrl } from '../lib/sprache';
 import { artikelart as art } from '../lib/artikelart';
@@ -23,8 +24,10 @@ interface Props {
   themen?: boolean;
   /** A sentence of orientation between title and description (target group pages, zielgruppenSatz in blog.ts). */
   satz?: (artikel: ArtikelAlle) => string | undefined;
+  /** Each entry shows only its last date (target group pages with a fixed reading order, `zuerst` in labels.ts). */
+  letztesDatum?: boolean;
 }
-const { artikel, ebene = 2, tags = true, themen = false, ohne, satz } = Astro.props;
+const { artikel, ebene = 2, tags = true, themen = false, ohne, satz, letztesDatum = false } = Astro.props;
 const Ueberschrift = ebene === 2 ? 'h2' : 'h3';
 const sprache = spracheVonUrl(Astro.url.pathname);
 const ui = UI[sprache].artikel;
@@ -33,25 +36,28 @@ const themenNamen = sprache === 'en' ? THEMEN_EN : THEMEN;
 ---
 
 <ul class="artikel-liste">
-  {artikel.map((a) => (
-    <li>
-      <Ueberschrift>
-        <a href={url(pfad(a.id))}>{einheitenSchuetzen(a.data.title)}</a>
-      </Ueberschrift>
-      {satz?.(a) && <p class="orientierung">{einheitenSchuetzen(satz(a)!)}</p>}
-      <p>{einheitenSchuetzen(a.data.description)}</p>
-      <p class="meta">
-        {ui.stand}: <Datum datum={a.data.stand} />
-        {art(a.data) === 'tests' && <span> · {ui.mitTests}</span>}
-        {art(a.data) === 'messungen' && <span> · {ui.mitMessungen}</span>}
-        {themen && (
-          <span>
-            {' '}
-            · {ui.themen}: {a.data.themen.map((t) => themenNamen[t].name).join(', ')}
-          </span>
-        )}
-      </p>
-      {tags && <ZielgruppenTags zielgruppen={a.data.zielgruppen} ohne={ohne} />}
-    </li>
-  ))}
+  {artikel.map((a) => {
+    const aktualisiert = letztesDatum ? aktualisiertAm(a) : undefined;
+    return (
+      <li>
+        <Ueberschrift>
+          <a href={url(pfad(a.id))}>{einheitenSchuetzen(a.data.title)}</a>
+        </Ueberschrift>
+        {satz?.(a) && <p class="orientierung">{einheitenSchuetzen(satz(a)!)}</p>}
+        <p>{einheitenSchuetzen(a.data.description)}</p>
+        <p class="meta">
+          {aktualisiert ? ui.aktualisiert : ui.veroeffentlicht}: <Datum datum={aktualisiert ?? a.data.pubDate} />
+          {art(a.data) === 'tests' && <span> · {ui.mitTests}</span>}
+          {art(a.data) === 'messungen' && <span> · {ui.mitMessungen}</span>}
+          {themen && (
+            <span>
+              {' '}
+              · {ui.themen}: {a.data.themen.map((t) => themenNamen[t].name).join(', ')}
+            </span>
+          )}
+        </p>
+        {tags && <ZielgruppenTags zielgruppen={a.data.zielgruppen} ohne={ohne} />}
+      </li>
+    );
+  })}
 </ul>

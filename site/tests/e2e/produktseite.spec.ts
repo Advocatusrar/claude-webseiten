@@ -85,7 +85,10 @@ const BREITE = /\(W\)/;
 /** A link in a point of the strengths and weaknesses or in the operator text: [text](address). */
 const LINK = /\[([^\]]+)\]\(([^)]+)\)/g;
 
-/** What each page has to show, written out (the h1, title and lead come from its product text). */
+/**
+ * What each page has to show, written out (the h1, the title and the lead, `einleitung` or else `description`, come from
+ * its product text).
+ */
 const SOLL = {
   de: {
     id: 'forest-fundamentals-beast-8-zoll',
@@ -334,7 +337,7 @@ async function axe(page: Page): Promise<string[]> {
 for (const sprache of SPRACHEN) {
   const soll = SOLL[sprache];
   const text = textVon(sprache);
-  const daten = text.daten as { h1: string; title: string; description: string };
+  const daten = text.daten as { h1: string; title: string; description: string; einleitung?: string };
 
   test(
     `${sprache}: product page – head, labels, assessment, ranks, manufacturer data, first phone screen, no overflow, axe light`,
@@ -349,7 +352,8 @@ for (const sprache of SPRACHEN) {
         const h1 = page.getByRole('heading', { level: 1 });
         await expect(h1).toHaveCount(1);
         await expect(h1).toHaveText(daten.h1);
-        const lead = page.getByText(daten.description, { exact: true });
+        // the sentence under the H1: `einleitung`, without it the description (tests/unit/produktseite-layout.test.ts)
+        const lead = page.getByText(daten.einleitung ?? daten.description, { exact: true });
         const box = page.getByRole('complementary', { name: soll.einschaetzung });
         expect(await page.evaluate(() => window.scrollY)).toBe(0);
         for (const [name, l] of [

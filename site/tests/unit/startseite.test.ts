@@ -20,7 +20,9 @@
 // - One article list instead of three (the topic cards with their lists are gone): the newest four published articles,
 //   newest first, each with the names of its topics in its date line (new prop `themen` of ArtikelListe, written out
 //   here, not read from src/lib/labels.ts), and no target group tags inside the list. Elsewhere ArtikelListe names no
-//   topics unless asked to.
+//   topics unless asked to. The date line begins with the publication date, „Veröffentlicht: <pubDate>“ / "Published:
+//   <pubDate>" (operator's decision of 1 January 2027, .claude/rules/artikel.md, "Datumsanzeige"; before, "Stand" with
+//   the check date), never `stand` or `updatedDate`, so the dates of „Neueste Artikel“ grow older from top to bottom.
 // - One row of target group chips: German, a link to the page of each group with a published article, plain text
 //   "(noch keine Artikel)" for the others; English, a link to the English page of each group that has a published
 //   English article, plain text "(no articles yet)" for the others (no link, never to the German page). No other links
@@ -462,7 +464,14 @@ const THEMEN_WORT: Record<Sprache, string> = { de: 'Themen', en: 'Topics' };
 function eintrag<S extends Name>(
   name: S,
   id: string,
-  daten: { pubDate: string; themen?: string[]; zielgruppen?: string[]; draft?: boolean; original?: string },
+  daten: {
+    pubDate: string;
+    updatedDate?: string;
+    themen?: string[];
+    zielgruppen?: string[];
+    draft?: boolean;
+    original?: string;
+  },
 ): S extends 'blog' ? Artikel : ArtikelEn {
   const schema = collections[name].schema as unknown as { parse: (wert: unknown) => unknown };
   return {
@@ -488,10 +497,54 @@ function artikellisten(html: string) {
   const eintraege = elemente(listen[0] ?? '', /<li\b[^>]*>/, 'li').map((li) => ({
     href: links(/<h3\b[^>]*>([\s\S]*?)<\/h3>/.exec(li)?.[1] ?? '')[0]?.href,
     meta: text(element(li, /<p\b[^>]*\bclass="meta"[^>]*>/, 'p')),
+    zeiten: [
+      ...(element(li, /<p\b[^>]*\bclass="meta"[^>]*>/, 'p') ?? '').matchAll(/<time\b[^>]*\sdatetime="([^"]*)"/g),
+    ].map((m) => m[1]),
     verschachtelt: /<ul\b/.test(li),
   }));
   return { anzahl: listen.length, eintraege };
 }
+
+/** A day of the source files (a Date from the YAML or "2026-12-04") as the pages write it, written out. */
+const MONATE: Record<Sprache, string[]> = {
+  de: [
+    'Januar',
+    'Februar',
+    'März',
+    'April',
+    'Mai',
+    'Juni',
+    'Juli',
+    'August',
+    'September',
+    'Oktober',
+    'November',
+    'Dezember',
+  ],
+  en: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+};
+function geschrieben(wert: unknown, sprache: Sprache): { iso: string; text: string } {
+  const d = wert instanceof Date ? wert : new Date(`${String(wert)}T00:00:00Z`);
+  const iso = d.toISOString().slice(0, 10);
+  const [jahr, monat, tag] = iso.split('-').map(Number);
+  const name = MONATE[sprache][monat - 1];
+  return { iso, text: sprache === 'en' ? `${tag} ${name} ${jahr}` : `${tag}. ${name} ${jahr}` };
+}
+/** The date line begins with the publication date: "Veröffentlicht: 4. Dezember 2026" ("Published: 4 December 2026"). */
+const VEROEFFENTLICHT: Record<Sprache, string> = { de: 'Veröffentlicht', en: 'Published' };
 
 /** The date line ends with the topics: " · Themen: A, B" ("Topics" in English). */
 const themenZeile = (sprache: Sprache, themen: readonly string[]) =>
@@ -520,8 +573,15 @@ describe('one list of the newest articles, with the topics of each article', () 
       for (const e of eintraege) {
         const a = quellen.find((q) => url(artikelPfad(q)) === e.href)!;
         expect(e.meta.endsWith(themenZeile(sprache, a.daten.themen as string[])), `${e.href}: ${e.meta}`).toBe(true);
+        // the publication date first, as the only date of the line
+        const { iso, text: datum } = geschrieben(a.daten.pubDate, sprache);
+        expect(e.meta.startsWith(`${VEROEFFENTLICHT[sprache]}: ${datum} · `), `${e.href}: ${e.meta}`).toBe(true);
+        expect(e.zeiten, `${e.href}: dates of the line`).toEqual([iso]);
         expect(e.verschachtelt, `${e.href}: no tags inside the item`).toBe(false);
       }
+      // so the dates grow older from top to bottom (the success criterion of 1 January 2027)
+      const daten = eintraege.map((e) => e.zeiten[0]);
+      expect(daten, 'dates of „Neueste Artikel“ from top to bottom').toEqual([...daten].sort().reverse());
     },
   );
 
@@ -531,7 +591,8 @@ describe('one list of the newest articles, with the topics of each article', () 
         eintrag('blog', 'f', { pubDate: '2026-11-01', themen: ['feuerstahl'] }),
         eintrag('blog', 'a', { pubDate: '2026-12-01', themen: ['verbindung'] }),
         eintrag('blog', 'c', { pubDate: '2026-12-05', themen: ['striker'], draft: true }),
-        eintrag('blog', 'e', { pubDate: '2026-11-10', themen: ['sicherheit'] }),
+        // checked and updated after all the others were published: the list still shows its publication date
+        eintrag('blog', 'e', { pubDate: '2026-11-10', updatedDate: '2026-12-20', themen: ['sicherheit'] }),
         eintrag('blog', 'b', { pubDate: '2026-11-28', themen: ['recht', 'sicherheit'] }),
         eintrag('blog', 'd', { pubDate: '2026-11-20', themen: ['striker', 'feuerstahl'] }),
       ],
@@ -540,10 +601,10 @@ describe('one list of the newest articles, with the topics of each article', () 
     const { anzahl, eintraege } = artikellisten(await startseite('de'));
     expect(anzahl).toBe(1);
     expect(eintraege.map((e) => [e.href, e.meta])).toEqual([
-      [url('blog/a/'), 'Stand: 1. November 2026 · Themen: Verbindung'],
-      [url('blog/b/'), 'Stand: 1. November 2026 · Themen: Recht, Sicherheit'],
-      [url('blog/d/'), 'Stand: 1. November 2026 · Themen: Striker, Feuerstahl'],
-      [url('blog/e/'), 'Stand: 1. November 2026 · Themen: Sicherheit'],
+      [url('blog/a/'), 'Veröffentlicht: 1. Dezember 2026 · Themen: Verbindung'],
+      [url('blog/b/'), 'Veröffentlicht: 28. November 2026 · Themen: Recht, Sicherheit'],
+      [url('blog/d/'), 'Veröffentlicht: 20. November 2026 · Themen: Striker, Feuerstahl'],
+      [url('blog/e/'), 'Veröffentlicht: 10. November 2026 · Themen: Sicherheit'],
     ]);
   });
 
@@ -551,7 +612,13 @@ describe('one list of the newest articles, with the topics of each article', () 
     stand.ersetzt = {
       blog: [eintrag('blog', 'eins', { pubDate: '2026-11-01' }), eintrag('blog', 'zwei', { pubDate: '2026-11-02' })],
       'blog-en': [
-        eintrag('blog-en', 'one', { pubDate: '2026-12-01', themen: ['verbindung', 'recht'], original: 'eins' }),
+        // updated after the other was published: still listed with its publication date, after it
+        eintrag('blog-en', 'one', {
+          pubDate: '2026-12-01',
+          updatedDate: '2026-12-10',
+          themen: ['verbindung', 'recht'],
+          original: 'eins',
+        }),
         eintrag('blog-en', 'two', {
           pubDate: '2026-12-02',
           themen: ['sicherheit', 'striker', 'feuerstahl'],
@@ -562,8 +629,8 @@ describe('one list of the newest articles, with the topics of each article', () 
     const { anzahl, eintraege } = artikellisten(await startseite('en'));
     expect(anzahl).toBe(1);
     expect(eintraege.map((e) => [e.href, e.meta])).toEqual([
-      [url('en/blog/two/'), 'Last checked: 1 November 2026 · Topics: Safety, Striker, Ferro rod'],
-      [url('en/blog/one/'), 'Last checked: 1 November 2026 · Topics: Tether, Law'],
+      [url('en/blog/two/'), 'Published: 2 December 2026 · Topics: Safety, Striker, Ferro rod'],
+      [url('en/blog/one/'), 'Published: 1 December 2026 · Topics: Tether, Law'],
     ]);
   });
 
@@ -578,6 +645,36 @@ describe('one list of the newest articles, with the topics of each article', () 
         });
       expect(text(await rendern({}))).not.toContain(`${THEMEN_WORT[sprache]}:`);
       expect(text(await rendern({ themen: true }))).toContain(`${THEMEN_WORT[sprache]}:`);
+    },
+  );
+
+  it.each(SPRACHEN)(
+    '%s: elsewhere too (blog overview, target group pages) ArtikelListe dates each article by its publication date alone',
+    async (sprache) => {
+      const artikel = sammlungAusDateien(sprache === 'en' ? 'blog-en' : 'blog').filter((a) => !a.data.draft);
+      // the real articles were checked after publication, so a list by `stand` would show other dates
+      expect(
+        artikel.filter((a) => a.data.pubDate.getTime() !== (a.data.updatedDate ?? a.data.stand).getTime()).length,
+        'articles whose check date is not their publication date',
+      ).toBeGreaterThan(0);
+      const html = await container.renderToString(ArtikelListe as Komponente, {
+        props: { artikel },
+        request: new Request(new URL(url(sprache === 'en' ? 'en/blog/' : 'blog/'), SITE_URL)),
+      });
+      const zeilen = elemente(html, /<li\b[^>]*>/, 'li').map(
+        (li) => element(li, /<p\b[^>]*\bclass="meta"[^>]*>/, 'p') ?? '',
+      );
+      expect(
+        zeilen.map((z) => ({
+          datum: text(z).split(' · ')[0],
+          zeiten: [...z.matchAll(/<time\b[^>]*\sdatetime="([^"]*)"/g)].map((m) => m[1]),
+        })),
+      ).toEqual(
+        artikel.map((a) => {
+          const { iso, text: datum } = geschrieben(a.data.pubDate, sprache);
+          return { datum: `${VEROEFFENTLICHT[sprache]}: ${datum}`, zeiten: [iso] };
+        }),
+      );
     },
   );
 });

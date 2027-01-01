@@ -5,6 +5,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Ueberschriften from '../../components/Ueberschriften.astro';
 import { Content as Testmethodik } from '../../texte/en/testmethodik.md';
 import { SITE_EN } from '../../site';
+import { METHODE_STAND } from '../../lib/methode';
 import { absoluteUrl, pfadeEn } from '../../lib/url';
 import { breadcrumbLd, organisation, type Krume } from '../../lib/jsonld';
 
@@ -30,10 +31,10 @@ const jsonLd = [
 ];
 ---
 
-<Base title="How I test ferro rods and strikers" description={description} jsonLd={jsonLd}>
+<Base title="How I test ferro rods and strikers" description={description} jsonLd={jsonLd} stand={METHODE_STAND}>
   <div class="container">
     <Breadcrumbs krumen={krumen} />
-    <h1>How I test</h1>
+    <h1>How I test ferro rods and strikers</h1>
     <div class="prose methode">
       <p class="lead">
         Here I explain how I measure and test ferro rods, strikers, tethers and sets myself, so that you can understand

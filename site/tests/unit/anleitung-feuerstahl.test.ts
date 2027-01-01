@@ -155,12 +155,12 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
     abschnitt: [
       '**Before the first spark:** [safety check](#what-do-you-need-to-watch-out-for-regarding-safety).',
       'Here I have briefly summarised which basics contributed to the participants enjoying their first ignition attempts on a course with young people that I helped to run.',
-      '1. **Expose the metal:** The shiny metal is visible on the ferro rod. Some new rods have a black coating. You first have to remove it with the striker. Many product descriptions say so too. Work away from the tinder and wood, because this already makes sparks fly.',
+      '1. **Expose the metal:** The shiny metal is visible on the ferro rod. Some new rods have a black coating. You first have to remove it with the striker. Many product descriptions say so too. Do this well away from the tinder and wood, because it already makes sparks fly.',
       '2. **Get the tinder and wood ready:** Pull dry cotton wool apart until individual fibres stick out. Have thin shavings and larger pieces of wood ready, kept separate. There is more on this under [Preparing the tinder](#preparing-the-tinder).',
       '3. **Kneel down:** Kneel in front of the tinder to get the best possible position, and get close enough for the spark to reach it. The hand holding the striker is right beside the tinder, and the tip of the rod points at the fine fibres. The rod does not rest on the ground but hangs in the air, which makes it easier to pull back.',
       '4. **Place the striker:** The sharp edge faces down towards the rod. Place the striker as high up the rod as possible, close to the handle. The [angle](#which-angle-suits-your-striker) suits the striker: hold one with a pronounced burr flat, between 20° and 30°, and one with a 90° edge more steeply, between 60° and 70°.',
       '5. **Pull the rod back:** Children and beginners hold the striker still, so that this hand does not jab into the tinder. Pull the rod back with speed and controlled force. Repeat until the tinder is burning.',
-      '6. **Add more wood:** First lay a few dry, thin shavings loosely over it. Once the shavings themselves are burning, add larger pieces.',
+      '6. **Add wood:** First lay a few dry, thin shavings loosely over it. Once the shavings themselves are burning, add larger pieces.',
       '7. **Put it out:** [Put the fire out completely](#putting-the-fire-out-completely), even if only the tinder has been smouldering.',
       'Two tips for getting started:',
       '- If too few sparks or none at all come, repeat the whole thing standing up and without tinder, to try it with more freedom of movement. Move a little way away from the tinder and wood to do this.',
@@ -172,7 +172,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       'Kneel down',
       'Place the striker',
       'Pull the rod back',
-      'Add more wood',
+      'Add wood',
       'Put it out',
     ],
     einleitungEnde:
@@ -206,6 +206,9 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
       'Scrape with enough speed and controlled pressure.',
       'Children and beginners: hold the striker still',
       'It does not rest on the ground while you do so',
+      // the first wording of steps 1 and 6, replaced on 1 January 2027
+      'Work away from the tinder',
+      'Add more wood',
       // the checklist
       'Before practising:',
       'The shiny metal is visible on the ferrocerium rod.',

@@ -2,7 +2,7 @@
 // Base layout. Interface (keep stable): title, description, jsonLd (object or array, optional).
 // Optional: type ('website' | 'article'), stand (Date of the last content check, shown in the footer),
 // geaendert (Date of the last change, article:modified_time; defaults to stand),
-// veroeffentlicht (publication date of an article), noindex, gegenstueckNoindex,
+// veroeffentlicht (publication date of an article), noindex, gegenstueckNoindex, sprachwahlTrotzNoindex,
 // vorschaubild (preview image for og:image, e.g. the title image of an article; default: the
 // site's og-bild.png with the logo).
 // A page with noindex has no hreflang alternates and no language switcher, and neither has its
@@ -11,6 +11,9 @@
 // pair decide it from the same content, e.g. whether a target group has articles in both languages, or whether
 // there is any English article for the German blog overview).
 // The pair is then not mutual, but absent on both sides.
+// The exception is a pair that is only kept out of search (target group pages without content of their own,
+// `inSuche` in src/lib/labels.ts): both pages pass sprachwahlTrotzNoindex and keep the language switcher, still
+// without hreflang and og:locale:alternate.
 // Extra <head> tags can be passed with slot="head".
 // Every page ends with the operator's drawing as a band between <main> and the footer (BergZeichnung.astro); a page that
 // shows the drawing near its top passes zeichnungOben, so each page has it exactly once.
@@ -54,6 +57,8 @@ interface Props {
   noindex?: boolean;
   /** True if the counterpart page in the other language is noindex: no hreflang, no switcher. */
   gegenstueckNoindex?: boolean;
+  /** With noindex on a pair: keep the language switcher (hreflang and og:locale:alternate are still left out). */
+  sprachwahlTrotzNoindex?: boolean;
   /** Preview image of this page (absolute URL); without it the default preview image. */
   vorschaubild?: Vorschau;
   /** True if the page shows the operator's drawing itself (near its top): no band at its end. */
@@ -70,6 +75,7 @@ const {
   veroeffentlicht,
   noindex = false,
   gegenstueckNoindex = false,
+  sprachwahlTrotzNoindex = false,
   vorschaubild,
   zeichnungOben = false,
 } = Astro.props;
@@ -82,11 +88,14 @@ const istStartseite = relativ === seitenPfad('start', sprache);
 const seitentitel = istStartseite ? title : `${title} | ${info.seite.name}`;
 const canonical = new URL(pfad, Astro.site).href;
 // hreflang alternates and language switcher: every language version including this one,
-// x-default on the German page. Only if neither page of the pair is noindex.
+// x-default on the German page. Only if neither page of the pair is noindex; sprachwahlTrotzNoindex keeps
+// the switcher alone.
 // Besides the named pages (SEITEN), articles and target groups have pairs derived from the content collections.
 const weitere = await weitereSeiten();
-const paar = noindex || gegenstueckNoindex ? undefined : seitenpaar(relativ, weitere);
-const andere = paar ? gegenstuecke(relativ, weitere) : [];
+const ausDerSuche = noindex || gegenstueckNoindex;
+const paar = ausDerSuche && !sprachwahlTrotzNoindex ? undefined : seitenpaar(relativ, weitere);
+const alternativen = ausDerSuche ? undefined : paar;
+const andere = alternativen ? gegenstuecke(relativ, weitere) : [];
 // Favicons in public/ (exchange the files, the tags stay): favicon.ico (16, 32 and 48 px),
 // icon-192.png (192 × 192), apple-touch-icon.png (180 × 180, opaque). An optional icon.svg (e.g. with
 // its own prefers-color-scheme media query) is linked as well as soon as the file exists.
@@ -125,9 +134,11 @@ const vorschau: Vorschau = vorschaubild ?? {
         href={url(feedPfad(sprache))}
       />
     )}
-    {paar &&
-      SPRACH_IDS.map((s) => <link rel="alternate" hreflang={SPRACHEN[s].hreflang} href={absoluteUrl(paar[s])} />)}
-    {paar && <link rel="alternate" hreflang="x-default" href={absoluteUrl(paar[STANDARDSPRACHE])} />}
+    {alternativen &&
+      SPRACH_IDS.map((s) => (
+        <link rel="alternate" hreflang={SPRACHEN[s].hreflang} href={absoluteUrl(alternativen[s])} />
+      ))}
+    {alternativen && <link rel="alternate" hreflang="x-default" href={absoluteUrl(alternativen[STANDARDSPRACHE])} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />

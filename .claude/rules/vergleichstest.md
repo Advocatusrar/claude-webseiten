@@ -98,6 +98,14 @@ Die ausführliche Testmethode steht nur auf `/testmethode/` und `/en/test-method
 `tabelleNachUeberschrift()` in `src/lib/methode.ts` nutzt keine Seite; sie darf nur zusammen mit ihrem Test in
 `tests/unit/testmethode.test.ts` entfallen.
 
+**Überschrift der Seite** (Entscheidung vom 01.01.2027): Die H1 von `/testmethode/` lautet „So teste ich Feuerstahl und
+Striker“ (englisch „How I test ferro rods and strikers“). Menü, Brotkrume, Fußzeile und der Abschnitt im Vergleichstest
+bleiben bei „So teste ich“ / „How I test“.
+
+**Stand der Seite** (Entscheidung vom 01.01.2027): Die Fußzeile beider Seiten nennt „Stand dieser Seite“ / „Page last
+checked“ aus `METHODE_STAND` in `src/lib/methode.ts`, der einzigen Stelle für dieses Datum. Bei jeder inhaltlichen
+Änderung an `testmethodik.md` das Datum nachziehen.
+
 Aufbau und feste Angaben (Entscheidung des Betreibers vom 22.12.2026):
 
 - **Eingeklappt:** Bedingungen und Ablauf, Maße und Gewicht, Abtrag pro Zug, Züge bis zur Zündung, Haltbarkeit der Verbindung und

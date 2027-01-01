@@ -28,7 +28,7 @@ export interface UiTexte {
   };
   /** Texts of articles: the page, the list entries and the Markdown version (src/lib/markdown.ts). */
   artikel: {
-    /** Labels of the meta line and the Markdown header, without colon. */
+    /** Labels of the meta line and the Markdown header, without colon; `stand` only in the Markdown header. */
     stand: string;
     aktualisiert: string;
     veroeffentlicht: string;
@@ -157,7 +157,7 @@ export const UI: Record<Sprache, UiTexte> = {
       blog: 'Blog',
       ueberMich: 'About me',
       nachFeuerkurs: 'After the fire-lighting course',
-      // Menu and breadcrumb only (operator, 28 December 2026); H1, title and address stay "Useless knowledge".
+      // Menu and breadcrumb only (operator, 28 December 2026); H1 and address stay "Useless knowledge".
       unnuetzesWissen: 'Trivia',
       kontakt: 'Contact',
       impressum: 'Legal notice',

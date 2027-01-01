@@ -51,6 +51,11 @@ unter „Herstellerangaben“ (`hersteller.angaben`, mit Quelle und Abrufdatum),
 Urteil: Platz x von y gemessenen Sets“ (englisch „My personal verdict: …“). Darunter steht der Link zu den
 berechneten Plätzen je Messwert. Einen Satz zum besseren Set gibt es erst, wenn der Betreiber den Grund dafür liefert. Beast 8: Platz 2.
 
+**Beschreibung und Einleitung** (Entscheidung vom 01.01.2027): `description` steht in Trefferliste und beim Teilen
+(meta description, `og:description`, JSON-LD) und in `llms.txt`. Der Satz unter der H1 ist `einleitung`, ohne dieses
+Feld `description`.
+Beim Beast 8 wiederholt die `description` die H1, deshalb steht dort sichtbar die `einleitung`.
+
 **Regel für neue Produkttexte** (Entscheidung des Betreibers vom 18.12.2026; gilt für neue Texte, das Beast 8 bleibt wie
 freigegeben):
 

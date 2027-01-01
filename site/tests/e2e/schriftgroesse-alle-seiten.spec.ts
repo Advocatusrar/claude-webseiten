@@ -35,7 +35,11 @@
 // not scrolled (operator, 18 December 2026: „Kurz gesagt“ before the title photo). On the article on using a rod, German
 // and English (GANZ_IM_ERSTEN_BILDSCHIRM), the whole summary does, up to the next H2 (operator's approval of
 // 23 December 2026, package 10 no. 14: readers get the answer without scrolling); in German it may reach 860 px
-// (operator, 24 December 2026), the first point not.
+// (operator, 24 December 2026), the first point not. Not on the edge (1 January 2027): the same holds with every line
+// of text 2 % wider (BREITER), in the page font and with BREITE_SCHRIFT (DejaVu Sans, the font of the CI) forced, there
+// with the date line of the article on three lines. Reported bug: in the CI the date line „Veröffentlicht: … ·
+// Aktualisiert: …“ ran a little wider than in DejaVu Sans here, took a third line, and the German summary ended at
+// 883.09 px (shard 3 of the CI on 1 January 2027).
 //
 // The tests set their own viewport and measure layout only, so they run in one project (SCHMAL_GROSS in projekte.ts),
 // and projekt-gleich.spec.ts checks every page at these widths and type sizes for the same layout in both.
@@ -43,6 +47,7 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import { artikelPfad, quellartikel } from './artikelquellen';
 import { htmlSeiten, test } from './crawl';
+import { schriftenDesTexts } from './hero-funken';
 import { ohneBasisPfad, spracheAusPfad, type Sprache } from './hilfen';
 import { SCHMAL_GROSS } from './projekte';
 import {
@@ -292,6 +297,141 @@ async function ersterPunktImErstenBildschirm(page: Page, pfad: string) {
   expect(
     m.abschnittUnten,
     `/${pfad}: the whole „${m.ueberschrift}“ (last point „${m.letzter}…“) ends at ${m.abschnittUnten} px, allowed up to ${grenze} px (the first screen ends at ${HANDY.height} px)`,
+  ).toBeLessThanOrEqual(grenze);
+  // In BREITE_SCHRIFT: forced, unless the page font is that already (as in the CI), where the first step measures it.
+  const inBreiterSchrift = (await schriftenDesTexts(page, [DATUMSZEILE, KURZ_GESAGT_H2])).every((n) =>
+    n.startsWith(`${BREITE_SCHRIFT} (`),
+  );
+  await test.step(`with every line ${BREITER * 100} % wider, in the page font`, () =>
+    breiterImErstenBildschirm(page, pfad, grenze, inBreiterSchrift ? BREITE_SCHRIFT : 'the page font'));
+  if (inBreiterSchrift) return;
+  await page.evaluate(breiter, 0);
+  const { installiert, probe } = await breiteSchrift(page, ['main h1', DATUMSZEILE, KURZ_GESAGT_H2]);
+  if (!installiert) {
+    test.info().annotations.push({
+      type: `${BREITE_SCHRIFT} not installed`,
+      description: `a text set in it is drawn with ${probe.join(', ') || 'nothing'}; „${m.ueberschrift}“ not checked in it`,
+    });
+    return;
+  }
+  await test.step(`with every line ${BREITER * 100} % wider, in ${BREITE_SCHRIFT}`, () =>
+    breiterImErstenBildschirm(page, pfad, grenze, BREITE_SCHRIFT));
+}
+
+/** The first H2 of an article text, where „Kurz gesagt“ / “In short” stands. */
+const KURZ_GESAGT_H2 = 'main article .prose > h2:first-child';
+/** The date line of an article („Veröffentlicht: … · Aktualisiert: … · Autor: …“). */
+const DATUMSZEILE = '.artikel-kopf .meta';
+/** How much wider every line of text gets in the check of GANZ_IM_ERSTEN_BILDSCHIRM (operator, 1 January 2027). */
+const BREITER = 0.02;
+
+/**
+ * Makes every text of the page at least anteil wider, its height unchanged: every element with text of its own gets
+ * letter-spacing added, anteil of the mean width of a character of its text (the widest of its text nodes) and 10 % to
+ * spare. Undoes an earlier call first (anteil 0: only that). Returns, for the text nodes of the head of the article and
+ * of its first section (from KURZ_GESAGT_H2 up to the next H2), the smallest growth of the width of their characters
+ * (white space left out, as a space at the end of a line has no width), for a control. Runs in the page.
+ */
+function breiter(anteil: number): { knoten: number; kleinster: number; text: string } {
+  const w = window as unknown as { __breiter?: [ElementCSSInlineStyle, string][] };
+  for (const [el, vorher] of w.__breiter ?? []) el.style.letterSpacing = vorher;
+  w.__breiter = [];
+  if (anteil === 0) return { knoten: 0, kleinster: NaN, text: '' };
+  const h2 = document.querySelector('main article .prose > h2:first-child');
+  const teile = [document.querySelector('.artikel-kopf'), h2];
+  for (let el = h2?.nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling) teile.push(el);
+  const knoten: Text[] = [];
+  const gang = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = gang.nextNode() as Text | null; n; n = gang.nextNode() as Text | null) {
+    if (n.parentElement && !n.parentElement.closest('script, style, noscript, template') && n.data.trim())
+      knoten.push(n);
+  }
+  const zeilenbreite = (n: Text) => {
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    return [...r.getClientRects()].reduce((summe, k) => summe + k.width, 0);
+  };
+  /** Width of the characters of a text node that are not white space. */
+  const zeichenbreite = (n: Text) => {
+    let summe = 0;
+    for (let i = 0; i < n.data.length; i++) {
+      if (/\s/.test(n.data[i])) continue;
+      const r = document.createRange();
+      r.setStart(n, i);
+      r.setEnd(n, i + 1);
+      for (const k of r.getClientRects()) summe += k.width;
+    }
+    return summe;
+  };
+  const gemessen = knoten.filter((n) => teile.some((t) => t?.contains(n)));
+  const vorher = gemessen.map(zeichenbreite);
+  const mittel = new Map<Element, number>();
+  for (const n of knoten) {
+    const zeichen = n.data.replace(/\s+/g, '').length;
+    const breite = zeilenbreite(n);
+    // The width of its lines (spaces included) per character that is not white space: at least the mean width of such
+    // a character, so the growth of those characters and of the lines is at least the share.
+    if (breite > 0) mittel.set(n.parentElement!, Math.max(mittel.get(n.parentElement!) ?? 0, breite / zeichen));
+  }
+  const werte = [...mittel].map(([el, m]) => ({
+    el: el as Element & ElementCSSInlineStyle,
+    abstand: getComputedStyle(el).letterSpacing,
+    m,
+  }));
+  for (const { el, abstand, m } of werte) {
+    w.__breiter.push([el, el.style.letterSpacing]);
+    el.style.letterSpacing = `${(abstand === 'normal' ? 0 : parseFloat(abstand)) + anteil * 1.1 * m}px`;
+  }
+  let kleinster = Infinity;
+  let text = '';
+  gemessen.forEach((n, i) => {
+    if (vorher[i] === 0) return;
+    const zuwachs = zeichenbreite(n) / vorher[i] - 1;
+    if (zuwachs < kleinster) [kleinster, text] = [zuwachs, n.data.trim().slice(0, 40)];
+  });
+  return { knoten: gemessen.length, kleinster, text };
+}
+
+/**
+ * The page at HANDY with every line BREITER wider (breiter): the whole first section ends above grenze. In
+ * BREITE_SCHRIFT also a control that the date line of the article takes three lines there, the case of the reported
+ * bug.
+ */
+async function breiterImErstenBildschirm(page: Page, pfad: string, grenze: number, schrift: string) {
+  const b = await page.evaluate(breiter, BREITER);
+  expect(b.knoten, `/${pfad}, ${schrift}: text nodes of the head and the summary`).toBeGreaterThan(10);
+  expect(
+    b.kleinster,
+    `/${pfad}, ${schrift}: smallest growth of a text of the head and the summary („${b.text}“)`,
+  ).toBeGreaterThanOrEqual(BREITER);
+  const m = await page.evaluate(async () => {
+    await new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)));
+    const h2 = document.querySelector('main article .prose > h2:first-child');
+    let unten = NaN;
+    let letzter = '';
+    for (let el = h2?.nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling) {
+      const u = el.getBoundingClientRect().bottom + scrollY;
+      if (!(u <= unten)) unten = u;
+      letzter = (el.matches('ul, ol') ? el.querySelector(':scope > li:last-child') : el)?.textContent ?? '';
+    }
+    const zeile = document.querySelector('.artikel-kopf .meta');
+    const stil = zeile ? getComputedStyle(zeile) : null;
+    return {
+      viewport: [innerWidth, innerHeight],
+      unten,
+      letzter: letzter.trim().slice(0, 50),
+      datumszeile: zeile && stil ? zeile.getBoundingClientRect().height / parseFloat(stil.lineHeight) : NaN,
+    };
+  });
+  expect(m.viewport, `/${pfad}: viewport`).toEqual([HANDY.width, HANDY.height]);
+  if (schrift === BREITE_SCHRIFT)
+    expect(
+      Math.round(m.datumszeile),
+      `/${pfad}, ${schrift}, every line ${BREITER * 100} % wider: lines of the date line (control: the case of the bug)`,
+    ).toBeGreaterThanOrEqual(3);
+  expect(
+    m.unten,
+    `/${pfad}, ${schrift}, every line ${BREITER * 100} % wider: the whole summary (last point „${m.letzter}…“) ends at ${m.unten} px, allowed up to ${grenze} px`,
   ).toBeLessThanOrEqual(grenze);
 }
 
