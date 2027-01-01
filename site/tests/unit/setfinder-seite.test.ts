@@ -81,11 +81,15 @@ import {
   OHNE_STRIKER_SETS,
   rohSets,
   kantenRegel,
+  ab15,
+  ANDERER_STRIKER_AB_15,
+  STRIKER_HINWEIS_SETS,
   setLinks,
   START,
   type Alter,
   type Erwartung,
   type Kombination,
+  type StrikerHinweis,
   type Wert,
 } from '../e2e/setfinder-erwartung';
 import { tags } from '../e2e/sprachen';
@@ -258,6 +262,12 @@ const FALL: Record<
     };
     /** The link under "no set meets these criteria". */
     zurUebersicht: string;
+    /**
+     * Since 1 January 2027 (operator): the last sentence of the rule where a set without cord or striker would be first
+     * by the order, and the notes on the striker of a set (written out: text as read, links [text, address]).
+     */
+    nurAlternative: string;
+    strikerHinweise: Record<StrikerHinweis, { text: string; links: [string, string][] }>;
   }
 > = {
   de: {
@@ -323,6 +333,25 @@ const FALL: Record<
       link: 'Vergleichsübersicht',
     },
     zurUebersicht: 'Alle gemessenen Sets in der Vergleichsübersicht',
+    nurAlternative: 'Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.',
+    strikerHinweise: {
+      zuWeich: {
+        text: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre trotzdem empfohlen.',
+        links: [['trotzdem empfohlen', url('blog/striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab')]],
+      },
+      eineKante: {
+        text: 'Der Striker hat nur eine scharfe Kante und wenig Griff. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
+        links: [
+          [
+            'Striker zu ersetzen',
+            url(
+              'blog/striker-worauf-achten/#meine-drei-besten-striker-im-vergleich-mit-einem-günstigen-multitool-striker',
+            ),
+          ],
+          ['Schnur zu verlängern', url('blog/verbindung-shockcord-worauf-achten/#rechner-schnur')],
+        ],
+      },
+    },
     aufsicht: {
       satz: 'Nur mit einem Erwachsenen direkt daneben.',
       ueberschrift: 'Was bedeutet Aufsicht beim Funkenschlagen?',
@@ -393,6 +422,23 @@ const FALL: Record<
       link: 'comparison overview',
     },
     zurUebersicht: 'All measured sets in the comparison overview',
+    nurAlternative: 'I show sets without a cord or without an included striker only as an alternative.',
+    strikerHinweise: {
+      zuWeich: {
+        text: 'Rod actually too soft for this striker, still recommended for children and teenagers up to age 14.',
+        links: [['still recommended', url('en/blog/buying-a-striker/#does-every-striker-suit-every-rod')]],
+      },
+      eineKante: {
+        text: 'The striker has only one sharp edge and not much handle. I recommend replacing the striker and lengthening the cord.',
+        links: [
+          [
+            'replacing the striker',
+            url('en/blog/buying-a-striker/#my-three-best-strikers-compared-with-a-cheap-multi-tool-striker'),
+          ],
+          ['lengthening the cord', url('en/blog/paracord-or-shock-cord/#rechner-schnur')],
+        ],
+      },
+    },
     aufsicht: {
       satz: 'Only with an adult right beside them.',
       ueberschrift: 'What does supervision mean when striking sparks?',
@@ -515,6 +561,14 @@ function ergebnis(html: string, sprache: Sprache) {
         elemente(u.inhalt, 'li').map((l) => text(l.inhalt)),
       ),
       hinweise: elemente(stueck, 'p', 'sf-set-hinweis').map((p) => text(p.inhalt)),
+      /** The notes on the striker: text as read, as shown (tags left out without a space), links [text, address]. */
+      strikerHinweise: elemente(stueck, 'p', 'sf-striker-hinweis').map((p) => ({
+        text: text(p.inhalt),
+        genau: genau(p.inhalt),
+        links: elemente(p.inhalt, 'a').map((a): [string, string] => [genau(a.inhalt), a.attribute.href]),
+      })),
+      /** Its class and the classes of its children, in order (where the note stands in the box). */
+      teile: [...stueck.matchAll(/<(p|ul)\b[^>]*class="(sf-[a-z-]+)"/g)].map((m) => m[2]),
     };
   };
   const passt = elemente(html, 'div', 'sf-passt');
@@ -528,7 +582,8 @@ function ergebnis(html: string, sprache: Sprache) {
         elemente(elemente(a.inhalt, 'ul', 'sf-alt-liste')[0]?.inhalt ?? '', 'li').map((l) => set(l.inhalt)),
       ),
     ],
-    kaesten: [...passt, ...alternativen].map((k) => text(k.inhalt)).join(' '),
+    /** The text of the boxes without the notes on the striker (approved words of their own, 1 January 2027). */
+    kaesten: [...passt, ...alternativen].map((k) => text(ohneStrikerHinweise(k.inhalt))).join(' '),
     weniger: html.includes(f.weniger),
     keines: keines.map((k) => ({ text: text(k.inhalt), links: tags(k.inhalt, 'a').map((a) => a.href) })),
     regel: elemente(html, 'p', 'sf-regel').map((p) => text(p.inhalt)),
@@ -539,6 +594,9 @@ function ergebnis(html: string, sprache: Sprache) {
     ),
   };
 }
+
+/** HTML without the notes on the striker of a set. */
+const ohneStrikerHinweise = (html: string) => html.replace(/<p class="sf-striker-hinweis">[\s\S]*?<\/p>/g, ' ');
 
 /** Whether an age group is under 18 (from its ages in src/data/rechner.json, not from its key). */
 const unter18 = (alter: Alter) => altersstufe(alter).von < 18;
@@ -619,6 +677,15 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
     expect(s.hinweise, `${name}: note of the set`).toEqual(
       t.ohneSchnur && t.ohneStriker ? [f.ohneSchnur] : t.ohneSchnur ? [f.nurOhneSchnur] : [],
     );
+    // the note on the striker (1 January 2027): text, as shown and links, in the box of the set, after its other parts
+    const sh = t.strikerHinweis && f.strikerHinweise[t.strikerHinweis];
+    expect(s.strikerHinweise, `${name}: note on the striker`).toEqual(
+      sh ? [{ text: sh.text, genau: sh.text, links: sh.links }] : [],
+    );
+    if (sh)
+      expect(s.teile.at(-1), `${name}: the note on the striker last in its box (${s.teile})`).toBe(
+        'sf-striker-hinweis',
+      );
   }
   expect(e.titel, `${wo}: heading of the result box`).toEqual(soll.anzahl > 0 ? [[`h2 ${f.passt}`]] : []);
   expect(e.weniger, `${wo}: "${f.weniger}"`).toBe(soll.anzahl > 0 && soll.anzahl < 3);
@@ -658,9 +725,13 @@ function pruefe(html: string, soll: Erwartung, sprache: Sprache) {
       : kantenRegel(soll)
         ? [f.kanten(regeln.anfaenger_und_unter_18_min_kanten)]
         : [];
-  expect(regel, `${wo}: rule of the purpose, the age group, supervision under 18, the edges`).toBe(
-    [zweckSatz.trim(), f.regel.alter(soll.alter), ...aufsicht, ...kanten].join(' '),
-  );
+  // last, where a set without cord or striker would be first by the order: the sentence on such sets (1 January 2027)
+  const nurAlternative = soll.nurAlternative ? [f.nurAlternative] : [];
+  expect(
+    regel,
+    `${wo}: rule of the purpose, the age group, supervision under 18, the edges, only as an alternative`,
+  ).toBe([zweckSatz.trim(), f.regel.alter(soll.alter), ...aufsicht, ...kanten, ...nurAlternative].join(' '));
+  expect(regel.split(f.nurAlternative).length - 1, `${wo}: „${f.nurAlternative}“`).toBe(soll.nurAlternative ? 1 : 0);
   expect(
     regel.match(f.kantenWort) ?? [],
     `${wo}: the sharp edges named once where a filter on them applies`,
@@ -848,36 +919,46 @@ describe.each(SPRACHEN)('set finder page (%s)', (sprache) => {
         ['rechts', 'links'].map((hand) => [`${alter}|${hand}|anfaenger`, [name]]),
       ),
     );
-    // the case of the finding: from 18, right-handers, beginners, the second alternative
-    expect(befund.find((b) => b.k === 'ab18|rechts|anfaenger')?.platz, 'place in the result').toBe(2);
+    // the case of the finding: from 18, right-handers, beginners; the second alternative when it was found, since the
+    // Silent Bushcraft set counts with the Wildo striker from 15 (operator, 1 January 2027) the first one
+    expect(befund.find((b) => b.k === 'ab18|rechts|anfaenger')?.platz, 'place in the result').toBe(1);
     // the other combinations keep the usual addition wherever a buffer is shown (control: in some of them)
     expect(befund.filter((b) => b.annahme.length === 0)).toHaveLength(34);
     expect(befund.filter((b) => b.annahme.length === 0 && b.ungeprueft > 0).length).toBeGreaterThan(0);
     expect(v.size).toBe(40);
   });
 
-  it('the Silent Bushcraft XXXL + Sharpal 129N carries the note on cord and striker in every result where it appears, no other set a note', () => {
+  it('the Silent Bushcraft XXXL set carries the note on cord and striker in every result where it appears, with the Sharpal and with the Wildo striker (1 January 2027), no other set a note', () => {
     const inhalt = main(html());
-    const silent = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.name[sprache];
+    const silent = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!;
+    const karte = url(setLinks(sprache, ROH)[silent.id]);
+    const namen = [silent.name[sprache], ANDERER_STRIKER_AB_15.name[sprache]];
     const alle = [inhaltVon(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'), ...vorlagen(inhalt).values()];
-    let gesehen = 0;
+    const gesehen = new Set<string>();
     for (const e of alle)
       for (const s of ergebnis(e, sprache).sets) {
-        if (s.name === silent) gesehen++;
-        expect(s.hinweise, `note of ${s.name}`).toEqual(s.name === silent ? [f.ohneSchnur] : []);
+        const istSilent = s.links[0] === karte;
+        if (istSilent) gesehen.add(s.name!);
+        expect(istSilent, `${s.name}: a name of the Silent Bushcraft set, or another set`).toBe(
+          namen.includes(s.name!),
+        );
+        expect(s.hinweise, `note of ${s.name}`).toEqual(istSilent ? [f.ohneSchnur] : []);
       }
-    // Control: the set is shown at all (the start result and its templates).
-    expect(gesehen, `results with ${silent}`).toBeGreaterThan(1);
+    // Control: the set is shown under both names (the templates of both age ranges).
+    expect([...gesehen].sort(), 'names of the Silent Bushcraft set shown').toEqual([...namen].sort());
   });
 
-  it('never shows the Silent Bushcraft XXXL + Sharpal 129N (no cord, no striker in the delivery) as the best set, in any of the 40 combinations', () => {
+  it('never shows the Silent Bushcraft XXXL set (no cord, no striker in the delivery) as the best set, in any of the 40 combinations, under either name', () => {
     const inhalt = main(html());
-    const silent = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.name[sprache];
+    const silentId = ROH.find((s) => s.name.de === OHNE_STRIKER_SETS[0])!.id;
+    const silent = url(setLinks(sprache, ROH)[silentId]);
     const v = vorlagen(inhalt);
     const beste = KOMBINATIONEN.map((k) => [kombiText(k), ergebnis(v.get(schluessel(inhalt, sprache, k))!, sprache)]);
-    expect(beste.filter(([, e]) => typeof e !== 'string' && e.sets[0]?.name === silent).map(([k]) => k)).toEqual([]);
+    expect(beste.filter(([, e]) => typeof e !== 'string' && e.sets[0]?.links[0] === silent).map(([k]) => k)).toEqual(
+      [],
+    );
     // Control: it is among the alternatives where it would rank first (the outline's table: bug-out bag, gloves).
-    expect(beste.filter(([, e]) => typeof e !== 'string' && e.sets[1]?.name === silent).length).toBeGreaterThan(0);
+    expect(beste.filter(([, e]) => typeof e !== 'string' && e.sets[1]?.links[0] === silent).length).toBeGreaterThan(0);
   });
 
   it('no set only where the expectation has none: the gas stove for the age groups both hard sets are too short for, each with the link to the overview', () => {
@@ -925,6 +1006,119 @@ const regelSatzBeispiel: Record<Sprache, string> = {
   de: 'Für den Gaskocher zählt nach meiner Einschätzung ein harter Feuerstahl.',
   en: 'For the camping gas stove, what counts in my assessment is a hard ferro rod.',
 };
+
+describe.each(SPRACHEN)('set finder page, the decisions of 1 January 2027 (%s)', (sprache) => {
+  const f = FALL[sprache];
+  const inhalt = () => main(seiten.get(sprache)!);
+  const ergebnisVon = (k: Kombination) => ergebnis(vorlagen(inhalt()).get(schluessel(inhalt(), sprache, k))!, sprache);
+  const idVon = (link: string | undefined) =>
+    Object.entries(setLinks(sprache, ROH)).find(([, p]) => url(p) === link)?.[0];
+
+  it('M1: in each of the 40 results the set on place 1 of the order follows from the text of the page: the best set, or where the rule says that sets without cord or striker are only an alternative, the first alternative, with its note on cord and striker; that sentence exactly there', () => {
+    const befund = KOMBINATIONEN.map((k) => {
+      const e = ergebnisVon(k);
+      const mitSatz = e.regel[0].includes(f.nurAlternative);
+      const hergeleitet = mitSatz ? e.sets[1] : e.sets[0];
+      return {
+        k: kombiText(k),
+        mitSatz,
+        hergeleitet: idVon(hergeleitet?.links[0]),
+        mitHinweis: hergeleitet ? hergeleitet.hinweise.length > 0 : false,
+      };
+    });
+    const soll = KOMBINATIONEN.map((k) => {
+      const x = erwartung(ROH, k, sprache);
+      return {
+        k: kombiText(k),
+        mitSatz: x.nurAlternative,
+        hergeleitet: x.reihenfolge[0],
+        mitHinweis: x.nurAlternative,
+      };
+    });
+    expect(befund).toEqual(soll);
+    // the finding: 20 of 40 with the sentence, and it stands after the rest of the rule, at its end
+    expect(befund.filter((b) => b.mitSatz)).toHaveLength(20);
+    for (const k of KOMBINATIONEN.filter((x) => erwartung(ROH, x, sprache).nurAlternative))
+      expect(ergebnisVon(k).regel[0].endsWith(` ${f.nurAlternative}`), kombiText(k)).toBe(true);
+    // the start result does not have it: the height of the page as loaded stays
+    expect(genau(inhaltVon(inhalt(), /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'))).not.toContain(f.nurAlternative);
+  });
+
+  it('M2: the Silent Bushcraft XXXL up to 14 with the Sharpal and its note „zu weich“, from 15 with the Wildo striker and no note on the striker, the same card of the 13 sets; places never of more than 13', () => {
+    const silent = ROH.find((s) => s.name.de === ANDERER_STRIKER_AB_15.set)!;
+    const karte = url(setLinks(sprache, ROH)[silent.id]);
+    const befund = KOMBINATIONEN.flatMap((k) =>
+      ergebnisVon(k)
+        .sets.filter((s) => s.links[0] === karte)
+        .map((s) => [kombiText(k), s.name, s.strikerHinweise.map((h) => h.text)]),
+    );
+    expect(befund).toEqual(
+      KOMBINATIONEN.filter((k) => erwartung(ROH, k, sprache).treffer.some((t) => t.id === silent.id)).map((k) => [
+        kombiText(k),
+        ab15(k.alter) ? ANDERER_STRIKER_AB_15.name[sprache] : silent.name[sprache],
+        ab15(k.alter) ? [] : [f.strikerHinweise.zuWeich.text],
+      ]),
+    );
+    // control: up to 14 and from 15 both shown, on both sides of the boundary (12 to 14 and 15 to 17)
+    const gezeigt = KOMBINATIONEN.filter((k) => ergebnisVon(k).sets.some((s) => s.links[0] === karte));
+    expect(new Set(gezeigt.map((k) => ab15(k.alter)))).toEqual(new Set([true, false]));
+    for (const alter of ['12-14', '15-17'] as const)
+      expect(
+        gezeigt.some((k) => k.alter === alter),
+        `${alter}: the set shown`,
+      ).toBe(true);
+    // every place "von 13" at most, and the number of sets with the value: 13 or, for the cord values, 12
+    const von = KOMBINATIONEN.flatMap((k) =>
+      ergebnisVon(k).sets.flatMap((s) =>
+        vorteile(
+          s.vorteile.filter((x) => x !== f.haerte),
+          sprache,
+        ).map((v) => v.von),
+      ),
+    );
+    expect(Math.max(...von)).toBe(13);
+    expect([...new Set(von)].sort()).toEqual([12, 13]);
+    // the links of all results go to at most the 13 cards or pages of the measured sets
+    const ziele = new Set(KOMBINATIONEN.flatMap((k) => ergebnisVon(k).sets.map((s) => s.links[0])));
+    expect(
+      [...ziele].every((z) => idVon(z) !== undefined),
+      [...ziele].join(', '),
+    ).toBe(true);
+  });
+
+  it('M2, M3: the notes on the striker in normal text, as worded, with their links, in exactly the results where the Outdoor Ninja, the Ödland or the Silent Bushcraft up to 14 appear, and nowhere else on the page', () => {
+    const ids = STRIKER_HINWEIS_SETS.map((n) => ROH.find((s) => s.name.de === n)!.id);
+    let gesehen = 0;
+    for (const k of KOMBINATIONEN) {
+      const e = ergebnisVon(k);
+      for (const s of e.sets) {
+        const id = idVon(s.links[0])!;
+        const soll = ids.includes(id)
+          ? [f.strikerHinweise.eineKante.text]
+          : id === ROH.find((x) => x.name.de === ANDERER_STRIKER_AB_15.set)!.id && !ab15(k.alter)
+            ? [f.strikerHinweise.zuWeich.text]
+            : [];
+        if (ids.includes(id)) gesehen++;
+        expect(
+          s.strikerHinweise.map((h) => h.text),
+          `${kombiText(k)}: ${s.name}`,
+        ).toEqual(soll);
+      }
+    }
+    // control: the Outdoor Ninja and the Ödland are shown (from 18, the bug-out bag and gloves)
+    expect(gesehen, 'results with the Outdoor Ninja or the Ödland').toBeGreaterThan(1);
+    // not bold, no heading: a paragraph of plain text and links only
+    const alle = [...inhalt().matchAll(/<p class="sf-striker-hinweis">([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+    expect(alle.length, 'notes on the striker in the page (control)').toBeGreaterThan(0);
+    for (const h of alle) expect(h.replace(/<a\b[^>]*>|<\/a>/g, ''), 'only text and links').not.toMatch(/</);
+    // each wording only in its paragraph
+    for (const w of Object.values(f.strikerHinweise))
+      expect(
+        text(inhalt().replace(/<p class="sf-striker-hinweis">[\s\S]*?<\/p>/g, ' ')),
+        'outside the notes',
+      ).not.toContain(w.text.slice(0, 30));
+  });
+});
 
 describe('the data date at the end of the note', () => {
   const hinweisVon = (h: string) => elemente(ohneVorlagen(main(h)), 'aside', 'sf-hinweis')[0]?.inhalt ?? '';

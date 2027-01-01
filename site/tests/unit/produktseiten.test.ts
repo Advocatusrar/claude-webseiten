@@ -21,9 +21,13 @@
 //   Stäbe“ / "most rods" (the classification of the strikes and further reading as rendered:
 //   tests/unit/produktseite-layout.test.ts); the addition the operator released on 24 December 2026: the strength on
 //   the striker names the shorter edge as the one for left-handers, word for word, and no other strength or weakness
-//   names that edge; since the operator's verdict of 30 December 2026 (rank 2 of 13 in both texts) `stand` 2026-12-30,
-//   the day of that change.
+//   names that edge; the operator's verdict of 30 December 2026 (rank 2 of 13 in both texts); the changes released on
+//   1 January 2027, written out in both languages: the first sentence of the intro, „Nach meinem Eindruck“ / "My
+//   impression" on the gloves in the strength and in the text (no statement on gloves without it), a weakness on the
+//   original cord with the numbers of the cord article (2,5 bis 9 cm / 2.5 to 9 cm, there to 9,0 / 9.0) and its one link
+//   to the cord calculator there, whose anchor exists; `stand` 2027-01-01, the day of those changes.
 // The delivered pages: tests/e2e/produktseite.spec.ts; the language rules for the pairs: tests/e2e/sprachen.spec.ts.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Produkttext, ProdukttextEn } from '../../src/lib/produktseiten';
 import {
@@ -269,7 +273,7 @@ describe('the real product texts', () => {
       /edge for left-handers/g,
     ],
   ] as const)(
-    'the Beast 8 (%s): the strength on the striker names the edge for left-handers (operator, 24 December 2026); rank 2 of 13 and stand of 30 December 2026',
+    'the Beast 8 (%s): the strength on the striker names the edge for left-handers (operator, 24 December 2026); rank 2 of 13 (30 December 2026) and stand of 1 January 2027',
     (_sprache, texte, staerke, kante) => {
       const t = texte.find((x) => x.data.produkt.id === 'set-forest-fundamentals-beast-8-zoll');
       expect(t, 'the text of the Beast 8').toBeDefined();
@@ -278,9 +282,72 @@ describe('the real product texts', () => {
       // strengths; the edge for left-handers stands in no other strength or weakness.
       expect(d.vorteile, 'the strength on the striker').toContain(staerke);
       expect([...d.vorteile, ...d.nachteile].join('\n').match(kante), 'the edge for left-handers').toHaveLength(1);
-      // The operator's verdict of 30 December 2026, and the stand of that day.
+      // The operator's verdict of 30 December 2026, and the stand of the changes of 1 January 2027.
       expect(d.einschaetzung, 'the verdict').toEqual({ platz: 2, von: 13 });
-      expect(d.stand.toISOString().slice(0, 10), 'stand').toBe('2026-12-30');
+      expect(d.stand.toISOString().slice(0, 10), 'stand').toBe('2027-01-01');
+    },
+  );
+});
+
+describe('the Beast 8: the changes the operator released on 1 January 2027', () => {
+  const W = {
+    de: {
+      texte: () => produkttexteAusDateien('produkttexte'),
+      einstieg:
+        'Das Forest Fundamentals Beast 8 ist ein 20 cm langer Feuerstahl, dessen Funkenregen mich positiv überrascht hat.',
+      vorteil: 'Nach meinem Eindruck auch mit Handschuhen gut zu bedienen',
+      text: 'Nach meinem Eindruck lässt sich das Set auch mit Handschuhen gut bedienen, dabei ist die Länge des Stabes ein zusätzlicher Vorteil.',
+      nachteil:
+        'Werksschnur zu kurz, um den Stab ganz zurückzuziehen: Es fehlen 2,5 bis 9 cm. Die passende Länge zeigt der [Schnur-Rechner](../../blog/verbindung-shockcord-worauf-achten/#rechner-schnur).',
+      handschuh: /Handschuh/g,
+      eindruck: 'Nach meinem Eindruck',
+      alt: /überraschend gute[mn]? Funkenregen/,
+      artikel: 'src/content/blog/verbindung-shockcord-worauf-achten.md',
+      zahl: 'fehlen 2,5 bis 9,0 cm beim Forest Fundamentals Beast 8',
+    },
+    en: {
+      texte: () => produkttexteAusDateien('produkttexte-en'),
+      einstieg: 'The Forest Fundamentals Beast 8 is a 20 cm ferro rod whose shower of sparks pleasantly surprised me.',
+      vorteil: 'My impression: also easy to use with gloves',
+      text: 'My impression is that the set is also easy to use with gloves, and here the length of the rod is an additional advantage.',
+      nachteil:
+        'Original cord too short to pull the rod back fully: it is 2.5 to 9 cm short. The [cord calculator](../../blog/paracord-or-shock-cord/#rechner-schnur) shows the right length.',
+      handschuh: /gloves/gi,
+      eindruck: 'My impression',
+      alt: /surprisingly good shower/,
+      artikel: 'src/content/blog-en/paracord-or-shock-cord.md',
+      zahl: 'it is 2.5 to 9.0 cm short on the Forest Fundamentals Beast 8',
+    },
+  } as const;
+
+  it.each(['de', 'en'] as const)(
+    '%s: intro, strength, text and weakness as released; the gloves only with „Nach meinem Eindruck“ / "My impression"; the numbers those of the cord article, the link to its calculator',
+    (sprache) => {
+      const w = W[sprache];
+      const t = w.texte().find((x) => x.data.produkt.id === 'set-forest-fundamentals-beast-8-zoll');
+      expect(t, 'the text of the Beast 8').toBeDefined();
+      const d = t!.data;
+      const body = (t!.body ?? '').replace(/\s+/g, ' ');
+      expect(d.einstieg.startsWith(`${w.einstieg} `), `intro: ${d.einstieg}`).toBe(true);
+      expect(d.einstieg).not.toMatch(w.alt);
+      expect(
+        d.vorteile.filter((p) => p === w.vorteil),
+        'the strength on the gloves',
+      ).toHaveLength(1);
+      expect(body.split(w.text).length - 1, 'the sentence on the gloves in the text').toBe(1);
+      // the weakness last, the old ones kept before it
+      expect(d.nachteile.at(-1)).toBe(w.nachteil);
+      expect(d.nachteile).toHaveLength(3);
+      // every statement on gloves, in the front matter and the text: two, each with the impression
+      const strings = (x: unknown): string[] =>
+        typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : [];
+      const saetze = [...strings(d), ...body.split(/(?<=[.!?])\s+/)].filter((x) => x.match(w.handschuh));
+      expect(saetze.length, 'statements on gloves').toBe(2);
+      expect(saetze.filter((x) => !x.includes(w.eindruck))).toEqual([]);
+      // the numbers: those of the cord article, the calculator's anchor exists there (id of its heading or element)
+      const artikel = readFileSync(new URL(`../../${w.artikel}`, import.meta.url), 'utf8');
+      expect(artikel, `${w.artikel}: the Beast 8 short of cord`).toContain(w.zahl);
+      expect(artikel, `${w.artikel}: the calculator`).toMatch(/rechner-schnur|RechnerSchnur/);
     },
   );
 });

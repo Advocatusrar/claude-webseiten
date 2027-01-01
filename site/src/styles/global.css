@@ -1358,7 +1358,8 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   font-size: inherit;
 }
 
-/* The marks with the note under them (src/lib/set-hinweise.ts, MARKEN_HINWEISE), one cell of the head. */
+/* The marks with the note under them (src/lib/set-hinweise.ts, MARKEN_HINWEISE and STRIKER_HINWEISE), one cell of the
+   head; on a card without marks only the note. */
 .set-marken-block {
   grid-area: marken;
   min-width: 0;
@@ -4992,6 +4993,13 @@ legend {
 .sf-set-hinweis {
   margin: 0 0 var(--space-1);
   font-weight: 600;
+  line-height: 1.4;
+}
+
+/* The note on the striker of a set (src/lib/set-hinweise.ts, STRIKER_HINWEISE), in normal type. */
+.sf-striker-hinweis {
+  margin: var(--space-1) 0;
+  font-size: 0.95rem;
   line-height: 1.4;
 }
 

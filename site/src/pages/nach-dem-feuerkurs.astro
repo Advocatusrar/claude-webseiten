@@ -47,6 +47,8 @@ const artikel = await alleArtikel();
 const kinderArtikel = artikel.find((a) => a.id === 'feuerstahl-mit-kindern');
 // The article on using a rod, linked after the checklist for when hardly any sparks come.
 const benutzenArtikel = artikel.find((a) => a.id === 'feuerstahl-benutzen');
+// The article with my reason for recommending the Silent Bushcraft set for children all the same.
+const strikerArtikel = artikel.find((a) => a.id === 'striker-worauf-achten');
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -63,10 +65,13 @@ const kinderGruppen = [
 ].filter((g) => g.sets.length > 0);
 // The operator's restriction on the Ödland (31 December 2026), directly behind the sentence that names it as
 // child-friendly; only while it is rated so and its striker has exactly one measured sharp edge.
+// The sentence on the soft rod of the Silent Bushcraft set follows it while that set is named as child-friendly
+// (operator, 1 January 2027).
 const oedland = 'set-oedland-xxl-20-cm';
 const oedlandEinschraenken =
   eignung.ja.some((s) => s.id === oedland) &&
   messdaten(produkte, 'de').sets.find((s) => s.id === oedland)?.striker.m.scharfe_kanten === 1;
+const silentMitSharpal = eignung.ja.some((s) => s.id === 'set-silent-bushcraft-xxxl-sharpal-129n');
 const ungeprueftSets = eignung.ungeprueft.length;
 // "The rods of the other sets are shorter than ..." only while that is true of every one of them; the threshold is the
 // one of the rating (src/data/set-regeln.json). Otherwise the page only says that they are not checked.
@@ -207,6 +212,18 @@ const jsonLd = [
             {oedlandEinschraenken &&
               g.sets === eignung.ja &&
               'Beim Ödland gilt das nur für die Stablänge: Der Striker hat nur eine scharfe Kante. Ich empfehle dort einen anderen Striker und eine längere Schnur. '}
+            {silentMitSharpal && g.sets === eignung.ja && (
+              <>
+                Beim Silent Bushcraft XXXL ist der Stab für den Sharpal eigentlich zu weich, für Kinder empfehle ich das
+                Set{' '}
+                {strikerArtikel ? (
+                  <a href={url(`${pfade.artikel(strikerArtikel.id)}#passt-jeder-striker-zu-jedem-stab`)}>trotzdem</a>
+                ) : (
+                  'trotzdem'
+                )}
+                .{' '}
+              </>
+            )}
           </>
         ))}
         {kinderGruppen.length > 0 &&

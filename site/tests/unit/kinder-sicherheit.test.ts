@@ -44,6 +44,13 @@
 // 2026, striker article): „Praxistest mit Kindern von 5 bis 10 Jahren“ / "practical test with children aged 5 to 10".
 // Only an age inside those words passes; any other age in the same sentence, another range or another wording counts
 // („Für Kinder von 5 bis 10 Jahren geeignet“).
+// Not a rule on the age of children either is the operator's rule on the striker of one set (1 January 2027: the
+// Silent Bushcraft XXXL with the Sharpal 129N up to 14, from 15 with the Wildo striker; the age from
+// ANDERER_STRIKER_AB_ALTER in tests/e2e/setfinder-erwartung.ts, the set finder's boundary, which lies between two age
+// groups of src/data/rechner.json), in exactly these words: „für Kinder und Jugendliche bis 14 Jahre“ / "for children
+// and teenagers up to age 14", in a sentence that names the Silent Bushcraft XXXL and the Sharpal (striker article).
+// Only an age inside those words passes; the words in a sentence without that set or the Sharpal, another age, another
+// wording or any other age in the same sentence count.
 // Patterns that also fit a duration or someone's experience ("hält 2 bis 3 Jahre", "20-jährige Erfahrung") count only
 // in a block (paragraph, list, table, front matter field) that speaks of children or age; the words for that are
 // language-specific and whole words ("Kind", not "kindling"; "parent", not "parentheses").
@@ -56,6 +63,7 @@ import rechnerDaten from '../../src/data/rechner.json';
 import type { Artikel, ArtikelEn } from '../../src/lib/blog';
 import type { RechnerDaten } from '../../src/lib/rechner';
 import { hinweisEn } from '../../src/lib/rechner-en';
+import { ANDERER_STRIKER_AB_ALTER } from '../e2e/setfinder-erwartung';
 import { abschnitte, punkte } from './abschnitte';
 import { sammlungAusDateien } from './sammlungen';
 
@@ -552,6 +560,29 @@ const istBetreiberregel = (sprache: Sprache, block: string, start: number, ende:
   );
 };
 
+/** The oldest age with the Sharpal on the Silent Bushcraft XXXL (operator, 1 January 2027): the year before the Wildo. */
+const BIS_SHARPAL = ANDERER_STRIKER_AB_ALTER - 1;
+
+/**
+ * The operator's rule on the striker of the Silent Bushcraft XXXL as the striker article names it: the words around the
+ * age (a match must lie inside them) and what its sentence must name besides.
+ */
+const STRIKER_REGEL: Record<Sprache, { worte: RegExp; satz: RegExp[] }> = {
+  de: {
+    worte: new RegExp(`${W}für\\s+Kinder\\s+und\\s+Jugendliche\\s+bis\\s+${BIS_SHARPAL}\\s+Jahre${E}`, 'gu'),
+    satz: [/Silent Bushcraft XXXL/u, /Sharpal/u],
+  },
+  en: {
+    worte: new RegExp(`${W}for\\s+children\\s+and\\s+teenagers\\s+up\\s+to\\s+age\\s+${BIS_SHARPAL}${E}`, 'gu'),
+    satz: [/Silent Bushcraft XXXL/u, /Sharpal/u],
+  },
+};
+
+/** True if a match (from `start` to `ende` in `block`, in sentence `satz`) lies inside the words of that rule. */
+const istStrikerRegel = (sprache: Sprache, block: string, start: number, ende: number, satz: string) =>
+  STRIKER_REGEL[sprache].satz.every((re) => re.test(satz)) &&
+  innerhalb(STRIKER_REGEL[sprache].worte, block, start, ende);
+
 /** Ends of sentences: a sentence mark before a space and a capital, a quote or a bracket, or a line break. */
 const SATZENDE = /[.!?…](?=\s+[\p{Lu}„“"‘‚'(\[])|\n/gu;
 
@@ -581,6 +612,7 @@ function altersangaben(text: string, sprache: Sprache): string[] {
             return (
               !regeln.zuschreibung.test(satz) &&
               !istBetreiberregel(sprache, block, t.index, ende, satz) &&
+              !istStrikerRegel(sprache, block, t.index, ende, satz) &&
               !innerhalb(regeln.teilnehmer, block, t.index, ende)
             );
           })
@@ -679,6 +711,16 @@ describe('patterns for an age group as a rule', () => {
     'Mein Praxistest mit Kindern von 5 bis 10 Jahren zeigt: Kinder ab 3 Jahren schaffen das.',
     'Mein Praxistest mit Kindern von 5 bis 12 Jahren.',
     'Mein Test mit Kindern von 5 bis 10 Jahren.',
+    // the words of the rule on the striker cover only themselves, in a sentence with the set and the Sharpal
+    // (operator 1 January 2027)
+    'Ich empfehle diesen Stab für Kinder und Jugendliche bis 14 Jahre.',
+    'Den Silent Bushcraft XXXL empfehle ich für Kinder und Jugendliche bis 14 Jahre.',
+    'Den Sharpal empfehle ich für Kinder und Jugendliche bis 14 Jahre.',
+    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich trotzdem. Er passt für Kinder und Jugendliche bis 14 Jahre.',
+    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder bis 14 Jahre.',
+    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 13 Jahre.',
+    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 15 Jahre.',
+    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 14 Jahre, ab 8 Jahren allein.',
   ])('de: finds the age group in „%s“', (satz) => {
     expect(altersangaben(satz, 'de')).not.toEqual([]);
   });
@@ -756,6 +798,16 @@ describe('patterns for an age group as a rule', () => {
     'My practical test with children aged 5 to 10 showed it: children aged 3 manage too.',
     'My practical test with children aged 5 to 12.',
     'My test with children aged 5 to 10.',
+    // the words of the rule on the striker cover only themselves, in a sentence with the set and the Sharpal
+    // (operator 1 January 2027)
+    'I recommend this rod for children and teenagers up to age 14.',
+    'I recommend the Silent Bushcraft XXXL for children and teenagers up to age 14.',
+    'I recommend the Sharpal for children and teenagers up to age 14.',
+    'I still recommend the Silent Bushcraft XXXL with the Sharpal. It is good for children and teenagers up to age 14.',
+    'I still recommend the Silent Bushcraft XXXL with the Sharpal for children up to age 14.',
+    'I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 13.',
+    'I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 15.',
+    'I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 14, and alone from age 8.',
   ])('en: finds the age group in „%s“', (satz) => {
     expect(altersangaben(satz, 'en')).not.toEqual([]);
   });
@@ -791,6 +843,8 @@ describe('patterns for an age group as a rule', () => {
     'Für Kinder ab 12 Jahren genügen mindestens 12 cm.',
     // who took part in the operator's practical test (striker article, 22 December 2026)
     'Meinen Praxistest mit Kindern von 5 bis 10 Jahren habe ich bewusst so aufgebaut, dass Anfänger mehr Möglichkeiten für eine scharfe Kante haben.',
+    // the operator's rule on the striker of the Silent Bushcraft XXXL (striker article, 1 January 2027)
+    'Den Silent Bushcraft XXXL mit dem Sharpal empfehle ich für Kinder und Jugendliche bis 14 Jahre trotzdem: Beide haben einen großen Griff, das hilft bei wenig Handkraft.',
   ])('de: finds nothing in „%s“', (satz) => {
     expect(altersangaben(satz, 'de')).toEqual([]);
   });
@@ -827,6 +881,8 @@ describe('patterns for an age group as a rule', () => {
     'For children from age 12 at least 12 cm is enough.',
     // who took part in the operator's practical test (striker article, 22 December 2026)
     'I deliberately designed my practical test with children aged 5 to 10 so that beginners have more options for a sharp edge.',
+    // the operator's rule on the striker of the Silent Bushcraft XXXL (striker article, 1 January 2027)
+    'I still recommend the Silent Bushcraft XXXL with the Sharpal for children and teenagers up to age 14: both have a large handle, which helps when hand strength is limited.',
   ])('en: finds nothing in „%s“', (satz) => {
     expect(altersangaben(satz, 'en')).toEqual([]);
   });
@@ -865,6 +921,13 @@ describe('the rules allowed are the operator rules of the data', () => {
     );
     // No second assignment that would override it.
     expect(skript.match(/^KINDER_MIN_GESAMTLAENGE_CM\s*=/gm)).toHaveLength(1);
+  });
+
+  it('the rule on the striker of the Silent Bushcraft XXXL (operator 1 January 2027): up to 14 the upper age of a group of rechner.json, from 15 the youngest age of the next one', () => {
+    expect([BIS_SHARPAL, ANDERER_STRIKER_AB_ALTER]).toEqual([14, 15]);
+    const i = ALTERSGRUPPEN.findIndex((g) => g.bis === BIS_SHARPAL);
+    expect(i, 'a group up to 14').toBeGreaterThanOrEqual(0);
+    expect(ALTERSGRUPPEN[i + 1]?.von, 'the next group from 15').toBe(ANDERER_STRIKER_AB_ALTER);
   });
 
   it('the note of a group may stand with its age: the note of the data names its age as "this age", in both languages', () => {

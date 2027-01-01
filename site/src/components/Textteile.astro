@@ -1,0 +1,12 @@
+---
+// A note made of plain text and links to pages of this site (`Textteil`, src/lib/set-hinweise.ts).
+import type { Textteil } from '../lib/set-hinweise';
+import { url } from '../lib/url';
+
+interface Props {
+  teile: Textteil[];
+}
+const { teile } = Astro.props;
+---
+
+{teile.map((x) => (x.pfad ? <a href={url(x.pfad)}>{x.text}</a> : x.text))}

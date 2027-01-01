@@ -10,6 +10,8 @@
 # a repeated ‘20 cm’ are not possible, so the English stands in brackets after the product link.
 # The end of that bracket, ‘for this set I recommend a different striker and a longer cord’, translates the wording the
 # operator approved on 2026-12-30.
+# The sentence ‘The rod is actually too soft for the Sharpal, but I still recommend the set for children.’ translates the
+# wording the operator approved on 2027-01-01.
 title: "Ferro rods with children: what parents should look out for"
 description: "Children strike sparks only with an adult right beside them. Supervision, clear space and water for putting out fires matter more than age or rod length."
 pubDate: 2026-12-04
@@ -36,7 +38,7 @@ titelbild:
 
 - A child strikes sparks only when an adult is sitting right beside them, is not distracted and can step in immediately.
 - Before the first spark: tie hair back, protect the eyes, have water and soil ready, clear away anything flammable.
-- According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult right beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) (its striker has only one sharp edge; in my experience, children cope more easily with several; for this set I recommend a different striker and a longer cord) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n).
+- According to my rule, sets whose rod is at least 20 cm long are suitable for children from age 5, always with an adult right beside the child. At the moment this applies to the [Forest Fundamentals Beast 8](../../comparison/forest-fundamentals-beast-8/), the [Ödland XXL 20 cm](../../comparison/#set-oedland-xxl-20-cm) (its striker has only one sharp edge; in my experience, children cope more easily with several; for this set I recommend a different striker and a longer cord) and the [Silent Bushcraft XXXL + Sharpal 129N](../../comparison/#set-silent-bushcraft-xxxl-sharpal-129n). The rod is actually too soft for the Sharpal, but I [still](../buying-a-striker/#does-every-striker-suit-every-rod) recommend the set for children.
 - Shorter rods also suit older children. Which rod length suits your child’s age, and how to keep practising after the course: [After the fire-lighting course](../../after-the-fire-lighting-course/).
 
 ## Checklist before the first spark
