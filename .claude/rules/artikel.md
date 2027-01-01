@@ -69,8 +69,10 @@ bedeutet „geprüft“, nicht „veröffentlicht“. Die Datumszeile unter der 
 01.01.2027) in dieser Reihenfolge „Veröffentlicht“ (`pubDate`), „Aktualisiert“ und „Autor“. „Aktualisiert“ steht nur
 da, wenn `dateModified` später ist als `pubDate`, und nennt genau dieses Datum (`aktualisiertAm()` in `src/lib/blog.ts`;
 ohne `updatedDate` also `stand`). Das letzte `<time>` der Zeile ist so immer `dateModified`. Artikellisten („Neueste
-Artikel“, Blog-Übersicht, Zielgruppenseiten) zeigen „Veröffentlicht“ mit `pubDate`. Englisch „Published“, „Updated“,
-„Author“.
+Artikel“, Blog-Übersicht, Zielgruppenseiten) zeigen „Veröffentlicht“ mit `pubDate`. Ausnahme (Entscheidung vom
+01.01.2027): Auf Zielgruppenseiten mit fester Lesereihenfolge (`zuerst` in `ZIELGRUPPEN`, heute Einsteiger) zeigt jeder
+Eintrag nur sein letztes Datum, also „Aktualisiert“ mit `dateModified`, ohne spätere Aktualisierung „Veröffentlicht“ mit
+`pubDate` (`letztesDatum` in `ArtikelListe.astro`). Englisch „Published“, „Updated“, „Author“.
 
 Beginnt ein Artikel mit „Kurz gesagt“, liegt bei 390 × 844 px der erste Punkt ganz im ersten Bildschirm (18.12.2026). Bei
 „Feuerstahl richtig benutzen“ endet dort der ganze Abschnitt (23.12.2026). Ausnahme nur auf Deutsch: Er darf bis 860 px

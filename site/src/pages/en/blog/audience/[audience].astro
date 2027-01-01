@@ -130,7 +130,13 @@ const jsonLd = [
         </p>
       </div>
     )}
-    <ArtikelListe artikel={artikel} ebene={2} ohne={zielgruppe} satz={(a) => zielgruppenSatz(a, zielgruppe, 'en')} />
+    <ArtikelListe
+      artikel={artikel}
+      ebene={2}
+      ohne={zielgruppe}
+      satz={(a) => zielgruppenSatz(a, zielgruppe, 'en')}
+      letztesDatum={!!ZIELGRUPPEN[zielgruppe].zuerst}
+    />
     {weitere.length > 0 && (
       <>
         <h2>More audiences</h2>

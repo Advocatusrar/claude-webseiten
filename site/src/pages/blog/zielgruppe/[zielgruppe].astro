@@ -114,7 +114,13 @@ const jsonLd = [
       </div>
     )}
     {!leer ? (
-      <ArtikelListe artikel={artikel} ebene={2} ohne={zielgruppe} satz={(a) => zielgruppenSatz(a, zielgruppe, 'de')} />
+      <ArtikelListe
+        artikel={artikel}
+        ebene={2}
+        ohne={zielgruppe}
+        satz={(a) => zielgruppenSatz(a, zielgruppe, 'de')}
+        letztesDatum={!!ZIELGRUPPEN[zielgruppe].zuerst}
+      />
     ) : (
       <div class="box box-info">
         <p>
