@@ -4,6 +4,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Ueberschriften from '../components/Ueberschriften.astro';
 import { Content as Testmethodik } from '../texte/testmethodik.md';
 import { SITE } from '../site';
+import { METHODE_STAND } from '../lib/methode';
 import { absoluteUrl, pfade } from '../lib/url';
 import { breadcrumbLd, ORGANISATION, type Krume } from '../lib/jsonld';
 
@@ -29,7 +30,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title="So teste ich Feuerstahl und Striker" description={description} jsonLd={jsonLd}>
+<Base title="So teste ich Feuerstahl und Striker" description={description} jsonLd={jsonLd} stand={METHODE_STAND}>
   <div class="container">
     <Breadcrumbs krumen={krumen} />
     <h1>So teste ich Feuerstahl und Striker</h1>

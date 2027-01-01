@@ -42,6 +42,12 @@
 //   17 December 2026); without products it says only where the test method is, nothing of test results being prepared.
 //   The meta description ends with the links to the test method and the calculators, no "Testmethode in Kürze" any more.
 // - "Über mich" / "About me" link to the new page, not to the anchor; llms.txt names the new page.
+// - The state of the method (operator's approval of 1 January 2027, M50, proposal 50a): the footer of both pages says
+//   „Stand dieser Seite: 31. Dezember 2026“ / "Page last checked: 31 December 2026" (written out), the same day as a
+//   <time datetime="2026-12-31">, and that day is METHODE_STAND in src/lib/methode.ts, the one place of it: both pages
+//   pass that constant to Base.astro (`stand`) and write no date of their own. The main content names no such date (no
+//   sentence that promises changes with a date, struck by the operator on 31 December 2026). The comparison page keeps
+//   its footer without a date.
 // - tabelleNachUeberschrift (src/lib/methode.ts) stops the build when the heading or its table is missing. No page uses
 //   it since 17 December 2026 (src/lib/methode.ts and site/CLAUDE.md: it goes together with its tests below); while it
 //   exists it stays tested, and the test of the real Markdown also checks the table the test method page shows.
@@ -50,7 +56,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { tabelleNachUeberschrift } from '../../src/lib/methode';
+import { METHODE_STAND, tabelleNachUeberschrift } from '../../src/lib/methode';
 import { absoluteUrl, url } from '../../src/lib/url';
 import type { Sprache } from '../../src/lib/sprache';
 import Testmethode from '../../src/pages/testmethode.astro';
@@ -1035,6 +1041,65 @@ describe.each(SPRACHEN)('about page (%s)', (sprache) => {
     const ziele = links(inhalt, fall.ueber.pfad);
     expect(ziele).toContain(absoluteUrl(fall.methode.pfad));
     expect(ziele.filter((z) => z.endsWith(`#${fall.vergleich.anker}`))).toEqual([]);
+  });
+});
+
+// --- State of the method (M50, 1 January 2027) -----------------------------------------------------------------------
+
+/** The approved day (proposal 50a) and the footer as each page shows it, written out. */
+const METHODE_TAG = '2026-12-31';
+const FUSS_STAND: Record<Sprache, string> = {
+  de: 'Stand dieser Seite: 31. Dezember 2026',
+  en: 'Page last checked: 31 December 2026',
+};
+
+describe('the state of the test method in the footer (M50)', () => {
+  it('METHODE_STAND is the approved day, 31 December 2026', () => {
+    expect(METHODE_STAND).toBeInstanceOf(Date);
+    expect(METHODE_STAND.toISOString().slice(0, 10)).toBe(METHODE_TAG);
+  });
+
+  it.each(SPRACHEN)(
+    '%s: the footer says when the page was last checked, the day of METHODE_STAND, and the main content names no such date',
+    async (sprache) => {
+      const html = await rendern(FALL[sprache].methode.seite, FALL[sprache].methode.pfad);
+      const fuss = teil(html, /<footer\b[^>]*>/, 'footer');
+      const zeiten = tags(fuss, 'time').map((t) => t.datetime);
+      expect(zeiten, 'dates in the footer').toEqual([METHODE_TAG]);
+      expect(zeiten[0]).toBe(METHODE_STAND.toISOString().slice(0, 10));
+      const absatz = [...fuss.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)]
+        .map((m) => text(m[1]))
+        .filter((t) => /\d{4}/.test(t));
+      expect(
+        absatz.filter((t) => t.includes(FUSS_STAND[sprache])),
+        'the paragraph of the date',
+      ).toEqual([FUSS_STAND[sprache]]);
+      const inhalt = main(html);
+      expect(tags(inhalt, 'time'), 'dates in the main content').toEqual([]);
+      expect(text(inhalt), 'the day in the main content').not.toContain(FUSS_STAND[sprache].split(': ')[1]);
+    },
+  );
+
+  it.each(SPRACHEN)('%s: the comparison page keeps its footer without a date', async (sprache) => {
+    const html = await rendern(FALL[sprache].vergleich.seite, FALL[sprache].vergleich.pfad);
+    expect(tags(teil(html, /<footer\b[^>]*>/, 'footer'), 'time')).toEqual([]);
+  });
+
+  it('both pages take the day from METHODE_STAND and write no date of their own; it is set in src/lib/methode.ts only', () => {
+    const site = new URL('../../', import.meta.url);
+    const quelle = (pfad: string) => readFileSync(new URL(pfad, site), 'utf8');
+    for (const pfad of ['src/pages/testmethode.astro', 'src/pages/en/test-method.astro']) {
+      const s = quelle(pfad);
+      expect(s, `${pfad}: import of METHODE_STAND`).toMatch(
+        /import\s*\{[^}]*\bMETHODE_STAND\b[^}]*\}\s*from\s*'(?:\.\.\/)+lib\/methode'/,
+      );
+      expect(s.match(/<Base\b[^>]*>/)?.[0], `${pfad}: Base with stand`).toMatch(/\sstand=\{METHODE_STAND\}/);
+      expect(s, `${pfad}: a date of its own`).not.toMatch(/\d{4}-\d{2}-\d{2}|new Date\(/);
+    }
+    const definiert = readdirSync(new URL('src/', site), { recursive: true, encoding: 'utf8' })
+      .filter((d) => /\.(?:astro|ts|mjs|js)$/.test(d))
+      .filter((d) => /\bMETHODE_STAND\s*=/.test(quelle(`src/${d}`)));
+    expect(definiert).toEqual(['lib/methode.ts']);
   });
 });
 
