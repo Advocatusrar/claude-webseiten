@@ -149,5 +149,5 @@ matching "**/[^_]*.json" in directory "src/content/produkte"`. Diese Warnung ist
   erwartet und verschwindet mit dem ersten Produkt. Keine Scheindatei anlegen.
 - Zielgruppen ohne veröffentlichten Artikel bekommen
   `noindex` und fehlen in Sitemap und `llms.txt`, bis es einen Artikel gibt. Zielgruppen ohne `inSuche`
-  (`src/lib/labels.ts`) sind auch mit Artikeln `noindex`.
+  (`src/lib/labels.ts`) sind auch mit Artikeln `noindex` und fehlen ebenso in beiden.
 - Domain: `SITE_URL` ist noch nicht gesetzt, gebaut wird mit `https://www.example.org`.

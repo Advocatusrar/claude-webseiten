@@ -11,6 +11,9 @@
 //   without counterpart (a German page whose group has no English article).
 // - A group in search with articles in both languages: indexable, canonical, hreflang de, en and x-default, the other
 //   locale, the switcher.
+// - llms.txt (operator's yes of 1 January 2027): its section „Zielgruppen“ names only the groups in search that have a
+//   published German article, in the order of ZIELGRUPPEN, each as a link to its page with its text; no line of the file
+//   links a target group page out of search (with articles or without) or one whose German page is empty.
 // Rendered with synthetic collections (astro:content mocked, as in zielgruppen-leer.test.ts), so every case is checked
 // whatever the real articles are, also the one where the English page exists and the German one is empty (an English
 // article with a target group its original lacks). Base.astro with sprachwahlTrotzNoindex on its own:
@@ -24,6 +27,7 @@ import { collections } from '../../src/content.config';
 import type { Artikel, ArtikelEn } from '../../src/lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS, type Zielgruppe } from '../../src/lib/labels';
 import { absoluteUrl, url } from '../../src/lib/url';
+import { GET as llmsTxt } from '../../src/pages/llms.txt';
 import { ZIELGRUPPEN_IN_SUCHE } from '../e2e/artikelquellen';
 import { entitaeten } from '../e2e/ich-form';
 import { istNoindex, tags } from '../e2e/sprachen';
@@ -336,6 +340,68 @@ describe('target group pages in search and out of it', () => {
         h1: [h1.en(z)],
         title: `${TITEL.en(z)} | ${SEITENNAME.en}`,
       });
+    }
+  });
+});
+
+describe('llms.txt: only the target groups in search', () => {
+  /** The lines of the section „## Zielgruppen“ (up to the next heading), without empty lines. */
+  async function zielgruppenAbschnitt() {
+    const inhalt = await (await llmsTxt({} as Parameters<typeof llmsTxt>[0])).text();
+    const zeilen = inhalt.split('\n');
+    const start = zeilen.indexOf('## Zielgruppen');
+    expect(start, '## Zielgruppen').toBeGreaterThanOrEqual(0);
+    const ende = zeilen.findIndex((z, i) => i > start && z.startsWith('#'));
+    return { inhalt, abschnitt: zeilen.slice(start + 1, ende < 0 ? undefined : ende).filter((z) => z.trim() !== '') };
+  }
+
+  it('names Einsteiger (in search, German articles) and no other group: not those out of search with articles, not Linkshänder with a German draft only', async () => {
+    const { inhalt, abschnitt } = await zielgruppenAbschnitt();
+    expect(abschnitt).toEqual([
+      `- [${ZIELGRUPPEN.einsteiger.name}](${absoluteUrl(pfadDe('einsteiger'))}): ${ZIELGRUPPEN.einsteiger.text}`,
+    ]);
+    // no line anywhere in the file links the page of another group
+    for (const z of ZIELGRUPPEN_IDS.filter((x) => x !== 'einsteiger'))
+      expect(inhalt, z).not.toMatch(new RegExp(`/blog/zielgruppe/${z}/`));
+  });
+
+  it('with articles only for groups out of search, the section names no group', async () => {
+    const echt = sammlung.blog;
+    sammlung.blog = [
+      eintrag('blog', 'synthetisch-draussen', {
+        title: 'Ein Artikel für draußen',
+        zielgruppen: ['outdoor', 'survival'],
+      }),
+    ];
+    try {
+      const { inhalt, abschnitt } = await zielgruppenAbschnitt();
+      expect(
+        abschnitt.filter((z) => z.startsWith('- ')),
+        'entries',
+      ).toEqual([]);
+      expect(inhalt).not.toMatch(/\/blog\/zielgruppe\//);
+    } finally {
+      sammlung.blog = echt;
+    }
+  });
+
+  it('both groups in search with published German articles: both, in the order of ZIELGRUPPEN', async () => {
+    const echt = sammlung.blog;
+    sammlung.blog = [
+      eintrag('blog', 'synthetisch-links', { title: 'Ein Artikel für Linkshänder', zielgruppen: ['linkshaender'] }),
+      eintrag('blog', 'synthetisch-alle', {
+        title: 'Ein Artikel für alle',
+        zielgruppen: ['outdoor', 'einsteiger', 'eltern-kinder'],
+      }),
+    ];
+    try {
+      const { abschnitt } = await zielgruppenAbschnitt();
+      expect(abschnitt).toEqual(
+        IN_SUCHE.map((z) => `- [${ZIELGRUPPEN[z].name}](${absoluteUrl(pfadDe(z))}): ${ZIELGRUPPEN[z].text}`),
+      );
+      expect(IN_SUCHE).toEqual(['einsteiger', 'linkshaender']);
+    } finally {
+      sammlung.blog = echt;
     }
   });
 });

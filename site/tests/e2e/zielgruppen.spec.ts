@@ -9,7 +9,8 @@
 // indexable and in the sitemap only if it stays in search (operator's decision of 1 January 2027: Einsteiger and
 // Linkshänder, ZIELGRUPPEN_IN_SUCHE in artikelquellen.ts), otherwise noindex without canonical and not in the sitemap.
 // Every page keeps its title „Feuerstahl und Striker für <Name>“; the H1 of a group in search is that title, the others
-// keep „Zielgruppe: <Name>“. The blog overview still links every group page as its filter, in both languages (the
+// keep „Zielgruppe: <Name>“. llms.txt names under „Zielgruppen“ exactly the groups in search with published articles
+// (operator's yes of 1 January 2027), in the order of the groups, and links no other target group page. The blog overview still links every group page as its filter, in both languages (the
 // English one every group with an English page). Their switcher without hreflang: sprachen.spec.ts; axe on the pages
 // out of search: seiten.spec.ts.
 // The generic hint of the other empty groups is checked together with noindex on pages rendered from synthetic articles
@@ -398,6 +399,35 @@ test.describe('Zielgruppen', () => {
     }
   });
 });
+
+test(
+  'llms.txt names under „Zielgruppen“ exactly the groups in search with published articles, in their order, and links no other target group page',
+  EIN_PROJEKT.de,
+  async ({ request }) => {
+    // Only the text file: one project.
+    const antwort = await request.get('llms.txt');
+    expect(antwort.status(), 'llms.txt').toBe(200);
+    const inhalt = await antwort.text();
+    const zeilen = inhalt.split('\n');
+    const start = zeilen.indexOf('## Zielgruppen');
+    expect(start, '## Zielgruppen').toBeGreaterThanOrEqual(0);
+    const ende = zeilen.findIndex((z, i) => i > start && z.startsWith('#'));
+    const eintraege = zeilen.slice(start + 1, ende < 0 ? undefined : ende).filter((z) => z.startsWith('- '));
+    const erwartet = IDS.filter((id) => MIT_ARTIKELN.includes(id) && inSuche(id));
+    // both groups in search have published articles (since 1fbdf1f); a group out of search has them as well
+    expect(erwartet, 'groups in search with articles').toEqual(ZIELGRUPPEN_IN_SUCHE);
+    expect(MIT_ARTIKELN.filter((id) => !inSuche(id)).length, 'groups out of search with articles').toBeGreaterThan(0);
+    expect(
+      eintraege.map((z) => {
+        const m = z.match(/^- \[([^\]]+)\]\((https?:\/\/[^)\s]+)\): \S/);
+        return m ? [m[1], new URL(m[2]).pathname.match(ZIELGRUPPE)?.[1]] : z;
+      }),
+      'entries of the section',
+    ).toEqual(erwartet.map((id) => [ZIELGRUPPEN[id], id]));
+    const verlinkt = [...new Set([...inhalt.matchAll(/\/blog\/zielgruppe\/([^/)\s]+)\//g)].map((m) => m[1]))];
+    expect(verlinkt.sort(), 'target group pages linked anywhere in llms.txt').toEqual([...erwartet].sort());
+  },
+);
 
 test(
   'the blog overview keeps every target group page as its filter, in search or not, and each answers 200; the English one every group with an English page',

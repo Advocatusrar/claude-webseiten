@@ -114,8 +114,8 @@ export const GET: APIRoute = async () => {
     z.push('');
   }
 
-  // Only target groups with published articles (empty pages are noindex).
-  const gruppen = ZIELGRUPPEN_IDS.filter((id) => fuerZielgruppe(artikel, id).length > 0);
+  // Only target groups whose page is in search: with published articles and content of their own (`inSuche`).
+  const gruppen = ZIELGRUPPEN_IDS.filter((id) => ZIELGRUPPEN[id].inSuche && fuerZielgruppe(artikel, id).length > 0);
   z.push('## Zielgruppen', '');
   if (gruppen.length === 0) z.push('Noch keine Artikel für einzelne Zielgruppen veröffentlicht.');
   for (const id of gruppen) {

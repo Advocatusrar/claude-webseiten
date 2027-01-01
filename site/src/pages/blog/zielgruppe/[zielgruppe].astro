@@ -25,7 +25,7 @@ const artikel = zielgruppenArtikel(await alleArtikel(), zielgruppe);
 // and out of llms.txt.
 const leer = artikel.length === 0;
 // A page with articles but without content of its own (no `inSuche`, src/lib/labels.ts) is noindex too; it
-// keeps the language switcher and stays in llms.txt.
+// keeps the language switcher and is left out of llms.txt as well.
 const titel = `Feuerstahl und Striker für ${info.name}`;
 const ueberschrift = info.inSuche ? titel : `Zielgruppe: ${info.name}`;
 

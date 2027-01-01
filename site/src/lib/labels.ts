@@ -13,8 +13,8 @@ type Produkt = CollectionEntry<'produkte'>['data'];
 // `leer` replaces the first sentence(s) of the generic hint on a target group page
 // without a published article.
 // `inSuche` marks the target groups whose page has content of its own and stays in search engines: its heading is the
-// page title. Every other target group page is noindex in both languages (and so out of the sitemap); it stays
-// reachable, and its links and the language switcher stay, only hreflang is dropped.
+// page title. Every other target group page is noindex in both languages (and so out of the sitemap and llms.txt);
+// it stays reachable, and its links and the language switcher stay, only hreflang is dropped.
 // `zuerst` lists the German articles that stand first on the page of the target group, in this order, each with
 // the sentence its card shows there (between title and description, per language). The English page shows their
 // translations, found via `original`. The other articles keep their order (newest first) and have no sentence.
