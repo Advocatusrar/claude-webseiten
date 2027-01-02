@@ -1042,8 +1042,9 @@ function wegeSoll(sprache: Sprache): [string, string][] {
 const FOTO_UNTER_DEM_HERO = 'modelle-uebersicht';
 
 /**
- * The German target group chips, in order: the name for a group with a published German article (a link), otherwise
- * the name and "(noch keine Artikel)" (plain text). Which groups have articles is read from the sources.
+ * The texts of the German target group chips, in order: the name for a group with a published German article (a link),
+ * otherwise the name and "(noch keine Artikel)" (plain text, but since 1 January 2027 a link for the manufacturers: the
+ * links of the chips in zielgruppen.spec.ts). Which groups have articles is read from the sources.
  */
 const MIT_DEUTSCHEM_ARTIKEL = new Set(veroeffentlichte('de').flatMap((a) => zielgruppenVon(a)));
 const CHIPS_DE = ZIELGRUPPEN_IDS.map((z) =>
