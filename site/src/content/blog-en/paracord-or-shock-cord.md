@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28, 2027-01-01 und 2027-01-02): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Paracord or shock cord on a fire starter?"
 description: "Shock cord stretches as you pull back. With paracord, a loop length of about 50 cm plus the knot is usually enough, measured on twelve ferro rods."
 pubDate: 2026-12-28
-stand: 2027-01-01
-updatedDate: 2027-01-01
+stand: 2027-01-02
+updatedDate: 2027-01-02
 autor: "Andreas Bauer"
 themen: ["verbindung", "feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
@@ -150,6 +150,8 @@ Table: Hole diameter and the thickest cord that fits, calculated for non-stretch
 ## Conclusion
 
 The supplied cord is usually too short for the pull-back technique. My recommendation is shock cord. With paracord, you need a loop length of about 50 cm, plus an extra 5 cm for the knot. I cut shock cord to the calculated length for each set, and the stretch is then my reserve. Measure your set, and when you change the cord, check the holes. And while you are at it, attach a [good striker](../buying-a-striker/) to your set too. =)
+
+The [comparison](../../comparison/) shows the dimensions of the measured sets.
 
 ## The measurements in detail
 

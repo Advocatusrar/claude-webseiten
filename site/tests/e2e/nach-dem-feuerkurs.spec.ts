@@ -29,7 +29,9 @@
 // is loaded again, zurueck.ts) and the link with them, not the last choice, and "forward" the last choice in the set
 // finder again. The link gets its fragment also in a browser without `URLSearchParams.size` (older browsers). How the
 // set finder reads a fragment and carries it on its language link: setfinder.spec.ts. This page's own language link
-// stays as delivered, without a fragment, whatever the calculator shows.
+// carries what differs from the defaults of the calculator since 2 January 2027 (operator, src/lib/rechner-uebergabe.ts:
+// at 10 years, the default, and "Links" only „#hand=links“), apart from the link to the set finder; followed, the page in
+// the other language shows them (rechner-uebergabe.spec.ts).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { ALTERSGRUPPEN, alleAlter, ergebnisSatz, gruppeFuer, gruppenImBereich, REGLER } from './altersrechner';
@@ -261,11 +263,12 @@ test(
     await expect(rechner.locator('#alt-alter')).toHaveValue('10');
     await rechner.getByRole('radio', { name: HAND.de.links, exact: true }).press('Space');
     await finderLinkIst(page, 'de', { basis, alter: 10, hand: 'links' }, 'with 10 years and "Links"');
-    // Only the set finder gives its language link the choice: this page's link to English stays as delivered.
+    // This page's link to English carries the inputs that differ from the defaults (2 January 2027): the hand, not the
+    // default age, and not the age group of the set finder.
     await expect(
       page.getByRole('navigation', { name: 'Sprache', exact: true }).getByRole('link', { name: 'EN (English)' }),
       'the language link of this page with 10 years and "Links"',
-    ).toHaveAttribute('href', `${basis}en/after-the-fire-lighting-course/`);
+    ).toHaveAttribute('href', `${basis}en/after-the-fire-lighting-course/#hand=links`);
     await finderLink(page, 'de').click();
     await expect(page).toHaveURL(finderAdresse(baseURL, 'de', '#alter=9-11&hand=links'));
 

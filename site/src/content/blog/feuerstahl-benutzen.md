@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29, 2026-12-30 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-25, Ergänzungen freigegeben am 2026-12-29, 2026-12-30, 2027-01-01 und 2027-01-02): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Feuerstahl richtig benutzen: Grundlagen für Anfänger"
 description: "Glänzendes Metall freilegen, Striker im passenden Winkel ruhig halten, Stab zurückziehen: So schlagen Anfänger die ersten Funken mit dem Feuerstahl."
 pubDate: 2026-12-02
-stand: 2027-01-01
-updatedDate: 2027-01-01
+stand: 2027-01-02
+updatedDate: 2027-01-02
 autor: "Andreas Bauer"
 themen: ["feuerstahl", "striker"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "eltern-kinder"]
@@ -209,4 +209,5 @@ Ziel der Webseite ist es, dich vom ersten Funken im einfachsten Zunder (dem Stü
 
 - [Feuerstahl kaufen: Worauf du achten solltest](../feuerstahl-worauf-achten/): Hier steht, worauf du beim Stab achtest, bevor du einen kaufst, und was zu Nässe, Lagerung und Haltbarkeit bekannt ist.
 - [Feuerstahl mit Kindern: Worauf Eltern achten sollten](../feuerstahl-mit-kindern/): Das ist der Artikel zu Aufsicht, Platz und Löschwasser, wenn Kinder Funken schlagen.
+- [Set-Finder](../../set-finder/): Drei Angaben, und du siehst, welches gemessene Set am besten zu dir passt.
 - [Vergleichstest](../../vergleichstest/): Hier stehen meine Maße zu Stäben, Strikern und Sets.

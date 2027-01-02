@@ -26,7 +26,8 @@
 //     striker or its pronounced burr („ausgeprägtem Grat“ / "pronounced burr"), and a range of angles stands only in
 //     step 4 (both ranges, flat striker first) and in the two paragraphs before the photos (one range each); the
 //     ranges of step 4 are those of the two paragraphs, in the order of the photos;
-// (5) stand and updatedDate 1 January 2027; in docs/bildnachweise.md both photos with the operator as author and the
+// (5) stand and updatedDate 1 January 2027, since the approval of 2 January 2027 (the set finder in the list at the
+//     end, links-naechste-seite.test.ts) that day; in docs/bildnachweise.md both photos with the operator as author and the
 //     crops he gave (from 1536 × 1152, 4:3, the size of the file in the repository); the new wording in docs/glossar.md
 //     and in the articles (links and bold marks of the Markdown left out), the range of the 90° edge in the remark of
 //     the row „Striker mit 90°-Kante“, the rows and remarks they replaced gone (10° to 30°, „Halte ihn steiler“ without
@@ -400,9 +401,9 @@ describe.each(['de', 'en'] as const)('the angle of the striker, %s', (sprache) =
     expect(bereiche(f.punkte[1].punkt), 'step 4: the ranges the operator gave').toEqual(SPANNEN);
   });
 
-  it('stand and updatedDate 1 January 2027', () => {
+  it('stand and updatedDate 2 January 2027, the later approval', () => {
     const tag = (d: unknown) => (d instanceof Date ? d.toISOString().slice(0, 10) : d);
-    expect([tag(q.daten.stand), tag(q.daten.updatedDate)]).toEqual(['2027-01-01', '2027-01-01']);
+    expect([tag(q.daten.stand), tag(q.daten.updatedDate)]).toEqual(['2027-01-02', '2027-01-02']);
   });
 });
 

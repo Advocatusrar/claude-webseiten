@@ -7,8 +7,12 @@
 // Since 28 December 2026 the text before the result may be a function, asked only when the announcement is read: a
 // choice made in the meantime (another rod quickly chosen with the arrow keys, or „Eigener Stab“, which has no line)
 // overtakes the line of the rod chosen before, which is then not read. In the browser: tests/e2e/regler-hinweis.spec.ts.
+// Since 2 January 2027 values brought in the address are taken over inside ohneAnsage (src/lib/rechner-uebergabe.ts):
+// what is asked for inside it is not announced, neither then nor later, and no text before a result is kept from it;
+// after it, and also after it ended with an error, announcements are as before. On the real markup:
+// rechner-uebergabe.test.ts; in the browser: tests/e2e/rechner-uebergabe.spec.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { erstelleAnsage } from '../../src/lib/regler';
+import { erstelleAnsage, ohneAnsage } from '../../src/lib/regler';
 
 /** A calculator box with a live region, without a DOM: erstelleAnsage only looks the region up and sets its text. */
 function box() {
@@ -135,5 +139,26 @@ describe('announcement of the calculators', () => {
       ansage('Text.', 'Zeile');
       vi.advanceTimersByTime(10000);
     }).not.toThrow();
+  });
+
+  it('inside ohneAnsage nothing is announced and no text before a result is kept; afterwards as before, also after an error inside', () => {
+    const { region, ansage } = box();
+    ohneAnsage(() => ansage('Mitgebracht.', 'Zeile des Stabs'));
+    // at the time it would be announced, and long after (an announcement is emptied after 7 s)
+    vi.advanceTimersByTime(400);
+    expect(region.textContent, 'after 400 ms').toBe('');
+    vi.advanceTimersByTime(9600);
+    expect(region.textContent, 'after 10 s').toBe('');
+    ansage('Danach.');
+    vi.advanceTimersByTime(400);
+    expect(region.textContent, 'no line kept from inside').toBe('Danach.');
+    expect(() =>
+      ohneAnsage(() => {
+        throw new Error('Feld');
+      }),
+    ).toThrow('Feld');
+    ansage('Nach dem Fehler.');
+    vi.advanceTimersByTime(400);
+    expect(region.textContent).toBe('Nach dem Fehler.');
   });
 });

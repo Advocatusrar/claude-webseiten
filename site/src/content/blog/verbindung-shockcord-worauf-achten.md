@@ -1,10 +1,10 @@
 ---
-# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28 und 2027-01-01): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
+# TEXT VOM BETREIBER (freigegeben am 2026-12-27, Änderungen freigegeben am 2026-12-28, 2027-01-01 und 2027-01-02): Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.
 title: "Paracord oder Shockcord am Feuerstarter?"
 description: "Shockcord dehnt sich beim Zurückziehen mit. Bei Paracord reichen meist rund 50 cm Schlaufenlänge plus Knoten, gemessen an zwölf Feuerstählen."
 pubDate: 2026-12-27
-stand: 2027-01-01
-updatedDate: 2027-01-01
+stand: 2027-01-02
+updatedDate: 2027-01-02
 autor: "Andreas Bauer"
 themen: ["verbindung", "feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "survival"]
@@ -157,6 +157,8 @@ Tabelle: Lochdurchmesser und dickste passende Schnur, gerechnet für undehnbare 
 ## Fazit
 
 Die mitgelieferte Schnur ist für die Pullback-Technik meistens zu kurz. Meine Empfehlung ist Shockcord. Mit Paracord brauchst du rund 50 cm Schlaufenlänge, plus 5 cm extra für den Knoten. Shockcord schneide ich auf die berechnete Länge für das jeweilige Set zu, die Dehnung ist dann meine Reserve. Miss dein Set nach und achte beim Tausch auf die Löcher. Und dann bastle dir direkt auch einen [guten Striker](../striker-worauf-achten/) an dein Set. =)
+
+Welche Maße die gemessenen Sets haben, zeigt der [Vergleichstest](../../vergleichstest/).
 
 ## Messwerte im Detail
 

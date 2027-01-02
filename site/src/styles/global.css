@@ -1990,8 +1990,9 @@ legend {
 }
 
 /* Collapsible block (details/summary, closed at the start): formulas and parameters of a calculator, details of a
-   product page or of the test method, a long source list. The summary is the button, at least 44 px high; its arrow is drawn with borders (no icon file, no script). The content keeps the
-   page's own table scroll region and stacking. */
+   product page or of the test method, a long source list. The summary is the button, at least 44 px high; its arrow is
+   drawn with borders (no icon file, no script), the same on the cases of the troubleshooting in an article
+   (funkenhilfe.css). The content keeps the page's own table scroll region and stacking. */
 .aufklapp {
   margin: var(--space-4) 0 0;
   border: 1px solid var(--border-strong);
@@ -2028,7 +2029,8 @@ legend {
 }
 
 .aufklapp > summary::before,
-.mess-aufklapp > summary::before {
+.mess-aufklapp > summary::before,
+.fs-hilfe-detail > summary::before {
   content: '';
   flex: none;
   width: 0.5rem;
@@ -2039,7 +2041,8 @@ legend {
 }
 
 .aufklapp[open] > summary::before,
-.mess-aufklapp[open] > summary::before {
+.mess-aufklapp[open] > summary::before,
+.fs-hilfe-detail[open] > summary::before {
   transform: rotate(45deg);
 }
 
@@ -4929,7 +4932,7 @@ legend {
 }
 
 /* The three dropdowns one below the other on small screens (label above, field at least 44 px high), side by side from
-   48rem. The page is kept short on a phone (at most about 1550 px): tight line heights and spacing in the result. */
+   48rem. The page is kept short on a phone (at most 1620 px in German, 1600 px in English): tight line heights and spacing in the result. */
 .sf-auswahl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -5047,6 +5050,13 @@ legend {
   margin: var(--space-3) 0;
 }
 
+/* The line under the result that leads on (Setfinder.astro): compact, the page has a bound for its height. */
+.sf-weiter {
+  margin: var(--space-3) 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
 .sf-hinweis {
   margin: var(--space-3) 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -5055,7 +5065,8 @@ legend {
 }
 
 /* Phones: tighter spacing in the set finder. With the two sentences on both hands (since 28 December 2026) the page as
-   loaded would otherwise be higher than the operator's bound at 390 px (1597 px in Inter, bound 1560 px). */
+   loaded would otherwise be higher than the operator's bound at 390 px (1597 px in Inter; bound since 2 January 2027:
+   1620 px in German, 1600 px in English). */
 @media (max-width: 29.99rem) {
   .sf-auswahl {
     gap: var(--space-1);

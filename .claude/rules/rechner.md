@@ -1,7 +1,7 @@
 ---
 paths:
   - 'site/src/data/rechner.json'
-  - 'site/src/lib/{rechner,rechner-en,rechner-marke,rechner-schnur-texte,rechner-staebe,regler,finder-fragment}.ts'
+  - 'site/src/lib/{rechner,rechner-en,rechner-marke,rechner-schnur-texte,rechner-staebe,regler,rechner-uebergabe,finder-fragment}.ts'
   - 'site/src/components/Rechner*.astro'
   - 'site/src/components/StabUebrig.astro'
   - 'site/src/pages/{rechner,nach-dem-feuerkurs}.astro'
@@ -60,6 +60,29 @@ Entscheidung vom 25.12.2026:
 - Deutsche Hinweise sagen „mit dem Wert N“, wenn die Einheit ein Wort ist oder fehlt; „mm“ und „cm“ bleiben („mit 10 mm“).
 - Nach „Zurück“ passen Regler, Zahlenfeld, Händigkeit und Ergebnis zusammen: Lädt der Browser die Seite neu, steht alles auf den
   Standardwerten; holt er sie aus seinem Zwischenspeicher, bleiben alle Eingaben.
+
+**Absatz zu Set und Kauf** (Entscheidung vom 02.01.2027): `/rechner/` und `/en/calculators/` enden mit einem eigenen Absatz
+hinter dem zum Schnur-Rechner: „Welches Set passt zu dir? Das zeigt der Set-Finder. Worauf du beim Kauf achtest, steht im
+Artikel Feuerstahl kaufen: Worauf du achten solltest.“ Der Titel kommt aus dem Artikel und steht ohne Anführungszeichen; ist
+der Artikel ein Entwurf, entfällt der zweite Satz.
+
+## Eingaben mitnehmen
+
+Entscheidung vom 02.01.2027 (`src/lib/rechner-uebergabe.ts`, jeder Rechner ruft `verbindeUebergabe` am Ende seines Skripts auf):
+
+- **Zum Schnur-Rechner** geht von `/rechner/` und `/en/calculators/` nur der gewählte Stab mit: `#rechner-schnur&stab=…` am Link mit
+  `data-schnur-link`. Maße und Striker stellt der Schnur-Rechner selbst ein. „Eigener Stab“, Alter und Hand gehen nicht mit, dort gibt
+  es kein Feld dafür. Ein Stab ohne Schnurloch fehlt dort, es bleibt bei „Eigener Stab“.
+- **Sprachlink** auf `/rechner/`, „Nach dem Feuerkurs“, im Schnur-Artikel und den englischen Seiten: alle Eingaben aller Rechner der
+  Seite, aber nur, was von den Startwerten abweicht, Zahlen mit Punkt (`#stab=…&alter=45&hand=links`). Unangetastet und ohne
+  JavaScript stehen beide Links wie ausgeliefert.
+- **Am Ziel** übernimmt das Skript nur Werte, die ein Feld als Option hat oder die als Zahl in seinen Grenzen liegen, über die
+  Ereignisse der Felder und ohne Ansage für Bildschirmleser. Nie als HTML oder Selektor verwenden. Danach entfernt es sie ohne neuen
+  Verlaufseintrag aus der Adresse (Sprung zu `#rechner-schnur` oder kein Fragment): Neu laden setzt auf die Standardwerte. Andere
+  Fragmente, etwa Sprungmarken, bleiben unberührt.
+- Ein neues Eingabefeld geht von selbst mit (`data-zahl`, `data-stab`, `data-striker`), eine neue Gruppe von Radioknöpfen braucht
+  einen Namen in `GRUPPEN`. Nichts wird gespeichert oder gesendet; die Datenschutzerklärung nennt die Adresse.
+- Der Link zum Set-Finder und dessen Sprachlink laufen getrennt davon (`finder-fragment.ts`, `set-finder.md`).
 
 ## Lebensdauer-Rechner
 

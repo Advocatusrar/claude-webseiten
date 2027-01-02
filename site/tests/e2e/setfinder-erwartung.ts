@@ -59,9 +59,10 @@
 // - The notes on the striker (operator, 1 January 2027, the wording in the tests of the page): the Silent Bushcraft set
 //   up to 14 (with the Sharpal) the note that its rod is actually too soft for this striker, still recommended for
 //   children and teenagers up to 14; from 15 (with the Wildo) since 2 January 2027 the note that the Wildo striker
-//   only comes in the set Wildo Fire-Flash Pro Large (`nurImSet`; before, none); the Outdoor Ninja The Legend XXXL and
-//   the Ödland XXL 20 cm the note on their striker with one sharp edge (by name here, STRIKER_HINWEIS_SETS); no other
-//   set.
+//   only comes in the set Wildo Fire-Flash Pro Large (`nurImSet`; before, none); the same note, in every age group, the
+//   Ours Furtif XL + Wildo-Striker, a combination with that striker (operator, 2 January 2027; by name here,
+//   NUR_IM_SET_SETS); the Outdoor Ninja The Legend XXXL and the Ödland XXL 20 cm the note on their striker with one
+//   sharp edge (by name here, STRIKER_HINWEIS_SETS); no other set.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ALTERSGRUPPEN, HOECHSTES_ALTER } from './altersrechner';
@@ -130,6 +131,11 @@ export const ANDERER_STRIKER_AB_15 = {
 export type StrikerHinweis = 'zuWeich' | 'eineKante' | 'nurImSet';
 /** The sets with the note on their striker with one sharp edge in the set finder, by name (operator, 1 January 2027). */
 export const STRIKER_HINWEIS_SETS = ['Outdoor Ninja The Legend XXXL', 'Ödland XXL 20 cm'];
+/**
+ * The sets measured with the Wildo striker that do not come with it, by name: the note `nurImSet` in every result that
+ * shows them, whatever the age (operator, 2 January 2027).
+ */
+export const NUR_IM_SET_SETS = ['Ours Furtif XL + Wildo-Striker'];
 
 /**
  * The youngest age with the other striker (operator, 1 January 2027: the Wildo striker from 15, the Sharpal 129N up to
@@ -471,7 +477,9 @@ export function erwartung(gemessen: readonly RohSet[], k: Kombination, sprache: 
             ? 'zuWeich'
             : STRIKER_HINWEIS_SETS.includes(s.name.de)
               ? 'eineKante'
-              : undefined,
+              : NUR_IM_SET_SETS.includes(s.name.de)
+                ? 'nurImSet'
+                : undefined,
     };
   });
   const runden: string[] = [];

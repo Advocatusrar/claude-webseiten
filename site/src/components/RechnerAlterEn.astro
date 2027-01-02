@@ -196,6 +196,7 @@ const groupText = (g: (typeof gruppen)[number]) =>
   import { type RechnerDaten } from '../lib/rechner';
   import { altersAnzeigeEn } from '../lib/rechner-en';
   import { setzeFinderLink } from '../lib/finder-fragment';
+  import { verbindeUebergabe } from '../lib/rechner-uebergabe';
   import { erstelleAnsage, setzeText, verbindeRegler, zeigeAn } from '../lib/regler';
   const gruppen = (daten as unknown as RechnerDaten).stablaenge_nach_alter.altersgruppen;
   document.querySelectorAll<HTMLElement>('[data-rechner="alter"][data-sprache="en"]').forEach((root) => {
@@ -233,5 +234,6 @@ const groupText = (g: (typeof gruppen)[number]) =>
       if (announce) ansage(a.satz);
     }
     aktualisieren(false);
+    verbindeUebergabe(root);
   });
 </script>
