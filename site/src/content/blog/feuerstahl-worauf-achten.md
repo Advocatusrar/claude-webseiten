@@ -165,7 +165,7 @@ Diese Angaben helfen dir beim Vergleichen nicht:
 - **Funkentemperatur:** Stab, Methode und Messbedingungen der Hersteller sind unbekannt.
 - **„Funktioniert auch nass“:** siehe „[Was gilt bei Kälte, Nässe und Lagerung?](#was-gilt-bei-kälte-nässe-und-lagerung)“.
 
-Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nicht belegt. Mehr dazu im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
+Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nicht belegt. Mehr dazu im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/). Passende Sets und Striker findest du auf der [Seite für Linkshänder](../zielgruppe/linkshaender/).
 
 ## Was brauchst du außer dem Stab?
 
@@ -265,7 +265,7 @@ Offengelegte Rezepturen handelsüblicher Stäbe habe ich nicht gefunden. Ein paa
 <summary>Die Namen im Überblick</summary>
 <div class="aufklapp-inhalt">
 
-Doppeldeutig ist auch „Feuerstein“: Der Duden meint damit sowohl das Gestein (Flint) als auch den Zündstein aus einer Cer-Eisen-Legierung im Feuerzeug.
+„Feuerstein“ ist doppeldeutig: Der Duden meint damit sowohl das Gestein (Flint) als auch den Zündstein aus einer Cer-Eisen-Legierung im Feuerzeug.
 
 Natürlicher Feuerstein ist ein Kieselgestein aus Siliciumdioxid und mit Ferrocerium chemisch nicht verwandt.
 

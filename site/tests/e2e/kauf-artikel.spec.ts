@@ -16,6 +16,11 @@
 //     link carries the whole choice as its fragment: the choice came in with the fragment, also for the beginners, the
 //     purpose the page starts with (setfinder.spec.ts: without a valid value in the fragment it carries none). Back, the
 //     article again.
+// (3) In the same test, after the purpose links: the paragraph on left-handers ends with the sentence on suitable sets
+//     and strikers (approved 2 January 2027), visible back on the article, its one link „Seite für Linkshänder“ / "page
+//     for left-handers" last; followed with a click it opens the target group page of the language at exactly its
+//     address, with its H1, the box with the link to the set finder for left-handers and the heading of the strikers, as
+//     the sentence promises (the page itself: tests/unit/zielgruppe-linkshaender.test.ts, zielgruppen.spec.ts).
 // That check-site accepts such a fragment only with values the target page offers: tests/unit/check-site-finder.test.ts;
 // the set finder reading any fragment: setfinder.spec.ts; the first item of „Kurz gesagt“ on the first screen at
 // 390 × 844: schriftgroesse-alle-seiten.spec.ts.
@@ -39,6 +44,8 @@ interface Fassung {
   /** Links straight to a purpose: text and value of `zweck`. */
   zweck: [string, Zweck][];
   finderH1: string;
+  /** The sentence on the page for left-handers, its link text, the page's path, H1, set finder link and H2. */
+  links: { satz: string; text: string; pfad: string; h1: string; finder: string; h2: string };
 }
 
 const FASSUNG: Record<Sprache, Fassung> = {
@@ -67,7 +74,7 @@ const FASSUNG: Record<Sprache, Fassung> = {
       'So lief der Hobbytest ab': 'Der Tester hat in Zehnerrunden kräftig geschlagen',
       'So nutzt du einen Magnesiumblock': 'Beim Magnesium-Feuerstarter schabst du windgeschützt',
       'Mehr zur Rezeptur': 'Offengelegte Rezepturen handelsüblicher Stäbe',
-      'Die Namen im Überblick': 'Doppeldeutig ist auch „Feuerstein“',
+      'Die Namen im Überblick': '„Feuerstein“ ist doppeldeutig:',
       'Belege und Einzelheiten': 'Kälte: Gründe sind unter anderem',
     },
     zweck: [
@@ -77,6 +84,14 @@ const FASSUNG: Record<Sprache, Fassung> = {
       ['Gaskocher beim Camping', 'camping'],
     ],
     finderH1: 'Welches Feuerstahl-Set passt zu dir?',
+    links: {
+      satz: 'Passende Sets und Striker findest du auf der Seite für Linkshänder.',
+      text: 'Seite für Linkshänder',
+      pfad: 'blog/zielgruppe/linkshaender/',
+      h1: 'Feuerstahl und Striker für Linkshänder',
+      finder: 'Set-Finder für Linkshänder',
+      h2: 'Diese Striker haben mindestens zwei scharfe Kanten',
+    },
   },
   en: {
     klappen: [
@@ -103,7 +118,7 @@ const FASSUNG: Record<Sprache, Fassung> = {
       'How the hobby test was run': 'The tester struck hard in rounds of ten',
       'How to use a magnesium block': 'With a magnesium fire starter, you scrape',
       'More on the formulation': 'I have not found any disclosed formulations',
-      'The names at a glance': 'The German word for flint is ambiguous too',
+      'The names at a glance': 'The German word for flint is ambiguous:',
       'Evidence and details': 'Cold: The reasons include',
     },
     zweck: [
@@ -113,6 +128,14 @@ const FASSUNG: Record<Sprache, Fassung> = {
       ['camping gas stove', 'camping'],
     ],
     finderH1: 'Which ferro rod set suits you?',
+    links: {
+      satz: 'You will find suitable sets and strikers on the page for left-handers.',
+      text: 'page for left-handers',
+      pfad: 'en/blog/audience/left-handers/',
+      h1: 'Ferro rods and strikers for left-handers',
+      finder: 'set finder for left-handers',
+      h2: 'These strikers have at least two sharp edges',
+    },
   },
 };
 
@@ -192,7 +215,7 @@ for (const sprache of ['de', 'en'] as const) {
       await expect(belege.locator('p > strong:first-child')).toHaveCount(3);
     });
 
-    test('(2) the links straight to a purpose open the set finder with that purpose chosen and its result', async ({
+    test('(2) the links straight to a purpose open the set finder with that purpose chosen and its result; (3) the link to the page for left-handers opens it', async ({
       page,
       baseURL,
     }) => {
@@ -243,6 +266,22 @@ for (const sprache of ['de', 'en'] as const) {
         await page.goBack();
         await expect(page).toHaveURL(new URL(adresse, baseURL!.replace(/\/?$/, '/')).href);
       }
+
+      // (3) the sentence on the page for left-handers, its one link, followed to that page
+      const absatz = page.locator('main .prose p').filter({ hasText: f.links.satz });
+      await expect(absatz, f.links.satz).toBeVisible();
+      await expect(absatz.getByRole('link').last(), 'the last link of the paragraph').toHaveText(f.links.text);
+      // strict: exactly one link of that name in the paragraph
+      await absatz.getByRole('link', { name: f.links.text, exact: true }).click();
+      await expect(page, f.links.text).toHaveURL(new URL(f.links.pfad, baseURL!.replace(/\/?$/, '/')).href);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(f.links.h1);
+      await expect(
+        page.getByRole('main').getByRole('link', { name: f.links.finder, exact: true }),
+        'the set finder for left-handers',
+      ).toBeVisible();
+      await expect(
+        page.getByRole('main').getByRole('heading', { level: 2, name: f.links.h2, exact: true }),
+      ).toBeVisible();
     });
   });
 }

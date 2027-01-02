@@ -147,7 +147,7 @@ These details do not help you compare:
 - **Spark temperature:** The manufacturers’ rod, method and measuring conditions are unknown.
 - **‘Also works when wet’:** see ‘[What applies in the cold, in wet conditions and in storage?](#what-applies-in-the-cold-in-wet-conditions-and-in-storage)’.
 
-Whether left-handers need a differently shaped rod or handle has not been shown so far. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/).
+Whether left-handers need a differently shaped rod or handle has not been shown so far. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/). You will find suitable sets and strikers on the [page for left-handers](../audience/left-handers/).
 
 ## What do you need besides the rod?
 
@@ -247,7 +247,7 @@ I have not found any disclosed formulations of commercially available rods. A fe
 <summary>The names at a glance</summary>
 <div class="aufklapp-inhalt">
 
-The German word for flint is ambiguous too: the German dictionary Duden uses it for both the rock (flint) and the lighter flint made of a cerium-iron alloy.
+The German word for flint is ambiguous: the German dictionary Duden uses it for both the rock (flint) and the lighter flint made of a cerium-iron alloy.
 
 Natural flint is a siliceous rock made of silicon dioxide and is not chemically related to ferrocerium.
 

@@ -6,7 +6,11 @@
 // says it; the sentence on the longer handle from the striker article in the item on the striker; the larger particles
 // in the cell on hardness, the item on them in „Mehr zur Rezeptur“ gone, its note „Das ist eine Praxisbeschreibung,
 // keine Messung.“ after the visible sentence of McCann; in English the sentence on the names starts with „Spark rod, “,
-// no „In English, “ before it), on the Markdown sources (sammlungen.ts), no build, no browser:
+// no „In English, “ before it; in the folded names „„Feuerstein“ ist doppeldeutig: …“ / "The German word for flint is
+// ambiguous: …", no longer „Doppeldeutig ist auch …“ / "… ambiguous too: …"; the paragraph on left-handers ends with
+// „Passende Sets und Striker findest du auf der [Seite für Linkshänder](../zielgruppe/linkshaender/).“ / "You will find
+// suitable sets and strikers on the [page for left-handers](../audience/left-handers/)."), on the Markdown sources
+// (sammlungen.ts), no build, no browser:
 // (1) the ## headings of each language exactly, in this order (the FAQ follows from the front matter); no section
 //     „Was ich selbst teste“ / "What I test myself", no ### in the section on cold, wet and storage.
 // (2) „Kurz gesagt“ / "In short": exactly four items, word for word (the first with „(Schaber)“, the third with the
@@ -16,11 +20,12 @@
 //     #passt-jeder-striker-zu-jedem-stab, before it, so the link backs both).
 // (4) After the table, in this order and nothing between: the set finder sentence (approved 30 December 2026, also
 //     betreiber-markierung.test.ts), the links straight to a purpose, comparison and test method, the three details that
-//     do not help comparing (a list), the paragraph on left-handers. Each purpose link leads to the set finder page of
-//     the language (`../../set-finder/` from an article of either language) with a choice of the dropdown `zweck` that
-//     the set finder offers (ZWECKE in src/lib/setfinder.ts), each purpose once: four, the beginners first. That
-//     check-site accepts only real choices of the target page: check-site-finder.test.ts; that the choice arrives in the
-//     browser: kauf-artikel.spec.ts.
+//     do not help comparing (a list), the paragraph on left-handers (with the link to the target group page of the
+//     language at its end, once in the file; that it opens that page: kauf-artikel.spec.ts). Each purpose link leads to
+//     the set finder page of the language (`../../set-finder/` from an article of either language) with a choice of the
+//     dropdown `zweck` that the set finder offers (ZWECKE in src/lib/setfinder.ts), each purpose once: four, the
+//     beginners first. That check-site accepts only real choices of the target page: check-site-finder.test.ts; that the
+//     choice arrives in the browser: kauf-artikel.spec.ts.
 // (5) „Was brauchst du außer dem Stab?“: four items, striker (its first line word for word, the link sentence and the
 //     sentence on the longer handle, then its chart and folded table, betreiber-grafiken.test.ts), tether with the empty
 //     span #verbindung / #tether at its start, tinder, practice; the last three word for word.
@@ -34,8 +39,9 @@
 // (7) Statements that went (the two items of „Kurz gesagt“, three rows of the table, the merged sections, „Was ich selbst
 //     teste“, MacWelch's advice on practice, the grip and cold-hands sentences that are in the table or under practice
 //     now, „verschleißen schneller“ a second time, the sentences on „Feuerstahl“ in the shops and its ambiguity, the
-//     item of McCann on larger particles, the old cell on hardness, „In English, “ before the names) are nowhere in the
-//     file; statements that the article makes once stand once.
+//     item of McCann on larger particles, the old cell on hardness, „In English, “ before the names, the old start of
+//     the sentence on „Feuerstein“, „Doppeldeutig ist auch“ / "ambiguous too") are nowhere in the file; statements that
+//     the article makes once stand once.
 // (8) The Markdown version (artikelAlsMarkdown, src/lib/markdown.ts): a folded block loses the wrapper div and its
 //     closing tag, which only give it its padding on the HTML page; every other line stays as written, code included;
 //     in the Markdown versions of both real articles no wrapper is left, every <details> is closed, the purpose links are
@@ -146,7 +152,7 @@ const SOLL: Record<Sprache, Soll> = {
             '- **Funkentemperatur:** Stab, Methode und Messbedingungen der Hersteller sind unbekannt.',
             '- **„Funktioniert auch nass“:** siehe „[Was gilt bei Kälte, Nässe und Lagerung?](#was-gilt-bei-kälte-nässe-und-lagerung)“.',
           ].join('\n'),
-          'Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nicht belegt. Mehr dazu im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).',
+          'Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nicht belegt. Mehr dazu im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/). Passende Sets und Striker findest du auf der [Seite für Linkshänder](../zielgruppe/linkshaender/).',
         ],
       },
       {
@@ -214,7 +220,7 @@ const SOLL: Record<Sprache, Soll> = {
             ].join('\n'),
           ],
           'Die Namen im Überblick': [
-            'Doppeldeutig ist auch „Feuerstein“: Der Duden meint damit sowohl das Gestein (Flint) als auch den Zündstein aus einer Cer-Eisen-Legierung im Feuerzeug.',
+            '„Feuerstein“ ist doppeldeutig: Der Duden meint damit sowohl das Gestein (Flint) als auch den Zündstein aus einer Cer-Eisen-Legierung im Feuerzeug.',
             'Natürlicher Feuerstein ist ein Kieselgestein aus Siliciumdioxid und mit Ferrocerium chemisch nicht verwandt.',
             'Englische Namen helfen nur bedingt weiter. Der österreichische Hersteller Treibacher, der Zündsteine unter der Marke „auermetall“ herstellt, nennt seine Produkte laut eigener Angabe je nach Einsatz flintstones, firesteels, firestarters oder ferro rod.',
             expect.stringMatching(
@@ -327,6 +333,7 @@ const SOLL: Record<Sprache, Soll> = {
       'nach McCanns Darstellung',
       'weiterbrennende',
       'Laut einem Survival-Autor verschleißen weichere Stäbe schneller.',
+      'Doppeldeutig ist auch',
     ],
     einmal: [
       'verschleißen',
@@ -347,6 +354,9 @@ const SOLL: Record<Sprache, Soll> = {
       'Das ist eine Praxisbeschreibung, keine Messung.',
       'Kraft aufbringen',
       '#zweck=anfaenger',
+      'ist doppeldeutig:',
+      'Passende Sets und Striker',
+      '](../zielgruppe/linkshaender/)',
     ],
   },
   en: {
@@ -374,7 +384,7 @@ const SOLL: Record<Sprache, Soll> = {
             '- **Spark temperature:** The manufacturers’ rod, method and measuring conditions are unknown.',
             '- **‘Also works when wet’:** see ‘[What applies in the cold, in wet conditions and in storage?](#what-applies-in-the-cold-in-wet-conditions-and-in-storage)’.',
           ].join('\n'),
-          'Whether left-handers need a differently shaped rod or handle has not been shown so far. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/).',
+          'Whether left-handers need a differently shaped rod or handle has not been shown so far. There is more on this in the article [Ferro rods for left-handers](../ferro-rods-for-left-handers/). You will find suitable sets and strikers on the [page for left-handers](../audience/left-handers/).',
         ],
       },
       {
@@ -442,7 +452,7 @@ const SOLL: Record<Sprache, Soll> = {
             ].join('\n'),
           ],
           'The names at a glance': [
-            'The German word for flint is ambiguous too: the German dictionary Duden uses it for both the rock (flint) and the lighter flint made of a cerium-iron alloy.',
+            'The German word for flint is ambiguous: the German dictionary Duden uses it for both the rock (flint) and the lighter flint made of a cerium-iron alloy.',
             'Natural flint is a siliceous rock made of silicon dioxide and is not chemically related to ferrocerium.',
             'English names are only of limited help. The Austrian manufacturer Treibacher, which makes lighter flints under the brand ‘auermetall’, calls its products flintstones, firesteels, firestarters or ferro rod depending on the use, according to its own information.',
             expect.stringMatching(
@@ -557,6 +567,7 @@ const SOLL: Record<Sprache, Soll> = {
       'that keep burning',
       'According to a survival author, softer rods wear out faster.',
       'In English, spark rod',
+      'ambiguous too',
     ],
     einmal: [
       'wear out faster',
@@ -577,6 +588,9 @@ const SOLL: Record<Sprache, Soll> = {
       'This is a description from practice, not a measurement.',
       'enough force',
       '#zweck=anfaenger',
+      'flint is ambiguous:',
+      'suitable sets and strikers',
+      '](../audience/left-handers/)',
     ],
   },
 };
