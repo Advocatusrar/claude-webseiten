@@ -105,6 +105,17 @@ liegt die Hand mit dem Striker, nicht die Stabspitze (Entscheidung vom 30.12.202
 (Schritt 3), in der Fehlersuche, im Schnur-Artikel und im Testprotokoll in `src/texte/testmethodik.md`. Der Punkt „Den Feuerstab möglichst nah am Zunder
 ansetzen.“ in „Feuerstahl richtig benutzen“ ist Text des Betreibers und bleibt: Er nennt den Stab, nicht die Spitze.
 
+**Aufbau des Kauf-Artikels** (`feuerstahl-worauf-achten` und Übersetzung; Entscheidung des Betreibers vom 02.01.2027):
+„Kurz gesagt“ mit vier Punkten; „Worauf solltest du beim Kauf achten?“ (Tabelle mit Produktart, Striker, Durchmesser und
+Länge, Härte, Griff, Verbindung; darunter der Set-Finder-Satz, die Zweck-Links, Vergleichstest und „So teste ich“, die drei
+Angaben, die beim Vergleichen nicht helfen, und der Linkshänder-Absatz); „Was brauchst du außer dem Stab?“; „Wie lange hält
+ein Feuerstahl?“; „Was ist ein Feuerstahl und woraus besteht er?“; „Was gilt bei Kälte, Nässe und Lagerung?“; Sicherheit;
+FAQ. Einen Abschnitt „Was ich selbst teste“ gibt es nicht. Eingeklappt sind der Ablauf des Hobbytests, der Magnesiumblock,
+die Rezeptur, die Namen (mit dem Namensdiagramm, letzter Aufklapper seines Abschnitts) und „Belege und Einzelheiten“. Jede
+Aussage steht einmal. Die Zweck-Links `../../set-finder/#zweck=…` sind Auswahlen des Set-Finders (`set-finder.md`, „Auswahl
+im Fragment“); `check-site` lässt dort nur Felder und Werte zu, die die Dropdowns der Zielseite haben. Der Artikel verlinkt
+in „Feuerstahl richtig benutzen“ die Anker zum Zunder, zur Anleitung und zur Sicherheit.
+
 **Knöpfe unter dem Titel** (Entscheidung des Betreibers vom 30.12.2026): Vier Artikel zeigen direkt unter der H1 zwei
 Knöpfe nebeneinander, den ersten gefüllt, den zweiten als Zweitknopf, in beiden Sprachen (`Sprungknoepfe.astro`, Tabelle
 in `src/lib/sprungknoepfe.ts`, Schlüssel ist die deutsche id). Sie stehen nicht in der Markdown-Fassung.
@@ -125,8 +136,8 @@ zwischen Titel und Text (`eng`) gelten nur für „Feuerstahl richtig benutzen�
 überarbeitet wird, in beiden Sprachen. Jede Stelle wird dem Betreiber vorher gezeigt. Stehen bleiben die Namen, wo sie
 erklärt werden: in der Bildunterschrift des beschrifteten Fotos in „Feuerstahl richtig benutzen“ (`PraxisFoto.astro`), im
 Diagramm `feuerstahl-namen.svg` (englisch `feuerstahl-namen-en.svg`) und in der Begriffserklärung im Kauf-Artikel
-`feuerstahl-worauf-achten`. Einzige Ausnahme im Text ist der Punkt „Den Feuerstab möglichst nah am Zunder ansetzen.“ (siehe
-oben). Die englische Fassung zeigt eigene englische Namen, keine Übersetzung der
+`feuerstahl-worauf-achten` (Abschnitt „Was ist ein Feuerstahl und woraus besteht er?“). Einzige Ausnahme im Text ist der
+Punkt „Den Feuerstab möglichst nah am Zunder ansetzen.“ (siehe oben). Die englische Fassung zeigt eigene englische Namen, keine Übersetzung der
 deutschen.
 
 **Löschen:** Feuer und Glut löscht man in allen Texten mit Wasser und Erde, nicht mit Sand (Entscheidung des Betreibers vom

@@ -12,7 +12,13 @@
 //     name at the start of a word, any case, any ending, "…stab" also as "…stäb"), with one exception: the operator's
 //     item „Den Feuerstab möglichst nah am Zunder ansetzen.“ (.claude/rules/artikel.md: his text, it stays), once, in
 //     the German article only;
-// (3) the main name itself („Feuerstahl“ / "ferro rod") is in the text of the article (control: the check reads it).
+// (3) the main name itself („Feuerstahl“ / "ferro rod") is in the text of the article (control: the check reads it);
+// (4) the buying article of each language (blog/feuerstahl-worauf-achten.md and its translation, revised on 2 January
+//     2027): the other names of the chart, and in German „Ferro-Stab“ and „Ferrocerium-Stab“, stand only in its section
+//     „Was ist ein Feuerstahl und woraus besteht er?“ / "What is a ferro rod and what is it made of?", where they are
+//     explained, not in another section, not before the first one and not in the front matter but the sources; the
+//     product name „Swedish FireSteel“ of Light My Fire is no name of the rod. Control: that section gives every one of
+//     them.
 // The caption on the page, word for word and in its place: tests/e2e/bilder.spec.ts and feuerstahl-praxis.spec.ts (also
 // that no other text on the page gives the names).
 import { readFileSync } from 'node:fs';
@@ -24,6 +30,7 @@ import setfotoEn from '../../src/assets/bilder/feuerstahl-set-en.webp';
 import PraxisFoto from '../../src/components/feuerstahl/PraxisFoto.astro';
 import { veroeffentlichte } from '../e2e/artikelquellen';
 import { entitaeten } from '../e2e/ich-form';
+import { abschnitte } from './abschnitte';
 import { EIGENE_NAMEN } from './namen-grafik';
 
 type Sprache = 'de' | 'en';
@@ -91,10 +98,13 @@ async function namenDerUnterschrift(sprache: Sprache): Promise<{ haupt: string; 
   };
 }
 
-/** The text of the article on using a rod in a language: the Markdown body and the front matter without the sources. */
-function artikeltext(sprache: Sprache): { rumpf: string; kopf: string[] } {
-  const artikel = veroeffentlichte(sprache).find((a) => (sprache === 'de' ? a.id : a.daten.original) === ORIGINAL);
-  expect(artikel, `published article on using a rod (${sprache})`).toBeDefined();
+/**
+ * The text of an article in a language (by default the one on using a rod), the German one by its id, the English one by
+ * its `original`: the Markdown body and the front matter without the sources.
+ */
+function artikeltext(sprache: Sprache, original: string = ORIGINAL): { rumpf: string; kopf: string[] } {
+  const artikel = veroeffentlichte(sprache).find((a) => (sprache === 'de' ? a.id : a.daten.original) === original);
+  expect(artikel, `published article ${original} (${sprache})`).toBeDefined();
   const { content, frontmatter } = parseFrontmatter(readFileSync(artikel!.url, 'utf8'));
   const texte = (wert: unknown): string[] =>
     typeof wert === 'string'
@@ -180,5 +190,47 @@ describe.each(['de', 'en'] as const)('%s: the text of the article on using a rod
     );
     expect(funde, 'other names of the rod in the text').toEqual([]);
     expect(stamm(haupt).test(rumpf), `the main name „${haupt}“ in the text`).toBe(true);
+  });
+});
+
+/** The buying article, the section that explains the names in each language, and names that are no names of the rod. */
+const KAUF = {
+  original: 'feuerstahl-worauf-achten',
+  erklaerung: {
+    de: 'Was ist ein Feuerstahl und woraus besteht er?',
+    en: 'What is a ferro rod and what is it made of?',
+  },
+  auchNicht: { de: ['Ferro-Stab', 'Ferrocerium-Stab'], en: [] as string[] },
+  produktnamen: ['Swedish FireSteel'],
+} as const;
+
+describe.each(['de', 'en'] as const)('%s: the names of the rod in the buying article', (sprache) => {
+  it('the other names of the chart only in the section that explains them, and every one of them there', () => {
+    const { rumpf, kopf } = artikeltext(sprache, KAUF.original);
+    const andere = [
+      ...grafik(sprache)
+        .filter((n) => n.einordnung !== 'Hauptname')
+        .map((n) => n.name),
+      ...KAUF.auchNicht[sprache],
+    ];
+    const teile = abschnitte(rumpf);
+    const erklaerung = teile.filter((t) => t.titel === KAUF.erklaerung[sprache]);
+    expect(erklaerung, `the section „${KAUF.erklaerung[sprache]}“`).toHaveLength(1);
+    const ohneProdukte = (text: string) => KAUF.produktnamen.reduce((s, p) => s.split(p).join(''), text);
+    const ausserhalb = [
+      rumpf.split(/^##[ \t]/m)[0],
+      ...teile.filter((t) => t !== erklaerung[0]).map((t) => `${t.titel}\n${t.text}`),
+      ...kopf,
+    ];
+    const funde = ausserhalb.flatMap((text) =>
+      ohneProdukte(text)
+        .split(/\r?\n/)
+        .flatMap((z) => andere.filter((n) => stamm(n).test(z)).map((n) => `${n}: „${z.trim()}“`)),
+    );
+    expect(funde, 'names of the rod outside the section that explains them').toEqual([]);
+    expect(
+      andere.filter((n) => !stamm(n).test(erklaerung[0].text)),
+      'names the section does not give (control)',
+    ).toEqual([]);
   });
 });

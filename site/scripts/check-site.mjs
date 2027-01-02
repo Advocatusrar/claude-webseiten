@@ -10,6 +10,10 @@
 //      files hold no ids, so an anchor is matched the way the HTML page forms heading ids
 //      (github-slugger, which Astro uses): lowercase, punctuation removed, spaces to
 //      hyphens, repeated headings numbered -1, -2 ...
+//      One fragment is no anchor: a link to the set finder page of either language may carry a choice
+//      of its dropdowns (#zweck=camping, #alter=9-11&hand=links, src/lib/finder-fragment.ts), in HTML
+//      and in the .md versions. Every field and value must be one the dropdowns of that page offer,
+//      each field at most once; on any other page such a fragment is a missing anchor.
 //  (b) no embedded external resources and no tracking: script, stylesheet, icon, preload,
 //      preconnect, dns-prefetch, prerender, img, iframe, video, audio, source, track, embed,
 //      object, SVG image/use/feImage, the ping attribute, CSS url()/image-set()/@import in
@@ -177,13 +181,17 @@ function hatNoindex(datei) {
   return noindexCache.get(datei);
 }
 
+// The set finder pages of both languages (paths in dist).
+const FINDER_SEITEN = ['set-finder/index.html', 'en/set-finder/index.html'].map((p) => join(DIST, ...p.split('/')));
+
 /**
  * The fragment "#alter=ab18&hand=links" is no anchor but the choice of the set finder (src/lib/finder-fragment.ts). True only
- * if every name in it is the `data-feld` of a dropdown on the target page and every value one of its options. Takes the
- * raw fragment, not the decoded one: the browser splits location.hash as it stands, so "%26" and "%3D" separate nothing.
+ * on a set finder page, if every name in it is the `data-feld` of a dropdown there, given once, and every value one of its
+ * options. Takes the raw fragment, not the decoded one: the browser splits location.hash as it stands, so "%26" and "%3D"
+ * separate nothing.
  */
 function istFinderAuswahl(datei, fragment) {
-  if (!fragment.includes('=') || !datei.endsWith('.html')) return false;
+  if (!fragment.includes('=') || !FINDER_SEITEN.includes(datei)) return false;
   const optionen = new Map();
   // only what stands between a <select> and its </select> belongs to that dropdown
   const dropdown = /<select(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/select\s*>/gi;
@@ -192,7 +200,12 @@ function istFinderAuswahl(datei, fragment) {
     const feld = select.attrs['data-feld'];
     if (feld) optionen.set(feld, new Set(inhalt.filter((t) => t.name === 'option').map((t) => t.attrs.value)));
   }
-  return [...new URLSearchParams(fragment)].every(([feld, wert]) => optionen.get(feld)?.has(wert));
+  const auswahl = [...new URLSearchParams(fragment)];
+  // one part per field: no field twice, no empty part between or after the "&"
+  return (
+    new Set(auswahl.map(([feld]) => feld)).size === fragment.split('&').length &&
+    auswahl.every(([feld, wert]) => optionen.get(feld)?.has(wert))
+  );
 }
 
 /** Resolves an internal URL to a dist file. Returns { datei } or { fehler }. */
