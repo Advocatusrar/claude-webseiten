@@ -77,7 +77,8 @@
 //     load (their files are held back until everything is measured once), and so does what follows the title image (the
 //     text after the header, or the rest of the text behind „Kurz gesagt“: ARTIKEL_KURZ_GESAGT, in mobil-hell only).
 //     The charts (SVG) in the text too: if the article of this check has none, the first article with a title image and
-//     a chart (ARTIKEL_MIT_GRAFIK, since 1 January 2027 feuerstahl-worauf-achten), in mobil-hell only. The logo is 64 px high with the site name
+//     a chart (ARTIKEL_MIT_GRAFIK, since 1 January 2027 feuerstahl-worauf-achten), in mobil-hell only; a folded block of
+//     the text with an image (its names chart since 2 January 2027) is opened first. The logo is 64 px high with the site name
 //     beside it in the same line; from 48rem (768 px) 96 px with the name below it, centred to the logo; its width in
 //     the proportions of the width and height of its version.
 // (8) Print on a dark device: on screen the picture shows the dark SVG and the print logo is hidden but already loaded;
@@ -1772,6 +1773,11 @@ test.describe('Logo and photos keep their place while loading', () => {
           for (const detail of details) detail.open = true;
         });
       }
+      // An image in a folded block of the text (the names chart of the buying article since 2 January 2027) asks for its
+      // file only when the block is open: open those blocks, so it is measured with the other images of the text.
+      await page.locator('.prose details:has(img)').evaluateAll((details: HTMLDetailsElement[]) => {
+        for (const detail of details) detail.open = true;
+      });
       // the images in the text load lazily: bring them near the viewport so they ask for their files (held back too)
       const imText = page.locator('.prose img');
       for (let n = 0; n < (await imText.count()); n++) await imText.nth(n).scrollIntoViewIfNeeded();

@@ -1,10 +1,11 @@
 ---
 # Der Absatz nach der ersten Tabelle („Wähle im Set-Finder …“) ist der freigegebene Wortlaut des Betreibers (2026-12-30).
+# Aufbau und geänderte Sätze hat der Betreiber am 2027-01-02 freigegeben.
 title: "Feuerstahl kaufen: Worauf du achten solltest"
 description: "Entscheidend sind ein passender Striker, Größe und Härte des Stabs und ein sicherer Griff, nicht Anschlagzahlen oder Funkentemperaturen aus der Werbung."
 pubDate: 2026-10-22
-stand: 2026-12-30
-updatedDate: 2026-12-30
+stand: 2027-01-02
+updatedDate: 2027-01-02
 autor: "Andreas Bauer"
 themen: ["feuerstahl"]
 zielgruppen: ["einsteiger", "outdoor", "bushcraft", "selbstversorger", "survival"]
@@ -134,12 +135,10 @@ draft: false
 
 ## Kurz gesagt
 
-- Achte zuerst auf den Striker. Der Feuerstahl allein macht kein Feuer: Du brauchst einen Striker oder eine andere harte, scharfe Kante und trockenen Zunder.
+- Achte zuerst auf den Striker (Schaber). Der Feuerstahl allein macht kein Feuer: Du brauchst einen Striker oder eine andere harte, scharfe Kante und trockenen Zunder.
 - Nach meiner Erfahrung hängen Größe und Anzahl der Funken vor allem von den scharfen Kanten des Strikers ab. Also achte auf Kantenstabilität, 90°-Kanten und hartes Material.
-- „Feuerstahl“ meint im Handel meist einen Stab aus Ferrocerium. Traditionell heißt aber auch das Stahlstück zum Feuerschlagen so. Lies also genau, was du kaufst.
+- „Feuerstahl“ meint im Handel meist einen Stab aus Ferrocerium, einer Metallmischung, die beim Schaben Funken bildet. Traditionell heißt aber auch das Stahlstück zum Feuerschlagen so. Lies also genau, was du kaufst.
 - Wie lange ein Stab hält, hängt vor allem davon ab, wie viel Material er hat und wie hart er ist. Anschlagzahlen der Hersteller lassen sich kaum vergleichen.
-- Der Griff muss auch mit kalten Händen und mit Handschuhen sicher sitzen. Bei Kälte lässt die Fingerfertigkeit stark nach.
-- Funkentemperaturen um 3000 °C sind Werbewerte der Hersteller und kein gutes Kaufkriterium.
 
 ## Worauf solltest du beim Kauf achten?
 
@@ -147,87 +146,26 @@ Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst.
 
 | Eigenschaft | Worauf achten | Warum |
 | --- | --- | --- |
-| Produktart | In der Beschreibung prüfen: Ferro-Stab, Magnesiumblock oder Schlagstahl? | Die Bezeichnungen sind uneinheitlich, siehe „[Ferro-Stab, Magnesiumblock oder Feuerstein](#ferro-stab-magnesiumblock-oder-feuerstein-was-kaufst-du-da)“. |
-| Striker | Ist einer mit scharfer, sauberer Kante dabei, oder hast du einen passenden? | Ohne harte, scharfe Kante bekommst du keine Funken vom Stab. |
-| Durchmesser und Länge | Sind Länge und Durchmesser angegeben? Lieber mehr Material, wenn das Gewicht für dich keine große Rolle spielt. Für Erwachsene mindestens 7,5 cm Gesamtlänge (meine Regel). Für Kinder länger, siehe [Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter). | Je mehr Material, desto mehr kannst du abschaben. Bei gleicher Länge enthält ein doppelt so dicker Stab viermal so viel Material. |
-| Härte | Angaben des Herstellers lesen, falls es welche gibt. Meine Einschätzung zu mehreren Stäben steht im Artikel zum [Striker](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab). | Laut einem Survival-Autor verschleißen weichere Stäbe schneller. |
+| Produktart | In der Beschreibung prüfen: Stab aus Ferrocerium, Magnesiumblock oder Schlagstahl? | Die Bezeichnungen sind uneinheitlich, siehe „[Was ist ein Feuerstahl und woraus besteht er?](#was-ist-ein-feuerstahl-und-woraus-besteht-er)“. |
+| Striker | Ist einer mit mindestens zwei scharfen, sauberen Kanten dabei, oder hast du einen passenden? | Ohne harte, scharfe Kante bekommst du keine Funken vom Stab. |
+| Durchmesser und Länge | Sind Länge und Durchmesser angegeben? Ohne extra Griff geht ein Teil der Länge als Griff verloren. Lieber mehr Material, wenn das Gewicht für dich keine große Rolle spielt. Für Erwachsene mindestens 7,5 cm Gesamtlänge (meine Regel). Für Kinder länger, siehe [Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter). | Je mehr Material, desto mehr kannst du abschaben. Bei gleicher Länge enthält ein doppelt so dicker Stab viermal so viel Material. |
+| Härte | Angaben des Herstellers lesen, falls es welche gibt. Ein sehr harter Striker passt nicht zu jedem weichen Stab. Meine Einschätzung zu mehreren Stäben steht im Artikel zum [Striker](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab). | Laut einem Survival-Autor verschleißen weichere Stäbe schneller. |
 | Griff | Fest, griffig und groß genug für Handschuhe | Mit kalten Händen greifst du deutlich ungeschickter. |
-| Verbindung | Schnur oder Öse, die Stab und Striker zusammenhält | Ein kleines Teil geht draußen schnell verloren. |
-| Anschlagzahl | Nicht als Vergleichswert nehmen | Die Zahlen sind kaum vergleichbar, siehe „[Wie lange hält ein Feuerstahl?](#wie-lange-hält-ein-feuerstahl)“. |
-| Funkentemperatur | Nicht als Kaufkriterium nehmen | Stab, Methode und Messbedingungen der Hersteller sind unbekannt. |
-| Nässe | „Funktioniert auch nass“ als Herstellerangabe lesen | Unabhängige Belege habe ich nicht gefunden. |
+| Verbindung | Schnur oder Öse, die Stab und Striker zusammenhält. Die mitgelieferte Schnur ist [wahrscheinlich zu kurz](../verbindung-shockcord-worauf-achten/). | Ein kleines Teil geht draußen schnell verloren. |
 
 Wähle im [Set-Finder](../../set-finder/) Altersgruppe, Hand und Zweck, dann siehst du, welches meiner gemessenen Feuerstahl-Sets am besten passt.
 
+Direkt zu deinem Zweck: [Fluchtrucksack](../../set-finder/#zweck=fluchtrucksack), [Handschuhe](../../set-finder/#zweck=handschuhe) oder [Gaskocher beim Camping](../../set-finder/#zweck=camping). Altersgruppe und Hand wählst du dort noch aus.
+
+Alle Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Wie ich Produkte grundsätzlich teste, steht auf der Seite [So teste ich](../../testmethode/).
+
+Diese Angaben helfen dir beim Vergleichen nicht:
+
+- **Anschlagzahl:** siehe „[Wie lange hält ein Feuerstahl?](#wie-lange-hält-ein-feuerstahl)“.
+- **Funkentemperatur:** Stab, Methode und Messbedingungen der Hersteller sind unbekannt.
+- **„Funktioniert auch nass“:** siehe „[Was gilt bei Kälte, Nässe und Lagerung?](#was-gilt-bei-kälte-nässe-und-lagerung)“.
+
 Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nicht belegt. Mehr dazu im Artikel [Feuerstahl für Linkshänder](../feuerstahl-fuer-linkshaender/).
-
-## Was ist mit „Feuerstahl“ gemeint?
-
-Im Handel steht „Feuerstahl“ heute meist für einen Ferrocerium-Stab. Traditionell bezeichnet das Wort aber das Stahlstück des Schlagfeuerzeugs, also den Feuerschläger, den man gegen einen Stein schlägt. Der Begriff ist doppeldeutig. Das gilt auch für „Feuerstein“: Der Duden meint damit sowohl das Gestein (Flint) als auch den Zündstein aus einer Cer-Eisen-Legierung im Feuerzeug.
-
-Englische Namen helfen nur bedingt weiter. Der österreichische Hersteller Treibacher, der Zündsteine unter der Marke „auermetall“ herstellt, nennt seine Produkte laut eigener Angabe je nach Einsatz flintstones, firesteels, firestarters oder ferro rod.
-
-![Speichendiagramm: Namen für den modernen Feuerstahl. Feuerstahl ist der Hauptname, Ferroceriumstab, Mischmetallstab, Feuerstab und Ferro Rod meinen dasselbe, Zündstahl ist doppeldeutig.](../../assets/bilder/feuerstahl-namen.svg)
-
-Auf dieser Website meint „Feuerstahl“ immer den Ferrocerium-Stab. Ferrocerium ist eine pyrophore Legierung aus Seltenerdmetallen, typisch Mischmetall, und Eisen. Hauptbestandteil des Mischmetalls ist Cer. Laut einem US-Patent können weitere Metalle wie Magnesium zulegiert werden. Ziehst du eine harte, scharfe Kante über den Stab, schabst du Ferrocerium ab. Genau diese Teilchen sind die Funken, nicht der Stahl des Strikers.
-
-## Ferro-Stab, Magnesiumblock oder Feuerstein: Was kaufst du da?
-
-Diese vier Dinge werden leicht verwechselt:
-
-| Produkt | Woraus es besteht | Woher die Funken kommen | Was du zusätzlich brauchst |
-| --- | --- | --- | --- |
-| Ferro-Stab („Feuerstahl“) | Ferrocerium | Abgeschabtes Ferrocerium | Striker oder eine andere harte, scharfe Kante, dazu Zunder |
-| Magnesium-Feuerstarter | Magnesiumblock mit eingelassenem Ferrocerium-Stab | Vom Ferrocerium-Stab. Die Magnesiumspäne sind Brennstoff. | Schaber, Zunder, windgeschützter Platz |
-| Feuerstein und Stahl | Harter Stein mit scharfer Kante und ein Stahlstück | Winzige, erhitzte Stahlteilchen, die der Stein abschält | Zunder, der wenig Hitze aufnimmt und hält, etwa Zunderleinen |
-| Feuerzeug-Zündstein | Ferrocerium | Ferrocerium, das am rauen Stahlrad abgerieben wird | Ein Feuerzeug |
-
-Natürlicher Feuerstein ist ein Kieselgestein aus Siliciumdioxid und mit Ferrocerium chemisch nicht verwandt.
-
-Beim Magnesium-Feuerstarter schabst du windgeschützt ein kleines Häufchen Späne auf den Zunder und zündest es mit Funken vom Stab. Das Magnesium brennt sehr heiß, aber nur kurz. Leg Zunder und Brennmaterial deshalb vorher bereit. Ein Ferro-Stab, dessen Rezeptur Magnesium enthält, ist trotzdem kein Magnesiumblock.
-
-## Wie lange hält ein Feuerstahl?
-
-Eine verlässliche Zahl gibt es nicht. Hersteller nennen Anschläge, englisch „strikes“ oder „strokes“. Ein Anschlag ist ein Zug über den Stab, kein gelungenes Feuer.
-
-| Produkt | Anschläge laut Hersteller | Quelle |
-| --- | --- | --- |
-| Light My Fire Swedish FireSteel 2.0 Scout | etwa 3000 | älteres Produktblatt |
-| Light My Fire Swedish FireSteel 2.0 Army | etwa 12.000 | älteres Produktblatt |
-| Morakniv Fire starter | bis zu 7000 | Produktseite |
-
-Die Tabelle zeigt Beispiele für Herstellerangaben, keine Empfehlung. Bei Light My Fire ist keine Zählmethode angegeben. Laut Hersteller hält der größere Army also viermal so viele Anschläge wie der kleinere Scout.
-
-Wie weit Herstellerangabe und Praxis auseinanderliegen können, zeigt ein Hobbytest der Prepper-Website Trueprepper. Das ist keine Labormessung. Der Tester hat in Zehnerrunden kräftig geschlagen und nach jeder Runde gewogen, bis ein Stab 0,1 oz verloren hatte, also etwa 2,8 g. Ein härterer Stab kam auf etwa 460 Schläge, ein weicherer nur auf etwa 190. Für den weicheren Stab nennt der Hersteller 15.000 Anschläge. Der Tester hält das für stark übertrieben.
-
-Für dich heißt das: Vergleiche Größe und, wenn angegeben, Härte.
-
-Der [Lebensdauer-Rechner](../../rechner/#rechner-lebensdauer) schätzt aus nutzbarer Stablänge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Das Ergebnis ist eine Spanne. Den Abtrag pro Zug nimmt er aus diesem Hobbytest, Dichte und Rest-Durchmesser sind Annahmen.
-
-## Spielt die Rezeptur eine Rolle?
-
-Offengelegte Rezepturen handelsüblicher Stäbe habe ich nicht gefunden. Ein paar Zusammenhänge sind trotzdem beschrieben:
-
-- Zugesetztes Magnesium erhöht laut einer Fachstudie (ACS Omega 2022) die Verbrennungswärme und damit die Funkentemperatur.
-- Laut dem Survival-Autor John D. McCann ergeben weniger Eisen und mehr Magnesium einen weicheren Stab. Solche Stäbe werfen nach seiner Darstellung größere, weiterbrennende Partikel und verschleißen schneller als härtere. Das ist eine Praxisbeschreibung, keine Messung.
-
-## Was gilt bei Kälte, Nässe und Lagerung?
-
-### Kälte
-
-Laut einem Kongress-Abstract der Physiological Society (2019) ist die manuelle Geschicklichkeit bei Hauttemperaturen unter 15 °C stark beeinträchtigt. Gründe sind unter anderem eine geringere Durchblutung von Hand und Fingern, eingeschränkte Gelenkbeweglichkeit, kühlere Muskeln und eine langsamere Nervenleitung.
-
-Meine Schlussfolgerung daraus, nicht aus der Quelle: Ein griffiger, ausreichend großer Griff hilft. Übe mit kalten Händen und mit Handschuhen, bevor du dich darauf verlässt. Auch die Tester von Outdoor Life fanden einen Stab ohne Griff „a little hard to grip“, also etwas schwer zu greifen.
-
-### Nässe
-
-Laut Hersteller funktionieren Ferro-Stäbe auch nass. Light My Fire schreibt beim Army 2in1 „waterproof, works when wet and windy“, Morakniv verspricht Feuer „in any kind of weather“. Unabhängige Belege dafür habe ich nicht gefunden.
-
-Der Zunder muss in jedem Fall trocken sein. Das verlangt schon das Survival-Handbuch der US-Army FM 21-76 von 1992, das inzwischen durch neuere Fassungen ersetzt ist.
-
-### Lagerung
-
-Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfällig für Korrosion und Umwelteinflüsse. Das ist eine Aussage des Anmelders, keine geprüfte Messung. Dazu passt, dass reines Cer an der Luft leicht anläuft und mit Wasser reagiert. Morakniv empfiehlt, Feuerstarter trocken zu lagern.
 
 ## Was brauchst du außer dem Stab?
 
@@ -252,9 +190,111 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 
   </details>
 
-- <span id="verbindung"></span>**Verbindung:** Eine Schnur hält Stab und Striker zusammen. Mehr dazu im Artikel über die [Verbindung mit Shockcord oder Schnur](../verbindung-shockcord-worauf-achten/).
-- **Zunder:** Ein Ferro-Stab erzeugt Funken, keine Flamme. Du brauchst trockenen, feinfaserigen Zunder. Tim MacWelch (Outdoor Life) nennt zum Beispiel trockene Flusen aus einer reinen Baumwollwäsche wie Badetüchern sowie Samenwolle von Rohrkolben und Seidenpflanze.
-- **Übung:** MacWelch rät, den Schaber ruhig zu halten und den Stab zu sich zurückzuziehen. Kräftiger und langsamer zu schaben trägt mehr Material ab und ergibt laut ihm kräftigere Funken. Probier das zu Hause aus, bevor du draußen darauf angewiesen bist.
+- <span id="verbindung"></span>**Verbindung:** Welche Schnur passt, steht im Artikel über die [Verbindung mit Shockcord oder Schnur](../verbindung-shockcord-worauf-achten/).
+- **Zunder:** Ein Feuerstahl erzeugt Funken, keine Flamme. Du brauchst trockenen, feinfaserigen Zunder. Tim MacWelch (Outdoor Life) nennt zum Beispiel trockene Flusen aus einer reinen Baumwollwäsche wie Badetüchern sowie Samenwolle von Rohrkolben und Seidenpflanze. Wie du ihn vorbereitest, steht unter [Den Zunder vorbereiten](../feuerstahl-benutzen/#den-zunder-vorbereiten).
+- **Übung:** Wie du Striker und Stab führst, steht [Schritt für Schritt](../feuerstahl-benutzen/#feuerstahl-benutzen-schritt-für-schritt) im Artikel „Feuerstahl richtig benutzen“. Probier das zu Hause aus, auch mit kalten Händen und mit Handschuhen, bevor du draußen darauf angewiesen bist.
+
+## Wie lange hält ein Feuerstahl?
+
+Eine verlässliche Zahl gibt es nicht. Hersteller nennen Anschläge, englisch „strikes“ oder „strokes“. Ein Anschlag ist ein Zug über den Stab, kein gelungenes Feuer.
+
+| Produkt | Anschläge laut Hersteller | Quelle |
+| --- | --- | --- |
+| Light My Fire Swedish FireSteel 2.0 Scout | etwa 3000 | älteres Produktblatt |
+| Light My Fire Swedish FireSteel 2.0 Army | etwa 12.000 | älteres Produktblatt |
+| Morakniv Fire starter | bis zu 7000 | Produktseite |
+
+Die Tabelle zeigt Beispiele für Herstellerangaben, keine Empfehlung. Bei Light My Fire ist keine Zählmethode angegeben. Laut Hersteller hält der größere Army also viermal so viele Anschläge wie der kleinere Scout.
+
+Wie weit Herstellerangabe und Praxis auseinanderliegen können, zeigt ein Hobbytest der Prepper-Website Trueprepper. Das ist keine Labormessung. Ein härterer Stab kam auf etwa 460 Schläge, bis er etwa 2,8 g verloren hatte, ein weicherer nur auf etwa 190. Für den weicheren Stab nennt der Hersteller 15.000 Anschläge. Der Tester hält das für stark übertrieben.
+
+Für dich heißt das: Vergleiche Größe und, wenn angegeben, Härte.
+
+Der [Lebensdauer-Rechner](../../rechner/#rechner-lebensdauer) schätzt aus nutzbarer Stablänge und Durchmesser, wie lange ein Stab bei deiner Nutzung reicht. Das Ergebnis ist eine Spanne. Den Abtrag pro Zug nimmt er aus diesem Hobbytest, Dichte und Rest-Durchmesser sind Annahmen.
+
+<details class="aufklapp">
+<summary>So lief der Hobbytest ab</summary>
+<div class="aufklapp-inhalt">
+
+Der Tester hat in Zehnerrunden kräftig geschlagen und nach jeder Runde gewogen, bis ein Stab 0,1 oz verloren hatte, also etwa 2,8 g.
+
+</div>
+</details>
+
+## Was ist ein Feuerstahl und woraus besteht er?
+
+Auf dieser Website meint „Feuerstahl“ immer den Ferrocerium-Stab, kurz Ferro-Stab. Ferrocerium ist eine pyrophore Legierung aus Seltenerdmetallen, typisch Mischmetall, und Eisen. Hauptbestandteil des Mischmetalls ist Cer. Ziehst du eine harte, scharfe Kante über den Stab, schabst du Ferrocerium ab. Genau diese Teilchen sind die Funken, nicht der Stahl des Strikers.
+
+Im Handel steht „Feuerstahl“ heute meist für einen Ferrocerium-Stab. Traditionell bezeichnet das Wort aber das Stahlstück des Schlagfeuerzeugs, also den Feuerschläger, den man gegen einen Stein schlägt. Der Begriff ist doppeldeutig. Feuerstab, Ferro Rod, Ferroceriumstab und Mischmetallstab meinen dasselbe: den Ferrocerium-Stab.
+
+Laut dem Survival-Autor John D. McCann ergeben weniger Eisen und mehr Magnesium einen weicheren Stab.
+
+Diese vier Dinge werden leicht verwechselt:
+
+| Produkt | Woraus es besteht | Woher die Funken kommen | Was du zusätzlich brauchst |
+| --- | --- | --- | --- |
+| Feuerstahl | Ferrocerium | Abgeschabtes Ferrocerium | Striker oder eine andere harte, scharfe Kante, dazu Zunder |
+| Magnesium-Feuerstarter | Magnesiumblock mit eingelassenem Stab aus Ferrocerium | Vom eingelassenen Stab. Die Magnesiumspäne sind Brennstoff. | Schaber, Zunder, windgeschützter Platz |
+| Feuerstein und Stahl | Harter Stein mit scharfer Kante und ein Stahlstück | Winzige, erhitzte Stahlteilchen, die der Stein abschält | Zunder, der wenig Hitze aufnimmt und hält, etwa Zunderleinen |
+| Feuerzeug-Zündstein | Ferrocerium | Ferrocerium, das am rauen Stahlrad abgerieben wird | Ein Feuerzeug |
+
+Ein Feuerstahl, dessen Rezeptur Magnesium enthält, ist trotzdem kein Magnesiumblock.
+
+<details class="aufklapp">
+<summary>So nutzt du einen Magnesiumblock</summary>
+<div class="aufklapp-inhalt">
+
+Beim Magnesium-Feuerstarter schabst du windgeschützt ein kleines Häufchen Späne auf den Zunder und zündest es mit Funken vom Stab. Das Magnesium brennt sehr heiß, aber nur kurz. Leg Zunder und Brennmaterial deshalb vorher bereit.
+
+</div>
+</details>
+
+<details class="aufklapp">
+<summary>Mehr zur Rezeptur</summary>
+<div class="aufklapp-inhalt">
+
+Offengelegte Rezepturen handelsüblicher Stäbe habe ich nicht gefunden. Ein paar Zusammenhänge sind trotzdem beschrieben:
+
+- Zugesetztes Magnesium erhöht laut einer Fachstudie (ACS Omega 2022) die Verbrennungswärme und damit die Funkentemperatur.
+- Weichere Stäbe werfen nach McCanns Darstellung größere, weiterbrennende Partikel. Das ist eine Praxisbeschreibung, keine Messung.
+- Laut einem US-Patent können weitere Metalle wie Magnesium zulegiert werden.
+
+</div>
+</details>
+
+<details class="aufklapp">
+<summary>Die Namen im Überblick</summary>
+<div class="aufklapp-inhalt">
+
+Doppeldeutig ist auch „Feuerstein“: Der Duden meint damit sowohl das Gestein (Flint) als auch den Zündstein aus einer Cer-Eisen-Legierung im Feuerzeug.
+
+Natürlicher Feuerstein ist ein Kieselgestein aus Siliciumdioxid und mit Ferrocerium chemisch nicht verwandt.
+
+Englische Namen helfen nur bedingt weiter. Der österreichische Hersteller Treibacher, der Zündsteine unter der Marke „auermetall“ herstellt, nennt seine Produkte laut eigener Angabe je nach Einsatz flintstones, firesteels, firestarters oder ferro rod.
+
+![Speichendiagramm: Namen für den modernen Feuerstahl. Feuerstahl ist der Hauptname, Ferroceriumstab, Mischmetallstab, Feuerstab und Ferro Rod meinen dasselbe, Zündstahl ist doppeldeutig.](../../assets/bilder/feuerstahl-namen.svg)
+
+</div>
+</details>
+
+## Was gilt bei Kälte, Nässe und Lagerung?
+
+- **Kälte:** Laut einem Kongress-Abstract der Physiological Society (2019) ist die manuelle Geschicklichkeit bei Hauttemperaturen unter 15 °C stark beeinträchtigt.
+- **Nässe:** Laut Hersteller funktionieren Feuerstähle auch nass. Unabhängige Belege dafür habe ich nicht gefunden.
+- **Lagerung:** Morakniv empfiehlt, Feuerstarter trocken zu lagern.
+
+<details class="aufklapp">
+<summary>Belege und Einzelheiten</summary>
+<div class="aufklapp-inhalt">
+
+**Kälte:** Gründe sind unter anderem eine geringere Durchblutung von Hand und Fingern, eingeschränkte Gelenkbeweglichkeit, kühlere Muskeln und eine langsamere Nervenleitung. Die Tester von Outdoor Life fanden einen Stab ohne Griff „a little hard to grip“, also etwas schwer zu greifen.
+
+**Nässe:** Light My Fire schreibt beim Army 2in1 „waterproof, works when wet and windy“, Morakniv verspricht Feuer „in any kind of weather“. Der Zunder muss in jedem Fall trocken sein. Das verlangt schon das Survival-Handbuch der US-Army FM 21-76 von 1992, das inzwischen durch neuere Fassungen ersetzt ist.
+
+**Lagerung:** Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfällig für Korrosion und Umwelteinflüsse. Das ist eine Aussage des Anmelders, keine geprüfte Messung. Dazu passt, dass reines Cer an der Luft leicht anläuft und mit Wasser reagiert.
+
+</div>
+</details>
 
 ## Worauf musst du bei der Sicherheit achten?
 
@@ -264,6 +304,4 @@ Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfäl
 - Ob und wo du draußen Feuer machen darfst, klärst du vorher. Mehr dazu im Artikel [Feuer machen: Regeln und Sicherheit](../feuer-machen-regeln-sicherheit/).
 - Kinder schlagen Funken nur mit einem Erwachsenen direkt daneben. Wie du das angehst, steht im Artikel [Feuerstahl mit Kindern: Worauf Eltern achten sollten](../feuerstahl-mit-kindern/). Wie lang der Stab mindestens sein sollte, zeigt der [Rechner zur Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter). Das ersetzt die Aufsicht nicht.
 
-## Was ich selbst teste
-
-Wie ich Produkte grundsätzlich teste, steht auf der Seite [So teste ich](../../testmethode/). Die Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/).
+Die ganze Liste vor dem ersten Funken steht im [Sicherheitscheck](../feuerstahl-benutzen/#worauf-musst-du-bei-der-sicherheit-achten).

@@ -926,10 +926,12 @@ html:lang(en) q[lang='de'] {
   margin-bottom: var(--space-4);
 }
 
-/* The test method (/testmethode/) folds the details of its procedure the same way; print shows them as well. */
+/* The test method (/testmethode/) folds the details of its procedure the same way, the buying guide its longer
+   explanations (.aufklapp-inhalt); print shows them as well. */
 @media print {
   .quellen > .aufklapp::details-content,
-  .methode > .aufklapp::details-content {
+  .methode > .aufklapp::details-content,
+  .prose > .aufklapp:has(> .aufklapp-inhalt)::details-content {
     content-visibility: visible;
   }
 }

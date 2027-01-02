@@ -50,7 +50,8 @@ beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
   Kein Query-String: Das Fragment geht nicht an den Server (Datenschutzerklärung). Kam eine gültige Auswahl im Fragment, zieht
   `history.replaceState` es bei jeder Änderung nach, sonst bleibt die Adresse, wie sie ist. Dann gilt die letzte Wahl auch
   nach dem Sprunglink „Zum Inhalt“, Neuladen und „Zurück“; nur ein neues gültiges Fragment ersetzt sie. „Nach dem
-  Feuerkurs“ verlinkt so mit `alter` und `hand` aus dem Altersrechner (`src/lib/finder-fragment.ts`).
+  Feuerkurs“ verlinkt so mit `alter` und `hand` aus dem Altersrechner (`src/lib/finder-fragment.ts`), der Kauf-Artikel mit
+  `zweck` (fest im Text, 02.01.2027).
 - **Sprachlink** (Entscheidung vom 31.12.2026): Der Link im Kopf zur anderen Sprache trägt die Auswahl aller drei Dropdowns
   als Fragment, in beide Richtungen, sobald eine Auswahl im Fragment mitkam oder der Besucher etwas geändert hat, auch mit
   nach „Zurück“ oder Neuladen wiederhergestellten Werten. Unangetastet und ausgeliefert steht er ohne Fragment. Der Link auf

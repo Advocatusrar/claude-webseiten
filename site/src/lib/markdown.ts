@@ -44,6 +44,16 @@ function linksAbsolut(body: string, seitenUrl: string): string {
   );
 }
 
+/**
+ * The wrapper <div class="aufklapp-inhalt"> inside a <details> only gives the block its padding on the HTML page.
+ * The Markdown version leaves it out, with its closing tag.
+ */
+function ohneAufklappHuelle(body: string): string {
+  return ausserhalbVonCode(body, (text) =>
+    text.replace(/^<div class="aufklapp-inhalt">\n/gm, '').replace(/^<\/div>\n(?=<\/details>)/gm, ''),
+  );
+}
+
 /** Shifts ATX headings so the body starts at "##" (the title is the only "#"). Skips code fences. */
 function ueberschriftenAb2(body: string): string {
   const zeilen = body.split('\n');
@@ -109,7 +119,7 @@ export function artikelAlsMarkdown(
     text,
     SCHNUR_TEXTE[sprache].markdown(`${seitenUrl}#${SCHNUR_ANKER}`),
   );
-  zeilen.push(ueberschriftenAb2(linksAbsolut(ohneMarke, seitenUrl)), '');
+  zeilen.push(ueberschriftenAb2(linksAbsolut(ohneAufklappHuelle(ohneMarke), seitenUrl)), '');
 
   if (d.faq.length > 0) {
     zeilen.push(`## ${ui.faq}`, '');

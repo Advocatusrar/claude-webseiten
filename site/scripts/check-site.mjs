@@ -9,6 +9,10 @@
 //      files hold no ids, so an anchor is matched the way the HTML page forms heading ids
 //      (github-slugger, which Astro uses): lowercase, punctuation removed, spaces to
 //      hyphens, repeated headings numbered -1, -2 ...
+//      One fragment is no anchor: a link to the set finder page of either language may carry a choice
+//      of its dropdowns (#zweck=camping, #alter=9-11&hand=links, src/lib/finder-fragment.ts), in HTML
+//      and in the .md versions. Every field and value must be one the dropdowns of that page offer,
+//      each field at most once; on any other page such a fragment is a missing anchor.
 //  (b) no embedded external resources and no tracking: script, stylesheet, icon, preload,
 //      preconnect, dns-prefetch, prerender, img, iframe, video, audio, source, track, embed,
 //      object, SVG image/use/feImage, the ping attribute, CSS url()/image-set()/@import in
@@ -176,6 +180,39 @@ function hatNoindex(datei) {
   return noindexCache.get(datei);
 }
 
+// The set finder pages of both languages (paths in dist).
+const FINDER_SEITEN = ['set-finder/index.html', 'en/set-finder/index.html'].map((p) => join(DIST, ...p.split('/')));
+
+const auswahlCache = new Map();
+/** The choices the dropdowns of a set finder page offer: data-feld of each <select> -> its option values. */
+function finderAuswahl(datei) {
+  if (!auswahlCache.has(datei)) {
+    const felder = new Map();
+    const html = bereinigen(readFileSync(datei, 'utf8'));
+    for (const m of html.matchAll(/(<select\b[^>]*>)([\s\S]*?)<\/select>/gi)) {
+      const feld = tags(m[1])[0]?.attrs['data-feld'];
+      if (!feld) continue;
+      const werte = tags(m[2]).filter((t) => t.name === 'option' && t.attrs.value !== undefined);
+      felder.set(feld, new Set(werte.map((t) => t.attrs.value)));
+    }
+    auswahlCache.set(datei, felder);
+  }
+  return auswahlCache.get(datei);
+}
+
+/** True if the fragment (without "#") is a choice of the set finder that the page `datei` can take over in full. */
+function istFinderAuswahl(datei, fragment) {
+  if (!FINDER_SEITEN.includes(datei) || !fragment.includes('=')) return false;
+  const felder = finderAuswahl(datei);
+  const gesehen = new Set();
+  return fragment.split('&').every((teil) => {
+    const [, feld, wert] = /^([^=]+)=([^=]+)$/.exec(teil) ?? [];
+    if (feld === undefined || gesehen.has(feld)) return false;
+    gesehen.add(feld);
+    return felder.get(feld)?.has(wert) === true;
+  });
+}
+
 /** Resolves an internal URL to a dist file. Returns { datei } or { fehler }. */
 function aufloesen(href, seitenPfad) {
   let url;
@@ -211,7 +248,8 @@ function aufloesen(href, seitenPfad) {
   } catch {
     return { fehler: 'ungültiger Anker' };
   }
-  if (anker && !ids(datei).has(anker)) return { fehler: `Anker #${anker} fehlt auf der Zielseite` };
+  if (anker && !ids(datei).has(anker) && !istFinderAuswahl(datei, url.hash.slice(1)))
+    return { fehler: `Anker #${anker} fehlt auf der Zielseite` };
   return { datei };
 }
 
