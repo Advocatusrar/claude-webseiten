@@ -58,8 +58,10 @@
 //   delivery would be first by the order but is not the best set (`nurAlternative`), never elsewhere.
 // - The notes on the striker (operator, 1 January 2027, the wording in the tests of the page): the Silent Bushcraft set
 //   up to 14 (with the Sharpal) the note that its rod is actually too soft for this striker, still recommended for
-//   children and teenagers up to 14; from 15 (with the Wildo) none; the Outdoor Ninja The Legend XXXL and the Ödland
-//   XXL 20 cm the note on their striker with one sharp edge (by name here, STRIKER_HINWEIS_SETS); no other set.
+//   children and teenagers up to 14; from 15 (with the Wildo) since 2 January 2027 the note that the Wildo striker
+//   only comes in the set Wildo Fire-Flash Pro Large (`nurImSet`; before, none); the Outdoor Ninja The Legend XXXL and
+//   the Ödland XXL 20 cm the note on their striker with one sharp edge (by name here, STRIKER_HINWEIS_SETS); no other
+//   set.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ALTERSGRUPPEN, HOECHSTES_ALTER } from './altersrechner';
@@ -121,8 +123,11 @@ export const ANDERER_STRIKER_AB_15 = {
   name: { de: 'Silent Bushcraft XXXL + Wildo-Striker', en: 'Silent Bushcraft XXXL + Wildo striker' },
 } as const;
 
-/** The kinds of note on the striker of a set in the set finder (operator, 1 January 2027). */
-export type StrikerHinweis = 'zuWeich' | 'eineKante';
+/**
+ * The kinds of note on the striker of a set in the set finder (operator, 1 January 2027; `nurImSet`, where to get the
+ * other striker from 15, of 2 January 2027).
+ */
+export type StrikerHinweis = 'zuWeich' | 'eineKante' | 'nurImSet';
 /** The sets with the note on their striker with one sharp edge in the set finder, by name (operator, 1 January 2027). */
 export const STRIKER_HINWEIS_SETS = ['Outdoor Ninja The Legend XXXL', 'Ödland XXL 20 cm'];
 
@@ -460,11 +465,13 @@ export function erwartung(gemessen: readonly RohSet[], k: Kombination, sprache: 
       pufferAnnahme: s.pufferAnnahme,
       andererStriker: ab15(k.alter) && s.ab15 !== undefined,
       strikerHinweis:
-        s.name.de === ANDERER_STRIKER_AB_15.set
-          ? 'zuWeich'
-          : STRIKER_HINWEIS_SETS.includes(s.name.de)
-            ? 'eineKante'
-            : undefined,
+        ab15(k.alter) && s.ab15 !== undefined
+          ? 'nurImSet'
+          : s.name.de === ANDERER_STRIKER_AB_15.set
+            ? 'zuWeich'
+            : STRIKER_HINWEIS_SETS.includes(s.name.de)
+              ? 'eineKante'
+              : undefined,
     };
   });
   const runden: string[] = [];

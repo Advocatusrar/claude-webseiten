@@ -4191,11 +4191,12 @@ legend {
   }
 }
 
-/* "Was suchst du?" on the start page: the most frequent wishes as large links, one per row, side by side where there is
-   room. The arrow is decoration (a border drawn as a chevron), so it is not read out. */
+/* "Was suchst du?" on the start page: the most frequent wishes as large links, one per row, two side by side where there
+   is room. At most two, so that four entries never stand as 3 + 1: a column is at least 40 % wide (operator, 2 January
+   2027). The arrow is decoration (a border drawn as a chevron), so it is not read out. */
 .wege {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, 40%)), 1fr));
   gap: var(--space-3);
   list-style: none;
   padding: 0;

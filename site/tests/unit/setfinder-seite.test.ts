@@ -351,6 +351,8 @@ const FALL: Record<
           ['Schnur zu verlängern', url('blog/verbindung-shockcord-worauf-achten/#rechner-schnur')],
         ],
       },
+      // operator, 2 January 2027: where the set is shown with the Wildo striker (from 15), where to get that striker
+      nurImSet: { text: 'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.', links: [] },
     },
     aufsicht: {
       satz: 'Nur mit einem Erwachsenen direkt daneben.',
@@ -438,6 +440,7 @@ const FALL: Record<
           ['lengthening the cord', url('en/blog/paracord-or-shock-cord/#rechner-schnur')],
         ],
       },
+      nurImSet: { text: 'The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.', links: [] },
     },
     aufsicht: {
       satz: 'Only with an adult right beside them.',
@@ -1044,7 +1047,7 @@ describe.each(SPRACHEN)('set finder page, the decisions of 1 January 2027 (%s)',
     expect(genau(inhaltVon(inhalt(), /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div'))).not.toContain(f.nurAlternative);
   });
 
-  it('M2: the Silent Bushcraft XXXL up to 14 with the Sharpal and its note „zu weich“, from 15 with the Wildo striker and no note on the striker, the same card of the 13 sets; places never of more than 13', () => {
+  it('M2: the Silent Bushcraft XXXL up to 14 with the Sharpal and its note „zu weich“, from 15 with the Wildo striker and the note that it only comes in the set Wildo Fire-Flash Pro Large (2 January 2027), the same card of the 13 sets; places never of more than 13', () => {
     const silent = ROH.find((s) => s.name.de === ANDERER_STRIKER_AB_15.set)!;
     const karte = url(setLinks(sprache, ROH)[silent.id]);
     const befund = KOMBINATIONEN.flatMap((k) =>
@@ -1056,7 +1059,7 @@ describe.each(SPRACHEN)('set finder page, the decisions of 1 January 2027 (%s)',
       KOMBINATIONEN.filter((k) => erwartung(ROH, k, sprache).treffer.some((t) => t.id === silent.id)).map((k) => [
         kombiText(k),
         ab15(k.alter) ? ANDERER_STRIKER_AB_15.name[sprache] : silent.name[sprache],
-        ab15(k.alter) ? [] : [f.strikerHinweise.zuWeich.text],
+        ab15(k.alter) ? [f.strikerHinweise.nurImSet.text] : [f.strikerHinweise.zuWeich.text],
       ]),
     );
     // control: up to 14 and from 15 both shown, on both sides of the boundary (12 to 14 and 15 to 17)
@@ -1086,27 +1089,60 @@ describe.each(SPRACHEN)('set finder page, the decisions of 1 January 2027 (%s)',
     ).toBe(true);
   });
 
-  it('M2, M3: the notes on the striker in normal text, as worded, with their links, in exactly the results where the Outdoor Ninja, the Ödland or the Silent Bushcraft up to 14 appear, and nowhere else on the page', () => {
+  it('the note from 15 (2 January 2027) names the one measured set of that name that brings the striker of anderer_striker_ab_15 with its own rod (not a combination such as „Ours Furtif XL + Wildo-Striker“), and the card of the Silent Bushcraft in the comparison ends with the same sentence', async () => {
+    const SET = 'Wildo Fire-Flash Pro Large';
+    expect(f.strikerHinweise.nurImSet.text, 'names the set').toContain(SET);
+    expect(
+      regeln.anderer_striker_ab_15.map((r) => r.striker),
+      'the striker from 15 in src/data/set-regeln.json',
+    ).toEqual([ANDERER_STRIKER_AB_15.striker]);
+    const ordner = new URL('../../src/content/produkte/', import.meta.url);
+    const produkte = readdirSync(ordner)
+      .filter((d) => d.endsWith('.json') && !d.startsWith('_'))
+      .map((d) => JSON.parse(readFileSync(new URL(d, ordner), 'utf8')) as Record<string, unknown>);
+    const sets = produkte.filter((p) => p.kategorie === 'set' && p.name === SET);
+    expect(sets, `the set ${SET}`).toHaveLength(1);
+    const m = sets[0].messungen as { striker?: string; stab?: string } | undefined;
+    expect(m?.striker, 'its striker').toBe(ANDERER_STRIKER_AB_15.striker);
+    expect(m?.stab, 'its rod').toBe('stab-wildo-fire-flash-pro-large');
+    // one source (src/lib/set-hinweise.ts): the card says it too, as the last sentence of its note
+    const vergleich = await container.renderToString(f.vergleich, {
+      request: new Request(seitenUrl(sprache === 'en' ? 'en/comparison/' : 'vergleichstest/')),
+    });
+    const silent = ROH.find((x) => x.name.de === ANDERER_STRIKER_AB_15.set)!.id;
+    const karte = inhaltVon(vergleich, new RegExp(`<li\\b[^>]*\\bid="${silent}"[^>]*>`), 'li');
+    const hinweis = elemente(karte, 'p', 'set-marken-hinweis').map((p) => text(p.inhalt));
+    expect(hinweis, 'the note on the card').toHaveLength(1);
+    expect(hinweis[0].endsWith(` ${f.strikerHinweise.nurImSet.text}`), hinweis[0]).toBe(true);
+    expect(hinweis[0].split(f.strikerHinweise.nurImSet.text), 'once').toHaveLength(2);
+  });
+
+  it('M2, M3: the notes on the striker in normal text, as worded, with their links, in exactly the results where the Outdoor Ninja, the Ödland or the Silent Bushcraft appear (up to 14 „zu weich“, from 15 the Wildo only in its set), and nowhere else on the page', () => {
     const ids = STRIKER_HINWEIS_SETS.map((n) => ROH.find((s) => s.name.de === n)!.id);
+    const silent = ROH.find((x) => x.name.de === ANDERER_STRIKER_AB_15.set)!.id;
     let gesehen = 0;
+    const silentGesehen = new Set<boolean>();
     for (const k of KOMBINATIONEN) {
       const e = ergebnisVon(k);
       for (const s of e.sets) {
         const id = idVon(s.links[0])!;
         const soll = ids.includes(id)
           ? [f.strikerHinweise.eineKante.text]
-          : id === ROH.find((x) => x.name.de === ANDERER_STRIKER_AB_15.set)!.id && !ab15(k.alter)
-            ? [f.strikerHinweise.zuWeich.text]
+          : id === silent
+            ? [ab15(k.alter) ? f.strikerHinweise.nurImSet.text : f.strikerHinweise.zuWeich.text]
             : [];
         if (ids.includes(id)) gesehen++;
+        if (id === silent) silentGesehen.add(ab15(k.alter));
         expect(
           s.strikerHinweise.map((h) => h.text),
           `${kombiText(k)}: ${s.name}`,
         ).toEqual(soll);
       }
     }
-    // control: the Outdoor Ninja and the Ödland are shown (from 18, the bug-out bag and gloves)
+    // control: the Outdoor Ninja and the Ödland are shown (from 18, the bug-out bag and gloves), the Silent Bushcraft
+    // up to 14 and from 15
     expect(gesehen, 'results with the Outdoor Ninja or the Ödland').toBeGreaterThan(1);
+    expect(silentGesehen, 'the Silent Bushcraft up to 14 and from 15').toEqual(new Set([false, true]));
     // not bold, no heading: a paragraph of plain text and links only
     const alle = [...inhalt().matchAll(/<p class="sf-striker-hinweis">([\s\S]*?)<\/p>/g)].map((m) => m[1]);
     expect(alle.length, 'notes on the striker in the page (control)').toBeGreaterThan(0);

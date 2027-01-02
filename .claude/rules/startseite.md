@@ -50,7 +50,9 @@ Betreibers vom 29.12.2026).
 - **Übersichtsfoto (`.set-uebersicht`):** steht allein in voller Breite unter „Sicherheit zuerst“.
 - **„Was suchst du?“** steht darunter: vier Links in dieser Reihenfolge (Entscheidung des Betreibers vom 01.01.2027):
   mit dem Kind üben, „Ich war bei dir im Feuerkurs“ (englisch „I was on your fire-lighting course“, Ziel „Nach dem
-  Feuerkurs“), Linkshänder, Lebensdauer-Rechner `#rechner-lebensdauer`. Kein Video- und kein Herstellereintrag. Darunter die Zielgruppen mit der Überschrift „Einstieg nach Zielgruppe“ als H3. Kein Satz wie
+  Feuerkurs“), Linkshänder, Lebensdauer-Rechner `#rechner-lebensdauer`. Nebeneinander stehen höchstens zwei, am Desktop
+  zwei Reihen mit je zwei, nie drei und einer; auf dem Handy untereinander (Entscheidung vom 02.01.2027; `.wege` in
+  `global.css`: eine Spalte ist mindestens 40 % breit). Kein Video- und kein Herstellereintrag. Darunter die Zielgruppen mit der Überschrift „Einstieg nach Zielgruppe“ als H3. Kein Satz wie
   „Ich suche nach meiner Zielgruppe“. Solange der Linkshänder-Artikel ein Entwurf ist, führt sein Link zur
   Zielgruppenseite „Linkshänder“, danach von selbst zum Artikel. Den Rechner-Kasten gibt es nicht mehr.
 - **Schilder der Zielgruppen** (Entscheidung des Betreibers vom 01.01.2027): Eine Zielgruppe ohne Artikel steht als Text

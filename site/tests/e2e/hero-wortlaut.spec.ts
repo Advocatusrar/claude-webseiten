@@ -40,7 +40,9 @@
 // the leading role" (operator's decision of 30 December 2026; its content: tests/unit/startseite-hauptakteur.test.ts and
 // startseite-hauptakteur.spec.ts), the proof strip, the safety note, the overview photo alone over the full
 // width (div.set-uebersicht), „Was suchst du?“ / "What are you looking for?" in place of the calculators box (four
-// links that can be tapped well, the second to the page after the course since 1 January 2027, then the target groups under the H3 „Einstieg nach Zielgruppe“, the old section at the
+// links that can be tapped well, the second to the page after the course since 1 January 2027; since 2 January 2027
+// (operator) at most two side by side, so on wide screens 2 + 2 and never 3 + 1, also at a middle width, one per row on
+// a phone, and with one link fewer (no Linkshänder link) 2 + 1 with nothing sticking out, WEGE_BREITEN; then the target groups under the H3 „Einstieg nach Zielgruppe“, the old section at the
 // end of the page being gone) and the latest articles. The operator's words that left the hero stand on the page again
 // since 29 December 2026 (his order), word for word, each once and visible: the two questions as the paragraph right
 // below the heading of the proof strip („Selbst gemessen“ / "Measured by me", p.nachweis-fragen; above the numbers on
@@ -1007,6 +1009,67 @@ const WEGE: Record<
   },
 };
 const WEGE_ARTIKEL = { kinder: 'feuerstahl-mit-kindern', linkshaender: 'feuerstahl-fuer-linkshaender' } as const;
+/**
+ * The widths at which the rows of „Was suchst du?“ are measured, in the page load of each start page, the first the width
+ * of its project (projekte.ts: German 360 px, English 1280 px): a phone and two wide widths, one a middle one (960 px,
+ * where 18rem columns alone would give 3 + 1, as at 1280 px). The phone widths lie below WEGE_NEBENEINANDER_AB, the wide
+ * ones above it.
+ */
+const WEGE_BREITEN: Record<Sprache, number[]> = { de: [360, 960, 1280], en: [1280, 960, 390] };
+/**
+ * The widths of WEGE_BREITEN from this one (px) are wide ones, with two links side by side; those below it phones, one
+ * link per row. Where exactly it switches (where two columns of 18rem and the gap fit) is not pinned.
+ */
+const WEGE_NEBENEINANDER_AB = 768;
+
+/**
+ * The rows of the links of „Was suchst du?“ at a width (the page resized to it), as delivered and with the item of the
+ * link `ohne` taken out (put back after; null where it is missing): how many items, how many side by side in each row
+ * (top to bottom), how many columns (left edges), the narrowest and widest item, and whether anything sticks out: an
+ * item past the list, the list past the page or its section, the text of a link past the link.
+ */
+async function wegeReihen(page: Page, breite: number, ohne: string) {
+  // reading the boxes lays the page out at the new width
+  await page.setViewportSize({ width: breite, height: page.viewportSize()?.height ?? 800 });
+  return page.locator('ul.wege').evaluate((ul, ohne) => {
+    const messen = () => {
+      const li = [...ul.querySelectorAll(':scope > li')];
+      const k = li.map((x) => x.getBoundingClientRect());
+      const oben = [...new Set(k.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
+      const liste = ul.getBoundingClientRect();
+      const abschnitt = ul.parentElement!;
+      const st = getComputedStyle(abschnitt);
+      const innen = abschnitt.getBoundingClientRect();
+      const seite = document.documentElement.clientWidth;
+      return {
+        eintraege: li.length,
+        reihen: oben.map((t) => k.filter((r) => Math.round(r.top) === t).length),
+        spalten: new Set(k.map((r) => Math.round(r.left))).size,
+        breiten: { min: Math.min(...k.map((r) => r.width)), max: Math.max(...k.map((r) => r.width)) },
+        ueberstand: {
+          liste:
+            k.some((r) => r.left < liste.left - 0.5 || r.right > liste.right + 0.5) || ul.scrollWidth > ul.clientWidth,
+          seite:
+            liste.left < Math.max(0, innen.left + parseFloat(st.paddingLeft)) - 0.5 ||
+            liste.right > Math.min(seite, innen.right - parseFloat(st.paddingRight)) + 0.5,
+          link: li.some((x) => {
+            const a = x.querySelector('a');
+            return !a || a.scrollWidth > a.clientWidth;
+          }),
+        },
+      };
+    };
+    const alle = messen();
+    const weg = [...ul.children].find((x) => (x.textContent ?? '').trim() === ohne);
+    if (!weg) return { alle, ohneEinen: null };
+    const danach = weg.nextSibling;
+    weg.remove();
+    const ohneEinen = messen();
+    ul.insertBefore(weg, danach);
+    return { alle, ohneEinen };
+  }, ohne);
+}
+
 /** The kind of sentence the operator rejected for „Was suchst du?“ („Ich suche nach meiner Zielgruppe“), either language. */
 const ABGELEHNT = /Ich\s+suche\s+nach\s+meiner\s+Zielgruppe|I(?:’|')m\s+looking\s+for\s+my\s+audience/i;
 
@@ -1202,7 +1265,7 @@ test.describe('Start page: around the hero', () => {
   // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
   for (const f of FASSUNGEN) {
     test(
-      `${f.name}: below the hero the striker section comes first, then the proof strip, the safety note with the overview photo alone right below it, "Was suchst du?" with its four links and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
+      `${f.name}: below the hero the striker section comes first, then the proof strip, the safety note with the overview photo alone right below it, "Was suchst du?" with its four links (at most two side by side, 2 + 2 and never 3 + 1, one per row on a phone, nothing sticking out, with one link fewer too) and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
       EIN_PROJEKT[f.sprache],
       async ({ page, baseURL, request }) => {
         await startseite(page, f);
@@ -1330,6 +1393,38 @@ test.describe('Start page: around the hero', () => {
           expect(unten.zielgruppen).toEqual(CHIPS_DE);
           expect(unten.fuss).toContain(UNTER_DEM_HERO_DE.fussnote);
           expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO_DE.fusslinks));
+        }
+
+        // The rows of „Was suchst du?“ (operator, 2 January 2027), in this page load, last, as it resizes the page: at
+        // each width of WEGE_BREITEN with the links as delivered and with one link fewer (the Linkshänder link, which
+        // the page leaves out while there is neither article nor target group page for it).
+        const gesamt = wege.links.length;
+        expect(gesamt, 'links of "Was suchst du?" (control: four today, so 2 × 2 is measured)').toBe(4);
+        for (const breite of WEGE_BREITEN[f.sprache]) {
+          const { alle, ohneEinen } = await wegeReihen(page, breite, w.linkshaender);
+          expect(ohneEinen, `${breite} px: the item "${w.linkshaender}" taken out`).not.toBeNull();
+          for (const [anzahl, r] of [
+            [gesamt, alle],
+            [gesamt - 1, ohneEinen!],
+          ] as const) {
+            const wo = `${breite} px, ${anzahl} links; ${JSON.stringify(r)}`;
+            expect(r.eintraege, `links (${wo})`).toBe(anzahl);
+            // at most two side by side, filled from the first row: 2 + 2 (never 3 + 1) or 2 + 1; one per row on a phone
+            const zwei = Array.from({ length: Math.ceil(anzahl / 2) }, (_, i) => Math.min(2, anzahl - 2 * i));
+            expect(r.reihen, `links per row (${wo})`).toEqual(
+              breite >= WEGE_NEBENEINANDER_AB ? zwei : Array(anzahl).fill(1),
+            );
+            // the rows in the same columns: as many left edges as links in the first row, with all links each item as
+            // wide as one column (2 × 2); nothing past the list, the page or its link (the longest text wraps)
+            expect(r.spalten, `left edges of the links (${wo})`).toBe(r.reihen[0]);
+            if (anzahl === gesamt)
+              expect(r.breiten.max - r.breiten.min, `widths of the items (${wo})`).toBeLessThanOrEqual(1);
+            expect(r.ueberstand, `past the list, the page or a link (${wo})`).toEqual({
+              liste: false,
+              seite: false,
+              link: false,
+            });
+          }
         }
       },
     );

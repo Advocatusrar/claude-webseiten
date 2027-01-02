@@ -42,7 +42,9 @@ beste Set, bis zu zwei Alternativen, einen Regel-Satz und einen Hinweis.
 - **Hinweis zum Striker** (Entscheidung vom 01.01.2027): in normaler Schrift unter dem Set, aus `STRIKER_HINWEISE` in
   `src/lib/set-hinweise.ts` (eine Quelle mit den Set-Karten, `vergleichstest.md`): beim Silent Bushcraft bis 14 „Stab eigentlich
   zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre trotzdem empfohlen.“, beim Outdoor Ninja und beim Ödland die
-  Empfehlung, den Striker zu ersetzen und die Schnur zu verlängern. Mit dem Wildo-Striker (ab 15) steht beim Silent Bushcraft keiner.
+  Empfehlung, den Striker zu ersetzen und die Schnur zu verlängern. Mit dem Wildo-Striker (ab 15) steht beim Silent Bushcraft
+  „Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.“ (Entscheidung vom 02.01.2027; `finderAndererStriker`,
+  derselbe Satz wie am Ende des Hinweises auf der Karte).
 - **Wirkung der Hand:** Mit den heutigen Daten ändert die Wahl der Hand die Sets nur ab 18 Jahren beim Fluchtrucksack und
   bei den Handschuhen.
 - **Auswahl im Fragment** (Entscheidung vom 31.12.2026): `#alter=9-11&hand=links&zweck=anfaenger` setzt die Dropdowns, beim

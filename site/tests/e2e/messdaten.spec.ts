@@ -441,7 +441,7 @@ const SEITEN = [
     // at the same place the notes on the striker (operator, 1 January 2027), on the Outdoor Ninja without marks.
     markenHinweise: {
       'set-silent-bushcraft-xxxl-sharpal-129n': {
-        text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker.',
+        text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker. Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
         links: [['trotzdem', 'blog/striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab']],
       },
       'set-outdoor-ninja-the-legend-xxxl': {
@@ -498,7 +498,7 @@ const SEITEN = [
     } as Record<string, string>,
     markenHinweise: {
       'set-silent-bushcraft-xxxl-sharpal-129n': {
-        text: 'The rod is actually too soft for this striker: large shavings, few sparks. I still recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker.',
+        text: 'The rod is actually too soft for this striker: large shavings, few sparks. I still recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker. The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.',
         links: [['still', 'en/blog/buying-a-striker/#does-every-striker-suit-every-rod']],
       },
       'set-outdoor-ninja-the-legend-xxxl': {

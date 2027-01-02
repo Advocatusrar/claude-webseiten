@@ -7,7 +7,8 @@
 // MARKEN_HINWEISE is a second note, under the marks of a card (operator, 30 December 2026): what the mark "Für Kinder
 // geeignet" refers to.
 // STRIKER_HINWEISE are the notes on the striker of a set (operator, 1 January 2027), for the card (under the marks, or in
-// their place on a card without marks) and for the set finder (src/components/SetfinderErgebnis.astro).
+// their place on a card without marks) and for the set finder (src/components/SetfinderErgebnis.astro). Where they name
+// the Wildo striker, they say that it only comes in its set (operator, 2 January 2027).
 // An id that is no measured set stops the build (`pruefeSetHinweise`, called by the two comparison pages with the sets
 // of the whole collection).
 import type { Messungen } from './messdaten';
@@ -76,13 +77,27 @@ const ZU_WEICH: Record<Sprache, string> = {
   en: `${pfadeEn.artikel('buying-a-striker')}#does-every-striker-suit-every-rod`,
 };
 
+/** Where to get the Wildo striker, for the Silent Bushcraft XXXL recommended with it (operator, 2 January 2027). */
+const WILDO_NUR_IM_SET: Record<Sprache, string> = {
+  de: 'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
+  en: 'The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.',
+};
+
 /**
  * The notes on the striker by product id. `karte`: on the card of the comparison page (the Ödland has its note in
  * MARKEN_HINWEISE there). `finder`: in the result of the set finder, not where it shows the set with another striker
- * (from 15, `andererStriker`).
+ * (from 15, `andererStriker`); there `finderAndererStriker` stands instead (the striker of `anderer_striker_ab_15` in
+ * src/data/set-regeln.json).
  */
 export const STRIKER_HINWEISE: Readonly<
-  Record<string, { karte?: Record<Sprache, Textteil[]>; finder: Record<Sprache, Textteil[]> }>
+  Record<
+    string,
+    {
+      karte?: Record<Sprache, Textteil[]>;
+      finder: Record<Sprache, Textteil[]>;
+      finderAndererStriker?: Record<Sprache, Textteil[]>;
+    }
+  >
 > = {
   'set-silent-bushcraft-xxxl-sharpal-129n': {
     karte: {
@@ -91,13 +106,13 @@ export const STRIKER_HINWEISE: Readonly<
           text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set ',
         },
         { text: 'trotzdem', pfad: ZU_WEICH.de },
-        { text: ', ab 15 Jahren mit dem Wildo-Striker.' },
+        { text: `, ab 15 Jahren mit dem Wildo-Striker. ${WILDO_NUR_IM_SET.de}` },
       ],
       en: [
         { text: 'The rod is actually too soft for this striker: large shavings, few sparks. I ' },
         { text: 'still', pfad: ZU_WEICH.en },
         {
-          text: ' recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker.',
+          text: ` recommend the set for children and teenagers up to age 14; from age 15, I recommend it with the Wildo striker. ${WILDO_NUR_IM_SET.en}`,
         },
       ],
     },
@@ -113,6 +128,7 @@ export const STRIKER_HINWEISE: Readonly<
         { text: ' for children and teenagers up to age 14.' },
       ],
     },
+    finderAndererStriker: { de: [{ text: WILDO_NUR_IM_SET.de }], en: [{ text: WILDO_NUR_IM_SET.en }] },
   },
   'set-outdoor-ninja-the-legend-xxxl': { karte: EINE_KANTE, finder: EINE_KANTE },
   'set-oedland-xxl-20-cm': { finder: EINE_KANTE },

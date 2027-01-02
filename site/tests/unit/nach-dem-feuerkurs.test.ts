@@ -25,7 +25,9 @@
 //   under which every measured set has „Alle Maße“ with the length and diameter of the rod); each link plain text while
 //   its article is a draft; the data behind it (the Wildo striker's two edges of 5 cm, the two hard rods of
 //   src/data/set-regeln.json, the eight sets of the cord article, and since 2 January 2027 the operator's sentence that
-//   the Wildo striker is not sold on its own, only in the set Wildo Fire-Flash Pro Large: once on the page, that set
+//   the Wildo striker is not sold on its own, only in the set Wildo Fire-Flash Pro Large (since 2 January 2027 „Stand
+//   Januar 2027 gibt es ihn nicht einzeln, …“ / "As of January 2027, it is not sold on its own, …"; the wording before
+//   gone from the page and from the glossary): once on the page, that set
 //   the one of the collection with the Wildo striker and rod, the sentence with its translation in one row of
 //   docs/glossar.md); the mark of the operator's text in the sources (of 1 January 2027, the line with „mindestens 18“ /
 //   "18 or over" of 2 January 2027; the words on the course given by me, „einen Feuerkurs bei mir besucht“ / "a
@@ -246,7 +248,7 @@ const SEITE = {
       h2: 'Das Set aus deinem Kurs',
       bloecke: [
         'Inzwischen benutze ich in meinen Kursen alle meine Sets, aber fast immer mit demselben Striker: dem von Wildo. Für die Stäbe, die ich als hart einschätze, Wildo Fire-Flash Pro Large und Light My Fire Army, nehme ich den Sharpal 129N. Kaufst du dir ein Set, liegt meist ein anderer Striker dabei als im Kurs. Zwei Dinge kannst du daran verbessern:',
-        'Striker: Der Wildo hat zwei scharfe Kanten mit je 5 cm. Einzeln gibt es ihn nicht, nur im Set Wildo Fire-Flash Pro Large. Welche Striker ich sonst empfehle, steht unter Meine drei besten Striker.',
+        'Striker: Der Wildo hat zwei scharfe Kanten mit je 5 cm. Stand Januar 2027 gibt es ihn nicht einzeln, nur im Set Wildo Fire-Flash Pro Large. Welche Striker ich sonst empfehle, steht unter Meine drei besten Striker.',
         'Schnur: Bei allen acht Sets, die ich mit dem Originalstriker geprüft habe, ist die Werksschnur zu kurz, um den Stab ganz zurückzuziehen. Wie lang deine sein muss, zeigt der Schnur-Rechner.',
         'Du weißt nicht mehr, welcher Stab es war? Länge und Durchmesser der gemessenen Stäbe stehen im Vergleichstest unter „Alle Maße“.',
       ],
@@ -277,9 +279,9 @@ const SEITE = {
       produkte: ['Light My Fire Army', 'Sharpal 129N', 'Wildo Fire-Flash Pro Large'],
       /** The number of sharp edges and the edge length of the Wildo striker as the section writes them. */
       kanten: { zahl: 'zwei', cm: '5' },
-      /** The operator's sentence that the Wildo striker comes only in a set (1 January 2027), and the name of that set. */
+      /** The operator's sentence that the Wildo striker comes only in a set (1 January 2027, „Stand Januar 2027“ of 2 January 2027), and the name of that set. */
       einzeln: {
-        satz: 'Einzeln gibt es ihn nicht, nur im Set Wildo Fire-Flash Pro Large.',
+        satz: 'Stand Januar 2027 gibt es ihn nicht einzeln, nur im Set Wildo Fire-Flash Pro Large.',
         set: 'Wildo Fire-Flash Pro Large',
       },
       rechnerSaetze: ['Wie lang deine sein muss, zeigt der Schnur-Rechner.'],
@@ -381,7 +383,7 @@ const SEITE = {
       h2: 'The set from your course',
       bloecke: [
         'These days I use all my sets in my courses, but almost always with the same striker: the one from Wildo. For the rods I consider hard, Wildo Fire-Flash Pro Large and Light My Fire Army, I use the Sharpal 129N. If you buy a set, it usually comes with a different striker from the one on the course. You can improve two things about the set:',
-        'Striker: The Wildo has two sharp edges of 5 cm each. It is not sold on its own, only as part of the Wildo Fire-Flash Pro Large set. Which other strikers I recommend is explained under My three best strikers.',
+        'Striker: The Wildo has two sharp edges of 5 cm each. As of January 2027, it is not sold on its own, only as part of the Wildo Fire-Flash Pro Large set. Which other strikers I recommend is explained under My three best strikers.',
         'Cord: On all eight sets that I checked with the original striker, the original cord is too short to pull the rod back fully. The cord calculator shows how long yours needs to be.',
         'Can’t remember which rod it was? The length and diameter of the measured rods are in the comparison under ‘All dimensions’.',
       ],
@@ -411,7 +413,7 @@ const SEITE = {
       produkte: ['Light My Fire Army', 'Sharpal 129N', 'Wildo Fire-Flash Pro Large'],
       kanten: { zahl: 'two', cm: '5' },
       einzeln: {
-        satz: 'It is not sold on its own, only as part of the Wildo Fire-Flash Pro Large set.',
+        satz: 'As of January 2027, it is not sold on its own, only as part of the Wildo Fire-Flash Pro Large set.',
         set: 'Wildo Fire-Flash Pro Large',
       },
       rechnerSaetze: ['The cord calculator shows how long yours needs to be.'],
@@ -1681,6 +1683,16 @@ describe('the English wordings of 2 January 2027 in docs/glossar.md', () => {
       'You can improve two things about it:',
     ];
     expect(alt.filter((a) => glossar.some((z) => z.includes(a)))).toEqual([]);
+  });
+
+  it('the sentence on the Wildo striker before „Stand Januar 2027“ / "As of January 2027" (2 January 2027) is in no cell of the glossary', () => {
+    const alt = [
+      'Einzeln gibt es ihn nicht, nur im Set Wildo Fire-Flash Pro Large.',
+      'It is not sold on its own, only as part of the Wildo Fire-Flash Pro Large set.',
+    ];
+    expect(alt.filter((a) => glossar.some((z) => zelle(a).test(z)))).toEqual([]);
+    // control: the cell of the current wording is found the same way
+    expect(glossar.some((z) => zelle(SEITE.de.kursSet.einzeln.satz).test(z))).toBe(true);
   });
 });
 
