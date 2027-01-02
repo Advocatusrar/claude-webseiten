@@ -173,7 +173,7 @@ describe('docs/glossar.md: the sentences of the approval of 2 January 2027', () 
       'What to do next: adjust the cord and use the rod properly. How I measure: How I test.',
     ],
     ['Welches Set passt zu dir? Das zeigt der Set-Finder.', 'Which set suits you? The set finder will show you.'],
-    ['Worauf du beim Kauf achtest, steht im Artikel', 'What to look out for when buying is in the article'],
+    ['Worauf du beim Kauf achtest, steht im Artikel', 'What to look for when buying is covered in the article'],
     [
       'Welche Maße die gemessenen Sets haben, zeigt der Vergleichstest.',
       'The comparison shows the dimensions of the measured sets.',

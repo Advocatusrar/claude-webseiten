@@ -1,7 +1,8 @@
 // The choice of the set finder as the fragment of an address, "#alter=9-11&hand=links" (operator, 31 December 2026): the
 // age calculator on "Nach dem Feuerkurs" puts it on the page's link to the set finder, and the target group page for
 // left-handers links the set finder with a fixed one (src/pages/blog/zielgruppe/[zielgruppe].astro,
-// src/pages/en/blog/audience/[audience].astro, operator, 1 January 2027). The set finder reads it and puts it on its
+// src/pages/en/blog/audience/[audience].astro, operator, 1 January 2027); the buying guide
+// links it with a purpose (operator, 2 January 2027). The set finder reads it and puts it on its
 // language link (src/lib/setfinder-client.ts). A fragment, not a query: it is not sent to the server, and the site stores
 // nothing of it. The choice then stands in the address of the page and can stand in the history of the browser; the
 // privacy notice says both (src/texte/datenschutz.md, src/texte/en/privacy.md).

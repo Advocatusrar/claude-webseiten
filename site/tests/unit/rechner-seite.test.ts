@@ -46,8 +46,8 @@
 // - Since 2 January 2027 (operator, M27 27b, .claude/rules/rechner.md) both pages end with a paragraph of their own after
 //   that one: „Welches Set passt zu dir? Das zeigt der Set-Finder. Worauf du beim Kauf achtest, steht im Artikel
 //   Feuerstahl kaufen: Worauf du achten solltest.“ / "Which set suits you? The set finder will show you. What to look
-//   out for when buying is in the article Buying a ferro rod: what to look for." (English as in docs/glossar.md), word
-//   for word, its two links to the set finder and to the article on buying of the language, the title of the link that
+//   for when buying is covered in the article Buying a ferro rod: what to look for." (English as in docs/glossar.md, the
+//   earlier "What to look out for when buying is in the article" gone from the page), word for word, its two links to the set finder and to the article on buying of the language, the title of the link that
 //   of the article (without quotation marks); is that article a draft, the second sentence and its link go, the first
 //   stays; is the article with the cord calculator a draft, the paragraph on the set finder is the only one after the
 //   calculators. The link to the cord calculator carries data-schnur-link (the module that adds the chosen rod,
@@ -820,9 +820,10 @@ const SET_ABSATZ = {
     ],
     sammlung: 'blog',
     kauf: 'feuerstahl-worauf-achten',
+    alt: [] as string[],
   },
   en: {
-    text: 'Which set suits you? The set finder will show you. What to look out for when buying is in the article Buying a ferro rod: what to look for.',
+    text: 'Which set suits you? The set finder will show you. What to look for when buying is covered in the article Buying a ferro rod: what to look for.',
     ohneKauf: 'Which set suits you? The set finder will show you.',
     links: [
       ['set finder', 'en/set-finder/'],
@@ -830,6 +831,8 @@ const SET_ABSATZ = {
     ],
     sammlung: 'blog-en',
     kauf: 'buying-a-ferro-rod',
+    /** The earlier English wording (until 2 January 2027). */
+    alt: ['What to look out for when buying', 'when buying is in the article'],
   },
 } as const;
 
@@ -838,17 +841,17 @@ describe('calculators page: the paragraph on the set finder and the article on b
     ENTWURF.ids = [];
   });
 
-  /** The paragraphs after the calculators, as shown, each with its links (text, address). */
-  const danach = async (sprache: Sprache) => {
-    const inhalt = main(await rendern(FALL[sprache].seite, FALL[sprache].pfad));
-    return elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p').map((p) => ({
+  /** The content of <main> of the rendered calculators page. */
+  const inhaltVon = async (sprache: Sprache) => main(await rendern(FALL[sprache].seite, FALL[sprache].pfad));
+  /** The paragraphs after the calculators in that content, as shown, each with its links (text, address). */
+  const danach = (sprache: Sprache, inhalt: string) =>
+    elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p').map((p) => ({
       text: genau(p.inhalt),
       links: elemente(p.inhalt, 'a').map((a) => [
         genau(a.inhalt),
         new URL(a.attribute.href, seitenUrl(FALL[sprache].pfad)).href,
       ]),
     }));
-  };
 
   it.each(SPRACHEN)(
     '%s: the last paragraph of the page, after the one on the cord calculator, word for word, with its two links; the title that of the article',
@@ -859,13 +862,15 @@ describe('calculators page: the paragraph on the set finder and the article on b
         soll.links[1][0],
         false,
       ]);
-      const absaetze = await danach(sprache);
+      const inhalt = await inhaltVon(sprache);
+      const absaetze = danach(sprache, inhalt);
       expect(absaetze.map((a) => a.text)).toHaveLength(2);
       expect(
         absaetze[0].links.map(([, h]) => h),
         'first the paragraph on the cord calculator',
       ).toEqual([sprache === 'de' ? SCHNUR_ZIEL : SCHNUR_ZIEL_EN]);
       expect(absaetze[1]).toEqual({ text: soll.text, links: soll.links.map(([t, p]) => [t, seitenUrl(p)]) });
+      for (const alt of soll.alt) expect(genau(inhalt), 'the earlier wording').not.toContain(alt);
     },
   );
 
@@ -874,12 +879,11 @@ describe('calculators page: the paragraph on the set finder and the article on b
     async (sprache) => {
       ENTWURF.ids = ['feuerstahl-worauf-achten'];
       const soll = SET_ABSATZ[sprache];
-      const absaetze = await danach(sprache);
-      expect(absaetze.at(-1)).toEqual({
+      const inhalt = await inhaltVon(sprache);
+      expect(danach(sprache, inhalt).at(-1)).toEqual({
         text: soll.ohneKauf,
         links: [[soll.links[0][0], seitenUrl(soll.links[0][1])]],
       });
-      const inhalt = main(await rendern(FALL[sprache].seite, FALL[sprache].pfad));
       expect(inhalt, 'a link to the article on buying').not.toContain(url(soll.links[1][1]));
     },
   );

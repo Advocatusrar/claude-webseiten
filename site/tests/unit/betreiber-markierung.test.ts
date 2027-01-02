@@ -10,7 +10,8 @@
 // comment changes no field). The English article is the translation of the German one.
 // The sentences approved on 30 December 2026 that no other test held (German as the operator approved them, English as
 // in docs/glossar.md), each per language once in its source file, character for character, in its place: the sentence
-// on the set finder in the buying article right after a table, before the paragraph on left-handers; the item on little
+// on the set finder in the buying article right after a table, before the links straight to a purpose (since the
+// structure of 2 January 2027; before, the paragraph on left-handers; kauf-aufbau.test.ts); the item on little
 // hand strength in „Feuerstahl richtig benutzen“ as the last of its list, before the selection rule for children, and
 // the open question it replaced gone; the troubleshooting answer under the question of the case „Funken landen
 // daneben“ (Funkenhilfe.astro); the start of each strike in the test protocol (src/texte/testmethodik.md) between its
@@ -83,13 +84,13 @@ const FREIGABEN: Freigabe[] = [
     datei: 'content/blog/feuerstahl-worauf-achten.md',
     davor: '| ',
     satz: 'Wähle im [Set-Finder](../../set-finder/) Altersgruppe, Hand und Zweck, dann siehst du, welches meiner gemessenen Feuerstahl-Sets am besten passt.',
-    danach: ' Ob Linkshänder',
+    danach: ' Direkt zu deinem Zweck:',
   },
   {
     datei: 'content/blog-en/buying-a-ferro-rod.md',
     davor: '| ',
     satz: 'Choose the age group, hand and purpose in the [set finder](../../set-finder/) and see which of my measured ferro rod sets fits best.',
-    danach: ' Whether left-handers',
+    danach: ' Straight to your purpose:',
     ersetzt: ['Choose your age group'],
   },
   {

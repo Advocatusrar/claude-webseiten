@@ -58,7 +58,10 @@ const KAUFBERATUNG = {
   },
 } as const;
 
-/** At least this many rows in the table (today 9 in each language), so that a heading moved without it fails. */
+/**
+ * At least this many rows in the table (since 2 January 2027 six in each language, exactly so in kauf-aufbau.test.ts),
+ * so that a heading moved without it fails.
+ */
 const MINDESTENS = 3;
 
 /** The buying guide in a language: the German article by its slug, the English one by its `original`. */

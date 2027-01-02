@@ -222,6 +222,8 @@ Jeder Baustein bekommt vorher eine kurze Spezifikation mit Abnahmekriterien.
   selbst schreibt (Arbeitstitel „Was ist ein Feuerstahl?“, frei änderbar). Die Entwürfe (SVG, Alt-Texte, Quellenliste) hat der
   Betreiber in seiner Datei `Neu_feuerstahl-diagramme-einbau.md`, im Repository liegen sie nicht. Alle vier brauchen eine
   englische Fassung und eine direkte Prüfung ihrer Quellen. Das Namensdiagramm aus derselben Datei ist seit #202 im Kauf-Artikel.
+  Hinweis (02.01.2027): Wenn der eigene Artikel „Was ist ein Feuerstahl?“ steht, den Abschnitt „Was ist ein Feuerstahl und
+  woraus besteht er?“ im Kauf-Artikel kürzen und dorthin verlinken.
   - **Zündmittel im Überblick** (Funken, Reibung, chemisch, optisch, Kompression, elektrisch): Für die Einteilung fehlt eine
     Quelle. Der Teil „Funken“ überschneidet sich mit der Tabelle im Kauf-Artikel.
   - **Woraus der Stab besteht** (von den Seltenerdmetallen bis zum Ferrocerium-Stab): Den Kern sagt der Kauf-Artikel schon

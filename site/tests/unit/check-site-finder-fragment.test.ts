@@ -11,8 +11,11 @@
 // letter inside a name or value is decoded there and passes, but „%26“ and „%3D“ separate nothing, so
 // „#alter=ab18%26hand%3Dlinks“ (one field `alter` with the value „ab18&hand=links“) and „#alter%3Dab18“ (a name without
 // value) are missing anchors, reported under the decoded fragment. What the set finder makes of the same fragments is
-// checked here as well, on dropdowns like the synthetic ones. check-site always checks the dist/ next to its own
-// directory, so it runs as a copy in a temporary project with a minimal synthetic dist/, as in check-site-anker.test.ts.
+// checked here as well, on dropdowns like the synthetic ones. That check-site takes a choice only on the set finder
+// pages (not on another page with the same dropdowns), each field once, no empty part or value, in the Markdown
+// versions as well, and the purpose links of the buying guide: check-site-finder.test.ts. check-site always checks the
+// dist/ next to its own directory, so it runs as a copy in a temporary project with a minimal synthetic dist/, as in
+// check-site-anker.test.ts.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

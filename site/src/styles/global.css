@@ -926,10 +926,12 @@ html:lang(en) q[lang='de'] {
   margin-bottom: var(--space-4);
 }
 
-/* The test method (/testmethode/) folds the details of its procedure the same way; print shows them as well. */
+/* The test method (/testmethode/) folds the details of its procedure the same way, the buying guide its longer
+   explanations (.aufklapp-inhalt); print shows them as well. */
 @media print {
   .quellen > .aufklapp::details-content,
-  .methode > .aufklapp::details-content {
+  .methode > .aufklapp::details-content,
+  .prose > .aufklapp:has(> .aufklapp-inhalt)::details-content {
     content-visibility: visible;
   }
 }
@@ -4930,7 +4932,7 @@ legend {
 }
 
 /* The three dropdowns one below the other on small screens (label above, field at least 44 px high), side by side from
-   48rem. The page is kept short on a phone (at most about 1550 px): tight line heights and spacing in the result. */
+   48rem. The page is kept short on a phone (at most 1620 px in German, 1600 px in English): tight line heights and spacing in the result. */
 .sf-auswahl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

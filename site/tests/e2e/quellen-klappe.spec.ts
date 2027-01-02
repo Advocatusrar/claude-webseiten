@@ -15,10 +15,23 @@
 // rule .methode > .aufklapp in global.css): on /testmethode/ (mobil-hell) the six blocks are closed as loaded with their
 // content hidden, print (emulated, the blocks left closed) shows the content of every block, a click on each summary
 // opens it, and with all six open the page passes axe. Which sections fold and how: tests/unit/testmethode.test.ts.
+// The buying article folds longer explanations in the text the same way (structure of 2 January 2027, the print rule
+// .prose > .aufklapp:has(> .aufklapp-inhalt) in global.css): German in mobil-hell (the markup of both languages, each
+// new block with its wrapper .aufklapp-inhalt: tests/unit/kauf-aufbau.test.ts), its folded blocks of the text closed as
+// loaded with their content hidden; in print (emulated, the blocks left closed) the five with the wrapper show their
+// content and stay closed, the table of the five striker values (no wrapper; the chart above it shows the same values)
+// stays hidden; on screen again all hidden. The source list of the article is left to the first test above; a click
+// on each block: kauf-artikel.spec.ts.
+// Print opens nothing else: on the calculators page (the folded blocks of the calculators, with the wrapper, in
+// section.rechner), on the first German product page (with the wrapper, in section.abschnitt) and in the cord article
+// (the tables under its charts, .prose > .aufklapp without the wrapper, plus its calculator) every details stays
+// closed with its content hidden in print, as on screen (mobil-hell, one page load each; a folded source list, which
+// print shows, left aside).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { artikelPfad, quellenVon, veroeffentlichte } from './artikelquellen';
 import type { Sprache } from './hilfen';
+import { produkttexteAusQuellen } from './produktquellen';
 import { EIN_PROJEKT } from './projekte';
 
 /** The operator's threshold, written out: lists with more than this many sources are collapsed. */
@@ -143,5 +156,93 @@ test(
     for (const summary of await page.locator('main details.aufklapp > summary').all()) await summary.click();
     await expect.poll(() => bloecke(page), 'opened by click').toEqual(alle(true, true));
     expect(await axe(page), `/${METHODE.pfad} with every block open`).toEqual([]);
+  },
+);
+
+/**
+ * Each details matching `auswahl` as shown: its summary, whether it is open and whether anything but the summary is
+ * visible with a box of its own.
+ */
+const klappenIn = (page: Page, auswahl: string) =>
+  page.locator(auswahl).evaluateAll((alle) =>
+    alle.map((d) => ({
+      summary: d.querySelector(':scope > summary')?.textContent?.trim() ?? '',
+      offen: (d as HTMLDetailsElement).open,
+      sichtbar: [...d.children].some((k) => {
+        if (k.tagName === 'SUMMARY') return false;
+        const r = k.getBoundingClientRect();
+        return k.checkVisibility() && r.width > 0 && r.height > 0;
+      }),
+    })),
+  );
+
+/** The folded blocks in the text of the buying article, in order, and whether print shows their content (written out). */
+const KAUF = {
+  id: 'feuerstahl-worauf-achten',
+  klappen: [
+    ['Die fünf Werte als Tabelle', false],
+    ['So lief der Hobbytest ab', true],
+    ['So nutzt du einen Magnesiumblock', true],
+    ['Mehr zur Rezeptur', true],
+    ['Die Namen im Überblick', true],
+    ['Belege und Einzelheiten', true],
+  ] as [string, boolean][],
+};
+
+test(
+  'buying article: the folded blocks of the text closed as loaded, the five with the wrapper show their content in print, the table stays hidden',
+  EIN_PROJEKT.de,
+  async ({ page }) => {
+    const artikel = veroeffentlichte('de').find((a) => a.id === KAUF.id);
+    expect(artikel, `published article ${KAUF.id}`).toBeDefined();
+    const alle = (druck: boolean) =>
+      KAUF.klappen.map(([summary, imDruck]) => ({ summary, offen: false, sichtbar: druck && imDruck }));
+    await page.goto(artikelPfad(artikel!));
+    const auswahl = 'main article .prose details';
+    expect(await klappenIn(page, auswahl), 'as loaded').toEqual(alle(false));
+
+    await page.emulateMedia({ media: 'print' });
+    await expect.poll(() => klappenIn(page, auswahl), 'in print, not opened').toEqual(alle(true));
+    await page.emulateMedia({ media: 'screen' });
+    await expect.poll(() => klappenIn(page, auswahl), 'on screen again').toEqual(alle(false));
+  },
+);
+
+/**
+ * Pages with folded blocks that print leaves closed, and the shape of the blocks each page must have (control). A folded
+ * source list, which print shows (first test above), is left out.
+ */
+const ZU_AUSWAHL = 'main details:not(section.quellen > details)';
+const ZU_IM_DRUCK: { pfad: string; form: string }[] = [
+  { pfad: 'rechner/', form: 'main section.rechner > details.aufklapp:has(> .aufklapp-inhalt)' },
+  {
+    pfad: produkttexteAusQuellen('de')[0]?.pfad ?? 'vergleichstest/(no product text)/',
+    form: 'main section.abschnitt > details.aufklapp:has(> .aufklapp-inhalt)',
+  },
+  {
+    pfad: 'blog/verbindung-shockcord-worauf-achten/',
+    form: 'main .prose > details.aufklapp:not(:has(> .aufklapp-inhalt))',
+  },
+];
+
+test(
+  'print opens no folded block on the calculators page, a product page or in the cord article',
+  EIN_PROJEKT.de,
+  async ({ page }) => {
+    for (const { pfad, form } of ZU_IM_DRUCK) {
+      await page.emulateMedia({ media: 'screen' });
+      await page.goto(pfad);
+      expect(await page.locator(form).count(), `/${pfad}: ${form}`).toBeGreaterThan(0);
+      const geladen = await klappenIn(page, ZU_AUSWAHL);
+      expect(
+        geladen.filter((k) => k.offen || k.sichtbar).map((k) => k.summary),
+        `/${pfad}: open or shown as loaded`,
+      ).toEqual([]);
+
+      await page.emulateMedia({ media: 'print' });
+      // the condition: the page answers the print media (the styles follow at the next query), then compare
+      await expect.poll(() => page.evaluate(() => matchMedia('print').matches), `/${pfad}: print`).toBe(true);
+      expect(await klappenIn(page, ZU_AUSWAHL), `/${pfad}: in print`).toEqual(geladen);
+    }
   },
 );
