@@ -14,6 +14,8 @@
 //   keep the wide frame (control: their heading starts further left). The tables of the test method, among them the
 //   one with five columns, do not scroll sideways at 390, 1280 and 1920 px and are as wide as its text column on the
 //   desktop (with the wide frame they were as wide: the text column of .prose, 70ch).
+// - The same text column on /unnuetzes-wissen/ and /en/useless-knowledge/ (operator, 2 January 2027): at 1280 and
+//   1920 px their heading and first paragraph start and end where those of the article of the language do.
 // Layout and computed styles only, set widths: each test in one project (projekte.ts).
 import { expect, test, type Page } from '@playwright/test';
 import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
@@ -231,6 +233,52 @@ test(
           .soft(r[b].h1![0], `${pfad} at ${b} px: the heading left of that of the articles (${artikelLinks[b]} px)`)
           .toBeLessThan(artikelLinks[b] - 50);
       }
+    }
+  },
+);
+
+/** The useless knowledge per language, with the article whose text column it has (2 January 2027). */
+const WISSEN = [
+  { seite: 'unnuetzes-wissen/', artikel: 'blog/feuerstahl-benutzen/' },
+  { seite: 'en/useless-knowledge/', artikel: 'en/blog/how-to-use-a-ferro-rod/' },
+];
+
+test(
+  'the useless knowledge has the text column of the articles at 1280 and 1920 px, in both languages',
+  { tag: NUR_DESKTOP_DUNKEL },
+  async ({ page }) => {
+    /** Left and right edge of the heading and of the first paragraph of the text, per width, one page load. */
+    const kanten = async (pfad: string) => {
+      await page.setViewportSize({ width: BREITEN_SPALTE[0], height: 900 });
+      await page.goto(pfad);
+      const je: Record<number, { h1: number[] | null; absatz: number[] | null }> = {};
+      for (const b of BREITEN_SPALTE) {
+        await page.setViewportSize({ width: b, height: 900 });
+        je[b] = await page.evaluate(() => {
+          const kante = (e: Element | null) => {
+            const k = e?.getBoundingClientRect();
+            return k ? [k.left, k.right] : null;
+          };
+          return {
+            h1: kante(document.querySelector('main h1')),
+            absatz: kante(document.querySelector('main .prose p')),
+          };
+        });
+      }
+      return je;
+    };
+    const gleich = (a: number[] | null, b: number[] | null) =>
+      !!a && !!b && a.every((x, i) => Math.abs(x - b[i]) <= TOLERANZ);
+    for (const { seite, artikel } of WISSEN) {
+      const w = await kanten(seite);
+      const a = await kanten(artikel);
+      for (const b of BREITEN_SPALTE)
+        expect
+          .soft(
+            { h1: gleich(w[b].h1, a[b].h1), absatz: gleich(w[b].absatz, a[b].absatz) },
+            `${seite} and ${artikel} at ${b} px: heading ${JSON.stringify(w[b].h1)} / ${JSON.stringify(a[b].h1)}, paragraph ${JSON.stringify(w[b].absatz)} / ${JSON.stringify(a[b].absatz)}`,
+          )
+          .toEqual({ h1: true, absatz: true });
     }
   },
 );

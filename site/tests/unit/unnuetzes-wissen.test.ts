@@ -41,6 +41,10 @@
 // - the page title (operator's approval of 1 January 2027, M28 28c), written out: „Unnützes Wissen zu Feuerstahl und
 //   Striker“ / "Useless knowledge: ferro rods and strikers" in <title> (with the site name after " | ", at most 60
 //   characters) and og:title (without it); the H1, the WebPage, the menu name and llms.txt keep theirs.
+// - the text column (operator, 2 January 2027): in both languages the main content stands in the narrow frame of the
+//   articles, one <div class="container schmal"> right inside <main> that holds the breadcrumbs and the text, as on the
+//   article pages (their template, the control); no wide frame besides it. Where that puts the text on the screen:
+//   tests/e2e/aufklapper.spec.ts.
 // The rest of the wording of the frame (meta description, the lead-in of the examples) is left to the page: the texts of
 // the entries are compared with the data, not written out here. Only the length of the meta description is checked (50 to
 // 155 characters, as for the other pages with a description of their own; og:description the same). That the English
@@ -48,6 +52,7 @@
 // sprachen.ts), the switcher and hreflang of the delivered pair, and the date format of every <time>:
 // tests/e2e/sprachen.spec.ts; that both are in the sitemap, accessible and do not scroll sideways: seiten.spec.ts; no
 // external resource (script, stylesheet, image ...): check-site (b) for every page in dist/ (npm test).
+import { readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { SITE_URL as GEBAUTE_ADRESSE } from '../../adresse.mjs';
@@ -478,6 +483,33 @@ describe.each(SPRACHEN)('the %s page', (sprache) => {
       publisher: sprache === 'de' ? 'Funken & Stahl' : 'Sparks & Steel',
     });
   });
+});
+
+describe('the text column of the articles (2 January 2027)', () => {
+  /** The class lists of the elements with the class „container“ in a piece of HTML. */
+  const rahmen = (h: string) =>
+    tags(h, 'div')
+      .map((d) => d.class ?? '')
+      .filter((k) => k.split(/\s+/).includes('container'));
+
+  it('the article pages have it (control)', () => {
+    for (const vorlage of ['blog/[...slug].astro', 'en/blog/[...slug].astro']) {
+      const quelle = readFileSync(new URL(`../../src/pages/${vorlage}`, import.meta.url), 'utf8');
+      expect(rahmen(quelle), vorlage).toEqual(['container schmal']);
+    }
+  });
+
+  it.each(SPRACHEN)(
+    '%s: one narrow frame right inside the main content, with the breadcrumbs and the text',
+    async (sprache) => {
+      const main = hauptteil(await seite(sprache));
+      expect(rahmen(main), 'frames in the main content').toEqual(['container schmal']);
+      const innen = element(main, /<div\b[^>]*class="container schmal"[^>]*>/, 'div');
+      expect(main.replace(/^<main\b[^>]*>\s*/, '').startsWith(innen), 'right inside <main>').toBe(true);
+      expect(innen, 'the breadcrumbs inside').toMatch(/<nav\b[^>]*class="krumen"/);
+      expect(innen, 'the text inside').toContain('<div class="prose">');
+    },
+  );
 });
 
 describe('the pair of pages', () => {

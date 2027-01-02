@@ -1,7 +1,8 @@
 ---
 paths:
   - 'site/src/components/Messdaten.astro'
-  - 'site/src/pages/**/{vergleichstest,comparison,testmethode,test-method}.astro'
+  - 'site/src/pages/**/{vergleichstest,comparison,testmethode,test-method,unnuetzes-wissen,useless-knowledge}.astro'
+  - 'site/src/components/UnnuetzesWissen.astro'
   - 'site/src/lib/{messdaten,set-fotos,set-hinweise,methode}.ts'
   - 'site/src/texte/**/testmethodik.md'
   - 'site/src/styles/global.css'
@@ -110,7 +111,8 @@ Die ausführliche Testmethode steht nur auf `/testmethode/` und `/en/test-method
 `tests/unit/testmethode.test.ts` entfallen.
 
 **Textspalte** (Entscheidung vom 02.01.2027): Beide Seiten nutzen `container schmal` wie die Artikel, damit der Text bei
-gleicher Fensterbreite an derselben Stelle beginnt. Rechner, Vergleichstest und Set-Finder behalten den breiten Rahmen.
+gleicher Fensterbreite an derselben Stelle beginnt. Ebenso `/unnuetzes-wissen/` und `/en/useless-knowledge/`. Rechner,
+Vergleichstest und Set-Finder behalten den breiten Rahmen.
 
 **Überschrift der Seite** (Entscheidung vom 01.01.2027): Die H1 von `/testmethode/` lautet „So teste ich Feuerstahl und
 Striker“ (englisch „How I test ferro rods and strikers“). Menü, Brotkrume, Fußzeile und der Abschnitt im Vergleichstest
