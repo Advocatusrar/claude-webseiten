@@ -20,10 +20,11 @@
 //     (`schnurmessung: keine-schnur`); it is the only set whose rod has no hole, so the row names every set this
 //     applies to; the set is rated child-friendly;
 // (5) stand and updatedDate 1 January 2027 in the articles on children; in both articles on paracord 2 January 2027
-//     (the operator's approval of that day, the sentence on the comparison at the end of „Fazit“,
-//     links-naechste-seite.test.ts), and their marker of the operator with the date of this approval and of that one
-//     („Änderungen freigegeben am 2026-12-28, 2027-01-01 und 2027-01-02“), once, in the front matter only, the fields
-//     read as before; the articles on children without a marker (none was approved for them);
+//     (two changes of that day: the operator's confirmation that the holes of the table are his own measurements, and
+//     his approval of the sentence on the comparison at the end of „Fazit“, links-naechste-seite.test.ts) and their
+//     marker of the operator with the dates of his approvals and changes („Änderungen freigegeben am 2026-12-28,
+//     2027-01-01 und 2027-01-02“), once, in the front matter only, the fields read as before; the articles on children
+//     without a marker (none was approved for them);
 // (6) one row of docs/glossar.md pairs each German sentence (link words without the target) with its English one.
 // The delivered pages: sprachen.spec.ts, ich-form.spec.ts, technik.spec.ts, tabellen-anzeige.spec.ts; the link and its
 // anchor in the build: scripts/check-site.mjs (npm test); the links of the Markdown versions: email.spec.ts.
@@ -208,7 +209,7 @@ describe.each(['de', 'en'] as const)('the exception for children in the article 
     }
   });
 
-  it('the marker of the operator names the approval of 1 January 2027 and that of 2 January 2027, once, in the front matter only; stand and updatedDate 2 January 2027', () => {
+  it('the marker of the operator names the approvals of 28 December 2026, 1 and 2 January 2027, once, in the front matter only; stand and updatedDate 2 January 2027', () => {
     expect(
       q.kopf.split(/\r?\n/).filter((z) => /TEXT VOM BETREIBER/.test(z)),
       'the marker',

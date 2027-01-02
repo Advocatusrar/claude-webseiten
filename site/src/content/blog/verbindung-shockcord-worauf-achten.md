@@ -128,7 +128,7 @@ Das gilt für undehnbare Schnur. Shockcord wird beim Durchziehen dünner.
 <details class="aufklapp">
 <summary>Die Lochmaße als Tabelle</summary>
 
-Tabelle: Lochdurchmesser und dickste passende Schnur, gerechnet für undehnbare Schnur, 425er am Wildo-Striker selbst ausprobiert (Löcher aus einem Foto vermessen)
+Tabelle: Lochdurchmesser und dickste passende Schnur, gerechnet für undehnbare Schnur, 425er am Wildo-Striker selbst ausprobiert (Löcher selbst gemessen)
 
 | Set | Loch am Stab | Loch am Striker | Dickste Schnur von 2,4, 3 und 4 mm |
 | --- | --- | --- | --- |

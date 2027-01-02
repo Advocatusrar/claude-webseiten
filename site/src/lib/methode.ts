@@ -8,7 +8,7 @@
  * Date of the last change of the test method text, shown in the footer of both test method pages ("Stand dieser
  * Seite" / "Page last checked"). Set it anew with every change of content in testmethodik.md.
  */
-export const METHODE_STAND = new Date('2026-12-31');
+export const METHODE_STAND = new Date('2027-01-02');
 
 const maskiert = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

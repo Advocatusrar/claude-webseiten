@@ -68,6 +68,12 @@ quellen:
   - titel: "Trueprepper: Best Ferro Rods (hobby test, not a laboratory; page with affiliate links)"
     url: "https://trueprepper.com/best-ferro-rod/"
     abgerufen: 2026-10-22
+  - titel: "GearJunkie, Sean McCoy: Fire-Starter Face Off: Lighters, Matches, Ferro Rods (test from 2016; page with affiliate links)"
+    url: "https://gearjunkie.com/best-camp-emergency-match-lighter-fire-starter"
+    abgerufen: 2027-01-02
+  - titel: "CNN Underscored: The best fire starters in 2026, tried and tested (page with shop links)"
+    url: "https://amp.cnn.com/cnn/cnn-underscored/reviews/best-fire-starter"
+    abgerufen: 2027-01-02
   - titel: "US Patent 8,186,995 B2: Survival tool fire starter with mischmetal flint rod"
     url: "https://patents.google.com/patent/US8186995B2/en"
     abgerufen: 2026-10-22
@@ -261,7 +267,7 @@ English names are only of limited help. The Austrian manufacturer Treibacher, wh
 ## What applies in the cold, in wet conditions and in storage?
 
 - **Cold:** According to a conference abstract from The Physiological Society (2019), manual dexterity is severely impaired at skin temperatures below 15 °C.
-- **Wet conditions:** According to the manufacturers, ferro rods also work when wet. I have not found any independent evidence for this.
+- **Wet conditions:** According to the manufacturers, ferro rods also work when wet. In two tests, this worked only to a limited extent. So wipe a wet rod dry first.
 - **Storage:** Morakniv recommends storing fire starters in a dry place.
 
 <details class="aufklapp">
@@ -270,7 +276,7 @@ English names are only of limited help. The Austrian manufacturer Treibacher, wh
 
 **Cold:** The reasons include reduced blood flow to the hand and fingers, restricted joint mobility, cooler muscles and slower nerve conduction. The testers at Outdoor Life found a rod without a handle ‘a little hard to grip’.
 
-**Wet conditions:** Light My Fire writes ‘waterproof, works when wet and windy’ for the Army 2in1, and Morakniv promises fire ‘in any kind of weather’. The tinder must be dry in any case. The US Army survival manual FM 21-76 from 1992, since superseded by newer editions, already required this.
+**Wet conditions:** Light My Fire writes ‘waterproof, works when wet and windy’ for the Army 2in1, and Morakniv promises fire ‘in any kind of weather’. In the GearJunkie test, the UST Sparkie fire starter was ‘useless’ when soaked. Wiped with a dry cloth, it worked again straight away. CNN Underscored dunked 13 fire starters in water. After that, most needed more than 20 strikes before the tinder caught fire, or had to dry first. The tinder must be dry in any case. The US Army survival manual FM 21-76 from 1992, since superseded by newer editions, already required this.
 
 **Storage:** A US patent for a survival tool describes ignition rods as highly susceptible to corrosion and environmental influences. This is a statement by the applicant, not a verified measurement. This is consistent with the fact that pure cerium tarnishes easily in air and reacts with water.
 

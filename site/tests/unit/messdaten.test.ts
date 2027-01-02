@@ -55,7 +55,9 @@
 //   on the pages (operator's decision of 11 December 2026: its basis is mixed, it stays in the product files only); the
 //   boxes inside the section of the cards are no landmarks of their own (div, not aside); the sentences on the dates of
 //   the data under the cards, with changed data too (one rod, a missing date, nothing to say; no sentence on rod
-//   diameters from a photo since 17 December 2026: the line "Herkunft Durchmesser" of the block "Stab" says it); the
+//   diameters from a photo since 17 December 2026: the line "Herkunft Durchmesser" of the block "Stab" says it; since
+//   2 January 2027 every diameter and hole of the real data is my own measurement, the operator's confirmation, so the
+//   real data have no sentence on the hole diameters either and a photo only comes with changed data); the
 //   status box names the counts of the measurements in one sentence, without a link and without a word on ignition
 //   tests, also beside a product with a test of its own (operator's decision of 17 December 2026);
 //   the meta description names a "Produktübersicht" / "product overview" with the counts, no table (decision 2 of
@@ -280,6 +282,8 @@ const MINDESTSCHNUR =
 /** A value in both languages; one argument: the same text in both. */
 const p = (de: string, en = de) => ({ de, en });
 const LEER = p('keine Angabe', 'no data');
+/** The line „Herkunft Durchmesser“ of the block „Stab“: every rod since 2 January 2027 (operator), and a photo (changed data). */
+const EIGEN = p('eigene Messung', 'my own measurement');
 const FOTO = p('aus einem Foto vermessen', 'measured from a photo');
 
 /**
@@ -302,7 +306,7 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       griffstrecke: p('11 bis 12', '11 to 12'),
       rest: p('0'),
       durchmesser: p('12,53', '12.53'),
-      herkunft: FOTO,
+      herkunft: EIGEN,
       loch: p('3,84', '3.84'),
       // The sentence on the volume basis moved to herkunft_intern (the volume is not shown).
       hinweis: p('Paracordverlängerung als Bereich 6 bis 7 cm.', 'Paracord extension as a range of 6 to 7 cm.'),
@@ -318,7 +322,7 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       griffstrecke: p('11,5', '11.5'),
       rest: p('0,1', '0.1'),
       durchmesser: p('12,9', '12.9'),
-      herkunft: FOTO,
+      herkunft: EIGEN,
       loch: LEER,
       hinweis: p('Kein Schnurloch. Rundungsrest 0,1 cm.', 'No cord hole. Rounding difference 0.1 cm.'),
     },
@@ -354,7 +358,7 @@ const PRUEFLISTE: Record<Tabelle, Record<string, Record<string, { de: string; en
       anteil: p('54'),
       rest: p('0,3', '0.3'),
       durchmesser: p('12,71', '12.71'),
-      herkunft: FOTO,
+      herkunft: EIGEN,
       hinweis: p('Rundungsrest 0,3 cm.', 'Rounding difference 0.3 cm.'),
     },
     'stab-outdoor-ninja-the-legend-xxxl': { durchmesser: p('18,84', '18.84'), anteil: p('53') },
@@ -540,10 +544,11 @@ const FALL = {
     getestet: /getestet|Testergebnis/i,
     zahl: /^(?:−?\d+(?:,\d+)?(?: bis −?\d+(?:,\d+)?)?|keine Angabe)$/,
     datenstand: [
-      'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026.',
+      // Since 2 January 2027 (operator): the diameters of Ödland, Ember Rock, Newaner and Silent Bushcraft from his
+      // measurement sheet of 22 November 2026, and no sentence on the hole diameters (all of them his own measurements).
+      'Datenstand Stäbe: Längen, Griffe und Paracordverlängerungen 21. November 2026; Durchmesser 10. November 2026 und 22. November 2026.',
       'Datenstand Striker: Griffe und Paracordverlängerungen 22. November 2026; Kanten 29. September 2026.',
       'Datenstand Schnur: 22. November 2026.',
-      'Die Lochdurchmesser habe ich aus einem Foto vermessen.',
     ],
   },
   en: {
@@ -573,10 +578,9 @@ const FALL = {
     getestet: /\btested\b|\btest results?\b/i,
     zahl: /^(?:−?\d+(?:\.\d+)?(?: to −?\d+(?:\.\d+)?)?|no data)$/,
     datenstand: [
-      'Rod data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026.',
+      'Rod data as of: lengths, handles and paracord extensions 21 November 2026; diameters 10 November 2026 and 22 November 2026.',
       'Striker data as of: handles and paracord extensions 22 November 2026; edges 29 September 2026.',
       'Cord data as of: 22 November 2026.',
-      'I measured the hole diameters from a photo.',
     ],
   },
 } as const;
@@ -3107,7 +3111,9 @@ describe('sentences on the dates of the data under the cards, with changed data'
   type Saetze = Record<Tabelle, string[]>;
   // `loch`: the one sentence on the hole diameters of rods and strikers together, after the sentences of the tables.
   // Where the rod diameters come from (own measurement or photo) has no sentence of its own since 17 December 2026 (the
-  // mark "aus Foto" / "from photo" stands at each such value): the scenarios that change it check that none appears.
+  // line "Herkunft Durchmesser" of the block "Stab" says it): the scenarios that change it check that none appears.
+  // Since 2 January 2027 (operator) every diameter and hole of the real data is an own measurement: the scenarios give
+  // some of them a photo.
   const SZENARIEN: {
     fall: string;
     aendern: (liste: Produkt[]) => void;
@@ -3118,11 +3124,12 @@ describe('sentences on the dates of the data under the cards, with changed data'
     {
       fall: 'one rod diameter from a photo, no date of the diameters, two dates of the lengths, some striker holes from a photo, no date of the edges, no date of the cords',
       aendern: (liste) => {
-        for (const id of ['stab-ember-rock-xxl', 'stab-newaner-xxl-ohne-holzgriff', 'stab-silent-bushcraft-xxxl'])
-          von(liste, id).durchmesser_herkunft = 'eigene-messung';
+        von(liste, 'stab-oedland-xxl-20-cm').durchmesser_herkunft = 'foto';
         for (const m of alle(liste, 'feuerstahl')) delete m.stand.durchmesser;
         von(liste, 'stab-bushmen-hardy-xl').stand.laengen = new Date('2026-11-22');
         for (const m of alle(liste, 'striker')) delete m.stand.kanten;
+        // every striker hole from a photo but that of the Sharpal
+        for (const m of alle(liste, 'striker')) if (m.loch_mm !== undefined) m.loch_herkunft = 'foto';
         von(liste, 'striker-sharpal-129n').loch_herkunft = 'eigene-messung';
         for (const m of alle(liste, 'set')) delete m.stand.griffe;
       },
@@ -3187,8 +3194,8 @@ describe('sentences on the dates of the data under the cards, with changed data'
     {
       fall: 'no rod diameter from a photo, some rod holes from a photo',
       aendern: (liste) => {
-        for (const m of alle(liste, 'feuerstahl'))
-          if (m.durchmesser_mm !== undefined) m.durchmesser_herkunft = 'eigene-messung';
+        // every rod hole from a photo but that of the Bushmen; the diameters and the striker holes as in the real data
+        for (const m of alle(liste, 'feuerstahl')) if (m.loch_mm !== undefined) m.loch_herkunft = 'foto';
         von(liste, 'stab-bushmen-hardy-xl').loch_herkunft = 'eigene-messung';
       },
       de: {
@@ -3684,9 +3691,22 @@ describe.each(SPRACHEN)('every value of every rod, striker and set in its place 
     // A second set without cord (its buffer stays in the file) and a set without a buffer.
     m('set-wildo-fire-flash-pro-large').schnurmessung = 'keine-schnur';
     delete m('set-oedland-xxl-20-cm').puffer_cm;
+    // A diameter from a photo, which no rod of the real data has since 2 January 2027 (operator).
+    m('stab-newaner-xxl-ohne-holzgriff').durchmesser_herkunft = 'foto';
     stand.produkte = produkte;
     const liste = karten(messteil(await rendern(sprache)));
     for (const karte of liste) expect(istSatz(karte), karte.id).toEqual(sollSatz(produkte, karte.id, sprache));
+    // Control of the photo: the line "Herkunft Durchmesser" of the Newaner says it, written out.
+    const herkunft = zeilenLabel(
+      SPALTEN.staebe.find((x) => x.key === 'herkunft')!,
+      sprache,
+    );
+    expect(
+      karteVon(liste, 'set-newaner-xxl')
+        .bloecke[0].reihen.filter((r) => r.label === herkunft)
+        .map((r) => r.text),
+      'the line of the Newaner rod',
+    ).toEqual([FOTO[sprache]]);
     // Controls of the note and the buffer: the note of a set without cord follows from its data; without its own note
     // the Bushmen optimiert has none under the name and none in the block; the buffer of a set without cord is "keine
     // Schnur" and without a value "keine Angabe", in neither case with the mark.
@@ -4222,7 +4242,8 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
 //   set (checked against the product files). With changed data: the flag false, absent, on another set, on a set
 //   without free cord length, without buffer or without a cord. The former mark "aus Foto" / "from photo" of a diameter from a
 //   photo is gone with the table (operator's decision of 18 December 2026): the line "Herkunft Durchmesser" of the block
-//   "Stab" says it (checked with every value in sollSatz), and the word stands nowhere in the part of the cards. The
+//   "Stab" says it (checked with every value in sollSatz, a rod from a photo with changed data since the real data have
+//   none, 2 January 2027), and the word stands nowhere in the part of the cards. The
 //   schema takes the flag for a set only, as true or false. In the browser: tests/e2e/messdaten.spec.ts.
 // - Old anchors: every id of the comparison pages on main at c1b0ad1 (the last build with the tables of rods, strikers
 //   and sets) is on the page exactly once, and no id is there twice. The ids of the two tables that are gone and of their
@@ -4239,8 +4260,9 @@ describe.each(SPRACHEN)('terms, hint box and notes under the cards (%s)', (sprac
 // - Headings: one h1, then no level skipped; in the part of the cards the h3 of the list, per card the name as h4 and
 //   the four block titles as h5, then "Begriffe erklärt" as h4, in the summary of its details element.
 // - The sentences on the dates: each sentence with a date starts with its group ("Datenstand Stäbe:", "Rod data as
-//   of:" ...), none with a bare "Datenstand:" / "Data as of:"; the hole diameters of rods and strikers in one sentence,
-//   once on the page, the last one under the cards; with changed data too.
+//   of:" ...), none with a bare "Datenstand:" / "Data as of:"; a sentence on the hole diameters of rods and strikers
+//   only where a hole is from a photo, one for both, once, the last one under the cards: with changed data, as the real
+//   data have no hole from a photo since 2 January 2027 (no such sentence on the page).
 
 /** The sets of the real data whose free cord length and buffer rest on an assumed striker extension (the mark "Annahme"). */
 const ANNAHME_ECHT = ['set-ours-furtif-xl-wildo-striker'];
@@ -4312,13 +4334,14 @@ describe.each(SPRACHEN)('the mark "Annahme" in the block "Schnur" of the cards; 
       const m = roh(`${sid}.json`).messungen as Record<string, unknown>;
       expect([m.freie_laenge_cm, m.puffer_cm].includes(undefined), `${sid}: free cord length and buffer`).toBe(false);
     }
-    // Control: there are rods with a diameter from a photo, whose mark is gone.
+    // Control: since 2 January 2027 (operator) no rod of the real data has a diameter from a photo; the changed data
+    // below give two rods one.
     expect(
       IDS.staebe.filter(
         (id) => (roh(`${id}.json`).messungen as Record<string, unknown>).durchmesser_herkunft === 'foto',
       ).length,
       'rods with a diameter from a photo (control)',
-    ).toBe(4);
+    ).toBe(0);
 
     const teil = messteil(await rendern(sprache));
     expect(marken(teil)).toEqual(annahmeMarken(ANNAHME_ZEILEN_ECHT, sprache));
@@ -4356,9 +4379,9 @@ describe.each(SPRACHEN)('the mark "Annahme" in the block "Schnur" of the cards; 
     karte: [string, PufferLabel][];
   }[] = [
     {
-      fall: 'the flag false, on another set, on a set without free cord length, without buffer or without a cord; rods from a photo changed',
+      fall: 'the flag false, on another set, on a set without free cord length, without buffer or without a cord; two rods from a photo',
       aendern: (m) => {
-        m('stab-ember-rock-xxl').durchmesser_herkunft = 'eigene-messung';
+        m('stab-ember-rock-xxl').durchmesser_herkunft = 'foto';
         m('stab-bushmen-hardy-xl').durchmesser_herkunft = 'foto';
         m('set-ours-furtif-xl-wildo-striker').striker_verlaengerung_annahme = false;
         m('set-wildo-fire-flash-pro-large').striker_verlaengerung_annahme = true;
@@ -4404,6 +4427,12 @@ describe.each(SPRACHEN)('the mark "Annahme" in the block "Schnur" of the cards; 
     const html = await komponente(liste);
     expect(marken(html)).toEqual(annahmeMarken(soll, sprache));
     expect(text(html), 'the mark "aus Foto"').not.toContain(WOERTER[sprache].foto);
+    // Control: a rod from a photo says so in its line "Herkunft Durchmesser", not as a mark.
+    const fotoStaebe = liste.filter(
+      (x) =>
+        x.data.kategorie === 'feuerstahl' && (x.data.messungen as Werte | undefined)?.durchmesser_herkunft === 'foto',
+    ).length;
+    expect(text(html).includes(WOERTER[sprache].herkunft.foto), 'the line of a rod from a photo').toBe(fotoStaebe > 0);
     // Controls: the changed lines show their value or the text for no value, and nothing else.
     const zeile = (sid: string, key: AnnahmeZeile) =>
       karteVon(html, sid).bloecke[2].reihen.find((r) => `schnur: ${r.label}` === annahmeOrt(sprache, key))!.text;
@@ -4768,8 +4797,13 @@ describe.each(SPRACHEN)(
     const LOCH_WORT = { de: /Lochdurchmesser/, en: /hole diameters?/ }[sprache];
     /** The sentences under the cards of a piece of HTML. */
     const saetze = (html: string) => [...html.matchAll(/<p class="klein">([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
+    /** Gives every striker hole of the list a photo as its origin (none has one in the real data since 2 January 2027). */
+    const strikerLoecherAusFoto = (liste: Produkt[]) => {
+      for (const x of liste.filter((p) => p.data.kategorie === 'striker' && p.data.messungen))
+        if ((x.data.messungen as Werte).loch_mm !== undefined) (x.data.messungen as Werte).loch_herkunft = 'foto';
+    };
 
-    it('on the page: one sentence per group with its dates, the hole diameters once, as the last sentence', async () => {
+    it('on the page: one sentence per group with its dates; no sentence on the hole diameters, all my own measurements (2 January 2027)', async () => {
       const html = await rendern(sprache);
       const unter = saetze(messteil(html));
       const mitDatum = unter.filter((s) => DATUM.test(s));
@@ -4779,27 +4813,34 @@ describe.each(SPRACHEN)(
       ).toEqual(PRAEFIX);
       const seite = text(html.replace(/<script\b[\s\S]*?<\/script>/g, ' '));
       expect(seite, 'a bare "Datenstand:"').not.toMatch(NACKT);
-      expect(unter.at(-1), 'last sentence').toBe(LOCH.alle[sprache]);
+      // Control: the real data have holes, none of them from a photo.
+      const loecher = produkteAusDateien()
+        .map((x) => x.data.messungen as Werte | undefined)
+        .filter((m) => m?.loch_mm !== undefined);
+      expect(loecher.length, 'rods and strikers with a hole (control)').toBeGreaterThan(0);
+      expect(
+        loecher.filter((m) => m!.loch_herkunft !== 'eigene-messung'),
+        'holes not my own measurement',
+      ).toEqual([]);
+      expect(unter.at(-1), 'last sentence').toMatch(new RegExp(`^${PRAEFIX[2]}`));
       expect(
         unter.filter((s) => LOCH_WORT.test(s)),
         'sentences on the holes',
-      ).toEqual([LOCH.alle[sprache]]);
-      expect(seite.split(LOCH.alle[sprache]).length - 1, 'the hole sentence on the page').toBe(1);
+      ).toEqual([]);
+      for (const satz of [LOCH.alle[sprache], LOCH.einige[sprache]])
+        expect(seite, 'a hole sentence on the page').not.toContain(satz);
     });
 
     it.each([
       {
         fall: 'holes of the rods by my own measurement, of the strikers from a photo',
-        aendern: (liste: Produkt[]) => {
-          for (const x of liste.filter((p) => p.data.kategorie === 'feuerstahl' && p.data.messungen))
-            if ((x.data.messungen as Werte).loch_mm !== undefined)
-              (x.data.messungen as Werte).loch_herkunft = 'eigene-messung';
-        },
+        aendern: (liste: Produkt[]) => strikerLoecherAusFoto(liste),
         loch: 'einige' as const,
       },
       {
         fall: 'no rod with a hole, the holes of the strikers from a photo',
         aendern: (liste: Produkt[]) => {
+          strikerLoecherAusFoto(liste);
           for (const x of liste.filter((p) => p.data.kategorie === 'feuerstahl' && p.data.messungen)) {
             delete (x.data.messungen as Werte).loch_mm;
             delete (x.data.messungen as Werte).loch_herkunft;

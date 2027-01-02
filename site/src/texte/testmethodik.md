@@ -17,7 +17,6 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 
 - Längen messe ich mit einem Gliedermaßstab der Genauigkeitsklasse II.
 - Durchmesser messe ich mit einem digitalen Messschieber.
-- Einige Durchmesser und die Lochdurchmesser habe ich aus einem Foto vermessen. Der Vergleichstest sagt das bei jedem Durchmesser.
 - Zu Toleranzen mache ich keine Angabe, weil ich dafür keine Quelle habe.
 
 **Begriffe:**
@@ -48,7 +47,7 @@ Die Maße der Stäbe, Striker und Sets im [Vergleichstest](../vergleichstest/) s
 | Linkshänder | Anzahl der scharfen Kanten am Striker (Regel: mindestens zwei) | Ja |
 | Kindereignung | Gesamtlänge des Stabs (Regel: mindestens 20 cm) | Ja |
 | Verbindung | Sichtprüfung, Zugprobe von Hand, Prüfung nach allen Tests | Notiz |
-| Maße ohne Zündtest (Stäbe, Striker, Sets) | Gliedermaßstab der Genauigkeitsklasse II, digitaler Messschieber, Foto | cm, mm |
+| Maße ohne Zündtest (Stäbe, Striker, Sets) | Gliedermaßstab der Genauigkeitsklasse II, digitaler Messschieber | cm, mm |
 
 In der Vergleichsübersicht stehen nur Werte aus diesen Messungen.
 
@@ -161,7 +160,7 @@ Vier Eigenschaften bewerte ich mit ganzen Stufen von 1 bis 5. Die 5 ist die best
 
 - **Funken und Handhabung:** bewerte ich bei den fünf trockenen Zünddurchgängen.
 - **Mit Handschuhen:** Bei kalten Händen lässt die Fingerfertigkeit stark nach ([The Physiological Society](https://www.physoc.org/abstracts/physiology-of-aerobic-and-dexterity-performance-in-the-cold/)). Deshalb prüfe ich, ob sich ein Produkt auch mit Handschuhen bedienen lässt. **Festlegung:** immer dasselbe Paar gefütterte Winterhandschuhe. Mit Handschuhen nehme ich Stab und Striker aus Halterung oder Hülle, mache fünf Zünddurchgänge und verstaue alles wieder.
-- **Bei Nässe:** Laut Herstellern funktionieren ihre Stäbe auch nass, zum Beispiel laut [Light My Fire](https://lightmyfire.com/products/swedish-firesteel-army-2in1). Unabhängige Belege dafür habe ich nicht gefunden, deshalb prüfe ich es selbst. **Festlegung:** Vor jedem Durchgang liegen Stab und Striker eine Minute vollständig in Leitungswasser. Ich nehme sie heraus, schüttle sie kurz ab und beginne sofort, mit nassen Händen. Der Zunder bleibt trocken, denn laut dem Survival-Handbuch FM 21-76 der US-Army muss er vollständig trocken sein ([FM 21-76, Kapitel Firecraft](https://landsurvival.com/07.htm)). Ich prüfe hier also Stab, Striker und Griff, nicht den Zunder. Den Median aus fünf Durchgängen vergleiche ich mit dem trockenen Median.
+- **Bei Nässe:** Laut Herstellern funktionieren ihre Stäbe auch nass, zum Beispiel laut [Light My Fire](https://lightmyfire.com/products/swedish-firesteel-army-2in1). Im Test von [CNN Underscored](https://amp.cnn.com/cnn/cnn-underscored/reviews/best-fire-starter) zündeten nasse Feuerstarter dagegen oft erst nach vielen Zügen oder erst, als sie wieder trocken waren. Im Test von [GearJunkie](https://gearjunkie.com/best-camp-emergency-match-lighter-fire-starter) war ein durchnässter Feuerstarter unbrauchbar, bis er abgewischt war. Deshalb prüfe ich es selbst. **Festlegung:** Vor jedem Durchgang liegen Stab und Striker eine Minute vollständig in Leitungswasser. Ich nehme sie heraus, schüttle sie kurz ab und beginne sofort, mit nassen Händen. Der Zunder bleibt trocken, denn laut dem Survival-Handbuch FM 21-76 der US-Army muss er vollständig trocken sein ([FM 21-76, Kapitel Firecraft](https://landsurvival.com/07.htm)). Ich prüfe hier also Stab, Striker und Griff, nicht den Zunder. Den Median aus fünf Durchgängen vergleiche ich mit dem trockenen Median.
 
 | Stufe | Funken | Handhabung | Mit Handschuhen | Bei Nässe |
 | --- | --- | --- | --- | --- |

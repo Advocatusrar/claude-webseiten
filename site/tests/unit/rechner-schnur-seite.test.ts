@@ -14,9 +14,10 @@
 // (rough guide from own measurements, thread through both holes first, figure-eight knot, try a pull; nothing on wearing
 // the set round the neck, operator's addendum of 27 December 2026); „So rechnet der Rechner“ closed, with the formula
 // („Zuglänge“, not „Zug“), the twelve rods, reserve and knot, the mean length of a pull, the preset Wildo striker of
-// the Ours Furtif XL (only while its set brings that striker), the rod without a hole (only there) and the holes measured
-// from a photo. Each statement once; „Griffverlängerung“ with „Paracordverlängerung“ in brackets once. Each choice is
-// described by the line below it. A measured part outside the range of its field or finer than its step stops the
+// the Ours Furtif XL (only while its set brings that striker), the rod without a hole (only there) and the holes as my
+// own measurements (since 2 January 2027, operator; before „aus einem Foto vermessen“). Each
+// statement once; „Griffverlängerung“ with „Paracordverlängerung“ in brackets once. Each choice is described by the line
+// below it. A measured part outside the range of its field or finer than its step stops the
 // build, its hole too. The logic and the parts themselves: rechner-schnur.test.ts; the behaviour in the browser: the spec
 // that comes with the article.
 //
@@ -516,7 +517,7 @@ describe('the calculator as delivered (without JavaScript)', () => {
     );
     expect(vorfahren(hinweis)).not.toContain(details);
     // folded: formula, twelve rods, mean pull, stretch of shockcord, reserve and knot as the operator's rule, the preset
-    // striker of the Ours Furtif XL, no hole, the holes measured from a photo
+    // striker of the Ours Furtif XL, no hole, the holes my own measurements (2 January 2027)
     expect(eingeklappt).toBe(
       [
         'So rechnet der Rechner',
@@ -527,7 +528,7 @@ describe('the calculator as delivered (without JavaScript)', () => {
         `Reserve: bei Paracord 5${NB}cm, bei Shockcord keine. Reserve und Knoten sind meine Regel.`,
         'Beim Ours Furtif XL ist der Wildo-Striker voreingestellt, die Griffverlängerung am Originalstriker habe ich nicht gemessen.',
         'Zur Auswahl fehlt Silent Bushcraft XXXL: kein Schnurloch.',
-        'Die Lochdurchmesser meiner Sets sind aus einem Foto vermessen.',
+        'Die Lochdurchmesser meiner Sets habe ich selbst gemessen.',
       ].join(' '),
     );
     const ganz = text(html);
@@ -546,7 +547,7 @@ describe('the calculator as delivered (without JavaScript)', () => {
       ['23,62', eingeklappt],
       ['Originalstriker', eingeklappt],
       ['voreingestellt', eingeklappt],
-      ['Foto', eingeklappt],
+      ['selbst gemessen', eingeklappt],
       ['Lochdurchmesser', eingeklappt],
     ] as const) {
       expect(zaehle(ganz, aussage), aussage).toBe(1);
@@ -957,7 +958,7 @@ describe('the calculator in English (28 December 2026)', () => {
         `Reserve: 5${NB}cm with paracord, none with shock cord. The reserve and the knot allowance are my rule.`,
         'For the Ours Furtif XL, the Wildo striker is preset. I have not measured the handle extension on the original striker.',
         'Not offered as a choice: Silent Bushcraft XXXL (no cord hole).',
-        'The hole diameters of my sets were measured from a photo.',
+        'I measured the hole diameters of my sets myself.',
       ].join(' '),
     );
     expect(html).toMatch(

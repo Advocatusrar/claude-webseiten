@@ -121,7 +121,7 @@ This applies to non-stretch cord. Shock cord gets thinner as you pull it through
 <details class="aufklapp">
 <summary>The hole sizes as a table</summary>
 
-Table: Hole diameter and the thickest cord that fits, calculated for non-stretch cord; I tried 425 cord on the Wildo striker myself (holes measured from a photo)
+Table: Hole diameter and the thickest cord that fits, calculated for non-stretch cord; I tried 425 cord on the Wildo striker myself (holes: my own measurements)
 
 | Set | Hole in the rod | Hole in the striker | Thickest cord out of 2.4, 3 and 4 mm |
 | --- | --- | --- | --- |

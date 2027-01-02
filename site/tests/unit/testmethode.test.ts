@@ -43,9 +43,10 @@
 //   The meta description ends with the links to the test method and the calculators, no "Testmethode in Kürze" any more.
 // - "Über mich" / "About me" link to the new page, not to the anchor; llms.txt names the new page.
 // - The state of the method (operator's approval of 1 January 2027, M50, proposal 50a): the footer of both pages says
-//   „Stand dieser Seite: 31. Dezember 2026“ / "Page last checked: 31 December 2026" (written out), the same day as a
-//   <time datetime="2026-12-31">, and that day is METHODE_STAND in src/lib/methode.ts, the one place of it: both pages
-//   pass that constant to Base.astro (`stand`) and write no date of their own. The main content names no such date (no
+//   „Stand dieser Seite: 2. Januar 2027“ / "Page last checked: 2 January 2027" (written out; since the operator's
+//   confirmation of 2 January 2027 that he measured the diameters and holes himself, before 31 December 2026), the
+//   same day as a <time datetime="2027-01-02">, and that day is METHODE_STAND in src/lib/methode.ts, the one place of
+//   it: both pages pass that constant to Base.astro (`stand`) and write no date of their own. The main content names no such date (no
 //   sentence that promises changes with a date, struck by the operator on 31 December 2026). The comparison page keeps
 //   its footer without a date.
 // - tabelleNachUeberschrift (src/lib/methode.ts) stops the build when the heading or its table is missing. No page uses
@@ -1046,15 +1047,18 @@ describe.each(SPRACHEN)('about page (%s)', (sprache) => {
 
 // --- State of the method (M50, 1 January 2027) -----------------------------------------------------------------------
 
-/** The approved day (proposal 50a) and the footer as each page shows it, written out. */
-const METHODE_TAG = '2026-12-31';
+/**
+ * The day of the last check (proposal 50a; 2 January 2027: the photo is gone from the instruments, the operator measured
+ * the diameters and holes himself) and the footer as each page shows it, written out.
+ */
+const METHODE_TAG = '2027-01-02';
 const FUSS_STAND: Record<Sprache, string> = {
-  de: 'Stand dieser Seite: 31. Dezember 2026',
-  en: 'Page last checked: 31 December 2026',
+  de: 'Stand dieser Seite: 2. Januar 2027',
+  en: 'Page last checked: 2 January 2027',
 };
 
 describe('the state of the test method in the footer (M50)', () => {
-  it('METHODE_STAND is the approved day, 31 December 2026', () => {
+  it('METHODE_STAND is the day of the last check, 2 January 2027', () => {
     expect(METHODE_STAND).toBeInstanceOf(Date);
     expect(METHODE_STAND.toISOString().slice(0, 10)).toBe(METHODE_TAG);
   });

@@ -78,6 +78,16 @@ quellen:
     url: "https://trueprepper.com/best-ferro-rod/"
     sprache: en
     abgerufen: 2026-10-22
+  - titel: "GearJunkie, Sean McCoy: Fire-Starter Face Off: Lighters, Matches, Ferro Rods"
+    hinweis: "Test von 2016, Seite mit Affiliate-Links"
+    url: "https://gearjunkie.com/best-camp-emergency-match-lighter-fire-starter"
+    sprache: en
+    abgerufen: 2027-01-02
+  - titel: "CNN Underscored: The best fire starters in 2026, tried and tested"
+    hinweis: "Seite mit Shoplinks"
+    url: "https://amp.cnn.com/cnn/cnn-underscored/reviews/best-fire-starter"
+    sprache: en
+    abgerufen: 2027-01-02
   - titel: "US-Patent 8,186,995 B2: Survival tool fire starter with mischmetal flint rod"
     url: "https://patents.google.com/patent/US8186995B2/en"
     sprache: en
@@ -279,7 +289,7 @@ Englische Namen helfen nur bedingt weiter. Der österreichische Hersteller Treib
 ## Was gilt bei Kälte, Nässe und Lagerung?
 
 - **Kälte:** Laut einem Kongress-Abstract der Physiological Society (2019) ist die manuelle Geschicklichkeit bei Hauttemperaturen unter 15 °C stark beeinträchtigt.
-- **Nässe:** Laut Hersteller funktionieren Feuerstähle auch nass. Unabhängige Belege dafür habe ich nicht gefunden.
+- **Nässe:** Laut Hersteller funktionieren Feuerstähle auch nass. In zwei Tests klappte das nur eingeschränkt. Wisch einen nassen Stab also zuerst trocken.
 - **Lagerung:** Morakniv empfiehlt, Feuerstarter trocken zu lagern.
 
 <details class="aufklapp">
@@ -288,7 +298,7 @@ Englische Namen helfen nur bedingt weiter. Der österreichische Hersteller Treib
 
 **Kälte:** Gründe sind unter anderem eine geringere Durchblutung von Hand und Fingern, eingeschränkte Gelenkbeweglichkeit, kühlere Muskeln und eine langsamere Nervenleitung. Die Tester von Outdoor Life fanden einen Stab ohne Griff „a little hard to grip“, also etwas schwer zu greifen.
 
-**Nässe:** Light My Fire schreibt beim Army 2in1 „waterproof, works when wet and windy“, Morakniv verspricht Feuer „in any kind of weather“. Der Zunder muss in jedem Fall trocken sein. Das verlangt schon das Survival-Handbuch der US-Army FM 21-76 von 1992, das inzwischen durch neuere Fassungen ersetzt ist.
+**Nässe:** Light My Fire schreibt beim Army 2in1 „waterproof, works when wet and windy“, Morakniv verspricht Feuer „in any kind of weather“. Im Test von GearJunkie war der Feuerstarter UST Sparkie durchnässt „useless“, also unbrauchbar. Mit einem trockenen Tuch abgewischt, funktionierte er sofort wieder. CNN Underscored tauchte 13 Feuerstarter in Wasser. Danach brauchten die meisten mehr als 20 Züge, bis der Zunder brannte, oder sie mussten erst trocknen. Der Zunder muss in jedem Fall trocken sein. Das verlangt schon das Survival-Handbuch der US-Army FM 21-76 von 1992, das inzwischen durch neuere Fassungen ersetzt ist.
 
 **Lagerung:** Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfällig für Korrosion und Umwelteinflüsse. Das ist eine Aussage des Anmelders, keine geprüfte Messung. Dazu passt, dass reines Cer an der Luft leicht anläuft und mit Wasser reagiert.
 

@@ -27,7 +27,9 @@
 //   shared places, although the set shares places; the note on the method the only paragraph of the section, word for
 //   word the sentence of the comparison pages, its first sentence naming the five values of the rows in their order;
 //   the sentences the comparison pages add after it since 24 December 2026 (no rating of quality, origin, set finder)
-//   nowhere on the page;
+//   nowhere on the page; a rod diameter from a photo (`durchmesser_herkunft: 'foto'`, none in the real data since the
+//   operator's confirmation of 2 January 2027, so with changed data): „aus Foto“ / "from photo" in brackets after my
+//   diameter and as the mark after its value in the ranks, nowhere with the real data;
 // - release for search engines (`noindex`, the operator released both texts on 13 December 2026): a text with
 //   `noindex: true`, and one without the line (the schema's default is true), gives a page with
 //   <meta name="robots" content="noindex"> (what keeps it out of the sitemap: the filter in astro.config.mjs and
@@ -591,6 +593,29 @@ describe.each(['de', 'en'] as const)('ranks table (%s)', (sprache) => {
     expect(nachher, 'another mean (control)').not.toEqual(vorher);
     const { rang } = await seite(sprache);
     expect(rang.zeilen.at(-1)).toEqual(nachher);
+  });
+
+  it('a rod diameter from a photo (changed data, none in the real data since 2 January 2027): "aus Foto" after my diameter and after its value in the ranks, nowhere else', async () => {
+    const foto = { de: 'aus Foto', en: 'from photo' }[sprache];
+    const zeile = PLATZ_WERTE[sprache][3][0];
+    const echt = await seite(sprache);
+    expect(echt.main, 'the real data').not.toContain(foto);
+    const produkte = produkteAusDateien();
+    const stab = produkte.find((p) => p.id === ROD)! as unknown as { data: { messungen: Record<string, unknown> } };
+    expect(stab.data.messungen.durchmesser_herkunft, 'the real rod (control)').toBe('eigene-messung');
+    stab.data.messungen.durchmesser_herkunft = 'foto';
+    stand.produkte = produkte;
+    const { reihen, rang, main } = await seite(sprache);
+    expect(
+      reihen.filter(([dt]) => dt === s.durchmesser),
+      'my measurement of the diameter',
+    ).toEqual([[s.durchmesser, `${s.wert} (${foto})`]]);
+    // In the ranks the mark is a span right after the value, a line of its own (.tabelle-plaetze .mess-marke).
+    expect(
+      rang.zeilen.filter((z) => z[0] === zeile).map((z) => z[1]),
+      'its row in the ranks',
+    ).toEqual([`${s.wert}${foto}`]);
+    expect(main.split(foto).length - 1, 'the mark on the page').toBe(2);
   });
 });
 

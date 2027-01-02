@@ -9,7 +9,11 @@
 // no „In English, “ before it; in the folded names „„Feuerstein“ ist doppeldeutig: …“ / "The German word for flint is
 // ambiguous: …", no longer „Doppeldeutig ist auch …“ / "… ambiguous too: …"; the paragraph on left-handers ends with
 // „Passende Sets und Striker findest du auf der [Seite für Linkshänder](../zielgruppe/linkshaender/).“ / "You will find
-// suitable sets and strikers on the [page for left-handers](../audience/left-handers/)."), on the Markdown sources
+// suitable sets and strikers on the [page for left-handers](../audience/left-handers/)."; on wet conditions, instead of
+// „Unabhängige Belege dafür habe ich nicht gefunden.“ / "I have not found any independent evidence for this.", the
+// visible item says only that in two tests this worked only to a limited extent and to wipe a wet rod dry first, and
+// every result of the two tests, GearJunkie and CNN Underscored, stands once, in the folded paragraph, as corrected the
+// same day; their sources and the item on the test method page: naesse-belege.test.ts), on the Markdown sources
 // (sammlungen.ts), no build, no browser:
 // (1) the ## headings of each language exactly, in this order (the FAQ follows from the front matter); no section
 //     „Was ich selbst teste“ / "What I test myself", no ### in the section on cold, wet and storage.
@@ -40,8 +44,9 @@
 //     teste“, MacWelch's advice on practice, the grip and cold-hands sentences that are in the table or under practice
 //     now, „verschleißen schneller“ a second time, the sentences on „Feuerstahl“ in the shops and its ambiguity, the
 //     item of McCann on larger particles, the old cell on hardness, „In English, “ before the names, the old start of
-//     the sentence on „Feuerstein“, „Doppeldeutig ist auch“ / "ambiguous too") are nowhere in the file; statements that
-//     the article makes once stand once.
+//     the sentence on „Feuerstein“, „Doppeldeutig ist auch“ / "ambiguous too", the missing independent evidence on
+//     wet conditions and the earlier wordings of 2 January 2027 on the two tests) are nowhere in the file; statements
+//     that the article makes once stand once.
 // (8) The Markdown version (artikelAlsMarkdown, src/lib/markdown.ts): a folded block loses the wrapper div and its
 //     closing tag, which only give it its padding on the HTML page; every other line stays as written, code included;
 //     in the Markdown versions of both real articles no wrapper is left, every <details> is closed, the purpose links are
@@ -234,7 +239,7 @@ const SOLL: Record<Sprache, Soll> = {
         bloecke: [
           [
             '- **Kälte:** Laut einem Kongress-Abstract der Physiological Society (2019) ist die manuelle Geschicklichkeit bei Hauttemperaturen unter 15 °C stark beeinträchtigt.',
-            '- **Nässe:** Laut Hersteller funktionieren Feuerstähle auch nass. Unabhängige Belege dafür habe ich nicht gefunden.',
+            '- **Nässe:** Laut Hersteller funktionieren Feuerstähle auch nass. In zwei Tests klappte das nur eingeschränkt. Wisch einen nassen Stab also zuerst trocken.',
             '- **Lagerung:** Morakniv empfiehlt, Feuerstarter trocken zu lagern.',
           ].join('\n'),
           klappe('Belege und Einzelheiten'),
@@ -242,7 +247,7 @@ const SOLL: Record<Sprache, Soll> = {
         klappen: {
           'Belege und Einzelheiten': [
             '**Kälte:** Gründe sind unter anderem eine geringere Durchblutung von Hand und Fingern, eingeschränkte Gelenkbeweglichkeit, kühlere Muskeln und eine langsamere Nervenleitung. Die Tester von Outdoor Life fanden einen Stab ohne Griff „a little hard to grip“, also etwas schwer zu greifen.',
-            '**Nässe:** Light My Fire schreibt beim Army 2in1 „waterproof, works when wet and windy“, Morakniv verspricht Feuer „in any kind of weather“. Der Zunder muss in jedem Fall trocken sein. Das verlangt schon das Survival-Handbuch der US-Army FM 21-76 von 1992, das inzwischen durch neuere Fassungen ersetzt ist.',
+            '**Nässe:** Light My Fire schreibt beim Army 2in1 „waterproof, works when wet and windy“, Morakniv verspricht Feuer „in any kind of weather“. Im Test von GearJunkie war der Feuerstarter UST Sparkie durchnässt „useless“, also unbrauchbar. Mit einem trockenen Tuch abgewischt, funktionierte er sofort wieder. CNN Underscored tauchte 13 Feuerstarter in Wasser. Danach brauchten die meisten mehr als 20 Züge, bis der Zunder brannte, oder sie mussten erst trocknen. Der Zunder muss in jedem Fall trocken sein. Das verlangt schon das Survival-Handbuch der US-Army FM 21-76 von 1992, das inzwischen durch neuere Fassungen ersetzt ist.',
             '**Lagerung:** Ein US-Patent für ein Survival-Werkzeug beschreibt Zündstäbe als stark anfällig für Korrosion und Umwelteinflüsse. Das ist eine Aussage des Anmelders, keine geprüfte Messung. Dazu passt, dass reines Cer an der Luft leicht anläuft und mit Wasser reagiert.',
           ],
         },
@@ -334,10 +339,21 @@ const SOLL: Record<Sprache, Soll> = {
       'weiterbrennende',
       'Laut einem Survival-Autor verschleißen weichere Stäbe schneller.',
       'Doppeldeutig ist auch',
+      'Unabhängige Belege',
+      'unabhängige Tests',
+      'Abgetrocknet funktionierten',
+      'oder gar nicht',
+      'Zwei Tests schränken das ein',
     ],
     einmal: [
       'verschleißen',
-      'Unabhängige Belege',
+      'In zwei Tests klappte das nur eingeschränkt',
+      'Wisch einen nassen Stab',
+      'UST Sparkie',
+      'useless',
+      'sofort wieder',
+      '13 Feuerstarter',
+      'mehr als 20 Züge',
       'Messbedingungen',
       'trocken zu lagern',
       'zulegiert',
@@ -466,7 +482,7 @@ const SOLL: Record<Sprache, Soll> = {
         bloecke: [
           [
             '- **Cold:** According to a conference abstract from The Physiological Society (2019), manual dexterity is severely impaired at skin temperatures below 15 °C.',
-            '- **Wet conditions:** According to the manufacturers, ferro rods also work when wet. I have not found any independent evidence for this.',
+            '- **Wet conditions:** According to the manufacturers, ferro rods also work when wet. In two tests, this worked only to a limited extent. So wipe a wet rod dry first.',
             '- **Storage:** Morakniv recommends storing fire starters in a dry place.',
           ].join('\n'),
           klappe('Evidence and details'),
@@ -474,7 +490,7 @@ const SOLL: Record<Sprache, Soll> = {
         klappen: {
           'Evidence and details': [
             '**Cold:** The reasons include reduced blood flow to the hand and fingers, restricted joint mobility, cooler muscles and slower nerve conduction. The testers at Outdoor Life found a rod without a handle ‘a little hard to grip’.',
-            '**Wet conditions:** Light My Fire writes ‘waterproof, works when wet and windy’ for the Army 2in1, and Morakniv promises fire ‘in any kind of weather’. The tinder must be dry in any case. The US Army survival manual FM 21-76 from 1992, since superseded by newer editions, already required this.',
+            '**Wet conditions:** Light My Fire writes ‘waterproof, works when wet and windy’ for the Army 2in1, and Morakniv promises fire ‘in any kind of weather’. In the GearJunkie test, the UST Sparkie fire starter was ‘useless’ when soaked. Wiped with a dry cloth, it worked again straight away. CNN Underscored dunked 13 fire starters in water. After that, most needed more than 20 strikes before the tinder caught fire, or had to dry first. The tinder must be dry in any case. The US Army survival manual FM 21-76 from 1992, since superseded by newer editions, already required this.',
             '**Storage:** A US patent for a survival tool describes ignition rods as highly susceptible to corrosion and environmental influences. This is a statement by the applicant, not a verified measurement. This is consistent with the fact that pure cerium tarnishes easily in air and reacts with water.',
           ],
         },
@@ -568,10 +584,21 @@ const SOLL: Record<Sprache, Soll> = {
       'According to a survival author, softer rods wear out faster.',
       'In English, spark rod',
       'ambiguous too',
+      'independent evidence',
+      'independent tests',
+      'Once dried off',
+      'or not at all',
+      'Two tests qualify this',
     ],
     einmal: [
       'wear out faster',
-      'independent evidence',
+      'In two tests, this worked only to a limited extent',
+      'wipe a wet rod dry',
+      'UST Sparkie',
+      'useless',
+      'straight away',
+      '13 fire starters',
+      'more than 20 strikes',
       'measuring conditions',
       'in a dry place',
       'added to the alloy',

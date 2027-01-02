@@ -6,7 +6,8 @@
   "messungen": {
     "tester": "Funken & Stahl",
     "stand": {
-      "laengen": "2026-11-21"
+      "laengen": "2026-11-21",
+      "durchmesser": "2026-11-22"
     },
     "bauart": "blanker-stab",
     "gesamtlaenge_cm": 12.7,
@@ -18,17 +19,17 @@
     "griffstrecke_max_cm": 12,
     "rundungsrest_cm": 0,
     "durchmesser_mm": 12.53,
-    "durchmesser_herkunft": "foto",
+    "durchmesser_herkunft": "eigene-messung",
     "loch_mm": 3.84,
-    "loch_herkunft": "foto",
+    "loch_herkunft": "eigene-messung",
     "volumen_cm3": 15.66,
     "notiz": "Paracordverlängerung als Bereich 6 bis 7 cm.",
     "notiz_en": "Paracord extension as a range of 6 to 7 cm.",
     "herkunft_intern": {
       "laengen": "Foto IMG_0824 (Spalte Quelle Längen; vom Betreiber am 11.12.2026 bestätigt: Längen wie bei den anderen Stäben gemessen, nicht aus dem Foto)",
       "volumen": "Volumen aus gemessener Gesamtlänge und gemessenem Durchmesser berechnet.",
-      "durchmesser": "eigene Messung, Foto IMG_0824",
-      "loch": "Foto IMG_0824 (Legende, Datenstand)"
+      "durchmesser": "eigene Messung, Foto IMG_0824 (vom Betreiber am 02.01.2027 bestätigt: selbst gemessen, das Foto zeigt sein Messblatt)",
+      "loch": "Foto IMG_0824 (Legende, Datenstand; vom Betreiber am 02.01.2027 bestätigt: selbst gemessen, das Foto zeigt sein Messblatt)"
     }
   }
 }

@@ -113,7 +113,7 @@ const messungen = z
     stand: z
       .object({
         laengen: z.coerce.date().optional(), // rods: lengths, handles and paracord extensions
-        durchmesser: z.coerce.date().optional(), // rods: diameter measured with callipers
+        durchmesser: z.coerce.date().optional(), // rods: diameter
         griffe: z.coerce.date().optional(), // strikers: handles and paracord extensions; sets: cord
         kanten: z.coerce.date().optional(), // strikers: edges
       })
@@ -129,12 +129,12 @@ const messungen = z
     griffstrecke_max_cm: cm.optional(), // calculated
     rundungsrest_cm: z.number().optional(), // calculated
     durchmesser_mm: z.number().positive().optional(),
-    // 'foto': measured from a photo. 'eigene-messung': measured by the operator, with callipers.
+    // 'eigene-messung': measured by the operator. 'foto': measured from a photo (no product at present).
     durchmesser_herkunft: z.enum(['eigene-messung', 'foto']).optional(),
     // Calculated. Kept as the source gives it, but NOT shown on the page: the basis is mixed (overall length for six rods,
     // usable rod length for the other six), so the values are not comparable (decision of the operator, 11 December 2026).
     volumen_cm3: z.number().positive().optional(),
-    // Rods and strikers: diameter of the hole for the cord. 'foto': measured from a photo.
+    // Rods and strikers: diameter of the hole for the cord. `loch_herkunft` as for the diameter of the rod.
     loch_mm: z.number().positive().optional(),
     loch_herkunft: z.enum(['eigene-messung', 'foto']).optional(),
     // Strikers (kategorie striker)

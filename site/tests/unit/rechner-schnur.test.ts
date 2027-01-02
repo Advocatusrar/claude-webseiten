@@ -791,11 +791,21 @@ describe('the line on the hole', () => {
     );
   });
 
-  it('the two folded sentences: the preset Wildo striker of the Ours Furtif XL, the holes measured from a photo', () => {
+  it('the two folded sentences: the preset Wildo striker of the Ours Furtif XL, the holes my own measurements (2 January 2027)', () => {
     expect(t.oursStriker).toBe(
       'Beim Ours Furtif XL ist der Wildo-Striker voreingestellt, die Griffverlängerung am Originalstriker habe ich nicht gemessen.',
     );
-    expect(t.lochHerkunft).toBe('Die Lochdurchmesser meiner Sets sind aus einem Foto vermessen.');
+    expect([t.lochHerkunft, en.lochHerkunft]).toEqual([
+      'Die Lochdurchmesser meiner Sets habe ich selbst gemessen.',
+      'I measured the hole diameters of my sets myself.',
+    ]);
+    // The sentence is fixed text: it holds only while every hole of the product files is an own measurement.
+    const loecher = produkteAusDateien().filter((p) => p.data.messungen?.loch_mm !== undefined);
+    expect(loecher.length, 'rods and strikers with a hole (control)').toBeGreaterThan(0);
+    expect(
+      loecher.filter((p) => p.data.messungen!.loch_herkunft !== 'eigene-messung').map((p) => p.id),
+      'holes that are not my own measurement',
+    ).toEqual([]);
   });
 
   it('the range of a field without a default names no default', () => {

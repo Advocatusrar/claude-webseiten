@@ -46,7 +46,9 @@ die Blöcke unter „Alle Maße“.
   goldenem Stern (Inline-SVG, `aria-hidden`, Farbe `--star-gold`) und weißer fetter Schrift in 1 rem (Variante C2, Entscheidung des
   Betreibers vom 18.12.2026). Die Marken stehen nebeneinander, wo Platz ist, sonst untereinander (auf dem Handy meist untereinander);
   der Text darf im Band umbrechen (`min-width: 0`). Alles andere steht je Karte unter „Alle Maße“; im Block „Eignung“ steht bei `ja` nur die Regel dahinter, die
-  Marke „Annahme“ der freien Schnurlänge und des Puffers im Block „Schnur“ (hinter dem Wert), „aus Foto“ nur als Zeile „Herkunft Durchmesser“.
+  Marke „Annahme“ der freien Schnurlänge und des Puffers im Block „Schnur“ (hinter dem Wert).
+  Die Zeile „Herkunft Durchmesser“ sagt bei jedem Stab „eigene Messung“: Durchmesser und Lochmaße hat der Betreiber selbst
+  gemessen (Entscheidung vom 02.01.2027).
 - **Hinweis unter dem Namen** (Entscheidung des Betreibers vom 25.12.2026): sichtbar auf der geschlossenen Karte, direkt unter
   dem Set-Namen (`src/lib/set-hinweise.ts`), was vom verkauften Set abweicht. Ohne Schnur oder Striker kommt er aus den Daten
   (`lieferumfangText()` des Set-Finders, heute Silent Bushcraft); fest eingetragen sind „Mit dem Wildo-Striker statt des

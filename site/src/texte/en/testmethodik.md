@@ -17,7 +17,6 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 
 - I measure lengths with a folding rule of accuracy class II.
 - I measure diameters with digital callipers.
-- I measured some diameters and the hole diameters from a photo. The comparison says so for each diameter.
 - I give no tolerances, because I have no source for them.
 
 **Terms:**
@@ -48,7 +47,7 @@ The dimensions of the rods, strikers and sets in the [comparison](../comparison/
 | Left-handed use | Number of sharp edges on the striker (rule: at least two) | Yes |
 | Suitability for children | Overall length of the rod (rule: at least 20 cm) | Yes |
 | Tether | Visual inspection, pull test by hand, inspection after all tests | Note |
-| Dimensions without ignition tests (rods, strikers, sets) | Folding rule of accuracy class II, digital callipers, photo | cm, mm |
+| Dimensions without ignition tests (rods, strikers, sets) | Folding rule of accuracy class II, digital callipers | cm, mm |
 
 Only values from these measurements appear in the comparison overview.
 
@@ -161,7 +160,7 @@ I rate four properties using whole-number levels from 1 to 5. Level 5 is the bes
 
 - **Sparks and handling:** I rate these during the five dry ignition rounds.
 - **With gloves:** Cold hands greatly reduce finger dexterity ([The Physiological Society](https://www.physoc.org/abstracts/physiology-of-aerobic-and-dexterity-performance-in-the-cold/)). I therefore check whether a product can also be used with gloves. **Specification:** always the same pair of lined winter gloves. Wearing gloves, I remove the rod and striker from their holder or case, carry out five ignition rounds and put everything away again.
-- **When wet:** According to manufacturers, their rods work when wet, for example according to [Light My Fire](https://lightmyfire.com/products/swedish-firesteel-army-2in1). I have found no independent evidence for this, so I check it myself. **Specification:** Before each round, the rod and striker are fully immersed in tap water for one minute. I take them out, briefly shake them off and begin immediately, with wet hands. The tinder stays dry, because according to the US Army survival manual FM 21-76 it must be completely dry ([FM 21-76, Firecraft chapter](https://landsurvival.com/07.htm)). I am therefore testing the rod, striker and handle here, not the tinder. I compare the median of five rounds with the dry median.
+- **When wet:** According to manufacturers, their rods work when wet, for example according to [Light My Fire](https://lightmyfire.com/products/swedish-firesteel-army-2in1). In the [CNN Underscored](https://amp.cnn.com/cnn/cnn-underscored/reviews/best-fire-starter) test, however, wet fire starters often lit the tinder only after many strikes, or only once they were dry again. In the [GearJunkie](https://gearjunkie.com/best-camp-emergency-match-lighter-fire-starter) test, a soaked fire starter was useless until it was wiped dry. I therefore check it myself. **Specification:** Before each round, the rod and striker are fully immersed in tap water for one minute. I take them out, briefly shake them off and begin immediately, with wet hands. The tinder stays dry, because according to the US Army survival manual FM 21-76 it must be completely dry ([FM 21-76, Firecraft chapter](https://landsurvival.com/07.htm)). I am therefore testing the rod, striker and handle here, not the tinder. I compare the median of five rounds with the dry median.
 
 | Level | Sparks | Handling | With gloves | When wet |
 | --- | --- | --- | --- | --- |
