@@ -1,7 +1,9 @@
 // The hero of both start pages, as approved by the operator. German (/), top to bottom on a phone: the heading "Feuerstahl
-// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph that explains the
-// ferro rod (operator's order of 28 December 2026: „Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens
-// Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“), since
+// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph that says whom the
+// site is for and explains the ferro rod (operator's text of 1 January 2027: „Für alle, die draußen Feuer machen, ob neu
+// oder erfahren. Ein moderner Feuerstahl ist ein Stab aus der Metallmischung Ferrocerium. Seine Funken können Zunder wie
+// lockere Watte entzünden.“; the wording of 28 December 2026 before it, „… aus einer Metallmischung namens Ferrocerium.
+// Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“, gone from the page), since
 // 29 December 2026 (operator's decision, the same in both languages) the card „Dein Feuerstahl-Set“ (section.dein-set,
 // FunkenSet.astro: its H2, the operator's sentence „Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz
 // passt.“, the drawing and its three links), the intro as one paragraph of two sentences („Ich messe Feuerstahl,
@@ -37,8 +39,8 @@
 // pages have their sections in this order: the striker section „Der Striker ist der Hauptakteur“ / "The striker plays
 // the leading role" (operator's decision of 30 December 2026; its content: tests/unit/startseite-hauptakteur.test.ts and
 // startseite-hauptakteur.spec.ts), the proof strip, the safety note, the overview photo alone over the full
-// width (div.set-uebersicht), „Was suchst du?“ / "What are you looking for?" in place of the calculators box (three
-// links that can be tapped well, then the target groups under the H3 „Einstieg nach Zielgruppe“, the old section at the
+// width (div.set-uebersicht), „Was suchst du?“ / "What are you looking for?" in place of the calculators box (four
+// links that can be tapped well, the second to the page after the course since 1 January 2027, then the target groups under the H3 „Einstieg nach Zielgruppe“, the old section at the
 // end of the page being gone) and the latest articles. The operator's words that left the hero stand on the page again
 // since 29 December 2026 (his order), word for word, each once and visible: the two questions as the paragraph right
 // below the heading of the proof strip („Selbst gemessen“ / "Measured by me", p.nachweis-fragen; above the numbers on
@@ -119,14 +121,17 @@ const DEUTSCH: Fassung = {
   ueberschrift: 'Feuerstahl vergleichen, auswählen, verbessern',
   akzent: 'verbessern',
   unterzeile:
-    'Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.',
+    'Für alle, die draußen Feuer machen, ob neu oder erfahren. Ein moderner Feuerstahl ist ein Stab aus der Metallmischung Ferrocerium. Seine Funken können Zunder wie lockere Watte entzünden.',
   fliesstext:
     'Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen und dein eigenes verbessern.',
-  // The old intros: until 1 December 2026, until 23 December 2026 and until 28 December 2026 (with the subheading).
+  // The old intros: until 1 December 2026, until 23 December 2026 and until 28 December 2026 (with the subheading); the
+  // subheading until 1 January 2027.
   alt: [
     /unabhängige,\s*deutschsprachige\s+Informationsquelle/i,
     /trenne\s+Herstellerangaben/i,
     /ihre\s+Verbindung\s+selbst/i,
+    /Metallmischung\s+namens/i,
+    /Beim\s+Schaben\s+entstehen\s+Funken/i,
   ],
   // The old subheading (now the sentence of the card) and the two questions before the intro, until 28 December 2026.
   umgezogen: [
@@ -154,17 +159,19 @@ const ENGLISCH: Fassung = {
   ueberschrift: 'Ferro rods: compare, choose, improve',
   akzent: 'improve',
   unterzeile:
-    'A modern ferro rod is a rod made of a metal alloy called ferrocerium. Scraping it creates sparks that can ignite tinder such as loose cotton wool.',
+    'For anyone who lights fires outdoors, whether new to it or experienced. A modern ferro rod is a rod made of the metal alloy ferrocerium. Its sparks can ignite tinder such as loose cotton wool.',
   fliesstext:
     'I measure ferro rods, strikers (scrapers) and cord myself. That way you can compare sets and improve your own.',
   // The old heading ("Ferro rods, strikers and accessories: independently explained") and the old intros (the second
-  // until 23 December 2026, the third with the subheading until 28 December 2026).
+  // until 23 December 2026, the third with the subheading until 28 December 2026; the subheading until 1 January 2027).
   alt: [
     /independently\s+explained/i,
     /independent\s+source\s+of\s+information/i,
     /strikers\s+and\s+accessories/i,
     /keep\s+manufacturer\s+specifications\s+separate/i,
     /the\s+tether\s+between\s+them\s+myself/i,
+    /a\s+metal\s+alloy\s+called/i,
+    /Scraping\s+it\s+creates\s+sparks/i,
   ],
   umgezogen: [
     /Head\s+outdoors\s+prepared/i,
@@ -964,17 +971,19 @@ const UNTER_DEM_HERO: Record<
 };
 
 /**
- * „Was suchst du?“ / "What are you looking for?" (operator's decision of 29 December 2026): the id of its H2, the texts
- * of its three links, the article each of the first two stands for (German slug; English: its translation, found by
- * `original`), the target group the second one leads to while its article has no published page in the language, the
- * path of the third one (the lifetime calculator) and the heading of the chips (an H3, id zielgruppen). Written out
- * here; which articles are published is read from the source files.
+ * „Was suchst du?“ / "What are you looking for?" (operator's decision of 29 December 2026, the course entry since
+ * 1 January 2027): the id of its H2, the texts of its four links, the article the one on children and the one for
+ * left-handers stand for (German slug; English: its translation, found by `original`), the target group the one for
+ * left-handers leads to while its article has no published page in the language, the text and path of the one to the
+ * page after the course (always there, second) and of the last one (the lifetime calculator), and the heading of the
+ * chips (an H3, id zielgruppen). Written out here; which articles are published is read from the source files.
  */
 const WEGE: Record<
   Sprache,
   {
     id: string;
     kinder: string;
+    kurs: [string, string];
     linkshaender: string;
     rechner: [string, string];
     zielgruppen: string;
@@ -983,6 +992,7 @@ const WEGE: Record<
   de: {
     id: 'was-suchst-du',
     kinder: 'Ich will mit meinem Kind üben',
+    kurs: ['Ich war bei dir im Feuerkurs', 'nach-dem-feuerkurs/'],
     linkshaender: 'Ich bin Linkshänder',
     rechner: ['Wie lange hält mein Stab?', 'rechner/#rechner-lebensdauer'],
     zielgruppen: 'Einstieg nach Zielgruppe',
@@ -990,6 +1000,7 @@ const WEGE: Record<
   en: {
     id: 'what-are-you-looking-for',
     kinder: 'I want to practise with my child',
+    kurs: ['I was on your fire-lighting course', 'en/after-the-fire-lighting-course/'],
     linkshaender: 'I’m left-handed',
     rechner: ['How long will my rod last?', 'en/calculators/#rechner-lebensdauer'],
     zielgruppen: 'Start by audience',
@@ -1018,6 +1029,7 @@ function wegeSoll(sprache: Sprache): [string, string][] {
     seiteVon(sprache, WEGE_ARTIKEL.linkshaender) ?? (gruppe ? zielgruppenPfad('linkshaender', sprache) : undefined);
   return [
     ...(kinder ? [[w.kinder, kinder] as [string, string]] : []),
+    w.kurs,
     ...(linkshaender ? [[w.linkshaender, linkshaender] as [string, string]] : []),
     w.rechner,
   ];
@@ -1189,7 +1201,7 @@ test.describe('Start page: around the hero', () => {
   // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
   for (const f of FASSUNGEN) {
     test(
-      `${f.name}: below the hero the striker section comes first, then the proof strip, the safety note with the overview photo alone right below it, "Was suchst du?" with its three links and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
+      `${f.name}: below the hero the striker section comes first, then the proof strip, the safety note with the overview photo alone right below it, "Was suchst du?" with its four links and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
       EIN_PROJEKT[f.sprache],
       async ({ page, baseURL, request }) => {
         await startseite(page, f);
