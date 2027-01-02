@@ -1,4 +1,7 @@
 ---
+// TEXT VOM BETREIBER (freigegeben am 2027-01-01): the box and the section on strikers on the page for left-handers, and the
+// first paragraph of the hint on the page for manufacturers.
+import { getCollection } from 'astro:content';
 import type { GetStaticPaths, ImageMetadata } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import ArtikelListe from '../../../components/ArtikelListe.astro';
@@ -10,7 +13,10 @@ import kaminfeuer from '../../../assets/bilder/kaminfeuer.jpg';
 import { SITE } from '../../../site';
 import { alleArtikel, zielgruppenArtikel, zielgruppenSatz } from '../../../lib/blog';
 import { ZIELGRUPPEN, ZIELGRUPPEN_IDS, zielgruppenBeschreibung, type Zielgruppe } from '../../../lib/labels';
+import { messdaten } from '../../../lib/messdaten';
+import { LINKSHAENDER_MIN_KANTEN } from '../../../lib/setfinder-texte';
 import { absoluteUrl, pfade, url } from '../../../lib/url';
+import { einheitenSchuetzen } from '../../../lib/einheiten';
 import { breadcrumbLd, type Krume } from '../../../lib/jsonld';
 
 // One page per target group of the content schema (ZIELGRUPPEN is typed against it).
@@ -19,7 +25,8 @@ export const getStaticPaths = (() =>
 
 const zielgruppe = Astro.params.zielgruppe as Zielgruppe;
 const info = ZIELGRUPPEN[zielgruppe];
-const artikel = zielgruppenArtikel(await alleArtikel(), zielgruppe);
+const alle = await alleArtikel();
+const artikel = zielgruppenArtikel(alle, zielgruppe);
 // A page without articles stays reachable for visitors, but is not offered to search
 // engines: noindex here, which also keeps it out of the sitemap (astro.config.mjs)
 // and out of llms.txt.
@@ -28,6 +35,13 @@ const leer = artikel.length === 0;
 // keeps the language switcher and is left out of llms.txt as well.
 const titel = `Feuerstahl und Striker für ${info.name}`;
 const ueberschrift = info.inSuche ? titel : `Zielgruppe: ${info.name}`;
+
+// The page for left-handers names the measured strikers with enough sharp edges (src/data/set-regeln.json), by name, and
+// points to their table in the striker article.
+const strikerMitKanten = messdaten(await getCollection('produkte'), 'de').striker.filter(
+  (s) => (s.m.scharfe_kanten ?? 0) >= LINKSHAENDER_MIN_KANTEN,
+);
+const strikerArtikel = alle.find((a) => a.id === 'striker-worauf-achten');
 
 const krumen: Krume[] = [
   { name: 'Start', pfad: pfade.start },
@@ -113,6 +127,33 @@ const jsonLd = [
         </p>
       </div>
     )}
+    {zielgruppe === 'linkshaender' && (
+      <>
+        <div class="box">
+          <p>
+            Der <a href={url(`${pfade.setFinder}#alter=ab18&hand=links&zweck=anfaenger`)}>Set-Finder für Linkshänder</a>{' '}
+            zeigt dir, welches gemessene Set am besten passt.
+          </p>
+        </div>
+        {strikerArtikel && strikerMitKanten.length > 0 && (
+          <>
+            <h2>Diese Striker haben mindestens zwei scharfe Kanten</h2>
+            <ul>
+              {strikerMitKanten.map((s) => (
+                <li>{einheitenSchuetzen(s.name)}</li>
+              ))}
+            </ul>
+            <p>
+              Die Kanten sind unterschiedlich lang. Kantenlänge und Griff stehen in der{' '}
+              <a href={url(`${pfade.artikel(strikerArtikel.id)}#was-zeigen-meine-messungen-an-elf-strikern`)}>
+                Tabelle mit elf Strikern
+              </a>
+              .
+            </p>
+          </>
+        )}
+      </>
+    )}
     {!leer ? (
       <ArtikelListe
         artikel={artikel}
@@ -123,10 +164,18 @@ const jsonLd = [
       />
     ) : (
       <div class="box box-info">
-        <p>
-          {info.leer ?? 'Für diese Zielgruppe gibt es noch keine Artikel. Ich arbeite daran.'} Bis dahin findest du alle
-          bisherigen Artikel im <a href={url(pfade.blog)}>Blog</a>.
-        </p>
+        {zielgruppe === 'hersteller' ? (
+          <p>
+            Wie ich messe und mit gestellten Mustern umgehe, steht unter{' '}
+            <a href={url(pfade.testmethode)}>So teste ich</a>. Alle bisherigen Artikel findest du im{' '}
+            <a href={url(pfade.blog)}>Blog</a>.
+          </p>
+        ) : (
+          <p>
+            Für diese Zielgruppe gibt es noch keine Artikel. Ich arbeite daran. Bis dahin findest du alle bisherigen
+            Artikel im <a href={url(pfade.blog)}>Blog</a>.
+          </p>
+        )}
         <p>
           Du hast eine Frage, die ich beantworten sollte? <a href={url(pfade.kontakt)}>Schreib mir</a>.
         </p>
