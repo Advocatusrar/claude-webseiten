@@ -10,8 +10,6 @@ type Produkt = CollectionEntry<'produkte'>['data'];
 // The order of the keys is the display order (home page cards, blog filter, tags on
 // the target group pages). Beginners come first as the widest entry point; manufacturers
 // come last because they are not looking for buying advice.
-// `leer` replaces the first sentence(s) of the generic hint on a target group page
-// without a published article.
 // `inSuche` marks the target groups whose page has content of its own and stays in search engines: its heading is the
 // page title. Every other target group page is noindex in both languages (and so out of the sitemap and llms.txt);
 // it stays reachable, and its links and the language switcher stay, only hreflang is dropped.
@@ -25,10 +23,7 @@ export interface Zuerst {
   satz: Record<Sprache, string>;
 }
 
-export const ZIELGRUPPEN: Record<
-  Zielgruppe,
-  { name: string; text: string; leer?: string; inSuche?: boolean; zuerst?: Zuerst[] }
-> = {
+export const ZIELGRUPPEN: Record<Zielgruppe, { name: string; text: string; inSuche?: boolean; zuerst?: Zuerst[] }> = {
   einsteiger: {
     name: 'Einsteiger',
     inSuche: true,
@@ -86,7 +81,6 @@ export const ZIELGRUPPEN: Record<
   hersteller: {
     name: 'Hersteller',
     text: 'Was sich aus den Tests für die Verbesserung von Produkten ableiten lässt.',
-    leer: 'Inhalte für Hersteller folgen.',
   },
 };
 
@@ -143,7 +137,7 @@ export const THEMEN: Record<Thema, { name: string; text: string }> = {
  * English names and short texts (docs/glossar.md), same keys and order as ZIELGRUPPEN. `id` is the
  * English URL segment of the target group page, /en/blog/audience/<id>/ (src/pages/en/blog/audience).
  */
-export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text: string; leer?: string }> = {
+export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text: string }> = {
   einsteiger: {
     id: 'beginners',
     name: 'Beginners',
@@ -183,7 +177,6 @@ export const ZIELGRUPPEN_EN: Record<Zielgruppe, { id: string; name: string; text
     id: 'manufacturers',
     name: 'Manufacturers',
     text: 'What the tests suggest for improving products.',
-    leer: 'Content for manufacturers will follow.',
   },
 };
 

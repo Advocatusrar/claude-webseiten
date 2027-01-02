@@ -1,7 +1,9 @@
 // The hero of both start pages, as approved by the operator. German (/), top to bottom on a phone: the heading "Feuerstahl
-// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph that explains the
-// ferro rod (operator's order of 28 December 2026: „Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens
-// Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“), since
+// vergleichen, auswählen, verbessern" (only the last word in the accent), a subheading as a paragraph that says whom the
+// site is for and explains the ferro rod (operator's text of 1 January 2027: „Für alle, die draußen Feuer machen, ob neu
+// oder erfahren. Ein moderner Feuerstahl ist ein Stab aus der Metallmischung Ferrocerium. Seine Funken können Zunder wie
+// lockere Watte entzünden.“; the wording of 28 December 2026 before it, „… aus einer Metallmischung namens Ferrocerium.
+// Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.“, gone from the page), since
 // 29 December 2026 (operator's decision, the same in both languages) the card „Dein Feuerstahl-Set“ (section.dein-set,
 // FunkenSet.astro: its H2, the operator's sentence „Geh raus und sei vorbereitet: mit dem Set, das zu deinem Einsatz
 // passt.“, the drawing and its three links), the intro as one paragraph of two sentences („Ich messe Feuerstahl,
@@ -37,8 +39,10 @@
 // pages have their sections in this order: the striker section „Der Striker ist der Hauptakteur“ / "The striker plays
 // the leading role" (operator's decision of 30 December 2026; its content: tests/unit/startseite-hauptakteur.test.ts and
 // startseite-hauptakteur.spec.ts), the proof strip, the safety note, the overview photo alone over the full
-// width (div.set-uebersicht), „Was suchst du?“ / "What are you looking for?" in place of the calculators box (three
-// links that can be tapped well, then the target groups under the H3 „Einstieg nach Zielgruppe“, the old section at the
+// width (div.set-uebersicht), „Was suchst du?“ / "What are you looking for?" in place of the calculators box (four
+// links that can be tapped well, the second to the page after the course since 1 January 2027; since 2 January 2027
+// (operator) at most two side by side, so on wide screens 2 + 2 and never 3 + 1, also at a middle width, one per row on
+// a phone, and with one link fewer (no Linkshänder link) 2 + 1 with nothing sticking out, WEGE_BREITEN; then the target groups under the H3 „Einstieg nach Zielgruppe“, the old section at the
 // end of the page being gone) and the latest articles. The operator's words that left the hero stand on the page again
 // since 29 December 2026 (his order), word for word, each once and visible: the two questions as the paragraph right
 // below the heading of the proof strip („Selbst gemessen“ / "Measured by me", p.nachweis-fragen; above the numbers on
@@ -119,14 +123,17 @@ const DEUTSCH: Fassung = {
   ueberschrift: 'Feuerstahl vergleichen, auswählen, verbessern',
   akzent: 'verbessern',
   unterzeile:
-    'Ein moderner Feuerstahl ist ein Stab aus einer Metallmischung namens Ferrocerium. Beim Schaben entstehen Funken, die Zunder wie lockere Baumwollwatte entzünden können.',
+    'Für alle, die draußen Feuer machen, ob neu oder erfahren. Ein moderner Feuerstahl ist ein Stab aus der Metallmischung Ferrocerium. Seine Funken können Zunder wie lockere Watte entzünden.',
   fliesstext:
     'Ich messe Feuerstahl, Striker (Schaber) und Schnur selbst. So kannst du Sets vergleichen und dein eigenes verbessern.',
-  // The old intros: until 1 December 2026, until 23 December 2026 and until 28 December 2026 (with the subheading).
+  // The old intros: until 1 December 2026, until 23 December 2026 and until 28 December 2026 (with the subheading); the
+  // subheading until 1 January 2027.
   alt: [
     /unabhängige,\s*deutschsprachige\s+Informationsquelle/i,
     /trenne\s+Herstellerangaben/i,
     /ihre\s+Verbindung\s+selbst/i,
+    /Metallmischung\s+namens/i,
+    /Beim\s+Schaben\s+entstehen\s+Funken/i,
   ],
   // The old subheading (now the sentence of the card) and the two questions before the intro, until 28 December 2026.
   umgezogen: [
@@ -154,17 +161,19 @@ const ENGLISCH: Fassung = {
   ueberschrift: 'Ferro rods: compare, choose, improve',
   akzent: 'improve',
   unterzeile:
-    'A modern ferro rod is a rod made of a metal alloy called ferrocerium. Scraping it creates sparks that can ignite tinder such as loose cotton wool.',
+    'For anyone who lights fires outdoors, whether new to it or experienced. A modern ferro rod is a rod made of the metal alloy ferrocerium. Its sparks can ignite tinder such as loose cotton wool.',
   fliesstext:
     'I measure ferro rods, strikers (scrapers) and cord myself. That way you can compare sets and improve your own.',
   // The old heading ("Ferro rods, strikers and accessories: independently explained") and the old intros (the second
-  // until 23 December 2026, the third with the subheading until 28 December 2026).
+  // until 23 December 2026, the third with the subheading until 28 December 2026; the subheading until 1 January 2027).
   alt: [
     /independently\s+explained/i,
     /independent\s+source\s+of\s+information/i,
     /strikers\s+and\s+accessories/i,
     /keep\s+manufacturer\s+specifications\s+separate/i,
     /the\s+tether\s+between\s+them\s+myself/i,
+    /a\s+metal\s+alloy\s+called/i,
+    /Scraping\s+it\s+creates\s+sparks/i,
   ],
   umgezogen: [
     /Head\s+outdoors\s+prepared/i,
@@ -964,17 +973,19 @@ const UNTER_DEM_HERO: Record<
 };
 
 /**
- * „Was suchst du?“ / "What are you looking for?" (operator's decision of 29 December 2026): the id of its H2, the texts
- * of its three links, the article each of the first two stands for (German slug; English: its translation, found by
- * `original`), the target group the second one leads to while its article has no published page in the language, the
- * path of the third one (the lifetime calculator) and the heading of the chips (an H3, id zielgruppen). Written out
- * here; which articles are published is read from the source files.
+ * „Was suchst du?“ / "What are you looking for?" (operator's decision of 29 December 2026, the course entry since
+ * 1 January 2027): the id of its H2, the texts of its four links, the article the one on children and the one for
+ * left-handers stand for (German slug; English: its translation, found by `original`), the target group the one for
+ * left-handers leads to while its article has no published page in the language, the text and path of the one to the
+ * page after the course (always there, second) and of the last one (the lifetime calculator), and the heading of the
+ * chips (an H3, id zielgruppen). Written out here; which articles are published is read from the source files.
  */
 const WEGE: Record<
   Sprache,
   {
     id: string;
     kinder: string;
+    kurs: [string, string];
     linkshaender: string;
     rechner: [string, string];
     zielgruppen: string;
@@ -983,6 +994,7 @@ const WEGE: Record<
   de: {
     id: 'was-suchst-du',
     kinder: 'Ich will mit meinem Kind üben',
+    kurs: ['Ich war bei dir im Feuerkurs', 'nach-dem-feuerkurs/'],
     linkshaender: 'Ich bin Linkshänder',
     rechner: ['Wie lange hält mein Stab?', 'rechner/#rechner-lebensdauer'],
     zielgruppen: 'Einstieg nach Zielgruppe',
@@ -990,12 +1002,74 @@ const WEGE: Record<
   en: {
     id: 'what-are-you-looking-for',
     kinder: 'I want to practise with my child',
+    kurs: ['I was on your fire-lighting course', 'en/after-the-fire-lighting-course/'],
     linkshaender: 'I’m left-handed',
     rechner: ['How long will my rod last?', 'en/calculators/#rechner-lebensdauer'],
     zielgruppen: 'Start by audience',
   },
 };
 const WEGE_ARTIKEL = { kinder: 'feuerstahl-mit-kindern', linkshaender: 'feuerstahl-fuer-linkshaender' } as const;
+/**
+ * The widths at which the rows of „Was suchst du?“ are measured, in the page load of each start page, the first the width
+ * of its project (projekte.ts: German 360 px, English 1280 px): a phone and two wide widths, one a middle one (960 px,
+ * where 18rem columns alone would give 3 + 1, as at 1280 px). The phone widths lie below WEGE_NEBENEINANDER_AB, the wide
+ * ones above it.
+ */
+const WEGE_BREITEN: Record<Sprache, number[]> = { de: [360, 960, 1280], en: [1280, 960, 390] };
+/**
+ * The widths of WEGE_BREITEN from this one (px) are wide ones, with two links side by side; those below it phones, one
+ * link per row. Where exactly it switches (where two columns of 18rem and the gap fit) is not pinned.
+ */
+const WEGE_NEBENEINANDER_AB = 768;
+
+/**
+ * The rows of the links of „Was suchst du?“ at a width (the page resized to it), as delivered and with the item of the
+ * link `ohne` taken out (put back after; null where it is missing): how many items, how many side by side in each row
+ * (top to bottom), how many columns (left edges), the narrowest and widest item, and whether anything sticks out: an
+ * item past the list, the list past the page or its section, the text of a link past the link.
+ */
+async function wegeReihen(page: Page, breite: number, ohne: string) {
+  // reading the boxes lays the page out at the new width
+  await page.setViewportSize({ width: breite, height: page.viewportSize()?.height ?? 800 });
+  return page.locator('ul.wege').evaluate((ul, ohne) => {
+    const messen = () => {
+      const li = [...ul.querySelectorAll(':scope > li')];
+      const k = li.map((x) => x.getBoundingClientRect());
+      const oben = [...new Set(k.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
+      const liste = ul.getBoundingClientRect();
+      const abschnitt = ul.parentElement!;
+      const st = getComputedStyle(abschnitt);
+      const innen = abschnitt.getBoundingClientRect();
+      const seite = document.documentElement.clientWidth;
+      return {
+        eintraege: li.length,
+        reihen: oben.map((t) => k.filter((r) => Math.round(r.top) === t).length),
+        spalten: new Set(k.map((r) => Math.round(r.left))).size,
+        breiten: { min: Math.min(...k.map((r) => r.width)), max: Math.max(...k.map((r) => r.width)) },
+        ueberstand: {
+          liste:
+            k.some((r) => r.left < liste.left - 0.5 || r.right > liste.right + 0.5) || ul.scrollWidth > ul.clientWidth,
+          seite:
+            liste.left < Math.max(0, innen.left + parseFloat(st.paddingLeft)) - 0.5 ||
+            liste.right > Math.min(seite, innen.right - parseFloat(st.paddingRight)) + 0.5,
+          link: li.some((x) => {
+            const a = x.querySelector('a');
+            return !a || a.scrollWidth > a.clientWidth;
+          }),
+        },
+      };
+    };
+    const alle = messen();
+    const weg = [...ul.children].find((x) => (x.textContent ?? '').trim() === ohne);
+    if (!weg) return { alle, ohneEinen: null };
+    const danach = weg.nextSibling;
+    weg.remove();
+    const ohneEinen = messen();
+    ul.insertBefore(weg, danach);
+    return { alle, ohneEinen };
+  }, ohne);
+}
+
 /** The kind of sentence the operator rejected for „Was suchst du?“ („Ich suche nach meiner Zielgruppe“), either language. */
 const ABGELEHNT = /Ich\s+suche\s+nach\s+meiner\s+Zielgruppe|I(?:’|')m\s+looking\s+for\s+my\s+audience/i;
 
@@ -1018,6 +1092,7 @@ function wegeSoll(sprache: Sprache): [string, string][] {
     seiteVon(sprache, WEGE_ARTIKEL.linkshaender) ?? (gruppe ? zielgruppenPfad('linkshaender', sprache) : undefined);
   return [
     ...(kinder ? [[w.kinder, kinder] as [string, string]] : []),
+    w.kurs,
     ...(linkshaender ? [[w.linkshaender, linkshaender] as [string, string]] : []),
     w.rechner,
   ];
@@ -1030,8 +1105,9 @@ function wegeSoll(sprache: Sprache): [string, string][] {
 const FOTO_UNTER_DEM_HERO = 'modelle-uebersicht';
 
 /**
- * The German target group chips, in order: the name for a group with a published German article (a link), otherwise
- * the name and "(noch keine Artikel)" (plain text). Which groups have articles is read from the sources.
+ * The texts of the German target group chips, in order: the name for a group with a published German article (a link),
+ * otherwise the name and "(noch keine Artikel)" (plain text, but since 1 January 2027 a link for the manufacturers: the
+ * links of the chips in zielgruppen.spec.ts). Which groups have articles is read from the sources.
  */
 const MIT_DEUTSCHEM_ARTIKEL = new Set(veroeffentlichte('de').flatMap((a) => zielgruppenVon(a)));
 const CHIPS_DE = ZIELGRUPPEN_IDS.map((z) =>
@@ -1189,7 +1265,7 @@ test.describe('Start page: around the hero', () => {
   // The order and content below the hero do not depend on the viewport or the colour scheme: each page in one project.
   for (const f of FASSUNGEN) {
     test(
-      `${f.name}: below the hero the striker section comes first, then the proof strip, the safety note with the overview photo alone right below it, "Was suchst du?" with its three links and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
+      `${f.name}: below the hero the striker section comes first, then the proof strip, the safety note with the overview photo alone right below it, "Was suchst du?" with its four links (at most two side by side, 2 + 2 and never 3 + 1, one per row on a phone, nothing sticking out, with one link fewer too) and the target groups in place of the calculators box, the latest articles last, the numbers of the proof strip in the text colour, and the operator's questions and sentence from the old hero stand below the headings of the proof strip and of the card`,
       EIN_PROJEKT[f.sprache],
       async ({ page, baseURL, request }) => {
         await startseite(page, f);
@@ -1317,6 +1393,38 @@ test.describe('Start page: around the hero', () => {
           expect(unten.zielgruppen).toEqual(CHIPS_DE);
           expect(unten.fuss).toContain(UNTER_DEM_HERO_DE.fussnote);
           expect(unten.fusslinks).toEqual(expect.arrayContaining(UNTER_DEM_HERO_DE.fusslinks));
+        }
+
+        // The rows of „Was suchst du?“ (operator, 2 January 2027), in this page load, last, as it resizes the page: at
+        // each width of WEGE_BREITEN with the links as delivered and with one link fewer (the Linkshänder link, which
+        // the page leaves out while there is neither article nor target group page for it).
+        const gesamt = wege.links.length;
+        expect(gesamt, 'links of "Was suchst du?" (control: four today, so 2 × 2 is measured)').toBe(4);
+        for (const breite of WEGE_BREITEN[f.sprache]) {
+          const { alle, ohneEinen } = await wegeReihen(page, breite, w.linkshaender);
+          expect(ohneEinen, `${breite} px: the item "${w.linkshaender}" taken out`).not.toBeNull();
+          for (const [anzahl, r] of [
+            [gesamt, alle],
+            [gesamt - 1, ohneEinen!],
+          ] as const) {
+            const wo = `${breite} px, ${anzahl} links; ${JSON.stringify(r)}`;
+            expect(r.eintraege, `links (${wo})`).toBe(anzahl);
+            // at most two side by side, filled from the first row: 2 + 2 (never 3 + 1) or 2 + 1; one per row on a phone
+            const zwei = Array.from({ length: Math.ceil(anzahl / 2) }, (_, i) => Math.min(2, anzahl - 2 * i));
+            expect(r.reihen, `links per row (${wo})`).toEqual(
+              breite >= WEGE_NEBENEINANDER_AB ? zwei : Array(anzahl).fill(1),
+            );
+            // the rows in the same columns: as many left edges as links in the first row, with all links each item as
+            // wide as one column (2 × 2); nothing past the list, the page or its link (the longest text wraps)
+            expect(r.spalten, `left edges of the links (${wo})`).toBe(r.reihen[0]);
+            if (anzahl === gesamt)
+              expect(r.breiten.max - r.breiten.min, `widths of the items (${wo})`).toBeLessThanOrEqual(1);
+            expect(r.ueberstand, `past the list, the page or a link (${wo})`).toEqual({
+              liste: false,
+              seite: false,
+              link: false,
+            });
+          }
         }
       },
     );

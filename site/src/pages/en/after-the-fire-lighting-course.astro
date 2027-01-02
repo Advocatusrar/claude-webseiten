@@ -1,14 +1,14 @@
 ---
 // Translation of src/pages/nach-dem-feuerkurs.astro after docs/glossar.md (same order and same notes there, including
-// the pointer to the article on using a ferro rod below the checklist). The text about the course itself comes from the
-// operator and is not written yet: it belongs at the marked spot below, until then nothing is shown there.
+// the pointer to the article on using a ferro rod below the checklist).
+// TEXT VOM BETREIBER (freigegeben am 2027-01-01): translation of the heading, title, description, the two paragraphs below
+// the heading and the section "The set from your course"; the line below the heading with "18 or over" is of 2027-01-02.
+// "As of January 2027" at the striker is of the same day.
 // The pointer to the calculator at the end of "And the measured sets?" always stands, whatever the ratings of the sets.
-// "a fire-lighting course with me": the operator's goal statement in docs/zieldefinition.md ("Eltern nach meinem
-// Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter Aufsicht suchen") backs that the operator
-// gives the course. The statements that depend on data are computed, as on the German page: the suitability of the
-// measured sets for children, the sentence restricting it for the Ödland XXL 20 cm and whether the rods of the other sets
-// are shorter than the threshold of that rating. The link to the set finder takes the choice of the calculator, as on the
-// German page.
+// "a fire-lighting course with me": the operator's own statement, part of the text approved on 1 January 2027 (the German
+// original). The statements that depend on data are computed, as on the German page: the suitability of the measured sets
+// for children, the sentence restricting it for the Ödland XXL 20 cm and whether the rods of the other sets are shorter
+// than the threshold of that rating. The link to the set finder takes the choice of the calculator, as on the German page.
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RechnerAlter from '../../components/RechnerAlter.astro';
@@ -35,8 +35,10 @@ const paare = await artikelpaare();
 const kinderArtikel = paare.find((p) => p.de.id === 'feuerstahl-mit-kindern')?.en;
 // The article on using a rod, linked after the checklist for when hardly any sparks come.
 const benutzenArtikel = paare.find((p) => p.de.id === 'feuerstahl-benutzen')?.en;
-// The article with my reason for recommending the Silent Bushcraft set for children all the same.
+// The article with my three best strikers and my reason for recommending the Silent Bushcraft set for children all the same.
 const strikerArtikel = paare.find((p) => p.de.id === 'striker-worauf-achten')?.en;
+// The article with the cord calculator.
+const schnurArtikel = paare.find((p) => p.de.id === 'verbindung-shockcord-worauf-achten')?.en;
 // Whether the product table of the comparison shows a value for the suitability for children of a measured product
 // (one with its own test, see produkttabelle()); until then the suitability of the measured sets is unchecked.
 const produkte = await getCollection('produkte');
@@ -83,7 +85,7 @@ const krumen: Krume[] = [
   { name: 'After the fire-lighting course', pfad: pfadeEn.nachFeuerkurs },
 ];
 const description =
-  'For parents after the fire-lighting course: the key safety points, the calculator for rod size by age and a checklist before the first spark.';
+  'Ferro rod practice after the fire-lighting course: two improvements for your set, safety points, rod length by age for children and a checklist.';
 
 const jsonLd = [
   {
@@ -99,17 +101,19 @@ const jsonLd = [
 ];
 ---
 
-<Base title="After the course: practising with a child" description={description} jsonLd={jsonLd}>
+<Base title="After the course: ferro rod practice" description={description} jsonLd={jsonLd}>
   <div class="container">
     <Breadcrumbs krumen={krumen} />
     <div class="prose">
-      <h1>After the fire-lighting course</h1>
+      <h1>After the fire-lighting course: keep practising with your ferro rod</h1>
       <p class="lead">
-        This page is for parents whose child has taken part in a fire-lighting course with me, and for anyone who wants
-        to keep practising with their child.
+        This page is for everyone who has taken part in a fire-lighting course with me, and for parents who want to keep
+        practising with their child.
       </p>
-
-      {/* KURSTEXT VOM BETREIBER FOLGT */}
+      <p>
+        Are you 18 or over and practising yourself? The <a href={url(`${pfadeEn.rechner}#rechner-alter`)}>calculator</a>{' '}
+        shows your rod length.
+      </p>
 
       <h2>The key safety points</h2>
       <ul>
@@ -128,6 +132,47 @@ const jsonLd = [
           <a href={url(pfadeEn.artikel(kinderArtikel.id))}>{einheitenSchuetzen(kinderArtikel.data.title)}</a>.
         </p>
       )}
+
+      <h2>The set from your course</h2>
+      <p>
+        These days I use all my sets in my courses, but almost always with the same striker: the one from Wildo. For the
+        rods I consider hard, Wildo Fire-Flash Pro Large and Light My Fire Army, I use the Sharpal 129N. If you buy a
+        set, it usually comes with a different striker from the one on the course. You can improve two things about the
+        set:
+      </p>
+      <ol>
+        <li>
+          <strong>Striker:</strong> The Wildo has two sharp edges of 5&nbsp;cm each. As of January 2027, it is not sold
+          on its own, only as part of the Wildo Fire-Flash Pro Large set. Which other strikers I recommend is explained
+          under{' '}
+          {strikerArtikel ? (
+            <a
+              href={url(
+                `${pfadeEn.artikel(strikerArtikel.id)}#my-three-best-strikers-compared-with-a-cheap-multi-tool-striker`,
+              )}
+            >
+              My three best strikers
+            </a>
+          ) : (
+            'My three best strikers'
+          )}
+          .
+        </li>
+        <li>
+          <strong>Cord:</strong> On all eight sets that I checked with the original striker, the original cord is too
+          short to pull the rod back fully. The{' '}
+          {schnurArtikel ? (
+            <a href={url(`${pfadeEn.artikel(schnurArtikel.id)}#rechner-schnur`)}>cord calculator</a>
+          ) : (
+            'cord calculator'
+          )}{' '}
+          shows how long yours needs to be.
+        </li>
+      </ol>
+      <p>
+        Can’t remember which rod it was? The length and diameter of the measured rods are in the{' '}
+        <a href={url(`${pfadeEn.vergleichstest}#sets`)}>comparison</a> under ‘All dimensions’.
+      </p>
     </div>
 
     <RechnerAlter sprache="en" kinderSeite />

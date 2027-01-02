@@ -26,8 +26,9 @@ const { ergebnis, sprache, link, tabelle, aufsichtAdresse } = Astro.props;
 const t = SETFINDER_TEXTE[sprache];
 const { passt, alternativen } = ergebnis;
 const regel = regelTeile(ergebnis.auswahl, sprache, ergebnis.anzahl);
-/** The note on the striker of a set; none where the set is shown with another striker. */
-const strikerHinweis = (s: Treffer) => (s.andererStriker ? undefined : STRIKER_HINWEISE[s.id]?.finder[sprache]);
+/** The note on the striker of a set; where the set is shown with another striker, the note on that one. */
+const strikerHinweis = (s: Treffer) =>
+  STRIKER_HINWEISE[s.id]?.[s.andererStriker ? 'finderAndererStriker' : 'finder']?.[sprache];
 ---
 
 {passt ? (

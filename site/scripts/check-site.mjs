@@ -2,7 +2,8 @@
 // Checks the built site in dist/ without any dependencies.
 //  (a) every internal link (href, src, srcset, og:image, og:url) points to an existing file,
 //      honouring the base path, trailingSlash 'always' and anchors (#id must exist on the
-//      target page); the same for the own-site links in llms.txt and in the Markdown
+//      target page, or be a choice its set finder offers, #alter=ab18&hand=links); the same
+//      for the own-site links in llms.txt and in the Markdown
 //      versions (dist/**/*.md, absolute and relative links); in the .md versions also
 //      same-page anchors (](#anchor), [ref]: #anchor, href="#anchor"): each needs a target in
 //      that file, either a heading or an explicit id/name attribute in raw HTML. The .md
@@ -176,6 +177,24 @@ function hatNoindex(datei) {
   return noindexCache.get(datei);
 }
 
+/**
+ * The fragment "#alter=ab18&hand=links" is no anchor but the choice of the set finder (src/lib/finder-fragment.ts). True only
+ * if every name in it is the `data-feld` of a dropdown on the target page and every value one of its options. Takes the
+ * raw fragment, not the decoded one: the browser splits location.hash as it stands, so "%26" and "%3D" separate nothing.
+ */
+function istFinderAuswahl(datei, fragment) {
+  if (!fragment.includes('=') || !datei.endsWith('.html')) return false;
+  const optionen = new Map();
+  // only what stands between a <select> and its </select> belongs to that dropdown
+  const dropdown = /<select(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/select\s*>/gi;
+  for (const [block] of bereinigen(readFileSync(datei, 'utf8')).matchAll(dropdown)) {
+    const [select, ...inhalt] = tags(block);
+    const feld = select.attrs['data-feld'];
+    if (feld) optionen.set(feld, new Set(inhalt.filter((t) => t.name === 'option').map((t) => t.attrs.value)));
+  }
+  return [...new URLSearchParams(fragment)].every(([feld, wert]) => optionen.get(feld)?.has(wert));
+}
+
 /** Resolves an internal URL to a dist file. Returns { datei } or { fehler }. */
 function aufloesen(href, seitenPfad) {
   let url;
@@ -211,7 +230,8 @@ function aufloesen(href, seitenPfad) {
   } catch {
     return { fehler: 'ungültiger Anker' };
   }
-  if (anker && !ids(datei).has(anker)) return { fehler: `Anker #${anker} fehlt auf der Zielseite` };
+  if (anker && !ids(datei).has(anker) && !istFinderAuswahl(datei, url.hash.slice(1)))
+    return { fehler: `Anker #${anker} fehlt auf der Zielseite` };
   return { datei };
 }
 

@@ -2,9 +2,9 @@
 // About the operator. Only statements the site already makes (start page, "So teste ich" on /testmethode/ and its short version on the comparison page,
 // contact, legal notice, footer, src/site.ts) plus the operator's own text on how it all started (marked below), his card with
 // the numbers of his courses (Steckbrief.astro, his own text, approved on 23 December 2026), and the
-// pointer to /nach-dem-feuerkurs/ for parents after his fire-lighting course (the operator's goal statement in
-// docs/zieldefinition.md: "Eltern nach meinem Feuerkurs, die ein passendes Set für das weitere Üben ihres Kindes unter
-// Aufsicht suchen"). English translation: src/pages/en/about.astro.
+// pointer to /nach-dem-feuerkurs/ for participants and parents after his fire-lighting course.
+// TEXT VOM BETREIBER (freigegeben am 2027-01-02): the sentence of that pointer addressing participants and parents
+// ("Du oder dein Kind ..."). English translation: src/pages/en/about.astro.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import BergZeichnung from '../components/BergZeichnung.astro';
@@ -77,7 +77,7 @@ const jsonLd = [
 
     <h2>Nach dem Feuerkurs</h2>
     <p>
-      Dein Kind hat einen Feuerkurs bei mir besucht? Auf der Seite{' '}
+      Du oder dein Kind habt einen Feuerkurs bei mir besucht? Auf der Seite{' '}
       <a href={url(pfade.nachFeuerkurs)}>Nach dem Feuerkurs</a> geht es weiter.
     </p>
 

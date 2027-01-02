@@ -8,6 +8,8 @@ paths:
   - 'site/src/components/{ArtikelListe,ZielgruppenTags,QuellenKlappe,Sprungknoepfe}.astro'
   - 'site/src/components/feuerstahl/**'
   - 'site/src/pages/en/blog/**'
+  - 'site/src/pages/kontakt.astro'
+  - 'site/src/pages/en/contact.astro'
   - 'site/src/lib/format.ts'
 ---
 
@@ -137,8 +139,18 @@ abrutschen kann, gibt es nicht (Entscheidung vom 27.12.2026).
 (`inSuche` in `ZIELGRUPPEN`), ihre H1 ist der Seitentitel („Feuerstahl und Striker für Einsteiger“). Alle anderen
 Zielgruppenseiten sind in beiden Sprachen `noindex` und damit nicht in der Sitemap; Filter, Tags und Links bleiben,
 Umschalter und `hreflang` siehe `englisch.md`. Auch `llms.txt` nennt unter „Zielgruppen“ nur die Seiten in der Suche.
-Eine Zielgruppe bekommt `inSuche` erst mit eigenem Inhalt;
-die Linkshänder-Seite hat es vorab, ihr Inhalt folgt (M21 im Umsetzungsauftrag vom 31.12.2026).
+Eine Zielgruppe bekommt `inSuche` erst mit eigenem Inhalt.
+
+**Linkshänder-Seite** (Entscheidung vom 01.01.2027): Unter dem Einleitungssatz steht ein Kasten mit dem Link auf den
+voreingestellten Set-Finder (`#alter=ab18&hand=links&zweck=anfaenger`), darunter die H2 „Diese Striker haben mindestens zwei
+scharfe Kanten“ mit den Namen, dann die Artikel. Die Namen entstehen beim Bauen aus `scharfe_kanten` der Produktdateien
+und `linkshaender_min_kanten` (`src/data/set-regeln.json`), nicht von Hand. Ändert sich die Zahl der Striker oder der
+Grenzwert, zieh „elf Strikern“ und „mindestens zwei“ in beiden Sprachen mit. `check-site` lässt ein Fragment dieser Art nur
+durch, wenn der Set-Finder der Zielseite jedes Feld und jeden Wert anbietet.
+
+**Hersteller** (Entscheidung vom 01.01.2027): Die Hersteller-Seite (nur deutsch, `noindex`) verweist auf „So teste ich“ und den
+Blog, der Absatz „Schreib mir“ bleibt. Das Schild „Hersteller“ auf der Startseite verlinkt sie (`startseite.md`). Die Kontaktseite nennt Hersteller als eigenen Punkt, in beiden Sprachen, mit Link auf
+den Abschnitt „Unabhängigkeit: Herkunft der Testprodukte“ der Testmethode. Die E-Mail-Adresse bleibt Text ohne Link.
 
 Neue Werte für `themen` oder `zielgruppen` erst im Schema ergänzen und dann in
 `src/lib/labels.ts` einen Anzeigenamen eintragen (auch den englischen in `ZIELGRUPPEN_EN` bzw. `THEMEN_EN`, bei

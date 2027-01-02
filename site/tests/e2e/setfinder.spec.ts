@@ -72,6 +72,7 @@ import { NUR_DESKTOP_DUNKEL, NUR_MOBIL_HELL } from './projekte';
 import { BREITE_SCHRIFT, seitenschrift } from './schriftgroesse';
 import { SEITENKOPF } from './seitenkoepfe';
 import {
+  ab15,
   altersstufe,
   AUSWAHL_TEXTE,
   erwartung,
@@ -106,6 +107,8 @@ const STRIKER_HINWEIS: Record<StrikerHinweis, string> = {
   zuWeich: 'Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre trotzdem empfohlen.',
   eineKante:
     'Der Striker hat nur eine scharfe Kante und wenig Griff. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
+  // operator, 2 January 2027: from 15, where the set is shown with the Wildo striker
+  nurImSet: 'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
 };
 /** The first screen of a phone (CLAUDE.md, "Übersichtlichkeit") and the height the outline aims at. */
 const HANDY = { width: 390, height: 844 };
@@ -424,10 +427,18 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
           zaehlen(t, NUR_ALTERNATIVE) === (e.nurAlternative ? 1 : 0),
           zaehlen(t, STRIKER_HINWEIS.zuWeich) === anzahl('zuWeich'),
           zaehlen(t, STRIKER_HINWEIS.eineKante) === anzahl('eineKante'),
+          zaehlen(t, STRIKER_HINWEIS.nurImSet) === anzahl('nurImSet'),
         ];
       }),
       'results with the sentence on the alternatives or the notes on the striker where they do not belong, or without them',
-    ).toEqual(ergebnisse.map(([k]) => [kombiSchluessel(k), true, true, true]));
+    ).toEqual(ergebnisse.map(([k]) => [kombiSchluessel(k), true, true, true, true]));
+    // the note from 15 only from 15 (2 January 2027): in no result of an age group up to 14
+    expect(
+      ergebnisse
+        .filter(([k, t]) => !ab15(k.alter) && t.includes(STRIKER_HINWEIS.nurImSet))
+        .map(([k]) => kombiSchluessel(k)),
+      'results up to 14 with the note on the Wildo striker',
+    ).toEqual([]);
     expect(
       ergebnisse.filter(([, t]) => t.includes(NUR_ALTERNATIVE)),
       'results with the sentence (control)',
