@@ -131,13 +131,13 @@ The table summarises what you can check before buying.
 | Type of product | Check in the description: rod made of ferrocerium, magnesium block or striking steel? | The names are inconsistent, see ‘[What is a ferro rod and what is it made of?](#what-is-a-ferro-rod-and-what-is-it-made-of)’. |
 | Striker | Is one with at least two sharp, clean edges included, or do you have a suitable one? | Without a hard, sharp edge you will not get any sparks from the rod. |
 | Diameter and length | Are length and diameter stated? Without an extra handle, part of the length is lost as a handle. Prefer more material if weight does not matter much to you. For adults, at least 7.5 cm overall length (my rule). Longer for children, see [rod length by age](../../after-the-fire-lighting-course/#rechner-alter). | The more material, the more you can scrape off. At the same length, a rod twice as thick contains four times as much material. |
-| Hardness | Read the manufacturer’s information, if there is any. A very hard striker does not suit every soft rod. My assessment of several rods is in the article on the [striker](../buying-a-striker/#does-every-striker-suit-every-rod). | According to a survival author, softer rods wear out faster. |
+| Hardness | Read the manufacturer’s information, if there is any. A very hard striker does not suit every soft rod. My assessment of several rods is in the article on the [striker](../buying-a-striker/#does-every-striker-suit-every-rod). | According to a survival author, softer rods throw larger particles but wear out faster. |
 | Handle | Firm, easy to grip and large enough for gloves | With cold hands, your grip is considerably clumsier. |
 | Tether | Cord or eyelet that keeps rod and striker together. The supplied cord is [probably too short](../paracord-or-shock-cord/). | A small part is quickly lost outdoors. |
 
 Choose the age group, hand and purpose in the [set finder](../../set-finder/) and see which of my measured ferro rod sets fits best.
 
-Straight to your purpose: [bug-out bag](../../set-finder/#zweck=fluchtrucksack), [gloves](../../set-finder/#zweck=handschuhe) or [camping gas stove](../../set-finder/#zweck=camping). You still choose the age group and hand there.
+Straight to your purpose: [beginners](../../set-finder/#zweck=anfaenger), [bug-out bag](../../set-finder/#zweck=fluchtrucksack), [gloves](../../set-finder/#zweck=handschuhe) or [camping gas stove](../../set-finder/#zweck=camping). You still choose the age group and hand there.
 
 I publish all results on the [comparison](../../comparison/) page. How I test products in general is explained on the page [How I test](../../test-method/).
 
@@ -151,7 +151,7 @@ Whether left-handers need a differently shaped rod or handle has not been shown 
 
 ## What do you need besides the rod?
 
-- **Striker:** The article [Ferro rod striker: what to look for](../buying-a-striker/) explains what to look for in a striker.
+- **Striker:** The article [Ferro rod striker: what to look for](../buying-a-striker/) explains what to look for in a striker. With a longer handle, it is easier to apply enough force.
 
   ![Bar chart: usable striker handle without cord, a selection of five strikers. Light My Fire Army 3.0 cm, Wildo Fire-Flash Pro Large 4.5 cm, Exotac polySTRIKER XL 5.0 cm, Lebe die Wildnis XXL 5.5 cm, Sharpal 129N 9.0 cm.](../../assets/bilder/striker-griff-auswahl-en.svg)
 
@@ -207,9 +207,9 @@ The tester struck hard in rounds of ten and weighed the rod after each round unt
 
 On this website, ‘ferro rod’ is always short for ferrocerium rod. Ferrocerium is a pyrophoric alloy of rare earth metals, typically mischmetal, and iron. The main component of mischmetal is cerium. When you draw a hard, sharp edge over the rod, you scrape off ferrocerium. It is exactly these particles that are the sparks, not the steel of the striker.
 
-In German shops, the word for ‘fire steel’ today mostly stands for a ferrocerium rod. Traditionally, however, it refers to the piece of steel in a strike-a-light, that is the striking steel that you strike against a stone. The term is ambiguous. In English, spark rod, metal match, ferrocerium rod and mischmetal rod all mean the same thing: the ferro rod.
+Spark rod, metal match, ferrocerium rod and mischmetal rod all mean the same thing: the ferro rod.
 
-According to the survival author John D. McCann, less iron and more magnesium make a softer rod.
+According to the survival author John D. McCann, less iron and more magnesium make a softer rod. This is a description from practice, not a measurement.
 
 These four things are easily confused:
 
@@ -238,7 +238,6 @@ With a magnesium fire starter, you scrape a small heap of shavings onto the tind
 I have not found any disclosed formulations of commercially available rods. A few relationships have been described nevertheless:
 
 - According to a scientific study (ACS Omega 2022), added magnesium increases the heat of combustion and thus the spark temperature.
-- As McCann describes it, softer rods throw larger particles that keep burning. This is a description from practice, not a measurement.
 - According to a US patent, other metals such as magnesium can be added to the alloy.
 
 </div>

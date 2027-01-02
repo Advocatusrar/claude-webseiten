@@ -149,13 +149,13 @@ Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst.
 | Produktart | In der Beschreibung prüfen: Stab aus Ferrocerium, Magnesiumblock oder Schlagstahl? | Die Bezeichnungen sind uneinheitlich, siehe „[Was ist ein Feuerstahl und woraus besteht er?](#was-ist-ein-feuerstahl-und-woraus-besteht-er)“. |
 | Striker | Ist einer mit mindestens zwei scharfen, sauberen Kanten dabei, oder hast du einen passenden? | Ohne harte, scharfe Kante bekommst du keine Funken vom Stab. |
 | Durchmesser und Länge | Sind Länge und Durchmesser angegeben? Ohne extra Griff geht ein Teil der Länge als Griff verloren. Lieber mehr Material, wenn das Gewicht für dich keine große Rolle spielt. Für Erwachsene mindestens 7,5 cm Gesamtlänge (meine Regel). Für Kinder länger, siehe [Stablänge nach Alter](../../nach-dem-feuerkurs/#rechner-alter). | Je mehr Material, desto mehr kannst du abschaben. Bei gleicher Länge enthält ein doppelt so dicker Stab viermal so viel Material. |
-| Härte | Angaben des Herstellers lesen, falls es welche gibt. Ein sehr harter Striker passt nicht zu jedem weichen Stab. Meine Einschätzung zu mehreren Stäben steht im Artikel zum [Striker](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab). | Laut einem Survival-Autor verschleißen weichere Stäbe schneller. |
+| Härte | Angaben des Herstellers lesen, falls es welche gibt. Ein sehr harter Striker passt nicht zu jedem weichen Stab. Meine Einschätzung zu mehreren Stäben steht im Artikel zum [Striker](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab). | Laut einem Survival-Autor werfen weichere Stäbe größere Partikel, verschleißen aber schneller. |
 | Griff | Fest, griffig und groß genug für Handschuhe | Mit kalten Händen greifst du deutlich ungeschickter. |
 | Verbindung | Schnur oder Öse, die Stab und Striker zusammenhält. Die mitgelieferte Schnur ist [wahrscheinlich zu kurz](../verbindung-shockcord-worauf-achten/). | Ein kleines Teil geht draußen schnell verloren. |
 
 Wähle im [Set-Finder](../../set-finder/) Altersgruppe, Hand und Zweck, dann siehst du, welches meiner gemessenen Feuerstahl-Sets am besten passt.
 
-Direkt zu deinem Zweck: [Fluchtrucksack](../../set-finder/#zweck=fluchtrucksack), [Handschuhe](../../set-finder/#zweck=handschuhe) oder [Gaskocher beim Camping](../../set-finder/#zweck=camping). Altersgruppe und Hand wählst du dort noch aus.
+Direkt zu deinem Zweck: [Anfänger](../../set-finder/#zweck=anfaenger), [Fluchtrucksack](../../set-finder/#zweck=fluchtrucksack), [Handschuhe](../../set-finder/#zweck=handschuhe) oder [Gaskocher beim Camping](../../set-finder/#zweck=camping). Altersgruppe und Hand wählst du dort noch aus.
 
 Alle Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Wie ich Produkte grundsätzlich teste, steht auf der Seite [So teste ich](../../testmethode/).
 
@@ -169,7 +169,7 @@ Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nich
 
 ## Was brauchst du außer dem Stab?
 
-- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: worauf achten?](../striker-worauf-achten/).
+- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: worauf achten?](../striker-worauf-achten/). Mit einem längeren Griff lässt sich leichter ausreichend Kraft aufbringen.
 
   ![Balkendiagramm: nutzbarer Striker-Griff ohne Schnur, eine Auswahl von fünf Strikern. Light My Fire Army 3,0 cm, Wildo Fire-Flash Pro Large 4,5 cm, Exotac polySTRIKER XL 5,0 cm, Lebe die Wildnis XXL 5,5 cm, Sharpal 129N 9,0 cm.](../../assets/bilder/striker-griff-auswahl.svg)
 
@@ -225,9 +225,9 @@ Der Tester hat in Zehnerrunden kräftig geschlagen und nach jeder Runde gewogen,
 
 Auf dieser Website meint „Feuerstahl“ immer den Ferrocerium-Stab, kurz Ferro-Stab. Ferrocerium ist eine pyrophore Legierung aus Seltenerdmetallen, typisch Mischmetall, und Eisen. Hauptbestandteil des Mischmetalls ist Cer. Ziehst du eine harte, scharfe Kante über den Stab, schabst du Ferrocerium ab. Genau diese Teilchen sind die Funken, nicht der Stahl des Strikers.
 
-Im Handel steht „Feuerstahl“ heute meist für einen Ferrocerium-Stab. Traditionell bezeichnet das Wort aber das Stahlstück des Schlagfeuerzeugs, also den Feuerschläger, den man gegen einen Stein schlägt. Der Begriff ist doppeldeutig. Feuerstab, Ferro Rod, Ferroceriumstab und Mischmetallstab meinen dasselbe: den Ferrocerium-Stab.
+Feuerstab, Ferro Rod, Ferroceriumstab und Mischmetallstab meinen dasselbe: den Ferrocerium-Stab.
 
-Laut dem Survival-Autor John D. McCann ergeben weniger Eisen und mehr Magnesium einen weicheren Stab.
+Laut dem Survival-Autor John D. McCann ergeben weniger Eisen und mehr Magnesium einen weicheren Stab. Das ist eine Praxisbeschreibung, keine Messung.
 
 Diese vier Dinge werden leicht verwechselt:
 
@@ -256,7 +256,6 @@ Beim Magnesium-Feuerstarter schabst du windgeschützt ein kleines Häufchen Spä
 Offengelegte Rezepturen handelsüblicher Stäbe habe ich nicht gefunden. Ein paar Zusammenhänge sind trotzdem beschrieben:
 
 - Zugesetztes Magnesium erhöht laut einer Fachstudie (ACS Omega 2022) die Verbrennungswärme und damit die Funkentemperatur.
-- Weichere Stäbe werfen nach McCanns Darstellung größere, weiterbrennende Partikel. Das ist eine Praxisbeschreibung, keine Messung.
 - Laut einem US-Patent können weitere Metalle wie Magnesium zulegiert werden.
 
 </div>

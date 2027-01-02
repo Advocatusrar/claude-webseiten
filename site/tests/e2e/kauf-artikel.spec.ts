@@ -3,14 +3,19 @@
 // Each language in one project (EIN_PROJEKT: German mobil-hell, English desktop-dunkel), one page load each:
 // (1) The folded blocks of the text: six, each under its ## heading, with these summaries in this order, all closed as
 //     loaded; of the five new ones the text is hidden then and the statements around them are visible (what the strikes
-//     of the hobby test count, the definition, the table of the four products, the three points on cold, wet and
-//     storage). Opened by a click on its summary, each shows its text: the course of the hobby test, the magnesium
-//     block, the formulation as a list of three, the names with the names chart loaded as an image, the evidence with its
-//     three bold keywords.
-// (2) The links straight to a purpose, after the set finder sentence: three, in this order; followed with a click, each
-//     opens the set finder of the language at exactly its address (the choice in the fragment), the dropdown of the
-//     purpose shows that purpose, age group and hand stay at the values the page starts with, and the result shows the
-//     sets of that combination (setfinder-erwartung.ts, computed from the product files). Back, the article again.
+//     of the hobby test count, the definition, the sentence on the names as a paragraph of its own, exactly (in English
+//     from „Spark rod“ on, nothing before it), McCann on softer rods with the note that it is no measurement, the table
+//     of the four products, the three points on cold, wet and storage; with the supplements of 2 January 2027 also the
+//     larger particles in the buying table and the sentence on the longer handle of the striker). Opened by a click on
+//     its summary, each shows its text: the course of the hobby test, the magnesium block, the formulation as a list of
+//     two, the names with the names chart loaded as an image, the evidence with its three bold keywords.
+// (2) The links straight to a purpose, after the set finder sentence: four, the beginners first, in this order; followed
+//     with a click, each opens the set finder of the language at exactly its address (the choice in the fragment), the
+//     dropdown of the purpose shows that purpose, age group and hand stay at the values the page starts with, the result
+//     shows the sets of that combination (setfinder-erwartung.ts, computed from the product files), and the language
+//     link carries the whole choice as its fragment: the choice came in with the fragment, also for the beginners, the
+//     purpose the page starts with (setfinder.spec.ts: without a valid value in the fragment it carries none). Back, the
+//     article again.
 // That check-site accepts such a fragment only with values the target page offers: tests/unit/check-site-finder.test.ts;
 // the set finder reading any fragment: setfinder.spec.ts; the first item of „Kurz gesagt“ on the first screen at
 // 390 × 844: schriftgroesse-alle-seiten.spec.ts.
@@ -27,6 +32,8 @@ interface Fassung {
   klappen: [string, string][];
   /** Statements visible as loaded, each part of a paragraph or list item of the text. */
   sichtbar: string[];
+  /** The sentence on the names: a paragraph of its own, visible as loaded, exactly this text (case, nothing before it). */
+  namen: string;
   /** The text of each new folded block, hidden as loaded and visible once it is open: summary, start of its text. */
   innen: Record<string, string>;
   /** Links straight to a purpose: text and value of `zweck`. */
@@ -45,13 +52,17 @@ const FASSUNG: Record<Sprache, Fassung> = {
       ['Was gilt bei Kälte, Nässe und Lagerung?', 'Belege und Einzelheiten'],
     ],
     sichtbar: [
+      'Laut einem Survival-Autor werfen weichere Stäbe größere Partikel, verschleißen aber schneller.',
+      'Mit einem längeren Griff lässt sich leichter ausreichend Kraft aufbringen.',
       'Ein härterer Stab kam auf etwa 460 Schläge, bis er etwa 2,8 g verloren hatte, ein weicherer nur auf etwa 190.',
       'Auf dieser Website meint „Feuerstahl“ immer den Ferrocerium-Stab, kurz Ferro-Stab.',
+      'Laut dem Survival-Autor John D. McCann ergeben weniger Eisen und mehr Magnesium einen weicheren Stab. Das ist eine Praxisbeschreibung, keine Messung.',
       'Vom eingelassenen Stab. Die Magnesiumspäne sind Brennstoff.',
       'Ein Feuerstahl, dessen Rezeptur Magnesium enthält, ist trotzdem kein Magnesiumblock.',
       'Laut Hersteller funktionieren Feuerstähle auch nass.',
       'Morakniv empfiehlt, Feuerstarter trocken zu lagern.',
     ],
+    namen: 'Feuerstab, Ferro Rod, Ferroceriumstab und Mischmetallstab meinen dasselbe: den Ferrocerium-Stab.',
     innen: {
       'So lief der Hobbytest ab': 'Der Tester hat in Zehnerrunden kräftig geschlagen',
       'So nutzt du einen Magnesiumblock': 'Beim Magnesium-Feuerstarter schabst du windgeschützt',
@@ -60,6 +71,7 @@ const FASSUNG: Record<Sprache, Fassung> = {
       'Belege und Einzelheiten': 'Kälte: Gründe sind unter anderem',
     },
     zweck: [
+      ['Anfänger', 'anfaenger'],
       ['Fluchtrucksack', 'fluchtrucksack'],
       ['Handschuhe', 'handschuhe'],
       ['Gaskocher beim Camping', 'camping'],
@@ -76,13 +88,17 @@ const FASSUNG: Record<Sprache, Fassung> = {
       ['What applies in the cold, in wet conditions and in storage?', 'Evidence and details'],
     ],
     sichtbar: [
+      'According to a survival author, softer rods throw larger particles but wear out faster.',
+      'With a longer handle, it is easier to apply enough force.',
       'A harder rod reached about 460 strikes before it had lost about 2.8 g, a softer one only about 190.',
       'On this website, ‘ferro rod’ is always short for ferrocerium rod.',
+      'According to the survival author John D. McCann, less iron and more magnesium make a softer rod. This is a description from practice, not a measurement.',
       'From the embedded rod. The magnesium shavings are fuel.',
       'A ferro rod whose formulation contains magnesium is nevertheless not a magnesium block.',
       'According to the manufacturers, ferro rods also work when wet.',
       'Morakniv recommends storing fire starters in a dry place.',
     ],
+    namen: 'Spark rod, metal match, ferrocerium rod and mischmetal rod all mean the same thing: the ferro rod.',
     innen: {
       'How the hobby test was run': 'The tester struck hard in rounds of ten',
       'How to use a magnesium block': 'With a magnesium fire starter, you scrape',
@@ -91,6 +107,7 @@ const FASSUNG: Record<Sprache, Fassung> = {
       'Evidence and details': 'Cold: The reasons include',
     },
     zweck: [
+      ['beginners', 'anfaenger'],
       ['bug-out bag', 'fluchtrucksack'],
       ['gloves', 'handschuhe'],
       ['camping gas stove', 'camping'],
@@ -148,6 +165,10 @@ for (const sprache of ['de', 'en'] as const) {
           page.locator('main .prose').locator('p, li, td').filter({ hasText: satz }).first(),
           satz,
         ).toBeVisible();
+      await expect(
+        page.locator('main .prose p').getByText(f.namen, { exact: true }),
+        `the sentence on the names, exactly: ${f.namen}`,
+      ).toBeVisible();
 
       for (const summary of Object.keys(f.innen))
         await page.locator('main .prose summary', { hasText: summary }).click();
@@ -160,11 +181,11 @@ for (const sprache of ['de', 'en'] as const) {
         expect(k.inhaltSichtbar, `text of „${summary}“ shown when open`).toBe(true);
         expect(k.text.startsWith(start), `„${summary}“: ${k.text.slice(0, 80)}`).toBe(true);
       }
-      // the formulation as a list of three, the names chart as a loaded image, the evidence with three bold keywords
+      // the formulation as a list of two, the names chart as a loaded image, the evidence with three bold keywords
       const klappe = (summary: string) =>
         page.locator('main .prose details', { has: page.locator(':scope > summary', { hasText: summary }) });
       const [rezeptur, namen, belege] = [3, 4, 5].map((i) => klappe(f.klappen[i][1]));
-      await expect(rezeptur.locator('li')).toHaveCount(3);
+      await expect(rezeptur.locator('li')).toHaveCount(2);
       const bild = namen.locator('img[src*="feuerstahl-namen"]');
       await expect(bild).toBeVisible();
       await expect.poll(() => bild.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
@@ -209,6 +230,16 @@ for (const sprache of ['de', 'en'] as const) {
           page.getByRole('main').locator('[data-setfinder] [aria-live] .sf-name').getByRole('link'),
           `${text}: result`,
         ).toHaveText(soll.map((t) => t.name[sprache]));
+        const wahl = `#alter=${alter.wert}&hand=${hand.wert}&zweck=${zweck}`;
+        await expect
+          .poll(
+            () =>
+              page
+                .locator('.sprachwahl a[hreflang]:not([aria-current])')
+                .evaluateAll((a) => (a as HTMLAnchorElement[]).map((x) => new URL(x.href).hash)),
+            `${text}: the language link carries the choice`,
+          )
+          .toEqual([wahl]);
         await page.goBack();
         await expect(page).toHaveURL(new URL(adresse, baseURL!.replace(/\/?$/, '/')).href);
       }

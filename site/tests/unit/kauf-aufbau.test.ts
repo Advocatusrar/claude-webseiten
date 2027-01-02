@@ -1,7 +1,12 @@
 // The buying article (blog/feuerstahl-worauf-achten.md) and its translation (the blog-en article whose `original` it
 // is, buying-a-ferro-rod.md) in the structure the operator approved on 2 January 2027 (outline, sentence changes 1 to
 // 14, the heading „Was ist ein Feuerstahl und woraus besteht er?“, the names chart folded; .claude/rules/artikel.md,
-// „Aufbau des Kauf-Artikels“), on the Markdown sources (sammlungen.ts), no build, no browser:
+// „Aufbau des Kauf-Artikels“) with the supplements he approved later that day (the purpose link „Anfänger“ first; the
+// sentences „Im Handel steht …“ to „… doppeldeutig.“ gone from the section on what a ferro rod is, as „Kurz gesagt“
+// says it; the sentence on the longer handle from the striker article in the item on the striker; the larger particles
+// in the cell on hardness, the item on them in „Mehr zur Rezeptur“ gone, its note „Das ist eine Praxisbeschreibung,
+// keine Messung.“ after the visible sentence of McCann; in English the sentence on the names starts with „Spark rod, “,
+// no „In English, “ before it), on the Markdown sources (sammlungen.ts), no build, no browser:
 // (1) the ## headings of each language exactly, in this order (the FAQ follows from the front matter); no section
 //     „Was ich selbst teste“ / "What I test myself", no ### in the section on cold, wet and storage.
 // (2) „Kurz gesagt“ / "In short": exactly four items, word for word (the first with „(Schaber)“, the third with the
@@ -13,10 +18,12 @@
 //     betreiber-markierung.test.ts), the links straight to a purpose, comparison and test method, the three details that
 //     do not help comparing (a list), the paragraph on left-handers. Each purpose link leads to the set finder page of
 //     the language (`../../set-finder/` from an article of either language) with a choice of the dropdown `zweck` that
-//     the set finder offers (ZWECKE in src/lib/setfinder.ts), each purpose once. That check-site accepts only real
-//     choices of the target page: check-site-finder.test.ts; that the choice arrives in the browser: kauf-artikel.spec.ts.
-// (5) „Was brauchst du außer dem Stab?“: four items, striker (with its chart and folded table, betreiber-grafiken.test.ts),
-//     tether with the empty span #verbindung / #tether at its start, tinder, practice; the last three word for word.
+//     the set finder offers (ZWECKE in src/lib/setfinder.ts), each purpose once: four, the beginners first. That
+//     check-site accepts only real choices of the target page: check-site-finder.test.ts; that the choice arrives in the
+//     browser: kauf-artikel.spec.ts.
+// (5) „Was brauchst du außer dem Stab?“: four items, striker (its first line word for word, the link sentence and the
+//     sentence on the longer handle, then its chart and folded table, betreiber-grafiken.test.ts), tether with the empty
+//     span #verbindung / #tether at its start, tinder, practice; the last three word for word.
 // (6) The folded blocks (<details class="aufklapp"> with its <summary> on the next line): six per language, each in its
 //     section, with these summaries in this order; the five new ones wrap their text in <div class="aufklapp-inhalt">
 //     (the pattern of the site's other folded blocks) and hold exactly these paragraphs, among them the course of the
@@ -26,8 +33,9 @@
 //     approved or changed it, by its start where it stays as it was.
 // (7) Statements that went (the two items of „Kurz gesagt“, three rows of the table, the merged sections, „Was ich selbst
 //     teste“, MacWelch's advice on practice, the grip and cold-hands sentences that are in the table or under practice
-//     now, „verschleißen schneller“ a second time) are nowhere in the file; statements that the article makes once stand
-//     once.
+//     now, „verschleißen schneller“ a second time, the sentences on „Feuerstahl“ in the shops and its ambiguity, the
+//     item of McCann on larger particles, the old cell on hardness, „In English, “ before the names) are nowhere in the
+//     file; statements that the article makes once stand once.
 // (8) The Markdown version (artikelAlsMarkdown, src/lib/markdown.ts): a folded block loses the wrapper div and its
 //     closing tag, which only give it its padding on the HTML page; every other line stays as written, code included;
 //     in the Markdown versions of both real articles no wrapper is left, every <details> is closed, the purpose links are
@@ -130,7 +138,7 @@ const SOLL: Record<Sprache, Soll> = {
           'Die Tabelle fasst zusammen, was du vor dem Kauf prüfen kannst.',
           beginnt('| Eigenschaft | Worauf achten | Warum |\n| --- | --- | --- |\n| Produktart |'),
           'Wähle im [Set-Finder](../../set-finder/) Altersgruppe, Hand und Zweck, dann siehst du, welches meiner gemessenen Feuerstahl-Sets am besten passt.',
-          'Direkt zu deinem Zweck: [Fluchtrucksack](../../set-finder/#zweck=fluchtrucksack), [Handschuhe](../../set-finder/#zweck=handschuhe) oder [Gaskocher beim Camping](../../set-finder/#zweck=camping). Altersgruppe und Hand wählst du dort noch aus.',
+          'Direkt zu deinem Zweck: [Anfänger](../../set-finder/#zweck=anfaenger), [Fluchtrucksack](../../set-finder/#zweck=fluchtrucksack), [Handschuhe](../../set-finder/#zweck=handschuhe) oder [Gaskocher beim Camping](../../set-finder/#zweck=camping). Altersgruppe und Hand wählst du dort noch aus.',
           'Alle Ergebnisse veröffentliche ich auf der Seite [Vergleichstest](../../vergleichstest/). Wie ich Produkte grundsätzlich teste, steht auf der Seite [So teste ich](../../testmethode/).',
           'Diese Angaben helfen dir beim Vergleichen nicht:',
           [
@@ -146,7 +154,7 @@ const SOLL: Record<Sprache, Soll> = {
         punkte: [
           expect.stringMatching(
             new RegExp(
-              `^${esc('- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: worauf achten?](../striker-worauf-achten/).')}[\\s\\S]*${esc(klappe('Die fünf Werte als Tabelle'))}$`,
+              `^${esc('- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: worauf achten?](../striker-worauf-achten/). Mit einem längeren Griff lässt sich leichter ausreichend Kraft aufbringen.')}\\n\\n  !\\[Balkendiagramm:[\\s\\S]*${esc(klappe('Die fünf Werte als Tabelle'))}$`,
             ),
           ),
           '- <span id="verbindung"></span>**Verbindung:** Welche Schnur passt, steht im Artikel über die [Verbindung mit Shockcord oder Schnur](../verbindung-shockcord-worauf-achten/).',
@@ -178,8 +186,8 @@ const SOLL: Record<Sprache, Soll> = {
         titel: 'Was ist ein Feuerstahl und woraus besteht er?',
         bloecke: [
           'Auf dieser Website meint „Feuerstahl“ immer den Ferrocerium-Stab, kurz Ferro-Stab. Ferrocerium ist eine pyrophore Legierung aus Seltenerdmetallen, typisch Mischmetall, und Eisen. Hauptbestandteil des Mischmetalls ist Cer. Ziehst du eine harte, scharfe Kante über den Stab, schabst du Ferrocerium ab. Genau diese Teilchen sind die Funken, nicht der Stahl des Strikers.',
-          'Im Handel steht „Feuerstahl“ heute meist für einen Ferrocerium-Stab. Traditionell bezeichnet das Wort aber das Stahlstück des Schlagfeuerzeugs, also den Feuerschläger, den man gegen einen Stein schlägt. Der Begriff ist doppeldeutig. Feuerstab, Ferro Rod, Ferroceriumstab und Mischmetallstab meinen dasselbe: den Ferrocerium-Stab.',
-          'Laut dem Survival-Autor John D. McCann ergeben weniger Eisen und mehr Magnesium einen weicheren Stab.',
+          'Feuerstab, Ferro Rod, Ferroceriumstab und Mischmetallstab meinen dasselbe: den Ferrocerium-Stab.',
+          'Laut dem Survival-Autor John D. McCann ergeben weniger Eisen und mehr Magnesium einen weicheren Stab. Das ist eine Praxisbeschreibung, keine Messung.',
           'Diese vier Dinge werden leicht verwechselt:',
           [
             '| Produkt | Woraus es besteht | Woher die Funken kommen | Was du zusätzlich brauchst |',
@@ -202,7 +210,6 @@ const SOLL: Record<Sprache, Soll> = {
             'Offengelegte Rezepturen handelsüblicher Stäbe habe ich nicht gefunden. Ein paar Zusammenhänge sind trotzdem beschrieben:',
             [
               '- Zugesetztes Magnesium erhöht laut einer Fachstudie (ACS Omega 2022) die Verbrennungswärme und damit die Funkentemperatur.',
-              '- Weichere Stäbe werfen nach McCanns Darstellung größere, weiterbrennende Partikel. Das ist eine Praxisbeschreibung, keine Messung.',
               '- Laut einem US-Patent können weitere Metalle wie Magnesium zulegiert werden.',
             ].join('\n'),
           ],
@@ -262,7 +269,7 @@ const SOLL: Record<Sprache, Soll> = {
       [
         'Härte',
         'Angaben des Herstellers lesen, falls es welche gibt. Ein sehr harter Striker passt nicht zu jedem weichen Stab. Meine Einschätzung zu mehreren Stäben steht im Artikel zum [Striker](../striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab).',
-        'Laut einem Survival-Autor verschleißen weichere Stäbe schneller.',
+        'Laut einem Survival-Autor werfen weichere Stäbe größere Partikel, verschleißen aber schneller.',
       ],
       ['Griff', 'Fest, griffig und groß genug für Handschuhe', 'Mit kalten Händen greifst du deutlich ungeschickter.'],
       [
@@ -272,6 +279,7 @@ const SOLL: Record<Sprache, Soll> = {
       ],
     ],
     zweck: [
+      { text: 'Anfänger', ziel: '../../set-finder/#zweck=anfaenger' },
       { text: 'Fluchtrucksack', ziel: '../../set-finder/#zweck=fluchtrucksack' },
       { text: 'Handschuhe', ziel: '../../set-finder/#zweck=handschuhe' },
       { text: 'Gaskocher beim Camping', ziel: '../../set-finder/#zweck=camping' },
@@ -313,6 +321,12 @@ const SOLL: Record<Sprache, Soll> = {
       'Ist einer mit scharfer, sauberer Kante dabei',
       'Ein härterer Stab kam auf etwa 460 Schläge, ein weicherer',
       '### ',
+      'Im Handel steht „Feuerstahl“',
+      'Stahlstück des Schlagfeuerzeugs',
+      'Der Begriff ist doppeldeutig.',
+      'nach McCanns Darstellung',
+      'weiterbrennende',
+      'Laut einem Survival-Autor verschleißen weichere Stäbe schneller.',
     ],
     einmal: [
       'verschleißen',
@@ -327,9 +341,12 @@ const SOLL: Record<Sprache, Soll> = {
       '](../../testmethode/)',
       'kein Magnesiumblock',
       'Funken, keine Flamme',
-      'Der Begriff ist doppeldeutig.',
       'Das ist keine Labormessung.',
       'mit kalten Händen und mit Handschuhen',
+      'größere Partikel',
+      'Das ist eine Praxisbeschreibung, keine Messung.',
+      'Kraft aufbringen',
+      '#zweck=anfaenger',
     ],
   },
   en: {
@@ -349,7 +366,7 @@ const SOLL: Record<Sprache, Soll> = {
           'The table summarises what you can check before buying.',
           beginnt('| Feature | What to look for | Why |\n| --- | --- | --- |\n| Type of product |'),
           'Choose the age group, hand and purpose in the [set finder](../../set-finder/) and see which of my measured ferro rod sets fits best.',
-          'Straight to your purpose: [bug-out bag](../../set-finder/#zweck=fluchtrucksack), [gloves](../../set-finder/#zweck=handschuhe) or [camping gas stove](../../set-finder/#zweck=camping). You still choose the age group and hand there.',
+          'Straight to your purpose: [beginners](../../set-finder/#zweck=anfaenger), [bug-out bag](../../set-finder/#zweck=fluchtrucksack), [gloves](../../set-finder/#zweck=handschuhe) or [camping gas stove](../../set-finder/#zweck=camping). You still choose the age group and hand there.',
           'I publish all results on the [comparison](../../comparison/) page. How I test products in general is explained on the page [How I test](../../test-method/).',
           'These details do not help you compare:',
           [
@@ -365,7 +382,7 @@ const SOLL: Record<Sprache, Soll> = {
         punkte: [
           expect.stringMatching(
             new RegExp(
-              `^${esc('- **Striker:** The article [Ferro rod striker: what to look for](../buying-a-striker/) explains what to look for in a striker.')}[\\s\\S]*${esc(klappe('The five values as a table'))}$`,
+              `^${esc('- **Striker:** The article [Ferro rod striker: what to look for](../buying-a-striker/) explains what to look for in a striker. With a longer handle, it is easier to apply enough force.')}\\n\\n  !\\[Bar chart:[\\s\\S]*${esc(klappe('The five values as a table'))}$`,
             ),
           ),
           '- <span id="tether"></span>**Tether:** The article on the [tether with shock cord or cord](../paracord-or-shock-cord/) explains which cord is suitable.',
@@ -397,8 +414,8 @@ const SOLL: Record<Sprache, Soll> = {
         titel: 'What is a ferro rod and what is it made of?',
         bloecke: [
           'On this website, ‘ferro rod’ is always short for ferrocerium rod. Ferrocerium is a pyrophoric alloy of rare earth metals, typically mischmetal, and iron. The main component of mischmetal is cerium. When you draw a hard, sharp edge over the rod, you scrape off ferrocerium. It is exactly these particles that are the sparks, not the steel of the striker.',
-          'In German shops, the word for ‘fire steel’ today mostly stands for a ferrocerium rod. Traditionally, however, it refers to the piece of steel in a strike-a-light, that is the striking steel that you strike against a stone. The term is ambiguous. In English, spark rod, metal match, ferrocerium rod and mischmetal rod all mean the same thing: the ferro rod.',
-          'According to the survival author John D. McCann, less iron and more magnesium make a softer rod.',
+          'Spark rod, metal match, ferrocerium rod and mischmetal rod all mean the same thing: the ferro rod.',
+          'According to the survival author John D. McCann, less iron and more magnesium make a softer rod. This is a description from practice, not a measurement.',
           'These four things are easily confused:',
           [
             '| Product | What it is made of | Where the sparks come from | What you also need |',
@@ -421,7 +438,6 @@ const SOLL: Record<Sprache, Soll> = {
             'I have not found any disclosed formulations of commercially available rods. A few relationships have been described nevertheless:',
             [
               '- According to a scientific study (ACS Omega 2022), added magnesium increases the heat of combustion and thus the spark temperature.',
-              '- As McCann describes it, softer rods throw larger particles that keep burning. This is a description from practice, not a measurement.',
               '- According to a US patent, other metals such as magnesium can be added to the alloy.',
             ].join('\n'),
           ],
@@ -481,7 +497,7 @@ const SOLL: Record<Sprache, Soll> = {
       [
         'Hardness',
         'Read the manufacturer’s information, if there is any. A very hard striker does not suit every soft rod. My assessment of several rods is in the article on the [striker](../buying-a-striker/#does-every-striker-suit-every-rod).',
-        'According to a survival author, softer rods wear out faster.',
+        'According to a survival author, softer rods throw larger particles but wear out faster.',
       ],
       [
         'Handle',
@@ -495,6 +511,7 @@ const SOLL: Record<Sprache, Soll> = {
       ],
     ],
     zweck: [
+      { text: 'beginners', ziel: '../../set-finder/#zweck=anfaenger' },
       { text: 'bug-out bag', ziel: '../../set-finder/#zweck=fluchtrucksack' },
       { text: 'gloves', ziel: '../../set-finder/#zweck=handschuhe' },
       { text: 'camping gas stove', ziel: '../../set-finder/#zweck=camping' },
@@ -533,6 +550,13 @@ const SOLL: Record<Sprache, Soll> = {
       'Is one with a sharp, clean edge included',
       'A harder rod reached about 460 strikes, a softer one',
       '### ',
+      'today mostly stands for a ferrocerium rod',
+      'in a strike-a-light',
+      'The term is ambiguous.',
+      'As McCann describes it',
+      'that keep burning',
+      'According to a survival author, softer rods wear out faster.',
+      'In English, spark rod',
     ],
     einmal: [
       'wear out faster',
@@ -547,9 +571,12 @@ const SOLL: Record<Sprache, Soll> = {
       '](../../test-method/)',
       'not a magnesium block',
       'sparks, not a flame',
-      'The term is ambiguous.',
       'This is not a laboratory measurement.',
       'with cold hands and with gloves',
+      'larger particles',
+      'This is a description from practice, not a measurement.',
+      'enough force',
+      '#zweck=anfaenger',
     ],
   },
 };
