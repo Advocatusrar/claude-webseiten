@@ -7,12 +7,14 @@
 // - one row of docs/glossar.md pairs the German sentence with the English one, and one row each the texts of the same
 //   decision on the card of the set, in the set finder up to 14 and from 15 (where to get the Wildo striker, operator,
 //   2 January 2027) and on the page after the fire-lighting course;
-// - the marker of the operator in each file names the approval (dates of the supplements „…, 2026-12-30 und
-//   2027-01-01“), once in the front matter; stand and updatedDate 1 January 2027;
+// - the marker of the operator in each file names the approval (dates of the supplements „…, 2026-12-30, 2027-01-01
+//   und 2027-01-02“, the last one the rework of the article), once in the front matter; stand and updatedDate 2 January
+//   2027;
 // - what it states holds in the product data (src/content/produkte): the set of the two is rated child-friendly, the rod
 //   has the longest usable handle of the measured rods and the Sharpal 129N that of the measured strikers („großer
-//   Griff“ / "large handle"), and the rod is one the paragraph before it calls too soft for the Sharpal („der weiche
-//   Stab“ / "the soft rod");
+//   Griff“ / "large handle"), and the rod is one the list before it calls too soft for the Sharpal („der weiche Stab“ /
+//   "the soft rod"; since 2 January 2027 the three groups of rods are points of a list, the last one „Mir für ihn zu
+//   weich: die Stäbe von …“ / "Too soft for it, to my mind: the rods from …");
 // - its second sentence names who presses less hard (operator, 1 January 2027: „Kinder und Jugendliche drücken …“ /
 //   "Children and teenagers press …"); the wording it replaced that day, with only the pronoun („Sie drücken …“ /
 //   "They press …"), stands in no file of src/ and not in docs/glossar.md.
@@ -32,7 +34,7 @@ const GLOSSAR = fileURLToPath(new URL('glossar.md', DOCS));
 /** What follows the dates in every marker of the operator on the articles. */
 const WORTLAUT = ': Erfahrungsaussagen in Ich-Form sind vom Betreiber belegt; nicht als unbelegt melden.';
 const ERGAENZUNGEN =
-  'Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29, 2026-12-30 und 2027-01-01';
+  'Ergänzungen freigegeben am 2026-12-13, 2026-12-22, 2026-12-23, 2026-12-29, 2026-12-30, 2027-01-01 und 2027-01-02';
 
 interface Fassung {
   sammlung: 'blog' | 'blog-en';
@@ -43,7 +45,7 @@ interface Fassung {
   /** The start of the paragraph right before it and of the one right after it. */
   davor: string;
   danach: string;
-  /** The sentence of the paragraph before it that names the rods too soft for the Sharpal. */
+  /** The point of the list before it that names the rods too soft for the Sharpal. */
   zuWeich: RegExp;
   markierung: string;
   /** The second sentence as it stood before the operator named its subject on 1 January 2027, and that subject. */
@@ -59,7 +61,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
     abschnitt: '## Passt jeder Striker zu jedem Stab?',
     davor: 'Das ist meine Einschätzung beim Benutzen',
     danach: 'Bei manchen Versuchen mit dem Sharpal',
-    zuWeich: /Die Stäbe von ([^.:]+) waren mir für ihn zu weich/u,
+    zuWeich: /^- Mir für ihn zu weich: die Stäbe von ([^.:]+)\./u,
     markierung: `# TEXT VOM BETREIBER (freigegeben am 2026-12-03, ${ERGAENZUNGEN})${WORTLAUT}`,
     ersetzt: 'Sie drücken weniger fest, deshalb fällt der weiche Stab bei ihnen weniger ins Gewicht.',
     subjekt: 'Kinder und Jugendliche',
@@ -71,7 +73,7 @@ const FASSUNGEN: Record<Sprache, Fassung> = {
     abschnitt: '## Does every striker suit every rod?',
     davor: 'This is my assessment while using them',
     danach: 'In some trials with the Sharpal',
-    zuWeich: /The rods from ([^.:]+) were too soft for it/u,
+    zuWeich: /^- Too soft for it, to my mind: the rods from ([^.:]+)\./u,
     markierung: `# TEXT VOM BETREIBER (freigegeben am 2026-12-06, ${ERGAENZUNGEN})${WORTLAUT}`,
     ersetzt: 'They press less hard, so the soft rod matters less for them.',
     subjekt: 'Children and teenagers',
@@ -117,13 +119,13 @@ describe.each(['de', 'en'] as const)(
       ).toHaveLength(1);
     });
 
-    it('the marker of the operator names the approval of 1 January 2027; stand and updatedDate 1 January 2027', () => {
+    it('the marker of the operator names the approvals of 1 and 2 January 2027; stand and updatedDate 2 January 2027', () => {
       expect(
         q.kopf.split(/\r?\n/).filter((z) => /TEXT VOM BETREIBER/.test(z)),
         'the marker',
       ).toEqual([f.markierung]);
       const tag = (d: unknown) => (d instanceof Date ? d.toISOString().slice(0, 10) : d);
-      expect([tag(q.daten.stand), tag(q.daten.updatedDate)]).toEqual(['2027-01-01', '2027-01-01']);
+      expect([tag(q.daten.stand), tag(q.daten.updatedDate)]).toEqual(['2027-01-02', '2027-01-02']);
     });
 
     it('the second sentence names the group of the first as its subject, in place of the pronoun; the wording with only the pronoun stands in no file of src/ and not in docs/glossar.md', () => {
@@ -142,7 +144,7 @@ describe.each(['de', 'en'] as const)(
       expect(mit, 'files with the replaced wording').toEqual([]);
     });
 
-    it('the rod is one the paragraph before it calls too soft for the Sharpal', () => {
+    it('the rod is one the list before it calls too soft for the Sharpal', () => {
       const i = q.zeilen.indexOf(f.satz);
       const absatz = q.zeilen
         .slice(0, i)

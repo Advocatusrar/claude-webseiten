@@ -1,6 +1,6 @@
 // A chart (SVG in src/assets/bilder) in an article gets the same table as text (site/CLAUDE.md, „Fotos“): a table of
-// the same article, before or after the chart (the striker article puts its grip chart below the table, the edge chart
-// above it, 4 December 2026). Of the article's tables, the chart's is the nearest one whose first column names exactly
+// the same article, before or after the chart (the striker article put its grip chart below the table, the edge chart
+// above it, 4 December 2026; since 2 January 2027 both stand above its table, which is folded). Of the article's tables, the chart's is the nearest one whose first column names exactly
 // the bars of the chart; if none does, the nearest table is checked, so the failure says what differs; an article
 // without any table fails. Each bar of a chart is a <text class="name"> with the <text class="wert"> after it; the
 // chart names exactly the rows of the table (first column), and one column of the table holds the label of every bar,

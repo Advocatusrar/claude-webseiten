@@ -48,9 +48,10 @@
 //     own photos (5 December 2026): modelle-uebersicht on both start pages, as the only photo, directly below the safety
 //     note and in no section (since the redesign of 11 December 2026, which removed the section "Themen" / "Topics";
 //     hero-wortlaut.spec.ts checks that it follows the note directly; the hero stays as it was), and on
-//     both comparison pages at the top of "Produkte im Vergleich" / "Products compared"; striker-favoriten in the German
-//     striker article, in the text before its first H2, with a caption as an em right after the img in the same
-//     paragraph; his two photos of the angle of the striker (1 January 2027) in both articles on using a rod, after the
+//     both comparison pages at the top of "Produkte im Vergleich" / "Products compared"; striker-vier (his photo of four
+//     strikers, 2 January 2027, in place of striker-favoriten with three) in the striker article, German and English,
+//     as the only photo of the page, in the text before its first H2, with a caption as an em right after the img in
+//     the same paragraph, the caption naming the four from left as the photo shows them; his two photos of the angle of the striker (1 January 2027) in both articles on using a rod, after the
 //     troubleshooting, the same files in both languages. The thumbnails of the set cards (src/lib/set-fotos.ts, approved
 //     18 December 2026; read from its source,
 //     so a new photo there needs no change here): only on the two comparison pages, each on the card of its set, as the
@@ -213,7 +214,8 @@ const VERTEILUNG: Record<string, string[]> = {
   [FERRO_ROD_GUIDE_EN]: ['feuerstahl-set-en', 'blanke-spur', ...WINKEL_FOTOS],
   'blog/feuerstahl-mit-kindern/': ['feuerschale'],
   'blog/feuerstahl-worauf-achten/': ['funkenstreifen'],
-  'blog/striker-worauf-achten/': ['striker-favoriten'],
+  'blog/striker-worauf-achten/': ['striker-vier'],
+  'en/blog/buying-a-striker/': ['striker-vier'],
   'blog/zielgruppe/bushcraft/': ['feuer-vor-tarp'],
   'blog/zielgruppe/selbstversorger/': ['kaminfeuer'],
   'blog/zielgruppe/survival/': ['feuer-vor-tarp'],
@@ -272,12 +274,21 @@ const ABSCHNITT_DES_FOTOS: { seite: string; foto: string; abschnitt: string; ueb
   },
   { seite: 'en/comparison/', foto: 'modelle-uebersicht', abschnitt: 'products', ueberschrift: 'Products compared' },
 ];
-/** The photo with a caption in an article (page, photo, caption text). */
-const FOTO_MIT_UNTERSCHRIFT = {
-  seite: 'blog/striker-worauf-achten/',
-  foto: 'striker-favoriten',
-  unterschrift: 'Drei meiner Striker: Wildo, Sharpal 129N und der Tungsten Striker von The Bear Essentials',
-};
+/** The photos with a caption in an article (page, photo, caption text; operator, 2 January 2027). */
+const FOTO_MIT_UNTERSCHRIFT = [
+  {
+    seite: 'blog/striker-worauf-achten/',
+    foto: 'striker-vier',
+    unterschrift:
+      'Vier meiner Striker, von links: Wildo, Tungsten Striker von The Bear Essentials, Sharpal 129N und Forest Fundamentals',
+  },
+  {
+    seite: 'en/blog/buying-a-striker/',
+    foto: 'striker-vier',
+    unterschrift:
+      'Four of my strikers, from left: Wildo, the Tungsten Striker from The Bear Essentials, Sharpal 129N and Forest Fundamentals',
+  },
+];
 /** Name of the source file of a built image: /_astro/funken-ueber-glut.CD8gJDV2_Zht68r.webp -> funken-ueber-glut. */
 const quellname = (adresse: string) => new URL(adresse, 'http://x/').pathname.split('/').at(-1)!.split('.')[0];
 /**
@@ -1349,7 +1360,7 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     expect(funde).toEqual([]);
   });
 
-  test('photos where the order puts them: each photo on its pages, of the target groups only Bushcraft, Survival and Selbstversorger (Outdoor the drawing), the band of the drawing left out, on the start pages only the model overview in its section, the favourite strikers with a caption before the first H2', async ({
+  test('photos where the order puts them: each photo on its pages, of the target groups only Bushcraft, Survival and Selbstversorger (Outdoor the drawing), the band of the drawing left out, on the start pages only the model overview in its section, the four strikers with a caption before the first H2 in both languages', async ({
     crawl,
     baseURL,
   }) => {
@@ -1423,19 +1434,20 @@ test.describe('Photos and logo', { tag: NUR_DESKTOP_DUNKEL }, () => {
     }
 
     // the photo in the article text: before the first H2, the caption an em right after the img in the same paragraph
-    const { seite, foto, unterschrift } = FOTO_MIT_UNTERSCHRIFT;
-    const prosa = elemente(html.get(seite) ?? '', 'div', /^prose$/)[0]?.inhalt ?? '';
-    const absatz = elemente(prosa, 'p').filter((p) =>
-      tags(p.inhalt, ['img']).some((t) => quellname(t.attr.src ?? '') === foto),
-    );
-    expect(absatz, `${seite}: Absatz mit ${foto}`).toHaveLength(1);
-    const ersteH2 = prosa.search(/<h2\b/i);
-    expect(ersteH2, `${seite}: H2 im Text`).toBeGreaterThan(0);
-    expect(absatz[0].start, `${seite}: ${foto} vor der ersten H2`).toBeLessThan(ersteH2);
-    expect(
-      absatz[0].inhalt.replace(/^\s*<img\b(?:"[^"]*"|'[^']*'|[^'">])*>\s*/i, '').trim(),
-      `${seite}: Bildunterschrift direkt nach dem Bild`,
-    ).toBe(`<em>${unterschrift}</em>`);
+    for (const { seite, foto, unterschrift } of FOTO_MIT_UNTERSCHRIFT) {
+      const prosa = elemente(html.get(seite) ?? '', 'div', /^prose$/)[0]?.inhalt ?? '';
+      const absatz = elemente(prosa, 'p').filter((p) =>
+        tags(p.inhalt, ['img']).some((t) => quellname(t.attr.src ?? '') === foto),
+      );
+      expect(absatz, `${seite}: Absatz mit ${foto}`).toHaveLength(1);
+      const ersteH2 = prosa.search(/<h2\b/i);
+      expect(ersteH2, `${seite}: H2 im Text`).toBeGreaterThan(0);
+      expect(absatz[0].start, `${seite}: ${foto} vor der ersten H2`).toBeLessThan(ersteH2);
+      expect(
+        absatz[0].inhalt.replace(/^\s*<img\b(?:"[^"]*"|'[^']*'|[^'">])*>\s*/i, '').trim(),
+        `${seite}: Bildunterschrift direkt nach dem Bild`,
+      ).toBe(`<em>${unterschrift}</em>`);
+    }
   });
 
   test('target group photos (not the drawing): the alt texts name neither tarp nor fireplace, which the narrow crop does not show', async ({

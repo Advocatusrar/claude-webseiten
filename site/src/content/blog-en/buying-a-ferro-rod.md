@@ -155,7 +155,7 @@ Whether left-handers need a differently shaped rod or handle has not been shown 
 
   ![Bar chart: usable striker handle without cord, a selection of five strikers. Light My Fire Army 3.0 cm, Wildo Fire-Flash Pro Large 4.5 cm, Exotac polySTRIKER XL 5.0 cm, Lebe die Wildnis XXL 5.5 cm, Sharpal 129N 9.0 cm.](../../assets/bilder/striker-griff-auswahl-en.svg)
 
-  A selection from my measurements. All eleven strikers are in the table in the [striker article](../buying-a-striker/#what-do-my-measurements-of-eleven-strikers-show).
+  A selection from my measurements. All eleven strikers are shown as a chart and a table in the [striker article](../buying-a-striker/#what-do-my-measurements-of-eleven-strikers-show).
 
   <details class="aufklapp">
   <summary>The five values as a table</summary>

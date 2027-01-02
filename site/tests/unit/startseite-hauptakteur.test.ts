@@ -12,9 +12,9 @@
 //   the link a secondary button ("knopf knopf-zweit") like the hero buttons. Nothing else in the section, and its H2
 //   the only heading in it. The headings of the page never skip a level, the H2 of the section comes right after the
 //   headings of the hero.
-// - Wording, written out here: German, the operator's text, the link „Striker für Feuerstahl: worauf achten?“ (the
-//   title of the striker article since the operator's approval of 1 January 2027, M28 28a; before „Was gibt es beim
-//   Striker zu beachten?“) to blog/striker-worauf-achten/, whatever the collections hold (the page does not look the
+// - Wording, written out here: German, the operator's text, the link „Striker für Feuerstahl: Worauf achten?“ (the
+//   title of the striker article since the operator's approval of 1 January 2027, M28 28a, with a capital „Worauf“
+//   since 2 January 2027; before „Was gibt es beim Striker zu beachten?“) to blog/striker-worauf-achten/, whatever the collections hold (the page does not look the
 //   article up; that it exists is the site check's job after the build, scripts/check-site.mjs, as for the hero
 //   buttons), and that link text is the title in the source file of the article, so a new title cannot leave the old
 //   one on the button. English, the same structure
@@ -112,7 +112,7 @@ const SOLL: Record<
         'damit du mit der längeren Fläche auch Zunder aufrauen kannst',
       ],
     ],
-    link: { text: 'Striker für Feuerstahl: worauf achten?', href: url('blog/striker-worauf-achten/') },
+    link: { text: 'Striker für Feuerstahl: Worauf achten?', href: url('blog/striker-worauf-achten/') },
   },
   en: {
     id: 'striker-leading-role',

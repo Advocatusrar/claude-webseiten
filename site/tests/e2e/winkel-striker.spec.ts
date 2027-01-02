@@ -15,7 +15,7 @@
 //     text column in its own proportions (4:3) and inside the viewport; with both loaded the page does not scroll
 //     sideways, nothing of the page is outside the viewport or cut off, nothing of the two paragraphs past their edge
 //     (ueberlauf.ts). German only, one more page load: the look of the two photos is that of the photo in the text of the
-//     striker article (striker-favoriten): the computed styles that make it (display, margins, rounded corners, border,
+//     striker article (striker-vier since 2 January 2027): the computed styles that make it (display, margins, rounded corners, border,
 //     shadow, filter, max-width, object-fit, width in the column, margins of the paragraph) and the attributes of the
 //     image (loading, decoding, sizes, layout), read the same way; the English page has the same CSS and the same
 //     Markdown rendering. Each language in one project (projekte.ts), the viewport set by the test.
@@ -38,6 +38,8 @@ import { seitenlage } from './ueberlauf';
 const HANDY = { width: 390, height: 844 };
 /** The two photos, by the name of their source file, in the order of the page: flat striker, 90° edge. */
 const FOTOS = ['winkel-flacher-striker', 'winkel-90-grad-kante'] as const;
+/** The photo in the text of the striker article whose look the two photos have (since 2 January 2027). */
+const VORBILD = 'striker-vier';
 /** The paragraphs of the two photos, as frames for ueberlauf.ts. */
 const FOTO_ABSATZ = FOTOS.map((n) => `.prose p:has(> img[src*="/${n}."])`).join(', ');
 
@@ -280,10 +282,10 @@ for (const sprache of ['de', 'en'] as const) {
       const bilder = page.locator(auswahl);
       const gesehen = [await bilder.nth(0).evaluate(aussehen), await bilder.nth(1).evaluate(aussehen)];
       await page.goto(f.vergleich);
-      await ladenBis(page, '.prose img[src*="/striker-favoriten."]', 1);
-      const vorbild = await page.locator('.prose img[src*="/striker-favoriten."]').evaluate(aussehen);
+      await ladenBis(page, `.prose img[src*="/${VORBILD}."]`, 1);
+      const vorbild = await page.locator(`.prose img[src*="/${VORBILD}."]`).evaluate(aussehen);
       for (const [n, a] of gesehen.entries())
-        expect(a, `${FOTOS[n]}: the look of striker-favoriten on /${f.vergleich}`).toEqual(vorbild);
+        expect(a, `${FOTOS[n]}: the look of ${VORBILD} on /${f.vergleich}`).toEqual(vorbild);
     },
   );
 }

@@ -27,7 +27,8 @@
 //     beginners first. That check-site accepts only real choices of the target page: check-site-finder.test.ts; that the
 //     choice arrives in the browser: kauf-artikel.spec.ts.
 // (5) „Was brauchst du außer dem Stab?“: four items, striker (its first line word for word, the link sentence and the
-//     sentence on the longer handle, then its chart and folded table, betreiber-grafiken.test.ts), tether with the empty
+//     sentence on the longer handle, the title in the link as the striker article has it since 2 January 2027, then its
+//     chart and folded table, betreiber-grafiken.test.ts), tether with the empty
 //     span #verbindung / #tether at its start, tinder, practice; the last three word for word.
 // (6) The folded blocks (<details class="aufklapp"> with its <summary> on the next line): six per language, each in its
 //     section, with these summaries in this order; the five new ones wrap their text in <div class="aufklapp-inhalt">
@@ -160,7 +161,7 @@ const SOLL: Record<Sprache, Soll> = {
         punkte: [
           expect.stringMatching(
             new RegExp(
-              `^${esc('- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: worauf achten?](../striker-worauf-achten/). Mit einem längeren Griff lässt sich leichter ausreichend Kraft aufbringen.')}\\n\\n  !\\[Balkendiagramm:[\\s\\S]*${esc(klappe('Die fünf Werte als Tabelle'))}$`,
+              `^${esc('- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: Worauf achten?](../striker-worauf-achten/). Mit einem längeren Griff lässt sich leichter ausreichend Kraft aufbringen.')}\\n\\n  !\\[Balkendiagramm:[\\s\\S]*${esc(klappe('Die fünf Werte als Tabelle'))}$`,
             ),
           ),
           '- <span id="verbindung"></span>**Verbindung:** Welche Schnur passt, steht im Artikel über die [Verbindung mit Shockcord oder Schnur](../verbindung-shockcord-worauf-achten/).',

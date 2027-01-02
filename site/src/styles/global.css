@@ -926,8 +926,9 @@ html:lang(en) q[lang='de'] {
   margin-bottom: var(--space-4);
 }
 
-/* The test method (/testmethode/) folds the details of its procedure the same way, the buying guide its longer
-   explanations (.aufklapp-inhalt); print shows them as well. */
+/* The test method (/testmethode/) folds the details of its procedure the same way, articles their longer
+   explanations and tables (.aufklapp-inhalt: the buying guide, the cord article, the striker article); print shows them
+   as well. */
 @media print {
   .quellen > .aufklapp::details-content,
   .methode > .aufklapp::details-content,
@@ -997,11 +998,22 @@ thead th {
    scrolled sideways on the desktop. On wide screens such a table may use more width than the text column, centred on
    it: up to 56rem, but never closer than 2rem to either edge of the window (2rem leave room for a scroll bar). Where
    the text column is already that wide, or on small screens, nothing changes: the frame is as wide as the column and
-   scrolls (or stacks, up to 40rem) as before. A table that is still too wide at 56rem scrolls inside the frame. */
+   scrolls (or stacks, up to 40rem) as before. A table that is still too wide at 56rem scrolls inside the frame.
+   Only for tables standing directly in the text; for a table in a collapsible block see the rule below. */
 article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   --tabelle-breite: max(100%, min(56rem, 100vw - 4rem));
   width: var(--tabelle-breite);
   margin-inline: calc((100% - var(--tabelle-breite)) / 2);
+}
+
+/* A table in a collapsible block has no room beyond the text column (the rule above does not reach it), and the block's
+   border and side padding narrow it further. From 48rem its column headings may wrap there, so that it does not scroll
+   sideways on the desktop. Below that it scrolls in its frame as other tables do (its title: .aufklapp-inhalt
+   .caption-text further down). */
+@media (min-width: 48rem) {
+  .aufklapp-inhalt > .tabelle-scroll thead th {
+    white-space: normal;
+  }
 }
 
 /* Small screens: tables marked .tabelle-stapel show one block per row; every cell
@@ -1137,6 +1149,17 @@ article > .prose > .tabelle-scroll:has(thead th:nth-child(4)) {
   left: var(--space-4);
   display: inline-block;
   max-width: calc(100vw - 2 * var(--gutter) - 2 * var(--space-4));
+}
+
+/* In a collapsible block the frame of a table is narrower than the window suggests, so the title is limited by the
+   frame itself (cqw). :where() keeps the specificity of .caption-text, so the stacked table's rule (max-width: none)
+   still applies. */
+.aufklapp-inhalt > .tabelle-scroll {
+  container-type: inline-size;
+}
+
+.aufklapp-inhalt :where(.caption-text) {
+  max-width: calc(100cqw - 2 * var(--space-4));
 }
 
 .zahl {

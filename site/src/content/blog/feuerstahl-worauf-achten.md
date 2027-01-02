@@ -169,11 +169,11 @@ Ob Linkshänder einen anders geformten Stab oder Griff brauchen, ist bisher nich
 
 ## Was brauchst du außer dem Stab?
 
-- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: worauf achten?](../striker-worauf-achten/). Mit einem längeren Griff lässt sich leichter ausreichend Kraft aufbringen.
+- **Striker:** Worauf du beim Striker achtest, steht im Artikel [Striker für Feuerstahl: Worauf achten?](../striker-worauf-achten/). Mit einem längeren Griff lässt sich leichter ausreichend Kraft aufbringen.
 
   ![Balkendiagramm: nutzbarer Striker-Griff ohne Schnur, eine Auswahl von fünf Strikern. Light My Fire Army 3,0 cm, Wildo Fire-Flash Pro Large 4,5 cm, Exotac polySTRIKER XL 5,0 cm, Lebe die Wildnis XXL 5,5 cm, Sharpal 129N 9,0 cm.](../../assets/bilder/striker-griff-auswahl.svg)
 
-  Eine Auswahl aus meinen Messungen. Alle elf Striker stehen in der Tabelle im [Striker-Artikel](../striker-worauf-achten/#was-zeigen-meine-messungen-an-elf-strikern).
+  Eine Auswahl aus meinen Messungen. Alle elf Striker stehen als Diagramm und Tabelle im [Striker-Artikel](../striker-worauf-achten/#was-zeigen-meine-messungen-an-elf-strikern).
 
   <details class="aufklapp">
   <summary>Die fünf Werte als Tabelle</summary>

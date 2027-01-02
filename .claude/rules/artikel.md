@@ -122,6 +122,15 @@ Aussage steht einmal. Die Zweck-Links `../../set-finder/#zweck=…` sind Auswahl
 im Fragment“); `check-site` lässt dort nur Felder und Werte zu, die die Dropdowns der Zielseite haben. Der Artikel verlinkt
 in „Feuerstahl richtig benutzen“ die Anker zum Zunder, zur Anleitung und zur Sicherheit.
 
+**Aufbau des Striker-Artikels** (`striker-worauf-achten` und Übersetzung; Entscheidung des Betreibers vom 02.01.2027):
+Einleitung mit „Kurz gesagt“ und Foto; „Worauf solltest du bei der Auswahl deines Strikers achten?“; „Was zeigen meine
+Messungen an elf Strikern?“ (je Diagramm mit seinem Text: Kanten, dann Griff); „Was unterscheidet einen guten Striker von
+einem schlechten?“; „Meine drei besten Striker …“; „Passt jeder Striker zu jedem Stab?“; „Wie hältst du den Striker
+richtig?“; „Brauchen Anfänger einen anderen Striker als Geübte?“. Eingeklappt sind die Tabelle mit den elf Strikern („Alle
+elf Striker als Tabelle“) und die Messweise des Griffs („So habe ich den Griff gemessen“), beide Diagramme bleiben
+sichtbar. Ein FAQ gibt es nicht. Jede Aussage steht einmal. „Grat“ erklärt der Text als „ein scharfer, gut überstehender
+Rand“. Die Winkel stehen kurz da, mit Link auf „Welcher Winkel passt zu deinem Striker?“ in „Feuerstahl richtig benutzen“.
+
 **Knöpfe unter dem Titel** (Entscheidung des Betreibers vom 30.12.2026): Vier Artikel zeigen direkt unter der H1 zwei
 Knöpfe nebeneinander, den ersten gefüllt, den zweiten als Zweitknopf, in beiden Sprachen (`Sprungknoepfe.astro`, Tabelle
 in `src/lib/sprungknoepfe.ts`, Schlüssel ist die deutsche id). Sie stehen nicht in der Markdown-Fassung.

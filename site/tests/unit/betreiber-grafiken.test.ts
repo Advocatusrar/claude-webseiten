@@ -11,8 +11,10 @@
 //   only articles with the chart, each with the file of its language (not the striker article): in the section „Was
 //   brauchst du außer dem Stab?“ / "What do you need besides the rod?", in the list item of the striker. Its alt text
 //   names the number of strikers and every striker with its value, in the order of the chart; the line below it says
-//   „Eine Auswahl aus meinen Messungen. Alle elf Striker stehen in der Tabelle im Striker-Artikel.“ with the number of
-//   striker files as a word and the link to the table of the striker article; the table in the folded block below
+//   „Eine Auswahl aus meinen Messungen. Alle elf Striker stehen als Diagramm und Tabelle im Striker-Artikel.“ (operator,
+//   2 January 2027, since the table there is folded) with the number of striker files as a word and the link to the
+//   section of the striker article with its chart of the handles and the folded table of every striker; the table in
+//   the folded block below
 //   names the same strikers with the same values, its title the number of strikers and the date of the handles as the
 //   pages write dates. Both articles carry `messungen: true` (own measurements, no ignition tests).
 // - „Wie viel Stab bleibt übrig?“ / "How much of the rod is left?" (StabUebrig.astro): the measured rod (Beast 8) with its
@@ -33,6 +35,7 @@ import StabUebrig from '../../src/components/StabUebrig.astro';
 import Rechner from '../../src/pages/rechner.astro';
 import Calculators from '../../src/pages/en/calculators.astro';
 import { quellartikel } from '../e2e/artikelquellen';
+import { abschnitte, anker } from './abschnitte';
 import type { Sprache } from '../e2e/hilfen';
 import { entitaeten } from '../e2e/ich-form';
 import { datumErwartet } from '../e2e/sprachen';
@@ -261,7 +264,7 @@ const ARTIKEL: Record<
     striker: 'striker-worauf-achten',
     anker: 'was-zeigen-meine-messungen-an-elf-strikern',
     zeile: (anzahl) =>
-      `Eine Auswahl aus meinen Messungen. Alle ${anzahl} Striker stehen in der Tabelle im [Striker-Artikel](../striker-worauf-achten/#was-zeigen-meine-messungen-an-elf-strikern).`,
+      `Eine Auswahl aus meinen Messungen. Alle ${anzahl} Striker stehen als Diagramm und Tabelle im [Striker-Artikel](../striker-worauf-achten/#was-zeigen-meine-messungen-an-elf-strikern).`,
   },
   en: {
     datei: 'buying-a-ferro-rod.md',
@@ -269,7 +272,7 @@ const ARTIKEL: Record<
     striker: 'buying-a-striker',
     anker: 'what-do-my-measurements-of-eleven-strikers-show',
     zeile: (anzahl) =>
-      `A selection from my measurements. All ${anzahl} strikers are in the table in the [striker article](../buying-a-striker/#what-do-my-measurements-of-eleven-strikers-show).`,
+      `A selection from my measurements. All ${anzahl} strikers are shown as a chart and a table in the [striker article](../buying-a-striker/#what-do-my-measurements-of-eleven-strikers-show).`,
   },
 };
 
@@ -335,13 +338,22 @@ describe.each(SPRACHEN)('the buying article (%s): chart, line below and table', 
       );
   });
 
-  it('the line below it names every striker file as a number word and links the table of the striker article', () => {
+  it('the line below it names every striker file as a number word and links chart and table of the striker article', () => {
     const naechste = zeilen.slice(bild + 1).find((z) => z.trim() !== '');
     expect(naechste?.trim()).toBe(soll.zeile(ZAHLWORT[sprache][STRIKER.length]));
-    // the link goes to the striker article of the language, to the heading of its table of every striker
+    // the link goes to the striker article of the language, to the H2 of the section with its chart of the handles and
+    // the folded table of every striker
     const striker = quellartikel(sprache).find((a) => a.id === soll.striker);
     expect(striker && !striker.entwurf, `${soll.striker} published`).toBe(true);
     expect(soll.anker).toContain(sprache === 'de' ? 'elf-strikern' : 'eleven-strikers');
+    const ziel = abschnitte(readFileSync(striker!.url, 'utf8')).filter((a) => anker(a.titel) === soll.anker);
+    expect(ziel, `the section #${soll.anker}`).toHaveLength(1);
+    expect(ziel[0].text, 'its chart of the handles').toContain(
+      `../../assets/bilder/striker-griff${sprache === 'en' ? '-en' : ''}.svg)`,
+    );
+    const klappe = /<details class="aufklapp">([\s\S]*?)<\/details>/.exec(ziel[0].text)?.[1] ?? '';
+    const reihen = klappe.split('\n').filter((z) => z.startsWith('|'));
+    expect(reihen.length, 'its folded table: head, divider and one row per striker file').toBe(STRIKER.length + 2);
   });
 
   it('the table in the folded block below: the strikers and values of the data, its title with number and date of the handles', () => {
