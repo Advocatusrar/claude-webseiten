@@ -159,6 +159,14 @@ Jugendliche von 5 bis 17 Jahren: Stablänge nach Alter auf der Seite Nach dem Fe
 (die Zahlen kommen aus `regler.kinder`). Der Satz „Die Werte sagen nichts darüber aus, ob ein Kind schon Funken schlagen sollte. Das
 entscheidet die Aufsicht.“ steht in der Einleitung des Rechners nur auf „Nach dem Feuerkurs“.
 
+„Nach dem Feuerkurs“, Aufbau (Entscheidung vom 01.01.2027): Die Seite gilt für alle, die einen Feuerkurs beim Betreiber besucht
+haben, und für Eltern, die mit ihrem Kind weiter üben. Reihenfolge: Einleitung (mit Link auf `/rechner/#rechner-alter` für
+Übende ab 18), Sicherheitspunkte, „Das Set aus deinem Kurs“, Stablänge nach Alter, Checkliste, „Und die gemessenen Sets?“.
+Alles ist sichtbar, eingeklappt nur, was im Rechner eingeklappt ist. „Das Set aus deinem Kurs“ ist Text des Betreibers: Seine Striker
+im Kurs (Wildo, für die harten Stäbe Sharpal 129N) und zwei Verbesserungen. Beim Striker steht, dass es den Wildo nicht
+einzeln gibt, nur im Set Wildo Fire-Flash Pro Large (Aussage des Betreibers, 01.01.2027). Name, Ort und Link des Kurses, Einladungen und
+Kursanfragen kommen nicht auf die Website (Entscheidung vom 23.12.2026).
+
 „Nach dem Feuerkurs“, Abschnitt zu den gemessenen Sets (Entscheidungen vom 31.12.2026):
 
 - Der Link zum Set-Finder trägt per Skript die Altersgruppe und die gewählte Hand des Altersrechners als Fragment

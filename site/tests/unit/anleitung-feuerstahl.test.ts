@@ -562,8 +562,10 @@ describe('the components', () => {
       const glossar = readFileSync(new URL('glossar.md', DOCS), 'utf8').split('\n');
       /** The sentence of the answer with the link. */
       const satz = (g: Fassung) => g.funken.text.split(/(?<=[.?])\s+/).find((s) => s.includes(g.funken.link))!;
+      /** The sentence as a whole cell of a table row, whatever the padding of the aligned table. */
+      const zelle = (g: Fassung) => new RegExp(`\\|\\s+${satz(g).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+\\|`);
       expect(
-        glossar.filter((z) => z.includes(`| ${satz(FASSUNGEN.de)} |`) && z.includes(`| ${satz(FASSUNGEN.en)} |`)),
+        glossar.filter((z) => zelle(FASSUNGEN.de).test(z) && zelle(FASSUNGEN.en).test(z)),
         'the row of the sentence in docs/glossar.md',
       ).toHaveLength(1);
     },
