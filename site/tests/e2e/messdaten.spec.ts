@@ -438,7 +438,8 @@ const SEITEN = [
       'set-bushmen-hardy-xl-optimiert': 'Von mir verlängerte Schnur.',
     } as Record<string, string>,
     // The note under the marks (operator, 30 December 2026): its text as read, its links (text, target without base);
-    // at the same place the notes on the striker (operator, 1 January 2027), on the Outdoor Ninja without marks.
+    // at the same place the notes on the striker (operator, 1 January 2027), on the Outdoor Ninja without marks, and
+    // since 2 January 2027 on the Ours Furtif XL + Wildo-Striker, after its mark, without a link.
     markenHinweise: {
       'set-silent-bushcraft-xxxl-sharpal-129n': {
         text: 'Der Stab ist für diesen Striker eigentlich zu weich: große Späne, wenige Funken. Für Kinder und Jugendliche bis 14 Jahre empfehle ich das Set trotzdem, ab 15 Jahren mit dem Wildo-Striker. Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
@@ -463,6 +464,10 @@ const SEITEN = [
           ],
           ['Schnur zu verlängern', 'blog/verbindung-shockcord-worauf-achten/#rechner-schnur'],
         ],
+      },
+      'set-ours-furtif-xl-wildo-striker': {
+        text: 'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
+        links: [],
       },
     } as Record<string, { text: string; links: string[][] }>,
     // The share as a screen reader reads it and as it is shown: the words after the percentage are visually hidden
@@ -520,6 +525,10 @@ const SEITEN = [
           ],
           ['lengthening the cord', 'en/blog/paracord-or-shock-cord/#rechner-schnur'],
         ],
+      },
+      'set-ours-furtif-xl-wildo-striker': {
+        text: 'The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.',
+        links: [],
       },
     } as Record<string, { text: string; links: string[][] }>,
     anteil: /^(\d+) % of the overall length, calculated$/,

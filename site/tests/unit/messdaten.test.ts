@@ -92,7 +92,9 @@
 //   2 January 2027 that the Wildo striker only comes in the set Wildo Fire-Flash Pro Large; one link), the Outdoor
 //   Ninja The Legend XXXL alone in the block, as it has no marks (one sharp edge, little handle; the two links of the
 //   Ödland); name, values and places of the Silent Bushcraft card unchanged (with the Sharpal); the Ödland keeps its
-//   note; a key of STRIKER_HINWEISE that is no measured set stops pruefeSetHinweise() and both pages.
+//   note; a key of STRIKER_HINWEISE that is no measured set stops pruefeSetHinweise() and both pages. Since
+//   2 January 2027 (operator) the Ours Furtif XL + Wildo-Striker, after its mark, only the sentence that the Wildo
+//   striker only comes in the set Wildo Fire-Flash Pro Large, without a link.
 //
 // The checklist is written from docs/spec-daten.md and the product files as committed on 11 December 2026; a new import
 // with other values has to update it, and so the fixed order of the cards (ORDNUNG, 18 December 2026). The delivered site
@@ -1576,6 +1578,7 @@ describe('the note under the marks of the Ödland XXL 20 cm (src/lib/set-hinweis
   const OEDLAND = 'set-oedland-xxl-20-cm';
   const SILENT = 'set-silent-bushcraft-xxxl-sharpal-129n';
   const NINJA = 'set-outdoor-ninja-the-legend-xxxl';
+  const OURS = 'set-ours-furtif-xl-wildo-striker';
   const SOLL: Record<Sprache, { text: string; links: [string, string][] }> = {
     de: {
       text: '„Für Kinder geeignet“ bezieht sich auf die Stablänge. Ich empfehle, den Striker zu ersetzen und die Schnur zu verlängern.',
@@ -1630,8 +1633,8 @@ describe('the note under the marks of the Ödland XXL 20 cm (src/lib/set-hinweis
       expect(block(k), 'the block of the marks').toEqual(['ul.set-marken', 'p.set-marken-hinweis']);
       expect(k.kopf.includes(k.markenHinweis!.html), 'in the head').toBe(true);
       expect(k.details, 'not in the details').not.toContain('set-marken-hinweis');
-      // no other card has it; besides it only the two cards with a note on the striker (1 January 2027, their own
-      // tests below), every other card with marks has only its list in the block
+      // no other card has it; besides it only the three cards with a note on the striker (1 and 2 January 2027, their
+      // own tests below), every other card with marks has only its list in the block
       expect(
         liste.filter((x) => x.markenHinweis?.text === SOLL[sprache].text).map((x) => x.id),
         'cards with this note',
@@ -1639,8 +1642,8 @@ describe('the note under the marks of the Ödland XXL 20 cm (src/lib/set-hinweis
       expect(
         liste.filter((x) => x.markenHinweis).map((x) => x.id),
         'cards with a note under the marks',
-      ).toEqual([SILENT, NINJA, OEDLAND]);
-      for (const x of liste.filter((y) => ![OEDLAND, SILENT, NINJA].includes(y.id)))
+      ).toEqual([SILENT, NINJA, OEDLAND, OURS]);
+      for (const x of liste.filter((y) => ![OEDLAND, SILENT, NINJA, OURS].includes(y.id)))
         expect(block(x), x.id).toEqual(x.marken === null ? null : ['ul.set-marken']);
       expect(
         liste.filter((x) => x.id !== OEDLAND && x.marken?.includes(KARTE[sprache].marken.kinder)).length,
@@ -1696,6 +1699,7 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
   const SILENT = 'set-silent-bushcraft-xxxl-sharpal-129n';
   const NINJA = 'set-outdoor-ninja-the-legend-xxxl';
   const OEDLAND = 'set-oedland-xxl-20-cm';
+  const OURS = 'set-ours-furtif-xl-wildo-striker';
   const ZU_WEICH: Record<Sprache, [string, string]> = {
     de: ['trotzdem', url('blog/striker-worauf-achten/#passt-jeder-striker-zu-jedem-stab')],
     en: ['still', url('en/blog/buying-a-striker/#does-every-striker-suit-every-rod')],
@@ -1718,6 +1722,8 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
           ['Schnur zu verlängern', url('blog/verbindung-shockcord-worauf-achten/#rechner-schnur')],
         ],
       },
+      // operator, 2 January 2027: the sentence of the Silent Bushcraft card alone, no link
+      [OURS]: { text: 'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.', links: [] },
     },
     en: {
       [SILENT]: {
@@ -1734,6 +1740,7 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
           ['lengthening the cord', url('en/blog/paracord-or-shock-cord/#rechner-schnur')],
         ],
       },
+      [OURS]: { text: 'The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.', links: [] },
     },
   };
   const strikerHinweise = STRIKER_HINWEISE as Record<string, (typeof STRIKER_HINWEISE)[string]>;
@@ -1751,10 +1758,10 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
       : null;
 
   it.each(SPRACHEN)(
-    'real data (%s): on the Silent Bushcraft card after its marks, on the Outdoor Ninja card alone in the block of the marks; as worded, with their links, in the head, not under „Alle Maße“, in normal text',
+    'real data (%s): on the Silent Bushcraft card and the Ours Furtif XL + Wildo-Striker card after their marks, on the Outdoor Ninja card alone in the block of the marks; as worded, with their links, in the head, not under „Alle Maße“, in normal text',
     async (sprache) => {
       const liste = karten(messteil(await rendern(sprache)));
-      for (const id of [SILENT, NINJA]) {
+      for (const id of [SILENT, NINJA, OURS]) {
         const k = karteVon(liste, id);
         expect(k.markenHinweis?.text, `${id}: the note`).toBe(SOLL[sprache][id].text);
         expect(k.markenHinweis?.links, `${id}: its links`).toEqual(SOLL[sprache][id].links);
@@ -1769,6 +1776,9 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
       expect(block(karteVon(liste, SILENT))).toEqual(['ul.set-marken', 'p.set-marken-hinweis']);
       expect(karteVon(liste, NINJA).marken, 'marks of the Outdoor Ninja (control)').toBeNull();
       expect(block(karteVon(liste, NINJA))).toEqual(['p.set-marken-hinweis']);
+      // the Ours Furtif has its mark for left-handers, the note after it
+      expect(karteVon(liste, OURS).marken?.length, 'marks of the Ours Furtif (control)').toBeGreaterThan(0);
+      expect(block(karteVon(liste, OURS))).toEqual(['ul.set-marken', 'p.set-marken-hinweis']);
       // the Ödland keeps its note under the mark, not the one of the set finder
       expect(karteVon(liste, OEDLAND).markenHinweis?.text).not.toBe(SOLL[sprache][NINJA].text);
       // the text of the note on the striker of the Ninja stands on no other card
@@ -1806,6 +1816,7 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
         [SILENT]: { kinderfreundlich: 'ungeprueft', linkshaender: 'ungeprueft' },
         [NINJA]: { kinderfreundlich: 'ja' },
         [OEDLAND]: { kinderfreundlich: 'ungeprueft' },
+        [OURS]: { linkshaender: 'ungeprueft' },
       });
       const liste = karten(messteil(await rendern(sprache)));
       expect(block(karteVon(liste, SILENT)), 'Silent Bushcraft without marks').toEqual(['p.set-marken-hinweis']);
@@ -1816,11 +1827,13 @@ describe('the notes on the striker on the cards (src/lib/set-hinweise.ts, STRIKE
       ]);
       expect(karteVon(liste, NINJA).markenHinweis?.text).toBe(SOLL[sprache][NINJA].text);
       expect(karteVon(liste, OEDLAND).markenHinweis, 'the Ödland without its mark').toBeNull();
+      expect(block(karteVon(liste, OURS)), 'Ours Furtif without marks').toEqual(['p.set-marken-hinweis']);
+      expect(karteVon(liste, OURS).markenHinweis?.text).toBe(SOLL[sprache][OURS].text);
     },
   );
 
   it('pruefeSetHinweise() checks the keys of STRIKER_HINWEISE too: a set no longer measured, or a key with a typo, throws and names it', () => {
-    expect(Object.keys(STRIKER_HINWEISE).sort(), 'keys (control)').toEqual([SILENT, OEDLAND, NINJA].sort());
+    expect(Object.keys(STRIKER_HINWEISE).sort(), 'keys (control)').toEqual([SILENT, OEDLAND, NINJA, OURS].sort());
     expect(() => pruefeSetHinweise(IDS.sets)).not.toThrow();
     expect(() => pruefeSetHinweise(IDS.sets.filter((id) => id !== NINJA))).toThrow(`"${NINJA}"`);
     strikerHinweise['set-outdoor-ninja-legend-xxxl'] = echt[NINJA];
@@ -2438,8 +2451,8 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
     const teil = messteil(await rendern(sprache));
     const liste = karten(teil);
     // Nothing links inside the cards but the manufacturer source (the product pages are not in the collections of the
-    // unit tests; the link of a name with a product page: its own test below) and the note under the marks of the
-    // Ödland (its links: the tests of that note).
+    // unit tests; the link of a name with a product page: its own test below) and the notes under the marks (their
+    // links: the tests of those notes; the Ours Furtif, 2 January 2027, has none).
     const links = liste.flatMap((k) =>
       tags(k.markenHinweis ? k.html.replace(k.markenHinweis.html, '') : k.html, 'a').map((a) => a.href),
     );
@@ -2451,6 +2464,7 @@ describe.each(SPRACHEN)('comparison page with the measurements (%s)', (sprache) 
       ['set-silent-bushcraft-xxxl-sharpal-129n', 1],
       ['set-outdoor-ninja-the-legend-xxxl', 2],
       ['set-oedland-xxl-20-cm', 2],
+      ['set-ours-furtif-xl-wildo-striker', 0],
     ]);
     for (const { id, bloecke: bl } of liste) {
       expect(bl[0].titel, `${id}: rod`).toBe(`${BLOCKTITEL[sprache].stab}: ${SETS[id].stabName[sprache]}`);
@@ -3819,7 +3833,12 @@ describe.each(SPRACHEN)('the block "Eignung" / "Suitability" and the marks with 
     expect(
       liste.filter((k) => k.markenHinweis).map((k) => k.id),
       'cards with a note under the marks (the Ödland keeps its "ja")',
-    ).toEqual(['set-silent-bushcraft-xxxl-sharpal-129n', 'set-outdoor-ninja-the-legend-xxxl', 'set-oedland-xxl-20-cm']);
+    ).toEqual([
+      'set-silent-bushcraft-xxxl-sharpal-129n',
+      'set-outdoor-ninja-the-legend-xxxl',
+      'set-oedland-xxl-20-cm',
+      'set-ours-furtif-xl-wildo-striker',
+    ]);
     for (const karte of liste) {
       const ohneListe =
         karte.marken === null

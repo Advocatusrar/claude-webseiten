@@ -57,8 +57,10 @@
 // The decisions of 1 January 2027 as the script shows the 40 results (German, in the same run through them): the
 // sentence „Sets ohne Schnur oder ohne mitgelieferten Striker zeige ich nur als Alternative.“ in exactly the results
 // where such a set would be first by the order (erwartung().nurAlternative), and the notes on the striker of a set
-// (the Silent Bushcraft up to 14 „zu weich“, the Outdoor Ninja and the Ödland one sharp edge) as often as the result
-// shows those sets; the note in normal text, its links too, with a small space (at most 0.5 rem above and below).
+// (the Silent Bushcraft up to 14 „zu weich“, from 15 that the Wildo striker only comes in its set, the Outdoor Ninja and
+// the Ödland one sharp edge) as often as the result shows those sets; since 2 January 2027 the note on the Wildo striker
+// on the Ours Furtif XL + Wildo-Striker too, at every age, so up to 14 exactly as often as the result shows that set;
+// the note in normal text, its links too, with a small space (at most 0.5 rem above and below).
 // Measured once each: the phone checks set their own viewport and run in mobil-hell only; the HTML checks too; the
 // dark state without any set in desktop-dunkel only (projekte.ts).
 import AxeBuilder from '@axe-core/playwright';
@@ -110,6 +112,8 @@ const STRIKER_HINWEIS: Record<StrikerHinweis, string> = {
   // operator, 2 January 2027: from 15, where the set is shown with the Wildo striker
   nurImSet: 'Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large.',
 };
+/** The set shown with the Wildo striker in every age group, by the name the German result gives it (2 January 2027). */
+const OURS_WILDO = 'Ours Furtif XL + Wildo-Striker';
 /** The first screen of a phone (CLAUDE.md, "Übersichtlichkeit") and the height the outline aims at. */
 const HANDY = { width: 390, height: 844 };
 /**
@@ -432,13 +436,18 @@ test.describe('set finder on a phone', { tag: NUR_MOBIL_HELL }, () => {
       }),
       'results with the sentence on the alternatives or the notes on the striker where they do not belong, or without them',
     ).toEqual(ergebnisse.map(([k]) => [kombiSchluessel(k), true, true, true, true]));
-    // the note from 15 only from 15 (2 January 2027): in no result of an age group up to 14
+    // the note on the Wildo striker (2 January 2027) up to 14 only with the Ours Furtif XL + Wildo-Striker, once per
+    // box of that set (the Silent Bushcraft has it from 15 only); by the name the result shows
     expect(
       ergebnisse
-        .filter(([k, t]) => !ab15(k.alter) && t.includes(STRIKER_HINWEIS.nurImSet))
-        .map(([k]) => kombiSchluessel(k)),
-      'results up to 14 with the note on the Wildo striker',
+        .filter(([k, t]) => !ab15(k.alter) && zaehlen(t, STRIKER_HINWEIS.nurImSet) !== zaehlen(t, OURS_WILDO))
+        .map(([k, t]) => [kombiSchluessel(k), zaehlen(t, STRIKER_HINWEIS.nurImSet), zaehlen(t, OURS_WILDO)]),
+      'results up to 14 with the note on the Wildo striker other than once per box of the Ours Furtif',
     ).toEqual([]);
+    expect(
+      ergebnisse.some(([k, t]) => !ab15(k.alter) && t.includes(OURS_WILDO)),
+      'a result up to 14 with the Ours Furtif (control)',
+    ).toBe(true);
     expect(
       ergebnisse.filter(([, t]) => t.includes(NUR_ALTERNATIVE)),
       'results with the sentence (control)',
