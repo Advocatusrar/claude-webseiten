@@ -16,8 +16,11 @@ const krumen: Krume[] = [
   { name: 'Rechner', pfad: pfade.rechner },
 ];
 // The cord calculator stands in an article only (mark <!-- rechner-schnur -->), so this page links there; without the
-// published article there is no paragraph.
-const schnurArtikel = (await alleArtikel()).find((a) => a.id === 'verbindung-shockcord-worauf-achten');
+// published article there is no paragraph. The chosen rod goes along (data-schnur-link, src/lib/rechner-uebergabe.ts).
+const artikel = await alleArtikel();
+const schnurArtikel = artikel.find((a) => a.id === 'verbindung-shockcord-worauf-achten');
+// The article on buying, named in the last paragraph while it is published.
+const kaufArtikel = artikel.find((a) => a.id === 'feuerstahl-worauf-achten');
 
 const description =
   'Zwei Rechner zum Feuerstahl: Wie lange hält ein Stab, und wie lang sollte er ab 18 Jahren mindestens sein? Alle Werte mit Herkunft, beim ersten die Formel.';
@@ -59,5 +62,16 @@ const jsonLd = [
         .
       </p>
     )}
+    {/* TEXT VOM BETREIBER (freigegeben am 2027-01-02) */}
+    <p>
+      Welches Set passt zu dir? Das zeigt der <a href={url(pfade.setFinder)}>Set-Finder</a>.
+      {kaufArtikel && (
+        <>
+          {' '}
+          Worauf du beim Kauf achtest, steht im Artikel{' '}
+          <a href={url(pfade.artikel(kaufArtikel.id))}>{einheitenSchuetzen(kaufArtikel.data.title)}</a>.
+        </>
+      )}
+    </p>
   </div>
 </Base>

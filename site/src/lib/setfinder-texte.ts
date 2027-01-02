@@ -58,6 +58,11 @@ interface Texte {
   ohneSkript: { text: string; link: string };
   /** The note under the result: the basis of the finder, said once; the data date follows. */
   hinweis: { titel: string; text: string; stand: string };
+  /**
+   * The line under the result that leads on: two next steps (cord calculator, article on using a rod) and the page on
+   * the test method. The words around the three links; wording of the operator, approved on 2 January 2027.
+   */
+  weiter: { einstieg: string; schnur: string; und: string; benutzen: string; messen: string; methode: string };
   /** The line of a box for the camping gas stove, instead of places. */
   haerte: string;
   /** The parts of the note of a set that comes without a cord and/or without a striker (see `lieferumfangText`). */
@@ -164,6 +169,15 @@ const DE: Texte = {
     text: 'Grundlage sind meine Messungen, meine Regeln und beim Gaskocher meine Einschätzung der Härte. Das Ergebnis ist berechnet und keine Bewertung der Qualität.',
     stand: 'Datenstand',
   },
+  // TEXT VOM BETREIBER (freigegeben am 2027-01-02)
+  weiter: {
+    einstieg: 'Wie es weitergeht:',
+    schnur: 'Schnur anpassen',
+    und: 'und',
+    benutzen: 'Stab richtig benutzen',
+    messen: 'Wie ich messe:',
+    methode: 'So teste ich',
+  },
   haerte: 'Harter Feuerstahl (meine Einschätzung)',
   lieferumfang: { ohneSchnur: 'Ohne Schnur', ohneStriker: 'Striker nicht im Lieferumfang' },
   vorteil: {
@@ -248,6 +262,15 @@ const EN: Texte = {
     titel: 'Note',
     text: 'The result is based on my measurements, my rules and, for the camping gas stove, my assessment of hardness. It is calculated and is not a rating of quality.',
     stand: 'Data as of',
+  },
+  // Translation of the text by the operator (approved on 2027-01-02)
+  weiter: {
+    einstieg: 'What to do next:',
+    schnur: 'adjust the cord',
+    und: 'and',
+    benutzen: 'use the rod properly',
+    messen: 'How I measure:',
+    methode: 'How I test',
   },
   haerte: 'Hard ferro rod (my assessment)',
   lieferumfang: { ohneSchnur: 'No cord', ohneStriker: 'striker not included' },

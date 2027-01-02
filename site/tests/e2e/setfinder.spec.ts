@@ -4,8 +4,9 @@
 // src/data/rechner.json),
 // "Rechtshänder", "Für Anfänger"; on a phone (390 × 844) the heading, the three dropdowns, one below the other, and the
 // start of the result (its heading and the name of the best set) lie in the first screen, and the page is at most
-// 1560 px (German) and 1540 px (English) high as loaded (nothing folded), since 25 December 2026 (operator's decision:
-// the rule text names the two sharp edges in the start state too; before 1520 and 1500 px, MAX_HOEHE below). Since
+// 1620 px (German) and 1600 px (English) high as loaded (nothing folded), since 2 January 2027 (operator's decision: the
+// line under the result that leads on, M27 27a; from 25 December 2026 1560 and 1540 px, before 1520 and 1500 px,
+// MAX_HOEHE below). Since
 // 23 December 2026 these bounds hold for the page without the band of the operator's drawing above the footer (his
 // decision; the band: bergzeichnung.spec.ts): the height measured is that of the page
 // less the height of the band, which has to be there (one band with the drawing, drawn and with a height), so that
@@ -119,17 +120,18 @@ const HANDY = { width: 390, height: 844 };
 /**
  * The operator's bound for the page on a phone, per language, without the band of the drawing above the footer (his
  * decision of 23 December 2026). His estimate "at most about 1500 px high" (14 December 2026), for German 1520 px from
- * 18 December 2026 (the rule sentence for adults); since 25 December 2026 German 1560 px and English 1540 px (his
- * decision: the rule text names the two sharp edges in the start state too).
+ * 18 December 2026 (the rule sentence for adults); from 25 December 2026 German 1560 px and English 1540 px (his
+ * decision: the rule text names the two sharp edges in the start state too); since 2 January 2027 German 1620 px and
+ * English 1600 px (his decision: the line under the result that leads on, M27 27a).
  */
-const MAX_HOEHE: Record<Sprache, number> = { de: 1560, en: 1540 };
+const MAX_HOEHE: Record<Sprache, number> = { de: 1620, en: 1600 };
 /**
  * The bound of the height as loaded per font, each forced as the page font where it is installed. The operator's
  * bound holds in the fonts close to those of phones: Inter (system-ui on the machine these tests were written on)
  * and Liberation Sans (the metrics of Arial, from the font list of the page; installed in the CI). DejaVu Sans
  * (BREITE_SCHRIFT, the system font of the CI and the widest fallback) draws the page higher, so it has a bound of its
  * own: 1700 px since 14 December 2026, without the band of the drawing since 23 December 2026, unchanged on
- * 25 December 2026. Measured without the band on 1 January 2027, with the sentence on the two sharp edges and the
+ * 25 December 2026 and on 2 January 2027. Measured without the band on 1 January 2027, with the sentence on the two sharp edges and the
  * Silent Bushcraft set with the Wildo striker from 15: German 1498 px (Inter), 1456 px (Liberation Sans) and 1590 px
  * (DejaVu Sans), English 1481 px, 1462 px and 1481 px.
  */

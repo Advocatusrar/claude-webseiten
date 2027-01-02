@@ -689,6 +689,16 @@ Tabelle: Begriffe des Set-Finders
 | Stab eigentlich zu weich für diesen Striker, für Kinder und Jugendliche bis 14 Jahre trotzdem empfohlen. (Hinweis im Set-Finder bis 14)                                                                                  | Rod actually too soft for this striker, still recommended for children and teenagers up to age 14.                                                         | Seit 01.01.2027; Linktext: „trotzdem empfohlen“ / „still recommended“                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Den Wildo-Striker gibt es nur im Set Wildo Fire-Flash Pro Large. (Hinweis im Set-Finder beim Silent Bushcraft ab 15 und beim Ours Furtif, Karten beider Sets)                                                                                               | The Wildo striker is only sold as part of the Wildo Fire-Flash Pro Large set.                                                                              | Aussage des Betreibers; seit 02.01.2027                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
+## Links zur nächsten Seite
+
+| Deutsch | Englisch | Bemerkung |
+| --- | --- | --- |
+| Wie es weitergeht: Schnur anpassen und Stab richtig benutzen. Wie ich messe: So teste ich. (Set-Finder, unter dem Ergebnis) | What to do next: adjust the cord and use the rod properly. How I measure: How I test. | Seit 02.01.2027; deutscher Wortlaut vom Betreiber |
+| Welches Set passt zu dir? Das zeigt der Set-Finder. (Rechner, letzter Absatz) | Which set suits you? The set finder will show you. | Seit 02.01.2027; deutscher Wortlaut vom Betreiber |
+| Worauf du beim Kauf achtest, steht im Artikel … (Rechner, letzter Absatz) | What to look out for when buying is in the article … | Seit 02.01.2027; deutscher Wortlaut vom Betreiber |
+| Welche Maße die gemessenen Sets haben, zeigt der Vergleichstest. (Schnur-Artikel, Fazit) | The comparison shows the dimensions of the measured sets. | Seit 02.01.2027; deutscher Wortlaut vom Betreiber |
+| Drei Angaben, und du siehst, welches gemessene Set am besten zu dir passt. (Anleitung, Liste am Ende) | Three choices, and you will see which measured set suits you best. | Seit 02.01.2027; deutscher Wortlaut vom Betreiber |
+
 ## Recht und Datenschutz
 
 | Deutsch                                             | Englisch                                                        |

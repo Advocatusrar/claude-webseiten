@@ -52,6 +52,13 @@
 //   state of the ignition tests), neither with the product files as they are nor with one test of its own added: the
 //   sentence "Zündtests habe ich noch nicht veröffentlicht." / "I have not published ignition tests yet." is gone.
 // - German and English: the same 40 combinations with the same sets, places and notes.
+// - Under the result (operator, 2 January 2027, M27 27a): one line „Wie es weitergeht: Schnur anpassen und Stab richtig
+//   benutzen. Wie ich messe: So teste ich.“ / "What to do next: adjust the cord and use the rod properly. How I measure:
+//   How I test." (English as in docs/glossar.md), word for word, once on the page, after the result region and its
+//   templates, outside every live region (it is not read again on each choice) and before the note; its three links to
+//   the cord calculator in its article (#rechner-schnur, the article has the calculator), to „Feuerstahl richtig
+//   benutzen“ / its translation and to the test method of the language. While an article is a draft its words stand
+//   without a link (no dead link), the rest of the line as it is.
 // The behaviour in the browser (switching, first screen, height, without JavaScript, axe): tests/e2e/setfinder.spec.ts.
 import { readdirSync, readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -1424,4 +1431,96 @@ describe('llms.txt', () => {
     // Without JavaScript the link leads to the overview of the cards (decision 2 of 18 December 2026).
     expect(zeilen[0]).toMatch(/\(braucht JavaScript, ohne steht ein Link zur Vergleichsübersicht da\)$/);
   });
+});
+
+describe('the line under the result that leads on (operator, 2 January 2027)', () => {
+  /** The line, written out, and its links (text, path with anchor), German as approved, English as in docs/glossar.md. */
+  const WEITER = {
+    de: {
+      text: 'Wie es weitergeht: Schnur anpassen und Stab richtig benutzen. Wie ich messe: So teste ich.',
+      links: [
+        ['Schnur anpassen', 'blog/verbindung-shockcord-worauf-achten/#rechner-schnur'],
+        ['Stab richtig benutzen', 'blog/feuerstahl-benutzen/'],
+        ['So teste ich', 'testmethode/'],
+      ],
+      artikel: { sammlung: 'blog', schnur: 'verbindung-shockcord-worauf-achten', benutzen: 'feuerstahl-benutzen' },
+    },
+    en: {
+      text: 'What to do next: adjust the cord and use the rod properly. How I measure: How I test.',
+      links: [
+        ['adjust the cord', 'en/blog/paracord-or-shock-cord/#rechner-schnur'],
+        ['use the rod properly', 'en/blog/how-to-use-a-ferro-rod/'],
+        ['How I test', 'en/test-method/'],
+      ],
+      artikel: { sammlung: 'blog-en', schnur: 'paracord-or-shock-cord', benutzen: 'how-to-use-a-ferro-rod' },
+    },
+  } as const;
+
+  /** The lines of the page (p.sf-weiter), each with its text as shown and its links, and where it stands. */
+  const zeilen = (h: string, sprache: Sprache) =>
+    elemente(main(h), 'p', 'sf-weiter').map((p) => ({
+      text: genau(p.inhalt),
+      links: tags(p.inhalt, 'a').map((a, i) => [
+        genau(elemente(p.inhalt, 'a')[i].inhalt),
+        new URL(a.href, seitenUrl(FALL[sprache].pfad)).href,
+      ]),
+    }));
+
+  it.each(SPRACHEN)(
+    '%s: word for word, once, after the result region and its templates, outside every live region and before the note; its three links',
+    (sprache) => {
+      const soll = WEITER[sprache];
+      const h = seiten.get(sprache)!;
+      expect(zeilen(h, sprache)).toEqual([{ text: soll.text, links: soll.links.map(([t, p]) => [t, seitenUrl(p)]) }]);
+      const inhalt = main(h);
+      const zeile = inhalt.search(/<p\b[^>]*class="sf-weiter"/);
+      const region = teil(inhalt, /<div\b[^>]*\bdata-ergebnis\b[^>]*>/, 'div');
+      const ergebnisEnde = inhalt.indexOf(region) + region.length;
+      const letzteVorlage = inhalt.lastIndexOf('</template>');
+      const hinweis = inhalt.search(/<aside\b[^>]*class="[^"]*\bsf-hinweis\b/);
+      expect(
+        {
+          nachErgebnis: zeile > ergebnisEnde,
+          nachVorlagen: zeile > letzteVorlage,
+          vorHinweis: zeile < hinweis && hinweis > 0,
+        },
+        'where the line stands',
+      ).toEqual({ nachErgebnis: true, nachVorlagen: true, vorHinweis: true });
+      // inside no live region: every element with aria-live closes before the line or opens after it
+      for (const live of elemente(inhalt, 'div').filter((d) => d.attribute['aria-live'] !== undefined))
+        expect(live.inhalt, 'a live region with the line').not.toContain('sf-weiter');
+      for (const vorlage of elemente(inhalt, 'template'))
+        expect(vorlage.inhalt, 'a template with the line').not.toContain('sf-weiter');
+      // the target of the first link has the cord calculator, whose heading is the anchor
+      const schnur = sammlungAusDateien(soll.artikel.sammlung).find((a) => a.id === soll.artikel.schnur)!;
+      expect([schnur.data.draft, /^<!--[ \t]*rechner-schnur[ \t]*-->[ \t]*$/m.test(schnur.body ?? '')]).toEqual([
+        false,
+        true,
+      ]);
+      const benutzen = sammlungAusDateien(soll.artikel.sammlung).find((a) => a.id === soll.artikel.benutzen)!;
+      expect(benutzen.data.draft, `${soll.artikel.benutzen} published`).toBe(false);
+    },
+  );
+
+  it.each(SPRACHEN)(
+    '%s: while the articles are drafts their words stand without a link, the rest of the line as it is',
+    async (sprache) => {
+      const soll = WEITER[sprache];
+      // A German draft has no published translation (artikelpaare.ts), so in German both go.
+      zustand.entwuerfe =
+        sprache === 'de'
+          ? [WEITER.de.artikel.schnur, WEITER.en.artikel.schnur, WEITER.de.artikel.benutzen, WEITER.en.artikel.benutzen]
+          : [WEITER.en.artikel.schnur, WEITER.en.artikel.benutzen];
+      try {
+        const h = await container.renderToString(FALL[sprache].seite, {
+          request: new Request(seitenUrl(FALL[sprache].pfad)),
+        });
+        expect(zeilen(h, sprache)).toEqual([
+          { text: soll.text, links: [[soll.links[2][0], seitenUrl(soll.links[2][1])]] },
+        ]);
+      } finally {
+        zustand.entwuerfe = [];
+      }
+    },
+  );
 });

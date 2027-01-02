@@ -106,6 +106,11 @@ liegt die Hand mit dem Striker, nicht die Stabspitze (Entscheidung vom 30.12.202
 (Schritt 3), in der Fehlersuche, im Schnur-Artikel und im Testprotokoll in `src/texte/testmethodik.md`. Der Punkt „Den Feuerstab möglichst nah am Zunder
 ansetzen.“ in „Feuerstahl richtig benutzen“ ist Text des Betreibers und bleibt: Er nennt den Stab, nicht die Spitze.
 
+**Links zur nächsten Seite** (Entscheidung vom 02.01.2027, Wortlaut des Betreibers): Der Schnur-Artikel endet im „Fazit“ mit
+dem eigenen Absatz „Welche Maße die gemessenen Sets haben, zeigt der Vergleichstest.“ In „Feuerstahl richtig benutzen“ nennt
+die Liste „Wo findest du mehr dazu?“ den Set-Finder: „Drei Angaben, und du siehst, welches gemessene Set am besten zu dir
+passt.“ Beides in beiden Sprachen.
+
 **Knöpfe unter dem Titel** (Entscheidung des Betreibers vom 30.12.2026): Vier Artikel zeigen direkt unter der H1 zwei
 Knöpfe nebeneinander, den ersten gefüllt, den zweiten als Zweitknopf, in beiden Sprachen (`Sprungknoepfe.astro`, Tabelle
 in `src/lib/sprungknoepfe.ts`, Schlüssel ist die deutsche id). Sie stehen nicht in der Markdown-Fassung.

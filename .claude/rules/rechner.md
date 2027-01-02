@@ -61,6 +61,11 @@ Entscheidung vom 25.12.2026:
 - Nach „Zurück“ passen Regler, Zahlenfeld, Händigkeit und Ergebnis zusammen: Lädt der Browser die Seite neu, steht alles auf den
   Standardwerten; holt er sie aus seinem Zwischenspeicher, bleiben alle Eingaben.
 
+**Absatz zu Set und Kauf** (Entscheidung vom 02.01.2027): `/rechner/` und `/en/calculators/` enden mit einem eigenen Absatz
+hinter dem zum Schnur-Rechner: „Welches Set passt zu dir? Das zeigt der Set-Finder. Worauf du beim Kauf achtest, steht im
+Artikel Feuerstahl kaufen: Worauf du achten solltest.“ Der Titel kommt aus dem Artikel und steht ohne Anführungszeichen; ist
+der Artikel ein Entwurf, entfällt der zweite Satz.
+
 ## Eingaben mitnehmen
 
 Entscheidung vom 02.01.2027 (`src/lib/rechner-uebergabe.ts`, jeder Rechner ruft `verbindeUebergabe` am Ende seines Skripts auf):

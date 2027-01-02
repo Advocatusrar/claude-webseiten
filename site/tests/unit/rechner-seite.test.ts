@@ -43,6 +43,15 @@
 //   goes and nothing links it. The English page does the same with the translation (since 28 December 2026):
 //   en/blog/paracord-or-shock-cord/#rechner-schnur, its text with the English title, no link to a German article; is the
 //   translation a draft (as it must be with its original), the paragraph goes.
+// - Since 2 January 2027 (operator, M27 27b, .claude/rules/rechner.md) both pages end with a paragraph of their own after
+//   that one: „Welches Set passt zu dir? Das zeigt der Set-Finder. Worauf du beim Kauf achtest, steht im Artikel
+//   Feuerstahl kaufen: Worauf du achten solltest.“ / "Which set suits you? The set finder will show you. What to look
+//   out for when buying is in the article Buying a ferro rod: what to look for." (English as in docs/glossar.md), word
+//   for word, its two links to the set finder and to the article on buying of the language, the title of the link that
+//   of the article (without quotation marks); is that article a draft, the second sentence and its link go, the first
+//   stays; is the article with the cord calculator a draft, the paragraph on the set finder is the only one after the
+//   calculators. The link to the cord calculator carries data-schnur-link (the module that adds the chosen rod,
+//   rechner-uebergabe.test.ts).
 // The addresses are those of docs/spec-englisch.md, item 2, written out. The delivered pages (layout, axe, sitemap,
 // hreflang of every pair) are checked by tests/e2e/seiten.spec.ts and sprachen.spec.ts.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
@@ -734,10 +743,11 @@ describe('calculators page: link to the cord calculator in its article', () => {
     expect(inhalt, 'anchor of the cord calculator').not.toContain('rechner-schnur');
     const titelDesArtikels = sammlungAusDateien('blog').find((a) => a.id === SCHNUR_ARTIKEL)!.data.title;
     expect(text(inhalt), 'title of the article').not.toContain(titelDesArtikels);
-    // no paragraph left after the calculators, not even an empty one
-    expect(elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p'), 'paragraphs after the calculators').toEqual(
-      [],
-    );
+    // after the calculators only the paragraph on the set finder (2 January 2027), not even an empty one besides it
+    expect(
+      elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p').map((p) => genau(p.inhalt)),
+      'paragraphs after the calculators',
+    ).toEqual([SET_ABSATZ.de.text]);
   });
 
   it('English: one paragraph after both calculators links the cord calculator in the translation, its text with the English title; no German article', async () => {
@@ -772,10 +782,107 @@ describe('calculators page: link to the cord calculator in its article', () => {
     const inhalt = main(await rendern(Calculators, FALL.en.pfad));
     expect(inhalt, 'link to the article').not.toContain(SCHNUR_ARTIKEL_EN);
     expect(inhalt, 'anchor of the cord calculator').not.toContain('rechner-schnur');
-    expect(elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p'), 'paragraphs after the calculators').toEqual(
-      [],
-    );
+    expect(
+      elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p').map((p) => genau(p.inhalt)),
+      'paragraphs after the calculators',
+    ).toEqual([SET_ABSATZ.en.text]);
   });
+
+  it.each(SPRACHEN)(
+    '%s: the link to the cord calculator carries data-schnur-link, delivered with the anchor alone',
+    async (sprache) => {
+      const inhalt = main(await rendern(FALL[sprache].seite, FALL[sprache].pfad));
+      expect(
+        tags(inhalt, 'a')
+          .filter((a) => 'data-schnur-link' in a)
+          .map((a) => new URL(a.href, seitenUrl(FALL[sprache].pfad)).href),
+      ).toEqual([sprache === 'de' ? SCHNUR_ZIEL : SCHNUR_ZIEL_EN]);
+    },
+  );
+});
+
+// --- The paragraph on the set finder and the article on buying (2 January 2027) -------------------------------------
+
+/** Text of a piece of HTML as shown: tags dropped without a space, entities decoded, white space collapsed. */
+const genau = (html: string) =>
+  entitaeten(html.replace(/<[^>]*>/g, ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** The paragraph, written out (German as the operator approved it, English as in docs/glossar.md), and its links. */
+const SET_ABSATZ = {
+  de: {
+    text: 'Welches Set passt zu dir? Das zeigt der Set-Finder. Worauf du beim Kauf achtest, steht im Artikel Feuerstahl kaufen: Worauf du achten solltest.',
+    ohneKauf: 'Welches Set passt zu dir? Das zeigt der Set-Finder.',
+    links: [
+      ['Set-Finder', 'set-finder/'],
+      ['Feuerstahl kaufen: Worauf du achten solltest', 'blog/feuerstahl-worauf-achten/'],
+    ],
+    sammlung: 'blog',
+    kauf: 'feuerstahl-worauf-achten',
+  },
+  en: {
+    text: 'Which set suits you? The set finder will show you. What to look out for when buying is in the article Buying a ferro rod: what to look for.',
+    ohneKauf: 'Which set suits you? The set finder will show you.',
+    links: [
+      ['set finder', 'en/set-finder/'],
+      ['Buying a ferro rod: what to look for', 'en/blog/buying-a-ferro-rod/'],
+    ],
+    sammlung: 'blog-en',
+    kauf: 'buying-a-ferro-rod',
+  },
+} as const;
+
+describe('calculators page: the paragraph on the set finder and the article on buying (operator, 2 January 2027)', () => {
+  afterEach(() => {
+    ENTWURF.ids = [];
+  });
+
+  /** The paragraphs after the calculators, as shown, each with its links (text, address). */
+  const danach = async (sprache: Sprache) => {
+    const inhalt = main(await rendern(FALL[sprache].seite, FALL[sprache].pfad));
+    return elemente(inhalt.slice(inhalt.lastIndexOf('</section>')), 'p').map((p) => ({
+      text: genau(p.inhalt),
+      links: elemente(p.inhalt, 'a').map((a) => [
+        genau(a.inhalt),
+        new URL(a.attribute.href, seitenUrl(FALL[sprache].pfad)).href,
+      ]),
+    }));
+  };
+
+  it.each(SPRACHEN)(
+    '%s: the last paragraph of the page, after the one on the cord calculator, word for word, with its two links; the title that of the article',
+    async (sprache) => {
+      const soll = SET_ABSATZ[sprache];
+      const artikel = sammlungAusDateien(soll.sammlung).find((a) => a.id === soll.kauf);
+      expect([artikel?.data.title, artikel?.data.draft], 'the article on buying, published').toEqual([
+        soll.links[1][0],
+        false,
+      ]);
+      const absaetze = await danach(sprache);
+      expect(absaetze.map((a) => a.text)).toHaveLength(2);
+      expect(
+        absaetze[0].links.map(([, h]) => h),
+        'first the paragraph on the cord calculator',
+      ).toEqual([sprache === 'de' ? SCHNUR_ZIEL : SCHNUR_ZIEL_EN]);
+      expect(absaetze[1]).toEqual({ text: soll.text, links: soll.links.map(([t, p]) => [t, seitenUrl(p)]) });
+    },
+  );
+
+  it.each(SPRACHEN)(
+    '%s: is the article on buying a draft, the second sentence and its link go, the first stays',
+    async (sprache) => {
+      ENTWURF.ids = ['feuerstahl-worauf-achten'];
+      const soll = SET_ABSATZ[sprache];
+      const absaetze = await danach(sprache);
+      expect(absaetze.at(-1)).toEqual({
+        text: soll.ohneKauf,
+        links: [[soll.links[0][0], seitenUrl(soll.links[0][1])]],
+      });
+      const inhalt = main(await rendern(FALL[sprache].seite, FALL[sprache].pfad));
+      expect(inhalt, 'a link to the article on buying').not.toContain(url(soll.links[1][1]));
+    },
+  );
 });
 
 // --- The comparison page ---------------------------------------------------------------------------------------------

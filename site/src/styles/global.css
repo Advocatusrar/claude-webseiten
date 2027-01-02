@@ -5048,6 +5048,13 @@ legend {
   margin: var(--space-3) 0;
 }
 
+/* The line under the result that leads on (Setfinder.astro): compact, the page has a bound for its height. */
+.sf-weiter {
+  margin: var(--space-3) 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
 .sf-hinweis {
   margin: var(--space-3) 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -5056,7 +5063,8 @@ legend {
 }
 
 /* Phones: tighter spacing in the set finder. With the two sentences on both hands (since 28 December 2026) the page as
-   loaded would otherwise be higher than the operator's bound at 390 px (1597 px in Inter, bound 1560 px). */
+   loaded would otherwise be higher than the operator's bound at 390 px (1597 px in Inter; bound since 2 January 2027:
+   1620 px in German, 1600 px in English). */
 @media (max-width: 29.99rem) {
   .sf-auswahl {
     gap: var(--space-1);
